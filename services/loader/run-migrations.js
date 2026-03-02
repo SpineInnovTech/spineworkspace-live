@@ -9,7 +9,13 @@ import { neon } from '@neondatabase/serverless';
 import { readFileSync, readdirSync } from 'fs';
 import { join } from 'path';
 
-const NEON_CONNECTION_STRING = "REMOVED-SECRET";
+const NEON_CONNECTION_STRING = process.env.DATABASE_URL;
+
+if (!NEON_CONNECTION_STRING) {
+  console.error('❌ DATABASE_URL environment variable is required');
+  console.error('Usage: DATABASE_URL="postgresql://..." node services/loader/run-migrations.js');
+  process.exit(1);
+}
 const MIGRATIONS_DIR = join(process.cwd(), '..', '..', 'sql-migrations');
 
 async function runMigrations() {

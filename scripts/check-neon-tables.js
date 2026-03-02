@@ -7,7 +7,13 @@
 
 import { neon } from '@neondatabase/serverless';
 
-const NEON_CONNECTION_STRING = "REMOVED-SECRET";
+const NEON_CONNECTION_STRING = process.env.DATABASE_URL;
+
+if (!NEON_CONNECTION_STRING) {
+  console.error('❌ DATABASE_URL environment variable is required');
+  console.error('Usage: DATABASE_URL="postgresql://..." node scripts/check-neon-tables.js');
+  process.exit(1);
+}
 
 async function checkTables() {
   console.log('🔍 Checking Neon Database Tables\n');
