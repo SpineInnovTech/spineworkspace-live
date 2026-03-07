@@ -99,12 +99,26 @@ export async function apiFetch<T = any>(
 
   const url = `${API_BASE}${path}`;
   const method = options.method || "GET";
+  const body = options.body;
+  const isFormData = typeof FormData !== "undefined" && body instanceof FormData;
+  const isUrlEncoded = typeof URLSearchParams !== "undefined" && body instanceof URLSearchParams;
+  const isBinaryBody =
+    body instanceof Blob ||
+    body instanceof ArrayBuffer ||
+    ArrayBuffer.isView(body);
+  const shouldJsonEncode =
+    body !== undefined &&
+    !isFormData &&
+    !isUrlEncoded &&
+    !isBinaryBody &&
+    typeof body !== "string";
+  const requestBody = body === undefined ? undefined : (shouldJsonEncode ? JSON.stringify(body) : body);
 
   // Build headers per v3.5 Section 22.3
-  const headers: Record<string, string> = {
-    "Content-Type": "application/json",
-    ...options.headers,
-  };
+  const headers: Record<string, string> = { ...options.headers };
+  if (shouldJsonEncode && !headers["Content-Type"]) {
+    headers["Content-Type"] = "application/json";
+  }
 
   // Auth header (always required unless skipAuth)
   if (!options.skipAuth) {
@@ -144,7 +158,7 @@ export async function apiFetch<T = any>(
       headers,
       credentials: "include",
       signal: options.signal || controller.signal,
-      ...(options.body ? { body: JSON.stringify(options.body) } : {}),
+      ...(requestBody !== undefined ? { body: requestBody } : {}),
     });
 
     clearTimeout(timeoutId);
@@ -351,7 +365,7 @@ export const connector = {
   authorize: (provider: string) =>
     apiFetch<{ authUrl: string; state: string; provider: string }>(
       `/api/v1/connectors/${provider}/authorize?origin=${encodeURIComponent(window.location.origin)}`,
-      {},
+      { method: "POST" },
       `Authorize(${provider})`,
     ),
 

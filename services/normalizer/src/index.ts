@@ -46,7 +46,13 @@ export default {
       });
     }
 
-    return new Response('Pipeline service', { status: 200 });
+    return new Response(JSON.stringify({
+      error: 'Not found',
+      message: `No pipeline route for ${url.pathname}`,
+    }), {
+      status: 404,
+      headers: { 'Content-Type': 'application/json' }
+    });
   },
 
   // Queue consumer — this is where pipeline processing happens
