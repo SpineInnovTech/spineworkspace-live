@@ -43,7 +43,7 @@ export function LoginPage({ onLogin = () => {}, onSignUp = () => {}, onForgotPas
 
         <div className="relative z-10">
           <div className="flex items-center gap-3 mb-2">
-            <Logo width={36} />
+            <Logo variant="mark" width={36} />
             <span className="text-xl font-bold text-white">
               Integrate<span className="text-white/70">Wise</span>
             </span>
@@ -100,11 +100,8 @@ export function LoginPage({ onLogin = () => {}, onSignUp = () => {}, onForgotPas
           className="w-full max-w-sm bg-white rounded-3xl p-8 shadow-2xl shadow-black/20"
         >
           {/* Mobile Logo */}
-          <div className="lg:hidden flex items-center gap-2 mb-8">
-            <Logo width={32} />
-            <span className="text-lg font-bold text-[#0F172A]">
-              Integrate<span className="text-[#047857]">Wise</span>
-            </span>
+          <div className="lg:hidden mb-8">
+            <Logo width={160} />
           </div>
 
           <div className="mb-8">
