@@ -14,10 +14,12 @@
  * │ /security                │ SecurityPage — security & governance │
  * │ /story                   │ StoryPage — founder story            │
  * │ /integrations            │ IntegrationsPage — 200+ tools        │
- * │ /login                   │ MarketingLoginPage — public login    │
+ * │ /login, /signin, /signup │ Redirect → /app (or /app?signup=1)  │
  * ├──────────────────────────┼──────────────────────────────────────┤
  * │ APP (Authenticated)      │ Lazy-loaded AppShell                 │
  * │ /app/*                   │ AppShell (stages below)              │
+ * │ /app/work/:moduleId      │ Deep link to Work module (e.g. dashboard, accounts) │
+ * │ /app/personal/:moduleId  │ Deep link to Personal module (e.g. calendar, notes) │
  * │  → stage: login          │ LoginPage — email/SSO                │
  * │  → stage: signup         │ SignUpPage — registration            │
  * │  → stage: onboarding     │ OnboardingFlowNew — 4-step setup     │
@@ -50,7 +52,7 @@
  *   Secrets:  Doppler (189+ secrets across environments)
  */
 
-import { createBrowserRouter } from "react-router";
+import { createBrowserRouter, Navigate } from "react-router";
 import React from "react";
 
 // === MARKETING PAGES (from Dir 1: Design System SaaS Landing Page) ===
@@ -62,7 +64,6 @@ import { PricingPage } from "@/components/landing/PricingPage";
 import { SecurityPage } from "@/components/landing/SecurityPage";
 import { StoryPage } from "@/components/landing/StoryPage";
 import { IntegrationsPage } from "@/components/landing/IntegrationsPage";
-import { LoginPage as MarketingLoginPage } from "@/components/landing/LoginPage";
 import { NotFound } from "@/components/landing/NotFound";
 
 // === APP SHELL (from Dir 2: IntegrateWise Business Operations Design) ===
@@ -83,7 +84,9 @@ export const router = createBrowserRouter([
       { path: "security", Component: SecurityPage },
       { path: "story", Component: StoryPage },
       { path: "integrations", Component: IntegrationsPage },
-      { path: "login", Component: MarketingLoginPage },
+      { path: "login", element: <Navigate to="/app" replace /> },
+      { path: "signup", element: <Navigate to="/app?signup=1" replace /> },
+      { path: "signin", element: <Navigate to="/app" replace /> },
     ],
   },
 

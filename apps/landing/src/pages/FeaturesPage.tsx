@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { APP_SIGNUP_URL } from '@/lib/app-urls';
 import { 
   Database, Brain, Zap, Layers, Shield,
   Workflow, Check, ArrowRight 
@@ -72,12 +73,12 @@ const FeaturesPage = () => {
             one truth, one calm.
           </p>
           <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Link to="/signup">
+            <a href={APP_SIGNUP_URL}>
               <Button size="lg" className="bg-iw-accent text-iw-bg font-semibold px-8 py-6 btn-lift">
                 Start free trial
                 <ArrowRight className="ml-2 w-5 h-5" />
               </Button>
-            </Link>
+            </a>
             <Link to="/documentation">
               <Button variant="outline" size="lg" className="border-white/20 text-iw-text hover:bg-white/5 px-8 py-6">
                 Read documentation
@@ -157,12 +158,12 @@ const FeaturesPage = () => {
           <p className="text-iw-text-secondary mb-8 max-w-xl mx-auto">
             Join thousands of teams who've unified their stack with IntegrateWise.
           </p>
-          <Link to="/signup">
+          <a href={APP_SIGNUP_URL}>
             <Button size="lg" className="bg-iw-accent text-iw-bg font-semibold px-8 py-6 btn-lift">
               Get started free
               <ArrowRight className="ml-2 w-5 h-5" />
             </Button>
-          </Link>
+          </a>
         </div>
       </section>
 

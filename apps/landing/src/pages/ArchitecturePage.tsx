@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { APP_SIGNUP_URL } from '@/lib/app-urls';
 import { 
   Layers, Database, Brain, ArrowRight,
   Server, Check, ShieldCheck
@@ -148,11 +149,11 @@ const ArchitecturePage = () => {
                 with human governance woven into every layer.
               </p>
               <div className="mt-8 flex flex-col sm:flex-row gap-4">
-                <Link to="/signup">
+                <a href={APP_SIGNUP_URL}>
                   <Button className="bg-iw-accent text-iw-bg font-semibold px-6 py-5 btn-lift">
                     Start for free
                   </Button>
-                </Link>
+                </a>
                 <Link to="/contact">
                   <Button variant="outline" className="border-white/20 text-iw-text hover:bg-white/5 px-6 py-5">
                     Book a demo
@@ -384,11 +385,11 @@ const ArchitecturePage = () => {
             Get a personalized demo of IntegrateWise for your team and use case.
           </p>
           <div className="mt-8 flex flex-col sm:flex-row gap-4 justify-center">
-            <Link to="/signup">
+            <a href={APP_SIGNUP_URL}>
               <Button size="lg" className="bg-iw-accent text-iw-bg font-semibold px-8 py-6 btn-lift">
                 Start for free
               </Button>
-            </Link>
+            </a>
             <Link to="/contact">
               <Button variant="outline" size="lg" className="border-white/20 text-iw-text hover:bg-white/5 px-8 py-6">
                 Book a demo

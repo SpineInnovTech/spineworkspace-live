@@ -1,5 +1,6 @@
 import { useRef, useLayoutEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { APP_SIGNUP_URL } from '@/lib/app-urls';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { TrendingDown, TrendingUp, Shield, Check } from 'lucide-react';
@@ -222,7 +223,7 @@ const ProofSection = ({ className = '' }: ProofSectionProps) => {
                 ))}
               </ul>
 
-              <Link to="/signup" className="block">
+              <a href={APP_SIGNUP_URL} className="block">
                 <Button
                   className={`w-full ${
                     tier.highlighted
@@ -232,7 +233,7 @@ const ProofSection = ({ className = '' }: ProofSectionProps) => {
                 >
                   {tier.cta}
                 </Button>
-              </Link>
+              </a>
             </div>
           ))}
         </div>
