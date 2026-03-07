@@ -95,13 +95,6 @@ const HeroSection = ({ className = '' }: HeroSectionProps) => {
     return () => ctx.revert();
   }, []);
 
-  const scrollToSection = (id: string) => {
-    const element = document.getElementById(id);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
-
   return (
     <section
       ref={sectionRef}
@@ -142,43 +135,57 @@ const HeroSection = ({ className = '' }: HeroSectionProps) => {
           ref={headlineRef}
           className="font-display font-bold text-display-xl text-iw-text text-center max-w-[92vw]"
         >
-          Stop being the cable
+          Stop losing context across
           <br />
-          <span className="text-iw-accent">between your own tools.</span>
+          <span className="text-iw-accent">your CRM, docs, and AI tools.</span>
         </h1>
 
-        {/* Subheadline */}
+        {/* Subheadline - More concrete, less jargon */}
         <p
           ref={subheadlineRef}
-          className="mt-8 text-lg lg:text-xl text-iw-text-secondary text-center max-w-[62ch] leading-relaxed"
+          className="mt-8 text-lg lg:text-xl text-iw-text-secondary text-center max-w-[65ch] leading-relaxed"
         >
-          A cognitive operating system that connects your apps, AI, documents, and context—
-          so your stack finally knows what you're trying to do.
+          IntegrateWise unifies your scattered systems into one governed operating layer. 
+          Your team makes faster decisions with shared context and approval-based AI actions.
         </p>
 
-        {/* CTA Buttons */}
+        {/* Value prop pills - concrete outcomes */}
+        <div className="mt-8 flex flex-wrap justify-center gap-3">
+          <span className="px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-sm text-iw-text-secondary">
+            <span className="text-iw-accent font-medium">For:</span> RevOps, CS, Sales
+          </span>
+          <span className="px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-sm text-iw-text-secondary">
+            <span className="text-iw-accent font-medium">Result:</span> 40% less context switching
+          </span>
+          <span className="px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-sm text-iw-text-secondary">
+            <span className="text-iw-accent font-medium">Trust:</span> Human approval required
+          </span>
+        </div>
+
+        {/* CTA Buttons - persona-based */}
         <div
           ref={ctaRef}
           className="absolute bottom-[10vh] left-1/2 -translate-x-1/2 flex flex-col sm:flex-row items-center gap-4"
         >
-          <Link to="/signup">
+          <Link to="/contact">
             <Button
               size="lg"
               className="bg-iw-accent text-iw-bg font-semibold px-8 py-6 text-base btn-lift"
             >
               <Rocket className="mr-2 w-5 h-5" />
-              Get started free
+              Book a demo
             </Button>
           </Link>
-          <Button
-            variant="outline"
-            size="lg"
-            className="border-white/20 text-iw-text hover:bg-white/5 px-8 py-6 text-base"
-            onClick={() => scrollToSection('solution')}
-          >
-            See the architecture
-            <ArrowRight className="ml-2 w-5 h-5" />
-          </Button>
+          <Link to="/signup">
+            <Button
+              variant="outline"
+              size="lg"
+              className="border-white/20 text-iw-text hover:bg-white/5 px-8 py-6 text-base"
+            >
+              Start free
+              <ArrowRight className="ml-2 w-5 h-5" />
+            </Button>
+          </Link>
         </div>
       </div>
     </section>

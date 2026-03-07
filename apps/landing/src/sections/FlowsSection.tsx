@@ -81,25 +81,25 @@ const FlowsSection = ({ className = '' }: FlowsSectionProps) => {
   const flows = [
     {
       icon: Database,
-      label: 'Flow A',
-      title: 'Structured Tools',
-      description: 'ERP, CRM, WhatsApp Business—your existing stack connected.',
+      label: 'Your Tools',
+      title: 'CRM, ERP, & Apps',
+      description: 'HubSpot, Salesforce, Notion—your existing stack stays connected. Data syncs automatically.',
       color: 'from-blue-500/20 to-blue-600/10',
       iconColor: 'text-blue-400',
     },
     {
       icon: FileText,
-      label: 'Flow B',
-      title: 'Unstructured Documents',
-      description: 'PDFs, voice notes, images—auto-extracted to structured truth.',
+      label: 'Documents',
+      title: 'Files & Knowledge',
+      description: 'PDFs, meeting notes, contracts—extracted and linked to your deals and accounts.',
       color: 'from-green-500/20 to-green-600/10',
       iconColor: 'text-green-400',
     },
     {
       icon: Brain,
-      label: 'Flow C',
-      title: 'AI Sessions',
-      description: 'Claude, ChatGPT—captured as organizational memory.',
+      label: 'AI Memory',
+      title: 'Conversations & Insights',
+      description: 'Chat history, decisions, and AI recommendations—all captured as searchable team memory.',
       color: 'from-purple-500/20 to-purple-600/10',
       iconColor: 'text-purple-400',
     },
@@ -132,7 +132,7 @@ const FlowsSection = ({ className = '' }: FlowsSectionProps) => {
         {/* Label */}
         <div ref={labelRef} className="mb-6">
           <span className="font-mono text-xs tracking-[0.2em] text-iw-accent uppercase">
-            Three Flows
+            Your Data Sources
           </span>
         </div>
 

@@ -4,6 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Navigation from '@/sections/Navigation';
 import HeroSection from '@/sections/HeroSection';
 import ProblemSection from '@/sections/ProblemSection';
+import RevOpsSpotlight from '@/sections/RevOpsSpotlight';
 import SolutionSection from '@/sections/SolutionSection';
 import FlowsSection from '@/sections/FlowsSection';
 import SchemaSection from '@/sections/SchemaSection';
@@ -76,6 +77,7 @@ const LandingPage = () => {
       <main className="relative">
         <HeroSection className="z-10" />
         <ProblemSection className="z-20" />
+        <RevOpsSpotlight className="z-[25]" />
         <SolutionSection className="z-30" />
         <FlowsSection className="z-40" />
         <SchemaSection className="z-50" />

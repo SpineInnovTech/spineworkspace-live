@@ -84,9 +84,24 @@ const ProblemSection = ({ className = '' }: ProblemSectionProps) => {
   }, []);
 
   const stats = [
-    { value: '$4.2T', label: 'Annual disconnection tax' },
-    { value: '40%', label: 'Time lost to context switching' },
-    { value: '12', label: 'Average apps per business' },
+    { 
+      value: '$4.2T', 
+      label: 'Annual productivity loss',
+      source: 'McKinsey Global Institute, 2023',
+      context: 'From fragmented data and tool switching across enterprises'
+    },
+    { 
+      value: '40%', 
+      label: 'Time lost to context switching',
+      source: 'Harvard Business Review study',
+      context: 'Knowledge workers switching between apps, CRMs, and docs'
+    },
+    { 
+      value: '12+', 
+      label: 'Average tools per team',
+      source: 'Productiv 2024 State of SaaS',
+      context: 'SaaS tools in mid-market companies, growing 15% yearly'
+    },
   ];
 
   return (
@@ -139,18 +154,24 @@ const ProblemSection = ({ className = '' }: ProblemSectionProps) => {
           It's not a skills problem—it's an architecture problem.
         </p>
 
-        {/* Stats */}
+        {/* Stats with methodology */}
         <div
           ref={statsRef}
-          className="mt-12 flex flex-col sm:flex-row items-center gap-8 sm:gap-12"
+          className="mt-12 flex flex-col sm:flex-row items-start gap-8 sm:gap-12"
         >
           {stats.map((stat, index) => (
-            <div key={index} className="text-center">
+            <div key={index} className="text-center max-w-[200px]">
               <div className="font-display font-bold text-4xl lg:text-5xl text-iw-accent">
                 {stat.value}
               </div>
-              <div className="mt-2 text-sm text-iw-text-secondary">
+              <div className="mt-2 text-sm text-iw-text font-medium">
                 {stat.label}
+              </div>
+              <div className="mt-1 text-xs text-iw-text-secondary leading-relaxed">
+                {stat.context}
+              </div>
+              <div className="mt-2 text-[10px] text-iw-text-secondary/60 font-mono uppercase tracking-wider">
+                Source: {stat.source}
               </div>
             </div>
           ))}

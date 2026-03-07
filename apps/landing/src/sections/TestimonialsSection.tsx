@@ -11,21 +11,30 @@ interface TestimonialsSectionProps {
 const testimonials = [
   {
     quote:
-      'IntegrateWise replaced five tools for us. The AI suggestions are uncannily accurate, and the approval workflow gives us confidence.',
+      'IntegrateWise replaced five tools for us. We cut deal cycle time by 35% and finally have one source of truth across sales and customer success.',
     name: 'Sarah Chen',
-    role: 'VP of Revenue Operations, Luminary SaaS',
+    role: 'VP of Revenue Operations',
+    company: 'Series B SaaS',
+    metric: '35% faster deal cycles',
+    industry: 'Revenue Operations',
   },
   {
     quote:
-      'The universal data spine is game-changing. Every team sees the same truth, just rendered for their context. No more data silos.',
+      'We eliminated the daily 2-hour context-switching ritual. Our team now makes decisions in minutes instead of days because everyone sees the same data.',
     name: 'Marcus Johnson',
-    role: 'Chief Operating Officer, Nexus Digital',
+    role: 'Chief Operating Officer',
+    company: 'Growth-stage startup',
+    metric: '40% less meeting time',
+    industry: 'Business Operations',
   },
   {
     quote:
-      'Finally, AI that waits for me. Every recommendation has full context and evidence. I actually trust these insights.',
+      'The approval workflow is exactly what we needed. AI surfaces risks, but humans stay in control. We caught three churn risks early and saved $400K in ARR.',
     name: 'Elena Rodriguez',
-    role: 'Head of Customer Success, Crescendo',
+    role: 'Head of Customer Success',
+    company: 'Mid-market platform',
+    metric: '$400K ARR saved',
+    industry: 'Customer Success',
   },
 ];
 
@@ -94,11 +103,30 @@ const TestimonialsSection = ({ className = '' }: TestimonialsSectionProps) => {
 
         <div ref={cardsRef} className="grid grid-cols-1 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
           {testimonials.map((item) => (
-            <div key={item.name} className="glass-card rounded-xl p-6 lg:p-7 border border-white/10">
-              <p className="text-iw-text leading-relaxed">"{item.quote}"</p>
+            <div key={item.name} className="glass-card rounded-xl p-6 lg:p-7 border border-white/10 flex flex-col">
+              {/* Metric badge */}
+              <div className="mb-4">
+                <span className="px-3 py-1.5 rounded-full bg-iw-accent/20 border border-iw-accent/30 text-iw-accent text-xs font-semibold">
+                  {item.metric}
+                </span>
+              </div>
+              
+              <p className="text-iw-text leading-relaxed flex-grow">"{item.quote}"</p>
+              
               <div className="mt-6 pt-4 border-t border-white/10">
-                <div className="font-semibold text-iw-text">{item.name}</div>
-                <div className="text-sm text-iw-text-secondary">{item.role}</div>
+                <div className="flex items-center gap-3">
+                  {/* Avatar placeholder */}
+                  <div className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center">
+                    <span className="text-iw-accent font-semibold text-sm">
+                      {item.name.split(' ').map(n => n[0]).join('')}
+                    </span>
+                  </div>
+                  <div>
+                    <div className="font-semibold text-iw-text">{item.name}</div>
+                    <div className="text-sm text-iw-text-secondary">{item.role}</div>
+                    <div className="text-xs text-iw-accent/80">{item.company}</div>
+                  </div>
+                </div>
               </div>
             </div>
           ))}

@@ -147,7 +147,7 @@ const SolutionSection = ({ className = '' }: SolutionSectionProps) => {
         {/* Label */}
         <div ref={labelRef} className="mb-6">
           <span className="font-mono text-xs tracking-[0.2em] text-iw-accent uppercase">
-            The Context Layer
+            How It Works
           </span>
         </div>
 
@@ -156,9 +156,9 @@ const SolutionSection = ({ className = '' }: SolutionSectionProps) => {
           ref={headlineRef}
           className="font-display font-bold text-display-lg text-iw-text text-center max-w-[85vw]"
         >
-          Connect categories—
+          Your tools, AI, and data
           <br />
-          <span className="text-iw-accent">not just apps.</span>
+          <span className="text-iw-accent">finally in one place.</span>
         </h2>
 
         {/* Subheadline */}
@@ -166,7 +166,8 @@ const SolutionSection = ({ className = '' }: SolutionSectionProps) => {
           ref={subheadlineRef}
           className="mt-8 text-lg text-iw-text-secondary text-center max-w-[56ch] leading-relaxed"
         >
-          One loop. One truth. One calm.
+          Stop copying between tabs. IntegrateWise brings everything together 
+          so your team sees the same truth and acts with confidence.
         </p>
 
         {/* Categories */}
