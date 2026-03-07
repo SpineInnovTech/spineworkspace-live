@@ -46,6 +46,8 @@ export interface Env {
 type RouteTarget = keyof Env | 'INTERNAL_ADMIN' | 'INTERNAL_BILLING' | 'INTERNAL_TENANTS';
 const ROUTES: [string, RouteTarget][] = [
   ['/api/v1/billing', 'INTERNAL_BILLING'],
+  ['/api/v1/agents', 'INTELLIGENCE'],
+  ['/api/v1/connectors', 'CONNECTOR'],
   ['/api/v1/connector', 'CONNECTOR'],
   ['/api/v1/pipeline', 'PIPELINE'],
   ['/api/v1/intelligence', 'INTELLIGENCE'],
@@ -75,6 +77,12 @@ function routeRequest(request: Request, env: Env, target: RouteTarget): Promise<
       return adminApp.fetch(request, env);
     case 'INTERNAL_BILLING':
       return routeBillingRequest(request, env);
+    case 'CONNECTOR':
+      return routeConnectorRequest(request, env);
+    case 'INTELLIGENCE':
+      return routeIntelligenceRequest(request, env);
+    case 'KNOWLEDGE':
+      return routeKnowledgeRequest(request, env);
     case 'INTERNAL_TENANTS':
       return tenantsApp.fetch(request, env);
     default:
@@ -82,12 +90,77 @@ function routeRequest(request: Request, env: Env, target: RouteTarget): Promise<
   }
 }
 
+function routeIntelligenceRequest(request: Request, env: Env): Promise<Response> {
+  const url = new URL(request.url);
+  let rewrittenPath = url.pathname;
+
+  // /api/v1/intelligence/* -> think/govern compatible paths
+  if (rewrittenPath === '/api/v1/intelligence/signals') {
+    rewrittenPath = '/v1/signals';
+  } else if (rewrittenPath === '/api/v1/intelligence/situations') {
+    rewrittenPath = '/v1/situations';
+  } else if (rewrittenPath === '/api/v1/intelligence/agents') {
+    rewrittenPath = '/health';
+  }
+
+  // /api/v1/cognitive/* -> consolidated intelligence routes
+  if (rewrittenPath === '/api/v1/cognitive/signals') {
+    rewrittenPath = '/v1/signals';
+  } else if (rewrittenPath === '/api/v1/cognitive/think/analyze') {
+    rewrittenPath = '/v1/think/analyze';
+  } else if (rewrittenPath === '/api/v1/cognitive/act/execute') {
+    rewrittenPath = '/act/execute';
+  } else if (rewrittenPath === '/api/v1/cognitive/govern/policies') {
+    rewrittenPath = '/v1/policies';
+  } else if (rewrittenPath.startsWith('/api/v1/cognitive/govern/policies/')) {
+    rewrittenPath = rewrittenPath.replace('/api/v1/cognitive/govern/policies/', '/v1/policies/');
+  }
+
+  // /api/v1/agents/* frontend aliases -> agents worker routes
+  if (rewrittenPath === '/api/v1/agents/colony/run') {
+    rewrittenPath = '/colony/run';
+  } else if (rewrittenPath.startsWith('/api/v1/agents/colony/history/')) {
+    rewrittenPath = rewrittenPath.replace('/api/v1/agents/colony/history/', '/colony/history/');
+  } else if (rewrittenPath.startsWith('/api/v1/agents/colony/')) {
+    rewrittenPath = rewrittenPath.replace('/api/v1/agents/colony/', '/colony/');
+  } else if (rewrittenPath === '/api/v1/agents/health') {
+    rewrittenPath = '/health';
+  } else {
+    const agentRunMatch = rewrittenPath.match(/^\/api\/v1\/agents\/(research|analyst|writer|planner|executor)$/);
+    if (agentRunMatch) {
+      rewrittenPath = `/agent/${agentRunMatch[1]}`;
+    }
+  }
+
+  if (rewrittenPath !== url.pathname) {
+    const rewrittenUrl = new URL(request.url);
+    rewrittenUrl.pathname = rewrittenPath;
+    const rewrittenRequest = new Request(rewrittenUrl.toString(), request);
+    return env.INTELLIGENCE.fetch(rewrittenRequest);
+  }
+
+  return env.INTELLIGENCE.fetch(request);
+}
+
 function routeBillingRequest(request: Request, env: Env): Promise<Response> {
   const url = new URL(request.url);
   let rewrittenPath = url.pathname;
 
-  // Gateway exposes /api/v1/billing/*, billing service handlers are /v1/billing/*.
-  if (rewrittenPath.startsWith('/api/v1/billing')) {
+  // Legacy aliases for billing endpoints implemented under /v1/* in billing service.
+  if (rewrittenPath.startsWith('/api/v1/billing/entitlements/')) {
+    rewrittenPath = rewrittenPath.replace('/api/v1/billing/entitlements/', '/v1/entitlements/');
+  } else if (rewrittenPath.startsWith('/api/v1/billing/usage/')) {
+    rewrittenPath = rewrittenPath.replace('/api/v1/billing/usage/', '/v1/usage/');
+  } else if (rewrittenPath === '/api/v1/billing/usage') {
+    rewrittenPath = '/v1/usage';
+  } else if (rewrittenPath.startsWith('/api/v1/billing/invoices/')) {
+    rewrittenPath = rewrittenPath.replace('/api/v1/billing/invoices/', '/v1/invoices/');
+  } else if (rewrittenPath === '/api/v1/billing/subscriptions') {
+    rewrittenPath = '/v1/subscriptions';
+  } else if (rewrittenPath.startsWith('/api/v1/billing/subscriptions/')) {
+    rewrittenPath = rewrittenPath.replace('/api/v1/billing/subscriptions/', '/v1/subscriptions/');
+  } else if (rewrittenPath.startsWith('/api/v1/billing')) {
+    // Canonical billing v1 namespace is /v1/billing/* for plan, checkout, and webhook APIs.
     rewrittenPath = rewrittenPath.replace(/^\/api/, '');
   }
 
@@ -106,6 +179,80 @@ function routeBillingRequest(request: Request, env: Env): Promise<Response> {
   return billingApp.fetch(request, env);
 }
 
+function routeConnectorRequest(request: Request, env: Env): Promise<Response> {
+  const url = new URL(request.url);
+  let rewrittenPath = url.pathname;
+  let rewrittenMethod = request.method;
+
+  // Support legacy/pluralized frontend connector routes.
+  if (rewrittenPath === '/api/v1/connectors/list') {
+    rewrittenPath = '/api/v1/connector/list';
+  } else {
+    const authorizeMatch = rewrittenPath.match(/^\/api\/v1\/connectors\/([^/]+)\/authorize$/);
+    if (authorizeMatch) {
+      rewrittenPath = `/api/v1/connector/oauth/init/${authorizeMatch[1]}`;
+      // Loader expects POST for oauth/init.
+      rewrittenMethod = 'POST';
+    }
+
+    const callbackMatch = rewrittenPath.match(/^\/api\/v1\/connectors\/([^/]+)\/callback$/);
+    if (callbackMatch) {
+      rewrittenPath = '/api/v1/connector/oauth/callback';
+      url.searchParams.set('provider', callbackMatch[1]);
+    }
+
+    const disconnectMatch = rewrittenPath.match(/^\/api\/v1\/connectors\/([^/]+)\/disconnect$/);
+    if (disconnectMatch) {
+      rewrittenPath = `/api/v1/connector/disconnect/${disconnectMatch[1]}`;
+      rewrittenMethod = 'POST';
+    }
+
+    const statusMatch = rewrittenPath.match(/^\/api\/v1\/connectors\/([^/]+)\/status$/);
+    if (statusMatch) {
+      rewrittenPath = `/api/v1/connector/status/${statusMatch[1]}`;
+    }
+  }
+
+  if (rewrittenPath !== url.pathname || rewrittenMethod !== request.method) {
+    const rewrittenUrl = new URL(request.url);
+    rewrittenUrl.pathname = rewrittenPath;
+    rewrittenUrl.search = url.search;
+    const rewrittenRequest = new Request(rewrittenUrl.toString(), {
+      method: rewrittenMethod,
+      headers: request.headers,
+      body: rewrittenMethod === 'GET' || rewrittenMethod === 'HEAD' ? undefined : request.body,
+    });
+    return env.CONNECTOR.fetch(rewrittenRequest);
+  }
+
+  return env.CONNECTOR.fetch(request);
+}
+
+function routeKnowledgeRequest(request: Request, env: Env): Promise<Response> {
+  const url = new URL(request.url);
+  let rewrittenPath = url.pathname;
+
+  // Gateway /api/v1/knowledge/* compatibility for knowledge worker path contracts.
+  if (rewrittenPath === '/api/v1/knowledge/search') {
+    rewrittenPath = '/knowledge/search';
+  } else if (rewrittenPath === '/api/v1/knowledge/sessions') {
+    rewrittenPath = '/knowledge/search/sessions';
+  } else if (rewrittenPath === '/api/v1/knowledge/upload') {
+    rewrittenPath = '/v1/store/upload';
+  } else if (rewrittenPath === '/api/v1/knowledge/ingest') {
+    rewrittenPath = '/v1/knowledge/ingest';
+  }
+
+  if (rewrittenPath !== url.pathname) {
+    const rewrittenUrl = new URL(request.url);
+    rewrittenUrl.pathname = rewrittenPath;
+    const rewrittenRequest = new Request(rewrittenUrl.toString(), request);
+    return env.KNOWLEDGE.fetch(rewrittenRequest);
+  }
+
+  return env.KNOWLEDGE.fetch(request);
+}
+
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const allowedOrigins = env.ALLOWED_ORIGINS
@@ -119,7 +266,7 @@ export default {
       return new Response(null, {
         headers: {
           'Access-Control-Allow-Origin': corsOrigin,
-          'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
+          'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
           'Access-Control-Allow-Headers': 'Authorization, Content-Type, x-tenant-id, x-idempotency-key, x-view-context, x-approval-token',
           'Access-Control-Max-Age': '86400',
         }

@@ -16,21 +16,6 @@ export default {
     const url = new URL(request.url);
     const tenantId = request.headers.get('x-tenant-id') || '';
 
-    const hitlPrefixes = ['/hitl/', '/api/v1/cognitive/hitl/'];
-    const hitlPrefix = hitlPrefixes.find((prefix) => url.pathname.startsWith(prefix));
-    if (hitlPrefix) {
-      const id = env.HITL_GATE.idFromName('global');
-      const stub = env.HITL_GATE.get(id);
-      const suffix = url.pathname.slice(hitlPrefix.length - 1);
-      const proxiedUrl = `http://hitl${suffix}${url.search}`;
-      const proxied = new Request(proxiedUrl, {
-        method: request.method,
-        headers: request.headers,
-        body: request.body,
-      });
-      return stub.fetch(proxied);
-    }
-
     // Health check
     if (url.pathname === '/health') {
       return new Response(JSON.stringify({ status: 'ok', service: 'workflow' }), {
@@ -62,6 +47,25 @@ export default {
       return handleApproval(body, env, tenantId, request.headers.get('x-user-id') || '');
     }
 
+    // Durable Object HITL endpoints
+    if (
+      url.pathname === '/hitl/create' ||
+      url.pathname === '/hitl/resolve' ||
+      url.pathname === '/hitl/status' ||
+      url.pathname === '/hitl/count'
+    ) {
+      return proxyHitlDo(request, env, url.pathname.replace('/hitl', ''));
+    }
+    if (
+      url.pathname === '/api/v1/cognitive/hitl/create' ||
+      url.pathname === '/api/v1/cognitive/hitl/resolve' ||
+      url.pathname === '/api/v1/cognitive/hitl/status' ||
+      url.pathname === '/api/v1/cognitive/hitl/count'
+    ) {
+      const suffix = url.pathname.replace('/api/v1/cognitive/hitl', '');
+      return proxyHitlDo(request, env, suffix);
+    }
+
     // Audit trail
     if (url.pathname === '/api/v1/cognitive/audit') {
       return getAuditLog(env, tenantId, url.searchParams);
@@ -75,6 +79,18 @@ export default {
     return new Response('BFF service', { status: 200 });
   }
 };
+
+async function proxyHitlDo(request: Request, env: Env, suffix: string): Promise<Response> {
+  const id = env.HITL_GATE.idFromName('global');
+  const stub = env.HITL_GATE.get(id);
+  const proxiedUrl = `http://hitl${suffix}`;
+  const proxied = new Request(proxiedUrl, {
+    method: request.method,
+    headers: request.headers,
+    body: request.method === 'GET' || request.method === 'HEAD' ? undefined : request.body,
+  });
+  return stub.fetch(proxied);
+}
 
 export { HITLGate };
 

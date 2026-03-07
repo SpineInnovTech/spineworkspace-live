@@ -46,6 +46,18 @@ export default {
       return handleOAuthCallback(request, env);
     }
 
+    // Connector status by provider
+    if (url.pathname.startsWith('/api/v1/connector/status/') && request.method === 'GET') {
+      const provider = url.pathname.split('/').pop()!;
+      return connectorStatus(env, tenantId, provider);
+    }
+
+    // Disconnect provider
+    if (url.pathname.startsWith('/api/v1/connector/disconnect/') && request.method === 'POST') {
+      const provider = url.pathname.split('/').pop()!;
+      return disconnectConnector(env, tenantId, provider);
+    }
+
     return new Response('Connector service', { status: 200 });
   },
 
@@ -212,4 +224,51 @@ async function handleOAuthCallback(request: Request, env: Env): Promise<Response
 
   // Redirect back to app
   return Response.redirect('https://app.integratewise.ai/settings/connectors?connected=' + tool);
+}
+
+async function connectorStatus(env: Env, tenantId: string, provider: string): Promise<Response> {
+  const { createClient } = await import('@supabase/supabase-js');
+  const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
+
+  const { data } = await supabase
+    .from('connectors')
+    .select('tool_name,status,config,updated_at')
+    .eq('tenant_id', tenantId)
+    .eq('tool_name', provider)
+    .order('updated_at', { ascending: false })
+    .limit(1);
+
+  const connector = data?.[0] || null;
+  return new Response(JSON.stringify({
+    provider,
+    status: connector?.status || 'not_connected',
+    connector,
+  }), {
+    headers: { 'Content-Type': 'application/json' }
+  });
+}
+
+async function disconnectConnector(env: Env, tenantId: string, provider: string): Promise<Response> {
+  const { createClient } = await import('@supabase/supabase-js');
+  const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
+
+  const { error } = await supabase
+    .from('connectors')
+    .update({
+      status: 'inactive',
+      config: { disconnected_at: new Date().toISOString() },
+    })
+    .eq('tenant_id', tenantId)
+    .eq('tool_name', provider);
+
+  if (error) {
+    return new Response(JSON.stringify({ error: 'Failed to disconnect connector' }), {
+      status: 500,
+      headers: { 'Content-Type': 'application/json' }
+    });
+  }
+
+  return new Response(JSON.stringify({ success: true, provider, status: 'inactive' }), {
+    headers: { 'Content-Type': 'application/json' }
+  });
 }
