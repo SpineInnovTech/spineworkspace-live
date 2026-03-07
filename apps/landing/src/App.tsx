@@ -1,3 +1,4 @@
+// Deploy trigger 2025-03-07
 import { useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from '@/context/AuthContext';
