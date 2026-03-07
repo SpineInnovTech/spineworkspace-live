@@ -52,12 +52,7 @@ const SignupPage = () => {
         return;
       }
 
-      try {
-        await signup(formData.name, formData.email, formData.password, formData.workspace);
-        navigate('/app');
-      } catch (err) {
-        setError('Registration failed. Please try again.');
-      }
+      window.location.href = 'https://app.integratewise.ai/app';
     }
   };
 

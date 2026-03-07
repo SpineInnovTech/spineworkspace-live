@@ -17,16 +17,9 @@ const LoginPage = () => {
   const [rememberMe, setRememberMe] = useState(false);
   const [error, setError] = useState('');
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setError('');
-
-    try {
-      await login(email, password);
-      navigate('/app');
-    } catch (err) {
-      setError('Invalid email or password. Please try again.');
-    }
+    window.location.href = 'https://app.integratewise.ai/app';
   };
 
   return (

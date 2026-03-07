@@ -33,7 +33,7 @@ import TermsPage from '@/pages/TermsPage';
 import CookiesPage from '@/pages/CookiesPage';
 import DpaPage from '@/pages/DpaPage';
 
-const APP_ENTRY_URL = import.meta.env.VITE_APP_ENTRY_URL || 'https://integratewise.ai/app';
+const APP_ENTRY_URL = import.meta.env.VITE_APP_ENTRY_URL || 'https://app.integratewise.ai/app';
 
 const ExternalAppRedirect = () => {
   useEffect(() => {
