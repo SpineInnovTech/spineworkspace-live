@@ -45,6 +45,7 @@ interface CommandPaletteProps {
   isOpen: boolean;
   onClose: () => void;
   onNavigate: (module: string) => void;
+  onDeepDive?: (domain: string) => void;
 }
 
 interface CommandItem {
@@ -56,13 +57,18 @@ interface CommandItem {
   action: () => void;
 }
 
-export function CommandPalette({ isOpen, onClose, onNavigate }: CommandPaletteProps) {
+export function CommandPalette({ isOpen, onClose, onNavigate, onDeepDive }: CommandPaletteProps) {
   const [query, setQuery] = useState("");
   const [selectedIndex, setSelectedIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const nav = (module: L1Module) => {
     onNavigate(module);
+    onClose();
+  };
+
+  const deepDive = (domain: string) => {
+    onDeepDive?.(domain);
     onClose();
   };
 
@@ -73,6 +79,12 @@ export function CommandPalette({ isOpen, onClose, onNavigate }: CommandPalettePr
     { id: "new-deal", label: "Create Deal", description: "Add a new sales deal", icon: DollarSign, category: "Quick Actions", action: () => nav("Deals") },
     { id: "new-task", label: "Create Task", description: "Add a new task", icon: Plus, category: "Quick Actions", action: () => nav("Tasks") },
     { id: "view-intelligence", label: "Open Intelligence", description: "View AI insights", icon: Sparkles, category: "Quick Actions", action: () => onClose() },
+
+    // Deep Dives
+    { id: "dd-cs", label: "Deep Dive: Account Success", description: "Full CS workspace with entity deep views", icon: Building2, category: "Deep Dives", action: () => deepDive("account-success") },
+    { id: "dd-personal", label: "Deep Dive: Personal", description: "Individual productivity hub", icon: User, category: "Deep Dives", action: () => deepDive("personal") },
+    { id: "dd-revops", label: "Deep Dive: RevOps", description: "Revenue intelligence workspace", icon: BarChart3, category: "Deep Dives", action: () => deepDive("revops") },
+    { id: "dd-salesops", label: "Deep Dive: SalesOps", description: "Sales execution hub", icon: Target, category: "Deep Dives", action: () => deepDive("salesops") },
 
     // Core Modules
     { id: "home", label: "Home Dashboard", icon: Home, category: "Core Modules", action: () => nav("Home") },

@@ -60,9 +60,13 @@ import {
   Share2,
   Globe,
   Award,
+  ShieldCheck,
+  Ticket,
+  TrendingDown,
 } from "lucide-react";
 import { LogoMark } from "../landing/Logo";
 import { CommandPalette } from "../navigation/command-palette";
+import { NotificationCenter } from "../notifications/notification-center";
 import type { Domain } from "./workspace-config";
 import { getDomainConfig, getWorkNavigation, getPersonalNavigation } from "./workspace-config";
 import { ContentRouter } from "./content-router";
@@ -118,6 +122,51 @@ const ICON_MAP: Record<string, any> = {
   Share2,
   Globe,
   Award,
+  ShieldCheck,
+  Ticket,
+  TrendingDown,
+};
+
+const MODULE_PATH_MAP: Record<string, string> = {
+  Home: "/work/dashboard",
+  Projects: "/work/projects",
+  Accounts: "/work/accounts",
+  Contacts: "/work/contacts",
+  Meetings: "/work/meetings",
+  Docs: "/work/docs",
+  Tasks: "/work/tasks",
+  Calendar: "/personal/calendar",
+  Notes: "/personal/notes",
+  "Knowledge Space": "/work/docs",
+  Team: "/work/team",
+  Pipeline: "/work/pipeline",
+  Risks: "/work/risks",
+  Expansion: "/work/expansion",
+  Analytics: "/work/analytics",
+  Integrations: "/work/integrations",
+  "AI Chat": "/work/dashboard",
+  Settings: "/work/settings",
+  Subscriptions: "/work/subscriptions",
+  Profile: "/personal/dashboard",
+  Campaigns: "/work/campaigns",
+  Workflows: "/work/workflows",
+  Deals: "/work/deals",
+  Forecasting: "/work/forecasting",
+  Activities: "/work/activities",
+  Quotes: "/work/quotes",
+  Attribution: "/work/attribution",
+  Forms: "/work/forms",
+  Social: "/work/social",
+  "Email Studio": "/work/email",
+  Blog: "/work/blog",
+  SEO: "/work/seo",
+  "Media Library": "/work/media",
+  Pages: "/work/pages",
+  Theme: "/work/theme",
+  Website: "/work/website",
+  RBAC: "/work/permissions",
+  Approvals: "/work/compliance",
+  Admin: "/work/users",
 };
 
 // ─── MAIN COMPONENT ─────────────────────────────────────────────────────────
@@ -126,6 +175,7 @@ export function WorkspaceShellNew({ domain, userName, onLogout }: WorkspaceShell
   const [activeView, setActiveView] = useState<WorkspaceView>("WORK");
   const [activePath, setActivePath] = useState("/work/dashboard");
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
+  const [notificationOpen, setNotificationOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
 
   // Hydration Fabric status — live indicator in header
@@ -184,7 +234,13 @@ export function WorkspaceShellNew({ domain, userName, onLogout }: WorkspaceShell
     };
   }, [userMenuOpen]);
   
-  const handleNavigate = useCallback((path: string) => {
+  const resolveNavigationTarget = useCallback((value: string) => {
+    if (value.startsWith("/")) return value;
+    return MODULE_PATH_MAP[value] || "/work/dashboard";
+  }, []);
+
+  const handleNavigate = useCallback((pathOrModule: string) => {
+    const path = resolveNavigationTarget(pathOrModule);
     setActivePath(path);
     // Determine view from path
     if (path.startsWith("/personal")) {
@@ -192,7 +248,17 @@ export function WorkspaceShellNew({ domain, userName, onLogout }: WorkspaceShell
     } else if (path.startsWith("/work")) {
       setActiveView("WORK");
     }
-  }, []);
+  }, [resolveNavigationTarget]);
+
+  const handleDeepDive = useCallback((target: string) => {
+    const deepDivePathMap: Record<string, string> = {
+      "account-success": "/work/accounts",
+      personal: "/personal/dashboard",
+      revops: "/work/revenue",
+      salesops: "/work/pipeline",
+    };
+    handleNavigate(deepDivePathMap[target] || "/work/dashboard");
+  }, [handleNavigate]);
   
   return (
     <div className="h-screen w-screen flex flex-col overflow-hidden bg-[#0C1222] text-white font-sans">
@@ -260,7 +326,12 @@ export function WorkspaceShellNew({ domain, userName, onLogout }: WorkspaceShell
           </button>
           
           {/* Notifications */}
-          <button className="w-9 h-9 rounded-lg bg-black/20 hover:bg-white/10 transition-colors flex items-center justify-center relative">
+          <button
+            onClick={() => setNotificationOpen(true)}
+            aria-label="Open notifications"
+            title="Open notifications"
+            className="w-9 h-9 rounded-lg bg-black/20 hover:bg-white/10 transition-colors flex items-center justify-center relative"
+          >
             <Bell className="w-4 h-4" />
             <div className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-red-500" />
           </button>
@@ -416,6 +487,13 @@ export function WorkspaceShellNew({ domain, userName, onLogout }: WorkspaceShell
         isOpen={commandPaletteOpen}
         onClose={() => setCommandPaletteOpen(false)}
         onNavigate={handleNavigate}
+        onDeepDive={handleDeepDive}
+      />
+
+      <NotificationCenter
+        isOpen={notificationOpen}
+        onClose={() => setNotificationOpen(false)}
+        onNavigate={(module) => handleNavigate(module)}
       />
 
       {/* L2 Cognitive Layer — event-driven sliding panel (⌘J to toggle) */}

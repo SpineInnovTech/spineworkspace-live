@@ -20,7 +20,6 @@ import {
   Upload,
   Zap,
   Loader2,
-  Building2,
   Users,
   Target,
   TrendingUp,
@@ -33,8 +32,6 @@ import {
   GraduationCap,
   BarChart3,
   FileText,
-  CheckSquare,
-  Clock,
   AlertCircle,
   Sparkles,
   CheckCircle,
@@ -68,6 +65,13 @@ const STEPS = [
   { id: "accelerator", label: "Accelerator", icon: Zap },
 ];
 
+const STEP_PHASE_LABELS = [
+  "Phase 1 of 3",
+  "Phase 2 of 3",
+  "Phase 3 of 3",
+  "Phase 3 of 3",
+];
+
 // ─── STEP 1: ROLE & DOMAIN SELECTION ────────────────────────────────────────
 
 const DOMAINS = [
@@ -75,70 +79,70 @@ const DOMAINS = [
     id: "CUSTOMER_SUCCESS" as Domain, 
     label: "Customer Success", 
     icon: Users, 
-    color: "#10B981",
+    colorClass: "text-emerald-400",
     description: "Manage accounts, health scores, renewals"
   },
   { 
     id: "SALES" as Domain, 
     label: "Sales", 
     icon: Target, 
-    color: "#0EA5E9",
+    colorClass: "text-sky-400",
     description: "Pipeline, deals, forecasting"
   },
   { 
     id: "REVOPS" as Domain, 
     label: "Revenue Operations", 
     icon: TrendingUp, 
-    color: "#8B5CF6",
+    colorClass: "text-violet-400",
     description: "Revenue analytics, territories, quotas"
   },
   { 
     id: "MARKETING" as Domain, 
     label: "Marketing", 
     icon: MessageSquare, 
-    color: "#EC4899",
+    colorClass: "text-pink-400",
     description: "Campaigns, leads, attribution"
   },
   { 
     id: "PRODUCT_ENGINEERING" as Domain, 
     label: "Product & Engineering", 
     icon: Code, 
-    color: "#6366F1",
+    colorClass: "text-indigo-400",
     description: "Roadmap, sprints, releases"
   },
   { 
     id: "FINANCE" as Domain, 
     label: "Finance", 
     icon: DollarSign, 
-    color: "#14B8A6",
+    colorClass: "text-teal-400",
     description: "Revenue, expenses, forecasting"
   },
   { 
     id: "SERVICE" as Domain, 
     label: "Customer Service", 
     icon: Mail, 
-    color: "#F59E0B",
+    colorClass: "text-amber-400",
     description: "Tickets, CSAT, knowledge base"
   },
   { 
     id: "PROCUREMENT" as Domain, 
     label: "Procurement", 
     icon: ShoppingCart, 
-    color: "#84CC16",
+    colorClass: "text-lime-400",
     description: "Vendors, orders, contracts"
   },
   { 
     id: "IT_ADMIN" as Domain, 
     label: "IT & Admin", 
     icon: Wrench, 
-    color: "#64748B",
+    colorClass: "text-slate-400",
     description: "Users, permissions, integrations"
   },
   { 
     id: "STUDENT_TEACHER" as Domain, 
     label: "Student / Teacher", 
     icon: GraduationCap, 
-    color: "#F97316",
+    colorClass: "text-orange-400",
     description: "Courses, assignments, grades"
   },
 ];
@@ -177,7 +181,16 @@ const INTEGRATION_CATEGORIES = {
 
 // ─── STEP 4: ACCELERATORS ───────────────────────────────────────────────────
 
-const ACCELERATORS = [
+type AcceleratorOption = {
+  id: string;
+  label: string;
+  domain: Domain | "ALL";
+  description: string;
+  price: string;
+  icon: any;
+};
+
+const ACCELERATORS: AcceleratorOption[] = [
   { 
     id: "csm-playbook", 
     label: "CSM Playbook", 
@@ -210,6 +223,62 @@ const ACCELERATORS = [
     price: "$49",
     icon: MessageSquare
   },
+  {
+    id: "eng-sprint-kit",
+    label: "Sprint Delivery Kit",
+    domain: "PRODUCT_ENGINEERING",
+    description: "Roadmap templates, sprint boards, release checklists",
+    price: "$59",
+    icon: Code,
+  },
+  {
+    id: "finance-controls",
+    label: "Finance Control Hub",
+    domain: "FINANCE",
+    description: "P&L templates, variance tracking, monthly close workflows",
+    price: "$69",
+    icon: DollarSign,
+  },
+  {
+    id: "service-ops-kit",
+    label: "Service Ops Kit",
+    domain: "SERVICE",
+    description: "Ticket triage flows, SLA dashboards, CSAT loops",
+    price: "$59",
+    icon: Mail,
+  },
+  {
+    id: "procurement-ops-kit",
+    label: "Procurement Ops",
+    domain: "PROCUREMENT",
+    description: "Vendor scoring, PO workflows, contract renewal tracker",
+    price: "$59",
+    icon: ShoppingCart,
+  },
+  {
+    id: "it-admin-ops",
+    label: "IT Admin Ops",
+    domain: "IT_ADMIN",
+    description: "Access governance, audit trails, integration guardrails",
+    price: "$79",
+    icon: Wrench,
+  },
+  {
+    id: "edu-operations",
+    label: "Academic Operations",
+    domain: "STUDENT_TEACHER",
+    description: "Curriculum plans, assignment pipelines, progress insights",
+    price: "$49",
+    icon: GraduationCap,
+  },
+  {
+    id: "ops-foundation-pack",
+    label: "Operations Foundation Pack",
+    domain: "ALL",
+    description: "Cross-functional dashboards, goals, and workflow templates",
+    price: "$39",
+    icon: Zap,
+  },
 ];
 
 // ─── MAIN COMPONENT ─────────────────────────────────────────────────────────
@@ -235,15 +304,18 @@ export function OnboardingFlowNew({ onComplete, initialUserName, initialEmail }:
   const [uploadedFiles, setUploadedFiles] = useState<File[]>([]);
   const [uploadError, setUploadError] = useState("");
   const [fileUploadStatus, setFileUploadStatus] = useState<Record<string, "pending" | "uploading" | "success" | "error">>({});
-  const [uploadingCount, setUploadingCount] = useState(0);
   
   // Step 4: Accelerator
   const [selectedAccelerator, setSelectedAccelerator] = useState<string | null>(null);
+
+  const getFileKey = useCallback((file: File) => {
+    return `${file.name}-${file.size}-${file.lastModified}`;
+  }, []);
   
   // Upload file to Store service
   const uploadFileToStore = useCallback(async (file: File) => {
     try {
-      const fileKey = file.name;
+      const fileKey = getFileKey(file);
       setFileUploadStatus(prev => ({ ...prev, [fileKey]: "uploading" }));
 
       const formData = new FormData();
@@ -287,12 +359,12 @@ export function OnboardingFlowNew({ onComplete, initialUserName, initialEmail }:
         return null;
       }
     } catch (err) {
-      const fileKey = file.name;
+      const fileKey = getFileKey(file);
       setFileUploadStatus(prev => ({ ...prev, [fileKey]: "error" }));
       console.warn("[Onboarding] File upload error:", err);
       return null;
     }
-  }, [selectedDomain]);
+  }, [auth.user, getFileKey, selectedDomain]);
 
   const handleFileUpload = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []);
@@ -317,22 +389,26 @@ export function OnboardingFlowNew({ onComplete, initialUserName, initialEmail }:
       return true;
     });
 
-    setUploadedFiles(prev => [...prev, ...validFiles]);
+    setUploadedFiles(prev => {
+      const existing = new Set(prev.map(getFileKey));
+      const deduped = validFiles.filter((file) => !existing.has(getFileKey(file)));
+      return [...prev, ...deduped];
+    });
 
     // Start non-blocking upload for each file
     validFiles.forEach(file => {
-      const fileKey = file.name;
+      const fileKey = getFileKey(file);
       setFileUploadStatus(prev => ({ ...prev, [fileKey]: "pending" }));
       // Non-blocking upload in background
       uploadFileToStore(file).catch(() => {
         setFileUploadStatus(prev => ({ ...prev, [fileKey]: "error" }));
       });
     });
-  }, [uploadFileToStore]);
+  }, [getFileKey, uploadFileToStore]);
   
   const removeFile = useCallback((index: number) => {
     setUploadedFiles(prev => prev.filter((_, i) => i !== index));
-  }, []);
+  }, [auth.user]);
 
   // Initiate connector OAuth flow
   const initiateConnectorOAuth = useCallback(async (connectorId: string) => {
@@ -410,7 +486,7 @@ export function OnboardingFlowNew({ onComplete, initialUserName, initialEmail }:
   
   const canProceed = () => {
     switch (step) {
-      case 0: return !!selectedDomain && userName.length > 0;
+      case 0: return !!selectedDomain && userName.trim().length > 0;
       case 1: return !!connectors.crm && !!connectors.task && !!connectors.workspace;
       case 2: return true; // File upload is optional
       case 3: return true; // Accelerator is optional
@@ -427,40 +503,52 @@ export function OnboardingFlowNew({ onComplete, initialUserName, initialEmail }:
       </div>
       
       <div className="w-full max-w-4xl relative z-10">
+        <div className="text-center mb-6 space-y-2">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-semibold">
+            <Rocket className="w-3.5 h-3.5" />
+            3-Phase Guided Onboarding
+          </div>
+          <p className="text-xs text-slate-400">
+            OAuth-first setup, domain-aware defaults, and instant workspace hydration in under 60 seconds.
+          </p>
+        </div>
+
         {/* Logo */}
         <div className="flex items-center gap-2 justify-center mb-8">
           <LogoMark size={80} />
         </div>
         
         {/* Progress Stepper */}
-        <div className="flex items-center justify-between mb-12 px-2 max-w-2xl mx-auto">
+        <div className="flex items-start mb-12 px-2 max-w-2xl mx-auto">
           {STEPS.map((s, i) => {
             const Icon = s.icon;
             const isActive = i === step;
             const isCompleted = i < step;
             
             return (
-              <div key={s.id} className="flex flex-col items-center gap-2 flex-1">
-                <div className={`w-10 h-10 rounded-full flex items-center justify-center transition-all ${
-                  isActive ? "bg-emerald-500 scale-110" :
-                  isCompleted ? "bg-teal-500" :
-                  "bg-white/10"
-                }`}>
-                  {isCompleted ? (
-                    <CheckCircle2 className="w-5 h-5" />
-                  ) : (
-                    <Icon className="w-5 h-5" />
-                  )}
+              <div key={s.id} className="flex items-center flex-1">
+                <div className="flex flex-col items-center gap-2">
+                  <div className={`w-10 h-10 rounded-full flex items-center justify-center transition-all ${
+                    isActive ? "bg-emerald-500 scale-110" :
+                    isCompleted ? "bg-teal-500" :
+                    "bg-white/10"
+                  }`}>
+                    {isCompleted ? (
+                      <CheckCircle2 className="w-5 h-5" />
+                    ) : (
+                      <Icon className="w-5 h-5" />
+                    )}
+                  </div>
+                  <span className={`text-xs font-medium whitespace-nowrap ${isActive ? "text-white" : "text-slate-500"}`}>
+                    {s.label}
+                  </span>
+                  <span className="text-[10px] text-slate-500">{STEP_PHASE_LABELS[i]}</span>
                 </div>
-                <span className={`text-xs font-medium ${isActive ? "text-white" : "text-slate-500"}`}>
-                  {s.label}
-                </span>
-                
-                {/* Connector Line */}
+
                 {i < STEPS.length - 1 && (
-                  <div className={`absolute w-[calc(25%-2rem)] h-0.5 top-5 transition-all ${
+                  <div className={`flex-1 h-0.5 mx-4 transition-all ${
                     isCompleted ? "bg-teal-500" : "bg-white/10"
-                  }`} style={{ left: `calc(${(i + 1) * 25}% - 1rem)` }} />
+                  }`} />
                 )}
               </div>
             );
@@ -495,6 +583,16 @@ export function OnboardingFlowNew({ onComplete, initialUserName, initialEmail }:
                       className="bg-[#0C1222] border-white/20 text-white"
                     />
                   </div>
+                  {initialEmail && (
+                    <div>
+                      <label className="text-sm font-medium text-slate-300 mb-2 block">Work Email</label>
+                      <Input
+                        value={initialEmail}
+                        readOnly
+                        className="bg-[#0C1222] border-white/20 text-slate-300 cursor-not-allowed"
+                      />
+                    </div>
+                  )}
                   
                   <div>
                     <label className="text-sm font-medium text-slate-300 mb-2 block">Select Your Domain</label>
@@ -516,7 +614,7 @@ export function OnboardingFlowNew({ onComplete, initialUserName, initialEmail }:
                             <div className="flex items-start gap-3">
                               <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${
                                 isSelected ? "bg-emerald-500/20" : "bg-white/10"
-                              }`} style={{ color: domain.color }}>
+                              } ${domain.colorClass}`}>
                                 <Icon className="w-5 h-5" />
                               </div>
                               <div className="flex-1 min-w-0">
@@ -628,7 +726,7 @@ export function OnboardingFlowNew({ onComplete, initialUserName, initialEmail }:
                     <div className="space-y-2">
                       <div className="text-sm font-medium text-slate-300">Uploaded Files ({uploadedFiles.length})</div>
                       {uploadedFiles.map((file, i) => {
-                        const status = fileUploadStatus[file.name] || "pending";
+                        const status = fileUploadStatus[getFileKey(file)] || "pending";
                         const statusIcon = status === "uploading" ? (
                           <Loader2 className="w-4 h-4 text-sky-400 animate-spin" />
                         ) : status === "success" ? (
@@ -686,7 +784,7 @@ export function OnboardingFlowNew({ onComplete, initialUserName, initialEmail }:
                 
                 <div className="grid grid-cols-2 gap-4">
                   {ACCELERATORS
-                    .filter(acc => !selectedDomain || acc.domain === selectedDomain)
+                    .filter(acc => !selectedDomain || acc.domain === selectedDomain || acc.domain === "ALL")
                     .map(acc => {
                       const Icon = acc.icon;
                       const isSelected = selectedAccelerator === acc.id;

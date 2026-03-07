@@ -10,6 +10,8 @@ import FeaturesPage from '@/pages/FeaturesPage';
 import ArchitecturePage from '@/pages/ArchitecturePage';
 import SecurityPage from '@/pages/SecurityPage';
 import ChangelogPage from '@/pages/ChangelogPage';
+import UseCasesPage from '@/pages/UseCasesPage';
+import ResourcesPage from '@/pages/ResourcesPage';
 
 // Company Pages
 import AboutPage from '@/pages/AboutPage';
@@ -78,8 +80,11 @@ function App() {
           {/* Product Routes */}
           <Route path="/features" element={<FeaturesPage />} />
           <Route path="/architecture" element={<ArchitecturePage />} />
+          <Route path="/product" element={<ArchitecturePage />} />
+          <Route path="/use-cases" element={<UseCasesPage />} />
           <Route path="/security" element={<SecurityPage />} />
           <Route path="/changelog" element={<ChangelogPage />} />
+          <Route path="/resources" element={<ResourcesPage />} />
 
           {/* Company Routes */}
           <Route path="/about" element={<AboutPage />} />
