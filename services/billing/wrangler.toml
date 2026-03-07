@@ -3,5 +3,14 @@ main = "src/index.ts"
 compatibility_date = "2024-12-01"
 compatibility_flags = ["nodejs_compat"]
 
+# Optional: bind KV for cross-instance webhook replay protection.
+# Without this, service uses in-memory replay cache per isolate.
+# [[kv_namespaces]]
+# binding = "WEBHOOK_REPLAY"
+# id = "replace-with-kv-namespace-id"
+#
+# [vars]
+# WEBHOOK_REPLAY_TTL_SECONDS = "86400"
+
 [env.staging]
 name = "integratewise-billing-staging"

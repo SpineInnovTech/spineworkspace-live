@@ -35,6 +35,10 @@ export interface Env {
   SUPABASE_SERVICE_ROLE_KEY: string;
   ALLOWED_ORIGINS?: string;
   HUBSPOT_WEBHOOK_SECRET?: string;
+  SALESFORCE_WEBHOOK_SECRET?: string;
+  GITHUB_WEBHOOK_SECRET?: string;
+  STRIPE_WEBHOOK_SECRET?: string;
+  RAZORPAY_WEBHOOK_SECRET?: string;
   ENABLE_SIGNALS?: string;
 }
 
@@ -144,6 +148,11 @@ export default {
 
     // Webhook routes bypass auth (they use signature verification)
     if (url.pathname.startsWith('/webhooks')) {
+      // Billing webhooks are verified in billing service itself.
+      if (url.pathname.startsWith('/webhooks/billing')) {
+        return routeRequest(request, env, 'INTERNAL_BILLING');
+      }
+
       const provider = url.pathname.split('/webhooks/')[1]?.split('/')[0] || 'unknown';
       const isValid = await verifyWebhook(provider, request.clone(), env);
       if (!isValid) {
@@ -271,6 +280,55 @@ async function verifyWebhook(provider: string, request: Request, env: Env): Prom
     const computedBase64 = base64FromBytes(new Uint8Array(digest));
     return timingSafeEqual(computedBase64, signature);
   }
+
+  if (provider === 'github') {
+    const signatureHeader = request.headers.get('x-hub-signature-256');
+    const secret = env.GITHUB_WEBHOOK_SECRET;
+    if (!signatureHeader || !secret) return false;
+
+    const body = await request.text();
+    const digestHex = await hmacHex(secret, body);
+    const expected = `sha256=${digestHex}`;
+    return timingSafeEqual(expected, signatureHeader);
+  }
+
+  if (provider === 'stripe') {
+    const signatureHeader = request.headers.get('stripe-signature');
+    const secret = env.STRIPE_WEBHOOK_SECRET;
+    if (!signatureHeader || !secret) return false;
+
+    const body = await request.text();
+    const parsed = parseStripeSignatureHeader(signatureHeader);
+    if (!parsed.timestamp || !parsed.v1) return false;
+
+    const signedPayload = `${parsed.timestamp}.${body}`;
+    const expected = await hmacHex(secret, signedPayload);
+    return timingSafeEqual(expected, parsed.v1);
+  }
+
+  if (provider === 'salesforce') {
+    const signatureHeader = request.headers.get('x-salesforce-signature');
+    const secret = env.SALESFORCE_WEBHOOK_SECRET;
+    if (!signatureHeader || !secret) return false;
+
+    const body = await request.text();
+    // Generic HMAC SHA256 validation for custom Salesforce webhook relays.
+    const expectedHex = await hmacHex(secret, body);
+    const expectedBase64 = base64FromHex(expectedHex);
+    return timingSafeEqual(expectedHex, signatureHeader.toLowerCase()) ||
+      timingSafeEqual(expectedBase64, signatureHeader);
+  }
+
+  if (provider === 'razorpay') {
+    const signatureHeader = request.headers.get('x-razorpay-signature');
+    const secret = env.RAZORPAY_WEBHOOK_SECRET;
+    if (!signatureHeader || !secret) return false;
+
+    const body = await request.text();
+    const expected = await hmacHex(secret, body);
+    return timingSafeEqual(expected, signatureHeader.toLowerCase());
+  }
+
   // Unknown providers are denied by default.
   return false;
 }
@@ -292,6 +350,36 @@ function base64FromBytes(bytes: Uint8Array): string {
   let binary = '';
   for (const b of bytes) binary += String.fromCharCode(b);
   return btoa(binary);
+}
+
+function base64FromHex(hex: string): string {
+  const bytes: number[] = [];
+  for (let i = 0; i < hex.length; i += 2) {
+    bytes.push(parseInt(hex.slice(i, i + 2), 16));
+  }
+  return base64FromBytes(new Uint8Array(bytes));
+}
+
+async function hmacHex(secret: string, payload: string): Promise<string> {
+  const key = await crypto.subtle.importKey(
+    'raw',
+    new TextEncoder().encode(secret),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign']
+  );
+  const digest = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(payload));
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+function parseStripeSignatureHeader(header: string): { timestamp?: string; v1?: string } {
+  const out: { timestamp?: string; v1?: string } = {};
+  for (const part of header.split(',')) {
+    const [key, value] = part.trim().split('=');
+    if (key === 't') out.timestamp = value;
+    if (key === 'v1') out.v1 = value;
+  }
+  return out;
 }
 
 async function readRecentSignals(signalCache?: KVNamespace): Promise<any[]> {

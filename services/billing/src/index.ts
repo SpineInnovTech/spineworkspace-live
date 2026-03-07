@@ -14,6 +14,8 @@ interface Env {
   // v3.6: D1 is edge cache only. Supabase PostgreSQL is SINGLE SOURCE OF TRUTH
   SUPABASE_URL: string
   SUPABASE_SERVICE_KEY: string
+  WEBHOOK_REPLAY?: KVNamespace
+  WEBHOOK_REPLAY_TTL_SECONDS?: string
   STRIPE_SECRET_KEY: string
   STRIPE_WEBHOOK_SECRET: string
   RAZORPAY_KEY_ID?: string
@@ -39,6 +41,10 @@ interface RazorpayOrder {
   amount: number
   currency: string
 }
+
+const localWebhookReplayCache = new Map<string, number>()
+const WEBHOOK_REPLAY_TTL_SECONDS = 24 * 60 * 60
+const MAX_LOCAL_REPLAY_KEYS = 5000
 
 // ============================================================================
 // v3.6: Supabase REST API Helpers
@@ -92,6 +98,161 @@ async function supabaseMutate(
   } catch {
     return null
   }
+}
+
+async function getPaymentTransactionStatus(
+  env: Env,
+  gateway: 'stripe' | 'razorpay',
+  gatewaySessionId: string,
+): Promise<string | null> {
+  const rows = await supabaseQuery(
+    env.SUPABASE_URL,
+    env.SUPABASE_SERVICE_KEY,
+    'payment_transactions',
+    `gateway=eq.${gateway}&gateway_session_id=eq.${gatewaySessionId}&limit=1`,
+  )
+  return rows?.[0]?.status || null
+}
+
+async function hasActiveTenantSubscription(
+  env: Env,
+  tenantId: string,
+  skuId: string,
+): Promise<boolean> {
+  const rows = await supabaseQuery(
+    env.SUPABASE_URL,
+    env.SUPABASE_SERVICE_KEY,
+    'tenant_subscriptions',
+    `tenant_id=eq.${tenantId}&sku_id=eq.${skuId}&status=in.(active,trial)&limit=1`,
+  )
+  return Boolean(rows?.length)
+}
+
+function normalizeReplayKeyPart(value: unknown): string {
+  return String(value || '').trim()
+}
+
+function stableStringHash(input: string): string {
+  let hash = 5381
+  for (let i = 0; i < input.length; i += 1) {
+    hash = ((hash << 5) + hash) ^ input.charCodeAt(i)
+  }
+  return (hash >>> 0).toString(16)
+}
+
+function buildWebhookReplayKey(provider: 'stripe' | 'razorpay', event: any, rawBody: string): string {
+  if (provider === 'stripe') {
+    const eventId = normalizeReplayKeyPart(event?.id)
+    if (eventId) return `stripe:${eventId}`
+    const checkoutSessionId = normalizeReplayKeyPart(event?.data?.object?.id)
+    if (checkoutSessionId) return `stripe:session:${checkoutSessionId}`
+  } else {
+    const eventName = normalizeReplayKeyPart(event?.event)
+    const paymentId = normalizeReplayKeyPart(event?.payload?.payment?.entity?.id)
+    if (eventName && paymentId) return `razorpay:${eventName}:${paymentId}`
+    const orderId = normalizeReplayKeyPart(event?.payload?.payment?.entity?.order_id)
+    if (eventName && orderId) return `razorpay:${eventName}:order:${orderId}`
+  }
+
+  // Last-resort deterministic replay key when payload misses canonical IDs.
+  return `${provider}:fallback:${stableStringHash(rawBody)}`
+}
+
+async function acquireWebhookReplayLock(
+  env: Env,
+  key: string,
+  ttlSeconds = WEBHOOK_REPLAY_TTL_SECONDS,
+): Promise<boolean> {
+  const parsedTtl = Number(env.WEBHOOK_REPLAY_TTL_SECONDS || '')
+  const resolvedTtl = Number.isFinite(parsedTtl) && parsedTtl > 0 ? parsedTtl : ttlSeconds
+  const now = Date.now()
+  if (localWebhookReplayCache.size > MAX_LOCAL_REPLAY_KEYS) {
+    for (const [cachedKey, expiry] of localWebhookReplayCache) {
+      if (expiry <= now) {
+        localWebhookReplayCache.delete(cachedKey)
+      }
+    }
+  }
+  const existingLocalExpiry = localWebhookReplayCache.get(key)
+  if (existingLocalExpiry && existingLocalExpiry > now) {
+    return false
+  }
+
+  if (env.WEBHOOK_REPLAY) {
+    const exists = await env.WEBHOOK_REPLAY.get(key)
+    if (exists) {
+      return false
+    }
+    await env.WEBHOOK_REPLAY.put(key, String(now), { expirationTtl: resolvedTtl })
+  }
+
+  localWebhookReplayCache.set(key, now + resolvedTtl * 1000)
+  return true
+}
+
+function timingSafeEqualHex(a: string, b: string): boolean {
+  const left = (a || '').trim().toLowerCase()
+  const right = (b || '').trim().toLowerCase()
+  if (!left || !right || left.length !== right.length) return false
+
+  let mismatch = 0
+  for (let i = 0; i < left.length; i += 1) {
+    mismatch |= left.charCodeAt(i) ^ right.charCodeAt(i)
+  }
+  return mismatch === 0
+}
+
+async function hmacHex(secret: string, payload: string): Promise<string> {
+  const key = await crypto.subtle.importKey(
+    'raw',
+    new TextEncoder().encode(secret),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign'],
+  )
+  const digest = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(payload))
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('')
+}
+
+function parseStripeSignatureHeader(header: string): { timestamp?: string; signatures: string[] } {
+  const parsed: { timestamp?: string; signatures: string[] } = { signatures: [] }
+  for (const part of header.split(',')) {
+    const [key, value] = part.trim().split('=')
+    if (!key || !value) continue
+    if (key === 't') parsed.timestamp = value
+    if (key === 'v1') parsed.signatures.push(value)
+  }
+  return parsed
+}
+
+async function verifyStripeWebhookSignature(
+  body: string,
+  signatureHeader: string,
+  secret: string,
+): Promise<{ valid: boolean; error?: string; status?: number }> {
+  const parsed = parseStripeSignatureHeader(signatureHeader)
+  const ts = Number(parsed.timestamp)
+  if (!Number.isFinite(ts) || !parsed.signatures.length) {
+    return { valid: false, error: 'Invalid signature format', status: 400 }
+  }
+
+  // Reject timestamps older/newer than 5 minutes (replay protection).
+  if (Math.abs(Math.floor(Date.now() / 1000) - ts) > 300) {
+    return { valid: false, error: 'Webhook timestamp expired', status: 400 }
+  }
+
+  const expected = await hmacHex(secret, `${parsed.timestamp}.${body}`)
+  const isValid = parsed.signatures.some((candidate) => timingSafeEqualHex(expected, candidate))
+  return isValid ? { valid: true } : { valid: false, error: 'Invalid webhook signature', status: 401 }
+}
+
+async function verifyRazorpayWebhookSignature(
+  body: string,
+  signatureHeader: string,
+  secret: string,
+): Promise<boolean> {
+  const expected = await hmacHex(secret, body)
+  return timingSafeEqualHex(expected, signatureHeader)
 }
 
 const app = new Hono<{ Bindings: Env }>()
@@ -365,43 +526,19 @@ app.post('/webhooks/stripe', async (c) => {
     return c.json({ error: 'Missing signature or secret' }, 400)
   }
 
-  // Parse Stripe signature header: t=timestamp,v1=signature
-  const sigParts: Record<string, string> = {}
-  for (const part of signature.split(',')) {
-    const [key, value] = part.split('=')
-    if (key && value) sigParts[key] = value
-  }
-
-  const timestamp = sigParts['t']
-  const expectedSig = sigParts['v1']
-  if (!timestamp || !expectedSig) {
-    return c.json({ error: 'Invalid signature format' }, 400)
-  }
-
-  // Reject timestamps older than 5 minutes (replay protection)
-  const ts = parseInt(timestamp, 10)
-  if (Math.abs(Math.floor(Date.now() / 1000) - ts) > 300) {
-    return c.json({ error: 'Webhook timestamp expired' }, 400)
-  }
-
-  // Verify HMAC-SHA256 signature using Web Crypto API
-  const encoder = new TextEncoder()
-  const key = await crypto.subtle.importKey(
-    'raw',
-    encoder.encode(c.env.STRIPE_WEBHOOK_SECRET),
-    { name: 'HMAC', hash: 'SHA-256' },
-    false,
-    ['sign']
-  )
-  const signed = await crypto.subtle.sign('HMAC', key, encoder.encode(`${timestamp}.${body}`))
-  const computedSig = Array.from(new Uint8Array(signed)).map(b => b.toString(16).padStart(2, '0')).join('')
-
-  if (computedSig !== expectedSig) {
-    return c.json({ error: 'Invalid webhook signature' }, 401)
+  const verification = await verifyStripeWebhookSignature(body, signature, c.env.STRIPE_WEBHOOK_SECRET)
+  if (!verification.valid) {
+    return c.json({ error: verification.error || 'Invalid webhook signature' }, verification.status || 401)
   }
 
   try {
     const event = JSON.parse(body)
+    const replayKey = buildWebhookReplayKey('stripe', event, body)
+    const replayAllowed = await acquireWebhookReplayLock(c.env, replayKey)
+    if (!replayAllowed) {
+      console.log('Stripe webhook replay blocked', { replayKey })
+      return c.json({ received: true, duplicate: true })
+    }
     
     switch (event.type) {
       case 'customer.subscription.created':
@@ -440,24 +577,19 @@ app.post('/webhooks/razorpay', async (c) => {
     return c.json({ error: 'Missing signature or secret' }, 400)
   }
 
-  // Verify HMAC-SHA256 signature using Web Crypto API
-  const encoder = new TextEncoder()
-  const key = await crypto.subtle.importKey(
-    'raw',
-    encoder.encode(c.env.RAZORPAY_WEBHOOK_SECRET),
-    { name: 'HMAC', hash: 'SHA-256' },
-    false,
-    ['sign']
-  )
-  const signed = await crypto.subtle.sign('HMAC', key, encoder.encode(body))
-  const computedSig = Array.from(new Uint8Array(signed)).map(b => b.toString(16).padStart(2, '0')).join('')
-
-  if (computedSig !== signature) {
+  const valid = await verifyRazorpayWebhookSignature(body, signature, c.env.RAZORPAY_WEBHOOK_SECRET)
+  if (!valid) {
     return c.json({ error: 'Invalid webhook signature' }, 401)
   }
 
   try {
     const event = JSON.parse(body)
+    const replayKey = buildWebhookReplayKey('razorpay', event, body)
+    const replayAllowed = await acquireWebhookReplayLock(c.env, replayKey)
+    if (!replayAllowed) {
+      console.log('Razorpay webhook replay blocked', { replayKey })
+      return c.json({ received: true, duplicate: true })
+    }
     
     switch (event.event) {
       case 'subscription.activated':
@@ -715,46 +847,26 @@ app.post('/v1/billing/webhooks/stripe', async (c) => {
       return c.json({ error: 'Missing signature or secret' }, 400)
     }
 
-    // Parse Stripe signature header: t=timestamp,v1=signature
-    const sigParts: Record<string, string> = {}
-    for (const part of signature.split(',')) {
-      const [key, value] = part.split('=')
-      if (key && value) sigParts[key] = value
-    }
-
-    const timestamp = sigParts['t']
-    const expectedSig = sigParts['v1']
-    if (!timestamp || !expectedSig) {
-      return c.json({ error: 'Invalid signature format' }, 400)
-    }
-
-    // Reject timestamps older than 5 minutes (replay protection)
-    const ts = parseInt(timestamp, 10)
-    if (Math.abs(Math.floor(Date.now() / 1000) - ts) > 300) {
-      return c.json({ error: 'Webhook timestamp expired' }, 400)
-    }
-
-    // Verify HMAC-SHA256 signature using Web Crypto API
-    const encoder = new TextEncoder()
-    const key = await crypto.subtle.importKey(
-      'raw',
-      encoder.encode(c.env.STRIPE_WEBHOOK_SECRET),
-      { name: 'HMAC', hash: 'SHA-256' },
-      false,
-      ['sign']
-    )
-    const signed = await crypto.subtle.sign('HMAC', key, encoder.encode(`${timestamp}.${rawBody}`))
-    const computedSig = Array.from(new Uint8Array(signed)).map(b => b.toString(16).padStart(2, '0')).join('')
-
-    if (computedSig !== expectedSig) {
-      return c.json({ error: 'Invalid webhook signature' }, 401)
+    const verification = await verifyStripeWebhookSignature(rawBody, signature, c.env.STRIPE_WEBHOOK_SECRET)
+    if (!verification.valid) {
+      return c.json({ error: verification.error || 'Invalid webhook signature' }, verification.status || 401)
     }
 
     const event = JSON.parse(rawBody)
+    const replayKey = buildWebhookReplayKey('stripe', event, rawBody)
+    const replayAllowed = await acquireWebhookReplayLock(c.env, replayKey)
+    if (!replayAllowed) {
+      console.log('Stripe webhook replay blocked', { replayKey })
+      return c.json({ received: true, duplicate: true })
+    }
 
     switch (event.type) {
       case 'checkout.session.completed': {
         const session = event.data.object as any
+        const sessionId = String(session.id || '')
+        const alreadyCompleted = sessionId
+          ? (await getPaymentTransactionStatus(c.env, 'stripe', sessionId)) === 'completed'
+          : false
 
         // v3.6: Update transaction status in Supabase (SINGLE SOURCE OF TRUTH)
         await supabaseMutate(
@@ -766,32 +878,42 @@ app.post('/v1/billing/webhooks/stripe', async (c) => {
             status: 'completed',
             updated_at: new Date().toISOString(),
           },
-          `gateway_session_id=eq.${session.id}`
+          `gateway_session_id=eq.${sessionId}`
         )
+
+        if (alreadyCompleted) {
+          console.log('Stripe webhook duplicate delivery; transaction already completed:', sessionId)
+          break
+        }
 
         // Activate subscription
         const tenantId = session.metadata?.tenant_id || session.client_reference_id
         const skuId = session.metadata?.sku_id
 
         if (tenantId && skuId) {
-          const subId = crypto.randomUUID()
-          const now = new Date().toISOString()
-          const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString()
+          const existingActive = await hasActiveTenantSubscription(c.env, String(tenantId), String(skuId))
+          if (!existingActive) {
+            const subId = crypto.randomUUID()
+            const now = new Date().toISOString()
+            const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString()
 
-          await supabaseMutate(
-            c.env.SUPABASE_URL,
-            c.env.SUPABASE_SERVICE_KEY,
-            'tenant_subscriptions',
-            'POST',
-            {
-              id: subId,
-              tenant_id: tenantId,
-              sku_id: skuId,
-              status: 'active',
-              activated_at: now,
-              expires_at: expiresAt,
-            }
-          )
+            await supabaseMutate(
+              c.env.SUPABASE_URL,
+              c.env.SUPABASE_SERVICE_KEY,
+              'tenant_subscriptions',
+              'POST',
+              {
+                id: subId,
+                tenant_id: tenantId,
+                sku_id: skuId,
+                status: 'active',
+                activated_at: now,
+                expires_at: expiresAt,
+              }
+            )
+          } else {
+            console.log('Stripe webhook duplicate subscription activation skipped', { tenantId, skuId })
+          }
         }
         break
       }
@@ -835,26 +957,25 @@ app.post('/v1/billing/webhooks/razorpay', async (c) => {
       return c.json({ error: 'Missing signature or secret' }, 400)
     }
 
-    // Verify HMAC-SHA256 signature using Web Crypto API
-    const encoder = new TextEncoder()
-    const key = await crypto.subtle.importKey(
-      'raw',
-      encoder.encode(c.env.RAZORPAY_WEBHOOK_SECRET),
-      { name: 'HMAC', hash: 'SHA-256' },
-      false,
-      ['sign']
-    )
-    const signed = await crypto.subtle.sign('HMAC', key, encoder.encode(rawBody))
-    const computedSig = Array.from(new Uint8Array(signed)).map(b => b.toString(16).padStart(2, '0')).join('')
-
-    if (computedSig !== signature) {
+    const valid = await verifyRazorpayWebhookSignature(rawBody, signature, c.env.RAZORPAY_WEBHOOK_SECRET)
+    if (!valid) {
       return c.json({ error: 'Invalid webhook signature' }, 401)
     }
 
     const event = JSON.parse(rawBody)
+    const replayKey = buildWebhookReplayKey('razorpay', event, rawBody)
+    const replayAllowed = await acquireWebhookReplayLock(c.env, replayKey)
+    if (!replayAllowed) {
+      console.log('Razorpay webhook replay blocked', { replayKey })
+      return c.json({ received: true, duplicate: true })
+    }
 
     if (event.event === 'payment.captured') {
       const payment = event.payload.payment.entity as any
+      const orderId = String(payment.order_id || '')
+      const alreadyCompleted = orderId
+        ? (await getPaymentTransactionStatus(c.env, 'razorpay', orderId)) === 'completed'
+        : false
 
       // v3.6: Update transaction status in Supabase (SINGLE SOURCE OF TRUTH)
       await supabaseMutate(
@@ -866,30 +987,42 @@ app.post('/v1/billing/webhooks/razorpay', async (c) => {
           status: 'completed',
           updated_at: new Date().toISOString(),
         },
-        `gateway_session_id=eq.${payment.order_id}`
+        `gateway_session_id=eq.${orderId}`
       )
+
+      if (alreadyCompleted) {
+        console.log('Razorpay webhook duplicate delivery; transaction already completed:', orderId)
+        return c.json({ received: true })
+      }
 
       // Activate subscription
       const notes = payment.notes || {}
       if (notes.tenant_id && notes.sku_id) {
-        const subId = crypto.randomUUID()
-        const now = new Date().toISOString()
-        const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString()
+        const tenantId = String(notes.tenant_id)
+        const skuId = String(notes.sku_id)
+        const existingActive = await hasActiveTenantSubscription(c.env, tenantId, skuId)
+        if (!existingActive) {
+          const subId = crypto.randomUUID()
+          const now = new Date().toISOString()
+          const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString()
 
-        await supabaseMutate(
-          c.env.SUPABASE_URL,
-          c.env.SUPABASE_SERVICE_KEY,
-          'tenant_subscriptions',
-          'POST',
-          {
-            id: subId,
-            tenant_id: notes.tenant_id,
-            sku_id: notes.sku_id,
-            status: 'active',
-            activated_at: now,
-            expires_at: expiresAt,
-          }
-        )
+          await supabaseMutate(
+            c.env.SUPABASE_URL,
+            c.env.SUPABASE_SERVICE_KEY,
+            'tenant_subscriptions',
+            'POST',
+            {
+              id: subId,
+              tenant_id: tenantId,
+              sku_id: skuId,
+              status: 'active',
+              activated_at: now,
+              expires_at: expiresAt,
+            }
+          )
+        } else {
+          console.log('Razorpay webhook duplicate subscription activation skipped', { tenantId, skuId })
+        }
       }
     }
 

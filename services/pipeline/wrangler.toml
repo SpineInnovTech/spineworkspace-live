@@ -49,26 +49,26 @@ binding = "SIGNAL_QUEUE"
 [[d1_databases]]
 binding = "CACHE_DB"
 database_name = "integratewise-spine-cache"
-database_id = "placeholder-d1-id"
+database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 
 [[d1_databases]]
 binding = "D1"
 database_name = "integratewise-spine-cache"
-database_id = "placeholder-d1-id"
+database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 
 # --- KV hot entity cache (from spine-v2) ---
 
 [[kv_namespaces]]
 binding = "CACHE"
-id = "placeholder-cache-kv"
+id = "f7a3d773ff2841f7954d3cfeae82594f"
 
 [[kv_namespaces]]
 binding = "SIGNAL_CACHE"
-id = "placeholder-signal-kv"
+id = "747166a3165444d1a9c9c8c54abbd93a"
 
 [[kv_namespaces]]
 binding = "METRICS"
-id = "placeholder-metrics-kv"
+id = "e80ee409f5be4bf8a9556c0917c113e2"
 
 [vars]
 PYTHON_INTELLIGENCE_URL = "https://ai.integratewise.online"
