@@ -198,6 +198,19 @@ const GovernanceSection = ({ className = '' }: GovernanceSectionProps) => {
             <span className="text-xs text-iw-text-secondary font-mono">DPDP ACT 2023</span>
           </div>
         </div>
+
+        {/* Security specifics */}
+        <div className="mt-8 max-w-3xl mx-auto">
+          <p className="text-xs text-iw-text-secondary/70 text-center leading-relaxed">
+            <span className="text-iw-accent font-medium">Data:</span> Encrypted at rest (AES-256) and in transit (TLS 1.3). 
+            <span className="text-iw-accent font-medium"> Access:</span> Role-based (RBAC) with row-level security (RLS). 
+            <span className="text-iw-accent font-medium"> Audit:</span> Immutable logs with 7-year retention. 
+            <span className="text-iw-accent font-medium"> Revocation:</span> Approvals can be canceled anytime before execution.
+          </p>
+          <p className="mt-3 text-xs text-iw-text-secondary/50 text-center">
+            Data residency: India (default) | EU | US | Custom regions for Enterprise
+          </p>
+        </div>
       </div>
     </section>
   );

@@ -83,7 +83,9 @@ const ProofSection = ({ className = '' }: ProofSectionProps) => {
     {
       name: 'Personal',
       price: 'Free',
+      priceDetail: 'forever',
       description: 'For individuals and freelancers',
+      setup: '2 minutes setup',
       features: [
         'Connect 3 core tools (CRM, docs, email)', 
         'Personal AI memory & notes', 
@@ -96,8 +98,9 @@ const ProofSection = ({ className = '' }: ProofSectionProps) => {
     {
       name: 'Team',
       price: '₹2,999',
-      period: '/month',
+      priceDetail: 'per user / month',
       description: 'For SMEs (5-200 employees)',
+      setup: '30-minute onboarding call included',
       features: [
         'Unlimited tool connections',
         'Shared team workspace with permissions',
@@ -111,7 +114,9 @@ const ProofSection = ({ className = '' }: ProofSectionProps) => {
     {
       name: 'Enterprise',
       price: 'Custom',
+      priceDetail: 'annual contracts',
       description: 'For multi-location, compliance needs',
+      setup: 'Dedicated implementation team',
       features: [
         'Custom integrations & API access',
         'SOC 2 & GDPR compliance tools',
@@ -197,7 +202,15 @@ const ProofSection = ({ className = '' }: ProofSectionProps) => {
                     <span className="text-sm text-iw-text-secondary">{tier.period}</span>
                   )}
                 </div>
+                {tier.priceDetail && (
+                  <p className="text-xs text-iw-text-secondary/70 mt-1">{tier.priceDetail}</p>
+                )}
                 <p className="mt-2 text-sm text-iw-text-secondary">{tier.description}</p>
+                {tier.setup && (
+                  <p className="mt-2 text-xs text-iw-accent">
+                    ⚡ {tier.setup}
+                  </p>
+                )}
               </div>
 
               <ul className="space-y-3 mb-8">

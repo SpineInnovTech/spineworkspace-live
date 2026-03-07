@@ -126,6 +126,12 @@ const CompetitiveSection = ({ className = '' }: CompetitiveSectionProps) => {
           </h2>
         </div>
 
+        {/* Differentiation summary */}
+        <p className="text-center text-iw-text-secondary max-w-2xl mx-auto mb-10">
+          Unlike automations or ERPs, IntegrateWise is <span className="text-iw-text">aware of your business logic</span> and 
+          manages <span className="text-iw-text">AI decisions end-to-end</span>—from insight to approved execution.
+        </p>
+
         {/* Comparison Table */}
         <div ref={tableRef} className="max-w-4xl mx-auto">
           <div className="glass-card rounded-xl overflow-hidden">

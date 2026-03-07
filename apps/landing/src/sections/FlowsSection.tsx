@@ -186,8 +186,15 @@ const FlowsSection = ({ className = '' }: FlowsSectionProps) => {
         <div className="mt-8 flex items-center gap-3">
           <span className="text-sm text-iw-text-secondary">All flows converge to</span>
           <ArrowRight className="w-4 h-4 text-iw-accent" />
-          <span className="font-mono text-sm text-iw-accent">Single Source of Truth</span>
+          <span className="font-mono text-sm text-iw-accent">One Consistent Database</span>
         </div>
+
+        {/* Plain-English explanation */}
+        <p className="mt-6 text-sm text-iw-text-secondary/80 text-center max-w-[55ch]">
+          Whatever form your data comes in—tools, documents, or AI chats—it all ends up 
+          in <span className="text-iw-text">one structured database</span> that every team can query, 
+          trust, and act on. No more hunting across tabs.
+        </p>
       </div>
     </section>
   );

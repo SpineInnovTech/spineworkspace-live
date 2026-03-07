@@ -198,6 +198,13 @@ const SolutionSection = ({ className = '' }: SolutionSectionProps) => {
           <span className="text-iw-accent">↔</span>
           <span className="font-mono text-xs">MEMORY</span>
         </div>
+
+        {/* Plain-English explanation */}
+        <p className="mt-6 text-sm text-iw-text-secondary/80 text-center max-w-[60ch]">
+          <span className="text-iw-accent">Most tools only handle one or two of these.</span> We manage the 
+          whole loop—your CRM, documents, and AI chats all feed into one consistent database 
+          that every team can access and trust.
+        </p>
       </div>
     </section>
   );
