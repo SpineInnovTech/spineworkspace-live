@@ -156,6 +156,7 @@ export function OnboardingFlowNew({ onComplete, initialUserName, initialEmail }:
   const [uploadedFiles, setUploadedFiles] = useState<File[]>([]);
   const [uploadError, setUploadError] = useState("");
   const [fileUploadStatus, setFileUploadStatus] = useState<Record<string, "pending" | "uploading" | "success" | "error">>({});
+  const [loaderBypassAcknowledged, setLoaderBypassAcknowledged] = useState(false);
 
   const getFileKey = useCallback((file: File) => `${file.name}-${file.size}-${file.lastModified}`, []);
 
@@ -268,9 +269,10 @@ export function OnboardingFlowNew({ onComplete, initialUserName, initialEmail }:
         const data = await result.json();
         if (data?.auth_url) {
           window.open(data.auth_url, `iw-connect-${connectorId}`, "width=600,height=700,popup=yes");
+          // Mark connected only when auth URL is successfully issued.
+          setConnectedConnectors((prev) => new Set(prev).add(connectorId));
         }
       }
-      setConnectedConnectors((prev) => new Set(prev).add(connectorId));
     } finally {
       setOauthLoading((prev) => {
         const next = new Set(prev);
@@ -280,7 +282,8 @@ export function OnboardingFlowNew({ onComplete, initialUserName, initialEmail }:
     }
   }, [auth.user]);
 
-  const normalizeReady = !!selectedDomain && uploadedFiles.length > 0;
+  const loaderIntakeReady = uploadedFiles.length > 0 || loaderBypassAcknowledged;
+  const normalizeReady = !!selectedDomain && loaderIntakeReady;
   const spineReady = !!selectedDomain && !!organizationName && !!workspaceName;
   const contextReady = spineReady && !!role;
   const connectorsReady = !!connectors.crm && !!connectors.task && !!connectors.workspace;
@@ -290,7 +293,7 @@ export function OnboardingFlowNew({ onComplete, initialUserName, initialEmail }:
     { label: "Domain Schema Selection", done: !!selectedDomain },
     { label: "Role & RBAC Scope", done: !!role },
     { label: "Tool Connections", done: connectorsReady },
-    { label: "AI Loader Intake", done: uploadedFiles.length > 0 || true },
+    { label: "AI Loader Intake", done: loaderIntakeReady },
     { label: "Normalizer -> Spine Structures", done: normalizeReady || spineReady },
     { label: "Context Initialization", done: contextReady },
   ];
@@ -306,13 +309,13 @@ export function OnboardingFlowNew({ onComplete, initialUserName, initialEmail }:
       case 3:
         return connectorsReady;
       case 4:
-        return true;
+        return loaderIntakeReady;
       case 5:
-        return activationChecks.every((c) => c.done || c.label === "AI Loader Intake");
+        return activationChecks.every((c) => c.done);
       default:
         return false;
     }
-  }, [step, userName, organizationName, workspaceName, teamSize, selectedDomain, role, connectorsReady, activationChecks]);
+  }, [step, userName, organizationName, workspaceName, teamSize, selectedDomain, role, connectorsReady, activationChecks, loaderIntakeReady]);
 
   const handleComplete = useCallback(() => {
     if (!selectedDomain) return;
@@ -619,6 +622,17 @@ export function OnboardingFlowNew({ onComplete, initialUserName, initialEmail }:
                     })}
                   </div>
                 )}
+                <div className="rounded-lg border border-white/10 bg-white/5 p-3">
+                  <label className="flex items-start gap-2 text-xs text-slate-300 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      className="mt-0.5"
+                      checked={loaderBypassAcknowledged}
+                      onChange={(e) => setLoaderBypassAcknowledged(e.target.checked)}
+                    />
+                    Continue with connector-only ingestion (no file upload). I understand AI Loader intake will use connected tools only.
+                  </label>
+                </div>
               </div>
             )}
 
