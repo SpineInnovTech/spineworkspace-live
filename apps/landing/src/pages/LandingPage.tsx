@@ -12,6 +12,7 @@ import HydrationSection from '@/sections/HydrationSection';
 import GovernanceSection from '@/sections/GovernanceSection';
 import ProofSection from '@/sections/ProofSection';
 import UseCaseSection from '@/sections/UseCaseSection';
+import TestimonialsSection from '@/sections/TestimonialsSection';
 import CompetitiveSection from '@/sections/CompetitiveSection';
 import ClosingSection from '@/sections/ClosingSection';
 import Footer from '@/sections/Footer';
@@ -83,9 +84,10 @@ const LandingPage = () => {
         <GovernanceSection className="z-[80]" />
         <ProofSection className="z-[90]" />
         <UseCaseSection className="z-[100]" />
-        <CompetitiveSection className="z-[110]" />
-        <ClosingSection className="z-[120]" />
-        <Footer className="z-[130]" />
+        <TestimonialsSection className="z-[110]" />
+        <CompetitiveSection className="z-[120]" />
+        <ClosingSection className="z-[130]" />
+        <Footer className="z-[140]" />
       </main>
     </div>
   );
