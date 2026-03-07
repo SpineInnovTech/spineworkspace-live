@@ -109,6 +109,7 @@ function WorkspaceApp() {
 
   const [userName, setUserName] = useState("User");
   const [domain, setDomain] = useState<Domain>("CUSTOMER_SUCCESS");
+  const [userRole, setUserRole] = useState<string>("CUSTOMER_SUCCESS");
   const [workspacePreference, setWorkspacePreference] = useState<"WORK" | "PERSONAL" | "BOTH">("BOTH");
   const [connectors, setConnectors] = useState<{
     crm?: string;
@@ -222,6 +223,7 @@ function WorkspaceApp() {
     }) => {
       setUserName(data.userName || "User");
       setDomain(data.domain);
+      setUserRole(data.role || data.domain);
       setWorkspacePreference(data.workspacePreference || "BOTH");
       setConnectors(data.connectors);
 
@@ -238,7 +240,7 @@ function WorkspaceApp() {
         await spine.initialize({
           connectedApps,
           userName: data.userName,
-          role: data.domain,
+          role: data.role || data.domain,
           orgType: "PRODUCT",
           activeCtx: (ctxMap[data.domain] || "CTX_BIZOPS") as any,
         });
@@ -262,6 +264,7 @@ function WorkspaceApp() {
     setStage("login");
     setUserName("User");
     setDomain("CUSTOMER_SUCCESS");
+    setUserRole("CUSTOMER_SUCCESS");
     setWorkspacePreference("BOTH");
     setConnectors({});
   }, [auth]);
@@ -329,7 +332,7 @@ function WorkspaceApp() {
           <HydrationFabric
             initialContext={{
               domain,
-              role: domain,
+              role: userRole,
               userName,
               connectedApps: Object.values(connectors).filter(Boolean) as string[],
               tenantId: "t1",
