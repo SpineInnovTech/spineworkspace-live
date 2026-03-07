@@ -113,7 +113,7 @@ const HeroSection = ({ className = '' }: HeroSectionProps) => {
         ref={bgRef}
         className="absolute inset-0 w-full h-full"
         style={{
-          backgroundImage: 'url(/hero_cables.jpg)',
+          backgroundImage: 'url(/hero_cables.png)',
           backgroundSize: 'cover',
           backgroundPosition: 'center',
         }}
@@ -133,7 +133,7 @@ const HeroSection = ({ className = '' }: HeroSectionProps) => {
           className="absolute top-[7vh] left-1/2 -translate-x-1/2"
         >
           <span className="font-mono text-xs tracking-[0.2em] text-iw-text-secondary uppercase">
-            IntegrateWise v3.6
+            IntegrateWise
           </span>
         </div>
 

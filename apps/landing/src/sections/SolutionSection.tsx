@@ -116,14 +116,14 @@ const SolutionSection = ({ className = '' }: SolutionSectionProps) => {
       <div
         className="absolute inset-0 w-full h-full"
         style={{
-          backgroundImage: 'url(/workspace_context.jpg)',
+          backgroundImage: 'url(/workspace_context.png)',
           backgroundSize: 'cover',
           backgroundPosition: 'center',
         }}
       />
 
       {/* Dark Overlay */}
-      <div ref={overlayRef} className="absolute inset-0 bg-iw-bg" />
+      <div ref={overlayRef} className="absolute inset-0 bg-iw-bg/55" />
 
       {/* Connection Line SVG */}
       <svg

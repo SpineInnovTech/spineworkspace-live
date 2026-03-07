@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import AdaptiveLogo from '@/components/AdaptiveLogo';
 
 const Navigation = () => {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -28,7 +29,7 @@ const Navigation = () => {
     { label: 'Product', id: 'solution' },
     { label: 'Architecture', id: 'flows' },
     { label: 'Pricing', id: 'proof' },
-    { label: 'Contact', id: 'closing' },
+    { label: 'Contact', href: '/contact' },
   ];
 
   return (
@@ -45,21 +46,32 @@ const Navigation = () => {
             {/* Logo */}
             <Link
               to="/"
-              className="font-display font-bold text-lg lg:text-xl text-iw-text tracking-tight"
+              className="inline-flex items-center"
+              aria-label="IntegrateWise home"
             >
-              IntegrateWise
+              <AdaptiveLogo className="h-8 w-auto" />
             </Link>
 
             {/* Desktop Navigation */}
             <div className="hidden lg:flex items-center gap-8">
               {navLinks.map((link) => (
-                <button
-                  key={link.id}
-                  onClick={() => scrollToSection(link.id)}
-                  className="text-sm text-iw-text-secondary hover:text-iw-text transition-colors duration-200"
-                >
-                  {link.label}
-                </button>
+                link.href ? (
+                  <Link
+                    key={link.label}
+                    to={link.href}
+                    className="text-sm text-iw-text-secondary hover:text-iw-text transition-colors duration-200"
+                  >
+                    {link.label}
+                  </Link>
+                ) : (
+                  <button
+                    key={link.id}
+                    onClick={() => link.id && scrollToSection(link.id)}
+                    className="text-sm text-iw-text-secondary hover:text-iw-text transition-colors duration-200"
+                  >
+                    {link.label}
+                  </button>
+                )
               ))}
               
               <div className="flex items-center gap-3 ml-4 pl-4 border-l border-white/10">
@@ -102,13 +114,24 @@ const Navigation = () => {
       >
         <div className="flex flex-col items-center justify-center h-full gap-8">
           {navLinks.map((link) => (
-            <button
-              key={link.id}
-              onClick={() => scrollToSection(link.id)}
-              className="text-2xl font-display text-iw-text hover:text-iw-accent transition-colors"
-            >
-              {link.label}
-            </button>
+            link.href ? (
+              <Link
+                key={link.label}
+                to={link.href}
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="text-2xl font-display text-iw-text hover:text-iw-accent transition-colors"
+              >
+                {link.label}
+              </Link>
+            ) : (
+              <button
+                key={link.id}
+                onClick={() => link.id && scrollToSection(link.id)}
+                className="text-2xl font-display text-iw-text hover:text-iw-accent transition-colors"
+              >
+                {link.label}
+              </button>
+            )
           ))}
           <div className="flex flex-col gap-4 mt-4">
             <Link to="/login" onClick={() => setIsMobileMenuOpen(false)}>

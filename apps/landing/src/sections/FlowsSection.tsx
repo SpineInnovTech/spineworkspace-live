@@ -115,14 +115,14 @@ const FlowsSection = ({ className = '' }: FlowsSectionProps) => {
       <div
         className="absolute inset-0 w-full h-full"
         style={{
-          backgroundImage: 'url(/data_flow_office.jpg)',
+          backgroundImage: 'url(/data_flow_office.png)',
           backgroundSize: 'cover',
           backgroundPosition: 'center',
         }}
       />
 
       {/* Dark Overlay */}
-      <div ref={overlayRef} className="absolute inset-0 bg-iw-bg" />
+      <div ref={overlayRef} className="absolute inset-0 bg-iw-bg/55" />
 
       {/* Content */}
       <div
