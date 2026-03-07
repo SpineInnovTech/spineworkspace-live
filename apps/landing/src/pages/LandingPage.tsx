@@ -7,6 +7,7 @@ import ProblemSection from '@/sections/ProblemSection';
 import RevOpsSpotlight from '@/sections/RevOpsSpotlight';
 import SolutionSection from '@/sections/SolutionSection';
 import FlowsSection from '@/sections/FlowsSection';
+import IntegrationsSection from '@/sections/IntegrationsSection';
 import SchemaSection from '@/sections/SchemaSection';
 import SpacesSection from '@/sections/SpacesSection';
 import HydrationSection from '@/sections/HydrationSection';
@@ -80,6 +81,7 @@ const LandingPage = () => {
         <RevOpsSpotlight className="z-[25]" />
         <SolutionSection className="z-30" />
         <FlowsSection className="z-40" />
+        <IntegrationsSection className="z-[45]" />
         <SchemaSection className="z-50" />
         <SpacesSection className="z-[60]" />
         <HydrationSection className="z-[70]" />

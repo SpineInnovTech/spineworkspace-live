@@ -140,16 +140,41 @@ const HeroSection = ({ className = '' }: HeroSectionProps) => {
           <span className="text-iw-accent">your CRM, docs, and AI tools.</span>
         </h1>
 
-        {/* Subheadline - More concrete, less jargon */}
+        {/* Plain-English outcome sentence */}
         <p
           ref={subheadlineRef}
-          className="mt-8 text-lg lg:text-xl text-iw-text-secondary text-center max-w-[65ch] leading-relaxed"
+          className="mt-8 text-lg lg:text-xl text-iw-text-secondary text-center max-w-[70ch] leading-relaxed"
         >
-          IntegrateWise unifies your scattered systems into one governed operating layer. 
-          Your team makes faster decisions with shared context and approval-based AI actions.
+          Pull data from all your tools into one intelligent workspace. 
+          AI suggests next actions, and you approve before anything happens.
         </p>
 
-        {/* Value prop pills - concrete outcomes */}
+        {/* Concrete examples - what you'll see on screen */}
+        <div className="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-4xl mx-auto">
+          <div className="p-4 rounded-xl bg-white/5 border border-white/10 text-center">
+            <div className="text-iw-accent text-2xl mb-2">📊</div>
+            <p className="text-sm text-iw-text-secondary">
+              <span className="text-iw-text font-medium">One pipeline view</span><br />
+              Instead of 12 dashboards
+            </p>
+          </div>
+          <div className="p-4 rounded-xl bg-white/5 border border-white/10 text-center">
+            <div className="text-iw-accent text-2xl mb-2">⚡</div>
+            <p className="text-sm text-iw-text-secondary">
+              <span className="text-iw-text font-medium">AI risk alerts</span><br />
+              With evidence you can verify
+            </p>
+          </div>
+          <div className="p-4 rounded-xl bg-white/5 border border-white/10 text-center">
+            <div className="text-iw-accent text-2xl mb-2">✅</div>
+            <p className="text-sm text-iw-text-secondary">
+              <span className="text-iw-text font-medium">Approve or reject</span><br />
+              One click, actions execute
+            </p>
+          </div>
+        </div>
+
+        {/* Value prop pills */}
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <span className="px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-sm text-iw-text-secondary">
             <span className="text-iw-accent font-medium">For:</span> RevOps, CS, Sales

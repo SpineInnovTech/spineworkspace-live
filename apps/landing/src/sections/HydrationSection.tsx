@@ -131,12 +131,14 @@ const HydrationSection = ({ className = '' }: HydrationSectionProps) => {
           <span className="text-iw-accent">Intelligence in weeks.</span>
         </h2>
 
-        {/* Subheadline */}
+        {/* Subheadline - Plain English timeline */}
         <p
           ref={subheadlineRef}
-          className="mt-8 text-lg text-iw-text-secondary text-center max-w-[56ch] leading-relaxed"
+          className="mt-8 text-lg text-iw-text-secondary text-center max-w-[65ch] leading-relaxed"
         >
-          No empty dashboards. No abandonment.
+          We turn on value in stages: <span className="text-iw-text">Day 1</span> you connect one tool, 
+          <span className="text-iw-text">Week 1</span> you have unified views, 
+          <span className="text-iw-text">Week 4</span> AI recommendations are running.
         </p>
 
         {/* Hydration Stages */}
