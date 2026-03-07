@@ -303,6 +303,7 @@ function WorkspaceApp() {
         <OnboardingFlowNew
           onComplete={handleOnboardingComplete}
           initialUserName={userName !== "User" ? userName : undefined}
+          initialEmail={auth.user?.email}
         />
       );
     case "loading":
