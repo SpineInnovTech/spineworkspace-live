@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { motion } from "motion/react";
 import { Mail, Lock, Eye, EyeOff, ArrowRight, Loader2, User, CheckCircle2, Shield, Zap, Database, Brain } from "lucide-react";
-import { Logo } from "../landing/Logo";
+import { Logo, LogoMark } from "../landing/Logo";
 
 interface SignUpPageProps {
   onSignUp?: (name: string, email: string, password: string) => void;
@@ -83,7 +83,7 @@ export function SignUpPage({ onSignUp = () => {}, onGoToLogin = () => {}, onGoog
 
         <div className="relative z-10">
           <div className="flex items-center gap-3 mb-2">
-            <Logo variant="mark" width={36} />
+            <LogoMark size={36} color="#10B981" />
             <span className="text-xl font-bold text-white">
               Integrate<span className="text-white/70">Wise</span>
             </span>

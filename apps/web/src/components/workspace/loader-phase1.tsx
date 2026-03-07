@@ -287,7 +287,7 @@ export function LoaderPhase1({ domain, connectors, onComplete }: LoaderPhase1Pro
       <div className="w-full max-w-2xl relative z-10">
         {/* Logo */}
         <div className="flex items-center gap-2 justify-center mb-12">
-          <LogoMark size={80} />
+          <LogoMark size={80} color="#10B981" />
         </div>
         
         <div className="bg-[#0F1629] border border-white/10 rounded-2xl p-8 space-y-8">

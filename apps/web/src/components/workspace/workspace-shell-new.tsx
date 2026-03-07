@@ -270,8 +270,8 @@ export function WorkspaceShellNew({ domain, userName, initialView = "WORK", onLo
       <header className="h-14 border-b border-white/10 bg-[#0F1629] flex items-center px-4 gap-6 shrink-0">
         {/* Logo */}
         <div className="flex items-center gap-2 shrink-0">
-          <LogoMark size={28} />
-          <span className="font-bold text-sm hidden sm:inline">IntegrateWise</span>
+          <LogoMark size={28} color="#10B981" />
+          <span className="font-bold text-sm hidden sm:inline text-white">IntegrateWise</span>
         </div>
         
         {/* View Tabs */}

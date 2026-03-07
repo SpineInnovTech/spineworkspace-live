@@ -103,11 +103,11 @@ export function Sidebar({
     <div className={`h-full flex flex-col border-r border-[#1E293B] bg-[#0C1222] transition-all duration-300 ${collapsed ? "w-[56px]" : "w-[220px]"}`}>
       {/* Brand */}
       <div className={`flex items-center border-b border-[#1E293B] shrink-0 ${collapsed ? "justify-center py-2.5" : "px-3 py-2.5 gap-2"}`}>
-        {collapsed ? <LogoMark size={24} /> : (
+        {collapsed ? <LogoMark size={24} color="#10B981" /> : (
           <>
-            <Logo width={24} />
+            <LogoMark size={24} color="#10B981" />
             <span className="text-sm font-bold tracking-tight text-white">
-              Integrate<span className="text-sky-400">Wise</span>
+              Integrate<span className="text-emerald-400">Wise</span>
             </span>
           </>
         )}
