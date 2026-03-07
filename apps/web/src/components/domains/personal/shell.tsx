@@ -5,21 +5,23 @@
 import { useState } from "react";
 import {
   LayoutDashboard, Calendar, Target, Activity, TrendingUp,
-  Search, Bell, Brain, Sparkles,
+  Search, Bell, FileText,
 } from "lucide-react";
 import { DomainSidebar, type NavItem } from "../domain-sidebar";
 import { domainConfigs } from "../domain-types";
-import { PersonalDashboard } from "./dashboard";
+import {
+  TodayView, TasksView, GoalsView, CalendarView, NotesView,
+} from "./personal-views";
 import { useSpine } from "../../spine/spine-client";
 
 const domain = domainConfigs["personal"];
 
 const navItems: NavItem[] = [
-  { id: "dashboard", label: "Dashboard", icon: <LayoutDashboard className="w-4 h-4" /> },
-  { id: "agenda", label: "Agenda", icon: <Calendar className="w-4 h-4" /> },
-  { id: "goals", label: "Goals", icon: <Target className="w-4 h-4" /> },
-  { id: "activity", label: "Activity Stream", icon: <Activity className="w-4 h-4" /> },
-  { id: "insights", label: "Insights", icon: <TrendingUp className="w-4 h-4" /> },
+  { id: "today", label: "Today", icon: <LayoutDashboard className="w-4 h-4" /> },
+  { id: "tasks", label: "Tasks", icon: <Activity className="w-4 h-4" />, badge: "5" },
+  { id: "calendar", label: "Calendar", icon: <Calendar className="w-4 h-4" /> },
+  { id: "goals", label: "Goals", icon: <Target className="w-4 h-4" />, section: "Tracking" },
+  { id: "notes", label: "Notes", icon: <FileText className="w-4 h-4" />, section: "Tracking" },
 ];
 
 interface PersonalShellProps {
@@ -32,17 +34,20 @@ export function PersonalShell({ onSwitchDomain }: PersonalShellProps) {
   const spine = useSpine();
 
   const viewTitles: Record<string, string> = {
-    dashboard: "Dashboard",
-    agenda: "Today's Agenda",
-    goals: "Goals & Progress",
-    activity: "Activity Stream",
-    insights: "Insights",
+    today: "Today",
+    tasks: "Tasks",
+    calendar: "Calendar",
+    goals: "Goals",
+    notes: "Notes",
   };
 
   const renderView = () => {
     switch (activeView) {
-      case "dashboard":
-        return <PersonalDashboard />;
+      case "today": return <TodayView />;
+      case "tasks": return <TasksView />;
+      case "calendar": return <CalendarView />;
+      case "goals": return <GoalsView />;
+      case "notes": return <NotesView />;
       default:
         return (
           <div className="flex items-center justify-center h-full">

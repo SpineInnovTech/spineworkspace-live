@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import { DomainSidebar, type NavItem } from "../domain-sidebar";
 import { domainConfigs } from "../domain-types";
-import { SalesDashboard } from "./dashboard";
+import { SalesDashboard, SalesPipelineView, SalesDealsView, SalesQuotesView, SalesForecastingView } from "./sales-views";
 import { useSpine } from "../../spine/spine-client";
 
 const domain = domainConfigs["sales"];
@@ -48,6 +48,13 @@ export function SalesShell({ onSwitchDomain }: SalesShellProps) {
   const renderView = () => {
     switch (activeView) {
       case "dashboard": return <SalesDashboard />;
+      case "pipeline": return <SalesPipelineView />;
+      case "deals": return <SalesDealsView />;
+      case "accounts": return <SalesDealsView />;
+      case "contacts": return <SalesDealsView />;
+      case "activities": return <SalesQuotesView />;
+      case "meetings": return <SalesQuotesView />;
+      case "forecasting": return <SalesForecastingView />;
       default:
         return (
           <div className="flex items-center justify-center h-full">
