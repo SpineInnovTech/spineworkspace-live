@@ -80,14 +80,14 @@ const HydrationSection = ({ className = '' }: HydrationSectionProps) => {
   }, []);
 
   const stages = [
-    { id: 'B0', name: 'Signup', icon: Check, status: 'complete', description: 'Skeleton UI ready' },
-    { id: 'B1', name: 'Context', icon: Check, status: 'complete', description: 'Domain-adapted workspace' },
-    { id: 'B2', name: 'First Tool', icon: Database, status: 'active', description: 'Real data flows in' },
-    { id: 'B3', name: 'Second Tool', icon: Loader2, status: 'pending', description: 'Additional integrations' },
-    { id: 'B4', name: 'Third Tool', icon: Loader2, status: 'pending', description: 'Full stack connected' },
-    { id: 'B5', name: 'AI Connected', icon: Brain, status: 'pending', description: 'MCP activates' },
-    { id: 'B6', name: 'Intelligence', icon: Sparkles, status: 'pending', description: 'AI agents active' },
-    { id: 'B7', name: 'Full System', icon: Workflow, status: 'pending', description: 'Colony orchestration' },
+    { id: '1', name: 'Setup', icon: Check, status: 'complete', description: 'Workspace ready in 60 seconds' },
+    { id: '2', name: 'Connect', icon: Check, status: 'complete', description: 'CRM and docs integrated' },
+    { id: '3', name: 'Sync', icon: Database, status: 'active', description: 'Your data starts flowing in' },
+    { id: '4', name: 'Add More', icon: Loader2, status: 'pending', description: 'Expand to your full stack' },
+    { id: '5', name: 'Unify', icon: Loader2, status: 'pending', description: 'One view across all tools' },
+    { id: '6', name: 'AI Assist', icon: Brain, status: 'pending', description: 'Smart recommendations start' },
+    { id: '7', name: 'Optimize', icon: Sparkles, status: 'pending', description: 'Continuous improvement' },
+    { id: '8', name: 'Scale', icon: Workflow, status: 'pending', description: 'Full team collaboration' },
   ];
 
   return (
@@ -117,7 +117,7 @@ const HydrationSection = ({ className = '' }: HydrationSectionProps) => {
         {/* Label */}
         <div ref={labelRef} className="mb-6">
           <span className="font-mono text-xs tracking-[0.2em] text-iw-accent uppercase">
-            Progressive Hydration
+            Quick Setup Timeline
           </span>
         </div>
 
