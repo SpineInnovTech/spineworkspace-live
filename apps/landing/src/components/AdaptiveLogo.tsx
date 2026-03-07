@@ -49,8 +49,10 @@ const AdaptiveLogo = ({ className = 'h-8 w-auto', alt = 'IntegrateWise' }: Adapt
     };
   }, []);
 
-  const src = darkSurface ? '/integratewise-logo.svg' : '/logo-primary.svg';
-  return <img src={src} alt={alt} className={className} />;
+  const src = '/logo-primary.svg';
+  const adaptiveClassName = darkSurface ? `${className} brightness-[1.9] contrast-125` : className;
+
+  return <img src={src} alt={alt} className={adaptiveClassName} />;
 };
 
 export default AdaptiveLogo;
