@@ -37,6 +37,11 @@ import { InsightsView } from "./views/insights-view";
 import { ProductClientView } from "./views/product-client-view";
 import { CompanyGrowthView } from "./views/company-growth-view";
 
+// ─── Cherry-picked from Project Task Organizer ─────────────────────────────
+import { ExecutiveDashboard } from "./executive-dashboard";
+import { RenewalsView } from "./renewals-view";
+import { RiskMatrixView } from "./risk-matrix-view";
+
 const domain = domainConfigs["account-success"];
 
 const navItems: NavItem[] = [
@@ -62,8 +67,12 @@ const navItems: NavItem[] = [
   { id: "tasks", label: "Tasks", icon: <CheckSquare className="w-4 h-4" />, section: "Operations", badge: "3" },
   // Risk & Insights
   { id: "risk-register", label: "Risk Register", icon: <ShieldAlert className="w-4 h-4" />, section: "Risk & Insights", badge: "2" },
+  { id: "risk-matrix", label: "Risk Matrix", icon: <Activity className="w-4 h-4" />, section: "Risk & Insights" },
   { id: "engagement-log", label: "Engagement Log", icon: <MessageSquare className="w-4 h-4" />, section: "Risk & Insights" },
   { id: "insights", label: "Insights", icon: <Lightbulb className="w-4 h-4" />, section: "Risk & Insights", badge: "3" },
+  // Pipeline
+  { id: "renewals", label: "Renewals", icon: <Calendar className="w-4 h-4" />, section: "Pipeline" },
+  { id: "exec-dashboard", label: "Executive View", icon: <LayoutDashboard className="w-4 h-4" />, section: "Pipeline" },
 ];
 
 interface AccountSuccessShellProps {
@@ -113,6 +122,10 @@ export function AccountSuccessShell({ onSwitchDomain }: AccountSuccessShellProps
       case "insights": return <InsightsView />;
       case "product-client": return <ProductClientView />;
       case "company-growth": return <CompanyGrowthView />;
+      // Cherry-picked views from Project Task Organizer
+      case "exec-dashboard": return <ExecutiveDashboard />;
+      case "renewals": return <RenewalsView />;
+      case "risk-matrix": return <RiskMatrixView />;
       default:
         return (
           <div className="flex items-center justify-center h-full">
@@ -144,6 +157,10 @@ export function AccountSuccessShell({ onSwitchDomain }: AccountSuccessShellProps
     insights: "Generated Insights",
     "product-client": "Product Intelligence",
     "company-growth": "Company Growth",
+    // Cherry-picked views
+    "exec-dashboard": "Executive Dashboard",
+    renewals: "Renewal Pipeline",
+    "risk-matrix": "Risk Matrix",
   };
 
   return (
