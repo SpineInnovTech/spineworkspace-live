@@ -79,25 +79,28 @@ async function supabaseMutate(
   body?: any,
   query?: string
 ): Promise<any> {
-  try {
-    const endpoint = query
-      ? `${url}/rest/v1/${table}?${query}`
-      : `${url}/rest/v1/${table}`
-    const res = await fetch(endpoint, {
-      method,
-      headers: {
-        'apikey': key,
-        'Authorization': `Bearer ${key}`,
-        'Content-Type': 'application/json',
-        'Prefer': 'return=representation',
-      },
-      body: body ? JSON.stringify(body) : undefined,
-    })
-    if (!res.ok) return null
-    return res.json()
-  } catch {
-    return null
+  const endpoint = query
+    ? `${url}/rest/v1/${table}?${query}`
+    : `${url}/rest/v1/${table}`
+  const res = await fetch(endpoint, {
+    method,
+    headers: {
+      'apikey': key,
+      'Authorization': `Bearer ${key}`,
+      'Content-Type': 'application/json',
+      'Prefer': 'return=representation',
+    },
+    body: body ? JSON.stringify(body) : undefined,
+  })
+
+  if (!res.ok) {
+    const message = await res.text().catch(() => '')
+    throw new Error(`Supabase mutation failed (${table}, ${method}, ${res.status}): ${message || 'unknown error'}`)
   }
+
+  const text = await res.text()
+  if (!text) return null
+  return JSON.parse(text)
 }
 
 async function getPaymentTransactionStatus(
@@ -528,7 +531,8 @@ app.post('/webhooks/stripe', async (c) => {
 
   const verification = await verifyStripeWebhookSignature(body, signature, c.env.STRIPE_WEBHOOK_SECRET)
   if (!verification.valid) {
-    return c.json({ error: verification.error || 'Invalid webhook signature' }, verification.status || 401)
+    const statusCode = verification.status === 400 ? 400 : 401
+    return c.json({ error: verification.error || 'Invalid webhook signature' }, statusCode)
   }
 
   try {
@@ -849,7 +853,8 @@ app.post('/v1/billing/webhooks/stripe', async (c) => {
 
     const verification = await verifyStripeWebhookSignature(rawBody, signature, c.env.STRIPE_WEBHOOK_SECRET)
     if (!verification.valid) {
-      return c.json({ error: verification.error || 'Invalid webhook signature' }, verification.status || 401)
+      const statusCode = verification.status === 400 ? 400 : 401
+      return c.json({ error: verification.error || 'Invalid webhook signature' }, statusCode)
     }
 
     const event = JSON.parse(rawBody)

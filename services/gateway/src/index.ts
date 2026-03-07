@@ -45,6 +45,7 @@ export interface Env {
 // Route table: path prefix → binding name or 'INTERNAL_ADMIN' | 'INTERNAL_BILLING' | 'INTERNAL_TENANTS'
 type RouteTarget = keyof Env | 'INTERNAL_ADMIN' | 'INTERNAL_BILLING' | 'INTERNAL_TENANTS';
 const ROUTES: [string, RouteTarget][] = [
+  ['/api/v1/billing', 'INTERNAL_BILLING'],
   ['/api/v1/connector', 'CONNECTOR'],
   ['/api/v1/pipeline', 'PIPELINE'],
   ['/api/v1/intelligence', 'INTELLIGENCE'],
@@ -73,12 +74,36 @@ function routeRequest(request: Request, env: Env, target: RouteTarget): Promise<
     case 'INTERNAL_ADMIN':
       return adminApp.fetch(request, env);
     case 'INTERNAL_BILLING':
-      return billingApp.fetch(request, env);
+      return routeBillingRequest(request, env);
     case 'INTERNAL_TENANTS':
       return tenantsApp.fetch(request, env);
     default:
       return (env[target] as Fetcher).fetch(request);
   }
+}
+
+function routeBillingRequest(request: Request, env: Env): Promise<Response> {
+  const url = new URL(request.url);
+  let rewrittenPath = url.pathname;
+
+  // Gateway exposes /api/v1/billing/*, billing service handlers are /v1/billing/*.
+  if (rewrittenPath.startsWith('/api/v1/billing')) {
+    rewrittenPath = rewrittenPath.replace(/^\/api/, '');
+  }
+
+  // Backward compatibility for legacy webhook ingress path.
+  if (rewrittenPath.startsWith('/webhooks/billing/')) {
+    rewrittenPath = rewrittenPath.replace('/webhooks/billing/', '/v1/billing/webhooks/');
+  }
+
+  if (rewrittenPath !== url.pathname) {
+    const rewrittenUrl = new URL(request.url);
+    rewrittenUrl.pathname = rewrittenPath;
+    const rewrittenRequest = new Request(rewrittenUrl.toString(), request);
+    return billingApp.fetch(rewrittenRequest, env);
+  }
+
+  return billingApp.fetch(request, env);
 }
 
 export default {
@@ -149,7 +174,11 @@ export default {
     // Webhook routes bypass auth (they use signature verification)
     if (url.pathname.startsWith('/webhooks')) {
       // Billing webhooks are verified in billing service itself.
-      if (url.pathname.startsWith('/webhooks/billing')) {
+      if (
+        url.pathname.startsWith('/webhooks/billing') ||
+        url.pathname.startsWith('/webhooks/stripe') ||
+        url.pathname.startsWith('/webhooks/razorpay')
+      ) {
         return routeRequest(request, env, 'INTERNAL_BILLING');
       }
 
@@ -206,7 +235,14 @@ export default {
       });
     }
 
-    const tenantId = headerTenantId || jwtTenantId;
+    if (headerTenantId && !jwtTenantId) {
+      return new Response(JSON.stringify({ error: 'Tenant context must come from JWT claims' }), {
+        status: 403,
+        headers: { 'Content-Type': 'application/json' }
+      });
+    }
+
+    const tenantId = jwtTenantId;
 
     if (!tenantId) {
       return new Response(JSON.stringify({ error: 'No tenant context' }), {

@@ -46,7 +46,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment:
-      name: ${{ inputs.environment || 'staging' }}
+      name: ${{ github.event_name == 'workflow_dispatch' && inputs.environment || (github.ref == 'refs/heads/main' && 'production' || 'staging') }}
 
     steps:
       - name: Checkout
@@ -68,7 +68,7 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          DEPLOY_ENV: ${{ inputs.environment || 'staging' }}
+          DEPLOY_ENV: ${{ github.event_name == 'workflow_dispatch' && inputs.environment || (github.ref == 'refs/heads/main' && 'production' || 'staging') }}
           TARGET_SERVICE: ${{ inputs.service || 'all' }}
         run: |
           # Deploy order matters — downstream services first, gateway LAST
@@ -147,9 +147,9 @@ jobs:
           fi
           echo "════════════════════════════════════════"
 
-          if [ $FAILED -gt 0 ] && [ "$TARGET_SERVICE" = "all" ]; then
-            echo "::warning::$FAILED service(s) failed to deploy: ${FAILED_SERVICES[*]}"
-            # Don't exit with failure on partial deploy — report and continue
+          if [ $FAILED -gt 0 ]; then
+            echo "::error::$FAILED service(s) failed to deploy: ${FAILED_SERVICES[*]}"
+            exit 1
           fi
 
       - name: Deployment Summary
@@ -157,7 +157,7 @@ jobs:
         run: |
           echo "## Workers Deployment" >> $GITHUB_STEP_SUMMARY
           echo "- **Service:** ${{ inputs.service || 'all (6 consolidated workers)' }}" >> $GITHUB_STEP_SUMMARY
-          echo "- **Environment:** ${{ inputs.environment || 'production' }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Environment:** ${{ github.event_name == 'workflow_dispatch' && inputs.environment || (github.ref == 'refs/heads/main' && 'production' || 'staging') }}" >> $GITHUB_STEP_SUMMARY
           echo "- **Commit:** ${{ github.sha }}" >> $GITHUB_STEP_SUMMARY
 
   health-check:

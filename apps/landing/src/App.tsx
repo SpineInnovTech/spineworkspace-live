@@ -1,9 +1,9 @@
+import { useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from '@/context/AuthContext';
 import LandingPage from '@/pages/LandingPage';
 import LoginPage from '@/pages/LoginPage';
 import SignupPage from '@/pages/SignupPage';
-import DashboardPage from '@/pages/DashboardPage';
 
 // Product Pages
 import FeaturesPage from '@/pages/FeaturesPage';
@@ -33,16 +33,24 @@ import TermsPage from '@/pages/TermsPage';
 import CookiesPage from '@/pages/CookiesPage';
 import DpaPage from '@/pages/DpaPage';
 
-// Protected route component
-const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
-  const { isAuthenticated } = useAuth();
-  return isAuthenticated ? <>{children}</> : <Navigate to="/login" replace />;
+const APP_ENTRY_URL = import.meta.env.VITE_APP_ENTRY_URL || 'https://integratewise.ai/app';
+
+const ExternalAppRedirect = () => {
+  useEffect(() => {
+    window.location.replace(APP_ENTRY_URL);
+  }, []);
+
+  return (
+    <div className="min-h-screen bg-iw-bg flex items-center justify-center text-iw-text-secondary">
+      Redirecting to IntegrateWise App...
+    </div>
+  );
 };
 
 // Public route component (redirects to app if already authenticated)
 const PublicRoute = ({ children }: { children: React.ReactNode }) => {
   const { isAuthenticated } = useAuth();
-  return !isAuthenticated ? <>{children}</> : <Navigate to="/app" replace />;
+  return !isAuthenticated ? <>{children}</> : <ExternalAppRedirect />;
 };
 
 function App() {
@@ -106,23 +114,9 @@ function App() {
           <Route path="/cookies" element={<CookiesPage />} />
           <Route path="/dpa" element={<DpaPage />} />
 
-          {/* Protected Routes */}
-          <Route
-            path="/app"
-            element={
-              <ProtectedRoute>
-                <DashboardPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/app/*"
-            element={
-              <ProtectedRoute>
-                <DashboardPage />
-              </ProtectedRoute>
-            }
-          />
+          {/* App Entry */}
+          <Route path="/app" element={<ExternalAppRedirect />} />
+          <Route path="/app/*" element={<ExternalAppRedirect />} />
 
           {/* Catch all */}
           <Route path="*" element={<Navigate to="/" replace />} />
