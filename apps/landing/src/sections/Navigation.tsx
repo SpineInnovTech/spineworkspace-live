@@ -17,18 +17,11 @@ const Navigation = () => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const scrollToSection = (id: string) => {
-    const element = document.getElementById(id);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-      setIsMobileMenuOpen(false);
-    }
-  };
-
   const navLinks = [
-    { label: 'Product', id: 'solution' },
-    { label: 'Architecture', id: 'flows' },
-    { label: 'Pricing', id: 'proof' },
+    { label: 'Product', href: '/product' },
+    { label: 'Use Cases', href: '/use-cases' },
+    { label: 'Pricing', href: '/pricing' },
+    { label: 'Resources', href: '/resources' },
     { label: 'Contact', href: '/contact' },
   ];
 
@@ -55,23 +48,13 @@ const Navigation = () => {
             {/* Desktop Navigation */}
             <div className="hidden lg:flex items-center gap-8">
               {navLinks.map((link) => (
-                link.href ? (
-                  <Link
-                    key={link.label}
-                    to={link.href}
-                    className="text-sm text-iw-text-secondary hover:text-iw-text transition-colors duration-200"
-                  >
-                    {link.label}
-                  </Link>
-                ) : (
-                  <button
-                    key={link.id}
-                    onClick={() => link.id && scrollToSection(link.id)}
-                    className="text-sm text-iw-text-secondary hover:text-iw-text transition-colors duration-200"
-                  >
-                    {link.label}
-                  </button>
-                )
+                <Link
+                  key={link.label}
+                  to={link.href}
+                  className="text-sm text-iw-text-secondary hover:text-iw-text transition-colors duration-200"
+                >
+                  {link.label}
+                </Link>
               ))}
               
               <div className="flex items-center gap-3 ml-4 pl-4 border-l border-white/10">
@@ -99,6 +82,8 @@ const Navigation = () => {
             <button
               className="lg:hidden p-2 text-iw-text"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+              aria-label={isMobileMenuOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={isMobileMenuOpen}
             >
               {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
             </button>
@@ -114,24 +99,14 @@ const Navigation = () => {
       >
         <div className="flex flex-col items-center justify-center h-full gap-8">
           {navLinks.map((link) => (
-            link.href ? (
-              <Link
-                key={link.label}
-                to={link.href}
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="text-2xl font-display text-iw-text hover:text-iw-accent transition-colors"
-              >
-                {link.label}
-              </Link>
-            ) : (
-              <button
-                key={link.id}
-                onClick={() => link.id && scrollToSection(link.id)}
-                className="text-2xl font-display text-iw-text hover:text-iw-accent transition-colors"
-              >
-                {link.label}
-              </button>
-            )
+            <Link
+              key={link.label}
+              to={link.href}
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="text-2xl font-display text-iw-text hover:text-iw-accent transition-colors"
+            >
+              {link.label}
+            </Link>
           ))}
           <div className="flex flex-col gap-4 mt-4">
             <Link to="/login" onClick={() => setIsMobileMenuOpen(false)}>

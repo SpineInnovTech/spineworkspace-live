@@ -11,10 +11,10 @@ const Footer = ({ className = '' }: FooterProps) => {
 
   const footerLinks = {
     Product: [
-      { label: 'Features', href: '/features' },
+      { label: 'Product', href: '/product' },
+      { label: 'Use Cases', href: '/use-cases' },
       { label: 'Architecture', href: '/architecture' },
       { label: 'Security', href: '/security' },
-      { label: 'Pricing', href: '/#proof' },
       { label: 'Changelog', href: '/changelog' },
     ],
     Company: [
@@ -25,17 +25,15 @@ const Footer = ({ className = '' }: FooterProps) => {
       { label: 'Contact', href: '/contact' },
     ],
     Resources: [
+      { label: 'Resources Hub', href: '/resources' },
       { label: 'Documentation', href: '/documentation' },
       { label: 'API Reference', href: '/api-reference' },
-      { label: 'Community', href: '/community' },
       { label: 'Support', href: '/support' },
-      { label: 'Status', href: '/status' },
     ],
     Legal: [
       { label: 'Privacy', href: '/privacy' },
       { label: 'Terms', href: '/terms' },
       { label: 'Cookies', href: '/cookies' },
-      { label: 'DPA', href: '/dpa' },
       { label: 'Security', href: '/security' },
     ],
   };
