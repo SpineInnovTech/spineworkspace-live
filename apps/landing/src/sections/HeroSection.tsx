@@ -1,5 +1,6 @@
 import { useEffect, useRef, useLayoutEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { APP_SIGNUP_URL } from '@/lib/app-urls';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowRight, Rocket } from 'lucide-react';
@@ -207,7 +208,7 @@ const HeroSection = ({ className = '' }: HeroSectionProps) => {
               Book a demo
             </Button>
           </Link>
-          <Link to="/signup">
+          <a href={APP_SIGNUP_URL}>
             <Button
               variant="outline"
               size="lg"
@@ -216,7 +217,7 @@ const HeroSection = ({ className = '' }: HeroSectionProps) => {
               Start free
               <ArrowRight className="ml-2 w-5 h-5" />
             </Button>
-          </Link>
+          </a>
         </div>
       </div>
     </section>

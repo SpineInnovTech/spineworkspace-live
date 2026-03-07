@@ -12,6 +12,7 @@ const Footer = ({ className = '' }: FooterProps) => {
   const footerLinks = {
     Product: [
       { label: 'Product', href: '/product' },
+      { label: 'Pricing', href: '/pricing' },
       { label: 'Use Cases', href: '/use-cases' },
       { label: 'Architecture', href: '/architecture' },
       { label: 'Security', href: '/security' },

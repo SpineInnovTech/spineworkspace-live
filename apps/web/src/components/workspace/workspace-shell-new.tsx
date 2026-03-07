@@ -13,6 +13,7 @@
  */
 
 import { useState, useEffect, useCallback } from "react";
+import { useNavigate, useLocation } from "react-router";
 import { motion, AnimatePresence } from "motion/react";
 import { FadeIn, StaggerChildren, StaggerItem, SlideUp, ScaleIn } from "@/components/motion";
 import {
@@ -81,6 +82,8 @@ interface WorkspaceShellNewProps {
   domain: Domain;
   userName: string;
   initialView?: WorkspaceView;
+  /** Deep link path e.g. /work/dashboard or /personal/calendar */
+  initialPath?: string;
   onLogout?: () => void;
 }
 
@@ -174,9 +177,41 @@ const MODULE_PATH_MAP: Record<string, string> = {
 
 // ─── MAIN COMPONENT ─────────────────────────────────────────────────────────
 
-export function WorkspaceShellNew({ domain, userName, initialView = "WORK", onLogout }: WorkspaceShellNewProps) {
+const DEFAULT_WORK_PATH = "/work/dashboard";
+const DEFAULT_PERSONAL_PATH = "/personal/dashboard";
+
+export function WorkspaceShellNew({ domain, userName, initialView = "WORK", initialPath, onLogout }: WorkspaceShellNewProps) {
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  const pathFromUrl = (() => {
+    const p = location.pathname;
+    if (p.startsWith("/app/work/") || p.startsWith("/app/personal/")) {
+      return p.slice(4); // "/app/work/dashboard" -> "/work/dashboard"
+    }
+    return null;
+  })();
+
+  const defaultPath = initialView === "PERSONAL" ? DEFAULT_PERSONAL_PATH : DEFAULT_WORK_PATH;
   const [activeView, setActiveView] = useState<WorkspaceView>(initialView);
-  const [activePath, setActivePath] = useState(initialView === "PERSONAL" ? "/personal/dashboard" : "/work/dashboard");
+  const [activePath, setActivePath] = useState(pathFromUrl || initialPath || defaultPath);
+
+  // Sync URL when activePath changes (e.g. nav click)
+  useEffect(() => {
+    const targetPath = `/app${activePath}`;
+    if (location.pathname !== targetPath) {
+      navigate(targetPath, { replace: true });
+    }
+  }, [activePath, navigate, location.pathname]);
+
+  // Sync activePath when URL changes externally (e.g. browser back, deep link)
+  useEffect(() => {
+    if (pathFromUrl && pathFromUrl !== activePath) {
+      setActivePath(pathFromUrl);
+      if (pathFromUrl.startsWith("/personal")) setActiveView("PERSONAL");
+      else if (pathFromUrl.startsWith("/work")) setActiveView("WORK");
+    }
+  }, [pathFromUrl, activePath]);
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
   const [notificationOpen, setNotificationOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);

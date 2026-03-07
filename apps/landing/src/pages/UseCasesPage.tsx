@@ -5,6 +5,7 @@ import Footer from '@/sections/Footer';
 import { ArrowRight, Building2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Link } from 'react-router-dom';
+import { APP_SIGNUP_URL } from '@/lib/app-urls';
 
 const UseCasesPage = () => {
   return (
@@ -27,12 +28,12 @@ const UseCasesPage = () => {
               Customer Success, Sales, or beyond.
             </p>
             <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
-              <Link to="/signup">
+              <a href={APP_SIGNUP_URL}>
                 <Button className="bg-iw-accent text-iw-bg font-semibold px-6 py-5 btn-lift">
                   <Building2 className="w-4 h-4 mr-2" />
                   Get started free
                 </Button>
-              </Link>
+              </a>
               <Link to="/contact">
                 <Button variant="outline" className="border-white/20 text-iw-text hover:bg-white/5 px-6 py-5">
                   Book a demo

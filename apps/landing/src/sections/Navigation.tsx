@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import AdaptiveLogo from '@/components/AdaptiveLogo';
+import { APP_LOGIN_URL, APP_SIGNUP_URL } from '@/lib/app-urls';
 
 const Navigation = () => {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -58,7 +59,7 @@ const Navigation = () => {
               ))}
               
               <div className="flex items-center gap-3 ml-4 pl-4 border-l border-white/10">
-                <Link to="/login">
+                <a href={APP_LOGIN_URL}>
                   <Button
                     variant="ghost"
                     size="sm"
@@ -66,15 +67,15 @@ const Navigation = () => {
                   >
                     Sign in
                   </Button>
-                </Link>
-                <Link to="/signup">
+                </a>
+                <a href={APP_SIGNUP_URL}>
                   <Button
                     size="sm"
                     className="bg-iw-accent text-iw-bg hover:bg-iw-accent/90"
                   >
                     Get started
                   </Button>
-                </Link>
+                </a>
               </div>
             </div>
 
@@ -109,23 +110,23 @@ const Navigation = () => {
             </Link>
           ))}
           <div className="flex flex-col gap-4 mt-4">
-            <Link to="/login" onClick={() => setIsMobileMenuOpen(false)}>
+            <a href={APP_LOGIN_URL} onClick={() => setIsMobileMenuOpen(false)}>
               <Button
                 variant="outline"
                 size="lg"
-                className="border-white/20 text-iw-text hover:bg-white/5 px-8"
+                className="border-white/20 text-iw-text hover:bg-white/5 px-8 w-full"
               >
                 Sign in
               </Button>
-            </Link>
-            <Link to="/signup" onClick={() => setIsMobileMenuOpen(false)}>
+            </a>
+            <a href={APP_SIGNUP_URL} onClick={() => setIsMobileMenuOpen(false)}>
               <Button
                 size="lg"
-                className="bg-iw-accent text-iw-bg hover:bg-iw-accent/90 px-8"
+                className="bg-iw-accent text-iw-bg hover:bg-iw-accent/90 px-8 w-full"
               >
                 Get started
               </Button>
-            </Link>
+            </a>
           </div>
         </div>
       </div>

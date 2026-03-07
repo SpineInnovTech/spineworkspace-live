@@ -28,10 +28,10 @@
  */
 
 import React, { useState, useEffect, useCallback, useRef } from "react";
-import { useNavigate, useLocation } from "react-router";
+import { useLocation, useSearchParams } from "react-router";
 
 // Auth
-import { AuthProvider, useAuth } from "@/components/auth/auth-provider";
+import { AuthProvider, useAuth, type OnboardingMetadata } from "@/components/auth/auth-provider";
 
 // API Client (v3.5 wiring)
 import { initApiClient } from "@/lib/api-client";
@@ -101,7 +101,10 @@ type WorkspaceStage = "login" | "signup" | "onboarding" | "loading" | "workspace
 function WorkspaceApp() {
   const spine = useSpine();
   const auth = useAuth();
-  const [stage, setStage] = useState<WorkspaceStage>("login");
+  const location = useLocation();
+  const [searchParams] = useSearchParams();
+  const initialStage: WorkspaceStage = searchParams.get("signup") === "1" ? "signup" : "login";
+  const [stage, setStage] = useState<WorkspaceStage>(initialStage);
   const [loginLoading, setLoginLoading] = useState(false);
   const [signUpLoading, setSignUpLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
@@ -147,47 +150,77 @@ function WorkspaceApp() {
     console.log("[WorkspaceApp] API client initialized with auth wiring");
   }, [auth.accessToken, auth.user, domain]);
 
-  // Auto-detect authenticated session (OAuth callback or existing session)
+  // Auto-detect authenticated session — skip onboarding for returning users
   useEffect(() => {
     if (auth.loading) return;
-    if (auth.user && stage === "login") {
-      const displayName =
+    if (!auth.user || (stage !== "login" && stage !== "signup")) return;
+
+    const meta = auth.user.user_metadata as Partial<OnboardingMetadata> | undefined;
+    const storageKey = `iw_onboarding_${auth.user.id}`;
+    let stored: Partial<OnboardingMetadata> | null = null;
+    try {
+      const raw = localStorage.getItem(storageKey);
+      stored = raw ? JSON.parse(raw) : null;
+    } catch {
+      /* ignore */
+    }
+
+    const isReturningUser = meta?.onboarding_complete === true || stored?.onboarding_complete === true;
+
+    if (isReturningUser) {
+      const source = meta?.onboarding_complete ? meta : stored;
+      const validDomains = ["CUSTOMER_SUCCESS", "SALES", "REVOPS", "MARKETING", "PRODUCT_ENGINEERING", "FINANCE", "SERVICE", "PROCUREMENT", "IT_ADMIN", "STUDENT_TEACHER", "PERSONAL", "BIZOPS"] as const;
+      const restoredDomain = (validDomains.includes(source?.domain as any) ? source?.domain : "CUSTOMER_SUCCESS") as Domain;
+      setUserName(source?.userName || auth.user.user_metadata?.name || auth.user.email?.split("@")[0] || "User");
+      setDomain(restoredDomain);
+      setUserRole(source?.userRole || source?.domain || "CUSTOMER_SUCCESS");
+      setWorkspacePreference(source?.workspacePreference || "BOTH");
+      setConnectors(source?.connectors || {});
+      const ctxMap: Record<string, string> = {
+        CUSTOMER_SUCCESS: "CTX_CS", SALES: "CTX_SALES", REVOPS: "CTX_REVOPS",
+        MARKETING: "CTX_MARKETING", PRODUCT_ENGINEERING: "CTX_PRODUCT",
+        FINANCE: "CTX_FINANCE", SERVICE: "CTX_SERVICE", PROCUREMENT: "CTX_PROCUREMENT",
+        IT_ADMIN: "CTX_IT", STUDENT_TEACHER: "CTX_EDUCATION",
+        PERSONAL: "CTX_PERSONAL", BIZOPS: "CTX_BIZOPS",
+      };
+      const connectedApps = Object.values(source?.connectors || {}).filter(Boolean) as string[];
+      spine.initialize({
+        connectedApps,
+        userName: source?.userName || "User",
+        role: source?.userRole || source?.domain || "CUSTOMER_SUCCESS",
+        orgType: "PRODUCT",
+        activeCtx: (ctxMap[restoredDomain] || "CTX_BIZOPS") as any,
+      }).catch((err) => console.error("[AppShell] Spine init for returning user:", err));
+      setStage("workspace");
+    } else {
+      setUserName(
         auth.user.user_metadata?.name ||
         auth.user.user_metadata?.full_name ||
         auth.user.email?.split("@")[0] ||
-        "User";
-      setUserName(displayName);
+        "User"
+      );
       setStage("onboarding");
     }
   }, [auth.loading, auth.user, stage]);
 
-  // Email/Password Login
+  // Email/Password Login — session-restore effect handles stage (onboarding vs workspace)
   const handleLogin = useCallback(
     async (email: string, password: string) => {
       setLoginLoading(true);
       auth.clearError();
-      const success = await auth.signIn(email, password);
+      await auth.signIn(email, password);
       setLoginLoading(false);
-      if (success) {
-        const displayName = auth.user?.user_metadata?.name || email.split("@")[0] || "User";
-        setUserName(displayName);
-        setStage("onboarding");
-      }
     },
     [auth],
   );
 
-  // Email/Password Sign Up
+  // Email/Password Sign Up — session-restore effect handles stage
   const handleSignUp = useCallback(
     async (name: string, email: string, password: string) => {
       setSignUpLoading(true);
       auth.clearError();
-      const success = await auth.signUp(name, email, password);
+      await auth.signUp(name, email, password);
       setSignUpLoading(false);
-      if (success) {
-        setUserName(name);
-        setStage("onboarding");
-      }
     },
     [auth],
   );
@@ -248,9 +281,27 @@ function WorkspaceApp() {
         console.error("[AppShell] Spine initialization error:", err);
       }
 
+      // Persist for returning users (Supabase metadata + localStorage fallback)
+      const payload: OnboardingMetadata = {
+        onboarding_complete: true,
+        domain: data.domain,
+        userName: data.userName || "User",
+        userRole: data.role || data.domain,
+        workspacePreference: data.workspacePreference || "BOTH",
+        connectors: data.connectors,
+      };
+      await auth.updateUser(payload);
+      if (auth.user?.id) {
+        try {
+          localStorage.setItem(`iw_onboarding_${auth.user.id}`, JSON.stringify(payload));
+        } catch {
+          /* ignore */
+        }
+      }
+
       setStage("loading");
     },
-    [spine],
+    [spine, auth],
   );
 
   // Loader complete → Workspace
@@ -326,7 +377,11 @@ function WorkspaceApp() {
           onComplete={handleLoaderComplete}
         />
       );
-    case "workspace":
+    case "workspace": {
+      const p = location.pathname;
+      const initialPath = (p.startsWith("/app/work/") || p.startsWith("/app/personal/"))
+        ? p.slice(4)
+        : undefined;
       return (
         <GoalProvider initialOrgType="PRODUCT">
           <HydrationFabric
@@ -342,11 +397,13 @@ function WorkspaceApp() {
               domain={domain}
               userName={userName}
               initialView={workspacePreference === "PERSONAL" ? "PERSONAL" : "WORK"}
+              initialPath={initialPath}
               onLogout={handleLogout}
             />
           </HydrationFabric>
         </GoalProvider>
       );
+    }
   }
 }
 

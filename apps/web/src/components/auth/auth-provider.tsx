@@ -21,6 +21,16 @@ import type { Session, User } from "@supabase/supabase-js";
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 
+/** Onboarding metadata stored in user_metadata for returning users */
+export interface OnboardingMetadata {
+  onboarding_complete: boolean;
+  domain?: string;
+  userName?: string;
+  userRole?: string;
+  workspacePreference?: "WORK" | "PERSONAL" | "BOTH";
+  connectors?: { crm?: string; task?: string; workspace?: string };
+}
+
 interface AuthContextValue {
   session: Session | null;
   user: User | null;
@@ -36,6 +46,8 @@ interface AuthContextValue {
   signInWithGitHub: () => Promise<void>;
   /** Sign out */
   signOut: () => Promise<void>;
+  /** Update user metadata (e.g. onboarding_complete) */
+  updateUser: (data: Partial<OnboardingMetadata>) => Promise<boolean>;
   /** Clear any auth error */
   clearError: () => void;
   /** Access token for authorized server requests */
@@ -230,6 +242,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // ── Clear Error ───────────────────────────────────────────────────────
   const clearError = useCallback(() => setError(""), []);
 
+  // ── Update User Metadata ──────────────────────────────────────────────
+  const updateUser = useCallback(async (data: Partial<OnboardingMetadata>): Promise<boolean> => {
+    try {
+      const { error: updateError } = await supabase.auth.updateUser({
+        data: data as Record<string, unknown>,
+      });
+      if (updateError) {
+        console.error("[AuthProvider] Update user error:", updateError.message);
+        return false;
+      }
+      return true;
+    } catch (err: any) {
+      console.error("[AuthProvider] Update user exception:", err?.message);
+      return false;
+    }
+  }, []);
+
   // ── Value ─────────────────────────────────────────────────────────────
   const value: AuthContextValue = {
     session,
@@ -241,6 +270,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     signInWithGoogle,
     signInWithGitHub,
     signOut,
+    updateUser,
     clearError,
     accessToken: session?.access_token ?? null,
   };

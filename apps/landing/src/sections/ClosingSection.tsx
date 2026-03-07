@@ -1,5 +1,6 @@
 import { useRef, useLayoutEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { APP_LOGIN_URL, APP_SIGNUP_URL } from '@/lib/app-urls';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Rocket, Calendar, ArrowRight } from 'lucide-react';
@@ -135,7 +136,7 @@ const ClosingSection = ({ className = '' }: ClosingSectionProps) => {
           ref={ctaRef}
           className="mt-12 flex flex-col sm:flex-row items-center gap-4"
         >
-          <Link to="/signup">
+          <a href={APP_SIGNUP_URL}>
             <Button
               size="lg"
               className="bg-iw-accent text-iw-bg font-semibold px-8 py-6 text-base btn-lift"
@@ -144,8 +145,8 @@ const ClosingSection = ({ className = '' }: ClosingSectionProps) => {
               Start free trial
               <ArrowRight className="ml-2 w-5 h-5" />
             </Button>
-          </Link>
-          <Link to="/login">
+          </a>
+          <a href={APP_LOGIN_URL}>
             <Button
               variant="outline"
               size="lg"
@@ -154,7 +155,7 @@ const ClosingSection = ({ className = '' }: ClosingSectionProps) => {
               <Calendar className="mr-2 w-5 h-5" />
               Sign in
             </Button>
-          </Link>
+          </a>
         </div>
 
         {/* Trust indicators */}

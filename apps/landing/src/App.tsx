@@ -1,10 +1,7 @@
 // Deploy trigger 2025-03-07
 import { useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { AuthProvider, useAuth } from '@/context/AuthContext';
 import LandingPage from '@/pages/LandingPage';
-import LoginPage from '@/pages/LoginPage';
-import SignupPage from '@/pages/SignupPage';
 
 // Product Pages
 import FeaturesPage from '@/pages/FeaturesPage';
@@ -34,7 +31,7 @@ import TermsPage from '@/pages/TermsPage';
 import CookiesPage from '@/pages/CookiesPage';
 import DpaPage from '@/pages/DpaPage';
 
-const APP_ENTRY_URL = import.meta.env.VITE_APP_ENTRY_URL || 'https://app.integratewise.ai/app';
+import { APP_ENTRY_URL, APP_LOGIN_URL, APP_SIGNUP_URL, APP_ORIGIN } from '@/lib/app-urls';
 
 const ExternalAppRedirect = () => {
   useEffect(() => {
@@ -48,43 +45,42 @@ const ExternalAppRedirect = () => {
   );
 };
 
-// Public route component (redirects to app if already authenticated)
-const PublicRoute = ({ children }: { children: React.ReactNode }) => {
-  const { isAuthenticated } = useAuth();
-  return !isAuthenticated ? <>{children}</> : <ExternalAppRedirect />;
+/** Redirect /login and /signup to app — auth happens in the app */
+const AuthRedirect = ({ mode }: { mode: 'login' | 'signup' }) => {
+  useEffect(() => {
+    window.location.replace(mode === 'signup' ? APP_SIGNUP_URL : APP_LOGIN_URL);
+  }, [mode]);
+
+  return (
+    <div className="min-h-screen bg-iw-bg flex items-center justify-center text-iw-text-secondary">
+      Redirecting to {mode === 'signup' ? 'sign up' : 'sign in'}...
+    </div>
+  );
+};
+
+/** Redirect /pricing to app — pricing page lives on app */
+const PricingRedirect = () => {
+  useEffect(() => {
+    window.location.replace(`${APP_ORIGIN}/pricing`);
+  }, []);
+
+  return (
+    <div className="min-h-screen bg-iw-bg flex items-center justify-center text-iw-text-secondary">
+      Redirecting to pricing...
+    </div>
+  );
 };
 
 function App() {
   return (
-    <AuthProvider>
-      <BrowserRouter>
+    <BrowserRouter>
         <Routes>
           {/* Public Routes */}
           <Route path="/" element={<LandingPage />} />
-          <Route
-            path="/login"
-            element={
-              <PublicRoute>
-                <LoginPage />
-              </PublicRoute>
-            }
-          />
-          <Route
-            path="/signin"
-            element={
-              <PublicRoute>
-                <LoginPage />
-              </PublicRoute>
-            }
-          />
-          <Route
-            path="/signup"
-            element={
-              <PublicRoute>
-                <SignupPage />
-              </PublicRoute>
-            }
-          />
+          <Route path="/login" element={<AuthRedirect mode="login" />} />
+          <Route path="/signin" element={<AuthRedirect mode="login" />} />
+          <Route path="/signup" element={<AuthRedirect mode="signup" />} />
+          <Route path="/pricing" element={<PricingRedirect />} />
 
           {/* Product Routes */}
           <Route path="/features" element={<FeaturesPage />} />
@@ -123,7 +119,6 @@ function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>
-    </AuthProvider>
   );
 }
 
