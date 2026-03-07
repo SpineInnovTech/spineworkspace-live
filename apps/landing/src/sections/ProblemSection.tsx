@@ -145,19 +145,19 @@ const ProblemSection = ({ className = '' }: ProblemSectionProps) => {
           <span className="text-iw-text-secondary">You pay the price.</span>
         </h2>
 
-        {/* Subheadline */}
+        {/* Pain intro - every copy-paste is a tax */}
         <p
           ref={subheadlineRef}
-          className="mt-8 text-lg text-iw-text-secondary text-center max-w-[56ch] leading-relaxed"
+          className="mt-8 text-lg text-iw-text-secondary text-center max-w-[60ch] leading-relaxed"
         >
-          Copy-paste context. Re-explaining decisions. Chasing updates across tabs. 
-          It's not a skills problem—it's an architecture problem.
+          Every copy-paste, every "can you resend that?" and every "which tool was that in?" 
+          is a hidden tax on your workday.
         </p>
 
         {/* Stats with methodology */}
         <div
           ref={statsRef}
-          className="mt-12 flex flex-col sm:flex-row items-start gap-8 sm:gap-12"
+          className="mt-10 flex flex-col sm:flex-row items-start gap-8 sm:gap-12"
         >
           {stats.map((stat, index) => (
             <div key={index} className="text-center max-w-[200px]">
@@ -176,6 +176,12 @@ const ProblemSection = ({ className = '' }: ProblemSectionProps) => {
             </div>
           ))}
         </div>
+
+        {/* Outcome bridge - pain to solution */}
+        <p className="mt-10 text-center text-iw-text-secondary max-w-[60ch]">
+          <span className="text-iw-accent font-medium">IntegrateWise cuts this "disconnection tax"</span> by turning scattered tools 
+          into one connected workspace—without replacing what you already use.
+        </p>
       </div>
     </section>
   );

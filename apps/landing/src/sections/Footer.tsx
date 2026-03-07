@@ -55,7 +55,8 @@ const Footer = ({ className = '' }: FooterProps) => {
               <AdaptiveLogo className="h-9 w-auto" />
             </Link>
             <p className="text-sm text-iw-text-secondary leading-relaxed mb-6 max-w-xs">
-              The Universal Cognitive Operating System. Stop being the cable between your own tools.
+              AI-powered workspace that connects your tools without replacing them. 
+              Stop being the cable between your own tools.
             </p>
             <div className="flex items-center gap-4">
               {socialLinks.map((social, index) => (

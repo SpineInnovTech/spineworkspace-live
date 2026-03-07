@@ -17,6 +17,8 @@ const testimonials = [
     company: 'Series B SaaS',
     metric: '35% faster deal cycles',
     industry: 'Revenue Operations',
+    before: 'Five tools, manual updates between teams, weekly "data reconciliation" meetings',
+    after: 'One connected workspace, live context, approvals in-line with work',
   },
   {
     quote:
@@ -26,6 +28,8 @@ const testimonials = [
     company: 'Growth-stage startup',
     metric: '40% less meeting time',
     industry: 'Business Operations',
+    before: 'Daily 2-hour context-switching ritual, decisions took days',
+    after: 'Decisions in minutes, everyone sees the same data instantly',
   },
   {
     quote:
@@ -35,6 +39,8 @@ const testimonials = [
     company: 'Mid-market platform',
     metric: '$400K ARR saved',
     industry: 'Customer Success',
+    before: 'Churn risks discovered too late, reactive firefighting',
+    after: 'AI spots risks early, team approves actions proactively',
   },
 ];
 
@@ -113,7 +119,19 @@ const TestimonialsSection = ({ className = '' }: TestimonialsSectionProps) => {
               
               <p className="text-iw-text leading-relaxed flex-grow">"{item.quote}"</p>
               
-              <div className="mt-6 pt-4 border-t border-white/10">
+              {/* Before/After story */}
+              <div className="mt-4 p-3 rounded-lg bg-white/5 border border-white/10">
+                <div className="flex items-start gap-2 mb-2">
+                  <span className="text-[10px] uppercase tracking-wider text-iw-text-secondary/60">Before</span>
+                  <span className="text-xs text-iw-text-secondary/80 leading-relaxed">{item.before}</span>
+                </div>
+                <div className="flex items-start gap-2">
+                  <span className="text-[10px] uppercase tracking-wider text-iw-accent">After</span>
+                  <span className="text-xs text-iw-text leading-relaxed">{item.after}</span>
+                </div>
+              </div>
+              
+              <div className="mt-4 pt-4 border-t border-white/10">
                 <div className="flex items-center gap-3">
                   {/* Avatar placeholder */}
                   <div className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center">

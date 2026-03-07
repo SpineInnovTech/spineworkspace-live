@@ -139,12 +139,12 @@ const ProofSection = ({ className = '' }: ProofSectionProps) => {
         {/* Header */}
         <div className="text-center mb-16">
           <span className="font-mono text-xs tracking-[0.2em] text-iw-accent uppercase">
-            Proof & Pricing
+            Results & Pricing
           </span>
           <h2 className="mt-6 font-display font-bold text-display-md text-iw-text">
-            Built for scale.
+            Connect your tools without replacing them.
             <br />
-            <span className="text-iw-accent">Priced to start.</span>
+            <span className="text-iw-accent">Single source of truth.</span>
           </h2>
         </div>
 
