@@ -368,7 +368,7 @@ export function OnboardingFlowNew({ onComplete, initialUserName, initialEmail }:
         </div>
 
         <div className="flex items-center justify-center mb-8">
-          <LogoMark size={78} />
+          <LogoMark size={78} color="#10B981" />
         </div>
 
         <div className="flex items-start mb-10 px-2">
