@@ -4,12 +4,20 @@
  */
 import { useState } from "react";
 import {
-  LayoutDashboard, DollarSign, CreditCard, FileText, BarChart3,
-  TrendingUp, PieChart, Search, Bell, Brain, Sparkles, Command, Plus,
+  LayoutDashboard, DollarSign, CreditCard, FileText,
+  TrendingUp, PieChart, Search, Bell,
 } from "lucide-react";
 import { DomainSidebar, type NavItem } from "../domain-sidebar";
 import { domainConfigs } from "../domain-types";
 import { FinanceDashboard } from "./dashboard";
+import {
+  FinanceRevenueView,
+  FinanceExpensesView,
+  FinanceInvoicesView,
+  FinanceReportsView,
+  FinanceForecastingView,
+  FinanceBudgetView,
+} from "./finance-views";
 import { useSpine } from "../../spine/spine-client";
 
 const domain = domainConfigs["finance"];
@@ -46,6 +54,12 @@ export function FinanceShell({ onSwitchDomain }: FinanceShellProps) {
   const renderView = () => {
     switch (activeView) {
       case "dashboard": return <FinanceDashboard />;
+      case "revenue": return <FinanceRevenueView />;
+      case "expenses": return <FinanceExpensesView />;
+      case "invoices": return <FinanceInvoicesView />;
+      case "reports": return <FinanceReportsView />;
+      case "forecasting": return <FinanceForecastingView />;
+      case "budget": return <FinanceBudgetView />;
       default:
         return (
           <div className="flex items-center justify-center h-full">

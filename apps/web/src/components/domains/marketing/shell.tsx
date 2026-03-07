@@ -5,11 +5,20 @@
 import { useState } from "react";
 import {
   LayoutDashboard, Target, Users, BarChart3, Mail, Share2, FileEdit,
-  Globe, Search, Bell, Brain, Sparkles, Command, Plus,
+  Globe, Search, Bell,
 } from "lucide-react";
 import { DomainSidebar, type NavItem } from "../domain-sidebar";
 import { domainConfigs } from "../domain-types";
 import { MarketingDashboard } from "./dashboard";
+import {
+  MarketingCampaignsView,
+  MarketingLeadsView,
+  MarketingAnalyticsView,
+  MarketingEmailView,
+  MarketingSocialView,
+  MarketingBlogView,
+  MarketingWebsiteView,
+} from "./marketing-views";
 import { useSpine } from "../../spine/spine-client";
 
 const domain = domainConfigs["marketing"];
@@ -48,6 +57,13 @@ export function MarketingShell({ onSwitchDomain }: MarketingShellProps) {
   const renderView = () => {
     switch (activeView) {
       case "dashboard": return <MarketingDashboard />;
+      case "campaigns": return <MarketingCampaignsView />;
+      case "leads": return <MarketingLeadsView />;
+      case "analytics": return <MarketingAnalyticsView />;
+      case "email": return <MarketingEmailView />;
+      case "social": return <MarketingSocialView />;
+      case "blog": return <MarketingBlogView />;
+      case "website": return <MarketingWebsiteView />;
       default:
         return (
           <div className="flex items-center justify-center h-full">

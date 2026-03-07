@@ -5,11 +5,18 @@
 import { useState } from "react";
 import {
   LayoutDashboard, Ticket, Users, BookOpen, BarChart3,
-  Heart, Search, Bell, Brain, Sparkles, Command, Plus,
+  Heart, Search, Bell,
 } from "lucide-react";
 import { DomainSidebar, type NavItem } from "../domain-sidebar";
 import { domainConfigs } from "../domain-types";
 import { ServiceDashboard } from "./dashboard";
+import {
+  ServiceTicketsView,
+  ServiceCustomersView,
+  ServiceKnowledgeView,
+  ServiceAnalyticsView,
+  ServiceCSATView,
+} from "./service-views";
 import { useSpine } from "../../spine/spine-client";
 
 const domain = domainConfigs["service"];
@@ -44,6 +51,11 @@ export function ServiceShell({ onSwitchDomain }: ServiceShellProps) {
   const renderView = () => {
     switch (activeView) {
       case "dashboard": return <ServiceDashboard />;
+      case "tickets": return <ServiceTicketsView />;
+      case "customers": return <ServiceCustomersView />;
+      case "knowledge": return <ServiceKnowledgeView />;
+      case "analytics": return <ServiceAnalyticsView />;
+      case "satisfaction": return <ServiceCSATView />;
       default:
         return (
           <div className="flex items-center justify-center h-full">

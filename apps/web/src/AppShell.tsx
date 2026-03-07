@@ -4,9 +4,9 @@
  * ┌─────────────────────────────────────────────────────────────────┐
  * │ L0→L1→L2→L3 WIRING                                            │
  * ├─────────────┬───────────────────────────────────────────────────┤
- * │ L0 Onboard  │ OnboardingFlowNew (4-step) → LoaderPhase1        │
+ * │ L0 Onboard  │ OnboardingFlowNew (6-step foundation gate)        │
  * │ L1 Workspace│ WorkspaceShellNew → ContentRouter (lazy modules) │
- * │ L2 Cognitive│ CognitiveLayer (13 panels, event-driven, ⌘J)     │
+ * │ L2 Cognitive│ Bottom Cognitive Drawer (event-driven, ⌘J)        │
  * │ L3 Backend  │ API client → Gateway → Workers (6 services)      │
  * ├─────────────┴───────────────────────────────────────────────────┤
  * │ Provider Stack (outermost → innermost):                        │
@@ -109,6 +109,7 @@ function WorkspaceApp() {
 
   const [userName, setUserName] = useState("User");
   const [domain, setDomain] = useState<Domain>("CUSTOMER_SUCCESS");
+  const [workspacePreference, setWorkspacePreference] = useState<"WORK" | "PERSONAL" | "BOTH">("BOTH");
   const [connectors, setConnectors] = useState<{
     crm?: string;
     task?: string;
@@ -212,9 +213,16 @@ function WorkspaceApp() {
       connectors: { crm?: string; task?: string; workspace?: string };
       uploadedFiles?: File[];
       accelerator?: string;
+      organizationName?: string;
+      workspaceName?: string;
+      role?: string;
+      teamSize?: string;
+      department?: string;
+      workspacePreference?: "WORK" | "PERSONAL" | "BOTH";
     }) => {
       setUserName(data.userName || "User");
       setDomain(data.domain);
+      setWorkspacePreference(data.workspacePreference || "BOTH");
       setConnectors(data.connectors);
 
       // Initialize Spine with selected domain + connectors
@@ -254,6 +262,7 @@ function WorkspaceApp() {
     setStage("login");
     setUserName("User");
     setDomain("CUSTOMER_SUCCESS");
+    setWorkspacePreference("BOTH");
     setConnectors({});
   }, [auth]);
 
@@ -329,6 +338,7 @@ function WorkspaceApp() {
             <WorkspaceShellNew
               domain={domain}
               userName={userName}
+              initialView={workspacePreference === "PERSONAL" ? "PERSONAL" : "WORK"}
               onLogout={handleLogout}
             />
           </HydrationFabric>
