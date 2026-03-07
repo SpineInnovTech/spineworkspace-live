@@ -90,7 +90,7 @@ const ClosingSection = ({ className = '' }: ClosingSectionProps) => {
       <div
         className="absolute inset-0 w-full h-full"
         style={{
-          backgroundImage: 'url(/calm_workspace.jpg)',
+          backgroundImage: 'url(/calm_workspace.png)',
           backgroundSize: 'cover',
           backgroundPosition: 'center',
         }}
@@ -126,7 +126,7 @@ const ClosingSection = ({ className = '' }: ClosingSectionProps) => {
           ref={subheadlineRef}
           className="mt-8 text-lg text-iw-text-secondary text-center max-w-[56ch] leading-relaxed"
         >
-          Start with a 30-day pilot. Or book an architecture review and we'll map v3.6 to your workflow—exactly.
+          Start with a 30-day pilot. Or book an architecture review and we'll map the architecture to your workflow—exactly.
         </p>
 
         {/* CTA Buttons */}

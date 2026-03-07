@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Github, Twitter, Linkedin, Mail } from 'lucide-react';
+import AdaptiveLogo from '@/components/AdaptiveLogo';
 
 interface FooterProps {
   className?: string;
@@ -52,8 +53,8 @@ const Footer = ({ className = '' }: FooterProps) => {
         <div className="grid grid-cols-2 md:grid-cols-6 gap-8 lg:gap-12">
           {/* Brand */}
           <div className="col-span-2">
-            <Link to="/" className="font-display font-bold text-2xl text-iw-text mb-4 inline-block">
-              IntegrateWise
+            <Link to="/" className="mb-4 inline-flex items-center" aria-label="IntegrateWise home">
+              <AdaptiveLogo className="h-9 w-auto" />
             </Link>
             <p className="text-sm text-iw-text-secondary leading-relaxed mb-6 max-w-xs">
               The Universal Cognitive Operating System. Stop being the cable between your own tools.

@@ -119,14 +119,14 @@ const GovernanceSection = ({ className = '' }: GovernanceSectionProps) => {
       <div
         className="absolute inset-0 w-full h-full"
         style={{
-          backgroundImage: 'url(/governance_server_room.jpg)',
+          backgroundImage: 'url(/governance_server_room.png)',
           backgroundSize: 'cover',
           backgroundPosition: 'center',
         }}
       />
 
       {/* Dark Overlay */}
-      <div ref={overlayRef} className="absolute inset-0 bg-iw-bg" />
+      <div ref={overlayRef} className="absolute inset-0 bg-iw-bg/55" />
 
       {/* Content */}
       <div

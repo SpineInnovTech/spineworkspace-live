@@ -122,14 +122,14 @@ const SpacesSection = ({ className = '' }: SpacesSectionProps) => {
       <div
         className="absolute inset-0 w-full h-full"
         style={{
-          backgroundImage: 'url(/three_spaces_laptop.jpg)',
+          backgroundImage: 'url(/three_spaces_laptop.png)',
           backgroundSize: 'cover',
           backgroundPosition: 'center',
         }}
       />
 
       {/* Dark Overlay */}
-      <div ref={overlayRef} className="absolute inset-0 bg-iw-bg" />
+      <div ref={overlayRef} className="absolute inset-0 bg-iw-bg/55" />
 
       {/* Content */}
       <div

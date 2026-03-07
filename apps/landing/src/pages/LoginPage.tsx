@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Eye, EyeOff, Mail, Lock, ArrowRight, Cpu } from 'lucide-react';
+import { Eye, EyeOff, Mail, Lock, ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useAuth } from '@/context/AuthContext';
+import AdaptiveLogo from '@/components/AdaptiveLogo';
 
 const LoginPage = () => {
   const navigate = useNavigate();
@@ -34,13 +35,8 @@ const LoginPage = () => {
       <div className="flex-1 flex flex-col justify-center px-6 sm:px-12 lg:px-20 py-12">
         <div className="max-w-md w-full mx-auto">
           {/* Logo */}
-          <Link to="/" className="inline-flex items-center gap-2 mb-8">
-            <div className="p-2 rounded-lg bg-iw-accent/20">
-              <Cpu className="w-6 h-6 text-iw-accent" />
-            </div>
-            <span className="font-display font-bold text-xl text-iw-text">
-              IntegrateWise
-            </span>
+          <Link to="/" className="inline-flex items-center mb-8" aria-label="IntegrateWise home">
+            <AdaptiveLogo className="h-8 w-auto" />
           </Link>
 
           {/* Header */}
@@ -208,7 +204,7 @@ const LoginPage = () => {
         <div
           className="absolute inset-0"
           style={{
-            backgroundImage: 'url(/governance_server_room.jpg)',
+            backgroundImage: 'url(/governance_server_room.png)',
             backgroundSize: 'cover',
             backgroundPosition: 'center',
           }}
@@ -218,7 +214,7 @@ const LoginPage = () => {
           <div className="max-w-md">
             <div className="mb-6">
               <span className="font-mono text-xs tracking-[0.2em] text-iw-accent uppercase">
-                IntegrateWise v3.6
+                IntegrateWise
               </span>
             </div>
             <h2 className="font-display font-bold text-3xl text-iw-text mb-4">

@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Eye, EyeOff, Mail, Lock, User, Building2, ArrowRight, Cpu, Check } from 'lucide-react';
+import { Eye, EyeOff, Mail, Lock, User, Building2, ArrowRight, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useAuth } from '@/context/AuthContext';
+import AdaptiveLogo from '@/components/AdaptiveLogo';
 
 const SignupPage = () => {
   const navigate = useNavigate();
@@ -73,13 +74,8 @@ const SignupPage = () => {
       <div className="flex-1 flex flex-col justify-center px-6 sm:px-12 lg:px-20 py-12">
         <div className="max-w-md w-full mx-auto">
           {/* Logo */}
-          <Link to="/" className="inline-flex items-center gap-2 mb-8">
-            <div className="p-2 rounded-lg bg-iw-accent/20">
-              <Cpu className="w-6 h-6 text-iw-accent" />
-            </div>
-            <span className="font-display font-bold text-xl text-iw-text">
-              IntegrateWise
-            </span>
+          <Link to="/" className="inline-flex items-center mb-8" aria-label="IntegrateWise home">
+            <AdaptiveLogo className="h-8 w-auto" />
           </Link>
 
           {/* Header */}
@@ -276,7 +272,7 @@ const SignupPage = () => {
         <div
           className="absolute inset-0"
           style={{
-            backgroundImage: 'url(/workspace_context.jpg)',
+            backgroundImage: 'url(/workspace_context.png)',
             backgroundSize: 'cover',
             backgroundPosition: 'center',
           }}

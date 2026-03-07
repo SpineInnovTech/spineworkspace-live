@@ -122,14 +122,14 @@ const SchemaSection = ({ className = '' }: SchemaSectionProps) => {
       <div
         className="absolute inset-0 w-full h-full"
         style={{
-          backgroundImage: 'url(/verticals_manufacturing.jpg)',
+          backgroundImage: 'url(/verticals_manufacturing.png)',
           backgroundSize: 'cover',
           backgroundPosition: 'center',
         }}
       />
 
       {/* Dark Overlay */}
-      <div ref={overlayRef} className="absolute inset-0 bg-iw-bg" />
+      <div ref={overlayRef} className="absolute inset-0 bg-iw-bg/55" />
 
       {/* Content */}
       <div
