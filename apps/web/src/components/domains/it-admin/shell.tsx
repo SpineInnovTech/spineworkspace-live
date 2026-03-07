@@ -5,11 +5,18 @@
 import { useState } from "react";
 import {
   LayoutDashboard, Users, Shield, Plug, FileText,
-  ShieldCheck, Search, Bell, Brain, Sparkles, Command, Plus,
+  ShieldCheck, Search, Bell,
 } from "lucide-react";
 import { DomainSidebar, type NavItem } from "../domain-sidebar";
 import { domainConfigs } from "../domain-types";
 import { ITAdminDashboard } from "./dashboard";
+import {
+  ITUsersView,
+  ITPermissionsView,
+  ITIntegrationsView,
+  ITAuditLogsView,
+  ITComplianceView,
+} from "./it-admin-views";
 import { useSpine } from "../../spine/spine-client";
 
 const domain = domainConfigs["it-admin"];
@@ -44,6 +51,11 @@ export function ITAdminShell({ onSwitchDomain }: ITAdminShellProps) {
   const renderView = () => {
     switch (activeView) {
       case "dashboard": return <ITAdminDashboard />;
+      case "users": return <ITUsersView />;
+      case "permissions": return <ITPermissionsView />;
+      case "integrations": return <ITIntegrationsView />;
+      case "audit-logs": return <ITAuditLogsView />;
+      case "compliance": return <ITComplianceView />;
       default:
         return (
           <div className="flex items-center justify-center h-full">

@@ -5,11 +5,18 @@
 import { useState } from "react";
 import {
   LayoutDashboard, Building2, ShoppingCart, FileText, PieChart,
-  TrendingDown, Search, Bell, Brain, Sparkles, Command, Plus,
+  TrendingDown, Search, Bell,
 } from "lucide-react";
 import { DomainSidebar, type NavItem } from "../domain-sidebar";
 import { domainConfigs } from "../domain-types";
 import { ProcurementDashboard } from "./dashboard";
+import {
+  ProcurementVendorsView,
+  ProcurementOrdersView,
+  ProcurementContractsView,
+  ProcurementSpendView,
+  ProcurementSavingsView,
+} from "./procurement-views";
 import { useSpine } from "../../spine/spine-client";
 
 const domain = domainConfigs["procurement"];
@@ -44,6 +51,11 @@ export function ProcurementShell({ onSwitchDomain }: ProcurementShellProps) {
   const renderView = () => {
     switch (activeView) {
       case "dashboard": return <ProcurementDashboard />;
+      case "vendors": return <ProcurementVendorsView />;
+      case "orders": return <ProcurementOrdersView />;
+      case "contracts": return <ProcurementContractsView />;
+      case "spend": return <ProcurementSpendView />;
+      case "savings": return <ProcurementSavingsView />;
       default:
         return (
           <div className="flex items-center justify-center h-full">

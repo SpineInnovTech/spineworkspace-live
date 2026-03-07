@@ -5,11 +5,19 @@
 import { useState } from "react";
 import {
   LayoutDashboard, Briefcase, GitBranch, BarChart3, Building2,
-  CheckSquare, FileText, Search, Bell, Brain, Sparkles, Command, Plus,
+  CheckSquare, FileText, Search, Bell,
 } from "lucide-react";
 import { DomainSidebar, type NavItem } from "../domain-sidebar";
 import { domainConfigs } from "../domain-types";
 import { BizOpsDashboard } from "./dashboard";
+import {
+  BizOpsProjectsView,
+  BizOpsWorkflowsView,
+  BizOpsAnalyticsView,
+  BizOpsAccountsView,
+  BizOpsTasksView,
+  BizOpsDocsView,
+} from "./bizops-views";
 import { useSpine } from "../../spine/spine-client";
 
 const domain = domainConfigs["bizops"];
@@ -46,6 +54,12 @@ export function BizOpsShell({ onSwitchDomain }: BizOpsShellProps) {
   const renderView = () => {
     switch (activeView) {
       case "dashboard": return <BizOpsDashboard />;
+      case "projects": return <BizOpsProjectsView />;
+      case "workflows": return <BizOpsWorkflowsView />;
+      case "analytics": return <BizOpsAnalyticsView />;
+      case "accounts": return <BizOpsAccountsView />;
+      case "tasks": return <BizOpsTasksView />;
+      case "docs": return <BizOpsDocsView />;
       default:
         return (
           <div className="flex items-center justify-center h-full">

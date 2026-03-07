@@ -5,11 +5,19 @@
 import { useState } from "react";
 import {
   LayoutDashboard, Map, Zap, AlertTriangle, Repeat,
-  CheckSquare, Package, BarChart3, Search, Bell, Brain, Sparkles, Command, Plus,
+  CheckSquare, Package, Search, Bell,
 } from "lucide-react";
 import { DomainSidebar, type NavItem } from "../domain-sidebar";
 import { domainConfigs } from "../domain-types";
 import { ProductDashboard } from "./dashboard";
+import {
+  ProductRoadmapView,
+  ProductFeaturesView,
+  ProductBugsView,
+  ProductSprintsView,
+  ProductTasksView,
+  ProductReleasesView,
+} from "./product-views";
 import { useSpine } from "../../spine/spine-client";
 
 const domain = domainConfigs["product-engineering"];
@@ -46,6 +54,12 @@ export function ProductShell({ onSwitchDomain }: ProductShellProps) {
   const renderView = () => {
     switch (activeView) {
       case "dashboard": return <ProductDashboard />;
+      case "roadmap": return <ProductRoadmapView />;
+      case "features": return <ProductFeaturesView />;
+      case "bugs": return <ProductBugsView />;
+      case "sprints": return <ProductSprintsView />;
+      case "tasks": return <ProductTasksView />;
+      case "releases": return <ProductReleasesView />;
       default:
         return (
           <div className="flex items-center justify-center h-full">

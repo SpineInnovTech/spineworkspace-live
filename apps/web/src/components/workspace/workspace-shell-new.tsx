@@ -72,7 +72,6 @@ import type { Domain } from "./workspace-config";
 import { getDomainConfig, getWorkNavigation, getPersonalNavigation } from "./workspace-config";
 import { ContentRouter } from "./content-router";
 import { AnimatedContentRouter, FadeInSection } from "./animated-content-router";
-import { CognitiveLayer } from "../cognitive/CognitiveLayer";
 import { L2DrawerProvider } from "../cognitive/l2-drawer-animated";
 import { useFabricStatus, useScopedSlots } from "../hydration";
 
@@ -81,6 +80,7 @@ export type WorkspaceView = "PERSONAL" | "WORK";
 interface WorkspaceShellNewProps {
   domain: Domain;
   userName: string;
+  initialView?: WorkspaceView;
   onLogout?: () => void;
 }
 
@@ -174,9 +174,9 @@ const MODULE_PATH_MAP: Record<string, string> = {
 
 // ─── MAIN COMPONENT ─────────────────────────────────────────────────────────
 
-export function WorkspaceShellNew({ domain, userName, onLogout }: WorkspaceShellNewProps) {
-  const [activeView, setActiveView] = useState<WorkspaceView>("WORK");
-  const [activePath, setActivePath] = useState("/work/dashboard");
+export function WorkspaceShellNew({ domain, userName, initialView = "WORK", onLogout }: WorkspaceShellNewProps) {
+  const [activeView, setActiveView] = useState<WorkspaceView>(initialView);
+  const [activePath, setActivePath] = useState(initialView === "PERSONAL" ? "/personal/dashboard" : "/work/dashboard");
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
   const [notificationOpen, setNotificationOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
@@ -515,8 +515,6 @@ export function WorkspaceShellNew({ domain, userName, onLogout }: WorkspaceShell
         onNavigate={(module) => handleNavigate(module)}
       />
 
-      {/* L2 Cognitive Layer — event-driven sliding panel (⌘J to toggle) */}
-      <CognitiveLayer />
     </div>
     </L2DrawerProvider>
   );
