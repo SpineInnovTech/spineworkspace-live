@@ -14,6 +14,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "motion/react";
+import { FadeIn, StaggerChildren, StaggerItem, SlideUp, ScaleIn } from "@/components/motion";
 import {
   LayoutDashboard,
   Search,
@@ -70,7 +71,9 @@ import { NotificationCenter } from "../notifications/notification-center";
 import type { Domain } from "./workspace-config";
 import { getDomainConfig, getWorkNavigation, getPersonalNavigation } from "./workspace-config";
 import { ContentRouter } from "./content-router";
+import { AnimatedContentRouter, FadeInSection } from "./animated-content-router";
 import { CognitiveLayer } from "../cognitive/CognitiveLayer";
+import { L2DrawerProvider } from "../cognitive/l2-drawer-animated";
 import { useFabricStatus, useScopedSlots } from "../hydration";
 
 export type WorkspaceView = "PERSONAL" | "WORK";
@@ -261,6 +264,7 @@ export function WorkspaceShellNew({ domain, userName, onLogout }: WorkspaceShell
   }, [handleNavigate]);
   
   return (
+    <L2DrawerProvider>
     <div className="h-screen w-screen flex flex-col overflow-hidden bg-[#0C1222] text-white font-sans">
       {/* ─── HEADER ─────────────────────────────────────────────────────────── */}
       <header className="h-14 border-b border-white/10 bg-[#0F1629] flex items-center px-4 gap-6 shrink-0">
@@ -273,7 +277,7 @@ export function WorkspaceShellNew({ domain, userName, onLogout }: WorkspaceShell
         {/* View Tabs */}
         <div className="flex items-center gap-1 bg-black/20 rounded-lg p-0.5">
           {(["PERSONAL", "WORK"] as const).map(view => (
-            <button
+            <motion.button
               key={view}
               onClick={() => {
                 setActiveView(view);
@@ -287,9 +291,12 @@ export function WorkspaceShellNew({ domain, userName, onLogout }: WorkspaceShell
                   ? "bg-sky-500 text-white"
                   : "text-slate-400 hover:text-white"
               }`}
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+              layout
             >
               {view === "PERSONAL" ? "Personal" : "Work"}
-            </button>
+            </motion.button>
           ))}
         </div>
         
@@ -409,32 +416,42 @@ export function WorkspaceShellNew({ domain, userName, onLogout }: WorkspaceShell
                 <div className="text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-2 px-2">
                   {section.label}
                 </div>
-                <div className="space-y-0.5">
-                  {section.items.map(item => {
-                    const Icon = ICON_MAP[item.icon] || Home;
-                    const isActive = activePath === item.path;
-                    
-                    return (
-                      <button
-                        key={item.id}
-                        onClick={() => handleNavigate(item.path)}
-                        className={`w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-all ${
-                          isActive
-                            ? "bg-sky-500/20 text-sky-300 font-semibold"
-                            : "text-slate-400 hover:bg-white/5 hover:text-white"
-                        }`}
-                      >
-                        <Icon className="w-4 h-4 shrink-0" />
-                        <span className="flex-1 truncate">{item.label}</span>
-                        {item.badge && (
-                          <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-red-500 text-white">
-                            {item.badge}
-                          </span>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
+                <StaggerChildren stagger={0.03}>
+                  <div className="space-y-0.5">
+                    {section.items.map((item, idx) => {
+                      const Icon = ICON_MAP[item.icon] || Home;
+                      const isActive = activePath === item.path;
+                      
+                      return (
+                        <StaggerItem key={item.id}>
+                          <motion.button
+                            onClick={() => handleNavigate(item.path)}
+                            className={`w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-all ${
+                              isActive
+                                ? "bg-sky-500/20 text-sky-300 font-semibold"
+                                : "text-slate-400 hover:bg-white/5 hover:text-white"
+                            }`}
+                            whileHover={{ x: 4, scale: 1.01 }}
+                            whileTap={{ scale: 0.99 }}
+                          >
+                            <Icon className="w-4 h-4 shrink-0" />
+                            <span className="flex-1 truncate">{item.label}</span>
+                            {item.badge && (
+                              <motion.span 
+                                className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-red-500 text-white"
+                                initial={{ scale: 0 }}
+                                animate={{ scale: 1 }}
+                                transition={{ type: "spring", stiffness: 500, damping: 20 }}
+                              >
+                                {item.badge}
+                              </motion.span>
+                            )}
+                          </motion.button>
+                        </StaggerItem>
+                      );
+                    })}
+                  </div>
+                </StaggerChildren>
               </div>
             ))}
           </div>
@@ -473,11 +490,13 @@ export function WorkspaceShellNew({ domain, userName, onLogout }: WorkspaceShell
         {/* ─── MAIN CONTENT AREA ────────────────────────────────────────────── */}
         <main className="flex-1 overflow-hidden bg-[#0C1222]">
           <div className="h-full overflow-y-auto">
-            <ContentRouter
-              domain={contentDomain}
-              moduleId={moduleId}
-              forceRender={true}
-            />
+            <FadeInSection delay={0.1}>
+              <AnimatedContentRouter
+                domain={contentDomain}
+                moduleId={moduleId}
+                forceRender={true}
+              />
+            </FadeInSection>
           </div>
         </main>
       </div>
@@ -499,5 +518,6 @@ export function WorkspaceShellNew({ domain, userName, onLogout }: WorkspaceShell
       {/* L2 Cognitive Layer — event-driven sliding panel (⌘J to toggle) */}
       <CognitiveLayer />
     </div>
+    </L2DrawerProvider>
   );
 }
