@@ -136,7 +136,7 @@ const GovernanceSection = ({ className = '' }: GovernanceSectionProps) => {
         {/* Label */}
         <div ref={labelRef} className="mb-6">
           <span className="font-mono text-xs tracking-[0.2em] text-iw-accent uppercase">
-            AI Governance
+            You Control Every Action
           </span>
         </div>
 

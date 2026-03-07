@@ -107,7 +107,7 @@ const ClosingSection = ({ className = '' }: ClosingSectionProps) => {
         {/* Label */}
         <div ref={labelRef} className="mb-6">
           <span className="font-mono text-xs tracking-[0.2em] text-iw-accent uppercase">
-            The Calm
+            Start Today
           </span>
         </div>
 
@@ -116,17 +116,18 @@ const ClosingSection = ({ className = '' }: ClosingSectionProps) => {
           ref={headlineRef}
           className="font-display font-bold text-display-lg text-iw-text text-center max-w-[85vw]"
         >
-          Let your stack
+          Let your tools, data, and AI
           <br />
-          <span className="text-iw-accent">know itself.</span>
+          <span className="text-iw-accent">work from shared understanding.</span>
         </h2>
 
-        {/* Subheadline */}
+        {/* Subheadline - specific first 30 minutes */}
         <p
           ref={subheadlineRef}
-          className="mt-8 text-lg text-iw-text-secondary text-center max-w-[56ch] leading-relaxed"
+          className="mt-8 text-lg text-iw-text-secondary text-center max-w-[60ch] leading-relaxed"
         >
-          Start with a 30-day pilot. Or book an architecture review and we'll map the architecture to your workflow—exactly.
+          Start with a 30-day pilot. In the first 30 minutes, we'll connect 1–2 tools 
+          and show you your first connected workspace—live on your own data.
         </p>
 
         {/* CTA Buttons */}

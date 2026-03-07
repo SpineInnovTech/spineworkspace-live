@@ -140,13 +140,19 @@ const HeroSection = ({ className = '' }: HeroSectionProps) => {
           <span className="text-iw-accent">your CRM, docs, and AI tools.</span>
         </h1>
 
-        {/* Plain-English outcome sentence */}
+        {/* AI-powered workspace - plain language first */}
         <p
           ref={subheadlineRef}
           className="mt-8 text-lg lg:text-xl text-iw-text-secondary text-center max-w-[70ch] leading-relaxed"
         >
-          Pull data from all your tools into one intelligent workspace. 
-          AI suggests next actions, and you approve before anything happens.
+          An <span className="text-iw-text">AI-powered workspace</span> that connects your apps, AI, and documents into one place—
+          so everything you already use finally works together.
+        </p>
+
+        {/* SEO one-liner - context-aware workspace */}
+        <p className="mt-4 text-sm text-iw-text-secondary/70 text-center max-w-[65ch]">
+          Connect tools like Gmail, Slack, drives, CRM, and AI into a single, 
+          context-aware workspace that remembers decisions and reduces copy-pasting.
         </p>
 
         {/* Concrete examples - what you'll see on screen */}
@@ -174,16 +180,16 @@ const HeroSection = ({ className = '' }: HeroSectionProps) => {
           </div>
         </div>
 
-        {/* Value prop pills */}
+        {/* Value prop pills - SEO friendly */}
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <span className="px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-sm text-iw-text-secondary">
             <span className="text-iw-accent font-medium">For:</span> RevOps, CS, Sales
           </span>
           <span className="px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-sm text-iw-text-secondary">
-            <span className="text-iw-accent font-medium">Result:</span> 40% less context switching
+            <span className="text-iw-accent font-medium">Result:</span> Reduce context switching
           </span>
           <span className="px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-sm text-iw-text-secondary">
-            <span className="text-iw-accent font-medium">Trust:</span> Human approval required
+            <span className="text-iw-accent font-medium">Trust:</span> You approve every action
           </span>
         </div>
 

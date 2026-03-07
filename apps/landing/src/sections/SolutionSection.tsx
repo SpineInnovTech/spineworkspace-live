@@ -99,11 +99,11 @@ const SolutionSection = ({ className = '' }: SolutionSectionProps) => {
   }, []);
 
   const categories = [
-    { icon: Cpu, label: 'Tools', color: 'text-iw-accent' },
-    { icon: Brain, label: 'AI', color: 'text-purple-400' },
-    { icon: Database, label: 'Data', color: 'text-blue-400' },
-    { icon: FileText, label: 'Context', color: 'text-green-400' },
-    { icon: MessageSquare, label: 'Memory', color: 'text-orange-400' },
+    { icon: Cpu, label: 'Tools', clarifier: 'Email, chat, CRM, support, billing, drives', color: 'text-iw-accent' },
+    { icon: Brain, label: 'AI', clarifier: 'Claude, ChatGPT, and more, across your stack', color: 'text-purple-400' },
+    { icon: Database, label: 'Data', clarifier: 'Metrics, events, and records from every system', color: 'text-blue-400' },
+    { icon: FileText, label: 'Context', clarifier: 'Why decisions were made, not just what', color: 'text-green-400' },
+    { icon: MessageSquare, label: 'Memory', clarifier: 'A long-term, searchable brain for your business', color: 'text-orange-400' },
   ];
 
   return (
@@ -170,7 +170,7 @@ const SolutionSection = ({ className = '' }: SolutionSectionProps) => {
           so your team sees the same truth and acts with confidence.
         </p>
 
-        {/* Categories */}
+        {/* Categories with clarifiers */}
         <div
           ref={categoriesRef}
           className="mt-12 flex flex-wrap justify-center gap-4 lg:gap-6"
@@ -178,10 +178,13 @@ const SolutionSection = ({ className = '' }: SolutionSectionProps) => {
           {categories.map((cat, index) => (
             <div
               key={index}
-              className="flex flex-col items-center gap-3 p-4 lg:p-6 glass-card rounded-lg"
+              className="flex flex-col items-center gap-2 p-4 lg:p-5 glass-card rounded-lg max-w-[180px] text-center"
             >
-              <cat.icon className={`w-8 h-8 ${cat.color}`} />
+              <cat.icon className={`w-7 h-7 ${cat.color}`} />
               <span className="text-sm font-medium text-iw-text">{cat.label}</span>
+              <span className="text-[11px] text-iw-text-secondary/80 leading-tight">
+                {cat.clarifier}
+              </span>
             </div>
           ))}
         </div>

@@ -232,7 +232,7 @@ const UseCaseSection = ({ className = '' }: UseCaseSectionProps) => {
         {/* Header */}
         <div ref={headerRef} className="text-center mb-16">
           <span className="font-mono text-xs tracking-[0.2em] text-iw-accent uppercase">
-            Use-Case Matrix
+            Ready-Made For Your Team
           </span>
           <h2 className="mt-6 font-display font-bold text-display-md text-iw-text">
             One platform.
