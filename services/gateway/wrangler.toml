@@ -41,14 +41,13 @@ id = "508ba759f7a44ca8aaaf8502d603077b"
 
 [[kv_namespaces]]
 binding = "SIGNAL_CACHE"
-id = "placeholder-signal-kv"
+id = "747166a3165444d1a9c9c8c54abbd93a"
 
 [[kv_namespaces]]
 binding = "METRICS"
-id = "placeholder-metrics-kv"
+id = "e80ee409f5be4bf8a9556c0917c113e2"
 
 [vars]
-HUBSPOT_WEBHOOK_SECRET = "replace-in-production"
 ENABLE_SIGNALS = "true"
 
 [env.staging]

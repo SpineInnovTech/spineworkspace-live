@@ -55,11 +55,10 @@ service = "integratewise-act"
 [[d1_databases]]
 binding = "D1"
 database_name = "integratewise-spine-cache"
-database_id = "placeholder-d1-id"
+database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 
 [vars]
 ENABLE_SIGNALS = "true"
-SERVICE_SECRET = "replace-in-production"
 
 [env.staging]
 name = "integratewise-intelligence-staging"

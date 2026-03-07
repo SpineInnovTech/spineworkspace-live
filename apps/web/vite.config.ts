@@ -8,6 +8,8 @@ import path from 'path';
 // Deployed to Cloudflare Pages, talks to Cloudflare Workers for backend
 
 export default defineConfig({
+  // Support both Vite-native and Next-style public env vars during migration.
+  envPrefix: ['VITE_', 'NEXT_PUBLIC_'],
   plugins: [tailwindcss(), react()],
   resolve: {
     extensions: ['.js', '.jsx', '.ts', '.tsx', '.json'],
@@ -68,6 +70,6 @@ export default defineConfig({
     port: 3000,
     open: true,
   },
-  // Environment variables: VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY, VITE_API_BASE_URL
+  // Environment variables: VITE_* and NEXT_PUBLIC_* (public-only)
   // Sourced from Doppler at build time
 });

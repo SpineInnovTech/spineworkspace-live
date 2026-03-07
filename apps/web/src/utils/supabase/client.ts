@@ -12,9 +12,14 @@ import { createClient } from "@supabase/supabase-js";
 import { projectId, publicAnonKey } from "./info";
 
 export const supabaseUrl =
-  import.meta.env.VITE_SUPABASE_URL || `https://${projectId}.supabase.co`;
+  import.meta.env.VITE_SUPABASE_URL ||
+  import.meta.env.NEXT_PUBLIC_SUPABASE_URL ||
+  `https://${projectId}.supabase.co`;
 
-const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || publicAnonKey;
+const anonKey =
+  import.meta.env.VITE_SUPABASE_ANON_KEY ||
+  import.meta.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY ||
+  publicAnonKey;
 
 export const supabase = createClient(supabaseUrl, anonKey, {
   auth: {
