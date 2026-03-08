@@ -1,47 +1,37 @@
-#!/bin/bash
-# Cloudflare Workers Deployment Script
-# For use with Cloudflare Workers Builds integration
+#!/usr/bin/env bash
+# Deploy a single Worker from repo root for Cloudflare Builds (Git integration).
 # Usage: ./scripts/cloudflare-deploy-worker.sh <service> [env]
 # Example: ./scripts/cloudflare-deploy-worker.sh gateway production
+# Cloudflare Build: set root directory to repo root, deploy command to:
+#   ./scripts/cloudflare-deploy-worker.sh gateway production
 
 set -e
 
-# Validate arguments
-if [ $# -lt 1 ]; then
-  echo "Error: Service name required."
-  echo "Usage: $0 <service> [env]"
-  echo "Supported services: pipeline, connector, intelligence, knowledge, bff, l2, gateway"
+SERVICE="${1:?Usage: $0 <service> [env]. Service: pipeline|connector|intelligence|knowledge|bff|l2|gateway}"
+ENV="${2:-production}"
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$ROOT"
+
+case "$SERVICE" in
+  pipeline)     WRANGLER_CONFIG="services/pipeline/wrangler.toml" ;;
+  connector)    WRANGLER_CONFIG="services/connector/wrangler.toml" ;;
+  intelligence) WRANGLER_CONFIG="services/intelligence/wrangler.toml" ;;
+  knowledge)    WRANGLER_CONFIG="services/knowledge/wrangler.toml" ;;
+  bff)          WRANGLER_CONFIG="services/workflow/wrangler.toml" ;;
+  l2)           WRANGLER_CONFIG="services/l2/wrangler.toml" ;;
+  gateway)      WRANGLER_CONFIG="services/gateway/wrangler.toml" ;;
+  *)
+    echo "Unknown service: $SERVICE"
+    echo "Valid: pipeline, connector, intelligence, knowledge, bff, l2, gateway"
+    exit 1
+    ;;
+esac
+
+if [ ! -f "$WRANGLER_CONFIG" ]; then
+  echo "Config not found: $WRANGLER_CONFIG"
   exit 1
 fi
 
-SERVICE=$1
-ENV=${2:-production}
-
-# Validate service name
-VALID_SERVICES=("pipeline" "connector" "intelligence" "knowledge" "bff" "l2" "gateway")
-if [[ ! " ${VALID_SERVICES[@]} " =~ " ${SERVICE} " ]]; then
-  echo "Error: Invalid service '${SERVICE}'."
-  echo "Supported services: ${VALID_SERVICES[*]}"
-  exit 1
-fi
-
-WRANGLER_TOML="services/${SERVICE}/wrangler.toml"
-
-if [ ! -f "$WRANGLER_TOML" ]; then
-  echo "Error: wrangler.toml not found at $WRANGLER_TOML"
-  exit 1
-fi
-
-echo "========================================"
-echo "Deploying: $SERVICE (env: $ENV)"
-echo "========================================"
-
-# Install dependencies
-echo "📦 Installing dependencies..."
 pnpm install --frozen-lockfile
-
-# Deploy
-echo "🚀 Deploying $SERVICE to Cloudflare Workers..."
-pnpm exec wrangler deploy -c "$WRANGLER_TOML" --env "$ENV"
-
-echo "✅ $SERVICE deployed successfully to $ENV!"
+pnpm exec wrangler deploy -c "$WRANGLER_CONFIG" --env "$ENV" --keep-vars
