@@ -1,4 +1,5 @@
-const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzet3mdRXmM46DGwW1gRQXQSbVgBm2MaZ4GioNa9F_9wLLBRfx6CTwzCCRXTNwz4SzG8g/exec';
+// IntegrateWise Contact Form → Google Sheets (same as CONTACT_FORM_SCRIPT_URL in gateway)
+const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyc8AuOFDbcbsio9VOsgGvbqI3MzlQjbzc3UWTtwAy5rSsxUR0RmZvuF1XICTLdLa7i/exec';
 
 function toggleNavigation() {
   const menuBtn = document.querySelector('.mobile-menu-btn');

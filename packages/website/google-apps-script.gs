@@ -15,9 +15,9 @@
  *    and ensure ALLOWED_ORIGINS includes https://integratewise.ai and https://app.integratewise.ai
  */
 
-// Replace with your Google Sheet ID (found in the Sheet URL)
-const SHEET_ID = '1T4OCMvL0RkJXiDPUkcIZyie8RfwdOa-CGwfvWK1zpRI';
-const SHEET_NAME = 'Sheet1'; // Change if your sheet tab has a different name
+// Sheet ID from: https://docs.google.com/spreadsheets/d/1-jyOys3eL04mF_ov9IVAi7yjuQkXT2yINqojgyTlw_k/edit
+const SHEET_ID = '1-jyOys3eL04mF_ov9IVAi7yjuQkXT2yINqojgyTlw_k';
+const SHEET_NAME = 'Sheet1'; // Change if your sheet tab has a different name (gid=1096899291)
 
 // Handle GET requests (for testing/debugging when accessing URL directly)
 function doGet(e) {
