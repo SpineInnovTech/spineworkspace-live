@@ -7,7 +7,7 @@
  * - POST /api/v1/l2/recommendations/:id/decision — record approve/reject
  * - POST /api/v1/l2/events — ingest Flow A/B/C and user actions
  *
- * Persistence: KV (L2_INSIGHTS) when bound; else returns seeded demo insights for personal-today.
+ * Persistence: KV (L2_INSIGHTS) when bound; else returns seeded demo data.
  */
 
 import { Hono } from "hono";
@@ -27,6 +27,23 @@ type L2Insight = {
   createdAt: string;
 };
 
+type L2Recommendation = {
+  id: string;
+  title: string;
+  description: string;
+  evidenceRefs: { type: string; id: string }[];
+  evidenceSummary?: string;
+  status: "pending" | "approved" | "rejected";
+  createdAt: string;
+  suggestedAction?: string;
+  entity?: { id: string; name: string; type: string };
+  decidedAt?: string;
+  decidedBy?: string;
+  reason?: string;
+};
+
+// ─── Demo seed data ──────────────────────────────────────────────────────────
+
 const DEMO_INSIGHT_PERSONAL_TODAY: L2Insight = {
   id: "demo-personal-today-1",
   title: "3 high-priority items can be completed in the next 2 hours",
@@ -36,9 +53,53 @@ const DEMO_INSIGHT_PERSONAL_TODAY: L2Insight = {
   createdAt: new Date().toISOString(),
 };
 
-function kvKey(userId: string, viewId: string): string {
+const DEMO_RECOMMENDATIONS: L2Recommendation[] = [
+  {
+    id: "demo-rec-1",
+    title: "Schedule executive health check with Acme Corp",
+    description: "NPS dropped 15 points over 60 days. 3 support escalations in the last week suggest growing frustration with API latency.",
+    evidenceRefs: [
+      { type: "signal", id: "sig-nps-drop" },
+      { type: "event", id: "evt-support-escalation" },
+    ],
+    evidenceSummary: "NPS trend + support ticket volume indicate churn risk",
+    status: "pending",
+    createdAt: new Date().toISOString(),
+    suggestedAction: "Schedule 30-min exec sync within 48 hours",
+    entity: { id: "acme-001", name: "Acme Corp", type: "account" },
+  },
+  {
+    id: "demo-rec-2",
+    title: "Auto-approve pipeline sync for Globex integration",
+    description: "Globex connector has been stable for 90 days with zero errors. Policy allows auto-approval for connectors with >30 days clean history.",
+    evidenceRefs: [
+      { type: "connector", id: "globex-hubspot" },
+      { type: "policy", id: "pol-auto-approve-stable" },
+    ],
+    evidenceSummary: "Connector stability metrics exceed auto-approval threshold",
+    status: "pending",
+    createdAt: new Date().toISOString(),
+    suggestedAction: "Enable automatic sync approval for this connector",
+    entity: { id: "globex-001", name: "Globex Inc", type: "account" },
+  },
+];
+
+// ─── KV key helpers ──────────────────────────────────────────────────────────
+
+function kvInsightsKey(userId: string, viewId: string): string {
   return `insights:${userId}:${viewId}`;
 }
+
+function kvRecsKey(userId: string, viewId: string): string {
+  return `recs:${userId}:${viewId}`;
+}
+
+function kvDismissedKey(userId: string): string {
+  return `dismissed:${userId}`;
+}
+
+// In-memory fallback when KV not bound (per-worker, lost on cold start)
+const memoryDecisions = new Map<string, { status: "approved" | "rejected"; decidedAt: string; decidedBy: string; reason?: string }>();
 
 const app = new Hono<{ Bindings: Env }>();
 
@@ -47,18 +108,30 @@ app.use("*", async (c, next) => {
   await next();
 });
 
-// GET /api/v1/l2/insights?domain=REVOPS&viewId=pending-review&userId=...
+// ─── GET /api/v1/l2/insights ─────────────────────────────────────────────────
+
 app.get("/api/v1/l2/insights", async (c) => {
-  const domain = c.req.query("domain") || "";
   const viewId = c.req.query("viewId") || "";
   const userId = c.req.query("userId") || "";
 
   const kv = c.env.L2_INSIGHTS;
+
+  // 1. Try KV-stored insights
   if (kv && userId && viewId) {
-    const raw = await kv.get(kvKey(userId, viewId));
+    const raw = await kv.get(kvInsightsKey(userId, viewId));
     if (raw) {
       try {
-        const parsed = JSON.parse(raw) as L2Insight[];
+        let parsed = JSON.parse(raw) as L2Insight[];
+
+        // Filter out dismissed insights
+        const dismissedRaw = await kv.get(kvDismissedKey(userId));
+        if (dismissedRaw) {
+          try {
+            const dismissed = JSON.parse(dismissedRaw) as string[];
+            parsed = parsed.filter((i) => !dismissed.includes(i.id));
+          } catch { /* ignore bad dismissed data */ }
+        }
+
         return c.json(parsed);
       } catch {
         /* fall through to demo */
@@ -66,7 +139,7 @@ app.get("/api/v1/l2/insights", async (c) => {
     }
   }
 
-  // Demo: personal-today gets a real insight to demo the flow
+  // 2. Demo: personal-today gets a real insight to demo the flow
   if (viewId === "personal-today" && userId) {
     return c.json([DEMO_INSIGHT_PERSONAL_TODAY]);
   }
@@ -74,31 +147,149 @@ app.get("/api/v1/l2/insights", async (c) => {
   return c.json([]);
 });
 
-// GET /api/v1/l2/recommendations?domain=...&viewId=...&userId=...&status=pending|approved|rejected
-app.get("/api/v1/l2/recommendations", (c) => {
-  return c.json([]);
+// ─── GET /api/v1/l2/recommendations ──────────────────────────────────────────
+
+app.get("/api/v1/l2/recommendations", async (c) => {
+  const viewId = c.req.query("viewId") || "";
+  const userId = c.req.query("userId") || "";
+  const statusFilter = c.req.query("status") || "";
+  const limit = parseInt(c.req.query("limit") || "50");
+
+  const kv = c.env.L2_INSIGHTS;
+
+  // 1. Try KV-stored recommendations
+  if (kv && userId && viewId) {
+    const raw = await kv.get(kvRecsKey(userId, viewId));
+    if (raw) {
+      try {
+        let recs = JSON.parse(raw) as L2Recommendation[];
+
+        // Filter by status (supports comma-separated: "approved,rejected")
+        if (statusFilter) {
+          const statuses = statusFilter.split(",").map((s) => s.trim());
+          recs = recs.filter((r) => statuses.includes(r.status));
+        }
+
+        return c.json(recs.slice(0, limit));
+      } catch {
+        /* fall through to demo */
+      }
+    }
+  }
+
+  // 2. Demo data + in-memory decision overrides (when no KV)
+  let demoRecs = DEMO_RECOMMENDATIONS.map((r) => {
+    const mem = memoryDecisions.get(r.id);
+    if (mem) {
+      return { ...r, status: mem.status, decidedAt: mem.decidedAt, decidedBy: mem.decidedBy, reason: mem.reason };
+    }
+    return r;
+  });
+  if (statusFilter) {
+    const statuses = statusFilter.split(",").map((s) => s.trim());
+    demoRecs = demoRecs.filter((r) => statuses.includes(r.status));
+  }
+
+  return c.json(demoRecs.slice(0, limit));
 });
 
-// POST /api/v1/l2/recommendations/:id/decision
+// ─── POST /api/v1/l2/recommendations/:id/decision ───────────────────────────
+
 app.post("/api/v1/l2/recommendations/:id/decision", async (c) => {
-  const id = c.req.param("id");
-  const body = await c.req.json().catch(() => ({}));
-  // Persistence: TODO wire to govern/audit
+  const recId = c.req.param("id");
+  const body = (await c.req.json().catch(() => ({}))) as {
+    decision?: "approve" | "reject";
+    reason?: string;
+    actor?: string;
+  };
+
+  if (!body.decision || !["approve", "reject"].includes(body.decision)) {
+    return c.json({ error: "decision must be 'approve' or 'reject'" }, 400);
+  }
+
+  const kv = c.env.L2_INSIGHTS;
+  const userId = body.actor || "";
+
+  // Find and update the recommendation in KV
+  if (kv && userId) {
+    const recsList = await kv.list({ prefix: `recs:${userId}:` });
+
+    for (const key of recsList.keys) {
+      const raw = await kv.get(key.name);
+      if (!raw) continue;
+
+      try {
+        const recs = JSON.parse(raw) as L2Recommendation[];
+        const idx = recs.findIndex((r) => r.id === recId);
+        if (idx !== -1) {
+          recs[idx] = {
+            ...recs[idx],
+            status: body.decision === "approve" ? "approved" : "rejected",
+            decidedAt: new Date().toISOString(),
+            decidedBy: userId,
+            reason: body.reason || undefined,
+          };
+
+          await kv.put(key.name, JSON.stringify(recs));
+          return c.json(recs[idx]);
+        }
+      } catch {
+        continue;
+      }
+    }
+  }
+
+  // Not in KV — update in-memory for demo recs (persists until cold start)
+  if (DEMO_RECOMMENDATIONS.some((r) => r.id === recId)) {
+    memoryDecisions.set(recId, {
+      status: body.decision === "approve" ? "approved" : "rejected",
+      decidedAt: new Date().toISOString(),
+      decidedBy: userId,
+      reason: body.reason,
+    });
+  }
+
   return c.body(null, 204);
 });
 
-// POST /api/v1/l2/events — user actions (dismiss, approve), connector events, etc.
+// ─── POST /api/v1/l2/events ──────────────────────────────────────────────────
+
 app.post("/api/v1/l2/events", async (c) => {
   const body = (await c.req.json().catch(() => ({}))) as {
     type?: string;
     source?: string;
-    payload?: { action?: string; insightId?: string };
+    payload?: {
+      action?: string;
+      insightId?: string;
+      userId?: string;
+      [key: string]: unknown;
+    };
+    entityRefs?: { type: string; id: string }[];
+    timestamp?: string;
   };
+
   const kv = c.env.L2_INSIGHTS;
+
+  // Handle dismiss: add to dismissed set so GET /insights filters it out
   if (kv && body.payload?.action === "dismiss" && body.payload?.insightId) {
-    // On dismiss, we could remove from KV or mark dismissed — for now no-op
-    // Future: store dismissed IDs per user to filter GET /insights
+    const userId = body.payload.userId || "";
+    if (userId) {
+      const dismissKey = kvDismissedKey(userId);
+      const existingRaw = await kv.get(dismissKey);
+      let dismissed: string[] = [];
+      if (existingRaw) {
+        try { dismissed = JSON.parse(existingRaw); } catch { /* reset */ }
+      }
+      if (!dismissed.includes(body.payload.insightId)) {
+        dismissed.push(body.payload.insightId);
+        await kv.put(dismissKey, JSON.stringify(dismissed), {
+          // Auto-expire dismissed list after 30 days
+          expirationTtl: 30 * 24 * 60 * 60,
+        });
+      }
+    }
   }
+
   return c.body(null, 204);
 });
 
