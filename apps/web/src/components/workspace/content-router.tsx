@@ -255,7 +255,7 @@ const DOMAIN_CONTENT_MAP: Record<Domain, Record<string, () => Promise<any>>> = {
     users:        bizopsModules.userManagement,
     permissions:  bizopsModules.rbacManager,
     integrations: bizopsModules.integrationsHub,
-    "audit-logs": bizopsModules.approvalWorkflows,
+    "audit-logs": bizopsModules.auditLogs,
     compliance:   bizopsModules.approvalWorkflows,
     "fabric-admin": bizopsModules.fabricAdmin,
   },

@@ -25,8 +25,6 @@ export interface Env {
   KNOWLEDGE: Fetcher;
   BFF: Fetcher;
   L2: Fetcher;
-  // Queue producer for inbound connector data
-  CONNECTOR_QUEUE: Queue;
   // KV
   RATE_LIMITS: KVNamespace;
   SESSIONS: KVNamespace;

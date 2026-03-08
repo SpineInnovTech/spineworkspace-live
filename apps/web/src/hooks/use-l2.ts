@@ -17,6 +17,7 @@ import {
   getRecommendations,
   listDecisions,
   decideOnRecommendation,
+  recordEvent,
 } from "@/lib/l2-client";
 
 const L2_QUERY_KEY = "l2";
@@ -69,6 +70,27 @@ export function useL2Decisions(
     queryFn: () => (ctx ? listDecisions(ctx, filters) : Promise.resolve([])),
     enabled: !!ctx?.userId && !!ctx?.domain && !!ctx?.viewId,
     staleTime: 60_000,
+  });
+}
+
+/** Mutate: dismiss an insight (e.g. from Personal Today card). */
+export function useL2DismissInsight(ctx: L2ViewContext | null) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (insightId: string) =>
+      ctx
+        ? recordEvent({
+            type: "user_action",
+            source: "personal-today",
+            payload: { action: "dismiss", insightId },
+          })
+        : Promise.reject(new Error("No L2 context")),
+    onSuccess: (_, __, ctx) => {
+      if (!ctx) return;
+      queryClient.invalidateQueries({
+        queryKey: [L2_QUERY_KEY, "insights", contextKey(ctx)],
+      });
+    },
   });
 }
 
