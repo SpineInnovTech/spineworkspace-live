@@ -7,7 +7,7 @@
  * - MCP tool server and session capture (mcp-connector)
  * - File storage and management (store)
  *
- * Cron trigger: */5 * * * * (connector polling via loader)
+ * Cron trigger: every 5 minutes (connector polling via loader)
  */
 import loaderWorker from '../../loader/src/index';
 import mcpApp from '../../mcp-connector/src/index';
