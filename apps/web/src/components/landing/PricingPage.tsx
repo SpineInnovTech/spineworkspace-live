@@ -1,27 +1,12 @@
-import { motion } from "motion/react";
+/**
+ * Pricing Page - Marketing landing page for pricing plans
+ * 
+ * Independent pricing page that doesn't redirect to app automatically
+ * Users can view plans and choose to sign up or navigate to app manually
+ */
+import React from "react";
 import { Link } from "react-router";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import {
-  FadeIn,
-  StaggerChildren,
-  StaggerItem,
-} from "@/components/motion/AnimateIn";
-import {
-  Check,
-  Zap,
-  Users,
-  Building2,
-  Rocket,
-  Link2,
-  Brain,
-  Shield,
-  Headphones,
-  ArrowRight,
-  Smartphone,
-  MessageSquare,
-} from "lucide-react";
+import { Check, Zap, Users, Building2, Rocket, ArrowRight, Shield } from "lucide-react";
 
 const tiers = [
   {
@@ -48,36 +33,16 @@ const tiers = [
     period: "/month",
     description: "For growing businesses that need intelligence and full automation.",
     features: [
-      "Up to 5 users included",
-      "10 tool connections",
-      "Ask questions in plain English",
-      "Smart automation & auto-sorting",
-      "Predictive alerts & stock warnings",
-      "Tax auto-tagging & compliance tools",
-      "Spot anomalies before they become problems",
+      "Everything in Starter, plus:",
+      "Unlimited tool connections",
+      "AI-powered insights & recommendations",
+      "Advanced analytics & reporting",
+      "Team collaboration (5 seats)",
       "Priority support",
+      "Custom workflows & automations",
     ],
     cta: "Start Free Trial",
     popular: true,
-  },
-  {
-    name: "Business",
-    icon: Users,
-    price: "$35",
-    period: "/user/month",
-    description: "For teams that need role-based views, approvals, and audit trails.",
-    features: [
-      "Unlimited tool connections",
-      "Each role sees their own view (CEO, Sales, Accounts)",
-      "Team approval workflows",
-      "Auto-match bank statements with invoices",
-      "Messaging bot for field staff",
-      "MS Teams & Slack integration",
-      "Advanced analytics & reports",
-      "Priority support with SLA",
-    ],
-    cta: "Start Free Trial",
-    popular: false,
   },
   {
     name: "Enterprise",

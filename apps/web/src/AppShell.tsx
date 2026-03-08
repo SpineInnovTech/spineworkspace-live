@@ -499,6 +499,9 @@ const queryClient = new QueryClient({
 });
 
 // ─── AppShell (exported as default for lazy loading) ─────────
+// Export ErrorBoundary for use in routes
+export { ErrorBoundary };
+
 export default function AppShell() {
   return (
     <ErrorBoundary>
