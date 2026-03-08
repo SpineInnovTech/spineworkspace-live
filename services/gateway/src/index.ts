@@ -84,7 +84,7 @@ const ROUTES: [string, RouteTarget][] = [
 function routeRequest(request: Request, env: Env, target: RouteTarget): Promise<Response> {
   switch (target) {
     case 'INTERNAL_ADMIN':
-      return adminApp.fetch(request, env);
+      return Promise.resolve(adminApp.fetch(request, env));
     case 'INTERNAL_BILLING':
       return routeBillingRequest(request, env);
     case 'CONNECTOR':
@@ -94,9 +94,9 @@ function routeRequest(request: Request, env: Env, target: RouteTarget): Promise<
     case 'KNOWLEDGE':
       return routeKnowledgeRequest(request, env);
     case 'INTERNAL_TENANTS':
-      return tenantsApp.fetch(request, env);
+      return Promise.resolve(tenantsApp.fetch(request, env));
     default:
-      return (env[target] as Fetcher).fetch(request);
+      return Promise.resolve((env[target] as Fetcher).fetch(request));
   }
 }
 
@@ -185,10 +185,10 @@ function routeBillingRequest(request: Request, env: Env): Promise<Response> {
     const rewrittenUrl = new URL(request.url);
     rewrittenUrl.pathname = rewrittenPath;
     const rewrittenRequest = new Request(rewrittenUrl.toString(), request);
-    return billingApp.fetch(rewrittenRequest, env);
+    return Promise.resolve(billingApp.fetch(rewrittenRequest, env));
   }
 
-  return billingApp.fetch(request, env);
+  return Promise.resolve(billingApp.fetch(request, env));
 }
 
 function routeConnectorRequest(request: Request, env: Env): Promise<Response> {
@@ -267,6 +267,56 @@ function routeKnowledgeRequest(request: Request, env: Env): Promise<Response> {
 
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+    const url = new URL(request.url);
+    const path = url.pathname;
+
+    // 🌐 DOMAIN ROUTING - Marketing vs App split
+    // 🔵 APP routes → proxy to app.integratewise.ai
+    if (
+      path.startsWith('/app') ||
+      path.startsWith('/oauth/callback/')
+    ) {
+      const appUrl = new URL(request.url);
+      appUrl.hostname = 'app.integratewise.ai';
+      return fetch(new Request(appUrl.toString(), request));
+    }
+
+    // 🟢 MARKETING routes → pass through to origin (Webflow/Vercel)
+    // /, /product, /contact, /signup → handled by your existing CNAME origin
+    if (
+      path === '/' ||
+      path.startsWith('/product') ||
+      path.startsWith('/contact') ||
+      path.startsWith('/signup') ||
+      path.startsWith('/features') ||
+      path.startsWith('/about') ||
+      path.startsWith('/blog') ||
+      path.startsWith('/resources') ||
+      path.startsWith('/use-cases') ||
+      path.startsWith('/architecture') ||
+      path.startsWith('/security') ||
+      path.startsWith('/changelog') ||
+      path.startsWith('/careers') ||
+      path.startsWith('/press') ||
+      path.startsWith('/documentation') ||
+      path.startsWith('/api-reference') ||
+      path.startsWith('/community') ||
+      path.startsWith('/support') ||
+      path.startsWith('/status') ||
+      path.startsWith('/privacy') ||
+      path.startsWith('/terms') ||
+      path.startsWith('/cookies') ||
+      path.startsWith('/dpa')
+    ) {
+      return fetch(request);
+    }
+
+    // 🟢 PRICING → redirect to /app (backup for Cloudflare redirect rule)
+    if (path === '/pricing' || path === '/pricing/') {
+      return Response.redirect('https://integratewise.ai/app', 301);
+    }
+
+    // 🔵 API ROUTES - Continue with existing gateway logic
     const allowedOrigins = env.ALLOWED_ORIGINS
       ? env.ALLOWED_ORIGINS.split(',').map(o => o.trim())
       : [];
@@ -284,8 +334,6 @@ export default {
         }
       });
     }
-
-    const url = new URL(request.url);
 
     // IP-based edge throttling for all ingress requests.
     const ip = request.headers.get('cf-connecting-ip') || 'unknown';

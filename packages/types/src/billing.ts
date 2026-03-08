@@ -124,7 +124,7 @@ export interface RazorpayWebhookEvent {
 // Plan/Pricing Types
 // ============================================================================
 
-export interface Plan {
+export interface BillingPlan {
   id: string;
   name: string;
   slug: string;

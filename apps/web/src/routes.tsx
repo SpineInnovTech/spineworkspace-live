@@ -21,6 +21,9 @@ import React from "react";
 import { LandingLayout } from "@/components/landing/LandingLayout";
 import { NotFound } from "@/components/landing/NotFound";
 
+// Import ErrorBoundary from AppShell
+import { ErrorBoundary } from "@/AppShell";
+
 // Landing pages (lazy for code splitting)
 const LandingPage = React.lazy(() => import("@/pages/landing/LandingPage").then((m) => ({ default: m.default })));
 const FeaturesPage = React.lazy(() => import("@/pages/landing/FeaturesPage").then((m) => ({ default: m.default })));
@@ -31,6 +34,7 @@ const UseCasesPage = React.lazy(() => import("@/pages/landing/UseCasesPage").the
 const ResourcesPage = React.lazy(() => import("@/pages/landing/ResourcesPage").then((m) => ({ default: m.default })));
 const AboutPage = React.lazy(() => import("@/pages/landing/AboutPage").then((m) => ({ default: m.default })));
 const BlogPage = React.lazy(() => import("@/pages/landing/BlogPage").then((m) => ({ default: m.default })));
+const SignupPage = React.lazy(() => import("@/pages/landing/SignupPage").then((m) => ({ default: m.default })));
 const CareersPage = React.lazy(() => import("@/pages/landing/CareersPage").then((m) => ({ default: m.default })));
 const PressPage = React.lazy(() => import("@/pages/landing/PressPage").then((m) => ({ default: m.default })));
 const ContactPage = React.lazy(() => import("@/pages/landing/ContactPage").then((m) => ({ default: m.default })));
@@ -74,8 +78,9 @@ export const router = createBrowserRouter([
       { path: "terms", Component: TermsPage },
       { path: "cookies", Component: CookiesPage },
       { path: "dpa", Component: DpaPage },
+      // Marketing/auth pages - minimal redirects to fix immediate issues
       { path: "login", element: <Navigate to="/app" replace /> },
-      { path: "signup", element: <Navigate to="/app?signup=1" replace /> },
+      { path: "signup", Component: SignupPage },
       { path: "signin", element: <Navigate to="/app" replace /> },
       { path: "pricing", element: <Navigate to="/app" replace /> },
     ],
@@ -84,18 +89,20 @@ export const router = createBrowserRouter([
   {
     path: "/app/*",
     element: (
-      <React.Suspense
-        fallback={
-          <div className="min-h-screen bg-[#0C1222] flex items-center justify-center">
-            <div className="text-center space-y-4">
-              <div className="w-10 h-10 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin mx-auto" />
-              <p className="text-white/60 text-sm">Loading IntegrateWise...</p>
+      <ErrorBoundary>
+        <React.Suspense
+          fallback={
+            <div className="min-h-screen bg-[#0C1222] flex items-center justify-center">
+              <div className="text-center space-y-4">
+                <div className="w-10 h-10 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin mx-auto" />
+                <p className="text-white/60 text-sm">Loading IntegrateWise...</p>
+              </div>
             </div>
-          </div>
-        }
-      >
-        <AppShell />
-      </React.Suspense>
+          }
+        >
+          <AppShell />
+        </React.Suspense>
+      </ErrorBoundary>
     ),
   },
 
