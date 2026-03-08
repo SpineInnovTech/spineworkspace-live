@@ -40,6 +40,15 @@ export interface Env {
   STRIPE_WEBHOOK_SECRET?: string;
   RAZORPAY_WEBHOOK_SECRET?: string;
   ENABLE_SIGNALS?: string;
+  /** Google Apps Script Web App URL for contact form → Sheets (optional) */
+  CONTACT_FORM_SCRIPT_URL?: string;
+}
+
+function corsHeaders(env: Env, request: Request): Record<string, string> {
+  const allowed = env.ALLOWED_ORIGINS ? env.ALLOWED_ORIGINS.split(',').map(o => o.trim()) : [];
+  const origin = request.headers.get('Origin') || '';
+  const allowOrigin = allowed.includes(origin) ? origin : allowed[0] || '';
+  return allowOrigin ? { 'Access-Control-Allow-Origin': allowOrigin } : {};
 }
 
 // Route table: path prefix → binding name or 'INTERNAL_ADMIN' | 'INTERNAL_BILLING' | 'INTERNAL_TENANTS'
@@ -319,6 +328,41 @@ export default {
       }), {
         headers: { 'Content-Type': 'application/json' },
       });
+    }
+
+    // Public contact form (no auth) — forwards to Google Apps Script → Sheets
+    if (url.pathname === '/api/v1/public/contact' && request.method === 'POST') {
+      const scriptUrl = env.CONTACT_FORM_SCRIPT_URL;
+      if (!scriptUrl) {
+        return new Response(JSON.stringify({ success: false, error: 'Contact form not configured' }), {
+          status: 503,
+          headers: { 'Content-Type': 'application/json', ...corsHeaders(env, request) },
+        });
+      }
+      try {
+        const body = await request.json();
+        const res = await fetch(scriptUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        });
+        const text = await res.text();
+        let data: { success?: boolean; error?: string };
+        try {
+          data = JSON.parse(text);
+        } catch {
+          data = res.ok ? { success: true } : { success: false, error: text || 'Unknown error' };
+        }
+        return new Response(JSON.stringify(data), {
+          status: res.ok ? 200 : res.status,
+          headers: { 'Content-Type': 'application/json', ...corsHeaders(env, request) },
+        });
+      } catch (err: any) {
+        return new Response(JSON.stringify({ success: false, error: err?.message || 'Failed to submit' }), {
+          status: 502,
+          headers: { 'Content-Type': 'application/json', ...corsHeaders(env, request) },
+        });
+      }
     }
 
     // Webhook routes bypass auth (they use signature verification)

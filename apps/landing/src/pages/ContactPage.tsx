@@ -10,6 +10,8 @@ import { Label } from '@/components/ui/label';
 import Navigation from '@/sections/Navigation';
 import Footer from '@/sections/Footer';
 
+const CONTACT_API = import.meta.env.VITE_CONTACT_API_URL || '';
+
 const ContactPage = () => {
   const [formData, setFormData] = useState({
     name: '',
@@ -19,11 +21,45 @@ const ContactPage = () => {
     message: '',
   });
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    // Simulate form submission
-    setSubmitted(true);
+    setError('');
+    if (!CONTACT_API) {
+      setSubmitted(true);
+      return;
+    }
+    setSubmitting(true);
+    try {
+      const payload = {
+        name: formData.name.trim(),
+        email: formData.email.trim(),
+        company: formData.company.trim() || undefined,
+        subject: formData.subject.trim() || undefined,
+        message: formData.message.trim(),
+        source: 'landing',
+        page: typeof window !== 'undefined' ? window.location.href : '',
+        timestamp: new Date().toISOString(),
+      };
+      const res = await fetch(`${CONTACT_API.replace(/\/$/, '')}/api/v1/public/contact`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.success !== false) {
+        setSubmitted(true);
+        setFormData({ name: '', email: '', company: '', subject: '', message: '' });
+      } else {
+        setError(data.error || 'Something went wrong. Please try again.');
+      }
+    } catch {
+      setError('Network error. Please try again or email hello@integratewise.ai.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const handleChange = (field: string, value: string) => {
@@ -186,13 +222,27 @@ const ContactPage = () => {
                       required
                     />
                   </div>
+
+                  {error && (
+                    <p className="text-sm text-red-400" role="alert">{error}</p>
+                  )}
                   
                   <Button 
                     type="submit" 
+                    disabled={submitting}
                     className="w-full bg-iw-accent text-iw-bg font-semibold py-6 btn-lift"
                   >
-                    Send message
-                    <ArrowRight className="ml-2 w-5 h-5" />
+                    {submitting ? (
+                      <>
+                        <Loader2 className="mr-2 w-5 h-5 animate-spin" />
+                        Sending…
+                      </>
+                    ) : (
+                      <>
+                        Send message
+                        <ArrowRight className="ml-2 w-5 h-5" />
+                      </>
+                    )}
                   </Button>
                 </form>
               )}

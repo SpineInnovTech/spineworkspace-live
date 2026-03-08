@@ -42,8 +42,20 @@ Secrets required for CI/CD. Add under **Settings → Environments → [environme
 | `CLOUDFLARE_API_TOKEN` | Yes | Pages deploy |
 | `CLOUDFLARE_ACCOUNT_ID` | Yes | Cloudflare account |
 | `VITE_APP_ENTRY_URL` | Yes | Web app entry URL |
+| `VITE_CONTACT_API_URL` | No | Gateway URL for contact form (e.g. `https://gateway.integratewise.ai`). When set, `/contact` submissions go to Gateway → Google Sheets. |
 
 **Environments:** `staging`, `production`
+
+---
+
+## Gateway (contact form → Google Sheets)
+
+| Secret | Required | Purpose |
+|--------|----------|---------|
+| `CONTACT_FORM_SCRIPT_URL` | No | Google Apps Script Web App URL. When set, `POST /api/v1/public/contact` forwards submissions to this script, which appends a row to your Google Sheet. |
+| `ALLOWED_ORIGINS` | Yes for CORS | Comma-separated origins (e.g. `https://integratewise.ai,https://app.integratewise.ai`) so the landing page can call the contact API. |
+
+See `docs/CONTACT_FORM_GSHEETS.md` for Sheet and Apps Script setup.
 
 ---
 
@@ -53,6 +65,7 @@ Secrets required for CI/CD. Add under **Settings → Environments → [environme
 - [ ] Frontend build secrets in `production` (Supabase, API URLs)
 - [ ] Landing `VITE_APP_ENTRY_URL` (e.g. `https://app.integratewise.ai/app`)
 - [ ] Frontend `VITE_LANDING_URL` (e.g. `https://integratewise.ai`) so app redirects marketing routes to landing
+- [ ] (Optional) Contact form: Gateway `CONTACT_FORM_SCRIPT_URL` + `ALLOWED_ORIGINS`; Landing `VITE_CONTACT_API_URL`; see `docs/CONTACT_FORM_GSHEETS.md`
 
 ## Verify Deployment
 

@@ -23,5 +23,5 @@ export function getSignupUrl(useCaseId?: string): string {
   if (!useCaseId) return APP_SIGNUP_URL;
   const domain = USE_CASE_TO_DOMAIN[useCaseId];
   if (!domain) return APP_SIGNUP_URL;
-  return `${APP_SIGNUP_URL}&domain=${encodeURIComponent(domain)}`;
+  return `${APP_SIGNUP_URL}?domain=${encodeURIComponent(domain)}`;
 }
