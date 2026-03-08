@@ -24,6 +24,5 @@
       "@/*": ["./src/*"]
     }
   },
-  "include": ["src", "src/types", "vite-env.d.ts"],
-  "references": [{ "path": "./tsconfig.node.json" }]
+  "include": ["src", "src/types", "vite-env.d.ts"]
 }

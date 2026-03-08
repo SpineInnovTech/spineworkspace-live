@@ -351,7 +351,7 @@ export function WorkspaceShellNew({ domain, userName, department, initialView = 
       <header className="h-16 border-b border-white/[0.08] bg-[#0C1222] flex items-center px-4 gap-6 shrink-0" style={{ minHeight: 64 }}>
         {/* Logo */}
         <div className="flex items-center gap-2 shrink-0">
-          <LogoMark size={28} color="#10B981" />
+          <LogoMark size={28} color="currentColor" />
           <span className="font-bold text-sm hidden sm:inline text-white">IntegrateWise</span>
         </div>
         

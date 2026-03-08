@@ -11,3 +11,7 @@ export const revopsViews = () => import("../../../domains/revops/revops-views");
 export const pendingReview = () => import("../../../domains/revops/pending-review-view");
 export const decisionLog = () => import("../../../domains/revops/decision-log-view");
 export const shell = () => import("../../../domains/revops/shell");
+
+// ─── Shell & Support ────────────────────────────────────────────────────────
+export const fabricAdmin = () => import("../../../domains/revops/fabric-admin-view");
+export const settings = () => import("../../../domains/revops/settings-view");

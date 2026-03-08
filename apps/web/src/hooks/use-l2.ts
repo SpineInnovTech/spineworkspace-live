@@ -91,6 +91,10 @@ export function useL2DismissInsight(ctx: L2ViewContext | null) {
         queryKey: [L2_QUERY_KEY, "insights", contextKey(ctx)],
       });
     },
+    onError: (error) => {
+      console.error("[L2] Failed to dismiss insight:", error);
+      // Don't throw - just log for non-critical operation
+    },
   });
 }
 
@@ -117,6 +121,13 @@ export function useL2Decide(ctx: L2ViewContext | null) {
       queryClient.invalidateQueries({
         queryKey: [L2_QUERY_KEY, "decisions", key],
       });
+    },
+    onError: (error) => {
+      console.error("[L2] Failed to record decision:", error);
+      // Show user feedback for failed decisions
+      if (typeof window !== 'undefined') {
+        window.alert?.("Failed to save decision. Please try again.");
+      }
     },
   });
 }
