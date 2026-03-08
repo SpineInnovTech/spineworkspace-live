@@ -8,3 +8,8 @@
  */
 
 export const renewals = () => import("../../../domains/procurement/renewals-view");
+
+// ─── Happy Path (L2) ───────────────────────────────────────────────────────
+export const procurementToday = () => import("../../../cognitive/domain-happy-path/domain-happy-path-views").then((m) => ({ default: m.ProcurementTodayView }));
+export const procurementQueue = () => import("../../../cognitive/domain-happy-path/domain-happy-path-views").then((m) => ({ default: m.ProcurementQueueView }));
+export const procurementDecisions = () => import("../../../cognitive/domain-happy-path/domain-happy-path-views").then((m) => ({ default: m.ProcurementDecisionsView }));

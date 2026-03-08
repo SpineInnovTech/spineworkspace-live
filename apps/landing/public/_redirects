@@ -1,4 +1,4 @@
-/login    https://app.integratewise.ai/app    302
-/signin   https://app.integratewise.ai/app    302
-/signup   https://app.integratewise.ai/app?signup=1    302
+/login    https://app.integratewise.ai/login    302
+/signin   https://app.integratewise.ai/login    302
+/signup   https://app.integratewise.ai/signup    302
 /*    /index.html   200

@@ -339,3 +339,9 @@ html {
   border-radius: 12px;
   padding: 20px;
 }
+
+/* L2 "Suggested by IntegrateWise" insight card */
+.l2-suggested-card {
+  background: linear-gradient(135deg, rgba(63, 49, 130, 0.25) 0%, rgba(233, 75, 138, 0.2) 100%);
+  border-color: rgba(233, 75, 138, 0.3);
+}

@@ -21,13 +21,7 @@ function SuggestedCard({
   isLoading: boolean;
 }) {
   return (
-    <div
-      className="rounded-xl p-6 mb-6 border"
-      style={{
-        background: "linear-gradient(135deg, rgba(63, 49, 130, 0.25) 0%, rgba(233, 75, 138, 0.2) 100%)",
-        borderColor: "rgba(233, 75, 138, 0.3)",
-      }}
-    >
+    <div className="l2-suggested-card rounded-xl p-6 mb-6 border">
       <div className="flex items-start gap-4">
         <div className="w-10 h-10 bg-white/10 rounded-lg flex items-center justify-center flex-shrink-0">
           <Zap className="w-6 h-6 text-amber-400" />
@@ -115,13 +109,7 @@ export function FounderTodayView() {
             />
           ))
         ) : (
-          <div
-            className="rounded-xl p-6 border"
-            style={{
-              background: "linear-gradient(135deg, rgba(63, 49, 130, 0.25) 0%, rgba(233, 75, 138, 0.2) 100%)",
-              borderColor: "rgba(233, 75, 138, 0.3)",
-            }}
-          >
+          <div className="l2-suggested-card rounded-xl p-6 border">
             <h2 className="text-lg font-bold text-white mb-2">Today&apos;s insight</h2>
             <p className="text-sm text-white/90">
               No high-leverage nudges right now. Check back after your connectors sync.

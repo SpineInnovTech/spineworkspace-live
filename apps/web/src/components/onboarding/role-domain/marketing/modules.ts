@@ -20,3 +20,8 @@ export const media = () => import("../../../website/media");
 export const pages = () => import("../../../website/pages");
 export const seo = () => import("../../../website/seo");
 export const theme = () => import("../../../website/theme");
+
+// ─── Happy Path (L2) ───────────────────────────────────────────────────────
+export const marketingToday = () => import("../../../cognitive/domain-happy-path/domain-happy-path-views").then((m) => ({ default: m.MarketingTodayView }));
+export const marketingQueue = () => import("../../../cognitive/domain-happy-path/domain-happy-path-views").then((m) => ({ default: m.MarketingQueueView }));
+export const marketingDecisions = () => import("../../../cognitive/domain-happy-path/domain-happy-path-views").then((m) => ({ default: m.MarketingDecisionsView }));

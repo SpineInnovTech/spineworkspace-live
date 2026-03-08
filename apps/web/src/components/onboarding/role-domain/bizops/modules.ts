@@ -8,3 +8,8 @@
  */
 
 export const opsCommandCenter = () => import("../../../domains/bizops/ops-command-center-view");
+
+// ─── Happy Path (L2) ───────────────────────────────────────────────────────
+export const bizopsToday = () => import("../../../cognitive/domain-happy-path/domain-happy-path-views").then((m) => ({ default: m.BizopsTodayView }));
+export const bizopsQueue = () => import("../../../cognitive/domain-happy-path/domain-happy-path-views").then((m) => ({ default: m.BizopsQueueView }));
+export const bizopsDecisions = () => import("../../../cognitive/domain-happy-path/domain-happy-path-views").then((m) => ({ default: m.BizopsDecisionsView }));

@@ -27,6 +27,11 @@ export const integrationsHub = () => import("../../../integrations-hub");
 export const auditLogs = () =>
   import("../../../domains/it-admin/it-admin-views").then((m) => ({ default: m.ITAuditLogsView }));
 
+// ─── IT Admin Happy Path (L2) ──────────────────────────────────────────────
+export const itAdminToday = () => import("../../../cognitive/domain-happy-path/domain-happy-path-views").then((m) => ({ default: m.ItAdminTodayView }));
+export const itAdminQueue = () => import("../../../cognitive/domain-happy-path/domain-happy-path-views").then((m) => ({ default: m.ItAdminQueueView }));
+export const itAdminDecisions = () => import("../../../cognitive/domain-happy-path/domain-happy-path-views").then((m) => ({ default: m.ItAdminDecisionsView }));
+
 // ─── Personal / Workspace Views (used by PERSONAL domain) ───────────────────
 export const personalDashboard = () => import("../../../domains/personal/dashboard");
 export const hubHome = () => import("../../../domains/personal/hub-home-view");
@@ -40,3 +45,6 @@ export const bookmarks = () => import("../../../domains/personal/bookmarks-view"
 
 // ─── Hydration Fabric Admin (system-wide) ───────────────────────────────────
 export const fabricAdmin = () => import("../../../hydration/fabric-admin-panel");
+
+// ─── Workspace Settings (system-wide) ───────────────────────────────────────
+export const settings = () => import("../../../workspace/settings-view").then((m) => ({ default: m.SettingsView }));

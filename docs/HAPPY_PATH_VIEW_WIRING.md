@@ -11,11 +11,15 @@
 | **RevOps** | personal-today, pending-review, decision-log | HubTodayView, PendingReviewView, DecisionLogView | ✅ Wired |
 | **Customer Success** | cs-today, at-risk, cs-decisions | CSTodayView, CSAtRiskView, CSDecisionLogView | ✅ Wired |
 | **Founder** | founder-today, founder-projects, founder-decisions | FounderTodayView, FounderProjectsView, FounderDecisionsView | ✅ Wired |
-| **Frontline IC** | work-today, my-queue, my-decisions | WorkTodayView, MyQueueView, MyDecisionsView | 🔄 Wire work views |
-| **IT / Security** | (audit, policies) | AuditLogsView, ConnectedToolsView, PoliciesView | ⚠️ Partial |
-| **Knowledge / Research** | knowledge-home, playbooks | KnowledgeHomeView, PlaybooksView | 🔄 Wire playbooks |
-| **Developer / DevOps** | incident-ops, runbooks | Incident360View, RunbooksView | ⚠️ Placeholders |
-| **Finance / Leadership** | finance-today, strategy, finance-decisions | FinanceDashboardView, StrategyView, FinanceDecisionsView | 🔄 Wire strategy, decisions |
+| **Sales** | sales-today, sales-queue, sales-decisions | SalesTodayView, SalesQueueView, SalesDecisionsView | ✅ Wired |
+| **Marketing** | marketing-today, marketing-queue, marketing-decisions | MarketingTodayView, MarketingQueueView, MarketingDecisionsView | ✅ Wired |
+| **Product & Engineering** | incident-ops, devops-queue, devops-decisions | ProductEngineeringTodayView, ProductEngineeringQueueView, ProductEngineeringDecisionsView | ✅ Wired |
+| **Finance** | finance-today, strategy, finance-decisions | FinanceTodayView, FinanceStrategyView, FinanceDecisionsView | ✅ Wired |
+| **Service** | service-today, service-queue, service-decisions | ServiceTodayView, ServiceQueueView, ServiceDecisionsView | ✅ Wired |
+| **Procurement** | procurement-today, procurement-queue, procurement-decisions | ProcurementTodayView, ProcurementQueueView, ProcurementDecisionsView | ✅ Wired |
+| **IT Admin** | it-today, it-queue, it-decisions | ItAdminTodayView, ItAdminQueueView, ItAdminDecisionsView | ✅ Wired |
+| **Student / Teacher** | student-today, at-risk, student-decisions | StudentTeacherTodayView, atRisk, StudentTeacherDecisionsView | ✅ Wired |
+| **BizOps** | bizops-today, bizops-queue, bizops-decisions | BizopsTodayView, BizopsQueueView, BizopsDecisionsView | ✅ Wired |
 
 ---
 

@@ -224,6 +224,7 @@ export function WorkspaceShellNew({ domain, userName, department, initialView = 
 
   const pathFromUrl = (() => {
     const p = location.pathname;
+    if (p === "/app/settings") return "/work/settings";
     if (p.startsWith("/app/work/") || p.startsWith("/app/personal/")) {
       return p.slice(4); // "/app/work/dashboard" -> "/work/dashboard"
     }
@@ -448,11 +449,17 @@ export function WorkspaceShellNew({ domain, userName, department, initialView = 
                 className="absolute right-0 top-12 w-48 bg-[#0F1629] border border-white/10 rounded-lg shadow-xl z-50"
               >
                 <div className="p-2 space-y-1">
-                  <button className="w-full px-3 py-2 rounded-md hover:bg-white/5 flex items-center gap-2 text-sm">
+                  <button
+                    onClick={() => handleNavigate("/personal/dashboard")}
+                    className="w-full px-3 py-2 rounded-md hover:bg-white/5 flex items-center gap-2 text-sm"
+                  >
                     <UserIcon className="w-4 h-4" />
                     Profile
                   </button>
-                  <button className="w-full px-3 py-2 rounded-md hover:bg-white/5 flex items-center gap-2 text-sm">
+                  <button
+                    onClick={() => handleNavigate("/work/settings")}
+                    className="w-full px-3 py-2 rounded-md hover:bg-white/5 flex items-center gap-2 text-sm"
+                  >
                     <Settings className="w-4 h-4" />
                     Settings
                   </button>
@@ -560,7 +567,10 @@ export function WorkspaceShellNew({ domain, userName, department, initialView = 
                 fabricStatus.initialized ? "bg-emerald-400" : "bg-slate-500"
               }`} />
             </button>
-            <button className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-slate-400 hover:bg-white/5 hover:text-white transition-all">
+            <button
+              onClick={() => handleNavigate("/work/settings")}
+              className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-slate-400 hover:bg-white/5 hover:text-white transition-all"
+            >
               <Settings className="w-4 h-4" />
               Settings
             </button>

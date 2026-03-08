@@ -8,3 +8,8 @@
  */
 
 export const slaDashboard = () => import("../../../domains/service/sla-dashboard-view");
+
+// ─── Happy Path (L2) ───────────────────────────────────────────────────────
+export const serviceToday = () => import("../../../cognitive/domain-happy-path/domain-happy-path-views").then((m) => ({ default: m.ServiceTodayView }));
+export const serviceQueue = () => import("../../../cognitive/domain-happy-path/domain-happy-path-views").then((m) => ({ default: m.ServiceQueueView }));
+export const serviceDecisions = () => import("../../../cognitive/domain-happy-path/domain-happy-path-views").then((m) => ({ default: m.ServiceDecisionsView }));

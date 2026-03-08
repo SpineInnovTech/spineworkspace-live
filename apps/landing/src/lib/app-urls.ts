@@ -1,10 +1,11 @@
-/** App entry URLs — used for Sign in / Sign up redirects. Fallback domain: integratewise.co (or integratewise.online). */
-const base = import.meta.env.VITE_APP_ENTRY_URL || 'https://app.integratewise.co/app';
+/** App entry URLs — used for Sign in / Sign up redirects. Landing is main marketing; app lives at app.integratewise.ai */
+const appOrigin = import.meta.env.VITE_APP_ORIGIN || 'https://app.integratewise.ai';
+const base = import.meta.env.VITE_APP_ENTRY_URL || `${appOrigin}/app`;
 
 export const APP_ENTRY_URL = base;
-export const APP_LOGIN_URL = base;
-export const APP_SIGNUP_URL = `${base}?signup=1`;
-export const APP_ORIGIN = new URL(base).origin;
+export const APP_LOGIN_URL = `${appOrigin}/login`;
+export const APP_SIGNUP_URL = `${appOrigin}/signup`;
+export const APP_ORIGIN = appOrigin;
 
 /** Use case IDs from landing page → Domain IDs in app */
 export const USE_CASE_TO_DOMAIN: Record<string, string> = {
