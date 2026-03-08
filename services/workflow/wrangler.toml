@@ -5,7 +5,7 @@ compatibility_flags = ["nodejs_compat"]
 
 # HITL approvals → act queue
 [[queues.producers]]
-queue = "intelligence.act"
+queue = "intelligence-act"
 binding = "ACT_QUEUE"
 
 # Service bindings for view aggregation (v3.6 consolidated names)
