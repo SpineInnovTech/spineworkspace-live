@@ -1,6 +1,13 @@
 /**
  * Workspace Configuration
- * Defines role-based navigation, permissions, and UI layout for 12 domains
+ * Role-based navigation, permissions, and UI layout for 12 domains.
+ *
+ * View model: Every user has exactly two views — Personal and Work.
+ * Personal: same for everyone (getPersonalNavigation()). Work: domain-driven;
+ * domain from L0 onboarding (and optionally ?domain= on landing) determines
+ * Work nav (getWorkNavigation(domain)) and which components render.
+ * Each domain's Work nav must be backed by domain-specific design or
+ * implementation; see DESIGN_SOURCES_INTEGRATION.md for per-domain status.
  */
 
 export type Domain = 
@@ -81,12 +88,19 @@ export const DOMAIN_CONFIGS: Record<Domain, DomainConfig> = {
     
     workNavigation: [
       {
+        label: "Executive",
+        items: [
+          { id: "account-health", label: "Account Health", icon: "HeartPulse", path: "/work/account-health" },
+        ]
+      },
+      {
         label: "Core",
         items: [
           { id: "dashboard", label: "Dashboard", icon: "LayoutDashboard", path: "/work/dashboard" },
           { id: "accounts", label: "Accounts", icon: "Building2", path: "/work/accounts" },
           { id: "contacts", label: "Contacts", icon: "Users", path: "/work/contacts" },
-          { id: "health-scores", label: "Health Scores", icon: "Activity", path: "/work/health" },
+          { id: "account-team", label: "Account Team", icon: "Users", path: "/work/account-team" },
+          { id: "health-scores", label: "Health Scores", icon: "Activity", path: "/work/health-scores" },
         ]
       },
       {
@@ -94,6 +108,7 @@ export const DOMAIN_CONFIGS: Record<Domain, DomainConfig> = {
         items: [
           { id: "meetings", label: "Meetings", icon: "Calendar", path: "/work/meetings" },
           { id: "tasks", label: "Tasks", icon: "CheckSquare", path: "/work/tasks" },
+          { id: "tasks-cards", label: "Tasks & Actions", icon: "CheckSquare", path: "/work/tasks-cards" },
           { id: "touchpoints", label: "Touchpoints", icon: "MessageSquare", path: "/work/touchpoints" },
         ]
       },
@@ -226,6 +241,15 @@ export const DOMAIN_CONFIGS: Record<Domain, DomainConfig> = {
           { id: "analytics", label: "Analytics", icon: "BarChart3", path: "/work/analytics" },
           { id: "reports", label: "Reports", icon: "FileText", path: "/work/reports" },
         ]
+      },
+      {
+        label: "Command Center",
+        items: [
+          { id: "pending-review", label: "Pending review", icon: "CheckCircle", path: "/work/pending-review" },
+          { id: "decision-log", label: "Decision log", icon: "FileText", path: "/work/decision-log" },
+          { id: "revenue-command", label: "Revenue Command Center", icon: "Activity", path: "/work/revenue-command" },
+          { id: "pipeline-forecasting", label: "Pipeline Forecasting", icon: "TrendingUp", path: "/work/pipeline-forecasting" },
+        ]
       }
     ],
     
@@ -330,6 +354,7 @@ export const DOMAIN_CONFIGS: Record<Domain, DomainConfig> = {
         label: "Core",
         items: [
           { id: "dashboard", label: "Dashboard", icon: "LayoutDashboard", path: "/work/dashboard" },
+          { id: "incident-queue", label: "Incident Queue", icon: "AlertTriangle", path: "/work/incident-queue" },
           { id: "roadmap", label: "Roadmap", icon: "Map", path: "/work/roadmap" },
           { id: "features", label: "Features", icon: "Zap", path: "/work/features" },
           { id: "bugs", label: "Bugs", icon: "AlertTriangle", path: "/work/bugs" },
@@ -394,6 +419,25 @@ export const DOMAIN_CONFIGS: Record<Domain, DomainConfig> = {
           { id: "revenue", label: "Revenue", icon: "DollarSign", path: "/work/revenue" },
           { id: "expenses", label: "Expenses", icon: "CreditCard", path: "/work/expenses" },
           { id: "invoices", label: "Invoices", icon: "FileText", path: "/work/invoices" },
+          { id: "invoice-approvals", label: "Invoice Approvals", icon: "CheckCircle", path: "/work/invoice-approvals" },
+          { id: "billing", label: "Billing", icon: "CreditCard", path: "/work/billing" },
+          { id: "accounting", label: "Accounting", icon: "PieChart", path: "/work/accounting" },
+        ]
+      },
+      {
+        label: "Tax & Payroll",
+        items: [
+          { id: "tax", label: "Tax Compliance", icon: "FileText", path: "/work/tax" },
+          { id: "payroll", label: "Payroll", icon: "Users", path: "/work/payroll" },
+        ]
+      },
+      {
+        label: "Collections & Compliance",
+        items: [
+          { id: "collections", label: "Collections", icon: "RefreshCw", path: "/work/collections" },
+          { id: "payment-portal", label: "Payment Portal", icon: "CreditCard", path: "/work/payment-portal" },
+          { id: "compliance", label: "Compliance", icon: "ShieldCheck", path: "/work/compliance" },
+          { id: "data-governance", label: "Data Governance", icon: "Shield", path: "/work/data-governance" },
         ]
       },
       {
@@ -444,6 +488,7 @@ export const DOMAIN_CONFIGS: Record<Domain, DomainConfig> = {
         label: "Core",
         items: [
           { id: "dashboard", label: "Dashboard", icon: "LayoutDashboard", path: "/work/dashboard" },
+          { id: "sla-dashboard", label: "SLA Dashboard", icon: "Activity", path: "/work/sla-dashboard" },
           { id: "tickets", label: "Tickets", icon: "Ticket", path: "/work/tickets" },
           { id: "customers", label: "Customers", icon: "Users", path: "/work/customers" },
           { id: "knowledge", label: "Knowledge Base", icon: "BookOpen", path: "/work/knowledge" },
@@ -496,6 +541,7 @@ export const DOMAIN_CONFIGS: Record<Domain, DomainConfig> = {
         label: "Core",
         items: [
           { id: "dashboard", label: "Dashboard", icon: "LayoutDashboard", path: "/work/dashboard" },
+          { id: "renewals", label: "Renewals", icon: "RefreshCw", path: "/work/renewals" },
           { id: "vendors", label: "Vendors", icon: "Building2", path: "/work/vendors" },
           { id: "orders", label: "Orders", icon: "ShoppingCart", path: "/work/orders" },
           { id: "contracts", label: "Contracts", icon: "FileText", path: "/work/contracts" },
@@ -600,6 +646,7 @@ export const DOMAIN_CONFIGS: Record<Domain, DomainConfig> = {
         label: "Core",
         items: [
           { id: "dashboard", label: "Dashboard", icon: "LayoutDashboard", path: "/work/dashboard" },
+          { id: "at-risk", label: "At-risk students", icon: "AlertTriangle", path: "/work/at-risk" },
           { id: "courses", label: "Courses", icon: "BookOpen", path: "/work/courses" },
           { id: "assignments", label: "Assignments", icon: "FileText", path: "/work/assignments" },
           { id: "grades", label: "Grades", icon: "Award", path: "/work/grades" },
@@ -702,8 +749,11 @@ export const DOMAIN_CONFIGS: Record<Domain, DomainConfig> = {
         label: "Core",
         items: [
           { id: "dashboard", label: "Dashboard", icon: "LayoutDashboard", path: "/work/dashboard" },
+          { id: "ops-command-center", label: "Ops Command Center", icon: "Activity", path: "/work/ops-command-center" },
           { id: "projects", label: "Projects", icon: "Briefcase", path: "/work/projects" },
           { id: "workflows", label: "Workflows", icon: "GitBranch", path: "/work/workflows" },
+          { id: "pipeline-view", label: "Pipeline View", icon: "Activity", path: "/work/pipeline-view" },
+          { id: "inventory", label: "Inventory", icon: "Package", path: "/work/inventory" },
           { id: "analytics", label: "Analytics", icon: "BarChart3", path: "/work/analytics" },
         ]
       },
@@ -712,6 +762,7 @@ export const DOMAIN_CONFIGS: Record<Domain, DomainConfig> = {
         items: [
           { id: "accounts", label: "Accounts", icon: "Building2", path: "/work/accounts" },
           { id: "tasks", label: "Tasks", icon: "CheckSquare", path: "/work/tasks" },
+          { id: "knowledge-space", label: "Knowledge Space", icon: "BookOpen", path: "/work/knowledge-space" },
           { id: "docs", label: "Documents", icon: "FileText", path: "/work/docs" },
         ]
       }
@@ -751,6 +802,9 @@ export const PERSONAL_NAV: NavSection[] = [
     label: "Core",
     items: [
       { id: "dashboard", label: "Dashboard", icon: "LayoutDashboard", path: "/personal/dashboard" },
+      { id: "hub-home", label: "Hub Home", icon: "Home", path: "/personal/hub-home" },
+      { id: "hub-today", label: "Today", icon: "CalendarDays", path: "/personal/hub-today" },
+      { id: "knowledge-hub", label: "Knowledge Hub", icon: "BookOpen", path: "/personal/knowledge-hub" },
       { id: "tasks", label: "My Tasks", icon: "CheckSquare", path: "/personal/tasks" },
       { id: "calendar", label: "Calendar", icon: "Calendar", path: "/personal/calendar" },
       { id: "notes", label: "Notes", icon: "StickyNote", path: "/personal/notes" },

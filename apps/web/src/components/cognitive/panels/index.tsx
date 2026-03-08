@@ -353,7 +353,14 @@ export function SignalsPanelEnhanced({ entityType, entityId }: PanelProps): Reac
             </div>
           ) : (
             situations.filter(s => s.status === 'open').map((situation) => (
-              <div key={situation.id} className="p-3 hover:bg-muted/50">
+              <div
+                key={situation.id}
+                className={`p-3 iw-intelligence-card hover:opacity-95 transition-opacity ${
+                  situation.severity === 'critical' ? 'iw-signal-critical' :
+                  situation.severity === 'high' ? 'iw-signal-warning' :
+                  situation.severity === 'medium' ? 'iw-signal-info' : 'iw-signal-success'
+                }`}
+              >
                 <div className="flex items-start justify-between mb-1">
                   <p className="font-medium text-sm">{situation.title}</p>
                   <Badge variant={

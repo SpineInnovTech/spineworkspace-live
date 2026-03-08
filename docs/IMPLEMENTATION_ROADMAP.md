@@ -1,282 +1,120 @@
-# Implementation Roadmap
+# Implementation Roadmap — Docs to Code
 
-## Phase 1: UI Package Extraction (Days 1-3)
+> Maps ENGINEERING_COPILOT, USER_JOURNEY_COPILOT, and DESIGN_SOURCES_INTEGRATION to concrete implementation tasks and file paths. Use this to trace "docs → implementation."
 
-### Step 1.1: Create packages/ui Structure
+## Source docs
 
-```bash
-mkdir -p packages/ui/{components,hooks,lib,styles}
-cd packages/ui
-pnpm init
-```
-
-### Step 1.2: Migrate shadcn Components
-
-**From Vite**: `apps/business-operations-design/src/components/ui/`
-**To**: `packages/ui/components/ui/`
-
-Components to migrate:
-```
-accordion.tsx       → packages/ui/components/ui/accordion.tsx
-alert-dialog.tsx    → packages/ui/components/ui/alert-dialog.tsx
-alert.tsx           → packages/ui/components/ui/alert.tsx
-aspect-ratio.tsx    → packages/ui/components/ui/aspect-ratio.tsx
-avatar.tsx          → packages/ui/components/ui/avatar.tsx
-badge.tsx           → packages/ui/components/ui/badge.tsx
-button.tsx          → packages/ui/components/ui/button.tsx
-calendar.tsx        → packages/ui/components/ui/calendar.tsx
-card.tsx            → packages/ui/components/ui/card.tsx
-carousel.tsx        → packages/ui/components/ui/carousel.tsx
-chart.tsx           → packages/ui/components/ui/chart.tsx
-checkbox.tsx        → packages/ui/components/ui/checkbox.tsx
-command.tsx         → packages/ui/components/ui/command.tsx
-dialog.tsx          → packages/ui/components/ui/dialog.tsx
-drawer.tsx          → packages/ui/components/ui/drawer.tsx
-dropdown-menu.tsx   → packages/ui/components/ui/dropdown-menu.tsx
-form.tsx            → packages/ui/components/ui/form.tsx
-input.tsx           → packages/ui/components/ui/input.tsx
-label.tsx           → packages/ui/components/ui/label.tsx
-popover.tsx         → packages/ui/components/ui/popover.tsx
-scroll-area.tsx     → packages/ui/components/ui/scroll-area.tsx
-select.tsx          → packages/ui/components/ui/select.tsx
-sheet.tsx           → packages/ui/components/ui/sheet.tsx
-sidebar.tsx         → packages/ui/components/ui/sidebar.tsx
-sonner.tsx          → packages/ui/components/ui/sonner.tsx
-table.tsx           → packages/ui/components/ui/table.tsx
-tabs.tsx            → packages/ui/components/ui/tabs.tsx
-tooltip.tsx         → packages/ui/components/ui/tooltip.tsx
-... (and more)
-```
-
-### Step 1.3: Migrate Landing Components
-
-**From Vite**: `apps/business-operations-design/src/components/landing/`
-**To**: `packages/ui/components/landing/`
-
-```
-Hero.tsx              → packages/ui/components/landing/Hero.tsx
-Navbar.tsx            → packages/ui/components/landing/Navbar.tsx
-Pricing.tsx           → packages/ui/components/landing/Pricing.tsx
-Problem.tsx           → packages/ui/components/landing/Problem.tsx
-Footer.tsx            → packages/ui/components/landing/Footer.tsx
-Integrations.tsx      → packages/ui/components/landing/Integrations.tsx
-Comparison.tsx        → packages/ui/components/landing/Comparison.tsx
-Differentiators.tsx   → packages/ui/components/landing/Differentiators.tsx
-Audience.tsx          → packages/ui/components/landing/Audience.tsx
-Pillars.tsx           → packages/ui/components/landing/Pillars.tsx
-TechnicalPage.tsx     → packages/ui/components/landing/TechnicalPage.tsx
-... (and more)
-```
-
-### Step 1.4: Update Tailwind Config
-
-Create `packages/ui/styles/globals.css` that merges both apps' styles.
+| Doc | Purpose |
+|-----|--------|
+| `ENGINEERING_COPILOT.md` | Invariants, next-phase priorities (fallback domains, flagship Work, real flows, governance UI, onboarding). |
+| `USER_JOURNEY_COPILOT.md` | Department journeys: entry → first value → loop → governance; view/domain/flows. |
+| `DESIGN_SOURCES_INTEGRATION.md` | View model §1–4, per-domain status (domain-specific vs fallback), design sources, L1 map. |
 
 ---
 
-## Phase 2: Onboarding Merge (Days 4-5)
+## 1. Upgrade fallback domains (ENGINEERING_COPILOT §1)
 
-### Current State
+**Doc:** First 1–2 real modules per fallback domain; wire via nav checklist; update DESIGN_SOURCES when status changes.
 
-**Next.js**: `apps/web/app/onboarding/page.tsx` (basic)
-**Vite**: `apps/business-operations-design/src/components/onboarding/onboarding-flow-new.tsx` (rich)
+| Domain | Task | Files |
+|--------|------|--------|
+| FINANCE | Invoice Approvals | ✅ `domains/finance/invoice-approvals-view.tsx`, `role-domain/finance/modules.ts`, content-router FINANCE, workspace-config, MODULE_PATH_MAP |
+| PRODUCT_ENGINEERING | Incident Queue | ✅ `domains/product-engineering/incident-queue-view.tsx`, `role-domain/product-engineering/modules.ts`, content-router, workspace-config |
+| BIZOPS | Ops Command Center | ✅ `domains/bizops/ops-command-center-view.tsx`, `role-domain/bizops/modules.ts`, content-router BIZOPS, workspace-config, MODULE_PATH_MAP |
+| SERVICE | SLA Dashboard | ✅ `domains/service/sla-dashboard-view.tsx`, `role-domain/service/modules.ts`, content-router SERVICE, workspace-config, MODULE_PATH_MAP |
+| PROCUREMENT | Renewals | ✅ `domains/procurement/renewals-view.tsx`, `role-domain/procurement/modules.ts`, content-router PROCUREMENT, workspace-config, MODULE_PATH_MAP |
+| STUDENT_TEACHER | At-risk students | ✅ `domains/student-teacher/at-risk-view.tsx`, `role-domain/student-teacher/modules.ts`, content-router STUDENT_TEACHER, workspace-config, MODULE_PATH_MAP |
 
-### Target Structure
-
-```typescript
-// apps/web/app/onboarding/page.tsx
-import { OnboardingFlow } from "@/components/onboarding/OnboardingFlow";
-
-export default function OnboardingPage() {
-  return <OnboardingFlow />;
-}
-```
-
-```typescript
-// apps/web/components/onboarding/OnboardingFlow.tsx
-// Merged implementation with:
-// - Next.js: Data handling, API calls, auth
-// - Vite: Visual design, animations, step flow
-
-const STEPS = [
-  { id: "entry", component: EntryStep },           // Name + AI Insights
-  { id: "demo", component: LoaderDemoStep },       // AI Loader Demo
-  { id: "context", component: ContextStep },       // Role-Domain selection
-  { id: "connect", component: ToolConnectStep },   // Tool connection
-];
-```
-
-### Role-Domain Modules
-
-**From Vite**: `apps/business-operations-design/src/components/onboarding/role-domain/`
-**To**: `apps/web/components/onboarding/role-domain/`
-
-```
-role-domain/
-├── account-success/
-│   └── modules.ts
-├── business-ops/
-│   └── modules.ts
-├── marketing/
-│   └── modules.ts
-├── revops/
-│   └── modules.ts
-└── salesops/
-    └── modules.ts
-```
+**Checklist per module:** `workspace-config.ts` nav → `role-domain/<domain>/modules.ts` loader → `content-router.tsx` DOMAIN_CONTENT_MAP → optional MODULE_PATH_MAP / ICON_MAP.
 
 ---
 
-## Phase 3: Landing Page Migration (Days 6-7)
+## 2. Flagship Work + approval flow (ENGINEERING_COPILOT §2, USER_JOURNEY)
 
-### Current State
+**Doc:** REVOPS/CUSTOMER_SUCCESS end-to-end; AI recommendation → review surface → Approve/Reject with audit.
 
-**Next.js**: `apps/web/app/page.tsx` (basic)
-**Vite**: Full landing page in `App.tsx`
-
-### Migration Plan
-
-Replace `apps/web/app/page.tsx`:
-
-```typescript
-import {
-  Navbar,
-  Hero,
-  Problem,
-  Pillars,
-  Audience,
-  Comparison,
-  Differentiators,
-  Integrations,
-  Pricing,
-  Footer,
-} from "@integratewise/ui/landing";
-
-export default function LandingPage() {
-  return (
-    <main>
-      <Navbar />
-      <Hero />
-      <Problem />
-      <Pillars />
-      <Audience />
-      <Comparison />
-      <Differentiators />
-      <Integrations />
-      <Pricing />
-      <Footer />
-    </main>
-  );
-}
-```
+| Task | Files |
+|------|--------|
+| REVOPS Pending review (approval queue) | ✅ `domains/revops/pending-review-view.tsx` (wraps PendingApprovalsCard + ApprovalModal), `role-domain/revops/modules.ts`, content-router REVOPS, workspace-config REVOPS nav |
+| Audit log view (who, what, when, evidence) | `views/AuditLogsView.tsx` or `admin/pages/audit-page.tsx` — wire into Work for at least one domain or shared "Audit" nav |
+| Govern service → persist decisions | `services/govern/` — ensure audit entries queryable by frontend |
 
 ---
 
-## Phase 4: Admin & Connectors Enhancement (Days 8-10)
+## 3. Real flows (ENGINEERING_COPILOT §3)
 
-### Connectors Page
+**Doc:** One CRM path (auth→sync→spine→Work) + health UI; one doc type (PDF) ingest→Knowledge; AI summaries→spine→Work.
 
-**Current Next.js**: `apps/web/app/(app)/admin/connectors/page.tsx`
-**Enhance with**: Vite's `integrations-hub.tsx` design
-
-```typescript
-// Enhanced connectors page with:
-// - Visual hub layout (from Vite)
-// - OAuth flow handling (from Next.js)
-// - Status indicators (from Next.js)
-// - Tool categories (from Vite)
-```
-
-### Accelerators Page
-
-**Current**: `apps/web/app/(app)/admin/predictions/page.tsx`
-**Enhance**: Better visual design from Vite patterns
+| Flow | Task | Files |
+|------|------|--------|
+| Flow A (connectors) | HubSpot/Salesforce full sync → spine entities | `packages/connectors/src/crm/hubspot.ts`, `services/connector/`, normalizer, spine-v2 |
+| Flow A | Connector health UI (last sync, errors, reauth) | `apps/web/src/components/connectors/` or integrations hub |
+| Flow B | PDF upload → extract → normalize → Knowledge | `services/loader/`, normalizer, pipeline; Personal Knowledge Hub or Work analytics |
+| Flow C | AI summaries/signals → spine → Work | `services/knowledge/`, `services/think/`; Work "AI Insights" panel or in-line |
 
 ---
 
-## Phase 5: Testing & Cleanup (Days 11-14)
+## 4. Governance UI (ENGINEERING_COPILOT §4, USER_JOURNEY)
 
-### Testing Checklist
+**Doc:** Approval queues in Work; Pending/Approved/Rejected; role/domain routing; audit log view.
 
-- [ ] All L0 onboarding steps work
-- [ ] All L1 modules render correctly
-- [ ] All L2 components function
-- [ ] Landing page renders
-- [ ] Auth flows work
-- [ ] Admin panel accessible
-- [ ] RBAC permissions enforced
-- [ ] Multi-tenant isolation works
-- [ ] API routes respond
-- [ ] E2E tests pass
-
-### Cleanup Tasks
-
-- [ ] Remove `apps/business-operations-design/`
-- [ ] Remove `apps/frontend-figma/`
-- [ ] Update root README.md
-- [ ] Verify `integratewise-complete/` merge
-- [ ] Flatten structure (final step)
+| Task | Files |
+|------|--------|
+| Approval queue in Work (REVOPS, then others) | ✅ REVOPS pending-review-view (see §2) |
+| Audit log view | Wire `AuditLogsView` or audit-page into Work nav for REVOPS/FINANCE or shared |
+| Role/domain routing for recommendations | Backend: `services/govern/`; frontend: filter by domain in approval views |
 
 ---
 
-## File Mapping Reference
+## 5. Onboarding drives Work (ENGINEERING_COPILOT §5, USER_JOURNEY)
 
-### Critical Files to Migrate
+**Doc:** Domain → recommended connectors; initial Work modules; Getting Started → hydrated Work view.
 
-| Vite Path | Next.js Path | Priority |
-|-----------|--------------|----------|
-| `components/onboarding/onboarding-flow-new.tsx` | `components/onboarding/OnboardingFlow.tsx` | P0 |
-| `components/onboarding/role-domain/**` | `components/onboarding/role-domain/**` | P0 |
-| `components/landing/**` | `packages/ui/components/landing/**` | P0 |
-| `components/ui/**` | `packages/ui/components/ui/**` | P1 |
-| `components/spine/**` | `components/spine/**` | P1 |
-| `components/goal-framework/**` | `components/goal-framework/**` | P1 |
-| `components/hydration/**` | `components/hydration/**` | P1 |
-| `components/workspace/**` | `components/workspace/**` | P1 |
-| `index.css` | `packages/ui/styles/globals.css` | P1 |
+| Task | Files |
+|------|--------|
+| Recommended connectors by domain | ✅ `onboarding-flow-new.tsx` connect step: use `getDomainConfig(selectedDomain).connectors` to show "Recommended for [domain]" and "Recommended" badge on matching options |
+| First Work modules per domain | Already defined in workspace-config workNavigation; ensure post-onboarding lands on domain default path (e.g. /work/dashboard or /work/revenue) |
+| Getting Started checklist → hydrated view | Loader phase / hydration: ensure first load fetches domain-relevant data and shows non-empty dashboard |
 
 ---
 
-## Commands to Run
+## 6. User journey alignment (USER_JOURNEY_COPILOT)
 
-```bash
-# 1. Setup packages/ui
-mkdir -p packages/ui && cd packages/ui
-pnpm init
+**Doc:** Each department journey specifies entry, first value, loop, governance. Implementation = modules that exist for each step.
 
-# 2. Copy components
-cp -r ../../apps/business-operations-design/src/components/ui/* ./components/ui/
-cp -r ../../apps/business-operations-design/src/components/landing/* ./components/landing/
-
-# 3. Install dependencies
-pnpm add framer-motion lucide-react clsx tailwind-merge
-
-# 4. Update imports in migrated files
-# Replace: "@/components/ui/" → "@integratewise/ui/components/ui/"
-# Replace: "figma:" → proper asset imports
-
-# 5. Build packages/ui
-pnpm build
-
-# 6. Update apps/web to use packages
-# Add to apps/web/package.json:
-# "@integratewise/ui": "workspace:*"
-
-# 7. Test
-pnpm dev
-```
+| Department | Key implementation pieces |
+|------------|---------------------------|
+| REVOPS | Dashboard (✅), Pipeline/Forecast views (✅), Pending review (✅ when added), audit (link from Work) |
+| CUSTOMER_SUCCESS | Health, accounts, tasks (✅), CS approval queue (reuse approval view for CS domain) |
+| SALES | Pipeline, deals (✅), deal drill-down with AI next steps, approval for outreach |
+| MARKETING | Campaigns, attribution (✅), approval queue for budget/channel |
+| PRODUCT_ENGINEERING | Roadmap, bugs, sprints (✅), Incident Queue (✅ when added), governance for reprioritization |
+| FINANCE | Dashboard, Invoice Approvals (✅), approval for budget/terms, audit |
+| Others | Fallback modules + first real module per roadmap §1 |
 
 ---
 
-## Success Criteria
+## 7. L2 Cognitive Layer (read/write over spine)
 
-- [ ] Single Next.js app runs all features
-- [ ] No Vite dependencies remain
-- [ ] All 15 L1 modules functional
-- [ ] All 14 L2 components accessible
-- [ ] L0 onboarding 4-stage flow works
-- [ ] Landing page matches design
-- [ ] RBAC enforces permissions
-- [ ] Multi-tenant isolation verified
-- [ ] All platforms (web/desktop/mobile) build
-- [ ] CI/CD pipeline passes
+**Contract:** One interface for all views — Read: “Given user + domain + view, what to show?” Write: “Given event or decision, update context, insights, audit.”
+
+| Item | Status | Location |
+|------|--------|----------|
+| L2 client API | ✅ | `apps/web/src/lib/l2-client.ts` — getInsights, getRecommendations, listDecisions, decideOnRecommendation, getEntities, getContextFor, recordEvent |
+| L2 stub backend | ✅ | `services/l2/src/index.ts` — GET /api/v1/l2/insights, /recommendations, POST .../decision, /events; gateway route /api/v1/l2 → L2 |
+| useL2 hooks | ✅ | `apps/web/src/hooks/use-l2.ts` — useL2Insights, useL2Recommendations, useL2Decisions, useL2Decide |
+| REVOPS Pending review | ✅ | Uses L2 recommendations + decideOnRecommendation; fallback to mock when empty |
+| REVOPS Decision log | ✅ | New module `decision-log-view.tsx`, nav “Decision log”, listDecisions(REVOPS, "decision-log") |
+| PRODUCT_ENGINEERING Incident Queue | ✅ | useL2Insights; “AI Insights” sidebar when insights.length > 0 |
+| Other primary Work views | ✅ | BIZOPS ops-command-center, SERVICE sla-dashboard, PROCUREMENT renewals, STUDENT_TEACHER at-risk, FINANCE invoice-approvals — minimal useL2Insights + useL2Recommendations (wired, render when backend returns data) |
+
+**Next (backend):** Persist recommendations + decisions in REVOPS; materialize insights for one more domain (e.g. SERVICE SLA risks). Flow A/B/C → recordEvent → L2.
+
+---
+
+## Status summary
+
+- **Done:** Finance Invoice Approvals; REVOPS dashboard + revops-views; fallback domain wiring; 12 domain first modules wired.
+- **Done this pass:** L2 client + stub Worker + gateway route; useL2 hooks; pending-review + decision-log + incident-queue L2-wired; all primary Work views thin L2 adapter.
+- **Next:** L2 backend persistence (recommendations, decisions, insights); audit log in Work; Flow A/B/C → L2 events.
+- **Backlog:** Full Flow A/B/C; connector health UI.

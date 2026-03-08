@@ -2,8 +2,7 @@ import { useRef, useLayoutEffect, useState } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Check, ArrowRight } from 'lucide-react';
-import { Link } from 'react-router-dom';
-import { APP_SIGNUP_URL } from '@/lib/app-urls';
+import { getSignupUrl } from '@/lib/app-urls';
 import { Button } from '@/components/ui/button';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -289,7 +288,7 @@ const UseCaseSection = ({ className = '' }: UseCaseSectionProps) => {
                   ))}
                 </ul>
 
-                <a href={APP_SIGNUP_URL} className="inline-block mt-6">
+                <a href={getSignupUrl(selected.id)} className="inline-block mt-6">
                   <Button className="bg-iw-accent text-iw-bg hover:bg-iw-accent/90">
                     Get started
                     <ArrowRight className="w-4 h-4 ml-2" />

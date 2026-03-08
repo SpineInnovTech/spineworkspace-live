@@ -2,6 +2,29 @@
 
 See `CLAUDE.md` for architecture overview, codebase structure, and quick start commands.
 
+## Engineering copilot (view model & next phase)
+
+**Read and follow `docs/ENGINEERING_COPILOT.md`** — single source of truth for invariants, **next-phase priorities**, and how to respond.
+
+**Current phase:** Turning the cognitive OS into **working, data-backed Work experiences**. All invariants below remain.
+
+**Two rule layers:** (1) View model & wiring (workspace, onboarding, AppShell) — invariants and nav checklist; **code first, docs as side effect**. (2) **Execution** (`.cursor/rules/execution-flows-and-modules.mdc`) — connectors, domain Work modules, doc ingestion, AI/cognitive, govern; imperative, code-focused guidance when editing those paths. Prefer **code-first prompts**: open the implementation file (e.g. connector, domain view), then ask for the task; use the spec as backdrop, not the main target.
+
+**User journey copilot:** For **department journeys** (onboarding → first value → ongoing loop → governance), follow `docs/USER_JOURNEY_COPILOT.md`. Rule: `.cursor/rules/user-journey-copilot.mdc` (onboarding, domains). Anchor every journey in: View (Personal/Work), Domain, Flows (A/B/C), and Think/Govern/Act/Audit.
+
+**Invariants (must remain):**
+- **Two views only:** Personal (`getPersonalNavigation()`, `contentDomain = "PERSONAL"`) and Work (domain from L0 + `?domain=`; `getWorkNavigation(domain)`; `ContentRouter(domain, moduleId)`; `moduleId` = last path segment).
+- **Nav → content:** Every nav item: `id`, path `/personal/{id}` or `/work/{id}`. `DOMAIN_CONTENT_MAP[domain][moduleId]` must exist (loader from role-domain `modules.ts`).
+- **Per-domain rule:** Work modules = domain-specific or explicit fallback; status in `DESIGN_SOURCES_INTEGRATION.md` §3.
+- **Nav checklist (Work):** (1) `workspace-config.ts`, (2) role-domain `modules.ts`, (3) `content-router.tsx` DOMAIN_CONTENT_MAP, (4) update DESIGN_SOURCES_INTEGRATION.md if status changes.
+
+**Next-phase priorities (execute in order of impact):**
+1. **Upgrade fallback domains** — First 1–2 real modules per fallback domain (e.g., Incident Queue, Invoice Approvals); wire via checklist; update design doc.
+2. **Flagship Work experience** — REVOPS or CUSTOMER_SUCCESS end-to-end with real data (Flow A/B/C); one full AI recommendation → review → action flow with audit.
+3. **Real flows** — One CRM/ERP path (auth→sync→spine→Work) + health UI; one doc type (e.g., PDF) ingest→extract→Knowledge/analytics; AI summaries/signals → spine → Work.
+4. **Governance UI** — Approval queues, Pending/Approved/Rejected, role/domain routing, audit log view.
+5. **Onboarding drives Work** — Who/Why + domain → initial domain, recommended connectors, first Work modules; Getting Started → hydrated Work view.
+
 ## Cursor Cloud specific instructions
 
 ### Monorepo overview

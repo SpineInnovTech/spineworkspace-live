@@ -1,0 +1,10 @@
+name = "integratewise-l2"
+main = "src/index.ts"
+compatibility_date = "2024-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+[env.staging]
+name = "integratewise-l2-staging"
+
+[env.production]
+name = "integratewise-l2"

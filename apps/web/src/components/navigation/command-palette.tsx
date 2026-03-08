@@ -80,14 +80,26 @@ export function CommandPalette({ isOpen, onClose, onNavigate, onDeepDive }: Comm
     { id: "new-task", label: "Create Task", description: "Add a new task", icon: Plus, category: "Quick Actions", action: () => nav("Tasks") },
     { id: "view-intelligence", label: "Open Intelligence", description: "View AI insights", icon: Sparkles, category: "Quick Actions", action: () => onClose() },
 
-    // Deep Dives
-    { id: "dd-cs", label: "Deep Dive: Account Success", description: "Full CS workspace with entity deep views", icon: Building2, category: "Deep Dives", action: () => deepDive("account-success") },
+    // Deep Dives (aligned with landing use cases)
+    { id: "dd-revops", label: "Deep Dive: Revenue Operations", description: "Revenue intelligence workspace", icon: BarChart3, category: "Deep Dives", action: () => deepDive("revops") },
+    { id: "dd-cs", label: "Deep Dive: Customer Success", description: "Full CS workspace with entity deep views", icon: Building2, category: "Deep Dives", action: () => deepDive("account-success") },
+    { id: "dd-sales", label: "Deep Dive: Sales", description: "Sales execution hub", icon: Target, category: "Deep Dives", action: () => deepDive("salesops") },
+    { id: "dd-marketing", label: "Deep Dive: Marketing", description: "Campaigns, attribution, content", icon: Megaphone, category: "Deep Dives", action: () => deepDive("marketing") },
+    { id: "dd-product", label: "Deep Dive: Product", description: "Roadmap, features, sprints", icon: GitBranch, category: "Deep Dives", action: () => deepDive("product") },
+    { id: "dd-bizops", label: "Deep Dive: Business Operations", description: "Projects, workflows, analytics", icon: RefreshCw, category: "Deep Dives", action: () => deepDive("bizops") },
+    { id: "dd-finance", label: "Deep Dive: Finance", description: "Revenue, expenses, forecasting", icon: CreditCard, category: "Deep Dives", action: () => deepDive("finance") },
     { id: "dd-personal", label: "Deep Dive: Personal", description: "Individual productivity hub", icon: User, category: "Deep Dives", action: () => deepDive("personal") },
-    { id: "dd-revops", label: "Deep Dive: RevOps", description: "Revenue intelligence workspace", icon: BarChart3, category: "Deep Dives", action: () => deepDive("revops") },
-    { id: "dd-salesops", label: "Deep Dive: SalesOps", description: "Sales execution hub", icon: Target, category: "Deep Dives", action: () => deepDive("salesops") },
+
+    // Account Success (CS-specific)
+    { id: "account-health", label: "Account Health", description: "Health metrics with confidence & sources", icon: Activity, category: "Account Success", action: () => nav("Account Health") },
+    { id: "account-team", label: "Account Team", description: "Internal & client team with engagement", icon: Users, category: "Account Success", action: () => nav("Account Team") },
+    { id: "tasks-actions", label: "Tasks & Actions", description: "Card-based tasks with status filters", icon: CheckSquare, category: "Account Success", action: () => nav("Tasks & Actions") },
 
     // Core Modules
     { id: "home", label: "Home Dashboard", icon: Home, category: "Core Modules", action: () => nav("Home") },
+    { id: "hub-home", label: "Hub Home", description: "Unified workspace home (goals, activity, AI insight)", icon: Home, category: "Core Modules", action: () => nav("Hub Home") },
+    { id: "hub-today", label: "Today", description: "Execution layer for today (priority cards, AI insight)", icon: Calendar, category: "Core Modules", action: () => nav("Today") },
+    { id: "knowledge-hub", label: "Knowledge Hub", description: "Centralized knowledge from all sources", icon: FileText, category: "Core Modules", action: () => nav("Knowledge Hub") },
     { id: "accounts", label: "Accounts", description: "Customer & revenue accounts", icon: Building2, category: "Core Modules", action: () => nav("Accounts") },
     { id: "contacts", label: "Contacts", description: "People & stakeholders", icon: Users, category: "Core Modules", action: () => nav("Contacts") },
     { id: "tasks", label: "Tasks", description: "Task management", icon: CheckSquare, category: "Core Modules", action: () => nav("Tasks") },

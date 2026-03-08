@@ -33,6 +33,9 @@ import { StakeholderOutcomesView } from "./views/stakeholder-outcomes-view";
 import { EngagementLogView } from "./views/engagement-log-view";
 import { SuccessPlansView } from "./views/success-plans-view";
 import { TaskManagerView } from "./views/task-manager-view";
+import { AccountHealthView } from "./views/account-health-view";
+import { AccountTeamView } from "./views/account-team-view";
+import { TasksCardsView } from "./views/tasks-cards-view";
 import { InsightsView } from "./views/insights-view";
 import { ProductClientView } from "./views/product-client-view";
 import { CompanyGrowthView } from "./views/company-growth-view";
@@ -52,6 +55,7 @@ const navItems: NavItem[] = [
   // Core
   { id: "account-master", label: "Account Master", icon: <HeartPulse className="w-4 h-4" />, badge: "8", section: "Core" },
   { id: "people-team", label: "People & Team", icon: <Users className="w-4 h-4" />, section: "Core" },
+  { id: "account-team", label: "Account Team", icon: <Users className="w-4 h-4" />, section: "Core" },
   // Strategy
   { id: "business-context", label: "Business Context", icon: <Briefcase className="w-4 h-4" />, section: "Strategy" },
   { id: "strategic-objectives", label: "Objectives", icon: <Target className="w-4 h-4" />, section: "Strategy", badge: "5" },
@@ -62,9 +66,11 @@ const navItems: NavItem[] = [
   { id: "value-streams", label: "Value Streams", icon: <Zap className="w-4 h-4" />, section: "Capabilities" },
   { id: "api-portfolio", label: "API Portfolio", icon: <Wifi className="w-4 h-4" />, section: "Capabilities", badge: "7" },
   // Operations
+  { id: "account-health", label: "Account Health", icon: <HeartPulse className="w-4 h-4" />, section: "Executive" },
   { id: "platform-health", label: "Health Metrics", icon: <Activity className="w-4 h-4" />, section: "Operations" },
   { id: "initiatives", label: "Initiatives", icon: <Rocket className="w-4 h-4" />, section: "Operations" },
-  { id: "tasks", label: "Tasks", icon: <CheckSquare className="w-4 h-4" />, section: "Operations", badge: "3" },
+  { id: "tasks", label: "Task Manager", icon: <CheckSquare className="w-4 h-4" />, section: "Operations", badge: "3" },
+  { id: "tasks-cards", label: "Tasks & Actions", icon: <CheckSquare className="w-4 h-4" />, section: "Operations", badge: "7" },
   // Risk & Insights
   { id: "risk-register", label: "Risk Register", icon: <ShieldAlert className="w-4 h-4" />, section: "Risk & Insights", badge: "2" },
   { id: "risk-matrix", label: "Risk Matrix", icon: <Activity className="w-4 h-4" />, section: "Risk & Insights" },
@@ -107,6 +113,7 @@ export function AccountSuccessShell({ onSwitchDomain }: AccountSuccessShellProps
       case "dashboard": return <AccountSuccessDashboard />;
       case "account-master": return <AccountMasterView />;
       case "people-team": return <PeopleTeamView />;
+      case "account-team": return <AccountTeamView />;
       case "business-context": return <BusinessContextView />;
       case "strategic-objectives": return <StrategicObjectivesView />;
       case "stakeholder-outcomes": return <StakeholderOutcomesView />;
@@ -114,9 +121,11 @@ export function AccountSuccessShell({ onSwitchDomain }: AccountSuccessShellProps
       case "capabilities": return <CapabilitiesView />;
       case "value-streams": return <ValueStreamsView />;
       case "api-portfolio": return <ApiPortfolioView />;
+      case "account-health": return <AccountHealthView />;
       case "platform-health": return <PlatformHealthView />;
       case "initiatives": return <InitiativesView />;
       case "tasks": return <TaskManagerView />;
+      case "tasks-cards": return <TasksCardsView />;
       case "risk-register": return <RiskRegisterView />;
       case "engagement-log": return <EngagementLogView />;
       case "insights": return <InsightsView />;
@@ -142,6 +151,7 @@ export function AccountSuccessShell({ onSwitchDomain }: AccountSuccessShellProps
     dashboard: "Home",
     "account-master": "Account Master",
     "people-team": "People & Team",
+    "account-team": "Account Team",
     "business-context": "Business Context",
     "strategic-objectives": "Strategic Objectives",
     "stakeholder-outcomes": "Stakeholder Outcomes",
@@ -149,9 +159,11 @@ export function AccountSuccessShell({ onSwitchDomain }: AccountSuccessShellProps
     capabilities: "MuleSoft Capabilities",
     "value-streams": "Value Streams",
     "api-portfolio": "API Portfolio",
+    "account-health": "Account Health",
     "platform-health": "Platform Health Metrics",
     initiatives: "Initiatives",
     tasks: "Task Manager",
+    "tasks-cards": "Tasks & Actions",
     "risk-register": "Risk Register",
     "engagement-log": "Engagement Log",
     insights: "Generated Insights",
@@ -254,6 +266,7 @@ function CSMCommandPalette({ onClose, onNavigate }: { onClose: () => void; onNav
     { id: "dashboard", label: "Home Dashboard", icon: "🏠", category: "Core" },
     { id: "account-master", label: "Account Master", icon: "💚", category: "Core" },
     { id: "people-team", label: "People & Team", icon: "👥", category: "Core" },
+    { id: "account-team", label: "Account Team", icon: "👤", category: "Core" },
     { id: "business-context", label: "Business Context", icon: "🏢", category: "Strategy" },
     { id: "strategic-objectives", label: "Strategic Objectives", icon: "🎯", category: "Strategy" },
     { id: "stakeholder-outcomes", label: "Stakeholder Outcomes", icon: "👤", category: "Strategy" },
@@ -261,9 +274,11 @@ function CSMCommandPalette({ onClose, onNavigate }: { onClose: () => void; onNav
     { id: "capabilities", label: "MuleSoft Capabilities", icon: "🔧", category: "Capabilities" },
     { id: "value-streams", label: "Value Streams", icon: "⚡", category: "Capabilities" },
     { id: "api-portfolio", label: "API Portfolio", icon: "📡", category: "Capabilities" },
+    { id: "account-health", label: "Account Health", icon: "💚", category: "Executive" },
     { id: "platform-health", label: "Platform Health Metrics", icon: "📊", category: "Operations" },
     { id: "initiatives", label: "Initiatives", icon: "🚀", category: "Operations" },
     { id: "tasks", label: "Task Manager", icon: "✅", category: "Operations" },
+    { id: "tasks-cards", label: "Tasks & Actions", icon: "📋", category: "Operations" },
     { id: "risk-register", label: "Risk Register", icon: "🛡️", category: "Risk & Insights" },
     { id: "engagement-log", label: "Engagement Log", icon: "💬", category: "Risk & Insights" },
     { id: "insights", label: "Generated Insights", icon: "💡", category: "Risk & Insights" },

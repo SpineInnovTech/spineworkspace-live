@@ -70,23 +70,36 @@ class ErrorBoundary extends React.Component<
     if (this.state.hasError) {
       return (
         <div className="min-h-screen bg-[#0C1222] text-white flex items-center justify-center p-6">
-          <div className="max-w-md text-center space-y-4">
+          <div className="max-w-md text-center space-y-5">
             <div className="text-6xl">⚠️</div>
             <h1 className="text-2xl font-bold">Something went wrong</h1>
             <p className="text-sm text-gray-400">
-              Please refresh the page to try again.
+              An unexpected error occurred. You can try again or return to the dashboard.
             </p>
             {this.state.error && (
-              <pre className="text-xs text-left bg-black/30 p-3 rounded overflow-auto max-h-32">
-                {this.state.error.message}
-              </pre>
+              <details className="text-left">
+                <summary className="text-xs text-slate-500 cursor-pointer hover:text-slate-400">
+                  Show error details
+                </summary>
+                <pre className="mt-2 text-xs bg-black/30 p-3 rounded overflow-auto max-h-32 text-slate-300">
+                  {this.state.error.message}
+                </pre>
+              </details>
             )}
-            <button
-              onClick={() => window.location.reload()}
-              className="px-4 py-2 bg-[#059669] text-white rounded-lg hover:opacity-90 min-h-[44px]"
-            >
-              Refresh Page
-            </button>
+            <div className="flex flex-col sm:flex-row gap-3 justify-center">
+              <button
+                onClick={() => window.location.reload()}
+                className="px-4 py-2.5 bg-[#059669] text-white rounded-lg hover:opacity-90 min-h-[44px] font-medium"
+              >
+                Try Again
+              </button>
+              <button
+                onClick={() => { window.location.href = "/app/work/dashboard"; }}
+                className="px-4 py-2.5 bg-white/10 text-white rounded-lg hover:bg-white/15 min-h-[44px] font-medium border border-white/20"
+              >
+                Go to Dashboard
+              </button>
+            </div>
           </div>
         </div>
       );
@@ -104,6 +117,7 @@ function WorkspaceApp() {
   const location = useLocation();
   const [searchParams] = useSearchParams();
   const initialStage: WorkspaceStage = searchParams.get("signup") === "1" ? "signup" : "login";
+  const domainFromUrl = searchParams.get("domain");
   const [stage, setStage] = useState<WorkspaceStage>(initialStage);
   const [loginLoading, setLoginLoading] = useState(false);
   const [signUpLoading, setSignUpLoading] = useState(false);
@@ -114,6 +128,7 @@ function WorkspaceApp() {
   const [domain, setDomain] = useState<Domain>("CUSTOMER_SUCCESS");
   const [userRole, setUserRole] = useState<string>("CUSTOMER_SUCCESS");
   const [workspacePreference, setWorkspacePreference] = useState<"WORK" | "PERSONAL" | "BOTH">("BOTH");
+  const [department, setDepartment] = useState<string | undefined>();
   const [connectors, setConnectors] = useState<{
     crm?: string;
     task?: string;
@@ -175,6 +190,7 @@ function WorkspaceApp() {
       setDomain(restoredDomain);
       setUserRole(source?.userRole || source?.domain || "CUSTOMER_SUCCESS");
       setWorkspacePreference(source?.workspacePreference || "BOTH");
+      setDepartment(source?.department);
       setConnectors(source?.connectors || {});
       const ctxMap: Record<string, string> = {
         CUSTOMER_SUCCESS: "CTX_CS", SALES: "CTX_SALES", REVOPS: "CTX_REVOPS",
@@ -258,6 +274,7 @@ function WorkspaceApp() {
       setDomain(data.domain);
       setUserRole(data.role || data.domain);
       setWorkspacePreference(data.workspacePreference || "BOTH");
+      setDepartment(data.department);
       setConnectors(data.connectors);
 
       // Initialize Spine with selected domain + connectors
@@ -288,6 +305,7 @@ function WorkspaceApp() {
         userName: data.userName || "User",
         userRole: data.role || data.domain,
         workspacePreference: data.workspacePreference || "BOTH",
+        department: data.department,
         connectors: data.connectors,
       };
       await auth.updateUser(payload);
@@ -367,6 +385,7 @@ function WorkspaceApp() {
           onComplete={handleOnboardingComplete}
           initialUserName={userName !== "User" ? userName : undefined}
           initialEmail={auth.user?.email}
+          initialDomain={domainFromUrl as Domain | undefined}
         />
       );
     case "loading":
@@ -388,6 +407,7 @@ function WorkspaceApp() {
             initialContext={{
               domain,
               role: userRole,
+              department,
               userName,
               connectedApps: Object.values(connectors).filter(Boolean) as string[],
               tenantId: "t1",
@@ -396,6 +416,7 @@ function WorkspaceApp() {
             <WorkspaceShellNew
               domain={domain}
               userName={userName}
+              department={department}
               initialView={workspacePreference === "PERSONAL" ? "PERSONAL" : "WORK"}
               initialPath={initialPath}
               onLogout={handleLogout}

@@ -8,4 +8,6 @@
 // ─── Core RevOps Views ──────────────────────────────────────────────────────
 export const dashboard = () => import("../../../domains/revops/dashboard");
 export const revopsViews = () => import("../../../domains/revops/revops-views");
+export const pendingReview = () => import("../../../domains/revops/pending-review-view");
+export const decisionLog = () => import("../../../domains/revops/decision-log-view");
 export const shell = () => import("../../../domains/revops/shell");
