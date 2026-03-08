@@ -842,7 +842,7 @@ const AUTH_URLS: Record<string, (clientId: string, redirectUri: string, state: s
  */
 app.get('/v1/connectors/:provider/authorize', async (c) => {
   const provider = c.req.param('provider');
-  const origin = c.req.query('origin') || c.req.header('X-Origin') || 'https://app.integratewise.ai';
+  const origin = c.req.query('origin') || c.req.header('X-Origin') || 'https://integratewise.ai';
 
   const buildUrl = AUTH_URLS[provider];
   if (!buildUrl) {
@@ -880,7 +880,7 @@ app.get('/v1/connectors/:provider/callback', async (c) => {
   const code = c.req.query('code');
   const state = c.req.query('state');
   const error = c.req.query('error');
-  const origin = c.req.header('X-Origin') || 'https://app.integratewise.ai';
+  const origin = c.req.header('X-Origin') || 'https://integratewise.ai';
 
   // Error from provider
   if (error) {
