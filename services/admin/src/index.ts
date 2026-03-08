@@ -26,8 +26,14 @@ const app = new Hono<{ Bindings: Bindings; Variables: Variables }>()
 // CORS middleware
 app.use('*', cors())
 
-// Admin auth middleware
+// Admin auth middleware (skips public endpoints)
 app.use('/v1/*', async (c, next) => {
+  const path = new URL(c.req.url).pathname
+  if (c.req.method === 'POST' && (path === '/v1/newsletter/subscribe' || path === '/v1/contact-submissions')) {
+    await next()
+    return
+  }
+
   const apiKey = c.req.header('x-admin-api-key')
   const authHeader = c.req.header('authorization')
   const adminToken = authHeader?.replace('Bearer ', '')
@@ -155,8 +161,8 @@ app.get('/health', async (c) => {
  */
 app.get('/v1/tenants', async (c) => {
   const sql = neon(c.env.DATABASE_URL)
-  const limit = parseInt(c.req.query('limit') || '50')
-  const offset = parseInt(c.req.query('offset') || '0')
+  const limit = Math.min(Math.max(1, parseInt(c.req.query('limit') || '50', 10)), 200)
+  const offset = Math.max(0, parseInt(c.req.query('offset') || '0', 10))
   const status = c.req.query('status')
   const plan = c.req.query('plan')
   const search = c.req.query('search')
@@ -366,6 +372,17 @@ app.post('/v1/tenants', async (c) => {
   }
 })
 
+const SAFE_TENANT_COLUMNS: Record<string, string> = {
+  name: 'name',
+  slug: 'slug',
+  plan: 'plan',
+  status: 'status',
+  settings: 'settings',
+  metadata: 'metadata',
+  data_region: 'data_region',
+  demo_mode: 'demo_mode'
+}
+
 /**
  * PATCH /v1/tenants/:tenantId
  * Update tenant details
@@ -375,13 +392,13 @@ app.patch('/v1/tenants/:tenantId', async (c) => {
   const tenantId = c.req.param('tenantId')
   const body = await c.req.json()
 
-  const allowedFields = ['name', 'slug', 'plan', 'status', 'settings', 'metadata', 'data_region', 'demo_mode']
   const updates: string[] = []
   const values: any[] = []
 
   for (const [key, value] of Object.entries(body)) {
-    if (allowedFields.includes(key)) {
-      updates.push(`${key} = $${values.length + 1}`)
+    const column = SAFE_TENANT_COLUMNS[key]
+    if (column) {
+      updates.push(`${column} = $${values.length + 1}`)
       values.push(key === 'settings' || key === 'metadata' ? JSON.stringify(value) : value)
     }
   }
@@ -419,11 +436,19 @@ app.delete('/v1/tenants/:tenantId', async (c) => {
 
   try {
     if (hardDelete) {
-      // Hard delete - remove all data (dangerous!)
-      await sql`DELETE FROM tenant_users WHERE tenant_id = ${tenantId}`
-      await sql`DELETE FROM workspaces WHERE tenant_id = ${tenantId}`
-      await sql`DELETE FROM subscriptions WHERE tenant_id = ${tenantId}`
-      await sql`DELETE FROM tenants WHERE id = ${tenantId}`
+      // Hard delete - remove all data in a transaction (dangerous!)
+      await sql`BEGIN`
+      try {
+        await sql`DELETE FROM connectors WHERE tenant_id = ${tenantId}`
+        await sql`DELETE FROM tenant_users WHERE tenant_id = ${tenantId}`
+        await sql`DELETE FROM workspaces WHERE tenant_id = ${tenantId}`
+        await sql`DELETE FROM subscriptions WHERE tenant_id = ${tenantId}`
+        await sql`DELETE FROM tenants WHERE id = ${tenantId}`
+        await sql`COMMIT`
+      } catch (err) {
+        await sql`ROLLBACK`
+        throw err
+      }
 
       return c.json({ success: true, deleted: true })
     } else {
@@ -669,7 +694,7 @@ app.post('/v1/newsletter/subscribe', async (c) => {
     await sql`
       INSERT INTO newsletter_subscribers (id, email, subscribed_at, source, status)
       VALUES (${id}, ${email.toLowerCase().trim()}, ${new Date().toISOString()}, 'website', 'active')
-      ON CONFLICT(email) DO UPDATE SET status = 'active', subscribed_at = datetime('now')
+      ON CONFLICT(email) DO UPDATE SET status = 'active', subscribed_at = NOW()
     `
     return c.json({ success: true, message: 'Subscribed successfully' }, 201)
   } catch (err: any) {
@@ -684,8 +709,8 @@ app.post('/v1/newsletter/subscribe', async (c) => {
  */
 app.get('/v1/newsletter/subscribers', async (c) => {
   const sql = neon(c.env.DATABASE_URL)
-  const limit = parseInt(c.req.query('limit') || '100')
-  const offset = parseInt(c.req.query('offset') || '0')
+  const limit = Math.min(Math.max(1, parseInt(c.req.query('limit') || '100', 10)), 200)
+  const offset = Math.max(0, parseInt(c.req.query('offset') || '0', 10))
   const status = c.req.query('status')
 
   try {
@@ -755,8 +780,8 @@ app.post('/v1/contact-submissions', async (c) => {
  */
 app.get('/v1/contact-submissions', async (c) => {
   const sql = neon(c.env.DATABASE_URL)
-  const limit = parseInt(c.req.query('limit') || '100')
-  const offset = parseInt(c.req.query('offset') || '0')
+  const limit = Math.min(Math.max(1, parseInt(c.req.query('limit') || '100', 10)), 200)
+  const offset = Math.max(0, parseInt(c.req.query('offset') || '0', 10))
   const status = c.req.query('status')
 
   try {
@@ -832,8 +857,8 @@ app.post('/v1/support-tickets', async (c) => {
  */
 app.get('/v1/support-tickets', async (c) => {
   const sql = neon(c.env.DATABASE_URL)
-  const limit = parseInt(c.req.query('limit') || '50')
-  const offset = parseInt(c.req.query('offset') || '0')
+  const limit = Math.min(Math.max(1, parseInt(c.req.query('limit') || '50', 10)), 200)
+  const offset = Math.max(0, parseInt(c.req.query('offset') || '0', 10))
   const status = c.req.query('status')
   const tenantId = c.req.query('tenant_id')
 
@@ -984,7 +1009,7 @@ app.get('/v1/system/stats', async (c) => {
  */
 app.get('/v1/system/audit-log', async (c) => {
   const sql = neon(c.env.DATABASE_URL)
-  const limit = parseInt(c.req.query('limit') || '100')
+  const limit = Math.min(Math.max(1, parseInt(c.req.query('limit') || '100', 10)), 200)
   const tenantId = c.req.query('tenant_id')
   const action = c.req.query('action')
 

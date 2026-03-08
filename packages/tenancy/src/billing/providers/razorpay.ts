@@ -14,12 +14,10 @@ import {
 } from "../types";
 
 export class RazorPayBillingProvider extends BaseBillingProvider {
-    private client: any; // Razorpay SDK instance
+    private client: InstanceType<typeof Razorpay>;
 
     constructor(config: BillingProviderConfig) {
         super(config);
-        // Initialize Razorpay client
-        // @ts-ignore - Dynamic import or assuming installed
         this.client = new Razorpay({
             key_id: config.apiKey,
             key_secret: config.apiSecret,
@@ -61,12 +59,9 @@ export class RazorPayBillingProvider extends BaseBillingProvider {
         return this.mapToBillingCustomer(response);
     }
 
-    async deleteCustomer(id: string): Promise<boolean> {
-        // Razorpay doesn't strictly support "deleting" a customer via API in the same way 
-        // as Stripe (often just archived/blocked on dashboard), but we can simulate success 
-        // or log a warning.
+    async deleteCustomer(_id: string): Promise<boolean> {
         console.warn("Razorpay does not support customer deletion via API");
-        return true;
+        return false;
     }
 
     private mapToBillingCustomer(data: any): BillingCustomer {

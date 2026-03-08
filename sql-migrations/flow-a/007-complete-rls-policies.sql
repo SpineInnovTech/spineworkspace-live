@@ -51,36 +51,52 @@ CREATE POLICY "Users can view org memberships"
     SELECT org_id FROM public.organization_members WHERE user_id = auth.uid()
   ));
 
--- Clients RLS - workspace-based access
+-- Clients RLS - workspace-based access with tenant isolation
 CREATE POLICY "Users can view workspace clients"
   ON clients FOR SELECT
-  USING (TRUE);
+  USING (
+    workspace_id IN (
+      SELECT id FROM workspaces WHERE owner_id = auth.uid()
+    )
+  );
 
 CREATE POLICY "Users can insert clients"
   ON clients FOR INSERT
-  WITH CHECK (TRUE);
+  WITH CHECK (
+    workspace_id IN (
+      SELECT id FROM workspaces WHERE owner_id = auth.uid()
+    )
+  );
 
 CREATE POLICY "Users can update clients"
   ON clients FOR UPDATE
-  USING (TRUE);
+  USING (
+    workspace_id IN (
+      SELECT id FROM workspaces WHERE owner_id = auth.uid()
+    )
+  );
 
--- Tasks RLS - user-based access
+-- Tasks RLS - user-based access (owner or assignee only)
 CREATE POLICY "Users can view their tasks"
   ON tasks FOR SELECT
-  USING (owner_id = auth.uid() OR assignee_id = auth.uid() OR TRUE);
+  USING (owner_id = auth.uid() OR assignee_id = auth.uid());
 
 CREATE POLICY "Users can insert tasks"
   ON tasks FOR INSERT
-  WITH CHECK (TRUE);
+  WITH CHECK (owner_id = auth.uid());
 
 CREATE POLICY "Users can update tasks"
   ON tasks FOR UPDATE
-  USING (TRUE);
+  USING (owner_id = auth.uid() OR assignee_id = auth.uid());
 
--- Daily insights RLS
+-- Daily insights RLS - scoped to user's workspace
 CREATE POLICY "Users can view insights"
   ON daily_insights FOR SELECT
-  USING (TRUE);
+  USING (
+    workspace_id IN (
+      SELECT id FROM workspaces WHERE owner_id = auth.uid()
+    )
+  );
 
 -- Indexes for performance
 CREATE INDEX IF NOT EXISTS idx_clients_status ON clients(status);
@@ -94,4 +110,3 @@ CREATE INDEX IF NOT EXISTS idx_org_members_org ON public.organization_members(or
 -- Grant permissions
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.organizations TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.organization_members TO authenticated;
-GRANT SELECT ON public.organizations TO anon;

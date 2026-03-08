@@ -15,19 +15,32 @@ import { DEFAULT_ROLES, DEFAULT_PERMISSIONS, ROLE_DESCRIPTIONS } from './types';
 // Supabase Client Helper
 // ============================================================================
 
+const _clientCache = new Map<string, SupabaseClient>();
+
+/**
+ * Create (or return cached) Supabase client.
+ *
+ * `dbUrl` is expected to be a Supabase project URL (e.g.
+ * `https://xyz.supabase.co`). When provided it takes priority over env vars.
+ */
 function createDbClient(dbUrl: string): SupabaseClient {
-  // For Supabase, we need the service role key
-  // The dbUrl is kept for backward compatibility but we use env vars
-  const url = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL!;
+  const url = dbUrl || process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL!;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY!;
-  
-  return createClient(url, key, {
+
+  const cacheKey = `${url}|${key}`;
+  const cached = _clientCache.get(cacheKey);
+  if (cached) return cached;
+
+  const client = createClient(url, key, {
     db: { schema: 'hub' },
     auth: {
       autoRefreshToken: false,
       persistSession: false,
     },
   });
+
+  _clientCache.set(cacheKey, client);
+  return client;
 }
 
 // ============================================================================
@@ -260,17 +273,19 @@ export async function getUserWithRoles(
 
   if (userError || !user) return null;
 
-  // Get user's roles with a join
+  // Get user's roles with a join, filtering to roles that belong to this
+  // tenant or are system-wide (is_system_role = true).
   const { data: roleData, error: rolesError } = await supabase
     .from('user_roles')
     .select(`
       role:roles(*)
     `)
-    .eq('user_id', user_id);
+    .eq('user_id', user_id)
+    .or(`role.tenant_id.eq.${tenant_id},role.is_system_role.eq.true`);
 
   if (rolesError) throw rolesError;
 
-  const roles = (roleData?.map((r: any) => r.role) || []) as Role[];
+  const roles = (roleData?.map((r: any) => r.role).filter(Boolean) || []) as Role[];
 
   // Compute all permissions from all roles
   const permissionSet = new Set<string>();

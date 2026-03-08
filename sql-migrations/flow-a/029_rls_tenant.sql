@@ -16,21 +16,19 @@ DROP POLICY IF EXISTS webhooks_update_all ON public.webhooks;
 DROP POLICY IF EXISTS "Allow all access to webhooks" ON public.webhooks;
 DROP POLICY IF EXISTS p_webhooks_tenant ON public.webhooks;
 
--- Policy: Allow all reads (webhooks are typically not tenant-specific)
--- Adjust if you need tenant isolation
+-- Webhooks are server-ingested; only service role should access them.
+-- Authenticated users should not directly query webhooks.
 CREATE POLICY webhooks_select_policy ON public.webhooks
   FOR SELECT
-  USING (true);
+  USING (false);
 
--- Policy: Allow inserts from API routes (service role bypasses RLS)
 CREATE POLICY webhooks_insert_policy ON public.webhooks
   FOR INSERT
-  WITH CHECK (true);
+  WITH CHECK (false);
 
--- Policy: Allow updates for processing status
 CREATE POLICY webhooks_update_policy ON public.webhooks
   FOR UPDATE
-  USING (true);
+  USING (false);
 
 -- ============================================================================
 -- BRAINSTORM_SESSIONS TABLE RLS
@@ -48,33 +46,27 @@ DROP POLICY IF EXISTS brainstorm_sessions_update_policy ON public.brainstorm_ses
 -- For multi-tenant setups, use tenant_id from app settings
 -- Example: SELECT set_config('app.tenant_id', '<tenant-uuid>', false);
 
--- Policy: Read own tenant's sessions (or all if no tenant context)
+-- Policy: Read own tenant's sessions only
 CREATE POLICY brainstorm_sessions_select_policy ON public.brainstorm_sessions
   FOR SELECT
   USING (
-    CASE 
-      WHEN current_setting('app.tenant_id', true) IS NOT NULL 
-           AND current_setting('app.tenant_id', true) != ''
-      THEN 
-        -- Check if table has tenant_id column
-        CASE 
-          WHEN EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'brainstorm_sessions' AND column_name = 'tenant_id')
-          THEN true  -- Would use: tenant_id = current_setting('app.tenant_id', true)::uuid
-          ELSE true
-        END
-      ELSE true  -- No tenant context, allow all
-    END
+    user_id = auth.uid()
+    OR (
+      current_setting('app.tenant_id', true) IS NOT NULL
+      AND current_setting('app.tenant_id', true) != ''
+      AND tenant_id = current_setting('app.tenant_id', true)::uuid
+    )
   );
 
--- Policy: Insert own tenant's sessions
+-- Policy: Insert — user must own the record
 CREATE POLICY brainstorm_sessions_insert_policy ON public.brainstorm_sessions
   FOR INSERT
-  WITH CHECK (true);
+  WITH CHECK (user_id = auth.uid());
 
--- Policy: Update own tenant's sessions
+-- Policy: Update — user must own the record
 CREATE POLICY brainstorm_sessions_update_policy ON public.brainstorm_sessions
   FOR UPDATE
-  USING (true);
+  USING (user_id = auth.uid());
 
 -- ============================================================================
 -- BRAINSTORM_INSIGHTS TABLE RLS
@@ -88,20 +80,32 @@ DROP POLICY IF EXISTS brainstorm_insights_select_policy ON public.brainstorm_ins
 DROP POLICY IF EXISTS brainstorm_insights_insert_policy ON public.brainstorm_insights;
 DROP POLICY IF EXISTS brainstorm_insights_update_policy ON public.brainstorm_insights;
 
--- Policy: Read all insights (linked to sessions via foreign key)
+-- Policy: Read insights linked to user's sessions
 CREATE POLICY brainstorm_insights_select_policy ON public.brainstorm_insights
   FOR SELECT
-  USING (true);
+  USING (
+    session_id IN (
+      SELECT id FROM public.brainstorm_sessions WHERE user_id = auth.uid()
+    )
+  );
 
--- Policy: Insert insights
+-- Policy: Insert insights for own sessions
 CREATE POLICY brainstorm_insights_insert_policy ON public.brainstorm_insights
   FOR INSERT
-  WITH CHECK (true);
+  WITH CHECK (
+    session_id IN (
+      SELECT id FROM public.brainstorm_sessions WHERE user_id = auth.uid()
+    )
+  );
 
--- Policy: Update insights
+-- Policy: Update insights for own sessions
 CREATE POLICY brainstorm_insights_update_policy ON public.brainstorm_insights
   FOR UPDATE
-  USING (true);
+  USING (
+    session_id IN (
+      SELECT id FROM public.brainstorm_sessions WHERE user_id = auth.uid()
+    )
+  );
 
 -- ============================================================================
 -- DAILY_INSIGHTS TABLE RLS
@@ -114,28 +118,47 @@ ALTER TABLE public.daily_insights ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS daily_insights_select_policy ON public.daily_insights;
 DROP POLICY IF EXISTS daily_insights_insert_policy ON public.daily_insights;
 
--- Policy: Read all daily insights
+-- Policy: Read daily insights scoped to tenant
 CREATE POLICY daily_insights_select_policy ON public.daily_insights
   FOR SELECT
-  USING (true);
+  USING (
+    workspace_id IN (
+      SELECT id FROM workspaces WHERE owner_id = auth.uid()
+    )
+  );
 
--- Policy: Insert daily insights (from cron jobs)
+-- Policy: Insert daily insights (service role only — cron jobs bypass RLS)
 CREATE POLICY daily_insights_insert_policy ON public.daily_insights
   FOR INSERT
-  WITH CHECK (true);
+  WITH CHECK (false);
 
 -- ============================================================================
 -- HELPER FUNCTION: Set Tenant Context
 -- ============================================================================
 
 -- Function to set tenant context for RLS
-CREATE OR REPLACE FUNCTION set_tenant_context(tenant_uuid uuid)
+-- SECURITY: Only callable by service_role. Validates user belongs to tenant.
+CREATE OR REPLACE FUNCTION set_tenant_context(tenant_uuid uuid, p_user_id uuid DEFAULT NULL)
 RETURNS void
 LANGUAGE plpgsql
 SECURITY DEFINER
 AS $$
+DECLARE
+  v_is_member boolean;
 BEGIN
-  PERFORM set_config('app.tenant_id', tenant_uuid::text, false);
+  -- If a user_id is provided, verify they belong to the tenant
+  IF p_user_id IS NOT NULL THEN
+    SELECT EXISTS (
+      SELECT 1 FROM tenant_users
+      WHERE tenant_id = tenant_uuid AND user_id = p_user_id
+    ) INTO v_is_member;
+
+    IF NOT v_is_member THEN
+      RAISE EXCEPTION 'User % is not a member of tenant %', p_user_id, tenant_uuid;
+    END IF;
+  END IF;
+
+  PERFORM set_config('app.tenant_id', tenant_uuid::text, true);
 END;
 $$;
 
@@ -147,8 +170,10 @@ AS $$
   SELECT NULLIF(current_setting('app.tenant_id', true), '')::uuid;
 $$;
 
--- Grant execute permissions
-GRANT EXECUTE ON FUNCTION set_tenant_context TO authenticated;
+-- SECURITY: Only service_role can set tenant context (not authenticated users)
+REVOKE EXECUTE ON FUNCTION set_tenant_context FROM authenticated;
+REVOKE EXECUTE ON FUNCTION set_tenant_context FROM anon;
+REVOKE EXECUTE ON FUNCTION set_tenant_context FROM public;
 GRANT EXECUTE ON FUNCTION get_tenant_context TO authenticated;
 
 -- ============================================================================
@@ -165,5 +190,5 @@ GRANT EXECUTE ON FUNCTION get_tenant_context TO authenticated;
 -- To enforce RLS even for the owner:
 -- ALTER TABLE my_table FORCE ROW LEVEL SECURITY;
 
-COMMENT ON POLICY webhooks_select_policy ON public.webhooks IS 'Allow all users to read webhooks';
-COMMENT ON POLICY brainstorm_sessions_select_policy ON public.brainstorm_sessions IS 'Allow users to read brainstorm sessions (tenant-aware when context set)';
+COMMENT ON POLICY webhooks_select_policy ON public.webhooks IS 'Webhooks are server-only; service_role bypasses RLS';
+COMMENT ON POLICY brainstorm_sessions_select_policy ON public.brainstorm_sessions IS 'Users can only read their own brainstorm sessions or sessions in their tenant';

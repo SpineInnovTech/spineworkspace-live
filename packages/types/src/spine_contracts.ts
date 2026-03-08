@@ -38,7 +38,7 @@ const SpineBaseSchema = z.object({
 })
 
 // Task Schema
-export const TaskSchema = SpineBaseSchema.extend({
+export const SpineTaskSchema = SpineBaseSchema.extend({
   title: z.string().min(1).max(500),
   description: z.string().optional(),
   status: z.enum(["todo", "in_progress", "blocked", "done", "cancelled"]).default("todo"),
@@ -56,10 +56,15 @@ export const TaskSchema = SpineBaseSchema.extend({
     .describe("PII classification"),
 })
 
-export type Task = z.infer<typeof TaskSchema>
+export type SpineTask = z.infer<typeof SpineTaskSchema>
+
+/** @deprecated Use SpineTask instead */
+export type Task = SpineTask
+/** @deprecated Use SpineTaskSchema instead */
+export const TaskSchema = SpineTaskSchema
 
 // Note Schema
-export const NoteSchema = SpineBaseSchema.extend({
+export const SpineNoteSchema = SpineBaseSchema.extend({
   title: z.string().min(1).max(500).optional(),
   content: z.string().min(1),
   tags: z.array(z.string()).default([]),
@@ -75,7 +80,12 @@ export const NoteSchema = SpineBaseSchema.extend({
   data_class: z.enum(["public", "internal", "confidential", "pii"]).default("internal"),
 })
 
-export type Note = z.infer<typeof NoteSchema>
+export type SpineNote = z.infer<typeof SpineNoteSchema>
+
+/** @deprecated Use SpineNote instead */
+export type Note = SpineNote
+/** @deprecated Use SpineNoteSchema instead */
+export const NoteSchema = SpineNoteSchema
 
 // Conversation Schema
 export const ConversationSchema = SpineBaseSchema.extend({
@@ -196,8 +206,8 @@ export const LoaderResultSchema = z.object({
     until: z.string().datetime(),
   }),
   spine: z.object({
-    tasks: z.array(TaskSchema).default([]),
-    notes: z.array(NoteSchema).default([]),
+    tasks: z.array(SpineTaskSchema).default([]),
+    notes: z.array(SpineNoteSchema).default([]),
     conversations: z.array(ConversationSchema).default([]),
     plans: z.array(PlanSchema).default([]),
     integrations: z.array(IntegrationSchema).default([]),
@@ -232,12 +242,12 @@ export const ApprovalSchema = z.object({
 export type Approval = z.infer<typeof ApprovalSchema>
 
 // Validation utilities
-export function validateTask(data: unknown): Task {
-  return TaskSchema.parse(data)
+export function validateTask(data: unknown): SpineTask {
+  return SpineTaskSchema.parse(data)
 }
 
-export function validateNote(data: unknown): Note {
-  return NoteSchema.parse(data)
+export function validateNote(data: unknown): SpineNote {
+  return SpineNoteSchema.parse(data)
 }
 
 export function validateConversation(data: unknown): Conversation {
@@ -262,11 +272,11 @@ export function validateApproval(data: unknown): Approval {
 
 // Safe validation (returns errors instead of throwing)
 export function safeValidateTask(data: unknown) {
-  return TaskSchema.safeParse(data)
+  return SpineTaskSchema.safeParse(data)
 }
 
 export function safeValidateNote(data: unknown) {
-  return NoteSchema.safeParse(data)
+  return SpineNoteSchema.safeParse(data)
 }
 
 export function safeValidateConversation(data: unknown) {

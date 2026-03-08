@@ -70,6 +70,7 @@ import {
   FormInput,
   FilePen,
   HeartPulse,
+  ChevronDown,
 } from "lucide-react";
 import { LogoMark } from "../landing/Logo";
 import { CommandPalette } from "../navigation/command-palette";

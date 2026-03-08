@@ -282,32 +282,10 @@ export default {
     }
 
     // 🟢 MARKETING routes → pass through to origin (Webflow/Vercel)
-    // /, /product, /contact, /signup → handled by your existing CNAME origin
-    if (
-      path === '/' ||
-      path.startsWith('/product') ||
-      path.startsWith('/contact') ||
-      path.startsWith('/signup') ||
-      path.startsWith('/features') ||
-      path.startsWith('/about') ||
-      path.startsWith('/blog') ||
-      path.startsWith('/resources') ||
-      path.startsWith('/use-cases') ||
-      path.startsWith('/architecture') ||
-      path.startsWith('/security') ||
-      path.startsWith('/changelog') ||
-      path.startsWith('/careers') ||
-      path.startsWith('/press') ||
-      path.startsWith('/documentation') ||
-      path.startsWith('/api-reference') ||
-      path.startsWith('/community') ||
-      path.startsWith('/support') ||
-      path.startsWith('/status') ||
-      path.startsWith('/privacy') ||
-      path.startsWith('/terms') ||
-      path.startsWith('/cookies') ||
-      path.startsWith('/dpa')
-    ) {
+    // Inverted: only gateway-handled paths stay; everything else passes through
+    const API_PREFIXES = ['/api/', '/webhooks/', '/admin/', '/stream/', '/health', '/metrics/', '/app', '/oauth/'];
+    const isApiRoute = API_PREFIXES.some(prefix => path.startsWith(prefix));
+    if (!isApiRoute && path !== '/pricing' && path !== '/pricing/') {
       return fetch(request);
     }
 
@@ -341,14 +319,29 @@ export default {
     const currentIpCount = parseInt((await env.RATE_LIMITS.get(ipRateKey)) || '0', 10);
     if (currentIpCount >= 100) {
       logGatewayEvent('rate_limited_ip', { ip });
-      return new Response('Rate limited', { status: 429 });
+      return new Response('Rate limited', {
+        status: 429,
+        headers: { 'Content-Type': 'text/plain', 'Access-Control-Allow-Origin': corsOrigin },
+      });
     }
     await env.RATE_LIMITS.put(ipRateKey, String(currentIpCount + 1), { expirationTtl: 120 });
+
+    // Body size limits (10 MB general, 1 MB webhooks)
+    const contentLength = parseInt(request.headers.get('Content-Length') || '0', 10);
+    if (contentLength > 0) {
+      const MAX_BODY_BYTES = path.startsWith('/webhooks') ? 1 * 1024 * 1024 : 10 * 1024 * 1024;
+      if (contentLength > MAX_BODY_BYTES) {
+        return new Response(JSON.stringify({ error: 'Payload too large' }), {
+          status: 413,
+          headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': corsOrigin },
+        });
+      }
+    }
 
     // Health check
     if (url.pathname === '/health') {
       return new Response(JSON.stringify({ status: 'ok', service: 'gateway', ts: Date.now() }), {
-        headers: { 'Content-Type': 'application/json' }
+        headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': corsOrigin },
       });
     }
 
@@ -360,7 +353,7 @@ export default {
           pipeline_latency: null,
           enabled: false,
         }), {
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': corsOrigin },
         });
       }
 
@@ -374,7 +367,7 @@ export default {
         hitl_pending: hitlPending,
         pipeline_latency: pipelineLatency,
       }), {
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': corsOrigin },
       });
     }
 
@@ -428,7 +421,10 @@ export default {
       const isValid = await verifyWebhook(provider, request.clone(), env);
       if (!isValid) {
         logGatewayEvent('webhook_rejected', { provider, path: url.pathname });
-        return new Response('Unauthorized', { status: 401 });
+        return new Response('Unauthorized', {
+          status: 401,
+          headers: { 'Content-Type': 'text/plain', 'Access-Control-Allow-Origin': corsOrigin },
+        });
       }
       logGatewayEvent('webhook_verified', { provider, path: url.pathname });
 
@@ -444,7 +440,7 @@ export default {
     if (!authHeader?.startsWith('Bearer ')) {
       return new Response(JSON.stringify({ error: 'Unauthorized' }), {
         status: 401,
-        headers: { 'Content-Type': 'application/json' }
+        headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': corsOrigin },
       });
     }
 
@@ -461,7 +457,7 @@ export default {
     if (!userResponse.ok) {
       return new Response(JSON.stringify({ error: 'Invalid token' }), {
         status: 401,
-        headers: { 'Content-Type': 'application/json' }
+        headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': corsOrigin },
       });
     }
 
@@ -473,14 +469,14 @@ export default {
     if (headerTenantId && jwtTenantId && headerTenantId !== jwtTenantId) {
       return new Response(JSON.stringify({ error: 'Tenant mismatch' }), {
         status: 403,
-        headers: { 'Content-Type': 'application/json' }
+        headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': corsOrigin },
       });
     }
 
     if (headerTenantId && !jwtTenantId) {
       return new Response(JSON.stringify({ error: 'Tenant context must come from JWT claims' }), {
         status: 403,
-        headers: { 'Content-Type': 'application/json' }
+        headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': corsOrigin },
       });
     }
 
@@ -489,15 +485,18 @@ export default {
     if (!tenantId) {
       return new Response(JSON.stringify({ error: 'No tenant context' }), {
         status: 400,
-        headers: { 'Content-Type': 'application/json' }
+        headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': corsOrigin },
       });
     }
 
     // Rate limit check
     const rateLimitKey = `${tenantId}:${user.id}:${Math.floor(Date.now() / 60000)}`;
     const count = parseInt(await env.RATE_LIMITS.get(rateLimitKey) || '0');
-    if (count > 100) {
-      return new Response(JSON.stringify({ error: 'Rate limited' }), { status: 429 });
+    if (count >= 100) {
+      return new Response(JSON.stringify({ error: 'Rate limited' }), {
+        status: 429,
+        headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': corsOrigin },
+      });
     }
     await env.RATE_LIMITS.put(rateLimitKey, String(count + 1), { expirationTtl: 120 });
 
@@ -527,7 +526,7 @@ export default {
 
     return new Response(JSON.stringify({ error: 'Not found' }), {
       status: 404,
-      headers: { 'Content-Type': 'application/json' }
+      headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': corsOrigin },
     });
   }
 };

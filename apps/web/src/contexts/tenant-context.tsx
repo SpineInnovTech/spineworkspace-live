@@ -11,9 +11,9 @@ interface TenantContextType {
   featureFlags?: Record<string, boolean>;
   limits?: Record<string, number | string | undefined>;
   usage?: Record<string, number>;
-  setTenantId?: (id: string) => void;
-  setTenantName?: (name: string) => void;
-  setPlan?: (plan: TenantPlan) => void;
+  setTenantId: (id: string) => void;
+  setTenantName: (name: string) => void;
+  setPlan: (plan: TenantPlan) => void;
 }
 
 const TenantContext = createContext<TenantContextType>({

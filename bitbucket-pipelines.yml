@@ -14,10 +14,10 @@ pipelines:
           - turbo
         script:
           - corepack enable
-          - corepack prepare pnpm@latest --activate
+          - corepack prepare pnpm@9 --activate
           - pnpm config set store-dir .pnpm-store
           - pnpm install
-          - pnpm run test || echo "⚠️ Tests failing - see MISSING_COMPONENTS_AUDIT.md for fix plan"
+          - pnpm run test
           - pnpm run build
         artifacts:
           - "**/dist/**"
@@ -33,12 +33,12 @@ pipelines:
             - turbo
           script:
             - corepack enable
-            - corepack prepare pnpm@latest --activate
+            - corepack prepare pnpm@9 --activate
             - pnpm install
             # Validate each changed service
-            - pnpm --filter integratewise-think-service test || true
-            - pnpm --filter @integratewise/act test || true
-            - pnpm --filter @integratewise/knowledge test || true
+            - pnpm --filter integratewise-think-service test
+            - pnpm --filter @integratewise/act test
+            - pnpm --filter @integratewise/knowledge test
             # Build all
             - pnpm build
           artifacts:

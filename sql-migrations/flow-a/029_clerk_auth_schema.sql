@@ -1,11 +1,6 @@
 -- Clerk Authentication Schema
 -- Aligns with Clerk SSO and webhook events
-
--- Drop existing auth tables if they exist
-DROP TABLE IF EXISTS user_roles CASCADE;
-DROP TABLE IF EXISTS sessions CASCADE;
-DROP TABLE IF EXISTS identities CASCADE;
-DROP TABLE IF EXISTS roles CASCADE;
+-- Uses IF NOT EXISTS for idempotent execution (safe for re-runs)
 
 -- Roles table
 CREATE TABLE IF NOT EXISTS roles (
@@ -84,18 +79,22 @@ ALTER TABLE sessions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE user_roles ENABLE ROW LEVEL SECURITY;
 
 -- RLS Policies: scope by org_id, deny soft-deleted users
+DROP POLICY IF EXISTS users_org_policy ON users;
 CREATE POLICY users_org_policy ON users
   FOR ALL
   USING (org_id = current_setting('app.current_org_id')::UUID AND soft_deleted_at IS NULL);
 
+DROP POLICY IF EXISTS identities_org_policy ON identities;
 CREATE POLICY identities_org_policy ON identities
   FOR ALL
   USING (user_id IN (SELECT id FROM users WHERE org_id = current_setting('app.current_org_id')::UUID));
 
+DROP POLICY IF EXISTS sessions_org_policy ON sessions;
 CREATE POLICY sessions_org_policy ON sessions
   FOR ALL
   USING (user_id IN (SELECT id FROM users WHERE org_id = current_setting('app.current_org_id')::UUID));
 
+DROP POLICY IF EXISTS user_roles_org_policy ON user_roles;
 CREATE POLICY user_roles_org_policy ON user_roles
   FOR ALL
   USING (user_id IN (SELECT id FROM users WHERE org_id = current_setting('app.current_org_id')::UUID));
