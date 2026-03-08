@@ -12,6 +12,30 @@ Replace GitHub Actions deployment with **Cloudflare Workers Builds**: connect th
    `./scripts/cloudflare-deploy-worker.sh <service> production`  
    (e.g. `./scripts/cloudflare-deploy-worker.sh gateway production`)
 
+### Via Cloudflare MCP
+
+**Connecting** a repo to a Worker (Builds Git integration) is **not** available via the Cloudflare MCP — it is done in the Dashboard (Settings → Builds → Connect). The API for project/repo connection is not exposed in the current MCP.
+
+**Monitoring** (after connections are set up in the Dashboard) can be done via the Cloudflare Builds MCP:
+
+- **List workers** — get all Workers in the account
+- **Set active worker** — by Worker ID (see table below) for subsequent build queries
+- **List builds** — `workers_builds_list_builds` for the active worker
+- **Get build** — `workers_builds_get_build` by build UUID
+- **Get build logs** — `workers_builds_get_build_logs` for a build UUID
+
+**Worker IDs** (for MCP / scripts; account `a1bbbb12a32cdbb68dd170b09fe8b5f3`):
+
+| Worker name                  | Worker ID (tag)     |
+|-----------------------------|---------------------|
+| integratewise-pipeline      | `d493e7bd7c1f42c6a6b2413d6a99b784` |
+| integratewise-connector    | `002ed5ccb1bb421fbda900add13172fc` |
+| integratewise-intelligence  | `b5f7c89899c745649de0bf43ba7be8e8` |
+| integratewise-knowledge     | `d58381862b054f9bbcd4a9d13231d9dc` |
+| integratewise-bff          | `a4a17980ebc643de9f2725cf5a5cdda9` |
+| integratewise-l2           | `323d49b2f7724c24bc63675113f22343` |
+| integratewise-gateway      | `70f40edc151f49209f45edadcd86d9dc` |
+
 ---
 
 ## Worker → Repo Mapping (v3.6)
