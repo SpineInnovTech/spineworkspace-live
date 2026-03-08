@@ -270,26 +270,16 @@ export default {
     const url = new URL(request.url);
     const path = url.pathname;
 
-    // 🌐 DOMAIN ROUTING - Marketing vs App split
-    // 🔵 APP routes → proxy to app.integratewise.ai
-    if (
-      path.startsWith('/app') ||
-      path.startsWith('/oauth/callback/')
-    ) {
-      const appUrl = new URL(request.url);
-      appUrl.hostname = 'app.integratewise.ai';
-      return fetch(new Request(appUrl.toString(), request));
-    }
-
-    // 🟢 MARKETING routes → pass through to origin (Webflow/Vercel)
-    // Inverted: only gateway-handled paths stay; everything else passes through
+    // 🌐 DOMAIN ROUTING - All routes on integratewise.ai
+    // All routes served from same domain, no split routing needed
     const API_PREFIXES = ['/api/', '/webhooks/', '/admin/', '/stream/', '/health', '/metrics/', '/app', '/oauth/'];
     const isApiRoute = API_PREFIXES.some(prefix => path.startsWith(prefix));
     if (!isApiRoute && path !== '/pricing' && path !== '/pricing/') {
+      // Pass through to origin
       return fetch(request);
     }
 
-    // 🟢 PRICING → redirect to /app (backup for Cloudflare redirect rule)
+    // 🟢 PRICING → redirect to /app
     if (path === '/pricing' || path === '/pricing/') {
       return Response.redirect('https://integratewise.ai/app', 301);
     }

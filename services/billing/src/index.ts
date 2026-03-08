@@ -278,11 +278,6 @@ const app = new Hono<{ Bindings: Env }>()
 app.use('*', cors({
   origin: [
     'https://integratewise.ai',
-    'https://app.integratewise.ai',
-    'https://integratewise.co',
-    'https://app.integratewise.co',
-    'https://integratewise.online',
-    'https://app.integratewise.online',
     'http://localhost:3000',
   ],
   allowMethods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
@@ -755,8 +750,8 @@ app.post('/v1/billing/checkout', async (c) => {
           'mode': sku.billing_type === 'recurring' ? 'subscription' : 'payment',
           'line_items[0][price]': sku.stripe_price_id || '',
           'line_items[0][quantity]': '1',
-          'success_url': success_url || 'https://app.integratewise.ai/app?billing=success&session_id={CHECKOUT_SESSION_ID}',
-          'cancel_url': cancel_url || 'https://app.integratewise.ai/app?billing=cancel',
+          'success_url': success_url || 'https://integratewise.ai/app?billing=success&session_id={CHECKOUT_SESSION_ID}',
+          'cancel_url': cancel_url || 'https://integratewise.ai/app?billing=cancel',
           'client_reference_id': tenantId,
           'metadata[tenant_id]': tenantId,
           'metadata[sku_id]': sku_id,

@@ -239,7 +239,7 @@ async function handleOAuthCallback(request: Request, env: Env): Promise<Response
   });
 
   // Redirect back to app
-  return Response.redirect('https://app.integratewise.ai/app?connector_callback=true&connected=' + tool);
+  return Response.redirect('https://integratewise.ai/app?connector_callback=true&connected=' + tool);
 }
 
 async function connectorStatus(env: Env, tenantId: string, provider: string): Promise<Response> {
