@@ -5,7 +5,7 @@ compatibility_flags = ["nodejs_compat"]
 
 [[kv_namespaces]]
 binding = "WEBHOOK_REPLAY"
-id = "REPLACE_WITH_KV_NAMESPACE_ID"
+id = "5f0718b2fb7048cf97a077f9787651ee"
 
 [vars]
 WEBHOOK_REPLAY_TTL_SECONDS = "86400"
