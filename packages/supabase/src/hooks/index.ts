@@ -53,7 +53,7 @@ export function useAuth(client: TypedClient) {
 
           setState({
             user: session.user,
-            profile: profile as Profile | null,
+            profile: (profile ?? null) as unknown as Profile | null,
             session,
             loading: false,
             error: null,
@@ -79,7 +79,7 @@ export function useAuth(client: TypedClient) {
 
           setState({
             user: session.user,
-            profile: profile as Profile | null,
+            profile: (profile ?? null) as unknown as Profile | null,
             session,
             loading: false,
             error: null,
@@ -137,7 +137,7 @@ export function useContexts(
       const { data, error } = await query
 
       if (error) throw error
-      setContexts(data as Context[])
+      setContexts((data ?? []) as unknown as Context[])
     } catch (err) {
       setError(err as Error)
     } finally {
@@ -157,14 +157,14 @@ export function useContexts(
   ) => {
     if (!userId) return null
 
-    const { data, error } = await (client
-      .from('contexts') as any)
+    const { data, error } = await client
+      .from('contexts')
       .upsert({
         tenant_id: tenantId,
         user_id: userId,
         context_type: contextType,
         key,
-        value: value as any,
+        value: value as Database['public']['Tables']['contexts']['Insert']['value'],
       }, {
         onConflict: 'tenant_id,user_id,context_type,key'
       })
@@ -177,13 +177,13 @@ export function useContexts(
       const idx = prev.findIndex(c => c.key === key && c.context_type === contextType)
       if (idx >= 0) {
         const updated = [...prev]
-        updated[idx] = data as Context
+        updated[idx] = data as unknown as Context
         return updated
       }
-      return [data as Context, ...prev]
+      return [data as unknown as Context, ...prev]
     })
 
-    return data as Context
+    return data as unknown as Context
   }, [client, userId])
 
   return { contexts, loading, error, setContext, refresh: fetchContexts }
@@ -222,7 +222,7 @@ export function useChats(
       const { data, error } = await query
 
       if (error) throw error
-      setChats(data as AIChat[])
+      setChats((data ?? []) as unknown as AIChat[])
     } catch (err) {
       setError(err as Error)
     } finally {
@@ -241,8 +241,8 @@ export function useChats(
   ): Promise<AIChat | null> => {
     if (!userId) return null
 
-    const { data, error } = await (client
-      .from('ai_chats') as any)
+    const { data, error } = await client
+      .from('ai_chats')
       .insert({
         tenant_id: tenantId,
         user_id: userId,
@@ -255,13 +255,13 @@ export function useChats(
 
     if (error) throw error
     
-    setChats(prev => [data as AIChat, ...prev])
-    return data as AIChat
+    setChats(prev => [data as unknown as AIChat, ...prev])
+    return data as unknown as AIChat
   }, [client, userId])
 
   const archiveChat = useCallback(async (chatId: string) => {
-    const { error } = await (client
-      .from('ai_chats') as any)
+    const { error } = await client
+      .from('ai_chats')
       .update({ archived_at: new Date().toISOString() })
       .eq('id', chatId)
 
@@ -295,7 +295,7 @@ export function useChat(client: TypedClient, chatId: string | null) {
         .single()
 
       if (chatError) throw chatError
-      setChat(chatData as AIChat)
+      setChat(chatData as unknown as AIChat)
 
       const { data: messagesData, error: messagesError } = await client
         .from('ai_chat_messages')
@@ -304,7 +304,7 @@ export function useChat(client: TypedClient, chatId: string | null) {
         .order('created_at', { ascending: true })
 
       if (messagesError) throw messagesError
-      setMessages(messagesData as AIChatMessage[])
+      setMessages((messagesData ?? []) as unknown as AIChatMessage[])
     } catch (err) {
       setError(err as Error)
     } finally {
@@ -355,8 +355,8 @@ export function useChat(client: TypedClient, chatId: string | null) {
 
     setSending(true)
     try {
-      const { data, error } = await (client
-        .from('ai_chat_messages') as any)
+      const { data, error } = await client
+        .from('ai_chat_messages')
         .insert({
           chat_id: chatId,
           role,
@@ -368,12 +368,12 @@ export function useChat(client: TypedClient, chatId: string | null) {
 
       if (error) throw error
 
-      await (client
-        .from('ai_chats') as any)
+      await client
+        .from('ai_chats')
         .update({ updated_at: new Date().toISOString() })
         .eq('id', chatId)
 
-      const newMessage = data as AIChatMessage
+      const newMessage = data as unknown as AIChatMessage
       setMessages(prev => {
         if (prev.some(m => m.id === newMessage.id)) return prev
         return [...prev, newMessage]

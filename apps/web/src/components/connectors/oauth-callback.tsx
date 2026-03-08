@@ -42,6 +42,15 @@ export function OAuthCallbackPage() {
         return
       }
 
+      const storedState = sessionStorage.getItem('oauth_state')
+      sessionStorage.removeItem('oauth_state')
+      if (!state || state !== storedState) {
+        setStatus('error')
+        setMessage('Invalid OAuth state — possible CSRF attack')
+        setTimeout(() => navigate('/app/workspace?tab=integrations&error=csrf_mismatch'), 3000)
+        return
+      }
+
       try {
         const result = await connector.callback(provider, code, state || '')
         if (result) {

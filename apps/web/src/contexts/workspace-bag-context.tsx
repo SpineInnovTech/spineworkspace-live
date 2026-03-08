@@ -16,14 +16,16 @@ interface WorkspaceBagContextType {
   setIsOpen: (open: boolean) => void;
 }
 
-const WorkspaceBagContext = createContext<WorkspaceBagContextType>({
+const WORKSPACE_BAG_DEFAULT: WorkspaceBagContextType = {
   items: [],
   addItem: () => {},
   removeItem: () => {},
   clearBag: () => {},
   isOpen: false,
   setIsOpen: () => {},
-});
+};
+
+const WorkspaceBagContext = createContext<WorkspaceBagContextType>(WORKSPACE_BAG_DEFAULT);
 
 export function WorkspaceBagProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<WorkspaceBagItem[]>([]);
@@ -50,18 +52,11 @@ export function useWorkspaceBag() {
 }
 
 export function useWorkspaceBagSafe() {
-  try {
-    return useContext(WorkspaceBagContext);
-  } catch {
-    return {
-      items: [],
-      addItem: () => {},
-      removeItem: () => {},
-      clearBag: () => {},
-      isOpen: false,
-      setIsOpen: () => {},
-    };
+  const ctx = useContext(WorkspaceBagContext);
+  if (ctx === WORKSPACE_BAG_DEFAULT) {
+    return WORKSPACE_BAG_DEFAULT;
   }
+  return ctx;
 }
 
 export default WorkspaceBagContext;

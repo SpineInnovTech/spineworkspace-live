@@ -18,14 +18,23 @@ export interface UserContext {
   [key: string]: any;
 }
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
 /**
- * Extract user context from request headers
+ * Extract and validate user context from request headers.
+ *
+ * Both `x-user-id` and `x-tenant-id` must be present and conform to UUID v1-v5
+ * format. Returns `null` if either header is missing or malformed.
  */
 export function extractUserContext(request: Request): UserContext | null {
   const userId = request.headers.get('x-user-id');
   const tenantId = request.headers.get('x-tenant-id');
 
   if (!userId || !tenantId) {
+    return null;
+  }
+
+  if (!UUID_RE.test(userId) || !UUID_RE.test(tenantId)) {
     return null;
   }
 

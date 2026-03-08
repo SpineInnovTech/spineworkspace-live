@@ -53,6 +53,7 @@ export interface ResilienceConfig {
     circuitBreaker: {
         failureThreshold: number; // Num failures to open circuit
         resetTimeoutMs: number;   // Time to wait before half-open
+        successThreshold?: number; // Num successes in half-open to close circuit (default: 3)
     };
 }
 

@@ -1,5 +1,4 @@
--- IntegrateWise OS: pgvector Indexes for Semantic Search
--- Creates IVFFlat and HNSW indexes for efficient vector similarity search
+-- IntegrateWise OS: pgvector HNSW Indexes for Semantic Search
 -- Run after enabling pgvector extension (001_enable_vector_extension.sql)
 
 -- Ensure vector extension is enabled
@@ -9,11 +8,9 @@ CREATE EXTENSION IF NOT EXISTS vector;
 -- BRAINSTORM_SESSIONS INDEXES
 -- ============================================================================
 
--- IVFFlat index (good for large datasets, requires ANALYZE after bulk inserts)
--- Lists parameter: sqrt(n) to n/1000 for n rows, 100 is a good default
-CREATE INDEX IF NOT EXISTS brainstorm_sessions_embedding_ivfflat
-ON public.brainstorm_sessions USING ivfflat (embedding vector_cosine_ops)
-WITH (lists = 100);
+-- Drop legacy IVFFlat indexes (HNSW supersedes them with better recall and no
+-- need for ANALYZE after bulk inserts)
+DROP INDEX IF EXISTS brainstorm_sessions_embedding_ivfflat;
 
 -- HNSW index (great for incremental inserts, better recall at similar speed)
 -- m = 16: connections per node (higher = better recall, more memory)
@@ -48,17 +45,15 @@ BEGIN
     AND column_name = 'embedding'
     AND table_schema = 'public'
   ) THEN
-    -- IVFFlat for documents
-    CREATE INDEX IF NOT EXISTS documents_embedding_ivfflat
-    ON public.documents USING ivfflat (embedding vector_cosine_ops)
-    WITH (lists = 100);
-    
+    -- Drop legacy IVFFlat index
+    DROP INDEX IF EXISTS documents_embedding_ivfflat;
+
     -- HNSW for documents
     CREATE INDEX IF NOT EXISTS documents_embedding_hnsw
     ON public.documents USING hnsw (embedding vector_cosine_ops)
     WITH (m = 16, ef_construction = 128);
     
-    RAISE NOTICE 'Created vector indexes on documents table';
+    RAISE NOTICE 'Created HNSW vector index on documents table';
   END IF;
 END $$;
 
@@ -74,17 +69,15 @@ BEGIN
     AND column_name = 'embedding'
     AND table_schema = 'public'
   ) THEN
-    -- IVFFlat for interactions
-    CREATE INDEX IF NOT EXISTS interactions_embedding_ivfflat
-    ON public.interactions USING ivfflat (embedding vector_cosine_ops)
-    WITH (lists = 100);
-    
+    -- Drop legacy IVFFlat index
+    DROP INDEX IF EXISTS interactions_embedding_ivfflat;
+
     -- HNSW for interactions
     CREATE INDEX IF NOT EXISTS interactions_embedding_hnsw
     ON public.interactions USING hnsw (embedding vector_cosine_ops)
     WITH (m = 16, ef_construction = 128);
     
-    RAISE NOTICE 'Created vector indexes on interactions table';
+    RAISE NOTICE 'Created HNSW vector index on interactions table';
   END IF;
 END $$;
 
@@ -143,5 +136,4 @@ GRANT EXECUTE ON FUNCTION search_brainstorm_sessions TO anon, authenticated;
 -- To adjust HNSW search quality at query time:
 -- SET hnsw.ef_search = 100; -- Default is 40, higher = better recall, slower
 
-COMMENT ON INDEX brainstorm_sessions_embedding_ivfflat IS 'IVFFlat index for fast approximate vector search';
 COMMENT ON INDEX brainstorm_sessions_embedding_hnsw IS 'HNSW index for high-quality incremental vector search';

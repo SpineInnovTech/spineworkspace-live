@@ -1,39 +1,44 @@
-import { createClient } from '@supabase/supabase-js';
+import { supabase } from '@/utils/supabase/client';
 
-const SUPABASE_URL =
-  import.meta.env.VITE_SUPABASE_URL || import.meta.env.NEXT_PUBLIC_SUPABASE_URL || '';
-const SUPABASE_ANON_KEY =
-  import.meta.env.VITE_SUPABASE_ANON_KEY ||
-  import.meta.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY ||
-  '';
 const API_BASE = import.meta.env.VITE_API_BASE_URL; // Gateway worker URL
 
-if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
-  console.warn('[API] Missing public Supabase env vars. Set either VITE_* or NEXT_PUBLIC_* values.');
-}
+export { supabase };
 
-export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const API_TIMEOUT_MS = 30_000;
 
-async function apiCall<T = any>(path: string, options?: RequestInit): Promise<T> {
+async function apiCall<T = unknown>(path: string, options?: RequestInit): Promise<T> {
   const { data: { session } } = await supabase.auth.getSession();
   if (!session) throw new Error('Not authenticated');
 
-  const response = await fetch(`${API_BASE}${path}`, {
-    ...options,
-    headers: {
-      'Authorization': `Bearer ${session.access_token}`,
-      'x-tenant-id': session.user.user_metadata?.tenant_id || '',
-      'Content-Type': 'application/json',
-      ...options?.headers,
-    },
-  });
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), API_TIMEOUT_MS);
 
-  if (!response.ok) {
-    const error = await response.json().catch(() => ({ error: response.statusText }));
-    throw new Error(error.error || `API Error: ${response.status}`);
+  try {
+    const response = await fetch(`${API_BASE}${path}`, {
+      ...options,
+      signal: options?.signal ?? controller.signal,
+      headers: {
+        'Authorization': `Bearer ${session.access_token}`,
+        'x-tenant-id': session.user.user_metadata?.tenant_id || '',
+        'Content-Type': 'application/json',
+        ...options?.headers,
+      },
+    });
+
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({ error: response.statusText }));
+      throw new Error(error.error || `API Error: ${response.status}`);
+    }
+
+    return response.json();
+  } catch (err) {
+    if (err instanceof DOMException && err.name === 'AbortError') {
+      throw new Error(`Request to ${path} timed out after ${API_TIMEOUT_MS / 1000}s`);
+    }
+    throw err;
+  } finally {
+    clearTimeout(timeoutId);
   }
-
-  return response.json();
 }
 
 export const api = {

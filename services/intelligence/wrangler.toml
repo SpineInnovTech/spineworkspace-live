@@ -48,10 +48,6 @@ service = "integratewise-connector"
 binding = "WORKFLOW"
 service = "integratewise-bff"
 
-[[services]]
-binding = "ACT"
-service = "integratewise-act"
-
 [[d1_databases]]
 binding = "D1"
 database_name = "integratewise-spine-cache"

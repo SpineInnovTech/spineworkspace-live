@@ -10,6 +10,8 @@ import type { Database } from './types'
 export type { Database }
 export type SupabaseClient = ReturnType<typeof createSupabaseClient<Database>>
 
+const isBrowser = typeof window !== 'undefined'
+
 let browserClient: SupabaseClient | null = null
 
 export interface ClientConfig {
@@ -21,7 +23,7 @@ export interface ClientConfig {
  * Create or get browser Supabase client (singleton)
  */
 export function createClient(config?: ClientConfig): SupabaseClient {
-  if (browserClient) return browserClient
+  if (isBrowser && browserClient) return browserClient
   
   const url = config?.supabaseUrl || process.env.NEXT_PUBLIC_SUPABASE_URL
   const key = config?.supabaseAnonKey || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
@@ -32,15 +34,19 @@ export function createClient(config?: ClientConfig): SupabaseClient {
     )
   }
   
-  browserClient = createSupabaseClient<Database>(url, key, {
+  const client = createSupabaseClient<Database>(url, key, {
     auth: {
-      persistSession: true,
-      autoRefreshToken: true,
-      detectSessionInUrl: true,
+      persistSession: isBrowser,
+      autoRefreshToken: isBrowser,
+      detectSessionInUrl: isBrowser,
     },
   })
   
-  return browserClient
+  if (isBrowser) {
+    browserClient = client
+  }
+
+  return client
 }
 
 /**

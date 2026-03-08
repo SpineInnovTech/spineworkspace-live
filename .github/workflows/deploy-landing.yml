@@ -57,9 +57,7 @@ jobs:
         env:
           VITE_APP_ENTRY_URL: ${{ secrets.VITE_APP_ENTRY_URL }}
           VITE_CONTACT_API_URL: ${{ secrets.VITE_CONTACT_API_URL }}
-        run: |
-          export ESBUILD_BINARY_PATH="$GITHUB_WORKSPACE/node_modules/.pnpm/@esbuild+linux-x64@0.27.2/node_modules/@esbuild/linux-x64/bin/esbuild"
-          pnpm --filter ./apps/landing exec vite build
+        run: pnpm --filter ./apps/landing build
 
       - name: Validate Cloudflare secrets
         env:

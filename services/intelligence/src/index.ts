@@ -15,6 +15,17 @@ import actApp from '../../act/src/index';
 import governApp from '../../govern/src/index';
 import agentsApp from '../../agents/src/index';
 
+export interface Env {
+  SUPABASE_URL: string;
+  SUPABASE_SERVICE_ROLE_KEY: string;
+  PIPELINE_QUEUE: Queue;
+  CONNECTOR: Fetcher;
+  WORKFLOW: Fetcher;
+  D1: D1Database;
+  ENABLE_SIGNALS?: string;
+  SERVICE_SECRET?: string;
+}
+
 function truthy(value: unknown, fallback = true): boolean {
   if (value === undefined || value === null) return fallback;
   return String(value).toLowerCase() === 'true';
@@ -30,7 +41,7 @@ function logSignalEvent(event: string, details: Record<string, unknown>): void {
 }
 
 export default {
-  async fetch(request: Request, env: any, ctx: ExecutionContext): Promise<Response> {
+  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
 
     // Health check for consolidated worker
@@ -68,7 +79,7 @@ export default {
     return thinkWorker.fetch(request, env, ctx);
   },
 
-  async queue(batch: MessageBatch<any>, env: any): Promise<void> {
+  async queue(batch: MessageBatch<unknown>, env: Env): Promise<void> {
     const queueName = batch.queue;
 
     if (queueName === 'signals') {
@@ -136,7 +147,7 @@ export default {
           }
 
           if (signal?.payload?.auto_execute || signal?.payload?.ai_analysis?.recommended_action) {
-            await env.ACT.fetch(new Request('http://act/execute', {
+            await actApp.fetch(new Request('http://act/execute', {
               method: 'POST',
               headers: {
                 'Content-Type': 'application/json',
