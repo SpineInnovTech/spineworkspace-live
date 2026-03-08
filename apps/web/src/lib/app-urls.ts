@@ -1,6 +1,9 @@
+/** Main domain for IntegrateWise */
+export const MAIN_DOMAIN = "https://integratewise.ai";
+
 /** App entry URLs — marketing CTAs (Sign in / Sign up). Same app: use relative paths. */
 const origin =
-  typeof window !== "undefined" ? window.location.origin : (import.meta.env?.VITE_APP_ORIGIN as string) || "";
+  typeof window !== "undefined" ? window.location.origin : (import.meta.env?.VITE_APP_ORIGIN as string) || MAIN_DOMAIN;
 
 export const APP_ORIGIN = origin;
 export const APP_ENTRY_URL = "/app";
