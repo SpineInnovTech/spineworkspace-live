@@ -9,19 +9,19 @@ compatibility_flags = ["nodejs_compat"]
 
 # From think: intelligence events from pipeline
 [[queues.consumers]]
-queue = "intelligence.events"
+queue = "intelligence-events"
 max_batch_size = 10
 max_batch_timeout = 30
 
 # From act: approved actions
 [[queues.consumers]]
-queue = "intelligence.act"
+queue = "intelligence-act"
 max_batch_size = 10
 max_batch_timeout = 30
 
 # From govern: DLQ for governance review
 [[queues.consumers]]
-queue = "ops.dlq"
+queue = "ops-dlq"
 max_batch_size = 10
 max_batch_timeout = 30
 
@@ -34,7 +34,7 @@ max_batch_timeout = 30
 
 # From act: pipeline re-ingestion after write-back
 [[queues.producers]]
-queue = "pipeline.process"
+queue = "pipeline-process"
 binding = "PIPELINE_QUEUE"
 
 # --- Service Bindings (external only) ---

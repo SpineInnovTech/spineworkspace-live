@@ -9,12 +9,12 @@ compatibility_flags = ["nodejs_compat"]
 
 # From loader: data → pipeline
 [[queues.producers]]
-queue = "pipeline.process"
+queue = "pipeline-process"
 binding = "PIPELINE_QUEUE"
 
 # From mcp-connector: sessions → knowledge
 [[queues.producers]]
-queue = "knowledge.ingest"
+queue = "knowledge-ingest"
 binding = "KNOWLEDGE_QUEUE"
 
 # --- KV Namespaces ---
