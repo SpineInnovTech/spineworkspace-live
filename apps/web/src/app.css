@@ -55,6 +55,36 @@
   --sidebar-accent-foreground: #0a0a0a;
   --sidebar-border: rgba(0, 0, 0, 0.06);
   --sidebar-ring: rgba(0, 0, 0, 0.12);
+
+  /* Figma L1/L2 Design Tokens (IntegrateWise Business Operations Design) */
+  --iw-bg-primary: #0C1222;
+  --iw-bg-secondary: #151B2B;
+  --iw-bg-tertiary: #1E2535;
+  --iw-nav-primary: #2D4A7C;
+  --iw-nav-hover: #4A6A9C;
+  --iw-nav-dark: #1A2F4F;
+  --iw-text-primary: #FFFFFF;
+  --iw-text-secondary: rgba(255, 255, 255, 0.7);
+  --iw-text-tertiary: rgba(255, 255, 255, 0.5);
+  --iw-border: rgba(255, 255, 255, 0.08);
+  --iw-border-light: rgba(255, 255, 255, 0.1);
+  /* Domain colors */
+  --iw-domain-cs: #10B981;
+  --iw-domain-sales: #0EA5E9;
+  --iw-domain-revops: #8B5CF6;
+  --iw-domain-marketing: #EC4899;
+  --iw-domain-product: #6366F1;
+  --iw-domain-finance: #14B8A6;
+  --iw-domain-service: #F59E0B;
+  --iw-domain-procurement: #84CC16;
+  --iw-domain-it: #64748B;
+  --iw-domain-education: #F97316;
+  /* L2 Signal colors */
+  --iw-signal-critical: #EF4444;
+  --iw-signal-warning: #F59E0B;
+  --iw-signal-info: #3B82F6;
+  --iw-signal-success: #10B981;
+  --iw-signal-ai: rgba(123, 97, 255, 0.3);
 }
 
 @theme inline {
@@ -96,7 +126,7 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
-  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', 'Inter', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 }
 
@@ -285,3 +315,27 @@ html {
 ::-webkit-scrollbar-thumb:hover { background: rgba(0, 0, 0, 0.2); }
 
 ::selection { background: rgba(66, 133, 244, 0.2); color: #0a0a0a; }
+
+/* Figma L2 Intelligence Card variants */
+.iw-signal-critical {
+  border-left: 3px solid var(--iw-signal-critical);
+  box-shadow: 0 0 20px rgba(239, 68, 68, 0.4);
+}
+.iw-signal-warning {
+  border-left: 3px solid var(--iw-signal-warning);
+  box-shadow: 0 0 20px rgba(245, 158, 11, 0.4);
+}
+.iw-signal-info {
+  border-left: 3px solid var(--iw-signal-info);
+  box-shadow: 0 0 20px rgba(59, 130, 246, 0.4);
+}
+.iw-signal-success {
+  border-left: 3px solid var(--iw-signal-success);
+  box-shadow: 0 0 20px rgba(16, 185, 129, 0.4);
+}
+.iw-intelligence-card {
+  background: var(--iw-bg-secondary);
+  border: 1px solid var(--iw-border);
+  border-radius: 12px;
+  padding: 20px;
+}

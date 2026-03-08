@@ -18,12 +18,13 @@ import billingApp from '../../billing/src/index';
 import tenantsApp from '../../tenants/src/index';
 
 export interface Env {
-  // Consolidated downstream Workers (v3.6: 5 external service bindings)
+  // Consolidated downstream Workers (v3.6: 5 external + L2)
   CONNECTOR: Fetcher;
   PIPELINE: Fetcher;
   INTELLIGENCE: Fetcher;
   KNOWLEDGE: Fetcher;
   BFF: Fetcher;
+  L2: Fetcher;
   // Queue producer for inbound connector data
   CONNECTOR_QUEUE: Queue;
   // KV
@@ -63,6 +64,7 @@ const ROUTES: [string, RouteTarget][] = [
   ['/api/v1/cognitive/twin', 'KNOWLEDGE'],
   ['/api/v1/cognitive/audit', 'BFF'],
   ['/api/v1/cognitive/agents', 'INTELLIGENCE'],
+  ['/api/v1/l2', 'L2'],
   ['/stream', 'BFF'],
   ['/admin', 'INTERNAL_ADMIN'],
   ['/webhooks/billing', 'INTERNAL_BILLING'],

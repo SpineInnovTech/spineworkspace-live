@@ -262,7 +262,15 @@ const app = new Hono<{ Bindings: Env }>()
 
 // CORS
 app.use('*', cors({
-  origin: ['https://integratewise.ai', 'https://app.integratewise.ai', 'http://localhost:3000'],
+  origin: [
+    'https://integratewise.ai',
+    'https://app.integratewise.ai',
+    'https://integratewise.co',
+    'https://app.integratewise.co',
+    'https://integratewise.online',
+    'https://app.integratewise.online',
+    'http://localhost:3000',
+  ],
   allowMethods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   allowHeaders: ['Content-Type', 'Authorization', 'X-Tenant-ID', 'stripe-signature', 'x-razorpay-signature'],
 }))

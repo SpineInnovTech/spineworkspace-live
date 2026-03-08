@@ -227,8 +227,14 @@ export function L2DrawerProvider({ children }: { children: ReactNode }) {
         {!isOpen && (
           <motion.button
             key="l2-closed-bar"
-            className="fixed bottom-0 left-0 right-0 h-8 bg-[#2F3E5F] text-white flex items-center justify-center gap-2 z-[900]"
-            style={{ borderTopLeftRadius: 18, borderTopRightRadius: 18 }}
+            className="fixed bottom-0 left-0 right-0 h-8 text-white flex items-center justify-center gap-2 z-[900]"
+            style={{
+              background: "var(--iw-bg-tertiary)",
+              borderTopLeftRadius: 16,
+              borderTopRightRadius: 16,
+              borderTop: "1px solid var(--iw-border)",
+              boxShadow: "0 -4px 20px rgba(0,0,0,0.3)",
+            }}
             initial={{ y: 20, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 20, opacity: 0 }}
@@ -255,7 +261,12 @@ export function L2DrawerProvider({ children }: { children: ReactNode }) {
             />
             <motion.div
               key="l2-drawer"
-              className="fixed left-0 right-0 bottom-0 bg-background border-t z-[900] rounded-t-2xl shadow-2xl overflow-hidden"
+              className="fixed left-0 right-0 bottom-0 z-[900] rounded-t-2xl overflow-hidden"
+              style={{
+                background: "var(--iw-bg-secondary)",
+                borderTop: "1px solid var(--iw-border)",
+                boxShadow: "0 -10px 40px rgba(0,0,0,0.5)",
+              }}
               initial={{ y: "100%" }}
               animate={{ y: 0, height: HEIGHT_VARIANTS[height] }}
               exit={{ y: "100%" }}
@@ -264,8 +275,8 @@ export function L2DrawerProvider({ children }: { children: ReactNode }) {
               onTouchEnd={onTouchEnd}
             >
               <div className="h-full flex flex-col">
-                {/* Header */}
-                <div className="px-6 py-4 border-b bg-background/95">
+                {/* Header (Figma: L2 drawer header) */}
+                <div className="px-6 py-4 border-b" style={{ borderColor: "var(--iw-border)", background: "var(--iw-bg-secondary)" }}>
                   <div className="flex items-start justify-between gap-4">
                     <div className="space-y-2">
                       <div className="flex items-center gap-2">
@@ -296,8 +307,8 @@ export function L2DrawerProvider({ children }: { children: ReactNode }) {
                   </div>
                 </div>
 
-                {/* Surface tabs */}
-                <div className="px-4 py-2 border-b overflow-x-auto">
+                {/* Surface tabs (Figma: Signals | Think | Evidence tabs) */}
+                <div className="px-4 py-2 border-b overflow-x-auto" style={{ borderColor: "var(--iw-border)" }}>
                   <div className="flex items-center gap-1 min-w-max">
                     {SURFACES.map((tab) => {
                       const Icon = tab.icon;
@@ -414,7 +425,7 @@ function ActSurface() {
   return (
     <div className="space-y-3">
       {proposals.map((proposal) => (
-        <div key={proposal.title} className="border rounded-lg p-4 bg-card">
+        <div key={proposal.title} className="iw-intelligence-card p-4">
           <p className="font-medium">{proposal.title}</p>
           <p className="text-sm text-muted-foreground mt-1">Expected outcome: {proposal.outcome}</p>
           <div className="mt-3 flex items-center gap-2 text-xs">
@@ -439,7 +450,7 @@ function ApprovalsSurface({ onCloseAfterApproval }: { onCloseAfterApproval: () =
   };
   return (
     <div className="space-y-4">
-      <div className="border rounded-lg p-4 bg-card space-y-2">
+            <div className="iw-intelligence-card p-4 space-y-2">
         <p className="font-medium">Approval Required: Renewal Risk Mitigation</p>
         <p className="text-sm text-muted-foreground">Affected systems: CRM, Email, Task Manager</p>
         <p className="text-sm text-muted-foreground">RBAC scope: Manager or above</p>
@@ -470,7 +481,7 @@ function AgentColonySurface() {
   return (
     <div className="space-y-3">
       {agents.map((agent) => (
-        <div key={agent.name} className="border rounded-lg p-4 bg-card">
+        <div key={agent.name} className="iw-intelligence-card p-4">
           <p className="font-medium">{agent.name}</p>
           <p className="text-sm text-muted-foreground mt-1">Read: {agent.read}</p>
           <p className="text-sm text-muted-foreground">Proposed: {agent.proposed}</p>

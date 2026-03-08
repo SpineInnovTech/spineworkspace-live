@@ -221,6 +221,7 @@ export interface HydrationContext {
   role: string;
   tenantId: string;
   userName: string;
+  department?: string;
   connectedApps: string[];
   accessToken?: string;
   /** Extra context that UI components can pass */

@@ -35,6 +35,9 @@ export const productClient = () => import("../../../domains/account-success/view
 export const stakeholderOutcomes = () => import("../../../domains/account-success/views/stakeholder-outcomes-view");
 export const strategicObjectives = () => import("../../../domains/account-success/views/strategic-objectives-view");
 export const taskManager = () => import("../../../domains/account-success/views/task-manager-view");
+export const accountHealth = () => import("../../../domains/account-success/views/account-health-view");
+export const accountTeam = () => import("../../../domains/account-success/views/account-team-view");
+export const tasksCards = () => import("../../../domains/account-success/views/tasks-cards-view");
 
 // ─── Shell & Support ────────────────────────────────────────────────────────
 export const shell = () => import("../../../domains/account-success/shell");

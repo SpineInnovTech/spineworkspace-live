@@ -42,7 +42,7 @@ import {
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { LogoMark } from "../landing/Logo";
-import type { Domain } from "../workspace/workspace-config";
+import { getDomainConfig, type Domain } from "../workspace/workspace-config";
 
 interface OnboardingFlowProps {
   onComplete: (data: {
@@ -64,6 +64,8 @@ interface OnboardingFlowProps {
   }) => void;
   initialUserName?: string;
   initialEmail?: string;
+  /** Pre-select domain from landing use case (URL param ?domain=REVOPS) */
+  initialDomain?: Domain;
 }
 
 const STEPS = [
@@ -75,19 +77,22 @@ const STEPS = [
   { id: "activate", label: "Activate", icon: Rocket },
 ];
 
+// Order matches landing UseCaseSection: Revenue Ops first, then Customer Success, Sales, etc.
 const DOMAINS = [
+  { id: "REVOPS" as Domain, label: "Revenue Operations", icon: TrendingUp, colorClass: "text-violet-400", modules: "Revenue, Forecasting, Quotas, Analytics" },
   { id: "CUSTOMER_SUCCESS" as Domain, label: "Customer Success", icon: Users, colorClass: "text-emerald-400", modules: "Accounts, Contacts, Meetings, Risks, Tasks" },
-  { id: "BIZOPS" as Domain, label: "Business Operations", icon: TrendingUp, colorClass: "text-cyan-400", modules: "Projects, Workflows, Analytics, Accounts" },
   { id: "SALES" as Domain, label: "Sales", icon: Target, colorClass: "text-sky-400", modules: "Pipeline, Deals, Quotes, Forecasting" },
-  { id: "PRODUCT_ENGINEERING" as Domain, label: "Product & Engineering", icon: Code, colorClass: "text-indigo-400", modules: "Roadmap, Features, Bugs, Sprints" },
   { id: "MARKETING" as Domain, label: "Marketing", icon: MessageSquare, colorClass: "text-pink-400", modules: "Campaigns, Leads, Analytics, Content" },
+  { id: "PRODUCT_ENGINEERING" as Domain, label: "Product & Engineering", icon: Code, colorClass: "text-indigo-400", modules: "Roadmap, Features, Bugs, Sprints" },
+  { id: "BIZOPS" as Domain, label: "Business Operations", icon: TrendingUp, colorClass: "text-cyan-400", modules: "Projects, Workflows, Analytics, Accounts" },
   { id: "FINANCE" as Domain, label: "Finance", icon: DollarSign, colorClass: "text-teal-400", modules: "Revenue, Expenses, Invoices, Budget" },
   { id: "SERVICE" as Domain, label: "Service", icon: Mail, colorClass: "text-amber-400", modules: "Tickets, Customers, Knowledge, CSAT" },
   { id: "PROCUREMENT" as Domain, label: "Procurement", icon: ShoppingCart, colorClass: "text-lime-400", modules: "Vendors, Orders, Contracts, Spend" },
   { id: "IT_ADMIN" as Domain, label: "IT & Admin", icon: Wrench, colorClass: "text-slate-300", modules: "Users, Permissions, Integrations, Compliance" },
-  { id: "REVOPS" as Domain, label: "Revenue Operations", icon: TrendingUp, colorClass: "text-violet-400", modules: "Revenue, Forecasting, Quotas, Analytics" },
   { id: "STUDENT_TEACHER" as Domain, label: "Student / Teacher", icon: GraduationCap, colorClass: "text-orange-400", modules: "Courses, Assignments, Grades, Projects" },
 ] as const;
+
+const VALID_DOMAIN_IDS = new Set(DOMAINS.map((d) => d.id));
 
 const ROLE_OPTIONS = [
   "Founder",
@@ -129,7 +134,7 @@ const INTEGRATION_CATEGORIES = {
   },
 } as const;
 
-export function OnboardingFlowNew({ onComplete, initialUserName, initialEmail }: OnboardingFlowProps) {
+export function OnboardingFlowNew({ onComplete, initialUserName, initialEmail, initialDomain }: OnboardingFlowProps) {
   const auth = useAuth();
   const [step, setStep] = useState(0);
 
@@ -140,8 +145,10 @@ export function OnboardingFlowNew({ onComplete, initialUserName, initialEmail }:
   const [teamSize, setTeamSize] = useState<string>("");
   const [department, setDepartment] = useState("");
 
-  // Domain schema
-  const [selectedDomain, setSelectedDomain] = useState<Domain | null>(null);
+  // Domain schema — pre-select from landing use case URL param if valid
+  const [selectedDomain, setSelectedDomain] = useState<Domain | null>(
+    initialDomain && VALID_DOMAIN_IDS.has(initialDomain) ? initialDomain : null
+  );
 
   // Role & scope
   const [role, setRole] = useState("");
@@ -535,38 +542,59 @@ export function OnboardingFlowNew({ onComplete, initialUserName, initialEmail }:
                 <div className="text-center">
                   <h2 className="text-2xl font-bold">Tool & Data Connections</h2>
                   <p className="text-slate-500 text-sm">Connect one provider in each category.</p>
+                  {selectedDomain && (() => {
+                    const domainConfig = getDomainConfig(selectedDomain);
+                    const recommendedNames = new Set(domainConfig.connectors.flatMap((c) => c.options));
+                    const recommendedList = Array.from(recommendedNames).slice(0, 6).join(", ");
+                    return (
+                      <p className="text-slate-400 text-xs mt-2">
+                        Recommended for <span className="text-white font-medium">{domainConfig.label}</span>: {recommendedList}
+                        {recommendedNames.size > 6 ? "…" : ""}
+                      </p>
+                    );
+                  })()}
                 </div>
                 <div className="space-y-5">
-                  {Object.entries(INTEGRATION_CATEGORIES).map(([key, category]) => (
-                    <div key={key}>
-                      <h3 className="text-sm font-semibold mb-2">{category.label}</h3>
-                      <div className="grid md:grid-cols-4 gap-3">
-                        {category.options.map((option) => {
-                          const isSelected = connectors[key as keyof typeof connectors] === option.id;
-                          const isConnected = connectedConnectors.has(option.id);
-                          const isLoading = oauthLoading.has(option.id);
-                          return (
-                            <button
-                              key={option.id}
-                              onClick={() => {
-                                setConnectors((prev) => ({ ...prev, [key]: option.id }));
-                                initiateConnectorOAuth(option.id);
-                              }}
-                              disabled={isLoading}
-                              className={`rounded-xl border p-4 relative ${
-                                isSelected ? "border-emerald-500 bg-emerald-500/10" : "border-white/10 bg-white/5"
-                              }`}
-                            >
-                              <div className="text-2xl">{option.icon}</div>
-                              <p className="text-sm mt-1">{option.name}</p>
-                              {isLoading && <Loader2 className="w-4 h-4 absolute top-2 right-2 animate-spin text-sky-400" />}
-                              {!isLoading && isConnected && <CheckCircle2 className="w-4 h-4 absolute top-2 right-2 text-emerald-400" />}
-                            </button>
-                          );
-                        })}
+                  {Object.entries(INTEGRATION_CATEGORIES).map(([key, category]) => {
+                    const domainConfig = selectedDomain ? getDomainConfig(selectedDomain) : null;
+                    const recommendedKeys = domainConfig
+                      ? new Set(domainConfig.connectors.flatMap((c) => c.options).map((o) => o.toLowerCase().replace(/[\s.]/g, "")))
+                      : new Set<string>();
+                    return (
+                      <div key={key}>
+                        <h3 className="text-sm font-semibold mb-2">{category.label}</h3>
+                        <div className="grid md:grid-cols-4 gap-3">
+                          {category.options.map((option) => {
+                            const isSelected = connectors[key as keyof typeof connectors] === option.id;
+                            const isConnected = connectedConnectors.has(option.id);
+                            const isLoading = oauthLoading.has(option.id);
+                            const isRecommended = recommendedKeys.has(option.name.toLowerCase().replace(/[\s.]/g, ""));
+                            return (
+                              <button
+                                key={option.id}
+                                onClick={() => {
+                                  setConnectors((prev) => ({ ...prev, [key]: option.id }));
+                                  initiateConnectorOAuth(option.id);
+                                }}
+                                disabled={isLoading}
+                                className={`rounded-xl border p-4 relative ${
+                                  isSelected ? "border-emerald-500 bg-emerald-500/10" : "border-white/10 bg-white/5"
+                                }`}
+                              >
+                                {isRecommended && (
+                                  <span className="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded text-[10px] font-medium bg-violet-500/20 text-violet-300">Recommended</span>
+                                )}
+                                <div className="text-2xl">{option.icon}</div>
+                                <p className="text-sm mt-1">{option.name}</p>
+                                {isLoading && <Loader2 className="w-4 h-4 absolute top-2 right-2 animate-spin text-sky-400" />}
+                                {!isLoading && isConnected && <CheckCircle2 className="w-4 h-4 absolute top-2 right-2 text-emerald-400" />}
+                              </button>
+                            );
+                          })}
+                        </div>
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
                 <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-lg p-3 text-xs text-emerald-300 flex gap-2">
                   <Link2 className="w-4 h-4 shrink-0 mt-0.5" />

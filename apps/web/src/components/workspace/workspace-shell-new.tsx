@@ -23,7 +23,9 @@ import {
   User as UserIcon,
   Command,
   CheckSquare,
+  CheckCircle,
   Calendar,
+  CalendarDays,
   StickyNote,
   FileText,
   Briefcase,
@@ -65,6 +67,9 @@ import {
   ShieldCheck,
   Ticket,
   TrendingDown,
+  FormInput,
+  FilePen,
+  HeartPulse,
 } from "lucide-react";
 import { LogoMark } from "../landing/Logo";
 import { CommandPalette } from "../navigation/command-palette";
@@ -81,6 +86,8 @@ export type WorkspaceView = "PERSONAL" | "WORK";
 interface WorkspaceShellNewProps {
   domain: Domain;
   userName: string;
+  /** Department from onboarding (e.g. Customer Success, Sales) */
+  department?: string;
   initialView?: WorkspaceView;
   /** Deep link path e.g. /work/dashboard or /personal/calendar */
   initialPath?: string;
@@ -92,7 +99,9 @@ interface WorkspaceShellNewProps {
 const ICON_MAP: Record<string, any> = {
   LayoutDashboard,
   CheckSquare,
+  CheckCircle,
   Calendar,
+  CalendarDays,
   StickyNote,
   FileText,
   Briefcase,
@@ -131,6 +140,9 @@ const ICON_MAP: Record<string, any> = {
   ShieldCheck,
   Ticket,
   TrendingDown,
+  FormInput,
+  FileEdit: FilePen,
+  HeartPulse,
 };
 
 const MODULE_PATH_MAP: Record<string, string> = {
@@ -173,6 +185,32 @@ const MODULE_PATH_MAP: Record<string, string> = {
   RBAC: "/work/permissions",
   Approvals: "/work/compliance",
   Admin: "/work/users",
+  "Account Health": "/work/account-health",
+  "Account Team": "/work/account-team",
+  "Tasks & Actions": "/work/tasks-cards",
+  "Hub Home": "/personal/hub-home",
+  "Today": "/personal/hub-today",
+  "Knowledge Hub": "/personal/knowledge-hub",
+  "Pending review": "/work/pending-review",
+  "Decision log": "/work/decision-log",
+  "Revenue Command Center": "/work/revenue-command",
+  "Pipeline Forecasting": "/work/pipeline-forecasting",
+  "Collections": "/work/collections",
+  "Payment Portal": "/work/payment-portal",
+  "Compliance": "/work/compliance",
+  "Data Governance": "/work/data-governance",
+  "Invoice Approvals": "/work/invoice-approvals",
+  "Billing": "/work/billing",
+  "Accounting": "/work/accounting",
+  "Tax Compliance": "/work/tax",
+  "Payroll": "/work/payroll",
+  "Pipeline View": "/work/pipeline-view",
+  "Inventory": "/work/inventory",
+  "Incident Queue": "/work/incident-queue",
+  "Ops Command Center": "/work/ops-command-center",
+  "SLA Dashboard": "/work/sla-dashboard",
+  "Renewals": "/work/renewals",
+  "At-risk students": "/work/at-risk",
 };
 
 // ─── MAIN COMPONENT ─────────────────────────────────────────────────────────
@@ -180,7 +218,7 @@ const MODULE_PATH_MAP: Record<string, string> = {
 const DEFAULT_WORK_PATH = "/work/dashboard";
 const DEFAULT_PERSONAL_PATH = "/personal/dashboard";
 
-export function WorkspaceShellNew({ domain, userName, initialView = "WORK", initialPath, onLogout }: WorkspaceShellNewProps) {
+export function WorkspaceShellNew({ domain, userName, department, initialView = "WORK", initialPath, onLogout }: WorkspaceShellNewProps) {
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -289,28 +327,35 @@ export function WorkspaceShellNew({ domain, userName, initialView = "WORK", init
   }, [resolveNavigationTarget]);
 
   const handleDeepDive = useCallback((target: string) => {
+    // Maps landing use cases + command palette deep dives to workspace paths
     const deepDivePathMap: Record<string, string> = {
       "account-success": "/work/accounts",
+      "customer-success": "/work/accounts",
       personal: "/personal/dashboard",
       revops: "/work/revenue",
       salesops: "/work/pipeline",
+      sales: "/work/pipeline",
+      marketing: "/work/campaigns",
+      product: "/work/roadmap",
+      bizops: "/work/projects",
+      finance: "/work/revenue",
     };
     handleNavigate(deepDivePathMap[target] || "/work/dashboard");
   }, [handleNavigate]);
   
   return (
     <L2DrawerProvider>
-    <div className="h-screen w-screen flex flex-col overflow-hidden bg-[#0C1222] text-white font-sans">
-      {/* ─── HEADER ─────────────────────────────────────────────────────────── */}
-      <header className="h-14 border-b border-white/10 bg-[#0F1629] flex items-center px-4 gap-6 shrink-0">
+    <div className="h-screen w-screen flex flex-col overflow-hidden bg-[#0C1222] text-white font-sans" style={{ fontFamily: "var(--font-sans)" }}>
+      {/* ─── HEADER (Figma: 64px top bar) ───────────────────────────────────── */}
+      <header className="h-16 border-b border-white/[0.08] bg-[#0C1222] flex items-center px-4 gap-6 shrink-0" style={{ minHeight: 64 }}>
         {/* Logo */}
         <div className="flex items-center gap-2 shrink-0">
           <LogoMark size={28} color="#10B981" />
           <span className="font-bold text-sm hidden sm:inline text-white">IntegrateWise</span>
         </div>
         
-        {/* View Tabs */}
-        <div className="flex items-center gap-1 bg-black/20 rounded-lg p-0.5">
+        {/* View Tabs (Figma: domain color for Work active state) */}
+        <div className="flex items-center gap-1 rounded-lg p-0.5" style={{ background: "var(--iw-bg-tertiary)" }}>
           {(["PERSONAL", "WORK"] as const).map(view => (
             <motion.button
               key={view}
@@ -323,9 +368,10 @@ export function WorkspaceShellNew({ domain, userName, initialView = "WORK", init
               }}
               className={`px-4 py-1.5 rounded-md text-sm font-medium transition-all ${
                 activeView === view
-                  ? "bg-sky-500 text-white"
+                  ? "text-white"
                   : "text-slate-400 hover:text-white"
               }`}
+              style={activeView === view ? { backgroundColor: domainConfig.color } : undefined}
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
               layout
@@ -335,10 +381,15 @@ export function WorkspaceShellNew({ domain, userName, initialView = "WORK", init
           ))}
         </div>
         
-        {/* Search */}
+        {/* Search (Figma: bg #1E2535, border rgba(255,255,255,0.1)) */}
         <button
           onClick={() => setCommandPaletteOpen(true)}
-          className="flex-1 max-w-md h-9 px-3 rounded-lg bg-black/20 border border-white/10 flex items-center gap-2 text-sm text-slate-400 hover:border-white/20 transition-colors"
+          className="flex-1 max-w-md h-9 px-3 rounded-lg flex items-center gap-2 text-sm transition-colors hover:border-white/20"
+          style={{
+            background: "var(--iw-bg-tertiary)",
+            border: "1px solid var(--iw-border-light)",
+            color: "var(--iw-text-tertiary)",
+          }}
         >
           <Search className="w-4 h-4" />
           <span className="hidden sm:inline">Search... (⌘K)</span>
@@ -429,7 +480,7 @@ export function WorkspaceShellNew({ domain, userName, initialView = "WORK", init
             <div className="p-4 border-b border-white/10">
               <div className="flex items-center gap-2 text-sm">
                 <div 
-                  className="w-8 h-8 rounded-lg flex items-center justify-center text-lg"
+                  className="w-8 h-8 rounded-lg flex items-center justify-center text-lg shrink-0"
                   style={{ backgroundColor: `${domainConfig.color}20` }}
                 >
                   {domainConfig.icon}
@@ -438,7 +489,9 @@ export function WorkspaceShellNew({ domain, userName, initialView = "WORK", init
                   <div className="font-semibold text-xs text-white truncate">
                     {domainConfig.label}
                   </div>
-                  <div className="text-[10px] text-slate-400">Domain</div>
+                  <div className="text-[10px] text-slate-400 truncate">
+                    {department || "Domain"}
+                  </div>
                 </div>
               </div>
             </div>

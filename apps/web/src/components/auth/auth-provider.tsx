@@ -28,6 +28,7 @@ export interface OnboardingMetadata {
   userName?: string;
   userRole?: string;
   workspacePreference?: "WORK" | "PERSONAL" | "BOTH";
+  department?: string;
   connectors?: { crm?: string; task?: string; workspace?: string };
 }
 

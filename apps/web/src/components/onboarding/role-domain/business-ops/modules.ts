@@ -27,7 +27,11 @@ export const integrationsHub = () => import("../../../integrations-hub");
 
 // ─── Personal / Workspace Views (used by PERSONAL domain) ───────────────────
 export const personalDashboard = () => import("../../../domains/personal/dashboard");
+export const hubHome = () => import("../../../domains/personal/hub-home-view");
+export const hubToday = () => import("../../../domains/personal/hub-today-view");
+export const knowledgeHub = () => import("../../../domains/personal/knowledge-hub-view");
 export const documentStorage = () => import("../../../document-storage/document-storage");
+export const bookmarks = () => import("../../../domains/personal/bookmarks-view");
 
 // ─── Hydration Fabric Admin (system-wide) ───────────────────────────────────
 export const fabricAdmin = () => import("../../../hydration/fabric-admin-panel");

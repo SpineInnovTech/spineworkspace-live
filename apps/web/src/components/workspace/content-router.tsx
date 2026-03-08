@@ -1,20 +1,14 @@
 /**
  * Content Router
- * 
- * Maps domains and module IDs to existing component files via Role-Domain Module Registries.
- * Implements lazy loading + data density scoring per spec Section 6.
- * 
- * "Normalize Once, Render Anywhere" — content components are domain-agnostic,
- * router provides domain-specific data context.
- * 
- * ARCHITECTURE: All import paths are centralized in the role-domain/<domain>/modules.ts registries.
- * This file only maps (domain, moduleId) → registry export. Import path changes only
- * need to happen in the modules.ts files, not here.
- * 
- * CRITICAL FIX: React.lazy requires default exports.
- * All existing components use NAMED exports, so we wrap each import
- * to re-export the first function as default. Lazy components are
- * cached in a Map to avoid re-creating them on every render.
+ *
+ * Maps (domain, moduleId) to lazy-loaded components. Domain comes from onboarding;
+ * Work view is domain-driven (getWorkNavigation(domain)). Each domain's modules
+ * must be backed by domain-specific design or implementation; see
+ * DESIGN_SOURCES_INTEGRATION.md for per-domain status.
+ *
+ * Import paths live in role-domain/<domain>/modules.ts; this file maps
+ * (domain, moduleId) → loader. React.lazy requires default exports;
+ * named exports are wrapped via wrapNamedExport.
  */
 
 import React, { Suspense } from "react";
@@ -26,6 +20,12 @@ import * as csModules from "../onboarding/role-domain/account-success/modules";
 import * as salesModules from "../onboarding/role-domain/salesops/modules";
 import * as revopsModules from "../onboarding/role-domain/revops/modules";
 import * as bizopsModules from "../onboarding/role-domain/business-ops/modules";
+import * as bizopsDomainModules from "../onboarding/role-domain/bizops/modules";
+import * as serviceModules from "../onboarding/role-domain/service/modules";
+import * as procurementModules from "../onboarding/role-domain/procurement/modules";
+import * as studentTeacherModules from "../onboarding/role-domain/student-teacher/modules";
+import * as financeModules from "../onboarding/role-domain/finance/modules";
+import * as productEngineeringModules from "../onboarding/role-domain/product-engineering/modules";
 import * as marketingModules from "../onboarding/role-domain/marketing/modules";
 
 // Loading skeleton
@@ -47,7 +47,10 @@ function LoadingSkeleton() {
 function EmptyState({ message }: { message: string }) {
   return (
     <div className="flex items-center justify-center h-full p-12">
-      <div className="text-center space-y-3 max-w-md">
+      <div className="text-center space-y-4 max-w-md">
+        <div className="w-12 h-12 rounded-full bg-white/5 flex items-center justify-center mx-auto">
+          <span className="text-2xl opacity-60">📊</span>
+        </div>
         <div className="text-slate-400 text-sm">{message}</div>
         <div className="text-xs text-slate-500">
           This module will appear automatically once sufficient data is available
@@ -128,6 +131,9 @@ const DOMAIN_CONTENT_MAP: Record<Domain, Record<string, () => Promise<any>>> = {
     "stakeholder-outcomes":  csModules.stakeholderOutcomes,
     "strategic-objectives":  csModules.strategicObjectives,
     "task-manager":          csModules.taskManager,
+    "account-health":        csModules.accountHealth,
+    "account-team":         csModules.accountTeam,
+    "tasks-cards":          csModules.tasksCards,
     // Fabric Admin (system-wide)
     "fabric-admin":          bizopsModules.fabricAdmin,
   },
@@ -149,15 +155,19 @@ const DOMAIN_CONTENT_MAP: Record<Domain, Record<string, () => Promise<any>>> = {
   // ─── MARKETING ────────────────────────────────────────────────────────────
   MARKETING: {
     dashboard:    marketingModules.dashboard,
-    campaigns:    marketingModules.campaigns,
-    leads:        marketingModules.forms,
-    analytics:    marketingModules.attribution,
-    email:        marketingModules.emailStudio,
-    social:       marketingModules.social,
-    blog:         marketingModules.blog,
-    website:      marketingModules.websiteDashboard,
-    attribution:  marketingModules.attribution,
-    forms:        marketingModules.forms,
+    campaigns:   marketingModules.campaigns,
+    leads:       marketingModules.forms,
+    analytics:   marketingModules.attribution,
+    email:       marketingModules.emailStudio,
+    social:      marketingModules.social,
+    blog:        marketingModules.blog,
+    website:     marketingModules.websiteDashboard,
+    attribution: marketingModules.attribution,
+    forms:       marketingModules.forms,
+    seo:         marketingModules.seo,
+    media:       marketingModules.media,
+    pages:       marketingModules.pages,
+    theme:       marketingModules.theme,
     "fabric-admin": bizopsModules.fabricAdmin,
   },
 
@@ -172,12 +182,17 @@ const DOMAIN_CONTENT_MAP: Record<Domain, Record<string, () => Promise<any>>> = {
     "comp-plans": revopsModules.revopsViews,
     analytics:    revopsModules.revopsViews,
     reports:      revopsModules.revopsViews,
+    "revenue-command": revopsModules.revopsViews,
+    "pipeline-forecasting": revopsModules.revopsViews,
+    "pending-review": revopsModules.pendingReview,
+    "decision-log": revopsModules.decisionLog,
     "fabric-admin": bizopsModules.fabricAdmin,
   },
 
   // ─── PRODUCT & ENGINEERING ────────────────────────────────────────────────
   PRODUCT_ENGINEERING: {
     dashboard:  bizopsModules.dashboard,
+    "incident-queue": productEngineeringModules.incidentQueue,
     roadmap:    bizopsModules.workflows,
     features:   bizopsModules.tasks,
     bugs:       bizopsModules.tasks,
@@ -195,15 +210,25 @@ const DOMAIN_CONTENT_MAP: Record<Domain, Record<string, () => Promise<any>>> = {
     revenue:      bizopsModules.analyticsView,
     expenses:     bizopsModules.analyticsView,
     invoices:     bizopsModules.documents,
+    "invoice-approvals": financeModules.invoiceApprovals,
     reports:      bizopsModules.analyticsView,
     forecasting:  bizopsModules.analyticsView,
     budget:       bizopsModules.analyticsView,
+    billing:      bizopsModules.documents,
+    accounting:   bizopsModules.analyticsView,
+    tax:          bizopsModules.documents,
+    payroll:      bizopsModules.analyticsView,
+    collections:  bizopsModules.analyticsView,
+    "payment-portal": bizopsModules.dashboard,
+    compliance:   bizopsModules.documents,
+    "data-governance": bizopsModules.documents,
     "fabric-admin": bizopsModules.fabricAdmin,
   },
 
   // ─── CUSTOMER SERVICE ─────────────────────────────────────────────────────
   SERVICE: {
     dashboard:    bizopsModules.dashboard,
+    "sla-dashboard": serviceModules.slaDashboard,
     tickets:      bizopsModules.tasks,
     customers:    bizopsModules.accounts,
     knowledge:    bizopsModules.documents,
@@ -215,6 +240,7 @@ const DOMAIN_CONTENT_MAP: Record<Domain, Record<string, () => Promise<any>>> = {
   // ─── PROCUREMENT ──────────────────────────────────────────────────────────
   PROCUREMENT: {
     dashboard:  bizopsModules.dashboard,
+    renewals:   procurementModules.renewals,
     vendors:    bizopsModules.accounts,
     orders:     bizopsModules.tasks,
     contracts:  bizopsModules.documents,
@@ -237,6 +263,7 @@ const DOMAIN_CONTENT_MAP: Record<Domain, Record<string, () => Promise<any>>> = {
   // ─── STUDENT / TEACHER ────────────────────────────────────────────────────
   STUDENT_TEACHER: {
     dashboard:    bizopsModules.dashboard,
+    "at-risk":   studentTeacherModules.atRisk,
     courses:      bizopsModules.workflows,
     assignments:  bizopsModules.tasks,
     grades:       bizopsModules.analyticsView,
@@ -248,23 +275,31 @@ const DOMAIN_CONTENT_MAP: Record<Domain, Record<string, () => Promise<any>>> = {
   // ─── BUSINESS OPS ─────────────────────────────────────────────────────────
   BIZOPS: {
     dashboard:  bizopsModules.dashboard,
+    "ops-command-center": bizopsDomainModules.opsCommandCenter,
     projects:   bizopsModules.workflows,
     workflows:  bizopsModules.workflows,
     analytics:  bizopsModules.analyticsView,
     accounts:   bizopsModules.accounts,
     tasks:      bizopsModules.tasks,
     docs:       bizopsModules.documents,
+    "pipeline-view": bizopsModules.workflows,
+    inventory:  bizopsModules.analyticsView,
+    "knowledge-space": bizopsModules.documents,
     "fabric-admin": bizopsModules.fabricAdmin,
   },
 
   // ─── PERSONAL ─────────────────────────────────────────────────────────────
   PERSONAL: {
-    dashboard:  bizopsModules.personalDashboard,
+    dashboard:   bizopsModules.personalDashboard,
+    "hub-home": bizopsModules.hubHome,
+    "hub-today": bizopsModules.hubToday,
+    "knowledge-hub": bizopsModules.knowledgeHub,
     tasks:      bizopsModules.tasks,
     calendar:   bizopsModules.calendarView,
     notes:      bizopsModules.documents,
     projects:   bizopsModules.workflows,
     docs:       bizopsModules.documentStorage,
+    bookmarks:  bizopsModules.bookmarks,
     "fabric-admin": bizopsModules.fabricAdmin,
   },
 };
@@ -290,10 +325,16 @@ export function ContentRouter({
   if (!componentLoader) {
     return (
       <div className="flex items-center justify-center h-full p-12">
-        <div className="text-center space-y-3">
-          <div className="text-slate-400">Module not found</div>
-          <div className="text-xs text-slate-500 font-mono">
-            {domain}/{moduleId}
+        <div className="text-center space-y-4 max-w-md">
+          <div className="w-14 h-14 rounded-full bg-white/5 flex items-center justify-center mx-auto">
+            <span className="text-3xl opacity-60">🔍</span>
+          </div>
+          <div className="text-slate-400 font-medium">Module not found</div>
+          <div className="text-xs text-slate-500 font-mono bg-black/20 px-3 py-2 rounded">
+            {domain} / {moduleId}
+          </div>
+          <div className="text-xs text-slate-500">
+            Use the sidebar or ⌘K to navigate to an available module
           </div>
         </div>
       </div>

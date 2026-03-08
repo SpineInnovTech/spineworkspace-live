@@ -25,6 +25,10 @@ service = "integratewise-knowledge"
 binding = "BFF"
 service = "integratewise-bff"
 
+[[services]]
+binding = "L2"
+service = "integratewise-l2"
+
 # Queue producer — inbound webhook/connector data → pipeline
 [[queues.producers]]
 queue = "connector.inbound"
