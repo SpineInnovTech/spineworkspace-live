@@ -1,0 +1,19 @@
+{
+  "mcpServers": {
+    "integratewise": {
+      "url": "https://n8n.integratewise.online/mcp",
+      "type": "streamableHttp"
+    },
+    "supabase": {
+      "url": "https://mcp.supabase.com/mcp?project_ref=hrrbciljsqxnmuwwnrnt",
+      "headers": {}
+    },
+    "cloudflare": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@cloudflare/mcp-server-cloudflare"
+      ]
+    }
+  }
+}
