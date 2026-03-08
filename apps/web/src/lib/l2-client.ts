@@ -273,15 +273,5 @@ export async function recordEvent(_event: L2Event): Promise<void> {
   }
 }
 
-export {
-  L2ViewContext,
-  L2EntityRef,
-  L2Insight,
-  L2Recommendation,
-  L2Decision,
-  L2Entity,
-  L2Context,
-  L2Event,
-  L2Error,
-  // Note: L2ClientError, getInsights, getRecommendations, etc. are already exported individually above
-};
+// All types and functions are already exported individually above
+// No need for re-export block to avoid isolatedModules conflicts
