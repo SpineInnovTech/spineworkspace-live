@@ -82,7 +82,7 @@ export function useL2DismissInsight(ctx: L2ViewContext | null) {
         ? recordEvent({
             type: "user_action",
             source: "personal-today",
-            payload: { action: "dismiss", insightId },
+            payload: { action: "dismiss", insightId, userId: ctx.userId },
           })
         : Promise.reject(new Error("No L2 context")),
     onSuccess: (_, __, ctx) => {

@@ -102,6 +102,8 @@ function routeIntelligenceRequest(request: Request, env: Env): Promise<Response>
     rewrittenPath = '/v1/situations';
   } else if (rewrittenPath === '/api/v1/intelligence/agents') {
     rewrittenPath = '/health';
+  } else if (rewrittenPath.startsWith('/api/v1/intelligence/accelerator/')) {
+    rewrittenPath = rewrittenPath.replace('/api/v1/intelligence/accelerator/', '/v1/accelerator/');
   }
 
   // /api/v1/cognitive/* -> consolidated intelligence routes

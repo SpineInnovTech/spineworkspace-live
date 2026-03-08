@@ -108,7 +108,7 @@
 | PRODUCT_ENGINEERING Incident Queue | ✅ | useL2Insights; “AI Insights” sidebar when insights.length > 0 |
 | Other primary Work views | ✅ | BIZOPS ops-command-center, SERVICE sla-dashboard, PROCUREMENT renewals, STUDENT_TEACHER at-risk, FINANCE invoice-approvals — minimal useL2Insights + useL2Recommendations (wired, render when backend returns data) |
 
-**Next (backend):** Persist recommendations + decisions in REVOPS; materialize insights for one more domain (e.g. SERVICE SLA risks). Flow A/B/C → recordEvent → L2.
+**Next (backend):** Materialize insights for one more domain (e.g. SERVICE SLA risks). Flow A/B/C → recordEvent → L2.
 
 ---
 
@@ -117,6 +117,7 @@
 - **Done:** Finance Invoice Approvals; REVOPS dashboard + revops-views; fallback domain wiring; 12 domain first modules wired.
 - **Done this pass:** L2 client + stub Worker + gateway route; useL2 hooks; pending-review + decision-log + incident-queue L2-wired; all primary Work views thin L2 adapter.
 - **Done (quick wins):** QueryClientProvider in AppShell; L2 in deploy-workers.yml; IT_ADMIN audit-logs → ITAuditLogsView; Personal Today useL2Insights.
-- **Done (reach pass):** Gateway deploy unblocked (removed connector.inbound); L2 returns demo insight for personal-today; "Suggested by IntegrateWise" card with What it found + Why it matters + Approve/Dismiss; useL2DismissInsight hook; POST /events accepts dismiss.
+- **Done (reach pass):** Gateway deploy unblocked; L2 demo flow; "Suggested by IntegrateWise" card; useL2DismissInsight hook.
+- **Done (backend strengthen):** L2 recommendations with 2 demo recs; POST decision persists (KV or in-memory); decision log shows approved/rejected; accelerator routes (health-score, churn-prediction) in think; gateway rewrite for /intelligence/accelerator/*.
 - **Next:** L2 KV persistence (optional); audit log in Work (REVOPS/FINANCE); Flow A/B/C → L2 events.
 - **Backlog:** Full Flow A/B/C; connector health UI.
