@@ -102,16 +102,19 @@ const HeroSection = ({ className = '' }: HeroSectionProps) => {
       id="hero"
       className={`section-pinned ${className}`}
     >
-      {/* Background Image */}
+      {/* Background Image with loading state */}
       <div
         ref={bgRef}
-        className="absolute inset-0 w-full h-full"
-        style={{
-          backgroundImage: 'url(/hero_cables.png)',
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-        }}
-      />
+        className="absolute inset-0 w-full h-full bg-iw-bg-secondary"
+      >
+        <img
+          src="/hero_cables.png"
+          alt=""
+          className="w-full h-full object-cover"
+          loading="eager"
+          decoding="async"
+        />
+      </div>
 
       {/* Dark Overlay */}
       <div ref={overlayRef} className="absolute inset-0 bg-iw-bg/80" />

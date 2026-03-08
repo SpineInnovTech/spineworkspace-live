@@ -1,12 +1,17 @@
 /**
  * Pricing Page - Marketing landing page for pricing plans
  * 
- * Independent pricing page that doesn't redirect to app automatically
- * Users can view plans and choose to sign up or navigate to app manually
+ * Uses Anti-Gravity dark theme for brand consistency
+ * Integrated with shared Navigation and Footer components
  */
-import React from "react";
 import { Link } from "react-router";
-import { Check, Zap, Users, Building2, Rocket, ArrowRight, Shield } from "lucide-react";
+import { Check, Zap, Users, Building2, Rocket, ArrowRight, Shield, Smartphone, MessageSquare, Headphones } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { APP_SIGNUP_URL } from "@/lib/app-urls";
+import Navigation from "@/components/landing/sections/Navigation";
+import Footer from "@/components/landing/sections/Footer";
 
 const tiers = [
   {
@@ -66,6 +71,13 @@ const tiers = [
   },
 ];
 
+const includedFeatures = [
+  { icon: Smartphone, label: "Works on Any Device", desc: "PWA — phones, tablets, desktops" },
+  { icon: MessageSquare, label: "Messaging Integration", desc: "Morning Brief & alerts via Slack, Teams, or SMS" },
+  { icon: Shield, label: "Regional Data Residency", desc: "Your data stays in your region" },
+  { icon: Headphones, label: "Support", desc: "Community or priority, your choice" },
+];
+
 const faqItems = [
   {
     q: "Does it work on any device?",
@@ -95,169 +107,162 @@ const faqItems = [
 
 export function PricingPage() {
   return (
-    <>
+    <div className="min-h-screen bg-iw-bg">
+      <Navigation />
+
       {/* Hero */}
-      <section className="py-24 lg:py-32 relative overflow-hidden">
-        <div className="container mx-auto px-4 text-center relative z-10">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-          >
-            <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground/50 mb-4">Pricing</p>
-          </motion.div>
-          <motion.h1
-            className="text-4xl md:text-5xl lg:text-[3.5rem] tracking-[-0.03em] mb-5 font-normal"
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-          >
+      <section className="pt-32 pb-20 px-6 lg:px-12">
+        <div className="max-w-4xl mx-auto text-center">
+          <span className="font-mono text-xs tracking-[0.2em] text-iw-accent uppercase">
+            Pricing
+          </span>
+          <h1 className="mt-6 font-display font-bold text-4xl lg:text-6xl text-iw-text">
             Start Free. Scale When Ready.
-          </motion.h1>
-          <motion.p
-            className="max-w-2xl mx-auto text-muted-foreground mb-6"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-          >
+          </h1>
+          <p className="mt-6 text-lg text-iw-text-secondary max-w-2xl mx-auto">
             No credit card required. Cancel anytime. 40% lower total cost than legacy ERP integrations.
-          </motion.p>
-          <motion.div
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/70 backdrop-blur-sm border border-black/[0.04] text-sm text-muted-foreground"
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: 0.4, type: "spring", stiffness: 300, damping: 20 }}
-          >
-            <motion.div
-              className="w-1.5 h-1.5 rounded-full bg-emerald-500"
-              animate={{ scale: [1, 1.4, 1], opacity: [1, 0.6, 1] }}
-              transition={{ duration: 2, repeat: Infinity }}
-            />
+          </p>
+          <div className="mt-6 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 text-sm text-iw-text-secondary">
+            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
             Over 2,400 businesses connected this month
-          </motion.div>
+          </div>
         </div>
       </section>
 
       {/* Tiers */}
-      <section className="py-16 border-t border-black/[0.04]">
-        <div className="container mx-auto px-4">
-          <StaggerChildren
-            className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5"
-            stagger={0.1}
-          >
+      <section className="py-16 px-6 lg:px-12 border-t border-white/5">
+        <div className="max-w-6xl mx-auto">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {tiers.map((tier) => (
-              <StaggerItem key={tier.name}>
-                <motion.div
-                  whileHover={{ y: -6 }}
-                  transition={{ type: "spring", stiffness: 300, damping: 20 }}
-                  className="h-full"
-                >
-                  <Card
-                    className={`relative h-full rounded-2xl ${
-                      tier.popular ? "shadow-lg border-[#0a0a0a]/20" : "border-black/[0.04]"
-                    } hover:shadow-xl transition-shadow duration-300`}
-                  >
-                    {tier.popular && (
-                      <Badge className="absolute -top-3 left-1/2 -translate-x-1/2 bg-[#0a0a0a] text-white rounded-full px-4">
-                        Most Popular
-                      </Badge>
+              <Card
+                key={tier.name}
+                className={`relative h-full rounded-2xl border transition-all duration-300 hover:-translate-y-1 ${
+                  tier.popular 
+                    ? "bg-iw-accent/10 border-iw-accent/30 shadow-lg shadow-iw-accent/10" 
+                    : "bg-white/5 border-white/10 hover:bg-white/[0.07]"
+                }`}
+              >
+                {tier.popular && (
+                  <Badge className="absolute -top-3 left-1/2 -translate-x-1/2 bg-iw-accent text-iw-bg rounded-full px-4">
+                    Most Popular
+                  </Badge>
+                )}
+                <CardContent className="p-7">
+                  <div className="flex items-center gap-3 mb-4">
+                    <div className="w-10 h-10 rounded-xl bg-iw-accent/20 flex items-center justify-center">
+                      <tier.icon className="h-5 w-5 text-iw-accent" />
+                    </div>
+                    <h3 className="text-lg font-display font-medium text-iw-text">{tier.name}</h3>
+                  </div>
+                  <div className="mb-4">
+                    <span className="text-4xl font-display font-bold text-iw-text">{tier.price}</span>
+                    {tier.period && (
+                      <span className="text-iw-text-secondary ml-1 text-sm">{tier.period}</span>
                     )}
-                    <CardContent className="p-7">
-                      <div className="flex items-center gap-3 mb-4">
-                        <div className="w-10 h-10 rounded-xl bg-[#f4f4f5] flex items-center justify-center">
-                          <tier.icon className="h-5 w-5" />
-                        </div>
-                        <h3 className="text-lg font-normal">{tier.name}</h3>
-                      </div>
-                      <div className="mb-4">
-                        <span className="text-4xl tracking-[-0.02em] font-normal">{tier.price}</span>
-                        {tier.period && (
-                          <span className="text-muted-foreground ml-1 text-sm">{tier.period}</span>
-                        )}
-                      </div>
-                      <p className="text-sm text-muted-foreground mb-6">{tier.description}</p>
+                  </div>
+                  <p className="text-sm text-iw-text-secondary mb-6">{tier.description}</p>
 
-                      <Button
-                        className={`w-full mb-6 rounded-full ${tier.popular ? "bg-[#0a0a0a] hover:bg-[#1a1a1a]" : ""}`}
-                        variant={tier.popular ? "default" : "outline"}
-                        asChild
-                      >
-                        <Link to={tier.cta === "Contact Sales" ? "/app?intent=contact_sales" : `/app?plan=${tier.name.toLowerCase()}`}>
-                          {tier.cta}
-                          <ArrowRight className="ml-2 h-4 w-4" />
-                        </Link>
-                      </Button>
+                  <Button
+                    className={`w-full mb-6 rounded-full ${
+                      tier.popular 
+                        ? "bg-iw-accent text-iw-bg hover:bg-iw-accent/90" 
+                        : "bg-white/10 text-iw-text hover:bg-white/20 border border-white/10"
+                    }`}
+                    asChild
+                  >
+                    <Link to={tier.cta === "Contact Sales" ? "/contact" : `${APP_SIGNUP_URL}?plan=${tier.name.toLowerCase()}`}>
+                      {tier.cta}
+                      <ArrowRight className="ml-2 h-4 w-4" />
+                    </Link>
+                  </Button>
 
-                      <ul className="space-y-3">
-                        {tier.features.map((f) => (
-                          <li key={f} className="flex items-start gap-2 text-sm text-muted-foreground">
-                            <Check className="h-4 w-4 shrink-0 mt-0.5 text-foreground" />
-                            {f}
-                          </li>
-                        ))}
-                      </ul>
-                    </CardContent>
-                  </Card>
-                </motion.div>
-              </StaggerItem>
+                  <ul className="space-y-3">
+                    {tier.features.map((f) => (
+                      <li key={f} className="flex items-start gap-2 text-sm text-iw-text-secondary">
+                        <Check className="h-4 w-4 shrink-0 mt-0.5 text-iw-accent" />
+                        {f}
+                      </li>
+                    ))}
+                  </ul>
+                </CardContent>
+              </Card>
             ))}
-          </StaggerChildren>
+          </div>
         </div>
       </section>
 
       {/* Every Plan Includes */}
-      <section className="py-16 bg-[#fafafa]">
-        <div className="container mx-auto px-4">
-          <FadeIn className="text-center mb-12">
-            <h2 className="text-2xl md:text-3xl tracking-tight mb-4">Every Plan Includes</h2>
-          </FadeIn>
-          <StaggerChildren
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
-            stagger={0.08}
-          >
-            {[
-              { icon: Smartphone, label: "Works on Any Device", desc: "PWA — phones, tablets, desktops" },
-              { icon: MessageSquare, label: "Messaging Integration", desc: "Morning Brief & alerts via Slack, Teams, or SMS" },
-              { icon: Shield, label: "Regional Data Residency", desc: "Your data stays in your region" },
-              { icon: Headphones, label: "Support", desc: "Community or priority, your choice" },
-            ].map((item) => (
-              <StaggerItem key={item.label}>
-                <div className="text-center">
-                  <motion.div
-                    className="w-12 h-12 mx-auto rounded-xl bg-muted flex items-center justify-center mb-3"
-                    whileHover={{ scale: 1.1, rotate: 3 }}
-                    transition={{ type: "spring", stiffness: 300, damping: 15 }}
-                  >
-                    <item.icon className="h-5 w-5" />
-                  </motion.div>
-                  <h4 className="text-sm mb-1">{item.label}</h4>
-                  <p className="text-xs text-muted-foreground">{item.desc}</p>
+      <section className="py-16 px-6 lg:px-12 border-t border-white/5">
+        <div className="max-w-6xl mx-auto">
+          <h2 className="text-2xl md:text-3xl font-display font-bold text-iw-text text-center mb-12">
+            Every Plan Includes
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {includedFeatures.map((item) => (
+              <div key={item.label} className="text-center">
+                <div className="w-12 h-12 mx-auto rounded-xl bg-iw-accent/20 flex items-center justify-center mb-3">
+                  <item.icon className="h-5 w-5 text-iw-accent" />
                 </div>
-              </StaggerItem>
+                <h4 className="text-sm font-medium text-iw-text mb-1">{item.label}</h4>
+                <p className="text-xs text-iw-text-secondary">{item.desc}</p>
+              </div>
             ))}
-          </StaggerChildren>
+          </div>
         </div>
       </section>
 
       {/* FAQ */}
-      <section className="py-24 border-t">
-        <div className="container mx-auto px-4">
-          <FadeIn className="text-center mb-12">
-            <h2 className="text-2xl md:text-3xl tracking-tight mb-4">Frequently Asked Questions</h2>
-          </FadeIn>
-          <StaggerChildren
-            className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto"
-            stagger={0.1}
-          >
+      <section className="py-24 px-6 lg:px-12 border-t border-white/5">
+        <div className="max-w-4xl mx-auto">
+          <h2 className="text-2xl md:text-3xl font-display font-bold text-iw-text text-center mb-12">
+            Frequently Asked Questions
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             {faqItems.map((item) => (
-              <StaggerItem key={item.q}>
-                <h4 className="text-sm mb-2">{item.q}</h4>
-                <p className="text-sm text-muted-foreground">{item.a}</p>
-              </StaggerItem>
+              <div key={item.q}>
+                <h4 className="text-sm font-medium text-iw-text mb-2">{item.q}</h4>
+                <p className="text-sm text-iw-text-secondary leading-relaxed">{item.a}</p>
+              </div>
             ))}
-          </StaggerChildren>
+          </div>
         </div>
       </section>
-    </>
+
+      {/* Final CTA */}
+      <section className="py-20 px-6 lg:px-12 border-t border-white/5">
+        <div className="max-w-2xl mx-auto text-center">
+          <h2 className="font-display font-bold text-3xl lg:text-4xl text-iw-text mb-6">
+            Ready to get started?
+          </h2>
+          <p className="text-iw-text-secondary mb-8">
+            Join thousands of businesses already using IntegrateWise to unify their workflow.
+          </p>
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+            <a href={APP_SIGNUP_URL}>
+              <Button 
+                size="lg" 
+                className="bg-iw-accent text-iw-bg font-semibold px-8 py-6 text-base btn-lift"
+              >
+                <Rocket className="mr-2 w-5 h-5" />
+                Start Free Trial
+              </Button>
+            </a>
+            <Link to="/contact">
+              <Button 
+                variant="outline" 
+                size="lg" 
+                className="border-white/20 text-iw-text hover:bg-white/5 px-8 py-6 text-base"
+              >
+                Contact Sales
+              </Button>
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <Footer />
+    </div>
   );
 }
+
+export default PricingPage;

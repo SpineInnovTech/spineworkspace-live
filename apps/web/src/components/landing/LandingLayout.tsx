@@ -14,7 +14,7 @@ export function LandingLayout() {
   return (
     <div className="min-h-screen bg-[var(--color-iw-bg)]">
       <Navigation />
-      <main>
+      <main id="main-content" tabIndex={-1}>
         <React.Suspense fallback={fallback}>
           <Outlet />
         </React.Suspense>

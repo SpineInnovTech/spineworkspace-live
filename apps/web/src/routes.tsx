@@ -47,6 +47,7 @@ const PrivacyPage = React.lazy(() => import("@/pages/landing/PrivacyPage"));
 const TermsPage = React.lazy(() => import("@/pages/landing/TermsPage"));
 const CookiesPage = React.lazy(() => import("@/pages/landing/CookiesPage"));
 const DpaPage = React.lazy(() => import("@/pages/landing/DpaPage"));
+const PricingPage = React.lazy(() => import("@/components/landing/PricingPage").then((m) => ({ default: m.default })));
 
 const AppShell = React.lazy(() => import("@/AppShell"));
 const OAuthCallbackPage = React.lazy(() => import("@/components/connectors/oauth-callback"));
@@ -78,11 +79,10 @@ export const router = createBrowserRouter([
       { path: "terms", Component: TermsPage },
       { path: "cookies", Component: CookiesPage },
       { path: "dpa", Component: DpaPage },
-      // Marketing/auth pages - minimal redirects to fix immediate issues
+      { path: "pricing", Component: PricingPage },
       { path: "login", element: <Navigate to="/app" replace /> },
       { path: "signup", Component: SignupPage },
       { path: "signin", element: <Navigate to="/app" replace /> },
-      { path: "pricing", element: <Navigate to="/app" replace /> },
     ],
   },
 
