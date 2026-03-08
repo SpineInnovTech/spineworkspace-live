@@ -12,6 +12,40 @@ import { resolveTenantContext, extractTenantId, getPlanLimits, getTenantBySlug }
 import type { Env } from './context';
 import type { Plan, TenantStatus, UserStatus, WorkspaceType } from './types';
 
+// AES-256-GCM token encryption helpers
+async function deriveKey(secret: string): Promise<CryptoKey> {
+  const keyMaterial = await crypto.subtle.importKey(
+    'raw',
+    new TextEncoder().encode(secret.slice(0, 32).padEnd(32, '0')),
+    { name: 'AES-GCM' },
+    false,
+    ['encrypt', 'decrypt']
+  );
+  return keyMaterial;
+}
+
+async function encryptToken(plaintext: string, encryptionKey?: string): Promise<string> {
+  if (!encryptionKey || !plaintext) return plaintext;
+  const key = await deriveKey(encryptionKey);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const encoded = new TextEncoder().encode(plaintext);
+  const ciphertext = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, encoded);
+  const combined = new Uint8Array(iv.length + new Uint8Array(ciphertext).length);
+  combined.set(iv);
+  combined.set(new Uint8Array(ciphertext), iv.length);
+  return `enc:${btoa(String.fromCharCode(...combined))}`;
+}
+
+async function decryptToken(encrypted: string, encryptionKey?: string): Promise<string> {
+  if (!encryptionKey || !encrypted.startsWith('enc:')) return encrypted;
+  const key = await deriveKey(encryptionKey);
+  const raw = Uint8Array.from(atob(encrypted.slice(4)), c => c.charCodeAt(0));
+  const iv = raw.slice(0, 12);
+  const ciphertext = raw.slice(12);
+  const plaintext = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, ciphertext);
+  return new TextDecoder().decode(plaintext);
+}
+
 const app = new Hono<{ Bindings: Env }>();
 
 // CORS middleware
@@ -820,10 +854,19 @@ app.get('/v1/connectors/:provider/authorize', async (c) => {
     return c.json({ error: `OAuth credentials not configured for ${provider}` }, 500);
   }
 
-  // Generate CSRF state token
+  // Generate CSRF state token and store server-side in KV
   const state = crypto.randomUUID();
   const redirectUri = `${origin}/oauth/callback/${provider}`;
   const authUrl = buildUrl(creds.clientId, redirectUri, state);
+
+  // Store state in KV with 10-minute TTL for server-side verification
+  if (c.env.OAUTH_STATE_KV) {
+    await c.env.OAUTH_STATE_KV.put(`oauth_state:${state}`, JSON.stringify({
+      provider,
+      origin,
+      created_at: Date.now(),
+    }), { expirationTtl: 600 });
+  }
 
   return c.json({ authUrl, state, provider });
 });
@@ -838,7 +881,6 @@ app.get('/v1/connectors/:provider/callback', async (c) => {
   const state = c.req.query('state');
   const error = c.req.query('error');
   const origin = c.req.header('X-Origin') || 'https://app.integratewise.ai';
-  const expectedState = c.req.header('X-OAuth-State');
 
   // Error from provider
   if (error) {
@@ -852,12 +894,24 @@ app.get('/v1/connectors/:provider/callback', async (c) => {
     return c.json({ error: 'Missing authorization code' }, 400);
   }
 
-  // CSRF state verification
-  if (expectedState && state !== expectedState) {
+  // CSRF state verification — always required
+  if (!state) {
     return c.json(
-      { error: 'State mismatch — possible CSRF' },
-      { status: 403, headers: { 'X-Redirect-URL': `${origin}/integrations?error=state_mismatch` } }
+      { error: 'Missing state parameter — possible CSRF' },
+      { status: 403, headers: { 'X-Redirect-URL': `${origin}/integrations?error=missing_state` } }
     );
+  }
+
+  if (c.env.OAUTH_STATE_KV) {
+    const storedState = await c.env.OAUTH_STATE_KV.get(`oauth_state:${state}`);
+    if (!storedState) {
+      return c.json(
+        { error: 'Invalid or expired state — possible CSRF' },
+        { status: 403, headers: { 'X-Redirect-URL': `${origin}/integrations?error=state_mismatch` } }
+      );
+    }
+    // Delete used state to prevent replay
+    await c.env.OAUTH_STATE_KV.delete(`oauth_state:${state}`);
   }
 
   const tokenConfig = TOKEN_ENDPOINTS[provider];
@@ -964,13 +1018,19 @@ app.get('/v1/connectors/:provider/callback', async (c) => {
       ? new Date(Date.now() + expiresIn * 1000).toISOString()
       : null;
 
+    // Encrypt tokens before storage
+    const encryptedAccessToken = await encryptToken(accessToken, c.env.TOKEN_ENCRYPTION_KEY);
+    const encryptedRefreshToken = refreshToken
+      ? await encryptToken(refreshToken, c.env.TOKEN_ENCRYPTION_KEY)
+      : null;
+
     await sb.upsert('connectors', {
       user_id: userId,
       tenant_id: tenantId || null,
       provider,
       status: 'connected',
-      access_token: accessToken,
-      refresh_token: refreshToken,
+      access_token: encryptedAccessToken,
+      refresh_token: encryptedRefreshToken,
       token_type: tokenType,
       expires_at: expiresAt,
       provider_user_id: providerUserId,
@@ -978,6 +1038,7 @@ app.get('/v1/connectors/:provider/callback', async (c) => {
       provider_workspace_name: providerWorkspaceName,
       scopes,
       sync_enabled: true,
+      tokens_encrypted: true,
       metadata: {
         connected_at: new Date().toISOString(),
         raw_scopes: tokens.scope,

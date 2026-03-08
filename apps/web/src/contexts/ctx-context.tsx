@@ -4,20 +4,16 @@ export type ViewContext = 'CTX_CS' | 'CTX_SALES' | 'CTX_REVOPS' | 'CTX_MARKETING
 
 interface CtxContextType {
   currentCtx: ViewContext;
-  setCurrentCtx: (ctx: ViewContext) => void;
   domainLabel: string;
   activeCtx: ViewContext;
-  activeCTX: ViewContext;
   switchCtx: (ctx: ViewContext) => void;
   availableModules: string[];
 }
 
 const CtxContext = createContext<CtxContextType>({
   currentCtx: 'CTX_PERSONAL',
-  setCurrentCtx: () => {},
   domainLabel: 'Personal',
   activeCtx: 'CTX_PERSONAL',
-  activeCTX: 'CTX_PERSONAL',
   switchCtx: () => {},
   availableModules: [],
 });
@@ -33,10 +29,8 @@ export function CtxProvider({ children }: { children: ReactNode }) {
     <CtxContext.Provider
       value={{
         currentCtx,
-        setCurrentCtx,
         domainLabel,
         activeCtx: currentCtx,
-        activeCTX: currentCtx,
         switchCtx,
         availableModules,
       }}

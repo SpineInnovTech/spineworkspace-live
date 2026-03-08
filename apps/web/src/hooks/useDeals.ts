@@ -1,4 +1,6 @@
 import { useState, useEffect } from 'react';
+// TODO: Replace stub with real API integration once the deals endpoint is available
+// import { apiFetch } from '@/lib/api-client';
 
 export interface Deal {
   id: string;
@@ -35,6 +37,7 @@ export function useDeals(filters?: Record<string, any>): UseDealsResult {
   const refetch = async () => {
     setIsLoading(true);
     try {
+      // TODO: Fetch deals from API — e.g. const data = await apiFetch<Deal[]>('/api/v1/deals', { params: filters });
       setDeals([]);
     } catch (err) {
       setError(err instanceof Error ? err : new Error('Unknown error'));

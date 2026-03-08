@@ -30,7 +30,7 @@ export function UnifiedShell({ children }: UnifiedShellProps) {
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false)
   const [intelligenceOpen, setIntelligenceOpen] = useState(false)
   const [drawerOpen, setDrawerOpen] = useState(false)
-  const { activeCTX } = useCTX()
+  const { activeCtx } = useCTX()
   const location = useLocation()
   const pathname = location.pathname
 
@@ -72,7 +72,7 @@ export function UnifiedShell({ children }: UnifiedShellProps) {
       <IntelligenceOverlay
         isOpen={intelligenceOpen && !drawerOpen}
         onClose={() => setIntelligenceOpen(false)}
-        activeCtx={activeCTX as any}
+        activeCtx={activeCtx as any}
       />
       <IntelligenceDrawer
         isOpen={drawerOpen}
