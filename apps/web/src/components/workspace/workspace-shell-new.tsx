@@ -346,17 +346,20 @@ export function WorkspaceShellNew({ domain, userName, department, initialView = 
   
   return (
     <L2DrawerProvider>
-    <div className="h-screen w-screen flex flex-col overflow-hidden bg-[#0C1222] text-white font-sans" style={{ fontFamily: "var(--font-sans)" }}>
-      {/* ─── HEADER (Figma: 64px top bar) ───────────────────────────────────── */}
-      <header className="h-16 border-b border-white/[0.08] bg-[#0C1222] flex items-center px-4 gap-6 shrink-0" style={{ minHeight: 64 }}>
-        {/* Logo */}
+    <div className="h-screen w-screen flex flex-col overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 text-white font-sans" style={{ fontFamily: "var(--font-sans)" }}>
+      {/* ─── HEADER (Enhanced with gradient and modern styling) ───────────────────── */}
+      <header className="h-16 border-b border-white/[0.08] bg-gradient-to-r from-slate-900/95 to-slate-800/95 backdrop-blur-xl flex items-center px-4 gap-6 shrink-0" style={{ minHeight: 64 }}>
+        {/* Logo with enhanced styling */}
         <div className="flex items-center gap-2 shrink-0">
-          <LogoMark size={28} color="currentColor" />
-          <span className="font-bold text-sm hidden sm:inline text-white">IntegrateWise</span>
+          <div className="relative">
+            <LogoMark size={28} color="currentColor" />
+            <div className="absolute inset-0 bg-gradient-to-r from-emerald-400/20 to-blue-400/20 rounded-lg blur-xl" />
+          </div>
+          <span className="font-bold text-sm hidden sm:inline text-white bg-gradient-to-r from-emerald-400 to-blue-400 bg-clip-text text-transparent">IntegrateWise</span>
         </div>
         
-        {/* View Tabs (Figma: domain color for Work active state) */}
-        <div className="flex items-center gap-1 rounded-lg p-0.5" style={{ background: "var(--iw-bg-tertiary)" }}>
+        {/* Enhanced View Tabs with modern styling */}
+        <div className="flex items-center gap-1 rounded-xl p-1 bg-gradient-to-r from-slate-800/50 to-slate-700/50 backdrop-blur-sm border border-white/[0.05]">
           {(["PERSONAL", "WORK"] as const).map(view => (
             <motion.button
               key={view}
@@ -367,12 +370,15 @@ export function WorkspaceShellNew({ domain, userName, department, initialView = 
                 // PERSONAL loads: personal slots (tasks, calendar, notes)
                 // WORK loads: work slots (signals, entities, knowledge, goals)
               }}
-              className={`px-4 py-1.5 rounded-md text-sm font-medium transition-all ${
+              className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
                 activeView === view
-                  ? "text-white"
-                  : "text-slate-400 hover:text-white"
+                  ? "text-white shadow-lg"
+                  : "text-slate-400 hover:text-white hover:bg-white/5"
               }`}
-              style={activeView === view ? { backgroundColor: domainConfig.color } : undefined}
+              style={activeView === view ? { 
+                background: `linear-gradient(135deg, ${domainConfig.color} 0%, ${domainConfig.color}dd 100%)`,
+                boxShadow: `0 4px 20px -4px ${domainConfig.color}40`
+              } : undefined}
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
               layout
@@ -382,65 +388,83 @@ export function WorkspaceShellNew({ domain, userName, department, initialView = 
           ))}
         </div>
         
-        {/* Search (Figma: bg #1E2535, border rgba(255,255,255,0.1)) */}
+        {/* Enhanced Search */}
         <button
           onClick={() => setCommandPaletteOpen(true)}
-          className="flex-1 max-w-md h-9 px-3 rounded-lg flex items-center gap-2 text-sm transition-colors hover:border-white/20"
+          className="flex-1 max-w-md h-10 px-4 rounded-xl flex items-center gap-3 text-sm transition-all duration-200 hover:scale-[1.02] group"
           style={{
-            background: "var(--iw-bg-tertiary)",
-            border: "1px solid var(--iw-border-light)",
-            color: "var(--iw-text-tertiary)",
+            background: "linear-gradient(135deg, rgba(30, 37, 53, 0.8), rgba(51, 65, 85, 0.8))",
+            border: "1px solid rgba(255, 255, 255, 0.1)",
+            color: "rgba(203, 213, 225, 0.8)",
+            backdropFilter: "blur(8px)",
           }}
         >
-          <Search className="w-4 h-4" />
-          <span className="hidden sm:inline">Search... (⌘K)</span>
-          <span className="sm:hidden">Search...</span>
+          <div className="relative">
+            <Search className="w-4 h-4" />
+            <div className="absolute inset-0 bg-emerald-400/20 rounded-full blur-sm opacity-0 group-hover:opacity-100 transition-opacity" />
+          </div>
+          <span className="hidden sm:inline font-medium">Search across all tools... (⌘K)</span>
+          <span className="sm:hidden font-medium">Search...</span>
+          <div className="ml-auto px-2 py-1 text-xs bg-gradient-to-r from-slate-600/50 to-slate-700/50 border border-white/[0.1] rounded-md">
+            ⌘K
+          </div>
         </button>
         
         <div className="flex-1" />
         
-        {/* Right Actions */}
-        <div className="flex items-center gap-2">
+        {/* Enhanced Right Actions */}
+        <div className="flex items-center gap-3">
           {/* Fabric Status Indicator */}
-          <button
+          <motion.button
             onClick={() => handleNavigate("/work/fabric-admin")}
-            className="h-9 px-2.5 rounded-lg bg-black/20 hover:bg-white/10 transition-colors flex items-center gap-1.5"
+            className="h-10 px-3 rounded-xl bg-gradient-to-r from-slate-800/50 to-slate-700/50 backdrop-blur-sm border border-white/[0.08] hover:border-white/[0.12] transition-all duration-200 flex items-center gap-2 group"
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
             title={`Hydration Fabric: ${fabricStatus.initialized ? "Active" : fabricStatus.initializing ? "Loading" : "Idle"} · ${fabricStatus.slotCount} slots · ${fabricStatus.activeProviders.length} providers`}
           >
-            <GitBranch className="w-3.5 h-3.5 text-[#0EA5E9]" />
-            <span className={`w-1.5 h-1.5 rounded-full ${
+            <div className="relative">
+              <GitBranch className="w-4 h-4 text-[#0EA5E9]" />
+              <div className="absolute inset-0 bg-[#0EA5E9]/20 rounded-full blur-sm opacity-0 group-hover:opacity-100 transition-opacity" />
+            </div>
+            <span className={`w-2 h-2 rounded-full ${
               fabricStatus.error ? "bg-red-400" :
               fabricStatus.initialized ? "bg-emerald-400" :
-              fabricStatus.initializing ? "bg-amber-400 animate-pulse" :
-              "bg-slate-500"
-            }`} />
-            <span className="text-[10px] text-slate-400 hidden lg:inline">
-              {fabricStatus.slotCount}
-            </span>
-          </button>
+              "bg-yellow-400"
+            } animate-pulse`} />
+          </motion.button>
           
-          {/* Notifications */}
-          <button
+          {/* Enhanced Notifications */}
+          <motion.button
             onClick={() => setNotificationOpen(true)}
             aria-label="Open notifications"
             title="Open notifications"
-            className="w-9 h-9 rounded-lg bg-black/20 hover:bg-white/10 transition-colors flex items-center justify-center relative"
+            className="w-10 h-10 rounded-xl bg-gradient-to-r from-slate-800/50 to-slate-700/50 backdrop-blur-sm border border-white/[0.08] hover:border-white/[0.12] transition-all duration-200 flex items-center justify-center relative group"
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
           >
-            <Bell className="w-4 h-4" />
-            <div className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-red-500" />
-          </button>
+            <div className="relative">
+              <Bell className="w-4 h-4 text-slate-300" />
+              <div className="absolute inset-0 bg-white/20 rounded-full blur-sm opacity-0 group-hover:opacity-100 transition-opacity" />
+            </div>
+            <div className="absolute top-2 right-2 w-2 h-2 rounded-full bg-gradient-to-r from-red-400 to-pink-400 animate-pulse shadow-lg shadow-red-400/50" />
+          </motion.button>
           
-          {/* User Menu */}
+          {/* Enhanced User Menu */}
           <div className="relative">
-            <button
+            <motion.button
               onClick={(e) => { e.stopPropagation(); setUserMenuOpen(!userMenuOpen); }}
-              className="h-9 px-3 rounded-lg bg-black/20 hover:bg-white/10 transition-colors flex items-center gap-2"
+              className="h-10 px-3 rounded-xl bg-gradient-to-r from-slate-800/50 to-slate-700/50 backdrop-blur-sm border border-white/[0.08] hover:border-white/[0.12] transition-all duration-200 flex items-center gap-2 group"
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
             >
-              <div className="w-6 h-6 rounded-full bg-sky-500 flex items-center justify-center text-xs font-bold">
-                {userName.charAt(0).toUpperCase()}
+              <div className="relative">
+                <div className="w-7 h-7 rounded-full bg-gradient-to-r from-emerald-400 to-blue-400 flex items-center justify-center text-xs font-bold text-white shadow-lg">
+                  {userName.charAt(0).toUpperCase()}
+                </div>
+                <div className="absolute inset-0 bg-gradient-to-r from-emerald-400/30 to-blue-400/30 rounded-full blur-md opacity-0 group-hover:opacity-100 transition-opacity" />
               </div>
-              <span className="text-sm font-medium hidden sm:inline">{userName}</span>
-            </button>
+              <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform duration-200 ${userMenuOpen ? "rotate-180" : ""}`} />
+            </motion.button>
             
             {userMenuOpen && (
               <motion.div
@@ -480,23 +504,32 @@ export function WorkspaceShellNew({ domain, userName, department, initialView = 
       
       {/* ─── MAIN CONTENT ───────────────────────────────────────────────────── */}
       <div className="flex-1 flex overflow-hidden">
-        {/* ─── LEFT NAVIGATION ──────────────────────────────────────────────── */}
-        <nav className="w-64 border-r border-white/10 bg-[#0F1629] flex flex-col overflow-hidden shrink-0">
+        {/* ─── ENHANCED LEFT NAVIGATION ──────────────────────────────────────────────── */}
+        <nav className="w-64 border-r border-white/10 bg-gradient-to-b from-slate-900/95 to-slate-800/95 backdrop-blur-xl flex flex-col overflow-hidden shrink-0">
           {/* Domain Badge (Work view only) */}
           {activeView === "WORK" && (
-            <div className="p-4 border-b border-white/10">
-              <div className="flex items-center gap-2 text-sm">
-                <div 
-                  className="w-8 h-8 rounded-lg flex items-center justify-center text-lg shrink-0"
-                  style={{ backgroundColor: `${domainConfig.color}20` }}
-                >
-                  {domainConfig.icon}
+            <div className="p-4 border-b border-white/10 bg-gradient-to-r from-slate-800/50 to-slate-700/30">
+              <div className="flex items-center gap-3 text-sm">
+                <div className="relative">
+                  <div 
+                    className="w-10 h-10 rounded-xl flex items-center justify-center text-lg shrink-0 shadow-lg"
+                    style={{ 
+                      background: `linear-gradient(135deg, ${domainConfig.color}20, ${domainConfig.color}30)`,
+                      border: `1px solid ${domainConfig.color}40`
+                    }}
+                  >
+                    {domainConfig.icon}
+                  </div>
+                  <div className="absolute inset-0 rounded-xl" style={{ 
+                    background: `linear-gradient(135deg, ${domainConfig.color}10, transparent)`,
+                    filter: 'blur(8px)'
+                  }} />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <div className="font-semibold text-xs text-white truncate">
+                  <div className="font-semibold text-sm text-white truncate bg-gradient-to-r from-white to-slate-200 bg-clip-text text-transparent">
                     {domainConfig.label}
                   </div>
-                  <div className="text-[10px] text-slate-400 truncate">
+                  <div className="text-xs text-slate-400 truncate">
                     {department || "Domain"}
                   </div>
                 </div>
@@ -504,15 +537,15 @@ export function WorkspaceShellNew({ domain, userName, department, initialView = 
             </div>
           )}
           
-          {/* Navigation Sections */}
+          {/* Enhanced Navigation Sections */}
           <div className="flex-1 overflow-y-auto p-3 space-y-6">
             {currentNav.map(section => (
               <div key={section.label}>
-                <div className="text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-2 px-2">
+                <div className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3 px-3 bg-gradient-to-r from-slate-500 to-slate-400 bg-clip-text text-transparent">
                   {section.label}
                 </div>
                 <StaggerChildren stagger={0.03}>
-                  <div className="space-y-0.5">
+                  <div className="space-y-1">
                     {section.items.map((item, idx) => {
                       const Icon = ICON_MAP[item.icon] || Home;
                       const isActive = activePath === item.path;
@@ -521,19 +554,36 @@ export function WorkspaceShellNew({ domain, userName, department, initialView = 
                         <StaggerItem key={item.id}>
                           <motion.button
                             onClick={() => handleNavigate(item.path)}
-                            className={`w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-all ${
+                            className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-all duration-200 group ${
                               isActive
-                                ? "bg-sky-500/20 text-sky-300 font-semibold"
-                                : "text-slate-400 hover:bg-white/5 hover:text-white"
+                                ? "text-white font-semibold shadow-lg"
+                                : "text-slate-400 hover:text-white"
                             }`}
-                            whileHover={{ x: 4, scale: 1.01 }}
-                            whileTap={{ scale: 0.99 }}
+                            style={isActive ? {
+                              background: `linear-gradient(135deg, ${domainConfig.color}20, ${domainConfig.color}30)`,
+                              border: `1px solid ${domainConfig.color}40`,
+                              boxShadow: `0 4px 20px -4px ${domainConfig.color}30`
+                            } : {
+                              background: 'rgba(255, 255, 255, 0.02)',
+                              border: '1px solid transparent'
+                            }}
+                            whileHover={{ 
+                              x: 6, 
+                              scale: 1.02,
+                              background: isActive ? undefined : 'rgba(255, 255, 255, 0.05)'
+                            }}
+                            whileTap={{ scale: 0.98 }}
                           >
-                            <Icon className="w-4 h-4 shrink-0" />
-                            <span className="flex-1 truncate">{item.label}</span>
+                            <div className="relative">
+                              <Icon className="w-4 h-4 shrink-0" />
+                              {!isActive && (
+                                <div className="absolute inset-0 bg-white/10 rounded-lg blur-sm opacity-0 group-hover:opacity-100 transition-opacity" />
+                              )}
+                            </div>
+                            <span className="flex-1 truncate font-medium">{item.label}</span>
                             {item.badge && (
                               <motion.span 
-                                className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-red-500 text-white"
+                                className="px-2 py-1 rounded-md text-xs font-bold bg-gradient-to-r from-red-400 to-pink-400 text-white shadow-lg shadow-red-400/30"
                                 initial={{ scale: 0 }}
                                 animate={{ scale: 1 }}
                                 transition={{ type: "spring", stiffness: 500, damping: 20 }}
@@ -551,42 +601,73 @@ export function WorkspaceShellNew({ domain, userName, department, initialView = 
             ))}
           </div>
           
-          {/* Bottom Actions */}
-          <div className="p-3 border-t border-white/10 space-y-1">
-            <button
+          {/* Enhanced Bottom Actions */}
+          <div className="p-3 border-t border-white/10 space-y-2 bg-gradient-to-b from-transparent to-slate-800/50">
+            <motion.button
               onClick={() => handleNavigate("/work/fabric-admin")}
-              className={`w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-all ${
+              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-all duration-200 group ${
                 moduleId === "fabric-admin"
-                  ? "bg-[#0EA5E9]/20 text-[#0EA5E9] font-semibold"
-                  : "text-slate-400 hover:bg-white/5 hover:text-white"
+                  ? "text-white font-semibold shadow-lg"
+                  : "text-slate-400 hover:text-white"
               }`}
+              style={moduleId === "fabric-admin" ? {
+                background: `linear-gradient(135deg, #0EA5E920, #0EA5E930)`,
+                border: `1px solid #0EA5E940`,
+                boxShadow: `0 4px 20px -4px #0EA5E930`
+              } : {
+                background: 'rgba(255, 255, 255, 0.02)',
+                border: '1px solid transparent'
+              }}
+              whileHover={{ 
+                scale: 1.02,
+                background: moduleId === "fabric-admin" ? undefined : 'rgba(255, 255, 255, 0.05)'
+              }}
+              whileTap={{ scale: 0.98 }}
             >
               <GitBranch className="w-4 h-4" />
-              <span className="flex-1 text-left">Fabric Admin</span>
-              <span className={`w-1.5 h-1.5 rounded-full ${
+              <span className="flex-1 text-left font-medium">Fabric Admin</span>
+              <span className={`w-2 h-2 rounded-full ${
                 fabricStatus.initialized ? "bg-emerald-400" : "bg-slate-500"
-              }`} />
-            </button>
-            <button
+              } ${fabricStatus.initialized ? 'animate-pulse' : ''}`} />
+            </motion.button>
+            <motion.button
               onClick={() => handleNavigate("/work/settings")}
-              className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-slate-400 hover:bg-white/5 hover:text-white transition-all"
+              className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-slate-400 hover:text-white transition-all duration-200 group"
+              style={{
+                background: 'rgba(255, 255, 255, 0.02)',
+                border: '1px solid transparent'
+              }}
+              whileHover={{ 
+                scale: 1.02,
+                background: 'rgba(255, 255, 255, 0.05)'
+              }}
+              whileTap={{ scale: 0.98 }}
             >
               <Settings className="w-4 h-4" />
-              Settings
-            </button>
-            <button
+              <span className="font-medium">Settings</span>
+            </motion.button>
+            <motion.button
               onClick={() => setCommandPaletteOpen(true)}
-              className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-slate-400 hover:bg-white/5 hover:text-white transition-all"
+              className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-slate-400 hover:text-white transition-all duration-200 group"
+              style={{
+                background: 'rgba(255, 255, 255, 0.02)',
+                border: '1px solid transparent'
+              }}
+              whileHover={{ 
+                scale: 1.02,
+                background: 'rgba(255, 255, 255, 0.05)'
+              }}
+              whileTap={{ scale: 0.98 }}
             >
               <Command className="w-4 h-4" />
-              <span className="flex-1 text-left">Command</span>
+              <span className="flex-1 text-left font-medium">Command</span>
               <span className="text-xs text-slate-500">⌘K</span>
-            </button>
+            </motion.button>
           </div>
         </nav>
         
-        {/* ─── MAIN CONTENT AREA ────────────────────────────────────────────── */}
-        <main className="flex-1 overflow-hidden bg-[#0C1222]">
+        {/* ─── ENHANCED MAIN CONTENT AREA ────────────────────────────────────────────── */}
+        <main className="flex-1 overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950">
           <div className="h-full overflow-y-auto">
             <FadeInSection delay={0.1}>
               <AnimatedContentRouter
