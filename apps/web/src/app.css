@@ -85,6 +85,27 @@
   --iw-signal-info: #3B82F6;
   --iw-signal-success: #10B981;
   --iw-signal-ai: rgba(123, 97, 255, 0.3);
+
+  /* Figma Use Cases / Marketing Design Tokens (light theme, emerald accent) */
+  --iw-mkt-bg: #ffffff;
+  --iw-mkt-bg-secondary: #fafbfa;
+  --iw-mkt-accent: #059669;
+  --iw-mkt-accent-hover: #047857;
+  --iw-mkt-accent-light: #ecfdf5;
+  --iw-mkt-accent-muted: #a7f3d0;
+  --iw-mkt-text: #0f1a15;
+  --iw-mkt-text-secondary: #5f7268;
+  --iw-mkt-text-muted: #8a9990;
+  --iw-mkt-text-body: #3d4f46;
+  --iw-mkt-border: #e5e7eb;
+  --iw-mkt-border-light: #f3f4f6;
+  --iw-mkt-dark-bg: #022c22;
+  --iw-mkt-dark-surface: rgba(6, 78, 59, 0.3);
+  --iw-mkt-dark-border: rgba(6, 95, 70, 0.4);
+  --iw-mkt-dark-text: #a7f3d0;
+  --iw-mkt-dark-text-muted: rgba(110, 231, 183, 0.7);
+  --iw-mkt-pending-bg: #fef3c6;
+  --iw-mkt-pending-text: #bb4d00;
 }
 
 @theme inline {
@@ -133,6 +154,27 @@
   --color-iw-accent: #2EE9FF;
   --color-iw-text: #F7F9FC;
   --color-iw-text-secondary: #A9B3C2;
+
+  /* Figma Use Cases / Marketing design tokens (light theme) */
+  --color-iw-mkt-bg: var(--iw-mkt-bg);
+  --color-iw-mkt-bg-secondary: var(--iw-mkt-bg-secondary);
+  --color-iw-mkt-accent: var(--iw-mkt-accent);
+  --color-iw-mkt-accent-hover: var(--iw-mkt-accent-hover);
+  --color-iw-mkt-accent-light: var(--iw-mkt-accent-light);
+  --color-iw-mkt-accent-muted: var(--iw-mkt-accent-muted);
+  --color-iw-mkt-text: var(--iw-mkt-text);
+  --color-iw-mkt-text-secondary: var(--iw-mkt-text-secondary);
+  --color-iw-mkt-text-muted: var(--iw-mkt-text-muted);
+  --color-iw-mkt-text-body: var(--iw-mkt-text-body);
+  --color-iw-mkt-border: var(--iw-mkt-border);
+  --color-iw-mkt-border-light: var(--iw-mkt-border-light);
+  --color-iw-mkt-dark-bg: var(--iw-mkt-dark-bg);
+  --color-iw-mkt-dark-surface: var(--iw-mkt-dark-surface);
+  --color-iw-mkt-dark-border: var(--iw-mkt-dark-border);
+  --color-iw-mkt-dark-text: var(--iw-mkt-dark-text);
+  --color-iw-mkt-dark-text-muted: var(--iw-mkt-dark-text-muted);
+  --color-iw-mkt-pending-bg: var(--iw-mkt-pending-bg);
+  --color-iw-mkt-pending-text: var(--iw-mkt-pending-text);
 }
 
 @layer base {
