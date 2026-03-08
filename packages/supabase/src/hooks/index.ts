@@ -165,7 +165,7 @@ export function useContexts(
         context_type: contextType,
         key,
         value: value as Database['public']['Tables']['contexts']['Insert']['value'],
-      }, {
+      } as any, {
         onConflict: 'tenant_id,user_id,context_type,key'
       })
       .select()
@@ -249,7 +249,7 @@ export function useChats(
         title,
         surface,
         model: 'gpt-4o',
-      })
+      } as any)
       .select()
       .single()
 
@@ -260,9 +260,9 @@ export function useChats(
   }, [client, userId])
 
   const archiveChat = useCallback(async (chatId: string) => {
-    const { error } = await client
+    const { error } = await (client
       .from('ai_chats')
-      .update({ archived_at: new Date().toISOString() })
+      .update as any)({ archived_at: new Date().toISOString() })
       .eq('id', chatId)
 
     if (error) throw error
@@ -362,15 +362,15 @@ export function useChat(client: TypedClient, chatId: string | null) {
           role,
           content,
           evidence_refs: [],
-        })
+        } as any)
         .select()
         .single()
 
       if (error) throw error
 
-      await client
+      await (client
         .from('ai_chats')
-        .update({ updated_at: new Date().toISOString() })
+        .update as any)({ updated_at: new Date().toISOString() })
         .eq('id', chatId)
 
       const newMessage = data as unknown as AIChatMessage
