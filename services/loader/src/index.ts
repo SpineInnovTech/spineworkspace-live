@@ -89,19 +89,35 @@ export default {
 };
 
 async function handleWebhook(request: Request, env: Env, tool: string, tenantId: string): Promise<Response> {
-  const body = await request.json();
+  const rawBody = await request.text();
   const traceId = crypto.randomUUID();
 
-  // Idempotency check
-  const idempotencyKey = `${tool}:${JSON.stringify(body).slice(0, 100)}`;
+  // TODO: Implement per-tool webhook signature verification BEFORE parsing body.
+  // The raw body text must be used for HMAC verification since JSON.parse→stringify
+  // is not guaranteed to preserve the original byte representation.
+  //
+  // Implementation plan:
+  //   1. Retrieve the tool-specific signing secret from env (e.g., HUBSPOT_WEBHOOK_SECRET)
+  //   2. Extract the signature header (tool-specific, e.g., x-hubspot-signature-v3)
+  //   3. Compute HMAC-SHA256 of rawBody with the signing secret
+  //   4. Use crypto.subtle.timingSafeEqual to compare computed vs received signature
+  //   5. Return 401 if verification fails
+  //
+  // Example:
+  //   if (tool === 'hubspot') await verifyHubSpotSignature(request, rawBody, env.HUBSPOT_WEBHOOK_SECRET);
+  //   if (tool === 'stripe')  await verifyStripeSignature(request, rawBody, env.STRIPE_WEBHOOK_SECRET);
+
+  const body = JSON.parse(rawBody);
+
+  // Idempotency check — use SHA-256 hash of full body to avoid truncation collisions
+  const bodyHash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(rawBody));
+  const hashHex = [...new Uint8Array(bodyHash)].map(b => b.toString(16).padStart(2, '0')).join('');
+  const idempotencyKey = `${tool}:${hashHex}`;
   const existing = await env.MCP_IDEMPOTENCY.get(idempotencyKey);
   if (existing) {
     return new Response(JSON.stringify({ status: 'duplicate' }), { status: 200 });
   }
   await env.MCP_IDEMPOTENCY.put(idempotencyKey, 'processed', { expirationTtl: 86400 });
-
-  // TODO: Signature verification per tool
-  // if (tool === 'hubspot') verifyHubSpotSignature(request, body);
 
   // Resolve tenant from webhook (tool-specific mapping)
   // For now, use the tenantId from gateway header or webhook config

@@ -50,6 +50,20 @@ const MAX_LOCAL_REPLAY_KEYS = 5000
 // v3.6: Supabase REST API Helpers
 // ============================================================================
 
+function buildPostgrestQuery(filters: Record<string, string>, extra?: string): string {
+  const params = new URLSearchParams()
+  for (const [key, value] of Object.entries(filters)) {
+    params.set(key, value)
+  }
+  if (extra) {
+    for (const part of extra.split('&')) {
+      const [k, ...rest] = part.split('=')
+      if (k) params.set(k, rest.join('='))
+    }
+  }
+  return params.toString()
+}
+
 async function supabaseQuery(
   url: string,
   key: string,
@@ -112,7 +126,7 @@ async function getPaymentTransactionStatus(
     env.SUPABASE_URL,
     env.SUPABASE_SERVICE_KEY,
     'payment_transactions',
-    `gateway=eq.${gateway}&gateway_session_id=eq.${gatewaySessionId}&limit=1`,
+    buildPostgrestQuery({ 'gateway': `eq.${encodeURIComponent(gateway)}`, 'gateway_session_id': `eq.${encodeURIComponent(gatewaySessionId)}`, 'limit': '1' }),
   )
   return rows?.[0]?.status || null
 }
@@ -126,7 +140,7 @@ async function hasActiveTenantSubscription(
     env.SUPABASE_URL,
     env.SUPABASE_SERVICE_KEY,
     'tenant_subscriptions',
-    `tenant_id=eq.${tenantId}&sku_id=eq.${skuId}&status=in.(active,trial)&limit=1`,
+    buildPostgrestQuery({ 'tenant_id': `eq.${encodeURIComponent(tenantId)}`, 'sku_id': `eq.${encodeURIComponent(skuId)}`, 'status': 'in.(active,trial)', 'limit': '1' }),
   )
   return Boolean(rows?.length)
 }
@@ -314,7 +328,7 @@ app.get('/v1/subscriptions/:tenantId', async (c) => {
       c.env.SUPABASE_URL,
       c.env.SUPABASE_SERVICE_KEY,
       'subscriptions',
-      `tenant_id=eq.${tenantId}&order=created_at.desc&limit=1`
+      `tenant_id=eq.${encodeURIComponent(tenantId)}&order=created_at.desc&limit=1`
     )
 
     const result = results?.[0]
@@ -411,7 +425,7 @@ app.put('/v1/subscriptions/:tenantId', async (c) => {
       'subscriptions',
       'PATCH',
       updateData,
-      `tenant_id=eq.${tenantId}`
+      `tenant_id=eq.${encodeURIComponent(tenantId)}`
     )
 
     return c.json({ message: 'Subscription updated' })
@@ -468,9 +482,9 @@ app.get('/v1/usage/:tenantId', async (c) => {
 
   try {
     // v3.6: Query Supabase (SINGLE SOURCE OF TRUTH)
-    let queryStr = `tenant_id=eq.${tenantId}&timestamp=gte.${startDate}&timestamp=lte.${endDate}`
+    let queryStr = `tenant_id=eq.${encodeURIComponent(tenantId)}&timestamp=gte.${encodeURIComponent(startDate)}&timestamp=lte.${encodeURIComponent(endDate)}`
     if (metricKey) {
-      queryStr += `&metric_key=eq.${metricKey}`
+      queryStr += `&metric_key=eq.${encodeURIComponent(metricKey)}`
     }
 
     const results = await supabaseQuery(
@@ -515,7 +529,7 @@ app.get('/v1/invoices/:tenantId', async (c) => {
       c.env.SUPABASE_URL,
       c.env.SUPABASE_SERVICE_KEY,
       'invoices',
-      `tenant_id=eq.${tenantId}&order=created_at.desc&limit=${limit}`
+      `tenant_id=eq.${encodeURIComponent(tenantId)}&order=created_at.desc&limit=${encodeURIComponent(String(limit))}`
     )
 
     return c.json({ invoices })
@@ -634,7 +648,7 @@ app.get('/v1/entitlements/:tenantId', async (c) => {
       c.env.SUPABASE_URL,
       c.env.SUPABASE_SERVICE_KEY,
       'subscriptions',
-      `tenant_id=eq.${tenantId}&status=eq.active&limit=1`
+      `tenant_id=eq.${encodeURIComponent(tenantId)}&status=eq.active&limit=1`
     )
 
     const subscription = subscriptions?.[0]
@@ -647,7 +661,7 @@ app.get('/v1/entitlements/:tenantId', async (c) => {
       c.env.SUPABASE_URL,
       c.env.SUPABASE_SERVICE_KEY,
       'usage_records',
-      `tenant_id=eq.${tenantId}&timestamp=gte.${thirtyDaysAgo}`
+      `tenant_id=eq.${encodeURIComponent(tenantId)}&timestamp=gte.${encodeURIComponent(thirtyDaysAgo)}`
     )
 
     const usage: Record<string, number> = {}
@@ -721,7 +735,7 @@ app.post('/v1/billing/checkout', async (c) => {
       c.env.SUPABASE_URL,
       c.env.SUPABASE_SERVICE_KEY,
       'product_skus',
-      `id=eq.${sku_id}&status=eq.active&limit=1`
+      `id=eq.${encodeURIComponent(sku_id)}&status=eq.active&limit=1`
     )
 
     const sku = skus?.[0] as any
@@ -836,7 +850,7 @@ app.get('/v1/billing/subscription', async (c) => {
       c.env.SUPABASE_URL,
       c.env.SUPABASE_SERVICE_KEY,
       'tenant_subscriptions',
-      `tenant_id=eq.${tenantId}&status=in.(active,trial)&order=activated_at.desc`
+      `tenant_id=eq.${encodeURIComponent(tenantId)}&status=in.(active,trial)&order=activated_at.desc`
     )
 
     return c.json({ subscriptions: subscriptions || [] })
@@ -891,7 +905,7 @@ app.post('/v1/billing/webhooks/stripe', async (c) => {
             status: 'completed',
             updated_at: new Date().toISOString(),
           },
-          `gateway_session_id=eq.${sessionId}`
+          `gateway_session_id=eq.${encodeURIComponent(sessionId)}`
         )
 
         if (alreadyCompleted) {
@@ -943,7 +957,7 @@ app.post('/v1/billing/webhooks/stripe', async (c) => {
             'tenant_subscriptions',
             'PATCH',
             { status: 'past_due' },
-            `tenant_id=eq.${tenantId}&status=eq.active`
+            `tenant_id=eq.${encodeURIComponent(tenantId)}&status=eq.active`
           )
         }
         break
@@ -1000,7 +1014,7 @@ app.post('/v1/billing/webhooks/razorpay', async (c) => {
           status: 'completed',
           updated_at: new Date().toISOString(),
         },
-        `gateway_session_id=eq.${orderId}`
+        `gateway_session_id=eq.${encodeURIComponent(orderId)}`
       )
 
       if (alreadyCompleted) {

@@ -27,7 +27,7 @@
  * State: Hydration Fabric with 5 providers (Spine, REST, Doppler, KV, Static)
  */
 
-import React, { useState, useEffect, useCallback, useRef } from "react";
+import React, { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { useLocation, useSearchParams } from "react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
@@ -60,6 +60,15 @@ import { HydrationFabric } from "@/components/hydration";
 
 // Types
 import type { Domain } from "@/components/workspace/workspace-config";
+
+// ─── Domain → Context Map (shared constant) ──────────────────
+const DOMAIN_CTX_MAP: Record<string, string> = {
+  CUSTOMER_SUCCESS: "CTX_CS", SALES: "CTX_SALES", REVOPS: "CTX_REVOPS",
+  MARKETING: "CTX_MARKETING", PRODUCT_ENGINEERING: "CTX_PRODUCT",
+  FINANCE: "CTX_FINANCE", SERVICE: "CTX_SERVICE", PROCUREMENT: "CTX_PROCUREMENT",
+  IT_ADMIN: "CTX_IT", STUDENT_TEACHER: "CTX_EDUCATION",
+  PERSONAL: "CTX_PERSONAL", BIZOPS: "CTX_BIZOPS",
+};
 
 // ─── Error Boundary ──────────────────────────────────────────
 class ErrorBoundary extends React.Component<
@@ -144,7 +153,7 @@ VITE_SUPABASE_ANON_KEY=your_supabase_anon_key`}
             <p className="text-sm text-gray-400">
               An unexpected error occurred. You can try again or return to the dashboard.
             </p>
-            {this.state.error && (
+            {import.meta.env.DEV && this.state.error && (
               <details className="text-left">
                 <summary className="text-xs text-slate-500 cursor-pointer hover:text-slate-400">
                   Show error details
@@ -204,34 +213,26 @@ function WorkspaceApp() {
   }>({});
 
   // ── Wire API client with auth accessors (v3.5) ─────────────────────
-  const apiInitialized = useRef(false);
-  useEffect(() => {
-    if (apiInitialized.current) return;
-    apiInitialized.current = true;
+  const domainRef = useRef(domain);
+  domainRef.current = domain;
 
+  const authRef = useRef(auth);
+  authRef.current = auth;
+
+  useEffect(() => {
     initApiClient({
-      getAccessToken: () => auth.accessToken,
+      getAccessToken: () => authRef.current.accessToken,
       getTenantId: () => {
-        // Extract tenant_id from user metadata or default
-        const tenantId = auth.user?.user_metadata?.tenant_id
-          || auth.user?.app_metadata?.tenant_id
+        const user = authRef.current.user;
+        return user?.user_metadata?.tenant_id
+          || user?.app_metadata?.tenant_id
           || "default";
-        return tenantId;
       },
       getViewContext: () => {
-        // Build view context string: domain + active view
-        const ctxMap: Record<string, string> = {
-          CUSTOMER_SUCCESS: "CTX_CS", SALES: "CTX_SALES", REVOPS: "CTX_REVOPS",
-          MARKETING: "CTX_MARKETING", PRODUCT_ENGINEERING: "CTX_PRODUCT",
-          FINANCE: "CTX_FINANCE", SERVICE: "CTX_SERVICE", PROCUREMENT: "CTX_PROCUREMENT",
-          IT_ADMIN: "CTX_IT", STUDENT_TEACHER: "CTX_EDUCATION",
-          PERSONAL: "CTX_PERSONAL", BIZOPS: "CTX_BIZOPS",
-        };
-        return ctxMap[domain] || "CTX_BIZOPS";
+        return DOMAIN_CTX_MAP[domainRef.current] || "CTX_BIZOPS";
       },
     });
-    console.log("[WorkspaceApp] API client initialized with auth wiring");
-  }, [auth.accessToken, auth.user, domain]);
+  }, []);
 
   // Auto-detect authenticated session — skip onboarding for returning users
   useEffect(() => {
@@ -260,20 +261,13 @@ function WorkspaceApp() {
       setWorkspacePreference(source?.workspacePreference || "BOTH");
       setDepartment(source?.department);
       setConnectors(source?.connectors || {});
-      const ctxMap: Record<string, string> = {
-        CUSTOMER_SUCCESS: "CTX_CS", SALES: "CTX_SALES", REVOPS: "CTX_REVOPS",
-        MARKETING: "CTX_MARKETING", PRODUCT_ENGINEERING: "CTX_PRODUCT",
-        FINANCE: "CTX_FINANCE", SERVICE: "CTX_SERVICE", PROCUREMENT: "CTX_PROCUREMENT",
-        IT_ADMIN: "CTX_IT", STUDENT_TEACHER: "CTX_EDUCATION",
-        PERSONAL: "CTX_PERSONAL", BIZOPS: "CTX_BIZOPS",
-      };
       const connectedApps = Object.values(source?.connectors || {}).filter(Boolean) as string[];
       spine.initialize({
         connectedApps,
         userName: source?.userName || "User",
         role: source?.userRole || source?.domain || "CUSTOMER_SUCCESS",
         orgType: "PRODUCT",
-        activeCtx: (ctxMap[restoredDomain] || "CTX_BIZOPS") as any,
+          activeCtx: (DOMAIN_CTX_MAP[restoredDomain] || "CTX_BIZOPS") as any,
       }).catch((err) => console.error("[AppShell] Spine init for returning user:", err));
       setStage("workspace");
     } else {
@@ -347,20 +341,13 @@ function WorkspaceApp() {
 
       // Initialize Spine with selected domain + connectors
       try {
-        const ctxMap: Record<string, string> = {
-          CUSTOMER_SUCCESS: "CTX_CS", SALES: "CTX_SALES", REVOPS: "CTX_REVOPS",
-          MARKETING: "CTX_MARKETING", PRODUCT_ENGINEERING: "CTX_PRODUCT",
-          FINANCE: "CTX_FINANCE", SERVICE: "CTX_SERVICE", PROCUREMENT: "CTX_PROCUREMENT",
-          IT_ADMIN: "CTX_IT", STUDENT_TEACHER: "CTX_EDUCATION",
-          PERSONAL: "CTX_PERSONAL", BIZOPS: "CTX_BIZOPS",
-        };
         const connectedApps = Object.values(data.connectors).filter(Boolean) as string[];
         await spine.initialize({
           connectedApps,
           userName: data.userName,
           role: data.role || data.domain,
           orgType: "PRODUCT",
-          activeCtx: (ctxMap[data.domain] || "CTX_BIZOPS") as any,
+          activeCtx: (DOMAIN_CTX_MAP[data.domain] || "CTX_BIZOPS") as any,
         });
       } catch (err) {
         console.error("[AppShell] Spine initialization error:", err);
@@ -483,7 +470,7 @@ function WorkspaceApp() {
               department,
               userName,
               connectedApps: Object.values(connectors).filter(Boolean) as string[],
-              tenantId: "t1",
+              tenantId: auth.user?.user_metadata?.tenant_id || auth.user?.app_metadata?.tenant_id || "default",
             }}
           >
             <WorkspaceShellNew
@@ -550,21 +537,6 @@ function MockWorkspaceApp() {
 export { ErrorBoundary };
 
 export default function AppShell() {
-  // Local development mock - bypass authentication for testing
-  const isLocalDev = import.meta.env.VITE_SKIP_AUTH === 'true' ||
-                    import.meta.env.VITE_MOCK_AUTH === 'true' ||
-                    import.meta.env.DEV;
-
-  if (isLocalDev) {
-    return (
-      <ErrorBoundary>
-        <QueryClientProvider client={queryClient}>
-          <MockWorkspaceApp />
-        </QueryClientProvider>
-      </ErrorBoundary>
-    );
-  }
-
   return (
     <ErrorBoundary>
       <QueryClientProvider client={queryClient}>

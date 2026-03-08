@@ -13,7 +13,7 @@ definitions:
           - turbo
         script:
           - corepack enable
-          - corepack prepare pnpm@latest --activate
+          - corepack prepare pnpm@9 --activate
           - pnpm config set store-dir .pnpm-store
           - pnpm install --frozen-lockfile
           - pnpm test:all
@@ -28,7 +28,7 @@ definitions:
           - turbo
         script:
           - corepack enable
-          - corepack prepare pnpm@latest --activate
+          - corepack prepare pnpm@9 --activate
           - pnpm install --frozen-lockfile
           - pnpm build
           - pnpm cf:build
@@ -41,7 +41,7 @@ definitions:
         name: Deploy Frontend to Cloudflare Pages
         script:
           - corepack enable
-          - corepack prepare pnpm@latest --activate
+          - corepack prepare pnpm@9 --activate
           - pnpm install --frozen-lockfile
           - pnpm cf:deploy
         artifacts:
@@ -51,29 +51,29 @@ definitions:
         name: Deploy Services to Cloudflare Workers
         script:
           - corepack enable
-          - corepack prepare pnpm@latest --activate
+          - corepack prepare pnpm@9 --activate
           - pnpm install --frozen-lockfile
-          # Deploy each service
-          - cd services/gateway && pnpm wrangler deploy --env ${ENVIRONMENT}
-          - cd ../act && pnpm wrangler deploy --env ${ENVIRONMENT}
-          - cd ../think && pnpm wrangler deploy --env ${ENVIRONMENT}
-          - cd ../govern && pnpm wrangler deploy --env ${ENVIRONMENT}
-          - cd ../normalizer && pnpm wrangler deploy --env ${ENVIRONMENT}
-          - cd ../loader && pnpm wrangler deploy --env ${ENVIRONMENT}
-          - cd ../store && pnpm wrangler deploy --env ${ENVIRONMENT}
-          - cd ../iq-hub && pnpm wrangler deploy --env ${ENVIRONMENT}
-          - cd ../knowledge && pnpm wrangler deploy --env ${ENVIRONMENT}
-          - cd ../spine-v2 && pnpm wrangler deploy --env ${ENVIRONMENT}
-          - cd ../cognitive-brain && pnpm wrangler deploy --env ${ENVIRONMENT}
-          - cd ../admin && pnpm wrangler deploy --env ${ENVIRONMENT}
-          - cd ../tenants && pnpm wrangler deploy --env ${ENVIRONMENT}
-          - cd ../workflow && pnpm wrangler deploy --env ${ENVIRONMENT}
-          - cd ../agents && pnpm wrangler deploy --env ${ENVIRONMENT}
-          - cd ../billing && pnpm wrangler deploy --env ${ENVIRONMENT}
-          - cd ../views && pnpm wrangler deploy --env ${ENVIRONMENT}
-          - cd ../stream-gateway && pnpm wrangler deploy --env ${ENVIRONMENT}
-          - cd ../memory-consolidator && pnpm wrangler deploy --env ${ENVIRONMENT}
-          - cd ../mcp-connector && pnpm wrangler deploy --env ${ENVIRONMENT}
+          # Deploy each service using absolute config paths from workspace root
+          - pnpm wrangler deploy --config services/gateway/wrangler.toml --env ${ENVIRONMENT}
+          - pnpm wrangler deploy --config services/act/wrangler.toml --env ${ENVIRONMENT}
+          - pnpm wrangler deploy --config services/think/wrangler.toml --env ${ENVIRONMENT}
+          - pnpm wrangler deploy --config services/govern/wrangler.toml --env ${ENVIRONMENT}
+          - pnpm wrangler deploy --config services/normalizer/wrangler.toml --env ${ENVIRONMENT}
+          - pnpm wrangler deploy --config services/loader/wrangler.toml --env ${ENVIRONMENT}
+          - pnpm wrangler deploy --config services/store/wrangler.toml --env ${ENVIRONMENT}
+          - pnpm wrangler deploy --config services/iq-hub/wrangler.toml --env ${ENVIRONMENT}
+          - pnpm wrangler deploy --config services/knowledge/wrangler.toml --env ${ENVIRONMENT}
+          - pnpm wrangler deploy --config services/spine-v2/wrangler.toml --env ${ENVIRONMENT}
+          - pnpm wrangler deploy --config services/cognitive-brain/wrangler.toml --env ${ENVIRONMENT}
+          - pnpm wrangler deploy --config services/admin/wrangler.toml --env ${ENVIRONMENT}
+          - pnpm wrangler deploy --config services/tenants/wrangler.toml --env ${ENVIRONMENT}
+          - pnpm wrangler deploy --config services/workflow/wrangler.toml --env ${ENVIRONMENT}
+          - pnpm wrangler deploy --config services/agents/wrangler.toml --env ${ENVIRONMENT}
+          - pnpm wrangler deploy --config services/billing/wrangler.toml --env ${ENVIRONMENT}
+          - pnpm wrangler deploy --config services/views/wrangler.toml --env ${ENVIRONMENT}
+          - pnpm wrangler deploy --config services/stream-gateway/wrangler.toml --env ${ENVIRONMENT}
+          - pnpm wrangler deploy --config services/memory-consolidator/wrangler.toml --env ${ENVIRONMENT}
+          - pnpm wrangler deploy --config services/mcp-connector/wrangler.toml --env ${ENVIRONMENT}
 
     - step: &health-check-staging
         name: Health Check (Staging)
@@ -212,8 +212,7 @@ pipelines:
           deployment: production
           script:
             - corepack enable
-            - corepack prepare pnpm@latest --activate
+            - corepack prepare pnpm@9 --activate
             - pnpm install --frozen-lockfile
-            - cd services/$SERVICE_NAME
-            - pnpm wrangler deploy --env production
+            - pnpm wrangler deploy --config services/$SERVICE_NAME/wrangler.toml --env production
             - echo "⚠️ Hotfix deployed for $SERVICE_NAME"

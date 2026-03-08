@@ -19,8 +19,8 @@ CREATE TABLE IF NOT EXISTS normalization_errors (
 );
 
 -- Indexes for efficient querying
-CREATE INDEX idx_norm_errors_tenant ON normalization_errors(tenant_id);
-CREATE INDEX idx_norm_errors_type ON normalization_errors(entity_type);
+CREATE INDEX IF NOT EXISTS idx_norm_errors_tenant ON normalization_errors(tenant_id);
+CREATE INDEX IF NOT EXISTS idx_norm_errors_type ON normalization_errors(entity_type);
 
 -- =============================================================================
 -- CANONICAL VERSIONS TABLE

@@ -62,7 +62,8 @@ echo "  2. Select your project"
 echo "  3. Settings → Reset Password"
 echo "  4. Copy new connection string"
 echo ""
-read -p "Enter new NEON_DB_URL: " NEON_DB_URL
+read -sp "Enter new NEON_DB_URL: " NEON_DB_URL
+echo
 update_all_prod "NEON_DB_URL" "$NEON_DB_URL"
 echo -e "${GREEN}✅ Updated NEON_DB_URL${NC}"
 echo ""
@@ -77,8 +78,10 @@ echo "  2. Settings → API"
 echo "  3. Reset JWT Secret (note: will logout all users)"
 echo "  4. Copy new URL and anon key"
 echo ""
-read -p "Enter new SUPABASE_URL: " SUPABASE_URL
-read -p "Enter new SUPABASE_ANON_KEY: " SUPABASE_ANON_KEY
+read -sp "Enter new SUPABASE_URL: " SUPABASE_URL
+echo
+read -sp "Enter new SUPABASE_ANON_KEY: " SUPABASE_ANON_KEY
+echo
 update_all_prod "SUPABASE_URL" "$SUPABASE_URL"
 update_all_prod "SUPABASE_ANON_KEY" "$SUPABASE_ANON_KEY"
 echo -e "${GREEN}✅ Updated Supabase secrets${NC}"
@@ -92,7 +95,8 @@ echo "Steps:"
 echo "  1. Go to: https://dashboard.clerk.com"
 echo "  2. API Keys → Roll Secret Key"
 echo ""
-read -p "Enter new CLERK_SECRET_KEY: " CLERK_SECRET_KEY
+read -sp "Enter new CLERK_SECRET_KEY: " CLERK_SECRET_KEY
+echo
 update_all_prod "CLERK_SECRET_KEY" "$CLERK_SECRET_KEY"
 echo -e "${GREEN}✅ Updated CLERK_SECRET_KEY${NC}"
 echo ""
@@ -105,7 +109,8 @@ echo "Steps:"
 echo "  1. Go to: https://dashboard.stripe.com/apikeys"
 echo "  2. Roll secret key"
 echo ""
-read -p "Enter new STRIPE_SECRET_KEY: " STRIPE_SECRET_KEY
+read -sp "Enter new STRIPE_SECRET_KEY: " STRIPE_SECRET_KEY
+echo
 update_all_prod "STRIPE_SECRET_KEY" "$STRIPE_SECRET_KEY"
 echo -e "${GREEN}✅ Updated STRIPE_SECRET_KEY${NC}"
 echo ""
@@ -115,19 +120,23 @@ echo "5️⃣  Rotating OAuth Client Secrets"
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 echo ""
 echo "Salesforce:"
-read -p "Enter new SALESFORCE_CLIENT_SECRET: " SALESFORCE_CLIENT_SECRET
+read -sp "Enter new SALESFORCE_CLIENT_SECRET: " SALESFORCE_CLIENT_SECRET
+echo
 update_all_prod "SALESFORCE_CLIENT_SECRET" "$SALESFORCE_CLIENT_SECRET"
 
 echo "Google:"
-read -p "Enter new GOOGLE_CLIENT_SECRET: " GOOGLE_CLIENT_SECRET
+read -sp "Enter new GOOGLE_CLIENT_SECRET: " GOOGLE_CLIENT_SECRET
+echo
 update_all_prod "GOOGLE_CLIENT_SECRET" "$GOOGLE_CLIENT_SECRET"
 
 echo "HubSpot:"
-read -p "Enter new HUBSPOT_CLIENT_SECRET: " HUBSPOT_CLIENT_SECRET
+read -sp "Enter new HUBSPOT_CLIENT_SECRET: " HUBSPOT_CLIENT_SECRET
+echo
 update_all_prod "HUBSPOT_CLIENT_SECRET" "$HUBSPOT_CLIENT_SECRET"
 
 echo "Slack:"
-read -p "Enter new SLACK_CLIENT_SECRET: " SLACK_CLIENT_SECRET
+read -sp "Enter new SLACK_CLIENT_SECRET: " SLACK_CLIENT_SECRET
+echo
 update_all_prod "SLACK_CLIENT_SECRET" "$SLACK_CLIENT_SECRET"
 echo -e "${GREEN}✅ Updated OAuth secrets${NC}"
 echo ""
@@ -136,7 +145,8 @@ echo "━━━━━━━━━━━━━━━━━━━━━━━━�
 echo "6️⃣  Rotating Vercel Blob Token"
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 echo ""
-read -p "Enter new BLOB_READ_WRITE_TOKEN: " BLOB_READ_WRITE_TOKEN
+read -sp "Enter new BLOB_READ_WRITE_TOKEN: " BLOB_READ_WRITE_TOKEN
+echo
 update_all_prod "BLOB_READ_WRITE_TOKEN" "$BLOB_READ_WRITE_TOKEN"
 echo -e "${GREEN}✅ Updated BLOB_READ_WRITE_TOKEN${NC}"
 echo ""
@@ -145,7 +155,8 @@ echo "━━━━━━━━━━━━━━━━━━━━━━━━�
 echo "7️⃣  Rotating Groq API Key"
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 echo ""
-read -p "Enter new GROQ_API_KEY: " GROQ_API_KEY
+read -sp "Enter new GROQ_API_KEY: " GROQ_API_KEY
+echo
 update_all_prod "GROQ_API_KEY" "$GROQ_API_KEY"
 echo -e "${GREEN}✅ Updated GROQ_API_KEY${NC}"
 echo ""

@@ -13,8 +13,19 @@ import loaderWorker from '../../loader/src/index';
 import mcpApp from '../../mcp-connector/src/index';
 import storeApp from '../../store/src/index';
 
+export interface Env {
+  SUPABASE_URL: string;
+  SUPABASE_SERVICE_ROLE_KEY: string;
+  PIPELINE_QUEUE: Queue;
+  KNOWLEDGE_QUEUE: Queue;
+  MCP_IDEMPOTENCY: KVNamespace;
+  EDGE_DB: D1Database;
+  FILES: R2Bucket;
+  KNOWLEDGE: Fetcher;
+}
+
 export default {
-  async fetch(request: Request, env: any, ctx: ExecutionContext): Promise<Response> {
+  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
 
     // Health check for consolidated worker
@@ -44,7 +55,7 @@ export default {
     return loaderWorker.fetch(request, env);
   },
 
-  async scheduled(event: ScheduledEvent, env: any, ctx: ExecutionContext): Promise<void> {
+  async scheduled(event: ScheduledEvent, env: Env, ctx: ExecutionContext): Promise<void> {
     // Loader: cron-based connector polling (every 5 minutes)
     return loaderWorker.scheduled(event, env, ctx);
   }

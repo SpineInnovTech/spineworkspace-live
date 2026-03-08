@@ -23,8 +23,7 @@ export class CircuitBreaker {
     recordSuccess() {
         if (this.status === CircuitStatus.HALF_OPEN) {
             this.successCount++;
-            // If we have enough successes, close the circuit
-            if (this.successCount > 2) {
+            if (this.successCount >= (this.config.successThreshold ?? 3)) {
                 this.status = CircuitStatus.CLOSED;
                 this.failures = 0;
                 this.successCount = 0;
@@ -86,5 +85,5 @@ function isTransientError(error: any): boolean {
     }
     // Network errors usually don't have response
     if (error.code === 'ECONNRESET' || error.code === 'ETIMEDOUT') return true;
-    return true; // Default to retry for unknown errors in this simple implementation
+    return false;
 }

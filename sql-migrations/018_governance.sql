@@ -40,5 +40,5 @@ CREATE TABLE IF NOT EXISTS governance_audit_log (
 );
 
 -- Indexes for efficient querying
-CREATE INDEX idx_governance_audit_tenant ON governance_audit_log(tenant_id);
-CREATE INDEX idx_governance_audit_action ON governance_audit_log(action_id);
+CREATE INDEX IF NOT EXISTS idx_governance_audit_tenant ON governance_audit_log(tenant_id);
+CREATE INDEX IF NOT EXISTS idx_governance_audit_action ON governance_audit_log(action_id);
