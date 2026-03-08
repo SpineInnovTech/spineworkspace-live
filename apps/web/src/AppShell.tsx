@@ -31,6 +31,15 @@ import React, { useState, useEffect, useCallback, useRef } from "react";
 import { useLocation, useSearchParams } from "react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
+// ─── Query Client ──────────────────────────────────────────────────────────
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: { staleTime: 60_000, retry: 1 },
+  },
+});
+
+// ─── Mock Workspace App (for local development testing) ──────
+
 // Auth
 import { AuthProvider, useAuth, type OnboardingMetadata } from "@/components/auth/auth-provider";
 
@@ -492,17 +501,70 @@ function WorkspaceApp() {
   }
 }
 
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: { staleTime: 60_000, retry: 1 },
-  },
-});
+// ─── Mock Workspace App (for local development testing) ──────
+function MockWorkspaceApp() {
+  const [stage, setStage] = useState<'workspace'>('workspace');
+  const [userName] = useState('Test User');
+  const [domain] = useState<Domain>('CUSTOMER_SUCCESS');
+  const [userRole] = useState('CUSTOMER_SUCCESS');
+  const [workspacePreference] = useState<'WORK' | 'PERSONAL' | 'BOTH'>('BOTH');
+  const [department] = useState<string | undefined>(undefined);
+  const [connectors] = useState<{ crm?: string; task?: string; workspace?: string }>({});
+
+  // Mock logout for testing
+  const handleLogout = useCallback(() => {
+    console.log('[MockWorkspaceApp] Logout clicked - staying in mock mode');
+  }, []);
+
+  if (stage === 'workspace') {
+    return (
+      <GoalProvider initialOrgType="PRODUCT">
+        <HydrationFabric
+          initialContext={{
+            domain,
+            role: userRole,
+            department,
+            userName,
+            connectedApps: Object.values(connectors).filter(Boolean) as string[],
+            tenantId: "mock-tenant",
+          }}
+        >
+          <WorkspaceShellNew
+            domain={domain}
+            userName={userName}
+            department={department}
+            initialView={workspacePreference === "PERSONAL" ? "PERSONAL" : "WORK"}
+            initialPath={undefined}
+            onLogout={handleLogout}
+          />
+        </HydrationFabric>
+      </GoalProvider>
+    );
+  }
+
+  return null;
+}
 
 // ─── AppShell (exported as default for lazy loading) ─────────
 // Export ErrorBoundary for use in routes
 export { ErrorBoundary };
 
 export default function AppShell() {
+  // Local development mock - bypass authentication for testing
+  const isLocalDev = import.meta.env.VITE_SKIP_AUTH === 'true' ||
+                    import.meta.env.VITE_MOCK_AUTH === 'true' ||
+                    import.meta.env.DEV;
+
+  if (isLocalDev) {
+    return (
+      <ErrorBoundary>
+        <QueryClientProvider client={queryClient}>
+          <MockWorkspaceApp />
+        </QueryClientProvider>
+      </ErrorBoundary>
+    );
+  }
+
   return (
     <ErrorBoundary>
       <QueryClientProvider client={queryClient}>
