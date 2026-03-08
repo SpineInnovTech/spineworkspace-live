@@ -26,6 +26,14 @@ The landing contact form (`integratewise.ai/contact`) can send submissions to a 
    - Who has access: **Anyone**
 5. Copy the **Web App URL** (e.g. `https://script.google.com/macros/s/.../exec`).
 
+**Production Web App URL** (IntegrateWise contact form handler):
+
+```
+https://script.google.com/macros/s/AKfycbyc8AuOFDbcbsio9VOsgGvbqI3MzlQjbzc3UWTtwAy5rSsxUR0RmZvuF1XICTLdLa7i/exec
+```
+
+Set this as the Gateway secret `CONTACT_FORM_SCRIPT_URL` so landing submissions are forwarded to your Sheet.
+
 ## Environment variables
 
 **Gateway (Doppler / Wrangler secrets):**
