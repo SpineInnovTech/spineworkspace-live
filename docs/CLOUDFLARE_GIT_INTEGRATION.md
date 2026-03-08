@@ -70,7 +70,7 @@ Use **the same repo and repo root** for all 7 Workers. Each Worker has its own B
 |-------|--------|
 | **Root directory** | *(leave empty — use repo root)* |
 | **Production branch** | `main` |
-| **Build command** | `pnpm install --frozen-lockfile` |
+| **Build command** | `pnpm install` |
 | **Deploy command** | *(see per-Worker deploy commands below)* |
 | **Build watch paths** *(optional)* | *(see per-Worker watch paths below)* |
 
@@ -173,7 +173,7 @@ To deploy the web app from Git:
 1. **Pages** → **Create application** → **Connect to Git**
 2. Repository: `NirmalPrinceJ/integratewise-live`
 3. **Root directory:** `apps/web`
-4. **Build command:** `cd ../.. && pnpm install --frozen-lockfile && pnpm --filter @integratewise/web build`
+4. **Build command:** `cd ../.. && pnpm install && pnpm --filter @integratewise/web build`
 5. **Build output directory:** `dist`
 6. **Environment variables:** Add in the Pages dashboard (e.g. `VITE_API_BASE_URL`, Supabase vars).
 
@@ -198,10 +198,10 @@ To deploy the web app from Git:
 
 | Issue | What to do |
 |-------|------------|
-| **Build fails: "pnpm: command not found"** | Cloudflare Builds use Node by default; ensure **Build command** is exactly `pnpm install --frozen-lockfile` and that the build image has pnpm (or add a step to enable Corepack: `corepack enable && corepack prepare pnpm@latest --activate`). |
+| **Build fails: "pnpm: command not found"** | Cloudflare Builds use Node by default; ensure **Build command** is exactly `pnpm install` and that the build image has pnpm (or add a step to enable Corepack: `corepack enable && corepack prepare pnpm@latest --activate`). Locally: run **`npm run ensure-pnpm`** or `./scripts/ensure-pnpm.sh`. |
 | **ERR_PNPM_OUTDATED_LOCKFILE** | Root `package.json` was changed (e.g. added `wrangler`) but `pnpm-lock.yaml` was not updated. Run **`pnpm install`** at repo root, commit and push **`pnpm-lock.yaml`**. |
 | **Deploy fails: "Permission denied" on script** | The deploy script must be executable. In repo: `chmod +x scripts/cloudflare-deploy-worker.sh` and commit. |
-| **Deploy fails: "wrangler not found"** | Root `package.json` must have `wrangler` in `devDependencies` and **Build command** must run `pnpm install --frozen-lockfile` so `pnpm exec wrangler` works. |
+| **Deploy fails: "wrangler not found"** | Root `package.json` must have `wrangler` in `devDependencies` and **Build command** must run `pnpm install` so `pnpm exec wrangler` works. |
 | **Rate limited (10429)** | Cloudflare API rate limit. Wait a few minutes and re-run the deployment from the Cloudflare Deployments tab, or retry the push. |
 | **KV/D1/Queue not found** | Verify IDs in `wrangler.toml` match the resources in **Workers & Pages** → KV / D1 / Queues. Create missing resources or fix the IDs. |
 | **Build runs but wrong Worker deploys** | Check that each Worker’s **Deploy command** uses the correct service key (e.g. `gateway` for integratewise-gateway). |

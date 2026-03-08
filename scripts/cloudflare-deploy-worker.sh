@@ -33,5 +33,5 @@ if [ ! -f "$WRANGLER_CONFIG" ]; then
   exit 1
 fi
 
-pnpm install --frozen-lockfile
+pnpm install
 pnpm exec wrangler deploy -c "$WRANGLER_CONFIG" --env "$ENV" --keep-vars

@@ -255,6 +255,8 @@ Users arrive at **B2+** on first workspace load because onboarding already ran t
 ### 5.3 First Workspace View (Examples)
 
 ```bash
+# If pnpm is not found: npm run ensure-pnpm   (or: corepack enable && corepack prepare pnpm@9.0.0 --activate)
+
 # Install dependencies
 pnpm install
 

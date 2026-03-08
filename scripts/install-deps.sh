@@ -26,6 +26,6 @@ if ! command -v pnpm >/dev/null 2>&1; then
   fi
 fi
 
-echo "Installing dependencies (pnpm install --frozen-lockfile)..."
-pnpm install --frozen-lockfile
+echo "Installing dependencies..."
+pnpm install
 echo "Done."
