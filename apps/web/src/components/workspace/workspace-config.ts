@@ -118,6 +118,8 @@ export const DOMAIN_CONFIGS: Record<Domain, DomainConfig> = {
           { id: "expansion", label: "Expansion", icon: "TrendingUp", path: "/work/expansion" },
           { id: "renewals", label: "Renewals", icon: "RefreshCw", path: "/work/renewals" },
           { id: "risks", label: "Risks", icon: "AlertTriangle", path: "/work/risks" },
+          { id: "at-risk", label: "At-risk accounts", icon: "AlertTriangle", path: "/work/at-risk" },
+          { id: "cs-decisions", label: "CS decision log", icon: "FileText", path: "/work/cs-decisions" },
         ]
       }
     ],
@@ -804,6 +806,7 @@ export const PERSONAL_NAV: NavSection[] = [
       { id: "dashboard", label: "Dashboard", icon: "LayoutDashboard", path: "/personal/dashboard" },
       { id: "hub-home", label: "Hub Home", icon: "Home", path: "/personal/hub-home" },
       { id: "hub-today", label: "Today", icon: "CalendarDays", path: "/personal/hub-today" },
+      { id: "founder-today", label: "Founder Today", icon: "Zap", path: "/personal/founder-today" },
       { id: "knowledge-hub", label: "Knowledge Hub", icon: "BookOpen", path: "/personal/knowledge-hub" },
       { id: "tasks", label: "My Tasks", icon: "CheckSquare", path: "/personal/tasks" },
       { id: "calendar", label: "Calendar", icon: "Calendar", path: "/personal/calendar" },
@@ -814,6 +817,8 @@ export const PERSONAL_NAV: NavSection[] = [
     label: "Organization",
     items: [
       { id: "projects", label: "Projects", icon: "Briefcase", path: "/personal/projects" },
+      { id: "founder-projects", label: "Founder Projects", icon: "Target", path: "/personal/founder-projects" },
+      { id: "founder-decisions", label: "Founder Decisions", icon: "FileText", path: "/personal/founder-decisions" },
       { id: "docs", label: "Documents", icon: "FileText", path: "/personal/docs" },
       { id: "bookmarks", label: "Bookmarks", icon: "Bookmark", path: "/personal/bookmarks" },
     ]

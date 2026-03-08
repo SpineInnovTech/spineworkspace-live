@@ -118,6 +118,8 @@ const DOMAIN_CONTENT_MAP: Record<Domain, Record<string, () => Promise<any>>> = {
     expansion:               csModules.valueStreams,
     renewals:                csModules.successPlans,
     risks:                   csModules.riskRegister,
+    "at-risk":               csModules.atRisk,
+    "cs-decisions":          csModules.decisionLog,
     // Deep views
     "account-master":        csModules.accountMaster,
     "api-portfolio":         csModules.apiPortfolio,
@@ -293,6 +295,9 @@ const DOMAIN_CONTENT_MAP: Record<Domain, Record<string, () => Promise<any>>> = {
     dashboard:   bizopsModules.personalDashboard,
     "hub-home": bizopsModules.hubHome,
     "hub-today": bizopsModules.hubToday,
+    "founder-today": bizopsModules.founderToday,
+    "founder-projects": bizopsModules.founderProjects,
+    "founder-decisions": bizopsModules.founderDecisions,
     "knowledge-hub": bizopsModules.knowledgeHub,
     tasks:      bizopsModules.tasks,
     calendar:   bizopsModules.calendarView,

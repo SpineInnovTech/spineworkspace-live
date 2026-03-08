@@ -23,6 +23,8 @@ export const engagementLog = () => import("../../../domains/account-success/view
 export const valueStreams = () => import("../../../domains/account-success/views/value-streams-view");
 export const successPlans = () => import("../../../domains/account-success/views/success-plans-view");
 export const riskRegister = () => import("../../../domains/account-success/views/risk-register-view");
+export const atRisk = () => import("../../../domains/account-success/views/at-risk-view");
+export const decisionLog = () => import("../../../domains/account-success/views/cs-decision-log-view");
 export const accountMaster = () => import("../../../domains/account-success/views/account-master-view");
 export const apiPortfolio = () => import("../../../domains/account-success/views/api-portfolio-view");
 export const businessContext = () => import("../../../domains/account-success/views/business-context-view");

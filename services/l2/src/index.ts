@@ -241,6 +241,7 @@ app.post("/api/v1/l2/recommendations/:id/decision", async (c) => {
     decision?: "approve" | "reject";
     reason?: string;
     actor?: string;
+    viewId?: string;
   };
 
   if (!body.decision || !["approve", "reject"].includes(body.decision)) {
@@ -249,11 +250,37 @@ app.post("/api/v1/l2/recommendations/:id/decision", async (c) => {
 
   const kv = c.env.L2_INSIGHTS;
   const userId = body.actor || "";
+  const viewId = body.viewId || "";
 
   // Find and update the recommendation in KV
   if (kv && userId) {
-    const recsList = await kv.list({ prefix: `recs:${userId}:` });
+    // Prefer exact key when viewId provided
+    const targetKey = viewId ? kvRecsKey(userId, viewId) : null;
 
+    if (targetKey) {
+      const raw = await kv.get(targetKey);
+      const decisions: DecisionMap = raw ? (() => {
+        try {
+          const p = JSON.parse(raw) as unknown;
+          return isDecisionMap(p) ? p : {};
+        } catch {
+          return {};
+        }
+      })() : {};
+      decisions[recId] = {
+        decision: body.decision,
+        actor: userId,
+        ts: Date.now(),
+        reason: body.reason,
+      };
+      await kv.put(targetKey, JSON.stringify(decisions));
+      const merged = mergeDecisionMapWithDemo(decisions);
+      const rec = merged.find((r) => r.id === recId);
+      return c.json(rec ?? { id: recId, status: body.decision === "approve" ? "approved" : "rejected" });
+    }
+
+    // Fallback: iterate existing keys
+    const recsList = await kv.list({ prefix: `recs:${userId}:` });
     for (const key of recsList.keys) {
       const raw = await kv.get(key.name);
       if (!raw) continue;

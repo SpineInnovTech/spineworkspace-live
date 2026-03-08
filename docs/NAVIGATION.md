@@ -30,6 +30,31 @@
 | Landing Page Audit | [apps/frontend-figma/src/LANDING_PAGE_AUDIT_REPORT.md](apps/frontend-figma/src/LANDING_PAGE_AUDIT_REPORT.md) | Landing page analysis and optimization recommendations |
 | Figma Marketing Audit | [apps/frontend-figma/FIGMA_MARKETING_AUDIT.md](apps/frontend-figma/FIGMA_MARKETING_AUDIT.md) | Marketing site audit and strategy |
 
+### ⚠️ Error Handling
+| Document | Location | Description |
+|----------|----------|-------------|
+| **Error Handling by Layer** | [docs/ERROR_HANDLING_BY_LAYER.md](ERROR_HANDLING_BY_LAYER.md) | Error families across all personas (auth, connectors, pipeline, L2, govern, knowledge, audit, infra) |
+| **Error Narrative: RevOps** | [docs/ERROR_NARRATIVE_REVOPS.md](ERROR_NARRATIVE_REVOPS.md) | "What happens when things break" for RevOps persona |
+
+### 🎯 Product Happy Paths
+| Document | Location | Description |
+|----------|----------|-------------|
+| **The One True Slice (RevOps)** | [docs/PRODUCT_HAPPY_PATH.md](PRODUCT_HAPPY_PATH.md) | Full flow: signup → onboarding → connectors → L2 → approvals → audit |
+| **Customer Success** | [docs/HAPPY_PATH_CUSTOMER_SUCCESS.md](HAPPY_PATH_CUSTOMER_SUCCESS.md) | CS world: cs-today, at-risk, playbooks, renewals, audit |
+| **Founder / Operator** | [docs/HAPPY_PATH_FOUNDER_OPERATOR.md](HAPPY_PATH_FOUNDER_OPERATOR.md) | Personal desk: email + calendar + drive, founder-today, projects, decisions |
+| **IT / Security** | [docs/HAPPY_PATH_IT_SECURITY.md](HAPPY_PATH_IT_SECURITY.md) | Governance, audit, connected tools, policies, compliance |
+| **Knowledge / Research** | [docs/HAPPY_PATH_KNOWLEDGE_RESEARCH.md](HAPPY_PATH_KNOWLEDGE_RESEARCH.md) | Shared brain, playbooks, institutional memory |
+| **Frontline IC** | [docs/HAPPY_PATH_FRONTLINE_IC.md](HAPPY_PATH_FRONTLINE_IC.md) | AE/CSM/PM: smarter Today, one page, no setup |
+| **Developer / DevOps** | [docs/HAPPY_PATH_DEVELOPER_DEVOPS.md](HAPPY_PATH_DEVELOPER_DEVOPS.md) | Integration, observability, incident 360, MCP tools |
+| **Finance / Leadership** | [docs/HAPPY_PATH_FINANCE_LEADERSHIP.md](HAPPY_PATH_FINANCE_LEADERSHIP.md) | Executive overview, strategy, board prep |
+
+### 🧠 L2 Cognitive Layer
+| Document | Location | Description |
+|----------|----------|-------------|
+| **L2: From Suggestion to Decision** | [docs/L2_FROM_SUGGESTION_TO_DECISION.md](L2_FROM_SUGGESTION_TO_DECISION.md) | Canonical mental model — AI suggests, human decides, everything auditable |
+| L2 Happy Path Transcript | [docs/L2_HAPPY_PATH_TRANSCRIPT.md](L2_HAPPY_PATH_TRANSCRIPT.md) | Step-by-step curl + KV state (debugging, implementation) |
+| KV Usage | [docs/KV_USAGE.md](KV_USAGE.md) | KV API reference + L2 key formats |
+
 ### 🚀 Implementation & Deployment
 | Document | Location | Description |
 |----------|----------|-------------|
