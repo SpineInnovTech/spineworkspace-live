@@ -178,6 +178,7 @@ jobs:
         run: |
           SERVICES=(
             "https://gateway.integratewise.ai/health"
+            "https://gateway.integratewise.ai/api/v1/l2/health"
             "https://think.integratewise.ai/health"
             "https://govern.integratewise.ai/health"
           )
