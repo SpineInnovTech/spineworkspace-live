@@ -1,5 +1,7 @@
 # Cloudflare Native Git Integration — Implementation Guide
 
+<!-- Trigger Cloudflare Builds on push to main -->
+
 Replace GitHub Actions deployment with **Cloudflare Workers Builds**: connect the repo once per Worker and let Cloudflare build and deploy on push to `main`.
 
 ---
