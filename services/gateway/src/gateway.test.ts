@@ -46,7 +46,7 @@ function createMockEnv(overrides: Record<string, unknown> = {}) {
         },
         SUPABASE_URL: 'https://test.supabase.co',
         SUPABASE_SERVICE_ROLE_KEY: 'test-role-key',
-        ALLOWED_ORIGINS: 'https://app.integratewise.ai,http://localhost:5173',
+        ALLOWED_ORIGINS: 'https://integratewise.ai,http://localhost:5173',
         ...overrides,
     } as any;
 }
@@ -84,13 +84,13 @@ describe('Gateway', () => {
             const env = createMockEnv();
             const req = new Request('https://gateway.integratewise.ai/api/v1/connector/list', {
                 method: 'OPTIONS',
-                headers: { Origin: 'https://app.integratewise.ai' },
+                headers: { Origin: 'https://integratewise.ai' },
             });
 
             const res = await gateway.fetch(req, env, createMockCtx());
 
             expect(res.status).toBe(200);
-            expect(res.headers.get('Access-Control-Allow-Origin')).toBe('https://app.integratewise.ai');
+            expect(res.headers.get('Access-Control-Allow-Origin')).toBe('https://integratewise.ai');
             expect(res.headers.get('Access-Control-Allow-Methods')).toContain('POST');
             expect(res.headers.get('Access-Control-Allow-Headers')).toContain('Authorization');
         });
