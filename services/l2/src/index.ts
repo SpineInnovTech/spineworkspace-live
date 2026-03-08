@@ -98,6 +98,28 @@ function kvDismissedKey(userId: string): string {
   return `dismissed:${userId}`;
 }
 
+/** Decision map format: { recId: { decision, actor, ts, reason? } } — used when KV stores decisions only */
+type DecisionMap = Record<string, { decision: "approve" | "reject"; actor: string; ts?: number; reason?: string }>;
+
+function isDecisionMap(val: unknown): val is DecisionMap {
+  return val !== null && typeof val === "object" && !Array.isArray(val);
+}
+
+/** Merge decision map from KV with demo recommendations */
+function mergeDecisionMapWithDemo(decisions: DecisionMap): L2Recommendation[] {
+  return DEMO_RECOMMENDATIONS.map((r) => {
+    const d = decisions[r.id];
+    if (!d) return r;
+    return {
+      ...r,
+      status: d.decision === "approve" ? "approved" : "rejected",
+      decidedAt: d.ts ? new Date(d.ts).toISOString() : new Date().toISOString(),
+      decidedBy: d.actor,
+      reason: d.reason,
+    };
+  });
+}
+
 // In-memory fallback when KV not bound (per-worker, lost on cold start)
 const memoryDecisions = new Map<string, { status: "approved" | "rejected"; decidedAt: string; decidedBy: string; reason?: string }>();
 
@@ -121,18 +143,27 @@ app.get("/api/v1/l2/insights", async (c) => {
     const raw = await kv.get(kvInsightsKey(userId, viewId));
     if (raw) {
       try {
-        let parsed = JSON.parse(raw) as L2Insight[];
+        const parsed = JSON.parse(raw) as Array<Partial<L2Insight> & { id: string }>;
+        let insights: L2Insight[] = parsed.map((i) => ({
+          id: i.id,
+          title: i.title ?? "Insight",
+          body: i.body ?? i.title ?? "",
+          whyItMatters: i.whyItMatters,
+          severity: (i.severity as L2Insight["severity"]) ?? "medium",
+          entities: i.entities,
+          createdAt: i.createdAt ?? new Date().toISOString(),
+        }));
 
         // Filter out dismissed insights
         const dismissedRaw = await kv.get(kvDismissedKey(userId));
         if (dismissedRaw) {
           try {
             const dismissed = JSON.parse(dismissedRaw) as string[];
-            parsed = parsed.filter((i) => !dismissed.includes(i.id));
+            insights = insights.filter((i) => !dismissed.includes(i.id));
           } catch { /* ignore bad dismissed data */ }
         }
 
-        return c.json(parsed);
+        return c.json(insights);
       } catch {
         /* fall through to demo */
       }
@@ -162,7 +193,16 @@ app.get("/api/v1/l2/recommendations", async (c) => {
     const raw = await kv.get(kvRecsKey(userId, viewId));
     if (raw) {
       try {
-        let recs = JSON.parse(raw) as L2Recommendation[];
+        const parsed = JSON.parse(raw) as unknown;
+        let recs: L2Recommendation[];
+
+        if (Array.isArray(parsed)) {
+          recs = parsed as L2Recommendation[];
+        } else if (isDecisionMap(parsed)) {
+          recs = mergeDecisionMapWithDemo(parsed);
+        } else {
+          throw new Error("Unknown recs format");
+        }
 
         // Filter by status (supports comma-separated: "approved,rejected")
         if (statusFilter) {
@@ -219,19 +259,34 @@ app.post("/api/v1/l2/recommendations/:id/decision", async (c) => {
       if (!raw) continue;
 
       try {
-        const recs = JSON.parse(raw) as L2Recommendation[];
-        const idx = recs.findIndex((r) => r.id === recId);
-        if (idx !== -1) {
-          recs[idx] = {
-            ...recs[idx],
-            status: body.decision === "approve" ? "approved" : "rejected",
-            decidedAt: new Date().toISOString(),
-            decidedBy: userId,
-            reason: body.reason || undefined,
-          };
+        const parsed = JSON.parse(raw) as unknown;
 
-          await kv.put(key.name, JSON.stringify(recs));
-          return c.json(recs[idx]);
+        if (Array.isArray(parsed)) {
+          const recs = parsed as L2Recommendation[];
+          const idx = recs.findIndex((r) => r.id === recId);
+          if (idx !== -1) {
+            recs[idx] = {
+              ...recs[idx],
+              status: body.decision === "approve" ? "approved" : "rejected",
+              decidedAt: new Date().toISOString(),
+              decidedBy: userId,
+              reason: body.reason || undefined,
+            };
+            await kv.put(key.name, JSON.stringify(recs));
+            return c.json(recs[idx]);
+          }
+        } else if (isDecisionMap(parsed)) {
+          const decisions = { ...parsed };
+          decisions[recId] = {
+            decision: body.decision,
+            actor: userId,
+            ts: Date.now(),
+            reason: body.reason,
+          };
+          await kv.put(key.name, JSON.stringify(decisions));
+          const merged = mergeDecisionMapWithDemo(decisions);
+          const rec = merged.find((r) => r.id === recId);
+          return c.json(rec ?? { id: recId, status: body.decision === "approve" ? "approved" : "rejected" });
         }
       } catch {
         continue;
@@ -293,7 +348,8 @@ app.post("/api/v1/l2/events", async (c) => {
   return c.body(null, 204);
 });
 
-// Health for worker binding
+// Health for worker binding (gateway forwards /api/v1/l2/health)
 app.get("/health", (c) => c.json({ status: "ok", service: "l2" }));
+app.get("/api/v1/l2/health", (c) => c.json({ status: "ok", service: "l2" }));
 
 export default app;
