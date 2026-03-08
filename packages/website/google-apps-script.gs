@@ -16,20 +16,20 @@
  */
 
 // Sheet ID from: https://docs.google.com/spreadsheets/d/1-jyOys3eL04mF_ov9IVAi7yjuQkXT2yINqojgyTlw_k/edit
-const SHEET_ID = '1-jyOys3eL04mF_ov9IVAi7yjuQkXT2yINqojgyTlw_k';
-const SHEET_NAME = 'Sheet1'; // Change if your sheet tab has a different name (gid=1096899291)
+const SHEET_ID = "1-jyOys3eL04mF_ov9IVAi7yjuQkXT2yINqojgyTlw_k";
+const SHEET_NAME = "Sheet1"; // Change if your sheet tab has a different name (gid=1096899291)
 
 // Handle GET requests (for testing/debugging when accessing URL directly)
 function doGet(e) {
-  return ContentService
-    .createTextOutput(JSON.stringify({
-      status: 'success',
-      message: 'IntegrateWise Contact Form Handler is running',
-      method: 'GET',
+  return ContentService.createTextOutput(
+    JSON.stringify({
+      status: "success",
+      message: "IntegrateWise Contact Form Handler is running",
+      method: "GET",
       timestamp: new Date().toISOString(),
-      note: 'This endpoint accepts POST requests from the contact form'
-    }))
-    .setMimeType(ContentService.MimeType.JSON);
+      note: "This endpoint accepts POST requests from the contact form",
+    }),
+  ).setMimeType(ContentService.MimeType.JSON);
 }
 
 // Handle POST requests (form submissions)
@@ -37,21 +37,21 @@ function doGet(e) {
 function doPost(e) {
   try {
     const data = JSON.parse(e.postData.contents);
-    
+
     const sheet = SpreadsheetApp.openById(SHEET_ID).getSheetByName(SHEET_NAME);
-    
+
     // Row: Timestamp, Name, Email, Company, Subject, Message, Source, Page URL
     sheet.appendRow([
       data.timestamp || new Date().toISOString(),
-      data.name || '',
-      data.email || '',
-      data.company || '',
-      data.subject || '',
-      data.message || '',
-      data.source || '',
-      data.page || ''
+      data.name || "",
+      data.email || "",
+      data.company || "",
+      data.subject || "",
+      data.message || "",
+      data.source || "",
+      data.page || "",
     ]);
-    
+
     // Optional: Send email notification
     // Uncomment the lines below to receive email notifications
     /*
@@ -71,18 +71,17 @@ function doPost(e) {
     `;
     MailApp.sendEmail('connect@integratewise.co', subject, body);
     */
-    
+
     // Return success response
-    return ContentService
-      .createTextOutput(JSON.stringify({success: true}))
-      .setMimeType(ContentService.MimeType.JSON);
-      
+    return ContentService.createTextOutput(
+      JSON.stringify({ success: true }),
+    ).setMimeType(ContentService.MimeType.JSON);
   } catch (error) {
     // Log error and return error response
-    Logger.log('Error: ' + error.toString());
-    return ContentService
-      .createTextOutput(JSON.stringify({success: false, error: error.toString()}))
-      .setMimeType(ContentService.MimeType.JSON);
+    Logger.log("Error: " + error.toString());
+    return ContentService.createTextOutput(
+      JSON.stringify({ success: false, error: error.toString() }),
+    ).setMimeType(ContentService.MimeType.JSON);
   }
 }
 
@@ -90,22 +89,20 @@ function doPost(e) {
 function test() {
   const testData = {
     timestamp: new Date().toISOString(),
-    name: 'Test User',
-    email: 'test@example.com',
-    company: 'Test Company',
-    subject: 'Test subject',
-    message: 'This is a test message',
-    source: 'landing',
-    page: 'https://integratewise.ai/contact'
+    name: "Test User",
+    email: "test@example.com",
+    company: "Test Company",
+    subject: "Test subject",
+    message: "This is a test message",
+    source: "landing",
+    page: "https://integratewise.ai/contact",
   };
-  
+
   const mockEvent = {
     postData: {
-      contents: JSON.stringify(testData)
-    }
+      contents: JSON.stringify(testData),
+    },
   };
-  
+
   doPost(mockEvent);
 }
-
-

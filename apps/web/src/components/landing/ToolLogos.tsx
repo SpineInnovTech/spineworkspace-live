@@ -93,7 +93,251 @@ export function MSTeamsLogo({ size = 32 }: { size?: number }) {
   );
 }
 
-/* ─── NEW: Global SaaS Tool Logos ────────────────────────────────────── */
+export function GmailLogo({ size = 32 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 40 40" fill="none">
+      <rect width="40" height="40" rx="8" fill="#EA4335" />
+      <path d="M8 12h24v16H8z" fill="white" />
+      <path d="M8 12h12v8H8z" fill="#EA4335" />
+      <path d="M20 12h12v8H20z" fill="#34A853" />
+      <path d="M8 20h12v8H8z" fill="#FBBC05" />
+      <path d="M20 20h12v8H20z" fill="#4285F4" />
+      <path d="M20 20l-6 4 6 4 6-4-6-4z" fill="white" fillOpacity="0.2" />
+    </svg>
+  );
+}
+
+export function MicrosoftLogo({ size = 32 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 40 40" fill="none">
+      <rect width="40" height="40" rx="8" fill="#F3F2F1" />
+      <rect x="8" y="8" width="10" height="10" fill="#F25022" />
+      <rect x="22" y="8" width="10" height="10" fill="#7FBA00" />
+      <rect x="8" y="22" width="10" height="10" fill="#00A4EF" />
+      <rect x="22" y="22" width="10" height="10" fill="#FFB900" />
+    </svg>
+  );
+}
+
+export function OutlookLogo({ size = 32 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 40 40" fill="none">
+      <rect width="40" height="40" rx="8" fill="#0072C6" />
+      <rect x="8" y="10" width="16" height="20" rx="2" fill="white" />
+      <rect x="26" y="10" width="6" height="20" rx="1" fill="#1A56DB" />
+      <rect x="12" y="14" width="8" height="2" rx="1" fill="#0072C6" />
+      <rect x="12" y="18" width="8" height="2" rx="1" fill="#0072C6" />
+      <rect x="12" y="22" width="6" height="2" rx="1" fill="#0072C6" />
+      <circle cx="29" cy="16" r="1.5" fill="white" />
+    </svg>
+  );
+}
+
+export function GoogleLogo({ size = 32 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 40 40" fill="none">
+      <rect width="40" height="40" rx="8" fill="white" />
+      <path d="M20 10c-2.21 0-4.21.9-5.66 2.34l3.66 3.66c.5-.5 1.17-.8 2-.8 1.66 0 3 1.34 3 3s-1.34 3-3 3c-.83 0-1.5-.3-2-.8l-3.66 3.66C15.79 26.1 17.79 27 20 27c3.87 0 7-3.13 7-7s-3.13-7-7-7z" fill="#EA4335" />
+      <path d="M14.34 12.34l3.66 3.66c.5-.5 1.17-.8 2-.8 1.66 0 3 1.34 3 3h-7c0-1.83.3-3.5.8-5l-3.46-3.46z" fill="#34A853" />
+      <path d="M27 18c0 1.66-1.34 3-3 3-.83 0-1.5-.3-2-.8l-3.66 3.66C19.79 26.1 21.79 27 24 27c3.87 0 7-3.13 7-7h-4z" fill="#4285F4" />
+      <path d="M14.34 25.66l3.66-3.66c-.5-.5-.8-1.17-.8-2h-4c0 1.83.3 3.5.8 5l3.46 3.46z" fill="#FBBC05" />
+    </svg>
+  );
+}
+
+export function NotionLogo({ size = 32 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 40 40" fill="none">
+      <rect width="40" height="40" rx="8" fill="black" />
+      <path d="M10 10v20l3-2 2 2 3-2 2 2 3-2 2 2 3-2 2 2V10l-3 2-2-2-3 2-2-2-3 2-2-2-3 2-2-2-3 2z" fill="white" />
+      <rect x="13" y="14" width="4" height="2" fill="black" />
+      <rect x="19" y="14" width="4" height="2" fill="black" />
+      <rect x="25" y="14" width="4" height="2" fill="black" />
+      <rect x="13" y="18" width="4" height="2" fill="black" />
+      <rect x="19" y="18" width="4" height="2" fill="black" />
+      <rect x="25" y="18" width="4" height="2" fill="black" />
+      <rect x="13" y="22" width="4" height="2" fill="black" />
+      <rect x="19" y="22" width="4" height="2" fill="black" />
+      <rect x="25" y="22" width="4" height="2" fill="black" />
+    </svg>
+  );
+}
+
+export function FigmaLogo({ size = 32 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 40 40" fill="none">
+      <rect width="40" height="40" rx="8" fill="#F24E1E" />
+      <circle cx="15" cy="15" r="5" fill="#0ACF83" />
+      <circle cx="25" cy="15" r="5" fill="#A259FF" />
+      <circle cx="15" cy="25" r="5" fill="#F24E1E" />
+      <circle cx="25" cy="25" r="5" fill="#1ABCFE" />
+      <rect x="20" y="10" width="10" height="10" rx="5" fill="#A259FF" />
+      <rect x="10" y="20" width="10" height="10" rx="5" fill="#F24E1E" />
+    </svg>
+  );
+}
+
+export function LinearLogo({ size = 32 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 40 40" fill="none">
+      <rect width="40" height="40" rx="8" fill="#5E6AD2" />
+      <path d="M10 20l6-6m0 0l6 6m-6-6v12m6-12l6 6m-6-6v12" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+export function DiscordLogo({ size = 32 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 40 40" fill="none">
+      <rect width="40" height="40" rx="8" fill="#5865F2" />
+      <path d="M28 14c-1.5-.7-3.1-1.2-4.8-1.5-.2.4-.4.8-.6 1.2 1.8.3 3.5.8 5.1 1.5.1 0 .1.1 0 .2-1.7 1-3.5 1.7-5.4 2.2-.1 0-.2 0-.3-.1-1.1-.3-2.1-.7-3.1-1.2-.1 0-.1-.1 0-.2.1-.1.2-.1.3-.1.9.4 1.9.7 2.9 1 .1 0 .2 0 .3.1 1.9.3 3.8.3 5.7 0 .1 0 .2-.1.3-1 .3-2 .6-2.9 1-.1.1-.2.1-.3.1-1.9-.5-3.7-1.2-5.4-2.2-.1 0-.1-.1 0-.2 1.7-1 3.5-1.7 5.4-2.2.1 0 .2 0 .3.1 1.9.5 3.7 1.2 5.4 2.2.1 0 .1.1 0 .2z" fill="white" />
+      <circle cx="16" cy="20" r="1.5" fill="white" />
+      <circle cx="24" cy="20" r="1.5" fill="white" />
+    </svg>
+  );
+}
+
+export function DropboxLogo({ size = 32 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 40 40" fill="none">
+      <rect width="40" height="40" rx="8" fill="#0061FF" />
+      <path d="M20 8l-6 4 6 4 6-4-6-4zm-6 8l-6 4 6 4 6-4-6-4zm12 0l6 4-6 4-6-4 6-4zm-6 8l-6 4 6 4 6-4-6-4z" fill="white" />
+    </svg>
+  );
+}
+
+export function ZoomLogo({ size = 32 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 40 40" fill="none">
+      <rect width="40" height="40" rx="8" fill="#2D8CFF" />
+      <path d="M10 12v12l8-6-8-6zm8 6l8-6v12l-8-6z" fill="white" />
+      <path d="M26 18l4 3v-6l-4 3z" fill="white" />
+    </svg>
+  );
+}
+
+export function CalendlyLogo({ size = 32 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 40 40" fill="none">
+      <rect width="40" height="40" rx="8" fill="#006BFF" />
+      <rect x="10" y="10" width="20" height="20" rx="3" fill="white" />
+      <rect x="13" y="13" width="14" height="2" rx="1" fill="#006BFF" />
+      <rect x="13" y="17" width="14" height="2" rx="1" fill="#006BFF" />
+      <rect x="13" y="21" width="10" height="2" rx="1" fill="#006BFF" />
+      <rect x="13" y="25" width="8" height="2" rx="1" fill="#006BFF" />
+    </svg>
+  );
+}
+
+export function AsanaLogo({ size = 32 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 40 40" fill="none">
+      <rect width="40" height="40" rx="8" fill="#F06A6A" />
+      <circle cx="20" cy="15" r="3" fill="white" />
+      <circle cx="15" cy="23" r="3" fill="white" />
+      <circle cx="25" cy="23" r="3" fill="white" />
+      <path d="M20 15l-5 8m5-8l5 8" stroke="white" strokeWidth="1" fill="none" />
+    </svg>
+  );
+}
+
+export function MiroLogo({ size = 32 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 40 40" fill="none">
+      <rect width="40" height="40" rx="8" fill="#050038" />
+      <path d="M20 8l8 6v8l-8 6-8-6v-8l8-6z" fill="#FFD02F" />
+      <path d="M20 12l4 3v4l-4 3-4-3v-4l4-3z" fill="#050038" />
+      <circle cx="20" cy="18" r="2" fill="#FFD02F" />
+    </svg>
+  );
+}
+
+export function MondayLogo({ size = 32 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 40 40" fill="none">
+      <rect width="40" height="40" rx="8" fill="#FF3D57" />
+      <rect x="10" y="10" width="6" height="20" rx="1" fill="white" />
+      <rect x="17" y="14" width="6" height="16" rx="1" fill="white" />
+      <rect x="24" y="12" width="6" height="18" rx="1" fill="white" />
+    </svg>
+  );
+}
+
+export function AirtableLogo({ size = 32 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 40 40" fill="none">
+      <rect width="40" height="40" rx="8" fill="#18BFFF" />
+      <rect x="8" y="8" width="10" height="10" rx="2" fill="#FCB900" />
+      <rect x="22" y="8" width="10" height="10" rx="2" fill="#7EBA41" />
+      <rect x="8" y="22" width="10" height="10" rx="2" fill="#E5484D" />
+      <rect x="22" y="22" width="10" height="10" rx="2" fill="#8B5CF6" />
+    </svg>
+  );
+}
+
+export function TrelloLogo({ size = 32 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 40 40" fill="none">
+      <rect width="40" height="40" rx="8" fill="#0079BF" />
+      <rect x="8" y="10" width="8" height="20" rx="2" fill="white" />
+      <rect x="24" y="10" width="8" height="12" rx="2" fill="white" />
+      <rect x="8" y="14" width="8" height="2" rx="1" fill="#0079BF" />
+      <rect x="8" y="18" width="8" height="2" rx="1" fill="#0079BF" />
+      <rect x="8" y="22" width="8" height="2" rx="1" fill="#0079BF" />
+      <rect x="24" y="14" width="8" height="2" rx="1" fill="#0079BF" />
+      <rect x="24" y="18" width="8" height="2" rx="1" fill="#0079BF" />
+    </svg>
+  );
+}
+
+export function LinkedInLogo({ size = 32 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 40 40" fill="none">
+      <rect width="40" height="40" rx="8" fill="#0A66C2" />
+      <path d="M12 16h3v12h-3zm1.5-4.5c.83 0 1.5-.67 1.5-1.5s-.67-1.5-1.5-1.5S12 9.17 12 10s.67 1.5 1.5 1.5zm9.5 4.5c-1.5 0-2.5.8-2.9 1.5V16h-3v12h3v-6.5c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5V28h3v-7c0-2-2-4-4.5-4z" fill="white" />
+    </svg>
+  );
+}
+
+export function TwitterLogo({ size = 32 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 40 40" fill="none">
+      <rect width="40" height="40" rx="8" fill="#1DA1F2" />
+      <path d="M32 13c-.7.3-1.5.5-2.3.6.8-.5 1.5-1.3 1.8-2.3-.8.5-1.6.8-2.5 1-.7-.8-1.8-1.3-3-1.3-2.3 0-4.1 1.8-4.1 4.1 0 .3 0 .6.1.9-3.4-.2-6.4-1.8-8.4-4.3-.4.6-.6 1.3-.6 2.1 0 1.4.7 2.7 1.8 3.4-.7 0-1.3-.2-1.9-.5v.1c0 2 1.4 3.6 3.3 4-.3.1-.7.1-1.1.1-.3 0-.5 0-.8-.1.5 1.6 2 2.8 3.8 2.8-1.4 1.1-3.2 1.8-5.1 1.8-.3 0-.7 0-1-.1 1.8 1.2 4 1.8 6.3 1.8 7.6 0 11.7-14.1 1.8-19.5-.6.3-1.2.5-1.9.6" fill="white" />
+    </svg>
+  );
+}
+
+export function AdobeLogo({ size = 32 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 40 40" fill="none">
+      <rect width="40" height="40" rx="8" fill="#FF0000" />
+      <path d="M12 10l8 20-3-7-5-13zm16 0l-8 20 3-7 5-13z" fill="white" />
+      <path d="M20 15l-3 8 3-2 3 2-3-8z" fill="white" fillOpacity="0.7" />
+    </svg>
+  );
+}
+
+export function SpotifyLogo({ size = 32 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 40 40" fill="none">
+      <rect width="40" height="40" rx="8" fill="#1DB954" />
+      <path d="M20 10c-5.5 0-10 4.5-10 10s4.5 10 10 10 10-4.5 10-10-4.5-10-10-10zm3.5 14.5c-.3.2-.7.1-.9-.2l-2.5-3.5-1.5 1.5v2.5c0 .3-.2.5-.5.5s-.5-.2-.5-.5v-7c0-.3.2-.5.5-.5s.5.2.5.5v3.5l3.5-3.5c.2-.2.5-.2.7 0s.2.5 0 .7l-2.5 2.5 2.5 3.5c.2.3.1.7-.2.9z" fill="white" />
+      <path d="M15 16c-.8 0-1.5.7-1.5 1.5s.7 1.5 1.5 1.5 1.5-.7 1.5-1.5-.7-1.5-1.5-1.5zm5 0c-.8 0-1.5.7-1.5 1.5s.7 1.5 1.5 1.5 1.5-.7 1.5-1.5-.7-1.5-1.5-1.5zm5 0c-.8 0-1.5.7-1.5 1.5s.7 1.5 1.5 1.5 1.5-.7 1.5-1.5-.7-1.5-1.5-1.5z" fill="white" />
+    </svg>
+  );
+}
+
+export function AppleLogo({ size = 32 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 40 40" fill="none">
+      <rect width="40" height="40" rx="8" fill="#000000" />
+      <path d="M26 13c-.5-.8-1.5-1.5-2.5-1.5-1 0-2 .7-2.5 1.5-.5.8-.5 1.8 0 2.7.5.8 1.5 1.5 2.5 1.5s2-.7 2.5-1.5c.5-.8.5-1.8 0-2.7z" fill="white" />
+      <path d="M20 15c-1.5 0-3 1.2-3.5 2.7-.5 1.5 0 3.2 1 4.2 1 1 2.5 1.5 4 1.5s3-.5 4-1.5c1-1 1.5-2.7 1-4.2-.5-1.5-2-2.7-3.5-2.7z" fill="white" />
+      <path d="M24 20c0 1.1.9 2 2 2s2-.9 2-2-.9-2-2-2-2 .9-2 2z" fill="white" />
+    </svg>
+  );
+}
 
 export function JiraLogo({ size = 32 }: { size?: number }) {
   return (
@@ -238,28 +482,76 @@ export function APILogo({ size = 32 }: { size?: number }) {
 }
 
 const logoMap: Record<string, React.FC<{ size?: number }>> = {
-  QuickBooks: QuickBooksLogo,
-  Salesforce: SalesforceLogo,
+  // Communication & Email
+  Gmail: GmailLogo,
+  Outlook: OutlookLogo,
   WhatsApp: WhatsAppLogo,
-  Stripe: StripeLogo,
-  Freshworks: FreshworksLogo,
-  Shopify: ShopifyLogo,
-  "Google Sheets": GoogleSheetsLogo,
-  "MS Teams": MSTeamsLogo,
-  Jira: JiraLogo,
-  Slack: SlackLogo,
-  Toggl: TogglLogo,
-  GitHub: GitHubLogo,
+  Discord: DiscordLogo,
+  Zoom: ZoomLogo,
+  LinkedIn: LinkedInLogo,
+  Twitter: TwitterLogo,
+  
+  // CRM & Sales
+  Salesforce: SalesforceLogo,
   HubSpot: HubSpotLogo,
-  Zendesk: ZendeskLogo,
-  Xero: XeroLogo,
+  
+  // Productivity & Collaboration
+  Notion: NotionLogo,
+  Slack: SlackLogo,
+  Trello: TrelloLogo,
+  Asana: AsanaLogo,
+  Miro: MiroLogo,
+  Monday: MondayLogo,
+  Linear: LinearLogo,
+  Calendly: CalendlyLogo,
+  
+  // Design & Development
+  Figma: FigmaLogo,
+  GitHub: GitHubLogo,
+  Jira: JiraLogo,
+  Adobe: AdobeLogo,
+  
+  // Microsoft Suite
+  Microsoft: MicrosoftLogo,
+  "MS Teams": MSTeamsLogo,
+  
+  // Google Suite
+  Google: GoogleLogo,
+  "Google Sheets": GoogleSheetsLogo,
+  
+  // File Storage & Documents
+  Dropbox: DropboxLogo,
+  Airtable: AirtableLogo,
   Excel: ExcelLogo,
+  
+  // Financial & Business
+  QuickBooks: QuickBooksLogo,
+  Stripe: StripeLogo,
+  Xero: XeroLogo,
+  Freshworks: FreshworksLogo,
+  Zendesk: ZendeskLogo,
+  
+  // E-commerce
+  Shopify: ShopifyLogo,
+  
+  // Media & Entertainment
+  Spotify: SpotifyLogo,
+  Apple: AppleLogo,
+  
+  // Other Tools
+  Toggl: TogglLogo,
   API: APILogo,
 };
 
 /* ─── Animated Logo Marquee (HTML5 CSS Keyframes) ────────────────────── */
 export function ToolLogoBar() {
-  const tools = ["QuickBooks", "Salesforce", "WhatsApp", "Slack", "Jira", "Stripe", "Shopify", "HubSpot", "GitHub", "Zendesk", "Google Sheets", "MS Teams", "Xero"];
+  const tools = [
+    "Gmail", "Outlook", "Salesforce", "HubSpot", "Notion", "Slack", 
+    "Microsoft", "Google", "Zoom", "Discord", "LinkedIn", "Twitter",
+    "Figma", "GitHub", "Adobe", "Spotify", "Apple", "Trello", "Asana", 
+    "Miro", "Dropbox", "Airtable", "Stripe", "Shopify", "QuickBooks", 
+    "Xero", "Zendesk", "Calendly", "Linear", "Monday"
+  ];
   const ref = useRef<HTMLDivElement>(null);
   const isInView = useInView(ref, { once: true, amount: 0.3 });
 
@@ -298,7 +590,14 @@ export function ToolLogoBar() {
 
 /* ─── Static Grid for Platform page ──────────────────────────────────── */
 export function ToolLogoGrid() {
-  const tools = ["QuickBooks", "Salesforce", "WhatsApp", "Slack", "Jira", "Stripe", "Shopify", "HubSpot", "GitHub", "Zendesk", "Google Sheets", "MS Teams", "Freshworks", "Xero"];
+  const tools = [
+    "Gmail", "Outlook", "Salesforce", "HubSpot", "Notion", "Slack", 
+    "Microsoft", "Google", "Zoom", "Discord", "LinkedIn", "Twitter",
+    "Figma", "GitHub", "Adobe", "Spotify", "Apple", "Trello", "Asana", 
+    "Miro", "Dropbox", "Airtable", "Stripe", "Shopify", "QuickBooks", 
+    "Xero", "Zendesk", "Calendly", "Linear", "Monday", "WhatsApp", 
+    "MS Teams", "Google Sheets", "Jira"
+  ];
 
   return (
     <div className="flex flex-wrap items-center justify-center gap-6 md:gap-10">

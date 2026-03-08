@@ -16,6 +16,7 @@ export const meetings = () => import("../../../domains/account-success/meetings-
 export const tasks = () => import("../../../domains/account-success/tasks-view");
 export const documents = () => import("../../../domains/account-success/documents-view");
 export const projects = () => import("../../../domains/account-success/projects-view");
+export const csToday = () => import("../../../domains/account-success/views/cs-today-view");
 
 // ─── Deep Intelligence Views ────────────────────────────────────────────────
 export const healthScores = () => import("../../../domains/account-success/views/platform-health-view");
@@ -44,3 +45,5 @@ export const tasksCards = () => import("../../../domains/account-success/views/t
 // ─── Shell & Support ────────────────────────────────────────────────────────
 export const shell = () => import("../../../domains/account-success/shell");
 export const intelligenceOverlay = () => import("../../../domains/account-success/intelligence-overlay");
+export const fabricAdmin = () => import("../../../domains/account-success/fabric-admin-view");
+export const settings = () => import("../../../domains/account-success/settings-view");

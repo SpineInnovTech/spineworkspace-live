@@ -9,7 +9,7 @@
  * views still wire to this client so logic can roll out domain-by-domain without UI changes.
  */
 
-import { apiFetch } from "@/lib/api-client";
+import { apiFetch, type ApiError } from "@/lib/api-client";
 
 // ─── Context & refs ────────────────────────────────────────────────────────
 
@@ -88,6 +88,57 @@ export type L2Event = {
   timestamp?: string;
 };
 
+// ─── Error Types ───────────────────────────────────────────────────────────
+
+export type L2Error = {
+  code: string;
+  message: string;
+  status?: number;
+  details?: any;
+};
+
+export class L2ClientError extends Error {
+  constructor(
+    message: string,
+    public code: string,
+    public status?: number,
+    public details?: any
+  ) {
+    super(message);
+    this.name = 'L2ClientError';
+  }
+}
+
+// ─── Error Helpers ───────────────────────────────────────────────────────────
+
+function handleApiError(error: unknown, context: string): never {
+  if (error && typeof error === 'object' && 'status' in error) {
+    const apiError = error as ApiError;
+    throw new L2ClientError(
+      apiError.message || `${context} failed`,
+      apiError.code || 'API_ERROR',
+      apiError.status,
+      apiError.details
+    );
+  }
+  
+  if (error instanceof Error) {
+    throw new L2ClientError(
+      `${context}: ${error.message}`,
+      'CLIENT_ERROR',
+      undefined,
+      error.stack
+    );
+  }
+  
+  throw new L2ClientError(
+    `${context}: Unknown error`,
+    'UNKNOWN_ERROR',
+    undefined,
+    error
+  );
+}
+
 // ─── API: Insights + signals ────────────────────────────────────────────────
 
 /**
@@ -106,8 +157,8 @@ export async function getInsights(ctx: L2ViewContext): Promise<L2Insight[]> {
       "L2"
     );
     return Array.isArray(data) ? data : [];
-  } catch {
-    return [];
+  } catch (error) {
+    handleApiError(error, 'getInsights');
   }
 }
 
@@ -131,8 +182,8 @@ export async function getRecommendations(
       "L2"
     );
     return Array.isArray(data) ? data : [];
-  } catch {
-    return [];
+  } catch (error) {
+    handleApiError(error, 'getRecommendations');
   }
 }
 
@@ -170,20 +221,24 @@ export async function decideOnRecommendation(
   recommendationId: string,
   decision: L2Decision
 ): Promise<void> {
-  await apiFetch(
-    `/api/v1/l2/recommendations/${encodeURIComponent(recommendationId)}/decision`,
-    {
-      method: "POST",
-      body: {
-        decision: decision.decision,
-        reason: decision.reason,
-        actor: ctx.userId,
-        domain: ctx.domain,
-        viewId: ctx.viewId,
+  try {
+    await apiFetch(
+      `/api/v1/l2/recommendations/${encodeURIComponent(recommendationId)}/decision`,
+      {
+        method: "POST",
+        body: {
+          decision: decision.decision,
+          reason: decision.reason,
+          actor: ctx.userId,
+          domain: ctx.domain,
+          viewId: ctx.viewId,
+        },
       },
-    },
-    "L2"
-  );
+      "L2"
+    );
+  } catch (error) {
+    handleApiError(error, 'decideOnRecommendation');
+  }
 }
 
 // ─── API: Entities + context (stub until spine adapter is ready) ────────────
@@ -202,13 +257,31 @@ export async function getContextFor(_entityRef: L2EntityRef): Promise<L2Context 
 
 // ─── API: Event ingestion ────────────────────────────────────────────────────
 
+/**
+ * Record user action or system event for L2 state updates.
+ */
 export async function recordEvent(_event: L2Event): Promise<void> {
   try {
     await apiFetch("/api/v1/l2/events", {
       method: "POST",
       body: _event,
     }, "L2");
-  } catch {
-    // Best-effort; don't break UX
+  } catch (error) {
+    // Best-effort operation - don't throw, just log
+    console.warn('[L2Client] Failed to record event:', error);
+    // Silently fail for non-critical events
   }
 }
+
+export {
+  L2ViewContext,
+  L2EntityRef,
+  L2Insight,
+  L2Recommendation,
+  L2Decision,
+  L2Entity,
+  L2Context,
+  L2Event,
+  L2Error,
+  // Note: L2ClientError, getInsights, getRecommendations, etc. are already exported individually above
+};

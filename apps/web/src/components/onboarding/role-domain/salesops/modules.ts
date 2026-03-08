@@ -27,3 +27,7 @@ export const salesopsShell = () => import("../../../domains/salesops/shell");
 export const salesToday = () => import("../../../cognitive/domain-happy-path/domain-happy-path-views").then((m) => ({ default: m.SalesTodayView }));
 export const salesQueue = () => import("../../../cognitive/domain-happy-path/domain-happy-path-views").then((m) => ({ default: m.SalesQueueView }));
 export const salesDecisions = () => import("../../../cognitive/domain-happy-path/domain-happy-path-views").then((m) => ({ default: m.SalesDecisionsView }));
+
+// ─── Shell & Support ────────────────────────────────────────────────────────
+export const fabricAdmin = () => import("../../../domains/salesops/fabric-admin-view");
+export const settings = () => import("../../../domains/salesops/settings-view");
