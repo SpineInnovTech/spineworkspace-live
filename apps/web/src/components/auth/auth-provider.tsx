@@ -136,10 +136,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   // ── Email/Password Sign Up (via server) ───────────────────────────────
+  // Signup uses a Supabase Edge Function; if the function is renamed, set
+  // VITE_SUPABASE_SIGNUP_FUNCTION or update the path below.
   const signUp = useCallback(async (name: string, email: string, password: string): Promise<boolean> => {
     setError("");
     try {
-      const serverUrl = `https://${projectId}.supabase.co/functions/v1/make-server-e3b03387/signup`;
+      const signupFunction = import.meta.env.VITE_SUPABASE_SIGNUP_FUNCTION ?? "make-server-e3b03387/signup";
+      const serverUrl = `https://${projectId}.supabase.co/functions/v1/${signupFunction}`;
       const res = await fetch(serverUrl, {
         method: "POST",
         headers: {

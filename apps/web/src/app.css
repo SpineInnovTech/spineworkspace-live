@@ -2,32 +2,51 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Avoid white flash before React loads; matches landing background */
+body,
+#root {
+  min-height: 100vh;
+  background: #ffffff;
+}
+
 :root {
-  --font-size: 14px;
-  /* IntegrateWise Antigravity Theme */
+  --font-size: 16px;
+  /* Emerald Green Palette */
+  --emerald-50: #ecfdf5;
+  --emerald-100: #d1fae5;
+  --emerald-200: #a7f3d0;
+  --emerald-300: #6ee7b7;
+  --emerald-400: #34d399;
+  --emerald-500: #10b981;
+  --emerald-600: #059669;
+  --emerald-700: #047857;
+  --emerald-800: #065f46;
+  --emerald-900: #064e3b;
+  --emerald-950: #022c22;
+
   --background: #ffffff;
-  --foreground: #0a0a0a;
+  --foreground: #0f1a15;
   --card: #ffffff;
-  --card-foreground: #0a0a0a;
+  --card-foreground: #0f1a15;
   --popover: #ffffff;
-  --popover-foreground: #0a0a0a;
-  --primary: #0a0a0a;
+  --popover-foreground: #0f1a15;
+  --primary: #059669;
   --primary-foreground: #ffffff;
-  --secondary: #f5f5f5;
-  --secondary-foreground: #0a0a0a;
-  --muted: #f4f4f5;
-  --muted-foreground: #71717a;
-  --accent: #f0f0f0;
-  --accent-foreground: #0a0a0a;
+  --secondary: #f0fdf7;
+  --secondary-foreground: #065f46;
+  --muted: #f1f5f3;
+  --muted-foreground: #5f7268;
+  --accent: #ecfdf5;
+  --accent-foreground: #022c22;
   --destructive: #dc2626;
   --destructive-foreground: #ffffff;
-  --border: rgba(0, 0, 0, 0.06);
+  --border: #e5ece8;
   --input: transparent;
-  --input-background: #f5f5f5;
-  --switch-background: #d4d4d4;
+  --input-background: #f7faf8;
+  --switch-background: #6ee7b7;
   --font-weight-medium: 500;
   --font-weight-normal: 400;
-  --ring: rgba(0, 0, 0, 0.12);
+  --ring: #10b981;
 
   /* Antigravity accent palette */
   --chart-1: #4285f4;
@@ -151,6 +170,7 @@
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
   /* Landing (integratewise.ai) theme — same app */
   --color-iw-bg: #0B0D10;
+  --color-iw-bg-secondary: var(--iw-bg-secondary);
   --color-iw-accent: #2EE9FF;
   --color-iw-text: #F7F9FC;
   --color-iw-text-secondary: #A9B3C2;
