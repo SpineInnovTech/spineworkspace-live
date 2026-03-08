@@ -104,16 +104,16 @@ ALTER TABLE ai_session_summaries ENABLE ROW LEVEL SECURITY;
 
 -- RLS Policies for ai_conversations
 CREATE POLICY "Users can view own conversations" ON ai_conversations
-  FOR SELECT USING (auth.uid() = user_id);
+  FOR SELECT USING (auth.uid() = user_id AND tenant_id = current_setting('app.tenant_id', true));
 
 CREATE POLICY "Users can create own conversations" ON ai_conversations
-  FOR INSERT WITH CHECK (auth.uid() = user_id);
+  FOR INSERT WITH CHECK (auth.uid() = user_id AND tenant_id = current_setting('app.tenant_id', true));
 
 CREATE POLICY "Users can update own conversations" ON ai_conversations
-  FOR UPDATE USING (auth.uid() = user_id);
+  FOR UPDATE USING (auth.uid() = user_id AND tenant_id = current_setting('app.tenant_id', true));
 
 CREATE POLICY "Users can delete own conversations" ON ai_conversations
-  FOR DELETE USING (auth.uid() = user_id);
+  FOR DELETE USING (auth.uid() = user_id AND tenant_id = current_setting('app.tenant_id', true));
 
 -- RLS Policies for ai_messages
 CREATE POLICY "Users can view messages in own conversations" ON ai_messages
@@ -122,6 +122,7 @@ CREATE POLICY "Users can view messages in own conversations" ON ai_messages
       SELECT 1 FROM ai_conversations 
       WHERE ai_conversations.id = ai_messages.conversation_id 
       AND ai_conversations.user_id = auth.uid()
+      AND ai_conversations.tenant_id = current_setting('app.tenant_id', true)
     )
   );
 
@@ -131,28 +132,29 @@ CREATE POLICY "Users can create messages in own conversations" ON ai_messages
       SELECT 1 FROM ai_conversations 
       WHERE ai_conversations.id = ai_messages.conversation_id 
       AND ai_conversations.user_id = auth.uid()
+      AND ai_conversations.tenant_id = current_setting('app.tenant_id', true)
     )
   );
 
 -- RLS Policies for ai_memories
 CREATE POLICY "Users can view own memories" ON ai_memories
-  FOR SELECT USING (auth.uid() = user_id);
+  FOR SELECT USING (auth.uid() = user_id AND tenant_id = current_setting('app.tenant_id', true));
 
 CREATE POLICY "Users can create own memories" ON ai_memories
-  FOR INSERT WITH CHECK (auth.uid() = user_id);
+  FOR INSERT WITH CHECK (auth.uid() = user_id AND tenant_id = current_setting('app.tenant_id', true));
 
 CREATE POLICY "Users can update own memories" ON ai_memories
-  FOR UPDATE USING (auth.uid() = user_id);
+  FOR UPDATE USING (auth.uid() = user_id AND tenant_id = current_setting('app.tenant_id', true));
 
 CREATE POLICY "Users can delete own memories" ON ai_memories
-  FOR DELETE USING (auth.uid() = user_id);
+  FOR DELETE USING (auth.uid() = user_id AND tenant_id = current_setting('app.tenant_id', true));
 
 -- RLS Policies for ai_session_summaries
 CREATE POLICY "Users can view own session summaries" ON ai_session_summaries
-  FOR SELECT USING (auth.uid() = created_by);
+  FOR SELECT USING (auth.uid() = created_by AND tenant_id = current_setting('app.tenant_id', true));
 
 CREATE POLICY "Users can create own session summaries" ON ai_session_summaries
-  FOR INSERT WITH CHECK (auth.uid() = created_by);
+  FOR INSERT WITH CHECK (auth.uid() = created_by AND tenant_id = current_setting('app.tenant_id', true));
 
 -- Function to auto-cleanup expired records
 CREATE OR REPLACE FUNCTION cleanup_expired_ai_records()

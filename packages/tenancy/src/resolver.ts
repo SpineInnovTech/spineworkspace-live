@@ -81,32 +81,63 @@ export function extractTenantFromSubdomain(
 }
 
 /**
- * Extract tenant ID from JWT token
- * 
+ * Result of extracting tenant information from a JWT.
+ */
+export interface JWTTenantResult {
+  /** Resolved tenant ID string (or null if not found) */
+  tenantId: string | null;
+  /**
+   * Whether the JWT signature was cryptographically verified.
+   *
+   * WARNING: When `false`, the token payload has only been base64-decoded
+   * without any signature check. An attacker can craft arbitrary payloads.
+   * Always verify JWTs with a trusted secret/public key in production.
+   */
+  verified: boolean;
+}
+
+/**
+ * Extract tenant ID from JWT token.
+ *
  * Supports multiple JWT payload formats:
  * - tenant_id
  * - tenantId
  * - sub (if it's a tenant ID)
- * 
- * Note: This only decodes the JWT, it does not verify the signature.
- * Use jwtSecret option for signature verification (future enhancement).
+ *
+ * **SECURITY WARNING**: This function only base64-decodes the JWT payload; it
+ * does **not** verify the token signature. In production you MUST verify the
+ * JWT (e.g. via `jwtSecret` / JWKS) before trusting the returned tenant ID.
+ * The `verified` field on the result is always `false` until signature
+ * verification is implemented.
  */
-export function extractTenantFromJWT(token: string): string | null {
+export function extractTenantFromJWT(token: string): string | null;
+export function extractTenantFromJWT(token: string, opts: { returnMeta: true }): JWTTenantResult;
+export function extractTenantFromJWT(
+  token: string,
+  opts?: { returnMeta?: boolean }
+): string | null | JWTTenantResult {
   const decoded = parseJWTPayload(token);
+
+  const buildResult = (tenantId: string | null): string | null | JWTTenantResult => {
+    if (opts?.returnMeta) {
+      return { tenantId, verified: false };
+    }
+    return tenantId;
+  };
+
   if (!decoded) {
-    return null;
+    return buildResult(null);
   }
 
   const payload = decoded as JWTPayload;
 
-  // Try different tenant ID fields in priority order
   const tenantIdStr =
     payload.tenant_id ||
     payload.tenantId ||
     (payload.sub && TenantIdUtils.is(payload.sub) ? payload.sub : null) ||
     null;
 
-  return tenantIdStr;
+  return buildResult(tenantIdStr);
 }
 
 /**

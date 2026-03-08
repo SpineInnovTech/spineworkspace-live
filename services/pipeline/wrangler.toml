@@ -51,11 +51,6 @@ binding = "CACHE_DB"
 database_name = "integratewise-spine-cache"
 database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 
-[[d1_databases]]
-binding = "D1"
-database_name = "integratewise-spine-cache"
-database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
-
 # --- KV hot entity cache (from spine-v2) ---
 
 [[kv_namespaces]]

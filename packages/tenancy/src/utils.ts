@@ -32,24 +32,47 @@ export function normalizeTenantId(value: string): string {
 }
 
 /**
- * Check if a subdomain matches an allowed pattern
+ * Check if a subdomain matches an allowed pattern.
+ *
+ * Special characters in the pattern are escaped to prevent ReDoS.
  */
 export function matchesSubdomainPattern(
   subdomain: string,
   pattern: string
 ): boolean {
-  // Convert wildcard pattern to regex
-  const regexPattern = "^" + pattern.replace(/\*/g, ".*").replace(/\./g, "\\.") + "$";
+  const escaped = pattern.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const regexPattern =
+    "^" + escaped.replace(/\\\*/g, "[a-z0-9-]*") + "$";
   const regex = new RegExp(regexPattern, "i");
   return regex.test(subdomain);
 }
 
+const MULTI_PART_TLDS = new Set([
+  "co.uk", "co.in", "co.jp", "co.kr", "co.nz", "co.za", "co.id",
+  "com.au", "com.br", "com.cn", "com.mx", "com.sg", "com.tr",
+  "org.uk", "org.au",
+  "net.au", "net.in",
+  "ac.uk", "gov.uk", "gov.in", "gov.au",
+  "edu.au",
+]);
+
 /**
- * Extract base domain from hostname
- * Example: 'app.example.com' -> 'example.com'
+ * Extract base domain from hostname.
+ *
+ * Handles multi-part TLDs such as `.co.uk`:
+ *   - `app.example.co.uk` → `example.co.uk`
+ *   - `app.example.com`   → `example.com`
  */
 export function extractBaseDomain(hostname: string): string {
   const parts = hostname.split(".");
+
+  if (parts.length >= 3) {
+    const lastTwo = parts.slice(-2).join(".");
+    if (MULTI_PART_TLDS.has(lastTwo)) {
+      return parts.slice(-3).join(".");
+    }
+  }
+
   if (parts.length >= 2) {
     return parts.slice(-2).join(".");
   }

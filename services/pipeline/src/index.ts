@@ -14,8 +14,26 @@
 import normalizerWorker from '../../normalizer/src/index';
 import spineWorker from '../../spine-v2/src/index';
 
+export interface Env {
+  SUPABASE_URL: string;
+  SUPABASE_SERVICE_ROLE_KEY: string;
+  PIPELINE_QUEUE: Queue;
+  KNOWLEDGE_QUEUE: Queue;
+  ACCELERATOR_QUEUE: Queue;
+  INTELLIGENCE_QUEUE: Queue;
+  DLQ_QUEUE: Queue;
+  SIGNAL_QUEUE: Queue;
+  CACHE_DB: D1Database;
+  CACHE: KVNamespace;
+  SIGNAL_CACHE: KVNamespace;
+  METRICS: KVNamespace;
+  PYTHON_INTELLIGENCE_URL?: string;
+  ENABLE_SIGNALS?: string;
+  ENABLE_PYTHON_ANALYSIS?: string;
+}
+
 export default {
-  async fetch(request: Request, env: any, ctx: ExecutionContext): Promise<Response> {
+  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
 
     // Health check for consolidated worker
@@ -41,7 +59,7 @@ export default {
     return normalizerWorker.fetch(request, env);
   },
 
-  async queue(batch: MessageBatch<any>, env: any): Promise<void> {
+  async queue(batch: MessageBatch<unknown>, env: Env): Promise<void> {
     // All queue processing goes through the normalizer
     // (pipeline.process and accelerator.trigger)
     return normalizerWorker.queue(batch, env);

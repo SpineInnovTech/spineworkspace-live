@@ -37,6 +37,9 @@ concurrency:
   group: deploy-workers-${{ github.ref }}
   cancel-in-progress: false
 
+permissions:
+  contents: read
+
 env:
   NODE_VERSION: '20'
   WRANGLER_SEND_METRICS: 'false'

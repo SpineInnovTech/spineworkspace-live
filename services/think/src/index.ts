@@ -66,28 +66,6 @@ app.use('*', async (c, next) => {
 });
 
 // ============================================================================
-// Security: Simple Rate Limiting (in-memory for demo)
-// ============================================================================
-const requestCounts = new Map<string, { count: number; reset: number }>();
-
-app.use('/v1/*', async (c, next) => {
-    const tenantId = c.req.header('x-tenant-id') || 'anonymous';
-    const now = Date.now();
-    const windowMs = 60000; // 1 minute window
-    const maxRequests = 100;
-
-    const current = requestCounts.get(tenantId);
-    if (!current || now > current.reset) {
-        requestCounts.set(tenantId, { count: 1, reset: now + windowMs });
-    } else if (current.count >= maxRequests) {
-        return c.json({ error: 'Rate limit exceeded', retry_after: Math.ceil((current.reset - now) / 1000) }, 429);
-    } else {
-        current.count++;
-    }
-    await next();
-});
-
-// ============================================================================
 // SCHEMAS
 // ============================================================================
 

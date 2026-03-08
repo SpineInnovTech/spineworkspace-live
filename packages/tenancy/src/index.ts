@@ -24,6 +24,7 @@ export {
   getTenantContext,
   extractTenantFromSubdomain,
   extractTenantFromJWT,
+  type JWTTenantResult,
 } from "./resolver";
 
 // Next.js middleware

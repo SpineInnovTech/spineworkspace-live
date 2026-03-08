@@ -246,11 +246,51 @@ DO UPDATE SET
   updated_at = NOW();
 
 -- =============================================================================
--- RLS POLICIES (if needed)
+-- RLS POLICIES
 -- =============================================================================
 
--- Note: RLS can be enabled if you want database-level access control
--- For now, we'll handle authorization at the application level
+ALTER TABLE roles ENABLE ROW LEVEL SECURITY;
+ALTER TABLE user_roles ENABLE ROW LEVEL SECURITY;
+ALTER TABLE permission_audit_log ENABLE ROW LEVEL SECURITY;
+
+ALTER TABLE roles FORCE ROW LEVEL SECURITY;
+ALTER TABLE user_roles FORCE ROW LEVEL SECURITY;
+ALTER TABLE permission_audit_log FORCE ROW LEVEL SECURITY;
+
+-- Roles: users can read system roles + their tenant's custom roles
+CREATE POLICY roles_select_policy ON roles
+  FOR SELECT
+  USING (
+    is_system_role = true
+    OR tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid
+  );
+
+-- Roles: only service role can mutate (INSERT/UPDATE/DELETE denied to clients)
+CREATE POLICY roles_mutate_policy ON roles
+  FOR ALL
+  USING (false)
+  WITH CHECK (false);
+
+-- User roles: users can read their own assignments
+CREATE POLICY user_roles_select_policy ON user_roles
+  FOR SELECT
+  USING (user_id = auth.uid());
+
+-- User roles: only service role can assign/remove roles
+CREATE POLICY user_roles_mutate_policy ON user_roles
+  FOR ALL
+  USING (false)
+  WITH CHECK (false);
+
+-- Permission audit log: users can read their own audit entries
+CREATE POLICY audit_log_select_policy ON permission_audit_log
+  FOR SELECT
+  USING (user_id = auth.uid());
+
+-- Permission audit log: only service role can insert
+CREATE POLICY audit_log_insert_policy ON permission_audit_log
+  FOR INSERT
+  WITH CHECK (false);
 
 -- =============================================================================
 -- TRIGGERS

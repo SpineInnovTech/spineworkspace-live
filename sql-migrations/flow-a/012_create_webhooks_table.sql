@@ -26,8 +26,9 @@ CREATE INDEX IF NOT EXISTS idx_webhooks_processed ON webhooks(processed);
 -- Enable RLS
 ALTER TABLE webhooks ENABLE ROW LEVEL SECURITY;
 
--- Policy for reading webhooks (allow all for now, can be restricted later)
-CREATE POLICY "Allow all access to webhooks" ON webhooks FOR ALL USING (true);
+-- Webhooks are server-ingested only. Service role bypasses RLS.
+-- No direct client access permitted.
+CREATE POLICY "Deny direct client access to webhooks" ON webhooks FOR ALL USING (false);
 
 -- Add comment
 COMMENT ON TABLE webhooks IS 'Stores incoming webhooks from various providers (Razorpay, Stripe, GitHub, Vercel, Todoist, Notion, AI Relay)';

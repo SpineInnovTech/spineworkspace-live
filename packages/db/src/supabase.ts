@@ -33,35 +33,63 @@ export function createAdminClient(
   })
 }
 
+let _cachedDbClient: SupabaseClient | null = null
+let _cachedDbKey: string | null = null
+
 /**
- * Create a Supabase client with schema set
- * Use for: Cloudflare Workers, Edge functions
+ * Create a Supabase client with schema set.
+ * Use for: Cloudflare Workers, Edge functions.
+ *
+ * The client is cached per unique (url + key + schema) combination to avoid
+ * creating a new instance on every call.
  */
 export function createDbClient(config?: Partial<DatabaseConfig>): SupabaseClient {
   const url = config?.url || process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL!
   const key = config?.serviceRoleKey || process.env.SUPABASE_SERVICE_ROLE_KEY!
   const schema = config?.schema || SCHEMA
 
-  return createClient(url, key, {
+  const cacheKey = `${url}|${key}|${schema}`
+  if (_cachedDbClient && _cachedDbKey === cacheKey) {
+    return _cachedDbClient
+  }
+
+  _cachedDbClient = createClient(url, key, {
     db: { schema },
     auth: {
       autoRefreshToken: false,
       persistSession: false,
     },
   })
+  _cachedDbKey = cacheKey
+
+  return _cachedDbClient
 }
 
 /**
- * Raw SQL query helper for complex queries
- * Uses Supabase's rpc for custom SQL functions
+ * Raw SQL query helper for complex queries.
+ *
+ * @deprecated This function passes raw SQL to an `exec_sql` RPC and is a
+ * SQL-injection vector if called with user-supplied input. Only use with
+ * static, parameterized queries. Prefer the Supabase query builder or a
+ * dedicated stored procedure instead.
  */
 export async function query<T = any>(
   client: SupabaseClient,
   sql: string,
   params?: Record<string, any>
 ): Promise<T[]> {
-  // For complex queries, use a stored procedure or rpc
-  // This is a wrapper that can be extended with custom rpc calls
+  console.warn(
+    '[DEPRECATED] query() passes raw SQL to exec_sql RPC. ' +
+    'Use the Supabase query builder or a stored procedure instead.'
+  )
+
+  if (!params || Object.keys(params).length === 0) {
+    console.warn(
+      '[SECURITY] query() called without parameters – this is likely unsafe. ' +
+      'Always use parameterized queries.'
+    )
+  }
+
   const { data, error } = await client.rpc('exec_sql', { sql, params })
   
   if (error) {
@@ -81,8 +109,13 @@ export async function checkHealth(client: SupabaseClient): Promise<{ healthy: bo
     const { error } = await client.from('health_check').select('*').limit(1)
     const latency = Date.now() - start
     
-    // Table might not exist, that's ok - connection worked
-    return { healthy: !error || error.code !== 'PGRST301', latency }
+    // Non-fatal PostgREST errors that still indicate a healthy connection:
+    //   PGRST116 – row not found / no rows returned
+    //   PGRST204 – column not found
+    //   42P01    – relation (table) does not exist
+    const NON_FATAL_CODES = new Set(['PGRST116', 'PGRST204', '42P01'])
+    const healthy = !error || NON_FATAL_CODES.has(error.code)
+    return { healthy, latency }
   } catch (e) {
     return { healthy: false, latency: Date.now() - start }
   }
