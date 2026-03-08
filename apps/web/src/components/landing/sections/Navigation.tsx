@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { Menu, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import AdaptiveLogo from '@/components/landing/AdaptiveLogo';
@@ -8,6 +8,7 @@ import { APP_LOGIN_URL, APP_SIGNUP_URL } from '@/lib/app-urls';
 const Navigation = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const location = useLocation();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -18,6 +19,11 @@ const Navigation = () => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  // Close mobile menu on route change
+  useEffect(() => {
+    setIsMobileMenuOpen(false);
+  }, [location.pathname]);
+
   const navLinks = [
     { label: 'Product', href: '/product' },
     { label: 'Use Cases', href: '/use-cases' },
@@ -26,9 +32,23 @@ const Navigation = () => {
     { label: 'Contact', href: '/contact' },
   ];
 
+  const isActive = (href: string) => {
+    if (href === '/') {
+      return location.pathname === '/';
+    }
+    return location.pathname.startsWith(href);
+  };
+
   return (
     <>
+      {/* Skip to main content link for accessibility */}
+      <a href="#main-content" className="skip-link">
+        Skip to main content
+      </a>
+
       <nav
+        role="navigation"
+        aria-label="Main navigation"
         className={`fixed top-0 left-0 right-0 z-[1000] transition-all duration-300 ${
           isScrolled
             ? 'bg-iw-bg/90 backdrop-blur-md border-b border-white/5'
@@ -52,9 +72,17 @@ const Navigation = () => {
                 <Link
                   key={link.label}
                   to={link.href}
-                  className="text-sm text-iw-text-secondary hover:text-iw-text transition-colors duration-200"
+                  className={`text-sm transition-colors duration-200 relative ${
+                    isActive(link.href)
+                      ? 'text-iw-text font-medium'
+                      : 'text-iw-text-secondary hover:text-iw-text'
+                  }`}
+                  aria-current={isActive(link.href) ? 'page' : undefined}
                 >
                   {link.label}
+                  {isActive(link.href) && (
+                    <span className="absolute -bottom-1 left-0 right-0 h-0.5 bg-iw-accent rounded-full" />
+                  )}
                 </Link>
               ))}
               
@@ -81,10 +109,11 @@ const Navigation = () => {
 
             {/* Mobile Menu Button */}
             <button
-              className="lg:hidden p-2 text-iw-text"
+              className="lg:hidden p-2 text-iw-text rounded-lg hover:bg-white/5 transition-colors"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               aria-label={isMobileMenuOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={isMobileMenuOpen}
+              aria-controls="mobile-menu"
             >
               {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
             </button>
@@ -94,6 +123,10 @@ const Navigation = () => {
 
       {/* Mobile Menu */}
       <div
+        id="mobile-menu"
+        role="dialog"
+        aria-label="Mobile navigation menu"
+        aria-modal="true"
         className={`fixed inset-0 z-[999] bg-iw-bg/98 backdrop-blur-lg transition-all duration-300 lg:hidden ${
           isMobileMenuOpen ? 'opacity-100 visible' : 'opacity-0 invisible'
         }`}
@@ -104,12 +137,17 @@ const Navigation = () => {
               key={link.label}
               to={link.href}
               onClick={() => setIsMobileMenuOpen(false)}
-              className="text-2xl font-display text-iw-text hover:text-iw-accent transition-colors"
+              className={`text-2xl font-display transition-colors ${
+                isActive(link.href)
+                  ? 'text-iw-accent'
+                  : 'text-iw-text hover:text-iw-accent'
+              }`}
+              aria-current={isActive(link.href) ? 'page' : undefined}
             >
               {link.label}
             </Link>
           ))}
-          <div className="flex flex-col gap-4 mt-4">
+          <div className="flex flex-col gap-4 mt-4 w-full max-w-xs px-6">
             <a href={APP_LOGIN_URL} onClick={() => setIsMobileMenuOpen(false)}>
               <Button
                 variant="outline"
@@ -130,6 +168,15 @@ const Navigation = () => {
           </div>
         </div>
       </div>
+
+      {/* Overlay for mobile menu */}
+      {isMobileMenuOpen && (
+        <div
+          className="fixed inset-0 z-[998] bg-black/50 lg:hidden"
+          onClick={() => setIsMobileMenuOpen(false)}
+          aria-hidden="true"
+        />
+      )}
     </>
   );
 };
