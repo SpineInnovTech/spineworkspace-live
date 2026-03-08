@@ -16,6 +16,7 @@
     "@integratewise/supabase": "workspace:*",
     "@supabase/supabase-js": "^2.45.4",
     "expo": "~52.0.0",
+    "react-native-webview": "~13.12.0",
     "expo-constants": "~17.0.0",
     "expo-linking": "~7.0.0",
     "expo-router": "~4.0.0",
