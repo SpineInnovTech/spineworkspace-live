@@ -30,6 +30,8 @@ export type L2Insight = {
   id: string;
   title: string;
   body: string;
+  /** Why this insight matters (for "Suggested by IntegrateWise" card) */
+  whyItMatters?: string;
   severity?: "low" | "medium" | "high";
   entities?: L2EntityRef[];
   createdAt: string;

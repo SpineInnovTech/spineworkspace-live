@@ -29,11 +29,6 @@ service = "integratewise-bff"
 binding = "L2"
 service = "integratewise-l2"
 
-# Queue producer — inbound webhook/connector data → pipeline
-[[queues.producers]]
-queue = "connector.inbound"
-binding = "CONNECTOR_QUEUE"
-
 # KV for rate limiting + session cache
 [[kv_namespaces]]
 binding = "RATE_LIMITS"

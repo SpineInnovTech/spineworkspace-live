@@ -22,6 +22,7 @@ on:
           - intelligence
           - knowledge
           - workflow
+          - l2
           - gateway
       environment:
         description: 'Deploy environment'
@@ -78,7 +79,8 @@ jobs:
           # Layer 3: Intelligence (intelligence = think + act + govern + agents)
           # Layer 4: Knowledge
           # Layer 5: BFF (workflow)
-          # Layer 6: Gateway (LAST — needs all service bindings ready)
+          # Layer 6: L2 Cognitive (insights, recommendations, decisions)
+          # Layer 7: Gateway (LAST — needs all service bindings ready)
           #          Gateway also includes admin + billing + tenants internally
           SERVICES=(
             pipeline
@@ -86,6 +88,7 @@ jobs:
             intelligence
             knowledge
             workflow
+            l2
             gateway
           )
 

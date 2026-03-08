@@ -29,6 +29,7 @@
 
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import { useLocation, useSearchParams } from "react-router";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 // Auth
 import { AuthProvider, useAuth, type OnboardingMetadata } from "@/components/auth/auth-provider";
@@ -428,15 +429,23 @@ function WorkspaceApp() {
   }
 }
 
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: { staleTime: 60_000, retry: 1 },
+  },
+});
+
 // ─── AppShell (exported as default for lazy loading) ─────────
 export default function AppShell() {
   return (
     <ErrorBoundary>
-      <AuthProvider>
-        <SpineProvider>
-          <WorkspaceApp />
-        </SpineProvider>
-      </AuthProvider>
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider>
+          <SpineProvider>
+            <WorkspaceApp />
+          </SpineProvider>
+        </AuthProvider>
+      </QueryClientProvider>
     </ErrorBoundary>
   );
 }

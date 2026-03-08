@@ -24,6 +24,8 @@ export const userManagement = () => import("../../../admin/user-management");
 export const rbacManager = () => import("../../../admin/rbac-manager");
 export const approvalWorkflows = () => import("../../../admin/approval-workflows");
 export const integrationsHub = () => import("../../../integrations-hub");
+export const auditLogs = () =>
+  import("../../../domains/it-admin/it-admin-views").then((m) => ({ default: m.ITAuditLogsView }));
 
 // ─── Personal / Workspace Views (used by PERSONAL domain) ───────────────────
 export const personalDashboard = () => import("../../../domains/personal/dashboard");

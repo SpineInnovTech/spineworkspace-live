@@ -2,7 +2,10 @@
  * Hub Today — Execution layer for today
  * UI design from Modern SaaS Design (Copy) (Copy) workspace/today.tsx
  * Adapted to IntegrateWise design tokens (dark theme).
+ * L2: useL2Insights for cross-domain AI signals (personal-today view).
+ * "Suggested by IntegrateWise" card: What it found + Why it matters + Approve/Dismiss.
  */
+import { useState } from "react";
 import {
   Calendar,
   Clock,
@@ -11,9 +14,92 @@ import {
   TrendingUp,
   Target,
   Zap,
+  ThumbsUp,
+  X,
 } from "lucide-react";
+import { useAuth } from "@/components/auth/auth-provider";
+import { useL2Insights, useL2DismissInsight } from "@/hooks/use-l2";
+import type { L2Insight } from "@/lib/l2-client";
+
+function SuggestedByIntegrateWiseCard({
+  insight,
+  onApprove,
+  onDismiss,
+  isLoading,
+}: {
+  insight: L2Insight;
+  onApprove: () => void;
+  onDismiss: () => void;
+  isLoading: boolean;
+}) {
+  return (
+    <div
+      className="rounded-xl p-6 mb-8 border"
+      style={{
+        background:
+          "linear-gradient(135deg, rgba(63, 49, 130, 0.25) 0%, rgba(233, 75, 138, 0.2) 100%)",
+        borderColor: "rgba(233, 75, 138, 0.3)",
+      }}
+    >
+      <div className="flex items-start gap-4">
+        <div className="w-10 h-10 bg-white/10 rounded-lg flex items-center justify-center flex-shrink-0">
+          <Zap className="w-6 h-6 text-amber-400" />
+        </div>
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-2 mb-6">
+            <span className="text-xs font-semibold text-amber-400/90 uppercase tracking-wide">
+              Suggested by IntegrateWise
+            </span>
+          </div>
+          <h2 className="text-lg font-bold text-white mb-2">
+            What it found
+          </h2>
+          <p className="text-sm text-white/90 mb-3">{insight.title}</p>
+          {insight.whyItMatters && (
+            <>
+              <h3 className="text-sm font-semibold text-white/80 mb-1">
+                Why it matters
+              </h3>
+              <p className="text-sm text-white/80 mb-4">{insight.whyItMatters}</p>
+            </>
+          )}
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={onApprove}
+              className="inline-flex items-center gap-2 px-4 py-2 bg-white text-[var(--iw-purple)] rounded-lg font-semibold hover:shadow-lg transition-shadow text-sm"
+            >
+              <ThumbsUp className="w-4 h-4" />
+              Show me the path
+            </button>
+            <button
+              type="button"
+              onClick={onDismiss}
+              disabled={isLoading}
+              className="inline-flex items-center gap-2 px-4 py-2 bg-white/10 text-white/90 rounded-lg font-medium hover:bg-white/15 transition-colors text-sm border border-white/20"
+            >
+              <X className="w-4 h-4" />
+              Dismiss
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export function HubTodayView() {
+  const auth = useAuth();
+  const l2Ctx =
+    auth.user?.id
+      ? { userId: auth.user.id, domain: "PERSONAL", viewId: "personal-today" }
+      : null;
+  const { data: insights = [] } = useL2Insights(l2Ctx);
+  const dismissMutation = useL2DismissInsight(l2Ctx);
+  const [dismissedIds, setDismissedIds] = useState<Set<string>>(new Set());
+
+  const visibleInsights = insights.filter((i) => !dismissedIds.has(i.id));
+
   const today = new Date().toLocaleDateString("en-US", {
     weekday: "long",
     month: "long",
@@ -40,37 +126,57 @@ export function HubTodayView() {
           </p>
         </div>
 
-        {/* AI Insights for Today */}
-        <div
-          className="rounded-xl p-6 mb-8 border"
-          style={{
-            background:
-              "linear-gradient(135deg, rgba(63, 49, 130, 0.25) 0%, rgba(233, 75, 138, 0.2) 100%)",
-            borderColor: "rgba(233, 75, 138, 0.3)",
-          }}
-        >
-          <div className="flex items-start gap-4">
-            <div className="w-10 h-10 bg-white/10 rounded-lg flex items-center justify-center flex-shrink-0">
-              <Zap className="w-6 h-6 text-amber-400" />
-            </div>
-            <div className="flex-1 min-w-0">
-              <h2 className="text-lg font-bold text-white mb-2">
-                Today's AI Insight
-              </h2>
-              <p className="text-sm text-white/90 mb-4">
-                You have 3 high-priority items that can be completed in the next
-                2 hours. Completing these will unlock 5 downstream tasks for your
-                team.
-              </p>
-              <button
-                type="button"
-                className="px-4 py-2 bg-white text-[var(--iw-purple)] rounded-lg font-semibold hover:shadow-lg transition-shadow text-sm"
-              >
-                Show me the path
-              </button>
+        {/* Suggested by IntegrateWise — L2 insight card (Approval-First pattern) */}
+        {visibleInsights.length > 0 ? (
+          visibleInsights.map((insight: L2Insight) => (
+            <SuggestedByIntegrateWiseCard
+              key={insight.id}
+              insight={insight}
+              onApprove={() => {
+                /* Navigate or act — could open "Show me the path" flow */
+                window.dispatchEvent(
+                  new CustomEvent("open-cognitive-layer", { detail: { insightId: insight.id } })
+                );
+              }}
+              onDismiss={() => {
+                setDismissedIds((prev) => new Set(prev).add(insight.id));
+                dismissMutation.mutate(insight.id);
+              }}
+              isLoading={dismissMutation.isPending}
+            />
+          ))
+        ) : (
+          <div
+            className="rounded-xl p-6 mb-8 border"
+            style={{
+              background:
+                "linear-gradient(135deg, rgba(63, 49, 130, 0.25) 0%, rgba(233, 75, 138, 0.2) 100%)",
+              borderColor: "rgba(233, 75, 138, 0.3)",
+            }}
+          >
+            <div className="flex items-start gap-4">
+              <div className="w-10 h-10 bg-white/10 rounded-lg flex items-center justify-center flex-shrink-0">
+                <Zap className="w-6 h-6 text-amber-400" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <h2 className="text-lg font-bold text-white mb-2">
+                  Today's AI Insight
+                </h2>
+                <p className="text-sm text-white/90 mb-4">
+                  You have 3 high-priority items that can be completed in the next
+                  2 hours. Completing these will unlock 5 downstream tasks for your
+                  team.
+                </p>
+                <button
+                  type="button"
+                  className="px-4 py-2 bg-white text-[var(--iw-purple)] rounded-lg font-semibold hover:shadow-lg transition-shadow text-sm"
+                >
+                  Show me the path
+                </button>
+              </div>
             </div>
           </div>
-        </div>
+        )}
 
         {/* Priority Cards */}
         <div className="mb-8">

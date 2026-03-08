@@ -116,5 +116,7 @@
 
 - **Done:** Finance Invoice Approvals; REVOPS dashboard + revops-views; fallback domain wiring; 12 domain first modules wired.
 - **Done this pass:** L2 client + stub Worker + gateway route; useL2 hooks; pending-review + decision-log + incident-queue L2-wired; all primary Work views thin L2 adapter.
-- **Next:** L2 backend persistence (recommendations, decisions, insights); audit log in Work; Flow A/B/C → L2 events.
+- **Done (quick wins):** QueryClientProvider in AppShell; L2 in deploy-workers.yml; IT_ADMIN audit-logs → ITAuditLogsView; Personal Today useL2Insights.
+- **Done (reach pass):** Gateway deploy unblocked (removed connector.inbound); L2 returns demo insight for personal-today; "Suggested by IntegrateWise" card with What it found + Why it matters + Approve/Dismiss; useL2DismissInsight hook; POST /events accepts dismiss.
+- **Next:** L2 KV persistence (optional); audit log in Work (REVOPS/FINANCE); Flow A/B/C → L2 events.
 - **Backlog:** Full Flow A/B/C; connector health UI.
