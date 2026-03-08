@@ -423,6 +423,11 @@ export default {
           return routeRequest(request, env, target);
         }
       }
+      // Unknown webhook path (verified but no route) → 404
+      return new Response('Not found', {
+        status: 404,
+        headers: { 'Content-Type': 'text/plain', 'Access-Control-Allow-Origin': corsOrigin },
+      });
     }
 
     // Auth check — verify JWT from Supabase

@@ -24,7 +24,7 @@ function ScrollToTopButton() {
     <AnimatePresence>
       {show && (
         <motion.button
-          className="fixed bottom-6 right-6 z-50 w-10 h-10 rounded-full bg-[#0a0a0a] text-white shadow-lg flex items-center justify-center hover:bg-[#1a1a1a] transition-colors"
+          className="fixed bottom-6 right-6 z-50 w-10 h-10 rounded-full bg-foreground text-background shadow-lg flex items-center justify-center hover:bg-foreground/90 transition-colors"
           initial={{ opacity: 0, y: 20, scale: 0.8 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 20, scale: 0.8 }}
@@ -46,7 +46,7 @@ export function Layout() {
 
   return (
     <div className="min-h-screen bg-white relative">
-      {/* Floating confetti dashes — Antigravity style */}
+      {/* Floating confetti particles */}
       <AntiGravityBackground />
 
       <div className="relative z-10">
