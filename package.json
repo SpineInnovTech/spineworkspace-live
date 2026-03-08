@@ -10,11 +10,6 @@
     "test:watch": "turbo test:watch",
     "test:coverage": "turbo test:coverage",
     "clean": "turbo clean",
-    "typecheck": "turbo typecheck"
-        "deploy:worker": "bash scripts/cloudflare-deploy-worker.sh",
-  },
-  "devDependencies": {
-    "turbo": "^2.0.0"
-  },
-  "packageManager": "pnpm@9.0.0"
-}
+    "typecheck": "turbo typecheck",
+    "deploy:worker": "bash scripts/cloudflare-deploy-worker.sh",
+    "deploy:worker": "bash scripts/cloudflare-deploy-worker.sh"
