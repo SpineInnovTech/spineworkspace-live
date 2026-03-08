@@ -31,6 +31,9 @@ export const auditLogs = () =>
 export const personalDashboard = () => import("../../../domains/personal/dashboard");
 export const hubHome = () => import("../../../domains/personal/hub-home-view");
 export const hubToday = () => import("../../../domains/personal/hub-today-view");
+export const founderToday = () => import("../../../domains/personal/founder-today-view");
+export const founderProjects = () => import("../../../domains/personal/founder-projects-view");
+export const founderDecisions = () => import("../../../domains/personal/founder-decisions-view");
 export const knowledgeHub = () => import("../../../domains/personal/knowledge-hub-view");
 export const documentStorage = () => import("../../../document-storage/document-storage");
 export const bookmarks = () => import("../../../domains/personal/bookmarks-view");

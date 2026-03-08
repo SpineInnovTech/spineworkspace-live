@@ -1,0 +1,25 @@
+{
+  "plugins": {
+    "stripe": {
+      "enabled": true
+    },
+    "cloudflare": {
+      "enabled": true
+    },
+    "atlassian": {
+      "enabled": true
+    },
+    "linear": {
+      "enabled": true
+    },
+    "clerk": {
+      "enabled": true
+    },
+    "supabase": {
+      "enabled": true
+    },
+    "figma": {
+      "enabled": true
+    }
+  }
+}

@@ -179,6 +179,7 @@ export async function decideOnRecommendation(
         reason: decision.reason,
         actor: ctx.userId,
         domain: ctx.domain,
+        viewId: ctx.viewId,
       },
     },
     "L2"

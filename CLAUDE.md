@@ -91,6 +91,20 @@ integratewise/
 - `scripts/sync-doppler-to-workers.sh` — Secret sync
 - `.github/workflows/` — CI/CD pipelines
 
+### Docs
+- `docs/PRODUCT_HAPPY_PATH.md` — RevOps flow: signup → onboarding → L2 → approvals → audit
+- `docs/HAPPY_PATH_CUSTOMER_SUCCESS.md` — CS flow: cs-today, at-risk, playbooks, renewals
+- `docs/HAPPY_PATH_FOUNDER_OPERATOR.md` — Founder flow: personal desk, founder-today, projects
+- `docs/HAPPY_PATH_IT_SECURITY.md` — IT/Security flow: governance, audit, compliance
+- `docs/HAPPY_PATH_KNOWLEDGE_RESEARCH.md` — Knowledge flow: shared brain, playbooks
+- `docs/HAPPY_PATH_FRONTLINE_IC.md` — Frontline IC flow: AE/CSM/PM, smarter Today, no setup
+- `docs/HAPPY_PATH_DEVELOPER_DEVOPS.md` — Developer/DevOps flow: integration, observability, incident 360
+- `docs/HAPPY_PATH_FINANCE_LEADERSHIP.md` — Finance/Leadership flow: executive overview, strategy, board prep
+- `docs/ERROR_HANDLING_BY_LAYER.md` — Error families by layer (auth, connectors, pipeline, L2, govern, knowledge, audit, infra)
+- `docs/ERROR_NARRATIVE_REVOPS.md` — "What happens when things break" for RevOps
+- `docs/L2_FROM_SUGGESTION_TO_DECISION.md` — L2 mental model
+- `scripts/verify-l2-happy-path.sh` — Run L2 slice end-to-end
+
 ## API Route Map (v3.5 Section 22.1)
 
 All routes go through Gateway → downstream Worker via Service Bindings:

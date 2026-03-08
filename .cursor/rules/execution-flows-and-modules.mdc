@@ -1,0 +1,49 @@
+---
+description: IntegrateWise execution layer — implement connectors, domain Work modules, doc ingestion, AI/cognitive, and governance. Code-first; invariants in ENGINEERING_COPILOT.md.
+globs: packages/connectors/**/*, services/connector/**/*, apps/web/src/components/connectors/**/*, apps/web/src/components/domains/**/*, apps/web/src/components/onboarding/role-domain/**/*, services/knowledge/**/*, services/loader/**/*, services/spine-v2/**/*, services/normalizer/**/*, services/store/**/*, services/govern/**/*, services/think/**/*, apps/web/src/components/cognitive/**/*
+---
+
+# Execution: flows and Work modules
+
+**Invariants** (view model, nav checklist, per-domain rule) are in `docs/ENGINEERING_COPILOT.md`. This rule applies when you are editing **implementation code** for Flow A/B/C or domain Work modules. Prefer **writing and refining code** over editing docs.
+
+## When editing connector code (Flow A)
+
+**Paths:** `packages/connectors/**`, `services/connector/**`, `apps/web/src/components/connectors/**`
+
+- **Prioritize:** Implement one end-to-end path: auth → sync → normalization into spine entities → visibility in at least one Work module.
+- **CRM/ERP (e.g. HubSpot, Salesforce):** Add or complete sync for core entities (deals, contacts, pipeline). Emit normalized shapes that spine/Work can consume. If editing `packages/connectors/src/crm/hubspot.ts` (or similar), implement the first full sync path and wire a loader usable by REVOPS or CUSTOMER_SUCCESS Work modules.
+- **Health/status:** Add minimal fields (last sync time, error count, needs reauth) to the connector model and expose them in the Integrations UI where it exists.
+- Use existing spine/entity types if present; if not, define minimal types and a loader registered in the appropriate role-domain `modules.ts` and `DOMAIN_CONTENT_MAP`.
+
+## When editing domain Work modules
+
+**Paths:** `apps/web/src/components/domains/**`, `apps/web/src/components/onboarding/role-domain/**/modules.ts`
+
+- **Flagship domains (e.g. revops, account-success):** Propose or refine **concrete modules** (e.g. RevOpsDashboard, DealRiskQueue, ForecastView, AccountHealthView). Ensure they are backed by real data from connectors where possible. If data is missing, add stubbed loaders and clear TODO comments describing the real data wiring.
+- **Fallback domains (product-engineering, finance, bizops, service, procurement, student_teacher):** When adding the first 1–2 real modules (e.g. Incident Queue, Invoice Approvals, Ops Command Center), reuse patterns from `account-success` or `revops`. Wire via nav checklist: `workspace-config.ts` → role-domain `modules.ts` → `content-router.tsx` DOMAIN_CONTENT_MAP.
+- **Turning a stub into a real view:** Use normalized revenue/entity types (pipeline, forecast, risk, etc.). If loaders are missing, create them in the domain’s `role-domain/*/modules.ts` and register in `DOMAIN_CONTENT_MAP`; then have the view consume the loader.
+
+## When editing doc ingestion / extraction (Flow B)
+
+**Paths:** `services/loader/**`, `services/normalizer/**`, `services/spine-v2/**`, `services/store/**`
+
+- **Prioritize:** One doc type (e.g. PDF): upload → extract → normalize → surface in Knowledge Hub or analytics in Personal/Work. Implement or extend the pipeline stage that handles the doc type and writes to the spine; ensure the frontend can query and display the normalized knowledge.
+
+## When editing AI / cognitive / sessions (Flow C)
+
+**Paths:** `services/knowledge/**`, `services/think/**`, `services/loader/**` (e.g. ai-session-sync), `apps/web/src/components/cognitive/**`
+
+- **Prioritize:** Ensure AI chats write summaries and signals back into the spine. Surface those signals in Work (e.g. “AI Insights” panel or in-line recommendations). When editing cognitive UI or knowledge services, add or connect the path from session output → spine → visible in a Work module.
+
+## When editing governance (Think → Govern → Act → Audit)
+
+**Paths:** `services/govern/**`, and Work views that show approval queues / audit
+
+- **Prioritize:** Approval queues in at least one Work domain: “Pending / Approved / Rejected” states, Approve/Reject/View Evidence actions. Route recommendations by role/domain. Add an audit log view (who, what, when, evidence link) that reads from the govern/audit service. When editing `services/govern/**`, ensure decisions are persisted and queryable for the audit UI.
+
+## How to respond in these paths
+
+- **Propose concrete, compilable code** — real components, loaders, API calls, types. Avoid pseudo-code.
+- **If you need to touch nav or content map:** Do the code change first (workspace-config, modules.ts, content-router), then propose minimal doc/comment updates; do not edit docs alone.
+- **Stubs:** When real data isn’t wired yet, use stubbed loaders or mock data with clear TODO comments that describe the intended wiring (e.g. “TODO: wire to HubSpot deals sync when connector is ready”).

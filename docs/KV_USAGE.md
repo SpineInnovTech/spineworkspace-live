@@ -50,7 +50,7 @@ wrangler kv namespace create "L2_INSIGHTS"
 The L2 worker uses `L2_INSIGHTS` KV when bound:
 
 - `insights:{userId}:{viewId}` — stored insights (array of `{id, title, body?, ...}`)
-- `recs:{userId}:{viewId}` — recommendations (array of full recs) **or** decision map `{recId: {decision, actor, ts, reason?}}`
+- `recs:{userId}:{viewId}` — recommendations (array of full recs) **or** decision map `{recId: {decision, actor, ts, reason?}}`. POST decision with `viewId` creates/updates this key.
 - `dismissed:{userId}` — dismissed insight IDs (30-day TTL)
 
 Without the binding, L2 falls back to in-memory demo data.
