@@ -22,3 +22,8 @@ export const quotes = () => import("../../../sales/quotes");
 export const salesopsDashboard = () => import("../../../domains/salesops/dashboard");
 export const salesopsViews = () => import("../../../domains/salesops/salesops-views");
 export const salesopsShell = () => import("../../../domains/salesops/shell");
+
+// ─── Happy Path (L2) ───────────────────────────────────────────────────────
+export const salesToday = () => import("../../../cognitive/domain-happy-path/domain-happy-path-views").then((m) => ({ default: m.SalesTodayView }));
+export const salesQueue = () => import("../../../cognitive/domain-happy-path/domain-happy-path-views").then((m) => ({ default: m.SalesQueueView }));
+export const salesDecisions = () => import("../../../cognitive/domain-happy-path/domain-happy-path-views").then((m) => ({ default: m.SalesDecisionsView }));

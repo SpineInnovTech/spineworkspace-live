@@ -182,6 +182,14 @@ export const DOMAIN_CONFIGS: Record<Domain, DomainConfig> = {
           { id: "forecasting", label: "Forecasting", icon: "TrendingUp", path: "/work/forecasting" },
           { id: "quotes", label: "Quotes", icon: "FileText", path: "/work/quotes" },
         ]
+      },
+      {
+        label: "Insights",
+        items: [
+          { id: "sales-today", label: "Sales today", icon: "Zap", path: "/work/sales-today" },
+          { id: "sales-queue", label: "Sales recommendations", icon: "CheckCircle", path: "/work/sales-queue" },
+          { id: "sales-decisions", label: "Sales decision log", icon: "FileText", path: "/work/sales-decisions" },
+        ]
       }
     ],
     
@@ -313,6 +321,9 @@ export const DOMAIN_CONFIGS: Record<Domain, DomainConfig> = {
         items: [
           { id: "attribution", label: "Attribution", icon: "PieChart", path: "/work/attribution" },
           { id: "forms", label: "Forms", icon: "FormInput", path: "/work/forms" },
+          { id: "marketing-today", label: "Marketing today", icon: "Zap", path: "/work/marketing-today" },
+          { id: "marketing-queue", label: "Marketing recommendations", icon: "CheckCircle", path: "/work/marketing-queue" },
+          { id: "marketing-decisions", label: "Marketing decision log", icon: "FileText", path: "/work/marketing-decisions" },
         ]
       }
     ],
@@ -375,6 +386,9 @@ export const DOMAIN_CONFIGS: Record<Domain, DomainConfig> = {
         items: [
           { id: "analytics", label: "Analytics", icon: "BarChart3", path: "/work/analytics" },
           { id: "feedback", label: "Feedback", icon: "MessageSquare", path: "/work/feedback" },
+          { id: "pe-today", label: "Incident & ops today", icon: "Zap", path: "/work/pe-today" },
+          { id: "pe-queue", label: "DevOps recommendations", icon: "CheckCircle", path: "/work/pe-queue" },
+          { id: "pe-decisions", label: "DevOps decision log", icon: "FileText", path: "/work/pe-decisions" },
         ]
       }
     ],
@@ -448,6 +462,9 @@ export const DOMAIN_CONFIGS: Record<Domain, DomainConfig> = {
           { id: "reports", label: "Reports", icon: "FileText", path: "/work/reports" },
           { id: "forecasting", label: "Forecasting", icon: "TrendingUp", path: "/work/forecasting" },
           { id: "budget", label: "Budget", icon: "PieChart", path: "/work/budget" },
+          { id: "finance-today", label: "Finance today", icon: "Zap", path: "/work/finance-today" },
+          { id: "finance-strategy", label: "Strategic actions", icon: "Target", path: "/work/finance-strategy" },
+          { id: "finance-decisions", label: "Finance decision log", icon: "FileText", path: "/work/finance-decisions" },
         ]
       }
     ],
@@ -501,6 +518,9 @@ export const DOMAIN_CONFIGS: Record<Domain, DomainConfig> = {
         items: [
           { id: "analytics", label: "Analytics", icon: "BarChart3", path: "/work/analytics" },
           { id: "satisfaction", label: "CSAT", icon: "Heart", path: "/work/satisfaction" },
+          { id: "service-today", label: "Service today", icon: "Zap", path: "/work/service-today" },
+          { id: "service-queue", label: "Service recommendations", icon: "CheckCircle", path: "/work/service-queue" },
+          { id: "service-decisions", label: "Service decision log", icon: "FileText", path: "/work/service-decisions" },
         ]
       }
     ],
@@ -554,10 +574,13 @@ export const DOMAIN_CONFIGS: Record<Domain, DomainConfig> = {
         items: [
           { id: "spend", label: "Spend Analysis", icon: "PieChart", path: "/work/spend" },
           { id: "savings", label: "Savings", icon: "TrendingDown", path: "/work/savings" },
+          { id: "procurement-today", label: "Procurement today", icon: "Zap", path: "/work/procurement-today" },
+          { id: "procurement-queue", label: "Procurement recommendations", icon: "CheckCircle", path: "/work/procurement-queue" },
+          { id: "procurement-decisions", label: "Procurement decision log", icon: "FileText", path: "/work/procurement-decisions" },
         ]
       }
     ],
-    
+
     dashboardMetrics: [
       { id: "total_spend", label: "Total Spend", type: "currency", priority: 1 },
       { id: "pending_orders", label: "Pending Orders", type: "number", priority: 2 },
@@ -649,6 +672,8 @@ export const DOMAIN_CONFIGS: Record<Domain, DomainConfig> = {
         items: [
           { id: "dashboard", label: "Dashboard", icon: "LayoutDashboard", path: "/work/dashboard" },
           { id: "at-risk", label: "At-risk students", icon: "AlertTriangle", path: "/work/at-risk" },
+          { id: "student-today", label: "Education today", icon: "Zap", path: "/work/student-today" },
+          { id: "student-decisions", label: "Education decision log", icon: "FileText", path: "/work/student-decisions" },
           { id: "courses", label: "Courses", icon: "BookOpen", path: "/work/courses" },
           { id: "assignments", label: "Assignments", icon: "FileText", path: "/work/assignments" },
           { id: "grades", label: "Grades", icon: "Award", path: "/work/grades" },
@@ -662,7 +687,7 @@ export const DOMAIN_CONFIGS: Record<Domain, DomainConfig> = {
         ]
       }
     ],
-    
+
     dashboardMetrics: [
       { id: "enrolled_courses", label: "Enrolled Courses", type: "number", priority: 1 },
       { id: "avg_grade", label: "Avg Grade", type: "percentage", priority: 2 },
@@ -752,6 +777,9 @@ export const DOMAIN_CONFIGS: Record<Domain, DomainConfig> = {
         items: [
           { id: "dashboard", label: "Dashboard", icon: "LayoutDashboard", path: "/work/dashboard" },
           { id: "ops-command-center", label: "Ops Command Center", icon: "Activity", path: "/work/ops-command-center" },
+          { id: "bizops-today", label: "BizOps today", icon: "Zap", path: "/work/bizops-today" },
+          { id: "bizops-queue", label: "BizOps recommendations", icon: "CheckCircle", path: "/work/bizops-queue" },
+          { id: "bizops-decisions", label: "BizOps decision log", icon: "FileText", path: "/work/bizops-decisions" },
           { id: "projects", label: "Projects", icon: "Briefcase", path: "/work/projects" },
           { id: "workflows", label: "Workflows", icon: "GitBranch", path: "/work/workflows" },
           { id: "pipeline-view", label: "Pipeline View", icon: "Activity", path: "/work/pipeline-view" },

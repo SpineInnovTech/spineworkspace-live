@@ -81,11 +81,11 @@ export function useL2DismissInsight(ctx: L2ViewContext | null) {
       ctx
         ? recordEvent({
             type: "user_action",
-            source: "personal-today",
+            source: ctx.viewId,
             payload: { action: "dismiss", insightId, userId: ctx.userId },
           })
         : Promise.reject(new Error("No L2 context")),
-    onSuccess: (_, __, ctx) => {
+    onSuccess: () => {
       if (!ctx) return;
       queryClient.invalidateQueries({
         queryKey: [L2_QUERY_KEY, "insights", contextKey(ctx)],
@@ -108,7 +108,7 @@ export function useL2Decide(ctx: L2ViewContext | null) {
       ctx
         ? decideOnRecommendation(ctx, recommendationId, decision)
         : Promise.reject(new Error("No L2 context")),
-    onSuccess: (_, __, ctx) => {
+    onSuccess: () => {
       if (!ctx) return;
       const key = contextKey(ctx);
       queryClient.invalidateQueries({

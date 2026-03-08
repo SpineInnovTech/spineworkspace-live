@@ -33,14 +33,7 @@ function SuggestedByIntegrateWiseCard({
   isLoading: boolean;
 }) {
   return (
-    <div
-      className="rounded-xl p-6 mb-8 border"
-      style={{
-        background:
-          "linear-gradient(135deg, rgba(63, 49, 130, 0.25) 0%, rgba(233, 75, 138, 0.2) 100%)",
-        borderColor: "rgba(233, 75, 138, 0.3)",
-      }}
-    >
+    <div className="l2-suggested-card rounded-xl p-6 mb-8 border">
       <div className="flex items-start gap-4">
         <div className="w-10 h-10 bg-white/10 rounded-lg flex items-center justify-center flex-shrink-0">
           <Zap className="w-6 h-6 text-amber-400" />
@@ -146,14 +139,7 @@ export function HubTodayView() {
             />
           ))
         ) : (
-          <div
-            className="rounded-xl p-6 mb-8 border"
-            style={{
-              background:
-                "linear-gradient(135deg, rgba(63, 49, 130, 0.25) 0%, rgba(233, 75, 138, 0.2) 100%)",
-              borderColor: "rgba(233, 75, 138, 0.3)",
-            }}
-          >
+          <div className="l2-suggested-card rounded-xl p-6 mb-8 border">
             <div className="flex items-start gap-4">
               <div className="w-10 h-10 bg-white/10 rounded-lg flex items-center justify-center flex-shrink-0">
                 <Zap className="w-6 h-6 text-amber-400" />
@@ -182,10 +168,7 @@ export function HubTodayView() {
         <div className="mb-8">
           <h2 className="text-xl font-bold text-white mb-4">Priority Cards</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div
-              className="rounded-xl p-6 border-l-4 border-[var(--iw-signal-critical)] bg-[var(--iw-bg-secondary)] border border-white/5 hover:border-white/10 transition-colors"
-              style={{ borderLeftColor: "var(--iw-signal-critical)" }}
-            >
+            <div className="rounded-xl p-6 border-l-4 border-[var(--iw-signal-critical)] bg-[var(--iw-bg-secondary)] border border-white/5 hover:border-white/10 transition-colors">
               <div className="flex items-center gap-2 mb-3">
                 <AlertCircle className="w-5 h-5 text-[var(--iw-signal-critical)]" />
                 <span className="text-xs font-semibold text-[var(--iw-signal-critical)] uppercase">

@@ -138,6 +138,7 @@ const DOMAIN_CONTENT_MAP: Record<Domain, Record<string, () => Promise<any>>> = {
     "tasks-cards":          csModules.tasksCards,
     // Fabric Admin (system-wide)
     "fabric-admin":          bizopsModules.fabricAdmin,
+    settings:                bizopsModules.settings,
   },
 
   // ─── SALES ────────────────────────────────────────────────────────────────
@@ -151,7 +152,11 @@ const DOMAIN_CONTENT_MAP: Record<Domain, Record<string, () => Promise<any>>> = {
     meetings:     salesModules.activities,
     forecasting:  salesModules.forecasting,
     quotes:       salesModules.quotes,
+    "sales-today": salesModules.salesToday,
+    "sales-queue": salesModules.salesQueue,
+    "sales-decisions": salesModules.salesDecisions,
     "fabric-admin": bizopsModules.fabricAdmin,
+    settings: bizopsModules.settings,
   },
 
   // ─── MARKETING ────────────────────────────────────────────────────────────
@@ -170,7 +175,11 @@ const DOMAIN_CONTENT_MAP: Record<Domain, Record<string, () => Promise<any>>> = {
     media:       marketingModules.media,
     pages:       marketingModules.pages,
     theme:       marketingModules.theme,
+    "marketing-today": marketingModules.marketingToday,
+    "marketing-queue": marketingModules.marketingQueue,
+    "marketing-decisions": marketingModules.marketingDecisions,
     "fabric-admin": bizopsModules.fabricAdmin,
+    settings: bizopsModules.settings,
   },
 
   // ─── REVOPS ───────────────────────────────────────────────────────────────
@@ -189,12 +198,16 @@ const DOMAIN_CONTENT_MAP: Record<Domain, Record<string, () => Promise<any>>> = {
     "pending-review": revopsModules.pendingReview,
     "decision-log": revopsModules.decisionLog,
     "fabric-admin": bizopsModules.fabricAdmin,
+    settings: bizopsModules.settings,
   },
 
   // ─── PRODUCT & ENGINEERING ────────────────────────────────────────────────
   PRODUCT_ENGINEERING: {
     dashboard:  bizopsModules.dashboard,
     "incident-queue": productEngineeringModules.incidentQueue,
+    "pe-today": productEngineeringModules.peToday,
+    "pe-queue": productEngineeringModules.peQueue,
+    "pe-decisions": productEngineeringModules.peDecisions,
     roadmap:    bizopsModules.workflows,
     features:   bizopsModules.tasks,
     bugs:       bizopsModules.tasks,
@@ -204,6 +217,7 @@ const DOMAIN_CONTENT_MAP: Record<Domain, Record<string, () => Promise<any>>> = {
     analytics:  bizopsModules.analyticsView,
     feedback:   bizopsModules.documents,
     "fabric-admin": bizopsModules.fabricAdmin,
+    settings: bizopsModules.settings,
   },
 
   // ─── FINANCE ──────────────────────────────────────────────────────────────
@@ -213,6 +227,9 @@ const DOMAIN_CONTENT_MAP: Record<Domain, Record<string, () => Promise<any>>> = {
     expenses:     bizopsModules.analyticsView,
     invoices:     bizopsModules.documents,
     "invoice-approvals": financeModules.invoiceApprovals,
+    "finance-today": financeModules.financeToday,
+    "finance-strategy": financeModules.financeStrategy,
+    "finance-decisions": financeModules.financeDecisions,
     reports:      bizopsModules.analyticsView,
     forecasting:  bizopsModules.analyticsView,
     budget:       bizopsModules.analyticsView,
@@ -225,30 +242,39 @@ const DOMAIN_CONTENT_MAP: Record<Domain, Record<string, () => Promise<any>>> = {
     compliance:   bizopsModules.documents,
     "data-governance": bizopsModules.documents,
     "fabric-admin": bizopsModules.fabricAdmin,
+    settings: bizopsModules.settings,
   },
 
   // ─── CUSTOMER SERVICE ─────────────────────────────────────────────────────
   SERVICE: {
     dashboard:    bizopsModules.dashboard,
     "sla-dashboard": serviceModules.slaDashboard,
+    "service-today": serviceModules.serviceToday,
+    "service-queue": serviceModules.serviceQueue,
+    "service-decisions": serviceModules.serviceDecisions,
     tickets:      bizopsModules.tasks,
     customers:    bizopsModules.accounts,
     knowledge:    bizopsModules.documents,
     analytics:    bizopsModules.analyticsView,
     satisfaction: bizopsModules.analyticsView,
     "fabric-admin": bizopsModules.fabricAdmin,
+    settings: bizopsModules.settings,
   },
 
   // ─── PROCUREMENT ──────────────────────────────────────────────────────────
   PROCUREMENT: {
     dashboard:  bizopsModules.dashboard,
     renewals:   procurementModules.renewals,
+    "procurement-today": procurementModules.procurementToday,
+    "procurement-queue": procurementModules.procurementQueue,
+    "procurement-decisions": procurementModules.procurementDecisions,
     vendors:    bizopsModules.accounts,
     orders:     bizopsModules.tasks,
     contracts:  bizopsModules.documents,
     spend:      bizopsModules.analyticsView,
     savings:    bizopsModules.analyticsView,
     "fabric-admin": bizopsModules.fabricAdmin,
+    settings: bizopsModules.settings,
   },
 
   // ─── IT & ADMIN ───────────────────────────────────────────────────────────
@@ -258,26 +284,36 @@ const DOMAIN_CONTENT_MAP: Record<Domain, Record<string, () => Promise<any>>> = {
     permissions:  bizopsModules.rbacManager,
     integrations: bizopsModules.integrationsHub,
     "audit-logs": bizopsModules.auditLogs,
+    "it-today": bizopsModules.itAdminToday,
+    "it-queue": bizopsModules.itAdminQueue,
+    "it-decisions": bizopsModules.itAdminDecisions,
     compliance:   bizopsModules.approvalWorkflows,
     "fabric-admin": bizopsModules.fabricAdmin,
+    settings: bizopsModules.settings,
   },
 
   // ─── STUDENT / TEACHER ────────────────────────────────────────────────────
   STUDENT_TEACHER: {
     dashboard:    bizopsModules.dashboard,
     "at-risk":   studentTeacherModules.atRisk,
+    "student-today": studentTeacherModules.studentToday,
+    "student-decisions": studentTeacherModules.studentDecisions,
     courses:      bizopsModules.workflows,
     assignments:  bizopsModules.tasks,
     grades:       bizopsModules.analyticsView,
     discussions:  bizopsModules.documents,
     projects:     bizopsModules.workflows,
     "fabric-admin": bizopsModules.fabricAdmin,
+    settings: bizopsModules.settings,
   },
 
   // ─── BUSINESS OPS ─────────────────────────────────────────────────────────
   BIZOPS: {
     dashboard:  bizopsModules.dashboard,
     "ops-command-center": bizopsDomainModules.opsCommandCenter,
+    "bizops-today": bizopsDomainModules.bizopsToday,
+    "bizops-queue": bizopsDomainModules.bizopsQueue,
+    "bizops-decisions": bizopsDomainModules.bizopsDecisions,
     projects:   bizopsModules.workflows,
     workflows:  bizopsModules.workflows,
     analytics:  bizopsModules.analyticsView,
@@ -288,6 +324,7 @@ const DOMAIN_CONTENT_MAP: Record<Domain, Record<string, () => Promise<any>>> = {
     inventory:  bizopsModules.analyticsView,
     "knowledge-space": bizopsModules.documents,
     "fabric-admin": bizopsModules.fabricAdmin,
+    settings: bizopsModules.settings,
   },
 
   // ─── PERSONAL ─────────────────────────────────────────────────────────────
@@ -306,6 +343,7 @@ const DOMAIN_CONTENT_MAP: Record<Domain, Record<string, () => Promise<any>>> = {
     docs:       bizopsModules.documentStorage,
     bookmarks:  bizopsModules.bookmarks,
     "fabric-admin": bizopsModules.fabricAdmin,
+    settings: bizopsModules.settings,
   },
 };
 

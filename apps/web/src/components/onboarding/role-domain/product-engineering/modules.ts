@@ -8,3 +8,8 @@
  */
 
 export const incidentQueue = () => import("../../../domains/product-engineering/incident-queue-view");
+
+// ─── Happy Path (L2) ───────────────────────────────────────────────────────
+export const peToday = () => import("../../../cognitive/domain-happy-path/domain-happy-path-views").then((m) => ({ default: m.ProductEngineeringTodayView }));
+export const peQueue = () => import("../../../cognitive/domain-happy-path/domain-happy-path-views").then((m) => ({ default: m.ProductEngineeringQueueView }));
+export const peDecisions = () => import("../../../cognitive/domain-happy-path/domain-happy-path-views").then((m) => ({ default: m.ProductEngineeringDecisionsView }));

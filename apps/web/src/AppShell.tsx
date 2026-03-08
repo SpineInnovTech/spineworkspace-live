@@ -399,9 +399,14 @@ function WorkspaceApp() {
       );
     case "workspace": {
       const p = location.pathname;
-      const initialPath = (p.startsWith("/app/work/") || p.startsWith("/app/personal/"))
-        ? p.slice(4)
-        : undefined;
+      let initialPath: string | undefined;
+      if (p === "/app/settings") {
+        initialPath = "/work/settings";
+      } else if (p.startsWith("/app/work/") || p.startsWith("/app/personal/")) {
+        initialPath = p.slice(4);
+      } else {
+        initialPath = undefined;
+      }
       return (
         <GoalProvider initialOrgType="PRODUCT">
           <HydrationFabric

@@ -29,6 +29,7 @@ Secrets required for CI/CD. Add under **Settings → Environments → [environme
 | `VITE_STREAM_URL` | No | WebSocket/SSE URL |
 | `VITE_POSTHOG_KEY` | No | PostHog analytics |
 | `VITE_SENTRY_DSN` | No | Sentry error tracking |
+| `VITE_LANDING_URL` | No | Main marketing URL; when set, app redirects root/marketing routes here (e.g. `https://integratewise.ai`) |
 
 **Environments:** `staging`, `production`
 
@@ -50,7 +51,8 @@ Secrets required for CI/CD. Add under **Settings → Environments → [environme
 
 - [ ] `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` in `staging` and `production`
 - [ ] Frontend build secrets in `production` (Supabase, API URLs)
-- [ ] Landing `VITE_APP_ENTRY_URL` (e.g. `https://app.integratewise.ai`)
+- [ ] Landing `VITE_APP_ENTRY_URL` (e.g. `https://app.integratewise.ai/app`)
+- [ ] Frontend `VITE_LANDING_URL` (e.g. `https://integratewise.ai`) so app redirects marketing routes to landing
 
 ## Verify Deployment
 

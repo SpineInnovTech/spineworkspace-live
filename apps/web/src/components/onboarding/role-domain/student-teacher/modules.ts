@@ -8,3 +8,7 @@
  */
 
 export const atRisk = () => import("../../../domains/student-teacher/at-risk-view");
+
+// ─── Happy Path (L2) ───────────────────────────────────────────────────────
+export const studentToday = () => import("../../../cognitive/domain-happy-path/domain-happy-path-views").then((m) => ({ default: m.StudentTeacherTodayView }));
+export const studentDecisions = () => import("../../../cognitive/domain-happy-path/domain-happy-path-views").then((m) => ({ default: m.StudentTeacherDecisionsView }));

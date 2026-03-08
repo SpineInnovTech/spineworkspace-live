@@ -1,20 +1,16 @@
 /**
  * IntegrateWise Unified Router
  *
- * ┌─────────────────────────────────────────────────────────────────┐
- * │ COMPLETE ROUTING TABLE                                         │
- * ├──────────────────────────┬──────────────────────────────────────┤
+ * When VITE_LANDING_URL is set (e.g. https://integratewise.ai), marketing routes
+ * redirect to apps/landing. The app (apps/web) at app.integratewise.ai then only
+ * serves /app/* and /oauth/*. apps/landing is the main marketing site.
+ *
+ * ┌──────────────────────────┬──────────────────────────────────────┤
  * │ Route                    │ Component / Purpose                  │
  * ├──────────────────────────┼──────────────────────────────────────┤
- * │ MARKETING (Public)       │                                      │
- * │ /                        │ HomePage — landing hero + CTAs       │
- * │ /platform                │ PlatformPage — product deep-dive     │
- * │ /who-its-for             │ WhoItsForPage — audience segments    │
- * │ /pricing                 │ PricingPage — tiers + CTAs           │
- * │ /security                │ SecurityPage — security & governance │
- * │ /story                   │ StoryPage — founder story            │
- * │ /integrations            │ IntegrationsPage — 200+ tools        │
- * │ /login, /signin, /signup │ Redirect → /app (or /app?signup=1)  │
+ * │ MARKETING (Public)       │ RedirectToLanding when VITE_LANDING  │
+ * │ /, /platform, etc.       │ _URL set; else HomePage, etc.         │
+ * │ /login, /signin, /signup │ Redirect → /app (or landing /login) │
  * ├──────────────────────────┼──────────────────────────────────────┤
  * │ APP (Authenticated)      │ Lazy-loaded AppShell                 │
  * │ /app/*                   │ AppShell (stages below)              │
@@ -55,7 +51,10 @@
 import { createBrowserRouter, Navigate } from "react-router";
 import React from "react";
 
-// === MARKETING PAGES (from Dir 1: Design System SaaS Landing Page) ===
+// === LANDING REDIRECT (when apps/landing is main marketing) ===
+import { RedirectToLanding } from "@/components/landing/redirect-to-landing";
+
+// === MARKETING PAGES (fallback when VITE_LANDING_URL not set, e.g. local dev) ===
 import { Layout as MarketingLayout } from "@/components/landing/Layout";
 import { HomePage } from "@/components/landing/HomePage";
 import { PlatformPage } from "@/components/landing/PlatformPage";
@@ -66,28 +65,35 @@ import { StoryPage } from "@/components/landing/StoryPage";
 import { IntegrationsPage } from "@/components/landing/IntegrationsPage";
 import { NotFound } from "@/components/landing/NotFound";
 
+const LANDING_URL = import.meta.env.VITE_LANDING_URL || "";
+
 // === APP SHELL (from Dir 2: IntegrateWise Business Operations Design) ===
 // Lazy-loaded for code splitting — marketing site loads instantly
 const AppShell = React.lazy(() => import("@/AppShell"));
 const OAuthCallbackPage = React.lazy(() => import("@/components/connectors/oauth-callback"));
 
 export const router = createBrowserRouter([
-  // ─── Marketing Site ────────────────────────────────────────
+  // ─── Marketing Site (or redirect to apps/landing when VITE_LANDING_URL set) ─
   {
     path: "/",
-    Component: MarketingLayout,
-    children: [
-      { index: true, Component: HomePage },
-      { path: "platform", Component: PlatformPage },
-      { path: "who-its-for", Component: WhoItsForPage },
-      { path: "pricing", Component: PricingPage },
-      { path: "security", Component: SecurityPage },
-      { path: "story", Component: StoryPage },
-      { path: "integrations", Component: IntegrationsPage },
-      { path: "login", element: <Navigate to="/app" replace /> },
-      { path: "signup", element: <Navigate to="/app?signup=1" replace /> },
-      { path: "signin", element: <Navigate to="/app" replace /> },
-    ],
+    Component: LANDING_URL ? RedirectToLanding : MarketingLayout,
+    children: LANDING_URL
+      ? [
+          { index: true, Component: RedirectToLanding },
+          { path: "*", Component: RedirectToLanding },
+        ]
+      : [
+          { index: true, Component: HomePage },
+          { path: "platform", Component: PlatformPage },
+          { path: "who-its-for", Component: WhoItsForPage },
+          { path: "pricing", Component: PricingPage },
+          { path: "security", Component: SecurityPage },
+          { path: "story", Component: StoryPage },
+          { path: "integrations", Component: IntegrationsPage },
+          { path: "login", element: <Navigate to="/app" replace /> },
+          { path: "signup", element: <Navigate to="/app?signup=1" replace /> },
+          { path: "signin", element: <Navigate to="/app" replace /> },
+        ],
   },
 
   // ─── Application (Authenticated Workspace) ─────────────────
