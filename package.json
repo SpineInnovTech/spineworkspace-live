@@ -12,4 +12,11 @@
     "clean": "turbo clean",
     "typecheck": "turbo typecheck",
     "deploy:worker": "bash scripts/cloudflare-deploy-worker.sh",
-    "deploy:worker": "bash scripts/cloudflare-deploy-worker.sh"
+    "install:deps": "pnpm install --frozen-lockfile"
+  },
+  "devDependencies": {
+    "turbo": "^2.0.0",
+    "wrangler": "^4.0.0"
+  },
+  "packageManager": "pnpm@9.0.0"
+}
