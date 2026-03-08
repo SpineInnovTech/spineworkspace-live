@@ -1,21 +1,18 @@
 /**
  * Google Apps Script for IntegrateWise Contact Form
- * 
+ *
  * SETUP INSTRUCTIONS:
  * 1. Open Google Sheets and create a new spreadsheet
  * 2. Name it "IntegrateWise Contact Form Responses"
- * 3. Add headers in Row 1: Timestamp, Name, Company, Email, Phone, Source, Message, Consent, Page URL
+ * 3. Add headers in Row 1: Timestamp, Name, Email, Company, Subject, Message, Source, Page URL
+ *    (Optional extra columns for legacy: Phone, Consent)
  * 4. Go to Extensions > Apps Script
  * 5. Delete the default code and paste this entire file
- * 6. Replace 'YOUR_SHEET_ID_HERE' with your Google Sheet ID (from the URL)
- * 7. Click Save (Ctrl+S or Cmd+S)
- * 8. Click Deploy > New deployment
- * 9. Select type: Web app
- * 10. Execute as: Me
- * 11. Who has access: Anyone
- * 12. Click Deploy
- * 13. Copy the Web App URL
- * 14. Paste it into script.js replacing 'YOUR_GOOGLE_APPS_SCRIPT_URL_HERE'
+ * 6. Replace SHEET_ID with your Google Sheet ID (from the Sheet URL)
+ * 7. Click Save, then Deploy > New deployment > Web app
+ * 8. Execute as: Me, Who has access: Anyone
+ * 9. Copy the Web App URL and set it as CONTACT_FORM_SCRIPT_URL in the gateway (Doppler)
+ *    and ensure ALLOWED_ORIGINS includes https://integratewise.ai and https://app.integratewise.ai
  */
 
 // Replace with your Google Sheet ID (found in the Sheet URL)
@@ -36,24 +33,22 @@ function doGet(e) {
 }
 
 // Handle POST requests (form submissions)
+// Supports both landing form (name, email, company, subject, message) and legacy (phone, consent)
 function doPost(e) {
   try {
-    // Parse the JSON data from the form
     const data = JSON.parse(e.postData.contents);
     
-    // Open the Google Sheet
     const sheet = SpreadsheetApp.openById(SHEET_ID).getSheetByName(SHEET_NAME);
     
-    // Append the data to the sheet
+    // Row: Timestamp, Name, Email, Company, Subject, Message, Source, Page URL
     sheet.appendRow([
       data.timestamp || new Date().toISOString(),
       data.name || '',
-      data.company || '',
       data.email || '',
-      data.phone || '',
-      data.source || '',
+      data.company || '',
+      data.subject || '',
       data.message || '',
-      data.consent ? 'Yes' : 'No',
+      data.source || '',
       data.page || ''
     ]);
     
@@ -96,13 +91,12 @@ function test() {
   const testData = {
     timestamp: new Date().toISOString(),
     name: 'Test User',
-    company: 'Test Company',
     email: 'test@example.com',
-    phone: '+1 555 123 4567',
-    source: 'google',
+    company: 'Test Company',
+    subject: 'Test subject',
     message: 'This is a test message',
-    consent: true,
-    page: 'https://integratewise.co/contact.html'
+    source: 'landing',
+    page: 'https://integratewise.ai/contact'
   };
   
   const mockEvent = {

@@ -139,7 +139,7 @@ New entries: Account Health, Account Team, Tasks & Actions.
 | Business Operations | BIZOPS | ✓ | ✓ |
 | Finance | FINANCE | ✓ | ✓ |
 
-**Signup flow**: `getSignupUrl(useCaseId)` appends `&domain=REVOPS` etc. AppShell reads `?domain=` and passes `initialDomain` to onboarding for pre-selection.
+**Signup flow**: `getSignupUrl(useCaseId)` appends `?domain=REVOPS` etc. AppShell reads `?domain=` and passes `initialDomain` to onboarding for pre-selection.
 
 **Command Palette**: All 7 use cases have Deep Dive entries (⌘K).
 
