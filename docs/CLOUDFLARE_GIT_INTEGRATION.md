@@ -199,6 +199,7 @@ To deploy the web app from Git:
 | Issue | What to do |
 |-------|------------|
 | **Build fails: "pnpm: command not found"** | Cloudflare Builds use Node by default; ensure **Build command** is exactly `pnpm install --frozen-lockfile` and that the build image has pnpm (or add a step to enable Corepack: `corepack enable && corepack prepare pnpm@latest --activate`). |
+| **ERR_PNPM_OUTDATED_LOCKFILE** | Root `package.json` was changed (e.g. added `wrangler`) but `pnpm-lock.yaml` was not updated. Run **`pnpm install`** at repo root, commit and push **`pnpm-lock.yaml`**. |
 | **Deploy fails: "Permission denied" on script** | The deploy script must be executable. In repo: `chmod +x scripts/cloudflare-deploy-worker.sh` and commit. |
 | **Deploy fails: "wrangler not found"** | Root `package.json` must have `wrangler` in `devDependencies` and **Build command** must run `pnpm install --frozen-lockfile` so `pnpm exec wrangler` works. |
 | **Rate limited (10429)** | Cloudflare API rate limit. Wait a few minutes and re-run the deployment from the Cloudflare Deployments tab, or retry the push. |
