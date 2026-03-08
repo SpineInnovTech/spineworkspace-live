@@ -69,6 +69,64 @@ class ErrorBoundary extends React.Component<
   }
   render() {
     if (this.state.hasError) {
+      const isSupabaseError = this.state.error?.message?.includes('supabaseKey is required');
+      
+      if (isSupabaseError) {
+        return (
+          <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 text-white flex items-center justify-center p-6">
+            <div className="max-w-lg text-center space-y-6">
+              <div className="text-6xl">🔧</div>
+              <div className="space-y-3">
+                <h1 className="text-3xl font-bold bg-gradient-to-r from-emerald-400 to-blue-400 bg-clip-text text-transparent">
+                  Configuration Required
+                </h1>
+                <p className="text-slate-300">
+                  The workspace is missing Supabase configuration. This happens when deploying without environment variables.
+                </p>
+              </div>
+              
+              <div className="bg-gradient-to-r from-slate-800/50 to-slate-700/50 backdrop-blur-sm border border-white/[0.08] rounded-xl p-6 space-y-4">
+                <h2 className="text-lg font-semibold text-white">For Development:</h2>
+                <div className="text-left space-y-2">
+                  <p className="text-sm text-slate-300">Create <code className="bg-black/30 px-2 py-1 rounded text-emerald-400">apps/web/.env.local</code>:</p>
+                  <pre className="text-xs bg-black/50 p-3 rounded text-slate-300 overflow-x-auto">
+{`VITE_SUPABASE_URL=your_supabase_url
+VITE_SUPABASE_ANON_KEY=your_supabase_anon_key`}
+                  </pre>
+                </div>
+                
+                <div className="text-left space-y-2">
+                  <h3 className="text-sm font-semibold text-white">For Production:</h3>
+                  <p className="text-sm text-slate-300">
+                    GitHub Actions automatically configure these variables during deployment.
+                    The latest deployment should resolve this issue.
+                  </p>
+                </div>
+              </div>
+              
+              <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                <button
+                  onClick={() => window.location.reload()}
+                  className="px-6 py-3 bg-gradient-to-r from-emerald-500 to-blue-500 text-white rounded-xl hover:opacity-90 font-medium shadow-lg"
+                >
+                  Check Again
+                </button>
+                <button
+                  onClick={() => { window.location.href = "/"; }}
+                  className="px-6 py-3 bg-white/10 text-white rounded-xl hover:bg-white/15 font-medium border border-white/20"
+                >
+                  Back to Home
+                </button>
+              </div>
+              
+              <div className="text-xs text-slate-500">
+                <p>Deployed with ❤️ using GitHub Actions</p>
+              </div>
+            </div>
+          </div>
+        );
+      }
+      
       return (
         <div className="min-h-screen bg-[#0C1222] text-white flex items-center justify-center p-6">
           <div className="max-w-md text-center space-y-5">
