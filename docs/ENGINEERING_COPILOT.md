@@ -4,6 +4,8 @@
 
 **Current phase:** Turning the cognitive OS architecture into **working, data-backed Work experiences**. All invariants below remain; execution focuses on the five priorities in "Next-phase priorities" and the response rules in "How to respond."
 
+**UI status (as of this update):** Marketing/landing lives in the **integratewise-marketing** repo; it has been removed from this monorepo. **apps/web** is workspace-only (`/` → `/app`). New landing + workspace from Figma will be added to this repo shortly. Existing workspace is **scheduled to be replaced** with the new design; design reference: `design-sources/figma-workspace-live/`. See `DESIGN_SOURCES_INTEGRATION.md` § Current state.
+
 ---
 
 ## Product & architecture (invariant)

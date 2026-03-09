@@ -1,67 +1,34 @@
 /**
- * IntegrateWise Unified Router
+ * IntegrateWise App Router (app.integratewise.ai)
  *
- * Single app: marketing (landing) + workspace. No separate apps/landing.
+ * Marketing/landing lives in integratewise-marketing repo. This app is workspace only;
+ * new landing + workspace from Figma will be added to this repo shortly.
  *
- * ┌──────────────────────────┬──────────────────────────────────────┐
- * │ MARKETING (Public)       │ LandingLayout (Navigation + Footer)   │
- * │ /, /features, /contact   │ Pages from src/pages/landing/         │
- * │ /login, /signin, /signup │ Navigate → /app                        │
- * ├──────────────────────────┼──────────────────────────────────────┤
- * │ APP (Authenticated)      │ Lazy-loaded AppShell                  │
- * │ /app/*                   │ Login → Onboarding → Workspace        │
- * ├──────────────────────────┼──────────────────────────────────────┤
- * │ OAUTH                    │ /oauth/callback/:provider            │
- * └──────────────────────────┴──────────────────────────────────────┘
+ * - / → redirect to /app
+ * - /app/* → AppShell (Login → Onboarding → Workspace)
+ * - /oauth/callback/:provider → OAuth callback
+ * - * → NotFound (link to app)
  */
 
 import { createBrowserRouter, Navigate } from "react-router";
 import React from "react";
 
-import { LandingLayout } from "@/components/landing/LandingLayout";
-import { NotFound } from "@/components/landing/pages/NotFound";
-
-// Import ErrorBoundary from AppShell
 import { ErrorBoundary } from "@/AppShell";
-
-// Landing pages (lazy for code splitting)
-const HomePage = React.lazy(() => import("@/components/landing/pages/HomePage"));
-const PlatformPage = React.lazy(() => import("@/components/landing/pages/PlatformPage").then(m => ({ default: m.PlatformPage })));
-const WhoItsForPage = React.lazy(() => import("@/components/landing/pages/WhoItsForPage").then(m => ({ default: m.WhoItsForPage })));
-const PricingPage = React.lazy(() => import("@/components/landing/pages/PricingPage").then(m => ({ default: m.PricingPage })));
-const IntegrationsPage = React.lazy(() => import("@/components/landing/pages/IntegrationsPage").then(m => ({ default: m.IntegrationsPage })));
-const SecurityPage = React.lazy(() => import("@/components/landing/pages/SecurityPage").then(m => ({ default: m.SecurityPage })));
-const StoryPage = React.lazy(() => import("@/components/landing/pages/StoryPage").then(m => ({ default: m.StoryPage })));
-const SignupPage = React.lazy(() => import("@/pages/landing/SignupPage"));
-const ProblemPage = React.lazy(() => import("@/components/marketing-site/landing/ProblemPage").then(m => ({ default: m.ProblemPage })));
-const TechnicalPage = React.lazy(() => import("@/components/marketing-site/landing/TechnicalPage").then(m => ({ default: m.TechnicalPage })));
-const GenericMarketingPage = React.lazy(() => import("@/components/marketing-site/landing/GenericMarketingPage"));
 
 const AppShell = React.lazy(() => import("@/AppShell"));
 const OAuthCallbackPage = React.lazy(() => import("@/components/connectors/oauth-callback"));
 
-export const router = createBrowserRouter([
-  {
-    path: "/",
-    Component: LandingLayout,
-    children: [
-      { index: true, Component: HomePage },
-      { path: "platform", Component: PlatformPage },
-      { path: "who-its-for", Component: WhoItsForPage },
-      { path: "pricing", Component: PricingPage },
-      { path: "integrations", Component: IntegrationsPage },
-      { path: "security", Component: SecurityPage },
-      { path: "story", Component: StoryPage },
-      { path: "problem", Component: ProblemPage },
-      { path: "architecture", Component: TechnicalPage },
-      { path: "technical", Component: TechnicalPage },
-      { path: "login", element: <Navigate to="/app" replace /> },
-      { path: "signup", Component: SignupPage },
-      { path: "signin", element: <Navigate to="/app" replace /> },
-      { path: ":pageId", Component: GenericMarketingPage },
-    ],
-  },
+function NotFound() {
+  return (
+    <div className="min-h-screen bg-[#0C1222] flex flex-col items-center justify-center text-white/80 p-6">
+      <h1 className="text-xl font-semibold mb-2">Page not found</h1>
+      <a href="/app" className="text-emerald-400 hover:underline">Go to app</a>
+    </div>
+  );
+}
 
+export const router = createBrowserRouter([
+  { path: "/", element: <Navigate to="/app" replace /> },
   {
     path: "/app/*",
     element: (
@@ -81,7 +48,6 @@ export const router = createBrowserRouter([
       </ErrorBoundary>
     ),
   },
-
   {
     path: "/oauth/callback/:provider",
     element: (
@@ -96,6 +62,5 @@ export const router = createBrowserRouter([
       </React.Suspense>
     ),
   },
-
   { path: "*", Component: NotFound },
 ]);

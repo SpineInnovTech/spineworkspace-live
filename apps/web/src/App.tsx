@@ -1,10 +1,8 @@
 /**
- * IntegrateWise — Universal Cognitive Operating System
+ * IntegrateWise — App (app.integratewise.ai)
  *
- * Unified entry point merging:
- *   - Marketing site (Anti-Gravity design, Dir 1)
- *   - Workspace app (Business Operations, Dir 2)
- *   - Backend services (integratewise-complete, Dir 3)
+ * Workspace only. Marketing/landing lives in integratewise-marketing repo.
+ * New landing + workspace from Figma will be added to this repo shortly.
  *
  * "AI That Thinks in Context, Waits for Approvals."
  */

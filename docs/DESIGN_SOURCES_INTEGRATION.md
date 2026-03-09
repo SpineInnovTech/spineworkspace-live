@@ -152,6 +152,15 @@ New entries: Account Health, Account Team, Tasks & Actions.
 - **Workspace config**: Account Health, Account Team, Tasks & Actions in CUSTOMER_SUCCESS nav
 - **Landing → App**: Domain param in signup URL, onboarding domain pre-select, all 7 use case deep dives
 
+## Current state (as of this update)
+
+- **Marketing / landing:** Lives in the **integratewise-marketing** repo (standalone React/Vite app). Not in this monorepo. Public marketing site is deployed from that repo.
+- **App (integratewise-live, app.integratewise.ai):** **Workspace only.** `apps/web` has no landing routes; `/` redirects to `/app`. New landing + workspace from Figma will be added to this repo shortly; then app.integratewise.ai will serve both.
+- **Workspace (apps/web):** The existing workspace (WorkspaceShellNew, ContentRouter, domain-based Personal | Work views) **remains as-is for now**. It is **scheduled to be replaced** with the new design in **future iterations**.
+- **New design source:** The canonical workspace design is in **`design-sources/figma-workspace-live/`**, fetched from Figma Make (Workspace-Live). That folder is the single source of truth for the **target** workspace (CTX-based sidebar, Deep Dive domains, Intelligence overlay, Command palette, etc.).
+
+**Next iterations:** Add new landing + workspace from Figma to integratewise-live; replace existing workspace implementation using `design-sources/figma-workspace-live/` as reference.
+
 ---
 
 **Last Updated:** March 8, 2026
