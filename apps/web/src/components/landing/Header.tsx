@@ -1,5 +1,5 @@
 import { motion, AnimatePresence } from "motion/react";
-import { Button } from "@/components/ui/button";
+import { Button } from "./ui/button";
 import { Link, useLocation } from "react-router";
 import { Menu, X, ArrowRight } from "lucide-react";
 import { useState, useEffect } from "react";
@@ -8,10 +8,10 @@ import { Logo } from "./Logo";
 const navLinks = [
   { to: "/platform", label: "Platform" },
   { to: "/who-its-for", label: "Who It's For" },
-  { to: "/pricing", label: "Pricing" },
   { to: "/integrations", label: "Integrations" },
+  { to: "/pricing", label: "Pricing" },
   { to: "/security", label: "Security" },
-  { to: "/story", label: "Story" },
+  { to: "/story", label: "Our Story" },
 ];
 
 export function Header() {
@@ -29,40 +29,45 @@ export function Header() {
 
   return (
     <motion.header
-      className={`sticky top-0 z-50 w-full transition-all duration-300 ${scrolled
-          ? "bg-white/80 backdrop-blur-xl border-b border-black/[0.04] shadow-[0_1px_3px_rgba(0,0,0,0.04)]"
-          : "bg-transparent"
-        }`}
+      className={`sticky top-0 z-50 w-full transition-all duration-300 ${
+        scrolled
+          ? "border-b bg-white/90 backdrop-blur-xl shadow-sm shadow-black/[0.03]"
+          : "bg-white/70 backdrop-blur-md"
+      }`}
       initial={{ y: -20, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
     >
-      <div className="container mx-auto flex h-16 items-center justify-between px-4 lg:px-6">
-        {/* Logo — left */}
-        <Link to="/" className="flex items-center gap-2.5 shrink-0">
-          <Logo className="h-7 sm:h-8 w-auto text-foreground" />
-          <span className="text-foreground tracking-tight text-[17px] font-normal hidden sm:inline">
-            Integrate<span className="opacity-35">Wise</span>
-          </span>
+      <div className="container mx-auto flex h-16 items-center justify-between px-4">
+        <Link to="/" className="flex items-center gap-2 shrink-0">
+          <motion.div
+            className="flex items-center gap-2.5"
+            whileHover={{ scale: 1.03 }}
+            transition={{ type: "spring", stiffness: 300, damping: 20 }}
+          >
+            <Logo className="h-8 w-auto text-[#0EA775]" />
+            <span className="text-[#111827] font-bold tracking-tight text-xl hidden sm:inline">
+              IntegrateWise
+            </span>
+            <span className="text-gray-400 text-sm font-medium hidden xl:inline ml-2 border-l border-gray-200 pl-3">
+              The Cognitive Workspace that connects all your business tools.
+            </span>
+          </motion.div>
         </Link>
 
-        {/* Nav — center */}
-        <nav className="hidden lg:flex items-center gap-1.5">
+        <nav className="hidden lg:flex items-center space-x-1">
           {navLinks.map((link) => {
             const isActive = location.pathname === link.to;
             return (
               <Link
                 key={link.to}
                 to={link.to}
-                className={`relative px-4 py-2 rounded-lg text-[13px] transition-colors ${isActive
-                    ? "text-foreground"
-                    : "text-muted-foreground hover:text-foreground"
-                  }`}
+                className="relative px-3 py-2 rounded-md text-sm transition-colors text-muted-foreground hover:text-foreground"
               >
                 {link.label}
                 {isActive && (
                   <motion.div
-                    className="absolute bottom-0.5 left-1/2 -translate-x-1/2 w-5 h-[1.5px] bg-foreground rounded-full"
+                    className="absolute bottom-0 left-1/2 -translate-x-1/2 w-5 h-0.5 bg-foreground rounded-full"
                     layoutId="nav-indicator"
                     transition={{ type: "spring", stiffness: 380, damping: 30 }}
                   />
@@ -72,35 +77,21 @@ export function Header() {
           })}
         </nav>
 
-        {/* CTA — right */}
-        <div className="flex items-center gap-3">
-          <Button
-            variant="ghost"
-            className="hidden md:inline-flex text-[13px] text-muted-foreground hover:text-foreground"
-            asChild
-          >
-            <Link to="/app">Sign In</Link>
+        <div className="flex items-center space-x-3">
+          <Button variant="ghost" className="hidden md:inline-flex text-sm font-semibold text-[#111827]">
+            Log in
           </Button>
-
-          {/* Dark pill CTA — Antigravity style */}
           <motion.div
             whileHover={{ scale: 1.03 }}
             whileTap={{ scale: 0.97 }}
             transition={{ type: "spring", stiffness: 400, damping: 20 }}
           >
-            <Button
-              size="sm"
-              className="rounded-full px-5 bg-[#0a0a0a] text-white hover:bg-[#1a1a1a] text-[13px] shadow-sm"
-              asChild
-            >
-              <Link to="/app">
-                Start Free
-                <ArrowRight className="ml-1.5 h-3 w-3" />
-              </Link>
+            <Button size="sm" className="rounded-full px-5 bg-[#0EA775] hover:bg-[#0EA775]/90 text-white font-semibold">
+              Get started
+              <ArrowRight className="ml-1 h-3 w-3" />
             </Button>
           </motion.div>
 
-          {/* Mobile menu toggle */}
           <Button
             variant="ghost"
             size="icon"
@@ -122,17 +113,16 @@ export function Header() {
         </div>
       </div>
 
-      {/* Mobile nav */}
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
-            className="lg:hidden border-t border-black/[0.04] bg-white/95 backdrop-blur-xl overflow-hidden"
+            className="lg:hidden border-t bg-white overflow-hidden"
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
           >
-            <nav className="container mx-auto px-4 py-4 flex flex-col gap-0.5">
+            <nav className="container mx-auto px-4 py-4 flex flex-col space-y-1">
               {navLinks.map((link, i) => {
                 const isActive = location.pathname === link.to;
                 return (
@@ -140,23 +130,17 @@ export function Header() {
                     <Link
                       to={link.to}
                       onClick={() => setMobileOpen(false)}
-                      className={`block px-4 py-3 rounded-xl text-sm transition-colors ${isActive ? "text-foreground bg-muted" : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
-                        }`}
+                      className={`block px-4 py-3 rounded-lg text-sm transition-colors ${
+                        isActive ? "text-foreground bg-muted" : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
+                      }`}
                     >
                       {link.label}
                     </Link>
                   </motion.div>
                 );
               })}
-              <motion.div className="pt-3 border-t border-black/[0.04] mt-2" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3 }}>
-                <Button variant="ghost" className="w-full justify-start text-sm text-muted-foreground" asChild>
-                  <Link to="/app">Sign In</Link>
-                </Button>
-                <Button className="w-full mt-2 rounded-full bg-[#0a0a0a]" asChild>
-                  <Link to="/app">
-                    Start Free <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
-                  </Link>
-                </Button>
+              <motion.div className="pt-2 border-t" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3 }}>
+                <Button variant="ghost" className="w-full justify-start">Sign In</Button>
               </motion.div>
             </nav>
           </motion.div>

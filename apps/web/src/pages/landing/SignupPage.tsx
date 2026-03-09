@@ -8,8 +8,6 @@ import { Link } from "react-router";
 import { ArrowRight, CheckCircle, Star, Users, Zap, Shield, Rocket } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { APP_SIGNUP_URL } from "@/lib/app-urls";
-import Navigation from "@/components/landing/sections/Navigation";
-import Footer from "@/components/landing/sections/Footer";
 
 export default function SignupPage() {
   const features = [
@@ -50,8 +48,6 @@ export default function SignupPage() {
 
   return (
     <div className="min-h-screen bg-iw-bg">
-      <Navigation />
-
       {/* Hero Section */}
       <section className="pt-32 pb-20 px-6 lg:px-12">
         <div className="max-w-4xl mx-auto text-center">
@@ -268,7 +264,6 @@ export default function SignupPage() {
         </div>
       </section>
 
-      <Footer />
     </div>
   );
 }

@@ -358,7 +358,7 @@ export function AILearningIllustration() {
         animate={{ opacity: 1 }}
         transition={{ delay: 1.5 }}
       >
-        Adaptive Learning Pipeline
+        Intelligence Pipeline
       </motion.text>
     </svg>
   );
