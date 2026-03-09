@@ -28,7 +28,7 @@ export function ValueDeliveryCTA() {
               transition={{ duration: 0.5 }}
             >
               <Timer className="h-3 w-3" />
-              60-Second Value Delivery
+              60-Second Setup
             </motion.div>
 
             <motion.h2
@@ -38,11 +38,7 @@ export function ValueDeliveryCTA() {
               viewport={{ once: true }}
               transition={{ duration: 0.5, delay: 0.1 }}
             >
-              Connect your tools and see your{" "}
-              <span className="text-black underline decoration-4 decoration-neutral-200 underline-offset-4">
-                complete business picture
-              </span>{" "}
-              in under a minute
+              Start seeing value in under a minute.
             </motion.h2>
 
             <motion.p
@@ -52,8 +48,7 @@ export function ValueDeliveryCTA() {
               viewport={{ once: true }}
               transition={{ duration: 0.5, delay: 0.2 }}
             >
-              No data migration. No training required. Your existing tools stay.
-              We become the thinking layer that connects them.
+              No migrations. No new software to learn. Your existing tools stay exactly where they are.
             </motion.p>
 
             {/* Steps */}
@@ -67,21 +62,18 @@ export function ValueDeliveryCTA() {
               {[
                 {
                   step: "1",
-                  text: "Sign in to your existing tools",
+                  text: "Connect your tools",
                   icon: Wifi,
-                  time: "15s",
                 },
                 {
                   step: "2",
-                  text: "Your workspace fills with insights instantly",
+                  text: "Your workspace fills with insights",
                   icon: Zap,
-                  time: "30s",
                 },
                 {
                   step: "3",
-                  text: "Start making better, faster decisions",
+                  text: "Start making better decisions",
                   icon: CheckCircle2,
-                  time: "15s",
                 },
               ].map((s, i) => (
                 <motion.div
@@ -100,9 +92,6 @@ export function ValueDeliveryCTA() {
                       {s.text}
                     </span>
                   </div>
-                  <span className="text-xs text-neutral-400 font-mono">
-                    ~{s.time}
-                  </span>
                 </motion.div>
               ))}
             </motion.div>
@@ -117,15 +106,15 @@ export function ValueDeliveryCTA() {
             >
               <Button
                 size="lg"
-                className="bg-black text-white hover:bg-neutral-800 border-0 h-12 px-8 text-base"
+                className="bg-emerald-600 text-white hover:bg-emerald-700 border-0 h-12 px-8 text-base rounded-full"
               >
-                Start Free — 60 Second Setup
+                Start Free Workspace
                 <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
               <Button
                 variant="outline"
                 size="lg"
-                className="h-12 px-8 text-base"
+                className="h-12 px-8 text-base rounded-full"
               >
                 Book a Demo
               </Button>

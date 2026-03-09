@@ -30,10 +30,10 @@ body,
   --card-foreground: #0f1a15;
   --popover: #ffffff;
   --popover-foreground: #0f1a15;
-  --primary: #059669;
+  --primary: #10b981; /* Brighter Emerald (was #059669) */
   --primary-foreground: #ffffff;
-  --secondary: #f0fdf7;
-  --secondary-foreground: #065f46;
+  --secondary: #d1fae5; /* Brighter secondary (was #f0fdf7) */
+  --secondary-foreground: #047857;
   --muted: #f1f5f3;
   --muted-foreground: #5f7268;
   --accent: #ecfdf5;
