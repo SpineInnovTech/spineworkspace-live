@@ -1,14 +1,21 @@
 /** Main domain for IntegrateWise */
 export const MAIN_DOMAIN = "https://integratewise.ai";
 
-/** App entry URLs — marketing CTAs (Sign in / Sign up). Same app: use relative paths. */
-const origin =
-  typeof window !== "undefined" ? window.location.origin : (import.meta.env?.VITE_APP_ORIGIN as string) || MAIN_DOMAIN;
-
-export const APP_ORIGIN = origin;
+/**
+ * App login — temporarily keep on same origin (no redirect to app.integratewise.ai).
+ * Sign in / Sign up use APP_ENTRY_URL = "/app". To re-enable app subdomain, set
+ * APP_LOGIN_URL to https://app.integratewise.ai and use for nav CTAs.
+ */
 export const APP_ENTRY_URL = "/app";
 export const APP_LOGIN_URL = "/app";
 export const APP_SIGNUP_URL = "/app?signup=1";
+
+/** Book Demo — Calendly scheduling */
+export const DEMO_CALENDLY_URL = "https://calendly.com/connect-integratewise/new-meeting";
+
+const origin =
+  typeof window !== "undefined" ? window.location.origin : (import.meta.env?.VITE_APP_ORIGIN as string) || MAIN_DOMAIN;
+export const APP_ORIGIN = origin;
 
 /** Use case IDs from landing → Domain IDs in app */
 export const USE_CASE_TO_DOMAIN: Record<string, string> = {
