@@ -23,7 +23,7 @@ export function SolutionReveal() {
           {/* Floating icon */}
           <Float delay={0} duration={4} y={10}>
             <motion.div
-              className="w-20 h-20 rounded-3xl bg-emerald-600 text-white flex items-center justify-center mx-auto mb-10 shadow-xl shadow-emerald-600/20"
+              className="w-20 h-20 rounded-3xl bg-emerald-500 text-white flex items-center justify-center mx-auto mb-10 shadow-xl shadow-emerald-500/20"
               animate={{ rotate: [0, 3, -3, 0] }}
               transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
             >
@@ -32,7 +32,7 @@ export function SolutionReveal() {
           </Float>
 
           <FadeIn className="flex justify-center">
-            <Badge variant="outline" className="mb-6 border-emerald-200 text-emerald-700 bg-emerald-50">
+            <Badge variant="outline" className="mb-6 border-emerald-200 text-emerald-600 bg-emerald-50">
               Not Another App
             </Badge>
           </FadeIn>
@@ -43,28 +43,32 @@ export function SolutionReveal() {
             animate={isInView ? { opacity: 1, y: 0 } : {}}
             transition={{ delay: 0.15, duration: 0.8 }}
           >
-            We Didn't Build Another Tool.
-            <br className="hidden sm:block" />
-            <span className="italic font-serif text-emerald-600 font-normal">We Built the Missing Piece.</span>
+            One workspace connecting everything.
           </motion.h2>
 
-          <motion.p
+          <motion.div
             className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto mb-10 leading-relaxed"
             initial={{ opacity: 0, y: 20 }}
             animate={isInView ? { opacity: 1, y: 0 } : {}}
             transition={{ delay: 0.3 }}
           >
-            IntegrateWise sits quietly between your existing tools. It reads what each one knows.
-            It connects the dots they can't. So when you open your screen — everything your
-            business knows is already there. Waiting for you.
-          </motion.p>
+            <p className="mb-4">
+              IntegrateWise sits between your tools and connects what they know.
+            </p>
+            <p className="mb-4 font-medium text-[#0f1a15]">
+              CRM. Finance. Conversations. Product data. Support tickets.
+            </p>
+            <p>
+              Everything flows into one shared understanding of your business. Instead of searching across apps, your workspace shows the full picture instantly.
+            </p>
+          </motion.div>
 
           {/* Value pills — floating */}
           <div className="flex flex-wrap items-center justify-center gap-3 mb-14 max-w-3xl mx-auto">
-            {["Nothing to migrate", "Nothing new to learn", "Connects in 30 minutes", "Works on your phone", "200+ tools supported"].map((point, i) => (
+            {["Salesforce", "Tally", "WhatsApp", "Slack", "Shopify", "Jira", "200+ more"].map((point, i) => (
               <Float key={point} delay={i * 0.3} duration={5 + i * 0.4} y={4}>
                 <motion.span
-                  className="text-sm px-5 py-2.5 rounded-full bg-white border border-gray-200 text-muted-foreground hover:text-emerald-700 hover:border-emerald-200 hover:bg-emerald-50 transition-colors shadow-sm cursor-default inline-block"
+                  className="text-sm px-5 py-2.5 rounded-full bg-white border border-gray-200 text-muted-foreground hover:text-emerald-600 hover:border-emerald-200 hover:bg-emerald-50 transition-colors shadow-sm cursor-default inline-block font-medium"
                   initial={{ opacity: 0, y: 10 }}
                   animate={isInView ? { opacity: 1, y: 0 } : {}}
                   transition={{ delay: 0.5 + i * 0.08 }}
@@ -78,7 +82,7 @@ export function SolutionReveal() {
           {/* CTA */}
           <FadeIn delay={0.6} className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.97 }}>
-              <Button size="lg" className="rounded-full px-8 shadow-lg bg-emerald-600 hover:bg-emerald-700 h-12 text-base">
+              <Button size="lg" className="rounded-full px-8 shadow-lg bg-emerald-500 hover:bg-emerald-600 h-12 text-base">
                 See It In Action — Free
                 <ArrowRight className="ml-2 h-5 w-5" />
               </Button>

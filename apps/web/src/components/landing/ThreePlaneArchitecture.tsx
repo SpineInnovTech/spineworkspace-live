@@ -109,8 +109,8 @@ const ingestionPlanes = [
     items: ["Emails", "Documents", "Meeting Notes", "Voice Calls", "Chat Messages"],
   },
   {
-    title: "Learned Knowledge",
-    sub: "(AI Memory)",
+    title: "AI Memory",
+    sub: "(Learned)",
     items: ["Past Decisions", "Learned Patterns", "Generated Insights", "Smart Rules"],
   },
 ];
@@ -468,7 +468,7 @@ export function ThreePlaneArchitecture() {
                   className="px-4 py-3 text-[11px] uppercase tracking-wider border-l border-neutral-700"
                   style={{ fontWeight: 700 }}
                 >
-                  IntegrateWise OS
+                  IntegrateWise Workspace
                 </div>
               </div>
               {comparisonRows.map((row, i) => (

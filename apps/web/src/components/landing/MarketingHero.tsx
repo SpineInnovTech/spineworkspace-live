@@ -23,11 +23,10 @@ export function MarketingHero() {
   const isInView = useInView(ref, { once: true, amount: 0.2 });
 
   return (
-    <section ref={ref} className="relative pt-24 pb-20 lg:pt-40 lg:pb-32 overflow-hidden bg-white">
+    <section ref={ref} className="relative pt-24 pb-20 lg:pt-32 lg:pb-40 overflow-hidden bg-gradient-to-b from-[#F0FDF6] via-[#F4FCF8] to-white">
       {/* Decorative background gradients */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-emerald-50 rounded-full blur-3xl opacity-50 transform translate-x-1/3 -translate-y-1/3" />
-        <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-emerald-50 rounded-full blur-3xl opacity-50 transform -translate-x-1/3 translate-y-1/3" />
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-[600px] bg-gradient-radial from-[#E6FBF1] to-transparent opacity-70" />
       </div>
 
       <div className="container mx-auto px-4 relative z-10">
@@ -35,77 +34,40 @@ export function MarketingHero() {
           {/* Small floating badge */}
           <Float delay={0} duration={5} y={6}>
             <FadeIn className="mb-8 flex justify-center">
-              <Badge variant="secondary" className="text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-4 py-1.5 text-sm">
-                <Unplug className="h-4 w-4 mr-2 inline" />
-                The Disconnection Era
+              <Badge variant="outline" className="text-[#0E9F6E] bg-white hover:bg-emerald-50 border-emerald-200 px-4 py-1.5 text-sm font-medium rounded-full shadow-sm">
+                <span className="text-[#0E9F6E] mr-2 text-base leading-none">✨</span>
+                Introducing IntegrateWise
               </Badge>
             </FadeIn>
           </Float>
 
           {/* BIG elegant headline */}
           <motion.h1
-            className="text-4xl md:text-5xl lg:text-[4rem] font-bold tracking-tight mb-6 leading-[1.12] text-foreground"
+            className="text-5xl md:text-6xl lg:text-[5.5rem] font-bold tracking-tight mb-8 leading-[1.05]"
             initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.9, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
           >
-            Your Tools Don't Talk
-            <br className="hidden sm:block" />
-            to Each Other.
-            <br className="hidden sm:block" />
-            <span className="text-muted-foreground/70">You Do. All Day.</span>
+            <span className="text-[#0f1a15]">A workspace where all your</span>
+            <br />
+            <span className="text-[#0f1a15]">business tools </span>
+            <span className="text-[#0EA775]">finally work together.</span>
           </motion.h1>
 
-          <FadeIn delay={0.3} className="max-w-2xl mx-auto mb-14">
-            <p className="text-lg md:text-xl text-muted-foreground leading-relaxed">
-              Two phones. Three chat apps. Four storage drives. Five AI tools.
-              Fifteen browser tabs. Zero connected outcome. Sound familiar?
+          <FadeIn delay={0.3} className="max-w-3xl mx-auto mb-12">
+            <p className="text-lg md:text-xl text-gray-500 leading-relaxed font-medium">
+              IntegrateWise connects your CRM, finance, conversations, and operations into one intelligent workspace that shows what matters and suggests the next best action—always waiting for your approval.
             </p>
           </FadeIn>
 
-          {/* Stat cards — floating gently */}
-          <motion.div
-            className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-3xl mx-auto mb-16"
-            initial={{ opacity: 0 }}
-            animate={isInView ? { opacity: 1 } : {}}
-            transition={{ delay: 0.5 }}
-          >
-            {[
-              { number: "15+", label: "Tools per person daily", icon: Unplug, d: 0 },
-              { number: "4hrs", label: "Lost to context-switching", icon: RefreshCw, d: 0.8 },
-              { number: "73%", label: "Of data sits disconnected", icon: AlertTriangle, d: 1.6 },
-              { number: "$0", label: "Connected outcome", icon: Target, d: 2.4 },
-            ].map((stat, i) => (
-              <Float key={stat.label} delay={stat.d} duration={5 + i * 0.5} y={8}>
-                <motion.div
-                  className="px-4 py-6 rounded-2xl bg-white border border-gray-100 shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:shadow-[0_8px_30px_rgb(0,0,0,0.08)] transition-shadow group cursor-default"
-                  initial={{ opacity: 0, y: 30 }}
-                  animate={isInView ? { opacity: 1, y: 0 } : {}}
-                  transition={{ delay: 0.6 + i * 0.1 }}
-                  whileHover={{ y: -3 }}
-                >
-                  <stat.icon className="h-5 w-5 mx-auto mb-3 text-emerald-500/50 group-hover:text-emerald-600 transition-colors" />
-                  <p className="text-3xl font-bold tracking-tight text-foreground mb-1">{stat.number}</p>
-                  <p className="text-[12px] font-medium text-muted-foreground">{stat.label}</p>
-                </motion.div>
-              </Float>
-            ))}
-          </motion.div>
-
-          {/* The diagnosis — simple, elegant */}
-          <FadeIn delay={0.7} className="flex justify-center">
-            <motion.div
-              className="inline-flex items-center gap-3 px-6 py-3 rounded-full bg-gray-50 border border-gray-200 text-muted-foreground font-medium text-sm shadow-sm"
-              animate={{ scale: [1, 1.02, 1] }}
-              transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-            >
-              <motion.div
-                className="w-2.5 h-2.5 rounded-full bg-red-500"
-                animate={{ scale: [1, 1.4, 1], opacity: [1, 0.5, 1] }}
-                transition={{ duration: 1.5, repeat: Infinity }}
-              />
-              The tools are not broken. The connections between them are.
-            </motion.div>
+          {/* CTA Buttons */}
+          <FadeIn delay={0.5} className="flex flex-col sm:flex-row items-center justify-center gap-4">
+            <a href="/app" className="w-full sm:w-auto inline-flex items-center justify-center px-8 py-4 rounded-full bg-[#111827] hover:bg-black text-white font-bold text-lg transition-all shadow-xl hover:shadow-2xl hover:-translate-y-0.5">
+              Start Free Workspace <span className="ml-2 font-normal">→</span>
+            </a>
+            <a href="#spine" className="w-full sm:w-auto inline-flex items-center justify-center px-8 py-4 rounded-full bg-white border border-gray-200 hover:border-[#0EA775]/30 hover:bg-[#0EA775]/5 text-[#111827] font-bold text-lg transition-all shadow-sm hover:shadow-md hover:-translate-y-0.5">
+              See How It Works
+            </a>
           </FadeIn>
         </div>
       </div>

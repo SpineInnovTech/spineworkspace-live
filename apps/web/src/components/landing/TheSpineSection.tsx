@@ -6,10 +6,10 @@ export function TheSpineSection() {
       <div className="container mx-auto px-6 max-w-5xl">
         <div className="text-center mb-16">
           <h2 className="text-4xl md:text-5xl font-bold text-foreground mb-6">
-            What Is <span className="text-emerald-600">The Spine</span>?
+            Your tools <span className="text-emerald-500">don't talk to each other</span>.
           </h2>
           <p className="text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto">
-            <span className="font-bold text-foreground">The Spine is intelligent plumbing</span> that connects all your business systems—CRM, Tally, WhatsApp, machines, emails, bots, product usage, and historical data—into one living nervous system.
+            <span className="font-bold text-foreground">The result?</span> You become the system connecting your own software.
           </p>
         </div>
 
@@ -17,17 +17,16 @@ export function TheSpineSection() {
           {/* Without Spine */}
           <div className="bg-white border-2 border-red-100 rounded-2xl p-8 relative shadow-sm">
             <div className="absolute -top-3 left-6 bg-red-500 text-white text-xs font-bold px-3 py-1 rounded-full">
-              WITHOUT SPINE
+              TODAY
             </div>
             <h3 className="text-xl font-bold text-red-900 mb-6">Disconnected Chaos</h3>
             <ul className="space-y-4">
               {[
-                "Tally doesn't talk to WhatsApp",
-                "CRM doesn't know what Sales said",
-                "Machines break, but accounting doesn't see it",
-                "Email orders stuck, inventory blind",
-                "Historical patterns lost",
-                "You are the human cable",
+                "CRM says one thing",
+                "Finance shows another number",
+                "Sales conversations live in WhatsApp",
+                "Operations has its own spreadsheets",
+                "You manually connect everything"
               ].map((item, i) => (
                 <li key={i} className="flex items-start gap-3 text-muted-foreground">
                   <div className="mt-1 bg-red-100 p-1 rounded-full shrink-0">
@@ -42,17 +41,16 @@ export function TheSpineSection() {
           {/* With Spine */}
           <div className="bg-slate-900 border-2 border-emerald-500 rounded-2xl p-8 relative shadow-xl">
             <div className="absolute -top-3 left-6 bg-emerald-500 text-slate-900 text-xs font-bold px-3 py-1 rounded-full">
-              WITH SPINE
+              WITH INTEGRATEWISE
             </div>
             <h3 className="text-xl font-bold text-emerald-400 mb-6">Connected Intelligence</h3>
             <ul className="space-y-4">
               {[
-                "Tally ↔ WhatsApp ↔ CRM synchronized",
+                "Your systems stay in sync automatically",
                 "Sales conversations auto-update billing",
                 "Machine health flows to dispatch alerts",
                 "Email orders trigger inventory checks",
-                "Historical patterns predict future",
-                "System is the cable",
+                "One workspace connecting everything"
               ].map((item, i) => (
                 <li key={i} className="flex items-start gap-3 text-slate-300">
                   <div className="mt-1 bg-emerald-500 p-1 rounded-full shrink-0">
@@ -67,7 +65,7 @@ export function TheSpineSection() {
 
         <div className="bg-gray-50 border border-gray-200 rounded-3xl p-8 md:p-12 text-center">
           <h3 className="text-3xl font-bold text-foreground mb-4">
-            One Spine. <span className="text-emerald-600">Many Windows.</span>
+            One Spine. <span className="text-emerald-500">Many Windows.</span>
           </h3>
           <p className="text-muted-foreground text-lg mb-8 max-w-2xl mx-auto">
             The same raw data shape-shifts instantly depending on who is looking at it.
@@ -75,7 +73,7 @@ export function TheSpineSection() {
           
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
             <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm flex flex-col items-center">
-              <div className="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-xl flex items-center justify-center font-bold text-xl mb-4">Rev</div>
+              <div className="w-12 h-12 bg-emerald-100 text-emerald-500 rounded-xl flex items-center justify-center font-bold text-xl mb-4">Sales</div>
               <p className="font-medium text-foreground">Sees Activity & Pipeline</p>
             </div>
             <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm flex flex-col items-center">
@@ -83,7 +81,7 @@ export function TheSpineSection() {
               <p className="font-medium text-foreground">Sees Compliance & Money</p>
             </div>
             <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm flex flex-col items-center">
-              <div className="w-12 h-12 bg-purple-100 text-purple-600 rounded-xl flex items-center justify-center font-bold text-xl mb-4">CSM</div>
+              <div className="w-12 h-12 bg-purple-100 text-purple-600 rounded-xl flex items-center justify-center font-bold text-xl mb-4">CS</div>
               <p className="font-medium text-foreground">Sees Health & Risk</p>
             </div>
           </div>
