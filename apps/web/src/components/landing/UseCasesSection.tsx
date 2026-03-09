@@ -124,12 +124,12 @@ export function UseCasesSection() {
       <div className="container mx-auto px-4 max-w-6xl">
         {/* Header */}
         <div className="text-center mb-16">
-          <p className="text-emerald-600 text-sm font-semibold tracking-wide uppercase mb-4">
+          <p className="text-emerald-500 text-sm font-semibold tracking-wide uppercase mb-4">
             Use Cases
           </p>
           <h2 className="text-4xl md:text-5xl font-bold tracking-tight text-foreground mb-6">
             One platform.<br />
-            <span className="text-emerald-600">Every department.</span>
+            <span className="text-emerald-500">Every department.</span>
           </h2>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
             IntegrateWise adapts to how each team works — same data spine, different views, tailored intelligence.
@@ -144,8 +144,8 @@ export function UseCasesSection() {
               onClick={() => setActiveTab(tab.id)}
               className={`px-4 py-2.5 rounded-xl text-sm font-medium transition-all ${
                 activeTab === tab.id
-                  ? "bg-emerald-600 text-white shadow-lg shadow-emerald-600/20"
-                  : "bg-white border border-border text-muted-foreground hover:border-emerald-600/50 hover:text-foreground"
+                  ? "bg-emerald-500 text-white shadow-lg shadow-emerald-500/20"
+                  : "bg-white border border-border text-muted-foreground hover:border-emerald-500/50 hover:text-foreground"
               }`}
             >
               {tab.label}
@@ -168,7 +168,7 @@ export function UseCasesSection() {
               <div>
                 <div className="flex items-center gap-3 mb-6">
                   <div className="h-10 w-10 bg-emerald-100 rounded-xl flex items-center justify-center">
-                    <div className="h-5 w-5 rounded-full border-2 border-emerald-600" />
+                    <div className="h-5 w-5 rounded-full border-2 border-emerald-500" />
                   </div>
                   <h3 className="text-2xl font-bold text-foreground">{currentData.title}</h3>
                 </div>
@@ -180,7 +180,7 @@ export function UseCasesSection() {
                 <div className="grid grid-cols-3 gap-4 mb-8">
                   {currentData.stats.map((stat, i) => (
                     <div key={i} className="bg-white rounded-xl p-4 border border-emerald-100 shadow-sm">
-                      <div className="text-2xl font-bold text-emerald-600 mb-1">{stat.value}</div>
+                      <div className="text-2xl font-bold text-emerald-500 mb-1">{stat.value}</div>
                       <div className="text-xs text-muted-foreground">{stat.label}</div>
                     </div>
                   ))}
@@ -189,13 +189,13 @@ export function UseCasesSection() {
                 <ul className="space-y-3 mb-8">
                   {currentData.bullets.map((bullet, i) => (
                     <li key={i} className="flex items-center gap-3 text-sm font-medium text-foreground">
-                      <CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0" />
+                      <CheckCircle2 className="h-5 w-5 text-emerald-500 shrink-0" />
                       {bullet}
                     </li>
                   ))}
                 </ul>
 
-                <Button className="bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl px-6 h-12">
+                <Button className="bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl px-6 h-12">
                   Get started
                   <ArrowRight className="ml-2 h-4 w-4" />
                 </Button>
@@ -209,7 +209,7 @@ export function UseCasesSection() {
                   className="absolute inset-0 w-full h-full object-cover"
                 />
                 {/* Overlay gradient to match design feel */}
-                <div className="absolute inset-0 bg-gradient-to-tr from-emerald-600/20 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-tr from-emerald-500/20 to-transparent" />
               </div>
             </motion.div>
           </AnimatePresence>

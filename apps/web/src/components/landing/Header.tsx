@@ -8,10 +8,10 @@ import { Logo } from "./Logo";
 const navLinks = [
   { to: "/platform", label: "Platform" },
   { to: "/who-its-for", label: "Who It's For" },
-  { to: "/pricing", label: "Pricing" },
   { to: "/integrations", label: "Integrations" },
+  { to: "/pricing", label: "Pricing" },
   { to: "/security", label: "Security" },
-  { to: "/story", label: "Story" },
+  { to: "/story", label: "Our Story" },
 ];
 
 export function Header() {
@@ -41,13 +41,16 @@ export function Header() {
       <div className="container mx-auto flex h-16 items-center justify-between px-4">
         <Link to="/" className="flex items-center gap-2 shrink-0">
           <motion.div
-            className="flex items-center gap-2"
+            className="flex items-center gap-2.5"
             whileHover={{ scale: 1.03 }}
             transition={{ type: "spring", stiffness: 300, damping: 20 }}
           >
-            <Logo className="h-7 sm:h-8 w-auto text-foreground" />
-            <span className="text-foreground tracking-tight text-lg hidden sm:inline">
-              Integrate<span className="opacity-40">Wise</span>
+            <Logo className="h-8 w-auto text-[#0EA775]" />
+            <span className="text-[#111827] font-bold tracking-tight text-xl hidden sm:inline">
+              IntegrateWise
+            </span>
+            <span className="text-gray-400 text-sm font-medium hidden xl:inline ml-2 border-l border-gray-200 pl-3">
+              The Cognitive Workspace that connects all your business tools.
             </span>
           </motion.div>
         </Link>
@@ -75,16 +78,16 @@ export function Header() {
         </nav>
 
         <div className="flex items-center space-x-3">
-          <Button variant="ghost" className="hidden md:inline-flex text-sm">
-            Sign In
+          <Button variant="ghost" className="hidden md:inline-flex text-sm font-semibold text-[#111827]">
+            Log in
           </Button>
           <motion.div
             whileHover={{ scale: 1.03 }}
             whileTap={{ scale: 0.97 }}
             transition={{ type: "spring", stiffness: 400, damping: 20 }}
           >
-            <Button size="sm" className="rounded-full px-5">
-              Start Free
+            <Button size="sm" className="rounded-full px-5 bg-[#0EA775] hover:bg-[#0EA775]/90 text-white font-semibold">
+              Get started
               <ArrowRight className="ml-1 h-3 w-3" />
             </Button>
           </motion.div>

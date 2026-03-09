@@ -13,12 +13,12 @@ import {
 const verticalDetails = [
   { icon: Stethoscope, label: "Healthcare", result: "20 min saved per patient", before: "Patient history in 3 systems.", after: "One screen. Full history. Pharmacy sees prescriptions in real time." },
   { icon: Briefcase, label: "IT Services", result: "4.2 hrs saved daily", before: "Jira, Slack, Toggl, invoicing — all disconnected.", after: "Code commits map to invoices automatically." },
-  { icon: Factory, label: "Manufacturing", result: "Zero relay calls", before: "Supervisor, godown, trader — everyone calling everyone.", after: "Live production tracking. Auto-alerts for stock and dispatch." },
+  { icon: Factory, label: "Manufacturing", result: "Prevented 12 delays/mo", before: "Supervisor, godown, trader — everyone calling everyone.", after: "Live production tracking. Auto-alerts for stock and dispatch." },
   { icon: Home, label: "Real Estate", result: "3x faster response", before: "30 listings, 50 leads in Excel, site visits in chat.", after: "Caller ID triggers full client file. Instant context." },
   { icon: Scale, label: "Professional Services", result: "60% faster close", before: "3 days collating client data before analysis.", after: "Auto-reconciliation. Flagged mismatches. Drafted replies." },
-  { icon: GraduationCap, label: "Education", result: "30 sec parent response", before: "Attendance in one app, grades in another.", after: "Complete student view. Auto-parent updates." },
+  { icon: GraduationCap, label: "Education", result: "100% visibility", before: "Attendance in one app, grades in another.", after: "Complete student view. Auto-parent updates." },
   { icon: Car, label: "Auto Dealership", result: "2x retention", before: "Service reminders, follow-ups — all separate.", after: "Unified customer lifecycle. Predictive service alerts." },
-  { icon: ShoppingBag, label: "Retail", result: "Zero stockouts", before: "5 locations, each with own billing and stock.", after: "Cross-location inventory. Unified credit." },
+  { icon: ShoppingBag, label: "Retail", result: "99.9% inventory accuracy", before: "5 locations, each with own billing and stock.", after: "Cross-location inventory. Unified credit." },
 ];
 
 export function IndustryBenefits() {
@@ -35,7 +35,7 @@ export function IndustryBenefits() {
           <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight mb-4">
             The Chaos Is the Same Everywhere.
             <br className="hidden md:block" />
-            <span className="text-emerald-600 font-serif italic font-normal">The Healing Adapts to You.</span>
+            <span className="text-emerald-500 font-serif italic font-normal">The Healing Adapts to You.</span>
           </h2>
         </FadeIn>
 
@@ -50,13 +50,13 @@ export function IndustryBenefits() {
                 whileHover={{ y: -3 }}
               >
                 <div className="flex items-start gap-5">
-                  <div className="w-12 h-12 rounded-xl bg-gray-50 flex items-center justify-center shrink-0 group-hover:bg-emerald-600 group-hover:text-white transition-colors duration-300 text-gray-500">
+                  <div className="w-12 h-12 rounded-xl bg-gray-50 flex items-center justify-center shrink-0 group-hover:bg-emerald-500 group-hover:text-white transition-colors duration-300 text-gray-500">
                     <v.icon className="h-6 w-6" />
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between mb-3">
                       <h3 className="text-base font-bold text-foreground">{v.label}</h3>
-                      <span className="text-[11px] font-medium text-emerald-700 bg-emerald-50 border border-emerald-100 px-2.5 py-1 rounded-full shrink-0 ml-2">
+                      <span className="text-[11px] font-medium text-emerald-600 bg-emerald-50 border border-emerald-100 px-2.5 py-1 rounded-full shrink-0 ml-2">
                         {v.result}
                       </span>
                     </div>
@@ -66,7 +66,7 @@ export function IndustryBenefits() {
                         {v.before}
                       </p>
                       <p className="text-sm text-foreground font-medium leading-relaxed">
-                        <span className="text-emerald-600 font-bold text-xs uppercase tracking-wider mr-2">After:</span>
+                        <span className="text-emerald-500 font-bold text-xs uppercase tracking-wider mr-2">After:</span>
                         {v.after}
                       </p>
                     </div>

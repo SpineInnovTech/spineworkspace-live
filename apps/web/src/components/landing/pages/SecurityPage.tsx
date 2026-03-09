@@ -64,19 +64,10 @@ export function SecurityPage() {
   return (
     <>
       {/* Hero */}
-      <section className="py-20 lg:py-28 relative overflow-hidden">
+      <section className="py-20 lg:py-28 relative overflow-hidden bg-gradient-to-b from-[#F0FDF6] via-[#F4FCF8] to-white">
         {/* Animated shield pulse */}
         <div className="absolute inset-0 pointer-events-none flex items-center justify-center">
-          <motion.div
-            className="w-[500px] h-[500px] rounded-full border border-foreground/[0.03]"
-            animate={{ scale: [1, 1.05, 1], opacity: [0.3, 0.5, 0.3] }}
-            transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-          />
-          <motion.div
-            className="absolute w-[350px] h-[350px] rounded-full border border-foreground/[0.04]"
-            animate={{ scale: [1.05, 1, 1.05], opacity: [0.4, 0.6, 0.4] }}
-            transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-          />
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-[600px] bg-gradient-radial from-[#E6FBF1] to-transparent opacity-70" />
         </div>
         <div className="container mx-auto px-4 text-center relative z-10">
           <motion.div
@@ -84,21 +75,21 @@ export function SecurityPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
           >
-            <Badge variant="secondary" className="mb-4">
-              <Shield className="h-3 w-3 mr-1 inline" />
+            <Badge variant="outline" className="text-[#0EA775] bg-white hover:bg-emerald-50 border-emerald-200 px-4 py-1.5 text-sm font-medium rounded-full shadow-sm mb-6">
+              <Shield className="h-4 w-4 mr-2 inline text-[#0EA775]" />
               Security & Governance
             </Badge>
           </motion.div>
           <motion.h1
-            className="text-4xl md:text-5xl tracking-tight mb-4"
+            className="text-4xl md:text-6xl font-bold tracking-tight mb-6 text-[#0f1a15]"
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
           >
-            Bank-Grade Security. Zero Vendor Lock-In.
+            Bank-Grade Security. <span className="text-[#0EA775]">Zero Vendor Lock-In.</span>
           </motion.h1>
           <motion.p
-            className="max-w-3xl mx-auto text-muted-foreground mb-8"
+            className="max-w-3xl mx-auto text-gray-500 text-lg md:text-xl font-medium mb-8"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.2 }}

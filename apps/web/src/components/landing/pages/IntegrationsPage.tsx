@@ -173,28 +173,33 @@ export function IntegrationsPage() {
   return (
     <>
       {/* Hero */}
-      <section className="py-20 lg:py-28">
-        <div className="container mx-auto px-4 text-center">
+      <section className="py-20 lg:py-28 relative overflow-hidden bg-gradient-to-b from-[#F0FDF6] via-[#F4FCF8] to-white">
+        {/* Animated background elements */}
+        <div className="absolute inset-0 pointer-events-none">
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-[600px] bg-gradient-radial from-[#E6FBF1] to-transparent opacity-70" />
+        </div>
+
+        <div className="container mx-auto px-4 text-center relative z-10">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
           >
-            <Badge variant="secondary" className="mb-4">
-              <Link2 className="h-3 w-3 mr-1 inline" />
-              Integrations
+            <Badge variant="outline" className="text-[#0EA775] bg-white hover:bg-emerald-50 border-emerald-200 px-4 py-1.5 text-sm font-medium rounded-full shadow-sm mb-6">
+              <span className="text-[#0EA775] mr-2 text-base leading-none">✨</span>
+              Integrations Hub
             </Badge>
           </motion.div>
           <motion.h1
-            className="text-4xl md:text-5xl tracking-tight mb-4"
+            className="text-4xl md:text-6xl font-bold tracking-tight mb-6 text-[#0f1a15]"
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
           >
-            One Login. Every Tool Connected.
+            One Login. <span className="text-[#0EA775]">Every Tool Connected.</span>
           </motion.h1>
           <motion.p
-            className="max-w-3xl mx-auto text-muted-foreground mb-12"
+            className="max-w-2xl mx-auto text-gray-500 text-lg md:text-xl font-medium mb-10"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.2 }}
@@ -419,28 +424,24 @@ export function IntegrationsPage() {
       </section>
 
       {/* CTA */}
-      <section className="py-24 bg-primary text-primary-foreground">
+      <section className="py-24 bg-[#0EA775] text-white">
         <div className="container mx-auto px-4 text-center">
           <FadeIn>
-            <h2 className="text-3xl tracking-tight mb-4">
+            <h2 className="text-4xl md:text-5xl font-bold tracking-tight mb-6">
               Don't see your tool? We're adding more every week.
             </h2>
-            <p className="text-primary-foreground/70 mb-8 max-w-xl mx-auto">
+            <p className="text-emerald-50 text-lg md:text-xl mb-10 max-w-2xl mx-auto font-medium">
               Plus, the Custom API connector lets you bring any internal system
               into the workspace. Your developer writes once, integrates forever.
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-              <Button size="lg" variant="secondary">
+              <a href="/app" className="inline-flex items-center justify-center px-8 py-4 rounded-full bg-[#111827] hover:bg-black text-white font-bold text-lg transition-all shadow-xl hover:-translate-y-0.5 w-full sm:w-auto">
                 Start Free Today
-                <ArrowRight className="ml-2 h-4 w-4" />
-              </Button>
-              <Button
-                size="lg"
-                variant="outline"
-                className="border-primary-foreground/20 text-primary-foreground hover:bg-primary-foreground/10"
-              >
+                <ArrowRight className="ml-2 h-5 w-5" />
+              </a>
+              <a href="#" className="inline-flex items-center justify-center px-8 py-4 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold text-lg transition-all w-full sm:w-auto">
                 Request an Integration
-              </Button>
+              </a>
             </div>
           </FadeIn>
         </div>
