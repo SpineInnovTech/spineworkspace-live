@@ -30,11 +30,11 @@ const BASE_URL = 'https://api.webflow.com/v2'
 
 // App URLs for CTAs
 const APP_URLS = {
-  signUp: 'https://app.integratewise.ai/auth/sign-up',
-  signIn: 'https://app.integratewise.ai/auth/login',
-  dashboard: 'https://app.integratewise.ai/dashboard',
-  contactSales: 'https://app.integratewise.ai/contact-sales',
-  demo: 'https://calendly.com/integratewise/demo', // Or your booking link
+  signUp: 'https://integratewise.ai/app?signup=1',
+  signIn: 'https://integratewise.ai/app',
+  dashboard: 'https://integratewise.ai/app',
+  contactSales: 'https://integratewise.ai/contact',
+  demo: 'https://calendly.com/integratewise/demo',
 }
 
 // Recommended URL structure

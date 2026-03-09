@@ -8,8 +8,7 @@ Universal Cognitive Operating System — Normalize once. Render anywhere.
 
 | Service | URL | Platform |
 |---------|-----|----------|
-| Marketing Site | https://integratewise.co | Cloudflare Pages |
-| Web App | https://app.integratewise.ai | Cloudflare Pages |
+| Website + App | https://integratewise.ai | Cloudflare Pages |
 | API Gateway | https://gateway.integratewise.ai | Cloudflare Workers |
 
 ## Monorepo Structure
@@ -17,8 +16,7 @@ Universal Cognitive Operating System — Normalize once. Render anywhere.
 ```
 integratewise/
 ├── apps/
-│   ├── web/                 # Vite + React 18 SPA (main frontend)
-│   └── marketing/           # Landing page (Vite + React 18 + Tailwind v4)
+│   └── web/                 # Vite + React SPA (landing + workspace, single domain: integratewise.ai)
 ├── services/                # 6 Consolidated Cloudflare Workers
 │   ├── gateway/             # ① Gateway (+ admin + billing + tenants)
 │   ├── connector/           # ② Connector (loader + mcp-connector + store)
@@ -65,7 +63,7 @@ integratewise/
 
 ## API Route Map
 
-All routes go through Gateway → downstream Worker via Service Bindings:
+All routes go through Gateway → downstream Worker via Service Bindings (6 bindings: CONNECTOR, PIPELINE, INTELLIGENCE, KNOWLEDGE, BFF, L2):
 
 | Route | Worker |
 |-------|--------|
@@ -76,6 +74,7 @@ All routes go through Gateway → downstream Worker via Service Bindings:
 | `/api/v1/brainstorm` | integratewise-intelligence |
 | `/api/v1/knowledge/*` | integratewise-knowledge |
 | `/api/v1/workspace/*` | integratewise-bff |
+| `/api/v1/l2/*` | integratewise-l2 |
 | `/stream/*` | integratewise-bff |
 | `/admin/*` | internal (gateway) |
 | `/webhooks/*` | integratewise-connector |
@@ -85,8 +84,7 @@ All routes go through Gateway → downstream Worker via Service Bindings:
 
 IntegrateWise is a context-aware operating system that connects your tools, AI, data, documents, and memory into a single **Spine** — then reasons over it with governed AI. Not another integration tool. Not another AI wrapper. The **Context Layer**.
 
-- **Live Landing:** https://integratewise.ai
-- **App (Workspace):** https://app.integratewise.ai
+- **Live:** https://integratewise.ai
 - **MCP Server:** https://n8n.integratewise.online/mcp
 - **Architecture:** v3.7 (27 sections, LOCKED)
 
@@ -118,7 +116,7 @@ The landing page is a **public, pre-entry marketing surface**. It has no auth, n
 
 **14 Sections:** Navigation → Hero ("Stop being the cable between your own tools") → Problem ($4.2T Disconnection Tax) → Solution (Connect categories, not just apps) → Flows (Structured / Unstructured / AI Sessions) → Adaptive Schema (Manufacturing, Healthcare, Retail, Marine, Freelance) → Spaces → Hydration (B0–B7) → Governance (Think → Govern → Act → Audit) → Pricing (Free / ₹2,999 / Enterprise) → Use Cases (Loom, Fishery, SaaS, Auto, Freelancer) → Competitive (vs Zapier/Make, vs ERP) → Closing CTA → Footer.
 
-**CTA Wiring:** All "Get Started Free" buttons → `https://app.integratewise.ai/auth/*` (L0 Entry).
+**CTA Wiring:** All "Get Started Free" buttons → `/app` (L0 Entry). Single domain: `integratewise.ai`.
 
 ---
 
@@ -128,7 +126,7 @@ L0 is the **identity boundary** where a visitor becomes an individual user.
 
 **Flow:**
 
-1. Landing CTA → `/auth/signup` or `/auth/signin` at `app.integratewise.ai`.
+1. Landing CTA → `/app` or `/app?signup=1` on `integratewise.ai`.
 2. Supabase Auth handles Google SSO / GitHub SSO / Email-password.
 3. JWT issued (held in memory on the SPA — not localStorage).
 4. `user_id` created in `auth.users`.

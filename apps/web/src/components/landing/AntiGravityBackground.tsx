@@ -2,40 +2,35 @@ import { useRef, useEffect, useCallback } from "react";
 
 /* ═══════════════════════════════════════════════════════════════════════
    ANTI-GRAVITY CONFETTI CANVAS
-   Inspired by Google Antigravity download page — colorful DASHES and
-   small lines floating UPWARD on a clean white background.
-   Light, playful, airy. Viewport-only rendering for performance.
+   Inspired by Google Antigravity — colorful dots/confetti floating UPWARD
+   on a clean white/transparent background. Light, playful, airy.
    ═══════════════════════════════════════════════════════════════════════ */
 
 interface Particle {
   x: number;
   y: number;
-  length: number;
-  width: number;
+  size: number;
   speedY: number;
   speedX: number;
   opacity: number;
   color: string;
   rotation: number;
   rotSpeed: number;
-  shape: "dash" | "dot" | "line";
+  shape: "circle" | "square" | "diamond";
 }
 
-// Google Antigravity palette — blues, purples, pinks, with a few warm accents
 const COLORS = [
-  "#4285f4", // Google blue
-  "#5e6ad2", // indigo-purple
+  "#4f46e5", // indigo
   "#7c3aed", // violet
-  "#a855f7", // purple
-  "#6366f1", // indigo
-  "#3b82f6", // blue
+  "#2563eb", // blue
   "#db2777", // pink
+  "#0891b2", // cyan
+  "#d97706", // amber
+  "#059669", // emerald
   "#e11d48", // rose
-  "#0891b2", // cyan (rare)
-  "#059669", // emerald (rare)
 ];
 
-const PARTICLE_COUNT = 55;
+const PARTICLE_COUNT = 50;
 
 export function AntiGravityBackground() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -46,19 +41,17 @@ export function AntiGravityBackground() {
   const initParticles = useCallback((w: number, h: number) => {
     const particles: Particle[] = [];
     for (let i = 0; i < PARTICLE_COUNT; i++) {
-      const shape = Math.random() < 0.65 ? "dash" : Math.random() < 0.7 ? "line" : "dot";
       particles.push({
         x: Math.random() * w,
         y: Math.random() * h,
-        length: shape === "dot" ? 0 : Math.random() * 12 + 4, // dash/line length
-        width: shape === "dot" ? Math.random() * 2.5 + 1 : Math.random() * 1.8 + 0.8,
-        speedY: -(Math.random() * 0.3 + 0.06), // UPWARD — gentle
-        speedX: (Math.random() - 0.5) * 0.15,
-        opacity: Math.random() * 0.55 + 0.15,
+        size: Math.random() * 4 + 1.5,
+        speedY: -(Math.random() * 0.35 + 0.08), // UPWARD
+        speedX: (Math.random() - 0.5) * 0.2,
+        opacity: Math.random() * 0.4 + 0.1,
         color: COLORS[Math.floor(Math.random() * COLORS.length)],
         rotation: Math.random() * Math.PI * 2,
-        rotSpeed: (Math.random() - 0.5) * 0.015,
-        shape,
+        rotSpeed: (Math.random() - 0.5) * 0.02,
+        shape: (["circle", "square", "diamond"] as const)[Math.floor(Math.random() * 3)],
       });
     }
     particlesRef.current = particles;
@@ -71,9 +64,8 @@ export function AntiGravityBackground() {
     const dpr = window.devicePixelRatio || 1;
 
     const resize = () => {
-      // VIEWPORT ONLY — not full document height (performance fix)
       const w = window.innerWidth;
-      const h = window.innerHeight;
+      const h = document.documentElement.scrollHeight;
       canvas.width = w * dpr;
       canvas.height = h * dpr;
       canvas.style.width = w + "px";
@@ -85,7 +77,8 @@ export function AntiGravityBackground() {
     };
 
     resize();
-    window.addEventListener("resize", resize, { passive: true });
+    const ro = new ResizeObserver(() => resize());
+    ro.observe(document.body);
 
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -114,29 +107,22 @@ export function AntiGravityBackground() {
           ctx.translate(p.x, p.y);
           ctx.rotate(p.rotation);
           ctx.fillStyle = p.color;
-          ctx.strokeStyle = p.color;
 
-          if (p.shape === "dot") {
-            // Small circle dot
+          if (p.shape === "circle") {
             ctx.beginPath();
-            ctx.arc(0, 0, p.width, 0, Math.PI * 2);
+            ctx.arc(0, 0, p.size, 0, Math.PI * 2);
             ctx.fill();
-          } else if (p.shape === "dash") {
-            // Rounded dash — the signature Antigravity look
-            ctx.lineCap = "round";
-            ctx.lineWidth = p.width;
-            ctx.beginPath();
-            ctx.moveTo(-p.length / 2, 0);
-            ctx.lineTo(p.length / 2, 0);
-            ctx.stroke();
+          } else if (p.shape === "square") {
+            ctx.fillRect(-p.size, -p.size, p.size * 2, p.size * 2);
           } else {
-            // Thin line
-            ctx.lineCap = "round";
-            ctx.lineWidth = p.width * 0.6;
+            // Diamond
             ctx.beginPath();
-            ctx.moveTo(-p.length / 2, 0);
-            ctx.lineTo(p.length / 2, 0);
-            ctx.stroke();
+            ctx.moveTo(0, -p.size * 1.3);
+            ctx.lineTo(p.size, 0);
+            ctx.lineTo(0, p.size * 1.3);
+            ctx.lineTo(-p.size, 0);
+            ctx.closePath();
+            ctx.fill();
           }
           ctx.restore();
         });
@@ -147,17 +133,14 @@ export function AntiGravityBackground() {
     };
 
     animRef.current = requestAnimationFrame(loop);
-    return () => {
-      cancelAnimationFrame(animRef.current);
-      window.removeEventListener("resize", resize);
-    };
+    return () => { cancelAnimationFrame(animRef.current); ro.disconnect(); };
   }, [initParticles]);
 
   return (
     <canvas
       ref={canvasRef}
       className="fixed inset-0 pointer-events-none z-0"
-      aria-hidden="true"
+      style={{ position: "fixed", top: 0, left: 0 }}
     />
   );
 }

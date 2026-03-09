@@ -37,7 +37,7 @@ function createDbClient(dbUrl: string): SupabaseClient {
       autoRefreshToken: false,
       persistSession: false,
     },
-  });
+  }) as any;
 
   _clientCache.set(cacheKey, client);
   return client;
