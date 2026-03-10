@@ -61,6 +61,9 @@ import { ThemeProvider } from "@/components/theme-provider";
 
 // Types
 import type { Domain } from "@/components/workspace/workspace-config";
+import { getWorkNavigation } from "@/components/workspace/workspace-config";
+import type { L1Module } from "@/components/spine/types";
+import type { DeepDiveDomain } from "@/components/workspace-shell";
 
 // ─── Domain → Context Map (shared constant) ──────────────────
 const DOMAIN_CTX_MAP: Record<string, string> = {
@@ -70,6 +73,60 @@ const DOMAIN_CTX_MAP: Record<string, string> = {
   IT_ADMIN: "CTX_IT", STUDENT_TEACHER: "CTX_EDUCATION",
   PERSONAL: "CTX_PERSONAL", BIZOPS: "CTX_BIZOPS",
 };
+
+const MODULE_ID_TO_L1: Partial<Record<string, L1Module>> = {
+  dashboard: "Home",
+  projects: "Projects",
+  accounts: "Accounts",
+  contacts: "Contacts",
+  meetings: "Meetings",
+  docs: "Docs",
+  tasks: "Tasks",
+  calendar: "Calendar",
+  notes: "Notes",
+  "knowledge-space": "Knowledge Space",
+  team: "Team",
+  pipeline: "Pipeline",
+  risks: "Risks",
+  expansion: "Expansion",
+  analytics: "Analytics",
+  integrations: "Integrations",
+  settings: "Settings",
+  campaigns: "Campaigns",
+  workflows: "Workflows",
+  deals: "Deals",
+  forecasting: "Forecasting",
+  activities: "Activities",
+  quotes: "Quotes",
+  attribution: "Attribution",
+  forms: "Forms",
+  social: "Social",
+  email: "Email Studio",
+  blog: "Blog",
+  seo: "SEO",
+  media: "Media Library",
+  pages: "Pages",
+  theme: "Theme",
+  website: "Website",
+  approvals: "Approvals",
+  admin: "Admin",
+};
+
+function resolveInitialL1Module(domain: Domain, path: string): L1Module {
+  const workMatch = path.match(/^\/app\/work\/([^/?#]+)/);
+  if (workMatch) {
+    return MODULE_ID_TO_L1[workMatch[1]] || "Home";
+  }
+  const personalMatch = path.match(/^\/app\/personal\/([^/?#]+)/);
+  if (personalMatch) {
+    return MODULE_ID_TO_L1[personalMatch[1]] || "Home";
+  }
+  const defaultWorkItem = getWorkNavigation(domain).flatMap((s) => s.items)[0];
+  if (defaultWorkItem?.id) {
+    return MODULE_ID_TO_L1[defaultWorkItem.id] || "Home";
+  }
+  return "Home";
+}
 
 // ─── Error Boundary ──────────────────────────────────────────
 class ErrorBoundary extends React.Component<
@@ -453,15 +510,13 @@ function WorkspaceApp() {
         />
       );
     case "workspace": {
-      const p = location.pathname;
-      let initialPath: string | undefined;
-      if (p === "/app/settings") {
-        initialPath = "/work/settings";
-      } else if (p.startsWith("/app/work/") || p.startsWith("/app/personal/")) {
-        initialPath = p.slice(4);
-      } else {
-        initialPath = undefined;
-      }
+      const initialModule = resolveInitialL1Module(domain, location.pathname);
+      const initialDeepDive: DeepDiveDomain =
+        location.pathname.startsWith("/app/personal/")
+          ? "personal"
+          : workspacePreference === "PERSONAL"
+            ? "personal"
+            : null;
       return (
         <GoalProvider initialOrgType="PRODUCT">
           <HydrationFabric
@@ -476,6 +531,8 @@ function WorkspaceApp() {
           >
             <WorkspaceShell
               initialCtx={(DOMAIN_CTX_MAP[domain] || "CTX_BIZOPS") as any}
+              initialModule={initialModule}
+              initialDeepDive={initialDeepDive}
             />
           </HydrationFabric>
         </GoalProvider>
