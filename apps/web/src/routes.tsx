@@ -33,9 +33,10 @@ const IntegrationsPage = React.lazy(() => import("@/components/landing/pages/Int
 const SecurityPage = React.lazy(() => import("@/components/landing/pages/SecurityPage").then(m => ({ default: m.SecurityPage })));
 const StoryPage = React.lazy(() => import("@/components/landing/pages/StoryPage").then(m => ({ default: m.StoryPage })));
 const SignupPage = React.lazy(() => import("@/pages/landing/SignupPage"));
-const ProblemPage = React.lazy(() => import("@/components/marketing-site/landing/ProblemPage").then(m => ({ default: m.ProblemPage })));
-const TechnicalPage = React.lazy(() => import("@/components/marketing-site/landing/TechnicalPage").then(m => ({ default: m.TechnicalPage })));
-const GenericMarketingPage = React.lazy(() => import("@/components/marketing-site/landing/GenericMarketingPage"));
+// World-class marketing components (replacing orphaned marketing-site)
+const WorldClassLanding = React.lazy(() => import("@/components/marketing-excellence/LandingPage").then(m => ({ default: m.LandingPage })));
+const WorldClassArchitecture = React.lazy(() => import("@/components/marketing-excellence/ArchitecturePage").then(m => ({ default: m.ArchitecturePage })));
+const WorldClassPricing = React.lazy(() => import("@/components/marketing-excellence/PricingPage").then(m => ({ default: m.PricingPage })));
 
 const AppShell = React.lazy(() => import("@/AppShell"));
 const OAuthCallbackPage = React.lazy(() => import("@/components/connectors/oauth-callback"));
@@ -48,17 +49,17 @@ export const router = createBrowserRouter([
       { index: true, Component: HomePage },
       { path: "platform", Component: PlatformPage },
       { path: "who-its-for", Component: WhoItsForPage },
-      { path: "pricing", Component: PricingPage },
+      { path: "pricing", Component: WorldClassPricing },
       { path: "integrations", Component: IntegrationsPage },
       { path: "security", Component: SecurityPage },
       { path: "story", Component: StoryPage },
-      { path: "problem", Component: ProblemPage },
-      { path: "architecture", Component: TechnicalPage },
-      { path: "technical", Component: TechnicalPage },
+      { path: "problem", Component: WorldClassLanding },
+      { path: "architecture", Component: WorldClassArchitecture },
+      { path: "technical", Component: WorldClassArchitecture },
       { path: "login", element: <Navigate to="/app" replace /> },
       { path: "signup", Component: SignupPage },
       { path: "signin", element: <Navigate to="/app" replace /> },
-      { path: ":pageId", Component: GenericMarketingPage },
+      { path: ":pageId", Component: WorldClassLanding },
     ],
   },
 
