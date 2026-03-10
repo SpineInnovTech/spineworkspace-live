@@ -215,6 +215,8 @@ const MODULE_PATH_MAP: Record<string, string> = {
   "SLA Dashboard": "/work/sla-dashboard",
   "Renewals": "/work/renewals",
   "At-risk students": "/work/at-risk",
+  "Data Connectors": "/work/connectors",
+  "Connectors": "/work/connectors",
 };
 
 // ─── MAIN COMPONENT ─────────────────────────────────────────────────────────

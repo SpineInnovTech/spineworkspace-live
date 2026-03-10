@@ -116,6 +116,9 @@ const DOMAIN_CONTENT_MAP: Record<Domain, Record<string, () => Promise<any>>> = {
     "account-health": csModules.accountHealth,
     "account-team": csModules.accountTeam,
     "tasks-cards": csModules.tasksCards,
+    // Data & Integrations
+    "connectors": csModules.connectors,
+    "integrations": csModules.integrations || itAdminModules.integrations, // Fallback to IT Admin
     "fabric-admin": csModules.fabricAdmin,
     "settings": csModules.settings,
   }),
@@ -171,6 +174,9 @@ const DOMAIN_CONTENT_MAP: Record<Domain, Record<string, () => Promise<any>>> = {
     "pipeline-forecasting": revopsModules.revopsViews,
     "pending-review": revopsModules.pendingReview,
     "decision-log": revopsModules.decisionLog,
+    // Data & Integrations
+    "connectors": revopsModules.connectors,
+    "integrations": revopsModules.integrations,
     "fabric-admin": revopsModules.fabricAdmin,
     "settings": revopsModules.settings,
   }),
