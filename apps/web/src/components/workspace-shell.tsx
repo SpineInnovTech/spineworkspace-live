@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, type ReactNode } from "react";
 import { motion, AnimatePresence } from "motion/react";
+import { useLocation, useNavigate } from "react-router";
 import { Sidebar } from "./sidebar";
 import { TopBar } from "./top-bar";
 import { IntelligenceOverlay } from "./intelligence-overlay-new";
@@ -18,6 +19,44 @@ import { DynamicWorkView } from "./domains/dynamic/DynamicWorkView";
 import { domainConfigs } from "./domains/domain-types";
 
 export type DeepDiveDomain = "account-success" | "personal" | "revops" | "salesops" | "custom-dynamic" | null;
+
+const L1_TO_MODULE_ID: Partial<Record<L1Module, string>> = {
+  Home: "dashboard",
+  Projects: "projects",
+  Accounts: "accounts",
+  Contacts: "contacts",
+  Meetings: "meetings",
+  Docs: "docs",
+  Tasks: "tasks",
+  Calendar: "calendar",
+  Notes: "notes",
+  "Knowledge Space": "knowledge-space",
+  Team: "team",
+  Pipeline: "pipeline",
+  Risks: "risks",
+  Expansion: "expansion",
+  Analytics: "analytics",
+  Integrations: "integrations",
+  Settings: "settings",
+  Campaigns: "campaigns",
+  Workflows: "workflows",
+  Deals: "deals",
+  Forecasting: "forecasting",
+  Activities: "activities",
+  Quotes: "quotes",
+  Attribution: "attribution",
+  Forms: "forms",
+  Social: "social",
+  "Email Studio": "email",
+  Blog: "blog",
+  SEO: "seo",
+  "Media Library": "media",
+  Pages: "pages",
+  Theme: "theme",
+  Website: "website",
+  Approvals: "approvals",
+  Admin: "admin",
+};
 
 const CTX_MODULES: Record<CTXEnum, L1Module[]> = {
   CTX_CS: ["Home", "Accounts", "Contacts", "Meetings", "Docs", "Tasks", "Calendar", "Risks", "Expansion", "Analytics", "Workflows", "Projects"],
@@ -125,24 +164,34 @@ function IntelligenceAlertBanner({
 interface WorkspaceShellProps {
   children?: ReactNode;
   initialCtx?: CTXEnum;
+  initialModule?: L1Module;
+  initialDeepDive?: DeepDiveDomain;
   onNavigateToOverview?: () => void;
 }
 
-export function WorkspaceShell({ children, initialCtx, onNavigateToOverview }: WorkspaceShellProps) {
+export function WorkspaceShell({
+  children,
+  initialCtx,
+  initialModule,
+  initialDeepDive,
+  onNavigateToOverview,
+}: WorkspaceShellProps) {
   const spine = useSpine();
   const { isDark } = useTheme();
+  const navigate = useNavigate();
+  const location = useLocation();
 
   const [mockOverride, setMockOverride] = useState<{ role: string; ctx: CTXEnum } | null>(null);
   const currentRole = mockOverride ? mockOverride.role : spine.role;
   const currentInitialCtx = mockOverride ? mockOverride.ctx : (initialCtx || "CTX_BIZOPS");
 
   const [activeCtx, setActiveCtx] = useState<CTXEnum>(currentInitialCtx);
-  const [activeModule, setActiveModule] = useState<L1Module>("Home");
+  const [activeModule, setActiveModule] = useState<L1Module>(initialModule || "Home");
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [intelligenceOpen, setIntelligenceOpen] = useState(false);
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
   const [alerts, setAlerts] = useState(DEMO_ALERTS);
-  const [deepDiveMode, setDeepDiveMode] = useState<DeepDiveDomain>(null);
+  const [deepDiveMode, setDeepDiveMode] = useState<DeepDiveDomain>(initialDeepDive || null);
   const [showMockSwitcher, setShowMockSwitcher] = useState(false);
 
   useEffect(() => {
@@ -216,6 +265,24 @@ export function WorkspaceShell({ children, initialCtx, onNavigateToOverview }: W
   const renderContent = () => {
     return children || <L1ModuleContent module={activeModule} activeCtx={activeCtx} />;
   };
+
+  useEffect(() => {
+    const deepDivePathMap: Partial<Record<Exclude<DeepDiveDomain, null>, string>> = {
+      personal: "/app/personal/dashboard",
+      "account-success": "/app/work/account-health",
+      revops: "/app/work/revenue",
+      salesops: "/app/work/pipeline",
+      "custom-dynamic": "/app/work/dashboard",
+    };
+
+    const targetPath = deepDiveMode
+      ? deepDivePathMap[deepDiveMode] || "/app/work/dashboard"
+      : `/app/work/${L1_TO_MODULE_ID[activeModule] || "dashboard"}`;
+
+    if (location.pathname !== targetPath) {
+      navigate(targetPath, { replace: true });
+    }
+  }, [activeModule, deepDiveMode, location.pathname, navigate]);
 
   return (
     <div className="h-screen w-screen flex overflow-hidden font-sans bg-background text-foreground">
