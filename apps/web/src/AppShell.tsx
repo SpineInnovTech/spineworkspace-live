@@ -53,7 +53,7 @@ import { GoalProvider } from "@/components/goal-framework/goal-context";
 // Core App Components
 import { LoginPage } from "@/components/auth/login-page";
 import { SignUpPage } from "@/components/auth/signup-page";
-import { OnboardingFlowNew } from "@/components/onboarding/onboarding-flow-new";
+import { OnboardingFlowStreamlined } from "@/components/onboarding/onboarding-flow-streamlined";
 import { LoaderPhase1 } from "@/components/workspace/loader-phase1";
 import { WorkspaceShellNew } from "@/components/workspace/workspace-shell-new";
 import { HydrationFabric } from "@/components/hydration";
@@ -436,7 +436,7 @@ function WorkspaceApp() {
       );
     case "onboarding":
       return (
-        <OnboardingFlowNew
+        <OnboardingFlowStreamlined
           onComplete={handleOnboardingComplete}
           initialUserName={userName !== "User" ? userName : undefined}
           initialEmail={auth.user?.email}
