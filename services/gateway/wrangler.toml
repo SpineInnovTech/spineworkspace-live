@@ -59,3 +59,49 @@ name = "integratewise-gateway-staging"
 
 [env.production]
 name = "integratewise-gateway"
+[env.production.vars]
+ENABLE_SIGNALS = "true"
+
+[[env.production.services]]
+binding = "CONNECTOR"
+service = "integratewise-connector"
+
+[[env.production.services]]
+binding = "PIPELINE"
+service = "integratewise-pipeline"
+
+[[env.production.services]]
+binding = "INTELLIGENCE"
+service = "integratewise-intelligence"
+
+[[env.production.services]]
+binding = "KNOWLEDGE"
+service = "integratewise-knowledge"
+
+[[env.production.services]]
+binding = "BFF"
+service = "integratewise-bff"
+
+[[env.production.services]]
+binding = "L2"
+service = "integratewise-l2"
+
+[[env.production.services]]
+binding = "WEBHOOK_INGRESS"
+service = "integratewise-webhook-ingress"
+
+[[env.production.kv_namespaces]]
+binding = "RATE_LIMITS"
+id = "8f61d841d2574061ac1d547187d72a58"
+
+[[env.production.kv_namespaces]]
+binding = "SESSIONS"
+id = "508ba759f7a44ca8aaaf8502d603077b"
+
+[[env.production.kv_namespaces]]
+binding = "SIGNAL_CACHE"
+id = "747166a3165444d1a9c9c8c54abbd93a"
+
+[[env.production.kv_namespaces]]
+binding = "METRICS"
+id = "e80ee409f5be4bf8a9556c0917c113e2"
