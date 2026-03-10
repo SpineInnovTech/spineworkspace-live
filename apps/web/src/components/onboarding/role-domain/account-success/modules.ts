@@ -42,6 +42,10 @@ export const accountHealth = () => import("../../../domains/account-success/view
 export const accountTeam = () => import("../../../domains/account-success/views/account-team-view");
 export const tasksCards = () => import("../../../domains/account-success/views/tasks-cards-view");
 
+// ─── Data & Integrations ────────────────────────────────────────────────────
+export const connectors = () => import("../../../connectors/connector-dashboard-mobile");
+export const integrations = () => import("../../../domains/it-admin/integrations-view"); // Shared integration management
+
 // ─── Shell & Support ────────────────────────────────────────────────────────
 export const shell = () => import("../../../domains/account-success/shell");
 export const intelligenceOverlay = () => import("../../../domains/account-success/intelligence-overlay");

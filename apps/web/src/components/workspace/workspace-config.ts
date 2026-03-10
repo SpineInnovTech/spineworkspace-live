@@ -140,6 +140,13 @@ export const DOMAIN_CONFIGS: Record<Domain, DomainConfig> = {
           { id: "cs-decisions", label: "CS decision log", icon: "FileText", path: "/work/cs-decisions" },
         ]
       },
+      {
+        label: "Data & Integrations",
+        items: [
+          { id: "connectors", label: "Data Connectors", icon: "Plug", path: "/work/connectors", badge: "Live" },
+          { id: "integrations", label: "Integrations", icon: "Link2", path: "/work/integrations" },
+        ]
+      },
       createHappyPathNav("cs", "CUSTOMER_SUCCESS"),
       createAdminNav(),
     ],
@@ -290,6 +297,10 @@ export const DOMAIN_CONFIGS: Record<Domain, DomainConfig> = {
         { id: "dashboard", label: "Dashboard", icon: "LayoutDashboard", path: "/work/dashboard" },
         { id: "revenue", label: "Revenue", icon: "DollarSign", path: "/work/revenue" },
         { id: "pipeline", label: "Pipeline", icon: "Funnel", path: "/work/pipeline" },
+      ]},
+      { label: "Data & Integrations", items: [
+        { id: "connectors", label: "Data Connectors", icon: "Plug", path: "/work/connectors", badge: "Live" },
+        { id: "integrations", label: "Integrations", icon: "Link2", path: "/work/integrations" },
       ]},
       createHappyPathNav("revops", "REVOPS"),
       createAdminNav(),
