@@ -14,14 +14,6 @@ service = "integratewise-connector"
 
 # KV Namespaces
 [[kv_namespaces]]
-binding = "WEBHOOK_LOG"
-id = "webhook-log-kv-id" # Replace with actual KV ID
-
-[[kv_namespaces]]
-binding = "WEBHOOK_SECRETS"
-id = "webhook-secrets-kv-id" # Replace with actual KV ID
-
-[[kv_namespaces]]
 binding = "CONNECTOR_STATUS"
 id = "f7a3d773ff2841f7954d3cfeae82594f" # Reuse existing connector status KV
 
@@ -31,6 +23,28 @@ ENVIRONMENT = "production"
 
 [env.staging]
 name = "integratewise-webhook-ingress-staging"
+[[env.staging.services]]
+binding = "BFF"
+service = "integratewise-bff-staging"
+[[env.staging.services]]
+binding = "CONNECTOR"
+service = "integratewise-connector-staging"
+[[env.staging.kv_namespaces]]
+binding = "CONNECTOR_STATUS"
+id = "f7a3d773ff2841f7954d3cfeae82594f"
+[env.staging.vars]
+ENVIRONMENT = "staging"
 
 [env.production]
 name = "integratewise-webhook-ingress"
+[[env.production.services]]
+binding = "BFF"
+service = "integratewise-bff"
+[[env.production.services]]
+binding = "CONNECTOR"
+service = "integratewise-connector"
+[[env.production.kv_namespaces]]
+binding = "CONNECTOR_STATUS"
+id = "f7a3d773ff2841f7954d3cfeae82594f"
+[env.production.vars]
+ENVIRONMENT = "production"

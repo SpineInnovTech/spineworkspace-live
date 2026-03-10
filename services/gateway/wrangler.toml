@@ -29,11 +29,6 @@ service = "integratewise-bff"
 binding = "L2"
 service = "integratewise-l2"
 
-# P1 Real Data Flows - Individual sync services
-[[services]]
-binding = "HUBSPOT_SYNC"
-service = "integratewise-hubspot-sync"
-
 # Real-time Webhook Ingress
 [[services]]
 binding = "WEBHOOK_INGRESS"
