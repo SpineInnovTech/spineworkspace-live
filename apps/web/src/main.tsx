@@ -4,9 +4,11 @@ import ReactDOM from "react-dom/client";
 import App from "./App";
 import "./app.css";
 import { initializeAnalytics } from "./lib/analytics";
+import { initializePerformanceMonitoring } from "./lib/performance-monitor";
 
-// Initialize analytics as early as possible
+// Initialize analytics and performance monitoring as early as possible
 initializeAnalytics();
+initializePerformanceMonitoring();
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>

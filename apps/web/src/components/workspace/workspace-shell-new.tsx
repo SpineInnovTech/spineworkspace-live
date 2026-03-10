@@ -217,6 +217,7 @@ const MODULE_PATH_MAP: Record<string, string> = {
   "At-risk students": "/work/at-risk",
   "Data Connectors": "/work/connectors",
   "Connectors": "/work/connectors",
+  "Performance": "/work/performance",
 };
 
 // ─── MAIN COMPONENT ─────────────────────────────────────────────────────────
