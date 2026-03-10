@@ -18,7 +18,10 @@ export type DomainId =
   | "product-engineering"
   | "procurement"
   | "it-admin"
-  | "bizops";
+  | "bizops"
+  | "custom-dynamic";
+
+export type DomainMode = "legacyShell" | "dynamicWorkspace";
 
 export interface DomainConfig {
   id: DomainId;
@@ -31,6 +34,31 @@ export interface DomainConfig {
   spineProjection: string; // which Spine projection to use
   suggestedConnectors: string[];
   defaultRole: string;
+  mode?: DomainMode;
+}
+
+export interface WorkspaceModule {
+  id: string;
+  label: string;
+  icon: string;
+  description?: string;
+  sizeHint: "card" | "panel" | "full-width";
+  dataKey: string;
+  roleConstraints?: string[];
+  domainTags?: string[];
+}
+
+export interface ModulePack {
+  id: string;
+  label: string;
+  description?: string;
+  modules: string[];
+}
+
+export interface UserWorkspaceLayout {
+  baseSections: string[];
+  attachedModules: string[];
+  layoutPositions?: Record<string, { row: number; col: number; span: number }>;
 }
 
 export const domainConfigs: Record<DomainId, DomainConfig> = {
@@ -98,7 +126,21 @@ export const domainConfigs: Record<DomainId, DomainConfig> = {
     spineProjection: "sales",
     suggestedConnectors: ["salesforce", "linkedin", "calendly", "slack", "hubspot"],
     defaultRole: "sales",
+    mode: "legacyShell",
   },
+  "custom-dynamic": {
+    id: "custom-dynamic",
+    label: "Custom Workspace",
+    shortLabel: "Custom",
+    description: "Dynamic hanging-garden modules workspace",
+    icon: "🧩",
+    gradient: "from-purple-500 to-pink-500",
+    accentColor: "var(--iw-purple)",
+    spineProjection: "bizops",
+    suggestedConnectors: [],
+    defaultRole: "admin",
+    mode: "dynamicWorkspace",
+  } as DomainConfig,
   sales: {
     id: "sales",
     label: "Sales",
@@ -219,6 +261,7 @@ export const domainOrder: DomainId[] = [
   "bizops",
   "revops",
   "salesops",
+  "custom-dynamic",
 ];
 
 export interface DomainNavItem {
