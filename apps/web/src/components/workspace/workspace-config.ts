@@ -418,6 +418,10 @@ export const DOMAIN_CONFIGS: Record<Domain, DomainConfig> = {
         { id: "infrastructure", label: "Infrastructure", icon: "Server", path: "/work/infrastructure" },
         { id: "security", label: "Security", icon: "Shield", path: "/work/security" },
       ]},
+      { label: "Monitoring", items: [
+        { id: "performance", label: "Performance", icon: "Activity", path: "/work/performance", badge: "Live" },
+        { id: "integrations", label: "Integrations", icon: "Link2", path: "/work/integrations" },
+      ]},
       createAdminNav(),
     ],
     dashboardMetrics: createStandardMetrics([

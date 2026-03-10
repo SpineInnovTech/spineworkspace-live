@@ -28,6 +28,7 @@ export const performance = () => import("../../../domains/it-admin/performance-v
 export const capacity = () => import("../../../domains/it-admin/capacity-view");
 export const automation = () => import("../../../domains/it-admin/automation-view");
 export const integrations = () => import("../../../domains/it-admin/integrations-view");
+export const performance = () => import("../../../performance/performance-dashboard-mobile");
 
 // ─── Intelligence Views ───────────────────────────────────────────────────
 export const itInsights = () => import("../../../domains/it-admin/views/it-insights-view");
