@@ -16,6 +16,7 @@ import { useState, useEffect, useCallback } from "react";
 import { useNavigate, useLocation } from "react-router";
 import { motion, AnimatePresence } from "motion/react";
 import { FadeIn, StaggerChildren, StaggerItem, SlideUp, ScaleIn } from "@/components/motion";
+import { useIsMobile } from "@/hooks/use-mobile";
 import {
   LayoutDashboard,
   Search,
@@ -44,6 +45,8 @@ import {
   BarChart3,
   Settings,
   LogOut,
+  Menu,
+  X,
   ChevronRight,
   Activity,
   MessageSquare,
@@ -222,6 +225,7 @@ const DEFAULT_PERSONAL_PATH = "/personal/dashboard";
 export function WorkspaceShellNew({ domain, userName, department, initialView = "WORK", initialPath, onLogout }: WorkspaceShellNewProps) {
   const navigate = useNavigate();
   const location = useLocation();
+  const isMobile = useIsMobile();
 
   const pathFromUrl = (() => {
     const p = location.pathname;
@@ -255,6 +259,7 @@ export function WorkspaceShellNew({ domain, userName, department, initialView = 
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
   const [notificationOpen, setNotificationOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   // Hydration Fabric status — live indicator in header
   const fabricStatus = useFabricStatus();
@@ -301,6 +306,13 @@ export function WorkspaceShellNew({ domain, userName, department, initialView = 
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
   
+  // Close mobile menu when switching to desktop
+  useEffect(() => {
+    if (!isMobile && mobileMenuOpen) {
+      setMobileMenuOpen(false);
+    }
+  }, [isMobile, mobileMenuOpen]);
+
   // Close user menu on outside click
   useEffect(() => {
     if (!userMenuOpen) return;
@@ -326,7 +338,11 @@ export function WorkspaceShellNew({ domain, userName, department, initialView = 
     } else if (path.startsWith("/work")) {
       setActiveView("WORK");
     }
-  }, [resolveNavigationTarget]);
+    // Close mobile menu after navigation
+    if (isMobile) {
+      setMobileMenuOpen(false);
+    }
+  }, [resolveNavigationTarget, isMobile]);
 
   const handleDeepDive = useCallback((target: string) => {
     // Maps landing use cases + command palette deep dives to workspace paths
@@ -349,97 +365,128 @@ export function WorkspaceShellNew({ domain, userName, department, initialView = 
     <L2DrawerProvider>
     <div className="h-screen w-screen flex flex-col overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 text-white font-sans" style={{ fontFamily: "var(--font-sans)" }}>
       {/* ─── HEADER (Enhanced with gradient and modern styling) ───────────────────── */}
-      <header className="h-16 border-b border-white/[0.08] bg-gradient-to-r from-slate-900/95 to-slate-800/95 backdrop-blur-xl flex items-center px-4 gap-6 shrink-0" style={{ minHeight: 64 }}>
+      <header className="h-16 border-b border-white/[0.08] bg-gradient-to-r from-slate-900/95 to-slate-800/95 backdrop-blur-xl flex items-center px-4 gap-3 md:gap-6 shrink-0" style={{ minHeight: 64 }}>
+        {/* Mobile Menu Button (44x44 touch target) */}
+        {isMobile && (
+          <motion.button
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            className="w-11 h-11 rounded-xl bg-gradient-to-r from-slate-800/50 to-slate-700/50 backdrop-blur-sm border border-white/[0.08] hover:border-white/[0.12] transition-all duration-200 flex items-center justify-center group"
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+            aria-label="Toggle navigation menu"
+          >
+            <div className="relative">
+              {mobileMenuOpen ? (
+                <X className="w-5 h-5 text-slate-300" />
+              ) : (
+                <Menu className="w-5 h-5 text-slate-300" />
+              )}
+              <div className="absolute inset-0 bg-white/20 rounded-full blur-sm opacity-0 group-hover:opacity-100 transition-opacity" />
+            </div>
+          </motion.button>
+        )}
+        
         {/* Logo with enhanced styling */}
         <div className="flex items-center gap-2 shrink-0">
           <div className="relative">
-            <LogoMark size={28} color="currentColor" />
+            <LogoMark size={isMobile ? 24 : 28} color="currentColor" />
             <div className="absolute inset-0 bg-gradient-to-r from-emerald-400/20 to-blue-400/20 rounded-lg blur-xl" />
           </div>
           <span className="font-bold text-sm hidden sm:inline text-white bg-gradient-to-r from-emerald-400 to-blue-400 bg-clip-text text-transparent">IntegrateWise</span>
         </div>
         
-        {/* Enhanced View Tabs with modern styling */}
-        <div className="flex items-center gap-1 rounded-xl p-1 bg-gradient-to-r from-slate-800/50 to-slate-700/50 backdrop-blur-sm border border-white/[0.05]">
-          {(["PERSONAL", "WORK"] as const).map(view => (
-            <motion.button
-              key={view}
-              onClick={() => {
-                setActiveView(view);
-                setActivePath(view === "PERSONAL" ? "/personal/dashboard" : "/work/dashboard");
-                // View switch triggers hydration of appropriate scoped slots:
-                // PERSONAL loads: personal slots (tasks, calendar, notes)
-                // WORK loads: work slots (signals, entities, knowledge, goals)
-              }}
-              className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
-                activeView === view
-                  ? "text-white shadow-lg"
-                  : "text-slate-400 hover:text-white hover:bg-white/5"
-              }`}
-              style={activeView === view ? { 
-                background: `linear-gradient(135deg, ${domainConfig.color} 0%, ${domainConfig.color}dd 100%)`,
-                boxShadow: `0 4px 20px -4px ${domainConfig.color}40`
-              } : undefined}
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
-              layout
-            >
-              {view === "PERSONAL" ? "Personal" : "Work"}
-            </motion.button>
-          ))}
-        </div>
+        {/* Enhanced View Tabs with modern styling - Hidden on mobile */}
+        {!isMobile && (
+          <div className="flex items-center gap-1 rounded-xl p-1 bg-gradient-to-r from-slate-800/50 to-slate-700/50 backdrop-blur-sm border border-white/[0.05]">
+            {(["PERSONAL", "WORK"] as const).map(view => (
+              <motion.button
+                key={view}
+                onClick={() => {
+                  setActiveView(view);
+                  setActivePath(view === "PERSONAL" ? "/personal/dashboard" : "/work/dashboard");
+                  // View switch triggers hydration of appropriate scoped slots:
+                  // PERSONAL loads: personal slots (tasks, calendar, notes)
+                  // WORK loads: work slots (signals, entities, knowledge, goals)
+                }}
+                className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
+                  activeView === view
+                    ? "text-white shadow-lg"
+                    : "text-slate-400 hover:text-white hover:bg-white/5"
+                }`}
+                style={activeView === view ? { 
+                  background: `linear-gradient(135deg, ${domainConfig.color} 0%, ${domainConfig.color}dd 100%)`,
+                  boxShadow: `0 4px 20px -4px ${domainConfig.color}40`
+                } : undefined}
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+                layout
+              >
+                {view === "PERSONAL" ? "Personal" : "Work"}
+              </motion.button>
+            ))}
+          </div>
+        )}
         
-        {/* Enhanced Search */}
+        {/* Enhanced Search - Responsive */}
         <button
           onClick={() => setCommandPaletteOpen(true)}
-          className="flex-1 max-w-md h-10 px-4 rounded-xl flex items-center gap-3 text-sm transition-all duration-200 hover:scale-[1.02] group"
+          className={`${isMobile ? 'w-11 h-11 justify-center' : 'flex-1 max-w-md h-10 px-4 gap-3'} rounded-xl flex items-center text-sm transition-all duration-200 hover:scale-[1.02] group`}
           style={{
             background: "linear-gradient(135deg, rgba(30, 37, 53, 0.8), rgba(51, 65, 85, 0.8))",
             border: "1px solid rgba(255, 255, 255, 0.1)",
             color: "rgba(203, 213, 225, 0.8)",
             backdropFilter: "blur(8px)",
+            minHeight: isMobile ? 44 : 40,
           }}
+          aria-label={isMobile ? "Open search" : "Search across all tools"}
         >
           <div className="relative">
             <Search className="w-4 h-4" />
             <div className="absolute inset-0 bg-emerald-400/20 rounded-full blur-sm opacity-0 group-hover:opacity-100 transition-opacity" />
           </div>
-          <span className="hidden sm:inline font-medium">Search across all tools... (⌘K)</span>
-          <span className="sm:hidden font-medium">Search...</span>
-          <div className="ml-auto px-2 py-1 text-xs bg-gradient-to-r from-slate-600/50 to-slate-700/50 border border-white/[0.1] rounded-md">
-            ⌘K
-          </div>
+          {!isMobile && (
+            <>
+              <span className="hidden sm:inline font-medium">Search across all tools... (⌘K)</span>
+              <span className="sm:hidden font-medium">Search...</span>
+              <div className="ml-auto px-2 py-1 text-xs bg-gradient-to-r from-slate-600/50 to-slate-700/50 border border-white/[0.1] rounded-md">
+                ⌘K
+              </div>
+            </>
+          )}
         </button>
         
         <div className="flex-1" />
         
         {/* Enhanced Right Actions */}
-        <div className="flex items-center gap-3">
-          {/* Fabric Status Indicator */}
-          <motion.button
-            onClick={() => handleNavigate("/work/fabric-admin")}
-            className="h-10 px-3 rounded-xl bg-gradient-to-r from-slate-800/50 to-slate-700/50 backdrop-blur-sm border border-white/[0.08] hover:border-white/[0.12] transition-all duration-200 flex items-center gap-2 group"
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            title={`Hydration Fabric: ${fabricStatus.initialized ? "Active" : fabricStatus.initializing ? "Loading" : "Idle"} · ${fabricStatus.slotCount} slots · ${fabricStatus.activeProviders.length} providers`}
-          >
-            <div className="relative">
-              <GitBranch className="w-4 h-4 text-[#0EA5E9]" />
-              <div className="absolute inset-0 bg-[#0EA5E9]/20 rounded-full blur-sm opacity-0 group-hover:opacity-100 transition-opacity" />
-            </div>
-            <span className={`w-2 h-2 rounded-full ${
-              fabricStatus.error ? "bg-red-400" :
-              fabricStatus.initialized ? "bg-emerald-400" :
-              "bg-yellow-400"
-            } animate-pulse`} />
-          </motion.button>
+        <div className={`flex items-center ${isMobile ? 'gap-2' : 'gap-3'}`}>
+          {/* Fabric Status Indicator - Hidden on mobile */}
+          {!isMobile && (
+            <motion.button
+              onClick={() => handleNavigate("/work/fabric-admin")}
+              className="h-10 px-3 rounded-xl bg-gradient-to-r from-slate-800/50 to-slate-700/50 backdrop-blur-sm border border-white/[0.08] hover:border-white/[0.12] transition-all duration-200 flex items-center gap-2 group"
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              title={`Hydration Fabric: ${fabricStatus.initialized ? "Active" : fabricStatus.initializing ? "Loading" : "Idle"} · ${fabricStatus.slotCount} slots · ${fabricStatus.activeProviders.length} providers`}
+            >
+              <div className="relative">
+                <GitBranch className="w-4 h-4 text-[#0EA5E9]" />
+                <div className="absolute inset-0 bg-[#0EA5E9]/20 rounded-full blur-sm opacity-0 group-hover:opacity-100 transition-opacity" />
+              </div>
+              <span className={`w-2 h-2 rounded-full ${
+                fabricStatus.error ? "bg-red-400" :
+                fabricStatus.initialized ? "bg-emerald-400" :
+                "bg-yellow-400"
+              } animate-pulse`} />
+            </motion.button>
+          )}
           
           {/* Enhanced Notifications */}
           <motion.button
             onClick={() => setNotificationOpen(true)}
             aria-label="Open notifications"
             title="Open notifications"
-            className="w-10 h-10 rounded-xl bg-gradient-to-r from-slate-800/50 to-slate-700/50 backdrop-blur-sm border border-white/[0.08] hover:border-white/[0.12] transition-all duration-200 flex items-center justify-center relative group"
+            className={`${isMobile ? 'w-11 h-11' : 'w-10 h-10'} rounded-xl bg-gradient-to-r from-slate-800/50 to-slate-700/50 backdrop-blur-sm border border-white/[0.08] hover:border-white/[0.12] transition-all duration-200 flex items-center justify-center relative group`}
+            style={{ minHeight: isMobile ? 44 : 40 }}
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
           >
@@ -454,7 +501,8 @@ export function WorkspaceShellNew({ domain, userName, department, initialView = 
           <div className="relative">
             <motion.button
               onClick={(e) => { e.stopPropagation(); setUserMenuOpen(!userMenuOpen); }}
-              className="h-10 px-3 rounded-xl bg-gradient-to-r from-slate-800/50 to-slate-700/50 backdrop-blur-sm border border-white/[0.08] hover:border-white/[0.12] transition-all duration-200 flex items-center gap-2 group"
+              className={`${isMobile ? 'w-11 h-11 px-2' : 'h-10 px-3'} rounded-xl bg-gradient-to-r from-slate-800/50 to-slate-700/50 backdrop-blur-sm border border-white/[0.08] hover:border-white/[0.12] transition-all duration-200 flex items-center ${isMobile ? 'justify-center' : 'gap-2'} group`}
+              style={{ minHeight: isMobile ? 44 : 40 }}
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
             >
@@ -464,7 +512,9 @@ export function WorkspaceShellNew({ domain, userName, department, initialView = 
                 </div>
                 <div className="absolute inset-0 bg-gradient-to-r from-emerald-400/30 to-blue-400/30 rounded-full blur-md opacity-0 group-hover:opacity-100 transition-opacity" />
               </div>
-              <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform duration-200 ${userMenuOpen ? "rotate-180" : ""}`} />
+              {!isMobile && (
+                <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform duration-200 ${userMenuOpen ? "rotate-180" : ""}`} />
+              )}
             </motion.button>
             
             {userMenuOpen && (
@@ -504,9 +554,64 @@ export function WorkspaceShellNew({ domain, userName, department, initialView = 
       </header>
       
       {/* ─── MAIN CONTENT ───────────────────────────────────────────────────── */}
-      <div className="flex-1 flex overflow-hidden">
-        {/* ─── ENHANCED LEFT NAVIGATION ──────────────────────────────────────────────── */}
-        <nav className="w-64 border-r border-white/10 bg-gradient-to-b from-slate-900/95 to-slate-800/95 backdrop-blur-xl flex flex-col overflow-hidden shrink-0">
+      <div className="flex-1 flex overflow-hidden relative">
+        {/* Mobile Overlay - Full screen when open */}
+        {isMobile && mobileMenuOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="absolute inset-0 bg-black/50 backdrop-blur-sm z-40"
+            onClick={() => setMobileMenuOpen(false)}
+          />
+        )}
+        
+        {/* ─── RESPONSIVE NAVIGATION ──────────────────────────────────────────────── */}
+        <AnimatePresence>
+          {((!isMobile) || (isMobile && mobileMenuOpen)) && (
+            <motion.nav
+              initial={isMobile ? { x: -280 } : false}
+              animate={{ x: 0 }}
+              exit={isMobile ? { x: -280 } : undefined}
+              transition={{ type: "spring", stiffness: 300, damping: 30 }}
+              className={`${
+                isMobile 
+                  ? 'absolute left-0 top-0 h-full w-80 z-50' 
+                  : 'w-64 shrink-0'
+              } border-r border-white/10 bg-gradient-to-b from-slate-900/95 to-slate-800/95 backdrop-blur-xl flex flex-col overflow-hidden`}
+            >
+              {/* Mobile View Selector - Only visible on mobile */}
+              {isMobile && (
+                <div className="p-4 border-b border-white/10 bg-gradient-to-r from-slate-800/50 to-slate-700/30">
+                  <div className="flex items-center gap-1 rounded-xl p-1 bg-gradient-to-r from-slate-800/50 to-slate-700/50 backdrop-blur-sm border border-white/[0.05]">
+                    {(["PERSONAL", "WORK"] as const).map(view => (
+                      <motion.button
+                        key={view}
+                        onClick={() => {
+                          setActiveView(view);
+                          setActivePath(view === "PERSONAL" ? "/personal/dashboard" : "/work/dashboard");
+                        }}
+                        className={`flex-1 py-3 px-4 rounded-lg text-sm font-medium transition-all duration-200 ${
+                          activeView === view
+                            ? "text-white shadow-lg"
+                            : "text-slate-400 hover:text-white hover:bg-white/5"
+                        }`}
+                        style={activeView === view ? { 
+                          background: `linear-gradient(135deg, ${domainConfig.color} 0%, ${domainConfig.color}dd 100%)`,
+                          boxShadow: `0 4px 20px -4px ${domainConfig.color}40`,
+                          minHeight: 44
+                        } : { minHeight: 44 }}
+                        whileHover={{ scale: 1.02 }}
+                        whileTap={{ scale: 0.98 }}
+                        layout
+                      >
+                        {view === "PERSONAL" ? "Personal" : "Work"}
+                      </motion.button>
+                    ))}
+                  </div>
+                </div>
+              )}
+              
           {/* Domain Badge (Work view only) */}
           {activeView === "WORK" && (
             <div className="p-4 border-b border-white/10 bg-gradient-to-r from-slate-800/50 to-slate-700/30">
@@ -555,21 +660,24 @@ export function WorkspaceShellNew({ domain, userName, department, initialView = 
                         <StaggerItem key={item.id}>
                           <motion.button
                             onClick={() => handleNavigate(item.path)}
-                            className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-all duration-200 group ${
+                            className={`w-full flex items-center gap-3 px-3 ${isMobile ? 'py-3' : 'py-2.5'} rounded-xl text-sm transition-all duration-200 group ${
                               isActive
                                 ? "text-white font-semibold shadow-lg"
                                 : "text-slate-400 hover:text-white"
                             }`}
-                            style={isActive ? {
-                              background: `linear-gradient(135deg, ${domainConfig.color}20, ${domainConfig.color}30)`,
-                              border: `1px solid ${domainConfig.color}40`,
-                              boxShadow: `0 4px 20px -4px ${domainConfig.color}30`
-                            } : {
-                              background: 'rgba(255, 255, 255, 0.02)',
-                              border: '1px solid transparent'
+                            style={{
+                              ...isActive ? {
+                                background: `linear-gradient(135deg, ${domainConfig.color}20, ${domainConfig.color}30)`,
+                                border: `1px solid ${domainConfig.color}40`,
+                                boxShadow: `0 4px 20px -4px ${domainConfig.color}30`
+                              } : {
+                                background: 'rgba(255, 255, 255, 0.02)',
+                                border: '1px solid transparent'
+                              },
+                              minHeight: isMobile ? 44 : 'auto'
                             }}
                             whileHover={{ 
-                              x: 6, 
+                              x: isMobile ? 0 : 6, 
                               scale: 1.02,
                               background: isActive ? undefined : 'rgba(255, 255, 255, 0.05)'
                             }}
@@ -606,18 +714,21 @@ export function WorkspaceShellNew({ domain, userName, department, initialView = 
           <div className="p-3 border-t border-white/10 space-y-2 bg-gradient-to-b from-transparent to-slate-800/50">
             <motion.button
               onClick={() => handleNavigate("/work/fabric-admin")}
-              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-all duration-200 group ${
+              className={`w-full flex items-center gap-3 px-3 ${isMobile ? 'py-3' : 'py-2.5'} rounded-xl text-sm transition-all duration-200 group ${
                 moduleId === "fabric-admin"
                   ? "text-white font-semibold shadow-lg"
                   : "text-slate-400 hover:text-white"
               }`}
-              style={moduleId === "fabric-admin" ? {
-                background: `linear-gradient(135deg, #0EA5E920, #0EA5E930)`,
-                border: `1px solid #0EA5E940`,
-                boxShadow: `0 4px 20px -4px #0EA5E930`
-              } : {
-                background: 'rgba(255, 255, 255, 0.02)',
-                border: '1px solid transparent'
+              style={{
+                ...moduleId === "fabric-admin" ? {
+                  background: `linear-gradient(135deg, #0EA5E920, #0EA5E930)`,
+                  border: `1px solid #0EA5E940`,
+                  boxShadow: `0 4px 20px -4px #0EA5E930`
+                } : {
+                  background: 'rgba(255, 255, 255, 0.02)',
+                  border: '1px solid transparent'
+                },
+                minHeight: isMobile ? 44 : 'auto'
               }}
               whileHover={{ 
                 scale: 1.02,
@@ -633,10 +744,11 @@ export function WorkspaceShellNew({ domain, userName, department, initialView = 
             </motion.button>
             <motion.button
               onClick={() => handleNavigate("/work/settings")}
-              className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-slate-400 hover:text-white transition-all duration-200 group"
+              className={`w-full flex items-center gap-3 px-3 ${isMobile ? 'py-3' : 'py-2.5'} rounded-xl text-sm text-slate-400 hover:text-white transition-all duration-200 group`}
               style={{
                 background: 'rgba(255, 255, 255, 0.02)',
-                border: '1px solid transparent'
+                border: '1px solid transparent',
+                minHeight: isMobile ? 44 : 'auto'
               }}
               whileHover={{ 
                 scale: 1.02,
@@ -649,10 +761,11 @@ export function WorkspaceShellNew({ domain, userName, department, initialView = 
             </motion.button>
             <motion.button
               onClick={() => setCommandPaletteOpen(true)}
-              className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-slate-400 hover:text-white transition-all duration-200 group"
+              className={`w-full flex items-center gap-3 px-3 ${isMobile ? 'py-3' : 'py-2.5'} rounded-xl text-sm text-slate-400 hover:text-white transition-all duration-200 group`}
               style={{
                 background: 'rgba(255, 255, 255, 0.02)',
-                border: '1px solid transparent'
+                border: '1px solid transparent',
+                minHeight: isMobile ? 44 : 'auto'
               }}
               whileHover={{ 
                 scale: 1.02,
@@ -665,7 +778,9 @@ export function WorkspaceShellNew({ domain, userName, department, initialView = 
               <span className="text-xs text-slate-500">⌘K</span>
             </motion.button>
           </div>
-        </nav>
+            </motion.nav>
+          )}
+        </AnimatePresence>
         
         {/* ─── ENHANCED MAIN CONTENT AREA ────────────────────────────────────────────── */}
         <main className="flex-1 overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950">
