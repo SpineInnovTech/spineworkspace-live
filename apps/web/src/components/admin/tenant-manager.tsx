@@ -436,16 +436,16 @@ function CreateTenantModal({ onClose }: { onClose: () => void }) {
           <div>
             <label className="text-xs text-muted-foreground mb-1 block">Plan</label>
             <div className="grid grid-cols-3 gap-2">
-              {["Starter", "Professional", "Enterprise"].map((plan) => (
+              {["Starter", "Pro", "Enterprise"].map((plan) => (
                 <button
                   key={plan}
                   className={`p-3 rounded-md border text-center transition-colors ${
-                    plan === "Professional" ? "border-primary bg-primary/5" : "border-border hover:bg-secondary"
+                    plan === "Pro" ? "border-primary bg-primary/5" : "border-border hover:bg-secondary"
                   }`}
                 >
                   <div className="text-xs" style={{ fontWeight: 500 }}>{plan}</div>
                   <div className="text-[10px] text-muted-foreground mt-0.5">
-                    {plan === "Starter" ? "Free" : plan === "Professional" ? "$99/mo" : "Custom"}
+                    {plan === "Starter" ? "Free" : plan === "Pro" ? "$49/user/mo" : "Custom"}
                   </div>
                 </button>
               ))}

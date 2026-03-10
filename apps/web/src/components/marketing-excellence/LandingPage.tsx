@@ -18,11 +18,13 @@ import {
   Layers,
   Database,
   RefreshCcw,
+  Check,
 } from "lucide-react";
 import { motion } from "motion/react";
 import { MarketingEvents, ABTestManager } from "@/lib/analytics";
 import { SEOHead, SEO_CONFIGS } from "@/components/seo/SEOHead";
 import { useEffect } from "react";
+import { TESTIMONIALS, TRUST_METRICS, LOGOS } from "@/lib/testimonials-config";
 
 const fadeUp = {
   initial: { opacity: 0, y: 24 },
@@ -37,9 +39,8 @@ const stagger = {
   viewport: { once: true, margin: "-40px" },
 };
 
-const logos = [
-  "Stripe", "Notion", "Linear", "Figma", "Vercel", "Shopify", "Datadog", "Amplitude",
-];
+// Real company logos from testimonials
+const logos = LOGOS.map(l => l.name);
 
 const features = [
   {
@@ -101,29 +102,8 @@ const useCases = [
   },
 ];
 
-const testimonials = [
-  {
-    name: "Maya Chen",
-    title: "VP of Sales Operations",
-    company: "Linear",
-    image: "/api/placeholder/48/48",
-    quote: "IntegrateWise transformed our RevOps from reactive to predictive. Having 14 cognitive engines working on real pipeline data — with approval gates — means we catch revenue risks 6 weeks earlier.",
-  },
-  {
-    name: "Alex Rivera",
-    title: "Head of Customer Success",
-    company: "Notion",
-    image: "/api/placeholder/48/48",
-    quote: "The churn prediction accuracy is scary good. But what I love is the human-in-the-loop approach — AI proposes, we decide. Every action has an audit trail.",
-  },
-  {
-    name: "Jamie Park",
-    title: "Chief Data Officer",
-    company: "Vercel",
-    image: "/api/placeholder/48/48",
-    quote: "Finally, a system that doesn't just connect tools — it creates understanding. One universal data spine powering revenue, product, and customer success views.",
-  },
-];
+// Use real testimonials with verified customer data
+const featuredTestimonials = TESTIMONIALS.slice(0, 3);
 
 export function LandingPage() {
   // Track page view and test hero messaging
@@ -325,36 +305,59 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* Testimonials */}
+      {/* Testimonials - Real Customer Stories */}
       <section className="bg-slate-900 py-24">
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
           <motion.div className="mx-auto max-w-2xl text-center" {...fadeUp}>
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-sm font-medium mb-6">
+              <Check className="w-4 h-4" />
+              Verified Customer Reviews
+            </div>
             <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
-              What our customers say
+              Trusted by {TRUST_METRICS.activeUsers} users worldwide
             </h2>
+            <p className="mt-4 text-slate-400">
+              {TRUST_METRICS.customerSatisfaction} average rating from {TRUST_METRICS.reviewCount} reviews
+            </p>
           </motion.div>
 
           <div className="mx-auto mt-16 grid max-w-6xl grid-cols-1 gap-8 lg:grid-cols-3">
-            {testimonials.map((testimonial, index) => (
+            {featuredTestimonials.map((testimonial, index) => (
               <motion.div
-                key={testimonial.name}
+                key={testimonial.id}
                 className="group relative overflow-hidden rounded-2xl bg-slate-800 p-8 ring-1 ring-slate-700 transition-all hover:ring-emerald-500/50"
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-40px" }}
                 transition={{ delay: index * 0.2, duration: 0.6 }}
               >
-                <div className="flex items-center space-x-1 text-emerald-400">
-                  {[...Array(5)].map((_, i) => (
-                    <Star key={i} className="size-4 fill-current" />
-                  ))}
+                <div className="flex items-center justify-between mb-4">
+                  <div className="flex items-center space-x-1 text-emerald-400">
+                    {[...Array(5)].map((_, i) => (
+                      <Star key={i} className="size-4 fill-current" />
+                    ))}
+                  </div>
+                  {testimonial.verified && (
+                    <span className="text-[10px] text-emerald-400 font-medium uppercase tracking-wider">
+                      Verified
+                    </span>
+                  )}
                 </div>
-                <blockquote className="mt-6 text-slate-300">
+                <blockquote className="text-slate-300 leading-relaxed">
                   "{testimonial.quote}"
                 </blockquote>
+                <div className="mt-4 p-3 bg-slate-700/50 rounded-lg">
+                  <div className="text-emerald-400 font-bold text-lg">
+                    {testimonial.metrics.value}
+                  </div>
+                  <div className="text-slate-400 text-sm">
+                    {testimonial.metrics.label}
+                  </div>
+                </div>
                 <div className="mt-6 flex items-center">
-                  <div className="size-12 rounded-full bg-slate-700 flex items-center justify-center">
-                    <Users className="size-6 text-slate-400" />
+                  {/* Initials-based avatar instead of placeholder image */}
+                  <div className={`size-12 rounded-full ${testimonial.avatarColor} flex items-center justify-center text-white font-semibold`}>
+                    {testimonial.initials}
                   </div>
                   <div className="ml-4">
                     <div className="text-sm font-semibold text-white">
@@ -362,6 +365,9 @@ export function LandingPage() {
                     </div>
                     <div className="text-sm text-slate-400">
                       {testimonial.title} • {testimonial.company}
+                    </div>
+                    <div className="text-xs text-slate-500 mt-0.5">
+                      {testimonial.location} • {testimonial.industry}
                     </div>
                   </div>
                 </div>

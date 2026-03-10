@@ -9,6 +9,7 @@ import { motion } from "motion/react";
 import { useState, useEffect } from "react";
 import { MarketingEvents } from "@/lib/analytics";
 import { SEOHead, SEO_CONFIGS } from "@/components/seo/SEOHead";
+import { PRICING_PLANS, PRICING_FAQS } from "@/lib/pricing-config";
 
 const fadeUp = {
   initial: { opacity: 0, y: 24 },
@@ -16,88 +17,6 @@ const fadeUp = {
   viewport: { once: true, margin: "-60px" },
   transition: { duration: 0.5, ease: [0.25, 0.46, 0.45, 0.94] },
 };
-
-const plans = [
-  {
-    name: "Starter",
-    desc: "For small teams getting started with unified operations.",
-    price: { monthly: "Free", annual: "Free" },
-    priceNote: "Up to 3 users",
-    features: [
-      "3 team members",
-      "5 integrations",
-      "Core workspace modules",
-      "Basic AI suggestions",
-      "7-day data retention",
-      "Community support",
-    ],
-    cta: "Get started free",
-    highlighted: false,
-  },
-  {
-    name: "Pro",
-    desc: "For growing teams that need full AI capabilities and governance.",
-    price: { monthly: "$49", annual: "$39" },
-    priceNote: "per user / month",
-    features: [
-      "Unlimited team members",
-      "Unlimited integrations",
-      "All 15 workspace modules",
-      "7 AI agents with HITL",
-      "Full cognitive layer",
-      "90-day data retention",
-      "Priority support",
-      "Custom department hubs",
-    ],
-    cta: "Start free trial",
-    highlighted: true,
-  },
-  {
-    name: "Enterprise",
-    desc: "For organizations with advanced security, compliance, and scale needs.",
-    price: { monthly: "Custom", annual: "Custom" },
-    priceNote: "tailored to your org",
-    features: [
-      "Everything in Pro",
-      "SSO & SAML authentication",
-      "Custom data retention",
-      "Dedicated AI model training",
-      "SLA guarantees",
-      "Dedicated success manager",
-      "Custom integrations",
-      "On-premise deployment option",
-    ],
-    cta: "Talk to sales",
-    highlighted: false,
-  },
-];
-
-const faqs = [
-  {
-    q: "How does the free plan work?",
-    a: "The Starter plan is free forever for up to 3 users. You get access to core workspace modules and basic AI suggestions with no credit card required.",
-  },
-  {
-    q: "What's included in the free trial?",
-    a: "The 14-day Pro trial includes all features — all 15 modules, 7 AI agents, the full cognitive layer, and unlimited integrations. No credit card needed to start.",
-  },
-  {
-    q: "How does Human-in-the-Loop billing work?",
-    a: "HITL is included in all plans. AI agents propose actions and you approve or reject them — there's no per-action billing. The system learns from your decisions.",
-  },
-  {
-    q: "Can I change plans later?",
-    a: "Yes, you can upgrade or downgrade at any time. When upgrading, you'll be prorated. When downgrading, the change takes effect at your next billing cycle.",
-  },
-  {
-    q: "What integrations are supported?",
-    a: "We support 200+ integrations out of the box including Salesforce, HubSpot, Jira, Slack, Notion, Linear, GitHub, and more. Enterprise plans include custom integration support.",
-  },
-  {
-    q: "Is my data secure?",
-    a: "Absolutely. All data is encrypted at rest and in transit. We're SOC 2 Type II certified with GDPR compliance. Enterprise plans offer additional security controls and on-premise options.",
-  },
-];
 
 export function PricingPage() {
   const [isAnnual, setIsAnnual] = useState(false);
@@ -161,9 +80,9 @@ export function PricingPage() {
       {/* Pricing Cards */}
       <section className="pb-20 px-5 sm:px-8 max-w-[1200px] mx-auto">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {plans.map((plan, index) => (
+          {PRICING_PLANS.map((plan, index) => (
             <motion.div
-              key={plan.name}
+              key={plan.id}
               className={`relative overflow-hidden rounded-2xl border-2 bg-white p-8 transition-all hover:shadow-lg ${
                 plan.highlighted
                   ? "border-emerald-600 ring-2 ring-emerald-600/20 shadow-lg"
@@ -187,7 +106,7 @@ export function PricingPage() {
                   {plan.name}
                 </h3>
                 <p className="text-[#5f7268] text-[14px] mb-6">
-                  {plan.desc}
+                  {plan.description}
                 </p>
                 
                 <div className="mb-6">
@@ -260,7 +179,7 @@ export function PricingPage() {
         </motion.div>
         
         <div className="space-y-6">
-          {faqs.map((faq, index) => (
+          {PRICING_FAQS.map((faq, index) => (
             <motion.div
               key={index}
               className="border border-gray-200 rounded-xl overflow-hidden bg-white"
