@@ -1,6 +1,54 @@
 @import "tailwindcss";
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap");
 
 @custom-variant dark (&:is(.dark *));
+
+/*
+ * Workspace Live visual token bridge
+ * Applies only to authenticated workspace surfaces wrapped by .workspace-live-theme
+ * so marketing keeps its dedicated brand styling.
+ */
+.workspace-live-theme {
+  --font-size: 14px;
+  --background: #0f1523;
+  --foreground: #e8edf3;
+  --card: #151c2c;
+  --card-foreground: #e8edf3;
+  --popover: #151c2c;
+  --popover-foreground: #e8edf3;
+  --primary: #10b981;
+  --primary-foreground: #ffffff;
+  --secondary: #1a2333;
+  --secondary-foreground: #e8edf3;
+  --muted: #1a2333;
+  --muted-foreground: #94a3b8;
+  --accent: #1a2333;
+  --accent-foreground: #e8edf3;
+  --destructive: #e25757;
+  --destructive-foreground: #ffffff;
+  --border: #1e2d25;
+  --input: #1a2333;
+  --input-background: #151c2c;
+  --ring: #10b981;
+  --chart-1: #10b981;
+  --chart-2: #34d399;
+  --chart-3: #fbbf24;
+  --chart-4: #a78bfa;
+  --chart-5: #f472b6;
+  --sidebar: #0f1523;
+  --sidebar-foreground: #e8edf3;
+  --sidebar-primary: #10b981;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #151c2c;
+  --sidebar-accent-foreground: #e8edf3;
+  --sidebar-border: #1a2333;
+  --sidebar-ring: #10b981;
+}
+
+.workspace-live-theme,
+.workspace-live-theme * {
+  font-family: "Inter", var(--font-sans), system-ui, sans-serif;
+}
 
 /* Avoid white flash before React loads; matches landing background */
 body,

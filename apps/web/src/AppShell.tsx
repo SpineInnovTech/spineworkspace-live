@@ -55,8 +55,9 @@ import { LoginPage } from "@/components/auth/login-page";
 import { SignUpPage } from "@/components/auth/signup-page";
 import { OnboardingFlowStreamlined } from "@/components/onboarding/onboarding-flow-streamlined";
 import { LoaderPhase1 } from "@/components/workspace/loader-phase1";
-import { WorkspaceShellNew } from "@/components/workspace/workspace-shell-new";
+import { WorkspaceShell } from "@/components/workspace-shell";
 import { HydrationFabric } from "@/components/hydration";
+import { ThemeProvider } from "@/components/theme-provider";
 
 // Types
 import type { Domain } from "@/components/workspace/workspace-config";
@@ -473,13 +474,8 @@ function WorkspaceApp() {
               tenantId: auth.user?.user_metadata?.tenant_id || auth.user?.app_metadata?.tenant_id || "default",
             }}
           >
-            <WorkspaceShellNew
-              domain={domain}
-              userName={userName}
-              department={department}
-              initialView={workspacePreference === "PERSONAL" ? "PERSONAL" : "WORK"}
-              initialPath={initialPath}
-              onLogout={handleLogout}
+            <WorkspaceShell
+              initialCtx={(DOMAIN_CTX_MAP[domain] || "CTX_BIZOPS") as any}
             />
           </HydrationFabric>
         </GoalProvider>
@@ -516,13 +512,8 @@ function MockWorkspaceApp() {
             tenantId: "mock-tenant",
           }}
         >
-          <WorkspaceShellNew
-            domain={domain}
-            userName={userName}
-            department={department}
-            initialView={workspacePreference === "PERSONAL" ? "PERSONAL" : "WORK"}
-            initialPath={undefined}
-            onLogout={handleLogout}
+          <WorkspaceShell
+            initialCtx={(DOMAIN_CTX_MAP[domain] || "CTX_BIZOPS") as any}
           />
         </HydrationFabric>
       </GoalProvider>
@@ -538,14 +529,18 @@ export { ErrorBoundary };
 
 export default function AppShell() {
   return (
-    <ErrorBoundary>
-      <QueryClientProvider client={queryClient}>
-        <AuthProvider>
-          <SpineProvider>
-            <WorkspaceApp />
-          </SpineProvider>
-        </AuthProvider>
-      </QueryClientProvider>
-    </ErrorBoundary>
+    <div className="workspace-live-theme">
+      <ThemeProvider>
+        <ErrorBoundary>
+          <QueryClientProvider client={queryClient}>
+            <AuthProvider>
+              <SpineProvider>
+                <WorkspaceApp />
+              </SpineProvider>
+            </AuthProvider>
+          </QueryClientProvider>
+        </ErrorBoundary>
+      </ThemeProvider>
+    </div>
   );
 }
