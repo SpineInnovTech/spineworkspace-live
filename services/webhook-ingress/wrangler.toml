@@ -1,0 +1,36 @@
+name = "integratewise-webhook-ingress"
+main = "src/index.ts"
+compatibility_date = "2024-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Service bindings
+[[services]]
+binding = "BFF"
+service = "integratewise-bff"
+
+[[services]]
+binding = "CONNECTOR"
+service = "integratewise-connector"
+
+# KV Namespaces
+[[kv_namespaces]]
+binding = "WEBHOOK_LOG"
+id = "webhook-log-kv-id" # Replace with actual KV ID
+
+[[kv_namespaces]]
+binding = "WEBHOOK_SECRETS"
+id = "webhook-secrets-kv-id" # Replace with actual KV ID
+
+[[kv_namespaces]]
+binding = "CONNECTOR_STATUS"
+id = "f7a3d773ff2841f7954d3cfeae82594f" # Reuse existing connector status KV
+
+# Secrets (configured via wrangler secret or Doppler)
+[vars]
+ENVIRONMENT = "production"
+
+[env.staging]
+name = "integratewise-webhook-ingress-staging"
+
+[env.production]
+name = "integratewise-webhook-ingress"

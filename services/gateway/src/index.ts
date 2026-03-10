@@ -25,6 +25,11 @@ export interface Env {
   KNOWLEDGE: Fetcher;
   BFF: Fetcher;
   L2: Fetcher;
+  // P1 Real Data Flows - Individual sync services
+  HUBSPOT_SYNC?: Fetcher; // HubSpot CRM sync service
+  
+  // Real-time Webhook Ingress
+  WEBHOOK_INGRESS?: Fetcher; // Webhook ingestion and real-time broadcasting
   // KV
   RATE_LIMITS: KVNamespace;
   SESSIONS: KVNamespace;
@@ -75,7 +80,7 @@ const ROUTES: [string, RouteTarget][] = [
   ['/stream', 'BFF'],
   ['/admin', 'INTERNAL_ADMIN'],
   ['/webhooks/billing', 'INTERNAL_BILLING'],
-  ['/webhooks', 'CONNECTOR'],
+  ['/webhooks', 'WEBHOOK_INGRESS'], // Real-time webhook ingestion
 ];
 
 /**
@@ -95,9 +100,38 @@ function routeRequest(request: Request, env: Env, target: RouteTarget): Promise<
       return routeKnowledgeRequest(request, env);
     case 'INTERNAL_TENANTS':
       return Promise.resolve(tenantsApp.fetch(request, env));
+    case 'WEBHOOK_INGRESS':
+      return routeWebhookIngressRequest(request, env);
     default:
       return Promise.resolve((env[target] as Fetcher).fetch(request));
   }
+}
+
+/**
+ * Route webhook requests to the ingress service
+ * Handles: /webhooks/:provider (hubspot, stripe, github, salesforce)
+ */
+function routeWebhookIngressRequest(request: Request, env: Env): Promise<Response> {
+  if (!env.WEBHOOK_INGRESS) {
+    // Fallback to CONNECTOR if webhook-ingress not deployed
+    return routeConnectorRequest(request, env);
+  }
+  
+  const url = new URL(request.url);
+  
+  // Route specific provider webhooks
+  const providerMatch = url.pathname.match(/^\/webhooks\/([^/]+)$/);
+  if (providerMatch) {
+    const provider = providerMatch[1];
+    const allowedProviders = ['hubspot', 'salesforce', 'stripe', 'github'];
+    
+    if (!allowedProviders.includes(provider)) {
+      return Promise.resolve(new Response('Unknown webhook provider', { status: 400 }));
+    }
+  }
+  
+  // Route to webhook-ingress service
+  return env.WEBHOOK_INGRESS.fetch(request);
 }
 
 function routeIntelligenceRequest(request: Request, env: Env): Promise<Response> {
@@ -195,6 +229,25 @@ function routeConnectorRequest(request: Request, env: Env): Promise<Response> {
   const url = new URL(request.url);
   let rewrittenPath = url.pathname;
   let rewrittenMethod = request.method;
+
+  // Route to HubSpot Sync Service for status and sync endpoints (P1 Real Data Flows)
+  const hubspotStatusMatch = rewrittenPath.match(/^\/api\/v1\/connector\/status\/(.+)$/);
+  if (hubspotStatusMatch && env.HUBSPOT_SYNC) {
+    // Route to hubspot-sync service: /api/v1/connector/status/:tenantId -> /api/status/:tenantId
+    const rewrittenUrl = new URL(request.url);
+    rewrittenUrl.pathname = `/api/status/${hubspotStatusMatch[1]}`;
+    const rewrittenRequest = new Request(rewrittenUrl.toString(), request);
+    return env.HUBSPOT_SYNC.fetch(rewrittenRequest);
+  }
+
+  const hubspotSyncMatch = rewrittenPath.match(/^\/api\/v1\/connector\/sync\/(.+)$/);
+  if (hubspotSyncMatch && env.HUBSPOT_SYNC) {
+    // Route to hubspot-sync service: /api/v1/connector/sync/:tenantId -> /api/sync/:tenantId
+    const rewrittenUrl = new URL(request.url);
+    rewrittenUrl.pathname = `/api/sync/${hubspotSyncMatch[1]}`;
+    const rewrittenRequest = new Request(rewrittenUrl.toString(), request);
+    return env.HUBSPOT_SYNC.fetch(rewrittenRequest);
+  }
 
   // Support legacy/pluralized frontend connector routes.
   if (rewrittenPath === '/api/v1/connectors/list') {
