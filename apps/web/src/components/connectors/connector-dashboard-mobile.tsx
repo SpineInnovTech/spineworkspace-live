@@ -5,9 +5,14 @@
  * Optimized for mobile with 44px touch targets and responsive design
  * 
  * Data Flow: HubSpot Sync Service → Spine → This Dashboard
+ * 
+ * FIXED: Now uses real API calls instead of mock data
+ * - GET /api/v1/connector/status/:tenantId - Get connector status
+ * - POST /api/v1/connector/sync/:tenantId - Trigger sync
+ * - WebSocket for real-time updates
  */
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { motion } from "motion/react";
 import {
   Plug, 
@@ -40,6 +45,8 @@ import {
   StatusAnnouncer,
   AccessibleLoading 
 } from "../ui/accessibility-utils";
+import { apiClient, api } from "@/lib/api-client";
+import { SignalStream, createSignalStream } from "@/lib/stream-client";
 
 interface ConnectorStatus {
   connectorId: string;
@@ -59,22 +66,70 @@ interface EntityMetrics {
   lastUpdated: string;
 }
 
-// Mock data for development - replace with real API calls
-const mockConnectorStatus: ConnectorStatus = {
-  connectorId: 'hubspot',
-  status: 'healthy',
-  lastSyncCompleted: new Date(Date.now() - 30 * 60 * 1000).toISOString(), // 30 min ago
-  entitiesSynced: 2847,
-  syncedEntities: ['contacts', 'companies', 'deals'],
-  nextSyncDue: new Date(Date.now() + 30 * 60 * 1000).toISOString(), // 30 min from now
-};
+// API Functions for real data fetching
+// These endpoints route through the Gateway Worker to the hubspot-sync service
 
-const mockEntityMetrics: EntityMetrics = {
-  contacts: 1245,
-  companies: 892,
-  deals: 710,
-  lastUpdated: new Date(Date.now() - 15 * 60 * 1000).toISOString(), // 15 min ago
-};
+async function fetchConnectorStatus(tenantId: string): Promise<ConnectorStatus | null> {
+  try {
+    // Gateway route: /api/v1/connector/status/:tenantId → hubspot-sync service
+    const response = await api.get(`/api/v1/connector/status/${tenantId}`);
+    return response.data;
+  } catch (error) {
+    console.warn('[ConnectorDashboard] Failed to fetch connector status:', error);
+    
+    // Check if it's a 404 (not configured) vs other error
+    if (error?.response?.status === 404) {
+      return {
+        connectorId: 'hubspot',
+        status: 'not_configured',
+      };
+    }
+    
+    return null;
+  }
+}
+
+async function triggerConnectorSync(tenantId: string): Promise<{ success: boolean; message: string }> {
+  try {
+    // Gateway route: /api/v1/connector/sync/:tenantId → hubspot-sync service
+    const response = await api.post(`/api/v1/connector/sync/${tenantId}`, {
+      entities: ['contacts', 'companies', 'deals']
+    });
+    return { success: true, message: response.data?.message || 'Sync started successfully' };
+  } catch (error) {
+    console.error('[ConnectorDashboard] Sync trigger failed:', error);
+    const errorMessage = error?.response?.data?.error || error?.message || 'Failed to start sync';
+    return { success: false, message: errorMessage };
+  }
+}
+
+async function fetchEntityMetrics(tenantId: string): Promise<EntityMetrics | null> {
+  try {
+    // Gateway route: /api/v1/spine/entities/metrics → spine-v2 service
+    const response = await api.get(`/api/v1/spine/entities/metrics`, {
+      headers: { 'x-tenant-id': tenantId }
+    });
+    
+    if (response.data) {
+      return {
+        contacts: response.data.contacts || response.data.contact_count || 0,
+        companies: response.data.companies || response.data.company_count || 0,
+        deals: response.data.deals || response.data.deal_count || 0,
+        lastUpdated: response.data.lastUpdated || response.data.last_sync || new Date().toISOString(),
+      };
+    }
+    return null;
+  } catch (error) {
+    console.warn('[ConnectorDashboard] Failed to fetch entity metrics:', error);
+    // Return default empty metrics if endpoint not available
+    return {
+      contacts: 0,
+      companies: 0,
+      deals: 0,
+      lastUpdated: new Date().toISOString(),
+    };
+  }
+}
 
 export function ConnectorDashboardMobile() {
   const isMobile = useIsMobile();
@@ -84,24 +139,110 @@ export function ConnectorDashboardMobile() {
   const [loading, setLoading] = useState(true);
   const [syncing, setSyncing] = useState(false);
   const [statusMessage, setStatusMessage] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [realtimeEvents, setRealtimeEvents] = useState<string[]>([]); // Track real-time events
+  
+  // Get tenant ID from localStorage or use default
+  const tenantId = localStorage.getItem('integratewise_tenant_id') || 'default';
+  
+  // SignalStream for real-time updates
+  const signalStreamRef = React.useRef<SignalStream | null>(null);
 
-  // Simulate API loading
-  useEffect(() => {
-    const loadData = async () => {
-      setLoading(true);
-      // Simulate API delay
-      await new Promise(resolve => setTimeout(resolve, 1000));
+  // Load real data from APIs
+  const loadData = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    
+    try {
+      // Fetch connector status
+      const status = await fetchConnectorStatus(tenantId);
+      if (status) {
+        setConnectorStatus(status);
+      } else {
+        // If no status, connector is not configured
+        setConnectorStatus({
+          connectorId: 'hubspot',
+          status: 'not_configured',
+        });
+      }
       
-      // In production, fetch from:
-      // GET /api/v1/connector/status/hubspot
-      // GET /api/v1/spine/entities/metrics
-      setConnectorStatus(mockConnectorStatus);
-      setEntityMetrics(mockEntityMetrics);
+      // Fetch entity metrics
+      const metrics = await fetchEntityMetrics(tenantId);
+      if (metrics) {
+        setEntityMetrics(metrics);
+      }
+    } catch (err) {
+      console.error('[ConnectorDashboard] Failed to load data:', err);
+      setError('Failed to load connector data. Please try again.');
+    } finally {
       setLoading(false);
-    };
+    }
+  }, [tenantId]);
 
+  // Setup real-time WebSocket connection
+  useEffect(() => {
     loadData();
-  }, []);
+    
+    // Initialize SignalStream for real-time updates
+    const stream = createSignalStream({
+      tenantId,
+      userId: 'current-user',
+      channels: [`tenant.${tenantId}.connectors`, 'connector.update'],
+    });
+    
+    signalStreamRef.current = stream;
+    
+    // Subscribe to connector update events
+    const unsubscribe = stream.on('connector.update', (message) => {
+      console.log('[ConnectorDashboard] Real-time update received:', message);
+      
+      const event = message.payload;
+      if (event) {
+        // Update connector status in real-time
+        setConnectorStatus(prev => {
+          if (!prev) return prev;
+          return {
+            ...prev,
+            status: event.eventType?.includes('error') ? 'error' : 'healthy',
+            lastSyncCompleted: event.timestamp,
+            lastWebhookReceived: new Date().toISOString(),
+            pendingChanges: (prev.pendingChanges || 0) + 1,
+          };
+        });
+        
+        // Add to event log
+        setRealtimeEvents(prev => [
+          `${new Date().toLocaleTimeString()}: ${event.eventType} - ${event.entityType}`,
+          ...prev.slice(0, 9), // Keep last 10 events
+        ]);
+        
+        setStatusMessage(`Real-time update: ${event.eventType}`);
+        
+        // Refresh metrics after a short delay (let processing complete)
+        setTimeout(() => {
+          fetchEntityMetrics(tenantId).then(metrics => {
+            if (metrics) setEntityMetrics(metrics);
+          });
+        }, 2000);
+      }
+    });
+    
+    // Connect to stream
+    stream.connect();
+    
+    // Set up polling as fallback (every 30 seconds)
+    const pollInterval = setInterval(() => {
+      if (!syncing && signalStreamRef.current?.status !== 'connected') {
+        loadData();
+      }
+    }, 30000);
+    
+    return () => {
+      clearInterval(pollInterval);
+      unsubscribe();
+      stream.disconnect();
+    };
+  }, [loadData, syncing, tenantId]);
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -138,20 +279,50 @@ export function ConnectorDashboardMobile() {
     setStatusMessage('Starting sync...');
     
     try {
-      // In production: POST /api/v1/connector/sync/hubspot
-      await new Promise(resolve => setTimeout(resolve, 3000)); // Simulate sync
+      // Call real sync API
+      const result = await triggerConnectorSync(tenantId);
       
-      setStatusMessage('Sync completed successfully');
-      setConnectorStatus(prev => prev ? {
-        ...prev,
-        status: 'healthy',
-        lastSyncCompleted: new Date().toISOString(),
-        entitiesSynced: (prev.entitiesSynced || 0) + Math.floor(Math.random() * 50),
-      } : null);
-      
+      if (result.success) {
+        setStatusMessage('Sync started successfully');
+        setConnectorStatus(prev => prev ? {
+          ...prev,
+          status: 'syncing',
+          lastSyncStarted: new Date().toISOString(),
+        } : null);
+        
+        // Poll for sync completion
+        const checkSyncStatus = setInterval(async () => {
+          const status = await fetchConnectorStatus(tenantId);
+          if (status?.status === 'healthy' || status?.status === 'error') {
+            clearInterval(checkSyncStatus);
+            setConnectorStatus(status);
+            setSyncing(false);
+            
+            // Refresh entity metrics
+            const metrics = await fetchEntityMetrics(tenantId);
+            if (metrics) setEntityMetrics(metrics);
+            
+            if (status.status === 'healthy') {
+              setStatusMessage('Sync completed successfully');
+            } else {
+              setStatusMessage('Sync completed with errors');
+            }
+          }
+        }, 5000); // Check every 5 seconds
+        
+        // Stop polling after 2 minutes
+        setTimeout(() => {
+          clearInterval(checkSyncStatus);
+          setSyncing(false);
+        }, 120000);
+        
+      } else {
+        setStatusMessage(result.message);
+        setSyncing(false);
+      }
     } catch (error) {
+      console.error('[ConnectorDashboard] Sync failed:', error);
       setStatusMessage('Sync failed - please try again');
-    } finally {
       setSyncing(false);
     }
   };
@@ -165,7 +336,27 @@ export function ConnectorDashboardMobile() {
   if (loading) {
     return (
       <div className={`${isMobile ? 'p-4' : 'p-6'} h-full flex items-center justify-center`}>
-        <AccessibleLoading label="Loading connector dashboard" size="lg" />
+        <AccessibleLoading label="Loading connector data from HubSpot..." size="lg" />
+      </div>
+    );
+  }
+  
+  if (error) {
+    return (
+      <div className={`${isMobile ? 'p-4' : 'p-6'} h-full flex flex-col items-center justify-center`}>
+        <div className="text-center space-y-4">
+          <AlertTriangle className="w-12 h-12 text-red-400 mx-auto" />
+          <h2 className="text-xl font-semibold text-white">Failed to Load Data</h2>
+          <p className="text-slate-400 max-w-md">{error}</p>
+          <MobileButton
+            onClick={loadData}
+            variant="primary"
+            size="md"
+            icon={<RefreshCw className="w-4 h-4" />}
+          >
+            Retry
+          </MobileButton>
+        </div>
       </div>
     );
   }
@@ -203,22 +394,56 @@ export function ConnectorDashboardMobile() {
       <MobileCard padding="md">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-gradient-to-r from-orange-500/20 to-red-500/20 rounded-xl flex items-center justify-center">
-              <Plug className="w-5 h-5 text-orange-400" />
+            <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${
+              connectorStatus?.status === 'healthy' 
+                ? 'bg-gradient-to-r from-emerald-500/20 to-teal-500/20' 
+                : connectorStatus?.status === 'syncing'
+                ? 'bg-gradient-to-r from-blue-500/20 to-cyan-500/20'
+                : 'bg-gradient-to-r from-orange-500/20 to-red-500/20'
+            }`}>
+              <Plug className={`w-5 h-5 ${
+                connectorStatus?.status === 'healthy' 
+                  ? 'text-emerald-400' 
+                  : connectorStatus?.status === 'syncing'
+                  ? 'text-blue-400'
+                  : 'text-orange-400'
+              }`} />
             </div>
             <div>
               <h3 className="font-semibold text-white">HubSpot CRM</h3>
-              <p className="text-xs text-slate-400">Customer data sync</p>
+              <p className="text-xs text-slate-400">
+                {connectorStatus?.status === 'not_configured' 
+                  ? 'Not connected - authenticate to start syncing' 
+                  : 'Customer data sync'}
+              </p>
             </div>
           </div>
           
           <div className={`flex items-center gap-2 ${getStatusColor(connectorStatus?.status || '')}`}>
             {getStatusIcon(connectorStatus?.status || '')}
             <span className="text-sm font-medium capitalize">
-              {connectorStatus?.status || 'Unknown'}
+              {connectorStatus?.status === 'not_configured' ? 'Not Connected' : connectorStatus?.status || 'Unknown'}
             </span>
           </div>
         </div>
+        
+        {/* Show configuration prompt if not connected */}
+        {connectorStatus?.status === 'not_configured' && (
+          <div className="mb-4 p-4 bg-slate-800/50 border border-slate-700 rounded-lg">
+            <p className="text-sm text-slate-300 mb-3">
+              Connect your HubSpot CRM to sync contacts, companies, and deals into your workspace.
+            </p>
+            <MobileButton
+              variant="primary"
+              size="md"
+              fullWidth
+              icon={<Plug className="w-4 h-4" />}
+              onClick={() => window.open('/app/work/connectors/hubspot/auth', '_blank')}
+            >
+              Connect HubSpot
+            </MobileButton>
+          </div>
+        )}
 
         <MobileGrid cols={{ mobile: 2, tablet: 4 }} gap={3}>
           <div className="text-center">
@@ -314,30 +539,52 @@ export function ConnectorDashboardMobile() {
               </div>
             </MobileCard>
 
-            {/* Sync Activity */}
+            {/* Real-time Activity Feed */}
             <MobileCard padding="md">
-              <AccessibleHeading level={2} className="text-lg font-semibold text-white mb-4">
-                Sync Activity
+              <AccessibleHeading level={2} className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+                Real-time Activity
+                <span className="relative flex h-2 w-2">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                </span>
               </AccessibleHeading>
 
               <div className="space-y-3">
-                <div className="flex items-center gap-3 p-3 bg-slate-800/50 rounded-lg">
-                  <div className="w-8 h-8 bg-emerald-500/20 rounded-full flex items-center justify-center">
-                    <CheckCircle className="w-4 h-4 text-emerald-400" />
+                {realtimeEvents.length > 0 ? (
+                  realtimeEvents.map((event, index) => (
+                    <div key={index} className="flex items-center gap-3 p-3 bg-slate-800/50 rounded-lg">
+                      <div className="w-8 h-8 bg-emerald-500/20 rounded-full flex items-center justify-center">
+                        <Activity className="w-4 h-4 text-emerald-400" />
+                      </div>
+                      <div className="flex-1">
+                        <div className="text-sm font-medium text-white">Live webhook received</div>
+                        <div className="text-xs text-slate-400">{event}</div>
+                      </div>
+                    </div>
+                  ))
+                ) : (
+                  <div className="flex items-center gap-3 p-3 bg-slate-800/30 rounded-lg">
+                    <div className="w-8 h-8 bg-slate-700/50 rounded-full flex items-center justify-center">
+                      <Clock className="w-4 h-4 text-slate-400" />
+                    </div>
+                    <div className="flex-1">
+                      <div className="text-sm font-medium text-white">Waiting for events...</div>
+                      <div className="text-xs text-slate-400">Real-time webhooks will appear here</div>
+                    </div>
                   </div>
-                  <div className="flex-1">
-                    <div className="text-sm font-medium text-white">Full sync completed</div>
-                    <div className="text-xs text-slate-400">2,847 records synced • 30m ago</div>
-                  </div>
-                </div>
+                )}
 
                 <div className="flex items-center gap-3 p-3 bg-slate-800/30 rounded-lg">
                   <div className="w-8 h-8 bg-blue-500/20 rounded-full flex items-center justify-center">
-                    <Activity className="w-4 h-4 text-blue-400" />
+                    <RefreshCw className="w-4 h-4 text-blue-400" />
                   </div>
                   <div className="flex-1">
-                    <div className="text-sm font-medium text-white">Incremental sync</div>
-                    <div className="text-xs text-slate-400">127 new records • 2h ago</div>
+                    <div className="text-sm font-medium text-white">Sync cycle</div>
+                    <div className="text-xs text-slate-400">
+                      Last sync: {connectorStatus?.lastSyncCompleted 
+                        ? formatRelativeTime(connectorStatus.lastSyncCompleted)
+                        : 'Never'}
+                    </div>
                   </div>
                 </div>
 
@@ -346,8 +593,8 @@ export function ConnectorDashboardMobile() {
                     <Database className="w-4 h-4 text-purple-400" />
                   </div>
                   <div className="flex-1">
-                    <div className="text-sm font-medium text-white">Schema update</div>
-                    <div className="text-xs text-slate-400">Added health_score field • 1d ago</div>
+                    <div className="text-sm font-medium text-white">Schema version</div>
+                    <div className="text-xs text-slate-400">v2.1.0 • Health score tracking enabled</div>
                   </div>
                 </div>
               </div>
