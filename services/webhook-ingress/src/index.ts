@@ -23,8 +23,8 @@ interface Env {
   CONNECTOR: Fetcher;              // Connector service for credential lookup
   
   // KV stores
-  WEBHOOK_LOG: KVNamespace;        // Audit log of received webhooks
-  WEBHOOK_SECRETS: KVNamespace;    // Per-tenant webhook secrets
+  WEBHOOK_LOG?: KVNamespace;       // Audit log of received webhooks
+  WEBHOOK_SECRETS?: KVNamespace;   // Per-tenant webhook secrets
   CONNECTOR_STATUS: KVNamespace;  // Connector status updates
   
   // Secrets
@@ -64,8 +64,9 @@ app.get('/health', (c) => {
 app.post('/webhooks/hubspot', async (c) => {
   const startTime = Date.now();
   const body = await c.req.text();
-  const signature = c.req.header('X-HubSpot-Signature') || 
-                     c.req.header('X-HubSpot-Signature-v3');
+  const signature = c.req.header('X-HubSpot-Signature') ||
+    c.req.header('X-HubSpot-Signature-v3');
+  const timestampHeader = c.req.header('X-HubSpot-Request-Timestamp');
   
   // Get tenant from request (HubSpot sends app ID, we map to tenant)
   const appId = c.req.query('appId');
@@ -77,7 +78,14 @@ app.post('/webhooks/hubspot', async (c) => {
   
   // Verify signature if secret configured
   if (c.env.HUBSPOT_WEBHOOK_SECRET && signature) {
-    const isValid = verifyHubSpotSignature(body, signature, c.env.HUBSPOT_WEBHOOK_SECRET);
+    const isValid = await verifyHubSpotSignature({
+      body,
+      signature,
+      secret: c.env.HUBSPOT_WEBHOOK_SECRET,
+      method: c.req.method,
+      url: c.req.url,
+      timestampHeader,
+    });
     if (!isValid) {
       console.error('[HubSpot Webhook] Invalid signature');
       return c.json({ error: 'Invalid signature' }, 401);
@@ -104,17 +112,19 @@ app.post('/webhooks/hubspot', async (c) => {
     }
     
     // Log webhook
-    await c.env.WEBHOOK_LOG.put(
-      `webhook:${tenantId}:hubspot:${Date.now()}`,
-      JSON.stringify({
-        timestamp: new Date().toISOString(),
-        provider: 'hubspot',
-        tenantId,
-        eventCount: results.length,
-        processingTime: Date.now() - startTime,
-      }),
-      { expirationTtl: 86400 * 7 } // 7 days retention
-    );
+    if (c.env.WEBHOOK_LOG) {
+      await c.env.WEBHOOK_LOG.put(
+        `webhook:${tenantId}:hubspot:${Date.now()}`,
+        JSON.stringify({
+          timestamp: new Date().toISOString(),
+          provider: 'hubspot',
+          tenantId,
+          eventCount: results.length,
+          processingTime: Date.now() - startTime,
+        }),
+        { expirationTtl: 86400 * 7 } // 7 days retention
+      );
+    }
     
     return c.json({ 
       success: true, 
@@ -139,7 +149,6 @@ app.post('/webhooks/hubspot', async (c) => {
 app.post('/webhooks/salesforce', async (c) => {
   const startTime = Date.now();
   const body = await c.req.text();
-  const signature = c.req.header('X-Salesforce-Signature');
   
   // Salesforce uses certificate-based auth, verify if needed
   // For now, rely on tenant mapping
@@ -182,7 +191,7 @@ app.post('/webhooks/stripe', async (c) => {
   
   // Verify Stripe signature
   if (c.env.STRIPE_WEBHOOK_SECRET && signature) {
-    const isValid = verifyStripeSignature(body, signature, c.env.STRIPE_WEBHOOK_SECRET);
+    const isValid = await verifyStripeSignature(body, signature, c.env.STRIPE_WEBHOOK_SECRET);
     if (!isValid) {
       return c.json({ error: 'Invalid signature' }, 401);
     }
@@ -221,7 +230,7 @@ app.post('/webhooks/github', async (c) => {
   
   // Verify signature
   if (c.env.GITHUB_WEBHOOK_SECRET && signature) {
-    const isValid = verifyGitHubSignature(body, signature, c.env.GITHUB_WEBHOOK_SECRET);
+    const isValid = await verifyGitHubSignature(body, signature, c.env.GITHUB_WEBHOOK_SECRET);
     if (!isValid) {
       return c.json({ error: 'Invalid signature' }, 401);
     }
@@ -359,31 +368,80 @@ async function broadcastConnectorEvent(
 // SIGNATURE VERIFICATION
 // =============================================================================
 
-function verifyHubSpotSignature(body: string, signature: string, secret: string): boolean {
-  // HubSpot uses SHA-256 HMAC
-  const encoder = new TextEncoder();
-  const key = crypto.subtle.importKey(
+async function verifyHubSpotSignature(input: {
+  body: string;
+  signature: string;
+  secret: string;
+  method: string;
+  url: string;
+  timestampHeader?: string | null;
+}): Promise<boolean> {
+  const signature = input.signature.trim();
+
+  // HubSpot v3 (recommended): base64(HMAC_SHA256(method + url + body + timestamp))
+  if (signature.length > 50 && input.timestampHeader) {
+    const payload = `${input.method}${new URL(input.url).toString()}${input.body}${input.timestampHeader}`;
+    const digest = await hmacSha256(input.secret, payload, 'base64');
+    return timingSafeEqual(digest, signature);
+  }
+
+  // HubSpot legacy: hex(HMAC_SHA256(body))
+  const hexDigest = await hmacSha256(input.secret, input.body, 'hex');
+  return timingSafeEqual(hexDigest.toLowerCase(), signature.toLowerCase());
+}
+
+async function verifyStripeSignature(body: string, signature: string, secret: string): Promise<boolean> {
+  const parsed = parseStripeSignature(signature);
+  if (!parsed.timestamp || !parsed.v1) return false;
+
+  const signedPayload = `${parsed.timestamp}.${body}`;
+  const expected = await hmacSha256(secret, signedPayload, 'hex');
+  return timingSafeEqual(expected, parsed.v1.toLowerCase());
+}
+
+async function verifyGitHubSignature(body: string, signature: string, secret: string): Promise<boolean> {
+  const normalized = signature.replace(/^sha256=/, '').toLowerCase();
+  const expected = await hmacSha256(secret, body, 'hex');
+  return timingSafeEqual(expected, normalized);
+}
+
+function parseStripeSignature(header: string): { timestamp?: string; v1?: string } {
+  const out: { timestamp?: string; v1?: string } = {};
+  for (const part of header.split(',')) {
+    const [key, value] = part.split('=');
+    if (key === 't') out.timestamp = value;
+    if (key === 'v1') out.v1 = value;
+  }
+  return out;
+}
+
+function timingSafeEqual(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let mismatch = 0;
+  for (let i = 0; i < a.length; i++) {
+    mismatch |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  }
+  return mismatch === 0;
+}
+
+async function hmacSha256(secret: string, payload: string, encoding: 'hex' | 'base64'): Promise<string> {
+  const key = await crypto.subtle.importKey(
     'raw',
-    encoder.encode(secret),
+    new TextEncoder().encode(secret),
     { name: 'HMAC', hash: 'SHA-256' },
     false,
     ['sign']
   );
-  
-  // Simplified - actual implementation would use crypto.subtle.sign
-  // and timing-safe comparison
-  return true; // Placeholder
-}
+  const digest = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(payload));
+  const bytes = new Uint8Array(digest);
 
-function verifyStripeSignature(body: string, signature: string, secret: string): boolean {
-  // Stripe signatures are v1,timestamp,payload format
-  // Parse and verify using crypto
-  return true; // Placeholder - implement full verification
-}
+  if (encoding === 'base64') {
+    let binary = '';
+    for (const b of bytes) binary += String.fromCharCode(b);
+    return btoa(binary);
+  }
 
-function verifyGitHubSignature(body: string, signature: string, secret: string): boolean {
-  // GitHub uses sha256=prefix
-  return true; // Placeholder
+  return [...bytes].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
 // =============================================================================

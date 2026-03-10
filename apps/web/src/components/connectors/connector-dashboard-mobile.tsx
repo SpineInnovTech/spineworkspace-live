@@ -45,7 +45,7 @@ import {
   StatusAnnouncer,
   AccessibleLoading 
 } from "../ui/accessibility-utils";
-import { apiClient, api } from "@/lib/api-client";
+import apiClient from "@/lib/api-client";
 import { SignalStream, createSignalStream } from "@/lib/stream-client";
 
 interface ConnectorStatus {
@@ -57,6 +57,8 @@ interface ConnectorStatus {
   syncedEntities?: string[];
   error?: string;
   nextSyncDue?: string;
+  lastWebhookReceived?: string;
+  pendingChanges?: number;
 }
 
 interface EntityMetrics {
@@ -71,51 +73,73 @@ interface EntityMetrics {
 
 async function fetchConnectorStatus(tenantId: string): Promise<ConnectorStatus | null> {
   try {
-    // Gateway route: /api/v1/connector/status/:tenantId → hubspot-sync service
-    const response = await api.get(`/api/v1/connector/status/${tenantId}`);
-    return response.data;
+    const response = await apiClient.apiFetch<{
+      provider?: string;
+      status?: string;
+      connector?: {
+        updated_at?: string;
+      };
+    }>(`/api/v1/connectors/hubspot/status`, {}, "ConnectorStatus(hubspot)");
+
+    const rawStatus = response?.status || "not_connected";
+    const mappedStatus: ConnectorStatus["status"] =
+      rawStatus === "active" || rawStatus === "healthy"
+        ? "healthy"
+        : rawStatus === "syncing"
+          ? "syncing"
+          : rawStatus === "error"
+            ? "error"
+            : "not_configured";
+
+    return {
+      connectorId: "hubspot",
+      status: mappedStatus,
+      lastSyncCompleted: response?.connector?.updated_at,
+    };
   } catch (error) {
     console.warn('[ConnectorDashboard] Failed to fetch connector status:', error);
-    
-    // Check if it's a 404 (not configured) vs other error
-    if (error?.response?.status === 404) {
+
+    const statusCode = (error as { status?: number } | undefined)?.status;
+    if (statusCode === 404) {
       return {
         connectorId: 'hubspot',
         status: 'not_configured',
       };
     }
-    
+
     return null;
   }
 }
 
 async function triggerConnectorSync(tenantId: string): Promise<{ success: boolean; message: string }> {
-  try {
-    // Gateway route: /api/v1/connector/sync/:tenantId → hubspot-sync service
-    const response = await api.post(`/api/v1/connector/sync/${tenantId}`, {
-      entities: ['contacts', 'companies', 'deals']
-    });
-    return { success: true, message: response.data?.message || 'Sync started successfully' };
-  } catch (error) {
-    console.error('[ConnectorDashboard] Sync trigger failed:', error);
-    const errorMessage = error?.response?.data?.error || error?.message || 'Failed to start sync';
-    return { success: false, message: errorMessage };
-  }
+  void tenantId;
+  return {
+    success: false,
+    message: 'Manual sync endpoint is not available yet. Automatic sync and webhooks remain active.',
+  };
 }
 
 async function fetchEntityMetrics(tenantId: string): Promise<EntityMetrics | null> {
   try {
-    // Gateway route: /api/v1/spine/entities/metrics → spine-v2 service
-    const response = await api.get(`/api/v1/spine/entities/metrics`, {
-      headers: { 'x-tenant-id': tenantId }
-    });
-    
-    if (response.data) {
+    const response = await apiClient.apiFetch<{
+      contacts?: number;
+      contact_count?: number;
+      companies?: number;
+      company_count?: number;
+      deals?: number;
+      deal_count?: number;
+      lastUpdated?: string;
+      last_sync?: string;
+    }>(`/api/v1/spine/entities/metrics`, {
+      headers: { 'x-tenant-id': tenantId },
+    }, "EntityMetrics");
+
+    if (response) {
       return {
-        contacts: response.data.contacts || response.data.contact_count || 0,
-        companies: response.data.companies || response.data.company_count || 0,
-        deals: response.data.deals || response.data.deal_count || 0,
-        lastUpdated: response.data.lastUpdated || response.data.last_sync || new Date().toISOString(),
+        contacts: response.contacts || response.contact_count || 0,
+        companies: response.companies || response.company_count || 0,
+        deals: response.deals || response.deal_count || 0,
+        lastUpdated: response.lastUpdated || response.last_sync || new Date().toISOString(),
       };
     }
     return null;

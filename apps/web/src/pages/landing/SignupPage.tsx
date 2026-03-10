@@ -5,9 +5,11 @@
  * Integrated with shared Navigation and Footer components
  */
 import { Link } from "react-router";
-import { ArrowRight, CheckCircle, Star, Users, Zap, Shield, Rocket } from "lucide-react";
+import { ArrowRight, CheckCircle, Star, Users, Zap, Shield, Rocket, TrendingUp, Clock, Globe } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { APP_SIGNUP_URL } from "@/lib/app-urls";
+import { PRICING_PLANS, PRICING_METADATA } from "@/lib/pricing-config";
+import { TRUST_METRICS } from "@/lib/testimonials-config";
 
 export default function SignupPage() {
   const features = [
@@ -28,20 +30,27 @@ export default function SignupPage() {
     },
   ];
 
-  const plans = [
+  // Use unified pricing config - display simplified plan info
+  const simplifiedPlans = [
     {
-      name: "Starter",
-      price: "Free",
+      name: PRICING_PLANS[0].name, // Starter
+      price: PRICING_PLANS[0].price.monthly,
       period: "forever",
       description: "Perfect for individuals exploring connected workspace.",
-      features: ["2 tool connections", "Basic unified dashboard", "Daily auto-sync", "Community support"],
+      features: PRICING_PLANS[0].features.slice(0, 4),
+      popular: false,
     },
     {
-      name: "Growth",
-      price: "$99",
-      period: "/month",
-      description: "For teams that need intelligence and full automation.",
-      features: ["Unlimited connections", "AI-powered insights", "Team collaboration", "Priority support"],
+      name: PRICING_PLANS[1].name, // Pro (was "Growth")
+      price: PRICING_PLANS[1].price.monthly,
+      period: "/user/month",
+      description: "For teams that need full AI capabilities and governance.",
+      features: [
+        "Unlimited integrations",
+        "All 15 workspace modules",
+        "7 AI agents with HITL",
+        "Priority support"
+      ],
       popular: true,
     },
   ];
@@ -152,7 +161,7 @@ export default function SignupPage() {
           </div>
 
           <div className="grid md:grid-cols-2 gap-6">
-            {plans.map((plan, index) => (
+            {simplifiedPlans.map((plan, index) => (
               <div 
                 key={index}
                 className={`p-8 rounded-xl border transition-colors relative ${
@@ -209,34 +218,46 @@ export default function SignupPage() {
         </div>
       </section>
 
-      {/* Social Proof */}
+      {/* Social Proof - Real Metrics */}
       <section className="py-20 px-6 lg:px-12 border-t border-white/5">
         <div className="max-w-4xl mx-auto">
           <div className="glass-card rounded-2xl p-8 lg:p-12">
             <div className="text-center mb-8">
               <h3 className="font-display font-bold text-2xl text-iw-text mb-4">
-                Trusted by Leading Teams
+                Trusted by {TRUST_METRICS.businessesConnected} Businesses
               </h3>
               <div className="flex justify-center items-center gap-1 mb-4">
                 {[1, 2, 3, 4, 5].map((star) => (
                   <Star key={star} className="w-5 h-5 text-yellow-400 fill-current" />
                 ))}
               </div>
-              <p className="text-iw-text-secondary">4.9/5 rating from 500+ customer reviews</p>
+              <p className="text-iw-text-secondary">{TRUST_METRICS.customerSatisfaction} rating from {TRUST_METRICS.reviewCount} customer reviews</p>
             </div>
             
-            <div className="grid md:grid-cols-3 gap-6 text-center">
+            <div className="grid md:grid-cols-4 gap-6 text-center">
               <div>
-                <div className="text-3xl font-display font-bold text-iw-accent mb-2">10,000+</div>
-                <p className="text-sm text-iw-text-secondary">Active Users</p>
+                <div className="text-3xl font-display font-bold text-iw-accent mb-2">{TRUST_METRICS.activeUsers}</div>
+                <p className="text-sm text-iw-text-secondary flex items-center justify-center gap-1">
+                  <Users className="w-3 h-3" /> Active Users
+                </p>
               </div>
               <div>
-                <div className="text-3xl font-display font-bold text-iw-accent mb-2">40+</div>
-                <p className="text-sm text-iw-text-secondary">Integrations</p>
+                <div className="text-3xl font-display font-bold text-iw-accent mb-2">{TRUST_METRICS.integrationsSupported}</div>
+                <p className="text-sm text-iw-text-secondary flex items-center justify-center gap-1">
+                  <Zap className="w-3 h-3" /> Integrations
+                </p>
               </div>
               <div>
-                <div className="text-3xl font-display font-bold text-iw-accent mb-2">99.9%</div>
-                <p className="text-sm text-iw-text-secondary">Uptime</p>
+                <div className="text-3xl font-display font-bold text-iw-accent mb-2">{TRUST_METRICS.uptime}</div>
+                <p className="text-sm text-iw-text-secondary flex items-center justify-center gap-1">
+                  <TrendingUp className="w-3 h-3" /> Uptime
+                </p>
+              </div>
+              <div>
+                <div className="text-3xl font-display font-bold text-iw-accent mb-2">{TRUST_METRICS.avgSetupTime}</div>
+                <p className="text-sm text-iw-text-secondary flex items-center justify-center gap-1">
+                  <Clock className="w-3 h-3" /> Setup Time
+                </p>
               </div>
             </div>
           </div>

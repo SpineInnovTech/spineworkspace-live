@@ -25,9 +25,6 @@ export interface Env {
   KNOWLEDGE: Fetcher;
   BFF: Fetcher;
   L2: Fetcher;
-  // P1 Real Data Flows - Individual sync services
-  HUBSPOT_SYNC?: Fetcher; // HubSpot CRM sync service
-  
   // Real-time Webhook Ingress
   WEBHOOK_INGRESS?: Fetcher; // Webhook ingestion and real-time broadcasting
   // KV
@@ -230,23 +227,24 @@ function routeConnectorRequest(request: Request, env: Env): Promise<Response> {
   let rewrittenPath = url.pathname;
   let rewrittenMethod = request.method;
 
-  // Route to HubSpot Sync Service for status and sync endpoints (P1 Real Data Flows)
+  // Backward compatibility for legacy tenant-scoped connector status route.
+  // Route to provider-scoped status endpoint handled by connector service.
   const hubspotStatusMatch = rewrittenPath.match(/^\/api\/v1\/connector\/status\/(.+)$/);
-  if (hubspotStatusMatch && env.HUBSPOT_SYNC) {
-    // Route to hubspot-sync service: /api/v1/connector/status/:tenantId -> /api/status/:tenantId
-    const rewrittenUrl = new URL(request.url);
-    rewrittenUrl.pathname = `/api/status/${hubspotStatusMatch[1]}`;
-    const rewrittenRequest = new Request(rewrittenUrl.toString(), request);
-    return env.HUBSPOT_SYNC.fetch(rewrittenRequest);
+  if (hubspotStatusMatch) {
+    rewrittenPath = '/api/v1/connector/status/hubspot';
   }
 
+  // Legacy manual sync route is not available in consolidated connector worker.
+  // Return explicit 501 instead of silently failing or hanging.
   const hubspotSyncMatch = rewrittenPath.match(/^\/api\/v1\/connector\/sync\/(.+)$/);
-  if (hubspotSyncMatch && env.HUBSPOT_SYNC) {
-    // Route to hubspot-sync service: /api/v1/connector/sync/:tenantId -> /api/sync/:tenantId
-    const rewrittenUrl = new URL(request.url);
-    rewrittenUrl.pathname = `/api/sync/${hubspotSyncMatch[1]}`;
-    const rewrittenRequest = new Request(rewrittenUrl.toString(), request);
-    return env.HUBSPOT_SYNC.fetch(rewrittenRequest);
+  if (hubspotSyncMatch) {
+    return Promise.resolve(new Response(JSON.stringify({
+      error: 'Manual sync endpoint not configured',
+      message: 'Use webhook-driven and scheduled sync for connector updates.',
+    }), {
+      status: 501,
+      headers: { 'Content-Type': 'application/json' },
+    }));
   }
 
   // Support legacy/pluralized frontend connector routes.
