@@ -1,3 +1,10 @@
+/**
+ * Normalizer: consumes pipeline messages, validates, writes to Spine, enqueues signals.
+ * Adaptive Spine: All writes to Spine MUST use only entity types and canonical fields
+ * allowed for this tenant's Spine schema + Depth Matrix. Resolve tenant_id → tenant
+ * config (tenant_spine_config) and restrict behaviour. See SPINE_AS_FOUNDATION_ARCHITECTURE
+ * § Adaptive Spine End-to-End (step 6).
+ */
 export interface Env {
   PIPELINE_QUEUE: Queue;
   KNOWLEDGE_QUEUE: Queue;

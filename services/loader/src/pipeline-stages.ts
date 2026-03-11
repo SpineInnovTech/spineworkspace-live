@@ -1,7 +1,14 @@
 /**
  * Section 4 — LOADER: 8-Stage Universal Ingestion Pipeline
  *
- * Real implementation of all 8 stages:
+ * Adaptive Spine rule: Every action from onboarding to daily sync must be driven by the
+ * tenant's Spine schema + Depth Matrix. This pipeline MUST resolve tenant_id → tenant
+ * Spine config (GET /api/v1/workspace/tenant-config or Supabase tenant_spine_config)
+ * and restrict canonical fields and entity_type to those allowed for that tenant's
+ * domains. Until that is wired, pipeline passes tenant_id but does not yet filter by
+ * tenant config. See docs/SPINE_AS_FOUNDATION_ARCHITECTURE.md § Adaptive Spine End-to-End.
+ *
+ * Stages:
  *   S1 Analyzer   — SHA-256 fingerprint, envelope with metadata
  *   S2 Classifier — data_kind detection, domain mapping, PII sensitivity scan
  *   S3 Filter     — Idempotency check (D1 fingerprints), tenant validation

@@ -1,7 +1,10 @@
 # Adaptive Spine Creation and Next Steps (One by One)
 
 > **Purpose:** Establish the Adaptive Spine (L3) foundation, then proceed step-by-step.  
-> **Ref:** `docs/SPINE_AS_FOUNDATION_ARCHITECTURE.md`, `docs/deployment/ADAPTIVE_SPINE_GUIDE.md`
+> **Ref:** `docs/SPINE_AS_FOUNDATION_ARCHITECTURE.md`, `docs/deployment/ADAPTIVE_SPINE_GUIDE.md`  
+> **Docs → code map:** [DOCS_TO_IMPLEMENTATION.md](DOCS_TO_IMPLEMENTATION.md) — maps each checklist item to implementation location and status.
+
+**Rule:** Every action from **onboarding through daily sync** must be driven by the **Adaptive Spine** (tenant Spine schema + Depth Matrix). If any step ignores tenant config or writes outside Spine, it does not deliver real value. See SPINE_AS_FOUNDATION_ARCHITECTURE.md § **"Adaptive Spine End-to-End: Onboarding to Daily Sync"** for the full chain and status.
 
 ---
 
@@ -27,9 +30,14 @@ The following is in place so the **Adaptive Spine** (L3 truth + learning + readi
 | `POST /api/v1/workspace/initialize` | Persist tenant Spine config (domains, active_ctx, depth_matrix_snapshot). |
 | `POST /api/v1/workspace/initialize-spine` | Seed domain-specific schema observations via `record_spine_field_observation`; record connector sources; audit `spine.adaptive_init`. |
 | `GET /api/v1/workspace/tenant-config` | Resolve tenant_id → Spine schema + Depth Matrix for all stages. |
+| `GET /api/v1/workspace/dashboard` | Dashboard scoped by tenant Spine config; returns `tenant_domains`; when no domain query, uses first tenant domain for SPINE fetch. |
+| `GET /api/v1/workspace/readiness` | Readiness buckets **only for** tenant's domains (via `tenant_spine_config.domains` + `TENANT_DOMAIN_TO_READINESS_KEY`); response includes `tenant_domains`. |
+| `GET /api/v1/workspace/projection/:dept` | Projection for department; returns 400 if `dept` not in tenant's domains. |
 | `GET /api/v1/workspace/completeness` | Spine completeness scoring (proxies to SPINE binding). |
 
-**Domain config:** `DOMAIN_SPINE_CONFIG` in `services/workflow/src/index.ts` defines entity types and priority fields per domain (REVOPS, CUSTOMER_SUCCESS, SALES, BIZOPS, etc.). Initialize-spine uses this to seed observations.
+**Full BFF Spine-only wiring:** See **SPINE_AS_FOUNDATION_ARCHITECTURE.md** § "BFF Spine-only wiring (current code)".
+
+**Domain config:** `DOMAIN_SPINE_CONFIG` in `services/workflow/src/index.ts` defines entity types and priority fields per domain (REVOPS, CUSTOMER_SUCCESS, SALES, BIZOPS, etc.). Initialize-spine uses this to seed observations. Readiness uses `TENANT_DOMAIN_TO_READINESS_KEY` to map tenant domain names (e.g. CSM, ENGINEERING) to these keys.
 
 ### 1.3 Frontend
 
