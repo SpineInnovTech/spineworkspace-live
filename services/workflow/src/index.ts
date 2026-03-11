@@ -35,6 +35,11 @@ export default {
       return initializeWorkspace(env, tenantId, request);
     }
 
+    // Tenant Spine config: resolve tenant_id → look up Spine schema + Depth Matrix (for all stages)
+    if (url.pathname === '/api/v1/workspace/tenant-config' && request.method === 'GET') {
+      return getTenantSpineConfig(env, tenantId);
+    }
+
     // Spine projection for a department
     if (url.pathname.startsWith('/api/v1/workspace/projection/')) {
       const dept = url.pathname.split('/').pop() || '';
@@ -169,7 +174,11 @@ export { HITLGate };
 
 async function getDashboard(env: Env, tenantId: string, domain = ''): Promise<Response> {
   try {
-    const qs = domain ? `?domain=${domain}&limit=50` : '?limit=50';
+    // Spine-only hardening: resolve tenant_id → tenant Spine config; scope to tenant's domains
+    const tenantConfig = await getTenantSpineConfigJson(env, tenantId);
+    const tenantDomains = tenantConfig.domains?.length ? tenantConfig.domains : [];
+    const effectiveDomain = domain || (tenantDomains.length > 0 ? tenantDomains[0] : '');
+    const qs = effectiveDomain ? `?domain=${effectiveDomain}&limit=50` : '?limit=50';
     const entitiesRes = await env.SPINE.fetch(new Request(
       `https://spine/api/entities${qs}`,
       { headers: { 'x-tenant-id': tenantId } }
@@ -202,7 +211,8 @@ async function getDashboard(env: Env, tenantId: string, domain = ''): Promise<Re
       : 0;
 
     return new Response(JSON.stringify({
-      domain: domain || 'all',
+      domain: effectiveDomain || domain || 'all',
+      tenant_domains: tenantDomains,
       entity_count: entities.length,
       summary: {
         totalAccounts: accounts.length,
@@ -738,8 +748,10 @@ async function initializeAdaptiveSpine(env: Env, tenantId: string, request: Requ
       }
     }
 
-    // Record connector sources
-    const connectedApps = Object.values(connectors).filter(Boolean) as string[];
+    // Record connector sources (connectors = { hubspot: true, slack: true } → ['hubspot', 'slack'])
+    const connectedApps = typeof connectors === 'object' && connectors !== null
+      ? Object.keys(connectors).filter((k) => connectors[k])
+      : [];
     for (const app of connectedApps) {
       for (const entityType of config.entity_types) {
         await supabase.rpc('record_spine_field_observation', {
@@ -862,6 +874,69 @@ async function getSpineCompleteness(env: Env, tenantId: string): Promise<Respons
   }
 }
 
+/** Default tenant Spine config when none is stored (Spine-only wiring: all stages derive from this). */
+const DEFAULT_TENANT_SPINE_CONFIG = {
+  domains: [] as string[],
+  active_ctx: 'CTX_BIZOPS',
+  schema_version: '1',
+  depth_matrix_snapshot: {} as Record<string, unknown>,
+  connected_connectors: [] as string[],
+};
+
+/** Returns tenant Spine config as JSON for use by dashboard/projection/readiness (Spine-only hardening). */
+async function getTenantSpineConfigJson(
+  env: Env,
+  tenantId: string
+): Promise<{ domains: string[]; active_ctx: string; schema_version: string; depth_matrix_snapshot: Record<string, unknown>; connected_connectors: string[] }> {
+  if (!tenantId) return { ...DEFAULT_TENANT_SPINE_CONFIG, domains: [], connected_connectors: [] };
+  const { createClient } = await import('@supabase/supabase-js');
+  const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
+  const { data, error } = await supabase
+    .from('tenant_spine_config')
+    .select('tenant_id, domains, active_ctx, org_type, schema_version, depth_matrix_snapshot, connected_connectors, updated_at')
+    .eq('tenant_id', tenantId)
+    .single();
+  if (error || !data) {
+    return { ...DEFAULT_TENANT_SPINE_CONFIG };
+  }
+  return {
+    domains: (data.domains as string[]) ?? [],
+    active_ctx: data.active_ctx ?? 'CTX_BIZOPS',
+    schema_version: data.schema_version ?? '1',
+    depth_matrix_snapshot: (data.depth_matrix_snapshot as Record<string, unknown>) ?? {},
+    connected_connectors: (data.connected_connectors as string[]) ?? [],
+  };
+}
+
+async function getTenantSpineConfig(env: Env, tenantId: string): Promise<Response> {
+  if (!tenantId) {
+    return new Response(JSON.stringify({ error: 'No tenant context' }), { status: 400 });
+  }
+  const config = await getTenantSpineConfigJson(env, tenantId);
+  return new Response(JSON.stringify({
+    tenant_id: tenantId,
+    domains: config.domains,
+    active_ctx: config.active_ctx,
+    schema_version: config.schema_version,
+    depth_matrix_snapshot: config.depth_matrix_snapshot,
+    connected_connectors: config.connected_connectors,
+  }), { headers: { 'Content-Type': 'application/json' } });
+}
+
+/** Map onboarding activeCtx to Spine domains (category) for tenant_spine_config */
+function activeCtxToDomains(activeCtx: string): string[] {
+  const map: Record<string, string[]> = {
+    CTX_SALES: ['SALES'],
+    CTX_CS: ['CSM'],
+    CTX_PM: ['PROJECTS'],
+    CTX_TECH: ['ENGINEERING'],
+    CTX_SUPPORT: ['SUPPORT'],
+    CTX_MARKETING: ['MARKETING'],
+    CTX_BIZOPS: ['SALES', 'CSM', 'FINANCE'],
+  };
+  return map[activeCtx] || ['SALES', 'CSM'];
+}
+
 async function initializeWorkspace(env: Env, tenantId: string, request: Request): Promise<Response> {
   let body: any;
   try { body = await request.json(); } catch { body = {}; }
@@ -873,13 +948,31 @@ async function initializeWorkspace(env: Env, tenantId: string, request: Request)
     const connectedApps = body.connectedApps || [];
     const role = body.role || 'business-ops';
     const userName = body.userName || 'User';
+    const activeCtx = body.activeCtx || 'CTX_BIZOPS';
+    const orgType = body.orgType || 'PRODUCT';
+
+    const domains = activeCtxToDomains(activeCtx);
+
+    await supabase.from('tenant_spine_config').upsert(
+      {
+        tenant_id: tenantId,
+        domains,
+        active_ctx: activeCtx,
+        org_type: orgType,
+        schema_version: '1',
+        depth_matrix_snapshot: { domains, connected_connectors: connectedApps, version: 1 },
+        connected_connectors: connectedApps,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: 'tenant_id' }
+    );
 
     await supabase.from('audit_log').insert({
       tenant_id: tenantId,
       user_id: 'system',
       action: 'workspace.initialize',
       entity_id: tenantId,
-      details: { connectedApps, role, userName },
+      details: { connectedApps, role, userName, activeCtx, domains },
       source: 'workspace',
     });
 
@@ -888,6 +981,8 @@ async function initializeWorkspace(env: Env, tenantId: string, request: Request)
       tenant_id: tenantId,
       connected_apps: connectedApps.length,
       role,
+      domains,
+      active_ctx: activeCtx,
     }), { headers: { 'Content-Type': 'application/json' } });
   } catch (err: any) {
     return new Response(JSON.stringify({ error: err.message }), { status: 500 });
@@ -896,6 +991,16 @@ async function initializeWorkspace(env: Env, tenantId: string, request: Request)
 
 async function getProjection(env: Env, tenantId: string, dept: string): Promise<Response> {
   try {
+    // Spine-only hardening: scope projection to tenant's Spine domains
+    const tenantConfig = await getTenantSpineConfigJson(env, tenantId);
+    const tenantDomains = tenantConfig.domains ?? [];
+    if (tenantDomains.length > 0 && dept && !tenantDomains.includes(dept)) {
+      return new Response(JSON.stringify({
+        error: 'Domain not in tenant Spine config',
+        requested_domain: dept,
+        tenant_domains: tenantDomains,
+      }), { status: 400, headers: { 'Content-Type': 'application/json' } });
+    }
     const entitiesRes = await env.SPINE.fetch(new Request(
       `https://spine/api/entities?domain=${dept}&limit=100`,
       { headers: { 'x-tenant-id': tenantId } }
@@ -935,11 +1040,28 @@ async function getProjection(env: Env, tenantId: string, dept: string): Promise<
   }
 }
 
+/** Map tenant_spine_config domain names to DOMAIN_SPINE_CONFIG keys (Phase 2 hardening). */
+const TENANT_DOMAIN_TO_READINESS_KEY: Record<string, string> = {
+  CSM: 'CUSTOMER_SUCCESS',
+  ENGINEERING: 'PRODUCT_ENGINEERING',
+  SUPPORT: 'SERVICE',
+  PROJECTS: 'BIZOPS',
+};
+
 async function getReadiness(env: Env, tenantId: string): Promise<Response> {
   const { createClient } = await import('@supabase/supabase-js');
   const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
 
   try {
+    // Phase 2 hardening: scope readiness to tenant's Spine domains only
+    const tenantConfig = await getTenantSpineConfigJson(env, tenantId);
+    const tenantDomains = tenantConfig.domains ?? [];
+    const allowedKeys = new Set<string>(
+      tenantDomains.length > 0
+        ? tenantDomains.map((d) => TENANT_DOMAIN_TO_READINESS_KEY[d] || d)
+        : Object.keys(DOMAIN_SPINE_CONFIG)
+    );
+
     const { data: fields } = await supabase
       .from('spine_expected_fields')
       .select('entity_type, field_key, source_system')
@@ -961,6 +1083,7 @@ async function getReadiness(env: Env, tenantId: string): Promise<Response> {
 
     const domainReadiness: Record<string, any> = {};
     for (const [domain, config] of Object.entries(DOMAIN_SPINE_CONFIG)) {
+      if (!allowedKeys.has(domain)) continue;
       let totalExpected = 0;
       let totalObserved = 0;
       const buckets: any[] = [];

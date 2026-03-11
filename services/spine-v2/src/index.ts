@@ -14,6 +14,43 @@ function getSupabase(env: Env, tenantId: string): SupabaseClient {
   return client;
 }
 
+/** Infer data type for adaptive spine registry */
+function inferDataType(v: unknown): string {
+  if (v === null || v === undefined) return 'string';
+  if (typeof v === 'number') return 'number';
+  if (typeof v === 'boolean') return 'boolean';
+  if (typeof v === 'object') return 'json';
+  return 'string';
+}
+
+/** Record field observations to spine_schema_registry (adaptive spine). Top-level keys only. */
+async function recordFieldObservations(
+  supabase: SupabaseClient,
+  tenantId: string,
+  entityType: string,
+  sourceSystem: string,
+  data: Record<string, unknown>
+): Promise<void> {
+  const entries = Object.entries(data).filter(([, v]) => v !== undefined);
+  await Promise.allSettled(
+    entries.map(([key, value]) => {
+      const sample = value == null ? null : String(value).slice(0, 200);
+      return supabase
+        .rpc('record_spine_field_observation', {
+          p_tenant_id: tenantId,
+          p_entity_type: entityType,
+          p_field_key: key,
+          p_field_path: key,
+          p_data_type: inferDataType(value),
+          p_sample_value: sample,
+          p_source_system: sourceSystem,
+        })
+        .then(() => {})
+        .catch(() => { /* best effort */ });
+    })
+  );
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
@@ -65,6 +102,11 @@ export default {
           return new Response(JSON.stringify({ error: error.message }), { status: 500 });
         }
         results.push(data);
+
+        // Record field observations for adaptive spine (spine_schema_registry)
+        if (entity.data && typeof entity.data === 'object') {
+          await recordFieldObservations(supabase, body.tenant_id, entity.entity_type, entity.source, entity.data);
+        }
 
         // Invalidate cache
         await env.CACHE.delete(`entity:${body.tenant_id}:${entity.source}:${entity.source_id}`);
