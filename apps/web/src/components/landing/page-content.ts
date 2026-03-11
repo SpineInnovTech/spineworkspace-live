@@ -148,7 +148,7 @@ export const PAGE_CONTENT: Record<string, PageContent> = {
         { icon: Layers, title: "Three-Plane Architecture", description: "Workspace, Connect, and System planes — each with strict boundaries but seamless context sharing." },
       ],
       columns: 3,
-      accentColor: "#0EA5E9",
+      accentColor: "#3F5185",
     },
     featureWithImage: {
       badge: "Normalize Once",
@@ -163,7 +163,7 @@ export const PAGE_CONTENT: Record<string, PageContent> = {
       image: IMG.dataUnify,
       imageRight: true,
       cta: { label: "Explore Architecture", hash: "technical" },
-      accentColor: "#0EA5E9",
+      accentColor: "#3F5185",
     },
     featureWithImage2: {
       badge: "Intelligence Loop",
@@ -178,7 +178,7 @@ export const PAGE_CONTENT: Record<string, PageContent> = {
       image: IMG.aiVision,
       imageRight: false,
       cta: { label: "Learn About AI Pillars", hash: "connect" },
-      accentColor: "#0EA5E9",
+      accentColor: "#3F5185",
     },
     stats: [
       { value: "99.4", suffix: "%", label: "Entity Match Rate" },

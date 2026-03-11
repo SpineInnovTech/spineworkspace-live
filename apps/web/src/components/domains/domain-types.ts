@@ -67,7 +67,7 @@ export const domainConfigs: Record<DomainId, DomainConfig> = {
     description:
       "Full platform console — manage integrations, workflows, users, and all modules across your organization",
     icon: "🌏",
-    gradient: "from-emerald-500 to-teal-600",
+    gradient: "from-emerald-500 to-[#14B8A6]",
     accentColor: "var(--iw-emerald)",
     spineProjection: "bizops",
     suggestedConnectors: ["salesforce", "slack", "jira", "stripe", "google-workspace"],
@@ -81,7 +81,7 @@ export const domainConfigs: Record<DomainId, DomainConfig> = {
     description:
       "Your individual productivity hub — tasks, calendar, notes, goals, and personal knowledge base",
     icon: "👤",
-    gradient: "from-sky-400 to-blue-500",
+    gradient: "from-[#5A6FA0] to-blue-500",
     accentColor: "var(--iw-blue)",
     spineProjection: "bizops",
     suggestedConnectors: ["google-workspace", "slack", "calendly", "github"],
@@ -94,7 +94,7 @@ export const domainConfigs: Record<DomainId, DomainConfig> = {
     description:
       "Customer health monitoring — account health scores, renewals, ticket tracking, and risk management",
     icon: "💚",
-    gradient: "from-teal-400 to-teal-600",
+    gradient: "from-[#F54476] to-[#D93060]",
     accentColor: "var(--iw-teal)",
     spineProjection: "bizops",
     suggestedConnectors: ["salesforce", "zendesk", "intercom", "slack", "hubspot"],
@@ -107,7 +107,7 @@ export const domainConfigs: Record<DomainId, DomainConfig> = {
     description:
       "Revenue intelligence — pipeline visibility, forecasting, quota tracking, and revenue analytics across the org",
     icon: "📈",
-    gradient: "from-cyan-500 to-sky-600",
+    gradient: "from-cyan-500 to-[#2E3D66]",
     accentColor: "var(--iw-blue)",
     spineProjection: "sales",
     suggestedConnectors: ["salesforce", "hubspot", "stripe", "quickbooks", "linkedin"],
@@ -120,7 +120,7 @@ export const domainConfigs: Record<DomainId, DomainConfig> = {
     description:
       "Sales execution hub — pipeline management, deal rooms, activity tracking, lead management, and rep performance",
     icon: "🎯",
-    gradient: "from-sky-500 to-teal-500",
+    gradient: "from-[#3F5185] to-[#14B8A6]",
     accentColor: "var(--iw-sales)",
     spineProjection: "sales",
     suggestedConnectors: ["salesforce", "linkedin", "calendly", "slack", "hubspot"],

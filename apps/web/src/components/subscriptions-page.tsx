@@ -15,7 +15,7 @@ const PLANS = [
     period: "/mo",
     description: "For small teams getting started with integration intelligence.",
     icon: Zap,
-    color: "bg-sky-500",
+    color: "bg-[#3F5185]",
     features: [
       "Up to 5 integrations",
       "3 team members",
@@ -34,7 +34,7 @@ const PLANS = [
     popular: true,
     description: "For growing teams that need full intelligence across their stack.",
     icon: Crown,
-    color: "bg-teal-500",
+    color: "bg-[#14B8A6]",
     features: [
       "Up to 15 integrations",
       "10 team members",
@@ -95,7 +95,7 @@ export function SubscriptionsPage() {
           <Button
             variant={showDetailedPricing ? "default" : "outline"}
             size="sm"
-            className={`text-xs gap-1.5 ${showDetailedPricing ? "bg-sky-500 hover:bg-sky-600" : ""}`}
+            className={`text-xs gap-1.5 ${showDetailedPricing ? "bg-[#3F5185] hover:bg-[#2E3D66]" : ""}`}
             onClick={() => setShowDetailedPricing(!showDetailedPricing)}
           >
             <Eye className="w-3.5 h-3.5" />
@@ -201,7 +201,7 @@ export function SubscriptionsPage() {
                     {isCurrent ? (
                       <Button variant="outline" className="w-full text-xs" disabled>Current Plan</Button>
                     ) : (
-                      <Button className={`w-full text-xs ${plan.popular ? "bg-sky-500 hover:bg-sky-600" : "bg-secondary hover:bg-accent"}`}>
+                      <Button className={`w-full text-xs ${plan.popular ? "bg-[#3F5185] hover:bg-[#2E3D66]" : "bg-secondary hover:bg-accent"}`}>
                         {plan.id === "enterprise" ? "Contact Sales" : "Upgrade"}
                         <ArrowRight className="w-3 h-3 ml-1" />
                       </Button>

@@ -105,7 +105,7 @@ export function DashboardShell() {
                 activeTab === "L0" ? "bg-amber-100 text-amber-700" :
                 activeTab === "L1" ? "bg-emerald-100 text-emerald-700" :
                 activeTab === "L2" ? "bg-red-100 text-red-700" :
-                "bg-sky-500/10 text-sky-500"
+                "bg-[#3F5185]/10 text-[#3F5185]"
               }`}>
                 {activeTab === "L1" ? "Clean" : activeTab === "L2" ? "Leaks Detected" : "Monitoring"}
               </span>
@@ -117,7 +117,7 @@ export function DashboardShell() {
               <input 
                 type="text" 
                 placeholder="Search canonical spine..." 
-                className="pl-9 pr-4 py-2 bg-secondary border border-border rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-sky-500/20 w-64"
+                className="pl-9 pr-4 py-2 bg-secondary border border-border rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-[#3F5185]/20 w-64"
               />
             </div>
             <button className="relative text-muted-foreground hover:text-foreground">
@@ -165,7 +165,7 @@ function OverviewView() {
 
       {/* Stats Grid */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 mb-6">
-        <StatCard title="Active Integrations" value="12" change="All syncing" icon={<Layers className="text-sky-500" size={20} />} />
+        <StatCard title="Active Integrations" value="12" change="All syncing" icon={<Layers className="text-[#3F5185]" size={20} />} />
         <StatCard title="Spine Integrity" value="94.1%" change="−1.8% (schema drift)" icon={<GitBranch className="text-amber-500" size={20} />} changeColor="text-amber-500" />
         <StatCard title="AI Confidence" value="98.2%" change="+1.2% this week" icon={<BrainCircuit className="text-primary" size={20} />} />
         <StatCard title="NRR Impact" value="+$420k" change="+15% predicted" icon={<ArrowUpRight className="text-emerald-500" size={20} />} />
@@ -215,7 +215,7 @@ function L0View() {
           The Reality Layer ingests raw events from your connected tools. Leaks at L0 typically involve duplicate events, stale pipelines, or webhook failures.
         </p>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-          <StatCard title="Events / min" value="1,247" change="Normal throughput" icon={<Activity className="text-sky-500" size={20} />} />
+          <StatCard title="Events / min" value="1,247" change="Normal throughput" icon={<Activity className="text-[#3F5185]" size={20} />} />
           <StatCard title="Dedup Rate" value="99.7%" change="3 collisions caught today" icon={<ShieldCheck className="text-emerald-500" size={20} />} />
           <StatCard title="Pipeline Lag" value="47 min" change="HubSpot backpressure" icon={<ShieldAlert className="text-amber-500" size={20} />} changeColor="text-amber-500" />
         </div>
@@ -270,7 +270,7 @@ function L1View() {
           The Truth Layer maintains the Canonical Spine — a single source of truth for entities across all tools. When L1 is clean, every downstream layer can trust the data.
         </p>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-          <StatCard title="Spine Entities" value="2,847" change="Accounts, Contacts, Deals" icon={<Database className="text-sky-500" size={20} />} />
+          <StatCard title="Spine Entities" value="2,847" change="Accounts, Contacts, Deals" icon={<Database className="text-[#3F5185]" size={20} />} />
           <StatCard title="Cross-Tool Match Rate" value="99.4%" change="+0.3% after last correction" icon={<CheckCircle2 className="text-emerald-500" size={20} />} />
           <StatCard title="Orphan Records" value="12" change="Pending auto-match" icon={<GitBranch className="text-amber-500" size={20} />} changeColor="text-amber-500" />
         </div>
@@ -320,7 +320,7 @@ function L2View() {
           The Intelligence Layer applies AI reasoning to Spine data. Leaks here mean the AI is working with stale schemas, mismatched contexts, or deprecated fields.
         </p>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-          <StatCard title="Edge Corrections" value="847" change="Cumulative library" icon={<BrainCircuit className="text-sky-500" size={20} />} />
+          <StatCard title="Edge Corrections" value="847" change="Cumulative library" icon={<BrainCircuit className="text-[#3F5185]" size={20} />} />
           <StatCard title="Schema Health" value="91.3%" change="Stripe drift detected" icon={<ShieldAlert className="text-red-500" size={20} />} changeColor="text-red-500" />
           <StatCard title="Dual-Context Score" value="88%" change="1 mismatch active" icon={<Layers className="text-amber-500" size={20} />} changeColor="text-amber-500" />
         </div>
@@ -449,7 +449,7 @@ function SidebarItem({ icon, label, active, onClick, badge, badgeColor }: {
         <span className={`text-[9px] font-black px-2 py-0.5 rounded-full ${
           badgeColor === "red" ? "bg-primary text-primary-foreground shadow-lg shadow-primary/30" :
           badgeColor === "amber" ? "bg-amber-500 text-white" :
-          badgeColor === "blue" ? "bg-sky-500 text-white" :
+          badgeColor === "blue" ? "bg-[#3F5185] text-white" :
           "bg-white/10 text-white"
         }`}>{badge}</span>
       )}
@@ -463,7 +463,7 @@ function StatCard({ title, value, change, icon, changeColor }: {
   return (
     <div className="bg-card p-6 rounded-[32px] border border-border shadow-sm transition-all hover:shadow-xl group">
       <div className="flex items-center justify-between mb-4">
-        <div className="w-12 h-12 bg-secondary rounded-2xl flex items-center justify-center transition-all group-hover:bg-sky-500 group-hover:text-white group-hover:rotate-6 shadow-inner">{icon}</div>
+        <div className="w-12 h-12 bg-secondary rounded-2xl flex items-center justify-center transition-all group-hover:bg-[#3F5185] group-hover:text-white group-hover:rotate-6 shadow-inner">{icon}</div>
       </div>
       <div className="text-[10px] text-muted-foreground font-black uppercase tracking-[0.2em] mb-2">{title}</div>
       <div className="text-2xl font-black text-foreground tracking-tighter mb-1">{value}</div>
@@ -479,8 +479,8 @@ function IntelligenceRow({ account, action, reason, confidence, layer }: {
     <div className="p-6 md:p-8 hover:bg-secondary transition-colors group cursor-default">
       <div className="flex items-start justify-between">
         <div className="flex gap-6">
-          <div className="w-14 h-14 bg-secondary rounded-[20px] flex items-center justify-center shrink-0 shadow-inner group-hover:bg-sky-500/10 group-hover:text-sky-500 transition-colors">
-            <Zap size={22} className="text-sky-500" />
+          <div className="w-14 h-14 bg-secondary rounded-[20px] flex items-center justify-center shrink-0 shadow-inner group-hover:bg-[#3F5185]/10 group-hover:text-[#3F5185] transition-colors">
+            <Zap size={22} className="text-[#3F5185]" />
           </div>
           <div>
             <div className="flex items-center gap-3 mb-2">

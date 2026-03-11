@@ -57,12 +57,12 @@ const spineNodes = [
 ];
 
 const nodeColors: Record<string, string> = {
-  account: "#0066FF",
-  contact: "#00C853",
-  transaction: "#FF9800",
-  activity: "#7C4DFF",
-  document: "#FF4081",
-  task: "#BDBDBD",
+  account: "#3F5185",
+  contact: "#059669",
+  transaction: "#D97706",
+  activity: "#7C3AED",
+  document: "#F54476",
+  task: "#94A3B8",
 };
 
 const evidenceChain = [
@@ -75,10 +75,10 @@ const evidenceChain = [
 ];
 
 const statusColors: Record<string, { bg: string; text: string }> = {
-  active: { bg: "rgba(0, 200, 83, 0.15)", text: "#00C853" },
-  learning: { bg: "rgba(0, 102, 255, 0.15)", text: "#448AFF" },
-  attention: { bg: "rgba(255, 152, 0, 0.15)", text: "#FFAB40" },
-  paused: { bg: "rgba(189, 189, 189, 0.15)", text: "#BDBDBD" },
+  active: { bg: "rgba(5, 150, 105, 0.15)", text: "#34D399" },
+  learning: { bg: "rgba(63, 81, 133, 0.15)", text: "#5A6FA0" },
+  attention: { bg: "rgba(217, 119, 6, 0.15)", text: "#FBBF24" },
+  paused: { bg: "rgba(148, 163, 184, 0.15)", text: "#94A3B8" },
 };
 
 export function IntelligenceDrawer({ isOpen, activeModule, onClose }: IntelligenceDrawerProps) {
@@ -125,7 +125,7 @@ export function IntelligenceDrawer({ isOpen, activeModule, onClose }: Intelligen
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-2 border-b border-white/10">
           <div className="flex items-center gap-3">
-            <Sparkles className="w-4 h-4" style={{ color: "#00E5FF" }} />
+            <Sparkles className="w-4 h-4" style={{ color: "#5A6FA0" }} />
             <span className="text-sm text-white" style={{ fontWeight: 500 }}>
               Intelligence for: {moduleContext[activeModule]}
             </span>
@@ -154,10 +154,10 @@ export function IntelligenceDrawer({ isOpen, activeModule, onClose }: Intelligen
           {tabs.map((tab) => {
             const Icon = tab.icon;
             const tabColors: Record<IntelTab, string> = {
-              spine: "#00E5FF",
-              hub: "#D500F9",
-              agents: "#76FF03",
-              evidence: "#FFAB40",
+              spine: "#5A6FA0",
+              hub: "#F54476",
+              agents: "#14B8A6",
+              evidence: "#D97706",
             };
             return (
               <button
@@ -269,10 +269,10 @@ function HubView() {
   ];
 
   const accessColors: Record<string, string> = {
-    Full: "#00C853",
-    Edit: "#0066FF",
-    View: "#FF9800",
-    None: "#616161",
+    Full: "#059669",
+    Edit: "#3F5185",
+    View: "#D97706",
+    None: "#94A3B8",
   };
 
   const auditLog = [
@@ -289,7 +289,7 @@ function HubView() {
       {/* Permission Matrix */}
       <div className="rounded-lg border border-white/10 overflow-hidden">
         <div className="px-4 py-2 border-b border-white/10 flex items-center gap-2">
-          <Shield className="w-3.5 h-3.5" style={{ color: "#D500F9" }} />
+          <Shield className="w-3.5 h-3.5" style={{ color: "#F54476" }} />
           <span className="text-xs text-white" style={{ fontWeight: 500 }}>Permission Matrix</span>
         </div>
         <div className="overflow-x-auto">
@@ -333,7 +333,7 @@ function HubView() {
       {/* Data Residency */}
       <div className="rounded-lg border border-white/10 p-4">
         <div className="flex items-center gap-2 mb-3">
-          <span className="text-[10px] px-2 py-0.5 rounded-full" style={{ backgroundColor: "rgba(213, 0, 249, 0.15)", color: "#D500F9", fontWeight: 500 }}>
+          <span className="text-[10px] px-2 py-0.5 rounded-full" style={{ backgroundColor: "rgba(245, 68, 118, 0.15)", color: "#F54476", fontWeight: 500 }}>
             APAC Data Residency
           </span>
           <span className="text-[10px] text-white/30">Region: India (Mumbai)</span>
@@ -379,8 +379,8 @@ function AgentsView({ agents: relevantAgents }: { agents: typeof agents }) {
       <div className="text-xs text-white/50 mb-2">AI Agents - Context-relevant agents for this domain</div>
 
       {/* BYOM Banner */}
-      <div className="rounded-lg border border-white/10 p-3 flex items-center gap-3" style={{ background: "linear-gradient(135deg, rgba(118, 255, 3, 0.05), rgba(0, 229, 255, 0.05))" }}>
-        <Bot className="w-5 h-5" style={{ color: "#76FF03" }} />
+      <div className="rounded-lg border border-white/10 p-3 flex items-center gap-3" style={{ background: "linear-gradient(135deg, rgba(20, 184, 166, 0.05), rgba(63, 81, 133, 0.05))" }}>
+        <Bot className="w-5 h-5" style={{ color: "#14B8A6" }} />
         <div className="flex-1">
           <div className="text-xs text-white" style={{ fontWeight: 500 }}>Bring Your Own Model (BYOM)</div>
           <div className="text-[10px] text-white/40">Connect OpenAI, Anthropic, or self-hosted models</div>
@@ -441,10 +441,10 @@ function AgentsView({ agents: relevantAgents }: { agents: typeof agents }) {
 
 function EvidenceView() {
   const typeIcons: Record<string, { icon: string; color: string }> = {
-    source: { icon: "🔌", color: "#00E5FF" },
-    transform: { icon: "⚙️", color: "#D500F9" },
-    ai: { icon: "🧠", color: "#76FF03" },
-    insight: { icon: "📊", color: "#FFAB40" },
+    source: { icon: "🔌", color: "#5A6FA0" },
+    transform: { icon: "⚙️", color: "#F54476" },
+    ai: { icon: "🧠", color: "#14B8A6" },
+    insight: { icon: "📊", color: "#D97706" },
   };
 
   return (

@@ -181,8 +181,8 @@ export function IntegrationsHub() {
             { label: "Add Source", icon: Plus, desc: "Connect new tool" },
           ].map((accel, i) => (
             <button key={i} className="flex items-center gap-2.5 p-3 rounded-xl bg-secondary/50 hover:bg-secondary border border-transparent hover:border-border transition-all text-left group">
-              <div className="w-8 h-8 rounded-lg bg-sky-500/10 flex items-center justify-center group-hover:bg-sky-500/20 transition-colors">
-                <accel.icon className="w-4 h-4 text-sky-500" />
+              <div className="w-8 h-8 rounded-lg bg-[#3F5185]/10 flex items-center justify-center group-hover:bg-[#3F5185]/20 transition-colors">
+                <accel.icon className="w-4 h-4 text-[#3F5185]" />
               </div>
               <div>
                 <div className="text-xs font-semibold">{accel.label}</div>
@@ -222,7 +222,7 @@ export function IntegrationsHub() {
           </div>
           <div className="flex gap-1">
             {(["all", "connected", "available"] as const).map(f => (
-              <button key={f} onClick={() => setFilter(f)} className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all ${filter === f ? "bg-sky-500 text-white" : "bg-secondary text-muted-foreground hover:text-foreground"}`}>
+              <button key={f} onClick={() => setFilter(f)} className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all ${filter === f ? "bg-[#3F5185] text-white" : "bg-secondary text-muted-foreground hover:text-foreground"}`}>
                 {f === "all" ? "All" : f === "connected" ? "Connected" : "Available"}
               </button>
             ))}
@@ -318,7 +318,7 @@ export function IntegrationsHub() {
                 </div>
                 <div className="flex gap-2">
                   {selectedIntegration.status === "available" ? (
-                    <Button className="flex-1 bg-sky-500 hover:bg-sky-600"><Plus className="w-4 h-4 mr-1" />Connect {selectedIntegration.name}</Button>
+                    <Button className="flex-1 bg-[#3F5185] hover:bg-[#2E3D66]"><Plus className="w-4 h-4 mr-1" />Connect {selectedIntegration.name}</Button>
                   ) : (
                     <>
                       <Button variant="outline" className="flex-1"><RefreshCw className="w-4 h-4 mr-1" />Re-sync</Button>

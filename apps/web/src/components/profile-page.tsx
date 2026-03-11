@@ -64,16 +64,16 @@ export function ProfilePage() {
       <div className="p-6 md:p-8 max-w-5xl mx-auto space-y-6">
         {/* Profile Header */}
         <Card className="border shadow-sm overflow-hidden">
-          <div className="h-20 bg-gradient-to-r from-sky-500 to-teal-500" />
+          <div className="h-20 bg-gradient-to-r from-[#3F5185] to-[#14B8A6]" />
           <CardContent className="p-6 -mt-10">
             <div className="flex items-end gap-4 mb-4">
-              <div className="w-20 h-20 rounded-2xl bg-sky-500 flex items-center justify-center text-white text-2xl font-bold border-4 border-card shadow-lg">
+              <div className="w-20 h-20 rounded-2xl bg-[#3F5185] flex items-center justify-center text-white text-2xl font-bold border-4 border-card shadow-lg">
                 {spine.userName?.split(" ").map(n => n[0]).join("").slice(0, 2).toUpperCase() || "U"}
               </div>
               <div className="flex-1 pb-1">
                 <h1 className="text-xl font-bold">{spine.userName || "User"}</h1>
                 <div className="flex items-center gap-2 mt-0.5">
-                  <Badge className="bg-sky-500/10 text-sky-500 border-0 text-[10px]">{spine.role || "Admin"}</Badge>
+                  <Badge className="bg-[#3F5185]/10 text-[#3F5185] border-0 text-[10px]">{spine.role || "Admin"}</Badge>
                   <Badge className="bg-emerald-50 text-emerald-700 border-0 text-[10px]">{goalsCtx?.orgType || "PRODUCT"} Org</Badge>
                 </div>
               </div>
@@ -110,7 +110,7 @@ export function ProfilePage() {
               onClick={() => setEditMode(!editMode)}
               variant={editMode ? "default" : "outline"}
               size="sm"
-              className={`text-xs h-8 gap-1 ${editMode ? "bg-sky-500" : ""}`}
+              className={`text-xs h-8 gap-1 ${editMode ? "bg-[#3F5185]" : ""}`}
             >
               {editMode ? <><Check className="w-3 h-3" />Done</> : <><Settings className="w-3 h-3" />Customize</>}
             </Button>
@@ -156,7 +156,7 @@ export function ProfilePage() {
                 {availableSections.map(section => {
                   const cat = CATEGORY_LABELS[section.category];
                   return (
-                    <Card key={section.id} className="border border-dashed shadow-none hover:border-sky-500/30 hover:shadow-sm transition-all cursor-pointer" onClick={() => toggleSection(section.id)}>
+                    <Card key={section.id} className="border border-dashed shadow-none hover:border-[#3F5185]/30 hover:shadow-sm transition-all cursor-pointer" onClick={() => toggleSection(section.id)}>
                       <CardContent className="p-3 flex items-center gap-3">
                         <div className="w-9 h-9 rounded-lg bg-secondary/50 flex items-center justify-center shrink-0">
                           <section.icon className="w-4 h-4 text-muted-foreground" />

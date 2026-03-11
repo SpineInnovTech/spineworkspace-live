@@ -102,7 +102,7 @@ export function AIChat({ activeCtx }: { activeCtx: CTXEnum }) {
       {/* Header */}
       <div className="px-6 py-4 border-b border-border shrink-0">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-teal-500 flex items-center justify-center">
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#3F5185] to-[#14B8A6] flex items-center justify-center">
             <Bot className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -120,8 +120,8 @@ export function AIChat({ activeCtx }: { activeCtx: CTXEnum }) {
       <div ref={scrollRef} className="flex-1 overflow-y-auto px-6 py-4 space-y-4">
         {messages.length === 0 && (
           <div className="flex flex-col items-center justify-center h-full text-center">
-            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-sky-500/10 to-teal-500/10 flex items-center justify-center mb-4">
-              <Sparkles className="w-8 h-8 text-sky-500" />
+            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#3F5185]/10 to-[#14B8A6]/10 flex items-center justify-center mb-4">
+              <Sparkles className="w-8 h-8 text-[#3F5185]" />
             </div>
             <h3 className="text-lg font-bold mb-1">How can I help?</h3>
             <p className="text-sm text-muted-foreground mb-6 max-w-sm">I can query your connected tools, surface insights, track goals, and help you take action — all from one conversation.</p>
@@ -132,7 +132,7 @@ export function AIChat({ activeCtx }: { activeCtx: CTXEnum }) {
                   onClick={() => sendMessage(prompt.text)}
                   className="flex items-center gap-2.5 p-3 rounded-xl bg-secondary/50 hover:bg-secondary text-left transition-all group border border-transparent hover:border-border"
                 >
-                  <prompt.icon className="w-4 h-4 text-muted-foreground group-hover:text-sky-500 shrink-0" />
+                  <prompt.icon className="w-4 h-4 text-muted-foreground group-hover:text-[#3F5185] shrink-0" />
                   <div>
                     <div className="text-xs font-medium line-clamp-2">{prompt.text}</div>
                     <div className="text-[9px] text-muted-foreground">{prompt.category}</div>
@@ -146,11 +146,11 @@ export function AIChat({ activeCtx }: { activeCtx: CTXEnum }) {
         {messages.map(msg => (
           <motion.div key={msg.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className={`flex gap-3 ${msg.role === "user" ? "justify-end" : ""}`}>
             {msg.role === "assistant" && (
-              <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-sky-500 to-teal-500 flex items-center justify-center shrink-0 mt-0.5">
+              <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-[#3F5185] to-[#14B8A6] flex items-center justify-center shrink-0 mt-0.5">
                 <Bot className="w-3.5 h-3.5 text-white" />
               </div>
             )}
-            <div className={`max-w-[85%] ${msg.role === "user" ? "bg-sky-500 text-white rounded-2xl rounded-br-md px-4 py-2.5" : ""}`}>
+            <div className={`max-w-[85%] ${msg.role === "user" ? "bg-[#3F5185] text-white rounded-2xl rounded-br-md px-4 py-2.5" : ""}`}>
               {msg.role === "assistant" && (
                 <div className="space-y-3">
                   <p className="text-sm leading-relaxed">{msg.content}</p>
@@ -181,7 +181,7 @@ export function AIChat({ activeCtx }: { activeCtx: CTXEnum }) {
                   {msg.suggestions && (
                     <div className="flex flex-wrap gap-1.5">
                       {msg.suggestions.map((s, i) => (
-                        <button key={i} onClick={() => sendMessage(s)} className="text-[10px] font-medium px-2.5 py-1 rounded-full bg-secondary hover:bg-sky-500/10 hover:text-sky-500 transition-all border border-border">
+                        <button key={i} onClick={() => sendMessage(s)} className="text-[10px] font-medium px-2.5 py-1 rounded-full bg-secondary hover:bg-[#3F5185]/10 hover:text-[#3F5185] transition-all border border-border">
                           {s}
                         </button>
                       ))}
@@ -206,7 +206,7 @@ export function AIChat({ activeCtx }: { activeCtx: CTXEnum }) {
 
         {isTyping && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex gap-3">
-            <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-sky-500 to-teal-500 flex items-center justify-center shrink-0">
+            <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-[#3F5185] to-[#14B8A6] flex items-center justify-center shrink-0">
               <Bot className="w-3.5 h-3.5 text-white" />
             </div>
             <div className="flex items-center gap-1 py-3">
@@ -225,9 +225,9 @@ export function AIChat({ activeCtx }: { activeCtx: CTXEnum }) {
             value={input}
             onChange={e => setInput(e.target.value)}
             placeholder="Ask about accounts, goals, data health, or anything..."
-            className="flex-1 bg-secondary/50 rounded-xl px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-sky-500/20 border border-border"
+            className="flex-1 bg-secondary/50 rounded-xl px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-[#3F5185]/20 border border-border"
           />
-          <Button type="submit" size="icon" disabled={!input.trim()} className="bg-sky-500 hover:bg-sky-600 rounded-xl w-10 h-10 shrink-0">
+          <Button type="submit" size="icon" disabled={!input.trim()} className="bg-[#3F5185] hover:bg-[#2E3D66] rounded-xl w-10 h-10 shrink-0">
             <Send className="w-4 h-4" />
           </Button>
         </form>

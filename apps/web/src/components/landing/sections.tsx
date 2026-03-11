@@ -3,7 +3,7 @@
  * Hero, FeatureGrid, FeatureWithImage, Stats, Testimonial, CTA, FAQ, Timeline, LogoCloud, Team, Blog, Contact
  *
  * Design tokens: Uses var(--iw-primary), var(--iw-teal), var(--foreground) for consistency with
- * docs/DESIGN_TOKENS.md. When passing accentColor from page-content, use hex (e.g. #0EA5E9) for inline styles.
+ * docs/DESIGN_TOKENS.md. When passing accentColor from page-content, use hex (e.g. #3F5185) for inline styles.
  */
 import React, { useState } from "react";
 import { motion } from "motion/react";

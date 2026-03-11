@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { motion } from "motion/react";
 import { Mail, Lock, Eye, EyeOff, ArrowRight, Loader2 } from "lucide-react";
-import { Logo } from "../landing/logo";
+import { Logo, LogoWithText } from "../landing/logo";
 
 interface LoginPageProps {
   onLogin: (email: string, password: string) => void;
@@ -42,10 +42,7 @@ export function LoginPage({ onLogin, onSignUp, onForgotPassword, onSocialLogin, 
 
         <div className="relative z-10">
           <div className="flex items-center gap-3 mb-2">
-            <Logo width={36} />
-            <span className="text-xl font-bold text-white">
-              Integrate<span className="text-white/70">Wise</span>
-            </span>
+            <LogoWithText inverted markSize={44} textSize="text-[1.5rem]" />
           </div>
           <p className="text-white/40 text-xs">Integration Intelligence Workspace</p>
         </div>
@@ -53,7 +50,7 @@ export function LoginPage({ onLogin, onSignUp, onForgotPassword, onSocialLogin, 
         <div className="relative z-10 space-y-6">
           <h2 className="text-3xl font-bold text-white leading-tight">
             Unify your tools.<br />
-            <span className="text-[var(--iw-pink)]">Amplify your growth.</span>
+            <span className="text-[#F54476]">Amplify your growth.</span>
           </h2>
           <p className="text-white/60 text-sm leading-relaxed max-w-sm">
             Connect every tool in your stack. IntegrateWise turns fragmented data into goal-aligned intelligence — from reality to action.
@@ -99,11 +96,8 @@ export function LoginPage({ onLogin, onSignUp, onForgotPassword, onSocialLogin, 
           className="w-full max-w-sm bg-white rounded-3xl p-8 shadow-2xl shadow-black/20"
         >
           {/* Mobile Logo */}
-          <div className="lg:hidden flex items-center gap-2 mb-8">
-            <Logo width={32} />
-            <span className="text-lg font-bold text-foreground">
-              Integrate<span className="text-primary">Wise</span>
-            </span>
+          <div className="lg:hidden flex justify-center mb-8">
+            <LogoWithText markSize={36} textSize="text-[1.25rem]" />
           </div>
 
           <div className="mb-8">

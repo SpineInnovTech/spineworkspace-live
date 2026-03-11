@@ -29,7 +29,7 @@ export function ArchitectureVisualization() {
       <div className="w-full max-w-5xl">
         {/* Title */}
         <div className="text-center mb-8">
-          <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-sky-500 mb-2">
+          <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#3F5185] mb-2">
             IntegrateWise OS — System Architecture
           </div>
           <h2 className="text-xl md:text-2xl font-black text-foreground">
@@ -62,7 +62,7 @@ export function ArchitectureVisualization() {
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-3 mb-1">
                     <h3 className="text-lg font-black tracking-tight">Work Layer</h3>
-                    <span className="text-[8px] font-bold uppercase tracking-wider bg-[#14B8A6] rounded-full px-2.5 py-0.5">
+                    <span className="text-[8px] font-bold uppercase tracking-wider bg-[#F54476] rounded-full px-2.5 py-0.5">
                       Human Execution
                     </span>
                   </div>
@@ -100,7 +100,7 @@ export function ArchitectureVisualization() {
             transition={{ delay: 0.1 }}
             className="relative"
           >
-            <div className="bg-gradient-to-r from-[#14B8A6] to-teal-700 p-5 text-white border-x-2 border-[#14B8A6]">
+            <div className="bg-gradient-to-r from-[#F54476] to-[#D93060] p-5 text-white border-x-2 border-[#F54476]">
               <div className="flex items-start gap-4">
                 <div className="flex flex-col items-center gap-1 shrink-0">
                   <div className="w-12 h-12 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center">
@@ -141,7 +141,7 @@ export function ArchitectureVisualization() {
           </motion.div>
 
           {/* Flow arrow */}
-          <FlowArrow label="Situations rendered as decisions" color="bg-[#14B8A6]" />
+          <FlowArrow label="Situations rendered as decisions" color="bg-[#F54476]" />
 
           {/* ═══════════════════ LAYER 3: INTELLIGENCE LAYER ═══════════════════ */}
           <motion.div
@@ -150,7 +150,7 @@ export function ArchitectureVisualization() {
             transition={{ delay: 0.2 }}
             className="relative"
           >
-            <div className="bg-gradient-to-r from-[#0EA5E9] to-sky-700 p-5 text-white border-x-2 border-[#0EA5E9]">
+            <div className="bg-gradient-to-r from-[#3F5185] to-[#1E2A4A] p-5 text-white border-x-2 border-[#3F5185]">
               <div className="flex items-start gap-4">
                 <div className="flex flex-col items-center gap-1 shrink-0">
                   <div className="w-12 h-12 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center">
@@ -191,7 +191,7 @@ export function ArchitectureVisualization() {
           </motion.div>
 
           {/* Flow arrow */}
-          <FlowArrow label="Structured truth feeds reasoning" color="bg-[#0EA5E9]" />
+          <FlowArrow label="Structured truth feeds reasoning" color="bg-[#3F5185]" />
 
           {/* ═══════════════════ LAYER 2: TRUTH LAYER ═══════════════════ */}
           <motion.div
@@ -200,7 +200,7 @@ export function ArchitectureVisualization() {
             transition={{ delay: 0.3 }}
             className="relative"
           >
-            <div className="bg-gradient-to-r from-sky-500 to-sky-800 p-5 text-white border-x-2 border-sky-500">
+            <div className="bg-gradient-to-r from-[#3F5185] to-[#141D35] p-5 text-white border-x-2 border-[#3F5185]">
               <div className="flex items-start gap-4">
                 <div className="flex flex-col items-center gap-1 shrink-0">
                   <div className="w-12 h-12 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center">
@@ -241,7 +241,7 @@ export function ArchitectureVisualization() {
           </motion.div>
 
           {/* Flow arrow */}
-          <FlowArrow label="Normalized events become entities" color="bg-sky-600" />
+          <FlowArrow label="Normalized events become entities" color="bg-[#2E3D66]" />
 
           {/* ═══════════════════ LAYER 1: PLATFORM LAYER ═══════════════════ */}
           <motion.div
@@ -291,7 +291,7 @@ export function ArchitectureVisualization() {
           </motion.div>
 
           {/* Right-side flow spine */}
-          <div className="absolute right-6 top-0 bottom-0 w-[2px] bg-gradient-to-b from-[#0C1222] via-[#0EA5E9] to-[#0C1222] opacity-30 hidden md:block" />
+          <div className="absolute right-6 top-0 bottom-0 w-[2px] bg-gradient-to-b from-[#0C1222] via-[#3F5185] to-[#0C1222] opacity-30 hidden md:block" />
         </div>
 
         {/* Footer */}

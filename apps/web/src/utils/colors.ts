@@ -2,34 +2,43 @@
  * IntegrateWise Design Tokens — aligned with globals.css
  * Single source for JS/TS: use CSS variables in components when possible.
  * WCAG 2.1 AA. See docs/design/DESIGN_TOKENS.md (or UNIFIED_DESIGN_SYSTEM.md).
+ *
+ * Brand Blue:  #3F5185  — logo connectors, primary buttons, links
+ * Brand Navy:  #1E2A4A  — logo spine, headings, dark surfaces
+ * Brand Pink:  #F54476  — logo dot, accent CTAs, highlights
  */
 
 // ============================================================================
-// PRIMARY — Sky (actions, CTAs, links)
+// PRIMARY — Brand Blue (actions, CTAs, links)
 // ============================================================================
 
 export const COLORS = {
-  primary: "#0EA5E9",
-  primaryLight: "#38BDF8",
-  primaryDark: "#0284C7",
+  primary: "#3F5185",
+  primaryLight: "#5A6FA0",
+  primaryDark: "#2E3D66",
 
-  // Teal — accent, secondary actions
+  // Teal — accent, secondary actions (retained for semantic use)
   teal: "#14B8A6",
   tealLight: "#2DD4BF",
   tealDark: "#0D9488",
 
   // Brand (alias)
-  brand: "#0EA5E9",
-  brandLight: "#38BDF8",
-  brandDark: "#0284C7",
+  brand: "#3F5185",
+  brandLight: "#5A6FA0",
+  brandDark: "#2E3D66",
 
-  accent: "#D93D65",
-  accentLight: "#F472B6",
-  accentDark: "#BE123C",
+  accent: "#F54476",
+  accentLight: "#FF6B94",
+  accentDark: "#D93060",
 
-  darkBase: "#0F172A",
-  darkSecondary: "#1E293B",
-  darkTertiary: "#334155",
+  // Navy — deep headings, dark surfaces
+  navy: "#1E2A4A",
+  navyLight: "#2E3D66",
+  navyDark: "#141D35",
+
+  darkBase: "#141D35",
+  darkSecondary: "#1E2A4A",
+  darkTertiary: "#2E3D66",
 
   neutral50: "#F8FAFC",
   neutral100: "#F1F5F9",
@@ -45,10 +54,10 @@ export const COLORS = {
 
   success: "#059669",
   warning: "#D97706",
-  danger: "#DC2626",
-  info: "#0284C7",
+  danger: "#F54476",
+  info: "#3F5185",
 
-  pink: "#D93D65",
+  pink: "#F54476",
   purple: "#7C3AED",
   orange: "#D97706",
 
@@ -57,13 +66,13 @@ export const COLORS = {
 } as const;
 
 // ============================================================================
-// LEGACY MAPPING (migrate to COLORS)
+// LEGACY MAPPING (these ARE the current brand values now)
 // ============================================================================
 
 export const LEGACY_COLORS = {
   oldBlue: "#3F5185",
   oldNavy: "#1E2A4A",
-  oldGradientEnd: "#344573",
+  oldGradientEnd: "#2E3D66",
 } as const;
 
 // ============================================================================
@@ -78,10 +87,10 @@ export const UI_COLORS = {
 
   buttonPrimary: COLORS.primary,
   buttonPrimaryHover: COLORS.primaryDark,
-  buttonSecondary: COLORS.teal,
-  buttonSecondaryHover: COLORS.tealDark,
+  buttonSecondary: COLORS.accent,
+  buttonSecondaryHover: COLORS.accentDark,
 
-  textPrimary: COLORS.neutral900,
+  textPrimary: COLORS.navy,
   textSecondary: COLORS.neutral600,
   textMuted: COLORS.neutral500,
   textLight: COLORS.white,
@@ -90,7 +99,7 @@ export const UI_COLORS = {
   borderLight: COLORS.neutral200,
   borderDark: COLORS.neutral400,
 
-  bgPage: COLORS.neutral50,
+  bgPage: "#E8EBF0",
   bgWhite: COLORS.white,
   bgCard: COLORS.white,
   bgDark: COLORS.darkBase,
@@ -107,21 +116,21 @@ export const UI_COLORS = {
 // ============================================================================
 
 export const TW_COLORS = {
-  primary: "[#0EA5E9]",
-  primaryStrong: "[#0284C7]",
-  primaryDark: "[#0369A1]",
+  primary: "[#3F5185]",
+  primaryStrong: "[#2E3D66]",
+  primaryDark: "[#1E2A4A]",
   teal: "[#14B8A6]",
   tealDark: "[#0D9488]",
-  accent: "[#D93D65]",
-  accentLight: "[#F472B6]",
-  accentDark: "[#BE123C]",
-  darkBase: "[#0F172A]",
-  darkSecondary: "[#1E293B]",
-  darkTertiary: "[#334155]",
+  accent: "[#F54476]",
+  accentLight: "[#FF6B94]",
+  accentDark: "[#D93060]",
+  darkBase: "[#141D35]",
+  darkSecondary: "[#1E2A4A]",
+  darkTertiary: "[#2E3D66]",
   success: "[#059669]",
   warning: "[#D97706]",
-  danger: "[#DC2626]",
-  pink: "[#D93D65]",
+  danger: "[#F54476]",
+  pink: "[#F54476]",
   purple: "[#7C3AED]",
   orange: "[#D97706]",
 } as const;

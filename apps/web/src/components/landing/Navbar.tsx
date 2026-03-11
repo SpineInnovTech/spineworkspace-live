@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
-import { Layers, ArrowRight, Menu, X } from "lucide-react";
+import { ArrowRight, Menu, X } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
+import { LogoWithText } from "./logo";
 
 interface NavbarProps {
   onNavigate: (page: string) => void;
@@ -48,17 +49,9 @@ export function Navbar({ onNavigate, currentPage }: NavbarProps) {
           {/* Logo */}
           <button
             onClick={() => navigate("home")}
-            className="flex items-center gap-2.5 group"
+            className="flex items-center group focus:outline-none"
           >
-            <div className="w-8 h-8 bg-primary rounded-[10px] flex items-center justify-center group-hover:bg-primary/90 transition-colors shadow-sm">
-              <Layers className="w-[18px] h-[18px] text-white" />
-            </div>
-            <span
-              className="text-foreground tracking-[-0.02em]"
-              style={{ fontSize: "1.125rem", fontWeight: 600 }}
-            >
-              IntegrateWise
-            </span>
+            <LogoWithText markSize={100} textSize="text-[1.15rem]" />
           </button>
 
           {/* Desktop Nav */}

@@ -42,7 +42,7 @@ function ProgressBar({ value, max, className = "" }: { value: number; max: numbe
   const pct = Math.min((value / max) * 100, 100);
   return (
     <div className={`h-1.5 w-full bg-secondary rounded-full overflow-hidden ${className}`}>
-      <div className="h-full rounded-full bg-sky-500 transition-all" style={{ width: `${pct}%` }} />
+      <div className="h-full rounded-full bg-[#3F5185] transition-all" style={{ width: `${pct}%` }} />
     </div>
   );
 }
@@ -53,7 +53,7 @@ function TaskTrackerView({ data }: { data?: TaskItem[] | null }) {
   const tasks = (data ?? getModuleData("tasks")) as TaskItem[];
   const statusColors: Record<string, string> = {
     "todo": "bg-slate-400",
-    "in-progress": "bg-sky-500",
+    "in-progress": "bg-[#3F5185]",
     "done": "bg-emerald-500",
   };
   const priorityColors: Record<string, string> = {
@@ -108,7 +108,7 @@ function ActivityFeedView({ data }: { data?: ActivityItem[] | null }) {
               <span>·</span>
               <span>{item.timestamp}</span>
               <span>·</span>
-              <span className="text-sky-400/70">{item.source}</span>
+              <span className="text-[#5A6FA0]/70">{item.source}</span>
             </div>
           </div>
         </div>
@@ -141,10 +141,10 @@ function QuickNotesView({ data }: { data?: NoteItem[] | null }) {
 function CalendarGlanceView({ data }: { data?: CalendarEvent[] | null }) {
   const events = (data ?? getModuleData("calendar")) as CalendarEvent[];
   const typeColors: Record<string, string> = {
-    meeting: "border-l-sky-500",
+    meeting: "border-l-[#3F5185]",
     call: "border-l-amber-500",
     webinar: "border-l-purple-500",
-    internal: "border-l-teal-500",
+    internal: "border-l-[#14B8A6]",
   };
 
   return (
@@ -176,7 +176,7 @@ function RevenueOverviewView({ data: revenueData }: { data?: RevenueData[] | nul
       <div className="grid grid-cols-3 gap-4 mb-4">
         <div>
           <div className="text-[10px] text-muted-foreground uppercase tracking-wider">Current ARR</div>
-          <div className="text-lg text-sky-400">{formatCurrency(latest.arr)}</div>
+          <div className="text-lg text-[#5A6FA0]">{formatCurrency(latest.arr)}</div>
           <div className="text-[10px] text-emerald-400 flex items-center gap-0.5">
             <ArrowUpRight className="w-3 h-3" />
             {(((latest.arr - prev.arr) / prev.arr) * 100).toFixed(1)}% MoM
@@ -184,11 +184,11 @@ function RevenueOverviewView({ data: revenueData }: { data?: RevenueData[] | nul
         </div>
         <div>
           <div className="text-[10px] text-muted-foreground uppercase tracking-wider">MRR</div>
-          <div className="text-lg text-teal-400">{formatCurrency(latest.mrr)}</div>
+          <div className="text-lg text-[#F54476]">{formatCurrency(latest.mrr)}</div>
         </div>
         <div>
           <div className="text-[10px] text-muted-foreground uppercase tracking-wider">Net New Q1</div>
-          <div className="text-lg text-sky-400">{formatCurrency(data.slice(-3).reduce((sum, d) => sum + d.newBiz + d.expansion + d.churn, 0))}</div>
+          <div className="text-lg text-[#5A6FA0]">{formatCurrency(data.slice(-3).reduce((sum, d) => sum + d.newBiz + d.expansion + d.churn, 0))}</div>
         </div>
       </div>
       {/* Mini bar chart */}
@@ -196,7 +196,7 @@ function RevenueOverviewView({ data: revenueData }: { data?: RevenueData[] | nul
         {data.map((d, i) => (
           <div key={d.month} className="flex-1 flex flex-col items-center gap-1">
             <div
-              className="w-full rounded-t bg-sky-500/70 hover:bg-sky-500 transition-colors"
+              className="w-full rounded-t bg-[#3F5185]/70 hover:bg-[#3F5185] transition-colors"
               style={{ height: `${(d.arr / maxArr) * 100}%` }}
             />
             <span className="text-[9px] text-muted-foreground">{d.month}</span>
@@ -214,7 +214,7 @@ function RecentDealsView({ data }: { data?: DealItem[] | null }) {
   const stageColors: Record<string, string> = {
     Prospect: "bg-slate-500",
     Qualify: "bg-amber-500",
-    Proposal: "bg-sky-500",
+    Proposal: "bg-[#3F5185]",
     Negotiate: "bg-purple-500",
   };
 
@@ -222,7 +222,7 @@ function RecentDealsView({ data }: { data?: DealItem[] | null }) {
     <div className="space-y-2">
       {deals.map(d => (
         <div key={d.id} className="flex items-center gap-3 py-1.5 px-1 rounded hover:bg-secondary/50 transition-colors">
-          <StatusDot color={stageColors[d.stage] || "bg-sky-500"} />
+          <StatusDot color={stageColors[d.stage] || "bg-[#3F5185]"} />
           <div className="flex-1 min-w-0">
             <div className="text-xs truncate">{d.name}</div>
             <div className="text-[10px] text-muted-foreground">{d.account} · {d.owner}</div>
@@ -278,7 +278,7 @@ function QuotaTrackerView({ data }: { data?: QuotaItem[] | null }) {
             </span>
           </div>
           <div className="h-1.5 w-full bg-secondary rounded-full overflow-hidden">
-            <div className="h-full rounded-full bg-sky-500 transition-all" style={{ width: `${Math.min(q.attainment, 100)}%` }} />
+            <div className="h-full rounded-full bg-[#3F5185] transition-all" style={{ width: `${Math.min(q.attainment, 100)}%` }} />
           </div>
           <div className="flex justify-between text-[10px] text-muted-foreground mt-0.5">
             <span>Closed: {formatCurrency(q.closed)}</span>
@@ -299,7 +299,7 @@ function ForecastSummaryView({ data }: { data?: ForecastData | null }) {
     <div className="space-y-3">
       <div className="flex items-center justify-between">
         <span className="text-xs text-muted-foreground">{f.period}</span>
-        <span className="text-[10px] px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-400">{f.confidence}% confidence</span>
+        <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#3F5185]/15 text-[#5A6FA0]">{f.confidence}% confidence</span>
       </div>
       <div className="grid grid-cols-2 gap-3">
         <div>
@@ -399,7 +399,7 @@ function TicketQueueView({ data }: { data?: TicketItem[] | null }) {
   const priorityColors: Record<string, string> = {
     P1: "bg-red-500",
     P2: "bg-amber-500",
-    P3: "bg-sky-500",
+    P3: "bg-[#3F5185]",
     P4: "bg-slate-500",
   };
 
@@ -427,7 +427,7 @@ function CampaignPerformanceView({ data }: { data?: CampaignItem[] | null }) {
   const campaigns = (data ?? getModuleData("campaigns")) as CampaignItem[];
   const statusColors: Record<string, string> = {
     active: "bg-emerald-500",
-    completed: "bg-sky-500",
+    completed: "bg-[#3F5185]",
     paused: "bg-slate-500",
   };
 
@@ -522,7 +522,7 @@ function KPIScorecardView({ data }: { data?: KPIItem[] | null }) {
     "on-track": "text-emerald-400",
     "at-risk": "text-amber-400",
     "behind": "text-red-400",
-    "improving": "text-sky-400",
+    "improving": "text-[#5A6FA0]",
   };
 
   return (
@@ -617,7 +617,7 @@ function ApprovalQueueView({ data }: { data?: ApprovalItem[] | null }) {
 // MAIN RENDERER — dispatches by dataKey
 // ═══════════════════════════════════════════════════════════════════════════════
 
-const RENDERERS: Record<string, React.FC> = {
+const RENDERERS: Record<string, React.FC<any>> = {
   tasks: TaskTrackerView,
   activity: ActivityFeedView,
   notes: QuickNotesView,

@@ -5,9 +5,9 @@
  * ║  Clean SVG brand mark — no borders, no raster.                     ║
  * ║  Native size: 165 × 76 px  |  Aspect ratio: 0.4606                ║
  * ║                                                                    ║
- * ║  Primary Blue: #3F5185  (logo connectors)                         ║
- * ║  Deep Blue:    #1E2A4A  (logo spine path)                         ║
- * ║  Accent Pink:  #F54476  (logo dot — CTAs & highlights)             ║
+ * ║  Brand Blue:   #3F5185  (logo connectors)                         ║
+ * ║  Brand Navy:   #1E2A4A  (logo spine path)                         ║
+ * ║  Brand Pink:   #F54476  (logo dot — accent CTAs & highlights)     ║
  * ║                                                                    ║
  * ║  All other files MUST import from this module.                     ║
  * ╚══════════════════════════════════════════════════════════════════════╝
@@ -121,9 +121,14 @@ export function LogoWithText({
           <BrandPaths />
         )}
       </svg>
-      <span className={`font-bold tracking-tight ${textSize} ${inverted ? "text-white" : "text-[#1E2A4A]"}`}>
-        Integrate<span className={inverted ? "text-white/80" : "text-[#F54476]"}>Wise</span>
-      </span>
+      <div className="flex flex-col ml-2 justify-center leading-none">
+        <span className={`font-black tracking-tight ${textSize} ${inverted ? "text-white" : "text-[#1E2A4A]"} mb-[2px]`}>
+          Integrate<span className={inverted ? "text-white/80" : "text-[#F54476]"}>Wise</span>
+        </span>
+        <span className={`text-[0.45em] tracking-wide font-medium uppercase ${inverted ? "text-white/70" : "text-[#1E2A4A]/70"}`}>
+          Enterprise integrations
+        </span>
+      </div>
     </span>
   );
 }
