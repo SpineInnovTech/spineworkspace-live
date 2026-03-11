@@ -6,13 +6,15 @@
 
 ---
 
-## 1. One principle
+## 1. One principle: whatever happens in the workspace is based on the Adaptive Spine only
 
-**The Spine is the single source of truth.**  
+**The Spine is the Adaptive Spine** — the **adaptive schema** and single source of truth.  
+**Whatever happens in the workspace** — connectors, onboarding, data schema, every screen, every module, every domain, every use case — must be **based on the adaptive schema only**. **Only then** is value delivered for that particular domain or that particular use case.
+
 If the Spine is rich → Intelligence is rich → Workspace loads with value in 60s.  
 If the Spine is shallow → Intelligence is shallow → Empty dashboards.
 
-Everything — ingestion, context, Intelligence layer (L2), every backend service, and AI — runs on the **Spine data structure only**. No parallel schemas; no value from off-Spine data.
+Everything — connectors, onboarding, data schema, ingestion, context, Intelligence layer (L2), every backend service, AI, every screen and every use case — is **based on the Adaptive Spine only**. No parallel schemas; no value from off-Spine data. If any part of the workspace runs outside the adaptive schema, it does not deliver real value for that domain or use case.
 
 ---
 

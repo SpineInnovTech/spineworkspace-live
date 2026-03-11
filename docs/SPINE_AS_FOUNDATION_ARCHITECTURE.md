@@ -1,13 +1,18 @@
 # IntegrateWise OS — Spine as Foundation Architecture
 ## "The Spine is the Single Source of Truth"
 
+> **The Spine is the Adaptive Spine** — an **adaptive schema**. **Whatever happens in the workspace** — connectors, onboarding, data schema, every screen, every module, every domain, every use case — must be **based on the adaptive schema only**. **Only then** is value delivered for that particular domain or that particular use case. No component defines its own schema or exists independently of the Adaptive Spine. See [ARCHITECTURE.md](ARCHITECTURE.md) §0.
+
 ---
 
 ## Core Principle
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
-│                         THE SPINE IS THE FOUNDATION                         │
+│              THE SPINE IS THE FOUNDATION (ADAPTIVE SPINE = ADAPTIVE SCHEMA) │
+│                                                                             │
+│   Whatever happens in the workspace — all based on Adaptive Spine only   │
+│   Only then is value delivered for that domain or that use case           │
 │                                                                             │
 │   Spine Schema Based Connector → Spine Schema Based Loader →                │
 │   Spine Schema Based Normalizer (8 stages) → SPINE → Intelligence Layer    │
@@ -20,17 +25,23 @@
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
 
-**If the Spine is rich → Intelligence is rich → Workspace loads with value in 60s**
-**If the Spine is shallow → Intelligence is shallow → Empty dashboards**
+**If the Spine is rich → Intelligence is rich → Workspace loads with value in 60s**  
+**If the Spine is shallow → Intelligence is shallow → Empty dashboards**  
+**If it’s not in the Adaptive Spine, it’s not in the system.**
 
 ---
 
 ## Spine-Only Execution: The Whole Stack
 
+**Whatever happens in the workspace** must be based on the adaptive schema only — **only then** is value delivered for that particular domain or that particular use case.
+
 It is **not only** Stage 1 (Spine Schema Based Connector → Loader → Normalizer → Spine) that runs on the Spine. **The entire system** runs on the Spine data structure only. Only then does it deliver real intelligence, cater to every user’s needs, and deliver value.
 
 | Part of the system | Spine-only rule | Why it matters |
 |--------------------|-----------------|----------------|
+| **Connectors** | **Based on Adaptive Spine only.** Which connectors are available and what they sync (entity types, canonical fields) are derived from the Spine schema and tenant Depth Matrix. No connector writes a field that does not exist in the Spine. | Connectors deliver value only when they feed the one graph. |
+| **Onboarding** | **Based on Adaptive Spine only.** Onboarding creates or selects the tenant's Spine schema (`tenant_spine_config`). Domains, modules, and capabilities are driven by that config. No onboarding without Spine schema. | Every tenant gets a consistent, schema-driven experience. |
+| **Data schema** | **Is the Adaptive Spine.** There is no separate data schema. Spine tables, entity types, canonical fields, and per-tenant config *are* the data schema. All services and UI consume only this. | One schema for the whole system. |
 | **Stage 1: Spine Schema Based Connector → Loader → Normalizer → Spine** | Ingest writes only to Spine; canonical fields and entity types come from Spine. | Raw data becomes one coherent graph. |
 | **Intelligence layer (L2)** | THINK, GOVERN, ACT, ADJUST read and write **only** Spine tables/views. No parallel “intelligence schema.” | **Real intelligence** — insights and proposals are grounded in Spine entities and relationships. |
 | **All backend services** | Gateway, pipeline, cognitive-brain, knowledge, stream-gateway, govern, act, think, etc. operate on **Spine-shaped data** only. Queries and responses align to Spine. | **Value is delivered** — services behave consistently and stay aligned with one source of truth. |
@@ -38,7 +49,7 @@ It is **not only** Stage 1 (Spine Schema Based Connector → Loader → Normaliz
 | **AI (reasoning, chat, recommendations)** | AI reasons **over Spine only** — Entity 360, cross-links, goals, metrics. No ad-hoc or off-graph data for decisions. | **AI is intelligent** — recommendations and answers are traceable to Spine entities and stay consistent across users and domains. |
 | **Spine UI** | Renders what Spine (and Depth Matrix) allow for the tenant’s connector set and readiness. | **Every user’s needs** — per department, per depth level, from one Spine. |
 
-**Summary:** Ingestion, context, intelligence, every backend service, and AI all run on the **Spine data structure only**. That is what makes intelligence real, context useful, and value delivered for every user.
+**Summary:** **Whatever happens in the workspace** — connectors, onboarding, data schema, ingestion, context, intelligence, every backend service, every screen, every domain, every use case — is **based on the Adaptive Spine only**. The Spine is the adaptive schema; there is no separate data schema. **Only then** is value delivered for that particular domain or that particular use case. That is what makes intelligence real, context useful, and value delivered for every user.
 
 ---
 
