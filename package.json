@@ -12,7 +12,6 @@
     "clean": "turbo clean",
     "typecheck": "turbo typecheck",
     "deploy:worker": "bash scripts/cloudflare-deploy-worker.sh",
-    "install:deps": "pnpm install",
     "ensure-pnpm": "bash scripts/ensure-pnpm.sh"
   },
   "devDependencies": {

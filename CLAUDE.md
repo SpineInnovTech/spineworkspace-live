@@ -13,7 +13,7 @@ This is the **IntegrateWise OS** unified monorepo — the world's first Universa
 
 **App domain:** **https://app.integratewise.ai** — SPA with landing pages (architecture details), signup/auth/login, and workspace. API traffic goes through the Gateway; configure `VITE_API_BASE_URL` (e.g. `https://gateway.integratewise.ai`) for production. Marketing site is at **https://integratewise.ai** (separate repo: integratewise-marketing).
 
-**Layer flows:** L0 → L1 (onboarding/connectors feed workspace); L0 → L3 → L0 (auth/webhooks round-trip through platform); L1 → L2 → L3 (workspace → cognitive overlay → backend). See `docs/ARCHITECTURE_OVERVIEW.md` § Canonical layer flows.
+**Layer flows:** L0 → L1 (onboarding/connectors feed workspace); L0 → L3 → L0 (auth/webhooks round-trip through platform); L1 → L2 → L3 (workspace → cognitive overlay → backend). See `docs/ARCHITECTURE.md`.
 
 ## Codebase Structure
 
@@ -56,7 +56,7 @@ integratewise/
 │   ├── rbac/                # Role-based access control
 │   ├── connectors/          # Connector adapters
 │   └── ...
-├── docs/                    # All documentation (100+ files)
+├── docs/                    # Code-derived docs (README, API_ROUTES, GETTING_STARTED, ARCHITECTURE)
 ├── scripts/                 # Deployment & utility scripts
 ├── sql-migrations/          # Supabase PostgreSQL migrations
 ├── public/                  # Static assets + No-Hallucination Library
@@ -97,19 +97,11 @@ integratewise/
 - **Secrets:** Cloudflare (Pages environment variables, Wrangler secrets); optional: `doppler.yaml` and scripts for local dev
 - `.github/workflows/` — Optional (CI only); frontend/workers deploy via Cloudflare
 
-### Docs
-- `docs/PRODUCT_HAPPY_PATH.md` — RevOps flow: signup → onboarding → L2 → approvals → audit
-- `docs/HAPPY_PATH_CUSTOMER_SUCCESS.md` — CS flow: cs-today, at-risk, playbooks, renewals
-- `docs/HAPPY_PATH_FOUNDER_OPERATOR.md` — Founder flow: personal desk, founder-today, projects
-- `docs/HAPPY_PATH_IT_SECURITY.md` — IT/Security flow: governance, audit, compliance
-- `docs/HAPPY_PATH_KNOWLEDGE_RESEARCH.md` — Knowledge flow: shared brain, playbooks
-- `docs/HAPPY_PATH_FRONTLINE_IC.md` — Frontline IC flow: AE/CSM/PM, smarter Today, no setup
-- `docs/HAPPY_PATH_DEVELOPER_DEVOPS.md` — Developer/DevOps flow: integration, observability, incident 360
-- `docs/HAPPY_PATH_FINANCE_LEADERSHIP.md` — Finance/Leadership flow: executive overview, strategy, board prep
-- `docs/ERROR_HANDLING_BY_LAYER.md` — Error families by layer (auth, connectors, pipeline, L2, govern, knowledge, audit, infra)
-- `docs/ERROR_NARRATIVE_REVOPS.md` — "What happens when things break" for RevOps
-- `docs/L2_FROM_SUGGESTION_TO_DECISION.md` — L2 mental model
-- `scripts/verify-l2-happy-path.sh` — Run L2 slice end-to-end
+### Docs (code-derived)
+- `docs/README.md` — Doc index and source-of-truth pointers
+- `docs/API_ROUTES.md` — Route table from `services/gateway/src/index.ts`
+- `docs/GETTING_STARTED.md` — Install, dev, build, deploy from package.json and scripts
+- `docs/ARCHITECTURE.md` — Structure, layers, key files from codebase
 
 ## API Route Map (v3.5 Section 22.1)
 
