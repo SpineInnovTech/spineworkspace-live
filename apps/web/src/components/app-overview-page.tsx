@@ -1,4 +1,5 @@
 import { Shield, Zap, ArrowRight, BookOpen, Layers, GitBranch, ArrowLeft, CheckCircle2, Lock } from "lucide-react";
+import { LogoWithText } from "./landing/logo";
 
 interface AppOverviewPageProps {
   onNavigateToWorkspace: () => void;
@@ -11,10 +12,7 @@ export function AppOverviewPage({ onNavigateToWorkspace, onLogout }: AppOverview
       {/* Minimal Header */}
       <header className="sticky top-0 z-50 bg-background/80 backdrop-blur-md border-b border-border h-16 flex items-center justify-between px-6">
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-xl bg-emerald-600 flex items-center justify-center shadow-lg shadow-emerald-900/20">
-            <div className="w-4 h-4 border-2 border-white rounded-sm" />
-          </div>
-          <span className="text-lg font-bold tracking-tight text-foreground">IntegrateWise</span>
+          <LogoWithText inverted markSize={36} textSize="text-lg" />
         </div>
         <div className="flex items-center gap-4">
           <button 

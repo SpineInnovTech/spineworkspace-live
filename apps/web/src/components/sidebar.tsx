@@ -8,12 +8,12 @@ import {
   CreditCard, User, Blocks, RefreshCw, ChevronDown, ChevronRight,
   Phone, FileSignature, PieChart, FormInput, Share2, Mail,
   FileEdit, Search as SearchIcon, Image, Globe, Palette, Shield,
-  HeartPulse, Compass, Sun, Moon, Monitor,
+  HeartPulse, Compass, Sun, Moon, Monitor, Trash2,
 } from "lucide-react";
 import { type CTXEnum, type L1Module } from "./spine/types";
 import { useSpine } from "./spine/spine-client";
 import { useGoalsSafe } from "./goal-framework/goal-context";
-import { Logo, LogoMark } from "./landing/logo";
+import { LogoWithText, LogoMark } from "./landing/logo";
 import { useTheme, type ThemeMode } from "./theme-provider";
 
 interface SidebarProps {
@@ -173,14 +173,9 @@ export function Sidebar({
     <div className={`h-full flex flex-col border-r border-border bg-sidebar transition-all duration-300 ${collapsed ? "w-[56px]" : "w-[220px]"}`}>
 
       {/* Brand */}
-      <div className={`flex items-center border-b ${borderColor} shrink-0 ${collapsed ? "justify-center py-2.5" : "px-3 py-2.5 gap-2"}`}>
+      <div className={`flex items-center border-b ${borderColor} shrink-0 ${collapsed ? "justify-center py-2.5" : "px-3 py-3 gap-2"}`}>
         {collapsed ? <LogoMark size={24} /> : (
-          <>
-            <Logo width={24} />
-            <span className={`text-sm font-bold tracking-tight ${brandText}`}>
-              Integrate<span className="text-primary">Wise</span>
-            </span>
-          </>
+          <LogoWithText inverted={isDark} markSize={32} textSize="text-base" />
         )}
       </div>
 
@@ -397,6 +392,19 @@ export function Sidebar({
         >
           <LogOut className="w-3 h-3" />
           {!collapsed && <span>{onLogout ? "Sign Out" : "Back to Site"}</span>}
+        </button>
+
+        <button
+          onClick={() => {
+            localStorage.clear();
+            sessionStorage.clear();
+            window.location.reload();
+          }}
+          className={`w-full flex items-center gap-2.5 px-2.5 py-1 rounded-lg text-[10px] ${isDark ? "text-red-400 hover:bg-white/5" : "text-red-500 hover:bg-red-50"} transition-all ${collapsed ? "justify-center px-0" : ""}`}
+          title="Clear Demo Data"
+        >
+          <Trash2 className="w-3 h-3" />
+          {!collapsed && <span>Clear Demo Data</span>}
         </button>
       </div>
     </div>

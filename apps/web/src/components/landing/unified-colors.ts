@@ -1,94 +1,106 @@
 /**
- * Unified Color Mappings for Landing Pages
- * 
- * Converts Figma design tokens to IntegrateWise Blue-Teal system.
- * All landing pages now use the same colors as the app workspace.
+ * Unified Color Mappings for IntegrateWise
+ *
+ * Figma brand palette — single source of truth.
+ * Brand Blue: #3F5185  (logo connectors, primary buttons, links)
+ * Brand Navy: #1E2A4A  (logo spine, deep headings)
+ * Brand Pink: #F54476  (logo dot, accent CTAs, highlights)
  */
 
+export const BRAND = {
+  /** Primary brand blue — logo connectors, buttons, active states */
+  blue: "#3F5185",
+  /** Deep navy — logo spine, headings, dark surfaces */
+  navy: "#1E2A4A",
+  /** Accent pink — logo dot, CTAs, highlights */
+  pink: "#F54476",
+  /** Light variant of primary for dark mode */
+  blueLight: "#5A6FA0",
+  /** Dark variant of primary for hover states */
+  blueDark: "#2E3D66",
+  /** Light variant of pink for backgrounds */
+  pinkLight: "#FDE8EF",
+  /** Dark variant of pink for hover states */
+  pinkDark: "#D93060",
+} as const;
+
 export const LANDING_COLORS = {
-  // Figma Navy → Sky Blue
-  headlinePrimary: "text-[#0ea5e9]",        // Was #1e2a4a (navy)
-  headlinePrimaryClass: "#0ea5e9",
-  
-  // Figma Dark Slate → Darker Blue
-  headlineDark: "text-[#0284c7]",           // Was #0f172b (almost black)
-  headlineDarkClass: "#0284c7",
-  
-  // Figma Bright Pink → Sky Blue (for consistency)
-  // Or keep as Teal for accent
-  accentPrimary: "text-[#14b8a6]",          // Was #f54476 (pink) → now Teal
-  accentPrimaryClass: "#14b8a6",
-  
-  // CTA Buttons → Sky Blue primary
-  ctaBackground: "bg-sky-500",              // Was #f54476 → now Sky 500
-  ctaBackgroundHover: "hover:bg-sky-600",
-  ctaBackgroundClass: "#0ea5e9",
-  ctaShadow: "shadow-[0px_25px_50px_0px_rgba(14,165,233,0.3)]", // Sky blue glow
-  
-  // Body text → Muted slate (keep similar to Figma)
-  bodyText: "text-[#64748b]",               // Was #62748e → close match
-  bodyTextClass: "#64748b",
-  
-  // Subtle text → Light slate
-  subtleText: "text-[#94a3b8]",             // Was #90a1b9 → close match
-  subtleTextClass: "#94a3b8",
-  
-  // Backgrounds (keep as-is)
-  pageBackground: "bg-[#f5f6fa]",
+  // Headlines
+  headlinePrimary: "text-[#1E2A4A]",
+  headlinePrimaryClass: "#1E2A4A",
+
+  headlineDark: "text-[#1E2A4A]",
+  headlineDarkClass: "#1E2A4A",
+
+  // Accent headlines
+  accentPrimary: "text-[#F54476]",
+  accentPrimaryClass: "#F54476",
+
+  // CTA Buttons → Brand Blue primary
+  ctaBackground: "bg-[#3F5185]",
+  ctaBackgroundHover: "hover:bg-[#2E3D66]",
+  ctaBackgroundClass: "#3F5185",
+  ctaShadow: "shadow-[0px_25px_50px_0px_rgba(63,81,133,0.3)]",
+
+  // Body text
+  bodyText: "text-[#475569]",
+  bodyTextClass: "#475569",
+
+  // Subtle text
+  subtleText: "text-[#94A3B8]",
+  subtleTextClass: "#94A3B8",
+
+  // Backgrounds
+  pageBackground: "bg-[#E8EBF0]",
   sectionBackground: "bg-white",
-  
-  // Gradient blurs → Sky Blue + Teal
-  gradientPrimary: "bg-sky-500",            // Was #f54476
-  gradientSecondary: "bg-teal-500",
-  
-  // Integration logos, secondary headlines
-  secondaryText: "text-[#0ea5e9]",          // Was #1e2a4a
-  secondaryTextClass: "#0ea5e9",
+
+  // Gradients
+  gradientPrimary: "bg-[#3F5185]",
+  gradientSecondary: "bg-[#F54476]",
+
+  // Secondary text
+  secondaryText: "text-[#3F5185]",
+  secondaryTextClass: "#3F5185",
 } as const;
 
 /**
  * CSS class name mappings for quick replacement
  */
 export const COLOR_REPLACEMENTS: Record<string, string> = {
-  // Text colors
-  'text-[#1e2a4a]': 'text-[#0ea5e9]',      // Navy → Sky Blue
-  'text-[#0f172b]': 'text-[#0284c7]',      // Dark slate → Sky 600
-  'text-[#f54476]': 'text-[#14b8a6]',      // Pink → Teal
-  'text-[#62748e]': 'text-[#64748b]',      // Muted blue → Muted slate
-  'text-[#90a1b9]': 'text-[#94a3b8]',      // Light blue → Light slate
-  
+  // OLD → NEW text colors
+  'text-[#0ea5e9]': 'text-[#3F5185]',    // Sky → Brand Blue
+  'text-[#0284c7]': 'text-[#1E2A4A]',    // Sky 600 → Navy
+  'text-[#14b8a6]': 'text-[#F54476]',    // Teal → Pink
+  'text-[#1e2a4a]': 'text-[#1E2A4A]',    // Navy stays
+  'text-[#f54476]': 'text-[#F54476]',    // Pink stays
+  'text-[#62748e]': 'text-[#475569]',    // Old muted → slate-600
+  'text-[#90a1b9]': 'text-[#94A3B8]',    // Old subtle → slate-400
+
   // Background colors
-  'bg-[#f54476]': 'bg-sky-500',            // Pink → Sky Blue
-  'bg-[#1e2a4a]': 'bg-[#0ea5e9]',          // Navy → Sky Blue
-  
+  'bg-sky-500': 'bg-[#3F5185]',           // Sky → Brand Blue
+  'bg-[#0ea5e9]': 'bg-[#3F5185]',
+  'bg-[#f54476]': 'bg-[#F54476]',        // Pink stays
+
   // Shadows
-  'shadow-[0px_25px_50px_0px_rgba(245,68,118,0.3)]': 
-    'shadow-[0px_25px_50px_0px_rgba(14,165,233,0.3)]',  // Pink glow → Sky glow
+  'shadow-[0px_25px_50px_0px_rgba(14,165,233,0.3)]':
+    'shadow-[0px_25px_50px_0px_rgba(63,81,133,0.3)]',
   'shadow-[0px_25px_50px_0px_rgba(30,42,74,0.2)]':
-    'shadow-[0px_25px_50px_0px_rgba(14,165,233,0.2)]',  // Navy shadow → Sky shadow
+    'shadow-[0px_25px_50px_0px_rgba(63,81,133,0.2)]',
 };
 
 /**
  * Inline style color replacements for SVGs and complex elements
  */
 export const INLINE_COLOR_REPLACEMENTS: Record<string, string> = {
-  '#1e2a4a': '#0ea5e9',  // Navy → Sky Blue
-  '#0f172b': '#0284c7',  // Dark → Sky 600
-  '#f54476': '#14b8a6',  // Pink → Teal
-  '#62748e': '#64748b',  // Muted blue → Muted slate
-  '#90a1b9': '#94a3b8',  // Light blue → Light slate
+  '#0ea5e9': '#3F5185',   // Sky → Brand Blue
+  '#0284c7': '#1E2A4A',   // Sky 600 → Navy
+  '#14b8a6': '#F54476',   // Teal → Pink
 };
 
-/**
- * Helper function to get Tailwind class for a color
- */
 export function getUnifiedColor(figmaColor: string): string {
   return COLOR_REPLACEMENTS[figmaColor] || figmaColor;
 }
 
-/**
- * Helper function to get hex value for inline styles
- */
 export function getUnifiedHex(figmaHex: string): string {
   return INLINE_COLOR_REPLACEMENTS[figmaHex] || figmaHex;
 }

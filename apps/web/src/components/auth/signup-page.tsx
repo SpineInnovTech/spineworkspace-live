@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { motion } from "motion/react";
 import { Mail, Lock, Eye, EyeOff, ArrowRight, Loader2, User, CheckCircle2, Shield, Zap, Database, Brain } from "lucide-react";
-import { Logo } from "../landing/logo";
+import { Logo, LogoWithText } from "../landing/logo";
 
 interface SignUpPageProps {
   onSignUp: (name: string, email: string, password: string) => void;
@@ -82,10 +82,7 @@ export function SignUpPage({ onSignUp, onGoToLogin, onSocialSignUp, onGoogleSign
 
         <div className="relative z-10">
           <div className="flex items-center gap-3 mb-2">
-            <Logo width={36} />
-            <span className="text-xl font-bold text-white">
-              Integrate<span className="text-white/70">Wise</span>
-            </span>
+            <LogoWithText inverted markSize={44} textSize="text-[1.5rem]" />
           </div>
           <p className="text-white/40 text-xs">Integration Intelligence Workspace</p>
         </div>
@@ -94,7 +91,7 @@ export function SignUpPage({ onSignUp, onGoToLogin, onSocialSignUp, onGoogleSign
           <div>
             <h2 className="text-3xl font-bold text-white leading-tight mb-2">
               Start building your<br />
-              <span className="text-[var(--iw-pink)]">Intelligence Spine.</span>
+              <span className="text-[#F54476]">Intelligence Spine.</span>
             </h2>
             <p className="text-white/50 text-sm leading-relaxed max-w-sm">
               Join 500+ B2B teams who replaced spreadsheet chaos with a single source of truth — powered by AI, governed by humans.
@@ -136,11 +133,8 @@ export function SignUpPage({ onSignUp, onGoToLogin, onSocialSignUp, onGoogleSign
           className="w-full max-w-sm bg-white rounded-3xl p-8 shadow-2xl shadow-black/20"
         >
           {/* Mobile Logo */}
-          <div className="lg:hidden flex items-center gap-2 mb-8">
-            <Logo width={32} />
-            <span className="text-lg font-bold text-foreground">
-              Integrate<span className="text-primary">Wise</span>
-            </span>
+          <div className="lg:hidden flex justify-center mb-8">
+            <LogoWithText markSize={36} textSize="text-[1.25rem]" />
           </div>
 
           <div className="mb-8">
@@ -228,7 +222,7 @@ export function SignUpPage({ onSignUp, onGoToLogin, onSocialSignUp, onGoogleSign
                   value={confirmPassword}
                   onChange={e => setConfirmPassword(e.target.value)}
                   placeholder="Re-enter your password"
-                  className={`w-full bg-white border rounded-xl pl-10 pr-10 py-2.5 text-sm outline-none focus:ring-2 focus:ring-sky-500/20 transition-all ${
+                  className={`w-full bg-white border rounded-xl pl-10 pr-10 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/20 transition-all ${
                     confirmPassword && confirmPassword !== password
                       ? "border-red-300 focus:border-red-400"
                       : confirmPassword && confirmPassword === password
@@ -270,7 +264,7 @@ export function SignUpPage({ onSignUp, onGoToLogin, onSocialSignUp, onGoogleSign
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-[var(--iw-pink)] hover:bg-[var(--iw-pink-dark)] text-white font-semibold py-2.5 rounded-xl transition-all flex items-center justify-center gap-2 disabled:opacity-50 shadow-lg shadow-[var(--iw-pink)]/20"
+              className="w-full bg-[#F54476] hover:bg-[#D93060] text-white font-semibold py-2.5 rounded-xl transition-all flex items-center justify-center gap-2 disabled:opacity-50 shadow-lg shadow-[#F54476]/20"
             >
               {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <>Create Account <ArrowRight className="w-4 h-4" /></>}
             </button>

@@ -106,7 +106,7 @@ export function IntelligenceOverlay({ isOpen, onClose, activeCtx }: Intelligence
                         <TabsTrigger
                           key={comp.id}
                           value={comp.id}
-                          className="px-4 py-2 rounded-none border-b-2 border-transparent data-[state=active]:border-[#0EA5E9] data-[state=active]:text-[#0EA5E9] data-[state=active]:bg-transparent data-[state=active]:shadow-none flex items-center gap-2 text-xs font-semibold"
+                          className="px-4 py-2 rounded-none border-b-2 border-transparent data-[state=active]:border-[#3F5185] data-[state=active]:text-[#3F5185] data-[state=active]:bg-transparent data-[state=active]:shadow-none flex items-center gap-2 text-xs font-semibold"
                         >
                           <comp.icon className="w-4 h-4" />
                           {comp.label}

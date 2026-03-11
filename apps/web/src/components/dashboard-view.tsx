@@ -145,7 +145,7 @@ export function DashboardView({ activeCtx, projection, readiness }: DashboardVie
 
 function PersonalView({ summary }: { summary: any }) {
   const stats = [
-    { label: "My Tasks", value: "12", sub: "4 due today", color: "text-sky-500", icon: Activity },
+    { label: "My Tasks", value: "12", sub: "4 due today", color: "text-[#3F5185]", icon: Activity },
     { label: "Meetings Today", value: "3", sub: "Next: 11:30am", color: "text-[#7B5EA7]", icon: CalendarIcon },
     { label: "Approvals", value: String(summary.pendingApprovals), sub: "Waiting for you", color: "text-[#F54476]", icon: CheckCircle2 },
     { label: "Intelligence", value: "5", sub: "New insights", color: "text-[#D4883E]", icon: Zap },
@@ -163,8 +163,8 @@ function PersonalView({ summary }: { summary: any }) {
                   <div className="text-[10px] font-bold text-muted-foreground uppercase mt-0.5">{stat.label}</div>
                   <div className="text-[10px] text-muted-foreground">{stat.sub}</div>
                 </div>
-                <div className="p-2 rounded-lg bg-secondary group-hover:bg-sky-500/10 transition-colors">
-                  <stat.icon className="w-4 h-4 text-muted-foreground group-hover:text-sky-500" />
+                <div className="p-2 rounded-lg bg-secondary group-hover:bg-[#3F5185]/10 transition-colors">
+                  <stat.icon className="w-4 h-4 text-muted-foreground group-hover:text-[#3F5185]" />
                 </div>
               </div>
             </CardContent>
@@ -228,7 +228,7 @@ function WorkView({ displayKPIs, strategicGoals, orgType, readinessScore, summar
             <Card key={kpi.id} className="border-none shadow-sm">
               <CardContent className="p-4">
                 <div className="flex items-center justify-between mb-2">
-                  <div className="p-1.5 rounded-lg bg-sky-500/10"><Target className="w-3.5 h-3.5 text-sky-500" /></div>
+                  <div className="p-1.5 rounded-lg bg-[#3F5185]/10"><Target className="w-3.5 h-3.5 text-[#3F5185]" /></div>
                   <div className={`flex items-center text-[10px] font-bold ${kpi.trend >= 0 ? "text-emerald-600" : "text-red-600"}`}>
                     {kpi.trend >= 0 ? <ArrowUpRight className="w-3 h-3" /> : <ArrowDownRight className="w-3 h-3" />}
                     {Math.abs(kpi.trend)}%
@@ -244,7 +244,7 @@ function WorkView({ displayKPIs, strategicGoals, orgType, readinessScore, summar
                     {kpi.sparkline.map((v: number, j: number) => {
                       const max = Math.max(...kpi.sparkline!); const min = Math.min(...kpi.sparkline!);
                       const height = Math.max(2, ((v - min) / (max - min || 1)) * 12);
-                      return <div key={j} className={`flex-1 rounded-sm ${j === kpi.sparkline!.length - 1 ? "bg-sky-500" : "bg-sky-500/20"}`} style={{ height: `${height}px` }} />;
+                      return <div key={j} className={`flex-1 rounded-sm ${j === kpi.sparkline!.length - 1 ? "bg-[#3F5185]" : "bg-[#3F5185]/20"}`} style={{ height: `${height}px` }} />;
                     })}
                   </div>
                 )}

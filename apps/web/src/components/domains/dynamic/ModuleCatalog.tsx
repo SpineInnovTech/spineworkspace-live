@@ -113,7 +113,7 @@ export function ModuleCatalog({
               placeholder="Search modules..."
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
-              className="w-full pl-8 pr-3 py-1.5 bg-background border border-border rounded-md text-xs focus:outline-none focus:ring-1 focus:ring-sky-500/50"
+              className="w-full pl-8 pr-3 py-1.5 bg-background border border-border rounded-md text-xs focus:outline-none focus:ring-1 focus:ring-[#3F5185]/50"
             />
           </div>
 
@@ -144,7 +144,7 @@ export function ModuleCatalog({
                   onClick={() => setTagFilter(tagFilter === tag ? null : tag)}
                   className={`px-2 py-0.5 rounded-full text-[9px] uppercase tracking-wider transition-colors ${
                     tagFilter === tag
-                      ? "bg-sky-500/20 text-sky-400"
+                      ? "bg-[#3F5185]/20 text-[#5A6FA0]"
                       : "bg-secondary text-muted-foreground hover:text-foreground"
                   }`}
                 >
@@ -172,7 +172,7 @@ export function ModuleCatalog({
                   <div
                     key={mod.id}
                     className={`bg-card border p-3 rounded-lg flex flex-col gap-2 transition-all ${
-                      isActive ? "border-sky-500/30 bg-sky-500/5" : "border-border"
+                      isActive ? "border-[#3F5185]/30 bg-[#3F5185]/5" : "border-border"
                     }`}
                   >
                     <div className="flex items-start justify-between">
@@ -208,7 +208,7 @@ export function ModuleCatalog({
                           variant="default"
                           size="sm"
                           onClick={() => onAdd(mod.id)}
-                          className="h-7 text-[10px] bg-sky-600 hover:bg-sky-700 text-white shrink-0"
+                          className="h-7 text-[10px] bg-[#2E3D66] hover:bg-[#1E2A4A] text-white shrink-0"
                         >
                           <Plus className="w-3 h-3 mr-0.5" /> Add
                         </Button>
