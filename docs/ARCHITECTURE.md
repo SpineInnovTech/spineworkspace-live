@@ -5,6 +5,24 @@
 
 ---
 
+## 0. Everything is based on the Adaptive Spine only
+
+**The Spine is the Adaptive Spine** — an **adaptive schema** that is the single source of truth. Nothing in the system is defined or available independently of it.
+
+**Whatever happens in the workspace** — every screen, every module, every recommendation, every sync, every domain or use case — must be **based on the adaptive schema only**. **Only then** is value delivered for that particular domain or that particular use case. If any part of the workspace runs on data or logic outside the Adaptive Spine, it does not deliver real value for that domain or use case.
+
+| What | Rule |
+|------|------|
+| **Connectors** | **Based on Spine only.** Which connectors are available, which entities and fields they sync, and how they map into the graph are all derived from the Adaptive Spine schema and the tenant’s Depth Matrix. No connector writes a field that does not exist in the Spine. |
+| **Onboarding** | **Based on Spine only.** Onboarding captures who/why/domain and **creates or selects the tenant’s Spine schema** (`tenant_spine_config`). From then on, domains, modules, and capabilities are driven by that Adaptive Spine config. |
+| **Data schema** | **Is the Adaptive Spine.** There is no separate “data schema.” The Spine schema (tables, entity types, canonical fields, goal_refs) plus per-tenant `tenant_spine_config` and Depth Matrix *are* the data schema. All services and UI consume only this. |
+| **Workspace (everything)** | **Based on adaptive schema only.** Every screen, nav item, dashboard, queue, recommendation, and action in the workspace is driven by the tenant’s Spine schema + Depth Matrix. Connectors, onboarding, cognitive layer, flows, load, sync — **everything** that happens in the workspace derives from and runs on the Adaptive Spine. Only then is value delivered for that domain or use case. |
+| **Cognitive layer, flows, load, sync** | All run on **Spine only** (see below). |
+
+**Principle:** If it’s not in the Adaptive Spine, it’s not in the system. **Whatever happens in the workspace** — connectors, onboarding, data schema, intelligence, UI, every domain, every use case — is **available and delivers value** only when it is based on the adaptive schema. No exception.
+
+---
+
 ## 1. Cognitive layer (L2)
 
 The **intelligence layer** is what makes the product deliver real value. It runs **only** on Spine data.
@@ -54,9 +72,9 @@ Data reaches the Spine in a **two-phase initial load** (no full sync), then **de
 
 ---
 
-## 4. Connectors
+## 4. Connectors (based on Adaptive Spine only)
 
-All ingestion aligns to the same Spine schema and tenant Depth Matrix.
+Connectors are **available and wired** only from the Adaptive Spine. Which connectors exist, which entity types and canonical fields they populate, and which domains they support are defined by the Spine schema and the tenant’s Depth Matrix. No connector introduces its own schema; all ingestion aligns to the same Spine schema and tenant config.
 
 | Layer | What | Role |
 |-------|------|------|
@@ -71,11 +89,11 @@ Connectors are expanded per **12 departments** (Sales/RevOps, Finance, CSM, Engi
 
 ---
 
-## 5. Stack (L0–L3)
+## 5. Stack (L0–L3) — all based on Adaptive Spine
 
 | Layer | Role |
 |-------|------|
-| **L0** | Onboarding: who/why/domain → tenant Spine config (`tenant_spine_config`), initialize, initialize-spine |
+| **L0** | **Onboarding (based on Spine only):** who/why/domain → create/select tenant’s Adaptive Spine config (`tenant_spine_config`), initialize, initialize-spine. No onboarding without Spine schema. |
 | **L1** | Workspace: Personal + Work (domain from L0); nav and content from Spine + Depth Matrix |
 | **L2** | Cognitive layer (above): Entity 360, THINK, GOVERN, HITL, ACT, ADJUST — Spine only |
 | **L3** | Backend: Gateway, BFF (workflow), connector, loader (8-stage), normalizer, spine-v2, think, govern, act, knowledge; all Spine-shaped |
@@ -115,4 +133,4 @@ integratewise/
 
 ---
 
-*This document is the **complete product architecture**: cognitive layer, Flow A/B/C, initial load, delta load, synchronization, connectors. For full narrative and implementation checklist, see [SPINE_AS_FOUNDATION_ARCHITECTURE.md](SPINE_AS_FOUNDATION_ARCHITECTURE.md) and [DOCS_TO_IMPLEMENTATION.md](DOCS_TO_IMPLEMENTATION.md).*
+*This document is the **complete product architecture**: **whatever happens in the workspace** is based on the **Adaptive Spine** (adaptive schema) only — connectors, onboarding, data schema, every screen, every domain, every use case. Only then is value delivered for that particular domain or use case. For full narrative and implementation checklist, see [SPINE_AS_FOUNDATION_ARCHITECTURE.md](SPINE_AS_FOUNDATION_ARCHITECTURE.md) and [DOCS_TO_IMPLEMENTATION.md](DOCS_TO_IMPLEMENTATION.md).*
