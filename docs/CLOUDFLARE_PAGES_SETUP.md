@@ -1,6 +1,6 @@
 # Cloudflare Pages Setup — Verify & Configure Secrets
 
-**Workers and Pages are already connected** to GitHub via the [Cloudflare Workers & Pages](https://github.com/apps/cloudflare-workers-and-pages) app. This doc covers verification and secret configuration.
+**Deployment:** Cloudflare Pages is **directly connected to GitHub** (not GitHub Actions). Push to `main` triggers an automatic build and deploy. No GHA workflows needed for the frontend.
 
 ## 1. Verify Connection
 
@@ -41,12 +41,9 @@ When using Cloudflare Git integration for Pages:
 - **Pages**: No GitHub secrets needed — env vars are in Cloudflare dashboard.
 - **Workers**: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` (for deploy). Worker runtime secrets are configured in Cloudflare (Workers & Pages → your Worker → Settings → Variables and Secrets).
 
-## 5. Workflow Choice
+## 5. Deployment Method
 
-- **Cloudflare Git integration** (recommended): Cloudflare builds on push. Secrets live in Cloudflare dashboard. When using this, either:
-  - Rely on Cloudflare's automatic builds (no GHA frontend deploy); or
-  - Run the workflow manually and set `deploy_method: cloudflare_git` to skip the frontend deploy job.
-- **Direct Upload**: GitHub Actions builds and deploys with `wrangler pages deploy`. Requires build secrets in GitHub. Default for push events.
+**Cloudflare Git integration (in use):** Cloudflare builds and deploys on push. All secrets live in the Cloudflare dashboard. The `.github/workflows/deploy-frontend.yml` and `deploy-cloudflare.yml` are **not used** for frontend deployment.
 
 ---
 

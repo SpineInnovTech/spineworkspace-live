@@ -95,7 +95,8 @@ integratewise/
 ### Infrastructure
 - `doppler.yaml` — All environment configs
 - `scripts/sync-doppler-to-workers.sh` — Secret sync
-- `.github/workflows/` — CI/CD pipelines
+- **Frontend deploy:** Cloudflare Pages connected to GitHub (direct Git integration, not GitHub Actions)
+- `.github/workflows/` — Optional (Workers, CI); frontend deploys via Cloudflare
 
 ### Docs
 - `docs/PRODUCT_HAPPY_PATH.md` — RevOps flow: signup → onboarding → L2 → approvals → audit
@@ -152,6 +153,7 @@ doppler run --config dev_web -- pnpm --filter @integratewise/web dev
 # Build
 pnpm build
 
+# Deploy frontend — push to main; Cloudflare Pages (connected to GitHub) auto-builds and deploys
 # Deploy Gateway Worker
 doppler run --config prd_gateway -- wrangler deploy -c services/gateway/wrangler.toml
 ```
