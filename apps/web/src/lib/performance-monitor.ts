@@ -315,24 +315,23 @@ function sendMetricToAnalytics(data: {
   }
   
   // Send to analytics endpoint with auth headers (cross-origin safe)
-  try {
-    const { getAnalyticsHeaders, getApiBaseUrl } = await import('./api-client');
-    const baseUrl = getApiBaseUrl();
-    if (baseUrl) {
-      fetch(`${baseUrl}/api/v1/analytics/performance`, {
-        method: 'POST',
-        headers: {
-          ...getAnalyticsHeaders(),
-          'x-session-id': data.sessionId,
-        },
-        body: JSON.stringify(data),
-      }).catch(error => {
-        console.warn('[Performance] Failed to send metric to API:', error);
-      });
-    }
-  } catch {
-    // API client not initialized yet — skip silently
-  }
+  import('./api-client').then(({ getAnalyticsHeaders, getApiBaseUrl }) => {
+    try {
+      const baseUrl = getApiBaseUrl();
+      if (baseUrl) {
+        fetch(`${baseUrl}/api/v1/analytics/performance`, {
+          method: 'POST',
+          headers: {
+            ...getAnalyticsHeaders(),
+            'x-session-id': data.sessionId,
+          },
+          body: JSON.stringify(data),
+        }).catch(error => {
+          console.warn('[Performance] Failed to send metric to API:', error);
+        });
+      }
+    } catch (_) { /* non-blocking */ }
+  }).catch(() => { /* non-blocking */ });
 }
 
 function scheduleMetricsReporting() {

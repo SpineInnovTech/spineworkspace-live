@@ -1,5 +1,18 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest'
 import app from '../index'
+
+// Mock fetch so Supabase calls in /v1/billing/webhooks/* succeed (no real network)
+let fetchMock: ReturnType<typeof vi.fn>
+function okResponse(body = '') {
+  return { ok: true, text: async () => body, json: async () => (body ? JSON.parse(body) : null) }
+}
+beforeEach(() => {
+  fetchMock = vi.fn()
+  vi.stubGlobal('fetch', fetchMock)
+})
+afterEach(() => {
+  vi.unstubAllGlobals()
+})
 
 async function hmacHex(secret: string, payload: string): Promise<string> {
   const key = await crypto.subtle.importKey(
@@ -130,6 +143,12 @@ describe('billing webhook signature verification', () => {
   })
 
   it('blocks duplicate Stripe webhook replay on billing endpoint', async () => {
+    // Supabase: getPaymentTransactionStatus (GET), PATCH, hasActiveTenantSubscription (GET), POST
+    fetchMock
+      .mockResolvedValueOnce({ ok: true, json: async () => [] }) // payment_transactions query
+      .mockResolvedValueOnce(okResponse()) // PATCH payment_transactions
+      .mockResolvedValueOnce({ ok: true, json: async () => [] }) // tenant_subscriptions query
+      .mockResolvedValueOnce(okResponse()) // POST tenant_subscriptions
     const eventId = `evt_replay_${Date.now()}`
     const payload = JSON.stringify({
       id: eventId,
@@ -203,10 +222,16 @@ describe('billing webhook signature verification', () => {
   })
 
   it('blocks duplicate Razorpay webhook replay on billing endpoint', async () => {
+    // Supabase: getPaymentTransactionStatus (GET), PATCH, hasActiveTenantSubscription (GET), POST
+    fetchMock
+      .mockResolvedValueOnce({ ok: true, json: async () => [] })
+      .mockResolvedValueOnce(okResponse())
+      .mockResolvedValueOnce({ ok: true, json: async () => [] })
+      .mockResolvedValueOnce(okResponse())
     const paymentId = `pay_replay_${Date.now()}`
     const payload = JSON.stringify({
       event: 'payment.captured',
-      payload: { payment: { entity: { id: paymentId, order_id: 'order_replay_1', notes: {} } } },
+      payload: { payment: { entity: { id: paymentId, order_id: 'order_replay_1', notes: { tenant_id: 't1', sku_id: 's1' } } } },
     })
     const signature = await hmacHex(env().RAZORPAY_WEBHOOK_SECRET!, payload)
     const headers = {

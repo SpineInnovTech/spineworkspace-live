@@ -37,6 +37,7 @@ yarn.lock
 
 # Coverage
 coverage/
+test-results/
 
 # Firebase (legacy)
 .firebase/

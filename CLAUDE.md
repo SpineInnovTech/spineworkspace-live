@@ -13,6 +13,8 @@ This is the **IntegrateWise OS** unified monorepo — the world's first Universa
 
 **App domain:** The app where it all starts is **https://app.integratewise.ai** (SPA entry, auth, onboarding, workspace). API traffic goes through the Gateway; configure `VITE_API_BASE_URL` (e.g. `https://gateway.integratewise.ai`) for production.
 
+**Layer flows:** L0 → L1 (onboarding/connectors feed workspace); L0 → L3 → L0 (auth/webhooks round-trip through platform); L1 → L2 → L3 (workspace → cognitive overlay → backend). See `docs/ARCHITECTURE_OVERVIEW.md` § Canonical layer flows.
+
 ## Codebase Structure
 
 ```

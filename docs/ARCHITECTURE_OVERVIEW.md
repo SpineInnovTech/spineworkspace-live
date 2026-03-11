@@ -20,6 +20,20 @@ For the high-level philosophy and sacred rules of each layer, see the [Canonical
 * **L3 — Platform Layer**: Cloudflare Workers, D1/R2 storage, and governance services.
 Everything converges through evidence — but nothing collapses into a single blob.
 
+### Canonical layer flows
+
+Three flows define how layers interact:
+
+| Flow | Meaning | Examples |
+|------|---------|----------|
+| **L0 → L1** | External reality and onboarding feed the workspace. | Signup → onboarding (role, connectors, hydration) → user lands in L1. Connectors + pipeline populate Spine → L1 projections/views (dashboard, modules). |
+| **L0 → L3 → L0** | External events hit the platform and the result returns to the entry point. | OAuth callback (L0) → Gateway → Tenants (L3) → token stored → redirect back to app (L0). Webhook from CRM (L0) → L3 ingestion → pipeline → L3 stores data; L0 hydration/UI state updates. |
+| **L1 → L2 → L3** | Workspace actions go through the cognitive layer to the platform. | User in L1 opens Evidence or Pending Review → L2 (cognitive UI) → L3 (BFF, Think, Govern). Read: L1 requests data → L2 (signals, situations, overlay) → L3 (Think, Spine, Knowledge) → response to L2 → L1. Approve/Reject in L2 → L3 (Govern, Act queue, audit). |
+
+- **L0 → L1**: Entry and data readiness into the workspace (one-way into L1).
+- **L0 → L3 → L0**: Round-trip through the platform (auth, webhooks, callbacks).
+- **L1 → L2 → L3**: User work and intelligence; L2 is the cognitive surface, L3 is the backend.
+
 Core Flows
  • Flow 1 (A) — Structured Truth (SSOT / Spine)
  • Flow 2 (B) — Unstructured Context (Docs / Slack / Email)

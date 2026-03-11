@@ -10,7 +10,7 @@ import { Input } from "./ui/input";
 import { ScrollArea } from "./ui/scroll-area";
 import { DocumentStorage } from "./document-storage/document-storage";
 import { useGoalsSafe } from "./goal-framework/goal-context";
-import { DashboardView } from "./dashboard-view";
+import { DashboardView } from "./workspace/dashboard-view";
 import { SalesPipeline } from "./sales/pipeline";
 import { ContactsView } from "./sales/contacts";
 import { AccountsView } from "./business-ops/accounts";
