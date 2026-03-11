@@ -8,6 +8,7 @@
 
 import { useState, useEffect } from "react"
 import { useAuth } from "@/components/auth/auth-provider"
+import { getAnalyticsHeaders, getApiBaseUrl } from "@/lib/api-client"
 import {
   ArrowLeft,
   Building2,
@@ -155,6 +156,10 @@ export function Entity360View({ entity = mockEntity, onBack }: Entity360ViewProp
   const [entityData, setEntityData] = useState<Entity>(entity)
   const [timelineEvents, setTimelineEvents] = useState<TimelineEvent[]>(mockTimeline)
   const [signals, setSignals] = useState(mockSignals)
+  const [situations, setSituations] = useState(mockSituations)
+  const [contextDocs, setContextDocs] = useState(mockContext)
+  const [memories, setMemories] = useState(mockMemories)
+  const [actions, setActions] = useState(mockActions)
   const [loading, setLoading] = useState(false)
   const [apiError, setApiError] = useState<string | null>(null)
 
@@ -165,71 +170,68 @@ export function Entity360View({ entity = mockEntity, onBack }: Entity360ViewProp
         setLoading(true)
         setApiError(null)
 
-        const apiBase = import.meta.env.VITE_API_BASE_URL || ""
+        const apiBase = getApiBaseUrl()
         if (!apiBase) {
           console.warn("[Entity360] No API base URL configured, using mock data")
           setLoading(false)
           return
         }
 
-        // Get tenant ID from auth context
-        const tenantId = auth.user?.user_metadata?.tenant_id
-          || auth.user?.app_metadata?.tenant_id
-          || "default"
-
+        const headers = getAnalyticsHeaders()
         const entityId = entity?.id || "acc-001"
+        const resolvedEntityType = entity?.type || entityData.type || "account"
 
-        // Fetch entity details from Spine
+        // Fetch entity details from Spine (singular /entity/:id)
         try {
           const entityResponse = await fetch(
-            `${apiBase}/api/v1/pipeline/entities/${entityId}`,
-            {
-              headers: {
-                "Content-Type": "application/json",
-                "x-tenant-id": tenantId,
-              },
-              credentials: "include",
-            }
+            `${apiBase}/api/v1/pipeline/entity/${entityId}`,
+            { headers, credentials: "include" }
           )
           if (entityResponse.ok) {
             const data = await entityResponse.json()
-            setEntityData(data?.entity || entity)
+            setEntityData(data?.entity || data || entity)
           }
         } catch (err) {
           console.warn("[Entity360] Failed to fetch entity details, using mock:", err)
         }
 
-        // Fetch entity timeline from Knowledge
+        // Fetch entity context from Knowledge (POST with body per Knowledge API contract)
         try {
           const timelineResponse = await fetch(
-            `${apiBase}/api/v1/knowledge/search?entity_id=${entityId}`,
+            `${apiBase}/api/v1/knowledge/search`,
             {
-              headers: {
-                "Content-Type": "application/json",
-                "x-tenant-id": tenantId,
-              },
+              method: "POST",
+              headers,
               credentials: "include",
+              body: JSON.stringify({
+                query: entityId,
+                entity_id: entityId,
+                entity_type: resolvedEntityType,
+                top_k: 20,
+              }),
             }
           )
           if (timelineResponse.ok) {
             const data = await timelineResponse.json()
-            setTimelineEvents(data?.events || mockTimeline)
+            const results = data?.data?.results || data?.results || [];
+            setTimelineEvents(results.length > 0 ? results.map((r: any) => ({
+              id: r.id || crypto.randomUUID(),
+              type: r.source_type || 'knowledge',
+              title: r.document_title || r.title || 'Knowledge item',
+              description: r.content || r.snippet || '',
+              timestamp: r.created_at || new Date().toISOString(),
+              source: r.source || 'knowledge',
+            })) : mockTimeline)
           }
         } catch (err) {
-          console.warn("[Entity360] Failed to fetch timeline, using mock:", err)
+          console.warn("[Entity360] Failed to fetch knowledge context, using mock:", err)
         }
 
         // Fetch entity signals from Think
         try {
           const signalsResponse = await fetch(
             `${apiBase}/api/v1/cognitive/signals?entity_id=${entityId}`,
-            {
-              headers: {
-                "Content-Type": "application/json",
-                "x-tenant-id": tenantId,
-              },
-              credentials: "include",
-            }
+            { headers, credentials: "include" }
           )
           if (signalsResponse.ok) {
             const data = await signalsResponse.json()
@@ -238,6 +240,77 @@ export function Entity360View({ entity = mockEntity, onBack }: Entity360ViewProp
         } catch (err) {
           console.warn("[Entity360] Failed to fetch signals, using mock:", err)
         }
+
+        // Fetch situations from Intelligence
+        try {
+          const sitRes = await fetch(
+            `${apiBase}/api/v1/intelligence/situations?entity_id=${entityId}`,
+            { headers, credentials: "include" }
+          )
+          if (sitRes.ok) {
+            const data = await sitRes.json()
+            const items = data?.situations || data?.data || []
+            if (items.length > 0) setSituations(items)
+          }
+        } catch { /* fallback to mock */ }
+
+        // Fetch entity context documents from Knowledge
+        try {
+          const ctxRes = await fetch(`${apiBase}/api/v1/knowledge/search`, {
+            method: "POST",
+            headers,
+            credentials: "include",
+            body: JSON.stringify({ query: `context for ${entityId}`, entity_id: entityId, entity_type: resolvedEntityType, top_k: 10 }),
+          })
+          if (ctxRes.ok) {
+            const data = await ctxRes.json()
+            const items = data?.data?.results || data?.results || []
+            if (items.length > 0) setContextDocs(items.map((r: any) => ({
+              id: r.id || crypto.randomUUID(),
+              type: r.source_type || "document",
+              title: r.document_title || r.title || "Document",
+              description: r.content?.slice(0, 200) || r.snippet || "",
+              uploadedAt: r.created_at || new Date().toISOString(),
+            })))
+          }
+        } catch { /* fallback to mock */ }
+
+        // Fetch AI memories for this entity
+        try {
+          const memRes = await fetch(
+            `${apiBase}/api/v1/knowledge/memories?entity_id=${entityId}`,
+            { headers, credentials: "include" }
+          )
+          if (memRes.ok) {
+            const data = await memRes.json()
+            const items = data?.data || []
+            if (items.length > 0) setMemories(items.map((m: any) => ({
+              id: m.id,
+              summary: m.content || m.summary || "",
+              sessionId: m.session_id || "unknown",
+              createdAt: m.created_at || new Date().toISOString(),
+            })))
+          }
+        } catch { /* fallback to mock */ }
+
+        // Fetch HITL actions for this entity
+        try {
+          const actRes = await fetch(
+            `${apiBase}/api/v1/cognitive/hitl/queue?entity_id=${entityId}`,
+            { headers, credentials: "include" }
+          )
+          if (actRes.ok) {
+            const data = await actRes.json()
+            const items = data?.approvals || []
+            if (items.length > 0) setActions(items.map((a: any) => ({
+              id: a.id,
+              type: a.status === 'pending_approval' ? 'proposed' : 'executed',
+              title: a.action_type || a.title || "Action",
+              status: a.status === 'pending_approval' ? 'pending' : a.status,
+              createdAt: a.created_at || new Date().toISOString(),
+            })))
+          }
+        } catch { /* fallback to mock */ }
       } catch (err) {
         console.error("[Entity360] Error loading entity data:", err)
         setApiError("Failed to load entity data")
@@ -263,10 +336,10 @@ export function Entity360View({ entity = mockEntity, onBack }: Entity360ViewProp
   const tabs = [
     { id: "timeline", label: "Timeline", count: timelineEvents.length },
     { id: "signals", label: "Signals", count: signals.length },
-    { id: "situations", label: "Situations", count: mockSituations.length },
-    { id: "context", label: "Context", count: mockContext.length },
-    { id: "memory", label: "AI Memory", count: mockMemories.length },
-    { id: "actions", label: "Actions", count: mockActions.length },
+    { id: "situations", label: "Situations", count: situations.length },
+    { id: "context", label: "Context", count: contextDocs.length },
+    { id: "memory", label: "AI Memory", count: memories.length },
+    { id: "actions", label: "Actions", count: actions.length },
   ]
 
   return (
@@ -279,6 +352,7 @@ export function Entity360View({ entity = mockEntity, onBack }: Entity360ViewProp
             <button
               onClick={onBack}
               className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+              aria-label="Go back"
             >
               <ArrowLeft className="w-5 h-5 text-gray-500" />
             </button>
@@ -475,7 +549,7 @@ export function Entity360View({ entity = mockEntity, onBack }: Entity360ViewProp
         {/* Situations Tab */}
         {activeTab === "situations" && (
           <div className="space-y-4">
-            {mockSituations.map((situation) => (
+            {situations.map((situation) => (
               <div key={situation.id} className="bg-white rounded-xl border border-gray-200 p-4">
                 <div className="flex items-start justify-between mb-2">
                   <div className="flex items-center gap-2">
@@ -498,7 +572,7 @@ export function Entity360View({ entity = mockEntity, onBack }: Entity360ViewProp
         {/* Context Tab */}
         {activeTab === "context" && (
           <div className="grid grid-cols-3 gap-4">
-            {mockContext.map((item) => (
+            {contextDocs.map((item) => (
               <div key={item.id} className="bg-white rounded-xl border border-gray-200 p-4 hover:shadow-md transition-shadow cursor-pointer">
                 <div className="flex items-center gap-3 mb-3">
                   <div className="p-2 bg-gray-100 rounded-lg">
@@ -508,7 +582,7 @@ export function Entity360View({ entity = mockEntity, onBack }: Entity360ViewProp
                 </div>
                 <h4 className="text-sm font-medium text-gray-900">{item.title}</h4>
                 <p className="text-xs text-gray-600 mt-1">{item.description}</p>
-                <p className="text-xs text-gray-400 mt-2">{new Date(item.uploadedAt).toLocaleDateString()}</p>
+                <p className="text-xs text-gray-400 mt-2">{new Date(item.uploadedAt || item.created_at).toLocaleDateString()}</p>
               </div>
             ))}
           </div>
@@ -517,7 +591,7 @@ export function Entity360View({ entity = mockEntity, onBack }: Entity360ViewProp
         {/* AI Memory Tab */}
         {activeTab === "memory" && (
           <div className="space-y-4">
-            {mockMemories.map((memory) => (
+            {memories.map((memory) => (
               <div key={memory.id} className="bg-gradient-to-r from-purple-50 to-blue-50 rounded-xl border border-purple-100 p-4">
                 <div className="flex items-center gap-2 mb-2">
                   <Sparkles className="w-4 h-4 text-purple-500" />
@@ -536,7 +610,7 @@ export function Entity360View({ entity = mockEntity, onBack }: Entity360ViewProp
         {/* Actions Tab */}
         {activeTab === "actions" && (
           <div className="space-y-4">
-            {mockActions.map((action) => (
+            {actions.map((action) => (
               <div key={action.id} className="bg-white rounded-xl border border-gray-200 p-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">

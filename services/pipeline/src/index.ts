@@ -17,6 +17,7 @@ import spineWorker from '../../spine-v2/src/index';
 export interface Env {
   SUPABASE_URL: string;
   SUPABASE_SERVICE_ROLE_KEY: string;
+  SPINE: Fetcher;
   PIPELINE_QUEUE: Queue;
   KNOWLEDGE_QUEUE: Queue;
   ACCELERATOR_QUEUE: Queue;
@@ -60,8 +61,51 @@ export default {
   },
 
   async queue(batch: MessageBatch<unknown>, env: Env): Promise<void> {
-    // All queue processing goes through the normalizer
-    // (pipeline.process and accelerator.trigger)
+    const queueName = (batch as any).queue;
+
+    // Accelerator triggers: compute domain metrics from spine data
+    if (queueName === 'accelerator-trigger') {
+      for (const msg of batch.messages) {
+        const body = msg.body as any;
+        try {
+          // Fetch recent spine data for this tenant
+          const spineRes = await spineWorker.fetch(
+            new Request(`http://spine/api/entities?limit=100`, {
+              headers: { 'x-tenant-id': body.tenant_id || '' },
+            }),
+            env,
+          );
+          const spineData = spineRes.ok ? await spineRes.json() as any : { entities: [] };
+          const entities = spineData.entities || spineData.data || [];
+
+          // Compute accelerator metrics and emit as intelligence signals
+          if (entities.length > 0 && env.INTELLIGENCE_QUEUE) {
+            await env.INTELLIGENCE_QUEUE.send({
+              type: 'accelerator_result',
+              tenant_id: body.tenant_id,
+              entity_count: entities.length,
+              computed_at: new Date().toISOString(),
+              metrics: {
+                total_entities: entities.length,
+                by_type: entities.reduce((acc: Record<string, number>, e: any) => {
+                  const t = e.entity_type || e.object_type || 'unknown';
+                  acc[t] = (acc[t] || 0) + 1;
+                  return acc;
+                }, {}),
+              },
+              trace_id: body.trace_id,
+            });
+          }
+          msg.ack();
+        } catch (err: any) {
+          console.error(`[Pipeline:Accelerator] Failed: ${err.message}`);
+          msg.retry();
+        }
+      }
+      return;
+    }
+
+    // Standard pipeline processing (normalizer)
     return normalizerWorker.queue(batch, env);
   }
 };

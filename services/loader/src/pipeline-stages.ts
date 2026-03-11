@@ -96,13 +96,57 @@ const ENTITY_KEYWORDS = ['contact', 'company', 'account', 'deal', 'opportunity',
 const ACTIVITY_KEYWORDS = ['message', 'comment', 'note', 'call', 'email', 'meeting', 'event'];
 const EVENT_KEYWORDS = ['webhook', 'notification', 'alert', 'trigger', 'action'];
 
-// PII regex patterns
+// PII regex patterns — expanded for Phase 2 hardening
 const PII_PATTERNS: [string, RegExp][] = [
   ['email', /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b/],
   ['phone', /\b(\+?\d{1,3}[-.\s]?)?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}\b/],
   ['ssn', /\b\d{3}-\d{2}-\d{4}\b/],
   ['credit_card', /\b\d{4}[-\s]?\d{4}[-\s]?\d{4}[-\s]?\d{4}\b/],
+  ['ip_address', /\b\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\b/],
+  ['passport', /\b[A-Z]{1,2}\d{6,9}\b/],
+  ['iban', /\b[A-Z]{2}\d{2}[A-Z0-9]{4,30}\b/],
+  ['date_of_birth', /\b(dob|date.?of.?birth|birthday)\b/i],
+  ['api_key', /\b(sk|pk|api)[_-][a-zA-Z0-9]{20,}\b/],
 ];
+
+// Structured error codes per pipeline stage
+export const PIPELINE_ERROR_CODES = {
+  S1_FINGERPRINT_FAILED: 'PIPE_S1_001',
+  S2_CLASSIFIER_FAILED: 'PIPE_S2_001',
+  S2_UNKNOWN_DOMAIN: 'PIPE_S2_002',
+  S3_DEDUP_DB_ERROR: 'PIPE_S3_001',
+  S3_TENANT_INVALID: 'PIPE_S3_002',
+  S4_SPLIT_FAILED: 'PIPE_S4_001',
+  S5_MAPPING_FAILED: 'PIPE_S5_001',
+  S6_REQUIRED_MISSING: 'PIPE_S6_001',
+  S6_TYPE_MISMATCH: 'PIPE_S6_002',
+  S7_ROUTING_FAILED: 'PIPE_S7_001',
+  S8_WRITE_FAILED: 'PIPE_S8_001',
+  S8_QUEUE_SEND_FAILED: 'PIPE_S8_002',
+} as const;
+
+export interface StageMetrics {
+  stage: string;
+  duration_ms: number;
+  status: 'ok' | 'error' | 'warning';
+  error_code?: string;
+}
+
+let _metricsKV: KVNamespace | undefined;
+
+export function setMetricsKV(kv: KVNamespace | undefined) {
+  _metricsKV = kv;
+}
+
+async function emitStageMetric(metric: StageMetrics & { tenant_id: string; request_id: string }) {
+  if (!_metricsKV) return;
+  try {
+    const key = `pipeline:${metric.tenant_id}:${metric.request_id}:${metric.stage}`;
+    await _metricsKV.put(key, JSON.stringify(metric), { expirationTtl: 3600 });
+  } catch {
+    // Non-blocking
+  }
+}
 
 // Canonical field mapping per domain
 const CANONICAL_FIELDS: Record<string, Record<string, string>> = {
@@ -513,43 +557,68 @@ async function stage8_Writers(envelope: PipelineEnvelope, ctx: IngestionContext)
  */
 export async function run8StagePipeline(data: any, ctx: IngestionContext): Promise<any> {
   let envelope: PipelineEnvelope;
+  const stageTimings: StageMetrics[] = [];
+  const pipelineStart = Date.now();
+
+  async function timed<T>(stageName: string, fn: () => Promise<T>): Promise<T> {
+    const start = Date.now();
+    try {
+      const result = await fn();
+      const duration = Date.now() - start;
+      const metric: StageMetrics = { stage: stageName, duration_ms: duration, status: 'ok' };
+      stageTimings.push(metric);
+      emitStageMetric({ ...metric, tenant_id: ctx.tenant_id, request_id: ctx.requestId });
+      return result;
+    } catch (err: any) {
+      const duration = Date.now() - start;
+      const metric: StageMetrics = { stage: stageName, duration_ms: duration, status: 'error', error_code: err.code || `${stageName}_FAILED` };
+      stageTimings.push(metric);
+      emitStageMetric({ ...metric, tenant_id: ctx.tenant_id, request_id: ctx.requestId });
+      throw err;
+    }
+  }
 
   // S1: Analyzer
-  envelope = await stage1_Analyzer(data, ctx);
+  envelope = await timed('S1_Analyzer', () => stage1_Analyzer(data, ctx));
 
   // S2: Classifier
-  envelope = await stage2_Classifier(envelope, ctx);
+  envelope = await timed('S2_Classifier', () => stage2_Classifier(envelope, ctx));
 
   // S3: Filter (dedup)
-  envelope = await stage3_Filter(envelope, ctx);
+  envelope = await timed('S3_Filter', () => stage3_Filter(envelope, ctx));
 
   // Short-circuit on duplicate
   if (envelope.meta.is_duplicate) {
-    console.log(`[Pipeline] Duplicate detected — returning early`);
+    console.log(`[Pipeline] Duplicate detected — returning early (${Date.now() - pipelineStart}ms)`);
     return {
       ...envelope.canonical,
       __pipeline: {
         fingerprint: envelope.fingerprint,
         is_duplicate: true,
         skipped: true,
+        stage_timings: stageTimings,
+        total_ms: Date.now() - pipelineStart,
       },
     };
   }
 
   // S4: Refiner
-  envelope = await stage4_Refiner(envelope, ctx);
+  envelope = await timed('S4_Refiner', () => stage4_Refiner(envelope, ctx));
 
   // S5: Extractor
-  envelope = await stage5_Extractor(envelope, ctx);
+  envelope = await timed('S5_Extractor', () => stage5_Extractor(envelope, ctx));
 
   // S6: Validator
-  envelope = await stage6_Validator(envelope, ctx);
+  envelope = await timed('S6_Validator', () => stage6_Validator(envelope, ctx));
 
   // S7: Split Router
-  envelope = await stage7_SplitRouter(envelope, ctx);
+  envelope = await timed('S7_SplitRouter', () => stage7_SplitRouter(envelope, ctx));
 
   // S8: Writers
-  envelope = await stage8_Writers(envelope, ctx);
+  envelope = await timed('S8_Writers', () => stage8_Writers(envelope, ctx));
+
+  const totalMs = Date.now() - pipelineStart;
+  console.log(`[Pipeline] Complete: ${totalMs}ms, ${stageTimings.length} stages`);
 
   // Return enriched data for downstream (Normalizer + Spine in pipeline.ts)
   return {
@@ -566,7 +635,9 @@ export async function run8StagePipeline(data: any, ctx: IngestionContext): Promi
       validation_warnings: envelope.meta.validation_warnings,
       write_plan: envelope.write_plan,
       children_count: envelope.children.length,
+      stage_timings: stageTimings,
+      total_ms: totalMs,
     },
-    __meta: data?.__meta, // Preserve upstream meta
+    __meta: data?.__meta,
   };
 }

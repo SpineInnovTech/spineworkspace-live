@@ -21,6 +21,7 @@ export interface Env {
   PIPELINE_QUEUE: Queue;
   CONNECTOR: Fetcher;
   WORKFLOW: Fetcher;
+  KNOWLEDGE: Fetcher;
   D1: D1Database;
   ENABLE_SIGNALS?: string;
   SERVICE_SECRET?: string;
@@ -125,12 +126,43 @@ export default {
           }
 
           if (requiresApproval) {
+            // Write to Supabase actions table (HITL queue source of truth)
+            const actionId = crypto.randomUUID();
+            try {
+              await fetch(`${env.SUPABASE_URL}/rest/v1/actions`, {
+                method: 'POST',
+                headers: {
+                  apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+                  Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
+                  'Content-Type': 'application/json',
+                  Prefer: 'return=minimal',
+                },
+                body: JSON.stringify({
+                  id: actionId,
+                  tenant_id: tenantId,
+                  action_type: signal.payload.ai_analysis?.recommended_action || 'ai_recommendation',
+                  target_tool: signal.payload.ai_analysis?.target_tool || 'spine',
+                  status: 'pending_approval',
+                  payload: {
+                    signal_id: signal.signal_id,
+                    spine_id: signal.spine_id,
+                    analysis: signal.payload.ai_analysis,
+                    entity360: cachedEntity ? { id: cachedEntity.spine_id } : null,
+                  },
+                }),
+              });
+            } catch (dbErr: any) {
+              console.warn('[Intelligence] Failed to write HITL action to Supabase:', dbErr.message);
+            }
+
+            // Also create in HITL Durable Object for real-time tracking
             await env.WORKFLOW.fetch(new Request('http://workflow/hitl/create', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({
                 signal_id: signal.signal_id,
                 spine_id: signal.spine_id,
+                action_id: actionId,
                 analysis: signal.payload.ai_analysis,
                 workspace_id: signal.workspace_id,
                 entity360: cachedEntity || null,
@@ -141,6 +173,7 @@ export default {
               signal_id: signal.signal_id,
               spine_id: signal.spine_id,
               workspace_id: signal.workspace_id,
+              action_id: actionId,
             });
             msg.ack();
             continue;

@@ -49,6 +49,8 @@ interface AuthContextValue {
   signOut: () => Promise<void>;
   /** Update user metadata (e.g. onboarding_complete) */
   updateUser: (data: Partial<OnboardingMetadata>) => Promise<boolean>;
+  /** Send password reset email */
+  resetPassword: (email: string) => Promise<boolean>;
   /** Clear any auth error */
   clearError: () => void;
   /** Access token for authorized server requests */
@@ -243,6 +245,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  // ── Reset Password ────────────────────────────────────────────────────
+  const resetPassword = useCallback(async (email: string): Promise<boolean> => {
+    try {
+      const { error: resetError } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: `${window.location.origin}/app`,
+      });
+      if (resetError) {
+        setError(resetError.message);
+        return false;
+      }
+      return true;
+    } catch (err: any) {
+      setError(err.message || 'Failed to send reset email');
+      return false;
+    }
+  }, []);
+
   // ── Clear Error ───────────────────────────────────────────────────────
   const clearError = useCallback(() => setError(""), []);
 
@@ -275,6 +294,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     signInWithGitHub,
     signOut,
     updateUser,
+    resetPassword,
     clearError,
     accessToken: session?.access_token ?? null,
   };

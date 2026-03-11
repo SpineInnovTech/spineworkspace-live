@@ -5,43 +5,23 @@ import { Button } from "./ui/button";
 import { Badge } from "./ui/badge";
 import { ScrollArea } from "./ui/scroll-area";
 import { Progress } from "./ui/progress";
+import { PRICING_PLANS } from "@/lib/pricing-config";
 
-const PLANS = [
-  {
-    id: "starter",
-    name: "Starter",
-    price: "$49",
-    period: "/mo",
-    description: "For small teams getting started with integration intelligence.",
-    icon: Zap,
-    color: "bg-sky-500",
-    features: ["Up to 5 integrations", "3 team members", "Basic intelligence insights", "5,000 entities synced"],
-    limits: { integrations: 5, members: 3, entities: 5000 },
-  },
-  {
-    id: "growth",
-    name: "Growth",
-    price: "$99",
-    period: "/mo",
-    popular: true,
-    description: "For growing teams that need full intelligence across their stack.",
-    icon: Crown,
-    color: "bg-teal-500",
-    features: ["Up to 15 integrations", "10 team members", "Full AI intelligence + Chat", "50,000 entities synced"],
-    limits: { integrations: 15, members: 10, entities: 50000 },
-  },
-  {
-    id: "enterprise",
-    name: "Enterprise",
-    price: "Custom",
-    period: "",
-    description: "For organizations that need full control, compliance, and scale.",
-    icon: Building2,
-    color: "bg-slate-800",
-    features: ["Unlimited integrations", "Unlimited team members", "Advanced AI agents", "Unlimited entities"],
-    limits: { integrations: Infinity, members: Infinity, entities: Infinity },
-  },
-];
+const PLAN_ICONS = { starter: Zap, pro: Crown, enterprise: Building2 } as const;
+const PLAN_COLORS = { starter: "bg-sky-500", pro: "bg-teal-500", enterprise: "bg-slate-800" } as const;
+
+const PLANS = PRICING_PLANS.map((plan) => ({
+  id: plan.id,
+  name: plan.name,
+  price: plan.price.monthly,
+  period: plan.price.monthly === "Free" || plan.price.monthly === "Custom" ? "" : "/mo",
+  popular: plan.highlighted,
+  description: plan.description,
+  icon: PLAN_ICONS[plan.id as keyof typeof PLAN_ICONS] || Zap,
+  color: PLAN_COLORS[plan.id as keyof typeof PLAN_COLORS] || "bg-sky-500",
+  features: plan.features.slice(0, 4),
+  limits: { integrations: plan.id === "starter" ? 5 : plan.id === "pro" ? Infinity : Infinity, members: plan.id === "starter" ? 3 : Infinity, entities: plan.id === "starter" ? 5000 : Infinity },
+}));
 
 export function SubscriptionsPage() {
   const [currentPlan] = useState("growth");
@@ -161,8 +141,8 @@ export function SubscriptionsPage() {
             <h3 className="text-sm font-bold mb-3">Recent Invoices</h3>
             <div className="space-y-2">
               {[
-                { date: "Feb 1, 2026", amount: "$99.00", status: "Paid" },
-                { date: "Jan 1, 2026", amount: "$99.00", status: "Paid" },
+                { date: "Feb 1, 2026", amount: "$49.00", status: "Paid" },
+                { date: "Jan 1, 2026", amount: "$49.00", status: "Paid" },
               ].map((inv, i) => (
                 <div key={i} className="flex items-center justify-between py-2 border-b border-border last:border-0">
                   <div className="flex items-center gap-3">

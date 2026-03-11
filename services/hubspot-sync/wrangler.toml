@@ -1,45 +1,48 @@
-name = "integratewise-hubspot-sync"
+# Universal Connector Sync Worker
+# Handles scheduled and on-demand syncs for ALL connector providers.
+# Replaces the HubSpot-only sync with a multi-provider sync engine.
+name = "integratewise-connector-sync"
 main = "src/index.ts"
 compatibility_date = "2024-12-10"
 compatibility_flags = ["nodejs_compat"]
 
-[env.dev]
-vars = { ENVIRONMENT = "dev" }
+# Queue for sync jobs (all providers)
+[[queues.consumers]]
+queue = "connector-sync"
+max_batch_size = 10
+max_batch_timeout = 30
 
-[env.dev.queues]
-consumers = [
-  { queue = "sync-queue", max_batch_size = 10, max_batch_timeout = 30 }
-]
-producers = [
-  { queue = "sync-queue", binding = "SYNC_QUEUE" }
-]
+[[queues.producers]]
+queue = "connector-sync"
+binding = "SYNC_QUEUE"
 
-[[env.dev.kv_namespaces]]
+# Pipeline queue — normalized entities go here for 8-stage processing
+[[queues.producers]]
+queue = "pipeline-process"
+binding = "PIPELINE_QUEUE"
+
+# KV for connector status (shared across all providers)
+[[kv_namespaces]]
 binding = "CONNECTOR_STATUS"
-id = "dev-connector-status"
-preview_id = "dev-connector-status"
+id = "00000000-0000-0000-0000-000000000020"
 
-[env.prd]
-vars = { ENVIRONMENT = "prd" }
+# Service bindings
+[[services]]
+binding = "CONNECTOR"
+service = "integratewise-connector"
 
-[env.prd.queues]
-consumers = [
-  { queue = "sync-queue", max_batch_size = 50, max_batch_timeout = 30 }
-]
-producers = [
-  { queue = "sync-queue", binding = "SYNC_QUEUE" }
-]
+[[services]]
+binding = "PIPELINE"
+service = "integratewise-pipeline"
 
-[[env.prd.kv_namespaces]]
-binding = "CONNECTOR_STATUS" 
-id = "prd-connector-status"
+# Cron: sync all active connectors every 6 hours
+[triggers]
+crons = ["0 */6 * * *"]
 
-# Secrets (set via `wrangler secret put <name>`)
-# HUBSPOT_ACCESS_TOKEN - HubSpot private app access token
-# SPINE_API_URL - URL to spine-v2 service
-# SPINE_API_KEY - API key for spine service
+[vars]
+ENVIRONMENT = "production"
 
-# Cron triggers for automated sync (production only)
-# [[env.prd.triggers]]
-# cron = "0 */6 * * *"  # Every 6 hours
-# pattern = "/cron/sync-all"
+[env.staging]
+name = "integratewise-connector-sync-staging"
+[env.staging.vars]
+ENVIRONMENT = "staging"

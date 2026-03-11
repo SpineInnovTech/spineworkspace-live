@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, Suspense, lazy } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import {
   Network,
@@ -16,11 +16,35 @@ import {
   MessageSquare,
   Send,
   Loader2,
+  Eye,
+  GanttChart,
+  RotateCcw,
+  Workflow,
+  BookOpen,
+  Activity,
+  FileSearch,
+  Database,
+  Shield,
 } from "lucide-react";
 import { Button } from "./ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "./ui/tabs";
 import { ScrollArea } from "./ui/scroll-area";
 import { type CTXEnum, type L2Component } from "./spine/types";
+
+import {
+  SpinePanel,
+  KnowledgePanel,
+  SignalsPanel,
+  EvidencePanel,
+  AuditPanel,
+  MemoryPanel,
+  ContextPanel,
+  ThinkPanel,
+  PolicyPanel,
+  CorrectRedoPanel,
+  WorkflowsPanel,
+  ProactiveTwinPanel,
+} from "./cognitive/panels";
 
 interface IntelligenceOverlayProps {
   isOpen: boolean;
@@ -101,27 +125,49 @@ export function IntelligenceOverlay({ isOpen, onClose, activeCtx }: Intelligence
                   </ScrollArea>
                 </div>
 
-                <div className="flex-1 overflow-hidden p-6">
+                <div className="flex-1 overflow-hidden">
                   <TabsContent value="Think" className="mt-0 h-full overflow-auto">
                     <ThinkView activeCtx={activeCtx} />
                   </TabsContent>
                   <TabsContent value="SpineUI" className="mt-0 h-full overflow-auto">
-                    <SimpleView title="Spine Truth Surface" description="Canonical entities, provenance, and schema health." />
+                    <SpinePanel />
+                  </TabsContent>
+                  <TabsContent value="ContextUI" className="mt-0 h-full overflow-auto">
+                    <ContextPanel />
+                  </TabsContent>
+                  <TabsContent value="KnowledgeUI" className="mt-0 h-full overflow-auto">
+                    <KnowledgePanel />
+                  </TabsContent>
+                  <TabsContent value="Evidence Drawer" className="mt-0 h-full overflow-auto">
+                    <EvidencePanel />
+                  </TabsContent>
+                  <TabsContent value="Signals" className="mt-0 h-full overflow-auto">
+                    <SignalsPanel />
                   </TabsContent>
                   <TabsContent value="Act" className="mt-0 h-full overflow-auto">
-                    <SimpleView title="Act Surface" description="Approved actions and execution pipeline." />
-                  </TabsContent>
-                  <TabsContent value="Govern" className="mt-0 h-full overflow-auto">
-                    <SimpleView title="Governance Surface" description="Approval policy, audit evidence, and decision trail." />
+                    <SimpleView title="Act Surface" description="Approved actions and execution pipeline. Actions flow through Think → Govern → Act." />
                   </TabsContent>
                   <TabsContent value="HITL" className="mt-0 h-full overflow-auto">
-                    <SimpleView title="HITL Approval Queue" description="Review, approve, or reject recommended actions." />
+                    <SimpleView title="HITL Approval Queue" description="Review, approve, or reject recommended actions. All AI actions require human approval." />
                   </TabsContent>
-                  {L2_COMPONENTS.filter((c) => !["Think", "SpineUI", "Act", "Govern", "HITL"].includes(c.id)).map((comp) => (
-                    <TabsContent key={comp.id} value={comp.id} className="mt-0 h-full">
-                      <SimpleView title={`${comp.label} Module`} description="Connected and ready for domain-specific rendering." />
-                    </TabsContent>
-                  ))}
+                  <TabsContent value="Govern" className="mt-0 h-full overflow-auto">
+                    <PolicyPanel />
+                  </TabsContent>
+                  <TabsContent value="Adjust" className="mt-0 h-full overflow-auto">
+                    <CorrectRedoPanel />
+                  </TabsContent>
+                  <TabsContent value="Repeat" className="mt-0 h-full overflow-auto">
+                    <WorkflowsPanel />
+                  </TabsContent>
+                  <TabsContent value="Audit Trail" className="mt-0 h-full overflow-auto">
+                    <AuditPanel />
+                  </TabsContent>
+                  <TabsContent value="Agent Config" className="mt-0 h-full overflow-auto">
+                    <SimpleView title="Agent Configuration" description="Configure AI agent behaviors, autonomy levels, and domain specializations." />
+                  </TabsContent>
+                  <TabsContent value="Digital Twin" className="mt-0 h-full overflow-auto">
+                    <ProactiveTwinPanel />
+                  </TabsContent>
                 </div>
               </Tabs>
             </div>

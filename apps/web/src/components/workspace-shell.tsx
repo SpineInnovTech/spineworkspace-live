@@ -17,6 +17,7 @@ import { RevOpsShell } from "./domains/revops/shell";
 import { SalesOpsShell } from "./domains/salesops/shell";
 import { DynamicWorkView } from "./domains/dynamic/DynamicWorkView";
 import { domainConfigs } from "./domains/domain-types";
+import { connector } from "@/lib/api-client";
 
 export type DeepDiveDomain = "account-success" | "personal" | "revops" | "salesops" | "custom-dynamic" | null;
 
@@ -158,6 +159,56 @@ function IntelligenceAlertBanner({
         </div>
       </motion.div>
     </AnimatePresence>
+  );
+}
+
+function ConnectorSetupBanner({ onNavigateToIntegrations }: { onNavigateToIntegrations: () => void }) {
+  const [dismissed, setDismissed] = useState(false);
+  const [pendingConnectors, setPendingConnectors] = useState<string[]>([]);
+
+  useEffect(() => {
+    try {
+      const keys = Object.keys(localStorage);
+      const onboardingKey = keys.find(k => k.startsWith('iw_onboarding_'));
+      if (onboardingKey) {
+        const data = JSON.parse(localStorage.getItem(onboardingKey) || '{}');
+        const connectors = data.connectors || {};
+        const selected = Object.values(connectors).filter(Boolean) as string[];
+        if (selected.length > 0) {
+          connector.list().then((list: any) => {
+            const connected = Array.isArray(list)
+              ? list.filter((c: any) => c.status === 'connected').map((c: any) => c.provider || c.name)
+              : [];
+            const pending = selected.filter(s => !connected.includes(s));
+            setPendingConnectors(pending);
+          }).catch(() => setPendingConnectors(selected));
+        }
+      }
+    } catch { /* ignore */ }
+  }, []);
+
+  if (dismissed || pendingConnectors.length === 0) return null;
+
+  return (
+    <div className="bg-emerald-500/10 border-b border-emerald-500/20 px-4 py-2 flex items-center gap-3 shrink-0">
+      <Zap className="w-4 h-4 text-emerald-400 shrink-0" />
+      <span className="text-xs text-emerald-300 flex-1">
+        Complete your setup: connect <strong>{pendingConnectors.join(', ')}</strong> to see real data in your workspace.
+      </span>
+      <button
+        onClick={onNavigateToIntegrations}
+        className="text-xs font-bold px-3 py-1 rounded bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 transition-colors"
+      >
+        Connect Now
+      </button>
+      <button
+        onClick={() => setDismissed(true)}
+        className="p-0.5 rounded hover:bg-white/10"
+        aria-label="Dismiss connector setup banner"
+      >
+        <X className="w-3 h-3 text-emerald-400/60" />
+      </button>
+    </div>
   );
 }
 
@@ -319,6 +370,8 @@ export function WorkspaceShell({
         />
 
         <IntelligenceAlertBanner alerts={alerts} onDismiss={dismissAlert} onAction={handleAlertAction} />
+
+        <ConnectorSetupBanner onNavigateToIntegrations={() => setActiveModule("Integrations" as L1Module)} />
 
         <main className="flex-1 overflow-hidden relative">
           {renderContent()}

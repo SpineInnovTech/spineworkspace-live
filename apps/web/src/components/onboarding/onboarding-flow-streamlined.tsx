@@ -75,15 +75,43 @@ const QUICK_ROLES = [
   "Manager", "Director", "VP", "Individual Contributor", "Founder", "Admin"
 ];
 
-// Most essential integrations only
-const ESSENTIAL_CONNECTORS = [
-  { id: "hubspot", name: "HubSpot", icon: "🎯", category: "crm" },
-  { id: "salesforce", name: "Salesforce", icon: "☁️", category: "crm" },
-  { id: "notion", name: "Notion", icon: "✨", category: "workspace" },
-  { id: "slack", name: "Slack", icon: "💬", category: "workspace" },
-  { id: "asana", name: "Asana", icon: "📋", category: "task" },
-  { id: "linear", name: "Linear", icon: "📐", category: "task" },
+// Domain-aware connectors — shown based on user's selected domain
+const ALL_CONNECTORS = [
+  // CRM
+  { id: "hubspot", name: "HubSpot", icon: "🎯", category: "crm", domains: ["REVOPS", "CUSTOMER_SUCCESS", "SALES", "MARKETING", "BIZOPS"] },
+  { id: "salesforce", name: "Salesforce", icon: "☁️", category: "crm", domains: ["REVOPS", "CUSTOMER_SUCCESS", "SALES", "MARKETING", "BIZOPS"] },
+  // Communication
+  { id: "slack", name: "Slack", icon: "💬", category: "communication", domains: ["REVOPS", "CUSTOMER_SUCCESS", "SALES", "MARKETING", "PRODUCT_ENGINEERING", "BIZOPS", "SERVICE", "FINANCE"] },
+  { id: "gmail", name: "Gmail", icon: "📧", category: "email", domains: ["REVOPS", "CUSTOMER_SUCCESS", "SALES", "MARKETING", "BIZOPS", "SERVICE", "FINANCE"] },
+  { id: "outlook", name: "Outlook", icon: "📨", category: "email", domains: ["REVOPS", "CUSTOMER_SUCCESS", "SALES", "MARKETING", "BIZOPS", "SERVICE", "FINANCE"] },
+  // Productivity
+  { id: "notion", name: "Notion", icon: "✨", category: "workspace", domains: ["PRODUCT_ENGINEERING", "MARKETING", "BIZOPS", "CUSTOMER_SUCCESS"] },
+  { id: "google-calendar", name: "Google Calendar", icon: "📅", category: "calendar", domains: ["REVOPS", "CUSTOMER_SUCCESS", "SALES", "BIZOPS"] },
+  // Project Management
+  { id: "asana", name: "Asana", icon: "📋", category: "task", domains: ["PRODUCT_ENGINEERING", "MARKETING", "BIZOPS", "SERVICE"] },
+  { id: "linear", name: "Linear", icon: "📐", category: "task", domains: ["PRODUCT_ENGINEERING", "BIZOPS"] },
+  { id: "jira", name: "Jira", icon: "🔵", category: "task", domains: ["PRODUCT_ENGINEERING", "SERVICE", "BIZOPS"] },
+  { id: "github", name: "GitHub", icon: "🐙", category: "engineering", domains: ["PRODUCT_ENGINEERING"] },
+  // Finance
+  { id: "stripe", name: "Stripe", icon: "💳", category: "payments", domains: ["FINANCE", "REVOPS", "BIZOPS"] },
+  { id: "quickbooks", name: "QuickBooks", icon: "📊", category: "accounting", domains: ["FINANCE", "BIZOPS"] },
+  // Support
+  { id: "zendesk", name: "Zendesk", icon: "🎫", category: "support", domains: ["SERVICE", "CUSTOMER_SUCCESS"] },
+  { id: "intercom", name: "Intercom", icon: "💬", category: "support", domains: ["SERVICE", "CUSTOMER_SUCCESS", "SALES"] },
+  // AI
+  { id: "openai", name: "OpenAI", icon: "🤖", category: "ai", domains: ["PRODUCT_ENGINEERING", "BIZOPS", "MARKETING"] },
+  { id: "anthropic", name: "Claude AI", icon: "🧠", category: "ai", domains: ["PRODUCT_ENGINEERING", "BIZOPS", "MARKETING"] },
 ];
+
+function getConnectorsForDomain(domain: string) {
+  const relevant = ALL_CONNECTORS.filter(c => c.domains.includes(domain));
+  if (relevant.length >= 6) return relevant.slice(0, 8);
+  // Fallback: show top universal connectors
+  return ALL_CONNECTORS.slice(0, 8);
+}
+
+// Backward compat — flat list for non-domain-aware callers
+const ESSENTIAL_CONNECTORS = ALL_CONNECTORS.slice(0, 6);
 
 export function OnboardingFlowStreamlined({ 
   onComplete, 
@@ -297,9 +325,9 @@ export function OnboardingFlowStreamlined({
                 </p>
               </div>
 
-              {/* Quick Connectors */}
+              {/* Domain-relevant connectors */}
               <div className="grid grid-cols-1 gap-3">
-                {ESSENTIAL_CONNECTORS.map((connector) => {
+                {getConnectorsForDomain(domain).map((connector) => {
                   const isSelected = selectedConnectors.includes(connector.id);
                   
                   return (

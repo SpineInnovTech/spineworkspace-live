@@ -44,6 +44,12 @@ binding = "DLQ_QUEUE"
 queue = "signals"
 binding = "SIGNAL_QUEUE"
 
+# Normalizer calls env.SPINE.fetch() for Spine writes.
+# Pipeline IS the spine, so this is a self-binding.
+[[services]]
+binding = "SPINE"
+service = "integratewise-pipeline"
+
 # --- D1 edge cache (from spine-v2) ---
 
 [[d1_databases]]

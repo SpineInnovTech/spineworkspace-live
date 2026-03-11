@@ -745,6 +745,32 @@ export const billing = {
     }, `UpdateSubscription(${tenantId})`),
 };
 
+// ─── Auth Headers (for non-apiFetch callers like analytics) ──────────────────
+
+/**
+ * Get auth + tenant headers for direct fetch calls that bypass apiFetch().
+ * Used by conversion-optimizer and performance-monitor.
+ */
+export function getAnalyticsHeaders(): Record<string, string> {
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+  };
+  const token = _getAccessToken?.();
+  if (token) {
+    headers['Authorization'] = `Bearer ${token}`;
+  }
+  const tenantId = _getTenantId?.() || 'default';
+  headers['x-tenant-id'] = tenantId;
+  return headers;
+}
+
+/**
+ * Get the full API base URL for constructing absolute analytics URLs.
+ */
+export function getApiBaseUrl(): string {
+  return API_BASE;
+}
+
 // ─── Stream Gateway (Real-time) ──────────────────────────────────────────────
 
 export function getStreamUrl(): string {

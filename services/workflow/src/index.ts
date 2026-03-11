@@ -1,14 +1,21 @@
 import { HITLGate } from './durable-objects/hitl';
+import { analytics, runDailyAggregation, type AnalyticsEnv } from './analytics';
+import streamGatewayApp, { SignalStreamDO, PresenceDO, RoomDO } from './stream-gateway';
 
-export interface Env {
+export { SignalStreamDO, PresenceDO, RoomDO };
+
+export interface Env extends AnalyticsEnv {
   SPINE: Fetcher;
   KNOWLEDGE: Fetcher;
   THINK: Fetcher;
   ACT?: Fetcher;
   ACT_QUEUE: Queue;
   HITL_GATE: DurableObjectNamespace;
-  SUPABASE_URL: string;
-  SUPABASE_SERVICE_ROLE_KEY: string;
+  SIGNAL_STREAM?: DurableObjectNamespace;
+  PRESENCE?: DurableObjectNamespace;
+  ROOM?: DurableObjectNamespace;
+  CONNECTION_META?: KVNamespace;
+  RATE_LIMIT?: KVNamespace;
 }
 
 export default {
@@ -23,9 +30,25 @@ export default {
       });
     }
 
+    // Spine initialization (from SpineProvider.initialize())
+    if (url.pathname === '/api/v1/workspace/initialize' && request.method === 'POST') {
+      return initializeWorkspace(env, tenantId, request);
+    }
+
+    // Spine projection for a department
+    if (url.pathname.startsWith('/api/v1/workspace/projection/')) {
+      const dept = url.pathname.split('/').pop() || '';
+      return getProjection(env, tenantId, dept);
+    }
+
+    // Readiness buckets across all departments
+    if (url.pathname === '/api/v1/workspace/readiness') {
+      return getReadiness(env, tenantId);
+    }
+
     // Dashboard — aggregated view for Home
     if (url.pathname === '/api/v1/workspace/dashboard') {
-      return getDashboard(env, tenantId);
+      return getDashboard(env, tenantId, url.searchParams.get('domain') || '');
     }
 
     // Entity list (proxied from Spine)
@@ -71,13 +94,62 @@ export default {
       return getAuditLog(env, tenantId, url.searchParams);
     }
 
-    // SSE stream for real-time events
+    // SSE stream for real-time events (legacy)
     if (url.pathname === '/stream/events') {
       return streamEvents(env, tenantId);
     }
 
+    // Stream gateway: WebSocket/SSE via Durable Objects
+    if (url.pathname.startsWith('/stream/') || url.pathname.startsWith('/ws/') || url.pathname.startsWith('/sse/')) {
+      if (env.SIGNAL_STREAM) {
+        // Strip /stream prefix for the sub-app if present
+        const streamUrl = new URL(request.url);
+        if (streamUrl.pathname.startsWith('/stream/')) {
+          streamUrl.pathname = streamUrl.pathname.replace('/stream', '');
+        }
+        const streamReq = new Request(streamUrl.toString(), request);
+        return streamGatewayApp.fetch(streamReq, env);
+      }
+    }
+
+    // Analytics endpoints — delegated to analytics sub-app
+    if (url.pathname.startsWith('/analytics') || url.pathname.startsWith('/api/v1/analytics')) {
+      const analyticsUrl = new URL(request.url);
+      // Normalize: strip /api/v1 prefix so the sub-app sees /analytics/*
+      if (analyticsUrl.pathname.startsWith('/api/v1/analytics')) {
+        analyticsUrl.pathname = analyticsUrl.pathname.replace('/api/v1', '');
+      }
+      const analyticsReq = new Request(analyticsUrl.toString(), {
+        method: request.method,
+        headers: request.headers,
+        body: request.method !== 'GET' && request.method !== 'HEAD' ? request.body : undefined,
+      });
+      return analytics.fetch(analyticsReq, env);
+    }
+
+    // Evidence trail for cognitive layer
+    if (url.pathname.startsWith('/api/v1/cognitive/evidence')) {
+      return getEvidence(env, tenantId, url.pathname, url.searchParams);
+    }
+
+    // Adaptive Spine initialization — seeds domain-specific expected fields
+    if (url.pathname === '/api/v1/workspace/initialize-spine' && request.method === 'POST') {
+      return initializeAdaptiveSpine(env, tenantId, request);
+    }
+
+    // Spine completeness scoring
+    if (url.pathname === '/api/v1/workspace/completeness') {
+      return getSpineCompleteness(env, tenantId);
+    }
+
     return new Response('BFF service', { status: 200 });
-  }
+  },
+
+  async scheduled(event: ScheduledEvent, env: Env, ctx: ExecutionContext): Promise<void> {
+    if (env.ANALYTICS_DB) {
+      ctx.waitUntil(runDailyAggregation(env.ANALYTICS_DB));
+    }
+  },
 };
 
 async function proxyHitlDo(request: Request, env: Env, suffix: string): Promise<Response> {
@@ -94,25 +166,71 @@ async function proxyHitlDo(request: Request, env: Env, suffix: string): Promise<
 
 export { HITLGate };
 
-async function getDashboard(env: Env, tenantId: string): Promise<Response> {
-  // Call Spine for dashboard stats
-  const dashResponse = await env.SPINE.fetch(new Request('https://spine/api/dashboard', {
-    headers: { 'x-tenant-id': tenantId },
-  }));
-  const dashData = await dashResponse.json() as Record<string, unknown>;
+async function getDashboard(env: Env, tenantId: string, domain = ''): Promise<Response> {
+  try {
+    const qs = domain ? `?domain=${domain}&limit=50` : '?limit=50';
+    const entitiesRes = await env.SPINE.fetch(new Request(
+      `https://spine/api/entities${qs}`,
+      { headers: { 'x-tenant-id': tenantId } }
+    ));
+    const entitiesData = await entitiesRes.json() as { entities?: any[] };
+    const entities = entitiesData.entities || [];
 
-  // Call Think for active signals
-  const signalsResponse = await env.SPINE.fetch(new Request('https://spine/api/signals', {
-    headers: { 'x-tenant-id': tenantId },
-  }));
-  const signalsData = await signalsResponse.json() as { signals?: unknown[] };
+    const accounts = entities.filter((e: any) => e.entity_type === 'account');
+    const opportunities = entities.filter((e: any) => e.entity_type === 'opportunity' || e.entity_type === 'deal');
+    const tasks = entities.filter((e: any) => e.entity_type === 'task');
+    const tickets = entities.filter((e: any) => e.entity_type === 'ticket');
+    const engagements = entities.filter((e: any) => e.entity_type === 'engagement');
+    const risks = entities.filter((e: any) => e.entity_type === 'risk_register' || e.entity_type === 'risk');
+    const insights = entities.filter((e: any) => e.entity_type === 'generated_insight');
+    const contacts = entities.filter((e: any) => e.entity_type === 'contact');
 
-  return new Response(JSON.stringify({
-    ...(dashData as object),
-    signals: signalsData.signals || [],
-  }), {
-    headers: { 'Content-Type': 'application/json' }
-  });
+    // Signals from Think
+    let signals: any[] = [];
+    try {
+      const signalsRes = await env.THINK.fetch(new Request('https://think/v1/signals', {
+        headers: { 'x-tenant-id': tenantId },
+      }));
+      const sd = await signalsRes.json() as { signals?: any[] };
+      signals = sd.signals || [];
+    } catch { /* non-blocking */ }
+
+    const totalArr = accounts.reduce((s: number, a: any) => s + (a.arr || a.fields?.arr || 0), 0);
+    const avgHealth = accounts.length > 0
+      ? Math.round(accounts.reduce((s: number, a: any) => s + (a.health_score || a.fields?.health_score || 0), 0) / accounts.length)
+      : 0;
+
+    return new Response(JSON.stringify({
+      domain: domain || 'all',
+      entity_count: entities.length,
+      summary: {
+        totalAccounts: accounts.length,
+        totalContacts: contacts.length,
+        totalOpportunities: opportunities.length,
+        pipelineValue: opportunities.reduce((s: number, o: any) => s + (o.amount || o.fields?.amount || 0), 0),
+        totalArr: totalArr,
+        avgHealthScore: avgHealth,
+        winRate: 0,
+        forecastQ1: 0,
+        quotaQ1: 0,
+        closedWonQ1: 0,
+      },
+      accounts: accounts.slice(0, 20),
+      deals: opportunities.slice(0, 20),
+      tasks: tasks.slice(0, 10),
+      tickets: tickets.slice(0, 10),
+      engagements: engagements.slice(0, 10),
+      risks: risks.slice(0, 10),
+      insights: insights.slice(0, 10),
+      signals,
+      pipelineByStage: [],
+      leaderboard: [],
+    }), {
+      headers: { 'Content-Type': 'application/json' }
+    });
+  } catch (err: any) {
+    return new Response(JSON.stringify({ error: err.message }), { status: 500 });
+  }
 }
 
 async function getApprovalQueue(env: Env, tenantId: string): Promise<Response> {
@@ -167,13 +285,47 @@ async function handleApproval(
     });
   }
 
+  // ADJUST: If denied, create a learning signal so Think can adapt
+  if (body.decision === 'deny' && data) {
+    // Write feedback to decision_memory for Think to learn from
+    await supabase.from('decision_memory').insert({
+      tenant_id: tenantId,
+      summary: `Rejected: ${data.action_type} — user ${userId} denied this recommendation`,
+      context: { action_id: data.id, action_type: data.action_type, payload: data.payload },
+      outcome: 'rejected',
+      confidence: 0,
+      entity_type: data.payload?.entity_type || null,
+      entity_id: data.payload?.entity_id || data.payload?.spine_id || null,
+    }).then(() => {
+      console.log(`[ADJUST] Learning signal created for rejected action ${data.id}`);
+    }).catch(() => { /* non-blocking */ });
+
+    // Notify Think service of the rejection (so it can adjust future recommendations)
+    if (env.THINK) {
+      env.THINK.fetch(new Request('http://think/v1/decisions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-tenant-id': tenantId,
+        },
+        body: JSON.stringify({
+          type: 'rejection_feedback',
+          action_id: data.id,
+          action_type: data.action_type,
+          rejected_by: userId,
+          reason: (body as any).reason || 'No reason provided',
+        }),
+      })).catch(() => { /* non-blocking */ });
+    }
+  }
+
   // Audit log
   await supabase.from('audit_log').insert({
     tenant_id: tenantId,
     user_id: userId,
     action: `action.${body.decision}`,
     entity_id: body.action_id,
-    details: { action_type: data?.action_type },
+    details: { action_type: data?.action_type, decision: body.decision },
     source: 'user',
   });
 
@@ -197,6 +349,656 @@ async function getAuditLog(env: Env, tenantId: string, params: URLSearchParams):
   return new Response(JSON.stringify({ entries: data || [] }), {
     headers: { 'Content-Type': 'application/json' }
   });
+}
+
+// Domain → entity types that matter for that department
+const DOMAIN_SPINE_CONFIG: Record<string, { entity_types: string[]; priority_fields: Record<string, string[]> }> = {
+  REVOPS: {
+    entity_types: [
+      'account', 'opportunity', 'contact', 'activity', 'campaign',
+      'pipeline_stage', 'forecast', 'quota', 'territory', 'comp_plan',
+      'revenue_metric', 'attribution', 'segment_rule', 'generated_insight',
+    ],
+    priority_fields: {
+      account: ['arr', 'mrr', 'segment', 'region', 'industry', 'lifecycle_stage', 'owner_id', 'health_score'],
+      opportunity: [
+        'amount', 'stage', 'probability', 'close_date', 'forecast_category', 'owner_id',
+        'source', 'type', 'days_in_stage', 'next_step', 'competitor', 'weighted_amount',
+        'pipeline_id', 'created_date', 'last_activity_date',
+      ],
+      pipeline_stage: ['stage_name', 'stage_order', 'conversion_rate', 'avg_days_in_stage', 'deal_count', 'total_value'],
+      forecast: ['period', 'committed', 'best_case', 'pipeline', 'closed', 'gap_to_target', 'confidence', 'owner_id'],
+      quota: ['period', 'target_amount', 'attained_amount', 'attainment_percent', 'owner_id', 'territory_id'],
+      territory: ['territory_name', 'region', 'account_count', 'total_arr', 'owner_id', 'quota_target'],
+      comp_plan: ['plan_name', 'plan_type', 'base_salary', 'ote', 'accelerators', 'effective_date'],
+      revenue_metric: [
+        'metric_name', 'metric_type', 'current_value', 'target_value', 'trend',
+        'period', 'segment', 'threshold_warning', 'threshold_critical',
+      ],
+      attribution: ['channel', 'source', 'medium', 'first_touch_revenue', 'multi_touch_revenue', 'campaign_id', 'conversion_count'],
+      campaign: ['budget', 'actual_cost', 'channel', 'roi', 'pipeline_generated', 'leads_generated', 'conversion_rate'],
+      generated_insight: ['insight_text', 'recommended_action', 'status', 'linked_metric', 'linked_opportunity'],
+    },
+  },
+  CUSTOMER_SUCCESS: {
+    entity_types: [
+      'account', 'contact', 'success_plan', 'ticket', 'engagement', 'contract',
+      'people_team', 'business_context', 'strategic_objective', 'capability',
+      'value_stream', 'api_portfolio', 'platform_health_metric', 'initiative',
+      'risk_register', 'stakeholder_outcome', 'generated_insight', 'task',
+    ],
+    priority_fields: {
+      account: [
+        'health_score', 'health_score_trend', 'health_score_change', 'renewal_risk_level',
+        'arr', 'acv', 'csm_narrative', 'contract_type', 'contract_start_date', 'contract_end_date',
+        'renewal_date', 'days_to_renewal', 'executive_sponsor_customer', 'executive_sponsor_mulesoft',
+        'customer_annual_revenue', 'employee_count', 'geography', 'industry_vertical',
+        'industry_sub_sector', 'engagement_cadence', 'last_engagement_date', 'next_engagement_due',
+      ],
+      people_team: [
+        'accounts_assigned', 'account_count', 'total_arr_managed', 'avg_health_score', 'at_risk_account_count',
+      ],
+      business_context: [
+        'business_model', 'market_position', 'operating_environment', 'key_business_challenges',
+        'strategic_priorities', 'digital_maturity', 'it_complexity_score', 'legacy_system_count',
+        'cloud_strategy', 'data_classification',
+      ],
+      strategic_objective: [
+        'strategic_pillar', 'objective_name', 'business_driver', 'quantified_goal', 'target_date',
+        'business_value_usd', 'relevance', 'status', 'progress_percent', 'health_indicator',
+        'linked_capabilities', 'linked_value_streams', 'linked_initiatives',
+      ],
+      capability: [
+        'capability_domain', 'current_maturity', 'target_maturity', 'maturity_gap', 'gap_status',
+        'investment_required', 'priority', 'implementation_status', 'business_impact_status',
+      ],
+      value_stream: [
+        'business_process', 'integration_endpoints', 'apis_consumed', 'annual_transaction_volume',
+        'cycle_time_baseline', 'cycle_time_current', 'cycle_time_target', 'cycle_time_reduction',
+        'total_business_value', 'customer_satisfaction', 'operational_risk_level',
+      ],
+      api_portfolio: [
+        'api_type', 'monthly_transactions', 'avg_response_time', 'sla_target', 'sla_compliance',
+        'error_rate', 'uptime', 'business_criticality', 'health_status',
+      ],
+      platform_health_metric: [
+        'metric_category', 'metric_type', 'current_value', 'target_value',
+        'threshold_warning', 'threshold_critical', 'health_status', 'trend_is_good',
+      ],
+      initiative: [
+        'initiative_type', 'priority', 'phase', 'status', 'investment_amount',
+        'expected_annual_benefit', 'expected_payback_months', 'realized_annual_benefit',
+        'success_criteria', 'blockers', 'days_overdue',
+      ],
+      risk_register: [
+        'risk_category', 'impact', 'impact_score', 'probability', 'probability_score',
+        'risk_score', 'risk_level', 'mitigation_strategy', 'mitigation_initiative',
+        'target_resolution_date', 'status',
+      ],
+      stakeholder_outcome: [
+        'stakeholder_type', 'outcome_statement', 'success_metric', 'baseline_value',
+        'current_value', 'target_value', 'target_achievement_percent', 'status',
+      ],
+      engagement: [
+        'engagement_type', 'attendees_customer', 'customer_seniority', 'topics_discussed',
+        'action_items', 'sentiment', 'relationship_depth_score', 'next_steps',
+      ],
+      success_plan: [
+        'executive_summary', 'plan_period', 'plan_status', 'strategic_objectives_count',
+        'key_initiatives', 'top_3_risks', 'next_qbr_date',
+      ],
+      generated_insight: [
+        'insight_text', 'recommended_action', 'status', 'linked_metric',
+        'linked_risk', 'linked_initiative', 'linked_objective',
+      ],
+      ticket: ['severity', 'priority', 'category', 'resolved_at', 'status'],
+      contract: ['end_date', 'auto_renew', 'value', 'payment_terms'],
+      task: ['linked_risk', 'linked_initiative', 'source', 'external_task_id'],
+    },
+  },
+  SALES: {
+    entity_types: [
+      'account', 'contact', 'opportunity', 'activity', 'engagement',
+      'lead', 'pipeline_stage', 'quote', 'territory', 'sales_sequence',
+      'call_log', 'email_sequence', 'competitor_intel', 'generated_insight',
+    ],
+    priority_fields: {
+      account: ['arr', 'mrr', 'segment', 'industry', 'owner_id', 'last_activity_date', 'account_tier'],
+      contact: [
+        'title', 'linkedin_url', 'phone', 'decision_maker', 'buying_role',
+        'engagement_score', 'last_contacted', 'preferred_channel',
+      ],
+      opportunity: [
+        'amount', 'stage', 'probability', 'close_date', 'source', 'type',
+        'next_step', 'competitor', 'champion_contact', 'decision_date', 'days_in_stage',
+      ],
+      lead: ['lead_source', 'lead_score', 'status', 'qualification_date', 'conversion_date', 'icp_match_score'],
+      quote: ['quote_amount', 'discount_percent', 'valid_until', 'status', 'version', 'line_items'],
+      sales_sequence: ['sequence_name', 'step_count', 'enrolled_count', 'reply_rate', 'meeting_rate'],
+      call_log: ['duration', 'outcome', 'sentiment', 'next_action', 'recording_url'],
+      competitor_intel: ['competitor_name', 'strength', 'weakness', 'win_rate_against', 'common_objections'],
+      generated_insight: ['insight_text', 'recommended_action', 'status', 'linked_opportunity', 'linked_contact'],
+    },
+  },
+  MARKETING: {
+    entity_types: [
+      'campaign', 'contact', 'account', 'engagement',
+      'lead', 'landing_page', 'email_campaign', 'social_post',
+      'content_asset', 'attribution_touchpoint', 'ab_test',
+      'audience_segment', 'marketing_metric', 'generated_insight',
+    ],
+    priority_fields: {
+      campaign: [
+        'budget', 'actual_cost', 'channel', 'target_audience', 'roi',
+        'leads_generated', 'pipeline_generated', 'conversion_rate',
+        'start_date', 'end_date', 'status', 'campaign_type',
+      ],
+      lead: ['lead_source', 'lead_score', 'status', 'mql_date', 'sql_date', 'lifecycle_stage', 'utm_source', 'utm_medium'],
+      landing_page: ['url', 'visitors', 'conversions', 'conversion_rate', 'bounce_rate', 'avg_time_on_page'],
+      email_campaign: ['subject', 'send_count', 'open_rate', 'click_rate', 'unsubscribe_rate', 'revenue_attributed'],
+      social_post: ['platform', 'engagement_rate', 'impressions', 'clicks', 'shares', 'sentiment'],
+      content_asset: ['asset_type', 'title', 'downloads', 'views', 'leads_generated', 'funnel_stage'],
+      attribution_touchpoint: ['channel', 'source', 'medium', 'weight', 'revenue_attributed', 'model_type'],
+      ab_test: ['test_name', 'variant_a', 'variant_b', 'winner', 'confidence', 'lift_percent'],
+      audience_segment: ['segment_name', 'size', 'criteria', 'engagement_rate', 'conversion_rate'],
+      marketing_metric: ['metric_name', 'current_value', 'target_value', 'trend', 'period', 'cac', 'ltv_cac_ratio'],
+      generated_insight: ['insight_text', 'recommended_action', 'status', 'linked_campaign', 'linked_segment'],
+    },
+  },
+  PRODUCT_ENGINEERING: {
+    entity_types: [
+      'task', 'note', 'activity', 'user',
+      'feature', 'bug', 'sprint', 'release', 'incident',
+      'repository', 'pull_request', 'deployment', 'feedback',
+      'roadmap_item', 'engineering_metric', 'generated_insight',
+    ],
+    priority_fields: {
+      task: ['priority', 'status', 'assigned_to', 'due_date', 'story_points', 'sprint_id', 'labels'],
+      feature: ['feature_name', 'status', 'priority', 'effort_estimate', 'business_value', 'owner', 'target_release'],
+      bug: ['severity', 'priority', 'status', 'assigned_to', 'affected_version', 'steps_to_reproduce', 'resolution'],
+      sprint: ['sprint_name', 'start_date', 'end_date', 'velocity', 'committed_points', 'completed_points', 'burndown'],
+      release: ['version', 'release_date', 'features_count', 'bugs_fixed', 'status', 'rollback_plan'],
+      incident: [
+        'severity', 'status', 'title', 'description', 'affected_services',
+        'detected_at', 'resolved_at', 'mttr_minutes', 'root_cause', 'postmortem_url',
+      ],
+      repository: ['repo_name', 'language', 'open_prs', 'open_issues', 'last_commit', 'coverage_percent'],
+      pull_request: ['title', 'author', 'status', 'review_count', 'lines_changed', 'cycle_time_hours'],
+      deployment: ['environment', 'version', 'status', 'deployed_by', 'deployed_at', 'rollback_available'],
+      feedback: ['source', 'category', 'sentiment', 'feature_request', 'priority', 'votes'],
+      roadmap_item: ['title', 'quarter', 'theme', 'status', 'confidence', 'business_impact', 'effort'],
+      engineering_metric: [
+        'metric_name', 'current_value', 'target_value', 'trend',
+        'deploy_frequency', 'lead_time', 'mttr', 'change_failure_rate',
+      ],
+      generated_insight: ['insight_text', 'recommended_action', 'status', 'linked_incident', 'linked_feature'],
+    },
+  },
+  FINANCE: {
+    entity_types: [
+      'invoice', 'contract', 'account', 'opportunity',
+      'expense', 'budget', 'revenue_entry', 'payment',
+      'tax_filing', 'financial_report', 'vendor', 'cost_center',
+      'forecast_entry', 'compliance_item', 'generated_insight',
+    ],
+    priority_fields: {
+      invoice: [
+        'invoice_number', 'amount', 'currency', 'status', 'due_date', 'paid_date',
+        'payment_method', 'line_items', 'tax_amount', 'discount', 'aging_bucket',
+      ],
+      contract: ['value', 'payment_terms', 'start_date', 'end_date', 'auto_renew', 'billing_frequency'],
+      account: ['arr', 'mrr', 'ltv', 'cac', 'payment_status', 'credit_limit', 'outstanding_balance'],
+      expense: ['category', 'amount', 'currency', 'vendor', 'approved_by', 'receipt_url', 'cost_center', 'budget_id'],
+      budget: ['budget_name', 'period', 'allocated_amount', 'spent_amount', 'remaining', 'utilization_percent', 'department'],
+      revenue_entry: ['amount', 'type', 'period', 'recognized', 'deferred', 'source', 'segment'],
+      payment: ['amount', 'method', 'status', 'processed_date', 'reference', 'gateway', 'fees'],
+      tax_filing: ['filing_type', 'period', 'amount', 'status', 'due_date', 'filed_date', 'jurisdiction'],
+      financial_report: ['report_type', 'period', 'revenue', 'expenses', 'net_income', 'cash_flow', 'generated_at'],
+      vendor: ['vendor_name', 'category', 'contract_value', 'payment_terms', 'rating', 'risk_level'],
+      cost_center: ['center_name', 'department', 'budget_allocated', 'budget_spent', 'headcount'],
+      forecast_entry: ['period', 'type', 'projected_amount', 'confidence', 'assumptions', 'scenario'],
+      compliance_item: ['regulation', 'requirement', 'status', 'due_date', 'owner', 'evidence_url', 'last_audit'],
+      generated_insight: ['insight_text', 'recommended_action', 'status', 'linked_metric', 'linked_budget'],
+    },
+  },
+  SERVICE: {
+    entity_types: [
+      'ticket', 'contact', 'account', 'engagement',
+      'sla_policy', 'knowledge_article', 'csat_survey', 'escalation',
+      'queue', 'agent_performance', 'service_metric', 'generated_insight',
+    ],
+    priority_fields: {
+      ticket: [
+        'severity', 'priority', 'category', 'subcategory', 'status', 'channel',
+        'assigned_to', 'first_response_time', 'resolution_time', 'resolved_at',
+        'customer_sentiment', 'escalated', 'reopen_count', 'tags',
+      ],
+      sla_policy: ['policy_name', 'priority_level', 'first_response_target', 'resolution_target', 'breach_count', 'compliance_percent'],
+      knowledge_article: ['title', 'category', 'views', 'helpfulness_rating', 'linked_tickets', 'status', 'last_updated'],
+      csat_survey: ['score', 'response_text', 'ticket_id', 'agent_id', 'channel', 'submitted_at'],
+      escalation: ['ticket_id', 'escalation_level', 'reason', 'escalated_to', 'escalated_at', 'resolved_at', 'outcome'],
+      queue: ['queue_name', 'ticket_count', 'avg_wait_time', 'oldest_ticket_age', 'agents_online', 'utilization'],
+      agent_performance: [
+        'agent_id', 'tickets_resolved', 'avg_resolution_time', 'csat_avg',
+        'first_contact_resolution_rate', 'tickets_escalated', 'period',
+      ],
+      service_metric: [
+        'metric_name', 'current_value', 'target_value', 'trend',
+        'avg_handle_time', 'first_response_time', 'resolution_rate', 'backlog_count',
+      ],
+      generated_insight: ['insight_text', 'recommended_action', 'status', 'linked_ticket', 'linked_queue'],
+    },
+  },
+  PROCUREMENT: {
+    entity_types: [
+      'vendor', 'contract', 'purchase_order', 'invoice',
+      'spend_category', 'renewal_tracker', 'savings_initiative',
+      'approval_request', 'compliance_check', 'procurement_metric', 'generated_insight',
+    ],
+    priority_fields: {
+      vendor: [
+        'vendor_name', 'category', 'tier', 'contract_value', 'payment_terms',
+        'performance_score', 'risk_level', 'diversity_status', 'sla_compliance',
+      ],
+      contract: ['contract_type', 'value', 'start_date', 'end_date', 'auto_renew', 'notice_period', 'owner'],
+      purchase_order: ['po_number', 'vendor_id', 'amount', 'status', 'requested_by', 'approved_by', 'delivery_date'],
+      spend_category: ['category_name', 'budget_allocated', 'actual_spend', 'variance', 'vendor_count', 'period'],
+      renewal_tracker: [
+        'contract_id', 'vendor_name', 'renewal_date', 'days_to_renewal', 'current_value',
+        'proposed_value', 'risk_level', 'action_required', 'owner',
+      ],
+      savings_initiative: ['initiative_name', 'category', 'target_savings', 'realized_savings', 'status', 'owner', 'timeline'],
+      approval_request: ['request_type', 'amount', 'vendor', 'status', 'requested_by', 'approved_by', 'urgency'],
+      compliance_check: ['vendor_id', 'check_type', 'status', 'last_checked', 'next_due', 'findings'],
+      procurement_metric: [
+        'metric_name', 'current_value', 'target_value', 'trend',
+        'cost_avoidance', 'cycle_time_days', 'on_time_delivery_rate',
+      ],
+      generated_insight: ['insight_text', 'recommended_action', 'status', 'linked_vendor', 'linked_contract'],
+    },
+  },
+  IT_ADMIN: {
+    entity_types: [
+      'system', 'device', 'user', 'incident',
+      'change_request', 'vulnerability', 'backup', 'certificate',
+      'network_device', 'license', 'it_metric', 'generated_insight',
+    ],
+    priority_fields: {
+      system: [
+        'system_name', 'type', 'environment', 'status', 'uptime_percent',
+        'owner', 'criticality', 'last_patched', 'version', 'dependencies',
+      ],
+      device: ['device_name', 'type', 'os', 'status', 'assigned_to', 'last_seen', 'compliance_status', 'serial_number'],
+      incident: ['severity', 'status', 'title', 'affected_systems', 'detected_at', 'resolved_at', 'mttr', 'root_cause'],
+      change_request: ['title', 'type', 'priority', 'status', 'risk_level', 'scheduled_date', 'approved_by', 'rollback_plan'],
+      vulnerability: ['cve_id', 'severity', 'affected_systems', 'status', 'patch_available', 'exploitability', 'remediation_deadline'],
+      backup: ['system_name', 'backup_type', 'last_backup', 'status', 'size_gb', 'retention_days', 'recovery_tested'],
+      certificate: ['domain', 'issuer', 'expiry_date', 'days_to_expiry', 'status', 'auto_renew', 'key_algorithm'],
+      network_device: ['device_name', 'type', 'ip_address', 'status', 'firmware_version', 'throughput', 'error_rate'],
+      license: ['software_name', 'license_type', 'total_seats', 'used_seats', 'utilization_percent', 'renewal_date', 'annual_cost'],
+      it_metric: [
+        'metric_name', 'current_value', 'target_value', 'trend',
+        'uptime_sla', 'mean_time_to_detect', 'mean_time_to_resolve', 'patch_compliance',
+      ],
+      generated_insight: ['insight_text', 'recommended_action', 'status', 'linked_system', 'linked_vulnerability'],
+    },
+  },
+  STUDENT_TEACHER: {
+    entity_types: [
+      'student', 'course', 'assignment', 'grade',
+      'attendance', 'discussion', 'project', 'learning_objective',
+      'intervention', 'student_metric', 'generated_insight',
+    ],
+    priority_fields: {
+      student: [
+        'student_name', 'enrollment_status', 'grade_level', 'gpa', 'attendance_rate',
+        'at_risk', 'advisor', 'program', 'cohort', 'engagement_score',
+      ],
+      course: ['course_name', 'instructor', 'enrollment_count', 'avg_grade', 'completion_rate', 'semester', 'credits'],
+      assignment: ['title', 'course_id', 'due_date', 'status', 'avg_score', 'submissions', 'late_submissions'],
+      grade: ['student_id', 'course_id', 'assignment_id', 'score', 'grade_letter', 'feedback', 'graded_at'],
+      attendance: ['student_id', 'course_id', 'date', 'status', 'excused', 'consecutive_absences'],
+      learning_objective: ['objective', 'course_id', 'mastery_level', 'assessment_count', 'avg_score', 'status'],
+      intervention: [
+        'student_id', 'type', 'reason', 'status', 'assigned_to', 'start_date',
+        'progress', 'outcome', 'follow_up_date',
+      ],
+      student_metric: [
+        'metric_name', 'current_value', 'target_value', 'trend',
+        'retention_rate', 'satisfaction_score', 'placement_rate',
+      ],
+      generated_insight: ['insight_text', 'recommended_action', 'status', 'linked_student', 'linked_course'],
+    },
+  },
+  BIZOPS: {
+    entity_types: [
+      'account', 'contact', 'opportunity', 'task', 'campaign', 'activity',
+      'project', 'workflow', 'kpi', 'okr', 'cross_dept_initiative',
+      'resource_allocation', 'ops_metric', 'generated_insight',
+    ],
+    priority_fields: {
+      project: ['project_name', 'status', 'owner', 'start_date', 'end_date', 'budget', 'progress_percent', 'department'],
+      workflow: ['workflow_name', 'status', 'trigger', 'steps_count', 'executions', 'success_rate', 'avg_duration'],
+      kpi: ['kpi_name', 'current_value', 'target_value', 'trend', 'owner', 'department', 'frequency'],
+      okr: ['objective', 'key_results', 'owner', 'period', 'progress_percent', 'confidence', 'status'],
+      cross_dept_initiative: [
+        'initiative_name', 'departments', 'sponsor', 'budget', 'status',
+        'impact_score', 'timeline', 'blockers', 'dependencies',
+      ],
+      resource_allocation: ['resource_name', 'department', 'allocation_percent', 'project_id', 'period', 'utilization'],
+      ops_metric: [
+        'metric_name', 'current_value', 'target_value', 'trend',
+        'department', 'frequency', 'data_source',
+      ],
+      generated_insight: ['insight_text', 'recommended_action', 'status', 'linked_kpi', 'linked_project'],
+    },
+  },
+  PERSONAL: {
+    entity_types: ['task', 'note', 'activity', 'calendar_event', 'bookmark', 'goal', 'daily_reflection'],
+    priority_fields: {
+      task: ['priority', 'status', 'due_date', 'category', 'energy_level'],
+      goal: ['goal_name', 'target_date', 'progress_percent', 'category', 'milestones'],
+      daily_reflection: ['date', 'wins', 'challenges', 'energy_level', 'focus_score', 'gratitude'],
+      calendar_event: ['title', 'start_time', 'end_time', 'attendees', 'meeting_type', 'action_items'],
+    },
+  },
+};
+
+async function initializeAdaptiveSpine(env: Env, tenantId: string, request: Request): Promise<Response> {
+  let body: any;
+  try {
+    body = await request.json();
+  } catch {
+    return new Response(JSON.stringify({ error: 'Invalid JSON' }), { status: 400 });
+  }
+
+  const domain = body.domain || 'BIZOPS';
+  const connectors = body.connectors || {};
+  const config = DOMAIN_SPINE_CONFIG[domain] || DOMAIN_SPINE_CONFIG.BIZOPS;
+
+  try {
+    const { createClient } = await import('@supabase/supabase-js');
+    const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
+
+    // Seed domain-specific schema observations
+    for (const entityType of config.entity_types) {
+      const priorityFields = config.priority_fields[entityType] || [];
+
+      for (const field of priorityFields) {
+        await supabase.rpc('record_spine_field_observation', {
+          p_tenant_id: tenantId,
+          p_entity_type: entityType,
+          p_field_key: field,
+          p_field_path: field,
+          p_data_type: 'string',
+          p_sample_value: null,
+          p_source_system: `onboarding:${domain}`,
+        }).catch(() => { /* ignore if function doesn't exist yet */ });
+      }
+    }
+
+    // Record connector sources
+    const connectedApps = Object.values(connectors).filter(Boolean) as string[];
+    for (const app of connectedApps) {
+      for (const entityType of config.entity_types) {
+        await supabase.rpc('record_spine_field_observation', {
+          p_tenant_id: tenantId,
+          p_entity_type: entityType,
+          p_field_key: 'source',
+          p_field_path: 'source',
+          p_data_type: 'string',
+          p_sample_value: app,
+          p_source_system: app,
+        }).catch(() => { /* ignore */ });
+      }
+    }
+
+    // Audit trail
+    await supabase.from('audit_log').insert({
+      tenant_id: tenantId,
+      user_id: 'system',
+      action: 'spine.adaptive_init',
+      entity_id: tenantId,
+      details: {
+        domain,
+        entity_types: config.entity_types,
+        connectors: connectedApps,
+        priority_fields_count: Object.values(config.priority_fields).flat().length,
+      },
+      source: 'onboarding',
+    });
+
+    return new Response(JSON.stringify({
+      success: true,
+      domain,
+      entity_types: config.entity_types,
+      priority_fields: Object.keys(config.priority_fields).length,
+      connectors: connectedApps.length,
+    }), {
+      headers: { 'Content-Type': 'application/json' },
+    });
+  } catch (err: any) {
+    return new Response(JSON.stringify({ error: err.message }), { status: 500 });
+  }
+}
+
+async function getEvidence(env: Env, tenantId: string, pathname: string, params: URLSearchParams): Promise<Response> {
+  const { createClient } = await import('@supabase/supabase-js');
+  const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
+
+  // Extract entityId from path: /api/v1/cognitive/evidence/:entityId
+  const entityId = pathname.split('/').pop();
+  const entityType = params.get('type');
+
+  try {
+    let query = supabase
+      .from('audit_log')
+      .select('*')
+      .eq('tenant_id', tenantId)
+      .order('created_at', { ascending: false })
+      .limit(50);
+
+    if (entityId && entityId !== 'evidence') {
+      query = query.eq('entity_id', entityId);
+    }
+    if (entityType) {
+      query = query.eq('entity_type', entityType);
+    }
+
+    const { data, error } = await query;
+
+    if (error) {
+      return new Response(JSON.stringify({ error: error.message }), { status: 500 });
+    }
+
+    const evidence = (data || []).map((entry: any) => ({
+      id: entry.id,
+      type: entry.action,
+      source: entry.source || 'system',
+      source_type: entry.source || 'system',
+      content: typeof entry.details === 'object' ? JSON.stringify(entry.details) : (entry.details || entry.action),
+      confidence: 85,
+      created_at: entry.created_at,
+      timestamp: entry.created_at,
+      link: null,
+    }));
+
+    return new Response(JSON.stringify(evidence), {
+      headers: { 'Content-Type': 'application/json' },
+    });
+  } catch (err: any) {
+    return new Response(JSON.stringify({ error: err.message }), { status: 500 });
+  }
+}
+
+async function getSpineCompleteness(env: Env, tenantId: string): Promise<Response> {
+  try {
+    const res = await env.SPINE.fetch(new Request('https://spine/api/entities?limit=50', {
+      headers: { 'x-tenant-id': tenantId },
+    }));
+    const data = await res.json() as { entities?: any[] };
+    const entities = data.entities || [];
+
+    let totalScore = 0;
+    let scored = 0;
+    for (const entity of entities) {
+      if (entity.completeness_score != null) {
+        totalScore += entity.completeness_score;
+        scored++;
+      }
+    }
+
+    return new Response(JSON.stringify({
+      tenant_id: tenantId,
+      entity_count: entities.length,
+      scored_count: scored,
+      average_completeness: scored > 0 ? Math.round((totalScore / scored) * 100) / 100 : 0,
+    }), {
+      headers: { 'Content-Type': 'application/json' },
+    });
+  } catch (err: any) {
+    return new Response(JSON.stringify({ error: err.message }), { status: 500 });
+  }
+}
+
+async function initializeWorkspace(env: Env, tenantId: string, request: Request): Promise<Response> {
+  let body: any;
+  try { body = await request.json(); } catch { body = {}; }
+
+  const { createClient } = await import('@supabase/supabase-js');
+  const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
+
+  try {
+    const connectedApps = body.connectedApps || [];
+    const role = body.role || 'business-ops';
+    const userName = body.userName || 'User';
+
+    await supabase.from('audit_log').insert({
+      tenant_id: tenantId,
+      user_id: 'system',
+      action: 'workspace.initialize',
+      entity_id: tenantId,
+      details: { connectedApps, role, userName },
+      source: 'workspace',
+    });
+
+    return new Response(JSON.stringify({
+      success: true,
+      tenant_id: tenantId,
+      connected_apps: connectedApps.length,
+      role,
+    }), { headers: { 'Content-Type': 'application/json' } });
+  } catch (err: any) {
+    return new Response(JSON.stringify({ error: err.message }), { status: 500 });
+  }
+}
+
+async function getProjection(env: Env, tenantId: string, dept: string): Promise<Response> {
+  try {
+    const entitiesRes = await env.SPINE.fetch(new Request(
+      `https://spine/api/entities?domain=${dept}&limit=100`,
+      { headers: { 'x-tenant-id': tenantId } }
+    ));
+    const entitiesData = await entitiesRes.json() as { entities?: any[] };
+    const entities = entitiesData.entities || [];
+
+    const accounts = entities.filter((e: any) => e.entity_type === 'account');
+    const opportunities = entities.filter((e: any) => e.entity_type === 'opportunity' || e.entity_type === 'deal');
+    const tasks = entities.filter((e: any) => e.entity_type === 'task');
+    const contacts = entities.filter((e: any) => e.entity_type === 'contact');
+
+    const totalArr = accounts.reduce((s: number, a: any) => s + (a.arr || a.fields?.arr || 0), 0);
+    const avgHealth = accounts.length > 0
+      ? accounts.reduce((s: number, a: any) => s + (a.health_score || a.fields?.health_score || 0), 0) / accounts.length
+      : 0;
+
+    return new Response(JSON.stringify({
+      department: dept,
+      entity_count: entities.length,
+      summary: {
+        totalAccounts: accounts.length,
+        totalContacts: contacts.length,
+        totalOpportunities: opportunities.length,
+        totalTasks: tasks.length,
+        pipelineValue: opportunities.reduce((s: number, o: any) => s + (o.amount || o.fields?.amount || 0), 0),
+        totalArr: totalArr,
+        avgHealthScore: Math.round(avgHealth),
+      },
+      accounts: accounts.slice(0, 20),
+      deals: opportunities.slice(0, 20),
+      tasks: tasks.slice(0, 20),
+      contacts: contacts.slice(0, 20),
+    }), { headers: { 'Content-Type': 'application/json' } });
+  } catch (err: any) {
+    return new Response(JSON.stringify({ error: err.message }), { status: 500 });
+  }
+}
+
+async function getReadiness(env: Env, tenantId: string): Promise<Response> {
+  const { createClient } = await import('@supabase/supabase-js');
+  const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
+
+  try {
+    const { data: fields } = await supabase
+      .from('spine_expected_fields')
+      .select('entity_type, field_key, source_system')
+      .eq('tenant_id', tenantId);
+
+    const { data: observed } = await supabase
+      .from('spine_observed_fields')
+      .select('entity_type, field_key')
+      .eq('tenant_id', tenantId);
+
+    const expectedByType: Record<string, string[]> = {};
+    for (const f of (fields || [])) {
+      (expectedByType[f.entity_type] ||= []).push(f.field_key);
+    }
+    const observedByType: Record<string, Set<string>> = {};
+    for (const o of (observed || [])) {
+      (observedByType[o.entity_type] ||= new Set()).add(o.field_key);
+    }
+
+    const domainReadiness: Record<string, any> = {};
+    for (const [domain, config] of Object.entries(DOMAIN_SPINE_CONFIG)) {
+      let totalExpected = 0;
+      let totalObserved = 0;
+      const buckets: any[] = [];
+
+      for (const entityType of config.entity_types) {
+        const expected = expectedByType[entityType]?.length || config.priority_fields[entityType]?.length || 0;
+        const obs = observedByType[entityType]?.size || 0;
+        totalExpected += expected;
+        totalObserved += Math.min(obs, expected);
+
+        const coverage = expected > 0 ? Math.round((Math.min(obs, expected) / expected) * 100) : 0;
+        buckets.push({
+          capability: entityType,
+          state: coverage >= 80 ? 'live' : coverage >= 30 ? 'seeded' : coverage > 0 ? 'adding' : 'off',
+          label: entityType.replace(/_/g, ' '),
+          coverage,
+          completeness: coverage,
+          freshness: 100,
+          confidence: coverage,
+          score: coverage,
+        });
+      }
+
+      const overallScore = totalExpected > 0 ? Math.round((totalObserved / totalExpected) * 100) : 0;
+      domainReadiness[domain] = {
+        department: domain,
+        label: domain.replace(/_/g, ' '),
+        overallState: overallScore >= 80 ? 'live' : overallScore >= 30 ? 'seeded' : overallScore > 0 ? 'adding' : 'off',
+        overallScore,
+        buckets,
+      };
+    }
+
+    return new Response(JSON.stringify(domainReadiness), {
+      headers: { 'Content-Type': 'application/json' },
+    });
+  } catch (err: any) {
+    return new Response(JSON.stringify({ error: err.message }), { status: 500 });
+  }
 }
 
 async function streamEvents(env: Env, tenantId: string): Promise<Response> {

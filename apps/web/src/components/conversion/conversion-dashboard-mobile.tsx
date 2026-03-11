@@ -246,13 +246,48 @@ export function ConversionDashboardMobile() {
 
   const loadConversionData = async () => {
     setLoading(true);
-    
-    // Simulate API delay
-    await new Promise(resolve => setTimeout(resolve, 1200));
-    
-    // In production: fetch from /api/v1/analytics/conversion
-    setAbTests(mockABTestResults);
-    
+
+    try {
+      const { apiFetch } = await import('@/lib/api-client');
+      const data = await apiFetch<{ tests: any[] }>('/api/v1/analytics/tests', {}, 'ABTests');
+      if (data?.tests?.length > 0) {
+        setAbTests(data.tests.map((t: any) => ({
+          id: t.test_id,
+          name: t.test_id,
+          description: '',
+          status: 'active' as const,
+          startDate: new Date().toISOString(),
+          trafficAllocation: 1,
+          variants: (t.variants || []).map((v: any) => ({
+            id: v.variant_id,
+            name: v.variant_id,
+            description: '',
+            trafficWeight: 50,
+            conversions: v.conversions || 0,
+            visitors: v.visitors || 0,
+            conversionRate: v.conversion_rate || 0,
+            changes: [],
+            isWinner: t.significance?.winner === v.variant_id,
+            confidenceLevel: t.significance?.confidence,
+          })),
+          targeting: { segments: [], conditions: [] },
+          primaryGoal: { id: 'conversion', name: 'Conversion', type: 'event', target: 'conversion' },
+          secondaryGoals: [],
+          results: {
+            sampleSize: (t.variants || []).reduce((s: number, v: any) => s + (v.visitors || 0), 0),
+            confidence: t.significance?.confidence || 0,
+            winner: t.significance?.winner || null,
+            improvement: 0,
+            startDate: new Date().toISOString(),
+          },
+        })));
+      } else {
+        setAbTests(mockABTestResults);
+      }
+    } catch {
+      setAbTests(mockABTestResults);
+    }
+
     setLoading(false);
     setStatusMessage('Conversion data loaded');
   };
@@ -260,10 +295,7 @@ export function ConversionDashboardMobile() {
   const handleRefresh = async () => {
     setRefreshing(true);
     setStatusMessage('Refreshing conversion data...');
-    
-    await new Promise(resolve => setTimeout(resolve, 2000));
     await loadConversionData();
-    
     setRefreshing(false);
     setStatusMessage('Conversion data refreshed');
   };

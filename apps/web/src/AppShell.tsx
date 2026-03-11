@@ -44,7 +44,7 @@ const queryClient = new QueryClient({
 import { AuthProvider, useAuth, type OnboardingMetadata } from "@/components/auth/auth-provider";
 
 // API Client (v3.5 wiring)
-import { initApiClient } from "@/lib/api-client";
+import { initApiClient, apiFetch } from "@/lib/api-client";
 
 // Spine + Goal Framework
 import { SpineProvider, useSpine } from "@/components/spine/spine-client";
@@ -407,6 +407,14 @@ function WorkspaceApp() {
           orgType: "PRODUCT",
           activeCtx: (DOMAIN_CTX_MAP[data.domain] || "CTX_BIZOPS") as any,
         });
+
+        // Initialize Adaptive Spine with domain-specific schema
+        apiFetch('/api/v1/workspace/initialize-spine', {
+          method: 'POST',
+          body: { domain: data.domain, connectors: data.connectors },
+        }, 'SpineInit').catch((err: any) => {
+          console.warn("[AppShell] Adaptive Spine init (non-blocking):", err?.message);
+        });
       } catch (err) {
         console.error("[AppShell] Spine initialization error:", err);
       }
@@ -470,7 +478,12 @@ function WorkspaceApp() {
         <LoginPage
           onLogin={handleLogin}
           onSignUp={() => { auth.clearError(); setStage("signup"); }}
-          onForgotPassword={() => {}}
+          onForgotPassword={async (email: string) => {
+            const ok = await auth.resetPassword(email);
+            if (ok) {
+              alert('Password reset email sent. Check your inbox.');
+            }
+          }}
           onGoogleLogin={handleGoogleAuth}
           onGitHubLogin={handleGitHubAuth}
           error={auth.error}

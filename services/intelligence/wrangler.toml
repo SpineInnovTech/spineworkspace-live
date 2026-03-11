@@ -48,6 +48,11 @@ service = "integratewise-connector"
 binding = "WORKFLOW"
 service = "integratewise-bff"
 
+# Flow C: session embeddings written to Knowledge Bank
+[[services]]
+binding = "KNOWLEDGE"
+service = "integratewise-knowledge"
+
 [[d1_databases]]
 binding = "D1"
 database_name = "integratewise-spine-cache"

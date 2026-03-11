@@ -7,5 +7,17 @@ compatibility_flags = ["nodejs_compat"]
 binding = "THINK"
 service = "integratewise-think"
 
+[[services]]
+binding = "CONNECTOR"
+service = "integratewise-connector"
+
+[[services]]
+binding = "KNOWLEDGE"
+service = "integratewise-knowledge"
+
+[[services]]
+binding = "PIPELINE"
+service = "integratewise-pipeline"
+
 [env.staging]
 name = "integratewise-agents-staging"

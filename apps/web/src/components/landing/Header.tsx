@@ -78,18 +78,22 @@ export function Header() {
         </nav>
 
         <div className="flex items-center space-x-3">
-          <Button variant="ghost" className="hidden md:inline-flex text-sm font-semibold text-[#111827]">
-            Log in
-          </Button>
+          <Link to="/app">
+            <Button variant="ghost" className="hidden md:inline-flex text-sm font-semibold text-[#111827]">
+              Log in
+            </Button>
+          </Link>
           <motion.div
             whileHover={{ scale: 1.03 }}
             whileTap={{ scale: 0.97 }}
             transition={{ type: "spring", stiffness: 400, damping: 20 }}
           >
-            <Button size="sm" className="rounded-full px-5 bg-[#0EA775] hover:bg-[#0EA775]/90 text-white font-semibold">
-              Get started
-              <ArrowRight className="ml-1 h-3 w-3" />
-            </Button>
+            <Link to="/signup">
+              <Button size="sm" className="rounded-full px-5 bg-[#0EA775] hover:bg-[#0EA775]/90 text-white font-semibold">
+                Get started
+                <ArrowRight className="ml-1 h-3 w-3" />
+              </Button>
+            </Link>
           </motion.div>
 
           <Button
@@ -139,8 +143,13 @@ export function Header() {
                   </motion.div>
                 );
               })}
-              <motion.div className="pt-2 border-t" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3 }}>
-                <Button variant="ghost" className="w-full justify-start">Sign In</Button>
+              <motion.div className="pt-2 border-t space-y-2" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3 }}>
+                <Link to="/app" className="block">
+                  <Button variant="ghost" className="w-full justify-start">Sign In</Button>
+                </Link>
+                <Link to="/signup" className="block">
+                  <Button className="w-full bg-[#0EA775] hover:bg-[#0EA775]/90 text-white">Get Started Free</Button>
+                </Link>
               </motion.div>
             </nav>
           </motion.div>

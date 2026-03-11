@@ -13,7 +13,7 @@
  * Rule: Proactive outputs land as proposals, never silent acts.
  */
 
-import React, { useState } from 'react'
+import React, { useState, useEffect, useCallback } from 'react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -23,6 +23,7 @@ import {
   AlertTriangle, CheckCircle, Sparkles, FileText,
   Mail, Zap
 } from 'lucide-react'
+import { apiFetch } from '@/lib/api-client'
 
 interface PanelProps {
   entityId?: string
@@ -90,11 +91,65 @@ const STATUS_COLORS = {
 }
 
 export function ProactiveTwinPanel({ entityType, entityId }: PanelProps) {
-  const [isLoading] = useState(false)
+  const [isLoading, setIsLoading] = useState(true)
   const [activeView, setActiveView] = useState<'watchlists' | 'briefings' | 'actions'>('watchlists')
 
-  // Mock data - will connect to twin service
-  const [watchlists] = useState<Watchlist[]>([
+  // Load from Digital Twin API (backed by Supabase decisions + drifts)
+  const loadTwinData = useCallback(async () => {
+    setIsLoading(true)
+    try {
+      const [proactiveRes, memoriesRes] = await Promise.allSettled([
+        apiFetch('/api/v1/cognitive/twin/proactive', {}, 'TwinProactive'),
+        apiFetch('/api/v1/cognitive/twin/memories', {}, 'TwinMemories'),
+      ])
+
+      if (proactiveRes.status === 'fulfilled' && proactiveRes.value?.suggestions) {
+        const suggestions = proactiveRes.value.suggestions as any[]
+        // Map drift alerts to watchlists
+        const driftWatchlists = suggestions
+          .filter((s: any) => s.type === 'drift_alert')
+          .map((s: any, i: number) => ({
+            id: s.drift_id || `drift-${i}`,
+            name: s.message,
+            entityType: 'metric' as const,
+            entityId: s.drift_id || `drift-${i}`,
+            entityName: 'Drift Alert',
+            watchType: 'metrics' as const,
+            thresholds: {},
+            lastCheckedAt: new Date().toISOString(),
+            status: s.priority === 'high' ? 'critical' as const : 'warning' as const,
+            alertCount: 1,
+          }))
+        if (driftWatchlists.length > 0) {
+          setWatchlists(prev => [...driftWatchlists, ...prev.slice(driftWatchlists.length)])
+        }
+
+        // Map decision reviews to proactive actions
+        const decisionActions = suggestions
+          .filter((s: any) => s.type === 'decision_review')
+          .map((s: any, i: number) => ({
+            id: s.decision_id || `dec-${i}`,
+            source: 'Digital Twin',
+            action: s.message,
+            reason: 'Proactive review based on organizational memory',
+            priority: (s.priority || 'low') as 'low' | 'medium' | 'high',
+            status: 'queued' as const,
+            createdAt: new Date().toISOString(),
+          }))
+        if (decisionActions.length > 0) {
+          setProactiveActions(prev => [...decisionActions, ...prev.slice(decisionActions.length)])
+        }
+      }
+    } catch {
+      // Keep mock data as fallback
+    } finally {
+      setIsLoading(false)
+    }
+  }, [])
+
+  useEffect(() => { loadTwinData() }, [loadTwinData])
+
+  const [watchlists, setWatchlists] = useState<Watchlist[]>([
     {
       id: '1',
       name: 'Acme Corp Health',
@@ -189,7 +244,7 @@ export function ProactiveTwinPanel({ entityType, entityId }: PanelProps) {
     },
   ])
 
-  const [proactiveActions] = useState<ProactiveAction[]>([
+  const [proactiveActions, setProactiveActions] = useState<ProactiveAction[]>([
     {
       id: '1',
       source: 'Acme Corp Health Watch',
@@ -465,11 +520,27 @@ export function ProactiveTwinPanel({ entityType, entityId }: PanelProps) {
 
                   {action.status === 'queued' && (
                     <div className="flex gap-2">
-                      <Button size="sm" variant="default">
+                      <Button size="sm" variant="default" onClick={async () => {
+                        try {
+                          await apiFetch('/api/v1/cognitive/hitl/queue', {
+                            method: 'POST',
+                            body: { action_id: action.id, decision: 'approve' },
+                          }, 'TwinApprove')
+                          setProactiveActions(prev => prev.map(a => a.id === action.id ? { ...a, status: 'approved' as const } : a))
+                        } catch { /* keep queued */ }
+                      }}>
                         <CheckCircle className="h-3 w-3 mr-1" />
                         Approve
                       </Button>
-                      <Button size="sm" variant="outline">
+                      <Button size="sm" variant="outline" onClick={async () => {
+                        try {
+                          await apiFetch('/api/v1/cognitive/hitl/queue', {
+                            method: 'POST',
+                            body: { action_id: action.id, decision: 'deny' },
+                          }, 'TwinReject')
+                          setProactiveActions(prev => prev.map(a => a.id === action.id ? { ...a, status: 'rejected' as const } : a))
+                        } catch { /* keep queued */ }
+                      }}>
                         Reject
                       </Button>
                     </div>

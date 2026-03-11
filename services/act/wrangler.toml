@@ -9,16 +9,22 @@ queue = "intelligence-act"
 max_batch_size = 10
 max_batch_timeout = 30
 
-# Needs connector for tool write-back
+# Connector for tool write-back (OAuth'd providers)
 [[services]]
-binding = "LOADER"
-service = "integratewise-loader"
+binding = "CONNECTOR"
+service = "integratewise-connector"
 
+# Governance hard gate
 [[services]]
 binding = "GOVERN"
 service = "integratewise-govern"
 
-# Produces pipeline re-ingestion after write-back
+# Pipeline for re-ingestion (closes the REPEAT loop)
+[[services]]
+binding = "PIPELINE"
+service = "integratewise-pipeline"
+
+# Queue producer for pipeline re-ingestion
 [[queues.producers]]
 queue = "pipeline-process"
 binding = "PIPELINE_QUEUE"

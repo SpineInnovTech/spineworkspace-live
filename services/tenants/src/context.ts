@@ -26,6 +26,12 @@ export interface Env {
   GOOGLE_CLIENT_SECRET: string;
   SALESFORCE_CLIENT_ID: string;
   SALESFORCE_CLIENT_SECRET: string;
+  ASANA_CLIENT_ID: string;
+  ASANA_CLIENT_SECRET: string;
+  LINEAR_CLIENT_ID: string;
+  LINEAR_CLIENT_SECRET: string;
+  TOKEN_ENCRYPTION_KEY?: string;
+  OAUTH_STATE_KV?: KVNamespace;
 }
 
 /**
