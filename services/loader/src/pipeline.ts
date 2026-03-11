@@ -30,6 +30,40 @@ export interface PipelineResult {
   errors?: string[];
 }
 
+/** Map tenant_spine_config.domains to pipeline domain keys (same as BFF TENANT_DOMAIN_TO_READINESS_KEY). */
+const TENANT_DOMAIN_TO_PIPELINE_KEY: Record<string, string> = {
+  CSM: 'CUSTOMER_SUCCESS',
+  ENGINEERING: 'PRODUCT_ENGINEERING',
+  SUPPORT: 'SERVICE',
+  PROJECTS: 'BIZOPS',
+};
+
+/**
+ * Fetch allowed domain keys for this tenant from tenant_spine_config (Adaptive Spine).
+ * When SUPABASE_* env is set, returns domain keys to allow; otherwise empty (no filtering).
+ */
+async function getTenantAllowedDomainKeys(env: { SUPABASE_URL?: string; SUPABASE_SERVICE_ROLE_KEY?: string }, tenantId: string): Promise<string[]> {
+  if (!tenantId || !env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) return [];
+  try {
+    const res = await fetch(
+      `${env.SUPABASE_URL}/rest/v1/tenant_spine_config?tenant_id=eq.${encodeURIComponent(tenantId)}&select=domains`,
+      {
+        headers: {
+          apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+          Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
+        },
+      }
+    );
+    if (!res.ok) return [];
+    const rows = (await res.json()) as { domains: string[] }[];
+    const domains = rows?.[0]?.domains;
+    if (!Array.isArray(domains) || domains.length === 0) return [];
+    return domains.map((d) => TENANT_DOMAIN_TO_PIPELINE_KEY[d] || d);
+  } catch {
+    return [];
+  }
+}
+
 export interface PipelineContext {
   env: {
     NORMALIZER_URL?: string;
@@ -39,6 +73,9 @@ export interface PipelineContext {
     THINK_QUEUE?: Queue;
     DB?: D1Database;
     COGNITIVE_EVENTS_URL?: string;
+    /** When set, pipeline filters by tenant Spine config (Adaptive Spine). */
+    SUPABASE_URL?: string;
+    SUPABASE_SERVICE_ROLE_KEY?: string;
   };
   requestId?: string;
   tenant_id?: string;
@@ -132,8 +169,10 @@ export async function processIncoming(
 
   try {
     setMetricsKV((context?.env as any)?.METRICS);
+    // Adaptive Spine: resolve tenant_id → allowed domain keys (skip filtering if no Supabase)
+    const allowedDomainKeys = await getTenantAllowedDomainKeys(context?.env ?? {}, tenant_id);
     // 0. Golden Path Wiring (Universal Stages)
-    if (log?.info) log.info('Pipeline: Running 8-Stage Ingestion Pipeline', { requestId });
+    if (log?.info) log.info('Pipeline: Running 8-Stage Ingestion Pipeline', { requestId, allowedDomainKeys: allowedDomainKeys.length ? allowedDomainKeys : undefined });
     const processedData = await run8StagePipeline(raw_data, {
       tenant_id,
       source: source_system,
@@ -146,6 +185,7 @@ export async function processIncoming(
       db: context?.env?.DB,
       storeUrl: storeUrl,
       thinkQueue: context?.env?.THINK_QUEUE,
+      allowedDomainKeys: allowedDomainKeys.length > 0 ? allowedDomainKeys : undefined,
     });
 
     // Check if pipeline detected a duplicate — skip downstream processing
@@ -472,6 +512,8 @@ export function createPipelineContext(c: any): PipelineContext {
       THINK_QUEUE: c.env?.THINK_QUEUE,
       FILES: c.env?.FILES,
       COGNITIVE_EVENTS_URL: c.env?.COGNITIVE_EVENTS_URL,
+      SUPABASE_URL: c.env?.SUPABASE_URL,
+      SUPABASE_SERVICE_ROLE_KEY: c.env?.SUPABASE_SERVICE_ROLE_KEY,
     },
     requestId: c.get?.('requestId') || crypto.randomUUID(),
     log: c.get?.('log') || {

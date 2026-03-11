@@ -2,7 +2,7 @@
 
 > **Purpose:** Map architecture and checklist items from the docs to exact code locations and implementation status. Use this to implement or verify each item.
 
-**Doc sources:** [SPINE_AS_FOUNDATION_ARCHITECTURE.md](SPINE_AS_FOUNDATION_ARCHITECTURE.md), [ADAPTIVE_SPINE_CREATION_AND_NEXT_STEPS.md](ADAPTIVE_SPINE_CREATION_AND_NEXT_STEPS.md)
+**Doc sources:** [SPINE_AS_FOUNDATION_ARCHITECTURE.md](SPINE_AS_FOUNDATION_ARCHITECTURE.md), [ADAPTIVE_SPINE_CREATION_AND_NEXT_STEPS.md](ADAPTIVE_SPINE_CREATION_AND_NEXT_STEPS.md). **Duplicate audit:** [DUPLICATES_AUDIT.md](DUPLICATES_AUDIT.md) — duplicate files and overlapping docs.
 
 **Adaptive Spine end-to-end:** Every action from **onboarding through daily sync** must be driven by the tenant's Spine schema + Depth Matrix. See SPINE_AS_FOUNDATION_ARCHITECTURE.md § **"Adaptive Spine End-to-End: Onboarding to Daily Sync"** for the full 12-step chain and which steps are done (✅) vs not yet (⏳). Delivering real value requires the whole chain to be Spine-based.
 
@@ -28,7 +28,7 @@
 | Doc requirement | Implement in | What to do |
 |-----------------|--------------|------------|
 | **Deploy migrations 033, 035, 037, 045, 046, 047, 050, 051, 053** | Supabase (run migrations) | Apply in order; verify `tenant_id TEXT` and `record_spine_field_observation` / `compute_spine_completeness` exist. |
-| **Harden pipeline/loader: tenant Spine config** | `services/loader/` (`pipeline.ts`, `pipeline-stages.ts`), `services/normalizer/` | Resolve `tenant_id` → tenant config (GET BFF `/api/v1/workspace/tenant-config` or Supabase `tenant_spine_config`); restrict canonical fields and entity types to tenant's schema + Depth Matrix; write only Spine column names. Required so **initial sync and daily sync** are Adaptive Spine–only. |
+| **Harden pipeline/loader: tenant Spine config** | `services/loader/` (`pipeline.ts`, `pipeline-stages.ts`), `services/normalizer/` | ✅ Implemented: Loader fetches `tenant_spine_config.domains` (optional SUPABASE_* env), passes `allowedDomainKeys` to 8-stage pipeline; S3 Filter skips when `envelope.meta.domain` not in allowed list. Normalizer filter stage fetches tenant config, skips when `_entity_type` not in allowed set for tenant's domains. |
 | **Entity 360 scoped by tenant config** | `services/workflow/src/views.ts`: `buildAccount360View()`; normalizer `readEntity360Projection`; Supabase `007_entity360.sql` | In BFF views: get tenant config (e.g. call tenant-config or add Supabase to views env); only fetch Spine entity types that exist for tenant's domains. In normalizer: same—filter by tenant domains/entity types. |
 | **THINK → proposals tenant-scoped** | `services/think/src/engine.ts`, `services/think/src/actions.ts` | Optional: when creating situations/proposals, validate `entity_type`/domain against tenant config (e.g. fetch tenant-config from BFF or Supabase if Think has it). |
 | **Cross-domain links** | Spine / normalizer / `iw_cross_links` | Verify deal→contract→invoice, account→tickets, etc.; see SPINE_AS_FOUNDATION_ARCHITECTURE § Cross-Domain Connections. |
@@ -48,7 +48,7 @@ Use this order when implementing from the docs.
 | 2 | Depth Matrix 12 departments | ADAPTIVE_SPINE §2 step 2 | ✅ | SPINE_DEPTH_MATRIX.md |
 | 3 | Canonical registry | ADAPTIVE_SPINE §2 step 3 | ✅ | `services/loader/src/pipeline-stages.ts` |
 | 4 | Loader → Normalizer → Spine | ADAPTIVE_SPINE §2 step 4, SPINE Phase 1 | ☐ | Loader + pipeline + normalizer + spine-v2; see LOADER_NORMALIZER_SPINE_VERIFICATION.md. |
-| 5 | Harden pipeline/loader with tenant config (so sync is Adaptive Spine–only) | SPINE Phase 1; § Adaptive Spine End-to-End steps 4–6 | ☐ | Loader `pipeline.ts` / `pipeline-stages.ts`: fetch tenant config per tenant_id; filter entity types/canonical fields by tenant domains. Normalizer: same for writes to Spine. |
+| 5 | Harden pipeline/loader with tenant config (so sync is Adaptive Spine–only) | SPINE Phase 1; § Adaptive Spine End-to-End steps 4–6 | ✅ | Loader: `getTenantAllowedDomainKeys()`, S3 Filter skips by domain. Normalizer: `getTenantAllowedEntityTypes()`, filter stage skips by entity_type. Optional Supabase env; backward compatible when unset. |
 | 6 | Cross-domain links | ADAPTIVE_SPINE §2 step 5 | ☐ | `iw_cross_links`, domain tables, views. |
 | 7 | Doc/email ingestion + entity linking | ADAPTIVE_SPINE §2 step 6, SPINE Phase 1 | ☐ | Flow B: ingestion → extraction → Spine linkage. |
 | 8 | Entity 360 + THINK (tenant-scoped) | ADAPTIVE_SPINE §2 step 7, SPINE Phase 2 | ☐ | `views.ts` `buildAccount360View`; normalizer; optional Think tenant validation. |

@@ -27,6 +27,53 @@ type Stage = 'analyze' | 'classify' | 'filter' | 'refine' | 'extract' | 'validat
 
 const STAGES: Stage[] = ['analyze', 'classify', 'filter', 'refine', 'extract', 'validate', 'sanity', 'sectorize'];
 
+/** Map tenant_spine_config.domains to domain keys; each key maps to allowed entity types (Adaptive Spine). */
+const DOMAIN_TO_ENTITY_TYPES: Record<string, string[]> = {
+  SALES: ['account', 'contact', 'deal', 'opportunity', 'activity', 'campaign'],
+  REVOPS: ['account', 'opportunity', 'contact', 'activity', 'campaign', 'pipeline_stage', 'forecast', 'quota'],
+  CSM: ['account', 'contact', 'ticket', 'engagement', 'contract', 'risk_register', 'task'],
+  CUSTOMER_SUCCESS: ['account', 'contact', 'success_plan', 'ticket', 'engagement', 'contract', 'risk_register', 'stakeholder_outcome', 'task'],
+  FINANCE: ['invoice', 'subscription', 'payment', 'customer'],
+  BIZOPS: ['account', 'contact', 'deal', 'invoice', 'task'],
+  PRODUCT_ENGINEERING: ['sprint', 'deployment', 'incident', 'project'],
+  SERVICE: ['ticket', 'contact', 'account'],
+};
+
+const TENANT_DOMAIN_TO_KEY: Record<string, string> = {
+  CSM: 'CUSTOMER_SUCCESS',
+  ENGINEERING: 'PRODUCT_ENGINEERING',
+  SUPPORT: 'SERVICE',
+  PROJECTS: 'BIZOPS',
+};
+
+async function getTenantAllowedEntityTypes(env: Env, tenantId: string): Promise<Set<string> | null> {
+  if (!tenantId || !env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) return null;
+  try {
+    const res = await fetch(
+      `${env.SUPABASE_URL}/rest/v1/tenant_spine_config?tenant_id=eq.${encodeURIComponent(tenantId)}&select=domains`,
+      {
+        headers: {
+          apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+          Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
+        },
+      }
+    );
+    if (!res.ok) return null;
+    const rows = (await res.json()) as { domains: string[] }[];
+    const domains = rows?.[0]?.domains;
+    if (!Array.isArray(domains) || domains.length === 0) return null;
+    const keys = domains.map((d) => TENANT_DOMAIN_TO_KEY[d] || d);
+    const allowed = new Set<string>();
+    for (const k of keys) {
+      const types = DOMAIN_TO_ENTITY_TYPES[k];
+      if (types) types.forEach((t) => allowed.add(t));
+    }
+    return allowed.size > 0 ? allowed : null;
+  } catch {
+    return null;
+  }
+}
+
 interface PipelineMessage {
   stage: Stage;
   tenant_id: string;
@@ -132,8 +179,16 @@ async function processStage(msg: PipelineMessage, env: Env): Promise<PipelineMes
       return { ...msg, payload: { ...msg.payload, _priority: priority, _classified_at: Date.now() } };
     }
     case 'filter': {
-      // Stage 3: Scope enforcement, freshness check
-      // Drop if data is older than 90 days and not a core entity
+      // Adaptive Spine: drop if entity_type not in tenant's Spine config
+      const allowedTypes = await getTenantAllowedEntityTypes(env, msg.tenant_id);
+      if (allowedTypes) {
+        const entityType = msg.payload._entity_type || msg.payload.type || 'unknown';
+        if (!allowedTypes.has(entityType)) {
+          console.log(`[Normalizer:filter] Filtered — entity_type ${entityType} not in tenant Spine config`);
+          return null;
+        }
+      }
+      // Scope enforcement, freshness check
       const dataAge = msg.payload.updated_at ? Date.now() - new Date(msg.payload.updated_at).getTime() : 0;
       if (dataAge > 90 * 24 * 60 * 60 * 1000 && !['account', 'contact'].includes(msg.payload._entity_type)) {
         return null; // Filtered
