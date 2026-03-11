@@ -243,9 +243,11 @@ export class SignalStreamDO extends DurableObject {
 export class PresenceDO extends DurableObject {
   private users: Map<string, PresenceUser> = new Map();
   private sockets: Map<WebSocket, string> = new Map(); // ws -> userId
+  private doState: DurableObjectState;
 
   constructor(state: DurableObjectState, env: Env) {
     super(state, env);
+    this.doState = state;
   }
 
   async fetch(request: Request): Promise<Response> {
@@ -294,7 +296,7 @@ export class PresenceDO extends DurableObject {
     const pair = new WebSocketPair();
     const [client, server] = Object.values(pair);
 
-    this.ctx.acceptWebSocket(server);
+    this.doState.acceptWebSocket(server);
     this.sockets.set(server, userId);
 
     // Add user to presence

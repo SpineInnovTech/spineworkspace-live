@@ -20,6 +20,7 @@ export interface AnalyticsEnv {
   ANALYTICS_DB: D1Database;
   SUPABASE_URL: string;
   SUPABASE_SERVICE_ROLE_KEY: string;
+  SIGNAL_STREAM?: DurableObjectNamespace;
 }
 
 const analytics = new Hono<{ Bindings: AnalyticsEnv }>();
@@ -148,6 +149,20 @@ analytics.post('/performance', async (c) => {
 
   try {
     await db.batch(batch);
+    // Broadcast performance alerts when metrics exceed thresholds (e.g. LCP > 2.5s)
+    const alert = metrics.find((m: any) => {
+      const lcp = m.lcp ?? m.LCP;
+      return lcp != null && lcp > 2500;
+    });
+    if (alert) {
+      broadcastAnalyticsEvent(c.env, tenantId, 'performance_alert', {
+        alert: {
+          metric: 'lcp',
+          value: alert.lcp ?? alert.LCP,
+          threshold: 2500,
+        },
+      });
+    }
     return c.json({ success: true, inserted: metrics.length });
   } catch (err: any) {
     console.error('[Analytics] performance insert failed:', err.message);
@@ -568,6 +583,36 @@ export async function runDailyAggregation(db: D1Database): Promise<{ aggregated:
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
+
+/** Broadcast analytics event to SignalStream DO for real-time dashboard updates */
+function broadcastAnalyticsEvent(
+  env: AnalyticsEnv,
+  tenantId: string,
+  eventType: string,
+  payload: Record<string, unknown>
+): void {
+  if (!env.SIGNAL_STREAM) return;
+  try {
+    const id = env.SIGNAL_STREAM.idFromName(tenantId);
+    const stub = env.SIGNAL_STREAM.get(id);
+    const signal = {
+      id: crypto.randomUUID(),
+      type: 'analytics',
+      severity: 'info' as const,
+      title: eventType,
+      description: undefined,
+      data: { type: eventType, ...payload },
+      created_at: new Date().toISOString(),
+    };
+    stub.fetch(new Request('http://internal/broadcast', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-tenant-id': tenantId },
+      body: JSON.stringify(signal),
+    })).catch((err) => console.warn('[Analytics] broadcast failed:', err));
+  } catch {
+    // Non-blocking
+  }
+}
 
 /** Standard normal CDF approximation (Abramowitz & Stegun) */
 function normalCDF(x: number): number {

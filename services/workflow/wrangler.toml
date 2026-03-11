@@ -30,6 +30,7 @@ service = "integratewise-act"
 binding = "ANALYTICS_DB"
 database_name = "integratewise-analytics"
 database_id = "b829f7b0-7889-43d5-ba65-5ff31a2be8d6"
+migrations_dir = "d1_migrations"
 
 # Durable Objects for real-time streaming (Hot Memory)
 [durable_objects]
