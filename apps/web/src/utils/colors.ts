@@ -1,40 +1,36 @@
 /**
- * IntegrateWise Color Palette
- * Enterprise-Grade Design System
- *
- * WCAG AA compliant (4.5:1 text, 3:1 UI)
- * Refined neutrals, semantic clarity
- *
- * Light:  #FAFBFC bg, #2563EB primary
- * Dark:   #0F172A bg, #3B82F6 primary
+ * IntegrateWise Design Tokens — aligned with globals.css
+ * Single source for JS/TS: use CSS variables in components when possible.
+ * WCAG 2.1 AA. See docs/design/DESIGN_TOKENS.md (or UNIFIED_DESIGN_SYSTEM.md).
  */
 
 // ============================================================================
-// PRIMARY COLORS - Enterprise Blue System
+// PRIMARY — Sky (actions, CTAs, links)
 // ============================================================================
 
 export const COLORS = {
-  // Primary — enterprise blue (WCAG AA)
-  primary: "#2563EB",
-  primaryLight: "#3B82F6",
-  primaryDark: "#1D4ED8",
+  primary: "#0EA5E9",
+  primaryLight: "#38BDF8",
+  primaryDark: "#0284C7",
 
-  // Brand (logo blue — accent use)
-  brand: "#4256AB",
-  brandLight: "#5A6FC0",
-  brandDark: "#3347A0",
+  // Teal — accent, secondary actions
+  teal: "#14B8A6",
+  tealLight: "#2DD4BF",
+  tealDark: "#0D9488",
 
-  // Accent (logo pink — CTAs only)
-  accent: "#EE4B75",
+  // Brand (alias)
+  brand: "#0EA5E9",
+  brandLight: "#38BDF8",
+  brandDark: "#0284C7",
+
+  accent: "#D93D65",
   accentLight: "#F472B6",
-  accentDark: "#DB2777",
+  accentDark: "#BE123C",
 
-  // Dark Base (workspace)
   darkBase: "#0F172A",
   darkSecondary: "#1E293B",
   darkTertiary: "#334155",
 
-  // Neutral scale — enterprise
   neutral50: "#F8FAFC",
   neutral100: "#F1F5F9",
   neutral200: "#E2E8F0",
@@ -47,14 +43,12 @@ export const COLORS = {
   neutral900: "#0F172A",
   neutral950: "#020617",
 
-  // Semantic (WCAG AA)
   success: "#059669",
   warning: "#D97706",
   danger: "#DC2626",
   info: "#0284C7",
 
-  // Brand accents
-  pink: "#EE4B75",
+  pink: "#D93D65",
   purple: "#7C3AED",
   orange: "#D97706",
 
@@ -63,7 +57,7 @@ export const COLORS = {
 } as const;
 
 // ============================================================================
-// LEGACY MAPPING
+// LEGACY MAPPING (migrate to COLORS)
 // ============================================================================
 
 export const LEGACY_COLORS = {
@@ -84,8 +78,8 @@ export const UI_COLORS = {
 
   buttonPrimary: COLORS.primary,
   buttonPrimaryHover: COLORS.primaryDark,
-  buttonSecondary: COLORS.accent,
-  buttonSecondaryHover: COLORS.accentDark,
+  buttonSecondary: COLORS.teal,
+  buttonSecondaryHover: COLORS.tealDark,
 
   textPrimary: COLORS.neutral900,
   textSecondary: COLORS.neutral600,
@@ -109,39 +103,41 @@ export const UI_COLORS = {
 } as const;
 
 // ============================================================================
-// TAILWIND-COMPATIBLE
+// TAILWIND-COMPATIBLE (arbitrary values)
 // ============================================================================
 
 export const TW_COLORS = {
-  primary: "[#2563EB]",
-  primaryStrong: "[#1D4ED8]",
-  primaryDark: "[#1E40AF]",
-
-  accent: "[#EE4B75]",
+  primary: "[#0EA5E9]",
+  primaryStrong: "[#0284C7]",
+  primaryDark: "[#0369A1]",
+  teal: "[#14B8A6]",
+  tealDark: "[#0D9488]",
+  accent: "[#D93D65]",
   accentLight: "[#F472B6]",
-  accentDark: "[#DB2777]",
-
+  accentDark: "[#BE123C]",
   darkBase: "[#0F172A]",
   darkSecondary: "[#1E293B]",
   darkTertiary: "[#334155]",
-
   success: "[#059669]",
   warning: "[#D97706]",
   danger: "[#DC2626]",
-  pink: "[#EE4B75]",
+  pink: "[#D93D65]",
   purple: "[#7C3AED]",
   orange: "[#D97706]",
 } as const;
 
 // ============================================================================
-// GRADIENTS
+// SPACING (mirrors globals.css --space-*)
 // ============================================================================
 
-export const GRADIENTS = {
-  primaryToDark: `from-${TW_COLORS.primary} to-${TW_COLORS.darkBase}`,
-  primaryToAccent: `from-${TW_COLORS.primary} to-${TW_COLORS.accent}`,
-  heroGradient: `from-${TW_COLORS.primary} to-${TW_COLORS.primaryDark}`,
-  darkVertical: `from-${TW_COLORS.darkBase} via-${TW_COLORS.purple} to-${TW_COLORS.orange}`,
+export const SPACING = {
+  space1: "0.25rem",
+  space2: "0.5rem",
+  space3: "0.75rem",
+  space4: "1rem",
+  space6: "1.5rem",
+  space8: "2rem",
+  space12: "3rem",
 } as const;
 
 // ============================================================================

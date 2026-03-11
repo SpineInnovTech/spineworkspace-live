@@ -3,20 +3,14 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * IntegrateWise — Enterprise Design System
- * Logo-derived palette (Group 2.svg)
- *
- * Primary Blue: #4256AB  (logo connectors/nodes)
- * Deep Blue:    #4152A1  (logo spine path)
- * Accent Pink:  #EE4B75  (logo dot — CTAs)
- *
- * WCAG AA compliant | Refined neutrals
+ * IntegrateWise — Design tokens (single source of truth)
+ * Unified Blue–Teal palette. WCAG 2.1 AA. See docs/DESIGN_TOKENS.md
  */
 
 :root {
   --font-size: 14px;
 
-  /* Neutral scale — cool gray (enterprise standard) */
+  /* Neutral scale — cool gray (enterprise) */
   --neutral-50: #F8FAFC;
   --neutral-100: #F1F5F9;
   --neutral-200: #E2E8F0;
@@ -29,7 +23,7 @@
   --neutral-900: #0F172A;
   --neutral-950: #020617;
 
-  /* Surfaces — light mode */
+  /* Surfaces — light */
   --background: #FAFBFC;
   --foreground: #0F172A;
   --card: #FFFFFF;
@@ -37,11 +31,10 @@
   --popover: #FFFFFF;
   --popover-foreground: #0F172A;
 
-  /* Primary — logo blue */
-  --primary: #4256AB;
+  /* Primary — Sky (actions, CTAs, links) */
+  --primary: #0EA5E9;
   --primary-foreground: #FFFFFF;
 
-  /* Neutral surfaces */
   --secondary: #F1F5F9;
   --secondary-foreground: #0F172A;
   --muted: #F1F5F9;
@@ -49,7 +42,7 @@
   --accent: #E2E8F0;
   --accent-foreground: #0F172A;
 
-  /* Semantic — WCAG AA compliant */
+  /* Semantic — WCAG AA */
   --destructive: #DC2626;
   --destructive-foreground: #FFFFFF;
   --success: #059669;
@@ -64,44 +57,61 @@
   --input: transparent;
   --input-background: #F1F5F9;
   --switch-background: #94A3B8;
-  --ring: #4256AB;
+  --ring: #0EA5E9;
   --ring-offset: #FAFBFC;
 
   /* Typography */
   --font-weight-medium: 500;
   --font-weight-normal: 400;
 
-  /* Charts — logo-derived */
-  --chart-1: #4256AB;
-  --chart-2: #059669;
+  /* Charts — Blue–Teal family */
+  --chart-1: #0EA5E9;
+  --chart-2: #14B8A6;
   --chart-3: #D97706;
   --chart-4: #7C3AED;
-  --chart-5: #DB2777;
+  --chart-5: #D93D65;
   --radius: 0.375rem;
+
+  /* Spacing (design token scale) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
 
   /* Sidebar — light */
   --sidebar: #FFFFFF;
   --sidebar-foreground: #0F172A;
-  --sidebar-primary: #4256AB;
+  --sidebar-primary: #0EA5E9;
   --sidebar-primary-foreground: #FFFFFF;
   --sidebar-accent: #F1F5F9;
   --sidebar-accent-foreground: #0F172A;
   --sidebar-border: #E2E8F0;
-  --sidebar-ring: #2563EB;
+  --sidebar-ring: #0EA5E9;
 
-  /* IntegrateWise Brand (accent use) */
-  --iw-blue: #4256AB;
-  --iw-blue-deep: #3347A0;
-  --iw-blue-light: #5A6FC0;
-  --iw-blue-dark: #1E3A8A;
-  --iw-blue-50: #EFF6FF;
-  --iw-blue-100: #DBEAFE;
-  --iw-blue-600: #2563EB;
-  --iw-blue-800: #1E40AF;
-  --iw-blue-900: #1E3A8A;
+  /* Brand — Sky + Teal + Pink (CTAs only, WCAG) */
+  --iw-primary: #0EA5E9;
+  --iw-primary-dark: #0284C7;
+  --iw-primary-light: #38BDF8;
+  --iw-teal: #14B8A6;
+  --iw-teal-dark: #0D9488;
+  --iw-teal-light: #2DD4BF;
+  --iw-blue: #0EA5E9;
+  --iw-blue-deep: #0284C7;
+  --iw-blue-light: #38BDF8;
+  --iw-blue-dark: #0369A1;
+  --iw-blue-50: #F0F9FF;
+  --iw-blue-100: #E0F2FE;
+  --iw-blue-600: #0284C7;
+  --iw-blue-800: #0369A1;
+  --iw-blue-900: #0C4A6E;
 
-  --iw-pink: #EE4B75;
-  --iw-pink-dark: #DB2777;
+  --iw-pink: #D93D65;
+  --iw-pink-dark: #BE123C;
   --iw-pink-light: #FCE7F3;
 
   --iw-success: #059669;
@@ -126,9 +136,9 @@
   --popover: #1E293B;
   --popover-foreground: #F1F5F9;
 
-  /* Primary — lighter for dark bg */
-  --primary: #3B82F6;
-  --primary-foreground: #FFFFFF;
+  /* Primary — Sky 400 for dark bg */
+  --primary: #38BDF8;
+  --primary-foreground: #0C4A6E;
 
   --secondary: #1E293B;
   --secondary-foreground: #F1F5F9;
@@ -144,17 +154,17 @@
   --success-foreground: #FFFFFF;
   --warning: #F59E0B;
   --warning-foreground: #0F172A;
-  --info: #0EA5E9;
-  --info-foreground: #FFFFFF;
+  --info: #38BDF8;
+  --info-foreground: #0C4A6E;
 
   --border: #334155;
   --input: #1E293B;
   --input-background: #0F172A;
-  --ring: #3B82F6;
+  --ring: #38BDF8;
   --ring-offset: #0F172A;
 
-  --chart-1: #3B82F6;
-  --chart-2: #10B981;
+  --chart-1: #38BDF8;
+  --chart-2: #2DD4BF;
   --chart-3: #F59E0B;
   --chart-4: #A78BFA;
   --chart-5: #F472B6;
@@ -162,14 +172,16 @@
   /* Sidebar — dark */
   --sidebar: #0F172A;
   --sidebar-foreground: #F1F5F9;
-  --sidebar-primary: #3B82F6;
-  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-primary: #38BDF8;
+  --sidebar-primary-foreground: #0C4A6E;
   --sidebar-accent: #1E293B;
   --sidebar-accent-foreground: #F1F5F9;
   --sidebar-border: #334155;
-  --sidebar-ring: #3B82F6;
+  --sidebar-ring: #38BDF8;
 
-  --iw-blue: #60A5FA;
+  --iw-primary: #38BDF8;
+  --iw-teal: #2DD4BF;
+  --iw-blue: #38BDF8;
   --iw-pink: #F472B6;
   --iw-success: #34D399;
   --iw-warning: #FBBF24;
@@ -219,6 +231,10 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
+  --color-iw-primary: var(--iw-primary);
+  --color-iw-teal: var(--iw-teal);
+  --color-iw-teal-dark: var(--iw-teal-dark);
+  --color-iw-teal-light: var(--iw-teal-light);
   --color-iw-blue: var(--iw-blue);
   --color-iw-blue-deep: var(--iw-blue-deep);
   --color-iw-blue-light: var(--iw-blue-light);
@@ -228,11 +244,9 @@
   --color-iw-blue-600: var(--iw-blue-600);
   --color-iw-blue-800: var(--iw-blue-800);
   --color-iw-blue-900: var(--iw-blue-900);
-
   --color-iw-pink: var(--iw-pink);
   --color-iw-pink-dark: var(--iw-pink-dark);
   --color-iw-pink-light: var(--iw-pink-light);
-
   --color-iw-success: var(--iw-success);
   --color-iw-warning: var(--iw-warning);
   --color-iw-danger: var(--iw-danger);
@@ -240,6 +254,12 @@
   --color-iw-spine: var(--iw-spine);
   --color-iw-hub: var(--iw-hub);
   --color-iw-agent: var(--iw-agent);
+  --spacing-1: var(--space-1);
+  --spacing-2: var(--space-2);
+  --spacing-3: var(--space-3);
+  --spacing-4: var(--space-4);
+  --spacing-6: var(--space-6);
+  --spacing-8: var(--space-8);
 }
 
 @layer base {

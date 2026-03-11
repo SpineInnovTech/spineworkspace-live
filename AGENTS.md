@@ -37,7 +37,7 @@ See `CLAUDE.md` for architecture overview, codebase structure, and quick start c
 
 - **pnpm v9.0.0** monorepo with **Turborepo**. All workspace commands run from `/workspace`.
 - Primary apps: `apps/web` (main SPA, Vite 6 + React 18), `apps/landing` (marketing page, Vite 7 + React 19 + GSAP).
-- Backend services: Cloudflare Workers in `services/` (Hono framework). Require Doppler secrets for production; not needed for frontend-only dev.
+- Backend services: Cloudflare Workers in `services/` (Hono framework). Production secrets are in Cloudflare (Wrangler secrets, Pages env); deployment is Cloudflare connected to GitHub. Not needed for frontend-only dev.
 - Shared packages: `packages/types`, `packages/config`, `packages/supabase`, `packages/rbac` are required dependencies of `apps/web`.
 
 ### esbuild binary workaround
@@ -79,7 +79,7 @@ This is not needed for `apps/web` (uses esbuild 0.21.x via Vite 6 — works with
 
 ### Auth / Secrets
 
-The web app's authenticated routes (`/app`) require `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` environment variables. Without them, the marketing pages still work but login/signup will error. Secrets are managed via Doppler in production.
+The web app's authenticated routes (`/app`) require `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` environment variables. Without them, the marketing pages still work but login/signup will error. In production these are set in Cloudflare Pages (Dashboard → project → Environment variables).
 
 To configure locally, create `apps/web/.env.local` (gitignored):
 ```

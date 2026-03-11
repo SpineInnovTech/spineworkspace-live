@@ -800,6 +800,38 @@ app.get('/v1/twin/memories', async (c) => {
 });
 
 // ============================================================================
+// AI Insights — brainstorm_insights + session context (Entity 360 / L2 feed)
+// ============================================================================
+app.get('/v1/insights', async (c) => {
+    const tenantId = c.req.header('x-tenant-id');
+    if (!tenantId) return c.json({ error: 'x-tenant-id required' }, 400);
+
+    const limit = Math.min(parseInt(c.req.query('limit') || '50'), 100);
+    const insightType = c.req.query('insight_type');
+
+    try {
+        let queryStr = `tenant_id=eq.${tenantId}&order=created_at.desc&limit=${limit}`;
+        if (insightType) queryStr += `&insight_type=eq.${encodeURIComponent(insightType)}`;
+
+        const insights = await supabaseQuery(
+            c.env.SUPABASE_URL,
+            c.env.SUPABASE_SERVICE_KEY,
+            'brainstorm_insights',
+            queryStr
+        );
+
+        return c.json({
+            tenant_id: tenantId,
+            insights: insights || [],
+            total: insights?.length || 0,
+            generated_at: new Date().toISOString(),
+        });
+    } catch (err: any) {
+        return c.json({ error: (err as Error).message }, 500);
+    }
+});
+
+// ============================================================================
 // System Status
 // ============================================================================
 app.get('/v1/status', async (c) => {

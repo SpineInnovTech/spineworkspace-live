@@ -9,11 +9,52 @@
 // =============================================================================
 
 export type EntityType =
+  // ── Shared / Cross-Domain ──
   | 'client' | 'deal' | 'ticket' | 'subscription' | 'event'
+  | 'task' | 'insight' | 'engagement_log'
+  // ── Account Success / CSM ──
   | 'account_master' | 'people_team' | 'business_context' | 'strategic_objective'
   | 'capability' | 'value_stream' | 'api_portfolio' | 'account_metric'
   | 'initiative' | 'risk_register' | 'platform_health' | 'stakeholder_outcome'
-  | 'engagement_log' | 'success_plan' | 'task' | 'insight';
+  | 'success_plan'
+  // ── Sales / RevOps / SalesOps ──
+  | 'revenue_master' | 'pipeline_intelligence' | 'forecast' | 'quota'
+  | 'revenue_attribution' | 'billing_sync' | 'territory' | 'commission'
+  | 'revenue_metric' | 'churn_analysis' | 'competitor_intel' | 'rep_performance'
+  // ── Marketing ──
+  | 'campaign' | 'lead_attribution' | 'email_campaign' | 'social_campaign'
+  | 'content_asset' | 'landing_page' | 'form_submission' | 'website_analytics'
+  | 'seo_tracker' | 'ad_spend' | 'audience_segment' | 'funnel_stage'
+  | 'marketing_metric'
+  // ── Support ──
+  | 'sla_tracker' | 'knowledge_article' | 'csat_survey' | 'agent_performance'
+  | 'escalation' | 'queue' | 'bug_report' | 'feature_request' | 'resolution'
+  | 'support_metric' | 'customer_feedback'
+  // ── Finance ──
+  | 'invoice' | 'payment' | 'subscription_billing' | 'revenue_recognition'
+  | 'expense' | 'budget' | 'financial_forecast' | 'tax_record' | 'vendor_payment'
+  | 'accounts_receivable' | 'accounts_payable' | 'financial_metric' | 'audit_entry'
+  // ── Legal ──
+  | 'contract' | 'compliance_check' | 'legal_entity' | 'nda' | 'ip_asset'
+  | 'litigation' | 'regulatory_filing' | 'policy' | 'amendment'
+  | 'legal_approval' | 'legal_risk' | 'legal_metric'
+  // ── HR ──
+  | 'employee' | 'candidate' | 'job_posting' | 'interview' | 'onboarding'
+  | 'performance_review' | 'compensation' | 'leave' | 'training'
+  | 'team_structure' | 'engagement_survey' | 'headcount_plan' | 'hr_metric'
+  // ── Engineering ──
+  | 'eng_project' | 'sprint' | 'issue' | 'pull_request' | 'deployment'
+  | 'incident' | 'service_health' | 'architecture_decision' | 'tech_debt'
+  | 'code_review' | 'release' | 'ci_cd_pipeline' | 'infrastructure'
+  | 'engineering_metric'
+  // ── Personal ──
+  | 'personal_dashboard' | 'personal_task' | 'calendar_event' | 'note'
+  | 'personal_goal' | 'habit' | 'bookmark' | 'journal_entry'
+  | 'personal_contact' | 'personal_project' | 'time_log' | 'personal_metric'
+  // ── BizOps / Console ──
+  | 'organization' | 'department' | 'integration' | 'workflow' | 'rbac_policy'
+  | 'user_activity' | 'notification' | 'approval_item' | 'platform_usage'
+  | 'bizops_metric' | 'system_health_entry';
 
 // =============================================================================
 // NORMALIZATION REQUEST/RESPONSE

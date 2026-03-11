@@ -1,8 +1,8 @@
 /**
  * ModuleRenderer — renders real data content for each hanging-garden module.
  *
- * Each dataKey maps to a mini-view that pulls from the mock Spine data.
- * All colors come from CSS variables / design tokens — no hard-coded hex.
+ * When API is configured, data comes from workspace.dashboard(domain) (Spine).
+ * Otherwise uses mock from getModuleData. All colors from CSS variables / design tokens.
  */
 
 import React from "react";
@@ -12,6 +12,7 @@ import {
   TrendingUp, TrendingDown,
 } from "lucide-react";
 import { getModuleData } from "./module-data";
+import { useModuleData } from "@/lib/use-module-data";
 import type {
   TaskItem, ActivityItem, NoteItem, CalendarEvent, DealItem,
   PipelineStage, QuotaItem, ForecastData, AccountHealthItem,
@@ -21,6 +22,8 @@ import type {
 
 interface ModuleRendererProps {
   dataKey: string;
+  /** When provided, real data is fetched from workspace.dashboard(domain) when API is set */
+  domain?: string;
 }
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
@@ -46,8 +49,8 @@ function ProgressBar({ value, max, className = "" }: { value: number; max: numbe
 
 // ─── Task Tracker ────────────────────────────────────────────────────────────
 
-function TaskTrackerView() {
-  const tasks = getModuleData("tasks") as TaskItem[];
+function TaskTrackerView({ data }: { data?: TaskItem[] | null }) {
+  const tasks = (data ?? getModuleData("tasks")) as TaskItem[];
   const statusColors: Record<string, string> = {
     "todo": "bg-slate-400",
     "in-progress": "bg-sky-500",
@@ -80,8 +83,8 @@ function TaskTrackerView() {
 
 // ─── Activity Feed ───────────────────────────────────────────────────────────
 
-function ActivityFeedView() {
-  const items = getModuleData("activity") as ActivityItem[];
+function ActivityFeedView({ data }: { data?: ActivityItem[] | null }) {
+  const items = (data ?? getModuleData("activity")) as ActivityItem[];
   const typeIcons: Record<string, React.ReactNode> = {
     email: <Mail className="w-3 h-3" />,
     call: <Phone className="w-3 h-3" />,
@@ -116,8 +119,8 @@ function ActivityFeedView() {
 
 // ─── Quick Notes ─────────────────────────────────────────────────────────────
 
-function QuickNotesView() {
-  const notes = getModuleData("notes") as NoteItem[];
+function QuickNotesView({ data }: { data?: NoteItem[] | null }) {
+  const notes = (data ?? getModuleData("notes")) as NoteItem[];
   return (
     <div className="space-y-3">
       {notes.map(n => (
@@ -135,8 +138,8 @@ function QuickNotesView() {
 
 // ─── Calendar At-a-Glance ────────────────────────────────────────────────────
 
-function CalendarGlanceView() {
-  const events = getModuleData("calendar") as CalendarEvent[];
+function CalendarGlanceView({ data }: { data?: CalendarEvent[] | null }) {
+  const events = (data ?? getModuleData("calendar")) as CalendarEvent[];
   const typeColors: Record<string, string> = {
     meeting: "border-l-sky-500",
     call: "border-l-amber-500",
@@ -162,8 +165,8 @@ function CalendarGlanceView() {
 
 // ─── Revenue Overview ────────────────────────────────────────────────────────
 
-function RevenueOverviewView() {
-  const data = getModuleData("revenue") as RevenueData[];
+function RevenueOverviewView({ data: revenueData }: { data?: RevenueData[] | null }) {
+  const data = (revenueData ?? getModuleData("revenue")) as RevenueData[];
   const latest = data[data.length - 1];
   const prev = data[data.length - 2];
   const maxArr = Math.max(...data.map(d => d.arr));
@@ -206,8 +209,8 @@ function RevenueOverviewView() {
 
 // ─── Recent Deals ────────────────────────────────────────────────────────────
 
-function RecentDealsView() {
-  const deals = getModuleData("deals") as DealItem[];
+function RecentDealsView({ data }: { data?: DealItem[] | null }) {
+  const deals = (data ?? getModuleData("deals")) as DealItem[];
   const stageColors: Record<string, string> = {
     Prospect: "bg-slate-500",
     Qualify: "bg-amber-500",
@@ -236,8 +239,8 @@ function RecentDealsView() {
 
 // ─── Pipeline Snapshot ───────────────────────────────────────────────────────
 
-function PipelineSnapshotView() {
-  const stages = getModuleData("pipeline") as PipelineStage[];
+function PipelineSnapshotView({ data }: { data?: PipelineStage[] | null }) {
+  const stages = (data ?? getModuleData("pipeline")) as PipelineStage[];
   const total = stages.reduce((s, st) => s + st.value, 0);
 
   return (
@@ -261,8 +264,8 @@ function PipelineSnapshotView() {
 
 // ─── Quota Tracker ───────────────────────────────────────────────────────────
 
-function QuotaTrackerView() {
-  const quotas = getModuleData("quotas") as QuotaItem[];
+function QuotaTrackerView({ data }: { data?: QuotaItem[] | null }) {
+  const quotas = (data ?? getModuleData("quotas")) as QuotaItem[];
 
   return (
     <div className="space-y-3">
@@ -289,8 +292,8 @@ function QuotaTrackerView() {
 
 // ─── Forecast Summary ────────────────────────────────────────────────────────
 
-function ForecastSummaryView() {
-  const f = getModuleData("forecast") as ForecastData;
+function ForecastSummaryView({ data }: { data?: ForecastData | null }) {
+  const f = (data ?? getModuleData("forecast")) as ForecastData;
 
   return (
     <div className="space-y-3">
@@ -329,8 +332,8 @@ function ForecastSummaryView() {
 
 // ─── Account Health ──────────────────────────────────────────────────────────
 
-function AccountHealthView() {
-  const accounts = getModuleData("accountHealth") as AccountHealthItem[];
+function AccountHealthView({ data }: { data?: AccountHealthItem[] | null }) {
+  const accounts = (data ?? getModuleData("accountHealth")) as AccountHealthItem[];
   const riskColors: Record<string, string> = {
     low: "text-emerald-400",
     medium: "text-amber-400",
@@ -365,8 +368,8 @@ function AccountHealthView() {
 
 // ─── Renewal Radar ───────────────────────────────────────────────────────────
 
-function RenewalRadarView() {
-  const renewals = getModuleData("renewals") as RenewalItem[];
+function RenewalRadarView({ data }: { data?: RenewalItem[] | null }) {
+  const renewals = (data ?? getModuleData("renewals")) as RenewalItem[];
   const riskColors: Record<string, string> = {
     low: "bg-emerald-500",
     medium: "bg-amber-500",
@@ -391,8 +394,8 @@ function RenewalRadarView() {
 
 // ─── Ticket Queue ────────────────────────────────────────────────────────────
 
-function TicketQueueView() {
-  const tickets = getModuleData("tickets") as TicketItem[];
+function TicketQueueView({ data }: { data?: TicketItem[] | null }) {
+  const tickets = (data ?? getModuleData("tickets")) as TicketItem[];
   const priorityColors: Record<string, string> = {
     P1: "bg-red-500",
     P2: "bg-amber-500",
@@ -420,8 +423,8 @@ function TicketQueueView() {
 
 // ─── Campaign Performance ────────────────────────────────────────────────────
 
-function CampaignPerformanceView() {
-  const campaigns = getModuleData("campaigns") as CampaignItem[];
+function CampaignPerformanceView({ data }: { data?: CampaignItem[] | null }) {
+  const campaigns = (data ?? getModuleData("campaigns")) as CampaignItem[];
   const statusColors: Record<string, string> = {
     active: "bg-emerald-500",
     completed: "bg-sky-500",
@@ -455,8 +458,8 @@ function CampaignPerformanceView() {
 
 // ─── Lead Funnel ─────────────────────────────────────────────────────────────
 
-function LeadFunnelView() {
-  const leads = getModuleData("leads") as LeadItem[];
+function LeadFunnelView({ data }: { data?: LeadItem[] | null }) {
+  const leads = (data ?? getModuleData("leads")) as LeadItem[];
   const statusLabels: Record<string, string> = {
     new: "New",
     contacted: "Contacted",
@@ -486,8 +489,8 @@ function LeadFunnelView() {
 
 // ─── Integration Status ──────────────────────────────────────────────────────
 
-function IntegrationStatusView() {
-  const integrations = getModuleData("integrations") as IntegrationItem[];
+function IntegrationStatusView({ data }: { data?: IntegrationItem[] | null }) {
+  const integrations = (data ?? getModuleData("integrations")) as IntegrationItem[];
   const statusIcons: Record<string, React.ReactNode> = {
     healthy: <CheckCircle className="w-3.5 h-3.5 text-emerald-400" />,
     warning: <AlertTriangle className="w-3.5 h-3.5 text-amber-400" />,
@@ -513,8 +516,8 @@ function IntegrationStatusView() {
 
 // ─── KPI Scorecard ───────────────────────────────────────────────────────────
 
-function KPIScorecardView() {
-  const kpis = getModuleData("kpis") as KPIItem[];
+function KPIScorecardView({ data }: { data?: KPIItem[] | null }) {
+  const kpis = (data ?? getModuleData("kpis")) as KPIItem[];
   const statusColors: Record<string, string> = {
     "on-track": "text-emerald-400",
     "at-risk": "text-amber-400",
@@ -546,8 +549,8 @@ function KPIScorecardView() {
 
 // ─── Team Overview ───────────────────────────────────────────────────────────
 
-function TeamOverviewView() {
-  const members = getModuleData("team") as TeamMember[];
+function TeamOverviewView({ data }: { data?: TeamMember[] | null }) {
+  const members = (data ?? getModuleData("team")) as TeamMember[];
   const statusColors: Record<string, string> = {
     active: "bg-emerald-500",
     away: "bg-amber-500",
@@ -581,8 +584,8 @@ function TeamOverviewView() {
 
 // ─── Approval Queue ──────────────────────────────────────────────────────────
 
-function ApprovalQueueView() {
-  const approvals = getModuleData("approvals") as ApprovalItem[];
+function ApprovalQueueView({ data }: { data?: ApprovalItem[] | null }) {
+  const approvals = (data ?? getModuleData("approvals")) as ApprovalItem[];
   const statusColors: Record<string, string> = {
     pending: "bg-amber-500/15 text-amber-400",
     approved: "bg-emerald-500/15 text-emerald-400",
@@ -635,7 +638,18 @@ const RENDERERS: Record<string, React.FC> = {
   approvals: ApprovalQueueView,
 };
 
-export function ModuleRenderer({ dataKey }: ModuleRendererProps) {
+function ModuleSkeleton() {
+  return (
+    <div className="animate-pulse space-y-2 p-2">
+      <div className="h-3 w-3/4 rounded bg-muted" />
+      <div className="h-3 w-2/3 rounded bg-muted" />
+      <div className="h-3 w-4/5 rounded bg-muted" />
+    </div>
+  );
+}
+
+export function ModuleRenderer({ dataKey, domain }: ModuleRendererProps) {
+  const { data, loading, error, isReal } = useModuleData(dataKey, domain);
   const Renderer = RENDERERS[dataKey];
   if (!Renderer) {
     return (
@@ -644,5 +658,15 @@ export function ModuleRenderer({ dataKey }: ModuleRendererProps) {
       </div>
     );
   }
-  return <Renderer />;
+  if (loading) return <ModuleSkeleton />;
+  return (
+    <>
+      {error && (
+        <p className="text-destructive text-[10px] px-1 pb-0.5" title={error}>
+          Using demo data
+        </p>
+      )}
+      <Renderer data={data} />
+    </>
+  );
 }

@@ -80,6 +80,8 @@ High-level system walkthrough for understanding how all pieces fit together.
 ## 🚢 Operations & Deployment
 
 ### Deployment
+- **[DEPLOYMENT_BEST_PRACTICES.md](./DEPLOYMENT_BEST_PRACTICES.md)** - Production deployment (Cloudflare connected to GitHub, secrets in Cloudflare, health checks, rollback)
+- **[CLOUDFLARE_SECURITY_DR_BACKUP.md](./CLOUDFLARE_SECURITY_DR_BACKUP.md)** - Cloudflare security hardening, disaster recovery (RTO/RPO, backup/restore), secondary/backup domain and failover
 - **[DEPLOYMENT.md](./DEPLOYMENT.md)** - General deployment guide
 - **[DEPLOYMENT_BITBUCKET_PIPELINES.md](./DEPLOYMENT_BITBUCKET_PIPELINES.md)** - CI/CD via Bitbucket Pipelines
 - **[DEPLOYMENT_PACKAGING.md](./DEPLOYMENT_PACKAGING.md)** - Detailed packaging and deployment procedures
@@ -117,6 +119,7 @@ The Adaptive Spine is the truth layer. See the **[spine/](./spine/)** folder for
 ## 💎 Best Practices & Standards
 
 - **[BEST_PRACTICES_IMPLEMENTATION.md](./BEST_PRACTICES_IMPLEMENTATION.md)** - Coding standards, security guardrails, and development best practices
+- **[CLOUDFLARE_SECURITY_DR_BACKUP.md](./CLOUDFLARE_SECURITY_DR_BACKUP.md)** - Cloudflare security hardening, DR, and backup domain
 
 ---
 

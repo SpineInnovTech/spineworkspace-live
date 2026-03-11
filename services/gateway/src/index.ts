@@ -75,7 +75,8 @@ const ROUTES: [string, RouteTarget][] = [
   ['/api/v1/brainstorm', 'INTELLIGENCE'],
   ['/api/v1/knowledge', 'KNOWLEDGE'],
   ['/api/v1/workspace', 'BFF'],
-  ['/api/v1/cognitive/twin', 'KNOWLEDGE'],
+  ['/api/v1/cognitive/twin', 'INTELLIGENCE'],
+  ['/api/v1/cognitive/insights', 'INTELLIGENCE'],
   ['/api/v1/cognitive/audit', 'BFF'],
   ['/api/v1/cognitive/agents', 'INTELLIGENCE'],
   ['/api/v1/l2', 'L2'],
@@ -153,6 +154,12 @@ function routeIntelligenceRequest(request: Request, env: Env): Promise<Response>
     rewrittenPath = rewrittenPath.replace('/api/v1/intelligence/accelerator/', '/v1/accelerator/');
   }
 
+  // /api/v1/cognitive/twin/* -> digital twin (proactive + memories) on think/cognitive-brain
+  if (rewrittenPath.startsWith('/api/v1/cognitive/twin')) {
+    rewrittenPath = rewrittenPath.replace('/api/v1/cognitive/twin', '/v1/twin');
+  } else if (rewrittenPath === '/api/v1/cognitive/insights' || rewrittenPath.startsWith('/api/v1/cognitive/insights/')) {
+    rewrittenPath = rewrittenPath.replace('/api/v1/cognitive/insights', '/v1/insights');
+  }
   // /api/v1/cognitive/* -> consolidated intelligence routes
   if (rewrittenPath === '/api/v1/cognitive/signals') {
     rewrittenPath = '/v1/signals';
@@ -392,7 +399,7 @@ export default {
         headers: {
           'Access-Control-Allow-Origin': corsOrigin,
           'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
-          'Access-Control-Allow-Headers': 'Authorization, Content-Type, x-tenant-id, x-idempotency-key, x-view-context, x-approval-token',
+          'Access-Control-Allow-Headers': 'Authorization, Content-Type, x-tenant-id, x-idempotency-key, x-correlation-id, x-view-context, x-approval-token',
           'Access-Control-Max-Age': '86400',
         }
       });

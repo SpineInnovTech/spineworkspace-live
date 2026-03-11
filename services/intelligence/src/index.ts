@@ -82,7 +82,7 @@ export default {
     if (url.pathname.startsWith('/v1/cognitive') || url.pathname === '/v1/brainstorm' ||
         url.pathname.startsWith('/v1/decisions') || url.pathname.startsWith('/v1/trust') ||
         url.pathname.startsWith('/v1/simulation') || url.pathname.startsWith('/v1/drift') ||
-        url.pathname.startsWith('/v1/twin')) {
+        url.pathname.startsWith('/v1/twin') || url.pathname === '/v1/insights' || url.pathname.startsWith('/v1/insights/')) {
       const cogEnv = {
         ...env,
         DB: env.D1,

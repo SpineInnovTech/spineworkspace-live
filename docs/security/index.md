@@ -2,6 +2,8 @@
 
 Security whitepaper summary, authentication, authorization, tenancy model, and audit logging.
 
+**Infrastructure security & DR:** For Cloudflare security hardening (WAF, DDoS, SSL/TLS, headers, rate limiting), disaster recovery (RTO/RPO, backup/restore), and secondary/backup domain and failover, see **[CLOUDFLARE_SECURITY_DR_BACKUP.md](../CLOUDFLARE_SECURITY_DR_BACKUP.md)**.
+
 ## Overview
 
 IntegrateWise OS is built with security-first principles, implementing industry-standard controls for authentication, authorization, data isolation, encryption, and audit logging.

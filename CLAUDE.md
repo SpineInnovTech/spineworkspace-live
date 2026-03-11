@@ -7,7 +7,7 @@
 
 This is the **IntegrateWise OS** unified monorepo — the world's first Universal Cognitive Operating System. All directories have been consolidated into a single structure.
 
-**Infrastructure (LOCKED):** Supabase (Auth + PostgreSQL + pgVector) | Cloudflare (Workers + Pages + Queues + D1 + R2) | Doppler (189+ secrets)
+**Infrastructure (LOCKED):** Supabase (Auth + PostgreSQL + pgVector) | Cloudflare (Workers + Pages + Queues + D1 + R2). **Deployment:** Cloudflare directly connected to GitHub; secrets in Cloudflare (Pages env, Wrangler secrets). Doppler optional for local dev.
 
 **Data split:** Supabase is the **actual DB** (source of truth): auth, profiles, spine schema/observations, actions, audit_log, decision_memory, extraction_feedback, connector tokens. Cloudflare is the **ops DB** (operational/edge): D1 for analytics (conversion_events, funnel_sessions, etc.), KV for rate limits/session state, R2 for raw files, Queues for pipelines.
 
@@ -93,10 +93,9 @@ integratewise/
 - `services/gateway/wrangler.toml` — Service bindings to all Workers
 
 ### Infrastructure
-- `doppler.yaml` — All environment configs
-- `scripts/sync-doppler-to-workers.sh` — Secret sync
-- **Frontend deploy:** Cloudflare Pages connected to GitHub (direct Git integration, not GitHub Actions)
-- `.github/workflows/` — Optional (Workers, CI); frontend deploys via Cloudflare
+- **Deploy:** Cloudflare connected to GitHub — push to main triggers Pages (and Workers Builds where configured); no GitHub Actions or Doppler for pipeline
+- **Secrets:** Cloudflare (Pages environment variables, Wrangler secrets); optional: `doppler.yaml` and scripts for local dev
+- `.github/workflows/` — Optional (CI only); frontend/workers deploy via Cloudflare
 
 ### Docs
 - `docs/PRODUCT_HAPPY_PATH.md` — RevOps flow: signup → onboarding → L2 → approvals → audit
@@ -154,8 +153,8 @@ doppler run --config dev_web -- pnpm --filter @integratewise/web dev
 pnpm build
 
 # Deploy frontend — push to main; Cloudflare Pages (connected to GitHub) auto-builds and deploys
-# Deploy Gateway Worker
-doppler run --config prd_gateway -- wrangler deploy -c services/gateway/wrangler.toml
+# Deploy Gateway Worker (when not using Workers Builds): set secrets in Cloudflare then:
+wrangler deploy -c services/gateway/wrangler.toml
 ```
 
 ---
