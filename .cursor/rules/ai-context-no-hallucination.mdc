@@ -24,7 +24,7 @@ alwaysApply: false
 
 - **MCP:** Tools (query_context, create_task, analyze_with_python, etc.) must call **Spine-backed services** (Gateway/BFF) or Python API with **Spine-derived input only**. MCP is an AI-facing gateway; Spine remains SSOT for domain data.
 - **Python Intelligence:** Normalizer already calls `PYTHON_INTELLIGENCE_URL/analyze` with Spine-shaped payload (signal_id, spine_id, entity_snapshot, recent_context, recent_knowledge). All execution stays behind Govern/HITL/Act. When adding or changing Python endpoints, accept only Spine-shaped or aggregated data; do not make Python a source of truth.
-- **Dev portal:** `apps/dev-portal` holds Glowing Pancake–style AI context, MCP tool definitions, and Python Intelligence code; can be deployed alongside or separate from the main app. Keep grounding content in sync with repo root `public/` when both are used for integratewise.ai.
+- **Ops portal (optional):** `apps/dev-portal` holds the optional Ops Portal UI, MCP tool definitions, and Python Intelligence code. Not required for current phase. Main product grounding is repo root `public/`. When using the portal, keep its AI context in sync with root `public/` if both serve integratewise.ai.
 
 ## Checklist when changing AI context or integration
 

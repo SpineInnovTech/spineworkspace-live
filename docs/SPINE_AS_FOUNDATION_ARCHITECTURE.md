@@ -141,6 +141,7 @@ Depth Matrix and Spine schema per tenant define what is unlocked per domain; wor
 | **Entity 360 → THINK → GOVERN → HITL → ACT → ADJUST → repeat** | [Where Things Connect: Entity 360 → Think → Govern → HITL → …](#where-things-connect-entity-360--think--govern--hitl--signals--evidence--adjust--repeat) — loop and evidence wiring |
 | **Happy paths (frontend + backend + Spine)** | [FULL_REPO_WIRING_HAPPY_PATHS.md](FULL_REPO_WIRING_HAPPY_PATHS.md) |
 | **Wiring verification (code vs doc)** | [WIRING_CHECK_SUMMARY.md](WIRING_CHECK_SUMMARY.md) — Gateway, BFF, frontend, Loader, Normalizer checked against this doc |
+| **Landing → every step (one diagram)** | [SPINE_END_TO_END_FLOW_DIAGRAM.md](SPINE_END_TO_END_FLOW_DIAGRAM.md) — single flow from landing through L0/L1/L2/L3, connectors, pipeline, Spine, cognitive loop, Flow B/C, analytics, stream; all features, Spine-based. |
 
 **Rule:** If it’s not in the Spine, it’s not wired. Every connection above is either **from** the Spine schema (Loader, Normalizer, Connectors) or **to** the Spine (Context, AI, L2, backend, loop).
 
@@ -1294,7 +1295,7 @@ All deployments and implementations follow **Hard Rules** (`.cursor/rules/hard-r
 | **`public/NO_HALLUCINATION_LIBRARY.md`** | **No-Hallucination Library:** canonical grounding assets (llm.txt, context.json, .well-known/ai-context.json); how AI uses them so answers are from source of truth only. |
 | **`docs/INTEGRATING_AI_CONTEXT_AND_PYTHON_WITH_SPINE.md`** | How AI context (Library), MCP server, and Python Intelligence API are used **with the Spine**: serving, wiring, Normalizer → Python /analyze, and rule (Spine = SSOT for data; Library = meta; MCP/Python = tools). |
 | **`.cursor/rules/event-queue-dlq.mdc`** | Cursor rule: event-driven and queue best practices (message shape, DLQ, retries, logging) when editing pipeline, connector-sync, normalizer, or queue consumers. |
-| **`.cursor/rules/ai-context-no-hallucination.mdc`** | Cursor rule: No-Hallucination Library and AI context (grounding files, MCP, Python with Spine) when editing public/ or dev-portal AI/MCP/Python. |
+| **`.cursor/rules/ai-context-no-hallucination.mdc`** | Cursor rule: No-Hallucination Library and AI context (grounding files, MCP, Python with Spine) when editing public/ or ops portal (apps/dev-portal) AI/MCP/Python. |
 
 ### Implemented Guardrails — Where They Are Wired
 

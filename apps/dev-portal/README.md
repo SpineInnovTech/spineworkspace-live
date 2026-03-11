@@ -1,6 +1,6 @@
-# IntegrateWise OS — Dev Command Center (Glowing Pancake)
+# IntegrateWise OS — Ops Portal (optional)
 
-Internal development portal for the IntegrateWise OS / Glowing Pancake AI-Powered Knowledge Workspace. This app lives in the **integratewise-live** monorepo as `apps/dev-portal`. See **docs/DEV_PORTAL_AND_GLOWING_PANCAKE.md** for how it relates to the Glowing Pancake repo and how to sync content.
+Internal **Ops Portal** for architecture visibility, MCP/Python wiring, and (future) queue/DLQ/approval views. This app lives in **integratewise-live** as `apps/dev-portal`. **Not required** for the current phase — the main product is apps/web + Gateway + Spine + backend. Deploy when you want an ops dashboard. See **docs/DEV_PORTAL_AND_GLOWING_PANCAKE.md**.
 
 **Stack:** Next.js 14 · shadcn/ui · Tailwind CSS · Framer Motion · Cloudflare Pages
 

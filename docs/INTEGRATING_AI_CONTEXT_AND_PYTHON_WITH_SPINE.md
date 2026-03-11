@@ -14,14 +14,14 @@
 
 **Serving:** Deploy `public/` so these URLs work:  
 `https://integratewise.ai/llm.txt`, `https://integratewise.ai/context.json`, `https://integratewise.ai/.well-known/ai-context.json`.  
-The main app (e.g. Cloudflare Pages for integratewise.ai) or a dedicated dev-portal build can serve them; ensure the same origin or CORS if MCP/AI fetches from a different subdomain.
+The main app (e.g. Cloudflare Pages for integratewise.ai) serves them. The optional Ops Portal (apps/dev-portal) can also serve its own copy; production grounding should be the main app’s public/.
 
 ---
 
 ## 2. MCP server
 
 **What:** Model Context Protocol server exposing tools (query_context, create_task, trigger_workflow, analyze_with_python, etc.).  
-**Where:** n8n at `n8n.integratewise.online/mcp` (see `public/.well-known/ai-context.json`); tool definitions in `apps/dev-portal/mcp-server/`, wiring in `apps/dev-portal/MCP_WIRING.md`.
+**Where:** n8n at `n8n.integratewise.online/mcp` (see `public/.well-known/ai-context.json`); tool definitions in `apps/dev-portal/mcp-server/` (Ops Portal repo area), wiring in `apps/dev-portal/MCP_WIRING.md`.
 
 **With Spine:**
 - **query_context** can return data derived from Spine (e.g. BFF/workspace APIs) if n8n workflows call Gateway/BFF with JWT and x-tenant-id.
@@ -36,7 +36,7 @@ The main app (e.g. Cloudflare Pages for integratewise.ai) or a dedicated dev-por
 ## 3. Python Intelligence API
 
 **What:** FastAPI service with agents (ChurnShield, SuccessPilot, DataSentinel, ArchitectIQ) and a **Spine-compatible** `/analyze` endpoint consumed by the pipeline.  
-**Where:** Code in `apps/dev-portal/python-intelligence/`; deploy to Fly.io/Vercel/Cloudflare and set `PYTHON_INTELLIGENCE_URL` in the Normalizer (Pipeline) Worker.
+**Where:** Code in `apps/dev-portal/python-intelligence/` (Ops Portal repo area); deploy to Fly.io/Vercel/Cloudflare and set `PYTHON_INTELLIGENCE_URL` in the Normalizer (Pipeline) Worker. The Ops Portal UI is optional; the Python service is what the pipeline calls.
 
 **With Spine (already wired):**
 - **Pipeline → Python:** After sectorize (stage 8), the **Normalizer** calls `POST ${PYTHON_INTELLIGENCE_URL}/analyze` with a Spine-shaped payload: `signal_id`, `spine_id`, `workspace_id`, `domain_schema`, `hydration_bucket`, `entity_snapshot`, `recent_context`, `recent_knowledge`.  
@@ -72,5 +72,5 @@ Connector → Pipeline → Normalizer → sectorize
 
 - **No-Hallucination Library:** `public/NO_HALLUCINATION_LIBRARY.md`
 - **Spine architecture:** `docs/SPINE_AS_FOUNDATION_ARCHITECTURE.md`
-- **MCP wiring (dev-portal):** `apps/dev-portal/MCP_WIRING.md`
-- **Python API (dev-portal):** `apps/dev-portal/python-intelligence/README.md`
+- **MCP wiring:** `apps/dev-portal/MCP_WIRING.md`
+- **Python API:** `apps/dev-portal/python-intelligence/README.md`

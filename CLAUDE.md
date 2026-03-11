@@ -21,7 +21,7 @@ This is the **IntegrateWise OS** unified monorepo — the world's first Universa
 integratewise/
 ├── apps/
 │   ├── web/                 # Vite + React 18 SPA (THE frontend)
-│   ├── dev-portal/          # Dev Command Center (Glowing Pancake); Next.js 14, AI context; see docs/DEV_PORTAL_AND_GLOWING_PANCAKE.md
+│   ├── dev-portal/          # Ops Portal (optional) — internal ops dashboard; MCP/Python code; see docs/DEV_PORTAL_AND_GLOWING_PANCAKE.md
 │   │   ├── src/
 │   │   │   ├── components/  # UI components
 │   │   │   │   ├── auth/          # Supabase PKCE auth (Google SSO, GitHub SSO)
