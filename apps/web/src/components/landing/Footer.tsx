@@ -1,5 +1,6 @@
 import React from "react";
 import { Layers } from "lucide-react";
+import { LogoWithText } from "./logo";
 
 interface FooterProps {
   onNavigate?: (page: string) => void;
@@ -48,17 +49,9 @@ export function Footer({ onNavigate }: FooterProps) {
           <div className="col-span-2 md:col-span-1">
             <button
               onClick={() => onNavigate && navigate("home")}
-              className="flex items-center gap-2 mb-5"
+              className="flex items-center mb-5"
             >
-              <div className="w-7 h-7 bg-primary rounded-[8px] flex items-center justify-center">
-                <Layers className="w-4 h-4 text-white" />
-              </div>
-              <span
-                className="text-foreground tracking-[-0.02em]"
-                style={{ fontSize: "1rem", fontWeight: 600 }}
-              >
-                IntegrateWise
-              </span>
+              <LogoWithText markSize={32} textSize="text-base" />
             </button>
             <p
               className="text-muted-foreground max-w-[200px]"

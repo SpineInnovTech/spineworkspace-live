@@ -31,9 +31,10 @@ const navItems: NavItem[] = [
 
 interface RevOpsShellProps {
   onSwitchDomain: () => void;
+  onOpenIntelligence?: () => void;
 }
 
-export function RevOpsShell({ onSwitchDomain }: RevOpsShellProps) {
+export function RevOpsShell({ onSwitchDomain, onOpenIntelligence }: RevOpsShellProps) {
   const [activeView, setActiveView] = useState("dashboard");
   const [collapsed, setCollapsed] = useState(false);
   const spine = useSpine();
@@ -98,6 +99,21 @@ export function RevOpsShell({ onSwitchDomain }: RevOpsShellProps) {
         </div>
         <main className="flex-1 overflow-hidden bg-background">{renderView()}</main>
       </div>
+
+      {/* Intelligence Floating Trigger */}
+      {onOpenIntelligence && (
+        <button
+          onClick={onOpenIntelligence}
+          className="fixed bottom-5 right-5 z-30 w-11 h-11 rounded-full shadow-lg flex items-center justify-center transition-all hover:scale-110 active:scale-95 bg-primary text-primary-foreground"
+          style={{
+            background: "linear-gradient(135deg, #06B6D4, #3B82F6)",
+            boxShadow: "0 4px 20px rgba(6, 182, 212, 0.3)",
+          }}
+          title="Open Intelligence Drawer"
+        >
+          <Sparkles className="w-5 h-5 text-white" />
+        </button>
+      )}
     </div>
   );
 }

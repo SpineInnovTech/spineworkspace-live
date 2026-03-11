@@ -68,12 +68,16 @@ const navItems: NavItem[] = [
 
 interface AccountSuccessShellProps {
   onSwitchDomain: () => void;
+  onOpenIntelligence?: () => void;
 }
 
-export function AccountSuccessShell({ onSwitchDomain }: AccountSuccessShellProps) {
+export function AccountSuccessShell({ onSwitchDomain, onOpenIntelligence }: AccountSuccessShellProps) {
   const [activeView, setActiveView] = useState("dashboard");
   const [collapsed, setCollapsed] = useState(false);
-  const [intelligenceOpen, setIntelligenceOpen] = useState(false);
+  const [internalIntelligenceOpen, setInternalIntelligenceOpen] = useState(false);
+  
+  const setIntelligenceOpen = onOpenIntelligence || setInternalIntelligenceOpen;
+  const intelligenceOpen = onOpenIntelligence ? false : internalIntelligenceOpen; // If external, internal is always closed or ignored
   const [commandOpen, setCommandOpen] = useState(false);
   const spine = useSpine();
 
@@ -204,11 +208,13 @@ export function AccountSuccessShell({ onSwitchDomain }: AccountSuccessShellProps
         </main>
       </div>
 
-      {/* L2 Intelligence Overlay — cognitive layer, never inline */}
-      <IntelligenceOverlay
-        isOpen={intelligenceOpen}
-        onClose={() => setIntelligenceOpen(false)}
-      />
+      {/* L2 Intelligence Overlay — only if NOT external trigger */}
+      {!onOpenIntelligence && (
+        <IntelligenceOverlay
+          isOpen={internalIntelligenceOpen}
+          onClose={() => setInternalIntelligenceOpen(false)}
+        />
+      )}
 
       {/* Floating L2 trigger (Sparkle FAB) */}
       <button

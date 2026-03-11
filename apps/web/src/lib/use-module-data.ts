@@ -68,10 +68,12 @@ function mapEntityToTicket(e: any): TicketItem {
   const d = e?.data || e?.fields || e;
   return {
     id: e?.id ?? d?.id ?? "",
-    subject: d?.subject ?? d?.title ?? "",
-    status: d?.status ?? "open",
-    priority: (d?.priority ?? "medium") as "low" | "medium" | "high" | "urgent",
-    createdAt: d?.created_at ?? d?.created ?? "",
+    title: d?.title ?? d?.subject ?? "Untitled Ticket",
+    status: (d?.status ?? "open") as any,
+    priority: (d?.priority?.toString().startsWith("P") ? d.priority : "P3") as "P1" | "P2" | "P3" | "P4",
+    account: d?.account ?? d?.account_name ?? "",
+    slaRemaining: d?.sla_remaining ?? "24h",
+    assignee: d?.assignee ?? d?.owner ?? "Unassigned",
   };
 }
 

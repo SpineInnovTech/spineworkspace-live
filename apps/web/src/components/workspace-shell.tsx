@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, type ReactNode } from "react";
+import { useState, useEffect, useCallback, useMemo, type ReactNode } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { Sidebar } from "./sidebar";
 import { TopBar } from "./top-bar";
@@ -152,13 +152,29 @@ export function WorkspaceShell({ children, initialCtx, onNavigateToOverview, onL
   const currentRole = mockOverride ? mockOverride.role : spine.role;
   const currentInitialCtx = mockOverride ? mockOverride.ctx : (initialCtx || "CTX_BIZOPS");
 
+  const initialDeepDiveMode = useMemo(() => {
+    switch (currentInitialCtx) {
+      case "CTX_CS": return "account-success";
+      case "CTX_SALES": return "salesops";
+      case "CTX_MARKETING": return "marketing";
+      case "CTX_SUPPORT": return "support";
+      case "CTX_FINANCE": return "finance";
+      case "CTX_LEGAL": return "legal";
+      case "CTX_HR": return "hr";
+      case "CTX_TECH": return "tech";
+      case "CTX_PM": return "personal";
+      case "CTX_BIZOPS": return "integratewise-apac";
+      default: return null;
+    }
+  }, [currentInitialCtx]);
+
   const [activeCtx, setActiveCtx] = useState<CTXEnum>(currentInitialCtx);
   const [activeModule, setActiveModule] = useState<L1Module>("Home");
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [intelligenceOpen, setIntelligenceOpen] = useState(false);
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
   const [alerts, setAlerts] = useState(DEMO_ALERTS);
-  const [deepDiveMode, setDeepDiveMode] = useState<DeepDiveDomain>(null);
+  const [deepDiveMode, setDeepDiveMode] = useState<DeepDiveDomain>(initialDeepDiveMode as DeepDiveDomain);
   const [showMockSwitcher, setShowMockSwitcher] = useState(false);
 
   // When mock override changes, update the activeCtx
@@ -263,36 +279,63 @@ export function WorkspaceShell({ children, initialCtx, onNavigateToOverview, onL
   // ── Deep Dive Mode: Render full domain shell ──
   if (deepDiveMode) {
     const domainConfig = domainConfigs[deepDiveMode as keyof typeof domainConfigs];
+    let DeepDiveComponent = null;
+
     if (domainConfig?.mode === "dynamicWorkspace") {
-      return (
+      DeepDiveComponent = (
         <DynamicWorkView
           domainId={deepDiveMode}
           onSwitchDomain={handleExitDeepDive}
           userRole={domainConfig?.defaultRole}
+          onOpenIntelligence={() => setIntelligenceOpen(true)}
         />
       );
+    } else {
+      const shellProps = { 
+      onSwitchDomain: handleExitDeepDive,
+      onOpenIntelligence: () => setIntelligenceOpen(true)
+    };
+      switch (deepDiveMode) {
+        case "account-success":
+          DeepDiveComponent = <AccountSuccessShell {...shellProps} />;
+          break;
+        case "personal":
+          DeepDiveComponent = <PersonalShell {...shellProps} />;
+          break;
+        case "revops":
+          DeepDiveComponent = <RevOpsShell {...shellProps} />;
+          break;
+        case "salesops":
+          DeepDiveComponent = <SalesOpsShell {...shellProps} />;
+          break;
+        default:
+          DeepDiveComponent = (
+            <DynamicWorkView
+              domainId={deepDiveMode}
+              onSwitchDomain={handleExitDeepDive}
+              userRole={domainConfig?.defaultRole}
+              onOpenIntelligence={() => setIntelligenceOpen(true)}
+            />
+          );
+      }
     }
 
-    const shellProps = { onSwitchDomain: handleExitDeepDive };
-    switch (deepDiveMode) {
-      case "account-success":
-        return <AccountSuccessShell {...shellProps} />;
-      case "personal":
-        return <PersonalShell {...shellProps} />;
-      case "revops":
-        return <RevOpsShell {...shellProps} />;
-      case "salesops":
-        return <SalesOpsShell {...shellProps} />;
-      default:
-        // Fallback for any domain without a legacy shell
-        return (
-          <DynamicWorkView
-            domainId={deepDiveMode}
-            onSwitchDomain={handleExitDeepDive}
-            userRole={domainConfig?.defaultRole}
-          />
-        );
-    }
+    return (
+      <div className="relative w-full h-full overflow-hidden flex bg-background">
+        {DeepDiveComponent}
+        <IntelligenceOverlay 
+          isOpen={intelligenceOpen} 
+          onClose={() => setIntelligenceOpen(false)} 
+          activeCtx={activeCtx}
+        />
+        <CommandPalette
+          isOpen={commandPaletteOpen}
+          onClose={() => setCommandPaletteOpen(false)}
+          onNavigate={(m) => setActiveModule(m as L1Module)}
+          onDeepDive={handleDeepDive}
+        />
+      </div>
+    );
   }
 
   // Route to correct view
