@@ -1,89 +1,129 @@
-import { motion, useInView } from "motion/react";
-import { Button } from "./ui/button";
-import { Input } from "./ui/input";
-import { Link } from "react-router";
-import { Logo } from "./Logo";
-import { ArrowRight } from "lucide-react";
-import { useRef } from "react";
+import React from "react";
+import { Layers } from "lucide-react";
 
-const productLinks = [
-  { to: "/platform", label: "Platform" },
-  { to: "/integrations", label: "Integrations" },
-  { to: "/pricing", label: "Pricing" },
-  { to: "/security", label: "Security & Governance" },
-];
-const companyLinks = [
-  { to: "/story", label: "Our Story" },
-  { to: "/who-its-for", label: "Who It's For" },
-  { to: "#", label: "Careers" },
-  { to: "#", label: "Contact" },
-];
-const resourceLinks = [
-  { to: "#", label: "Documentation" },
-  { to: "#", label: "Blog" },
-  { to: "#", label: "Changelog" },
-  { to: "#", label: "Support" },
-];
+interface FooterProps {
+  onNavigate?: (page: string) => void;
+}
 
-export function Footer() {
-  const ref = useRef<HTMLElement>(null);
-  const isInView = useInView(ref, { once: true, amount: 0.15 });
+export function Footer({ onNavigate }: FooterProps) {
+  const navigate = (hash: string) => {
+    if (onNavigate) {
+      window.location.hash = hash;
+      onNavigate(hash || "home");
+    }
+  };
+
+  const footerLinks = {
+    Product: [
+      { label: "Platform", hash: "platform-overview" },
+      { label: "Features", hash: "features" },
+      { label: "Architecture", hash: "architecture" },
+      { label: "How It Works", hash: "platform-overview" },
+      { label: "Integrations", hash: "platform-overview" },
+      { label: "Pricing", hash: "pricing" },
+    ],
+    "Use Cases": [
+      { label: "Revenue Operations", hash: "use-cases" },
+      { label: "Customer Success", hash: "use-cases" },
+      { label: "Sales", hash: "use-cases" },
+      { label: "Marketing", hash: "use-cases" },
+    ],
+    Resources: [
+      { label: "Blog", hash: "blog" },
+      { label: "Documentation", hash: "documentation" },
+      { label: "Community", hash: "resources" },
+    ],
+    Company: [
+      { label: "About", hash: "home" },
+      { label: "Careers", hash: "careers" },
+      { label: "Contact", hash: "contact" },
+    ],
+  };
 
   return (
-    <footer ref={ref} className="bg-[#0a0a0a] text-white relative overflow-hidden">
-      <div className="absolute inset-0 pointer-events-none">
-        <motion.div className="absolute -top-40 -right-40 w-96 h-96 rounded-full bg-white/[0.02] blur-3xl" animate={{ x: [0, 30, 0], y: [0, -20, 0] }} transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }} />
-        <motion.div className="absolute -bottom-32 -left-32 w-80 h-80 rounded-full bg-white/[0.015] blur-3xl" animate={{ x: [0, -20, 0], y: [0, 15, 0] }} transition={{ duration: 15, repeat: Infinity, ease: "easeInOut" }} />
-      </div>
-
-      <div className="container mx-auto px-4 py-16 relative z-10">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8">
-          <motion.div className="lg:col-span-2" initial={{ opacity: 0, y: 30 }} animate={isInView ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.7 }}>
-            <Link to="/" className="inline-flex items-center gap-2 mb-4">
-              <Logo className="h-8 w-auto text-white" />
-              <span className="text-white tracking-tight text-lg">Integrate<span className="opacity-40">Wise</span></span>
-            </Link>
-            <p className="text-white/60 mb-6 max-w-md">
-              The Cognitive Operating System for Growing Businesses. Where your data thinks, connects, and works for you.
+    <footer className="bg-secondary border-t border-border">
+      <div className="max-w-[1280px] mx-auto px-5 sm:px-8 py-16 sm:py-20">
+        <div className="grid grid-cols-2 md:grid-cols-5 gap-8 sm:gap-12 px-8">
+          {/* Brand column */}
+          <div className="col-span-2 md:col-span-1">
+            <button
+              onClick={() => onNavigate && navigate("home")}
+              className="flex items-center gap-2 mb-5"
+            >
+              <div className="w-7 h-7 bg-primary rounded-[8px] flex items-center justify-center">
+                <Layers className="w-4 h-4 text-white" />
+              </div>
+              <span
+                className="text-foreground tracking-[-0.02em]"
+                style={{ fontSize: "1rem", fontWeight: 600 }}
+              >
+                IntegrateWise
+              </span>
+            </button>
+            <p
+              className="text-muted-foreground max-w-[200px]"
+              style={{ fontSize: "13px", lineHeight: 1.6 }}
+            >
+              The universal cognitive operating system for modern teams.
             </p>
-            <div className="flex flex-col sm:flex-row gap-2">
-              <Input placeholder="Enter your email" className="max-w-xs bg-white/10 border-white/20 text-white placeholder:text-white/40 focus:border-white/40" />
-              <Button className="bg-white text-black hover:bg-white/90">
-                Get Started <ArrowRight className="ml-1 h-3 w-3" />
-              </Button>
-            </div>
-          </motion.div>
+          </div>
 
-          {[
-            { title: "Product", links: productLinks, delay: 0.1 },
-            { title: "Company", links: companyLinks, delay: 0.15 },
-            { title: "Resources", links: resourceLinks, delay: 0.2 },
-          ].map((section) => (
-            <motion.div key={section.title} initial={{ opacity: 0, y: 30 }} animate={isInView ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.7, delay: section.delay }}>
-              <h4 className="text-white/90 mb-4">{section.title}</h4>
-              <ul className="space-y-2 text-sm">
-                {section.links.map((link, i) => (
-                  <motion.li key={link.label} initial={{ opacity: 0, x: -10 }} animate={isInView ? { opacity: 1, x: 0 } : {}} transition={{ delay: section.delay + 0.1 + i * 0.05, duration: 0.4 }}>
-                    <Link to={link.to} className="text-white/50 hover:text-white transition-colors duration-200 inline-block hover:translate-x-0.5 transform">
+          {/* Link columns */}
+          {Object.entries(footerLinks).map(([category, links]) => (
+            <div key={category}>
+              <h4
+                className="text-foreground mb-4 font-semibold text-[13px]"
+              >
+                {category}
+              </h4>
+              <ul className="space-y-2.5">
+                {links.map((link) => (
+                  <li key={link.label}>
+                    <a
+                      href={`#${link.hash}`}
+                      onClick={(e) => {
+                        if (onNavigate) {
+                          e.preventDefault();
+                          navigate(link.hash);
+                        }
+                      }}
+                      className="text-muted-foreground hover:text-foreground transition-colors text-[13px]"
+                    >
                       {link.label}
-                    </Link>
-                  </motion.li>
+                    </a>
+                  </li>
                 ))}
               </ul>
-            </motion.div>
+            </div>
           ))}
         </div>
 
-        <motion.div className="h-px bg-white/10 my-8" initial={{ scaleX: 0 }} animate={isInView ? { scaleX: 1 } : {}} transition={{ delay: 0.4, duration: 0.8 }} style={{ transformOrigin: "left" }} />
-
-        <motion.div className="flex flex-col md:flex-row justify-between items-center" initial={{ opacity: 0 }} animate={isInView ? { opacity: 1 } : {}} transition={{ delay: 0.6 }}>
-          <p className="text-sm text-white/40 mb-4 md:mb-0">&copy; 2026 IntegrateWise. All rights reserved.</p>
-          <div className="flex space-x-6 text-sm text-white/40">
-            <a href="#" className="hover:text-white transition-colors">Privacy Policy</a>
-            <a href="#" className="hover:text-white transition-colors">Terms of Service</a>
-            <a href="#" className="hover:text-white transition-colors">Cookie Policy</a>
+        <div className="mt-12 pt-8 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-4 px-8">
+          <p className="text-muted-foreground text-[13px]">
+            &copy; 2026 IntegrateWise. All rights reserved.
+          </p>
+          <div className="flex items-center gap-6">
+            {[
+              { label: "Privacy", hash: "privacy" },
+              { label: "Terms", hash: "terms" },
+              { label: "Cookies", hash: "legal" },
+            ].map((item) => (
+              <a
+                key={item.label}
+                href={`#${item.hash}`}
+                onClick={(e) => {
+                  if (onNavigate) {
+                    e.preventDefault();
+                    navigate(item.hash);
+                  }
+                }}
+                className="text-muted-foreground hover:text-foreground transition-colors text-[13px]"
+              >
+                {item.label}
+              </a>
+            ))}
           </div>
-        </motion.div>
+        </div>
       </div>
     </footer>
   );

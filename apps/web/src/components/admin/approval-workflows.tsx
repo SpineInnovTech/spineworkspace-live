@@ -417,7 +417,7 @@ export function ApprovalWorkflows() {
                   className="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0"
                   style={{ backgroundColor: stCfg.bg }}
                 >
-                  <TypeIcon className="w-4 h-4" />
+                  <TypeIcon className="w-4 h-4" style={{ color: stCfg.color }} />
                 </div>
 
                 <div className="flex-1 min-w-0">

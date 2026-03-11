@@ -1,31 +1,80 @@
 import { useState } from "react";
-import { Check, Zap, Crown, Building2, ArrowRight, CreditCard, BarChart3, Users, Plug } from "lucide-react";
+import { Check, Zap, Crown, Building2, ArrowRight, CreditCard, Clock, BarChart3, Users, Plug, Eye } from "lucide-react";
 import { Card, CardContent } from "./ui/card";
 import { Button } from "./ui/button";
 import { Badge } from "./ui/badge";
 import { ScrollArea } from "./ui/scroll-area";
 import { Progress } from "./ui/progress";
-import { PRICING_PLANS } from "@/lib/pricing-config";
+import FigmaPricingPage from "../imports/IntegrateWiseBusinessOperationsDesign-251-4301";
 
-const PLAN_ICONS = { starter: Zap, pro: Crown, enterprise: Building2 } as const;
-const PLAN_COLORS = { starter: "bg-sky-500", pro: "bg-teal-500", enterprise: "bg-slate-800" } as const;
-
-const PLANS = PRICING_PLANS.map((plan) => ({
-  id: plan.id,
-  name: plan.name,
-  price: plan.price.monthly,
-  period: plan.price.monthly === "Free" || plan.price.monthly === "Custom" ? "" : "/mo",
-  popular: plan.highlighted,
-  description: plan.description,
-  icon: PLAN_ICONS[plan.id as keyof typeof PLAN_ICONS] || Zap,
-  color: PLAN_COLORS[plan.id as keyof typeof PLAN_COLORS] || "bg-sky-500",
-  features: plan.features.slice(0, 4),
-  limits: { integrations: plan.id === "starter" ? 5 : plan.id === "pro" ? Infinity : Infinity, members: plan.id === "starter" ? 3 : Infinity, entities: plan.id === "starter" ? 5000 : Infinity },
-}));
+const PLANS = [
+  {
+    id: "starter",
+    name: "Starter",
+    price: "$49",
+    period: "/mo",
+    description: "For small teams getting started with integration intelligence.",
+    icon: Zap,
+    color: "bg-sky-500",
+    features: [
+      "Up to 5 integrations",
+      "3 team members",
+      "Basic intelligence insights",
+      "5,000 entities synced",
+      "Email support",
+      "Personal & Work views",
+    ],
+    limits: { integrations: 5, members: 3, entities: 5000 },
+  },
+  {
+    id: "growth",
+    name: "Growth",
+    price: "$99",
+    period: "/mo",
+    popular: true,
+    description: "For growing teams that need full intelligence across their stack.",
+    icon: Crown,
+    color: "bg-teal-500",
+    features: [
+      "Up to 15 integrations",
+      "10 team members",
+      "Full AI intelligence + Chat",
+      "50,000 entities synced",
+      "Cross-team sync rules",
+      "Priority support",
+      "Custom dashboard sections",
+      "Goal framework & tracking",
+    ],
+    limits: { integrations: 15, members: 10, entities: 50000 },
+  },
+  {
+    id: "enterprise",
+    name: "Enterprise",
+    price: "Custom",
+    period: "",
+    description: "For organizations that need full control, compliance, and scale.",
+    icon: Building2,
+    color: "bg-slate-800",
+    features: [
+      "Unlimited integrations",
+      "Unlimited team members",
+      "Advanced AI agents",
+      "Unlimited entities",
+      "RBAC & approval workflows",
+      "Dedicated support + SLA",
+      "Custom AI training",
+      "SSO & SAML",
+      "Data residency options",
+      "Audit log & compliance",
+    ],
+    limits: { integrations: Infinity, members: Infinity, entities: Infinity },
+  },
+];
 
 export function SubscriptionsPage() {
   const [currentPlan] = useState("growth");
-  const currentPlanData = PLANS.find((p) => p.id === currentPlan)!;
+  const [showDetailedPricing, setShowDetailedPricing] = useState(false);
+  const currentPlanData = PLANS.find(p => p.id === currentPlan)!;
 
   const usage = {
     integrations: { used: 7, limit: currentPlanData.limits.integrations },
@@ -41,6 +90,31 @@ export function SubscriptionsPage() {
           <p className="text-sm text-muted-foreground mt-1">Manage your plan, usage, and billing details.</p>
         </div>
 
+        {/* Toggle: Detailed Pricing View */}
+        <div className="flex items-center gap-2">
+          <Button
+            variant={showDetailedPricing ? "default" : "outline"}
+            size="sm"
+            className={`text-xs gap-1.5 ${showDetailedPricing ? "bg-sky-500 hover:bg-sky-600" : ""}`}
+            onClick={() => setShowDetailedPricing(!showDetailedPricing)}
+          >
+            <Eye className="w-3.5 h-3.5" />
+            {showDetailedPricing ? "Back to Overview" : "View Detailed Pricing"}
+          </Button>
+        </div>
+
+        {showDetailedPricing ? (
+          /* Figma Pricing Design */
+          <div className="relative w-full overflow-hidden rounded-xl border border-border shadow-sm bg-white">
+            <div className="overflow-auto max-h-[calc(100vh-200px)]">
+              <div className="min-w-[900px] relative" style={{ height: "4000px" }}>
+                <FigmaPricingPage />
+              </div>
+            </div>
+          </div>
+        ) : (
+          <>
+        {/* Current Plan */}
         <Card className="border shadow-sm overflow-hidden">
           <div className={`h-2 ${currentPlanData.color}`} />
           <CardContent className="p-5">
@@ -59,9 +133,11 @@ export function SubscriptionsPage() {
               </div>
               <div className="text-right">
                 <div className="text-2xl font-bold">{currentPlanData.price}<span className="text-sm font-normal text-muted-foreground">{currentPlanData.period}</span></div>
+                <div className="text-[10px] text-muted-foreground">Next billing: March 1, 2026</div>
               </div>
             </div>
 
+            {/* Usage */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               {[
                 { label: "Integrations", icon: Plug, ...usage.integrations },
@@ -89,10 +165,11 @@ export function SubscriptionsPage() {
           </CardContent>
         </Card>
 
+        {/* All Plans */}
         <div>
           <h2 className="text-lg font-bold mb-4">Compare Plans</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {PLANS.map((plan) => {
+            {PLANS.map(plan => {
               const isCurrent = plan.id === currentPlan;
               return (
                 <Card key={plan.id} className={`border shadow-sm relative ${plan.popular ? "ring-2 ring-[#F54476]" : ""} ${isCurrent ? "bg-secondary/30" : ""}`}>
@@ -136,13 +213,15 @@ export function SubscriptionsPage() {
           </div>
         </div>
 
+        {/* Billing History */}
         <Card className="border shadow-sm">
           <CardContent className="p-5">
             <h3 className="text-sm font-bold mb-3">Recent Invoices</h3>
             <div className="space-y-2">
               {[
-                { date: "Feb 1, 2026", amount: "$49.00", status: "Paid" },
-                { date: "Jan 1, 2026", amount: "$49.00", status: "Paid" },
+                { date: "Feb 1, 2026", amount: "$99.00", status: "Paid" },
+                { date: "Jan 1, 2026", amount: "$99.00", status: "Paid" },
+                { date: "Dec 1, 2025", amount: "$49.00", status: "Paid" },
               ].map((inv, i) => (
                 <div key={i} className="flex items-center justify-between py-2 border-b border-border last:border-0">
                   <div className="flex items-center gap-3">
@@ -161,6 +240,8 @@ export function SubscriptionsPage() {
             </div>
           </CardContent>
         </Card>
+          </>
+        )}
       </div>
     </ScrollArea>
   );

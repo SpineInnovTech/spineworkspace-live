@@ -94,7 +94,7 @@ export function CampaignsView() {
               <div className="flex items-start justify-between mb-3">
                 <div className="flex items-center gap-3">
                   <div className="w-9 h-9 rounded-lg flex items-center justify-center" style={{ backgroundColor: `${sCfg.color}15` }}>
-                    <ChannelIcon className="w-4 h-4" />
+                    <ChannelIcon className="w-4 h-4" style={{ color: sCfg.color }} />
                   </div>
                   <div>
                     <div className="text-sm" style={{ fontWeight: 600 }}>{campaign.name}</div>

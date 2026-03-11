@@ -1,6 +1,6 @@
 ---
 description: IntegrateWise view model and next phase — Personal/Work invariants; nav checklist; code-first, docs as side effect.
-globs: apps/web/src/components/workspace/**/*, apps/web/src/components/onboarding/**/*, apps/web/src/AppShell.tsx
+globs: apps/web/src/components/workspace/**/*, apps/web/src/components/onboarding/**/*, apps/web/src/App.tsx
 ---
 
 # View model & next phase

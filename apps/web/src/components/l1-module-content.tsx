@@ -1,5 +1,5 @@
-import { useState, useMemo, useCallback } from "react";
-import { useDomainTable, useSpineProjection, useSpineReadiness, createDomainRecord } from "./spine/spine-client";
+import { useState, useMemo } from "react";
+import { useDomainTable, useSpineProjection, useSpineReadiness } from "./spine/spine-client";
 import { type L1Module, type CTXEnum } from "./spine/types";
 import { Card, CardContent } from "./ui/card";
 import { Badge } from "./ui/badge";
@@ -10,7 +10,9 @@ import { Input } from "./ui/input";
 import { ScrollArea } from "./ui/scroll-area";
 import { DocumentStorage } from "./document-storage/document-storage";
 import { useGoalsSafe } from "./goal-framework/goal-context";
-import { DashboardView } from "./workspace/dashboard-view";
+import { DashboardView } from "./dashboard-view";
+
+// ── Domain components (Business Ops) ──
 import { SalesPipeline } from "./sales/pipeline";
 import { ContactsView } from "./sales/contacts";
 import { AccountsView } from "./business-ops/accounts";
@@ -18,39 +20,42 @@ import { TasksView } from "./business-ops/tasks";
 import { CalendarView } from "./business-ops/calendar-view";
 import { OpsAnalyticsView } from "./business-ops/analytics-view";
 import { WorkflowsView } from "./business-ops/workflows";
+
+// ── Sales domain ──
 import { DealsView } from "./sales/deals";
 import { ForecastingView } from "./sales/forecasting";
 import { ActivitiesView } from "./sales/activities";
 import { QuotesView } from "./sales/quotes";
 import { SalesDashboard } from "./sales/dashboard";
+
+// ── Marketing domain ──
 import { CampaignsView } from "./marketing/campaigns";
 import { EmailStudioView } from "./marketing/email-studio";
 import { SocialView } from "./marketing/social";
 import { AttributionView } from "./marketing/attribution";
 import { FormsView } from "./marketing/forms";
 import { MarketingDashboard } from "./marketing/dashboard";
+
+// ── Website / CMS domain ──
 import { WebsiteDashboard } from "./website/dashboard";
 import { BlogView } from "./website/blog";
 import { SeoView } from "./website/seo";
 import { MediaView } from "./website/media";
 import { PagesView } from "./website/pages";
 import { ThemeView } from "./website/theme";
+
+// ── Admin / Governance ──
 import { RBACManager } from "./admin/rbac-manager";
 import { ApprovalWorkflows } from "./admin/approval-workflows";
 import { TenantManager } from "./admin/tenant-manager";
 import { UserManagement } from "./admin/user-management";
+
+// ── Account Success sub-views ──
 import { ProjectsView } from "./domains/account-success/projects-view";
 import { MeetingsView } from "./domains/account-success/meetings-view";
 import { AccountSuccessDashboard } from "./domains/account-success/dashboard";
-import { RevOpsDashboard } from "./domains/revops/dashboard";
-import { ProductDashboard as ProductEngineeringDashboard } from "./domains/product-engineering/dashboard";
-import { FinanceDashboard } from "./domains/finance/dashboard";
-import { ServiceDashboard } from "./domains/service/dashboard";
-import { ProcurementDashboard } from "./domains/procurement/dashboard";
-import { ITAdminDashboard } from "./domains/it-admin/dashboard";
-import { BizOpsDashboard } from "./domains/bizops/dashboard";
-import { PersonalDashboard } from "./domains/personal/dashboard";
-import { SalesOpsDashboard } from "./domains/salesops/dashboard";
+
+// ── System modules ──
 import { IntegrationsHub } from "./integrations-hub";
 import { AIChat } from "./ai-chat";
 import { SettingsPage } from "./settings-page";
@@ -79,10 +84,11 @@ export function L1ModuleContent({ module, activeCtx }: L1ModuleContentProps) {
     }
   }, [module]);
 
-  const { data, loading, error, refetch } = useDomainTable(domain, table || "accounts");
+  const { data, loading, error } = useDomainTable(domain, table || "accounts");
   const { data: projection, loading: pLoading } = useSpineProjection(activeCtx.replace("CTX_", "").toLowerCase());
   const { data: readiness } = useSpineReadiness();
 
+  // ── Context-aware Home dashboard ──
   if (module === "Home") {
     switch (activeCtx) {
       case "CTX_CS":
@@ -91,31 +97,25 @@ export function L1ModuleContent({ module, activeCtx }: L1ModuleContentProps) {
         return <SalesDashboard />;
       case "CTX_MARKETING":
         return <MarketingDashboard />;
-      case "CTX_FINANCE":
-        return <FinanceDashboard />;
-      case "CTX_SUPPORT":
-        return <ServiceDashboard />;
-      case "CTX_PM":
-        return <ProductEngineeringDashboard />;
-      case "CTX_TECH":
-        return <ITAdminDashboard />;
-      case "CTX_HR":
-        return <PersonalDashboard />;
-      case "CTX_LEGAL":
-        return <ProcurementDashboard />;
       case "CTX_BIZOPS":
-        return <BizOpsDashboard />;
       default:
         return <DashboardView activeCtx={activeCtx} projection={projection} readiness={readiness} />;
     }
   }
 
-  if (module === "Docs" || module === "Knowledge Space") return <DocumentStorage />;
+  // ── Documents & Knowledge ──
+  if (module === "Docs" || module === "Knowledge Space") {
+    return <DocumentStorage />;
+  }
+
+  // ── Sales domain routes ──
   if (module === "Pipeline") return <SalesPipeline />;
   if (module === "Deals") return <DealsView />;
   if (module === "Forecasting") return <ForecastingView />;
   if (module === "Activities") return <ActivitiesView />;
   if (module === "Quotes") return <QuotesView />;
+
+  // ── Core entity routes ──
   if (module === "Contacts") return <ContactsView />;
   if (module === "Accounts") return <AccountsView />;
   if (module === "Tasks") return <TasksView />;
@@ -125,25 +125,35 @@ export function L1ModuleContent({ module, activeCtx }: L1ModuleContentProps) {
   if (module === "Meetings") return <MeetingsView />;
   if (module === "Team") return <UserManagement />;
   if (module === "Workflows") return <WorkflowsView />;
+
+  // ── Marketing domain routes ──
   if (module === "Campaigns") return <CampaignsView />;
   if (module === "Email Studio") return <EmailStudioView />;
   if (module === "Social") return <SocialView />;
   if (module === "Attribution") return <AttributionView />;
   if (module === "Forms") return <FormsView />;
+
+  // ── Website / CMS routes ──
   if (module === "Website") return <WebsiteDashboard />;
   if (module === "Blog") return <BlogView />;
   if (module === "SEO") return <SeoView />;
   if (module === "Media Library") return <MediaView />;
   if (module === "Pages") return <PagesView />;
   if (module === "Theme") return <ThemeView />;
+
+  // ── Admin / Governance routes ──
   if (module === "RBAC") return <RBACManager />;
   if (module === "Approvals") return <ApprovalWorkflows />;
   if (module === "Admin") return <TenantManager />;
+
+  // ── System module routes ──
   if (module === "Integrations") return <IntegrationsHub />;
   if (module === "AI Chat") return <AIChat activeCtx={activeCtx} />;
   if (module === "Settings") return <SettingsPage />;
   if (module === "Subscriptions") return <SubscriptionsPage />;
   if (module === "Profile") return <ProfilePage />;
+
+  // ── Expansion context-specific handling ──
   if (module === "Expansion") return <ForecastingView />;
   if (module === "Risks") return <OpsAnalyticsView />;
 
@@ -168,34 +178,20 @@ export function L1ModuleContent({ module, activeCtx }: L1ModuleContentProps) {
   }
 
   const entityGoals = goalsCtx?.getEntityGoals(activeCtx, table || "accounts") || [];
-  return <CardGridView module={module} data={data} entityGoals={entityGoals} activeCtx={activeCtx} table={table || "accounts"} refetch={refetch} />;
+
+  // Fallback card grid for remaining modules
+  return <CardGridView module={module} data={data} entityGoals={entityGoals} activeCtx={activeCtx} />;
 }
 
-function CardGridView({ module, data, entityGoals, activeCtx, table, refetch }: {
-  module: L1Module; data: any[]; entityGoals: any[]; activeCtx: CTXEnum; table: string; refetch: () => void;
-}) {
+// ─── Card Grid View ──────────────────────────────────────────────────────────
+
+function CardGridView({ module, data, entityGoals, activeCtx }: { module: L1Module; data: any[]; entityGoals: any[]; activeCtx: CTXEnum }) {
   const [search, setSearch] = useState("");
-  const [creating, setCreating] = useState(false);
+
   const filtered = data?.filter((item: any) => {
     const name = (item.name || item.title || item.subject || "").toLowerCase();
     return name.includes(search.toLowerCase());
   }) || [];
-
-  const handleCreate = useCallback(async () => {
-    const label = module === "Accounts" ? "Account" : module === "Contacts" ? "Contact" : module === "Deals" ? "Deal" : "Entry";
-    const name = window.prompt(`New ${label} name:`);
-    if (!name?.trim()) return;
-    setCreating(true);
-    try {
-      const domain = activeCtx.replace("CTX_", "").toLowerCase();
-      await createDomainRecord(domain, table, { name: name.trim(), status: "active" });
-      refetch();
-    } catch (err) {
-      console.error("[CardGridView] Create failed:", err);
-    } finally {
-      setCreating(false);
-    }
-  }, [module, activeCtx, table, refetch]);
 
   return (
     <ScrollArea className="h-full">
@@ -211,9 +207,7 @@ function CardGridView({ module, data, entityGoals, activeCtx, table, refetch }: 
               <Input placeholder={`Search ${module.toLowerCase()}...`} className="pl-8 h-9 text-xs" value={search} onChange={e => setSearch(e.target.value)} />
             </div>
             <Button variant="outline" size="icon" className="h-9 w-9"><Filter className="w-3.5 h-3.5" /></Button>
-            <Button className="gap-1.5 h-9 text-xs bg-primary hover:bg-primary/90 text-primary-foreground" onClick={handleCreate} disabled={creating}>
-              {creating ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />} New
-            </Button>
+            <Button className="gap-1.5 h-9 text-xs bg-primary hover:bg-primary/90 text-primary-foreground"><Plus className="w-3.5 h-3.5" /> New</Button>
           </div>
         </div>
 
@@ -279,30 +273,11 @@ function CardGridView({ module, data, entityGoals, activeCtx, table, refetch }: 
           ))}
         </div>
 
-        {filtered.length === 0 && !search && (
-          <div className="text-center py-12 space-y-4">
-            <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center mx-auto">
-              <Plus className="w-7 h-7 text-primary" />
-            </div>
-            <h3 className="text-lg font-bold">Get Started with {module}</h3>
-            <p className="text-sm text-muted-foreground max-w-md mx-auto">
-              Connect your tools to see real data here, or create your first entry manually.
-            </p>
-            <div className="flex items-center justify-center gap-3 pt-2">
-              <Button variant="outline" className="gap-2" onClick={() => window.dispatchEvent(new CustomEvent('iw:navigate', { detail: { module: 'Integrations' } }))}>
-                <Filter className="w-4 h-4" /> Connect Tools
-              </Button>
-              <Button className="gap-2 bg-primary hover:bg-primary/90 text-primary-foreground" onClick={handleCreate} disabled={creating}>
-                {creating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />} Create {module === "Accounts" ? "Account" : module === "Contacts" ? "Contact" : "Entry"}
-              </Button>
-            </div>
-          </div>
-        )}
-        {filtered.length === 0 && search && (
+        {filtered.length === 0 && (
           <div className="text-center py-16">
             <div className="w-12 h-12 rounded-full bg-secondary flex items-center justify-center mx-auto mb-3"><Search className="w-5 h-5 text-muted-foreground" /></div>
-            <h3 className="font-bold mb-1">No results for "{search}"</h3>
-            <p className="text-sm text-muted-foreground">Try adjusting your search terms.</p>
+            <h3 className="font-bold mb-1">No items found</h3>
+            <p className="text-sm text-muted-foreground">Try adjusting your search or create a new entry.</p>
           </div>
         )}
       </div>

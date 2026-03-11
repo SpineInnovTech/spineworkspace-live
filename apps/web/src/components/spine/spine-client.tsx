@@ -4,12 +4,18 @@
  * All L1 workspace pages read data exclusively through this client.
  * Tool-specific schemas never leak to UI. Everything speaks Spine language.
  *
- * Architecture v3.5: Routes through Gateway Worker (Service ①) via unified API client.
- * Flow: L1 Component → useSpineProjection() → API Client → Gateway → BFF/Pipeline → Spine SSOT
+ * Flow: L1 Component → useSpineProjection() → Spine API → KV (SSOT) → Projection
  */
 
 import { useState, useEffect, useCallback, createContext, useContext, type ReactNode } from "react";
-import { apiFetch as _apiFetch, legacySpine, pipeline, workspace, connector } from "../../lib/api-client";
+import { projectId, publicAnonKey } from "../../utils/supabase/info";
+
+const API_BASE = `https://${projectId}.supabase.co/functions/v1/make-server-e3b03387`;
+
+const headers = {
+  "Content-Type": "application/json",
+  Authorization: `Bearer ${publicAnonKey}`,
+};
 
 // ─── Readiness Types (mirror of server) ──────────────────────────────────────
 
@@ -45,19 +51,41 @@ export interface Provenance {
   confidence: number;
 }
 
-// Re-export apiFetch for components that import directly from spine-client
-const apiFetch = _apiFetch;
+// ─── Generic API Helpers ─────────────────────────────────────────────────────
+
+async function apiFetch<T = any>(
+  path: string,
+  options?: { method?: string; body?: any },
+  label = "API"
+): Promise<T> {
+  const res = await fetch(`${API_BASE}${path}`, {
+    method: options?.method || "GET",
+    headers,
+    ...(options?.body ? { body: JSON.stringify(options.body) } : {}),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    console.error(`[SpineClient] ${label} failed:`, err);
+    throw new Error(err.error || `${label} failed`);
+  }
+  return res.json();
+}
 
 /**
  * Generic hook: fetch data with loading/error/refetch state.
  * `fetchFn` is called on mount and whenever deps change.
+ * If `enabled` is false, the fetch is skipped and data stays null.
  */
-function useApiFetch<T>(fetchFn: () => Promise<T>, deps: any[] = []) {
+function useApiFetch<T>(fetchFn: () => Promise<T>, deps: any[] = [], enabled = true) {
   const [data, setData] = useState<T | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(enabled);
   const [error, setError] = useState<string | null>(null);
 
   const refetch = useCallback(async () => {
+    if (!enabled) {
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     setError(null);
     try {
@@ -68,78 +96,80 @@ function useApiFetch<T>(fetchFn: () => Promise<T>, deps: any[] = []) {
       setLoading(false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, deps);
+  }, [...deps, enabled]);
 
   useEffect(() => { refetch(); }, [refetch]);
 
   return { data, loading, error, refetch };
 }
 
-// ─── API Functions (v3.5 routes via Gateway Worker) ──────────────────────────
+// ─── API Functions ───────────────────────────────────────────────────────────
 
 export const initializeSpine = (params: {
   connectedApps: string[]; userName: string; role: string; orgType?: string; activeCtx?: string;
-}) => legacySpine.initialize(params);
+}) => apiFetch("/spine/initialize", { method: "POST", body: params }, "Initialize");
 
-export const fetchProjection = <T = any,>(department: string, _tenantId = "t1") =>
-  legacySpine.projection(department) as Promise<T>;
+export const fetchProjection = <T = any,>(department: string, tenantId = "t1") =>
+  apiFetch<T>(`/spine/projection/${department}?tenantId=${tenantId}`, undefined, `Projection(${department})`);
 
-export const fetchReadiness = (_tenantId = "t1") =>
-  legacySpine.readiness() as Promise<Record<string, DepartmentReadiness>>;
+export const fetchReadiness = (tenantId = "t1") =>
+  apiFetch<Record<string, DepartmentReadiness>>(`/spine/readiness?tenantId=${tenantId}`, undefined, "Readiness");
 
-export const fetchEntities = <T = any,>(type: string, _tenantId = "t1") =>
-  pipeline.entities({ type }) as Promise<{ type: string; count: number; entities: T[]; provenance: any }>;
+export const fetchEntities = <T = any,>(type: string, tenantId = "t1") =>
+  apiFetch<{ type: string; count: number; entities: T[]; provenance: any }>(
+    `/spine/entities/${type}?tenantId=${tenantId}`, undefined, `Entities(${type})`
+  );
 
-export const fetchSpineMetadata = (_tenantId = "t1") =>
-  pipeline.schema();
+export const fetchSpineMetadata = (tenantId = "t1") =>
+  apiFetch(`/spine/metadata?tenantId=${tenantId}`, undefined, "Metadata");
 
-export const addConnector = (connectorId: string, _tenantId = "t1") =>
-  connector.connect(connectorId);
+export const addConnector = (connectorId: string, tenantId = "t1") =>
+  apiFetch(`/spine/connector/add`, { method: "POST", body: { connectorId, tenantId } }, `AddConnector(${connectorId})`);
 
-// ─── CSM Intelligence API (routed through Pipeline/Workspace BFF) ───────────
+// ─── CSM Intelligence API ───────────────────────────────────────────────────
 
-export const initializeCSM = (tables: Record<string, any[]>, _tenantId = "t1") =>
-  apiFetch("/api/v1/workspace/csm/initialize", { method: "POST", body: { tables } }, "CSM Init");
+export const initializeCSM = (tables: Record<string, any[]>, tenantId = "t1") =>
+  apiFetch("/csm/initialize", { method: "POST", body: { tenantId, tables } }, "CSM Init");
 
-export const fetchCSMTable = <T = any,>(table: string, _tenantId = "t1") =>
-  apiFetch<{ table: string; count: number; data: T[] }>(`/api/v1/workspace/csm/${table}`, {}, `CSM(${table})`);
+export const fetchCSMTable = <T = any,>(table: string, tenantId = "t1") =>
+  apiFetch<{ table: string; count: number; data: T[] }>(`/csm/${table}?tenantId=${tenantId}`, undefined, `CSM(${table})`);
 
-export const fetchCSMRecord = <T = any,>(table: string, id: string, _tenantId = "t1") =>
-  apiFetch<T>(`/api/v1/workspace/csm/${table}/${id}`, {}, `CSM(${table}/${id})`);
+export const fetchCSMRecord = <T = any,>(table: string, id: string, tenantId = "t1") =>
+  apiFetch<T>(`/csm/${table}/${id}?tenantId=${tenantId}`, undefined, `CSM(${table}/${id})`);
 
-export const fetchCSMSchema = (_tenantId = "t1") =>
-  apiFetch(`/api/v1/workspace/csm/schema`, {}, "CSM Schema");
+export const fetchCSMSchema = (tenantId = "t1") =>
+  apiFetch(`/csm/schema?tenantId=${tenantId}`, undefined, "CSM Schema");
 
-// ─── Universal Domain API (routed through Pipeline) ─────────────────────────
+// ─── Universal Domain API ───────────────────────────────────────────────────
 
 export const fetchDomainRegistry = () =>
-  apiFetch("/api/v1/pipeline/registry", {}, "Domain Registry");
+  apiFetch("/domain/registry", undefined, "Domain Registry");
 
-export const initializeAllDomains = (domains: Record<string, Record<string, any[]>>, _tenantId = "t1") =>
-  apiFetch("/api/v1/pipeline/initialize", { method: "POST", body: { domains } }, "Bulk Domain Init");
+export const initializeAllDomains = (domains: Record<string, Record<string, any[]>>, tenantId = "t1") =>
+  apiFetch("/domain/initialize-all", { method: "POST", body: { tenantId, domains } }, "Bulk Domain Init");
 
-export const initializeDomain = (domain: string, tables: Record<string, any[]>, _tenantId = "t1") =>
-  apiFetch(`/api/v1/pipeline/initialize/${domain}`, { method: "POST", body: { tables } }, `Domain Init(${domain})`);
+export const initializeDomain = (domain: string, tables: Record<string, any[]>, tenantId = "t1") =>
+  apiFetch(`/domain/${domain}/initialize`, { method: "POST", body: { tenantId, tables } }, `Domain Init(${domain})`);
 
-export const fetchDomainSchema = (domain: string, _tenantId = "t1") =>
-  pipeline.schema(domain);
+export const fetchDomainSchema = (domain: string, tenantId = "t1") =>
+  apiFetch(`/domain/${domain}/schema?tenantId=${tenantId}`, undefined, `Domain Schema(${domain})`);
 
-export const fetchDomainTable = async <T = any,>(domain: string, table: string, _tenantId = "t1"): Promise<{ domain: string; table: string; count: number; data: T[] }> => {
-  const raw = await pipeline.entities({ type: table }) as { type: string; count: number; entities: T[]; provenance: any };
-  return { domain, table, count: raw.count ?? (raw.entities?.length || 0), data: raw.entities ?? [] };
-};
+export const fetchDomainTable = <T = any,>(domain: string, table: string, tenantId = "t1") =>
+  apiFetch<{ domain: string; table: string; count: number; data: T[] }>(
+    `/domain/${domain}/${table}?tenantId=${tenantId}`, undefined, `Domain(${domain}/${table})`
+  );
 
-export const fetchDomainRecord = <T = any,>(_domain: string, _table: string, id: string, _tenantId = "t1") =>
-  pipeline.entity(id) as Promise<T>;
+export const fetchDomainRecord = <T = any,>(domain: string, table: string, id: string, tenantId = "t1") =>
+  apiFetch<T>(`/domain/${domain}/${table}/${id}?tenantId=${tenantId}`, undefined, `Domain(${domain}/${table}/${id})`);
 
-export const createDomainRecord = (domain: string, table: string, record: Record<string, any>, _tenantId = "t1") =>
-  apiFetch(`/api/v1/pipeline/entities`, { method: "POST", body: { ...record, entity_type: table, domain } }, `Create(${domain}/${table})`);
+export const createDomainRecord = (domain: string, table: string, record: Record<string, any>, tenantId = "t1") =>
+  apiFetch(`/domain/${domain}/${table}?tenantId=${tenantId}`, { method: "POST", body: record }, `Create(${domain}/${table})`);
 
-export const updateDomainRecord = (_domain: string, _table: string, id: string, fields: Record<string, any>, _tenantId = "t1") =>
-  apiFetch(`/api/v1/pipeline/entity/${id}`, { method: "PUT", body: fields }, `Update(${id})`);
+export const updateDomainRecord = (domain: string, table: string, id: string, fields: Record<string, any>, tenantId = "t1") =>
+  apiFetch(`/domain/${domain}/${table}/${id}?tenantId=${tenantId}`, { method: "PUT", body: fields }, `Update(${domain}/${table}/${id})`);
 
-export const deleteDomainRecord = (_domain: string, _table: string, id: string, _tenantId = "t1") =>
-  apiFetch(`/api/v1/pipeline/entity/${id}`, { method: "DELETE" }, `Delete(${id})`);
+export const deleteDomainRecord = (domain: string, table: string, id: string, tenantId = "t1") =>
+  apiFetch(`/domain/${domain}/${table}/${id}?tenantId=${tenantId}`, { method: "DELETE" }, `Delete(${domain}/${table}/${id})`);
 
 // ─── React Hooks (built on generic useApiFetch) ──────────────────────────────
 
@@ -163,8 +193,9 @@ export function useSpineReadiness() {
 }
 
 export function useSpineEntities<T = any>(type: string) {
+  const { initialized } = useSpine();
   const result = useApiFetch<{ type: string; count: number; entities: T[]; provenance: any }>(
-    () => fetchEntities<T>(type), [type]
+    () => fetchEntities<T>(type), [type, initialized], initialized
   );
   return { data: result.data?.entities ?? null, provenance: result.data?.provenance ?? null, loading: result.loading, error: result.error, refetch: result.refetch };
 }
@@ -210,26 +241,19 @@ export function SpineProvider({ children }: { children: ReactNode }) {
   const initialize = useCallback(async (params: { connectedApps: string[]; userName: string; role: string; orgType?: string; activeCtx?: string }) => {
     setInitializing(true);
     try {
+      const result = await initializeSpine(params);
       setConnectedApps(params.connectedApps);
       setUserName(params.userName);
       setRole(params.role);
-
-      // Call the actual Spine initialization API via Gateway Worker
-      const apiBase = import.meta.env.VITE_API_BASE_URL;
-      if (apiBase) {
-        await initializeSpine(params);
-        const rd = await fetchReadiness();
-        setReadiness(rd);
-        console.log("[SpineProvider] Initialized via Gateway Worker");
-      } else {
-        setReadiness(null);
-        console.log("[SpineProvider] Initialized locally (no VITE_API_BASE_URL)");
-      }
-
+      setReadiness(result.readiness);
       setInitialized(true);
+      console.log("[SpineProvider] SSOT initialized successfully", result.entityCounts);
     } catch (err) {
-      console.error("[SpineProvider] Initialization error:", err);
-      // Still mark as initialized so UI doesn't hang — degraded mode
+      console.error("[SpineProvider] Initialization failed:", err);
+      // Still mark as initialized so the app doesn't hang — data just won't be there
+      setConnectedApps(params.connectedApps);
+      setUserName(params.userName);
+      setRole(params.role);
       setInitialized(true);
     } finally {
       setInitializing(false);
@@ -237,28 +261,22 @@ export function SpineProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const addNewConnector = useCallback(async (connectorId: string) => {
-    setConnectedApps(prev => [...prev, connectorId]);
-    const apiBase = import.meta.env.VITE_API_BASE_URL;
-    if (apiBase) {
-      try {
-        await addConnector(connectorId);
-        const rd = await fetchReadiness();
-        setReadiness(rd);
-      } catch (err) {
-        console.error(`[SpineProvider] addConnector(${connectorId}) failed:`, err);
-      }
+    try {
+      const result = await addConnector(connectorId);
+      setConnectedApps(prev => [...prev, connectorId]);
+      setReadiness(result.readiness);
+      console.log(`[SpineProvider] Connector ${connectorId} added, SSOT re-normalized`);
+    } catch (err) {
+      console.error(`[SpineProvider] Failed to add connector ${connectorId}:`, err);
     }
   }, []);
 
   const refreshReadiness = useCallback(async () => {
-    const apiBase = import.meta.env.VITE_API_BASE_URL;
-    if (apiBase) {
-      try {
-        const rd = await fetchReadiness();
-        setReadiness(rd);
-      } catch (err) {
-        console.error("[SpineProvider] Readiness refresh failed:", err);
-      }
+    try {
+      const result = await fetchReadiness();
+      setReadiness(result);
+    } catch (err) {
+      console.error("[SpineProvider] Failed to refresh readiness:", err);
     }
   }, []);
 

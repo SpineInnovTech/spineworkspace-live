@@ -11,31 +11,15 @@ export type DomainId =
   | "account-success"
   | "revops"
   | "salesops"
-  | "sales"
   | "marketing"
+  | "support"
   | "finance"
-  | "service"
-  | "product-engineering"
-  | "procurement"
-  | "it-admin"
-  | "bizops"
+  | "legal"
+  | "hr"
+  | "tech"
   | "custom-dynamic";
 
 export type DomainMode = "legacyShell" | "dynamicWorkspace";
-
-export interface DomainConfig {
-  id: DomainId;
-  label: string;
-  shortLabel: string;
-  description: string;
-  icon: string;
-  gradient: string;
-  accentColor: string;
-  spineProjection: string; // which Spine projection to use
-  suggestedConnectors: string[];
-  defaultRole: string;
-  mode?: DomainMode;
-}
 
 export interface WorkspaceModule {
   id: string;
@@ -61,6 +45,20 @@ export interface UserWorkspaceLayout {
   layoutPositions?: Record<string, { row: number; col: number; span: number }>;
 }
 
+export interface DomainConfig {
+  id: DomainId;
+  label: string;
+  shortLabel: string;
+  description: string;
+  icon: string;
+  gradient: string;
+  accentColor: string;
+  spineProjection: string; // which Spine projection to use
+  suggestedConnectors: string[];
+  defaultRole: string;
+  mode?: DomainMode;
+}
+
 export const domainConfigs: Record<DomainId, DomainConfig> = {
   "integratewise-apac": {
     id: "integratewise-apac",
@@ -69,11 +67,12 @@ export const domainConfigs: Record<DomainId, DomainConfig> = {
     description:
       "Full platform console — manage integrations, workflows, users, and all modules across your organization",
     icon: "🌏",
-    gradient: "from-blue-500 to-indigo-600",
-    accentColor: "var(--iw-blue)",
+    gradient: "from-emerald-500 to-teal-600",
+    accentColor: "var(--iw-emerald)",
     spineProjection: "bizops",
     suggestedConnectors: ["salesforce", "slack", "jira", "stripe", "google-workspace"],
     defaultRole: "admin",
+    mode: "dynamicWorkspace",
   },
   personal: {
     id: "personal",
@@ -82,8 +81,8 @@ export const domainConfigs: Record<DomainId, DomainConfig> = {
     description:
       "Your individual productivity hub — tasks, calendar, notes, goals, and personal knowledge base",
     icon: "👤",
-    gradient: "from-violet-500 to-purple-600",
-    accentColor: "var(--iw-purple)",
+    gradient: "from-sky-400 to-blue-500",
+    accentColor: "var(--iw-blue)",
     spineProjection: "bizops",
     suggestedConnectors: ["google-workspace", "slack", "calendly", "github"],
     defaultRole: "developer",
@@ -95,8 +94,8 @@ export const domainConfigs: Record<DomainId, DomainConfig> = {
     description:
       "Customer health monitoring — account health scores, renewals, ticket tracking, and risk management",
     icon: "💚",
-    gradient: "from-emerald-500 to-green-600",
-    accentColor: "var(--iw-success)",
+    gradient: "from-teal-400 to-teal-600",
+    accentColor: "var(--iw-teal)",
     spineProjection: "bizops",
     suggestedConnectors: ["salesforce", "zendesk", "intercom", "slack", "hubspot"],
     defaultRole: "business-ops",
@@ -108,7 +107,7 @@ export const domainConfigs: Record<DomainId, DomainConfig> = {
     description:
       "Revenue intelligence — pipeline visibility, forecasting, quota tracking, and revenue analytics across the org",
     icon: "📈",
-    gradient: "from-cyan-500 to-blue-600",
+    gradient: "from-cyan-500 to-sky-600",
     accentColor: "var(--iw-blue)",
     spineProjection: "sales",
     suggestedConnectors: ["salesforce", "hubspot", "stripe", "quickbooks", "linkedin"],
@@ -121,12 +120,90 @@ export const domainConfigs: Record<DomainId, DomainConfig> = {
     description:
       "Sales execution hub — pipeline management, deal rooms, activity tracking, lead management, and rep performance",
     icon: "🎯",
-    gradient: "from-green-500 to-emerald-600",
+    gradient: "from-sky-500 to-teal-500",
     accentColor: "var(--iw-sales)",
     spineProjection: "sales",
     suggestedConnectors: ["salesforce", "linkedin", "calendly", "slack", "hubspot"],
     defaultRole: "sales",
     mode: "legacyShell",
+  },
+  marketing: {
+    id: "marketing",
+    label: "Marketing",
+    shortLabel: "Marketing",
+    description: "Campaigns, attribution, email studio, social, and marketing analytics",
+    icon: "📣",
+    gradient: "from-purple-500 to-pink-500",
+    accentColor: "var(--iw-purple)",
+    spineProjection: "marketing",
+    suggestedConnectors: ["hubspot", "mailchimp", "linkedin", "google-analytics"],
+    defaultRole: "marketing",
+    mode: "dynamicWorkspace",
+  },
+  support: {
+    id: "support",
+    label: "Customer Support",
+    shortLabel: "Support",
+    description: "Ticket management, knowledge base, and support analytics",
+    icon: "🎧",
+    gradient: "from-blue-500 to-indigo-600",
+    accentColor: "var(--iw-blue)",
+    spineProjection: "support",
+    suggestedConnectors: ["zendesk", "intercom", "freshdesk", "slack"],
+    defaultRole: "support",
+    mode: "dynamicWorkspace",
+  },
+  finance: {
+    id: "finance",
+    label: "Finance",
+    shortLabel: "Finance",
+    description: "Finance operations, invoicing, and revenue analytics",
+    icon: "💰",
+    gradient: "from-amber-500 to-orange-600",
+    accentColor: "var(--iw-amber)",
+    spineProjection: "finance",
+    suggestedConnectors: ["stripe", "quickbooks", "xero", "hubspot"],
+    defaultRole: "finance",
+    mode: "dynamicWorkspace",
+  },
+  legal: {
+    id: "legal",
+    label: "Legal",
+    shortLabel: "Legal",
+    description: "Contracts, compliance, and legal workflows",
+    icon: "⚖️",
+    gradient: "from-slate-600 to-slate-800",
+    accentColor: "var(--iw-slate)",
+    spineProjection: "bizops",
+    suggestedConnectors: ["docu-sign", "notion", "google-drive"],
+    defaultRole: "legal",
+    mode: "dynamicWorkspace",
+  },
+  hr: {
+    id: "hr",
+    label: "People & Culture",
+    shortLabel: "HR",
+    description: "Team management, hiring, and people analytics",
+    icon: "👥",
+    gradient: "from-rose-500 to-pink-600",
+    accentColor: "var(--iw-rose)",
+    spineProjection: "hr",
+    suggestedConnectors: ["bamboohr", "greenhouse", "slack", "google-workspace"],
+    defaultRole: "hr",
+    mode: "dynamicWorkspace",
+  },
+  tech: {
+    id: "tech",
+    label: "Engineering",
+    shortLabel: "Tech",
+    description: "Projects, tasks, docs, and knowledge for engineering teams",
+    icon: "💻",
+    gradient: "from-cyan-500 to-blue-600",
+    accentColor: "var(--iw-cyan)",
+    spineProjection: "tech",
+    suggestedConnectors: ["jira", "github", "slack", "linear"],
+    defaultRole: "developer",
+    mode: "dynamicWorkspace",
   },
   "custom-dynamic": {
     id: "custom-dynamic",
@@ -140,110 +217,6 @@ export const domainConfigs: Record<DomainId, DomainConfig> = {
     suggestedConnectors: [],
     defaultRole: "admin",
     mode: "dynamicWorkspace",
-  } as DomainConfig,
-  sales: {
-    id: "sales",
-    label: "Sales",
-    shortLabel: "Sales",
-    description:
-      "Sales execution — pipeline visibility, deal management, forecasting, and win rate tracking",
-    icon: "🎯",
-    gradient: "from-sky-500 to-blue-600",
-    accentColor: "#0EA5E9",
-    spineProjection: "sales",
-    suggestedConnectors: ["salesforce", "hubspot", "linkedin", "calendly"],
-    defaultRole: "sales",
-  },
-  marketing: {
-    id: "marketing",
-    label: "Marketing",
-    shortLabel: "Marketing",
-    description:
-      "Campaign management, lead generation, content, and attribution tracking",
-    icon: "📣",
-    gradient: "from-pink-500 to-rose-600",
-    accentColor: "#EC4899",
-    spineProjection: "marketing",
-    suggestedConnectors: ["marketo", "mailchimp", "hubspot", "slack"],
-    defaultRole: "marketing",
-  },
-  finance: {
-    id: "finance",
-    label: "Finance",
-    shortLabel: "Finance",
-    description:
-      "Revenue tracking, expense management, forecasting, and financial reporting",
-    icon: "💰",
-    gradient: "from-teal-500 to-cyan-600",
-    accentColor: "#14B8A6",
-    spineProjection: "finance",
-    suggestedConnectors: ["quickbooks", "stripe", "xero", "netsuite"],
-    defaultRole: "finance",
-  },
-  service: {
-    id: "service",
-    label: "Customer Service",
-    shortLabel: "Service",
-    description:
-      "Ticket management, CSAT tracking, knowledge base, and support analytics",
-    icon: "🎧",
-    gradient: "from-amber-500 to-orange-600",
-    accentColor: "#F59E0B",
-    spineProjection: "service",
-    suggestedConnectors: ["zendesk", "intercom", "freshdesk", "slack"],
-    defaultRole: "support",
-  },
-  "product-engineering": {
-    id: "product-engineering",
-    label: "Product & Engineering",
-    shortLabel: "Product",
-    description:
-      "Product roadmap, feature tracking, bug management, sprint planning, and deployment tracking",
-    icon: "💻",
-    gradient: "from-indigo-500 to-purple-600",
-    accentColor: "#6366F1",
-    spineProjection: "engineering",
-    suggestedConnectors: ["jira", "linear", "github", "asana"],
-    defaultRole: "engineering",
-  },
-  procurement: {
-    id: "procurement",
-    label: "Procurement",
-    shortLabel: "Procurement",
-    description:
-      "Vendor management, purchase orders, contract tracking, and spend analysis",
-    icon: "🛒",
-    gradient: "from-lime-500 to-green-600",
-    accentColor: "#84CC16",
-    spineProjection: "procurement",
-    suggestedConnectors: ["coupa", "ariba", "sap", "workday"],
-    defaultRole: "procurement",
-  },
-  "it-admin": {
-    id: "it-admin",
-    label: "IT & Admin",
-    shortLabel: "IT & Admin",
-    description:
-      "User management, security, integrations, compliance, and infrastructure monitoring",
-    icon: "🔧",
-    gradient: "from-slate-500 to-gray-600",
-    accentColor: "#64748B",
-    spineProjection: "it-admin",
-    suggestedConnectors: ["okta", "azure-ad", "datadog", "splunk"],
-    defaultRole: "admin",
-  },
-  bizops: {
-    id: "bizops",
-    label: "Business Operations",
-    shortLabel: "BizOps",
-    description:
-      "Project management, workflow automation, analytics, and cross-functional collaboration",
-    icon: "🌏",
-    gradient: "from-slate-900 to-slate-700",
-    accentColor: "#0C1222",
-    spineProjection: "bizops",
-    suggestedConnectors: ["asana", "monday", "airtable", "notion"],
-    defaultRole: "operations",
   },
 };
 
@@ -251,16 +224,14 @@ export const domainOrder: DomainId[] = [
   "integratewise-apac",
   "personal",
   "account-success",
-  "sales",
-  "marketing",
-  "finance",
-  "service",
-  "product-engineering",
-  "procurement",
-  "it-admin",
-  "bizops",
   "revops",
   "salesops",
+  "marketing",
+  "support",
+  "finance",
+  "legal",
+  "hr",
+  "tech",
   "custom-dynamic",
 ];
 

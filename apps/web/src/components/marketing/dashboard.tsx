@@ -21,7 +21,7 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from "recharts";
-import { useHydrateProjection } from "../hydration";
+import { useSpineProjection } from "../spine/spine-client";
 import { ReadinessBar } from "../spine/readiness-bar";
 
 interface MarketingProjection {
@@ -53,7 +53,7 @@ const statusColors: Record<string, string> = {
 };
 
 export function MarketingDashboard() {
-  const { data: projection, loading, error } = useHydrateProjection<MarketingProjection>("marketing");
+  const { data: projection, loading, error } = useSpineProjection<MarketingProjection>("marketing");
 
   if (loading) {
     return (

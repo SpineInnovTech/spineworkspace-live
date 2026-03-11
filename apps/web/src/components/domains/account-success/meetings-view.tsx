@@ -154,9 +154,9 @@ function MeetingCard({ meeting: m }: { meeting: CSMMeeting }) {
             </div>
             <span className="text-[10px] text-muted-foreground">{m.participants.length} participants</span>
             <div className="flex items-center gap-2 ml-auto">
-              {m.hasNotes && <FileText className="w-3.5 h-3.5 text-muted-foreground" />}
-              {m.hasRecording && <Video className="w-3.5 h-3.5 text-muted-foreground" />}
-              {m.followUpTasks && m.followUpTasks > 0 && (
+              {m.hasNotes && <FileText className="w-3.5 h-3.5 text-muted-foreground" title="Notes available" />}
+              {m.hasRecording && <Video className="w-3.5 h-3.5 text-muted-foreground" title="Recording available" />}
+              {m.followUpTasks > 0 && (
                 <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-[var(--iw-blue)]/10 text-[var(--iw-blue)]" style={{ fontWeight: 500 }}>
                   {m.followUpTasks} follow-ups
                 </span>

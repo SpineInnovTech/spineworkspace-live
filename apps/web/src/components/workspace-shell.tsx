@@ -1,64 +1,45 @@
 import { useState, useEffect, useCallback, type ReactNode } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { useLocation, useNavigate } from "react-router";
 import { Sidebar } from "./sidebar";
 import { TopBar } from "./top-bar";
 import { IntelligenceOverlay } from "./intelligence-overlay-new";
 import { CommandPalette } from "./command-palette";
-import { type CTXEnum, type L1Module, type IntelligenceAlert } from "./spine/types";
+import { type CTXEnum, type L1Module, type ViewContext, type IntelligenceAlert } from "./spine/types";
 import { useSpine } from "./spine/spine-client";
 import { L1ModuleContent } from "./l1-module-content";
+import { IntegrationsHub } from "./integrations-hub";
+import { SettingsPage } from "./settings-page";
+import { SubscriptionsPage } from "./subscriptions-page";
+import { ProfilePage } from "./profile-page";
+import { AIChat } from "./ai-chat";
 import { AlertTriangle, X, Zap, ChevronRight } from "lucide-react";
 import { useTheme } from "./theme-provider";
 
+// ── Domain Deep Dive Shells ──
 import { AccountSuccessShell } from "./domains/account-success/shell";
 import { PersonalShell } from "./domains/personal/shell";
 import { RevOpsShell } from "./domains/revops/shell";
 import { SalesOpsShell } from "./domains/salesops/shell";
 import { DynamicWorkView } from "./domains/dynamic/DynamicWorkView";
 import { domainConfigs } from "./domains/domain-types";
-import { connector } from "@/lib/api-client";
 
-export type DeepDiveDomain = "account-success" | "personal" | "revops" | "salesops" | "custom-dynamic" | null;
+// ── Deep Dive domain type (all 12 domains) ──
+export type DeepDiveDomain =
+  | "integratewise-apac"
+  | "personal"
+  | "account-success"
+  | "revops"
+  | "salesops"
+  | "marketing"
+  | "support"
+  | "finance"
+  | "legal"
+  | "hr"
+  | "tech"
+  | "custom-dynamic"
+  | null;
 
-const L1_TO_MODULE_ID: Partial<Record<L1Module, string>> = {
-  Home: "dashboard",
-  Projects: "projects",
-  Accounts: "accounts",
-  Contacts: "contacts",
-  Meetings: "meetings",
-  Docs: "docs",
-  Tasks: "tasks",
-  Calendar: "calendar",
-  Notes: "notes",
-  "Knowledge Space": "knowledge-space",
-  Team: "team",
-  Pipeline: "pipeline",
-  Risks: "risks",
-  Expansion: "expansion",
-  Analytics: "analytics",
-  Integrations: "integrations",
-  Settings: "settings",
-  Campaigns: "campaigns",
-  Workflows: "workflows",
-  Deals: "deals",
-  Forecasting: "forecasting",
-  Activities: "activities",
-  Quotes: "quotes",
-  Attribution: "attribution",
-  Forms: "forms",
-  Social: "social",
-  "Email Studio": "email",
-  Blog: "blog",
-  SEO: "seo",
-  "Media Library": "media",
-  Pages: "pages",
-  Theme: "theme",
-  Website: "website",
-  Approvals: "approvals",
-  Admin: "admin",
-};
-
+// Module mapping for CTX
 const CTX_MODULES: Record<CTXEnum, L1Module[]> = {
   CTX_CS: ["Home", "Accounts", "Contacts", "Meetings", "Docs", "Tasks", "Calendar", "Risks", "Expansion", "Analytics", "Workflows", "Projects"],
   CTX_SALES: ["Home", "Pipeline", "Deals", "Accounts", "Contacts", "Forecasting", "Activities", "Quotes", "Meetings", "Tasks", "Calendar", "Docs", "Analytics"],
@@ -72,24 +53,21 @@ const CTX_MODULES: Record<CTXEnum, L1Module[]> = {
   CTX_LEGAL: ["Home", "Docs", "Tasks", "Analytics"],
 };
 
+// Simulated intelligence alerts
 const DEMO_ALERTS: IntelligenceAlert[] = [
   {
-    id: "a1",
-    severity: "critical",
+    id: "a1", severity: "critical",
     title: "Renewal Risk — FinanceFlow Solutions",
     message: "3 P1 tickets, champion silent for 12 days, payment failed twice. Renewal in 29 days.",
     source: "Salesforce + Zendesk + Stripe",
-    timestamp: "2 min ago",
-    actionLabel: "View Account",
+    timestamp: "2 min ago", actionLabel: "View Account",
   },
   {
-    id: "a2",
-    severity: "warning",
+    id: "a2", severity: "warning",
     title: "Schema Drift Detected — Jira Integration",
     message: "2 fields changed upstream. Auto-correction proposed and ready for review.",
     source: "Jira → Data Spine",
-    timestamp: "8 min ago",
-    actionLabel: "Review",
+    timestamp: "8 min ago", actionLabel: "Review",
   },
 ];
 
@@ -99,25 +77,21 @@ const MOCK_PROFILES = [
   { role: "success", ctx: "CTX_CS", label: "CS (Account Success)" },
   { role: "marketing", ctx: "CTX_MARKETING", label: "Marketing (RevOps)" },
   { role: "tech", ctx: "CTX_TECH", label: "Tech (Personal Only)" },
-] as const;
+];
 
-function IntelligenceAlertBanner({
-  alerts,
-  onDismiss,
-  onAction,
-}: {
+function IntelligenceAlertBanner({ alerts, onDismiss, onAction }: {
   alerts: IntelligenceAlert[];
   onDismiss: (id: string) => void;
   onAction: (alert: IntelligenceAlert) => void;
 }) {
-  const activeAlerts = alerts.filter((a) => !a.dismissed);
+  const activeAlerts = alerts.filter(a => !a.dismissed);
   if (activeAlerts.length === 0) return null;
 
   const alert = activeAlerts[0];
   const colors = {
     critical: { bg: "bg-red-500/10 border-red-500/20", text: "text-red-400", icon: "text-red-400", badge: "bg-red-500" },
     warning: { bg: "bg-amber-500/10 border-amber-500/20", text: "text-amber-400", icon: "text-amber-400", badge: "bg-amber-500" },
-    info: { bg: "bg-sky-500/10 border-sky-500/20", text: "text-sky-400", icon: "text-sky-400", badge: "bg-sky-500" },
+    info: { bg: "bg-primary/10 border-primary/20", text: "text-primary", icon: "text-primary", badge: "bg-primary" },
   };
   const c = colors[alert.severity];
 
@@ -139,7 +113,9 @@ function IntelligenceAlertBanner({
         </div>
         <div className="flex items-center gap-2 shrink-0">
           <span className="text-[9px] opacity-50">{alert.timestamp}</span>
-          {activeAlerts.length > 1 && <span className="text-[9px] font-bold opacity-60">+{activeAlerts.length - 1} more</span>}
+          {activeAlerts.length > 1 && (
+            <span className="text-[9px] font-bold opacity-60">+{activeAlerts.length - 1} more</span>
+          )}
           {alert.actionLabel && (
             <button
               onClick={() => onAction(alert)}
@@ -148,12 +124,7 @@ function IntelligenceAlertBanner({
               {alert.actionLabel} <ChevronRight className="w-2.5 h-2.5" />
             </button>
           )}
-          <button
-            onClick={() => onDismiss(alert.id)}
-            className="p-0.5 rounded hover:bg-white/40"
-            aria-label="Dismiss alert"
-            title="Dismiss alert"
-          >
+          <button onClick={() => onDismiss(alert.id)} className="p-0.5 rounded hover:bg-white/40">
             <X className="w-3 h-3" />
           </button>
         </div>
@@ -162,142 +133,117 @@ function IntelligenceAlertBanner({
   );
 }
 
-function ConnectorSetupBanner({ onNavigateToIntegrations }: { onNavigateToIntegrations: () => void }) {
-  const [dismissed, setDismissed] = useState(false);
-  const [pendingConnectors, setPendingConnectors] = useState<string[]>([]);
-
-  useEffect(() => {
-    try {
-      const keys = Object.keys(localStorage);
-      const onboardingKey = keys.find(k => k.startsWith('iw_onboarding_'));
-      if (onboardingKey) {
-        const data = JSON.parse(localStorage.getItem(onboardingKey) || '{}');
-        const connectors = data.connectors || {};
-        const selected = Object.values(connectors).filter(Boolean) as string[];
-        if (selected.length > 0) {
-          connector.list().then((list: any) => {
-            const connected = Array.isArray(list)
-              ? list.filter((c: any) => c.status === 'connected').map((c: any) => c.provider || c.name)
-              : [];
-            const pending = selected.filter(s => !connected.includes(s));
-            setPendingConnectors(pending);
-          }).catch(() => setPendingConnectors(selected));
-        }
-      }
-    } catch { /* ignore */ }
-  }, []);
-
-  if (dismissed || pendingConnectors.length === 0) return null;
-
-  return (
-    <div className="bg-emerald-500/10 border-b border-emerald-500/20 px-4 py-2 flex items-center gap-3 shrink-0">
-      <Zap className="w-4 h-4 text-emerald-400 shrink-0" />
-      <span className="text-xs text-emerald-300 flex-1">
-        Complete your setup: connect <strong>{pendingConnectors.join(', ')}</strong> to see real data in your workspace.
-      </span>
-      <button
-        onClick={onNavigateToIntegrations}
-        className="text-xs font-bold px-3 py-1 rounded bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 transition-colors"
-      >
-        Connect Now
-      </button>
-      <button
-        onClick={() => setDismissed(true)}
-        className="p-0.5 rounded hover:bg-white/10"
-        aria-label="Dismiss connector setup banner"
-      >
-        <X className="w-3 h-3 text-emerald-400/60" />
-      </button>
-    </div>
-  );
-}
-
 interface WorkspaceShellProps {
   children?: ReactNode;
   initialCtx?: CTXEnum;
-  initialModule?: L1Module;
-  initialDeepDive?: DeepDiveDomain;
   onNavigateToOverview?: () => void;
 }
 
-export function WorkspaceShell({
-  children,
-  initialCtx,
-  initialModule,
-  initialDeepDive,
-  onNavigateToOverview,
-}: WorkspaceShellProps) {
+export function WorkspaceShell({ children, initialCtx, onNavigateToOverview }: WorkspaceShellProps) {
   const spine = useSpine();
   const { isDark } = useTheme();
-  const navigate = useNavigate();
-  const location = useLocation();
-
+  
+  // Mock Profile Override State
   const [mockOverride, setMockOverride] = useState<{ role: string; ctx: CTXEnum } | null>(null);
+  
   const currentRole = mockOverride ? mockOverride.role : spine.role;
   const currentInitialCtx = mockOverride ? mockOverride.ctx : (initialCtx || "CTX_BIZOPS");
 
   const [activeCtx, setActiveCtx] = useState<CTXEnum>(currentInitialCtx);
-  const [activeModule, setActiveModule] = useState<L1Module>(initialModule || "Home");
+  const [activeModule, setActiveModule] = useState<L1Module>("Home");
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [intelligenceOpen, setIntelligenceOpen] = useState(false);
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
   const [alerts, setAlerts] = useState(DEMO_ALERTS);
-  const [deepDiveMode, setDeepDiveMode] = useState<DeepDiveDomain>(initialDeepDive || null);
+  const [deepDiveMode, setDeepDiveMode] = useState<DeepDiveDomain>(null);
   const [showMockSwitcher, setShowMockSwitcher] = useState(false);
 
+  // When mock override changes, update the activeCtx
   useEffect(() => {
-    if (mockOverride) setActiveCtx(mockOverride.ctx);
+    if (mockOverride) {
+      setActiveCtx(mockOverride.ctx);
+    }
   }, [mockOverride]);
 
   const isBusinessUser = currentInitialCtx === "CTX_BIZOPS" || currentRole.toLowerCase().includes("business");
   const allowedContexts = isBusinessUser ? (Object.keys(CTX_MODULES) as CTXEnum[]) : [currentInitialCtx];
 
+  // All 12 domains for business users; role-scoped for others
   const allowedDeepDives: string[] = ["personal"];
-  if (!isBusinessUser) {
-    if (currentInitialCtx === "CTX_CS" || currentRole.toLowerCase().includes("success")) allowedDeepDives.push("account-success");
+  if (isBusinessUser) {
+    allowedDeepDives.push(
+      "integratewise-apac",
+      "account-success",
+      "revops",
+      "salesops",
+      "marketing",
+      "support",
+      "finance",
+      "legal",
+      "hr",
+      "tech",
+      "custom-dynamic"
+    );
+  } else {
+    if (currentInitialCtx === "CTX_CS" || currentRole.toLowerCase().includes("success"))
+      allowedDeepDives.push("account-success");
     if (currentInitialCtx === "CTX_SALES" || currentRole.toLowerCase().includes("sales")) {
-      allowedDeepDives.push("salesops");
-      allowedDeepDives.push("revops");
+      allowedDeepDives.push("salesops", "revops");
     }
-    if (currentInitialCtx === "CTX_MARKETING" || currentRole.toLowerCase().includes("marketing")) allowedDeepDives.push("revops");
+    if (currentInitialCtx === "CTX_MARKETING" || currentRole.toLowerCase().includes("marketing"))
+      allowedDeepDives.push("revops", "marketing");
+    if (currentInitialCtx === "CTX_SUPPORT" || currentRole.toLowerCase().includes("support"))
+      allowedDeepDives.push("support");
+    if (currentInitialCtx === "CTX_FINANCE" || currentRole.toLowerCase().includes("finance"))
+      allowedDeepDives.push("finance");
+    if (currentInitialCtx === "CTX_LEGAL" || currentRole.toLowerCase().includes("legal"))
+      allowedDeepDives.push("legal");
+    if (currentInitialCtx === "CTX_HR" || currentRole.toLowerCase().includes("hr"))
+      allowedDeepDives.push("hr");
+    if (currentInitialCtx === "CTX_TECH" || currentRole.toLowerCase().includes("tech"))
+      allowedDeepDives.push("tech");
   }
 
+  // Keyboard shortcuts
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === "k") {
-        e.preventDefault();
-        setCommandPaletteOpen(true);
-      }
-      if ((e.metaKey || e.ctrlKey) && e.key === "j") {
-        e.preventDefault();
-        setIntelligenceOpen((prev) => !prev);
-      }
-      if (e.key === "Escape" && deepDiveMode) {
-        setDeepDiveMode(null);
-      }
+      if ((e.metaKey || e.ctrlKey) && e.key === "k") { e.preventDefault(); setCommandPaletteOpen(true); }
+      if ((e.metaKey || e.ctrlKey) && e.key === "j") { e.preventDefault(); setIntelligenceOpen(prev => !prev); }
+      // Escape exits Deep Dive
+      if (e.key === "Escape" && deepDiveMode) { setDeepDiveMode(null); }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [deepDiveMode]);
 
   const currentModules = CTX_MODULES[activeCtx] || CTX_MODULES.CTX_BIZOPS;
-  const dismissAlert = (id: string) => setAlerts((prev) => prev.map((a) => (a.id === id ? { ...a, dismissed: true } : a)));
+
+  const dismissAlert = (id: string) => setAlerts(prev => prev.map(a => a.id === id ? { ...a, dismissed: true } : a));
   const handleAlertAction = (alert: IntelligenceAlert) => {
     if (alert.title.includes("FinanceFlow")) setActiveModule("Accounts");
+    else setIntelligenceOpen(true);
     dismissAlert(alert.id);
   };
 
   const handleDeepDive = useCallback((domain: string) => {
     setDeepDiveMode(domain as DeepDiveDomain);
   }, []);
+
   const handleExitDeepDive = useCallback(() => {
     setDeepDiveMode(null);
   }, []);
 
+  // ── Deep Dive Mode: Render full domain shell ──
   if (deepDiveMode) {
-    const domainConfig = domainConfigs[deepDiveMode];
+    const domainConfig = domainConfigs[deepDiveMode as keyof typeof domainConfigs];
     if (domainConfig?.mode === "dynamicWorkspace") {
-      return <DynamicWorkView domainId={deepDiveMode} onSwitchDomain={handleExitDeepDive} />;
+      return (
+        <DynamicWorkView
+          domainId={deepDiveMode}
+          onSwitchDomain={handleExitDeepDive}
+          userRole={domainConfig?.defaultRole}
+        />
+      );
     }
 
     const shellProps = { onSwitchDomain: handleExitDeepDive };
@@ -310,41 +256,30 @@ export function WorkspaceShell({
         return <RevOpsShell {...shellProps} />;
       case "salesops":
         return <SalesOpsShell {...shellProps} />;
+      default:
+        // Fallback for any domain without a legacy shell
+        return (
+          <DynamicWorkView
+            domainId={deepDiveMode}
+            onSwitchDomain={handleExitDeepDive}
+            userRole={domainConfig?.defaultRole}
+          />
+        );
     }
   }
 
+  // Route to correct view
   const renderContent = () => {
     return children || <L1ModuleContent module={activeModule} activeCtx={activeCtx} />;
   };
 
-  useEffect(() => {
-    const deepDivePathMap: Partial<Record<Exclude<DeepDiveDomain, null>, string>> = {
-      personal: "/app/personal/dashboard",
-      "account-success": "/app/work/account-health",
-      revops: "/app/work/revenue",
-      salesops: "/app/work/pipeline",
-      "custom-dynamic": "/app/work/dashboard",
-    };
-
-    const targetPath = deepDiveMode
-      ? deepDivePathMap[deepDiveMode] || "/app/work/dashboard"
-      : `/app/work/${L1_TO_MODULE_ID[activeModule] || "dashboard"}`;
-
-    if (location.pathname !== targetPath) {
-      navigate(targetPath, { replace: true });
-    }
-  }, [activeModule, deepDiveMode, location.pathname, navigate]);
-
   return (
-    <div className="h-screen w-screen flex overflow-hidden font-sans bg-background text-foreground">
+    <div className={`h-screen w-screen flex overflow-hidden font-sans bg-background text-foreground`}>
       <Sidebar
         activeModule={activeModule}
         onModuleChange={(m) => setActiveModule(m as L1Module)}
         activeCtx={activeCtx}
-        onCtxChange={(ctx) => {
-          setActiveCtx(ctx);
-          setActiveModule("Home");
-        }}
+        onCtxChange={(ctx) => { setActiveCtx(ctx); setActiveModule("Home"); }}
         modules={currentModules}
         collapsed={sidebarCollapsed}
         onToggleCollapse={() => setSidebarCollapsed(!sidebarCollapsed)}
@@ -360,8 +295,8 @@ export function WorkspaceShell({
 
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden relative">
         <TopBar
-          activeModule={activeModule}
-          activeView=""
+          activeModule={activeModule as any}
+          activeView={"" as any}
           sidebarCollapsed={sidebarCollapsed}
           onToggleSidebar={() => setSidebarCollapsed(!sidebarCollapsed)}
           onOpenCommandPalette={() => setCommandPaletteOpen(true)}
@@ -369,15 +304,14 @@ export function WorkspaceShell({
           onNavigateToOverview={onNavigateToOverview}
         />
 
+        {/* Intelligence Alert Banner */}
         <IntelligenceAlertBanner alerts={alerts} onDismiss={dismissAlert} onAction={handleAlertAction} />
-
-        <ConnectorSetupBanner onNavigateToIntegrations={() => setActiveModule("Integrations" as L1Module)} />
-
+        
         <main className="flex-1 overflow-hidden relative">
           {renderContent()}
-          <IntelligenceOverlay
-            isOpen={intelligenceOpen}
-            onClose={() => setIntelligenceOpen(false)}
+          <IntelligenceOverlay 
+            isOpen={intelligenceOpen} 
+            onClose={() => setIntelligenceOpen(false)} 
             activeCtx={activeCtx}
           />
         </main>
@@ -390,6 +324,7 @@ export function WorkspaceShell({
         onDeepDive={handleDeepDive}
       />
 
+      {/* Dev Tool: Mock Profile Switcher */}
       <div className="fixed bottom-4 right-4 z-50 flex flex-col items-end">
         <AnimatePresence>
           {showMockSwitcher && (
@@ -401,12 +336,7 @@ export function WorkspaceShell({
             >
               <div className="p-3 border-b border-border bg-muted/50 font-semibold flex justify-between items-center">
                 Test Role Views
-                <button
-                  onClick={() => setShowMockSwitcher(false)}
-                  className="text-muted-foreground hover:text-foreground"
-                  aria-label="Close role switcher"
-                  title="Close role switcher"
-                >
+                <button onClick={() => setShowMockSwitcher(false)} className="text-muted-foreground hover:text-foreground">
                   <X className="w-4 h-4" />
                 </button>
               </div>
@@ -417,10 +347,10 @@ export function WorkspaceShell({
                     onClick={() => {
                       setMockOverride({ role: profile.role, ctx: profile.ctx as CTXEnum });
                       setShowMockSwitcher(false);
-                      setDeepDiveMode(null);
+                      setDeepDiveMode(null); // Reset deep dive when changing roles
                     }}
                     className={`w-full text-left px-3 py-2 rounded-md hover:bg-secondary transition-colors ${
-                      mockOverride?.role === profile.role ? "bg-emerald-500/10 text-emerald-400 font-medium" : ""
+                      mockOverride?.role === profile.role ? "bg-primary/10 text-primary font-medium" : ""
                     }`}
                   >
                     {profile.label}
@@ -443,12 +373,11 @@ export function WorkspaceShell({
         </AnimatePresence>
         <button
           onClick={() => setShowMockSwitcher(!showMockSwitcher)}
-          className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-full text-xs font-semibold shadow-lg transition-colors flex items-center gap-2"
+          className="px-3 py-1.5 bg-primary hover:bg-primary/90 text-primary-foreground rounded-full text-xs font-semibold shadow-lg transition-colors flex items-center gap-2"
         >
           <Zap className="w-3.5 h-3.5" /> Dev: Test Roles
         </button>
       </div>
-
     </div>
   );
 }

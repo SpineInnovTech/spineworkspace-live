@@ -34,22 +34,22 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     try {
       const stored = localStorage.getItem(STORAGE_KEY) as ThemeMode | null;
       if (stored && ["light", "dark", "system"].includes(stored)) return stored;
-    } catch {
-      // ignore storage read errors
-    }
+    } catch {}
     return "system";
   });
 
   const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>(() =>
-    resolveTheme(theme === "system" ? "system" : theme),
+    resolveTheme(theme === "system" ? "system" : theme)
   );
 
+  // Apply theme class to <html>
   useEffect(() => {
     const resolved = resolveTheme(theme);
     setResolvedTheme(resolved);
     document.documentElement.classList.toggle("dark", resolved === "dark");
   }, [theme]);
 
+  // Listen to system preference changes (when mode = "system")
   useEffect(() => {
     if (theme !== "system") return;
     const mq = window.matchMedia("(prefers-color-scheme: dark)");
@@ -65,9 +65,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const setTheme = (newTheme: ThemeMode) => {
     try {
       localStorage.setItem(STORAGE_KEY, newTheme);
-    } catch {
-      // ignore storage write errors
-    }
+    } catch {}
     setThemeState(newTheme);
   };
 

@@ -9,7 +9,6 @@ import {
   Image, Filter, X, ExternalLink, MoreHorizontal, FolderOpen,
 } from "lucide-react";
 import { documents as allDocuments, formatFileSize, type CSMDocument } from "./csm-data";
-import { EmptyState } from "../../ui/empty-state";
 
 type ViewMode = "grid" | "list";
 
@@ -79,13 +78,7 @@ export function DocumentsView() {
       </div>
 
       <div className="flex-1 overflow-y-auto p-6">
-        {filtered.length === 0 ? (
-          <EmptyState
-            variant={search || spaceFilter !== "all" ? "no-results" : "no-documents"}
-            ctaLabel={search || spaceFilter !== "all" ? undefined : "Upload Document"}
-            onAction={search || spaceFilter !== "all" ? undefined : () => console.log("Upload")}
-          />
-        ) : mode === "grid" ? <DocGrid docs={filtered} /> : <DocList docs={filtered} />}
+        {mode === "grid" ? <DocGrid docs={filtered} /> : <DocList docs={filtered} />}
       </div>
     </div>
   );

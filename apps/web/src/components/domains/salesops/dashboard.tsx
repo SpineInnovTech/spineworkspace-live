@@ -22,11 +22,11 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from "recharts";
-import { useHydrateProjection } from "../../hydration/use-hydrate-projection";
+import { useSpineProjection } from "../../spine/spine-client";
 import { ReadinessBar } from "../../spine/readiness-bar";
 
 export function SalesOpsDashboard() {
-  const { data: projection, loading } = useHydrateProjection<any>("sales");
+  const { data: projection, loading } = useSpineProjection<any>("sales");
 
   if (loading) {
     return <div className="flex items-center justify-center h-full"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>;

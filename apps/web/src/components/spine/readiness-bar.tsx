@@ -19,16 +19,10 @@ export function ReadinessBar({ department }: { department: string }) {
   const { readiness } = useSpine();
   const [expanded, setExpanded] = useState(false);
 
-  // Map department name to readiness key with defensive fallback
-  const deptKey = department === "ops" ? "bizops" : department;
-  const deptReadiness = readiness?.[deptKey];
-  
-  // Don't render if no readiness data yet
-  if (!deptReadiness || !deptReadiness.buckets || deptReadiness.buckets.length === 0) {
-    return null;
-  }
+  const deptReadiness = readiness?.[department === "ops" ? "bizops" : department];
+  if (!deptReadiness) return null;
 
-  const config = stateConfig[deptReadiness.overallState] || stateConfig.off;
+  const config = stateConfig[deptReadiness.overallState];
 
   return (
     <div className="bg-card border border-border rounded-lg overflow-hidden">
