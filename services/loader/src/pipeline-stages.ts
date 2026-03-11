@@ -34,6 +34,8 @@ export interface IngestionContext {
   storeUrl?: string;
   /** THINK_QUEUE for async analysis */
   thinkQueue?: Queue;
+  /** Adaptive Spine: when set, only allow envelope.meta.domain in this list (e.g. REVOPS, CUSTOMER_SUCCESS) */
+  allowedDomainKeys?: string[];
 }
 
 /** Enriched envelope that accumulates metadata through stages */
@@ -527,6 +529,17 @@ async function stage3_Filter(envelope: PipelineEnvelope, ctx: IngestionContext):
     envelope.meta.validation_warnings.push('Tenant ID is missing or default');
   }
 
+  // Adaptive Spine: skip if domain not in tenant's Spine config
+  if (ctx.allowedDomainKeys && ctx.allowedDomainKeys.length > 0) {
+    const domain = envelope.meta.domain || '';
+    if (!ctx.allowedDomainKeys.includes(domain)) {
+      (envelope as any).meta = { ...envelope.meta, skipped: true };
+      (envelope as any).__pipeline = { skip_reason: 'domain not in tenant Spine config', skipped: true };
+      console.log(`[S3:Filter] Skipped — domain ${domain} not in tenant allowed domains [${ctx.allowedDomainKeys.join(', ')}]`);
+      return envelope;
+    }
+  }
+
   // Idempotency check via D1 (if available)
   if (ctx.db) {
     try {
@@ -818,7 +831,7 @@ export async function run8StagePipeline(data: any, ctx: IngestionContext): Promi
   // S2: Classifier
   envelope = await timed('S2_Classifier', () => stage2_Classifier(envelope, ctx));
 
-  // S3: Filter (dedup)
+  // S3: Filter (dedup + Adaptive Spine domain filter)
   envelope = await timed('S3_Filter', () => stage3_Filter(envelope, ctx));
 
   // Short-circuit on duplicate
@@ -830,6 +843,22 @@ export async function run8StagePipeline(data: any, ctx: IngestionContext): Promi
         fingerprint: envelope.fingerprint,
         is_duplicate: true,
         skipped: true,
+        stage_timings: stageTimings,
+        total_ms: Date.now() - pipelineStart,
+      },
+    };
+  }
+
+  // Short-circuit when domain not in tenant Spine config (Adaptive Spine)
+  if ((envelope.meta as any).skipped && (envelope as any).__pipeline?.skip_reason) {
+    console.log(`[Pipeline] Skipped (tenant domain filter) — ${(envelope as any).__pipeline.skip_reason} (${Date.now() - pipelineStart}ms)`);
+    return {
+      ...envelope.canonical,
+      __pipeline: {
+        fingerprint: envelope.fingerprint,
+        is_duplicate: false,
+        skipped: true,
+        skip_reason: (envelope as any).__pipeline.skip_reason,
         stage_timings: stageTimings,
         total_ms: Date.now() - pipelineStart,
       },

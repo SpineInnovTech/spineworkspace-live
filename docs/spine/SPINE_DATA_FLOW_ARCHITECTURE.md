@@ -1,5 +1,7 @@
 # Spine Data Flow Architecture: Loader → n8n → Store → Brainstorm
 
+> **⚠️ Superseded for current stack:** This doc describes Loader → **n8n** → Store. The **canonical** flow is **Loader (8-stage pipeline) → Normalizer → Spine**. See **[SPINE_AS_FOUNDATION_ARCHITECTURE.md](../SPINE_AS_FOUNDATION_ARCHITECTURE.md)** (§ Stage 1 and § Adaptive Spine End-to-End) and **[LOADER_NORMALIZER_SPINE_VERIFICATION.md](../LOADER_NORMALIZER_SPINE_VERIFICATION.md)**. This file is kept for historical reference.
+
 **Date:** 2026-01-18  
 **Key Understanding:** Loader analyzes schema, n8n normalizes with AI
 

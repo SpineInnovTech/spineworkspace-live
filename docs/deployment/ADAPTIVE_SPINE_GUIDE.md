@@ -33,6 +33,8 @@ The Adaptive Spine is **L3 (Truth & Learning Layer)** of IntegrateWise OS — a 
 
 > **L3 unlocks L1 work modules only when your truth is ready — and provides L2 intelligence with structured, observable reality.**
 
+For **implementation steps and next actions**, see [ADAPTIVE_SPINE_CREATION_AND_NEXT_STEPS.md](../ADAPTIVE_SPINE_CREATION_AND_NEXT_STEPS.md) and [DOCS_TO_IMPLEMENTATION.md](../DOCS_TO_IMPLEMENTATION.md).
+
 ---
 
 ## 📊 IntegrateWise OS Architecture (Canonical Model)
