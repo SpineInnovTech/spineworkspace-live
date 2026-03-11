@@ -6,7 +6,8 @@ import { IntelligenceOverlay } from "./intelligence-overlay-new";
 import { CommandPalette } from "./command-palette";
 import { type CTXEnum, type L1Module, type ViewContext, type IntelligenceAlert } from "./spine/types";
 import { useSpine } from "./spine/spine-client";
-import { setViewContext } from "../lib/api-client";
+import { setViewContext, getApiBaseUrl } from "../lib/api-client";
+import { createSignalStream } from "../lib/stream-client";
 import { L1ModuleContent } from "./l1-module-content";
 import { IntegrationsHub } from "./integrations-hub";
 import { SettingsPage } from "./settings-page";
@@ -138,9 +139,10 @@ interface WorkspaceShellProps {
   children?: ReactNode;
   initialCtx?: CTXEnum;
   onNavigateToOverview?: () => void;
+  onLogout?: () => void;
 }
 
-export function WorkspaceShell({ children, initialCtx, onNavigateToOverview }: WorkspaceShellProps) {
+export function WorkspaceShell({ children, initialCtx, onNavigateToOverview, onLogout }: WorkspaceShellProps) {
   const spine = useSpine();
   const { isDark } = useTheme();
   
@@ -170,6 +172,25 @@ export function WorkspaceShell({ children, initialCtx, onNavigateToOverview }: W
   useEffect(() => {
     setViewContext(activeCtx);
   }, [activeCtx]);
+
+  // L1→L3: Connect SignalStream for real-time updates (when API is configured)
+  useEffect(() => {
+    const baseUrl = getApiBaseUrl();
+    if (!baseUrl) return; // No backend — skip
+
+    const stream = createSignalStream({
+      tenantId: "default",
+      userId: spine.userName || "anonymous",
+      channels: ["signal.*", "analytics"],
+    });
+
+    stream.onStatus((status) => {
+      console.log(`[WorkspaceShell] Stream status: ${status}`);
+    });
+
+    stream.connect();
+    return () => stream.disconnect();
+  }, [spine.userName]);
 
   const isBusinessUser = currentInitialCtx === "CTX_BIZOPS" || currentRole.toLowerCase().includes("business");
   const allowedContexts = isBusinessUser ? (Object.keys(CTX_MODULES) as CTXEnum[]) : [currentInitialCtx];
@@ -297,6 +318,7 @@ export function WorkspaceShell({ children, initialCtx, onNavigateToOverview }: W
         showAllDomains={isBusinessUser}
         allowedDeepDives={allowedDeepDives}
         roleOverride={mockOverride?.role}
+        onLogout={onLogout}
       />
 
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden relative">

@@ -29,9 +29,13 @@ import { UnifiedLandingPage } from "./components/landing/UnifiedLandingPage";
 // ── Auth ──
 import { LoginPage } from "./components/auth/login-page";
 import { SignUpPage } from "./components/auth/signup-page";
+import { AuthProvider, useAuth } from "./components/auth/auth-provider";
 
 // ── API Client (Gateway wiring) ──
-import { initApiClient, getViewContextValue, workspace, getApiBaseUrl } from "./lib/api-client";
+import { initApiClient, getViewContextValue, workspace, getApiBaseUrl, connector } from "./lib/api-client";
+
+/** Demo mode flag — set VITE_DEMO_AUTH=true to use setTimeout-based demo auth */
+const DEMO_AUTH = import.meta.env.VITE_DEMO_AUTH === "true";
 
 // ── Full Workspace System ──
 import {
@@ -127,9 +131,9 @@ const ALL_PAGES = new Set([
 const PAGE_TRANSITION = { duration: 0.3 };
 
 // ─── API Client Init (Phase 2 wiring) ───────────────────────────────────────
-// Calls initApiClient so pipeline, connector, cognitive, knowledge routes work.
-// Demo mode: null token, "default" tenant. Replace with AuthProvider accessors when wired.
-function WorkspaceAppWithApiClient() {
+
+/** Demo mode: null token, "default" tenant */
+function DemoWorkspaceApp() {
   useEffect(() => {
     initApiClient({
       getAccessToken: () => null,
@@ -140,15 +144,72 @@ function WorkspaceAppWithApiClient() {
   return <WorkspaceApp />;
 }
 
+/** Real mode: wraps in AuthProvider, passes real Supabase token to API client */
+function AuthenticatedWorkspaceApp() {
+  const auth = useAuth();
+
+  useEffect(() => {
+    initApiClient({
+      getAccessToken: () => auth.accessToken,
+      getTenantId: () => auth.user?.id ?? "default",
+      getViewContext: getViewContextValue,
+    });
+  }, [auth.accessToken, auth.user?.id]);
+
+  // Show loading while auth is restoring session
+  if (auth.loading) {
+    return (
+      <div className="h-screen w-screen flex items-center justify-center bg-background">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
+      </div>
+    );
+  }
+
+  return <WorkspaceApp authMethods={auth} />;
+}
+
+/** Entry point: chooses demo or real auth */
+function WorkspaceAppWithApiClient() {
+  if (DEMO_AUTH) return <DemoWorkspaceApp />;
+  return (
+    <AuthProvider>
+      <AuthenticatedWorkspaceApp />
+    </AuthProvider>
+  );
+}
+
 // ─── Workspace App (Login → Onboarding → Workspace) ─────────────────────────
 
-function WorkspaceApp() {
+interface WorkspaceAppProps {
+  authMethods?: {
+    signIn: (email: string, password: string) => Promise<boolean>;
+    signUp: (name: string, email: string, password: string) => Promise<boolean>;
+    signInWithGoogle: () => Promise<void>;
+    signInWithGitHub: () => Promise<void>;
+    signOut: () => Promise<void>;
+    user: { id: string; user_metadata?: Record<string, any> } | null;
+    error: string;
+    clearError: () => void;
+    resetPassword: (email: string) => Promise<boolean>;
+  };
+}
+
+function WorkspaceApp({ authMethods }: WorkspaceAppProps = {}) {
   const spine = useSpine();
+  const isRealAuth = !!authMethods;
+
+  // If real auth and user is already logged in, check onboarding status
   const initialAuth = (() => {
-    if (typeof window === "undefined") return "login";
+    if (isRealAuth && authMethods.user) {
+      const meta = authMethods.user.user_metadata;
+      if (meta?.onboarding_complete) return "workspace" as const;
+      return "onboarding" as const;
+    }
+    if (typeof window === "undefined") return "login" as const;
     const params = new URLSearchParams(window.location.search);
-    return params.get("signup") === "1" ? "signup" : "login";
+    return params.get("signup") === "1" ? ("signup" as const) : ("login" as const);
   })();
+
   const [authState, setAuthState] = useState<
     "login" | "signup" | "onboarding" | "overview" | "workspace"
   >(initialAuth);
@@ -161,29 +222,74 @@ function WorkspaceApp() {
   const [signUpLoading, setSignUpLoading] = useState(false);
   const [registeredName, setRegisteredName] = useState("");
 
+  // ── OAuth Callback Detection (connector OAuth, e.g. HubSpot/Salesforce) ──
+  useEffect(() => {
+    const path = window.location.pathname;
+    const match = path.match(/^\/oauth\/callback\/([a-zA-Z0-9_-]+)/);
+    if (!match) return;
+    const provider = match[1];
+    const params = new URLSearchParams(window.location.search);
+    const code = params.get("code");
+    const state = params.get("state");
+    if (!code || !state) return;
+
+    connector
+      .callback(provider, code, state)
+      .then(() => {
+        console.log(`[App] OAuth callback success: ${provider}`);
+        window.history.replaceState({}, "", "/app");
+      })
+      .catch((err) => {
+        console.error(`[App] OAuth callback error (${provider}):`, err);
+        window.history.replaceState({}, "", "/app");
+      });
+  }, []);
+
   const handleLogin = useCallback(
     async (email: string, password: string) => {
       setLoginLoading(true);
       setLoginError("");
-      // Demo login — accepts any credentials
-      await new Promise((r) => setTimeout(r, 800));
-      setLoginLoading(false);
-      setAuthState("onboarding");
+      if (isRealAuth) {
+        const ok = await authMethods.signIn(email, password);
+        setLoginLoading(false);
+        if (ok) {
+          const meta = authMethods.user?.user_metadata;
+          setAuthState(meta?.onboarding_complete ? "workspace" : "onboarding");
+        } else {
+          setLoginError(authMethods.error || "Sign in failed");
+        }
+      } else {
+        // Demo login — accepts any credentials
+        await new Promise((r) => setTimeout(r, 800));
+        setLoginLoading(false);
+        setAuthState("onboarding");
+      }
     },
-    [],
+    [isRealAuth, authMethods],
   );
 
   const handleSignUp = useCallback(
     async (name: string, email: string, password: string) => {
       setSignUpLoading(true);
       setSignUpError("");
-      // Demo sign-up — accepts any input
-      await new Promise((r) => setTimeout(r, 1000));
-      setRegisteredName(name);
-      setSignUpLoading(false);
-      setAuthState("onboarding");
+      if (isRealAuth) {
+        const ok = await authMethods.signUp(name, email, password);
+        setSignUpLoading(false);
+        if (ok) {
+          setRegisteredName(name);
+          setAuthState("onboarding");
+        } else {
+          setSignUpError(authMethods.error || "Sign up failed");
+        }
+      } else {
+        // Demo sign-up — accepts any input
+        await new Promise((r) => setTimeout(r, 1000));
+        setRegisteredName(name);
+        setSignUpLoading(false);
+        setAuthState("onboarding");
+      }
     },
-    [],
+    [isRealAuth, authMethods],
   );
 
   const handleOnboardingComplete = useCallback(
@@ -239,9 +345,12 @@ function WorkspaceApp() {
         onLogin={handleLogin}
         onSignUp={() => {
           setLoginError("");
+          authMethods?.clearError?.();
           setAuthState("signup");
         }}
-        onForgotPassword={() => {}}
+        onForgotPassword={authMethods?.resetPassword ?? (() => {})}
+        onGoogleLogin={authMethods?.signInWithGoogle}
+        onGitHubLogin={authMethods?.signInWithGitHub}
         error={loginError}
         loading={loginLoading}
       />
@@ -254,8 +363,11 @@ function WorkspaceApp() {
         onSignUp={handleSignUp}
         onGoToLogin={() => {
           setSignUpError("");
+          authMethods?.clearError?.();
           setAuthState("login");
         }}
+        onGoogleSignUp={authMethods?.signInWithGoogle}
+        onGitHubSignUp={authMethods?.signInWithGitHub}
         error={signUpError}
         loading={signUpLoading}
       />
@@ -279,9 +391,14 @@ function WorkspaceApp() {
 
   return (
     <GoalProvider initialOrgType={orgType}>
-      <WorkspaceShell 
-        initialCtx={activeCtx} 
+      <WorkspaceShell
+        initialCtx={activeCtx}
         onNavigateToOverview={() => setAuthState("overview")}
+        onLogout={async () => {
+          if (isRealAuth) await authMethods.signOut();
+          document.documentElement.classList.remove("dark");
+          setAuthState("login");
+        }}
       />
     </GoalProvider>
   );

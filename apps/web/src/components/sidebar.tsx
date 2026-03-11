@@ -32,6 +32,7 @@ interface SidebarProps {
   showAllDomains?: boolean;
   allowedDeepDives?: string[];
   roleOverride?: string;
+  onLogout?: () => void;
 }
 
 const MODULE_ICONS: Record<string, any> = {
@@ -91,7 +92,7 @@ const THEME_OPTIONS: { value: ThemeMode; icon: any; label: string }[] = [
 export function Sidebar({
   activeModule, onModuleChange, activeCtx, onCtxChange,
   modules, isDark, collapsed, onOpenCommandPalette, onOpenIntelligence,
-  onDeepDive, allowedContexts, showAllDomains = false, allowedDeepDives, roleOverride,
+  onDeepDive, allowedContexts, showAllDomains = false, allowedDeepDives, roleOverride, onLogout,
 }: SidebarProps) {
   const [ctxDropdownOpen, setCtxDropdownOpen] = useState(false);
   const [personalExpanded, setPersonalExpanded] = useState(true);
@@ -384,11 +385,18 @@ export function Sidebar({
         </button>
 
         <button
-          onClick={() => { document.documentElement.classList.remove("dark"); window.location.hash = ""; }}
+          onClick={() => {
+            if (onLogout) {
+              onLogout();
+            } else {
+              document.documentElement.classList.remove("dark");
+              window.location.hash = "";
+            }
+          }}
           className={`w-full flex items-center gap-2.5 px-2.5 py-1 rounded-lg text-[10px] ${logoutText} transition-all ${collapsed ? "justify-center px-0" : ""}`}
         >
           <LogOut className="w-3 h-3" />
-          {!collapsed && <span>Back to Site</span>}
+          {!collapsed && <span>{onLogout ? "Sign Out" : "Back to Site"}</span>}
         </button>
       </div>
     </div>
