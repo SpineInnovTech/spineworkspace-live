@@ -156,9 +156,9 @@ export function AnalyticsShell({ module }: AnalyticsShellProps) {
           <div className="h-[180px]">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
-                <Pie data={data.sources} cx="50%" cy="50%" innerRadius={45} outerRadius={70} paddingAngle={3} dataKey="value">
-                  {data.sources.map((entry) => (
-                    <Cell key={entry.name} fill={entry.color} />
+                <Pie data={data.sources} cx="50%" cy="50%" innerRadius={45} outerRadius={70} paddingAngle={3} dataKey="value" nameKey="name">
+                  {data.sources.map((entry, i) => (
+                    <Cell key={`source-cell-${i}`} fill={entry.color} />
                   ))}
                 </Pie>
                 <Tooltip contentStyle={{ backgroundColor: "var(--card)", border: "1px solid var(--border)", borderRadius: 8, fontSize: 12 }} />

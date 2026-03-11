@@ -28,8 +28,6 @@ import {
 } from "lucide-react";
 import { users, roles, pendingInvites } from "./mock-data";
 import type { User, RoleId, InvitePending } from "./types";
-import { SkeletonTable, InlineSpinner } from "../ui/loading-states";
-import { EmptyState } from "../ui/empty-state";
 
 const roleColors: Record<RoleId, string> = {
   super_admin: "#F44336",
@@ -78,9 +76,8 @@ export function UserManagement() {
   const [showInviteModal, setShowInviteModal] = useState(false);
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [activeTab, setActiveTab] = useState<"users" | "invites">("users");
-  const [isLoading, setIsLoading] = useState(false);
 
-  const filtered = users.filter((u: User) => {
+  const filtered = users.filter((u) => {
     if (searchQuery && !u.name.toLowerCase().includes(searchQuery.toLowerCase()) && !u.email.toLowerCase().includes(searchQuery.toLowerCase())) return false;
     if (roleFilter !== "all" && u.role !== roleFilter) return false;
     if (statusFilter !== "all" && u.status !== statusFilter) return false;
@@ -89,15 +86,10 @@ export function UserManagement() {
 
   const stats = {
     total: users.length,
-    active: users.filter((u: User) => u.status === "active").length,
-    invited: users.filter((u: User) => u.status === "invited").length,
-    suspended: users.filter((u: User) => u.status === "suspended").length,
-    mfaEnabled: users.filter((u: User) => u.mfaEnabled).length,
-  };
-
-  const handleRefresh = () => {
-    setIsLoading(true);
-    setTimeout(() => setIsLoading(false), 1500);
+    active: users.filter((u) => u.status === "active").length,
+    invited: users.filter((u) => u.status === "invited").length,
+    suspended: users.filter((u) => u.status === "suspended").length,
+    mfaEnabled: users.filter((u) => u.mfaEnabled).length,
   };
 
   return (
@@ -164,13 +156,13 @@ export function UserManagement() {
                 type="text"
                 placeholder="Search by name or email..."
                 value={searchQuery}
-                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearchQuery(e.target.value)}
+                onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full pl-9 pr-3 py-2 bg-secondary rounded-md text-sm border-none outline-none focus:ring-2 focus:ring-primary/20"
               />
             </div>
             <select
               value={roleFilter}
-              onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setRoleFilter(e.target.value)}
+              onChange={(e) => setRoleFilter(e.target.value)}
               className="px-3 py-2 bg-secondary rounded-md text-sm border-none outline-none cursor-pointer"
             >
               <option value="all">All Roles</option>
@@ -180,7 +172,7 @@ export function UserManagement() {
             </select>
             <select
               value={statusFilter}
-              onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setStatusFilter(e.target.value)}
+              onChange={(e) => setStatusFilter(e.target.value)}
               className="px-3 py-2 bg-secondary rounded-md text-sm border-none outline-none cursor-pointer"
             >
               <option value="all">All Status</option>
@@ -207,109 +199,95 @@ export function UserManagement() {
                   </tr>
                 </thead>
                 <tbody>
-                  {isLoading ? (
-                    <SkeletonTable rows={5} />
-                  ) : filtered.length > 0 ? (
-                    filtered.map((user: User) => {
-                      const StatusIcon = statusConfig[user.status]?.icon || CheckCircle;
-                      return (
-                        <tr
-                          key={user.id}
-                          className="border-b border-border/50 hover:bg-secondary/30 transition-colors cursor-pointer"
-                          onClick={() => setSelectedUser(user)}
-                        >
-                          <td className="py-3 px-4">
-                            <div className="flex items-center gap-3">
-                              <div
-                                className="w-8 h-8 rounded-full flex items-center justify-center text-white text-[11px] flex-shrink-0"
-                                style={{ backgroundColor: roleColors[user.role], fontWeight: 600 }}
-                              >
-                                {user.initials}
-                              </div>
-                              <div>
-                                <div style={{ fontWeight: 500 }}>{user.name}</div>
-                                <div className="text-[11px] text-muted-foreground">{user.email}</div>
-                              </div>
+                  {filtered.map((user) => {
+                    const StatusIcon = statusConfig[user.status]?.icon || CheckCircle;
+                    return (
+                      <tr
+                        key={user.id}
+                        className="border-b border-border/50 hover:bg-secondary/30 transition-colors cursor-pointer"
+                        onClick={() => setSelectedUser(user)}
+                      >
+                        <td className="py-3 px-4">
+                          <div className="flex items-center gap-3">
+                            <div
+                              className="w-8 h-8 rounded-full flex items-center justify-center text-white text-[11px] flex-shrink-0"
+                              style={{ backgroundColor: roleColors[user.role], fontWeight: 600 }}
+                            >
+                              {user.initials}
                             </div>
-                          </td>
-                          <td className="py-3 px-4">
-                            <span
-                              className="text-[10px] px-2 py-0.5 rounded-full"
-                              style={{
-                                backgroundColor: `${roleColors[user.role]}15`,
-                                color: roleColors[user.role],
-                                fontWeight: 500,
-                              }}
-                            >
-                              {roleNames[user.role]}
-                            </span>
-                          </td>
-                          <td className="py-3 px-4 hidden md:table-cell">
-                            <div className="flex gap-1">
-                              {(Object.entries(user.modules) as [string, boolean][])
-                                .filter(([, v]) => v)
-                                .map(([mod]) => {
-                                  const Icon = moduleIcons[mod];
-                                  return (
-                                    <div
-                                      key={mod}
-                                      className="w-5 h-5 rounded flex items-center justify-center bg-secondary"
-                                      title={mod.charAt(0).toUpperCase() + mod.slice(1)}
-                                    >
-                                      {Icon && <Icon className="w-3 h-3 text-muted-foreground" />}
-                                    </div>
-                                  );
-                                })}
+                            <div>
+                              <div style={{ fontWeight: 500 }}>{user.name}</div>
+                              <div className="text-[11px] text-muted-foreground">{user.email}</div>
                             </div>
-                          </td>
-                          <td className="py-3 px-4 hidden lg:table-cell">
-                            <span className="text-xs text-muted-foreground">{user.tenants.length} tenant{user.tenants.length > 1 ? "s" : ""}</span>
-                          </td>
-                          <td className="py-3 px-4 text-center hidden sm:table-cell">
-                            {user.mfaEnabled ? (
-                              <ShieldCheck className="w-4 h-4 text-[var(--iw-success)] mx-auto" />
-                            ) : (
-                              <AlertTriangle className="w-4 h-4 text-[var(--iw-warning)] mx-auto" />
-                            )}
-                          </td>
-                          <td className="py-3 px-4">
-                            <span
-                              className="text-[10px] px-2 py-0.5 rounded-full capitalize flex items-center gap-1 w-fit"
-                              style={{
-                                backgroundColor: `${statusConfig[user.status]?.color}15`,
-                                color: statusConfig[user.status]?.color,
-                                fontWeight: 500,
-                              }}
-                            >
-                              <StatusIcon className="w-3 h-3" />
-                              {user.status}
-                            </span>
-                          </td>
-                          <td className="py-3 px-4 text-xs text-muted-foreground hidden xl:table-cell">
-                            {user.lastActive}
-                          </td>
-                          <td className="py-3 px-4 text-right">
-                            <button
-                              onClick={(e) => { e.stopPropagation(); setSelectedUser(user); }}
-                              className="p-1.5 rounded-md hover:bg-secondary transition-colors"
-                            >
-                              <MoreHorizontal className="w-4 h-4 text-muted-foreground" />
-                            </button>
-                          </td>
-                        </tr>
-                      );
-                    })
-                  ) : (
-                    <tr>
-                      <td colSpan={8} className="py-6 px-4 text-center">
-                        <EmptyState
-                          icon={Users as any}
-                          title="No Users Found"
-                          description="Try adjusting your filters or inviting new users."
-                        />
-                      </td>
-                    </tr>
-                  )}
+                          </div>
+                        </td>
+                        <td className="py-3 px-4">
+                          <span
+                            className="text-[10px] px-2 py-0.5 rounded-full"
+                            style={{
+                              backgroundColor: `${roleColors[user.role]}15`,
+                              color: roleColors[user.role],
+                              fontWeight: 500,
+                            }}
+                          >
+                            {roleNames[user.role]}
+                          </span>
+                        </td>
+                        <td className="py-3 px-4 hidden md:table-cell">
+                          <div className="flex gap-1">
+                            {(Object.entries(user.modules) as [string, boolean][])
+                              .filter(([, v]) => v)
+                              .map(([mod]) => {
+                                const Icon = moduleIcons[mod];
+                                return (
+                                  <div
+                                    key={mod}
+                                    className="w-5 h-5 rounded flex items-center justify-center bg-secondary"
+                                    title={mod.charAt(0).toUpperCase() + mod.slice(1)}
+                                  >
+                                    {Icon && <Icon className="w-3 h-3 text-muted-foreground" />}
+                                  </div>
+                                );
+                              })}
+                          </div>
+                        </td>
+                        <td className="py-3 px-4 hidden lg:table-cell">
+                          <span className="text-xs text-muted-foreground">{user.tenants.length} tenant{user.tenants.length > 1 ? "s" : ""}</span>
+                        </td>
+                        <td className="py-3 px-4 text-center hidden sm:table-cell">
+                          {user.mfaEnabled ? (
+                            <ShieldCheck className="w-4 h-4 text-[var(--iw-success)] mx-auto" />
+                          ) : (
+                            <AlertTriangle className="w-4 h-4 text-[var(--iw-warning)] mx-auto" />
+                          )}
+                        </td>
+                        <td className="py-3 px-4">
+                          <span
+                            className="text-[10px] px-2 py-0.5 rounded-full capitalize flex items-center gap-1 w-fit"
+                            style={{
+                              backgroundColor: `${statusConfig[user.status]?.color}15`,
+                              color: statusConfig[user.status]?.color,
+                              fontWeight: 500,
+                            }}
+                          >
+                            <StatusIcon className="w-3 h-3" />
+                            {user.status}
+                          </span>
+                        </td>
+                        <td className="py-3 px-4 text-xs text-muted-foreground hidden xl:table-cell">
+                          {user.lastActive}
+                        </td>
+                        <td className="py-3 px-4 text-right">
+                          <button
+                            onClick={(e) => { e.stopPropagation(); setSelectedUser(user); }}
+                            className="p-1.5 rounded-md hover:bg-secondary transition-colors"
+                          >
+                            <MoreHorizontal className="w-4 h-4 text-muted-foreground" />
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>

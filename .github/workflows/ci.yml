@@ -54,6 +54,14 @@ jobs:
           VITE_SUPABASE_ANON_KEY: placeholder
           VITE_API_BASE_URL: ''
 
+      - name: Install Playwright browsers
+        run: pnpm --filter @integratewise/web exec playwright install chromium
+
+      - name: E2E tests
+        run: pnpm --filter @integratewise/web exec playwright test --project=chromium
+        env:
+          CI: true
+
       - name: Build summary
         run: |
           echo "## CI Build" >> $GITHUB_STEP_SUMMARY
@@ -61,4 +69,5 @@ jobs:
           echo "- **Lint:** Passed" >> $GITHUB_STEP_SUMMARY
           echo "- **Tests:** Passed" >> $GITHUB_STEP_SUMMARY
           echo "- **Build:** Passed" >> $GITHUB_STEP_SUMMARY
+          echo "- **E2E:** Passed" >> $GITHUB_STEP_SUMMARY
           echo "- **Commit:** \`${{ github.sha }}\`" >> $GITHUB_STEP_SUMMARY

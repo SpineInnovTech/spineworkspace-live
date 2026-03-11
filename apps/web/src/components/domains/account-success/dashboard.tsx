@@ -9,10 +9,8 @@ import {
   Clock, CheckCircle, Users, Calendar, MessageSquare, ArrowUpRight,
   Target, Plus, Zap, ChevronRight, Loader2,
 } from "lucide-react";
-import { useIsMobile } from "@/hooks/use-mobile";
-import { MobileGrid, MobileCard, MobileButton, MobileListItem } from "@/components/ui/mobile-optimized";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area, PieChart, Pie, Cell } from "recharts";
-import { useHydrateProjection } from "../../hydration/use-hydrate-projection";
+import { useSpineProjection } from "../../spine/spine-client";
 import { ReadinessBar } from "../../spine/readiness-bar";
 import {
   accountMasterData,
@@ -31,8 +29,7 @@ import {
 } from "./csm-intelligence-data";
 
 export function AccountSuccessDashboard() {
-  const { data: projection, loading, error } = useHydrateProjection<any>("cs");
-  const isMobile = useIsMobile();
+  const { loading } = useSpineProjection<any>("ops");
 
   if (loading) {
     return (
@@ -42,12 +39,11 @@ export function AccountSuccessDashboard() {
     );
   }
 
-  // Live data from API → fallback to static mock data
-  const accounts = projection?.accounts ?? accountMasterData;
-  const tasks = projection?.tasks ?? taskManagerData;
-  const engagements = projection?.engagements ?? engagementLogData;
-  const risks = projection?.risks ?? riskRegisterData;
-  const insights = projection?.insights ?? generatedInsightsData;
+  const accounts = accountMasterData;
+  const tasks = taskManagerData;
+  const engagements = engagementLogData;
+  const risks = riskRegisterData;
+  const insights = generatedInsightsData;
 
   const healthy = accounts.filter(a => a.healthScore >= 80);
   const atRisk = accounts.filter(a => a.healthScore >= 60 && a.healthScore < 80);
@@ -88,25 +84,25 @@ export function AccountSuccessDashboard() {
   ];
 
   return (
-    <div className={`${isMobile ? 'p-4 space-y-4' : 'p-6 space-y-6'} overflow-y-auto h-full`}>
-      <ReadinessBar department="cs" />
+    <div className="p-6 space-y-6 overflow-y-auto h-full">
+      <ReadinessBar department="ops" />
 
       {/* Today Summary */}
-      <MobileCard padding="md">
+      <div className="bg-card border border-border rounded-xl p-5">
         <div className="flex items-center gap-2 mb-4">
           <Calendar className="w-4 h-4 text-[var(--iw-success)]" />
-          <h3 className="text-sm font-semibold">Today — February 10, 2026</h3>
+          <h3 className="text-sm" style={{ fontWeight: 600 }}>Today — February 10, 2026</h3>
         </div>
-        <MobileGrid cols={{ mobile: 1, tablet: 2, desktop: 4 }} gap={4}>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <TodayCard icon={<Calendar className="w-4 h-4" />} label="Engagements" value={`${todayEngagements.length}`} sub={todayEngagements.length > 0 ? todayEngagements[0].engagementType : "No engagements"} color="var(--iw-blue)" />
           <TodayCard icon={<CheckCircle className="w-4 h-4" />} label="Tasks Due" value={`${todayTasks.length}`} sub={`${overdueTasks.length} overdue`} color={overdueTasks.length > 0 ? "var(--iw-danger)" : "var(--iw-success)"} />
           <TodayCard icon={<AlertTriangle className="w-4 h-4" />} label="Risk Alerts" value={`${criticalRisks.length}`} sub="Needs attention" color="var(--iw-danger)" />
           <TodayCard icon={<RefreshCw className="w-4 h-4" />} label="Renewals (30d)" value={`${accounts.filter(a => a.daysToRenewal <= 30).length}`} sub={`${formatCurrency(accounts.filter(a => a.daysToRenewal <= 30).reduce((s, a) => s + a.arr, 0))} ARR`} color="var(--iw-warning)" />
-        </MobileGrid>
-      </MobileCard>
+        </div>
+      </div>
 
       {/* Quick Actions */}
-      <div className={`${isMobile ? 'space-y-2' : 'flex items-center gap-2 overflow-x-auto pb-1'}`}>
+      <div className="flex items-center gap-2 overflow-x-auto pb-1">
         {[
           { label: "Log Activity", icon: <Plus className="w-3.5 h-3.5" /> },
           { label: "Schedule Meeting", icon: <Calendar className="w-3.5 h-3.5" /> },
@@ -114,22 +110,9 @@ export function AccountSuccessDashboard() {
           { label: "Add Account", icon: <Users className="w-3.5 h-3.5" /> },
           { label: "View Reports", icon: <Target className="w-3.5 h-3.5" /> },
         ].map(a => (
-          isMobile ? (
-            <MobileButton
-              key={a.label}
-              variant="secondary"
-              size="sm"
-              icon={a.icon}
-              iconPosition="left"
-              fullWidth
-            >
-              {a.label}
-            </MobileButton>
-          ) : (
-            <button key={a.label} className="flex items-center gap-1.5 px-3 py-2 text-xs rounded-lg bg-secondary text-muted-foreground hover:text-foreground hover:bg-secondary/80 transition-colors whitespace-nowrap" style={{ fontWeight: 500 }}>
-              {a.icon} {a.label}
-            </button>
-          )
+          <button key={a.label} className="flex items-center gap-1.5 px-3 py-2 text-xs rounded-lg bg-secondary text-muted-foreground hover:text-foreground hover:bg-secondary/80 transition-colors whitespace-nowrap" style={{ fontWeight: 500 }}>
+            {a.icon} {a.label}
+          </button>
         ))}
       </div>
 
@@ -184,9 +167,9 @@ export function AccountSuccessDashboard() {
           <div className="h-[140px] flex items-center justify-center">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
-                <Pie data={pieData} cx="50%" cy="50%" innerRadius={40} outerRadius={60} dataKey="value" paddingAngle={4}>
+                <Pie data={pieData} cx="50%" cy="50%" innerRadius={40} outerRadius={60} dataKey="value" nameKey="name" paddingAngle={4}>
                   {pieData.map((entry, i) => (
-                    <Cell key={i} fill={entry.color} />
+                    <Cell key={`pie-cell-${i}`} fill={entry.color} />
                   ))}
                 </Pie>
                 <Tooltip contentStyle={{ backgroundColor: "var(--card)", border: "1px solid var(--border)", borderRadius: 8, fontSize: 12 }} />

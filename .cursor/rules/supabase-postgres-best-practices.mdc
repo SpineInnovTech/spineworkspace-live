@@ -1,0 +1,23 @@
+---
+description: Supabase Postgres best practices — apply when writing SQL, migrations, or schema. Use the supabase-postgres-best-practices skill.
+globs: sql-migrations/**/*, packages/supabase/**/*, "**/*.sql"
+---
+
+# Supabase Postgres Best Practices
+
+When editing SQL migrations, schema definitions, or Supabase-related code:
+
+1. **Use the Supabase Postgres best practices skill** — Read the skill at `supabase-postgres-best-practices` and apply its rule categories:
+   - Query Performance (indexes, covering indexes, partial indexes)
+   - Connection Management (pooling, limits, prepared statements)
+   - Security & RLS (RLS basics, privileges, RLS performance)
+   - Schema Design (primary keys, foreign key indexes, data types, lowercase identifiers)
+   - Concurrency & Locking (short transactions, SKIP LOCKED, deadlock prevention)
+   - Data Access (N+1 avoidance, batch inserts, pagination, upsert)
+   - Monitoring (EXPLAIN ANALYZE, pg_stat_statements, VACUUM ANALYZE)
+
+2. **RLS (Row-Level Security)** — Hard Rule #6 requires "Supabase RLS comprehensive and tested." Every table with tenant/user data must have RLS policies. Test policies for tenant isolation.
+
+3. **Indexes** — Add indexes for WHERE, JOIN, ORDER BY columns. Use composite indexes for multi-column filters. Avoid missing-index anti-patterns.
+
+4. **Naming** — Use lowercase identifiers.

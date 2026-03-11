@@ -2,6 +2,7 @@ import { useState } from "react";
 import {
   Search,
   Bell,
+  Plus,
   ChevronRight,
   PanelLeftClose,
   PanelLeftOpen,
@@ -35,6 +36,7 @@ export function TopBar({
   
   return (
     <div className="h-12 border-b border-border bg-card flex items-center justify-between px-4 flex-shrink-0">
+      {/* Left Section */}
       <div className="flex items-center gap-3">
         <button
           onClick={onToggleSidebar}
@@ -47,14 +49,17 @@ export function TopBar({
           )}
         </button>
 
+        {/* Breadcrumb */}
         <nav className="flex items-center gap-1 text-sm">
           <span className="text-muted-foreground">Workspace</span>
           <ChevronRight className="w-3 h-3 text-muted-foreground" />
-          <span className="font-bold">{activeModule}</span>
+          <span style={{ fontWeight: 700 }}>{activeModule}</span>
         </nav>
       </div>
 
+      {/* Right Section */}
       <div className="flex items-center gap-2">
+        {/* Global Search */}
         <button
           onClick={onOpenCommandPalette}
           className="flex items-center gap-2 px-3 py-1.5 rounded-md bg-secondary text-muted-foreground text-xs hover:bg-accent transition-colors"
@@ -66,6 +71,7 @@ export function TopBar({
           </kbd>
         </button>
 
+        {/* Notifications */}
         <div className="relative">
           <button
             onClick={() => setNotificationsOpen(!notificationsOpen)}
@@ -83,6 +89,7 @@ export function TopBar({
           />
         </div>
 
+        {/* RBAC Role */}
         <div className="hidden md:flex items-center gap-1 px-2 py-1 rounded-full bg-secondary text-[10px] text-muted-foreground font-bold">
           <Shield className="w-3 h-3" />
           <span className="uppercase tracking-tighter">
@@ -90,6 +97,7 @@ export function TopBar({
           </span>
         </div>
 
+        {/* Product Overview button */}
         {onNavigateToOverview && (
           <button 
             onClick={onNavigateToOverview}
@@ -99,6 +107,7 @@ export function TopBar({
           </button>
         )}
 
+        {/* User Avatar */}
         {spine.userName && (
           <div className="hidden md:flex items-center gap-1.5 px-2 py-1">
             <div className="w-6 h-6 rounded-full bg-emerald-600 flex items-center justify-center text-white text-[9px] font-bold">

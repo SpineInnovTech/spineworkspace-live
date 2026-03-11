@@ -1,0 +1,81 @@
+/**
+ * IntegrateWise — Universal Cognitive Operating System
+ *
+ * Unified entry point merging:
+ *   - Marketing site (Anti-Gravity design, Dir 1)
+ *   - Workspace app (Business Operations, Dir 2)
+ *   - Backend services (integratewise-complete, Dir 3)
+ *
+ * "AI That Thinks in Context, Waits for Approvals."
+ */
+
+import React from "react";
+import { RouterProvider } from "react-router";
+import { router } from "./routes";
+
+function RootFallback() {
+  return (
+    <div
+      className="min-h-screen flex items-center justify-center"
+      style={{
+        background: "#0B0D10",
+        color: "#A9B3C2",
+        fontFamily: "system-ui, sans-serif",
+      }}
+    >
+      <div className="text-center">
+        <div
+          className="w-10 h-10 border-2 border-[#2EE9FF] border-t-transparent rounded-full animate-spin mx-auto mb-4"
+          style={{ animation: "spin 0.8s linear infinite" }}
+        />
+        <p>Loading IntegrateWise...</p>
+      </div>
+    </div>
+  );
+}
+
+class RootErrorBoundary extends React.Component<
+  { children: React.ReactNode },
+  { hasError: boolean; error: Error | null }
+> {
+  state = { hasError: false, error: null as Error | null };
+
+  static getDerivedStateFromError(error: Error) {
+    return { hasError: true, error };
+  }
+
+  render() {
+    if (this.state.hasError && this.state.error) {
+      return (
+        <div
+          className="min-h-screen flex items-center justify-center p-6"
+          style={{
+            background: "#0B0D10",
+            color: "#F7F9FC",
+            fontFamily: "system-ui, sans-serif",
+          }}
+        >
+          <div className="max-w-lg">
+            <h1 className="text-xl font-semibold mb-2 text-red-400">
+              Something went wrong
+            </h1>
+            <pre className="text-sm text-[#A9B3C2] overflow-auto rounded bg-black/30 p-4">
+              {this.state.error.message}
+            </pre>
+          </div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
+export default function App() {
+  return (
+    <RootErrorBoundary>
+      <React.Suspense fallback={<RootFallback />}>
+        <RouterProvider router={router} />
+      </React.Suspense>
+    </RootErrorBoundary>
+  );
+}

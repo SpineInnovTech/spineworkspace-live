@@ -20,6 +20,14 @@ on:
           - frontend
           - workers
           - all
+      deploy_method:
+        description: 'Frontend: direct_upload (GHA builds) or cloudflare_git (Cloudflare builds, secrets in dashboard)'
+        required: false
+        default: 'direct_upload'
+        type: choice
+        options:
+          - direct_upload
+          - cloudflare_git
       environment:
         description: 'Environment'
         required: true
@@ -49,7 +57,6 @@ permissions:
 
 env:
   NODE_VERSION: '20'
-  DOPPLER_TOKEN: ${{ secrets.DOPPLER_TOKEN }}
 
 jobs:
   # ============================================================================
@@ -68,7 +75,7 @@ jobs:
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
 
-      - Setup Node.js
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
@@ -98,12 +105,14 @@ jobs:
   # ============================================================================
   # Deploy Frontend (Cloudflare Pages)
   # ============================================================================
+  # Skip when deploy_method=cloudflare_git (Cloudflare builds via Git integration; secrets in Cloudflare dashboard)
   deploy-frontend:
     name: Deploy Frontend to Cloudflare Pages
     needs: validate
     if: |
       (github.event.inputs.target == 'frontend' || github.event.inputs.target == 'all' || !github.event.inputs.target) &&
-      (needs.validate.result == 'success' || needs.validate.result == 'skipped')
+      (needs.validate.result == 'success' || needs.validate.result == 'skipped') &&
+      (github.event_name != 'workflow_dispatch' || github.event.inputs.deploy_method != 'cloudflare_git')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment:
@@ -123,19 +132,19 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: 'pnpm'
 
-      - name: Setup Doppler
-        uses: dopplerhq/cli-action@v1
-
-      - name: Configure Doppler token
-        run: doppler configure set token ${{ secrets.DOPPLER_TOKEN }} --scope / 
-
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Build with Doppler secrets
-        run: |
-          cd apps/web
-          doppler run --config ${{ (github.event.inputs.environment || (github.ref == 'refs/heads/main' && 'production' || 'staging')) == 'production' && 'prd_web' || 'stg_web' }} -- pnpm build
+      - name: Build with GitHub Secrets
+        run: pnpm --filter @integratewise/web build
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+          VITE_API_BASE_URL: ${{ secrets.VITE_API_BASE_URL }}
+          VITE_STREAM_URL: ${{ secrets.VITE_STREAM_URL }}
+          VITE_POSTHOG_KEY: ${{ secrets.VITE_POSTHOG_KEY }}
+          VITE_SENTRY_DSN: ${{ secrets.VITE_SENTRY_DSN }}
+          VITE_LANDING_URL: ${{ secrets.VITE_LANDING_URL }}
 
       - name: Create deployment marker
         run: |

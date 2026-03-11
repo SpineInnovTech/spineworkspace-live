@@ -2,6 +2,12 @@
 
 See `CLAUDE.md` for architecture overview, codebase structure, and quick start commands.
 
+## Execution hard rules (non-negotiable)
+
+**Read and follow `.cursor/rules/hard-rules-execution.mdc`** — 10 rules governing every action: Marketing Sophistication, Mobile-First, Conversion, Performance, Accessibility (WCAG 2.1 AA), Security, Code Quality, UX, Analytics, Communication. Violation = stop, fix, then proceed. These rules are `alwaysApply: true` for `**/*.ts`, `**/*.tsx`, `**/*.css`, `**/*.html`.
+
+**Best practices:** `docs/DEPLOYMENT_BEST_PRACTICES.md` for deployment; Supabase Postgres best practices (Cursor skill) for SQL/migrations in `sql-migrations/**` and `packages/supabase/**`.
+
 ## Engineering copilot (view model & next phase)
 
 **Read and follow `docs/ENGINEERING_COPILOT.md`** — single source of truth for invariants, **next-phase priorities**, and how to respond.

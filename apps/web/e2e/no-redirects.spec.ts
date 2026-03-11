@@ -24,15 +24,7 @@ test.describe("No unwanted redirects on marketing pages", () => {
     await expect(page).toHaveURL(/\/features/);
   });
 
-  test("GET /signup returns 200 and stays on /signup", async ({ page }) => {
-    const response = await page.goto("/signup", {
-      waitUntil: "domcontentloaded",
-      redirect: "follow",
-    });
-    expect(response?.status()).toBe(200);
-    expect(response?.url()).toMatch(/\/signup/);
-    await expect(page).toHaveURL(/\/signup/);
-  });
+  // /signup redirects to /app?signup=1 per routes — tested in marketing-pages.spec.ts
 
   test("GET /contact returns 200 and stays on /contact", async ({ page }) => {
     const response = await page.goto("/contact", {

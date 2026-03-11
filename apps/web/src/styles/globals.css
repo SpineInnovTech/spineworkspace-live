@@ -1,0 +1,331 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap");
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * IntegrateWise — Enterprise Design System
+ * Logo-derived palette (Group 2.svg)
+ *
+ * Primary Blue: #4256AB  (logo connectors/nodes)
+ * Deep Blue:    #4152A1  (logo spine path)
+ * Accent Pink:  #EE4B75  (logo dot — CTAs)
+ *
+ * WCAG AA compliant | Refined neutrals
+ */
+
+:root {
+  --font-size: 14px;
+
+  /* Neutral scale — cool gray (enterprise standard) */
+  --neutral-50: #F8FAFC;
+  --neutral-100: #F1F5F9;
+  --neutral-200: #E2E8F0;
+  --neutral-300: #CBD5E1;
+  --neutral-400: #94A3B8;
+  --neutral-500: #64748B;
+  --neutral-600: #475569;
+  --neutral-700: #334155;
+  --neutral-800: #1E293B;
+  --neutral-900: #0F172A;
+  --neutral-950: #020617;
+
+  /* Surfaces — light mode */
+  --background: #FAFBFC;
+  --foreground: #0F172A;
+  --card: #FFFFFF;
+  --card-foreground: #0F172A;
+  --popover: #FFFFFF;
+  --popover-foreground: #0F172A;
+
+  /* Primary — logo blue */
+  --primary: #4256AB;
+  --primary-foreground: #FFFFFF;
+
+  /* Neutral surfaces */
+  --secondary: #F1F5F9;
+  --secondary-foreground: #0F172A;
+  --muted: #F1F5F9;
+  --muted-foreground: #64748B;
+  --accent: #E2E8F0;
+  --accent-foreground: #0F172A;
+
+  /* Semantic — WCAG AA compliant */
+  --destructive: #DC2626;
+  --destructive-foreground: #FFFFFF;
+  --success: #059669;
+  --success-foreground: #FFFFFF;
+  --warning: #D97706;
+  --warning-foreground: #FFFFFF;
+  --info: #0284C7;
+  --info-foreground: #FFFFFF;
+
+  /* Borders & inputs */
+  --border: #E2E8F0;
+  --input: transparent;
+  --input-background: #F1F5F9;
+  --switch-background: #94A3B8;
+  --ring: #4256AB;
+  --ring-offset: #FAFBFC;
+
+  /* Typography */
+  --font-weight-medium: 500;
+  --font-weight-normal: 400;
+
+  /* Charts — logo-derived */
+  --chart-1: #4256AB;
+  --chart-2: #059669;
+  --chart-3: #D97706;
+  --chart-4: #7C3AED;
+  --chart-5: #DB2777;
+  --radius: 0.375rem;
+
+  /* Sidebar — light */
+  --sidebar: #FFFFFF;
+  --sidebar-foreground: #0F172A;
+  --sidebar-primary: #4256AB;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: #F1F5F9;
+  --sidebar-accent-foreground: #0F172A;
+  --sidebar-border: #E2E8F0;
+  --sidebar-ring: #2563EB;
+
+  /* IntegrateWise Brand (accent use) */
+  --iw-blue: #4256AB;
+  --iw-blue-deep: #3347A0;
+  --iw-blue-light: #5A6FC0;
+  --iw-blue-dark: #1E3A8A;
+  --iw-blue-50: #EFF6FF;
+  --iw-blue-100: #DBEAFE;
+  --iw-blue-600: #2563EB;
+  --iw-blue-800: #1E40AF;
+  --iw-blue-900: #1E3A8A;
+
+  --iw-pink: #EE4B75;
+  --iw-pink-dark: #DB2777;
+  --iw-pink-light: #FCE7F3;
+
+  --iw-success: #059669;
+  --iw-warning: #D97706;
+  --iw-danger: #DC2626;
+  --iw-purple: #7C3AED;
+
+  /* Intelligence Overlay */
+  --iw-overlay-bg: rgba(15, 23, 42, 0.96);
+  --iw-overlay-surface: #1E293B;
+  --iw-spine: #38BDF8;
+  --iw-hub: #A78BFA;
+  --iw-agent: #34D399;
+}
+
+.dark {
+  /* Surfaces — dark mode (enterprise) */
+  --background: #0F172A;
+  --foreground: #F1F5F9;
+  --card: #1E293B;
+  --card-foreground: #F1F5F9;
+  --popover: #1E293B;
+  --popover-foreground: #F1F5F9;
+
+  /* Primary — lighter for dark bg */
+  --primary: #3B82F6;
+  --primary-foreground: #FFFFFF;
+
+  --secondary: #1E293B;
+  --secondary-foreground: #F1F5F9;
+  --muted: #1E293B;
+  --muted-foreground: #94A3B8;
+  --accent: #334155;
+  --accent-foreground: #F1F5F9;
+
+  /* Semantic — dark mode */
+  --destructive: #EF4444;
+  --destructive-foreground: #FFFFFF;
+  --success: #10B981;
+  --success-foreground: #FFFFFF;
+  --warning: #F59E0B;
+  --warning-foreground: #0F172A;
+  --info: #0EA5E9;
+  --info-foreground: #FFFFFF;
+
+  --border: #334155;
+  --input: #1E293B;
+  --input-background: #0F172A;
+  --ring: #3B82F6;
+  --ring-offset: #0F172A;
+
+  --chart-1: #3B82F6;
+  --chart-2: #10B981;
+  --chart-3: #F59E0B;
+  --chart-4: #A78BFA;
+  --chart-5: #F472B6;
+
+  /* Sidebar — dark */
+  --sidebar: #0F172A;
+  --sidebar-foreground: #F1F5F9;
+  --sidebar-primary: #3B82F6;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: #1E293B;
+  --sidebar-accent-foreground: #F1F5F9;
+  --sidebar-border: #334155;
+  --sidebar-ring: #3B82F6;
+
+  --iw-blue: #60A5FA;
+  --iw-pink: #F472B6;
+  --iw-success: #34D399;
+  --iw-warning: #FBBF24;
+  --iw-danger: #F87171;
+  --iw-purple: #A78BFA;
+}
+
+@theme inline {
+  --font-family-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-family-mono: "JetBrains Mono", ui-monospace, monospace;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-input-background: var(--input-background);
+  --color-switch-background: var(--switch-background);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --radius-sm: calc(var(--radius) - 2px);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 2px);
+  --radius-xl: calc(var(--radius) + 6px);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --color-iw-blue: var(--iw-blue);
+  --color-iw-blue-deep: var(--iw-blue-deep);
+  --color-iw-blue-light: var(--iw-blue-light);
+  --color-iw-blue-dark: var(--iw-blue-dark);
+  --color-iw-blue-50: var(--iw-blue-50);
+  --color-iw-blue-100: var(--iw-blue-100);
+  --color-iw-blue-600: var(--iw-blue-600);
+  --color-iw-blue-800: var(--iw-blue-800);
+  --color-iw-blue-900: var(--iw-blue-900);
+
+  --color-iw-pink: var(--iw-pink);
+  --color-iw-pink-dark: var(--iw-pink-dark);
+  --color-iw-pink-light: var(--iw-pink-light);
+
+  --color-iw-success: var(--iw-success);
+  --color-iw-warning: var(--iw-warning);
+  --color-iw-danger: var(--iw-danger);
+  --color-iw-purple: var(--iw-purple);
+  --color-iw-spine: var(--iw-spine);
+  --color-iw-hub: var(--iw-hub);
+  --color-iw-agent: var(--iw-agent);
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-family-sans), "Inter", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Focus visible — enterprise accessibility */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+@layer base {
+  :where(
+    :not(:has([class*=" text-"]), :not(:has([class^="text-"])))
+  ) {
+    h1 {
+      font-size: var(--text-2xl);
+      font-weight: var(--font-weight-medium);
+      line-height: 1.4;
+    }
+    h2 {
+      font-size: var(--text-xl);
+      font-weight: var(--font-weight-medium);
+      line-height: 1.4;
+    }
+    h3 {
+      font-size: var(--text-lg);
+      font-weight: var(--font-weight-medium);
+      line-height: 1.4;
+    }
+    h4 {
+      font-size: var(--text-base);
+      font-weight: var(--font-weight-medium);
+      line-height: 1.4;
+    }
+    label {
+      font-size: var(--text-base);
+      font-weight: var(--font-weight-medium);
+      line-height: 1.5;
+    }
+    button {
+      font-size: var(--text-base);
+      font-weight: var(--font-weight-medium);
+      line-height: 1.5;
+    }
+    input {
+      font-size: var(--text-base);
+      font-weight: var(--font-weight-normal);
+      line-height: 1.5;
+    }
+  }
+}
+
+html {
+  font-size: var(--font-size);
+}
+
+/* Scrollbar — subtle, enterprise */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--neutral-300);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--neutral-400);
+}
+.dark ::-webkit-scrollbar-thumb {
+  background: var(--neutral-600);
+}
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: var(--neutral-500);
+}

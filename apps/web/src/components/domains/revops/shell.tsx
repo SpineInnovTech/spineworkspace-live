@@ -9,9 +9,10 @@ import {
 } from "lucide-react";
 import { DomainSidebar, type NavItem } from "../domain-sidebar";
 import { domainConfigs } from "../domain-types";
+import { RevOpsDashboard } from "./dashboard";
 import {
-  RevOpsDashboard, RevenueCommandCenter, LeadLifecycleView,
-  AttributionAnalyticsView, PipelineForecastingView,
+  PipelineView, ForecastView, QuotaView, AnalyticsView,
+  CohortView, TeamView, MetricsView,
 } from "./revops-views";
 import { useSpine } from "../../spine/spine-client";
 
@@ -47,13 +48,13 @@ export function RevOpsShell({ onSwitchDomain }: RevOpsShellProps) {
   const renderView = () => {
     switch (activeView) {
       case "dashboard": return <RevOpsDashboard />;
-      case "pipeline": return <RevenueCommandCenter />;
-      case "forecast": return <PipelineForecastingView />;
-      case "quota": return <LeadLifecycleView />;
-      case "analytics": return <AttributionAnalyticsView />;
-      case "cohorts": return <LeadLifecycleView />;
-      case "teams": return <AttributionAnalyticsView />;
-      case "metrics": return <RevOpsDashboard />;
+      case "pipeline": return <PipelineView />;
+      case "forecast": return <ForecastView />;
+      case "quota": return <QuotaView />;
+      case "analytics": return <AnalyticsView />;
+      case "cohorts": return <CohortView />;
+      case "teams": return <TeamView />;
+      case "metrics": return <MetricsView />;
       default:
         return (
           <div className="flex items-center justify-center h-full">
@@ -67,7 +68,7 @@ export function RevOpsShell({ onSwitchDomain }: RevOpsShellProps) {
   };
 
   return (
-    <div className="h-screen w-screen flex overflow-hidden font-sans">
+    <div className="h-screen w-screen flex overflow-hidden font-sans dark bg-background text-foreground">
       <DomainSidebar
         domain={domain}
         navItems={navItems}
