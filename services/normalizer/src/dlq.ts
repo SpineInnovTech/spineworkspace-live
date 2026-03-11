@@ -91,7 +91,17 @@ export async function writeToDLQ(
   dbConfig?: DatabaseConfig
 ): Promise<DLQWriteResult> {
   const classification = classifyErrors(errors);
-  const dlq_id = crypto.randomUUID();
+  let dlq_id: string;
+  try {
+    dlq_id = (typeof globalThis !== 'undefined' && globalThis.crypto?.randomUUID)
+      ? globalThis.crypto.randomUUID()
+      : (typeof crypto !== 'undefined' && crypto?.randomUUID)
+        ? crypto.randomUUID()
+        : '';
+  } catch {
+    dlq_id = '';
+  }
+  if (!dlq_id) dlq_id = `dlq-${Date.now()}-${Math.random().toString(36).slice(2)}`;
   const occurred_at = new Date().toISOString();
 
   const entry: DLQEntry = {

@@ -115,10 +115,11 @@ export default {
     // Analytics endpoints — delegated to analytics sub-app
     if (url.pathname.startsWith('/analytics') || url.pathname.startsWith('/api/v1/analytics')) {
       const analyticsUrl = new URL(request.url);
-      // Normalize: strip /api/v1 prefix so the sub-app sees /analytics/*
-      if (analyticsUrl.pathname.startsWith('/api/v1/analytics')) {
-        analyticsUrl.pathname = analyticsUrl.pathname.replace('/api/v1', '');
-      }
+      // Normalize: sub-app expects /conversion, /performance, etc. (no /analytics prefix)
+      let path = analyticsUrl.pathname;
+      if (path.startsWith('/api/v1/analytics')) path = path.replace('/api/v1/analytics', '/analytics');
+      if (path.startsWith('/analytics')) path = path.replace(/^\/analytics/, '') || '/';
+      analyticsUrl.pathname = path;
       const analyticsReq = new Request(analyticsUrl.toString(), {
         method: request.method,
         headers: request.headers,

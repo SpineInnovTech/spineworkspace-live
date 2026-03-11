@@ -37,7 +37,7 @@ describe('Analytics Endpoints', () => {
       const { analytics } = await import('./analytics');
       const env = createMockEnv(createMockD1());
 
-      const req = new Request('http://localhost/analytics/conversion', {
+      const req = new Request('http://localhost/conversion', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -54,7 +54,7 @@ describe('Analytics Endpoints', () => {
       const { analytics } = await import('./analytics');
       const env = createMockEnv(createMockD1());
 
-      const req = new Request('http://localhost/analytics/conversion', {
+      const req = new Request('http://localhost/conversion', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -72,7 +72,7 @@ describe('Analytics Endpoints', () => {
       const db = createMockD1();
       const env = createMockEnv(db);
 
-      const req = new Request('http://localhost/analytics/conversion', {
+      const req = new Request('http://localhost/conversion', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -105,7 +105,7 @@ describe('Analytics Endpoints', () => {
         { event_type: 'signup', page_url: '/signup' },
       ];
 
-      const req = new Request('http://localhost/analytics/conversion', {
+      const req = new Request('http://localhost/conversion', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -128,7 +128,7 @@ describe('Analytics Endpoints', () => {
       const db = createMockD1();
       const env = createMockEnv(db);
 
-      const req = new Request('http://localhost/analytics/performance', {
+      const req = new Request('http://localhost/performance', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -161,7 +161,7 @@ describe('Analytics Endpoints', () => {
       const db = createMockD1();
       const env = createMockEnv(db);
 
-      const req = new Request('http://localhost/analytics/dashboard?range=7d', {
+      const req = new Request('http://localhost/dashboard?range=7d', {
         headers: {
           'x-tenant-id': 'tenant-123',
           Authorization: 'Bearer valid-token',
@@ -184,7 +184,7 @@ describe('Analytics Endpoints', () => {
       const db = createMockD1();
       const env = createMockEnv(db);
 
-      const req = new Request('http://localhost/analytics/funnels', {
+      const req = new Request('http://localhost/funnels', {
         headers: {
           'x-tenant-id': 'tenant-123',
           Authorization: 'Bearer valid-token',
@@ -205,7 +205,7 @@ describe('Analytics Endpoints', () => {
       const db = createMockD1();
       const env = createMockEnv(db);
 
-      const req = new Request('http://localhost/analytics/tests', {
+      const req = new Request('http://localhost/tests', {
         headers: {
           'x-tenant-id': 'tenant-123',
           Authorization: 'Bearer valid-token',

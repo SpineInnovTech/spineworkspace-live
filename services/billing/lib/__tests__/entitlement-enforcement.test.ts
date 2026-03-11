@@ -1,6 +1,6 @@
 /**
  * Entitlement Enforcement Tests
- * 
+ *
  * Tests that entitlement checks work correctly:
  * - Free users blocked from premium features
  * - Pro users have correct limits
@@ -8,26 +8,26 @@
  * - Admin overrides work (dev/staging only)
  */
 
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { EntitlementEnforcement } from '../enforcement';
 import { BillingService } from '../service';
 import { ENTITLEMENT_KEYS } from '../types';
 
-// Mock billing service
-jest.mock('../service', () => ({
+vi.mock('../service', () => ({
   BillingService: {
-    hasEntitlement: jest.fn(),
-    getEntitlementValue: jest.fn(),
+    hasEntitlement: vi.fn(),
+    getEntitlementValue: vi.fn(),
   },
 }));
 
 describe('EntitlementEnforcement', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   describe('checkAccess', () => {
     it('should return true for users with entitlement', async () => {
-      (BillingService.hasEntitlement as jest.Mock).mockResolvedValue(true);
+      vi.mocked(BillingService.hasEntitlement).mockResolvedValue(true);
 
       const hasAccess = await EntitlementEnforcement.checkAccess(
         'org_123',
@@ -42,7 +42,7 @@ describe('EntitlementEnforcement', () => {
     });
 
     it('should return false for users without entitlement', async () => {
-      (BillingService.hasEntitlement as jest.Mock).mockResolvedValue(false);
+      vi.mocked(BillingService.hasEntitlement).mockResolvedValue(false);
 
       const hasAccess = await EntitlementEnforcement.checkAccess(
         'org_123',
@@ -56,7 +56,7 @@ describe('EntitlementEnforcement', () => {
       const originalEnv = process.env.NODE_ENV;
       process.env.NODE_ENV = 'development';
 
-      (BillingService.hasEntitlement as jest.Mock).mockRejectedValue(
+      vi.mocked(BillingService.hasEntitlement).mockRejectedValue(
         new Error('Service unavailable')
       );
 
@@ -74,7 +74,7 @@ describe('EntitlementEnforcement', () => {
       const originalEnv = process.env.NODE_ENV;
       process.env.NODE_ENV = 'production';
 
-      (BillingService.hasEntitlement as jest.Mock).mockRejectedValue(
+      vi.mocked(BillingService.hasEntitlement).mockRejectedValue(
         new Error('Service unavailable')
       );
 
@@ -91,7 +91,7 @@ describe('EntitlementEnforcement', () => {
 
   describe('getValue', () => {
     it('should return entitlement value', async () => {
-      (BillingService.getEntitlementValue as jest.Mock).mockResolvedValue(100);
+      vi.mocked(BillingService.getEntitlementValue).mockResolvedValue(100);
 
       const value = await EntitlementEnforcement.getValue(
         'org_123',
@@ -106,7 +106,7 @@ describe('EntitlementEnforcement', () => {
     });
 
     it('should return null if entitlement not found', async () => {
-      (BillingService.getEntitlementValue as jest.Mock).mockResolvedValue(null);
+      vi.mocked(BillingService.getEntitlementValue).mockResolvedValue(null);
 
       const value = await EntitlementEnforcement.getValue(
         'org_123',
@@ -120,7 +120,7 @@ describe('EntitlementEnforcement', () => {
   describe('Plan-based entitlements', () => {
     it('should enforce Free plan limits', async () => {
       // Free plan: 3 workflows max
-      (BillingService.getEntitlementValue as jest.Mock).mockResolvedValue(3);
+      vi.mocked(BillingService.getEntitlementValue).mockResolvedValue(3);
 
       const maxWorkflows = await EntitlementEnforcement.getValue(
         'org_free',
@@ -132,7 +132,7 @@ describe('EntitlementEnforcement', () => {
 
     it('should enforce Pro plan limits', async () => {
       // Pro plan: 50 workflows max
-      (BillingService.getEntitlementValue as jest.Mock).mockResolvedValue(50);
+      vi.mocked(BillingService.getEntitlementValue).mockResolvedValue(50);
 
       const maxWorkflows = await EntitlementEnforcement.getValue(
         'org_pro',
@@ -144,7 +144,7 @@ describe('EntitlementEnforcement', () => {
 
     it('should allow unlimited for Enterprise', async () => {
       // Enterprise: unlimited (999999)
-      (BillingService.getEntitlementValue as jest.Mock).mockResolvedValue(999999);
+      vi.mocked(BillingService.getEntitlementValue).mockResolvedValue(999999);
 
       const maxWorkflows = await EntitlementEnforcement.getValue(
         'org_enterprise',

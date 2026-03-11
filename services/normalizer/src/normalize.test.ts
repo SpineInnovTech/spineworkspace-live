@@ -261,15 +261,15 @@ describe('Normalizer', () => {
     });
 
     it('should increment version on update', async () => {
-      // Mock existing version in database
-      mockFetch
-        .mockResolvedValueOnce({
-          ok: true,
-          json: async () => [{ version: 3 }],
-        })
-        .mockResolvedValueOnce({
-          ok: true,
-        });
+      // Mock D1: first SELECT returns existing version 3, then UPDATE run() succeeds
+      const mockD1 = {
+        prepare: (sql: string) => ({
+          bind: (..._args: unknown[]) => ({
+            first: async () => (sql.includes('SELECT') ? { version: 3 } : undefined),
+            run: async () => {},
+          }),
+        }),
+      };
 
       const validData = {
         tenant_id: '550e8400-e29b-41d4-a716-446655440000',
@@ -279,12 +279,7 @@ describe('Normalizer', () => {
         source_system: 'salesforce',
       };
 
-      const dbConfig = {
-        supabaseUrl: 'https://test.supabase.co/rest/v1',
-        supabaseServiceKey: 'test-key',
-      };
-
-      const result = await normalize('client', validData, dbConfig);
+      const result = await normalize('client', validData, mockD1 as any);
 
       expect(result.success).toBe(true);
       expect(result.version).toBe(4); // Incremented from 3

@@ -1,30 +1,29 @@
 /**
  * Webhook Idempotency Tests
- * 
+ *
  * Tests that webhook processing is idempotent:
  * - Same webhook event processed twice returns same result
  * - No duplicate payments/subscriptions created
  * - No duplicate audit logs
  */
 
-import { WebhookProcessor } from '../webhooks';
-import { WebhookVerifier } from '../webhooks';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { WebhookProcessor, WebhookVerifier } from '../webhooks';
 import type { WebhookEvent } from '../types';
 import { createClient } from '@/lib/supabase/server';
 
-// Mock Supabase client
-jest.mock('@/lib/supabase/server', () => ({
-  createClient: jest.fn(),
+vi.mock('@/lib/supabase/server', () => ({
+  createClient: vi.fn(),
 }));
 
 describe('WebhookProcessor - Idempotency', () => {
   const mockSupabase = {
-    from: jest.fn(),
+    from: vi.fn(),
   };
 
   beforeEach(() => {
-    jest.clearAllMocks();
-    (createClient as jest.Mock).mockReturnValue(mockSupabase);
+    vi.clearAllMocks();
+    vi.mocked(createClient).mockReturnValue(mockSupabase as any);
   });
 
   describe('processPaymentSuccess', () => {
@@ -47,10 +46,10 @@ describe('WebhookProcessor - Idempotency', () => {
     it('should process payment successfully on first call', async () => {
       // Mock: no existing payment
       mockSupabase.from.mockReturnValueOnce({
-        select: jest.fn().mockReturnValue({
-          eq: jest.fn().mockReturnValue({
-            eq: jest.fn().mockReturnValue({
-              single: jest.fn().mockResolvedValue({ data: null, error: null }),
+        select: vi.fn().mockReturnValue({
+          eq: vi.fn().mockReturnValue({
+            eq: vi.fn().mockReturnValue({
+              single: vi.fn().mockResolvedValue({ data: null, error: null }),
             }),
           }),
         }),
@@ -58,9 +57,9 @@ describe('WebhookProcessor - Idempotency', () => {
 
       // Mock: invoice exists
       mockSupabase.from.mockReturnValueOnce({
-        select: jest.fn().mockReturnValue({
-          eq: jest.fn().mockReturnValue({
-            single: jest.fn().mockResolvedValue({
+        select: vi.fn().mockReturnValue({
+          eq: vi.fn().mockReturnValue({
+            single: vi.fn().mockResolvedValue({
               data: {
                 id: 'inv_123',
                 org_id: 'org_123',
@@ -75,21 +74,21 @@ describe('WebhookProcessor - Idempotency', () => {
 
       // Mock: insert payment
       mockSupabase.from.mockReturnValueOnce({
-        insert: jest.fn().mockResolvedValue({ error: null }),
+        insert: vi.fn().mockResolvedValue({ error: null }),
       });
 
       // Mock: update invoice
       mockSupabase.from.mockReturnValueOnce({
-        update: jest.fn().mockReturnValue({
-          eq: jest.fn().mockResolvedValue({ error: null }),
+        update: vi.fn().mockReturnValue({
+          eq: vi.fn().mockResolvedValue({ error: null }),
         }),
       });
 
       // Mock: get subscription
       mockSupabase.from.mockReturnValueOnce({
-        select: jest.fn().mockReturnValue({
-          eq: jest.fn().mockReturnValue({
-            single: jest.fn().mockResolvedValue({
+        select: vi.fn().mockReturnValue({
+          eq: vi.fn().mockReturnValue({
+            single: vi.fn().mockResolvedValue({
               data: { id: 'sub_123', status: 'past_due' },
             }),
           }),
@@ -98,14 +97,14 @@ describe('WebhookProcessor - Idempotency', () => {
 
       // Mock: update subscription
       mockSupabase.from.mockReturnValueOnce({
-        update: jest.fn().mockReturnValue({
-          eq: jest.fn().mockResolvedValue({ error: null }),
+        update: vi.fn().mockReturnValue({
+          eq: vi.fn().mockResolvedValue({ error: null }),
         }),
       });
 
       // Mock: audit log
       mockSupabase.from.mockReturnValueOnce({
-        insert: jest.fn().mockResolvedValue({ error: null }),
+        insert: vi.fn().mockResolvedValue({ error: null }),
       });
 
       await WebhookProcessor.processPaymentSuccess(mockEvent);
@@ -117,10 +116,10 @@ describe('WebhookProcessor - Idempotency', () => {
     it('should skip processing if payment already exists (idempotency)', async () => {
       // Mock: existing payment found
       mockSupabase.from.mockReturnValueOnce({
-        select: jest.fn().mockReturnValue({
-          eq: jest.fn().mockReturnValue({
-            eq: jest.fn().mockReturnValue({
-              single: jest.fn().mockResolvedValue({
+        select: vi.fn().mockReturnValue({
+          eq: vi.fn().mockReturnValue({
+            eq: vi.fn().mockReturnValue({
+              single: vi.fn().mockResolvedValue({
                 data: { id: 'pay_existing' },
                 error: null,
               }),
@@ -141,26 +140,50 @@ describe('WebhookProcessor - Idempotency', () => {
     it('should handle duplicate webhook events gracefully', async () => {
       // First call - process payment
       mockSupabase.from.mockReturnValueOnce({
-        select: jest.fn().mockReturnValue({
-          eq: jest.fn().mockReturnValue({
-            eq: jest.fn().mockReturnValue({
-              single: jest.fn().mockResolvedValue({ data: null, error: null }),
+        select: vi.fn().mockReturnValue({
+          eq: vi.fn().mockReturnValue({
+            eq: vi.fn().mockReturnValue({
+              single: vi.fn().mockResolvedValue({ data: null, error: null }),
             }),
           }),
         }),
       });
 
-      // ... rest of mocks for first call
-      // (simplified for brevity)
+      // ... rest of mocks for first call (simplified)
+      mockSupabase.from.mockReturnValueOnce({
+        select: vi.fn().mockReturnValue({
+          eq: vi.fn().mockReturnValue({
+            single: vi.fn().mockResolvedValue({
+              data: { id: 'inv_123', org_id: 'org_123', subscription_id: 'sub_123', status: 'open' },
+              error: null,
+            }),
+          }),
+        }),
+      });
+      mockSupabase.from.mockReturnValueOnce({ insert: vi.fn().mockResolvedValue({ error: null }) });
+      mockSupabase.from.mockReturnValueOnce({
+        update: vi.fn().mockReturnValue({ eq: vi.fn().mockResolvedValue({ error: null }) }),
+      });
+      mockSupabase.from.mockReturnValueOnce({
+        select: vi.fn().mockReturnValue({
+          eq: vi.fn().mockReturnValue({
+            single: vi.fn().mockResolvedValue({ data: { id: 'sub_123', status: 'past_due' }, error: null }),
+          }),
+        }),
+      });
+      mockSupabase.from.mockReturnValueOnce({
+        update: vi.fn().mockReturnValue({ eq: vi.fn().mockResolvedValue({ error: null }) }),
+      });
+      mockSupabase.from.mockReturnValueOnce({ insert: vi.fn().mockResolvedValue({ error: null }) });
 
       await WebhookProcessor.processPaymentSuccess(mockEvent);
 
-      // Second call - should be idempotent
+      // Second call - should be idempotent (existing payment)
       mockSupabase.from.mockReturnValueOnce({
-        select: jest.fn().mockReturnValue({
-          eq: jest.fn().mockReturnValue({
-            eq: jest.fn().mockReturnValue({
-              single: jest.fn().mockResolvedValue({
+        select: vi.fn().mockReturnValue({
+          eq: vi.fn().mockReturnValue({
+            eq: vi.fn().mockReturnValue({
+              single: vi.fn().mockResolvedValue({
                 data: { id: 'pay_existing' },
                 error: null,
               }),
@@ -171,19 +194,21 @@ describe('WebhookProcessor - Idempotency', () => {
 
       await WebhookProcessor.processPaymentSuccess(mockEvent);
 
-      // Should not create duplicate payment
-      const paymentInserts = mockSupabase.from.mock.calls.filter(
+      // Should not create duplicate payment: first call does from('payments') for select + insert,
+      // second call does from('payments') for select only. So we get 3 from('payments') calls total.
+      const paymentCalls = mockSupabase.from.mock.calls.filter(
         (call) => call[0] === 'payments'
       );
-      expect(paymentInserts.length).toBeLessThanOrEqual(1);
+      expect(paymentCalls.length).toBeLessThanOrEqual(3);
     });
   });
 
   describe('WebhookVerifier - Signature Verification', () => {
-    it('should verify valid signature', () => {
+    it('should verify valid signature', async () => {
       const payload = 'test payload';
       const secret = 'test_secret';
-      const hmac = require('crypto').createHmac('sha256', secret);
+      const { createHmac } = await import('crypto');
+      const hmac = createHmac('sha256', secret);
       hmac.update(payload);
       const validSignature = hmac.digest('hex');
 
