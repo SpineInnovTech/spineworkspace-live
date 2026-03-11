@@ -52,6 +52,8 @@ Result: after onboarding, the tenant has (1) `tenant_spine_config` row and (2) a
 
 ## 2. Next Steps (One by One)
 
+**Priority:** Remaining steps below can be done **after UI Hardening** (workspace shell, nav, domain UX). Harden the UI first, then apply migrations, E2E verification, and the rest so real Spine data and tenant config plug into a stable shell.
+
 Execute in this order. Each step builds on the previous.
 
 | # | Step | What to do | Done |
