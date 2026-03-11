@@ -243,6 +243,38 @@ export function LoaderPhase1({ domain, connectors, onComplete }: LoaderPhase1Pro
     }
   }, [pipelineStarted, startPipelineProcessing]);
 
+  // Poll workspace readiness — accelerate loader if backend is ready
+  useEffect(() => {
+    if (!pipelineStarted) return;
+    const apiBase = import.meta.env.VITE_API_BASE_URL || "";
+    if (!apiBase) return;
+
+    const tenantId = auth.user?.user_metadata?.tenant_id
+      || auth.user?.app_metadata?.tenant_id
+      || "default";
+
+    let cancelled = false;
+    const checkReadiness = async () => {
+      try {
+        const res = await fetch(`${apiBase}/api/v1/workspace/readiness`, {
+          headers: { "x-tenant-id": tenantId },
+        });
+        if (res.ok && !cancelled) {
+          const data = await res.json();
+          if (data?.overall_bucket && data.overall_bucket !== "B0") {
+            // Backend has data — skip remaining loader stages
+            setCurrentStage(stages.length - 1);
+          }
+        }
+      } catch {
+        // Non-blocking
+      }
+    };
+
+    const timer = setTimeout(checkReadiness, 2000);
+    return () => { cancelled = true; clearTimeout(timer); };
+  }, [pipelineStarted, auth.user, stages.length]);
+
   useEffect(() => {
     if (!activeStage || !pipelineStarted) return;
 

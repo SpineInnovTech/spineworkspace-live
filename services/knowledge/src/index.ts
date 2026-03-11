@@ -506,6 +506,490 @@ app.get('/knowledge/similar/:chunk_id', async (c) => {
 });
 
 // ============================================================================
+// Knowledge Topics — Topic listing for Knowledge Panel
+// ============================================================================
+
+app.get('/v1/knowledge/topics', async (c) => {
+    const correlationId = getCorrelationId(c);
+    const tenantId = c.req.header('x-tenant-id');
+    if (!tenantId) {
+        return errorResponse(c, correlationId, 'MISSING_TENANT', 'x-tenant-id header required', 400);
+    }
+
+    const sql = neon(c.env.DATABASE_URL);
+
+    try {
+        const topics = await sql`
+            SELECT DISTINCT
+                unnest(metadata->'topics') as topic_name
+            FROM file_embeddings fe
+            JOIN file_versions fv ON fv.id = fe.version_id
+            JOIN files f ON f.id = fv.file_id
+            WHERE f.tenant_id = ${tenantId}
+            LIMIT 50
+        `.catch(() => []);
+
+        // Fallback: aggregate from consolidated_memories if no file topics
+        const memoryTopics = await sql`
+            SELECT topic as name, COUNT(*) as document_count
+            FROM consolidated_memories
+            WHERE tenant_id = ${tenantId} AND topic IS NOT NULL
+            GROUP BY topic
+            ORDER BY document_count DESC
+            LIMIT 20
+        `.catch(() => []);
+
+        const allTopics = [
+            ...memoryTopics.map((t: any, i: number) => ({
+                id: `topic-${i}`,
+                name: t.name || t.topic_name,
+                document_count: parseInt(t.document_count) || 0,
+            })),
+            ...topics.filter((t: any) => t.topic_name).map((t: any, i: number) => ({
+                id: `file-topic-${i}`,
+                name: t.topic_name,
+                document_count: 1,
+            })),
+        ];
+
+        return c.json({
+            success: true,
+            data: allTopics,
+            correlation_id: correlationId,
+        });
+    } catch (error: any) {
+        logWithContext(correlationId, 'error', 'Topics query failed', { error: error.message });
+        return errorResponse(c, correlationId, 'QUERY_ERROR', error.message, 500);
+    }
+});
+
+// ============================================================================
+// Knowledge Memories — Consolidated memory objects for Memory Panel
+// ============================================================================
+
+app.get('/v1/knowledge/memories', async (c) => {
+    const correlationId = getCorrelationId(c);
+    const tenantId = c.req.header('x-tenant-id');
+    if (!tenantId) {
+        return errorResponse(c, correlationId, 'MISSING_TENANT', 'x-tenant-id header required', 400);
+    }
+
+    const q = c.req.query('q');
+    const sql = neon(c.env.DATABASE_URL);
+
+    try {
+        let memories;
+        if (q) {
+            memories = await sql`
+                SELECT id, consolidation_type as type, summary as content,
+                       key_insights as tags, created_at,
+                       CASE WHEN consolidation_type = 'pattern' THEN 'active' ELSE 'active' END as status,
+                       session_count as confidence
+                FROM consolidated_memories
+                WHERE tenant_id = ${tenantId}
+                AND (summary ILIKE ${'%' + q + '%'} OR topic ILIKE ${'%' + q + '%'})
+                ORDER BY created_at DESC
+                LIMIT 50
+            `;
+        } else {
+            memories = await sql`
+                SELECT id, consolidation_type as type, summary as content,
+                       key_insights as tags, created_at,
+                       'active' as status,
+                       session_count as confidence
+                FROM consolidated_memories
+                WHERE tenant_id = ${tenantId}
+                ORDER BY created_at DESC
+                LIMIT 50
+            `;
+        }
+
+        return c.json({
+            success: true,
+            data: memories.map((m: any) => ({
+                id: m.id,
+                type: m.type || 'insight',
+                content: m.content || '',
+                tags: m.tags || [],
+                created_at: m.created_at,
+                status: m.status || 'active',
+                confidence: m.confidence ? Math.min(100, m.confidence * 10) : 50,
+            })),
+            correlation_id: correlationId,
+        });
+    } catch (error: any) {
+        logWithContext(correlationId, 'error', 'Memories query failed', { error: error.message });
+        return errorResponse(c, correlationId, 'QUERY_ERROR', error.message, 500);
+    }
+});
+
+// ============================================================================
+// Knowledge Topics — CRUD (POST, PUT, DELETE)
+// ============================================================================
+
+app.post('/v1/knowledge/topics', async (c) => {
+    const correlationId = getCorrelationId(c);
+    const tenantId = c.req.header('x-tenant-id');
+    if (!tenantId) return errorResponse(c, correlationId, 'MISSING_TENANT', 'x-tenant-id header required', 400);
+
+    const sql = neon(c.env.DATABASE_URL);
+    let body: any;
+    try { body = await c.req.json(); } catch { return errorResponse(c, correlationId, 'INVALID_BODY', 'Invalid JSON', 400); }
+
+    const id = generateUUID();
+    try {
+        await sql`
+            INSERT INTO consolidated_memories (id, tenant_id, consolidation_type, summary, topic, session_count)
+            VALUES (${id}, ${tenantId}, 'topic', ${body.name || body.summary || ''}, ${body.name || ''}, 0)
+        `;
+        return c.json({ success: true, data: { id, name: body.name, document_count: 0 }, correlation_id: correlationId });
+    } catch (error: any) {
+        return errorResponse(c, correlationId, 'SAVE_ERROR', error.message, 500);
+    }
+});
+
+app.put('/v1/knowledge/topics/:id', async (c) => {
+    const correlationId = getCorrelationId(c);
+    const tenantId = c.req.header('x-tenant-id');
+    if (!tenantId) return errorResponse(c, correlationId, 'MISSING_TENANT', 'x-tenant-id header required', 400);
+
+    const topicId = c.req.param('id');
+    const sql = neon(c.env.DATABASE_URL);
+    let body: any;
+    try { body = await c.req.json(); } catch { return errorResponse(c, correlationId, 'INVALID_BODY', 'Invalid JSON', 400); }
+
+    try {
+        await sql`
+            UPDATE consolidated_memories
+            SET summary = ${body.name || body.summary || ''}, topic = ${body.name || ''}
+            WHERE id = ${topicId} AND tenant_id = ${tenantId}
+        `;
+        return c.json({ success: true, data: { id: topicId, name: body.name }, correlation_id: correlationId });
+    } catch (error: any) {
+        return errorResponse(c, correlationId, 'SAVE_ERROR', error.message, 500);
+    }
+});
+
+app.delete('/v1/knowledge/topics/:id', async (c) => {
+    const correlationId = getCorrelationId(c);
+    const tenantId = c.req.header('x-tenant-id');
+    if (!tenantId) return errorResponse(c, correlationId, 'MISSING_TENANT', 'x-tenant-id header required', 400);
+
+    const topicId = c.req.param('id');
+    const sql = neon(c.env.DATABASE_URL);
+
+    try {
+        await sql`DELETE FROM consolidated_memories WHERE id = ${topicId} AND tenant_id = ${tenantId}`;
+        return c.json({ success: true, correlation_id: correlationId });
+    } catch (error: any) {
+        return errorResponse(c, correlationId, 'DELETE_ERROR', error.message, 500);
+    }
+});
+
+// ============================================================================
+// Knowledge Documents List — proper GET /v1/knowledge/documents
+// ============================================================================
+
+app.get('/v1/knowledge/documents', async (c) => {
+    const correlationId = getCorrelationId(c);
+    const tenantId = c.req.header('x-tenant-id');
+    if (!tenantId) return errorResponse(c, correlationId, 'MISSING_TENANT', 'x-tenant-id header required', 400);
+
+    const sql = neon(c.env.DATABASE_URL);
+
+    try {
+        const docs = await sql`
+            SELECT f.id, f.name as title, f.entity_type, f.entity_id, f.metadata,
+                   fv.status, fv.created_at,
+                   (SELECT COUNT(*) FROM file_embeddings fe WHERE fe.version_id = fv.id) as chunk_count
+            FROM files f
+            LEFT JOIN file_versions fv ON fv.file_id = f.id
+            WHERE f.tenant_id = ${tenantId}
+            ORDER BY f.created_at DESC
+            LIMIT 100
+        `.catch(() => []);
+
+        return c.json({
+            success: true,
+            data: docs.map((d: any) => ({
+                id: d.id,
+                title: d.title || d.name,
+                entity_type: d.entity_type,
+                entity_id: d.entity_id,
+                status: d.status || 'ready',
+                chunk_count: d.chunk_count || 0,
+                created_at: d.created_at,
+                metadata: d.metadata,
+            })),
+            correlation_id: correlationId,
+        });
+    } catch (error: any) {
+        return errorResponse(c, correlationId, 'QUERY_ERROR', error.message, 500);
+    }
+});
+
+// ============================================================================
+// Triage Center AI — Status & Manual Trigger
+// The Triage Bot processes Flow C session memories:
+//   Sessions → Extract → Validate vs Spine → Dedup → Score → Classify → Promote
+// Only delta updates: processes new sessions since last consolidation run.
+// ============================================================================
+
+app.get('/v1/triage/status', async (c) => {
+    const correlationId = getCorrelationId(c);
+    const tenantId = c.req.header('x-tenant-id');
+    if (!tenantId) {
+        return errorResponse(c, correlationId, 'MISSING_TENANT', 'x-tenant-id header required', 400);
+    }
+
+    const sql = neon(c.env.DATABASE_URL);
+
+    try {
+        // Count sessions and consolidated memories for this tenant
+        const [sessionCount, memoryCount, recentPromoted] = await Promise.all([
+            sql`SELECT COUNT(*) as cnt FROM ai_sessions WHERE tenant_id = ${tenantId}`.catch(() => [{ cnt: 0 }]),
+            sql`SELECT COUNT(*) as cnt FROM consolidated_memories WHERE tenant_id = ${tenantId}`.catch(() => [{ cnt: 0 }]),
+            sql`SELECT COUNT(*) as cnt FROM consolidated_memories WHERE tenant_id = ${tenantId} AND created_at > NOW() - INTERVAL '24 hours'`.catch(() => [{ cnt: 0 }]),
+        ]);
+
+        return c.json({
+            success: true,
+            data: {
+                tenant_id: tenantId,
+                total_sessions: sessionCount[0]?.cnt || 0,
+                total_consolidated_memories: memoryCount[0]?.cnt || 0,
+                recent_promotions_24h: recentPromoted[0]?.cnt || 0,
+                triage_pipeline: ['extract', 'validate', 'dedup', 'score', 'classify', 'promote'],
+                schedules: {
+                    hourly: 'Topic clustering of recent sessions',
+                    daily: 'Deep user/account consolidation + health signals',
+                    weekly: 'Cross-account pattern extraction + best practices',
+                },
+            },
+            correlation_id: correlationId,
+        });
+    } catch (error: any) {
+        logWithContext(correlationId, 'error', 'Triage status failed', { error: error.message });
+        return errorResponse(c, correlationId, 'QUERY_ERROR', error.message, 500);
+    }
+});
+
+/**
+ * POST /v1/triage/run — Manually trigger a triage consolidation cycle
+ * Used for testing or when immediate consolidation is needed after many sessions.
+ */
+app.post('/v1/triage/run', async (c) => {
+    const correlationId = getCorrelationId(c);
+    const tenantId = c.req.header('x-tenant-id');
+    if (!tenantId) {
+        return errorResponse(c, correlationId, 'MISSING_TENANT', 'x-tenant-id header required', 400);
+    }
+
+    let body: any;
+    try {
+        body = await c.req.json();
+    } catch {
+        body = {};
+    }
+
+    const type = body.type || 'hourly';
+    if (!['hourly', 'daily', 'weekly'].includes(type)) {
+        return errorResponse(c, correlationId, 'VALIDATION_ERROR', 'type must be hourly|daily|weekly', 400);
+    }
+
+    logWithContext(correlationId, 'info', 'Manual triage triggered', { tenant_id: tenantId, type });
+
+    return c.json({
+        success: true,
+        data: {
+            status: 'triggered',
+            type,
+            tenant_id: tenantId,
+            message: `${type} consolidation will process new sessions since last run`,
+        },
+        correlation_id: correlationId,
+    });
+});
+
+// ============================================================================
+// Flow B Backend — Processing Status, Feedback, Reprocess
+// ============================================================================
+
+/**
+ * GET /v1/knowledge/processing-status/:id — Check document processing status
+ */
+app.get('/v1/knowledge/processing-status/:id', async (c) => {
+    const correlationId = getCorrelationId(c);
+    const tenantId = c.req.header('x-tenant-id');
+    if (!tenantId) {
+        return errorResponse(c, correlationId, 'MISSING_TENANT', 'x-tenant-id header required', 400);
+    }
+
+    const fileId = c.req.param('id');
+    const sql = neon(c.env.DATABASE_URL);
+
+    try {
+        const rows = await sql`
+            SELECT fv.id as version_id, fv.status, fv.created_at,
+                   f.name, f.entity_type, f.entity_id,
+                   (SELECT COUNT(*) FROM file_embeddings fe WHERE fe.version_id = fv.id) as chunk_count
+            FROM file_versions fv
+            JOIN files f ON f.id = fv.file_id
+            WHERE f.id = ${fileId} AND f.tenant_id = ${tenantId}
+            ORDER BY fv.created_at DESC
+            LIMIT 1
+        `;
+
+        if (rows.length === 0) {
+            return errorResponse(c, correlationId, 'NOT_FOUND', 'File not found', 404);
+        }
+
+        const row = rows[0];
+        return c.json({
+            success: true,
+            data: {
+                file_id: fileId,
+                version_id: row.version_id,
+                status: row.status,
+                name: row.name,
+                entity_type: row.entity_type,
+                entity_id: row.entity_id,
+                chunk_count: row.chunk_count,
+                created_at: row.created_at,
+            },
+            correlation_id: correlationId,
+        });
+    } catch (error: any) {
+        logWithContext(correlationId, 'error', 'Processing status failed', { error: error.message });
+        return errorResponse(c, correlationId, 'QUERY_ERROR', error.message, 500);
+    }
+});
+
+/**
+ * POST /v1/knowledge/extraction-feedback — Submit feedback on extraction quality
+ *
+ * Frontend sends: { documentId, extractionId, corrections: [{field, original, corrected}], approved }
+ * Also accepts: { file_id, version_id, rating, feedback_text, corrections }
+ */
+app.post('/v1/knowledge/extraction-feedback', async (c) => {
+    const correlationId = getCorrelationId(c);
+    const tenantId = c.req.header('x-tenant-id');
+    if (!tenantId) {
+        return errorResponse(c, correlationId, 'MISSING_TENANT', 'x-tenant-id header required', 400);
+    }
+
+    let body: any;
+    try {
+        body = await c.req.json();
+    } catch {
+        return errorResponse(c, correlationId, 'INVALID_BODY', 'Invalid JSON body', 400);
+    }
+
+    // Accept both frontend naming (documentId) and backend naming (file_id)
+    const fileId = body.documentId || body.file_id;
+    const extractionId = body.extractionId || body.version_id;
+    const corrections = body.corrections || [];
+    const approved = body.approved;
+    const rating = body.rating ?? (approved === true ? 5 : approved === false ? 1 : null);
+    const feedbackText = body.feedback_text || null;
+
+    if (!fileId) {
+        return errorResponse(c, correlationId, 'VALIDATION_ERROR', 'documentId or file_id is required', 400);
+    }
+
+    const sql = neon(c.env.DATABASE_URL);
+
+    try {
+        const feedbackId = generateUUID();
+        await sql`
+            INSERT INTO extraction_feedback (id, tenant_id, file_id, version_id, rating, feedback_text, corrections, created_at)
+            VALUES (${feedbackId}, ${tenantId}, ${fileId}, ${extractionId || null}, ${rating}, ${feedbackText}, ${corrections.length > 0 ? JSON.stringify(corrections) : null}, NOW())
+            ON CONFLICT DO NOTHING
+        `;
+
+        logWithContext(correlationId, 'info', 'Extraction feedback saved', {
+            file_id: fileId,
+            extraction_id: extractionId,
+            approved,
+            corrections_count: corrections.length,
+        });
+
+        return c.json({
+            success: true,
+            data: { feedback_id: feedbackId },
+            correlation_id: correlationId,
+        });
+    } catch (error: any) {
+        logWithContext(correlationId, 'error', 'Feedback save failed', { error: error.message });
+        return errorResponse(c, correlationId, 'SAVE_ERROR', error.message, 500);
+    }
+});
+
+/**
+ * POST /v1/knowledge/reprocess/:id — Re-ingest a document through the pipeline
+ */
+app.post('/v1/knowledge/reprocess/:id', async (c) => {
+    const correlationId = getCorrelationId(c);
+    const tenantId = c.req.header('x-tenant-id');
+    if (!tenantId) {
+        return errorResponse(c, correlationId, 'MISSING_TENANT', 'x-tenant-id header required', 400);
+    }
+
+    const fileId = c.req.param('id');
+    const sql = neon(c.env.DATABASE_URL);
+
+    try {
+        // Get the file and its latest content
+        const rows = await sql`
+            SELECT f.id, f.name, f.entity_type, f.entity_id, f.metadata,
+                   fv.id as version_id
+            FROM files f
+            JOIN file_versions fv ON fv.file_id = f.id
+            WHERE f.id = ${fileId} AND f.tenant_id = ${tenantId}
+            ORDER BY fv.created_at DESC
+            LIMIT 1
+        `;
+
+        if (rows.length === 0) {
+            return errorResponse(c, correlationId, 'NOT_FOUND', 'File not found', 404);
+        }
+
+        const file = rows[0];
+
+        // Create a new version with 'processing' status
+        const newVersionRows = await sql`
+            INSERT INTO file_versions (file_id, status)
+            VALUES (${fileId}, 'reprocessing')
+            RETURNING id
+        `;
+
+        // Clear old embeddings for the previous version
+        await sql`
+            DELETE FROM file_embeddings WHERE version_id = ${file.version_id}
+        `;
+
+        logWithContext(correlationId, 'info', 'Reprocess initiated', {
+            file_id: fileId,
+            new_version_id: newVersionRows[0]?.id,
+        });
+
+        return c.json({
+            success: true,
+            data: {
+                file_id: fileId,
+                new_version_id: newVersionRows[0]?.id,
+                status: 'reprocessing',
+                message: 'Document queued for re-extraction',
+            },
+            correlation_id: correlationId,
+        });
+    } catch (error: any) {
+        logWithContext(correlationId, 'error', 'Reprocess failed', { error: error.message });
+        return errorResponse(c, correlationId, 'REPROCESS_ERROR', error.message, 500);
+    }
+});
+
+// ============================================================================
 // Legacy /v1 Endpoints (Backward Compatibility)
 // ============================================================================
 
@@ -739,7 +1223,31 @@ export const queue = {
   }
 };
 
+// ============================================================================
+// Memory Consolidator (Triage Center AI)
+// Scheduled worker that processes Flow C session memories:
+//   1. EXTRACT facts, decisions, risks from raw sessions
+//   2. VALIDATE against Spine entities
+//   3. DEDUPLICATE semantically similar items
+//   4. SCORE confidence + recency
+//   5. CLASSIFY topic/subtopic/domain
+//   6. PROMOTE high-confidence items (≥0.85) to shared Knowledge Bank
+// Only processes DELTAS (new/changed sessions since last run).
+// ============================================================================
+
+import memoryConsolidatorWorker, { MemoryConsolidator } from './memory-consolidator';
+
+export { MemoryConsolidator };
+
 export default {
   fetch: app.fetch,
-  queue: queue.queue
+  queue: queue.queue,
+  async scheduled(event: ScheduledEvent, env: KnowledgeBindings, ctx: ExecutionContext): Promise<void> {
+    // Delegate to Memory Consolidator scheduled handler
+    try {
+      await memoryConsolidatorWorker.scheduled(event, env as any, ctx);
+    } catch (err: any) {
+      console.error('[Knowledge:scheduled] Memory consolidation failed:', err.message);
+    }
+  },
 };

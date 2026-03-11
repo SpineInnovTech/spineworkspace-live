@@ -23,16 +23,16 @@ interface Env {
   ROOM: DurableObjectNamespace;
   CONNECTION_META: KVNamespace;
   RATE_LIMIT: KVNamespace;
-  PIPELINE: Fetcher;
-  GOVERN: Fetcher;
+  // Aligned with BFF (workflow) bindings
+  SPINE: Fetcher;
+  KNOWLEDGE: Fetcher;
   THINK: Fetcher;
-  TENANTS: Fetcher;
-  IQ_HUB: Fetcher;
-  ENVIRONMENT: string;
-  MAX_CONNECTIONS_PER_TENANT: string;
-  MAX_CONNECTIONS_PER_USER: string;
-  HEARTBEAT_INTERVAL_MS: string;
-  CONNECTION_TIMEOUT_MS: string;
+  ACT?: Fetcher;
+  ENVIRONMENT?: string;
+  MAX_CONNECTIONS_PER_TENANT?: string;
+  MAX_CONNECTIONS_PER_USER?: string;
+  HEARTBEAT_INTERVAL_MS?: string;
+  CONNECTION_TIMEOUT_MS?: string;
 }
 
 interface Signal {
@@ -58,7 +58,7 @@ interface PresenceUser {
 }
 
 interface StreamMessage {
-  type: 'signal' | 'presence' | 'update' | 'notification' | 'cursor' | 'typing' | 'subscribe' | 'unsubscribe' | 'ping';
+  type: 'signal' | 'presence' | 'update' | 'notification' | 'cursor' | 'typing' | 'subscribe' | 'unsubscribe' | 'ping' | 'analytics';
   channel: string;
   payload: unknown;
   sender_id?: string;
@@ -586,7 +586,7 @@ app.get('/ws/signals', async (c) => {
   // Rate limiting check
   const rateLimitKey = `ws:${tenantId}:count`;
   const currentCount = parseInt(await c.env.RATE_LIMIT.get(rateLimitKey) || '0');
-  const maxConnections = parseInt(c.env.MAX_CONNECTIONS_PER_TENANT);
+  const maxConnections = parseInt(c.env.MAX_CONNECTIONS_PER_TENANT || '100');
 
   if (currentCount >= maxConnections) {
     return c.json({ error: 'Too many connections for tenant' }, 429);
@@ -798,17 +798,15 @@ app.get('/v1/workspace/dashboard', async (c) => {
   const domain = c.req.query('domain') || 'CUSTOMER_SUCCESS';
   const tenantId = c.req.header('x-tenant-id') || c.req.query('tenantId') || '';
 
-  // Aggregate from Pipeline (entities) + Think (signals) + Govern (pending)
+  // Aggregate from Spine (entities) + Think (signals)
   const [pipelineResult, thinkResult, governResult] = await Promise.allSettled([
-    c.env.PIPELINE.fetch(new Request('http://pipeline/v1/spine/summary', {
+    c.env.SPINE.fetch(new Request('http://spine/api/dashboard', {
       headers: { 'x-tenant-id': tenantId }
     })).then((r: Response) => r.ok ? r.json() : null),
-    c.env.THINK.fetch(new Request('http://think/v1/think/signals/summary', {
+    c.env.THINK.fetch(new Request('http://think/v1/signals', {
       headers: { 'x-tenant-id': tenantId }
     })).then((r: Response) => r.ok ? r.json() : null),
-    c.env.GOVERN.fetch(new Request('http://govern/v1/govern/pending', {
-      headers: { 'x-tenant-id': tenantId }
-    })).then((r: Response) => r.ok ? r.json() : null),
+    Promise.resolve(null),
   ]);
 
   // Extract with safe defaults

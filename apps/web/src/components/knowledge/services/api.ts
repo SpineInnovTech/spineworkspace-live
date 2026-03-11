@@ -7,11 +7,26 @@ import type {
   Session,
 } from '../types';
 
+/**
+ * List documents — routes through Gateway → Knowledge search with empty query.
+ * Gateway rewrites /api/v1/knowledge/documents → /knowledge/search
+ * so we POST with a broad query instead of GET.
+ */
 export async function fetchDocuments(params?: Record<string, any>): Promise<KnowledgeDocument[]> {
   try {
-    const qs = params ? '?' + new URLSearchParams(params).toString() : '';
-    const data = await apiFetch<KnowledgeDocument[]>(`/api/v1/knowledge/documents${qs}`);
-    return data || [];
+    const data = await apiFetch<any>('/api/v1/knowledge/search', {
+      method: 'POST',
+      body: { query: params?.query || '*', top_k: params?.limit || 50, type: 'hybrid' },
+    });
+    const results = data?.data?.results || data?.results || [];
+    return results.map((r: any) => ({
+      id: r.id || r.chunk_id,
+      title: r.document_title || r.title || 'Document',
+      content: r.content || r.snippet || '',
+      source_type: r.source_type || 'file',
+      created_at: r.created_at,
+      ...r,
+    }));
   } catch (err) {
     console.error('Failed to fetch documents:', err);
     return [];
@@ -20,8 +35,8 @@ export async function fetchDocuments(params?: Record<string, any>): Promise<Know
 
 export async function fetchTopics(): Promise<KnowledgeTopic[]> {
   try {
-    const data = await apiFetch<KnowledgeTopic[]>('/api/v1/knowledge/topics');
-    return data || [];
+    const data = await apiFetch<any>('/api/v1/knowledge/topics');
+    return data?.data || data || [];
   } catch (err) {
     console.error('Failed to fetch topics:', err);
     return [];
@@ -64,42 +79,66 @@ export async function deleteTopic(id: string): Promise<void> {
 
 export async function searchKnowledge(query: string): Promise<KnowledgeSearchResult[]> {
   try {
-    const data = await apiFetch<KnowledgeSearchResult[]>('/api/v1/knowledge/search', {
+    const data = await apiFetch<any>('/api/v1/knowledge/search', {
       method: 'POST',
       body: { query },
     });
-    return data || [];
+    return data?.data?.results || data?.results || [];
   } catch (err) {
     console.error('Failed to search knowledge:', err);
     return [];
   }
 }
 
+/**
+ * Search sessions — backend expects POST /knowledge/search/sessions.
+ * Gateway rewrites /api/v1/knowledge/sessions → /knowledge/search/sessions.
+ */
 export async function searchSessions(query: string): Promise<Session[]> {
   try {
-    const qs = '?' + new URLSearchParams({ q: query }).toString();
-    const data = await apiFetch<Session[]>(`/api/v1/knowledge/sessions/search${qs}`);
-    return data || [];
+    const data = await apiFetch<any>('/api/v1/knowledge/sessions', {
+      method: 'POST',
+      body: { query },
+    });
+    return data?.data?.results || data?.results || [];
   } catch (err) {
     console.error('Failed to search sessions:', err);
     return [];
   }
 }
 
+/**
+ * Inbox — reuse Knowledge memories as inbox items.
+ * No dedicated backend endpoint; fetch from memories.
+ */
 export async function fetchInbox(): Promise<InboxItem[]> {
   try {
-    const data = await apiFetch<InboxItem[]>('/api/v1/knowledge/inbox');
-    return data || [];
+    const data = await apiFetch<any>('/api/v1/knowledge/memories');
+    const items = data?.data || [];
+    return items.map((m: any) => ({
+      id: m.id,
+      title: m.content?.slice(0, 80) || 'Memory item',
+      type: m.type || 'insight',
+      status: m.status || 'active',
+      created_at: m.created_at,
+    }));
   } catch (err) {
     console.error('Failed to fetch inbox:', err);
     return [];
   }
 }
 
+/**
+ * List sessions — backend expects POST, not GET.
+ * Gateway rewrites /api/v1/knowledge/sessions → /knowledge/search/sessions.
+ */
 export async function getSessions(): Promise<Session[]> {
   try {
-    const data = await apiFetch<Session[]>('/api/v1/knowledge/sessions');
-    return data || [];
+    const data = await apiFetch<any>('/api/v1/knowledge/sessions', {
+      method: 'POST',
+      body: { query: '*', top_k: 50 },
+    });
+    return data?.data?.results || data?.results || [];
   } catch (err) {
     console.error('Failed to fetch sessions:', err);
     return [];
@@ -108,7 +147,7 @@ export async function getSessions(): Promise<Session[]> {
 
 export async function processDocument(id: string): Promise<void> {
   try {
-    await apiFetch(`/api/v1/knowledge/documents/${id}/process`, { method: 'POST' });
+    await apiFetch(`/api/v1/knowledge/reprocess/${id}`, { method: 'POST' });
   } catch (err) {
     console.error('Failed to process document:', err);
     throw err;

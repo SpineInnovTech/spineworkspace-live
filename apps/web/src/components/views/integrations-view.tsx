@@ -5,7 +5,8 @@
 
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect, useCallback } from "react"
+import { connector } from "@/lib/api-client"
 import { 
   UnifiedPageTemplate, 
   type KPIItem 
@@ -125,8 +126,55 @@ const typeIcons: Record<string, any> = {
 }
 
 export function IntegrationsView() {
-  const [integrations] = useState(mockIntegrations)
+  const [integrations, setIntegrations] = useState(mockIntegrations)
   const [selectedIntegration, setSelectedIntegration] = useState<string | null>(null)
+  const [isLoading, setIsLoading] = useState(false)
+
+  const loadConnectors = useCallback(async () => {
+    setIsLoading(true);
+    try {
+      const data = await connector.list();
+      if (data && Array.isArray(data) && data.length > 0) {
+        setIntegrations(data.map((c: any) => ({
+          id: c.id || c.provider,
+          name: c.name || c.provider,
+          type: c.category || c.type || 'general',
+          status: c.status || 'pending',
+          lastSync: c.last_sync || c.lastSync || null,
+          recordsSync: c.records_synced || c.recordsSync || 0,
+          error: c.error || null,
+          icon: c.provider || c.name?.toLowerCase(),
+        })));
+      }
+    } catch {
+      // Keep mock data as fallback
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => { loadConnectors(); }, [loadConnectors]);
+
+  const handleConnect = useCallback(async (provider: string) => {
+    try {
+      const result = await connector.authorize(provider);
+      if (result?.authUrl) {
+        sessionStorage.setItem('oauth_state', result.state || '');
+        window.location.href = result.authUrl;
+      }
+    } catch (err: any) {
+      console.warn('[IntegrationsHub] OAuth initiation failed:', err.message);
+    }
+  }, []);
+
+  const handleDisconnect = useCallback(async (provider: string) => {
+    try {
+      await connector.disconnect(provider);
+      await loadConnectors();
+    } catch (err: any) {
+      console.warn('[IntegrationsHub] Disconnect failed:', err.message);
+    }
+  }, [loadConnectors]);
   const [rightPanelOpen, setRightPanelOpen] = useState(false)
 
   const selected = integrations.find(i => i.id === selectedIntegration)

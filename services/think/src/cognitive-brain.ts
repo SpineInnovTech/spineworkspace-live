@@ -391,6 +391,338 @@ Response Style:
 });
 
 // ============================================================================
+// Flow C — AI Session → Knowledge (NOT Spine)
+//
+// Engine loop: LOAD → NORMALIZE → STORE → Spine/Context/Knowledge → THINK → ACT → GOVERN → REPEAT
+// Flows A & B go through the full loop above.
+//
+// Flow C is DIFFERENT — it bypasses Load/Normalize entirely:
+//   AI Chats → MCP Connector / AI Connector → Session Summaries
+//   → Written to Knowledge → Triage Bot (delta updates only)
+//   → AI Suggests based on Knowledge context + Spine truth
+//
+// Flow C NEVER writes to Spine. It writes to Knowledge only.
+// The Think layer reads Knowledge + Spine to generate suggestions/signals,
+// which then enter the normal Think → Act → Govern loop if execution is needed.
+// ============================================================================
+
+const ContextToTruthSchema = z.object({
+    messages: z.array(z.object({
+        role: z.enum(['user', 'assistant', 'system']),
+        content: z.string(),
+    })).optional(),
+    session_id: z.string().optional(),
+    sessionId: z.string().optional(),
+    entities: z.array(z.object({
+        type: z.string(),
+        data: z.record(z.any()).optional(),
+        name: z.string().optional(),
+        properties: z.record(z.any()).optional(),
+    })).optional(),
+    confidence: z.number().min(0).max(1).optional(),
+    context: z.object({
+        domain: z.string().optional(),
+        entity_id: z.string().optional(),
+        entity_type: z.string().optional(),
+        goal_id: z.string().optional(),
+    }).optional(),
+});
+
+app.post('/v1/cognitive/context-to-truth', async (c) => {
+    const tenantId = c.req.header('x-tenant-id');
+    if (!tenantId) return c.json({ error: 'x-tenant-id required' }, 400);
+
+    const correlationId = c.get('correlationId' as any) || crypto.randomUUID();
+
+    let body: any;
+    try {
+        body = await c.req.json();
+    } catch {
+        return c.json({ error: 'Invalid JSON body' }, 400);
+    }
+
+    const parsed = ContextToTruthSchema.safeParse(body);
+    if (!parsed.success) {
+        return c.json({ error: 'Validation failed', details: parsed.error.flatten() }, 400);
+    }
+
+    const { messages, entities: preExtracted, confidence, context } = parsed.data;
+    const sessionId = parsed.data.session_id || parsed.data.sessionId || crypto.randomUUID();
+
+    try {
+        let extractedData: any = null;
+
+        // If caller provides pre-extracted entities (from useFlowC), package them
+        if (preExtracted && preExtracted.length > 0) {
+            extractedData = {
+                entities: preExtracted.map(e => ({
+                    type: e.type,
+                    name: e.name || e.data?.name || 'Unnamed',
+                    properties: e.properties || e.data || {},
+                    confidence: confidence || 0.7,
+                })),
+                signals: [],
+                recommendations: [],
+                memories: preExtracted.map(e => ({
+                    memory_type: 'fact' as const,
+                    memory_key: `${e.type}.${e.name || e.data?.name || 'entity'}`,
+                    memory_value: JSON.stringify(e.properties || e.data || {}),
+                    confidence_score: confidence || 0.7,
+                })),
+                summary: `Session ${sessionId.slice(0, 8)}: ${preExtracted.length} entities discovered`,
+            };
+        }
+
+        // If messages provided, run AI triage extraction
+        if (!extractedData && messages && messages.length > 0) {
+            const conversationText = messages
+                .filter(m => m.role !== 'system')
+                .map(m => `${m.role}: ${m.content}`)
+                .join('\n\n');
+
+            const extractionPrompt = `Analyze this conversation and extract structured data in JSON format.
+
+Extract:
+1. "memories" — array of {memory_type: 'insight'|'preference'|'fact'|'decision'|'action_item', memory_key, memory_value, confidence_score: 0.0-1.0}
+2. "entities" — array of {type, name, properties: {}, confidence: 0.0-1.0} for any mentioned people/companies/deals
+3. "signals" — array of {type, severity, title, description} for risks/opportunities/decisions
+4. "recommendations" — array of {action, reasoning, priority, entity_ref} for suggested next steps
+5. "summary" — 2-3 sentence summary of the conversation outcomes
+
+Conversation:
+${conversationText}
+
+Domain: ${context?.domain || 'general'}
+Entity scope: ${context?.entity_type || 'unscoped'} ${context?.entity_id || ''}
+
+Respond ONLY with valid JSON.`;
+
+            const apiKey = c.env.OPENROUTER_API_KEY;
+            if (apiKey) {
+                try {
+                    const aiResponse = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            Authorization: `Bearer ${apiKey}`,
+                            'HTTP-Referer': 'https://integratewise.ai',
+                            'X-Title': 'IntegrateWise',
+                        },
+                        body: JSON.stringify({
+                            model: 'anthropic/claude-sonnet-4-20250514',
+                            max_tokens: 4096,
+                            messages: [
+                                { role: 'system', content: 'You are a data extraction engine. Extract structured memories, entities, signals, and recommendations from conversations. Always respond with valid JSON only.' },
+                                { role: 'user', content: extractionPrompt },
+                            ],
+                        }),
+                    });
+
+                    if (aiResponse.ok) {
+                        const result = await aiResponse.json() as any;
+                        const content = result.choices?.[0]?.message?.content || '';
+                        const jsonStr = content.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
+                        try {
+                            extractedData = JSON.parse(jsonStr);
+                        } catch {
+                            console.warn('[FlowC] Failed to parse AI JSON response');
+                        }
+                    }
+                } catch (err: any) {
+                    console.error('[FlowC] AI triage extraction failed:', err.message);
+                }
+            }
+        }
+
+        // Fallback if no extraction succeeded
+        if (!extractedData) {
+            extractedData = {
+                entities: [],
+                signals: [],
+                recommendations: [],
+                memories: [{
+                    memory_type: 'insight',
+                    memory_key: `session.${sessionId.slice(0, 8)}`,
+                    memory_value: `AI session in ${context?.domain || 'general'} domain`,
+                    confidence_score: 0.5,
+                }],
+                summary: `AI conversation session ${sessionId.slice(0, 8)}.`,
+            };
+        }
+
+        const memories = extractedData.memories || [];
+        const entities = extractedData.entities || [];
+
+        // ── Step 1: Write session summary + memories to MCP Connector → Knowledge ──
+        // This is the canonical Flow C ingestion path.
+        // MCP Connector writes to D1 (session store) + Knowledge Bank (embeddings).
+        // Flow C NEVER writes to Spine — only to Knowledge.
+        let mcpWriteSuccess = false;
+        if (c.env.CONNECTOR) {
+            try {
+                const mcpRes = await c.env.CONNECTOR.fetch(new Request('http://connector/v1/mcp/save_session_memory', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'x-tenant-id': tenantId,
+                        'x-correlation-id': correlationId,
+                    },
+                    body: JSON.stringify({
+                        tenant_id: tenantId,
+                        session_id: sessionId,
+                        tool_source: 'integratewise',
+                        summary: extractedData.summary || '',
+                        memories: memories.map((m: any) => ({
+                            memory_type: m.memory_type || 'insight',
+                            memory_key: m.memory_key || 'general',
+                            memory_value: m.memory_value || '',
+                            confidence_score: m.confidence_score || 0.7,
+                            entity_type: context?.entity_type,
+                            entity_id: context?.entity_id,
+                        })),
+                        entity_type: context?.entity_type,
+                        entity_id: context?.entity_id,
+                        domain: context?.domain || 'general',
+                    }),
+                }));
+                mcpWriteSuccess = mcpRes.ok;
+            } catch {
+                console.warn('[FlowC] MCP session memory write failed (non-blocking)');
+            }
+        }
+
+        // ── Step 2: Write to Knowledge service for embedding + retrieval ──
+        // The Triage Bot aspect: Knowledge service embeds the session so it's
+        // searchable and available for the Think layer to generate AI suggestions.
+        if (c.env.KNOWLEDGE) {
+            try {
+                await c.env.KNOWLEDGE.fetch(new Request('http://knowledge/knowledge/embed/session', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'x-tenant-id': tenantId,
+                        'x-correlation-id': correlationId,
+                    },
+                    body: JSON.stringify({
+                        session_id: sessionId,
+                        tenant_id: tenantId,
+                        summary: extractedData.summary || '',
+                        tool_calls: [],
+                        memories: memories.map((m: any) => m.memory_value || ''),
+                        entity_type: context?.entity_type,
+                        entity_id: context?.entity_id,
+                    }),
+                }));
+            } catch {
+                console.warn('[FlowC] Knowledge embedding failed (non-blocking)');
+            }
+        }
+
+        // ── Step 3: Audit trail ──
+        try {
+            await fetch(`${c.env.SUPABASE_URL}/rest/v1/audit_log`, {
+                method: 'POST',
+                headers: {
+                    apikey: c.env.SUPABASE_SERVICE_KEY,
+                    Authorization: `Bearer ${c.env.SUPABASE_SERVICE_KEY}`,
+                    'Content-Type': 'application/json',
+                    Prefer: 'return=minimal',
+                },
+                body: JSON.stringify({
+                    tenant_id: tenantId,
+                    user_id: c.req.header('x-user-id') || 'system',
+                    action: 'flow_c.session_to_knowledge',
+                    entity_id: sessionId,
+                    details: {
+                        memories_written: memories.length,
+                        entities_discovered: entities.length,
+                        mcp_write: mcpWriteSuccess,
+                        domain: context?.domain,
+                        correlation_id: correlationId,
+                    },
+                    source: 'flow_c',
+                }),
+            });
+        } catch {
+            console.warn('[FlowC] Audit write failed (non-blocking)');
+        }
+
+        return c.json({
+            success: true,
+            session_id: sessionId,
+            status: 'written_to_knowledge',
+            extracted: {
+                entities: entities,
+                signals: extractedData.signals || [],
+                recommendations: extractedData.recommendations || [],
+                memories,
+                summary: extractedData.summary || '',
+            },
+            knowledge_write: mcpWriteSuccess,
+            correlation_id: correlationId,
+        });
+
+    } catch (err: any) {
+        console.error('[FlowC] Context-to-truth failed:', err.message);
+        return c.json({ error: 'Context-to-truth extraction failed', message: err.message }, 500);
+    }
+});
+
+// ============================================================================
+// Flow C — Session Status (GET by session ID)
+// Frontend useFlowC.checkProposal() uses this to track session processing.
+// ============================================================================
+
+app.get('/v1/cognitive/context-to-truth/:sessionId', async (c) => {
+    const tenantId = c.req.header('x-tenant-id');
+    if (!tenantId) return c.json({ error: 'x-tenant-id required' }, 400);
+
+    const sessionId = c.req.param('sessionId');
+
+    try {
+        // Check if session exists in MCP connector (session memory store)
+        let sessionData: any = null;
+        if (c.env.CONNECTOR) {
+            try {
+                const res = await c.env.CONNECTOR.fetch(new Request(`http://connector/v1/mcp/sessions/${sessionId}`, {
+                    headers: { 'x-tenant-id': tenantId },
+                }));
+                if (res.ok) {
+                    sessionData = await res.json();
+                }
+            } catch { /* non-blocking */ }
+        }
+
+        // Check audit log for this session's processing record
+        const auditEntries = await supabaseQuery(
+            c.env.SUPABASE_URL,
+            c.env.SUPABASE_SERVICE_KEY,
+            'audit_log',
+            `tenant_id=eq.${tenantId}&entity_id=eq.${sessionId}&action=eq.flow_c.session_to_knowledge&order=created_at.desc&limit=1`
+        );
+
+        const auditEntry = auditEntries[0];
+        const status = auditEntry
+            ? 'written_to_knowledge'
+            : sessionData
+                ? 'processing'
+                : 'not_found';
+
+        return c.json({
+            session_id: sessionId,
+            status,
+            entities: sessionData?.entities || [],
+            memories_written: auditEntry?.details?.memories_written || 0,
+            entities_discovered: auditEntry?.details?.entities_discovered || 0,
+            knowledge_write: auditEntry?.details?.mcp_write || false,
+            created_at: auditEntry?.created_at || null,
+        });
+    } catch (err: any) {
+        return c.json({ error: err.message }, 500);
+    }
+});
+
+// ============================================================================
 // Digital Twin — Proactive Suggestions + Memory Browser
 // ============================================================================
 app.get('/v1/twin/proactive', async (c) => {

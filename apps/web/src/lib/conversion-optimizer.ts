@@ -502,13 +502,20 @@ class ConversionOptimizer {
       (window as any).mixpanel.track(eventName, eventData);
     }
     
-    // Send to custom endpoint
-    fetch('/api/v1/analytics/conversion', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(eventData),
-    }).catch(error => {
-      console.warn('[Conversion] Failed to send event:', error);
+    // Send to analytics endpoint with auth headers (cross-origin safe)
+    import('./api-client').then(({ getAnalyticsHeaders, getApiBaseUrl }) => {
+      const baseUrl = getApiBaseUrl();
+      if (baseUrl) {
+        fetch(`${baseUrl}/api/v1/analytics/conversion`, {
+          method: 'POST',
+          headers: getAnalyticsHeaders(),
+          body: JSON.stringify(eventData),
+        }).catch(error => {
+          console.warn('[Conversion] Failed to send event:', error);
+        });
+      }
+    }).catch(() => {
+      // API client not initialized yet — skip silently
     });
   }
 

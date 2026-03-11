@@ -57,15 +57,20 @@ function corsHeaders(env: Env, request: Request): Record<string, string> {
 type RouteTarget = keyof Env | 'INTERNAL_ADMIN' | 'INTERNAL_BILLING' | 'INTERNAL_TENANTS';
 const ROUTES: [string, RouteTarget][] = [
   ['/api/v1/billing', 'INTERNAL_BILLING'],
+  ['/api/v1/analytics', 'BFF'],
   ['/api/v1/agents', 'INTELLIGENCE'],
   ['/api/v1/connectors', 'CONNECTOR'],
   ['/api/v1/connector', 'CONNECTOR'],
   ['/api/v1/pipeline', 'PIPELINE'],
   ['/api/v1/intelligence', 'INTELLIGENCE'],
+  ['/api/v1/cognitive/spine', 'PIPELINE'],
+  ['/api/v1/cognitive/evidence', 'BFF'],
+  ['/api/v1/cognitive/memories', 'KNOWLEDGE'],
   ['/api/v1/cognitive/signals', 'INTELLIGENCE'],
   ['/api/v1/cognitive/think', 'INTELLIGENCE'],
   ['/api/v1/cognitive/act', 'INTELLIGENCE'],
   ['/api/v1/cognitive/govern', 'INTELLIGENCE'],
+  ['/api/v1/cognitive/context-to-truth', 'INTELLIGENCE'],
   ['/api/v1/cognitive/hitl', 'BFF'],
   ['/api/v1/brainstorm', 'INTELLIGENCE'],
   ['/api/v1/knowledge', 'KNOWLEDGE'],
@@ -74,10 +79,12 @@ const ROUTES: [string, RouteTarget][] = [
   ['/api/v1/cognitive/audit', 'BFF'],
   ['/api/v1/cognitive/agents', 'INTELLIGENCE'],
   ['/api/v1/l2', 'L2'],
+  ['/ws', 'BFF'],
+  ['/sse', 'BFF'],
   ['/stream', 'BFF'],
   ['/admin', 'INTERNAL_ADMIN'],
   ['/webhooks/billing', 'INTERNAL_BILLING'],
-  ['/webhooks', 'WEBHOOK_INGRESS'], // Real-time webhook ingestion
+  ['/webhooks', 'WEBHOOK_INGRESS'],
 ];
 
 /**
@@ -149,6 +156,10 @@ function routeIntelligenceRequest(request: Request, env: Env): Promise<Response>
   // /api/v1/cognitive/* -> consolidated intelligence routes
   if (rewrittenPath === '/api/v1/cognitive/signals') {
     rewrittenPath = '/v1/signals';
+  } else if (rewrittenPath === '/api/v1/cognitive/context-to-truth') {
+    rewrittenPath = '/v1/cognitive/context-to-truth';
+  } else if (rewrittenPath.startsWith('/api/v1/cognitive/context-to-truth/')) {
+    rewrittenPath = rewrittenPath.replace('/api/v1/cognitive/', '/v1/cognitive/');
   } else if (rewrittenPath === '/api/v1/cognitive/think/analyze') {
     rewrittenPath = '/v1/think/analyze';
   } else if (rewrittenPath === '/api/v1/cognitive/act/execute') {
@@ -248,31 +259,46 @@ function routeConnectorRequest(request: Request, env: Env): Promise<Response> {
   }
 
   // Support legacy/pluralized frontend connector routes.
-  if (rewrittenPath === '/api/v1/connectors/list') {
-    rewrittenPath = '/api/v1/connector/list';
+  if (rewrittenPath === '/api/v1/connectors/list' || rewrittenPath === '/api/v1/connector/list') {
+    // Route to tenants service which queries Supabase connectors table
+    return Promise.resolve(tenantsApp.fetch(
+      new Request(new URL('/v1/connectors/list', request.url).toString(), request),
+      env,
+    ));
   } else {
+    // OAuth authorize/callback → route to tenants service (full OAuth implementation)
     const authorizeMatch = rewrittenPath.match(/^\/api\/v1\/connectors\/([^/]+)\/authorize$/);
     if (authorizeMatch) {
-      rewrittenPath = `/api/v1/connector/oauth/init/${authorizeMatch[1]}`;
-      // Loader expects POST for oauth/init.
-      rewrittenMethod = 'POST';
+      return Promise.resolve(tenantsApp.fetch(
+        new Request(new URL(`/v1/connectors/${authorizeMatch[1]}/authorize`, request.url).toString(), request),
+        env,
+      ));
     }
 
     const callbackMatch = rewrittenPath.match(/^\/api\/v1\/connectors\/([^/]+)\/callback$/);
     if (callbackMatch) {
-      rewrittenPath = '/api/v1/connector/oauth/callback';
-      url.searchParams.set('provider', callbackMatch[1]);
+      const callbackUrl = new URL(`/v1/connectors/${callbackMatch[1]}/callback`, request.url);
+      callbackUrl.search = url.search;
+      return Promise.resolve(tenantsApp.fetch(
+        new Request(callbackUrl.toString(), request),
+        env,
+      ));
     }
 
     const disconnectMatch = rewrittenPath.match(/^\/api\/v1\/connectors\/([^/]+)\/disconnect$/);
     if (disconnectMatch) {
-      rewrittenPath = `/api/v1/connector/disconnect/${disconnectMatch[1]}`;
-      rewrittenMethod = 'POST';
+      return Promise.resolve(tenantsApp.fetch(
+        new Request(new URL(`/v1/connectors/${disconnectMatch[1]}/disconnect`, request.url).toString(), request),
+        env,
+      ));
     }
 
     const statusMatch = rewrittenPath.match(/^\/api\/v1\/connectors\/([^/]+)\/status$/);
     if (statusMatch) {
-      rewrittenPath = `/api/v1/connector/status/${statusMatch[1]}`;
+      return Promise.resolve(tenantsApp.fetch(
+        new Request(new URL(`/v1/connectors/${statusMatch[1]}/status`, request.url).toString(), request),
+        env,
+      ));
     }
   }
 
@@ -304,6 +330,24 @@ function routeKnowledgeRequest(request: Request, env: Env): Promise<Response> {
     rewrittenPath = '/v1/store/upload';
   } else if (rewrittenPath === '/api/v1/knowledge/ingest') {
     rewrittenPath = '/v1/knowledge/ingest';
+  } else if (rewrittenPath.startsWith('/api/v1/knowledge/processing-status/')) {
+    rewrittenPath = rewrittenPath.replace('/api/v1/knowledge/', '/v1/knowledge/');
+  } else if (rewrittenPath === '/api/v1/knowledge/extraction-feedback') {
+    rewrittenPath = '/v1/knowledge/extraction-feedback';
+  } else if (rewrittenPath.startsWith('/api/v1/knowledge/reprocess/')) {
+    rewrittenPath = rewrittenPath.replace('/api/v1/knowledge/', '/v1/knowledge/');
+  } else if (rewrittenPath.startsWith('/api/v1/knowledge/triage')) {
+    rewrittenPath = rewrittenPath.replace('/api/v1/knowledge/triage', '/v1/triage');
+  } else if (rewrittenPath === '/api/v1/knowledge/documents') {
+    rewrittenPath = '/v1/knowledge/documents';
+  } else if (rewrittenPath.startsWith('/api/v1/knowledge/topics/')) {
+    rewrittenPath = rewrittenPath.replace('/api/v1/knowledge/', '/v1/knowledge/');
+  } else if (rewrittenPath === '/api/v1/knowledge/topics') {
+    rewrittenPath = '/v1/knowledge/topics';
+  } else if (rewrittenPath.startsWith('/api/v1/knowledge/memories')) {
+    rewrittenPath = rewrittenPath.replace('/api/v1/knowledge/', '/v1/knowledge/');
+  } else if (rewrittenPath.startsWith('/api/v1/cognitive/memories')) {
+    rewrittenPath = rewrittenPath.replace('/api/v1/cognitive/memories', '/v1/knowledge/memories');
   }
 
   if (rewrittenPath !== url.pathname) {
@@ -366,6 +410,31 @@ export default {
       });
     }
     await env.RATE_LIMITS.put(ipRateKey, String(currentIpCount + 1), { expirationTtl: 120 });
+
+    // Per-route rate limiting for AI endpoints (stricter than general IP limit)
+    const AI_RATE_LIMITS: Record<string, number> = {
+      '/api/v1/brainstorm': 20,
+      '/api/v1/cognitive/context-to-truth': 10,
+      '/api/v1/intelligence': 60,
+    };
+    for (const [routePrefix, maxPerMin] of Object.entries(AI_RATE_LIMITS)) {
+      if (path.startsWith(routePrefix)) {
+        const userId = request.headers.get('x-user-id') || request.headers.get('x-tenant-id') || ip;
+        const aiRateKey = `ai:${userId}:${routePrefix}:${Math.floor(Date.now() / 60000)}`;
+        const aiCount = parseInt((await env.RATE_LIMITS.get(aiRateKey)) || '0', 10);
+        if (aiCount >= maxPerMin) {
+          return new Response(JSON.stringify({
+            error: 'Rate limit exceeded for AI endpoint',
+            retry_after: 60 - (Math.floor(Date.now() / 1000) % 60),
+          }), {
+            status: 429,
+            headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': corsOrigin },
+          });
+        }
+        await env.RATE_LIMITS.put(aiRateKey, String(aiCount + 1), { expirationTtl: 120 });
+        break;
+      }
+    }
 
     // Body size limits (10 MB general, 1 MB webhooks)
     const contentLength = parseInt(request.headers.get('Content-Length') || '0', 10);

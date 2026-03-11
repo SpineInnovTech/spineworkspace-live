@@ -19,13 +19,16 @@ import { cors } from 'hono/cors';
 
 interface Env {
   // Service bindings
-  BFF: Fetcher;                    // Stream Gateway for real-time broadcasts
-  CONNECTOR: Fetcher;              // Connector service for credential lookup
+  BFF: Fetcher;
+  CONNECTOR: Fetcher;
+  
+  // Pipeline queue — webhook data enters 8-stage normalization
+  PIPELINE_QUEUE: Queue;
   
   // KV stores
-  WEBHOOK_LOG?: KVNamespace;       // Audit log of received webhooks
-  WEBHOOK_SECRETS?: KVNamespace;   // Per-tenant webhook secrets
-  CONNECTOR_STATUS: KVNamespace;  // Connector status updates
+  WEBHOOK_LOG?: KVNamespace;
+  WEBHOOK_SECRETS?: KVNamespace;
+  CONNECTOR_STATUS: KVNamespace;
   
   // Secrets
   HUBSPOT_WEBHOOK_SECRET?: string;
@@ -99,7 +102,10 @@ app.post('/webhooks/hubspot', async (c) => {
     for (const event of Array.isArray(events) ? events : [events]) {
       const result = await processHubSpotEvent(event, tenantId, c.env);
       results.push(result);
-      
+
+      // Forward to pipeline for 8-stage normalization → Spine
+      await forwardToPipeline(c.env, tenantId, 'hubspot', event.eventType || 'unknown', event);
+
       // Broadcast real-time update
       await broadcastConnectorEvent({
         tenantId,
@@ -162,7 +168,10 @@ app.post('/webhooks/salesforce', async (c) => {
     const event = JSON.parse(body);
     
     await processSalesforceEvent(event, tenantId, c.env);
-    
+
+    // Forward to pipeline
+    await forwardToPipeline(c.env, tenantId, 'salesforce', event.event?.type || 'update', event.payload?.sobject || event);
+
     // Broadcast real-time update
     await broadcastConnectorEvent({
       tenantId,
@@ -202,6 +211,9 @@ app.post('/webhooks/stripe', async (c) => {
     const tenantId = await resolveTenantFromCustomerId(event.data?.object?.customer, c.env);
     
     if (tenantId) {
+      // Forward to pipeline
+      await forwardToPipeline(c.env, tenantId, 'stripe', event.type, event.data?.object);
+
       await broadcastConnectorEvent({
         tenantId,
         eventType: `stripe.${event.type}`,
@@ -241,6 +253,9 @@ app.post('/webhooks/github', async (c) => {
     const tenantId = c.req.query('tenantId'); // GitHub apps set this
     
     if (tenantId) {
+      // Forward to pipeline
+      await forwardToPipeline(c.env, tenantId, 'github', eventType || 'push', payload);
+
       await broadcastConnectorEvent({
         tenantId,
         eventType: `github.${eventType}`,
@@ -261,6 +276,32 @@ app.post('/webhooks/github', async (c) => {
 // =============================================================================
 // UTILITY FUNCTIONS
 // =============================================================================
+
+/**
+ * Forward webhook data to the 8-stage normalization pipeline.
+ * This is the critical link: webhook → PIPELINE_QUEUE → normalizer → spine → workspace.
+ */
+async function forwardToPipeline(
+  env: Env,
+  tenantId: string,
+  provider: string,
+  eventType: string,
+  payload: any,
+): Promise<void> {
+  try {
+    await env.PIPELINE_QUEUE.send({
+      tenant_id: tenantId,
+      source: provider,
+      entity_type: eventType,
+      stage: 'analyze',
+      data: payload,
+      correlation_id: `webhook-${provider}-${Date.now()}`,
+      received_at: new Date().toISOString(),
+    });
+  } catch (err: any) {
+    console.error(`[Pipeline Forward] Failed for ${provider}:`, err.message);
+  }
+}
 
 async function resolveTenantFromAppId(appId: string | undefined, env: Env): Promise<string | null> {
   if (!appId) return null;

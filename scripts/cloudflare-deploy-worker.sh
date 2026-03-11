@@ -5,7 +5,7 @@
 # Cloudflare Build: set root directory to repo root, deploy command to:
 #   ./scripts/cloudflare-deploy-worker.sh gateway production
 
-set -e
+set -euo pipefail
 
 SERVICE="${1:?Usage: $0 <service> [env]. Service: pipeline|connector|intelligence|knowledge|bff|l2|gateway}"
 ENV="${2:-production}"
@@ -33,5 +33,13 @@ if [ ! -f "$WRANGLER_CONFIG" ]; then
   exit 1
 fi
 
-pnpm install
-pnpm exec wrangler deploy -c "$WRANGLER_CONFIG" --env "$ENV" --keep-vars
+echo "Installing dependencies..."
+pnpm install --frozen-lockfile
+
+if grep -q "^\[env\.${ENV}\]" "$WRANGLER_CONFIG"; then
+  echo "Deploying $SERVICE with explicit environment: $ENV"
+  pnpm exec wrangler deploy -c "$WRANGLER_CONFIG" --env "$ENV" --keep-vars
+else
+  echo "No [env.${ENV}] found in $WRANGLER_CONFIG, deploying top-level config explicitly."
+  pnpm exec wrangler deploy -c "$WRANGLER_CONFIG" --env "" --keep-vars
+fi

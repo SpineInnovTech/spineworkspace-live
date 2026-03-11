@@ -127,15 +127,85 @@ app.post('/execute', async (c) => {
             JSON.stringify({ runId, correlationId })
         ).run();
 
-        // 3. Simulate Execution
-        // In a real system, this would call the actual connector (Mailchimp, Slack, etc.)
-        const result = {
-            success: true,
-            run_id: runId,
-            executed_at: new Date().toISOString()
-        };
+        // 3. Execute via Connector (real write-back to external tools)
+        let executionResult: any = { success: true, run_id: runId, executed_at: new Date().toISOString() };
+        const targetTool = proposal.target_tool || proposal.action_type?.split('.')[0];
+        const params = typeof proposal.parameters === 'string' ? JSON.parse(proposal.parameters) : (proposal.parameters || {});
 
-        // 4. Update Audit with Success
+        if (c.env.CONNECTOR && targetTool && targetTool !== 'spine') {
+            try {
+                const connectorRes = await c.env.CONNECTOR.fetch(new Request('http://connector/api/v1/connector/execute', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'x-tenant-id': tenantId,
+                        'x-correlation-id': correlationId,
+                    },
+                    body: JSON.stringify({
+                        provider: targetTool,
+                        action: proposal.action_type,
+                        parameters: params,
+                        entity_id: proposal.entity_id,
+                    }),
+                }));
+
+                if (connectorRes.ok) {
+                    const connResult = await connectorRes.json() as any;
+                    executionResult = { ...executionResult, connector_result: connResult };
+                } else {
+                    executionResult.connector_error = `Connector returned ${connectorRes.status}`;
+                    executionResult.success = false;
+                }
+            } catch (connErr: any) {
+                console.warn(`[Act] Connector execution failed: ${connErr.message}`);
+                executionResult.connector_error = connErr.message;
+            }
+        }
+
+        // 4. Re-ingest result into pipeline (REPEAT — closes the loop)
+        if (c.env.PIPELINE && executionResult.success) {
+            try {
+                await c.env.PIPELINE.fetch(new Request('http://pipeline/api/write', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'x-tenant-id': tenantId,
+                    },
+                    body: JSON.stringify({
+                        entity_type: proposal.entity_type || 'action_result',
+                        source: 'act-engine',
+                        data: {
+                            action_proposal_id,
+                            action_type: proposal.action_type,
+                            result: executionResult,
+                            executed_at: executionResult.executed_at,
+                        },
+                    }),
+                }));
+                console.log(`[Act] Re-ingested execution result to pipeline (REPEAT loop)`);
+            } catch (pipeErr: any) {
+                console.warn(`[Act] Pipeline re-ingestion failed: ${pipeErr.message}`);
+            }
+        }
+
+        // 5. Update Supabase actions table with execution result
+        try {
+            await fetch(`${c.env.SUPABASE_URL}/rest/v1/actions?id=eq.${action_proposal_id}&tenant_id=eq.${tenantId}`, {
+                method: 'PATCH',
+                headers: {
+                    apikey: c.env.SUPABASE_SERVICE_KEY,
+                    Authorization: `Bearer ${c.env.SUPABASE_SERVICE_KEY}`,
+                    'Content-Type': 'application/json',
+                    Prefer: 'return=minimal',
+                },
+                body: JSON.stringify({
+                    status: executionResult.success ? 'executed' : 'execution_failed',
+                    payload: { ...params, execution_result: executionResult },
+                }),
+            });
+        } catch { /* non-blocking */ }
+
+        // 6. Audit trail
         await c.env.DB.prepare(`
             INSERT INTO audit_logs (id, tenant_id, actor_id, actor_type, action, entity_type, entity_id, metadata)
             VALUES (?, ?, 'act-engine', 'engine', 'execution_completed', 'action_proposal', ?, ?)
@@ -143,10 +213,10 @@ app.post('/execute', async (c) => {
             crypto.randomUUID(),
             tenantId,
             action_proposal_id,
-            JSON.stringify(result)
+            JSON.stringify(executionResult)
         ).run();
 
-        return c.json(result);
+        return c.json(executionResult);
     } catch (err: any) {
         return c.json({ error: 'Execution failed', message: err.message }, 500);
     }

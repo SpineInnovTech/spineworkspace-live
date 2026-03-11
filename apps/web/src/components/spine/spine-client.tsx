@@ -124,8 +124,10 @@ export const initializeDomain = (domain: string, tables: Record<string, any[]>, 
 export const fetchDomainSchema = (domain: string, _tenantId = "t1") =>
   pipeline.schema(domain);
 
-export const fetchDomainTable = <T = any,>(domain: string, table: string, _tenantId = "t1") =>
-  pipeline.entities({ type: table }) as Promise<{ domain: string; table: string; count: number; data: T[] }>;
+export const fetchDomainTable = async <T = any,>(domain: string, table: string, _tenantId = "t1"): Promise<{ domain: string; table: string; count: number; data: T[] }> => {
+  const raw = await pipeline.entities({ type: table }) as { type: string; count: number; entities: T[]; provenance: any };
+  return { domain, table, count: raw.count ?? (raw.entities?.length || 0), data: raw.entities ?? [] };
+};
 
 export const fetchDomainRecord = <T = any,>(_domain: string, _table: string, id: string, _tenantId = "t1") =>
   pipeline.entity(id) as Promise<T>;

@@ -57,7 +57,7 @@ export const router = createBrowserRouter([
       { path: "architecture", Component: WorldClassArchitecture },
       { path: "technical", Component: WorldClassArchitecture },
       { path: "login", element: <Navigate to="/app" replace /> },
-      { path: "signup", Component: SignupPage },
+      { path: "signup", element: <Navigate to="/app?signup=1" replace /> },
       { path: "signin", element: <Navigate to="/app" replace /> },
       { path: ":pageId", Component: WorldClassLanding },
     ],

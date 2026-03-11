@@ -314,17 +314,25 @@ function sendMetricToAnalytics(data: {
     });
   }
   
-  // Send to custom analytics endpoint (for dashboard display)
-  fetch('/api/v1/analytics/performance', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'x-session-id': data.sessionId,
-    },
-    body: JSON.stringify(data),
-  }).catch(error => {
-    console.warn('[Performance] Failed to send metric to API:', error);
-  });
+  // Send to analytics endpoint with auth headers (cross-origin safe)
+  try {
+    const { getAnalyticsHeaders, getApiBaseUrl } = await import('./api-client');
+    const baseUrl = getApiBaseUrl();
+    if (baseUrl) {
+      fetch(`${baseUrl}/api/v1/analytics/performance`, {
+        method: 'POST',
+        headers: {
+          ...getAnalyticsHeaders(),
+          'x-session-id': data.sessionId,
+        },
+        body: JSON.stringify(data),
+      }).catch(error => {
+        console.warn('[Performance] Failed to send metric to API:', error);
+      });
+    }
+  } catch {
+    // API client not initialized yet — skip silently
+  }
 }
 
 function scheduleMetricsReporting() {

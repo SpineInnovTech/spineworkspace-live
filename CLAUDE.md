@@ -9,6 +9,10 @@ This is the **IntegrateWise OS** unified monorepo — the world's first Universa
 
 **Infrastructure (LOCKED):** Supabase (Auth + PostgreSQL + pgVector) | Cloudflare (Workers + Pages + Queues + D1 + R2) | Doppler (189+ secrets)
 
+**Data split:** Supabase is the **actual DB** (source of truth): auth, profiles, spine schema/observations, actions, audit_log, decision_memory, extraction_feedback, connector tokens. Cloudflare is the **ops DB** (operational/edge): D1 for analytics (conversion_events, funnel_sessions, etc.), KV for rate limits/session state, R2 for raw files, Queues for pipelines.
+
+**App domain:** The app where it all starts is **https://app.integratewise.ai** (SPA entry, auth, onboarding, workspace). API traffic goes through the Gateway; configure `VITE_API_BASE_URL` (e.g. `https://gateway.integratewise.ai`) for production.
+
 ## Codebase Structure
 
 ```

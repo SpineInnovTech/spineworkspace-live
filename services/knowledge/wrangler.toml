@@ -9,10 +9,44 @@ queue = "knowledge-ingest"
 max_batch_size = 10
 max_batch_timeout = 30
 
+# Memory Consolidator triage queue
+[[queues.consumers]]
+queue = "memory-consolidation-tasks"
+max_batch_size = 5
+max_batch_timeout = 60
+
+[[queues.producers]]
+queue = "memory-consolidation-tasks"
+binding = "TASKS_QUEUE"
+
 # R2 for file storage
 [[r2_buckets]]
 binding = "FILES"
 bucket_name = "integratewise-files-prod"
+
+# KV for consolidator state (last run times, locks)
+[[kv_namespaces]]
+binding = "STATE"
+id = "d546c00b8ee84d0497e4a4b3ac661db8"
+
+# Durable Objects for Memory Consolidator coordination
+[durable_objects]
+bindings = [
+  { name = "CONSOLIDATOR", class_name = "MemoryConsolidator" }
+]
+
+[[migrations]]
+tag = "v1-memory-consolidator"
+new_classes = ["MemoryConsolidator"]
+
+# Service bindings for consolidator
+[[services]]
+binding = "THINK"
+service = "integratewise-intelligence"
+
+# Triage Center AI: hourly, daily, weekly consolidation schedules
+[triggers]
+crons = ["0 * * * *"]
 
 [env.staging]
 name = "integratewise-knowledge-staging"

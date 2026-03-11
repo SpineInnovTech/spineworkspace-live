@@ -19,11 +19,18 @@ import { getStreamUrl } from "./api-client";
 // ─── Types ───────────────────────────────────────────────────────────────────
 
 export interface StreamMessage {
-  type: "signal" | "presence" | "update" | "notification" | "cursor" | "typing";
+  type: "signal" | "presence" | "update" | "notification" | "cursor" | "typing" | "analytics";
   channel: string;
   payload: any;
   sender_id?: string;
   timestamp: number;
+}
+
+export interface AnalyticsStreamEvent {
+  type: "conversion_batch" | "performance_alert" | "funnel_update" | "heartbeat";
+  events?: any[];
+  alert?: { metric: string; value: number; threshold: number };
+  ts?: number;
 }
 
 export interface SignalEvent {
@@ -274,4 +281,35 @@ export function createSignalStream(config: {
     config.channels || ["signal.*"],
     config.getToken
   );
+}
+
+/**
+ * Create a signal stream pre-configured for the analytics channel.
+ * Subscribes to real-time conversion events, performance alerts, and funnel updates.
+ */
+export function createAnalyticsStream(config: {
+  tenantId: string;
+  userId: string;
+  getToken?: () => string | null;
+  onConversion?: (events: any[]) => void;
+  onPerformanceAlert?: (alert: { metric: string; value: number; threshold: number }) => void;
+}): SignalStream {
+  const stream = new SignalStream(
+    config.tenantId,
+    config.userId,
+    ["analytics", "analytics.*", "signal.*"],
+    config.getToken,
+  );
+
+  stream.on("analytics", (msg: StreamMessage) => {
+    const event = msg.payload as AnalyticsStreamEvent;
+    if (event.type === "conversion_batch" && event.events && config.onConversion) {
+      config.onConversion(event.events);
+    }
+    if (event.type === "performance_alert" && event.alert && config.onPerformanceAlert) {
+      config.onPerformanceAlert(event.alert);
+    }
+  });
+
+  return stream;
 }

@@ -797,6 +797,86 @@ const TOKEN_ENDPOINTS: Record<string, { url: string; getBody: (code: string, red
       code,
     }),
   },
+  asana: {
+    url: 'https://app.asana.com/-/oauth_token',
+    getBody: (code, redirectUri, clientId, clientSecret) => ({
+      grant_type: 'authorization_code',
+      client_id: clientId,
+      client_secret: clientSecret,
+      redirect_uri: redirectUri,
+      code,
+    }),
+  },
+  linear: {
+    url: 'https://api.linear.app/oauth/token',
+    getBody: (code, redirectUri, clientId, clientSecret) => ({
+      grant_type: 'authorization_code',
+      client_id: clientId,
+      client_secret: clientSecret,
+      redirect_uri: redirectUri,
+      code,
+    }),
+  },
+  // Email connectors (use Google/Microsoft OAuth)
+  gmail: {
+    url: 'https://oauth2.googleapis.com/token',
+    getBody: (code, redirectUri, clientId, clientSecret) => ({
+      grant_type: 'authorization_code',
+      client_id: clientId,
+      client_secret: clientSecret,
+      redirect_uri: redirectUri,
+      code,
+    }),
+  },
+  outlook: {
+    url: 'https://login.microsoftonline.com/common/oauth2/v2.0/token',
+    getBody: (code, redirectUri, clientId, clientSecret) => ({
+      grant_type: 'authorization_code',
+      client_id: clientId,
+      client_secret: clientSecret,
+      redirect_uri: redirectUri,
+      code,
+      scope: 'Mail.Read Calendars.Read offline_access',
+    }),
+  },
+  // Support connectors
+  zendesk: {
+    url: 'https://SUBDOMAIN.zendesk.com/oauth/tokens',
+    getBody: (code, redirectUri, clientId, clientSecret) => ({
+      grant_type: 'authorization_code',
+      client_id: clientId,
+      client_secret: clientSecret,
+      redirect_uri: redirectUri,
+      code,
+      scope: 'read',
+    }),
+  },
+  intercom: {
+    url: 'https://api.intercom.io/auth/eagle/token',
+    getBody: (code, redirectUri, clientId, clientSecret) => ({
+      client_id: clientId,
+      client_secret: clientSecret,
+      code,
+    }),
+  },
+  jira: {
+    url: 'https://auth.atlassian.com/oauth/token',
+    getBody: (code, redirectUri, clientId, clientSecret) => ({
+      grant_type: 'authorization_code',
+      client_id: clientId,
+      client_secret: clientSecret,
+      redirect_uri: redirectUri,
+      code,
+    }),
+  },
+  stripe: {
+    url: 'https://connect.stripe.com/oauth/token',
+    getBody: (code, redirectUri, clientId, clientSecret) => ({
+      grant_type: 'authorization_code',
+      client_secret: clientSecret,
+      code,
+    }),
+  },
 };
 
 /**
@@ -810,6 +890,14 @@ function getOAuthCreds(provider: string, env: Env): { clientId: string; clientSe
     google: [env.GOOGLE_CLIENT_ID, env.GOOGLE_CLIENT_SECRET],
     notion: [env.NOTION_CLIENT_ID, env.NOTION_CLIENT_SECRET],
     salesforce: [env.SALESFORCE_CLIENT_ID, env.SALESFORCE_CLIENT_SECRET],
+    asana: [env.ASANA_CLIENT_ID, env.ASANA_CLIENT_SECRET],
+    linear: [env.LINEAR_CLIENT_ID, env.LINEAR_CLIENT_SECRET],
+    gmail: [env.GOOGLE_CLIENT_ID, env.GOOGLE_CLIENT_SECRET],
+    outlook: [env.OUTLOOK_CLIENT_ID, env.OUTLOOK_CLIENT_SECRET],
+    zendesk: [env.ZENDESK_CLIENT_ID, env.ZENDESK_CLIENT_SECRET],
+    intercom: [env.INTERCOM_CLIENT_ID, env.INTERCOM_CLIENT_SECRET],
+    jira: [env.JIRA_CLIENT_ID, env.JIRA_CLIENT_SECRET],
+    stripe: [env.STRIPE_CLIENT_ID, env.STRIPE_CLIENT_SECRET],
   };
   const pair = map[provider];
   if (!pair || !pair[0] || !pair[1]) return null;
@@ -833,6 +921,22 @@ const AUTH_URLS: Record<string, (clientId: string, redirectUri: string, state: s
     `https://api.notion.com/v1/oauth/authorize?client_id=${clientId}&redirect_uri=${encodeURIComponent(redirectUri)}&response_type=code&owner=user&state=${state}`,
   salesforce: (clientId, redirectUri, state) =>
     `https://login.salesforce.com/services/oauth2/authorize?client_id=${clientId}&redirect_uri=${encodeURIComponent(redirectUri)}&response_type=code&state=${state}`,
+  asana: (clientId, redirectUri, state) =>
+    `https://app.asana.com/-/oauth_authorize?client_id=${clientId}&redirect_uri=${encodeURIComponent(redirectUri)}&response_type=code&state=${state}`,
+  linear: (clientId, redirectUri, state) =>
+    `https://linear.app/oauth/authorize?client_id=${clientId}&redirect_uri=${encodeURIComponent(redirectUri)}&response_type=code&scope=read,write&state=${state}`,
+  gmail: (clientId, redirectUri, state) =>
+    `https://accounts.google.com/o/oauth2/v2/auth?client_id=${clientId}&redirect_uri=${encodeURIComponent(redirectUri)}&response_type=code&scope=${encodeURIComponent('https://www.googleapis.com/auth/gmail.readonly')}&access_type=offline&prompt=consent&state=${state}`,
+  outlook: (clientId, redirectUri, state) =>
+    `https://login.microsoftonline.com/common/oauth2/v2.0/authorize?client_id=${clientId}&redirect_uri=${encodeURIComponent(redirectUri)}&response_type=code&scope=${encodeURIComponent('Mail.Read Calendars.Read offline_access')}&state=${state}`,
+  zendesk: (clientId, redirectUri, state) =>
+    `https://SUBDOMAIN.zendesk.com/oauth/authorizations/new?client_id=${clientId}&redirect_uri=${encodeURIComponent(redirectUri)}&response_type=code&scope=read&state=${state}`,
+  intercom: (clientId, redirectUri, state) =>
+    `https://app.intercom.com/oauth?client_id=${clientId}&redirect_uri=${encodeURIComponent(redirectUri)}&state=${state}`,
+  jira: (clientId, redirectUri, state) =>
+    `https://auth.atlassian.com/authorize?audience=api.atlassian.com&client_id=${clientId}&scope=read%3Ajira-work%20read%3Ajira-user&redirect_uri=${encodeURIComponent(redirectUri)}&state=${state}&response_type=code&prompt=consent`,
+  stripe: (clientId, redirectUri, state) =>
+    `https://connect.stripe.com/oauth/authorize?client_id=${clientId}&redirect_uri=${encodeURIComponent(redirectUri)}&response_type=code&scope=read_write&state=${state}`,
 };
 
 /**
