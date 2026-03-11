@@ -64,3 +64,6 @@ crons = ["0 0 * * *"]
 
 [env.staging]
 name = "integratewise-bff-staging"
+
+[env.production]
+name = "integratewise-bff"
