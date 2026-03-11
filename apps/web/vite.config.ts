@@ -75,5 +75,6 @@ export default defineConfig({
     open: true,
   },
   // Environment variables: VITE_* and NEXT_PUBLIC_* (public-only)
-  // Sourced from Doppler at build time
+  // Production: set in Cloudflare Pages → project → Environment variables (build uses these)
+  // Local: .env.local or shell env
 });

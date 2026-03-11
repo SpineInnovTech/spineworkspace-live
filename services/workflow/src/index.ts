@@ -1117,9 +1117,10 @@ async function getReadiness(env: Env, tenantId: string): Promise<Response> {
       };
     }
 
-    return new Response(JSON.stringify(domainReadiness), {
-      headers: { 'Content-Type': 'application/json' },
-    });
+    return new Response(
+      JSON.stringify({ ...domainReadiness, tenant_domains: tenantDomains }),
+      { headers: { 'Content-Type': 'application/json' } }
+    );
   } catch (err: any) {
     return new Response(JSON.stringify({ error: err.message }), { status: 500 });
   }

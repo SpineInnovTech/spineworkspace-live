@@ -315,7 +315,7 @@ export function DynamicWorkView({ domainId, onSwitchDomain, userRole }: DynamicW
 
                   {/* Module Content — real data renderer */}
                   <div className="p-3 flex-1 min-h-[140px] overflow-auto">
-                    <ModuleRenderer dataKey={mod.dataKey} />
+                    <ModuleRenderer dataKey={mod.dataKey} domain={domainId} />
                   </div>
                 </Card>
               );
