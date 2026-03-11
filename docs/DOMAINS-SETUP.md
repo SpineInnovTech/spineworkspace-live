@@ -1,6 +1,6 @@
 # IntegrateWise Domain Setup
 
-**App domain:** `https://app.integratewise.ai` — this repo (`integratewise-live`).
+**App domain:** `https://app.integratewise.ai` — this repo (`integratewise-live`). Deploys via **Cloudflare Pages connected to GitHub** (direct Git integration, not GitHub Actions).
 
 **Marketing domain:** `https://integratewise.ai` — separate repo (`integratewise-marketing`), not in scope here.
 
