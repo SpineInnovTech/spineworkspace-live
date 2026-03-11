@@ -374,9 +374,9 @@ export default {
       return fetch(request);
     }
 
-    // 🟢 PRICING → redirect to /app
+    // 🟢 PRICING → redirect to app
     if (path === '/pricing' || path === '/pricing/') {
-      return Response.redirect('https://integratewise.ai/app', 301);
+      return Response.redirect('https://app.integratewise.ai', 301);
     }
 
     // 🔵 API ROUTES - Continue with existing gateway logic
