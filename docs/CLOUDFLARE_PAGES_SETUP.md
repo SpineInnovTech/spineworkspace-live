@@ -34,12 +34,23 @@ Go to **Settings** → **Environment variables** and add:
 
 **To add:** Workers & Pages → Your project → **Settings** → **Environment variables** → **Add variable** (Production / Preview).
 
-## 4. GitHub Secrets (Minimal)
+## 4. GitHub Secrets (for GHA direct_upload)
 
-When using Cloudflare Git integration for Pages:
+When using `deploy-cloudflare.yml` or `deploy-frontend.yml` with `deploy_method: direct_upload`, add these to **Settings → Secrets and variables → Actions**:
 
-- **Pages**: No GitHub secrets needed — env vars are in Cloudflare dashboard.
-- **Workers**: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` (for deploy). Worker runtime secrets are configured in Cloudflare (Workers & Pages → your Worker → Settings → Variables and Secrets).
+| Secret | Required | Used by |
+|--------|----------|---------|
+| `VITE_SUPABASE_URL` | Yes | Frontend build |
+| `VITE_SUPABASE_ANON_KEY` | Yes | Frontend build |
+| `VITE_API_BASE_URL` | Yes | Gateway URL |
+| `CLOUDFLARE_API_TOKEN` | Yes | Pages/Workers deploy |
+| `CLOUDFLARE_ACCOUNT_ID` | Yes | Pages/Workers deploy |
+| `VITE_STREAM_URL` | Optional | Stream gateway |
+| `VITE_POSTHOG_KEY` | Optional | Analytics |
+| `VITE_SENTRY_DSN` | Optional | Error tracking |
+| `VITE_LANDING_URL` | Optional | Landing URL |
+
+**Naming:** Use `VITE_*` only. If you have `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY`, add `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` with the same values.
 
 ## 5. Deployment Method
 

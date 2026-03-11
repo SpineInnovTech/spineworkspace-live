@@ -5,8 +5,8 @@
       "type": "streamableHttp"
     },
     "supabase": {
-      "url": "https://mcp.supabase.com/mcp?project_ref=hrrbciljsqxnmuwwnrnt",
-      "headers": {}
+      "type": "streamableHttp",
+      "url": "https://mcp.supabase.com/mcp?project_ref=hrrbciljsqxnmuwwnrnt"
     },
     "cloudflare": {
       "command": "npx",

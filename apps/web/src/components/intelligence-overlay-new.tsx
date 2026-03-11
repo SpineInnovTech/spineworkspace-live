@@ -26,7 +26,7 @@ import { Button } from "./ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "./ui/tabs";
 import { ScrollArea } from "./ui/scroll-area";
 import { type CTXEnum, type L2Component } from "./spine/types";
-import { projectId, publicAnonKey } from '../utils/supabase/info';
+import { cognitive, pipeline, getApiBaseUrl } from "../lib/api-client";
 
 interface IntelligenceOverlayProps {
   isOpen: boolean;
@@ -176,15 +176,38 @@ function ThinkView({ activeCtx }: { activeCtx: string }) {
     setInput("");
     setLoading(true);
 
-    try {
-      // API call disabled while fixing 403 deploy error
-      // Mocking response instead
+    const apiConfigured = !!getApiBaseUrl();
+    if (apiConfigured) {
+      try {
+        const chunks: string[] = [];
+        await cognitive.think(
+          { query: input, goalId: undefined, entityId: undefined },
+          {
+            onChunk: (c) => {
+              if (typeof c === "string") chunks.push(c);
+              else if (c?.content) chunks.push(c.content);
+              else if (c?.text) chunks.push(c.text);
+            },
+            onDone: () => {
+              const content = chunks.length > 0 ? chunks.join("") : "Analysis complete.";
+              setMessages(prev => [...prev, { role: "assistant", content }]);
+            },
+            onError: (err) => {
+              setMessages(prev => [...prev, { role: "assistant", content: `Error: ${err?.message || "Think Engine failed"}` }]);
+            },
+          }
+        );
+        if (chunks.length === 0) {
+          setMessages(prev => [...prev, { role: "assistant", content: "Analysis complete." }]);
+        }
+      } catch (err: any) {
+        setMessages(prev => [...prev, { role: "assistant", content: `Error: ${err?.message || "Think Engine failed"}` }]);
+      } finally {
+        setLoading(false);
+      }
+    } else {
       await new Promise(res => setTimeout(res, 800));
-      const data = { role: "assistant", content: `You said: "${input}". Running in mock mode due to edge function deployment error.` };
-      setMessages(prev => [...prev, data]);
-    } catch (err) {
-      setMessages(prev => [...prev, { role: "assistant", content: "Error connecting to Think Engine." }]);
-    } finally {
+      setMessages(prev => [...prev, { role: "assistant", content: `You said: "${input}". Set VITE_API_BASE_URL to connect to Think Engine.` }]);
       setLoading(false);
     }
   };
@@ -318,6 +341,24 @@ function DigitalTwinView({ activeCtx }: { activeCtx: string }) {
 }
 
 function SpineView({ activeCtx }: { activeCtx: string }) {
+  const [entities, setEntities] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const apiConfigured = !!getApiBaseUrl();
+
+  useEffect(() => {
+    if (!apiConfigured) {
+      setLoading(false);
+      return;
+    }
+    pipeline.entities({ limit: 20 })
+      .then((res: any) => setEntities(Array.isArray(res) ? res : res?.entities ?? []))
+      .catch(() => setEntities([]))
+      .finally(() => setLoading(false));
+  }, [apiConfigured, activeCtx]);
+
+  if (loading) return <div className="flex items-center gap-2 text-muted-foreground"><Loader2 className="w-4 h-4 animate-spin" /> Loading spine...</div>;
+  if (!apiConfigured) return <div className="text-sm text-muted-foreground">Set VITE_API_BASE_URL to connect to Spine.</div>;
+
   return (
     <div className="grid grid-cols-3 gap-6 h-full">
       <div className="col-span-2 space-y-4">
@@ -327,25 +368,29 @@ function SpineView({ activeCtx }: { activeCtx: string }) {
             Active Spine Nodes ({activeCtx})
           </h3>
           <div className="space-y-2">
-            {[1, 2, 3, 4].map(i => (
-              <div key={i} className="flex items-center justify-between p-3 rounded-lg bg-muted/50 text-sm">
-                <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded bg-background border flex items-center justify-center font-mono text-xs">A{i}</div>
-                  <div>
-                    <div className="font-medium">Canonical Account Node {i}</div>
-                    <div className="text-xs text-muted-foreground">Source: Salesforce • Updated 2m ago</div>
+            {entities.length === 0 ? (
+              <div className="p-4 text-center text-muted-foreground text-sm">No entities</div>
+            ) : (
+              entities.slice(0, 8).map((e: any, i: number) => (
+                <div key={e.id ?? i} className="flex items-center justify-between p-3 rounded-lg bg-muted/50 text-sm">
+                  <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded bg-background border flex items-center justify-center font-mono text-xs">{(e.type?.[0] ?? "E")}{i + 1}</div>
+                    <div>
+                      <div className="font-medium">{e.name ?? e.title ?? `Entity ${i + 1}`}</div>
+                      <div className="text-xs text-muted-foreground">{e.source ?? "Spine"} • {e.updated_at ? "Updated" : "—"}</div>
+                    </div>
                   </div>
+                  <div className="text-xs font-mono text-primary bg-primary/5 px-2 py-1 rounded">{e.id ?? `ref_${i}`}</div>
                 </div>
-                <div className="text-xs font-mono text-primary bg-primary/5 px-2 py-1 rounded">goal_ref: GOAL_{i}00</div>
-              </div>
-            ))}
+              ))
+            )}
           </div>
         </div>
       </div>
       <div className="space-y-4">
         <div className="p-4 rounded-xl border bg-primary/5 border-primary/20">
           <h3 className="font-medium text-primary mb-1 text-sm">Normalization Health</h3>
-          <div className="text-2xl font-bold">98.4%</div>
+          <div className="text-2xl font-bold">{entities.length > 0 ? "98.4%" : "—"}</div>
           <p className="text-xs text-muted-foreground">Sectorizer active  0 collisions</p>
         </div>
       </div>
@@ -354,29 +399,70 @@ function SpineView({ activeCtx }: { activeCtx: string }) {
 }
 
 function HITLView() {
+  const [queue, setQueue] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [acting, setActing] = useState<string | null>(null);
+  const apiConfigured = !!getApiBaseUrl();
+
+  useEffect(() => {
+    if (!apiConfigured) {
+      setLoading(false);
+      return;
+    }
+    cognitive.hitlQueue()
+      .then((res: any) => setQueue(Array.isArray(res) ? res : res?.approvals ?? res?.queue ?? res?.items ?? []))
+      .catch(() => setQueue([]))
+      .finally(() => setLoading(false));
+  }, [apiConfigured]);
+
+  const handleAction = async (proposalId: string, action: "approve" | "deny") => {
+    if (!apiConfigured || acting) return;
+    setActing(proposalId);
+    try {
+      await cognitive.hitlAction(proposalId, action);
+      setQueue(prev => prev.filter((p: any) => (p.id ?? p.action_id ?? p.proposalId) !== proposalId));
+    } catch (err) {
+      console.error("[HITL]", action, err);
+    } finally {
+      setActing(null);
+    }
+  };
+
+  if (loading) return <div className="flex items-center gap-2 text-muted-foreground"><Loader2 className="w-4 h-4 animate-spin" /> Loading queue...</div>;
+  if (!apiConfigured) return <div className="text-sm text-muted-foreground">Set VITE_API_BASE_URL to connect to HITL queue.</div>;
+
   return (
     <div className="space-y-6">
       <h3 className="text-lg font-medium">Human-in-the-Loop Approval Queue</h3>
       <div className="space-y-4">
-        {[1, 2].map(i => (
-          <div key={i} className="p-4 rounded-xl border bg-card shadow-sm">
-            <div className="flex items-start justify-between mb-4">
-              <div className="flex gap-4">
-                <div className="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center text-amber-600">
-                  <Zap className="w-5 h-5" />
-                </div>
-                <div>
-                  <div className="font-semibold">Action Proposal: Update HubSpot Lifecycle Stage</div>
-                  <div className="text-sm text-muted-foreground">Confidence: 94%</div>
+        {queue.length === 0 ? (
+          <div className="p-6 rounded-xl border bg-muted/30 text-center text-muted-foreground">No pending proposals</div>
+        ) : (
+          queue.map((p: any) => {
+            const id = p.id ?? p.action_id ?? p.proposalId;
+            return (
+              <div key={id} className="p-4 rounded-xl border bg-card shadow-sm">
+                <div className="flex items-start justify-between mb-4">
+                  <div className="flex gap-4">
+                    <div className="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center text-amber-600">
+                      <Zap className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <div className="font-semibold">{p.title ?? p.action_type ?? "Action Proposal"}</div>
+                      <div className="text-sm text-muted-foreground">Confidence: {p.confidence ?? p.score ?? "—"}%</div>
+                    </div>
+                  </div>
+                  <div className="flex gap-2">
+                    <Button size="sm" variant="ghost" onClick={() => handleAction(id, "deny")} disabled={acting === id}>Deny</Button>
+                    <Button size="sm" onClick={() => handleAction(id, "approve")} disabled={acting === id}>
+                      {acting === id ? <Loader2 className="w-4 h-4 animate-spin" /> : "Approve & Execute"}
+                    </Button>
+                  </div>
                 </div>
               </div>
-              <div className="flex gap-2">
-                <Button size="sm" variant="ghost">Deny</Button>
-                <Button size="sm">Approve & Execute</Button>
-              </div>
-            </div>
-          </div>
-        ))}
+            );
+          })
+        )}
       </div>
     </div>
   );
@@ -407,12 +493,30 @@ function ActView() {
 }
 
 function GovernView() {
+  const [policies, setPolicies] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const apiConfigured = !!getApiBaseUrl();
+
+  useEffect(() => {
+    if (!apiConfigured) {
+      setLoading(false);
+      return;
+    }
+    cognitive.policies()
+      .then((res: any) => setPolicies(Array.isArray(res) ? res : res?.policies ?? []))
+      .catch(() => setPolicies([]))
+      .finally(() => setLoading(false));
+  }, [apiConfigured]);
+
+  if (loading) return <div className="flex items-center gap-2 text-muted-foreground"><Loader2 className="w-4 h-4 animate-spin" /> Loading policies...</div>;
+  if (!apiConfigured) return <div className="text-sm text-muted-foreground">Set VITE_API_BASE_URL to connect to Govern.</div>;
+
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-4 gap-4">
         <div className="p-4 rounded-xl border bg-card text-center">
           <div className="text-xs text-muted-foreground mb-1">Policies Enforced</div>
-          <div className="text-2xl font-bold">892</div>
+          <div className="text-2xl font-bold">{policies.length}</div>
         </div>
         <div className="p-4 rounded-xl border bg-card text-center">
           <div className="text-xs text-muted-foreground mb-1">Audit Score</div>
