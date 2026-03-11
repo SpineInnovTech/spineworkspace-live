@@ -1,6 +1,6 @@
-# Glowing Pancake — Dev Command Center
+# IntegrateWise OS — Dev Command Center (Glowing Pancake)
 
-Internal development portal for Glowing Pancake AI-Powered Knowledge Workspace.
+Internal development portal for the IntegrateWise OS / Glowing Pancake AI-Powered Knowledge Workspace. This app lives in the **integratewise-live** monorepo as `apps/dev-portal`. See **docs/DEV_PORTAL_AND_GLOWING_PANCAKE.md** for how it relates to the Glowing Pancake repo and how to sync content.
 
 **Stack:** Next.js 14 · shadcn/ui · Tailwind CSS · Framer Motion · Cloudflare Pages
 
@@ -8,12 +8,19 @@ Internal development portal for Glowing Pancake AI-Powered Knowledge Workspace.
 
 ## Quick Start
 
-```bash
-# Install dependencies
-npm install
+**From monorepo root (recommended):**
 
-# Run dev server
-npm run dev
+```bash
+pnpm install
+pnpm --filter @integratewise/dev-portal dev
+# → http://localhost:3000
+```
+
+**From this directory:**
+
+```bash
+npm install   # or pnpm install (after pnpm install at repo root)
+npm run dev   # or pnpm dev
 # → http://localhost:3000
 ```
 

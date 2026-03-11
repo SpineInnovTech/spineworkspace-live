@@ -57,6 +57,7 @@ function corsHeaders(env: Env, request: Request): Record<string, string> {
 type RouteTarget = keyof Env | 'INTERNAL_ADMIN' | 'INTERNAL_BILLING' | 'INTERNAL_TENANTS';
 const ROUTES: [string, RouteTarget][] = [
   ['/api/v1/billing', 'INTERNAL_BILLING'],
+  ['/api/v1/tenants', 'INTERNAL_TENANTS'],
   ['/api/v1/analytics', 'BFF'],
   ['/api/v1/agents', 'INTELLIGENCE'],
   ['/api/v1/connectors', 'CONNECTOR'],
@@ -84,6 +85,7 @@ const ROUTES: [string, RouteTarget][] = [
   ['/sse', 'BFF'],
   ['/stream', 'BFF'],
   ['/admin', 'INTERNAL_ADMIN'],
+  ['/oauth', 'INTERNAL_TENANTS'],
   ['/webhooks/billing', 'INTERNAL_BILLING'],
   ['/webhooks', 'WEBHOOK_INGRESS'],
 ];
@@ -104,7 +106,7 @@ function routeRequest(request: Request, env: Env, target: RouteTarget): Promise<
     case 'KNOWLEDGE':
       return routeKnowledgeRequest(request, env);
     case 'INTERNAL_TENANTS':
-      return Promise.resolve(tenantsApp.fetch(request, env));
+      return routeTenantsRequest(request, env);
     case 'WEBHOOK_INGRESS':
       return routeWebhookIngressRequest(request, env);
     default:
@@ -116,6 +118,28 @@ function routeRequest(request: Request, env: Env, target: RouteTarget): Promise<
  * Route webhook requests to the ingress service
  * Handles: /webhooks/:provider (hubspot, stripe, github, salesforce)
  */
+/**
+ * Route tenants service: rewrite /api/v1/tenants/* and /oauth/* to tenant app paths.
+ * Tenants app expects: /context, /resolve/:slug, /limits/:plan, /v1/tenants/*, /v1/connectors/*.
+ */
+function routeTenantsRequest(request: Request, env: Env): Promise<Response> {
+  const url = new URL(request.url);
+  let path = url.pathname;
+  if (path.startsWith('/api/v1/tenants')) {
+    path = path.slice('/api/v1/tenants'.length) || '/';
+  } else if (path.startsWith('/oauth')) {
+    path = path.slice('/oauth'.length) || '/';
+  }
+  const rewrittenUrl = new URL(request.url);
+  rewrittenUrl.pathname = path;
+  const rewrittenRequest = new Request(rewrittenUrl.toString(), {
+    method: request.method,
+    headers: request.headers,
+    body: request.method !== 'GET' && request.method !== 'HEAD' ? request.body : undefined,
+  });
+  return Promise.resolve(tenantsApp.fetch(rewrittenRequest, env));
+}
+
 function routeWebhookIngressRequest(request: Request, env: Env): Promise<Response> {
   if (!env.WEBHOOK_INGRESS) {
     // Fallback to CONNECTOR if webhook-ingress not deployed

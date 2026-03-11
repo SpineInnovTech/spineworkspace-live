@@ -29,7 +29,7 @@
 **If the Spine is shallow → Intelligence is shallow → Empty dashboards**  
 **If it’s not in the Adaptive Spine, it’s not in the system.**
 
-**Spine connects with each and every thing:** Context (storing and linking of context), AI Chats, AI, all intelligence layers (THINK, GOVERN, ACT, ADJUST), backend services, Loader, 8-stage pipeline, Normalizer, connectors — and the repeat loop (LOAD → NORMALIZE → STORE → THINK → REVIEW & APPROVE → ACT → REPEAT). No component operates without the Spine.
+**Spine connects with each and every thing:** Context (storing and linking of context), AI Chats, AI, all intelligence layers (THINK, GOVERN, ACT, ADJUST), backend services, Loader, 8-stage pipeline, Normalizer, connectors — and the repeat loop (LOAD → NORMALIZE → STORE → THINK → REVIEW & APPROVE → ACT → REPEAT). No component operates without the Spine. **DT360** (Entity 360 + Think + all intelligent services) is wired with the Spine only — nothing anchors separately; see [DT360 and intelligent services: single anchor (Spine)](#dt360-and-intelligent-services-single-anchor-spine).
 
 ---
 
@@ -115,6 +115,23 @@ Depth Matrix and Spine schema per tenant define what is unlocked per domain; wor
 | **L1 → L2** | Workspace sends `x-view-context`, tenant-config; L2 reads Entity 360 (Spine + Knowledge + Signals) and writes only Spine-shaped proposals. |
 | **L2 ↔ Spine** | All intelligence read/write only Spine tables/views; no parallel intelligence schema. |
 
+### DT360 and intelligent services: single anchor (Spine)
+
+**In DT360 we have Think and multiple other intelligent services. Everything must be wired with the Spine; nothing must anchor separately.**
+
+| Term | Meaning |
+|------|--------|
+| **DT360** | The intelligence surface: Entity 360 (the aggregated view) + **Think** + all other intelligent services that consume or produce insights, signals, proposals, or actions. |
+| **Single anchor** | The **Spine** is the only data anchor. Entity 360 is built from Spine + Knowledge + Signals (all Spine-linked). Think and every other intelligent service must **read from** and **write to** Spine (or Spine-shaped data) only. No service may maintain its own schema or store as a separate source of truth. |
+
+**Rule:** Think, Govern, Act, Adjust, signals, twin, insights, agents, context-to-truth, and any future intelligence capability must **not** anchor to a separate database or schema. They must:
+
+- **Read from:** Entity 360 (Spine + Spine-linked Knowledge + Signals) or directly from Spine tables/views.
+- **Write to:** Spine tables/views or Spine-shaped outputs (e.g. `action_proposals`, evidence_refs) that are persisted in the Spine/audit layer.
+- **Edge caches (e.g. D1):** If an intelligent service uses an edge cache (signals, metrics, events), that cache must be **populated only from Spine-derived flows** (e.g. Normalizer → SIGNAL_QUEUE → Think; or Think writing back to Spine/Supabase). The cache is a projection of Spine, not an independent anchor.
+
+**If any intelligent service anchors separately** — e.g. its own tables or APIs that are not sourced from or written back to the Spine — it is out of scope for real value: the loop must be Spine-based end-to-end.
+
 ### Where wiring is documented in this doc
 
 | Topic | Section in this document |
@@ -123,6 +140,7 @@ Depth Matrix and Spine schema per tenant define what is unlocked per domain; wor
 | **Data flow: Supabase vs Cloudflare, BFF endpoints** | [Data Flow & Wiring: Supabase vs Cloudflare](#data-flow--wiring-supabase-vs-cloudflare) — where data lives; [BFF Spine-only wiring](#bff-spine-only-wiring-current-code-servicesworkflowsrcindexts) — tenant-config, dashboard, projection, readiness, initialize |
 | **Entity 360 → THINK → GOVERN → HITL → ACT → ADJUST → repeat** | [Where Things Connect: Entity 360 → Think → Govern → HITL → …](#where-things-connect-entity-360--think--govern--hitl--signals--evidence--adjust--repeat) — loop and evidence wiring |
 | **Happy paths (frontend + backend + Spine)** | [FULL_REPO_WIRING_HAPPY_PATHS.md](FULL_REPO_WIRING_HAPPY_PATHS.md) |
+| **Wiring verification (code vs doc)** | [WIRING_CHECK_SUMMARY.md](WIRING_CHECK_SUMMARY.md) — Gateway, BFF, frontend, Loader, Normalizer checked against this doc |
 
 **Rule:** If it’s not in the Spine, it’s not wired. Every connection above is either **from** the Spine schema (Loader, Normalizer, Connectors) or **to** the Spine (Context, AI, L2, backend, loop).
 
@@ -143,13 +161,19 @@ End-to-end flow: **frontend → Gateway → downstream Workers → Spine (Supaba
 
 | Path prefix | Binding | Role |
 |-------------|---------|------|
+| `/api/v1/billing` | INTERNAL_BILLING | Billing API (entitlements, usage, invoices, subscriptions); Stripe/Razorpay webhooks |
+| `/api/v1/tenants` | INTERNAL_TENANTS | Tenant context, resolve, limits, CRUD, workspaces, users, invitations, SSO, usage |
+| `/oauth` | INTERNAL_TENANTS | OAuth flows (path rewritten to tenants app) |
+| `/admin` | INTERNAL_ADMIN | Admin dashboard and operations |
 | `/api/v1/workspace` | BFF | tenant-config, dashboard, projection, readiness, initialize |
 | `/api/v1/cognitive/hitl`, `/api/v1/cognitive/evidence`, `/api/v1/cognitive/audit` | BFF | HITL queue, evidence, audit |
-| `/api/v1/connector`, `/api/v1/connectors` | CONNECTOR | Sync, OAuth, connector CRUD |
+| `/api/v1/connector`, `/api/v1/connectors` | CONNECTOR | Sync, OAuth; connector list/authorize/callback/status → tenants (internal) |
 | `/api/v1/pipeline`, `/api/v1/cognitive/spine` | PIPELINE | Loader, normalizer, spine read/write |
-| `/api/v1/intelligence`, `/api/v1/cognitive/think`, `/api/v1/cognitive/govern`, `/api/v1/cognitive/act`, `/api/v1/cognitive/signals`, `/api/v1/brainstorm`, `/api/v1/cognitive/*` (twin, insights, context-to-truth, agents) | INTELLIGENCE | Think, Govern, Act, signals, agents |
+| `/api/v1/agents`, `/api/v1/intelligence`, `/api/v1/cognitive/*` (think, govern, act, signals, brainstorm, twin, insights, context-to-truth, agents) | INTELLIGENCE | Think, Govern, Act, signals, agents |
 | `/api/v1/knowledge`, `/api/v1/cognitive/memories` | KNOWLEDGE | Documents, embeddings, memories |
 | `/api/v1/analytics` | BFF | Analytics (D1) |
+| `/webhooks/billing` | INTERNAL_BILLING | Billing webhooks (Stripe, Razorpay) |
+| `/webhooks` | WEBHOOK_INGRESS | HubSpot, Salesforce, GitHub, etc. (signature-verified) |
 | `/stream`, `/ws`, `/sse` | BFF | Real-time / stream gateway |
 
 **3. Ingest path (connectors → Spine)**
@@ -268,6 +292,120 @@ Flow A (Spine) + Flow B (Knowledge) + Flow C (AI Memory)
 **Value rule:** All of the above add **value** only when they act **based on Spine only** — Entity 360 from Spine (+ Knowledge/Signals linked to Spine), THINK/GOVERN/ACT/ADJUST on Spine-shaped data, Pipeline and Evidence Spine-linked. If any step runs on data outside the Spine, it is **mere execution with no real value**; the loop must be Spine-based end-to-end for value delivery.
 
 Spine remains the base: Flow A lands in Spine; Entity 360 is Spine-centric (Knowledge and AI Memory linked to Spine entities); pipeline updates Spine (and Knowledge); Evidence is recorded with Spine linkage.
+
+### Cognitive Loop — Fully Wired
+
+#### Report: Wiring & implementation status
+
+| # | Area | Component | Status | Notes |
+|---|------|-----------|--------|--------|
+| 1 | **Flows** | Flow A (Connectors → Spine) | ✅ WIRED | Loader → Normalizer → Spine; tenant_spine_config when Supabase set. |
+| 2 | **Flows** | Flow B (Docs → Knowledge) | ✅ WIRED | Extraction → Knowledge; entity-linked; POST knowledge/search FIXED. |
+| 3 | **Flows** | Flow C (AI → Knowledge) | ✅ WIRED | MCP/sessions → triage → Spine-linked memory → Entity 360. |
+| 4 | **Entity 360** | Spine + Knowledge + Signals | ✅ FIXED | Single place THINK reads from; Flow A+B+C meet here; POST knowledge/search. |
+| 5 | **THINK** | SignalEngine → Situations → Proposals | ✅ WIRED | A+B+C fusion; signals → situations → action_proposals → ProposedActions. |
+| 6 | **GOVERN** | Policy check (canExecute) | ✅ WIRED | Hard gate; Act calls govern check before execute; no token = no execution. |
+| 7 | **HITL** | Approval queue | ✅ FIXED | Writes to both DO and Supabase `actions` table; pending_approval; unified source of truth. |
+| 8 | **ACT** | Connector write-back | ✅ FIXED | Real execution via CONNECTOR service binding; re-ingest to PIPELINE. |
+| 9 | **ADJUST** | Rejection feedback | ✅ WIRED | decision_memory; notifies Think (rejection feedback). |
+| 10 | **REPEAT** | Loop closure | ✅ FIXED | Act → PIPELINE write → re-ingest → Think picks up signals from updated Spine. |
+| 11 | **Evidence** | Audit → Evidence panel | ✅ WIRED | audit_log entity-linked; source attribution; Evidence Drawer. |
+| 12 | **AI Agents** | 6 agent types via MCP | ✅ FIXED | CONNECTOR + KNOWLEDGE + PIPELINE bindings; can call tools via connectors. |
+| 13 | **Spine wiring** | BFF tenant-config, dashboard, readiness | ✅ WIRED | getTenantSpineConfigJson; scope by tenant domains; projection 400 when dept not in config. |
+| 14 | **Spine wiring** | Loader / Normalizer tenant filter | ✅ WIRED | When Supabase set: allowed domains from tenant_spine_config; restrict entity types. |
+| 15 | **Spine wiring** | Entity 360 tenant scoping | ⏳ Pending | buildAccount360View / normalizer Entity 360 to resolve tenant_id → tenant config. |
+
+**Legend:** ✅ WIRED = implemented and connected; ✅ FIXED = implementation corrected/complete; ⏳ Pending = documented, not yet implemented.
+
+Diagram with implementation status (FIXED/WIRED) for each step:
+
+```
+FLOW A (Connectors → Spine)  +  FLOW B (Docs → Knowledge)  +  FLOW C (AI → Knowledge)
+          │                              │                              │
+          └──────────────────────────────┼──────────────────────────────┘
+                                         │
+                                         ▼
+                              ┌─────────────────────┐
+                              │     ENTITY 360      │  Flow A + B + C meet here
+                              │  Spine + Knowledge  │  FIXED: POST knowledge/search
+                              │  + Signals +       │  (correct HTTP method)
+                              │  AI Memory (link)  │
+                              └──────────┬─────────┘
+                                         │
+                                         ▼
+                              ┌─────────────────────┐
+                              │       THINK         │  SignalEngine (A+B+C)
+                              │  Signals →         │  Signals → Situations →
+                              │  Situations →      │  action_proposals →
+                              │  action_proposals  │  ProposedActions
+                              └──────────┬─────────┘
+                                         │
+                                         ▼
+                              ┌─────────────────────┐
+                              │       GOVERN        │  Policy check (canExecute)
+                              │  Hard Gate: no      │  WIRED: Act calls govern
+                              │  approval token    │  check before execute
+                              │  = no execution    │
+                              └──────────┬─────────┘
+                                         │
+                                         ▼
+                              ┌─────────────────────┐
+                              │     HITL QUEUE      │  FIXED: Integrate writes
+                              │  Supabase `actions` │  to both DO and actions
+                              │  + DO (optional)   │  table; unified source of
+                              │  pending_approval   │  truth
+                              └──────────┬─────────┘
+                                         │
+                            ┌────────────┴────────────┐
+                            │ APPROVE        │ DENY   │
+                            ▼                ▼        │
+                  ┌──────────────────┐  ┌──────────────────┐
+                  │       ACT        │  │      ADJUST       │
+                  │  FIXED: Real     │  │  Write to         │
+                  │  connector       │  │  decision_memory   │
+                  │  write-back via  │  │  notify Think     │
+                  │  CONNECTOR       │  │  (rejection_      │
+                  │  service binding │  │  feedback)       │
+                  └────────┬─────────┘  └──────────────────┘
+                            │
+                            ▼
+                  ┌──────────────────┐
+                  │      REPEAT       │  FIXED: Act →
+                  │  Act → PIPELINE  │  PIPELINE write
+                  │  write (re-ingest│  re-ingest result
+                  │  result → Think   │  → Think picks up
+                  │  picks up signals│  signals from
+                  │  from updated     │  updated Spine
+                  │  Spine)           │
+                  └──────────────────┘
+
+                  ┌──────────────────┐
+                  │     EVIDENCE     │  WIRED: audit_log
+                  │  Every step logs │  → Evidence panel;
+                  │  entity-linked,  │  entity-linked,
+                  │  source attribution  source attribution
+                  └──────────────────┘
+
+                  ┌──────────────────┐
+                  │    AI AGENTS     │  FIXED: CONNECTOR
+                  │  6 agent types   │  + KNOWLEDGE + PIPELINE
+                  │  via MCP         │  service bindings;
+                  │  Can call tools  │  can call tools via
+                  │  via connectors  │  connectors
+                  └──────────────────┘
+```
+
+| Step / component | Status | Notes |
+|------------------|--------|--------|
+| **Entity 360** | FIXED | Flow A+B+C meet here; Knowledge search uses POST (correct HTTP method). |
+| **THINK** | WIRED | SignalEngine (A+B+C) → Situations → action_proposals → ProposedActions. |
+| **GOVERN** | WIRED | Policy check (canExecute); Act calls govern check before execute; no approval token = no execution. |
+| **HITL Queue** | FIXED | Integrate writes to both Durable Object and Supabase `actions` table; unified source of truth; pending_approval. |
+| **ACT** | FIXED | Real connector write-back via CONNECTOR service binding. |
+| **ADJUST** | WIRED | Writes to decision_memory; notifies Think (rejection feedback). |
+| **REPEAT** | FIXED | Act → PIPELINE write; re-ingest result → Think picks up signals from updated Spine (closes loop). |
+| **Evidence** | WIRED | audit_log → Evidence panel; entity-linked; source attribution. |
+| **AI Agents** | FIXED | CONNECTOR + KNOWLEDGE + PIPELINE service bindings; 6 agent types via MCP; can call tools via connectors. |
 
 ---
 
@@ -1116,6 +1254,17 @@ When connector-sync (or loader) calls the CONNECTOR worker for sync, the contrac
 - **Delta load:** After Phase 2 (or in parallel), incremental sync with `since` → same pipeline → Spine; update `last_sync_at` / cursor.
 - **Same Spine path:** All flows feed the same 8-stage pipeline and Normalizer; Spine is the single source of truth. Sync status and cursors live in KV and/or Supabase.
 
+### Initial load to delta load syncs (wired)
+
+| Step | What | Where |
+|------|------|--------|
+| **1. Initial — Creamy** | POST `/api/sync/:tenantId` with `{ provider, phase: 'creamy' }`. CONNECTOR returns capped high-value subset. Status stores `last_creamy_at`. | connector-sync → CONNECTOR (loader sync endpoint) → PIPELINE_QUEUE → pipeline → Spine. |
+| **2. Initial — Needed** | POST with `{ provider, phase: 'needed', cursor? }`. Chunked extraction over ~1 day. | Same path; optional cursor for resumable needed-phase. |
+| **3. Delta** | No `phase`; `since` = `lastSyncCompleted` (from KV) or fallback 24h/6h. Only changes since last run. | POST with no phase, or cron: connector-sync uses stored `lastSyncCompleted` as `since` and enqueues delta jobs. |
+| **4. Contract** | CONNECTOR `POST /api/v1/connector/sync/:provider/:entityType` body: `phase?`, `since?`, `full_sync?`, `cursor?`, `limit?`. Response: `{ synced, entities?, next_cursor? }`. | Loader `handleSync()` implements contract; connector-sync sends `phase`/`since`/`cursor`/`limit` and pushes entities to PIPELINE_QUEUE. |
+
+**Transition:** After first connect, trigger creamy → then needed (or enqueue needed jobs). Once initial is done, all subsequent syncs (cron or on-demand) are **delta** using `lastSyncCompleted` as `since`.
+
 ---
 
 ## Key Metrics: Spine Health
@@ -1140,7 +1289,12 @@ All deployments and implementations follow **Hard Rules** (`.cursor/rules/hard-r
 |----------|--------|
 | **`.cursor/rules/hard-rules-execution.mdc`** | 10 non-negotiable rules: Marketing, Mobile-First, Conversion, Performance, Accessibility (WCAG 2.1 AA), Security, Code Quality, UX, Analytics, Communication. |
 | **`docs/DEPLOYMENT_BEST_PRACTICES.md`** | Pre-deploy validation, Cloudflare (Git-connected) deploy, secrets in Cloudflare, health checks, smoke tests. |
-| **`docs/BEST_PRACTICES_IMPLEMENTATION.md`** | Guardrails: correlation ID, idempotency, missing-plane evidence, governance audit; DB migrations and service wiring. |
+| **`docs/BEST_PRACTICES_IMPLEMENTATION.md`** | Guardrails (correlation ID, idempotency, missing-plane evidence, governance audit); integration, security, observability; Queues, DLQ, event processing, logging (§5–§8). |
+| **`docs/EVENT_DRIVEN_QUEUE_CHECKLIST.md`** | **Complete** event-driven/queue checklist: queues, DLQ, retries, event design, consumers, observability, reprocessing, persistence, caching, idempotency, governance; IntegrateWise implementation map and status per item. |
+| **`public/NO_HALLUCINATION_LIBRARY.md`** | **No-Hallucination Library:** canonical grounding assets (llm.txt, context.json, .well-known/ai-context.json); how AI uses them so answers are from source of truth only. |
+| **`docs/INTEGRATING_AI_CONTEXT_AND_PYTHON_WITH_SPINE.md`** | How AI context (Library), MCP server, and Python Intelligence API are used **with the Spine**: serving, wiring, Normalizer → Python /analyze, and rule (Spine = SSOT for data; Library = meta; MCP/Python = tools). |
+| **`.cursor/rules/event-queue-dlq.mdc`** | Cursor rule: event-driven and queue best practices (message shape, DLQ, retries, logging) when editing pipeline, connector-sync, normalizer, or queue consumers. |
+| **`.cursor/rules/ai-context-no-hallucination.mdc`** | Cursor rule: No-Hallucination Library and AI context (grounding files, MCP, Python with Spine) when editing public/ or dev-portal AI/MCP/Python. |
 
 ### Implemented Guardrails — Where They Are Wired
 

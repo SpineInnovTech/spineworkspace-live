@@ -1,0 +1,34 @@
+---
+description: No-Hallucination Library and AI context — grounding files, MCP, Python API with Spine. Apply when editing public grounding files, dev-portal AI context, or MCP/Python integration.
+globs:
+  - "public/llm.txt"
+  - "public/context.json"
+  - "public/.well-known/**/*.json"
+  - "public/NO_HALLUCINATION_LIBRARY.md"
+  - "apps/dev-portal/**/*"
+  - "docs/INTEGRATING_AI_CONTEXT_AND_PYTHON_WITH_SPINE.md"
+alwaysApply: false
+---
+
+# No-Hallucination Library & AI context with Spine
+
+**Library definition:** `public/NO_HALLUCINATION_LIBRARY.md`. **Integration with Spine:** `docs/INTEGRATING_AI_CONTEXT_AND_PYTHON_WITH_SPINE.md`.
+
+## No-Hallucination Library
+
+- **What:** Canonical grounding assets so AI answers about IntegrateWise from **source of truth only**. Files: `public/llm.txt`, `public/context.json`, `public/.well-known/ai-context.json`.
+- **Rule:** AI must read these (via `.well-known/ai-context.json` discovery) before answering about product/architecture. For entity-level answers, cite **Spine + evidence_refs**; Library = meta, Spine = data.
+- **When editing:** Keep llm.txt and context.json additive and versioned; update "Updated" / version when meaning or structure changes. Ensure production serves them at the documented URLs (e.g. https://integratewise.ai/...).
+
+## MCP and Python with Spine
+
+- **MCP:** Tools (query_context, create_task, analyze_with_python, etc.) must call **Spine-backed services** (Gateway/BFF) or Python API with **Spine-derived input only**. MCP is an AI-facing gateway; Spine remains SSOT for domain data.
+- **Python Intelligence:** Normalizer already calls `PYTHON_INTELLIGENCE_URL/analyze` with Spine-shaped payload (signal_id, spine_id, entity_snapshot, recent_context, recent_knowledge). All execution stays behind Govern/HITL/Act. When adding or changing Python endpoints, accept only Spine-shaped or aggregated data; do not make Python a source of truth.
+- **Dev portal:** `apps/dev-portal` holds Glowing Pancake–style AI context, MCP tool definitions, and Python Intelligence code; can be deployed alongside or separate from the main app. Keep grounding content in sync with repo root `public/` when both are used for integratewise.ai.
+
+## Checklist when changing AI context or integration
+
+- [ ] Grounding files (llm.txt, context.json) updated and version/date bumped if needed.
+- [ ] `.well-known/ai-context.json` points to correct grounding URLs and MCP server.
+- [ ] Any new MCP tool that reads/writes data goes through Gateway/BFF or Python with Spine-shaped I/O only.
+- [ ] Python API CORS includes app/Gateway origins if called from frontend; env `PYTHON_INTELLIGENCE_URL` set in Normalizer for pipeline.
