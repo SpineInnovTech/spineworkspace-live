@@ -1,0 +1,41 @@
+---
+description: Event-driven and queue best practices — queues, DLQ, retries, event processing, logging. Apply when editing pipeline, connector-sync, normalizer, or any queue consumer.
+globs:
+  - "services/normalizer/**/*.ts"
+  - "services/connector-sync/**/*.ts"
+  - "services/loader/**/*.ts"
+  - "services/intelligence/**/*.ts"
+  - "services/think/**/*.ts"
+  - "services/pipeline/**/*.ts"
+  - "sql-migrations/**/027*.sql"
+alwaysApply: false
+---
+
+# Event-driven & queue best practices
+
+**Full checklist:** `docs/EVENT_DRIVEN_QUEUE_CHECKLIST.md`. **Guardrails:** `docs/BEST_PRACTICES_IMPLEMENTATION.md` §5–§8 (Queues, DLQ, Event Processing, Logging).
+
+## When editing queue producers or consumers
+
+- **Message shape:** Every message must include `tenant_id`; include `correlation_id` when the flow started from HTTP or another queue. Use a consistent envelope: `tenant_id`, `correlation_id?`, `stage?`, `payload`, `metadata: { attempt, received_at }`.
+- **Consumers:** Ack only after successful processing. On transient failure use `message.retry({ delaySeconds })` with backoff (e.g. 30s × (attempt + 1)). After **max retries** send to DLQ then ack (do not retry from DLQ).
+- **DLQ:** Include in payload: original body, `error`, `failed_at`, `correlation_id`, `tenant_id`, `attempt`/`stage`. DLQ consumer must **ack every message** (terminal queue — no `message.retry()` in DLQ handler).
+- **Idempotency:** For webhooks and duplicate-prone events, use idempotency keys or dedupe (body hash, provider event id) before writing to Spine or enqueueing.
+
+## When editing pipeline / normalizer
+
+- **Stages:** Same path for creamy, needed, delta. On failure: retry with backoff then DLQ. Normalizer sends to DLQ_QUEUE after 3 attempts; Think consumes ops.dlq (log + store to D1).
+- **Spine writes:** Idempotent by (tenant_id, entity_type, external_id). Include correlation_id in logs and in DLQ payload.
+
+## Logging
+
+- **Structured logs:** Include `correlation_id`, `tenant_id`, `level`, `message`; optional `duration_ms`, `stage`, `error` (message only). Do not log secrets, tokens, or full request/response bodies.
+- **Where:** Normalizer `logPipelineStep()`; Knowledge/Think `logWithContext()`. When adding new queue handlers, log at least: correlation_id, tenant_id, queue name, retry count, duration_ms, and on failure error + dlq_sent.
+
+## Implementation map
+
+- **PIPELINE_QUEUE** → Normalizer (8 stages) → DLQ_QUEUE / ops.dlq.
+- **SYNC_QUEUE** → connector-sync (process job → CONNECTOR → PIPELINE_QUEUE); status in KV; optional DLQ for repeated job failures.
+- **SIGNAL_QUEUE**, **intelligence.events**, **intelligence.act** → Intelligence Worker; failures to ops.dlq or equivalent.
+
+When adding a new queue or consumer, follow the checklist in `docs/EVENT_DRIVEN_QUEUE_CHECKLIST.md` (IntegrateWise implementation map) and ensure DLQ, retry metadata, and correlation are wired.

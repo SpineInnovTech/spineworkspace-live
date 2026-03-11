@@ -34,13 +34,18 @@ type ProviderType =
   | 'gmail' | 'outlook' | 'intercom'
   | 'slack' | 'notion' | 'zendesk';
 
+type SyncPhase = 'creamy' | 'needed';
+
 interface SyncJob {
   tenantId: string;
   provider: ProviderType;
   connectorId: string;
   entities?: string[];
+  phase?: SyncPhase;
   since?: string;
   fullSync?: boolean;
+  cursor?: string;
+  limit?: number;
 }
 
 interface ConnectorStatus {
@@ -48,6 +53,7 @@ interface ConnectorStatus {
   status: 'healthy' | 'syncing' | 'error' | 'not_configured' | 'needs_reauth';
   lastSyncStarted?: string;
   lastSyncCompleted?: string;
+  last_creamy_at?: string;
   entitiesSynced?: number;
   error?: string;
   nextSyncDue?: string;
@@ -84,7 +90,7 @@ app.get('/health', (c) => {
   });
 });
 
-// Trigger sync for a specific tenant/provider
+// Trigger sync for a specific tenant/provider. Initial load: phase 'creamy' then 'needed'. Delta: no phase, since = lastSyncCompleted.
 app.post('/api/sync/:tenantId', async (c) => {
   const tenantId = c.req.param('tenantId');
 
@@ -98,9 +104,24 @@ app.post('/api/sync/:tenantId', async (c) => {
   const provider = (body.provider || 'hubspot') as ProviderType;
   const entities = body.entities || PROVIDER_ENTITY_MAP[provider] || [];
   const fullSync = body.fullSync || false;
+  const phase = body.phase as SyncPhase | undefined; // 'creamy' | 'needed' for initial; omit for delta
+  const cursor = body.cursor as string | undefined;
+  const limit = body.limit as number | undefined;
 
   if (!PROVIDER_ENTITY_MAP[provider]) {
     return c.json({ error: `Unsupported provider: ${provider}` }, 400);
+  }
+
+  // Delta: use lastSyncCompleted as since when available so we only fetch changes since last run.
+  let since: string | undefined;
+  if (phase) {
+    since = undefined; // initial load (creamy/needed) does not use since
+  } else if (fullSync) {
+    since = undefined;
+  } else {
+    const statusRaw = await c.env.CONNECTOR_STATUS.get(`sync:${tenantId}:${provider}`);
+    const status = statusRaw ? (JSON.parse(statusRaw) as ConnectorStatus) : null;
+    since = status?.lastSyncCompleted ?? new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
   }
 
   const syncJob: SyncJob = {
@@ -108,8 +129,11 @@ app.post('/api/sync/:tenantId', async (c) => {
     provider,
     connectorId: `${provider}-${tenantId}`,
     entities,
-    since: fullSync ? undefined : new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
+    phase,
+    since,
     fullSync,
+    cursor,
+    limit,
   };
 
   await c.env.SYNC_QUEUE.send(syncJob);
@@ -125,6 +149,8 @@ app.post('/api/sync/:tenantId', async (c) => {
     tenantId,
     provider,
     entities,
+    phase: phase ?? 'delta',
+    since,
     fullSync,
     jobId: crypto.randomUUID(),
   });
@@ -182,8 +208,11 @@ async function processSyncJob(job: SyncJob, env: Bindings): Promise<void> {
             'x-tenant-id': tenantId,
           },
           body: JSON.stringify({
+            phase: job.phase,
             since: job.since,
             full_sync: job.fullSync || false,
+            cursor: job.cursor,
+            limit: job.limit,
           }),
         }),
       );
@@ -226,12 +255,15 @@ async function processSyncJob(job: SyncJob, env: Bindings): Promise<void> {
     }
   }
 
+  const now = new Date().toISOString();
+  const nextSyncDue = new Date(Date.now() + 6 * 60 * 60 * 1000).toISOString();
   await updateStatus(env.CONNECTOR_STATUS, tenantId, provider, {
     provider,
     status: 'healthy',
-    lastSyncCompleted: new Date().toISOString(),
+    lastSyncCompleted: now,
+    ...(job.phase === 'creamy' ? { last_creamy_at: now } : {}),
     entitiesSynced: totalSynced,
-    nextSyncDue: new Date(Date.now() + 6 * 60 * 60 * 1000).toISOString(),
+    nextSyncDue,
   });
 }
 
@@ -259,12 +291,16 @@ async function handleScheduled(env: Bindings): Promise<void> {
     const tenantId = parts[1];
     const provider = parts[2] as ProviderType;
 
+    // Delta only: use lastSyncCompleted so we only fetch changes since last run; fallback to 6h ago.
+    const since =
+      status.lastSyncCompleted ?? new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString();
+
     const job: SyncJob = {
       tenantId,
       provider,
       connectorId: `${provider}-${tenantId}`,
       entities: PROVIDER_ENTITY_MAP[provider],
-      since: new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString(),
+      since,
     };
 
     await env.SYNC_QUEUE.send(job);

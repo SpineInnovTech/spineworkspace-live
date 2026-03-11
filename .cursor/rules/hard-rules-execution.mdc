@@ -95,3 +95,10 @@ These 10 rules govern **every action**. Violation = stop, fix, then proceed.
 3. Verify fix meets standard
 4. Document why it occurred
 5. Implement prevention
+
+## References (detailed practices)
+
+- **Guardrails, integration, security, observability, queues, DLQ, logging:** `docs/BEST_PRACTICES_IMPLEMENTATION.md`
+- **Event-driven/queue full checklist (IntegrateWise implementation map):** `docs/EVENT_DRIVEN_QUEUE_CHECKLIST.md`
+- **No-Hallucination Library (AI grounding):** `public/NO_HALLUCINATION_LIBRARY.md`
+- **AI context + MCP + Python with Spine:** `docs/INTEGRATING_AI_CONTEXT_AND_PYTHON_WITH_SPINE.md`

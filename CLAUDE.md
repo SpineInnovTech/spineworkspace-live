@@ -21,6 +21,7 @@ This is the **IntegrateWise OS** unified monorepo — the world's first Universa
 integratewise/
 ├── apps/
 │   ├── web/                 # Vite + React 18 SPA (THE frontend)
+│   ├── dev-portal/          # Dev Command Center (Glowing Pancake); Next.js 14, AI context; see docs/DEV_PORTAL_AND_GLOWING_PANCAKE.md
 │   │   ├── src/
 │   │   │   ├── components/  # UI components
 │   │   │   │   ├── auth/          # Supabase PKCE auth (Google SSO, GitHub SSO)
@@ -59,7 +60,7 @@ integratewise/
 ├── docs/                    # Code-derived docs (README, API_ROUTES, GETTING_STARTED, ARCHITECTURE)
 ├── scripts/                 # Deployment & utility scripts
 ├── sql-migrations/          # Supabase PostgreSQL migrations
-├── public/                  # Static assets + No-Hallucination Library
+├── public/                  # Static assets + No-Hallucination Library (llm.txt, context.json, .well-known/ai-context.json; see public/NO_HALLUCINATION_LIBRARY.md)
 ├── configs/                 # Build configs (turbo, pnpm)
 ├── doppler.yaml             # Secret management config
 ├── pnpm-workspace.yaml      # Monorepo workspace definition

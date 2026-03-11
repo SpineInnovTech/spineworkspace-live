@@ -58,6 +58,13 @@ export default {
       return disconnectConnector(env, tenantId, provider);
     }
 
+    // Sync: initial load (creamy/needed) or delta. Contract: phase + since → entities → pipeline.
+    const syncMatch = request.method === 'POST' && url.pathname.match(/^\/api\/v1\/connector\/sync\/([^/]+)\/([^/]+)$/);
+    if (syncMatch) {
+      const [, provider, entityType] = syncMatch;
+      return handleSync(request, env, tenantId, provider, entityType);
+    }
+
     return new Response('Connector service', { status: 200 });
   },
 
@@ -287,4 +294,39 @@ async function disconnectConnector(env: Env, tenantId: string, provider: string)
   return new Response(JSON.stringify({ success: true, provider, status: 'inactive' }), {
     headers: { 'Content-Type': 'application/json' }
   });
+}
+
+/** Sync contract: phase (creamy|needed) for initial load; since for delta. Caller (connector-sync) sends entities to PIPELINE_QUEUE. */
+async function handleSync(
+  request: Request,
+  env: Env,
+  tenantId: string,
+  provider: string,
+  entityType: string,
+): Promise<Response> {
+  let body: { phase?: 'creamy' | 'needed'; since?: string; full_sync?: boolean; cursor?: string; limit?: number } = {};
+  try {
+    body = await request.json();
+  } catch {
+    // empty body = delta with default since
+  }
+
+  const phase = body.phase;
+  const since = body.since;
+  const fullSync = body.full_sync ?? false;
+  const cursor = body.cursor;
+  const limit = body.limit ?? (phase === 'creamy' ? 50 : 500);
+
+  // TODO: Resolve tenant connector tokens from Supabase; call provider adapter (packages/connectors) with phase/since/cursor/limit.
+  // For now return contract-compliant response so connector-sync can enqueue and status is updated; entities flow when adapters are wired.
+  const entities: any[] = [];
+
+  return new Response(
+    JSON.stringify({
+      synced: entities.length,
+      entities,
+      ...(cursor ? { next_cursor: cursor } : {}),
+    }),
+    { headers: { 'Content-Type': 'application/json' } },
+  );
 }
