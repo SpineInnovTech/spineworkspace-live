@@ -127,9 +127,9 @@ export const PAGE_CONTENT: Record<string, PageContent> = {
   "platform-overview": {
     hero: {
       badge: "Platform",
-      title: "The Complete Integration",
-      highlight: "Intelligence OS",
-      description: "IntegrateWise transforms how B2B SaaS teams connect, understand, and act on cross-tool data. Five architectural layers. One unified intelligence. Humans always in control.",
+      title: "The Cognitive Operating",
+      highlight: "System",
+      description: "One Spine — single source of truth. One workspace — Personal and Work by domain. Think → Govern → Act → Audit. Nothing executes without your approval.",
       primaryCta: { label: "Start Free", hash: "app" },
       secondaryCta: { label: "See Architecture", hash: "technical" },
       image: IMG.dashboard,
@@ -148,7 +148,7 @@ export const PAGE_CONTENT: Record<string, PageContent> = {
         { icon: Layers, title: "Three-Plane Architecture", description: "Workspace, Connect, and System planes — each with strict boundaries but seamless context sharing." },
       ],
       columns: 3,
-      accentColor: "#3F5185",
+      accentColor: "#0EA5E9",
     },
     featureWithImage: {
       badge: "Normalize Once",
@@ -163,7 +163,7 @@ export const PAGE_CONTENT: Record<string, PageContent> = {
       image: IMG.dataUnify,
       imageRight: true,
       cta: { label: "Explore Architecture", hash: "technical" },
-      accentColor: "#3F5185",
+      accentColor: "#0EA5E9",
     },
     featureWithImage2: {
       badge: "Intelligence Loop",
@@ -178,7 +178,7 @@ export const PAGE_CONTENT: Record<string, PageContent> = {
       image: IMG.aiVision,
       imageRight: false,
       cta: { label: "Learn About AI Pillars", hash: "connect" },
-      accentColor: "#3F5185",
+      accentColor: "#0EA5E9",
     },
     stats: [
       { value: "99.4", suffix: "%", label: "Entity Match Rate" },
