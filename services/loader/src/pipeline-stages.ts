@@ -571,10 +571,23 @@ export async function run8StagePipeline(data: any, ctx: IngestionContext): Promi
       return result;
     } catch (err: any) {
       const duration = Date.now() - start;
-      const metric: StageMetrics = { stage: stageName, duration_ms: duration, status: 'error', error_code: err.code || `${stageName}_FAILED` };
+      const codeMap: Record<string, string> = {
+        S1_Analyzer: PIPELINE_ERROR_CODES.S1_FINGERPRINT_FAILED,
+        S2_Classifier: PIPELINE_ERROR_CODES.S2_CLASSIFIER_FAILED,
+        S3_Filter: PIPELINE_ERROR_CODES.S3_DEDUP_DB_ERROR,
+        S4_Refiner: PIPELINE_ERROR_CODES.S4_SPLIT_FAILED,
+        S5_Extractor: PIPELINE_ERROR_CODES.S5_MAPPING_FAILED,
+        S6_Validator: PIPELINE_ERROR_CODES.S6_REQUIRED_MISSING,
+        S7_SplitRouter: PIPELINE_ERROR_CODES.S7_ROUTING_FAILED,
+        S8_Writers: PIPELINE_ERROR_CODES.S8_WRITE_FAILED,
+      };
+      const errorCode = err.code || codeMap[stageName] || `${stageName}_FAILED`;
+      const metric: StageMetrics = { stage: stageName, duration_ms: duration, status: 'error', error_code: errorCode };
       stageTimings.push(metric);
       emitStageMetric({ ...metric, tenant_id: ctx.tenant_id, request_id: ctx.requestId });
-      throw err;
+      const wrapped = new Error(err.message || String(err)) as Error & { code: string };
+      wrapped.code = errorCode;
+      throw wrapped;
     }
   }
 
