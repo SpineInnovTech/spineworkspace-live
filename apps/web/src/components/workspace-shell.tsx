@@ -6,6 +6,7 @@ import { IntelligenceOverlay } from "./intelligence-overlay-new";
 import { CommandPalette } from "./command-palette";
 import { type CTXEnum, type L1Module, type ViewContext, type IntelligenceAlert } from "./spine/types";
 import { useSpine } from "./spine/spine-client";
+import { setViewContext } from "../lib/api-client";
 import { L1ModuleContent } from "./l1-module-content";
 import { IntegrationsHub } from "./integrations-hub";
 import { SettingsPage } from "./settings-page";
@@ -164,6 +165,11 @@ export function WorkspaceShell({ children, initialCtx, onNavigateToOverview }: W
       setActiveCtx(mockOverride.ctx);
     }
   }, [mockOverride]);
+
+  // L1→L2: Sync activeCtx to API client for x-view-context header
+  useEffect(() => {
+    setViewContext(activeCtx);
+  }, [activeCtx]);
 
   const isBusinessUser = currentInitialCtx === "CTX_BIZOPS" || currentRole.toLowerCase().includes("business");
   const allowedContexts = isBusinessUser ? (Object.keys(CTX_MODULES) as CTXEnum[]) : [currentInitialCtx];

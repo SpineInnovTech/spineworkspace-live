@@ -30,6 +30,9 @@ import { UnifiedLandingPage } from "./components/landing/UnifiedLandingPage";
 import { LoginPage } from "./components/auth/login-page";
 import { SignUpPage } from "./components/auth/signup-page";
 
+// ── API Client (Gateway wiring) ──
+import { initApiClient, getViewContextValue, workspace, getApiBaseUrl } from "./lib/api-client";
+
 // ── Full Workspace System ──
 import {
   SpineProvider,
@@ -123,6 +126,20 @@ const ALL_PAGES = new Set([
 
 const PAGE_TRANSITION = { duration: 0.3 };
 
+// ─── API Client Init (Phase 2 wiring) ───────────────────────────────────────
+// Calls initApiClient so pipeline, connector, cognitive, knowledge routes work.
+// Demo mode: null token, "default" tenant. Replace with AuthProvider accessors when wired.
+function WorkspaceAppWithApiClient() {
+  useEffect(() => {
+    initApiClient({
+      getAccessToken: () => null,
+      getTenantId: () => "default",
+      getViewContext: getViewContextValue,
+    });
+  }, []);
+  return <WorkspaceApp />;
+}
+
 // ─── Workspace App (Login → Onboarding → Workspace) ─────────────────────────
 
 function WorkspaceApp() {
@@ -184,6 +201,8 @@ function WorkspaceApp() {
 
       setOrgType(finalData.orgType);
       setActiveCtx(finalData.activeCtx);
+
+      // L0→L1: Spine init (Supabase)
       try {
         await spine.initialize({
           connectedApps: finalData.connectedApps,
@@ -193,6 +212,22 @@ function WorkspaceApp() {
           activeCtx: finalData.activeCtx,
         });
       } catch (err) {}
+
+      // L0→L3: Workspace init (Gateway) when API configured
+      if (getApiBaseUrl()) {
+        try {
+          await workspace.initialize({
+            connectedApps: finalData.connectedApps,
+            userName: finalData.userName,
+            role: finalData.role,
+            orgType: finalData.orgType,
+            activeCtx: finalData.activeCtx,
+          });
+        } catch (err) {
+          console.warn("[App] L0→L3 workspace.initialize:", err);
+        }
+      }
+
       setAuthState("workspace");
     },
     [spine, registeredName],
@@ -360,7 +395,7 @@ export default function App() {
     return (
       <ThemeProvider>
         <SpineProvider>
-          <WorkspaceApp />
+          <WorkspaceAppWithApiClient />
         </SpineProvider>
       </ThemeProvider>
     );

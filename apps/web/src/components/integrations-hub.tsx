@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
+import { connector, getApiBaseUrl } from "../lib/api-client";
 import {
   Plug, Check, AlertCircle, RefreshCw, ArrowRight,
   Search, Settings, Clock, Zap, ExternalLink, Plus, X, ChevronRight,
@@ -47,19 +48,65 @@ const STATUS_CONFIG = {
   available: { label: "Available", color: "bg-gray-300", textColor: "text-gray-600", bgColor: "bg-gray-50" },
 };
 
+/** Map UI integration id to connector provider id */
+const ID_TO_PROVIDER: Record<string, string> = {
+  sf: "salesforce", hs: "hubspot", sl: "slack", zd: "zendesk", st: "stripe",
+  jr: "jira", mx: "mixpanel", gm: "gmail", nt: "notion", as: "asana",
+  gh: "github", in: "intercom", ga: "google-analytics", zr: "zoom",
+};
+
 export function IntegrationsHub() {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<"all" | "connected" | "available">("all");
   const [selectedIntegration, setSelectedIntegration] = useState<Integration | null>(null);
+  const [integrations, setIntegrations] = useState<Integration[]>(INTEGRATIONS);
+  const [connecting, setConnecting] = useState<string | null>(null);
 
-  const filtered = INTEGRATIONS.filter(i => {
+  const apiConfigured = !!getApiBaseUrl();
+
+  useEffect(() => {
+    if (!apiConfigured) return;
+    connector.listOAuth().then((res: any) => {
+      const list = res?.connectors ?? (Array.isArray(res) ? res : []);
+      if (list.length > 0) {
+        setIntegrations(prev =>
+          prev.map(p => {
+            const provider = ID_TO_PROVIDER[p.id] || p.id;
+            const conn = list.find((c: any) => (c.provider || "").toLowerCase() === provider.toLowerCase());
+            if (!conn) return p;
+            const st = (conn.status || "").toLowerCase();
+            return {
+              ...p,
+              status: st === "connected" || st === "syncing" ? st : st === "error" ? "error" : "available",
+              lastSync: conn.last_sync_at ? "Synced" : conn.lastSync || p.lastSync,
+              entitiesSynced: conn.metadata?.entitiesSynced ?? conn.entitiesSynced ?? p.entitiesSynced,
+            };
+          })
+        );
+      }
+    }).catch(() => {});
+  }, [apiConfigured]);
+
+  const handleConnect = async (integration: Integration) => {
+    if (integration.status !== "available" || !apiConfigured) return;
+    const provider = ID_TO_PROVIDER[integration.id] || integration.id;
+    setConnecting(integration.id);
+    try {
+      const { authUrl } = await connector.authorize(provider);
+      if (authUrl) window.location.href = authUrl;
+    } catch {
+      setConnecting(null);
+    }
+  };
+
+  const filtered = integrations.filter(i => {
     const matchSearch = i.name.toLowerCase().includes(search.toLowerCase()) || i.category.toLowerCase().includes(search.toLowerCase());
     const matchFilter = filter === "all" || (filter === "connected" ? ["connected", "syncing", "error"].includes(i.status) : i.status === "available");
     return matchSearch && matchFilter;
   });
 
-  const connectedCount = INTEGRATIONS.filter(i => i.status !== "available").length;
-  const totalSynced = INTEGRATIONS.reduce((s, i) => s + (i.entitiesSynced || 0), 0);
+  const connectedCount = integrations.filter(i => i.status !== "available").length;
+  const totalSynced = integrations.reduce((s, i) => s + (i.entitiesSynced || 0), 0);
 
   return (
     <ScrollArea className="h-full">
@@ -215,8 +262,14 @@ export function IntegrationsHub() {
                         <span className="font-bold text-foreground">{integration.entitiesSynced?.toLocaleString()} entities</span>
                       </div>
                     ) : (
-                      <Button size="sm" variant="outline" className="w-full text-xs h-7 gap-1">
-                        <Plus className="w-3 h-3" /> Connect
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="w-full text-xs h-7 gap-1"
+                        onClick={(e) => { e.stopPropagation(); handleConnect(integration); }}
+                        disabled={connecting === integration.id || !apiConfigured}
+                      >
+                        <Plus className="w-3 h-3" /> {connecting === integration.id ? "Connecting…" : "Connect"}
                       </Button>
                     )}
                   </CardContent>
