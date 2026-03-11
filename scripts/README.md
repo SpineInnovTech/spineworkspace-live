@@ -4,8 +4,9 @@ Run from **repo root**.
 
 | Script | Purpose |
 |--------|---------|
-| **cloudflare-deploy-worker.sh** | Deploy a single Worker (`pnpm run deploy:worker` or `./scripts/cloudflare-deploy-worker.sh gateway production`) |
-| **cloudflare-deploy.sh** | Deploy by target (frontend / workers / all) and environment |
+| **cloudflare-deploy-worker.sh** | Deploy a single Worker (`./scripts/cloudflare-deploy-worker.sh gateway production`) |
+| **deploy-all-workers.sh** | Deploy all Workers (or one) — no Doppler. For CI or local: `./scripts/deploy-all-workers.sh production` or `./scripts/deploy-all-workers.sh production gateway`. Order: pipeline → connector → mcp-connector → intelligence → knowledge → workflow → l2 → gateway. |
+| **cloudflare-deploy.sh** | Deploy by target (frontend / workers / all) and environment (uses Doppler for frontend) |
 | **deploy-production.sh** | Full production deploy (frontend + workers, options) |
 | **ensure-pnpm.sh** | Ensure pnpm is available via Corepack (`pnpm run ensure-pnpm`) |
 | **rotate-secrets.sh** | Rotate and sync secrets (Doppler/Cloudflare) |

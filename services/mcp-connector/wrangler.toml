@@ -23,3 +23,15 @@ name = "integratewise-mcp-connector-staging"
 
 [env.production]
 name = "integratewise-mcp-connector"
+
+[[env.production.kv_namespaces]]
+binding = "MCP_IDEMPOTENCY"
+id = "16510bf2287a45d8b24163ddafd3d302"
+
+[[env.production.queues.producers]]
+queue = "knowledge-ingest"
+binding = "KNOWLEDGE_QUEUE"
+
+[[env.production.queues.producers]]
+queue = "pipeline-process"
+binding = "PIPELINE_QUEUE"

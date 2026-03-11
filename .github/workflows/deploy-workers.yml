@@ -19,6 +19,7 @@ on:
           - all
           - pipeline
           - connector
+          - mcp-connector
           - intelligence
           - knowledge
           - workflow
@@ -27,7 +28,7 @@ on:
       environment:
         description: 'Deploy environment'
         required: true
-        default: 'staging'
+        default: 'production'
         type: choice
         options:
           - staging
@@ -72,97 +73,16 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          DEPLOY_ENV: ${{ github.event_name == 'workflow_dispatch' && inputs.environment || (github.ref == 'refs/heads/main' && 'production' || 'staging') }}
-          TARGET_SERVICE: ${{ inputs.service || 'all' }}
         run: |
-          # Deploy order matters — downstream services first, gateway LAST
-          # v3.6 Architecture: 6 consolidated Workers
-          # Layer 1: Data stores (pipeline = normalizer + spine-v2)
-          # Layer 2: Connectors (connector = loader + mcp-connector + store)
-          # Layer 3: Intelligence (intelligence = think + act + govern + agents)
-          # Layer 4: Knowledge
-          # Layer 5: BFF (workflow)
-          # Layer 6: L2 Cognitive (insights, recommendations, decisions)
-          # Layer 7: Gateway (LAST — needs all service bindings ready)
-          #          Gateway also includes admin + billing + tenants internally
-          SERVICES=(
-            pipeline
-            connector
-            intelligence
-            knowledge
-            workflow
-            l2
-            gateway
-          )
-
-          DEPLOYED=0
-          FAILED=0
-          FAILED_SERVICES=()
-
-          deploy_service() {
-            local svc=$1
-            local toml="services/$svc/wrangler.toml"
-
-            if [ ! -f "$toml" ]; then
-              echo "⚠️  Skipping $svc — no $toml found"
-              return 1
-            fi
-
-            echo "🚀 Deploying $svc (env: $DEPLOY_ENV)..."
-
-            # Check if the wrangler.toml has the env defined
-            if grep -q "\[env\.${DEPLOY_ENV}\]" "$toml"; then
-              ENV_FLAG="--env $DEPLOY_ENV"
-            else
-              echo "⚠️  No [env.$DEPLOY_ENV] in $toml — deploying to top-level (production default)"
-              ENV_FLAG=""
-            fi
-
-            if npx wrangler deploy -c "$toml" $ENV_FLAG --keep-vars 2>&1; then
-              echo "✅ $svc deployed successfully"
-              return 0
-            else
-              echo "❌ $svc failed to deploy"
-              return 1
-            fi
-          }
-
-          if [ "$TARGET_SERVICE" = "all" ]; then
-            for svc in "${SERVICES[@]}"; do
-              if deploy_service "$svc"; then
-                ((DEPLOYED++))
-              else
-                ((FAILED++)) || true
-                FAILED_SERVICES+=("$svc")
-              fi
-            done
-          else
-            if deploy_service "$TARGET_SERVICE"; then
-              ((DEPLOYED++))
-            else
-              ((FAILED++)) || true
-              FAILED_SERVICES+=("$TARGET_SERVICE")
-            fi
-          fi
-
-          echo ""
-          echo "════════════════════════════════════════"
-          echo " ✅ Deployed: $DEPLOYED  ❌ Failed: $FAILED"
-          if [ ${#FAILED_SERVICES[@]} -gt 0 ]; then
-            echo " Failed services: ${FAILED_SERVICES[*]}"
-          fi
-          echo "════════════════════════════════════════"
-
-          if [ $FAILED -gt 0 ]; then
-            echo "::error::$FAILED service(s) failed to deploy: ${FAILED_SERVICES[*]}"
-            exit 1
-          fi
+          ENV="${{ github.event_name == 'workflow_dispatch' && inputs.environment || (github.ref == 'refs/heads/main' && 'production' || 'staging') }}"
+          SVC="${{ (github.event_name == 'workflow_dispatch' && inputs.service) || 'all' }}"
+          ./scripts/deploy-all-workers.sh "$ENV" "$SVC"
 
       - name: Deployment Summary
         if: always()
         run: |
           echo "## Workers Deployment" >> $GITHUB_STEP_SUMMARY
-          echo "- **Service:** ${{ inputs.service || 'all (6 consolidated workers)' }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Service:** ${{ (github.event_name == 'workflow_dispatch' && inputs.service) || 'all' }}" >> $GITHUB_STEP_SUMMARY
           echo "- **Environment:** ${{ github.event_name == 'workflow_dispatch' && inputs.environment || (github.ref == 'refs/heads/main' && 'production' || 'staging') }}" >> $GITHUB_STEP_SUMMARY
           echo "- **Commit:** ${{ github.sha }}" >> $GITHUB_STEP_SUMMARY
 

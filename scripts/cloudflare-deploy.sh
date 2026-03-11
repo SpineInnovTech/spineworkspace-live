@@ -138,9 +138,9 @@ deploy_worker() {
         return 1
     fi
     
-    # Extract environment flag if env section exists
-    if grep -q "\[env\.$ENV_SHORT\]" "$config_file"; then
-        ENV_FLAG="--env $ENV_SHORT"
+    # Extract environment flag if env section exists (wrangler uses "production" / "staging")
+    if grep -q "\[env\.$ENV\]" "$config_file"; then
+        ENV_FLAG="--env $ENV"
     else
         ENV_FLAG=""
     fi

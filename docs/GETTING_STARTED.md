@@ -44,11 +44,9 @@ pnpm build
 ## Deploy
 
 - **Frontend:** Cloudflare Pages (e.g. connected to GitHub; push to main).
-- **Gateway Worker:** Set secrets in Cloudflare, then:
-
-```bash
-wrangler deploy -c services/gateway/wrangler.toml
-```
+- **Workers (script):** `./scripts/deploy-all-workers.sh production` (all) or `./scripts/deploy-all-workers.sh production gateway` (one). No Doppler; needs `CLOUDFLARE_API_TOKEN` or `wrangler login`.
+- **Workers (CI/CD):** `.github/workflows/deploy-workers.yml` — on push to `main` (when `services/**` or `packages/**` change) or manual **workflow_dispatch**. Set repo secrets: `CLOUDFLARE_API_TOKEN`.
+- **Workers (via Cloudflare):** Connect repo to [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/) so **push to main** triggers deploy. See **[DEPLOYMENT_CLOUDFLARE_WORKERS_BUILDS.md](DEPLOYMENT_CLOUDFLARE_WORKERS_BUILDS.md)**.
 
 ## Auth (apps/web)
 
