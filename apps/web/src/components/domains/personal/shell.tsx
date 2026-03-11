@@ -5,7 +5,7 @@
 import { useState } from "react";
 import {
   LayoutDashboard, CheckSquare, Calendar, FileText, Target,
-  BookOpen, Clock, Star, Search, Bell,
+  BookOpen, Clock, Star, Search, Bell, Sparkles,
 } from "lucide-react";
 import { DomainSidebar, type NavItem } from "../domain-sidebar";
 import { domainConfigs } from "../domain-types";
@@ -28,9 +28,10 @@ const navItems: NavItem[] = [
 
 interface PersonalShellProps {
   onSwitchDomain: () => void;
+  onOpenIntelligence?: () => void;
 }
 
-export function PersonalShell({ onSwitchDomain }: PersonalShellProps) {
+export function PersonalShell({ onSwitchDomain, onOpenIntelligence }: PersonalShellProps) {
   const [activeView, setActiveView] = useState("today");
   const [collapsed, setCollapsed] = useState(false);
   const spine = useSpine();
@@ -96,6 +97,21 @@ export function PersonalShell({ onSwitchDomain }: PersonalShellProps) {
         </div>
         <main className="flex-1 overflow-hidden bg-background">{renderView()}</main>
       </div>
+
+      {/* Intelligence Floating Trigger */}
+      {onOpenIntelligence && (
+        <button
+          onClick={onOpenIntelligence}
+          className="fixed bottom-5 right-5 z-30 w-11 h-11 rounded-full shadow-lg flex items-center justify-center transition-all hover:scale-110 active:scale-95 bg-primary text-primary-foreground"
+          style={{
+            background: "linear-gradient(135deg, #3F5185, #5A6FA0)",
+            boxShadow: "0 4px 20px rgba(63, 81, 133, 0.3)",
+          }}
+          title="Open Intelligence Drawer"
+        >
+          <Sparkles className="w-5 h-5 text-white" />
+        </button>
+      )}
     </div>
   );
 }
@@ -162,9 +178,10 @@ function CalendarView() {
   const today = new Date();
   const daysInMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate();
   const firstDay = new Date(today.getFullYear(), today.getMonth(), 1).getDay();
-  const calendarDays = Array.from({ length: firstDay }, () => null).concat(
-    Array.from({ length: daysInMonth }, (_, i) => i + 1)
-  );
+  const calendarDays: (number | null)[] = [
+    ...Array.from({ length: firstDay }, () => null),
+    ...Array.from({ length: daysInMonth }, (_, i) => i + 1)
+  ];
 
   return (
     <div className="p-6 space-y-6 overflow-y-auto h-full">

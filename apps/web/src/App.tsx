@@ -355,7 +355,7 @@ function WorkspaceApp({ authMethods }: WorkspaceAppProps = {}) {
           authMethods?.clearError?.();
           setAuthState("signup");
         }}
-        onForgotPassword={authMethods?.resetPassword ?? (() => {})}
+        onForgotPassword={(email) => { if (email && authMethods?.resetPassword) authMethods.resetPassword(email); }}
         onGoogleLogin={authMethods?.signInWithGoogle}
         onGitHubLogin={authMethods?.signInWithGitHub}
         error={loginError}
@@ -426,11 +426,6 @@ export default function App() {
     link.type = "image/png";
     link.href = faviconSrc;
     document.head.appendChild(link);
-
-    // Prevent flash: if navigating to #app, pre-apply dark mode
-    if (window.location.hash === "#app") {
-      document.documentElement.classList.add("dark");
-    }
 
     // Prevent flash: if navigating to #app, pre-apply dark mode
     if (window.location.hash === "#app") {

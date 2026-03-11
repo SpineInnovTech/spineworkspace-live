@@ -11,6 +11,22 @@ import React from "react";
 import { ArrowRight, CheckCircle2, Zap, Shield, BarChart3 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { ShowcaseAnimation } from "./ShowcaseAnimation";
+
+const DOMAINS_LIST = [
+  { label: "Personal", icon: "👤", desc: "Individual Productivity & Goals" },
+  { label: "Account Success", icon: "💚", desc: "Customer Health & Renewals" },
+  { label: "RevOps", icon: "💰", desc: "Revenue Tracking & Forecast" },
+  { label: "SalesOps", icon: "📞", desc: "Pipeline & Performance" },
+  { label: "Marketing", icon: "📢", desc: "Campaigns & Attribution" },
+  { label: "Support", icon: "🎧", desc: "Tickets & SLAs" },
+  { label: "Finance", icon: "📊", desc: "Billing & Cash Flow" },
+  { label: "Legal", icon: "⚖️", desc: "Compliance & Contracts" },
+  { label: "HR", icon: "👥", desc: "People & Talent" },
+  { label: "Tech", icon: "💻", desc: "Infrastructure & Engineering Ops" },
+  { label: "Dynamic", icon: "✨", desc: "Custom Adaptive Workflows" },
+  { label: "APAC Console", icon: "🌏", desc: "Full Multi-Tenant Ops" },
+];
 
 export function UnifiedLandingPage() {
   return (
@@ -66,59 +82,8 @@ export function UnifiedLandingPage() {
             </Button>
           </div>
 
-          {/* Large Workspace Mockup */}
-          <div className="max-w-5xl mx-auto rounded-xl border border-gray-200 bg-white shadow-2xl overflow-hidden mt-16 relative">
-            <div className="h-10 bg-gray-50 border-b border-gray-200 flex items-center px-4 gap-2">
-              <div className="flex gap-1.5">
-                <div className="w-3 h-3 rounded-full bg-red-400" />
-                <div className="w-3 h-3 rounded-full bg-amber-400" />
-                <div className="w-3 h-3 rounded-full bg-[var(--iw-pink)]" />
-              </div>
-              <div className="mx-auto bg-white border border-gray-200 rounded-md text-xs text-gray-400 px-12 py-1">app.integratewise.com</div>
-            </div>
-            <div className="flex h-[500px]">
-              {/* Sidebar Mock */}
-              <div className="w-48 border-r border-gray-100 bg-gray-50/50 p-4 space-y-4">
-                <div className="h-6 w-24 bg-[var(--iw-primary)]/20 rounded-md mb-8" />
-                <div className="space-y-2">
-                  {[...Array(6)].map((_, i) => (
-                    <div key={i} className={`h-8 rounded-md ${i === 1 ? 'bg-[var(--iw-primary)]/10 border border-[var(--iw-primary)]/20' : 'bg-transparent'}`} />
-                  ))}
-                </div>
-              </div>
-              {/* Main Content Mock */}
-              <div className="flex-1 p-8 bg-white relative">
-                <div className="h-8 w-64 bg-gray-100 rounded-md mb-6" />
-                <div className="grid grid-cols-3 gap-4 mb-6">
-                  <div className="h-24 bg-gray-50 rounded-lg border border-gray-100" />
-                  <div className="h-24 bg-gray-50 rounded-lg border border-gray-100" />
-                  <div className="h-24 bg-gray-50 rounded-lg border border-gray-100" />
-                </div>
-                <div className="h-48 bg-gray-50 rounded-lg border border-gray-100" />
-                
-                {/* AI Overlay Mock — Govern gate */}
-                <div className="absolute right-6 top-6 bottom-6 w-72 bg-white border border-gray-200 shadow-xl rounded-xl flex flex-col">
-                  <div className="p-4 border-b border-gray-100 flex items-center gap-2">
-                    <Zap className="w-4 h-4 text-[var(--iw-pink)]" />
-                    <span className="text-sm font-bold">Think → Govern → Act</span>
-                  </div>
-                  <div className="p-4 flex-1 space-y-4">
-                    <div className="bg-amber-50 rounded-lg p-3 border border-amber-100">
-                      <div className="text-xs font-semibold text-amber-700 mb-1">Risk Detected</div>
-                      <div className="h-2 bg-amber-200 rounded w-full mb-2" />
-                      <div className="h-2 bg-amber-200 rounded w-2/3" />
-                    </div>
-                    <div className="border border-[var(--iw-pink)]/20 rounded-lg p-3 bg-[var(--iw-pink)]/5">
-                      <div className="text-xs font-semibold text-[var(--iw-pink-dark)] mb-2">Pending your approval</div>
-                      <div className="h-8 bg-[var(--iw-primary)] rounded-md text-white flex items-center justify-center text-xs font-bold shadow-sm">
-                        Approve & Execute
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
+          {/* Premium Showcase Animation */}
+          <ShowcaseAnimation />
         </div>
       </section>
 
@@ -322,25 +287,74 @@ export function UnifiedLandingPage() {
       {/* Solution Section */}
       <section className="bg-gradient-to-b from-white to-[var(--iw-primary)]/5 py-32">
         <div className="max-w-7xl mx-auto px-6 text-center">
-          <h2 className="text-3xl sm:text-[42px] font-black leading-tight tracking-tight text-[var(--iw-primary)] mb-6">
-            One Spine. One Workspace. You in Control.
+          <h2 className="text-3xl sm:text-[42px] font-black leading-tight tracking-tight text-[var(--iw-primary)] mb-6 uppercase">
+            One Spine. 12 Domains. You in Control.
           </h2>
           <p className="text-[17.5px] leading-[24.5px] tracking-[-0.44px] text-slate-500 max-w-[640px] mx-auto mb-16">
-            IntegrateWise is a <strong className="text-slate-700">Cognitive Operating System</strong>: tools, docs, and AI feed one Spine. You work in Personal and Work views by domain. AI reasons; you approve. Think → Govern → Act → Audit.
+            IntegrateWise is a <strong className="text-slate-700">Cognitive Operating System</strong>. One unified Spine feeds 12 department-specific domains. AI reasons across silos; you approve the next step.
           </p>
 
-          {/* Feature Highlight — Govern gate */}
-          <Card className="max-w-2xl mx-auto p-12 border-[var(--iw-pink)]/20 bg-white">
-            <div className="w-16 h-16 rounded-2xl bg-[var(--iw-pink)]/10 flex items-center justify-center mx-auto mb-6">
-              <Shield className="w-8 h-8 text-[var(--iw-pink)]" />
-            </div>
-            <h3 className="text-[21px] font-black leading-[28px] tracking-[-0.88px] text-[var(--iw-pink-dark)] mb-4">
-              Nothing Executes Without Your Approval
-            </h3>
-            <p className="text-[15.75px] leading-[25.59px] tracking-[-0.29px] text-slate-500">
-              AI proposes actions with evidence. You review and approve or reject. Every recommendation shows why it was made and what will change. Every decision is logged. Govern is a hard gate — no token, no execution.
+          <div className="grid md:grid-cols-2 gap-8 items-stretch">
+            <Card className="p-12 border-[var(--iw-pink)]/20 bg-white shadow-xl shadow-[var(--iw-pink)]/5">
+              <div className="w-16 h-16 rounded-2xl bg-[var(--iw-pink)]/10 flex items-center justify-center mx-auto mb-6">
+                <Shield className="w-8 h-8 text-[var(--iw-pink)]" />
+              </div>
+              <h3 className="text-[21px] font-black leading-[28px] tracking-[-0.88px] text-[var(--iw-pink-dark)] mb-4">
+                Nothing Executes Without Approval
+              </h3>
+              <p className="text-[15.75px] leading-[25.59px] tracking-[-0.29px] text-slate-500">
+                AI proposes actions with evidence. Review and approve or reject. Every recommendation shows *why* it was made and what will change. Decision-making is your job; plumbing is ours.
+              </p>
+            </Card>
+
+            <Card className="p-12 border-[var(--iw-primary)]/20 bg-white shadow-xl shadow-[var(--iw-primary)]/5">
+              <div className="w-16 h-16 rounded-2xl bg-[var(--iw-primary)]/10 flex items-center justify-center mx-auto mb-6">
+                <Layers className="w-8 h-8 text-[var(--iw-primary)]" />
+              </div>
+              <h3 className="text-[21px] font-black leading-[28px] tracking-[-0.88px] text-[var(--iw-primary-dark)] mb-4">
+                Adaptive Workflow Spine
+              </h3>
+              <p className="text-[15.75px] leading-[25.59px] tracking-[-0.29px] text-slate-500">
+                The workspace morphs to your department. Sales sees deals; Support sees SLAs; HR sees talent. But everyone sits on the same truth. No data silos. No broken context.
+              </p>
+            </Card>
+          </div>
+        </div>
+      </section>
+
+      {/* 12 Domains Showcase */}
+      <section className="bg-slate-900 py-32 overflow-hidden relative">
+        <div className="absolute top-0 left-0 w-full h-full opacity-10 pointer-events-none">
+          <div className="absolute top-[-10%] left-[-10%] w-[500px] h-[500px] bg-[var(--iw-primary)] rounded-full blur-[120px]" />
+          <div className="absolute bottom-[-10%] right-[-10%] w-[500px] h-[500px] bg-[var(--iw-pink)] rounded-full blur-[120px]" />
+        </div>
+        
+        <div className="max-w-7xl mx-auto px-6 relative z-10">
+          <div className="text-center mb-20">
+            <h2 className="text-4xl sm:text-5xl font-black tracking-tight text-white mb-6 uppercase">
+              12 Departments. <span className="text-[var(--iw-primary)]">One OS.</span>
+            </h2>
+            <p className="text-slate-400 text-lg max-w-2xl mx-auto">
+              Customized shells for every function, unified by a single source of truth.
             </p>
-          </Card>
+          </div>
+
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+            {DOMAINS_LIST.map((domain, i) => (
+              <motion.div
+                key={i}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: i * 0.05 }}
+                className="group bg-white/5 backdrop-blur-sm border border-white/10 p-6 rounded-2xl hover:bg-white/10 hover:border-white/20 transition-all cursor-default"
+              >
+                <div className="text-3xl mb-4 group-hover:scale-110 transition-transform origin-left">{domain.icon}</div>
+                <h4 className="text-lg font-black text-white mb-2 leading-tight uppercase tracking-tight">{domain.label}</h4>
+                <p className="text-xs text-slate-400 font-medium leading-relaxed">{domain.desc}</p>
+              </motion.div>
+            ))}
+          </div>
         </div>
       </section>
 

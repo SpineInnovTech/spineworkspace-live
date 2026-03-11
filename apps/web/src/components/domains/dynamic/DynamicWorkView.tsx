@@ -3,7 +3,7 @@ import {
   ArrowLeft, LayoutGrid, Plus, GripVertical, X, Package, ChevronDown,
   CheckSquare, Activity, StickyNote, Calendar, TrendingUp, Handshake,
   BarChart3, Target, LineChart, HeartPulse, RefreshCw, Ticket,
-  Megaphone, Filter, Plug, Gauge, Users, ClipboardCheck,
+  Megaphone, Filter, Plug, Gauge, Users, ClipboardCheck, Sparkles
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -21,6 +21,7 @@ interface DynamicWorkViewProps {
   domainId: DomainId;
   onSwitchDomain?: () => void;
   userRole?: string; // For role-based module filtering
+  onOpenIntelligence?: () => void;
 }
 
 // Icon mapping for lucide icon names
@@ -49,7 +50,7 @@ function getModuleIcon(iconName: string): React.ReactNode {
   return ICON_MAP[iconName] || <Package className="w-4 h-4" />;
 }
 
-export function DynamicWorkView({ domainId, onSwitchDomain, userRole }: DynamicWorkViewProps) {
+export function DynamicWorkView({ domainId, onSwitchDomain, userRole, onOpenIntelligence }: DynamicWorkViewProps) {
   const effectiveRole = userRole || "admin";
   // Default to role-appropriate pack
   const [activePack, setActivePack] = useState<string>(() => {
@@ -238,6 +239,13 @@ export function DynamicWorkView({ domainId, onSwitchDomain, userRole }: DynamicW
             <LayoutGrid className="w-3.5 h-3.5 mr-1.5" />
             Customize
           </Button>
+
+          {onOpenIntelligence && (
+            <Button variant="default" size="sm" onClick={onOpenIntelligence} className="text-xs flex items-center gap-1.5 ml-2">
+              <Sparkles className="w-3.5 h-3.5" />
+              Intelligence Drawer
+            </Button>
+          )}
         </div>
       </header>
 
