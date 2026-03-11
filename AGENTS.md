@@ -8,7 +8,7 @@ See `CLAUDE.md` for architecture overview, codebase structure, and quick start c
 
 **Best practices:** `docs/DEPLOYMENT_BEST_PRACTICES.md` for deployment; `docs/BEST_PRACTICES_IMPLEMENTATION.md` for guardrails, integration, security, observability, queues, DLQ, logging; `docs/EVENT_DRIVEN_QUEUE_CHECKLIST.md` for the full event-driven/queue checklist and IntegrateWise implementation map. Supabase Postgres best practices (Cursor skill) for SQL/migrations in `sql-migrations/**` and `packages/supabase/**`.
 
-**Cursor rules (when relevant):** `.cursor/rules/event-queue-dlq.mdc` when editing pipeline, connector-sync, normalizer, or queue consumers; `.cursor/rules/ai-context-no-hallucination.mdc` when editing public grounding files (llm.txt, context.json, .well-known), dev-portal AI context, or MCP/Python integration. **No-Hallucination Library:** `public/NO_HALLUCINATION_LIBRARY.md`; **AI context + MCP + Python with Spine:** `docs/INTEGRATING_AI_CONTEXT_AND_PYTHON_WITH_SPINE.md`.
+**Cursor rules (when relevant):** `.cursor/rules/event-queue-dlq.mdc` when editing pipeline, connector-sync, normalizer, or queue consumers; `.cursor/rules/ai-context-no-hallucination.mdc` when editing public grounding files (llm.txt, context.json, .well-known), ops portal (apps/dev-portal) AI context, or MCP/Python integration. **No-Hallucination Library:** `public/NO_HALLUCINATION_LIBRARY.md`; **AI context + MCP + Python with Spine:** `docs/INTEGRATING_AI_CONTEXT_AND_PYTHON_WITH_SPINE.md`.
 
 ## Engineering copilot (view model & next phase)
 
@@ -59,7 +59,7 @@ This is not needed for `apps/web` (uses esbuild 0.21.x via Vite 6 — works with
 | App | Command | Port | Notes |
 |-----|---------|------|-------|
 | Web SPA | `pnpm --filter @integratewise/web dev` | 3000 | Works without backend (mock mode) |
-| Dev Portal | `pnpm --filter @integratewise/dev-portal dev` | 3000 | Glowing Pancake Dev Command Center; see docs/DEV_PORTAL_AND_GLOWING_PANCAKE.md |
+| Ops Portal (optional) | `pnpm --filter @integratewise/dev-portal dev` | 3000 | Internal ops dashboard; MCP/Python code; not required for current phase — see docs/DEV_PORTAL_AND_GLOWING_PANCAKE.md |
 | Landing page | `ESBUILD_BINARY_PATH=... pnpm --filter my-app dev` | 5173 | See esbuild workaround above |
 | Marketing | `pnpm --filter @integratewise/marketing dev` | 3000 | Optional |
 
