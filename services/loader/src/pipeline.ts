@@ -2,10 +2,16 @@ import { run8StagePipeline, setMetricsKV } from './pipeline-stages';
 /**
  * Loader Pipeline
  * Wires Loader service to call Normalizer before storing data to Spine.
- * 
+ *
+ * Adaptive Spine: Every step from onboarding to daily sync must use the tenant's
+ * Spine schema + Depth Matrix. This pipeline receives tenant_id and passes it through;
+ * it MUST (when implemented) resolve tenant_id → tenant config and restrict entity
+ * types and canonical fields to the tenant's domains. See SPINE_AS_FOUNDATION_ARCHITECTURE
+ * § Adaptive Spine End-to-End (steps 4–6).
+ *
  * Flow:
- * 1. Receive raw data from webhook/source
- * 2. Call Normalizer /v1/normalize endpoint
+ * 1. Receive raw data from webhook/source (with tenant_id)
+ * 2. Run 8-stage pipeline, then call Normalizer /v1/normalize
  * 3. If success, store canonical record to appropriate Spine table
  * 4. If failure, Normalizer handles DLQ; we log and return failure result
  */

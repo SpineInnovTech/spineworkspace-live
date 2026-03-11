@@ -259,6 +259,29 @@ No stage invents its own schema or capability set; everything is derived from th
 
 ---
 
+## Adaptive Spine End-to-End: Onboarding to Daily Sync
+
+**Rule:** Every action from onboarding through daily sync must be driven by the **Adaptive Spine** (tenant Spine schema + Depth Matrix). If any step ignores tenant config or writes outside Spine, it does **not** deliver real value—the whole chain must be Spine-based for value delivery.
+
+| Step | What runs | Adaptive Spine rule | Status / where |
+|------|------------|---------------------|----------------|
+| **1. Onboarding complete** | Frontend: `workspace.initialize()` then `workspace.initializeSpine({ domain, connectors })` | Domains and connectors come from user choice; BFF persists **tenant_spine_config** (domains, active_ctx, depth_matrix_snapshot, connected_connectors). | ✅ `App.tsx` → `workspace.initialize` + `initializeSpine`; BFF `initializeWorkspace`, `initializeAdaptiveSpine`. |
+| **2. Tenant config available** | BFF: `GET /api/v1/workspace/tenant-config`; Supabase `tenant_spine_config` | All downstream stages **resolve tenant_id → this config**; no stage may use a different schema or field set. | ✅ BFF `getTenantSpineConfig` / `getTenantSpineConfigJson`; dashboard, projection, readiness use it. |
+| **3. Connector connect / OAuth** | Connector service / Loader: OAuth callback, store credentials | Store per tenant; sync and pipeline will use same tenant_id so pipeline receives tenant context. | ✅ Loader uses `x-tenant-id`; credentials stored per tenant_id. |
+| **4. Initial sync (creamy) / daily sync (delta)** | Connector-sync or Loader: fetch from provider, push to pipeline | **Must** pass tenant_id with every batch; pipeline/Loader **must** resolve tenant_id → tenant Spine config and only emit entity types + canonical fields that exist for that tenant's domains. | ⏳ Loader passes tenant_id; **not yet:** Loader does not yet restrict entity types/canonical fields by tenant config. |
+| **5. Pipeline (8 stages)** | Loader: Analyze → Classify → Filter → Refine → Extract → Validate → Sanity → Sectorize | Use tenant's Spine schema + Depth Matrix to restrict canonical fields and entity types; write only Spine column names. | ⏳ Pipeline has tenant_id in context; **not yet:** stages do not fetch tenant config or filter by it. |
+| **6. Normalizer → Spine** | Normalizer: validate, dedupe, write to Spine | Only write to Spine tables/columns that exist for this tenant's domains; entity_type and domain must be in tenant's schema. | ⏳ Normalizer has tenant_id; **not yet:** does not restrict by tenant_spine_config. |
+| **7. Spine storage** | spine-v2 / Supabase | All writes are tenant-scoped; schema is the single source of truth. | ✅ Spine tables tenant-scoped; schema from migrations. |
+| **8. Dashboard / Readiness / Projection** | BFF | Resolve tenant_id → tenant config; return only data for tenant's domains; response includes tenant_domains. | ✅ `getDashboard`, `getReadiness`, `getProjection` use `getTenantSpineConfigJson` and scope by tenant domains. |
+| **9. Entity 360 / Views** | BFF views, Normalizer Entity 360 projection | Build only from Spine + Knowledge + Signals; only entity types/domains in tenant's config. | ⏳ **Not yet:** buildAccount360View and normalizer Entity 360 do not yet filter by tenant config. |
+| **10. THINK → proposals** | Think: fuseSources → situations → action_proposals | Consume only Spine-shaped data; optional: validate entity_type/domain against tenant config. | ⏳ THINK uses Spine/context/AI; **not yet:** no explicit tenant config check. |
+| **11. GOVERN → HITL → Act** | BFF (queue), Act (execute), Pipeline (re-ingest) | Proposals and actions are Spine-shaped; Act writes back via pipeline → Spine. | ✅ Act reads from Spine (action_proposals); re-ingests to pipeline; GOVERN gate in place. |
+| **12. Context (docs, emails, AI)** | Flow B/C ingestion | Store and link via Spine (entity_type, entity_id); only link to entities that exist for tenant. | ⏳ **Not yet:** ingestion paths not yet scoped by tenant Spine config. |
+
+**Summary:** Onboarding and BFF read/write (dashboard, readiness, projection, tenant-config, initialize) are **fully** Adaptive Spine–driven. Connector sync, Loader pipeline, Normalizer, Entity 360, THINK, and context ingestion **must** be updated to resolve tenant_id → tenant Spine config and restrict behaviour to tenant's schema + Depth Matrix so that **every action from onboarding to daily sync** delivers real value.
+
+---
+
 ## Complete Data Flow Architecture
 
 ### Stage 0: Onboarding → Spine Seed (Category + Spine Schema Decided Here)
@@ -657,7 +680,7 @@ Result: Spine depth grows by connector strength + tool data strength; schema sta
 
 Aligned with **12 departments** and phased rollout; connectors expanded per department need. **Best practices** (correlation ID, idempotency, missing-plane markers, governance audit) are in place and wired — see [Best Practices: In Place and Wired](#best-practices-in-place-and-wired).
 
-**Adaptive Spine creation and order of work:** See **[ADAPTIVE_SPINE_CREATION_AND_NEXT_STEPS.md](ADAPTIVE_SPINE_CREATION_AND_NEXT_STEPS.md)** for what is in place (DB, BFF, frontend) and the recommended one-by-one next steps (migrations → Depth Matrix → canonical registry → Loader→Spine → cross-domain → etc.).
+**Adaptive Spine creation and order of work:** See **[ADAPTIVE_SPINE_CREATION_AND_NEXT_STEPS.md](ADAPTIVE_SPINE_CREATION_AND_NEXT_STEPS.md)** for what is in place (DB, BFF, frontend) and the recommended one-by-one next steps (migrations → Depth Matrix → canonical registry → Loader→Spine → cross-domain → etc.). **Docs → implementation map:** **[DOCS_TO_IMPLEMENTATION.md](DOCS_TO_IMPLEMENTATION.md)** maps each checklist item to code locations and implementation status.
 
 ### Phase 1 (Week 1-4): Sales/RevOps, Finance, CSM — Critical
 
@@ -691,7 +714,7 @@ Aligned with **12 departments** and phased rollout; connectors expanded per depa
 | **THINK → proposals** | `services/think/src/engine.ts` (`fuseSources` → situations → `createProposedActions`), `services/think/src/actions.ts` | Inputs from Spine + Knowledge + Signals only; optional: validate `entity_type`/domain against tenant config when creating proposals. |
 | **HITL → Act → Spine** | `services/workflow/src/index.ts` (`getApprovalQueue`, `handleApproval`), `services/act/src/index.ts` (`/execute`), pipeline re-ingest | Already wired: Act reads `action_proposals` from Supabase, GOVERN check, CONNECTOR execute, re-ingest to PIPELINE → Spine; ensure `actions` table and audit are Spine-linked. |
 | **Domain dashboards** | BFF dashboard (tenant_domains in response), readiness (scoped to tenant domains), frontend nav | Dashboard and readiness return only tenant's domains; UI uses `tenant_domains` / tenant-config for module list and 60s load. |
-| **Readiness** | `getReadiness` in workflow | Return readiness buckets **only for domains in tenant_spine_config.domains** so capability list is Spine-driven. |
+| **Readiness** | `getReadiness` in workflow | ✅ Implemented: returns readiness buckets only for domains in `tenant_spine_config.domains` (via `TENANT_DOMAIN_TO_READINESS_KEY`); response includes `tenant_domains`. |
 
 ### Phase 3 (Week 9-12): HR/People, Supply Chain, Support
 - [ ] Expand connectors for HR, Supply Chain, Support per Depth Matrix
@@ -714,11 +737,23 @@ Wiring is **not** “always API.” Services can use any of:
 
 | Pattern | Use case | Example |
 |--------|----------|---------|
-| **Direct DB fetch (Supabase)** | Workers with Supabase client; tenant config, Spine reads, auth | `getTenantSpineConfig` reads `tenant_spine_config`; spine-v2 reads/writes Spine tables |
+| **Direct DB fetch (Supabase)** | Workers with Supabase client; tenant config, Spine reads, auth | BFF: `getTenantSpineConfig` / `getTenantSpineConfigJson` read `tenant_spine_config`; dashboard, projection, readiness use the JSON helper to scope by tenant domains; spine-v2 reads/writes Spine tables |
 | **API calls (Gateway/BFF)** | Cross-service calls, frontend → backend | Web app → Gateway → workflow/connector/intelligence; Gateway enforces JWT + RBAC |
 | **Direct Cloudflare bindings** | Edge state, queues, object storage | D1, KV, R2, Queues bound to Workers; no round-trip to Supabase for ops data |
 
 Migration 051 (`tenant_spine_config`) was applied to Supabase via MCP; tenant config is read by the workflow/BFF and can be used by any Worker that has Supabase access.
+
+### BFF Spine-only wiring (current code — `services/workflow/src/index.ts`)
+
+All of the following resolve `tenant_id` → tenant Spine config and scope behaviour to the tenant’s schema/domains.
+
+| Endpoint / handler | Behaviour (synced with code) |
+|--------------------|------------------------------|
+| **GET /api/v1/workspace/tenant-config** | `getTenantSpineConfig(env, tenantId)` → reads `tenant_spine_config` from Supabase; returns `domains`, `active_ctx`, `schema_version`, `depth_matrix_snapshot`, `connected_connectors`. Uses shared helper `getTenantSpineConfigJson` for internal callers. |
+| **GET /api/v1/workspace/dashboard** | `getDashboard(env, tenantId, domain)` → calls `getTenantSpineConfigJson`; when `domain` is empty uses first of `tenant_config.domains` as `effectiveDomain` for SPINE entity fetch; response includes `tenant_domains` and `domain: effectiveDomain \|\| domain \|\| 'all'`. |
+| **GET /api/v1/workspace/projection/:dept** | `getProjection(env, tenantId, dept)` → calls `getTenantSpineConfigJson`; if tenant has domains and `dept` is not in `tenant_config.domains`, returns **400** with `tenant_domains`; otherwise fetches from SPINE with `x-tenant-id`. |
+| **GET /api/v1/workspace/readiness** | `getReadiness(env, tenantId)` → calls `getTenantSpineConfigJson`; builds `allowedKeys` from `tenant_config.domains` via `TENANT_DOMAIN_TO_READINESS_KEY` (CSM→CUSTOMER_SUCCESS, ENGINEERING→PRODUCT_ENGINEERING, SUPPORT→SERVICE, PROJECTS→BIZOPS); returns readiness buckets **only for** those domains; response includes `tenant_domains`. If tenant has no domains, returns all `DOMAIN_SPINE_CONFIG` keys (backward compatible). |
+| **POST /api/v1/workspace/initialize** | `initializeWorkspace` → upserts `tenant_spine_config` with `domains` from `activeCtxToDomains(activeCtx)`, `depth_matrix_snapshot`, `connected_connectors`. |
 
 ---
 
@@ -799,7 +834,7 @@ So: **AI chat storage via MCP** → raw in `ai_sessions`/`ai_session_memories` �
 |----------|---------|---------|-----------|
 | **BFF / Workflow** | `integratewise-bff` (workflow) | Cron `0 0 * * *` (daily UTC) | `scheduled()` → `runDailyAggregation(ANALYTICS_DB)` for analytics. |
 | **Loader** | `integratewise-loader` | Cron `*/5 * * * *` (every 5 min) | `scheduled()` → connector polling (active OAuth/API connectors). |
-| **Dashboard / tenant-config / HITL / evidence** | BFF | HTTP | GET `/api/v1/workspace/dashboard`, GET `/api/v1/workspace/tenant-config`, GET/POST `/api/v1/cognitive/hitl/queue`, GET `/api/v1/cognitive/evidence` — all via Gateway → BFF. |
+| **Dashboard / tenant-config / readiness / projection / HITL / evidence** | BFF | HTTP | GET `/api/v1/workspace/dashboard`, GET `/api/v1/workspace/tenant-config`, GET `/api/v1/workspace/readiness`, GET `/api/v1/workspace/projection/:dept`, POST `/api/v1/workspace/initialize`, GET/POST `/api/v1/cognitive/hitl/queue`, GET `/api/v1/cognitive/evidence` — all via Gateway → BFF (`services/workflow/src/index.ts`). |
 
 **Configure:** Ensure BFF and Loader have `[triggers] crons` in `wrangler.toml` and are deployed so cron triggers run. No separate “Workflows” product required for the above.
 
