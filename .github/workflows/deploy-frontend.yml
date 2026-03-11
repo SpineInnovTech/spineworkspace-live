@@ -89,6 +89,7 @@ jobs:
       - name: Deployment Summary
         run: |
           echo "## Frontend Deployment" >> $GITHUB_STEP_SUMMARY
+          echo "- **URL:** ${{ (github.event_name == 'workflow_dispatch' && inputs.environment == 'production') || (github.ref == 'refs/heads/main') && 'https://app.integratewise.ai' || 'https://staging.integratewise.pages.dev' }}" >> $GITHUB_STEP_SUMMARY
           echo "- **Branch:** ${{ (github.event_name == 'workflow_dispatch' && inputs.environment == 'production') && 'main' || (github.ref == 'refs/heads/main' && 'main' || 'staging') }}" >> $GITHUB_STEP_SUMMARY
           echo "- **Environment:** ${{ github.event_name == 'workflow_dispatch' && inputs.environment || (github.ref == 'refs/heads/main' && 'production' || 'staging') }}" >> $GITHUB_STEP_SUMMARY
           echo "- **Commit:** ${{ github.sha }}" >> $GITHUB_STEP_SUMMARY

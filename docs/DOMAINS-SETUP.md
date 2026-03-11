@@ -1,32 +1,36 @@
 # IntegrateWise Domain Setup
 
-**Single domain: `integratewise.ai`** — no `app.integratewise.ai` subdomain.
+**App domain:** `https://app.integratewise.ai` — this repo (`integratewise-live`).
 
-Landing and app are **one codebase** (`apps/web`). See `docs/MERGED_LANDING.md`.
+**Marketing domain:** `https://integratewise.ai` — separate repo (`integratewise-marketing`), not in scope here.
 
-## Required Configuration
+## This Repo (app.integratewise.ai)
 
 | Domain | Cloudflare Pages Project | Purpose |
 |--------|--------------------------|---------|
-| **integratewise.ai** | integratewise | Marketing + Workspace (single build) |
+| **app.integratewise.ai** | integratewise | Landing pages (architecture details), signup/auth/login, workspace |
 
 ## Setup Steps
 
 ### 1. Custom domain
 
-- Add **integratewise.ai** to your Cloudflare Pages project.
+- Add **app.integratewise.ai** to your Cloudflare Pages project (`integratewise`).
 
 ### 2. Supabase redirect URLs
 
-- **Site URL:** `https://integratewise.ai`
-- **Redirect URLs:** `https://integratewise.ai/app`, `https://integratewise.ai/oauth/callback/*`
+- **Site URL:** `https://app.integratewise.ai`
+- **Redirect URLs (add all):**
+  - `https://integratewise.ai`
+  - `https://www.integratewise.ai`
+  - `https://app.integratewise.ai/oauth/callback/*`
+  - `https://app.integratewise.ai`
+  - `https://app.integratewise.ai/auth/callback`
+  - `http://localhost:3000/app`
+  - `http://localhost:3001`
 
-### 3. No VITE_LANDING_URL
+### 3. Verify
 
-Marketing is inside apps/web. Do not set `VITE_LANDING_URL`.
-
-### 4. Verify
-
-- `https://integratewise.ai/` → marketing home
-- `https://integratewise.ai/contact` → contact page
-- `https://integratewise.ai/app` → workspace (after login)
+- `https://app.integratewise.ai/` → landing (architecture, etc.)
+- `https://app.integratewise.ai/app` → workspace (login → onboarding → workspace)
+- `https://app.integratewise.ai/signup` → signup flow
+- `https://app.integratewise.ai/login` → login

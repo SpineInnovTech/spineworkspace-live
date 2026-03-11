@@ -279,14 +279,34 @@ export default function App() {
     }
   }, []);
 
-  // Hash + path-based routing (support /app for e2e and path-based nav)
+  // Hash + path-based routing (support /app, /signup, /login, auth callbacks)
   useEffect(() => {
-    const isAppPath = () =>
-      window.location.pathname === "/app" || window.location.pathname.startsWith("/app/");
+    const isAppPath = () => {
+      const p = window.location.pathname;
+      return (
+        p === "/app" ||
+        p.startsWith("/app/") ||
+        p === "/signup" ||
+        p === "/login" ||
+        p === "/signin" ||
+        p.startsWith("/auth/callback") ||
+        p.startsWith("/oauth/callback")
+      );
+    };
 
     const resolvePage = (): Page => {
+      const p = window.location.pathname;
+      // Redirect /signup → /app?signup=1, /login|/signin → /app
+      if (p === "/signup") {
+        window.history.replaceState(null, "", "/app?signup=1");
+        return "app";
+      }
+      if (p === "/login" || p === "/signin") {
+        window.history.replaceState(null, "", "/app");
+        return "app";
+      }
       const hash = window.location.hash.replace("#", "");
-      // Path-based: /app or /app?signup=1 → workspace
+      // Path-based: /app, /auth/callback, /oauth/callback → workspace
       if (isAppPath()) return "app";
       const resolved = HASH_TO_PAGE[hash] || hash;
       if (resolved === "app" || hash === "app") return "app";
