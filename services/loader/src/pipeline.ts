@@ -1,4 +1,4 @@
-import { run8StagePipeline } from './pipeline-stages';
+import { run8StagePipeline, setMetricsKV } from './pipeline-stages';
 /**
  * Loader Pipeline
  * Wires Loader service to call Normalizer before storing data to Spine.
@@ -125,6 +125,7 @@ export async function processIncoming(
   const requestId = context?.requestId || crypto.randomUUID();
 
   try {
+    setMetricsKV((context?.env as any)?.METRICS);
     // 0. Golden Path Wiring (Universal Stages)
     if (log?.info) log.info('Pipeline: Running 8-Stage Ingestion Pipeline', { requestId });
     const processedData = await run8StagePipeline(raw_data, {

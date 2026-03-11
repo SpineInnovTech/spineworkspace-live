@@ -1,16 +1,18 @@
 /**
  * Consolidated Intelligence Worker (v3.6 Architecture)
- * Merges: think + act + govern + agents
+ * Merges: think + act + govern + agents + cognitive-brain
  *
  * Handles all intelligence-layer responsibilities:
  * - Signal analysis and situation detection (think)
  * - Action execution with governance enforcement (act)
  * - Policy engine and approval workflows (govern)
  * - Agent colony orchestration (agents)
+ * - Flow C context-to-truth, brainstorm, cognitive routes (cognitive-brain)
  *
  * Queue consumers: intelligence.events, intelligence.act, ops.dlq
  */
 import thinkWorker from '../../think/src/index';
+import cognitiveBrain from '../../think/src/cognitive-brain';
 import actApp from '../../act/src/index';
 import governApp from '../../govern/src/index';
 import agentsApp from '../../agents/src/index';
@@ -76,7 +78,23 @@ export default {
       return agentsApp.fetch(request, env, ctx);
     }
 
-    // Default: think handles signals, intelligence, brainstorm, cognitive
+    // Cognitive routes: Flow C context-to-truth, brainstorm, decisions, trust, simulation, drift
+    if (url.pathname.startsWith('/v1/cognitive') || url.pathname === '/v1/brainstorm' ||
+        url.pathname.startsWith('/v1/decisions') || url.pathname.startsWith('/v1/trust') ||
+        url.pathname.startsWith('/v1/simulation') || url.pathname.startsWith('/v1/drift') ||
+        url.pathname.startsWith('/v1/twin')) {
+      const cogEnv = {
+        ...env,
+        DB: env.D1,
+        SUPABASE_SERVICE_KEY: (env as any).SUPABASE_SERVICE_KEY ?? (env as any).SUPABASE_SERVICE_ROLE_KEY,
+        THINK: env as any,
+        ACT: actApp as any,
+        GOVERN: governApp as any,
+      };
+      return cognitiveBrain.fetch(request, cogEnv, ctx);
+    }
+
+    // Default: think handles signals, intelligence, accelerators
     return thinkWorker.fetch(request, env, ctx);
   },
 
