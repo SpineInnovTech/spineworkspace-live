@@ -14,6 +14,8 @@
 If the Spine is rich → Intelligence is rich → Workspace loads with value in 60s.  
 If the Spine is shallow → Intelligence is shallow → Empty dashboards.
 
+**Spine connects with each and every thing:** Context (storing and linking of context), AI Chats, AI, all intelligence layers (THINK, GOVERN, ACT, ADJUST), backend services, Loader, 8-stage pipeline, Normalizer, connectors — and the repeat loop. Everything connects through the Spine.
+
 Everything — connectors, onboarding, data schema, ingestion, context, Intelligence layer (L2), every backend service, AI, every screen and every use case — is **based on the Adaptive Spine only**. No parallel schemas; no value from off-Spine data. If any part of the workspace runs outside the adaptive schema, it does not deliver real value for that domain or use case.
 
 ---
@@ -73,10 +75,12 @@ Value only when every step acts on **Spine only**.
 
 ## 6. 12 departments and phases
 
+**12 domains:** Sales/RevOps, Finance, CSM, Engineering, Marketing, Legal, HR/People, Supply Chain, Support, Freelancers, Healthcare, Education — plus Automotive (Phase 5 vertical). **Status:** Phase 1 and Phase 2 are **hardened with the Spine**; **UI is coherent.** Phase 3–5 and connector expansion per domain remain.
+
 | Phase | Domains |
 |-------|---------|
-| **Phase 1** (Week 1–4) | Sales/RevOps, Finance, CSM |
-| **Phase 2** (Week 5–8) | Engineering, Marketing, Legal |
+| **Phase 1** (Week 1–4) | Sales/RevOps, Finance, CSM — hardened with Spine |
+| **Phase 2** (Week 5–8) | Engineering, Marketing, Legal — hardened with Spine; UI coherent |
 | **Phase 3** (Week 9–12) | HR/People, Supply Chain, Support |
 | **Phase 4** (Week 13–16) | Freelancers, Healthcare, Education |
 | **Phase 5** (Week 17–20) | Automotive |
@@ -107,6 +111,9 @@ Wiring: direct Supabase for tenant config and Spine; Gateway → BFF/connector/i
 | Topic | Document |
 |-------|----------|
 | **Full architecture (single source)** | [SPINE_AS_FOUNDATION_ARCHITECTURE.md](SPINE_AS_FOUNDATION_ARCHITECTURE.md) |
+| **Wiring (Spine at center, layers, data flow, BFF, loop)** | [SPINE_AS_FOUNDATION_ARCHITECTURE.md](SPINE_AS_FOUNDATION_ARCHITECTURE.md) § Wiring |
+| **Complete end-to-end wiring** (frontend → Gateway → Workers → Spine, ingest, cognitive loop, code) | [SPINE_AS_FOUNDATION_ARCHITECTURE.md](SPINE_AS_FOUNDATION_ARCHITECTURE.md) § Wiring → Complete end-to-end wiring |
+| **Spine flow + 12 domains (depth, phases)** | [SPINE_AS_FOUNDATION_ARCHITECTURE.md](SPINE_AS_FOUNDATION_ARCHITECTURE.md) § Spine flow, § 12 domains and implementation phases |
 | **Adaptive Spine creation and next steps** | [ADAPTIVE_SPINE_CREATION_AND_NEXT_STEPS.md](ADAPTIVE_SPINE_CREATION_AND_NEXT_STEPS.md) |
 | **Docs → implementation map** | [DOCS_TO_IMPLEMENTATION.md](DOCS_TO_IMPLEMENTATION.md) |
 | **Depth Matrix (12 departments)** | [SPINE_DEPTH_MATRIX.md](SPINE_DEPTH_MATRIX.md) |

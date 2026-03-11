@@ -21,6 +21,8 @@
 
 **Principle:** If it’s not in the Adaptive Spine, it’s not in the system. **Whatever happens in the workspace** — connectors, onboarding, data schema, intelligence, UI, every domain, every use case — is **available and delivers value** only when it is based on the adaptive schema. No exception.
 
+**Spine connects with each and every thing:** Context (storing and linking of context), AI Chats, AI, all intelligence layers (THINK, GOVERN, ACT, ADJUST), backend services, Loader, 8-stage pipeline, Normalizer, connectors — and the repeat loop (LOAD → NORMALIZE → STORE → THINK → REVIEW & APPROVE → ACT → REPEAT). Everything connects through the Spine.
+
 ---
 
 ## 1. Cognitive layer (L2)
@@ -38,7 +40,7 @@ The **intelligence layer** is what makes the product deliver real value. It runs
 
 **Rule:** L2 reads and writes **only** Spine tables/views. No parallel “intelligence schema.” Value only when the whole loop is Spine-based.
 
-**Wiring:** L0→L3 (workspace.initialize on onboarding); L1→L2 (x-view-context, tenant-config); L2↔Spine only.
+**Wiring:** L0→L3 (workspace.initialize on onboarding); L1→L2 (x-view-context, tenant-config); L2↔Spine only. **Full wiring (Spine at center):** Connectors → Loader (8 stages) → Normalizer → Spine; Context, AI Chats, AI, all intelligence layers (THINK, GOVERN, ACT, ADJUST), backend services, and the repeat loop — each wired to or from the Spine. **Complete end-to-end wiring** (frontend → Gateway → Workers → Spine, ingest, cognitive loop, code): [SPINE_AS_FOUNDATION_ARCHITECTURE.md](SPINE_AS_FOUNDATION_ARCHITECTURE.md#wiring) § Wiring → Complete end-to-end wiring.
 
 ---
 
@@ -70,6 +72,8 @@ Data reaches the Spine in a **two-phase initial load** (no full sync), then **de
 
 **Explicit:** No full sync. No full migration. Only creamy (60s) + needed (~1 day) + delta.
 
+**Implementation status:** Phase 1 and Phase 2 are **hardened with the Spine**; **UI is coherent.** See [SPINE_AS_FOUNDATION_ARCHITECTURE.md](SPINE_AS_FOUNDATION_ARCHITECTURE.md) § Implementation Checklist.
+
 ---
 
 ## 4. Connectors (based on Adaptive Spine only)
@@ -85,7 +89,7 @@ Connectors are **available and wired** only from the Adaptive Spine. Which conne
 | **Accelerators** | Pre-built packs | Domain rules, field mappings, quick enablement |
 | **Webhooks** | Inbound from HubSpot, Stripe, GitHub, etc. | Real-time/near-real-time → Loader → pipeline → Spine |
 
-Connectors are expanded per **12 departments** (Sales/RevOps, Finance, CSM, Engineering, Marketing, Legal, HR, Supply Chain, Support, Freelancers, Healthcare, Education, Automotive). Depth Matrix per tenant defines what is unlocked.
+Connectors and Spine depth are expanded per **12 domains**: Sales/RevOps, Finance, CSM, Engineering, Marketing, Legal, HR/People, Supply Chain, Support, Freelancers, Healthcare, Education — plus **Automotive** (Phase 5 vertical). **Full table:** [SPINE_AS_FOUNDATION_ARCHITECTURE.md](SPINE_AS_FOUNDATION_ARCHITECTURE.md) § 12 domains. Migrations 033 (CSM), 045 (RevOps/SalesOps), 046 (Marketing/Support), 047 (Finance/Legal/HR/Engineering/Personal/BizOps) deliver ~120 tables; Loader `CANONICAL_FIELDS` and Normalizer `EntityType` match. Depth Matrix per tenant defines what is unlocked. **Full flow and 12-domain table (complexity, revenue impact, implementation phase):** [SPINE_AS_FOUNDATION_ARCHITECTURE.md](SPINE_AS_FOUNDATION_ARCHITECTURE.md) § Spine flow, § 12 domains.
 
 ---
 
