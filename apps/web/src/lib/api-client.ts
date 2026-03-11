@@ -233,6 +233,12 @@ export const connector = {
   disconnect: (provider: string) =>
     apiFetch(`/api/v1/connectors/${provider}/disconnect`, { method: "POST" }, `Disconnect(${provider})`),
   status: (provider: string) => apiFetch(`/api/v1/connectors/${provider}/status`, {}, `ConnectorStatus(${provider})`),
+  callback: (provider: string, code: string, state: string) =>
+    apiFetch<{ success: boolean; provider: string }>(
+      `/api/v1/connectors/${provider}/callback?code=${encodeURIComponent(code)}&state=${encodeURIComponent(state)}`,
+      { method: "GET" },
+      `Callback(${provider})`
+    ),
 };
 
 export const knowledge = {
