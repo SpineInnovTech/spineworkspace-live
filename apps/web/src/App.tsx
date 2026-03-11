@@ -329,6 +329,13 @@ function WorkspaceApp({ authMethods }: WorkspaceAppProps = {}) {
             orgType: finalData.orgType,
             activeCtx: finalData.activeCtx,
           });
+          // L3 Adaptive Spine: seed schema observations for domain so completeness/readiness can run
+          const domain = (finalData.activeCtx || "").replace(/^CTX_/, "") || "BIZOPS";
+          const connectors = (finalData.connectedApps || []).reduce<Record<string, boolean>>((acc, app) => {
+            acc[app] = true;
+            return acc;
+          }, {});
+          await workspace.initializeSpine({ domain, connectors }).catch(() => {});
         } catch (err) {
           console.warn("[App] L0→L3 workspace.initialize:", err);
         }

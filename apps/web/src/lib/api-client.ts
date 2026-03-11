@@ -195,9 +195,24 @@ export async function apiStream(
 }
 
 export const workspace = {
-  /** L0→L3: Initialize workspace after onboarding. Bootstraps tenant context. */
+  /** L0→L3: Initialize workspace after onboarding. Persists tenant Spine config (domains + schema). */
   initialize: (params: { connectedApps: string[]; userName: string; role: string; orgType?: string; activeCtx?: string }) =>
     apiFetch("/api/v1/workspace/initialize", { method: "POST", body: params }, "WorkspaceInit"),
+  /** L3 Adaptive Spine: Seed domain-specific schema observations and expected fields for completeness. Call after initialize. */
+  initializeSpine: (params: { domain?: string; connectors?: Record<string, boolean> }) =>
+    apiFetch("/api/v1/workspace/initialize-spine", { method: "POST", body: params }, "WorkspaceInitSpine"),
+  /** Resolve tenant_id → tenant's Spine schema + Depth Matrix. All stages use this to drive behavior. */
+  getTenantConfig: () =>
+    apiFetch<{
+      tenant_id: string;
+      domains: string[];
+      active_ctx: string;
+      org_type?: string;
+      schema_version: string;
+      depth_matrix_snapshot: Record<string, unknown>;
+      connected_connectors: string[];
+      updated_at?: string;
+    }>("/api/v1/workspace/tenant-config", {}, "TenantConfig"),
   dashboard: (domain: string) => apiFetch(`/api/v1/workspace/dashboard?domain=${domain}`, {}, `Dashboard(${domain})`),
   space: (spaceType: string) => apiFetch(`/api/v1/workspace/space/${spaceType}`, {}, `Space(${spaceType})`),
   view: (viewId: string, params?: Record<string, string>) => {

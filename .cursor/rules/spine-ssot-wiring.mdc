@@ -1,0 +1,18 @@
+---
+description: Spine is single source of truth; Spine Schema Based Connector/Loader/Normalizer, Spine UI, value rule.
+globs:
+  - "services/**/*.ts"
+  - "sql-migrations/**/*.sql"
+  - "docs/SPINE*.md"
+  - "apps/web/src/components/spine/**/*"
+alwaysApply: false
+---
+
+# Spine as single source of truth
+
+- **Flow:** Spine Schema Based Connector → Spine Schema Based Loader (8 stages) → Spine Schema Based Normalizer → Spine → Spine UI. All align to **Spine schema only** — no duplicate field lists or parallel configs.
+- **Rule:** If it’s not in the Spine, it’s not wired. No field is written that does not exist in the Spine.
+- **Backend:** Gateway, pipeline, cognitive-brain, knowledge, stream-gateway, govern, act, think operate on **Spine-shaped data only**. Queries and responses align to Spine.
+- **Loader/Normalizer:** Canonical field maps (e.g. `CANONICAL_FIELDS` in loader) map connector paths → **Spine column names** only. Entity types and domain resolve to Spine tables.
+- **Value rule:** Entity 360, THINK, GOVERN, HITL, ACT/ADJUST, Pipeline, Evidence Drawer deliver **value** only when they act **on Spine only**; otherwise mere execution with no real value.
+- **Docs:** Full architecture in `docs/SPINE_AS_FOUNDATION_ARCHITECTURE.md`; wiring in `docs/SPINE_WIRING_DIAGRAM.md`; depth matrix in `docs/SPINE_DEPTH_MATRIX.md`.
