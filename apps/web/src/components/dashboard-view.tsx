@@ -99,7 +99,10 @@ export function DashboardView({ activeCtx, projection, readiness }: DashboardVie
               {viewMode === "personal" ? "My Overview" : viewMode === "work" ? "Work Dashboard" : "Accounts & Projects"}
             </h1>
             <p className="text-xs text-muted-foreground mt-0.5">
-              {activeCtx.replace("CTX_", "")} · {orgType} Org · {readinessScore}% data coverage
+              {(() => {
+                const map: Record<string, string> = { CTX_CS: "Customer Success", CTX_SALES: "Sales", CTX_REVOPS: "Revenue Ops", CTX_FINANCE: "Finance" };
+                return map[activeCtx] || activeCtx.replace("CTX_", "");
+              })()} · {orgType.charAt(0).toUpperCase() + orgType.slice(1).toLowerCase()} Org · {readinessScore}% data coverage
             </p>
           </div>
           <div className="flex bg-secondary rounded-lg p-0.5">

@@ -34,6 +34,21 @@ interface IntelligenceOverlayProps {
   activeCtx: CTXEnum;
 }
 
+const formatCtx = (ctx: string) => {
+  const map: Record<string, string> = {
+    CTX_PERSONAL: "Personal",
+    CTX_CS: "Customer Success",
+    CTX_SALES: "Sales",
+    CTX_REVOPS: "Revenue Ops",
+    CTX_MARKETING: "Marketing",
+    CTX_FINANCE: "Finance",
+    CTX_PRODUCT: "Product",
+    CTX_ENG: "Engineering",
+    CTX_HR: "Human Resources",
+  };
+  return map[ctx] || ctx.replace("CTX_", "");
+};
+
 const L2_COMPONENTS: { id: L2Component; label: string; icon: any }[] = [
   { id: "SpineUI", label: "Truth", icon: Network },
   { id: "ContextUI", label: "Context", icon: Target },
@@ -85,7 +100,7 @@ export function IntelligenceOverlay({ isOpen, onClose, activeCtx }: Intelligence
                   <h2 className="text-lg font-bold flex items-center gap-2">
                     Intelligence Engine
                     <span className="text-xs font-normal px-2 py-0.5 rounded-full bg-primary/10 text-primary">
-                      {activeCtx}
+                      {formatCtx(activeCtx)}
                     </span>
                   </h2>
                   <p className="text-xs text-muted-foreground tracking-tight">"Intelligence is not a dashboard. It's a loop." • ⌘J to close</p>
@@ -159,7 +174,7 @@ export function IntelligenceOverlay({ isOpen, onClose, activeCtx }: Intelligence
 
 function ThinkView({ activeCtx }: { activeCtx: string }) {
   const [messages, setMessages] = useState<any[]>([
-    { role: "assistant", content: `I'm analyzing the current ${activeCtx} context. How can I help you close the loop today?` }
+    { role: "assistant", content: `I'm analyzing the current ${formatCtx(activeCtx)} context. How can I help you close the loop today?` }
   ]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -365,7 +380,7 @@ function SpineView({ activeCtx }: { activeCtx: string }) {
         <div className="p-4 rounded-xl border bg-card">
           <h3 className="font-medium mb-2 flex items-center gap-2">
             <Network className="w-4 h-4" />
-            Active Spine Nodes ({activeCtx})
+            Active Spine Nodes ({formatCtx(activeCtx)})
           </h3>
           <div className="space-y-2">
             {entities.length === 0 ? (
