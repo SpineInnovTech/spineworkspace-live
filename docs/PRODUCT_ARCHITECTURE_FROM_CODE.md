@@ -73,7 +73,7 @@ LOAD → NORMALIZE → STORE → THINK → REVIEW & APPROVE (GOVERN) → ACT →
 | S7 | Split Router | Generate write plan (Unified Intelligence Layer / Context / Audit targets) |
 | S8 | Writers | Execute write plan, enqueue async analysis |
 
-**Normalizer** (`services/normalizer/src/index.ts`) implements equivalent stages: `analyze` → `classify` → `filter` → `refine` → `extract` → `validate` → `sanity` → sectorize. Filter stage applies **Adaptive Spine**: drops entities whose `entity_type` is not in the tenant’s Spine config.
+**Normalizer** (`services/normalizer/src/index.ts`) implements equivalent stages: `analyze` → `classify` → `filter` → `refine` → `extract` → `validate` → `sanity` → sectorize. Filter stage applies **Adaptive UIL** (tenant spine config): drops entities whose `entity_type` is not in the tenant’s allowed set.
 
 **Rule (context.json):** Every data object must pass through all 8 stages. No bypass.
 
@@ -305,7 +305,7 @@ Pipeline and connector-sync use Cloudflare Queues; failures go to DLQ after boun
 
 **MCP:** server_url (e.g. n8n MCP). Flow: AI Chat → MCP discovers tools → Connector reads (RBAC-gated) → AI proposes write → Govern approval → Connector executes → Pipeline normalizes. Tools include: query_context, create_task, trigger_workflow, analyze_with_python.
 
-**Python intelligence:** FastAPI service for Spine-shaped analysis; used by pipeline and MCP only. Placement: after pipeline sectorize (stage 8); Normalizer/BFF call POST /analyze. Payload shape: signal_id, spine_id, workspace_id, domain_schema, hydration_bucket, entity_snapshot, recent_context, recent_knowledge. Response: recommended_action, confidence, reasoning, requires_approval, auto_execute. Rule: Spine remains SSOT; Python receives only Spine-derived or aggregated data; all execution behind Govern/HITL/Act. Code: `apps/dev-portal/python-intelligence/`. Env: PYTHON_INTELLIGENCE_URL, ENABLE_PYTHON_ANALYSIS.
+**Python intelligence:** FastAPI service for Unified Intelligence Layer–shaped (spine-shaped) analysis; used by pipeline and MCP only. Placement: after pipeline sectorize (stage 8); Normalizer/BFF call POST /analyze. Payload shape: signal_id, spine_id, workspace_id, domain_schema, hydration_bucket, entity_snapshot, recent_context, recent_knowledge. Response: recommended_action, confidence, reasoning, requires_approval, auto_execute. Rule: Unified Intelligence Layer remains SSOT; Python receives only UIL-derived or aggregated data; all execution behind Govern/HITL/Act. Code: `apps/dev-portal/python-intelligence/`. Env: PYTHON_INTELLIGENCE_URL, ENABLE_PYTHON_ANALYSIS.
 
 ---
 
@@ -315,7 +315,7 @@ Grounding assets so AI answers from source of truth only: `public/llm.txt`, `pub
 
 ---
 
-This document is the **product architecture as implemented in code**. For deeper pipeline/queue/Spine design, see `docs/SPINE_AS_FOUNDATION_ARCHITECTURE.md` and `docs/EVENT_DRIVEN_QUEUE_CHECKLIST.md`. For deployment and secrets, see `docs/GETTING_STARTED.md` and Cloudflare (Pages env, Wrangler secrets).
+This document is the **product architecture as implemented in code**. For deeper pipeline/queue/Unified Intelligence Layer design, see `docs/SPINE_AS_FOUNDATION_ARCHITECTURE.md` and `docs/EVENT_DRIVEN_QUEUE_CHECKLIST.md`. For deployment and secrets, see `docs/GETTING_STARTED.md` and Cloudflare (Pages env, Wrangler secrets).
 
 ---
 
@@ -329,7 +329,7 @@ The following sections are **code-level** detail: envelope shapes, key types, se
 
 **Init:** `initApiClient({ getAccessToken, getTenantId, getViewContext })` — called from App after auth/workspace. Every request sends `Authorization: Bearer <token>`, `x-tenant-id`, `x-view-context` (from `_viewContextRef` / `getViewContextValue()`). Optional: `x-idempotency-key`, `x-approval-token` for writes/actions. Base URL: `VITE_API_BASE_URL`; stream: `VITE_STREAM_URL` or derived from API base.
 
-**Workspace API** (`api-client.ts`): `workspace.initialize(params)` → POST `/api/v1/workspace/initialize` (L0→L3; persists tenant Spine config). `workspace.initializeSpine(params)` → POST `/api/v1/workspace/initialize-spine`. `workspace.getTenantConfig()` → GET `/api/v1/workspace/tenant-config` (returns tenant_id, domains, active_ctx, schema_version, depth_matrix_snapshot, connected_connectors). `workspace.dashboard(domain)`, `workspace.space(spaceType)`, `workspace.view(viewId)`, `workspace.navigation()`. `workspace.getAIContextUrls()` → discovery + grounding URLs. `workspace.pythonAnalyze(payload)` → POST `/api/v1/workspace/python/analyze` (Spine-shaped payload → recommended_action, confidence, reasoning, requires_approval, auto_execute).
+**Workspace API** (`api-client.ts`): `workspace.initialize(params)` → POST `/api/v1/workspace/initialize` (L0→L3; persists tenant UIL/spine config). `workspace.initializeSpine(params)` → POST `/api/v1/workspace/initialize-spine`. `workspace.getTenantConfig()` → GET `/api/v1/workspace/tenant-config` (returns tenant_id, domains, active_ctx, schema_version, depth_matrix_snapshot, connected_connectors). `workspace.dashboard(domain)`, `workspace.space(spaceType)`, `workspace.view(viewId)`, `workspace.navigation()`. `workspace.getAIContextUrls()` → discovery + grounding URLs. `workspace.pythonAnalyze(payload)` → POST `/api/v1/workspace/python/analyze` (UIL/spine-shaped payload → recommended_action, confidence, reasoning, requires_approval, auto_execute).
 
 **Pipeline API:** `pipeline.entities(params)`, `pipeline.entity(entityId)`, `pipeline.status()`, `pipeline.schema(entityType)`, `pipeline.completeness(entityId)`.
 
@@ -345,9 +345,9 @@ The following sections are **code-level** detail: envelope shapes, key types, se
 
 ---
 
-## 18. Frontend: Spine client & stream (from code)
+## 18. Frontend: Unified Intelligence Layer client & stream (from code)
 
-**Spine client** (`spine-client.tsx`): L1 reads data via `useSpine()` / projection hooks. Flow: L1 → useSpineProjection() → Spine API (or Supabase edge function) → SSOT. Exposes readiness types: `ReadinessState` (off | adding | seeded | live), `ReadinessBucket`, `DepartmentReadiness`. Provenance: `sourceToolId`, `sourceToolName`, `rawId`, `syncedAt`, `confidence`.
+**UIL client** (`spine-client.tsx`): L1 reads data via `useSpine()` / projection hooks. Flow: L1 → useSpineProjection() → Unified Intelligence Layer API (or Supabase edge function) → SSOT. Exposes readiness types: `ReadinessState` (off | adding | seeded | live), `ReadinessBucket`, `DepartmentReadiness`. Provenance: `sourceToolId`, `sourceToolName`, `rawId`, `syncedAt`, `confidence`.
 
 **Stream client** (`stream-client.ts`): Real-time via BFF. `SignalStream(tenantId, userId, channels, getToken)` — WebSocket to `/stream/ws/signals` (or `/ws/signals` if base already contains `/stream`). Query params: tenantId, userId, channels, token. Message types: signal, presence, update, notification, cursor, typing, analytics. `createSignalStream()` helper for subscribe/unsubscribe. Status: connecting | connected | disconnected | error.
 
@@ -375,7 +375,7 @@ The following sections are **code-level** detail: envelope shapes, key types, se
 
 **Stages array:** `['analyze','classify','filter','refine','extract','validate','sanity','sectorize']`.
 
-**DOMAIN_TO_ENTITY_TYPES (Adaptive Spine):** SALES (account, contact, deal, opportunity, activity, campaign), REVOPS (+ pipeline_stage, forecast, quota), CUSTOMER_SUCCESS/CSM (account, contact, ticket, engagement, contract, risk_register, success_plan, stakeholder_outcome, task), FINANCE (invoice, subscription, payment, customer), BIZOPS, PRODUCT_ENGINEERING (sprint, deployment, incident, project), SERVICE (ticket, contact, account). TENANT_DOMAIN_TO_KEY: CSM→CUSTOMER_SUCCESS, ENGINEERING→PRODUCT_ENGINEERING, SUPPORT→SERVICE, PROJECTS→BIZOPS.
+**DOMAIN_TO_ENTITY_TYPES (Adaptive UIL / spine config):** SALES (account, contact, deal, opportunity, activity, campaign), REVOPS (+ pipeline_stage, forecast, quota), CUSTOMER_SUCCESS/CSM (account, contact, ticket, engagement, contract, risk_register, success_plan, stakeholder_outcome, task), FINANCE (invoice, subscription, payment, customer), BIZOPS, PRODUCT_ENGINEERING (sprint, deployment, incident, project), SERVICE (ticket, contact, account). TENANT_DOMAIN_TO_KEY: CSM→CUSTOMER_SUCCESS, ENGINEERING→PRODUCT_ENGINEERING, SUPPORT→SERVICE, PROJECTS→BIZOPS.
 
 **getTenantAllowedEntityTypes(env, tenantId):** GET `tenant_spine_config?tenant_id=eq.<id>&select=domains` → expand domains via DOMAIN_TO_ENTITY_TYPES → return Set of allowed entity_type. Filter stage drops message if entity_type not in set.
 
@@ -391,17 +391,17 @@ The following sections are **code-level** detail: envelope shapes, key types, se
 
 **PipelineContext env:** NORMALIZER_URL, STORE_URL, DATABASE_URL?, FILES? (R2), THINK_QUEUE?, DB? (D1), COGNITIVE_EVENTS_URL?, SUPABASE_URL?, SUPABASE_SERVICE_ROLE_KEY?. getTenantAllowedDomainKeys(env, tenantId) from tenant_spine_config.domains (same pattern as Normalizer).
 
-**CANONICAL_FIELDS (pipeline-stages.ts):** Per-domain maps of source field names → Spine column names. Domains: crm, engineering, support, csm, marketing (and others). Example: crm firstname/firstName→first_name, dealname→deal_name, amount/value→amount.
+**CANONICAL_FIELDS (pipeline-stages.ts):** Per-domain maps of source field names → Unified Intelligence Layer (spine) column names. Domains: crm, engineering, support, csm, marketing (and others). Example: crm firstname/firstName→first_name, dealname→deal_name, amount/value→amount.
 
 **DOMAIN_MAP (source → domain):** hubspot/salesforce/pipedrive→crm, slack/discord/teams→communication, github/gitlab/linear/jira/asana→engineering, stripe/chargebee/paddle→billing, zendesk/intercom/freshdesk→support, notion/google/confluence→productivity, mixpanel/amplitude/segment→analytics, mailchimp/sendgrid→marketing.
 
-**PipelineEnvelope:** raw, fingerprint (SHA-256), meta (source, tenant_id, request_id, received_at, data_kind, domain, sensitivity, pii_fields, entity_type, is_duplicate, validation_errors, validation_warnings), canonical, write_plan (spine, context_store, audit, targets), children. data_kind: entity | activity | event | file | unknown.
+**PipelineEnvelope:** raw, fingerprint (SHA-256), meta (source, tenant_id, request_id, received_at, data_kind, domain, sensitivity, pii_fields, entity_type, is_duplicate, validation_errors, validation_warnings), canonical, write_plan (UIL/spine, context_store, audit, targets), children. data_kind: entity | activity | event | file | unknown.
 
 **PIPELINE_ERROR_CODES:** PIPE_S1_001 … PIPE_S8_002 per stage (fingerprint, classifier, dedup, tenant, split, mapping, required, type, routing, write, queue).
 
 ---
 
-## 22. Spine-v2 & BFF deep (from code)
+## 22. Spine-v2 (Unified Intelligence Layer backend) & BFF deep (from code)
 
 **Spine-v2 write:** POST `/api/write`. Body: tenant_id, entities[] (entity_type, name, source, source_id, data), trace_id. Upsert into `entities` with onConflict `tenant_id, source, source_id`. Optional: recordFieldObservations → RPC `record_spine_field_observation` (adaptive spine registry). getSupabase(env, tenantId) with x-tenant-id header.
 
@@ -413,7 +413,7 @@ The following sections are **code-level** detail: envelope shapes, key types, se
 
 **Think (index.ts):** GET `/v1/signals`, GET `/v1/situations`, POST `/v1/think/analyze`. GET `/v1/accelerator/health-score`, `/v1/accelerator/churn-prediction`, `/v1/accelerator/revenue-forecast`, `/v1/accelerator/pipeline-velocity`, `/v1/accelerator/nps-analysis`, `/v1/accelerator/data-quality`, `/v1/accelerator/registry`. POST `/v1/decide`.
 
-**Cognitive-brain (cognitive-brain.ts):** POST `/v1/brainstorm`. POST `/v1/cognitive/context-to-truth` (Flow C context-to-truth). GET `/v1/cognitive/context-to-truth/:sessionId`. GET `/v1/twin/proactive`, GET `/v1/twin/memories`, POST `/v1/twin/act`. GET `/v1/insights`, `/v1/insights/daily`, `/v1/insights/workflow-ideas`. GET `/v1/status`. Flow C: session ingestion writes to Knowledge only; never to Spine. DLQ consumer for failed cognitive messages.
+**Cognitive-brain (cognitive-brain.ts):** POST `/v1/brainstorm`. POST `/v1/cognitive/context-to-truth` (Flow C context-to-truth). GET `/v1/cognitive/context-to-truth/:sessionId`. GET `/v1/twin/proactive`, GET `/v1/twin/memories`, POST `/v1/twin/act`. GET `/v1/insights`, `/v1/insights/daily`, `/v1/insights/workflow-ideas`. GET `/v1/status`. Flow C: session ingestion writes to Knowledge only; never to Unified Intelligence Layer. DLQ consumer for failed cognitive messages.
 
 **Gateway rewrites to Intelligence:** /api/v1/intelligence/signals→/v1/signals, /api/v1/intelligence/situations→/v1/situations, /api/v1/cognitive/think/analyze→/v1/think/analyze, /api/v1/cognitive/act/execute→/act/execute, /api/v1/cognitive/govern/policies→/v1/policies, /api/v1/cognitive/twin→/v1/twin, /api/v1/cognitive/insights→/v1/insights. Agents: /api/v1/agents/colony/*→/colony/*, /api/v1/agents/(research|analyst|writer|planner|executor)→/agent/:role.
 
@@ -435,7 +435,7 @@ The following sections are **code-level** detail: envelope shapes, key types, se
 
 **Think → Govern → Act:** Frontend calls cognitive.think (stream), then HITL queue (get list, approve/deny with action_id, decision, reason), then cognitive.act(actionId, approvalToken). BFF: getApprovalQueue, handleApproval; on approve can enqueue to ACT_QUEUE. Intelligence Worker: think/analyze, govern/policies, act/execute. Evidence and audit: BFF cognitive/evidence, cognitive/audit.
 
-**Entity 360:** Built from Spine + Knowledge + Signals (Flow A + B only). Normalizer sectorize can refresh Entity360 and write cache (D1); Python Intelligence receives Spine-shaped payload (signal_id, spine_id, workspace_id, domain_schema, hydration_bucket, entity_snapshot, recent_context, recent_knowledge) and returns recommended_action, confidence, reasoning, requires_approval, auto_execute.
+**Entity 360:** Built from Unified Intelligence Layer + Knowledge + Signals (Flow A + B only). Normalizer sectorize can refresh Entity360 and write cache (D1); Python Intelligence receives UIL-shaped (spine-shaped) payload (signal_id, spine_id, workspace_id, domain_schema, hydration_bucket, entity_snapshot, recent_context, recent_knowledge) and returns recommended_action, confidence, reasoning, requires_approval, auto_execute.
 
 ---
 
@@ -465,7 +465,7 @@ The following sections are **code-level** detail: envelope shapes, key types, se
 | **Bound** | Deployed as own Worker; Gateway has binding and forwards | gateway, connector, pipeline, intelligence, knowledge, workflow (BFF), l2, webhook-ingress |
 | **Component** | Code in services/ but **bundled into** a consolidated Worker; not deployed standalone | normalizer, spine-v2 → **pipeline**; loader, mcp-connector, store → **connector**; think, act, govern, agents → **intelligence**; connector-sync → connector |
 
-**Consolidation:** **Connector** Worker = Loader + MCP Connector + Store. **Pipeline** Worker = Normalizer + spine-v2. **Intelligence** Worker = Think + Act + Govern + Agents. Only spine-v2 holds Spine write credentials; Normalizer calls spine-v2 via binding.
+**Consolidation:** **Connector** Worker = Loader + MCP Connector + Store. **Pipeline** Worker = Normalizer + spine-v2. **Intelligence** Worker = Think + Act + Govern + Agents. Only spine-v2 holds Unified Intelligence Layer write credentials; Normalizer calls spine-v2 via binding.
 
 **Webhook-ingress:** Separate Worker for real-time webhooks (HubSpot, Salesforce, Stripe, GitHub): receive → verify → enqueue to pipeline and/or broadcast. If not deployed, Gateway falls back to CONNECTOR for /webhooks.
 
@@ -477,13 +477,13 @@ Referenced in spine-v2, normalizer, workflow, and sql-migrations. RLS and tenant
 
 | Table / concept | Purpose |
 |-----------------|---------|
-| **entities** | Spine SSOT; upsert by tenant_id, source, source_id; entity_type, name, data, last_synced_at, updated_at |
-| **tenant_spine_config** | Adaptive Spine; tenant_id, domains[]; used by Normalizer and Loader to resolve allowed entity types |
+| **entities** | Unified Intelligence Layer (SSOT); upsert by tenant_id, source, source_id; entity_type, name, data, last_synced_at, updated_at |
+| **tenant_spine_config** | Adaptive UIL config; tenant_id, domains[]; used by Normalizer and Loader to resolve allowed entity types |
 | **audit_log** | Operations store; spine-v2 writes on write; used for audit trail |
 | **signals** | Signals store; tenant_id, severity, status (e.g. active) |
 | **actions** | Actions (e.g. pending_approval); tenant_id, status |
 | **connectors** | Connector status per tenant; tool_name, status, entity_count, last_sync_at |
-| **spine_schema_registry** / **record_spine_field_observation** | Adaptive Spine field registry; record per tenant, entity_type, field_key, data_type, sample |
+| **spine_schema_registry** / **record_spine_field_observation** | Adaptive UIL field registry; record per tenant, entity_type, field_key, data_type, sample |
 | **decision_memory** | Decision memory (think/learn); migrations 040 |
 | **profiles** / auth | Supabase Auth + profiles (e.g. user_metadata.tenant_id, onboarding_complete) |
 
@@ -525,7 +525,7 @@ Apps and services depend on these via pnpm workspace. New shared types → packa
 | **docs/API_ROUTES.md** | Route table derived from gateway ROUTES |
 | **docs/GETTING_STARTED.md** | Install, dev, build, deploy |
 | **docs/ARCHITECTURE.md** | High-level structure and layers |
-| **docs/SPINE_AS_FOUNDATION_ARCHITECTURE.md** | Spine flow, 12 domains, flows, cognitive loop, depth matrix |
+| **docs/SPINE_AS_FOUNDATION_ARCHITECTURE.md** | Unified Intelligence Layer flow, 12 domains, flows, cognitive loop, depth matrix |
 | **docs/EVENT_DRIVEN_QUEUE_CHECKLIST.md** | Queues, DLQ, retries, logging, IntegrateWise mapping |
 | **docs/ENGINEERING_COPILOT.md** | Invariants, next-phase priorities, nav checklist |
 | **docs/DESIGN_SOURCES_INTEGRATION.md** | Per-domain status, nav checklist |
@@ -610,7 +610,7 @@ Normalizer also uses D1 for **entity360_cache** (spine_id, workspace_id, payload
 
 ## 35. Intelligence accelerators (from code)
 
-**Think service** (`services/think/src/index.ts`) exposes these accelerator endpoints (GET). They are **intelligence endpoints** over Spine/context data, not direct connector API calls. Ingestion-time accelerators live in `packages/connectors/src/accelerators/`.
+**Think service** (`services/think/src/index.ts`) exposes these accelerator endpoints (GET). They are **intelligence endpoints** over Unified Intelligence Layer/context data, not direct connector API calls. Ingestion-time accelerators live in `packages/connectors/src/accelerators/`.
 
 | Endpoint | Name (registry) |
 |----------|------------------|
@@ -636,19 +636,19 @@ Gateway: `/api/v1/intelligence/accelerator/*` → Intelligence Worker `/v1/accel
 
 Consolidated from HARDENING_AND_WIRING.md, WIRING_CHECK_SUMMARY.md, DATA_FLOW_LOADER_NORMALIZER_SPINE_AND_CONTEXT.md, EVENT_DRIVEN_QUEUE_CHECKLIST.md, SPINE_AS_FOUNDATION_ARCHITECTURE.md, and in-code TODOs. Use this section to prioritize what to wire next.
 
-### 37.1 Tenant / Spine hardening (⏳)
+### 37.1 Tenant / Unified Intelligence Layer hardening (⏳)
 
 | Item | Where | Notes |
 |------|-------|--------|
 | **THINK → proposals: tenant config check** | Think (INTELLIGENCE) | Validate entity_type/domain against tenant_spine_config when generating action_proposals. Doc: HARDENING_AND_WIRING §1 step 10. |
-| **Entity 360 tenant filtering** | BFF `buildAccount360View` (workflow/views.ts) | Restrict which entity types/domains are fetched using tenant Spine config. Currently uses tenant_id but does not filter by allowed entity types. WIRING_CHECK_SUMMARY §5. |
-| **Context (Flow B/C) ingestion by tenant** | Knowledge / ingestion paths | Scope doc/email/AI ingestion by tenant Spine config; only link to entities that exist for tenant. SPINE_AS_FOUNDATION §12. |
+| **Entity 360 tenant filtering** | BFF `buildAccount360View` (workflow/views.ts) | Restrict which entity types/domains are fetched using tenant UIL (spine) config. Currently uses tenant_id but does not filter by allowed entity types. WIRING_CHECK_SUMMARY §5. |
+| **Context (Flow B/C) ingestion by tenant** | Knowledge / ingestion paths | Scope doc/email/AI ingestion by tenant UIL config; only link to entities that exist for tenant. SPINE_AS_FOUNDATION §12. |
 
 ### 37.2 Pipeline / Normalizer (⏳)
 
 | Item | Where | Notes |
 |------|-------|--------|
-| **Normalizer queue path → Knowledge** | Normalizer sectorize() | Queue path writes only to Spine; does not call Knowledge or runNormalizerAccelerator. Context linking to Context UI only when normalize() HTTP path is used. Wire: sectorize() optionally call Knowledge ingest or enqueue to KNOWLEDGE_QUEUE (entity_type, entity_id, content). DATA_FLOW_LOADER_NORMALIZER_SPINE_AND_CONTEXT. |
+| **Normalizer queue path → Knowledge** | Normalizer sectorize() | Queue path writes only to Unified Intelligence Layer; does not call Knowledge or runNormalizerAccelerator. Context linking to Context UI only when normalize() HTTP path is used. Wire: sectorize() optionally call Knowledge ingest or enqueue to KNOWLEDGE_QUEUE (entity_type, entity_id, content). DATA_FLOW_LOADER_NORMALIZER_SPINE_AND_CONTEXT. |
 | **Extract stage: embeddings → Knowledge** | Normalizer processStage('extract') | TODO in code: generate embeddings and send to knowledge queue. |
 | **Sanity stage: AI anomaly check** | Normalizer processStage('sanity') | TODO in code: call OpenRouter for AI-powered anomaly check on high-value entities. |
 
@@ -661,16 +661,16 @@ Consolidated from HARDENING_AND_WIRING.md, WIRING_CHECK_SUMMARY.md, DATA_FLOW_LO
 | **Per-tool polling logic** | Loader / connector-sync | TODO: implement per-tool polling (cron currently placeholder). |
 | **OAuth: authorize + token exchange** | Tenants | Implemented in tenants (AUTH_URLS, TOKEN_ENDPOINTS, callback stores in Supabase `connectors`). Catalog and authReady wired. |
 
-### 37.4 Data flow into Spine: webhooks and sync (not only webhooks)
+### 37.4 Data flow into Unified Intelligence Layer: webhooks and sync (not only webhooks)
 
-Data gets into the Spine in **two ways** — **webhooks** (push from provider) and **sync** (pull by us). As soon as a user connects a connector, **at least basic details should be hydrated** via an initial sync; ongoing updates can then come from webhooks (when supported) or scheduled sync.
+Data gets into the Unified Intelligence Layer in **two ways** — **webhooks** (push from provider) and **sync** (pull by us). As soon as a user connects a connector, **at least basic details should be hydrated** via an initial sync; ongoing updates can then come from webhooks (when supported) or scheduled sync.
 
 | Path | When | How |
 |------|------|-----|
 | **On connect — initial hydration** | **Right after OAuth callback** | **Intended:** Trigger an initial sync (e.g. **creamy** phase: profile, workspace name, first page of key entities) so the UI shows basic details without waiting for webhooks or cron. **Current gap:** OAuth callback only stores tokens and sets `sync_enabled: true`; it does **not** call the Loader sync endpoint. Manual sync is 501 from Gateway. **To wire:** After tenants callback upsert, either (1) tenants or BFF calls Loader/CONNECTOR `POST .../sync/:provider` with `phase: 'creamy'`, or (2) frontend on `connected=${provider}` calls an API that triggers initial sync, or (3) connector-sync cron picks up new connectors and runs creamy for them. |
-| **Connector → Spine (webhooks)** | When provider pushes | Provider → `/webhooks/:provider` → webhook-ingress → queue → Loader → pipeline → Normalizer → Spine. Optional broadcast to BFF → SignalStream so UI gets a signal. |
-| **Connector → Spine (sync)** | On-demand or scheduled | Loader `POST .../sync/:provider` with phase (creamy/needed/delta); Loader fetches from provider, runs 8-stage pipeline, entities → pipeline queue → Normalizer → Spine. Today Gateway returns 501 for this route; sync is only invoked internally (e.g. cron) where wired. |
-| **Spine → UI (table changes)** | — | **TODO:** Supabase Realtime not wired to stream. BFF `GET /stream/events` only sends `connected`. |
+| **Connector → UIL (webhooks)** | When provider pushes | Provider → `/webhooks/:provider` → webhook-ingress → queue → Loader → pipeline → Normalizer → Unified Intelligence Layer (spine). Optional broadcast to BFF → SignalStream so UI gets a signal. |
+| **Connector → UIL (sync)** | On-demand or scheduled | Loader `POST .../sync/:provider` with phase (creamy/needed/delta); Loader fetches from provider, runs 8-stage pipeline, entities → pipeline queue → Normalizer → spine. Today Gateway returns 501 for this route; sync is only invoked internally (e.g. cron) where wired. |
+| **UIL → UI (table changes)** | — | **TODO:** Supabase Realtime not wired to stream. BFF `GET /stream/events` only sends `connected`. |
 | **Signals / HITL to UI** | When events are broadcast | WebSocket `/ws/signals`, SSE `/sse/signals`; webhook-ingress can broadcast `connector.update`. |
 | **Analytics stream** | ~5s poll | BFF `GET /analytics/stream` polls D1 every 5s. |
 
@@ -703,7 +703,7 @@ Data gets into the Spine in **two ways** — **webhooks** (push from provider) a
 |------|-------|--------|
 | **12 × 11 coverage** | All 12 departments × 11 industries | **Departments:** Complete end-to-end for Sales, Marketing, RevOps, Customer Success, Support, Engineering, Product, Finance, Legal, HR, Supply Chain, Service Ops (nav, real module, connectors/pipeline, THINK→GOVERN→HITL→ACT + audit). **Industries:** Schema extensions per industry (entities, compliance, Loader/Normalizer mapping) so department views can show industry-specific data. Track in DESIGN_SOURCES_INTEGRATION / DEPARTMENTS_INDUSTRIES_SPINE_MODEL. |
 | **Per-department checklist** | workspace-config, modules.ts, DOMAIN_CONTENT_MAP | For each of the 12: (1) nav exposes department, (2) role-domain modules.ts ≥1 real module with loader, (3) content router → real view, (4) pipeline/connectors for department entity types, (5) approval queue + audit view. |
-| **Per-industry checklist** | Spine schema, migrations, CANONICAL_FIELDS | For each of the 11: industry-specific entities/fields in Spine, migrations, Loader CANONICAL_FIELDS and Normalizer entity types; tenant can select industry at onboarding so schema is composed. |
+| **Per-industry checklist** | UIL schema, migrations, CANONICAL_FIELDS | For each of the 11: industry-specific entities/fields in Unified Intelligence Layer, migrations, Loader CANONICAL_FIELDS and Normalizer entity types; tenant can select industry at onboarding so schema is composed. |
 | **Stripe price IDs** | apps/web product-catalog | Replace placeholder price IDs when Stripe is connected (price_*_placeholder). |
 | **Governance UI** | Approval queues, audit view | Pending/Approved/Rejected; role/domain routing; audit log view (who, what, when, evidence). |
 | **Onboarding → Work** | L0 → first Work view | Who/Why + domain → initial domain, recommended connectors, first Work modules; Getting Started → hydrated Work view. |
@@ -712,7 +712,7 @@ Data gets into the Spine in **two ways** — **webhooks** (push from provider) a
 
 - **Hardening and wiring:** `docs/HARDENING_AND_WIRING.md`
 - **Wiring check:** `docs/WIRING_CHECK_SUMMARY.md`
-- **Data flow (Loader/Normalizer/Spine/Context):** `docs/DATA_FLOW_LOADER_NORMALIZER_SPINE_AND_CONTEXT.md`
+- **Data flow (Loader/Normalizer/UIL/Context):** `docs/DATA_FLOW_LOADER_NORMALIZER_SPINE_AND_CONTEXT.md`
 - **Queue/DLQ checklist:** `docs/EVENT_DRIVEN_QUEUE_CHECKLIST.md`
 - **Next-phase priorities:** AGENTS.md, `docs/ENGINEERING_COPILOT.md` (when present)
 
