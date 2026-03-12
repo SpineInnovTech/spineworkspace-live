@@ -21,11 +21,31 @@ export function LoginPage({ onLogin, onSignUp, onForgotPassword, onSocialLogin, 
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [forgotMessage, setForgotMessage] = useState(false);
+  const [validationError, setValidationError] = useState("");
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    setValidationError("");
+
+    if (!email.trim()) {
+      setValidationError("Email is required.");
+      return;
+    }
+    
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      setValidationError("Please enter a valid email address.");
+      return;
+    }
+
+    if (!password.trim()) {
+      setValidationError("Password is required.");
+      return;
+    }
+
     onLogin(email, password);
   };
+
 
   return (
     <div className="dark min-h-screen flex bg-background">
@@ -161,9 +181,9 @@ export function LoginPage({ onLogin, onSignUp, onForgotPassword, onSocialLogin, 
             )}
 
             {/* Error */}
-            {error && (
+            {(validationError || error) && (
               <div className="bg-red-50 border border-red-200 rounded-lg px-3 py-2 text-xs text-red-700">
-                {error}
+                {validationError || error}
               </div>
             )}
 

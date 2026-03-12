@@ -50,6 +50,18 @@ export function SignUpPage({ onSignUp, onGoToLogin, onSocialSignUp, onGoogleSign
       setValidationError("Please enter your full name.");
       return;
     }
+
+    if (!email.trim()) {
+      setValidationError("Email is required.");
+      return;
+    }
+    
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      setValidationError("Please enter a valid work email address.");
+      return;
+    }
+
     if (password.length < 8) {
       setValidationError("Password must be at least 8 characters.");
       return;

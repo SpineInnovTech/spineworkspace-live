@@ -13,6 +13,7 @@ import { Input } from "../ui/input";
 import type { 
   CTXEnum, DepartmentId, IndustryId, UserType, CompanySize 
 } from "../spine/types";
+import { LogoWithText } from "../logo";
 
 // ── Onboarding data shape ────────────────────────────────────────────────────
 
@@ -30,6 +31,8 @@ export interface OnboardingData {
 
 interface OnboardingFlowProps {
   onComplete: (data: OnboardingData) => void;
+  /** Called when advancing to the next step with partial data collected so far (for progressive spine hydration). */
+  onStepComplete?: (stepIndex: number, partial: Partial<OnboardingData>) => void;
 }
 
 // ── Step definitions ─────────────────────────────────────────────────────────
@@ -128,7 +131,7 @@ const OUTCOMES = [
 
 // ── Component ────────────────────────────────────────────────────────────────
 
-export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
+export function OnboardingFlow({ onComplete, onStepComplete }: OnboardingFlowProps) {
   const [step, setStep] = useState(0);
 
   // Step 0: Usage Type
@@ -173,8 +176,33 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
     );
   };
 
+  const buildPartial = useCallback((upToStep: number): Partial<OnboardingData> => {
+    const primaryDept = DEPARTMENTS.find(d => d.id === selectedDepts[0]);
+    const activeCtx: CTXEnum = primaryDept?.ctx ?? "CTX_BIZOPS";
+    const base = {
+      userType: (userType as UserType) || "work",
+      industry: (industry as IndustryId) || "SAAS_TECH",
+      departments: selectedDepts.length > 0 ? selectedDepts : ["SALES", "CUSTOMER_SUCCESS"],
+      activeCtx,
+      companySize: (companySize as CompanySize) || "startup",
+      connectedApps,
+      desiredOutcome: desiredOutcome || "pipeline-visibility",
+      workspaceName: workspaceName.trim() || "Workspace",
+      userName: `${firstName} ${lastName}`.trim() || "User",
+    };
+    if (upToStep < 0) return {};
+    if (upToStep === 0) return { userType: base.userType, userName: base.userName };
+    if (upToStep === 1) return { userType: base.userType, industry: base.industry, userName: base.userName };
+    if (upToStep === 2) return { userType: base.userType, industry: base.industry, departments: base.departments, activeCtx: base.activeCtx, userName: base.userName };
+    if (upToStep === 3) return { ...base, companySize: base.companySize };
+    if (upToStep === 4) return { ...base, connectedApps: base.connectedApps };
+    if (upToStep === 5) return { ...base, desiredOutcome: base.desiredOutcome };
+    return base;
+  }, [userType, industry, selectedDepts, companySize, connectedApps, desiredOutcome, workspaceName, firstName, lastName]);
+
   const handleNext = () => {
     if (step < STEPS.length - 1) {
+      onStepComplete?.(step, buildPartial(step));
       setStep(step + 1);
       window.scrollTo(0, 0);
     } else {
@@ -203,8 +231,12 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
   // ── Render ──
 
   return (
-    <div className="dark min-h-screen bg-background flex items-center justify-center py-12 px-4 font-sans text-muted-foreground">
-      <div className="w-full max-w-[680px] bg-card rounded-3xl border border-border shadow-2xl overflow-hidden">
+    <div className="dark min-h-screen bg-background flex flex-col items-center justify-center py-12 px-4 font-sans text-muted-foreground relative">
+      <div className="absolute top-6 left-6 md:top-8 md:left-8">
+        <LogoWithText inverted={true} />
+      </div>
+      
+      <div className="w-full max-w-[680px] bg-card rounded-3xl border border-border shadow-2xl overflow-hidden mt-8 relative z-10">
 
         {/* Header — step indicators */}
         <div className="px-8 pt-8 pb-4 border-b border-border">
