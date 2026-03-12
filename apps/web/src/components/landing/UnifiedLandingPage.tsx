@@ -8,7 +8,8 @@
  */
 
 import React from "react";
-import { ArrowRight, CheckCircle2, Zap, Shield, BarChart3 } from "lucide-react";
+import { motion } from "motion/react";
+import { ArrowRight, CheckCircle2, Zap, Shield, BarChart3, Layers } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ShowcaseAnimation } from "./ShowcaseAnimation";
