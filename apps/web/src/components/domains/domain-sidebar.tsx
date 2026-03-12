@@ -53,7 +53,7 @@ export function DomainSidebar({
 
   return (
     <div
-      className={`flex flex-col bg-[#0C1222] border-r border-[#1E293B] transition-all duration-300 ${
+      className={`flex flex-col bg-sidebar border-r border-border transition-all duration-300 ${
         collapsed ? "w-16" : "w-60"
       }`}
     >
@@ -85,7 +85,7 @@ export function DomainSidebar({
         {Object.entries(sections).map(([sectionName, items]) => (
           <div key={sectionName}>
             {sectionName !== "main" && !collapsed && (
-              <div className="text-[10px] uppercase tracking-wider text-muted-foreground px-2 pt-3 pb-1" style={{ fontWeight: 500 }}>
+              <div className="text-[9px] uppercase tracking-wider text-muted-foreground px-2 pt-3 pb-1" style={{ fontWeight: 500 }}>
                 {sectionName}
               </div>
             )}
@@ -96,7 +96,7 @@ export function DomainSidebar({
                 <button
                   key={item.id}
                   onClick={() => onViewChange(item.id)}
-                  className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg transition-all text-left group ${
+                  className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg transition-all text-left group ${
                     isActive
                       ? "text-foreground shadow-sm"
                       : "text-muted-foreground hover:text-foreground hover:bg-secondary/50"
@@ -113,7 +113,7 @@ export function DomainSidebar({
                   </span>
                   {!collapsed && (
                     <>
-                      <span className="flex-1 text-sm truncate">{item.label}</span>
+                      <span className="flex-1 text-[13px] truncate">{item.label}</span>
                       {item.badge && (
                         <span
                           className="text-[10px] px-1.5 py-0.5 rounded-full"
