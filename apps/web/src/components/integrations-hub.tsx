@@ -22,6 +22,8 @@ interface Integration {
   entitiesSynced?: number;
   description: string;
   color: string;
+  /** false = OAuth not yet wired; show "Coming soon" */
+  authReady?: boolean;
 }
 
 /** Fallback list when catalog API is not available (e.g. no API base URL). */
@@ -73,7 +75,7 @@ export function IntegrationsHub() {
       const catalog = catalogRes?.connectors ?? [];
       const list = listRes?.connectors ?? (Array.isArray(listRes) ? listRes : []);
       const fromCatalog: Integration[] = catalog.length > 0
-        ? catalog.map((c: { id: string; name: string; domain: string; category: string }) => ({
+        ? catalog.map((c: { id: string; name: string; domain: string; category: string; authReady?: boolean }) => ({
             id: c.id,
             name: c.name,
             logo: DOMAIN_TO_LOGO[c.domain] ?? "🔌",
@@ -81,6 +83,7 @@ export function IntegrationsHub() {
             status: "available" as const,
             description: "",
             color: DOMAIN_TO_COLOR[c.domain] ?? "bg-gray-500",
+            authReady: c.authReady !== false,
           }))
         : FALLBACK_INTEGRATIONS;
       setIntegrations(prev => {
@@ -103,12 +106,16 @@ export function IntegrationsHub() {
 
   const handleConnect = async (integration: Integration) => {
     if (integration.status !== "available" || !apiConfigured) return;
+    if (integration.authReady === false) return; // Coming soon — no action
     const provider = integration.id;
     setConnecting(integration.id);
     try {
-      const { authUrl } = await connector.authorize(provider);
-      if (authUrl) window.location.href = authUrl;
+      const res = await connector.authorize(provider);
+      if (res.authUrl) window.location.href = res.authUrl;
+      else if (res.message) window.alert(res.message);
     } catch {
+      // no-op
+    } finally {
       setConnecting(null);
     }
   };
@@ -275,6 +282,10 @@ export function IntegrationsHub() {
                         <span className="text-muted-foreground flex items-center gap-1"><Clock className="w-3 h-3" />{integration.lastSync}</span>
                         <span className="font-bold text-foreground">{integration.entitiesSynced?.toLocaleString()} entities</span>
                       </div>
+                    ) : integration.authReady === false ? (
+                      <div className="flex items-center gap-1 px-2 py-1.5 rounded-lg bg-muted/60 text-[10px] font-medium text-muted-foreground">
+                        Coming soon
+                      </div>
                     ) : (
                       <Button
                         size="sm"
@@ -306,7 +317,7 @@ export function IntegrationsHub() {
                       <span className="text-xs text-muted-foreground">{selectedIntegration.category}</span>
                     </div>
                   </div>
-                  <button onClick={() => setSelectedIntegration(null)} className="p-1 rounded-md hover:bg-secondary"><X className="w-4 h-4" /></button>
+                  <button type="button" onClick={() => setSelectedIntegration(null)} className="p-1 rounded-md hover:bg-secondary" aria-label="Close" title="Close"><X className="w-4 h-4" /></button>
                 </div>
                 <p className="text-sm text-muted-foreground mb-4">{selectedIntegration.description}</p>
                 {selectedIntegration.status !== "available" && (
@@ -331,8 +342,10 @@ export function IntegrationsHub() {
                   ))}
                 </div>
                 <div className="flex gap-2">
-                  {selectedIntegration.status === "available" ? (
-                    <Button className="flex-1 bg-[#3F5185] hover:bg-[#2E3D66]"><Plus className="w-4 h-4 mr-1" />Connect {selectedIntegration.name}</Button>
+                  {selectedIntegration.authReady === false ? (
+                    <div className="flex-1 py-2 rounded-lg bg-muted text-center text-sm text-muted-foreground">OAuth not yet configured for this connector. Coming soon.</div>
+                  ) : selectedIntegration.status === "available" ? (
+                    <Button className="flex-1 bg-[#3F5185] hover:bg-[#2E3D66]" onClick={() => handleConnect(selectedIntegration)}><Plus className="w-4 h-4 mr-1" />Connect {selectedIntegration.name}</Button>
                   ) : (
                     <>
                       <Button variant="outline" className="flex-1"><RefreshCw className="w-4 h-4 mr-1" />Re-sync</Button>

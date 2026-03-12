@@ -161,7 +161,7 @@ export default function DesignIntegrateWiseUiUxSystem() {
               <p className="-translate-x-1/2 absolute left-[608.73px] text-[#059669] top-[56.19px]">Every department.</p>
             </div>
             <div className="absolute h-[54.375px] left-[348px] top-[169.88px] w-[520px]" data-name="p">
-              <p className="-translate-x-1/2 absolute font-['Inter:Regular',sans-serif] font-normal leading-[27.2px] left-[260.11px] not-italic text-[#5f7268] text-[17px] text-center top-0 w-[481px]">IntegrateWise adapts to how each team works — same data spine, different views, tailored intelligence.</p>
+              <p className="-translate-x-1/2 absolute font-['Inter:Regular',sans-serif] font-normal leading-[27.2px] left-[260.11px] not-italic text-[#5f7268] text-[17px] text-center top-0 w-[481px]">IntegrateWise adapts to how each team works — same Unified Intelligence Layer, different views, tailored intelligence.</p>
             </div>
           </div>
           <div className="absolute content-stretch flex flex-col gap-[48px] h-[586px] items-start left-[134.5px] px-[32px] top-[444.25px] w-[1280px]" data-name="Section">
@@ -378,7 +378,7 @@ export default function DesignIntegrateWiseUiUxSystem() {
                           <div className="h-[43.5px] relative shrink-0 w-[217.688px]" data-name="Container">
                             <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
                               <div className="absolute h-[19.5px] left-0 top-0 w-[217.688px]" data-name="span">
-                                <p className="absolute font-['Inter:Semi_Bold',sans-serif] font-semibold leading-[19.5px] left-0 not-italic text-[#0f1a15] text-[13px] top-0 whitespace-nowrap">Data Spine Connected</p>
+                                <p className="absolute font-['Inter:Semi_Bold',sans-serif] font-semibold leading-[19.5px] left-0 not-italic text-[#0f1a15] text-[13px] top-0 whitespace-nowrap">Unified Intelligence Layer Connected</p>
                               </div>
                               <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[18px] left-0 not-italic text-[#8a9990] text-[12px] top-[22.5px] whitespace-nowrap">12 tools synced · Last updated 2m ago</p>
                             </div>
@@ -396,7 +396,7 @@ export default function DesignIntegrateWiseUiUxSystem() {
               <p className="-translate-x-1/2 absolute font-['Inter:Bold',sans-serif] font-bold leading-[54px] left-[607.78px] not-italic text-[36px] text-center text-white top-0 tracking-[-0.72px] whitespace-nowrap">Works in any industry</p>
             </div>
             <div className="absolute h-[51.188px] left-[534.5px] top-[182px] w-[480px]" data-name="p">
-              <p className="-translate-x-1/2 absolute font-['Inter:Regular',sans-serif] font-normal leading-[25.6px] left-[240.23px] not-italic text-[16px] text-[rgba(110,231,183,0.7)] text-center top-[-2px] w-[430px]">Same modules, same data spine — adapted terminology, entities, and KPIs for your sector.</p>
+              <p className="-translate-x-1/2 absolute font-['Inter:Regular',sans-serif] font-normal leading-[25.6px] left-[240.23px] not-italic text-[16px] text-[rgba(110,231,183,0.7)] text-center top-[-2px] w-[430px]">Same modules, same Unified Intelligence Layer — adapted terminology, entities, and KPIs for your sector.</p>
             </div>
             <div className="absolute h-[114px] left-[166.5px] top-[281.19px] w-[1216px]" data-name="div">
               <div className="absolute bg-[rgba(6,78,59,0.3)] border border-[rgba(6,95,70,0.4)] border-solid h-[51px] left-0 rounded-[14px] top-0 w-[233.594px]" data-name="Container">

@@ -1108,6 +1108,8 @@ async function initializeWorkspace(env: Env, tenantId: string, request: Request)
         connected_connectors: connectedApps,
         industry,
         company_size: companySize,
+        desired_outcome: desiredOutcome ?? undefined,
+        workspace_name: workspaceName ?? undefined,
         version: 2,
       },
       connected_connectors: connectedApps,

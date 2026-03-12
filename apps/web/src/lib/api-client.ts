@@ -284,11 +284,11 @@ export const connector = {
   list: () => apiFetch("/api/v1/connector/list", {}, "Connectors"),
   listOAuth: () => apiFetch("/api/v1/connectors/list", {}, "ConnectorsList"),
   /** Available connector catalog for discovery (id, name, domain, category, authType). */
-  catalog: () => apiFetch<{ connectors: Array<{ id: string; name: string; domain: string; category: string; authType: string }> }>("/api/v1/connectors/catalog", {}, "ConnectorsCatalog"),
+  catalog: () => apiFetch<{ connectors: Array<{ id: string; name: string; domain: string; category: string; authType: string; authReady?: boolean }> }>("/api/v1/connectors/catalog", {}, "ConnectorsCatalog"),
   authorize: (provider: string) =>
-    apiFetch<{ authUrl: string; state: string; provider: string }>(
+    apiFetch<{ authUrl: string | null; state: string | null; provider: string; authReady?: boolean; message?: string }>(
       `/api/v1/connectors/${provider}/authorize?origin=${encodeURIComponent(window.location.origin)}`,
-      { method: "POST" },
+      { method: "GET" },
       `Authorize(${provider})`
     ),
   disconnect: (provider: string) =>

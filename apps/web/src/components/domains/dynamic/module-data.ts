@@ -492,7 +492,7 @@ export const MOCK_TASKS: TaskItem[] = [
   { id: "t2", title: "Review DataDog renewal proposal", status: "todo", priority: "high", dueDate: "2026-03-11", assignee: "Rajesh M." },
   { id: "t3", title: "Update CRM fields for Q1 forecast", status: "todo", priority: "medium", dueDate: "2026-03-12", assignee: "Vikram R." },
   { id: "t4", title: "Follow up with FinanceFlow champion", status: "in-progress", priority: "high", dueDate: "2026-03-09", assignee: "Anjali P." },
-  { id: "t5", title: "Document Spine V2 migration steps", status: "done", priority: "low", dueDate: "2026-03-08", assignee: "Arun K." },
+  { id: "t5", title: "Document Unified Intelligence Layer migration steps", status: "done", priority: "low", dueDate: "2026-03-08", assignee: "Arun K." },
   { id: "t6", title: "Schedule product demo for HealthTech", status: "todo", priority: "medium", dueDate: "2026-03-13", assignee: "Arun K." },
 ];
 
@@ -501,7 +501,7 @@ export const MOCK_ACTIVITY: ActivityItem[] = [
   { id: "a2", type: "email", title: "Follow-up sent to Arjun Mehta @ TechServe", timestamp: "15 min ago", actor: "Priya S.", source: "Gmail" },
   { id: "a3", type: "ticket", title: "P1 ticket opened: FinanceFlow sync error", timestamp: "28 min ago", actor: "System", source: "Zendesk" },
   { id: "a4", type: "meeting", title: "QBR scheduled with CloudBridge APAC", timestamp: "1h ago", actor: "Arun K.", source: "Calendly" },
-  { id: "a5", type: "system", title: "Jira integration schema drift auto-corrected", timestamp: "2h ago", actor: "Spine", source: "Data Spine" },
+  { id: "a5", type: "system", title: "Jira integration schema drift auto-corrected", timestamp: "2h ago", actor: "UIL", source: "SSOT" },
   { id: "a6", type: "call", title: "Discovery call completed with DataVault", timestamp: "3h ago", actor: "Anjali P.", source: "Salesforce" },
   { id: "a7", type: "deal", title: "RetailNest Onboarding moved to Implementation", timestamp: "5h ago", actor: "Rajesh M.", source: "HubSpot" },
 ];
@@ -509,7 +509,7 @@ export const MOCK_ACTIVITY: ActivityItem[] = [
 export const MOCK_NOTES: NoteItem[] = [
   { id: "n1", title: "Q1 Strategy Brainstorm", excerpt: "Focus areas: APAC expansion, vertical SaaS integrations, and self-serve onboarding...", updatedAt: "Today 9:15 AM" },
   { id: "n2", title: "FinanceFlow Rescue Plan", excerpt: "Key risks: champion silent, 3 P1 tickets, payment issues. Proposed actions: exec alignment call...", updatedAt: "Yesterday 4:30 PM" },
-  { id: "n3", title: "Product Roadmap Notes", excerpt: "Spine V2 migration timeline, hanging-garden modules, dynamic workspace rollout...", updatedAt: "Mar 7, 2026" },
+  { id: "n3", title: "Product Roadmap Notes", excerpt: "Unified Intelligence Layer migration timeline, hanging-garden modules, dynamic workspace rollout...", updatedAt: "Mar 7, 2026" },
 ];
 
 export const MOCK_CALENDAR: CalendarEvent[] = [

@@ -945,9 +945,25 @@ const AUTH_URLS: Record<string, (clientId: string, redirectUri: string, state: s
  * Generates OAuth authorization URL and returns it (frontend redirects).
  * Generates a CSRF state token stored ephemerally.
  */
+/** Provider ids that have OAuth authorize + token exchange wired (AUTH_URLS + TOKEN_ENDPOINTS). */
+const OAUTH_READY_PROVIDERS = new Set(Object.keys(AUTH_URLS));
+
 app.get('/v1/connectors/:provider/authorize', async (c) => {
   const provider = c.req.param('provider');
   const origin = c.req.query('origin') || c.req.header('X-Origin') || 'https://integratewise.ai';
+  const userId = c.req.header('x-user-id') || c.req.header('x-spine-context-user-id');
+  const tenantId = c.req.header('x-tenant-id') || c.req.header('x-spine-context-tenant-id');
+
+  // Catalog-only / not yet wired: return structured response so frontend can show "Coming soon"
+  if (!OAUTH_READY_PROVIDERS.has(provider)) {
+    return c.json({
+      authUrl: null,
+      state: null,
+      provider,
+      authReady: false,
+      message: 'OAuth not yet configured for this connector. Coming soon.',
+    });
+  }
 
   const buildUrl = AUTH_URLS[provider];
   if (!buildUrl) {
@@ -959,21 +975,23 @@ app.get('/v1/connectors/:provider/authorize', async (c) => {
     return c.json({ error: `OAuth credentials not configured for ${provider}` }, 500);
   }
 
-  // Generate CSRF state token and store server-side in KV
+  // Generate CSRF state token and store server-side in KV (include user/tenant for callback)
   const state = crypto.randomUUID();
   const redirectUri = `${origin}/oauth/callback/${provider}`;
   const authUrl = buildUrl(creds.clientId, redirectUri, state);
 
-  // Store state in KV with 10-minute TTL for server-side verification
+  // Store state in KV with 10-minute TTL; include user_id and tenant_id for callback (redirect has no auth headers)
   if (c.env.OAUTH_STATE_KV) {
     await c.env.OAUTH_STATE_KV.put(`oauth_state:${state}`, JSON.stringify({
       provider,
       origin,
+      user_id: userId || null,
+      tenant_id: tenantId || null,
       created_at: Date.now(),
     }), { expirationTtl: 600 });
   }
 
-  return c.json({ authUrl, state, provider });
+  return c.json({ authUrl, state, provider, authReady: true });
 });
 
 /**
@@ -1007,6 +1025,8 @@ app.get('/v1/connectors/:provider/callback', async (c) => {
     );
   }
 
+  let stateUserId: string | null = null;
+  let stateTenantId: string | null = null;
   if (c.env.OAUTH_STATE_KV) {
     const storedState = await c.env.OAUTH_STATE_KV.get(`oauth_state:${state}`);
     if (!storedState) {
@@ -1015,6 +1035,11 @@ app.get('/v1/connectors/:provider/callback', async (c) => {
         { status: 403, headers: { 'X-Redirect-URL': `${origin}/integrations?error=state_mismatch` } }
       );
     }
+    try {
+      const parsed = JSON.parse(storedState) as { user_id?: string; tenant_id?: string };
+      stateUserId = parsed.user_id || null;
+      stateTenantId = parsed.tenant_id || null;
+    } catch { /* ignore */ }
     // Delete used state to prevent replay
     await c.env.OAUTH_STATE_KV.delete(`oauth_state:${state}`);
   }
@@ -1029,7 +1054,8 @@ app.get('/v1/connectors/:provider/callback', async (c) => {
     return c.json({ error: `OAuth credentials not configured for ${provider}` }, 500);
   }
 
-  const redirectUri = `${origin}/api/connectors/${provider}/callback`;
+  // Must match redirect_uri used in authorize (so provider accepts token exchange)
+  const redirectUri = `${origin}/oauth/callback/${provider}`;
 
   try {
     // --- Token Exchange ---
@@ -1106,9 +1132,9 @@ app.get('/v1/connectors/:provider/callback', async (c) => {
       } catch { /* optional */ }
     }
 
-    // Extract user_id and tenant_id from request headers (set by auth middleware)
-    const userId = c.req.header('x-user-id') || c.req.header('x-spine-context-user-id');
-    const tenantId = c.req.header('x-tenant-id') || c.req.header('x-spine-context-tenant-id');
+    // User/tenant from state (OAuth redirect has no auth headers) or from request headers
+    const userId = stateUserId ?? c.req.header('x-user-id') ?? c.req.header('x-spine-context-user-id');
+    const tenantId = stateTenantId ?? c.req.header('x-tenant-id') ?? c.req.header('x-spine-context-tenant-id');
 
     if (!userId) {
       return c.json(
@@ -1259,11 +1285,16 @@ app.get('/v1/connectors/list', async (c) => {
 
 /**
  * GET /v1/connectors/catalog
- * Returns the available connector catalog (id, name, domain, category, authType) for discovery.
+ * Returns the available connector catalog (id, name, domain, category, authType, authReady) for discovery.
+ * authReady: true if OAuth authorize/callback is wired for this provider.
  */
 app.get('/v1/connectors/catalog', async (c) => {
   try {
-    const connectors = getSerializableCatalog();
+    const catalog = getSerializableCatalog();
+    const connectors = catalog.map((conn) => ({
+      ...conn,
+      authReady: OAUTH_READY_PROVIDERS.has(conn.id),
+    }));
     return c.json({ connectors });
   } catch (err: any) {
     return c.json({ error: err.message }, 500);

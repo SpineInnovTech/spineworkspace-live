@@ -1,7 +1,7 @@
 # Spine Wiring Check Summary
 
 **Checked:** Against `docs/SPINE_AS_FOUNDATION_ARCHITECTURE.md` and codebase.  
-**Outcome:** Request path, BFF Spine-only behaviour, and frontend API align with the doc. One doc-noted gap remains (Entity 360 tenant filtering).
+**Outcome:** Request path, BFF Spine-only behaviour, and frontend API align with the doc. Entity 360 and THINK tenant scoping are implemented; Flow A/B/C wiring is documented in HARDENING_AND_WIRING.
 
 **Consolidated hardening + wiring:** For a single table of hardening (Spine-only, tenant-scoped) and wiring status across onboarding → daily sync and the cognitive loop, see [HARDENING_AND_WIRING.md](HARDENING_AND_WIRING.md).
 
@@ -69,12 +69,10 @@ Both are consistent with “resolve tenant_id → tenant Spine config; restrict 
 
 ---
 
-## 5. Entity 360 and THINK (doc “Not yet”) ⏳
+## 5. Entity 360 and THINK ✅
 
-- **Entity 360** (`services/workflow/src/views.ts` — `buildAccount360View`): Uses `context.tenant_id` for downstream calls but does **not** yet resolve tenant Spine config to restrict which entity types/domains are fetched. Doc correctly marks this as “Not yet”.
-- **THINK**: Consumes Spine/context/AI; doc notes optional future validation of `entity_type`/domain against tenant config.
-
-No code change in this check; status matches the architecture doc.
+- **Entity 360** (`services/workflow/src/views.ts` — `buildAccount360View`): Resolves tenant Spine config and restricts entity types/domains via `getTenantAllowedAccount360EntityTypes()` when SUPABASE_* is set. BFF `getDashboard` uses `getAllowedEntityTypesForTenant()` so dashboard entities are tenant-scoped.
+- **THINK**: Tenant validation implemented: `services/think` uses `getAllowedEntityTypes(tenantId)` from tenant_spine_config; `createProposedActions` filters by tenant's allowed entity types. See HARDENING_AND_WIRING §7.
 
 ---
 
@@ -93,7 +91,8 @@ No code change in this check; status matches the architecture doc.
 | BFF tenant-config, dashboard, projection, readiness, initialize, initialize-spine | ✅ Spine-only and tenant-scoped |
 | BFF HITL queue, approval, evidence, audit | ✅ Wired and tenant-scoped |
 | Loader / Normalizer tenant Spine filtering | ✅ Implemented when Supabase env set |
-| Entity 360 tenant filtering | ⏳ Not yet (per doc) |
+| Entity 360 tenant filtering | ✅ Done (buildAccount360View + getDashboard) |
+| Flow A / B / C wiring | ✅ Documented in HARDENING_AND_WIRING (Flow table) |
 | API_ROUTES.md | ✅ In sync with gateway |
 
-**Conclusion:** Wiring is correct and matches the Spine-as-foundation architecture. The only outstanding item already called out in the doc is Entity 360 (and optional THINK) tenant config filtering.
+**Conclusion:** Wiring is correct and matches the Spine-as-foundation architecture. Entity 360 tenant filtering and THINK tenant check are implemented (see [HARDENING_AND_WIRING.md](HARDENING_AND_WIRING.md) §1 and §7). Flow A/B/C request paths and truth boundary are documented in HARDENING_AND_WIRING (Flow A, B, C table).

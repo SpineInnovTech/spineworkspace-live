@@ -74,7 +74,7 @@ const DEMO_ALERTS: IntelligenceAlert[] = [
     id: "a2", severity: "warning",
     title: "Schema Drift Detected — Jira Integration",
     message: "2 fields changed upstream. Auto-correction proposed and ready for review.",
-    source: "Jira → Data Spine",
+    source: "Jira → SSOT",
     timestamp: "8 min ago", actionLabel: "Review",
   },
 ];

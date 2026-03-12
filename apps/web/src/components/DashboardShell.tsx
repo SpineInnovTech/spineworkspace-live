@@ -33,7 +33,7 @@ export function DashboardShell() {
   const tabLabels: Record<TabId, string> = {
     overview: "Architecture Overview",
     L0: "L0 Reality Layer",
-    L1: "L1 Truth Layer (Spine)",
+    L1: "L1 Truth Layer (Unified Intelligence Layer)",
     L2: "L2 Intelligence Layer",
     L3: "L3 Cognitive Layer"
   };
@@ -68,7 +68,7 @@ export function DashboardShell() {
             <span className="text-[10px] font-bold text-white/40 uppercase tracking-widest">Architecture Layers</span>
           </div>
           <SidebarItem icon={<Activity size={20} />} label="L0 Reality" active={activeTab === "L0"} onClick={() => { setActiveTab("L0"); setSidebarOpen(false); }} badge="2" badgeColor="amber" />
-          <SidebarItem icon={<Database size={20} />} label="L1 Truth (Spine)" active={activeTab === "L1"} onClick={() => { setActiveTab("L1"); setSidebarOpen(false); }} />
+          <SidebarItem icon={<Database size={20} />} label="L1 Truth (UIL)" active={activeTab === "L1"} onClick={() => { setActiveTab("L1"); setSidebarOpen(false); }} />
           <SidebarItem icon={<BrainCircuit size={20} />} label="L2 Intelligence" active={activeTab === "L2"} onClick={() => { setActiveTab("L2"); setSidebarOpen(false); }} badge="2" badgeColor="red" />
           <SidebarItem icon={<Settings size={20} />} label="L3 Cognitive" active={activeTab === "L3"} onClick={() => { setActiveTab("L3"); setSidebarOpen(false); }} badge="1" badgeColor="blue" />
         </nav>
@@ -116,7 +116,7 @@ export function DashboardShell() {
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
               <input 
                 type="text" 
-                placeholder="Search canonical spine..." 
+                placeholder="Search Unified Intelligence Layer..." 
                 className="pl-9 pr-4 py-2 bg-secondary border border-border rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-[#3F5185]/20 w-64"
               />
             </div>
@@ -166,14 +166,14 @@ function OverviewView() {
       {/* Stats Grid */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 mb-6">
         <StatCard title="Active Integrations" value="12" change="All syncing" icon={<Layers className="text-[#3F5185]" size={20} />} />
-        <StatCard title="Spine Integrity" value="94.1%" change="−1.8% (schema drift)" icon={<GitBranch className="text-amber-500" size={20} />} changeColor="text-amber-500" />
+        <StatCard title="UIL Integrity" value="94.1%" change="−1.8% (schema drift)" icon={<GitBranch className="text-amber-500" size={20} />} changeColor="text-amber-500" />
         <StatCard title="AI Confidence" value="98.2%" change="+1.2% this week" icon={<BrainCircuit className="text-primary" size={20} />} />
         <StatCard title="NRR Impact" value="+$420k" change="+15% predicted" icon={<ArrowUpRight className="text-emerald-500" size={20} />} />
       </div>
 
       {/* Active Spines */}
       <div className="mb-6">
-        <h3 className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em] mb-4">Active L0 Source Spines</h3>
+        <h3 className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em] mb-4">Active L0 Source Connectors</h3>
         <div className="grid grid-cols-3 md:grid-cols-6 gap-3">
           {[
             { name: "Salesforce", status: "ok" },
@@ -267,17 +267,17 @@ function L1View() {
     <>
       <div className="mb-6">
         <p className="text-sm font-medium text-slate-500 mb-6">
-          The Truth Layer maintains the Canonical Spine — a single source of truth for entities across all tools. When L1 is clean, every downstream layer can trust the data.
+          The Truth Layer maintains the Unified Intelligence Layer — a single source of truth for entities across all tools. When L1 is clean, every downstream layer can trust the data.
         </p>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-          <StatCard title="Spine Entities" value="2,847" change="Accounts, Contacts, Deals" icon={<Database className="text-[#3F5185]" size={20} />} />
+          <StatCard title="UIL Entities" value="2,847" change="Accounts, Contacts, Deals" icon={<Database className="text-[#3F5185]" size={20} />} />
           <StatCard title="Cross-Tool Match Rate" value="99.4%" change="+0.3% after last correction" icon={<CheckCircle2 className="text-emerald-500" size={20} />} />
           <StatCard title="Orphan Records" value="12" change="Pending auto-match" icon={<GitBranch className="text-amber-500" size={20} />} changeColor="text-amber-500" />
         </div>
       </div>
 
       <div className="bg-card rounded-[32px] border border-border shadow-sm p-6 mb-6">
-        <h3 className="font-black text-xs text-muted-foreground uppercase tracking-[0.2em] mb-6">Recent Spine Resolutions</h3>
+        <h3 className="font-black text-xs text-muted-foreground uppercase tracking-[0.2em] mb-6">Recent Entity Resolutions</h3>
         <div className="space-y-3">
           {[
             { entity: "Acme Corp", tools: "Salesforce + Stripe + Zendesk", id: "#STR_992", status: "Matched" },
@@ -317,7 +317,7 @@ function L2View() {
     <>
       <div className="mb-6">
         <p className="text-sm font-medium text-slate-500 mb-6">
-          The Intelligence Layer applies AI reasoning to Spine data. Leaks here mean the AI is working with stale schemas, mismatched contexts, or deprecated fields.
+          The Intelligence Layer applies AI reasoning to Unified Intelligence Layer data. Leaks here mean the AI is working with stale schemas, mismatched contexts, or deprecated fields.
         </p>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
           <StatCard title="Edge Corrections" value="847" change="Cumulative library" icon={<BrainCircuit className="text-[#3F5185]" size={20} />} />

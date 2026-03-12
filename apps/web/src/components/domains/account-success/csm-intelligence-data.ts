@@ -6,7 +6,7 @@
  *   Initiatives, Technical_Debt_&_Risk_Register, Stakeholder_Outcomes,
  *   Engagement_Log, Success_Plan_Tracker, Task_Manager, Generated_Insights
  *
- * In production, ALL data comes from Spine SSOT projections with source lineage.
+ * In production, ALL data comes from Unified Intelligence Layer (SSOT) projections with source lineage.
  */
 
 // ─── 1. Account Master ──────────────────────────────────────────────────────
@@ -380,7 +380,7 @@ export const accountMasterData: AccountMaster[] = [
     geography: "APAC - South Asia", country: "India",
     primaryContactName: "Ravi Sharma", primaryContactEmail: "ravi@techserve.in", primaryContactRole: "CTO",
     accountStatus: "Active", lastEngagementDate: "2026-02-08", nextEngagementDue: "2026-02-15", engagementCadence: "Weekly",
-    createdDate: "2024-01-15", lastModified: "2026-02-10", modifiedBy: "Priya Sharma", dataSource: "Salesforce → Spine SSOT",
+    createdDate: "2024-01-15", lastModified: "2026-02-10", modifiedBy: "Priya Sharma", dataSource: "Salesforce → SSOT",
   },
   {
     accountId: "ACC-002", accountName: "CloudBridge APAC",
@@ -395,7 +395,7 @@ export const accountMasterData: AccountMaster[] = [
     geography: "APAC - Southeast Asia", country: "Singapore",
     primaryContactName: "David Chen", primaryContactEmail: "dchen@cloudbridge.sg", primaryContactRole: "Head of Engineering",
     accountStatus: "Active", lastEngagementDate: "2026-02-09", nextEngagementDue: "2026-02-16", engagementCadence: "Weekly",
-    createdDate: "2024-06-01", lastModified: "2026-02-09", modifiedBy: "Arun Kumar", dataSource: "HubSpot → Spine SSOT",
+    createdDate: "2024-06-01", lastModified: "2026-02-09", modifiedBy: "Arun Kumar", dataSource: "HubSpot → SSOT",
   },
   {
     accountId: "ACC-003", accountName: "FinanceFlow Solutions",
@@ -410,7 +410,7 @@ export const accountMasterData: AccountMaster[] = [
     geography: "APAC - South Asia", country: "India",
     primaryContactName: "Arjun Mehta", primaryContactEmail: "arjun@financeflow.io", primaryContactRole: "Product Manager",
     accountStatus: "At Risk", lastEngagementDate: "2026-02-05", nextEngagementDue: "2026-02-11", engagementCadence: "Bi-weekly",
-    createdDate: "2024-03-10", lastModified: "2026-02-09", modifiedBy: "Rajesh Menon", dataSource: "Salesforce → Spine SSOT",
+    createdDate: "2024-03-10", lastModified: "2026-02-09", modifiedBy: "Rajesh Menon", dataSource: "Salesforce → SSOT",
   },
   {
     accountId: "ACC-004", accountName: "DataVault Australia",
@@ -425,7 +425,7 @@ export const accountMasterData: AccountMaster[] = [
     geography: "APAC - Oceania", country: "Australia",
     primaryContactName: "James Wu", primaryContactEmail: "jwu@datavault.au", primaryContactRole: "CISO",
     accountStatus: "Active", lastEngagementDate: "2026-02-10", nextEngagementDue: "2026-02-17", engagementCadence: "Weekly",
-    createdDate: "2023-09-01", lastModified: "2026-02-10", modifiedBy: "Anjali Patel", dataSource: "HubSpot → Spine SSOT",
+    createdDate: "2023-09-01", lastModified: "2026-02-10", modifiedBy: "Anjali Patel", dataSource: "HubSpot → SSOT",
   },
   {
     accountId: "ACC-005", accountName: "HealthTech Innovations",
@@ -440,7 +440,7 @@ export const accountMasterData: AccountMaster[] = [
     geography: "APAC - South Asia", country: "India",
     primaryContactName: "Dr. Suresh Rao", primaryContactEmail: "suresh@healthtech.in", primaryContactRole: "CTO",
     accountStatus: "Active", lastEngagementDate: "2026-02-10", nextEngagementDue: "2026-02-14", engagementCadence: "Weekly",
-    createdDate: "2025-01-15", lastModified: "2026-02-10", modifiedBy: "Priya Sharma", dataSource: "Salesforce → Spine SSOT",
+    createdDate: "2025-01-15", lastModified: "2026-02-10", modifiedBy: "Priya Sharma", dataSource: "Salesforce → SSOT",
   },
   {
     accountId: "ACC-006", accountName: "LogiPrime Corp",
@@ -455,7 +455,7 @@ export const accountMasterData: AccountMaster[] = [
     geography: "APAC - South Asia", country: "India",
     primaryContactName: "Kumar Verma", primaryContactEmail: "kumar@logiprime.in", primaryContactRole: "CEO",
     accountStatus: "At Risk", lastEngagementDate: "2026-02-02", nextEngagementDue: "2026-02-10", engagementCadence: "Weekly",
-    createdDate: "2024-02-28", lastModified: "2026-02-09", modifiedBy: "Rajesh Menon", dataSource: "Pipedrive → Spine SSOT",
+    createdDate: "2024-02-28", lastModified: "2026-02-09", modifiedBy: "Rajesh Menon", dataSource: "Pipedrive → SSOT",
   },
   {
     accountId: "ACC-007", accountName: "RetailNest Pte Ltd",
@@ -470,7 +470,7 @@ export const accountMasterData: AccountMaster[] = [
     geography: "APAC - Southeast Asia", country: "Singapore",
     primaryContactName: "Priya Nair", primaryContactEmail: "priya@retailnest.sg", primaryContactRole: "Operations Head",
     accountStatus: "Active", lastEngagementDate: "2026-02-08", nextEngagementDue: "2026-02-22", engagementCadence: "Bi-weekly",
-    createdDate: "2025-05-18", lastModified: "2026-02-08", modifiedBy: "Vikram Rajan", dataSource: "Zoho → Spine SSOT",
+    createdDate: "2025-05-18", lastModified: "2026-02-08", modifiedBy: "Vikram Rajan", dataSource: "Zoho → SSOT",
   },
   {
     accountId: "ACC-008", accountName: "GreenEnergy Solutions",
@@ -485,7 +485,7 @@ export const accountMasterData: AccountMaster[] = [
     geography: "APAC - Oceania", country: "Australia",
     primaryContactName: "Mark Thompson", primaryContactEmail: "mark@greenenergy.au", primaryContactRole: "COO",
     accountStatus: "Active", lastEngagementDate: "2026-02-07", nextEngagementDue: "2026-02-14", engagementCadence: "Weekly",
-    createdDate: "2024-05-30", lastModified: "2026-02-07", modifiedBy: "Anjali Patel", dataSource: "HubSpot → Spine SSOT",
+    createdDate: "2024-05-30", lastModified: "2026-02-07", modifiedBy: "Anjali Patel", dataSource: "HubSpot → SSOT",
   },
 ];
 

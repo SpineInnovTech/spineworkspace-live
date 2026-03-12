@@ -69,7 +69,7 @@ const evidenceChain = [
   { id: 1, type: "source", label: "Salesforce: Account Record", confidence: 99, time: "Real-time sync" },
   { id: 2, type: "source", label: "Stripe: Payment History", confidence: 99, time: "Hourly sync" },
   { id: 3, type: "source", label: "Slack: #techserve-support", confidence: 95, time: "Streaming" },
-  { id: 4, type: "transform", label: "Spine: Data Normalization", confidence: 97, time: "Processed 2 min ago" },
+  { id: 4, type: "transform", label: "Unified Intelligence Layer: Data Normalization", confidence: 97, time: "Processed 2 min ago" },
   { id: 5, type: "ai", label: "ChurnShield: Risk Assessment", confidence: 82, time: "Model v3.2, Claude 3" },
   { id: 6, type: "insight", label: "Account Health: 78/100 (At-Risk)", confidence: 82, time: "Generated 1 min ago" },
 ];
@@ -90,7 +90,7 @@ export function IntelligenceDrawer({ isOpen, activeModule, onClose }: Intelligen
   if (!isOpen) return null;
 
   const tabs: { id: IntelTab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
-    { id: "spine", label: "Spine", icon: Network },
+    { id: "spine", label: "Truth", icon: Network },
     { id: "hub", label: "Hub", icon: Shield },
     { id: "agents", label: "Agents", icon: Bot },
     { id: "evidence", label: "Evidence", icon: FileSearch },
@@ -279,7 +279,7 @@ function HubView() {
     { user: "Arun K.", action: "Read", entity: "TechServe Revenue", time: "2 min ago" },
     { user: "Priya S.", action: "Write", entity: "CloudBridge Account", time: "15 min ago" },
     { user: "Rajesh M.", action: "Export", entity: "Q4 Revenue Report", time: "1h ago" },
-    { user: "System", action: "Sync", entity: "Salesforce → Spine", time: "2h ago" },
+    { user: "System", action: "Sync", entity: "Salesforce → SSOT", time: "2h ago" },
   ];
 
   return (

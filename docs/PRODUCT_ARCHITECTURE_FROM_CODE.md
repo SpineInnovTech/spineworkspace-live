@@ -89,6 +89,8 @@ LOAD → NORMALIZE → STORE → THINK → REVIEW & APPROVE (GOVERN) → ACT →
 
 **Truth boundary (from docs/code):** Only Flows A and B update the Spine. Flow C never updates the Spine. Entity 360 = Spine + Knowledge + Signals (Flow A + B only).
 
+**Request path and wiring:** Gateway path → Worker → stores for each flow are in [HARDENING_AND_WIRING.md](HARDENING_AND_WIRING.md) (Flow A, B, C table and §2 Cognitive loop wiring).
+
 ---
 
 ## 6. Govern (hard gate)
@@ -419,7 +421,7 @@ The following sections are **code-level** detail: envelope shapes, key types, se
 
 **Knowledge (Gateway → Knowledge worker):** /api/v1/knowledge/search→/knowledge/search. /api/v1/knowledge/sessions→/knowledge/search/sessions. /api/v1/knowledge/upload→/v1/store/upload. /api/v1/knowledge/ingest→/v1/knowledge/ingest. /api/v1/knowledge/processing-status/*, extraction-feedback, reprocess/*, triage*, documents, topics*, memories* → /v1/knowledge/* or /v1/triage*. /api/v1/cognitive/memories→/v1/knowledge/memories.
 
-**Connector (Gateway):** /api/v1/connectors/catalog, /api/v1/connectors/list, /api/v1/connector/list → tenantsApp. /api/v1/connectors/:id/authorize, callback, disconnect, status → tenantsApp /v1/connectors/:id/*. Legacy /api/v1/connector/sync/:provider → 501 (use webhook/scheduled sync). Other /api/v1/connector/* → CONNECTOR binding.
+**Connector (Gateway):** /api/v1/connectors/catalog (50 connectors), /api/v1/connectors/list, /api/v1/connector/list → tenantsApp. /api/v1/connectors/:id/authorize, callback, disconnect, status → tenantsApp /v1/connectors/:id/*. Legacy /api/v1/connector/sync/:provider → 501 (use webhook/scheduled sync). Other /api/v1/connector/* → CONNECTOR binding.
 
 **Billing (Gateway):** /api/v1/billing/entitlements/*→/v1/entitlements/*, usage→/v1/usage, invoices/*→/v1/invoices/*, subscriptions→/v1/subscriptions/*. /webhooks/billing/*→/v1/billing/webhooks/*.
 
@@ -495,7 +497,7 @@ D1 (Edge): pipeline fingerprint/idempotency, entity360_cache (Normalizer), analy
 | **config** | Shared config (env, feature flags) |
 | **rbac** | Role-based access control |
 | **supabase** | Supabase client and DB utilities |
-| **connectors** | Connector adapters and catalog |
+| **connectors** | Connector adapters and catalog (**50 connectors**: CRM, accounting, support, e‑commerce, communication, marketing, analytics, compliance, project management, productivity, AI, HR; see `packages/connectors/src/catalog.ts`) |
 | **connector-utils** | Connector helpers (tenant entity types, etc.) |
 | **connector-contracts** | Connector API contracts |
 | **db** | Database utilities |
@@ -652,19 +654,35 @@ Consolidated from HARDENING_AND_WIRING.md, WIRING_CHECK_SUMMARY.md, DATA_FLOW_LO
 
 | Item | Where | Notes |
 |------|-------|--------|
+| **Post-connect initial sync (hydration)** | Tenants callback and/or BFF/Loader | After OAuth callback we store tokens and set `sync_enabled: true` but do **not** trigger an initial sync. At least basic details (profile, workspace, first page of entities) should be hydrated so the UI is not empty. Wire: call Loader sync with `phase: 'creamy'` after connect (from tenants, BFF, or frontend), or have connector-sync cron run creamy for newly connected connectors. |
 | **Per-tool webhook signature verification** | Loader (connector) | TODO: verify webhook signature per provider BEFORE parsing body. services/loader/src/index.ts. |
 | **Per-tool polling logic** | Loader / connector-sync | TODO: implement per-tool polling (cron currently placeholder). |
-| **OAuth: authorize + token exchange** | Loader / tenants | TODO: OAuth URL per tool with state; exchange code for token per tool. Some OAuth lives in tenants; connector catalog/authorize/callback in this repo. |
+| **OAuth: authorize + token exchange** | Tenants | Implemented in tenants (AUTH_URLS, TOKEN_ENDPOINTS, callback stores in Supabase `connectors`). Catalog and authReady wired. |
 
-### 37.4 Knowledge / Context / Real-time (⏳)
+### 37.4 Data flow into Spine: webhooks and sync (not only webhooks)
+
+Data gets into the Spine in **two ways** — **webhooks** (push from provider) and **sync** (pull by us). As soon as a user connects a connector, **at least basic details should be hydrated** via an initial sync; ongoing updates can then come from webhooks (when supported) or scheduled sync.
+
+| Path | When | How |
+|------|------|-----|
+| **On connect — initial hydration** | **Right after OAuth callback** | **Intended:** Trigger an initial sync (e.g. **creamy** phase: profile, workspace name, first page of key entities) so the UI shows basic details without waiting for webhooks or cron. **Current gap:** OAuth callback only stores tokens and sets `sync_enabled: true`; it does **not** call the Loader sync endpoint. Manual sync is 501 from Gateway. **To wire:** After tenants callback upsert, either (1) tenants or BFF calls Loader/CONNECTOR `POST .../sync/:provider` with `phase: 'creamy'`, or (2) frontend on `connected=${provider}` calls an API that triggers initial sync, or (3) connector-sync cron picks up new connectors and runs creamy for them. |
+| **Connector → Spine (webhooks)** | When provider pushes | Provider → `/webhooks/:provider` → webhook-ingress → queue → Loader → pipeline → Normalizer → Spine. Optional broadcast to BFF → SignalStream so UI gets a signal. |
+| **Connector → Spine (sync)** | On-demand or scheduled | Loader `POST .../sync/:provider` with phase (creamy/needed/delta); Loader fetches from provider, runs 8-stage pipeline, entities → pipeline queue → Normalizer → Spine. Today Gateway returns 501 for this route; sync is only invoked internally (e.g. cron) where wired. |
+| **Spine → UI (table changes)** | — | **TODO:** Supabase Realtime not wired to stream. BFF `GET /stream/events` only sends `connected`. |
+| **Signals / HITL to UI** | When events are broadcast | WebSocket `/ws/signals`, SSE `/sse/signals`; webhook-ingress can broadcast `connector.update`. |
+| **Analytics stream** | ~5s poll | BFF `GET /analytics/stream` polls D1 every 5s. |
+
+**Summary:** Data flow is **not only webhooks**. **Sync** (pull) is the other path; the Loader supports creamy/needed/delta. **On connect, basic details should be hydrated** by triggering an initial (creamy) sync — that behavior is intended but not yet wired; callback only persists the connection.
+
+### 37.5 Knowledge / Context (⏳)
 
 | Item | Where | Notes |
 |------|-------|--------|
 | **Memory extraction pipeline** | Knowledge (iq-hub) | TODO: wire memory extraction pipeline. services/knowledge/src/iq-hub.ts. |
-| **Supabase Realtime → stream** | BFF (workflow) | TODO: connect to Supabase Realtime and forward events to stream. services/workflow/src/index.ts. |
+| **Supabase Realtime → stream** | BFF (workflow) | TODO: connect to Supabase Realtime and forward events to stream. services/workflow/src/index.ts (`streamEvents`). |
 | **MCP tool handler invocation** | Loader (mcp-session DO) | TODO: implement actual tool handler invocation. services/loader/src/durable-objects/mcp-session.ts. |
 
-### 37.5 Observability / DLQ / Guardrails (⏳)
+### 37.6 Observability / DLQ / Guardrails (⏳)
 
 | Item | Where | Notes |
 |------|-------|--------|
@@ -675,7 +693,7 @@ Consolidated from HARDENING_AND_WIRING.md, WIRING_CHECK_SUMMARY.md, DATA_FLOW_LO
 | **Traceability** | Optional | OpenTelemetry/W3C trace context in headers. |
 | **Circuit-breaker / chaos-test** | Runbooks / CI | On DLQ or error rate threshold, slow or pause consumers; chaos tests for retries/DLQ/replay. |
 
-### 37.6 Product / frontend — 12 × 11 (to be wired)
+### 37.7 Product / frontend — 12 × 11 (to be wired)
 
 **Target: 12 × 11** — 12 Departments × 11 Industries. Department happy paths (Entry → First value → Ongoing loop → Governance) + industry schema extensions so every department×industry combination is supported. See **§7.1 12 × 11** for both tables and the composition model. **Track coverage here:** **docs/DESIGN_SOURCES_INTEGRATION.md**.
 
@@ -688,10 +706,30 @@ Consolidated from HARDENING_AND_WIRING.md, WIRING_CHECK_SUMMARY.md, DATA_FLOW_LO
 | **Governance UI** | Approval queues, audit view | Pending/Approved/Rejected; role/domain routing; audit log view (who, what, when, evidence). |
 | **Onboarding → Work** | L0 → first Work view | Who/Why + domain → initial domain, recommended connectors, first Work modules; Getting Started → hydrated Work view. |
 
-### 37.7 Reference docs for wiring
+### 37.8 Reference docs for wiring
 
 - **Hardening and wiring:** `docs/HARDENING_AND_WIRING.md`
 - **Wiring check:** `docs/WIRING_CHECK_SUMMARY.md`
 - **Data flow (Loader/Normalizer/Spine/Context):** `docs/DATA_FLOW_LOADER_NORMALIZER_SPINE_AND_CONTEXT.md`
 - **Queue/DLQ checklist:** `docs/EVENT_DRIVEN_QUEUE_CHECKLIST.md`
 - **Next-phase priorities:** AGENTS.md, `docs/ENGINEERING_COPILOT.md` (when present)
+
+---
+
+## 38. Validation and Verification
+
+Checks that can be run to verify catalog, auth, pipeline, and webhook wiring. **Code-first:** run tests and scripts; use this section as a checklist.
+
+| What | How | Where |
+|------|-----|--------|
+| **Connector registry** | Accelerator and MCP `required_connector_ids` exist in catalog; catalog size 50; every entry has id, name, domain, category, authType and an instantiable class. | `pnpm --filter @integratewise/connectors test`; `packages/connectors/src/registry.test.ts` |
+| **Serializable catalog** | `getSerializableCatalog()` returns 50 entries with no class references (safe for API JSON). | Same test file. |
+| **OAuth state** | Authorize stores state in KV with `provider`, `origin`, `user_id`, `tenant_id`. Callback reads state, verifies CSRF, then uses `user_id`/`tenant_id` from state or headers for Supabase upsert. | `services/tenants/src/index.ts`: authorize (OAUTH_STATE_KV.put), callback (get/delete state, stateUserId/stateTenantId). |
+| **Redirect URI consistency** | Same `redirect_uri` used in authorize URL and in token exchange body. | Tenants: `redirectUri = ${origin}/oauth/callback/${provider}` in both. |
+| **Auth-ready vs catalog** | Catalog API returns `authReady: true` only for providers in tenants `AUTH_URLS`/`TOKEN_ENDPOINTS`. Frontend uses `authReady` to show Connect vs Coming soon. | Tenants: `OAUTH_READY_PROVIDERS`; catalog response adds `authReady` per connector. |
+| **Gateway auth enrichment** | JWT verified; `x-tenant-id` and `x-user-id` set on request before forwarding to tenants for list/status/disconnect/callback. | `services/gateway/src/index.ts`: auth block, enrichedHeaders, routeRequest(enrichedRequest, …). |
+| **Pipeline validation** | S6 Validator: required fields, type checks; validation_errors/warnings; tenant validation in S3 Filter. | `services/loader/src/pipeline-stages.ts`: stage6_Validator, stage3 Filter. |
+| **Webhook signature** | Per-provider verification before parsing body (Stripe, HubSpot, Slack, etc.). | `services/loader/src/lib/signature.ts`; handler calls before processing. |
+| **Billing webhooks** | Stripe/Razorpay signature verification in billing service. | `services/billing/lib/webhooks.ts`: WebhookVerifier. |
+
+**Run connector validation:** From repo root, `pnpm --filter @integratewise/connectors test`. All registry tests must pass (catalog size 50, validateRegistry, getSerializableCatalog, instantiable classes).

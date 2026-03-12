@@ -59,6 +59,9 @@ export * from "./domain-master";
 // Accelerators
 export * from "./accelerators";
 
+// Placeholder connectors (catalog entries; full implementation TBD)
+export * from "./placeholders";
+
 // Catalog, registry, and types
 export * from "./catalog-types";
 export * from "./catalog";

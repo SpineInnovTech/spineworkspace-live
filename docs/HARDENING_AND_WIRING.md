@@ -67,11 +67,25 @@
 
 ---
 
+## Flow A, Flow B, Flow C — request path and truth boundary
+
+Single reference for how each flow is wired and where data is allowed to go.
+
+| Flow | Meaning | Entry / trigger | Gateway path → Worker | Writes (stores) | Truth boundary |
+|------|---------|------------------|------------------------|-----------------|-----------------|
+| **Flow A** | Structured tool data (CRM, ERP, billing) | Sync job, webhooks | `/api/v1/connector/*` (sync, OAuth) → CONNECTOR; CONNECTOR → PIPELINE_QUEUE → Loader → Normalizer | **Spine (Supabase)** via Normalizer; tenant_spine_config.domains + allowed entity types enforced | ✅ Only Flow A (and B) update Spine. |
+| **Flow B** | Unstructured docs (PDF, email, Slack, Notion) | Ingest API, connectors | `/api/v1/knowledge/*` → KNOWLEDGE; entity linking → Spine; Normalizer sectorize → Knowledge | **Spine** (entity links) + **Knowledge** (chunks, embeddings); tenant allowed entity types on link | ✅ Same as Flow A. |
+| **Flow C** | AI chat / MCP (Claude, ChatGPT, etc.) | MCP tools, capture_session | `/api/v1/connector/config/mcp-server`, `/mcp/*`, `/tools`, `/invoke`, `/v1/mcp/*` → CONNECTOR → mcp-connector | **Knowledge only** (ai_sessions, ai_session_memories, session_entity_links when allowed); **never** Spine, Context, or Entity 360 | ✅ Flow C never writes to Spine. Entity 360 = Flow A+B only. |
+
+**Flow A — path in code:** Connector sync → PIPELINE_QUEUE → `services/loader` (8-stage pipeline, S3 Filter by tenant domains) → Normalizer (`getTenantAllowedEntityTypes`) → Spine (Supabase). **Flow B:** Knowledge ingest/embed + entity link (tenant-scoped) → Spine link + chunk_embeddings; Normalizer sectorize can write to Knowledge. **Flow C:** `services/mcp-connector` (save_session_memory, capture_session) → D1/Supabase ai_sessions, ai_session_memories; session_entity_links only when entity_type in tenant allowed set.
+
+---
+
 ## 1. End-to-end status (Adaptive Spine: Onboarding → Daily Sync)
 
 | Step | Component | Hardening | Wiring | Notes / location |
 |------|-----------|-----------|--------|-------------------|
-| 1 | **Onboarding complete** | ✅ | ✅ | BFF persists `tenant_spine_config`; frontend calls `workspace.initialize` + `initializeSpine`. |
+| 1 | **Onboarding complete** | ✅ | ✅ | BFF persists `tenant_spine_config`; frontend calls `workspace.initialize` + `initializeSpine`. Full flow: [ONBOARDING_FLOW.md](ONBOARDING_FLOW.md). |
 | 2 | **Tenant config** | ✅ | ✅ | BFF `getTenantSpineConfig` / `getTenantSpineConfigJson`; dashboard, projection, readiness use it. |
 | 3 | **Connector connect / OAuth** | ✅ | ✅ | Credentials per tenant; Loader uses `x-tenant-id`. |
 | 4 | **Initial sync / daily sync** | ✅ | ✅ | Loader passes tenant_id; when Supabase set, filters by `allowedDomainKeys` (S3). |
@@ -200,5 +214,5 @@ These three are part of the canonical architecture; wiring is as follows so they
 
 ## Summary
 
-- **Hardening:** Onboarding, tenant config, BFF (dashboard, projection, readiness, initialize), Loader S3 filter, Normalizer filter, **Entity 360 / dashboard** (getDashboard + buildAccount360View tenant-scoped), GOVERN–HITL–Act are **hardened**. THINK (optional) and context ingestion tenant scoping are **pending**.
-- **Wiring:** Gateway, frontend API, BFF endpoints, cognitive loop (Flow A/B/C, Entity 360, THINK, GOVERN, HITL, ACT, ADJUST, REPEAT, Evidence, AI Agents), **No-Hallucination Library** (static URLs), **MCP** (connector → mcp-connector), and **Accelerators** (intelligence → think) are **wired** and documented in §3. See [WIRING_CHECK_SUMMARY.md](WIRING_CHECK_SUMMARY.md) for route-level verification.
+- **Hardening:** Onboarding, tenant config, BFF (dashboard, projection, readiness, initialize), Loader S3 filter, Normalizer filter, **Entity 360 / dashboard** (getDashboard + buildAccount360View tenant-scoped), **THINK** (tenant allowed entity types from tenant_spine_config), **Context ingestion** (Knowledge + MCP tenant-scoped via getTenantAllowedEntityTypes), and GOVERN–HITL–Act are **hardened**.
+- **Wiring:** Gateway, frontend API, BFF endpoints, **Flow A / B / C** (see Flow table above), cognitive loop (Entity 360, THINK, GOVERN, HITL, ACT, ADJUST, REPEAT, Evidence, AI Agents), **No-Hallucination Library** (static URLs), **MCP** (connector → mcp-connector), and **Accelerators** (intelligence → think) are **wired**. See [WIRING_CHECK_SUMMARY.md](WIRING_CHECK_SUMMARY.md) for route-level verification.

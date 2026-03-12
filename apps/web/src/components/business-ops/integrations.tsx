@@ -112,7 +112,7 @@ export function IntegrationHub() {
         <div>
           <h2>Integration Hub</h2>
           <p className="text-sm text-muted-foreground mt-1">
-            Connectors feed into the Spine SSOT — normalized once, rendered everywhere
+            Connectors feed into the Unified Intelligence Layer (SSOT) — normalized once, rendered everywhere
             {spine.connectedApps.length > 0 && (
               <span className="ml-2 inline-flex items-center gap-1 text-xs text-primary">
                 <Database className="w-3 h-3" />

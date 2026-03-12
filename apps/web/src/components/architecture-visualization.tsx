@@ -167,7 +167,7 @@ export function ArchitectureVisualization() {
                     </span>
                   </div>
                   <p className="text-xs text-white/50 mb-3">
-                    AI reasoning on Spine data. Edge corrections, dual-context analysis, situation convergence, and goal alignment.
+                    AI reasoning on Unified Intelligence Layer data. Edge corrections, dual-context analysis, situation convergence, and goal alignment.
                   </p>
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
                     {[
@@ -213,15 +213,15 @@ export function ArchitectureVisualization() {
                   <div className="flex items-center gap-3 mb-1">
                     <h3 className="text-lg font-black tracking-tight">Truth Layer</h3>
                     <span className="text-[8px] font-bold uppercase tracking-wider bg-white/20 rounded-full px-2.5 py-0.5">
-                      The Spine (SSOT)
+                      Unified Intelligence Layer (SSOT)
                     </span>
                   </div>
                   <p className="text-xs text-white/50 mb-3">
-                    Canonical Spine — single source of truth. Cross-tool entity matching, provenance tracking, schema enforcement, and digital twin.
+                    Unified Intelligence Layer — single source of truth. Cross-tool entity matching, provenance tracking, schema enforcement, and digital twin.
                   </p>
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
                     {[
-                      { icon: Database, label: "Canonical Spine", detail: "2,847 entities" },
+                      { icon: Database, label: "Unified Intelligence Layer", detail: "2,847 entities" },
                       { icon: Layers, label: "Digital Twin", detail: "Multi-source" },
                       { icon: FileText, label: "Evidence Drawer", detail: "Provenance" },
                       { icon: GitBranch, label: "Schema Health", detail: "99.4% match" },

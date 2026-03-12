@@ -3,23 +3,23 @@
 > **Source:** `apps/web/src/components/onboarding/onboarding-flow.tsx`  
 > **Backend:** `POST /api/v1/workspace/initialize` → BFF upserts `tenant_spine_config` (see [HARDENING_AND_WIRING.md](HARDENING_AND_WIRING.md)).  
 > **Canonical (docs):** L0 Onboarding = **Who / Why / Domain** → `tenant_spine_config` (domains, active_ctx, depth_matrix_snapshot, connected_connectors).  
-> **Departments × Industries:** Target 7-step onboarding with progressive hydration; see [DEPARTMENTS_INDUSTRIES_SPINE_MODEL.md](DEPARTMENTS_INDUSTRIES_SPINE_MODEL.md).
+> **Full flow:** [docs/ONBOARDING_FLOW.md](ONBOARDING_FLOW.md) — steps, API, BFF, and how onboarding drives Work.
 
 ---
 
-## Current flow (3 steps)
+## Current flow (7 steps)
 
-| Step | Label | Questions | Sent to backend? |
-|------|--------|-----------|-------------------|
-| **0** | Identity | First name, Last name | ✅ → `userName` |
-| | | "What best describes your role?" (8 options) | ✅ → `role` + `activeCtx` |
-| | | "How do you work?" (Just me / Part of a team / I manage a team) | ❌ **Not sent** (`workSetup`) |
-| **1** | Work Objects | "What's the main thing you manage?" (4 options) | ✅ → `mainEntity` → `orgType` |
-| | | "How do you track progress?" (8 metrics, multi-select) | ❌ **Not sent** (`progressMetrics`) |
-| **2** | Work Style | "Connect your tools" (12 apps) | ✅ → `connectedApps` |
-| | | "How does your day start?" (4 options) | ❌ **Not sent** (`dayStart`) |
+| Step | Id | Label | Questions | Sent to backend? |
+|------|-----|--------|-----------|-------------------|
+| **0** | usage-type | Type | "How will you use IntegrateWise?" (Personal / Work / Business) | ✅ → `userType` |
+| **1** | industry | Industry | "What industry are you in?" (11 options: SaaS/Tech, Healthcare, etc.) | ✅ → `industry` |
+| **2** | department | Department | "Which areas do you work in?" (12 depts, multi-select) | ✅ → `departments`; first → `activeCtx` |
+| **3** | company-size | Size | Company size (Solo, Startup, Small, Medium, Large, Enterprise) | ✅ → `companySize` |
+| **4** | tools | Tools | Connect tools (structured: HubSpot, Salesforce, Stripe…; unstructured: Notion, Drive, Slack…; AI: ChatGPT, Claude, Gemini) | ✅ → `connectedApps` |
+| **5** | outcome | Outcome | "What do you want to achieve?" (6 options: Pipeline visibility, Customer health, etc.) | ✅ → `desiredOutcome` |
+| **6** | workspace | Workspace | First name, Last name; optional workspace name | ✅ → `userName`, `workspaceName` |
 
-**State that exists but is never shown in UI:** `industry` (unused).
+**Progressive hydration:** After step 1 (industry) and step 2 (departments), the app can call `workspace.initialize` with partial payload so tenant_spine_config is updated early (optional; see App.tsx `handleOnboardingStepComplete`).
 
 ---
 
@@ -28,22 +28,27 @@
 | Payload field | BFF usage |
 |---------------|-----------|
 | `userName` | Audit log; default "User" if missing |
-| `role` | Audit log; default "business-ops" |
-| `activeCtx` | **Drives `domains`** via `activeCtxToDomains(activeCtx)`; stored in `tenant_spine_config.active_ctx` and `domains` |
-| `connectedApps` | Stored as `tenant_spine_config.connected_connectors` and in `depth_matrix_snapshot` |
-| `orgType` | Stored in `tenant_spine_config.org_type` (PRODUCT | SERVICES | HYBRID) |
+| `activeCtx` | From first selected department; stored in `tenant_spine_config.active_ctx` |
+| `departments` | **Directly** → `tenant_spine_config.domains` (multi-select; no longer single role→CTX only) |
+| `connectedApps` | `tenant_spine_config.connected_connectors` and `depth_matrix_snapshot.connected_connectors` |
+| `orgType` | Derived from userType (business→HYBRID, else PRODUCT); `tenant_spine_config.org_type` |
+| `industry` | `tenant_spine_config.industry` and `depth_matrix_snapshot.industry` (migration 054) |
+| `companySize` | `tenant_spine_config.company_size` |
+| `userType` | `tenant_spine_config.user_type` |
+| `desiredOutcome` | Audit log; also in `depth_matrix_snapshot.desired_outcome` (see BFF) |
+| `workspaceName` | Audit log; also in `depth_matrix_snapshot.workspace_name` (see BFF) |
 
-**Role → activeCtx mapping (frontend):**
+**Department → activeCtx (frontend):** First selected department maps to CTX (e.g. SALES→CTX_SALES, CUSTOMER_SUCCESS→CTX_CS, ENGINEERING→CTX_TECH). Full list in `onboarding-flow.tsx` `DEPARTMENTS`.
 
-- Customer Success → CTX_CS  
-- Sales / Rev Ops → CTX_SALES  
-- Project Mgmt → CTX_PM  
-- Product / Eng → CTX_TECH  
-- Support → CTX_SUPPORT  
-- Marketing → CTX_MARKETING  
-- Founder / Solo, Other → CTX_BIZOPS  
+---
 
-**activeCtx → domains (BFF):** CTX_SALES→SALES, CTX_CS→CSM, CTX_PM→PROJECTS, CTX_TECH→ENGINEERING, CTX_SUPPORT→SUPPORT, CTX_MARKETING→MARKETING, CTX_BIZOPS→['SALES','CSM','FINANCE'].
+## After onboarding complete (App.tsx)
+
+1. **spine.initialize** (legacy `/spine/initialize`) — client state + optional backend.
+2. **workspace.initialize** — `POST /api/v1/workspace/initialize` with full 7-step payload → BFF upserts `tenant_spine_config`.
+3. **workspace.initializeSpine** — `POST /api/v1/workspace/initialize-spine` with `domain: departments[0]`, `connectors`, `industry` → seeds schema observations for primary domain.
+4. **Auth:** Set `user_metadata.onboarding_complete = true` (so next load goes straight to workspace).
+5. **Navigation:** `setAuthState("workspace")` → WorkspaceShell with `initialCtx` from onboarding; nav and content driven by `tenant_spine_config.domains`.
 
 ---
 
@@ -51,22 +56,22 @@
 
 | Issue | Recommendation |
 |-------|----------------|
-| **workSetup** collected but not passed to `onComplete` | Either include in payload (and extend BFF if needed for permissions/visibility) or remove the question. |
-| **progressMetrics** collected but not passed | Either pass to backend (e.g. for Depth Matrix / metrics preferences) or remove. |
-| **dayStart** collected but not passed | Either pass for "first view" / default landing or remove. |
-| **industry** state never rendered | Remove unused state or add an optional "Industry?" question. |
-| **Hardcoded fallback name** "Nirmal Price" in `onComplete` | Use a generic fallback (e.g. "User") or leave empty and let BFF use "User". |
+| **desiredOutcome / workspaceName** only in audit_log | BFF now stores them in `depth_matrix_snapshot` so GET tenant-config can expose them for "Getting Started" or first-view personalization. |
+| **Connector IDs** | Onboarding uses: hubspot, salesforce, notion, drive, gmail, slack, confluence, sharepoint, chatgpt, claude, gemini, postgresql, jira, airtable, mysql, stripe, quickbooks, zendesk. Align with connector catalog and pipeline provider keys. |
 
 ---
 
 ## Alignment with docs (Who / Why / Domain)
 
-- **Who:** Name (first + last) ✅  
-- **Why:** Role + org type (and implicitly work setup) — partially covered; workSetup not persisted.  
-- **Domain:** Single primary domain derived from **role** → `activeCtx` → `domains`. Docs sometimes say "domain(s): Sales, CSM, Finance, Eng" as multi-select; current UX is one primary domain from role. To support multiple domains, add an explicit "Which areas do you work in?" (multi-select) and map to `domains` in BFF.
+- **Who:** First name + Last name → `userName` ✅  
+- **Why:** userType + desiredOutcome + departments (implicitly why) ✅  
+- **Domain:** **Multi-select departments** → `domains` in tenant_spine_config; first department drives `activeCtx` and initial Work view ✅  
 
 ---
 
-## Connector IDs
+## Connector IDs (onboarding-flow.tsx)
 
-Onboarding shows: gmail, outlook, slack, teams, calendar, notion, drive, github, hubspot, salesforce, zoom, figma. These are sent as `connected_connectors`. Ensure connector/OAuth and pipeline use the same provider keys (e.g. hubspot, salesforce) where applicable.
+Structured: hubspot, salesforce, postgresql, jira, airtable, mysql, stripe, quickbooks, zendesk.  
+Unstructured: notion, drive, gmail, slack, confluence, sharepoint.  
+AI: chatgpt, claude, gemini.  
+Ensure connector/OAuth and pipeline use the same provider keys where applicable.
