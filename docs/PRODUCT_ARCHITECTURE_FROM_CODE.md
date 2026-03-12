@@ -33,6 +33,12 @@ This document is **derived from the codebase** — config files, gateway routes,
 
 **Data rule:** Every piece of data must flow through L3 before reaching L1 or L2. No shortcuts.
 
+**Spine ↔ UI (hard rule):** Do **not** map all spine/Unified Intelligence Layer fields to workspace or domain UI. The spine has its **own separate UI** for full schema and field-level detail. Workspace and other UIs show only **basic-to-needed** data (e.g. key ids, status, primary metrics, minimal list/drill-down) plus the **metrics that matter** for the journey. No 1:1 spine-field-to-screen mapping. See Rule 11 in `.cursor/rules/hard-rules-execution.mdc`.
+
+**Not migration / not “all-data” integration (hard rule):** We are **not a migration tool** and **not an integration platform** whose purpose is to wire or bring **all** data to the spine or UI. Connectors and pipeline serve **cognitive value** (context, signals, decisions, governance); spine and UI are fed what is **needed for the journey**, not “everything.” Do not design or position as migration/ETL or “sync all your data into one place.” See Rule 12 in `.cursor/rules/hard-rules-execution.mdc`.
+
+**Strict schema:** We follow the schema at a **strict level**. Spine / Unified Intelligence Layer schema is the single source of truth; no deviations, ad-hoc fields, or parallel schemas. Writes use only defined schema fields and entity types; reads and APIs align to the schema. See Rule 13 in `.cursor/rules/hard-rules-execution.mdc`.
+
 **Product target:** **12 × 11** — **12 Departments × 11 Industries**. Not only 2 departments; the Unified Intelligence Layer and happy paths are defined on both axes: 12 department (functional) happy paths and 11 industry (vertical) schema extensions. Each department has an end-to-end journey; each industry extends the Unified Intelligence Layer with industry-specific entities and compliance. Target: 12 × 11 covered (department journeys + industry schema). See §7.1 for both tables and the composition model.
 
 **L0 in app (from code):** `App.tsx` routes: if user is authenticated and `onboarding_complete` → workspace; else → onboarding. `OnboardingFlow` component handles L0; `api-client` has `initializeWorkspace` for L0→L3 (tenant UIL/spine config persistence).
@@ -178,7 +184,11 @@ integratewise-apac, personal, account-success, revops, salesops, marketing, supp
 
 **Per 12×11 wiring:** For each **department**: (1) workspace-config / nav, (2) role-domain modules.ts + loader, (3) content router → real view, (4) connectors + pipeline for that department’s entity types, (5) THINK → GOVERN → HITL → ACT + audit visible. For each **industry**: schema extensions (migrations, canonical fields, Loader/Normalizer mapping) so that department views can show industry-specific entities and compliance. **Design status:** track coverage in **docs/DESIGN_SOURCES_INTEGRATION.md** (12 departments table, 11 industries table, optional 12×11 matrix); `docs/DEPARTMENTS_INDUSTRIES_SPINE_MODEL.md` for 12×11 model.
 
-**Reference:** `docs/SPINE_AS_FOUNDATION_ARCHITECTURE.md` §12 Departments × 11 Industries; `.cursor/rules/user-journey-copilot.mdc`; `docs/DEPARTMENTS_INDUSTRIES_SPINE_MODEL.md`.
+**Happy path wiring (12 departments):** see **docs/HAPPY_PATH_WIRING_12_DEPARTMENTS.md** for per-department happy path definition, CTX → DomainId, nav, and code locations.
+
+**Spine schema growth:** The spine schema grows per tenant (syncs, new connectors; at least weekly). The router merges **baseline (industry × department)** with **tenant-grown state** from `spine_schema_registry` so resolution picks up new entity types and fields without a deploy. See **docs/SPINE_SCHEMA_GROWTH_AND_ROUTER.md**.
+
+**Reference:** `docs/SPINE_AS_FOUNDATION_ARCHITECTURE.md` §12 Departments × 11 Industries; `.cursor/rules/user-journey-copilot.mdc`; `docs/DEPARTMENTS_INDUSTRIES_SPINE_MODEL.md`; `docs/HAPPY_PATH_WIRING_12_DEPARTMENTS.md`; `docs/SPINE_SCHEMA_GROWTH_AND_ROUTER.md`.
 
 ---
 

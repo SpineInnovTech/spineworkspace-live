@@ -197,13 +197,60 @@ function getAllowedEntityTypesForTenant(tenantDomains: string[], industry?: stri
   return allowed.size > 0 ? allowed : null;
 }
 
+/** Tenant-grown schema from spine_schema_registry (schema grows with syncs; merge with baseline so router picks it up). */
+export interface TenantGrownSchema {
+  entityTypes: Set<string>;
+  fieldsByEntity: Record<string, Set<string>>;
+}
+
+async function getTenantGrownSchema(env: Env, tenantId: string): Promise<TenantGrownSchema> {
+  const entityTypes = new Set<string>();
+  const fieldsByEntity: Record<string, Set<string>> = {};
+  if (!tenantId || !env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) return { entityTypes, fieldsByEntity };
+  try {
+    const { createClient } = await import('@supabase/supabase-js');
+    const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
+    const { data } = await supabase
+      .from('spine_schema_registry')
+      .select('entity_type, field_path, field_key')
+      .eq('tenant_id', tenantId);
+    for (const row of data || []) {
+      const et = row.entity_type as string;
+      const field = (row.field_path as string) || (row.field_key as string);
+      if (et) entityTypes.add(et);
+      if (et && field) {
+        if (!fieldsByEntity[et]) fieldsByEntity[et] = new Set();
+        fieldsByEntity[et].add(field);
+      }
+    }
+  } catch {
+    // no Supabase or table missing
+  }
+  return { entityTypes, fieldsByEntity };
+}
+
+/** Allowed entity types = baseline (industry × department) ∪ tenant-grown (spine_schema_registry). So when schema grows, router picks it up. */
+async function getAllowedEntityTypesForTenantWithGrowth(
+  env: Env,
+  tenantId: string,
+  tenantDomains: string[],
+  industry?: string | null
+): Promise<Set<string> | null> {
+  const baseline = getAllowedEntityTypesForTenant(tenantDomains, industry);
+  const grown = await getTenantGrownSchema(env, tenantId);
+  if (grown.entityTypes.size === 0) return baseline;
+  const merged = new Set<string>(baseline || []);
+  for (const et of grown.entityTypes) merged.add(et);
+  return merged.size > 0 ? merged : baseline;
+}
+
 async function getDashboard(env: Env, tenantId: string, domain = ''): Promise<Response> {
   try {
     // Spine-only hardening: resolve tenant_id → tenant Spine config; scope to tenant's domains
     const tenantConfig = await getTenantSpineConfigJson(env, tenantId);
     const tenantDomains = tenantConfig.domains?.length ? tenantConfig.domains : [];
     const effectiveDomain = domain || (tenantDomains.length > 0 ? tenantDomains[0] : '');
-    const allowedEntityTypes = getAllowedEntityTypesForTenant(tenantDomains, tenantConfig.industry);
+    const allowedEntityTypes = await getAllowedEntityTypesForTenantWithGrowth(env, tenantId, tenantDomains, tenantConfig.industry);
     const qs = effectiveDomain ? `?domain=${effectiveDomain}&limit=50` : '?limit=50';
     const entitiesRes = await env.SPINE.fetch(new Request(
       `https://spine/api/entities${qs}`,
@@ -1230,40 +1277,42 @@ async function getReadiness(env: Env, tenantId: string): Promise<Response> {
         : Object.keys(DOMAIN_SPINE_CONFIG)
     );
 
-    const { data: fields } = await supabase
-      .from('spine_expected_fields')
-      .select('entity_type, field_key, source_system')
+    // Observed = tenant-grown schema (spine_schema_registry). Schema grows with syncs; router picks it up.
+    const { data: observedRows } = await supabase
+      .from('spine_schema_registry')
+      .select('entity_type, field_path, field_key')
       .eq('tenant_id', tenantId);
 
-    const { data: observed } = await supabase
-      .from('spine_observed_fields')
-      .select('entity_type, field_key')
-      .eq('tenant_id', tenantId);
-
-    const expectedByType: Record<string, string[]> = {};
-    for (const f of (fields || [])) {
-      (expectedByType[f.entity_type] ||= []).push(f.field_key);
-    }
     const observedByType: Record<string, Set<string>> = {};
-    for (const o of (observed || [])) {
-      (observedByType[o.entity_type] ||= new Set()).add(o.field_key);
+    const grownEntityTypes = new Set<string>();
+    for (const o of (observedRows || [])) {
+      const et = o.entity_type as string;
+      const field = (o.field_path as string) || (o.field_key as string);
+      if (et) grownEntityTypes.add(et);
+      if (et && field) {
+        if (!observedByType[et]) observedByType[et] = new Set();
+        observedByType[et].add(field);
+      }
     }
 
     const domainReadiness: Record<string, any> = {};
     for (const [domain, baseConfig] of Object.entries(DOMAIN_SPINE_CONFIG)) {
       if (!allowedKeys.has(domain)) continue;
       const config = industry ? getSpineConfig(industry, domain) : baseConfig;
+      // Expected = baseline priority_fields (no tenant_id on spine_expected_fields in current migrations)
+      const baseEntityTypes = new Set<string>(config.entity_types);
+      for (const et of grownEntityTypes) baseEntityTypes.add(et);
       let totalExpected = 0;
       let totalObserved = 0;
       const buckets: any[] = [];
 
-      for (const entityType of config.entity_types) {
-        const expected = expectedByType[entityType]?.length || config.priority_fields[entityType]?.length || 0;
-        const obs = observedByType[entityType]?.size || 0;
-        totalExpected += expected;
-        totalObserved += Math.min(obs, expected);
+      for (const entityType of baseEntityTypes) {
+        const expected = config.priority_fields[entityType]?.length ?? 0;
+        const obs = observedByType[entityType]?.size ?? 0;
+        totalExpected += expected || (obs > 0 ? obs : 0);
+        totalObserved += expected > 0 ? Math.min(obs, expected) : obs;
 
-        const coverage = expected > 0 ? Math.round((Math.min(obs, expected) / expected) * 100) : 0;
+        const coverage = expected > 0 ? Math.round((Math.min(obs, expected) / expected) * 100) : (obs > 0 ? 100 : 0);
         buckets.push({
           capability: entityType,
           state: coverage >= 80 ? 'live' : coverage >= 30 ? 'seeded' : coverage > 0 ? 'adding' : 'off',

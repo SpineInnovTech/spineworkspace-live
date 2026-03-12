@@ -170,6 +170,11 @@ export function WorkspaceShell({ children, initialCtx, onNavigateToOverview, onL
       case "CTX_TECH": return "tech";
       case "CTX_PM": return "personal";
       case "CTX_BIZOPS": return "integratewise-apac";
+      case "CTX_REVOPS": return "revops";
+      case "CTX_PRODUCT":
+      case "CTX_SUPPLY_CHAIN":
+      case "CTX_SERVICE_OPS": return "custom-dynamic";
+      case "CTX_EXECUTIVE": return "integratewise-apac";
       default: return null;
     }
   }, [currentInitialCtx]);
@@ -251,6 +256,14 @@ export function WorkspaceShell({ children, initialCtx, onNavigateToOverview, onL
       allowedDeepDives.push("legal");
     if (currentInitialCtx === "CTX_HR" || currentRole.toLowerCase().includes("hr"))
       allowedDeepDives.push("hr");
+    if (currentInitialCtx === "CTX_REVOPS" || currentRole.toLowerCase().includes("revops"))
+      allowedDeepDives.push("revops");
+    if (currentInitialCtx === "CTX_PRODUCT" || currentRole.toLowerCase().includes("product"))
+      allowedDeepDives.push("custom-dynamic");
+    if (currentInitialCtx === "CTX_SUPPLY_CHAIN" || currentRole.toLowerCase().includes("supply"))
+      allowedDeepDives.push("custom-dynamic");
+    if (currentInitialCtx === "CTX_SERVICE_OPS" || currentRole.toLowerCase().includes("service"))
+      allowedDeepDives.push("custom-dynamic");
     if (currentInitialCtx === "CTX_TECH" || currentRole.toLowerCase().includes("tech"))
       allowedDeepDives.push("tech");
   }
