@@ -5,6 +5,25 @@
 
 ---
 
+## What is the Adaptive Spine? (in short)
+
+The **Adaptive Spine** is **intelligent plumbing** that connects all your business systems into **one living nervous system**. It wires:
+
+| Connected to | Examples |
+|--------------|----------|
+| **Business systems** | CRM (HubSpot, Salesforce), ERP/accounting (Tally, Stripe, QuickBooks), WhatsApp, IoT/machines (shop floor), emails, bots, product usage, historical data |
+| **Departments × Industries** | **12 Departments** (Sales, Marketing, RevOps, Customer Success, Support, Engineering, Product, Finance, Legal, HR, Supply Chain, Service Ops) × **11 Industries** (SaaS/Tech, Professional Services, Healthcare, Education, Manufacturing, Automotive, Retail/Commerce, Financial Services, Logistics, Media, Public Sector). Industry = schema extension (entities + compliance). Department = functional layer (metrics + connectors). |
+| **Connectors (Flow A)** | Structured sync from CRM, billing, support, productivity tools — Loader → Normalizer → Spine |
+| **Unstructured (Flow B)** | Docs, mail, PDF, images, chats — entity-linked to Spine; Knowledge |
+| **AI (Flow C)** | AI connectors (ChatGPT, Claude, Gemini); read-only Library + Knowledge UI → AI insights; BYOK. **Never writes to Spine or Entity 360.** |
+| **Intelligence (L2)** | Entity 360 (read-only), THINK, GOVERN, HITL, ACT, ADJUST — all on Spine only |
+| **Workspace & UI** | Dashboards, department modules, goals & metrics, cross-domain links, Evidence Drawer |
+| **Pipeline & sync** | 8-stage Loader, Normalizer, creamy (60s) / needed (~1 day) / delta sync, webhooks |
+
+**One Spine.** All features — connectors, intelligence, workspace, goals, context, AI insights — connect through it. Value is delivered only when the **whole chain** (ingestion, context, intelligence, UI) runs on the Spine. If it's not in the Spine, it's not in the system.
+
+---
+
 ## Core Principle
 
 ```
@@ -28,6 +47,8 @@
 **If the Spine is rich → Intelligence is rich → Workspace loads with value in 60s**  
 **If the Spine is shallow → Intelligence is shallow → Empty dashboards**  
 **If it’s not in the Adaptive Spine, it’s not in the system.**
+
+**Truth boundary rule:** **Only Flows A and B can update the Spine. Flow C never updates the Spine.** This prevents AI output from becoming truth; Entity 360 aggregates only truth-backed data. See [SPINE_END_TO_END_FLOW_DIAGRAM.md](SPINE_END_TO_END_FLOW_DIAGRAM.md) § Truth boundary rule and § Three-flow architecture.
 
 **Spine connects with each and every thing:** Context (storing and linking of context), AI Chats, AI, all intelligence layers (THINK, GOVERN, ACT, ADJUST), backend services, Loader, 8-stage pipeline, Normalizer, connectors — and the repeat loop (LOAD → NORMALIZE → STORE → THINK → REVIEW & APPROVE → ACT → REPEAT). No component operates without the Spine. **DT360** (Entity 360 + Think + all intelligent services) is wired with the Spine only — nothing anchors separately; see [DT360 and intelligent services: single anchor (Spine)](#dt360-and-intelligent-services-single-anchor-spine).
 
@@ -63,29 +84,64 @@ The Spine is the single source of truth. **If the Spine has rich, domain-specifi
 
 Migrations **033 (CSM), 045 (RevOps/SalesOps), 046 (Marketing/Support), and 047 (Finance/Legal/HR/Engineering/Personal/BizOps)** deliver ~120 tables across all 12 domains. The Loader's `CANONICAL_FIELDS` and the Normalizer's `EntityType` are expanded to match. The chain is: **Onboarding picks domain → Connectors pull raw data → Loader normalizes fields → Spine stores with full depth → Intelligence reads and reasons → Workspace renders value.**
 
+**Enterprise connector spec:** For the full inventory of connectors by department and industry, connector profiles (API type, data objects, auth, sync, spine mapping), top-30 MVP list, onboarding questions and default selections, and connector × department × industry matrix, see [ENTERPRISE_CONNECTOR_SPEC.md](ENTERPRISE_CONNECTOR_SPEC.md). Key architecture clarifications from that spec: (1) **Departments and industries are separate axes** — departments = horizontal functions; industries = vertical schemas (schema extensions). (2) **Data flow order** is Loader → Normalizer → Spine (normalization before merge into spine). (3) **Context connectors** (Slack, Email, Calendar) and **AI connectors** are pipeline inputs; context feeds the spine, AI is inference-only and does not write to spine. (4) **Spine layering:** L1 = core entities; L2 = department views; L3 = industry schemas. (5) **Onboarding** should branch explicitly for **Personal vs Business** (multi-workspace for Business).
+
 ---
 
-## 12 domains and implementation phases
+## 12 Departments × 11 Industries
 
-The **12 domains** are: **Sales/RevOps**, **Finance**, **CSM**, **Engineering**, **Marketing**, **Legal**, **HR/People**, **Supply Chain**, **Support**, **Freelancers**, **Healthcare**, **Education**. **Automotive** is a 13th vertical (Phase 5). Depth Matrix and Spine schema are defined per domain; connectors and workspace modules expand per these domains.
+The Spine uses a **two-axis model** — not a flat list of "domains":
 
-| Domain | Complexity | Revenue Impact | Implementation Phase |
-|--------|------------|----------------|----------------------|
-| **Sales/RevOps** | High | Critical | Phase 1 (Week 1–2) |
-| **Finance** | High | Critical | Phase 1 (Week 3–4) |
-| **CSM** (e.g. MuleSoft model) | Medium | High | Phase 1 (Week 1–4) |
-| **Engineering** | Medium | Medium | Phase 2 (Week 5–6) |
-| **Marketing** | Medium | High | Phase 2 (Week 5–6) |
-| **Legal** | Low | Medium | Phase 2 (Week 7–8) |
-| **HR/People** | High | Medium | Phase 3 (Week 9–10) |
-| **Supply Chain** | High | Variable | Phase 3 (Week 9–12) |
-| **Support** | Low | High | Phase 3 (Week 11–12) |
-| **Freelancers** | Low | Entry Market | Phase 4 (Week 13–14) |
-| **Healthcare** | Very High | Vertical | Phase 4 (Week 13–16) |
-| **Education** | Medium | Vertical | Phase 4 (Week 15–16) |
-| **Automotive** | High | Vertical | Phase 5 (Week 17–20) |
+### 12 Departments (functional axes)
 
-Depth Matrix and Spine schema per tenant define what is unlocked per domain; workspace value is delivered only when the adaptive schema has the depth for that domain.
+Departments are **horizontal functions** within any organization. Each department has its own entity types, metrics, connectors, and intelligence features layered onto the Spine.
+
+| # | Department | Description |
+|---|-----------|-------------|
+| 1 | **Sales** | Pipeline, deals, forecasting, territories |
+| 2 | **Marketing** | Campaigns, attribution, MQLs, content |
+| 3 | **RevOps** | Revenue operations, quota, forecasting accuracy |
+| 4 | **Customer Success** | Health scores, renewals, adoption, outcomes |
+| 5 | **Support** | Tickets, SLA, CSAT, knowledge base |
+| 6 | **Engineering** | Sprints, incidents, deploys, DORA metrics |
+| 7 | **Product** | Features, roadmap, usage analytics |
+| 8 | **Finance** | Invoices, AR/AP, rev rec, cash flow, DSO |
+| 9 | **Legal** | Contracts, clauses, obligations, compliance |
+| 10 | **HR** | HRIS, comp bands, engagement, attrition risk |
+| 11 | **Supply Chain** | Orders, inventory, suppliers, fulfilment |
+| 12 | **Service Ops** | Field service, work orders, asset management |
+
+### 11 Industries (vertical schema extensions)
+
+Industries define **vertical context** — they extend the Spine with industry-specific entities, fields, compliance requirements, and regulatory schemas. An industry is **not** a separate department; it is a schema layer applied on top of departments.
+
+| # | Industry | Schema Extensions (examples) |
+|---|---------|-----------------------------|
+| 1 | **SaaS / Technology** | Product usage, MRR/ARR, churn, feature adoption |
+| 2 | **Professional Services** | Utilisation, billable hours, project margin |
+| 3 | **Healthcare** | Patient, Claim, Provider, HIPAA compliance |
+| 4 | **Education** | Student, Enrolment, Course, LMS outcomes |
+| 5 | **Manufacturing** | BOM, production orders, quality, shop floor |
+| 6 | **Automotive** | Vehicle, VIN, service history, warranty, parts |
+| 7 | **Retail / Commerce** | SKU, inventory, POS, customer lifetime value |
+| 8 | **Financial Services** | Portfolio, KYC, risk scoring, regulatory |
+| 9 | **Logistics** | Shipment, route, carrier, customs, tracking |
+| 10 | **Media** | Content, audience, rights, distribution |
+| 11 | **Public Sector** | Citizen, case, compliance, grant, audit |
+
+### Composition: Resource Types + Traits
+
+The Spine schema is composed using a **Resource Types (Industry) + Traits (Department)** pattern:
+
+- **Industry** defines the **base schema** — core entities, industry-specific fields, compliance requirements.
+- **Department** layers **functional behaviour** — metrics, connectors, intelligence features, workspace modules.
+
+Example: A **Healthcare** company with a **Sales** department gets:
+- Industry base: Patient, Provider, Claim, HIPAA fields
+- Department layer: Pipeline, deals, forecasting, territory metrics
+- Composed result: Sales entities enriched with healthcare context (e.g. deals linked to providers, contracts with HIPAA clauses)
+
+Depth Matrix and Spine schema per tenant define what is unlocked per department; industry schema extensions are available from onboarding day 1 when the tenant selects their industry.
 
 ---
 
@@ -101,7 +157,7 @@ Depth Matrix and Spine schema per tenant define what is unlocked per domain; wor
 | **Loader (8 stages)** | `iw_canonical_fields` maps connector paths → Spine column names; domain + entity_type → Spine table. Writes only to Spine. |
 | **Normalizer** | EntityType + domain match Spine; sectorize writes only to Spine tables. |
 | **Context (storing and linking)** | Docs, emails, chats stored and linked via Spine (`context_extractions`, files, entity_type/entity_id). Entity resolution from Spine. |
-| **AI Chats** | MCP capture → ai_sessions/ai_session_memories → triage → Spine-linked memory → Entity 360. |
+| **AI Chats (Flow C)** | MCP capture → ai_sessions/ai_session_memories → session/daily/weekly summaries (delta) → **Knowledge UI** only. **Never** Spine, Context, or Entity 360. Read-only Library + Knowledge UI → AI insights. |
 | **AI** | Reasons over Entity 360 (Spine + Knowledge + Signals); proposals and evidence Spine-shaped. |
 | **Intelligence layer (THINK, GOVERN, ACT, ADJUST)** | Read/write only Spine tables/views; Entity 360 is the single input to THINK; GOVERN/ACT/ADJUST use Spine + proposal. |
 | **Backend services** | Gateway, pipeline, cognitive-brain, knowledge, stream-gateway, govern, act, think: Spine-shaped data only. |
@@ -141,7 +197,8 @@ Depth Matrix and Spine schema per tenant define what is unlocked per domain; wor
 | **Entity 360 → THINK → GOVERN → HITL → ACT → ADJUST → repeat** | [Where Things Connect: Entity 360 → Think → Govern → HITL → …](#where-things-connect-entity-360--think--govern--hitl--signals--evidence--adjust--repeat) — loop and evidence wiring |
 | **Happy paths (frontend + backend + Spine)** | [FULL_REPO_WIRING_HAPPY_PATHS.md](FULL_REPO_WIRING_HAPPY_PATHS.md) |
 | **Wiring verification (code vs doc)** | [WIRING_CHECK_SUMMARY.md](WIRING_CHECK_SUMMARY.md) — Gateway, BFF, frontend, Loader, Normalizer checked against this doc |
-| **Landing → every step (one diagram)** | [SPINE_END_TO_END_FLOW_DIAGRAM.md](SPINE_END_TO_END_FLOW_DIAGRAM.md) — single flow from landing through L0/L1/L2/L3, connectors, pipeline, Spine, cognitive loop, Flow B/C, analytics, stream; all features, Spine-based. |
+| **Hardening and wiring (single ref)** | [HARDENING_AND_WIRING.md](HARDENING_AND_WIRING.md) — consolidated status: Adaptive Spine end-to-end (12 steps), cognitive loop wiring, Gateway/frontend, BFF Spine-only, Loader/Normalizer hardening; pending items and key file refs. |
+| **Landing → every step (one diagram)** | [SPINE_END_TO_END_FLOW_DIAGRAM.md](SPINE_END_TO_END_FLOW_DIAGRAM.md) — single flow from landing through L0/L1/L2/L3, connectors, pipeline, Spine, cognitive loop, Flow B/C, analytics, stream; all features, Spine-based. **Canonical visual:** [Spine-Based End-to-End Flow — Integrated & Adaptive](SPINE_END_TO_END_FLOW_DIAGRAM.md#canonical-flow-diagram-spine-based-end-to-end--integrated--adaptive) (diagram image in that doc). |
 
 **Rule:** If it’s not in the Spine, it’s not wired. Every connection above is either **from** the Spine schema (Loader, Normalizer, Connectors) or **to** the Spine (Context, AI, L2, backend, loop).
 
@@ -198,12 +255,15 @@ End-to-end flow: **frontend → Gateway → downstream Workers → Spine (Supaba
 | 6 | **ADJUST** | Learns from denials; feedback into extraction/scoring. |
 | 7 | **Repeat** | Spine/Knowledge updated → Entity 360 picks up new data → loop continues. |
 
-**5. Context and AI chats (Flow B + Flow C)**
+**5. Connectors: Flow A, Flow B, Flow C (Flow B and Flow C are connectors, not separate flows)**
 
-| Flow | Path | Spine link |
-|------|------|------------|
-| **Flow B** | Docs/emails → context extractor → entity linking → **Spine** (`context_extractions`, files, entity_type/entity_id). | All context stored/linked via Spine. |
-| **Flow C** | AI chat → MCP Connector → `ai_sessions` / `ai_session_memories` → triage → `consolidated_memories` with entity_type/entity_id → **Entity 360** includes them → THINK uses in fusion. | entity_type/entity_id (or linked_entity_id) = Spine link. |
+| Family | What | Link to truth? | Path |
+|--------|------|----------------|------|
+| **Flow A** | Structured connectors (CRM, billing, support, etc.) | **Yes.** | Connector → Loader → Normalizer → **Spine**. |
+| **Flow B** | **Connectors** for unstructured content: **Doc**, **Mail**, **PDF**, **Images**, **Chats**. | **Yes.** Docs, legal files, mails, PDFs stay **intact and connected** to Spine. | Ingest → entity linking → **Spine** (`context_extractions`, files, entity_type/entity_id). Knowledge linked to Spine. |
+| **Flow C** | **AI connectors** or **custom connectors** for AI. AI chats **via AI agents only**. | **No.** **AI chats and conversations never link to truth or context.** Chat content is never written to Spine or context. | Flow C connects to **AI**, **No-Hallucination Library**, **Knowledge UI** (read-only backup/context about truth). From that, **AI insights** flow. Purpose: persistence of chats, context-aware AI, proactive **twin-based** behaviour. **BYOK (Bring Your Own Key)** for AI tools: tenant/user can supply own API keys for AI providers. |
+
+**Entity 360** is built from **Spine + Knowledge + Signals** only (Flow A + Flow B). Flow C does **not** feed Entity 360 or truth; AI has read-only access to Library and Knowledge UI for insights; **AI chat content never enters truth or context**.
 
 **6. Key code locations**
 
@@ -234,23 +294,27 @@ It is **not only** Stage 1 (Spine Schema Based Connector → Loader → Normaliz
 | **Stage 1: Spine Schema Based Connector → Loader → Normalizer → Spine** | Ingest writes only to Spine; canonical fields and entity types come from Spine. | Raw data becomes one coherent graph. |
 | **Intelligence layer (L2)** | THINK, GOVERN, ACT, ADJUST read and write **only** Spine tables/views. No parallel “intelligence schema.” | **Real intelligence** — insights and proposals are grounded in Spine entities and relationships. |
 | **All backend services** | Gateway, pipeline, cognitive-brain, knowledge, stream-gateway, govern, act, think, etc. operate on **Spine-shaped data** only. Queries and responses align to Spine. | **Value is delivered** — services behave consistently and stay aligned with one source of truth. |
-| **Context: docs, emails, AI chats** | Ingested context is **stored and linked** via Spine (e.g. `context_extractions`, entity links). Structure and entity resolution follow Spine. | **Context becomes intelligent** — “this email mentions Account X” is a Spine link; AI and L2 see one graph. |
-| **AI (reasoning, chat, recommendations)** | AI reasons **over Spine only** — Entity 360, cross-links, goals, metrics. No ad-hoc or off-graph data for decisions. | **AI is intelligent** — recommendations and answers are traceable to Spine entities and stay consistent across users and domains. |
+| **Context: docs, emails (Flow B)** | Ingested context is **stored and linked** via Spine (e.g. `context_extractions`, entity links). Structure and entity resolution follow Spine. | **Context becomes intelligent** — “this email mentions Account X” is a Spine link; L2 sees one graph. |
+| **AI chats (Flow C)** | **AI connectors**; chats via AI agents only. **Chat content never links to truth or context.** Read-only Library + Knowledge UI → AI insights; twin-based. **BYOK** for AI tools. | Chats persist; AI thinks in context without polluting truth. |
+| **AI (reasoning, recommendations)** | AI reasons **over Spine only** (Entity 360 = A+B). Read-only Library + Knowledge for insights. No chat content in truth. | **AI is intelligent** — insights traceable to Spine; chat content never in Entity 360 or context. |
 | **Spine UI** | Renders what Spine (and Depth Matrix) allow for the tenant’s connector set and readiness. | **Every user’s needs** — per department, per depth level, from one Spine. |
 
 **Summary:** **Whatever happens in the workspace** — connectors, onboarding, data schema, ingestion, context, intelligence, every backend service, every screen, every domain, every use case — is **based on the Adaptive Spine only**. The Spine is the adaptive schema; there is no separate data schema. **Only then** is value delivered for that particular domain or that particular use case. That is what makes intelligence real, context useful, and value delivered for every user.
 
 ---
 
-## Cognitive Loop: Spine as Base (Flow A + B + C)
+## Cognitive Loop: Spine as Base (Flow A + Flow B linked to truth; Flow C never in truth)
 
-The same flow with **Spine as base for the rest**. Three data flows feed Entity 360; the loop runs on Spine + Knowledge; approvals are hard-gated; evidence is recorded.
+The same flow with **Spine as base for the rest**. **Flow A** (structured connectors) and **Flow B** (Doc/Mail/PDF/Images/Chats connectors) feed Spine and Knowledge and thus **Entity 360**. **Flow C** (AI connectors) does **not** feed Entity 360 or truth: AI chats never link to truth or context; AI gets read-only access to No-Hallucination Library and Knowledge UI so **AI insights** can flow (twin-based, persistent chats). The loop runs on Spine + Knowledge; approvals are hard-gated; evidence is recorded.
+
+**Convergence at Entity 360:** **Spine UI**, **Context UI**, and **Knowledge UI** converge at **ENTITY 360**. Entity 360 **never writes data** — it is **read-only**. **THINK** provides AI-suggested, proactive insights based on Entity 360 data. **ACT** executes suggested workflows (Twin Agent + connected tools via integration); **GOVERN** (audit, policy) and **ADJUST** (deny → feedback) complete the loop. **REPEAT/LOOP runs only with structured inputs (Flow A/B), NOT agents.** No Hallucination Library, Python Intelligence, Accelerators, and webhooks are in sync with this model. See [SPINE_END_TO_END_FLOW_DIAGRAM.md](SPINE_END_TO_END_FLOW_DIAGRAM.md) § Canonical diagram (inputs → truth → cognitive loop).
 
 ```
-Flow A (Spine) + Flow B (Knowledge) + Flow C (AI Memory)
+Flow A (Spine) + Flow B (Knowledge, linked to Spine)  →  ENTITY 360
+Flow C (AI connectors): read-only Library + Knowledge UI → AI insights only; chats never in truth
           │
           ▼
-      ENTITY 360 (Spine + Knowledge + Signals)
+      ENTITY 360 (Spine + Knowledge + Signals — Flow A + Flow B only)
           │
           ▼
         THINK Layer → action_proposals
@@ -280,9 +344,9 @@ Flow A (Spine) + Flow B (Knowledge) + Flow C (AI Memory)
 | Step | What runs on Spine (or Spine + Knowledge) |
 |------|-------------------------------------------|
 | **Flow A** | Structured data from connectors → Loader → Normalizer → **Spine**. |
-| **Flow B** | Unstructured docs → extraction → **Knowledge** (linked to Spine entities). |
-| **Flow C** | AI chat / MCP → **AI Memory** (decisions, context; linked to Spine where applicable). |
-| **Entity 360** | Aggregated view from **Spine + Knowledge + Signals** — single place THINK reads from. |
+| **Flow B** | **Connectors** (Doc, Mail, PDF, Images, Chats) → ingest → entity linking → **Spine** (context_extractions, files); Knowledge linked to Spine. **Stays intact and connected.** |
+| **Flow C** | **AI connectors**; AI chats **via AI agents only**. **Never link to truth or context.** Flow C connects to AI, No-Hallucination Library, Knowledge UI (read-only); **AI insights** flow; twin-based. **BYOK** for AI tools. |
+| **Entity 360** | Aggregated view from **Spine + Knowledge + Signals** only (Flow A + Flow B). Single place THINK reads from. Flow C does not feed Entity 360. |
 | **THINK → proposals** | Input: Entity 360 only. Output: `action_proposals` (Spine-shaped). |
 | **GOVERN** | Hard gate: no execution without approval; policy checks use Spine + proposal. |
 | **HITL** | Pending actions in Supabase + DO; UI shows queue from Spine/actions table. |
@@ -292,7 +356,7 @@ Flow A (Spine) + Flow B (Knowledge) + Flow C (AI Memory)
 
 **Value rule:** All of the above add **value** only when they act **based on Spine only** — Entity 360 from Spine (+ Knowledge/Signals linked to Spine), THINK/GOVERN/ACT/ADJUST on Spine-shaped data, Pipeline and Evidence Spine-linked. If any step runs on data outside the Spine, it is **mere execution with no real value**; the loop must be Spine-based end-to-end for value delivery.
 
-Spine remains the base: Flow A lands in Spine; Entity 360 is Spine-centric (Knowledge and AI Memory linked to Spine entities); pipeline updates Spine (and Knowledge); Evidence is recorded with Spine linkage.
+Spine remains the base: Flow A lands in Spine; Flow B connectors keep docs/mails/PDFs linked to Spine; Entity 360 is Spine + Knowledge + Signals only (Flow A + Flow B). Flow C (AI connectors) never writes chat content to truth or context; AI gets read-only Library + Knowledge for insights. Pipeline updates Spine (and Knowledge); Evidence is recorded with Spine linkage.
 
 ### Cognitive Loop — Fully Wired
 
@@ -301,9 +365,9 @@ Spine remains the base: Flow A lands in Spine; Entity 360 is Spine-centric (Know
 | # | Area | Component | Status | Notes |
 |---|------|-----------|--------|--------|
 | 1 | **Flows** | Flow A (Connectors → Spine) | ✅ WIRED | Loader → Normalizer → Spine; tenant_spine_config when Supabase set. |
-| 2 | **Flows** | Flow B (Docs → Knowledge) | ✅ WIRED | Extraction → Knowledge; entity-linked; POST knowledge/search FIXED. |
-| 3 | **Flows** | Flow C (AI → Knowledge) | ✅ WIRED | MCP/sessions → triage → Spine-linked memory → Entity 360. |
-| 4 | **Entity 360** | Spine + Knowledge + Signals | ✅ FIXED | Single place THINK reads from; Flow A+B+C meet here; POST knowledge/search. |
+| 2 | **Flows** | Flow B (Doc/Mail/PDF/Images/Chats connectors → Spine) | ✅ WIRED | Connectors → entity linking → Spine; Knowledge linked; POST knowledge/search. |
+| 3 | **Flows** | Flow C (AI connectors; never in truth) | ✅ WIRED | AI connectors; chats via AI agents; read-only Library + Knowledge UI → AI insights; BYOK. |
+| 4 | **Entity 360** | Spine + Knowledge + Signals (Flow A + Flow B only) | ✅ FIXED | Single place THINK reads from; Flow C does not feed Entity 360; POST knowledge/search. |
 | 5 | **THINK** | SignalEngine → Situations → Proposals | ✅ WIRED | A+B+C fusion; signals → situations → action_proposals → ProposedActions. |
 | 6 | **GOVERN** | Policy check (canExecute) | ✅ WIRED | Hard gate; Act calls govern check before execute; no token = no execution. |
 | 7 | **HITL** | Approval queue | ✅ FIXED | Writes to both DO and Supabase `actions` table; pending_approval; unified source of truth. |
@@ -314,28 +378,29 @@ Spine remains the base: Flow A lands in Spine; Entity 360 is Spine-centric (Know
 | 12 | **AI Agents** | 6 agent types via MCP | ✅ FIXED | CONNECTOR + KNOWLEDGE + PIPELINE bindings; can call tools via connectors. |
 | 13 | **Spine wiring** | BFF tenant-config, dashboard, readiness | ✅ WIRED | getTenantSpineConfigJson; scope by tenant domains; projection 400 when dept not in config. |
 | 14 | **Spine wiring** | Loader / Normalizer tenant filter | ✅ WIRED | When Supabase set: allowed domains from tenant_spine_config; restrict entity types. |
-| 15 | **Spine wiring** | Entity 360 tenant scoping | ⏳ Pending | buildAccount360View / normalizer Entity 360 to resolve tenant_id → tenant config. |
+| 15 | **Spine wiring** | Entity 360 tenant scoping | ✅ WIRED | BFF getDashboard: getAllowedEntityTypesForTenant() filters entities by tenant domains. views buildAccount360View: getTenantAllowedAccount360EntityTypes() when SUPABASE_* set. |
 
 **Legend:** ✅ WIRED = implemented and connected; ✅ FIXED = implementation corrected/complete; ⏳ Pending = documented, not yet implemented.
 
 Diagram with implementation status (FIXED/WIRED) for each step:
 
 ```
-FLOW A (Connectors → Spine)  +  FLOW B (Docs → Knowledge)  +  FLOW C (AI → Knowledge)
-          │                              │                              │
-          └──────────────────────────────┼──────────────────────────────┘
+FLOW A (Connectors → Spine)  +  FLOW B (Doc/Mail/PDF/Images/Chats → Spine, linked)
+          │                              │
+          └──────────────────────────────┘
+                                         │
+          FLOW C (AI connectors): read-only Library + Knowledge UI → AI insights; chats NEVER in truth
                                          │
                                          ▼
                               ┌─────────────────────┐
-                              │     ENTITY 360      │  Flow A + B + C meet here
-                              │  Spine + Knowledge  │  FIXED: POST knowledge/search
-                              │  + Signals +       │  (correct HTTP method)
-                              │  AI Memory (link)  │
+                              │     ENTITY 360       │  Flow A + Flow B only (linked to truth)
+                              │  Spine + Knowledge   │  FIXED: POST knowledge/search
+                              │  + Signals           │  Flow C does not feed Entity 360
                               └──────────┬─────────┘
                                          │
                                          ▼
                               ┌─────────────────────┐
-                              │       THINK         │  SignalEngine (A+B+C)
+                              │       THINK         │  SignalEngine (Entity 360 = A+B only)
                               │  Signals →         │  Signals → Situations →
                               │  Situations →      │  action_proposals →
                               │  action_proposals  │  ProposedActions
@@ -450,27 +515,32 @@ Spine schema (migrations) + spine_schema_registry
 
 ---
 
-## 12 Departments & Implementation Phases
+## 12 Departments × 11 Industries — Connector Expansion
 
-Connectors are **expanded based on need for every department** — not limited to what exists in the codebase today. All 12 departments are in scope; the Spine and capability model support the full set.
+Connectors are **expanded based on need for every department** — not limited to what exists in the codebase today. All **12 departments** are in scope; **11 industries** provide vertical schema extensions. The Spine and capability model support the full set.
 
-| Domain | Complexity | Revenue Impact | Implementation Phase |
-|--------|------------|----------------|---------------------|
-| **Sales/RevOps** | High | Critical | Phase 1 (Week 1-2) |
-| **Finance** | High | Critical | Phase 1 (Week 3-4) |
-| **CSM** (MuleSoft-style depth) | Medium | High | Phase 1 (Week 1-4) |
-| **Engineering** | Medium | Medium | Phase 2 (Week 5-6) |
-| **Marketing** | Medium | High | Phase 2 (Week 5-6) |
-| **Legal** | Low | Medium | Phase 2 (Week 7-8) |
-| **HR/People** | High | Medium | Phase 3 (Week 9-10) |
-| **Supply Chain** | High | Variable | Phase 3 (Week 9-12) |
-| **Support** | Low | High | Phase 3 (Week 11-12) |
-| **Freelancers** | Low | Entry Market | Phase 4 (Week 13-14) |
-| **Healthcare** | Very High | Vertical | Phase 4 (Week 13-16) |
-| **Education** | Medium | Vertical | Phase 4 (Week 15-16) |
-| **Automotive** | High | Vertical | Phase 5 (Week 17-20) |
+**Departments** (functional — each gets connectors expanded per need):
 
-For each department we add or extend connectors as needed (CRM, ERP, support, HRIS, vertical tools, etc.); the Spine substrate and Depth Matrix stay the single source of truth for what is possible given current connector coverage.
+| Department | Key Connectors | Priority |
+|-----------|---------------|----------|
+| **Sales** | CRM (HubSpot, Salesforce), pipeline, forecasting, territories | Phase 1 |
+| **RevOps** | Revenue intelligence, forecasting tools, quota management | Phase 1 |
+| **Customer Success** | Health scoring, product usage analytics, NPS, renewals | Phase 1 |
+| **Finance** | Billing (Stripe, QuickBooks), ERP (NetSuite), rev-rec, AP/AR | Phase 1 |
+| **Marketing** | Campaigns, attribution, MQL/SQL tracking | Phase 2 |
+| **Engineering** | CI/CD (GitHub, GitLab), incidents, sprints (Jira), deploys | Phase 2 |
+| **Support** | Tickets (Zendesk, ServiceNow), CSAT, SLA, knowledge base | Phase 2 |
+| **Legal** | Contracts, clauses, obligations | Phase 2 |
+| **Product** | Feature flags, roadmap, usage analytics | Phase 3 |
+| **HR** | HRIS, comp bands, engagement, attrition risk | Phase 3 |
+| **Supply Chain** | Orders, inventory, suppliers, fulfilment | Phase 3 |
+| **Service Ops** | Field service, work orders, asset management | Phase 3 |
+
+**Industries** (vertical schema extensions — available from onboarding day 1):
+SaaS/Tech, Professional Services, Healthcare, Education, Manufacturing, Automotive, Retail/Commerce, Financial Services, Logistics, Media, Public Sector.
+
+For each department we add or extend connectors as needed (CRM, ERP, support, HRIS, vertical tools, etc.); the Spine substrate, Depth Matrix, and industry schema extensions stay the single source of truth for what is possible given current connector coverage.
+
 
 ---
 
@@ -496,67 +566,81 @@ On top of the fixed substrate, the Spine **grows and adapts** based on connector
 
 | Mechanism | Description |
 |-----------|-------------|
-| **Field activation and priority per domain** | Make P1/P2 and ENRICH/SIGNAL first-class. If only Stripe is connected, Finance gets `invoices`, `cash_flow`, basic `revenue`; AR/AP depth is thin. When NetSuite + a rev-rec tool appear, the Loader detects new coverage and **unlocks** rev-rec schedule fields and extra Finance metrics. |
-| **Schema expansion driven by intelligence needs** | Instead of pre-writing every HR/Legal/Education field for all time, the Intelligence Layer can **request** new canonical fields when it hits limits: e.g. "To distinguish spike-y vs structural churn I need `billing_frequency` per contract" → add that to the canonical registry. "To improve incident risk I need `change_size` per deployment" → add that. The **registry of canonical fields can grow over time**; the core entity set and base grammar stay fixed. |
-| **Connector-specific profiles of depth** | Same domain can have multiple Spine "shapes" expressed via **activation**, not new tables: e.g. "CSM minimal" (CRM + billing only) vs "CSM full" (product analytics, support, survey). Workspace can show "CSM Health: Level 1 / 2 / 3" depending on which connector sets are online. |
+| **Field activation and priority per department** | Make P1/P2 and ENRICH/SIGNAL first-class. If only Stripe is connected, Finance gets `invoices`, `cash_flow`, basic `revenue`; AR/AP depth is thin. When NetSuite + a rev-rec tool appear, the Loader detects new coverage and **unlocks** rev-rec schedule fields and extra Finance metrics. |
+| **Schema expansion driven by intelligence needs** | Instead of pre-writing every HR/Legal field for all time, the Intelligence Layer can **request** new canonical fields when it hits limits. The **registry of canonical fields can grow over time**; the core entity set and base grammar stay fixed. |
+| **Industry schema extensions** | Industry-specific entities (Patient, Vehicle, Student, etc.) and compliance requirements are layered on top via `tenant_spine_config.industry`. Same department can have different industry extensions. |
+| **Connector-specific profiles of depth** | Same department can have multiple Spine "shapes" expressed via **activation**, not new tables: e.g. "Customer Success minimal" (CRM + billing only) vs "Customer Success full" (product analytics, support, survey). Workspace can show "CS Health: Level 1 / 2 / 3" depending on which connector sets are online. |
 
 So we do **not** define a totally separate explicit Spine for every department in advance. We do need:
 
 - A **stable core schema** for shared entities and cross-domain relationships.
 - A **registry of canonical fields** that can grow over time (activation, priority, intelligence-requested).
 - A **capability model**: which fields, metrics, and insights are available given current connector + tool strength.
+- An **industry schema layer**: industry-specific entities and compliance that apply across departments.
 
 ---
 
 ## Capability Model: Spine Depth Matrix
 
-To keep the Spine queryable while feeling intelligent and adaptive, we formalise a **Spine Depth Matrix** per **department**. Connectors are **expanded based on need for each of the 12 departments**; the matrix is not tied to today's codebase — it maps:
+To keep the Spine queryable while feeling intelligent and adaptive, we formalise a **Spine Depth Matrix** per **department** (with industry schema extensions applied on top). Connectors are **expanded based on need for each of the 12 departments**; the matrix is not tied to today’s codebase — it maps:
 
 ```
 Per department: Connectors (expanded as needed)  →  canonical fields populated  →  metrics & intelligence features unlocked
+Per industry:  Schema extensions (entities, fields, compliance) → applied on top of department depth
 ```
 
 **Matrix structure (apply across all 12 departments):**
 
 | Department | Connectors expanded for need | Canonical fields when populated | Metrics / intelligence unlocked |
 |------------|------------------------------|----------------------------------|----------------------------------|
-| **Sales/RevOps** | CRM, pipeline, forecasting, territories (add as needed) | `deal_id`, `account_id`, `stage`, `forecast_category`, `quota`, … | Pipeline value, forecast accuracy, stage distribution, MEDDPICC depth |
+| **Sales** | CRM, pipeline, forecasting, territories (add as needed) | `deal_id`, `account_id`, `stage`, `forecast_category`, `quota`, … | Pipeline value, forecast accuracy, stage distribution, MEDDPICC depth |
+| **RevOps** | Revenue intelligence, quota, forecasting (add as needed) | `revenue_id`, `quota_attainment`, `forecast_accuracy`, … | Revenue health, quota gaps, forecasting trends |
+| **Customer Success** | CRM, health, product usage, support, NPS (add as needed) | `health_score`, `renewal_risk`, `adoption`, `outcomes_met`, `risk_register`, … | Account health, renewal risk, Entity 360, playbooks |
 | **Finance** | Billing, ERP, rev-rec, AP/AR (add as needed) | `invoice_id`, `amount`, `aging_bucket`, `rev_rec_schedule`, `dso_days`, … | Revenue, DSO, cash flow, rev rec, aging |
-| **CSM** | CRM, health, product usage, support, NPS (add as needed) | `health_score`, `renewal_risk`, `adoption`, `outcomes_met`, `risk_register`, … | Account health, renewal risk, Entity 360, playbooks |
-| **Engineering** | CI/CD, incidents, sprints, deploys (add as needed) | `sprint_velocity`, `incident_rca`, `deploy_frequency`, `change_size`, … | DORA, incident risk, release health |
 | **Marketing** | Campaigns, attribution, MQL (add as needed) | `mql_count`, `attribution`, `pipeline_by_channel`, … | Pipeline by channel, MQL targets, ROI |
-| **Legal** | Contracts, clauses, obligations (add as needed) | `contract_id`, `expiry`, `clauses`, `obligation_status`, … | Contract lifecycle, compliance flags |
-| **HR/People** | HRIS, comp, engagement, attrition (add as needed) | `comp_band`, `engagement_score`, `attrition_risk`, `perf_rating`, … | Headcount, flight risk, comp equity |
-| **Supply Chain** | Orders, inventory, suppliers (add as needed) | `order_id`, `lead_time`, `stock_level`, `supplier_id`, … | Fulfilment, stock-out risk, supplier performance |
+| **Engineering** | CI/CD, incidents, sprints, deploys (add as needed) | `sprint_velocity`, `incident_rca`, `deploy_frequency`, `change_size`, … | DORA, incident risk, release health |
+| **Product** | Feature flags, roadmap, usage analytics (add as needed) | `feature_id`, `adoption_rate`, `usage_frequency`, … | Feature adoption, usage trends, roadmap progress |
 | **Support** | Tickets, CSAT, SLA, KB (add as needed) | `ticket_id`, `severity`, `sla_met`, `csat_score`, … | Ticket volume, SLA %, CSAT, deflection |
-| **Freelancers** | Projects, time, payments (add as needed) | `project_id`, `hours`, `payment_status`, … | Utilisation, payment cycle |
-| **Healthcare** | Vertical: EMR, claims, compliance (add as needed) | Vertical-specific canonical fields | Clinical + revenue + compliance signals |
-| **Education** | Vertical: LMS, enrolment, outcomes (add as needed) | Vertical-specific canonical fields | Enrolment, completion, outcomes |
-| **Automotive** | Vertical: OEM, parts, service (add as needed) | Vertical-specific canonical fields | Service lifecycle, parts, warranty |
+| **Legal** | Contracts, clauses, obligations (add as needed) | `contract_id`, `expiry`, `clauses`, `obligation_status`, … | Contract lifecycle, compliance flags |
+| **HR** | HRIS, comp, engagement, attrition (add as needed) | `comp_band`, `engagement_score`, `attrition_risk`, `perf_rating`, … | Headcount, flight risk, comp equity |
+| **Supply Chain** | Orders, inventory, suppliers (add as needed) | `order_id`, `lead_time`, `stock_level`, `supplier_id`, … | Fulfilment, stock-out risk, supplier performance |
+| **Service Ops** | Field service, work orders, assets (add as needed) | `work_order_id`, `asset_id`, `completion_rate`, … | Service efficiency, asset utilisation |
+
+**Industry schema extensions** (applied on top of department depth):
+
+| Industry | Extra entities | Extra fields | Compliance |
+|---------|---------------|-------------|------------|
+| **Healthcare** | Patient, Provider, Claim | `diagnosis_code`, `treatment_plan` | HIPAA, HL7 |
+| **Automotive** | Vehicle, Part, Warranty | `vin`, `service_interval`, `recall_status` | IATF 16949 |
+| **Financial Services** | Portfolio, KYC | `risk_score`, `kyc_status`, `aml_flag` | SOX, PCI DSS |
+| **Education** | Student, Course, Enrolment | `gpa`, `completion_rate`, `financial_aid` | FERPA |
+| *(others)* | *(as defined per industry)* | *(industry-specific)* | *(industry-specific)* |
 
 **Depth levels (per department)**  
 - **Level 1:** Minimal connector set for that department → core canonical fields → basic metrics.  
 - **Level 2:** Expanded connector set → more canonical fields → richer metrics and Entity 360.  
 - **Level 3:** Full profile for that department → full canonical depth → full intelligence features.
 
-The matrix is the single place that answers: *for each department, given which connectors we have (or will add), what canonical fields are populated and what can Workspace and Intelligence safely show?* Connectors are expanded per department need; wiring still derives from the Spine so the schema stays sane and queryable. **Full matrix:** **[SPINE_DEPTH_MATRIX.md](SPINE_DEPTH_MATRIX.md)** (12 departments, depth levels, entity types).
+The matrix is the single place that answers: *for each department (within the tenant’s industry), given which connectors we have (or will add), what canonical fields are populated and what can Workspace and Intelligence safely show?* Industry schema extensions add vertical-specific entities and compliance requirements. Connectors are expanded per department need; wiring still derives from the Spine so the schema stays sane and queryable. **Full matrix:** **[SPINE_DEPTH_MATRIX.md](SPINE_DEPTH_MATRIX.md)** (12 departments, 11 industries, depth levels, entity types).
 
-**Per tenant:** Each tenant has a **Spine schema + Depth Matrix** (created/selected at onboarding; Depth Matrix updates as that tenant connects more tools). Every screen, pipeline stage, and service call resolves `(tenant_id, user_id)` → looks up **that tenant’s** Spine schema + Depth Matrix → drives which entities, fields, metrics, and modules apply. No stage invents its own capability set; all behavior is derived from the tenant’s schema + depth.
+**Per tenant:** Each tenant has a **Spine schema + Depth Matrix** (created/selected at onboarding; Depth Matrix updates as that tenant connects more tools). Industry is set at onboarding and determines the industry schema extension applied. Every screen, pipeline stage, and service call resolves `(tenant_id, user_id)` → looks up **that tenant’s** Spine schema + Depth Matrix + industry → drives which entities, fields, metrics, and modules apply. No stage invents its own capability set; all behavior is derived from the tenant’s schema + depth + industry.
 
 ---
 
-## Where Category and Spine Schema Are Decided
+## Where Industry + Department + Spine Schema Are Decided
 
 **At onboarding you:**
 
-1. **Identify the category / domains** this tenant cares about (e.g. “SaaS startup → Sales + CSM + Finance first”).
-2. **Create or select the Spine schema** for that tenant (or tenant-slice): tables, entities, and initial goals/metrics seeded for those domains.
+1. **Select usage type** (Personal / Work / Business) → sets `user_type`.
+2. **Select industry** (e.g. “SaaS/Tech”, “Healthcare”) → triggers industry base hydration; sets `tenant_spine_config.industry`.
+3. **Select department(s)** (e.g. “Sales + Customer Success + Finance first”) → triggers department layer hydration; sets `tenant_spine_config.domains`.
+4. **Select company size and tools** → sets `company_size`, `connected_connectors`, `depth_matrix_snapshot`.
 
 **From that point on**, every screen, every pipeline stage, and every service call must:
 
 1. **Resolve** the current `tenant_id` (and `user_id`).
-2. **Look up** that tenant’s Spine schema + Depth Matrix.
-3. **Drive behavior strictly from there:** which entities exist, which canonical fields are active, which metrics/goals apply, which modules show up in Workspace.
+2. **Look up** that tenant’s Spine schema + Depth Matrix + industry.
+3. **Drive behavior strictly from there:** which entities exist, which canonical fields are active, which industry-specific entities apply, which metrics/goals apply, which modules show up in Workspace.
 
 So:
 
@@ -587,7 +671,7 @@ No stage invents its own schema or capability set; everything is derived from th
 | **6. Normalizer → Spine** | Normalizer: validate, dedupe, write to Spine | Only write to Spine tables/columns that exist for this tenant's domains; entity_type and domain must be in tenant's schema. | ✅ Filter stage calls `getTenantAllowedEntityTypes()`; drops message when `_entity_type` not in tenant's allowed set. |
 | **7. Spine storage** | spine-v2 / Supabase | All writes are tenant-scoped; schema is the single source of truth. | ✅ Spine tables tenant-scoped; schema from migrations. |
 | **8. Dashboard / Readiness / Projection** | BFF | Resolve tenant_id → tenant config; return only data for tenant's domains; response includes tenant_domains. | ✅ `getDashboard`, `getReadiness`, `getProjection` use `getTenantSpineConfigJson` and scope by tenant domains. |
-| **9. Entity 360 / Views** | BFF views, Normalizer Entity 360 projection | Build only from Spine + Knowledge + Signals; only entity types/domains in tenant's config. | ⏳ **Not yet:** buildAccount360View and normalizer Entity 360 do not yet filter by tenant config. |
+| **9. Entity 360 / Views** | BFF views, Normalizer Entity 360 projection | Build only from Spine + Knowledge + Signals; only entity types/domains in tenant's config. | ✅ **Done:** getDashboard filters by getAllowedEntityTypesForTenant(); buildAccount360View scopes by getTenantAllowedAccount360EntityTypes() when SUPABASE_* set. |
 | **10. THINK → proposals** | Think: fuseSources → situations → action_proposals | Consume only Spine-shaped data; optional: validate entity_type/domain against tenant config. | ⏳ THINK uses Spine/context/AI; **not yet:** no explicit tenant config check. |
 | **11. GOVERN → HITL → Act** | BFF (queue), Act (execute), Pipeline (re-ingest) | Proposals and actions are Spine-shaped; Act writes back via pipeline → Spine. | ✅ Act reads from Spine (action_proposals); re-ingests to pipeline; GOVERN gate in place. |
 | **12. Context (docs, emails, AI)** | Flow B/C ingestion | Store and link via Spine (entity_type, entity_id); only link to entities that exist for tenant. | ⏳ **Not yet:** ingestion paths not yet scoped by tenant Spine config. |
@@ -598,44 +682,66 @@ No stage invents its own schema or capability set; everything is derived from th
 
 ## Complete Data Flow Architecture
 
-### Stage 0: Onboarding → Spine Seed (Category + Spine Schema Decided Here)
+### Stage 0: Onboarding → Spine Seed (Industry + Department + Progressive Hydration)
+
+**Onboarding follows a 7-step flow with progressive spine hydration** — the Spine schema begins populating during onboarding (not deferred until the end).
 
 ```
-User Onboarding (Who/Why/Domain Selection)
+┌───────────────────────────────────────────────────────────────────────────┐
+│  STEP 1: USAGE TYPE                                                         │
+│  Personal / Work / Business                                                  │
+│  → Sets user_type in tenant_spine_config                                     │
+└───────────────────────────────────────────────────────────────────────────┘
          │
          ▼
-┌─────────────────────┐
-│  1. Identify        │ ──→ Category / domains this tenant cares about
-│  category/domains   │     e.g. "SaaS startup → Sales + CSM + Finance first"
-└─────────────────────┘
+┌───────────────────────────────────────────────────────────────────────────┐
+│  STEP 2: INDUSTRY                                                            │
+│  SaaS/Tech, Professional Services, Healthcare, Education,                    │
+│  Manufacturing, Automotive, Retail/Commerce, Financial Services,              │
+│  Logistics, Media, Public Sector                                              │
+│  → TRIGGERS: BFF upserts tenant_spine_config.industry                        │
+│  → PARALLEL: Spine industry base hydration begins (core + industry entities) │
+└───────────────────────────────────────────────────────────────────────────┘
          │
          ▼
-┌─────────────────────┐
-│  2. Create or       │ ──→ Spine schema for this tenant (or tenant-slice):
-│  select Spine       │     tables, entities, initial goals/metrics seeded
-│  schema             │     for those domains (Depth Matrix initial state)
-└─────────────────────┘
+┌───────────────────────────────────────────────────────────────────────────┐
+│  STEP 3: DEPARTMENT / ROLE                                                    │
+│  Sales, Marketing, RevOps, Customer Success, Support, Engineering,            │
+│  Product, Finance, Legal, HR, Supply Chain, Service Ops                       │
+│  → TRIGGERS: BFF upserts tenant_spine_config.domains (departments)           │
+│  → PARALLEL: Department trait layer added to Spine (dept-specific entities)  │
+└───────────────────────────────────────────────────────────────────────────┘
          │
          ▼
-   Bound to tenant_id (and user_id). All later stages:
-   resolve (tenant_id, user_id) → look up tenant's Spine schema + Depth Matrix
-   → drive behavior strictly from there (entities, fields, metrics, modules).
+┌───────────────────────────────────────────────────────────────────────────┐
+│  STEP 4: COMPANY SIZE & TOOLS                                                 │
+│  Solo / Startup / Small / Medium / Large / Enterprise                         │
+│  + Connector selection (smart-suggested based on industry + department):      │
+│    Structured: HubSpot, Salesforce, PostgreSQL, Jira, Airtable, MySQL        │
+│    Unstructured: Notion, Google Drive, Confluence, Gmail, Slack, SharePoint  │
+│    AI: ChatGPT, Claude, Gemini • AI Connectors (MCP): PRO                    │
+│  → Sets company_size, connected_connectors, depth_matrix_snapshot            │
+└───────────────────────────────────────────────────────────────────────────┘
+         │
+         ▼
+   PROGRESSIVE HYDRATION: BFF upserts tenant_spine_config in real-time
+   as user makes selections (industry, department, company_size, tools).
+   Spine schema = Core + Industry entities + Department entities.
+   Bound to tenant_id. All later stages resolve from this config.
 ```
+
+**Progressive hydration rule:** The BFF does **not** wait for onboarding to complete before creating the Spine schema. As soon as the user selects their **industry** (step 2), the BFF upserts `tenant_spine_config` and begins hydrating industry-specific core entities. When the user selects their **department** (step 3), the department trait layer is added. This means by the time onboarding completes, the Spine already has a populated schema ready for connector sync.
+
+**Workspace rules:**
+-   **Personal/Work** users → 2 workspaces
+-   **Business** users → multiple workspaces
+-   **Executive/Founder** → multi-workspace access by default
 
 ### Stage 1: Spine Schema Based Connector → Loader → Normalizer → Spine UI
 
-**Connector landscape:** In addition to **28 app connectors** (current count), the platform includes **domain-level connector capabilities** that also feed or augment the pipeline:
+**Connector landscape:** The platform supports connectors across four categories — **Structured Data** (HubSpot, Salesforce, PostgreSQL, Jira, Airtable, MySQL, Stripe, etc. — Flow A), **Unstructured Data** (Notion, Google Drive, Confluence, Gmail, Slack, SharePoint — Flow B), **AI Chats & Context** (ChatGPT, Claude, Gemini — Flow C, never Spine/Entity 360), and **AI Connectors MCP** (PRO feature). Plus Gateways, Accelerators, and Webhooks.
 
-| Layer | What | Role |
-|-------|------|------|
-| **28 app connectors** | CRM, billing, support, productivity, etc. | Structured data sync (creamy → needed → delta) into Spine. |
-| **Gateways** | API Gateway, webhook ingress, auth and route orchestration | Single entry for API traffic; JWT + RBAC; routes to connector-sync, intelligence, BFF, admin; tenant isolation. |
-| **MCP (Model Context Protocol)** | Tool discovery, session capture, AI↔Spine linkage | Flow C: AI chat/memory ingestion; tools and context for agents. |
-| **AI Connectors** | LLM providers, embeddings, reasoning | Enrichment, extraction, and intelligence over Spine data. |
-| **Accelerators** | Pre-built packs (e.g. enterprise governance, universal packs) | Domain-specific rules, field mappings, and quick enablement. |
-| **Webhooks** | Inbound events from providers (HubSpot, Stripe, GitHub, etc.) | Real-time or near-real-time payloads → Loader → pipeline → Spine. |
-
-All of these (app connectors, Gateways, MCP, AI Connectors, Accelerators, Webhooks) align to the same Spine schema and tenant Depth Matrix. Expandable per 12 departments.
+**Spine layering:** L1 = Core entities (Account, Contact, Deal, Invoice, Ticket, etc.), L2 = Department views, L3 = Industry schemas (Patient, Vehicle, Student, etc.). All connectors align to the same Spine schema (L1 + L2 + L3) and tenant Depth Matrix. Expandable per 12 departments × 11 industries.
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
@@ -992,9 +1098,9 @@ Result: Spine depth grows by connector strength + tool data strength; schema sta
 
 ## Implementation Checklist
 
-**Status:** **Phase 1 and Phase 2 are hardened with the Spine; UI is coherent.** Onboarding, tenant Spine config, BFF/dashboard/projection/readiness, and domain-scoped behaviour are wired to the Spine. Remaining work: expand connectors per department, Depth Matrix for all 12 domains, and Phase 3–5 rollout.
+**Status:** **Phase 1 and Phase 2 are hardened with the Spine; UI is coherent.** Onboarding, tenant Spine config, BFF/dashboard/projection/readiness, and domain-scoped behaviour are wired to the Spine. Remaining work: expand connectors per department (12 departments), add industry schema extensions (11 industries), complete Depth Matrix for all departments, and Phase 3–4 rollout.
 
-Aligned with **12 departments** and phased rollout; connectors expanded per department need. **Best practices** (correlation ID, idempotency, missing-plane markers, governance audit) are in place and wired — see [Best Practices: In Place and Wired](#best-practices-in-place-and-wired).
+Aligned with **12 departments × 11 industries** and phased rollout by department depth; industry schema extensions available from day 1 when tenant selects industry at onboarding. **Best practices** (correlation ID, idempotency, missing-plane markers, governance audit) are in place and wired — see [Best Practices: In Place and Wired](#best-practices-in-place-and-wired).
 
 **Adaptive Spine creation and order of work:** See **[ADAPTIVE_SPINE_CREATION_AND_NEXT_STEPS.md](ADAPTIVE_SPINE_CREATION_AND_NEXT_STEPS.md)** for what is in place (DB, BFF, frontend) and the recommended one-by-one next steps (migrations → Depth Matrix → canonical registry → Loader→Spine → cross-domain → etc.). **Docs → implementation map:** **[DOCS_TO_IMPLEMENTATION.md](DOCS_TO_IMPLEMENTATION.md)** maps each checklist item to code locations and implementation status.
 
@@ -1002,9 +1108,10 @@ Aligned with **12 departments** and phased rollout; connectors expanded per depa
 
 **Hardening rule:** Every stage must resolve `(tenant_id, user_id)` → tenant's Spine schema + Depth Matrix and operate on **Spine-shaped data only**. No parallel schemas; no fields written that are not in the Spine.
 
-- [ ] Deploy migrations 033, 035, 037, 045, 046, 047, 050, **051**, **053** (fixed substrate + adaptive registry + tenant_spine_config + tenant_id TEXT)
+- [ ] Deploy migrations 033, 035, 037, 045, 046, 047, 050, **051**, **053** (fixed substrate + adaptive registry + tenant_spine_config + tenant_id TEXT), and **054** (industry, company_size, user_type columns on tenant_spine_config)
 - [x] **Onboarding persists tenant Spine config** — `POST /api/v1/workspace/initialize` upserts `tenant_spine_config` (domains, active_ctx, schema_version, depth_matrix_snapshot). `GET /api/v1/workspace/tenant-config` returns config for tenant_id so all stages can "look up tenant's Spine schema + depth".
-- [x] **Harden pipeline/loader:** Loader and Normalizer resolve `tenant_id` → tenant Spine config (or `GET /api/v1/workspace/tenant-config` / direct Supabase read); restrict canonical fields and entity types to those in tenant's schema + Depth Matrix; write only Spine column names.
+- [ ] **Add 7-step progressive onboarding** — industry selection (step 2) triggers BFF upsert of `tenant_spine_config.industry`; department selection (step 3) triggers upsert of `.domains`. Spine hydration starts during onboarding, not after.
+- [x] **Harden pipeline/loader:** Loader and Normalizer resolve `tenant_id` → tenant Spine config; restrict canonical fields and entity types to those in tenant's schema + Depth Matrix; write only Spine column names.
 - [ ] Define and maintain **Spine Depth Matrix** for all 12 departments (connectors expanded per need → canonical fields → metrics/features)
 - [ ] Configure canonical registry; expand connectors for Sales, Finance, CSM as needed
 - [ ] Test Loader → Normalizer → Spine; field activation (P1/P2, ENRICH/SIGNAL) per department
@@ -1032,16 +1139,15 @@ Aligned with **12 departments** and phased rollout; connectors expanded per depa
 | **Domain dashboards** | BFF dashboard (tenant_domains in response), readiness (scoped to tenant domains), frontend nav | Dashboard and readiness return only tenant's domains; UI uses `tenant_domains` / tenant-config for module list and 60s load. |
 | **Readiness** | `getReadiness` in workflow | ✅ Implemented: returns readiness buckets only for domains in `tenant_spine_config.domains` (via `TENANT_DOMAIN_TO_READINESS_KEY`); response includes `tenant_domains`. |
 
-### Phase 3 (Week 9-12): HR/People, Supply Chain, Support
-- [ ] Expand connectors for HR, Supply Chain, Support per Depth Matrix
+### Phase 3 (Week 9-12): Product, HR, Supply Chain, Service Ops
+- [ ] Expand connectors for Product, HR, Supply Chain, Service Ops per Depth Matrix
 - [ ] Full cross-domain drill-downs; Workspace depth levels (1/2/3) per department
+- [ ] Industry schema extensions: Manufacturing, Retail/Commerce, Education (tenant industry column drives these)
 
-### Phase 4 (Week 13-16): Freelancers, Healthcare, Education
-- [ ] Expand connectors for Freelancers, Healthcare, Education (vertical where needed)
-- [ ] Vertical canonical fields and metrics for Healthcare, Education
-
-### Phase 5 (Week 17-20): Automotive
-- [ ] Expand connectors for Automotive vertical; OEM/parts/service canonical fields and intelligence
+### Phase 4 (Week 13-16): All Departments at Full Depth + Remaining Industries
+- [ ] All 12 departments at full depth; full Depth Matrix coverage
+- [ ] Industry schema extensions: Automotive, Logistics, Media, Public Sector
+- [ ] Vertical canonical fields (Patient, Vehicle, Student, KYC, Policy, Asset, etc.) available per tenant industry selection
 
 ---
 
@@ -1114,8 +1220,8 @@ All of the following resolve `tenant_id` → tenant Spine config and scope behav
 | Input | Where it comes from | How it connects |
 |-------|--------------------|-----------------|
 | **Spine** | Spine tables / views (e.g. accounts, deals, signals, metrics, events) | By `tenant_id`, `entity_type`, `entity_id` (and workspace). |
-| **Context (Flow B)** | Knowledge: documents, chunks, emails, artifacts | Linked via `entity_type`/`entity_id` (and `files`/`document_chunks`). Semantic search returns chunks with similarity score. |
-| **AI / Flow C** | `ai_sessions`, `ai_session_memories`, `consolidated_memories` (triaged) | Sessions/memories with `entity_type`/`entity_id` (or `linked_entity_id`). Think service also does **semantic session search** → `ai_sessions` appear as evidence. |
+| **Context (Flow B)** | Knowledge: documents, chunks, emails, artifacts from **Flow B connectors** (Doc, Mail, PDF, Images, Chats) | Linked via `entity_type`/`entity_id` (and `files`/`document_chunks`). Semantic search returns chunks with similarity score. **Stays linked to truth.** |
+| **AI / Flow C** | **AI connectors**; `ai_sessions`, `ai_session_memories` for **persistence and twin-based behaviour only**. **Chat content never written to Spine or context.** AI has **read-only** access to Library + Knowledge UI; **AI insights** flow from that. BYOK for AI tools. | Sessions persist; AI reasons using read-only truth/context; chat content never enters Entity 360 or truth. |
 | **Signals** | Normalizer (after sectorize) → **SIGNAL_QUEUE** | Per-entity signals (e.g. risk_alert, entity_matured) with spine snapshot; Entity 360 projection built in normalizer and cached (e.g. D1 `entity360_cache`). |
 
 **Where Entity 360 is built:**

@@ -27,6 +27,9 @@ interface Env {
   IQ_HUB: Fetcher;
   TENANTS: Fetcher;
   THINK: Fetcher;
+  /** Optional: for Entity 360 tenant scoping (Spine-only hardening). When set, account-360 only fetches entity types allowed for tenant's domains. */
+  SUPABASE_URL?: string;
+  SUPABASE_SERVICE_ROLE_KEY?: string;
 }
 
 interface ViewContext {
@@ -483,6 +486,41 @@ async function buildSignalsView(
   };
 }
 
+/** Entity types used by account-360, by tenant domain (Spine-only hardening). */
+const DOMAIN_TO_ACCOUNT360_ENTITY_TYPES: Record<string, string[]> = {
+  SALES: ['accounts', 'contacts', 'deals'],
+  CSM: ['accounts', 'contacts', 'deals', 'tickets', 'events'],
+  CUSTOMER_SUCCESS: ['accounts', 'contacts', 'deals', 'tickets', 'events'],
+  SUPPORT: ['tickets', 'events'],
+  SERVICE: ['tickets', 'events'],
+  ENGINEERING: ['events'],
+  PRODUCT_ENGINEERING: ['events'],
+  FINANCE: ['accounts', 'deals'],
+  PROJECTS: ['accounts', 'contacts'],
+  BIZOPS: ['accounts', 'contacts', 'deals', 'tickets', 'events'],
+};
+
+/** Resolve tenant_id → allowed entity types for account-360 (only when SUPABASE_* set). Returns null = allow all. */
+async function getTenantAllowedAccount360EntityTypes(env: Env, tenantId: string): Promise<Set<string> | null> {
+  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY || !tenantId) return null;
+  try {
+    const { createClient } = await import('@supabase/supabase-js');
+    const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
+    const { data } = await supabase.from('tenant_spine_config').select('domains').eq('tenant_id', tenantId).single();
+    const domains = (data?.domains as string[]) ?? [];
+    if (!domains.length) return null;
+    const allowed = new Set<string>();
+    for (const d of domains) {
+      const key = d === 'CSM' ? 'CUSTOMER_SUCCESS' : d === 'ENGINEERING' ? 'PRODUCT_ENGINEERING' : d === 'SUPPORT' ? 'SERVICE' : d === 'PROJECTS' ? 'BIZOPS' : d;
+      const types = DOMAIN_TO_ACCOUNT360_ENTITY_TYPES[key] ?? DOMAIN_TO_ACCOUNT360_ENTITY_TYPES[d];
+      if (types) for (const t of types) allowed.add(t);
+    }
+    return allowed.size > 0 ? allowed : null;
+  } catch {
+    return null;
+  }
+}
+
 // -----------------------------------------------------------------------------
 // Account 360 View (Detailed single account)
 // -----------------------------------------------------------------------------
@@ -497,12 +535,15 @@ async function buildAccount360View(
     return { error: 'account_id filter required for account-360 view' };
   }
 
+  const allowed = await getTenantAllowedAccount360EntityTypes(env, context.tenant_id);
+  const allow = (entityType: string) => !allowed || allowed.has(entityType);
+
   const [account, contacts, deals, tickets, events, sessions, signals] = await Promise.all([
-    fetchFromSpine(env, context, 'accounts', { id: accountId }),
-    fetchFromSpine(env, context, 'contacts', { organization_id: accountId }),
-    fetchFromSpine(env, context, 'deals', { organization_id: accountId }),
-    fetchFromSpine(env, context, 'tickets', { organization_id: accountId }),
-    fetchFromSpine(env, context, 'events', { organization_id: accountId }),
+    allow('accounts') ? fetchFromSpine(env, context, 'accounts', { id: accountId }) : { items: [], total: 0 },
+    allow('contacts') ? fetchFromSpine(env, context, 'contacts', { organization_id: accountId }) : { items: [], total: 0 },
+    allow('deals') ? fetchFromSpine(env, context, 'deals', { organization_id: accountId }) : { items: [], total: 0 },
+    allow('tickets') ? fetchFromSpine(env, context, 'tickets', { organization_id: accountId }) : { items: [], total: 0 },
+    allow('events') ? fetchFromSpine(env, context, 'events', { organization_id: accountId }) : { items: [], total: 0 },
     fetchFromIQHub(env, context, 'sessions', { organization_id: accountId }),
     fetchFromThink(env, context, 'signals', { organization_id: accountId }),
   ]);

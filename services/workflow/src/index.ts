@@ -172,19 +172,35 @@ async function proxyHitlDo(request: Request, env: Env, suffix: string): Promise<
 
 export { HITLGate };
 
+/** Build set of entity types allowed for tenant's domains (Spine-only hardening). When no domains, returns null = allow all. */
+function getAllowedEntityTypesForTenant(tenantDomains: string[]): Set<string> | null {
+  if (!tenantDomains?.length) return null;
+  const allowed = new Set<string>();
+  for (const d of tenantDomains) {
+    const key = TENANT_DOMAIN_TO_READINESS_KEY[d] || d;
+    const config = (DOMAIN_SPINE_CONFIG as Record<string, { entity_types?: string[] }>)[key];
+    if (config?.entity_types) for (const et of config.entity_types) allowed.add(et);
+  }
+  return allowed.size > 0 ? allowed : null;
+}
+
 async function getDashboard(env: Env, tenantId: string, domain = ''): Promise<Response> {
   try {
     // Spine-only hardening: resolve tenant_id → tenant Spine config; scope to tenant's domains
     const tenantConfig = await getTenantSpineConfigJson(env, tenantId);
     const tenantDomains = tenantConfig.domains?.length ? tenantConfig.domains : [];
     const effectiveDomain = domain || (tenantDomains.length > 0 ? tenantDomains[0] : '');
+    const allowedEntityTypes = getAllowedEntityTypesForTenant(tenantDomains);
     const qs = effectiveDomain ? `?domain=${effectiveDomain}&limit=50` : '?limit=50';
     const entitiesRes = await env.SPINE.fetch(new Request(
       `https://spine/api/entities${qs}`,
       { headers: { 'x-tenant-id': tenantId } }
     ));
     const entitiesData = await entitiesRes.json() as { entities?: any[] };
-    const entities = entitiesData.entities || [];
+    let entities = entitiesData.entities || [];
+    if (allowedEntityTypes) {
+      entities = entities.filter((e: any) => allowedEntityTypes.has(e.entity_type || e.type || ''));
+    }
 
     const accounts = entities.filter((e: any) => e.entity_type === 'account');
     const opportunities = entities.filter((e: any) => e.entity_type === 'opportunity' || e.entity_type === 'deal');
@@ -923,18 +939,27 @@ async function getTenantSpineConfig(env: Env, tenantId: string): Promise<Respons
   }), { headers: { 'Content-Type': 'application/json' } });
 }
 
-/** Map onboarding activeCtx to Spine domains (category) for tenant_spine_config */
-function activeCtxToDomains(activeCtx: string): string[] {
+/** Map onboarding activeCtx to departments for tenant_spine_config.
+ * If caller passes explicit departments[], use those instead. */
+function activeCtxToDepartments(activeCtx: string): string[] {
   const map: Record<string, string[]> = {
     CTX_SALES: ['SALES'],
-    CTX_CS: ['CSM'],
-    CTX_PM: ['PROJECTS'],
-    CTX_TECH: ['ENGINEERING'],
+    CTX_CS: ['CUSTOMER_SUCCESS'],
     CTX_SUPPORT: ['SUPPORT'],
+    CTX_PM: ['ENGINEERING'],
+    CTX_TECH: ['ENGINEERING'],
     CTX_MARKETING: ['MARKETING'],
-    CTX_BIZOPS: ['SALES', 'CSM', 'FINANCE'],
+    CTX_FINANCE: ['FINANCE'],
+    CTX_LEGAL: ['LEGAL'],
+    CTX_HR: ['HR'],
+    CTX_REVOPS: ['REVOPS'],
+    CTX_PRODUCT: ['PRODUCT'],
+    CTX_SUPPLY_CHAIN: ['SUPPLY_CHAIN'],
+    CTX_SERVICE_OPS: ['SERVICE_OPS'],
+    CTX_BIZOPS: ['SALES', 'CUSTOMER_SUCCESS', 'FINANCE'],
+    CTX_EXECUTIVE: ['SALES', 'CUSTOMER_SUCCESS', 'FINANCE', 'ENGINEERING'],
   };
-  return map[activeCtx] || ['SALES', 'CSM'];
+  return map[activeCtx] || ['SALES', 'CUSTOMER_SUCCESS'];
 }
 
 async function initializeWorkspace(env: Env, tenantId: string, request: Request): Promise<Response> {
@@ -951,19 +976,42 @@ async function initializeWorkspace(env: Env, tenantId: string, request: Request)
     const activeCtx = body.activeCtx || 'CTX_BIZOPS';
     const orgType = body.orgType || 'PRODUCT';
 
-    const domains = activeCtxToDomains(activeCtx);
+    // New 7-step onboarding fields
+    const industry = body.industry || null;
+    const companySize = body.companySize || null;
+    const userType = body.userType || 'business';
+    const desiredOutcome = body.desiredOutcome || null;
+    const workspaceName = body.workspaceName || null;
+
+    // If explicit departments array sent from frontend, use it; else fall back to CTX mapping
+    const departments: string[] = (Array.isArray(body.departments) && body.departments.length > 0)
+      ? body.departments
+      : activeCtxToDepartments(activeCtx);
+
+    const upsertData: Record<string, any> = {
+      tenant_id: tenantId,
+      domains: departments,
+      active_ctx: activeCtx,
+      org_type: orgType,
+      schema_version: '1',
+      depth_matrix_snapshot: {
+        domains: departments,
+        connected_connectors: connectedApps,
+        industry,
+        company_size: companySize,
+        version: 2,
+      },
+      connected_connectors: connectedApps,
+      updated_at: new Date().toISOString(),
+    };
+
+    // Add industry-aware columns (require migration 054)
+    if (industry) upsertData.industry = industry;
+    if (companySize) upsertData.company_size = companySize;
+    if (userType) upsertData.user_type = userType;
 
     await supabase.from('tenant_spine_config').upsert(
-      {
-        tenant_id: tenantId,
-        domains,
-        active_ctx: activeCtx,
-        org_type: orgType,
-        schema_version: '1',
-        depth_matrix_snapshot: { domains, connected_connectors: connectedApps, version: 1 },
-        connected_connectors: connectedApps,
-        updated_at: new Date().toISOString(),
-      },
+      upsertData,
       { onConflict: 'tenant_id' }
     );
 
@@ -972,7 +1020,11 @@ async function initializeWorkspace(env: Env, tenantId: string, request: Request)
       user_id: 'system',
       action: 'workspace.initialize',
       entity_id: tenantId,
-      details: { connectedApps, role, userName, activeCtx, domains },
+      details: {
+        connectedApps, role, userName, activeCtx,
+        departments, industry, companySize, userType,
+        desiredOutcome, workspaceName,
+      },
       source: 'workspace',
     });
 
@@ -981,8 +1033,11 @@ async function initializeWorkspace(env: Env, tenantId: string, request: Request)
       tenant_id: tenantId,
       connected_apps: connectedApps.length,
       role,
-      domains,
+      departments,
       active_ctx: activeCtx,
+      industry,
+      company_size: companySize,
+      user_type: userType,
     }), { headers: { 'Content-Type': 'application/json' } });
   } catch (err: any) {
     return new Response(JSON.stringify({ error: err.message }), { status: 500 });

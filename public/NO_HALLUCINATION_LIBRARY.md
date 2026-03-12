@@ -14,7 +14,7 @@ The **No-Hallucination Library** is the set of static, versioned files that AI a
 | **`context.json`** | Machine-readable structured data: layers, pipeline, data flows, engine loop, govern, spaces, hydration, agents. | `https://integratewise.ai/context.json` |
 | **`.well-known/ai-context.json`** | AI agent discovery: schema version, org, product, MCP server URL, **grounding_files** (links to llm.txt and context.json). | `https://integratewise.ai/.well-known/ai-context.json` |
 
-All three live under **`public/`** at repo root and are deployed with the app (e.g. Cloudflare Pages or main SPA) so they are served at the same origin as the product.
+All three live under **`public/`** at repo root. **Copies** are in **`apps/web/public/`** (and `apps/web/public/.well-known/ai-context.json`) so the main SPA build (Cloudflare Pages) serves them at `/llm.txt`, `/context.json`, `/.well-known/ai-context.json`. When you update the Library, edit **repo root `public/`** first, then copy the same content into **`apps/web/public/`** so both deployments stay in sync.
 
 ## How to use
 
@@ -28,7 +28,7 @@ All three live under **`public/`** at repo root and are deployed with the app (e
 - **context.json:** Edit `public/context.json`. Additive changes only for compatibility; bump `version` and `updated` when you change structure or meaning.
 - **.well-known/ai-context.json:** Edit `public/.well-known/ai-context.json`. Update `last_updated` and `grounding_files` URLs if the base URL changes.
 
-After edits, ensure the deploy that serves `integratewise.ai` includes the updated `public/` assets (e.g. copy from repo root to the app’s public directory if the app has its own).
+After edits: (1) Update repo root `public/llm.txt`, `public/context.json`, `public/.well-known/ai-context.json`. (2) Copy the same files to `apps/web/public/` and `apps/web/public/.well-known/ai-context.json` so the web app build serves them.
 
 ## Relation to Spine and evidence
 

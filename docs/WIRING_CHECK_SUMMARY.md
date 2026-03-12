@@ -3,6 +3,8 @@
 **Checked:** Against `docs/SPINE_AS_FOUNDATION_ARCHITECTURE.md` and codebase.  
 **Outcome:** Request path, BFF Spine-only behaviour, and frontend API align with the doc. One doc-noted gap remains (Entity 360 tenant filtering).
 
+**Consolidated hardening + wiring:** For a single table of hardening (Spine-only, tenant-scoped) and wiring status across onboarding → daily sync and the cognitive loop, see [HARDENING_AND_WIRING.md](HARDENING_AND_WIRING.md).
+
 ---
 
 ## 1. Gateway route table ✅

@@ -44,17 +44,21 @@ The **intelligence layer** is what makes the product deliver real value. It runs
 
 ---
 
-## 2. Flow A, Flow B, Flow C
+## 2. Flow A, Flow B, Flow C (all are connectors)
 
-Three data flows feed the Spine and thus the cognitive layer.
+Flow B and Flow C are **connectors** like Flow A, not separate flows. Only Flow A and Flow B link to truth; Flow C (AI) never does.
 
-| Flow | What | Where it lands |
-|------|------|----------------|
-| **Flow A** | Structured tools (connectors) | Connector → Loader (8 stages) → Normalizer → **Spine** |
-| **Flow B** | Unstructured docs, emails | Context extractor → entity linking → **Spine** (context_extractions, files, entity_type/entity_id) |
-| **Flow C** | AI chat / MCP sessions | MCP capture → ai_sessions / ai_session_memories → triage → **Spine**-linked memory → Entity 360 |
+| Flow | Connectors | Link to truth? | Where it lands |
+|------|------------|----------------|----------------|
+| **Flow A** | Structured: CRM, billing, support, productivity, etc. | **Yes.** | Connector → Loader (8 stages) → Normalizer → **Spine** |
+| **Flow B** | Unstructured: **Doc**, **Mail**, **PDF**, **Images**, **Chats** (connectors) | **Yes.** Docs, legal files, mails stay **intact and connected** to Spine. | Ingest → entity linking → **Spine** (context_extractions, files, entity_type/entity_id); Knowledge linked. |
+| **Flow C** | **AI connectors** or **custom connectors**; AI chats **via AI agents only**. | **No.** **AI chats and conversations never link to truth or context.** | Flow C connects to **AI**, **No-Hallucination Library**, **Knowledge UI** (read-only). From that, **AI insights** flow. Purpose: chats don't disappear; AI thinks in context; **twin-based**. **BYOK (Bring Your Own Key)** for AI tools. |
+
+**Entity 360** = Spine + Knowledge + Signals (**Flow A + Flow B only**). Flow C does not feed Entity 360; AI has read-only access to Library and Knowledge for insights; **AI chat content never enters truth or context**.
 
 **Cognitive loop:** Entity 360 → THINK → GOVERN → HITL → ACT/ADJUST → Pipeline → Spine/Knowledge updated → Evidence Drawer. Every step acts on **Spine only**.
+
+**Truth boundary:** Only **Flow A** and **Flow B** can update the Spine; **Flow C never** updates the Spine. Formal three-flow model (Structured Truth / Evidence Linking / AI Knowledge) and canonical flows: [SPINE_END_TO_END_FLOW_DIAGRAM.md](SPINE_END_TO_END_FLOW_DIAGRAM.md) § Truth boundary rule, § Three-flow architecture, § Canonical flows.
 
 ---
 
@@ -84,7 +88,7 @@ Connectors are **available and wired** only from the Adaptive Spine. Which conne
 |-------|------|------|
 | **28 app connectors** | CRM, billing, support, productivity, etc. | Structured sync (creamy → needed → delta) into Spine |
 | **Gateways** | API Gateway, webhook ingress, auth | Single entry; JWT + RBAC; tenant isolation |
-| **MCP** | Tool discovery, session capture | Flow C: AI chat/memory; AI↔Spine linkage |
+| **MCP** | Tool discovery, session capture | Flow C: AI chat/memory; read-only Library + Knowledge UI; **never** writes to Spine or Entity 360 |
 | **AI Connectors** | LLM providers, embeddings | Enrichment, extraction, intelligence over Spine |
 | **Accelerators** | Pre-built packs | Domain rules, field mappings, quick enablement |
 | **Webhooks** | Inbound from HubSpot, Stripe, GitHub, etc. | Real-time/near-real-time → Loader → pipeline → Spine |

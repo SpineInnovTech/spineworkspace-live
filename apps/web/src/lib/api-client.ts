@@ -195,8 +195,20 @@ export async function apiStream(
 }
 
 export const workspace = {
-  /** L0→L3: Initialize workspace after onboarding. Persists tenant Spine config (domains + schema). */
-  initialize: (params: { connectedApps: string[]; userName: string; role: string; orgType?: string; activeCtx?: string }) =>
+  /** L0→L3: Initialize workspace after onboarding. Persists tenant Spine config (domains + schema + industry). */
+  initialize: (params: {
+    connectedApps: string[];
+    userName: string;
+    role?: string;
+    orgType?: string;
+    activeCtx?: string;
+    industry?: string;
+    companySize?: string;
+    userType?: string;
+    departments?: string[];
+    desiredOutcome?: string;
+    workspaceName?: string;
+  }) =>
     apiFetch("/api/v1/workspace/initialize", { method: "POST", body: params }, "WorkspaceInit"),
   /** L3 Adaptive Spine: Seed domain-specific schema observations and expected fields for completeness. Call after initialize. */
   initializeSpine: (params: { domain?: string; connectors?: Record<string, boolean> }) =>
@@ -208,6 +220,9 @@ export const workspace = {
       domains: string[];
       active_ctx: string;
       org_type?: string;
+      industry?: string;
+      company_size?: string;
+      user_type?: string;
       schema_version: string;
       depth_matrix_snapshot: Record<string, unknown>;
       connected_connectors: string[];

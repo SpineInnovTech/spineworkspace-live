@@ -295,17 +295,23 @@ function WorkspaceApp({ authMethods }: WorkspaceAppProps = {}) {
   const handleOnboardingComplete = useCallback(
     async (data: {
       userName: string;
-      role: string;
+      userType: string;
+      industry: string;
+      departments: string[];
       activeCtx: CTXEnum;
+      companySize: string;
       connectedApps: string[];
-      orgType: OrgType;
+      desiredOutcome: string;
+      workspaceName: string;
     }) => {
       // If user registered a name during sign-up, pass it forward
       const finalData = registeredName
         ? { ...data, userName: data.userName || registeredName }
         : data;
 
-      setOrgType(finalData.orgType);
+      // Map userType to legacy OrgType for backward compat
+      const orgType: OrgType = finalData.userType === "business" ? "HYBRID" : "PRODUCT";
+      setOrgType(orgType);
       setActiveCtx(finalData.activeCtx);
 
       // L0→L1: Spine init (Supabase)
@@ -313,8 +319,8 @@ function WorkspaceApp({ authMethods }: WorkspaceAppProps = {}) {
         await spine.initialize({
           connectedApps: finalData.connectedApps,
           userName: finalData.userName,
-          role: finalData.role,
-          orgType: finalData.orgType,
+          role: finalData.departments[0] || "SALES",
+          orgType,
           activeCtx: finalData.activeCtx,
         });
       } catch (err) {}
@@ -325,12 +331,18 @@ function WorkspaceApp({ authMethods }: WorkspaceAppProps = {}) {
           await workspace.initialize({
             connectedApps: finalData.connectedApps,
             userName: finalData.userName,
-            role: finalData.role,
-            orgType: finalData.orgType,
             activeCtx: finalData.activeCtx,
+            orgType,
+            // New fields from 7-step onboarding
+            industry: finalData.industry,
+            companySize: finalData.companySize,
+            userType: finalData.userType,
+            departments: finalData.departments,
+            desiredOutcome: finalData.desiredOutcome,
+            workspaceName: finalData.workspaceName,
           });
-          // L3 Adaptive Spine: seed schema observations for domain so completeness/readiness can run
-          const domain = (finalData.activeCtx || "").replace(/^CTX_/, "") || "BIZOPS";
+          // L3 Adaptive Spine: seed schema observations for primary department
+          const domain = finalData.departments[0] || "SALES";
           const connectors = (finalData.connectedApps || []).reduce<Record<string, boolean>>((acc, app) => {
             acc[app] = true;
             return acc;

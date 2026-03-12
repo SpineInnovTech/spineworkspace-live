@@ -38,11 +38,27 @@ export default {
       }), { headers: { 'Content-Type': 'application/json' } });
     }
 
-    // MCP routes: /mcp/*, /tools/*, /sessions/*
-    if (url.pathname === '/mcp' || url.pathname.startsWith('/mcp/') ||
-        url.pathname === '/tools' || url.pathname.startsWith('/tools/') ||
-        url.pathname === '/sessions' || url.pathname.startsWith('/sessions/')) {
-      return mcpApp.fetch(request, env, ctx);
+    // MCP routes: /mcp/*, /tools/*, /sessions/*, /config/*, /invoke, /v1/mcp/*
+    // When reached via Gateway, path is /api/v1/connector/... — strip prefix so MCP app sees /config/mcp-server, /mcp/*, etc.
+    const pathname = url.pathname;
+    const mcpPath = pathname.startsWith('/api/v1/connector/')
+      ? pathname.slice('/api/v1/connector'.length) || '/'
+      : pathname;
+    const isMcpRoute =
+      mcpPath === '/config/mcp-server' || mcpPath.startsWith('/config/') ||
+      mcpPath === '/mcp' || mcpPath.startsWith('/mcp/') ||
+      mcpPath === '/tools' || mcpPath.startsWith('/tools/') ||
+      mcpPath === '/sessions' || mcpPath.startsWith('/sessions/') ||
+      mcpPath === '/invoke' || mcpPath.startsWith('/invoke') ||
+      mcpPath.startsWith('/v1/mcp/');
+    if (isMcpRoute) {
+      const mcpUrl = new URL(mcpPath, request.url);
+      const mcpRequest = new Request(mcpUrl.toString(), {
+        method: request.method,
+        headers: request.headers,
+        body: request.method !== 'GET' && request.body ? request.body : undefined,
+      });
+      return mcpApp.fetch(mcpRequest, env, ctx);
     }
 
     // Store routes: /files/*, /upload/*
