@@ -60,23 +60,23 @@ export function HeroSection({
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
             <FadeIn>
               {badge && (
-                <span className={`inline-block py-1 px-4 rounded-full text-xs font-bold uppercase tracking-wider mb-5 ${dark ? "bg-white/10 text-white/70" : "bg-[var(--iw-primary)]/10 text-[var(--iw-primary)]"}`}>
+                <span className={`inline-block py-1 px-4 rounded-full text-xs font-bold uppercase tracking-wider mb-5 ${dark ? "bg-white/10 text-white/70" : "bg-iw-primary/10 text-iw-primary"}`}>
                   {badge}
                 </span>
               )}
               <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold leading-tight mb-6">
                 {title}{" "}
-                {highlight && <span className="text-transparent bg-clip-text bg-gradient-to-r from-[var(--iw-primary)] to-[var(--iw-teal)]">{highlight}</span>}
+                {highlight && <span className="text-transparent bg-clip-text bg-gradient-to-r from-iw-primary to-[var(--iw-teal)]">{highlight}</span>}
               </h1>
               <p className={`text-lg md:text-xl ${descColor} leading-relaxed mb-8`}>{description}</p>
               <div className="flex flex-col sm:flex-row gap-3">
                 {primaryCta && (
-                  <button onClick={() => { window.location.hash = primaryCta.hash; }} className="px-7 py-3.5 bg-[var(--iw-primary)] hover:opacity-90 text-white rounded-full font-bold text-base shadow-lg transition-all flex items-center gap-2 group">
+                  <button onClick={() => { window.location.hash = primaryCta.hash; }} className="px-7 py-3.5 bg-iw-primary hover:opacity-90 text-white rounded-full font-bold text-base shadow-lg transition-all flex items-center gap-2 group">
                     {primaryCta.label} <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                   </button>
                 )}
                 {secondaryCta && (
-                  <button onClick={() => { window.location.hash = secondaryCta.hash; }} className={`px-7 py-3.5 border-2 rounded-full font-bold text-base transition-all ${dark ? "border-white/20 text-white hover:bg-white/10" : "border-slate-200 text-slate-700 hover:border-[var(--iw-primary)] hover:text-[var(--iw-primary)]"}`}>
+                  <button onClick={() => { window.location.hash = secondaryCta.hash; }} className={`px-7 py-3.5 border-2 rounded-full font-bold text-base transition-all ${dark ? "border-white/20 text-white hover:bg-white/10" : "border-slate-200 text-slate-700 hover:border-iw-primary hover:text-iw-primary"}`}>
                     {secondaryCta.label}
                   </button>
                 )}
@@ -98,23 +98,23 @@ export function HeroSection({
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
         <FadeIn className="max-w-3xl mx-auto">
           {badge && (
-            <span className={`inline-block py-1 px-4 rounded-full text-xs font-bold uppercase tracking-wider mb-5 ${dark ? "bg-white/10 text-white/70" : "bg-[var(--iw-primary)]/10 text-[var(--iw-primary)]"}`}>
+            <span className={`inline-block py-1 px-4 rounded-full text-xs font-bold uppercase tracking-wider mb-5 ${dark ? "bg-white/10 text-white/70" : "bg-iw-primary/10 text-iw-primary"}`}>
               {badge}
             </span>
           )}
           <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold leading-tight mb-6">
             {title}{" "}
-            {highlight && <span className="text-transparent bg-clip-text bg-gradient-to-r from-[var(--iw-primary)] to-[var(--iw-teal)]">{highlight}</span>}
+            {highlight && <span className="text-transparent bg-clip-text bg-gradient-to-r from-iw-primary to-[var(--iw-teal)]">{highlight}</span>}
           </h1>
           <p className={`text-lg md:text-xl ${descColor} leading-relaxed mb-8`}>{description}</p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
             {primaryCta && (
-              <button onClick={() => { window.location.hash = primaryCta.hash; }} className="px-7 py-3.5 bg-[var(--iw-primary)] hover:opacity-90 text-white rounded-full font-bold text-base shadow-lg transition-all flex items-center gap-2 group">
+              <button onClick={() => { window.location.hash = primaryCta.hash; }} className="px-7 py-3.5 bg-iw-primary hover:opacity-90 text-white rounded-full font-bold text-base shadow-lg transition-all flex items-center gap-2 group">
                 {primaryCta.label} <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </button>
             )}
             {secondaryCta && (
-              <button onClick={() => { window.location.hash = secondaryCta.hash; }} className={`px-7 py-3.5 border-2 rounded-full font-bold text-base transition-all ${dark ? "border-white/20 text-white hover:bg-white/10" : "border-slate-200 text-slate-700 hover:border-[var(--iw-primary)] hover:text-[var(--iw-primary)]"}`}>
+              <button onClick={() => { window.location.hash = secondaryCta.hash; }} className={`px-7 py-3.5 border-2 rounded-full font-bold text-base transition-all ${dark ? "border-white/20 text-white hover:bg-white/10" : "border-slate-200 text-slate-700 hover:border-iw-primary hover:text-iw-primary"}`}>
                 {secondaryCta.label}
               </button>
             )}
@@ -157,7 +157,7 @@ export function FeatureGrid({ badge, title, subtitle, features, columns = 3, acc
     <section className="py-16 md:py-24 bg-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <FadeIn className="text-center max-w-3xl mx-auto mb-12 md:mb-16">
-          {badge && <span className="inline-block py-1 px-4 rounded-full bg-[var(--iw-primary)]/10 text-[var(--iw-primary)] text-xs font-bold uppercase tracking-wider mb-4">{badge}</span>}
+          {badge && <span className="inline-block py-1 px-4 rounded-full bg-iw-primary/10 text-iw-primary text-xs font-bold uppercase tracking-wider mb-4">{badge}</span>}
           <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-[var(--foreground)] mb-4">{title}</h2>
           {subtitle && <p className="text-base md:text-lg text-slate-500 leading-relaxed">{subtitle}</p>}
         </FadeIn>
@@ -262,7 +262,7 @@ export function StatsBar({ stats, dark = false, title, subtitle }: StatsBarProps
           {stats.map((s, i) => (
             <FadeIn key={i} delay={i * 0.08} className="text-center">
               <div className="text-3xl sm:text-4xl md:text-5xl font-black mb-1">
-                <span className={dark ? "text-[var(--iw-teal)]" : "text-[var(--iw-primary)]"}>{s.value}</span>
+                <span className={dark ? "text-[var(--iw-teal)]" : "text-iw-primary"}>{s.value}</span>
                 {s.suffix && <span className="text-lg md:text-xl font-bold">{s.suffix}</span>}
               </div>
               <div className={`text-sm font-medium ${dark ? "text-white/50" : "text-slate-500"}`}>{s.label}</div>
@@ -302,13 +302,13 @@ export function TestimonialSection({ testimonials, title }: TestimonialProps) {
                     ))}
                   </div>
                 )}
-                <Quote className="w-8 h-8 text-[var(--iw-primary)]/20 mb-3" />
+                <Quote className="w-8 h-8 text-iw-primary/20 mb-3" />
                 <p className="text-sm md:text-base text-slate-600 leading-relaxed flex-1 mb-6">{t.quote}</p>
                 <div className="flex items-center gap-3 pt-4 border-t border-slate-100">
                   {t.avatar ? (
                     <ImageWithFallback src={t.avatar} alt={t.author} className="w-10 h-10 rounded-full object-cover" />
                   ) : (
-                    <div className="w-10 h-10 rounded-full bg-[var(--iw-primary)] flex items-center justify-center text-white font-bold text-sm">
+                    <div className="w-10 h-10 rounded-full bg-iw-primary flex items-center justify-center text-white font-bold text-sm">
                       {t.author.split(" ").map(n => n[0]).join("")}
                     </div>
                   )}
@@ -350,11 +350,11 @@ export function CTASection({ title, description, primaryCta, secondaryCta, dark 
             {description}
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-            <button onClick={() => { window.location.hash = primaryCta.hash; }} className="px-7 py-3.5 bg-[var(--iw-primary)] hover:opacity-90 text-white rounded-full font-bold text-base shadow-lg transition-all flex items-center gap-2 group">
+            <button onClick={() => { window.location.hash = primaryCta.hash; }} className="px-7 py-3.5 bg-iw-primary hover:opacity-90 text-white rounded-full font-bold text-base shadow-lg transition-all flex items-center gap-2 group">
               {primaryCta.label} <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
             </button>
             {secondaryCta && (
-              <button onClick={() => { window.location.hash = secondaryCta.hash; }} className={`px-7 py-3.5 border-2 rounded-full font-bold text-base transition-all ${dark ? "border-white/20 text-white hover:bg-white/10" : "border-slate-200 text-slate-700 hover:border-[var(--iw-primary)]"}`}>
+              <button onClick={() => { window.location.hash = secondaryCta.hash; }} className={`px-7 py-3.5 border-2 rounded-full font-bold text-base transition-all ${dark ? "border-white/20 text-white hover:bg-white/10" : "border-slate-200 text-slate-700 hover:border-iw-primary"}`}>
                 {secondaryCta.label}
               </button>
             )}
@@ -490,11 +490,11 @@ export function TeamGrid({ title = "Our Team", subtitle, members }: TeamGridProp
           {members.map((m, i) => (
             <FadeIn key={i} delay={i * 0.08}>
               <div className="text-center group">
-                <div className="w-24 h-24 mx-auto rounded-full overflow-hidden bg-[var(--iw-primary)]/10 mb-4 group-hover:scale-105 transition-transform">
+                <div className="w-24 h-24 mx-auto rounded-full overflow-hidden bg-iw-primary/10 mb-4 group-hover:scale-105 transition-transform">
                   {m.image ? (
                     <ImageWithFallback src={m.image} alt={m.name} className="w-full h-full object-cover" />
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center text-[var(--iw-primary)] font-bold text-2xl">
+                    <div className="w-full h-full flex items-center justify-center text-iw-primary font-bold text-2xl">
                       {m.name.split(" ").map(n => n[0]).join("")}
                     </div>
                   )}
@@ -536,13 +536,13 @@ export function BlogGrid({ title = "Latest Articles", subtitle, posts }: BlogGri
                 </div>
                 <div className="p-5 flex-1 flex flex-col">
                   <div className="flex items-center gap-2 mb-3">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--iw-primary)] bg-[var(--iw-primary)]/10 px-2 py-0.5 rounded-full">{post.category}</span>
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-iw-primary bg-iw-primary/10 px-2 py-0.5 rounded-full">{post.category}</span>
                     <span className="text-[10px] text-slate-400">{post.date}</span>
                     <span className="text-[10px] text-slate-400">· {post.readTime}</span>
                   </div>
-                  <h3 className="text-base font-bold text-[var(--foreground)] mb-2 group-hover:text-[var(--iw-primary)] transition-colors">{post.title}</h3>
+                  <h3 className="text-base font-bold text-[var(--foreground)] mb-2 group-hover:text-iw-primary transition-colors">{post.title}</h3>
                   <p className="text-sm text-slate-500 flex-1">{post.excerpt}</p>
-                  <div className="flex items-center gap-1.5 mt-4 text-sm font-bold text-[var(--iw-primary)] group-hover:gap-2.5 transition-all">
+                  <div className="flex items-center gap-1.5 mt-4 text-sm font-bold text-iw-primary group-hover:gap-2.5 transition-all">
                     Read article <ArrowRight className="w-3.5 h-3.5" />
                   </div>
                 </div>
@@ -577,13 +577,13 @@ export function ContactSection({ title = "Get in Touch", subtitle }: ContactProp
                 { icon: MapPin, label: "Offices", value: "San Francisco, CA · Bangalore, IN", href: undefined },
               ].map((item, i) => (
                 <div key={i} className="flex items-start gap-4">
-                  <div className="w-10 h-10 rounded-xl bg-[var(--iw-primary)]/10 flex items-center justify-center shrink-0">
-                    <item.icon className="w-5 h-5 text-[var(--iw-primary)]" />
+                  <div className="w-10 h-10 rounded-xl bg-iw-primary/10 flex items-center justify-center shrink-0">
+                    <item.icon className="w-5 h-5 text-iw-primary" />
                   </div>
                   <div>
                     <div className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-0.5">{item.label}</div>
                     {item.href ? (
-                      <a href={item.href} className="text-sm font-medium text-[var(--foreground)] hover:text-[var(--iw-primary)] transition-colors">{item.value}</a>
+                      <a href={item.href} className="text-sm font-medium text-[var(--foreground)] hover:text-iw-primary transition-colors">{item.value}</a>
                     ) : (
                       <span className="text-sm font-medium text-[var(--foreground)]">{item.value}</span>
                     )}
@@ -606,24 +606,24 @@ export function ContactSection({ title = "Get in Touch", subtitle }: ContactProp
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-xs font-bold text-slate-600 mb-1.5">First Name</label>
-                    <input type="text" required className="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[var(--iw-primary)]/20 focus:border-[var(--iw-primary)]" />
+                    <input type="text" required className="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-iw-primary/20 focus:border-iw-primary" />
                   </div>
                   <div>
                     <label className="block text-xs font-bold text-slate-600 mb-1.5">Last Name</label>
-                    <input type="text" required className="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[var(--iw-primary)]/20 focus:border-[var(--iw-primary)]" />
+                    <input type="text" required className="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-iw-primary/20 focus:border-iw-primary" />
                   </div>
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-slate-600 mb-1.5">Work Email</label>
-                  <input type="email" required className="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[var(--iw-primary)]/20 focus:border-[var(--iw-primary)]" />
+                  <input type="email" required className="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-iw-primary/20 focus:border-iw-primary" />
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-slate-600 mb-1.5">Company</label>
-                  <input type="text" className="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[var(--iw-primary)]/20 focus:border-[var(--iw-primary)]" />
+                  <input type="text" className="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-iw-primary/20 focus:border-iw-primary" />
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-slate-600 mb-1.5">How can we help?</label>
-                  <select className="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[var(--iw-primary)]/20 focus:border-[var(--iw-primary)]">
+                  <select className="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-iw-primary/20 focus:border-iw-primary">
                     <option>Sales Inquiry</option>
                     <option>Technical Support</option>
                     <option>Partnership</option>
@@ -633,9 +633,9 @@ export function ContactSection({ title = "Get in Touch", subtitle }: ContactProp
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-slate-600 mb-1.5">Message</label>
-                  <textarea rows={4} className="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-lg text-sm resize-none focus:outline-none focus:ring-2 focus:ring-[var(--iw-primary)]/20 focus:border-[var(--iw-primary)]" />
+                  <textarea rows={4} className="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-lg text-sm resize-none focus:outline-none focus:ring-2 focus:ring-iw-primary/20 focus:border-iw-primary" />
                 </div>
-                <button type="submit" className="w-full py-3 bg-[var(--iw-primary)] hover:opacity-90 text-white rounded-lg font-bold text-sm transition-colors">
+                <button type="submit" className="w-full py-3 bg-iw-primary hover:opacity-90 text-white rounded-lg font-bold text-sm transition-colors">
                   Send Message
                 </button>
               </form>
@@ -669,7 +669,7 @@ export function ComparisonTable({ title, subtitle, usLabel = "IntegrateWise", th
           <div className="border border-slate-200 rounded-2xl overflow-hidden">
             <div className="grid grid-cols-3 bg-slate-50 border-b border-slate-200">
               <div className="p-4 text-sm font-bold text-slate-500">Feature</div>
-              <div className="p-4 text-sm font-bold text-center text-[var(--iw-primary)]">{usLabel}</div>
+              <div className="p-4 text-sm font-bold text-center text-iw-primary">{usLabel}</div>
               <div className="p-4 text-sm font-bold text-center text-slate-400">{themLabel}</div>
             </div>
             {rows.map((row, i) => (
@@ -679,7 +679,7 @@ export function ComparisonTable({ title, subtitle, usLabel = "IntegrateWise", th
                   {typeof row.us === "boolean" ? (
                     row.us ? <Check className="w-5 h-5 text-emerald-500" /> : <span className="text-slate-300">—</span>
                   ) : (
-                    <span className="text-sm font-medium text-[var(--iw-primary)]">{row.us}</span>
+                    <span className="text-sm font-medium text-iw-primary">{row.us}</span>
                   )}
                 </div>
                 <div className="p-4 flex justify-center">
@@ -708,7 +708,7 @@ export function NewsletterSection({ title = "Stay Updated", description }: Newsl
   const [email, setEmail] = useState("");
   const [done, setDone] = useState(false);
   return (
-    <section className="py-16 md:py-20 bg-[var(--iw-primary)]">
+    <section className="py-16 md:py-20 bg-iw-primary">
       <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
         <FadeIn>
           <h2 className="text-2xl md:text-3xl font-extrabold text-white mb-3">{title}</h2>
@@ -718,7 +718,7 @@ export function NewsletterSection({ title = "Stay Updated", description }: Newsl
           ) : (
             <form onSubmit={(e) => { e.preventDefault(); if (email.trim()) setDone(true); }} className="flex gap-3 max-w-md mx-auto">
               <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="your@email.com" className="flex-1 px-4 py-3 rounded-lg bg-white/10 text-white placeholder:text-white/40 border border-white/20 focus:outline-none focus:ring-2 focus:ring-white/30 text-sm" />
-              <button type="submit" className="px-6 py-3 bg-white text-[var(--iw-primary)] hover:opacity-90 rounded-lg font-bold text-sm transition-colors shrink-0">Subscribe</button>
+              <button type="submit" className="px-6 py-3 bg-white text-iw-primary hover:opacity-90 rounded-lg font-bold text-sm transition-colors shrink-0">Subscribe</button>
             </form>
           )}
         </FadeIn>
@@ -749,7 +749,7 @@ export function PricingTable({ title, subtitle, tiers }: PricingTableProps) {
         <div className={`grid grid-cols-1 ${gridCols} gap-6 max-w-5xl mx-auto`}>
           {tiers.map((tier, i) => (
             <FadeIn key={i} delay={i * 0.1}>
-              <div className={`rounded-2xl p-6 md:p-8 h-full flex flex-col ${tier.highlighted ? "bg-[var(--foreground)] text-white ring-2 ring-[var(--iw-primary)] shadow-xl" : "bg-white border border-slate-200 shadow-sm"}`}>
+              <div className={`rounded-2xl p-6 md:p-8 h-full flex flex-col ${tier.highlighted ? "bg-[var(--foreground)] text-white ring-2 ring-iw-primary shadow-xl" : "bg-white border border-slate-200 shadow-sm"}`}>
                 <h3 className={`text-lg font-bold mb-1 ${tier.highlighted ? "text-white" : "text-[var(--foreground)]"}`}>{tier.name}</h3>
                 <p className={`text-sm mb-4 ${tier.highlighted ? "text-white/60" : "text-slate-500"}`}>{tier.description}</p>
                 <div className="mb-6">
@@ -766,7 +766,7 @@ export function PricingTable({ title, subtitle, tiers }: PricingTableProps) {
                 </ul>
                 <button
                   onClick={() => { window.location.hash = "app"; }}
-                  className={`w-full py-3 rounded-lg font-bold text-sm transition-colors ${tier.highlighted ? "bg-[var(--iw-primary)] hover:opacity-90 text-white" : "bg-[var(--iw-primary)] hover:opacity-90 text-white"}`}
+                  className={`w-full py-3 rounded-lg font-bold text-sm transition-colors ${tier.highlighted ? "bg-iw-primary hover:opacity-90 text-white" : "bg-iw-primary hover:opacity-90 text-white"}`}
                 >
                   {tier.cta}
                 </button>
@@ -803,7 +803,7 @@ export function TabbedContent({ title, subtitle, tabs }: TabbedContentProps) {
             <button
               key={i}
               onClick={() => setActiveTab(i)}
-              className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all ${activeTab === i ? "bg-[var(--iw-primary)] text-white shadow-lg" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`}
+              className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all ${activeTab === i ? "bg-iw-primary text-white shadow-lg" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`}
             >
               {tab.icon && <tab.icon className="w-4 h-4" />}
               {tab.label}

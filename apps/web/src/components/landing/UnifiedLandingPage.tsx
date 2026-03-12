@@ -552,11 +552,11 @@ export function UnifiedLandingPage() {
       </section>
 
       {/* CTA Section */}
-      <section className="bg-[var(--iw-primary)]/5 py-24">
+      <section className="bg-iw-primary/5 py-24">
         <div className="max-w-4xl mx-auto px-6 text-center">
           <h2 className="text-3xl sm:text-[42px] font-black leading-tight tracking-tight mb-4">
-            <span className="text-[var(--iw-primary)]">Others move data. </span>
-            <span className="text-[var(--iw-pink)]">IntegrateWise is the Cognitive OS.</span>
+            <span className="text-iw-primary">Others move data. </span>
+            <span className="text-iw-pink">IntegrateWise is the Cognitive OS.</span>
           </h2>
           <p className="text-slate-500 text-lg mt-4 max-w-xl mx-auto">
             One Spine. Think → Govern → Act → Audit. Nothing runs without your approval.
@@ -564,7 +564,7 @@ export function UnifiedLandingPage() {
           <div className="mt-12">
             <Button
               size="lg"
-              className="h-[52.5px] px-12 text-[12.25px] font-black tracking-[1.21px] uppercase bg-[var(--iw-primary)] hover:bg-[var(--iw-primary-dark)] text-white shadow-lg rounded-full"
+              className="h-[52.5px] px-12 text-[12.25px] font-black tracking-[1.21px] uppercase bg-iw-primary hover:bg-[var(--iw-primary-dark)] text-white shadow-lg rounded-full"
               onClick={() => window.location.hash = '#app'}
             >
               SEE THE WORKSPACE <ArrowRight className="ml-2 w-4 h-4" />

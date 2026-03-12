@@ -25,7 +25,7 @@ export function DifferentiatorsDetail() {
     <section className="py-24 md:py-32 bg-white border-t border-slate-100">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-16 md:mb-24">
-          <h2 className="text-3xl md:text-4xl font-black text-[#1E2A4A] mb-6 uppercase tracking-tight">The 16 Pillars of Integration Intelligence</h2>
+          <h2 className="text-3xl md:text-4xl font-black text-iw-blue-deep mb-6 uppercase tracking-tight">The 16 Pillars of Integration Intelligence</h2>
           <p className="text-xl text-slate-500 max-w-2xl mx-auto font-medium">
             Why we are fundamentally different from iPaaS tools and AI bolt-ons. IntegrateWise is a new operating system category.
           </p>
@@ -42,10 +42,10 @@ export function DifferentiatorsDetail() {
                className="p-8 bg-white rounded-[32px] border border-slate-100 shadow-sm hover:shadow-2xl transition-all group"
              >
                 <div className="flex items-center gap-4 mb-6">
-                   <div className="w-10 h-10 rounded-xl bg-[#3F5185]/10 text-[#3F5185] flex items-center justify-center font-black text-sm group-hover:bg-[#3F5185] group-hover:text-white transition-all shadow-inner">
+                   <div className="w-10 h-10 rounded-xl bg-iw-primary/10 text-iw-primary flex items-center justify-center font-black text-sm group-hover:bg-iw-primary group-hover:text-white transition-all shadow-inner">
                       {String(i + 1).padStart(2, '0')}
                    </div>
-                   <h3 className="font-black text-[#1E2A4A] text-sm uppercase tracking-tight leading-tight">{diff.title}</h3>
+                   <h3 className="font-black text-iw-blue-deep text-sm uppercase tracking-tight leading-tight">{diff.title}</h3>
                 </div>
                 <p className="text-sm text-slate-500 leading-relaxed font-medium">{diff.desc}</p>
              </motion.div>
