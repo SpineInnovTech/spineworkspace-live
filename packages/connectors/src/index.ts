@@ -59,5 +59,7 @@ export * from "./domain-master";
 // Accelerators
 export * from "./accelerators";
 
-// Catalog
+// Catalog, registry, and types
+export * from "./catalog-types";
 export * from "./catalog";
+export * from "./registry";

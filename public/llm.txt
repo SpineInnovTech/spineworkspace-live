@@ -55,7 +55,10 @@ The Context Layer — the first application that connects entire categories of t
 
 ## MCP Server
 Live at: n8n.integratewise.online/mcp
-The first MCP server that orchestrates across multiple systems simultaneously.
+The first MCP server that orchestrates across multiple systems simultaneously. Tools (query_context, create_task, analyze_with_python, etc.) call Spine-backed services or the Python Intelligence API with Spine-shaped input only.
+
+## Python Intelligence
+FastAPI service (code: apps/dev-portal/python-intelligence/) consumed by the pipeline. After the 8-stage pipeline sectorize step, the Normalizer calls POST PYTHON_INTELLIGENCE_URL/analyze with a Spine-shaped payload (signal_id, spine_id, entity_snapshot, recent_context, recent_knowledge). Python returns recommended_action, confidence, reasoning, requires_approval, auto_execute. All execution stays behind Govern/HITL/Act. Python is never a source of truth — Spine remains SSOT; Python receives only Spine-derived or aggregated data. MCP tool analyze_with_python also calls this API. See docs/INTEGRATING_AI_CONTEXT_AND_PYTHON_WITH_SPINE.md.
 
 ## Data Commitments
 1. No data selling — never sold, rented, or shared

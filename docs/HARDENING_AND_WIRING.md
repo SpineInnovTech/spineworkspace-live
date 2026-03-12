@@ -177,8 +177,8 @@ These three are part of the canonical architecture; wiring is as follows so they
 | Item | Where to implement | What to do |
 |------|--------------------|------------|
 | ~~Entity 360 tenant scoping~~ | ✅ Done | BFF getDashboard: `getAllowedEntityTypesForTenant()` filters entities by tenant domains. views buildAccount360View: `getTenantAllowedAccount360EntityTypes()` when SUPABASE_* set; only fetches allowed entity types. |
-| **THINK tenant check** (optional) | Think service (e.g. fuseSources / action_proposals) | Optionally validate entity_type/domain against tenant_spine_config before creating proposals. |
-| **Context ingestion tenant scoping** | Flow B/C ingestion paths (Knowledge, MCP) | Only link/store context for entities that exist for tenant; resolve tenant_id → tenant config. |
+| **THINK tenant check** (optional) | Think service | ✅ Done | SignalEngine accepts optional `getAllowedEntityTypes(tenantId)`; `createProposedActions` filters by tenant's allowed entity types from `tenant_spine_config`. See `services/think/src/tenant-config.ts` and `engine.ts`. |
+| **Context ingestion tenant scoping** | Flow B/C ingestion paths (Knowledge, MCP) | ✅ Done | Knowledge: ingest + embed/session + queue strip entity link when entity_type not in tenant's allowed set (optional SUPABASE_*). MCP: capture_session only writes session_entity_links when entity_type allowed (optional SUPABASE_*). Shared helper: `packages/connector-utils` `getTenantAllowedEntityTypes`. |
 
 ---
 

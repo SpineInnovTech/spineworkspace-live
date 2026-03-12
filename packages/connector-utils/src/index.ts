@@ -11,6 +11,20 @@ export interface ConnectorError {
 }
 
 /**
+ * Compute SHA-256 hash of payload for dedup/audit (hex string).
+ */
+export async function payloadHash(payload: unknown): Promise<string | null> {
+    if (payload == null) return null;
+    try {
+        const str = typeof payload === 'string' ? payload : JSON.stringify(payload);
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    } catch {
+        return null;
+    }
+}
+
+/**
  * Classifies an error and logs it to the connector_failures table.
  */
 export async function handleConnectorError(dbUrl: string, errData: ConnectorError): Promise<ErrorClassification> {
@@ -28,6 +42,8 @@ export async function handleConnectorError(dbUrl: string, errData: ConnectorErro
         classification = 'PERMANENT_FAILURE';
     }
 
+    const payloadHashValue = payload ? await payloadHash(payload) : null;
+
     try {
         await sql`
             INSERT INTO connector_failures (
@@ -39,7 +55,7 @@ export async function handleConnectorError(dbUrl: string, errData: ConnectorErro
                 ${status.toString()}, 
                 ${msg}, 
                 ${JSON.stringify(error)},
-                ${payload ? 'hash_stub' : null},
+                ${payloadHashValue},
                 ${classification === 'RETRY' ? 'retrying' : 'needs_review'}
             )
         `;
@@ -130,6 +146,7 @@ export async function recordMetric(
 
 /**
  * Wrapper for LLM calls with usage tracking and cost enforcement.
+ * @param dailyLimitUsd - Optional daily cost limit per tenant (default 100). Pass from env or tenant plan.
  */
 export async function callLLM(
     dbUrl: string,
@@ -139,14 +156,25 @@ export async function callLLM(
         model: string;
         messages: any[];
         tool_context?: string;
+        dailyLimitUsd?: number;
     }
 ) {
     const sql = neon(dbUrl);
+    const dailyLimitUsd = params.dailyLimitUsd ?? 100;
 
-    // 1. Check if tenant has exceeded daily/monthly limits (stub)
-    // const usage = await sql`SELECT SUM(estimated_cost_usd) FROM ai_usage WHERE tenant_id = ${params.tenant_id}::uuid...`;
+    // 1. Check if tenant has exceeded daily cost limit
+    const [row] = await sql`
+        SELECT COALESCE(SUM(estimated_cost_usd), 0)::float AS total
+        FROM ai_usage
+        WHERE tenant_id = ${params.tenant_id}::uuid
+          AND created_at > NOW() - INTERVAL '1 day'
+    `;
+    const dailyTotal = Number(row?.total ?? 0);
+    if (dailyTotal >= dailyLimitUsd) {
+        throw new Error(`AI usage limit exceeded: ${dailyTotal.toFixed(2)} USD in the last 24h (limit ${dailyLimitUsd} USD)`);
+    }
 
-    // 2. Perform call (Simulated here, actual fetch would happen)
+    // 2. Perform call
     const startTime = Date.now();
     const response = await fetch('https://api.openai.com/v1/chat/completions', {
         method: 'POST',
@@ -246,6 +274,62 @@ export async function enforceTenantLimits(
     `;
 
     return { allowed: true };
+}
+
+/**
+ * Resolve tenant_id → allowed entity types from tenant_spine_config (Adaptive Spine).
+ * Used for context ingestion tenant scoping: only link/store context for entities allowed for the tenant.
+ * Returns null when no config or missing Supabase (allow-all behaviour).
+ * See HARDENING_AND_WIRING.md §7: Context ingestion tenant scoping.
+ */
+const DOMAIN_TO_ENTITY_TYPES: Record<string, string[]> = {
+    SALES: ['account', 'contact', 'deal', 'opportunity', 'activity', 'campaign'],
+    REVOPS: ['account', 'opportunity', 'contact', 'activity', 'campaign', 'pipeline_stage', 'forecast', 'quota'],
+    CSM: ['account', 'contact', 'ticket', 'engagement', 'contract', 'risk_register', 'task'],
+    CUSTOMER_SUCCESS: ['account', 'contact', 'success_plan', 'ticket', 'engagement', 'contract', 'risk_register', 'stakeholder_outcome', 'task'],
+    FINANCE: ['invoice', 'subscription', 'payment', 'customer'],
+    BIZOPS: ['account', 'contact', 'deal', 'invoice', 'task'],
+    PRODUCT_ENGINEERING: ['sprint', 'deployment', 'incident', 'project'],
+    SERVICE: ['ticket', 'contact', 'account'],
+};
+
+const TENANT_DOMAIN_TO_KEY: Record<string, string> = {
+    CSM: 'CUSTOMER_SUCCESS',
+    ENGINEERING: 'PRODUCT_ENGINEERING',
+    SUPPORT: 'SERVICE',
+    PROJECTS: 'BIZOPS',
+};
+
+export async function getTenantAllowedEntityTypes(
+    supabaseUrl: string,
+    serviceRoleKey: string,
+    tenantId: string
+): Promise<Set<string> | null> {
+    if (!tenantId || !supabaseUrl || !serviceRoleKey) return null;
+    try {
+        const res = await fetch(
+            `${supabaseUrl}/rest/v1/tenant_spine_config?tenant_id=eq.${encodeURIComponent(tenantId)}&select=domains`,
+            {
+                headers: {
+                    apikey: serviceRoleKey,
+                    Authorization: `Bearer ${serviceRoleKey}`,
+                },
+            }
+        );
+        if (!res.ok) return null;
+        const rows = (await res.json()) as { domains: string[] }[];
+        const domains = rows?.[0]?.domains;
+        if (!Array.isArray(domains) || domains.length === 0) return null;
+        const keys = domains.map((d) => TENANT_DOMAIN_TO_KEY[d] || d);
+        const allowed = new Set<string>();
+        for (const k of keys) {
+            const types = DOMAIN_TO_ENTITY_TYPES[k];
+            if (types) types.forEach((t) => allowed.add(t));
+        }
+        return allowed.size > 0 ? allowed : null;
+    } catch {
+        return null;
+    }
 }
 
 /**

@@ -1,6 +1,5 @@
 import type { Context } from 'hono';
-// Inline stub replacing @integratewise/types/webhooks
-const SlackWebhookSchema = { safeParse: (data: any) => ({ success: true, data, error: { flatten: () => ({}) } }) } as any;
+import { SlackWebhookSchema } from '@integratewise/types';
 import { verifySlackSignature } from '../lib/signature';
 import { processFlowA } from '../lib/flowA';
 import { mapSourceToEntityType } from '../pipeline';

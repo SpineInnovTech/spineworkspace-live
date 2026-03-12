@@ -8,6 +8,7 @@
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { neon } from '@neondatabase/serverless';
+import { getSerializableCatalog } from '@integratewise/connectors';
 import { resolveTenantContext, extractTenantId, getPlanLimits, getTenantBySlug } from './context';
 import type { Env } from './context';
 import type { Plan, TenantStatus, UserStatus, WorkspaceType } from './types';
@@ -1251,6 +1252,19 @@ app.get('/v1/connectors/list', async (c) => {
     );
 
     return c.json({ connectors: rows || [] });
+  } catch (err: any) {
+    return c.json({ error: err.message }, 500);
+  }
+});
+
+/**
+ * GET /v1/connectors/catalog
+ * Returns the available connector catalog (id, name, domain, category, authType) for discovery.
+ */
+app.get('/v1/connectors/catalog', async (c) => {
+  try {
+    const connectors = getSerializableCatalog();
+    return c.json({ connectors });
   } catch (err: any) {
     return c.json({ error: err.message }, 500);
   }

@@ -1754,11 +1754,11 @@ User Onboarding (Who/Why/Domain Selection)
 
 ### Stage 1: Spine Schema Based Connector → Loader → Normalizer → Spine UI
 
-**Connector landscape:** In addition to **28 app connectors** (current count), the platform includes **domain-level connector capabilities** that also feed or augment the pipeline:
+**Connector landscape:** In addition to **catalog app connectors** (see ENTERPRISE_CONNECTOR_SPEC; target 50), the platform includes **domain-level connector capabilities** that also feed or augment the pipeline:
 
 | Layer | What | Role |
 |-------|------|------|
-| **28 app connectors** | CRM, billing, support, productivity, etc. | Structured data sync (creamy → needed → delta) into Spine. |
+| **Catalog app connectors** | CRM, billing, support, productivity, etc. | Structured data sync (creamy → needed → delta) into Spine. |
 | **Gateways** | API Gateway, webhook ingress, auth and route orchestration | Single entry for API traffic; JWT + RBAC; routes to connector-sync, intelligence, BFF, admin; tenant isolation. |
 | **MCP (Model Context Protocol)** | Tool discovery, session capture, AI↔Spine linkage | Flow C: AI chat/memory ingestion; tools and context for agents. |
 | **AI Connectors** | LLM providers, embeddings, reasoning | Enrichment, extraction, and intelligence over Spine data. |
@@ -1769,7 +1769,7 @@ All of these (app connectors, Gateways, MCP, AI Connectors, Accelerators, Webhoo
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
-│  SPINE SCHEMA BASED CONNECTOR (28 app + Gateways + MCP + AI + Accelerators + Webhooks) │
+│  SPINE SCHEMA BASED CONNECTOR (catalog connectors + Gateways + MCP + AI + Accelerators + Webhooks) │
 └─────────────────────────────────────────────────────────────────────────────┘
        │
        ▼
@@ -2325,14 +2325,14 @@ Connector data reaches the Spine in **two phases for initial load** (no full syn
 
 | Component | Role |
 |-----------|------|
-| **Connector-sync service** (generic: any provider) | Single sync service for **all app connectors** — **28 connectors** (current count) across CRM, billing, support, productivity, and other categories. (Domain-level: Gateways, MCP, AI Connectors, Accelerators, and Webhooks use their own paths but align to the same Spine.) POST `/api/sync/:tenantId` with `{ provider, entities, phase?, fullSync? }`. Supports **Phase 1** `phase: 'creamy'` (60s cap), **Phase 2** `phase: 'needed'` (chunked over ~1 day), and **delta** (`since`). Queue jobs to SYNC_QUEUE; process job calls CONNECTOR binding with `phase` / `since` / `cursor` / `limit`; entities → PIPELINE_QUEUE; KV status per tenant+provider (`lastSyncCompleted`, `nextSyncDue`, `last_creamy_at`). Cron: delta jobs after Phase 2 complete. Provider→entity map is configurable per provider (e.g. CRM: contacts, accounts, deals; billing: customers, subscriptions; support: tickets, users). |
+| **Connector-sync service** (generic: any provider) | Single sync service for **all app connectors** — catalog connectors (target 50) across CRM, billing, support, productivity, and other categories. (Domain-level: Gateways, MCP, AI Connectors, Accelerators, and Webhooks use their own paths but align to the same Spine.) POST `/api/sync/:tenantId` with `{ provider, entities, phase?, fullSync? }`. Supports **Phase 1** `phase: 'creamy'` (60s cap), **Phase 2** `phase: 'needed'` (chunked over ~1 day), and **delta** (`since`). Queue jobs to SYNC_QUEUE; process job calls CONNECTOR binding with `phase` / `since` / `cursor` / `limit`; entities → PIPELINE_QUEUE; KV status per tenant+provider (`lastSyncCompleted`, `nextSyncDue`, `last_creamy_at`). Cron: delta jobs after Phase 2 complete. Provider→entity map is configurable per provider (e.g. CRM: contacts, accounts, deals; billing: customers, subscriptions; support: tickets, users). |
 | **Loader** (`services/loader`) | Webhooks and manual ingest → PIPELINE_QUEUE. When implementing sync: **Phase 1** = call connector with `phase: 'creamy'` and strict limits so 60s is achievable; **Phase 2** = enqueue needed-extraction jobs (chunked, cursor-based) over ~1 day. `scheduled()` can run delta after Phase 2. CONNECTOR binding exposes sync with `phase`, `since`, `cursor`, `limit` for any provider. |
 | **Pipeline** | Same for all loads (creamy, needed, delta): each message = one or more raw records → 8-stage (Analyze → Classify → Filter → Refine → Extract → Validate → Sanity → Sectorize) → Normalizer → Spine. Idempotency/dedup by external_id + tenant. Provider-agnostic. |
 | **Cursor / last_sync storage** | **KV:** connector-sync uses `CONNECTOR_STATUS` (`sync:{tenantId}:{provider}`) with `lastSyncCompleted`, `nextSyncDue`, `last_creamy_at`. **Supabase:** `connectors.last_sync` (packages/types), `data_source_sync` (sync_type: full/incremental/webhook, completed_at), and per-provider sync log tables where present (e.g. CRM sync log, billing sync log). **Loader audit:** `LoaderAuditSchema` has `next_cursor` for resumable fetch. |
 
 ### Contract for sync endpoint (CONNECTOR binding)
 
-When connector-sync (or loader) calls the CONNECTOR worker for sync, the contract is **provider-agnostic** and supports **two-phase initial** and **delta** for any of the **28 connectors** (CRM, billing, support, productivity, etc.):
+When connector-sync (or loader) calls the CONNECTOR worker for sync, the contract is **provider-agnostic** and supports **two-phase initial** and **delta** for any catalog connector (CRM, billing, support, productivity, etc.):
 
 - **Request:** `POST /api/v1/connector/sync/:provider/:entityType`  
   Body: `{ phase?: 'creamy' | 'needed', since?: string (ISO), limit?: number, cursor?: string }`  
@@ -2416,7 +2416,7 @@ It is:
 ✓ The intelligence substrate (rich fields enable rich insights; AI and L2 reason over Spine only)
 
 Without the Spine: 12 departments disconnected, empty dashboards, shallow AI
-With the Spine:    One substrate, 28 app connectors + Gateways + MCP + AI Connectors + Accelerators + Webhooks, expanded per department need, Depth Matrix per domain, value in 60s, deep intelligence
+With the Spine:    One substrate, catalog connectors + Gateways + MCP + AI Connectors + Accelerators + Webhooks, expanded per department need, Depth Matrix per domain, value in 60s, deep intelligence
 ```
 
 **Next Steps:**

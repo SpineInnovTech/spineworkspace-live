@@ -7,6 +7,7 @@
 
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
+import { getTenantAllowedEntityTypes } from '@integratewise/connector-utils';
 import { structuredLog, getRequestId } from './lib/logging';
 import { toolsHandler, invokeHandler } from './handlers/tools';
 
@@ -24,6 +25,9 @@ type Bindings = {
   MCP_CONNECTOR_API_KEY?: string;
   MCP_IDEMPOTENCY?: KVNamespace;
   MCP_SERVER_URL?: string; // n8n MCP server endpoint (v3.6 Section 16.1)
+  // Optional: tenant Spine config for context ingestion scoping (HARDENING_AND_WIRING.md §7)
+  SUPABASE_URL?: string;
+  SUPABASE_SERVICE_ROLE_KEY?: string;
 };
 
 type Variables = {
@@ -471,19 +475,25 @@ app.post('/v1/mcp/capture_session', async (c) => {
       }
     }
 
-    // 3. Write entity links to Spine (using D1)
-    if (c.env.DB && entity_type && entity_id) {
+    // 3. Write entity links to Spine (using D1) — only for entities allowed for tenant (HARDENING_AND_WIRING.md §7)
+    let allowedTypes: Set<string> | null = null;
+    if (c.env.SUPABASE_URL && c.env.SUPABASE_SERVICE_ROLE_KEY) {
+      allowedTypes = await getTenantAllowedEntityTypes(c.env.SUPABASE_URL, c.env.SUPABASE_SERVICE_ROLE_KEY, tenant_id);
+    }
+    const allowEntity = (et: string) => allowedTypes == null || allowedTypes.has(et);
+    const shouldLinkPrimary = !!entity_type && !!entity_id && allowEntity(entity_type);
+
+    if (c.env.DB && shouldLinkPrimary && entity_type && entity_id) {
       try {
-        // Link session to primary entity
         await c.env.DB.prepare(`
           INSERT INTO session_entity_links (session_id, tenant_id, entity_type, entity_id, link_type)
           VALUES (?, ?, ?, ?, 'primary')
           ON CONFLICT (session_id, entity_type, entity_id) DO UPDATE SET updated_at = datetime('now')
         `).bind(session_id, tenant_id, entity_type, entity_id).run();
 
-        // Link related entities
         if (related_entities && related_entities.length > 0) {
           for (const re of related_entities) {
+            if (!allowEntity(re.entity_type)) continue;
             await c.env.DB.prepare(`
               INSERT INTO session_entity_links (session_id, tenant_id, entity_type, entity_id, link_type)
               VALUES (?, ?, ?, ?, ?)

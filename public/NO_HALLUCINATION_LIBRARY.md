@@ -34,12 +34,28 @@ After edits: (1) Update repo root `public/llm.txt`, `public/context.json`, `publ
 
 - **Spine** = source of truth for **domain data** (accounts, deals, tickets, etc.). Entity 360 and L2 reason over Spine only.
 - **Evidence drawer / evidence_refs** = source of truth for **why** a recommendation was made (citations).
-- **No-Hallucination Library** = source of truth for **what IntegrateWise is** (product, architecture, flows, govern). No AI should describe IntegrateWise from memory alone; it should use these files.
+- **No-Hallucination Library** = source of truth for **what IntegrateWise is** (product, architecture, flows, govern, MCP, **Python Intelligence**). No AI should describe IntegrateWise from memory alone; it should use these files.
+- **Python Intelligence** = FastAPI service called by the Normalizer (and MCP tool `analyze_with_python`) with **Spine-shaped input only**. It is not a source of truth; Spine remains SSOT. Recommendations from Python flow into Govern/HITL/Act.
 
-Together: **Library (meta) + Spine (data) + evidence (citations)** = no hallucination with attribution.
+Together: **Library (meta) + Spine (data) + evidence (citations) + Python (Spine-shaped analysis only)** = no hallucination with attribution.
+
+## When is the No-Hallucination Library “real”?
+
+**The No-Hallucination Library is real only when the Knowledge UI / IQ Hub (or equivalent) is at least accessible to the AI (AIA) via MCP** (or the same kind of path).
+
+- **AIA never has access to Spine.** The AI does not read from Spine or from “memory” (direct DB). It only gets what we expose.
+- **AIA can have related data only via Cloudflare** — i.e. via APIs or MCP tools that our Workers (or n8n, etc.) expose and that return data we choose to serve. **Not via memory** (no direct access to Supabase/Spine/DB).
+- So: the static Library (llm.txt, context.json) grounds **meta** (what IntegrateWise is). For the Library to be **real** no-hallucination, the AI must also be able to access **Knowledge UI / IQ Hub** through MCP (or equivalent): that is the curated space we expose to the AI via Cloudflare. Without that access, the AI has no way to ground answers in the knowledge we hold; with it, the AI gets related data only through what we return from our services.
+
+**Summary:** No-Hallucination Library is real only when **Knowledge UI / IQ Hub is accessible to the AI via MCP** (or similar). The AI never accesses Spine; related data comes **via Cloudflare only, not via memory**.
+
+## Intent: Atlassian-style connector (access only)
+
+The real intent is an **Atlassian-kind-of connector**: ChatGPT and other GPTs can **directly access** the Knowledge UI / IQ Hub space (the same way external AIs can access Confluence/Jira via Atlassian’s connector). Here we are **not** allowing direct write into this space — we allow **direct access only** (read). So external AIs can read from the Library and Knowledge/IQ Hub via MCP or equivalent; they do not write directly into it.
 
 ## References
 
 - **Architecture:** `docs/SPINE_AS_FOUNDATION_ARCHITECTURE.md`
-- **AI context + MCP + Python with Spine:** `docs/INTEGRATING_AI_CONTEXT_AND_PYTHON_WITH_SPINE.md`
+- **AI context + MCP + Python with Spine:** `docs/INTEGRATING_AI_CONTEXT_AND_PYTHON_WITH_SPINE.md` — canonical doc for No-Hallucination Library, MCP, and Python Intelligence wiring.
+- **Python Intelligence:** `apps/dev-portal/python-intelligence/` (service code); Normalizer calls `PYTHON_INTELLIGENCE_URL/analyze`; BFF proxies `POST /api/v1/workspace/python/analyze`.
 - **CLAUDE.md:** `public/` listed as "Static assets + No-Hallucination Library"

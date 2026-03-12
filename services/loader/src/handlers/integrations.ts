@@ -4,9 +4,7 @@
  */
 
 import type { Context } from 'hono';
-// Inline zod-like schema stubs replacing @integratewise/types/webhooks
-const AsanaWebhookSchema = { safeParse: (data: any) => ({ success: true, data, error: { flatten: () => ({}) } }) } as any;
-const GitHubWebhookSchema = { safeParse: (data: any) => ({ success: true, data, error: { flatten: () => ({}) } }) } as any;
+import { AsanaWebhookSchema, GitHubWebhookSchema } from '@integratewise/types';
 
 type Log = {
   info: (message: string, data?: Record<string, unknown>) => void;

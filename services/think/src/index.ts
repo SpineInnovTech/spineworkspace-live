@@ -132,6 +132,7 @@ app.get('/v1/situations', async (c) => {
 });
 
 import { SignalEngine } from './engine';
+import { getTenantAllowedEntityTypes } from './tenant-config';
 
 /**
  * 3. ANALYZE & BRAINSTORM (Post a manual trigger for situation discovery)
@@ -143,7 +144,10 @@ app.post('/v1/think/analyze', async (c) => {
     if (!tenantId) return c.json({ error: 'x-tenant-id required' }, 400);
     if (!entity_type || !entity_id) return c.json({ error: 'entity_type and entity_id required' }, 400);
 
-    const engine = new SignalEngine(c.env.DB);
+    const getAllowedEntityTypes = (c.env.SUPABASE_URL && c.env.SUPABASE_SERVICE_KEY)
+        ? (tid: string) => getTenantAllowedEntityTypes(c.env, tid)
+        : undefined;
+    const engine = new SignalEngine(c.env.DB, getAllowedEntityTypes);
 
     try {
         const result = await engine.analyzeEntity(tenantId, entity_type, entity_id);
@@ -491,7 +495,10 @@ app.post('/v1/decide', async (c) => {
 // Export Queue Handler
 export const queue = {
     async queue(batch: MessageBatch<any>, env: Bindings): Promise<void> {
-        const engine = new SignalEngine(env.DB);
+        const getAllowedEntityTypes = (env.SUPABASE_URL && env.SUPABASE_SERVICE_KEY)
+            ? (tid: string) => getTenantAllowedEntityTypes(env, tid)
+            : undefined;
+        const engine = new SignalEngine(env.DB, getAllowedEntityTypes);
 
         for (const message of batch.messages) {
             const { tenant_id, entity_type, entity_id, correlation_id } = message.body;

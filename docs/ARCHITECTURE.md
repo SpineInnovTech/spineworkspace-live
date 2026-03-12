@@ -86,7 +86,7 @@ Connectors are **available and wired** only from the Adaptive Spine. Which conne
 
 | Layer | What | Role |
 |-------|------|------|
-| **28 app connectors** | CRM, billing, support, productivity, etc. | Structured sync (creamy → needed → delta) into Spine |
+| **Catalog connectors** (29+; target 50) | CRM, billing, support, productivity, etc. | Structured sync (creamy → needed → delta) into Spine |
 | **Gateways** | API Gateway, webhook ingress, auth | Single entry; JWT + RBAC; tenant isolation |
 | **MCP** | Tool discovery, session capture | Flow C: AI chat/memory; read-only Library + Knowledge UI; **never** writes to Spine or Entity 360 |
 | **AI Connectors** | LLM providers, embeddings | Enrichment, extraction, intelligence over Spine |

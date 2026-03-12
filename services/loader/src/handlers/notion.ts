@@ -1,7 +1,16 @@
 import type { Context } from 'hono';
-// Inline stubs replacing @integratewise/types/webhooks and @integratewise/lib/normalizers
-const NotionWebhookSchema = { safeParse: (data: any) => ({ success: true, data, error: { flatten: () => ({}) } }) } as any;
-function normalizeNotionEvent(data: any): any { return data; }
+import { NotionWebhookSchema } from '@integratewise/types';
+
+function normalizeNotionEvent(data: unknown): Record<string, unknown> {
+  const d = data as Record<string, unknown>;
+  return {
+    id: `notion-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
+    type: d.type,
+    workspace_id: d.workspace_id,
+    data: d.data,
+    timestamp: new Date().toISOString(),
+  };
+}
 
 type Log = {
   info: (message: string, data?: Record<string, unknown>) => void;

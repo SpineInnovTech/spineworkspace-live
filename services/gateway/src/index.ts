@@ -93,10 +93,24 @@ const ROUTES: [string, RouteTarget][] = [
 /**
  * Route to either an external Worker (via service binding) or an internal handler
  */
+function routeAdminRequest(request: Request, env: Env): Promise<Response> {
+  const url = new URL(request.url);
+  const path = url.pathname;
+  const rest = path.startsWith('/admin') ? path.slice('/admin'.length) || '/' : path;
+  const rewrittenUrl = new URL(request.url);
+  rewrittenUrl.pathname = rest;
+  const rewritten = new Request(rewrittenUrl.toString(), {
+    method: request.method,
+    headers: request.headers,
+    body: request.method !== 'GET' && request.method !== 'HEAD' ? request.body : undefined,
+  });
+  return Promise.resolve(adminApp.fetch(rewritten, env));
+}
+
 function routeRequest(request: Request, env: Env, target: RouteTarget): Promise<Response> {
   switch (target) {
     case 'INTERNAL_ADMIN':
-      return Promise.resolve(adminApp.fetch(request, env));
+      return routeAdminRequest(request, env);
     case 'INTERNAL_BILLING':
       return routeBillingRequest(request, env);
     case 'CONNECTOR':
@@ -287,6 +301,14 @@ function routeConnectorRequest(request: Request, env: Env): Promise<Response> {
       status: 501,
       headers: { 'Content-Type': 'application/json' },
     }));
+  }
+
+  // Connector catalog (available connectors for discovery)
+  if (rewrittenPath === '/api/v1/connectors/catalog') {
+    return Promise.resolve(tenantsApp.fetch(
+      new Request(new URL('/v1/connectors/catalog', request.url).toString(), request),
+      env,
+    ));
   }
 
   // Support legacy/pluralized frontend connector routes.

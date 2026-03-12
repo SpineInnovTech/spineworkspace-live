@@ -2,10 +2,12 @@ import axios, { AxiosInstance } from "axios";
 import { BaseConnector, ConnectorConfig, ConnectorError, ConnectorMetadata } from "@integratewise/connector-contracts";
 
 export interface ZohoBooksConfig extends ConnectorConfig {
-  clientId: string;
-  clientSecret: string;
+  clientId?: string;
+  clientSecret?: string;
   organizationId: string;
-  region: "IN" | "US" | "EU";
+  region?: "IN" | "US" | "EU";
+  /** OAuth access token (required for API calls and testConnection). */
+  accessToken?: string;
 }
 
 // Invoice interface for GST reporting
@@ -54,8 +56,16 @@ export class ZohoBooksConnector extends BaseConnector {
   constructor(config: ZohoBooksConfig) {
     super(config);
     this.config = config;
-    // simplified init
-    this.client = axios.create({ baseURL: "https://www.zohoapis.in/books/v3" });
+    const region = config.region ?? "IN";
+    const baseURL =
+      region === "US" ? "https://www.zohoapis.com/books/v3"
+      : region === "EU" ? "https://www.zohoapis.eu/books/v3"
+      : "https://www.zohoapis.in/books/v3";
+    const headers: Record<string, string> = { Accept: "application/json" };
+    if (config.accessToken) {
+      headers["Authorization"] = `Zoho-oauthtoken ${config.accessToken}`;
+    }
+    this.client = axios.create({ baseURL, headers });
   }
 
   getMetadata(): ConnectorMetadata {
@@ -73,7 +83,15 @@ export class ZohoBooksConnector extends BaseConnector {
   }
 
   async testConnection(): Promise<boolean> {
-    return true;
+    if (!this.config.accessToken) {
+      return false;
+    }
+    try {
+      const response = await this.client.get("/organizations");
+      return response.status === 200 && Array.isArray(response.data?.organizations);
+    } catch {
+      return false;
+    }
   }
 
   // Get invoices with optional filters

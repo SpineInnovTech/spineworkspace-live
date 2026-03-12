@@ -207,13 +207,14 @@ IntegrateWise’s **adaptive spine** is the unified data model. Core entities (u
 
 ## 5. Onboarding questions and default connectors
 
+- **User type:** Personal vs Business. (Personal mode = one or two “personal/work” spaces; Business = multi-workspace allowed.)
 - **Usage scenario:** “How will you primarily use IntegrateWise?” (Personal productivity; Team/department; Company-wide) → single vs multi-workspace.
 - **Industry:** “Which industry best describes your organization?” → vertical schema, industry-relevant connectors (e.g. Healthcare → Epic, HIPAA mode).
 - **Department/role:** “Which department do you work in or lead?” → function-specific connector suggestions (Sales → Salesforce, HubSpot; Marketing → HubSpot Marketing, Mailchimp, GA; CS → Zendesk, Gainsight; Engineering → GitHub, Jira, Slack; Finance → QuickBooks, Stripe; HR → Workday, BambooHR).
 - **Current tools:** “Which of these tools do you use? (Select all that apply)” — pre-select from known email domains where possible.
 - **Data volume/frequency:** “Real-time sync or scheduled updates?” → sync frequency.
 
-Defaults: e.g. Sales SaaS → Salesforce + Slack; Healthcare Support → Epic + ServiceNow; Retail → Shopify + QuickBooks. Email, Calendar, Webhooks always offered.
+Defaults: e.g. Sales SaaS → Salesforce + Slack; Healthcare Support → Epic + ServiceNow; Retail → Shopify + QuickBooks. Email, Calendar, Webhooks always offered. This guided approach ensures out-of-the-box data ingestion; default connectors for each role/industry are drawn from the matrices above.
 
 ---
 
@@ -225,7 +226,7 @@ Defaults: e.g. Sales SaaS → Salesforce + Slack; Healthcare Support → Epic + 
 - **Custom SaaS / local apps:** Custom webhook or REST connector.
 - **EDI:** Supply chain EDI → SFTP + ETL or EDI translator.
 
-Onboarding: “Do you have any on-prem systems or custom APIs to connect?” to capture these. Flag gaps for custom connector/ETL.
+Onboarding: “Do you have any on-prem systems or custom APIs to connect?” to capture these. Where no standard connector exists, flag for **custom connector development** or use the generic **REST/SFTP/DB connector** as an interim ETL solution.
 
 ---
 
@@ -310,13 +311,17 @@ flowchart LR
 
 ---
 
-## 10. Architecture corrections (from whiteboard review)
+## 10. Correcting whiteboard architecture mistakes
 
-1. **Departments vs industries:** Treat as separate axes — departments = horizontal functions; industries = vertical schemas (schema extensions), not the same level as team workflows.
-2. **Data flow order:** Normalization must occur **before** the spine: **Loader → Normalizer → Spine**. (Not Normalizer after Spine.)
-3. **Context and AI:** Include **context connectors** (Slack, Email, Calendar) and **AI connectors** as pipeline inputs; they feed into the spine (context) or inference (AI — not stored in spine).
-4. **Spine layering:** Core spine at L1 (common entities); L2 = department views; L3 = industry schemas. Label clearly.
-5. **Onboarding:** Explicit **Personal vs Business** branching (multiple workspaces for Business).
+Review of the provided whiteboard (“Adaptive Spine Full”) reveals several key errors:
+
+- **Mixing dimensions:** The diagram conflated *departments* and *industries* as if they were the same axis. These should be separate: departments (horizontal functions) and industries (vertical schemas). Corrected by treating industry contexts as schema extensions, not at the same level as team workflows.
+- **Data flow order:** Normalization was drawn *after* the spine in the whiteboard. In reality, incoming data must be normalized *before* merging into the spine (i.e. **Loader → Normalizer → Spine**). Flow adjusted accordingly.
+- **Context vs structured:** The whiteboard focused only on structured apps. It omitted **context connectors** (Slack, Email, Calendar) and **AI connectors**, which should feed into the spine. These general connectors (and webhooks) are crucial and should be added to the pipeline inputs.
+- **Spine layering:** The whiteboard labeled the “spine” incorrectly, not distinguishing core entities vs dept-/industry-specific layers. Core spine sits at L1 (common entities) with L2 (department views) and L3 (industry schemas) building on it.
+- **Onboarding & workspaces:** The whiteboard did not clearly handle personal vs business user flows (multiple workspaces). Fixed by adding a branching onboarding step for **Personal vs Business** mode.
+
+Each error is thus corrected in the architecture above and in the connector mapping logic.
 
 ---
 
@@ -374,7 +379,7 @@ erDiagram
 
 ## 12. Sources
 
-Prioritised: official connector and API documentation and integration platform references (e.g. Salesforce, HubSpot, QuickBooks, Mailchimp, Gainsight docs). Additional connectors (Slack, Jira, etc.) from documented APIs and industry norms. All information above is grounded in these primary sources.
+We have prioritised official connector and API documentation, as well as integration platform references, for accuracy: **Salesforce** and **HubSpot** docs; **QuickBooks** connector docs; **Mailchimp** overview; **Gainsight** overview; and others. Additional connectors not cited (Slack, Jira, etc.) are included based on documented APIs and industry norms. All information above is grounded in these primary sources, ensuring actionable reliability.
 
 ---
 
