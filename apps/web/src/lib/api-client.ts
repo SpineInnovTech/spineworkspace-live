@@ -309,6 +309,34 @@ export const connector = {
     ),
 };
 
+/** Domain accelerators — scoring and predictive analytics (Gateway → INTELLIGENCE /v1/accelerator/*). */
+export const accelerator = {
+  healthScore: (params?: { entity_id?: string; domain?: string }) => {
+    const qs = params ? "?" + new URLSearchParams(params as Record<string, string>).toString() : "";
+    return apiFetch(`/api/v1/intelligence/accelerator/health-score${qs}`, {}, "HealthScore");
+  },
+  churnPrediction: (params?: { entity_id?: string; horizon_days?: number }) => {
+    const qs = params ? "?" + new URLSearchParams(params as Record<string, string>).toString() : "";
+    return apiFetch(`/api/v1/intelligence/accelerator/churn-prediction${qs}`, {}, "ChurnPrediction");
+  },
+  revenueForecast: (params?: { period?: string; segment?: string }) => {
+    const qs = params ? "?" + new URLSearchParams(params as Record<string, string>).toString() : "";
+    return apiFetch(`/api/v1/intelligence/accelerator/revenue-forecast${qs}`, {}, "RevenueForecast");
+  },
+  pipelineVelocity: (params?: { pipeline_id?: string }) => {
+    const qs = params ? "?" + new URLSearchParams(params as Record<string, string>).toString() : "";
+    return apiFetch(`/api/v1/intelligence/accelerator/pipeline-velocity${qs}`, {}, "PipelineVelocity");
+  },
+  npsAnalysis: (params?: { segment?: string; period?: string }) => {
+    const qs = params ? "?" + new URLSearchParams(params as Record<string, string>).toString() : "";
+    return apiFetch(`/api/v1/intelligence/accelerator/nps-analysis${qs}`, {}, "NPSAnalysis");
+  },
+  dataQuality: (params?: { domain?: string; entity_type?: string }) => {
+    const qs = params ? "?" + new URLSearchParams(params as Record<string, string>).toString() : "";
+    return apiFetch(`/api/v1/intelligence/accelerator/data-quality${qs}`, {}, "DataQuality");
+  },
+};
+
 export const knowledge = {
   search: (query: string, params?: { limit?: number; type?: string }) =>
     apiFetch("/api/v1/knowledge/search", { method: "POST", body: { query, ...params } }, "KnowledgeSearch"),
@@ -326,7 +354,52 @@ export const knowledge = {
     const qs = params ? "?" + new URLSearchParams(params as any).toString() : "";
     return apiFetch(`/api/v1/knowledge/sessions${qs}`, {}, "AISessions");
   },
+  /** Triage (Cloudflare AI): status, run consolidation, session triage, list results. See docs/TRIAGE_SERVICE.md. */
+  triage: {
+    status: () =>
+      apiFetch<{ success: boolean; data: { tenant_id: string; total_sessions: number; total_consolidated_memories: number; recent_promotions_24h: number; triage_pipeline: string[]; schedules: Record<string, string> } }>(
+        "/api/v1/knowledge/triage/status",
+        {},
+        "TriageStatus"
+      ),
+    run: (type: "hourly" | "daily" | "weekly") =>
+      apiFetch<{ success: boolean; data: { status: string; type: string; tenant_id: string; message: string } }>(
+        "/api/v1/knowledge/triage/run",
+        { method: "POST", body: { type } },
+        "TriageRun"
+      ),
+    session: (body: { session_id: string; summary: string; memories?: Array<{ text?: string; content?: string }> }) =>
+      apiFetch<{ success: boolean; data: { session_id: string; priority: string; category: string; sentiment: string; reasoning: string } }>(
+        "/api/v1/knowledge/triage/session",
+        { method: "POST", body },
+        "TriageSession"
+      ),
+    results: (params?: { platform?: string; priority?: string; limit?: number; offset?: number }) => {
+      const qs = params ? "?" + new URLSearchParams(params as Record<string, string>).toString() : "";
+      return apiFetch<{ success: boolean; data: { results: TriageResult[]; limit: number; offset: number } }>(
+        `/api/v1/knowledge/triage/results${qs}`,
+        {},
+        "TriageResults"
+      );
+    },
+  },
 };
+
+/** Single triage result row (from GET /v1/triage/results). */
+export interface TriageResult {
+  id: string;
+  message_id: string;
+  platform: string;
+  content: string;
+  priority: string;
+  category: string;
+  confidence: number | null;
+  reasoning: string | null;
+  sentiment: string | null;
+  metadata: Record<string, unknown> | null;
+  created_at: string;
+  updated_at: string;
+}
 
 export const cognitive = {
   spineEntities: (params?: { type?: string; limit?: number; offset?: number }) => {

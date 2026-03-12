@@ -3,6 +3,8 @@
 
 > **The Spine is the Adaptive Spine** — an **adaptive schema**. **Whatever happens in the workspace** — connectors, onboarding, data schema, every screen, every module, every domain, every use case — must be **based on the adaptive schema only**. **Only then** is value delivered for that particular domain or that particular use case. No component defines its own schema or exists independently of the Adaptive Spine. See [ARCHITECTURE.md](ARCHITECTURE.md) §0.
 
+**Related docs:** [PRODUCT_BLUEPRINT.md](PRODUCT_BLUEPRINT.md) (vision, phases, outcomes) | [PRODUCT_ARCHITECTURE.md](PRODUCT_ARCHITECTURE.md) (one-pager) | [FEATURE_LIST.md](FEATURE_LIST.md) | [INTEGRATIONS_SUPPORT.md](INTEGRATIONS_SUPPORT.md) | [SCHEMA_DISCOVERY.md](SCHEMA_DISCOVERY.md) (Traits + Resource Types, 1:Many) | [HARDENING_AND_WIRING.md](HARDENING_AND_WIRING.md) (§ Phases).
+
 ---
 
 ## What is the Adaptive Spine? (in short)
@@ -129,12 +131,13 @@ Industries define **vertical context** — they extend the Spine with industry-s
 | 10 | **Media** | Content, audience, rights, distribution |
 | 11 | **Public Sector** | Citizen, case, compliance, grant, audit |
 
-### Composition: Resource Types + Traits
+### Composition: Resource Types + Traits (1:Many)
 
-The Spine schema is composed using a **Resource Types (Industry) + Traits (Department)** pattern:
+The Spine schema is composed using a **Resource Types (Industry) + Traits (Department)** pattern. **Schema discovery** in IntegrateWise uses **only** these two concepts in a **1:Many** relationship: one Resource Type (e.g. Industry base) has many Traits (e.g. Department behaviours). See [SCHEMA_DISCOVERY.md](SCHEMA_DISCOVERY.md) for the full model and codebase audit.
 
-- **Industry** defines the **base schema** — core entities, industry-specific fields, compliance requirements.
-- **Department** layers **functional behaviour** — metrics, connectors, intelligence features, workspace modules.
+- **Industry** = **Resource Type** — defines the **base schema**: core entities, industry-specific fields, compliance requirements.
+- **Department** = **Trait** — layers **functional behaviour**: metrics, connectors, intelligence features, workspace modules.
+- **1:Many:** One Industry (resource type) is combined with many Departments (traits); one entity has many trait values (e.g. `entity_traits` in SQL).
 
 Example: A **Healthcare** company with a **Sales** department gets:
 - Industry base: Patient, Provider, Claim, HIPAA fields
@@ -142,6 +145,10 @@ Example: A **Healthcare** company with a **Sales** department gets:
 - Composed result: Sales entities enriched with healthcare context (e.g. deals linked to providers, contracts with HIPAA clauses)
 
 Depth Matrix and Spine schema per tenant define what is unlocked per department; industry schema extensions are available from onboarding day 1 when the tenant selects their industry.
+
+### Phases (execution order)
+
+Execution priorities and how they align to wiring are in [HARDENING_AND_WIRING.md](HARDENING_AND_WIRING.md) § Phases and [PRODUCT_BLUEPRINT.md](PRODUCT_BLUEPRINT.md) §4. In short: (1) Upgrade fallback domains with real modules; (2) Flagship Work experience (RevOps or CS end-to-end); (3) Real flows (CRM/ERP path + doc ingest + signals → Work); (4) Governance UI; (5) Onboarding drives Work. Design status per department/industry: [DESIGN_SOURCES_INTEGRATION.md](DESIGN_SOURCES_INTEGRATION.md).
 
 ---
 

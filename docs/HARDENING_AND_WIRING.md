@@ -5,6 +5,22 @@
 
 ---
 
+## Phases (and wiring alignment)
+
+Execution order is defined in **AGENTS.md** (next-phase priorities). Wiring and hardening in this doc are aligned to these phases.
+
+| Phase | Priority | Focus | Wiring / hardening touchpoints |
+|-------|----------|--------|--------------------------------|
+| **Phase 1** | Upgrade fallback domains | First 1–2 real modules per fallback domain (e.g. Incident Queue, Invoice Approvals) | Nav checklist: workspace-config, role-domain `modules.ts`, ContentRouter DOMAIN_CONTENT_MAP; update [DESIGN_SOURCES_INTEGRATION.md](DESIGN_SOURCES_INTEGRATION.md) when status changes. |
+| **Phase 2** | Flagship Work experience | REVOPS or CUSTOMER_SUCCESS end-to-end with real data (Flow A/B/C); one full AI recommendation → review → action flow with audit | Flow A/B/C (§ Flow table); cognitive loop (§2); BFF HITL, evidence, audit (§4, §5); Entity 360 → THINK → GOVERN → ACT. |
+| **Phase 3** | Real flows | One CRM/ERP path (auth→sync→spine→Work) + health UI; one doc type ingest→extract→Knowledge/analytics; AI summaries/signals → spine → Work | Ingest path (§3); Connector → PIPELINE_QUEUE → Loader → Normalizer → Spine; Knowledge ingest; accelerator/signals wiring (§3). |
+| **Phase 4** | Governance UI | Approval queues, Pending/Approved/Rejected, role/domain routing, audit log view | BFF `/api/v1/cognitive/hitl`, evidence, audit; frontend api-client hitlQueue, hitlAction, evidence; Gateway routes (§2). |
+| **Phase 5** | Onboarding drives Work | Who/Why + domain → initial domain, recommended connectors, first Work modules; Getting Started → hydrated Work view | BFF initialize, getTenantSpineConfig, readiness; onboarding → tenant_spine_config (§1 steps 1–2); connector list and recommended set. |
+
+**Design tracker:** Per-department and per-industry wiring status is in [DESIGN_SOURCES_INTEGRATION.md](DESIGN_SOURCES_INTEGRATION.md). Update it when completing a phase for a department or industry.
+
+---
+
 ## End-to-end wiring (full path)
 
 **Frontend → Gateway → Worker → Spine/stores.** All traffic goes through the Gateway; all data is Spine-shaped or Spine-linked.

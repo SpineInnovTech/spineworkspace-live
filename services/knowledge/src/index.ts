@@ -905,6 +905,48 @@ Respond with ONLY a JSON object (no markdown), exactly: {"priority":"low|medium|
     });
 });
 
+/**
+ * GET /v1/triage/results — List triage results for the tenant (for UI and HITL).
+ * Filters by metadata->>'tenant_id'. Optional: platform, priority, limit, offset.
+ */
+app.get('/v1/triage/results', async (c) => {
+    const correlationId = getCorrelationId(c);
+    const tenantId = c.req.header('x-tenant-id');
+    if (!tenantId) {
+        return errorResponse(c, correlationId, 'MISSING_TENANT', 'x-tenant-id header required', 400);
+    }
+
+    const platform = c.req.query('platform');
+    const priority = c.req.query('priority');
+    const limit = Math.min(Number(c.req.query('limit')) || 50, 100);
+    const offset = Number(c.req.query('offset')) || 0;
+
+    const sql = neon(c.env.DATABASE_URL);
+
+    try {
+        // triage_results: tenant_id is in metadata JSONB
+        const rows = await sql`
+            SELECT id, message_id, platform, content, priority, category, confidence, reasoning, sentiment, metadata, created_at, updated_at
+            FROM triage_results
+            WHERE metadata->>'tenant_id' = ${tenantId}
+            ${platform ? sql`AND platform = ${platform}` : sql``}
+            ${priority ? sql`AND priority = ${priority}` : sql``}
+            ORDER BY created_at DESC
+            LIMIT ${limit}
+            OFFSET ${offset}
+        `;
+
+        return c.json({
+            success: true,
+            data: { results: rows, limit, offset },
+            correlation_id: correlationId,
+        });
+    } catch (error: any) {
+        logWithContext(correlationId, 'error', 'Triage results list failed', { error: error.message });
+        return errorResponse(c, correlationId, 'QUERY_ERROR', error.message, 500);
+    }
+});
+
 // ============================================================================
 // Flow B Backend — Processing Status, Feedback, Reprocess
 // ============================================================================

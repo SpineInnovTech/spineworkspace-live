@@ -1,7 +1,7 @@
 # Spine Architecture: Departments × Industries Model
 
-> **Canonical correction:** The Adaptive Spine is configured as **12 Departments × 11 Industries**, not a flat "12 domains". Industry = Resource Type (base shape); Department = Trait (functional behavior).  
-> **References:** [SPINE_AS_FOUNDATION_ARCHITECTURE.md](SPINE_AS_FOUNDATION_ARCHITECTURE.md) | [HARDENING_AND_WIRING.md](HARDENING_AND_WIRING.md) | [ONBOARDING_QUESTIONS_CHECK.md](ONBOARDING_QUESTIONS_CHECK.md)
+> **Canonical correction:** The Adaptive Spine is configured as **12 Departments × 11 Industries**, not a flat "12 domains". **Industry = Resource Type** (base shape); **Department = Trait** (functional behavior). Schema discovery uses **only** Traits and Resource Types in a **1:Many** combination — see [SCHEMA_DISCOVERY.md](SCHEMA_DISCOVERY.md).  
+> **References:** [SPINE_AS_FOUNDATION_ARCHITECTURE.md](SPINE_AS_FOUNDATION_ARCHITECTURE.md) | [HARDENING_AND_WIRING.md](HARDENING_AND_WIRING.md) | [PRODUCT_BLUEPRINT.md](PRODUCT_BLUEPRINT.md) | [ONBOARDING_QUESTIONS_CHECK.md](ONBOARDING_QUESTIONS_CHECK.md)
 
 ---
 

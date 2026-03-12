@@ -85,7 +85,8 @@ export type L1Module =
   | "RBAC"
   | "Approvals"
   | "Admin"
-  | "AR/AP";
+  | "AR/AP"
+  | "Triage";
 
 export type L2Component = 
   | "SpineUI"

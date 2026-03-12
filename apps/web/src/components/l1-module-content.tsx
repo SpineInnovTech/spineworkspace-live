@@ -63,6 +63,7 @@ import { AccountSuccessDashboard } from "./domains/account-success/dashboard";
 // ── System modules ──
 import { IntegrationsHub } from "./integrations-hub";
 import { AIChat } from "./ai-chat";
+import { TriageView } from "./triage/triage-view";
 import { SettingsPage } from "./settings-page";
 import { SubscriptionsPage } from "./subscriptions-page";
 import { ProfilePage } from "./profile-page";
@@ -173,6 +174,7 @@ export function L1ModuleContent({ module, activeCtx }: L1ModuleContentProps) {
   // ── System module routes ──
   if (module === "Integrations") return <IntegrationsHub />;
   if (module === "AI Chat") return <AIChat activeCtx={activeCtx} />;
+  if (module === "Triage") return <TriageView />;
   if (module === "Settings") return <SettingsPage />;
   if (module === "Subscriptions") return <SubscriptionsPage />;
   if (module === "Profile") return <ProfilePage />;

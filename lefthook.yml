@@ -1,0 +1,14 @@
+# Pre-commit: lint and typecheck (no commitlint — add separately if desired)
+# Install: lefthook install (requires lefthook and pnpm)
+pre-commit:
+  parallel: true
+  commands:
+    lint:
+      run: pnpm run lint
+    typecheck:
+      run: pnpm run typecheck
+
+pre-push:
+  commands:
+    test:
+      run: pnpm run test
