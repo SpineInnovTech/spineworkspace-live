@@ -18,16 +18,19 @@ Flow C  →  KNOWLEDGE UI only  (never Truth, never Entity 360)
 ### Python Intelligence (before Entity 360)
 
 ```
+                    ↓
          ┌──────────────────────┐
          │  PYTHON INTELLIGENCE  │  ← "Glowing Pancake" (dev-portal)
          │  Normalizer calls     │     Normalizer sends Spine-shaped payload
          │  /analyze endpoint    │     → recommendations flow into pipeline
-         └──────────┬────────────┘     (runs BEFORE Entity 360 — in the
-                    ↓                   normalization step, not in the loop)
+         └──────────┬────────────┘     (this runs BEFORE Entity 360 — in the
+                    ↓                  normalization step, not in the loop itself)
                     ↓
 ```
 
-Python Intelligence runs in the **normalization step**, not in the cognitive loop. Normalizer sends a Spine-shaped payload to the `/analyze` endpoint; recommendations flow into the pipeline and thus into Spine/Govern/Act — but **before** Entity 360 is built.
+Python Intelligence runs in the **normalization step**, not in the cognitive loop. Normalizer sends a Spine-shaped payload to the `/analyze` endpoint; recommendations flow into the pipeline and thus into Spine/Govern/Act — but **before** Entity 360 is built.  
+
+**Wiring:** Python libraries are wired **only** in the **Normalizer**, **engine services** (Think, Act, Intelligence), and **sometimes workflows** (e.g. n8n, MCP `analyze_with_python`). No other callers; Python is not a standalone product surface. Full wiring rule and env: [INTEGRATING_AI_CONTEXT_AND_PYTHON_WITH_SPINE.md](INTEGRATING_AI_CONTEXT_AND_PYTHON_WITH_SPINE.md) §3.
 
 ### COGNITIVE LOOP
 
@@ -56,7 +59,7 @@ Python Intelligence runs in the **normalization step**, not in the cognitive loo
 ### AVAILABLE THROUGHOUT
 
 - **Evidence / Audit** — logged at every step (not a single loop step).
-- **Knowledge UI** — AI session persistence (Flow C); read by Think.
+- **Knowledge UI** — AI session persistence (Flow C), read by Think.
 
 ---
 
@@ -87,5 +90,5 @@ Python Intelligence runs in the **normalization step**, not in the cognitive loo
 ## References
 
 - **No-Hallucination Library:** `public/NO_HALLUCINATION_LIBRARY.md`; `apps/web/public/llm.txt`, `context.json`, `.well-known/ai-context.json`
-- **Python Intelligence:** dev-portal (Glowing Pancake); Normalizer → `/analyze` with Spine-shaped payload
+- **Python Intelligence:** dev-portal (Glowing Pancake); Normalizer → `/analyze` with Spine-shaped payload. **Wiring:** only Normalizer, engine services (Think, Act, Intelligence), sometimes workflows — [INTEGRATING_AI_CONTEXT_AND_PYTHON_WITH_SPINE.md](INTEGRATING_AI_CONTEXT_AND_PYTHON_WITH_SPINE.md) §3.
 - **Wiring (MCP, Accelerators, Library):** [HARDENING_AND_WIRING.md](HARDENING_AND_WIRING.md) §3
