@@ -288,6 +288,25 @@ app.post('/v1/mcp/save_session_memory', async (c) => {
       } catch (embedError: any) {
         log.warn('Auto-embedding failed (non-blocking)', { error: embedError.message });
       }
+
+      // Triage bot (Cloudflare AI): session triage for consolidation → review → AI agent access
+      try {
+        await c.env.KNOWLEDGE.fetch('http://internal/v1/triage/session', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-tenant-id': tenant_id,
+            'x-correlation-id': c.get('requestId'),
+          },
+          body: JSON.stringify({
+            session_id,
+            summary,
+            memories: memories.map((m: any) => ({ text: m.text ?? m.content, content: m.content ?? m.text })),
+          }),
+        });
+      } catch (triageErr: any) {
+        log.warn('Triage session call failed (non-blocking)', { error: triageErr.message });
+      }
     }
 
     return c.json({

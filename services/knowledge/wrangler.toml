@@ -44,6 +44,15 @@ new_classes = ["MemoryConsolidator"]
 binding = "THINK"
 service = "integratewise-intelligence"
 
+# IQ Hub: self-binding so Memory Consolidator can call GET /iq/sessions (session list for consolidation)
+[[services]]
+binding = "IQ_HUB"
+service = "integratewise-knowledge"
+
+# Workers AI for Triage bot (session/memory triage after MCP capture)
+[ai]
+binding = "AI"
+
 # Triage Center AI: hourly, daily, weekly consolidation schedules
 [triggers]
 crons = ["0 * * * *"]

@@ -137,6 +137,52 @@ const CreateMemorySchema = z.object({
 app.get('/', (c) => c.json({ service: 'IQ Hub (Cognitive Intel)', status: 'operational' }));
 
 /**
+ * List sessions for Memory Consolidator (GET).
+ * Query params: start_time, end_time, limit.
+ * Header: x-tenant-id (required).
+ * Returns { items: SessionMemory[] } for consolidator fetchRecentSessions().
+ */
+app.get('/sessions', async (c) => {
+    const tenantId = c.req.header('x-tenant-id');
+    if (!tenantId) return c.json({ error: 'x-tenant-id required' }, 400);
+
+    const startTime = c.req.query('start_time') || '';
+    const endTime = c.req.query('end_time') || '';
+    const limit = Math.min(parseInt(c.req.query('limit') || '100', 10), 500);
+
+    try {
+        let queryStr = `tenant_id=eq.${tenantId}&order=created_at.desc&limit=${limit}`;
+        if (startTime) queryStr += `&created_at=gte.${startTime}`;
+        if (endTime) queryStr += `&created_at=lte.${endTime}`;
+
+        const rows = await supabaseQuery(
+            c.env.SUPABASE_URL || '',
+            c.env.SUPABASE_SERVICE_ROLE_KEY || '',
+            'ai_sessions',
+            queryStr
+        );
+
+        const items = (rows || []).map((row: any) => ({
+            id: row.session_id ?? row.id ?? row.tenant_id + '_' + row.session_id,
+            tenant_id: row.tenant_id,
+            user_id: row.user_label ?? row.user_id ?? '',
+            account_id: row.account_id ?? undefined,
+            topic: row.topic ?? 'general',
+            subtopic: row.subtopic ?? undefined,
+            content: row.summary ?? '',
+            insights: row.insights ?? [],
+            entities_mentioned: row.entities_mentioned ?? [],
+            sentiment: typeof row.sentiment === 'number' ? row.sentiment : 0,
+            created_at: row.created_at ?? new Date().toISOString(),
+        }));
+
+        return c.json({ items });
+    } catch (err: any) {
+        return c.json({ error: 'Sessions fetch failed', message: err.message }, 500);
+    }
+});
+
+/**
  * Semantic Session Search
  */
 app.post('/iq/sessions/search', async (c) => {
