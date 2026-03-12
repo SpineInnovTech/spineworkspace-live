@@ -199,6 +199,8 @@ function routeIntelligenceRequest(request: Request, env: Env): Promise<Response>
     rewrittenPath = rewrittenPath.replace('/api/v1/cognitive/twin', '/v1/twin');
   } else if (rewrittenPath === '/api/v1/cognitive/insights' || rewrittenPath.startsWith('/api/v1/cognitive/insights/')) {
     rewrittenPath = rewrittenPath.replace('/api/v1/cognitive/insights', '/v1/insights');
+  } else if (rewrittenPath === '/api/v1/brainstorm' || rewrittenPath === '/api/v1/brainstorm/') {
+    rewrittenPath = '/v1/brainstorm';
   }
   // /api/v1/cognitive/* -> consolidated intelligence routes
   if (rewrittenPath === '/api/v1/cognitive/signals') {

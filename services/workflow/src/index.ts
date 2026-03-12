@@ -162,6 +162,28 @@ export default {
       return getSpineCompleteness(env, tenantId);
     }
 
+    // Workspace L1 routes (navigation, space, view, hydration manifest) — handled by stream-gateway Hono app
+    if (url.pathname === '/api/v1/workspace/navigation' && request.method === 'GET') {
+      const rewritten = new Request(`https://bff/v1/workspace/navigation${url.search ? url.search : ''}`, { method: 'GET', headers: request.headers });
+      return streamGatewayApp.fetch(rewritten, env);
+    }
+    if (url.pathname.startsWith('/api/v1/workspace/space/') && request.method === 'GET') {
+      const spaceType = url.pathname.replace('/api/v1/workspace/space/', '').split('/')[0] || 'personal';
+      const rewritten = new Request(`https://bff/v1/workspace/space/${spaceType}${url.search ? url.search : ''}`, { method: 'GET', headers: request.headers });
+      return streamGatewayApp.fetch(rewritten, env);
+    }
+    if (url.pathname.startsWith('/api/v1/workspace/view/') && request.method === 'GET') {
+      const viewId = url.pathname.replace('/api/v1/workspace/view/', '').split('/')[0] || '';
+      if (viewId) {
+        const rewritten = new Request(`https://bff/v1/workspace/view/${viewId}${url.search ? url.search : ''}`, { method: 'GET', headers: request.headers });
+        return streamGatewayApp.fetch(rewritten, env);
+      }
+    }
+    if (url.pathname === '/api/v1/workspace/hydration/manifest' && request.method === 'GET') {
+      const rewritten = new Request(`https://bff/v1/workspace/hydration/manifest${url.search ? url.search : ''}`, { method: 'GET', headers: request.headers });
+      return streamGatewayApp.fetch(rewritten, env);
+    }
+
     return new Response('BFF service', { status: 200 });
   },
 

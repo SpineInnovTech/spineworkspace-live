@@ -64,7 +64,12 @@ export function CommandPalette({ isOpen, onClose, onNavigate, onDeepDive }: Comm
   const inputRef = useRef<HTMLInputElement>(null);
   const spine = useSpine();
 
-  const isBusinessUser = spine.role.toLowerCase().includes("business");
+  const isBusinessUser = (spine.role || "").toLowerCase().includes("business");
+  // Analytics (tenant/org-level) is admin-only; Profile keeps user-scoped stats
+  const isAdminRole =
+    (spine.role || "").toLowerCase().includes("admin") ||
+    (spine.role || "").toLowerCase() === "owner" ||
+    (spine.role || "").toLowerCase() === "super_admin";
 
   const nav = (module: L1Module) => {
     onNavigate(module);
@@ -159,7 +164,7 @@ export function CommandPalette({ isOpen, onClose, onNavigate, onDeepDive }: Comm
     // Documents (Quick access)
     { id: "doc-playbook", label: "APAC RevOps Playbook 2026", description: "Guide · Google Drive", icon: FileText, category: "Documents", action: () => nav("Docs") },
     { id: "doc-sow", label: "TechServe SOW v3.2", description: "Contract · Google Drive", icon: FileText, category: "Documents", action: () => nav("Docs") },
-  ];
+  ].filter((c) => c.id !== "analytics" || isAdminRole);
 
   const filtered = query
     ? commands.filter(
