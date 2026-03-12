@@ -64,6 +64,11 @@ const CTX_CONFIG: Record<CTXEnum, { label: string; icon: string; color: string }
   CTX_HR: { label: "People & Culture", icon: "👥", color: "bg-primary" },
   CTX_FINANCE: { label: "Finance", icon: "💰", color: "bg-primary" },
   CTX_LEGAL: { label: "Legal", icon: "⚖️", color: "bg-muted" },
+  CTX_REVOPS: { label: "RevOps", icon: "📈", color: "bg-primary" },
+  CTX_PRODUCT: { label: "Product", icon: "🧩", color: "bg-primary" },
+  CTX_SUPPLY_CHAIN: { label: "Supply Chain", icon: "📦", color: "bg-primary" },
+  CTX_SERVICE_OPS: { label: "Service Ops", icon: "🔧", color: "bg-primary" },
+  CTX_EXECUTIVE: { label: "Executive", icon: "👔", color: "bg-primary" },
 };
 
 const DEEP_DIVE_DOMAINS = [

@@ -10,7 +10,7 @@ alwaysApply: true
 
 # Execution Hard Rules (Non-Negotiable)
 
-These 10 rules govern **every action**. Violation = stop, fix, then proceed.
+These 13 rules govern **every action**. Violation = stop, fix, then proceed.
 
 ## Rule 1: Marketing Sophistication (95% product match)
 - Every feature ships with marketing content
@@ -84,10 +84,29 @@ These 10 rules govern **every action**. Violation = stop, fix, then proceed.
 - User-friendly error messages
 - Consistent API response structure
 
+## Rule 11: Spine ↔ UI — Basic-to-Needed Only (No Full Field Map)
+- **Do not map all spine fields to workspace/domain UI.** That is not needed and is out of scope.
+- **Spine has its own separate UI** for full schema, entities, and field-level detail. Use it for deep inspection.
+- **Workspace and other UIs:** Populate only **basic-to-needed** level of data (e.g. key identifiers, status, primary metrics, minimal list/drill-down). No 1:1 spine-field-to-form mapping.
+- **Metrics:** Track and surface the metrics that matter for the journey (conversion, readiness, goals); do not expose every spine field as a “metric.”
+- Violation: Adding UI forms/tables that mirror the full spine schema per entity; building field-by-field mappings from spine to every screen.
+
+## Rule 12: Not a Migration Tool or “All-Data” Integration Platform
+- **We are not a migration tool.** The product does not exist to migrate data from system A to B or to “bring everything” into the spine.
+- **We are not a generic integration platform** whose goal is to wire or bring **all** data to the spine or UI. Connectors and pipeline serve **cognitive value** (context, signals, decisions, governance), not comprehensive data replication.
+- Scope: **Spine and UI** are fed what is **needed for the journey** (department × industry, metrics, approvals, insights). Do not design or market as “we sync all your data into one place.”
+- Violation: Positioning as migration/ETL product; building or promising “bring all data to spine/UI” as a primary capability.
+
+## Rule 13: Strict Schema Adherence
+- **We follow the schema at a strict level.** The Spine / Unified Intelligence Layer schema is the single source of truth; no deviations, no ad-hoc fields, no parallel schemas.
+- **Writes:** Only fields and entity types that exist in the defined schema are written. Loader and Normalizer map to **Spine column names and tables only**; no “extra” or optional bypass.
+- **Reads and APIs:** Responses and UI data shapes align to the schema. No inventing fields or types outside the schema for convenience.
+- Violation: Writing or exposing fields/entity types not in the schema; adding connector-specific or “convenience” fields that bypass schema; relaxing schema checks.
+
 ## Execution Methodology
 **Pre:** Read docs → verify gaps → plan mobile-first accessible solution → consider conversion + analytics
 **During:** Test mobile first → verify accessibility → monitor perf → maintain quality → document
-**Post:** Verify all 10 rules → test conversion e2e → confirm analytics → update docs → measure impact
+**Post:** Verify all 13 rules → test conversion e2e → confirm analytics → update docs → measure impact
 
 ## Violation Protocol
 1. STOP immediately
