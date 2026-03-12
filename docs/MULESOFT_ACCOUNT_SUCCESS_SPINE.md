@@ -40,7 +40,9 @@ Contact and contract are in the same spine as `contact` and `contract` where use
 | **Supabase (same spine)** | **`supabase/migrations/20260313100000_cs_mulesoft_account_success_spine.sql`** — creates `cs.people_team`, `cs.business_context`, `cs.strategic_objective`, `cs.capability`, `cs.value_stream`, `cs.api_portfolio`, `cs.platform_health_metric`, `cs.initiative`, `cs.stakeholder_outcome`, `cs.engagement_log`, `cs.success_plan`, `cs.task`, `cs.generated_insight`. Requires `tenant_spine_config` (051) and `spine.account` (20260312200000). |
 | **Loader / Normalizer** | Map MuleSoft (and Salesforce) connector output to these entity types and canonical fields only; strict schema. |
 
-**Applying in Supabase:** Run migrations in order: `20260312100000_tenant_spine_config.sql` (creates `tenant_spine_config`), then `20260312200000_adaptive_spine_12x11_full.sql` (creates `spine.account`, `cs.account_health`, `cs.risk_register`, etc.), then `20260313100000_cs_mulesoft_account_success_spine.sql` (full MuleSoft Account Success spine in `cs`). Same spine is then available in Supabase.
+**Applying in Supabase:** Run migrations in order: `20260312100000_tenant_spine_config.sql` → `20260312200000_adaptive_spine_12x11_full.sql` → `20260313100000_cs_mulesoft_account_success_spine.sql` → `20260313200000_spine_account_account_master_detail.sql` (extends `spine.account` to Account_Master-level detail) → `20260313300000_seed_integratewise_workspaces.sql` (seeds `integratewise-business` and `integratewise-ai-workspace-temp` with same spine). Same spine is then available in Supabase.
+
+**Seeded workspaces (same spine):** `integratewise-business` (manage IntegrateWise business / dogfooding) and `integratewise-ai-workspace-temp` (temp workspace with same spine). Both have the same `domains` (all 12 departments), `industry` SAAS_TECH, and full Account Success / MuleSoft spine.
 
 ---
 
