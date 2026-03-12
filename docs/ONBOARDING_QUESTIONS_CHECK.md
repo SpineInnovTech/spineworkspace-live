@@ -2,7 +2,8 @@
 
 > **Source:** `apps/web/src/components/onboarding/onboarding-flow.tsx`  
 > **Backend:** `POST /api/v1/workspace/initialize` → BFF upserts `tenant_spine_config` (see [HARDENING_AND_WIRING.md](HARDENING_AND_WIRING.md)).  
-> **Canonical (docs):** L0 Onboarding = **Who / Why / Domain** → `tenant_spine_config` (domains, active_ctx, depth_matrix_snapshot, connected_connectors).
+> **Canonical (docs):** L0 Onboarding = **Who / Why / Domain** → `tenant_spine_config` (domains, active_ctx, depth_matrix_snapshot, connected_connectors).  
+> **Departments × Industries:** Target 7-step onboarding with progressive hydration; see [DEPARTMENTS_INDUSTRIES_SPINE_MODEL.md](DEPARTMENTS_INDUSTRIES_SPINE_MODEL.md).
 
 ---
 

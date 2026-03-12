@@ -36,15 +36,15 @@ export function UnifiedLandingPage() {
       <section className="relative overflow-hidden bg-white">
         {/* Gradient Background Blurs — Sky + Teal */}
         <div className="absolute inset-0 opacity-20 pointer-events-none">
-          <div className="absolute blur-[120px] rounded-full w-[400px] h-[400px] top-[148px] left-[156px] bg-[var(--iw-primary)]/40" />
-          <div className="absolute blur-[120px] rounded-full w-[350px] h-[350px] top-[988px] left-[974px] bg-[var(--iw-pink)]/30" />
+          <div className="absolute blur-[120px] rounded-full w-[400px] h-[400px] top-[148px] left-[156px] bg-iw-primary/40" />
+          <div className="absolute blur-[120px] rounded-full w-[350px] h-[350px] top-[988px] left-[974px] bg-iw-pink/30" />
         </div>
 
         <div className="relative max-w-7xl mx-auto px-6 py-32">
           {/* Overline */}
           <div className="flex justify-center mb-8">
-            <div className="inline-flex items-center px-4 py-1.5 rounded-full bg-[var(--iw-primary)]/10 border border-[var(--iw-primary)]/20">
-              <span className="text-[10.5px] font-bold tracking-[1.14px] uppercase text-[var(--iw-primary-dark)]">
+            <div className="inline-flex items-center px-4 py-1.5 rounded-full bg-iw-primary/10 border border-iw-primary/20">
+              <span className="text-[10.5px] font-bold tracking-[1.14px] uppercase text-iw-blue-dark">
                 THE WORLD'S FIRST COGNITIVE OPERATING SYSTEM
               </span>
             </div>
@@ -52,10 +52,10 @@ export function UnifiedLandingPage() {
 
           {/* Headline */}
           <div className="text-center space-y-4 mb-12">
-            <h1 className="text-5xl sm:text-[64px] lg:text-[84px] font-black leading-tight tracking-tight text-[var(--iw-primary)]">
+            <h1 className="text-5xl sm:text-[64px] lg:text-[84px] font-black leading-tight tracking-tight text-iw-primary">
               The Stack Knows
             </h1>
-            <h1 className="text-5xl sm:text-[64px] lg:text-[84px] font-black leading-tight tracking-tight text-[var(--iw-pink)]">
+            <h1 className="text-5xl sm:text-[64px] lg:text-[84px] font-black leading-tight tracking-tight text-iw-pink">
               What You're Trying to Do.
             </h1>
           </div>
@@ -69,7 +69,7 @@ export function UnifiedLandingPage() {
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-24">
             <Button
               size="lg"
-              className="h-[59.5px] px-10 text-[15.75px] font-black tracking-[-0.29px] bg-[var(--iw-primary)] hover:bg-[var(--iw-primary-dark)] text-white shadow-lg rounded-full"
+              className="h-[59.5px] px-10 text-[15.75px] font-black tracking-[-0.29px] bg-iw-primary hover:bg-iw-blue-dark text-white shadow-lg rounded-full"
               onClick={() => window.location.hash = '#app'}
             >
               SEE THE WORKSPACE <ArrowRight className="ml-2 w-5 h-5" />
@@ -77,7 +77,7 @@ export function UnifiedLandingPage() {
             <Button
               size="lg"
               variant="outline"
-              className="h-[59.5px] px-10 text-[15.75px] font-black tracking-[-0.29px] border-2 border-[var(--iw-pink)]/30 hover:bg-[var(--iw-pink)]/10 rounded-full text-[var(--iw-pink-dark)]"
+              className="h-[59.5px] px-10 text-[15.75px] font-black tracking-[-0.29px] border-2 border-iw-pink/30 hover:bg-iw-pink/10 rounded-full text-iw-pink-dark"
             >
               WATCH 2-MIN DEMO
             </Button>
@@ -96,24 +96,26 @@ export function UnifiedLandingPage() {
             <p className="text-slate-500 text-lg max-w-2xl mx-auto">One Spine. One workspace. Every action approval-gated and auditable.</p>
           </div>
           <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto relative">
-            <div className="hidden md:block absolute top-12 left-[20%] right-[20%] h-0.5 bg-gradient-to-r from-[var(--iw-primary)]/20 via-[var(--iw-primary)] to-[var(--iw-pink)]/20" />
+            <div className="hidden md:block absolute top-12 left-[20%] right-[20%] h-0.5 bg-gradient-to-r from-iw-primary/20 via-iw-primary to-iw-pink/20" />
             
-            <div className="bg-white p-8 rounded-2xl border border-gray-200 shadow-sm relative z-10">
-              <div className="w-12 h-12 bg-slate-900 text-white rounded-full flex items-center justify-center font-black text-xl mb-6 mx-auto">1</div>
-              <h3 className="text-xl font-bold text-center mb-3">One Spine</h3>
-              <p className="text-slate-500 text-center text-sm leading-relaxed">Connectors and loaders feed CRM, billing, docs, and AI into a single source of truth. No duplicate schemas — everything speaks Spine.</p>
+            <div className="bg-slate-800/50 backdrop-blur-md rounded-2xl p-8 border border-white/10 relative overflow-hidden text-left">
+              <div className="absolute top-0 left-0 w-1 h-full bg-iw-primary" />
+              <Layers className="w-8 h-8 text-iw-primary mb-6" />
+              <h3 className="text-xl font-bold text-white mb-3">Connectors → Spine</h3>
+              <p className="text-slate-400 text-sm leading-relaxed">Connectors and loaders feed CRM, billing, docs, and AI into a single source of truth. No duplicate schemas — everything speaks Spine.</p>
             </div>
             
-            <div className="bg-white p-8 rounded-2xl border-2 border-[var(--iw-primary)] shadow-md relative z-10 ring-1 ring-[var(--iw-primary)]/20">
-              <div className="w-12 h-12 bg-[var(--iw-primary)] text-white rounded-full flex items-center justify-center font-black text-xl mb-6 mx-auto">2</div>
+            <div className="bg-white p-8 rounded-2xl border-2 border-iw-primary shadow-md relative z-10 ring-1 ring-iw-primary/20">
+              <div className="w-12 h-12 bg-iw-primary text-white rounded-full flex items-center justify-center font-black text-xl mb-6 mx-auto">2</div>
               <h3 className="text-xl font-bold text-center mb-3">Work in context</h3>
               <p className="text-slate-500 text-center text-sm leading-relaxed">Personal and Work views by domain. Dashboards, queues, and Entity 360 read from the Spine. AI reasons across the same data.</p>
             </div>
             
-            <div className="bg-white p-8 rounded-2xl border border-gray-200 shadow-sm relative z-10">
-              <div className="w-12 h-12 bg-[var(--iw-pink)] text-white rounded-full flex items-center justify-center font-black text-xl mb-6 mx-auto">3</div>
-              <h3 className="text-xl font-bold text-center mb-3">Govern → Act → Audit</h3>
-              <p className="text-slate-500 text-center text-sm leading-relaxed">AI proposes actions with evidence. You approve or reject. Nothing executes without your approval. Every decision is logged.</p>
+            <div className="bg-slate-800/50 backdrop-blur-md rounded-2xl p-8 border border-white/10 relative overflow-hidden text-left">
+              <div className="absolute top-0 left-0 w-1 h-full bg-iw-blue-light" />
+              <Shield className="w-8 h-8 text-iw-blue-light mb-6" />
+              <h3 className="text-xl font-bold text-white mb-3">Governance Layer</h3>
+              <p className="text-slate-400 text-sm leading-relaxed">AI proposes actions with evidence. You approve or reject. Nothing executes without your approval. Every decision is logged.</p>
             </div>
           </div>
         </div>
@@ -126,11 +128,11 @@ export function UnifiedLandingPage() {
             CONNECTS TO YOUR EXISTING TOOLS
           </p>
           <div className="flex justify-center items-center gap-16 opacity-40">
-            <span className="text-[21px] font-black tracking-[-1.41px] text-[var(--iw-primary)]">Salesforce</span>
-            <span className="text-[21px] font-black tracking-[-1.41px] text-[var(--iw-primary)]">HubSpot</span>
-            <span className="text-[21px] font-black tracking-[-1.41px] text-[var(--iw-pink)]">Stripe</span>
-            <span className="text-[21px] font-black tracking-[-1.41px] text-[var(--iw-pink)]">Slack</span>
-            <span className="text-[21px] font-black tracking-[-1.41px] text-[var(--iw-primary)]">Jira</span>
+            <span className="text-[21px] font-black tracking-[-1.41px] text-iw-primary">Salesforce</span>
+            <span className="text-[21px] font-black tracking-[-1.41px] text-iw-primary">HubSpot</span>
+            <span className="text-[21px] font-black tracking-[-1.41px] text-iw-pink">Stripe</span>
+            <span className="text-[21px] font-black tracking-[-1.41px] text-iw-pink">Slack</span>
+            <span className="text-[21px] font-black tracking-[-1.41px] text-iw-primary">Jira</span>
           </div>
         </div>
       </section>
@@ -143,19 +145,19 @@ export function UnifiedLandingPage() {
           </p>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
             <div>
-              <div className="text-2xl sm:text-3xl font-black text-[var(--iw-primary)]">99.4%</div>
+              <div className="text-2xl sm:text-3xl font-black text-iw-primary">99.4%</div>
               <div className="text-[13px] text-slate-600 mt-1">Entity match rate</div>
             </div>
             <div>
-              <div className="text-2xl sm:text-3xl font-black text-[var(--iw-pink)]">1,247+</div>
+              <div className="text-2xl sm:text-3xl font-black text-iw-pink">1,247+</div>
               <div className="text-[13px] text-slate-600 mt-1">Events / minute</div>
             </div>
             <div>
-              <div className="text-2xl sm:text-3xl font-black text-[var(--iw-primary)]">&lt;2 min</div>
+              <div className="text-2xl sm:text-3xl font-black text-iw-primary">&lt;2 min</div>
               <div className="text-[13px] text-slate-600 mt-1">Data freshness</div>
             </div>
             <div>
-              <div className="text-2xl sm:text-3xl font-black text-[var(--iw-pink)]">12+</div>
+              <div className="text-2xl sm:text-3xl font-black text-iw-pink">12+</div>
               <div className="text-[13px] text-slate-600 mt-1">Native connectors</div>
             </div>
           </div>
@@ -166,10 +168,10 @@ export function UnifiedLandingPage() {
       <section className="bg-white py-32">
         <div className="max-w-7xl mx-auto px-6">
           <div className="text-center mb-20">
-            <h2 className="text-3xl sm:text-[42px] font-black leading-tight tracking-tight text-[var(--iw-primary)] mb-2">
+            <h2 className="text-3xl sm:text-[42px] font-black leading-tight tracking-tight text-iw-primary mb-2">
               The Four Problems
             </h2>
-            <h2 className="text-3xl sm:text-[42px] font-black leading-tight tracking-tight text-[var(--iw-pink)]">
+            <h2 className="text-3xl sm:text-[42px] font-black leading-tight tracking-tight text-iw-pink">
               Without a Cognitive OS
             </h2>
             <p className="text-[17.5px] leading-[28.44px] tracking-[-0.44px] text-slate-500 max-w-[520px] mx-auto mt-6">
@@ -180,93 +182,93 @@ export function UnifiedLandingPage() {
           {/* Problem Cards Grid */}
           <div className="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto">
             {/* Problem 1: Evaporating Intelligence */}
-            <Card className="p-8 border-[var(--iw-primary)]/10 hover:border-[var(--iw-primary)]/30 transition-colors bg-white">
+            <Card className="p-8 border-iw-primary/10 hover:border-iw-primary/30 transition-colors bg-white">
               <div className="flex items-center gap-3 mb-4">
-                <div className="w-12 h-12 rounded-xl bg-[var(--iw-primary)]/10 flex items-center justify-center">
-                  <Zap className="w-6 h-6 text-[var(--iw-primary)]" />
+                <div className="w-12 h-12 rounded-xl bg-iw-primary/10 flex items-center justify-center">
+                  <Zap className="w-6 h-6 text-iw-primary" />
                 </div>
-                <h3 className="text-[17.5px] font-black tracking-[-0.87px] text-[var(--iw-primary-dark)]">
+                <h3 className="text-[17.5px] font-black tracking-[-0.87px] text-iw-blue-dark">
                   Evaporating Intelligence
                 </h3>
               </div>
-              <p className="text-[15.75px] font-black tracking-[3.12px] uppercase text-[var(--iw-primary)] mb-3">
+              <p className="text-[15.75px] font-black tracking-[3.12px] uppercase text-iw-primary mb-3">
                 AI CONVERSATIONS DISAPPEAR
               </p>
               <p className="text-[14px] leading-[22.75px] tracking-[-0.15px] text-slate-500 mb-6">
                 You have an incredible brainstorming session with ChatGPT, Claude, or Gemini. You shape an idea, refine strategy, get clarity. Then the tab closes — and the intelligence is gone. Three weeks later, you start over.
               </p>
-              <div className="p-4 bg-[var(--iw-primary)]/5 rounded-lg">
-                <p className="text-[12.25px] font-bold italic tracking-[-0.02px] text-[var(--iw-primary-dark)]">
+              <div className="p-4 bg-iw-primary/5 rounded-lg">
+                <p className="text-[12.25px] font-bold italic tracking-[-0.02px] text-iw-blue-dark">
                   You're not building on past insights. You're repeating the same discovery loop.
                 </p>
               </div>
             </Card>
 
             {/* Problem 2: Scattered Truth */}
-            <Card className="p-8 border-[var(--iw-pink)]/10 hover:border-[var(--iw-pink)]/30 transition-colors bg-white">
+            <Card className="p-8 border-iw-pink/10 hover:border-iw-pink/30 transition-colors bg-white">
               <div className="flex items-center gap-3 mb-4">
-                <div className="w-12 h-12 rounded-xl bg-[var(--iw-pink)]/10 flex items-center justify-center">
-                  <BarChart3 className="w-6 h-6 text-[var(--iw-pink)]" />
+                <div className="w-12 h-12 rounded-xl bg-iw-pink/10 flex items-center justify-center">
+                  <BarChart3 className="w-6 h-6 text-iw-pink" />
                 </div>
-                <h3 className="text-[17.5px] font-black tracking-[-0.87px] text-[var(--iw-pink-dark)]">
+                <h3 className="text-[17.5px] font-black tracking-[-0.87px] text-iw-pink-dark">
                   Scattered Truth
                 </h3>
               </div>
-              <p className="text-[15.75px] font-black tracking-[3.12px] uppercase text-[var(--iw-pink)] mb-3">
+              <p className="text-[15.75px] font-black tracking-[3.12px] uppercase text-iw-pink mb-3">
                 NO SINGLE SOURCE OF TRUTH
               </p>
               <p className="text-[14px] leading-[22.75px] tracking-[-0.15px] text-slate-500 mb-6">
                 CRM has accounts. Billing has payments. Support has tickets. Slack has real conversations. Email has commitments. Each tool holds a piece, but no one sees the whole customer.
               </p>
-              <div className="p-4 bg-[var(--iw-pink)]/5 rounded-lg">
-                <p className="text-[12.25px] font-bold italic tracking-[-0.02px] text-[var(--iw-pink-dark)]">
+              <div className="p-4 bg-iw-pink/5 rounded-lg">
+                <p className="text-[12.25px] font-bold italic tracking-[-0.02px] text-iw-pink-dark">
                   The data exists. But it's fragmented across systems that don't talk. Without a Spine, nothing is unified.
                 </p>
               </div>
             </Card>
 
             {/* Problem 3: Lost Documents */}
-            <Card className="p-8 border-[var(--iw-primary)]/10 hover:border-[var(--iw-primary)]/30 transition-colors bg-white">
+            <Card className="p-8 border-iw-primary/10 hover:border-iw-primary/30 transition-colors bg-white">
               <div className="flex items-center gap-3 mb-4">
-                <div className="w-12 h-12 rounded-xl bg-[var(--iw-primary)]/10 flex items-center justify-center">
-                  <Shield className="w-6 h-6 text-[var(--iw-primary)]" />
+                <div className="w-12 h-12 rounded-xl bg-iw-primary/10 flex items-center justify-center">
+                  <Shield className="w-6 h-6 text-iw-primary" />
                 </div>
-                <h3 className="text-[17.5px] font-black tracking-[-0.87px] text-[var(--iw-primary-dark)]">
+                <h3 className="text-[17.5px] font-black tracking-[-0.87px] text-iw-blue-dark">
                   Lost Documents
                 </h3>
               </div>
-              <p className="text-[15.75px] font-black tracking-[3.12px] uppercase text-[var(--iw-primary)] mb-3">
+              <p className="text-[15.75px] font-black tracking-[3.12px] uppercase text-iw-primary mb-3">
                 INSIGHTS DON'T SURFACE
               </p>
               <p className="text-[14px] leading-[22.75px] tracking-[-0.15px] text-slate-500 mb-6">
                 Strategy docs in Notion. Meeting notes in Google Docs. Contracts in Dropbox. Research in PDFs. Each took real effort — but later, no one can find them, and insights don't surface when decisions are made.
               </p>
-              <div className="p-4 bg-[var(--iw-primary)]/5 rounded-lg">
-                <p className="text-[12.25px] font-bold italic tracking-[-0.02px] text-[var(--iw-primary-dark)]">
+              <div className="p-4 bg-iw-primary/5 rounded-lg">
+                <p className="text-[12.25px] font-bold italic tracking-[-0.02px] text-iw-blue-dark">
                   Knowledge exists, but it's buried in the wrong place at the wrong time.
                 </p>
               </div>
             </Card>
 
-            {/* Problem 4: Constant Plumbing */}
-            <Card className="p-8 border-[var(--iw-pink)]/10 hover:border-[var(--iw-pink)]/30 transition-colors bg-white">
+            {/* Problem 4: Dead Workflows */}
+            <Card className="p-8 border-iw-pink/10 hover:border-iw-pink/30 transition-colors bg-white">
               <div className="flex items-center gap-3 mb-4">
-                <div className="w-12 h-12 rounded-xl bg-[var(--iw-pink)]/10 flex items-center justify-center">
-                  <CheckCircle2 className="w-6 h-6 text-[var(--iw-pink)]" />
+                <div className="w-12 h-12 rounded-xl bg-iw-pink/10 flex items-center justify-center">
+                  <CheckCircle2 className="w-6 h-6 text-iw-pink" />
                 </div>
-                <h3 className="text-[17.5px] font-black tracking-[-0.87px] text-[var(--iw-pink-dark)]">
-                  Constant Plumbing
+                <h3 className="text-[17.5px] font-black tracking-[-0.87px] text-iw-pink-dark">
+                  Dead Workflows
                 </h3>
               </div>
-              <p className="text-[15.75px] font-black tracking-[3.12px] uppercase text-[var(--iw-pink)] mb-3">
-                YOUR JOB BECAME DUCT-TAPE
+              <p className="text-[15.75px] font-black tracking-[3.12px] uppercase text-iw-pink mb-3">
+                NOTHING EXECUTES PROACTIVELY
               </p>
               <p className="text-[14px] leading-[22.75px] tracking-[-0.15px] text-slate-500 mb-6">
-                Copy/paste between apps. Export/import spreadsheets. Update the same truth in three places. Chase 'where is that doc?' Rebuild dashboards because numbers don't match.
+                You know a customer is churning, but the account manager doesn't act because the data sits in a dashboard no one looks at. Systems don't observe; they just store.
               </p>
-              <div className="p-4 bg-[var(--iw-pink)]/5 rounded-lg">
-                <p className="text-[12.25px] font-bold italic tracking-[-0.02px] text-[var(--iw-pink-dark)]">
-                  You're not doing your job. You're maintaining a broken system of context.
+              <div className="p-4 bg-iw-pink/5 rounded-lg">
+                <p className="text-[12.25px] font-bold italic tracking-[-0.02px] text-iw-pink-dark">
+                  Static dashboards require humans to constantly pull data. Without governance and action loops, software is just a filing cabinet.
                 </p>
               </div>
             </Card>
@@ -278,17 +280,17 @@ export function UnifiedLandingPage() {
               Information exists, but it's scattered. Intelligence exists, but it evaporates. Without one Spine and one approval gate, work doesn't move forward — you move between tools.
             </p>
             <p className="text-[21px] font-black leading-[28px] tracking-[-0.36px]">
-              <span className="text-[var(--iw-primary)]">One Spine. </span>
-              <span className="text-[var(--iw-pink)]">You approve. Then it runs.</span>
+              <span className="text-iw-primary">One Spine. </span>
+              <span className="text-iw-pink">You approve. Then it runs.</span>
             </p>
           </div>
         </div>
       </section>
 
       {/* Solution Section */}
-      <section className="bg-gradient-to-b from-white to-[var(--iw-primary)]/5 py-32">
+      <section className="bg-gradient-to-b from-white to-iw-primary/5 py-32">
         <div className="max-w-7xl mx-auto px-6 text-center">
-          <h2 className="text-3xl sm:text-[42px] font-black leading-tight tracking-tight text-[var(--iw-primary)] mb-6 uppercase">
+          <h2 className="text-3xl sm:text-[42px] font-black leading-tight tracking-tight text-iw-primary mb-6 uppercase">
             One Spine. 12 Domains. You in Control.
           </h2>
           <p className="text-[17.5px] leading-[24.5px] tracking-[-0.44px] text-slate-500 max-w-[640px] mx-auto mb-16">
@@ -296,11 +298,11 @@ export function UnifiedLandingPage() {
           </p>
 
           <div className="grid md:grid-cols-2 gap-8 items-stretch">
-            <Card className="p-12 border-[var(--iw-pink)]/20 bg-white shadow-xl shadow-[var(--iw-pink)]/5">
-              <div className="w-16 h-16 rounded-2xl bg-[var(--iw-pink)]/10 flex items-center justify-center mx-auto mb-6">
-                <Shield className="w-8 h-8 text-[var(--iw-pink)]" />
+            <Card className="p-12 border-iw-pink/20 bg-white shadow-xl shadow-iw-pink/5">
+              <div className="w-16 h-16 rounded-2xl bg-iw-pink/10 flex items-center justify-center mx-auto mb-6">
+                <Shield className="w-8 h-8 text-iw-pink" />
               </div>
-              <h3 className="text-[21px] font-black leading-[28px] tracking-[-0.88px] text-[var(--iw-pink-dark)] mb-4">
+              <h3 className="text-[21px] font-black leading-[28px] tracking-[-0.88px] text-iw-pink-dark mb-4">
                 Nothing Executes Without Approval
               </h3>
               <p className="text-[15.75px] leading-[25.59px] tracking-[-0.29px] text-slate-500">
@@ -308,11 +310,11 @@ export function UnifiedLandingPage() {
               </p>
             </Card>
 
-            <Card className="p-12 border-[var(--iw-primary)]/20 bg-white shadow-xl shadow-[var(--iw-primary)]/5">
-              <div className="w-16 h-16 rounded-2xl bg-[var(--iw-primary)]/10 flex items-center justify-center mx-auto mb-6">
-                <Layers className="w-8 h-8 text-[var(--iw-primary)]" />
+            <Card className="p-12 border-iw-primary/20 bg-white shadow-xl shadow-iw-primary/5">
+              <div className="w-16 h-16 rounded-2xl bg-iw-primary/10 flex items-center justify-center mx-auto mb-6">
+                <Layers className="w-8 h-8 text-iw-primary" />
               </div>
-              <h3 className="text-[21px] font-black leading-[28px] tracking-[-0.88px] text-[var(--iw-primary-dark)] mb-4">
+              <h3 className="text-[21px] font-black leading-[28px] tracking-[-0.88px] text-iw-primary-dark mb-4">
                 Adaptive Workflow Spine
               </h3>
               <p className="text-[15.75px] leading-[25.59px] tracking-[-0.29px] text-slate-500">
@@ -326,14 +328,14 @@ export function UnifiedLandingPage() {
       {/* 12 Domains Showcase */}
       <section className="bg-slate-900 py-32 overflow-hidden relative">
         <div className="absolute top-0 left-0 w-full h-full opacity-10 pointer-events-none">
-          <div className="absolute top-[-10%] left-[-10%] w-[500px] h-[500px] bg-[var(--iw-primary)] rounded-full blur-[120px]" />
-          <div className="absolute bottom-[-10%] right-[-10%] w-[500px] h-[500px] bg-[var(--iw-pink)] rounded-full blur-[120px]" />
+          <div className="absolute top-[-10%] left-[-10%] w-[500px] h-[500px] bg-iw-primary rounded-full blur-[120px]" />
+          <div className="absolute bottom-[-10%] right-[-10%] w-[500px] h-[500px] bg-iw-pink rounded-full blur-[120px]" />
         </div>
         
         <div className="max-w-7xl mx-auto px-6 relative z-10">
           <div className="text-center mb-20">
             <h2 className="text-4xl sm:text-5xl font-black tracking-tight text-white mb-6 uppercase">
-              12 Departments. <span className="text-[var(--iw-primary)]">One OS.</span>
+              12 Departments. <span className="text-iw-primary">One OS.</span>
             </h2>
             <p className="text-slate-400 text-lg max-w-2xl mx-auto">
               Customized shells for every function, unified by a single source of truth.
@@ -364,13 +366,13 @@ export function UnifiedLandingPage() {
         <div className="max-w-7xl mx-auto px-6">
           <div className="text-center mb-16">
             <div className="flex justify-center mb-6">
-              <span className="text-[13px] font-bold tracking-[0.52px] uppercase text-[var(--iw-primary)]">
+              <span className="text-[13px] font-bold tracking-[0.52px] uppercase text-iw-primary">
                 USE CASES
               </span>
             </div>
             <h2 className="text-3xl sm:text-[52px] font-bold leading-tight tracking-tight mb-6">
               <span className="text-slate-900">One Spine. </span>
-              <span className="text-[var(--iw-pink)]">Every department.</span>
+              <span className="text-iw-pink">Every department.</span>
             </h2>
             <p className="text-[17px] leading-[27.2px] text-slate-500 max-w-[520px] mx-auto">
               Same Spine, same approval gate. RevOps, Customer Success, Sales, Marketing, and more — domain-driven Work views and tailored intelligence.
@@ -391,8 +393,8 @@ export function UnifiedLandingPage() {
                 key={dept}
                 className={`h-[41.5px] px-6 rounded-2xl flex items-center gap-2 text-[13px] font-medium transition-all ${
                   dept === "Marketing"
-                    ? "bg-[var(--iw-primary)] text-white shadow-lg"
-                    : "bg-white border border-gray-200 text-slate-700 hover:border-[var(--iw-primary)]/30 hover:bg-[var(--iw-primary)]/5"
+                    ? "bg-iw-primary text-white shadow-lg"
+                    : "bg-white border border-gray-200 text-slate-700 hover:border-iw-primary/30 hover:bg-iw-primary/5"
                 }`}
               >
                 <div className={`w-4 h-4 rounded-full border-2 ${dept === "Marketing" ? "border-white" : "border-slate-700"}`} />
@@ -406,8 +408,8 @@ export function UnifiedLandingPage() {
             {/* Left Content */}
             <div>
               <div className="flex items-center gap-3 mb-6">
-                <div className="w-10 h-10 rounded-2xl bg-[var(--iw-primary)]/10 flex items-center justify-center">
-                  <div className="w-5 h-5 rounded-full border-2 border-[var(--iw-primary)]" />
+                <div className="w-10 h-10 rounded-2xl bg-iw-primary/10 flex items-center justify-center">
+                  <div className="w-5 h-5 rounded-full border-2 border-iw-primary" />
                 </div>
                 <h3 className="text-[24px] font-bold text-slate-900 tracking-[-0.24px]">Marketing</h3>
               </div>
@@ -418,16 +420,16 @@ export function UnifiedLandingPage() {
 
               {/* Stats Grid */}
               <div className="grid grid-cols-3 gap-4 mb-10">
-                <div className="bg-[var(--iw-primary)]/10 rounded-2xl p-4 flex flex-col items-center justify-center text-center h-[100px]">
-                  <span className="text-[28px] font-bold text-[var(--iw-primary)]">3.8x</span>
+                <div className="bg-iw-primary/10 rounded-2xl p-4 flex flex-col items-center justify-center text-center h-[100px]">
+                  <span className="text-[28px] font-bold text-iw-primary">3.8x</span>
                   <span className="text-[12px] text-slate-600 mt-1">Better ROI visibility</span>
                 </div>
-                <div className="bg-[var(--iw-pink)]/10 rounded-2xl p-4 flex flex-col items-center justify-center text-center h-[100px]">
-                  <span className="text-[28px] font-bold text-[var(--iw-pink)]">62%</span>
+                <div className="bg-iw-pink/10 rounded-2xl p-4 flex flex-col items-center justify-center text-center h-[100px]">
+                  <span className="text-[28px] font-bold text-iw-pink">62%</span>
                   <span className="text-[12px] text-slate-600 mt-1">Less MQL to SQL drop-off</span>
                 </div>
-                <div className="bg-[var(--iw-primary)]/10 rounded-2xl p-4 flex flex-col items-center justify-center text-center h-[100px]">
-                  <span className="text-[28px] font-bold text-[var(--iw-primary)]">24%</span>
+                <div className="bg-iw-primary/10 rounded-2xl p-4 flex flex-col items-center justify-center text-center h-[100px]">
+                  <span className="text-[28px] font-bold text-iw-primary">24%</span>
                   <span className="text-[12px] text-slate-600 mt-1">Higher conversion rate</span>
                 </div>
               </div>
@@ -441,14 +443,14 @@ export function UnifiedLandingPage() {
                   "Campaign performance by segment and cohort"
                 ].map((item, i) => (
                   <li key={i} className="flex items-center gap-3">
-                    <CheckCircle2 className="w-5 h-5 text-[var(--iw-pink)] shrink-0" />
+                    <CheckCircle2 className="w-5 h-5 text-iw-pink shrink-0" />
                     <span className="text-[15px] text-slate-700">{item}</span>
                   </li>
                 ))}
               </ul>
 
               <Button
-                className="h-[41px] px-6 text-[14px] font-semibold bg-[var(--iw-primary)] hover:bg-[var(--iw-primary-dark)] text-white rounded-2xl"
+                className="h-[41px] px-6 text-[14px] font-semibold bg-iw-primary hover:bg-iw-primary-dark text-white rounded-2xl"
                 onClick={() => window.location.hash = '#app'}
               >
                 Get started <ArrowRight className="ml-2 w-4 h-4" />
@@ -470,7 +472,7 @@ export function UnifiedLandingPage() {
                     "Account Acme Corp shows 3 risk signals. Recommend escalation to VP-level stakeholder engagement."
                   </p>
                   <div className="flex items-center gap-2">
-                    <button className="h-[30px] px-3 bg-[var(--iw-primary)] text-white text-[12px] font-semibold rounded-xl">
+                    <button className="h-[30px] px-3 bg-iw-primary text-white text-[12px] font-semibold rounded-xl">
                       Approve
                     </button>
                     <button className="h-[30px] px-3 bg-white border border-slate-200 text-slate-600 text-[12px] font-semibold rounded-xl">
@@ -486,13 +488,13 @@ export function UnifiedLandingPage() {
                 <div className="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm">
                   <div className="flex justify-between items-center mb-4">
                     <span className="text-[14px] font-semibold text-slate-900">Health Score Trend</span>
-                    <span className="text-[13px] font-semibold text-[var(--iw-pink)]">82/100</span>
+                    <span className="text-[13px] font-semibold text-iw-pink">82/100</span>
                   </div>
                   <div className="flex items-end gap-1.5 h-16">
                     {[40, 35, 45, 50, 48, 52, 49, 54, 52].map((height, i) => (
                       <div 
                         key={i} 
-                        className="flex-1 bg-[var(--iw-pink)]/20 rounded-t-md" 
+                        className="flex-1 bg-iw-pink/20 rounded-t-md" 
                         style={{ height: `${height}%` }}
                       />
                     ))}
@@ -501,8 +503,8 @@ export function UnifiedLandingPage() {
 
                 {/* Data Spine Card */}
                 <div className="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm flex items-center gap-4">
-                  <div className="w-10 h-10 rounded-xl bg-[var(--iw-pink)]/10 flex items-center justify-center shrink-0">
-                    <Zap className="w-5 h-5 text-[var(--iw-pink)]" />
+                  <div className="w-10 h-10 rounded-xl bg-iw-pink/10 flex items-center justify-center shrink-0">
+                    <Zap className="w-5 h-5 text-iw-pink" />
                   </div>
                   <div>
                     <div className="text-[13px] font-semibold text-slate-900 mb-1">Spine Connected</div>
@@ -517,12 +519,12 @@ export function UnifiedLandingPage() {
 
       {/* Industries Section */}
       <section className="bg-slate-900 py-32">
-        <div className="max-w-7xl mx-auto px-6 text-center">
-          <h2 className="text-[36px] font-bold text-white tracking-[-0.72px] mb-6">
-            One Spine, any industry
+        <div className="max-w-7xl mx-auto px-6 relative z-10 text-center">
+          <h2 className="text-[42px] font-black tracking-tight text-white mb-6">
+            The World's First Cognitive OS
           </h2>
-          <p className="text-[16px] leading-[25.6px] text-slate-300 max-w-[480px] mx-auto mb-16">
-            Same Spine, same approval gate. Domain-driven views and KPIs for RevOps, CS, Sales, Marketing, and more — with expansion to Engineering, Finance, and others.
+          <p className="text-[18px] text-slate-300 max-w-3xl mx-auto mb-16 leading-relaxed">
+            IntegrateWise replaces scattered tools with a single unified <span className="text-iw-pink font-bold">Spine</span>. You work by domain (Sales, Support, Marketing), but all data is connected centrally.
           </p>
 
           <div className="flex flex-wrap justify-center gap-4 max-w-5xl mx-auto">

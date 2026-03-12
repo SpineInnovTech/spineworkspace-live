@@ -1,0 +1,163 @@
+# Spine Architecture: Departments × Industries Model
+
+> **Canonical correction:** The Adaptive Spine is configured as **12 Departments × 11 Industries**, not a flat "12 domains". Industry = Resource Type (base shape); Department = Trait (functional behavior).  
+> **References:** [SPINE_AS_FOUNDATION_ARCHITECTURE.md](SPINE_AS_FOUNDATION_ARCHITECTURE.md) | [HARDENING_AND_WIRING.md](HARDENING_AND_WIRING.md) | [ONBOARDING_QUESTIONS_CHECK.md](ONBOARDING_QUESTIONS_CHECK.md)
+
+---
+
+## 1. Overall assessment: plan is robust ✅
+
+The Spine-as-Foundation architecture is **fundamentally sound**:
+
+- **Single source of truth** — everything derives from / writes to the Spine
+- **Truth boundary** — Flow A/B update Spine; Flow C (AI) never does
+- **Tenant-scoped, schema-driven** — (tenant_id, user_id) → tenant config → behaviour
+- **Two-phase load** — creamy (60s) + needed (~1 day) + delta
+- **Cognitive loop** — Entity 360 → THINK → GOVERN → HITL → ACT → ADJUST → repeat
+- **Depth Matrix** — connectors → canonical fields → metrics/intelligence unlocked
+
+Wiring (BFF hardening: tenant-config, dashboard, readiness, projection) is in place.
+
+---
+
+## 2. Key correction: Departments × Industries (not "12 domains")
+
+**Current state (flat):** Docs listed 12 "domains" mixing **departments** (Sales, CSM, Finance) with **industries/verticals** (Healthcare, Education, Freelancers).
+
+**Corrected model:** **12 Departments** (functional) × **11 Industries** (vertical).
+
+### 12 Departments (functional areas)
+
+| # | Department |
+|---|------------|
+| 1 | Sales |
+| 2 | Marketing |
+| 3 | RevOps |
+| 4 | Customer Success |
+| 5 | Support |
+| 6 | Engineering |
+| 7 | Product |
+| 8 | Finance |
+| 9 | Legal |
+| 10 | HR |
+| 11 | Supply Chain |
+| 12 | Service Operations |
+
+### 11 Industries (organizational context)
+
+| # | Industry |
+|---|----------|
+| 1 | SaaS / Technology |
+| 2 | Professional Services |
+| 3 | Healthcare |
+| 4 | Education |
+| 5 | Manufacturing |
+| 6 | Automotive |
+| 7 | Retail / Commerce |
+| 8 | Financial Services |
+| 9 | Logistics |
+| 10 | Media |
+| 11 | Public Sector |
+
+**Why it matters:** Every industry has the same 12 departments, but **Sales in Healthcare** has different entity types, canonical fields, and connectors than **Sales in SaaS**. The Adaptive Spine is composed as:
+
+**Spine Schema = f(Industry, Department)**
+
+- **Industry** = Resource Type (base entity vocabulary, compliance, vertical connectors)
+- **Department** = Trait (functional metrics, department connectors, dashboard modules)
+
+---
+
+## 3. Architecture: Industry (Resource Type) + Department (Trait)
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                    ADAPTIVE SPINE SCHEMA                     │
+│                                                              │
+│   Industry (Resource Type)     Department (Trait)            │
+│   ─────────────────────        ──────────────               │
+│   Defines:                     Defines:                      │
+│   • Entity vocabulary          • Functional metrics           │
+│   • Industry-specific fields   • Department-specific fields   │
+│   • Compliance requirements    • Connector priorities          │
+│   • Vertical canonical terms   • Dashboard modules            │
+│                                                              │
+│   Spine Shape = Industry Base + Department Layer             │
+└─────────────────────────────────────────────────────────────┘
+```
+
+**Example: Sales in SaaS vs Sales in Healthcare**
+
+| Aspect | SaaS / Technology | Healthcare |
+|--------|-------------------|------------|
+| Primary entities | Deals, MRR, ARR, Subscriptions | Contracts, RFPs, Procurement cycles |
+| Key metrics | Pipeline velocity, CAC, LTV, NRR | Contract win rate, compliance score, cycle time |
+| Connectors | HubSpot, Salesforce, Stripe | Epic, Cerner, compliance tools |
+| Canonical fields | arr, mrr, churn_rate, nrr | contract_value, procurement_stage, hipaa_status |
+| Compliance | SOC 2 (optional) | HIPAA, FDA (mandatory in spine) |
+
+---
+
+## 4. tenant_spine_config and backend
+
+### Schema (after migration 054)
+
+- **industry** (TEXT) — e.g. `SAAS_TECH`, `HEALTHCARE`
+- **company_size** (TEXT) — e.g. `51-200`, `201-500`
+- **user_type** (TEXT) — e.g. `personal`, `business`, `executive`
+- **domains** (TEXT[]) — **interpreted as departments** (e.g. `[SALES, CUSTOMER_SUCCESS]`)
+
+BFF `initializeWorkspace` accepts: `industry`, `companySize`, `userType`, `departments[]` (or derives departments from `activeCtx` via `activeCtxToDepartments()`). Depth matrix snapshot includes `industry`, `company_size`, `version: 2`.
+
+### activeCtxToDepartments()
+
+Maps CTX_* to department list; includes REVOPS, PRODUCT, SUPPLY_CHAIN, SERVICE_OPS, CTX_EXECUTIVE. Used when frontend does not send explicit `departments[]`.
+
+---
+
+## 5. Corrected onboarding flow (7 steps — target)
+
+| Step | Content | Data field | Spine effect |
+|------|---------|------------|--------------|
+| 0 | Usage Type — Personal / Work / Business | userType | Workspace model |
+| 1 | Industry — 11 options + Other | industry | **Progressive hydration starts** — seed industry base |
+| 2 | Department/Role — 12 departments grouped | departments[], activeCtx | Layer department entities + metrics |
+| 3 | Company Size | companySize | Tier + connector suggestions |
+| 4 | Tools/Connectors | connectedApps[] | depth_matrix_snapshot, creamy if OAuth done |
+| 5 | Desired Outcome | desiredOutcome | First AI insights personalisation |
+| 6 | Workspace Name | workspaceName | Final label; workspace.initialize |
+
+**Progressive hydration:** Spine config starts at step 1 (industry); enriched at step 2 (departments); connectors at step 4; final initialize at step 6/7.
+
+**Current UI:** Onboarding remains 3 steps until 7-step flow is implemented; backend already accepts industry, companySize, userType, departments for progressive use.
+
+---
+
+## 6. Types (apps/web)
+
+- **DepartmentId** — 12 departments (SALES, MARKETING, REVOPS, CUSTOMER_SUCCESS, …)
+- **IndustryId** — 11 industries (SAAS_TECH, HEALTHCARE, …)
+- **UserType** — personal | work | business
+- **CompanySize** — solo | startup | small | medium | large | enterprise
+- **CTXEnum** — includes CTX_REVOPS, CTX_PRODUCT, CTX_SUPPLY_CHAIN, CTX_SERVICE_OPS, CTX_EXECUTIVE
+
+---
+
+## 7. Gaps and next steps (ordered)
+
+| # | Gap | Recommendation |
+|---|-----|----------------|
+| 1 | No industry in spine config (DB) | Migration 054 adds industry, company_size, user_type |
+| 2 | DOMAIN_SPINE_CONFIG flat | Restructure as composable getSpineConfig(industry, department) (future) |
+| 3 | Onboarding 3 steps, no industry | Implement 7-step flow with progressive hydration (future) |
+| 4 | THINK tenant-config check ⏳ | Validate entity_type/department against tenant config in proposals |
+| 5 | Context ingestion ⏳ | Scope doc/email ingestion by tenant spine config |
+
+---
+
+## 8. Summary
+
+- **Departments (12) × Industries (11)** — Spine schema is composed from industry base + department layer.
+- **tenant_spine_config** — Add industry, company_size, user_type; keep domains as departments list.
+- **Onboarding** — Target 7 steps with progressive hydration (industry at step 1, department at step 2).
+- **Backend** — BFF already accepts and stores industry, companySize, userType, departments; getTenantConfig returns them once migration 054 is applied.
