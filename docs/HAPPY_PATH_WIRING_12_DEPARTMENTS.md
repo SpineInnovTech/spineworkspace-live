@@ -231,9 +231,11 @@ For each of the 12 departments, wiring is complete when:
 
 ---
 
-## 4. Executive (bonus context)
+## 4. Executive and IT admin (all industries)
 
-`CTX_EXECUTIVE` is defined in types and has nav (Home, Analytics, Accounts, Docs). It is not one of the 12 departments; it is a cross-cutting view. No dedicated onboarding department; typically reached via BIZOPS or role. No separate happy path definition; reuses BizOps/analytics and governance.
+**Executive:** `CTX_EXECUTIVE` is defined in types and has nav (Home, Analytics, Accounts, Docs). It is not one of the 12 departments; it is a cross-cutting view for **Executives** in **any industry**. No dedicated onboarding department; typically reached via BIZOPS or role. No separate happy path definition; reuses BizOps/analytics and governance. Coverage extends to Executives across all 11 industries.
+
+**IT admin:** Admin, RBAC, tenant config, and connector management apply to **IT admins** in **all industries**. Same spine and strict schema; industry-aware tenant config so admins manage workspaces for any department × industry combination.
 
 ---
 
