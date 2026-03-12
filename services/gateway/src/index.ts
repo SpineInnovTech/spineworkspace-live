@@ -41,6 +41,8 @@ export interface Env {
   GITHUB_WEBHOOK_SECRET?: string;
   STRIPE_WEBHOOK_SECRET?: string;
   RAZORPAY_WEBHOOK_SECRET?: string;
+  /** Slack app signing secret for webhook signature verification (Slack = connection layer for AIs, tools, connectors) */
+  SLACK_SIGNING_SECRET?: string;
   ENABLE_SIGNALS?: string;
   /** Google Apps Script Web App URL for contact form → Sheets (optional) */
   CONTACT_FORM_SCRIPT_URL?: string;
@@ -589,16 +591,8 @@ export default {
       }
       logGatewayEvent('webhook_verified', { provider, path: url.pathname });
 
-      for (const [prefix, target] of ROUTES) {
-        if (url.pathname.startsWith(prefix)) {
-          return routeRequest(request, env, target);
-        }
-      }
-      // Unknown webhook path (verified but no route) → 404
-      return new Response('Not found', {
-        status: 404,
-        headers: { 'Content-Type': 'text/plain', 'Access-Control-Allow-Origin': corsOrigin },
-      });
+      // Route all connector webhooks to CONNECTOR (Loader): 20+ endpoints with per-tool signature verification
+      return routeConnectorRequest(request, env);
     }
 
     // Auth check — verify JWT from Supabase
@@ -770,6 +764,37 @@ async function verifyWebhook(provider: string, request: Request, env: Env): Prom
     const body = await request.text();
     const expected = await hmacHex(secret, body);
     return timingSafeEqual(expected, signatureHeader.toLowerCase());
+  }
+
+  // Slack: HMAC-SHA256 over "v0:timestamp:body", 5-minute replay window (Slack app = connection layer for AIs, tools, connectors)
+  if (provider === 'slack') {
+    const signatureHeader = request.headers.get('x-slack-signature');
+    const timestampHeader = request.headers.get('x-slack-request-timestamp');
+    const secret = env.SLACK_SIGNING_SECRET;
+    if (!signatureHeader || !timestampHeader || !secret) return false;
+
+    const body = await request.text();
+    const requestTs = parseInt(timestampHeader, 10);
+    if (!Number.isFinite(requestTs)) return false;
+    const nowSec = Math.floor(Date.now() / 1000);
+    if (Math.abs(nowSec - requestTs) > 300) return false;
+
+    if (!signatureHeader.startsWith('v0=')) return false;
+    const providedSig = signatureHeader.slice(3);
+    const signedPayload = `v0:${timestampHeader}:${body}`;
+    const expected = await hmacHex(secret, signedPayload);
+    return timingSafeEqual(providedSig, expected);
+  }
+
+  // Connector webhook providers delegated to Loader (CONNECTOR): verification done there when secret set
+  const CONNECTOR_WEBHOOK_PROVIDERS = [
+    'hubspot', 'salesforce', 'stripe', 'github', 'slack', 'razorpay', // also verified above when secret set
+    'discord', 'notion', 'ai-relay', 'asana', 'webflow',
+    'cron', 'loader', 'brainstorm', 'neutron', 'data-sync', 'scheduler',
+    'linkedin', 'canva', 'pipedrive', 'google-ads', 'meta', 'whatsapp', 'vercel', 'todoist',
+  ];
+  if (CONNECTOR_WEBHOOK_PROVIDERS.includes(provider.toLowerCase())) {
+    return true; // Allow; Loader (CONNECTOR) performs per-tool signature verification
   }
 
   // Unknown providers are denied by default.

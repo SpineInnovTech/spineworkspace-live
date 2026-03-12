@@ -2,6 +2,8 @@
 
 > IntegrateWise OS — guardrails, integration, security cues, and observability.  
 > Aligns with `.cursor/rules/hard-rules-execution.mdc` and architecture v3.6.
+>
+> **Full master checklist (polling, queues, cache, object store, persistence, logging, observability, reprocessing, DLQ, webhook security, flow control, billing, release control, code quality):** **`docs/BEST_PRACTICES_MASTER_CHECKLIST.md`**
 
 ## 1. Guardrails (Implemented)
 

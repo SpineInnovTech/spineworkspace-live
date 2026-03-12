@@ -20,14 +20,14 @@ export function Hero() {
             transition={{ duration: 0.5 }}
           >
             <span className="inline-block py-1 px-4 rounded-full bg-[#0EA0EA5E9E9]/10 text-[#0EA0EA5E9E9] text-xs font-bold tracking-widest uppercase mb-8">
-              THE STORY OF EFFORTLESS WORK
+              ENTERPRISE COGNITIVE OPERATING SYSTEM
             </span>
             <h1 className="text-4xl sm:text-6xl md:text-8xl font-black text-[#0C0C122222] leading-[1.1] mb-8 tracking-tight">
-              Work Isn't Hard.<br />
-              <span className="text-iw-pink">Fragmented Work Is.</span>
+              One Spine.<br />
+              <span className="text-iw-pink">Every Department. You in Control.</span>
             </h1>
             <p className="text-lg md:text-xl text-slate-500 mb-10 max-w-2xl mx-auto leading-relaxed font-medium">
-              You bounce between CRM, billing, support, Slack, email, docs, dashboards, and AI tools — not to do work, but to rebuild context for one decision. IntegrateWise stops the plumbing.
+              12 Departments × 11 Industries on one Adaptive Spine. CRM, billing, support, and AI unified; every action approval-gated and auditable. Enterprise standards built in.
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
               <button

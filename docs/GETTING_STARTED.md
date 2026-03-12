@@ -66,6 +66,11 @@ Create `apps/web/.env.local` (gitignored) and restart the dev server after chang
 | lint | `turbo lint` |
 | test | `turbo test` |
 | typecheck | `turbo typecheck` |
+| format | `prettier --write` (all TS/JS/JSON/MD/CSS) |
+| format:check | `prettier --check` |
+| preflight | install (frozen) → typecheck → lint → test → build |
 | deploy:worker | `bash scripts/cloudflare-deploy-worker.sh` (see `scripts/README.md`) |
+
+**Optional — pre-commit hooks:** Run `npx lefthook install` after clone to enable lint + typecheck on commit and test on push. See `docs/SINGLE_REPO_CONSOLIDATION.md`.
 
 For more detail, see **CLAUDE.md** in the repo root.

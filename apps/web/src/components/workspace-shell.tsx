@@ -45,10 +45,10 @@ export type DeepDiveDomain =
 const CTX_MODULES: Record<CTXEnum, L1Module[]> = {
   CTX_CS:           ["Home", "Accounts", "Contacts", "Meetings", "Docs", "Tasks", "Calendar", "Risks", "Expansion", "Analytics", "Workflows", "Projects"],
   CTX_SALES:        ["Home", "Pipeline", "Deals", "Accounts", "Contacts", "Forecasting", "Activities", "Quotes", "Meetings", "Tasks", "Calendar", "Docs", "Analytics"],
-  CTX_SUPPORT:      ["Home", "Accounts", "Contacts", "Tasks", "Calendar", "Knowledge Space", "Analytics"],
+  CTX_SUPPORT:      ["Home", "Triage", "Accounts", "Contacts", "Tasks", "Calendar", "Knowledge Space", "Analytics"],
   CTX_PM:           ["Home", "Projects", "Tasks", "Docs", "Meetings", "Calendar", "Knowledge Space", "Analytics", "Workflows"],
   CTX_MARKETING:    ["Home", "Campaigns", "Email Studio", "Social", "Attribution", "Forms", "Blog", "SEO", "Pages", "Media Library", "Theme", "Website", "Analytics", "Contacts", "Docs", "Calendar"],
-  CTX_BIZOPS:       ["Home", "Projects", "Accounts", "Contacts", "Meetings", "Docs", "Tasks", "Calendar", "Notes", "Knowledge Space", "Team", "Pipeline", "Risks", "Expansion", "Analytics", "Workflows", "Deals", "Forecasting", "Campaigns", "Website", "RBAC", "Approvals", "Admin"],
+  CTX_BIZOPS:       ["Home", "Projects", "Accounts", "Contacts", "Meetings", "Docs", "Tasks", "Calendar", "Notes", "Knowledge Space", "Team", "Triage", "Pipeline", "Risks", "Expansion", "Analytics", "Workflows", "Deals", "Forecasting", "Campaigns", "Website", "RBAC", "Approvals", "Admin"],
   CTX_TECH:         ["Home", "Projects", "Tasks", "Docs", "Knowledge Space", "Analytics", "Workflows"],
   CTX_HR:           ["Home", "Team", "Tasks", "Docs", "Meetings", "Analytics"],
   CTX_FINANCE:      ["Home", "AR/AP", "Accounts", "Docs", "Analytics", "Approvals"],

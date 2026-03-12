@@ -18,8 +18,9 @@ The app in **`apps/dev-portal`** is positioned as an **Ops Portal** (internal op
 | **AI context (product SSOT)** | Root `public/` — see `public/NO_HALLUCINATION_LIBRARY.md`. The **main** grounding for integratewise.ai is repo root `public/`, not the portal. |
 | **MCP tool definitions** | `apps/dev-portal/mcp-server/` |
 | **Python Intelligence** | `apps/dev-portal/python-intelligence/` — used by Normalizer when `PYTHON_INTELLIGENCE_URL` is set. Deploy separately (Fly.io/Vercel/etc.); the portal app itself is optional. |
+| **Agent Orchestrator Control Center** | `apps/dev-portal/public/agent-orchestrator-control-center.html` — static HTML UI for **10 domain agents** (Lead Qual, Support Triage, Email, Social, Content, Health, Competitive, Billing, Content Strategist, DevOps). Used with **GenSpark.ai** → generate n8n workflow JSON → import into **n8n.integratewise.online**. This is an **n8n-based** control center; the product’s runtime agents remain the single **Orchestrator** + colony (Research, Analyst, Writer, Planner, Executor). See [AGENT_WORKFLOWS_INDEX.md](AGENT_WORKFLOWS_INDEX.md) (product agents vs n8n 10-agent control center). |
 
-**Ops use cases:** Internal status, architecture/gaps/timeline views, MCP/Python wiring docs, future approval-queue or DLQ visibility. Not required for end-user flows.
+**Ops use cases:** Internal status, architecture/gaps/timeline views, MCP/Python wiring docs, future approval-queue or DLQ visibility, **10-agent n8n control center**. Not required for end-user flows.
 
 ---
 

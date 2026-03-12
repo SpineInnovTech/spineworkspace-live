@@ -45,7 +45,7 @@ export function UnifiedLandingPage() {
           <div className="flex justify-center mb-8">
             <div className="inline-flex items-center px-4 py-1.5 rounded-full bg-iw-primary/10 border border-iw-primary/20">
               <span className="text-[10.5px] font-bold tracking-[1.14px] uppercase text-iw-blue-dark">
-                THE WORLD'S FIRST COGNITIVE OPERATING SYSTEM
+                ENTERPRISE-GRADE COGNITIVE OPERATING SYSTEM
               </span>
             </div>
           </div>
@@ -53,16 +53,16 @@ export function UnifiedLandingPage() {
           {/* Headline */}
           <div className="text-center space-y-4 mb-12">
             <h1 className="text-5xl sm:text-[64px] lg:text-[84px] font-black leading-tight tracking-tight text-iw-primary">
-              The Stack Knows
+              One Spine.
             </h1>
             <h1 className="text-5xl sm:text-[64px] lg:text-[84px] font-black leading-tight tracking-tight text-iw-pink">
-              What You're Trying to Do.
+              Every Department. You in Control.
             </h1>
           </div>
 
           {/* Subheadline */}
-          <p className="text-center text-[17.5px] leading-[28.44px] tracking-[-0.44px] text-slate-500 max-w-[600px] mx-auto mb-12">
-            CRM, billing, docs, and AI live in silos. IntegrateWise unifies them into one <strong className="text-slate-700">Unified Intelligence Layer</strong> — a single source of truth — and one workspace. Intelligence runs in context; every action waits for <strong className="text-slate-700">your approval</strong>. Think → Govern → Act → Audit.
+          <p className="text-center text-[17.5px] leading-[28.44px] tracking-[-0.44px] text-slate-500 max-w-[640px] mx-auto mb-12">
+            IntegrateWise is the <strong className="text-slate-700">Universal Cognitive Operating System</strong>: one Adaptive Spine (single source of truth), <strong className="text-slate-700">12 Departments × 11 Industries</strong>, and one workspace. AI reasons; you approve. Think → Govern → Act → Audit. Enterprise standards: full audit trail, governance gates, SOC 2–ready.
           </p>
 
           {/* CTAs */}
@@ -93,7 +93,7 @@ export function UnifiedLandingPage() {
         <div className="max-w-7xl mx-auto px-6">
           <div className="text-center mb-16">
             <h2 className="text-[32px] font-black tracking-tight text-slate-900 mb-4">How the Cognitive OS Works</h2>
-            <p className="text-slate-500 text-lg max-w-2xl mx-auto">One Unified Intelligence Layer. One workspace. Every action approval-gated and auditable.</p>
+            <p className="text-slate-500 text-lg max-w-2xl mx-auto">One Adaptive Spine (Unified Intelligence Layer). One workspace by department. Every action approval-gated, auditable, and enterprise-ready.</p>
           </div>
           <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto relative">
             <div className="hidden md:block absolute top-12 left-[20%] right-[20%] h-0.5 bg-gradient-to-r from-iw-primary/20 via-iw-primary to-iw-pink/20" />
@@ -141,24 +141,24 @@ export function UnifiedLandingPage() {
       <section className="bg-slate-50 py-12 border-y border-gray-100" aria-label="Platform credibility metrics">
         <div className="max-w-5xl mx-auto px-6">
           <p className="text-center text-[10.5px] font-black tracking-[2.19px] uppercase text-slate-400 mb-8">
-            BUILT FOR REAL TEAMS
+            ENTERPRISE STANDARDS · BUILT FOR SCALE
           </p>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
             <div>
-              <div className="text-2xl sm:text-3xl font-black text-iw-primary">99.4%</div>
+              <div className="text-2xl sm:text-3xl font-black text-iw-primary">12 × 11</div>
+              <div className="text-[13px] text-slate-600 mt-1">Departments × Industries</div>
+            </div>
+            <div>
+              <div className="text-2xl sm:text-3xl font-black text-iw-pink">99.4%</div>
               <div className="text-[13px] text-slate-600 mt-1">Entity match rate</div>
             </div>
             <div>
-              <div className="text-2xl sm:text-3xl font-black text-iw-pink">1,247+</div>
-              <div className="text-[13px] text-slate-600 mt-1">Events / minute</div>
+              <div className="text-2xl sm:text-3xl font-black text-iw-primary">Governance</div>
+              <div className="text-[13px] text-slate-600 mt-1">Approval-gated · Audit trail</div>
             </div>
             <div>
-              <div className="text-2xl sm:text-3xl font-black text-iw-primary">&lt;2 min</div>
-              <div className="text-[13px] text-slate-600 mt-1">Data freshness</div>
-            </div>
-            <div>
-              <div className="text-2xl sm:text-3xl font-black text-iw-pink">12+</div>
-              <div className="text-[13px] text-slate-600 mt-1">Native connectors</div>
+              <div className="text-2xl sm:text-3xl font-black text-iw-pink">SOC 2</div>
+              <div className="text-[13px] text-slate-600 mt-1">Ready · RBAC · Encrypted</div>
             </div>
           </div>
         </div>
@@ -291,10 +291,10 @@ export function UnifiedLandingPage() {
       <section className="bg-gradient-to-b from-white to-iw-primary/5 py-32">
         <div className="max-w-7xl mx-auto px-6 text-center">
           <h2 className="text-3xl sm:text-[42px] font-black leading-tight tracking-tight text-iw-primary mb-6 uppercase">
-            One Unified Intelligence Layer. 12 Domains. You in Control.
+            12 Departments × 11 Industries. One Adaptive Spine. You in Control.
           </h2>
           <p className="text-[17.5px] leading-[24.5px] tracking-[-0.44px] text-slate-500 max-w-[640px] mx-auto mb-16">
-            IntegrateWise is a <strong className="text-slate-700">Cognitive Operating System</strong>. One Unified Intelligence Layer feeds 12 department-specific domains. AI reasons across silos; you approve the next step.
+            IntegrateWise is the <strong className="text-slate-700">Universal Cognitive Operating System</strong>. One Adaptive Spine (single source of truth) powers 12 departments and 11 industry schemas. AI reasons; every action goes through governance. Enterprise-grade audit and compliance.
           </p>
 
           <div className="grid md:grid-cols-2 gap-8 items-stretch">
@@ -335,10 +335,10 @@ export function UnifiedLandingPage() {
         <div className="max-w-7xl mx-auto px-6 relative z-10">
           <div className="text-center mb-20">
             <h2 className="text-4xl sm:text-5xl font-black tracking-tight text-white mb-6 uppercase">
-              12 Departments. <span className="text-iw-primary">One OS.</span>
+              12 Departments × 11 Industries. <span className="text-iw-primary">One Adaptive Spine.</span>
             </h2>
             <p className="text-slate-400 text-lg max-w-2xl mx-auto">
-              Customized shells for every function, unified by a single source of truth.
+              Department-specific workspaces and industry schema extensions, all on one enterprise-grade single source of truth.
             </p>
           </div>
 
@@ -521,10 +521,10 @@ export function UnifiedLandingPage() {
       <section className="bg-slate-900 py-32">
         <div className="max-w-7xl mx-auto px-6 relative z-10 text-center">
           <h2 className="text-[42px] font-black tracking-tight text-white mb-6">
-            The World's First Cognitive OS
+            Enterprise-Ready Cognitive OS
           </h2>
           <p className="text-[18px] text-slate-300 max-w-3xl mx-auto mb-16 leading-relaxed">
-            IntegrateWise replaces scattered tools with a single <span className="text-iw-pink font-bold">Unified Intelligence Layer</span>. You work by domain (Sales, Support, Marketing), but all data is connected centrally.
+            One <span className="text-iw-pink font-bold">Adaptive Spine</span> — single source of truth across 12 departments and 11 industries. Governance at every step. Full audit trail. SOC 2–ready. Built for scale.
           </p>
 
           <div className="flex flex-wrap justify-center gap-4 max-w-5xl mx-auto">
@@ -556,10 +556,10 @@ export function UnifiedLandingPage() {
         <div className="max-w-4xl mx-auto px-6 text-center">
           <h2 className="text-3xl sm:text-[42px] font-black leading-tight tracking-tight mb-4">
             <span className="text-iw-primary">Others move data. </span>
-            <span className="text-iw-pink">IntegrateWise is the Cognitive OS.</span>
+            <span className="text-iw-pink">IntegrateWise is the Enterprise Cognitive OS.</span>
           </h2>
           <p className="text-slate-500 text-lg mt-4 max-w-xl mx-auto">
-            One Unified Intelligence Layer. Think → Govern → Act → Audit. Nothing runs without your approval.
+            One Adaptive Spine. 12 × 11. Think → Govern → Act → Audit. Full governance, audit trail, and enterprise standards. Nothing runs without your approval.
           </p>
           <div className="mt-12">
             <Button

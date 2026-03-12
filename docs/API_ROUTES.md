@@ -36,8 +36,8 @@ All requests go through the Gateway. Path prefix → target (service binding or 
 | `/sse` | BFF | integratewise-bff |
 | `/stream` | BFF | integratewise-bff |
 | `/admin` | INTERNAL_ADMIN | admin (in-process) |
-| `/webhooks/billing` | INTERNAL_BILLING | billing (in-process) |
-| `/webhooks` | WEBHOOK_INGRESS | integratewise-webhook-ingress |
+| `/webhooks/billing`, `/webhooks/stripe`, `/webhooks/razorpay` | INTERNAL_BILLING | billing (in-process) |
+| `/webhooks/*` (all other) | CONNECTOR | integratewise-connector (Loader: 20+ connectors, signature verification) |
 
 Service bindings are defined in `services/gateway/wrangler.toml`.
 

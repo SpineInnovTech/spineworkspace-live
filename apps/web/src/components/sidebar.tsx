@@ -8,7 +8,7 @@ import {
   CreditCard, User, Blocks, RefreshCw, ChevronDown, ChevronRight,
   Phone, FileSignature, PieChart, FormInput, Share2, Mail,
   FileEdit, Search as SearchIcon, Image, Globe, Palette, Shield,
-  HeartPulse, Compass, Sun, Moon, Monitor, Trash2,
+  HeartPulse, Compass, Sun, Moon, Monitor, Trash2, ListFilter,
 } from "lucide-react";
 import { type CTXEnum, type L1Module } from "./spine/types";
 import { useSpine } from "./spine/spine-client";
@@ -50,7 +50,7 @@ const MODULE_ICONS: Record<string, any> = {
   "Email Studio": Mail, "Blog": FileEdit, "SEO": SearchIcon,
   "Media Library": Image, "Pages": Globe, "Theme": Palette,
   "Website": Globe, "RBAC": Shield, "Approvals": ShieldCheck,
-  "Admin": UserCog,
+  "Admin": UserCog, "Triage": ListFilter,
 };
 
 const CTX_CONFIG: Record<CTXEnum, { label: string; icon: string; color: string }> = {

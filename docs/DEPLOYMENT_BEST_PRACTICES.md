@@ -22,7 +22,7 @@
 ## 3. Secrets
 
 - **Where:** Cloudflare Dashboard → Workers & Pages → [Worker/Pages project] → Settings → Variables and Secrets (or Environment variables for Pages).
-- **Gateway:** SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, ALLOWED_ORIGINS; optional: HUBSPOT_WEBHOOK_SECRET, SALESFORCE_WEBHOOK_SECRET, GITHUB_WEBHOOK_SECRET, STRIPE_WEBHOOK_SECRET, RAZORPAY_WEBHOOK_SECRET, CONTACT_FORM_SCRIPT_URL.
+- **Gateway:** SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, ALLOWED_ORIGINS; optional: HUBSPOT_WEBHOOK_SECRET, SALESFORCE_WEBHOOK_SECRET, GITHUB_WEBHOOK_SECRET, STRIPE_WEBHOOK_SECRET, RAZORPAY_WEBHOOK_SECRET, **SLACK_SIGNING_SECRET** (Slack app = connection layer for AIs/tools/connectors), CONTACT_FORM_SCRIPT_URL.
 - **Never:** Commit secrets to the repo or log them. Rotate webhook secrets and service keys periodically; document rotation in runbooks.
 
 ## 4. Health checks
