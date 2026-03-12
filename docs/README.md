@@ -15,6 +15,8 @@ Documentation is **derived from the codebase**. When in doubt, treat these as th
 |-----|----------------|---------|
 | [CONSOLIDATED_IMPLEMENTATION_REFERENCE.md](CONSOLIDATED_IMPLEMENTATION_REFERENCE.md) | All implementation/verification/cross-repo | **Single entry** — from **first exploration of 2 repos** (audit → treasure → standards → single repo) through live timelines (Dec 15–19 OS, Feb 21–23 Knowledge UI), verification (paywall, admin, tenant, user), BYOM/templates, webhooks/Slack, best practices; links to each detail doc |
 | [REPO_STRUCTURE.md](REPO_STRUCTURE.md) | Repo layout | **Single source of truth for repo organization** — apps, services, packages, where to put new code, what to avoid |
+| [WORKSPACE_AUDIT_ORPHANS.md](WORKSPACE_AUDIT_ORPHANS.md) | Audit | **Orphan and legacy audit** — backup paths (src.bak), unreferenced packages, orphan files, broken doc links |
+| [DATA_LEAK_AUDIT_LAYERS.md](DATA_LEAK_AUDIT_LAYERS.md) | Audit | **Data leak audit** — no data leaks between layers or tenants; tenant isolation, truth boundary (Flow C), spine write path |
 | [API_ROUTES.md](API_ROUTES.md) | `services/gateway/src/index.ts` `ROUTES` | Route prefix → Worker binding |
 | [GETTING_STARTED.md](GETTING_STARTED.md) | `package.json`, `pnpm-workspace.yaml`, CLAUDE.md | Install, dev, build, deploy |
 | [CI_CD_DEPLOYMENT.md](CI_CD_DEPLOYMENT.md) | `.github/workflows/*.yml` | CI and auto deployment on push (frontend, workers, landing); required secrets |

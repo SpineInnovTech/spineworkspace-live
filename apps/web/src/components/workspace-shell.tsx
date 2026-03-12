@@ -280,7 +280,15 @@ export function WorkspaceShell({ children, initialCtx, onNavigateToOverview, onL
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [deepDiveMode]);
 
-  const currentModules = CTX_MODULES[activeCtx] || CTX_MODULES.CTX_BIZOPS;
+  // Analytics (tenant/org-level reports) is admin-only; Profile keeps user-scoped stats only
+  const isAdminRole =
+    (currentRole || "").toLowerCase().includes("admin") ||
+    (currentRole || "").toLowerCase() === "owner" ||
+    (currentRole || "").toLowerCase() === "super_admin";
+  const baseModules = CTX_MODULES[activeCtx] || CTX_MODULES.CTX_BIZOPS;
+  const currentModules = isAdminRole
+    ? baseModules
+    : baseModules.filter((m) => m !== "Analytics");
 
   const dismissAlert = (id: string) => setAlerts(prev => prev.map(a => a.id === id ? { ...a, dismissed: true } : a));
   const handleAlertAction = (alert: IntelligenceAlert) => {

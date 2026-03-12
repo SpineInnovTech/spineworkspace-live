@@ -1,7 +1,7 @@
 # Hardening and Wiring
 
 > Single reference for **hardening** (Spine-only, tenant-scoped behaviour) and **wiring** (request path, API contracts, service bindings) across the IntegrateWise OS.  
-> **Spine architecture:** [SPINE_AS_FOUNDATION_ARCHITECTURE.md](SPINE_AS_FOUNDATION_ARCHITECTURE.md) | **Wiring check:** [WIRING_CHECK_SUMMARY.md](WIRING_CHECK_SUMMARY.md) | **Flow diagram:** [SPINE_END_TO_END_FLOW_DIAGRAM.md](SPINE_END_TO_END_FLOW_DIAGRAM.md)
+> **Spine architecture:** [SPINE_AS_FOUNDATION_ARCHITECTURE.md](SPINE_AS_FOUNDATION_ARCHITECTURE.md) | **Wiring check:** [WIRING_CHECK_SUMMARY.md](WIRING_CHECK_SUMMARY.md) | **Flow diagram:** [SPINE_END_TO_END_FLOW_DIAGRAM.md](SPINE_END_TO_END_FLOW_DIAGRAM.md) | **Intelligence Layer:** [INTELLIGENCE_LAYER_SERVICES.md](INTELLIGENCE_LAYER_SERVICES.md) | **BFF:** [BFF_WIRING.md](BFF_WIRING.md) | **Data leak audit:** [DATA_LEAK_AUDIT_LAYERS.md](DATA_LEAK_AUDIT_LAYERS.md)
 
 ---
 

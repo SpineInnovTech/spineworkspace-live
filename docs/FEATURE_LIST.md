@@ -90,6 +90,7 @@
 | Tenant isolation | tenant_id; tenant_spine_config; BFF/Loader/Normalizer scope by tenant | Wired |
 | RBAC | Roles (admin, super_admin, owner); Admin UI (src.bak) | Partial |
 | Entitlements | EntitlementEnforcement, withEntitlement; invite gated by plan | Partial |
+| **Analytics visibility** | **Tenant/org-level Analytics (ARR, health, reports) is admin-only.** Sidebar and command palette show “Analytics” only for admin/owner/super_admin. Profile page keeps user-scoped stats (tasks, goals, intelligence used) only. | Wired |
 
 ---
 

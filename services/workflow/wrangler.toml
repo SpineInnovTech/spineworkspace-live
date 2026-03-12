@@ -23,7 +23,7 @@ service = "integratewise-intelligence"
 
 [[services]]
 binding = "ACT"
-service = "integratewise-act"
+service = "integratewise-intelligence"
 
 # D1 analytics database
 [[d1_databases]]
