@@ -903,13 +903,13 @@ const DEFAULT_TENANT_SPINE_CONFIG = {
 async function getTenantSpineConfigJson(
   env: Env,
   tenantId: string
-): Promise<{ domains: string[]; active_ctx: string; schema_version: string; depth_matrix_snapshot: Record<string, unknown>; connected_connectors: string[] }> {
+): Promise<{ domains: string[]; active_ctx: string; schema_version: string; depth_matrix_snapshot: Record<string, unknown>; connected_connectors: string[]; industry?: string | null; company_size?: string | null; user_type?: string | null }> {
   if (!tenantId) return { ...DEFAULT_TENANT_SPINE_CONFIG, domains: [], connected_connectors: [] };
   const { createClient } = await import('@supabase/supabase-js');
   const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
   const { data, error } = await supabase
     .from('tenant_spine_config')
-    .select('tenant_id, domains, active_ctx, org_type, schema_version, depth_matrix_snapshot, connected_connectors, updated_at')
+    .select('tenant_id, domains, active_ctx, org_type, schema_version, depth_matrix_snapshot, connected_connectors, industry, company_size, user_type, updated_at')
     .eq('tenant_id', tenantId)
     .single();
   if (error || !data) {
@@ -921,6 +921,9 @@ async function getTenantSpineConfigJson(
     schema_version: data.schema_version ?? '1',
     depth_matrix_snapshot: (data.depth_matrix_snapshot as Record<string, unknown>) ?? {},
     connected_connectors: (data.connected_connectors as string[]) ?? [],
+    industry: data.industry ?? undefined,
+    company_size: data.company_size ?? undefined,
+    user_type: data.user_type ?? undefined,
   };
 }
 
@@ -936,6 +939,9 @@ async function getTenantSpineConfig(env: Env, tenantId: string): Promise<Respons
     schema_version: config.schema_version,
     depth_matrix_snapshot: config.depth_matrix_snapshot,
     connected_connectors: config.connected_connectors,
+    industry: config.industry ?? null,
+    company_size: config.company_size ?? null,
+    user_type: config.user_type ?? null,
   }), { headers: { 'Content-Type': 'application/json' } });
 }
 
