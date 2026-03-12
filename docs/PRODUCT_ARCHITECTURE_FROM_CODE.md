@@ -41,6 +41,8 @@ This document is **derived from the codebase** — config files, gateway routes,
 
 **Product target:** **12 × 11** — **12 Departments × 11 Industries**. Not only 2 departments; the Unified Intelligence Layer and happy paths are defined on both axes: 12 department (functional) happy paths and 11 industry (vertical) schema extensions. Each department has an end-to-end journey; each industry extends the Unified Intelligence Layer with industry-specific entities and compliance. Target: 12 × 11 covered (department journeys + industry schema). See §7.1 for both tables and the composition model.
 
+**Audience (all industries):** The product extends to **Business users**, **Executives**, and **IT admins** across **all 11 industries**. **Business users** — department workers and team leads in any of the 12 departments; workspace and modules are scoped by department × industry. **Executives** — cross-cutting view (CTX_EXECUTIVE: Home, Analytics, Accounts, Docs); multi-workspace / business cockpit; governance and high-level metrics without department-specific wiring. **IT admins** — tenant config, RBAC, Admin, connector management, and governance; same spine and schema strictness across industries. No industry is excluded from any of these roles; onboarding and spine config are industry-aware for all.
+
 **L0 in app (from code):** `App.tsx` routes: if user is authenticated and `onboarding_complete` → workspace; else → onboarding. `OnboardingFlow` component handles L0; `api-client` has `initializeWorkspace` for L0→L3 (tenant UIL/spine config persistence).
 
 **L0 = Onboarding — four stages (from agent/docs):** L0 is the entry flow for new tenants, orchestrated across Gateway, Connector, Pipeline, and Onboarding Accelerator. Not a separate service.
@@ -181,6 +183,8 @@ integratewise-apac, personal, account-success, revops, salesops, marketing, supp
 | 11 | **Public Sector** | Citizen, case, compliance, grant, audit |
 
 **Composition (Resource Types + Traits):** Industry = base schema; Department = functional layer. Example: **Healthcare × Sales** → Sales entities (pipeline, deals, forecasting) + Healthcare schema (Patient, Provider, Claim, HIPAA). Tenant onboarding selects department(s) and industry; Unified Intelligence Layer schema = f(industry, department).
+
+**Audience across all industries:** Coverage extends to **Business users** (12 departments, department-scoped workspace), **Executives** (CTX_EXECUTIVE, cross-cutting analytics and governance), and **IT admins** (Admin, RBAC, tenant config, connectors) — in **every** of the 11 industries. Same spine, same strict schema, industry-aware config for all personas.
 
 **Per 12×11 wiring:** For each **department**: (1) workspace-config / nav, (2) role-domain modules.ts + loader, (3) content router → real view, (4) connectors + pipeline for that department’s entity types, (5) THINK → GOVERN → HITL → ACT + audit visible. For each **industry**: schema extensions (migrations, canonical fields, Loader/Normalizer mapping) so that department views can show industry-specific entities and compliance. **Design status:** track coverage in **docs/DESIGN_SOURCES_INTEGRATION.md** (12 departments table, 11 industries table, optional 12×11 matrix); `docs/DEPARTMENTS_INDUSTRIES_SPINE_MODEL.md` for 12×11 model.
 

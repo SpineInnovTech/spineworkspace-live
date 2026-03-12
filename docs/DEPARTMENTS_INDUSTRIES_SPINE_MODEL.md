@@ -59,6 +59,8 @@ Wiring (BFF hardening: tenant-config, dashboard, readiness, projection) is in pl
 | 10 | Media |
 | 11 | Public Sector |
 
+**Audience (all industries):** The product extends to **Business users** (12 departments), **Executives** (cross-cutting CTX_EXECUTIVE), and **IT admins** (Admin, RBAC, tenant config, connectors) in **every** of the 11 industries. Same spine, same strict schema, industry-aware config for all.
+
 **Why it matters:** Every industry has the same 12 departments, but **Sales in Healthcare** has different entity types, canonical fields, and connectors than **Sales in SaaS**. The Adaptive Spine is composed as:
 
 **Spine Schema = f(Industry, Department)**
