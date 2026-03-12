@@ -11,6 +11,7 @@ Run from **repo root**.
 | **ensure-pnpm.sh** | Ensure pnpm is available via Corepack (`pnpm run ensure-pnpm`) |
 | **rotate-secrets.sh** | Rotate and sync secrets (Doppler/Cloudflare) |
 | **setup-secrets.sh** | First-time or env secrets setup (staging/production) |
+| **run-adaptive-spine-migration.sh** | Run Adaptive Spine 12×11 migration (055): set `SUPABASE_DB_URL` then `./scripts/run-adaptive-spine-migration.sh`, or `npx supabase link` + `npx supabase db push` |
 | **setup-supabase.sh** | Supabase project setup: connection check, migrations, seed, verify |
 | **sync-doppler-to-workers.sh** | Sync Doppler secrets to Cloudflare Workers |
 | **validate-cloudflare-config.sh** | Validate wrangler/Cloudflare config before deploy |

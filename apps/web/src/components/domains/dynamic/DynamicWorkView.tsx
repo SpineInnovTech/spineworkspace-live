@@ -257,7 +257,7 @@ export function DynamicWorkView({ domainId, onSwitchDomain, userRole, onOpenInte
             <div>
               <h2 className="text-sm mb-0.5">Hanging-Garden Workspace</h2>
               <p className="text-[11px] text-muted-foreground">
-                Modules are data projections from the Spine SSOT. Drag to reorder, or use Customize to add/remove.
+                Modules are data projections from the Unified Intelligence Layer (SSOT). Drag to reorder, or use Customize to add/remove.
               </p>
             </div>
             <div className="flex items-center gap-4 ml-auto text-[10px] text-muted-foreground">

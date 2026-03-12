@@ -1142,3 +1142,129 @@ LEFT JOIN LATERAL (
     ORDER BY created_at DESC
     LIMIT 1
 ) o ON true;
+
+
+/**************************************************************************************************
+ * 5️⃣  INDEXES (performance-critical lookups)
+ **************************************************************************************************/
+CREATE INDEX IF NOT EXISTS ix_spine_account_tenant          ON spine.account(tenant_id);
+CREATE INDEX IF NOT EXISTS ix_spine_contact_tenant         ON spine.contact(tenant_id);
+CREATE INDEX IF NOT EXISTS ix_spine_contact_account        ON spine.contact(account_id);
+CREATE INDEX IF NOT EXISTS ix_sales_deal_account            ON sales.deal(account_id);
+CREATE INDEX IF NOT EXISTS ix_sales_deal_owner              ON sales.deal(owner_contact_id);
+CREATE INDEX IF NOT EXISTS ix_marketing_campaign_tenant     ON marketing.campaign(tenant_id);
+CREATE INDEX IF NOT EXISTS ix_marketing_campaign_block_campaign ON marketing.campaign_block(campaign_id);
+CREATE INDEX IF NOT EXISTS ix_marketing_interaction_block   ON marketing.interaction_event(block_id);
+CREATE INDEX IF NOT EXISTS ix_marketing_interaction_contact  ON marketing.interaction_event(contact_id);
+CREATE INDEX IF NOT EXISTS ix_marketing_delivery_block      ON marketing.delivery(block_id);
+CREATE INDEX IF NOT EXISTS ix_finance_invoice_account       ON finance.invoice(account_id);
+CREATE INDEX IF NOT EXISTS ix_finance_payment_invoice       ON finance.payment(invoice_id);
+CREATE INDEX IF NOT EXISTS ix_revops_forecast_account       ON revops.forecast(account_id);
+CREATE INDEX IF NOT EXISTS ix_cs_health_account              ON cs.account_health(account_id);
+CREATE INDEX IF NOT EXISTS ix_cs_renewal_account            ON cs.renewal(account_id);
+CREATE INDEX IF NOT EXISTS ix_cs_risk_account               ON cs.risk_register(account_id);
+CREATE INDEX IF NOT EXISTS ix_support_ticket_account        ON support.ticket(account_id);
+CREATE INDEX IF NOT EXISTS ix_eng_sprint_status             ON eng.sprint(status);
+CREATE INDEX IF NOT EXISTS ix_eng_incident_severity         ON eng.incident(severity);
+CREATE INDEX IF NOT EXISTS ix_product_feature_status        ON product.feature(status);
+CREATE INDEX IF NOT EXISTS ix_sc_order_account              ON sc.order(account_id);
+CREATE INDEX IF NOT EXISTS ix_sc_inventory_sku              ON sc.inventory(sku);
+CREATE INDEX IF NOT EXISTS ix_svc_workorder_account         ON svc.work_order(account_id);
+CREATE INDEX IF NOT EXISTS ix_industry_hc_patient_account   ON industry_hc.patient(account_id);
+CREATE UNIQUE INDEX IF NOT EXISTS ix_industry_retail_sku_code ON industry_retail.sku(sku_code);
+CREATE UNIQUE INDEX IF NOT EXISTS ix_industry_auto_vehicle_vin ON industry_auto.vehicle(vin);
+
+
+/**************************************************************************************************
+ * 6️⃣  RLS – enable on spine + department + industry tables (policies fleshed out per-role later)
+ **************************************************************************************************/
+ALTER TABLE spine.account           ENABLE ROW LEVEL SECURITY;
+ALTER TABLE spine.contact           ENABLE ROW LEVEL SECURITY;
+ALTER TABLE spine.goal              ENABLE ROW LEVEL SECURITY;
+ALTER TABLE spine.metric            ENABLE ROW LEVEL SECURITY;
+ALTER TABLE spine.signal            ENABLE ROW LEVEL SECURITY;
+ALTER TABLE spine.action            ENABLE ROW LEVEL SECURITY;
+ALTER TABLE spine.audit_log         ENABLE ROW LEVEL SECURITY;
+
+
+/**************************************************************************************************
+ * 7️⃣  GRANTS – service_role (Supabase) full access to all schemas
+ **************************************************************************************************/
+GRANT USAGE ON SCHEMA spine TO service_role;
+GRANT USAGE ON SCHEMA sales TO service_role;
+GRANT USAGE ON SCHEMA marketing TO service_role;
+GRANT USAGE ON SCHEMA revops TO service_role;
+GRANT USAGE ON SCHEMA cs TO service_role;
+GRANT USAGE ON SCHEMA support TO service_role;
+GRANT USAGE ON SCHEMA eng TO service_role;
+GRANT USAGE ON SCHEMA product TO service_role;
+GRANT USAGE ON SCHEMA finance TO service_role;
+GRANT USAGE ON SCHEMA legal TO service_role;
+GRANT USAGE ON SCHEMA hr TO service_role;
+GRANT USAGE ON SCHEMA sc TO service_role;
+GRANT USAGE ON SCHEMA svc TO service_role;
+GRANT USAGE ON SCHEMA industry_saas TO service_role;
+GRANT USAGE ON SCHEMA industry_ps TO service_role;
+GRANT USAGE ON SCHEMA industry_hc TO service_role;
+GRANT USAGE ON SCHEMA industry_edu TO service_role;
+GRANT USAGE ON SCHEMA industry_mfg TO service_role;
+GRANT USAGE ON SCHEMA industry_auto TO service_role;
+GRANT USAGE ON SCHEMA industry_retail TO service_role;
+GRANT USAGE ON SCHEMA industry_financial TO service_role;
+GRANT USAGE ON SCHEMA industry_logistics TO service_role;
+GRANT USAGE ON SCHEMA industry_media TO service_role;
+GRANT USAGE ON SCHEMA industry_public TO service_role;
+
+GRANT SELECT ON spine.v_entity360 TO service_role;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA spine TO service_role;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA sales TO service_role;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA marketing TO service_role;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA revops TO service_role;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA cs TO service_role;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA support TO service_role;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA eng TO service_role;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA product TO service_role;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA finance TO service_role;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA legal TO service_role;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA hr TO service_role;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA sc TO service_role;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA svc TO service_role;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA industry_saas TO service_role;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA industry_ps TO service_role;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA industry_hc TO service_role;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA industry_edu TO service_role;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA industry_mfg TO service_role;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA industry_auto TO service_role;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA industry_retail TO service_role;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA industry_financial TO service_role;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA industry_logistics TO service_role;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA industry_media TO service_role;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA industry_public TO service_role;
+
+-- Future tables in these schemas get same grants
+ALTER DEFAULT PRIVILEGES IN SCHEMA spine GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO service_role;
+ALTER DEFAULT PRIVILEGES IN SCHEMA sales GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO service_role;
+ALTER DEFAULT PRIVILEGES IN SCHEMA marketing GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO service_role;
+ALTER DEFAULT PRIVILEGES IN SCHEMA revops GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO service_role;
+ALTER DEFAULT PRIVILEGES IN SCHEMA cs GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO service_role;
+ALTER DEFAULT PRIVILEGES IN SCHEMA support GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO service_role;
+ALTER DEFAULT PRIVILEGES IN SCHEMA eng GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO service_role;
+ALTER DEFAULT PRIVILEGES IN SCHEMA product GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO service_role;
+ALTER DEFAULT PRIVILEGES IN SCHEMA finance GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO service_role;
+ALTER DEFAULT PRIVILEGES IN SCHEMA legal GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO service_role;
+ALTER DEFAULT PRIVILEGES IN SCHEMA hr GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO service_role;
+ALTER DEFAULT PRIVILEGES IN SCHEMA sc GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO service_role;
+ALTER DEFAULT PRIVILEGES IN SCHEMA svc GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO service_role;
+ALTER DEFAULT PRIVILEGES IN SCHEMA industry_saas GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO service_role;
+ALTER DEFAULT PRIVILEGES IN SCHEMA industry_ps GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO service_role;
+ALTER DEFAULT PRIVILEGES IN SCHEMA industry_hc GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO service_role;
+ALTER DEFAULT PRIVILEGES IN SCHEMA industry_edu GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO service_role;
+ALTER DEFAULT PRIVILEGES IN SCHEMA industry_mfg GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO service_role;
+ALTER DEFAULT PRIVILEGES IN SCHEMA industry_auto GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO service_role;
+ALTER DEFAULT PRIVILEGES IN SCHEMA industry_retail GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO service_role;
+ALTER DEFAULT PRIVILEGES IN SCHEMA industry_financial GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO service_role;
+ALTER DEFAULT PRIVILEGES IN SCHEMA industry_logistics GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO service_role;
+ALTER DEFAULT PRIVILEGES IN SCHEMA industry_media GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO service_role;
+ALTER DEFAULT PRIVILEGES IN SCHEMA industry_public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO service_role;
+
+-- End of 055 Adaptive Spine 12×11 full schema

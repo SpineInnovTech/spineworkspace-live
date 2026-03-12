@@ -78,7 +78,7 @@ export function OpsDashboard() {
       <div className="flex items-center justify-center h-full">
         <div className="text-center space-y-2">
           <Database className="w-8 h-8 text-muted-foreground mx-auto" />
-          <p className="text-sm text-muted-foreground">Spine not ready. Complete onboarding to populate SSOT.</p>
+          <p className="text-sm text-muted-foreground">Unified Intelligence Layer not ready. Complete onboarding to populate SSOT.</p>
           {error && <p className="text-xs text-[var(--iw-danger)]">{error}</p>}
         </div>
       </div>
@@ -308,11 +308,11 @@ export function OpsDashboard() {
         </div>
       </div>
 
-      {/* Spine Connector Status — Shows which connectors feed the SSOT */}
+      {/* Unified Intelligence Layer connector status — shows which connectors feed the SSOT */}
       <div className="bg-card border border-border rounded-lg p-4">
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
-            <h3>Spine Data Sources</h3>
+            <h3>Unified Intelligence Layer Data Sources</h3>
             <span className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary font-semibold">SSOT</span>
           </div>
           <div className="flex gap-4 text-[11px] text-muted-foreground">

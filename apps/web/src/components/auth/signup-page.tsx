@@ -14,7 +14,7 @@ interface SignUpPageProps {
 }
 
 const VALUE_PROPS = [
-  { icon: Database, label: "Unified Data Spine", desc: "All your tools, one truth" },
+  { icon: Database, label: "Unified Intelligence Layer", desc: "All your tools, one truth" },
   { icon: Brain, label: "AI Intelligence Loop", desc: "From reality to action" },
   { icon: Shield, label: "Governance Built-in", desc: "Human-in-the-loop always" },
   { icon: Zap, label: "Instant Integrations", desc: "40+ connectors, 2 min setup" },
@@ -103,7 +103,7 @@ export function SignUpPage({ onSignUp, onGoToLogin, onSocialSignUp, onGoogleSign
           <div>
             <h2 className="text-3xl font-bold text-white leading-tight mb-2">
               Start building your<br />
-              <span className="text-[#F54476]">Intelligence Spine.</span>
+              <span className="text-[#F54476]">Unified Intelligence Layer.</span>
             </h2>
             <p className="text-white/50 text-sm leading-relaxed max-w-sm">
               Join 500+ B2B teams who replaced spreadsheet chaos with a single source of truth — powered by AI, governed by humans.

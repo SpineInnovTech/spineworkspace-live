@@ -123,7 +123,7 @@ export interface PageContent {
 
 export const PAGE_CONTENT: Record<string, PageContent> = {
 
-  /* ─── PLATFORM ────────────────────────────────────────────────��── */
+  /* ─── LEGEND (Glossary) ─────────────────────────────────────────── */
   legend: {
     hero: {
       badge: "Reference",
@@ -164,6 +164,7 @@ export const PAGE_CONTENT: Record<string, PageContent> = {
     },
   },
 
+  /* ─── PLATFORM ─────────────────────────────────────────────────── */
   "platform-overview": {
     hero: {
       badge: "Platform",

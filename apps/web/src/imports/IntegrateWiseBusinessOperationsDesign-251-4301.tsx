@@ -2637,7 +2637,7 @@ function Text78() {
 function Container75() {
   return (
     <div className="absolute h-[42px] left-0 top-0 w-[190.797px]" data-name="Container">
-      <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-[12.25px] not-italic text-[#314158] text-[12.25px] top-[12.75px] tracking-[-0.0179px]">Canonical Spine</p>
+      <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-[12.25px] not-italic text-[#314158] text-[12.25px] top-[12.75px] tracking-[-0.0179px]">Unified Intelligence Layer</p>
       <Text78 />
     </div>
   );

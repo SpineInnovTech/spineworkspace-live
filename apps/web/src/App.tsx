@@ -70,6 +70,7 @@ const HASH_TO_PAGE: Record<string, string> = {
   audience: "audience",
   pricing: "pricing",
   app: "app",
+  legend: "legend",
   // Architecture alias
   architecture: "technical",
 };

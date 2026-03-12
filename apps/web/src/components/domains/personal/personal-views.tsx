@@ -120,7 +120,7 @@ export function KnowledgeView() {
   const [activeSpace, setActiveSpace] = useState("all");
 
   const articles = [
-    { id: "k1", title: "Spine Architecture Overview", excerpt: "The 4-layer architecture: L0 (Onboarding) → L3 (Spine SSOT) → L2 (AI) → L1 (Workspace)", space: "engineering", tags: ["architecture", "spine"], updated: "1d ago", author: "Arun K." },
+    { id: "k1", title: "Unified Intelligence Layer Architecture Overview", excerpt: "The 4-layer architecture: L0 (Onboarding) → L3 (Unified Intelligence Layer / SSOT) → L2 (AI) → L1 (Workspace)", space: "engineering", tags: ["architecture", "uil"], updated: "1d ago", author: "Arun K." },
     { id: "k2", title: "Customer Health Score Model v3", excerpt: "Product Adoption (40%), Engagement (30%), Value Realization (30%). Updated weights based on Q4 analysis.", space: "cs", tags: ["health-score", "model"], updated: "3d ago", author: "Priya S." },
     { id: "k3", title: "Q1 OKR Framework", excerpt: "Revenue: $500K closed. Health: <5% churn. Expansion: 3 enterprise accounts. NPS: 75+.", space: "strategy", tags: ["okr", "q1"], updated: "1w ago", author: "Arun K." },
     { id: "k4", title: "Integration Playbook — Salesforce", excerpt: "Step-by-step guide for Salesforce connector setup, field mapping, and sync configuration.", space: "engineering", tags: ["integration", "salesforce"], updated: "2w ago", author: "Dev Team" },
