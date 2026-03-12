@@ -239,6 +239,8 @@ function WorkspaceApp({ authMethods }: WorkspaceAppProps = {}) {
       .callback(provider, code, state)
       .then(() => {
         console.log(`[App] OAuth callback success: ${provider}`);
+        // Trigger initial sync (creamy) so basic details are hydrated; auth on sync wired after final testing.
+        connector.triggerInitialSync(provider).catch((e) => console.warn(`[App] Initial sync trigger failed (${provider}):`, e));
         window.history.replaceState({}, "", "/app");
       })
       .catch((err) => {

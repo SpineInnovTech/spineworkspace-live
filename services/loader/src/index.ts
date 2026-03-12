@@ -356,7 +356,8 @@ async function handleSync(
     .limit(1);
 
   const row = rows?.[0];
-  if (!row || row.status !== 'active') {
+  const active = row?.status === 'active' || row?.status === 'connected';
+  if (!row || !active) {
     return new Response(
       JSON.stringify({ error: 'Connector not found or not active for this tenant', provider }),
       { status: 404, headers: { 'Content-Type': 'application/json' } },
