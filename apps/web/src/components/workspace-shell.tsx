@@ -43,16 +43,22 @@ export type DeepDiveDomain =
 
 // Module mapping for CTX
 const CTX_MODULES: Record<CTXEnum, L1Module[]> = {
-  CTX_CS: ["Home", "Accounts", "Contacts", "Meetings", "Docs", "Tasks", "Calendar", "Risks", "Expansion", "Analytics", "Workflows", "Projects"],
-  CTX_SALES: ["Home", "Pipeline", "Deals", "Accounts", "Contacts", "Forecasting", "Activities", "Quotes", "Meetings", "Tasks", "Calendar", "Docs", "Analytics"],
-  CTX_SUPPORT: ["Home", "Accounts", "Contacts", "Tasks", "Calendar", "Knowledge Space", "Analytics"],
-  CTX_PM: ["Home", "Projects", "Tasks", "Docs", "Meetings", "Calendar", "Knowledge Space", "Analytics", "Workflows"],
-  CTX_MARKETING: ["Home", "Campaigns", "Email Studio", "Social", "Attribution", "Forms", "Blog", "SEO", "Pages", "Media Library", "Theme", "Website", "Analytics", "Contacts", "Docs", "Calendar"],
-  CTX_BIZOPS: ["Home", "Projects", "Accounts", "Contacts", "Meetings", "Docs", "Tasks", "Calendar", "Notes", "Knowledge Space", "Team", "Pipeline", "Risks", "Expansion", "Analytics", "Workflows", "Deals", "Forecasting", "Campaigns", "Website", "RBAC", "Approvals", "Admin"],
-  CTX_TECH: ["Home", "Projects", "Tasks", "Docs", "Knowledge Space", "Analytics", "Workflows"],
-  CTX_HR: ["Home", "Team", "Tasks", "Docs", "Meetings", "Analytics"],
-  CTX_FINANCE: ["Home", "Accounts", "Docs", "Analytics"],
-  CTX_LEGAL: ["Home", "Docs", "Tasks", "Analytics"],
+  CTX_CS:           ["Home", "Accounts", "Contacts", "Meetings", "Docs", "Tasks", "Calendar", "Risks", "Expansion", "Analytics", "Workflows", "Projects"],
+  CTX_SALES:        ["Home", "Pipeline", "Deals", "Accounts", "Contacts", "Forecasting", "Activities", "Quotes", "Meetings", "Tasks", "Calendar", "Docs", "Analytics"],
+  CTX_SUPPORT:      ["Home", "Accounts", "Contacts", "Tasks", "Calendar", "Knowledge Space", "Analytics"],
+  CTX_PM:           ["Home", "Projects", "Tasks", "Docs", "Meetings", "Calendar", "Knowledge Space", "Analytics", "Workflows"],
+  CTX_MARKETING:    ["Home", "Campaigns", "Email Studio", "Social", "Attribution", "Forms", "Blog", "SEO", "Pages", "Media Library", "Theme", "Website", "Analytics", "Contacts", "Docs", "Calendar"],
+  CTX_BIZOPS:       ["Home", "Projects", "Accounts", "Contacts", "Meetings", "Docs", "Tasks", "Calendar", "Notes", "Knowledge Space", "Team", "Pipeline", "Risks", "Expansion", "Analytics", "Workflows", "Deals", "Forecasting", "Campaigns", "Website", "RBAC", "Approvals", "Admin"],
+  CTX_TECH:         ["Home", "Projects", "Tasks", "Docs", "Knowledge Space", "Analytics", "Workflows"],
+  CTX_HR:           ["Home", "Team", "Tasks", "Docs", "Meetings", "Analytics"],
+  CTX_FINANCE:      ["Home", "Accounts", "Docs", "Analytics", "Approvals"],
+  CTX_LEGAL:        ["Home", "Docs", "Tasks", "Analytics", "Approvals"],
+  // Additional CTX keys to satisfy exhaustive Record<CTXEnum, ...>
+  CTX_REVOPS:       ["Home", "Pipeline", "Deals", "Accounts", "Analytics", "Workflows"],
+  CTX_PRODUCT:      ["Home", "Projects", "Tasks", "Docs", "Analytics", "Knowledge Space"],
+  CTX_SUPPLY_CHAIN: ["Home", "Accounts", "Tasks", "Analytics"],
+  CTX_SERVICE_OPS:  ["Home", "Accounts", "Tasks", "Analytics", "Workflows"],
+  CTX_EXECUTIVE:    ["Home", "Analytics", "Accounts", "Docs"],
 };
 
 // Simulated intelligence alerts
@@ -193,9 +199,10 @@ export function WorkspaceShell({ children, initialCtx, onNavigateToOverview, onL
   useEffect(() => {
     const baseUrl = getApiBaseUrl();
     if (!baseUrl) return; // No backend — skip
+    if (!spine.tenantId || spine.tenantId === "anonymous") return; // No authenticated user yet
 
     const stream = createSignalStream({
-      tenantId: "default",
+      tenantId: spine.tenantId,
       userId: spine.userName || "anonymous",
       channels: ["signal.*", "analytics"],
     });
@@ -206,7 +213,8 @@ export function WorkspaceShell({ children, initialCtx, onNavigateToOverview, onL
 
     stream.connect();
     return () => stream.disconnect();
-  }, [spine.userName]);
+  }, [spine.tenantId, spine.userName]);
+
 
   const isBusinessUser = currentInitialCtx === "CTX_BIZOPS" || currentRole.toLowerCase().includes("business");
   const allowedContexts = isBusinessUser ? (Object.keys(CTX_MODULES) as CTXEnum[]) : [currentInitialCtx];
@@ -395,60 +403,62 @@ export function WorkspaceShell({ children, initialCtx, onNavigateToOverview, onL
         onDeepDive={handleDeepDive}
       />
 
-      {/* Dev Tool: Mock Profile Switcher */}
-      <div className="fixed bottom-4 right-4 z-50 flex flex-col items-end">
-        <AnimatePresence>
-          {showMockSwitcher && (
-            <motion.div
-              initial={{ opacity: 0, y: 10, scale: 0.95 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 10, scale: 0.95 }}
-              className="mb-2 w-64 bg-card border border-border rounded-xl shadow-2xl overflow-hidden text-sm"
-            >
-              <div className="p-3 border-b border-border bg-muted/50 font-semibold flex justify-between items-center">
-                Test Role Views
-                <button onClick={() => setShowMockSwitcher(false)} className="text-muted-foreground hover:text-foreground">
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-              <div className="p-2 space-y-1">
-                {MOCK_PROFILES.map((profile) => (
-                  <button
-                    key={profile.label}
-                    onClick={() => {
-                      setMockOverride({ role: profile.role, ctx: profile.ctx as CTXEnum });
-                      setShowMockSwitcher(false);
-                      setDeepDiveMode(null); // Reset deep dive when changing roles
-                    }}
-                    className={`w-full text-left px-3 py-2 rounded-md hover:bg-secondary transition-colors ${
-                      mockOverride?.role === profile.role ? "bg-primary/10 text-primary font-medium" : ""
-                    }`}
-                  >
-                    {profile.label}
+      {/* Dev Tool: Mock Profile Switcher — ONLY in dev mode */}
+      {import.meta.env.DEV && (
+        <div className="fixed bottom-4 right-4 z-50 flex flex-col items-end">
+          <AnimatePresence>
+            {showMockSwitcher && (
+              <motion.div
+                initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: 10, scale: 0.95 }}
+                className="mb-2 w-64 bg-card border border-border rounded-xl shadow-2xl overflow-hidden text-sm"
+              >
+                <div className="p-3 border-b border-border bg-muted/50 font-semibold flex justify-between items-center">
+                  Test Role Views
+                  <button onClick={() => setShowMockSwitcher(false)} className="text-muted-foreground hover:text-foreground">
+                    <X className="w-4 h-4" />
                   </button>
-                ))}
-                <div className="h-px bg-border my-1" />
-                <button
-                  onClick={() => {
-                    setMockOverride(null);
-                    setShowMockSwitcher(false);
-                    setDeepDiveMode(null);
-                  }}
-                  className="w-full text-left px-3 py-2 rounded-md hover:bg-secondary transition-colors text-muted-foreground"
-                >
-                  Reset to Actual User
-                </button>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-        <button
-          onClick={() => setShowMockSwitcher(!showMockSwitcher)}
-          className="px-3 py-1.5 bg-primary hover:bg-primary/90 text-primary-foreground rounded-full text-xs font-semibold shadow-lg transition-colors flex items-center gap-2"
-        >
-          <Zap className="w-3.5 h-3.5" /> Dev: Test Roles
-        </button>
-      </div>
+                </div>
+                <div className="p-2 space-y-1">
+                  {MOCK_PROFILES.map((profile) => (
+                    <button
+                      key={profile.label}
+                      onClick={() => {
+                        setMockOverride({ role: profile.role, ctx: profile.ctx as CTXEnum });
+                        setShowMockSwitcher(false);
+                        setDeepDiveMode(null);
+                      }}
+                      className={`w-full text-left px-3 py-2 rounded-md hover:bg-secondary transition-colors ${
+                        mockOverride?.role === profile.role ? "bg-primary/10 text-primary font-medium" : ""
+                      }`}
+                    >
+                      {profile.label}
+                    </button>
+                  ))}
+                  <div className="h-px bg-border my-1" />
+                  <button
+                    onClick={() => {
+                      setMockOverride(null);
+                      setShowMockSwitcher(false);
+                      setDeepDiveMode(null);
+                    }}
+                    className="w-full text-left px-3 py-2 rounded-md hover:bg-secondary transition-colors text-muted-foreground"
+                  >
+                    Reset to Actual User
+                  </button>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+          <button
+            onClick={() => setShowMockSwitcher(!showMockSwitcher)}
+            className="px-3 py-1.5 bg-primary hover:bg-primary/90 text-primary-foreground rounded-full text-xs font-semibold shadow-lg transition-colors flex items-center gap-2"
+          >
+            <Zap className="w-3.5 h-3.5" /> Dev: Test Roles
+          </button>
+        </div>
+      )}
     </div>
   );
 }

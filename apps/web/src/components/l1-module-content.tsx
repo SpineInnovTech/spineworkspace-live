@@ -4,13 +4,15 @@ import { type L1Module, type CTXEnum } from "./spine/types";
 import { Card, CardContent } from "./ui/card";
 import { Badge } from "./ui/badge";
 import { Progress } from "./ui/progress";
-import { Loader2, AlertCircle, Search, Plus, Filter } from "lucide-react";
+import { Loader2, AlertCircle, Search, Plus, Filter, ShieldAlert } from "lucide-react";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { ScrollArea } from "./ui/scroll-area";
 import { DocumentStorage } from "./document-storage/document-storage";
 import { useGoalsSafe } from "./goal-framework/goal-context";
 import { DashboardView } from "./dashboard-view";
+import { useAuthGuard } from "./auth/use-auth-guard";
+
 
 // ── Domain components (Business Ops) ──
 import { SalesPipeline } from "./sales/pipeline";
@@ -69,6 +71,16 @@ interface L1ModuleContentProps {
 
 export function L1ModuleContent({ module, activeCtx }: L1ModuleContentProps) {
   const goalsCtx = useGoalsSafe();
+  const { canAccessModule, isAuthenticated } = useAuthGuard(activeCtx);
+
+  // ── Authorization gate ──
+  if (!isAuthenticated) {
+    return <UnauthorizedView reason="Your session has expired. Please sign in again." />;
+  }
+  if (!canAccessModule(module)) {
+    return <UnauthorizedView reason={`You don't have permission to access "${module}" in your current workspace context.`} />;
+  }
+
   const domain = "unified";
   const table = useMemo(() => {
     switch (module) {
@@ -180,7 +192,7 @@ export function L1ModuleContent({ module, activeCtx }: L1ModuleContentProps) {
   const entityGoals = goalsCtx?.getEntityGoals(activeCtx, table || "accounts") || [];
 
   // Fallback card grid for remaining modules
-  return <CardGridView module={module} data={data} entityGoals={entityGoals} activeCtx={activeCtx} />;
+  return <CardGridView module={module} data={data ?? []} entityGoals={entityGoals} activeCtx={activeCtx} />;
 }
 
 // ─── Card Grid View ──────────────────────────────────────────────────────────
@@ -282,5 +294,24 @@ function CardGridView({ module, data, entityGoals, activeCtx }: { module: L1Modu
         )}
       </div>
     </ScrollArea>
+  );
+}
+
+// ─── Unauthorized View ────────────────────────────────────────────────────────
+
+function UnauthorizedView({ reason }: { reason: string }) {
+  return (
+    <div className="flex flex-col items-center justify-center h-full py-20 px-8 text-center space-y-4">
+      <div className="w-14 h-14 rounded-full bg-destructive/10 flex items-center justify-center">
+        <ShieldAlert className="w-7 h-7 text-destructive" />
+      </div>
+      <div>
+        <h2 className="text-lg font-bold text-foreground mb-1">Access Restricted</h2>
+        <p className="text-sm text-muted-foreground max-w-sm mx-auto">{reason}</p>
+      </div>
+      <p className="text-[11px] text-muted-foreground/60">
+        Contact your workspace admin if you believe this is a mistake.
+      </p>
+    </div>
   );
 }
