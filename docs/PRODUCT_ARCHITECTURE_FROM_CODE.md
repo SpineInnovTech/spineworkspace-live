@@ -43,6 +43,8 @@ This document is **derived from the codebase** — config files, gateway routes,
 
 **Audience (all industries):** The product extends to **Business users**, **Executives**, and **IT admins** across **all 11 industries**. **Business users** — department workers and team leads in any of the 12 departments; workspace and modules are scoped by department × industry. **Executives** — cross-cutting view (CTX_EXECUTIVE: Home, Analytics, Accounts, Docs); multi-workspace / business cockpit; governance and high-level metrics without department-specific wiring. **IT admins** — tenant config, RBAC, Admin, connector management, and governance; same spine and schema strictness across industries. No industry is excluded from any of these roles; onboarding and spine config are industry-aware for all.
 
+**Frontline leads / early adopters:** **Automotive** — automobile showroom owners (Sales, Operations, inventory/vehicle lifecycle; industry schema: Vehicle, VIN, warranty, parts). **Education / Edutech** — edutech companies (Sales, CS, Product, Support; industry schema: Student, Course, Enrolment, LMS outcomes). **IntegrateWise (dogfooding)** — Nirmal / IntegrateWise LLP runs the business on IntegrateWise (SaaS/Tech industry; 12 departments × cognitive OS; same spine, same product).
+
 **L0 in app (from code):** `App.tsx` routes: if user is authenticated and `onboarding_complete` → workspace; else → onboarding. `OnboardingFlow` component handles L0; `api-client` has `initializeWorkspace` for L0→L3 (tenant UIL/spine config persistence).
 
 **L0 = Onboarding — four stages (from agent/docs):** L0 is the entry flow for new tenants, orchestrated across Gateway, Connector, Pipeline, and Onboarding Accelerator. Not a separate service.
