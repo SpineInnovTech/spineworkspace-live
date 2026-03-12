@@ -75,13 +75,18 @@ function calculateConfidence(template: any, sources: FusedSources): number {
 
 /**
  * Create proposed actions (D1).
+ * When allowedEntityTypes is provided, proposals are created only if situation.entity_type is in the set (tenant config check).
  */
 export async function createProposedActions(
     db: D1Database,
     situation: Situation,
     sources: FusedSources,
-    evidenceRefIds: string[] = []
+    evidenceRefIds: string[] = [],
+    allowedEntityTypes?: Set<string> | null
 ): Promise<ProposedAction[]> {
+    if (allowedEntityTypes != null && allowedEntityTypes.size > 0 && !allowedEntityTypes.has(situation.entity_type)) {
+        return [];
+    }
     const proposals: ProposedAction[] = [];
     const templates = ACTION_TEMPLATES[situation.situation_key] || [];
 

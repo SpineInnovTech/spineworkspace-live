@@ -16,6 +16,10 @@ export interface Env extends AnalyticsEnv {
   ROOM?: DurableObjectNamespace;
   CONNECTION_META?: KVNamespace;
   RATE_LIMIT?: KVNamespace;
+  /** No-Hallucination Library base URL (e.g. https://integratewise.ai or app origin). */
+  LIBRARY_BASE_URL?: string;
+  /** Python Intelligence API base URL for on-demand analyze (e.g. https://ai.integratewise.online). */
+  PYTHON_INTELLIGENCE_URL?: string;
 }
 
 export default {
@@ -38,6 +42,16 @@ export default {
     // Tenant Spine config: resolve tenant_id → look up Spine schema + Depth Matrix (for all stages)
     if (url.pathname === '/api/v1/workspace/tenant-config' && request.method === 'GET') {
       return getTenantSpineConfig(env, tenantId);
+    }
+
+    // No-Hallucination Library: discovery URLs for AI grounding (llm.txt, context.json, .well-known/ai-context.json)
+    if (url.pathname === '/api/v1/workspace/ai-context' && request.method === 'GET') {
+      return getAIContextUrls(env);
+    }
+
+    // Python Intelligence: on-demand analyze (Spine-shaped payload → recommended_action, confidence, etc.)
+    if (url.pathname === '/api/v1/workspace/python/analyze' && request.method === 'POST') {
+      return proxyPythonAnalyze(env, request);
     }
 
     // Spine projection for a department
@@ -172,13 +186,12 @@ async function proxyHitlDo(request: Request, env: Env, suffix: string): Promise<
 
 export { HITLGate };
 
-/** Build set of entity types allowed for tenant's domains (Spine-only hardening). When no domains, returns null = allow all. */
-function getAllowedEntityTypesForTenant(tenantDomains: string[]): Set<string> | null {
+/** Build set of entity types allowed for tenant's domains (Spine-only hardening). When no domains, returns null = allow all. Uses getSpineConfig when industry is set. */
+function getAllowedEntityTypesForTenant(tenantDomains: string[], industry?: string | null): Set<string> | null {
   if (!tenantDomains?.length) return null;
   const allowed = new Set<string>();
   for (const d of tenantDomains) {
-    const key = TENANT_DOMAIN_TO_READINESS_KEY[d] || d;
-    const config = (DOMAIN_SPINE_CONFIG as Record<string, { entity_types?: string[] }>)[key];
+    const config = industry ? getSpineConfig(industry, d) : (DOMAIN_SPINE_CONFIG as Record<string, { entity_types?: string[] }>)[TENANT_DOMAIN_TO_READINESS_KEY[d] || d];
     if (config?.entity_types) for (const et of config.entity_types) allowed.add(et);
   }
   return allowed.size > 0 ? allowed : null;
@@ -190,7 +203,7 @@ async function getDashboard(env: Env, tenantId: string, domain = ''): Promise<Re
     const tenantConfig = await getTenantSpineConfigJson(env, tenantId);
     const tenantDomains = tenantConfig.domains?.length ? tenantConfig.domains : [];
     const effectiveDomain = domain || (tenantDomains.length > 0 ? tenantDomains[0] : '');
-    const allowedEntityTypes = getAllowedEntityTypesForTenant(tenantDomains);
+    const allowedEntityTypes = getAllowedEntityTypesForTenant(tenantDomains, tenantConfig.industry);
     const qs = effectiveDomain ? `?domain=${effectiveDomain}&limit=50` : '?limit=50';
     const entitiesRes = await env.SPINE.fetch(new Request(
       `https://spine/api/entities${qs}`,
@@ -731,6 +744,80 @@ const DOMAIN_SPINE_CONFIG: Record<string, { entity_types: string[]; priority_fie
   },
 };
 
+// ─── Balanced 5 departments × spine for every industry & department ───────────
+/** Five departments with full Spine coverage for every industry (12 departments total; these 5 are first-class). */
+const BALANCED_5_DEPARTMENTS = ['SALES', 'REVOPS', 'CUSTOMER_SUCCESS', 'FINANCE', 'PRODUCT'] as const;
+
+/** Map tenant department IDs (12) to DOMAIN_SPINE_CONFIG keys. */
+const DEPARTMENT_TO_CONFIG_KEY: Record<string, string> = {
+  SALES: 'SALES',
+  MARKETING: 'MARKETING',
+  REVOPS: 'REVOPS',
+  CUSTOMER_SUCCESS: 'CUSTOMER_SUCCESS',
+  SUPPORT: 'SERVICE',
+  ENGINEERING: 'PRODUCT_ENGINEERING',
+  PRODUCT: 'PRODUCT_ENGINEERING',
+  FINANCE: 'FINANCE',
+  LEGAL: 'BIZOPS',
+  HR: 'BIZOPS',
+  SUPPLY_CHAIN: 'PROCUREMENT',
+  SERVICE_OPS: 'SERVICE',
+  // Legacy/alias
+  CSM: 'CUSTOMER_SUCCESS',
+  PROJECTS: 'BIZOPS',
+};
+
+/** Industry base: extra entity types and optional field overrides per vertical (Spine = f(industry, department)). */
+const INDUSTRY_SPINE_BASE: Record<string, { entity_types_extra?: string[]; priority_fields_override?: Record<string, string[]> }> = {
+  SAAS_TECH: {},
+  PROFESSIONAL_SERVICES: { entity_types_extra: ['contract', 'project', 'timesheet'] },
+  HEALTHCARE: {
+    entity_types_extra: ['contract', 'compliance_item', 'patient_encounter'],
+    priority_fields_override: {
+      account: ['hipaa_status', 'compliance_score', 'contract_value'],
+      contract: ['value', 'start_date', 'end_date', 'hipaa_baa', 'renewal_date'],
+    },
+  },
+  EDUCATION: { entity_types_extra: ['student', 'course', 'enrollment'] },
+  MANUFACTURING: { entity_types_extra: ['work_order', 'supplier', 'inventory_snapshot'] },
+  AUTOMOTIVE: { entity_types_extra: ['vehicle', 'part', 'warranty'] },
+  RETAIL_COMMERCE: { entity_types_extra: ['order', 'inventory', 'sku'] },
+  FINANCIAL_SERVICES: {
+    entity_types_extra: ['compliance_item', 'risk_assessment'],
+    priority_fields_override: { account: ['kyc_status', 'risk_tier', 'regulatory_region'] },
+  },
+  LOGISTICS: { entity_types_extra: ['shipment', 'carrier', 'warehouse'] },
+  MEDIA: { entity_types_extra: ['content_asset', 'license', 'royalty'] },
+  PUBLIC_SECTOR: {
+    entity_types_extra: ['compliance_item', 'contract', 'grant'],
+    priority_fields_override: { account: ['contract_value', 'procurement_stage', 'compliance_status'] },
+  },
+};
+
+type SpineConfigShape = { entity_types: string[]; priority_fields: Record<string, string[]> };
+
+/** Composable Spine config for every (industry, department). Industry = resource type; department = trait. */
+function getSpineConfig(industry: string | null | undefined, department: string): SpineConfigShape {
+  const configKey = DEPARTMENT_TO_CONFIG_KEY[department] || department;
+  const base = (DOMAIN_SPINE_CONFIG as Record<string, SpineConfigShape>)[configKey] || DOMAIN_SPINE_CONFIG.BIZOPS;
+  const industryProfile = industry ? INDUSTRY_SPINE_BASE[industry] : undefined;
+  if (!industryProfile) return base;
+
+  const entity_types = [...base.entity_types];
+  if (industryProfile.entity_types_extra?.length) {
+    for (const e of industryProfile.entity_types_extra) {
+      if (!entity_types.includes(e)) entity_types.push(e);
+    }
+  }
+  const priority_fields = { ...base.priority_fields };
+  if (industryProfile.priority_fields_override) {
+    for (const [entityType, fields] of Object.entries(industryProfile.priority_fields_override)) {
+      priority_fields[entityType] = [...(priority_fields[entityType] || []), ...fields];
+    }
+  }
+  return { entity_types, priority_fields };
+}
+
 async function initializeAdaptiveSpine(env: Env, tenantId: string, request: Request): Promise<Response> {
   let body: any;
   try {
@@ -741,7 +828,8 @@ async function initializeAdaptiveSpine(env: Env, tenantId: string, request: Requ
 
   const domain = body.domain || 'BIZOPS';
   const connectors = body.connectors || {};
-  const config = DOMAIN_SPINE_CONFIG[domain] || DOMAIN_SPINE_CONFIG.BIZOPS;
+  const industry = body.industry ?? (tenantId ? (await getTenantSpineConfigJson(env, tenantId)).industry : null);
+  const config = getSpineConfig(industry, domain);
 
   try {
     const { createClient } = await import('@supabase/supabase-js');
@@ -945,6 +1033,52 @@ async function getTenantSpineConfig(env: Env, tenantId: string): Promise<Respons
   }), { headers: { 'Content-Type': 'application/json' } });
 }
 
+const DEFAULT_LIBRARY_BASE = 'https://integratewise.ai';
+
+/** No-Hallucination Library: return discovery and grounding file URLs for AI context. */
+function getAIContextUrls(env: Env): Response {
+  const base = (env.LIBRARY_BASE_URL || DEFAULT_LIBRARY_BASE).replace(/\/$/, '');
+  const body = {
+    discovery_url: `${base}/.well-known/ai-context.json`,
+    human_readable_url: `${base}/llm.txt`,
+    structured_context_url: `${base}/context.json`,
+    library_base: base,
+  };
+  return new Response(JSON.stringify(body), { headers: { 'Content-Type': 'application/json' } });
+}
+
+/** Python Intelligence: proxy POST to PYTHON_INTELLIGENCE_URL/analyze (Spine-shaped payload). */
+async function proxyPythonAnalyze(env: Env, request: Request): Promise<Response> {
+  const pythonUrl = env.PYTHON_INTELLIGENCE_URL;
+  if (!pythonUrl) {
+    return new Response(JSON.stringify({
+      error: 'Python Intelligence not configured',
+      message: 'Set PYTHON_INTELLIGENCE_URL in BFF environment',
+    }), { status: 503, headers: { 'Content-Type': 'application/json' } });
+  }
+  try {
+    const body = await request.text();
+    const res = await fetch(`${pythonUrl.replace(/\/$/, '')}/analyze`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-correlation-id': request.headers.get('x-correlation-id') || '',
+      },
+      body,
+    });
+    const text = await res.text();
+    return new Response(text, {
+      status: res.status,
+      headers: { 'Content-Type': res.headers.get('Content-Type') || 'application/json' },
+    });
+  } catch (err: any) {
+    return new Response(JSON.stringify({ error: 'Python Intelligence unavailable', message: err.message }), {
+      status: 502,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
+}
+
 /** Map onboarding activeCtx to departments for tenant_spine_config.
  * If caller passes explicit departments[], use those instead. */
 function activeCtxToDepartments(activeCtx: string): string[] {
@@ -1101,8 +1235,9 @@ async function getProjection(env: Env, tenantId: string, dept: string): Promise<
   }
 }
 
-/** Map tenant_spine_config domain names to DOMAIN_SPINE_CONFIG keys (Phase 2 hardening). */
+/** Map tenant_spine_config domain names to DOMAIN_SPINE_CONFIG keys. Use DEPARTMENT_TO_CONFIG_KEY for full 12-dept map. */
 const TENANT_DOMAIN_TO_READINESS_KEY: Record<string, string> = {
+  ...DEPARTMENT_TO_CONFIG_KEY,
   CSM: 'CUSTOMER_SUCCESS',
   ENGINEERING: 'PRODUCT_ENGINEERING',
   SUPPORT: 'SERVICE',
@@ -1114,9 +1249,10 @@ async function getReadiness(env: Env, tenantId: string): Promise<Response> {
   const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
 
   try {
-    // Phase 2 hardening: scope readiness to tenant's Spine domains only
+    // Phase 2 hardening: scope readiness to tenant's Spine domains only; spine per (industry, department)
     const tenantConfig = await getTenantSpineConfigJson(env, tenantId);
     const tenantDomains = tenantConfig.domains ?? [];
+    const industry = tenantConfig.industry ?? null;
     const allowedKeys = new Set<string>(
       tenantDomains.length > 0
         ? tenantDomains.map((d) => TENANT_DOMAIN_TO_READINESS_KEY[d] || d)
@@ -1143,8 +1279,9 @@ async function getReadiness(env: Env, tenantId: string): Promise<Response> {
     }
 
     const domainReadiness: Record<string, any> = {};
-    for (const [domain, config] of Object.entries(DOMAIN_SPINE_CONFIG)) {
+    for (const [domain, baseConfig] of Object.entries(DOMAIN_SPINE_CONFIG)) {
       if (!allowedKeys.has(domain)) continue;
+      const config = industry ? getSpineConfig(industry, domain) : baseConfig;
       let totalExpected = 0;
       let totalObserved = 0;
       const buckets: any[] = [];

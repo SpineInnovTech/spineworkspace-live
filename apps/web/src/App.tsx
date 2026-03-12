@@ -292,6 +292,37 @@ function WorkspaceApp({ authMethods }: WorkspaceAppProps = {}) {
     [isRealAuth, authMethods],
   );
 
+  const handleOnboardingStepComplete = useCallback(
+    (stepIndex: number, partial: Partial<{
+      userName: string; userType: string; industry: string; departments: string[];
+      activeCtx: CTXEnum; companySize: string; connectedApps: string[];
+      desiredOutcome: string; workspaceName: string;
+    }>) => {
+      if (!getApiBaseUrl()) return;
+      // Progressive hydration: seed spine config after industry (step 1) and departments (step 2)
+      if (stepIndex === 1 && partial.industry) {
+        workspace.initialize({
+          userName: partial.userName || "User",
+          connectedApps: [],
+          industry: partial.industry,
+          userType: partial.userType || "work",
+          activeCtx: partial.activeCtx || "CTX_BIZOPS",
+          departments: partial.departments ?? [],
+        }).catch(() => {});
+      } else if (stepIndex === 2 && partial.industry && partial.departments?.length) {
+        workspace.initialize({
+          userName: partial.userName || "User",
+          connectedApps: [],
+          industry: partial.industry,
+          userType: partial.userType || "work",
+          activeCtx: partial.activeCtx || "CTX_BIZOPS",
+          departments: partial.departments,
+        }).catch(() => {});
+      }
+    },
+    [],
+  );
+
   const handleOnboardingComplete = useCallback(
     async (data: {
       userName: string;
@@ -347,7 +378,7 @@ function WorkspaceApp({ authMethods }: WorkspaceAppProps = {}) {
             acc[app] = true;
             return acc;
           }, {});
-          await workspace.initializeSpine({ domain, connectors }).catch(() => {});
+          await workspace.initializeSpine({ domain, connectors, industry: finalData.industry }).catch(() => {});
         } catch (err) {
           console.warn("[App] L0→L3 workspace.initialize:", err);
         }
@@ -395,7 +426,7 @@ function WorkspaceApp({ authMethods }: WorkspaceAppProps = {}) {
 
   if (authState === "onboarding") {
     return (
-      <OnboardingFlow onComplete={handleOnboardingComplete} />
+      <OnboardingFlow onComplete={handleOnboardingComplete} onStepComplete={handleOnboardingStepComplete} />
     );
   }
 

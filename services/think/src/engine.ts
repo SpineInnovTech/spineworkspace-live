@@ -42,11 +42,16 @@ export interface ProcessEventOptions {
     correlationId?: string;
 }
 
+/** Optional: (tenantId) => allowed entity types from tenant_spine_config. When provided, proposals are only created for allowed entity types. */
+export type GetAllowedEntityTypesFn = (tenantId: string) => Promise<Set<string> | null>;
+
 export class SignalEngine {
     private db: D1Database;
+    private getAllowedEntityTypes?: GetAllowedEntityTypesFn;
 
-    constructor(db: D1Database) {
+    constructor(db: D1Database, getAllowedEntityTypes?: GetAllowedEntityTypesFn) {
         this.db = db;
+        this.getAllowedEntityTypes = getAllowedEntityTypes;
     }
 
     /**
@@ -126,7 +131,8 @@ export class SignalEngine {
                     event.entity_type,
                     event.entity_id,
                     signalResult,
-                    correlationId
+                    correlationId,
+                    this.getAllowedEntityTypes
                 );
 
                 if (escalationResult) {
@@ -153,13 +159,15 @@ export class SignalEngine {
 
     /**
      * Check if a new signal triggers a Situation Escalation.
+     * When getAllowedEntityTypes is provided, proposed actions are only created if entity_type is in the tenant's allowed set.
      */
     private async checkEscalation(
         tenant_id: string,
         entity_type: string,
         entity_id: string,
         newSignal: any,
-        correlationId: string
+        correlationId: string,
+        getAllowedEntityTypes?: GetAllowedEntityTypesFn
     ): Promise<{ situation: any; actions: ProposedAction[]; narrative: Narrative; sources: FusedSources } | null> {
 
         // Find rules that require this signal
@@ -246,11 +254,12 @@ export class SignalEngine {
                         sources
                     );
 
+                    const allowedEntityTypes = getAllowedEntityTypes ? await getAllowedEntityTypes(tenant_id) : undefined;
                     const actions = await createProposedActions(this.db, {
                         id: situation.id as string,
                         situation_key: (rule as any).situation_key,
                         entity_type, entity_id, tenant_id
-                    }, sources, evidenceRefIds);
+                    }, sources, evidenceRefIds, allowedEntityTypes ?? undefined);
 
                     await this.db.prepare(`
                         UPDATE situations 

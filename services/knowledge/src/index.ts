@@ -11,7 +11,7 @@ import { Hono } from 'hono';
 import { neon } from '@neondatabase/serverless';
 import { z } from 'zod';
 import { cors } from 'hono/cors';
-import { enforceTenantLimits } from '@integratewise/connector-utils';
+import { enforceTenantLimits, getTenantAllowedEntityTypes } from '@integratewise/connector-utils';
 
 // Import knowledge modules
 import { chunkDocument, chunkSession } from './chunking';
@@ -29,6 +29,9 @@ type Bindings = {
     OPENAI_API_KEY?: string;       // Fallback: Direct OpenAI API
     ENVIRONMENT: string;
     AI?: any;  // Cloudflare Workers AI for triage bot (session/memory triage)
+    // Optional: tenant Spine config for context ingestion scoping (HARDENING_AND_WIRING.md §7)
+    SUPABASE_URL?: string;
+    SUPABASE_SERVICE_ROLE_KEY?: string;
 };
 
 type KnowledgeBindings = Bindings & {
@@ -304,23 +307,32 @@ app.post('/knowledge/ingest', async (c) => {
             return errorResponse(c, correlationId, 'VALIDATION_ERROR', 'Invalid ingest parameters', 400, parsed.error.flatten());
         }
         
-        const { tenant_id, content, source_type, source_name, entity_type, entity_id, file_id, file_type } = parsed.data;
-        
+        let { tenant_id, content, source_type, source_name, entity_type, entity_id, file_id, file_type } = parsed.data;
+
+        // Context ingestion tenant scoping: only link to entities allowed for tenant (HARDENING_AND_WIRING.md §7)
+        if (entity_type && entity_id && c.env.SUPABASE_URL && c.env.SUPABASE_SERVICE_ROLE_KEY) {
+            const allowed = await getTenantAllowedEntityTypes(c.env.SUPABASE_URL, c.env.SUPABASE_SERVICE_ROLE_KEY, tenant_id);
+            if (allowed != null && !allowed.has(entity_type)) {
+                entity_type = undefined;
+                entity_id = undefined;
+            }
+        }
+
         logWithContext(correlationId, 'info', 'Ingest request', {
             source_type,
             content_length: content.length,
             file_type,
         });
-        
+
         // Check tenant limits
         const limitCheck = await enforceTenantLimits(c.env.DATABASE_URL, tenant_id, 'docs_ingested');
         if (!limitCheck.allowed) {
             return errorResponse(c, correlationId, 'LIMIT_EXCEEDED', limitCheck.reason || 'Document limit exceeded', 429);
         }
-        
+
         // Process and store document
         const embedder = getEmbedder(c.env);
-        
+
         const result = await processAndStoreDocument(c.env.DATABASE_URL, content, {
             tenantId: tenant_id,
             sourceType: source_type,
@@ -369,18 +381,27 @@ app.post('/knowledge/embed/session', async (c) => {
             return errorResponse(c, correlationId, 'VALIDATION_ERROR', 'Invalid session parameters', 400, parsed.error.flatten());
         }
         
-        const { session_id, tenant_id, summary, tool_calls, memories, entity_type, entity_id } = parsed.data;
-        
+        let { session_id, tenant_id, summary, tool_calls, memories, entity_type, entity_id } = parsed.data;
+
+        // Context ingestion tenant scoping: only link to entities allowed for tenant (HARDENING_AND_WIRING.md §7)
+        if (entity_type && entity_id && c.env.SUPABASE_URL && c.env.SUPABASE_SERVICE_ROLE_KEY) {
+            const allowed = await getTenantAllowedEntityTypes(c.env.SUPABASE_URL, c.env.SUPABASE_SERVICE_ROLE_KEY, tenant_id);
+            if (allowed != null && !allowed.has(entity_type)) {
+                entity_type = undefined;
+                entity_id = undefined;
+            }
+        }
+
         logWithContext(correlationId, 'info', 'Session embed request', {
             session_id,
             summary_length: summary.length,
         });
-        
+
         const embedder = getEmbedder(c.env);
-        
+
         // Chunk the session
         const chunkResult = await chunkSession(summary, tool_calls, memories);
-        
+
         // Store chunks
         const chunkIds = await storeChunks(c.env.DATABASE_URL, chunkResult.chunks, {
             tenantId: tenant_id,
@@ -1169,7 +1190,7 @@ export const queue = {
     const correlationId = crypto.randomUUID();
 
     for (const message of batch.messages) {
-      const {
+      let {
         tenant_id,
         entity_type,
         source_type,
@@ -1188,6 +1209,14 @@ export const queue = {
       const trace_id = msg_correlation_id || correlationId;
 
       try {
+        // Context ingestion tenant scoping: only link to entities allowed for tenant (HARDENING_AND_WIRING.md §7)
+        if (entity_type && entity_id && env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY) {
+          const allowed = await getTenantAllowedEntityTypes(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, tenant_id);
+          if (allowed != null && !allowed.has(entity_type)) {
+            entity_type = undefined;
+            entity_id = undefined;
+          }
+        }
         console.log(`[Knowledge Queue] Ingesting content for tenant ${tenant_id} (${source_type}) - Correlation: ${trace_id}`);
 
         const embedder = getEmbedder(env);

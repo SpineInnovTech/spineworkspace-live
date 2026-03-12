@@ -17,30 +17,19 @@ This is the **IntegrateWise OS** unified monorepo — the world's first Universa
 
 ## Codebase Structure
 
+**Full layout and “where to put new code”:** see **`docs/REPO_STRUCTURE.md`** (single source of truth for repo organization).
+
 ```
 integratewise/
 ├── apps/
-│   ├── web/                 # Vite + React 18 SPA (THE frontend)
+│   ├── web/                 # Vite + React 18 SPA (THE frontend — landing + workspace)
 │   ├── dev-portal/          # Ops Portal (optional) — internal ops dashboard; MCP/Python code; see docs/DEV_PORTAL_AND_GLOWING_PANCAKE.md
-│   │   ├── src/
-│   │   │   ├── components/  # UI components
-│   │   │   │   ├── auth/          # Supabase PKCE auth (Google SSO, GitHub SSO)
-│   │   │   │   ├── domains/       # Domain shells (CS, Sales, RevOps, Marketing, etc.)
-│   │   │   │   ├── workspace/     # Workspace shell + L1 modules
-│   │   │   │   ├── hydration/     # Hydration Fabric (5 providers)
-│   │   │   │   ├── onboarding/    # L0 onboarding flow
-│   │   │   │   ├── spine/         # Spine SSOT client
-│   │   │   │   ├── goal-framework/# Goal/Metric/Outcome objects
-│   │   │   │   └── ui/            # Radix UI component library
-│   │   │   ├── lib/
-│   │   │   │   ├── api-client.ts  # Unified v3.5 API client (all routes)
-│   │   │   │   └── stream-client.ts # WebSocket/SSE real-time client
-│   │   │   └── AppShell.tsx       # Root: AuthProvider → SpineProvider → WorkspaceApp
-│   │   └── .env.example
-│   ├── marketing/           # Landing page (Vite + React 18 + Tailwind v4)
+│   │   ├── src/             # Next.js app (components, auth, domains, workspace, etc.)
+│   │   ├── python-intelligence/  # Python Intelligence API (ChurnShield, SuccessPilot, etc.)
+│   │   └── mcp-server/      # MCP tool definitions
 │   ├── desktop/             # Placeholder
 │   └── mobile/              # Placeholder
-├── services/                # 25 Cloudflare Workers (consolidating to 6 → 3)
+├── services/                # Cloudflare Workers (gateway + consolidated downstream)
 │   ├── gateway/             # Service ① — API Gateway (routes ALL requests)
 │   ├── mcp-connector/       # Service ② — Connector Service
 │   ├── spine-v2/            # Service ③ — Pipeline (Supabase PostgreSQL)

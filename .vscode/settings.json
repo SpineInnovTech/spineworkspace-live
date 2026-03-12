@@ -8,5 +8,12 @@
         "**/Thumbs.db": true,
         ".mule": true
     },
-    "editor.formatOnSave": true
+    "editor.formatOnSave": true,
+    "files.autoSave": "afterDelay",
+    "editor.experimental.asyncTokenizationVerification": true,
+    "editor.experimental.preferTreeSitter.ini": true,
+    "editor.experimental.preferTreeSitter.regex": true,
+    "editor.experimental.treeSitterTelemetry": true,
+    "editor.experimentalGpuAcceleration": "on",
+    "editor.foldingImportsByDefault": true
 }

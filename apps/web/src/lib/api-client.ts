@@ -211,7 +211,7 @@ export const workspace = {
   }) =>
     apiFetch("/api/v1/workspace/initialize", { method: "POST", body: params }, "WorkspaceInit"),
   /** L3 Adaptive Spine: Seed domain-specific schema observations and expected fields for completeness. Call after initialize. */
-  initializeSpine: (params: { domain?: string; connectors?: Record<string, boolean> }) =>
+  initializeSpine: (params: { domain?: string; connectors?: Record<string, boolean>; industry?: string }) =>
     apiFetch("/api/v1/workspace/initialize-spine", { method: "POST", body: params }, "WorkspaceInitSpine"),
   /** Resolve tenant_id → tenant's Spine schema + Depth Matrix. All stages use this to drive behavior. */
   getTenantConfig: () =>
@@ -235,6 +235,35 @@ export const workspace = {
     return apiFetch(`/api/v1/workspace/view/${viewId}${qs}`, {}, `View(${viewId})`);
   },
   navigation: () => apiFetch("/api/v1/workspace/navigation", {}, "Navigation"),
+
+  /** No-Hallucination Library: discovery and grounding file URLs for AI context. */
+  getAIContextUrls: () =>
+    apiFetch<{
+      discovery_url: string;
+      human_readable_url: string;
+      structured_context_url: string;
+      library_base: string;
+    }>("/api/v1/workspace/ai-context", {}, "AIContextUrls"),
+
+  /** Python Intelligence: on-demand analyze (Spine-shaped payload). Returns recommended_action, confidence, reasoning, requires_approval, auto_execute. */
+  pythonAnalyze: (payload: {
+    signal_id: string;
+    spine_id: string;
+    workspace_id: string;
+    domain_schema: string;
+    hydration_bucket: string;
+    entity_snapshot: Record<string, unknown>;
+    recent_context?: unknown[];
+    recent_knowledge?: unknown[];
+  }) =>
+    apiFetch<{
+      signal_id: string;
+      recommended_action: string;
+      confidence: number;
+      reasoning: string[];
+      requires_approval: boolean;
+      auto_execute: boolean;
+    }>("/api/v1/workspace/python/analyze", { method: "POST", body: payload }, "PythonAnalyze"),
 };
 
 export const pipeline = {
@@ -254,6 +283,8 @@ export const pipeline = {
 export const connector = {
   list: () => apiFetch("/api/v1/connector/list", {}, "Connectors"),
   listOAuth: () => apiFetch("/api/v1/connectors/list", {}, "ConnectorsList"),
+  /** Available connector catalog for discovery (id, name, domain, category, authType). */
+  catalog: () => apiFetch<{ connectors: Array<{ id: string; name: string; domain: string; category: string; authType: string }> }>("/api/v1/connectors/catalog", {}, "ConnectorsCatalog"),
   authorize: (provider: string) =>
     apiFetch<{ authUrl: string; state: string; provider: string }>(
       `/api/v1/connectors/${provider}/authorize?origin=${encodeURIComponent(window.location.origin)}`,
@@ -329,6 +360,26 @@ export const cognitive = {
   policies: () => apiFetch("/api/v1/cognitive/govern/policies", {}, "Policies"),
   contextToTruth: (params: { sessionId: string; entities: Array<{ type: string; data: Record<string, any> }>; confidence: number }) =>
     apiFetch("/api/v1/cognitive/context-to-truth", { method: "POST", body: params }, "ContextToTruth"),
+
+  /** Twin: proactive suggestions + persona (Spine + Context). */
+  twinProactive: () => apiFetch<{ tenant_id: string; persona?: { industry: string | null; departments: string[]; user_type: string | null; company_size: string | null }; suggestions: any[]; generated_at: string }>("/api/v1/cognitive/twin/proactive", {}, "TwinProactive"),
+  twinMemories: (params?: { entity_id?: string; goal_id?: string; limit?: number }) => {
+    const qs = params ? "?" + new URLSearchParams(params as any).toString() : "";
+    return apiFetch(`/api/v1/cognitive/twin/memories${qs}`, {}, "TwinMemories");
+  },
+  /** Twin act inside THINK: draft_only returns suggested steps; else GOVERN + ACT. */
+  twinAct: (params: { action_key: string; entity_type?: string; entity_id?: string; parameters?: Record<string, any>; draft_only?: boolean }) =>
+    apiFetch("/api/v1/cognitive/twin/act", { method: "POST", body: params }, "TwinAct"),
+
+  /** Insights: general list. */
+  insights: (params?: { limit?: number; insight_type?: string }) => {
+    const qs = params ? "?" + new URLSearchParams(params as any).toString() : "";
+    return apiFetch(`/api/v1/cognitive/insights${qs}`, {}, "Insights");
+  },
+  /** Daily insights by user persona (department, industry). */
+  insightsDaily: () => apiFetch<{ tenant_id: string; persona: any; daily_insights: any[]; generated_at: string }>("/api/v1/cognitive/insights/daily", {}, "InsightsDaily"),
+  /** Workflow ideas by user persona (department × industry). */
+  insightsWorkflowIdeas: () => apiFetch<{ tenant_id: string; persona: any; workflow_ideas: any[]; generated_at: string }>("/api/v1/cognitive/insights/workflow-ideas", {}, "InsightsWorkflowIdeas"),
 };
 
 export const intelligence = {

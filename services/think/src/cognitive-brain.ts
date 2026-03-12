@@ -80,6 +80,34 @@ async function supabaseQuery(
     }
 }
 
+/** Persona from tenant_spine_config for THINK: workflow ideas and daily insights by department/industry. */
+export interface TenantPersona {
+    industry: string | null;
+    departments: string[];
+    user_type: string | null;
+    company_size: string | null;
+}
+
+async function getTenantPersona(
+    url: string,
+    key: string,
+    tenantId: string
+): Promise<TenantPersona> {
+    const rows = await supabaseQuery(
+        url,
+        key,
+        'tenant_spine_config',
+        `tenant_id=eq.${encodeURIComponent(tenantId)}&select=industry,domains,user_type,company_size&limit=1`
+    );
+    const row = rows?.[0];
+    return {
+        industry: row?.industry ?? null,
+        departments: Array.isArray(row?.domains) ? row.domains : [],
+        user_type: row?.user_type ?? null,
+        company_size: row?.company_size ?? null,
+    };
+}
+
 const app = new Hono<{ Bindings: Bindings }>();
 
 app.use('*', cors());
@@ -222,8 +250,13 @@ app.post('/v1/brainstorm', async (c) => {
                         message: 'Analyzing with Claude AI context...',
                     });
 
-                    // Build system prompt with organizational context
+                    // No-Hallucination Library: base URL for AI grounding (env or default)
+                    const libraryBase = (c.env as any).LIBRARY_BASE_URL || 'https://integratewise.ai';
+
+                    // Build system prompt with organizational context and Library grounding
                     const systemPrompt = `You are the IntegrateWise Intelligence Engine — a cognitive assistant embedded in a B2B SaaS operating system. You help users make data-driven decisions by analyzing their organizational context, signals, and patterns.
+
+No-Hallucination rule: For any claim about IntegrateWise product, architecture, or process, use only the canonical source: ${libraryBase}/llm.txt (human-readable) and ${libraryBase}/context.json (structured). Do not describe IntegrateWise from memory alone; cite or rely on these grounding files.
 
 Your Role:
 - Provide actionable, specific insights grounded in actual organizational data
@@ -730,8 +763,7 @@ app.get('/v1/twin/proactive', async (c) => {
     if (!tenantId) return c.json({ error: 'x-tenant-id required' }, 400);
 
     try {
-        // Get recent decisions + active drifts from Supabase (truth database)
-        const [recentDecisions, activeDrifts] = await Promise.all([
+        const [recentDecisions, activeDrifts, persona] = await Promise.all([
             supabaseQuery(
                 c.env.SUPABASE_URL,
                 c.env.SUPABASE_SERVICE_KEY,
@@ -744,10 +776,12 @@ app.get('/v1/twin/proactive', async (c) => {
                 'drift_events',
                 `tenant_id=eq.${tenantId}&response_status=eq.pending&order=detected_at.desc&limit=5`
             ),
+            getTenantPersona(c.env.SUPABASE_URL, c.env.SUPABASE_SERVICE_KEY, tenantId),
         ]);
 
         return c.json({
             tenant_id: tenantId,
+            persona,
             suggestions: [
                 ...(activeDrifts || []).map((d: any) => ({
                     type: 'drift_alert',
@@ -828,6 +862,200 @@ app.get('/v1/insights', async (c) => {
         });
     } catch (err: any) {
         return c.json({ error: (err as Error).message }, 500);
+    }
+});
+
+// ----------------------------------------------------------------------------
+// Daily insights by user persona (department, industry, role)
+// ----------------------------------------------------------------------------
+app.get('/v1/insights/daily', async (c) => {
+    const tenantId = c.req.header('x-tenant-id');
+    if (!tenantId) return c.json({ error: 'x-tenant-id required' }, 400);
+
+    try {
+        const [persona, insights] = await Promise.all([
+            getTenantPersona(c.env.SUPABASE_URL, c.env.SUPABASE_SERVICE_KEY, tenantId),
+            supabaseQuery(
+                c.env.SUPABASE_URL,
+                c.env.SUPABASE_SERVICE_KEY,
+                'brainstorm_insights',
+                `tenant_id=eq.${tenantId}&order=created_at.desc&limit=20`
+            ),
+        ]);
+
+        const daily = (insights || []).slice(0, 10).map((i: any) => ({
+            id: i.id,
+            insight_type: i.insight_type || 'general',
+            title: i.title || i.summary?.slice(0, 80) || 'Insight',
+            summary: i.summary,
+            entity_type: i.entity_type,
+            entity_id: i.entity_id,
+            created_at: i.created_at,
+        }));
+
+        return c.json({
+            tenant_id: tenantId,
+            persona,
+            daily_insights: daily,
+            generated_at: new Date().toISOString(),
+        });
+    } catch (err: any) {
+        return c.json({ error: (err as Error).message }, 500);
+    }
+});
+
+// ----------------------------------------------------------------------------
+// Workflow ideas by user persona (department × industry)
+// ----------------------------------------------------------------------------
+const WORKFLOW_IDEAS_BY_PERSONA: Record<string, { id: string; title: string; description: string; department?: string }[]> = {
+    SALES: [
+        { id: 'wf-sales-1', title: 'Auto-flag at-risk deals', description: 'When deal stage age exceeds threshold, create task and notify owner', department: 'SALES' },
+        { id: 'wf-sales-2', title: 'Pipeline sync to forecast', description: 'Sync won/lost to forecast and update quota attainment', department: 'SALES' },
+    ],
+    REVOPS: [
+        { id: 'wf-revops-1', title: 'Revenue reconciliation', description: 'Daily match CRM closed-won to billing and flag variances', department: 'REVOPS' },
+        { id: 'wf-revops-2', title: 'Attribution refresh', description: 'Recompute first-touch and multi-touch attribution when new conversions land', department: 'REVOPS' },
+    ],
+    CUSTOMER_SUCCESS: [
+        { id: 'wf-cs-1', title: 'Health score → task', description: 'When health drops below threshold, create CSM task and add to standup', department: 'CUSTOMER_SUCCESS' },
+        { id: 'wf-cs-2', title: 'Renewal reminder', description: '60/30/14 days before renewal: suggest outreach and prep materials', department: 'CUSTOMER_SUCCESS' },
+    ],
+    FINANCE: [
+        { id: 'wf-fin-1', title: 'Invoice-to-cash reminder', description: 'Remind on overdue invoices and suggest follow-up', department: 'FINANCE' },
+        { id: 'wf-fin-2', title: 'Revenue recognition', description: 'Notify when deal closes for rev-rec and deferral schedule', department: 'FINANCE' },
+    ],
+    PRODUCT: [
+        { id: 'wf-product-1', title: 'Feedback to roadmap', description: 'Triage support/feedback by theme and suggest roadmap item', department: 'PRODUCT' },
+        { id: 'wf-product-2', title: 'Release health check', description: 'Post-release: aggregate errors and NPS for 7-day rollup', department: 'PRODUCT' },
+    ],
+};
+
+app.get('/v1/insights/workflow-ideas', async (c) => {
+    const tenantId = c.req.header('x-tenant-id');
+    if (!tenantId) return c.json({ error: 'x-tenant-id required' }, 400);
+
+    try {
+        const persona = await getTenantPersona(c.env.SUPABASE_URL, c.env.SUPABASE_SERVICE_KEY, tenantId);
+        const departments = persona.departments?.length ? persona.departments : ['SALES', 'CUSTOMER_SUCCESS'];
+        const workflow_ideas: { id: string; title: string; description: string; department?: string }[] = [];
+        const seen = new Set<string>();
+        for (const dept of departments) {
+            const ideas = WORKFLOW_IDEAS_BY_PERSONA[dept] || [];
+            for (const w of ideas) {
+                if (!seen.has(w.id)) {
+                    seen.add(w.id);
+                    workflow_ideas.push(w);
+                }
+            }
+        }
+
+        return c.json({
+            tenant_id: tenantId,
+            persona,
+            workflow_ideas,
+            generated_at: new Date().toISOString(),
+        });
+    } catch (err: any) {
+        return c.json({ error: (err as Error).message }, 500);
+    }
+});
+
+// ----------------------------------------------------------------------------
+// Twin act inside THINK: draft-only (suggest) or execute via GOVERN + ACT
+// ----------------------------------------------------------------------------
+app.post('/v1/twin/act', async (c) => {
+    const tenantId = c.req.header('x-tenant-id');
+    const userId = c.req.header('x-user-id') || 'system';
+    if (!tenantId) return c.json({ error: 'x-tenant-id required' }, 400);
+
+    let body: any;
+    try {
+        body = await c.req.json();
+    } catch {
+        return c.json({ error: 'Invalid JSON body' }, 400);
+    }
+
+    const { action_key, entity_type, entity_id, parameters = {}, draft_only = true } = body;
+    if (!action_key) return c.json({ error: 'action_key is required' }, 400);
+
+    const correlationId = c.get('correlationId' as any) || crypto.randomUUID();
+
+    if (draft_only) {
+        try {
+            const draft = {
+                action_key,
+                suggested_summary: `Suggested action: ${action_key} for ${entity_type || 'entity'} ${entity_id || ''}`,
+                suggested_next_steps: ['Review in HITL queue', 'Approve to execute via ACT'],
+                parameters,
+            };
+            return c.json({
+                tenant_id: tenantId,
+                draft_only: true,
+                draft,
+                generated_at: new Date().toISOString(),
+            });
+        } catch (err: any) {
+            return c.json({ error: err.message }, 500);
+        }
+    }
+
+    try {
+        const governReq = new Request('http://govern/v1/check', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'x-tenant-id': tenantId,
+                'x-user-id': userId,
+                'x-correlation-id': correlationId,
+            },
+            body: JSON.stringify({
+                action_type: action_key,
+                priority: 'medium',
+                parameters: { ...parameters, entity_type, entity_id },
+            }),
+        });
+        const governRes = c.env.GOVERN ? await c.env.GOVERN.fetch(governReq) : null;
+        const governOk = governRes?.ok;
+        const governData = governRes ? await governRes.json().catch(() => ({})) : null;
+
+        if (!governOk || !governData?.data?.allowed) {
+            return c.json({
+                tenant_id: tenantId,
+                executed: false,
+                reason: 'govern_check_failed',
+                message: 'Action not allowed by policy',
+                generated_at: new Date().toISOString(),
+            }, 403);
+        }
+
+        const actReq = new Request('http://act/execute', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'x-tenant-id': tenantId,
+                'x-user-id': userId,
+                'x-correlation-id': correlationId,
+            },
+            body: JSON.stringify({
+                action: action_key,
+                spine_id: entity_id,
+                params: { ...parameters, entity_type, entity_id },
+            }),
+        });
+        const actRes = c.env.ACT ? await c.env.ACT.fetch(actReq) : null;
+        const actOk = actRes?.ok;
+
+        return c.json({
+            tenant_id: tenantId,
+            executed: actOk,
+            action_key,
+            entity_type,
+            entity_id,
+            govern_allowed: true,
+            generated_at: new Date().toISOString(),
+        });
+    } catch (err: any) {
+        return c.json({ error: err.message }, 500);
     }
 });
 

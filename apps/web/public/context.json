@@ -127,7 +127,17 @@
   "mcp": {
     "server_url": "https://n8n.integratewise.online/mcp",
     "description": "First MCP server that orchestrates across multiple systems simultaneously",
-    "flow": "AI Chat → MCP discovers tools → Connector reads (RBAC-gated) → AI proposes write → Govern approval → Connector executes → Pipeline normalizes"
+    "flow": "AI Chat → MCP discovers tools → Connector reads (RBAC-gated) → AI proposes write → Govern approval → Connector executes → Pipeline normalizes",
+    "tools_include": ["query_context", "create_task", "trigger_workflow", "analyze_with_python"]
+  },
+  "python_intelligence": {
+    "description": "FastAPI service for Spine-shaped analysis; pipeline and MCP only",
+    "placement": "After pipeline sectorize (stage 8); Normalizer calls POST /analyze",
+    "payload_shape": "signal_id, spine_id, workspace_id, domain_schema, hydration_bucket, entity_snapshot, recent_context, recent_knowledge",
+    "response_shape": "recommended_action, confidence, reasoning, requires_approval, auto_execute",
+    "rule": "Spine remains SSOT; Python receives only Spine-derived or aggregated data. All execution behind Govern/HITL/Act.",
+    "code_location": "apps/dev-portal/python-intelligence/",
+    "env": "PYTHON_INTELLIGENCE_URL (Normalizer/BFF); ENABLE_PYTHON_ANALYSIS to toggle"
   },
   "seed_roles": [
     "Customer Success",

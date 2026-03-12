@@ -24,21 +24,16 @@ interface Integration {
   color: string;
 }
 
-const INTEGRATIONS: Integration[] = [
-  { id: "sf", name: "Salesforce", logo: "☁️", category: "CRM", status: "connected", lastSync: "2 min ago", entitiesSynced: 12847, description: "Accounts, Contacts, Opportunities, Activities", color: "bg-blue-500" },
-  { id: "hs", name: "HubSpot", logo: "🧡", category: "CRM", status: "connected", lastSync: "5 min ago", entitiesSynced: 8432, description: "Contacts, Deals, Companies, Marketing Events", color: "bg-orange-500" },
-  { id: "sl", name: "Slack", logo: "💬", category: "Communication", status: "connected", lastSync: "Real-time", entitiesSynced: 3241, description: "Messages, Channels, User Activity, Threads", color: "bg-purple-500" },
-  { id: "zd", name: "Zendesk", logo: "🎧", category: "Support", status: "connected", lastSync: "8 min ago", entitiesSynced: 5672, description: "Tickets, Agents, Customer Satisfaction, SLA", color: "bg-emerald-500" },
-  { id: "st", name: "Stripe", logo: "💳", category: "Billing", status: "connected", lastSync: "1 min ago", entitiesSynced: 2891, description: "Subscriptions, Invoices, Payments, MRR", color: "bg-indigo-500" },
-  { id: "jr", name: "Jira", logo: "🔵", category: "Engineering", status: "syncing", lastSync: "Syncing...", entitiesSynced: 4123, description: "Issues, Sprints, Epics, Story Points", color: "bg-blue-600" },
-  { id: "mx", name: "Mixpanel", logo: "📊", category: "Analytics", status: "connected", lastSync: "15 min ago", entitiesSynced: 1928, description: "Events, Funnels, Cohorts, User Segments", color: "bg-violet-500" },
-  { id: "gm", name: "Gmail", logo: "📧", category: "Communication", status: "error", lastSync: "2h ago (failed)", entitiesSynced: 892, description: "Email threads, Contacts, Calendar invites", color: "bg-red-500" },
-  { id: "nt", name: "Notion", logo: "📝", category: "Knowledge", status: "available", description: "Pages, Databases, Team Wikis, Meeting Notes", color: "bg-gray-700" },
-  { id: "as", name: "Asana", logo: "🎯", category: "Project Mgmt", status: "available", description: "Projects, Tasks, Milestones, Team Workload", color: "bg-rose-500" },
-  { id: "gh", name: "GitHub", logo: "🐙", category: "Engineering", status: "available", description: "Repos, PRs, Issues, Deployment Events", color: "bg-gray-800" },
-  { id: "in", name: "Intercom", logo: "💙", category: "Support", status: "available", description: "Conversations, Users, Product Tours, Articles", color: "bg-blue-400" },
-  { id: "ga", name: "Google Analytics", logo: "📈", category: "Analytics", status: "available", description: "Sessions, Conversions, User Journeys, Events", color: "bg-amber-500" },
-  { id: "zr", name: "Zoom", logo: "📹", category: "Communication", status: "available", description: "Meetings, Recordings, Participants, Transcripts", color: "bg-blue-500" },
+/** Fallback list when catalog API is not available (e.g. no API base URL). */
+const FALLBACK_INTEGRATIONS: Integration[] = [
+  { id: "salesforce", name: "Salesforce", logo: "☁️", category: "CRM", status: "available", description: "Accounts, Contacts, Opportunities", color: "bg-blue-500" },
+  { id: "hubspot", name: "HubSpot", logo: "🧡", category: "CRM", status: "available", description: "Contacts, Deals, Companies", color: "bg-orange-500" },
+  { id: "slack", name: "Slack", logo: "💬", category: "Communication", status: "available", description: "Messages, Channels", color: "bg-purple-500" },
+  { id: "zendesk", name: "Zendesk", logo: "🎧", category: "Support", status: "available", description: "Tickets, Agents", color: "bg-emerald-500" },
+  { id: "stripe", name: "Stripe", logo: "💳", category: "Billing", status: "available", description: "Subscriptions, Payments", color: "bg-indigo-500" },
+  { id: "jira", name: "Jira", logo: "🔵", category: "Engineering", status: "available", description: "Issues, Sprints", color: "bg-blue-600" },
+  { id: "notion", name: "Notion", logo: "📝", category: "Productivity", status: "available", description: "Pages, Databases", color: "bg-gray-700" },
+  { id: "github", name: "GitHub", logo: "🐙", category: "Engineering", status: "available", description: "Repos, PRs, Issues", color: "bg-gray-800" },
 ];
 
 const STATUS_CONFIG = {
@@ -48,48 +43,67 @@ const STATUS_CONFIG = {
   available: { label: "Available", color: "bg-gray-300", textColor: "text-gray-600", bgColor: "bg-gray-50" },
 };
 
-/** Map UI integration id to connector provider id */
-const ID_TO_PROVIDER: Record<string, string> = {
-  sf: "salesforce", hs: "hubspot", sl: "slack", zd: "zendesk", st: "stripe",
-  jr: "jira", mx: "mixpanel", gm: "gmail", nt: "notion", as: "asana",
-  gh: "github", in: "intercom", ga: "google-analytics", zr: "zoom",
+const DOMAIN_TO_COLOR: Record<string, string> = {
+  crm: "bg-blue-500", support: "bg-emerald-500", finance: "bg-indigo-500", communication: "bg-purple-500",
+  marketing: "bg-pink-500", analytics: "bg-violet-500", engineering: "bg-blue-600", productivity: "bg-gray-600",
+  commerce: "bg-amber-500", compliance: "bg-slate-600", ai: "bg-violet-600",
+};
+const DOMAIN_TO_LOGO: Record<string, string> = {
+  crm: "☁️", support: "🎧", finance: "💳", communication: "💬", marketing: "📣", analytics: "📊",
+  engineering: "🔧", productivity: "📝", commerce: "🛒", compliance: "📋", ai: "🤖",
 };
 
 export function IntegrationsHub() {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<"all" | "connected" | "available">("all");
   const [selectedIntegration, setSelectedIntegration] = useState<Integration | null>(null);
-  const [integrations, setIntegrations] = useState<Integration[]>(INTEGRATIONS);
+  const [integrations, setIntegrations] = useState<Integration[]>(FALLBACK_INTEGRATIONS);
   const [connecting, setConnecting] = useState<string | null>(null);
 
   const apiConfigured = !!getApiBaseUrl();
 
   useEffect(() => {
     if (!apiConfigured) return;
-    connector.listOAuth().then((res: any) => {
-      const list = res?.connectors ?? (Array.isArray(res) ? res : []);
-      if (list.length > 0) {
-        setIntegrations(prev =>
-          prev.map(p => {
-            const provider = ID_TO_PROVIDER[p.id] || p.id;
-            const conn = list.find((c: any) => (c.provider || "").toLowerCase() === provider.toLowerCase());
-            if (!conn) return p;
-            const st = (conn.status || "").toLowerCase();
-            return {
-              ...p,
-              status: st === "connected" || st === "syncing" ? st : st === "error" ? "error" : "available",
-              lastSync: conn.last_sync_at ? "Synced" : conn.lastSync || p.lastSync,
-              entitiesSynced: conn.metadata?.entitiesSynced ?? conn.entitiesSynced ?? p.entitiesSynced,
-            };
-          })
-        );
-      }
+    const baseUrl = getApiBaseUrl();
+    if (!baseUrl) return;
+    Promise.all([
+      connector.catalog().catch(() => ({ connectors: [] })),
+      connector.listOAuth().catch(() => ({ connectors: [] })),
+    ]).then(([catalogRes, listRes]) => {
+      const catalog = catalogRes?.connectors ?? [];
+      const list = listRes?.connectors ?? (Array.isArray(listRes) ? listRes : []);
+      const fromCatalog: Integration[] = catalog.length > 0
+        ? catalog.map((c: { id: string; name: string; domain: string; category: string }) => ({
+            id: c.id,
+            name: c.name,
+            logo: DOMAIN_TO_LOGO[c.domain] ?? "🔌",
+            category: c.category || c.domain,
+            status: "available" as const,
+            description: "",
+            color: DOMAIN_TO_COLOR[c.domain] ?? "bg-gray-500",
+          }))
+        : FALLBACK_INTEGRATIONS;
+      setIntegrations(prev => {
+        const source = fromCatalog.length > 0 ? fromCatalog : prev;
+        return source.map(p => {
+          const provider = p.id;
+          const conn = list.find((c: any) => (c.provider || "").toLowerCase() === provider.toLowerCase());
+          if (!conn) return p;
+          const st = (conn.status || "").toLowerCase();
+          return {
+            ...p,
+            status: st === "connected" || st === "syncing" ? st : st === "error" ? "error" : "available",
+            lastSync: conn.last_sync_at ? "Synced" : (conn as any).lastSync || p.lastSync,
+            entitiesSynced: (conn as any).metadata?.entitiesSynced ?? (conn as any).entitiesSynced ?? p.entitiesSynced,
+          };
+        });
+      });
     }).catch(() => {});
   }, [apiConfigured]);
 
   const handleConnect = async (integration: Integration) => {
     if (integration.status !== "available" || !apiConfigured) return;
-    const provider = ID_TO_PROVIDER[integration.id] || integration.id;
+    const provider = integration.id;
     setConnecting(integration.id);
     try {
       const { authUrl } = await connector.authorize(provider);

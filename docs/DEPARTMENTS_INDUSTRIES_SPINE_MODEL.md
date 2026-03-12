@@ -143,21 +143,35 @@ Maps CTX_* to department list; includes REVOPS, PRODUCT, SUPPLY_CHAIN, SERVICE_O
 
 ---
 
-## 7. Gaps and next steps (ordered)
+## 7. Balanced 5 departments × spine for every industry and department ✅
+
+**Balanced 5 (first-class):** SALES, REVOPS, CUSTOMER_SUCCESS, FINANCE, PRODUCT. These five have full Spine coverage for every industry; the remaining 7 departments map to existing config keys (e.g. SUPPORT→SERVICE, PRODUCT→PRODUCT_ENGINEERING).
+
+**Spine per (industry, department):**
+
+- **getSpineConfig(industry, department)** — Composes department base (entity_types, priority_fields) with industry profile (entity_types_extra, priority_fields_override). Implemented in `services/workflow`: INDUSTRY_SPINE_BASE per industry, DEPARTMENT_TO_CONFIG_KEY for 12 dept → config key.
+- **Readiness, dashboard, projection** — Use tenant industry when resolving allowed entity types and per-department config.
+- **initializeSpine** — Accepts optional `industry`; seeds schema observations using getSpineConfig(industry, domain).
+
+**Industry profile registry (INDUSTRY_SPINE_BASE):** SAAS_TECH (default), HEALTHCARE (compliance_item, hipaa_status, etc.), FINANCIAL_SERVICES (kyc_status, risk_tier), PUBLIC_SECTOR (contract_value, procurement_stage), plus entity_types_extra for EDUCATION, MANUFACTURING, LOGISTICS, etc.
+
+---
+
+## 8. Gaps and next steps (ordered)
 
 | # | Gap | Recommendation |
 |---|-----|----------------|
-| 1 | No industry in spine config (DB) | Migration 054 adds industry, company_size, user_type |
-| 2 | DOMAIN_SPINE_CONFIG flat | Restructure as composable getSpineConfig(industry, department) (future) |
-| 3 | Onboarding 3 steps, no industry | Implement 7-step flow with progressive hydration (future) |
+| 1 | ~~No industry in spine config (DB)~~ | Done: migration 054 + BFF |
+| 2 | ~~DOMAIN_SPINE_CONFIG flat~~ | Done: getSpineConfig(industry, department) |
+| 3 | ~~Onboarding 3 steps~~ | Done: 7-step flow + progressive hydration |
 | 4 | THINK tenant-config check ⏳ | Validate entity_type/department against tenant config in proposals |
 | 5 | Context ingestion ⏳ | Scope doc/email ingestion by tenant spine config |
 
 ---
 
-## 8. Summary
+## 9. Summary
 
-- **Departments (12) × Industries (11)** — Spine schema is composed from industry base + department layer.
-- **tenant_spine_config** — Add industry, company_size, user_type; keep domains as departments list.
-- **Onboarding** — Target 7 steps with progressive hydration (industry at step 1, department at step 2).
-- **Backend** — BFF already accepts and stores industry, companySize, userType, departments; getTenantConfig returns them once migration 054 is applied.
+- **12 Departments × 11 Industries** — Spine schema = f(industry, department). Balanced 5: SALES, REVOPS, CUSTOMER_SUCCESS, FINANCE, PRODUCT.
+- **tenant_spine_config** — industry, company_size, user_type, domains (departments); getTenantConfig returns them.
+- **Onboarding** — 7 steps with progressive hydration; final payload includes industry, departments, userType, companySize.
+- **Backend** — getSpineConfig(industry, department) used in initializeAdaptiveSpine, getReadiness, getAllowedEntityTypesForTenant; initializeSpine accepts industry.

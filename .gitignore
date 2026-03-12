@@ -2,6 +2,12 @@
 node_modules/
 .pnpm-store/
 
+# Python (e.g. apps/dev-portal/python-intelligence)
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
 # Build artifacts
 dist/
 build/
@@ -42,3 +48,7 @@ test-results/
 # Firebase (legacy)
 .firebase/
 .firebaserc
+
+# Legacy/backup (see docs/REPO_STRUCTURE.md §7)
+# Uncomment to ignore backup dirs when you no longer need them in repo:
+# **/src.bak/

@@ -11,6 +11,7 @@ Documentation is **derived from the codebase**. When in doubt, treat these as th
 
 | Doc | Source (code) | Purpose |
 |-----|----------------|---------|
+| [REPO_STRUCTURE.md](REPO_STRUCTURE.md) | Repo layout | **Single source of truth for repo organization** — apps, services, packages, where to put new code, what to avoid |
 | [API_ROUTES.md](API_ROUTES.md) | `services/gateway/src/index.ts` `ROUTES` | Route prefix → Worker binding |
 | [GETTING_STARTED.md](GETTING_STARTED.md) | `package.json`, `pnpm-workspace.yaml`, CLAUDE.md | Install, dev, build, deploy |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | CLAUDE.md, `apps/`, `services/`, `packages/` | Layers, engine loop, key paths |
@@ -21,7 +22,8 @@ Documentation is **derived from the codebase**. When in doubt, treat these as th
 
 - **CLAUDE.md** — Agent navigation, codebase structure, quick start, auth headers
 - **AGENTS.md** — Cursor/agent instructions, monorepo and run commands
+- **docs/REPO_STRUCTURE.md** — Where things live and where to put new code (keep repo organized)
 
 ---
 
-*Keep docs in sync with code. Prefer updating code and CLAUDE.md; regenerate or edit these docs when routes or structure change.*
+*Keep docs in sync with code. Prefer updating code and CLAUDE.md; regenerate or edit these docs when routes or structure change. For **where to put new code** and **repo layout**, use `docs/REPO_STRUCTURE.md`.*

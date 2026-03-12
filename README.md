@@ -13,6 +13,8 @@ Universal Cognitive Operating System — Normalize once. Render anywhere.
 
 ## Monorepo Structure
 
+**Full layout and where to put new code:** [docs/REPO_STRUCTURE.md](docs/REPO_STRUCTURE.md).
+
 ```
 integratewise/
 ├── apps/

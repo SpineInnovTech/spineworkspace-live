@@ -313,19 +313,61 @@ async function handleSync(
 
   const phase = body.phase;
   const since = body.since;
-  const fullSync = body.full_sync ?? false;
   const cursor = body.cursor;
   const limit = body.limit ?? (phase === 'creamy' ? 50 : 500);
 
-  // TODO: Resolve tenant connector tokens from Supabase; call provider adapter (packages/connectors) with phase/since/cursor/limit.
-  // For now return contract-compliant response so connector-sync can enqueue and status is updated; entities flow when adapters are wired.
-  const entities: any[] = [];
+  const { createClient } = await import('@supabase/supabase-js');
+  const { getConnectorById } = await import('@integratewise/connectors');
+
+  const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
+  const { data: rows } = await supabase
+    .from('connectors')
+    .select('config, status')
+    .eq('tenant_id', tenantId)
+    .eq('tool_name', provider)
+    .limit(1);
+
+  const row = rows?.[0];
+  if (!row || row.status !== 'active') {
+    return new Response(
+      JSON.stringify({ error: 'Connector not found or not active for this tenant', provider }),
+      { status: 404, headers: { 'Content-Type': 'application/json' } },
+    );
+  }
+
+  const catalogEntry = getConnectorById(provider);
+  if (!catalogEntry) {
+    return new Response(
+      JSON.stringify({ error: 'Unknown connector id', provider }),
+      { status: 400, headers: { 'Content-Type': 'application/json' } },
+    );
+  }
+
+  const config = (row.config as Record<string, unknown>) || {};
+  let entities: any[] = [];
+  let nextCursor: string | undefined = cursor;
+
+  try {
+    const AdapterClass = catalogEntry.class;
+    const adapter = new AdapterClass(config);
+    const syncFn = (adapter as { sync?: (opts: { phase?: string; since?: string; cursor?: string; limit?: number; entityType?: string }) => Promise<{ entities: any[]; next_cursor?: string }> }).sync;
+    if (typeof syncFn === 'function') {
+      const result = await syncFn({ phase, since, cursor, limit, entityType });
+      entities = result?.entities ?? [];
+      nextCursor = result?.next_cursor ?? cursor;
+    }
+  } catch (err: any) {
+    return new Response(
+      JSON.stringify({ error: 'Sync failed', message: err?.message, provider }),
+      { status: 500, headers: { 'Content-Type': 'application/json' } },
+    );
+  }
 
   return new Response(
     JSON.stringify({
       synced: entities.length,
       entities,
-      ...(cursor ? { next_cursor: cursor } : {}),
+      ...(nextCursor ? { next_cursor: nextCursor } : {}),
     }),
     { headers: { 'Content-Type': 'application/json' } },
   );
