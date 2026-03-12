@@ -17,6 +17,7 @@ import { enforceTenantLimits } from '@integratewise/connector-utils';
 import { chunkDocument, chunkSession } from './chunking';
 import { EmbeddingService, createOpenAIEmbedder, createOpenRouterEmbedder, storeChunks, storeEmbeddings, storeSessionEmbedding, processAndStoreDocument } from './embedding';
 import { SearchService, createSearchService, type SearchType } from './search';
+import iqHubApp from './iq-hub';
 
 // ============================================================================
 // Types
@@ -27,6 +28,7 @@ type Bindings = {
     OPENROUTER_API_KEY?: string;  // Preferred: Use OpenRouter for all AI
     OPENAI_API_KEY?: string;       // Fallback: Direct OpenAI API
     ENVIRONMENT: string;
+    AI?: any;  // Cloudflare Workers AI for triage bot (session/memory triage)
 };
 
 type KnowledgeBindings = Bindings & {
@@ -142,6 +144,9 @@ app.get('/health', (c) => c.json({
         'correlation-tracing'
     ],
 }));
+
+// Mount IQ Hub for Memory Consolidator: GET /iq/sessions (MCP → Triage → Consolidation → Review → AI access)
+app.route('/iq', iqHubApp as any);
 
 // ============================================================================
 // Schema Definitions
@@ -807,6 +812,74 @@ app.post('/v1/triage/run', async (c) => {
             tenant_id: tenantId,
             message: `${type} consolidation will process new sessions since last run`,
         },
+        correlation_id: correlationId,
+    });
+});
+
+/**
+ * POST /v1/triage/session — Triage bot (Cloudflare AI): session/memory triage after MCP capture.
+ * Called by MCP Connector after save_session_memory. Uses Workers AI to classify priority, category, sentiment;
+ * writes to triage_results with platform='integratewise_session' for consolidation/review and AI agent access.
+ */
+app.post('/v1/triage/session', async (c) => {
+    const correlationId = getCorrelationId(c);
+    const tenantId = c.req.header('x-tenant-id');
+    if (!tenantId) {
+        return errorResponse(c, correlationId, 'MISSING_TENANT', 'x-tenant-id header required', 400);
+    }
+
+    let body: { session_id: string; summary: string; memories?: Array<{ text?: string; content?: string }> };
+    try {
+        body = await c.req.json();
+    } catch {
+        return errorResponse(c, correlationId, 'INVALID_JSON', 'Request body must be JSON', 400);
+    }
+    const sessionId = body.session_id ?? '';
+    const summary = body.summary ?? '';
+    if (!sessionId || !summary) {
+        return errorResponse(c, correlationId, 'VALIDATION_ERROR', 'session_id and summary required', 400);
+    }
+
+    let priority: 'low' | 'medium' | 'high' | 'urgent' = 'medium';
+    let category: string = 'general';
+    let sentiment: 'positive' | 'neutral' | 'negative' = 'neutral';
+    let reasoning: string = '';
+
+    if (c.env.AI) {
+        try {
+            const memoriesSnippet = (body.memories ?? []).slice(0, 5).map((m: any) => m.text || m.content || '').filter(Boolean).join(' ');
+            const prompt = `You are a triage bot. Classify this AI session for memory consolidation.
+Session summary: ${summary.slice(0, 1500)}
+${memoriesSnippet ? `Memories excerpt: ${memoriesSnippet.slice(0, 500)}` : ''}
+Respond with ONLY a JSON object (no markdown), exactly: {"priority":"low|medium|high|urgent","category":"question|bug_report|feature_request|support|feedback|urgent|general|spam","sentiment":"positive|neutral|negative","reasoning":"one short sentence"}`;
+            const out = await c.env.AI.run('@cf/meta/llama-3.1-8b-instruct', { prompt });
+            const text = (out as any)?.response ?? (typeof out === 'string' ? out : '');
+            const match = text.match(/\{[\s\S]*\}/);
+            if (match) {
+                const parsed = JSON.parse(match[0]) as any;
+                if (['low', 'medium', 'high', 'urgent'].includes(parsed.priority)) priority = parsed.priority;
+                if (parsed.category) category = String(parsed.category);
+                if (['positive', 'neutral', 'negative'].includes(parsed.sentiment)) sentiment = parsed.sentiment;
+                if (parsed.reasoning) reasoning = String(parsed.reasoning).slice(0, 500);
+            }
+        } catch (aiErr: any) {
+            logWithContext(correlationId, 'warn', 'Triage AI fallback to defaults', { error: aiErr.message });
+        }
+    }
+
+    try {
+        const sql = neon(c.env.DATABASE_URL);
+        await sql`
+            INSERT INTO triage_results (message_id, platform, content, priority, category, confidence, reasoning, sentiment, metadata, created_at, updated_at)
+            VALUES (${sessionId}, 'integratewise_session', ${summary.slice(0, 10000)}, ${priority}, ${category}, 0.85, ${reasoning}, ${sentiment}, ${JSON.stringify({ tenant_id: tenantId, source: 'mcp_capture' })}, NOW(), NOW())
+        `.catch(() => null);
+    } catch (err: any) {
+        logWithContext(correlationId, 'warn', 'Triage session insert failed (non-blocking)', { error: err.message });
+    }
+
+    return c.json({
+        success: true,
+        data: { session_id: sessionId, priority, category, sentiment, reasoning: reasoning.slice(0, 200) },
         correlation_id: correlationId,
     });
 });
