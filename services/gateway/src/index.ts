@@ -290,16 +290,14 @@ function routeConnectorRequest(request: Request, env: Env): Promise<Response> {
     rewrittenPath = '/api/v1/connector/status/hubspot';
   }
 
-  // Legacy manual sync route is not available in consolidated connector worker.
-  // Return explicit 501 instead of silently failing or hanging.
-  const hubspotSyncMatch = rewrittenPath.match(/^\/api\/v1\/connector\/sync\/(.+)$/);
-  if (hubspotSyncMatch) {
-    return Promise.resolve(new Response(JSON.stringify({
-      error: 'Manual sync endpoint not configured',
-      message: 'Use webhook-driven and scheduled sync for connector updates.',
-    }), {
-      status: 501,
-      headers: { 'Content-Type': 'application/json' },
+  // Sync: route to CONNECTOR (Loader) for initial hydration and delta sync.
+  // Auth: same as other API routes (JWT → x-tenant-id); wire strict auth after final testing.
+  const syncMatch = rewrittenPath.match(/^\/api\/v1\/connector\/sync\/([^/]+)\/([^/]+)$/);
+  if (syncMatch && request.method === 'POST') {
+    return env.CONNECTOR.fetch(new Request(request.url, {
+      method: 'POST',
+      headers: request.headers,
+      body: request.body,
     }));
   }
 

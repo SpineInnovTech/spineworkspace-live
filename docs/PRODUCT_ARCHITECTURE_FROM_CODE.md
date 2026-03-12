@@ -2,6 +2,8 @@
 
 This document is **derived from the codebase** — config files, gateway routes, pipeline stages, workspace types, and backend flows. It is the single consolidated view of product architecture as implemented.
 
+**Naming:** The product name for the single source of truth (SSOT) layer is **Unified Intelligence Layer**. Code and APIs may still use "spine" (e.g. `spine-client`, `tenant_spine_config`, spine-v2); this doc uses "Unified Intelligence Layer" in narrative and "spine" only where referring to code/artifacts.
+
 **Sources:** `public/context.json`, `services/gateway/src/index.ts`, `services/loader/src/pipeline-stages.ts`, `services/normalizer/src/index.ts`, `services/loader/src/lib/flowA.ts`, `apps/web/src/components/spine/types.ts`, `apps/web/src/components/workspace-shell.tsx`, `apps/web/src/components/l1-module-content.tsx`, `apps/web/src/components/domains/domain-types.ts`, `services/think/src/cognitive-brain.ts`, `services/knowledge/src/index.ts`.
 
 ---
@@ -31,9 +33,9 @@ This document is **derived from the codebase** — config files, gateway routes,
 
 **Data rule:** Every piece of data must flow through L3 before reaching L1 or L2. No shortcuts.
 
-**Product target:** **12 × 11** — **12 Departments × 11 Industries**. Not only 2 departments; the Spine and happy paths are defined on both axes: 12 department (functional) happy paths and 11 industry (vertical) schema extensions. Each department has an end-to-end journey; each industry extends the Spine with industry-specific entities and compliance. Target: 12 × 11 covered (department journeys + industry schema). See §7.1 for both tables and the composition model.
+**Product target:** **12 × 11** — **12 Departments × 11 Industries**. Not only 2 departments; the Unified Intelligence Layer and happy paths are defined on both axes: 12 department (functional) happy paths and 11 industry (vertical) schema extensions. Each department has an end-to-end journey; each industry extends the Unified Intelligence Layer with industry-specific entities and compliance. Target: 12 × 11 covered (department journeys + industry schema). See §7.1 for both tables and the composition model.
 
-**L0 in app (from code):** `App.tsx` routes: if user is authenticated and `onboarding_complete` → workspace; else → onboarding. `OnboardingFlow` component handles L0; `api-client` has `initializeWorkspace` for L0→L3 (tenant Spine config persistence).
+**L0 in app (from code):** `App.tsx` routes: if user is authenticated and `onboarding_complete` → workspace; else → onboarding. `OnboardingFlow` component handles L0; `api-client` has `initializeWorkspace` for L0→L3 (tenant UIL/spine config persistence).
 
 **L0 = Onboarding — four stages (from agent/docs):** L0 is the entry flow for new tenants, orchestrated across Gateway, Connector, Pipeline, and Onboarding Accelerator. Not a separate service.
 
@@ -68,7 +70,7 @@ LOAD → NORMALIZE → STORE → THINK → REVIEW & APPROVE (GOVERN) → ACT →
 | S4 | Refiner | Split composites, extract cross-ref IDs, normalize field names |
 | S5 | Extractor | Map to canonical schema, extract text/file metadata |
 | S6 | Validator | Required field checks, type validation, warning vs error |
-| S7 | Split Router | Generate write plan (Spine / Context / Audit targets) |
+| S7 | Split Router | Generate write plan (Unified Intelligence Layer / Context / Audit targets) |
 | S8 | Writers | Execute write plan, enqueue async analysis |
 
 **Normalizer** (`services/normalizer/src/index.ts`) implements equivalent stages: `analyze` → `classify` → `filter` → `refine` → `extract` → `validate` → `sanity` → sectorize. Filter stage applies **Adaptive Spine**: drops entities whose `entity_type` is not in the tenant’s Spine config.
@@ -81,13 +83,13 @@ LOAD → NORMALIZE → STORE → THINK → REVIEW & APPROVE (GOVERN) → ACT →
 
 ## 5. Three data flows (from code)
 
-| Flow | Name | Sources | Truth / Spine | Implementation |
-|------|------|---------|---------------|-----------------|
-| **A** | Structured Tool Data | Webhooks, polling from connected tools | **Yes** — Connector → Loader → Normalizer → Spine | `services/loader/src/lib/flowA.ts`: store raw → pipeline (normalize) → Spine |
-| **B** | Unstructured Documents | Document loaders, chunked + embedded | **Yes** — Ingest → entity linking → Spine (e.g. context_extractions, files); Knowledge linked | Knowledge service: document ingestion, chunks/embeddings; Flow B never writes to Spine without entity link |
-| **C** | AI Chat via MCP | AI providers (Claude, ChatGPT, Perplexity) | **No** — ALWAYS HITL; never writes to Spine or Entity 360 | `services/think/src/cognitive-brain.ts`: Flow C writes to Knowledge only; "Flow C NEVER writes to Spine" |
+| Flow | Name | Sources | Truth / Unified Intelligence Layer | Implementation |
+|------|------|---------|-----------------------------------|-----------------|
+| **A** | Structured Tool Data | Webhooks, polling from connected tools | **Yes** — Connector → Loader → Normalizer → Unified Intelligence Layer | `services/loader/src/lib/flowA.ts`: store raw → pipeline (normalize) → spine |
+| **B** | Unstructured Documents | Document loaders, chunked + embedded | **Yes** — Ingest → entity linking → Unified Intelligence Layer (e.g. context_extractions, files); Knowledge linked | Knowledge service: document ingestion, chunks/embeddings; Flow B never writes to UIL without entity link |
+| **C** | AI Chat via MCP | AI providers (Claude, ChatGPT, Perplexity) | **No** — ALWAYS HITL; never writes to Unified Intelligence Layer or Entity 360 | `services/think/src/cognitive-brain.ts`: Flow C writes to Knowledge only; "Flow C NEVER writes to spine" |
 
-**Truth boundary (from docs/code):** Only Flows A and B update the Spine. Flow C never updates the Spine. Entity 360 = Spine + Knowledge + Signals (Flow A + B only).
+**Truth boundary (from docs/code):** Only Flows A and B update the Unified Intelligence Layer. Flow C never updates it. Entity 360 = Unified Intelligence Layer + Knowledge + Signals (Flow A + B only).
 
 **Request path and wiring:** Gateway path → Worker → stores for each flow are in [HARDENING_AND_WIRING.md](HARDENING_AND_WIRING.md) (Flow A, B, C table and §2 Cognitive loop wiring).
 
@@ -137,7 +139,7 @@ integratewise-apac, personal, account-success, revops, salesops, marketing, supp
 
 ### 7.1 12 × 11 — Twelve Departments × Eleven Industries
 
-**Target:** **12 × 11** — 12 Departments (functional axes) × 11 Industries (vertical schema extensions). The Spine uses a **two-axis model**: not a flat list of domains. Department = functional layer (metrics, connectors, workspace modules). Industry = schema layer (entities, compliance, regulatory). Composed result = e.g. **Sales × Healthcare** → Sales pipeline/deals enriched with Healthcare entities (Patient, Provider, Claim, HIPAA). Depth Matrix and tenant Spine config define what is unlocked per department and industry.
+**Target:** **12 × 11** — 12 Departments (functional axes) × 11 Industries (vertical schema extensions). The Unified Intelligence Layer uses a **two-axis model**: not a flat list of domains. Department = functional layer (metrics, connectors, workspace modules). Industry = schema layer (entities, compliance, regulatory). Composed result = e.g. **Sales × Healthcare** → Sales pipeline/deals enriched with Healthcare entities (Patient, Provider, Claim, HIPAA). Depth Matrix and tenant UIL (spine) config define what is unlocked per department and industry.
 
 **12 Departments** (horizontal — functional behaviour):
 
@@ -172,7 +174,7 @@ integratewise-apac, personal, account-success, revops, salesops, marketing, supp
 | 10 | **Media** | Content, audience, rights, distribution |
 | 11 | **Public Sector** | Citizen, case, compliance, grant, audit |
 
-**Composition (Resource Types + Traits):** Industry = base schema; Department = functional layer. Example: **Healthcare × Sales** → Sales entities (pipeline, deals, forecasting) + Healthcare schema (Patient, Provider, Claim, HIPAA). Tenant onboarding selects department(s) and industry; Spine schema = f(industry, department).
+**Composition (Resource Types + Traits):** Industry = base schema; Department = functional layer. Example: **Healthcare × Sales** → Sales entities (pipeline, deals, forecasting) + Healthcare schema (Patient, Provider, Claim, HIPAA). Tenant onboarding selects department(s) and industry; Unified Intelligence Layer schema = f(industry, department).
 
 **Per 12×11 wiring:** For each **department**: (1) workspace-config / nav, (2) role-domain modules.ts + loader, (3) content router → real view, (4) connectors + pipeline for that department’s entity types, (5) THINK → GOVERN → HITL → ACT + audit visible. For each **industry**: schema extensions (migrations, canonical fields, Loader/Normalizer mapping) so that department views can show industry-specific entities and compliance. **Design status:** track coverage in **docs/DESIGN_SOURCES_INTEGRATION.md** (12 departments table, 11 industries table, optional 12×11 matrix); `docs/DEPARTMENTS_INDUSTRIES_SPINE_MODEL.md` for 12×11 model.
 
@@ -184,7 +186,7 @@ integratewise-apac, personal, account-success, revops, salesops, marketing, supp
 
 **L2Component** — `apps/web/src/components/spine/types.ts`:
 
-SpineUI, ContextUI, KnowledgeUI, Evidence Drawer, Signals, Think, Act, HITL, Govern, Adjust, Repeat, Audit Trail, Agent Config, Digital Twin.
+Truth (UIL) UI, ContextUI, KnowledgeUI, Evidence Drawer, Signals, Think, Act, HITL, Govern, Adjust, Repeat, Audit Trail, Agent Config, Digital Twin.
 
 These are the 14 cognitive components; they consume L3 outputs and render in the workspace (e.g. Intelligence Overlay, approval queues, evidence drawer).
 
@@ -236,7 +238,7 @@ All traffic goes through the Gateway. Path prefix → target (Worker or internal
 
 | Store | Type | Purpose |
 |-------|------|---------|
-| Spine | Supabase PostgreSQL | Single source of truth |
+| Unified Intelligence Layer (spine) | Supabase PostgreSQL | Single source of truth |
 | Context Store | Supabase pgVector | Unstructured document embeddings |
 | Knowledge Store | Supabase PostgreSQL | AI session summaries |
 | Operations Store | Immutable audit log | All actions + evidence |
@@ -245,12 +247,12 @@ All traffic goes through the Gateway. Path prefix → target (Worker or internal
 
 ---
 
-## 11. Spine flow (code rule)
+## 11. Unified Intelligence Layer flow (code rule)
 
-- **Connector** (Flow A) → **Loader** (8 stages) → **Normalizer** → **Spine**.  
-- **Flow B:** Doc/context ingestion → entity linking → Spine (context_extractions, files) + Knowledge.  
-- **Flow C:** AI sessions → Knowledge only; never Spine.  
-- **Spine objects (context.json):** Goal, Metric, Outcome, Intervention. Rule: No metric without goal_refs.
+- **Connector** (Flow A) → **Loader** (8 stages) → **Normalizer** → **Unified Intelligence Layer** (spine).  
+- **Flow B:** Doc/context ingestion → entity linking → Unified Intelligence Layer (context_extractions, files) + Knowledge.  
+- **Flow C:** AI sessions → Knowledge only; never Unified Intelligence Layer.  
+- **Unified Intelligence Layer objects (context.json):** Goal, Metric, Outcome, Intervention. Rule: No metric without goal_refs.
 
 ---
 

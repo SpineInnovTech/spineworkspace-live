@@ -300,6 +300,13 @@ export const connector = {
       { method: "GET" },
       `Callback(${provider})`
     ),
+  /** Trigger initial (creamy) sync after connect so basic details are hydrated. Auth wired after final testing. */
+  triggerInitialSync: (provider: string) =>
+    apiFetch<{ synced: number; entities?: unknown[]; next_cursor?: string }>(
+      `/api/v1/connector/sync/${provider}/default`,
+      { method: "POST", body: { phase: "creamy", limit: 50 } },
+      `InitialSync(${provider})`
+    ),
 };
 
 export const knowledge = {
