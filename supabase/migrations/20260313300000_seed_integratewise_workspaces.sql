@@ -1,7 +1,7 @@
 -- =============================================================================
 -- Seed tenant_spine_config for IntegrateWise workspaces (same spine for both)
 -- integratewise-business: manage IntegrateWise business (dogfooding)
--- integratewise-ai-workspace-temp: temp workspace with same spine
+-- integratewise-ai-workspace-temp: IntegrateWise AI Workspace (treasure — explore)
 -- Same level of detail: CUSTOMER_SUCCESS, SALES, REVOPS, etc.; industry SAAS_TECH
 -- =============================================================================
 
