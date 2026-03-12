@@ -36,10 +36,10 @@ export function GenericPage({ pageId }: GenericPageProps) {
         <div className="max-w-3xl mx-auto px-4 text-center">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
             <div className="inline-flex items-center gap-2 py-1.5 px-4 rounded-full bg-slate-100 text-sm font-bold text-slate-600 uppercase tracking-wide mb-6">
-              <Rocket className="w-4 h-4 text-[#3F5185]" />
+              <Rocket className="w-4 h-4 text-iw-primary" />
               Coming Soon
             </div>
-            <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-[#1E2A4A] mb-6">
+            <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-iw-blue-deep mb-6">
               This Page is Under Construction
             </h1>
             <p className="text-lg text-slate-500 mb-8">
@@ -47,7 +47,7 @@ export function GenericPage({ pageId }: GenericPageProps) {
             </p>
             <button
               onClick={() => { window.location.hash = ""; }}
-              className="px-7 py-3.5 bg-[#F54476] hover:bg-[#E03A66] text-white rounded-full font-bold flex items-center gap-2 mx-auto group"
+              className="px-7 py-3.5 bg-iw-pink hover:bg-[#E03A66] text-white rounded-full font-bold flex items-center gap-2 mx-auto group"
             >
               Back to Home <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
             </button>

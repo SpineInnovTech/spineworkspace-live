@@ -46,12 +46,12 @@ function TierCards() {
     <section className="pt-28 md:pt-36 pb-16 md:pb-20 bg-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <FadeIn className="text-center max-w-3xl mx-auto mb-12">
-          <span className="inline-block py-1 px-4 rounded-full bg-[#3F5185]/10 text-[#3F5185] text-xs font-bold uppercase tracking-wider mb-5">
+          <span className="inline-block py-1 px-4 rounded-full bg-iw-primary/10 text-iw-primary text-xs font-bold uppercase tracking-wider mb-5">
             Pricing & Plans
           </span>
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-[#1E2A4A] leading-tight mb-5">
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-iw-blue-deep leading-tight mb-5">
             Choose the Right Plan for{" "}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#3F5185] to-[#F54476]">
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-iw-primary to-iw-pink">
               Your Team
             </span>
           </h1>
@@ -64,7 +64,7 @@ function TierCards() {
             <button
               onClick={() => setAnnual(false)}
               className={`px-5 py-2.5 rounded-full text-sm font-bold transition-all ${
-                !annual ? "bg-white text-[#1E2A4A] shadow-sm" : "text-slate-500 hover:text-slate-700"
+                !annual ? "bg-white text-iw-blue-deep shadow-sm" : "text-slate-500 hover:text-slate-700"
               }`}
             >
               Monthly
@@ -72,7 +72,7 @@ function TierCards() {
             <button
               onClick={() => setAnnual(true)}
               className={`px-5 py-2.5 rounded-full text-sm font-bold transition-all flex items-center gap-2 ${
-                annual ? "bg-white text-[#1E2A4A] shadow-sm" : "text-slate-500 hover:text-slate-700"
+                annual ? "bg-white text-iw-blue-deep shadow-sm" : "text-slate-500 hover:text-slate-700"
               }`}
             >
               Annual
@@ -97,11 +97,11 @@ function TierCards() {
               <FadeIn key={tier.sku} delay={i * 0.08}>
                 <div className={`rounded-2xl flex flex-col h-full transition-all relative ${
                   tier.highlighted
-                    ? "bg-[#1E2A4A] text-white ring-2 ring-[#F54476] shadow-2xl"
+                    ? "bg-iw-blue-deep text-white ring-2 ring-iw-pink shadow-2xl"
                     : "bg-white border border-slate-200 hover:shadow-lg"
                 }`}>
                   {tier.badge && (
-                    <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 px-4 py-1 bg-[#F54476] rounded-full text-white text-[10px] font-black uppercase tracking-wider shadow-lg shadow-[#F54476]/30 whitespace-nowrap">
+                    <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 px-4 py-1 bg-iw-pink rounded-full text-white text-[10px] font-black uppercase tracking-wider shadow-lg shadow-iw-pink/30 whitespace-nowrap">
                       {tier.badge}
                     </div>
                   )}
@@ -109,7 +109,7 @@ function TierCards() {
                   <div className="p-6 flex flex-col h-full">
                     <div className="mb-5">
                       <div className="flex items-center justify-between mb-1">
-                        <h3 className={`text-lg font-bold ${tier.highlighted ? "text-white" : "text-[#1E2A4A]"}`}>
+                        <h3 className={`text-lg font-bold ${tier.highlighted ? "text-white" : "text-iw-blue-deep"}`}>
                           {tier.name}
                         </h3>
                         <span className={`text-[9px] font-mono tracking-wider px-2 py-0.5 rounded ${
@@ -142,7 +142,7 @@ function TierCards() {
                       {tier.features.map((feature, j) => (
                         <li key={j} className="flex items-start gap-2 text-[13px]">
                           <Check className={`w-3.5 h-3.5 mt-0.5 shrink-0 ${
-                            tier.highlighted ? "text-[#F54476]" : "text-emerald-500"
+                            tier.highlighted ? "text-iw-pink" : "text-emerald-500"
                           }`} />
                           <span className={tier.highlighted ? "text-white/70" : "text-slate-600"}>
                             {feature}
@@ -155,8 +155,8 @@ function TierCards() {
                       onClick={() => { window.location.hash = tier.ctaHash; }}
                       className={`w-full py-3 rounded-xl font-bold text-sm transition-all ${
                         tier.highlighted
-                          ? "bg-[#F54476] hover:bg-[#E03A66] text-white shadow-lg shadow-[#F54476]/25"
-                          : "bg-[#3F5185] hover:bg-[#344573] text-white"
+                          ? "bg-iw-pink hover:bg-[#E03A66] text-white shadow-lg shadow-iw-pink/25"
+                          : "bg-iw-primary hover:bg-[#344573] text-white"
                       }`}
                     >
                       {tier.ctaLabel}
@@ -184,14 +184,14 @@ function FeatureComparisonSection() {
   const renderValue = (val: boolean | string) => {
     if (val === true) return <Check className="w-4 h-4 text-emerald-500 mx-auto" />;
     if (val === false) return <X className="w-4 h-4 text-slate-200 mx-auto" />;
-    return <span className="text-sm font-medium text-[#1E2A4A]">{val}</span>;
+    return <span className="text-sm font-medium text-iw-blue-deep">{val}</span>;
   };
 
   return (
     <section className="py-16 md:py-24 bg-slate-50">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <FadeIn className="text-center mb-12">
-          <h2 className="text-2xl md:text-3xl font-extrabold text-[#1E2A4A] mb-3">
+          <h2 className="text-2xl md:text-3xl font-extrabold text-iw-blue-deep mb-3">
             Compare All Features
           </h2>
           <p className="text-base text-slate-500">
@@ -206,7 +206,7 @@ function FeatureComparisonSection() {
               <div className="p-4 text-sm font-bold text-slate-500">Feature</div>
               {tierNames.map((name, i) => (
                 <div key={i} className={`p-4 text-sm font-bold text-center ${
-                  name === "Professional" ? "text-[#F54476]" : "text-[#1E2A4A]"
+                  name === "Professional" ? "text-iw-pink" : "text-iw-blue-deep"
                 }`}>
                   {name}
                 </div>
@@ -217,8 +217,8 @@ function FeatureComparisonSection() {
             {categories.map((category) => (
               <div key={category}>
                 {/* Category header */}
-                <div className="grid grid-cols-5 bg-[#3F5185]/5 border-b border-slate-100">
-                  <div className="col-span-5 px-4 py-2.5 text-[11px] font-black text-[#3F5185] uppercase tracking-widest">
+                <div className="grid grid-cols-5 bg-iw-primary/5 border-b border-slate-100">
+                  <div className="col-span-5 px-4 py-2.5 text-[11px] font-black text-iw-primary uppercase tracking-widest">
                     {category}
                   </div>
                 </div>
@@ -231,7 +231,7 @@ function FeatureComparisonSection() {
                       {row.tooltip && (
                         <span className="group relative">
                           <Info className="w-3 h-3 text-slate-300 cursor-help" />
-                          <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1 px-2 py-1 bg-[#1E2A4A] text-white text-[10px] rounded whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-10">
+                          <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1 px-2 py-1 bg-iw-blue-deep text-white text-[10px] rounded whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-10">
                             {row.tooltip}
                           </span>
                         </span>
@@ -258,10 +258,10 @@ function FeatureComparisonSection() {
    ═══════════════════════════════════════════════════════════════════════════ */
 
 const CATEGORY_META: Record<string, { icon: any; label: string; color: string }> = {
-  capacity: { icon: Zap, label: "Capacity", color: "#3F5185" },
-  security: { icon: Shield, label: "Security & Compliance", color: "#3F5185" },
-  support: { icon: Headphones, label: "Support", color: "#3F5185" },
-  integration: { icon: Puzzle, label: "Integration", color: "#3F5185" },
+  capacity: { icon: Zap, label: "Capacity", color: "var(--iw-primary)" },
+  security: { icon: Shield, label: "Security & Compliance", color: "var(--iw-primary)" },
+  support: { icon: Headphones, label: "Support", color: "var(--iw-primary)" },
+  integration: { icon: Puzzle, label: "Integration", color: "var(--iw-primary)" },
 };
 
 function AddOnsSection() {
@@ -271,10 +271,10 @@ function AddOnsSection() {
     <section className="py-16 md:py-24 bg-white">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <FadeIn className="text-center mb-12">
-          <span className="inline-block py-1 px-4 rounded-full bg-[#3F5185]/10 text-[#3F5185] text-xs font-bold uppercase tracking-wider mb-4">
+          <span className="inline-block py-1 px-4 rounded-full bg-iw-primary/10 text-iw-primary text-xs font-bold uppercase tracking-wider mb-4">
             Add-Ons
           </span>
-          <h2 className="text-2xl md:text-3xl font-extrabold text-[#1E2A4A] mb-3">
+          <h2 className="text-2xl md:text-3xl font-extrabold text-iw-blue-deep mb-3">
             Customize Your Plan
           </h2>
           <p className="text-base text-slate-500 max-w-2xl mx-auto">
@@ -294,17 +294,17 @@ function AddOnsSection() {
                   <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ backgroundColor: `${meta.color}10` }}>
                     <meta.icon className="w-4 h-4" style={{ color: meta.color }} />
                   </div>
-                  <h3 className="text-sm font-bold text-[#1E2A4A] uppercase tracking-wider">{meta.label}</h3>
+                  <h3 className="text-sm font-bold text-iw-blue-deep uppercase tracking-wider">{meta.label}</h3>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {addOns.map((addon) => (
                     <div key={addon.sku} className="bg-white border border-slate-200 rounded-xl p-5 hover:shadow-md hover:border-slate-300 transition-all flex items-start gap-4">
                       <div className="w-10 h-10 rounded-xl bg-slate-50 flex items-center justify-center shrink-0">
-                        <Plus className="w-5 h-5 text-[#3F5185]" />
+                        <Plus className="w-5 h-5 text-iw-primary" />
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center justify-between gap-2 mb-1">
-                          <h4 className="text-sm font-bold text-[#1E2A4A]">{addon.name}</h4>
+                          <h4 className="text-sm font-bold text-iw-blue-deep">{addon.name}</h4>
                           <span className="text-[9px] font-mono text-slate-300 bg-slate-50 px-1.5 py-0.5 rounded shrink-0">
                             {addon.sku}
                           </span>
@@ -312,7 +312,7 @@ function AddOnsSection() {
                         <p className="text-[13px] text-slate-500 leading-relaxed mb-2">{addon.description}</p>
                         <div className="flex items-center justify-between">
                           <div className="text-sm">
-                            <span className="font-bold text-[#1E2A4A]">${addon.price}</span>
+                            <span className="font-bold text-iw-blue-deep">${addon.price}</span>
                             <span className="text-slate-400 ml-1 text-[11px]">{addon.unit}</span>
                           </div>
                           <div className="flex items-center gap-2">
@@ -347,7 +347,7 @@ function PricingFAQ() {
     <section className="py-16 md:py-24 bg-slate-50">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
         <FadeIn className="text-center mb-12">
-          <h2 className="text-2xl md:text-3xl font-extrabold text-[#1E2A4A] mb-3">
+          <h2 className="text-2xl md:text-3xl font-extrabold text-iw-blue-deep mb-3">
             Pricing FAQ
           </h2>
           <p className="text-base text-slate-500">
@@ -363,7 +363,7 @@ function PricingFAQ() {
                   onClick={() => setOpenIndex(openIndex === i ? null : i)}
                   className="w-full flex items-center justify-between p-5 text-left hover:bg-slate-50 transition-colors"
                 >
-                  <span className="text-sm font-semibold text-[#1E2A4A] pr-4">{faq.question}</span>
+                  <span className="text-sm font-semibold text-iw-blue-deep pr-4">{faq.question}</span>
                   <ChevronDown className={`w-5 h-5 text-slate-400 shrink-0 transition-transform ${openIndex === i ? "rotate-180" : ""}`} />
                 </button>
                 {openIndex === i && (
@@ -386,7 +386,7 @@ function PricingFAQ() {
 
 function EnterpriseCTA() {
   return (
-    <section className="py-16 md:py-24 bg-[#1E2A4A]">
+    <section className="py-16 md:py-24 bg-iw-blue-deep">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
         <FadeIn>
           <span className="inline-block py-1 px-4 rounded-full bg-white/10 text-white/60 text-xs font-bold uppercase tracking-wider mb-5">
@@ -401,7 +401,7 @@ function EnterpriseCTA() {
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
             <button
               onClick={() => { window.location.hash = "contact"; }}
-              className="px-7 py-3.5 bg-[#F54476] hover:bg-[#E03A66] text-white rounded-full font-bold text-base shadow-lg shadow-[#F54476]/20 transition-all flex items-center gap-2 group"
+              className="px-7 py-3.5 bg-iw-pink hover:bg-[#E03A66] text-white rounded-full font-bold text-base shadow-lg shadow-iw-pink/20 transition-all flex items-center gap-2 group"
             >
               Contact Enterprise Sales <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
             </button>

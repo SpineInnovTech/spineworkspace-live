@@ -10,7 +10,7 @@ function WhatItBuilds() {
       label: "Truth (SSOT)",
       desc: "Clean, deduplicated, structured records",
       icon: <Database className="w-4 h-4" />,
-      color: "bg-[#1E2A4A]",
+      color: "bg-iw-blue-deep",
       items: ["Accounts", "Contacts", "Deals", "Tickets", "Subscriptions"]
     },
     {
@@ -18,7 +18,7 @@ function WhatItBuilds() {
       label: "Context",
       desc: "Conversations, documents, and history — preserved with provenance",
       icon: <Layers className="w-4 h-4" />,
-      color: "bg-[#3F5185]",
+      color: "bg-iw-primary",
       items: ["Slack Threads", "Emails", "Docs", "AI Chats", "Meeting Notes"]
     },
     {
@@ -26,7 +26,7 @@ function WhatItBuilds() {
       label: "Intelligence",
       desc: "Patterns across tools: churn risk, expansion signals, blockers — with evidence",
       icon: <BrainCircuit className="w-4 h-4" />,
-      color: "bg-[#F54476]",
+      color: "bg-iw-pink",
       items: ["Risk Detection", "Expansion Signals", "Next Actions", "Scoring"]
     },
     {
@@ -34,13 +34,13 @@ function WhatItBuilds() {
       label: "Control",
       desc: "AI proposes. Humans approve. Everything is auditable.",
       icon: <ShieldCheck className="w-4 h-4" />,
-      color: "bg-[#3F5185]",
+      color: "bg-iw-primary",
       items: ["Approval Gates", "RBAC", "Audit Trail", "Evidence"]
     },
   ];
 
   return (
-    <div className="bg-[#1E2A4A] rounded-[40px] p-8 md:p-10 text-white shadow-2xl shadow-[#1E2A4A]/40 border border-white/5">
+    <div className="bg-iw-blue-deep rounded-[40px] p-8 md:p-10 text-white shadow-2xl shadow-iw-blue-deep/40 border border-white/5">
       <div className="flex items-center gap-3 mb-10">
         <Logo width={32} />
         <span className="text-xs font-black text-white/30 uppercase tracking-[0.3em]">INTELLIGENCE LAYER</span>
@@ -87,22 +87,22 @@ function WhatItBuilds() {
 export function Pillars() {
   const pillars = [
     {
-      icon: <Layout className="w-10 h-10 text-[#3F5185]" />,
+      icon: <Layout className="w-10 h-10 text-iw-primary" />,
       title: "Doesn't Replace Your Tools",
       description: "IntegrateWise connects your existing tools and runs in the background. Your team keeps working the way they already do — the workspace just gets smarter.",
-      color: "border-[#3F5185]/10 hover:bg-[#3F5185]/5 hover:border-[#3F5185]/30"
+      color: "border-iw-primary/10 hover:bg-iw-primary/5 hover:border-iw-primary/30"
     },
     {
-      icon: <Sparkles className="w-10 h-10 text-[#3F5185]" />,
+      icon: <Sparkles className="w-10 h-10 text-iw-primary" />,
       title: "Preserves Your Thinking",
       description: "AI conversations, documents, meeting notes, and decisions are captured, linked to projects and customers, and resurfaced when you need them.",
-      color: "border-[#3F5185]/10 hover:bg-[#3F5185]/5 hover:border-[#3F5185]/30"
+      color: "border-iw-primary/10 hover:bg-iw-primary/5 hover:border-iw-primary/30"
     },
     {
-      icon: <ShieldCheck className="w-10 h-10 text-[#F54476]" />,
+      icon: <ShieldCheck className="w-10 h-10 text-iw-pink" />,
       title: "Keeps Humans in Control",
       description: "AI suggests. You decide. Every recommendation includes why it was made, what sources it used, and what will change if executed. Every action is approval-gated and auditable.",
-      color: "border-[#F54476]/10 hover:bg-[#F54476]/5 hover:border-[#F54476]/30"
+      color: "border-iw-pink/10 hover:bg-iw-pink/5 hover:border-iw-pink/30"
     }
   ];
 
@@ -110,7 +110,7 @@ export function Pillars() {
     <section className="py-24 md:py-32 bg-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-20 md:mb-24">
-          <h2 className="text-4xl md:text-5xl font-black text-[#1E2A4A] leading-[1.1] mb-8 tracking-tight uppercase">A Workspace That Understands Your Work</h2>
+          <h2 className="text-4xl md:text-5xl font-black text-iw-blue-deep leading-[1.1] mb-8 tracking-tight uppercase">A Workspace That Understands Your Work</h2>
           <p className="text-xl text-slate-500 max-w-3xl mx-auto font-medium">
             IntegrateWise is a workspace that brings your fragments together — empowered by AI that continuously turns them into usable intelligence.
           </p>
@@ -133,7 +133,7 @@ export function Pillars() {
                     {pillar.icon}
                   </div>
                   <div>
-                    <h3 className="text-2xl font-black text-[#1E2A4A] mb-4 tracking-tight">{pillar.title}</h3>
+                    <h3 className="text-2xl font-black text-iw-blue-deep mb-4 tracking-tight">{pillar.title}</h3>
                     <p className="text-lg text-slate-500 leading-relaxed font-medium">{pillar.description}</p>
                   </div>
                 </div>

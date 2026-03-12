@@ -52,7 +52,7 @@ export function ShowcaseAnimation() {
             <div className="space-y-4">
               {[...Array(6)].map((_, i) => (
                 <div key={i} className="flex items-center gap-3">
-                  <div className={`w-8 h-8 rounded-lg ${i === 1 ? 'bg-[var(--iw-primary)]/10' : 'bg-slate-200/50'}`} />
+                  <div className={`w-8 h-8 rounded-lg ${i === 1 ? 'bg-iw-primary/10' : 'bg-slate-200/50'}`} />
                   <div className={`h-2 flex-1 bg-slate-200 rounded-full hidden sm:block ${i === 1 ? 'w-16' : 'w-24'}`} />
                 </div>
               ))}
@@ -127,7 +127,7 @@ export function ShowcaseAnimation() {
                   {/* Drawer Header */}
                   <div className="p-4 border-b border-slate-100 bg-slate-50/30 flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                       <div className="w-8 h-8 rounded-lg bg-[var(--iw-primary)] flex items-center justify-center text-white">
+                       <div className="w-8 h-8 rounded-lg bg-iw-primary flex items-center justify-center text-white">
                          <Brain className="w-4 h-4" />
                        </div>
                        <div>
@@ -156,12 +156,12 @@ export function ShowcaseAnimation() {
                                <Package className="w-3 h-3 text-slate-400" />
                             </div>
                             <div className="p-3 bg-slate-50 rounded-2xl rounded-tl-none text-[12px] text-slate-600 leading-relaxed font-medium">
-                              Analyzing <span className="text-[var(--iw-primary)] font-bold">Renewal Risk</span> for Acme Corp.
+                              Analyzing <span className="text-iw-primary font-bold">Renewal Risk</span> for Acme Corp.
                             </div>
                           </div>
                           <div className="space-y-3 pt-2">
                             <div className="flex items-center gap-3">
-                              <div className="w-1 h-8 rounded-full bg-[var(--iw-primary)]" />
+                              <div className="w-1 h-8 rounded-full bg-iw-primary" />
                               <div className="text-[10px] text-slate-400 font-bold">
                                 Salesforce: Support usage down 40%<br />
                                 Zendesk: 3 P1 tickets escalated
@@ -187,16 +187,16 @@ export function ShowcaseAnimation() {
                           exit={{ opacity: 0, scale: 0.95 }}
                           className="space-y-4"
                         >
-                          <div className="bg-[var(--iw-pink)]/5 border border-[var(--iw-pink)]/10 p-4 rounded-2xl">
+                          <div className="bg-iw-pink/5 border border-iw-pink/10 p-4 rounded-2xl">
                              <div className="flex items-center gap-2 mb-3">
-                               <Shield className="w-4 h-4 text-[var(--iw-pink)]" />
-                               <span className="text-[11px] font-black text-[var(--iw-pink)] uppercase tracking-tighter">Proposed Action</span>
+                               <Shield className="w-4 h-4 text-iw-pink" />
+                               <span className="text-[11px] font-black text-iw-pink uppercase tracking-tighter">Proposed Action</span>
                              </div>
                              <p className="text-[13px] font-bold text-slate-800 leading-snug mb-4">
                                Trigger "High Risk" Playbook & Notify Account Team via Slack.
                              </p>
                              <div className="flex gap-2">
-                               <button className="flex-1 h-9 rounded-xl bg-[var(--iw-pink)] text-white text-[11px] font-black flex items-center justify-center gap-1.5 shadow-lg shadow-[var(--iw-pink)]/20">
+                               <button className="flex-1 h-9 rounded-xl bg-iw-pink text-white text-[11px] font-black flex items-center justify-center gap-1.5 shadow-lg shadow-iw-pink/20">
                                   APPROVE <CheckCircle2 className="w-3.5 h-3.5" />
                                </button>
                                <button className="w-9 h-9 rounded-xl border border-slate-200 flex items-center justify-center text-slate-400">
@@ -211,7 +211,7 @@ export function ShowcaseAnimation() {
                                 <motion.div 
                                   initial={{ width: 0 }}
                                   animate={{ width: "94%" }}
-                                  className="h-full bg-[var(--iw-primary)]"
+                                  className="h-full bg-iw-primary"
                                 />
                               </div>
                               <span className="text-[10px] font-black">94%</span>
@@ -317,8 +317,8 @@ export function ShowcaseAnimation() {
       </div>
 
       {/* Floating Indicators */}
-      <div className="absolute -top-10 -left-10 w-40 h-40 bg-[var(--iw-primary)]/5 rounded-full blur-[60px] pointer-events-none" />
-      <div className="absolute -bottom-10 -right-10 w-40 h-40 bg-[var(--iw-pink)]/5 rounded-full blur-[60px] pointer-events-none" />
+      <div className="absolute -top-10 -left-10 w-40 h-40 bg-iw-primary/5 rounded-full blur-[60px] pointer-events-none" />
+      <div className="absolute -bottom-10 -right-10 w-40 h-40 bg-iw-pink/5 rounded-full blur-[60px] pointer-events-none" />
     </div>
   );
 }

@@ -9,7 +9,7 @@ export function Hero() {
       {/* Background blurs */}
       <div className="absolute inset-0 pointer-events-none opacity-20 hidden lg:block">
         <div className="absolute top-[10%] left-[10%] w-[400px] h-[400px] bg-[#0EA0EA5E9E9] rounded-full blur-[120px]" />
-        <div className="absolute bottom-[10%] right-[15%] w-[350px] h-[350px] bg-[#F54476] rounded-full blur-[120px]" />
+        <div className="absolute bottom-[10%] right-[15%] w-[350px] h-[350px] bg-iw-pink rounded-full blur-[120px]" />
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
@@ -24,7 +24,7 @@ export function Hero() {
             </span>
             <h1 className="text-4xl sm:text-6xl md:text-8xl font-black text-[#0C0C122222] leading-[1.1] mb-8 tracking-tight">
               Work Isn't Hard.<br />
-              <span className="text-[#F54476]">Fragmented Work Is.</span>
+              <span className="text-iw-pink">Fragmented Work Is.</span>
             </h1>
             <p className="text-lg md:text-xl text-slate-500 mb-10 max-w-2xl mx-auto leading-relaxed font-medium">
               You bounce between CRM, billing, support, Slack, email, docs, dashboards, and AI tools — not to do work, but to rebuild context for one decision. IntegrateWise stops the plumbing.
@@ -32,7 +32,7 @@ export function Hero() {
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
               <button
                 onClick={() => { window.location.hash = "app"; }}
-                className="w-full sm:w-auto px-10 py-5 bg-[#F54476] hover:bg-[#E03A66] text-white rounded-full font-black text-lg shadow-2xl shadow-[#F54476]/30 transition-all flex items-center justify-center gap-3 group"
+                className="w-full sm:w-auto px-10 py-5 bg-iw-pink hover:bg-[#E03A66] text-white rounded-full font-black text-lg shadow-2xl shadow-iw-pink/30 transition-all flex items-center justify-center gap-3 group"
               >
                 STOP THE PLUMBING <ArrowRight className="w-6 h-6 group-hover:translate-x-1 transition-transform" />
               </button>
@@ -76,7 +76,7 @@ export function Hero() {
             {/* Floating Element — AI Memory */}
             <div className="absolute bottom-[20%] -right-8 hidden lg:block bg-white p-4 rounded-2xl shadow-2xl border border-slate-100 animate-bounce-slow-delay">
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-xl bg-[#F54476]/10 flex items-center justify-center text-[#F54476]">
+                <div className="w-12 h-12 rounded-xl bg-iw-pink/10 flex items-center justify-center text-iw-pink">
                   <Sparkles className="w-6 h-6" />
                 </div>
                 <div>
