@@ -20,7 +20,7 @@ The **Adaptive Spine** is **intelligent plumbing** that connects all your busine
 | **Workspace & UI** | Dashboards, department modules, goals & metrics, cross-domain links, Evidence Drawer |
 | **Pipeline & sync** | 8-stage Loader, Normalizer, creamy (60s) / needed (~1 day) / delta sync, webhooks |
 
-**One Spine.** All features — connectors, intelligence, workspace, goals, context, AI insights — connect through it. Value is delivered only when the **whole chain** (ingestion, context, intelligence, UI) runs on the Spine. If it's not in the Spine, it's not in the system.
+**One Spine.** All features — connectors, intelligence, workspace, goals, context, AI insights — connect through it. Value is delivered only when the **whole chain** (ingestion, context, intelligence, UI) runs on the Spine.
 
 ---
 
@@ -282,9 +282,7 @@ This is the **complete end-to-end wiring**: every user and system action flows t
 
 ## Spine-Only Execution: The Whole Stack
 
-**Whatever happens in the workspace** must be based on the adaptive schema only — **only then** is value delivered for that particular domain or that particular use case.
-
-It is **not only** Stage 1 (Spine Schema Based Connector → Loader → Normalizer → Spine) that runs on the Spine. **The entire system** runs on the Spine data structure only. Only then does it deliver real intelligence, cater to every user’s needs, and deliver value.
+Same principle as [Core Principle](#core-principle) above: the **entire system** (not only Stage 1) runs on the Spine data structure only — Connector → Loader → Normalizer → Spine → Intelligence → UI.
 
 | Part of the system | Spine-only rule | Why it matters |
 |--------------------|-----------------|----------------|
@@ -299,15 +297,15 @@ It is **not only** Stage 1 (Spine Schema Based Connector → Loader → Normaliz
 | **AI (reasoning, recommendations)** | AI reasons **over Spine only** (Entity 360 = A+B). Read-only Library + Knowledge for insights. No chat content in truth. | **AI is intelligent** — insights traceable to Spine; chat content never in Entity 360 or context. |
 | **Spine UI** | Renders what Spine (and Depth Matrix) allow for the tenant’s connector set and readiness. | **Every user’s needs** — per department, per depth level, from one Spine. |
 
-**Summary:** **Whatever happens in the workspace** — connectors, onboarding, data schema, ingestion, context, intelligence, every backend service, every screen, every domain, every use case — is **based on the Adaptive Spine only**. The Spine is the adaptive schema; there is no separate data schema. **Only then** is value delivered for that particular domain or that particular use case. That is what makes intelligence real, context useful, and value delivered for every user.
+**Summary:** The table above is the single place that states the Spine-only rule per part of the system. No separate data schema; value only when the stack runs on the Adaptive Spine.
 
 ---
 
 ## Cognitive Loop: Spine as Base (Flow A + Flow B linked to truth; Flow C never in truth)
 
-The same flow with **Spine as base for the rest**. **Flow A** (structured connectors) and **Flow B** (Doc/Mail/PDF/Images/Chats connectors) feed Spine and Knowledge and thus **Entity 360**. **Flow C** (AI connectors) does **not** feed Entity 360 or truth: AI chats never link to truth or context; AI gets read-only access to No-Hallucination Library and Knowledge UI so **AI insights** can flow (twin-based, persistent chats). The loop runs on Spine + Knowledge; approvals are hard-gated; evidence is recorded.
+Flow A and B feed Spine and **Entity 360**; **Flow C never feeds truth** (see [Connectors: Flow A, B, C](#5-connectors-flow-a-flow-b-flow-c-flow-b-and-flow-c-are-connectors-not-separate-flows)). The loop runs on Spine + Knowledge; approvals are hard-gated; evidence is recorded.
 
-**Convergence at Entity 360:** **Spine UI**, **Context UI**, and **Knowledge UI** converge at **ENTITY 360**. Entity 360 **never writes data** — it is **read-only**. **THINK** provides AI-suggested, proactive insights based on Entity 360 data. **ACT** executes suggested workflows (Twin Agent + connected tools via integration); **GOVERN** (audit, policy) and **ADJUST** (deny → feedback) complete the loop. **REPEAT/LOOP runs only with structured inputs (Flow A/B), NOT agents.** No Hallucination Library, Python Intelligence, Accelerators, and webhooks are in sync with this model. See [SPINE_END_TO_END_FLOW_DIAGRAM.md](SPINE_END_TO_END_FLOW_DIAGRAM.md) § Canonical diagram (inputs → truth → cognitive loop).
+**Convergence:** Spine UI, Context UI, and Knowledge UI converge at **Entity 360** (read-only). THINK → proposals; GOVERN → gate; HITL → queue; ACT/ADJUST → execute or learn. REPEAT runs on structured inputs (Flow A/B), not agents. See [SPINE_END_TO_END_FLOW_DIAGRAM.md](SPINE_END_TO_END_FLOW_DIAGRAM.md) for the canonical diagram.
 
 ```
 Flow A (Spine) + Flow B (Knowledge, linked to Spine)  →  ENTITY 360
@@ -355,8 +353,6 @@ Flow C (AI connectors): read-only Library + Knowledge UI → AI insights only; c
 | **Evidence Drawer** | Evidence recorded from the loop; queryable, Spine-linked. |
 
 **Value rule:** All of the above add **value** only when they act **based on Spine only** — Entity 360 from Spine (+ Knowledge/Signals linked to Spine), THINK/GOVERN/ACT/ADJUST on Spine-shaped data, Pipeline and Evidence Spine-linked. If any step runs on data outside the Spine, it is **mere execution with no real value**; the loop must be Spine-based end-to-end for value delivery.
-
-Spine remains the base: Flow A lands in Spine; Flow B connectors keep docs/mails/PDFs linked to Spine; Entity 360 is Spine + Knowledge + Signals only (Flow A + Flow B). Flow C (AI connectors) never writes chat content to truth or context; AI gets read-only Library + Knowledge for insights. Pipeline updates Spine (and Knowledge); Evidence is recorded with Spine linkage.
 
 ### Cognitive Loop — Fully Wired
 
@@ -461,17 +457,7 @@ FLOW A (Connectors → Spine)  +  FLOW B (Doc/Mail/PDF/Images/Chats → Spine, l
                   └──────────────────┘
 ```
 
-| Step / component | Status | Notes |
-|------------------|--------|--------|
-| **Entity 360** | FIXED | Flow A+B+C meet here; Knowledge search uses POST (correct HTTP method). |
-| **THINK** | WIRED | SignalEngine (A+B+C) → Situations → action_proposals → ProposedActions. |
-| **GOVERN** | WIRED | Policy check (canExecute); Act calls govern check before execute; no approval token = no execution. |
-| **HITL Queue** | FIXED | Integrate writes to both Durable Object and Supabase `actions` table; unified source of truth; pending_approval. |
-| **ACT** | FIXED | Real connector write-back via CONNECTOR service binding. |
-| **ADJUST** | WIRED | Writes to decision_memory; notifies Think (rejection feedback). |
-| **REPEAT** | FIXED | Act → PIPELINE write; re-ingest result → Think picks up signals from updated Spine (closes loop). |
-| **Evidence** | WIRED | audit_log → Evidence panel; entity-linked; source attribution. |
-| **AI Agents** | FIXED | CONNECTOR + KNOWLEDGE + PIPELINE service bindings; 6 agent types via MCP; can call tools via connectors. |
+**Exact status:** See the **Report: Wiring & implementation status** table above (§ Cognitive Loop — Fully Wired) for the single canonical list; no duplicate status table here.
 
 ---
 
@@ -511,7 +497,7 @@ Spine schema (migrations) + spine_schema_registry
          └──→ Spine UI: domain list and module content from Spine + Depth Matrix
 ```
 
-**If it’s not in the Spine, it’s not wired.** Spine Schema Based Connector, Loader, Normalizer, Intelligence, and Spine UI all align to the same Spine schema — no duplicate field lists or parallel configs.
+Same rule as [Wiring](#wiring): if it’s not in the Spine, it’s not wired. Loader, Normalizer, Intelligence, and Spine UI align to the same Spine schema — no duplicate field lists or parallel configs.
 
 ---
 
@@ -745,7 +731,7 @@ No stage invents its own schema or capability set; everything is derived from th
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
-│  SPINE SCHEMA BASED CONNECTOR (28 app + Gateways + MCP + AI + Accelerators + Webhooks) │
+│  SPINE SCHEMA BASED CONNECTOR (catalog connectors + Gateways + MCP + AI + Accelerators + Webhooks) │
 └─────────────────────────────────────────────────────────────────────────────┘
        │
        ▼
@@ -789,7 +775,7 @@ Documents / Emails / Chats / Meetings
 
 ### Stage 3: Spine → Intelligence Layer
 
-This is the same flow as **Cognitive Loop: Spine as Base (Flow A + B + C)** — Entity 360 (Spine + Knowledge + Signals) → THINK → GOVERN → HITL → ACT/ADJUST → Pipeline → Spine/Knowledge updated → Evidence Drawer.
+Same flow as [Cognitive Loop: Spine as Base](#cognitive-loop-spine-as-base-flow-a--flow-b-linked-to-truth-flow-c-never-in-truth): Entity 360 → THINK → GOVERN → HITL → ACT/ADJUST → Pipeline → Spine/Knowledge updated → Evidence Drawer.
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
@@ -1211,11 +1197,46 @@ All of the following resolve `tenant_id` → tenant Spine config and scope behav
 
 **After triage (memory):** Promoted items are the **shared triaged memory** that all AIs can read. They are linked to Spine via `entity_type` / `entity_id` (or `linked_entity_id`). That linkage is what makes AI chat **connect into Entity 360** and then into THINK, evidence, and the rest of the loop.
 
+**Differentiation — two spaces (not mixed):** AI accesses **only** the curated space. Everything else lives in a **separate** space so the two never collapse or mix.
+
+| Space | Contents | Who uses it |
+|-------|----------|-------------|
+| **Curated (AI-facing)** | **No-Hallucination Library** (llm.txt, context.json, .well-known/ai-context.json) **+** **triaged/consolidated session summaries** (after triage → consolidation → optional review). This is the single source of truth for what AI is allowed to read from Flow C. | **AI agents only** — THINK, twin, Entity 360 (when including AI sessions), Brainstorm, Knowledge search over promoted memory. No raw or un-triaged content here. |
+| **Separate (working storage)** | Raw capture: `ai_sessions`, `ai_session_memories`; triage inputs/outputs (`triage_results` before promote); embeddings and working tables. The **rest** — everything that has not passed triage and consolidation — is written and kept **here only**. | Pipeline, consolidator, review queues, and internal services. **Not** exposed as the Library or as session summaries that AI reads. |
+
+So: **consolidated memory after triage** becomes (or feeds) the **No-Hallucination Library + Session summaries** that AI sees. The **rest** is written into the **separate space** and is never mixed with the curated space. Both stay distinct.
+
+### Full sequence: MCP Connector → Triage bot (Cloudflare AI) → Consolidation → Review → Update and access of memory by AI agents
+
+This sequence is the **canonical pipeline** for Flow C session memory: from capture to triage, consolidation, optional review, and finally read access by AI agents (THINK, Entity 360, twin).
+
+| Step | Component | What happens | Storage / API |
+|------|------------|---------------|---------------|
+| **1. Capture** | **MCP Connector** | Tools: `kb.write_session_summary`, `POST /v1/mcp/save_session_memory`, `POST /v1/mcp/capture_session`. Writes `tenant_id`, `session_id`, `tool_source`, `summary`, `memories[]` (optional `entity_type`/`entity_id`). | **D1** + **Supabase**: `ai_sessions`, `ai_session_memories`. Optional: trigger Knowledge embed (chunk/session embeddings). |
+| **2. Triage** | **Triage bot (Cloudflare AI)** | After capture (or via queue): Workers AI (e.g. `@cf/meta/llama-3.1-8b-instruct`) runs on session summary/memories to produce **priority**, **category**, **sentiment**, optional **entity link**. Result written for downstream consolidation and review. | **Supabase**: `triage_results` (message triage) or **ai_memory_triage** (session/memory triage); platform e.g. `integratewise_session`. |
+| **3. Consolidation** | **Memory Consolidator** | Cron (hourly/daily/weekly). Fetches recent sessions from **IQ Hub** `GET /iq/sessions?start_time=…&end_time=…&limit=…` (per tenant). Groups by topic/user/account; dedupes; scores; promotes high-confidence items to shared pool. | **Supabase**: `consolidated_memories`. Consolidator uses **IQ_HUB** binding → GET /iq/sessions; **THINK** for summaries. |
+| **4. Review** | **Optional HITL** | Promoted items can be queued for human review before becoming “shared triaged memory” (e.g. `ai_memory_queue` → approve → promote). Message triage uses `triage_actions` for Slack/Discord. | **Supabase**: `triage_actions` (messages); optional `ai_memory_queue` (memory promote). |
+| **5. Update and access by AI agents** | **Entity 360 / THINK / Knowledge** | **Consolidated** and **promoted** memory is read by: Entity 360 (sessions/memories linked by `entity_type`/`entity_id`), THINK (fuseSources: spine + context + AI sessions/insights), twin/proactive, and Knowledge search. | **APIs**: BFF `buildAccount360View` (IQ Hub sessions); Think `fuseSources`; **GET /iq/memories/retrieve**, **POST /iq/sessions/search**; `consolidated_memories` in Supabase. |
+
+**Data flow (single ref):**
+
+```
+MCP Connector (save_session_memory) → separate space (ai_sessions, ai_session_memories, etc.)
+       → Triage bot (Cloudflare AI) → triage_results / ai_memory_triage
+       → IQ Hub GET /iq/sessions ← Memory Consolidator (cron)
+       → Consolidation → consolidated_memories
+       → (optional) Review → promote to shared pool
+       → Curated space: No-Hallucination Library + session summaries ← AI agents read only this (Entity 360, THINK, twin, Knowledge)
+       (Separate space and curated space are not mixed.)
+```
+
+**Implementation status:** MCP capture and D1/Supabase write are wired. **Triage (Cloudflare AI)** is wired: MCP Connector calls **POST /v1/triage/session** on Knowledge after save; Knowledge uses Workers AI (`@cf/meta/llama-3.1-8b-instruct`) to classify priority/category/sentiment and writes to `triage_results` (platform=`integratewise_session`). **GET /iq/sessions** is implemented in IQ Hub (Supabase `ai_sessions`); Knowledge mounts IQ Hub at `/iq` and has **IQ_HUB** self-binding so the Memory Consolidator (cron) can fetch sessions. Consolidation (cron) runs hourly. **AI agent access:** Entity 360, THINK, and Knowledge read memory via **GET /iq/memories/retrieve**, **POST /iq/sessions/search**, and `consolidated_memories`; BFF `buildAccount360View` and Think `fuseSources` consume sessions/insights. Review (HITL promote) remains optional; verify `consolidated_memories` and triaged rows are queried in your deployment.
+
 ---
 
 ## Where Things Connect: Entity 360 → Think → Govern → HITL → Signals → Evidence → Adjust → Repeat
 
-**Entity 360** is the single aggregated view THINK (and the loop) use. It is **not** one table: it is built from **Spine + Knowledge + Signals** (and optionally AI sessions) per entity.
+**Entity 360** is the single aggregated view THINK and the loop use (built from Spine + Knowledge + Signals per entity; optionally AI sessions when linked). Flow C does not feed truth — see [Connectors Flow A/B/C](#5-connectors-flow-a-flow-b-flow-c-flow-b-and-flow-c-are-connectors-not-separate-flows).
 
 | Input | Where it comes from | How it connects |
 |-------|--------------------|-----------------|
@@ -1230,9 +1251,16 @@ All of the following resolve `tenant_id` → tenant Spine config and scope behav
 - **BFF/Workflow:** `buildAccount360View` — fetches from Spine, IQ Hub (sessions), Think (signals) and returns one account-360 payload.
 - **Think (fusion):** `fuseSources` — fetches spine (signals, metrics, events), context (artifacts, emails, documents), AI (sessions, insights), plus semantic chunks/sessions; **buildEvidenceRefs** produces **evidence_refs** (spine_signal, context_artifact, ai_session, ai_semantic, etc.). Evidence is persisted to **evidence_refs** (D1/Supabase) and used by THINK for proposals and narratives.
 
+**THINK as the bridge (AI + Truth + Context, no business storage):** THINK is the **bridge** where **AI** (sessions, insights, reasoning), **Truth** (Spine entities, signals, metrics), and **Context** (Knowledge, docs, emails, artifacts) come together for reasoning. It **never writes business data** to the Spine — i.e. it does not create or update Spine entity rows (accounts, deals, contacts, etc.). It *does* persist **audit/loop artifacts** only: `evidence_refs` (provenance for proposals), `situations`, and `action_proposals` (ProposedActions) so the loop (GOVERN → HITL → ACT) and Evidence Drawer can operate. Actual truth updates happen only when **ACT** runs (write-back via connectors/pipeline → Spine). There is no other service that plays this “fusion bridge” role; **Entity 360** is the read-only *view* that assembles Truth + Context + Signals; **THINK** is the *reasoning* layer that consumes that view and produces proposals.
+
+**THINK capabilities (product) — implemented and wired:**
+- **AI suggests based on Spine + Context** — All suggestions, proposals, and insights are grounded in Entity 360 (Spine + Knowledge + Signals); no suggestions from data outside truth or context.
+- **Twin can act inside the Think engine** — **POST /api/v1/cognitive/twin/act**: `draft_only: true` returns suggested summary and next steps; `draft_only: false` runs GOVERN then ACT. Wired: Gateway → INTELLIGENCE → cognitive-brain; frontend `cognitive.twinAct()`.
+- **Workflow ideas and daily insights by user persona** — **GET /api/v1/cognitive/insights/daily** and **GET /api/v1/cognitive/insights/workflow-ideas** return persona from tenant_spine_config and persona-filtered content; **GET /api/v1/cognitive/twin/proactive** includes persona. Frontend: cognitive.insightsDaily(), cognitive.insightsWorkflowIdeas(), cognitive.twinProactive(). THINK surfaces **workflow ideas** (suggested automations, playbooks) and **daily insights** (e.g. “Accounts to watch”, “Decisions to review”) tailored to **user persona**: department, industry, role, and tenant Spine config (getSpineConfig(industry, department)) so each user sees relevant, actionable suggestions.
+
 **Loop (how they connect in order):**
 
-1. **Entity 360** — Spine + Knowledge + Signals (+ AI sessions/memories linked by entity). Single place THINK reads from.
+1. **Entity 360** — Single place THINK reads from (Spine + Knowledge + Signals; optional AI sessions linked by entity).
 2. **THINK** — Consumes Entity 360 (and evidence_refs); produces **action_proposals** (Spine-shaped).
 3. **GOVERN** — Hard gate: checks policies; no execution without approval. Uses Spine + proposal.
 4. **HITL** — Pending items in workflow (Durable Object + actions table). UI shows queue; user **Approve** or **Deny**.
@@ -1242,9 +1270,9 @@ All of the following resolve `tenant_id` → tenant Spine config and scope behav
 8. **ADJUST** — Learns from denials / feedback; can refine extraction or scoring (e.g. triage).
 9. **Pipeline** — Spine (and Knowledge) updated; Entity 360 picks up new data and signals → **repeat**.
 
-**Value rule (same as above):** This loop delivers **value** only when every step acts **on Spine only** (Entity 360 from Spine + Spine-linked Knowledge/Signals; THINK/GOVERN/ACT/ADJUST on Spine-shaped data; Pipeline/Evidence Spine-linked). If any part runs on data outside the Spine, it is **mere execution with no real value**.
+**Value rule:** Same as [Spine-Only Execution](#spine-only-execution-the-whole-stack): value only when every step acts on Spine only; otherwise mere execution with no real value.
 
-So: **AI chat storage via MCP** → raw in `ai_sessions`/`ai_session_memories` → (optional) **triage** (message triage in `triage_results`; memory triage → `consolidated_memories` / shared pool with **entity link**) → **Entity 360** includes those sessions/memories by `entity_type`/`entity_id` and semantic search → **THINK** fuses Spine + context + AI into **evidence_refs** and proposals → **GOVERN** → **HITL** → **ACT** / **ADJUST** → pipeline updates → **repeat**.
+**Flow C memory path:** MCP → raw sessions → triage → consolidated_memories / shared pool (entity link) → Entity 360 can include linked sessions → THINK fuses into evidence_refs and proposals → GOVERN → HITL → ACT/ADJUST → repeat. See [AI Chat Storage via MCP](#ai-chat-storage-via-mcp-and-after-triage) for the full sequence.
 
 ---
 
@@ -1334,14 +1362,14 @@ Connector data reaches the Spine in **two phases for initial load** (no full syn
 
 | Component | Role |
 |-----------|------|
-| **Connector-sync service** (generic: any provider) | Single sync service for **all app connectors** — **28 connectors** (current count) across CRM, billing, support, productivity, and other categories. (Domain-level: Gateways, MCP, AI Connectors, Accelerators, and Webhooks use their own paths but align to the same Spine.) POST `/api/sync/:tenantId` with `{ provider, entities, phase?, fullSync? }`. Supports **Phase 1** `phase: 'creamy'` (60s cap), **Phase 2** `phase: 'needed'` (chunked over ~1 day), and **delta** (`since`). Queue jobs to SYNC_QUEUE; process job calls CONNECTOR binding with `phase` / `since` / `cursor` / `limit`; entities → PIPELINE_QUEUE; KV status per tenant+provider (`lastSyncCompleted`, `nextSyncDue`, `last_creamy_at`). Cron: delta jobs after Phase 2 complete. Provider→entity map is configurable per provider (e.g. CRM: contacts, accounts, deals; billing: customers, subscriptions; support: tickets, users). |
+| **Connector-sync service** (generic: any provider) | Single sync service for **all app connectors** — catalog connectors (see [ENTERPRISE_CONNECTOR_SPEC.md](ENTERPRISE_CONNECTOR_SPEC.md); target 50) across CRM, billing, support, productivity, and other categories. (Domain-level: Gateways, MCP, AI Connectors, Accelerators, and Webhooks use their own paths but align to the same Spine.) POST `/api/sync/:tenantId` with `{ provider, entities, phase?, fullSync? }`. Supports **Phase 1** `phase: 'creamy'` (60s cap), **Phase 2** `phase: 'needed'` (chunked over ~1 day), and **delta** (`since`). Queue jobs to SYNC_QUEUE; process job calls CONNECTOR binding with `phase` / `since` / `cursor` / `limit`; entities → PIPELINE_QUEUE; KV status per tenant+provider (`lastSyncCompleted`, `nextSyncDue`, `last_creamy_at`). Cron: delta jobs after Phase 2 complete. Provider→entity map is configurable per provider (e.g. CRM: contacts, accounts, deals; billing: customers, subscriptions; support: tickets, users). |
 | **Loader** (`services/loader`) | Webhooks and manual ingest → PIPELINE_QUEUE. When implementing sync: **Phase 1** = call connector with `phase: 'creamy'` and strict limits so 60s is achievable; **Phase 2** = enqueue needed-extraction jobs (chunked, cursor-based) over ~1 day. `scheduled()` can run delta after Phase 2. CONNECTOR binding exposes sync with `phase`, `since`, `cursor`, `limit` for any provider. |
 | **Pipeline** | Same for all loads (creamy, needed, delta): each message = one or more raw records → 8-stage (Analyze → Classify → Filter → Refine → Extract → Validate → Sanity → Sectorize) → Normalizer → Spine. Idempotency/dedup by external_id + tenant. Provider-agnostic. |
 | **Cursor / last_sync storage** | **KV:** connector-sync uses `CONNECTOR_STATUS` (`sync:{tenantId}:{provider}`) with `lastSyncCompleted`, `nextSyncDue`, `last_creamy_at`. **Supabase:** `connectors.last_sync` (packages/types), `data_source_sync` (sync_type: full/incremental/webhook, completed_at), and per-provider sync log tables where present (e.g. CRM sync log, billing sync log). **Loader audit:** `LoaderAuditSchema` has `next_cursor` for resumable fetch. |
 
 ### Contract for sync endpoint (CONNECTOR binding)
 
-When connector-sync (or loader) calls the CONNECTOR worker for sync, the contract is **provider-agnostic** and supports **two-phase initial** and **delta** for any of the **28 connectors** (CRM, billing, support, productivity, etc.):
+When connector-sync (or loader) calls the CONNECTOR worker for sync, the contract is **provider-agnostic** and supports **two-phase initial** and **delta** for any catalog connector (CRM, billing, support, productivity, etc.):
 
 - **Request:** `POST /api/v1/connector/sync/:provider/:entityType`  
   Body: `{ phase?: 'creamy' | 'needed', since?: string (ISO), limit?: number, cursor?: string }`  
@@ -1441,7 +1469,7 @@ It is:
 ✓ The intelligence substrate (rich fields enable rich insights; AI and L2 reason over Spine only)
 
 Without the Spine: 12 departments disconnected, empty dashboards, shallow AI
-With the Spine:    One substrate, 28 app connectors + Gateways + MCP + AI Connectors + Accelerators + Webhooks, expanded per department need, Depth Matrix per domain, value in 60s, deep intelligence
+With the Spine:    One substrate, catalog connectors + Gateways + MCP + AI Connectors + Accelerators + Webhooks, expanded per department need, Depth Matrix per domain, value in 60s, deep intelligence
 ```
 
 **Next Steps:**
