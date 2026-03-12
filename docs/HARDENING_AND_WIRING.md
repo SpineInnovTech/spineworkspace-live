@@ -1,0 +1,204 @@
+# Hardening and Wiring
+
+> Single reference for **hardening** (Spine-only, tenant-scoped behaviour) and **wiring** (request path, API contracts, service bindings) across the IntegrateWise OS.  
+> **Spine architecture:** [SPINE_AS_FOUNDATION_ARCHITECTURE.md](SPINE_AS_FOUNDATION_ARCHITECTURE.md) | **Wiring check:** [WIRING_CHECK_SUMMARY.md](WIRING_CHECK_SUMMARY.md) | **Flow diagram:** [SPINE_END_TO_END_FLOW_DIAGRAM.md](SPINE_END_TO_END_FLOW_DIAGRAM.md)
+
+---
+
+## End-to-end wiring (full path)
+
+**Frontend → Gateway → Worker → Spine/stores.** All traffic goes through the Gateway; all data is Spine-shaped or Spine-linked.
+
+### 1. Request path (frontend → backend)
+
+| Step | Component | Wiring |
+|------|-----------|--------|
+| 1 | **Frontend** (`apps/web`, `api-client.ts`) | `apiFetch(path)` with `Authorization: Bearer <JWT>`, `x-tenant-id`, `x-view-context`. Base: `VITE_API_BASE_URL` (Gateway). Calls: `getTenantConfig`, `getDashboard`, `getReadiness`, `getProjection`, `initializeWorkspace`, `getApprovalQueue`, `hitlAction(actionId, decision)`, `getEvidence`, pipeline/connector/intelligence/knowledge as needed. |
+| 2 | **Gateway** (`services/gateway`) | JWT + RBAC; `routeRequest()` matches path prefix → binding; forwards to BFF \| CONNECTOR \| PIPELINE \| INTELLIGENCE \| KNOWLEDGE. CORS: Authorization, x-tenant-id, x-idempotency-key, x-correlation-id, x-view-context, x-approval-token. |
+| 3 | **Downstream Worker** | BFF (workspace, HITL, evidence, analytics, stream), CONNECTOR (sync, OAuth), PIPELINE (loader, normalizer, spine), INTELLIGENCE (think, govern, act, signals, twin, insights, context-to-truth), KNOWLEDGE (documents, embeddings). Each reads/writes **Spine or Spine-shaped only**. |
+| 4 | **Stores** | **Supabase:** Spine tables, `tenant_spine_config`, actions, audit_log, context_extractions, files, ai_sessions. **Cloudflare:** D1 (analytics), KV (session/rate), R2 (blobs), Queues (PIPELINE_QUEUE, SIGNAL_QUEUE). |
+
+### 2. Gateway route table (path prefix → Worker)
+
+| Path prefix | Worker | Role |
+|-------------|--------|------|
+| `/api/v1/workspace` | BFF | tenant-config, dashboard, projection, readiness, initialize |
+| `/api/v1/cognitive/hitl`, `evidence`, `audit` | BFF | HITL queue, evidence, audit |
+| `/api/v1/connector`, `/api/v1/connectors` | CONNECTOR | Sync, OAuth, list/authorize/callback/status; **MCP**: config/mcp-server, mcp/*, tools, invoke, v1/mcp/* (connector strips prefix and routes to mcp-connector) |
+| `/api/v1/pipeline`, `/api/v1/cognitive/spine` | PIPELINE | Loader, normalizer, spine read/write |
+| `/api/v1/intelligence`, `/api/v1/cognitive/*` (think, govern, act, signals, brainstorm, twin, insights, context-to-truth, agents), **/api/v1/intelligence/accelerator/** | INTELLIGENCE | Think, Govern, Act, signals, agents; **Accelerators**: health-score, churn-prediction, revenue-forecast, pipeline-velocity, nps-analysis, data-quality, registry (Gateway rewrites to /v1/accelerator/* → think) |
+| `/api/v1/knowledge`, `/api/v1/cognitive/memories` | KNOWLEDGE | Documents, embeddings, memories |
+| `/api/v1/analytics` | BFF | Analytics (D1) |
+| `/webhooks` (non-billing) | WEBHOOK_INGRESS | HubSpot, Salesforce, GitHub, etc. |
+| `/stream`, `/ws`, `/sse` | BFF | Real-time / stream gateway |
+
+### 3. Ingest path (connectors → Spine)
+
+| Step | Component | Wiring |
+|------|-----------|--------|
+| 1 | **Connector / Sync** | Sync (creamy / needed / delta); CONNECTOR fetches from provider; entities → **PIPELINE_QUEUE**. Webhooks → WEBHOOK_INGRESS (optional forward to pipeline). |
+| 2 | **Loader** | 8-stage pipeline (Analyze → … → Sectorize). `getTenantAllowedDomainKeys(tenant_spine_config)`; S3 Filter skips domain not in tenant config. `iw_canonical_fields` → Spine column names. |
+| 3 | **Normalizer** | `getTenantAllowedEntityTypes()`; filter drops `_entity_type` not in tenant set. Sectorize writes **only** to Spine tables (Supabase). Signals → SIGNAL_QUEUE. |
+| 4 | **Spine (Supabase)** | Domain tables updated; tenant_id + entity_type + entity_id. Entity 360 and L2 read from here. |
+
+### 4. Cognitive loop (Entity 360 → THINK → GOVERN → HITL → ACT → repeat)
+
+| Step | Component | Wiring |
+|------|-----------|--------|
+| 1 | **Entity 360** | Spine + Knowledge + Signals (Flow A+B only). BFF `buildAccount360View`; Think `fuseSources`. Single input to THINK. |
+| 2 | **THINK** (INTELLIGENCE) | Consumes Entity 360; produces `action_proposals` (Spine-shaped). Evidence refs persisted. |
+| 3 | **GOVERN** (INTELLIGENCE) | Hard gate; policy check; no execution without approval token. |
+| 4 | **HITL** (BFF) | Pending in `actions` table + DO. Frontend: `getApprovalQueue`, `hitlAction(action_id, decision)`. Approve → ACT; Deny → ADJUST. |
+| 5 | **ACT** (INTELLIGENCE) | On approval: CONNECTOR write-back; re-ingest to PIPELINE → Spine. |
+| 6 | **ADJUST** | Denial → decision_memory; notifies Think (rejection feedback). |
+| 7 | **Repeat** | Spine updated → Entity 360 picks up new data → loop continues. **Runs only with structured inputs (Flow A/B), NOT agents.** |
+
+---
+
+## Definitions
+
+| Term | Meaning |
+|------|---------|
+| **Truth boundary** | **Only Flows A and B can update the Spine. Flow C never updates the Spine.** Entity 360 is built from truth-backed data only; AI chat/summaries never write to Spine, Context, or Entity 360. |
+| **Hardening** | Every stage resolves `(tenant_id, user_id)` → tenant's Spine schema + Depth Matrix; operates on **Spine-shaped data only**. No parallel schemas; no fields written that are not in the Spine. Value only when the chain is Spine-based end-to-end. |
+| **Wiring** | Request path (Gateway → Worker), API contracts (frontend ↔ BFF ↔ services), service bindings (CONNECTOR, PIPELINE, KNOWLEDGE, etc.), and persistence (Spine, D1, KV) are correct and match the architecture. |
+
+**Legend:** ✅ WIRED = implemented and connected; ✅ FIXED = implementation corrected/complete; ✅ Hardened = tenant/Spine-scoped per doc; ⏳ Pending = documented, not yet implemented.
+
+---
+
+## 1. End-to-end status (Adaptive Spine: Onboarding → Daily Sync)
+
+| Step | Component | Hardening | Wiring | Notes / location |
+|------|-----------|-----------|--------|-------------------|
+| 1 | **Onboarding complete** | ✅ | ✅ | BFF persists `tenant_spine_config`; frontend calls `workspace.initialize` + `initializeSpine`. |
+| 2 | **Tenant config** | ✅ | ✅ | BFF `getTenantSpineConfig` / `getTenantSpineConfigJson`; dashboard, projection, readiness use it. |
+| 3 | **Connector connect / OAuth** | ✅ | ✅ | Credentials per tenant; Loader uses `x-tenant-id`. |
+| 4 | **Initial sync / daily sync** | ✅ | ✅ | Loader passes tenant_id; when Supabase set, filters by `allowedDomainKeys` (S3). |
+| 5 | **Pipeline (8 stages)** | ✅ | ✅ | `getTenantAllowedDomainKeys()`; S3 Filter skips domain not in tenant config. |
+| 6 | **Normalizer → Spine** | ✅ | ✅ | `getTenantAllowedEntityTypes()`; drops message when `_entity_type` not in tenant set. |
+| 7 | **Spine storage** | ✅ | ✅ | Tenant-scoped; schema from migrations. |
+| 8 | **Dashboard / Readiness / Projection** | ✅ | ✅ | BFF scopes by `getTenantSpineConfigJson`; response includes `tenant_domains`. |
+| 9 | **Entity 360 / Views** | ✅ | ✅ | BFF getDashboard filters entities by tenant allowed entity types; views buildAccount360View scopes by tenant config when SUPABASE_* set. |
+| 10 | **THINK → proposals** | ⏳ | ✅ | No explicit tenant config validation on entity_type/domain. |
+| 11 | **GOVERN → HITL → Act** | ✅ | ✅ FIXED | Act write-back via CONNECTOR; re-ingest to PIPELINE; HITL unified (DO + actions table). |
+| 12 | **Context (docs, emails, AI)** | ⏳ | ✅ | Ingestion paths not yet scoped by tenant Spine config. |
+
+---
+
+## 2. Cognitive loop wiring (L2)
+
+| Component | Status | Notes |
+|-----------|--------|--------|
+| **Flow A** (Connectors → Spine) | ✅ WIRED | Loader → Normalizer → Spine; tenant_spine_config when Supabase set. |
+| **Flow B** (Doc/Mail/PDF/Images/Chats → Spine) | ✅ WIRED | Entity linking → Spine; Knowledge linked; POST knowledge/search. |
+| **Flow C** (AI connectors; never in truth) | ✅ WIRED | Read-only Library + Knowledge UI → AI insights; BYOK. |
+| **Entity 360** | ✅ FIXED | Spine + Knowledge + Signals (Flow A+B only); Flow C does not feed. POST knowledge/search. |
+| **THINK** | ✅ WIRED | SignalEngine → Situations → action_proposals → ProposedActions. |
+| **GOVERN** | ✅ WIRED | Hard gate; Act calls govern check; no token = no execution. |
+| **HITL Queue** | ✅ FIXED | Writes to both DO and Supabase `actions` table; unified source of truth. |
+| **ACT** | ✅ FIXED | Real connector write-back via CONNECTOR service binding; re-ingest to PIPELINE. |
+| **ADJUST** | ✅ WIRED | decision_memory; notifies Think (rejection feedback). |
+| **REPEAT** | ✅ FIXED | Act → PIPELINE write → Think picks up signals from updated Spine. |
+| **Evidence** | ✅ WIRED | audit_log → Evidence panel; entity-linked; source attribution. |
+| **AI Agents** | ✅ FIXED | CONNECTOR + KNOWLEDGE + PIPELINE bindings; 6 agent types via MCP. |
+
+---
+
+## 3. No-Hallucination Library, MCP, and Accelerators (wiring)
+
+These three are part of the canonical architecture; wiring is as follows so they are not orphaned.
+
+### No-Hallucination Library
+
+| Item | Wiring |
+|------|--------|
+| **Location** | Repo root `public/`: `llm.txt`, `context.json`, `.well-known/ai-context.json`. See `public/NO_HALLUCINATION_LIBRARY.md`. |
+| **Canonical URLs** | `https://integratewise.ai/llm.txt`, `https://integratewise.ai/context.json`, `https://integratewise.ai/.well-known/ai-context.json` (per `public/.well-known/ai-context.json`). |
+| **Traffic** | **Not via Gateway.** AI clients and humans fetch these URLs directly from the origin that serves the marketing site (integratewise.ai) or the app. Ensure the deployment that serves integratewise.ai includes these static assets from repo `public/`, or that app.integratewise.ai serves them (e.g. copy `public/` into the app build or a dedicated static route). |
+| **Purpose** | Read-only grounding for Flow C; AI must use these (and cited Spine/evidence) so answers are traceable. Flow C never writes to Spine/Entity 360. |
+
+### MCP (Model Context Protocol)
+
+| Item | Wiring |
+|------|--------|
+| **Gateway** | `GET/POST /api/v1/connector/*` → CONNECTOR. No separate route; MCP is under connector. |
+| **Connector** | When path is `/api/v1/connector/config/mcp-server`, `/api/v1/connector/mcp/*`, `/api/v1/connector/tools`, `/api/v1/connector/invoke`, or `/api/v1/connector/v1/mcp/*`, the connector strips the `/api/v1/connector` prefix and forwards to **mcp-connector** (same Worker). So `GET /api/v1/connector/config/mcp-server` → MCP app `GET /config/mcp-server`. |
+| **MCP app (mcp-connector)** | `services/mcp-connector`: `/config/mcp-server`, `/tools`, `/invoke`, `/v1/mcp/save_session_memory`, `/v1/mcp/capture_session`. Session memory → Knowledge UI only (Flow C; never Spine/Entity 360). |
+| **Discovery** | `public/.well-known/ai-context.json` → `ai_integration.mcp_server` (e.g. n8n or the Gateway URL for tool discovery). Frontend or AI clients can call `GET /api/v1/connector/config/mcp-server` (with auth) for MCP server config. |
+
+### Accelerators
+
+| Item | Wiring |
+|------|--------|
+| **Gateway** | `/api/v1/intelligence/accelerator/*` → INTELLIGENCE; path rewritten to `/v1/accelerator/*`. |
+| **Intelligence** | Requests that do not match act, govern, agents, or cognitive routes fall through to **think** Worker. |
+| **Think** | `services/think/src/index.ts`: `GET /v1/accelerator/health-score`, `churn-prediction`, `revenue-forecast`, `pipeline-velocity`, `nps-analysis`, `data-quality`, `GET /v1/accelerator/registry`. All return Spine-shaped or mock data; no orphan. |
+| **Normalizer** | Emits to `accelerator-trigger` queue for recalculation; optional consumer in intelligence or dedicated Worker. |
+| **Packs** | `packages/accelerators` (manifests, runner); `packages/connectors/src/accelerators` (domain logic). Used by normalizer and think. |
+
+---
+
+## 4. Gateway and frontend wiring
+
+| Area | Status | Source / notes |
+|------|--------|----------------|
+| **Gateway routes** | ✅ | `services/gateway/src/index.ts` — ROUTES; path prefix → Worker. workspace, hitl, connector (incl. MCP), pipeline, intelligence (incl. accelerator), knowledge, analytics, stream. |
+| **CORS / headers** | ✅ | Authorization, x-tenant-id, x-idempotency-key, x-correlation-id, x-view-context, x-approval-token. |
+| **Frontend API** | ✅ | `apps/web/src/lib/api-client.ts` — getTenantConfig, dashboard, initialize, hitlQueue, hitlAction(action_id, decision), act(approvalToken), evidence. |
+| **BFF endpoints** | ✅ | tenant-config, dashboard, projection, readiness, initialize, initialize-spine, HITL queue, evidence, audit. All tenant-scoped; Spine-only where applicable. |
+
+---
+
+## 5. BFF Spine-only behaviour (hardening)
+
+| Endpoint | Hardening | Behaviour |
+|----------|-----------|-----------|
+| GET tenant-config | ✅ | Reads `tenant_spine_config`; single source for downstream. |
+| GET dashboard | ✅ | effectiveDomain from tenant domains; response includes `tenant_domains`. |
+| GET projection/:dept | ✅ | 400 if dept not in tenant_config.domains; body includes `tenant_domains`. |
+| GET readiness | ✅ | Buckets only for tenant's domains (TENANT_DOMAIN_TO_READINESS_KEY). |
+| POST initialize | ✅ | Upserts tenant_spine_config (domains, active_ctx, depth_matrix_snapshot, connected_connectors). |
+| GET/POST HITL queue | ✅ | Tenant-scoped; actions table + optional DO. |
+
+---
+
+## 6. Loader and Normalizer hardening
+
+| Service | Hardening | Implementation |
+|---------|-----------|----------------|
+| **Loader** | ✅ | `getTenantAllowedDomainKeys(env, tenantId)` from `tenant_spine_config.domains`; S3 Filter skips envelope when domain not in allowed set. Requires SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY. |
+| **Normalizer** | ✅ | `getTenantAllowedEntityTypes(env, tenantId)`; filter stage drops message when `_entity_type` not in tenant's allowed set. |
+
+---
+
+## 7. Pending (to harden / wire)
+
+| Item | Where to implement | What to do |
+|------|--------------------|------------|
+| ~~Entity 360 tenant scoping~~ | ✅ Done | BFF getDashboard: `getAllowedEntityTypesForTenant()` filters entities by tenant domains. views buildAccount360View: `getTenantAllowedAccount360EntityTypes()` when SUPABASE_* set; only fetches allowed entity types. |
+| **THINK tenant check** (optional) | Think service (e.g. fuseSources / action_proposals) | Optionally validate entity_type/domain against tenant_spine_config before creating proposals. |
+| **Context ingestion tenant scoping** | Flow B/C ingestion paths (Knowledge, MCP) | Only link/store context for entities that exist for tenant; resolve tenant_id → tenant config. |
+
+---
+
+## 8. Key file reference
+
+| Area | File(s) |
+|------|---------|
+| Gateway | `services/gateway/src/index.ts` |
+| BFF (tenant-config, dashboard, HITL) | `services/workflow/src/index.ts` |
+| Loader pipeline (tenant filter) | `services/loader/src/pipeline.ts`, `pipeline-stages.ts` |
+| Normalizer (tenant filter) | `services/normalizer/src/index.ts` |
+| Frontend API | `apps/web/src/lib/api-client.ts` |
+| Spine schema / config | Supabase: `tenant_spine_config`; migrations 033, 045–047, 050, 051 |
+| No-Hallucination Library | `public/llm.txt`, `public/context.json`, `public/.well-known/ai-context.json`, `public/NO_HALLUCINATION_LIBRARY.md` |
+| MCP (connector → mcp-connector) | `services/connector/src/index.ts` (route /api/v1/connector/* to MCP paths); `services/mcp-connector/src/index.ts` |
+| Accelerators | `services/think/src/index.ts` (/v1/accelerator/*); `services/gateway/src/index.ts` (rewrite to /v1/accelerator/); `packages/accelerators`, `packages/connectors/src/accelerators` |
+
+---
+
+## Summary
+
+- **Hardening:** Onboarding, tenant config, BFF (dashboard, projection, readiness, initialize), Loader S3 filter, Normalizer filter, **Entity 360 / dashboard** (getDashboard + buildAccount360View tenant-scoped), GOVERN–HITL–Act are **hardened**. THINK (optional) and context ingestion tenant scoping are **pending**.
+- **Wiring:** Gateway, frontend API, BFF endpoints, cognitive loop (Flow A/B/C, Entity 360, THINK, GOVERN, HITL, ACT, ADJUST, REPEAT, Evidence, AI Agents), **No-Hallucination Library** (static URLs), **MCP** (connector → mcp-connector), and **Accelerators** (intelligence → think) are **wired** and documented in §3. See [WIRING_CHECK_SUMMARY.md](WIRING_CHECK_SUMMARY.md) for route-level verification.

@@ -39,7 +39,7 @@ Everything — connectors, onboarding, data schema, ingestion, context, Intellig
 |------|------|----------------|
 | **Flow A** | Structured tools (28 app connectors + Gateways + MCP + AI Connectors + Accelerators + Webhooks) | Connector → Loader (8 stages) → Normalizer → **Spine** |
 | **Flow B** | Unstructured docs, emails | Context extractor → entity linking → **Spine** (context_extractions, files, entity_type/entity_id) |
-| **Flow C** | AI chat / MCP sessions | MCP capture → ai_sessions / ai_session_memories → triage → **Spine**-linked memory → Entity 360 |
+| **Flow C** | AI connectors; AI chat / MCP sessions | MCP capture → ai_sessions / ai_session_memories → session/daily/weekly summaries (delta, accumulated) → **Knowledge UI** only. **Never** Spine or Entity 360; read-only Library + Knowledge UI → AI insights. BYOK. |
 
 **Cognitive Loop:**  
 Entity 360 (Spine + Knowledge + Signals) → **THINK** → action_proposals → **GOVERN** (hard gate) → **HITL** queue → Approve/Deny → **ACT** / **ADJUST** → Pipeline → Spine/Knowledge updated → Evidence Drawer.  

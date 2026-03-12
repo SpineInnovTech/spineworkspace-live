@@ -2,6 +2,10 @@
 
 This package contains the core integration logic for IntegrateWise OS.
 
+## Rule: never implement a stub
+
+Every connector in the catalog must be a **full, real implementation**: real provider API calls, real `testConnection()` and `getMetadata()`, and real sync/entity logic where the loader uses it. Do not add stub or placeholder connector classes. Add a connector to the catalog only when it is completely implemented.
+
 ## Connectors
 
 - **Accounting**: Zoho Books, QuickBooks

@@ -11,6 +11,7 @@ globs: packages/connectors/**/*, services/connector/**/*, apps/web/src/component
 
 **Paths:** `packages/connectors/**`, `services/connector/**`, `apps/web/src/components/connectors/**`
 
+- **Never implement a stub.** Every connector must be a full implementation: real provider API, `testConnection()`, `getMetadata()`, and real sync/entity logic. Do not add stub or placeholder connector classes; add to the catalog only when the connector is completely implemented.
 - **Prioritize:** Implement one end-to-end path: auth → sync → normalization into spine entities → visibility in at least one Work module.
 - **CRM/ERP (e.g. HubSpot, Salesforce):** Add or complete sync for core entities (deals, contacts, pipeline). Emit normalized shapes that spine/Work can consume. If editing `packages/connectors/src/crm/hubspot.ts` (or similar), implement the first full sync path and wire a loader usable by REVOPS or CUSTOMER_SUCCESS Work modules.
 - **Health/status:** Add minimal fields (last sync time, error count, needs reauth) to the connector model and expose them in the Integrations UI where it exists.

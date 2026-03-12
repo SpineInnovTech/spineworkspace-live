@@ -14,6 +14,7 @@ Documentation is **derived from the codebase**. When in doubt, treat these as th
 | [API_ROUTES.md](API_ROUTES.md) | `services/gateway/src/index.ts` `ROUTES` | Route prefix → Worker binding |
 | [GETTING_STARTED.md](GETTING_STARTED.md) | `package.json`, `pnpm-workspace.yaml`, CLAUDE.md | Install, dev, build, deploy |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | CLAUDE.md, `apps/`, `services/`, `packages/` | Layers, engine loop, key paths |
+| [ENTERPRISE_CONNECTOR_SPEC.md](ENTERPRISE_CONNECTOR_SPEC.md) | Connector plan, Spine mapping | Enterprise connectors by dept/industry, profiles, top-30 MVP, onboarding, pipeline order, architecture corrections |
 | [DEV_PORTAL_AND_GLOWING_PANCAKE.md](DEV_PORTAL_AND_GLOWING_PANCAKE.md) | `apps/dev-portal/` | Ops Portal (optional) — internal ops dashboard; MCP/Python code; not required for current phase |
 
 ## Repo root references
