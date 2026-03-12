@@ -1,9 +1,16 @@
+import { verifyStripeSignature, verifyHubSpotSignature, verifySlackSignature } from './lib/signature';
+import { createErrorEnvelope } from '@integratewise/types';
+
 export interface Env {
   PIPELINE_QUEUE: Queue;
   MCP_IDEMPOTENCY: KVNamespace;
   EDGE_DB: D1Database;
   SUPABASE_URL: string;
   SUPABASE_SERVICE_ROLE_KEY: string;
+  /** Optional: per-tool webhook signing secrets for signature verification (HARDENING §37). */
+  STRIPE_WEBHOOK_SECRET?: string;
+  HUBSPOT_WEBHOOK_SECRET?: string;
+  SLACK_SIGNING_SECRET?: string;
 }
 
 export default {
@@ -95,24 +102,45 @@ export default {
   }
 };
 
+/** Per-tool webhook signature verification. When secret is set, verification must pass; when unset, allow. */
+async function verifyWebhookSignature(
+  tool: string,
+  request: Request,
+  rawBody: string,
+  env: Env
+): Promise<{ valid: boolean }> {
+  const normalizedTool = tool?.toLowerCase() || '';
+  if (normalizedTool === 'stripe' && env.STRIPE_WEBHOOK_SECRET) {
+    const sig = request.headers.get('stripe-signature');
+    const ok = await verifyStripeSignature(rawBody, sig, env.STRIPE_WEBHOOK_SECRET);
+    return { valid: ok };
+  }
+  if (normalizedTool === 'hubspot' && env.HUBSPOT_WEBHOOK_SECRET) {
+    const sig = request.headers.get('x-hubspot-signature-v3');
+    const ts = request.headers.get('x-hubspot-request-timestamp');
+    const url = new URL(request.url);
+    const ok = await verifyHubSpotSignature(rawBody, sig, env.HUBSPOT_WEBHOOK_SECRET, request.method, url.pathname + url.search, ts);
+    return { valid: ok };
+  }
+  if (normalizedTool === 'slack' && env.SLACK_SIGNING_SECRET) {
+    const sig = request.headers.get('x-slack-signature');
+    const ts = request.headers.get('x-slack-request-timestamp');
+    const ok = await verifySlackSignature(rawBody, sig, ts, env.SLACK_SIGNING_SECRET);
+    return { valid: ok };
+  }
+  return { valid: true };
+}
+
 async function handleWebhook(request: Request, env: Env, tool: string, tenantId: string): Promise<Response> {
   const rawBody = await request.text();
   const traceId = crypto.randomUUID();
 
-  // TODO: Implement per-tool webhook signature verification BEFORE parsing body.
-  // The raw body text must be used for HMAC verification since JSON.parse→stringify
-  // is not guaranteed to preserve the original byte representation.
-  //
-  // Implementation plan:
-  //   1. Retrieve the tool-specific signing secret from env (e.g., HUBSPOT_WEBHOOK_SECRET)
-  //   2. Extract the signature header (tool-specific, e.g., x-hubspot-signature-v3)
-  //   3. Compute HMAC-SHA256 of rawBody with the signing secret
-  //   4. Use crypto.subtle.timingSafeEqual to compare computed vs received signature
-  //   5. Return 401 if verification fails
-  //
-  // Example:
-  //   if (tool === 'hubspot') await verifyHubSpotSignature(request, rawBody, env.HUBSPOT_WEBHOOK_SECRET);
-  //   if (tool === 'stripe')  await verifyStripeSignature(request, rawBody, env.STRIPE_WEBHOOK_SECRET);
+  // Per-tool webhook signature verification BEFORE parsing body (raw body required for HMAC).
+  const verifyResult = await verifyWebhookSignature(tool, request, rawBody, env);
+  if (!verifyResult.valid) {
+    const envelope = createErrorEnvelope(traceId, 'WEBHOOK_SIGNATURE_INVALID', 'Webhook signature verification failed');
+    return new Response(JSON.stringify(envelope), { status: 401, headers: { 'Content-Type': 'application/json' } });
+  }
 
   const body = JSON.parse(rawBody);
 

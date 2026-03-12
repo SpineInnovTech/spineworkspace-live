@@ -124,6 +124,7 @@ const ALL_PAGES = new Set([
   "legal",
   "support",
   "careers",
+  "legend",
   "privacy",
   "terms",
 ]);

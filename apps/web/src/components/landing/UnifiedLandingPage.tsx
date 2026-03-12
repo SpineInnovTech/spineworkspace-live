@@ -2,7 +2,7 @@
  * UnifiedLandingPage — Product-led messaging for IntegrateWise OS
  *
  * IntegrateWise is the world's first Universal Cognitive Operating System:
- * one Spine (single source of truth), one workspace (Personal + Work by domain),
+ * one Unified Intelligence Layer (single source of truth), one workspace (Personal + Work by domain),
  * Think → Govern → Act → Audit. Nothing executes without your approval.
  * Design tokens: Sky + Teal (see docs/DESIGN_TOKENS.md).
  */
@@ -62,7 +62,7 @@ export function UnifiedLandingPage() {
 
           {/* Subheadline */}
           <p className="text-center text-[17.5px] leading-[28.44px] tracking-[-0.44px] text-slate-500 max-w-[600px] mx-auto mb-12">
-            CRM, billing, docs, and AI live in silos. IntegrateWise unifies them into one <strong className="text-slate-700">Spine</strong> — a single source of truth — and one workspace. Intelligence runs in context; every action waits for <strong className="text-slate-700">your approval</strong>. Think → Govern → Act → Audit.
+            CRM, billing, docs, and AI live in silos. IntegrateWise unifies them into one <strong className="text-slate-700">Unified Intelligence Layer</strong> — a single source of truth — and one workspace. Intelligence runs in context; every action waits for <strong className="text-slate-700">your approval</strong>. Think → Govern → Act → Audit.
           </p>
 
           {/* CTAs */}
@@ -88,12 +88,12 @@ export function UnifiedLandingPage() {
         </div>
       </section>
 
-      {/* How it Works Section — Spine → Workspace → Govern */}
+      {/* How it Works Section — Unified Intelligence Layer → Workspace → Govern */}
       <section className="bg-slate-50 py-24 border-y border-gray-100">
         <div className="max-w-7xl mx-auto px-6">
           <div className="text-center mb-16">
             <h2 className="text-[32px] font-black tracking-tight text-slate-900 mb-4">How the Cognitive OS Works</h2>
-            <p className="text-slate-500 text-lg max-w-2xl mx-auto">One Spine. One workspace. Every action approval-gated and auditable.</p>
+            <p className="text-slate-500 text-lg max-w-2xl mx-auto">One Unified Intelligence Layer. One workspace. Every action approval-gated and auditable.</p>
           </div>
           <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto relative">
             <div className="hidden md:block absolute top-12 left-[20%] right-[20%] h-0.5 bg-gradient-to-r from-iw-primary/20 via-iw-primary to-iw-pink/20" />
@@ -101,14 +101,14 @@ export function UnifiedLandingPage() {
             <div className="bg-slate-800/50 backdrop-blur-md rounded-2xl p-8 border border-white/10 relative overflow-hidden text-left">
               <div className="absolute top-0 left-0 w-1 h-full bg-iw-primary" />
               <Layers className="w-8 h-8 text-iw-primary mb-6" />
-              <h3 className="text-xl font-bold text-white mb-3">Connectors → Spine</h3>
-              <p className="text-slate-400 text-sm leading-relaxed">Connectors and loaders feed CRM, billing, docs, and AI into a single source of truth. No duplicate schemas — everything speaks Spine.</p>
+              <h3 className="text-xl font-bold text-white mb-3">Connectors → Unified Intelligence Layer</h3>
+              <p className="text-slate-400 text-sm leading-relaxed">Connectors and loaders feed CRM, billing, docs, and AI into a single source of truth. No duplicate schemas — everything flows through the Unified Intelligence Layer.</p>
             </div>
             
             <div className="bg-white p-8 rounded-2xl border-2 border-iw-primary shadow-md relative z-10 ring-1 ring-iw-primary/20">
               <div className="w-12 h-12 bg-iw-primary text-white rounded-full flex items-center justify-center font-black text-xl mb-6 mx-auto">2</div>
               <h3 className="text-xl font-bold text-center mb-3">Work in context</h3>
-              <p className="text-slate-500 text-center text-sm leading-relaxed">Personal and Work views by domain. Dashboards, queues, and Entity 360 read from the Spine. AI reasons across the same data.</p>
+              <p className="text-slate-500 text-center text-sm leading-relaxed">Personal and Work views by domain. Dashboards, queues, and Entity 360 read from the Unified Intelligence Layer. AI reasons across the same data.</p>
             </div>
             
             <div className="bg-slate-800/50 backdrop-blur-md rounded-2xl p-8 border border-white/10 relative overflow-hidden text-left">
@@ -222,7 +222,7 @@ export function UnifiedLandingPage() {
               </p>
               <div className="p-4 bg-iw-pink/5 rounded-lg">
                 <p className="text-[12.25px] font-bold italic tracking-[-0.02px] text-iw-pink-dark">
-                  The data exists. But it's fragmented across systems that don't talk. Without a Spine, nothing is unified.
+                  The data exists. But it's fragmented across systems that don't talk. Without a Unified Intelligence Layer, nothing is unified.
                 </p>
               </div>
             </Card>
@@ -277,10 +277,10 @@ export function UnifiedLandingPage() {
           {/* Problem Summary */}
           <div className="text-center mt-20 max-w-2xl mx-auto">
             <p className="text-[17.5px] leading-[28.44px] tracking-[-0.44px] text-slate-500 mb-4">
-              Information exists, but it's scattered. Intelligence exists, but it evaporates. Without one Spine and one approval gate, work doesn't move forward — you move between tools.
+              Information exists, but it's scattered. Intelligence exists, but it evaporates. Without one Unified Intelligence Layer and one approval gate, work doesn't move forward — you move between tools.
             </p>
             <p className="text-[21px] font-black leading-[28px] tracking-[-0.36px]">
-              <span className="text-iw-primary">One Spine. </span>
+              <span className="text-iw-primary">One Unified Intelligence Layer. </span>
               <span className="text-iw-pink">You approve. Then it runs.</span>
             </p>
           </div>
@@ -291,10 +291,10 @@ export function UnifiedLandingPage() {
       <section className="bg-gradient-to-b from-white to-iw-primary/5 py-32">
         <div className="max-w-7xl mx-auto px-6 text-center">
           <h2 className="text-3xl sm:text-[42px] font-black leading-tight tracking-tight text-iw-primary mb-6 uppercase">
-            One Spine. 12 Domains. You in Control.
+            One Unified Intelligence Layer. 12 Domains. You in Control.
           </h2>
           <p className="text-[17.5px] leading-[24.5px] tracking-[-0.44px] text-slate-500 max-w-[640px] mx-auto mb-16">
-            IntegrateWise is a <strong className="text-slate-700">Cognitive Operating System</strong>. One unified Spine feeds 12 department-specific domains. AI reasons across silos; you approve the next step.
+            IntegrateWise is a <strong className="text-slate-700">Cognitive Operating System</strong>. One Unified Intelligence Layer feeds 12 department-specific domains. AI reasons across silos; you approve the next step.
           </p>
 
           <div className="grid md:grid-cols-2 gap-8 items-stretch">
@@ -315,7 +315,7 @@ export function UnifiedLandingPage() {
                 <Layers className="w-8 h-8 text-iw-primary" />
               </div>
               <h3 className="text-[21px] font-black leading-[28px] tracking-[-0.88px] text-iw-primary-dark mb-4">
-                Adaptive Workflow Spine
+                Adaptive Workflow — Unified Intelligence Layer
               </h3>
               <p className="text-[15.75px] leading-[25.59px] tracking-[-0.29px] text-slate-500">
                 The workspace morphs to your department. Sales sees deals; Support sees SLAs; HR sees talent. But everyone sits on the same truth. No data silos. No broken context.
@@ -371,11 +371,11 @@ export function UnifiedLandingPage() {
               </span>
             </div>
             <h2 className="text-3xl sm:text-[52px] font-bold leading-tight tracking-tight mb-6">
-              <span className="text-slate-900">One Spine. </span>
+              <span className="text-slate-900">One Unified Intelligence Layer. </span>
               <span className="text-iw-pink">Every department.</span>
             </h2>
             <p className="text-[17px] leading-[27.2px] text-slate-500 max-w-[520px] mx-auto">
-              Same Spine, same approval gate. RevOps, Customer Success, Sales, Marketing, and more — domain-driven Work views and tailored intelligence.
+              Same Unified Intelligence Layer, same approval gate. RevOps, Customer Success, Sales, Marketing, and more — domain-driven Work views and tailored intelligence.
             </p>
           </div>
 
@@ -501,13 +501,13 @@ export function UnifiedLandingPage() {
                   </div>
                 </div>
 
-                {/* Data Spine Card */}
+                {/* Unified Intelligence Layer Card */}
                 <div className="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm flex items-center gap-4">
                   <div className="w-10 h-10 rounded-xl bg-iw-pink/10 flex items-center justify-center shrink-0">
                     <Zap className="w-5 h-5 text-iw-pink" />
                   </div>
                   <div>
-                    <div className="text-[13px] font-semibold text-slate-900 mb-1">Spine Connected</div>
+                    <div className="text-[13px] font-semibold text-slate-900 mb-1">Unified Intelligence Layer Connected</div>
                     <div className="text-[12px] text-slate-500">12 tools synced · Last updated 2m ago</div>
                   </div>
                 </div>
@@ -524,7 +524,7 @@ export function UnifiedLandingPage() {
             The World's First Cognitive OS
           </h2>
           <p className="text-[18px] text-slate-300 max-w-3xl mx-auto mb-16 leading-relaxed">
-            IntegrateWise replaces scattered tools with a single unified <span className="text-iw-pink font-bold">Spine</span>. You work by domain (Sales, Support, Marketing), but all data is connected centrally.
+            IntegrateWise replaces scattered tools with a single <span className="text-iw-pink font-bold">Unified Intelligence Layer</span>. You work by domain (Sales, Support, Marketing), but all data is connected centrally.
           </p>
 
           <div className="flex flex-wrap justify-center gap-4 max-w-5xl mx-auto">
@@ -559,7 +559,7 @@ export function UnifiedLandingPage() {
             <span className="text-iw-pink">IntegrateWise is the Cognitive OS.</span>
           </h2>
           <p className="text-slate-500 text-lg mt-4 max-w-xl mx-auto">
-            One Spine. Think → Govern → Act → Audit. Nothing runs without your approval.
+            One Unified Intelligence Layer. Think → Govern → Act → Audit. Nothing runs without your approval.
           </p>
           <div className="mt-12">
             <Button

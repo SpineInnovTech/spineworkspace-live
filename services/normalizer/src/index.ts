@@ -201,8 +201,18 @@ async function processStage(msg: PipelineMessage, env: Env): Promise<PipelineMes
       return { ...msg, payload: normalized };
     }
     case 'extract': {
-      // Stage 5: Relationship extraction, change deltas
-      // TODO: Generate embeddings and send to knowledge queue
+      // Stage 5: Relationship extraction, change deltas. Optionally send extracted text to Knowledge for embedding (Context UI).
+      if (env.KNOWLEDGE_QUEUE) {
+        const textParts = [msg.payload.name || msg.payload.title || msg.payload.email, msg.payload.description || msg.payload.body].filter(Boolean);
+        const content = textParts.length ? textParts.join('\n').slice(0, 10000) : JSON.stringify({ entity_type: msg.payload._entity_type || msg.payload.type, source: msg.source });
+        env.KNOWLEDGE_QUEUE.send({
+          tenant_id: msg.tenant_id,
+          source_type: 'pipeline_extract',
+          source_name: msg.source || 'normalizer',
+          content,
+          correlation_id: msg.metadata.trace_id || crypto.randomUUID(),
+        }).catch((err) => console.warn(`[Normalizer:extract] Knowledge queue send failed (non-fatal): ${err?.message}`));
+      }
       return msg;
     }
     case 'validate': {
@@ -254,8 +264,25 @@ async function sectorize(msg: PipelineMessage, env: Env): Promise<void> {
     throw new Error(`Spine write failed: ${writeResponse.status} ${await writeResponse.text()}`);
   }
 
-  const hydrationBucket = resolveHydrationBucket(msg.payload);
+  // Optional: enqueue to Knowledge so queue path supports Context UI (DATA_FLOW_LOADER_NORMALIZER_SPINE_AND_CONTEXT.md)
+  const entityType = msg.payload._entity_type || msg.payload.type || 'unknown';
   const spineId = String(msg.payload.id || msg.payload.spine_id || msg.payload.source_id || entities[0].source_id);
+  if (env.KNOWLEDGE_QUEUE) {
+    const content = [msg.payload.name || msg.payload.title || msg.payload.email || 'Unnamed', entityType, msg.source].filter(Boolean).join(' · ');
+    await env.KNOWLEDGE_QUEUE.send({
+      tenant_id: msg.tenant_id,
+      entity_type: entityType,
+      entity_id: spineId,
+      source_type: 'spine_write',
+      source_name: msg.source || 'normalizer',
+      content: content || JSON.stringify({ entity_type: entityType, source: msg.source }),
+      correlation_id: traceId,
+    }).catch((err) => {
+      console.warn(`[Normalizer] Knowledge queue send failed (non-fatal): ${err?.message}`);
+    });
+  }
+
+  const hydrationBucket = resolveHydrationBucket(msg.payload);
   const workspaceId = String(msg.payload.workspace_id || msg.tenant_id);
   const domainSchema = String(msg.payload.domain_schema || msg.payload._entity_type || 'general');
 

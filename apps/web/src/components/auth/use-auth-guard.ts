@@ -33,6 +33,7 @@ const MODULE_ACCESS_MAP: Partial<Record<L1Module, Set<CTXEnum>>> = {
   "Risks":     new Set(["CTX_CS", "CTX_BIZOPS"]),
   "Expansion": new Set(["CTX_CS", "CTX_BIZOPS"]),
   "Subscriptions": new Set(["CTX_BIZOPS", "CTX_FINANCE"]),
+  "AR/AP": new Set(["CTX_FINANCE", "CTX_BIZOPS"]),
 };
 
 // Role names that are treated as admin/super-user

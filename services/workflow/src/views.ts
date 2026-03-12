@@ -500,18 +500,25 @@ const DOMAIN_TO_ACCOUNT360_ENTITY_TYPES: Record<string, string[]> = {
   BIZOPS: ['accounts', 'contacts', 'deals', 'tickets', 'events'],
 };
 
-/** Resolve tenant_id → allowed entity types for account-360 (only when SUPABASE_* set). Returns null = allow all. */
+/** Tenant domain → config key (align with BFF TENANT_DOMAIN_TO_READINESS_KEY for Entity 360). */
+const TENANT_DOMAIN_TO_ACCOUNT360_KEY: Record<string, string> = {
+  CSM: 'CUSTOMER_SUCCESS',
+  ENGINEERING: 'PRODUCT_ENGINEERING',
+  SUPPORT: 'SERVICE',
+  PROJECTS: 'BIZOPS',
+};
+
+/** Resolve tenant Spine config and return allowed account-360 entity types. Returns null = allow all (no config or no Supabase). */
 async function getTenantAllowedAccount360EntityTypes(env: Env, tenantId: string): Promise<Set<string> | null> {
-  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY || !tenantId) return null;
+  if (!tenantId) return null;
   try {
-    const { createClient } = await import('@supabase/supabase-js');
-    const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
-    const { data } = await supabase.from('tenant_spine_config').select('domains').eq('tenant_id', tenantId).single();
-    const domains = (data?.domains as string[]) ?? [];
+    const { getTenantSpineConfigJson } = await import('./tenant-spine-config');
+    const config = await getTenantSpineConfigJson(env, tenantId);
+    const domains = config.domains ?? [];
     if (!domains.length) return null;
     const allowed = new Set<string>();
     for (const d of domains) {
-      const key = d === 'CSM' ? 'CUSTOMER_SUCCESS' : d === 'ENGINEERING' ? 'PRODUCT_ENGINEERING' : d === 'SUPPORT' ? 'SERVICE' : d === 'PROJECTS' ? 'BIZOPS' : d;
+      const key = TENANT_DOMAIN_TO_ACCOUNT360_KEY[d] ?? d;
       const types = DOMAIN_TO_ACCOUNT360_ENTITY_TYPES[key] ?? DOMAIN_TO_ACCOUNT360_ENTITY_TYPES[d];
       if (types) for (const t of types) allowed.add(t);
     }

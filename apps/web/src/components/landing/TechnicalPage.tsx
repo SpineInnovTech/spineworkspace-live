@@ -46,7 +46,7 @@ export function TechnicalPage() {
           </motion.div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {[
-              { icon: <Database className="w-6 h-6" />, title: "Business Data", desc: "Data sources, raw records, and foundational records flow into the unified spine.", color: "bg-iw-primary" },
+              { icon: <Database className="w-6 h-6" />, title: "Business Data", desc: "Data sources, raw records, and foundational records flow into the Unified Intelligence Layer.", color: "bg-iw-primary" },
               { icon: <Brain className="w-6 h-6" />, title: "Think Engine", desc: "Converges structured truth, unstructured context, and AI reasoning into situations.", color: "bg-[#7B5EA7]" },
               { icon: <FileText className="w-6 h-6" />, title: "Documents Hub", desc: "Emails, docs, chats, meeting notes — mapped with knowledge links and relationship tracking.", color: "bg-[#3D8B6E]" },
               { icon: <ShieldCheck className="w-6 h-6" />, title: "Governance Gate", desc: "Nothing executes without approval. Policy compliance, risk assessment, and human sign-off.", color: "bg-iw-pink" },
@@ -77,13 +77,13 @@ export function TechnicalPage() {
               {
                 layer: "02", name: "Truth", icon: <Database className="w-6 h-6" />,
                 color: "bg-iw-primary", borderColor: "border-iw-primary/10",
-                desc: "The Canonical Spine — single source of truth. Cross-tool entity matching and schema enforcement.",
-                items: ["2,847 spine entities", "99.4% match rate"],
+                desc: "The Unified Intelligence Layer — single source of truth. Cross-tool entity matching and schema enforcement.",
+                items: ["2,847 entities", "99.4% match rate"],
               },
               {
                 layer: "03", name: "Intelligence", icon: <BrainCircuit className="w-6 h-6" />,
                 color: "bg-[#7B5EA7]", borderColor: "border-[#7B5EA7]/10",
-                desc: "AI reasoning on Spine data. Edge corrections, dual-context analysis, and goal alignment.",
+                desc: "AI reasoning on Unified Intelligence Layer data. Edge corrections, dual-context analysis, and goal alignment.",
                 items: ["847 corrections", "91.3% health"],
               },
               {
@@ -128,7 +128,7 @@ export function TechnicalPage() {
               <h2 className="text-4xl font-black text-iw-blue-deep mb-10 uppercase tracking-tight">The Universal Loop:<br /><span className="text-iw-pink">From reality to work</span></h2>
               <div className="space-y-10">
                 <LoopStep step="1" title="Reality Ingestion" desc="Raw events from your tools (CRM, CS, product usage, billing, support)." />
-                <LoopStep step="2" title="Truth Synthesis" desc="We unify structured Spine entities, unstructured semantic info, and AI reasoning." />
+                <LoopStep step="2" title="Truth Synthesis" desc="We unify structured Unified Intelligence Layer entities, unstructured semantic info, and AI reasoning." />
                 <LoopStep step="3" title="Intelligence Mapping" desc="We map everything to Goals → Metrics → KPIs, aligned to business growth." />
                 <LoopStep step="4" title="Governed Execution" desc="Prioritized insights in existing tools + Human-in-the-loop approval loops." />
               </div>
@@ -191,7 +191,7 @@ export function TechnicalPage() {
                   <tr>
                      <td className="p-10 font-black text-slate-700 uppercase tracking-tight text-sm">Data Flow</td>
                      <td className="p-10 text-slate-500 font-medium">Point-to-point (A→B)</td>
-                     <td className="p-10 font-black text-iw-primary tracking-tight bg-iw-primary/5">Universal Intelligence Spine</td>
+                     <td className="p-10 font-black text-iw-primary tracking-tight bg-iw-primary/5">Unified Intelligence Layer</td>
                   </tr>
                   <tr>
                      <td className="p-10 font-black text-slate-700 uppercase tracking-tight text-sm">Intelligence</td>

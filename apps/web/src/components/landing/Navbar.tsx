@@ -12,6 +12,7 @@ const navItems = [
   { label: "Product", hash: "platform-overview" },
   { label: "Architecture", hash: "architecture" },
   { label: "Features", hash: "features" },
+  { label: "Legend", hash: "legend" },
   { label: "How It Works", hash: "platform-overview" },
   { label: "Pricing", hash: "pricing" },
 ];
