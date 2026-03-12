@@ -46,6 +46,9 @@ import { MediaView } from "./website/media";
 import { PagesView } from "./website/pages";
 import { ThemeView } from "./website/theme";
 
+// ── Finance domain ──
+import { InvoiceApprovalsView, ArApView } from "./domains/finance";
+
 // ── Admin / Governance ──
 import { RBACManager } from "./admin/rbac-manager";
 import { ApprovalWorkflows } from "./admin/approval-workflows";
@@ -109,10 +112,18 @@ export function L1ModuleContent({ module, activeCtx }: L1ModuleContentProps) {
         return <SalesDashboard />;
       case "CTX_MARKETING":
         return <MarketingDashboard />;
+      case "CTX_FINANCE":
+        return <DashboardView activeCtx={activeCtx} projection={projection} readiness={readiness} />;
       case "CTX_BIZOPS":
       default:
         return <DashboardView activeCtx={activeCtx} projection={projection} readiness={readiness} />;
     }
+  }
+
+  // ── Finance domain routes (CTX_FINANCE) ──
+  if (activeCtx === "CTX_FINANCE") {
+    if (module === "Approvals") return <InvoiceApprovalsView />;
+    if (module === "AR/AP") return <ArApView />;
   }
 
   // ── Documents & Knowledge ──
@@ -157,6 +168,7 @@ export function L1ModuleContent({ module, activeCtx }: L1ModuleContentProps) {
   if (module === "RBAC") return <RBACManager />;
   if (module === "Approvals") return <ApprovalWorkflows />;
   if (module === "Admin") return <TenantManager />;
+  if (module === "AR/AP") return <ArApView />;
 
   // ── System module routes ──
   if (module === "Integrations") return <IntegrationsHub />;

@@ -266,7 +266,7 @@ export function ShowcaseAnimation() {
               )}
             </AnimatePresence>
 
-            {/* Pulse Signal (Visualizing Spine connection) */}
+            {/* Pulse Signal (Visualizing Unified Intelligence Layer connection) */}
             <div className="absolute inset-0 pointer-events-none overflow-hidden">
                <svg className="w-full h-full opacity-10">
                  <motion.circle 

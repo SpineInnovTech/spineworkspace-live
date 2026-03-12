@@ -31,6 +31,7 @@ export function Footer({ onNavigate }: FooterProps) {
     ],
     Resources: [
       { label: "Blog", hash: "blog" },
+      { label: "Legend", hash: "legend" },
       { label: "Documentation", hash: "documentation" },
       { label: "Community", hash: "resources" },
     ],

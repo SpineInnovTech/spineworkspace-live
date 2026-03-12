@@ -51,7 +51,7 @@ const CTX_MODULES: Record<CTXEnum, L1Module[]> = {
   CTX_BIZOPS:       ["Home", "Projects", "Accounts", "Contacts", "Meetings", "Docs", "Tasks", "Calendar", "Notes", "Knowledge Space", "Team", "Pipeline", "Risks", "Expansion", "Analytics", "Workflows", "Deals", "Forecasting", "Campaigns", "Website", "RBAC", "Approvals", "Admin"],
   CTX_TECH:         ["Home", "Projects", "Tasks", "Docs", "Knowledge Space", "Analytics", "Workflows"],
   CTX_HR:           ["Home", "Team", "Tasks", "Docs", "Meetings", "Analytics"],
-  CTX_FINANCE:      ["Home", "Accounts", "Docs", "Analytics", "Approvals"],
+  CTX_FINANCE:      ["Home", "AR/AP", "Accounts", "Docs", "Analytics", "Approvals"],
   CTX_LEGAL:        ["Home", "Docs", "Tasks", "Analytics", "Approvals"],
   // Additional CTX keys to satisfy exhaustive Record<CTXEnum, ...>
   CTX_REVOPS:       ["Home", "Pipeline", "Deals", "Accounts", "Analytics", "Workflows"],

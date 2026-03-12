@@ -1,0 +1,55 @@
+/**
+ * Shared tenant Spine config — single source for resolving tenant_id → Spine config.
+ * Used by BFF (dashboard, projection, readiness) and views (Entity 360) for tenant-scoped behaviour.
+ */
+
+export interface TenantSpineConfigEnv {
+  SUPABASE_URL?: string;
+  SUPABASE_SERVICE_ROLE_KEY?: string;
+}
+
+export interface TenantSpineConfigJson {
+  domains: string[];
+  active_ctx: string;
+  schema_version: string;
+  depth_matrix_snapshot: Record<string, unknown>;
+  connected_connectors: string[];
+  industry?: string | null;
+  company_size?: string | null;
+  user_type?: string | null;
+}
+
+const DEFAULT: TenantSpineConfigJson = {
+  domains: [],
+  active_ctx: 'CTX_BIZOPS',
+  schema_version: '1',
+  depth_matrix_snapshot: {},
+  connected_connectors: [],
+};
+
+/** Returns tenant Spine config as JSON. When Supabase is not set or tenant missing, returns default (empty domains). */
+export async function getTenantSpineConfigJson(
+  env: TenantSpineConfigEnv,
+  tenantId: string
+): Promise<TenantSpineConfigJson> {
+  if (!tenantId) return { ...DEFAULT, domains: [], connected_connectors: [] };
+  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) return { ...DEFAULT };
+  const { createClient } = await import('@supabase/supabase-js');
+  const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
+  const { data, error } = await supabase
+    .from('tenant_spine_config')
+    .select('tenant_id, domains, active_ctx, org_type, schema_version, depth_matrix_snapshot, connected_connectors, industry, company_size, user_type, updated_at')
+    .eq('tenant_id', tenantId)
+    .single();
+  if (error || !data) return { ...DEFAULT };
+  return {
+    domains: (data.domains as string[]) ?? [],
+    active_ctx: data.active_ctx ?? 'CTX_BIZOPS',
+    schema_version: data.schema_version ?? '1',
+    depth_matrix_snapshot: (data.depth_matrix_snapshot as Record<string, unknown>) ?? {},
+    connected_connectors: (data.connected_connectors as string[]) ?? [],
+    industry: data.industry ?? undefined,
+    company_size: data.company_size ?? undefined,
+    user_type: data.user_type ?? undefined,
+  };
+}
