@@ -9,8 +9,8 @@ All architecture-related documentation is grouped here.
 - [SPINE_AS_FOUNDATION_ARCHITECTURE.md](SPINE_AS_FOUNDATION_ARCHITECTURE.md) — canonical Spine, 12×11, wiring
 - [SPINE_END_TO_END_FLOW_DIAGRAM.md](SPINE_END_TO_END_FLOW_DIAGRAM.md) — cognitive loop, flows A/B/C, governance
 - [HARDENING_AND_WIRING.md](HARDENING_AND_WIRING.md) — request path, Flow A/B/C, Schema Router
-- [CONNECTOR_CATALOG_PLAN.md](CONNECTOR_CATALOG_PLAN.md) — 50 connectors, schema selector, Schema Router
-- [SEQUENCE_AND_DATA_FLOW_DIAGRAM.md](SEQUENCE_AND_DATA_FLOW_DIAGRAM.md) — sequence + data flow (Mermaid)
+- [CONNECTOR_CATALOG_PLAN.md](CONNECTOR_CATALOG_PLAN.md) — **single source** for connector catalog (50 connectors, schema selector, Schema Router).
+- [SEQUENCE_AND_DATA_FLOW_DIAGRAM.md](SEQUENCE_AND_DATA_FLOW_DIAGRAM.md) — **single source** for sequence + data flow (Mermaid); no duplicate .mmd in docs.
 - [WIRING_ROADMAP.md](WIRING_ROADMAP.md) — connector wiring (instances + path), then: Phase 1 (5 depts), Flow B Knowledge queue, Initial Sync post-onboarding, 5→12 departments, full wiring
 
 See [../README.md](../README.md) for the full docs index.
