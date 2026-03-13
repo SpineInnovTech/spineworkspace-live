@@ -48,6 +48,26 @@ Execution order is defined in **AGENTS.md** (next-phase priorities). Wiring and 
 | `/webhooks` (non-billing) | WEBHOOK_INGRESS | HubSpot, Salesforce, GitHub, etc. |
 | `/stream`, `/ws`, `/sse` | BFF | Real-time / stream gateway |
 
+### 2a. Connector wiring — correct instances and path
+
+Connector traffic is routed at the **Gateway** by path; the following instances are canonical.
+
+| Request type | Path / trigger | Routed to | Purpose |
+|--------------|----------------|-----------|---------|
+| **Catalog (discovery)** | `GET /api/v1/connectors/catalog` | **Tenants** (internal app) | 50-connector catalog for Integrations Hub and onboarding step 4. |
+| **List (connected tools)** | `GET /api/v1/connector/list` or `GET /api/v1/connectors/list` | **Tenants** | Connected connectors per tenant from Supabase `connectors` table. |
+| **OAuth** | `GET/POST /api/v1/connectors/:provider/authorize`, `.../callback`, `.../disconnect`, `.../status` | **Tenants** | Authorize, callback, disconnect, status — all handled by tenants service. |
+| **Sync (Flow A)** | `POST /api/v1/connector/sync/:provider/:entityType` | **CONNECTOR** (Loader binding) | Initial (creamy/needed) or delta sync. Loader uses `x-tenant-id` header; resolves adapter via `getConnectorById(provider)`; entities → PIPELINE_QUEUE → 8-stage pipeline → Normalizer → Spine. |
+
+**Full connector path (Flow A):**
+
+1. **Discovery:** Frontend → Gateway `GET /api/v1/connectors/catalog` → Tenants → `getSerializableCatalog()` (+ authReady per id).
+2. **Connect:** User selects tool → `GET /api/v1/connectors/:provider/authorize` → Tenants (OAuth redirect) → user authorizes → callback → Tenants stores token, updates `connectors` row.
+3. **Initial sync (post-connect):** Frontend calls `connector.triggerInitialSync(provider)` → `POST /api/v1/connector/sync/:provider/default` with `x-tenant-id` and body `{ phase: "creamy", limit: 50 }` → Gateway → **Loader** → `handleSync()` → adapter.sync() → entities → PIPELINE_QUEUE → Loader 8-stage → Normalizer → Spine. **Post-onboarding:** After `workspace.initialize(connectedApps)`, trigger initial sync for each connectedApp that has credentials (see [WIRING_ROADMAP.md](WIRING_ROADMAP.md) item 3).
+4. **Daily / delta:** Loader cron or on-demand sync → same path; body may include `since`, `cursor` for delta.
+
+**Code:** Gateway `routeConnectorRequest()` in `services/gateway/src/index.ts`; Loader sync handler in `services/loader/src/index.ts` (`handleSync`); frontend `api-client.ts` `connector.catalog`, `connector.triggerInitialSync`.
+
 ### 3. Ingest path (connectors → Spine)
 
 | Step | Component | Wiring |

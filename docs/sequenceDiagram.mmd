@@ -1,0 +1,57 @@
+sequenceDiagram
+    autonumber
+    participant User
+    participant Frontend as Frontend (apps/web)
+    participant Gateway
+    participant BFF as BFF (workflow)
+    participant Supabase
+    participant Connector as CONNECTOR
+    participant Queue as PIPELINE_QUEUE
+    participant Loader
+    participant Normalizer
+    participant Spine as Spine (Supabase)
+
+    Note over User,Spine: PHASE 1 — Onboarding & tenant config
+    User->>Frontend: Complete onboarding (industry, departments, tools)
+    Frontend->>Gateway: POST /api/v1/workspace/initialize
+    Gateway->>BFF: forward
+    BFF->>Supabase: upsert tenant_spine_config (domains, industry, connected_connectors)
+    BFF-->>Frontend: 200
+    Frontend->>Gateway: initializeSpine (optional seed)
+    Gateway->>BFF: forward
+    BFF->>Supabase: record_spine_field_observation (baseline seed)
+    BFF-->>Frontend: 200
+
+    Note over User,Spine: PHASE 2 — Connector sync (Flow A)
+    Frontend->>Gateway: OAuth / sync trigger
+    Gateway->>Connector: sync
+    Connector->>Queue: enqueue (tenant_id, provider, entities)
+    Connector-->>Frontend: sync status
+    Queue->>Loader: consume
+    Loader->>BFF: getTenantSpineConfig (allowed domains)
+    BFF->>Supabase: read tenant_spine_config
+    Supabase-->>BFF: domains, industry
+    BFF-->>Loader: allowed domains
+    Loader->>Loader: 8 stages (S3 Filter by domain)
+    Loader->>Normalizer: sectorize / write plan
+    Normalizer->>BFF: getTenantAllowedEntityTypes (or equivalent)
+    BFF->>Supabase: tenant_spine_config + spine_schema_registry
+    Supabase-->>BFF: baseline + tenant-grown
+    BFF-->>Normalizer: allowed entity types
+    Normalizer->>Spine: write entities (tenant-scoped)
+    Normalizer->>Supabase: record_spine_field_observation
+    Supabase->>Supabase: spine_schema_registry updated
+
+    Note over User,Spine: PHASE 3 — Read path (Schema Router)
+    User->>Frontend: Open dashboard / readiness
+    Frontend->>Gateway: GET /api/v1/workspace/tenant-config, dashboard, readiness
+    Gateway->>BFF: forward
+    BFF->>Supabase: getTenantSpineConfigJson
+    Supabase-->>BFF: domains, industry
+    BFF->>Supabase: spine_schema_registry (tenant_id)
+    Supabase-->>BFF: tenant-grown entity types/fields
+    BFF->>BFF: Schema Router: baseline ∪ tenant-grown → allowed entity types
+    BFF->>Spine: GET entities (filter by allowed types)
+    Spine-->>BFF: entities
+    BFF-->>Frontend: dashboard / readiness / projection
+    Frontend-->>User: UI
