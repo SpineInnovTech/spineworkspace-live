@@ -74,6 +74,14 @@
       "options": { "cwd": "${workspaceFolder}" },
       "group": "none",
       "presentation": { "reveal": "always" }
+    },
+    {
+      "label": "pnpm: preflight (lint + typecheck + test + build)",
+      "type": "shell",
+      "command": "pnpm run preflight",
+      "options": { "cwd": "${workspaceFolder}" },
+      "group": "test",
+      "presentation": { "reveal": "always" }
     }
   ]
 }

@@ -55,7 +55,11 @@ Authenticated routes need:
 - `VITE_SUPABASE_URL`
 - `VITE_SUPABASE_ANON_KEY`
 
-Create `apps/web/.env.local` (gitignored) and restart the dev server after changes.
+Create `apps/web/.env.local` (gitignored) and restart the dev server after changes. Or use **root .env + sync:** see **docs/LOCAL_DEVELOPMENT.md** (wire all env vars locally; optional `scripts/sync-local-env.sh` to copy root .env to apps/web/.env.local and services/*/.dev.vars).
+
+## OpenRouter (Think / Knowledge)
+
+For local runs of **Think** or **Knowledge** (e.g. `wrangler dev`), set **OPENROUTER_API_KEY** so AI features work. The workspace passes it into the integrated terminal from your environment; or copy root **.env.example** to **.env** or to `services/think/.dev.vars` / `services/knowledge/.dev.vars` and set the key. Production: set via Wrangler secrets. See **docs/CURSOR_DEVELOPMENT_BEST_PRACTICES.md** §8.
 
 ## Key scripts (from root package.json)
 
@@ -73,19 +77,19 @@ Create `apps/web/.env.local` (gitignored) and restart the dev server after chang
 
 ## Git hooks (Lefthook)
 
-After clone, run **once** to enable pre-commit (lint + typecheck) and pre-push (test):
+After clone, run **once** to enable pre-commit (format-check, lint, typecheck) and pre-push (test):
 
 ```bash
 lefthook install
 ```
 
-Or from Cursor/VS Code: **Tasks: Run Task** → **pnpm: lefthook install**. Config: `lefthook.yml`.
+Or from Cursor/VS Code: **Tasks: Run Task** → **pnpm: lefthook install**. Config: `lefthook.yml`. See **docs/CURSOR_DEVELOPMENT_BEST_PRACTICES.md** for full Cursor workflow (hooks, rules, skills, subagents, commands).
 
 ## Cursor / VS Code
 
 - **.vscode/settings.json** — Prettier default formatter, ESLint flat config, TypeScript workspace SDK, format-on-save, search exclusions.
 - **.vscode/extensions.json** — Recommended: Prettier, ESLint, Tailwind, Error Lens, Vitest, Playwright.
-- **.vscode/tasks.json** — Run from Command Palette: format, lint, typecheck, dev (web), preview (web), test e2e (web), lefthook install.
+- **.vscode/tasks.json** — Run from Command Palette: format, format check, lint, typecheck, dev (web), preview (web), test e2e (web), lefthook install, preflight (lint + typecheck + test + build).
 - **.vscode/launch.json** — Debug: "Web app (Chrome)" (requires dev server on port 3000), "Playwright: debug current test".
 - **.editorconfig** — Indent, line endings, trim trailing whitespace (editor-agnostic; aligns with Prettier).
 

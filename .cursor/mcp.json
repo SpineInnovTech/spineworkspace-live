@@ -1,19 +1,39 @@
 {
   "mcpServers": {
-    "integratewise": {
-      "url": "https://n8n.integratewise.online/mcp",
-      "type": "streamableHttp"
-    },
-    "supabase": {
-      "type": "streamableHttp",
-      "url": "https://mcp.supabase.com/mcp?project_ref=hrrbciljsqxnmuwwnrnt"
+    "integratewise-cloud": {
+      "command": "node",
+      "args": ["scripts/integratewise-mcp-bridge.mjs"],
+      "env": {
+        "INTEGRATEWISE_MCP_URL": "https://gateway.integratewise.ai/api/v1/connector",
+        "INTEGRATEWISE_MCP_TOKEN": "${input:integratewise_mcp_token}",
+        "INTEGRATEWISE_TENANT_ID": "${input:integratewise_tenant_id}"
+      }
     },
     "cloudflare": {
       "command": "npx",
       "args": [
         "-y",
-        "@cloudflare/mcp-server-cloudflare"
+        "@cloudflare/mcp-server-cloudflare",
+        "run",
+        "${input:cloudflare_account_id}"
       ]
+    },
+    "github": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-github"],
+      "env": {
+        "GITHUB_PERSONAL_ACCESS_TOKEN": "${input:github_token}"
+      }
+    },
+    "supabase": {
+      "type": "streamableHttp",
+      "url": "https://mcp.supabase.com/mcp?project_ref=hrrbciljsqxnmuwwnrnt"
     }
-  }
+  },
+  "inputs": [
+    { "id": "github_token", "type": "promptString", "description": "GitHub Personal Access Token", "password": true },
+    { "id": "integratewise_mcp_token", "type": "promptString", "description": "IntegrateWise JWT or MCP key", "password": true },
+    { "id": "integratewise_tenant_id", "type": "promptString", "description": "IntegrateWise tenant ID" },
+    { "id": "cloudflare_account_id", "type": "promptString", "description": "Cloudflare account ID", "default": "a1bbbb12a32cdbb68dd170b09fe8b5f3" }
+  ]
 }
