@@ -33,6 +33,10 @@ Documentation is **derived from the codebase**. When in doubt, treat these as th
 | [architecture/DATA_LEAK_AUDIT_LAYERS.md](architecture/DATA_LEAK_AUDIT_LAYERS.md) | Audit | **Data leak audit** — no data leaks between layers or tenants; tenant isolation, truth boundary (Flow C), spine write path |
 | [API_ROUTES.md](API_ROUTES.md) | `services/gateway/src/index.ts` `ROUTES` | Route prefix → Worker binding |
 | [GETTING_STARTED.md](GETTING_STARTED.md) | `package.json`, `pnpm-workspace.yaml`, CLAUDE.md | Install, dev, build, deploy |
+| [INSTRUCTION_MANUAL.md](INSTRUCTION_MANUAL.md) | Local dev, env, Cursor | **Follow this** — one-time setup, env wiring, run local dev, git hooks, Cursor workspace |
+| [LOCAL_DEVELOPMENT.md](LOCAL_DEVELOPMENT.md) | .env.example, sync script | Local env vars — one .env, Cursor Secrets, sync to web + Workers |
+| [CURSOR_WORKSPACE_SETUP.md](CURSOR_WORKSPACE_SETUP.md) | .vscode/mcp.json, .cursor/mcp.json | Application builder + MCP for entire Cursor workspace |
+| [CURSOR_DEVELOPMENT_BEST_PRACTICES.md](CURSOR_DEVELOPMENT_BEST_PRACTICES.md) | Hooks, rules, skills, subagents, commands | Hooks, Docs, Rules, Skills, Subagents, Commands, MCP — Cursor dev best practices |
 | [CI_CD_DEPLOYMENT.md](CI_CD_DEPLOYMENT.md) | `.github/workflows/*.yml` | CI and auto deployment on push (frontend, workers, landing); required secrets |
 | [PRODUCT_BLUEPRINT.md](PRODUCT_BLUEPRINT.md) | Vision, 12×11, phases | Product blueprint: vision, model, engine loop, phases, outcomes |
 | [TECHNICAL_DOCUMENT.md](TECHNICAL_DOCUMENT.md) | Code + architecture | **Technical reference** — terminology, architecture summary, key code paths, API pointer, full doc index |

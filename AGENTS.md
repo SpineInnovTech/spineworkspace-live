@@ -94,3 +94,14 @@ VITE_SUPABASE_URL=https://<your-project>.supabase.co
 VITE_SUPABASE_ANON_KEY=<your-anon-key>
 ```
 Then restart the dev server. Note: Vite reads these at startup, not hot-reloaded — you must restart after changing `.env.local`.
+
+## Cursor development (hooks, rules, skills, subagents, commands)
+
+**Single reference:** `docs/CURSOR_DEVELOPMENT_BEST_PRACTICES.md` — Hooks (lefthook), Docs index, Rules (`.cursor/rules`), Skills, Subagents, Commands/tasks, MCP.
+
+- **Hooks:** After clone run `npx lefthook install`. Pre-commit: format-check, lint, typecheck; pre-push: test.
+- **Rules:** `.cursor/rules/cursor-development.mdc` points to the best-practices doc. Use domain rules (event-queue-dlq, ai-context-no-hallucination, etc.) when editing those paths.
+- **Skills:** Use Cursor skills when the task matches (e.g. create-rule, Supabase Postgres for SQL/migrations). Project conventions go in `.cursor/rules`.
+- **Subagents:** Use `mcp_task` with `explore` for broad codebase exploration, `generalPurpose` for multi-step research, `shell` for git/scripts. Use direct tools (Grep, Read, SemanticSearch) for narrow questions.
+- **Commands:** `pnpm run preflight` before push; use `.vscode/tasks.json` (Tasks: Run Task) for format, lint, typecheck, dev, lefthook install.
+- **MCP / workspace:** `docs/CURSOR_WORKSPACE_SETUP.md` and `docs/MCP_ACTIVATION_AND_TESTING.md`; open repo root and enable MCP servers in Tools & MCP.

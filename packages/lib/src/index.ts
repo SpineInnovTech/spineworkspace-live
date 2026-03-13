@@ -5,6 +5,7 @@ export * from './utils';
 
 // AI Providers
 export * from './openrouter';
+export * from './openrouter-sdk';
 
 // Resilience patterns
 export * from './circuit-breaker';

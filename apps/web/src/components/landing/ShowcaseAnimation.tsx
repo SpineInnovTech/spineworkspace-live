@@ -37,7 +37,7 @@ export function ShowcaseAnimation() {
             <div className="w-3 h-3 rounded-full bg-slate-300" />
           </div>
           <div className="mx-auto bg-white border border-slate-200 rounded-lg text-[10px] text-slate-400 px-12 py-1.5 font-medium tracking-tight">
-            app.integratewise.com
+            app.integratewise.ai
           </div>
         </div>
 

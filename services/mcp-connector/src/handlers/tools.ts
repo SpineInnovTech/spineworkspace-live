@@ -23,6 +23,7 @@ type Bindings = {
   VERTEX_AI_LOCATION?: string;
   ENVIRONMENT: string;
   MCP_IDEMPOTENCY?: KVNamespace;
+  MCP_CONNECTOR_API_KEY?: string; // When set, Bearer or X-MCP-Key can be used for /tools and /invoke (no JWT needed)
   DB?: D1Database;
   KNOWLEDGE?: Fetcher; // Service binding to integratewise-knowledge for file operations
 };
@@ -390,13 +391,17 @@ type ErrorCode =
 // ============================================================================
 
 /**
- * Verify Bearer token and extract tenant/user info
- * Supports JWT and service-to-service bindings
+ * Verify Bearer token and extract tenant/user info.
+ * Supports: (1) service-to-service binding, (2) MCP API key (Bearer or X-MCP-Key + x-tenant-id), (3) JWT.
  */
 async function verifyAuth(
   authHeader: string | null,
+  mcpKeyHeader: string | null,
   isServiceBinding: boolean,
   log: Log,
+  env: { MCP_CONNECTOR_API_KEY?: string },
+  tenantHeader: string | null,
+  userHeader: string | null,
 ): Promise<{ tenant_id: string; user_id: string; roles: string[] } | null> {
   // Service-to-service requests (no auth header needed due to Cloudflare binding)
   if (isServiceBinding) {
@@ -407,14 +412,29 @@ async function verifyAuth(
     };
   }
 
-  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+  const bearerToken = authHeader?.startsWith('Bearer ') ? authHeader.slice(7) : null;
+  const token = bearerToken || mcpKeyHeader || null;
+
+  if (!token) {
     return null;
   }
 
-  const token = authHeader.slice(7);
+  // MCP API key: same secret as set in MCP_CONNECTOR_API_KEY; requires x-tenant-id
+  if (env.MCP_CONNECTOR_API_KEY && token === env.MCP_CONNECTOR_API_KEY) {
+    const tenant_id = (tenantHeader || '').trim();
+    if (!tenant_id) {
+      log.warn('MCP key auth requires x-tenant-id header');
+      return null;
+    }
+    return {
+      tenant_id,
+      user_id: (userHeader || '').trim() || 'mcp-key-user',
+      roles: ['Admin', 'Member'],
+    };
+  }
 
+  // JWT: decode payload (tenant_id, user_id, roles)
   try {
-    // Attempt JWT decoding for external requests
     const parts = token.split('.');
     if (parts.length !== 3) {
       log.warn('Invalid JWT format');
@@ -1050,11 +1070,19 @@ export async function invokeHandler(c: Context) {
 
   const request = parsedRequest.data;
 
-  // Verify authentication
-  // Check if this is a service-to-service request via Cloudflare binding
+  // Verify authentication (service binding, MCP API key, or JWT)
   const authHeader = c.req.header('Authorization');
+  const mcpKeyHeader = c.req.header('X-MCP-Key');
   const isServiceBinding = c.req.header('cf-worker') !== undefined;
-  const auth = await verifyAuth(authHeader || null, isServiceBinding, log);
+  const auth = await verifyAuth(
+    authHeader || null,
+    mcpKeyHeader || null,
+    isServiceBinding,
+    log,
+    { MCP_CONNECTOR_API_KEY: (c.env as Bindings).MCP_CONNECTOR_API_KEY },
+    c.req.header('x-tenant-id') || null,
+    c.req.header('x-user-id') || null,
+  );
 
   if (!auth) {
     return c.json(

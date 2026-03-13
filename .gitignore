@@ -19,6 +19,7 @@ build/
 .env
 .env.*
 .env.local
+!.env.example
 .secrets
 .secrets-new
 .dev.vars

@@ -1,8 +1,10 @@
-# Pre-commit: lint and typecheck (no commitlint — add separately if desired)
-# Install: lefthook install (requires lefthook and pnpm)
+# Pre-commit: format check, lint, typecheck (applies to entire workspace)
+# Install: npx lefthook install  (or Tasks: Run Task → pnpm: lefthook install)
 pre-commit:
   parallel: true
   commands:
+    format:
+      run: pnpm run format:check
     lint:
       run: pnpm run lint
     typecheck:
