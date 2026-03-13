@@ -132,7 +132,7 @@ function IntelligenceAlertBanner({ alerts, onDismiss, onAction }: {
               {alert.actionLabel} <ChevronRight className="w-2.5 h-2.5" />
             </button>
           )}
-          <button onClick={() => onDismiss(alert.id)} className="p-0.5 rounded hover:bg-white/40">
+          <button onClick={() => onDismiss(alert.id)} className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded hover:bg-white/40" aria-label="Dismiss alert">
             <X className="w-3 h-3" />
           </button>
         </div>
@@ -373,7 +373,13 @@ export function WorkspaceShell({ children, initialCtx, onNavigateToOverview, onL
   };
 
   return (
-    <div className={`h-screen w-screen flex overflow-hidden font-sans bg-background text-foreground`}>
+    <div className="h-screen w-screen flex overflow-hidden font-sans bg-background text-foreground">
+      <a
+        href="#main-content"
+        className="sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:block focus:h-auto focus:w-auto focus:px-4 focus:py-3 focus:rounded-md focus:bg-iw-primary focus:text-white focus:outline-none focus:ring-2 focus:ring-iw-primary focus:min-h-[44px] focus:min-w-[44px]"
+      >
+        Skip to main content
+      </a>
       <Sidebar
         activeModule={activeModule}
         onModuleChange={(m) => setActiveModule(m as L1Module)}
@@ -407,7 +413,7 @@ export function WorkspaceShell({ children, initialCtx, onNavigateToOverview, onL
         {/* Intelligence Alert Banner */}
         <IntelligenceAlertBanner alerts={alerts} onDismiss={dismissAlert} onAction={handleAlertAction} />
         
-        <main className="flex-1 overflow-hidden relative">
+        <main id="main-content" className="flex-1 overflow-hidden overflow-x-auto relative" tabIndex={-1}>
           {renderContent()}
           <IntelligenceOverlay 
             isOpen={intelligenceOpen} 
@@ -437,7 +443,7 @@ export function WorkspaceShell({ children, initialCtx, onNavigateToOverview, onL
               >
                 <div className="p-3 border-b border-border bg-muted/50 font-semibold flex justify-between items-center">
                   Test Role Views
-                  <button onClick={() => setShowMockSwitcher(false)} className="text-muted-foreground hover:text-foreground">
+                  <button onClick={() => setShowMockSwitcher(false)} className="min-h-[44px] min-w-[44px] flex items-center justify-center text-muted-foreground hover:text-foreground" aria-label="Close test role views">
                     <X className="w-4 h-4" />
                   </button>
                 </div>
