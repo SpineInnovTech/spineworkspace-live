@@ -9,7 +9,8 @@
 
 | Order | Item | Action |
 |-------|------|--------|
-| **1** | Phase 1 — Harden workspace (5 deps → more) | Complete Sales, CS, RevOps, Marketing, Finance (5 Partial) end-to-end with real data; nav checklist; one Flow A path verified per department. Then expand to remaining 7 departments (Support, Engineering, Product, Legal, HR, Supply Chain, Service Ops). Align with first-hardening milestones: [FIRST_HARDENING_SCOPE.md](FIRST_HARDENING_SCOPE.md). |
+| **0** | **Workspace robust (prerequisite)** | Make L1 workspace robust first: two-view model (Personal + Work), nav from tenant config, content routing, shell/layout, BFF/tenant-config wiring. No domain hardening until this is done. See [CONSOLIDATED_HARDENING_PLAN.md](CONSOLIDATED_HARDENING_PLAN.md) Phase 0. |
+| **1** | Phase 1 — Harden workspace (5 deps → more) | **After Phase 0:** Complete Sales, CS, RevOps, Marketing, Finance (5 Partial) end-to-end with real data; nav checklist; one Flow A path verified per department. Then expand to remaining 7 departments (Support, Engineering, Product, Legal, HR, Supply Chain, Service Ops). Align with first-hardening milestones: [FIRST_HARDENING_SCOPE.md](FIRST_HARDENING_SCOPE.md). |
 | **2** | Flow B — Knowledge queue | Wire context ingestion to Knowledge queue; ensure queue binding and consumer; tenant-scoped. |
 | **3** | Initial Sync post-onboarding | After `workspace.initialize(connectedApps)`, trigger initial (creamy) sync for each connected tool. |
 | **4** | Expand to 12 departments | Same rigour as Phase 1 for remaining 7 departments; update DESIGN_SOURCES_INTEGRATION. |

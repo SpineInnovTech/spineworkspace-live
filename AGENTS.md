@@ -2,6 +2,10 @@
 
 See `CLAUDE.md` for architecture overview, codebase structure, and quick start commands.
 
+## Product clarity (Spine as core moat)
+
+**Read `.cursor/rules/product-clarity-spine-moat.mdc`** — Spine is the **core moat**; IntegrateWise is **the intelligence layer across SaaS tools**, not another SaaS tool. **Truth + Context + Intelligence**; Spine must be system of context, power the intelligence layer, improve over time. Avoid: Spine as just a database; ingest-everything without structure. Full narrative: `docs/INTEGRATEWISE_PORTFOLIO.md` §6. This clarity keeps the product finishable.
+
 ## Execution hard rules (non-negotiable)
 
 **Read and follow `.cursor/rules/hard-rules-execution.mdc`** — 10 rules governing every action: Marketing Sophistication, Mobile-First, Conversion, Performance, Accessibility (WCAG 2.1 AA), Security, Code Quality, UX, Analytics, Communication. Violation = stop, fix, then proceed. These rules are `alwaysApply: true` for `**/*.ts`, `**/*.tsx`, `**/*.css`, `**/*.html`.

@@ -1,8 +1,24 @@
 # Consolidated hardening plan — all 24 items
 
-Single checklist for first hardening and workspace expansion. Execute in the order below. Status: update each item as done.
+Single checklist for first hardening and workspace expansion. **Rule: the Workspace (L1) must be robust first; only then does domain hardening (5 deps → 12, MuleSoft Account Success, etc.) happen.** Execute in the order below. Status: update each item as done.
 
 **References:** [FIRST_HARDENING_SCOPE.md](FIRST_HARDENING_SCOPE.md) | [HARDENING_AND_WIRING.md](HARDENING_AND_WIRING.md) | [WIRING_ROADMAP.md](WIRING_ROADMAP.md) | [DESIGN_SOURCES_INTEGRATION.md](DESIGN_SOURCES_INTEGRATION.md).
+
+---
+
+## Phase 0: Workspace layer robust (prerequisite) — do first
+
+The **Workspace (L1)** must be robust before any domain-specific hardening. Domain hardening (sections A, B, C) depends on this foundation.
+
+| # | Item | Scope | Done |
+|---|------|--------|------|
+| 0.1 | **Two-view model** | Personal and Work views only; `contentDomain = "PERSONAL"` vs domain from L0; nav and content router respect both. | [ ] |
+| 0.2 | **Nav from tenant config** | Workspace nav (Personal + Work) driven by `tenant_spine_config` (domains, active_ctx); BFF `getTenantConfig` / readiness used; no hardcoded nav that ignores tenant. | [ ] |
+| 0.3 | **Content routing** | Every nav item resolves to a real view (workspace-config or equivalent, role-domain modules, ContentRouter/DOMAIN_CONTENT_MAP or L1ModuleContent); no 404 or blank module for in-scope routes. | [ ] |
+| 0.4 | **Shell and layout** | Workspace shell (Personal shell, Work domain shells) stable; layout, sidebar, and context (e.g. CTX_*) consistent; loading and error states handled. | [ ] |
+| 0.5 | **Workspace wiring** | Frontend → Gateway → BFF for tenant-config, dashboard, readiness, projection; `x-tenant-id`, `x-view-context` propagated; L1 reads only from Spine/tenant config. | [ ] |
+
+**Done when:** Nav is tenant-driven, Personal and Work both work, every in-scope route has a real view, and shell/wiring are stable. **Only after Phase 0** proceed to domain hardening (A, B, C).
 
 ---
 
@@ -67,13 +83,14 @@ Single checklist for first hardening and workspace expansion. Execute in the ord
 
 ## Execution order (recommended)
 
-1. **A.1** (MuleSoft Account Success) first — deepest slice.
-2. **B.5–B.10** (5 departments + nav checklist) in parallel or right after A.1 where they support Account Success.
-3. **A.2** (IntegrateWise Business Ops) once 5 deps are solid.
-4. **C.11–C.18** (7 departments) to reach 12 departments.
-5. **D.19–D.23** (Flow B, Initial Sync, Governance UI, Onboarding → Work, full verification) as wiring allows.
-6. **A.3, A.4** (Automotive, SGA Automobiles) when industry expansion and first customer are in scope.
-7. **E.24** (Personal view) when capacity allows.
+1. **Phase 0 (0.1–0.5)** — **Workspace robust first.** Two-view model, nav from tenant config, content routing, shell/layout, workspace wiring. Do not start domain hardening until Phase 0 is done.
+2. **A.1** (MuleSoft Account Success) — deepest slice; depends on robust workspace.
+3. **B.5–B.10** (5 departments + nav checklist) — complete 5 deps on top of robust workspace.
+4. **A.2** (IntegrateWise Business Ops) once 5 deps are solid.
+5. **C.11–C.18** (7 departments) to reach 12 departments.
+6. **D.19–D.23** (Flow B, Initial Sync, Governance UI, Onboarding → Work, full verification) as wiring allows.
+7. **A.3, A.4** (Automotive, SGA Automobiles) when industry expansion and first customer are in scope.
+8. **E.24** (Personal view) when capacity allows.
 
 ---
 
