@@ -91,6 +91,7 @@ integratewise/
 
 ### Docs (code-derived)
 - `docs/README.md` — Doc index and source-of-truth pointers
+- `docs/TECHNICAL_DOCUMENT.md` — **Technical reference**: terminology, architecture summary, key code paths, API pointer, full doc index
 - `docs/INFRASTRUCTURE_MAP.md` — **Single source of truth for infra** (Supabase + Cloudflare; Neon = legacy only; no confusion)
 - `docs/API_ROUTES.md` — Route table from `services/gateway/src/index.ts`
 - `docs/GETTING_STARTED.md` — Install, dev, build, deploy from package.json and scripts

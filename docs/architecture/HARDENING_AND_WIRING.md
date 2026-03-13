@@ -16,7 +16,7 @@
 | **3** | **Automotive industry expansion** | Add Automotive vertical: industry schema (Vehicle, VIN, warranty, parts), canonical fields, connectors; Loader/Normalizer entity types. Extend Spine and Depth Matrix for Automotive. | Automotive-ready for next customer. |
 | **4** | **SGA Automobiles, Coimbatore — Business Owners — Complete** | First named customer: **SGA Automobiles, Coimbatore**. Persona: **Business Owners**. Deliver as a **complete** experience (onboarding, workspace, Automotive + relevant departments, governance, audit). | First external Automotive customer live. |
 
-Workspace hardening runs **from 5 departments (Partial) to more**: complete the 5 (Sales, Marketing, RevOps, Customer Success, Finance) end-to-end, then expand to the remaining 7 (Support, Engineering, Product, Legal, HR, Supply Chain, Service Ops) per the nav checklist. See [WIRING_ROADMAP.md](WIRING_ROADMAP.md) and [DESIGN_SOURCES_INTEGRATION.md](DESIGN_SOURCES_INTEGRATION.md).
+**Workspace first, then domains:** The **Workspace (L1) must be robust first** (two-view model, nav from tenant config, content routing, shell, wiring). Only then does domain hardening run: complete the 5 departments (Sales, Marketing, RevOps, Customer Success, Finance) end-to-end, then expand to the remaining 7 (Support, Engineering, Product, Legal, HR, Supply Chain, Service Ops) per the nav checklist. See [CONSOLIDATED_HARDENING_PLAN.md](CONSOLIDATED_HARDENING_PLAN.md) Phase 0, [WIRING_ROADMAP.md](WIRING_ROADMAP.md), and [DESIGN_SOURCES_INTEGRATION.md](DESIGN_SOURCES_INTEGRATION.md).
 
 ---
 

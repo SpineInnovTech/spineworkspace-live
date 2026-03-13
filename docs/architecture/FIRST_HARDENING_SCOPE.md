@@ -1,12 +1,12 @@
 # First hardening — precise scope and sequence
 
-Single reference for the **exact** order of first hardening. Workspace hardening expands **from 5 departments (Partial) to 12**; the business sequence is below.
+Single reference for the **exact** order of first hardening. **Prerequisite: the Workspace (L1) must be robust first** — two-view model, nav from tenant config, content routing, shell, wiring. Only then does domain hardening (5 deps → 12) and the business sequence below run. Workspace hardening expands **from 5 departments (Partial) to 12** after the workspace layer is solid.
 
-**See also:** [HARDENING_AND_WIRING.md](HARDENING_AND_WIRING.md) § First hardening | [MULESOFT_CS_AND_BUSINESS_USERS_FOCUS.md](MULESOFT_CS_AND_BUSINESS_USERS_FOCUS.md) §5 | [WIRING_ROADMAP.md](WIRING_ROADMAP.md) | [DESIGN_SOURCES_INTEGRATION.md](DESIGN_SOURCES_INTEGRATION.md).
+**See also:** [CONSOLIDATED_HARDENING_PLAN.md](CONSOLIDATED_HARDENING_PLAN.md) (Phase 0 first) | [HARDENING_AND_WIRING.md](HARDENING_AND_WIRING.md) § First hardening | [MULESOFT_CS_AND_BUSINESS_USERS_FOCUS.md](MULESOFT_CS_AND_BUSINESS_USERS_FOCUS.md) §5 | [WIRING_ROADMAP.md](WIRING_ROADMAP.md) | [DESIGN_SOURCES_INTEGRATION.md](DESIGN_SOURCES_INTEGRATION.md).
 
 ---
 
-## Sequence (four milestones)
+## Sequence (four milestones — after workspace is robust)
 
 | Order | Milestone | Scope | Outcome |
 |-------|-----------|--------|---------|
@@ -17,9 +17,10 @@ Single reference for the **exact** order of first hardening. Workspace hardening
 
 ---
 
-## Workspace: from 5 departments to 12
+## Workspace: robust first, then from 5 departments to 12
 
-- **Current (5 with Partial status):** Sales, Marketing, RevOps, Customer Success, Finance. Each needs completion to "real data end-to-end" per nav checklist.
+- **First:** Make the **Workspace (L1) robust** — two-view model (Personal + Work), nav from tenant config, content routing for all in-scope routes, shell/layout stable, BFF/tenant-config wiring. See [CONSOLIDATED_HARDENING_PLAN.md](CONSOLIDATED_HARDENING_PLAN.md) Phase 0.
+- **Then (5 with Partial status):** Sales, Marketing, RevOps, Customer Success, Finance. Each needs completion to "real data end-to-end" per nav checklist.
 - **Remaining (7 Stub):** Support, Engineering, Product, Legal, HR, Supply Chain, Service Ops. Harden with same checklist: nav, role-domain modules, content router, connectors/pipeline, governance UI.
 - **Nav checklist per department:** (1) workspace-config / nav, (2) role-domain modules.ts (or equivalent), (3) Content router / L1ModuleContent, (4) Connectors + pipeline entity types, (5) THINK → GOVERN → HITL → ACT + audit.
 

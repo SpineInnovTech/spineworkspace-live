@@ -10,7 +10,7 @@ alwaysApply: true
 
 # Execution Hard Rules (Non-Negotiable)
 
-These 13 rules govern **every action**. Violation = stop, fix, then proceed.
+These 14 rules govern **every action**. Violation = stop, fix, then proceed.
 
 ## Rule 1: Marketing Sophistication (95% product match)
 - Every feature ships with marketing content
@@ -76,6 +76,7 @@ These 13 rules govern **every action**. Violation = stop, fix, then proceed.
 - A/B testing framework active
 - Performance monitoring comprehensive
 - Business/technical/user/marketing/product metrics all tracked
+- **Goals and metrics must be trackable:** Whether it is website tracking, tools, rendering a service, or the company delivering a product, the **product owner** (our company or the client company) must be able to **measure the product’s goals and metrics**. Either our company’s benefit from the process or the client’s goals and metrics must be tracked so that “something has been done” is measurable. See Strategic Hub (goals, values, tools, ROI); `docs/ref_01.png`.
 
 ## Rule 10: Communication Excellence
 - Clear commit messages
@@ -93,9 +94,12 @@ These 13 rules govern **every action**. Violation = stop, fix, then proceed.
 
 ## Rule 12: Not a Migration Tool or “All-Data” Integration Platform
 - **We are not a migration tool.** The product does not exist to migrate data from system A to B or to “bring everything” into the spine.
-- **We are not a generic integration platform** whose goal is to wire or bring **all** data to the spine or UI. Connectors and pipeline serve **cognitive value** (context, signals, decisions, governance), not comprehensive data replication.
-- Scope: **Spine and UI** are fed what is **needed for the journey** (department × industry, metrics, approvals, insights). Do not design or market as “we sync all your data into one place.”
-- Violation: Positioning as migration/ETL product; building or promising “bring all data to spine/UI” as a primary capability.
+- **We are not another integration tool** that integrates or migrates **all** data. We do **not** wire or replicate everything from every system into the spine or UI.
+- **We extract only based on the schema.** Connectors and pipeline extract and write **only** what the Spine schema allows (entity types and fields that exist in the schema). No sync-all or replicate-everything.
+- **The schema grows** as connector strength grows, or as data grows — baseline (industry × department) plus tenant-grown (from sync → spine_schema_registry). Extraction stays schema-bound; the schema itself is adaptive.
+- Connectors and pipeline serve **cognitive value** (context, signals, decisions, governance), not comprehensive data replication.
+- Scope: **Spine and UI** are fed what is **needed for the journey** (schema-bound extraction only; schema grows with connector strength and data). Do not design or market as sync-all or integrate/migrate-all. (department × industry, metrics, approvals, insights).
+- Violation: Positioning as migration/ETL product; building or promising integrate/migrate-all-data or bring-all-data-to-spine as a primary capability; extracting or writing data not governed by the current schema.
 
 ## Rule 13: Strict Schema Adherence
 - **We follow the schema at a strict level.** The Spine / Unified Intelligence Layer schema is the single source of truth; no deviations, no ad-hoc fields, no parallel schemas.
@@ -103,10 +107,16 @@ These 13 rules govern **every action**. Violation = stop, fix, then proceed.
 - **Reads and APIs:** Responses and UI data shapes align to the schema. No inventing fields or types outside the schema for convenience.
 - Violation: Writing or exposing fields/entity types not in the schema; adding connector-specific or “convenience” fields that bypass schema; relaxing schema checks.
 
+## Rule 14: Goals and metrics must be trackable
+- **Product owner (our company or client) must be able to measure goals and metrics** for whatever is delivered: website tracking, tools, rendering a service, or the company giving a product.
+- **Either** our company’s benefit from the process **or** the client company’s goals and metrics must be tracked. Outcomes must be measurable so that “something has been done” is visible.
+- Apply to: features, modules, connectors, dashboards, Strategic Hub (goals, values, tools, ROI mapping), analytics, and any capability we ship. No “black box” delivery without a way to track goals/metrics.
+- Violation: Shipping a feature, tool, or service with no way for the product owner (internal or client) to measure goals or metrics or to see that something has been done.
+
 ## Execution Methodology
 **Pre:** Read docs → verify gaps → plan mobile-first accessible solution → consider conversion + analytics
 **During:** Test mobile first → verify accessibility → monitor perf → maintain quality → document
-**Post:** Verify all 13 rules → test conversion e2e → confirm analytics → update docs → measure impact
+**Post:** Verify all 14 rules → test conversion e2e → confirm analytics → update docs → measure impact
 
 ## Violation Protocol
 1. STOP immediately
@@ -117,6 +127,7 @@ These 13 rules govern **every action**. Violation = stop, fix, then proceed.
 
 ## References (detailed practices)
 
+- **Product clarity (Spine as core moat):** `.cursor/rules/product-clarity-spine-moat.mdc`; full narrative `docs/INTEGRATEWISE_PORTFOLIO.md` §6.
 - **Guardrails, integration, security, observability, queues, DLQ, logging:** `docs/BEST_PRACTICES_IMPLEMENTATION.md`
 - **Event-driven/queue full checklist (IntegrateWise implementation map):** `docs/EVENT_DRIVEN_QUEUE_CHECKLIST.md`
 - **No-Hallucination Library (AI grounding):** `public/NO_HALLUCINATION_LIBRARY.md`
