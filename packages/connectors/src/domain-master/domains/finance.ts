@@ -1,47 +1,17 @@
 import { DomainMasterConnector } from "../domain-master-connector";
-import { DomainId, ProviderDefinition } from "../types";
-import { ZohoBooksConnector } from "../../accounting/zoho-books";
+import { DomainId } from "../types";
+import { getProvidersForDomain } from "../catalog-bridge";
 import { QuickBooksConnector } from "../../accounting/quickbooks";
 import { StripeConnector } from "../../accounting/stripe";
 
 /**
- * Finance Domain Master — manages Zoho Books, QuickBooks, Stripe.
- *
- * Covers accounting, invoicing, payments, and billing.
+ * Finance Domain Master — catalog-driven (QuickBooks, Xero, Freshbooks, Chargebee, Stripe, Paddle).
  */
 export class FinanceMasterConnector extends DomainMasterConnector {
     readonly domain: DomainId = "finance";
     readonly domainName = "Finance & Accounting";
 
-    readonly supportedProviders: ProviderDefinition[] = [
-        {
-            id: "zoho-books",
-            name: "Zoho Books",
-            category: "accounting",
-            connectorClass: ZohoBooksConnector,
-            authType: "oauth2",
-            requiredFields: ["accessToken", "organizationId"],
-            description: "Zoho Books — invoices, expenses, contacts, chart of accounts",
-        },
-        {
-            id: "quickbooks",
-            name: "QuickBooks",
-            category: "accounting",
-            connectorClass: QuickBooksConnector,
-            authType: "oauth2",
-            requiredFields: ["accessToken", "realmId"],
-            description: "QuickBooks Online — invoices, customers, vendors, accounts",
-        },
-        {
-            id: "stripe",
-            name: "Stripe",
-            category: "payments",
-            connectorClass: StripeConnector,
-            authType: "api_key",
-            requiredFields: ["secretKey"],
-            description: "Stripe — customers, payments, invoices, subscriptions",
-        },
-    ];
+    readonly supportedProviders = getProvidersForDomain("finance");
 
     // ----- Unified finance operations -----
 

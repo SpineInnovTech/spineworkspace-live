@@ -3,6 +3,8 @@
 **Date:** March 13, 2026  
 **Status:** Live is the **single source of truth**. All development, wiring, and standards live here.
 
+**Exploratory mode:** We are bringing the best of previous work (ai-workspace, brainstorming, Figma, Neon/Supabase/Vercel backend) into this repo so nothing is lost. **Current state and “what’s next”:** [EXPLORATION_AND_CONSOLIDATION_STATE.md](EXPLORATION_AND_CONSOLIDATION_STATE.md).
+
 ---
 
 ## 1. Policy

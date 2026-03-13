@@ -49,6 +49,9 @@ test-results/
 .firebase/
 .firebaserc
 
+# Migration export (Neon schema dump; run scripts/export-neon-schema.sh)
+scripts/neon-schema-export.sql
+
 # Legacy/backup (see docs/REPO_STRUCTURE.md §7)
 # Uncomment to ignore backup dirs when you no longer need them in repo:
 # **/src.bak/

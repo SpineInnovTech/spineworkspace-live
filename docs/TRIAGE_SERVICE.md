@@ -50,6 +50,6 @@ Message triage (batch Slack/Discord-style messages) can use the same AI path: PO
 
 ## 5. References
 
-- **Flow C memory path:** MCP capture → triage (Cloudflare AI) → consolidation → review → AI access. See `docs/SPINE_AS_FOUNDATION_ARCHITECTURE.md` (AI Chat Storage via MCP and After Triage).
+- **Flow C memory path:** MCP capture → triage (Cloudflare AI) → consolidation → review → AI access. See `docs/architecture/SPINE_AS_FOUNDATION_ARCHITECTURE.md` (AI Chat Storage via MCP and After Triage).
 - **Asset migration:** Triage was P1 #3 in [ASSET_MIGRATION_PLAN.md](ASSET_MIGRATION_PLAN.md); port source was ai-workspace-temp `lib/triage/service.ts`. Live implementation uses Cloudflare AI instead of Slack bot + Claude/DeepSeek.
 - **Agent workflows:** [AGENT_WORKFLOWS_INDEX.md](AGENT_WORKFLOWS_INDEX.md) — Triage (AI + rule-based) wired in live.

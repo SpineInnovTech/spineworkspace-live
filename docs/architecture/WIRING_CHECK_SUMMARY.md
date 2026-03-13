@@ -1,6 +1,6 @@
 # Spine Wiring Check Summary
 
-**Checked:** Against `docs/SPINE_AS_FOUNDATION_ARCHITECTURE.md` and codebase.  
+**Checked:** Against [SPINE_AS_FOUNDATION_ARCHITECTURE.md](SPINE_AS_FOUNDATION_ARCHITECTURE.md) and codebase.  
 **Outcome:** Request path, BFF Spine-only behaviour, and frontend API align with the doc. Entity 360 and THINK tenant scoping are implemented; Flow A/B/C wiring is documented in HARDENING_AND_WIRING.
 
 **Consolidated hardening + wiring:** For a single table of hardening (Spine-only, tenant-scoped) and wiring status across onboarding → daily sync and the cognitive loop, see [HARDENING_AND_WIRING.md](HARDENING_AND_WIRING.md).

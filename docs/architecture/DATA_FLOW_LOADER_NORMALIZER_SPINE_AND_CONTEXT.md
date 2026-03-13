@@ -83,6 +83,6 @@
 
 ## References
 
-- **Spine flow diagram:** `docs/SPINE_END_TO_END_FLOW_DIAGRAM.md`
-- **Ingest path (hardening):** `docs/HARDENING_AND_WIRING.md` §3
+- **Spine flow diagram:** [SPINE_END_TO_END_FLOW_DIAGRAM.md](SPINE_END_TO_END_FLOW_DIAGRAM.md)
+- **Ingest path (hardening):** [HARDENING_AND_WIRING.md](HARDENING_AND_WIRING.md) §3
 - **No-Hallucination / Context UI:** `public/NO_HALLUCINATION_LIBRARY.md` — Context UI / IQ Hub must be accessible to AI via MCP (access only, no direct Spine).

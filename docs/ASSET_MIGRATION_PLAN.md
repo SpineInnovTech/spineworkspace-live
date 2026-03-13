@@ -68,7 +68,7 @@ Execute in this order so foundations are in place before feature work.
 | 3 | Triage service (AI + rule-based → triage_results, auto-task) | ai-workspace-temp | **Done.** `services/knowledge`: GET/POST `/v1/triage/*` (status, run, session, results); Cloudflare Workers AI for classification (replaces Slack bot). `apps/web`: `knowledge.triage` api-client, **TriageView** (Support + BizOps). See [TRIAGE_SERVICE.md](TRIAGE_SERVICE.md). | Implemented and wired. |
 | 4 | Brainstorm analyze (generateObject, action_types, brainstorm_insights) | ai-workspace-temp | `services/cognitive-brain` (existing brainstorm API). | Align request/response and schema with ai-workspace-temp; ensure brainstorm_insights storage. |
 | 5 | config/landing.json (JSON-driven landing) | ai-workspace-temp | `apps/web`: static JSON in `public/` or `apps/web/src/config/`; landing components read it. | Single source for hero, problem, solution, CTAs. |
-| 6 | schema-discovery.md (BYOT, tool schema reading) | ai-workspace-temp | **Done.** `docs/SCHEMA_DISCOVERY.md` — tool/source schema discovery, 12×11 (Resource Types + Traits), canonical 12 depts × 11 industries; clarifies vs MuleSoft RAML. | Extracted; reference from connector/loader and ENTERPRISE_CONNECTOR_SPEC. |
+| 6 | schema-discovery.md (BYOT, tool schema reading) | ai-workspace-temp | **Done.** `docs/architecture/SCHEMA_DISCOVERY.md` — tool/source schema discovery, 12×11 (Resource Types + Traits), canonical 12 depts × 11 industries; clarifies vs MuleSoft RAML. | Extracted; reference from connector/loader and ENTERPRISE_CONNECTOR_SPEC. |
 
 ### Phase 2: P2 — Align and harden
 

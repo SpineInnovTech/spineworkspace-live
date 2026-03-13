@@ -23,8 +23,8 @@ See `CLAUDE.md` for architecture overview, codebase structure, and quick start c
 **Invariants (must remain):**
 - **Two views only:** Personal (`getPersonalNavigation()`, `contentDomain = "PERSONAL"`) and Work (domain from L0 + `?domain=`; `getWorkNavigation(domain)`; `ContentRouter(domain, moduleId)`; `moduleId` = last path segment).
 - **Nav → content:** Every nav item: `id`, path `/personal/{id}` or `/work/{id}`. `DOMAIN_CONTENT_MAP[domain][moduleId]` must exist (loader from role-domain `modules.ts`).
-- **Per-domain rule:** Work modules = domain-specific or explicit fallback; status in `DESIGN_SOURCES_INTEGRATION.md` §3.
-- **Nav checklist (Work):** (1) `workspace-config.ts`, (2) role-domain `modules.ts`, (3) `content-router.tsx` DOMAIN_CONTENT_MAP, (4) update DESIGN_SOURCES_INTEGRATION.md if status changes.
+- **Per-domain rule:** Work modules = domain-specific or explicit fallback; status in `docs/architecture/DESIGN_SOURCES_INTEGRATION.md` §3.
+- **Nav checklist (Work):** (1) `workspace-config.ts`, (2) role-domain `modules.ts`, (3) `content-router.tsx` DOMAIN_CONTENT_MAP, (4) update docs/architecture/DESIGN_SOURCES_INTEGRATION.md if status changes.
 
 **Next-phase priorities (execute in order of impact):**
 1. **Upgrade fallback domains** — First 1–2 real modules per fallback domain (e.g., Incident Queue, Invoice Approvals); wire via checklist; update design doc.

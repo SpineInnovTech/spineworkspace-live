@@ -1,6 +1,5 @@
 /**
- * Supabase client stub for billing lib.
- * Resolve @/lib/supabase/server in tests and when lib is used outside Workers.
+ * Minimal Supabase client for billing lib when used outside Workers (e.g. tests).
  * In production Workers, billing uses fetch() to Supabase REST in src/index.ts.
  */
 

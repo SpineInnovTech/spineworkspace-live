@@ -59,7 +59,7 @@ export * from "./domain-master";
 // Accelerators
 export * from "./accelerators";
 
-// Placeholder connectors (catalog entries; full implementation TBD)
+// Connector adapters (canonical catalog — full contract: testConnection, getMetadata, sync)
 export * from "./placeholders";
 
 // Catalog, registry, and types

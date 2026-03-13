@@ -60,8 +60,8 @@
 | Item | Path | Purpose |
 |------|------|--------|
 | **Navigation** | `CLAUDE.md`, `AGENTS.md` | Agent guide; repo structure; quick start. |
-| **Product** | `docs/PRODUCT_ARCHITECTURE_FROM_CODE.md` | Code-derived product architecture. |
-| **Spine** | `docs/SPINE_AS_FOUNDATION_ARCHITECTURE.md` | Flows, tenant resolution, schema. |
+| **Product** | `docs/architecture/PRODUCT_ARCHITECTURE_FROM_CODE.md` | Code-derived product architecture. |
+| **Spine** | `docs/architecture/SPINE_AS_FOUNDATION_ARCHITECTURE.md` | Flows, tenant resolution, schema. |
 | **No-Hallucination** | `public/NO_HALLUCINATION_LIBRARY.md`, `public/llm.txt`, `public/context.json`, `.well-known/ai-context.json` | AI grounding; MCP read-only Library + Knowledge UI. |
 
 ---
@@ -106,7 +106,7 @@ Live’s implementation above **is** IntegrateWise OS. The Dec 15–19 window ca
 ## 4. References
 
 - **Repo:** `README.md`, `CLAUDE.md`, `AGENTS.md`
-- **Product:** `docs/PRODUCT_ARCHITECTURE_FROM_CODE.md`, `public/context.json`, `public/llm.txt`
-- **Spine & flows:** `docs/SPINE_AS_FOUNDATION_ARCHITECTURE.md`, `docs/ARCHITECTURE.md`
+- **Product:** `docs/architecture/PRODUCT_ARCHITECTURE_FROM_CODE.md`, `public/context.json`, `public/llm.txt`
+- **Spine & flows:** `docs/architecture/SPINE_AS_FOUNDATION_ARCHITECTURE.md`, `docs/architecture/ARCHITECTURE.md`
 - **Audit (old integrationwise-os):** `docs/RELATED_REPOS_AUDIT_AND_EXCAVATION.md` §2.3
 - **Knowledge UI (Feb 21–23):** `docs/KNOWLEDGE_UI_IMPLEMENTATION.md`

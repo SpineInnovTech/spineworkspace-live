@@ -11,9 +11,11 @@ This is the **IntegrateWise OS** unified monorepo — the world's first Universa
 
 **Data split:** Supabase is the **actual DB** (source of truth): auth, profiles, spine schema/observations, actions, audit_log, decision_memory, extraction_feedback, connector tokens. Cloudflare is the **ops DB** (operational/edge): D1 for analytics (conversion_events, funnel_sessions, etc.), KV for rate limits/session state, R2 for raw files, Queues for pipelines.
 
+**Infrastructure (no confusion):** Use **one canonical stack**: Supabase (data) + Cloudflare (run + ops). Neon appears in code and env for legacy/exploration only — **do not** use it as a second primary DB. Single source of truth: **`docs/INFRASTRUCTURE_MAP.md`**.
+
 **App domain:** **https://app.integratewise.ai** — SPA with landing pages (architecture details), signup/auth/login, and workspace. API traffic goes through the Gateway; configure `VITE_API_BASE_URL` (e.g. `https://gateway.integratewise.ai`) for production. Marketing site is at **https://integratewise.ai** (separate repo: integratewise-marketing).
 
-**Layer flows:** L0 → L1 (onboarding/connectors feed workspace); L0 → L3 → L0 (auth/webhooks round-trip through platform); L1 → L2 → L3 (workspace → cognitive overlay → backend). See `docs/ARCHITECTURE.md`.
+**Layer flows:** L0 → L1 (onboarding/connectors feed workspace); L0 → L3 → L0 (auth/webhooks round-trip through platform); L1 → L2 → L3 (workspace → cognitive overlay → backend). See `docs/architecture/ARCHITECTURE.md`.
 
 ## Codebase Structure
 
@@ -89,9 +91,10 @@ integratewise/
 
 ### Docs (code-derived)
 - `docs/README.md` — Doc index and source-of-truth pointers
+- `docs/INFRASTRUCTURE_MAP.md` — **Single source of truth for infra** (Supabase + Cloudflare; Neon = legacy only; no confusion)
 - `docs/API_ROUTES.md` — Route table from `services/gateway/src/index.ts`
 - `docs/GETTING_STARTED.md` — Install, dev, build, deploy from package.json and scripts
-- `docs/ARCHITECTURE.md` — Structure, layers, key files from codebase
+- `docs/architecture/ARCHITECTURE.md` — Structure, layers, key files from codebase
 
 ## API Route Map (v3.5 Section 22.1)
 

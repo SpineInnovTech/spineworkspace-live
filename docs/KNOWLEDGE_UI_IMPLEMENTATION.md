@@ -94,7 +94,7 @@ Live’s implementation above is the **single source of truth**; the Feb 21–23
 
 ## 4. References
 
-- **Architecture:** `docs/SPINE_AS_FOUNDATION_ARCHITECTURE.md`, `docs/ARCHITECTURE.md` (Flow C, Knowledge UI).
+- **Architecture:** `docs/architecture/SPINE_AS_FOUNDATION_ARCHITECTURE.md`, `docs/architecture/ARCHITECTURE.md` (Flow C, Knowledge UI).
 - **API:** `apps/web/src/lib/api-client.ts` (`knowledge.*`), `services/knowledge`, `docs/API_ROUTES.md`.
 - **Audit (brainstorming Knowledge-UI):** `docs/RELATED_REPOS_AUDIT_AND_EXCAVATION.md` §3.4.
 - **Single repo:** `docs/SINGLE_REPO_CONSOLIDATION.md` (knowledge-ui in live).

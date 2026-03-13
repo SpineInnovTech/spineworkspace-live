@@ -127,7 +127,7 @@ Verified present in **integratewise-brainstroming**:
 ### 4.1 Concepts Already Aligned in Live
 
 - L0→L1→L2→L3, Engine Loop, Govern as HARD GATE (CLAUDE.md, AGENTS.md).
-- Spine as SSOT; industry × department spine router; tenant_spine_config; MuleSoft Account Success / cs spine (docs/MULESOFT_ACCOUNT_SUCCESS_SPINE.md, supabase migrations).
+- Spine as SSOT; industry × department spine router; tenant_spine_config; MuleSoft Account Success / cs spine (docs/architecture/MULESOFT_ACCOUNT_SUCCESS_SPINE.md, supabase migrations).
 - 12 departments happy path, CTX_* context, domain shells (HAPPY_PATH_WIRING_12_DEPARTMENTS.md).
 - Supabase as primary DB; Cloudflare for edge/ops (live uses Cloudflare connected to GitHub; no Doppler for deploy).
 

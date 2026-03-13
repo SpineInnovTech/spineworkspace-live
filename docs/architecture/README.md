@@ -1,0 +1,15 @@
+# Architecture docs
+
+All architecture-related documentation is grouped here.
+
+**Entry point:** [SYSTEM_ARCHITECTURE_INDEX.md](SYSTEM_ARCHITECTURE_INDEX.md) — index of System Architecture, Adaptive Spine, Core Product Loop, Workspace Layer, Cognitive Layer, Data Flow, Spine ERD, Agent System, Connector Architecture, Governance.
+
+**Main docs:**
+- [ARCHITECTURE.md](ARCHITECTURE.md) — one-pager, layers, engine loop
+- [SPINE_AS_FOUNDATION_ARCHITECTURE.md](SPINE_AS_FOUNDATION_ARCHITECTURE.md) — canonical Spine, 12×11, wiring
+- [SPINE_END_TO_END_FLOW_DIAGRAM.md](SPINE_END_TO_END_FLOW_DIAGRAM.md) — cognitive loop, flows A/B/C, governance
+- [HARDENING_AND_WIRING.md](HARDENING_AND_WIRING.md) — request path, Flow A/B/C, Schema Router
+- [CONNECTOR_CATALOG_PLAN.md](CONNECTOR_CATALOG_PLAN.md) — 50 connectors, schema selector, Schema Router
+- [SEQUENCE_AND_DATA_FLOW_DIAGRAM.md](SEQUENCE_AND_DATA_FLOW_DIAGRAM.md) — sequence + data flow (Mermaid)
+
+See [../README.md](../README.md) for the full docs index.

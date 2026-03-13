@@ -160,7 +160,7 @@ Use the checklist for new queue/event work and for audits; implement missing ite
 ## References
 
 - **Hard rules:** `.cursor/rules/hard-rules-execution.mdc`
-- **Architecture:** `docs/SPINE_AS_FOUNDATION_ARCHITECTURE.md` (§ Best Practices: In Place and Wired)
+- **Architecture:** `docs/architecture/SPINE_AS_FOUNDATION_ARCHITECTURE.md` (§ Best Practices: In Place and Wired)
 - **Event-driven/queue checklist (full):** `docs/EVENT_DRIVEN_QUEUE_CHECKLIST.md`
 - **Deployment:** `docs/DEPLOYMENT_BEST_PRACTICES.md`
 - **Errors:** `docs/ERROR_HANDLING_BY_LAYER.md`, `docs/ERROR_NARRATIVE_*.md`

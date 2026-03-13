@@ -24,6 +24,8 @@ interface Integration {
   color: string;
   /** false = OAuth not yet wired; show "Coming soon" */
   authReady?: boolean;
+  departments?: string[];
+  industries?: string[];
 }
 
 /** Fallback list when catalog API is not available (e.g. no API base URL). */
@@ -55,9 +57,14 @@ const DOMAIN_TO_LOGO: Record<string, string> = {
   engineering: "🔧", productivity: "📝", commerce: "🛒", compliance: "📋", ai: "🤖",
 };
 
+const DEPARTMENT_OPTIONS = ["Sales", "Marketing", "RevOps", "Customer Success", "Support", "Engineering", "Product", "Finance", "Legal", "HR", "Supply Chain", "Service Operations"] as const;
+const INDUSTRY_OPTIONS = ["SaaS / Technology", "Professional Services", "Healthcare", "Education", "Manufacturing", "Automotive", "Retail / Commerce", "Financial Services", "Logistics", "Media", "Public Sector"] as const;
+
 export function IntegrationsHub() {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<"all" | "connected" | "available">("all");
+  const [departmentFilter, setDepartmentFilter] = useState<string>("");
+  const [industryFilter, setIndustryFilter] = useState<string>("");
   const [selectedIntegration, setSelectedIntegration] = useState<Integration | null>(null);
   const [integrations, setIntegrations] = useState<Integration[]>(FALLBACK_INTEGRATIONS);
   const [connecting, setConnecting] = useState<string | null>(null);
@@ -75,7 +82,7 @@ export function IntegrationsHub() {
       const catalog = catalogRes?.connectors ?? [];
       const list = listRes?.connectors ?? (Array.isArray(listRes) ? listRes : []);
       const fromCatalog: Integration[] = catalog.length > 0
-        ? catalog.map((c: { id: string; name: string; domain: string; category: string; authReady?: boolean }) => ({
+        ? catalog.map((c: { id: string; name: string; domain: string; category: string; authReady?: boolean; departments?: string[]; industries?: string[] }) => ({
             id: c.id,
             name: c.name,
             logo: DOMAIN_TO_LOGO[c.domain] ?? "🔌",
@@ -84,6 +91,8 @@ export function IntegrationsHub() {
             description: "",
             color: DOMAIN_TO_COLOR[c.domain] ?? "bg-gray-500",
             authReady: c.authReady !== false,
+            departments: c.departments,
+            industries: c.industries,
           }))
         : FALLBACK_INTEGRATIONS;
       setIntegrations(prev => {
@@ -123,7 +132,9 @@ export function IntegrationsHub() {
   const filtered = integrations.filter(i => {
     const matchSearch = i.name.toLowerCase().includes(search.toLowerCase()) || i.category.toLowerCase().includes(search.toLowerCase());
     const matchFilter = filter === "all" || (filter === "connected" ? ["connected", "syncing", "error"].includes(i.status) : i.status === "available");
-    return matchSearch && matchFilter;
+    const matchDept = !departmentFilter || (i.departments && i.departments.includes(departmentFilter));
+    const matchIndustry = !industryFilter || (i.industries && i.industries.includes(industryFilter));
+    return matchSearch && matchFilter && matchDept && matchIndustry;
   });
 
   const connectedCount = integrations.filter(i => i.status !== "available").length;
@@ -238,9 +249,31 @@ export function IntegrationsHub() {
         {/* Filters */}
         <div className="flex items-center gap-3 flex-wrap">
           <div className="relative flex-1 max-w-sm">
-            <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-            <Input placeholder="Search integrations..." className="pl-8 h-9" value={search} onChange={e => setSearch(e.target.value)} />
+            <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" aria-hidden />
+            <Input placeholder="Search integrations..." className="pl-8 h-9" value={search} onChange={e => setSearch(e.target.value)} aria-label="Search integrations" />
           </div>
+          <select
+            className="h-9 rounded-lg border border-input bg-background px-3 text-xs font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+            value={departmentFilter}
+            onChange={e => setDepartmentFilter(e.target.value)}
+            aria-label="Filter by department"
+          >
+            <option value="">All departments</option>
+            {DEPARTMENT_OPTIONS.map(d => (
+              <option key={d} value={d}>{d}</option>
+            ))}
+          </select>
+          <select
+            className="h-9 rounded-lg border border-input bg-background px-3 text-xs font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+            value={industryFilter}
+            onChange={e => setIndustryFilter(e.target.value)}
+            aria-label="Filter by industry"
+          >
+            <option value="">All industries</option>
+            {INDUSTRY_OPTIONS.map(ind => (
+              <option key={ind} value={ind}>{ind}</option>
+            ))}
+          </select>
           <div className="flex gap-1">
             {(["all", "connected", "available"] as const).map(f => (
               <button key={f} onClick={() => setFilter(f)} className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all ${filter === f ? "bg-[#3F5185] text-white" : "bg-secondary text-muted-foreground hover:text-foreground"}`}>

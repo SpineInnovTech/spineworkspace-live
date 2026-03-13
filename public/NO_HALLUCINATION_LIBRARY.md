@@ -55,7 +55,7 @@ The real intent is an **Atlassian-kind-of connector**: ChatGPT and other GPTs ca
 
 ## References
 
-- **Architecture:** `docs/SPINE_AS_FOUNDATION_ARCHITECTURE.md`
+- **Architecture:** `docs/architecture/SPINE_AS_FOUNDATION_ARCHITECTURE.md`
 - **AI context + MCP + Python with Spine:** `docs/INTEGRATING_AI_CONTEXT_AND_PYTHON_WITH_SPINE.md` — canonical doc for No-Hallucination Library, MCP, and Python Intelligence wiring.
 - **Python Intelligence:** `apps/dev-portal/python-intelligence/` (service code); Normalizer calls `PYTHON_INTELLIGENCE_URL/analyze`; BFF proxies `POST /api/v1/workspace/python/analyze`.
 - **CLAUDE.md:** `public/` listed as "Static assets + No-Hallucination Library"

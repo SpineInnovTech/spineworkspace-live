@@ -187,7 +187,7 @@
 ## References
 
 - **Guardrails and security:** `docs/BEST_PRACTICES_IMPLEMENTATION.md`
-- **Architecture and wiring:** `docs/SPINE_AS_FOUNDATION_ARCHITECTURE.md`
+- **Architecture and wiring:** `docs/architecture/SPINE_AS_FOUNDATION_ARCHITECTURE.md`
 - **Deployment and alerts:** `docs/DEPLOYMENT_BEST_PRACTICES.md`
 - **Errors and runbooks:** `docs/ERROR_HANDLING_BY_LAYER.md`, `docs/ERROR_NARRATIVE_*.md`
 - **SQL (events, DLQ, retry):** `sql-migrations/027_message_persistence_enhancements.sql`

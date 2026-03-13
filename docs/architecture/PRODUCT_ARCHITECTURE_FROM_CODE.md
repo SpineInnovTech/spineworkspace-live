@@ -188,13 +188,13 @@ integratewise-apac, personal, account-success, revops, salesops, marketing, supp
 
 **Audience across all industries:** Coverage extends to **Business users** (12 departments, department-scoped workspace), **Executives** (CTX_EXECUTIVE, cross-cutting analytics and governance), and **IT admins** (Admin, RBAC, tenant config, connectors) — in **every** of the 11 industries. Same spine, same strict schema, industry-aware config for all personas.
 
-**Per 12×11 wiring:** For each **department**: (1) workspace-config / nav, (2) role-domain modules.ts + loader, (3) content router → real view, (4) connectors + pipeline for that department’s entity types, (5) THINK → GOVERN → HITL → ACT + audit visible. For each **industry**: schema extensions (migrations, canonical fields, Loader/Normalizer mapping) so that department views can show industry-specific entities and compliance. **Design status:** track coverage in **docs/DESIGN_SOURCES_INTEGRATION.md** (12 departments table, 11 industries table, optional 12×11 matrix); `docs/DEPARTMENTS_INDUSTRIES_SPINE_MODEL.md` for 12×11 model.
+**Per 12×11 wiring:** For each **department**: (1) workspace-config / nav, (2) role-domain modules.ts + loader, (3) content router → real view, (4) connectors + pipeline for that department’s entity types, (5) THINK → GOVERN → HITL → ACT + audit visible. For each **industry**: schema extensions (migrations, canonical fields, Loader/Normalizer mapping) so that department views can show industry-specific entities and compliance. **Design status:** track coverage in **[DESIGN_SOURCES_INTEGRATION.md](DESIGN_SOURCES_INTEGRATION.md)** (12 departments table, 11 industries table, optional 12×11 matrix); `docs/DEPARTMENTS_INDUSTRIES_SPINE_MODEL.md` for 12×11 model.
 
-**Happy path wiring (12 departments):** see **docs/HAPPY_PATH_WIRING_12_DEPARTMENTS.md** for per-department happy path definition, CTX → DomainId, nav, and code locations.
+**Happy path wiring (12 departments):** see **[HAPPY_PATH_WIRING_12_DEPARTMENTS.md](HAPPY_PATH_WIRING_12_DEPARTMENTS.md)** for per-department happy path definition, CTX → DomainId, nav, and code locations.
 
-**Spine schema growth:** The spine schema grows per tenant (syncs, new connectors; at least weekly). The router merges **baseline (industry × department)** with **tenant-grown state** from `spine_schema_registry` so resolution picks up new entity types and fields without a deploy. See **docs/SPINE_SCHEMA_GROWTH_AND_ROUTER.md**.
+**Spine schema growth:** The spine schema grows per tenant (syncs, new connectors; at least weekly). The router merges **baseline (industry × department)** with **tenant-grown state** from `spine_schema_registry` so resolution picks up new entity types and fields without a deploy. See **[SPINE_SCHEMA_GROWTH_AND_ROUTER.md](SPINE_SCHEMA_GROWTH_AND_ROUTER.md)**.
 
-**Reference:** `docs/SPINE_AS_FOUNDATION_ARCHITECTURE.md` §12 Departments × 11 Industries; `.cursor/rules/user-journey-copilot.mdc`; `docs/DEPARTMENTS_INDUSTRIES_SPINE_MODEL.md`; `docs/HAPPY_PATH_WIRING_12_DEPARTMENTS.md`; `docs/SPINE_SCHEMA_GROWTH_AND_ROUTER.md`.
+**Reference:**[SPINE_AS_FOUNDATION_ARCHITECTURE.md](SPINE_AS_FOUNDATION_ARCHITECTURE.md) §12 Departments × 11 Industries; `.cursor/rules/user-journey-copilot.mdc`; [DEPARTMENTS_INDUSTRIES_SPINE_MODEL.md](DEPARTMENTS_INDUSTRIES_SPINE_MODEL.md); [HAPPY_PATH_WIRING_12_DEPARTMENTS.md](HAPPY_PATH_WIRING_12_DEPARTMENTS.md); [SPINE_SCHEMA_GROWTH_AND_ROUTER.md](SPINE_SCHEMA_GROWTH_AND_ROUTER.md).
 
 ---
 
@@ -331,7 +331,7 @@ Grounding assets so AI answers from source of truth only: `public/llm.txt`, `pub
 
 ---
 
-This document is the **product architecture as implemented in code**. For deeper pipeline/queue/Unified Intelligence Layer design, see `docs/SPINE_AS_FOUNDATION_ARCHITECTURE.md` and `docs/EVENT_DRIVEN_QUEUE_CHECKLIST.md`. For deployment and secrets, see `docs/GETTING_STARTED.md` and Cloudflare (Pages env, Wrangler secrets).
+This document is the **product architecture as implemented in code**. For deeper pipeline/queue/Unified Intelligence Layer design, see [SPINE_AS_FOUNDATION_ARCHITECTURE.md](SPINE_AS_FOUNDATION_ARCHITECTURE.md) and [../EVENT_DRIVEN_QUEUE_CHECKLIST.md](../EVENT_DRIVEN_QUEUE_CHECKLIST.md). For deployment and secrets, see [../GETTING_STARTED.md](../GETTING_STARTED.md) and Cloudflare (Pages env, Wrangler secrets).
 
 ---
 
@@ -540,11 +540,11 @@ Apps and services depend on these via pnpm workspace. New shared types → packa
 | **docs/REPO_STRUCTURE.md** | Where to put new code; apps, services, packages layout; Internal/Component/Bound |
 | **docs/API_ROUTES.md** | Route table derived from gateway ROUTES |
 | **docs/GETTING_STARTED.md** | Install, dev, build, deploy |
-| **docs/ARCHITECTURE.md** | High-level structure and layers |
-| **docs/SPINE_AS_FOUNDATION_ARCHITECTURE.md** | Unified Intelligence Layer flow, 12 domains, flows, cognitive loop, depth matrix |
+| **[ARCHITECTURE.md](ARCHITECTURE.md)** | High-level structure and layers |
+| **[SPINE_AS_FOUNDATION_ARCHITECTURE.md](SPINE_AS_FOUNDATION_ARCHITECTURE.md)** | Unified Intelligence Layer flow, 12 domains, flows, cognitive loop, depth matrix |
 | **docs/EVENT_DRIVEN_QUEUE_CHECKLIST.md** | Queues, DLQ, retries, logging, IntegrateWise mapping |
 | **docs/ENGINEERING_COPILOT.md** | Invariants, next-phase priorities, nav checklist |
-| **docs/DESIGN_SOURCES_INTEGRATION.md** | Per-domain status, nav checklist |
+| **[DESIGN_SOURCES_INTEGRATION.md](DESIGN_SOURCES_INTEGRATION.md)** | Per-domain status, nav checklist |
 | **public/NO_HALLUCINATION_LIBRARY.md** | Grounding assets (llm.txt, context.json, .well-known) |
 
 ---
@@ -713,7 +713,7 @@ Data gets into the Unified Intelligence Layer in **two ways** — **webhooks** (
 
 ### 37.7 Product / frontend — 12 × 11 (to be wired)
 
-**Target: 12 × 11** — 12 Departments × 11 Industries. Department happy paths (Entry → First value → Ongoing loop → Governance) + industry schema extensions so every department×industry combination is supported. See **§7.1 12 × 11** for both tables and the composition model. **Track coverage here:** **docs/DESIGN_SOURCES_INTEGRATION.md**.
+**Target: 12 × 11** — 12 Departments × 11 Industries. Department happy paths (Entry → First value → Ongoing loop → Governance) + industry schema extensions so every department×industry combination is supported. See **§7.1 12 × 11** for both tables and the composition model. **Track coverage here:** **[DESIGN_SOURCES_INTEGRATION.md](DESIGN_SOURCES_INTEGRATION.md)**.
 
 | Item | Where | Notes |
 |------|-------|--------|
@@ -726,9 +726,9 @@ Data gets into the Unified Intelligence Layer in **two ways** — **webhooks** (
 
 ### 37.8 Reference docs for wiring
 
-- **Hardening and wiring:** `docs/HARDENING_AND_WIRING.md`
-- **Wiring check:** `docs/WIRING_CHECK_SUMMARY.md`
-- **Data flow (Loader/Normalizer/UIL/Context):** `docs/DATA_FLOW_LOADER_NORMALIZER_SPINE_AND_CONTEXT.md`
+- **Hardening and wiring:** [HARDENING_AND_WIRING.md](HARDENING_AND_WIRING.md)
+- **Wiring check:** [WIRING_CHECK_SUMMARY.md](WIRING_CHECK_SUMMARY.md)
+- **Data flow (Loader/Normalizer/UIL/Context):** [DATA_FLOW_LOADER_NORMALIZER_SPINE_AND_CONTEXT.md](DATA_FLOW_LOADER_NORMALIZER_SPINE_AND_CONTEXT.md)
 - **Queue/DLQ checklist:** `docs/EVENT_DRIVEN_QUEUE_CHECKLIST.md`
 - **Next-phase priorities:** AGENTS.md, `docs/ENGINEERING_COPILOT.md` (when present)
 
