@@ -136,5 +136,5 @@ The **Schema Router** resolves “which spine applies for this tenant” by merg
 - **Enterprise inventory, profiles, onboarding:** [ENTERPRISE_CONNECTOR_SPEC.md](ENTERPRISE_CONNECTOR_SPEC.md)
 - **Architecture (catalog 50):** [ARCHITECTURE.md](ARCHITECTURE.md), [PRODUCT_ARCHITECTURE_FROM_CODE.md](PRODUCT_ARCHITECTURE_FROM_CODE.md)
 - **Schema Router (adaptive schema):** [SPINE_SCHEMA_GROWTH_AND_ROUTER.md](SPINE_SCHEMA_GROWTH_AND_ROUTER.md) — baseline from schema selector, growth from connector sync.
-- **Integrations support:** [INTEGRATIONS_SUPPORT.md](INTEGRATIONS_SUPPORT.md)
+- **Integrations support:** [INTEGRATIONS_SUPPORT.md](../INTEGRATIONS_SUPPORT.md)
 - **Plan (three roles, canonical list):** `.cursor/plans/expand_connectors_to_50_ca0c9690.plan.md` (reference only; this doc is the code-derived plan)
