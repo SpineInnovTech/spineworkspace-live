@@ -8,6 +8,7 @@
 
 | Section | Topic | Detail doc |
 |---------|--------|------------|
+| **Recent work** | **Consolidated work review** (Intelligence/BFF, audits, P0/P1 hardening, doc alignment) | [CONSOLIDATED_WORK_REVIEW.md](CONSOLIDATED_WORK_REVIEW.md) |
 | **Phases** | **Execution phases** (wiring alignment) | [HARDENING_AND_WIRING.md](HARDENING_AND_WIRING.md) § Phases; [AGENTS.md](../AGENTS.md) next-phase priorities |
 | **0** | **First exploration of 2 repos** (audit & excavation) | [RELATED_REPOS_AUDIT_AND_EXCAVATION.md](RELATED_REPOS_AUDIT_AND_EXCAVATION.md) |
 | 0b | **What we may have missed** (gaps, repos only scanned, verification) | [EXPLORATION_EXCAVATION_AUDIT_GAPS.md](EXPLORATION_EXCAVATION_AUDIT_GAPS.md) |

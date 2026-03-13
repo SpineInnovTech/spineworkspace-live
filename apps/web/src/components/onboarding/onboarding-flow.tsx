@@ -13,7 +13,7 @@ import { Input } from "../ui/input";
 import type { 
   CTXEnum, DepartmentId, IndustryId, UserType, CompanySize 
 } from "../spine/types";
-import { LogoWithText } from "../logo";
+import { LogoWithText } from "../landing/Logo";
 
 // ── Onboarding data shape ────────────────────────────────────────────────────
 
