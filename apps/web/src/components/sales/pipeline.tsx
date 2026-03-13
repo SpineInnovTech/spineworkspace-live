@@ -31,7 +31,7 @@ interface Deal {
 
 const stages = [
   { id: "prospecting", label: "Prospecting", color: "var(--iw-blue)" },
-  { id: "qualification", label: "Qualification", color: "var(--iw-purple)" },
+  { id: "qualification", label: "Qualification", color: "var(--iw-primary)" },
   { id: "proposal", label: "Proposal", color: "var(--iw-warning)" },
   { id: "negotiation", label: "Negotiation", color: "var(--iw-pink)" },
   { id: "closed-won", label: "Closed Won", color: "var(--iw-success)" },

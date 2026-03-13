@@ -2,7 +2,7 @@ export const STATUS_METRICS = [
   { label: "Phase", value: "Pre-Launch", sub: "Development Sprint Active", color: "text-iw-amber" },
   { label: "Team Size", value: "1", sub: "Hiring: Operations", color: "text-foreground" },
   { label: "Modules", value: "15", sub: "Context-Aware Workspace", color: "text-iw-cyan" },
-  { label: "AI Agents", value: "7", sub: "Approval-Based", color: "text-iw-purple" },
+  { label: "AI Agents", value: "7", sub: "Approval-Based", color: "text-iw-primary" },
   { label: "Cognitive Components", value: "14", sub: "Universal", color: "text-iw-green" },
   { label: "Revenue Target", value: "$1.2M", sub: "Year 1 via PLG Flywheel", color: "text-iw-green" },
 ];
@@ -43,7 +43,7 @@ export const ARCHITECTURE_LAYERS = [
   {
     id: "l3",
     badge: "L3",
-    badgeColor: "bg-iw-purple/15 text-iw-purple",
+    badgeColor: "bg-iw-primary/15 text-iw-primary",
     title: "Implementation — AI Agents",
     content: "All agents are approval-based: AI proposes → Human approves → System learns",
     items: [

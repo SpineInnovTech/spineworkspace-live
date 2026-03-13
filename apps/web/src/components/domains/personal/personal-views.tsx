@@ -18,7 +18,7 @@ export function FocusView() {
   const intervalRef = useRef<any>(null);
 
   const durations = { focus: 25 * 60, "short-break": 5 * 60, "long-break": 15 * 60 };
-  const modeColors = { focus: "var(--iw-purple)", "short-break": "var(--iw-success)", "long-break": "var(--iw-blue)" };
+  const modeColors = { focus: "var(--iw-primary)", "short-break": "var(--iw-success)", "long-break": "var(--iw-blue)" };
 
   useEffect(() => {
     if (running && timeLeft > 0) {
@@ -91,8 +91,8 @@ export function FocusView() {
       </div>
 
       <div className="flex items-center gap-4">
-        <span className="text-sm text-muted-foreground">Sessions today: <span style={{ fontWeight: 700, color: "var(--iw-purple)" }}>{sessions + todayLog.filter(l => l.completed && l.task !== "Break").length}</span></span>
-        <span className="text-sm text-muted-foreground">Focus time: <span style={{ fontWeight: 700, color: "var(--iw-purple)" }}>{(sessions + 3) * 25}min</span></span>
+        <span className="text-sm text-muted-foreground">Sessions today: <span style={{ fontWeight: 700, color: "var(--iw-primary)" }}>{sessions + todayLog.filter(l => l.completed && l.task !== "Break").length}</span></span>
+        <span className="text-sm text-muted-foreground">Focus time: <span style={{ fontWeight: 700, color: "var(--iw-primary)" }}>{(sessions + 3) * 25}min</span></span>
       </div>
 
       {/* Today's Log */}
@@ -101,7 +101,7 @@ export function FocusView() {
         <div className="space-y-1.5">
           {todayLog.map((l, i) => (
             <div key={i} className="flex items-center gap-3 p-2 rounded-lg bg-card border border-border">
-              <div className={`w-4 h-4 rounded-full flex items-center justify-center ${l.completed ? "bg-[var(--iw-purple)]" : "border-2 border-border"}`}>
+              <div className={`w-4 h-4 rounded-full flex items-center justify-center ${l.completed ? "bg-[var(--iw-primary)]" : "border-2 border-border"}`}>
                 {l.completed && <Clock className="w-2.5 h-2.5 text-white" />}
               </div>
               <span className="flex-1 text-sm">{l.task}</span>
@@ -131,7 +131,7 @@ export function KnowledgeView() {
   ];
 
   const spaces = ["all", "engineering", "cs", "sales", "strategy", "templates"];
-  const spaceColors: Record<string, string> = { engineering: "var(--iw-blue)", cs: "var(--iw-success)", sales: "var(--iw-sales)", strategy: "var(--iw-purple)", templates: "var(--iw-warning)" };
+  const spaceColors: Record<string, string> = { engineering: "var(--iw-blue)", cs: "var(--iw-success)", sales: "var(--iw-sales)", strategy: "var(--iw-primary)", templates: "var(--iw-warning)" };
 
   const filtered = articles.filter(a => {
     if (search && !a.title.toLowerCase().includes(search.toLowerCase()) && !a.excerpt.toLowerCase().includes(search.toLowerCase())) return false;
@@ -151,13 +151,13 @@ export function KnowledgeView() {
                 className="w-full pl-9 pr-3 py-2 text-sm rounded-lg bg-secondary border-none outline-none placeholder:text-muted-foreground" />
             </div>
           </div>
-          <button className="flex items-center gap-1.5 px-3 py-2 text-sm rounded-lg bg-[var(--iw-purple)] text-white hover:opacity-90">
+          <button className="flex items-center gap-1.5 px-3 py-2 text-sm rounded-lg bg-[var(--iw-primary)] text-white hover:opacity-90">
             <Plus className="w-3.5 h-3.5" /> New Article
           </button>
         </div>
         <div className="flex items-center gap-1.5 mt-3">
           {spaces.map(s => (
-            <button key={s} onClick={() => setActiveSpace(s)} className={`px-2.5 py-1 text-xs rounded-full capitalize ${activeSpace === s ? "bg-[var(--iw-purple)]/15 text-[var(--iw-purple)]" : "bg-secondary text-muted-foreground"}`} style={{ fontWeight: activeSpace === s ? 600 : 400 }}>
+            <button key={s} onClick={() => setActiveSpace(s)} className={`px-2.5 py-1 text-xs rounded-full capitalize ${activeSpace === s ? "bg-[var(--iw-primary)]/15 text-[var(--iw-primary)]" : "bg-secondary text-muted-foreground"}`} style={{ fontWeight: activeSpace === s ? 600 : 400 }}>
               {s}
             </button>
           ))}
@@ -224,13 +224,13 @@ export function BookmarksView() {
                 className="w-full pl-9 pr-3 py-2 text-sm rounded-lg bg-secondary border-none outline-none placeholder:text-muted-foreground" />
             </div>
           </div>
-          <button className="flex items-center gap-1.5 px-3 py-2 text-sm rounded-lg bg-[var(--iw-purple)] text-white hover:opacity-90">
+          <button className="flex items-center gap-1.5 px-3 py-2 text-sm rounded-lg bg-[var(--iw-primary)] text-white hover:opacity-90">
             <Plus className="w-3.5 h-3.5" /> Add Bookmark
           </button>
         </div>
         <div className="flex items-center gap-1.5 mt-3">
           {folders.map(f => (
-            <button key={f} onClick={() => setActiveFolder(f)} className={`px-2.5 py-1 text-xs rounded-full capitalize ${activeFolder === f ? "bg-[var(--iw-purple)]/15 text-[var(--iw-purple)]" : "bg-secondary text-muted-foreground"}`} style={{ fontWeight: activeFolder === f ? 600 : 400 }}>
+            <button key={f} onClick={() => setActiveFolder(f)} className={`px-2.5 py-1 text-xs rounded-full capitalize ${activeFolder === f ? "bg-[var(--iw-primary)]/15 text-[var(--iw-primary)]" : "bg-secondary text-muted-foreground"}`} style={{ fontWeight: activeFolder === f ? 600 : 400 }}>
               <Folder className="w-3 h-3 inline mr-1" />{f}
             </button>
           ))}

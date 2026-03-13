@@ -88,7 +88,7 @@ export function SalesDashboard() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <KPI title="Pipeline Value" value={`$${(summary.pipelineValue / 1000000).toFixed(2)}M`} change={`${summary.pipelineByStage?.length || pipelineByStage.length} stages`} icon={<DollarSign className="w-4 h-4" />} color="var(--iw-sales)" />
         <KPI title="Forecast (Q1)" value={`$${Math.round(summary.forecastQ1 / 1000)}K`} change={`vs $${(summary.quotaQ1 / 1000000).toFixed(1)}M quota`} icon={<Target className="w-4 h-4" />} color="var(--iw-blue)" />
-        <KPI title="Weekly Activity" value={`${summary.weeklyActivity}`} change="Canonical activities" icon={<Phone className="w-4 h-4" />} color="var(--iw-purple)" />
+        <KPI title="Weekly Activity" value={`${summary.weeklyActivity}`} change="Canonical activities" icon={<Phone className="w-4 h-4" />} color="var(--iw-primary)" />
         <KPI title="Win Rate" value={`${summary.winRate}%`} change="+5% vs last Q" icon={<Trophy className="w-4 h-4" />} color="var(--iw-warning)" />
       </div>
 
@@ -100,7 +100,7 @@ export function SalesDashboard() {
             <div className="flex gap-3 text-xs">
               <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-[var(--iw-sales)]" /> Calls</span>
               <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-[var(--iw-blue)]" /> Emails</span>
-              <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-[var(--iw-purple)]" /> Meetings</span>
+              <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-[var(--iw-primary)]" /> Meetings</span>
             </div>
           </div>
           <div className="h-[200px]">
@@ -112,7 +112,7 @@ export function SalesDashboard() {
                 <Tooltip contentStyle={{ backgroundColor: "var(--card)", border: "1px solid var(--border)", borderRadius: 8, fontSize: 12 }} />
                 <Bar dataKey="calls" fill="var(--iw-sales)" radius={[4, 4, 0, 0]} barSize={14} />
                 <Bar dataKey="emails" fill="var(--iw-blue)" radius={[4, 4, 0, 0]} barSize={14} />
-                <Bar dataKey="meetings" fill="var(--iw-purple)" radius={[4, 4, 0, 0]} barSize={14} />
+                <Bar dataKey="meetings" fill="var(--iw-primary)" radius={[4, 4, 0, 0]} barSize={14} />
               </BarChart>
             </ResponsiveContainer>
           </div>

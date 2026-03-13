@@ -29,7 +29,7 @@ const statusCfg: Record<string, { color: string; label: string }> = {
   sent: { color: "var(--iw-success)", label: "Sent" },
   draft: { color: "var(--muted-foreground)", label: "Draft" },
   scheduled: { color: "var(--iw-blue)", label: "Scheduled" },
-  "ab-testing": { color: "var(--iw-purple)", label: "A/B Testing" },
+  "ab-testing": { color: "var(--iw-primary)", label: "A/B Testing" },
 };
 
 const typeCfg: Record<string, string> = {
@@ -68,7 +68,7 @@ export function EmailStudioView() {
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="bg-card border border-border rounded-lg p-3"><div className="flex items-center gap-2 mb-1"><Send className="w-4 h-4 text-[var(--iw-blue)]" /><span className="text-[10px] text-muted-foreground">Total Sent</span></div><div className="text-lg" style={{ fontWeight: 600 }}>{emails.reduce((s, e) => s + e.sentTo, 0).toLocaleString()}</div></div>
         <div className="bg-card border border-border rounded-lg p-3"><div className="flex items-center gap-2 mb-1"><Eye className="w-4 h-4 text-[var(--iw-success)]" /><span className="text-[10px] text-muted-foreground">Avg Open Rate</span></div><div className="text-lg" style={{ fontWeight: 600 }}>{avgOpen}%</div></div>
-        <div className="bg-card border border-border rounded-lg p-3"><div className="flex items-center gap-2 mb-1"><MousePointerClick className="w-4 h-4 text-[var(--iw-purple)]" /><span className="text-[10px] text-muted-foreground">Avg Click Rate</span></div><div className="text-lg" style={{ fontWeight: 600 }}>{avgClick}%</div></div>
+        <div className="bg-card border border-border rounded-lg p-3"><div className="flex items-center gap-2 mb-1"><MousePointerClick className="w-4 h-4 text-[var(--iw-primary)]" /><span className="text-[10px] text-muted-foreground">Avg Click Rate</span></div><div className="text-lg" style={{ fontWeight: 600 }}>{avgClick}%</div></div>
         <div className="bg-card border border-border rounded-lg p-3"><div className="flex items-center gap-2 mb-1"><Mail className="w-4 h-4 text-[var(--iw-warning)]" /><span className="text-[10px] text-muted-foreground">Templates</span></div><div className="text-lg" style={{ fontWeight: 600 }}>{emails.length}</div></div>
       </div>
 

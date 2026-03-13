@@ -71,6 +71,22 @@ Create `apps/web/.env.local` (gitignored) and restart the dev server after chang
 | preflight | install (frozen) → typecheck → lint → test → build |
 | deploy:worker | `bash scripts/cloudflare-deploy-worker.sh` (see `scripts/README.md`) |
 
-**Optional — pre-commit hooks:** Run `npx lefthook install` after clone to enable lint + typecheck on commit and test on push. See `docs/SINGLE_REPO_CONSOLIDATION.md`.
+## Git hooks (Lefthook)
+
+After clone, run **once** to enable pre-commit (lint + typecheck) and pre-push (test):
+
+```bash
+lefthook install
+```
+
+Or from Cursor/VS Code: **Tasks: Run Task** → **pnpm: lefthook install**. Config: `lefthook.yml`.
+
+## Cursor / VS Code
+
+- **.vscode/settings.json** — Prettier default formatter, ESLint flat config, TypeScript workspace SDK, format-on-save, search exclusions.
+- **.vscode/extensions.json** — Recommended: Prettier, ESLint, Tailwind, Error Lens, Vitest, Playwright.
+- **.vscode/tasks.json** — Run from Command Palette: format, lint, typecheck, dev (web), preview (web), test e2e (web), lefthook install.
+- **.vscode/launch.json** — Debug: "Web app (Chrome)" (requires dev server on port 3000), "Playwright: debug current test".
+- **.editorconfig** — Indent, line endings, trim trailing whitespace (editor-agnostic; aligns with Prettier).
 
 For more detail, see **CLAUDE.md** in the repo root.

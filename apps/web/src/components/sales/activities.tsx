@@ -31,7 +31,7 @@ const activities: ActivityItem[] = [
 const typeConfig: Record<string, { color: string; icon: React.ComponentType<{ className?: string }> }> = {
   call: { color: "var(--iw-success)", icon: Phone },
   email: { color: "var(--iw-blue)", icon: Mail },
-  meeting: { color: "var(--iw-purple)", icon: Video },
+  meeting: { color: "var(--iw-primary)", icon: Video },
   task: { color: "var(--iw-warning)", icon: CheckCircle },
   note: { color: "var(--muted-foreground)", icon: ClipboardList },
 };

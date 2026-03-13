@@ -42,7 +42,7 @@ interface MarketingProjection {
   topContent: { title: string; views: number; conversions: number; type: string }[];
 }
 
-const channelColors = ["var(--iw-marketing)", "var(--iw-success)", "var(--iw-blue)", "var(--iw-warning)", "var(--iw-purple)"];
+const channelColors = ["var(--iw-primary)", "var(--iw-pink)", "var(--iw-blue)", "var(--iw-blue-deep)", "var(--iw-primary-light)"];
 
 const statusColors: Record<string, string> = {
   active: "bg-[var(--iw-success)]/10 text-[var(--iw-success)]",
@@ -89,7 +89,7 @@ export function MarketingDashboard() {
         <KPI title="Leads Generated" value={summary.leadsGenerated.toLocaleString()} change="+24% MoM" icon={<Users className="w-4 h-4" />} color="var(--iw-marketing)" />
         <KPI title="Marketing Qualified" value={summary.mqls.toLocaleString()} change={`${Math.round(summary.mqls / Math.max(summary.leadsGenerated, 1) * 100)}% conversion`} icon={<TrendingUp className="w-4 h-4" />} color="var(--iw-blue)" />
         <KPI title="Email Open Rate" value={`${summary.emailOpenRate}%`} change="+3% vs avg" icon={<Mail className="w-4 h-4" />} color="var(--iw-success)" />
-        <KPI title="Revenue Influenced" value={`$${Math.round(summary.revenueInfluenced / 1000)}K`} change="This quarter" icon={<MousePointerClick className="w-4 h-4" />} color="var(--iw-purple)" />
+        <KPI title="Revenue Influenced" value={`$${Math.round(summary.revenueInfluenced / 1000)}K`} change="This quarter" icon={<MousePointerClick className="w-4 h-4" />} color="var(--iw-primary)" />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

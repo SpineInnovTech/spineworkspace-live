@@ -5,6 +5,7 @@ Documentation is **derived from the codebase**. When in doubt, treat these as th
 - **Structure & architecture:** `CLAUDE.md` (repo root) + this folder
 - **Technical reference:** [TECHNICAL_DOCUMENT.md](TECHNICAL_DOCUMENT.md) — terminology, architecture summary, code paths, API pointer, document index
 - **Glossary:** [GLOSSARY_INDEX.md](GLOSSARY_INDEX.md) — single index of all terms and abbreviations (A–Z + headers + layer quick ref)
+- **Brand:** [PRODUCT_BRAND_COLOR_GUIDE.md](PRODUCT_BRAND_COLOR_GUIDE.md) — **only** source for product colors and logos; no other palettes or marks
 - **API routes:** `docs/API_ROUTES.md` ← generated from `services/gateway/src/index.ts`
 - **Getting started:** `docs/GETTING_STARTED.md` ← from `package.json` and repo scripts
 - **Architecture:** `docs/architecture/` — all architecture docs; index: [architecture/SYSTEM_ARCHITECTURE_INDEX.md](architecture/SYSTEM_ARCHITECTURE_INDEX.md); one-pager: [architecture/ARCHITECTURE.md](architecture/ARCHITECTURE.md)

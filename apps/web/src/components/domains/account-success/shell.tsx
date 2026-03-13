@@ -221,7 +221,7 @@ export function AccountSuccessShell({ onSwitchDomain, onOpenIntelligence }: Acco
         onClick={() => setIntelligenceOpen(true)}
         className="fixed bottom-5 right-5 z-30 w-11 h-11 rounded-full shadow-lg flex items-center justify-center transition-all hover:scale-110"
         style={{
-          background: "linear-gradient(135deg, var(--iw-teal), var(--iw-blue))",
+          background: "linear-gradient(135deg, var(--iw-primary), var(--iw-blue))",
           boxShadow: "0 4px 20px rgba(14, 165, 233, 0.3)",
         }}
         title="Open Intelligence (⌘⇧I)"

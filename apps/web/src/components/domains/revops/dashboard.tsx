@@ -61,7 +61,7 @@ export function RevOpsDashboard() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <KPI title="Total Pipeline" value={`$${(summary.pipelineValue / 1000000 || 0).toFixed(2)}M`} change={`${pipelineByStage.length} stages`} positive icon={<DollarSign className="w-4 h-4" />} color="var(--iw-blue)" />
         <KPI title="Weighted Forecast" value={`$${Math.round((summary.forecastQ1 || 0) / 1000)}K`} change={`${forecastAttainment}% of quota`} positive={forecastAttainment >= 80} icon={<TrendingUp className="w-4 h-4" />} color="var(--iw-success)" />
-        <KPI title="Quota Attainment" value={`${quotaAttainment}%`} change={`$${Math.round((summary.closedWonQ1 || 0) / 1000)}K closed`} positive={quotaAttainment >= 50} icon={<Target className="w-4 h-4" />} color="var(--iw-purple)" />
+        <KPI title="Quota Attainment" value={`${quotaAttainment}%`} change={`$${Math.round((summary.closedWonQ1 || 0) / 1000)}K closed`} positive={quotaAttainment >= 50} icon={<Target className="w-4 h-4" />} color="var(--iw-primary)" />
         <KPI title="Win Rate" value={`${summary.winRate || 0}%`} change="+5% vs last Q" positive icon={<Activity className="w-4 h-4" />} color="var(--iw-warning)" />
       </div>
 

@@ -172,7 +172,7 @@ function CalendarView() {
     { time: "15:30", title: "Deep Work — Forecasting", type: "focus", duration: "2h" },
     { time: "17:30", title: "Wrap Up & Planning", type: "work", duration: "30m" },
   ];
-  const typeColors: Record<string, string> = { meeting: "var(--iw-blue)", work: "var(--iw-purple)", break: "var(--muted-foreground)", focus: "var(--iw-success)" };
+  const typeColors: Record<string, string> = { meeting: "var(--iw-blue)", work: "var(--iw-primary)", break: "var(--muted-foreground)", focus: "var(--iw-success)" };
 
   // Generate mini calendar grid
   const today = new Date();
@@ -199,7 +199,7 @@ function CalendarView() {
               <span key={i} className="text-[10px] text-muted-foreground py-1" style={{ fontWeight: 600 }}>{d}</span>
             ))}
             {calendarDays.map((d, i) => (
-              <button key={i} className={`text-xs py-1.5 rounded-md ${d === today.getDate() ? "bg-[var(--iw-purple)] text-white" : d ? "hover:bg-secondary text-foreground" : ""}`} style={{ fontWeight: d === today.getDate() ? 700 : 400 }}>
+              <button key={i} className={`text-xs py-1.5 rounded-md ${d === today.getDate() ? "bg-[var(--iw-primary)] text-white" : d ? "hover:bg-secondary text-foreground" : ""}`} style={{ fontWeight: d === today.getDate() ? 700 : 400 }}>
                 {d || ""}
               </button>
             ))}
@@ -298,7 +298,7 @@ function GoalsView() {
     { title: "Close $500K in Q1", progress: 65, target: "$500K", current: "$325K", color: "var(--iw-sales)", milestones: ["$100K milestone hit", "$250K milestone hit"] },
     { title: "Reduce churn to <5%", progress: 72, target: "<5%", current: "6.2%", color: "var(--iw-success)", milestones: ["Improved onboarding flow", "CS playbook launched"] },
     { title: "Onboard 3 enterprise accounts", progress: 33, target: "3", current: "1", color: "var(--iw-blue)", milestones: ["CloudBridge signed"] },
-    { title: "Improve NPS to 75+", progress: 96, target: "75+", current: "72", color: "var(--iw-purple)", milestones: ["Support response time improved", "Product feedback loop established"] },
+    { title: "Improve NPS to 75+", progress: 96, target: "75+", current: "72", color: "var(--iw-primary)", milestones: ["Support response time improved", "Product feedback loop established"] },
     { title: "Ship Spine v2 architecture", progress: 40, target: "v2.0", current: "In progress", color: "var(--iw-warning)", milestones: ["Entity schema finalized", "Provenance tracking live"] },
   ];
 

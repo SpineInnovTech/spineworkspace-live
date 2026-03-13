@@ -7,7 +7,7 @@ import { ExternalLink, FileText, Database, Search, Plug } from "lucide-react";
 
 const iconMap: Record<string, React.ReactNode> = {
   "📄": <FileText className="h-8 w-8 text-iw-cyan" />,
-  "📊": <Database className="h-8 w-8 text-iw-purple" />,
+  "📊": <Database className="h-8 w-8 text-iw-primary" />,
   "🔍": <Search className="h-8 w-8 text-iw-green" />,
   "🔌": <Plug className="h-8 w-8 text-iw-amber" />,
 };

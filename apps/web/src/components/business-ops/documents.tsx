@@ -47,7 +47,7 @@ const documents: Document[] = [
 
 const typeColors: Record<string, string> = {
   SOP: "var(--iw-blue)",
-  Playbook: "var(--iw-purple)",
+  Playbook: "var(--iw-primary)",
   Contract: "var(--iw-warning)",
   Guide: "var(--iw-success)",
   Report: "var(--iw-pink)",

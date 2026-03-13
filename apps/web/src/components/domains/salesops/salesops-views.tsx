@@ -250,7 +250,7 @@ export function ActivitiesView() {
                 <Tooltip contentStyle={{ backgroundColor: "var(--card)", border: "1px solid var(--border)", borderRadius: 8, fontSize: 12 }} />
                 <Bar dataKey="calls" fill="var(--iw-success)" radius={[3, 3, 0, 0]} barSize={8} />
                 <Bar dataKey="emails" fill="var(--iw-blue)" radius={[3, 3, 0, 0]} barSize={8} />
-                <Bar dataKey="meetings" fill="var(--iw-purple)" radius={[3, 3, 0, 0]} barSize={8} />
+                <Bar dataKey="meetings" fill="var(--iw-primary)" radius={[3, 3, 0, 0]} barSize={8} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -308,7 +308,7 @@ export function SequencesView() {
       <div className="grid grid-cols-3 gap-4">
         <MetricCard label="Active Sequences" value={`${sequences.filter(s => s.status === "active").length}`} color="var(--iw-success)" />
         <MetricCard label="Total Enrolled" value={`${sequences.reduce((s, sq) => s + sq.enrolled, 0)}`} color="var(--iw-blue)" />
-        <MetricCard label="Avg Reply Rate" value={`${Math.round(sequences.filter(s => s.enrolled > 0).reduce((s, sq) => s + (sq.replied / sq.enrolled) * 100, 0) / sequences.filter(s => s.enrolled > 0).length)}%`} color="var(--iw-purple)" />
+        <MetricCard label="Avg Reply Rate" value={`${Math.round(sequences.filter(s => s.enrolled > 0).reduce((s, sq) => s + (sq.replied / sq.enrolled) * 100, 0) / sequences.filter(s => s.enrolled > 0).length)}%`} color="var(--iw-primary)" />
       </div>
 
       <div className="bg-card border border-border rounded-xl overflow-hidden">
@@ -360,7 +360,7 @@ export function SalesAnalyticsView() {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <MetricCard label="Win Rate" value={`${summary.winRate || 38}%`} color="var(--iw-success)" sub="+5% vs Q4" />
         <MetricCard label="Avg Deal Cycle" value="34 days" color="var(--iw-blue)" />
-        <MetricCard label="Activity Score" value="8.2/10" color="var(--iw-purple)" />
+        <MetricCard label="Activity Score" value="8.2/10" color="var(--iw-primary)" />
         <MetricCard label="Pipeline Velocity" value="$48K/wk" color="var(--iw-warning)" />
       </div>
 

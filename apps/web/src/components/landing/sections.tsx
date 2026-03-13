@@ -2,8 +2,8 @@
  * Reusable Section Components — Relume-style patterns
  * Hero, FeatureGrid, FeatureWithImage, Stats, Testimonial, CTA, FAQ, Timeline, LogoCloud, Team, Blog, Contact
  *
- * Design tokens: Uses var(--iw-primary), var(--iw-teal), var(--foreground) for consistency with
- * docs/DESIGN_TOKENS.md. When passing accentColor from page-content, use hex (e.g. #3F5185) for inline styles.
+ * Design tokens: Product Brand Color Guide only — var(--iw-primary), var(--iw-pink), var(--foreground).
+ * See docs/PRODUCT_BRAND_COLOR_GUIDE.md.
  */
 import React, { useState } from "react";
 import { motion } from "motion/react";
@@ -66,7 +66,7 @@ export function HeroSection({
               )}
               <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold leading-tight mb-6">
                 {title}{" "}
-                {highlight && <span className="text-transparent bg-clip-text bg-gradient-to-r from-iw-primary to-[var(--iw-teal)]">{highlight}</span>}
+                {highlight && <span className="text-transparent bg-clip-text bg-gradient-to-r from-iw-primary to-iw-pink">{highlight}</span>}
               </h1>
               <p className={`text-lg md:text-xl ${descColor} leading-relaxed mb-8`}>{description}</p>
               <div className="flex flex-col sm:flex-row gap-3">
@@ -104,7 +104,7 @@ export function HeroSection({
           )}
           <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold leading-tight mb-6">
             {title}{" "}
-            {highlight && <span className="text-transparent bg-clip-text bg-gradient-to-r from-iw-primary to-[var(--iw-teal)]">{highlight}</span>}
+            {highlight && <span className="text-transparent bg-clip-text bg-gradient-to-r from-iw-primary to-iw-pink">{highlight}</span>}
           </h1>
           <p className={`text-lg md:text-xl ${descColor} leading-relaxed mb-8`}>{description}</p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
@@ -262,7 +262,7 @@ export function StatsBar({ stats, dark = false, title, subtitle }: StatsBarProps
           {stats.map((s, i) => (
             <FadeIn key={i} delay={i * 0.08} className="text-center">
               <div className="text-3xl sm:text-4xl md:text-5xl font-black mb-1">
-                <span className={dark ? "text-[var(--iw-teal)]" : "text-iw-primary"}>{s.value}</span>
+                <span className={dark ? "text-[var(--iw-primary)]" : "text-iw-primary"}>{s.value}</span>
                 {s.suffix && <span className="text-lg md:text-xl font-bold">{s.suffix}</span>}
               </div>
               <div className={`text-sm font-medium ${dark ? "text-white/50" : "text-slate-500"}`}>{s.label}</div>
@@ -759,7 +759,7 @@ export function PricingTable({ title, subtitle, tiers }: PricingTableProps) {
                 <ul className="space-y-2.5 flex-1 mb-6">
                   {tier.features.map((f, j) => (
                     <li key={j} className="flex items-start gap-2.5 text-sm">
-                      <Check className={`w-4 h-4 mt-0.5 shrink-0 ${tier.highlighted ? "text-[var(--iw-teal)]" : "text-[var(--iw-teal)]"}`} />
+                      <Check className={`w-4 h-4 mt-0.5 shrink-0 ${tier.highlighted ? "text-[var(--iw-primary)]" : "text-[var(--iw-primary)]"}`} />
                       <span className={tier.highlighted ? "text-white/80" : "text-slate-600"}>{f}</span>
                     </li>
                   ))}

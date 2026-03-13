@@ -27,7 +27,7 @@ const forms: FormItem[] = [
 const typeColors: Record<string, string> = {
   "lead-gen": "var(--iw-success)",
   contact: "var(--iw-blue)",
-  feedback: "var(--iw-purple)",
+  feedback: "var(--iw-primary)",
   registration: "var(--iw-pink)",
   "landing-page": "var(--iw-warning)",
 };
