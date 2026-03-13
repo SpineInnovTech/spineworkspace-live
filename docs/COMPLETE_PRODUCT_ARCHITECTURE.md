@@ -127,24 +127,26 @@ Connectors and Spine depth are expanded per **12 departments** (Sales, Marketing
 
 ## 6. Repo structure (for agents)
 
+**Full layout:** See **`docs/REPO_STRUCTURE.md`** (single source of truth for repo organization).
+
 ```
 integratewise/
 ├── apps/web/           # Vite + React 18 SPA; api-client, stream-client, spine, workspace
 ├── services/
-│   ├── gateway/        # API Gateway — routes all requests
-│   ├── workflow/       # BFF (tenant-config, dashboard, readiness, HITL, analytics)
-│   ├── loader/         # 8-stage pipeline (Analyze → … → Sectorize)
-│   ├── normalizer/     # Filter + sectorize → Spine
-│   ├── spine-v2/       # Spine storage
-│   ├── think/, govern/, act/   # Cognitive layer
-│   ├── mcp-connector/  # Flow C session capture
-│   └── knowledge/      # Flow B
+│   ├── gateway/        # API Gateway — routes all requests; internal: admin, billing, tenants
+│   ├── workflow/       # BFF (deploys as integratewise-bff): tenant-config, dashboard, readiness, HITL, stream, analytics
+│   ├── connector/      # Consolidates: loader (8-stage), mcp-connector, store — OAuth, sync, pipeline ingestion
+│   ├── pipeline/       # Consolidates: normalizer, spine-v2 — normalization and Spine SSOT
+│   ├── intelligence/   # Consolidates: think, act, govern, agents — cognitive layer
+│   ├── knowledge/      # Flow B — memories, search, ingest
+│   ├── l2/             # L2 APIs
+│   └── webhook-ingress/ # Real-time webhooks → pipeline + broadcast
 ├── packages/           # types, config, rbac, connectors, …
 ├── sql-migrations/     # Supabase (Spine, tenant_spine_config, …)
 └── docs/               # Architecture and implementation docs
 ```
 
-**Key files:** `apps/web/src/lib/api-client.ts` (apiFetch, getTenantConfig, getDashboard, getReadiness, initializeWorkspace, getApprovalQueue, hitlAction, getEvidence); `apps/web/src/AppShell.tsx`; `services/gateway/src/index.ts` (ROUTES, routeRequest); `services/workflow/src/index.ts` (tenant-config, dashboard, projection, readiness, initialize, hitl queue, evidence); `services/loader/src/pipeline-stages.ts` (8-stage pipeline); Spine schema in Supabase migrations (033, 045, 046, 047, …) and `tenant_spine_config`.
+**Key files:** `apps/web/src/lib/api-client.ts` (apiFetch, getTenantConfig, getDashboard, getReadiness, initializeWorkspace, getApprovalQueue, hitlAction, getEvidence); `apps/web/src/lib/stream-client.ts` (real-time /stream, /ws, /sse); `apps/web/src/App.tsx` (AppShell, auth, onboarding, workspace); `services/gateway/src/index.ts` (ROUTES, routeRequest); `services/workflow/src/index.ts` (BFF: tenant-config, dashboard, projection, readiness, initialize, hitl queue, evidence); `services/loader/` (8-stage pipeline; bundled in connector); Spine schema in Supabase migrations (033, 045, 046, 047, …) and `tenant_spine_config`.
 
 ---
 
@@ -157,3 +159,5 @@ integratewise/
 ---
 
 *This document is the **complete product architecture**: **whatever happens in the workspace** is based on the **Adaptive Spine** (adaptive schema) only — connectors, onboarding, data schema, every screen, every domain, every use case. Only then is value delivered for that particular domain or use case.*
+
+**Next (execution phases, in order):** (1) Upgrade fallback domains — first 1–2 real modules per fallback domain; (2) Flagship Work experience — one department end-to-end with real data and AI recommendation → review → action → audit; (3) Real flows — one CRM/ERP path + doc ingest + signals → Work; (4) Governance UI — approval queues, audit log; (5) Onboarding drives Work — who/why + domain → recommended connectors, first Work modules, hydrated Work view. See `AGENTS.md` for next-phase priorities and nav checklist.

@@ -10432,6 +10432,20 @@
 
 html {
   font-size: var(--font-size);
+  overflow-x: hidden;
+}
+
+body {
+  overflow-x: hidden;
+}
+
+/* Sidebar layout variables (no inline styles in sidebar.tsx) */
+[data-slot="sidebar-wrapper"] {
+  --sidebar-width: 16rem;
+  --sidebar-width-icon: 3rem;
+}
+[data-sidebar="sidebar"][data-mobile="true"] {
+  --sidebar-width: 18rem;
 }
 
 ::-webkit-scrollbar {
