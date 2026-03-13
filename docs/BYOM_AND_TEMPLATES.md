@@ -14,7 +14,7 @@
 | **Schema** | `sql-migrations/009_spine_ssot.sql` | **tenant_ai_config**: tenant_id, model_provider (openai \| anthropic \| custom), model_name (default gpt-4o), model_version, api_endpoint, **api_key_vault_ref**, embedding_model (default text-embedding-3-small), updated_at. |
 | **RBAC** | `apps/web/src/components/admin/types.ts`, `rbac-manager.tsx`, `mock-data.ts` | Permission **byom_manage** — super_admin can manage BYOM; other roles false. |
 | **UI** | `apps/web/src/components/intelligence-drawer.tsx` | BYOM banner: “Connect OpenAI, Anthropic, or self-hosted models” with **Configure** button (no API wired yet). |
-| **Docs** | `docs/SPINE_AS_FOUNDATION_ARCHITECTURE.md`, `ARCHITECTURE.md` | **BYOK** (Bring Your Own Key) for AI tools: tenant/user can supply own API keys for AI providers. |
+| **Docs** | `docs/architecture/SPINE_AS_FOUNDATION_ARCHITECTURE.md`, `docs/architecture/ARCHITECTURE.md` | **BYOK** (Bring Your Own Key) for AI tools: tenant/user can supply own API keys for AI providers. |
 
 ### Not yet wired
 

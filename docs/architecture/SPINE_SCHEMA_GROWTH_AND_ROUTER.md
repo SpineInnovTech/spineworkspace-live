@@ -1,6 +1,8 @@
 # Spine Schema Growth and Router
 
-The spine schema **grows per tenant** over time (connector syncs, new tools, pipeline runs — at least once a week in practice). The router that resolves “which spine applies for this user” must **merge baseline (industry × department) with tenant-grown state** so that when the schema grows, the system picks it up without a code deploy.
+The spine schema **grows per tenant** over time (connector syncs, new tools, pipeline runs — at least once a week in practice). The **Schema Router** that resolves “which spine applies for this user” must **merge baseline (industry × department) with tenant-grown state** so that when the schema grows, the system picks it up without a code deploy.
+
+**Alignment:** Baseline is set by the **schema selector** (onboarding: industry + departments → `tenant_spine_config`). Growth comes from **connector sync** — the 50-connector catalog and pipeline write to `spine_schema_registry`. See [CONNECTOR_CATALOG_PLAN.md](CONNECTOR_CATALOG_PLAN.md) §5a (schema selector) and §5b (Schema Router).
 
 ---
 
@@ -48,10 +50,10 @@ This way, **at least once a week** (or on every sync), when the spine schema gro
 
 | Place | Responsibility |
 |-------|----------------|
-| **BFF / workflow** | `getAllowedEntityTypesForTenant`: merge baseline + tenant-grown entity types from `spine_schema_registry`. |
+| **BFF / workflow** | `getAllowedEntityTypesForTenant`, `getTenantGrownSchema`, `getAllowedEntityTypesForTenantWithGrowth`: merge baseline (from `tenant_spine_config` + `getSpineConfig(industry, domain)`) + tenant-grown entity types from `spine_schema_registry`. |
 | **BFF / workflow** | `getReadiness`: use `spine_schema_registry` for observed fields; expected from baseline config (and include tenant-grown entity types in buckets). |
-| **Pipeline / spine-v2** | Continue calling `record_spine_field_observation` so that new data grows `spine_schema_registry`. |
-| **Onboarding** | `initializeAdaptiveSpine` continues to seed via `record_spine_field_observation`; that seeds the initial “grown” state. |
+| **Pipeline / spine-v2** | Continue calling `record_spine_field_observation` so that new data (from any catalog connector sync) grows `spine_schema_registry`. |
+| **Onboarding** | Schema selector (industry + departments) writes `tenant_spine_config`; `initializeAdaptiveSpine` seeds baseline via `record_spine_field_observation`. |
 
 ---
 
@@ -65,5 +67,6 @@ This way, **at least once a week** (or on every sync), when the spine schema gro
 ## 5. References
 
 - **Spine flow:** [SPINE_AS_FOUNDATION_ARCHITECTURE.md](SPINE_AS_FOUNDATION_ARCHITECTURE.md)
+- **Schema selector and connector catalog:** [CONNECTOR_CATALOG_PLAN.md](CONNECTOR_CATALOG_PLAN.md) §5a (schema selector), §5b (Schema Router alignment with catalog).
 - **12×11 and router:** [PRODUCT_ARCHITECTURE_FROM_CODE.md](PRODUCT_ARCHITECTURE_FROM_CODE.md) §7.1, [HAPPY_PATH_WIRING_12_DEPARTMENTS.md](HAPPY_PATH_WIRING_12_DEPARTMENTS.md)
 - **Migrations:** `sql-migrations/035_spine_adaptive_registry.sql`, `053_adaptive_spine_tenant_id_text.sql` (`spine_schema_registry`, `record_spine_field_observation`)

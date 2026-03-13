@@ -20,6 +20,9 @@
     },
     "figma": {
       "enabled": true
+    },
+    "neon-postgres": {
+      "enabled": true
     }
   }
 }

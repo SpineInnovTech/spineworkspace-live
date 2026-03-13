@@ -5,9 +5,11 @@ Documentation is **derived from the codebase**. When in doubt, treat these as th
 - **Structure & architecture:** `CLAUDE.md` (repo root) + this folder
 - **API routes:** `docs/API_ROUTES.md` ← generated from `services/gateway/src/index.ts`
 - **Getting started:** `docs/GETTING_STARTED.md` ← from `package.json` and repo scripts
-- **Architecture one-pager:** `docs/ARCHITECTURE.md` ← from CLAUDE.md and code layout
+- **Architecture:** `docs/architecture/` — all architecture docs; index: [architecture/SYSTEM_ARCHITECTURE_INDEX.md](architecture/SYSTEM_ARCHITECTURE_INDEX.md); one-pager: [architecture/ARCHITECTURE.md](architecture/ARCHITECTURE.md)
 
 ## What’s in this folder
+
+**Architecture (grouped):** All architecture docs in [architecture/](architecture/). Entry: [architecture/SYSTEM_ARCHITECTURE_INDEX.md](architecture/SYSTEM_ARCHITECTURE_INDEX.md).
 
 **One-page index** for implementation, verification, and cross-repo: [CONSOLIDATED_IMPLEMENTATION_REFERENCE.md](CONSOLIDATED_IMPLEMENTATION_REFERENCE.md).
 
@@ -17,18 +19,22 @@ Documentation is **derived from the codebase**. When in doubt, treat these as th
 |-----|----------------|---------|
 | [CONSOLIDATED_IMPLEMENTATION_REFERENCE.md](CONSOLIDATED_IMPLEMENTATION_REFERENCE.md) | All implementation/verification/cross-repo | **Single entry** — from **first exploration of 2 repos** (audit → treasure → standards → single repo) through live timelines (Dec 15–19 OS, Feb 21–23 Knowledge UI), verification (paywall, admin, tenant, user), BYOM/templates, webhooks/Slack, best practices; links to each detail doc |
 | [REPO_STRUCTURE.md](REPO_STRUCTURE.md) | Repo layout | **Single source of truth for repo organization** — apps, services, packages, where to put new code, what to avoid |
+| [INFRASTRUCTURE_MAP.md](INFRASTRUCTURE_MAP.md) | Infra | **Single source of truth for infrastructure** — canonical stack (Supabase + Cloudflare); Neon = legacy/exploration only; avoid confusion from multiple providers |
+| [NEON_TO_SUPABASE_MIGRATION.md](NEON_TO_SUPABASE_MIGRATION.md) | Migration | **Neon → Supabase one-way migration** — scope, order (harden from Neon, then cutover), codebase alignment, checklist; final state = everything in Supabase |
+| [SOLO_FOUNDER_BEST_PRACTICES.md](SOLO_FOUNDER_BEST_PRACTICES.md) | Ops | **Best practices for a solo founder** — one stack, one journey, one truth; scope, code quality, deploy, product, energy |
+| [EXPLORATION_AND_CONSOLIDATION_STATE.md](EXPLORATION_AND_CONSOLIDATION_STATE.md) | State | **Exploratory mode** — single connected workspace; already explored (ai-workspace, brainstorming); next: Figma frontend + backend (Neon/Supabase/Vercel) consolidation |
+| [BUSINESS_USER_NAV_AND_SCHEMA.md](BUSINESS_USER_NAV_AND_SCHEMA.md) | Reference | **Business User (CS/Account Success)** — nav sections (§2a from screenshots, §2b from code), details per view, robust schema (CUSTOMER_SUCCESS entity_types + priority_fields, cs.\* tables, CSM_TABLE_REGISTRY); use to compare with product screenshots |
+| [MULESOFT_CS_AND_BUSINESS_USERS_FOCUS.md](architecture/MULESOFT_CS_AND_BUSINESS_USERS_FOCUS.md) | Strategy | **Primary focus:** MuleSoft CS + Business Users’ dashboards; extend same excellence to full CSM and TAM markets; references Account Success shell and schema |
+| [LEGACY_NEON_AND_DB_EXPLORATION.md](LEGACY_NEON_AND_DB_EXPLORATION.md) | Reference | **Legacy Neon & Supabase** — explore previous canonical Neon DB for assets; reconcile with Supabase / second Supabase account; runbook tables, V11 entities, env vars |
 | [WORKSPACE_AUDIT_ORPHANS.md](WORKSPACE_AUDIT_ORPHANS.md) | Audit | **Orphan and legacy audit** — backup paths (src.bak), unreferenced packages, orphan files, broken doc links |
-| [DATA_LEAK_AUDIT_LAYERS.md](DATA_LEAK_AUDIT_LAYERS.md) | Audit | **Data leak audit** — no data leaks between layers or tenants; tenant isolation, truth boundary (Flow C), spine write path |
+| [architecture/DATA_LEAK_AUDIT_LAYERS.md](architecture/DATA_LEAK_AUDIT_LAYERS.md) | Audit | **Data leak audit** — no data leaks between layers or tenants; tenant isolation, truth boundary (Flow C), spine write path |
 | [API_ROUTES.md](API_ROUTES.md) | `services/gateway/src/index.ts` `ROUTES` | Route prefix → Worker binding |
 | [GETTING_STARTED.md](GETTING_STARTED.md) | `package.json`, `pnpm-workspace.yaml`, CLAUDE.md | Install, dev, build, deploy |
 | [CI_CD_DEPLOYMENT.md](CI_CD_DEPLOYMENT.md) | `.github/workflows/*.yml` | CI and auto deployment on push (frontend, workers, landing); required secrets |
 | [PRODUCT_BLUEPRINT.md](PRODUCT_BLUEPRINT.md) | Vision, 12×11, phases | Product blueprint: vision, model, engine loop, phases, outcomes |
 | [FEATURE_LIST.md](FEATURE_LIST.md) | Layers, flows, domains | Feature list by L0–L3, flows A/B/C, governance |
-| [PRODUCT_ARCHITECTURE.md](PRODUCT_ARCHITECTURE.md) | Layers, spine, flows | One-page product architecture; detail in PRODUCT_ARCHITECTURE_FROM_CODE |
+| [architecture/PRODUCT_ARCHITECTURE.md](architecture/PRODUCT_ARCHITECTURE.md) | Layers, spine, flows | One-page product architecture; detail in PRODUCT_ARCHITECTURE_FROM_CODE |
 | [INTEGRATIONS_SUPPORT.md](INTEGRATIONS_SUPPORT.md) | Connectors, ENTERPRISE_CONNECTOR_SPEC | Integrations catalog by department/category; spine mapping, MVP list |
-| [ARCHITECTURE.md](ARCHITECTURE.md) | CLAUDE.md, `apps/`, `services/`, `packages/` | Layers, engine loop, key paths |
-| [ENTERPRISE_CONNECTOR_SPEC.md](ENTERPRISE_CONNECTOR_SPEC.md) | Connector plan, Spine mapping | Enterprise connectors by dept/industry, profiles, top-30 MVP, onboarding, pipeline order, architecture corrections |
-| [SCHEMA_DISCOVERY.md](SCHEMA_DISCOVERY.md) | Schema discovery, 12×11 | **Schema discovery** (tool/source schema reading, BYOT) vs MuleSoft Traits/Resource Types; canonical **12 Departments × 11 Industries**; Resource Types (Industry) + Traits (Department). |
 | [DEV_PORTAL_AND_GLOWING_PANCAKE.md](DEV_PORTAL_AND_GLOWING_PANCAKE.md) | `apps/dev-portal/` | Ops Portal (optional) — internal ops dashboard; MCP/Python code; not required for current phase |
 | [ONBOARDING_FLOW.md](ONBOARDING_FLOW.md) | `apps/web/.../onboarding-flow.tsx`, BFF `initializeWorkspace` | L0 Onboarding: 7 steps → API → tenant_spine_config → Workspace (first domain, nav) |
 | [ONBOARDING_QUESTIONS_CHECK.md](ONBOARDING_QUESTIONS_CHECK.md) | Onboarding UI + BFF | Onboarding questions, payload, and backend usage |

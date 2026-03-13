@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { 
   User, Briefcase, Users, Code, Headphones, Megaphone, Rocket,
@@ -10,10 +10,19 @@ import {
 } from "lucide-react";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
+import { ScrollArea } from "../ui/scroll-area";
 import type { 
   CTXEnum, DepartmentId, IndustryId, UserType, CompanySize 
 } from "../spine/types";
 import { LogoWithText } from "../landing/Logo";
+import { connector, getApiBaseUrl } from "../lib/api-client";
+
+/** Map onboarding DepartmentId to catalog department label (12 departments). */
+const DEPT_ID_TO_CATALOG_LABEL: Record<DepartmentId, string> = {
+  SALES: "Sales", MARKETING: "Marketing", REVOPS: "RevOps", CUSTOMER_SUCCESS: "Customer Success",
+  SUPPORT: "Support", ENGINEERING: "Engineering", PRODUCT: "Product", FINANCE: "Finance",
+  LEGAL: "Legal", HR: "HR", SUPPLY_CHAIN: "Supply Chain", SERVICE_OPS: "Service Operations",
+};
 
 // ── Onboarding data shape ────────────────────────────────────────────────────
 
@@ -93,13 +102,12 @@ const COMPANY_SIZES: { id: CompanySize; label: string; desc: string }[] = [
   { id: "enterprise", label: "Enterprise",       desc: "1,000+ people" },
 ];
 
+/** Fallback when catalog API is not available. */
 const CONNECTORS_STRUCTURED = [
   { id: "hubspot",     name: "HubSpot",     letter: "H" },
   { id: "salesforce",  name: "Salesforce",  letter: "S" },
-  { id: "postgresql",  name: "PostgreSQL",  letter: "P" },
   { id: "jira",        name: "Jira",        letter: "J" },
   { id: "airtable",    name: "Airtable",    letter: "A" },
-  { id: "mysql",       name: "MySQL",       letter: "M" },
   { id: "stripe",      name: "Stripe",      letter: "S" },
   { id: "quickbooks",  name: "QuickBooks",  letter: "Q" },
   { id: "zendesk",     name: "Zendesk",     letter: "Z" },
@@ -107,18 +115,18 @@ const CONNECTORS_STRUCTURED = [
 
 const CONNECTORS_UNSTRUCTURED = [
   { id: "notion",   name: "Notion",        letter: "N" },
-  { id: "drive",    name: "Google Drive",  letter: "G" },
-  { id: "gmail",    name: "Gmail",         letter: "G" },
+  { id: "google-drive", name: "Google Drive", letter: "G" },
   { id: "slack",    name: "Slack",         letter: "S" },
-  { id: "confluence", name: "Confluence",  letter: "C" },
-  { id: "sharepoint", name: "SharePoint",  letter: "S" },
 ];
 
 const CONNECTORS_AI = [
-  { id: "chatgpt",  name: "ChatGPT",  letter: "C" },
-  { id: "claude",   name: "Claude",   letter: "C" },
-  { id: "gemini",   name: "Gemini",   letter: "G" },
+  { id: "openai",  name: "OpenAI",  letter: "O" },
+  { id: "cohere",  name: "Cohere",  letter: "C" },
 ];
+
+function toAppShape(c: { id: string; name: string }) {
+  return { id: c.id, name: c.name, letter: (c.name[0] ?? "?").toUpperCase() };
+}
 
 const OUTCOMES = [
   { id: "pipeline-visibility", label: "Pipeline Visibility",     desc: "See my deals, forecasts, and revenue in one place", icon: BarChart3 },
@@ -131,8 +139,11 @@ const OUTCOMES = [
 
 // ── Component ────────────────────────────────────────────────────────────────
 
+type CatalogConnector = { id: string; name: string; domain: string; departments?: string[] };
+
 export function OnboardingFlow({ onComplete, onStepComplete }: OnboardingFlowProps) {
   const [step, setStep] = useState(0);
+  const [catalogConnectors, setCatalogConnectors] = useState<CatalogConnector[]>([]);
 
   // Step 0: Usage Type
   const [userType, setUserType] = useState<UserType | "">("");
@@ -150,6 +161,19 @@ export function OnboardingFlow({ onComplete, onStepComplete }: OnboardingFlowPro
   const [workspaceName, setWorkspaceName] = useState("");
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
+
+  useEffect(() => {
+    if (!getApiBaseUrl()) return;
+    connector.catalog().then((res) => {
+      const list = res?.connectors ?? [];
+      setCatalogConnectors(list.map((c: { id: string; name: string; domain: string; departments?: string[] }) => ({
+        id: c.id,
+        name: c.name,
+        domain: c.domain,
+        departments: c.departments,
+      })));
+    }).catch(() => {});
+  }, []);
 
   const canGoNext = useCallback(() => {
     switch (step) {
@@ -363,66 +387,62 @@ export function OnboardingFlow({ onComplete, onStepComplete }: OnboardingFlowPro
               </motion.div>
             )}
 
-            {/* ── Step 4: Connectors / Tools ── */}
-            {step === 4 && (
-              <motion.div key="s4" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="space-y-6">
-                <div>
-                  <h2 className="text-3xl font-semibold text-white mb-2 tracking-tight">Connect your tools</h2>
-                  <p className="text-slate-400 text-[15px]">We'll pull in data automatically. You can add more later.</p>
-                </div>
-
-                <div className="space-y-4">
-                  <div className="space-y-2">
-                    <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Structured Data (Flow A)</label>
-                    <div className="grid grid-cols-3 gap-2.5">
-                      {CONNECTORS_STRUCTURED.map(app => (
-                        <button key={app.id} onClick={() => toggleApp(app.id)} className={`flex items-center gap-2.5 p-2.5 rounded-xl border transition-all text-left ${
-                          connectedApps.includes(app.id) ? "bg-primary/10 border-primary" : "bg-transparent border-border hover:bg-white/5"
-                        }`}>
-                          <div className={`w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-bold ${
-                            connectedApps.includes(app.id) ? "bg-primary text-primary-foreground" : "bg-white/10 text-muted-foreground"
-                          }`}>{app.letter}</div>
-                          <span className={`text-[12px] font-medium ${connectedApps.includes(app.id) ? "text-primary" : "text-muted-foreground"}`}>{app.name}</span>
-                        </button>
-                      ))}
-                    </div>
+            {/* ── Step 4: Connectors / Tools (catalog-driven when API available; filter by selected departments) ── */}
+            {step === 4 && (() => {
+              const structuredDomains = ["crm", "support", "finance", "commerce", "engineering"];
+              const unstructuredDomains = ["productivity", "communication", "marketing", "analytics"];
+              const catalogLabels = selectedDepts.length > 0 ? selectedDepts.map(d => DEPT_ID_TO_CATALOG_LABEL[d]) : [];
+              const byDomain = (list: CatalogConnector[], domains: string[]) =>
+                list.filter(c => domains.includes(c.domain));
+              const byDepartment = (list: CatalogConnector[]) => {
+                if (catalogLabels.length === 0) return list;
+                return list.filter(c => !c.departments?.length || c.departments.some(d => catalogLabels.includes(d)));
+              };
+              const structured = catalogConnectors.length > 0
+                ? byDepartment(byDomain(catalogConnectors, structuredDomains)).map(toAppShape)
+                : CONNECTORS_STRUCTURED;
+              const unstructured = catalogConnectors.length > 0
+                ? byDepartment(byDomain(catalogConnectors, unstructuredDomains)).map(toAppShape)
+                : CONNECTORS_UNSTRUCTURED;
+              const ai = catalogConnectors.length > 0
+                ? byDepartment(catalogConnectors.filter(c => c.domain === "ai")).map(toAppShape)
+                : CONNECTORS_AI;
+              const renderApp = (app: { id: string; name: string; letter: string }) => (
+                <button key={app.id} onClick={() => toggleApp(app.id)} className={`flex items-center gap-2.5 p-2.5 rounded-xl border transition-all text-left ${
+                  connectedApps.includes(app.id) ? "bg-primary/10 border-primary" : "bg-transparent border-border hover:bg-white/5"
+                }`}>
+                  <div className={`w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-bold ${
+                    connectedApps.includes(app.id) ? "bg-primary text-primary-foreground" : "bg-white/10 text-muted-foreground"
+                  }`}>{app.letter}</div>
+                  <span className={`text-[12px] font-medium ${connectedApps.includes(app.id) ? "text-primary" : "text-muted-foreground"}`}>{app.name}</span>
+                </button>
+              );
+              return (
+                <motion.div key="s4" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="space-y-6">
+                  <div>
+                    <h2 className="text-3xl font-semibold text-white mb-2 tracking-tight">Connect your tools</h2>
+                    <p className="text-slate-400 text-[15px]">We'll pull in data automatically. You can add more later.</p>
                   </div>
-
-                  <div className="space-y-2">
-                    <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Unstructured Data (Flow B)</label>
-                    <div className="grid grid-cols-3 gap-2.5">
-                      {CONNECTORS_UNSTRUCTURED.map(app => (
-                        <button key={app.id} onClick={() => toggleApp(app.id)} className={`flex items-center gap-2.5 p-2.5 rounded-xl border transition-all text-left ${
-                          connectedApps.includes(app.id) ? "bg-primary/10 border-primary" : "bg-transparent border-border hover:bg-white/5"
-                        }`}>
-                          <div className={`w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-bold ${
-                            connectedApps.includes(app.id) ? "bg-primary text-primary-foreground" : "bg-white/10 text-muted-foreground"
-                          }`}>{app.letter}</div>
-                          <span className={`text-[12px] font-medium ${connectedApps.includes(app.id) ? "text-primary" : "text-muted-foreground"}`}>{app.name}</span>
-                        </button>
-                      ))}
+                  <ScrollArea className="max-h-[50vh] w-full rounded-lg border border-border/50 pr-3">
+                    <div className="space-y-4 py-1">
+                      <div className="space-y-2">
+                        <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Structured Data (Flow A)</label>
+                        <div className="grid grid-cols-3 gap-2.5">{structured.map(renderApp)}</div>
+                      </div>
+                      <div className="space-y-2">
+                        <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Unstructured Data (Flow B)</label>
+                        <div className="grid grid-cols-3 gap-2.5">{unstructured.map(renderApp)}</div>
+                      </div>
+                      <div className="space-y-2">
+                        <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">AI Chats (Flow C)</label>
+                        <div className="grid grid-cols-3 gap-2.5">{ai.map(renderApp)}</div>
+                      </div>
                     </div>
-                  </div>
-
-                  <div className="space-y-2">
-                    <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">AI Chats (Flow C)</label>
-                    <div className="grid grid-cols-3 gap-2.5">
-                      {CONNECTORS_AI.map(app => (
-                        <button key={app.id} onClick={() => toggleApp(app.id)} className={`flex items-center gap-2.5 p-2.5 rounded-xl border transition-all text-left ${
-                          connectedApps.includes(app.id) ? "bg-primary/10 border-primary" : "bg-transparent border-border hover:bg-white/5"
-                        }`}>
-                          <div className={`w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-bold ${
-                            connectedApps.includes(app.id) ? "bg-primary text-primary-foreground" : "bg-white/10 text-muted-foreground"
-                          }`}>{app.letter}</div>
-                          <span className={`text-[12px] font-medium ${connectedApps.includes(app.id) ? "text-primary" : "text-muted-foreground"}`}>{app.name}</span>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-                <p className="text-[12px] text-slate-500">You can add more integrations later from Settings.</p>
-              </motion.div>
-            )}
+                  </ScrollArea>
+                  <p className="text-[12px] text-slate-500">You can add more integrations later from Settings.</p>
+                </motion.div>
+              );
+            })()}
 
             {/* ── Step 5: Desired Outcome ── */}
             {step === 5 && (

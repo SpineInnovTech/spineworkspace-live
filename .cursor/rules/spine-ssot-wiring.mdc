@@ -17,4 +17,4 @@ alwaysApply: false
 - **Loader/Normalizer:** Canonical field maps (e.g. `CANONICAL_FIELDS` in loader) map connector paths → **Spine column names** only. Entity types and domain resolve to Spine tables.
 - **Value rule:** Entity 360, THINK, GOVERN, HITL, ACT/ADJUST, Pipeline, Evidence Drawer deliver **value** only when they act **on Spine only**; otherwise mere execution with no real value.
 - **UI rule (hard):** Do **not** map all spine fields to workspace/domain UI. Spine has its **own separate UI** for full detail. Workspace UIs use **basic-to-needed** data only plus metrics that matter; no 1:1 spine-field-to-screen mapping.
-- **Docs:** Full architecture in `docs/SPINE_AS_FOUNDATION_ARCHITECTURE.md`; wiring in `docs/SPINE_WIRING_DIAGRAM.md`; depth matrix in `docs/SPINE_DEPTH_MATRIX.md`.
+- **Docs:** Full architecture in `docs/architecture/SPINE_AS_FOUNDATION_ARCHITECTURE.md`; wiring in `docs/architecture/` (see SYSTEM_ARCHITECTURE_INDEX.md); depth matrix in `docs/architecture/`.

@@ -32,9 +32,8 @@ export interface AcceleratorCatalogEntry {
   required_connector_ids: string[];
 }
 
-/** Accelerators from connector-package (and conceptual accelerator-package alignment). */
+/** Accelerators from connector-package (required_connector_ids must exist in CONNECTOR_CATALOG). */
 export const ACCELERATOR_CATALOG: AcceleratorCatalogEntry[] = [
-  { id: "india-accounting", name: "India Accounting", required_connector_ids: ["zoho-books", "indiafilings", "gst-portal"] },
   { id: "subscription-metrics", name: "Subscription Metrics", required_connector_ids: ["stripe"] },
   { id: "finance", name: "Finance Accelerator", required_connector_ids: ["quickbooks", "stripe"] },
   { id: "support-marketing", name: "Support & Marketing", required_connector_ids: ["zendesk", "mailchimp"] },
@@ -65,16 +64,14 @@ export const MCP_SERVERS: McpServerEntry[] = [
   { id: "integratewise-mcp-tool-connector", name: "IntegrateWise MCP Tool Connector" },
 ];
 
-/** MCP tools with required_connector_ids (aligned with loader TOOL_REGISTRY metadata.provider where applicable). */
+/** MCP tools with required_connector_ids (must exist in CONNECTOR_CATALOG). */
 export const MCP_TOOLS: McpToolEntry[] = [
   { id: "stripe", name: "Stripe", description: "Payment and subscription webhooks", required_connector_ids: ["stripe"] },
   { id: "hubspot", name: "HubSpot", description: "CRM webhooks", required_connector_ids: ["hubspot"] },
   { id: "slack", name: "Slack", description: "Slack workspace events", required_connector_ids: ["slack"] },
   { id: "discord", name: "Discord", description: "Discord bot interactions", required_connector_ids: ["discord"] },
   { id: "notion", name: "Notion", description: "Notion workspace webhooks", required_connector_ids: ["notion"] },
-  { id: "asana", name: "Asana", required_connector_ids: ["asana"] },
   { id: "github", name: "GitHub", required_connector_ids: ["github"] },
-  { id: "gmail", name: "Gmail", required_connector_ids: ["gmail"] },
 ];
 
 const CATALOG_IDS = new Set(CONNECTOR_CATALOG.map((c) => c.id));

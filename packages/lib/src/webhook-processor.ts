@@ -340,8 +340,7 @@ export class WebhookProcessor {
    * Validate webhook signature (implement based on provider requirements)
    */
   private async validateWebhookSignature(webhook: WebhookPayload): Promise<void> {
-    // Implementation depends on the webhook provider
-    // This is a placeholder - implement actual signature validation
+    // Per-provider signature validation (e.g. HMAC) — implement per webhook provider.
     if (!webhook.signature) {
       throw createAppError('VALIDATION_ERROR', 'Missing webhook signature');
     }

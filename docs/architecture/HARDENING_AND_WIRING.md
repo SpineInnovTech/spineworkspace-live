@@ -78,6 +78,7 @@ Execution order is defined in **AGENTS.md** (next-phase priorities). Wiring and 
 | **Truth boundary** | **Only Flows A and B can update the Spine. Flow C never updates the Spine.** Entity 360 is built from truth-backed data only; AI chat/summaries never write to Spine, Context, or Entity 360. |
 | **Hardening** | Every stage resolves `(tenant_id, user_id)` → tenant's Spine schema + Depth Matrix; operates on **Spine-shaped data only**. No parallel schemas; no fields written that are not in the Spine. Value only when the chain is Spine-based end-to-end. |
 | **Wiring** | Request path (Gateway → Worker), API contracts (frontend ↔ BFF ↔ services), service bindings (CONNECTOR, PIPELINE, KNOWLEDGE, etc.), and persistence (Spine, D1, KV) are correct and match the architecture. |
+| **Schema Router** | Resolves “which spine applies for this tenant” = baseline (schema selector: industry + departments) ∪ tenant-grown (`spine_schema_registry` from connector sync). See [SPINE_SCHEMA_GROWTH_AND_ROUTER.md](SPINE_SCHEMA_GROWTH_AND_ROUTER.md), [CONNECTOR_CATALOG_PLAN.md](CONNECTOR_CATALOG_PLAN.md) §5a–5b. |
 
 **Legend:** ✅ WIRED = implemented and connected; ✅ FIXED = implementation corrected/complete; ✅ Hardened = tenant/Spine-scoped per doc; ⏳ Pending = documented, not yet implemented.
 
@@ -102,7 +103,7 @@ Single reference for how each flow is wired and where data is allowed to go.
 | Step | Component | Hardening | Wiring | Notes / location |
 |------|-----------|-----------|--------|-------------------|
 | 1 | **Onboarding complete** | ✅ | ✅ | BFF persists `tenant_spine_config`; frontend calls `workspace.initialize` + `initializeSpine`. Full flow: [ONBOARDING_FLOW.md](ONBOARDING_FLOW.md). |
-| 2 | **Tenant config** | ✅ | ✅ | BFF `getTenantSpineConfig` / `getTenantSpineConfigJson`; dashboard, projection, readiness use it. |
+| 2 | **Tenant config** | ✅ | ✅ | BFF `getTenantSpineConfig` / `getTenantSpineConfigJson`; dashboard, projection, readiness use it. **Schema Router** (baseline from onboarding industry+departments ∪ tenant-grown from `spine_schema_registry`) resolves allowed entity types; see [SPINE_SCHEMA_GROWTH_AND_ROUTER.md](SPINE_SCHEMA_GROWTH_AND_ROUTER.md), [CONNECTOR_CATALOG_PLAN.md](CONNECTOR_CATALOG_PLAN.md) §5b. |
 | 3 | **Connector connect / OAuth** | ✅ | ✅ | Credentials per tenant; Loader uses `x-tenant-id`. |
 | 4 | **Initial sync / daily sync** | ✅ | ✅ | Loader passes tenant_id; when Supabase set, filters by `allowedDomainKeys` (S3). |
 | 5 | **Pipeline (8 stages)** | ✅ | ✅ | `getTenantAllowedDomainKeys()`; S3 Filter skips domain not in tenant config. |

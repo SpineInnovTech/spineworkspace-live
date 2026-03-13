@@ -227,7 +227,7 @@ For each of the 12 departments, wiring is complete when:
 | **Module → view** | `apps/web/src/components/l1-module-content.tsx` | Route each `L1Module` to a component; Home by CTX |
 | **Auth / module access** | `apps/web/src/components/auth/use-auth-guard.ts` | `MODULE_CTX_MAP` — which CTX can see which module |
 | **Domain configs** | `apps/web/src/components/domains/domain-types.ts` | `DomainId`, `domainConfigs` — add domain when adding shell |
-| **Design status** | `docs/DESIGN_SOURCES_INTEGRATION.md` | 12 departments table; 12×11 matrix; nav checklist |
+| **Design status** | [DESIGN_SOURCES_INTEGRATION.md](DESIGN_SOURCES_INTEGRATION.md) | 12 departments table; 12×11 matrix; nav checklist |
 
 ---
 

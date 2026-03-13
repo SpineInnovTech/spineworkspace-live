@@ -1,151 +1,139 @@
 import type { ConnectorCatalogEntry } from "./catalog-types";
-import { ZohoBooksConnector } from "./accounting/zoho-books";
 import { QuickBooksConnector } from "./accounting/quickbooks";
 import { StripeConnector } from "./accounting/stripe";
 import { SalesforceConnector } from "./crm/salesforce";
 import { HubSpotConnector } from "./crm/hubspot";
 import { ZendeskConnector } from "./support/zendesk";
-import { FreshworksConnector } from "./support/freshworks";
+import { IntercomConnector } from "./communication/intercom";
 import { ShopifyConnector } from "./ecommerce/shopify";
 import { SlackConnector } from "./communication/slack";
-import { IntercomConnector } from "./communication/intercom";
-import { GmailConnector } from "./communication/gmail";
-import { OutlookConnector } from "./communication/outlook";
 import { DiscordConnector } from "./communication/discord";
 import { MailchimpConnector } from "./marketing/mailchimp";
-import { SegmentConnector } from "./marketing/segment";
 import { GoogleAnalyticsConnector } from "./analytics/google-analytics";
 import { MixpanelConnector } from "./analytics/mixpanel";
-import { IndiaFilingsConnector } from "./compliance/indiafilings";
-import { GSTPortalConnector } from "./compliance/gst-portal";
 import { JiraConnector } from "./project-management/jira";
 import { LinearConnector } from "./project-management/linear";
 import { GitHubConnector } from "./project-management/github";
-import { AsanaConnector } from "./project-management/asana";
 import { NotionConnector } from "./productivity/notion";
 import { GoogleDriveConnector } from "./productivity/google-drive";
-import { GoogleCalendarConnector } from "./productivity/google-calendar";
-import { CalendlyConnector } from "./productivity/calendly";
 import { OpenAIConnector } from "./ai/openai";
-import { AnthropicConnector } from "./ai/anthropic";
 import {
-    PipedriveConnector,
-    ZohoCRMConnector,
-    XeroConnector,
-    FreshbooksConnector,
-    MondayConnector,
-    TrelloConnector,
-    ClickUpConnector,
-    GitLabConnector,
-    ServiceNowConnector,
-    HelpScoutConnector,
-    TwilioConnector,
-    ZoomConnector,
-    MicrosoftTeamsConnector,
-    AirtableConnector,
-    DropboxConnector,
-    OneDriveConnector,
-    SendGridConnector,
-    ActiveCampaignConnector,
-    WooCommerceConnector,
-    BigCommerceConnector,
-    BambooHRConnector,
+  PipedriveConnector,
+  ZohoCRMConnector,
+  XeroConnector,
+  FreshbooksConnector,
+  HelpScoutConnector,
+  TwilioConnector,
+  ZoomConnector,
+  MicrosoftTeamsConnector,
+  AirtableConnector,
+  DropboxConnector,
+  OneDriveConnector,
+  WooCommerceConnector,
+  BigCommerceConnector,
+  GitLabConnector,
+  SendGridConnector,
+  FreshsalesConnector,
+  CloseConnector,
+  FrontConnector,
+  FreshdeskConnector,
+  KustomerConnector,
+  HubSpotMarketingConnector,
+  BrazeConnector,
+  MarketoConnector,
+  CustomerIOConnector,
+  ChargebeeConnector,
+  PaddleConnector,
+  AmplitudeConnector,
+  HeapConnector,
+  MetabaseConnector,
+  BitbucketConnector,
+  WhatsAppBusinessConnector,
+  CohereConnector,
 } from "./placeholders";
 
+/** Canonical 50 connectors — plan-aligned. Departments/industries for filtering. */
 export const CONNECTOR_CATALOG: ConnectorCatalogEntry[] = [
-    // ---- Accounting / Finance ----
-    { id: "zoho-books", name: "Zoho Books", category: "accounting", domain: "finance", authType: "oauth", class: ZohoBooksConnector },
-    { id: "quickbooks", name: "QuickBooks", category: "accounting", domain: "finance", authType: "oauth", class: QuickBooksConnector },
-    { id: "stripe", name: "Stripe", category: "payments", domain: "finance", authType: "api_key", class: StripeConnector },
+  // CRM (6)
+  { id: "salesforce", name: "Salesforce", category: "crm", domain: "crm", authType: "oauth", class: SalesforceConnector, departments: ["Sales", "RevOps", "Customer Success"], industries: ["SaaS / Technology", "Professional Services", "Financial Services"] },
+  { id: "hubspot", name: "HubSpot", category: "crm", domain: "crm", authType: "oauth", class: HubSpotConnector, departments: ["Sales", "Marketing", "RevOps", "Customer Success"], industries: ["SaaS / Technology", "Professional Services", "Retail / Commerce"] },
+  { id: "pipedrive", name: "Pipedrive", category: "crm", domain: "crm", authType: "oauth", class: PipedriveConnector, departments: ["Sales"], industries: ["SaaS / Technology", "Professional Services"] },
+  { id: "zoho-crm", name: "Zoho CRM", category: "crm", domain: "crm", authType: "oauth", class: ZohoCRMConnector, departments: ["Sales", "Customer Success"], industries: ["SaaS / Technology", "Retail / Commerce"] },
+  { id: "freshsales", name: "Freshsales", category: "crm", domain: "crm", authType: "api_key", class: FreshsalesConnector, departments: ["Sales"], industries: ["SaaS / Technology"] },
+  { id: "close", name: "Close", category: "crm", domain: "crm", authType: "api_key", class: CloseConnector, departments: ["Sales"], industries: ["SaaS / Technology"] },
 
-    // ---- CRM ----
-    { id: "salesforce", name: "Salesforce", category: "crm", domain: "crm", authType: "oauth", class: SalesforceConnector },
-    { id: "hubspot", name: "HubSpot", category: "crm", domain: "crm", authType: "oauth", class: HubSpotConnector },
+  // Support (6)
+  { id: "zendesk", name: "Zendesk", category: "support", domain: "support", authType: "oauth", class: ZendeskConnector, departments: ["Support", "Customer Success"], industries: ["SaaS / Technology", "Retail / Commerce", "Media"] },
+  { id: "intercom", name: "Intercom", category: "support", domain: "support", authType: "oauth", class: IntercomConnector, departments: ["Support", "Customer Success"], industries: ["SaaS / Technology"] },
+  { id: "helpscout", name: "Help Scout", category: "support", domain: "support", authType: "oauth", class: HelpScoutConnector, departments: ["Support", "Customer Success"], industries: ["SaaS / Technology", "Professional Services"] },
+  { id: "front", name: "Front", category: "support", domain: "support", authType: "oauth", class: FrontConnector, departments: ["Support"], industries: ["SaaS / Technology"] },
+  { id: "freshdesk", name: "Freshdesk", category: "support", domain: "support", authType: "api_key", class: FreshdeskConnector, departments: ["Support"], industries: ["SaaS / Technology"] },
+  { id: "kustomer", name: "Kustomer", category: "support", domain: "support", authType: "oauth", class: KustomerConnector, departments: ["Support", "Customer Success"], industries: ["SaaS / Technology", "Retail / Commerce"] },
 
-    // ---- Support ----
-    { id: "zendesk", name: "Zendesk", category: "support", domain: "support", authType: "oauth", class: ZendeskConnector },
-    { id: "freshworks", name: "Freshworks", category: "support", domain: "support", authType: "oauth", class: FreshworksConnector },
+  // Communication (6)
+  { id: "slack", name: "Slack", category: "communication", domain: "communication", authType: "oauth", class: SlackConnector, departments: ["Engineering", "Product", "Support", "Sales"], industries: ["SaaS / Technology", "Media"] },
+  { id: "microsoft-teams", name: "Microsoft Teams", category: "communication", domain: "communication", authType: "oauth", class: MicrosoftTeamsConnector, departments: ["Engineering", "Support"], industries: ["SaaS / Technology", "Professional Services", "Public Sector"] },
+  { id: "zoom", name: "Zoom", category: "communication", domain: "communication", authType: "oauth", class: ZoomConnector, departments: ["Sales", "Support", "Engineering"], industries: ["SaaS / Technology", "Education"] },
+  { id: "twilio", name: "Twilio", category: "communication", domain: "communication", authType: "api_key", class: TwilioConnector, departments: ["Engineering", "Support"], industries: ["SaaS / Technology", "Financial Services"] },
+  { id: "discord", name: "Discord", category: "communication", domain: "communication", authType: "oauth", class: DiscordConnector, departments: ["Engineering", "Product"], industries: ["SaaS / Technology", "Media"] },
+  { id: "whatsapp-business", name: "WhatsApp Business", category: "communication", domain: "communication", authType: "api_key", class: WhatsAppBusinessConnector, departments: ["Support", "Marketing", "Sales"], industries: ["Retail / Commerce", "Logistics"] },
 
-    // ---- E-Commerce ----
-    { id: "shopify", name: "Shopify", category: "ecommerce", domain: "commerce", authType: "oauth", class: ShopifyConnector },
+  // Marketing (6)
+  { id: "hubspot-marketing", name: "HubSpot Marketing", category: "marketing", domain: "marketing", authType: "oauth", class: HubSpotMarketingConnector, departments: ["Marketing"], industries: ["SaaS / Technology", "Retail / Commerce"] },
+  { id: "braze", name: "Braze", category: "marketing", domain: "marketing", authType: "api_key", class: BrazeConnector, departments: ["Marketing"], industries: ["SaaS / Technology", "Retail / Commerce", "Media"] },
+  { id: "sendgrid", name: "SendGrid", category: "marketing", domain: "marketing", authType: "api_key", class: SendGridConnector, departments: ["Marketing", "Engineering"], industries: ["SaaS / Technology"] },
+  { id: "mailchimp", name: "Mailchimp", category: "marketing", domain: "marketing", authType: "oauth", class: MailchimpConnector, departments: ["Marketing"], industries: ["SaaS / Technology", "Retail / Commerce", "Media"] },
+  { id: "marketo", name: "Marketo", category: "marketing", domain: "marketing", authType: "oauth", class: MarketoConnector, departments: ["Marketing"], industries: ["SaaS / Technology", "Financial Services"] },
+  { id: "customer-io", name: "Customer.io", category: "marketing", domain: "marketing", authType: "api_key", class: CustomerIOConnector, departments: ["Marketing"], industries: ["SaaS / Technology"] },
 
-    // ---- Communication ----
-    { id: "slack", name: "Slack", category: "communication", domain: "communication", authType: "oauth", class: SlackConnector },
-    { id: "intercom", name: "Intercom", category: "communication", domain: "communication", authType: "oauth", class: IntercomConnector },
-    { id: "gmail", name: "Gmail", category: "email", domain: "communication", authType: "oauth", class: GmailConnector },
-    { id: "outlook", name: "Microsoft Outlook", category: "email", domain: "communication", authType: "oauth", class: OutlookConnector },
-    { id: "discord", name: "Discord", category: "messaging", domain: "communication", authType: "oauth", class: DiscordConnector },
+  // Finance (6)
+  { id: "quickbooks", name: "QuickBooks", category: "accounting", domain: "finance", authType: "oauth", class: QuickBooksConnector, departments: ["Finance", "RevOps"], industries: ["SaaS / Technology", "Professional Services", "Retail / Commerce", "Financial Services"] },
+  { id: "xero", name: "Xero", category: "accounting", domain: "finance", authType: "oauth", class: XeroConnector, departments: ["Finance"], industries: ["Professional Services", "Retail / Commerce"] },
+  { id: "freshbooks", name: "Freshbooks", category: "accounting", domain: "finance", authType: "oauth", class: FreshbooksConnector, departments: ["Finance"], industries: ["Professional Services"] },
+  { id: "chargebee", name: "Chargebee", category: "billing", domain: "finance", authType: "api_key", class: ChargebeeConnector, departments: ["Finance", "RevOps"], industries: ["SaaS / Technology"] },
+  { id: "stripe", name: "Stripe", category: "payments", domain: "finance", authType: "oauth", class: StripeConnector, departments: ["Finance", "RevOps"], industries: ["SaaS / Technology", "Retail / Commerce", "Financial Services"] },
+  { id: "paddle", name: "Paddle", category: "payments", domain: "finance", authType: "api_key", class: PaddleConnector, departments: ["Finance"], industries: ["SaaS / Technology"] },
 
-    // ---- Marketing ----
-    { id: "mailchimp", name: "Mailchimp", category: "marketing", domain: "marketing", authType: "oauth", class: MailchimpConnector },
-    { id: "segment", name: "Segment", category: "cdp", domain: "marketing", authType: "api_key", class: SegmentConnector },
+  // Analytics (5)
+  { id: "google-analytics", name: "Google Analytics 4", category: "analytics", domain: "analytics", authType: "oauth", class: GoogleAnalyticsConnector, departments: ["Marketing", "Product", "RevOps"], industries: ["SaaS / Technology", "Retail / Commerce", "Media"] },
+  { id: "amplitude", name: "Amplitude", category: "analytics", domain: "analytics", authType: "api_key", class: AmplitudeConnector, departments: ["Product", "RevOps"], industries: ["SaaS / Technology"] },
+  { id: "heap", name: "Heap", category: "analytics", domain: "analytics", authType: "api_key", class: HeapConnector, departments: ["Product", "Marketing"], industries: ["SaaS / Technology"] },
+  { id: "mixpanel", name: "Mixpanel", category: "analytics", domain: "analytics", authType: "api_key", class: MixpanelConnector, departments: ["Product", "RevOps"], industries: ["SaaS / Technology", "Media"] },
+  { id: "metabase", name: "Metabase", category: "analytics", domain: "analytics", authType: "api_key", class: MetabaseConnector, departments: ["Product", "RevOps", "Finance"], industries: ["SaaS / Technology"] },
 
-    // ---- Analytics ----
-    { id: "google-analytics", name: "Google Analytics 4", category: "analytics", domain: "analytics", authType: "oauth", class: GoogleAnalyticsConnector },
-    { id: "mixpanel", name: "Mixpanel", category: "product_analytics", domain: "analytics", authType: "api_key", class: MixpanelConnector },
+  // Engineering (5)
+  { id: "github", name: "GitHub", category: "source_control", domain: "engineering", authType: "oauth", class: GitHubConnector, departments: ["Engineering", "Product"], industries: ["SaaS / Technology"] },
+  { id: "gitlab", name: "GitLab", category: "source_control", domain: "engineering", authType: "oauth", class: GitLabConnector, departments: ["Engineering"], industries: ["SaaS / Technology"] },
+  { id: "bitbucket", name: "Bitbucket", category: "source_control", domain: "engineering", authType: "oauth", class: BitbucketConnector, departments: ["Engineering"], industries: ["SaaS / Technology"] },
+  { id: "jira", name: "Jira", category: "project_management", domain: "engineering", authType: "oauth", class: JiraConnector, departments: ["Engineering", "Product"], industries: ["SaaS / Technology"] },
+  { id: "linear", name: "Linear", category: "project_management", domain: "engineering", authType: "oauth", class: LinearConnector, departments: ["Engineering", "Product"], industries: ["SaaS / Technology"] },
 
-    // ---- Compliance ----
-    { id: "indiafilings", name: "IndiaFilings", category: "compliance", domain: "compliance", authType: "api_key", class: IndiaFilingsConnector },
-    { id: "gst-portal", name: "GST Portal", category: "compliance", domain: "compliance", authType: "api_key", class: GSTPortalConnector },
+  // Productivity (5)
+  { id: "notion", name: "Notion", category: "docs", domain: "productivity", authType: "oauth", class: NotionConnector, departments: ["Product", "Engineering"], industries: ["SaaS / Technology", "Professional Services"] },
+  { id: "google-drive", name: "Google Drive", category: "storage", domain: "productivity", authType: "oauth", class: GoogleDriveConnector, departments: ["Engineering", "Product", "Finance"], industries: ["SaaS / Technology", "Education"] },
+  { id: "dropbox", name: "Dropbox", category: "storage", domain: "productivity", authType: "oauth", class: DropboxConnector, departments: ["Engineering", "Product"], industries: ["SaaS / Technology", "Professional Services"] },
+  { id: "onedrive", name: "Microsoft OneDrive", category: "storage", domain: "productivity", authType: "oauth", class: OneDriveConnector, departments: ["Engineering", "Product"], industries: ["SaaS / Technology", "Public Sector"] },
+  { id: "airtable", name: "Airtable", category: "productivity", domain: "productivity", authType: "oauth", class: AirtableConnector, departments: ["Product", "Marketing"], industries: ["SaaS / Technology"] },
 
-    // ---- Project Management / Engineering ----
-    { id: "jira", name: "Jira", category: "project_management", domain: "engineering", authType: "oauth", class: JiraConnector },
-    { id: "linear", name: "Linear", category: "project_management", domain: "engineering", authType: "oauth", class: LinearConnector },
-    { id: "github", name: "GitHub", category: "source_control", domain: "engineering", authType: "oauth", class: GitHubConnector },
-    { id: "asana", name: "Asana", category: "project_management", domain: "engineering", authType: "oauth", class: AsanaConnector },
+  // Commerce (3)
+  { id: "shopify", name: "Shopify", category: "ecommerce", domain: "commerce", authType: "oauth", class: ShopifyConnector, departments: ["Finance", "RevOps"], industries: ["Retail / Commerce"] },
+  { id: "woocommerce", name: "WooCommerce", category: "ecommerce", domain: "commerce", authType: "api_key", class: WooCommerceConnector, departments: ["Finance"], industries: ["Retail / Commerce"] },
+  { id: "bigcommerce", name: "BigCommerce", category: "ecommerce", domain: "commerce", authType: "oauth", class: BigCommerceConnector, departments: ["Finance"], industries: ["Retail / Commerce"] },
 
-    // ---- Productivity ----
-    { id: "notion", name: "Notion", category: "docs", domain: "productivity", authType: "oauth", class: NotionConnector },
-    { id: "google-drive", name: "Google Drive", category: "storage", domain: "productivity", authType: "oauth", class: GoogleDriveConnector },
-    { id: "google-calendar", name: "Google Calendar", category: "calendar", domain: "productivity", authType: "oauth", class: GoogleCalendarConnector },
-    { id: "calendly", name: "Calendly", category: "scheduling", domain: "productivity", authType: "oauth", class: CalendlyConnector },
-
-    // ---- AI ----
-    { id: "openai", name: "OpenAI", category: "llm", domain: "ai", authType: "api_key", class: OpenAIConnector },
-    { id: "anthropic", name: "Anthropic", category: "llm", domain: "ai", authType: "api_key", class: AnthropicConnector },
-
-    // ---- Placeholder connectors (catalog-only until full implementation) ----
-    // CRM
-    { id: "pipedrive", name: "Pipedrive", category: "crm", domain: "crm", authType: "oauth", class: PipedriveConnector },
-    { id: "zoho-crm", name: "Zoho CRM", category: "crm", domain: "crm", authType: "oauth", class: ZohoCRMConnector },
-    // Accounting
-    { id: "xero", name: "Xero", category: "accounting", domain: "finance", authType: "oauth", class: XeroConnector },
-    { id: "freshbooks", name: "Freshbooks", category: "accounting", domain: "finance", authType: "oauth", class: FreshbooksConnector },
-    // Project Management / Engineering
-    { id: "monday", name: "Monday.com", category: "project_management", domain: "engineering", authType: "oauth", class: MondayConnector },
-    { id: "trello", name: "Trello", category: "project_management", domain: "engineering", authType: "oauth", class: TrelloConnector },
-    { id: "clickup", name: "ClickUp", category: "project_management", domain: "engineering", authType: "oauth", class: ClickUpConnector },
-    { id: "gitlab", name: "GitLab", category: "source_control", domain: "engineering", authType: "oauth", class: GitLabConnector },
-    // Support / ITSM
-    { id: "servicenow", name: "ServiceNow", category: "itsm", domain: "support", authType: "oauth", class: ServiceNowConnector },
-    { id: "help-scout", name: "Help Scout", category: "support", domain: "support", authType: "oauth", class: HelpScoutConnector },
-    // Communication
-    { id: "twilio", name: "Twilio", category: "communication", domain: "communication", authType: "api_key", class: TwilioConnector },
-    { id: "zoom", name: "Zoom", category: "communication", domain: "communication", authType: "oauth", class: ZoomConnector },
-    { id: "microsoft-teams", name: "Microsoft Teams", category: "communication", domain: "communication", authType: "oauth", class: MicrosoftTeamsConnector },
-    // Productivity / Storage
-    { id: "airtable", name: "Airtable", category: "productivity", domain: "productivity", authType: "oauth", class: AirtableConnector },
-    { id: "dropbox", name: "Dropbox", category: "storage", domain: "productivity", authType: "oauth", class: DropboxConnector },
-    { id: "onedrive", name: "Microsoft OneDrive", category: "storage", domain: "productivity", authType: "oauth", class: OneDriveConnector },
-    // Marketing
-    { id: "sendgrid", name: "SendGrid", category: "marketing", domain: "marketing", authType: "api_key", class: SendGridConnector },
-    { id: "activecampaign", name: "ActiveCampaign", category: "marketing", domain: "marketing", authType: "api_key", class: ActiveCampaignConnector },
-    // E‑commerce
-    { id: "woocommerce", name: "WooCommerce", category: "ecommerce", domain: "commerce", authType: "api_key", class: WooCommerceConnector },
-    { id: "bigcommerce", name: "BigCommerce", category: "ecommerce", domain: "commerce", authType: "oauth", class: BigCommerceConnector },
-    // HR
-    { id: "bamboohr", name: "BambooHR", category: "hr", domain: "hr", authType: "api_key", class: BambooHRConnector },
+  // AI (2)
+  { id: "openai", name: "OpenAI", category: "llm", domain: "ai", authType: "api_key", class: OpenAIConnector, departments: ["Product", "Engineering"], industries: ["SaaS / Technology", "Media"] },
+  { id: "cohere", name: "Cohere", category: "llm", domain: "ai", authType: "api_key", class: CohereConnector, departments: ["Product", "Engineering"], industries: ["SaaS / Technology"] },
 ];
 
 /** Serializable catalog for API responses (no class reference). */
 export function getSerializableCatalog(): Array<{ id: string; name: string; domain: string; category: string; authType: string; departments?: string[]; industries?: string[] }> {
-    return CONNECTOR_CATALOG.map((c) => ({
-        id: c.id,
-        name: c.name,
-        domain: c.domain,
-        category: c.category,
-        authType: c.authType,
-        ...(c.departments?.length ? { departments: c.departments } : {}),
-        ...(c.industries?.length ? { industries: c.industries } : {}),
-    }));
+  return CONNECTOR_CATALOG.map((c) => ({
+    id: c.id,
+    name: c.name,
+    domain: c.domain,
+    category: c.category,
+    authType: c.authType,
+    ...(c.departments?.length ? { departments: c.departments } : {}),
+    ...(c.industries?.length ? { industries: c.industries } : {}),
+  }));
 }

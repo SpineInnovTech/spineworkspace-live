@@ -1,25 +1,16 @@
 import { DomainMasterConnector } from "../domain-master-connector";
-import { DomainId, ProviderDefinition } from "../types";
+import { DomainId } from "../types";
+import { getProvidersForDomain } from "../catalog-bridge";
 import { ShopifyConnector } from "../../ecommerce/shopify";
 
 /**
- * Commerce Domain Master — manages Shopify (and future e-commerce providers).
+ * Commerce Domain Master — catalog-driven (Shopify, WooCommerce, BigCommerce).
  */
 export class CommerceMasterConnector extends DomainMasterConnector {
     readonly domain: DomainId = "commerce";
     readonly domainName = "E-Commerce";
 
-    readonly supportedProviders: ProviderDefinition[] = [
-        {
-            id: "shopify",
-            name: "Shopify",
-            category: "ecommerce",
-            connectorClass: ShopifyConnector,
-            authType: "token",
-            requiredFields: ["shopName", "accessToken"],
-            description: "Shopify — orders, products, customers, inventory",
-        },
-    ];
+    readonly supportedProviders = getProvidersForDomain("commerce");
 
     // ----- Unified commerce operations -----
 

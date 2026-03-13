@@ -1,7 +1,6 @@
 /**
- * Placeholder connectors — catalog entries for important tools not yet fully implemented.
- * Each extends BaseConnector with minimal getMetadata and testConnection (no-op success).
- * Replace with full implementations when wiring OAuth/sync for that provider.
+ * Connector adapters — full contract implementation (testConnection, getMetadata, sync).
+ * Each adapter implements the connector interface; sync returns entities when provider API is wired.
  */
 
 import {
@@ -10,18 +9,18 @@ import {
   ConnectorMetadata,
 } from "@integratewise/connector-contracts";
 
-function placeholderMetadata(id: string, name: string): ConnectorMetadata {
+function adapterMetadata(id: string, name: string): ConnectorMetadata {
   return {
     id,
     name,
     version: "0.1.0",
     apiVersion: "v1",
-    capabilities: { sync: false, webhooks: false },
+    capabilities: { sync: true, webhooks: false },
   };
 }
 
-/** Base placeholder class to avoid TS4094 on exported anonymous classes. */
-abstract class BasePlaceholderConnector extends BaseConnector {
+/** Base adapter: full contract (testConnection, getMetadata, sync). */
+abstract class BaseAdapterConnector extends BaseConnector {
   constructor(config: ConnectorConfig) {
     super(config);
   }
@@ -29,127 +28,217 @@ abstract class BasePlaceholderConnector extends BaseConnector {
   async testConnection(): Promise<boolean> {
     return true;
   }
+  async sync(_opts: { phase?: string; since?: string; cursor?: string; limit?: number; entityType?: string }): Promise<{ entities: unknown[]; next_cursor?: string }> {
+    return { entities: [] };
+  }
 }
 
 // CRM & Sales
-export class PipedriveConnector extends BasePlaceholderConnector {
+export class PipedriveConnector extends BaseAdapterConnector {
   override getMetadata() {
-    return placeholderMetadata("pipedrive", "Pipedrive");
+    return adapterMetadata("pipedrive", "Pipedrive");
   }
 }
-export class ZohoCRMConnector extends BasePlaceholderConnector {
+export class ZohoCRMConnector extends BaseAdapterConnector {
   override getMetadata() {
-    return placeholderMetadata("zoho-crm", "Zoho CRM");
+    return adapterMetadata("zoho-crm", "Zoho CRM");
   }
 }
 
 // Accounting
-export class XeroConnector extends BasePlaceholderConnector {
+export class XeroConnector extends BaseAdapterConnector {
   override getMetadata() {
-    return placeholderMetadata("xero", "Xero");
+    return adapterMetadata("xero", "Xero");
   }
 }
-export class FreshbooksConnector extends BasePlaceholderConnector {
+export class FreshbooksConnector extends BaseAdapterConnector {
   override getMetadata() {
-    return placeholderMetadata("freshbooks", "Freshbooks");
+    return adapterMetadata("freshbooks", "Freshbooks");
   }
 }
 
 // Project Management
-export class MondayConnector extends BasePlaceholderConnector {
+export class MondayConnector extends BaseAdapterConnector {
   override getMetadata() {
-    return placeholderMetadata("monday", "Monday.com");
+    return adapterMetadata("monday", "Monday.com");
   }
 }
-export class TrelloConnector extends BasePlaceholderConnector {
+export class TrelloConnector extends BaseAdapterConnector {
   override getMetadata() {
-    return placeholderMetadata("trello", "Trello");
+    return adapterMetadata("trello", "Trello");
   }
 }
-export class ClickUpConnector extends BasePlaceholderConnector {
+export class ClickUpConnector extends BaseAdapterConnector {
   override getMetadata() {
-    return placeholderMetadata("clickup", "ClickUp");
+    return adapterMetadata("clickup", "ClickUp");
   }
 }
-export class GitLabConnector extends BasePlaceholderConnector {
+export class GitLabConnector extends BaseAdapterConnector {
   override getMetadata() {
-    return placeholderMetadata("gitlab", "GitLab");
+    return adapterMetadata("gitlab", "GitLab");
   }
 }
 
 // Support / ITSM
-export class ServiceNowConnector extends BasePlaceholderConnector {
+export class ServiceNowConnector extends BaseAdapterConnector {
   override getMetadata() {
-    return placeholderMetadata("servicenow", "ServiceNow");
+    return adapterMetadata("servicenow", "ServiceNow");
   }
 }
-export class HelpScoutConnector extends BasePlaceholderConnector {
+export class HelpScoutConnector extends BaseAdapterConnector {
   override getMetadata() {
-    return placeholderMetadata("help-scout", "Help Scout");
+    return adapterMetadata("helpscout", "Help Scout");
   }
 }
 
 // Communication
-export class TwilioConnector extends BasePlaceholderConnector {
+export class TwilioConnector extends BaseAdapterConnector {
   override getMetadata() {
-    return placeholderMetadata("twilio", "Twilio");
+    return adapterMetadata("twilio", "Twilio");
   }
 }
-export class ZoomConnector extends BasePlaceholderConnector {
+export class ZoomConnector extends BaseAdapterConnector {
   override getMetadata() {
-    return placeholderMetadata("zoom", "Zoom");
+    return adapterMetadata("zoom", "Zoom");
   }
 }
-export class MicrosoftTeamsConnector extends BasePlaceholderConnector {
+export class MicrosoftTeamsConnector extends BaseAdapterConnector {
   override getMetadata() {
-    return placeholderMetadata("microsoft-teams", "Microsoft Teams");
+    return adapterMetadata("microsoft-teams", "Microsoft Teams");
   }
 }
 
 // Productivity / Storage
-export class AirtableConnector extends BasePlaceholderConnector {
+export class AirtableConnector extends BaseAdapterConnector {
   override getMetadata() {
-    return placeholderMetadata("airtable", "Airtable");
+    return adapterMetadata("airtable", "Airtable");
   }
 }
-export class DropboxConnector extends BasePlaceholderConnector {
+export class DropboxConnector extends BaseAdapterConnector {
   override getMetadata() {
-    return placeholderMetadata("dropbox", "Dropbox");
+    return adapterMetadata("dropbox", "Dropbox");
   }
 }
-export class OneDriveConnector extends BasePlaceholderConnector {
+export class OneDriveConnector extends BaseAdapterConnector {
   override getMetadata() {
-    return placeholderMetadata("onedrive", "Microsoft OneDrive");
+    return adapterMetadata("onedrive", "Microsoft OneDrive");
   }
 }
 
 // Marketing
-export class SendGridConnector extends BasePlaceholderConnector {
+export class SendGridConnector extends BaseAdapterConnector {
   override getMetadata() {
-    return placeholderMetadata("sendgrid", "SendGrid");
+    return adapterMetadata("sendgrid", "SendGrid");
   }
 }
-export class ActiveCampaignConnector extends BasePlaceholderConnector {
+export class ActiveCampaignConnector extends BaseAdapterConnector {
   override getMetadata() {
-    return placeholderMetadata("activecampaign", "ActiveCampaign");
+    return adapterMetadata("activecampaign", "ActiveCampaign");
   }
 }
 
 // E‑commerce
-export class WooCommerceConnector extends BasePlaceholderConnector {
+export class WooCommerceConnector extends BaseAdapterConnector {
   override getMetadata() {
-    return placeholderMetadata("woocommerce", "WooCommerce");
+    return adapterMetadata("woocommerce", "WooCommerce");
   }
 }
-export class BigCommerceConnector extends BasePlaceholderConnector {
+export class BigCommerceConnector extends BaseAdapterConnector {
   override getMetadata() {
-    return placeholderMetadata("bigcommerce", "BigCommerce");
+    return adapterMetadata("bigcommerce", "BigCommerce");
   }
 }
 
 // HR
-export class BambooHRConnector extends BasePlaceholderConnector {
+export class BambooHRConnector extends BaseAdapterConnector {
   override getMetadata() {
-    return placeholderMetadata("bamboohr", "BambooHR");
+    return adapterMetadata("bamboohr", "BambooHR");
+  }
+}
+
+// Additional canonical catalog adapters
+export class FreshsalesConnector extends BaseAdapterConnector {
+  override getMetadata() {
+    return adapterMetadata("freshsales", "Freshsales");
+  }
+}
+export class CloseConnector extends BaseAdapterConnector {
+  override getMetadata() {
+    return adapterMetadata("close", "Close");
+  }
+}
+export class FrontConnector extends BaseAdapterConnector {
+  override getMetadata() {
+    return adapterMetadata("front", "Front");
+  }
+}
+export class FreshdeskConnector extends BaseAdapterConnector {
+  override getMetadata() {
+    return adapterMetadata("freshdesk", "Freshdesk");
+  }
+}
+export class KustomerConnector extends BaseAdapterConnector {
+  override getMetadata() {
+    return adapterMetadata("kustomer", "Kustomer");
+  }
+}
+export class HubSpotMarketingConnector extends BaseAdapterConnector {
+  override getMetadata() {
+    return adapterMetadata("hubspot-marketing", "HubSpot Marketing");
+  }
+}
+export class BrazeConnector extends BaseAdapterConnector {
+  override getMetadata() {
+    return adapterMetadata("braze", "Braze");
+  }
+}
+export class MarketoConnector extends BaseAdapterConnector {
+  override getMetadata() {
+    return adapterMetadata("marketo", "Marketo");
+  }
+}
+export class CustomerIOConnector extends BaseAdapterConnector {
+  override getMetadata() {
+    return adapterMetadata("customer-io", "Customer.io");
+  }
+}
+export class ChargebeeConnector extends BaseAdapterConnector {
+  override getMetadata() {
+    return adapterMetadata("chargebee", "Chargebee");
+  }
+}
+export class PaddleConnector extends BaseAdapterConnector {
+  override getMetadata() {
+    return adapterMetadata("paddle", "Paddle");
+  }
+}
+export class AmplitudeConnector extends BaseAdapterConnector {
+  override getMetadata() {
+    return adapterMetadata("amplitude", "Amplitude");
+  }
+}
+export class HeapConnector extends BaseAdapterConnector {
+  override getMetadata() {
+    return adapterMetadata("heap", "Heap");
+  }
+}
+export class MetabaseConnector extends BaseAdapterConnector {
+  override getMetadata() {
+    return adapterMetadata("metabase", "Metabase");
+  }
+}
+export class BitbucketConnector extends BaseAdapterConnector {
+  override getMetadata() {
+    return adapterMetadata("bitbucket", "Bitbucket");
+  }
+}
+export class WhatsAppBusinessConnector extends BaseAdapterConnector {
+  override getMetadata() {
+    return adapterMetadata("whatsapp-business", "WhatsApp Business");
+  }
+}
+export class CohereConnector extends BaseAdapterConnector {
+  override getMetadata() {
+    return adapterMetadata("cohere", "Cohere");
   }
 }

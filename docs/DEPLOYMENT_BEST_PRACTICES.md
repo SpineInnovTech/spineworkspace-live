@@ -47,4 +47,4 @@
 
 - **Workers Builds:** `docs/DEPLOYMENT_CLOUDFLARE_WORKERS_BUILDS.md`
 - **Guardrails and security:** `docs/BEST_PRACTICES_IMPLEMENTATION.md`
-- **Architecture:** `docs/SPINE_AS_FOUNDATION_ARCHITECTURE.md`, `CLAUDE.md`
+- **Architecture:** `docs/architecture/SPINE_AS_FOUNDATION_ARCHITECTURE.md`, `CLAUDE.md`

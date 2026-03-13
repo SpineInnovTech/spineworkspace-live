@@ -123,6 +123,6 @@ Both are in sync with the Spine model: Library = meta grounding; Python runs in 
 
 - **Canonical flow (inputs + Python + cognitive loop):** [SPINE_END_TO_END_FLOW_DIAGRAM.md](SPINE_END_TO_END_FLOW_DIAGRAM.md)
 - **No-Hallucination Library:** `public/NO_HALLUCINATION_LIBRARY.md`
-- **Spine architecture:** `docs/SPINE_AS_FOUNDATION_ARCHITECTURE.md`
+- **Spine architecture:** `docs/architecture/SPINE_AS_FOUNDATION_ARCHITECTURE.md`
 - **MCP wiring:** `apps/dev-portal/MCP_WIRING.md`
 - **Python API:** `apps/dev-portal/python-intelligence/README.md`
