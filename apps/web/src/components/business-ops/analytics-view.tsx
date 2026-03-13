@@ -82,7 +82,7 @@ export function OpsAnalyticsView() {
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         <KPI title="Total ARR" value="$3.4M" change="+12.4%" positive icon={<DollarSign className="w-4 h-4" />} color="var(--iw-blue)" />
         <KPI title="Avg Health Score" value="75.4" change="+2.8" positive icon={<Activity className="w-4 h-4" />} color="var(--iw-success)" />
-        <KPI title="API Calls (24h)" value="3,842" change="+156" positive icon={<Plug className="w-4 h-4" />} color="var(--iw-purple)" />
+        <KPI title="API Calls (24h)" value="3,842" change="+156" positive icon={<Plug className="w-4 h-4" />} color="var(--iw-primary)" />
         <KPI title="Active Users" value="9/11" change="82%" positive icon={<Users className="w-4 h-4" />} color="var(--iw-warning)" />
       </div>
 
@@ -93,7 +93,7 @@ export function OpsAnalyticsView() {
             <h3>Revenue vs Target ($K)</h3>
             <div className="flex gap-3 text-xs">
               <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-[var(--iw-blue)]" /> Revenue</span>
-              <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-[var(--iw-purple)]" /> Target</span>
+              <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-[var(--iw-primary)]" /> Target</span>
             </div>
           </div>
           <div className="h-[240px]">
@@ -110,7 +110,7 @@ export function OpsAnalyticsView() {
                 <YAxis tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} />
                 <Tooltip contentStyle={{ backgroundColor: "var(--card)", border: "1px solid var(--border)", borderRadius: 8, fontSize: 12 }} />
                 <Area type="monotone" dataKey="revenue" stroke="var(--iw-blue)" fill="url(#revGrad)" strokeWidth={2} />
-                <Area type="monotone" dataKey="target" stroke="var(--iw-purple)" fill="transparent" strokeWidth={2} strokeDasharray="4 4" />
+                <Area type="monotone" dataKey="target" stroke="var(--iw-primary)" fill="transparent" strokeWidth={2} strokeDasharray="4 4" />
               </AreaChart>
             </ResponsiveContainer>
           </div>

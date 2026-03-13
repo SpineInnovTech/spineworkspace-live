@@ -121,7 +121,7 @@ export function UserManagement() {
         <StatCard label="Active" value={stats.active} icon={<CheckCircle className="w-4 h-4" />} color="var(--iw-success)" />
         <StatCard label="Pending Invites" value={stats.invited} icon={<Mail className="w-4 h-4" />} color="var(--iw-blue)" />
         <StatCard label="Suspended" value={stats.suspended} icon={<ShieldAlert className="w-4 h-4" />} color="var(--iw-danger)" />
-        <StatCard label="MFA Enabled" value={`${stats.mfaEnabled}/${stats.total}`} icon={<KeyRound className="w-4 h-4" />} color="var(--iw-purple)" />
+        <StatCard label="MFA Enabled" value={`${stats.mfaEnabled}/${stats.total}`} icon={<KeyRound className="w-4 h-4" />} color="var(--iw-primary)" />
       </div>
 
       {/* Tabs */}

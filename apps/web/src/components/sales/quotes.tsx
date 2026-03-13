@@ -29,7 +29,7 @@ const quotes: Quote[] = [
 const statusCfg: Record<string, { color: string; label: string }> = {
   draft: { color: "var(--muted-foreground)", label: "Draft" },
   sent: { color: "var(--iw-blue)", label: "Sent" },
-  viewed: { color: "var(--iw-purple)", label: "Viewed" },
+  viewed: { color: "var(--iw-primary)", label: "Viewed" },
   accepted: { color: "var(--iw-success)", label: "Accepted" },
   expired: { color: "var(--iw-danger)", label: "Expired" },
   declined: { color: "var(--iw-danger)", label: "Declined" },
@@ -65,7 +65,7 @@ export function QuotesView() {
         <div className="bg-card border border-border rounded-lg p-3"><div className="flex items-center gap-2 mb-1"><DollarSign className="w-4 h-4 text-[var(--iw-blue)]" /><span className="text-[10px] text-muted-foreground">Total Quoted</span></div><div className="text-lg" style={{ fontWeight: 606 }}>${(totalValue / 1000).toFixed(0)}K</div></div>
         <div className="bg-card border border-border rounded-lg p-3"><div className="flex items-center gap-2 mb-1"><CheckCircle className="w-4 h-4 text-[var(--iw-success)]" /><span className="text-[10px] text-muted-foreground">Accepted</span></div><div className="text-lg" style={{ fontWeight: 600 }}>{accepted.length} (${(accepted.reduce((s, q) => s + q.value, 0) / 1000).toFixed(0)}K)</div></div>
         <div className="bg-card border border-border rounded-lg p-3"><div className="flex items-center gap-2 mb-1"><Clock className="w-4 h-4 text-[var(--iw-warning)]" /><span className="text-[10px] text-muted-foreground">Pending</span></div><div className="text-lg" style={{ fontWeight: 600 }}>{pending.length}</div></div>
-        <div className="bg-card border border-border rounded-lg p-3"><div className="flex items-center gap-2 mb-1"><FileSignature className="w-4 h-4 text-[var(--iw-purple)]" /><span className="text-[10px] text-muted-foreground">Win Rate</span></div><div className="text-lg" style={{ fontWeight: 600 }}>{Math.round(accepted.length / quotes.length * 100)}%</div></div>
+        <div className="bg-card border border-border rounded-lg p-3"><div className="flex items-center gap-2 mb-1"><FileSignature className="w-4 h-4 text-[var(--iw-primary)]" /><span className="text-[10px] text-muted-foreground">Win Rate</span></div><div className="text-lg" style={{ fontWeight: 600 }}>{Math.round(accepted.length / quotes.length * 100)}%</div></div>
       </div>
 
       <div className="flex flex-col sm:flex-row gap-3">

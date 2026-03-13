@@ -43,13 +43,12 @@ const config: Config = {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
-        // IntegrateWise brand colors
-        "iw-amber": "#f59e0b",
-        "iw-cyan": "#06b6d4",
-        "iw-green": "#10b981",
-        "iw-purple": "#8b5cf6",
-        "iw-blue": "#3b82f6",
-        "iw-deep": "#0f172a",
+        // IntegrateWise — vector spec only (docs/PRODUCT_BRAND_COLOR_GUIDE.md)
+        "iw-primary": "#4356A9",
+        "iw-pink": "#EB4F72",
+        "iw-blue": "#4356A9",
+        "iw-blue-deep": "#232D42",
+        "iw-quiet": "#636A82",
       },
       borderRadius: {
         lg: "var(--radius)",

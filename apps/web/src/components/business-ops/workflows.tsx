@@ -102,7 +102,7 @@ export function WorkflowsView() {
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <StatBox label="Active Workflows" value={stats.active} icon={<Play className="w-4 h-4" />} color="var(--iw-success)" />
         <StatBox label="Runs (24h)" value={stats.totalRuns} icon={<Zap className="w-4 h-4" />} color="var(--iw-blue)" />
-        <StatBox label="Avg Success Rate" value={`${stats.avgSuccess}%`} icon={<CheckCircle className="w-4 h-4" />} color="var(--iw-purple)" />
+        <StatBox label="Avg Success Rate" value={`${stats.avgSuccess}%`} icon={<CheckCircle className="w-4 h-4" />} color="var(--iw-primary)" />
         <StatBox label="Errors" value={stats.errors} icon={<AlertTriangle className="w-4 h-4" />} color="var(--iw-danger)" />
       </div>
 
@@ -149,7 +149,7 @@ export function WorkflowsView() {
                     <div className="text-sm flex items-center gap-2" style={{ fontWeight: 600 }}>
                       {wf.name}
                       {wf.hasAI && (
-                        <span className="text-[9px] px-1.5 py-0.5 rounded bg-[var(--iw-purple)]/10 text-[var(--iw-purple)]" style={{ fontWeight: 500 }}>
+                        <span className="text-[9px] px-1.5 py-0.5 rounded bg-[var(--iw-primary)]/10 text-[var(--iw-primary)]" style={{ fontWeight: 500 }}>
                           AI
                         </span>
                       )}

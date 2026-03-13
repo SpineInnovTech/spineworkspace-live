@@ -12,7 +12,7 @@ See `CLAUDE.md` for architecture overview, codebase structure, and quick start c
 
 **Best practices:** `docs/DEPLOYMENT_BEST_PRACTICES.md` for deployment; `docs/BEST_PRACTICES_IMPLEMENTATION.md` for guardrails, integration, security, observability, queues, DLQ, logging; `docs/EVENT_DRIVEN_QUEUE_CHECKLIST.md` for the full event-driven/queue checklist and IntegrateWise implementation map. Supabase Postgres best practices (Cursor skill) for SQL/migrations in `sql-migrations/**` and `packages/supabase/**`.
 
-**Cursor rules (when relevant):** `.cursor/rules/event-queue-dlq.mdc` when editing pipeline, connector-sync, normalizer, or queue consumers; `.cursor/rules/ai-context-no-hallucination.mdc` when editing public grounding files (llm.txt, context.json, .well-known), ops portal (apps/dev-portal) AI context, or MCP/Python integration. **No-Hallucination Library:** `public/NO_HALLUCINATION_LIBRARY.md`; **AI context + MCP + Python with Spine:** `docs/INTEGRATING_AI_CONTEXT_AND_PYTHON_WITH_SPINE.md`.
+**Cursor rules (when relevant):** `.cursor/rules/event-queue-dlq.mdc` when editing pipeline, connector-sync, normalizer, or queue consumers; `.cursor/rules/ai-context-no-hallucination.mdc` when editing public grounding files (llm.txt, context.json, .well-known), ops portal (apps/dev-portal) AI context, or MCP/Python integration. **No-Hallucination Library:** `public/NO_HALLUCINATION_LIBRARY.md`; **AI context + MCP + Python with Spine:** `docs/INTEGRATING_AI_CONTEXT_AND_PYTHON_WITH_SPINE.md`. **Brand:** Use only the Product Brand Color Guide and official logos — `docs/PRODUCT_BRAND_COLOR_GUIDE.md`; no other colors or logo marks.
 
 ## Engineering copilot (view model & next phase)
 

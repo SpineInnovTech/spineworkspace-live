@@ -23,7 +23,7 @@ const typeIcons: Record<string, { icon: React.ReactNode; color: string }> = {
 };
 
 const spaceColors: Record<string, string> = {
-  personal: "var(--iw-purple)",
+  personal: "var(--iw-primary)",
   team: "var(--iw-blue)",
   account: "var(--iw-success)",
   project: "var(--iw-warning)",

@@ -63,7 +63,7 @@ export function PersonalDashboard() {
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <QuickStat icon={<CheckSquare className="w-4 h-4" />} label="Tasks Done" value={`${completedToday}/${totalToday}`} color="var(--iw-success)" />
         <QuickStat icon={<Calendar className="w-4 h-4" />} label="Meetings" value={`${schedule.filter(s => s.type === "meeting").length}`} color="var(--iw-blue)" />
-        <QuickStat icon={<Target className="w-4 h-4" />} label="Goals Progress" value="68%" color="var(--iw-purple)" />
+        <QuickStat icon={<Target className="w-4 h-4" />} label="Goals Progress" value="68%" color="var(--iw-primary)" />
         <QuickStat icon={<Activity className="w-4 h-4" />} label="Focus Hours" value="3.5h" color="var(--iw-warning)" />
       </div>
 
@@ -97,7 +97,7 @@ export function PersonalDashboard() {
           </div>
           <div className="space-y-1">
             {schedule.map((ev, i) => {
-              const typeColors: Record<string, string> = { meeting: "var(--iw-blue)", work: "var(--iw-purple)", focus: "var(--iw-success)" };
+              const typeColors: Record<string, string> = { meeting: "var(--iw-blue)", work: "var(--iw-primary)", focus: "var(--iw-success)" };
               return (
                 <div key={i} className="flex items-center gap-3 p-2 rounded-md hover:bg-secondary/50 transition-colors">
                   <span className="text-xs text-muted-foreground w-10 font-mono">{ev.time}</span>

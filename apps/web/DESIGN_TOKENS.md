@@ -13,15 +13,19 @@ Design tokens live in **`src/index.css`**: Tailwind v4 `@layer theme` (generated
 | `--destructive` | Errors and destructive actions |
 | `--sidebar-*` | Sidebar theme (sidebar, sidebar-foreground, sidebar-primary, etc.) |
 
-## IntegrateWise brand tokens
+## IntegrateWise brand tokens (Product Brand Color Guide only)
 
-Defined in `:root` and `.dark` in `src/index.css`:
+**Single source of truth:** `docs/PRODUCT_BRAND_COLOR_GUIDE.md`. Only these colors and the official logos; no other palettes.
 
-- **Primary:** `--iw-blue` (primary green/teal), `--iw-blue-deep`, `--iw-blue-dark`, `--iw-blue-50`, `--iw-blue-100`, etc.
-- **Semantic:** `--iw-success`, `--iw-warning`, `--iw-danger`, `--iw-purple`, `--iw-pink`, `--iw-teal`
+Defined in `:root` and `.dark` in `src/styles/globals.css`:
+
+- **Primary:** `--iw-primary`, `--iw-blue`, `--iw-blue-deep`, `--iw-blue-dark`, `--iw-blue-50`, `--iw-blue-100`, etc.
+- **Accent:** `--iw-pink`, `--iw-pink-dark`, `--iw-pink-light`
+- **Quiet:** `--iw-quiet`, `--iw-quiet-bg`, `--iw-quiet-border`
+- **Semantic:** `--iw-success`, `--iw-warning`, `--iw-danger` (all from guide: primary blue, destructive red)
 - **UI:** `--iw-overlay-bg`, `--iw-overlay-surface`, `--iw-spine`, `--iw-hub`, `--iw-agent`
 
-Tailwind classes like `bg-iw-primary`, `text-iw-primary`, `hover:bg-iw-primary-dark` are configured via the Tailwind theme (see build pipeline) and map to these or to `--primary` where applicable.
+Tailwind classes like `bg-iw-primary`, `text-iw-primary` map to these. Do not introduce `--iw-teal`, `--iw-purple`, or other non-guide tokens.
 
 ## Spacing and typography
 

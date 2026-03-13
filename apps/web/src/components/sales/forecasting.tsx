@@ -52,7 +52,7 @@ export function ForecastingView() {
         <div className="bg-card border border-border rounded-lg p-3"><div className="text-[10px] text-muted-foreground mb-1">Q1 Quota</div><div className="text-lg" style={{ fontWeight: 600 }}>${totalQuota}K</div></div>
         <div className="bg-card border border-border rounded-lg p-3"><div className="text-[10px] text-muted-foreground mb-1">Closed Won</div><div className="text-lg" style={{ fontWeight: 600, color: "var(--iw-success)" }}>${totalClosed}K</div></div>
         <div className="bg-card border border-border rounded-lg p-3"><div className="text-[10px] text-muted-foreground mb-1">Commit</div><div className="text-lg" style={{ fontWeight: 600, color: "var(--iw-blue)" }}>${totalCommit}K</div></div>
-        <div className="bg-card border border-border rounded-lg p-3"><div className="text-[10px] text-muted-foreground mb-1">Best Case</div><div className="text-lg" style={{ fontWeight: 600, color: "var(--iw-purple)" }}>${totalBestCase}K</div></div>
+        <div className="bg-card border border-border rounded-lg p-3"><div className="text-[10px] text-muted-foreground mb-1">Best Case</div><div className="text-lg" style={{ fontWeight: 600, color: "var(--iw-primary)" }}>${totalBestCase}K</div></div>
         <div className="bg-card border border-border rounded-lg p-3"><div className="text-[10px] text-muted-foreground mb-1">Gap to Quota</div><div className="text-lg" style={{ fontWeight: 600, color: gapToQuota > 0 ? "var(--iw-danger)" : "var(--iw-success)" }}>{gapToQuota > 0 ? `$${gapToQuota}K` : "On Track"}</div></div>
       </div>
 
@@ -65,12 +65,12 @@ export function ForecastingView() {
         <div className="w-full h-4 bg-secondary rounded-full overflow-hidden flex">
           <div className="h-full bg-[var(--iw-success)]" style={{ width: `${(totalClosed / totalQuota) * 100}%` }} title={`Closed: $${totalClosed}K`} />
           <div className="h-full bg-[var(--iw-blue)]" style={{ width: `${(totalCommit / totalQuota) * 100}%` }} title={`Commit: $${totalCommit}K`} />
-          <div className="h-full bg-[var(--iw-purple)]/50" style={{ width: `${(totalBestCase / totalQuota) * 100}%` }} title={`Best Case: $${totalBestCase}K`} />
+          <div className="h-full bg-[var(--iw-primary)]/50" style={{ width: `${(totalBestCase / totalQuota) * 100}%` }} title={`Best Case: $${totalBestCase}K`} />
         </div>
         <div className="flex gap-4 mt-2 text-[10px] text-muted-foreground">
           <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-[var(--iw-success)]" /> Closed</span>
           <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-[var(--iw-blue)]" /> Commit</span>
-          <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-[var(--iw-purple)]/50" /> Best Case</span>
+          <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-[var(--iw-primary)]/50" /> Best Case</span>
           <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-secondary" /> Gap</span>
         </div>
       </div>

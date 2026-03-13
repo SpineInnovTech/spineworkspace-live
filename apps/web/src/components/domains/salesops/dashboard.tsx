@@ -56,7 +56,7 @@ export function SalesOpsDashboard() {
         <QuickStat label="Open Deals" value={deals.filter((d: any) => !["closed-won", "closed-lost"].includes(d.stage)).length.toString()} icon={<DollarSign className="w-4 h-4" />} color="var(--iw-sales)" />
         <QuickStat label="Closing Soon" value={closingThisWeek.length.toString()} icon={<Clock className="w-4 h-4" />} color="var(--iw-warning)" />
         <QuickStat label="Contacts" value={contacts.length.toString()} icon={<Users className="w-4 h-4" />} color="var(--iw-blue)" />
-        <QuickStat label="Win Rate" value={`${summary.winRate || 0}%`} icon={<TrendingUp className="w-4 h-4" />} color="var(--iw-purple)" />
+        <QuickStat label="Win Rate" value={`${summary.winRate || 0}%`} icon={<TrendingUp className="w-4 h-4" />} color="var(--iw-primary)" />
       </div>
 
       {/* Pipeline Kanban */}
@@ -110,7 +110,7 @@ export function SalesOpsDashboard() {
             <div className="flex gap-2 text-[10px]">
               <span className="flex items-center gap-1"><Phone className="w-3 h-3 text-[var(--iw-sales)]" /> Calls</span>
               <span className="flex items-center gap-1"><Mail className="w-3 h-3 text-[var(--iw-blue)]" /> Emails</span>
-              <span className="flex items-center gap-1"><Calendar className="w-3 h-3 text-[var(--iw-purple)]" /> Meetings</span>
+              <span className="flex items-center gap-1"><Calendar className="w-3 h-3 text-[var(--iw-primary)]" /> Meetings</span>
             </div>
           </div>
           <div className="h-[180px]">
@@ -122,7 +122,7 @@ export function SalesOpsDashboard() {
                 <Tooltip contentStyle={{ backgroundColor: "var(--card)", border: "1px solid var(--border)", borderRadius: 8, fontSize: 12 }} />
                 <Bar dataKey="calls" fill="var(--iw-sales)" radius={[3, 3, 0, 0]} barSize={10} />
                 <Bar dataKey="emails" fill="var(--iw-blue)" radius={[3, 3, 0, 0]} barSize={10} />
-                <Bar dataKey="meetings" fill="var(--iw-purple)" radius={[3, 3, 0, 0]} barSize={10} />
+                <Bar dataKey="meetings" fill="var(--iw-primary)" radius={[3, 3, 0, 0]} barSize={10} />
               </BarChart>
             </ResponsiveContainer>
           </div>

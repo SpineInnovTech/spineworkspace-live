@@ -105,7 +105,7 @@ export const dealStageConfig: Record<string, { label: string; color: string; ord
 export const activityTypeConfig: Record<string, { label: string; color: string; icon: string }> = {
   email:   { label: "Email",   color: "var(--iw-blue)",    icon: "📧" },
   call:    { label: "Call",    color: "var(--iw-success)",  icon: "📞" },
-  meeting: { label: "Meeting", color: "var(--iw-purple)",   icon: "📅" },
+  meeting: { label: "Meeting", color: "var(--iw-primary)",   icon: "📅" },
   note:    { label: "Note",    color: "var(--iw-warning)",  icon: "📝" },
   task:    { label: "Task",    color: "var(--muted-foreground)", icon: "✅" },
   event:   { label: "Event",   color: "var(--iw-pink)",     icon: "🎯" },

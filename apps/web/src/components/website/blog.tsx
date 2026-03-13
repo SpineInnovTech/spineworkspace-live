@@ -28,7 +28,7 @@ const posts: BlogPost[] = [
 
 const categoryColors: Record<string, string> = {
   Strategy: "var(--iw-blue)",
-  Automation: "var(--iw-purple)",
+  Automation: "var(--iw-primary)",
   "CS Intelligence": "var(--iw-success)",
   Compliance: "var(--iw-warning)",
   "AI/ML": "var(--iw-pink)",

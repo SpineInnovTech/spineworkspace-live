@@ -32,7 +32,7 @@ const contacts: Contact[] = [
 const tierColors: Record<string, { color: string; label: string }> = {
   champion: { color: "var(--iw-success)", label: "Champion" },
   "decision-maker": { color: "var(--iw-blue)", label: "Decision Maker" },
-  influencer: { color: "var(--iw-purple)", label: "Influencer" },
+  influencer: { color: "var(--iw-primary)", label: "Influencer" },
   user: { color: "var(--muted-foreground)", label: "User" },
 };
 

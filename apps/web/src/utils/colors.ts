@@ -1,40 +1,29 @@
 /**
- * IntegrateWise Design Tokens — aligned with globals.css
- * Single source for JS/TS: use CSS variables in components when possible.
- * WCAG 2.1 AA. See docs/design/DESIGN_TOKENS.md (or UNIFIED_DESIGN_SYSTEM.md).
- *
- * Brand Blue:  #3F5185  — logo connectors, primary buttons, links
- * Brand Navy:  #1E2A4A  — logo spine, headings, dark surfaces
- * Brand Pink:  #F54476  — logo dot, accent CTAs, highlights
+ * IntegrateWise Design Tokens — Product Brand Color Guide only
+ * Aligned with globals.css. See docs/PRODUCT_BRAND_COLOR_GUIDE.md
+ * Only primary, secondary, destructive, quiet, and official logo colors.
  */
 
 // ============================================================================
-// PRIMARY — Brand Blue (actions, CTAs, links)
+// PRIMARY — Brand Blue (logo, actions, CTAs, links)
 // ============================================================================
 
 export const COLORS = {
-  primary: "#3F5185",
-  primaryLight: "#5A6FA0",
-  primaryDark: "#2E3D66",
+  primary: "#4356A9",
+  primaryLight: "#55608C",
+  primaryDark: "#232D42",
 
-  // Teal — accent, secondary actions (retained for semantic use)
-  teal: "#14B8A6",
-  tealLight: "#2DD4BF",
-  tealDark: "#0D9488",
+  brand: "#4356A9",
+  brandLight: "#55608C",
+  brandDark: "#232D42",
 
-  // Brand (alias)
-  brand: "#3F5185",
-  brandLight: "#5A6FA0",
-  brandDark: "#2E3D66",
+  accent: "#EB4F72",
+  accentLight: "#F5DFEC",
+  accentDark: "#D9637F",
 
-  accent: "#F54476",
-  accentLight: "#FF6B94",
-  accentDark: "#D93060",
-
-  // Navy — deep headings, dark surfaces
-  navy: "#1E2A4A",
-  navyLight: "#2E3D66",
-  navyDark: "#141D35",
+  navy: "#232D42",
+  navyLight: "#333944",
+  navyDark: "#1D1E21",
 
   darkBase: "#141D35",
   darkSecondary: "#1E2A4A",
@@ -52,14 +41,19 @@ export const COLORS = {
   neutral900: "#0F172A",
   neutral950: "#020617",
 
-  success: "#059669",
-  warning: "#D97706",
-  danger: "#F54476",
-  info: "#3F5185",
+  quiet: "#636A82",
+  quietBg: "#F2F3F4",
+  quietBorder: "#E5E8F4",
 
-  pink: "#F54476",
-  purple: "#7C3AED",
-  orange: "#D97706",
+  destructive: "#DC2626",
+  destructiveMuted: "#B91C1C",
+  success: "#4356A9",
+  warning: "#B91C1C",
+  danger: "#DC2626",
+  info: "#4356A9",
+
+  pink: "#EB4F72",
+  background: "#EDEEF0",
 
   white: "#FFFFFF",
   black: "#000000",
@@ -99,7 +93,7 @@ export const UI_COLORS = {
   borderLight: COLORS.neutral200,
   borderDark: COLORS.neutral400,
 
-  bgPage: "#E8EBF0",
+  bgPage: "#EDEEF0",
   bgWhite: COLORS.white,
   bgCard: COLORS.white,
   bgDark: COLORS.darkBase,
@@ -116,23 +110,20 @@ export const UI_COLORS = {
 // ============================================================================
 
 export const TW_COLORS = {
-  primary: "[#3F5185]",
-  primaryStrong: "[#2E3D66]",
-  primaryDark: "[#1E2A4A]",
-  teal: "[#14B8A6]",
-  tealDark: "[#0D9488]",
-  accent: "[#F54476]",
-  accentLight: "[#FF6B94]",
-  accentDark: "[#D93060]",
-  darkBase: "[#141D35]",
-  darkSecondary: "[#1E2A4A]",
-  darkTertiary: "[#2E3D66]",
-  success: "[#059669]",
-  warning: "[#D97706]",
-  danger: "[#F54476]",
-  pink: "[#F54476]",
-  purple: "[#7C3AED]",
-  orange: "[#D97706]",
+  primary: "[#4356A9]",
+  primaryStrong: "[#232D42]",
+  primaryDark: "[#1D1E21]",
+  accent: "[#EB4F72]",
+  accentLight: "[#F5DFEC]",
+  accentDark: "[#D9637F]",
+  darkBase: "[#1D1E21]",
+  darkSecondary: "[#232D42]",
+  darkTertiary: "[#333944]",
+  quiet: "[#636A82]",
+  success: "[#4356A9]",
+  warning: "[#B91C1C]",
+  danger: "[#DC2626]",
+  pink: "[#EB4F72]",
 } as const;
 
 // ============================================================================

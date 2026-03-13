@@ -57,7 +57,7 @@ export function PipelineView() {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <MetricCard label="Total Pipeline" value={formatCurrency(totalPipeline, true)} color="var(--iw-blue)" />
         <MetricCard label="Weighted Forecast" value={formatCurrency(weighted, true)} color="var(--iw-success)" />
-        <MetricCard label="Open Deals" value={`${openDeals.length}`} color="var(--iw-purple)" />
+        <MetricCard label="Open Deals" value={`${openDeals.length}`} color="var(--iw-primary)" />
         <MetricCard label="Avg Deal Size" value={formatCurrency(calculateAvgDealSize(deals), true)} color="var(--iw-warning)" />
       </div>
 
@@ -142,7 +142,7 @@ export function ForecastView() {
   const categories = [
     { label: "Closed Won", value: closed, color: "var(--iw-success)" },
     { label: "Commit", value: commit - closed, color: "var(--iw-blue)" },
-    { label: "Best Case", value: best - commit, color: "var(--iw-purple)" },
+    { label: "Best Case", value: best - commit, color: "var(--iw-primary)" },
     { label: "Gap to Quota", value: Math.max(0, quota - best), color: "var(--iw-danger)" },
   ];
 
@@ -154,7 +154,7 @@ export function ForecastView() {
         <MetricCard label="Q1 Quota" value={formatCurrency(quota, true)} color="var(--muted-foreground)" />
         <MetricCard label="Closed Won" value={formatCurrency(closed, true)} color="var(--iw-success)" sub={`${Math.round((closed / quota) * 100)}% attained`} />
         <MetricCard label="Commit Forecast" value={formatCurrency(commit, true)} color="var(--iw-blue)" sub={`${Math.round((commit / quota) * 100)}% of quota`} />
-        <MetricCard label="Best Case" value={formatCurrency(best, true)} color="var(--iw-purple)" sub={`${Math.round((best / quota) * 100)}% coverage`} />
+        <MetricCard label="Best Case" value={formatCurrency(best, true)} color="var(--iw-primary)" sub={`${Math.round((best / quota) * 100)}% coverage`} />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -195,7 +195,7 @@ export function ForecastView() {
                 <XAxis dataKey="month" tick={{ fontSize: 10, fill: "var(--muted-foreground)" }} />
                 <YAxis tick={{ fontSize: 10, fill: "var(--muted-foreground)" }} tickFormatter={v => `$${v / 1000}K`} />
                 <Tooltip contentStyle={{ backgroundColor: "var(--card)", border: "1px solid var(--border)", borderRadius: 8, fontSize: 12 }} />
-                <Area type="monotone" dataKey="forecast" stroke="var(--iw-purple)" fill="var(--iw-purple)" fillOpacity={0.1} strokeWidth={2} strokeDasharray="5 5" />
+                <Area type="monotone" dataKey="forecast" stroke="var(--iw-primary)" fill="var(--iw-primary)" fillOpacity={0.1} strokeWidth={2} strokeDasharray="5 5" />
                 <Area type="monotone" dataKey="actual" stroke="var(--iw-success)" fill="var(--iw-success)" fillOpacity={0.15} strokeWidth={2} />
               </AreaChart>
             </ResponsiveContainer>
@@ -288,7 +288,7 @@ export function AnalyticsView() {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <MetricCard label="Win Rate" value={`${winRate}%`} color="var(--iw-success)" sub="+5% vs last Q" />
         <MetricCard label="Avg Deal Size" value={formatCurrency(avgDeal, true)} color="var(--iw-blue)" />
-        <MetricCard label="Avg Sales Cycle" value="34 days" color="var(--iw-purple)" sub="-3 days vs Q4" />
+        <MetricCard label="Avg Sales Cycle" value="34 days" color="var(--iw-primary)" sub="-3 days vs Q4" />
         <MetricCard label="Pipeline Coverage" value="3.2x" color="var(--iw-warning)" sub="Target: 3x" />
       </div>
 
@@ -387,7 +387,7 @@ export function CohortView() {
       <div className="grid grid-cols-3 gap-4">
         <MetricCard label="Net Revenue Retention" value="108%" color="var(--iw-success)" sub="Above 100% = expansion" />
         <MetricCard label="Gross Retention" value="94%" color="var(--iw-blue)" />
-        <MetricCard label="Logo Retention" value="96%" color="var(--iw-purple)" />
+        <MetricCard label="Logo Retention" value="96%" color="var(--iw-primary)" />
       </div>
     </div>
   );
@@ -444,7 +444,7 @@ export function TeamView() {
               <Tooltip contentStyle={{ backgroundColor: "var(--card)", border: "1px solid var(--border)", borderRadius: 8, fontSize: 12 }} />
               <Bar dataKey="calls" fill="var(--iw-success)" radius={[3, 3, 0, 0]} barSize={10} />
               <Bar dataKey="emails" fill="var(--iw-blue)" radius={[3, 3, 0, 0]} barSize={10} />
-              <Bar dataKey="meetings" fill="var(--iw-purple)" radius={[3, 3, 0, 0]} barSize={10} />
+              <Bar dataKey="meetings" fill="var(--iw-primary)" radius={[3, 3, 0, 0]} barSize={10} />
             </BarChart>
           </ResponsiveContainer>
         </div>

@@ -135,7 +135,7 @@ export function OpsDashboard() {
           positive={summary.teamUtilization <= 85}
           subtitle={`${teamCapacity.length} active members`}
           icon={<Users className="w-4 h-4" />}
-          color="var(--iw-purple)"
+          color="var(--iw-primary)"
         />
       </div>
 
@@ -154,7 +154,7 @@ export function OpsDashboard() {
                 ARR ($M)
               </span>
               <span className="flex items-center gap-1">
-                <span className="w-2 h-2 rounded-full bg-[var(--iw-purple)]" />
+                <span className="w-2 h-2 rounded-full bg-[var(--iw-primary)]" />
                 MRR ($M)
               </span>
             </div>
@@ -189,7 +189,7 @@ export function OpsDashboard() {
                 <Area
                   type="monotone"
                   dataKey="mrr"
-                  stroke="var(--iw-purple)"
+                  stroke="var(--iw-primary)"
                   fill="transparent"
                   strokeWidth={2}
                   strokeDasharray="4 4"
@@ -227,7 +227,7 @@ export function OpsDashboard() {
                 />
                 <Bar
                   dataKey="utilization"
-                  fill="var(--iw-purple)"
+                  fill="var(--iw-primary)"
                   radius={[0, 4, 4, 0]}
                   barSize={16}
                 />

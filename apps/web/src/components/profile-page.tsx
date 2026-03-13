@@ -42,7 +42,7 @@ const DEFAULT_SECTIONS: PaneSection[] = [
 const CATEGORY_LABELS: Record<string, { label: string; color: string }> = {
   metrics: { label: "Metrics & Goals", color: "bg-blue-100 text-blue-700" },
   work: { label: "Work & Tasks", color: "bg-emerald-100 text-emerald-700" },
-  intelligence: { label: "Intelligence", color: "bg-purple-100 text-purple-700" },
+  intelligence: { label: "Intelligence", color: "bg-[var(--iw-blue-50)] text-[var(--iw-primary)]" },
   data: { label: "Data & Insights", color: "bg-amber-100 text-amber-700" },
 };
 
@@ -64,7 +64,7 @@ export function ProfilePage() {
       <div className="p-6 md:p-8 max-w-5xl mx-auto space-y-6">
         {/* Profile Header */}
         <Card className="border shadow-sm overflow-hidden">
-          <div className="h-20 bg-gradient-to-r from-[#3F5185] to-[#14B8A6]" />
+          <div className="h-20 bg-gradient-to-r from-[#4356A9] to-[#EB4F72]" />
           <CardContent className="p-6 -mt-10">
             <div className="flex items-end gap-4 mb-4">
               <div className="w-20 h-20 rounded-2xl bg-[#3F5185] flex items-center justify-center text-white text-2xl font-bold border-4 border-card shadow-lg">

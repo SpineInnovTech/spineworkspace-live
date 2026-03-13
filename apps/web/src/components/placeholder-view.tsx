@@ -139,7 +139,7 @@ export function PlaceholderView({ module, view }: { module: string; view: string
         <div
           className="w-16 h-16 rounded-2xl mx-auto mb-4 flex items-center justify-center"
           style={{
-            background: `linear-gradient(135deg, var(--iw-blue)15, var(--iw-purple)15)`,
+            background: `linear-gradient(135deg, var(--iw-blue)15, var(--iw-primary)15)`,
           }}
         >
           <Icon className="w-7 h-7 text-primary" />
