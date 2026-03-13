@@ -32,6 +32,7 @@
 - **Spine** = Single source of truth (Supabase PostgreSQL). Schema: 12 department schemas + 11 industry schemas + universal `spine.*`.
 - **Schema model:** Resource Types + Traits only (1:Many). Industry = base schema; Department = functional layer. See [SCHEMA_DISCOVERY.md](SCHEMA_DISCOVERY.md).
 - **Wiring:** All value is Spine-derived. Loader, Normalizer, BFF, Entity 360, THINK, GOVERN, ACT, and Workspace read/write Spine or Spine-shaped data only.
+- **Strategic moat:** The Spine is the **core moat** of IntegrateWise — a data and intelligence layer underneath tools (cross-tool knowledge, context-aware AI, accumulating intelligence). For a real moat it must be the **system of context**, **power the intelligence layer**, and **improve over time**. Pitfalls: not just a database; not a dumping ground — value from normalization, entity modeling, signal extraction, context linking. **Principle:** Truth (Spine) + Context + Intelligence (AI). Full rationale: [INTEGRATEWISE_PORTFOLIO.md](../INTEGRATEWISE_PORTFOLIO.md) §6; [SPINE_AS_FOUNDATION_ARCHITECTURE.md](SPINE_AS_FOUNDATION_ARCHITECTURE.md) § Strategic rationale.
 
 ---
 

@@ -4,6 +4,8 @@ All architecture-related documentation is grouped here.
 
 **Entry point:** [SYSTEM_ARCHITECTURE_INDEX.md](SYSTEM_ARCHITECTURE_INDEX.md) — index of System Architecture, Adaptive Spine, Core Product Loop, Workspace Layer, Cognitive Layer, Data Flow, Spine ERD, Agent System, Connector Architecture, Governance.
 
+**Technical reference (terminology, code paths, doc index):** [../TECHNICAL_DOCUMENT.md](../TECHNICAL_DOCUMENT.md).
+
 **Main docs:**
 - [ARCHITECTURE.md](ARCHITECTURE.md) — one-pager, layers, engine loop
 - [SPINE_AS_FOUNDATION_ARCHITECTURE.md](SPINE_AS_FOUNDATION_ARCHITECTURE.md) — canonical Spine, 12×11, wiring

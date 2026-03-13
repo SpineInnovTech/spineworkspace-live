@@ -1,6 +1,7 @@
 # System Architecture Index
 
-> Single entry point for **system architecture** and its main sub-topics. Each section below links to the canonical doc(s) and, where useful, to code or migrations.
+> Single entry point for **system architecture** and its main sub-topics. Each section below links to the canonical doc(s) and, where useful, to code or migrations.  
+> **Technical reference (terminology, code paths, full doc index):** [../TECHNICAL_DOCUMENT.md](../TECHNICAL_DOCUMENT.md).
 
 ---
 

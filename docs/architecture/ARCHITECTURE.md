@@ -25,6 +25,8 @@
 
 **Spine connects with each and every thing:** Context (storing and linking of context), AI Chats, AI, all intelligence layers (THINK, GOVERN, ACT, ADJUST), backend services, Loader, 8-stage pipeline, Normalizer, connectors — and the repeat loop (LOAD → NORMALIZE → STORE → THINK → REVIEW & APPROVE → ACT → REPEAT). Everything connects through the Spine.
 
+**Strategic rationale (Spine as core moat):** The Spine is the **strategic moat** — a data and intelligence layer that is harder to replicate than features (dashboards, automation, isolated AI). For it to become a durable moat it must be the **system of context** (relationships, signals, evidence, decisions), **power the intelligence layer** (feed signals, insights, agent reasoning), and **improve over time** (learn from usage and corrections). Pitfalls: treating it as just a database, or ingesting everything without structure. **Truth + Context + Intelligence** — Spine holds truth; context explains the situation; AI generates intelligence. Full narrative: [INTEGRATEWISE_PORTFOLIO.md](../INTEGRATEWISE_PORTFOLIO.md) §6; [SPINE_AS_FOUNDATION_ARCHITECTURE.md](SPINE_AS_FOUNDATION_ARCHITECTURE.md) § Strategic rationale.
+
 ---
 
 ## 1. Cognitive layer (L2)
@@ -103,7 +105,7 @@ Connectors and Spine depth are expanded per **12 domains**: Sales/RevOps, Financ
 
 | Layer | Role |
 |-------|------|
-| **L0** | **Onboarding (based on Spine only):** who/why/domain → create/select tenant’s Adaptive Spine config (`tenant_spine_config`), initialize, initialize-spine. No onboarding without Spine schema. |
+| **L0** | **Onboarding (based on Spine only):** who/why/domain → create/select tenant’s Adaptive Spine config (`tenant_spine_config`), initialize, initialize-spine. No onboarding without Spine schema. **How L0 introduces reality:** you declare who you are, what you do, and which apps you use → that is saved as your workspace setup → only data that fits that setup is pulled in and shown. See [ONBOARDING_FLOW.md](../ONBOARDING_FLOW.md#how-l0-introduces-reality). |
 | **L1** | Workspace: Personal + Work (domain from L0); nav and content from Spine + Depth Matrix |
 | **L2** | Cognitive layer (above): Entity 360, THINK, GOVERN, HITL, ACT, ADJUST — Spine only |
 | **L3** | Backend: Gateway, BFF (workflow), connector, loader (8-stage), normalizer, spine-v2, think, govern, act, knowledge; all Spine-shaped |

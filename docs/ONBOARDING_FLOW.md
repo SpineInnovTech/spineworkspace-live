@@ -6,6 +6,23 @@ Single reference for **L0 Onboarding**: UI steps → API → BFF → `tenant_spi
 
 ---
 
+## How L0 introduces reality
+
+**"L0 introduces reality"** means: the system learns **what exists** and **what you intend to work with** during onboarding. Nothing is assumed—you tell the system who you are, what you care about, and where your data lives. That becomes the boundary for everything that follows.
+
+1. **You declare your intent** — During onboarding you answer:
+   - **Who you are:** user type (personal / work / business), industry, departments (e.g. Sales, Support), company size, what you want to achieve, and your workspace name.
+   - **Where your data lives:** which apps you connect (e.g. Salesforce, Zendesk, billing tools).
+   - The system saves this as your **workspace setup**. Without it, the workspace has no scope: no areas, no allowed data sources, no data flow.
+
+2. **Only data that fits gets in** — The system only pulls and uses data that matches what you declared: the departments (domains) and kinds of records (e.g. contacts, tickets) you said you work with. So the **real data** from your apps enters *after* onboarding; onboarding defines *which* of that data is allowed in.
+
+3. **Handoff to the workspace** — When you finish onboarding, the app saves your setup and prepares the workspace. From then on, the main workspace and any recommendations or actions only see and use data that fits what you declared.
+
+**In short:** L0 introduces reality by **you saying what's true for you** (who you are, what you do, which apps and outcomes matter). That is saved as your workspace setup and **gates** everything later: which data is pulled in and what the workspace shows. Your connected apps then supply the actual records that fit that setup.
+
+---
+
 ## 1. Entry and routing
 
 | Where | What |

@@ -1,7 +1,7 @@
 # Wiring Roadmap
 
 > Execution order for **connector wiring** (correct instances and path), **UI hardening**, **Flow B**, **initial sync**, **department expansion**, and **full wiring**.  
-> **Connector path:** [HARDENING_AND_WIRING.md](HARDENING_AND_WIRING.md) §2a. **Phases:** [HARDENING_AND_WIRING.md](HARDENING_AND_WIRING.md) § Phases.
+> **Connector path:** [HARDENING_AND_WIRING.md](HARDENING_AND_WIRING.md) §2a. **Phases:** [HARDENING_AND_WIRING.md](HARDENING_AND_WIRING.md) § Phases. **First hardening (business sequence):** [FIRST_HARDENING_SCOPE.md](FIRST_HARDENING_SCOPE.md) — MuleSoft Account Success → IntegrateWise Business Ops → Automotive → SGA Automobiles, Coimbatore.
 
 ---
 
@@ -9,7 +9,7 @@
 
 | Order | Item | Action |
 |-------|------|--------|
-| **1** | Phase 1 — Harden UI (5 departments) | Complete Sales, CS, RevOps, Marketing, Finance end-to-end with real data; nav checklist; one Flow A path verified per department. |
+| **1** | Phase 1 — Harden workspace (5 deps → more) | Complete Sales, CS, RevOps, Marketing, Finance (5 Partial) end-to-end with real data; nav checklist; one Flow A path verified per department. Then expand to remaining 7 departments (Support, Engineering, Product, Legal, HR, Supply Chain, Service Ops). Align with first-hardening milestones: [FIRST_HARDENING_SCOPE.md](FIRST_HARDENING_SCOPE.md). |
 | **2** | Flow B — Knowledge queue | Wire context ingestion to Knowledge queue; ensure queue binding and consumer; tenant-scoped. |
 | **3** | Initial Sync post-onboarding | After `workspace.initialize(connectedApps)`, trigger initial (creamy) sync for each connected tool. |
 | **4** | Expand to 12 departments | Same rigour as Phase 1 for remaining 7 departments; update DESIGN_SOURCES_INTEGRATION. |
