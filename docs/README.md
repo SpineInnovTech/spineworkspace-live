@@ -11,6 +11,8 @@ Documentation is **derived from the codebase**. When in doubt, treat these as th
 
 **One-page index** for implementation, verification, and cross-repo: [CONSOLIDATED_IMPLEMENTATION_REFERENCE.md](CONSOLIDATED_IMPLEMENTATION_REFERENCE.md).
 
+**Consolidated work review (recent pass):** [CONSOLIDATED_WORK_REVIEW.md](CONSOLIDATED_WORK_REVIEW.md) — Intelligence/BFF wiring, orphan audit, analytics gating, data-leak audit, P0/P1 app excellence, doc alignment; status and follow-ups.
+
 | Doc | Source (code) | Purpose |
 |-----|----------------|---------|
 | [CONSOLIDATED_IMPLEMENTATION_REFERENCE.md](CONSOLIDATED_IMPLEMENTATION_REFERENCE.md) | All implementation/verification/cross-repo | **Single entry** — from **first exploration of 2 repos** (audit → treasure → standards → single repo) through live timelines (Dec 15–19 OS, Feb 21–23 Knowledge UI), verification (paywall, admin, tenant, user), BYOM/templates, webhooks/Slack, best practices; links to each detail doc |
