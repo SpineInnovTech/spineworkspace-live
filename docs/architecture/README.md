@@ -11,5 +11,6 @@ All architecture-related documentation is grouped here.
 - [HARDENING_AND_WIRING.md](HARDENING_AND_WIRING.md) — request path, Flow A/B/C, Schema Router
 - [CONNECTOR_CATALOG_PLAN.md](CONNECTOR_CATALOG_PLAN.md) — 50 connectors, schema selector, Schema Router
 - [SEQUENCE_AND_DATA_FLOW_DIAGRAM.md](SEQUENCE_AND_DATA_FLOW_DIAGRAM.md) — sequence + data flow (Mermaid)
+- [WIRING_ROADMAP.md](WIRING_ROADMAP.md) — connector wiring (instances + path), then: Phase 1 (5 depts), Flow B Knowledge queue, Initial Sync post-onboarding, 5→12 departments, full wiring
 
 See [../README.md](../README.md) for the full docs index.

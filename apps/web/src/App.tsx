@@ -383,6 +383,13 @@ function WorkspaceApp({ authMethods }: WorkspaceAppProps = {}) {
             return acc;
           }, {});
           await workspace.initializeSpine({ domain, connectors, industry: finalData.industry }).catch(() => {});
+          // Wiring roadmap Item 3: trigger initial (creamy) sync for each connected tool so Spine is hydrated before workspace
+          const apps = finalData.connectedApps || [];
+          for (const provider of apps) {
+            connector.triggerInitialSync(provider).catch((e) =>
+              console.warn(`[App] Initial sync trigger (${provider}):`, e?.message || e)
+            );
+          }
         } catch (err) {
           console.warn("[App] L0→L3 workspace.initialize:", err);
         }

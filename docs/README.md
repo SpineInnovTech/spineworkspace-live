@@ -9,7 +9,7 @@ Documentation is **derived from the codebase**. When in doubt, treat these as th
 
 ## What’s in this folder
 
-**Architecture (grouped):** All architecture docs in [architecture/](architecture/). Entry: [architecture/SYSTEM_ARCHITECTURE_INDEX.md](architecture/SYSTEM_ARCHITECTURE_INDEX.md).
+**Architecture (grouped):** All architecture docs in [architecture/](architecture/). Entry: [architecture/SYSTEM_ARCHITECTURE_INDEX.md](architecture/SYSTEM_ARCHITECTURE_INDEX.md). **Wiring execution order:** [architecture/WIRING_ROADMAP.md](architecture/WIRING_ROADMAP.md) (connector path → Phase 1 → Flow B → Initial Sync → 12 depts → full wiring).
 
 **One-page index** for implementation, verification, and cross-repo: [CONSOLIDATED_IMPLEMENTATION_REFERENCE.md](CONSOLIDATED_IMPLEMENTATION_REFERENCE.md).
 
