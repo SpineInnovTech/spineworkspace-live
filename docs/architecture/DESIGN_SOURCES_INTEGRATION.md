@@ -2,6 +2,8 @@
 
 Single place to track **12 Departments × 11 Industries** wiring status. Update this doc as modules, connectors, and schema are completed. Referenced by [PRODUCT_ARCHITECTURE_FROM_CODE.md](PRODUCT_ARCHITECTURE_FROM_CODE.md) §7.1 and §37.6.
 
+**First hardening scope:** MuleSoft Account Success (deepest) → IntegrateWise Business Ops → Automotive industry → SGA Automobiles, Coimbatore (Business Owners, complete). Workspace hardening: from **5 departments (Partial)** to **12**; see [FIRST_HARDENING_SCOPE.md](FIRST_HARDENING_SCOPE.md) and [WIRING_ROADMAP.md](WIRING_ROADMAP.md).
+
 **Schema:** The full Adaptive Spine table set (12 department schemas + 11 industry schemas + universal `spine.*`) is defined in **`sql-migrations/055_adaptive_spine_12x11_full.sql`**. That migration creates schemas `spine`, `sales`, `marketing`, `revops`, `cs`, `support`, `eng`, `product`, `finance`, `legal`, `hr`, `sc`, `svc`, and `industry_*`; it does not recreate `tenant_spine_config` (see 051, 054). Entity-360 read-only view: `spine.v_entity360`.
 
 **Status key:** Wired = implemented and connected | Partial = some pieces done | Stub = placeholder only | — = not started

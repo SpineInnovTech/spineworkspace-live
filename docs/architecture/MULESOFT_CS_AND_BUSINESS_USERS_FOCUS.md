@@ -40,6 +40,20 @@
 | `apps/web/.../account-success/shell.tsx` | Account Success shell: 6 sections, 18 views |
 | `services/workflow/src/index.ts` | `DOMAIN_SPINE_CONFIG.CUSTOMER_SUCCESS` (18 entity types, priority_fields) |
 | [ENGINEERING_COPILOT.md](ENGINEERING_COPILOT.md) | Next-phase priorities: flagship Work experience, real flows, governance UI, onboarding → Work |
+| [FIRST_HARDENING_SCOPE.md](FIRST_HARDENING_SCOPE.md) | First hardening order: MuleSoft Account Success → IntegrateWise Business Ops → Automotive → SGA Automobiles |
+
+---
+
+## 5. First hardening order
+
+First hardening is executed in this order:
+
+1. **MuleSoft Account Success** (deepest first) — Account Success shell + MuleSoft spine + one end-to-end flow. Nail this before broadening.
+2. **IntegrateWise Business Ops** — Run IntegrateWise's business completely on the platform (dogfooding; 12 departments, full spine).
+3. **Automotive industry expansion** — Industry schema (Vehicle, VIN, warranty, parts), connectors, entity types; Spine/Depth Matrix for Automotive.
+4. **SGA Automobiles, Coimbatore — Business Owners — Complete** — First external customer: SGA Automobiles, Coimbatore; Business Owners persona; complete experience (onboarding, workspace, Automotive + departments, governance, audit).
+
+See [FIRST_HARDENING_SCOPE.md](FIRST_HARDENING_SCOPE.md) and [HARDENING_AND_WIRING.md](HARDENING_AND_WIRING.md) § First hardening.
 
 ---
 

@@ -5,9 +5,24 @@
 
 ---
 
+## First hardening (precise sequence)
+
+**Execution order for first hardening** — do these in order. Details: [FIRST_HARDENING_SCOPE.md](FIRST_HARDENING_SCOPE.md) | [MULESOFT_CS_AND_BUSINESS_USERS_FOCUS.md](MULESOFT_CS_AND_BUSINESS_USERS_FOCUS.md) §5.
+
+| Order | Milestone | Scope | Outcome |
+|-------|-----------|--------|---------|
+| **1** | **MuleSoft Account Success** | Deepest first. CS domain (CUSTOMER_SUCCESS), Account Success shell (6 sections, 18 views), MuleSoft spine (`cs.*`, DOMAIN_SPINE_CONFIG.CUSTOMER_SUCCESS). One full flow: onboarding → workspace → Account Success → AI recommendation → review → action → audit. | Flagship "MuleSoft Account Success Excellence" complete. |
+| **2** | **IntegrateWise Business Ops** | Run IntegrateWise's own business **completely** on the IntegrateWise platform. Dogfooding tenants (`integratewise-business`, integratewise-ai-workspace-temp); 12 departments × spine; all ops (BizOps, RevOps, CS, Finance, etc.) on-platform. | Platform proven by own operations. |
+| **3** | **Automotive industry expansion** | Add Automotive vertical: industry schema (Vehicle, VIN, warranty, parts), canonical fields, connectors; Loader/Normalizer entity types. Extend Spine and Depth Matrix for Automotive. | Automotive-ready for next customer. |
+| **4** | **SGA Automobiles, Coimbatore — Business Owners — Complete** | First named customer: **SGA Automobiles, Coimbatore**. Persona: **Business Owners**. Deliver as a **complete** experience (onboarding, workspace, Automotive + relevant departments, governance, audit). | First external Automotive customer live. |
+
+Workspace hardening runs **from 5 departments (Partial) to more**: complete the 5 (Sales, Marketing, RevOps, Customer Success, Finance) end-to-end, then expand to the remaining 7 (Support, Engineering, Product, Legal, HR, Supply Chain, Service Ops) per the nav checklist. See [WIRING_ROADMAP.md](WIRING_ROADMAP.md) and [DESIGN_SOURCES_INTEGRATION.md](DESIGN_SOURCES_INTEGRATION.md).
+
+---
+
 ## Phases (and wiring alignment)
 
-Execution order is defined in **AGENTS.md** (next-phase priorities). Wiring and hardening in this doc are aligned to these phases.
+Execution order is defined in **AGENTS.md** (next-phase priorities). Wiring and hardening in this doc are aligned to these phases. **Phase 1 / Phase 2** align to milestones 1–2 above (MuleSoft Account Success, then IntegrateWise Business Ops).
 
 | Phase | Priority | Focus | Wiring / hardening touchpoints |
 |-------|----------|--------|--------------------------------|

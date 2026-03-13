@@ -3,13 +3,15 @@
 Documentation is **derived from the codebase**. When in doubt, treat these as the source of truth:
 
 - **Structure & architecture:** `CLAUDE.md` (repo root) + this folder
+- **Technical reference:** [TECHNICAL_DOCUMENT.md](TECHNICAL_DOCUMENT.md) — terminology, architecture summary, code paths, API pointer, document index
+- **Glossary:** [GLOSSARY_INDEX.md](GLOSSARY_INDEX.md) — single index of all terms and abbreviations (A–Z + headers + layer quick ref)
 - **API routes:** `docs/API_ROUTES.md` ← generated from `services/gateway/src/index.ts`
 - **Getting started:** `docs/GETTING_STARTED.md` ← from `package.json` and repo scripts
 - **Architecture:** `docs/architecture/` — all architecture docs; index: [architecture/SYSTEM_ARCHITECTURE_INDEX.md](architecture/SYSTEM_ARCHITECTURE_INDEX.md); one-pager: [architecture/ARCHITECTURE.md](architecture/ARCHITECTURE.md)
 
 ## What’s in this folder
 
-**Architecture (grouped):** All architecture docs in [architecture/](architecture/). Entry: [architecture/SYSTEM_ARCHITECTURE_INDEX.md](architecture/SYSTEM_ARCHITECTURE_INDEX.md). **Wiring execution order:** [architecture/WIRING_ROADMAP.md](architecture/WIRING_ROADMAP.md) (connector path → Phase 1 → Flow B → Initial Sync → 12 depts → full wiring). **Single sources:** Connector Catalog Plan = [architecture/CONNECTOR_CATALOG_PLAN.md](architecture/CONNECTOR_CATALOG_PLAN.md) only. Sequence & data flow = [architecture/SEQUENCE_AND_DATA_FLOW_DIAGRAM.md](architecture/SEQUENCE_AND_DATA_FLOW_DIAGRAM.md) only.
+**Architecture (grouped):** All architecture docs in [architecture/](architecture/). Entry: [architecture/SYSTEM_ARCHITECTURE_INDEX.md](architecture/SYSTEM_ARCHITECTURE_INDEX.md). **First hardening sequence:** [architecture/FIRST_HARDENING_SCOPE.md](architecture/FIRST_HARDENING_SCOPE.md) (MuleSoft Account Success → IntegrateWise Business Ops → Automotive → SGA Automobiles). **Consolidated plan (24 items):** [architecture/CONSOLIDATED_HARDENING_PLAN.md](architecture/CONSOLIDATED_HARDENING_PLAN.md). **Wiring execution order:** [architecture/WIRING_ROADMAP.md](architecture/WIRING_ROADMAP.md) (connector path → Phase 1 [5 deps → 12] → Flow B → Initial Sync → full wiring). **Single sources:** Connector Catalog Plan = [architecture/CONNECTOR_CATALOG_PLAN.md](architecture/CONNECTOR_CATALOG_PLAN.md) only. Sequence & data flow = [architecture/SEQUENCE_AND_DATA_FLOW_DIAGRAM.md](architecture/SEQUENCE_AND_DATA_FLOW_DIAGRAM.md) only.
 
 **One-page index** for implementation, verification, and cross-repo: [CONSOLIDATED_IMPLEMENTATION_REFERENCE.md](CONSOLIDATED_IMPLEMENTATION_REFERENCE.md).
 
@@ -32,6 +34,9 @@ Documentation is **derived from the codebase**. When in doubt, treat these as th
 | [GETTING_STARTED.md](GETTING_STARTED.md) | `package.json`, `pnpm-workspace.yaml`, CLAUDE.md | Install, dev, build, deploy |
 | [CI_CD_DEPLOYMENT.md](CI_CD_DEPLOYMENT.md) | `.github/workflows/*.yml` | CI and auto deployment on push (frontend, workers, landing); required secrets |
 | [PRODUCT_BLUEPRINT.md](PRODUCT_BLUEPRINT.md) | Vision, 12×11, phases | Product blueprint: vision, model, engine loop, phases, outcomes |
+| [TECHNICAL_DOCUMENT.md](TECHNICAL_DOCUMENT.md) | Code + architecture | **Technical reference** — terminology, architecture summary, key code paths, API pointer, full doc index |
+| [GLOSSARY_INDEX.md](GLOSSARY_INDEX.md) | Docs + code | **Glossary** — single index of all terms and terminology (A–Z, auth headers, layer quick ref); links to defining docs |
+| [INTEGRATEWISE_PORTFOLIO.md](INTEGRATEWISE_PORTFOLIO.md) | Company, founder | **Official portfolio** — company overview, problem/solution, architecture, core loop, founder profile, target users, competitive positioning; terminology table + Spine-as-moat rationale |
 | [FEATURE_LIST.md](FEATURE_LIST.md) | Layers, flows, domains | Feature list by L0–L3, flows A/B/C, governance |
 | [architecture/PRODUCT_ARCHITECTURE.md](architecture/PRODUCT_ARCHITECTURE.md) | Layers, spine, flows | One-page product architecture; detail in PRODUCT_ARCHITECTURE_FROM_CODE |
 | [INTEGRATIONS_SUPPORT.md](INTEGRATIONS_SUPPORT.md) | Connectors, ENTERPRISE_CONNECTOR_SPEC | Integrations catalog by department/category; spine mapping, MVP list |
@@ -58,12 +63,13 @@ Documentation is **derived from the codebase**. When in doubt, treat these as th
 | [TRIAGE_SERVICE.md](TRIAGE_SERVICE.md) | Triage | **Triage service** — Slack bot → Cloudflare AI; Knowledge `/v1/triage/*`, api-client, TriageView (Support/BizOps). |
 | [AGENTS_AND_WORKFLOWS_EFFICIENT_BUSINESS_OPS.md](AGENTS_AND_WORKFLOWS_EFFICIENT_BUSINESS_OPS.md) | Business ops | **Agents and workflows for efficient business ops** — BizOps, RevOps, cross-dept; which agents/workflows serve them; Spine config; accelerators; workflow ideas |
 
-## Reference schemas
+## Reference schemas and assets
 
-| Doc | Purpose |
-|-----|---------|
+| Doc / asset | Purpose |
+|-------------|---------|
 | [reference/CSM_ACCOUNT_MANAGEMENT_SCHEMA_REFERENCE.sql](reference/CSM_ACCOUNT_MANAGEMENT_SCHEMA_REFERENCE.sql) | **CSM Account Management** PostgreSQL schema (n8n-driven): accounts, metrics_history, initiatives, risks, automation_rules, sync_log, workflow_variables, notifications_queue, renewal_pipeline, views. Reference only (not run as migration). |
 | [reference/CSM_ACCOUNT_MANAGEMENT_SCHEMA_MAPPING.md](reference/CSM_ACCOUNT_MANAGEMENT_SCHEMA_MAPPING.md) | Mapping from CSM reference schema to IntegrateWise Spine / account_master / csm_account_master / spine_accounts. |
+| [ref_01.png](ref_01.png) | **Strategic Hub** — Business goals, values, tools, ROI mapping. Reference for goals-and-metrics-tracking principle: product owner (our company or client) must be able to measure goals and metrics for whatever is delivered (website tracking, tools, service, product). See [INTEGRATEWISE_PORTFOLIO.md](INTEGRATEWISE_PORTFOLIO.md) §1.11; hard rules Rule 14. |
 
 ## Repo root references
 
