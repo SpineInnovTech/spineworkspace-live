@@ -35,9 +35,15 @@ Documentation is **derived from the codebase**. When in doubt, treat these as th
 | [GETTING_STARTED.md](GETTING_STARTED.md) | `package.json`, `pnpm-workspace.yaml`, CLAUDE.md | Install, dev, build, deploy |
 | [INSTRUCTION_MANUAL.md](INSTRUCTION_MANUAL.md) | Local dev, env, Cursor | **Follow this** — one-time setup, env wiring, run local dev, git hooks, Cursor workspace |
 | [LOCAL_DEVELOPMENT.md](LOCAL_DEVELOPMENT.md) | .env.example, sync script | Local env vars — one .env, Cursor Secrets, sync to web + Workers |
+| [SECRETS_CHECKLIST.md](SECRETS_CHECKLIST.md) | Cloudflare Dashboard | **Production deploy** — Cloudflare only (no GitHub Actions). Pages env + Worker secrets; what to set where. |
+| [SECRETS_STORE_SETUP.md](SECRETS_STORE_SETUP.md) | Cloudflare Secrets Store | **Single source for Workers** — create all secrets in Secrets Store once; Workers bind via wrangler; Pages uses same values in Dashboard. |
+| [CUSTOM_DOMAINS_CLOUDFLARE.md](CUSTOM_DOMAINS_CLOUDFLARE.md) | Cloudflare DNS + Pages/Workers | **app.integratewise.ai** and **integratewise.ai** — where to attach custom domains (Pages project, Workers routes), SSL. |
+| [WORKERS_OBSERVABILITY_OTLP.md](WORKERS_OBSERVABILITY_OTLP.md) | wrangler.toml, Dashboard | **Workers observability** — traces and logs, OTLP export (Honeycomb, Grafana, Sentry, Axiom), sampling, early-startup Sentry. |
+| [SUPABASE_CLOUDFLARE_BINDING_AND_FEATURES.md](SUPABASE_CLOUDFLARE_BINDING_AND_FEATURES.md) | Supabase + Cloudflare | **Binding map** — Supabase = primary DB, Cloudflare = ops; queues, DLQ, reprocessing, file/docs, pgvector, AI sessions, long-running workflows; linking via Secrets Store + deploy. |
+| [INTEGRATEWISE_WEBHOOKS_EXPLORATION.md](INTEGRATEWISE_WEBHOOKS_EXPLORATION.md) | ai-workspace-temp app | **integratewise-webhooks Worker** — where it lives, bindings and secrets (already connected to Cloudflare); how to align with live and Secrets Store. |
 | [CURSOR_WORKSPACE_SETUP.md](CURSOR_WORKSPACE_SETUP.md) | .vscode/mcp.json, .cursor/mcp.json | Application builder + MCP for entire Cursor workspace |
 | [CURSOR_DEVELOPMENT_BEST_PRACTICES.md](CURSOR_DEVELOPMENT_BEST_PRACTICES.md) | Hooks, rules, skills, subagents, commands | Hooks, Docs, Rules, Skills, Subagents, Commands, MCP — Cursor dev best practices |
-| [CI_CD_DEPLOYMENT.md](CI_CD_DEPLOYMENT.md) | `.github/workflows/*.yml` | CI and auto deployment on push (frontend, workers, landing); required secrets |
+| [CI_CD_DEPLOYMENT.md](CI_CD_DEPLOYMENT.md) | Deploy model, optional workflows | Deploy = Cloudflare only (Pages + Workers connected to GitHub); secrets in Cloudflare. Optional: GitHub Actions for CI. See [SECRETS_CHECKLIST.md](SECRETS_CHECKLIST.md). |
 | [PRODUCT_BLUEPRINT.md](PRODUCT_BLUEPRINT.md) | Vision, 12×11, phases | Product blueprint: vision, model, engine loop, phases, outcomes |
 | [TECHNICAL_DOCUMENT.md](TECHNICAL_DOCUMENT.md) | Code + architecture | **Technical reference** — terminology, architecture summary, key code paths, API pointer, full doc index |
 | [GLOSSARY_INDEX.md](GLOSSARY_INDEX.md) | Docs + code | **Glossary** — single index of all terms and terminology (A–Z, auth headers, layer quick ref); links to defining docs |

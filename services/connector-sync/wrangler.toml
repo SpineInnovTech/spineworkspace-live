@@ -46,3 +46,6 @@ ENVIRONMENT = "production"
 name = "integratewise-connector-sync-staging"
 [env.staging.vars]
 ENVIRONMENT = "staging"
+
+[env.production]
+name = "integratewise-connector-sync"

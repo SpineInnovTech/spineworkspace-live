@@ -168,7 +168,7 @@ Shared TypeScript (and shared config). Consumed by `apps/` and `services/`.
 - **Orphaned code** — Remove or archive when no longer used (see hard rules: no orphaned code).
 - **Duplicate sources of truth** — One place for routes (gateway), one for schema (Spine/sql-migrations), one for grounding (public/).
 - **Backup/legacy inside active trees** — `apps/web/src.bak` is legacy backup; use `apps/web/src` only. Plan to archive or delete `src.bak` when nothing unique is needed (see `apps/web/src.bak/README.md`).
-- **Secrets in repo** — Use `.env*` (gitignored), Doppler, or Cloudflare secrets. Never commit secrets.
+- **Secrets in repo** — Use `.env*` (gitignored) for local dev. Production: Cloudflare Dashboard only (Pages env, Worker secrets). Never commit secrets.
 - **Python venv in repo** — Use `.venv` locally (gitignored); do not commit.
 
 ---

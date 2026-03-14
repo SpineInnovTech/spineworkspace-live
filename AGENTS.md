@@ -43,7 +43,7 @@ See `CLAUDE.md` for architecture overview, codebase structure, and quick start c
 
 - **pnpm v9.0.0** monorepo with **Turborepo**. All workspace commands run from `/workspace`.
 - Primary apps: `apps/web` (main SPA, Vite 6 + React 18), `apps/landing` (marketing page, Vite 7 + React 19 + GSAP).
-- Backend services: Cloudflare Workers in `services/` (Hono framework). Production secrets are in Cloudflare (Wrangler secrets, Pages env); deployment is Cloudflare connected to GitHub. Not needed for frontend-only dev.
+- Backend services: Cloudflare Workers in `services/` (Hono framework). Deploy = Cloudflare only (repo connected to GitHub; no GitHub Actions). Production secrets in Cloudflare Dashboard (Pages env, Worker secrets). See `docs/SECRETS_CHECKLIST.md`. Not needed for frontend-only dev.
 - Shared packages: `packages/types`, `packages/config`, `packages/supabase`, `packages/rbac` are required dependencies of `apps/web`.
 
 ### esbuild binary workaround

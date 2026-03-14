@@ -37,7 +37,8 @@ Single place for **wiring all env vars** so local dev works. Use root **.env** a
 | **Think** | `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`, `OPENROUTER_API_KEY` | — |
 | **Knowledge** | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `OPENROUTER_API_KEY` | — |
 | **Loader, Normalizer, Workflow, Billing, Store, MCP-connector** | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` or `SUPABASE_SERVICE_KEY` | `MCP_CONNECTOR_API_KEY`, `MCP_SERVER_URL`, `GITHUB_WEBHOOK_SECRET` |
-| **Tenants** | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` |
+| **Govern** | `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`, `DATABASE_URL` | — |
+| **Tenants, Admin, Knowledge** | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (Tenants), `DATABASE_URL` | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` (Tenants) |
 
 ---
 
