@@ -44,7 +44,7 @@
   "editor.foldingImportsByDefault": true,
   "diffEditor.codeLens": true,
   "diffEditor.experimental.showMoves": true,
-  "editor.minimap.autohide": true,
+  "editor.minimap.autohide": "mouseover",
   "editor.minimap.enabled": true,
   "editor.codeActions.triggerOnFocusChange": true,
   "editor.codeLensFontSize": 12,
