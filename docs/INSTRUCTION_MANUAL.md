@@ -17,6 +17,7 @@
 | **Supabase infra (env, DB, migrations)** | §6 Supabase infrastructure |
 | **Commit / push** | §7 Git and hooks |
 | **Use Cursor (rules, MCP, secrets)** | §8 Cursor workspace |
+| **Cursor + connecting environments (full picture)** | **docs/CURSOR_AND_ENVIRONMENTS.md** |
 | **See what’s done vs pending** | `docs/DONE_AND_PENDING_SUMMARY.md` |
 
 ---
@@ -218,6 +219,7 @@ Commit messages: clear and concise. Update docs when behavior or features change
 - **MCP:** `.cursor/mcp.json` and **docs/MCP_ACTIVATION_AND_TESTING.md** for IntegrateWise + Cloudflare MCP.
 - **Secrets checklist:** **docs/CURSOR_DEVELOPMENT_BEST_PRACTICES.md** §8.1.
 - **Workspace setup (Application builder + MCP):** **docs/CURSOR_WORKSPACE_SETUP.md**.
+- **Cursor + connecting environments (single reference):** **docs/CURSOR_AND_ENVIRONMENTS.md** — prior Cursor work, local/staging/production wiring, and how Cursor connects to Cloudflare and Supabase.
 
 ---
 
@@ -225,6 +227,7 @@ Commit messages: clear and concise. Update docs when behavior or features change
 
 | Topic | Doc |
 |-------|-----|
+| Cursor + connecting environments (full picture) | docs/CURSOR_AND_ENVIRONMENTS.md |
 | Local env wiring | docs/LOCAL_DEVELOPMENT.md |
 | Cursor hooks, rules, secrets, MCP | docs/CURSOR_DEVELOPMENT_BEST_PRACTICES.md |
 | Install, build, deploy | docs/GETTING_STARTED.md |

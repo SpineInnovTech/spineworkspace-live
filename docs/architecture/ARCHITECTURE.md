@@ -1,7 +1,8 @@
 # Complete Product Architecture — IntegrateWise OS
 
 > **This is the complete product architecture.** It is centered on the **cognitive layer**, **Flow A, B, and C**, **initial load**, **delta load**, **synchronization**, and **connectors**. Everything in the system is defined by this architecture.  
-> **Full detail:** [SPINE_AS_FOUNDATION_ARCHITECTURE.md](SPINE_AS_FOUNDATION_ARCHITECTURE.md) | **Summary index:** [COMPLETE_PRODUCT_ARCHITECTURE.md](COMPLETE_PRODUCT_ARCHITECTURE.md) | **One-pager:** [PRODUCT_ARCHITECTURE.md](PRODUCT_ARCHITECTURE.md) | **Blueprint & phases:** [PRODUCT_BLUEPRINT.md](PRODUCT_BLUEPRINT.md) | **Docs → code:** [DOCS_TO_IMPLEMENTATION.md](DOCS_TO_IMPLEMENTATION.md)
+> **Full detail:** [SPINE_AS_FOUNDATION_ARCHITECTURE.md](SPINE_AS_FOUNDATION_ARCHITECTURE.md) | **Summary index:** [COMPLETE_PRODUCT_ARCHITECTURE.md](COMPLETE_PRODUCT_ARCHITECTURE.md) | **One-pager:** [PRODUCT_ARCHITECTURE.md](PRODUCT_ARCHITECTURE.md) | **Blueprint & phases:** [PRODUCT_BLUEPRINT.md](PRODUCT_BLUEPRINT.md) | **Docs → code:** [DOCS_TO_IMPLEMENTATION.md](DOCS_TO_IMPLEMENTATION.md)  
+> **Cursor + environments (local, staging, production):** [../CURSOR_AND_ENVIRONMENTS.md](../CURSOR_AND_ENVIRONMENTS.md) — workspace setup, env wiring, and connecting Cursor to Cloudflare and Supabase.
 
 **Schema model:** The Adaptive Spine uses **Traits** and **Resource Types** only, in a **1:Many** combination (Industry = Resource Type; Department = Trait). Schema discovery and mapping are defined in [SCHEMA_DISCOVERY.md](SCHEMA_DISCOVERY.md). **Phases:** Execution order and wiring per phase: [HARDENING_AND_WIRING.md](HARDENING_AND_WIRING.md) § Phases, [PRODUCT_BLUEPRINT.md](PRODUCT_BLUEPRINT.md) §4.
 

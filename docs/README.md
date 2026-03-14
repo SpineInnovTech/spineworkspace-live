@@ -34,6 +34,7 @@ Documentation is **derived from the codebase**. When in doubt, treat these as th
 | [API_ROUTES.md](API_ROUTES.md) | `services/gateway/src/index.ts` `ROUTES` | Route prefix → Worker binding |
 | [GETTING_STARTED.md](GETTING_STARTED.md) | `package.json`, `pnpm-workspace.yaml`, CLAUDE.md | Install, dev, build, deploy |
 | [INSTRUCTION_MANUAL.md](INSTRUCTION_MANUAL.md) | Local dev, env, Cursor | **Follow this** — one-time setup, env wiring, run local dev, git hooks, Cursor workspace |
+| [CURSOR_AND_ENVIRONMENTS.md](CURSOR_AND_ENVIRONMENTS.md) | Cursor + env wiring | **Cursor and connecting environments** — prior Cursor work, local/staging/production, Cursor ↔ Cloudflare ↔ Supabase |
 | [LOCAL_DEVELOPMENT.md](LOCAL_DEVELOPMENT.md) | .env.example, sync script | Local env vars — one .env, Cursor Secrets, sync to web + Workers |
 | [SECRETS_CHECKLIST.md](SECRETS_CHECKLIST.md) | Cloudflare Dashboard | **Production deploy** — Cloudflare only (no GitHub Actions). Pages env + Worker secrets; what to set where. |
 | [SECRETS_STORE_SETUP.md](SECRETS_STORE_SETUP.md) | Cloudflare Secrets Store | **Single source for Workers** — create all secrets in Secrets Store once; Workers bind via wrangler; Pages uses same values in Dashboard. |
