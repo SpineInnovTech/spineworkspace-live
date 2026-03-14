@@ -1,6 +1,8 @@
-# Deploy via Cloudflare Workers Builds (Git integration)
+# Deploy via Cloudflare (Workers Builds + Pages)
 
-Deployment can happen **on Cloudflare** when you push to Git: connect this repo to **Workers Builds** so each push to `main` triggers a build and deploy. No need to run `wrangler deploy` locally.
+**We deploy via Cloudflare only.** The repo is connected to Cloudflare; push to `main` triggers **Cloudflare Pages** (frontend) and **Cloudflare Workers** (backend). No GitHub Actions for deploy; secrets are set in the **Cloudflare Dashboard**. See [SECRETS_CHECKLIST.md](SECRETS_CHECKLIST.md).
+
+This doc describes **Workers Builds** (Git integration): connect each Worker to the repo so each push to `main` triggers that Worker’s deploy. No need to run `wrangler deploy` locally.
 
 ## MCP and deploy
 
@@ -43,9 +45,9 @@ Use the actual `wrangler.toml` path for each service under `services/`. If a Wor
 - **Push to `main`** (or the branch you selected) → Cloudflare runs the deploy command for that Worker and deploys.
 - Use **Cloudflare MCP** to view builds and logs: list workers, set active worker, list builds, get build logs.
 
-## Script and CI/CD (alternative to Workers Builds)
+## Script (alternative to Workers Builds)
 
-If you prefer **GitHub Actions** or a **local script** instead of (or in addition to) Workers Builds:
+If you deploy Workers manually instead of (or in addition to) Workers Builds:
 
 - **Script (no Doppler):** From repo root, run:
   ```bash
@@ -55,7 +57,7 @@ If you prefer **GitHub Actions** or a **local script** instead of (or in additio
   ```
   Requires `pnpm install` and `CLOUDFLARE_API_TOKEN` (or `wrangler login` locally).
 
-- **CI/CD (GitHub Actions):** The workflow `.github/workflows/deploy-workers.yml` runs on push to `main` (when `services/**` or `packages/**` change) and on **workflow_dispatch** (manual). Set secrets in the repo: `CLOUDFLARE_API_TOKEN`, optionally `CLOUDFLARE_ACCOUNT_ID`. The workflow calls `./scripts/deploy-all-workers.sh` with the chosen environment and service (all, gateway, workflow, mcp-connector, etc.).
+**Note:** We do not use GitHub Actions for deploy; production deploy is Cloudflare (Pages + Workers connected to GitHub). The script above is for manual or one-off deploys.
 
 ## References
 

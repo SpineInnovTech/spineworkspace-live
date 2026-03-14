@@ -29,11 +29,13 @@ pnpm --filter @integratewise/web dev
 
 ## Run with live backend
 
-Requires Doppler (or env) for API/base URL and secrets:
+Set env (e.g. root `.env` or Cursor Secrets) so the app has `VITE_API_BASE_URL`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`. Then:
 
 ```bash
-doppler run --config dev_web -- pnpm --filter @integratewise/web dev
+pnpm --filter @integratewise/web dev
 ```
+
+Or run the sync script after editing root `.env`: `./scripts/sync-local-env.sh`. See **docs/LOCAL_DEVELOPMENT.md**.
 
 ## Build
 
@@ -41,12 +43,14 @@ doppler run --config dev_web -- pnpm --filter @integratewise/web dev
 pnpm build
 ```
 
-## Deploy
+## Deploy (Cloudflare only — no GitHub Actions)
 
-- **Frontend:** Cloudflare Pages (e.g. connected to GitHub; push to main).
-- **Workers (script):** `./scripts/deploy-all-workers.sh production` (all) or `./scripts/deploy-all-workers.sh production gateway` (one). No Doppler; needs `CLOUDFLARE_API_TOKEN` or `wrangler login`.
-- **Workers (CI/CD):** `.github/workflows/deploy-workers.yml` — on push to `main` (when `services/**` or `packages/**` change) or manual **workflow_dispatch**. Set repo secrets: `CLOUDFLARE_API_TOKEN`.
-- **Workers (via Cloudflare):** Connect repo to [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/) so **push to main** triggers deploy. See **[DEPLOYMENT_CLOUDFLARE_WORKERS_BUILDS.md](DEPLOYMENT_CLOUDFLARE_WORKERS_BUILDS.md)**.
+**Deployment is via Cloudflare directly.** The repo is connected to Cloudflare; push to `main` triggers **Cloudflare Pages** (frontend) and **Cloudflare Workers** (backend). No GitHub Actions or repo secrets are used for deploy.
+
+- **Frontend (Pages):** Set build env in Cloudflare Dashboard → Pages → your project → Settings → Environment variables: `VITE_API_BASE_URL`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`. See **docs/SECRETS_CHECKLIST.md**.
+- **Workers:** Set secrets per Worker in Cloudflare Dashboard → Workers → &lt;worker&gt; → Settings → Variables and Secrets: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `OPENROUTER_API_KEY` (Think, Knowledge), etc. See **docs/SECRETS_CHECKLIST.md**.
+
+**Optional (manual deploy):** From repo root, `./scripts/deploy-all-workers.sh production` (or `production gateway`) — requires `wrangler login` or `CLOUDFLARE_API_TOKEN` in env. See **docs/DEPLOYMENT_CLOUDFLARE_WORKERS_BUILDS.md**.
 
 ## Auth (apps/web)
 

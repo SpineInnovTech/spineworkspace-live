@@ -9,7 +9,7 @@
 | Provider | Role | What it holds | Env / secrets |
 |----------|------|---------------|---------------|
 | **Supabase** | **Actual DB** (source of truth) | Auth, profiles, spine schema/observations, actions, audit_log, decision_memory, extraction_feedback, connector tokens | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`; for Workers Postgres: **use Supabase connection string as `DATABASE_URL`** |
-| **Cloudflare** | **Runtime + ops** | Workers (gateway, pipeline, knowledge, govern, act, think, …), Pages (web app), Queues, D1 (analytics), KV (rate limits/session), R2 (raw files) | Wrangler secrets, Pages env vars; deploy via GitHub → Cloudflare |
+| **Cloudflare** | **Runtime + ops** | Workers (gateway, pipeline, knowledge, govern, act, think, …), Pages (web app), Queues, D1 (analytics), KV (rate limits/session), R2 (raw files) | Pages env vars, Worker secrets (Dashboard). Deploy: repo connected to Cloudflare; push to main triggers build/deploy. No GitHub Actions. See docs/SECRETS_CHECKLIST.md. |
 
 **For new work:**  
 - **Database** → Supabase (Postgres). All spine, auth, and app data live here.  

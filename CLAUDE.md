@@ -7,7 +7,7 @@
 
 This is the **IntegrateWise OS** unified monorepo — the world's first Universal Cognitive Operating System. All directories have been consolidated into a single structure.
 
-**Infrastructure (LOCKED):** Supabase (Auth + PostgreSQL + pgVector) | Cloudflare (Workers + Pages + Queues + D1 + R2). **Deployment:** Cloudflare directly connected to GitHub; secrets in Cloudflare (Pages env, Wrangler secrets). Doppler optional for local dev.
+**Infrastructure (LOCKED):** Supabase (Auth + PostgreSQL + pgVector) | Cloudflare (Workers + Pages + Queues + D1 + R2). **Deployment:** Cloudflare only — repo connected to GitHub; push to main triggers Pages + Workers. No GitHub Actions for deploy; all secrets in Cloudflare Dashboard (Pages env, Worker secrets). See docs/SECRETS_CHECKLIST.md. Doppler optional for local dev.
 
 **Data split:** Supabase is the **actual DB** (source of truth): auth, profiles, spine schema/observations, actions, audit_log, decision_memory, extraction_feedback, connector tokens. Cloudflare is the **ops DB** (operational/edge): D1 for analytics (conversion_events, funnel_sessions, etc.), KV for rate limits/session state, R2 for raw files, Queues for pipelines.
 
@@ -85,9 +85,9 @@ integratewise/
 - `services/gateway/wrangler.toml` — Service bindings to all Workers
 
 ### Infrastructure
-- **Deploy:** Cloudflare connected to GitHub — push to main triggers Pages (and Workers Builds where configured); no GitHub Actions or Doppler for pipeline
-- **Secrets:** Cloudflare (Pages environment variables, Wrangler secrets); optional: `doppler.yaml` and scripts for local dev
-- `.github/workflows/` — Optional (CI only); frontend/workers deploy via Cloudflare
+- **Deploy:** Cloudflare only — repo connected to GitHub; push to main triggers Pages + Workers. No GitHub Actions for deploy; secrets in Cloudflare Dashboard (Pages env, Worker secrets). See docs/SECRETS_CHECKLIST.md.
+- **Secrets:** Cloudflare (Pages env vars, Worker Variables and Secrets). Local: `.env`, `apps/web/.env.local`, `services/*/.dev.vars`; optional `doppler.yaml`.
+- `.github/workflows/` — Optional (CI only); not used for production deploy.
 
 ### Docs (code-derived)
 - `docs/README.md` — Doc index and source-of-truth pointers

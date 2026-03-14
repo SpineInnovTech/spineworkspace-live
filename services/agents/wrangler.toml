@@ -21,3 +21,6 @@ service = "integratewise-pipeline"
 
 [env.staging]
 name = "integratewise-agents-staging"
+
+[env.production]
+name = "integratewise-agents"

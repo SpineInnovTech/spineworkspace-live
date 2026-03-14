@@ -1,12 +1,23 @@
-# CI/CD and Auto Deployment
+# CI/CD and Deployment
 
-**Purpose:** Single reference for continuous integration and automatic deployments. Push to `main` (and optionally `staging`) triggers CI and path-filtered deploys to Cloudflare (Pages + Workers).
+**Deployment model:** **Cloudflare only.** The repo is connected directly to Cloudflare. Push to `main` triggers **Cloudflare Pages** (frontend) and **Cloudflare Workers** (backend). **No GitHub Actions are used for deploy**; all secrets and build env are set in the **Cloudflare Dashboard**. See [SECRETS_CHECKLIST.md](SECRETS_CHECKLIST.md).
 
-**References:** [GETTING_STARTED.md](GETTING_STARTED.md), [DEPLOYMENT_BEST_PRACTICES.md](DEPLOYMENT_BEST_PRACTICES.md), [DEPLOYMENT_CLOUDFLARE_WORKERS_BUILDS.md](DEPLOYMENT_CLOUDFLARE_WORKERS_BUILDS.md).
+**References:** [GETTING_STARTED.md](GETTING_STARTED.md), [SECRETS_CHECKLIST.md](SECRETS_CHECKLIST.md), [DEPLOYMENT_BEST_PRACTICES.md](DEPLOYMENT_BEST_PRACTICES.md), [DEPLOYMENT_CLOUDFLARE_WORKERS_BUILDS.md](DEPLOYMENT_CLOUDFLARE_WORKERS_BUILDS.md).
 
 ---
 
-## 1. CI — Build & Validate
+## 1. Where to set secrets (production)
+
+| Where | What |
+|-------|------|
+| **Cloudflare Pages** | Build env: `VITE_API_BASE_URL`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`. Never service key. |
+| **Cloudflare Workers** | Per-Worker secrets: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `OPENROUTER_API_KEY` (Think, Knowledge), etc. |
+
+GitHub repo secrets are **not** used for deploy. See [SECRETS_CHECKLIST.md](SECRETS_CHECKLIST.md).
+
+---
+
+## 2. CI — Build & Validate (optional)
 
 **Workflow:** `.github/workflows/ci.yml`
 
@@ -21,11 +32,11 @@
 
 ---
 
-## 2. Auto deployment on push to main / staging
+## 3. GitHub Actions (optional — not used for deploy)
 
-Deployments are **path-filtered**: only runs when relevant paths change.
+If you enable GitHub Actions, the workflows below can run CI or manual deploys. **Production deploy is via Cloudflare** (Pages + Workers connected to GitHub); these workflows are optional.
 
-### 2.1 Frontend (Cloudflare Pages — app)
+### 3.1 Frontend (Cloudflare Pages — app)
 
 **Workflow:** `.github/workflows/deploy-frontend.yml`
 
@@ -36,11 +47,11 @@ Deployments are **path-filtered**: only runs when relevant paths change.
 
 **Action:** Builds `@integratewise/web`, deploys to Cloudflare Pages project **integratewise**. Production branch `main` → https://app.integratewise.ai; staging → Pages staging URL.
 
-**Secrets required:** `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_API_BASE_URL`, and optionally `VITE_STREAM_URL`, `VITE_POSTHOG_KEY`, `VITE_SENTRY_DSN`, `VITE_LANDING_URL`.
+**If using this workflow:** Set GitHub secrets (see §5). Otherwise use Cloudflare Pages build (secrets in Cloudflare).
 
 ---
 
-### 2.2 Workers (Cloudflare Workers)
+### 3.2 Workers (Cloudflare Workers)
 
 **Workflow:** `.github/workflows/deploy-workers.yml`
 
@@ -51,11 +62,11 @@ Deployments are **path-filtered**: only runs when relevant paths change.
 
 **Action:** Runs `./scripts/deploy-all-workers.sh <env> <service>`. Post-deploy **Health Check** hits gateway, L2, think, govern.
 
-**Secrets required:** `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`.
+**If using this workflow:** Set `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`. Otherwise deploy Workers via Cloudflare (Workers Builds or Dashboard).
 
 ---
 
-### 2.3 Landing (Cloudflare Pages — integratewise.ai)
+### 3.3 Landing (Cloudflare Pages — integratewise.ai)
 
 **Workflow:** `.github/workflows/deploy-landing.yml`
 
@@ -70,7 +81,7 @@ Deployments are **path-filtered**: only runs when relevant paths change.
 
 ---
 
-### 2.4 Unified Cloudflare workflow (validate + optional frontend/workers)
+### 3.4 Unified Cloudflare workflow (validate + optional frontend/workers)
 
 **Workflow:** `.github/workflows/deploy-cloudflare.yml`
 
@@ -85,7 +96,7 @@ Deployments are **path-filtered**: only runs when relevant paths change.
 
 ---
 
-## 3. Summary: what runs when you push to main
+## 4. Summary (when GitHub Actions are enabled)
 
 | Change in repo | CI | Deploy frontend (app) | Deploy workers | Deploy landing | Deploy-cloudflare (validate + frontend) |
 |----------------|----|------------------------|----------------|----------------|------------------------------------------|
@@ -98,26 +109,16 @@ So: **CI runs on every push/PR to main/staging.** Frontend and Workers each auto
 
 ---
 
-## 4. Required GitHub secrets
+## 5. GitHub secrets (only if you use the workflows above)
 
-Configure in **Settings → Secrets and variables → Actions** (or environment-specific):
+If you enable the deploy workflows, configure **Settings → Secrets and variables → Actions**:
 
 | Secret | Used by |
 |-------|--------|
-| `CLOUDFLARE_API_TOKEN` | All deploy workflows |
-| `CLOUDFLARE_ACCOUNT_ID` | All deploy workflows |
-| `VITE_SUPABASE_URL` | deploy-frontend, deploy-cloudflare |
-| `VITE_SUPABASE_ANON_KEY` | deploy-frontend, deploy-cloudflare |
-| `VITE_API_BASE_URL` | deploy-frontend, deploy-cloudflare |
-| `VITE_STREAM_URL`, `VITE_POSTHOG_KEY`, `VITE_SENTRY_DSN`, `VITE_LANDING_URL` | deploy-frontend, deploy-cloudflare (optional) |
+| `CLOUDFLARE_API_TOKEN` | Deploy workflows |
+| `CLOUDFLARE_ACCOUNT_ID` | Deploy workflows |
+| `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_API_BASE_URL` | deploy-frontend, deploy-cloudflare |
+| `VITE_STREAM_URL`, `VITE_POSTHOG_KEY`, `VITE_SENTRY_DSN`, `VITE_LANDING_URL` | Optional |
 | `VITE_APP_ENTRY_URL`, `VITE_CONTACT_API_URL` | deploy-landing |
 
----
-
-## 5. Alternative: Cloudflare-native builds
-
-You can rely on **Cloudflare’s Git integration** (Pages and/or Workers Builds) so that **push to main** triggers builds and deploys inside Cloudflare. In that case you may disable or narrow the GitHub Actions deploy workflows to avoid double deploys. See [DEPLOYMENT_CLOUDFLARE_WORKERS_BUILDS.md](DEPLOYMENT_CLOUDFLARE_WORKERS_BUILDS.md) and [GETTING_STARTED.md](GETTING_STARTED.md) (§ Deploy).
-
----
-
-*CI runs on every PR/push; frontend, workers, and landing auto-deploy on push when their paths change. Secrets must be set in GitHub (and/or Cloudflare) for deploys to succeed.*
+**Primary path:** Use **Cloudflare’s Git integration** (Pages + Workers Builds). Set all secrets in **Cloudflare Dashboard**. See [SECRETS_CHECKLIST.md](SECRETS_CHECKLIST.md) and [GETTING_STARTED.md](GETTING_STARTED.md) (§ Deploy).

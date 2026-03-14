@@ -211,7 +211,7 @@ If you **added secrets in Cursor** (Settings → Secrets or environment), use th
 |------|--------|--------|
 | **Vars available in the integrated terminal** (e.g. for `wrangler dev`, scripts) | `.vscode/settings.json` → `terminal.integrated.env.osx` / `.linux` / `.windows`. Use **references only**, e.g. `"OPENROUTER_API_KEY": "${env:OPENROUTER_API_KEY}"`. | **Never** put real API keys or secrets in `settings.json`; the file is usually committed. Set the actual value in Cursor Settings → Secrets/Environment or in your shell profile. |
 | **MCP server tokens** (IntegrateWise, GitHub, Cloudflare) | Cursor prompts for MCP inputs (from `.cursor/mcp.json`); values are stored by Cursor, not in the repo. | Don’t hardcode tokens in mcp.json. |
-| **App runtime** (e.g. Vite `VITE_*`, Wrangler) | Local: `apps/web/.env.local`, `services/*/.dev.vars`, or root `.env` (all gitignored). Production: Cloudflare Pages env, Wrangler secrets. | Don’t commit `.env` or `.dev.vars`. |
+| **App runtime** (e.g. Vite `VITE_*`, Wrangler) | Local: `apps/web/.env.local`, `services/*/.dev.vars`, or root `.env` (all gitignored). Production: Cloudflare only (Pages env, Worker secrets in Dashboard). No GitHub Actions for deploy. See docs/SECRETS_CHECKLIST.md. | Don’t commit `.env` or `.dev.vars`. |
 
 ---
 
