@@ -156,7 +156,7 @@ For a single map of **Supabase = primary DB** and **Cloudflare = ops** (queues, 
 
 ### 5.3 Gaps / checklist
 
-- **Workers not in DEPLOYMENT doc:** loader, normalizer, spine-v2, store, connector-sync, govern, act, think, webhook-ingress, agents, l2, billing, tenants, admin — ensure they are deployed (script or Builds) and have required bindings and secrets.
+- **Deploy:** All 21 Workers are listed in **docs/DEPLOYMENT_CLOUDFLARE_WORKERS_BUILDS.md** and in **scripts/deploy-all-workers.sh**; run the script or connect each via Workers Builds.
 - **KV CACHE / CONNECTOR_STATUS:** Pipeline and spine-v2 use different CACHE KV IDs; webhook-ingress and connector-sync use different CONNECTOR_STATUS IDs. Decide whether they should share one namespace and align IDs, or document as intentionally separate.
 - **Pages project names:** Document in one place: integratewise (app), integratewise-landing (landing), and any other (e.g. dev-portal).
 

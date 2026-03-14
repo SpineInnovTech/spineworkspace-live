@@ -19,13 +19,27 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
 # Deploy order: downstream first, gateway last (v3.6 consolidated Workers)
+# All services with wrangler.toml that have [env.production] or top-level name
 SERVICES=(
+  normalizer
+  loader
+  spine-v2
+  connector-sync
   pipeline
   connector
-  mcp-connector
-  intelligence
+  act
+  govern
+  think
   knowledge
+  intelligence
+  mcp-connector
   workflow
+  webhook-ingress
+  billing
+  store
+  admin
+  tenants
+  agents
   l2
   gateway
 )
