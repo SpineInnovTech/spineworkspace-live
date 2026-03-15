@@ -292,11 +292,14 @@ export async function fuseSources(
         openrouterApiKey?: string;
         semanticQuery?: string;
         enableSemanticSearch?: boolean;
+        /** §17.1: When false, exclude Knowledge UI (Flow C compounding) from semantic search. Default true. */
+        includeKnowledgeUI?: boolean;
     } = {}
 ): Promise<FusedSources> {
     const lookbackHours = options.lookbackHours || 72;
     const aiApiKey = options.openrouterApiKey || options.openaiApiKey;
     const aiProvider = options.openrouterApiKey ? 'openrouter' : 'openai';
+    const includeKnowledgeUI = options.includeKnowledgeUI !== false;
 
     const fetchPromises: [
         Promise<{ signals: any[]; metrics: any[]; events: any[] }>,
@@ -316,10 +319,10 @@ export async function fuseSources(
                     entity_type,
                     entity_id,
                     options.semanticQuery,
-                    { topK: 10, minScore: 0.5 }
+                    { topK: 10, minScore: 0.5, includeKnowledgeUI }
                 ).then(r => ({
                     chunks: r.chunks,
-                    sessions: r.sessions,
+                    sessions: includeKnowledgeUI ? r.sessions : [],
                     search_time_ms: (r.query_embedding_time_ms || 0) + (r.search_time_ms || 0)
                 })).catch(() => null)
                 : Promise.resolve(null)

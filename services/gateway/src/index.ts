@@ -393,6 +393,8 @@ function routeKnowledgeRequest(request: Request, env: Env): Promise<Response> {
     rewrittenPath = rewrittenPath.replace('/api/v1/knowledge/', '/v1/knowledge/');
   } else if (rewrittenPath.startsWith('/api/v1/knowledge/triage')) {
     rewrittenPath = rewrittenPath.replace('/api/v1/knowledge/triage', '/v1/triage');
+  } else if (rewrittenPath === '/api/v1/knowledge/inbox') {
+    rewrittenPath = '/v1/knowledge/inbox';
   } else if (rewrittenPath === '/api/v1/knowledge/documents') {
     rewrittenPath = '/v1/knowledge/documents';
   } else if (rewrittenPath.startsWith('/api/v1/knowledge/topics/')) {

@@ -40,6 +40,8 @@ export interface SemanticLookupOptions {
     sourceTypes?: string[];
     includeRelatedEntities?: boolean;
     correlationId?: string;
+    /** §17.1: When false, exclude Knowledge UI (Flow C compounding) from session search. Default true. */
+    includeKnowledgeUI?: boolean;
 }
 
 export interface SemanticLookupResult {
@@ -238,9 +240,11 @@ export async function performEntitySemanticLookup(
     const embeddingTime = Date.now() - embeddingStartTime;
 
     // 2. Search linked context via Knowledge service (with D1 fallback)
+    // §17.1: When includeKnowledgeUI is false, skip session search (Flow C compounding)
+    const includeSessions = options.includeKnowledgeUI !== false;
     const [chunks, sessions] = await Promise.all([
         searchChunks(db, knowledge, tenantId, query, queryEmbedding, options),
-        searchSessions(db, knowledge, tenantId, query, queryEmbedding, options)
+        includeSessions ? searchSessions(db, knowledge, tenantId, query, queryEmbedding, options) : Promise.resolve([])
     ]);
 
     return {

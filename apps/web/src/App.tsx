@@ -300,27 +300,20 @@ function WorkspaceApp({ authMethods }: WorkspaceAppProps = {}) {
     (stepIndex: number, partial: Partial<{
       userName: string; userType: string; industry: string; departments: string[];
       activeCtx: CTXEnum; companySize: string; connectedApps: string[];
-      desiredOutcome: string; workspaceName: string;
+      desiredOutcome: string; workspaceName: string; workspaceType?: string;
     }>) => {
       if (!getApiBaseUrl()) return;
-      // Progressive hydration: seed spine config after industry (step 1) and departments (step 2)
-      if (stepIndex === 1 && partial.industry) {
+      // Progressive hydration: seed spine config after Profile (step 1) — 4-screen flow
+      if (stepIndex === 1 && (partial.industry || partial.departments?.length)) {
         workspace.initialize({
           userName: partial.userName || "User",
           connectedApps: [],
-          industry: partial.industry,
+          industry: partial.industry || "SAAS_TECH",
           userType: partial.userType || "work",
           activeCtx: partial.activeCtx || "CTX_BIZOPS",
-          departments: partial.departments ?? [],
-        }).catch(() => {});
-      } else if (stepIndex === 2 && partial.industry && partial.departments?.length) {
-        workspace.initialize({
-          userName: partial.userName || "User",
-          connectedApps: [],
-          industry: partial.industry,
-          userType: partial.userType || "work",
-          activeCtx: partial.activeCtx || "CTX_BIZOPS",
-          departments: partial.departments,
+          departments: partial.departments ?? ["SALES"],
+          companySize: partial.companySize,
+          workspaceType: partial.workspaceType,
         }).catch(() => {});
       }
     },
@@ -338,6 +331,8 @@ function WorkspaceApp({ authMethods }: WorkspaceAppProps = {}) {
       connectedApps: string[];
       desiredOutcome: string;
       workspaceName: string;
+      workspaceType?: string;
+      linkKnowledgeUIToEntity360?: "yes" | "no";
     }) => {
       // If user registered a name during sign-up, pass it forward
       const finalData = registeredName
@@ -368,13 +363,14 @@ function WorkspaceApp({ authMethods }: WorkspaceAppProps = {}) {
             userName: finalData.userName,
             activeCtx: finalData.activeCtx,
             orgType,
-            // New fields from 7-step onboarding
             industry: finalData.industry,
             companySize: finalData.companySize,
             userType: finalData.userType,
             departments: finalData.departments,
             desiredOutcome: finalData.desiredOutcome,
             workspaceName: finalData.workspaceName,
+            workspaceType: finalData.workspaceType,
+            linkKnowledgeUIToEntity360: finalData.linkKnowledgeUIToEntity360,
           });
           // L3 Adaptive Spine: seed schema observations for primary department
           const domain = finalData.departments[0] || "SALES";
@@ -437,7 +433,11 @@ function WorkspaceApp({ authMethods }: WorkspaceAppProps = {}) {
 
   if (authState === "onboarding") {
     return (
-      <OnboardingFlow onComplete={handleOnboardingComplete} onStepComplete={handleOnboardingStepComplete} />
+      <OnboardingFlow
+        onComplete={handleOnboardingComplete}
+        onStepComplete={handleOnboardingStepComplete}
+        userEmail={authMethods?.user?.email ?? undefined}
+      />
     );
   }
 

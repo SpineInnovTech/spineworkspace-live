@@ -236,15 +236,17 @@ export default {
       return thinkWorker.queue(batch, env);
     }
 
-    if (queueName === 'intelligence.act') {
-      // Act: process approved actions
-      // Act app doesn't export a queue handler — messages trigger action execution
+    if (queueName === 'intelligence-act' || queueName === 'intelligence.act') {
+      // Act: process approved actions (HITL path: action_id + approval_token; Think path: action_proposal_id)
       for (const message of batch.messages) {
         try {
+          const body = message.body as Record<string, unknown>;
+          const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+          if (body?.tenant_id) headers['x-tenant-id'] = String(body.tenant_id);
           const actionRequest = new Request('http://internal/act/execute', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(message.body),
+            headers,
+            body: JSON.stringify(body),
           });
           await actApp.fetch(actionRequest, env);
           message.ack();

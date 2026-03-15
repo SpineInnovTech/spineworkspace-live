@@ -58,6 +58,7 @@ service = "integratewise-connector"
 [[services]]
 binding = "WORKFLOW"
 service = "integratewise-bff"
+# Used by Think for link_knowledge_ui_to_entity360 (§17.1)
 
 # Flow C: session embeddings written to Knowledge Bank
 [[services]]

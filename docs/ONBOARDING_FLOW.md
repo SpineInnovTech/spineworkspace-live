@@ -2,7 +2,21 @@
 
 Single reference for **L0 Onboarding**: UI steps → API → BFF → `tenant_spine_config` → Workspace (first domain, nav, Work modules).
 
-**Related:** [ONBOARDING_QUESTIONS_CHECK.md](ONBOARDING_QUESTIONS_CHECK.md) (questions and payload), [HARDENING_AND_WIRING.md](HARDENING_AND_WIRING.md) (BFF endpoints), [AGENTS.md](AGENTS.md) (invariant: onboarding drives Work).
+**Related:** [ONBOARDING_QUESTIONS_CHECK.md](ONBOARDING_QUESTIONS_CHECK.md) (questions and payload), [HARDENING_AND_WIRING.md](HARDENING_AND_WIRING.md) (BFF endpoints), [AGENTS.md](AGENTS.md) (invariant: onboarding drives Work).  
+**Design alignment:** [ONBOARDING_DESIGN_ALIGNMENT.md](ONBOARDING_DESIGN_ALIGNMENT.md) — Figma / L0 four-stage design vs current 7-step implementation; what’s missing and recommended sequence.
+
+---
+
+## Target design (Figma / L0 four stages)
+
+The documented L0 spec and Figma design describe **four stages** (see [PRODUCT_ARCHITECTURE_FROM_CODE.md](architecture/PRODUCT_ARCHITECTURE_FROM_CODE.md) § L0, [ONBOARDING_DESIGN_ALIGNMENT.md](ONBOARDING_DESIGN_ALIGNMENT.md)):
+
+1. **Entry + AI Insights** — Name + DOB; AI personality → working style, strengths, growth areas (first “wow moment”).
+2. **AI Loader Demo** — Natural language input → structured actions across tools (second “wow moment”).
+3. **Context Selection** — Two paths: Productivity Hub (OS) or CS Platform; signup (Google OAuth / email) here.
+4. **Tool Connect + First Hydration** — Connect 1–2 tools (OAuth/upload); backfill via 8-stage pipeline; workspace bootstrap.
+
+The **current implementation** is **4 screens** (optimized from 7): Welcome + Usage Type → Profile → Goals + Workspace → Connect. Gaps vs Figma: **Entry + AI Insights** and **AI Loader Demo** are missing; **Context Selection** is implemented as Usage Type + Industry + Departments. Full gap analysis: [ONBOARDING_DESIGN_ALIGNMENT.md](ONBOARDING_DESIGN_ALIGNMENT.md).
 
 ---
 
@@ -28,24 +42,29 @@ Single reference for **L0 Onboarding**: UI steps → API → BFF → `tenant_spi
 | Where | What |
 |-------|------|
 | **App.tsx** | After auth: if `user_metadata.onboarding_complete` → workspace; else → onboarding. |
-| **OnboardingFlow** | `apps/web/src/components/onboarding/onboarding-flow.tsx` — 7 steps, collects Who/Why/Domain + tools + outcome. |
+| **OnboardingFlow** | `apps/web/src/components/onboarding/onboarding-flow.tsx` — 4 screens: Welcome + Usage Type → Profile → Goals + Workspace → Connect. |
 | **On complete** | `handleOnboardingComplete` → spine.initialize (legacy) + workspace.initialize + workspace.initializeSpine → set auth metadata → `setAuthState("workspace")`. |
 
 ---
 
-## 2. Steps and payload
+## 2. Steps and payload (4-screen flow)
 
-| Step | Collects | Maps to backend |
-|------|----------|-----------------|
-| 0 | userType (personal / work / business) | userType → orgType (business→HYBRID, else PRODUCT) |
-| 1 | industry (11 options) | industry |
-| 2 | departments (multi-select, 12) | departments → domains; first → activeCtx |
-| 3 | companySize | companySize |
-| 4 | connectedApps (connector IDs) | connected_connectors |
-| 5 | desiredOutcome (6 options) | desired_outcome (audit + depth_matrix_snapshot) |
-| 6 | firstName, lastName, workspaceName | userName, workspaceName (depth_matrix_snapshot) |
+| Screen | Step id | Collects | Maps to backend |
+|--------|---------|----------|-----------------|
+| 0 | welcome-usage | userType (personal / work / business) | userType → orgType (business→HYBRID, else PRODUCT) |
+| 1 | profile | industry (11), departments (12), companySize | industry + departments → **Schema Picker**; feeds getSpineConfig(industry, domain) |
+| 2 | goals-workspace | desiredOutcome, workspaceName, workspaceType, userName, **linkKnowledgeUIToEntity360** | depth_matrix_snapshot; link_knowledge_ui_to_entity360 gates Entity 360/Twin access to Knowledge UI |
+| 3 | connect | connectedApps (connector IDs) | connected_connectors |
 
-**Progressive hydration:** Optional `onStepComplete` after step 1 and 2 calls `workspace.initialize` with partial data so tenant config exists before final submit.
+**Skip Profile:** When user skips Profile, defaults apply: industry=SAAS_TECH, department=SALES, companySize=startup. Schema Picker always has baseline.
+
+**Skip Connect:** When user skips Connect (step 3), `handleComplete` runs with whatever is in state; connectedApps may be empty.
+
+**Personal usage type:** For `userType: "personal"`, orgType=PRODUCT; Schema Router uses BIZOPS or first department as fallback when domains are minimal.
+
+**Progressive hydration:** `onStepComplete` after Profile (step 1) calls `workspace.initialize` with partial data so tenant config exists before final submit.
+
+**Legacy step mapping (for API/BFF):** Old step 0–6 map to screens: 0→welcome; 1→profile (industry+dept+companySize); 2→goals-workspace; 3→connect. Final payload merges all.
 
 ---
 
@@ -53,7 +72,7 @@ Single reference for **L0 Onboarding**: UI steps → API → BFF → `tenant_spi
 
 | Call | Path | Body (key fields) | BFF behaviour |
 |------|------|-------------------|---------------|
-| **workspace.initialize** | `POST /api/v1/workspace/initialize` | userName, activeCtx, orgType, departments, connectedApps, industry, companySize, userType, desiredOutcome, workspaceName | Upsert `tenant_spine_config`: domains=departments, active_ctx, org_type, depth_matrix_snapshot (domains, connected_connectors, industry, company_size, desired_outcome, workspace_name), connected_connectors; industry, company_size, user_type columns (migration 054). Audit log. |
+| **workspace.initialize** | `POST /api/v1/workspace/initialize` | userName, activeCtx, orgType, departments, connectedApps, industry, companySize, userType, desiredOutcome, workspaceName, workspaceType, **linkKnowledgeUIToEntity360** | Upsert `tenant_spine_config`: depth_matrix_snapshot includes link_knowledge_ui_to_entity360 (boolean). When true, Entity 360 and Twin can read Knowledge UI (compounding space) for truth + context. Audit log. |
 | **workspace.initializeSpine** | `POST /api/v1/workspace/initialize-spine` | domain (departments[0]), connectors, industry | Seed domain-specific schema observations (expected fields, completeness) for Adaptive Spine. |
 
 Gateway: `/api/v1/workspace` → BFF. Auth: JWT + x-tenant-id (user id as tenant_id).
@@ -64,7 +83,7 @@ Gateway: `/api/v1/workspace` → BFF. Auth: JWT + x-tenant-id (user id as tenant
 
 | Store | Content |
 |-------|---------|
-| **tenant_spine_config** | tenant_id, domains (from departments), active_ctx, org_type, schema_version, depth_matrix_snapshot (domains, connected_connectors, industry, company_size, desired_outcome, workspace_name), connected_connectors, industry, company_size, user_type, updated_at. |
+| **tenant_spine_config** | tenant_id, domains, active_ctx, org_type, schema_version, depth_matrix_snapshot (domains, connected_connectors, industry, company_size, desired_outcome, workspace_name, workspace_type, **link_knowledge_ui_to_entity360**), connected_connectors, industry, company_size, user_type, updated_at. |
 | **audit_log** | action=workspace.initialize; details: connectedApps, role, userName, activeCtx, departments, industry, companySize, userType, desiredOutcome, workspaceName. |
 | **Spine seed** | initializeSpine: domain-specific observations for primary domain and selected connectors. |
 
@@ -72,6 +91,8 @@ Gateway: `/api/v1/workspace` → BFF. Auth: JWT + x-tenant-id (user id as tenant
 
 ## 5. How onboarding drives Work
 
+- **Schema Picker:** Onboarding industry + departments → tenant_spine_config. Schema Router resolves baseline = getSpineConfig(industry, department) ∪ tenant-grown (spine_schema_registry). See FULL_DATA_FLOW_SPEC §14.
+- **Knowledge UI → Entity 360 / Twin:** When user selects "Yes, link Knowledge to AI" (linkKnowledgeUIToEntity360=yes), depth_matrix_snapshot.link_knowledge_ui_to_entity360=true. Entity 360 and Twin agent can then read Knowledge UI (compounding space) for truth + context. When "No", they see only Spine + Flow B Knowledge; Knowledge UI stays separate.
 - **First domain:** `departments[0]` is the initial Work domain; WorkspaceShell receives `initialCtx` from first department’s CTX (e.g. SALES → CTX_SALES).
 - **Nav and modules:** BFF dashboard, projection, readiness use `getTenantSpineConfigJson()`; response includes `tenant_domains`. Workspace nav and content router use tenant config so only admitted domains and modules appear.
 - **Loader / Normalizer:** When Supabase env is set, Loader uses `getTenantAllowedDomainKeys(tenant_spine_config.domains)`; Normalizer uses `getTenantAllowedEntityTypes()`. So only data for onboarding-selected domains/entities enters the Spine.

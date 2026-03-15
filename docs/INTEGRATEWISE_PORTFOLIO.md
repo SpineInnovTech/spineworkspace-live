@@ -1,13 +1,12 @@
-# IntegrateWise Portfolio
+# IntegrateWise Portfolio — End-to-End
 
-Official product and company portfolio: what IntegrateWise is, why it exists, and how it works.  
+Official product and company portfolio: what IntegrateWise is, why it exists, and how it works. Single document; no external references.
+
 **Company:** IntegrateWise LLP | **Founder & CEO:** Nirmal Prince J | **Headquarters:** Bengaluru, India  
-
-For definitions of **Spine**, **Entity 360**, **THINK**, **GOVERN**, **Flow A/B/C**, and other terms, see [Terminology & references](#terminology--references) below. **Technical details (code paths, API, full doc index):** [TECHNICAL_DOCUMENT.md](TECHNICAL_DOCUMENT.md).
 
 ---
 
-# 1. IntegrateWise Portfolio (Company & Product)
+# 1. Company & Product Overview
 
 ## 1.1 Company Overview
 
@@ -67,59 +66,317 @@ The **Spine (SSOT)** is intelligent plumbing that connects: (1) your full tech s
 
 ---
 
-## 1.4 Product Architecture
+## 1.4 Product Vision & Philosophy
 
-High-level layers:
+| Item | Statement |
+|------|-----------|
+| **Product** | IntegrateWise OS — Universal Cognitive Operating System |
+| **Tagline** | Stop Being the Human Cable Between Your Own Technology |
+| **Philosophy** | AI That Thinks in Context, Waits for Approvals |
+| **Promise** | Your tools, your AI, your data, your context, your memory — connected through one spine. No migration; cognitive value only. |
 
-```
-Workspace Layer        — Where people work (domain modules, dashboards, queues, approvals)
-Cognitive Layer        — Where AI thinks (Entity 360 → THINK → GOVERN → HITL → ACT)
-Spine (SSOT)           — Where truth lives. Intelligent plumbing connecting full tech stack, emails, conversations, docs, Slack into one living nervous system; adaptive and universal; grows with the user.
-```
+**Long-term direction**
 
-- **Workspace** — Where people work. Domain-specific modules (Sales, CS, RevOps, Marketing, Finance, etc.), onboarding, Integrations Hub, and approval queues. All content is driven by the tenant’s Spine schema.
-- **Cognitive layer** — Where AI thinks. Reads only from Spine + Knowledge + Signals (Entity 360). Proposes actions; does not execute without approval.
-- **Spine (SSOT)** — Where truth lives. Intelligent plumbing that connects your full tech stack, emails, conversations, and docs (Notion, Drives, Coda, Slack) into one living nervous system. Adaptive (fits any user: Student, Working Professional, Business Person); industry- and department-agnostic; **grows with the user** and becomes stronger. Connectors and pipeline write Spine-shaped data; schema is adaptive (baseline from onboarding, growth from sync).
+- **AI coworkers that operate safely** — Agents that propose; humans approve. Full audit and denial learning.
+- **Organizations operating through knowledge graphs** — Spine as the backbone; Entity 360 and cross-tool intelligence as the default.
+- **Intelligence tied to goals and outcomes** — Department and industry-aware schema; recommendations and actions aligned to business outcomes.
 
 ---
 
-## 1.5 Core Product Loop
+## 1.5 Goals and Metrics Must Be Trackable
 
-The core operating model:
+**Principle:** Whether it is website tracking, tools, rendering a service, or the company delivering a product, the **product owner** (our company or the client company) must be able to **measure the product’s goals and metrics**. Either our company’s benefit from the process or the client’s goals and metrics must be tracked so that “something has been done” is measurable.
+
+- **Applies to:** Website tracking, tools, services, product delivery, dashboards, connectors, and any capability we ship. No delivery without a way to track goals or metrics.
+- **Product owner:** Can be our company (measuring benefit from the process) or the client company (measuring their goals and metrics). Either way, outcomes must be visible.
+- **Strategic Hub:** Business goals, values, tools, and ROI mapping must be trackable; all features should support this principle.
+
+---
+
+# 2. Product Architecture (Detailed)
+
+## 2.1 High-Level Layers
+
+```
+Workspace Layer (L1)   — Where people work (domain modules, dashboards, queues, approvals)
+Cognitive Layer (L2)   — Where AI thinks (Entity 360 → THINK → GOVERN → HITL → ACT)
+Spine (SSOT)          — Where truth lives. Intelligent plumbing connecting full tech stack, emails, conversations, docs, Slack into one living nervous system; adaptive and universal; grows with the user.
+```
+
+- **Workspace (L1)** — Where people work. Domain-specific modules (Sales, CS, RevOps, Marketing, Finance, etc.), onboarding, Integrations Hub, and approval queues. All content is driven by the tenant’s Spine schema and Depth Matrix.
+- **Cognitive layer (L2)** — Where AI thinks. Reads only from Spine + Knowledge + Signals (Entity 360). Proposes actions; does not execute without approval.
+- **Spine (SSOT)** — Where truth lives. Intelligent plumbing that connects your full tech stack, emails, conversations, and docs (Notion, Drives, Coda, Slack) into one living nervous system. Adaptive; industry- and department-agnostic; **grows with the user**. Connectors and pipeline write Spine-shaped data only; schema = baseline (industry × department from onboarding) ∪ tenant-grown (from connector sync).
+
+**Core principle:** If it’s not in the Adaptive Spine, it’s not in the system. Whatever happens in the workspace — connectors, onboarding, data schema, every screen, every module, every domain, every use case — is **available and delivers value** only when it is based on the adaptive schema. No exception.
+
+---
+
+## 2.2 Four-Layer Stack (L0–L3)
+
+| Layer | Name | Role |
+|-------|------|------|
+| **L0** | Onboarding | who/why/domain → create or select tenant’s Adaptive Spine config (`tenant_spine_config`), initialize workspace, initialize-spine. No onboarding without Spine schema. You declare who you are, what you do, and which apps you use; that is saved as your workspace setup; only data that fits that setup is pulled in and shown. |
+| **L1** | Workspace | Personal + Work (domain from L0); nav and content from Spine + Depth Matrix. Two views only: Personal and Work (domain from L0). |
+| **L2** | Cognitive layer | Entity 360, THINK, GOVERN, HITL, ACT, ADJUST — all on Spine only. Reads and writes only Spine tables/views. |
+| **L3** | Backend | Gateway, BFF (workflow), connector, loader (8-stage), normalizer, spine-v2, think, govern, act, knowledge; all Spine-shaped. |
+
+**Data rule:** Every piece of data must flow through L3 before reaching L1 or L2. No shortcuts.
+
+---
+
+## 2.3 Core Product Loop (Engine Loop)
 
 ```
 LOAD → NORMALIZE → STORE → THINK → REVIEW & APPROVE (GOVERN) → ACT → REPEAT
 ```
 
-- **LOAD** — Connectors (Flow A: structured tools) and document ingest (Flow B) feed the pipeline. No full sync; creamy + needed + delta.
-- **NORMALIZE** — 8-stage pipeline (Analyzer → Classifier → Filter → Refiner → Extractor → Validator → Sanity Scan → Sectorizer); tenant-scoped; Spine-shaped only.
-- **STORE** — Spine (Supabase) + Knowledge (embeddings, sessions). Single source of truth = Spine.
-- **THINK** — Entity 360 → action proposals. Evidence and audit trail.
-- **GOVERN** — Hard gate. No approval token = no execution. HITL queue (Pending / Approved / Rejected).
-- **ACT** — Approved actions execute via connectors; results re-enter the pipeline. Denials feed ADJUST (decision memory).
-- **REPEAT** — Updated Spine feeds the next THINK cycle.
+| Step | What happens |
+|------|----------------|
+| **LOAD** | Connectors (Flow A: structured tools) and document ingest (Flow B) feed the pipeline. No full sync; only creamy + needed + delta. |
+| **NORMALIZE** | 8-stage pipeline (Analyzer → Classifier → Filter → Refiner → Extractor → Validator → Sanity Scan → Sectorizer); tenant-scoped; Spine-shaped only. Loader runs the 8 stages; Normalizer sectorizes and writes Spine-shaped data. |
+| **STORE** | Spine (Supabase) + Knowledge (embeddings, sessions). Single source of truth = Spine. |
+| **THINK** | Entity 360 (Spine + Knowledge + Signals) → action proposals. Evidence and audit trail. Consumes Entity 360 only; produces action_proposals (Spine-shaped). |
+| **GOVERN** | Hard gate. No approval token = no execution. Policy checks use Spine + proposal. |
+| **HITL** | Human-in-the-loop: Pending / Approved / Rejected queues. User approves or denies. Approve → ACT; Deny → ADJUST. |
+| **ACT** | Executes only when GOVERN allows and HITL approved; writes back via connectors; results re-enter the pipeline. |
+| **ADJUST** | Learns from denials; feedback into extraction/scoring; decision memory. |
+| **REPEAT** | Updated Spine feeds the next THINK cycle. |
 
 ---
 
-## 1.6 Key Components
+## 2.4 Eight-Stage Pipeline (Loader + Normalizer)
+
+Every data object must pass through all 8 stages. No bypass. Stages are tenant-scoped and Spine-shaped only.
+
+| Stage | Name | Responsibility |
+|-------|------|----------------|
+| **S1** | Analyzer | SHA-256 fingerprint, envelope with metadata |
+| **S2** | Classifier | data_kind detection, domain mapping, PII sensitivity scan |
+| **S3** | Filter | Idempotency check (fingerprints), tenant validation; drops entities whose domain or entity_type is not in tenant’s allowed set |
+| **S4** | Refiner | Split composites, extract cross-ref IDs, normalize field names |
+| **S5** | Extractor | Map to canonical schema (Spine column names), extract text/file metadata |
+| **S6** | Validator | Required field checks, type validation, warning vs error |
+| **S7** | Sanity Scan / Split Router | Generate write plan (Spine / Context / Audit targets) |
+| **S8** | Sectorizer / Writers | Execute write plan; sectorize writes only to Spine tables |
+
+**Loader** runs the 8 stages; **Normalizer** applies tenant entity-type filter, canonical mapping, and sectorize. All writes go only to Spine tables (Supabase).
+
+---
+
+## 2.5 Initial Load, Delta Load, Synchronization
+
+Data reaches the Spine in a **two-phase initial load** (no full sync), then **delta load** for ongoing sync.
+
+| Phase | Goal | When | What |
+|-------|------|------|------|
+| **Initial — Phase 1 (creamy)** | First value in **60 seconds** | Right after connect or “Sync now” | Creamy subset only: capped, high-value (e.g. top N accounts, open deals, last 7 days). Parameters: `phase: 'creamy'`; no full dump. |
+| **Initial — Phase 2 (needed)** | Only needed information | ~1 day after Phase 1 | Selective extraction per tenant Spine schema + Depth Matrix. Parameters: `phase: 'needed'`; chunked, cursor-based. No full sync. |
+| **Delta load** | Incremental sync | After initial; cron or on-demand | Only records created/updated since `since` (e.g. last_sync_at). Parameters: `fullSync: false`, `since: <ISO>`. |
+
+**Explicit:** No full sync. No full migration. Only creamy (60s) + needed (~1 day) + delta. Connector-sync calls CONNECTOR with `phase` / `since` / `cursor`; entities → pipeline queue → 8-stage pipeline → Normalizer → Spine.
+
+---
+
+## 2.6 Three Data Flows (Flow A, Flow B, Flow C)
+
+Flow B and Flow C are **connectors** like Flow A. Only Flow A and Flow B link to truth; **Flow C never** updates the Spine.
+
+### Truth boundary rule
+
+**Only Flow A and Flow B can update the Spine. Flow C never updates the Spine.** Entity 360 is built from truth-backed data only; AI chat and session content never write to Spine, Context, or Entity 360.
+
+### Flow summary
+
+| Flow | Name | Connectors | Link to truth? | Where it lands |
+|------|------|------------|----------------|----------------|
+| **Flow A** | Structured Truth | CRM, billing, support, productivity, etc. | **Yes.** | Connector → Loader (8 stages) → Normalizer → **Spine** → Entity 360 |
+| **Flow B** | Evidence Linking | Doc, Mail, PDF, Images, Chats | **Yes.** Docs, mails stay intact and connected to Spine. | Ingest → entity linking → **Spine** (context_extractions, files, entity_type/entity_id); Knowledge linked. |
+| **Flow C** | AI Knowledge | AI connectors; AI chats via AI agents only. | **No.** AI chats and conversations never link to truth or context. | Flow C → **Knowledge UI** only (read-only for insights). Never Spine, never Entity 360. BYOK (Bring Your Own Key) for AI tools. |
+
+**Entity 360** = Spine + Knowledge + Signals (**Flow A + Flow B only**). Flow C does not feed Entity 360; AI has read-only access to Library and Knowledge for insights.
+
+### Cognitive loop (one full sequence)
+
+1. **Spine (Truth) + Context + Knowledge** → 2. **Entity 360** (read-only) → 3. **No-Hallucination Library** (AI grounding, read-only) → 4. **THINK** (insights + action_proposals) → 5. **GOVERNANCE** (hard gate, policy, audit) → 6. **HITL** (human Approve/Deny) → 7. **ACT** (execute) or **ADJUST** (decision memory on deny) → 8. **Pipeline re-ingest** → Spine updated → REPEAT.
+
+Evidence and audit are logged at every step.
+
+---
+
+## 2.7 Cognitive Layer (L2) — Detail
 
 | Component | Role |
 |-----------|------|
-| **Adaptive Spine (SSOT — Universal Intelligence Layer)** | **Intelligent plumbing** that connects: full tech stack (CRM, Tally, WhatsApp, machines, emails, bots, product usage, history); emails + conversations + AI chat (tools and AI know you and your work); saved info and docs (Notion, Drives, Coda, Slack). **One living nervous system.** Adaptive (Student / Working Professional / Business Person); industry- and department-agnostic; **grows with the user** and becomes stronger. Schema = baseline (industry × department from onboarding) ∪ tenant-grown (from connector sync). *Proved: saved attrition of red account worth $8M; Spine enabled Truth + Context + AI proactive insights from complete tech stack.* |
-| **Context layer** | Tracks current operational state; context and signals linked to Spine entities. Entity 360 = Spine + Knowledge + Signals. |
-| **Knowledge layer** | Stores documents, embeddings, AI-generated summaries and insights. Flow B (unstructured) lands here and links to Spine. Flow C (AI chat) reads from here; never writes to Spine. |
-| **Agent colony** | Specialized AI agents (THINK, GOVERN, ACT, ADJUST) that analyze Entity 360, propose actions, enforce policy, and execute only after approval. |
+| **Entity 360** | Single view from Spine + Knowledge + Signals — the only input THINK reads from. Read-only; Flow A + B only. |
+| **THINK** | Consumes Entity 360; produces action_proposals (Spine-shaped); evidence refs. |
+| **GOVERN** | Hard gate: no execution without approval token; policy checks use Spine + proposal. |
+| **HITL** | Pending actions in queue; UI shows Pending / Approved / Rejected; user Approve or Deny. Approve → ACT; Deny → ADJUST. |
+| **ACT** | Executes only when GOVERN allows and HITL approved; connector write-back; re-ingest to pipeline. |
+| **ADJUST** | Learns from denials; decision_memory; feedback into extraction/scoring and Think. |
+
+**Rule:** L2 reads and writes **only** Spine tables/views. No parallel “intelligence schema.” Value only when the whole loop is Spine-based.
+
+### Governance stages (full list)
+
+| Stage | What it does |
+|-------|----------------|
+| **Policy check** | GOVERN: hard gate; no execution without approval token. Policy rules evaluated against tenant/role and proposal. |
+| **Audit log** | Every material step (proposals, approvals, denials, ACT execution) logged with correlation_id, tenant_id, user_id, action_id, decision. |
+| **Correlation ID** | Request tracing end-to-end (x-correlation-id). |
+| **Approval token** | x-approval-token required for ACT. No token = no execution. |
+| **Tenant / role resolution** | tenant_id and user_id resolved from auth and headers; all reads/writes scoped to tenant Spine config and RBAC. |
+| **Idempotency** | x-idempotency-key on writes where applicable to prevent duplicate execution. |
+| **Evidence and citations** | evidence_refs and proposal metadata linked so every recommendation is traceable to Spine/context. |
 
 ---
 
-## 1.7 Integrations
+## 2.8 Key Components Summary
+
+| Component | Role |
+|-----------|------|
+| **Adaptive Spine (SSOT)** | Intelligent plumbing: full tech stack (CRM, Tally, WhatsApp, emails, bots, product usage, history); emails + conversations + AI chat; saved info and docs (Notion, Drives, Coda, Slack). One living nervous system. Schema = baseline (industry × department from onboarding) ∪ tenant-grown (from connector sync). Proved: saved attrition of red account worth $8M. |
+| **Context layer** | Tracks current operational state; context and signals linked to Spine entities. Entity 360 = Spine + Knowledge + Signals. |
+| **Knowledge layer** | Documents, embeddings, AI-generated summaries. Flow B lands here and links to Spine. Flow C reads from here; never writes to Spine. |
+| **Agent colony** | THINK, GOVERN, ACT, ADJUST — analyze Entity 360, propose actions, enforce policy, execute only after approval. |
+
+---
+
+## 2.9 Twelve Departments × Eleven Industries (12×11 Model)
+
+The Spine uses a **two-axis model**: not a flat list of domains. **Industry = Resource Type** (base schema); **Department = Trait** (functional behaviour). Schema = **f(Industry, Department)**.
+
+### 12 Departments (functional axes)
+
+| # | Department | Description |
+|---|------------|-------------|
+| 1 | Sales | Pipeline, deals, forecasting, territories |
+| 2 | Marketing | Campaigns, attribution, MQLs, content |
+| 3 | RevOps | Revenue operations, quota, forecasting accuracy |
+| 4 | Customer Success | Health scores, renewals, adoption, outcomes |
+| 5 | Support | Tickets, SLA, CSAT, knowledge base |
+| 6 | Engineering | Sprints, incidents, deploys, DORA metrics |
+| 7 | Product | Features, roadmap, usage analytics |
+| 8 | Finance | Invoices, AR/AP, rev rec, cash flow, DSO |
+| 9 | Legal | Contracts, clauses, obligations, compliance |
+| 10 | HR | HRIS, comp bands, engagement, attrition risk |
+| 11 | Supply Chain | Orders, inventory, suppliers, fulfilment |
+| 12 | Service Ops | Field service, work orders, asset management |
+
+### 11 Industries (vertical schema extensions)
+
+| # | Industry | Schema extensions (examples) |
+|----|----------|-----------------------------|
+| 1 | SaaS / Technology | Product usage, MRR/ARR, churn, feature adoption |
+| 2 | Professional Services | Utilisation, billable hours, project margin |
+| 3 | Healthcare | Patient, Claim, Provider, HIPAA compliance |
+| 4 | Education | Student, Enrolment, Course, LMS outcomes |
+| 5 | Manufacturing | BOM, production orders, quality, shop floor |
+| 6 | Automotive | Vehicle, VIN, service history, warranty, parts |
+| 7 | Retail / Commerce | SKU, inventory, POS, customer lifetime value |
+| 8 | Financial Services | Portfolio, KYC, risk scoring, regulatory |
+| 9 | Logistics | Shipment, route, carrier, customs, tracking |
+| 10 | Media | Content, audience, rights, distribution |
+| 11 | Public Sector | Citizen, case, compliance, grant, audit |
+
+**Composition:** Department (trait) × Industry (resource type). Example: Healthcare × Sales = Sales pipeline + Healthcare entities (Patient, Provider, Claim, HIPAA). Depth Matrix and tenant Spine config define what is unlocked per department and industry.
+
+---
+
+## 2.10 Schema Growth and Schema Router
+
+The Spine schema **grows per tenant** over time (connector syncs, new tools, pipeline runs). The **Schema Router** resolves “which spine applies for this tenant” by **merging baseline (industry × department) with tenant-grown state**.
+
+**How the schema grows**
+
+- **Onboarding:** Seeds entity types and priority fields from getSpineConfig(industry, domain) into tenant_spine_config and spine_schema_registry.
+- **Pipeline / Connector sync:** When entities are written, new fields and entity types are recorded in `spine_schema_registry` for that tenant_id.
+- **New connectors:** When a tenant connects another tool, sync runs and more rows go into spine_schema_registry.
+
+**Router rule:** Resolved spine for a tenant = **baseline(industry, department) ∪ tenant-grown** (from spine_schema_registry). Allowed entity types = baseline entity types ∪ entity types observed in spine_schema_registry for that tenant. Expected/priority fields = baseline priority_fields ∪ observed fields in spine_schema_registry. So when the schema grows (e.g. new connector or sync), the system picks it up without a code deploy.
+
+---
+
+## 2.11 Connectors and Catalog
+
+- **Catalog:** 50 connectors. Roles: (1) Frontend discovery — Integrations Hub and onboarding list/filter by department/industry; (2) Backend routing — Loader resolves provider to adapter for sync; (3) Domain intelligence — Domain Masters use catalog for Entity Mapping → Normalizer → Spine.
+- **Auth:** OAuth or API key per connector. Catalog API: GET /api/v1/connectors/catalog returns serializable catalog with authReady per id.
+- **Connector path (Flow A):** Discovery → Connect (OAuth) → Initial sync (creamy) → Loader → pipeline queue → 8-stage pipeline → Normalizer → Spine. Delta sync uses same path with `since` / `cursor`.
+- **By domain:** CRM (6): Salesforce, HubSpot, Pipedrive, Zoho CRM, Freshsales, Close. Support (6): Zendesk, Intercom, Help Scout, Front, Freshdesk, Kustomer. Communication (6): Slack, Teams, Zoom, Twilio, Discord, WhatsApp Business. Marketing (6), Finance (6), Analytics (5), Engineering (5), Productivity (5), Commerce (3), AI (2): OpenAI, Cohere.
+- **Other layers:** Gateways (API Gateway, webhook ingress, auth); MCP (Flow C: AI chat/memory; read-only; never writes to Spine); AI Connectors (LLM, embeddings); Accelerators (pre-built packs); Webhooks (inbound → Loader → pipeline → Spine).
+
+All connectors are **based on Spine only**: which entities and fields they sync and how they map are derived from the Adaptive Spine schema and the tenant’s Depth Matrix. No connector writes a field that does not exist in the Spine.
+
+---
+
+## 2.12 Request Path and Wiring (End-to-End)
+
+**Frontend → Gateway → Worker → Spine/stores.** All traffic goes through the Gateway; all data is Spine-shaped or Spine-linked.
+
+| Step | Component | Wiring |
+|------|-----------|--------|
+| 1 | **Frontend** | apiFetch(path) with Authorization (Bearer JWT), x-tenant-id, x-view-context. Base: Gateway URL. Calls: getTenantConfig, getDashboard, getReadiness, initializeWorkspace, getApprovalQueue, hitlAction(actionId, decision), getEvidence, pipeline/connector/intelligence/knowledge as needed. |
+| 2 | **Gateway** | JWT + RBAC; path prefix → binding; forwards to BFF | CONNECTOR | PIPELINE | INTELLIGENCE | KNOWLEDGE. CORS: Authorization, x-tenant-id, x-idempotency-key, x-correlation-id, x-view-context, x-approval-token. |
+| 3 | **Downstream** | BFF (workspace, HITL, evidence, analytics); CONNECTOR (sync, OAuth); PIPELINE (loader, normalizer, spine); INTELLIGENCE (think, govern, act, signals, twin, insights); KNOWLEDGE (documents, embeddings). Each reads/writes Spine or Spine-shaped only. |
+| 4 | **Stores** | Supabase: Spine tables, tenant_spine_config, actions, audit_log, context_extractions, files, ai_sessions. Cloudflare: D1 (analytics), KV (session/rate), R2 (blobs), Queues (PIPELINE_QUEUE, SIGNAL_QUEUE). |
+
+**Gateway route table (summary):** /api/v1/workspace → BFF; /api/v1/cognitive/hitl, evidence, audit → BFF; /api/v1/connector, /api/v1/connectors → CONNECTOR; /api/v1/pipeline, /api/v1/cognitive/spine → PIPELINE; /api/v1/intelligence, /api/v1/cognitive/* → INTELLIGENCE; /api/v1/knowledge → KNOWLEDGE; /api/v1/analytics → BFF; webhooks → WEBHOOK_INGRESS; /stream, /ws, /sse → BFF.
+
+---
+
+## 2.13 Infrastructure (Summary)
+
+- **Supabase:** Auth, profiles, Spine schema/observations, tenant_spine_config, actions, audit_log, connector tokens. Primary data store.
+- **Cloudflare:** D1 (analytics), KV (rate limits, session state), R2 (raw files), Queues (pipelines). Ops and edge.
+- **Deployment:** Cloudflare only; repo connected to GitHub; push to main triggers Pages and Workers. Secrets in Cloudflare (Pages env, Worker secrets).
+
+---
+
+# 3. Roadmap and Execution Phases
+
+## 3.1 First Hardening (Business Sequence)
+
+Execute in this order:
+
+| Order | Milestone | Scope | Outcome |
+|-------|-----------|--------|---------|
+| 1 | MuleSoft Account Success | CS domain, Account Success shell (6 sections, 18 views), MuleSoft spine. One full flow: onboarding → workspace → Account Success → AI recommendation → review → action → audit. | Flagship “MuleSoft Account Success Excellence” complete. |
+| 2 | IntegrateWise Business Ops | Run IntegrateWise’s own business on the platform. Dogfooding tenants; 12 departments × spine; all ops on-platform. | Platform proven by own operations. |
+| 3 | Automotive industry expansion | Add Automotive vertical: industry schema (Vehicle, VIN, warranty, parts), canonical fields, connectors; extend Spine and Depth Matrix. | Automotive-ready. |
+| 4 | SGA Automobiles, Coimbatore | First named customer; Business Owners persona. Complete experience: onboarding, workspace, Automotive + relevant departments, governance, audit. | First external Automotive customer live. |
+
+**Prerequisite:** Workspace (L1) must be robust first — two-view model (Personal + Work), nav from tenant config, content routing, shell. Only then does domain hardening run.
+
+---
+
+## 3.2 Phases (Execution Order)
+
+| Phase | Priority | Focus |
+|-------|----------|--------|
+| **1** | Upgrade fallback domains | First 1–2 real modules per fallback domain (e.g. Incident Queue, Invoice Approvals); nav and content wired. |
+| **2** | Flagship Work experience | One department (RevOps or Customer Success) end-to-end with real data (Flow A/B/C); one full AI recommendation → review → action flow with audit. |
+| **3** | Real flows | One CRM/ERP path (auth → sync → spine → Work) + health UI; one doc type (e.g. PDF) ingest → Knowledge/analytics; AI signals → spine → Work. |
+| **4** | Governance UI | Approval queues (Pending/Approved/Rejected), role/domain routing, audit log view. |
+| **5** | Onboarding drives Work | Who/Why + domain → initial domain, recommended connectors, first Work modules; Getting Started → hydrated Work view. |
+
+---
+
+## 3.3 Wiring Roadmap (Priority Sequence)
+
+| Order | Item | Action |
+|-------|------|--------|
+| **0** | Workspace robust | L1 workspace: two-view model (Personal + Work), nav from tenant config, content routing, shell, BFF/tenant-config wiring. No domain hardening until done. |
+| **1** | Phase 1 — Harden 5 departments | Complete Sales, CS, RevOps, Marketing, Finance end-to-end with real data; nav checklist; one Flow A path verified per department. Then expand to remaining 7 departments. |
+| **2** | Flow B — Knowledge queue | Wire context ingestion to Knowledge queue; queue binding and consumer; tenant-scoped. |
+| **3** | Initial Sync post-onboarding | After workspace.initialize(connectedApps), trigger initial (creamy) sync for each connected tool. |
+| **4** | Expand to 12 departments | Same rigour for remaining 7 departments. |
+| **5** | Full wiring verification | All paths wired and hardened: onboarding → tenant config → connector (catalog, OAuth, sync) → pipeline → Spine; Flow B → Knowledge → Spine linking; Flow C → Knowledge UI only; Entity 360 → THINK → GOVERN → HITL → ACT; Schema Router; audit and evidence. |
+
+---
+
+# 4. Integrations (Detailed)
 
 **Structured tools (Flow A)**  
-CRM: Salesforce, HubSpot, Pipedrive, Zoho CRM, Freshsales, Close.  
-Support: Zendesk, Intercom, Help Scout, Front, Freshdesk, Kustomer.  
-Productivity: Notion, Google Drive, Dropbox, OneDrive, Airtable.  
-Engineering: GitHub, GitLab, Bitbucket, Jira, Linear.  
-Plus: Communication (Slack, Teams, Zoom, Twilio, Discord, WhatsApp Business), Marketing (HubSpot Marketing, Braze, SendGrid, Mailchimp, Marketo, Customer.io), Finance (QuickBooks, Xero, Freshbooks, Chargebee, Stripe, Paddle), Analytics (Google Analytics, Amplitude, Heap, Mixpanel, Metabase), Commerce (Shopify, WooCommerce, BigCommerce), AI (OpenAI, Cohere).
+CRM: Salesforce, HubSpot, Pipedrive, Zoho CRM, Freshsales, Close. Support: Zendesk, Intercom, Help Scout, Front, Freshdesk, Kustomer. Productivity: Notion, Google Drive, Dropbox, OneDrive, Airtable. Engineering: GitHub, GitLab, Bitbucket, Jira, Linear. Communication: Slack, Teams, Zoom, Twilio, Discord, WhatsApp Business. Marketing: HubSpot Marketing, Braze, SendGrid, Mailchimp, Marketo, Customer.io. Finance: QuickBooks, Xero, Freshbooks, Chargebee, Stripe, Paddle. Analytics: Google Analytics, Amplitude, Heap, Mixpanel, Metabase. Commerce: Shopify, WooCommerce, BigCommerce. AI: OpenAI, Cohere.
 
 **Context / unstructured (Flow B)**  
 Documents, email, PDFs, images, chats — ingested and linked to Spine; Knowledge layer for search and AI context.
@@ -129,26 +386,19 @@ Webhooks, MCP connectors, API integrations. Catalog of 50 connectors; OAuth and 
 
 ---
 
-## 1.8 Target Users
+# 5. Target Users & Competitive Positioning
 
-**Primary users**
+## 5.1 Target Users
 
-- Customer Success teams
-- RevOps
-- Sales leadership
-- Product teams
-- Founders and operators
+**Primary users:** Customer Success teams, RevOps, Sales leadership, Product teams, Founders and operators.
 
-**Industries**
+**Industries:** SaaS/Technology, Professional services, plus Healthcare, Education, Manufacturing, Automotive, Retail/Commerce, Financial Services, Logistics, Media, Public Sector (11 industries in the model).
 
-- SaaS / Technology
-- Professional services
-- Technology companies  
-(Plus: Healthcare, Education, Manufacturing, Automotive, Retail/Commerce, Financial Services, Logistics, Media, Public Sector — 11 industries in the model.)
+**Audience (all industries):** Business users (12 departments), Executives (cross-cutting view), IT admins (tenant config, RBAC, Admin, connector management). Same spine and schema strictness across industries.
 
 ---
 
-## 1.9 Competitive Positioning
+## 5.2 Competitive Positioning
 
 | Traditional tools | IntegrateWise |
 |------------------|---------------|
@@ -159,150 +409,11 @@ Webhooks, MCP connectors, API integrations. Catalog of 50 connectors; OAuth and 
 
 **Philosophy:** Your tools, your AI, your data, your context — connected through one spine. Cognitive value only; no migration.
 
----
-
-## 1.10 Product Vision
-
-Long-term direction:
-
-- **AI coworkers that operate safely** — Agents that propose; humans approve. Full audit and denial learning.
-- **Organizations operating through knowledge graphs** — Spine as the backbone; Entity 360 and cross-tool intelligence as the default.
-- **Intelligence tied to goals and outcomes** — Department and industry-aware schema; recommendations and actions aligned to business outcomes.
-
----
-
-## 1.11 Goals and metrics must be trackable
-
-**Principle:** Whether it is website tracking, tools, rendering a service, or the company delivering a product, the **product owner** (our company or the client company) must be able to **measure the product’s goals and metrics**. Either our company’s benefit from the process or the client’s goals and metrics must be tracked so that “something has been done” is measurable.
-
-- **Applies to:** Website tracking, tools, services, product delivery, dashboards, connectors, and any capability we ship. No delivery without a way to track goals or metrics.
-- **Product owner:** Can be our company (measuring benefit from the process) or the client company (measuring their goals and metrics). Either way, outcomes must be visible.
-- **Reference:** Strategic Hub (business goals, values, tools, ROI mapping) — see [ref_01.png](ref_01.png) for the goals/metrics/ROI UI. All features should support this principle.
-
----
-
-# 2. Founder Profile
-
-## 2.1 Name
-
-**Nirmal Prince J**  
-Founder and CEO of IntegrateWise LLP.
-
----
-
-## 2.2 Professional Background
-
-- **13+ years** in enterprise integrations.
-- **MuleSoft Integration Architect**; **Customer Success Manager at Salesforce (MuleSoft)**.
-- Responsibilities: enterprise integrations, customer architecture design, solution strategy, customer success operations.
-
----
-
-## 2.3 Domain Expertise
-
-- Enterprise integrations
-- SaaS architecture
-- Customer success systems
-- Knowledge management
-- AI-enabled operations
-
----
-
-## 2.4 Insight That Led to IntegrateWise
-
-Working with enterprise customers revealed systemic issues: fragmented data across tools, lack of operational context for decisions, and AI systems that generate answers without grounding in truth. These observations led to **IntegrateWise** — a platform where tools connect through one spine, AI thinks in context, and humans stay in control through governance and approvals.
-
----
-
-## 2.5 Vision as Founder
-
-- Software should organize **knowledge**, not just data.
-- AI should operate **with governance** — propose, then wait for approval.
-- Intelligence must be tied to **goals and outcomes** (departments, industries, use cases).
-- Systems should **reduce cognitive overload** — one place for context, signals, and actions.
-
----
-
-## 2.6 Role in IntegrateWise
-
-- Product architecture and platform design
-- System modeling (Spine, flows, cognitive loop)
-- Strategy and positioning
-- Platform development and execution
-
----
-
-# 3. Supporting Materials
-
-Prepare for a strong portfolio and profile:
-
-| Material | Purpose |
-|----------|---------|
-| **Founder photo** | Professional headshot |
-| **Founder bio (short)** | 2–3 sentences for quick introductions |
-| **Founder bio (long)** | Full background for websites and press |
-| **LinkedIn alignment** | Narrative aligned with product story (spine, governance, context-aware AI) |
-
----
-
-# 4. Optional but Valuable
-
-- **Product demo walkthrough** — Short explanation of onboarding → connect tools → Spine → dashboard → approval queue.
-- **Use cases** — Customer success intelligence; revenue operations; operational knowledge management.
-- **Roadmap** — Upcoming platform capabilities (e.g. Phase 1–5 from [WIRING_ROADMAP](architecture/WIRING_ROADMAP.md): 5 departments hardened, Flow B Knowledge queue, initial sync, 12 departments, full wiring).
-
----
-
-# 5. Final Portfolio Package
-
-A complete IntegrateWise portfolio contains:
-
-1. Company overview  
-2. Problem statement  
-3. Solution description  
-4. Product architecture  
-5. Core product loop  
-6. Key components  
-7. Integrations  
-8. Target users  
-9. Competitive positioning  
-10. Product vision  
-11. Founder profile  
-12. Use cases  
-13. Roadmap  
-14. Contact information  
-
----
-
-**References (code-derived):** [ARCHITECTURE](architecture/ARCHITECTURE.md), [PRODUCT_BLUEPRINT](PRODUCT_BLUEPRINT.md), [CONNECTOR_CATALOG_PLAN](architecture/CONNECTOR_CATALOG_PLAN.md), [SPINE_AS_FOUNDATION_ARCHITECTURE](architecture/SPINE_AS_FOUNDATION_ARCHITECTURE.md), [SPINE_END_TO_END_FLOW_DIAGRAM](architecture/SPINE_END_TO_END_FLOW_DIAGRAM.md), [SPINE_SCHEMA_GROWTH_AND_ROUTER](architecture/SPINE_SCHEMA_GROWTH_AND_ROUTER.md), [HARDENING_AND_WIRING](architecture/HARDENING_AND_WIRING.md), [DEPARTMENTS_INDUSTRIES_SPINE_MODEL](architecture/DEPARTMENTS_INDUSTRIES_SPINE_MODEL.md).
-
-### Terminology & references
-
-| Term | Definition / role | Where defined |
-|------|-------------------|----------------|
-| **Spine / SSOT / Adaptive Spine** | Single source of truth; intelligent plumbing; schema = baseline ∪ tenant-grown. | [SPINE_AS_FOUNDATION_ARCHITECTURE](architecture/SPINE_AS_FOUNDATION_ARCHITECTURE.md), [ARCHITECTURE](architecture/ARCHITECTURE.md) |
-| **Entity 360** | Unified view: Spine + Knowledge + Signals; input to THINK. | [ARCHITECTURE](architecture/ARCHITECTURE.md) §1, [SPINE_END_TO_END_FLOW_DIAGRAM](architecture/SPINE_END_TO_END_FLOW_DIAGRAM.md) |
-| **THINK** | Reasoning engine; consumes Entity 360; produces action proposals. | [ARCHITECTURE](architecture/ARCHITECTURE.md) §1, [PRODUCT_BLUEPRINT](PRODUCT_BLUEPRINT.md) §3 |
-| **GOVERN** | Approval gate; no execution without approval token; policy checks. | [ARCHITECTURE](architecture/ARCHITECTURE.md) §1, [HARDENING_AND_WIRING](architecture/HARDENING_AND_WIRING.md) |
-| **ACT** | Execution engine; runs only when GOVERN allows and HITL approved. | [ARCHITECTURE](architecture/ARCHITECTURE.md) §1 |
-| **ADJUST** | Learns from denials; feedback into extraction/scoring; decision memory. | [ARCHITECTURE](architecture/ARCHITECTURE.md) §1 |
-| **HITL** | Human-in-the-loop; Pending / Approved / Rejected queues; approve or deny actions. | [ARCHITECTURE](architecture/ARCHITECTURE.md) §1, [HARDENING_AND_WIRING](architecture/HARDENING_AND_WIRING.md) |
-| **Flow A** | Structured tools (CRM, support, productivity, etc.); connector → Loader → Normalizer → Spine. | [ARCHITECTURE](architecture/ARCHITECTURE.md) §2, [SPINE_END_TO_END_FLOW_DIAGRAM](architecture/SPINE_END_TO_END_FLOW_DIAGRAM.md) |
-| **Flow B** | Unstructured (docs, email, PDFs, chats); ingest → entity linking → Spine/Knowledge. | [ARCHITECTURE](architecture/ARCHITECTURE.md) §2 |
-| **Flow C** | AI connectors / chat; read-only to Knowledge; never writes to Spine; always HITL for actions. | [ARCHITECTURE](architecture/ARCHITECTURE.md) §2 |
-| **Schema Router** | Resolves “which spine applies” = baseline (industry × department) ∪ tenant-grown. | [SPINE_SCHEMA_GROWTH_AND_ROUTER](architecture/SPINE_SCHEMA_GROWTH_AND_ROUTER.md), [CONNECTOR_CATALOG_PLAN](architecture/CONNECTOR_CATALOG_PLAN.md) §5b |
-| **8-stage pipeline** | Analyzer → Classifier → Filter → Refiner → Extractor → Validator → Sanity Scan → Sectorizer. | [ARCHITECTURE](architecture/ARCHITECTURE.md) §3, [HARDENING_AND_WIRING](architecture/HARDENING_AND_WIRING.md) |
-| **Loader / Normalizer** | Loader runs 8 stages; Normalizer sectorizes and writes Spine-shaped data. | [ARCHITECTURE](architecture/ARCHITECTURE.md), [SEQUENCE_AND_DATA_FLOW_DIAGRAM](architecture/SEQUENCE_AND_DATA_FLOW_DIAGRAM.md) |
-| **creamy / needed / delta** | Initial sync phases (creamy = first value fast; needed = selective; delta = incremental). | [ARCHITECTURE](architecture/ARCHITECTURE.md) §3 |
-| **12 × 11 model** | 12 departments × 11 industries; trait (department) × resource type (industry). | [PRODUCT_BLUEPRINT](PRODUCT_BLUEPRINT.md) §2, [DEPARTMENTS_INDUSTRIES_SPINE_MODEL](architecture/DEPARTMENTS_INDUSTRIES_SPINE_MODEL.md), [CONNECTOR_CATALOG_PLAN](architecture/CONNECTOR_CATALOG_PLAN.md) §5 |
-| **Knowledge layer** | Documents, embeddings, summaries; Flow B lands here; Flow C reads; linked to Spine. | [ARCHITECTURE](architecture/ARCHITECTURE.md) §2 |
-| **Connector catalog** | 50 connectors; catalog types, registry, domain masters; GET /api/v1/connectors/catalog. | [CONNECTOR_CATALOG_PLAN](architecture/CONNECTOR_CATALOG_PLAN.md) |
+**Out of scope (hard rules):** Not a migration or ETL product. We do not position as “sync all your data into one place.” Spine UI is separate from workspace/domain UIs (workspace shows journey-relevant data only). Flow C never writes to Spine or Entity 360.
 
 ---
 
 # 6. Spine as the Core Moat — Strategic Rationale
-
-*Why the Spine is the right foundation and what must be true for it to become a durable moat.*
 
 ## 6.1 Why the Spine is a Strong Product Foundation
 
@@ -321,8 +432,6 @@ A moat exists when competitors cannot easily recreate the same advantage. The Sp
 3. **It improves over time** — A real moat compounds. If the Spine learns from usage, decisions, workflows, and corrections, then each organization’s instance becomes **unique to them**.
 
 ## 6.3 Where the Risk Is
-
-Two common pitfalls:
 
 - **Pitfall 1: Treating the Spine as just a database** — If it becomes only a warehouse, vector store, or data lake, it is not defensible. The Spine must represent **structured truth + relationships + signals + evidence**.
 - **Pitfall 2: Ingesting everything without structure** — The Spine must not become a dumping ground. Its value comes from **normalization**, **entity modeling**, **signal extraction**, and **context linking**. That is where the intelligence emerges.
@@ -344,3 +453,91 @@ That separation keeps the system trustworthy.
 ## 6.6 Summary
 
 Prioritizing the **Spine as the core moat** is a strong strategic decision. It aligns with the architecture, the product philosophy, and the long-term defensibility of the platform. The moat will come not from the idea alone — it will come from **how deeply the Spine models real operational context and how much intelligence grows on top of it over time**.
+
+---
+
+# 7. Founder Profile
+
+## 7.1 Name
+
+**Nirmal Prince J** — Founder and CEO of IntegrateWise LLP.
+
+## 7.2 Professional Background
+
+- 13+ years in enterprise integrations.
+- MuleSoft Integration Architect; Customer Success Manager at Salesforce (MuleSoft).
+- Responsibilities: enterprise integrations, customer architecture design, solution strategy, customer success operations.
+
+## 7.3 Domain Expertise
+
+Enterprise integrations, SaaS architecture, customer success systems, knowledge management, AI-enabled operations.
+
+## 7.4 Insight That Led to IntegrateWise
+
+Working with enterprise customers revealed systemic issues: fragmented data across tools, lack of operational context for decisions, and AI systems that generate answers without grounding in truth. These observations led to **IntegrateWise** — a platform where tools connect through one spine, AI thinks in context, and humans stay in control through governance and approvals.
+
+## 7.5 Vision as Founder
+
+- Software should organize **knowledge**, not just data.
+- AI should operate **with governance** — propose, then wait for approval.
+- Intelligence must be tied to **goals and outcomes** (departments, industries, use cases).
+- Systems should **reduce cognitive overload** — one place for context, signals, and actions.
+
+## 7.6 Role in IntegrateWise
+
+Product architecture and platform design; system modeling (Spine, flows, cognitive loop); strategy and positioning; platform development and execution.
+
+---
+
+# 8. Supporting Materials & Final Package
+
+## 8.1 Supporting Materials
+
+| Material | Purpose |
+|----------|---------|
+| Founder photo | Professional headshot |
+| Founder bio (short) | 2–3 sentences for quick introductions |
+| Founder bio (long) | Full background for websites and press |
+| LinkedIn alignment | Narrative aligned with product story (spine, governance, context-aware AI) |
+
+## 8.2 Optional but Valuable
+
+- **Product demo walkthrough** — Onboarding → connect tools → Spine → dashboard → approval queue.
+- **Use cases** — Customer success intelligence; revenue operations; operational knowledge management.
+- **Roadmap** — As in §3: 5 departments hardened, Flow B Knowledge queue, initial sync, 12 departments, full wiring; first hardening sequence (MuleSoft Account Success → IntegrateWise Business Ops → Automotive → SGA Automobiles).
+
+## 8.3 Final Portfolio Package
+
+A complete IntegrateWise portfolio contains: (1) Company overview, (2) Problem statement, (3) Solution description, (4) Product architecture, (5) Core product loop, (6) Key components, (7) Integrations, (8) Target users, (9) Competitive positioning, (10) Product vision, (11) Founder profile, (12) Use cases, (13) Roadmap, (14) Contact information.
+
+---
+
+# 9. Terminology (Self-Contained)
+
+| Term | Definition |
+|------|------------|
+| **Spine / SSOT / Adaptive Spine** | Single source of truth; intelligent plumbing connecting full tech stack, emails, conversations, docs into one living nervous system. Schema = baseline (industry × department from onboarding) ∪ tenant-grown (from connector sync). If it’s not in the Adaptive Spine, it’s not in the system. |
+| **Entity 360** | Unified view: Spine + Knowledge + Signals. Read-only input to THINK. Built from Flow A + Flow B only; Flow C never feeds Entity 360. |
+| **THINK** | Reasoning engine; consumes Entity 360; produces action_proposals (Spine-shaped) and evidence refs. |
+| **GOVERN** | Approval gate; no execution without approval token; policy checks. Hard gate before HITL and ACT. |
+| **ACT** | Execution engine; runs only when GOVERN allows and HITL approved; writes back via connectors; results re-enter pipeline. |
+| **ADJUST** | Learns from denials; decision memory; feedback into extraction/scoring and Think. |
+| **HITL** | Human-in-the-loop; Pending / Approved / Rejected queues; user approves or denies actions. Approve → ACT; Deny → ADJUST. |
+| **Flow A** | Structured tools (CRM, support, productivity, etc.); connector → Loader (8 stages) → Normalizer → Spine. Updates truth. |
+| **Flow B** | Unstructured (docs, email, PDFs, chats); ingest → entity linking → Spine (context_extractions, files) + Knowledge. Updates truth and linked context. |
+| **Flow C** | AI connectors / chat; read-only to Knowledge UI; never writes to Spine or Entity 360; always HITL for any actions. |
+| **Truth boundary** | Only Flow A and Flow B can update the Spine. Flow C never updates the Spine. |
+| **Schema Router** | Resolves “which spine applies for this tenant” = baseline (industry × department) ∪ tenant-grown (spine_schema_registry from connector sync). |
+| **8-stage pipeline** | Analyzer → Classifier → Filter → Refiner → Extractor → Validator → Sanity Scan → Sectorizer. Loader runs stages; Normalizer sectorizes and writes Spine-shaped data only. |
+| **Loader / Normalizer** | Loader runs 8 stages; Normalizer applies tenant entity-type filter, canonical mapping, sectorize; writes only to Spine tables. |
+| **creamy / needed / delta** | Initial sync: creamy = first value in ~60s (capped, high-value); needed = selective per tenant schema (~1 day); delta = incremental (since last_sync_at). No full sync. |
+| **12 × 11 model** | 12 departments (functional traits) × 11 industries (vertical resource types). Spine schema = f(Industry, Department). Composition example: Healthcare × Sales = Sales pipeline + Healthcare entities (Patient, Provider, Claim, HIPAA). |
+| **Knowledge layer** | Documents, embeddings, summaries; Flow B lands here and links to Spine; Flow C reads; never writes to Spine. |
+| **Connector catalog** | 50 connectors; catalog types, registry, domain masters; GET /api/v1/connectors/catalog; frontend discovery, backend routing, domain intelligence. |
+| **Depth Matrix** | Per-tenant snapshot of connected connectors and which capabilities/entity types are unlocked; used with tenant_spine_config. |
+| **tenant_spine_config** | Per-tenant Spine config: industry, company_size, user_type, domains (departments), connected_connectors, depth_matrix_snapshot. |
+| **spine_schema_registry** | (tenant_id, entity_type, field_path): observed fields per tenant; schema growth from connector sync and pipeline writes. |
+
+---
+
+*End of document. No external references; all content is self-contained.*
