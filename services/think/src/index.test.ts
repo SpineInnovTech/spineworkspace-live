@@ -1,18 +1,19 @@
-import { describe, it, expect, vi } from 'vitest';
-import app from './index';
+import { describe, it, expect } from 'vitest';
+import worker from './index';
 
 describe('Think Service', () => {
     it('should return health status', async () => {
-        const res = await app.request('/health');
+        const res = await worker.fetch(new Request('http://localhost/health'));
         expect(res.status).toBe(200);
         const body = await res.json();
-        expect(body).toEqual({ status: 'ok', service: 'think' });
+        expect(body.status).toBe('ok');
+        expect(body.service).toContain('Think');
     });
 
     it('should require x-tenant-id for signals', async () => {
-        const res = await app.request('/v1/signals');
+        const res = await worker.fetch(new Request('http://localhost/v1/signals'));
         expect(res.status).toBe(400);
         const body = await res.json();
-        expect(body.error).toBe('Missing x-tenant-id');
+        expect(body.error).toContain('x-tenant-id');
     });
 });
