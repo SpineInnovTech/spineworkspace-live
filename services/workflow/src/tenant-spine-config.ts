@@ -53,3 +53,18 @@ export async function getTenantSpineConfigJson(
     user_type: data.user_type ?? undefined,
   };
 }
+
+/**
+ * Returns whether Entity 360 and Twin may read Knowledge UI (compounding space).
+ * From onboarding: depth_matrix_snapshot.link_knowledge_ui_to_entity360.
+ * Default true for backward compatibility.
+ */
+export async function getTenantLinkKnowledgeToEntity360(
+  env: TenantSpineConfigEnv,
+  tenantId: string
+): Promise<boolean> {
+  const config = await getTenantSpineConfigJson(env, tenantId);
+  const val = config.depth_matrix_snapshot?.link_knowledge_ui_to_entity360;
+  if (val === undefined || val === null) return true;
+  return val === true || val === 'yes' || String(val).toLowerCase() === 'true';
+}

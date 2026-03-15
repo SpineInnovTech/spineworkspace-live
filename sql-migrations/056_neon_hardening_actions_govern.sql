@@ -24,10 +24,14 @@ ALTER TABLE actions ADD COLUMN IF NOT EXISTS created_by UUID REFERENCES auth.use
 -- Approval columns (govern approveAction / rejectAction)
 ALTER TABLE actions ADD COLUMN IF NOT EXISTS approved_by UUID REFERENCES auth.users(id) ON DELETE SET NULL;
 ALTER TABLE actions ADD COLUMN IF NOT EXISTS approved_at TIMESTAMPTZ;
+ALTER TABLE actions ADD COLUMN IF NOT EXISTS approval_token TEXT;
 ALTER TABLE actions ADD COLUMN IF NOT EXISTS approval_reason TEXT;
 ALTER TABLE actions ADD COLUMN IF NOT EXISTS rejected_by UUID REFERENCES auth.users(id) ON DELETE SET NULL;
 ALTER TABLE actions ADD COLUMN IF NOT EXISTS rejected_at TIMESTAMPTZ;
 ALTER TABLE actions ADD COLUMN IF NOT EXISTS rejection_reason TEXT;
+
+-- target_tool (HITL path: connector/tool for write-back)
+ALTER TABLE actions ADD COLUMN IF NOT EXISTS target_tool VARCHAR(50);
 
 -- updated_at for audit
 ALTER TABLE actions ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ DEFAULT now();

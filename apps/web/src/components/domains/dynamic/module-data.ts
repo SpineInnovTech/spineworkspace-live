@@ -12,6 +12,16 @@ import type { WorkspaceModule, ModulePack, UserWorkspaceLayout } from "../domain
 // ═══════════════════════════════════════════════════════════════════════════════
 
 export const MODULE_REGISTRY: WorkspaceModule[] = [
+  // ── Strategic Hub §17.5 (Rule 14 trackable) ──
+  {
+    id: "strategic-hub",
+    label: "Strategic Hub",
+    icon: "Target",
+    description: "Goals and metrics for tracking outcomes.",
+    sizeHint: "card",
+    dataKey: "strategic-hub",
+    domainTags: ["personal", "cs", "sales", "ops", "revops"],
+  },
   // ── Productivity ──
   {
     id: "task-tracker",

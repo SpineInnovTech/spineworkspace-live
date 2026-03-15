@@ -56,29 +56,62 @@ app.use('*', cors());
 app.get('/health', (c) => c.json({ service: 'Act Layer (Agents)', status: 'operational', database: 'Supabase (truth) + D1 (edge cache)' }));
 
 /**
- * Execute an Action Proposal (D1 Aligned)
+ * Execute an Action — supports two formats:
+ * (1) HITL path: action_id + approval_token from actions table (workflow handleApproval → ACT_QUEUE)
+ * (2) Think path: action_proposal_id from action_proposals table
  */
 app.post('/execute', async (c) => {
-    const tenantId = c.req.header('x-tenant-id');
+    const body = await c.req.json().catch(() => ({}));
+    const tenantId = c.req.header('x-tenant-id') || (body as any).tenant_id;
     const correlationId = c.req.header('x-correlation-id') || crypto.randomUUID();
+    const approvalToken = (body as any).approval_token || c.req.header('x-approval-token');
 
     if (!tenantId) return c.json({ error: 'x-tenant-id required' }, 400);
 
-    const body = await c.req.json();
-    const { action_proposal_id } = body;
+    const actionId = (body as any).action_id;
+    const actionProposalId = (body as any).action_proposal_id;
 
     try {
-        // 1. Verify existence of the proposal in Supabase (truth database)
-        const proposals = await supabaseQuery(
-            c.env.SUPABASE_URL,
-            c.env.SUPABASE_SERVICE_KEY,
-            'action_proposals',
-            `id=eq.${action_proposal_id}&tenant_id=eq.${tenantId}`
-        );
+        let proposal: any;
+        let source: 'actions' | 'action_proposals';
 
-        const proposal = proposals?.[0];
-        if (!proposal) {
-            return c.json({ error: 'Action proposal not found in Spine' }, 404);
+        // Path 1: HITL — from actions table (workflow handleApproval → ACT_QUEUE)
+        if (actionId) {
+            const actions = await supabaseQuery(
+                c.env.SUPABASE_URL,
+                c.env.SUPABASE_SERVICE_KEY,
+                'actions',
+                `id=eq.${actionId}&tenant_id=eq.${tenantId}`
+            );
+            const row = actions?.[0];
+            if (!row) return c.json({ error: 'Action not found' }, 404);
+            if (row.status !== 'approved') return c.json({ error: 'Action not approved' }, 403);
+            if (!approvalToken || row.approval_token !== approvalToken) {
+                return c.json({ error: 'Invalid or missing approval token' }, 403);
+            }
+            proposal = {
+                id: row.id,
+                action_type: row.action_type || row.type,
+                target_tool: row.target_tool || 'spine',
+                parameters: row.parameters || row.payload || {},
+                entity_id: row.payload?.entity_id || row.payload?.spine_id,
+                entity_type: row.payload?.entity_type,
+            };
+            source = 'actions';
+        }
+        // Path 2: Think — from action_proposals table
+        else if (actionProposalId) {
+            const proposals = await supabaseQuery(
+                c.env.SUPABASE_URL,
+                c.env.SUPABASE_SERVICE_KEY,
+                'action_proposals',
+                `id=eq.${actionProposalId}&tenant_id=eq.${tenantId}`
+            );
+            proposal = proposals?.[0];
+            if (!proposal) return c.json({ error: 'Action proposal not found in Spine' }, 404);
+            source = 'action_proposals';
+        } else {
+            return c.json({ error: 'action_id or action_proposal_id required' }, 400);
         }
 
         // 1.5. MANDATORY GOVERNANCE CHECK (Service Binding)
@@ -115,17 +148,22 @@ app.post('/execute', async (c) => {
             return c.json({ error: 'Governance Check Failed' }, 503);
         }
 
+        const entityId = source === 'actions' ? actionId : actionProposalId;
+
         // 2. Log "Execution Attempt" to Spine
         const runId = crypto.randomUUID();
-        await c.env.DB.prepare(`
-            INSERT INTO audit_logs (id, tenant_id, actor_id, actor_type, action, entity_type, entity_id, metadata)
-            VALUES (?, ?, 'act-engine', 'engine', 'execution_started', 'action_proposal', ?, ?)
-        `).bind(
-            crypto.randomUUID(),
-            tenantId,
-            action_proposal_id,
-            JSON.stringify({ runId, correlationId })
-        ).run();
+        try {
+            await c.env.DB.prepare(`
+                INSERT INTO audit_logs (id, tenant_id, actor_id, actor_type, action, entity_type, entity_id, metadata)
+                VALUES (?, ?, 'act-engine', 'engine', 'execution_started', ?, ?, ?)
+            `).bind(
+                crypto.randomUUID(),
+                tenantId,
+                source,
+                entityId,
+                JSON.stringify({ runId, correlationId })
+            ).run();
+        } catch { /* D1 may not have audit_logs; non-blocking */ }
 
         // 3. Execute via Connector (real write-back to external tools)
         let executionResult: any = { success: true, run_id: runId, executed_at: new Date().toISOString() };
@@ -175,7 +213,7 @@ app.post('/execute', async (c) => {
                         entity_type: proposal.entity_type || 'action_result',
                         source: 'act-engine',
                         data: {
-                            action_proposal_id,
+                            action_id: entityId,
                             action_type: proposal.action_type,
                             result: executionResult,
                             executed_at: executionResult.executed_at,
@@ -188,9 +226,9 @@ app.post('/execute', async (c) => {
             }
         }
 
-        // 5. Update Supabase actions table with execution result
+        // 5. Update Supabase with execution result
         try {
-            await fetch(`${c.env.SUPABASE_URL}/rest/v1/actions?id=eq.${action_proposal_id}&tenant_id=eq.${tenantId}`, {
+            await fetch(`${c.env.SUPABASE_URL}/rest/v1/actions?id=eq.${entityId}&tenant_id=eq.${tenantId}`, {
                 method: 'PATCH',
                 headers: {
                     apikey: c.env.SUPABASE_SERVICE_KEY,
@@ -206,15 +244,18 @@ app.post('/execute', async (c) => {
         } catch { /* non-blocking */ }
 
         // 6. Audit trail
-        await c.env.DB.prepare(`
-            INSERT INTO audit_logs (id, tenant_id, actor_id, actor_type, action, entity_type, entity_id, metadata)
-            VALUES (?, ?, 'act-engine', 'engine', 'execution_completed', 'action_proposal', ?, ?)
-        `).bind(
-            crypto.randomUUID(),
-            tenantId,
-            action_proposal_id,
-            JSON.stringify(executionResult)
-        ).run();
+        try {
+            await c.env.DB.prepare(`
+                INSERT INTO audit_logs (id, tenant_id, actor_id, actor_type, action, entity_type, entity_id, metadata)
+                VALUES (?, ?, 'act-engine', 'engine', 'execution_completed', ?, ?, ?)
+            `).bind(
+                crypto.randomUUID(),
+                tenantId,
+                source,
+                entityId,
+                JSON.stringify(executionResult)
+            ).run();
+        } catch { /* non-blocking */ }
 
         return c.json(executionResult);
     } catch (err: any) {

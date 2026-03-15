@@ -40,11 +40,24 @@ type Bindings = {
     GOVERN: Fetcher;
     KNOWLEDGE: Fetcher;
     CONNECTOR: Fetcher;
+    WORKFLOW?: Fetcher;
 
     ENVIRONMENT: string;
     SERVICE_SECRET?: string;
     OPENROUTER_API_KEY?: string;
 };
+
+/** §17.6: Get link_knowledge_ui_to_entity360 for Twin. When false, do not read Knowledge UI. */
+async function getLinkKnowledgeUI(env: Bindings, tenantId: string): Promise<boolean> {
+    if (!env.WORKFLOW) return true;
+    try {
+        const r = await env.WORKFLOW.fetch(`https://workflow/internal/tenant-config/link-knowledge-ui?tenant_id=${encodeURIComponent(tenantId)}`);
+        const d = await r.json() as { link?: boolean };
+        return d?.link ?? true;
+    } catch {
+        return true;
+    }
+}
 
 type CognitiveBrainBindings = Bindings & {
     // DLQ is consumed via [[queues.consumers]] in wrangler.toml
@@ -762,6 +775,8 @@ app.get('/v1/twin/proactive', async (c) => {
     const tenantId = c.req.header('x-tenant-id');
     if (!tenantId) return c.json({ error: 'x-tenant-id required' }, 400);
 
+    const linkKnowledgeUI = await getLinkKnowledgeUI(c.env, tenantId);
+
     try {
         const [recentDecisions, activeDrifts, persona] = await Promise.all([
             supabaseQuery(
@@ -796,6 +811,7 @@ app.get('/v1/twin/proactive', async (c) => {
                     decision_id: d.id,
                 })),
             ],
+            link_knowledge_ui: linkKnowledgeUI,
             generated_at: new Date().toISOString(),
         });
     } catch (err: any) {
@@ -807,6 +823,7 @@ app.get('/v1/twin/memories', async (c) => {
     const tenantId = c.req.header('x-tenant-id');
     if (!tenantId) return c.json({ error: 'x-tenant-id required' }, 400);
 
+    const linkKnowledgeUI = await getLinkKnowledgeUI(c.env, tenantId);
     const entityId = c.req.query('entity_id');
     const goalId = c.req.query('goal_id');
     const limit = parseInt(c.req.query('limit') || '20');
@@ -827,6 +844,7 @@ app.get('/v1/twin/memories', async (c) => {
             memories: memories || [],
             total: memories?.length || 0,
             filters: { entity_id: entityId, goal_id: goalId },
+            link_knowledge_ui: linkKnowledgeUI,
         });
     } catch (err: any) {
         return c.json({ error: err.message }, 500);
@@ -968,6 +986,8 @@ app.post('/v1/twin/act', async (c) => {
     const userId = c.req.header('x-user-id') || 'system';
     if (!tenantId) return c.json({ error: 'x-tenant-id required' }, 400);
 
+    const linkKnowledgeUI = await getLinkKnowledgeUI(c.env, tenantId);
+
     let body: any;
     try {
         body = await c.req.json();
@@ -992,6 +1012,7 @@ app.post('/v1/twin/act', async (c) => {
                 tenant_id: tenantId,
                 draft_only: true,
                 draft,
+                link_knowledge_ui: linkKnowledgeUI,
                 generated_at: new Date().toISOString(),
             });
         } catch (err: any) {
@@ -1024,6 +1045,7 @@ app.post('/v1/twin/act', async (c) => {
                 executed: false,
                 reason: 'govern_check_failed',
                 message: 'Action not allowed by policy',
+                link_knowledge_ui: linkKnowledgeUI,
                 generated_at: new Date().toISOString(),
             }, 403);
         }
@@ -1052,6 +1074,7 @@ app.post('/v1/twin/act', async (c) => {
             entity_type,
             entity_id,
             govern_allowed: true,
+            link_knowledge_ui: linkKnowledgeUI,
             generated_at: new Date().toISOString(),
         });
     } catch (err: any) {

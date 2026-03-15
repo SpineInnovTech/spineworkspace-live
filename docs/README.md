@@ -16,16 +16,22 @@ Documentation is **derived from the codebase**. When in doubt, treat these as th
 
 **One-page index** for implementation, verification, and cross-repo: [CONSOLIDATED_IMPLEMENTATION_REFERENCE.md](CONSOLIDATED_IMPLEMENTATION_REFERENCE.md).
 
+**Agent work — consolidated todo (final table):** [CONSOLIDATED_AGENT_TODO.md](CONSOLIDATED_AGENT_TODO.md) — **single table:** each todo/suggested item, present status, pending action (delivered work, Phase 0, A–E hardening, AGENTS next-phase, 12 depts, 11 industries). Replaces/consolidates CONSOLIDATED_HARDENING_PLAN, DESIGN_SOURCES, HARDENING_AND_WIRING status, session deliverables.
+
 **Consolidated work review (recent pass):** [CONSOLIDATED_WORK_REVIEW.md](CONSOLIDATED_WORK_REVIEW.md) — Intelligence/BFF wiring, orphan audit, analytics gating, data-leak audit, P0/P1 app excellence, doc alignment; status and follow-ups.
 
 | Doc | Source (code) | Purpose |
 |-----|----------------|---------|
 | [CONSOLIDATED_IMPLEMENTATION_REFERENCE.md](CONSOLIDATED_IMPLEMENTATION_REFERENCE.md) | All implementation/verification/cross-repo | **Single entry** — from **first exploration of 2 repos** (audit → treasure → standards → single repo) through live timelines (Dec 15–19 OS, Feb 21–23 Knowledge UI), verification (paywall, admin, tenant, user), BYOM/templates, webhooks/Slack, best practices; links to each detail doc |
+| [AGENT_WORK_CONSOLIDATED_TABLE.md](AGENT_WORK_CONSOLIDATED_TABLE.md) | AGENTS.md, DONE_AND_PENDING, CONSOLIDATED_* , WIRING_ROADMAP, DESIGN_SOURCES, BEST_PRACTICES, EXPLORATION_GAPS | **Single table** — every agent todo/suggested item, present status, pending action; next-phase priorities, 24-item hardening, wiring roadmap, 12 departments, CI/quality, best practices, exploration gaps; recommended execution order |
 | [REPO_STRUCTURE.md](REPO_STRUCTURE.md) | Repo layout | **Single source of truth for repo organization** — apps, services, packages, where to put new code, what to avoid |
 | [INFRASTRUCTURE_MAP.md](INFRASTRUCTURE_MAP.md) | Infra | **Single source of truth for infrastructure** — canonical stack (Supabase + Cloudflare); Neon = legacy/exploration only; avoid confusion from multiple providers |
 | [NEON_TO_SUPABASE_MIGRATION.md](NEON_TO_SUPABASE_MIGRATION.md) | Migration | **Neon → Supabase one-way migration** — scope, order (harden from Neon, then cutover), codebase alignment, checklist; final state = everything in Supabase |
 | [SOLO_FOUNDER_BEST_PRACTICES.md](SOLO_FOUNDER_BEST_PRACTICES.md) | Ops | **Best practices for a solo founder** — one stack, one journey, one truth; scope, code quality, deploy, product, energy |
-| [EXPLORATION_AND_CONSOLIDATION_STATE.md](EXPLORATION_AND_CONSOLIDATION_STATE.md) | State | **Exploratory mode** — single connected workspace; already explored (ai-workspace, brainstorming); next: Figma frontend + backend (Neon/Supabase/Vercel) consolidation |
+image.png| [EXPLORATION_AND_CONSOLIDATION_STATE.md](EXPLORATION_AND_CONSOLIDATION_STATE.md) | State | **Exploratory mode** — single connected workspace; already explored (ai-workspace, brainstorming); next: harden UI directly (Spine-based), Neon→Supabase migration |
+| [AGENT_WORK_CONSOLIDATED_TABLE.md](AGENT_WORK_CONSOLIDATED_TABLE.md) | Agent work | **Consolidated final table** — every todo/suggested item, present status, pending action (exploration, migration, wiring, next-phase, hardening, best practices, audit, Slack, CI, security) |
+| [Work_Pending items.md](Work_Pending%20items.md) | Agent work | **Pending items** — summaries and findings; focused view of pending work by area; refs AGENT_WORK_CONSOLIDATED_TABLE |
+| [Work_Cursor_Request_ID.md](Work_Cursor_Request_ID.md) | Session | **Summaries and findings** — rename to Work_&lt;your-id&gt;.md; high-level summaries (done/in progress/pending) and key findings from consolidated agent work |
 | [BUSINESS_USER_NAV_AND_SCHEMA.md](BUSINESS_USER_NAV_AND_SCHEMA.md) | Reference | **Business User (CS/Account Success)** — nav sections (§2a from screenshots, §2b from code), details per view, robust schema (CUSTOMER_SUCCESS entity_types + priority_fields, cs.\* tables, CSM_TABLE_REGISTRY); use to compare with product screenshots |
 | [MULESOFT_CS_AND_BUSINESS_USERS_FOCUS.md](architecture/MULESOFT_CS_AND_BUSINESS_USERS_FOCUS.md) | Strategy | **Primary focus:** MuleSoft CS + Business Users’ dashboards; extend same excellence to full CSM and TAM markets; references Account Success shell and schema |
 | [LEGACY_NEON_AND_DB_EXPLORATION.md](LEGACY_NEON_AND_DB_EXPLORATION.md) | Reference | **Legacy Neon & Supabase** — explore previous canonical Neon DB for assets; reconcile with Supabase / second Supabase account; runbook tables, V11 entities, env vars |
@@ -54,6 +60,7 @@ Documentation is **derived from the codebase**. When in doubt, treat these as th
 | [INTEGRATIONS_SUPPORT.md](INTEGRATIONS_SUPPORT.md) | Connectors, ENTERPRISE_CONNECTOR_SPEC | Integrations catalog by department/category; spine mapping, MVP list |
 | [DEV_PORTAL_AND_GLOWING_PANCAKE.md](DEV_PORTAL_AND_GLOWING_PANCAKE.md) | `apps/dev-portal/` | Ops Portal (optional) — internal ops dashboard; MCP/Python code; not required for current phase |
 | [ONBOARDING_FLOW.md](ONBOARDING_FLOW.md) | `apps/web/.../onboarding-flow.tsx`, BFF `initializeWorkspace` | L0 Onboarding: 7 steps → API → tenant_spine_config → Workspace (first domain, nav) |
+| [ONBOARDING_DESIGN_ALIGNMENT.md](ONBOARDING_DESIGN_ALIGNMENT.md) | Figma design (node 1-2), L0 four-stage spec | Design alignment: Figma / L0 four stages vs current 7 steps; gaps (Entry + AI Insights, AI Loader Demo, Context Selection) and recommended sequence |
 | [ONBOARDING_QUESTIONS_CHECK.md](ONBOARDING_QUESTIONS_CHECK.md) | Onboarding UI + BFF | Onboarding questions, payload, and backend usage |
 | [RELATED_REPOS_AUDIT_AND_EXCAVATION.md](RELATED_REPOS_AUDIT_AND_EXCAVATION.md) | External repos | Deep audit + excavation of integratewise-ai-workspace-temp and integratewise-brainstroming (specs, spine, migration patterns) |
 | [COMMIT_SCAN_RELATED_REPOS.md](COMMIT_SCAN_RELATED_REPOS.md) | External repos | **One-time commit scan** — integratewise-os, integratewise-ai-workspace-monorepo, agents-starter-archive, hub-controller (authors, dates, themes) |

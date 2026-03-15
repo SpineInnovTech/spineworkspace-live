@@ -14,6 +14,8 @@ type Bindings = {
     KNOWLEDGE: Fetcher;
     GOVERN: Fetcher; // Service binding to approval gate
     ACT: Fetcher; // Service binding to execution engine
+    /** When running in intelligence worker: BFF for link_knowledge_ui_to_entity360 (§17.1) */
+    WORKFLOW?: Fetcher;
 
     ENVIRONMENT: string;
     OPENAI_API_KEY?: string;
@@ -147,7 +149,11 @@ app.post('/v1/think/analyze', async (c) => {
     const getAllowedEntityTypes = (c.env.SUPABASE_URL && c.env.SUPABASE_SERVICE_KEY)
         ? (tid: string) => getTenantAllowedEntityTypes(c.env, tid)
         : undefined;
-    const engine = new SignalEngine(c.env.DB, getAllowedEntityTypes);
+    const getLinkKnowledgeUI = c.env.WORKFLOW
+        ? (tid: string) => c.env.WORKFLOW!.fetch(`https://workflow/internal/tenant-config/link-knowledge-ui?tenant_id=${encodeURIComponent(tid)}`)
+            .then(r => r.json()).then((d: any) => d?.link ?? true).catch(() => true)
+        : undefined;
+    const engine = new SignalEngine(c.env.DB, getAllowedEntityTypes, getLinkKnowledgeUI);
 
     try {
         const result = await engine.analyzeEntity(tenantId, entity_type, entity_id);
@@ -498,18 +504,73 @@ export const queue = {
         const getAllowedEntityTypes = (env.SUPABASE_URL && env.SUPABASE_SERVICE_KEY)
             ? (tid: string) => getTenantAllowedEntityTypes(env, tid)
             : undefined;
-        const engine = new SignalEngine(env.DB, getAllowedEntityTypes);
+        const getLinkKnowledgeUI = env.WORKFLOW
+            ? (tid: string) => env.WORKFLOW!.fetch(`https://workflow/internal/tenant-config/link-knowledge-ui?tenant_id=${encodeURIComponent(tid)}`)
+                .then(r => r.json()).then((d: any) => d?.link ?? true).catch(() => true)
+            : undefined;
+        const engine = new SignalEngine(env.DB, getAllowedEntityTypes, getLinkKnowledgeUI);
 
         for (const message of batch.messages) {
-            const { tenant_id, entity_type, entity_id, correlation_id } = message.body;
+            const body = message.body || {};
+            const { tenant_id, entity_type, entity_id, correlation_id, event_type } = body;
+            const eventId = body.id || crypto.randomUUID();
 
             try {
-                console.log(`[Think] Async analysis for ${entity_id} (${entity_type}) - Correlation: ${correlation_id}`);
-                await engine.analyzeEntity(tenant_id, entity_type, entity_id);
+                // §17.4: Try processEvent first — when it returns proposals with requires_approval, persist to Supabase actions
+                const processResult = await engine.processEvent({
+                    id: eventId,
+                    tenant_id: tenant_id || 'default',
+                    event_type: event_type || 'entity_matured',
+                    entity_type: entity_type || 'account',
+                    entity_id: entity_id || '',
+                }, { correlationId: correlation_id });
+
+                const actionsNeedingApproval = (processResult.actions || []).filter((a: any) => a.requires_approval);
+                if (actionsNeedingApproval.length > 0 && env.SUPABASE_URL && env.SUPABASE_SERVICE_KEY) {
+                    for (const proposal of actionsNeedingApproval) {
+                        try {
+                            const actionId = proposal.id || crypto.randomUUID();
+                            await fetch(`${env.SUPABASE_URL}/rest/v1/actions`, {
+                                method: 'POST',
+                                headers: {
+                                    apikey: env.SUPABASE_SERVICE_KEY,
+                                    Authorization: `Bearer ${env.SUPABASE_SERVICE_KEY}`,
+                                    'Content-Type': 'application/json',
+                                    Prefer: 'return=minimal',
+                                },
+                                body: JSON.stringify({
+                                    id: actionId,
+                                    tenant_id: tenant_id,
+                                    action_type: proposal.action_type || proposal.action_key || 'ai_recommendation',
+                                    target_tool: 'spine',
+                                    status: 'pending_approval',
+                                    situation_id: proposal.situation_id,
+                                    payload: {
+                                        proposal_id: proposal.id,
+                                        action_key: proposal.action_key,
+                                        title: proposal.title,
+                                        description: proposal.description,
+                                        entity_type,
+                                        entity_id,
+                                        analysis: processResult.narrative,
+                                    },
+                                }),
+                            });
+                            console.log(`[Think] Persisted HITL action ${actionId} for proposal ${proposal.action_key}`);
+                        } catch (persistErr: any) {
+                            console.warn(`[Think] Failed to persist proposal to actions:`, persistErr.message);
+                        }
+                    }
+                }
+
+                if (processResult.status === 'no_match') {
+                    console.log(`[Think] No signal rules matched; running analyzeEntity for ${entity_id} (${entity_type})`);
+                    await engine.analyzeEntity(tenant_id, entity_type, entity_id);
+                }
+
                 message.ack();
             } catch (err: any) {
                 console.error(`[Think] Async analysis failed for ${entity_id}: ${err.message}`);
-                // Message will be retried based on queue policy (max_retries)
                 message.retry();
             }
         }

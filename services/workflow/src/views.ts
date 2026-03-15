@@ -545,13 +545,18 @@ async function buildAccount360View(
   const allowed = await getTenantAllowedAccount360EntityTypes(env, context.tenant_id);
   const allow = (entityType: string) => !allowed || allowed.has(entityType);
 
+  // §17.1: Gate Knowledge UI (IQ Hub sessions) by link_knowledge_ui_to_entity360
+  const linkKnowledgeUI = env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY
+    ? await (await import('./tenant-spine-config')).getTenantLinkKnowledgeToEntity360(env, context.tenant_id)
+    : true;
+
   const [account, contacts, deals, tickets, events, sessions, signals] = await Promise.all([
     allow('accounts') ? fetchFromSpine(env, context, 'accounts', { id: accountId }) : { items: [], total: 0 },
     allow('contacts') ? fetchFromSpine(env, context, 'contacts', { organization_id: accountId }) : { items: [], total: 0 },
     allow('deals') ? fetchFromSpine(env, context, 'deals', { organization_id: accountId }) : { items: [], total: 0 },
     allow('tickets') ? fetchFromSpine(env, context, 'tickets', { organization_id: accountId }) : { items: [], total: 0 },
     allow('events') ? fetchFromSpine(env, context, 'events', { organization_id: accountId }) : { items: [], total: 0 },
-    fetchFromIQHub(env, context, 'sessions', { organization_id: accountId }),
+    linkKnowledgeUI ? fetchFromIQHub(env, context, 'sessions', { organization_id: accountId }) : { items: [], total: 0 },
     fetchFromThink(env, context, 'signals', { organization_id: accountId }),
   ]);
 

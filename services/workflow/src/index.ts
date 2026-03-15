@@ -44,6 +44,12 @@ export default {
       return getTenantSpineConfig(env, tenantId);
     }
 
+    // Link Knowledge UI to Entity 360 (for intelligence/Twin gating; §17.1)
+    if ((url.pathname === '/api/v1/workspace/link-knowledge-ui' || url.pathname === '/internal/tenant-config/link-knowledge-ui') && request.method === 'GET') {
+      const tid = tenantId || url.searchParams.get('tenant_id') || '';
+      return getLinkKnowledgeUI(env, tid);
+    }
+
     // No-Hallucination Library: discovery URLs for AI grounding (llm.txt, context.json, .well-known/ai-context.json)
     if (url.pathname === '/api/v1/workspace/ai-context' && request.method === 'GET') {
       return getAIContextUrls(env);
@@ -76,6 +82,11 @@ export default {
         `https://spine/api/entities?${url.searchParams.toString()}`,
         { headers: request.headers }
       ));
+    }
+
+    // Strategic Hub §17.5: Goals and metrics (Rule 14 — trackable)
+    if (url.pathname === '/api/v1/workspace/goals' && request.method === 'GET') {
+      return getGoalsAndMetrics(env, tenantId);
     }
 
     // HITL approval queue
@@ -1071,6 +1082,46 @@ async function getTenantSpineConfig(env: Env, tenantId: string): Promise<Respons
   }), { headers: { 'Content-Type': 'application/json' } });
 }
 
+async function getLinkKnowledgeUI(env: Env, tenantId: string): Promise<Response> {
+  const { getTenantLinkKnowledgeToEntity360 } = await import('./tenant-spine-config');
+  const link = await getTenantLinkKnowledgeToEntity360(env, tenantId || 'default');
+  return new Response(JSON.stringify({ link }), { headers: { 'Content-Type': 'application/json' } });
+}
+
+/** §17.5 Strategic Hub: Goals and metrics for tenant (Rule 14 — trackable). */
+async function getGoalsAndMetrics(env: Env, tenantId: string): Promise<Response> {
+  if (!tenantId) {
+    return new Response(JSON.stringify({ error: 'No tenant context' }), { status: 400 });
+  }
+  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
+    return new Response(JSON.stringify({ goals: [], metrics: [] }), { headers: { 'Content-Type': 'application/json' } });
+  }
+  const headers: Record<string, string> = {
+    apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+    Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
+    'Content-Type': 'application/json',
+    'Accept-Profile': 'spine',
+    'Content-Profile': 'spine',
+  };
+  try {
+    const [goalsRes, metricsRes] = await Promise.all([
+      fetch(`${env.SUPABASE_URL}/rest/v1/goal?tenant_id=eq.${tenantId}&order=created_at.desc&limit=50`, { headers }),
+      fetch(`${env.SUPABASE_URL}/rest/v1/metric?tenant_id=eq.${tenantId}&order=created_at.desc&limit=100`, { headers }),
+    ]);
+    const goals = goalsRes.ok ? await goalsRes.json() : [];
+    const metrics = metricsRes.ok ? await metricsRes.json() : [];
+    return new Response(JSON.stringify({
+      goals: Array.isArray(goals) ? goals : [],
+      metrics: Array.isArray(metrics) ? metrics : [],
+    }), { headers: { 'Content-Type': 'application/json' } });
+  } catch (err: any) {
+    return new Response(JSON.stringify({ goals: [], metrics: [], error: err.message }), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
+}
+
 const DEFAULT_LIBRARY_BASE = 'https://integratewise.ai';
 
 /** No-Hallucination Library: return discovery and grounding file URLs for AI context. */
@@ -1154,12 +1205,14 @@ async function initializeWorkspace(env: Env, tenantId: string, request: Request)
     const activeCtx = body.activeCtx || 'CTX_BIZOPS';
     const orgType = body.orgType || 'PRODUCT';
 
-    // New 7-step onboarding fields
+    // Onboarding fields (4-screen optimized flow)
     const industry = body.industry || null;
     const companySize = body.companySize || null;
-    const userType = body.userType || 'business';
+    const userType = body.userType || 'work';
     const desiredOutcome = body.desiredOutcome || null;
     const workspaceName = body.workspaceName || null;
+    const workspaceType = body.workspaceType || null;
+    const linkKnowledgeUIToEntity360 = body.linkKnowledgeUIToEntity360 || 'yes';
 
     // If explicit departments array sent from frontend, use it; else fall back to CTX mapping
     const departments: string[] = (Array.isArray(body.departments) && body.departments.length > 0)
@@ -1179,6 +1232,8 @@ async function initializeWorkspace(env: Env, tenantId: string, request: Request)
         company_size: companySize,
         desired_outcome: desiredOutcome ?? undefined,
         workspace_name: workspaceName ?? undefined,
+        workspace_type: workspaceType ?? undefined,
+        link_knowledge_ui_to_entity360: linkKnowledgeUIToEntity360 === 'yes',
         version: 2,
       },
       connected_connectors: connectedApps,
@@ -1203,7 +1258,8 @@ async function initializeWorkspace(env: Env, tenantId: string, request: Request)
       details: {
         connectedApps, role, userName, activeCtx,
         departments, industry, companySize, userType,
-        desiredOutcome, workspaceName,
+        desiredOutcome, workspaceName, workspaceType,
+        linkKnowledgeUIToEntity360,
       },
       source: 'workspace',
     });

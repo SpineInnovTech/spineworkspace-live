@@ -44,14 +44,18 @@ export interface ProcessEventOptions {
 
 /** Optional: (tenantId) => allowed entity types from tenant_spine_config. When provided, proposals are only created for allowed entity types. */
 export type GetAllowedEntityTypesFn = (tenantId: string) => Promise<Set<string> | null>;
+/** Optional: (tenantId) => whether to include Knowledge UI (Flow C) in Entity 360. §17.1. Default true when not provided. */
+export type GetLinkKnowledgeUIFn = (tenantId: string) => Promise<boolean>;
 
 export class SignalEngine {
     private db: D1Database;
     private getAllowedEntityTypes?: GetAllowedEntityTypesFn;
+    private getLinkKnowledgeUI?: GetLinkKnowledgeUIFn;
 
-    constructor(db: D1Database, getAllowedEntityTypes?: GetAllowedEntityTypesFn) {
+    constructor(db: D1Database, getAllowedEntityTypes?: GetAllowedEntityTypesFn, getLinkKnowledgeUI?: GetLinkKnowledgeUIFn) {
         this.db = db;
         this.getAllowedEntityTypes = getAllowedEntityTypes;
+        this.getLinkKnowledgeUI = getLinkKnowledgeUI;
     }
 
     /**
@@ -208,12 +212,13 @@ export class SignalEngine {
                 });
 
                 // ====== A/B/C FUSION ======
+                const includeKnowledgeUI = this.getLinkKnowledgeUI ? await this.getLinkKnowledgeUI(tenant_id) : true;
                 const sources = await fuseSources(
                     this.db,
                     entity_type,
                     entity_id,
                     tenant_id,
-                    { lookbackHours: 72, correlationId }
+                    { lookbackHours: 72, correlationId, includeKnowledgeUI }
                 );
 
                 const evidenceRefIds = await persistEvidenceRefs(
@@ -292,12 +297,13 @@ export class SignalEngine {
         entity_type: string,
         entity_id: string
     ): Promise<{ sources: FusedSources; narrative: Narrative }> {
+        const includeKnowledgeUI = this.getLinkKnowledgeUI ? await this.getLinkKnowledgeUI(tenant_id) : true;
         const sources = await fuseSources(
             this.db,
             entity_type,
             entity_id,
             tenant_id,
-            { lookbackHours: 168 }
+            { lookbackHours: 168, includeKnowledgeUI }
         );
 
         const narrative = generateNarrative(

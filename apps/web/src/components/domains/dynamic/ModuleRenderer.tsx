@@ -12,6 +12,7 @@ import {
   TrendingUp, TrendingDown,
 } from "lucide-react";
 import { getModuleData } from "./module-data";
+import { StrategicHubView } from "@/components/strategic-hub/strategic-hub-view";
 import { useModuleData } from "@/lib/use-module-data";
 import type {
   TaskItem, ActivityItem, NoteItem, CalendarEvent, DealItem,
@@ -658,6 +659,7 @@ export function ModuleRenderer({ dataKey, domain }: ModuleRendererProps) {
       </div>
     );
   }
+  if (dataKey === "strategic-hub") return <StrategicHubView />;
   if (loading) return <ModuleSkeleton />;
   return (
     <>

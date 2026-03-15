@@ -544,27 +544,81 @@ async function getActiveTenants(env: Env): Promise<string[]> {
   }
 }
 
-async function fetchRecentSessions(
+/**
+ * §17.2: Fetch approved triage items (primary source for consolidation).
+ * Only approved items are promoted to compounding. Replaces IQ Hub sessions as input.
+ */
+async function fetchApprovedTriageItems(
   env: Env,
   tenantId: string,
   startTime: string,
   endTime: string
 ): Promise<SessionMemory[]> {
   try {
-    const url = new URL('http://internal/iq/sessions');
+    const url = new URL('http://internal/v1/triage/approved');
+    url.searchParams.set('tenant_id', tenantId);
     url.searchParams.set('start_time', startTime);
     url.searchParams.set('end_time', endTime);
     url.searchParams.set('limit', env.CONSOLIDATION_BATCH_SIZE);
-    
+
     const response = await env.IQ_HUB.fetch(url.toString(), {
       headers: {
         'x-tenant-id': tenantId,
         'x-internal-service': 'memory-consolidator',
       },
     });
-    
+
     if (!response.ok) return [];
-    
+
+    const data = await response.json() as { success?: boolean; data?: { items: any[] } };
+    const items = data.data?.items ?? (data as any).items ?? [];
+    return items.map((row: any) => ({
+      id: row.id ?? row.message_id ?? crypto.randomUUID(),
+      tenant_id: row.metadata?.tenant_id ?? tenantId,
+      user_id: row.metadata?.user_id ?? row.user_id ?? '',
+      account_id: row.metadata?.account_id ?? row.account_id,
+      topic: row.category ?? 'general',
+      subtopic: undefined,
+      content: row.content ?? '',
+      insights: row.metadata?.insights ?? [],
+      entities_mentioned: row.metadata?.entities_mentioned ?? [],
+      sentiment: typeof row.sentiment === 'number' ? row.sentiment : 0,
+      created_at: row.created_at ?? new Date().toISOString(),
+    }));
+  } catch (error) {
+    console.error('Error fetching approved triage items:', error);
+    return [];
+  }
+}
+
+/**
+ * Fetch recent sessions for consolidation. §17.2: Uses approved triage items only.
+ * Fallback to IQ Hub sessions when no approved triage (backward compat during migration).
+ */
+async function fetchRecentSessions(
+  env: Env,
+  tenantId: string,
+  startTime: string,
+  endTime: string
+): Promise<SessionMemory[]> {
+  const approved = await fetchApprovedTriageItems(env, tenantId, startTime, endTime);
+  if (approved.length > 0) return approved;
+
+  try {
+    const url = new URL('http://internal/iq/sessions');
+    url.searchParams.set('start_time', startTime);
+    url.searchParams.set('end_time', endTime);
+    url.searchParams.set('limit', env.CONSOLIDATION_BATCH_SIZE);
+
+    const response = await env.IQ_HUB.fetch(url.toString(), {
+      headers: {
+        'x-tenant-id': tenantId,
+        'x-internal-service': 'memory-consolidator',
+      },
+    });
+
+    if (!response.ok) return [];
+
     const data = await response.json() as { items: SessionMemory[] };
     return data.items || [];
   } catch (error) {

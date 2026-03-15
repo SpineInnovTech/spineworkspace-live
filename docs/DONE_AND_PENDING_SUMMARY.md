@@ -2,6 +2,8 @@
 
 Single reference for what’s done vs pending. **Last updated:** from repo state and recent session (OpenRouter SDK, env, domains, MCP, Cursor).
 
+**Full consolidated table (every todo, status, pending action):** [AGENT_WORK_CONSOLIDATED_TABLE.md](AGENT_WORK_CONSOLIDATED_TABLE.md)
+
 ---
 
 ## Done (recent / this session)
@@ -69,6 +71,7 @@ Execute in order of impact:
 
 | What | Where |
 |------|--------|
+| **Full agent work table (todos, status, pending)** | **docs/AGENT_WORK_CONSOLIDATED_TABLE.md** |
 | Architecture, quick start | `CLAUDE.md` |
 | Agent instructions, next-phase | `AGENTS.md` |
 | Hardening 24-item checklist | `docs/architecture/CONSOLIDATED_HARDENING_PLAN.md` |

@@ -87,6 +87,8 @@ Repo layout and where to put new code: [REPO_STRUCTURE.md](REPO_STRUCTURE.md).
 | Doc | Purpose |
 |-----|---------|
 | [INTEGRATEWISE_PORTFOLIO.md](INTEGRATEWISE_PORTFOLIO.md) | Company/product portfolio; Spine-as-core narrative; founder profile; terminology table |
+| [FULL_DATA_FLOW_SPEC.md](FULL_DATA_FLOW_SPEC.md) | **Single spec** — Flow A/B/C, Entity 360, Think, Govern, HITL, Act, Adjust; Schema Picker, Adaptive Spine, SSOT; §16 gaps audit; §17 implementation resolution plan |
+| [END_TO_END_COMPLETENESS_AUDIT.md](END_TO_END_COMPLETENESS_AUDIT.md) | **Product completeness** — logical checklist; Flow A/B/C, Entity 360, Think, hard rules, goals/metrics; P0–P2 gaps to close |
 | [architecture/ARCHITECTURE.md](architecture/ARCHITECTURE.md) | Complete product architecture — Spine rule, cognitive layer, Flow A/B/C, load/sync |
 | [architecture/SPINE_AS_FOUNDATION_ARCHITECTURE.md](architecture/SPINE_AS_FOUNDATION_ARCHITECTURE.md) | Canonical Spine doc — 12×11, wiring, Depth Matrix |
 | [architecture/SPINE_SCHEMA_GROWTH_AND_ROUTER.md](architecture/SPINE_SCHEMA_GROWTH_AND_ROUTER.md) | Schema Router; baseline ∪ tenant-grown; where implemented |

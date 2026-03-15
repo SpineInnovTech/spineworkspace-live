@@ -208,6 +208,9 @@ export const workspace = {
     departments?: string[];
     desiredOutcome?: string;
     workspaceName?: string;
+    workspaceType?: string;
+    /** "yes" = Entity 360 and Twin can read Knowledge UI; "no" = keep separate */
+    linkKnowledgeUIToEntity360?: "yes" | "no";
   }) =>
     apiFetch("/api/v1/workspace/initialize", { method: "POST", body: params }, "WorkspaceInit"),
   /** L3 Adaptive Spine: Seed domain-specific schema observations and expected fields for completeness. Call after initialize. */
@@ -229,6 +232,7 @@ export const workspace = {
       updated_at?: string;
     }>("/api/v1/workspace/tenant-config", {}, "TenantConfig"),
   dashboard: (domain: string) => apiFetch(`/api/v1/workspace/dashboard?domain=${domain}`, {}, `Dashboard(${domain})`),
+  goals: () => apiFetch<{ goals: unknown[]; metrics: unknown[] }>("/api/v1/workspace/goals", {}, "Goals"),
   space: (spaceType: string) => apiFetch(`/api/v1/workspace/space/${spaceType}`, {}, `Space(${spaceType})`),
   view: (viewId: string, params?: Record<string, string>) => {
     const qs = params ? "?" + new URLSearchParams(params).toString() : "";

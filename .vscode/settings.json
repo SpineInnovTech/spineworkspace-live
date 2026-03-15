@@ -89,7 +89,9 @@
   "rest-client.environmentVariables": {
     "$shared": {}
   },
-  "vitest.disabledWorkspaceFolders": [
-    
-  ]
+  "vitest.disabledWorkspaceFolders": [],
+  "editor.suggest.preview": true,
+  "markdown.preview.linkify": false,
+  "rest-client.previewResponseInUntitledDocument": true,
+  "markdown.preview.breaks": true
 }
