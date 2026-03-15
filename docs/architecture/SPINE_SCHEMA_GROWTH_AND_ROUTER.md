@@ -4,6 +4,22 @@ The spine schema **grows per tenant** over time (connector syncs, new tools, pip
 
 **Alignment:** Baseline is set by the **schema selector** (onboarding: industry + departments → `tenant_spine_config`). Growth comes from **connector sync** — the 50-connector catalog and pipeline write to `spine_schema_registry`. See [CONNECTOR_CATALOG_PLAN.md](CONNECTOR_CATALOG_PLAN.md) §5a (schema selector) and §5b (Schema Router).
 
+**Full spec (Spine-centric):** [FULL_DATA_FLOW_SPEC.md](../FULL_DATA_FLOW_SPEC.md) §1 — Schema Picker, Schema Router, growth, code paths.
+
+---
+
+## 0. Where they are (code paths)
+
+| Component | Location | Purpose |
+|-----------|----------|---------|
+| **Schema Picker** | Onboarding → workspace.initialize → tenant_spine_config | industry + departments |
+| **getSpineConfig** | `services/workflow/src/index.ts` ~line 880 | entity_types, priority_fields per (industry, department) |
+| **DOMAIN_SPINE_CONFIG** | `services/workflow/src/index.ts` ~line 475 | REVOPS, CUSTOMER_SUCCESS, SALES, etc. |
+| **Schema Router** | `services/workflow/src/index.ts` | getAllowedEntityTypesForTenant, getTenantGrownSchema, getAllowedEntityTypesForTenantWithGrowth |
+| **spine_schema_registry** | Supabase | tenant_id, entity_type, field_path, occurrence_count, last_seen_at |
+| **record_spine_field_observation** | Supabase RPC | Called by spine-v2 on every entity write |
+| **initializeAdaptiveSpine** | `services/workflow/src/index.ts` ~line 900 | Seeds baseline via record_spine_field_observation |
+
 ---
 
 ## 1. How the schema grows

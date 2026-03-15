@@ -101,7 +101,6 @@ export function Sidebar({
 }: SidebarProps) {
   const [ctxDropdownOpen, setCtxDropdownOpen] = useState(false);
   const [personalExpanded, setPersonalExpanded] = useState(true);
-  const [teamExpanded, setTeamExpanded] = useState(true);
   const [workExpanded, setWorkExpanded] = useState(true);
   const [systemExpanded, setSystemExpanded] = useState(false);
   const spine = useSpine();
@@ -259,17 +258,7 @@ export function Sidebar({
                 )}
               </button>
             )}
-            {modules.filter(m => ["Tasks", "Calendar", "Notes", "Profile"].includes(m)).map((mod) => (
-              <NavItem key={mod} mod={mod} icon={MODULE_ICONS[mod] || Home} />
-            ))}
-          </nav>
-        )}
-
-        {/* Team View */}
-        <SectionHeader label="Team View" expanded={teamExpanded} onToggle={() => setTeamExpanded(!teamExpanded)} />
-        {(teamExpanded || collapsed) && (
-          <nav className="space-y-0.5">
-            {modules.filter(m => ["Team", "Meetings", "Knowledge Space", "Projects"].includes(m)).map((mod) => (
+            {modules.filter(m => ["Tasks", "Calendar", "Notes", "Profile", "Team", "Meetings", "Knowledge Space"].includes(m)).map((mod) => (
               <NavItem key={mod} mod={mod} icon={MODULE_ICONS[mod] || Home} />
             ))}
           </nav>
@@ -279,7 +268,7 @@ export function Sidebar({
         <SectionHeader label={`Work View (${ctxInfo.label})`} expanded={workExpanded} onToggle={() => setWorkExpanded(!workExpanded)} />
         {(workExpanded || collapsed) && (
           <nav className="space-y-0.5">
-            {modules.filter(m => !["Tasks", "Calendar", "Notes", "Profile", "Team", "Meetings", "Knowledge Space", "Projects", ...SYSTEM_MODULES].includes(m)).map((mod) => (
+            {modules.filter(m => !["Tasks", "Calendar", "Notes", "Profile", "Team", "Meetings", "Knowledge Space", ...SYSTEM_MODULES].includes(m)).map((mod) => (
               <NavItem key={mod} mod={mod} icon={MODULE_ICONS[mod] || Home} />
             ))}
             {/* Deep Dive Domains for work */}

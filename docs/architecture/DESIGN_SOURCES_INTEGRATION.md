@@ -17,14 +17,14 @@ Single place to track **12 Departments × 11 Industries** wiring status. Update 
 | 1 | Sales | CTX_SALES | Pipeline, Deals, Forecasting, Activities, Quotes (real); Dashboard (real) | CRM (HubSpot, Salesforce, etc.) | deal, account, contact, opportunity, activity, campaign | Approvals (BFF HITL) | Partial |
 | 2 | Marketing | CTX_MARKETING | Campaigns, Email Studio, Social, Attribution, Forms, Blog, SEO, etc. (real) | Mailchimp, SendGrid, etc. | campaign, lead | Approvals | Partial |
 | 3 | RevOps | CTX_REVOPS | Pipeline, Deals, Accounts, Analytics, Workflows (real); RevOpsShell | CRM, billing | pipeline_stage, forecast, quota, account, opportunity | Approvals | Partial |
-| 4 | Customer Success | CTX_CS | Accounts, Contacts, Meetings, Docs, Risks, Expansion, etc.; AccountSuccessShell (real) | CRM, support | account, contact, ticket, engagement, contract, risk_register, success_plan, task | Approvals | Partial |
-| 5 | Support | CTX_SUPPORT | Home, Accounts, Contacts, Tasks, Calendar, Knowledge Space, Analytics | Zendesk, Intercom, etc. | ticket, contact, account | Approvals | Stub |
-| 6 | Engineering | CTX_TECH | Projects, Tasks, Docs, Knowledge Space, Analytics, Workflows | GitHub, Jira, Linear, etc. | sprint, deployment, incident, project | Approvals | Stub |
-| 7 | Product | CTX_PRODUCT | Projects, Tasks, Docs, Analytics, Knowledge Space | — | — | Approvals | Stub |
+| 4 | Customer Success | CTX_CS | Accounts, Contacts, Meetings, Docs, Risks, Expansion, etc.; AccountSuccessShell (real) | CRM, support | account, contact, ticket, engagement, contract, risk_register, success_plan, task | Approvals | **Content routing:** Wired |
+| 5 | Support | CTX_SUPPORT | **TicketQueueView (real), Home, Accounts, Contacts, Tasks, Calendar, Knowledge Space, Analytics | Zendesk, Intercom, etc. | ticket, contact, account | Approvals | **Partial** |
+| 6 | Engineering | CTX_TECH | **SprintBoardView (real)**, Projects, Tasks, Docs, Knowledge Space, Analytics, Workflows | GitHub, Jira, Linear, etc. | sprint, deployment, incident, project | Approvals | **Partial** |
+| 7 | Product | CTX_PRODUCT | **RoadmapView (real)**, Projects, Tasks, Docs, Analytics, Knowledge Space | — | — | Approvals | **Partial** |
 | 8 | Finance | CTX_FINANCE | Approvals (real); Invoice Approvals view (added); AR/AP stub | Stripe, billing connectors | invoice, subscription, payment, customer | Approvals | Partial |
-| 9 | Legal | CTX_LEGAL | Home, Docs, Tasks, Analytics, Approvals | — | — | Approvals | Stub |
-| 10 | HR | CTX_HR | Home, Team, Tasks, Docs, Meetings, Analytics | — | — | Approvals | Stub |
-| 11 | Supply Chain | CTX_SUPPLY_CHAIN | Home, Accounts, Tasks, Analytics | — | — | Approvals | Stub |
+| 9 | Legal | CTX_LEGAL | **ContractManagementView (real)**, Home, Docs, Tasks, Analytics, Approvals | — | — | Approvals | **Partial** |
+| 10 | HR | CTX_HR | **EmployeeDirectoryView (real)**, Home, Team, Tasks, Docs, Meetings, Analytics | — | — | Approvals | **Partial** |
+| 11 | Supply Chain | CTX_SUPPLY_CHAIN | **VendorManagementView (real)**, Home, Accounts, Tasks, Analytics | — | — | Approvals | **Partial** |
 | 12 | Service Ops | CTX_SERVICE_OPS | Home, Analytics | — | — | Approvals | Stub |
 
 ---

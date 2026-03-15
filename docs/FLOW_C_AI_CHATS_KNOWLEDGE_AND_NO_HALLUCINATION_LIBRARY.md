@@ -105,10 +105,13 @@ Knowledge UI keeps two spaces; they are not mixed.
 | Item | Where |
 |------|--------|
 | MCP session capture | `services/mcp-connector`: save_session_memory, capture_session → D1; calls Knowledge /v1/triage/session. |
-| Triage (Cloudflare AI) | `services/knowledge`: POST /v1/triage/session → Supabase triage_results. |
-| Consolidation | `services/knowledge/src/memory-consolidator.ts`: cron → consolidated_memories. **No user-approval gate yet.** |
-| Triage UI | Gateway → Knowledge /v1/triage/*; frontend TriageView. |
-| Think / Twin | `services/think`: session search, twin endpoints. **Not yet restricted to compounding-only.** |
+| Triage (Cloudflare AI) | `services/knowledge`: POST /v1/triage/session → Supabase triage_results with approval_status='pending'. |
+| Consolidation | `services/knowledge/src/memory-consolidator.ts`: cron → consolidated_memories. **User-approval gate done:** fetchApprovedTriageItems queries approval_status='approved' only. |
+| Triage UI | Gateway → Knowledge /v1/triage/*; frontend TriageView. PATCH /api/v1/knowledge/triage/:id { action } → approve/discard/defer. |
+| Inbox | GET /api/v1/knowledge/inbox → triage_results WHERE approval_status IN ('pending','deferred'). Gateway rewrites to /v1/knowledge/inbox. |
+| Search | POST /knowledge/search → document_chunks (compounding). Two spaces: Inbox = triage; Search = compounding. |
+| Think / Twin | `services/think`: Twin reads compounding only via getLinkKnowledgeUI; link_knowledge_ui in response. Entity 360/Think gate via getTenantLinkKnowledgeToEntity360. |
+| link_knowledge_ui | tenant-spine-config.ts getTenantLinkKnowledgeToEntity360; views.ts, fusion.ts, semantic-lookup.ts, engine.ts, cognitive-brain.ts. |
 | Slack | Flow A/B webhook only. **No Flow C Slack path** for session summaries or emoji approval. |
 
 **Decisions (fixed)**
@@ -126,30 +129,32 @@ Knowledge UI keeps two spaces; they are not mixed.
 
 | Gap | Action | Spec reference |
 |-----|--------|----------------|
-| Two spaces | Implement clear split (triage write vs compounding) in schema/API. Inbox = triage; Search = compounding. | FULL_DATA_FLOW_SPEC §17.3 |
-| User approval gate | Add approval_status to triage; Memory Consolidator promotes only approved. | FULL_DATA_FLOW_SPEC §17.2 |
+| ~~Two spaces~~ | **Done.** Inbox = triage; Search = compounding. | FULL_DATA_FLOW_SPEC §17.3 |
+| ~~User approval gate~~ | **Done.** approval_status; PATCH /v1/triage/:id; fetchApprovedTriageItems. | FULL_DATA_FLOW_SPEC §17.2 |
+| ~~Twin Library-only~~ | **Done.** getLinkKnowledgeUI; compounding only. | FULL_DATA_FLOW_SPEC §17.6 |
+| ~~link_knowledge_ui_to_entity360~~ | **Done.** getTenantLinkKnowledgeToEntity360 in views, fusion, semantic-lookup, engine, cognitive-brain. | FULL_DATA_FLOW_SPEC §17.1 |
+| Inbox UI wire | TriageView Approve/Discard/Defer buttons → PATCH /api/v1/knowledge/triage/:id. | — |
+| Migration 058 | Apply 058_triage_approval_status.sql if not yet run. | — |
 | D1 → Supabase | Wire MCP path: MCP writes D1 only; add sync/write from D1 to Supabase. | — |
 | 7-day value-add | Triage: fetch 7-day memory from D1; ignore/consider as above. | — |
 | Slack Flow C | Add Slack app path for session summaries and emoji approval; same pipeline. | FULL_DATA_FLOW_SPEC §17.7 |
 | Custom/IntegrateWise connector | Add connector(s) for AI chat; same ingest contract. | — |
 | Read API (compounding only) | Expose only compounding space to external AIs (Atlassian-style). | — |
-| Twin Library-only | Enforce Twin reads only from compounding space; respect link_knowledge_ui_to_entity360. | FULL_DATA_FLOW_SPEC §17.6 |
-| link_knowledge_ui_to_entity360 | Entity 360, Think, Twin must read tenant config and gate Knowledge UI access. | FULL_DATA_FLOW_SPEC §17.1 |
 | Input-source routing | If Slack-chained → Slack bot; else → custom/IntegrateWise/MCP/API. | — |
 | Ingest contract | Adopt knowledge-bank Session type; all connectors use it. | — |
 
-### 7.1 Implementation plan (approval gate and two spaces)
+### 7.1 Implementation (approval gate and two spaces) — done
 
-**Schema:** Add `approval_status` to `triage_results` (or `session_summaries`): `'pending' | 'approved' | 'discarded' | 'deferred'`. Add `approved_by`, `approved_at` for audit.
+**Schema:** `approval_status` on `triage_results`: `'pending' | 'approved' | 'discarded' | 'deferred'`. `approved_by`, `approved_at` for audit. Migration: `sql-migrations/058_triage_approval_status.sql`.
 
-**API:**
-- `PATCH /api/v1/knowledge/triage/{id}` — body `{ action: 'approve' | 'discard' | 'defer' }`. Updates approval_status.
-- `GET /api/v1/knowledge/inbox` — triage space only (pending/deferred).
-- `GET /api/v1/knowledge/search` — compounding space only.
+**API (implemented):**
+- `PATCH /api/v1/knowledge/triage/:id` — body `{ action: 'approve' | 'discard' | 'defer' }`. Gateway rewrites to `/v1/triage/:id`. Updates approval_status, approved_by, approved_at.
+- `GET /api/v1/knowledge/inbox` — triage space only (pending/deferred). Gateway rewrites to `/v1/knowledge/inbox`.
+- `POST /knowledge/search` — compounding space (document_chunks).
 
-**Memory Consolidator:** Query triage where `approval_status = 'approved'`; promote those to `consolidated_memories`. See FULL_DATA_FLOW_SPEC §17.2.
+**Memory Consolidator:** `fetchApprovedTriageItems` queries `approval_status = 'approved'`; promotes to `consolidated_memories`.
 
-**Inbox UI:** Approve / Discard / Defer buttons per summary; call PATCH on click.
+**Inbox UI:** Pending — wire TriageView Approve/Discard/Defer buttons → PATCH.
 
 ---
 

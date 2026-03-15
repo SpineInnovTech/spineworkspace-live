@@ -1287,11 +1287,33 @@ app.get('/v1/connectors/list', async (c) => {
  * GET /v1/connectors/catalog
  * Returns the available connector catalog (id, name, domain, category, authType, authReady) for discovery.
  * authReady: true if OAuth authorize/callback is wired for this provider.
+ * Query params: departments=Sales,Marketing&industries=SaaS / Technology (comma-separated for filtering).
  */
 app.get('/v1/connectors/catalog', async (c) => {
   try {
     const catalog = getSerializableCatalog();
-    const connectors = catalog.map((conn) => ({
+    const departmentsParam = c.req.query('departments');
+    const industriesParam = c.req.query('industries');
+    
+    let filteredCatalog = catalog;
+    
+    // Filter by departments if specified
+    if (departmentsParam) {
+      const deptFilter = new Set(departmentsParam.split(',').map(d => d.trim()));
+      filteredCatalog = filteredCatalog.filter(conn => 
+        !conn.departments || conn.departments.some(dept => deptFilter.has(dept))
+      );
+    }
+    
+    // Filter by industries if specified
+    if (industriesParam) {
+      const industryFilter = new Set(industriesParam.split(',').map(i => i.trim()));
+      filteredCatalog = filteredCatalog.filter(conn => 
+        !conn.industries || conn.industries.some(industry => industryFilter.has(industry))
+      );
+    }
+
+    const connectors = filteredCatalog.map((conn) => ({
       ...conn,
       authReady: OAUTH_READY_PROVIDERS.has(conn.id),
     }));

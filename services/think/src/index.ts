@@ -501,7 +501,8 @@ app.post('/v1/decide', async (c) => {
 // Export Queue Handler
 export const queue = {
     async queue(batch: MessageBatch<any>, env: Bindings): Promise<void> {
-        const getAllowedEntityTypes = (env.SUPABASE_URL && env.SUPABASE_SERVICE_KEY)
+        const supabaseKey = (env as any).SUPABASE_SERVICE_KEY || (env as any).SUPABASE_SERVICE_ROLE_KEY;
+        const getAllowedEntityTypes = (env.SUPABASE_URL && supabaseKey)
             ? (tid: string) => getTenantAllowedEntityTypes(env, tid)
             : undefined;
         const getLinkKnowledgeUI = env.WORKFLOW
@@ -516,7 +517,7 @@ export const queue = {
             const eventId = body.id || crypto.randomUUID();
 
             try {
-                // §17.4: Try processEvent first — when it returns proposals with requires_approval, persist to Supabase actions
+                // §17.4 / §18.4: When processEvent returns proposals with requires_approval, persist to Supabase actions (HITL queue)
                 const processResult = await engine.processEvent({
                     id: eventId,
                     tenant_id: tenant_id || 'default',
@@ -526,15 +527,15 @@ export const queue = {
                 }, { correlationId: correlation_id });
 
                 const actionsNeedingApproval = (processResult.actions || []).filter((a: any) => a.requires_approval);
-                if (actionsNeedingApproval.length > 0 && env.SUPABASE_URL && env.SUPABASE_SERVICE_KEY) {
+                if (actionsNeedingApproval.length > 0 && env.SUPABASE_URL && supabaseKey) {
                     for (const proposal of actionsNeedingApproval) {
                         try {
                             const actionId = proposal.id || crypto.randomUUID();
                             await fetch(`${env.SUPABASE_URL}/rest/v1/actions`, {
                                 method: 'POST',
                                 headers: {
-                                    apikey: env.SUPABASE_SERVICE_KEY,
-                                    Authorization: `Bearer ${env.SUPABASE_SERVICE_KEY}`,
+                                    apikey: supabaseKey,
+                                    Authorization: `Bearer ${supabaseKey}`,
                                     'Content-Type': 'application/json',
                                     Prefer: 'return=minimal',
                                 },

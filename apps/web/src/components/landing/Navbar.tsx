@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { ArrowRight, Menu, X } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { LogoWithText } from "./logo";
+import { trackAnalyticsEvent } from "../../lib/api-client";
 
 interface NavbarProps {
   onNavigate: (page: string) => void;
@@ -23,9 +24,16 @@ export function Navbar({ onNavigate, currentPage }: NavbarProps) {
 
   const navigate = (hash: string, signup?: boolean) => {
     setMobileMenuOpen(false);
-    if (hash === "app" && signup) {
-      window.location.href = `${window.location.origin}/app?signup=1`;
-      return;
+    if (hash === "app") {
+      trackAnalyticsEvent({
+        event_type: signup ? "cta_get_started" : "cta_log_in",
+        funnel_step: "landing_nav",
+        metadata: { source: "navbar" },
+      });
+      if (signup) {
+        window.location.href = `${window.location.origin}/app?signup=1`;
+        return;
+      }
     }
     window.location.hash = hash;
     onNavigate(hash || "home");
@@ -49,8 +57,10 @@ export function Navbar({ onNavigate, currentPage }: NavbarProps) {
         <div className="flex items-center justify-between h-[64px]">
           {/* Logo */}
           <button
+            type="button"
             onClick={() => navigate("home")}
             className="flex items-center group focus:outline-none"
+            aria-label="IntegrateWise home"
           >
             <LogoWithText markSize={100} textSize="text-[1.15rem]" />
           </button>

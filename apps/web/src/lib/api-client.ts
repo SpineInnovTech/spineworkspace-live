@@ -288,7 +288,13 @@ export const connector = {
   list: () => apiFetch("/api/v1/connector/list", {}, "Connectors"),
   listOAuth: () => apiFetch("/api/v1/connectors/list", {}, "ConnectorsList"),
   /** Available connector catalog for discovery (id, name, domain, category, authType). */
-  catalog: () => apiFetch<{ connectors: Array<{ id: string; name: string; domain: string; category: string; authType: string; authReady?: boolean }> }>("/api/v1/connectors/catalog", {}, "ConnectorsCatalog"),
+  catalog: (params?: { departments?: string[]; industries?: string[] }) => {
+    const sp = new URLSearchParams();
+    if (params?.departments?.length) sp.set("departments", params.departments.join(","));
+    if (params?.industries?.length) sp.set("industries", params.industries.join(","));
+    const qs = sp.toString() ? `?${sp.toString()}` : "";
+    return apiFetch<{ connectors: Array<{ id: string; name: string; domain: string; category: string; authType: string; authReady?: boolean; departments?: string[]; industries?: string[] }> }>(`/api/v1/connectors/catalog${qs}`, {}, "ConnectorsCatalog");
+  },
   authorize: (provider: string) =>
     apiFetch<{ authUrl: string | null; state: string | null; provider: string; authReady?: boolean; message?: string }>(
       `/api/v1/connectors/${provider}/authorize?origin=${encodeURIComponent(window.location.origin)}`,
@@ -386,6 +392,22 @@ export const knowledge = {
         "TriageResults"
       );
     },
+    /** Flow C §17.2: Update triage item approval (approve → promote to compounding; discard/defer). */
+    update: (id: string, action: "approve" | "discard" | "defer") =>
+      apiFetch<{ success: boolean; data: { id: string; approval_status: string; approved_by: string | null; approved_at: string | null } }>(
+        `/api/v1/knowledge/triage/${id}`,
+        { method: "PATCH", body: { action } },
+        `TriageUpdate(${action})`
+      ),
+  },
+  /** Flow C: Inbox = triage space only (pending/deferred). GET /api/v1/knowledge/inbox. */
+  inbox: (params?: { limit?: number; offset?: number }) => {
+    const qs = params ? "?" + new URLSearchParams(params as Record<string, number>).toString() : "";
+    return apiFetch<{ success: boolean; data: { items: TriageResult[]; limit: number; offset: number } }>(
+      `/api/v1/knowledge/inbox${qs}`,
+      {},
+      "KnowledgeInbox"
+    );
   },
 };
 
@@ -403,6 +425,31 @@ export interface TriageResult {
   metadata: Record<string, unknown> | null;
   created_at: string;
   updated_at: string;
+}
+
+/** HITL approval item (pending or history). */
+export interface HITLApproval {
+  id: string;
+  tenant_id: string;
+  action_type?: string;
+  target_tool?: string;
+  status: string;
+  payload?: { title?: string; description?: string; entity_type?: string; entity_id?: string; analysis?: string };
+  created_at?: string;
+  approved_at?: string;
+  approved_by?: string;
+}
+
+/** Audit log entry (from GET /api/v1/cognitive/audit). */
+export interface AuditLogEntry {
+  id?: string;
+  tenant_id: string;
+  user_id?: string;
+  action: string;
+  entity_id?: string;
+  details?: Record<string, unknown>;
+  source?: string;
+  created_at?: string;
 }
 
 export const cognitive = {
@@ -428,13 +475,26 @@ export const cognitive = {
       onDone: callbacks?.onDone ?? (() => {}),
       onError: callbacks?.onError,
     }),
-  hitlQueue: () => apiFetch("/api/v1/cognitive/hitl/queue", {}, "HITLQueue"),
+  hitlQueue: () => apiFetch<{ approvals: HITLApproval[] }>("/api/v1/cognitive/hitl/queue", {}, "HITLQueue"),
   /** Backend expects { action_id, decision } */
   hitlAction: (actionId: string, decision: "approve" | "deny", reason?: string) =>
     apiFetch("/api/v1/cognitive/hitl/queue", {
       method: "POST",
       body: { action_id: actionId, decision, reason },
     }, `HITL(${decision})`),
+  /** Approved/denied actions for Governance UI */
+  approvalHistory: (params?: { status?: "approved" | "denied"; limit?: number }) => {
+    const sp = new URLSearchParams();
+    if (params?.status) sp.set("status", params.status);
+    if (params?.limit != null) sp.set("limit", String(params.limit));
+    const qs = sp.toString() ? `?${sp.toString()}` : "";
+    return apiFetch<{ items: HITLApproval[] }>(`/api/v1/cognitive/hitl/history${qs}`, {}, "ApprovalHistory");
+  },
+  /** Audit log entries (action.approve, action.deny, etc.) */
+  auditLog: (params?: { limit?: number }) => {
+    const qs = params?.limit != null ? `?limit=${params.limit}` : "";
+    return apiFetch<{ entries: AuditLogEntry[] }>(`/api/v1/cognitive/audit${qs}`, {}, "AuditLog");
+  },
   act: (actionId: string, approvalToken: string) =>
     apiFetch("/api/v1/cognitive/act/execute", {
       method: "POST",
@@ -489,6 +549,29 @@ export function getAnalyticsHeaders(): Record<string, string> {
   if (token) headers["Authorization"] = `Bearer ${token}`;
   headers["x-tenant-id"] = _getTenantId?.() || "default";
   return headers;
+}
+
+/**
+ * Track landing/conversion events (POST /api/v1/analytics/events). No auth required; used by landing CTAs.
+ * Fire-and-forget; does not throw. FULL_DATA_FLOW_FROM_LANDING §1.3, §18.8.
+ */
+export function trackAnalyticsEvent(event: {
+  event_type: string;
+  page_url?: string;
+  funnel_step?: string;
+  metadata?: Record<string, unknown>;
+}): void {
+  const base = getApiBaseUrl();
+  if (!base) return;
+  const url = `${base.replace(/\/$/, "")}/api/v1/analytics/events`;
+  const headers = getAnalyticsHeaders();
+  const body = JSON.stringify({
+    event_type: event.event_type,
+    page_url: event.page_url ?? (typeof window !== "undefined" ? window.location.href : undefined),
+    funnel_step: event.funnel_step,
+    metadata: event.metadata,
+  });
+  fetch(url, { method: "POST", headers, body }).catch(() => {});
 }
 
 export function getStreamUrl(): string {

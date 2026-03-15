@@ -88,6 +88,8 @@ const ROUTES: [string, RouteTarget][] = [
   ['/stream', 'BFF'],
   ['/admin', 'INTERNAL_ADMIN'],
   ['/oauth', 'INTERNAL_TENANTS'],
+  ['/webhooks/slack-workflow', 'WEBHOOK_INGRESS'],
+  ['/webhooks/slack/interactivity', 'WEBHOOK_INGRESS'],
   ['/webhooks/billing', 'INTERNAL_BILLING'],
   ['/webhooks', 'WEBHOOK_INGRESS'],
 ];

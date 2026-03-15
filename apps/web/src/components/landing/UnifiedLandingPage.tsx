@@ -11,6 +11,7 @@ import React from "react";
 import { motion } from "motion/react";
 import { ArrowRight, CheckCircle2, Zap, Shield, BarChart3, Layers } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { trackAnalyticsEvent } from "../../lib/api-client";
 import { Card } from "@/components/ui/card";
 import { ShowcaseAnimation } from "./ShowcaseAnimation";
 
@@ -451,7 +452,10 @@ export function UnifiedLandingPage() {
 
               <Button
                 className="h-[41px] px-6 text-[14px] font-semibold bg-iw-primary hover:bg-iw-primary-dark text-white rounded-2xl"
-                onClick={() => window.location.hash = '#app'}
+                onClick={() => {
+                  trackAnalyticsEvent({ event_type: "cta_get_started", funnel_step: "hero", metadata: { source: "unified_landing" } });
+                  window.location.hash = "#app";
+                }}
               >
                 Get started <ArrowRight className="ml-2 w-4 h-4" />
               </Button>
@@ -565,7 +569,10 @@ export function UnifiedLandingPage() {
             <Button
               size="lg"
               className="h-[52.5px] px-12 text-[12.25px] font-black tracking-[1.21px] uppercase bg-iw-primary hover:bg-[var(--iw-primary-dark)] text-white shadow-lg rounded-full"
-              onClick={() => window.location.hash = '#app'}
+              onClick={() => {
+                trackAnalyticsEvent({ event_type: "cta_see_workspace", funnel_step: "cta_section", metadata: { source: "unified_landing" } });
+                window.location.hash = "#app";
+              }}
             >
               SEE THE WORKSPACE <ArrowRight className="ml-2 w-4 h-4" />
             </Button>

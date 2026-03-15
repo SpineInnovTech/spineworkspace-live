@@ -16,7 +16,7 @@ The documented L0 spec and Figma design describe **four stages** (see [PRODUCT_A
 3. **Context Selection** — Two paths: Productivity Hub (OS) or CS Platform; signup (Google OAuth / email) here.
 4. **Tool Connect + First Hydration** — Connect 1–2 tools (OAuth/upload); backfill via 8-stage pipeline; workspace bootstrap.
 
-The **current implementation** is **4 screens** (optimized from 7): Welcome + Usage Type → Profile → Goals + Workspace → Connect. Gaps vs Figma: **Entry + AI Insights** and **AI Loader Demo** are missing; **Context Selection** is implemented as Usage Type + Industry + Departments. Full gap analysis: [ONBOARDING_DESIGN_ALIGNMENT.md](ONBOARDING_DESIGN_ALIGNMENT.md).
+The **current implementation** is **4 screens** (optimized from 7): Welcome + Usage Type → Profile → Goals + Workspace → Connect. **UI alignment:** Step 2 shows “This configures your adaptive Spine schema”, a callout that BFF upserts `tenant_spine_config` in real-time, and a “Spine schema hydrating” message when industry + department are set; Step 3 uses “Set your goals & workspace” and shortened goal/workspace-type labels; Step 4 groups connectors as **Structured Data (Flow A)**, **Unstructured Data (Flow B)**, **AI Chats (Flow C)** with an info box and “Launch Workspace”. **Progressive hydration:** On profile (step 1) changes, a debounced callback notifies the parent so it can call `workspace.initialize` with partial data. Gaps vs Figma: **Entry + AI Insights** and **AI Loader Demo** are missing. Full gap analysis: [ONBOARDING_DESIGN_ALIGNMENT.md](ONBOARDING_DESIGN_ALIGNMENT.md).
 
 ---
 
