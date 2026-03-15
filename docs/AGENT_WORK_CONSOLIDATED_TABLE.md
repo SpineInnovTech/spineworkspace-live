@@ -2,7 +2,7 @@
 
 Single reference for **all agent-suggested work**: each todo, its **present status**, and **pending action**. Sourced from AGENTS.md, DONE_AND_PENDING_SUMMARY.md, CONSOLIDATED_WORK_REVIEW.md, CONSOLIDATED_HARDENING_PLAN.md, AGENT_WORKFLOWS_INDEX.md, INTEGRATEWISE_PORTFOLIO.md, SLACK_WORKFLOWS_AND_CONNECTIVITY_PLAN.md, and DESIGN_SOURCES_INTEGRATION.md.
 
-**Last updated:** March 11, 2026.
+**Last updated:** March 15, 2026. **§17 Flow C:** See [REPLAN_TODO.md](REPLAN_TODO.md) for §17.1–17.6 done; §17.7–17.8 pending.
 
 **Final table location:** [Final consolidated table](#final-consolidated-table) (items 1–50) and [Session work: Spine → UIL + Legend](#session-work-spine--uil--legend-march-2026) (S1–S8). Status legend: Wired | Partial | Stub | Pending | Not started | Optional | Done | Action if exposed.
 

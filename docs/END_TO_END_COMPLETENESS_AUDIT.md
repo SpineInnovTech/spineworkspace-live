@@ -34,14 +34,14 @@
 |------|--------|------|
 | Entry sources → D1 (unified ingest) | ✅ | MCP, triage; D1 ai_session_memories |
 | Triage Center Bot writes to triage space | ✅ | triage_results; Knowledge /v1/triage/session |
-| **Two spaces (triage vs compounding)** | ⚠️ Gap | Spec: Inbox = triage, Search = compounding. Schema/API split not fully implemented. |
-| **User approval before compounding** | ❌ Gap | **Critical.** Spec: Memory Consolidator promotes **only** approved items. Code: Memory Consolidator reads IQ_HUB sessions directly; no approval_status check. triage_results has no approval_status column; triage_actions has action_type (assigned, responded, etc.), not approve/discard for promotion. |
-| **Inbox Approve/Discard/Defer UI** | ❌ Gap | Flow C doc: Inbox with Approve/Discard/Defer per summary. TriageView exists but no approve/discard actions that gate promotion. |
+| **Two spaces (triage vs compounding)** | ✅ Done | GET /v1/knowledge/inbox (triage); Search = compounding. §17.3. |
+| **User approval before compounding** | ✅ Done | approval_status on triage_results; Memory Consolidator uses fetchApprovedTriageItems; PATCH /v1/triage/:id. §17.2. |
+| **Inbox Approve/Discard/Defer UI** | ⚠️ Gap | API exists; TriageView needs to wire Approve/Discard/Defer buttons to PATCH. |
 | D1 → Supabase sync for triage | doc | Flow C: Triage Center Bot writes from D1 into Supabase. Verify path. |
 | 7-day value-add check in Triage | doc | Spec: fetch 7-day memory; ignore duplicate. Verify in triage logic. |
-| **link_knowledge_ui_to_entity360 consumer** | ❌ Gap | Onboarding stores in depth_matrix_snapshot. **No consumer** (Entity 360, Think, Twin) reads it. When user says "No", Entity 360/Twin would still read Knowledge UI if wired — violates user choice. |
-| Twin reads compounding only | doc | Flow C: Twin reads Library (compounding) only. Not yet restricted in implementation. |
-| Slack Flow C path | ❌ Gap | No Slack app path for session summaries or emoji approval. |
+| **link_knowledge_ui_to_entity360 consumer** | ✅ Done | getTenantLinkKnowledgeToEntity360; Entity 360, Think, Twin gated. §17.1. |
+| Twin reads compounding only | ✅ Done | Twin endpoints call getLinkKnowledgeUI; when false, no Knowledge. §17.6. |
+| Slack Flow C path | ❌ Gap | No Slack app path for session summaries or emoji approval. §17.7. |
 
 ---
 
@@ -50,9 +50,9 @@
 | Item | Status | Notes |
 |------|--------|------|
 | Entity 360 = Spine + Knowledge + Signals | ✅ | Flow A + B only |
-| **Entity 360 + Knowledge UI when link=yes** | ❌ Gap | Spec (§5.1): When link_knowledge_ui_to_entity360=yes, Entity 360 and Twin can read Knowledge UI. **No code checks this flag.** |
+| **Entity 360 + Knowledge UI when link=yes** | ✅ Done | includeKnowledgeUI gate in fuseSources, views, semantic-lookup. §17.1. |
 | Think consumes Entity 360 + Library | ✅ | fuseSources; Library for grounding |
-| Think → action_proposals → actions | doc | Bridge: orchestration should persist to actions when requires_approval. Not implemented. |
+| Think → action_proposals → actions | ✅ Done | Think queue processEvent; persist proposals with requires_approval to Supabase actions. §17.4. |
 | Evidence refs (AI sessions by entity) | doc | Think may read AI sessions by entity link for evidence only. |
 
 ---
@@ -89,7 +89,7 @@
 |------|--------|------|
 | spine.goal, spine.metric tables | ✅ | Adaptive spine schema |
 | Goal framework (goal-schema, goal-context) | ✅ | Frontend; department goals, KPIs |
-| **Strategic Hub UI** | ⚠️ Gap | Hard rule: goals, values, tools, ROI must be trackable. Is there a Strategic Hub view that surfaces spine.goal, spine.metric to product owner? |
+| **Strategic Hub UI** | ✅ Done | GET /api/v1/workspace/goals; StrategicHubView; strategic-hub module. §17.5. |
 | **Metrics → Think/Signals** | doc | spine.metric feeds Signals; Think consumes. Verify wiring. |
 | **Conversion funnel instrumented** | doc | D1 conversion_events, funnel_sessions exist; workflow analytics.ts writes. Verify frontend calls trackConversion. |
 
@@ -144,19 +144,19 @@
 
 **Implementation resolution plan:** See **`docs/FULL_DATA_FLOW_SPEC.md` §17** for step-by-step actions.
 
-| Priority | Gap | Action | Spec § |
+| Priority | Gap | Status | Spec § |
 |----------|-----|--------|--------|
-| **P0** | **Flow C: Memory Consolidator user-approval gate** | Add approval_status to triage; Consolidator filters by approved only. | §17.2 |
-| **P0** | **link_knowledge_ui_to_entity360 consumer** | Add getTenantLinkKnowledgeToEntity360(); gate Entity 360, Think, Twin. | §17.1 |
-| **P1** | Flow C two spaces | Inbox vs Search API split; approve/discard in Inbox. | §17.3 |
-| **P1** | Think → actions bridge | Orchestration persists proposals with requires_approval to actions. | §17.4 |
-| **P1** | Strategic Hub / goals trackable | API + UI for spine.goal, spine.metric. Rule 14. | §17.5 |
-| **P2** | §15 Flow B queue path | ✓ Resolved in §15. | — |
-| **P2** | Slack Flow C path | Slack app for session summaries + emoji approval. | §17.7 |
-| **P2** | Twin Library-only | Twin reads compounding only; respect link flag. | §17.6 |
-| **P2** | Analytics wiring | Verify frontend → analytics; RUM collection. | §17.8 |
+| **P0** | **Flow C: Memory Consolidator user-approval gate** | ✅ Done | §17.2 |
+| **P0** | **link_knowledge_ui_to_entity360 consumer** | ✅ Done | §17.1 |
+| **P1** | Flow C two spaces | ✅ Done | §17.3 |
+| **P1** | Think → actions bridge | ✅ Done | §17.4 |
+| **P1** | Strategic Hub / goals trackable | ✅ Done | §17.5 |
+| **P2** | §15 Flow B queue path | ✓ Resolved in §15 | — |
+| **P2** | Slack Flow C path | Pending | §17.7 |
+| **P2** | Twin Library-only | ✅ Done | §17.6 |
+| **P2** | Analytics wiring | Pending | §17.8 |
 
-**Execution order:** §17.9 — (1) link_knowledge_ui, (2) approval gate, (3) two spaces, (4) Think bridge, (5) Strategic Hub, (6) Twin, (7) Slack, (8) Analytics.
+**Remaining:** Inbox UI wire (Approve/Discard/Defer → PATCH); run migration 058; Slack Flow C; Analytics verification. See **`docs/REPLAN_TODO.md`**.
 
 ---
 
