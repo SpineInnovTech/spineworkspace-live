@@ -108,28 +108,35 @@ async function stageNA5_SpinePublisher(data: any, ctx: NormalizerContext) {
         })
     });
 
-    // 2. Unstructured Data (The Context Graph)
-    const contextPromise = fetch(`${knowledgeUrl}/knowledge/ingest`, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            'x-tenant-id': ctx.tenant_id,
-            'x-spine-context-category': ctx.category || 'business',
-            'x-spine-context-user-id': ctx.user_id || ''
-        },
-        body: JSON.stringify({
-            tenant_id: ctx.tenant_id,
-            entity_type: ctx.entity_type,
-            entity_id: data.id, // THE LINKAGE KEY
-            source_type: 'api',
-            source_name: ctx.source,
-            content: JSON.stringify({
-                original_payload: data._raw || {},
-                extracted_graph: data._graph || {},
-                lineage: data._lineage
-            })
-        })
-    });
+    // 2. Unstructured Data (The Context Graph) — Flow B: same Knowledge queue as sectorize (CONSOLIDATED_AGENT_TODO D.19)
+    const knowledgePayload = {
+        tenant_id: ctx.tenant_id,
+        entity_type: ctx.entity_type,
+        entity_id: data.id,
+        source_type: 'api',
+        source_name: ctx.source,
+        content: JSON.stringify({
+            original_payload: data._raw || {},
+            extracted_graph: data._graph || {},
+            lineage: data._lineage
+        }),
+        correlation_id: typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : undefined,
+    };
+
+    const contextPromise = ctx.env?.KNOWLEDGE_QUEUE
+        ? ctx.env.KNOWLEDGE_QUEUE.send(knowledgePayload).catch((err: unknown) => {
+            console.warn(`[NA5] Knowledge queue send failed (non-fatal): ${err instanceof Error ? err.message : err}`);
+          })
+        : fetch(`${knowledgeUrl}/knowledge/ingest`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'x-tenant-id': ctx.tenant_id,
+                'x-spine-context-category': ctx.category || 'business',
+                'x-spine-context-user-id': ctx.user_id || ''
+            },
+            body: JSON.stringify(knowledgePayload)
+          });
 
     try {
         await Promise.all([spinePromise, contextPromise]);

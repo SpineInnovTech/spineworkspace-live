@@ -26,9 +26,57 @@ export interface AnalyticsEnv {
 const analytics = new Hono<{ Bindings: AnalyticsEnv }>();
 
 // ---------------------------------------------------------------------------
-// Middleware: tenant isolation + JWT check
+// POST /analytics/events — Public landing/conversion events (no auth required)
+// Used by landing CTAs, signup intent, funnel steps (FULL_DATA_FLOW_FROM_LANDING §1.3, §18.8)
+// ---------------------------------------------------------------------------
+analytics.post('/events', async (c) => {
+  const db = c.env.ANALYTICS_DB;
+  const tenantId = c.req.header('x-tenant-id') || 'anonymous';
+
+  let body: any;
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json({ error: 'Invalid JSON body' }, 400);
+  }
+
+  const events = Array.isArray(body) ? body : [body];
+  const stmt = db.prepare(`
+    INSERT INTO conversion_events (id, tenant_id, event_type, page_url, variant_id, test_id, funnel_step, visitor_id, session_id, metadata, created_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+
+  const batch = events.map((ev: any) =>
+    stmt.bind(
+      ev.id || crypto.randomUUID(),
+      tenantId,
+      ev.event_type || ev.eventType || 'unknown',
+      ev.page_url || ev.pageUrl || ev.url || null,
+      ev.variant_id || ev.variantId || null,
+      ev.test_id || ev.testId || null,
+      ev.funnel_step || ev.funnelStep || null,
+      ev.visitor_id || ev.visitorId || null,
+      ev.session_id || ev.sessionId || null,
+      ev.metadata ? JSON.stringify(ev.metadata) : null,
+      ev.created_at || new Date().toISOString(),
+    ),
+  );
+
+  try {
+    await db.batch(batch);
+    return c.json({ success: true, inserted: events.length });
+  } catch (err: any) {
+    console.error('[Analytics] events insert failed:', err.message);
+    return c.json({ error: 'Failed to store events' }, 500);
+  }
+});
+
+// ---------------------------------------------------------------------------
+// Middleware: tenant isolation + JWT check (skipped for POST /events)
 // ---------------------------------------------------------------------------
 analytics.use('*', async (c, next) => {
+  if (c.req.path === '/events' && c.req.method === 'POST') return next();
+
   const tenantId = c.req.header('x-tenant-id');
   if (!tenantId) {
     return c.json({ error: 'x-tenant-id header required' }, 400);

@@ -100,6 +100,11 @@ export default {
       return handleApproval(body, env, tenantId, request.headers.get('x-user-id') || '');
     }
 
+    // HITL history (approved/denied actions for Governance UI)
+    if (url.pathname === '/api/v1/cognitive/hitl/history' && request.method === 'GET') {
+      return getApprovalHistory(env, tenantId, url.searchParams);
+    }
+
     // Durable Object HITL endpoints
     if (
       url.pathname === '/hitl/create' ||
@@ -450,6 +455,28 @@ async function handleApproval(
   });
 
   return new Response(JSON.stringify({ status: newStatus, action: data }), {
+    headers: { 'Content-Type': 'application/json' }
+  });
+}
+
+async function getApprovalHistory(
+  env: Env, tenantId: string, params: URLSearchParams
+): Promise<Response> {
+  const { createClient } = await import('@supabase/supabase-js');
+  const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
+
+  const status = params.get('status') || 'approved'; // 'approved' | 'denied'
+  const limit = Math.min(parseInt(params.get('limit') || '50', 10) || 50, 100);
+
+  const { data } = await supabase
+    .from('actions')
+    .select('*')
+    .eq('tenant_id', tenantId)
+    .eq('status', status)
+    .order('approved_at', { ascending: false })
+    .limit(limit);
+
+  return new Response(JSON.stringify({ items: data || [] }), {
     headers: { 'Content-Type': 'application/json' }
   });
 }

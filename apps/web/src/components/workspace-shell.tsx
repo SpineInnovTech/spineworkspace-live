@@ -180,7 +180,22 @@ export function WorkspaceShell({ children, initialCtx, onNavigateToOverview, onL
   }, [currentInitialCtx]);
 
   const [activeCtx, setActiveCtx] = useState<CTXEnum>(currentInitialCtx);
-  const [activeModule, setActiveModule] = useState<L1Module>("Home");
+  
+  // Better default module based on domain (not just "Home")
+  const getInitialModuleForCtx = (ctx: CTXEnum): L1Module => {
+    switch (ctx) {
+      case "CTX_CS": return "Accounts";  // Customer Success → start with accounts
+      case "CTX_SALES": return "Pipeline";  // Sales → start with pipeline
+      case "CTX_MARKETING": return "Campaigns";  // Marketing → start with campaigns
+      case "CTX_REVOPS": return "Pipeline";  // RevOps → start with pipeline
+      case "CTX_FINANCE": return "AR/AP";  // Finance → start with AR/AP
+      case "CTX_SUPPORT": return "Triage";  // Support → start with triage
+      case "CTX_TECH": return "Projects";  // Engineering → start with projects
+      default: return "Home";  // Default fallback
+    }
+  };
+  
+  const [activeModule, setActiveModule] = useState<L1Module>(getInitialModuleForCtx(currentInitialCtx));
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [intelligenceOpen, setIntelligenceOpen] = useState(false);
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
@@ -199,6 +214,11 @@ export function WorkspaceShell({ children, initialCtx, onNavigateToOverview, onL
   useEffect(() => {
     setViewContext(activeCtx);
   }, [activeCtx]);
+
+  // When initial context changes (e.g. from onboarding), update active module to domain-relevant default  
+  useEffect(() => {
+    setActiveModule(getInitialModuleForCtx(currentInitialCtx));
+  }, [currentInitialCtx]);
 
   // L1→L3: Connect SignalStream for real-time updates (when API is configured)
   useEffect(() => {
@@ -384,7 +404,7 @@ export function WorkspaceShell({ children, initialCtx, onNavigateToOverview, onL
         activeModule={activeModule}
         onModuleChange={(m) => setActiveModule(m as L1Module)}
         activeCtx={activeCtx}
-        onCtxChange={(ctx) => { setActiveCtx(ctx); setActiveModule("Home"); }}
+        onCtxChange={(ctx) => { setActiveCtx(ctx); setActiveModule(getInitialModuleForCtx(ctx)); }}
         modules={currentModules}
         collapsed={sidebarCollapsed}
         onToggleCollapse={() => setSidebarCollapsed(!sidebarCollapsed)}

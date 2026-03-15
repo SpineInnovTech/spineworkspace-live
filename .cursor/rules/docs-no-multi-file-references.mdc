@@ -1,0 +1,35 @@
+---
+description: Hard rule — Documentation must not link or reference multiple files inside the doc
+globs:
+  - "docs/**/*.md"
+  - "**/README.md"
+  - "**/*.mdc"
+alwaysApply: true
+---
+
+# Documentation: No Multi-File Linking or In-Doc References (Hard Rule)
+
+**This rule is non-negotiable.** When creating or editing documentation, do **not** write docs that link to or reference multiple other files inside the document body.
+
+## What is forbidden
+
+- **Scattered references:** Sentences like "See [X](path/to/x.md)", "See [Y](path/to/y.md)", "Refer to §3 of Z" throughout the doc.
+- **Reference sections that list many files:** A "References" or "Related docs" section that enumerates several other docs with links.
+- **Hub-style docs:** A doc whose main purpose is to point readers to many other docs instead of stating the content.
+- **Cross-reference chains:** Doc A → Doc B → Doc C; the reader must not need to open multiple files to understand one concept.
+
+## What is required
+
+- **Self-contained content:** The doc must contain the essential information needed to understand the topic. Put the content in the doc, not "see X for details."
+- **At most one canonical pointer (optional):** A single pointer at the very end (e.g. "Canonical source: `path/to/one-file.md`") is acceptable. No list of 5–10 referenced files.
+- **No in-body links to other docs:** Do not embed links to other markdown files in the middle of sections. If something belongs in this doc, write it here; if it belongs elsewhere, that other file should be the single source of truth and this doc should not duplicate or redirect heavily.
+
+## Rationale
+
+- Reduces broken links and maintenance when files move or are renamed.
+- Keeps each doc finishable in one read without jumping across the repo.
+- Single source of truth: one concept = one place; agents and humans get the answer in one file.
+
+## Violation
+
+If you are about to write a doc that links or references multiple other files inside it: **stop**. Rewrite so the doc is self-contained, or add the content to the one canonical doc that should own it and point to that doc at most once (e.g. at the end).

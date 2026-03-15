@@ -44,6 +44,7 @@ image.png| [EXPLORATION_AND_CONSOLIDATION_STATE.md](EXPLORATION_AND_CONSOLIDATIO
 | [LOCAL_DEVELOPMENT.md](LOCAL_DEVELOPMENT.md) | .env.example, sync script | Local env vars — one .env, Cursor Secrets, sync to web + Workers |
 | [SECRETS_CHECKLIST.md](SECRETS_CHECKLIST.md) | Cloudflare Dashboard | **Production deploy** — Cloudflare only (no GitHub Actions). Pages env + Worker secrets; what to set where. |
 | [SECRETS_STORE_SETUP.md](SECRETS_STORE_SETUP.md) | Cloudflare Secrets Store | **Single source for Workers** — create all secrets in Secrets Store once; Workers bind via wrangler; Pages uses same values in Dashboard. |
+| [CLOUDFLARE_ENV_AND_E2E_ALIGNMENT.md](CLOUDFLARE_ENV_AND_E2E_ALIGNMENT.md) | Cloudflare + flow docs | **Cloudflare env and E2E** — connect (MCP or env); checklist for Pages, Secrets Store, Workers, bindings; alignment with FULL_DATA_FLOW_SPEC, FULL_DATA_FLOW_FROM_LANDING, FLOW_C. |
 | [CUSTOM_DOMAINS_CLOUDFLARE.md](CUSTOM_DOMAINS_CLOUDFLARE.md) | Cloudflare DNS + Pages/Workers | **app.integratewise.ai** and **integratewise.ai** — where to attach custom domains (Pages project, Workers routes), SSL. |
 | [WORKERS_OBSERVABILITY_OTLP.md](WORKERS_OBSERVABILITY_OTLP.md) | wrangler.toml, Dashboard | **Workers observability** — traces and logs, OTLP export (Honeycomb, Grafana, Sentry, Axiom), sampling, early-startup Sentry. |
 | [SUPABASE_CLOUDFLARE_BINDING_AND_FEATURES.md](SUPABASE_CLOUDFLARE_BINDING_AND_FEATURES.md) | Supabase + Cloudflare | **Binding map** — Supabase = primary DB, Cloudflare = ops; queues, DLQ, reprocessing, file/docs, pgvector, AI sessions, long-running workflows; linking via Secrets Store + deploy. |
@@ -59,6 +60,8 @@ image.png| [EXPLORATION_AND_CONSOLIDATION_STATE.md](EXPLORATION_AND_CONSOLIDATIO
 | [architecture/PRODUCT_ARCHITECTURE.md](architecture/PRODUCT_ARCHITECTURE.md) | Layers, spine, flows | One-page product architecture; detail in PRODUCT_ARCHITECTURE_FROM_CODE |
 | [INTEGRATIONS_SUPPORT.md](INTEGRATIONS_SUPPORT.md) | Connectors, ENTERPRISE_CONNECTOR_SPEC | Integrations catalog by department/category; spine mapping, MVP list |
 | [DEV_PORTAL_AND_GLOWING_PANCAKE.md](DEV_PORTAL_AND_GLOWING_PANCAKE.md) | `apps/dev-portal/` | Ops Portal (optional) — internal ops dashboard; MCP/Python code; not required for current phase |
+| [FULL_DATA_FLOW_FROM_LANDING.md](FULL_DATA_FLOW_FROM_LANDING.md) | App.tsx, routing, flows | **Full journey** — landing pages → auth → onboarding → workspace → Flow A/B/C → cognitive loop |
+| [WORK_FROM_NEW_FOLDER_ORDERED_AND_WIRED.md](WORK_FROM_NEW_FOLDER_ORDERED_AND_WIRED.md) | New Folder With Items | **Work ordered for flow** — session work from docs/New Folder With Items aligned by flow stage; ordered pickup list and wiring checklist. |
 | [ONBOARDING_FLOW.md](ONBOARDING_FLOW.md) | `apps/web/.../onboarding-flow.tsx`, BFF `initializeWorkspace` | L0 Onboarding: 7 steps → API → tenant_spine_config → Workspace (first domain, nav) |
 | [ONBOARDING_DESIGN_ALIGNMENT.md](ONBOARDING_DESIGN_ALIGNMENT.md) | Figma design (node 1-2), L0 four-stage spec | Design alignment: Figma / L0 four stages vs current 7 steps; gaps (Entry + AI Insights, AI Loader Demo, Context Selection) and recommended sequence |
 | [ONBOARDING_QUESTIONS_CHECK.md](ONBOARDING_QUESTIONS_CHECK.md) | Onboarding UI + BFF | Onboarding questions, payload, and backend usage |

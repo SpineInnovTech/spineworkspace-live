@@ -1,7 +1,8 @@
 /**
  * Triage View — Cloudflare AI triage results and consolidation.
  * Replaces the original Slack-bot-based message triage; classification runs on Workers AI.
- * See docs/TRIAGE_SERVICE.md.
+ * Flow C: Inbox lists pending/deferred items with Approve / Discard / Defer (PATCH /api/v1/knowledge/triage/:id).
+ * See docs/TRIAGE_SERVICE.md, FULL_DATA_FLOW_SPEC §18.3.
  */
 
 import { useState, useEffect } from "react";
@@ -10,7 +11,7 @@ import type { TriageResult } from "../../lib/api-client";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
 import { Button } from "../ui/button";
 import { Badge } from "../ui/badge";
-import { Loader2, RefreshCw, ListFilter, AlertCircle } from "lucide-react";
+import { Loader2, RefreshCw, ListFilter, AlertCircle, CheckCircle2, XCircle, Clock } from "lucide-react";
 
 export function TriageView() {
   const [status, setStatus] = useState<{
@@ -20,24 +21,41 @@ export function TriageView() {
     triage_pipeline: string[];
   } | null>(null);
   const [results, setResults] = useState<TriageResult[]>([]);
+  const [inboxItems, setInboxItems] = useState<TriageResult[]>([]);
   const [loading, setLoading] = useState(true);
   const [runLoading, setRunLoading] = useState(false);
+  const [actingId, setActingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const load = async () => {
     setLoading(true);
     setError(null);
     try {
-      const [statusRes, resultsRes] = await Promise.all([
+      const [statusRes, resultsRes, inboxRes] = await Promise.all([
         knowledge.triage.status(),
         knowledge.triage.results({ limit: 30 }),
+        knowledge.inbox({ limit: 50, offset: 0 }),
       ]);
       if (statusRes?.data) setStatus(statusRes.data as any);
       if (resultsRes?.data?.results) setResults(resultsRes.data.results);
+      if (inboxRes?.data?.items) setInboxItems(inboxRes.data.items);
     } catch (e: any) {
       setError(e?.message || "Failed to load triage data");
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleInboxAction = async (id: string, action: "approve" | "discard" | "defer") => {
+    setActingId(id);
+    setError(null);
+    try {
+      await knowledge.triage.update(id, action);
+      setInboxItems((prev) => prev.filter((r) => r.id !== id));
+    } catch (e: any) {
+      setError(e?.message || `Failed to ${action}`);
+    } finally {
+      setActingId(null);
     }
   };
 
@@ -147,6 +165,82 @@ export function TriageView() {
               Refresh
             </Button>
           </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader className="pb-2">
+          <CardTitle className="text-base">Inbox (pending / deferred)</CardTitle>
+          <CardDescription>Approve to promote to compounding; discard or defer. Flow C user-approval gate.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          {inboxItems.length === 0 ? (
+            <p className="text-sm text-muted-foreground py-8 text-center">No items in inbox.</p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm" role="table" aria-label="Inbox triage items">
+                <thead>
+                  <tr className="border-b">
+                    <th className="text-left py-2 font-medium">Platform</th>
+                    <th className="text-left py-2 font-medium">Priority</th>
+                    <th className="text-left py-2 font-medium max-w-[180px] truncate">Content</th>
+                    <th className="text-left py-2 font-medium">Created</th>
+                    <th className="text-right py-2 font-medium">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {inboxItems.map((r) => (
+                    <tr key={r.id} className="border-b last:border-0">
+                      <td className="py-2">{r.platform}</td>
+                      <td className="py-2">
+                        <Badge variant={r.priority === "urgent" || r.priority === "high" ? "destructive" : "secondary"}>
+                          {r.priority}
+                        </Badge>
+                      </td>
+                      <td className="py-2 max-w-[180px] truncate" title={r.content}>
+                        {r.content || "—"}
+                      </td>
+                      <td className="py-2 text-muted-foreground">{r.created_at ? new Date(r.created_at).toLocaleDateString() : "—"}</td>
+                      <td className="py-2 text-right">
+                        <div className="flex justify-end gap-1 flex-wrap">
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            className="text-emerald-600 hover:text-emerald-700"
+                            onClick={() => handleInboxAction(r.id, "approve")}
+                            disabled={actingId === r.id}
+                            aria-label={`Approve item ${r.id}`}
+                          >
+                            {actingId === r.id ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden /> : <CheckCircle2 className="w-4 h-4" aria-hidden />}
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            className="text-destructive hover:text-destructive"
+                            onClick={() => handleInboxAction(r.id, "discard")}
+                            disabled={actingId === r.id}
+                            aria-label={`Discard item ${r.id}`}
+                          >
+                            <XCircle className="w-4 h-4" aria-hidden />
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            className="text-muted-foreground"
+                            onClick={() => handleInboxAction(r.id, "defer")}
+                            disabled={actingId === r.id}
+                            aria-label={`Defer item ${r.id}`}
+                          >
+                            <Clock className="w-4 h-4" aria-hidden />
+                          </Button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </CardContent>
       </Card>
 

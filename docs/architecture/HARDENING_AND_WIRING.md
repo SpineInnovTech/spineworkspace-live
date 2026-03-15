@@ -264,6 +264,23 @@ These three are part of the canonical architecture; wiring is as follows so they
 
 ---
 
+## 9. Ordered pickup checklist status (WORK_FROM_NEW_FOLDER_ORDERED_AND_WIRED)
+
+Per [WORK_FROM_NEW_FOLDER_ORDERED_AND_WIRED.md](../WORK_FROM_NEW_FOLDER_ORDERED_AND_WIRED.md) §3, all eight steps are complete. Use this table for quick verification.
+
+| Step | Item | Status |
+|------|------|--------|
+| 1 | Content routing — every nav item handled (L1ModuleContent or CardGridView fallback) | ✅ WIRED |
+| 2 | Initial sync post-onboarding — App.tsx triggerInitialSync for each connectedApp | ✅ WIRED |
+| 3 | Think → actions bridge — processEvent proposals with requires_approval → Supabase actions (pending_approval); HITL reads same | ✅ WIRED |
+| 4 | Governance UI — Pending/Approved/Rejected/Audit tabs; BFF hitl queue, history, audit | ✅ WIRED |
+| 5 | Flow B — single queue knowledge-ingest; consumer tenant-scoped; NA5 + sectorize + extract enqueue | ✅ WIRED |
+| 6 | One CRM path E2E — connector → pipeline → Spine → Work path and nav checklist verified | ✅ WIRED |
+| 7 | Landing analytics — POST /api/v1/analytics/events; trackAnalyticsEvent on CTAs | ✅ WIRED |
+| 8 | Full hardening/wiring — this doc §1–§8 and Flow table; checklist above | ✅ WIRED |
+
+---
+
 ## Summary
 
 - **Hardening:** Onboarding, tenant config, BFF (dashboard, projection, readiness, initialize), Loader S3 filter, Normalizer filter, **Entity 360 / dashboard** (getDashboard + buildAccount360View tenant-scoped), **THINK** (tenant allowed entity types from tenant_spine_config), **Context ingestion** (Knowledge + MCP tenant-scoped via getTenantAllowedEntityTypes), and GOVERN–HITL–Act are **hardened**.

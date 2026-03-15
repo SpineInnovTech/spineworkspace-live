@@ -51,7 +51,7 @@ import { InvoiceApprovalsView, ArApView } from "./domains/finance";
 
 // ── Admin / Governance ──
 import { RBACManager } from "./admin/rbac-manager";
-import { ApprovalWorkflows } from "./admin/approval-workflows";
+import { GovernanceView } from "./governance/governance-view";
 import { TenantManager } from "./admin/tenant-manager";
 import { UserManagement } from "./admin/user-management";
 
@@ -59,6 +59,14 @@ import { UserManagement } from "./admin/user-management";
 import { ProjectsView } from "./domains/account-success/projects-view";
 import { MeetingsView } from "./domains/account-success/meetings-view";
 import { AccountSuccessDashboard } from "./domains/account-success/dashboard";
+
+// ── Department-specific real modules ──
+import { TicketQueueView } from "./domains/support/ticket-queue-view";
+import { SprintBoardView } from "./domains/engineering/sprint-board-view";
+import { EmployeeDirectoryView } from "./domains/hr/employee-directory-view";
+import { ContractManagementView } from "./domains/legal/contract-management-view";
+import { RoadmapView } from "./domains/product/roadmap-view";
+import { VendorManagementView } from "./domains/supply-chain/vendor-management-view";
 
 // ── System modules ──
 import { IntegrationsHub } from "./integrations-hub";
@@ -167,7 +175,7 @@ export function L1ModuleContent({ module, activeCtx }: L1ModuleContentProps) {
 
   // ── Admin / Governance routes ──
   if (module === "RBAC") return <RBACManager />;
-  if (module === "Approvals") return <ApprovalWorkflows />;
+  if (module === "Approvals") return <GovernanceView />;
   if (module === "Admin") return <TenantManager />;
   if (module === "AR/AP") return <ArApView />;
 
@@ -179,9 +187,27 @@ export function L1ModuleContent({ module, activeCtx }: L1ModuleContentProps) {
   if (module === "Subscriptions") return <SubscriptionsPage />;
   if (module === "Profile") return <ProfilePage />;
 
-  // ── Expansion context-specific handling ──
+  // ── Context-specific and department-specific handling ──
   if (module === "Expansion") return <ForecastingView />;
   if (module === "Risks") return <OpsAnalyticsView />;
+  
+  // Support department modules
+  if (activeCtx === "CTX_SUPPORT" && module === "Triage") return <TicketQueueView />;
+  
+  // Engineering department modules  
+  if (activeCtx === "CTX_TECH" && module === "Projects") return <SprintBoardView />;
+  
+  // HR department modules
+  if (activeCtx === "CTX_HR" && module === "Team") return <EmployeeDirectoryView />;
+  
+  // Legal department modules
+  if (activeCtx === "CTX_LEGAL" && module === "Docs") return <ContractManagementView />;
+  
+  // Product department modules
+  if (activeCtx === "CTX_PRODUCT" && module === "Projects") return <RoadmapView />;
+  
+  // Supply Chain department modules
+  if (activeCtx === "CTX_SUPPLY_CHAIN" && module === "Accounts") return <VendorManagementView />;
 
   if (loading || pLoading) {
     return (

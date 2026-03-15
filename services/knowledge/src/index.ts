@@ -1377,6 +1377,13 @@ export const queue = {
 
       const trace_id = msg_correlation_id || correlationId;
 
+      // Tenant-scoped consumer (CONSOLIDATED_AGENT_TODO D.19): skip messages without tenant_id
+      if (!tenant_id || typeof tenant_id !== 'string' || !tenant_id.trim()) {
+        logWithContext(trace_id, 'warn', 'Knowledge queue message skipped: missing tenant_id', {});
+        message.ack();
+        continue;
+      }
+
       try {
         // Context ingestion tenant scoping: only link to entities allowed for tenant (HARDENING_AND_WIRING.md §7)
         if (entity_type && entity_id && env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY) {

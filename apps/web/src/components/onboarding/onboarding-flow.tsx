@@ -143,16 +143,17 @@ const CONNECTORS_STRUCTURED = [
   { id: "salesforce", name: "Salesforce", letter: "S" },
   { id: "jira", name: "Jira", letter: "J" },
   { id: "airtable", name: "Airtable", letter: "A" },
-  { id: "stripe", name: "Stripe", letter: "S" },
-  { id: "zendesk", name: "Zendesk", letter: "Z" },
+  { id: "postgresql", name: "PostgreSQL", letter: "P" },
+  { id: "mysql", name: "MySQL", letter: "M" },
 ];
 
 const CONNECTORS_UNSTRUCTURED = [
   { id: "notion", name: "Notion", letter: "N" },
   { id: "google-drive", name: "Google Drive", letter: "G" },
-  { id: "slack", name: "Slack", letter: "S" },
   { id: "confluence", name: "Confluence", letter: "C" },
   { id: "gmail", name: "Gmail", letter: "G" },
+  { id: "slack", name: "Slack", letter: "S" },
+  { id: "sharepoint", name: "SharePoint", letter: "S" },
 ];
 
 const CONNECTORS_AI = [
@@ -162,19 +163,19 @@ const CONNECTORS_AI = [
 ];
 
 const OUTCOMES = [
-  { id: "organize-knowledge", label: "Organize knowledge across tools", desc: "Unified knowledge base", icon: BookOpen },
-  { id: "get-insights", label: "Get insights from scattered data", desc: "Surface patterns", icon: BarChart3 },
-  { id: "track-context", label: "Track customer and business context", desc: "360° view", icon: Target },
-  { id: "team-collaboration", label: "Improve team collaboration", desc: "Reduce silos", icon: Users },
-  { id: "automate-work", label: "Automate repetitive work", desc: "Save time on manual tasks", icon: Settings },
-  { id: "understand-ops", label: "Understand business operations", desc: "Get visibility", icon: Layers },
+  { id: "organize-knowledge", label: "Organize knowledge", desc: "Unified knowledge base", icon: BookOpen },
+  { id: "get-insights", label: "Get insights", desc: "Surface patterns", icon: BarChart3 },
+  { id: "track-context", label: "Track context", desc: "360° view", icon: Target },
+  { id: "team-collaboration", label: "Improve team", desc: "Reduce silos", icon: Users },
+  { id: "automate-work", label: "Automate work", desc: "Save time on manual tasks", icon: Settings },
+  { id: "understand-ops", label: "Understand ops", desc: "Get visibility", icon: Layers },
 ];
 
 const WORKSPACE_TYPES: { id: WorkspaceType; label: string }[] = [
-  { id: "company", label: "Company Workspace" },
-  { id: "department", label: "Department Workspace" },
-  { id: "client", label: "Client Workspace" },
-  { id: "project", label: "Project Workspace" },
+  { id: "company", label: "Company" },
+  { id: "department", label: "Department" },
+  { id: "client", label: "Client" },
+  { id: "project", label: "Project" },
 ];
 
 const LINK_KNOWLEDGE_OPTIONS: { id: LinkKnowledgeUIToAgent; label: string; desc: string; icon: typeof Brain }[] = [
@@ -226,8 +227,11 @@ export function OnboardingFlow({ onComplete, onStepComplete, userEmail }: Onboar
 
   useEffect(() => {
     if (!getApiBaseUrl()) return;
+    const departments = department ? [department] : undefined;
+    const industries = industry ? [industry] : undefined;
+    
     connector
-      .catalog()
+      .catalog({ departments, industries })
       .then((res) => {
         const list = res?.connectors ?? [];
         setCatalogConnectors(
@@ -240,7 +244,7 @@ export function OnboardingFlow({ onComplete, onStepComplete, userEmail }: Onboar
         );
       })
       .catch(() => {});
-  }, []);
+  }, [department, industry]);
 
   const departmentsArray = department ? [department] : [];
   const primaryDept = DEPARTMENTS.find((d) => d.id === department);
@@ -260,6 +264,15 @@ export function OnboardingFlow({ onComplete, onStepComplete, userEmail }: Onboar
         return false;
     }
   }, [step, showUsageType, userType, workspaceName]);
+
+  // Real-time BFF upsert: when user changes profile (step 1), notify parent so it can call workspace.initialize
+  useEffect(() => {
+    if (step !== 1 || !industry || !department || !getApiBaseUrl()) return;
+    const t = setTimeout(() => {
+      onStepComplete?.(1, buildPartial(1));
+    }, 500);
+    return () => clearTimeout(t);
+  }, [step, industry, department, companySize, onStepComplete, buildPartial]);
 
   const buildPartial = useCallback(
     (upToStep: number): Partial<OnboardingData> => {
@@ -438,13 +451,18 @@ export function OnboardingFlow({ onComplete, onStepComplete, userEmail }: Onboar
               >
                 <div>
                   <h2 className="text-2xl font-semibold text-white mb-1 tracking-tight">Tell us about yourself</h2>
-                  <p className="text-slate-400 text-[14px]">We'll personalize your experience</p>
+                  <p className="text-slate-400 text-[14px]">This configures your adaptive Spine schema</p>
+                </div>
+
+                <div className="rounded-lg border border-primary/30 bg-primary/5 p-3 text-[13px] text-slate-300">
+                  BFF upserts <code className="text-primary font-mono text-[12px]">tenant_spine_config</code> in real-time as you make selections (industry + department + entities + schema).
                 </div>
 
                 <div className="grid gap-5">
                   <div className="space-y-2">
                     <label className="text-[12px] font-medium text-slate-400">Industry</label>
                     <select
+                      aria-label="Industry"
                       value={industry}
                       onChange={(e) => setIndustry(e.target.value as IndustryId)}
                       className="w-full h-12 px-4 rounded-xl bg-muted border border-border text-foreground text-[15px] focus:border-primary focus:ring-1 focus:ring-primary/50"
@@ -460,6 +478,7 @@ export function OnboardingFlow({ onComplete, onStepComplete, userEmail }: Onboar
                   <div className="space-y-2">
                     <label className="text-[12px] font-medium text-slate-400">Department</label>
                     <select
+                      aria-label="Department"
                       value={department}
                       onChange={(e) => setDepartment(e.target.value as DepartmentId)}
                       className="w-full h-12 px-4 rounded-xl bg-muted border border-border text-foreground text-[15px] focus:border-primary focus:ring-1 focus:ring-primary/50"
@@ -479,6 +498,7 @@ export function OnboardingFlow({ onComplete, onStepComplete, userEmail }: Onboar
                   <div className="space-y-2">
                     <label className="text-[12px] font-medium text-slate-400">Company size</label>
                     <select
+                      aria-label="Company size"
                       value={companySize}
                       onChange={(e) => setCompanySize(e.target.value as CompanySize)}
                       className="w-full h-12 px-4 rounded-xl bg-muted border border-border text-foreground text-[15px] focus:border-primary focus:ring-1 focus:ring-primary/50"
@@ -492,6 +512,15 @@ export function OnboardingFlow({ onComplete, onStepComplete, userEmail }: Onboar
                     </select>
                   </div>
                 </div>
+
+                {industry && department && (
+                  <div className="flex items-center gap-2 rounded-lg bg-emerald-500/10 border border-emerald-500/30 px-3 py-2 text-[13px] text-emerald-400">
+                    <Check className="w-4 h-4 shrink-0" />
+                    <span>
+                      Spine schema hydrating: Core entities + {INDUSTRIES.find((i) => i.id === industry)?.label ?? industry} industry entities + {DEPARTMENTS.find((d) => d.id === department)?.label ?? department} department entities
+                    </span>
+                  </div>
+                )}
 
                 <div className="flex justify-end pt-2">
                   <button type="button" onClick={handleSkip} className="text-[14px] text-slate-400 hover:text-white transition-colors mr-4">
@@ -511,8 +540,8 @@ export function OnboardingFlow({ onComplete, onStepComplete, userEmail }: Onboar
                 className="space-y-6"
               >
                 <div>
-                  <h2 className="text-2xl font-semibold text-white mb-1 tracking-tight">What would you like help with first?</h2>
-                  <p className="text-slate-400 text-[14px]">We'll personalize your AI & insights</p>
+                  <h2 className="text-2xl font-semibold text-white mb-1 tracking-tight">Set your goals & workspace</h2>
+                  <p className="text-slate-400 text-[14px]">Choose your primary goal and create your first workspace</p>
                 </div>
                 <div className="grid grid-cols-2 gap-2.5">
                   {OUTCOMES.map((o) => (
@@ -635,35 +664,52 @@ export function OnboardingFlow({ onComplete, onStepComplete, userEmail }: Onboar
                 >
                   <div>
                     <h2 className="text-2xl font-semibold text-white mb-1 tracking-tight">Connect your data sources</h2>
-                    <p className="text-slate-400 text-[14px]">Select tools to integrate (more available later)</p>
+                    <p className="text-slate-400 text-[14px]">Select tools to integrate (you can add more later)</p>
                   </div>
                   <ScrollArea className="max-h-[42vh] w-full rounded-lg border border-border/50 pr-3">
                     <div className="space-y-4 py-1">
                       <div className="space-y-2">
-                        <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Structured Data</label>
+                        <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider flex items-center gap-2">
+                          Structured Data <span className="inline-flex px-1.5 py-0.5 rounded text-[10px] font-medium bg-blue-500/20 text-blue-400">Flow A</span>
+                        </label>
                         <div className="grid grid-cols-3 gap-2.5">{structured.map(renderApp)}</div>
                       </div>
                       <div className="space-y-2">
-                        <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Unstructured Data</label>
+                        <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider flex items-center gap-2">
+                          Unstructured Data <span className="inline-flex px-1.5 py-0.5 rounded text-[10px] font-medium bg-amber-500/20 text-amber-400">Flow B</span>
+                        </label>
                         <div className="grid grid-cols-3 gap-2.5">{unstructured.map(renderApp)}</div>
                       </div>
                       <div className="space-y-2">
-                        <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">AI Chats & Content</label>
+                        <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider flex items-center gap-2">
+                          AI Chats <span className="inline-flex px-1.5 py-0.5 rounded text-[10px] font-medium bg-emerald-500/20 text-emerald-400">Flow C</span>
+                        </label>
                         <div className="grid grid-cols-3 gap-2.5">{ai.map(renderApp)}</div>
                       </div>
                     </div>
                   </ScrollArea>
                   {connectedApps.length > 0 && (
-                    <p className="text-[12px] text-slate-500">Selected: {connectedApps.map((id) => CONNECTORS_STRUCTURED.find((c) => c.id === id)?.name || CONNECTORS_UNSTRUCTURED.find((c) => c.id === id)?.name || id).join(", ")}</p>
+                    <div className="rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-[13px] text-slate-300">
+                      {connectedApps.length} connector{connectedApps.length !== 1 ? "s" : ""} selected — OAuth authentication and initial sync will begin after setup.
+                    </div>
                   )}
                   <div className="flex items-center justify-between pt-2">
-                    <button type="button" onClick={handleSkip} className="text-[14px] text-slate-400 hover:text-white transition-colors">
-                      Skip for now
+                    <button
+                      type="button"
+                      onClick={() => setStep(2)}
+                      className="text-[14px] font-medium text-slate-400 hover:text-white transition-colors"
+                    >
+                      ← Back
                     </button>
-                    <Button onClick={handleComplete} className="h-11 px-6 rounded-xl bg-primary hover:bg-primary/90">
-                      Go to Dashboard
-                      <Rocket className="w-4 h-4 ml-1.5" />
-                    </Button>
+                    <div className="flex items-center gap-3">
+                      <button type="button" onClick={handleSkip} className="text-[14px] text-slate-400 hover:text-white transition-colors">
+                        Skip — I&apos;ll connect tools later
+                      </button>
+                      <Button onClick={handleComplete} className="h-11 px-6 rounded-xl bg-primary hover:bg-primary/90">
+                        Launch Workspace
+                        <ArrowRight className="w-4 h-4 ml-1.5" />
+                      </Button>
+                    </div>
                   </div>
                 </motion.div>
               );
