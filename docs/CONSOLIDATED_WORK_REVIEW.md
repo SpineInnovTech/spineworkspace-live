@@ -2,7 +2,9 @@
 
 Single reference for **all code and doc changes** from **multiple Cursor agents/sessions** (and **Anti-Gravity** design assets). Commits share one author; work is grouped by **theme/area** for review and handoff.
 
-**Scope:** Code-changing commits from ~Mar 10–13, 2026 (Phase 2 wiring, adaptive spine, landing/workspace, security, P0/P1 hardening, audits). Anti-Gravity = design system and confetti canvas in **backup** (`src.bak`); not in active app path.
+**Scope:** Code-changing commits from ~Mar 10–15, 2026 (Phase 2 wiring, adaptive spine, landing/workspace, security, P0/P1 hardening, audits, §17 Flow C). Anti-Gravity = design system and confetti canvas in **backup** (`src.bak`); not in active app path.
+
+**§17 Flow C (cb96deb):** link_knowledge_ui consumer, approval gate, two spaces, Think→actions, Strategic Hub, Twin gating. See [REPLAN_TODO.md](REPLAN_TODO.md).
 
 ---
 

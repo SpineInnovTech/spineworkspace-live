@@ -1,29 +1,53 @@
 # Done and Pending — Summary
 
-Single reference for what’s done vs pending. **Last updated:** from repo state and recent session (OpenRouter SDK, env, domains, MCP, Cursor).
+Single reference for what's done vs pending. **Last updated:** March 15, 2026 (post-§17 commit).
 
-**Full consolidated table (every todo, status, pending action):** [AGENT_WORK_CONSOLIDATED_TABLE.md](AGENT_WORK_CONSOLIDATED_TABLE.md)
+**Full consolidated table:** [AGENT_WORK_CONSOLIDATED_TABLE.md](AGENT_WORK_CONSOLIDATED_TABLE.md) | **Replan TODO:** [REPLAN_TODO.md](REPLAN_TODO.md)
 
 ---
 
 ## Done (recent / this session)
 
-| Area | What’s done |
+### §17 Flow C and Intelligence (committed cb96deb)
+
+| Area | What's done |
 |------|-------------|
-| **OpenRouter SDK** | `@openrouter/sdk` added to `packages/lib`; `createOpenRouterFromEnv(env)` in `packages/lib/src/openrouter-sdk.ts` with `httpReferer` / `xTitle` from env; exported from `@integratewise/lib`. |
-| **OpenRouter defaults** | Default site URL set to `https://app.integratewise.ai` in `packages/lib/src/openrouter.ts` and `openrouter-sdk.ts` (was integratewise.co). |
-| **Domains** | App = **app.integratewise.ai**, Marketing = **integratewise.ai**; `.env.example` and OpenRouter referer use app domain; `ShowcaseAnimation.tsx` fixed (was .com). |
-| **.env.example** | Template with `OPENROUTER_API_KEY=` (placeholder only), optional `OPENROUTER_SITE_URL`, `OPENROUTER_SITE_NAME`, `OPENROUTER_DEFAULT_MODEL`; no secrets; committed and pushed. |
-| **MCP (IntegrateWise)** | `docs/MCP_ACTIVATION_AND_TESTING.md`; `scripts/integratewise-mcp-bridge.mjs`; `.vscode/mcp.json` and `.cursor/mcp.json` with integratewise-cloud server; MCP API key via Bearer / X-MCP-Key + x-tenant-id in `services/mcp-connector`. |
-| **MCP (Cloudflare)** | Cloudflare MCP server and `cloudflare_account_id` in mcp.json; doc §8 “Application builder setup” before Cloudflare MCP. |
-| **Cursor workspace** | `docs/CURSOR_WORKSPACE_SETUP.md`; `docs/CURSOR_DEVELOPMENT_BEST_PRACTICES.md` (hooks, docs, rules, skills, subagents, commands, MCP, OpenRouter §8); `.cursor/rules/cursor-development.mdc`; lefthook pre-commit (format-check, lint, typecheck), pre-push (test); `.vscode/tasks.json` preflight; OpenRouter API key passed into terminal via `.vscode/settings.json`. |
-| **Docs index** | README, GETTING_STARTED, AGENTS.md updated with Cursor/OpenRouter and links to new docs. |
+| **§17.1 link_knowledge_ui consumer** | `getTenantLinkKnowledgeToEntity360`; Entity 360, Think, Twin gated by onboarding choice |
+| **§17.2 Flow C approval gate** | `approval_status` on triage_results; PATCH /v1/triage/:id; Memory Consolidator `fetchApprovedTriageItems` |
+| **§17.3 Two spaces** | GET /v1/knowledge/inbox (triage); Search = compounding |
+| **§17.4 Think → actions** | Think queue persists proposals with requires_approval to Supabase actions |
+| **§17.5 Strategic Hub** | GET /api/v1/workspace/goals; StrategicHubView; strategic-hub module |
+| **§17.6 Twin Library-only** | Twin endpoints call getLinkKnowledgeUI; link_knowledge_ui in response |
+
+### Earlier (OpenRouter, MCP, Cursor)
+
+| Area | What's done |
+|------|-------------|
+| **OpenRouter SDK** | `@openrouter/sdk` in `packages/lib`; `createOpenRouterFromEnv(env)`; exported from `@integratewise/lib`. |
+| **Domains** | App = **app.integratewise.ai**, Marketing = **integratewise.ai** |
+| **MCP (IntegrateWise)** | `docs/MCP_ACTIVATION_AND_TESTING.md`; MCP API key via Bearer + x-tenant-id |
+| **Cursor workspace** | `docs/CURSOR_WORKSPACE_SETUP.md`; `docs/CURSOR_DEVELOPMENT_BEST_PRACTICES.md`; lefthook; `.vscode/tasks.json` |
 
 ---
 
 ## Pending (high level)
 
-### 1. Next-phase priorities (AGENTS.md / ENGINEERING_COPILOT)
+### 1. §17 remaining (P2)
+
+| Item | Action |
+|------|--------|
+| **§17.7** Slack Flow C path | Slack app for session summaries; emoji → PATCH triage |
+| **§17.8** Analytics wiring | Verify frontend → analytics; RUM collection |
+
+### 2. Immediate (before next deploy)
+
+| # | Todo | Action |
+|---|------|--------|
+| 1 | Run migration 058 | Apply `058_triage_approval_status.sql` on triage DB |
+| 2 | Inbox UI | Wire TriageView Approve/Discard/Defer → PATCH /v1/triage/:id |
+| 3 | Strategic Hub | Verify spine.goal/spine.metric schema and Accept-Profile |
+
+### 3. Next-phase priorities (AGENTS.md / ENGINEERING_COPILOT)
 
 Execute in order of impact:
 
@@ -33,7 +57,7 @@ Execute in order of impact:
 4. **Governance UI** — Approval queues, Pending/Approved/Rejected, role/domain routing, audit log view.
 5. **Onboarding drives Work** — Who/Why + domain → initial domain, recommended connectors, first Work modules; Getting Started → hydrated Work view.
 
-### 2. Consolidated hardening plan (24 items) — all unchecked
+### 4. Consolidated hardening plan (24 items)
 
 **Phase 0 (prerequisite):** Workspace robust first  
 - 0.1 Two-view model  
@@ -54,14 +78,14 @@ Execute in order of impact:
 
 *Source:* `docs/architecture/CONSOLIDATED_HARDENING_PLAN.md`.
 
-### 3. Pre-existing CI / quality (AGENTS.md)
+### 5. Pre-existing CI / quality (AGENTS.md)
 
 - **Lint:** Some packages (e.g. connectors, types, lib) fail: missing `eslint.config.*` or `eslint-config-prettier`.
 - **Typecheck:** Failures in several packages (e.g. lib, db, web tsconfig); not caused by OpenRouter SDK.
 - **Tests:** Several services (govern, normalizer, think) have failures due to missing DB mocks.
 - **Commits:** Recent security fix commit and push used `--no-verify` to bypass hooks until lint/typecheck are fixed.
 
-### 4. Security follow-up
+### 6. Security follow-up
 
 - **Rotate OpenRouter API key** if it was ever committed or shared; use only in local `.env` / `.dev.vars` or Wrangler secrets.
 
@@ -71,11 +95,12 @@ Execute in order of impact:
 
 | What | Where |
 |------|--------|
-| **Full agent work table (todos, status, pending)** | **docs/AGENT_WORK_CONSOLIDATED_TABLE.md** |
+| **Replan TODO (flow-aligned)** | **docs/REPLAN_TODO.md** |
+| **Full agent work table** | **docs/AGENT_WORK_CONSOLIDATED_TABLE.md** |
+| Flow spec §17 | `docs/FULL_DATA_FLOW_SPEC.md` |
+| Completeness audit | `docs/END_TO_END_COMPLETENESS_AUDIT.md` |
 | Architecture, quick start | `CLAUDE.md` |
 | Agent instructions, next-phase | `AGENTS.md` |
 | Hardening 24-item checklist | `docs/architecture/CONSOLIDATED_HARDENING_PLAN.md` |
 | Cursor hooks, rules, MCP | `docs/CURSOR_DEVELOPMENT_BEST_PRACTICES.md` |
-| MCP activation and testing | `docs/MCP_ACTIVATION_AND_TESTING.md` |
-| OpenRouter (env, SDK) | `docs/CURSOR_DEVELOPMENT_BEST_PRACTICES.md` §8, `.env.example` |
 | Doc index | `docs/README.md` |
