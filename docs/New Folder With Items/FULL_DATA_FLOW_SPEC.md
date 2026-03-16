@@ -1,10 +1,10 @@
 # Full Data Flow — Flow A, Flow B, Flow C, and Agent Execution
 
-Single spec for **all data flows** (Flow A, B, C) and **agent execution** (Entity 360 → Think → Govern → HITL → Act → Adjust, plus Evidence, Workflow/BFF, AI Twin). The **Spine** is the single source of truth; only **Flow A** and **Flow B** update it. **Flow C** never writes to Spine or Entity 360.
+Single spec for **all data flows** (Flow A, B, C) and **agent execution** (Entity 360 → Think → Govern → HITL → Act → Adjust, plus Evidence, Workflow/BFF, AI Twin). The **Spine** is the single source of truth; **Flow A** and **Flow B** directly create truth rows. **Flow C** contributes governed knowledge and decision context, and truth updates happen through approved actions that route back through the pipeline.
 
 **Full journey from landing:** For the complete flow from landing pages → auth → onboarding → workspace → data flows → cognitive loop, see [FULL_DATA_FLOW_FROM_LANDING.md](FULL_DATA_FLOW_FROM_LANDING.md).
 
-**Truth boundary:** Only Flow A and Flow B can update the Spine. Entity 360 = Spine + Knowledge + Signals (Flow A + B only; optionally + Knowledge UI when `link_knowledge_ui_to_entity360` is true). Flow C lives in D1 + Knowledge UI only.
+**Truth boundary:** Flow A and Flow B directly update Spine truth. Entity 360 = Spine + Knowledge + Signals (Flow A + B base; optionally + curated Knowledge UI when `link_knowledge_ui_to_entity360` is true). Flow C lands in D1 + Knowledge UI first; approved actions can update truth through Act → connector write-back → pipeline → Spine.
 
 **Implementation:** §17 (gaps audit) and §18 (resolution plan with step-by-step actions).
 
@@ -22,7 +22,7 @@ Flow A is **structured** data from tools: CRM, billing, support, productivity, e
 | 1    | **Connector**             | Sync (or webhook) sends data; calls CONNECTOR with `phase` / `since` / `cursor`.                                                                                                    |
 | 2    | **Loader**                | Receives payload; sends to **PIPELINE_QUEUE** (or runs 8-stage pipeline in-process).                                                                                                |
 | 3    | **Pipeline / Normalizer** | **8 stages:** Analyze → Classify → Filter → Refiner → Extractor → Validator → Sanity Scan → Sectorizer. Normalizer applies tenant entity-type filter, canonical mapping, sectorize. |
-| 4    | **Spine**                 | Normalizer writes via SPINE binding (e.g. `POST /api/write`) to Supabase. Domain tables + tenant_id.                                                                                |
+| 4    | **Spine**                 | Normalizer writes via SPINE binding to `POST /v1/spine/{entity_type}` (primary path; legacy `/api/write` compatibility exists). Domain tables + tenant_id.                        |
 | 5    | **Entity 360**            | Reads from Spine (and Knowledge + Signals). Flow A data is now in truth.                                                                                                            |
 
 
@@ -88,9 +88,9 @@ Flow B is **unstructured** data: Doc, Mail, PDF, Images, Chats. It **links to tr
 
 ---
 
-## 3. Flow C — AI chat and Knowledge UI (never Spine)
+## 3. Flow C — AI chat and Knowledge UI (governed, knowledge-first path)
 
-Flow C is **AI connectors** and chat: custom connector, MCP, IntegrateWise connector, Slack. It **does not** link to truth. It lands in **D1** (ingest + 7-day memory) and **Knowledge UI** (Supabase: triage write space + compounding space). Only **Triage Center Bot** writes from D1 into Knowledge UI. **Memory Consolidator** promotes only **user-approved** items to the compounding space (No-Hallucination Library). **AI Twin**, **external AI connectors**, and **our MCP** read the Library; no other L2 or backend components do.
+Flow C is **AI connectors** and chat: custom connector, MCP, IntegrateWise connector, Slack. It lands in **D1** (ingest + 7-day memory) and **Knowledge UI** (Supabase: triage write space + compounding space). Only **Triage Center Bot** writes from D1 into Knowledge UI. **Memory Consolidator** promotes only **user-approved** items to the compounding space (No-Hallucination Library). **AI Twin**, **external AI connectors**, and **our MCP** read the Library; no other L2 or backend components do. Flow C does not directly create Spine truth rows.
 
 For full Flow C detail (entry sources, two spaces, triage, user approval, who has access, implementation status), see [FLOW_C_AI_CHATS_KNOWLEDGE_AND_NO_HALLUCINATION_LIBRARY.md](FLOW_C_AI_CHATS_KNOWLEDGE_AND_NO_HALLUCINATION_LIBRARY.md).
 
@@ -117,7 +117,7 @@ Everything in the ingestion and linking chain is **driven by the Spine**: what i
 
 - **Filter stage (Spine gate):** Normalizer reads **allowed entity types** for the tenant from `tenant_spine_config.domains` (mapped to `DOMAIN_TO_ENTITY_TYPES` or equivalent). In the **filter** stage, if the message’s `entity_type` is **not** in the tenant’s allowed set, the message is **dropped** (return null). So only **Spine-allowed entity types** reach sectorize and write.
 - **Canonical mapping:** Refiner/extract stages normalize field names and map to **Spine-shaped** payloads (entity_type, name, source, source_id, data). The target shape is the Spine entity model, not provider-specific tables.
-- **Sectorize → Spine:** Sectorize builds entities `{ entity_type, name, source, source_id, data }` and writes **only** to the Spine via `POST /api/write`. Spine-v2 writes to domain tables and calls **record_spine_field_observation** so `spine_schema_registry` grows. No write to a second “truth” store.
+- **Sectorize → Spine:** Sectorize builds entities `{ entity_type, name, source, source_id, data }` and writes **only** to the Spine via `POST /v1/spine/{entity_type}` (primary route; `/api/write` remains legacy compatible). Spine-v2 writes to domain tables and calls **record_spine_field_observation** so `spine_schema_registry` grows. No write to a second “truth” store.
 - **Code:** `getTenantAllowedEntityTypes(env, tenantId)` in Normalizer; filter stage uses it; sectorize writes to `env.SPINE` only.
 
 ### 4.4 Data extraction from connectors
@@ -319,7 +319,7 @@ The **AI Twin** (cognitive / digital twin) is the agent that operates **within**
 | 10  | **REPEAT**        | ACT → pipeline re-ingest → Spine updated; next Think run on next trigger (on-demand / cron / event) → loop continues.                                                 |
 
 
-**Evidence and audit** are logged at every step. **Flow C** is separate: it never writes to Spine or Entity 360; it feeds only Knowledge UI and the No-Hallucination Library (see §3 and Flow C doc).
+**Evidence and audit** are logged at every step. **Flow C** is separate as a knowledge-first path: it does not directly create Spine truth rows and feeds Knowledge UI + the No-Hallucination Library first (see §3 and Flow C doc). Truth updates, when needed, route through approved Act + pipeline.
 
 ---
 

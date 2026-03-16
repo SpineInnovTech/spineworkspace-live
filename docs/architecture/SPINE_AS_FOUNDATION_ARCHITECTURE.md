@@ -9,7 +9,11 @@
 
 ## What is the Adaptive Spine? (in short)
 
-The **Adaptive Spine** is **intelligent plumbing** that connects all your business systems into **one living nervous system**. It wires:
+The **Spine / SSOT** is the canonical, tenant-partitioned data layer that connects the full tech stack into **one living nervous system**: CRM, financial systems like Tally, messaging like WhatsApp, emails, bots, product usage, historical data, documents, and AI chat context. It is the **Single Source of Truth** for IntegrateWise — the foundation that **powers** the intelligence layer, not the intelligence itself.
+
+The Spine is adaptive by design. It fits different users (student, working professional, business owner), remains industry-agnostic and department-agnostic, and grows stronger with usage through schema-bound learning. Over time, this creates compounding intelligence grounded in **Truth + Context + Intelligence**.
+
+It wires:
 
 | Connected to | Examples |
 |--------------|----------|
@@ -17,7 +21,7 @@ The **Adaptive Spine** is **intelligent plumbing** that connects all your busine
 | **Departments × Industries** | **12 Departments** (Sales, Marketing, RevOps, Customer Success, Support, Engineering, Product, Finance, Legal, HR, Supply Chain, Service Ops) × **11 Industries** (SaaS/Tech, Professional Services, Healthcare, Education, Manufacturing, Automotive, Retail/Commerce, Financial Services, Logistics, Media, Public Sector). Industry = schema extension (entities + compliance). Department = functional layer (metrics + connectors). |
 | **Connectors (Flow A)** | Structured sync from CRM, billing, support, productivity tools — Loader → Normalizer → Spine |
 | **Unstructured (Flow B)** | Docs, mail, PDF, images, chats — entity-linked to Spine; Knowledge |
-| **AI (Flow C)** | AI connectors (ChatGPT, Claude, Gemini); read-only Library + Knowledge UI → AI insights; BYOK. **Never writes to Spine or Entity 360.** |
+| **AI (Flow C)** | AI connectors (ChatGPT, Claude, Gemini); read-only Library + Knowledge UI → AI insights; BYOK. Flow C does not directly create Spine truth rows; approved actions can update truth through the Act + pipeline path. |
 | **Intelligence (L2)** | Entity 360 (read-only), THINK, GOVERN, HITL, ACT, ADJUST — all on Spine only |
 | **Workspace & UI** | Dashboards, department modules, goals & metrics, cross-domain links, Evidence Drawer |
 | **Pipeline & sync** | 8-stage Loader, Normalizer, creamy (60s) / needed (~1 day) / delta sync, webhooks |
@@ -68,7 +72,7 @@ Prioritizing the **Spine as the core moat** is a strong strategic decision. It a
 **If the Spine is shallow → Intelligence is shallow → Empty dashboards**  
 **If it’s not in the Adaptive Spine, it’s not in the system.**
 
-**Truth boundary rule:** **Only Flows A and B can update the Spine. Flow C never updates the Spine.** This prevents AI output from becoming truth; Entity 360 aggregates only truth-backed data. See [SPINE_END_TO_END_FLOW_DIAGRAM.md](SPINE_END_TO_END_FLOW_DIAGRAM.md) § Truth boundary rule and § Three-flow architecture.
+**Truth boundary rule:** **Flows A and B directly update the Spine. Flow C is knowledge-first and governed.** AI outputs do not directly become truth rows; approved actions can update truth through Act → connector write-back → pipeline → Spine. Entity 360 aggregates truth-backed data by default and can include curated Knowledge UI context when tenant linkage is enabled.
 
 **Spine connects with each and every thing:** Context (storing and linking of context), AI Chats, AI, all intelligence layers (THINK, GOVERN, ACT, ADJUST), backend services, Loader, 8-stage pipeline, Normalizer, connectors — and the repeat loop (LOAD → NORMALIZE → STORE → THINK → REVIEW & APPROVE → ACT → REPEAT). No component operates without the Spine. **DT360** (Entity 360 + Think + all intelligent services) is wired with the Spine only — nothing anchors separately; see [DT360 and intelligent services: single anchor (Spine)](#dt360-and-intelligent-services-single-anchor-spine).
 
@@ -326,15 +330,15 @@ Same principle as [Core Principle](#core-principle) above: the **entire system**
 
 ---
 
-## Cognitive Loop: Spine as Base (Flow A + Flow B linked to truth; Flow C never in truth)
+## Cognitive Loop: Spine as Base (Flow A + Flow B direct truth; Flow C knowledge-first)
 
-Flow A and B feed Spine and **Entity 360**; **Flow C never feeds truth** (see [Connectors: Flow A, B, C](#5-connectors-flow-a-flow-b-flow-c-flow-b-and-flow-c-are-connectors-not-separate-flows)). The loop runs on Spine + Knowledge; approvals are hard-gated; evidence is recorded.
+Flow A and B feed Spine and **Entity 360** directly; **Flow C** stays knowledge-first and does not directly create truth rows (see [Connectors: Flow A, B, C](#5-connectors-flow-a-flow-b-flow-c-flow-b-and-flow-c-are-connectors-not-separate-flows)). The loop runs on Spine + Knowledge; approvals are hard-gated; evidence is recorded.
 
 **Convergence:** Spine UI, Context UI, and Knowledge UI converge at **Entity 360** (read-only). THINK → proposals; GOVERN → gate; HITL → queue; ACT/ADJUST → execute or learn. REPEAT runs on structured inputs (Flow A/B), not agents. See [SPINE_END_TO_END_FLOW_DIAGRAM.md](SPINE_END_TO_END_FLOW_DIAGRAM.md) for the canonical diagram.
 
 ```
 Flow A (Spine) + Flow B (Knowledge, linked to Spine)  →  ENTITY 360
-Flow C (AI connectors): read-only Library + Knowledge UI → AI insights only; chats never in truth
+Flow C (AI connectors): read-only Library + Knowledge UI → AI insights first; direct truth writes are blocked
           │
           ▼
       ENTITY 360 (Spine + Knowledge + Signals — Flow A + Flow B only)
@@ -387,7 +391,7 @@ Flow C (AI connectors): read-only Library + Knowledge UI → AI insights only; c
 |---|------|-----------|--------|--------|
 | 1 | **Flows** | Flow A (Connectors → Spine) | ✅ WIRED | Loader → Normalizer → Spine; tenant_spine_config when Supabase set. |
 | 2 | **Flows** | Flow B (Doc/Mail/PDF/Images/Chats connectors → Spine) | ✅ WIRED | Connectors → entity linking → Spine; Knowledge linked; POST knowledge/search. |
-| 3 | **Flows** | Flow C (AI connectors; never in truth) | ✅ WIRED | AI connectors; chats via AI agents; read-only Library + Knowledge UI → AI insights; BYOK. |
+| 3 | **Flows** | Flow C (AI connectors; knowledge-first) | ✅ WIRED | AI connectors; chats via AI agents; read-only Library + Knowledge UI → AI insights; BYOK; no direct truth writes. |
 | 4 | **Entity 360** | Spine + Knowledge + Signals (Flow A + Flow B only) | ✅ FIXED | Single place THINK reads from; Flow C does not feed Entity 360; POST knowledge/search. |
 | 5 | **THINK** | SignalEngine → Situations → Proposals | ✅ WIRED | A+B+C fusion; signals → situations → action_proposals → ProposedActions. |
 | 6 | **GOVERN** | Policy check (canExecute) | ✅ WIRED | Hard gate; Act calls govern check before execute; no token = no execution. |

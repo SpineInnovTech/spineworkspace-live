@@ -12,7 +12,7 @@
 | Boundary | Control | Status | Notes |
 |----------|---------|--------|------|
 | **Tenant isolation** | Gateway: tenant from JWT only; reject header/JWT mismatch | ✅ | All authenticated API requests get `x-tenant-id` from JWT; downstream must use it |
-| **Truth boundary (Flow C)** | Flow C never writes to Spine; only to Knowledge / ai_sessions / session_entity_links (when allowed) | ✅ | cognitive-brain + mcp-connector documented and implemented accordingly |
+| **Truth boundary (Flow C)** | Flow C does not directly create Spine truth rows; it writes to Knowledge / ai_sessions / session_entity_links (when allowed) | ✅ | cognitive-brain + mcp-connector documented and implemented accordingly |
 | **Spine write path** | Only pipeline (normalizer → spine-v2); tenant from queue message | ✅ | Gateway does not expose Spine write to client; body.tenant_id in spine comes from normalizer only |
 | **Admin / cross-tenant** | Admin API requires admin/super_admin/owner or x-admin-api-key | ✅ | Admin service enforces role |
 | **Response scoping** | All Supabase/D1 queries use `.eq('tenant_id', tenantId)` or equivalent | ✅ | Verified in workflow, spine-v2, think, govern, act, knowledge, billing, analytics |
@@ -35,7 +35,7 @@
 | Service | Tenant source | Usage |
 |---------|----------------|------|
 | **BFF (workflow)** | `request.headers.get('x-tenant-id')` (from gateway) | getDashboard, getApprovalQueue, handleApproval, getAuditLog, getEvidence, getTenantSpineConfig, initializeWorkspace, etc. All Supabase queries use `.eq('tenant_id', tenantId)`. |
-| **Spine-v2** | **Read:** `request.headers.get('x-tenant-id')`. **Write:** `body.tenant_id` (only called by normalizer with queue message) | Entities, signals, dashboard, audit_log — all filtered by tenant. `/api/write` is internal (normalizer → spine only). |
+| **Spine-v2** | **Read:** `request.headers.get('x-tenant-id')`. **Write:** `body.tenant_id` (only called by normalizer with queue message) | Entities, signals, dashboard, audit_log — all filtered by tenant. Primary internal route is `/v1/spine/{entity_type}` (legacy `/api/write` compatible). |
 | **Think / Intelligence** | Header `x-tenant-id` for HTTP; queue consumer uses `signal.workspace_id` (set by normalizer from message tenant_id) | Signals, situations, accelerators, decisions — tenant-scoped. |
 | **Govern** | Header / request context | Policies, approve, audit — SQL/API all use `tenant_id`. |
 | **Act** | Header + action record | Execute uses `context.tenant_id`; action fetch by id + tenant_id. |
@@ -51,7 +51,7 @@
 
 - **Flow A (structured):** Connector → Pipeline queue → Loader → Normalizer → **Spine**. Only this path (and Flow B entity linking) may write to Spine SSOT.
 - **Flow B (unstructured):** Knowledge ingest + entity linking → Spine (links) + Knowledge (chunks). Allowed.
-- **Flow C (AI / MCP):** MCP tools, brainstorm, context-to-truth, capture_session → **Knowledge only** (ai_sessions, ai_session_memories, session_entity_links when entity_type in tenant allowed set). **Never** write to Spine entities, signals, or actions from Flow C.
+- **Flow C (AI / MCP):** MCP tools, brainstorm, context-to-truth, capture_session → **Knowledge-first path** (ai_sessions, ai_session_memories, session_entity_links when entity_type in tenant allowed set). No direct Spine truth writes from Flow C handlers.
 
 **Verified:**
 
@@ -65,7 +65,7 @@
 
 ## 5. Spine Write Path — No Client Direct Access
 
-- **Spine-v2 `/api/write`** is invoked only by the **normalizer** (inside the pipeline worker). The gateway does **not** expose a route that allows the client to POST arbitrary body to pipeline’s spine with a chosen `tenant_id`.
+- **Spine-v2 primary route** (`/v1/spine/{entity_type}`; legacy `/api/write` compatibility) is invoked by the **normalizer** (inside the pipeline worker). The gateway does **not** expose a route that allows the client to POST arbitrary body to pipeline’s spine with a chosen `tenant_id`.
 - **Normalizer** gets `tenant_id` from the **pipeline message** (`context.tenant_id` or `rawData.tenant_id`). That message is produced by the **loader** when processing sync/webhook. Loader gets tenant from **request header** (`x-tenant-id`) for sync; for webhooks, from verified payload (e.g. portalId) after signature verification.
 - **Recommendation:** In loader, ensure sync path always sets message `tenant_id` from `request.headers.get('x-tenant-id')` and never from client body. Webhook path: tenant from payload only after signature verification; document mapping (e.g. portalId → tenant_id) if needed.
 
@@ -93,7 +93,7 @@ When adding a new API or queue consumer:
 
 1. **Tenant:** Use `x-tenant-id` from the request (set by gateway) or from the queue message. Do not trust `body.tenant_id` or `query.tenant_id` for scoping.
 2. **Flow C:** Do not write to Spine entities, signals, or actions. Only to Knowledge, ai_sessions, ai_session_memories, session_entity_links (with allowed entity types).
-3. **Spine write:** Only the pipeline (normalizer) may call spine-v2 `/api/write`; tenant_id in the body must come from the pipeline message, not from client input.
+3. **Spine write:** Only the pipeline (normalizer) may call spine-v2 write endpoints (`/v1/spine/{entity_type}` primary; `/api/write` compatibility); tenant_id in the body must come from the pipeline message, not from client input.
 4. **Admin:** Any route that lists or mutates multiple tenants must be protected by admin role or admin API key.
 5. **Logging:** Avoid logging full request body or tenant_id in plain text in production; use correlation ids and redact PII.
 

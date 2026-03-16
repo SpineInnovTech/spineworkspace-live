@@ -10,7 +10,9 @@
 
 ## 1. Overview
 
-IntegrateWise OS is a **Universal Cognitive Operating System**. The **Spine (SSOT)** is the single source of truth and Universal Intelligence Layer — intelligent plumbing that connects the full tech stack, emails, conversations, and docs into one living nervous system. All value (workspace, cognitive layer, connectors) is Spine-based.
+IntegrateWise OS is a **Universal Cognitive Operating System**. The **Spine (SSOT)** is the single source of truth — a canonical, tenant-partitioned store of structured entities and relationships whose schema is seeded from onboarding (industry × department) and grows via schema registry observations during writes. The Spine is the foundation that **powers** the intelligence layer; it connects the full tech stack, emails, conversations, and docs into one living nervous system. All value (workspace, cognitive layer, connectors) is Spine-based.
+
+> **Architecture v3.7** — March 16, 2026
 
 - **Infrastructure:** Supabase (auth, Spine, actions, audit) + Cloudflare (Gateway, Workers, Queues, D1, R2). See [INFRASTRUCTURE_MAP.md](INFRASTRUCTURE_MAP.md).
 - **Layers:** L0 (onboarding) → L1 (workspace) → L2 (cognitive) → L3 (backend). See [architecture/ARCHITECTURE.md](architecture/ARCHITECTURE.md).
@@ -24,7 +26,7 @@ All terms used in technical and product docs are defined below. For the same tab
 
 | Term | Definition / role | Where defined (code/docs) |
 |------|-------------------|----------------------------|
-| **Spine / SSOT / Adaptive Spine** | Single source of truth; intelligent plumbing; schema = baseline ∪ tenant-grown. | [SPINE_AS_FOUNDATION_ARCHITECTURE](architecture/SPINE_AS_FOUNDATION_ARCHITECTURE.md), [ARCHITECTURE](architecture/ARCHITECTURE.md) |
+| **Spine / SSOT / Adaptive Spine** | Canonical, tenant-partitioned store of structured truth, relationships, and signals; foundation that powers the intelligence layer; schema = baseline (industry × department) ∪ tenant-grown (via spine_schema_registry). | [SPINE_AS_FOUNDATION_ARCHITECTURE](architecture/SPINE_AS_FOUNDATION_ARCHITECTURE.md), [ARCHITECTURE](architecture/ARCHITECTURE.md), [FULL_DATA_FLOW_SPEC](FULL_DATA_FLOW_SPEC.md) |
 | **Entity 360** | Unified view: Spine + Knowledge + Signals; only input THINK reads from. | [ARCHITECTURE](architecture/ARCHITECTURE.md) §1, [SPINE_END_TO_END_FLOW_DIAGRAM](architecture/SPINE_END_TO_END_FLOW_DIAGRAM.md) |
 | **THINK** | Reasoning engine; consumes Entity 360; produces action proposals (Spine-shaped). | [ARCHITECTURE](architecture/ARCHITECTURE.md) §1; `services/think/` |
 | **GOVERN** | Approval gate; no execution without approval token; policy checks. | [ARCHITECTURE](architecture/ARCHITECTURE.md) §1, [HARDENING_AND_WIRING](architecture/HARDENING_AND_WIRING.md); `services/govern/` |
@@ -33,7 +35,7 @@ All terms used in technical and product docs are defined below. For the same tab
 | **HITL** | Human-in-the-loop; Pending / Approved / Rejected queues; approve or deny actions. | [ARCHITECTURE](architecture/ARCHITECTURE.md) §1, [HARDENING_AND_WIRING](architecture/HARDENING_AND_WIRING.md) |
 | **Flow A** | Structured tools (CRM, support, productivity, etc.); connector → Loader → Normalizer → Spine. | [ARCHITECTURE](architecture/ARCHITECTURE.md) §2, [SPINE_END_TO_END_FLOW_DIAGRAM](architecture/SPINE_END_TO_END_FLOW_DIAGRAM.md) |
 | **Flow B** | Unstructured (docs, email, PDFs, chats); ingest → entity linking → Spine/Knowledge. | [ARCHITECTURE](architecture/ARCHITECTURE.md) §2 |
-| **Flow C** | AI connectors / chat; read-only to Knowledge; never writes to Spine; always HITL for actions. | [ARCHITECTURE](architecture/ARCHITECTURE.md) §2 |
+| **Flow C** | AI connectors / chat; knowledge-first and governed; never writes to the Spine directly. Approved actions from Flow C sessions can update Spine truth only through Act → connector write-back → pipeline re-ingestion. | [ARCHITECTURE](architecture/ARCHITECTURE.md) §2, [FULL_DATA_FLOW_SPEC](FULL_DATA_FLOW_SPEC.md) §21 |
 | **Schema Router** | Resolves “which spine applies” = baseline (industry × department) ∪ tenant-grown. | [SPINE_SCHEMA_GROWTH_AND_ROUTER](architecture/SPINE_SCHEMA_GROWTH_AND_ROUTER.md), [CONNECTOR_CATALOG_PLAN](architecture/CONNECTOR_CATALOG_PLAN.md) §5b; `services/workflow` |
 | **8-stage pipeline** | Analyzer → Classifier → Filter → Refiner → Extractor → Validator → Sanity Scan → Sectorizer. | [ARCHITECTURE](architecture/ARCHITECTURE.md) §3, [HARDENING_AND_WIRING](architecture/HARDENING_AND_WIRING.md); Loader |
 | **Loader / Normalizer** | Loader runs 8 stages; Normalizer sectorizes and writes Spine-shaped data. | [ARCHITECTURE](architecture/ARCHITECTURE.md), [SEQUENCE_AND_DATA_FLOW_DIAGRAM](architecture/SEQUENCE_AND_DATA_FLOW_DIAGRAM.md); `services/loader/` |
@@ -50,7 +52,7 @@ All terms used in technical and product docs are defined below. For the same tab
 
 - **Spine (SSOT):** Single source of truth. Baseline from onboarding (industry × department); growth from sync (`spine_schema_registry`). Schema Router = baseline ∪ tenant-grown. Everything (connectors, workspace, L2) is Spine-based.
 - **Layers:** Workspace (L1) = domain modules, dashboards, queues; Cognitive (L2) = Entity 360 → THINK → GOVERN → HITL → ACT; Data = Spine + Knowledge + connectors + pipeline.
-- **Flows:** Flow A (structured → Spine), Flow B (unstructured → Spine/Knowledge), Flow C (AI chat → Knowledge only; never writes to Spine).
+- **Flows:** Flow A (structured → Spine), Flow B (unstructured → Spine/Knowledge), Flow C (AI chat → Knowledge-first path; approved actions can route back to Spine through Act + pipeline).
 - **Sync:** Connector → Loader (8 stages) → Normalizer → Spine. Phases: creamy, needed, delta. No full sync.
 
 Detailed architecture: [architecture/ARCHITECTURE.md](architecture/ARCHITECTURE.md), [architecture/SPINE_AS_FOUNDATION_ARCHITECTURE.md](architecture/SPINE_AS_FOUNDATION_ARCHITECTURE.md), [architecture/SYSTEM_ARCHITECTURE_INDEX.md](architecture/SYSTEM_ARCHITECTURE_INDEX.md).

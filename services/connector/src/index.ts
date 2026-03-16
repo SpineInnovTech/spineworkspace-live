@@ -67,6 +67,52 @@ export default {
       return storeApp.fetch(request, env, ctx);
     }
 
+    // Execute route: called by Act service to write back to external tools
+    if ((pathname === '/api/v1/connector/execute' || mcpPath === '/execute') && request.method === 'POST') {
+      try {
+        const body = await request.json() as {
+          tool: string;
+          operation: string;
+          parameters: Record<string, any>;
+          tenant_id: string;
+        };
+        const tenantId = request.headers.get('x-tenant-id') || body.tenant_id;
+
+        // Dynamically import the connector adapter and call the operation
+        // For now, route through the loader's sync handler which has adapter access
+        const execUrl = new URL(`/api/v1/connector/sync/${body.tool}/${body.operation}`, request.url);
+        const execReq = new Request(execUrl.toString(), {
+          method: 'POST',
+          headers: request.headers,
+          body: JSON.stringify({ ...body.parameters, tenant_id: tenantId }),
+        });
+
+        const result = await loaderWorker.fetch(execReq, env);
+        const resultData = await result.json().catch(() => ({ status: 'executed' }));
+
+        // Re-ingest the result into the pipeline so Spine is updated
+        if (env.PIPELINE_QUEUE) {
+          await env.PIPELINE_QUEUE.send({
+            tenant_id: tenantId,
+            source: body.tool,
+            entity_type: body.operation,
+            stage: 'analyze',
+            data: { ...body.parameters, _execution_result: resultData },
+            metadata: { correlation_id: request.headers.get('x-correlation-id') || crypto.randomUUID() },
+          });
+        }
+
+        return new Response(JSON.stringify({ status: 'executed', tool: body.tool, operation: body.operation, result: resultData }), {
+          headers: { 'Content-Type': 'application/json' },
+        });
+      } catch (err: any) {
+        return new Response(JSON.stringify({ error: 'Execution failed', message: err?.message }), {
+          status: 500,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+    }
+
     // Default: loader handles webhooks, connectors, OAuth, manual uploads
     return loaderWorker.fetch(request, env);
   },

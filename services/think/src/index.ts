@@ -186,10 +186,27 @@ app.get('/v1/accelerator/health-score', async (c) => {
             `tenant_id=eq.${tenantId}&limit=10`
         );
 
-        const score = results.length > 0
-            ? Math.min(100, 70 + Math.floor(Math.random() * 25))
-            : 78;
-        const trend = results.length > 0 ? 'stable' : 'neutral';
+        let score = 78;
+        let trend = 'neutral';
+        const pythonUrl = (c.env as any).PYTHON_INTELLIGENCE_URL;
+
+        if (pythonUrl) {
+            try {
+                const aiRes = await fetch(`${pythonUrl}/api/v1/analyze/health`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ account_id: entityId || tenantId, metrics: { signals: results.length } }),
+                });
+                if (aiRes.ok) {
+                    const ai = await aiRes.json() as any;
+                    score = ai.overall_score ?? score;
+                    trend = ai.health_status === 'healthy' ? 'improving' : ai.health_status === 'critical' ? 'declining' : 'stable';
+                }
+            } catch { /* fall back to heuristic */ }
+        } else if (results.length > 0) {
+            score = Math.min(100, 60 + results.length * 3);
+            trend = 'stable';
+        }
 
         return c.json({
             entityId: entityId || 'default',
@@ -220,7 +237,25 @@ app.get('/v1/accelerator/churn-prediction', async (c) => {
             `tenant_id=eq.${tenantId}&signal_key=eq.churn.risk&limit=5`
         );
 
-        const riskScore = results.length > 0 ? 35 + Math.floor(Math.random() * 40) : 22;
+        let riskScore = 22;
+        const pythonUrl = (c.env as any).PYTHON_INTELLIGENCE_URL;
+
+        if (pythonUrl) {
+            try {
+                const aiRes = await fetch(`${pythonUrl}/api/v1/analyze/churn`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ customer_id: entityId || tenantId, usage_data: {}, support_tickets: results.length, feature_adoption_score: 50 }),
+                });
+                if (aiRes.ok) {
+                    const ai = await aiRes.json() as any;
+                    riskScore = Math.round((ai.churn_probability ?? 0.22) * 100);
+                }
+            } catch { /* fall back to heuristic */ }
+        } else if (results.length > 0) {
+            riskScore = Math.min(85, 20 + results.length * 8);
+        }
+
         const riskBand = riskScore >= 60 ? 'high' : riskScore >= 35 ? 'medium' : 'low';
 
         return c.json({
@@ -467,6 +502,103 @@ app.get('/v1/accelerator/registry', async (c) => {
         ],
         total: 9,
     });
+});
+
+/**
+ * 3h. SUMMARIZE — Used by Memory Consolidator to create session summaries.
+ * Uses OpenRouter when available, falls back to structured extraction.
+ */
+app.post('/v1/summarize', async (c) => {
+    const body = await c.req.json() as { sessions?: any[]; content?: string; type?: string };
+    const openRouterKey = c.env.OPENROUTER_API_KEY;
+
+    const contentToSummarize = body.content
+        || (body.sessions || []).map((s: any) => s.summary || s.content || JSON.stringify(s)).join('\n---\n');
+
+    if (openRouterKey && contentToSummarize.length > 0) {
+        try {
+            const aiRes = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${openRouterKey}`,
+                    'Content-Type': 'application/json',
+                    'HTTP-Referer': 'https://integratewise.ai',
+                },
+                body: JSON.stringify({
+                    model: 'anthropic/claude-sonnet-4-20250514',
+                    messages: [
+                        { role: 'system', content: 'You are a concise summarizer. Produce a structured summary with key_points, decisions, and action_items arrays. Return valid JSON only.' },
+                        { role: 'user', content: `Summarize the following:\n\n${contentToSummarize.slice(0, 8000)}` },
+                    ],
+                    max_tokens: 1024,
+                }),
+            });
+
+            if (aiRes.ok) {
+                const data = await aiRes.json() as any;
+                const text = data.choices?.[0]?.message?.content || '';
+                try {
+                    const parsed = JSON.parse(text);
+                    return c.json({ summary: parsed.summary || text, key_points: parsed.key_points || [], decisions: parsed.decisions || [], action_items: parsed.action_items || [] });
+                } catch {
+                    return c.json({ summary: text, key_points: [], decisions: [], action_items: [] });
+                }
+            }
+        } catch { /* fall through to fallback */ }
+    }
+
+    const sentences = contentToSummarize.split(/[.!?]+/).filter(Boolean).slice(0, 5);
+    return c.json({
+        summary: sentences.join('. ') + '.',
+        key_points: sentences.slice(0, 3),
+        decisions: [],
+        action_items: [],
+    });
+});
+
+/**
+ * 3i. EXTRACT-PATTERNS — Used by Memory Consolidator to find recurring patterns.
+ */
+app.post('/v1/extract-patterns', async (c) => {
+    const body = await c.req.json() as { memories?: any[]; content?: string };
+    const openRouterKey = c.env.OPENROUTER_API_KEY;
+
+    const content = body.content
+        || (body.memories || []).map((m: any) => m.summary || m.content || JSON.stringify(m)).join('\n---\n');
+
+    if (openRouterKey && content.length > 0) {
+        try {
+            const aiRes = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${openRouterKey}`,
+                    'Content-Type': 'application/json',
+                    'HTTP-Referer': 'https://integratewise.ai',
+                },
+                body: JSON.stringify({
+                    model: 'anthropic/claude-sonnet-4-20250514',
+                    messages: [
+                        { role: 'system', content: 'Extract recurring patterns, best practices, and common themes. Return JSON with patterns[], best_practices[], and themes[] arrays.' },
+                        { role: 'user', content: `Analyze for patterns:\n\n${content.slice(0, 8000)}` },
+                    ],
+                    max_tokens: 1024,
+                }),
+            });
+
+            if (aiRes.ok) {
+                const data = await aiRes.json() as any;
+                const text = data.choices?.[0]?.message?.content || '';
+                try {
+                    const parsed = JSON.parse(text);
+                    return c.json({ summary: text, patterns: parsed.patterns || [], best_practices: parsed.best_practices || [], themes: parsed.themes || [] });
+                } catch {
+                    return c.json({ summary: text, patterns: [], best_practices: [], themes: [] });
+                }
+            }
+        } catch { /* fall through */ }
+    }
+
+    return c.json({ summary: 'Insufficient data for pattern extraction', patterns: [], best_practices: [], themes: [] });
 });
 
 /**

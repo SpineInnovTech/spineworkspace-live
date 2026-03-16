@@ -2,7 +2,11 @@
 
 Flow C is how AI chat enters Knowledge UI: triage and user approval decide what becomes long-term memory, which becomes the No-Hallucination Library (compounding space) that AI reads. **AI never writes directly to Knowledge UI.** Only **AI Twin**, **external AI connectors** (e.g. ChatGPT, Claude, Perplexity), and **our MCP** may read the Library; no other L2 or backend components do.
 
-**Truth boundary:** Flow C **never** writes to Spine and **does not** feed Entity 360. Entity 360 = Flow A + B only. Flow C lives in **D1** (ingest + 7-day memory) and **Knowledge UI** (Supabase: triage write space + compounding space).
+**Truth boundary:** Flow C **never writes to the Spine directly** — this is the hard rule that maintains the Spine as verified truth. Approved actions from Flow C sessions can update Spine truth only through Act → connector write-back → pipeline re-ingestion → Spine (the governed execution loop). Entity 360 = Flow A + B baseline, with optional curated Knowledge UI context when tenant linkage is enabled (`link_knowledge_ui_to_entity360` flag). Flow C lives in **D1** (Cloudflare edge buffer; short-term ingest + 7-day triage memory) and **Knowledge UI** (Supabase: triage write space + compounding space / No-Hallucination Library).
+
+**D1 role:** D1 is an operational buffer, not a truth store. It holds incoming AI content temporarily until the Triage Center Bot processes it. Items have a configurable TTL. No data from D1 is served to Entity 360 or Think unless it graduates through triage, user approval, and promotion to the Compounding Space.
+
+**End-to-end validation:** For the complete step-by-step technical validation of Flow C (entry sources → D1 buffer → Triage Bot → User Approval → Memory Consolidator → Compounding Space → governed actions), see [FULL_DATA_FLOW_SPEC.md §21](FULL_DATA_FLOW_SPEC.md#21-technical-appendix--end-to-end-validation-flow-c-ai-chat--knowledge-ui).
 
 ---
 
@@ -82,7 +86,7 @@ Knowledge UI keeps two spaces; they are not mixed.
 - **AI Twin** — reads the Library (compounding space) only; insights and suggestions are based on this.
 - **External AI connectors** (e.g. ChatGPT, Claude, Perplexity) — read compounding space via connector.
 - **Our MCP** — read compounding space so MCP clients can use the knowledge base.
-- **No other** L2 or backend components have read access.
+- **Entity 360 / Think (optional)** — read compounding space only when `depth_matrix_snapshot.link_knowledge_ui_to_entity360 = true`; otherwise no access.
 
 **User config (§5.1):** During onboarding, the user answers: *"Allow Entity 360 and Twin agent to read your curated Knowledge for truth and context?"* — **Yes** or **No**. Stored as `depth_matrix_snapshot.link_knowledge_ui_to_entity360`. When **Yes**, Entity 360 and Twin can read Knowledge UI (compounding space) for truth + context. When **No**, they see only Spine + Flow B Knowledge; Knowledge UI stays separate. See [ONBOARDING_FLOW.md](ONBOARDING_FLOW.md).
 
@@ -94,7 +98,7 @@ Knowledge UI keeps two spaces; they are not mixed.
 2. **Triage Center Bot** reads from D1; runs value-add check (7-day memory); user Approves / Discards / Defers.
 3. Triage writes only to **triage write space**. **Memory Consolidator** (cron) promotes **only approved** items to **compounding space**.
 4. **Compounding space** is exposed via connector and/or MCP/API. AI Twin and external AIs read it; knowledge compounds.
-5. Flow C never writes to Spine or Entity 360.
+5. Flow C is knowledge-first; approved actions can still update truth through Act → connector write-back → pipeline → Spine.
 
 ---
 

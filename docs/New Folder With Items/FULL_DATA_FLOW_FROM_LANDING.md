@@ -225,7 +225,7 @@ When `currentPage === "app"`:
 
 **Paths:** Normalizer NA5 → Spine + Knowledge; or sectorize → KNOWLEDGE_QUEUE → knowledge-ingest.
 
-### 5.3 Flow C — AI chat and Knowledge UI (never Spine)
+### 5.3 Flow C — AI chat and Knowledge UI (governed, knowledge-first path)
 
 | Step | Component | What happens |
 |------|-----------|--------------|
@@ -236,7 +236,7 @@ When `currentPage === "app"`:
 | 5 | **Memory Consolidator** | Promotes **only approved** items to compounding space |
 | 6 | **Readers** | AI Twin, external AIs, MCP read compounding only (when link_knowledge_ui_to_entity360=true) |
 
-**Two spaces:** Inbox = triage (GET /v1/knowledge/inbox); Search = compounding. Flow C never writes to Spine or Entity 360.
+**Two spaces:** Inbox = triage (GET /v1/knowledge/inbox); Search = compounding. Flow C does not directly create Spine truth rows. Approved actions can still update truth through Act → connector write-back → pipeline → Spine.
 
 ---
 

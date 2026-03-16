@@ -6,6 +6,8 @@ This document is **derived from the codebase** — config files, gateway routes,
 
 **Sources:** `public/context.json`, `services/gateway/src/index.ts`, `services/loader/src/pipeline-stages.ts`, `services/normalizer/src/index.ts`, `services/loader/src/lib/flowA.ts`, `apps/web/src/components/spine/types.ts`, `apps/web/src/components/workspace-shell.tsx`, `apps/web/src/components/l1-module-content.tsx`, `apps/web/src/components/domains/domain-types.ts`, `services/think/src/cognitive-brain.ts`, `services/knowledge/src/index.ts`.
 
+**Current state updates:** Routed Spine writes use `/v1/spine/{entity_type}` as primary; normalizer sectorize is aligned to routed writes; connector write-back route exists at `POST /api/v1/connector/execute`; active think accelerators call Python Intelligence paths; active knowledge ingest uses provider embeddings.
+
 ---
 
 ## 1. Product & organization
@@ -18,7 +20,7 @@ This document is **derived from the codebase** — config files, gateway routes,
 | **Philosophy** | AI That Thinks in Context, Waits for Approvals |
 | **Organization** | IntegrateWise LLP, Bengaluru, India |
 | **Category** | Universal Cognitive Operating System |
-| **Context version** | 3.6 |
+| **Context version** | 3.7 |
 
 ---
 
@@ -99,7 +101,7 @@ LOAD → NORMALIZE → STORE → THINK → REVIEW & APPROVE (GOVERN) → ACT →
 | **B** | Unstructured Documents | Document loaders, chunked + embedded | **Yes** — Ingest → entity linking → Unified Intelligence Layer (e.g. context_extractions, files); Knowledge linked | Knowledge service: document ingestion, chunks/embeddings; Flow B never writes to UIL without entity link |
 | **C** | AI Chat via MCP | AI providers (Claude, ChatGPT, Perplexity) | **No** — ALWAYS HITL; never writes to Unified Intelligence Layer or Entity 360 | `services/think/src/cognitive-brain.ts`: Flow C writes to Knowledge only; "Flow C NEVER writes to spine" |
 
-**Truth boundary (from docs/code):** Only Flows A and B update the Unified Intelligence Layer. Flow C never updates it. Entity 360 = Unified Intelligence Layer + Knowledge + Signals (Flow A + B only).
+**Truth boundary (from docs/code):** Flows A and B directly update the Unified Intelligence Layer. Flow C is knowledge-first and does not directly create truth rows. Entity 360 = Unified Intelligence Layer + Knowledge + Signals (Flow A + B baseline), with optional curated Knowledge UI linkage when tenant configuration enables it.
 
 **Request path and wiring:** Gateway path → Worker → stores for each flow are in [HARDENING_AND_WIRING.md](HARDENING_AND_WIRING.md) (Flow A, B, C table and §2 Cognitive loop wiring).
 
@@ -397,7 +399,7 @@ The following sections are **code-level** detail: envelope shapes, key types, se
 
 **processStage:** analyze → detectEntityType, stamp _entity_type, _analyzed_at. classify → _priority (deal→high else normal), _classified_at. filter → allowed entity types + data age &lt; 90 days (except account/contact). refine → normalizeFields(payload, source). extract/validate/sanity → pass-through (TODO embeddings, dedup, AI anomaly). sectorize → handled after return by sectorize().
 
-**sectorize():** Build entities array (entity_type, name, source, source_id, data). POST to SPINE `https://spine/api/write` with tenant_id, entities, trace_id. On success: resolveHydrationBucket, optional Entity360 cache (D1 entity360_cache), callPythonIntelligence (if ENABLE_PYTHON_ANALYSIS), enqueue SIGNAL_QUEUE/INTELLIGENCE_QUEUE. PipelineMessage: stage, tenant_id, source, source_type, payload, metadata (trace_id, attempt, received_at).
+**sectorize():** Build entities array (entity_type, name, source, source_id, data). POST to SPINE `https://spine/v1/spine/{entity_type}` with tenant_id, entities, trace_id (primary path; `/api/write` legacy compatibility remains). On success: resolveHydrationBucket, optional Entity360 cache (D1 entity360_cache), callPythonIntelligence (if ENABLE_PYTHON_ANALYSIS), enqueue SIGNAL_QUEUE/INTELLIGENCE_QUEUE. PipelineMessage: stage, tenant_id, source, source_type, payload, metadata (trace_id, attempt, received_at).
 
 ---
 
@@ -419,7 +421,7 @@ The following sections are **code-level** detail: envelope shapes, key types, se
 
 ## 22. Spine-v2 (Unified Intelligence Layer backend) & BFF deep (from code)
 
-**Spine-v2 write:** POST `/api/write`. Body: tenant_id, entities[] (entity_type, name, source, source_id, data), trace_id. Upsert into `entities` with onConflict `tenant_id, source, source_id`. Optional: recordFieldObservations → RPC `record_spine_field_observation` (adaptive spine registry). getSupabase(env, tenantId) with x-tenant-id header.
+**Spine-v2 write:** Primary route POST `/v1/spine/{entity_type}` with body `{ tenant_id, entities[], trace_id }`; legacy `/api/write` is supported for compatibility. For mapped types, writes route to schema tables via `ENTITY_TYPE_TO_TABLE` with conflict key `tenant_id,<table_pk>`; fallback is `public.entities` (`tenant_id,source,source_id`). Optional: recordFieldObservations → RPC `record_spine_field_observation` (adaptive spine registry). getSupabase(env, tenantId) with x-tenant-id header.
 
 **BFF/Workflow routes (workflow/src/index.ts):** POST `/api/v1/workspace/initialize` → initializeWorkspace. GET `/api/v1/workspace/tenant-config` → getTenantSpineConfig. GET `/api/v1/workspace/ai-context` → getAIContextUrls. POST `/api/v1/workspace/python/analyze` → proxyPythonAnalyze. GET `/api/v1/workspace/projection/:dept` → getProjection. GET `/api/v1/workspace/readiness` → getReadiness. GET `/api/v1/workspace/dashboard?domain=` → getDashboard. GET `/api/v1/workspace/entities` → proxy to SPINE. GET/POST `/api/v1/cognitive/hitl/queue` → getApprovalQueue, handleApproval (action_id, decision). GET `/api/v1/cognitive/audit` → getAuditLog. GET `/stream/events` → streamEvents (SSE). Durable Object proxies: /hitl/create|resolve|status|count (and /api/v1/cognitive/hitl/*). Env: SPINE, KNOWLEDGE, THINK, ACT?, ACT_QUEUE, HITL_GATE (DurableObjectNamespace), SIGNAL_STREAM?, PRESENCE?, ROOM?, LIBRARY_BASE_URL?, PYTHON_INTELLIGENCE_URL?.
 

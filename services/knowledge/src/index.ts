@@ -1309,14 +1309,45 @@ app.post('/v1/knowledge/ingest', async (c) => {
         }
 
         for (let i = 0; i < chunks.length; i++) {
-            const mockEmbedding = Array(1536).fill(0).map(() => (Math.random() * 2 - 1).toFixed(4));
+            let embedding: number[];
+            const openRouterKey = (c.env as any).OPENROUTER_API_KEY;
+            const openaiKey = (c.env as any).OPENAI_API_KEY;
+
+            if (openaiKey) {
+                try {
+                    const res = await fetch('https://api.openai.com/v1/embeddings', {
+                        method: 'POST',
+                        headers: { 'Authorization': `Bearer ${openaiKey}`, 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ model: 'text-embedding-3-small', input: chunks[i].slice(0, 8000) }),
+                    });
+                    const data = await res.json() as any;
+                    embedding = data.data?.[0]?.embedding || Array(1536).fill(0);
+                } catch {
+                    embedding = Array(1536).fill(0);
+                }
+            } else if (openRouterKey) {
+                try {
+                    const res = await fetch('https://openrouter.ai/api/v1/embeddings', {
+                        method: 'POST',
+                        headers: { 'Authorization': `Bearer ${openRouterKey}`, 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ model: 'openai/text-embedding-3-small', input: chunks[i].slice(0, 8000) }),
+                    });
+                    const data = await res.json() as any;
+                    embedding = data.data?.[0]?.embedding || Array(1536).fill(0);
+                } catch {
+                    embedding = Array(1536).fill(0);
+                }
+            } else {
+                embedding = Array(1536).fill(0);
+            }
+
             await sql`
                 INSERT INTO file_embeddings (version_id, chunk_index, chunk_content, embedding, metadata)
                 VALUES (
                     ${version.id}, 
                     ${i}, 
                     ${chunks[i]}, 
-                    ${'[' + mockEmbedding.join(',') + ']'}::vector,
+                    ${'[' + embedding.join(',') + ']'}::vector,
                     ${JSON.stringify({ tenant_id, entity_type, entity_id, doc_type })}
                 )
             `;

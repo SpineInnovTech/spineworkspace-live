@@ -65,13 +65,13 @@ Python Intelligence runs in the **normalization step**, not in the cognitive loo
 
 ## Truth boundary rule
 
-**Only Flows A and B can update the Spine. Flow C never updates the Spine.**
+**Flows A and B directly update the Spine. Flow C does not directly create Spine truth rows.**
 
 | Flow | Feeds | Role |
 |------|--------|------|
 | **Flow A** | Spine (Truth) | Structured truth |
 | **Flow B** | Context → Spine linking → Truth | Evidence linking |
-| **Flow C** | Knowledge UI only | AI knowledge; never Truth, never Entity 360 |
+| **Flow C** | Knowledge UI first | AI knowledge path; no direct truth writes; truth updates require approved Act + pipeline routing |
 
 ---
 

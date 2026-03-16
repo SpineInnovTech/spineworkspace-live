@@ -75,7 +75,7 @@ Wiring per phase: [HARDENING_AND_WIRING.md](HARDENING_AND_WIRING.md) § Phases.
 
 - **Not a migration or ETL product.** We do not position as “sync all your data into one place.”
 - **Spine UI is separate.** Workspace and domain UIs show journey-relevant data only; full schema lives in Spine UI.
-- **Flow C never writes to Spine or Entity 360.** AI chat and MCP write to Knowledge only; always HITL for actions.
+- **Flow C does not directly create Spine truth rows or Entity 360 base truth.** AI chat and MCP follow a knowledge-first path; truth updates require approved actions routed through Act + pipeline.
 
 ---
 

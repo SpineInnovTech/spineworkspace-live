@@ -75,7 +75,7 @@
 | **Flow A** | Structured tool data (CRM, ERP, billing) → Connector → Pipeline → Spine | Wired |
 | **Flow A** | Sync phases: creamy, needed, delta; tenant-scoped | Wired |
 | **Flow B** | Unstructured docs (PDF, email, Notion) → ingest → entity link → Spine + Knowledge | Wired |
-| **Flow C** | AI chat / MCP; session capture; never writes to Spine or Entity 360 | Wired |
+| **Flow C** | AI chat / MCP; session capture; knowledge-first path with no direct Spine truth writes | Wired |
 | **Flow C** | MCP tools, save_session_memory, capture_session → Knowledge only | Wired |
 
 ---

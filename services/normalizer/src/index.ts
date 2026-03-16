@@ -246,8 +246,10 @@ async function sectorize(msg: PipelineMessage, env: Env): Promise<void> {
     data: msg.payload,
   }];
 
-  // Write to Spine via service binding
-  const writeResponse = await env.SPINE.fetch(new Request('https://spine/api/write', {
+  // Write to Spine via the routed endpoint — entity_type determines schema.table
+  const entityType = entities[0]?.entity_type || 'unknown';
+  const spineUrl = `https://spine/v1/spine/${encodeURIComponent(entityType)}`;
+  const writeResponse = await env.SPINE.fetch(new Request(spineUrl, {
     method: 'POST',
     headers: { 
       'Content-Type': 'application/json',
@@ -265,7 +267,6 @@ async function sectorize(msg: PipelineMessage, env: Env): Promise<void> {
   }
 
   // Optional: enqueue to Knowledge so queue path supports Context UI (DATA_FLOW_LOADER_NORMALIZER_SPINE_AND_CONTEXT.md)
-  const entityType = msg.payload._entity_type || msg.payload.type || 'unknown';
   const spineId = String(msg.payload.id || msg.payload.spine_id || msg.payload.source_id || entities[0].source_id);
   if (env.KNOWLEDGE_QUEUE) {
     const content = [msg.payload.name || msg.payload.title || msg.payload.email || 'Unnamed', entityType, msg.source].filter(Boolean).join(' · ');

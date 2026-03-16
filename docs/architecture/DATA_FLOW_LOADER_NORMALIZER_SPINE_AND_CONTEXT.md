@@ -15,7 +15,7 @@
 | 1 | **Loader** (webhook or manual ingestion) | Receives payload; sends to **PIPELINE_QUEUE** with `stage: 'analyze'`, `tenant_id`, `source`, `payload`, `metadata`. No 8-stage run in Loader here. |
 | 2 | **Pipeline worker** | Consumes from PIPELINE_QUEUE; delegates to **Normalizer** queue handler (`normalizerWorker.queue`). |
 | 3 | **Normalizer** (queue) | Runs **8 stages** in sequence: **analyze** → **classify** → **filter** → **refine** → **extract** → **validate** → **sanity** → **sectorize**. Each stage advances by re-sending to PIPELINE_QUEUE with next stage until sectorize. |
-| 4 | **sectorize()** (Normalizer) | Builds entity payload; calls **SPINE** binding `POST https://spine/api/write` with `tenant_id`, `entities`. Writes to Spine (Supabase). Optionally: Entity 360 refresh, Python Intelligence, SIGNAL_QUEUE, INTELLIGENCE_QUEUE, ACCELERATOR_QUEUE. |
+| 4 | **sectorize()** (Normalizer) | Builds entity payload; calls **SPINE** binding `POST https://spine/v1/spine/{entity_type}` with `tenant_id`, `entities`, `trace_id` (primary path; legacy `/api/write` compatibility remains). Writes to Spine (Supabase). Optionally: Entity 360 refresh, Python Intelligence, SIGNAL_QUEUE, INTELLIGENCE_QUEUE, ACCELERATOR_QUEUE. |
 | 5 | **Spine** | Data is in Spine; **tools** (MCP, BFF, Entity 360) read via Gateway/BFF or Spine APIs — AI/tools never access Spine directly; they get related data via Cloudflare (APIs/MCP). |
 
 **Code refs:**  
