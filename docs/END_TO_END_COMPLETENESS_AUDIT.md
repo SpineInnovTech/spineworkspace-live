@@ -140,6 +140,19 @@
 
 ---
 
+## 10b. Latest implementation deltas
+
+| Area | Current status |
+|------|----------------|
+| Spine write path | Primary write route is `POST /v1/spine/{entity_type}` with legacy `/api/write` compatibility. |
+| Sectorize wiring | Normalizer sectorize uses routed Spine writes with `{ tenant_id, entities, trace_id }`. |
+| Connector execution | Governed write-back path exists at `POST /api/v1/connector/execute`. |
+| Think accelerators | Health/churn accelerators call Python Intelligence API in active flow. |
+| Knowledge embeddings | Active ingestion uses real provider embeddings (OpenAI/OpenRouter). |
+| Connector sync adapters | 18 real-API sync adapters are exported via `packages/connectors/src/sync-adapters.ts`. |
+
+---
+
 ## 11. Summary — Critical gaps to close
 
 **Implementation resolution plan:** See **`docs/FULL_DATA_FLOW_SPEC.md` §17** for step-by-step actions.

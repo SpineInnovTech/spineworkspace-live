@@ -94,7 +94,7 @@ Knowledge UI keeps two spaces; they are not mixed.
 2. **Triage Center Bot** reads from D1; runs value-add check (7-day memory); user Approves / Discards / Defers.
 3. Triage writes only to **triage write space**. **Memory Consolidator** (cron) promotes **only approved** items to **compounding space**.
 4. **Compounding space** is exposed via connector and/or MCP/API. AI Twin and external AIs read it; knowledge compounds.
-5. Flow C never writes to Spine or Entity 360.
+5. Flow C is knowledge-first; approved actions can still update truth through Act → connector write-back → pipeline → Spine.
 
 ---
 

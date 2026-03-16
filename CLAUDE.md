@@ -1,6 +1,6 @@
 # IntegrateWise OS — Agent Navigation Guide
 
-> **Architecture v3.6 LOCKED** — February 28, 2026
+> **Architecture v3.7** — March 16, 2026
 > **Founder & CEO:** Nirmal Prince J | IntegrateWise LLP | Bengaluru, India
 
 ## Repository Overview
@@ -59,7 +59,7 @@ integratewise/
 └── package.json             # Root package
 ```
 
-## Architecture (v3.6)
+## Architecture (v3.7)
 
 **Four Layers:** L0 (Onboarding) → L1 (15 Workspace Modules) → L2 (14 Cognitive Components) → L3 (Backend Engine)
 
@@ -145,4 +145,4 @@ wrangler deploy -c services/gateway/wrangler.toml
 
 ---
 **Last Updated:** February 28, 2026
-**Architecture Version:** 3.6 (LOCKED)
+**Architecture Version:** 3.7

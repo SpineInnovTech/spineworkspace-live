@@ -110,7 +110,7 @@ Connector traffic is routed at the **Gateway** by path; the following instances 
 
 | Term | Meaning |
 |------|---------|
-| **Truth boundary** | **Only Flows A and B can update the Spine. Flow C never updates the Spine.** Entity 360 is built from truth-backed data only; AI chat/summaries never write to Spine, Context, or Entity 360. |
+| **Truth boundary** | **Flows A and B directly update the Spine. Flow C does not directly create Spine truth rows.** Entity 360 is built from truth-backed data by default; Flow C can influence truth only through approved Act + pipeline routing. |
 | **Hardening** | Every stage resolves `(tenant_id, user_id)` → tenant's Spine schema + Depth Matrix; operates on **Spine-shaped data only**. No parallel schemas; no fields written that are not in the Spine. Value only when the chain is Spine-based end-to-end. |
 | **Wiring** | Request path (Gateway → Worker), API contracts (frontend ↔ BFF ↔ services), service bindings (CONNECTOR, PIPELINE, KNOWLEDGE, etc.), and persistence (Spine, D1, KV) are correct and match the architecture. |
 | **Schema Router** | Resolves “which spine applies for this tenant” = baseline (schema selector: industry + departments) ∪ tenant-grown (`spine_schema_registry` from connector sync). See [SPINE_SCHEMA_GROWTH_AND_ROUTER.md](SPINE_SCHEMA_GROWTH_AND_ROUTER.md), [CONNECTOR_CATALOG_PLAN.md](CONNECTOR_CATALOG_PLAN.md) §5a–5b. |
@@ -127,7 +127,7 @@ Single reference for how each flow is wired and where data is allowed to go.
 |------|---------|------------------|------------------------|-----------------|-----------------|
 | **Flow A** | Structured tool data (CRM, ERP, billing) | Sync job, webhooks | `/api/v1/connector/*` (sync, OAuth) → CONNECTOR; CONNECTOR → PIPELINE_QUEUE → Loader → Normalizer | **Spine (Supabase)** via Normalizer; tenant_spine_config.domains + allowed entity types enforced | ✅ Only Flow A (and B) update Spine. |
 | **Flow B** | Unstructured docs (PDF, email, Slack, Notion) | Ingest API, connectors | `/api/v1/knowledge/*` → KNOWLEDGE; entity linking → Spine; Normalizer sectorize → Knowledge | **Spine** (entity links) + **Knowledge** (chunks, embeddings); tenant allowed entity types on link | ✅ Same as Flow A. |
-| **Flow C** | AI chat / MCP (Claude, ChatGPT, etc.) | MCP tools, capture_session | `/api/v1/connector/config/mcp-server`, `/mcp/*`, `/tools`, `/invoke`, `/v1/mcp/*` → CONNECTOR → mcp-connector | **Knowledge only** (ai_sessions, ai_session_memories, session_entity_links when allowed); **never** Spine, Context, or Entity 360 | ✅ Flow C never writes to Spine. Entity 360 = Flow A+B only. |
+| **Flow C** | AI chat / MCP (Claude, ChatGPT, etc.) | MCP tools, capture_session | `/api/v1/connector/config/mcp-server`, `/mcp/*`, `/tools`, `/invoke`, `/v1/mcp/*` → CONNECTOR → mcp-connector | **Knowledge-first path** (ai_sessions, ai_session_memories, session_entity_links when allowed); no direct Spine truth writes | ✅ Flow C direct-to-truth is blocked. Truth updates require approved Act + pipeline routing. |
 
 **Flow A — path in code:** Connector sync → PIPELINE_QUEUE → `services/loader` (8-stage pipeline, S3 Filter by tenant domains) → Normalizer (`getTenantAllowedEntityTypes`) → Spine (Supabase). **Flow B:** Knowledge ingest/embed + entity link (tenant-scoped) → Spine link + chunk_embeddings; Normalizer sectorize can write to Knowledge. **Flow C:** `services/mcp-connector` (save_session_memory, capture_session) → D1/Supabase ai_sessions, ai_session_memories; session_entity_links only when entity_type in tenant allowed set.
 
@@ -158,7 +158,7 @@ Single reference for how each flow is wired and where data is allowed to go.
 |-----------|--------|--------|
 | **Flow A** (Connectors → Spine) | ✅ WIRED | Loader → Normalizer → Spine; tenant_spine_config when Supabase set. |
 | **Flow B** (Doc/Mail/PDF/Images/Chats → Spine) | ✅ WIRED | Entity linking → Spine; Knowledge linked; POST knowledge/search. |
-| **Flow C** (AI connectors; never in truth) | ✅ WIRED | Read-only Library + Knowledge UI → AI insights; BYOK. |
+| **Flow C** (AI connectors; knowledge-first) | ✅ WIRED | Read-only Library + Knowledge UI → AI insights; BYOK; no direct truth writes. |
 | **Entity 360** | ✅ FIXED | Spine + Knowledge + Signals (Flow A+B only); Flow C does not feed. POST knowledge/search. |
 | **THINK** | ✅ WIRED | SignalEngine → Situations → action_proposals → ProposedActions. |
 | **GOVERN** | ✅ WIRED | Hard gate; Act calls govern check; no token = no execution. |
@@ -182,7 +182,7 @@ These three are part of the canonical architecture; wiring is as follows so they
 | **Location** | Repo root `public/`: `llm.txt`, `context.json`, `.well-known/ai-context.json`. See `public/NO_HALLUCINATION_LIBRARY.md`. |
 | **Canonical URLs** | `https://integratewise.ai/llm.txt`, `https://integratewise.ai/context.json`, `https://integratewise.ai/.well-known/ai-context.json` (per `public/.well-known/ai-context.json`). |
 | **Traffic** | **Not via Gateway.** AI clients and humans fetch these URLs directly from the origin that serves the marketing site (integratewise.ai) or the app. Ensure the deployment that serves integratewise.ai includes these static assets from repo `public/`, or that app.integratewise.ai serves them (e.g. copy `public/` into the app build or a dedicated static route). |
-| **Purpose** | Read-only grounding for Flow C; AI must use these (and cited Spine/evidence) so answers are traceable. Flow C never writes to Spine/Entity 360. |
+| **Purpose** | Read-only grounding for Flow C; AI must use these (and cited Spine/evidence) so answers are traceable. Flow C does not directly create Spine truth rows. |
 
 ### MCP (Model Context Protocol)
 

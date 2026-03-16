@@ -15,12 +15,12 @@ Official product and company portfolio: what IntegrateWise is, why it exists, an
 | **Company name** | IntegrateWise LLP |
 | **Category** | Knowledge Workspace platform |
 | **Core idea** | **AI that thinks in context and waits for approvals** |
-| **Core innovation** | **Spine (SSOT)** — Universal Intelligence Layer; intelligent plumbing that connects your full tech stack into one living nervous system. |
+| **Core innovation** | **Spine (SSOT)** — canonical, adaptive data layer whose schema grows with use; the foundation that powers the intelligence layer across your full tech stack. |
 | **Headquarters** | Bengaluru, India |
 | **Founder** | Nirmal Prince J |
 
 **What we build**  
-IntegrateWise is built on the **Spine** — the single source of truth and Universal Intelligence Layer that connects your full tech stack (CRM, Tally, WhatsApp, machines, emails, bots, product usage, docs in Notion/Drives/Coda, Slack conversations) into **one living nervous system**, so your tools and AI know you and your work. On top of that we deliver a knowledge workspace and cognitive layer that enable AI agents to generate insights and proposed actions while **requiring human approval** before any execution.
+IntegrateWise is built on the **Spine** — the single source of truth, a canonical data layer that connects your full tech stack (CRM, Tally, WhatsApp, machines, emails, bots, product usage, docs in Notion/Drives/Coda, Slack conversations) into **one living nervous system**, so your tools and AI know you and your work. The Spine is the foundation that **powers** the intelligence layer — it is not the intelligence itself. On top of that we deliver a knowledge workspace and cognitive layer that enable AI agents to generate insights and proposed actions while **requiring human approval** before any execution.
 
 **Why it matters**  
 Companies suffer from tool sprawl and AI that answers without truth. The Spine enables **truth + context + proactive insights** from your complete tech stack; IntegrateWise gives one place where tools, data, and context meet, and where AI operates with governance so your team stays in control.
@@ -57,7 +57,7 @@ The **Spine (SSOT)** is intelligent plumbing that connects: (1) your full tech s
 
 **Key features**
 
-- **Adaptive Spine (SSOT — Universal Intelligence Layer)** — Connects tech stack, emails, conversations, AI chat, and docs into one living nervous system. Adaptive (Student / Working Professional / Business Person); industry- and department-agnostic; **grows with the user** and becomes stronger.
+- **Adaptive Spine (SSOT)** — The canonical data layer that connects tech stack, emails, conversations, AI chat, and docs into one living nervous system; the foundation that powers the intelligence layer. Adaptive (Student / Working Professional / Business Person); industry- and department-agnostic; **grows with the user** and becomes stronger.
 - **Knowledge workspace** — Where people work: domain-driven modules, dashboards, readiness, and queues — all driven by the Spine.
 - **Agent-based intelligence** — THINK, GOVERN, ACT, ADJUST; specialized agents analyze signals and propose actions; execution only after approval.
 - **Governance and approvals** — Pending / Approved / Rejected queues; role- and domain-scoped; full audit trail.
@@ -90,6 +90,121 @@ The **Spine (SSOT)** is intelligent plumbing that connects: (1) your full tech s
 - **Applies to:** Website tracking, tools, services, product delivery, dashboards, connectors, and any capability we ship. No delivery without a way to track goals or metrics.
 - **Product owner:** Can be our company (measuring benefit from the process) or the client company (measuring their goals and metrics). Either way, outcomes must be visible.
 - **Strategic Hub:** Business goals, values, tools, and ROI mapping must be trackable; all features should support this principle.
+
+---
+
+## 1.6 The Spine — Product Definition
+
+The Spine is the canonical, adaptive data foundation of IntegrateWise — its Single Source of Truth (SSOT) and the layer that powers intelligence across the platform. It is not a static database or a dashboard. It is a continuously evolving system that organizes truth, preserves context, and shares knowledge across the organization. Think of it as intelligent plumbing that connects all business systems — CRM, Tally, WhatsApp, machines, emails, bots, product usage data, documents, chat history — into one living digital nervous system of record and context.
+
+By design, every piece of data or insight that enters IntegrateWise (from any source) is normalized and anchored in the Spine as the single source of truth. Conversely, any AI-generated or conversational content (Flow C) remains separate from the Spine until it is verified by humans; even then, truth updates happen only through the governed execution loop (Act → pipeline re-ingestion → Spine), not by direct write. No unvalidated information ever enters the core truth store.
+
+The Spine is what makes intelligence reliable. It unifies and remembers the facts of the business so that both people and AI are always working from the same information. The cognitive layer (Think, Govern, Act) operates **on top of** the Spine — it is powered by the Spine, but the Spine itself is not the intelligence; it is the foundation that makes intelligence trustworthy.
+
+---
+
+## 1.7 The Problem the Spine Solves
+
+Modern work is scattered across dozens of siloed tools and channels: CRM, billing, email, messaging, document drives, helpdesk, analytics, AI chatbots. This leads to:
+
+- **Fragmented Information:** Key data is isolated in different apps and departments. Teams see pieces of the puzzle but not the whole picture.
+- **Lost Context:** With knowledge scattered, vital context gets lost. Every meeting, project, or support ticket starts from scratch, missing historical insights and relationship context.
+- **Ungrounded AI:** Traditional AI assistants lack full visibility — they answer questions from partial data and can unknowingly hallucinate or give advice without important details.
+- **Unchecked Automation:** Automations and scripts often run on out-of-date or narrow data, creating risk. Without oversight, well-intended automations can cause harm.
+
+The result is confusion, manual rework, and significant business risk. Organizations become reactive — fighting fires caused by missed signals or decisions made in data vacuums. The Spine ends this fragmentation. It eliminates data silos and restores continuity of context across every tool and interaction. With the Spine, AI and your team always have the full story before making a decision or taking action.
+
+---
+
+## 1.8 What the Spine Connects
+
+The Spine functions as an intelligent connective layer across the entire digital ecosystem, linking and synchronizing data from:
+
+- **Business applications:** CRM platforms (Salesforce, HubSpot), ERP and financial systems (Tally, QuickBooks, Stripe), support and helpdesk, project management and task tracking.
+- **Communications:** Emails, team chats (Teams, Slack, WhatsApp), and AI chat sessions that would normally remain isolated.
+- **Documents and Knowledge:** Files and notes from SharePoint, Google Drive, Notion, Confluence, Coda — preserving the knowledge in documents, wikis, and reports.
+- **Operational Data and Signals:** Product usage telemetry, IoT sensors, analytics dashboards, customer feedback, CRM events, and other business signals.
+- **Historical Records:** Past transactions, support tickets, contracts, meeting transcripts — all the historical data that might otherwise gather dust in archives.
+
+Instead of data being scattered in separate apps, the Spine captures and links them in context. It preserves relationships and lineage — a customer's contract document is linked with that customer's CRM record, support tickets, sales chats, and so on. Nothing is left siloed. When the Spine is fully connected, every piece of information "knows" how it relates to every other piece.
+
+---
+
+## 1.9 What the Spine Actually Is
+
+At its core, the Spine is a continuously evolving system of record and context (Supabase PostgreSQL with entity linking) that captures and interlinks all facts and events in the enterprise. It continuously reconciles data from multiple systems into one coherent whole:
+
+- **Structured Records (Flow A):** Key business entities (customers, employees, products, transactions) from CRM, ERP, finance, and databases are normalized into canonical form and stored in the Spine as linked records. This normalization ("normalize once — render anywhere") ensures that data from different systems can be compared and combined without losing meaning.
+- **Unstructured Knowledge (Flow B):** Documents, emails, chats, and other unstructured content are ingested through the Spine's pipelines, parsed for context, and linked to the relevant records (e.g., linking an email to the customer account it mentions). Supporting knowledge is attached to the source of truth rather than floating in isolation. Structured references (`context_extractions`, `files`) live in the Spine; content chunks and embeddings live in the Knowledge store, linked by `(entity_type, entity_id)`.
+- **Live Signals:** The Spine also stores and links real-time signals — from live product usage data to IoT sensor alerts — tying them to the relevant entities (e.g., linking a spike in support tickets to the product and customers affected).
+- **AI-Generated Content (Flow C):** AI conversation summaries, recommendations, and insights do **not** directly alter the Spine. They land in D1 (short-term buffer), pass through triage and user approval, and graduate to the Compounding Space (No-Hallucination Library). Approved actions from Flow C sessions can update Spine truth only through the governed execution loop (Act → connector write-back → pipeline re-ingestion → Spine). This design guarantees that the Spine's content — the system of record — is always trustworthy and grounded in reality.
+
+By enforcing a common schema and identity across data (entity_type + entity_id), the Spine ensures that every piece of information finds its proper place and context in the bigger picture. If something is not in the Spine (or linked to a Spine entity), it is not recognized as truth by the system.
+
+---
+
+## 1.10 Adaptive by Design
+
+No matter who you are or what industry you're in, the Spine adapts itself to you. It doesn't force a one-size-fits-all model.
+
+- **For Individuals (Personal Use):** The Spine connects email, calendar, notes, and to-do list, helping you organize personal knowledge and tasks. It adapts to your workflows as a "personal CRM" and knowledge store.
+- **For Professionals and Teams:** The Spine molds to the functional context — Sales, Marketing, Engineering, Customer Success, or Finance. It pulls in data relevant to the department and surfaces insights that matter for the role.
+- **For Businesses and Enterprises:** The Spine scales to become an enterprise-wide intelligence layer, spanning departments that normally operate in isolation. Fully industry-agnostic and department-agnostic — the 12 × 11 model (12 departments × 11 industries) provides the baseline, and tenant-specific growth handles everything unique.
+
+This adaptiveness works because the Spine uses an Adaptive Schema that combines a baseline industry/department model (seeded during onboarding via the Schema Picker) with on-the-fly learning of new concepts. As you connect tools and sync data, the Spine automatically learns new entity types or fields unique to your business via `record_spine_field_observation` and adds them to `spine_schema_registry`. The Schema Router merges baseline ∪ tenant-grown to produce the resolved schema. The Spine starts with knowledge of common business concepts but continually grows its understanding of the organization's unique data.
+
+---
+
+## 1.11 A System That Grows With You
+
+Unlike a static database that remains the same until someone manually reconfigures it, the Spine gets smarter and richer over time:
+
+- **Richer Context:** Each new document, email, or chat analyzed adds to the contextual tapestry around key entities. The Spine learns new facts (a new stakeholder on a project, a new customer requirement in a meeting note) and ties them into the existing web of information. Future AI analyses take these into account, resulting in more nuanced insights.
+- **Emerging Patterns:** Because the Spine retains historical data and outcomes, it starts to detect patterns that would be invisible otherwise — what signals typically precede a delayed project or a churn risk, enabling proactive management before risks fully materialize.
+- **Continuous Improvement:** Every approved AI recommendation and every executed action loops back into the Spine. The system observes outcomes and adjusts. Over time, this feedback loop leads to higher accuracy, reduced noise, and increasingly precise recommendations tuned to what actually works for the organization.
+
+The more you use IntegrateWise, the more valuable it becomes. Knowledge and insights compound. Decisions get smarter. The organization's operational intelligence effectively improves as the Spine absorbs more experience. This creates a self-reinforcing cycle of learning that traditional systems — which forget context as soon as a meeting ends or a project closes — cannot offer.
+
+---
+
+## 1.12 Proven in Real Operations
+
+- **Preventing Customer Churn ($8M Account):** The Spine correlated subtle signals across CRM data, support tickets, and product usage logs and flagged that a major customer's health was deteriorating. User engagement was down, support issues were trending up, and negative sentiment was detected in recent communications. This early warning allowed the team to intervene in time, saving an $8 million client account at risk of churning. The Spine provided supporting evidence (declining usage stats, support ticket trends, contract clauses up for renewal) in one place for the team to act on.
+- **Optimizing Operations (Supply Chain):** The Spine helped an operations team spot a brewing supply chain delay weeks in advance. By linking external news about a regional disruption to internal inventory data, the system identified a potential delay in a key component delivery. This unified view (a "situation" card in IntegrateWise) enabled the team to adjust supply chain and avoid a stockout — moving from reactive firefighting to proactive mitigation.
+- **Accelerating Customer Success (ChurnShield):** Using the Spine's complete customer view, an AI agent (with human oversight) proposed a targeted retention plan for at-risk accounts. This approach resulted in an 18% reduction in customer churn over 90 days — all while ensuring that recommendations and actions were backed by data and approved by the Customer Success team. This shows how combining Truth + Context + AI insights + human judgment directly drives business KPIs.
+
+In each case, the Spine provided early visibility and full situational awareness that would have been nearly impossible with disjointed systems. And in every case, solutions proposed by AI were subject to human review and organizational policies.
+
+---
+
+## 1.13 Spine-First Principle (The Canonical Rule)
+
+Every step in IntegrateWise is driven by the Adaptive Spine (Tenant Spine Schema + Depth Matrix).
+
+- If it's not in the Spine, it's not wired.
+- If it's not wired, it cannot create value.
+- If the chain is not Spine-based end-to-end, outcomes are not trusted.
+- AI does not think or write outside the Spine (no AI or agent can directly alter the source of truth — unvetted AI outputs never enter the Spine).
+- Actions do not execute outside the Spine.
+- Approvals, audits, and learning only happen through the Spine.
+
+In practice, this means the Spine is involved in every operation: from capturing a piece of data, to analyzing a situation, to suggesting an action, to executing a task. If any step of that chain bypasses the Spine, the system treats it as unreliable. IntegrateWise only delivers value when the entire chain — data, context, analysis, decisions, and actions — is Spine-based. This end-to-end integrity is what makes the platform uniquely trustworthy.
+
+---
+
+## 1.14 Operating Philosophy
+
+- **Spine-first, Always:** The Spine comes first — if data or an insight is not in the unified Spine, it does not drive decisions or actions. All features, integrations, and AI analyses defer to this source of truth.
+- **Context before Intelligence:** Better data beats bigger models. By providing AI with complete context (through the Spine and Entity 360), intelligence is relevant and accurate. AI always "knows" the background first.
+- **Governance before Execution:** No matter how smart a system is, unchecked automation is unacceptable. IntegrateWise requires policies and human approval for actions. This keeps automation safe, compliant, and aligned with intent.
+- **Humans Remain Accountable:** IntegrateWise's AI works with you, not instead of you. Your team stays in the driver's seat — with clear visibility into why the AI suggests what it does (via evidence and context), and the final say on critical decisions.
+- **Intelligence Compounds Over Time:** Organizations are living, learning systems. By capturing decisions and outcomes in the Spine, every project, win, and mistake becomes future knowledge. Over time, this compounded intelligence leads to faster, wiser decision-making and a resilient, proactive organization.
+
+---
+
+## 1.15 IntegrateWise in One Sentence
+
+IntegrateWise is an AI-powered knowledge workspace — a cognitive OS for work — where AI operates with full enterprise context and only acts with human approval, all powered by a continuously learning Spine that serves as the single source of truth.
 
 ---
 
@@ -179,11 +294,11 @@ Data reaches the Spine in a **two-phase initial load** (no full sync), then **de
 
 ## 2.6 Three Data Flows (Flow A, Flow B, Flow C)
 
-Flow B and Flow C are **connectors** like Flow A. Only Flow A and Flow B link to truth; **Flow C never** updates the Spine.
+Flow B and Flow C are **connectors** like Flow A. Flow A and Flow B directly link to truth; Flow C is knowledge-first and governed, with truth updates routed through approved actions back into the pipeline.
 
 ### Truth boundary rule
 
-**Only Flow A and Flow B can update the Spine. Flow C never updates the Spine.** Entity 360 is built from truth-backed data only; AI chat and session content never write to Spine, Context, or Entity 360.
+**Flow A and Flow B directly update the Spine. Flow C does not directly create Spine truth rows.** Entity 360 is built from truth-backed data by default; AI chat and session content stay in Flow C stores unless an approved action routes through Act + pipeline back into Spine.
 
 ### Flow summary
 
@@ -191,7 +306,7 @@ Flow B and Flow C are **connectors** like Flow A. Only Flow A and Flow B link to
 |------|------|------------|----------------|----------------|
 | **Flow A** | Structured Truth | CRM, billing, support, productivity, etc. | **Yes.** | Connector → Loader (8 stages) → Normalizer → **Spine** → Entity 360 |
 | **Flow B** | Evidence Linking | Doc, Mail, PDF, Images, Chats | **Yes.** Docs, mails stay intact and connected to Spine. | Ingest → entity linking → **Spine** (context_extractions, files, entity_type/entity_id); Knowledge linked. |
-| **Flow C** | AI Knowledge | AI connectors; AI chats via AI agents only. | **No.** AI chats and conversations never link to truth or context. | Flow C → **Knowledge UI** only (read-only for insights). Never Spine, never Entity 360. BYOK (Bring Your Own Key) for AI tools. |
+| **Flow C** | AI Knowledge | AI connectors; AI chats via AI agents only. | **Not direct truth writes.** AI chats and conversations enter the knowledge path first, then require approval + action routing for truth updates. | Flow C → **Knowledge UI** first (read-heavy for insights). Truth updates, when needed, are routed through Act + pipeline to Spine. BYOK (Bring Your Own Key) for AI tools. |
 
 **Entity 360** = Spine + Knowledge + Signals (**Flow A + Flow B only**). Flow C does not feed Entity 360; AI has read-only access to Library and Knowledge for insights.
 
@@ -236,7 +351,7 @@ Evidence and audit are logged at every step.
 |-----------|------|
 | **Adaptive Spine (SSOT)** | Intelligent plumbing: full tech stack (CRM, Tally, WhatsApp, emails, bots, product usage, history); emails + conversations + AI chat; saved info and docs (Notion, Drives, Coda, Slack). One living nervous system. Schema = baseline (industry × department from onboarding) ∪ tenant-grown (from connector sync). Proved: saved attrition of red account worth $8M. |
 | **Context layer** | Tracks current operational state; context and signals linked to Spine entities. Entity 360 = Spine + Knowledge + Signals. |
-| **Knowledge layer** | Documents, embeddings, AI-generated summaries. Flow B lands here and links to Spine. Flow C reads from here; never writes to Spine. |
+| **Knowledge layer** | Documents, embeddings, AI-generated summaries. Flow B lands here and links to Spine. Flow C reads from here in a knowledge-first path and does not directly create Spine truth rows. |
 | **Agent colony** | THINK, GOVERN, ACT, ADJUST — analyze Entity 360, propose actions, enforce policy, execute only after approval. |
 
 ---
@@ -302,7 +417,7 @@ The Spine schema **grows per tenant** over time (connector syncs, new tools, pip
 - **Auth:** OAuth or API key per connector. Catalog API: GET /api/v1/connectors/catalog returns serializable catalog with authReady per id.
 - **Connector path (Flow A):** Discovery → Connect (OAuth) → Initial sync (creamy) → Loader → pipeline queue → 8-stage pipeline → Normalizer → Spine. Delta sync uses same path with `since` / `cursor`.
 - **By domain:** CRM (6): Salesforce, HubSpot, Pipedrive, Zoho CRM, Freshsales, Close. Support (6): Zendesk, Intercom, Help Scout, Front, Freshdesk, Kustomer. Communication (6): Slack, Teams, Zoom, Twilio, Discord, WhatsApp Business. Marketing (6), Finance (6), Analytics (5), Engineering (5), Productivity (5), Commerce (3), AI (2): OpenAI, Cohere.
-- **Other layers:** Gateways (API Gateway, webhook ingress, auth); MCP (Flow C: AI chat/memory; read-only; never writes to Spine); AI Connectors (LLM, embeddings); Accelerators (pre-built packs); Webhooks (inbound → Loader → pipeline → Spine).
+- **Other layers:** Gateways (API Gateway, webhook ingress, auth); MCP (Flow C: AI chat/memory; read-heavy, no direct Spine truth writes); AI Connectors (LLM, embeddings); Accelerators (pre-built packs); Webhooks (inbound → Loader → pipeline → Spine).
 
 All connectors are **based on Spine only**: which entities and fields they sync and how they map are derived from the Adaptive Spine schema and the tenant’s Depth Matrix. No connector writes a field that does not exist in the Spine.
 
@@ -409,7 +524,7 @@ Webhooks, MCP connectors, API integrations. Catalog of 50 connectors; OAuth and 
 
 **Philosophy:** Your tools, your AI, your data, your context — connected through one spine. Cognitive value only; no migration.
 
-**Out of scope (hard rules):** Not a migration or ETL product. We do not position as “sync all your data into one place.” Spine UI is separate from workspace/domain UIs (workspace shows journey-relevant data only). Flow C never writes to Spine or Entity 360.
+**Out of scope (hard rules):** Not a migration or ETL product. We do not position as “sync all your data into one place.” Spine UI is separate from workspace/domain UIs (workspace shows journey-relevant data only). Flow C does not directly create Spine truth rows or Entity 360 base truth.
 
 ---
 
@@ -430,6 +545,13 @@ A moat exists when competitors cannot easily recreate the same advantage. The Sp
 1. **It becomes the system of context** — Not just data storage, but relationships, signals, events, evidence, goals, and decisions. Once the platform holds this **operational memory**, replacing it becomes difficult.
 2. **It powers the intelligence layer** — The Spine must feed signals, insights, recommendations, and agent reasoning. If AI features depend on the Spine’s context model, the platform becomes **hard to replicate quickly**.
 3. **It improves over time** — A real moat compounds. If the Spine learns from usage, decisions, workflows, and corrections, then each organization’s instance becomes **unique to them**.
+
+These three properties create four concrete strategic advantages:
+
+- **Holistic Organizational Memory:** Over time, the Spine becomes the living memory of the business. Rebuilding this from scratch would require reconstructing years of interconnected data and context.
+- **Contextual AI that Truly Understands Your Business:** AI agents draw on the Spine and "know" the organization's customers, processes, and history. The Spine turns generic AI into the organization's AI — grounded in its truth.
+- **Network Effects of Learning:** The Spine's knowledge base grows in breadth and depth with use — a private network effect. Over years, compounding intelligence fine-tunes to the nuances of operations.
+- **Switching Costs via Data Gravity:** The Spine becomes the nexus of enterprise knowledge, naturally embedded in workflows. Moving off IntegrateWise would mean losing the unified context and intelligence — an extremely high switching cost.
 
 ## 6.3 Where the Risk Is
 
@@ -516,8 +638,8 @@ A complete IntegrateWise portfolio contains: (1) Company overview, (2) Problem s
 
 | Term | Definition |
 |------|------------|
-| **Spine / SSOT / Adaptive Spine** | Single source of truth; intelligent plumbing connecting full tech stack, emails, conversations, docs into one living nervous system. Schema = baseline (industry × department from onboarding) ∪ tenant-grown (from connector sync). If it’s not in the Adaptive Spine, it’s not in the system. |
-| **Entity 360** | Unified view: Spine + Knowledge + Signals. Read-only input to THINK. Built from Flow A + Flow B only; Flow C never feeds Entity 360. |
+| **Spine / SSOT / Adaptive Spine** | Canonical, tenant-partitioned data layer and single source of truth; foundation that powers the intelligence layer. Connects full tech stack, emails, conversations, docs into one living nervous system. Schema = baseline (industry × department from onboarding) ∪ tenant-grown (from connector sync). If it’s not in the Adaptive Spine, it’s not in the system. |
+| **Entity 360** | Unified view: Spine + Knowledge + Signals. Read-only input to THINK. Built from Flow A + Flow B baseline; Flow C does not directly feed base truth. |
 | **THINK** | Reasoning engine; consumes Entity 360; produces action_proposals (Spine-shaped) and evidence refs. |
 | **GOVERN** | Approval gate; no execution without approval token; policy checks. Hard gate before HITL and ACT. |
 | **ACT** | Execution engine; runs only when GOVERN allows and HITL approved; writes back via connectors; results re-enter pipeline. |
@@ -525,14 +647,14 @@ A complete IntegrateWise portfolio contains: (1) Company overview, (2) Problem s
 | **HITL** | Human-in-the-loop; Pending / Approved / Rejected queues; user approves or denies actions. Approve → ACT; Deny → ADJUST. |
 | **Flow A** | Structured tools (CRM, support, productivity, etc.); connector → Loader (8 stages) → Normalizer → Spine. Updates truth. |
 | **Flow B** | Unstructured (docs, email, PDFs, chats); ingest → entity linking → Spine (context_extractions, files) + Knowledge. Updates truth and linked context. |
-| **Flow C** | AI connectors / chat; read-only to Knowledge UI; never writes to Spine or Entity 360; always HITL for any actions. |
-| **Truth boundary** | Only Flow A and Flow B can update the Spine. Flow C never updates the Spine. |
+| **Flow C** | AI connectors / chat; knowledge-first path; does not directly create Spine truth rows; actions require approval and route through pipeline for truth updates. |
+| **Truth boundary** | Flow A and Flow B directly update Spine truth. Flow C contributes governed knowledge and can influence truth only through approved Act + pipeline routing. |
 | **Schema Router** | Resolves “which spine applies for this tenant” = baseline (industry × department) ∪ tenant-grown (spine_schema_registry from connector sync). |
 | **8-stage pipeline** | Analyzer → Classifier → Filter → Refiner → Extractor → Validator → Sanity Scan → Sectorizer. Loader runs stages; Normalizer sectorizes and writes Spine-shaped data only. |
 | **Loader / Normalizer** | Loader runs 8 stages; Normalizer applies tenant entity-type filter, canonical mapping, sectorize; writes only to Spine tables. |
 | **creamy / needed / delta** | Initial sync: creamy = first value in ~60s (capped, high-value); needed = selective per tenant schema (~1 day); delta = incremental (since last_sync_at). No full sync. |
 | **12 × 11 model** | 12 departments (functional traits) × 11 industries (vertical resource types). Spine schema = f(Industry, Department). Composition example: Healthcare × Sales = Sales pipeline + Healthcare entities (Patient, Provider, Claim, HIPAA). |
-| **Knowledge layer** | Documents, embeddings, summaries; Flow B lands here and links to Spine; Flow C reads; never writes to Spine. |
+| **Knowledge layer** | Documents, embeddings, summaries; Flow B lands here and links to Spine; Flow C reads via knowledge-first path and does not directly create Spine truth rows. |
 | **Connector catalog** | 50 connectors; catalog types, registry, domain masters; GET /api/v1/connectors/catalog; frontend discovery, backend routing, domain intelligence. |
 | **Depth Matrix** | Per-tenant snapshot of connected connectors and which capabilities/entity types are unlocked; used with tenant_spine_config. |
 | **tenant_spine_config** | Per-tenant Spine config: industry, company_size, user_type, domains (departments), connected_connectors, depth_matrix_snapshot. |

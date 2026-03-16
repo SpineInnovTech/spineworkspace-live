@@ -81,14 +81,15 @@ async function stageNA5_SpinePublisher(data: any, ctx: NormalizerContext) {
     const spineUrl = ctx.env?.SPINE_SERVICE_URL || 'http://localhost:8788';
     const knowledgeUrl = ctx.env?.KNOWLEDGE_SERVICE_URL || 'http://localhost:8785';
 
-    // Auto-populate scope if not provided to ensure context-aware storage
-    const finalScope = data.scope || {
-        owner_id: ctx.user_id,
-        account_id: ctx.account_id,
-        team_id: ctx.team_id
+    // 1. Structured Data (The Truth)
+    const spineEntity = {
+        entity_type: ctx.entity_type,
+        name: data.name || data.title || data.email || data.id || 'Unnamed',
+        source: ctx.source,
+        source_id: data.id || data.source_id || data.external_id || (typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : String(Date.now())),
+        data: data,
     };
 
-    // 1. Structured Data (The Truth)
     const spinePromise = fetch(`${spineUrl}/v1/spine/${ctx.entity_type}`, {
         method: 'POST',
         headers: {
@@ -100,12 +101,10 @@ async function stageNA5_SpinePublisher(data: any, ctx: NormalizerContext) {
             'x-spine-context-team-id': ctx.team_id || ''
         },
         body: JSON.stringify({
-            id: data.id,
-            category: data.category || ctx.category || 'business',
-            scope: finalScope,
-            data: data, // The canonical fields
-            relationships: data.relationships || {}
-        })
+            tenant_id: ctx.tenant_id,
+            entities: [spineEntity],
+            trace_id: data._lineage?.sync_at || new Date().toISOString(),
+        }),
     });
 
     // 2. Unstructured Data (The Context Graph) — Flow B: same Knowledge queue as sectorize (CONSOLIDATED_AGENT_TODO D.19)

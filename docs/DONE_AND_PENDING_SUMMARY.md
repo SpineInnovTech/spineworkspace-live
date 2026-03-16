@@ -28,6 +28,18 @@ Single reference for what's done vs pending. **Last updated:** March 15, 2026 (p
 | **MCP (IntegrateWise)** | `docs/MCP_ACTIVATION_AND_TESTING.md`; MCP API key via Bearer + x-tenant-id |
 | **Cursor workspace** | `docs/CURSOR_WORKSPACE_SETUP.md`; `docs/CURSOR_DEVELOPMENT_BEST_PRACTICES.md`; lefthook; `.vscode/tasks.json` |
 
+### Latest wiring and consolidation updates (current repo state)
+
+| Area | What's done |
+|------|-------------|
+| **Spine routing** | Primary write path is `POST /v1/spine/{entity_type}` with legacy `/api/write` compatibility; mapped schema-table upserts with PK mapping are in place. |
+| **Normalizer publish path** | Sectorize + normalizer-accelerator publish `{ tenant_id, entities, trace_id }` to routed Spine endpoint. |
+| **Think accelerators** | Health/churn accelerators call Python Intelligence API paths in active flow. |
+| **Knowledge embeddings** | Active ingestion uses real provider embeddings (OpenAI/OpenRouter). |
+| **Connector execution** | `POST /api/v1/connector/execute` route exists for governed write-back + re-ingest. |
+| **Connector sync adapters** | 18 real-API sync adapters are exported (`packages/connectors/src/sync-adapters.ts`). |
+| **Billing UI pickup** | Billing hook + paywall components + entitlements helper + test setup are present in active `apps/web/src`. |
+
 ---
 
 ## Pending (high level)

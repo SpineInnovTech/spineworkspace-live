@@ -176,7 +176,7 @@ sequenceDiagram
 | **Flow B** | Doc/email ingest | KNOWLEDGE → entity link → Spine link; Normalizer → Knowledge + Spine | Spine (links), Knowledge |
 | **Flow C** | AI chat / MCP | MCP → session memory, capture_session | Knowledge only (no Spine) |
 
-Schema Router uses **tenant_spine_config** (from schema selector) and **spine_schema_registry** (grown by Flow A/B sync). It does not apply to Flow C (Flow C never writes to Spine).
+Schema Router uses **tenant_spine_config** (from schema selector) and **spine_schema_registry** (grown by Flow A/B sync). It does not apply to Flow C direct writes because Flow C is a knowledge-first path with no direct Spine truth writes.
 
 ---
 

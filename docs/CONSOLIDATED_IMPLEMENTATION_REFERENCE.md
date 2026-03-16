@@ -24,6 +24,21 @@
 
 ---
 
+## Current implementation status corrections
+
+| Topic | Current status |
+|-------|----------------|
+| **Spine write endpoint** | Primary route is `POST /v1/spine/{entity_type}`; `/api/write` remains compatibility. |
+| **Normalizer sectorize path** | Sectorize publishes to the routed Spine endpoint with `{ tenant_id, entities, trace_id }`. |
+| **Spine table routing** | `spine-v2` routes entity types to schema tables using `ENTITY_TYPE_TO_TABLE` with mapped PK upserts; fallback remains `public.entities`. |
+| **Think accelerators** | Health and churn paths call Python Intelligence API (with fallback behavior), replacing placeholder random scoring behavior in active paths. |
+| **Knowledge embeddings** | Active ingestion uses real provider embeddings (OpenAI/OpenRouter) instead of mock embedding placeholders. |
+| **Connector execution** | Governed write-back path exists: `POST /api/v1/connector/execute` in connector service. |
+| **Connector sync adapters** | 18 real-API sync adapters are available via `packages/connectors/src/sync-adapters.ts` export path. |
+| **Billing in app** | Active billing client and paywall stack exist in `apps/web/src` (client, hooks, paywall components, entitlements). |
+
+---
+
 ## Why wiring and phases reduce delay
 
 **Before** wiring (request path, API contracts, service bindings) and **phases** (execution order, wiring touchpoints per phase) were consolidated in one place, several **uncertainties** contributed to delay:

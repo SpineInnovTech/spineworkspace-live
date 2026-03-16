@@ -62,6 +62,9 @@ export * from "./accelerators";
 // Connector adapters (canonical catalog — full contract: testConnection, getMetadata, sync)
 export * from "./placeholders";
 
+// Sync adapters (universal sync for all 18 real-API connectors)
+export * from "./sync-adapters";
+
 // Catalog, registry, and types
 export * from "./catalog-types";
 export * from "./catalog";

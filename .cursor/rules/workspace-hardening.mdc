@@ -1,0 +1,118 @@
+---
+description: IntegrateWise workspace hardening — the phased sequence for making every workspace module production-ready, Spine-backed, and governed. Follow this when building, wiring, or reviewing any workspace component.
+globs: apps/web/src/**/*, services/gateway/src/**/*, services/workflow/src/**/*
+alwaysApply: false
+---
+
+# Workspace Hardening
+
+**Spec:** `docs/WORKSPACE_HARDENING_SPEC.md`. **Architecture:** v3.7. **Principle:** A module is hardened when it reads real Spine data, renders in the correct view (Personal or Work), passes the nav checklist, has loading/error/empty states, and its actions flow through the governed execution loop.
+
+## What "hardened" means
+
+A workspace module is hardened when ALL of these are true:
+
+1. **Spine-backed** — Reads real data from the Spine (via BFF projection or direct Spine API), not mocked/static data. Data arrives via Flow A/B connectors through the 8-stage pipeline.
+2. **Nav-wired** — Passes the nav checklist: (1) `workspace-config.ts` nav entry, (2) role-domain `modules.ts` loader, (3) `content-router.tsx` `DOMAIN_CONTENT_MAP` entry. Routable at `/work/{moduleId}` or `/personal/{moduleId}`.
+3. **State-complete** — Has explicit loading, error, empty, and populated states. No blank screens. Error states are actionable with recovery paths.
+4. **Mobile-first** — Designed for 375px first, then tablet (768px), then desktop (1024px+). Touch targets 44x44px minimum.
+5. **Accessible** — WCAG 2.1 AA: 4.5:1 contrast, keyboard navigation, aria-labels, focus trapping in modals.
+6. **Governed** — Any write action (create, update, delete) flows through Think → Govern → HITL → Act. Read-only views do not require governance but must respect RBAC.
+7. **Tenant-scoped** — All data queries include `tenant_id`. No cross-tenant data leakage. BFF projection uses `x-tenant-id` and `x-view-context`.
+8. **Evidence-linked** — Where applicable, recommendations and signals show evidence citations (via Evidence Drawer) traceable to Spine/Knowledge sources.
+
+## Hardening phases (order of execution)
+
+### Phase 0: Foundation (prerequisite for all domain hardening)
+
+| Item | What | How to verify |
+|------|------|---------------|
+| **0.1 Two-view model** | Personal (`contentDomain = "PERSONAL"`) and Work (`domain` from L0 + `?domain=`). No third view. | `getPersonalNavigation()` returns Personal nav; `getWorkNavigation(domain)` returns domain-specific nav; both resolve to `ContentRouter`. |
+| **0.2 Nav from tenant config** | Navigation driven by `tenant_spine_config` (domains, industry from onboarding). BFF `getTenantConfig` provides allowed domains. | Frontend reads tenant config → renders nav for allowed domains only. |
+| **0.3 Content routing** | Every nav item resolves: `DOMAIN_CONTENT_MAP[domain][moduleId]` exists and returns a lazy-loaded component. | No nav item leads to blank screen or 404 within the workspace. |
+| **0.4 Shell and layout** | `WorkspaceShell` renders correct sidebar, topbar, breadcrumbs for Personal vs Work. Loading spinner during initial data fetch. Error boundary wraps content area. | Switch between Personal and Work views; both render cleanly with correct shell. |
+| **0.5 Workspace wiring** | Frontend → Gateway → BFF for `tenant-config`, `dashboard`, `readiness`, `projection/{dept}`. API client routes correctly. | API calls return data (or graceful mock mode fallback); no 500s, no CORS errors. |
+
+### Phase A: First domain hardening (flagship)
+
+Pick one flagship domain (REVOPS or CUSTOMER_SUCCESS). Harden end-to-end:
+
+| Step | What |
+|------|------|
+| **A.1** | At least one connector (CRM: HubSpot or Salesforce) fully wired: auth → sync → pipeline → Spine → projection. |
+| **A.2** | Domain dashboard with real Spine data: key metrics, entity list, drill-down detail view. |
+| **A.3** | One AI recommendation surface: Think produces proposals for this domain; HITL queue shows them; Approve/Reject works; Evidence Drawer shows citations. |
+| **A.4** | Audit log view: who approved/rejected what, when, with evidence link. |
+
+### Phase B: Expand domains (5 departments)
+
+For each of SALES, MARKETING, FINANCE, SUPPORT, PRODUCT_ENGINEERING:
+
+| Step | What |
+|------|------|
+| **B.1** | Nav checklist: workspace-config entry + role-domain modules.ts loader + DOMAIN_CONTENT_MAP entry. |
+| **B.2** | 1–2 real modules per domain (not fallback stubs): e.g., Pipeline for Sales, Campaign Overview for Marketing, Invoice Queue for Finance. |
+| **B.3** | Spine projection for the domain returns relevant entity types. |
+| **B.4** | Loading/error/empty states on every module. |
+
+### Phase C: Remaining domains (7 departments)
+
+BIZOPS, SERVICE, PROCUREMENT, IT_ADMIN, LEGAL, HR, SUPPLY_CHAIN — same B.1–B.4 pattern.
+
+### Phase D: Cross-cutting hardening
+
+| Item | What |
+|------|------|
+| **D.1 Personal view** | Personal modules (notes, calendar, tasks, knowledge space) backed by per-user Spine data. |
+| **D.2 Onboarding → Work** | Onboarding output (industry + department) drives initial domain, recommended connectors, first Work modules. Getting Started → hydrated Work view. |
+| **D.3 Real-time** | WebSocket/SSE for live updates (connector sync progress, HITL notifications, signal alerts). |
+| **D.4 Performance** | Page load <2s on 3G; LCP <2.5s; FID <100ms; CLS <0.1. Code splitting at route level for all domain modules. |
+
+## Nav checklist (every domain change)
+
+When adding, modifying, or removing a domain module, complete ALL steps:
+
+1. **`workspace-config.ts`** — Add/update the nav item with `id`, `label`, `icon`, `path`.
+2. **Role-domain `modules.ts`** — Add/update the lazy loader for the module component.
+3. **`content-router.tsx` `DOMAIN_CONTENT_MAP`** — Add/update the `[domain][moduleId]` entry pointing to the loader.
+4. **`DESIGN_SOURCES_INTEGRATION.md`** — Update domain status (fallback → partial → hardened) if status changes.
+
+If any step is missing, the module is **not wired** and will either be unreachable or render a blank screen.
+
+## Data flow per hardened module
+
+```
+Connector sync → Pipeline (8 stages) → Spine
+  → BFF projection/{dept} (filtered by tenant_spine_config)
+  → Frontend module (reads via useSpineData or api-client)
+  → User sees data (loading → populated state)
+
+User action → Think proposal → Govern policy check → HITL queue
+  → User Approve/Deny → Act (execute) or Adjust (learn)
+  → Spine updated → module shows fresh data on next fetch
+```
+
+## Anti-patterns (never do)
+
+- **Do not** render a module that reads from a hardcoded JSON file or static mock in production. Mocks are for local dev only; production modules must read from Spine/BFF.
+- **Do not** add a nav item without a corresponding `DOMAIN_CONTENT_MAP` entry. This creates a blank screen.
+- **Do not** bypass Govern for write actions. Even "simple" updates must flow through the execution loop.
+- **Do not** query without `tenant_id`. Every Spine/BFF query must include tenant isolation.
+- **Do not** create a new domain view without checking `tenant_spine_config` for allowed entity types. The Schema Router (baseline + tenant-grown) determines what data is available.
+- **Do not** map all Spine fields to the UI. Use basic-to-needed data only (Rule 11). The Spine has its own UI for full schema inspection.
+
+## How to verify a module is hardened
+
+Run this mental checklist before marking a module as hardened:
+
+- [ ] Module renders at its route (`/work/{moduleId}` or `/personal/{moduleId}`)
+- [ ] Data comes from Spine (via BFF projection or direct API), not static
+- [ ] `tenant_id` is in every query
+- [ ] Loading state shown while data fetches
+- [ ] Error state shown with retry action on API failure
+- [ ] Empty state shown when no data exists for the tenant
+- [ ] Mobile layout works at 375px; no horizontal scroll
+- [ ] Keyboard navigation works; aria-labels present
+- [ ] Write actions flow through HITL (or are read-only)
+- [ ] Evidence citations are present for AI-generated recommendations
+- [ ] Nav checklist (all 4 steps) is complete

@@ -1,10 +1,14 @@
 # Full Data Flow — From Landing Pages to Cognitive Loop
 
+> **Architecture v3.7** — March 16, 2026
+
 **Single reference** for the **complete user and data journey** — from the moment a visitor lands on the marketing/landing pages through signup, onboarding, workspace, connector sync, and the cognitive loop (Entity 360 → Think → Govern → HITL → Act).
 
 **Domains:** Marketing = **integratewise.ai** | App = **app.integratewise.ai** | API = **gateway.integratewise.ai**
 
-**Related:** [FULL_DATA_FLOW_SPEC.md](FULL_DATA_FLOW_SPEC.md) (Flow A/B/C, Entity 360, Think, Govern, Act) | [ONBOARDING_FLOW.md](ONBOARDING_FLOW.md) | [FLOW_C_AI_CHATS_KNOWLEDGE_AND_NO_HALLUCINATION_LIBRARY.md](FLOW_C_AI_CHATS_KNOWLEDGE_AND_NO_HALLUCINATION_LIBRARY.md)
+**Sync phases:** Creamy (initial, fast, high-value subset) → Needed (selective expansion) → Delta (continuous incremental). Never "sync everything."
+
+**Truth boundary:** Flow A and Flow B directly update Spine truth via pipeline-normalized writes (`POST /v1/spine/{entity_type}`). Flow C never writes to the Spine directly; approved actions route through Act → pipeline re-ingestion → Spine.
 
 ---
 
@@ -225,7 +229,7 @@ When `currentPage === "app"`:
 
 **Paths:** Normalizer NA5 → Spine + Knowledge; or sectorize → KNOWLEDGE_QUEUE → knowledge-ingest.
 
-### 5.3 Flow C — AI chat and Knowledge UI (never Spine)
+### 5.3 Flow C — AI chat and Knowledge UI (governed, knowledge-first path)
 
 | Step | Component | What happens |
 |------|-----------|--------------|
@@ -236,7 +240,7 @@ When `currentPage === "app"`:
 | 5 | **Memory Consolidator** | Promotes **only approved** items to compounding space |
 | 6 | **Readers** | AI Twin, external AIs, MCP read compounding only (when link_knowledge_ui_to_entity360=true) |
 
-**Two spaces:** Inbox = triage (GET /v1/knowledge/inbox); Search = compounding. Flow C never writes to Spine or Entity 360.
+**Two spaces:** Inbox = triage (GET /v1/knowledge/inbox); Search = compounding. Flow C does not directly create Spine truth rows. Approved actions can still update truth through Act → connector write-back → pipeline → Spine.
 
 ---
 
@@ -330,7 +334,9 @@ ACT → Spine updated → next Think trigger (on-demand/cron/event) → Entity 3
 |-----|---------|
 | [FULL_DATA_FLOW_SPEC.md](FULL_DATA_FLOW_SPEC.md) | Flow A/B/C detail, Entity 360, Think, Govern, HITL, Act, §17 implementation |
 | [ONBOARDING_FLOW.md](ONBOARDING_FLOW.md) | L0 steps, API, tenant_spine_config |
+| [FLOW_B_UNSTRUCTURED_CONTEXT_INTEGRATION.md](FLOW_B_UNSTRUCTURED_CONTEXT_INTEGRATION.md) | Flow B entry points, entity linking, dual write, governance |
 | [FLOW_C_AI_CHATS_KNOWLEDGE_AND_NO_HALLUCINATION_LIBRARY.md](FLOW_C_AI_CHATS_KNOWLEDGE_AND_NO_HALLUCINATION_LIBRARY.md) | Flow C entry, two spaces, triage, approval |
+| [AGENT_RUNS_GOVERNED_EXECUTION_LOOP.md](AGENT_RUNS_GOVERNED_EXECUTION_LOOP.md) | Think → Govern → HITL → Act → Adjust, Agent Colony, AI Twin |
 | [END_TO_END_COMPLETENESS_AUDIT.md](END_TO_END_COMPLETENESS_AUDIT.md) | Gap checklist |
 | [REPLAN_TODO.md](REPLAN_TODO.md) | Flow-aligned TODOs |
 | [architecture/ARCHITECTURE.md](architecture/ARCHITECTURE.md) | L0–L3, Spine, connectors |

@@ -6,6 +6,18 @@ Single reference for **all code and doc changes** from **multiple Cursor agents/
 
 **§17 Flow C (cb96deb):** link_knowledge_ui consumer, approval gate, two spaces, Think→actions, Strategic Hub, Twin gating. See [REPLAN_TODO.md](REPLAN_TODO.md).
 
+## Latest wiring snapshot (current repo state)
+
+| Area | Status update | Where |
+|------|---------------|-------|
+| **Spine routed writes** | `spine-v2` now uses `ENTITY_TYPE_TO_TABLE` and routes writes to schema tables with mapped PK upserts; fallback remains `public.entities`. Primary route is `POST /v1/spine/{entity_type}` with legacy `/api/write` compatibility. | `services/spine-v2/src/index.ts` |
+| **Normalizer write path** | Sectorize writes to `https://spine/v1/spine/{entity_type}` (primary), with standard body `{ tenant_id, entities, trace_id }`. | `services/normalizer/src/index.ts`, `services/normalizer/src/normalizer-accelerator.ts` |
+| **Think accelerators** | Health/churn accelerators call Python Intelligence API with fallback logic; no random scoring path in active accelerator flow. | `services/think/src/index.ts` |
+| **Knowledge embeddings** | Embeddings use real OpenAI/OpenRouter provider calls (no mock embedding path in active ingest flow). | `services/knowledge/src/index.ts` |
+| **Connector sync coverage** | Universal sync adapters are exported and available for 18 real-API connector paths. | `packages/connectors/src/sync-adapters.ts`, `packages/connectors/src/index.ts` |
+| **Act write-back route** | Connector service exposes `POST /api/v1/connector/execute` for governed write-back and re-ingest. | `services/connector/src/index.ts` |
+| **Billing path in web app** | Billing client + billing hook + paywall components + entitlement helpers are present in active `apps/web/src`. | `apps/web/src/lib/billing-client.ts`, `apps/web/src/hooks/use-billing.ts`, `apps/web/src/components/paywall/*`, `apps/web/src/lib/entitlements.ts` |
+
 ---
 
 ## 1. Auth, app domain & routing
