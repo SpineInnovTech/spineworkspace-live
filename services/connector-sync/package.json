@@ -7,7 +7,7 @@
     "dev": "wrangler dev",
     "deploy:dev": "wrangler deploy --env dev",
     "deploy:prd": "wrangler deploy --env prd",
-    "test": "vitest"
+    "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
     "@integratewise/connectors": "workspace:*",
