@@ -100,8 +100,8 @@ export function TenantManager() {
       {/* Data Isolation Banner */}
       <div className="bg-card border border-border rounded-lg p-4">
         <div className="flex items-center gap-3 mb-3">
-          <div className="w-8 h-8 rounded-lg bg-[var(--iw-primary)]/10 flex items-center justify-center">
-            <Shield className="w-4 h-4 text-[var(--iw-primary)]" />
+          <div className="w-8 h-8 rounded-lg bg-[var(--iw-purple)]/10 flex items-center justify-center">
+            <Shield className="w-4 h-4 text-[var(--iw-purple)]" />
           </div>
           <div>
             <div className="text-sm" style={{ fontWeight: 600 }}>
@@ -120,7 +120,7 @@ export function TenantManager() {
             >
               <div className="text-[10px] text-muted-foreground mb-1">{mode}</div>
               <div className="flex items-center justify-center gap-1">
-                <Lock className="w-3 h-3 text-[var(--iw-primary)]" />
+                <Lock className="w-3 h-3 text-[var(--iw-purple)]" />
                 <span className="text-[10px]" style={{ fontWeight: 500 }}>
                   Isolated
                 </span>

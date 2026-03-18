@@ -124,7 +124,7 @@ const statusCfg: Record<string, { color: string; label: string }> = {
   sent: { color: "var(--iw-success)", label: "Sent" },
   draft: { color: "var(--muted-foreground)", label: "Draft" },
   scheduled: { color: "var(--iw-blue)", label: "Scheduled" },
-  "ab-testing": { color: "var(--iw-primary)", label: "A/B Testing" },
+  "ab-testing": { color: "var(--iw-purple)", label: "A/B Testing" },
 };
 
 const typeCfg: Record<string, string> = {
@@ -189,7 +189,7 @@ export function EmailStudioView() {
         </div>
         <div className="bg-card border border-border rounded-lg p-3">
           <div className="flex items-center gap-2 mb-1">
-            <MousePointerClick className="w-4 h-4 text-[var(--iw-primary)]" />
+            <MousePointerClick className="w-4 h-4 text-[var(--iw-purple)]" />
             <span className="text-[10px] text-muted-foreground">Avg Click Rate</span>
           </div>
           <div className="text-lg" style={{ fontWeight: 600 }}>

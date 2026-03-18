@@ -1429,10 +1429,10 @@ function ActivityPanel({ onClose }: { onClose: () => void }) {
     edited: "text-blue-500 bg-blue-50 dark:bg-blue-950/30",
     shared: "text-purple-500 bg-purple-50 dark:bg-purple-950/30",
     moved: "text-amber-500 bg-amber-50 dark:bg-amber-950/30",
-    "created folder": "text-[#14B8A6] bg-[#F0FDF4] dark:bg-[#042F2E]/30",
+    "created folder": "text-teal-500 bg-teal-50 dark:bg-teal-950/30",
     deleted: "text-red-500 bg-red-50 dark:bg-red-950/30",
     renamed: "text-indigo-500 bg-indigo-50 dark:bg-indigo-950/30",
-    downloaded: "text-[#3F5185] bg-[#ECEEF4] dark:bg-[#141D35]/30",
+    downloaded: "text-sky-500 bg-sky-50 dark:bg-sky-950/30",
   };
 
   return (

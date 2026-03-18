@@ -21,15 +21,12 @@ import {
 } from "lucide-react";
 import { DomainSidebar, type NavItem } from "../domain-sidebar";
 import { domainConfigs } from "../domain-types";
-import { RevOpsDashboard } from "./dashboard";
 import {
-  PipelineView,
-  ForecastView,
-  QuotaView,
-  AnalyticsView,
-  CohortView,
-  TeamView,
-  MetricsView,
+  RevOpsDashboard,
+  RevenueCommandCenter,
+  LeadLifecycleView,
+  AttributionAnalyticsView,
+  PipelineForecastingView,
 } from "./revops-views";
 import { useSpine } from "../../spine/spine-client";
 
@@ -68,10 +65,9 @@ const navItems: NavItem[] = [
 
 interface RevOpsShellProps {
   onSwitchDomain: () => void;
-  onOpenIntelligence?: () => void;
 }
 
-export function RevOpsShell({ onSwitchDomain, onOpenIntelligence }: RevOpsShellProps) {
+export function RevOpsShell({ onSwitchDomain }: RevOpsShellProps) {
   const [activeView, setActiveView] = useState("dashboard");
   const [collapsed, setCollapsed] = useState(false);
   const spine = useSpine();
@@ -92,19 +88,19 @@ export function RevOpsShell({ onSwitchDomain, onOpenIntelligence }: RevOpsShellP
       case "dashboard":
         return <RevOpsDashboard />;
       case "pipeline":
-        return <PipelineView />;
+        return <RevenueCommandCenter />;
       case "forecast":
-        return <ForecastView />;
+        return <PipelineForecastingView />;
       case "quota":
-        return <QuotaView />;
+        return <LeadLifecycleView />;
       case "analytics":
-        return <AnalyticsView />;
+        return <AttributionAnalyticsView />;
       case "cohorts":
-        return <CohortView />;
+        return <LeadLifecycleView />;
       case "teams":
-        return <TeamView />;
+        return <AttributionAnalyticsView />;
       case "metrics":
-        return <MetricsView />;
+        return <RevOpsDashboard />;
       default:
         return (
           <div className="flex items-center justify-center h-full">
@@ -118,7 +114,7 @@ export function RevOpsShell({ onSwitchDomain, onOpenIntelligence }: RevOpsShellP
   };
 
   return (
-    <div className="h-screen w-screen flex overflow-hidden font-sans dark bg-background text-foreground">
+    <div className="h-screen w-screen flex overflow-hidden font-sans">
       <DomainSidebar
         domain={domain}
         navItems={navItems}
@@ -150,21 +146,6 @@ export function RevOpsShell({ onSwitchDomain, onOpenIntelligence }: RevOpsShellP
         </div>
         <main className="flex-1 overflow-hidden bg-background">{renderView()}</main>
       </div>
-
-      {/* Intelligence Floating Trigger */}
-      {onOpenIntelligence && (
-        <button
-          onClick={onOpenIntelligence}
-          className="fixed bottom-5 right-5 z-30 w-11 h-11 rounded-full shadow-lg flex items-center justify-center transition-all hover:scale-110 active:scale-95 bg-primary text-primary-foreground"
-          style={{
-            background: "linear-gradient(135deg, #06B6D4, #3B82F6)",
-            boxShadow: "0 4px 20px rgba(6, 182, 212, 0.3)",
-          }}
-          title="Open Intelligence Drawer"
-        >
-          <Sparkles className="w-5 h-5 text-white" />
-        </button>
-      )}
     </div>
   );
 }

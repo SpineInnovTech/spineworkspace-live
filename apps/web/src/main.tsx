@@ -1,11 +1,11 @@
-import { createRoot } from "react-dom/client";
-import App from "./App.tsx";
-import { ErrorBoundary } from "./components/error-boundary";
-import "./index.css";
-import "./styles/globals.css";
+// Deploy trigger 2025-03-07
+import React from "react";
+import ReactDOM from "react-dom/client";
+import App from "./App";
+import "./app.css";
 
-createRoot(document.getElementById("root")!).render(
-  <ErrorBoundary>
+ReactDOM.createRoot(document.getElementById("root")!).render(
+  <React.StrictMode>
     <App />
-  </ErrorBoundary>
+  </React.StrictMode>
 );

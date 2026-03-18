@@ -190,7 +190,7 @@ export function CampaignsView() {
         </div>
         <div className="bg-card border border-border rounded-lg p-3">
           <div className="flex items-center gap-2 mb-1">
-            <TrendingUp className="w-4 h-4 text-[var(--iw-primary)]" />
+            <TrendingUp className="w-4 h-4 text-[var(--iw-purple)]" />
             <span className="text-[10px] text-muted-foreground">Avg ROI</span>
           </div>
           <div className="text-lg" style={{ fontWeight: 600 }}>
@@ -252,7 +252,7 @@ export function CampaignsView() {
                 <div className="flex items-center gap-3">
                   <div
                     className="w-9 h-9 rounded-lg flex items-center justify-center"
-                    style={{ backgroundColor: `${sCfg.color}15`, color: sCfg.color }}
+                    style={{ backgroundColor: `${sCfg.color}15` }}
                   >
                     <ChannelIcon className="w-4 h-4" />
                   </div>

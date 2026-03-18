@@ -6,7 +6,7 @@
  *   Initiatives, Technical_Debt_&_Risk_Register, Stakeholder_Outcomes,
  *   Engagement_Log, Success_Plan_Tracker, Task_Manager, Generated_Insights
  *
- * In production, ALL data comes from Unified Intelligence Layer (SSOT) projections with source lineage.
+ * In production, ALL data comes from Spine SSOT projections with source lineage.
  */
 
 // ─── 1. Account Master ──────────────────────────────────────────────────────
@@ -405,7 +405,7 @@ export const accountMasterData: AccountMaster[] = [
     createdDate: "2024-01-15",
     lastModified: "2026-02-10",
     modifiedBy: "Priya Sharma",
-    dataSource: "Salesforce → SSOT",
+    dataSource: "Salesforce → Spine SSOT",
   },
   {
     accountId: "ACC-002",
@@ -445,7 +445,7 @@ export const accountMasterData: AccountMaster[] = [
     createdDate: "2024-06-01",
     lastModified: "2026-02-09",
     modifiedBy: "Arun Kumar",
-    dataSource: "HubSpot → SSOT",
+    dataSource: "HubSpot → Spine SSOT",
   },
   {
     accountId: "ACC-003",
@@ -485,7 +485,7 @@ export const accountMasterData: AccountMaster[] = [
     createdDate: "2024-03-10",
     lastModified: "2026-02-09",
     modifiedBy: "Rajesh Menon",
-    dataSource: "Salesforce → SSOT",
+    dataSource: "Salesforce → Spine SSOT",
   },
   {
     accountId: "ACC-004",
@@ -525,7 +525,7 @@ export const accountMasterData: AccountMaster[] = [
     createdDate: "2023-09-01",
     lastModified: "2026-02-10",
     modifiedBy: "Anjali Patel",
-    dataSource: "HubSpot → SSOT",
+    dataSource: "HubSpot → Spine SSOT",
   },
   {
     accountId: "ACC-005",
@@ -565,7 +565,7 @@ export const accountMasterData: AccountMaster[] = [
     createdDate: "2025-01-15",
     lastModified: "2026-02-10",
     modifiedBy: "Priya Sharma",
-    dataSource: "Salesforce → SSOT",
+    dataSource: "Salesforce → Spine SSOT",
   },
   {
     accountId: "ACC-006",
@@ -605,7 +605,7 @@ export const accountMasterData: AccountMaster[] = [
     createdDate: "2024-02-28",
     lastModified: "2026-02-09",
     modifiedBy: "Rajesh Menon",
-    dataSource: "Pipedrive → SSOT",
+    dataSource: "Pipedrive → Spine SSOT",
   },
   {
     accountId: "ACC-007",
@@ -645,7 +645,7 @@ export const accountMasterData: AccountMaster[] = [
     createdDate: "2025-05-18",
     lastModified: "2026-02-08",
     modifiedBy: "Vikram Rajan",
-    dataSource: "Zoho → SSOT",
+    dataSource: "Zoho → Spine SSOT",
   },
   {
     accountId: "ACC-008",
@@ -685,7 +685,7 @@ export const accountMasterData: AccountMaster[] = [
     createdDate: "2024-05-30",
     lastModified: "2026-02-07",
     modifiedBy: "Anjali Patel",
-    dataSource: "HubSpot → SSOT",
+    dataSource: "HubSpot → Spine SSOT",
   },
 ];
 

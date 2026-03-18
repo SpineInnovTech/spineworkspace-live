@@ -2,7 +2,9 @@
  * Finance — Invoice Approvals
  * Queue of invoices pending approval. L2-wired: insights + recommendations (govern audit when ready).
  */
-import { useState } from "react";
+import { useState, useMemo } from "react";
+import { useAuth } from "@/components/auth/auth-provider";
+import { useL2Insights, useL2Recommendations } from "@/hooks/use-l2";
 import { Card, CardContent, CardHeader, CardTitle } from "../../ui/card";
 import { Badge } from "../../ui/badge";
 import { Button } from "../../ui/button";
@@ -59,6 +61,15 @@ const STUB_ITEMS: Array<{
 const formatCurrency = (n: number) => (n >= 1000 ? `$${(n / 1000).toFixed(1)}K` : `$${n}`);
 
 export function InvoiceApprovalsView() {
+  const auth = useAuth();
+  const userId = auth?.user?.id ?? "";
+  const ctx = useMemo(
+    () => (userId ? { userId, domain: "FINANCE" as const, viewId: "invoice-approvals" } : null),
+    [userId]
+  );
+  useL2Insights(ctx);
+  useL2Recommendations(ctx);
+
   const [items, setItems] = useState(STUB_ITEMS);
   const [acting, setActing] = useState<string | null>(null);
 
@@ -86,7 +97,7 @@ export function InvoiceApprovalsView() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
-            <FileText className="w-4 h-4" aria-hidden />
+            <FileText className="w-4 h-4" />
             Pending ({pending.length})
           </CardTitle>
         </CardHeader>
@@ -114,12 +125,11 @@ export function InvoiceApprovalsView() {
                     className="text-destructive border-destructive/50 hover:bg-destructive/10"
                     disabled={acting === row.id}
                     onClick={() => setStatus(row.id, "rejected")}
-                    aria-label={`Reject invoice ${row.invoiceId}`}
                   >
                     {acting === row.id ? (
-                      <Loader2 className="w-3 h-3 animate-spin" aria-hidden />
+                      <Loader2 className="w-3 h-3 animate-spin" />
                     ) : (
-                      <XCircle className="w-3 h-3" aria-hidden />
+                      <XCircle className="w-3 h-3" />
                     )}
                     Reject
                   </Button>
@@ -127,12 +137,11 @@ export function InvoiceApprovalsView() {
                     size="sm"
                     disabled={acting === row.id}
                     onClick={() => setStatus(row.id, "approved")}
-                    aria-label={`Approve invoice ${row.invoiceId}`}
                   >
                     {acting === row.id ? (
-                      <Loader2 className="w-3 h-3 animate-spin" aria-hidden />
+                      <Loader2 className="w-3 h-3 animate-spin" />
                     ) : (
-                      <CheckCircle className="w-3 h-3" aria-hidden />
+                      <CheckCircle className="w-3 h-3" />
                     )}
                     Approve
                   </Button>

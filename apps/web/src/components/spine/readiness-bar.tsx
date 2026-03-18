@@ -15,7 +15,7 @@ import { useState } from "react";
 
 const stateConfig: Record<ReadinessState, { color: string; label: string; bg: string }> = {
   off: { color: "var(--muted-foreground)", label: "No Data", bg: "bg-secondary" },
-  adding: { color: "var(--iw-warning)", label: "Syncing", bg: "bg-[var(--iw-warning)]/10" },
+  adding: { color: "var(--iw-warning)", label: "Adding", bg: "bg-[var(--iw-warning)]/10" },
   seeded: { color: "var(--iw-blue)", label: "Seeded", bg: "bg-[var(--iw-blue)]/10" },
   live: { color: "var(--iw-success)", label: "Live", bg: "bg-[var(--iw-success)]/10" },
 };
@@ -24,10 +24,16 @@ export function ReadinessBar({ department }: { department: string }) {
   const { readiness } = useSpine();
   const [expanded, setExpanded] = useState(false);
 
-  const deptReadiness = readiness?.[department === "ops" ? "bizops" : department];
-  if (!deptReadiness) return null;
+  // Map department name to readiness key with defensive fallback
+  const deptKey = department === "ops" ? "bizops" : department;
+  const deptReadiness = readiness?.[deptKey];
 
-  const config = stateConfig[deptReadiness.overallState];
+  // Don't render if no readiness data yet
+  if (!deptReadiness || !deptReadiness.buckets || deptReadiness.buckets.length === 0) {
+    return null;
+  }
+
+  const config = stateConfig[deptReadiness.overallState] || stateConfig.off;
 
   return (
     <div className="bg-card border border-border rounded-lg overflow-hidden">
@@ -36,7 +42,7 @@ export function ReadinessBar({ department }: { department: string }) {
         className="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-secondary/50 transition-colors"
       >
         <Database className="w-3.5 h-3.5 text-muted-foreground" />
-        <span className="text-xs font-semibold text-foreground">Spine Sync</span>
+        <span className="text-xs font-semibold text-foreground">SSOT</span>
         <span
           className="text-[10px] px-2 py-0.5 rounded-full font-semibold"
           style={{ backgroundColor: `${config.color}15`, color: config.color }}

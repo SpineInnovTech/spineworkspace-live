@@ -36,7 +36,7 @@ import {
   Pie,
   Cell,
 } from "recharts";
-import { useSpineProjection } from "../../spine/spine-client";
+import { useHydrateProjection } from "../../hydration/use-hydrate-projection";
 import { ReadinessBar } from "../../spine/readiness-bar";
 import {
   accountMasterData,
@@ -51,11 +51,22 @@ import {
   getDaysUntilDue,
   formatCurrency,
   type AccountMaster,
+  type EngagementLog,
+  type GeneratedInsight,
+  type TaskItem,
   type TechnicalRisk,
 } from "./csm-intelligence-data";
 
 export function AccountSuccessDashboard() {
-  const { loading } = useSpineProjection<any>("ops");
+  type CSProjection = {
+    accounts: AccountMaster[];
+    tasks: TaskItem[];
+    engagements: EngagementLog[];
+    risks: TechnicalRisk[];
+    insights: GeneratedInsight[];
+  };
+
+  const { data: projection, loading, error } = useHydrateProjection<CSProjection>("cs");
 
   if (loading) {
     return (
@@ -65,11 +76,12 @@ export function AccountSuccessDashboard() {
     );
   }
 
-  const accounts = accountMasterData;
-  const tasks = taskManagerData;
-  const engagements = engagementLogData;
-  const risks = riskRegisterData;
-  const insights = generatedInsightsData;
+  // Live data from API → fallback to static mock data
+  const accounts = projection?.accounts ?? accountMasterData;
+  const tasks = projection?.tasks ?? taskManagerData;
+  const engagements = projection?.engagements ?? engagementLogData;
+  const risks = projection?.risks ?? riskRegisterData;
+  const insights = projection?.insights ?? generatedInsightsData;
 
   const healthy = accounts.filter((a) => a.healthScore >= 80);
   const atRisk = accounts.filter((a) => a.healthScore >= 60 && a.healthScore < 80);
@@ -132,7 +144,7 @@ export function AccountSuccessDashboard() {
 
   return (
     <div className="p-6 space-y-6 overflow-y-auto h-full">
-      <ReadinessBar department="ops" />
+      <ReadinessBar department="cs" />
 
       {/* Today Summary */}
       <div className="bg-card border border-border rounded-xl p-5">
@@ -309,11 +321,10 @@ export function AccountSuccessDashboard() {
                   innerRadius={40}
                   outerRadius={60}
                   dataKey="value"
-                  nameKey="name"
                   paddingAngle={4}
                 >
                   {pieData.map((entry, i) => (
-                    <Cell key={`pie-cell-${i}`} fill={entry.color} />
+                    <Cell key={i} fill={entry.color} />
                   ))}
                 </Pie>
                 <Tooltip

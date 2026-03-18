@@ -24,6 +24,5 @@
       "@/*": ["./src/*"]
     }
   },
-  "include": ["src", "src/types", "vite-env.d.ts"],
-  "exclude": ["src/__tests__"]
+  "include": ["src", "src/types", "vite-env.d.ts"]
 }

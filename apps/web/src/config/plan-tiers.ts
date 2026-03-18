@@ -29,7 +29,12 @@ export const PLAN_TIERS: PlanTier[] = [
     aiTokens: 1000,
     tagline: "Just for you",
     highlighted: false,
-    limits: { users: 1, integrations: 1, aiSessions: 3, storageGb: 0.5 },
+    limits: {
+      users: 1,
+      integrations: 1,
+      aiSessions: 3,
+      storageGb: 0.5,
+    },
     features: {
       workspace: true,
       brainstorm: true,
@@ -53,7 +58,12 @@ export const PLAN_TIERS: PlanTier[] = [
     aiTokens: 5000,
     tagline: "Get started",
     highlighted: false,
-    limits: { users: 1, integrations: 1, aiSessions: 5, storageGb: 1 },
+    limits: {
+      users: 1,
+      integrations: 1,
+      aiSessions: 5,
+      storageGb: 1,
+    },
     features: {
       workspace: true,
       brainstorm: true,
@@ -77,7 +87,12 @@ export const PLAN_TIERS: PlanTier[] = [
     aiTokens: 50000,
     tagline: "For growing teams",
     highlighted: true,
-    limits: { users: 5, integrations: 3, aiSessions: 50, storageGb: 10 },
+    limits: {
+      users: 5,
+      integrations: 3,
+      aiSessions: 50,
+      storageGb: 10,
+    },
     features: {
       workspace: true,
       brainstorm: true,
@@ -101,7 +116,12 @@ export const PLAN_TIERS: PlanTier[] = [
     aiTokens: 200000,
     tagline: "Scale your operations",
     highlighted: false,
-    limits: { users: 20, integrations: 10, aiSessions: 200, storageGb: 100 },
+    limits: {
+      users: 20,
+      integrations: 10,
+      aiSessions: 200,
+      storageGb: 100,
+    },
     features: {
       workspace: true,
       brainstorm: true,
@@ -122,7 +142,12 @@ export const PLAN_TIERS: PlanTier[] = [
     priceAnnual: null,
     tagline: "Custom solutions",
     highlighted: false,
-    limits: { users: null, integrations: null, aiSessions: null, storageGb: null },
+    limits: {
+      users: null,
+      integrations: null,
+      aiSessions: null,
+      storageGb: null,
+    },
     features: {
       workspace: true,
       brainstorm: true,
@@ -146,14 +171,26 @@ export interface FeatureCategory {
 }
 
 export const FEATURE_CATEGORIES: FeatureCategory[] = [
-  { label: "Core", key: "core", features: ["workspace", "brainstorm"] },
-  { label: "Integrations", key: "integrations", features: ["connectors", "integrations"] },
+  {
+    label: "Core",
+    key: "core",
+    features: ["workspace", "brainstorm"],
+  },
+  {
+    label: "Integrations",
+    key: "integrations",
+    features: ["connectors", "integrations"],
+  },
   {
     label: "Intelligence",
     key: "intelligence",
     features: ["knowledge", "accelerators", "goals", "workflows"],
   },
-  { label: "Admin", key: "admin", features: ["admin", "roles", "audit-logs"] },
+  {
+    label: "Admin",
+    key: "admin",
+    features: ["admin", "roles", "audit-logs"],
+  },
 ];
 
 export const FEATURE_DESCRIPTIONS: Record<string, string> = {

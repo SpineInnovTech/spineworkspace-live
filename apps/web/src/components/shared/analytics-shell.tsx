@@ -330,10 +330,9 @@ export function AnalyticsShell({ module }: AnalyticsShellProps) {
                   outerRadius={70}
                   paddingAngle={3}
                   dataKey="value"
-                  nameKey="name"
                 >
-                  {data.sources.map((entry, i) => (
-                    <Cell key={`source-cell-${i}`} fill={entry.color} />
+                  {data.sources.map((entry) => (
+                    <Cell key={entry.name} fill={entry.color} />
                   ))}
                 </Pie>
                 <Tooltip

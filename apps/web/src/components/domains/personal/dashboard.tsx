@@ -11,31 +11,66 @@ import {
   Flame,
   Star,
   Coffee,
+  Loader2,
 } from "lucide-react";
 import { useSpine } from "../../spine/spine-client";
+import { useHydrateProjection } from "../../hydration/use-hydrate-projection";
+
+// ── Static fallbacks (used when API unavailable) ──────────────────────────────
+type PersonalTask = {
+  id: number;
+  title: string;
+  priority: "high" | "medium" | "low";
+  done: boolean;
+};
+
+type PersonalScheduleItem = {
+  time: string;
+  title: string;
+  type: "meeting" | "work" | "focus";
+};
+
+type PersonalProjection = {
+  tasks: PersonalTask[];
+  schedule: PersonalScheduleItem[];
+  streak: number;
+};
+
+const FALLBACK_TASKS: PersonalTask[] = [
+  { id: 1, title: "Review Q1 OKR alignment doc", priority: "high", done: false },
+  { id: 2, title: "Prepare customer health report", priority: "high", done: false },
+  { id: 3, title: "Update pipeline forecasting model", priority: "medium", done: false },
+  { id: 4, title: "Send follow-up to CloudBridge APAC", priority: "medium", done: true },
+  { id: 5, title: "Team sync preparation", priority: "low", done: true },
+];
+
+const FALLBACK_SCHEDULE: PersonalScheduleItem[] = [
+  { time: "09:00", title: "Team Standup", type: "meeting" },
+  { time: "10:00", title: "CloudBridge QBR Prep", type: "work" },
+  { time: "11:30", title: "Product Demo — HealthTech", type: "meeting" },
+  { time: "14:00", title: "Pipeline Review", type: "meeting" },
+  { time: "15:30", title: "Deep Work — Forecasting", type: "focus" },
+];
 
 export function PersonalDashboard() {
   const spine = useSpine();
+  const { data: projection, loading } = useHydrateProjection<PersonalProjection>("personal");
   const hour = new Date().getHours();
   const greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
 
-  const todayTasks = [
-    { id: 1, title: "Review Q1 OKR alignment doc", priority: "high", done: false },
-    { id: 2, title: "Prepare customer health report", priority: "high", done: false },
-    { id: 3, title: "Update pipeline forecasting model", priority: "medium", done: false },
-    { id: 4, title: "Send follow-up to CloudBridge APAC", priority: "medium", done: true },
-    { id: 5, title: "Team sync preparation", priority: "low", done: true },
-  ];
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-full">
+        <Loader2 className="w-8 h-8 animate-spin text-[var(--iw-purple)]" />
+      </div>
+    );
+  }
 
-  const schedule = [
-    { time: "09:00", title: "Team Standup", type: "meeting" },
-    { time: "10:00", title: "CloudBridge QBR Prep", type: "work" },
-    { time: "11:30", title: "Product Demo — HealthTech", type: "meeting" },
-    { time: "14:00", title: "Pipeline Review", type: "meeting" },
-    { time: "15:30", title: "Deep Work — Forecasting", type: "focus" },
-  ];
+  // Live data from API → fallback to static mock data
+  const todayTasks: PersonalTask[] = projection?.tasks ?? FALLBACK_TASKS;
+  const schedule: PersonalScheduleItem[] = projection?.schedule ?? FALLBACK_SCHEDULE;
 
-  const streak = 12; // days streak
+  const streak = projection?.streak ?? 12;
   const completedToday = todayTasks.filter((t) => t.done).length;
   const totalToday = todayTasks.length;
 
@@ -80,7 +115,7 @@ export function PersonalDashboard() {
           icon={<Target className="w-4 h-4" />}
           label="Goals Progress"
           value="68%"
-          color="var(--iw-primary)"
+          color="var(--iw-purple)"
         />
         <QuickStat
           icon={<Activity className="w-4 h-4" />}
@@ -136,7 +171,7 @@ export function PersonalDashboard() {
             {schedule.map((ev, i) => {
               const typeColors: Record<string, string> = {
                 meeting: "var(--iw-blue)",
-                work: "var(--iw-primary)",
+                work: "var(--iw-purple)",
                 focus: "var(--iw-success)",
               };
               return (

@@ -23,11 +23,11 @@ import {
   ResponsiveContainer,
   Cell,
 } from "recharts";
-import { useSpineProjection } from "../../spine/spine-client";
+import { useHydrateProjection } from "../../hydration/use-hydrate-projection";
 import { ReadinessBar } from "../../spine/readiness-bar";
 
 export function RevOpsDashboard() {
-  const { data: projection, loading } = useSpineProjection<any>("sales");
+  const { data: projection, loading } = useHydrateProjection<any>("sales");
 
   if (loading) {
     return (
@@ -89,7 +89,7 @@ export function RevOpsDashboard() {
           change={`$${Math.round((summary.closedWonQ1 || 0) / 1000)}K closed`}
           positive={quotaAttainment >= 50}
           icon={<Target className="w-4 h-4" />}
-          color="var(--iw-primary)"
+          color="var(--iw-purple)"
         />
         <KPI
           title="Win Rate"

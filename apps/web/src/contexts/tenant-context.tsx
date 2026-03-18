@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect, ReactNode } from "react";
+import { createContext, useContext, useState, useEffect, useCallback, ReactNode } from "react";
 import { apiFetch } from "@/lib/api-client";
 
 export type TenantPlan = "personal" | "free" | "starter" | "growth" | "enterprise";
@@ -11,9 +11,9 @@ interface TenantContextType {
   featureFlags?: Record<string, boolean>;
   limits?: Record<string, number | string | undefined>;
   usage?: Record<string, number>;
-  setTenantId?: (id: string) => void;
-  setTenantName?: (name: string) => void;
-  setPlan?: (plan: TenantPlan) => void;
+  setTenantId: (id: string) => void;
+  setTenantName: (name: string) => void;
+  setPlan: (plan: TenantPlan) => void;
 }
 
 const TenantContext = createContext<TenantContextType>({
@@ -37,6 +37,7 @@ export function TenantProvider({ children }: { children: ReactNode }) {
   const [limits, setLimits] = useState<Record<string, number | string | undefined>>({});
   const [usage, setUsage] = useState<Record<string, number>>({});
 
+  // Fetch billing subscription when tenantId is set → sync plan/limits/usage
   useEffect(() => {
     if (!tenantId) return;
     let cancelled = false;
@@ -65,6 +66,7 @@ export function TenantProvider({ children }: { children: ReactNode }) {
           setPlan(tierMap[planSlug] || "free");
         }
 
+        // Also fetch entitlements for limits & usage
         const ent = await apiFetch<any>(
           `/api/v1/billing/entitlements/${tenantId}`,
           {},
@@ -84,8 +86,8 @@ export function TenantProvider({ children }: { children: ReactNode }) {
           for (const f of ent.entitlements.features) flags[f] = true;
           setFeatureFlags(flags);
         }
-      } catch {
-        // Non-blocking fallback to defaults.
+      } catch (err) {
+        console.warn("[TenantProvider] billing fetch failed, using defaults");
       }
     }
 

@@ -1,9 +1,17 @@
 /**
  * useBilling — React hook for billing data (subscription, usage, plans).
+ *
+ * Wires to:
+ *   GET /api/v1/billing/subscription   → current plan
+ *   GET /api/v1/billing/plans          → available SKUs
+ *   GET /api/v1/billing/usage/:tid     → usage metrics
+ *   GET /api/v1/billing/entitlements/:tid → limits + remaining quota
+ *
+ * Provides single hook surface for any component that needs billing state.
  */
 import { useState, useEffect, useCallback } from "react";
 import { useTenant } from "@/contexts/tenant-context";
-import { getBillingClient } from "@/lib/billing-client";
+import { billing as billingApi } from "@/lib/api-client";
 
 export interface BillingState {
   plan: string | null;
@@ -34,18 +42,18 @@ export function useBilling() {
   });
 
   const fetchAll = useCallback(async () => {
-    const client = getBillingClient();
-    const token =
-      typeof window !== "undefined" ? window.localStorage.getItem("access_token") || "" : "";
-    if (tenantId) client.setAuth(token, tenantId);
+    if (!tenantId) {
+      setState((s) => ({ ...s, isLoading: false }));
+      return;
+    }
 
     setState((s) => ({ ...s, isLoading: true, error: null }));
 
     try {
       const [sub, ent, plans] = await Promise.all([
-        tenantId ? client.getSubscription().catch(() => null) : Promise.resolve(null),
-        tenantId ? client.getEntitlements().catch(() => null) : Promise.resolve(null),
-        client.getPlans().catch(() => []),
+        billingApi.subscription().catch(() => null),
+        billingApi.entitlements(tenantId).catch(() => null),
+        billingApi.plans().catch(() => null),
       ]);
 
       const subscription = (sub as any)?.subscription || sub;
@@ -68,6 +76,7 @@ export function useBilling() {
         error: null,
       });
     } catch (err: any) {
+      console.warn("[useBilling] failed:", err?.message);
       setState((s) => ({
         ...s,
         isLoading: false,
@@ -83,10 +92,9 @@ export function useBilling() {
   const refetch = useCallback(() => fetchAll(), [fetchAll]);
 
   const checkout = useCallback(async (skuId: string, gateway: "stripe" | "razorpay" = "stripe") => {
-    const client = getBillingClient();
-    const result = await client.createCheckout({ sku_id: skuId, gateway });
+    const result = await billingApi.checkout(skuId, gateway);
     const url = (result as any)?.checkout_url || (result as any)?.url;
-    if (url && typeof window !== "undefined") window.location.href = url;
+    if (url) window.location.href = url;
     return result;
   }, []);
 

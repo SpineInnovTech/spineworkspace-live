@@ -1,11 +1,12 @@
 "use client";
 
+import * as React from "react";
 import { Crown, Lock, ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { planLabel } from "@/lib/entitlements";
-import type { EntitlementTier } from "@/lib/entitlements";
+import type { EntitlementTier } from "@/config/os-shell-registry";
 
 export interface UpgradePromptProps {
   featureName: string;
@@ -59,7 +60,7 @@ export function UpgradePrompt({
     return (
       <div
         className={cn(
-          "relative flex items-center justify-between gap-4 bg-linear-to-r from-primary/10 via-primary/5 to-transparent px-6 py-4",
+          "relative flex items-center justify-between gap-4 bg-gradient-to-r from-primary/10 via-primary/5 to-transparent px-6 py-4",
           className
         )}
       >
@@ -93,6 +94,7 @@ export function UpgradePrompt({
     );
   }
 
+  // variant === "full"
   return (
     <div className={cn("flex items-center justify-center min-h-[400px] p-4", className)}>
       <Card className="w-full max-w-md">

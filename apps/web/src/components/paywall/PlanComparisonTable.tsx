@@ -8,8 +8,13 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
-import { PLAN_TIERS, FEATURE_CATEGORIES, FEATURE_DESCRIPTIONS } from "@/config/plan-tiers";
-import type { EntitlementTier } from "@/lib/entitlements";
+import {
+  PLAN_TIERS,
+  FEATURE_CATEGORIES,
+  FEATURE_DESCRIPTIONS,
+  type PlanTier,
+} from "@/config/plan-tiers";
+import type { EntitlementTier } from "@/config/os-shell-registry";
 
 export interface PlanComparisonTableProps {
   currentPlan: EntitlementTier;
@@ -19,7 +24,7 @@ export interface PlanComparisonTableProps {
   className?: string;
 }
 
-function formatPrice(price: number | null): string {
+function formatPrice(price: number | null, cycle: "monthly" | "annual"): string {
   if (price === null) return "Custom";
   if (price === 0) return "Free";
   return `$${price}`;
@@ -31,8 +36,13 @@ function formatLimit(value: number | null): string {
 }
 
 function FeatureValue({ value }: { value: boolean | string }) {
-  if (value === true) return <Check className="h-5 w-5 text-green-500" />;
-  if (value === false) return <Minus className="h-5 w-5 text-slate-300" />;
+  if (value === true) {
+    return <Check className="h-5 w-5 text-green-500" />;
+  }
+  if (value === false) {
+    return <Minus className="h-5 w-5 text-slate-300" />;
+  }
+  // String value like "basic", "governed"
   return <span className="text-sm text-slate-600 capitalize">{value}</span>;
 }
 
@@ -43,10 +53,11 @@ export function PlanComparisonTable({
   onSelectPlan,
   className,
 }: PlanComparisonTableProps) {
-  const annualSavings = Math.round(((39 - 29) / 39) * 100);
+  const annualSavings = Math.round(((39 - 29) / 39) * 100); // ~26% savings
 
   return (
     <div className={cn("space-y-8", className)}>
+      {/* Billing Cycle Toggle */}
       <div className="flex items-center justify-center gap-4">
         <Label
           htmlFor="billing-cycle"
@@ -76,6 +87,7 @@ export function PlanComparisonTable({
         </Label>
       </div>
 
+      {/* Plan Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         {PLAN_TIERS.map((tier) => {
           const isCurrent = tier.id === currentPlan;
@@ -103,13 +115,16 @@ export function PlanComparisonTable({
                 <CardTitle className="text-lg">{tier.name}</CardTitle>
                 <CardDescription className="text-xs">{tier.tagline}</CardDescription>
                 <div className="mt-4">
-                  <span className="text-3xl font-bold">{formatPrice(price ?? 0)}</span>
+                  <span className="text-3xl font-bold">
+                    {formatPrice(price ?? 0, billingCycle)}
+                  </span>
                   {(price ?? 0) !== 0 && (
                     <span className="text-muted-foreground text-sm">/user/mo</span>
                   )}
                 </div>
               </CardHeader>
               <CardContent className="flex-1 flex flex-col">
+                {/* Key Limits */}
                 <div className="space-y-2 mb-4 text-sm">
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Users</span>
@@ -137,6 +152,7 @@ export function PlanComparisonTable({
                   </div>
                 </div>
 
+                {/* CTA */}
                 <div className="mt-auto pt-4">
                   {isCurrent ? (
                     <Button variant="outline" className="w-full" disabled>
@@ -169,6 +185,7 @@ export function PlanComparisonTable({
         })}
       </div>
 
+      {/* Feature Comparison Grid */}
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
@@ -190,6 +207,7 @@ export function PlanComparisonTable({
           <tbody>
             {FEATURE_CATEGORIES.map((category) => (
               <React.Fragment key={category.key}>
+                {/* Category Header */}
                 <tr className="bg-muted/30">
                   <td
                     colSpan={5}
@@ -198,6 +216,7 @@ export function PlanComparisonTable({
                     {category.label}
                   </td>
                 </tr>
+                {/* Feature Rows */}
                 {category.features.map((featureKey) => (
                   <tr key={featureKey} className="border-b border-muted/50">
                     <td className="py-2 px-4 text-muted-foreground">

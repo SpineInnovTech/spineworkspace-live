@@ -20,7 +20,7 @@ import type {
   ListSubscriptionsResponse,
   Entitlements,
   BillingErrorResponse,
-} from "@integratewise/types";
+} from "@integratewise/types/billing";
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || "https://api.integratewise.ai";
 

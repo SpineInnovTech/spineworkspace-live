@@ -5,10 +5,9 @@ import { test, expect } from "@playwright/test";
 
 const MARKETING_ROUTES = [
   { path: "/", name: "Landing" },
-  { path: "/platform", name: "Platform" },
-  { path: "/pricing", name: "Pricing" },
   { path: "/features", name: "Features" },
   { path: "/contact", name: "Contact" },
+  { path: "/signup", name: "Signup" },
   { path: "/about", name: "About" },
   { path: "/resources", name: "Resources" },
   { path: "/security", name: "Security" },
@@ -22,17 +21,16 @@ test.describe("Marketing pages (no redirects)", () => {
     test(`${name} (${path}) loads without redirect`, async ({ page }) => {
       const response = await page.goto(path, { waitUntil: "domcontentloaded" });
       expect(response?.status()).toBe(200);
-      // Match path at end of URL (baseURL + path)
-      await expect(page).toHaveURL(new RegExp(escapeRegex(path) + "(?:\\?|$|\\/)"));
+      await expect(page).toHaveURL(new RegExp(`^${escapeRegex(path)}(?:\\?|$|/)`));
     });
   }
 });
 
-test.describe("Signup redirects to /app", () => {
-  test.skip("/signup redirects to /app", async ({ page }) => {
-    // Route has Navigate to /app?signup=1; redirect may not complete in test env
-    await page.goto("/signup", { waitUntil: "load" });
-    await expect(page).toHaveURL(/\/app/, { timeout: 15000 });
+test.describe("Pricing redirects to /app", () => {
+  test("/pricing redirects to /app", async ({ page }) => {
+    await page.goto("/pricing", { waitUntil: "domcontentloaded" });
+    // Wait for client-side redirect (React Router Navigate)
+    await expect(page).toHaveURL(/\/app/, { timeout: 5000 });
   });
 });
 
