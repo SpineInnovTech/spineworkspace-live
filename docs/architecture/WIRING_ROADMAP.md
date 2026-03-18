@@ -12,7 +12,7 @@
 | **0** | **Workspace robust (prerequisite)**        | Make L1 workspace robust first: two-view model (Personal + Work), nav from tenant config, content routing, shell/layout, BFF/tenant-config wiring. No domain hardening until this is done. See [CONSOLIDATED_HARDENING_PLAN.md](CONSOLIDATED_HARDENING_PLAN.md) Phase 0.                                                                                                    |
 | **1** | Phase 1 — Harden workspace (5 deps → more) | **After Phase 0:** Complete Sales, CS, RevOps, Marketing, Finance (5 Partial) end-to-end with real data; nav checklist; one Flow A path verified per department. Then expand to remaining 7 departments (Support, Engineering, Product, Legal, HR, Supply Chain, Service Ops). Align with first-hardening milestones: [FIRST_HARDENING_SCOPE.md](FIRST_HARDENING_SCOPE.md). |
 | **2** | Flow B — Knowledge queue                   | Wire context ingestion to Knowledge queue; ensure queue binding and consumer; tenant-scoped.                                                                                                                                                                                                                                                                                |
-| **3** | Initial Sync post-onboarding               | After `workspace.initialize(connectedApps)`, trigger initial (creamy) sync for each connected tool.                                                                                                                                                                                                                                                                         |
+| **3** | Initial Sync post-onboarding               | After `workspace.initialize(connectedApps)`, trigger the real connector lifecycle for each connected tool: creamy now, delayed full later, delta thereafter.                                                                                                                                                                                                                |
 | **4** | Expand to 12 departments                   | Same rigour as Phase 1 for remaining 7 departments; update DESIGN_SOURCES_INTEGRATION.                                                                                                                                                                                                                                                                                      |
 | **5** | Full wiring verification                   | Run HARDENING_AND_WIRING checklist; all steps ✅ WIRED/Hardened.                                                                                                                                                                                                                                                                                                            |
 
@@ -23,7 +23,7 @@
 ## Connector wiring (done in this pass)
 
 - **Instances:** Catalog / list / OAuth → **Tenants**; Sync → **CONNECTOR** (Loader). Documented in HARDENING_AND_WIRING §2a.
-- **Path:** Discovery → Connect (OAuth) → Initial sync (POST sync with `x-tenant-id`, phase creamy) → Loader → PIPELINE_QUEUE → Normalizer → Spine.
+- **Path:** Discovery → Connect (OAuth/API key) → Creamy sync now → Loader → PIPELINE_QUEUE → Normalizer → Spine → delayed full background load → delta sync.
 - **Frontend:** `connector.catalog()`, `connector.triggerInitialSync(provider)`; tenant from `x-tenant-id` header.
 
 ---
@@ -52,11 +52,13 @@
 - **Touchpoints:** Gateway `/api/v1/knowledge/*` → KNOWLEDGE; Knowledge wrangler queue binding (`integratewise-knowledge-ingest` or equivalent); Normalizer sectorize for Flow B writes to Knowledge.
 - **Done when:** Document/context ingest from UI or connector reliably lands in Knowledge queue, is processed with tenant scoping, and appears in Entity 360 / Knowledge UI.
 
-### 3. Implement the Initial Sync trigger post-onboarding ✅
+### 3. Implement the Initial Sync trigger post-onboarding
 
-- **Goal:** When onboarding completes with selected tools (`connectedApps`), trigger **initial (creamy) sync** for each connected tool so Spine is hydrated before the user enters the workspace.
-- **Implemented:** In `apps/web/src/App.tsx`, after `workspace.initialize()` and `workspace.initializeSpine()`, a loop over `finalData.connectedApps` calls `connector.triggerInitialSync(provider)` for each (with `.catch()` per provider so one failure does not block). Sync runs only when API is configured (`getApiBaseUrl()`). OAuth callback still triggers sync for the single provider just connected; post-onboarding triggers sync for all tools the user selected (backend will 404 for any not yet connected).
-- **Done when:** Completing onboarding with 1+ tools selected results in initial sync(s) running for those tools and data visible in workspace within a short delay.
+- **Goal:** When onboarding completes with selected tools (`connectedApps`), trigger the real connector lifecycle for each connected tool so Spine is hydrated before the user enters the workspace.
+- **Contract:**  
+  `real connection succeeds -> creamy sync now -> delayed full load in background -> delta sync thereafter`
+- **Implementation direction:** Post-onboarding should only trigger the **creamy** phase immediately. The broader **full** load must be scheduled later in background, and **delta** becomes the steady-state sync model after that.
+- **Done when:** Completing onboarding with 1+ connected tools results in creamy hydration for those tools, first useful data appears quickly in the workspace, full load is deferred, and later delta sync is active.
 
 ### 4. Expand from 5 departments to 12 with the same rigour applied to Sales/CS
 
@@ -79,7 +81,7 @@
 | —   | Connector wiring (instances + path)                | ✅ Documented (HARDENING_AND_WIRING §2a)                                                                                                                |
 | 1   | Harden UI — Phase 1 (5 departments) with real data | ⏳ Next                                                                                                                                                 |
 | 2   | Fix Flow B — Knowledge queue for context ingestion | ⏳ Pending                                                                                                                                              |
-| 3   | Initial Sync trigger post-onboarding               | ✅ Done — `App.tsx`: after `workspace.initialize` + `initializeSpine`, loop `connectedApps` and call `connector.triggerInitialSync(provider)` per tool. |
+| 3   | Initial Sync trigger post-onboarding               | ⏳ In progress — target contract is real connection → creamy now → delayed full later → delta thereafter.                                                |
 | 4   | Expand 5 → 12 departments with same rigour         | ⏳ Pending                                                                                                                                              |
 | 5   | Full wiring verification                           | ⏳ After 1–4                                                                                                                                            |
 

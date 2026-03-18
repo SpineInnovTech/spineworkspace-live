@@ -1,15 +1,28 @@
 import type { ConnectorCatalogEntry } from "./catalog-types";
 import { QuickBooksConnector } from "./accounting/quickbooks";
 import { StripeConnector } from "./accounting/stripe";
+import { XeroConnector } from "./accounting/xero";
+import { FreshbooksConnector } from "./accounting/freshbooks";
 import { SalesforceConnector } from "./crm/salesforce";
 import { HubSpotConnector } from "./crm/hubspot";
+import { ZohoCRMConnector } from "./crm/zoho-crm";
 import { ZendeskConnector } from "./support/zendesk";
+import { HelpScoutConnector } from "./support/helpscout";
+import { FrontConnector } from "./support/front";
+import { FreshdeskConnector } from "./support/freshdesk";
+import { KustomerConnector } from "./support/kustomer";
+import { WhatsAppBusinessConnector } from "./support/whatsapp-business";
 import { IntercomConnector } from "./communication/intercom";
 import { ShopifyConnector } from "./ecommerce/shopify";
 import { SlackConnector } from "./communication/slack";
 import { GmailConnector } from "./communication/gmail";
 import { DiscordConnector } from "./communication/discord";
 import { MailchimpConnector } from "./marketing/mailchimp";
+import { HubSpotMarketingConnector } from "./marketing/hubspot-marketing";
+import { SendGridConnector } from "./marketing/sendgrid";
+import { BrazeConnector } from "./marketing/braze";
+import { MarketoConnector } from "./marketing/marketo";
+import { CustomerIOConnector } from "./marketing/customer-io";
 import { GoogleAnalyticsConnector } from "./analytics/google-analytics";
 import { MixpanelConnector } from "./analytics/mixpanel";
 import { TableauConnector } from "./analytics/tableau";
@@ -18,40 +31,27 @@ import { LinearConnector } from "./project-management/linear";
 import { GitHubConnector } from "./project-management/github";
 import { NotionConnector } from "./productivity/notion";
 import { GoogleDriveConnector } from "./productivity/google-drive";
+import { OneDriveConnector } from "./productivity/onedrive";
 import { OpenAIConnector } from "./ai/openai";
+import { CohereConnector } from "./ai/cohere";
+import { MetabaseConnector } from "./analytics/metabase";
+import { PaddleConnector } from "./billing/paddle";
+import { WooCommerceConnector } from "./ecommerce/woocommerce";
+import { BigCommerceConnector } from "./ecommerce/bigcommerce";
+import { MicrosoftTeamsConnector } from "./communication/microsoft-teams";
+import { ZoomConnector } from "./communication/zoom";
+import { TwilioConnector } from "./communication/twilio";
+import { AirtableConnector } from "./productivity/airtable";
+import { DropboxConnector } from "./productivity/dropbox";
+import { AmplitudeConnector } from "./analytics/amplitude";
+import { HeapConnector } from "./analytics/heap";
+import { GitLabConnector } from "./project-management/gitlab";
+import { BitbucketConnector } from "./project-management/bitbucket";
 import {
   PipedriveConnector,
-  ZohoCRMConnector,
-  XeroConnector,
-  FreshbooksConnector,
-  HelpScoutConnector,
-  TwilioConnector,
-  ZoomConnector,
-  MicrosoftTeamsConnector,
-  AirtableConnector,
-  DropboxConnector,
-  OneDriveConnector,
-  WooCommerceConnector,
-  BigCommerceConnector,
-  GitLabConnector,
-  SendGridConnector,
   FreshsalesConnector,
   CloseConnector,
-  FrontConnector,
-  FreshdeskConnector,
-  KustomerConnector,
-  HubSpotMarketingConnector,
-  BrazeConnector,
-  MarketoConnector,
-  CustomerIOConnector,
   ChargebeeConnector,
-  PaddleConnector,
-  AmplitudeConnector,
-  HeapConnector,
-  MetabaseConnector,
-  BitbucketConnector,
-  WhatsAppBusinessConnector,
-  CohereConnector,
 } from "./placeholders";
 
 /** Canonical 50 connectors — plan-aligned. Departments/industries for filtering. */

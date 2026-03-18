@@ -26,6 +26,11 @@ export interface Env {
   GOOGLE_CLIENT_SECRET?: string;
   OUTLOOK_CLIENT_ID?: string;
   OUTLOOK_CLIENT_SECRET?: string;
+  /** CS/Support/Service Ops connectors */
+  ZOHO_CLIENT_ID?: string;
+  ZOHO_CLIENT_SECRET?: string;
+  HELPSCOUT_CLIENT_ID?: string;
+  HELPSCOUT_CLIENT_SECRET?: string;
 }
 
 type ConnectorRow = {
@@ -330,6 +335,68 @@ async function buildAdapterConfig(
         baseUrl: jiraBaseUrl,
         email,
         apiToken: accessToken,
+      };
+    }
+    case "zoho-crm": {
+      const apiDomain = pickFirstString(
+        metadata["api_domain"],
+        metadata["apiDomain"],
+        oauthContext["api_domain"],
+        oauthContext["apiDomain"],
+        "https://www.zohoapis.com"
+      );
+      return {
+        ...commonConfig,
+        apiDomain,
+        clientId: env.ZOHO_CLIENT_ID,
+        clientSecret: env.ZOHO_CLIENT_SECRET,
+      };
+    }
+    case "helpscout": {
+      const clientId = env.HELPSCOUT_CLIENT_ID;
+      const clientSecret = env.HELPSCOUT_CLIENT_SECRET;
+      return {
+        ...commonConfig,
+        clientId,
+        clientSecret,
+      };
+    }
+    case "front": {
+      return commonConfig;
+    }
+    case "freshdesk": {
+      const domain = pickFirstString(
+        metadata["domain"],
+        oauthContext["domain"],
+        metadata["freshdesk_domain"]
+      );
+      if (!domain) {
+        throw new Error("Missing Freshdesk domain in connector metadata");
+      }
+      return {
+        ...commonConfig,
+        domain,
+        apiKey: accessToken,
+      };
+    }
+    case "kustomer": {
+      return commonConfig;
+    }
+    case "whatsapp-business": {
+      const phoneNumberId = pickFirstString(
+        metadata["phone_number_id"],
+        metadata["phoneNumberId"],
+        oauthContext["phone_number_id"]
+      );
+      const businessAccountId = pickFirstString(
+        metadata["business_account_id"],
+        metadata["businessAccountId"],
+        oauthContext["business_account_id"]
+      );
+      return {
+        ...commonConfig,
+        phoneNumberId,
+        businessAccountId,
       };
     }
     default:

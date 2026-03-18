@@ -71,6 +71,27 @@ The workspace should load with:
 
 It should not wait for later cognitive enrichment before becoming useful.
 
+### Initial sync phase
+
+The initial hydration event should be a **creamy load only**:
+
+- immediate after real connection
+- capped and high-value
+- fast enough to make the workspace useful
+
+It should **not** perform the broader historical backfill in the same moment.
+
+### Follow-up sync phases
+
+After the initial creamy hydration:
+
+- **Delayed full load** happens later in background, measured in days
+- **Delta load** becomes the ongoing steady-state sync path
+
+So the loading lifecycle is:
+
+`Real connection -> Creamy load -> Delayed full load -> Delta load`
+
 ---
 
 ## 3. Repeat rule for every new connector
@@ -134,6 +155,7 @@ When implementing onboarding or connector flows:
 3. Do not perform cross-record linking in the initial Normalizer hydration pass.
 4. Do update tenant schema when connector metadata or source structure requires it.
 5. Do ensure every later connector addition re-runs the same hydration contract.
+6. Do keep the first hydration creamy-only; full backfill must be delayed.
 
 ---
 

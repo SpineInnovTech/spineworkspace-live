@@ -122,19 +122,335 @@ The **Schema Router** resolves “which spine applies for this tenant” by merg
 
 ---
 
-## 6. Next steps (plan alignment)
+## 6. Live rollout target
 
-- **Connector Domain → Spine Entity Mapping Matrix:** Map each connector’s entities to Spine entities for Entity360 and cross-tool intelligence.
-- **Phase 2 expansion:** Add connectors for Legal, HR, Supply Chain, Service Ops, Healthcare, Education, Manufacturing, Automotive, Logistics, Public Sector → target ~60–70 for full 12×11 coverage.
-- **OAuth:** Wire additional providers in tenants (AUTH_URLS, TOKEN_ENDPOINTS) as needed; catalog already lists all 50.
-- **Per-connector sync:** Implement provider API calls in adapter `sync()` where currently returning empty; webhooks per provider where supported.
+The product target is not just a catalog of 50 ids.
+
+The target is:
+
+- **50 catalog connectors present**
+- **50 connectors live with real connection**
+- **50 connectors using the same runtime loading contract**
+
+### Canonical loading contract for every live connector
+
+For every connector that is considered live:
+
+`Real connection -> Creamy load -> Delayed full load -> Delta load`
+
+#### Meaning
+
+- **Real connection**  
+  Actual OAuth or API-key setup must succeed. No “intent only” connector is counted as live.
+- **Creamy load**  
+  Immediately after connection, load only a small, high-value, schema-shaped subset so the workspace becomes useful fast.
+- **Delayed full load**  
+  Run the broader historical backfill later, as a background job measured in days, not during the initial connection moment.
+- **Delta load**  
+  After the delayed full load, continue with incremental sync using timestamps, cursors, or provider-native delta mechanics.
+
+### Explicit product rule
+
+- A connector is **not live** if it only appears in the catalog.
+- A connector is **not live** if the app captures intent but does not perform a real connection.
+- A connector is **not live** if it connects but does not hydrate workspace data.
+- A connector is **not live** if it bypasses the shared Flow A path.
+
+To count as live, the connector must use:
+
+`Connector -> Loader -> Pipeline/Normalizer -> Spine -> Workspace`
+
+with the same hydration-first rule used everywhere else.
 
 ---
 
-## 7. References
+## 7. Execution plan for 50 live connectors
+
+The recommended production execution model is:
+
+- **5 named parallel repo agents**
+- **you act as coordinator for shared platform files**
+- **each agent owns a department bundle with primary connector ownership**
+
+This reduces merge conflicts and lets each agent work deeply inside a stable slice of the codebase.
+
+> **Current code note:** `packages/connectors/src/catalog.ts` currently enumerates **52 connector ids**. The product language in several docs still says “50 connectors.” The split below covers the **current codebase as written** so work can be assigned cleanly right now.
+
+### Shared control plane ownership
+
+The coordinator should own the shared files that would otherwise conflict across all five agents:
+
+- `services/tenants/src/index.ts`
+- `services/tenants/src/context.ts`
+- `services/loader/src/index.ts`
+- `services/connector-sync/src/index.ts`
+- `services/gateway/src/index.ts`
+- Worker `wrangler.toml` files for shared bindings and secrets
+- onboarding exposure and rollout-tracking docs
+
+The five repo agents should avoid editing those shared control-plane files directly unless the coordinator explicitly assigns a narrow change.
+
+### Per-connector acceptance contract
+
+Every connector assigned to an agent must pass the same live contract:
+
+1. appears in onboarding and workspace integrations
+2. supports a **real connection flow**
+3. stores tenant-bound connection state
+4. updates schema from discovered connector metadata when needed
+5. triggers **creamy** hydration immediately after connect
+6. schedules **delayed full** background load
+7. supports **delta** sync after full load
+8. hydrates basic workspace data through Flow A
+9. avoids app-level linking; linking remains later and data-driven
+10. has provider-specific happy-path verification
+
+### Agent split by department
+
+Cross-department connectors should be assigned to **one primary owner only** so the same connector is not implemented twice.
+
+#### Codex — Revenue departments
+
+**Department bundle:** Sales + RevOps
+
+**Primary connector ownership (11):**
+
+- salesforce
+- hubspot
+- pipedrive
+- freshsales
+- close
+- gmail
+- quickbooks
+- chargebee
+- stripe
+- google-analytics
+- mixpanel
+
+**Recommended order:**
+
+1. salesforce
+2. hubspot
+3. stripe
+4. gmail
+5. quickbooks
+6. pipedrive
+7. chargebee
+8. google-analytics
+9. mixpanel
+10. freshsales
+11. close
+
+#### Kimi — Customer Success + support departments
+
+**Department bundle:** Customer Success + Support + Service Operations
+
+**Primary connector ownership (9):**
+
+- zoho-crm
+- zendesk
+- intercom
+- helpscout
+- front
+- freshdesk
+- kustomer
+- whatsapp-business
+- tableau
+
+**Recommended order:**
+
+1. zoho-crm
+2. zendesk
+3. intercom
+4. tableau
+5. helpscout
+6. front
+7. freshdesk
+8. kustomer
+9. whatsapp-business
+
+#### Cursor Composer — Marketing department
+
+**Department bundle:** Marketing
+
+**Primary connector ownership (9):**
+
+- hubspot-marketing
+- braze
+- sendgrid
+- mailchimp
+- marketo
+- customer-io
+- heap
+- airtable
+- amplitude
+
+**Recommended order:**
+
+1. hubspot-marketing
+2. mailchimp
+3. sendgrid
+4. braze
+5. marketo
+6. customer-io
+7. heap
+8. airtable
+9. amplitude
+
+**Latest verification snapshot (March 18, 2026):**
+
+- Package-level implementation for all 9 owned connectors is verified in `@integratewise/connectors`.
+- Verified connectors: `hubspot-marketing`, `braze`, `sendgrid`, `mailchimp`, `marketo`, `customer-io`, `amplitude`, `heap`, `airtable`.
+- Build passes: `pnpm --filter @integratewise/connectors build`.
+- Tests pass: `pnpm --filter @integratewise/connectors test` (`7` passing).
+- Runtime follow-through still depends on shared coordinator work in `services/loader` and `services/tenants` so auth/config mapping and live post-connect hydration are completed end-to-end.
+- Canonical report: `docs/CONNECTOR_MARKETING_IMPLEMENTATION_REPORT.md`.
+
+#### Windsurf — Finance + operations departments
+
+**Department bundle:** Finance + Legal + HR + Supply Chain
+
+**Primary connector ownership (10):**
+
+- xero
+- freshbooks
+- paddle
+- metabase
+- google-drive
+- onedrive
+- shopify
+- woocommerce
+- bigcommerce
+- twilio
+
+**Recommended order:**
+
+1. xero
+2. freshbooks
+3. metabase
+4. google-drive
+5. shopify
+6. paddle
+7. woocommerce
+8. bigcommerce
+9. onedrive
+10. twilio
+
+**Latest verification snapshot (March 18, 2026):**
+
+- Implementation files are present for all 10 owned connectors: `xero`, `freshbooks`, `metabase`, `google-drive`, `shopify`, `paddle`, `woocommerce`, `bigcommerce`, `onedrive`, `twilio`.
+- Catalog entries and sync-registry wiring are present for the new connectors in `packages/connectors/src/catalog.ts` and `packages/connectors/src/sync-adapters.ts`.
+- Full package verification is **not yet passing**: `pnpm --filter @integratewise/connectors build` currently fails on duplicate implementations in `packages/connectors/src/productivity/dropbox.ts`, and `pnpm --filter @integratewise/connectors test` currently fails while instantiating `SalesforceConnector` from `packages/connectors/src/crm/salesforce.ts`.
+- Top-level exports are still incomplete for this bundle: `packages/connectors/src/index.ts` does not yet export `xero`, `freshbooks`, `metabase`, `paddle`, `woocommerce`, `bigcommerce`, `onedrive`, or `twilio`.
+- Working implementation report from the agent is present at `CONNECTOR_IMPLEMENTATION_REPORT.md`, but this bundle should be treated as **implemented / awaiting clean package verification and export completion**, not fully verified yet.
+
+#### Antigravity Claude 4.6 — Build departments
+
+**Department bundle:** Product + Engineering
+
+**Primary connector ownership (13):**
+
+- slack
+- microsoft-teams
+- zoom
+- discord
+- github
+- gitlab
+- bitbucket
+- jira
+- linear
+- notion
+- dropbox
+- openai
+- cohere
+
+**Recommended order:**
+
+1. slack
+2. github
+3. jira
+4. notion
+5. linear
+6. microsoft-teams
+7. zoom
+8. gitlab
+9. bitbucket
+10. discord
+11. dropbox
+12. openai
+13. cohere
+
+**Special note:** `openai` and `cohere` are real connectors, but they are capability connectors rather than Flow A workspace-hydration connectors. They still require real connection and live verification, but they do not drive the same creamy/full/delta data hydration contract as structured SaaS data connectors.
+
+### Department coverage note
+
+The catalog currently maps connectors heavily to:
+
+- Sales
+- Marketing
+- RevOps
+- Customer Success
+- Support
+- Engineering
+- Product
+- Finance
+
+The other departments — Legal, HR, Supply Chain, and Service Operations — currently rely on shared business-system connectors in the bundles above until more department-specific connectors are added.
+
+### Parallel execution rhythm
+
+Run the five named agents in repeated waves:
+
+- **Wave 1:** first 4 priority connectors per agent
+- **Wave 2:** next 4 connectors per agent
+- **Wave 3:** remaining connectors per agent
+
+At the end of each wave, the coordinator lands the shared platform updates needed for the new live connectors, then starts the next wave.
+
+### Coordinator checkpoint after every wave
+
+After each wave, the coordinator should verify:
+
+- shared auth routes are wired where needed
+- shared sync orchestration supports new providers
+- onboarding and integrations hub expose the new live set correctly
+- rollout matrix is updated for `catalog`, `real connection`, `creamy`, `full`, and `delta`
+- no connector is marked live unless it has passed the live contract above
+
+---
+
+## 8. Per-connector live checklist
+
+Before any connector is marked live, verify:
+
+- catalog entry exists
+- auth readiness exists
+- real connection succeeds
+- tenant binding succeeds
+- webhook or polling prerequisites are configured when needed
+- creamy load writes useful schema-shaped data
+- delayed full load is scheduled, not immediate
+- delta load works from saved sync state
+- workspace shows first useful data without Entity 360 linking
+- connector status exposes enough information for operations
+
+---
+
+## 9. Next steps (plan alignment)
+
+- **Connector Domain → Spine Entity Mapping Matrix:** Map each connector’s entities to Spine entities for Entity 360 and cross-tool intelligence.
+- **Live rollout:** Convert remaining placeholder adapters into real provider-backed connections in the 10-batch execution model above.
+- **OAuth:** Wire additional providers in tenants (`AUTH_URLS`, `TOKEN_ENDPOINTS`) as needed until all OAuth catalog connectors are truly live.
+- **Per-connector sync:** Implement provider API calls, delayed full backfill, and delta mechanics where currently absent.
+- **Operational tracking:** Maintain a live matrix of `catalog present` vs `auth ready` vs `real connection ready` vs `creamy ready` vs `full ready` vs `delta ready`.
+
+---
+
+## 10. References
 
 - **Enterprise inventory, profiles, onboarding:** [ENTERPRISE_CONNECTOR_SPEC.md](ENTERPRISE_CONNECTOR_SPEC.md)
 - **Architecture (catalog 50):** [ARCHITECTURE.md](ARCHITECTURE.md), [PRODUCT_ARCHITECTURE_FROM_CODE.md](PRODUCT_ARCHITECTURE_FROM_CODE.md)
 - **Schema Router (adaptive schema):** [SPINE_SCHEMA_GROWTH_AND_ROUTER.md](SPINE_SCHEMA_GROWTH_AND_ROUTER.md) — baseline from schema selector, growth from connector sync.
 - **Integrations support:** [INTEGRATIONS_SUPPORT.md](../INTEGRATIONS_SUPPORT.md)
+- **Named agent prompts:** [CONNECTOR_AGENT_BRIEFS.md](CONNECTOR_AGENT_BRIEFS.md)
 - **Plan (three roles, canonical list):** `.cursor/plans/expand_connectors_to_50_ca0c9690.plan.md` (reference only; this doc is the code-derived plan)
