@@ -39,6 +39,33 @@ async function encryptToken(plaintext: string, encryptionKey?: string): Promise<
 
 const app = new Hono<{ Bindings: Env }>();
 
+async function triggerInitialConnectorHydration(
+  env: Env,
+  tenantId: string,
+  provider: string
+): Promise<void> {
+  if (!tenantId || !env.CONNECTOR_SYNC) return;
+
+  const response = await env.CONNECTOR_SYNC.fetch(
+    new Request(`http://connector-sync/api/sync/${tenantId}`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-tenant-id": tenantId,
+      },
+      body: JSON.stringify({
+        provider,
+        phase: "creamy",
+      }),
+    })
+  );
+
+  if (!response.ok) {
+    const message = await response.text().catch(() => "Unknown error");
+    throw new Error(`Initial creamy sync trigger failed for ${provider}: ${response.status} ${message}`);
+  }
+}
+
 // CORS middleware
 app.use("*", cors());
 
@@ -1324,6 +1351,14 @@ app.get("/v1/connectors/:provider/callback", async (c) => {
       } catch (e) {
         console.warn("[connectors] Failed to write installation→tenant KV mapping", e);
       }
+    }
+
+    if (tenantId) {
+      c.executionCtx.waitUntil(
+        triggerInitialConnectorHydration(c.env, tenantId, provider).catch((error) => {
+          console.error(`[connectors] Failed to queue initial creamy sync for ${provider}:`, error);
+        })
+      );
     }
 
     console.log(`[connectors] ✅ ${provider} connected for user ${userId}`);

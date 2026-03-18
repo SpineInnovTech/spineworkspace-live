@@ -41,11 +41,13 @@ crons = ["0 */6 * * *"]
 
 [vars]
 ENVIRONMENT = "production"
+FULL_SYNC_DELAY_DAYS = "3"
 
 [env.staging]
 name = "integratewise-connector-sync-staging"
 [env.staging.vars]
 ENVIRONMENT = "staging"
+FULL_SYNC_DELAY_DAYS = "3"
 
 [env.production]
 name = "integratewise-connector-sync"
