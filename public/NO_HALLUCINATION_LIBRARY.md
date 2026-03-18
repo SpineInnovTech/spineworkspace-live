@@ -8,10 +8,10 @@ The **No-Hallucination Library** is the set of static, versioned files that AI a
 
 ## Canonical files (this repo)
 
-| File | Purpose | URL (production) |
-|------|---------|------------------|
-| **`llm.txt`** | Human- and AI-readable context: company, product, philosophy, architecture summary, CTA, MCP server, data commitments. | `https://integratewise.ai/llm.txt` |
-| **`context.json`** | Machine-readable structured data: layers, pipeline, data flows, engine loop, govern, spaces, hydration, agents. | `https://integratewise.ai/context.json` |
+| File                              | Purpose                                                                                                                    | URL (production)                                       |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| **`llm.txt`**                     | Human- and AI-readable context: company, product, philosophy, architecture summary, CTA, MCP server, data commitments.     | `https://integratewise.ai/llm.txt`                     |
+| **`context.json`**                | Machine-readable structured data: layers, pipeline, data flows, engine loop, govern, spaces, hydration, agents.            | `https://integratewise.ai/context.json`                |
 | **`.well-known/ai-context.json`** | AI agent discovery: schema version, org, product, MCP server URL, **grounding_files** (links to llm.txt and context.json). | `https://integratewise.ai/.well-known/ai-context.json` |
 
 All three live under **`public/`** at repo root. **Copies** are in **`apps/web/public/`** (and `apps/web/public/.well-known/ai-context.json`) so the main SPA build (Cloudflare Pages) serves them at `/llm.txt`, `/context.json`, `/.well-known/ai-context.json`. When you update the Library, edit **repo root `public/`** first, then copy the same content into **`apps/web/public/`** so both deployments stay in sync.

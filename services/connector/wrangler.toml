@@ -45,6 +45,11 @@ binding = "KNOWLEDGE_QUEUE"
 binding = "MCP_IDEMPOTENCY"
 id = "16510bf2287a45d8b24163ddafd3d302"
 
+# Optional: installation mappings + connector status (shared KV used by webhook-ingress)
+[[kv_namespaces]]
+binding = "CONNECTOR_STATUS"
+id = "f7a3d773ff2841f7954d3cfeae82594f"
+
 # --- D1 for connector cursors + dedup ---
 
 [[d1_databases]]
@@ -57,6 +62,9 @@ database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 [[r2_buckets]]
 binding = "FILES"
 bucket_name = "integratewise-files-prod"
+
+# Optional: MCP auth and Figma. Set in Dashboard or: wrangler secret put MCP_CONNECTOR_API_KEY; wrangler secret put FIGMA_ACCESS_TOKEN
+# MCP_CONNECTOR_API_KEY = Bearer/X-MCP-Key for /tools and /invoke. FIGMA_ACCESS_TOKEN = Figma PAT for figma.* tools.
 
 # --- Cron trigger for polling connectors (from loader) ---
 

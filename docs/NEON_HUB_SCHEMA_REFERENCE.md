@@ -15,4 +15,4 @@ ORDER BY table_name, ordinal_position;
 
 **Key alignments:** hub.audit_logs (actor_user_id, event, resource_type, resource_id, metadata, ip, ua) vs public.audit_log (user_id, action, resource_type, resource_id, metadata, ip_address, user_agent). hub.action_proposals (tenant_id, action_type, parameters, status) maps to public.actions; ensure public.actions has tenant_id, action_type, created_by, approved_by, approved_at, approval_reason, rejected_by, rejected_at, rejection_reason for govern service.
 
-*Last exported: March 2026 (MCP).*
+_Last exported: March 2026 (MCP)._

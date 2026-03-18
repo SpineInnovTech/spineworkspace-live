@@ -1,6 +1,6 @@
 /**
  * Tenant Context Types
- * 
+ *
  * Types for tenant resolution and context propagation
  */
 

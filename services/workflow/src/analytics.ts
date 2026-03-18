@@ -14,7 +14,7 @@
  *   x-tenant-id: <uuid>           (tenant isolation)
  */
 
-import { Hono } from 'hono';
+import { Hono } from "hono";
 
 export interface AnalyticsEnv {
   ANALYTICS_DB: D1Database;
@@ -29,15 +29,15 @@ const analytics = new Hono<{ Bindings: AnalyticsEnv }>();
 // POST /analytics/events — Public landing/conversion events (no auth required)
 // Used by landing CTAs, signup intent, funnel steps (FULL_DATA_FLOW_FROM_LANDING §1.3, §18.8)
 // ---------------------------------------------------------------------------
-analytics.post('/events', async (c) => {
+analytics.post("/events", async (c) => {
   const db = c.env.ANALYTICS_DB;
-  const tenantId = c.req.header('x-tenant-id') || 'anonymous';
+  const tenantId = c.req.header("x-tenant-id") || "anonymous";
 
   let body: any;
   try {
     body = await c.req.json();
   } catch {
-    return c.json({ error: 'Invalid JSON body' }, 400);
+    return c.json({ error: "Invalid JSON body" }, 400);
   }
 
   const events = Array.isArray(body) ? body : [body];
@@ -50,7 +50,7 @@ analytics.post('/events', async (c) => {
     stmt.bind(
       ev.id || crypto.randomUUID(),
       tenantId,
-      ev.event_type || ev.eventType || 'unknown',
+      ev.event_type || ev.eventType || "unknown",
       ev.page_url || ev.pageUrl || ev.url || null,
       ev.variant_id || ev.variantId || null,
       ev.test_id || ev.testId || null,
@@ -58,33 +58,36 @@ analytics.post('/events', async (c) => {
       ev.visitor_id || ev.visitorId || null,
       ev.session_id || ev.sessionId || null,
       ev.metadata ? JSON.stringify(ev.metadata) : null,
-      ev.created_at || new Date().toISOString(),
-    ),
+      ev.created_at || new Date().toISOString()
+    )
   );
 
   try {
     await db.batch(batch);
     return c.json({ success: true, inserted: events.length });
   } catch (err: any) {
-    console.error('[Analytics] events insert failed:', err.message);
-    return c.json({ error: 'Failed to store events' }, 500);
+    console.error("[Analytics] events insert failed:", err.message);
+    return c.json({ error: "Failed to store events" }, 500);
   }
 });
 
 // ---------------------------------------------------------------------------
 // Middleware: tenant isolation + JWT check (skipped for POST /events)
 // ---------------------------------------------------------------------------
-analytics.use('*', async (c, next) => {
-  if (c.req.path === '/events' && c.req.method === 'POST') return next();
+analytics.use("*", async (c, next) => {
+  if (c.req.path === "/events" && c.req.method === "POST") return next();
 
-  const tenantId = c.req.header('x-tenant-id');
+  const tenantId = c.req.header("x-tenant-id");
   if (!tenantId) {
-    return c.json({ error: 'x-tenant-id header required' }, 400);
+    return c.json({ error: "x-tenant-id header required" }, 400);
   }
 
-  const auth = c.req.header('Authorization');
-  if (!auth?.startsWith('Bearer ')) {
-    return c.json({ error: 'Authorization required. Please log in and try again.', code: 'AUTH_MISSING' }, 401);
+  const auth = c.req.header("Authorization");
+  if (!auth?.startsWith("Bearer ")) {
+    return c.json(
+      { error: "Authorization required. Please log in and try again.", code: "AUTH_MISSING" },
+      401
+    );
   }
 
   // Verify JWT via Supabase
@@ -97,10 +100,19 @@ analytics.use('*', async (c, next) => {
       },
     });
     if (!res.ok) {
-      return c.json({ error: 'Your session has expired. Please log in again.', code: 'TOKEN_EXPIRED' }, 401);
+      return c.json(
+        { error: "Your session has expired. Please log in again.", code: "TOKEN_EXPIRED" },
+        401
+      );
     }
   } catch {
-    return c.json({ error: 'Unable to verify your identity. Please refresh the page and try again.', code: 'AUTH_ERROR' }, 500);
+    return c.json(
+      {
+        error: "Unable to verify your identity. Please refresh the page and try again.",
+        code: "AUTH_ERROR",
+      },
+      500
+    );
   }
 
   await next();
@@ -109,15 +121,15 @@ analytics.use('*', async (c, next) => {
 // ---------------------------------------------------------------------------
 // POST /analytics/conversion — Ingest conversion events
 // ---------------------------------------------------------------------------
-analytics.post('/conversion', async (c) => {
-  const tenantId = c.req.header('x-tenant-id')!;
+analytics.post("/conversion", async (c) => {
+  const tenantId = c.req.header("x-tenant-id")!;
   const db = c.env.ANALYTICS_DB;
 
   let body: any;
   try {
     body = await c.req.json();
   } catch {
-    return c.json({ error: 'Invalid JSON body' }, 400);
+    return c.json({ error: "Invalid JSON body" }, 400);
   }
 
   const events = Array.isArray(body) ? body : [body];
@@ -131,7 +143,7 @@ analytics.post('/conversion', async (c) => {
     stmt.bind(
       ev.id || crypto.randomUUID(),
       tenantId,
-      ev.event_type || ev.eventType || 'unknown',
+      ev.event_type || ev.eventType || "unknown",
       ev.page_url || ev.pageUrl || ev.url || null,
       ev.variant_id || ev.variantId || null,
       ev.test_id || ev.testId || null,
@@ -139,31 +151,31 @@ analytics.post('/conversion', async (c) => {
       ev.visitor_id || ev.visitorId || null,
       ev.session_id || ev.sessionId || null,
       ev.metadata ? JSON.stringify(ev.metadata) : null,
-      ev.created_at || new Date().toISOString(),
-    ),
+      ev.created_at || new Date().toISOString()
+    )
   );
 
   try {
     await db.batch(batch);
     return c.json({ success: true, inserted: events.length });
   } catch (err: any) {
-    console.error('[Analytics] conversion insert failed:', err.message);
-    return c.json({ error: 'Failed to store conversion events' }, 500);
+    console.error("[Analytics] conversion insert failed:", err.message);
+    return c.json({ error: "Failed to store conversion events" }, 500);
   }
 });
 
 // ---------------------------------------------------------------------------
 // POST /analytics/performance — Ingest Web Vitals
 // ---------------------------------------------------------------------------
-analytics.post('/performance', async (c) => {
-  const tenantId = c.req.header('x-tenant-id')!;
+analytics.post("/performance", async (c) => {
+  const tenantId = c.req.header("x-tenant-id")!;
   const db = c.env.ANALYTICS_DB;
 
   let body: any;
   try {
     body = await c.req.json();
   } catch {
-    return c.json({ error: 'Invalid JSON body' }, 400);
+    return c.json({ error: "Invalid JSON body" }, 400);
   }
 
   const metrics = Array.isArray(body) ? body : [body];
@@ -177,8 +189,8 @@ analytics.post('/performance', async (c) => {
     stmt.bind(
       m.id || crypto.randomUUID(),
       tenantId,
-      m.session_id || m.sessionId || 'unknown',
-      m.url || '',
+      m.session_id || m.sessionId || "unknown",
+      m.url || "",
       m.cls ?? null,
       m.fid ?? null,
       m.fcp ?? null,
@@ -187,12 +199,12 @@ analytics.post('/performance', async (c) => {
       m.inp ?? null,
       m.page_load_time ?? m.pageLoadTime ?? null,
       m.dom_content_loaded ?? m.domContentLoaded ?? null,
-      m.is_mobile ?? m.isMobile ? 1 : 0,
+      (m.is_mobile ?? m.isMobile) ? 1 : 0,
       m.connection_type ?? m.connectionType ?? null,
       m.device_memory ?? m.deviceMemory ?? null,
       m.user_agent ?? m.userAgent ?? null,
-      m.created_at ?? m.timestamp ? new Date(m.timestamp).toISOString() : new Date().toISOString(),
-    ),
+      (m.created_at ?? m.timestamp) ? new Date(m.timestamp).toISOString() : new Date().toISOString()
+    )
   );
 
   try {
@@ -203,9 +215,9 @@ analytics.post('/performance', async (c) => {
       return lcp != null && lcp > 2500;
     });
     if (alert) {
-      broadcastAnalyticsEvent(c.env, tenantId, 'performance_alert', {
+      broadcastAnalyticsEvent(c.env, tenantId, "performance_alert", {
         alert: {
-          metric: 'lcp',
+          metric: "lcp",
           value: alert.lcp ?? alert.LCP,
           threshold: 2500,
         },
@@ -213,20 +225,20 @@ analytics.post('/performance', async (c) => {
     }
     return c.json({ success: true, inserted: metrics.length });
   } catch (err: any) {
-    console.error('[Analytics] performance insert failed:', err.message);
-    return c.json({ error: 'Failed to store performance metrics' }, 500);
+    console.error("[Analytics] performance insert failed:", err.message);
+    return c.json({ error: "Failed to store performance metrics" }, 500);
   }
 });
 
 // ---------------------------------------------------------------------------
 // GET /analytics/dashboard — Aggregated metrics
 // ---------------------------------------------------------------------------
-analytics.get('/dashboard', async (c) => {
-  const tenantId = c.req.header('x-tenant-id')!;
+analytics.get("/dashboard", async (c) => {
+  const tenantId = c.req.header("x-tenant-id")!;
   const db = c.env.ANALYTICS_DB;
-  const range = c.req.query('range') || '7d';
+  const range = c.req.query("range") || "7d";
 
-  const daysMap: Record<string, number> = { '24h': 1, '7d': 7, '30d': 30, '90d': 90 };
+  const daysMap: Record<string, number> = { "24h": 1, "7d": 7, "30d": 30, "90d": 90 };
   const days = daysMap[range] || 7;
   const since = new Date(Date.now() - days * 86400000).toISOString();
 
@@ -239,7 +251,7 @@ analytics.get('/dashboard', async (c) => {
            WHERE tenant_id = ? AND created_at >= ?
            GROUP BY event_type
            ORDER BY count DESC
-           LIMIT 20`,
+           LIMIT 20`
         )
         .bind(tenantId, since)
         .all(),
@@ -256,7 +268,7 @@ analytics.get('/dashboard', async (c) => {
              AVG(inp) as avg_inp,
              SUM(CASE WHEN is_mobile = 1 THEN 1 ELSE 0 END) as mobile_count
            FROM performance_metrics
-           WHERE tenant_id = ? AND created_at >= ?`,
+           WHERE tenant_id = ? AND created_at >= ?`
         )
         .bind(tenantId, since)
         .all(),
@@ -267,7 +279,7 @@ analytics.get('/dashboard', async (c) => {
            FROM daily_aggregates
            WHERE tenant_id = ? AND date >= ?
            ORDER BY date DESC
-           LIMIT 200`,
+           LIMIT 200`
         )
         .bind(tenantId, since.slice(0, 10))
         .all(),
@@ -283,18 +295,18 @@ analytics.get('/dashboard', async (c) => {
       aggregates: aggregates.results || [],
     });
   } catch (err: any) {
-    console.error('[Analytics] dashboard query failed:', err.message);
-    return c.json({ error: 'Dashboard query failed' }, 500);
+    console.error("[Analytics] dashboard query failed:", err.message);
+    return c.json({ error: "Dashboard query failed" }, 500);
   }
 });
 
 // ---------------------------------------------------------------------------
 // GET /analytics/funnels — Funnel metrics with drop-off
 // ---------------------------------------------------------------------------
-analytics.get('/funnels', async (c) => {
-  const tenantId = c.req.header('x-tenant-id')!;
+analytics.get("/funnels", async (c) => {
+  const tenantId = c.req.header("x-tenant-id")!;
   const db = c.env.ANALYTICS_DB;
-  const funnelId = c.req.query('funnel_id');
+  const funnelId = c.req.query("funnel_id");
 
   try {
     let funnelQuery: string;
@@ -322,7 +334,10 @@ analytics.get('/funnels', async (c) => {
       bindParams = [tenantId];
     }
 
-    const results = await db.prepare(funnelQuery).bind(...bindParams).all();
+    const results = await db
+      .prepare(funnelQuery)
+      .bind(...bindParams)
+      .all();
 
     // Also get step-level conversion events for drop-off analysis
     const stepQuery = `
@@ -339,18 +354,18 @@ analytics.get('/funnels', async (c) => {
       step_events: stepResults.results || [],
     });
   } catch (err: any) {
-    console.error('[Analytics] funnels query failed:', err.message);
-    return c.json({ error: 'Funnels query failed' }, 500);
+    console.error("[Analytics] funnels query failed:", err.message);
+    return c.json({ error: "Funnels query failed" }, 500);
   }
 });
 
 // ---------------------------------------------------------------------------
 // GET /analytics/tests — A/B test results with statistical significance
 // ---------------------------------------------------------------------------
-analytics.get('/tests', async (c) => {
-  const tenantId = c.req.header('x-tenant-id')!;
+analytics.get("/tests", async (c) => {
+  const tenantId = c.req.header("x-tenant-id")!;
   const db = c.env.ANALYTICS_DB;
-  const testId = c.req.query('test_id');
+  const testId = c.req.query("test_id");
 
   try {
     let assignmentQuery: string;
@@ -375,7 +390,10 @@ analytics.get('/tests', async (c) => {
       bindParams = [tenantId];
     }
 
-    const assignments = await db.prepare(assignmentQuery).bind(...bindParams).all();
+    const assignments = await db
+      .prepare(assignmentQuery)
+      .bind(...bindParams)
+      .all();
 
     // Get conversions per variant
     let convQuery: string;
@@ -398,7 +416,10 @@ analytics.get('/tests', async (c) => {
       convParams = [tenantId];
     }
 
-    const conversions = await db.prepare(convQuery).bind(...convParams).all();
+    const conversions = await db
+      .prepare(convQuery)
+      .bind(...convParams)
+      .all();
 
     // Merge and compute significance
     const convMap = new Map<string, number>();
@@ -454,16 +475,16 @@ analytics.get('/tests', async (c) => {
 
     return c.json({ tests: results });
   } catch (err: any) {
-    console.error('[Analytics] tests query failed:', err.message);
-    return c.json({ error: 'Tests query failed' }, 500);
+    console.error("[Analytics] tests query failed:", err.message);
+    return c.json({ error: "Tests query failed" }, 500);
   }
 });
 
 // ---------------------------------------------------------------------------
 // GET /analytics/stream — SSE real-time analytics feed
 // ---------------------------------------------------------------------------
-analytics.get('/stream', async (c) => {
-  const tenantId = c.req.header('x-tenant-id')!;
+analytics.get("/stream", async (c) => {
+  const tenantId = c.req.header("x-tenant-id")!;
   const db = c.env.ANALYTICS_DB;
 
   const encoder = new TextEncoder();
@@ -472,9 +493,7 @@ analytics.get('/stream', async (c) => {
   const stream = new ReadableStream({
     async start(controller) {
       controller.enqueue(
-        encoder.encode(
-          `data: ${JSON.stringify({ type: 'connected', tenant_id: tenantId })}\n\n`,
-        ),
+        encoder.encode(`data: ${JSON.stringify({ type: "connected", tenant_id: tenantId })}\n\n`)
       );
 
       // Poll for recent events every 5 seconds
@@ -490,7 +509,7 @@ analytics.get('/stream', async (c) => {
                FROM conversion_events
                WHERE tenant_id = ? AND created_at > ?
                ORDER BY created_at DESC
-               LIMIT 10`,
+               LIMIT 10`
             )
             .bind(tenantId, lastSeen)
             .all();
@@ -498,17 +517,15 @@ analytics.get('/stream', async (c) => {
           if (recent.results && recent.results.length > 0) {
             controller.enqueue(
               encoder.encode(
-                `data: ${JSON.stringify({ type: 'conversion_batch', events: recent.results })}\n\n`,
-              ),
+                `data: ${JSON.stringify({ type: "conversion_batch", events: recent.results })}\n\n`
+              )
             );
             lastSeen = (recent.results[0] as any).created_at;
           }
 
           // Heartbeat
           controller.enqueue(
-            encoder.encode(
-              `data: ${JSON.stringify({ type: 'heartbeat', ts: Date.now() })}\n\n`,
-            ),
+            encoder.encode(`data: ${JSON.stringify({ type: "heartbeat", ts: Date.now() })}\n\n`)
           );
         } catch {
           // Swallow D1 errors during polling
@@ -528,9 +545,9 @@ analytics.get('/stream', async (c) => {
 
   return new Response(stream, {
     headers: {
-      'Content-Type': 'text/event-stream',
-      'Cache-Control': 'no-cache',
-      Connection: 'keep-alive',
+      "Content-Type": "text/event-stream",
+      "Cache-Control": "no-cache",
+      Connection: "keep-alive",
     },
   });
 });
@@ -547,7 +564,7 @@ export async function runDailyAggregation(db: D1Database): Promise<{ aggregated:
       `SELECT tenant_id, event_type, COUNT(*) as cnt
        FROM conversion_events
        WHERE date(created_at) = ?
-       GROUP BY tenant_id, event_type`,
+       GROUP BY tenant_id, event_type`
     )
     .bind(yesterday)
     .all();
@@ -563,7 +580,7 @@ export async function runDailyAggregation(db: D1Database): Promise<{ aggregated:
               MIN(lcp) as min_lcp, MAX(lcp) as max_lcp
        FROM performance_metrics
        WHERE date(created_at) = ?
-       GROUP BY tenant_id`,
+       GROUP BY tenant_id`
     )
     .bind(yesterday)
     .all();
@@ -586,19 +603,19 @@ export async function runDailyAggregation(db: D1Database): Promise<{ aggregated:
         crypto.randomUUID(),
         row.tenant_id,
         yesterday,
-        'conversion',
+        "conversion",
         row.event_type,
         row.cnt,
         row.cnt,
         null,
-        null,
-      ),
+        null
+      )
     );
     count++;
   }
 
   for (const row of (perfAgg.results || []) as any[]) {
-    const vitals = ['cls', 'fid', 'fcp', 'lcp', 'ttfb', 'inp'] as const;
+    const vitals = ["cls", "fid", "fcp", "lcp", "ttfb", "inp"] as const;
     for (const v of vitals) {
       const avgVal = row[`avg_${v}`];
       if (avgVal != null) {
@@ -607,13 +624,13 @@ export async function runDailyAggregation(db: D1Database): Promise<{ aggregated:
             crypto.randomUUID(),
             row.tenant_id,
             yesterday,
-            'performance',
+            "performance",
             v,
             avgVal,
             row.sample_count,
-            v === 'lcp' ? row.min_lcp : null,
-            v === 'lcp' ? row.max_lcp : null,
-          ),
+            v === "lcp" ? row.min_lcp : null,
+            v === "lcp" ? row.max_lcp : null
+          )
         );
         count++;
       }
@@ -645,18 +662,22 @@ function broadcastAnalyticsEvent(
     const stub = env.SIGNAL_STREAM.get(id);
     const signal = {
       id: crypto.randomUUID(),
-      type: 'analytics',
-      severity: 'info' as const,
+      type: "analytics",
+      severity: "info" as const,
       title: eventType,
       description: undefined,
       data: { type: eventType, ...payload },
       created_at: new Date().toISOString(),
     };
-    stub.fetch(new Request('http://internal/broadcast', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-tenant-id': tenantId },
-      body: JSON.stringify(signal),
-    })).catch((err) => console.warn('[Analytics] broadcast failed:', err));
+    stub
+      .fetch(
+        new Request("http://internal/broadcast", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-tenant-id": tenantId },
+          body: JSON.stringify(signal),
+        })
+      )
+      .catch((err) => console.warn("[Analytics] broadcast failed:", err));
   } catch {
     // Non-blocking
   }

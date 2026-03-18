@@ -3,6 +3,7 @@
 ## What's Been Built
 
 ### ✅ Phase 1: Dev Portal (DONE)
+
 - **URL:** `https://glowing-pancake.pages.dev`
 - **Custom Domain:** `glowingpancake.ai` (when you add it)
 - **Features:**
@@ -12,11 +13,13 @@
   - AI Context Layer (llm.txt, context.json, ai-context.json)
 
 ### 🔄 Phase 2: MCP Wiring (IN PROGRESS)
+
 - **MCP Server:** `n8n.glowingpancake.online/mcp-server/http`
 - **Tools:** query_context, create_task, trigger_workflow, analyze_with_python
 - **Status:** Needs n8n configuration
 
 ### ⏳ Phase 3: Python Intelligence (PENDING DEPLOYMENT)
+
 - **Service:** FastAPI backend with 4 agents
   - ChurnShield (churn prediction)
   - SuccessPilot (health scoring)
@@ -25,6 +28,7 @@
 - **Status:** Code ready, needs deployment to Fly.io/Vercel
 
 ### ⏳ Phase 4: Approval System (NOT BUILT)
+
 - Pending approvals UI in dev portal
 - Notification system
 - Webhook handlers
@@ -55,11 +59,11 @@ glowing-pancake/
 
 ## URLs Reference
 
-| Service | Development | Production |
-|---------|-------------|------------|
-| Dev Portal | `https://glowing-pancake.pages.dev` | `https://glowingpancake.ai` |
-| MCP Server | `https://n8n.glowingpancake.online` | Same |
-| Python API | `http://localhost:8000` | `https://api.glowingpancake.online` |
+| Service    | Development                         | Production                          |
+| ---------- | ----------------------------------- | ----------------------------------- |
+| Dev Portal | `https://glowing-pancake.pages.dev` | `https://glowingpancake.ai`         |
+| MCP Server | `https://n8n.glowingpancake.online` | Same                                |
+| Python API | `http://localhost:8000`             | `https://api.glowingpancake.online` |
 
 ## AI Context Endpoints
 
@@ -95,31 +99,37 @@ All actions are **approval-based** — AI proposes, you approve, system executes
 ## Next Steps (Priority Order)
 
 ### 1. Deploy Python Intelligence (30 min)
+
 ```bash
 cd python-intelligence
 fly launch --name glowing-pancake-api
 fly deploy
 ```
+
 Get URL, save it.
 
 ### 2. Configure n8n MCP (45 min)
+
 - Enable MCP server in n8n settings
 - Create webhook workflows for each tool
 - Connect to Python API
 - Test with curl
 
 ### 3. Connect Claude/Cursor (15 min)
+
 - Add MCP config to AI assistant
 - Test tool calls
 - Verify responses
 
 ### 4. Build Approval UI (2-3 hours)
+
 - Add "Approvals" tab to dev portal
 - Show pending AI actions
 - Approve/Reject buttons
 - Webhook to n8n
 
 ### 5. Custom Domain (10 min)
+
 - Add `glowingpancake.ai` in Cloudflare
 - Configure DNS
 - SSL certificate auto-provisions
@@ -136,13 +146,13 @@ Get URL, save it.
 
 ## Current Status
 
-| Component | Status | URL |
-|-----------|--------|-----|
-| Dev Portal | ✅ Live | https://glowing-pancake.pages.dev |
-| AI Context | ✅ Live | Available at 3 endpoints |
-| MCP Server | ⚠️ Config needed | n8n setup required |
-| Python API | ⚠️ Deploy needed | Code ready |
-| Approval System | ❌ Not built | Needs dev |
+| Component       | Status           | URL                               |
+| --------------- | ---------------- | --------------------------------- |
+| Dev Portal      | ✅ Live          | https://glowing-pancake.pages.dev |
+| AI Context      | ✅ Live          | Available at 3 endpoints          |
+| MCP Server      | ⚠️ Config needed | n8n setup required                |
+| Python API      | ⚠️ Deploy needed | Code ready                        |
+| Approval System | ❌ Not built     | Needs dev                         |
 
 ## Your Next Action
 

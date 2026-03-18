@@ -1,6 +1,6 @@
 /**
  * IntegrateWise Architecture Contracts
- * 
+ *
  * Every entity, view, and metric traces to org growth or client outcomes.
  * Org Types: PRODUCT (product-led growth) | SERVICES (service delivery excellence) | HYBRID
  *
@@ -11,16 +11,32 @@ export type OrgType = "PRODUCT" | "SERVICES" | "HYBRID";
 
 /** 12 Departments — functional areas that define workspace modules and metrics */
 export type DepartmentId =
-  | "SALES" | "MARKETING" | "REVOPS" | "CUSTOMER_SUCCESS"
-  | "SUPPORT" | "ENGINEERING" | "PRODUCT" | "FINANCE"
-  | "LEGAL" | "HR" | "SUPPLY_CHAIN" | "SERVICE_OPS";
+  | "SALES"
+  | "MARKETING"
+  | "REVOPS"
+  | "CUSTOMER_SUCCESS"
+  | "SUPPORT"
+  | "ENGINEERING"
+  | "PRODUCT"
+  | "FINANCE"
+  | "LEGAL"
+  | "HR"
+  | "SUPPLY_CHAIN"
+  | "SERVICE_OPS";
 
 /** 11 Industries — vertical schema extensions (entities + compliance) */
 export type IndustryId =
-  | "SAAS_TECH" | "PROFESSIONAL_SERVICES" | "HEALTHCARE"
-  | "EDUCATION" | "MANUFACTURING" | "AUTOMOTIVE"
-  | "RETAIL_COMMERCE" | "FINANCIAL_SERVICES" | "LOGISTICS"
-  | "MEDIA" | "PUBLIC_SECTOR";
+  | "SAAS_TECH"
+  | "PROFESSIONAL_SERVICES"
+  | "HEALTHCARE"
+  | "EDUCATION"
+  | "MANUFACTURING"
+  | "AUTOMOTIVE"
+  | "RETAIL_COMMERCE"
+  | "FINANCIAL_SERVICES"
+  | "LOGISTICS"
+  | "MEDIA"
+  | "PUBLIC_SECTOR";
 
 /** User type — determines workspace model (personal=2, business=multi, executive=multi+visibility) */
 export type UserType = "personal" | "work" | "business";
@@ -28,12 +44,12 @@ export type UserType = "personal" | "work" | "business";
 /** Company size tiers — drives connector suggestions and depth matrix */
 export type CompanySize = "solo" | "startup" | "small" | "medium" | "large" | "enterprise";
 
-export type CTXEnum = 
-  | "CTX_CS" 
-  | "CTX_SALES" 
-  | "CTX_SUPPORT" 
-  | "CTX_PM" 
-  | "CTX_MARKETING" 
+export type CTXEnum =
+  | "CTX_CS"
+  | "CTX_SALES"
+  | "CTX_SUPPORT"
+  | "CTX_PM"
+  | "CTX_MARKETING"
   | "CTX_BIZOPS"
   | "CTX_TECH"
   | "CTX_HR"
@@ -45,7 +61,7 @@ export type CTXEnum =
   | "CTX_SERVICE_OPS"
   | "CTX_EXECUTIVE";
 
-export type L1Module = 
+export type L1Module =
   | "Home"
   | "Projects"
   | "Accounts"
@@ -88,7 +104,7 @@ export type L1Module =
   | "AR/AP"
   | "Triage";
 
-export type L2Component = 
+export type L2Component =
   | "SpineUI"
   | "ContextUI"
   | "KnowledgeUI"

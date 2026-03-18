@@ -6,21 +6,40 @@
 
 /** Map tenant_spine_config.domains to allowed entity types (aligned with normalizer). */
 const DOMAIN_TO_ENTITY_TYPES: Record<string, string[]> = {
-  SALES: ['account', 'contact', 'deal', 'opportunity', 'activity', 'campaign'],
-  REVOPS: ['account', 'opportunity', 'contact', 'activity', 'campaign', 'pipeline_stage', 'forecast', 'quota'],
-  CSM: ['account', 'contact', 'ticket', 'engagement', 'contract', 'risk_register', 'task'],
-  CUSTOMER_SUCCESS: ['account', 'contact', 'success_plan', 'ticket', 'engagement', 'contract', 'risk_register', 'stakeholder_outcome', 'task'],
-  FINANCE: ['invoice', 'subscription', 'payment', 'customer'],
-  BIZOPS: ['account', 'contact', 'deal', 'invoice', 'task'],
-  PRODUCT_ENGINEERING: ['sprint', 'deployment', 'incident', 'project'],
-  SERVICE: ['ticket', 'contact', 'account'],
+  SALES: ["account", "contact", "deal", "opportunity", "activity", "campaign"],
+  REVOPS: [
+    "account",
+    "opportunity",
+    "contact",
+    "activity",
+    "campaign",
+    "pipeline_stage",
+    "forecast",
+    "quota",
+  ],
+  CSM: ["account", "contact", "ticket", "engagement", "contract", "risk_register", "task"],
+  CUSTOMER_SUCCESS: [
+    "account",
+    "contact",
+    "success_plan",
+    "ticket",
+    "engagement",
+    "contract",
+    "risk_register",
+    "stakeholder_outcome",
+    "task",
+  ],
+  FINANCE: ["invoice", "subscription", "payment", "customer"],
+  BIZOPS: ["account", "contact", "deal", "invoice", "task"],
+  PRODUCT_ENGINEERING: ["sprint", "deployment", "incident", "project"],
+  SERVICE: ["ticket", "contact", "account"],
 };
 
 const TENANT_DOMAIN_TO_KEY: Record<string, string> = {
-  CSM: 'CUSTOMER_SUCCESS',
-  ENGINEERING: 'PRODUCT_ENGINEERING',
-  SUPPORT: 'SERVICE',
-  PROJECTS: 'BIZOPS',
+  CSM: "CUSTOMER_SUCCESS",
+  ENGINEERING: "PRODUCT_ENGINEERING",
+  SUPPORT: "SERVICE",
+  PROJECTS: "BIZOPS",
 };
 
 export type ThinkEnv = {

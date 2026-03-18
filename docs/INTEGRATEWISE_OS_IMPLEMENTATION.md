@@ -8,10 +8,10 @@
 
 **IntegrateWise OS** is the product name of this repository: the **Universal Cognitive Operating System** — an AI-powered Knowledge Workspace that connects tools, AI, data, context, and memory into one intelligent system.
 
-- **Tagline:** Stop Being the Human Cable Between Your Own Technology  
-- **Philosophy:** AI That Thinks in Context, Waits for Approvals (Govern = HARD GATE)  
-- **Category:** Universal Cognitive Operating System  
-- **Architecture:** v3.6 — Four layers (L0 → L1 → L2 → L3), 8-stage pipeline, three data flows (A/B/C), engine loop LOAD → NORMALIZE → STORE → THINK → REVIEW & APPROVE (GOVERN) → ACT → REPEAT  
+- **Tagline:** AI that thinks in context and waits for action.
+- **Philosophy:** AI That Thinks in Context, Waits for Approvals (Govern = HARD GATE)
+- **Category:** Universal Cognitive Operating System
+- **Architecture:** v3.6 — Four layers (L0 → L1 → L2 → L3), 8-stage pipeline, three data flows (A/B/C), engine loop LOAD → NORMALIZE → STORE → THINK → REVIEW & APPROVE (GOVERN) → ACT → REPEAT
 
 **Source of truth:** This repo (**integratewise-live**) is the IntegrateWise OS production monorepo. The old repo **integratewise-ai-workspace-temp** contained an app named **integrationwise-os** (spine types, loaders, CS views); that was a prior/parallel implementation; live is canonical.
 
@@ -21,47 +21,47 @@
 
 ### 2.1 Apps & frontend
 
-| Area | Path | Purpose |
-|------|------|--------|
-| **Web SPA** | `apps/web/` | Vite + React 18 — landing, auth, onboarding (L0), workspace (L1), cognitive overlay (L2). Single domain: app.integratewise.ai. |
-| **App shell** | `apps/web/src/AppShell.tsx`, `workspace-shell.tsx` | Auth → Onboarding → Loader → Workspace; Personal/Work views; spine context. |
-| **L0 Onboarding** | `apps/web/.../onboarding-flow.tsx` | 7 steps; industry, department, connectors; `initializeWorkspace` → tenant_spine_config. |
-| **L1 Workspace** | `apps/web/.../workspace-config.ts`, `content-router.tsx`, domain shells | 15+ modules; role-domain modules; DOMAIN_CONTENT_MAP; Personal (today, tasks, calendar, notes, goals, knowledge, focus, bookmarks) and Work (per domain). |
-| **L2 Cognitive** | `apps/web/.../spine/types.ts`, `intelligence-overlay-new.tsx`, `l1-module-content.tsx` | SpineUI, ContextUI, KnowledgeUI, Evidence, Signals, Think, Act, HITL, Govern, Adjust, Repeat, Audit, Agent Config, Digital Twin. |
-| **Dev portal** | `apps/dev-portal/` | Optional ops dashboard; MCP/Python; not required for core OS. |
+| Area              | Path                                                                                   | Purpose                                                                                                                                                   |
+| ----------------- | -------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Web SPA**       | `apps/web/`                                                                            | Vite + React 18 — landing, auth, onboarding (L0), workspace (L1), cognitive overlay (L2). Single domain: app.integratewise.ai.                            |
+| **App shell**     | `apps/web/src/AppShell.tsx`, `workspace-shell.tsx`                                     | Auth → Onboarding → Loader → Workspace; Personal/Work views; spine context.                                                                               |
+| **L0 Onboarding** | `apps/web/.../onboarding-flow.tsx`                                                     | 7 steps; industry, department, connectors; `initializeWorkspace` → tenant_spine_config.                                                                   |
+| **L1 Workspace**  | `apps/web/.../workspace-config.ts`, `content-router.tsx`, domain shells                | 15+ modules; role-domain modules; DOMAIN_CONTENT_MAP; Personal (today, tasks, calendar, notes, goals, knowledge, focus, bookmarks) and Work (per domain). |
+| **L2 Cognitive**  | `apps/web/.../spine/types.ts`, `intelligence-overlay-new.tsx`, `l1-module-content.tsx` | SpineUI, ContextUI, KnowledgeUI, Evidence, Signals, Think, Act, HITL, Govern, Adjust, Repeat, Audit, Agent Config, Digital Twin.                          |
+| **Dev portal**    | `apps/dev-portal/`                                                                     | Optional ops dashboard; MCP/Python; not required for core OS.                                                                                             |
 
 ### 2.2 Services (L3 backend)
 
-| Service | Path | Purpose |
-|---------|------|--------|
-| **Gateway** | `services/gateway/` | Single ingress; JWT + RBAC; routes to Connector, Pipeline, Intelligence, Knowledge, BFF, Admin, Billing, Tenants. |
-| **Connector** | `services/loader/`, mcp-connector | Loader: webhooks, sync, 8-stage pipeline trigger; OAuth; MCP session capture (Flow C → Knowledge UI only). |
-| **Pipeline** | `services/normalizer/`, spine-v2 | 8-stage pipeline (Analyzer → Sectorizer); normalizer; spine write; DLQ. |
-| **Intelligence** | `services/think/`, act, govern, agents | Think, Act, Govern (HARD GATE), agents; cognitive-brain; policies. |
-| **Knowledge** | `services/knowledge/` | Search, documents, upload, sessions (IQ Hub); embedding; Flow B + Flow C. |
-| **BFF / Workflow** | `services/workflow/` | View projection API; buildKnowledgeView; tenant-spine-config; workspace. |
-| **Admin** | Internal in Gateway | Tenant/user/workspace CRUD; health. |
-| **Billing** | Internal in Gateway | Plans, checkout, webhooks, entitlements. |
-| **Tenants** | Internal in Gateway | Context, resolve, workspaces, users, invitations. |
+| Service            | Path                                   | Purpose                                                                                                           |
+| ------------------ | -------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| **Gateway**        | `services/gateway/`                    | Single ingress; JWT + RBAC; routes to Connector, Pipeline, Intelligence, Knowledge, BFF, Admin, Billing, Tenants. |
+| **Connector**      | `services/loader/`, mcp-connector      | Loader: webhooks, sync, 8-stage pipeline trigger; OAuth; MCP session capture (Flow C → Knowledge UI only).        |
+| **Pipeline**       | `services/normalizer/`, spine-v2       | 8-stage pipeline (Analyzer → Sectorizer); normalizer; spine write; DLQ.                                           |
+| **Intelligence**   | `services/think/`, act, govern, agents | Think, Act, Govern (HARD GATE), agents; cognitive-brain; policies.                                                |
+| **Knowledge**      | `services/knowledge/`                  | Search, documents, upload, sessions (IQ Hub); embedding; Flow B + Flow C.                                         |
+| **BFF / Workflow** | `services/workflow/`                   | View projection API; buildKnowledgeView; tenant-spine-config; workspace.                                          |
+| **Admin**          | Internal in Gateway                    | Tenant/user/workspace CRUD; health.                                                                               |
+| **Billing**        | Internal in Gateway                    | Plans, checkout, webhooks, entitlements.                                                                          |
+| **Tenants**        | Internal in Gateway                    | Context, resolve, workspaces, users, invitations.                                                                 |
 
 ### 2.3 Packages & data
 
-| Area | Path | Purpose |
-|------|------|--------|
-| **Types** | `packages/types/` | Spine, webhooks, common, billing. |
-| **Connectors** | `packages/connectors/` | Catalog adapters (HubSpot, Salesforce, Notion, Slack, etc.). |
-| **RBAC** | `packages/rbac/` | Roles, middleware. |
-| **DB** | `packages/db/`, Supabase | Client; migrations in `supabase/migrations/`, `sql-migrations/`. |
-| **Spine config** | `supabase/migrations/20260312100000_tenant_spine_config.sql` | tenant_spine_config (industry, department, schema). |
+| Area                  | Path                                                                   | Purpose                                                                               |
+| --------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| **Types**             | `packages/types/`                                                      | Spine, webhooks, common, billing.                                                     |
+| **Connectors**        | `packages/connectors/`                                                 | Catalog adapters (HubSpot, Salesforce, Notion, Slack, etc.).                          |
+| **RBAC**              | `packages/rbac/`                                                       | Roles, middleware.                                                                    |
+| **DB**                | `packages/db/`, Supabase                                               | Client; migrations in `supabase/migrations/`, `sql-migrations/`.                      |
+| **Spine config**      | `supabase/migrations/20260312100000_tenant_spine_config.sql`           | tenant_spine_config (industry, department, schema).                                   |
 | **Seeded workspaces** | `supabase/migrations/20260313300000_seed_integratewise_workspaces.sql` | integratewise-business, integratewise-ai-workspace-temp (IntegrateWise AI Workspace). |
 
 ### 2.4 Docs & grounding
 
-| Item | Path | Purpose |
-|------|------|--------|
-| **Navigation** | `CLAUDE.md`, `AGENTS.md` | Agent guide; repo structure; quick start. |
-| **Product** | `docs/architecture/PRODUCT_ARCHITECTURE_FROM_CODE.md` | Code-derived product architecture. |
-| **Spine** | `docs/architecture/SPINE_AS_FOUNDATION_ARCHITECTURE.md` | Flows, tenant resolution, schema. |
+| Item                 | Path                                                                                                         | Purpose                                             |
+| -------------------- | ------------------------------------------------------------------------------------------------------------ | --------------------------------------------------- |
+| **Navigation**       | `CLAUDE.md`, `AGENTS.md`                                                                                     | Agent guide; repo structure; quick start.           |
+| **Product**          | `docs/architecture/PRODUCT_ARCHITECTURE_FROM_CODE.md`                                                        | Code-derived product architecture.                  |
+| **Spine**            | `docs/architecture/SPINE_AS_FOUNDATION_ARCHITECTURE.md`                                                      | Flows, tenant resolution, schema.                   |
 | **No-Hallucination** | `public/NO_HALLUCINATION_LIBRARY.md`, `public/llm.txt`, `public/context.json`, `.well-known/ai-context.json` | AI grounding; MCP read-only Library + Knowledge UI. |
 
 ---

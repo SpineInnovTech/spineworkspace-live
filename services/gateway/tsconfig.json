@@ -12,6 +12,11 @@
     "isolatedModules": true,
     "esModuleInterop": true
   },
-  "include": ["src/**/*.ts", "../../admin/src/index.ts", "../../billing/src/index.ts", "../../tenants/src/index.ts"],
+  "include": [
+    "src/**/*.ts",
+    "../admin/src/**/*.ts",
+    "../billing/src/**/*.ts",
+    "../tenants/src/**/*.ts"
+  ],
   "exclude": ["node_modules", "dist"]
 }

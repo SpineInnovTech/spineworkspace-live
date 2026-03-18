@@ -20,9 +20,9 @@ import type {
   ListSubscriptionsResponse,
   Entitlements,
   BillingErrorResponse,
-} from '@integratewise/types';
+} from "@integratewise/types";
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL || 'https://api.integratewise.ai';
+const API_BASE = import.meta.env.VITE_API_BASE_URL || "https://api.integratewise.ai";
 
 export class BillingClient {
   private baseUrl: string;
@@ -46,15 +46,15 @@ export class BillingClient {
    */
   private getHeaders(): HeadersInit {
     const headers: HeadersInit = {
-      'Content-Type': 'application/json',
+      "Content-Type": "application/json",
     };
 
     if (this.token) {
-      headers['Authorization'] = `Bearer ${this.token}`;
+      headers["Authorization"] = `Bearer ${this.token}`;
     }
 
     if (this.tenantId) {
-      headers['x-tenant-id'] = this.tenantId;
+      headers["x-tenant-id"] = this.tenantId;
     }
 
     return headers;
@@ -79,7 +79,7 @@ export class BillingClient {
    */
   async getPlans(): Promise<SKU[]> {
     const response = await fetch(`${this.baseUrl}/api/v1/billing/plans`, {
-      method: 'GET',
+      method: "GET",
       headers: this.getHeaders(),
     });
 
@@ -92,11 +92,11 @@ export class BillingClient {
    */
   async createCheckout(request: CheckoutRequest): Promise<CheckoutResponse> {
     if (!this.tenantId) {
-      throw new Error('Tenant ID not set. Call setAuth() first.');
+      throw new Error("Tenant ID not set. Call setAuth() first.");
     }
 
     const response = await fetch(`${this.baseUrl}/api/v1/billing/checkout`, {
-      method: 'POST',
+      method: "POST",
       headers: this.getHeaders(),
       body: JSON.stringify(request),
     });
@@ -109,11 +109,11 @@ export class BillingClient {
    */
   async getSubscription(): Promise<GetSubscriptionResponse> {
     if (!this.tenantId) {
-      throw new Error('Tenant ID not set. Call setAuth() first.');
+      throw new Error("Tenant ID not set. Call setAuth() first.");
     }
 
     const response = await fetch(`${this.baseUrl}/api/v1/billing/subscription`, {
-      method: 'GET',
+      method: "GET",
       headers: this.getHeaders(),
     });
 
@@ -125,11 +125,11 @@ export class BillingClient {
    */
   async listSubscriptions(): Promise<ListSubscriptionsResponse> {
     if (!this.tenantId) {
-      throw new Error('Tenant ID not set. Call setAuth() first.');
+      throw new Error("Tenant ID not set. Call setAuth() first.");
     }
 
     const response = await fetch(`${this.baseUrl}/api/v1/billing/subscription`, {
-      method: 'GET',
+      method: "GET",
       headers: this.getHeaders(),
     });
 
@@ -141,11 +141,11 @@ export class BillingClient {
    */
   async getEntitlements(): Promise<Entitlements> {
     if (!this.tenantId) {
-      throw new Error('Tenant ID not set. Call setAuth() first.');
+      throw new Error("Tenant ID not set. Call setAuth() first.");
     }
 
     const response = await fetch(`${this.baseUrl}/api/v1/billing/entitlements/${this.tenantId}`, {
-      method: 'GET',
+      method: "GET",
       headers: this.getHeaders(),
     });
 
@@ -158,11 +158,11 @@ export class BillingClient {
    */
   async recordUsage(metricKey: string, quantity: number, metadata?: Record<string, any>) {
     if (!this.tenantId) {
-      throw new Error('Tenant ID not set. Call setAuth() first.');
+      throw new Error("Tenant ID not set. Call setAuth() first.");
     }
 
     const response = await fetch(`${this.baseUrl}/api/v1/billing/usage`, {
-      method: 'POST',
+      method: "POST",
       headers: this.getHeaders(),
       body: JSON.stringify({
         tenantId: this.tenantId,
@@ -180,19 +180,22 @@ export class BillingClient {
    */
   async getUsage(metric?: string, start?: string, end?: string) {
     if (!this.tenantId) {
-      throw new Error('Tenant ID not set. Call setAuth() first.');
+      throw new Error("Tenant ID not set. Call setAuth() first.");
     }
 
     const params = new URLSearchParams();
-    if (metric) params.append('metric', metric);
-    if (start) params.append('start', start);
-    if (end) params.append('end', end);
+    if (metric) params.append("metric", metric);
+    if (start) params.append("start", start);
+    if (end) params.append("end", end);
 
-    const queryString = params.toString() ? `?${params.toString()}` : '';
-    const response = await fetch(`${this.baseUrl}/api/v1/billing/usage/${this.tenantId}${queryString}`, {
-      method: 'GET',
-      headers: this.getHeaders(),
-    });
+    const queryString = params.toString() ? `?${params.toString()}` : "";
+    const response = await fetch(
+      `${this.baseUrl}/api/v1/billing/usage/${this.tenantId}${queryString}`,
+      {
+        method: "GET",
+        headers: this.getHeaders(),
+      }
+    );
 
     return this.handleResponse<{ usage: any[] }>(response);
   }
@@ -202,13 +205,16 @@ export class BillingClient {
    */
   async getInvoices(limit: number = 10) {
     if (!this.tenantId) {
-      throw new Error('Tenant ID not set. Call setAuth() first.');
+      throw new Error("Tenant ID not set. Call setAuth() first.");
     }
 
-    const response = await fetch(`${this.baseUrl}/api/v1/billing/invoices/${this.tenantId}?limit=${limit}`, {
-      method: 'GET',
-      headers: this.getHeaders(),
-    });
+    const response = await fetch(
+      `${this.baseUrl}/api/v1/billing/invoices/${this.tenantId}?limit=${limit}`,
+      {
+        method: "GET",
+        headers: this.getHeaders(),
+      }
+    );
 
     return this.handleResponse<{ invoices: any[] }>(response);
   }
@@ -219,16 +225,16 @@ export class BillingClient {
   async startStripeCheckout(skuId: string, successUrl?: string, cancelUrl?: string) {
     const checkout = await this.createCheckout({
       sku_id: skuId,
-      gateway: 'stripe',
+      gateway: "stripe",
       success_url: successUrl,
       cancel_url: cancelUrl,
     });
 
-    if ('checkout_url' in (checkout as any)) {
+    if ("checkout_url" in (checkout as any)) {
       // Redirect to Stripe checkout
       window.location.href = (checkout as any).checkout_url;
     } else {
-      throw new Error('Invalid Stripe checkout response');
+      throw new Error("Invalid Stripe checkout response");
     }
   }
 
@@ -242,17 +248,17 @@ export class BillingClient {
   ) {
     const checkout = await this.createCheckout({
       sku_id: skuId,
-      gateway: 'razorpay',
+      gateway: "razorpay",
     });
 
-    if (!('order_id' in (checkout as any))) {
-      throw new Error('Invalid Razorpay checkout response');
+    if (!("order_id" in (checkout as any))) {
+      throw new Error("Invalid Razorpay checkout response");
     }
 
     // Load Razorpay SDK if not already loaded
     if (!window.Razorpay) {
-      const script = document.createElement('script');
-      script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+      const script = document.createElement("script");
+      script.src = "https://checkout.razorpay.com/v1/checkout.js";
       script.onload = () => this.initRazorpayCheckout(checkout, onSuccess, onError);
       document.body.appendChild(script);
     } else {
@@ -268,8 +274,8 @@ export class BillingClient {
     onSuccess?: (paymentId: string) => void,
     onError?: (error: string) => void
   ) {
-    if (!('order_id' in checkout)) {
-      throw new Error('Invalid Razorpay response');
+    if (!("order_id" in checkout)) {
+      throw new Error("Invalid Razorpay response");
     }
 
     const options = {
@@ -277,8 +283,8 @@ export class BillingClient {
       order_id: checkout.order_id,
       amount: checkout.amount,
       currency: checkout.currency,
-      name: 'IntegrateWise',
-      description: 'Plan Upgrade',
+      name: "IntegrateWise",
+      description: "Plan Upgrade",
       handler: (response: any) => {
         onSuccess?.(response.razorpay_payment_id);
       },
@@ -286,12 +292,12 @@ export class BillingClient {
         // Could be populated with user data
       },
       theme: {
-        color: '#0a0a0a',
+        color: "#0a0a0a",
       },
     };
 
     const rzp = new (window as any).Razorpay(options);
-    rzp.on('payment.failed', (response: any) => {
+    rzp.on("payment.failed", (response: any) => {
       onError?.(response.error.description);
     });
     rzp.open();

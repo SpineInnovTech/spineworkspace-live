@@ -42,9 +42,9 @@ You can strengthen your note further by:
 
 5. Adding acceptance criteria-like checks in next steps. Your next steps are good, but you can phrase them almost like tests:
 
- ▫ “Given a non-business Sales user, when they log in, they should only see deep dives: ‎⁠salesops⁠, ‎⁠revops⁠.”
+▫ “Given a non-business Sales user, when they log in, they should only see deep dives: ‎⁠salesops⁠, ‎⁠revops⁠.”
 
- ▫ “Given a CS user, ‎⁠account-success⁠ should be visible and highlighted correctly when active.”
+▫ “Given a CS user, ‎⁠account-success⁠ should be visible and highlighted correctly when active.”
 
 Additional information that might be helpful
 

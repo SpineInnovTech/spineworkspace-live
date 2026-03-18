@@ -1,50 +1,50 @@
 /**
  * Circuit Breaker Pattern
- * 
+ *
  * Prevents cascading failures by stopping calls to failing services.
  * States: CLOSED (normal) → OPEN (failing) → HALF_OPEN (testing)
- * 
+ *
  * @integratewise/lib
  */
 
-export type CircuitState = "closed" | "open" | "half-open"
+export type CircuitState = "closed" | "open" | "half-open";
 
 export interface CircuitBreakerOptions {
   /** Number of failures before opening circuit */
-  failureThreshold: number
+  failureThreshold: number;
   /** Time in ms to wait before attempting recovery */
-  resetTimeoutMs: number
+  resetTimeoutMs: number;
   /** Number of successful calls needed to close circuit from half-open */
-  successThreshold: number
+  successThreshold: number;
   /** Optional name for logging */
-  name?: string
+  name?: string;
 }
 
 export interface CircuitBreakerStats {
-  state: CircuitState
-  failures: number
-  successes: number
-  lastFailure: Date | null
-  lastSuccess: Date | null
-  totalCalls: number
-  totalFailures: number
+  state: CircuitState;
+  failures: number;
+  successes: number;
+  lastFailure: Date | null;
+  lastSuccess: Date | null;
+  totalCalls: number;
+  totalFailures: number;
 }
 
 const DEFAULT_OPTIONS: CircuitBreakerOptions = {
   failureThreshold: 5,
   resetTimeoutMs: 30_000,
   successThreshold: 3,
-}
+};
 
 export class CircuitBreaker {
-  private state: CircuitState = "closed"
-  private failures = 0
-  private successes = 0
-  private lastFailureTime = 0
-  private totalCalls = 0
-  private totalFailures = 0
-  private lastSuccess: Date | null = null
-  private lastFailure: Date | null = null
+  private state: CircuitState = "closed";
+  private failures = 0;
+  private successes = 0;
+  private lastFailureTime = 0;
+  private totalCalls = 0;
+  private totalFailures = 0;
+  private lastSuccess: Date | null = null;
+  private lastFailure: Date | null = null;
 
   constructor(
     private readonly name: string,
@@ -55,24 +55,24 @@ export class CircuitBreaker {
    * Execute a function with circuit breaker protection
    */
   async execute<T>(fn: () => Promise<T>): Promise<T> {
-    this.totalCalls++
+    this.totalCalls++;
 
     // Check if circuit should transition from open to half-open
     if (this.state === "open") {
       if (Date.now() - this.lastFailureTime >= this.options.resetTimeoutMs) {
-        this.transitionTo("half-open")
+        this.transitionTo("half-open");
       } else {
-        throw new CircuitOpenError(this.name, this.getRemainingTimeout())
+        throw new CircuitOpenError(this.name, this.getRemainingTimeout());
       }
     }
 
     try {
-      const result = await fn()
-      this.onSuccess()
-      return result
+      const result = await fn();
+      this.onSuccess();
+      return result;
     } catch (error) {
-      this.onFailure()
-      throw error
+      this.onFailure();
+      throw error;
     }
   }
 
@@ -80,56 +80,56 @@ export class CircuitBreaker {
    * Wrap a function to be protected by this circuit breaker
    */
   wrap<T extends (...args: any[]) => Promise<any>>(fn: T): T {
-    return ((...args: Parameters<T>) => this.execute(() => fn(...args))) as T
+    return ((...args: Parameters<T>) => this.execute(() => fn(...args))) as T;
   }
 
   private onSuccess(): void {
-    this.lastSuccess = new Date()
-    this.failures = 0
+    this.lastSuccess = new Date();
+    this.failures = 0;
 
     if (this.state === "half-open") {
-      this.successes++
+      this.successes++;
       if (this.successes >= this.options.successThreshold) {
-        this.transitionTo("closed")
+        this.transitionTo("closed");
       }
     }
   }
 
   private onFailure(): void {
-    this.failures++
-    this.totalFailures++
-    this.lastFailureTime = Date.now()
-    this.lastFailure = new Date()
+    this.failures++;
+    this.totalFailures++;
+    this.lastFailureTime = Date.now();
+    this.lastFailure = new Date();
 
     if (this.state === "half-open") {
       // Any failure in half-open immediately opens the circuit
-      this.transitionTo("open")
+      this.transitionTo("open");
     } else if (this.failures >= this.options.failureThreshold) {
-      this.transitionTo("open")
+      this.transitionTo("open");
     }
   }
 
   private transitionTo(newState: CircuitState): void {
-    const oldState = this.state
-    this.state = newState
+    const oldState = this.state;
+    this.state = newState;
 
     if (newState === "half-open") {
-      this.successes = 0
+      this.successes = 0;
     } else if (newState === "closed") {
-      this.failures = 0
-      this.successes = 0
+      this.failures = 0;
+      this.successes = 0;
     }
 
-    console.log(`[CircuitBreaker:${this.name}] ${oldState} → ${newState}`)
+    console.log(`[CircuitBreaker:${this.name}] ${oldState} → ${newState}`);
   }
 
   private getRemainingTimeout(): number {
-    return Math.max(0, this.options.resetTimeoutMs - (Date.now() - this.lastFailureTime))
+    return Math.max(0, this.options.resetTimeoutMs - (Date.now() - this.lastFailureTime));
   }
 
   /** Get current state */
   getState(): CircuitState {
-    return this.state
+    return this.state;
   }
 
   /** Get statistics */
@@ -142,28 +142,28 @@ export class CircuitBreaker {
       lastSuccess: this.lastSuccess,
       totalCalls: this.totalCalls,
       totalFailures: this.totalFailures,
-    }
+    };
   }
 
   /** Force circuit to open state */
   forceOpen(): void {
-    this.transitionTo("open")
-    this.lastFailureTime = Date.now()
+    this.transitionTo("open");
+    this.lastFailureTime = Date.now();
   }
 
   /** Force circuit to closed state */
   forceClose(): void {
-    this.transitionTo("closed")
+    this.transitionTo("closed");
   }
 
   /** Check if circuit allows requests */
   isAllowed(): boolean {
-    if (this.state === "closed") return true
-    if (this.state === "half-open") return true
+    if (this.state === "closed") return true;
+    if (this.state === "half-open") return true;
     if (this.state === "open") {
-      return Date.now() - this.lastFailureTime >= this.options.resetTimeoutMs
+      return Date.now() - this.lastFailureTime >= this.options.resetTimeoutMs;
     }
-    return false
+    return false;
   }
 }
 
@@ -172,8 +172,8 @@ export class CircuitOpenError extends Error {
     public readonly circuitName: string,
     public readonly retryAfterMs: number
   ) {
-    super(`Circuit breaker '${circuitName}' is open. Retry after ${retryAfterMs}ms`)
-    this.name = "CircuitOpenError"
+    super(`Circuit breaker '${circuitName}' is open. Retry after ${retryAfterMs}ms`);
+    this.name = "CircuitOpenError";
   }
 }
 
@@ -199,7 +199,7 @@ export const circuitBreakers = {
     resetTimeoutMs: 15_000,
     successThreshold: 5,
   }),
-}
+};
 
 /**
  * Factory function to create a new circuit breaker
@@ -208,5 +208,5 @@ export function createCircuitBreaker(
   name: string,
   options?: Partial<CircuitBreakerOptions>
 ): CircuitBreaker {
-  return new CircuitBreaker(name, { ...DEFAULT_OPTIONS, ...options })
+  return new CircuitBreaker(name, { ...DEFAULT_OPTIONS, ...options });
 }

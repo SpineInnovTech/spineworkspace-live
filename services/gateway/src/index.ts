@@ -13,9 +13,9 @@
  * Internal services (no service binding needed):
  * - admin, billing, tenants — handled directly
  */
-import adminApp from '../../admin/src/index';
-import billingApp from '../../billing/src/index';
-import tenantsApp from '../../tenants/src/index';
+import adminApp from "../../admin/src/index";
+import billingApp from "../../billing/src/index";
+import tenantsApp from "../../tenants/src/index";
 
 export interface Env {
   // Consolidated downstream Workers (v3.6: 5 external + L2)
@@ -30,6 +30,8 @@ export interface Env {
   // KV
   RATE_LIMITS: KVNamespace;
   SESSIONS: KVNamespace;
+  /** Connector install/runtime status + installation-id→tenant mappings (shared) */
+  CONNECTOR_STATUS?: KVNamespace;
   SIGNAL_CACHE?: KVNamespace;
   METRICS?: KVNamespace;
   // Secrets
@@ -49,49 +51,49 @@ export interface Env {
 }
 
 function corsHeaders(env: Env, request: Request): Record<string, string> {
-  const allowed = env.ALLOWED_ORIGINS ? env.ALLOWED_ORIGINS.split(',').map(o => o.trim()) : [];
-  const origin = request.headers.get('Origin') || '';
-  const allowOrigin = allowed.includes(origin) ? origin : allowed[0] || '';
-  return allowOrigin ? { 'Access-Control-Allow-Origin': allowOrigin } : {};
+  const allowed = env.ALLOWED_ORIGINS ? env.ALLOWED_ORIGINS.split(",").map((o) => o.trim()) : [];
+  const origin = request.headers.get("Origin") || "";
+  const allowOrigin = allowed.includes(origin) ? origin : allowed[0] || "";
+  return allowOrigin ? { "Access-Control-Allow-Origin": allowOrigin } : {};
 }
 
 // Route table: path prefix → binding name or 'INTERNAL_ADMIN' | 'INTERNAL_BILLING' | 'INTERNAL_TENANTS'
-type RouteTarget = keyof Env | 'INTERNAL_ADMIN' | 'INTERNAL_BILLING' | 'INTERNAL_TENANTS';
+type RouteTarget = keyof Env | "INTERNAL_ADMIN" | "INTERNAL_BILLING" | "INTERNAL_TENANTS";
 const ROUTES: [string, RouteTarget][] = [
-  ['/api/v1/billing', 'INTERNAL_BILLING'],
-  ['/api/v1/tenants', 'INTERNAL_TENANTS'],
-  ['/api/v1/analytics', 'BFF'],
-  ['/api/v1/agents', 'INTELLIGENCE'],
-  ['/api/v1/connectors', 'CONNECTOR'],
-  ['/api/v1/connector', 'CONNECTOR'],
-  ['/api/v1/pipeline', 'PIPELINE'],
-  ['/api/v1/intelligence', 'INTELLIGENCE'],
-  ['/api/v1/cognitive/spine', 'PIPELINE'],
-  ['/api/v1/cognitive/evidence', 'BFF'],
-  ['/api/v1/cognitive/memories', 'KNOWLEDGE'],
-  ['/api/v1/cognitive/signals', 'INTELLIGENCE'],
-  ['/api/v1/cognitive/think', 'INTELLIGENCE'],
-  ['/api/v1/cognitive/act', 'INTELLIGENCE'],
-  ['/api/v1/cognitive/govern', 'INTELLIGENCE'],
-  ['/api/v1/cognitive/context-to-truth', 'INTELLIGENCE'],
-  ['/api/v1/cognitive/hitl', 'BFF'],
-  ['/api/v1/brainstorm', 'INTELLIGENCE'],
-  ['/api/v1/knowledge', 'KNOWLEDGE'],
-  ['/api/v1/workspace', 'BFF'],
-  ['/api/v1/cognitive/twin', 'INTELLIGENCE'],
-  ['/api/v1/cognitive/insights', 'INTELLIGENCE'],
-  ['/api/v1/cognitive/audit', 'BFF'],
-  ['/api/v1/cognitive/agents', 'INTELLIGENCE'],
-  ['/api/v1/l2', 'L2'],
-  ['/ws', 'BFF'],
-  ['/sse', 'BFF'],
-  ['/stream', 'BFF'],
-  ['/admin', 'INTERNAL_ADMIN'],
-  ['/oauth', 'INTERNAL_TENANTS'],
-  ['/webhooks/slack-workflow', 'WEBHOOK_INGRESS'],
-  ['/webhooks/slack/interactivity', 'WEBHOOK_INGRESS'],
-  ['/webhooks/billing', 'INTERNAL_BILLING'],
-  ['/webhooks', 'WEBHOOK_INGRESS'],
+  ["/api/v1/billing", "INTERNAL_BILLING"],
+  ["/api/v1/tenants", "INTERNAL_TENANTS"],
+  ["/api/v1/analytics", "BFF"],
+  ["/api/v1/agents", "INTELLIGENCE"],
+  ["/api/v1/connectors", "CONNECTOR"],
+  ["/api/v1/connector", "CONNECTOR"],
+  ["/api/v1/pipeline", "PIPELINE"],
+  ["/api/v1/intelligence", "INTELLIGENCE"],
+  ["/api/v1/cognitive/spine", "PIPELINE"],
+  ["/api/v1/cognitive/evidence", "BFF"],
+  ["/api/v1/cognitive/memories", "KNOWLEDGE"],
+  ["/api/v1/cognitive/signals", "INTELLIGENCE"],
+  ["/api/v1/cognitive/think", "INTELLIGENCE"],
+  ["/api/v1/cognitive/act", "INTELLIGENCE"],
+  ["/api/v1/cognitive/govern", "INTELLIGENCE"],
+  ["/api/v1/cognitive/context-to-truth", "INTELLIGENCE"],
+  ["/api/v1/cognitive/hitl", "BFF"],
+  ["/api/v1/brainstorm", "INTELLIGENCE"],
+  ["/api/v1/knowledge", "KNOWLEDGE"],
+  ["/api/v1/workspace", "BFF"],
+  ["/api/v1/cognitive/twin", "INTELLIGENCE"],
+  ["/api/v1/cognitive/insights", "INTELLIGENCE"],
+  ["/api/v1/cognitive/audit", "BFF"],
+  ["/api/v1/cognitive/agents", "INTELLIGENCE"],
+  ["/api/v1/l2", "L2"],
+  ["/ws", "BFF"],
+  ["/sse", "BFF"],
+  ["/stream", "BFF"],
+  ["/admin", "INTERNAL_ADMIN"],
+  ["/oauth", "INTERNAL_TENANTS"],
+  ["/webhooks/slack-workflow", "WEBHOOK_INGRESS"],
+  ["/webhooks/slack/interactivity", "WEBHOOK_INGRESS"],
+  ["/webhooks/billing", "INTERNAL_BILLING"],
+  ["/webhooks", "WEBHOOK_INGRESS"],
 ];
 
 /**
@@ -100,32 +102,32 @@ const ROUTES: [string, RouteTarget][] = [
 function routeAdminRequest(request: Request, env: Env): Promise<Response> {
   const url = new URL(request.url);
   const path = url.pathname;
-  const rest = path.startsWith('/admin') ? path.slice('/admin'.length) || '/' : path;
+  const rest = path.startsWith("/admin") ? path.slice("/admin".length) || "/" : path;
   const rewrittenUrl = new URL(request.url);
   rewrittenUrl.pathname = rest;
   const rewritten = new Request(rewrittenUrl.toString(), {
     method: request.method,
     headers: request.headers,
-    body: request.method !== 'GET' && request.method !== 'HEAD' ? request.body : undefined,
+    body: request.method !== "GET" && request.method !== "HEAD" ? request.body : undefined,
   });
   return Promise.resolve(adminApp.fetch(rewritten, env));
 }
 
 function routeRequest(request: Request, env: Env, target: RouteTarget): Promise<Response> {
   switch (target) {
-    case 'INTERNAL_ADMIN':
+    case "INTERNAL_ADMIN":
       return routeAdminRequest(request, env);
-    case 'INTERNAL_BILLING':
+    case "INTERNAL_BILLING":
       return routeBillingRequest(request, env);
-    case 'CONNECTOR':
+    case "CONNECTOR":
       return routeConnectorRequest(request, env);
-    case 'INTELLIGENCE':
+    case "INTELLIGENCE":
       return routeIntelligenceRequest(request, env);
-    case 'KNOWLEDGE':
+    case "KNOWLEDGE":
       return routeKnowledgeRequest(request, env);
-    case 'INTERNAL_TENANTS':
+    case "INTERNAL_TENANTS":
       return routeTenantsRequest(request, env);
-    case 'WEBHOOK_INGRESS':
+    case "WEBHOOK_INGRESS":
       return routeWebhookIngressRequest(request, env);
     default:
       return Promise.resolve((env[target] as Fetcher).fetch(request));
@@ -143,17 +145,17 @@ function routeRequest(request: Request, env: Env, target: RouteTarget): Promise<
 function routeTenantsRequest(request: Request, env: Env): Promise<Response> {
   const url = new URL(request.url);
   let path = url.pathname;
-  if (path.startsWith('/api/v1/tenants')) {
-    path = path.slice('/api/v1/tenants'.length) || '/';
-  } else if (path.startsWith('/oauth')) {
-    path = path.slice('/oauth'.length) || '/';
+  if (path.startsWith("/api/v1/tenants")) {
+    path = path.slice("/api/v1/tenants".length) || "/";
+  } else if (path.startsWith("/oauth")) {
+    path = path.slice("/oauth".length) || "/";
   }
   const rewrittenUrl = new URL(request.url);
   rewrittenUrl.pathname = path;
   const rewrittenRequest = new Request(rewrittenUrl.toString(), {
     method: request.method,
     headers: request.headers,
-    body: request.method !== 'GET' && request.method !== 'HEAD' ? request.body : undefined,
+    body: request.method !== "GET" && request.method !== "HEAD" ? request.body : undefined,
   });
   return Promise.resolve(tenantsApp.fetch(rewrittenRequest, env));
 }
@@ -163,20 +165,27 @@ function routeWebhookIngressRequest(request: Request, env: Env): Promise<Respons
     // Fallback to CONNECTOR if webhook-ingress not deployed
     return routeConnectorRequest(request, env);
   }
-  
+
   const url = new URL(request.url);
-  
+
   // Route specific provider webhooks
   const providerMatch = url.pathname.match(/^\/webhooks\/([^/]+)$/);
   if (providerMatch) {
     const provider = providerMatch[1];
-    const allowedProviders = ['hubspot', 'salesforce', 'stripe', 'github'];
-    
+    const allowedProviders = [
+      "hubspot",
+      "salesforce",
+      "stripe",
+      "github",
+      "slack",
+      "slack-workflow",
+    ];
+
     if (!allowedProviders.includes(provider)) {
-      return Promise.resolve(new Response('Unknown webhook provider', { status: 400 }));
+      return Promise.resolve(new Response("Unknown webhook provider", { status: 400 }));
     }
   }
-  
+
   // Route to webhook-ingress service
   return env.WEBHOOK_INGRESS.fetch(request);
 }
@@ -186,52 +195,57 @@ function routeIntelligenceRequest(request: Request, env: Env): Promise<Response>
   let rewrittenPath = url.pathname;
 
   // /api/v1/intelligence/* -> think/govern compatible paths
-  if (rewrittenPath === '/api/v1/intelligence/signals') {
-    rewrittenPath = '/v1/signals';
-  } else if (rewrittenPath === '/api/v1/intelligence/situations') {
-    rewrittenPath = '/v1/situations';
-  } else if (rewrittenPath === '/api/v1/intelligence/agents') {
-    rewrittenPath = '/health';
-  } else if (rewrittenPath.startsWith('/api/v1/intelligence/accelerator/')) {
-    rewrittenPath = rewrittenPath.replace('/api/v1/intelligence/accelerator/', '/v1/accelerator/');
+  if (rewrittenPath === "/api/v1/intelligence/signals") {
+    rewrittenPath = "/v1/signals";
+  } else if (rewrittenPath === "/api/v1/intelligence/situations") {
+    rewrittenPath = "/v1/situations";
+  } else if (rewrittenPath === "/api/v1/intelligence/agents") {
+    rewrittenPath = "/health";
+  } else if (rewrittenPath.startsWith("/api/v1/intelligence/accelerator/")) {
+    rewrittenPath = rewrittenPath.replace("/api/v1/intelligence/accelerator/", "/v1/accelerator/");
   }
 
   // /api/v1/cognitive/twin/* -> digital twin (proactive + memories) on think/cognitive-brain
-  if (rewrittenPath.startsWith('/api/v1/cognitive/twin')) {
-    rewrittenPath = rewrittenPath.replace('/api/v1/cognitive/twin', '/v1/twin');
-  } else if (rewrittenPath === '/api/v1/cognitive/insights' || rewrittenPath.startsWith('/api/v1/cognitive/insights/')) {
-    rewrittenPath = rewrittenPath.replace('/api/v1/cognitive/insights', '/v1/insights');
-  } else if (rewrittenPath === '/api/v1/brainstorm' || rewrittenPath === '/api/v1/brainstorm/') {
-    rewrittenPath = '/v1/brainstorm';
+  if (rewrittenPath.startsWith("/api/v1/cognitive/twin")) {
+    rewrittenPath = rewrittenPath.replace("/api/v1/cognitive/twin", "/v1/twin");
+  } else if (
+    rewrittenPath === "/api/v1/cognitive/insights" ||
+    rewrittenPath.startsWith("/api/v1/cognitive/insights/")
+  ) {
+    rewrittenPath = rewrittenPath.replace("/api/v1/cognitive/insights", "/v1/insights");
+  } else if (rewrittenPath === "/api/v1/brainstorm" || rewrittenPath === "/api/v1/brainstorm/") {
+    rewrittenPath = "/v1/brainstorm";
   }
   // /api/v1/cognitive/* -> consolidated intelligence routes
-  if (rewrittenPath === '/api/v1/cognitive/signals') {
-    rewrittenPath = '/v1/signals';
-  } else if (rewrittenPath === '/api/v1/cognitive/context-to-truth') {
-    rewrittenPath = '/v1/cognitive/context-to-truth';
-  } else if (rewrittenPath.startsWith('/api/v1/cognitive/context-to-truth/')) {
-    rewrittenPath = rewrittenPath.replace('/api/v1/cognitive/', '/v1/cognitive/');
-  } else if (rewrittenPath === '/api/v1/cognitive/think/analyze') {
-    rewrittenPath = '/v1/think/analyze';
-  } else if (rewrittenPath === '/api/v1/cognitive/act/execute') {
-    rewrittenPath = '/act/execute';
-  } else if (rewrittenPath === '/api/v1/cognitive/govern/policies') {
-    rewrittenPath = '/v1/policies';
-  } else if (rewrittenPath.startsWith('/api/v1/cognitive/govern/policies/')) {
-    rewrittenPath = rewrittenPath.replace('/api/v1/cognitive/govern/policies/', '/v1/policies/');
+  if (rewrittenPath === "/api/v1/cognitive/signals") {
+    rewrittenPath = "/v1/signals";
+  } else if (rewrittenPath === "/api/v1/cognitive/context-to-truth") {
+    rewrittenPath = "/v1/cognitive/context-to-truth";
+  } else if (rewrittenPath.startsWith("/api/v1/cognitive/context-to-truth/")) {
+    rewrittenPath = rewrittenPath.replace("/api/v1/cognitive/", "/v1/cognitive/");
+  } else if (rewrittenPath === "/api/v1/cognitive/think/analyze") {
+    rewrittenPath = "/v1/think/analyze";
+  } else if (rewrittenPath === "/api/v1/cognitive/act/execute") {
+    rewrittenPath = "/act/execute";
+  } else if (rewrittenPath === "/api/v1/cognitive/govern/policies") {
+    rewrittenPath = "/v1/policies";
+  } else if (rewrittenPath.startsWith("/api/v1/cognitive/govern/policies/")) {
+    rewrittenPath = rewrittenPath.replace("/api/v1/cognitive/govern/policies/", "/v1/policies/");
   }
 
   // /api/v1/agents/* frontend aliases -> agents worker routes
-  if (rewrittenPath === '/api/v1/agents/colony/run') {
-    rewrittenPath = '/colony/run';
-  } else if (rewrittenPath.startsWith('/api/v1/agents/colony/history/')) {
-    rewrittenPath = rewrittenPath.replace('/api/v1/agents/colony/history/', '/colony/history/');
-  } else if (rewrittenPath.startsWith('/api/v1/agents/colony/')) {
-    rewrittenPath = rewrittenPath.replace('/api/v1/agents/colony/', '/colony/');
-  } else if (rewrittenPath === '/api/v1/agents/health') {
-    rewrittenPath = '/health';
+  if (rewrittenPath === "/api/v1/agents/colony/run") {
+    rewrittenPath = "/colony/run";
+  } else if (rewrittenPath.startsWith("/api/v1/agents/colony/history/")) {
+    rewrittenPath = rewrittenPath.replace("/api/v1/agents/colony/history/", "/colony/history/");
+  } else if (rewrittenPath.startsWith("/api/v1/agents/colony/")) {
+    rewrittenPath = rewrittenPath.replace("/api/v1/agents/colony/", "/colony/");
+  } else if (rewrittenPath === "/api/v1/agents/health") {
+    rewrittenPath = "/health";
   } else {
-    const agentRunMatch = rewrittenPath.match(/^\/api\/v1\/agents\/(research|analyst|writer|planner|executor)$/);
+    const agentRunMatch = rewrittenPath.match(
+      /^\/api\/v1\/agents\/(research|analyst|writer|planner|executor)$/
+    );
     if (agentRunMatch) {
       rewrittenPath = `/agent/${agentRunMatch[1]}`;
     }
@@ -252,26 +266,26 @@ function routeBillingRequest(request: Request, env: Env): Promise<Response> {
   let rewrittenPath = url.pathname;
 
   // Legacy aliases for billing endpoints implemented under /v1/* in billing service.
-  if (rewrittenPath.startsWith('/api/v1/billing/entitlements/')) {
-    rewrittenPath = rewrittenPath.replace('/api/v1/billing/entitlements/', '/v1/entitlements/');
-  } else if (rewrittenPath.startsWith('/api/v1/billing/usage/')) {
-    rewrittenPath = rewrittenPath.replace('/api/v1/billing/usage/', '/v1/usage/');
-  } else if (rewrittenPath === '/api/v1/billing/usage') {
-    rewrittenPath = '/v1/usage';
-  } else if (rewrittenPath.startsWith('/api/v1/billing/invoices/')) {
-    rewrittenPath = rewrittenPath.replace('/api/v1/billing/invoices/', '/v1/invoices/');
-  } else if (rewrittenPath === '/api/v1/billing/subscriptions') {
-    rewrittenPath = '/v1/subscriptions';
-  } else if (rewrittenPath.startsWith('/api/v1/billing/subscriptions/')) {
-    rewrittenPath = rewrittenPath.replace('/api/v1/billing/subscriptions/', '/v1/subscriptions/');
-  } else if (rewrittenPath.startsWith('/api/v1/billing')) {
+  if (rewrittenPath.startsWith("/api/v1/billing/entitlements/")) {
+    rewrittenPath = rewrittenPath.replace("/api/v1/billing/entitlements/", "/v1/entitlements/");
+  } else if (rewrittenPath.startsWith("/api/v1/billing/usage/")) {
+    rewrittenPath = rewrittenPath.replace("/api/v1/billing/usage/", "/v1/usage/");
+  } else if (rewrittenPath === "/api/v1/billing/usage") {
+    rewrittenPath = "/v1/usage";
+  } else if (rewrittenPath.startsWith("/api/v1/billing/invoices/")) {
+    rewrittenPath = rewrittenPath.replace("/api/v1/billing/invoices/", "/v1/invoices/");
+  } else if (rewrittenPath === "/api/v1/billing/subscriptions") {
+    rewrittenPath = "/v1/subscriptions";
+  } else if (rewrittenPath.startsWith("/api/v1/billing/subscriptions/")) {
+    rewrittenPath = rewrittenPath.replace("/api/v1/billing/subscriptions/", "/v1/subscriptions/");
+  } else if (rewrittenPath.startsWith("/api/v1/billing")) {
     // Canonical billing v1 namespace is /v1/billing/* for plan, checkout, and webhook APIs.
-    rewrittenPath = rewrittenPath.replace(/^\/api/, '');
+    rewrittenPath = rewrittenPath.replace(/^\/api/, "");
   }
 
   // Backward compatibility for legacy webhook ingress path.
-  if (rewrittenPath.startsWith('/webhooks/billing/')) {
-    rewrittenPath = rewrittenPath.replace('/webhooks/billing/', '/v1/billing/webhooks/');
+  if (rewrittenPath.startsWith("/webhooks/billing/")) {
+    rewrittenPath = rewrittenPath.replace("/webhooks/billing/", "/v1/billing/webhooks/");
   }
 
   if (rewrittenPath !== url.pathname) {
@@ -293,69 +307,87 @@ function routeConnectorRequest(request: Request, env: Env): Promise<Response> {
   // Route to provider-scoped status endpoint handled by connector service.
   const hubspotStatusMatch = rewrittenPath.match(/^\/api\/v1\/connector\/status\/(.+)$/);
   if (hubspotStatusMatch) {
-    rewrittenPath = '/api/v1/connector/status/hubspot';
+    rewrittenPath = "/api/v1/connector/status/hubspot";
   }
 
   // Sync: route to CONNECTOR (Loader) for initial hydration and delta sync.
   // Auth: same as other API routes (JWT → x-tenant-id); wire strict auth after final testing.
   const syncMatch = rewrittenPath.match(/^\/api\/v1\/connector\/sync\/([^/]+)\/([^/]+)$/);
-  if (syncMatch && request.method === 'POST') {
-    return env.CONNECTOR.fetch(new Request(request.url, {
-      method: 'POST',
-      headers: request.headers,
-      body: request.body,
-    }));
+  if (syncMatch && request.method === "POST") {
+    return env.CONNECTOR.fetch(
+      new Request(request.url, {
+        method: "POST",
+        headers: request.headers,
+        body: request.body,
+      })
+    );
   }
 
   // Connector catalog (available connectors for discovery)
-  if (rewrittenPath === '/api/v1/connectors/catalog') {
-    return Promise.resolve(tenantsApp.fetch(
-      new Request(new URL('/v1/connectors/catalog', request.url).toString(), request),
-      env,
-    ));
+  if (rewrittenPath === "/api/v1/connectors/catalog") {
+    return Promise.resolve(
+      tenantsApp.fetch(
+        new Request(new URL("/v1/connectors/catalog", request.url).toString(), request),
+        env
+      )
+    );
   }
 
   // Support legacy/pluralized frontend connector routes.
-  if (rewrittenPath === '/api/v1/connectors/list' || rewrittenPath === '/api/v1/connector/list') {
+  if (rewrittenPath === "/api/v1/connectors/list" || rewrittenPath === "/api/v1/connector/list") {
     // Route to tenants service which queries Supabase connectors table
-    return Promise.resolve(tenantsApp.fetch(
-      new Request(new URL('/v1/connectors/list', request.url).toString(), request),
-      env,
-    ));
+    return Promise.resolve(
+      tenantsApp.fetch(
+        new Request(new URL("/v1/connectors/list", request.url).toString(), request),
+        env
+      )
+    );
   } else {
     // OAuth authorize/callback → route to tenants service (full OAuth implementation)
     const authorizeMatch = rewrittenPath.match(/^\/api\/v1\/connectors\/([^/]+)\/authorize$/);
     if (authorizeMatch) {
-      return Promise.resolve(tenantsApp.fetch(
-        new Request(new URL(`/v1/connectors/${authorizeMatch[1]}/authorize`, request.url).toString(), request),
-        env,
-      ));
+      return Promise.resolve(
+        tenantsApp.fetch(
+          new Request(
+            new URL(`/v1/connectors/${authorizeMatch[1]}/authorize`, request.url).toString(),
+            request
+          ),
+          env
+        )
+      );
     }
 
     const callbackMatch = rewrittenPath.match(/^\/api\/v1\/connectors\/([^/]+)\/callback$/);
     if (callbackMatch) {
       const callbackUrl = new URL(`/v1/connectors/${callbackMatch[1]}/callback`, request.url);
       callbackUrl.search = url.search;
-      return Promise.resolve(tenantsApp.fetch(
-        new Request(callbackUrl.toString(), request),
-        env,
-      ));
+      return Promise.resolve(tenantsApp.fetch(new Request(callbackUrl.toString(), request), env));
     }
 
     const disconnectMatch = rewrittenPath.match(/^\/api\/v1\/connectors\/([^/]+)\/disconnect$/);
     if (disconnectMatch) {
-      return Promise.resolve(tenantsApp.fetch(
-        new Request(new URL(`/v1/connectors/${disconnectMatch[1]}/disconnect`, request.url).toString(), request),
-        env,
-      ));
+      return Promise.resolve(
+        tenantsApp.fetch(
+          new Request(
+            new URL(`/v1/connectors/${disconnectMatch[1]}/disconnect`, request.url).toString(),
+            request
+          ),
+          env
+        )
+      );
     }
 
     const statusMatch = rewrittenPath.match(/^\/api\/v1\/connectors\/([^/]+)\/status$/);
     if (statusMatch) {
-      return Promise.resolve(tenantsApp.fetch(
-        new Request(new URL(`/v1/connectors/${statusMatch[1]}/status`, request.url).toString(), request),
-        env,
-      ));
+      return Promise.resolve(
+        tenantsApp.fetch(
+          new Request(
+            new URL(`/v1/connectors/${statusMatch[1]}/status`, request.url).toString(),
+            request
+          ),
+          env
+        )
+      );
     }
   }
 
@@ -366,7 +398,7 @@ function routeConnectorRequest(request: Request, env: Env): Promise<Response> {
     const rewrittenRequest = new Request(rewrittenUrl.toString(), {
       method: rewrittenMethod,
       headers: request.headers,
-      body: rewrittenMethod === 'GET' || rewrittenMethod === 'HEAD' ? undefined : request.body,
+      body: rewrittenMethod === "GET" || rewrittenMethod === "HEAD" ? undefined : request.body,
     });
     return env.CONNECTOR.fetch(rewrittenRequest);
   }
@@ -379,34 +411,34 @@ function routeKnowledgeRequest(request: Request, env: Env): Promise<Response> {
   let rewrittenPath = url.pathname;
 
   // Gateway /api/v1/knowledge/* compatibility for knowledge worker path contracts.
-  if (rewrittenPath === '/api/v1/knowledge/search') {
-    rewrittenPath = '/knowledge/search';
-  } else if (rewrittenPath === '/api/v1/knowledge/sessions') {
-    rewrittenPath = '/knowledge/search/sessions';
-  } else if (rewrittenPath === '/api/v1/knowledge/upload') {
-    rewrittenPath = '/v1/store/upload';
-  } else if (rewrittenPath === '/api/v1/knowledge/ingest') {
-    rewrittenPath = '/v1/knowledge/ingest';
-  } else if (rewrittenPath.startsWith('/api/v1/knowledge/processing-status/')) {
-    rewrittenPath = rewrittenPath.replace('/api/v1/knowledge/', '/v1/knowledge/');
-  } else if (rewrittenPath === '/api/v1/knowledge/extraction-feedback') {
-    rewrittenPath = '/v1/knowledge/extraction-feedback';
-  } else if (rewrittenPath.startsWith('/api/v1/knowledge/reprocess/')) {
-    rewrittenPath = rewrittenPath.replace('/api/v1/knowledge/', '/v1/knowledge/');
-  } else if (rewrittenPath.startsWith('/api/v1/knowledge/triage')) {
-    rewrittenPath = rewrittenPath.replace('/api/v1/knowledge/triage', '/v1/triage');
-  } else if (rewrittenPath === '/api/v1/knowledge/inbox') {
-    rewrittenPath = '/v1/knowledge/inbox';
-  } else if (rewrittenPath === '/api/v1/knowledge/documents') {
-    rewrittenPath = '/v1/knowledge/documents';
-  } else if (rewrittenPath.startsWith('/api/v1/knowledge/topics/')) {
-    rewrittenPath = rewrittenPath.replace('/api/v1/knowledge/', '/v1/knowledge/');
-  } else if (rewrittenPath === '/api/v1/knowledge/topics') {
-    rewrittenPath = '/v1/knowledge/topics';
-  } else if (rewrittenPath.startsWith('/api/v1/knowledge/memories')) {
-    rewrittenPath = rewrittenPath.replace('/api/v1/knowledge/', '/v1/knowledge/');
-  } else if (rewrittenPath.startsWith('/api/v1/cognitive/memories')) {
-    rewrittenPath = rewrittenPath.replace('/api/v1/cognitive/memories', '/v1/knowledge/memories');
+  if (rewrittenPath === "/api/v1/knowledge/search") {
+    rewrittenPath = "/knowledge/search";
+  } else if (rewrittenPath === "/api/v1/knowledge/sessions") {
+    rewrittenPath = "/knowledge/search/sessions";
+  } else if (rewrittenPath === "/api/v1/knowledge/upload") {
+    rewrittenPath = "/v1/store/upload";
+  } else if (rewrittenPath === "/api/v1/knowledge/ingest") {
+    rewrittenPath = "/v1/knowledge/ingest";
+  } else if (rewrittenPath.startsWith("/api/v1/knowledge/processing-status/")) {
+    rewrittenPath = rewrittenPath.replace("/api/v1/knowledge/", "/v1/knowledge/");
+  } else if (rewrittenPath === "/api/v1/knowledge/extraction-feedback") {
+    rewrittenPath = "/v1/knowledge/extraction-feedback";
+  } else if (rewrittenPath.startsWith("/api/v1/knowledge/reprocess/")) {
+    rewrittenPath = rewrittenPath.replace("/api/v1/knowledge/", "/v1/knowledge/");
+  } else if (rewrittenPath.startsWith("/api/v1/knowledge/triage")) {
+    rewrittenPath = rewrittenPath.replace("/api/v1/knowledge/triage", "/v1/triage");
+  } else if (rewrittenPath === "/api/v1/knowledge/inbox") {
+    rewrittenPath = "/v1/knowledge/inbox";
+  } else if (rewrittenPath === "/api/v1/knowledge/documents") {
+    rewrittenPath = "/v1/knowledge/documents";
+  } else if (rewrittenPath.startsWith("/api/v1/knowledge/topics/")) {
+    rewrittenPath = rewrittenPath.replace("/api/v1/knowledge/", "/v1/knowledge/");
+  } else if (rewrittenPath === "/api/v1/knowledge/topics") {
+    rewrittenPath = "/v1/knowledge/topics";
+  } else if (rewrittenPath.startsWith("/api/v1/knowledge/memories")) {
+    rewrittenPath = rewrittenPath.replace("/api/v1/knowledge/", "/v1/knowledge/");
+  } else if (rewrittenPath.startsWith("/api/v1/cognitive/memories")) {
+    rewrittenPath = rewrittenPath.replace("/api/v1/cognitive/memories", "/v1/knowledge/memories");
   }
 
   if (rewrittenPath !== url.pathname) {
@@ -420,75 +452,100 @@ function routeKnowledgeRequest(request: Request, env: Env): Promise<Response> {
 }
 
 export default {
-  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  async fetch(request: Request, env: Env, _ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
     const path = url.pathname;
 
     // 🌐 DOMAIN ROUTING - All routes on integratewise.ai
     // All routes served from same domain, no split routing needed
-    const API_PREFIXES = ['/api/', '/webhooks/', '/admin/', '/stream/', '/health', '/metrics/', '/app', '/oauth/'];
-    const isApiRoute = API_PREFIXES.some(prefix => path.startsWith(prefix));
-    if (!isApiRoute && path !== '/pricing' && path !== '/pricing/') {
+    const API_PREFIXES = [
+      "/api/",
+      "/webhooks/",
+      // MCP tool server public entrypoints (no JWT; mcp-connector enforces MCP key or JWT)
+      "/tools",
+      "/invoke",
+      "/mcp",
+      "/sessions",
+      "/config",
+      "/v1/mcp",
+      "/admin/",
+      "/stream/",
+      "/health",
+      "/metrics/",
+      "/app",
+      "/oauth/",
+    ];
+    const isApiRoute = API_PREFIXES.some((prefix) => path.startsWith(prefix));
+    if (!isApiRoute && path !== "/pricing" && path !== "/pricing/") {
       // Pass through to origin
       return fetch(request);
     }
 
     // 🟢 PRICING → redirect to app
-    if (path === '/pricing' || path === '/pricing/') {
-      return Response.redirect('https://app.integratewise.ai', 301);
+    if (path === "/pricing" || path === "/pricing/") {
+      return Response.redirect("https://app.integratewise.ai", 301);
     }
 
     // 🔵 API ROUTES - Continue with existing gateway logic
     const allowedOrigins = env.ALLOWED_ORIGINS
-      ? env.ALLOWED_ORIGINS.split(',').map(o => o.trim())
+      ? env.ALLOWED_ORIGINS.split(",").map((o) => o.trim())
       : [];
-    const requestOrigin = request.headers.get('Origin') || '';
-    const corsOrigin = allowedOrigins.includes(requestOrigin) ? requestOrigin : allowedOrigins[0] || '';
+    const requestOrigin = request.headers.get("Origin") || "";
+    const corsOrigin = allowedOrigins.includes(requestOrigin)
+      ? requestOrigin
+      : allowedOrigins[0] || "";
 
     // CORS preflight
-    if (request.method === 'OPTIONS') {
+    if (request.method === "OPTIONS") {
       return new Response(null, {
         headers: {
-          'Access-Control-Allow-Origin': corsOrigin,
-          'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
-          'Access-Control-Allow-Headers': 'Authorization, Content-Type, x-tenant-id, x-idempotency-key, x-correlation-id, x-view-context, x-approval-token',
-          'Access-Control-Max-Age': '86400',
-        }
+          "Access-Control-Allow-Origin": corsOrigin,
+          "Access-Control-Allow-Methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS",
+          "Access-Control-Allow-Headers":
+            "Authorization, X-MCP-Key, Content-Type, x-tenant-id, x-idempotency-key, x-correlation-id, x-view-context, x-approval-token",
+          "Access-Control-Max-Age": "86400",
+        },
       });
     }
 
     // IP-based edge throttling for all ingress requests.
-    const ip = request.headers.get('cf-connecting-ip') || 'unknown';
+    const ip = request.headers.get("cf-connecting-ip") || "unknown";
     const ipRateKey = `ip:${ip}:${Math.floor(Date.now() / 60000)}`;
-    const currentIpCount = parseInt((await env.RATE_LIMITS.get(ipRateKey)) || '0', 10);
+    const currentIpCount = parseInt((await env.RATE_LIMITS.get(ipRateKey)) || "0", 10);
     if (currentIpCount >= 100) {
-      logGatewayEvent('rate_limited_ip', { ip });
-      return new Response('Rate limited', {
+      logGatewayEvent("rate_limited_ip", { ip });
+      return new Response("Rate limited", {
         status: 429,
-        headers: { 'Content-Type': 'text/plain', 'Access-Control-Allow-Origin': corsOrigin },
+        headers: { "Content-Type": "text/plain", "Access-Control-Allow-Origin": corsOrigin },
       });
     }
     await env.RATE_LIMITS.put(ipRateKey, String(currentIpCount + 1), { expirationTtl: 120 });
 
     // Per-route rate limiting for AI endpoints (stricter than general IP limit)
     const AI_RATE_LIMITS: Record<string, number> = {
-      '/api/v1/brainstorm': 20,
-      '/api/v1/cognitive/context-to-truth': 10,
-      '/api/v1/intelligence': 60,
+      "/api/v1/brainstorm": 20,
+      "/api/v1/cognitive/context-to-truth": 10,
+      "/api/v1/intelligence": 60,
     };
     for (const [routePrefix, maxPerMin] of Object.entries(AI_RATE_LIMITS)) {
       if (path.startsWith(routePrefix)) {
-        const userId = request.headers.get('x-user-id') || request.headers.get('x-tenant-id') || ip;
+        const userId = request.headers.get("x-user-id") || request.headers.get("x-tenant-id") || ip;
         const aiRateKey = `ai:${userId}:${routePrefix}:${Math.floor(Date.now() / 60000)}`;
-        const aiCount = parseInt((await env.RATE_LIMITS.get(aiRateKey)) || '0', 10);
+        const aiCount = parseInt((await env.RATE_LIMITS.get(aiRateKey)) || "0", 10);
         if (aiCount >= maxPerMin) {
-          return new Response(JSON.stringify({
-            error: 'Rate limit exceeded for AI endpoint',
-            retry_after: 60 - (Math.floor(Date.now() / 1000) % 60),
-          }), {
-            status: 429,
-            headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': corsOrigin },
-          });
+          return new Response(
+            JSON.stringify({
+              error: "Rate limit exceeded for AI endpoint",
+              retry_after: 60 - (Math.floor(Date.now() / 1000) % 60),
+            }),
+            {
+              status: 429,
+              headers: {
+                "Content-Type": "application/json",
+                "Access-Control-Allow-Origin": corsOrigin,
+              },
+            }
+          );
         }
         await env.RATE_LIMITS.put(aiRateKey, String(aiCount + 1), { expirationTtl: 120 });
         break;
@@ -496,64 +553,82 @@ export default {
     }
 
     // Body size limits (10 MB general, 1 MB webhooks)
-    const contentLength = parseInt(request.headers.get('Content-Length') || '0', 10);
+    const contentLength = parseInt(request.headers.get("Content-Length") || "0", 10);
     if (contentLength > 0) {
-      const MAX_BODY_BYTES = path.startsWith('/webhooks') ? 1 * 1024 * 1024 : 10 * 1024 * 1024;
+      const MAX_BODY_BYTES = path.startsWith("/webhooks") ? 1 * 1024 * 1024 : 10 * 1024 * 1024;
       if (contentLength > MAX_BODY_BYTES) {
-        return new Response(JSON.stringify({ error: 'Payload too large' }), {
+        return new Response(JSON.stringify({ error: "Payload too large" }), {
           status: 413,
-          headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': corsOrigin },
+          headers: {
+            "Content-Type": "application/json",
+            "Access-Control-Allow-Origin": corsOrigin,
+          },
         });
       }
     }
 
     // Health check
-    if (url.pathname === '/health') {
-      return new Response(JSON.stringify({ status: 'ok', service: 'gateway', ts: Date.now() }), {
-        headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': corsOrigin },
+    if (url.pathname === "/health") {
+      return new Response(JSON.stringify({ status: "ok", service: "gateway", ts: Date.now() }), {
+        headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": corsOrigin },
       });
     }
 
-    if (url.pathname === '/metrics/signals') {
+    if (url.pathname === "/metrics/signals") {
       if (!isSignalsEnabled(env)) {
-        return new Response(JSON.stringify({
-          recent_signals: [],
-          hitl_pending: { pending: 0 },
-          pipeline_latency: null,
-          enabled: false,
-        }), {
-          headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': corsOrigin },
-        });
+        return new Response(
+          JSON.stringify({
+            recent_signals: [],
+            hitl_pending: { pending: 0 },
+            pipeline_latency: null,
+            enabled: false,
+          }),
+          {
+            headers: {
+              "Content-Type": "application/json",
+              "Access-Control-Allow-Origin": corsOrigin,
+            },
+          }
+        );
       }
 
       const recentSignals = await readRecentSignals(env.SIGNAL_CACHE);
       const hitlPending = await readHitlPending(env.BFF);
-      const lastPipeline = Number((await env.METRICS?.get('last_pipeline')) || '0');
+      const lastPipeline = Number((await env.METRICS?.get("last_pipeline")) || "0");
       const pipelineLatency = lastPipeline > 0 ? Date.now() - lastPipeline : null;
 
-      return new Response(JSON.stringify({
-        recent_signals: recentSignals.slice(0, 50),
-        hitl_pending: hitlPending,
-        pipeline_latency: pipelineLatency,
-      }), {
-        headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': corsOrigin },
-      });
+      return new Response(
+        JSON.stringify({
+          recent_signals: recentSignals.slice(0, 50),
+          hitl_pending: hitlPending,
+          pipeline_latency: pipelineLatency,
+        }),
+        {
+          headers: {
+            "Content-Type": "application/json",
+            "Access-Control-Allow-Origin": corsOrigin,
+          },
+        }
+      );
     }
 
     // Public contact form (no auth) — forwards to Google Apps Script → Sheets
-    if (url.pathname === '/api/v1/public/contact' && request.method === 'POST') {
+    if (url.pathname === "/api/v1/public/contact" && request.method === "POST") {
       const scriptUrl = env.CONTACT_FORM_SCRIPT_URL;
       if (!scriptUrl) {
-        return new Response(JSON.stringify({ success: false, error: 'Contact form not configured' }), {
-          status: 503,
-          headers: { 'Content-Type': 'application/json', ...corsHeaders(env, request) },
-        });
+        return new Response(
+          JSON.stringify({ success: false, error: "Contact form not configured" }),
+          {
+            status: 503,
+            headers: { "Content-Type": "application/json", ...corsHeaders(env, request) },
+          }
+        );
       }
       try {
         const body = await request.json();
         const res = await fetch(scriptUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify(body),
         });
         const text = await res.text();
@@ -561,116 +636,155 @@ export default {
         try {
           data = JSON.parse(text);
         } catch {
-          data = res.ok ? { success: true } : { success: false, error: text || 'Unknown error' };
+          data = res.ok ? { success: true } : { success: false, error: text || "Unknown error" };
         }
         return new Response(JSON.stringify(data), {
           status: res.ok ? 200 : res.status,
-          headers: { 'Content-Type': 'application/json', ...corsHeaders(env, request) },
+          headers: { "Content-Type": "application/json", ...corsHeaders(env, request) },
         });
       } catch (err: any) {
-        return new Response(JSON.stringify({ success: false, error: err?.message || 'Failed to submit' }), {
-          status: 502,
-          headers: { 'Content-Type': 'application/json', ...corsHeaders(env, request) },
-        });
+        return new Response(
+          JSON.stringify({ success: false, error: err?.message || "Failed to submit" }),
+          {
+            status: 502,
+            headers: { "Content-Type": "application/json", ...corsHeaders(env, request) },
+          }
+        );
       }
+    }
+
+    // MCP tool server entrypoints bypass JWT (mcp-connector enforces MCP key or JWT itself).
+    if (
+      url.pathname === "/tools" ||
+      url.pathname.startsWith("/tools/") ||
+      url.pathname === "/invoke" ||
+      url.pathname.startsWith("/invoke") ||
+      url.pathname === "/mcp" ||
+      url.pathname.startsWith("/mcp/") ||
+      url.pathname === "/sessions" ||
+      url.pathname.startsWith("/sessions/") ||
+      url.pathname === "/config/mcp-server" ||
+      url.pathname.startsWith("/config/") ||
+      url.pathname.startsWith("/v1/mcp/")
+    ) {
+      const response = await routeConnectorRequest(request, env);
+      const corsResponse = new Response(response.body, response);
+      corsResponse.headers.set("Access-Control-Allow-Origin", corsOrigin);
+      return corsResponse;
     }
 
     // Webhook routes bypass auth (they use signature verification)
-    if (url.pathname.startsWith('/webhooks')) {
+    if (url.pathname.startsWith("/webhooks")) {
       // Billing webhooks are verified in billing service itself.
       if (
-        url.pathname.startsWith('/webhooks/billing') ||
-        url.pathname.startsWith('/webhooks/stripe') ||
-        url.pathname.startsWith('/webhooks/razorpay')
+        url.pathname.startsWith("/webhooks/billing") ||
+        url.pathname.startsWith("/webhooks/stripe") ||
+        url.pathname.startsWith("/webhooks/razorpay")
       ) {
-        return routeRequest(request, env, 'INTERNAL_BILLING');
+        return routeRequest(request, env, "INTERNAL_BILLING");
       }
 
-      const provider = url.pathname.split('/webhooks/')[1]?.split('/')[0] || 'unknown';
+      const provider = url.pathname.split("/webhooks/")[1]?.split("/")[0] || "unknown";
       const isValid = await verifyWebhook(provider, request.clone(), env);
       if (!isValid) {
-        logGatewayEvent('webhook_rejected', { provider, path: url.pathname });
-        return new Response('Unauthorized', {
+        logGatewayEvent("webhook_rejected", { provider, path: url.pathname });
+        return new Response("Unauthorized", {
           status: 401,
-          headers: { 'Content-Type': 'text/plain', 'Access-Control-Allow-Origin': corsOrigin },
+          headers: { "Content-Type": "text/plain", "Access-Control-Allow-Origin": corsOrigin },
         });
       }
-      logGatewayEvent('webhook_verified', { provider, path: url.pathname });
+      logGatewayEvent("webhook_verified", { provider, path: url.pathname });
 
-      // Route all connector webhooks to CONNECTOR (Loader): 20+ endpoints with per-tool signature verification
-      return routeConnectorRequest(request, env);
+      // Route verified webhooks to WEBHOOK_INGRESS (real-time + pipeline). Falls back to CONNECTOR if not deployed.
+      return routeWebhookIngressRequest(request, env);
     }
 
     // Auth check — verify JWT from Supabase
-    const authHeader = request.headers.get('Authorization');
-    if (!authHeader?.startsWith('Bearer ')) {
-      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
+    const authHeader = request.headers.get("Authorization");
+    if (!authHeader?.startsWith("Bearer ")) {
+      return new Response(JSON.stringify({ error: "Unauthorized" }), {
         status: 401,
-        headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': corsOrigin },
+        headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": corsOrigin },
       });
     }
 
-    const token = authHeader.replace('Bearer ', '');
+    const token = authHeader.replace("Bearer ", "");
 
     // Verify JWT with Supabase
     const userResponse = await fetch(`${env.SUPABASE_URL}/auth/v1/user`, {
       headers: {
-        'Authorization': `Bearer ${token}`,
-        'apikey': env.SUPABASE_SERVICE_ROLE_KEY,
-      }
+        Authorization: `Bearer ${token}`,
+        apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+      },
     });
 
     if (!userResponse.ok) {
-      return new Response(JSON.stringify({ error: 'Invalid token' }), {
+      return new Response(JSON.stringify({ error: "Invalid token" }), {
         status: 401,
-        headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': corsOrigin },
+        headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": corsOrigin },
       });
     }
 
-    const user = await userResponse.json() as { id: string; user_metadata?: { tenant_id?: string; role?: string } };
-    const headerTenantId = request.headers.get('x-tenant-id');
-    const jwtTenantId = user.user_metadata?.tenant_id;
+    const user = (await userResponse.json()) as { id: string; email?: string };
+    const headerTenantId = request.headers.get("x-tenant-id");
+
+    // Authoritative tenant context comes from SSOT, not user-editable JWT user_metadata.
+    // `profiles` is linked to auth.users(id) (see sql-migrations/001_supabase_schema.sql).
+    const profileRes = await fetch(
+      `${env.SUPABASE_URL}/rest/v1/profiles?id=eq.${encodeURIComponent(user.id)}&select=tenant_id,role&limit=1`,
+      {
+        headers: {
+          apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+          Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
+          Accept: "application/json",
+        },
+      }
+    );
+
+    if (!profileRes.ok) {
+      return new Response(JSON.stringify({ error: "Failed to resolve tenant context" }), {
+        status: 502,
+        headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": corsOrigin },
+      });
+    }
+
+    const profiles = (await profileRes.json()) as Array<{ tenant_id?: string; role?: string }>;
+    const profile = profiles[0];
+    const profileTenantId = profile?.tenant_id || null;
 
     // Validate tenant isolation: if both header and JWT have tenant_id, they must match
-    if (headerTenantId && jwtTenantId && headerTenantId !== jwtTenantId) {
-      return new Response(JSON.stringify({ error: 'Tenant mismatch' }), {
+    if (headerTenantId && profileTenantId && headerTenantId !== profileTenantId) {
+      return new Response(JSON.stringify({ error: "Tenant mismatch" }), {
         status: 403,
-        headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': corsOrigin },
+        headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": corsOrigin },
       });
     }
 
-    if (headerTenantId && !jwtTenantId) {
-      return new Response(JSON.stringify({ error: 'Tenant context must come from JWT claims' }), {
-        status: 403,
-        headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': corsOrigin },
-      });
-    }
-
-    const tenantId = jwtTenantId;
+    const tenantId = profileTenantId;
 
     if (!tenantId) {
-      return new Response(JSON.stringify({ error: 'No tenant context' }), {
+      return new Response(JSON.stringify({ error: "No tenant context" }), {
         status: 400,
-        headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': corsOrigin },
+        headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": corsOrigin },
       });
     }
 
     // Rate limit check
     const rateLimitKey = `${tenantId}:${user.id}:${Math.floor(Date.now() / 60000)}`;
-    const count = parseInt(await env.RATE_LIMITS.get(rateLimitKey) || '0');
+    const count = parseInt((await env.RATE_LIMITS.get(rateLimitKey)) || "0");
     if (count >= 100) {
-      return new Response(JSON.stringify({ error: 'Rate limited' }), {
+      return new Response(JSON.stringify({ error: "Rate limited" }), {
         status: 429,
-        headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': corsOrigin },
+        headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": corsOrigin },
       });
     }
     await env.RATE_LIMITS.put(rateLimitKey, String(count + 1), { expirationTtl: 120 });
 
     // Enrich request with auth context and forward
     const enrichedHeaders = new Headers(request.headers);
-    enrichedHeaders.set('x-tenant-id', tenantId);
-    enrichedHeaders.set('x-user-id', user.id);
-    enrichedHeaders.set('x-user-role', user.user_metadata?.role || 'member');
+    enrichedHeaders.set("x-tenant-id", tenantId);
+    enrichedHeaders.set("x-user-id", user.id);
+    enrichedHeaders.set("x-user-role", profile?.role || "member");
 
     const enrichedRequest = new Request(request.url, {
       method: request.method,
@@ -685,22 +799,40 @@ export default {
 
         // Add CORS headers to response
         const corsResponse = new Response(response.body, response);
-        corsResponse.headers.set('Access-Control-Allow-Origin', corsOrigin);
+        corsResponse.headers.set("Access-Control-Allow-Origin", corsOrigin);
         return corsResponse;
       }
     }
 
-    return new Response(JSON.stringify({ error: 'Not found' }), {
+    return new Response(JSON.stringify({ error: "Not found" }), {
       status: 404,
-      headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': corsOrigin },
+      headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": corsOrigin },
     });
-  }
+  },
 };
 
 async function verifyWebhook(provider: string, request: Request, env: Env): Promise<boolean> {
-  if (provider === 'hubspot') {
-    const signature = request.headers.get('x-hubspot-signature-v3');
-    const timestampHeader = request.headers.get('x-hubspot-request-timestamp');
+  if (provider === "slack" || provider === "slack-workflow") {
+    const signature = request.headers.get("x-slack-signature");
+    const timestampHeader = request.headers.get("x-slack-request-timestamp");
+    const secret = env.SLACK_SIGNING_SECRET;
+    if (!signature || !timestampHeader || !secret) return false;
+    if (!signature.startsWith("v0=")) return false;
+
+    const requestTs = Number(timestampHeader);
+    if (!Number.isFinite(requestTs)) return false;
+    const nowSec = Math.floor(Date.now() / 1000);
+    if (Math.abs(nowSec - requestTs) > 300) return false;
+
+    const body = await request.text();
+    const expectedHex = await hmacHex(secret, `v0:${timestampHeader}:${body}`);
+    const expected = `v0=${expectedHex}`;
+    return timingSafeEqual(expected, signature);
+  }
+
+  if (provider === "hubspot") {
+    const signature = request.headers.get("x-hubspot-signature-v3");
+    const timestampHeader = request.headers.get("x-hubspot-request-timestamp");
     if (!signature || !timestampHeader || !env.HUBSPOT_WEBHOOK_SECRET) return false;
 
     const requestTs = Number(timestampHeader);
@@ -713,19 +845,19 @@ async function verifyWebhook(provider: string, request: Request, env: Env): Prom
     const payload = `${request.method}${fullUrl}${body}${timestampHeader}`;
     const encodedSecret = new TextEncoder().encode(env.HUBSPOT_WEBHOOK_SECRET);
     const key = await crypto.subtle.importKey(
-      'raw',
+      "raw",
       encodedSecret,
-      { name: 'HMAC', hash: 'SHA-256' },
+      { name: "HMAC", hash: "SHA-256" },
       false,
-      ['sign']
+      ["sign"]
     );
-    const digest = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(payload));
+    const digest = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(payload));
     const computedBase64 = base64FromBytes(new Uint8Array(digest));
     return timingSafeEqual(computedBase64, signature);
   }
 
-  if (provider === 'github') {
-    const signatureHeader = request.headers.get('x-hub-signature-256');
+  if (provider === "github") {
+    const signatureHeader = request.headers.get("x-hub-signature-256");
     const secret = env.GITHUB_WEBHOOK_SECRET;
     if (!signatureHeader || !secret) return false;
 
@@ -735,8 +867,8 @@ async function verifyWebhook(provider: string, request: Request, env: Env): Prom
     return timingSafeEqual(expected, signatureHeader);
   }
 
-  if (provider === 'stripe') {
-    const signatureHeader = request.headers.get('stripe-signature');
+  if (provider === "stripe") {
+    const signatureHeader = request.headers.get("stripe-signature");
     const secret = env.STRIPE_WEBHOOK_SECRET;
     if (!signatureHeader || !secret) return false;
 
@@ -749,8 +881,8 @@ async function verifyWebhook(provider: string, request: Request, env: Env): Prom
     return timingSafeEqual(expected, parsed.v1);
   }
 
-  if (provider === 'salesforce') {
-    const signatureHeader = request.headers.get('x-salesforce-signature');
+  if (provider === "salesforce") {
+    const signatureHeader = request.headers.get("x-salesforce-signature");
     const secret = env.SALESFORCE_WEBHOOK_SECRET;
     if (!signatureHeader || !secret) return false;
 
@@ -758,12 +890,14 @@ async function verifyWebhook(provider: string, request: Request, env: Env): Prom
     // Generic HMAC SHA256 validation for custom Salesforce webhook relays.
     const expectedHex = await hmacHex(secret, body);
     const expectedBase64 = base64FromHex(expectedHex);
-    return timingSafeEqual(expectedHex, signatureHeader.toLowerCase()) ||
-      timingSafeEqual(expectedBase64, signatureHeader);
+    return (
+      timingSafeEqual(expectedHex, signatureHeader.toLowerCase()) ||
+      timingSafeEqual(expectedBase64, signatureHeader)
+    );
   }
 
-  if (provider === 'razorpay') {
-    const signatureHeader = request.headers.get('x-razorpay-signature');
+  if (provider === "razorpay") {
+    const signatureHeader = request.headers.get("x-razorpay-signature");
     const secret = env.RAZORPAY_WEBHOOK_SECRET;
     if (!signatureHeader || !secret) return false;
 
@@ -772,32 +906,33 @@ async function verifyWebhook(provider: string, request: Request, env: Env): Prom
     return timingSafeEqual(expected, signatureHeader.toLowerCase());
   }
 
-  // Slack: HMAC-SHA256 over "v0:timestamp:body", 5-minute replay window (Slack app = connection layer for AIs, tools, connectors)
-  if (provider === 'slack') {
-    const signatureHeader = request.headers.get('x-slack-signature');
-    const timestampHeader = request.headers.get('x-slack-request-timestamp');
-    const secret = env.SLACK_SIGNING_SECRET;
-    if (!signatureHeader || !timestampHeader || !secret) return false;
-
-    const body = await request.text();
-    const requestTs = parseInt(timestampHeader, 10);
-    if (!Number.isFinite(requestTs)) return false;
-    const nowSec = Math.floor(Date.now() / 1000);
-    if (Math.abs(nowSec - requestTs) > 300) return false;
-
-    if (!signatureHeader.startsWith('v0=')) return false;
-    const providedSig = signatureHeader.slice(3);
-    const signedPayload = `v0:${timestampHeader}:${body}`;
-    const expected = await hmacHex(secret, signedPayload);
-    return timingSafeEqual(providedSig, expected);
-  }
-
   // Connector webhook providers delegated to Loader (CONNECTOR): verification done there when secret set
   const CONNECTOR_WEBHOOK_PROVIDERS = [
-    'hubspot', 'salesforce', 'stripe', 'github', 'slack', 'razorpay', // also verified above when secret set
-    'discord', 'notion', 'ai-relay', 'asana', 'webflow',
-    'cron', 'loader', 'brainstorm', 'neutron', 'data-sync', 'scheduler',
-    'linkedin', 'canva', 'pipedrive', 'google-ads', 'meta', 'whatsapp', 'vercel', 'todoist',
+    "hubspot",
+    "salesforce",
+    "stripe",
+    "github",
+    "slack",
+    "razorpay", // also verified above when secret set
+    "discord",
+    "notion",
+    "ai-relay",
+    "asana",
+    "webflow",
+    "cron",
+    "loader",
+    "brainstorm",
+    "neutron",
+    "data-sync",
+    "scheduler",
+    "linkedin",
+    "canva",
+    "pipedrive",
+    "google-ads",
+    "meta",
+    "whatsapp",
+    "vercel",
+    "todoist",
   ];
   if (CONNECTOR_WEBHOOK_PROVIDERS.includes(provider.toLowerCase())) {
     return true; // Allow; Loader (CONNECTOR) performs per-tool signature verification
@@ -808,7 +943,7 @@ async function verifyWebhook(provider: string, request: Request, env: Env): Prom
 }
 
 function isSignalsEnabled(env: Env): boolean {
-  return String(env.ENABLE_SIGNALS ?? 'true').toLowerCase() === 'true';
+  return String(env.ENABLE_SIGNALS ?? "true").toLowerCase() === "true";
 }
 
 function timingSafeEqual(a: string, b: string): boolean {
@@ -821,7 +956,7 @@ function timingSafeEqual(a: string, b: string): boolean {
 }
 
 function base64FromBytes(bytes: Uint8Array): string {
-  let binary = '';
+  let binary = "";
   for (const b of bytes) binary += String.fromCharCode(b);
   return btoa(binary);
 }
@@ -836,29 +971,29 @@ function base64FromHex(hex: string): string {
 
 async function hmacHex(secret: string, payload: string): Promise<string> {
   const key = await crypto.subtle.importKey(
-    'raw',
+    "raw",
     new TextEncoder().encode(secret),
-    { name: 'HMAC', hash: 'SHA-256' },
+    { name: "HMAC", hash: "SHA-256" },
     false,
-    ['sign']
+    ["sign"]
   );
-  const digest = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(payload));
-  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
+  const digest = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(payload));
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
 function parseStripeSignatureHeader(header: string): { timestamp?: string; v1?: string } {
   const out: { timestamp?: string; v1?: string } = {};
-  for (const part of header.split(',')) {
-    const [key, value] = part.trim().split('=');
-    if (key === 't') out.timestamp = value;
-    if (key === 'v1') out.v1 = value;
+  for (const part of header.split(",")) {
+    const [key, value] = part.trim().split("=");
+    if (key === "t") out.timestamp = value;
+    if (key === "v1") out.v1 = value;
   }
   return out;
 }
 
 async function readRecentSignals(signalCache?: KVNamespace): Promise<any[]> {
   if (!signalCache) return [];
-  const keyList = await signalCache.list({ prefix: 'signal:', limit: 50 });
+  const keyList = await signalCache.list({ prefix: "signal:", limit: 50 });
   const values = await Promise.all(
     keyList.keys.map(async (k) => {
       try {
@@ -878,7 +1013,7 @@ async function readRecentSignals(signalCache?: KVNamespace): Promise<any[]> {
 
 async function readHitlPending(bff: Fetcher): Promise<any> {
   try {
-    const res = await bff.fetch(new Request('http://bff/hitl/count'));
+    const res = await bff.fetch(new Request("http://bff/hitl/count"));
     if (!res.ok) return { pending: 0 };
     return await res.json();
   } catch {
@@ -887,10 +1022,12 @@ async function readHitlPending(bff: Fetcher): Promise<any> {
 }
 
 function logGatewayEvent(event: string, details: Record<string, unknown>): void {
-  console.log(JSON.stringify({
-    ts: new Date().toISOString(),
-    service: 'gateway',
-    event,
-    ...details,
-  }));
+  console.log(
+    JSON.stringify({
+      ts: new Date().toISOString(),
+      service: "gateway",
+      event,
+      ...details,
+    })
+  );
 }

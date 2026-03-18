@@ -3,8 +3,8 @@
  * Handles webhook events from these platforms with proper validation and transformation
  */
 
-import type { Context } from 'hono';
-import { AsanaWebhookSchema, GitHubWebhookSchema } from '@integratewise/types';
+import type { Context } from "hono";
+import { AsanaWebhookSchema, GitHubWebhookSchema } from "@integratewise/types";
 
 type Log = {
   info: (message: string, data?: Record<string, unknown>) => void;
@@ -27,20 +27,20 @@ type Log = {
  * Asana uses X-Hook-Secret header for initial handshake verification
  */
 export async function asanaHandler(c: Context): Promise<Response> {
-  const log = c.get('log') as Log;
+  const log = c.get("log") as Log;
 
   // Get raw body for handshake validation
   const rawBody = await c.req.text();
-  const xHookSecret = c.req.header('x-hook-secret');
-  const xHookSignature = c.req.header('x-hook-signature');
+  const xHookSecret = c.req.header("x-hook-secret");
+  const xHookSignature = c.req.header("x-hook-signature");
 
   // Handle Asana webhook handshake (initial registration)
   if (xHookSecret) {
-    log.info('Asana webhook handshake received', { hasHookSecret: true });
+    log.info("Asana webhook handshake received", { hasHookSecret: true });
     return new Response(null, {
       status: 200,
       headers: {
-        'X-Hook-Secret': xHookSecret,
+        "X-Hook-Secret": xHookSecret,
       },
     });
   }
@@ -50,28 +50,28 @@ export async function asanaHandler(c: Context): Promise<Response> {
   try {
     body = JSON.parse(rawBody);
   } catch {
-    log.warn('Invalid JSON payload from Asana');
-    return c.json({ error: 'Invalid JSON payload' }, 400);
+    log.warn("Invalid JSON payload from Asana");
+    return c.json({ error: "Invalid JSON payload" }, 400);
   }
 
   // Validate Asana webhook format
   const parsed = AsanaWebhookSchema.safeParse(body);
   if (!parsed.success) {
-    log.warn('Invalid Asana payload schema', { errors: parsed.error.flatten() });
-    return c.json({ error: 'Invalid payload' }, 400);
+    log.warn("Invalid Asana payload schema", { errors: parsed.error.flatten() });
+    return c.json({ error: "Invalid payload" }, 400);
   }
 
   // Verify signature if configured
   if (c.env.ASANA_WEBHOOK_SECRET && xHookSignature) {
     const isValid = await verifyAsanaSignature(rawBody, xHookSignature, c.env.ASANA_WEBHOOK_SECRET);
     if (!isValid) {
-      log.warn('Invalid Asana signature', { hasSignature: !!xHookSignature });
-      return c.json({ error: 'Invalid signature' }, 401);
+      log.warn("Invalid Asana signature", { hasSignature: !!xHookSignature });
+      return c.json({ error: "Invalid signature" }, 401);
     }
   }
 
   const events = parsed.data.events || [];
-  log.info('Asana webhook received', {
+  log.info("Asana webhook received", {
     eventCount: events.length,
   });
 
@@ -82,15 +82,15 @@ export async function asanaHandler(c: Context): Promise<Response> {
 
     try {
       const response = await fetch(`${c.env.CORE_ENGINE_URL}/events`, {
-        method: 'POST',
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
-          'x-request-id': c.get('requestId'),
-          'x-source': 'asana',
+          "Content-Type": "application/json",
+          "x-request-id": c.get("requestId"),
+          "x-source": "asana",
         },
         body: JSON.stringify({
           id: generateUUID(),
-          source: 'asana',
+          source: "asana",
           type: `asana.${transformedEvent.action}`,
           timestamp: new Date().toISOString(),
           payload: transformedEvent,
@@ -102,12 +102,12 @@ export async function asanaHandler(c: Context): Promise<Response> {
       });
 
       if (!response.ok) {
-        log.error('Failed to forward Asana event', {
+        log.error("Failed to forward Asana event", {
           status: response.status,
           resourceId: event.resource?.id,
         });
       } else {
-        log.info('Asana event forwarded successfully', {
+        log.info("Asana event forwarded successfully", {
           action: transformedEvent.action,
           resourceId: event.resource?.id,
         });
@@ -118,8 +118,8 @@ export async function asanaHandler(c: Context): Promise<Response> {
         success: response.ok,
       });
     } catch (error) {
-      log.error('Error forwarding Asana event', {
-        error: error instanceof Error ? error.message : 'Unknown error',
+      log.error("Error forwarding Asana event", {
+        error: error instanceof Error ? error.message : "Unknown error",
         resourceId: event.resource?.id,
       });
       results.push({
@@ -141,8 +141,8 @@ export async function asanaHandler(c: Context): Promise<Response> {
  */
 function transformAsanaEvent(event: any): Record<string, unknown> {
   return {
-    action: event.action || 'unknown',
-    resource_type: event.resource?.type || 'unknown',
+    action: event.action || "unknown",
+    resource_type: event.resource?.type || "unknown",
     resource_id: event.resource?.id,
     resource_name: event.resource?.name,
     parent_id: event.parent?.id,
@@ -157,21 +157,25 @@ function transformAsanaEvent(event: any): Record<string, unknown> {
  * Verify Asana webhook signature using HMAC-SHA256
  * Asana format: SHA256(body + secret)
  */
-async function verifyAsanaSignature(body: string, signature: string, secret: string): Promise<boolean> {
+async function verifyAsanaSignature(
+  body: string,
+  signature: string,
+  secret: string
+): Promise<boolean> {
   try {
     const encoder = new TextEncoder();
     const key = await crypto.subtle.importKey(
-      'raw',
+      "raw",
       encoder.encode(secret),
-      { name: 'HMAC', hash: 'SHA-256' },
+      { name: "HMAC", hash: "SHA-256" },
       false,
-      ['sign']
+      ["sign"]
     );
 
-    const signatureBuffer = await crypto.subtle.sign('HMAC', key, encoder.encode(body));
+    const signatureBuffer = await crypto.subtle.sign("HMAC", key, encoder.encode(body));
     const calculatedSignature = Array.from(new Uint8Array(signatureBuffer))
-      .map(b => b.toString(16).padStart(2, '0'))
-      .join('');
+      .map((b) => b.toString(16).padStart(2, "0"))
+      .join("");
 
     return calculatedSignature === signature.toLowerCase();
   } catch {
@@ -194,50 +198,46 @@ async function verifyAsanaSignature(body: string, signature: string, secret: str
  * GitHub uses X-Hub-Signature-256 (HMAC SHA256) for signature verification
  */
 export async function githubHandler(c: Context): Promise<Response> {
-  const log = c.get('log') as Log;
+  const log = c.get("log") as Log;
 
   // Get raw body for signature verification
   const rawBody = await c.req.text();
-  const signature = c.req.header('x-hub-signature-256');
-  const eventType = c.req.header('x-github-event') || 'unknown';
+  const signature = c.req.header("x-hub-signature-256");
+  const eventType = c.req.header("x-github-event") || "unknown";
 
   // Parse JSON body
   let body: unknown;
   try {
     body = JSON.parse(rawBody);
   } catch {
-    log.warn('Invalid JSON payload from GitHub');
-    return c.json({ error: 'Invalid JSON payload' }, 400);
+    log.warn("Invalid JSON payload from GitHub");
+    return c.json({ error: "Invalid JSON payload" }, 400);
   }
 
   // Validate GitHub webhook format
   const parsed = GitHubWebhookSchema.safeParse(body);
   if (!parsed.success) {
-    log.warn('Invalid GitHub payload schema', {
+    log.warn("Invalid GitHub payload schema", {
       eventType,
       errors: parsed.error.flatten(),
     });
-    return c.json({ error: 'Invalid payload' }, 400);
+    return c.json({ error: "Invalid payload" }, 400);
   }
 
   // Verify GitHub signature if secret is configured
   if (c.env.GITHUB_WEBHOOK_SECRET && signature) {
-    const isValid = await verifyGitHubSignature(
-      rawBody,
-      signature,
-      c.env.GITHUB_WEBHOOK_SECRET
-    );
+    const isValid = await verifyGitHubSignature(rawBody, signature, c.env.GITHUB_WEBHOOK_SECRET);
 
     if (!isValid) {
-      log.warn('Invalid GitHub signature', {
+      log.warn("Invalid GitHub signature", {
         hasSignature: !!signature,
         eventType,
       });
-      return c.json({ error: 'Invalid signature' }, 401);
+      return c.json({ error: "Invalid signature" }, 401);
     }
   }
 
-  log.info('GitHub webhook received', {
+  log.info("GitHub webhook received", {
     eventType,
     repo: parsed.data.repository?.full_name,
     action: parsed.data.action,
@@ -249,15 +249,15 @@ export async function githubHandler(c: Context): Promise<Response> {
   // Forward to core engine
   try {
     const response = await fetch(`${c.env.CORE_ENGINE_URL}/events`, {
-      method: 'POST',
+      method: "POST",
       headers: {
-        'Content-Type': 'application/json',
-        'x-request-id': c.get('requestId'),
-        'x-source': 'github',
+        "Content-Type": "application/json",
+        "x-request-id": c.get("requestId"),
+        "x-source": "github",
       },
       body: JSON.stringify({
         id: generateUUID(),
-        source: 'github',
+        source: "github",
         type: `github.${eventType}`,
         timestamp: new Date().toISOString(),
         payload: transformedEvent,
@@ -271,14 +271,14 @@ export async function githubHandler(c: Context): Promise<Response> {
     });
 
     if (!response.ok) {
-      log.error('Failed to forward GitHub event', {
+      log.error("Failed to forward GitHub event", {
         status: response.status,
         eventType,
       });
-      return c.json({ error: 'Failed to forward event' }, 500);
+      return c.json({ error: "Failed to forward event" }, 500);
     }
 
-    log.info('GitHub event forwarded successfully', {
+    log.info("GitHub event forwarded successfully", {
       eventType,
       repo: parsed.data.repository?.full_name,
     });
@@ -289,11 +289,11 @@ export async function githubHandler(c: Context): Promise<Response> {
       delivered: true,
     });
   } catch (error) {
-    log.error('Error forwarding GitHub event', {
-      error: error instanceof Error ? error.message : 'Unknown error',
+    log.error("Error forwarding GitHub event", {
+      error: error instanceof Error ? error.message : "Unknown error",
       eventType,
     });
-    return c.json({ error: 'Processing failed' }, 500);
+    return c.json({ error: "Processing failed" }, 500);
   }
 }
 
@@ -320,17 +320,18 @@ function transformGitHubEvent(event: any, eventType: string): Record<string, unk
 
   // Event-specific fields
   switch (eventType) {
-    case 'push':
+    case "push":
       normalized.ref = event.ref;
-      normalized.commits = event.commits?.map((c: any) => ({
-        id: c.id,
-        message: c.message,
-        author: c.author,
-        timestamp: c.timestamp,
-      })) || [];
+      normalized.commits =
+        event.commits?.map((c: any) => ({
+          id: c.id,
+          message: c.message,
+          author: c.author,
+          timestamp: c.timestamp,
+        })) || [];
       break;
 
-    case 'pull_request':
+    case "pull_request":
       normalized.pr_number = event.number;
       normalized.pr_action = event.action;
       normalized.pull_request = {
@@ -345,7 +346,7 @@ function transformGitHubEvent(event: any, eventType: string): Record<string, unk
       };
       break;
 
-    case 'issues':
+    case "issues":
       normalized.issue_number = event.number;
       normalized.issue_action = event.action;
       normalized.issue = {
@@ -361,7 +362,7 @@ function transformGitHubEvent(event: any, eventType: string): Record<string, unk
       };
       break;
 
-    case 'issue_comment':
+    case "issue_comment":
       normalized.issue_number = event.issue?.number;
       normalized.comment = {
         id: event.comment?.id,
@@ -380,22 +381,27 @@ function transformGitHubEvent(event: any, eventType: string): Record<string, unk
  * Verify GitHub webhook signature using HMAC SHA256
  * GitHub format: sha256=<hex_digest>
  */
-async function verifyGitHubSignature(body: string, signature: string, secret: string): Promise<boolean> {
+async function verifyGitHubSignature(
+  body: string,
+  signature: string,
+  secret: string
+): Promise<boolean> {
   try {
     const encoder = new TextEncoder();
     const key = await crypto.subtle.importKey(
-      'raw',
+      "raw",
       encoder.encode(secret),
-      { name: 'HMAC', hash: 'SHA-256' },
+      { name: "HMAC", hash: "SHA-256" },
       false,
-      ['sign']
+      ["sign"]
     );
 
-    const signatureBuffer = await crypto.subtle.sign('HMAC', key, encoder.encode(body));
-    const calculatedSignature = 'sha256=' +
+    const signatureBuffer = await crypto.subtle.sign("HMAC", key, encoder.encode(body));
+    const calculatedSignature =
+      "sha256=" +
       Array.from(new Uint8Array(signatureBuffer))
-        .map(b => b.toString(16).padStart(2, '0'))
-        .join('');
+        .map((b) => b.toString(16).padStart(2, "0"))
+        .join("");
 
     return calculatedSignature === signature;
   } catch {
@@ -415,8 +421,8 @@ function generateUUID(): string {
   array[8] = (array[8] & 0x3f) | 0x80;
 
   const hex = Array.from(array)
-    .map(b => b.toString(16).padStart(2, '0'))
-    .join('');
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
 
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }

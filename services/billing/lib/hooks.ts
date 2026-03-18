@@ -1,10 +1,10 @@
 // React Hooks for Billing & Entitlements
 // Client-side hooks to check subscription status and entitlements
 
-'use client';
+"use client";
 
-import { useState, useEffect, useCallback } from 'react';
-import type { GetSubscriptionResponse, Plan, Invoice, EntitlementKey } from './types';
+import { useState, useEffect, useCallback } from "react";
+import type { GetSubscriptionResponse, Plan, Invoice, EntitlementKey } from "./types";
 
 /**
  * Hook to fetch and manage subscription data
@@ -33,8 +33,8 @@ export function useSubscription(org_id: string | null) {
         setSubscription(null);
       }
     } catch (err) {
-      console.error('Error fetching subscription:', err);
-      setError('Failed to load subscription');
+      console.error("Error fetching subscription:", err);
+      setError("Failed to load subscription");
       setSubscription(null);
     } finally {
       setLoading(false);
@@ -50,10 +50,10 @@ export function useSubscription(org_id: string | null) {
     loading,
     error,
     refresh: fetchSubscription,
-    isActive: subscription?.subscription.status === 'active',
-    isTrial: subscription?.subscription.status === 'trial',
-    isPastDue: subscription?.subscription.status === 'past_due',
-    isCanceled: subscription?.subscription.status === 'canceled',
+    isActive: subscription?.subscription.status === "active",
+    isTrial: subscription?.subscription.status === "trial",
+    isPastDue: subscription?.subscription.status === "past_due",
+    isCanceled: subscription?.subscription.status === "canceled",
   };
 }
 
@@ -68,7 +68,7 @@ export function usePlans() {
   useEffect(() => {
     async function fetchPlans() {
       try {
-        const response = await fetch('/api/billing/plans');
+        const response = await fetch("/api/billing/plans");
         const data = await response.json();
 
         if (data.success) {
@@ -78,8 +78,8 @@ export function usePlans() {
           setError(data.error);
         }
       } catch (err) {
-        console.error('Error fetching plans:', err);
-        setError('Failed to load plans');
+        console.error("Error fetching plans:", err);
+        setError("Failed to load plans");
       } finally {
         setLoading(false);
       }
@@ -117,8 +117,8 @@ export function useInvoices(org_id: string | null) {
         setError(data.error);
       }
     } catch (err) {
-      console.error('Error fetching invoices:', err);
-      setError('Failed to load invoices');
+      console.error("Error fetching invoices:", err);
+      setError("Failed to load invoices");
     } finally {
       setLoading(false);
     }
@@ -136,7 +136,7 @@ export function useInvoices(org_id: string | null) {
  */
 export function useEntitlement(org_id: string | null, entitlementKey: EntitlementKey) {
   const { subscription, loading } = useSubscription(org_id);
-  
+
   const hasEntitlement = subscription?.entitlements?.[entitlementKey] ?? false;
   const value = subscription?.entitlements?.[entitlementKey];
 
@@ -152,7 +152,7 @@ export function useEntitlement(org_id: string | null, entitlementKey: Entitlemen
  */
 export function useEntitlements(org_id: string | null) {
   const { subscription, loading } = useSubscription(org_id);
-  
+
   const hasEntitlement = useCallback(
     (key: EntitlementKey) => {
       return Boolean(subscription?.entitlements?.[key]);
@@ -171,7 +171,7 @@ export function useEntitlements(org_id: string | null) {
     (key: EntitlementKey, currentUsage: number) => {
       const limit = subscription?.entitlements?.[key] ?? 0;
       const isUnlimited = limit >= 999999;
-      
+
       return {
         allowed: isUnlimited || currentUsage < limit,
         limit: isUnlimited ? Infinity : limit,
@@ -206,9 +206,9 @@ export function useSubscriptionActions(org_id: string | null) {
       setError(null);
 
       try {
-        const response = await fetch('/api/billing/change-plan', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+        const response = await fetch("/api/billing/change-plan", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ org_id, new_plan_code: newPlanCode, prorate }),
         });
 
@@ -221,8 +221,8 @@ export function useSubscriptionActions(org_id: string | null) {
           return null;
         }
       } catch (err) {
-        console.error('Error changing plan:', err);
-        setError('Failed to change plan');
+        console.error("Error changing plan:", err);
+        setError("Failed to change plan");
         return null;
       } finally {
         setLoading(false);
@@ -239,9 +239,9 @@ export function useSubscriptionActions(org_id: string | null) {
       setError(null);
 
       try {
-        const response = await fetch('/api/billing/cancel', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+        const response = await fetch("/api/billing/cancel", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ org_id, cancel_at_period_end: cancelAtPeriodEnd, reason }),
         });
 
@@ -254,8 +254,8 @@ export function useSubscriptionActions(org_id: string | null) {
           return null;
         }
       } catch (err) {
-        console.error('Error canceling subscription:', err);
-        setError('Failed to cancel subscription');
+        console.error("Error canceling subscription:", err);
+        setError("Failed to cancel subscription");
         return null;
       } finally {
         setLoading(false);
@@ -275,10 +275,10 @@ export function useSubscriptionActions(org_id: string | null) {
 /**
  * Format currency helper
  */
-export function formatCurrency(amountCents: number, currency: string = 'INR'): string {
+export function formatCurrency(amountCents: number, currency: string = "INR"): string {
   const amount = amountCents / 100;
-  const currencySymbol = currency === 'INR' ? '₹' : currency === 'USD' ? '$' : currency;
-  
+  const currencySymbol = currency === "INR" ? "₹" : currency === "USD" ? "$" : currency;
+
   return `${currencySymbol}${amount.toLocaleString()}`;
 }
 
@@ -286,9 +286,9 @@ export function formatCurrency(amountCents: number, currency: string = 'INR'): s
  * Format date helper
  */
 export function formatDate(dateString: string): string {
-  return new Date(dateString).toLocaleDateString('en-IN', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
+  return new Date(dateString).toLocaleDateString("en-IN", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
   });
 }

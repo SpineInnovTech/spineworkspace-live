@@ -9,15 +9,15 @@
 
 ## 1. Summary
 
-| Category | Finding | Action |
-|----------|---------|--------|
-| **Backup / legacy dir** | `apps/web/src.bak/` — full backup of `src/`; not imported by `src/` | Keep as documented backup; archive or delete when no unique value remains |
-| **Orphan files** | `services/loader/src/pipeline.corrupted.bak`, `services/knowledge/server/src/routes/inbox.ts.old` | **Remove** (no references) |
-| **Orphan package** | `packages/db` — no workspace package depends on `@integratewise/db` | Document as optional/legacy; wire or remove when decided |
-| **Orphan package** | `packages/analytics` — no app/service depends on `@integratewise/analytics` | Document; only used in `src.bak` and connectors’ internal analytics |
-| **Orphan file** | `packages/integratewise-mcp-tool-connector/src/index-new.ts` — never imported | **Removed** (alternate MCP entry; canonical is `index.ts`) |
-| **Broken doc ref** | `apps/web/src.bak/README.md` links to `docs/DUPLICATES_AUDIT.md` | Doc does not exist — add stub or fix link |
-| **Packages not in deps** | `knowledge-bank-ui`, `hub`, `os-ui` in packages/ | Not depended on by apps/web or main services; reference-only or future use |
+| Category                 | Finding                                                                                           | Action                                                                     |
+| ------------------------ | ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| **Backup / legacy dir**  | `apps/web/src.bak/` — full backup of `src/`; not imported by `src/`                               | Keep as documented backup; archive or delete when no unique value remains  |
+| **Orphan files**         | `services/loader/src/pipeline.corrupted.bak`, `services/knowledge/server/src/routes/inbox.ts.old` | **Remove** (no references)                                                 |
+| **Orphan package**       | `packages/db` — no workspace package depends on `@integratewise/db`                               | Document as optional/legacy; wire or remove when decided                   |
+| **Orphan package**       | `packages/analytics` — no app/service depends on `@integratewise/analytics`                       | Document; only used in `src.bak` and connectors’ internal analytics        |
+| **Orphan file**          | `packages/integratewise-mcp-tool-connector/src/index-new.ts` — never imported                     | **Removed** (alternate MCP entry; canonical is `index.ts`)                 |
+| **Broken doc ref**       | `apps/web/src.bak/README.md` links to `docs/DUPLICATES_AUDIT.md`                                  | Doc does not exist — add stub or fix link                                  |
+| **Packages not in deps** | `knowledge-bank-ui`, `hub`, `os-ui` in packages/                                                  | Not depended on by apps/web or main services; reference-only or future use |
 
 ---
 
@@ -32,9 +32,9 @@
 
 ### 2.2 Other backup/old files
 
-| Path | Status |
-|------|--------|
-| `services/loader/src/pipeline.corrupted.bak` | Orphan; no references. **Safe to delete.** |
+| Path                                                | Status                                              |
+| --------------------------------------------------- | --------------------------------------------------- |
+| `services/loader/src/pipeline.corrupted.bak`        | Orphan; no references. **Safe to delete.**          |
 | `services/knowledge/server/src/routes/inbox.ts.old` | Old version; `inbox.ts` exists. **Safe to delete.** |
 
 ---
@@ -61,16 +61,16 @@
 
 ## 4. Orphan files (single files)
 
-| Path | Notes |
-|------|--------|
+| Path                                                         | Notes                                                                                                         |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
 | `packages/integratewise-mcp-tool-connector/src/index-new.ts` | Alternate MCP server (stdio); never imported. **Remove** if obsolete, or make canonical and remove old index. |
 
 ---
 
 ## 5. Broken or missing references
 
-| Reference | Location | Issue |
-|-----------|----------|--------|
+| Reference                  | Location                     | Issue                                                                                                            |
+| -------------------------- | ---------------------------- | ---------------------------------------------------------------------------------------------------------------- |
 | `docs/DUPLICATES_AUDIT.md` | `apps/web/src.bak/README.md` | File does not exist. Add a short stub at `docs/DUPLICATES_AUDIT.md` or change README to point to this audit doc. |
 
 ---
@@ -99,14 +99,14 @@ These are intentionally kept with deprecation notices; not orphans:
 
 ## 8. Recommended actions
 
-| Priority | Action |
-|----------|--------|
-| **P0** | ~~Delete `services/loader/src/pipeline.corrupted.bak` and `services/knowledge/server/src/routes/inbox.ts.old`.~~ **Done.** |
-| **P0** | ~~Fix or add `docs/DUPLICATES_AUDIT.md` and update `apps/web/src.bak/README.md`.~~ **Done.** |
-| **P1** | ~~Decide on `packages/integratewise-mcp-tool-connector/src/index-new.ts`.~~ **Done — removed;** canonical entry is `index.ts`. |
-| **P2** | `packages/db` and `packages/analytics`: READMEs added documenting “no current workspace consumer”; wire when needed or deprecate later. |
-| **P2** | Plan for `apps/web/src.bak/`: promote any unique L2/analytics/admin code into `src/`, then archive or delete the tree. |
+| Priority | Action                                                                                                                                  |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| **P0**   | ~~Delete `services/loader/src/pipeline.corrupted.bak` and `services/knowledge/server/src/routes/inbox.ts.old`.~~ **Done.**              |
+| **P0**   | ~~Fix or add `docs/DUPLICATES_AUDIT.md` and update `apps/web/src.bak/README.md`.~~ **Done.**                                            |
+| **P1**   | ~~Decide on `packages/integratewise-mcp-tool-connector/src/index-new.ts`.~~ **Done — removed;** canonical entry is `index.ts`.          |
+| **P2**   | `packages/db` and `packages/analytics`: READMEs added documenting “no current workspace consumer”; wire when needed or deprecate later. |
+| **P2**   | Plan for `apps/web/src.bak/`: promote any unique L2/analytics/admin code into `src/`, then archive or delete the tree.                  |
 
 ---
 
-*Re-run or update this audit when adding new packages, services, or large refactors. Keep REPO_STRUCTURE.md and this doc in sync.*
+_Re-run or update this audit when adding new packages, services, or large refactors. Keep REPO_STRUCTURE.md and this doc in sync._

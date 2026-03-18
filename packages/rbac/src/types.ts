@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from "zod";
 
 // ============================================================================
 // Permission & Role Types
@@ -7,45 +7,45 @@ import { z } from 'zod';
 /**
  * Resource types in the system
  */
-export type ResourceType = 
-  | 'account'
-  | 'connector'
-  | 'action'
-  | 'signal'
-  | 'policy'
-  | 'role'
-  | 'user'
-  | 'tenant'
-  | 'audit'
-  | 'billing'
-  | 'knowledge'
-  | 'governance'
-  | 'execution'
-  | 'workflow'
-  | 'view'
-  | 'hub'
-  | 'module';
+export type ResourceType =
+  | "account"
+  | "connector"
+  | "action"
+  | "signal"
+  | "policy"
+  | "role"
+  | "user"
+  | "tenant"
+  | "audit"
+  | "billing"
+  | "knowledge"
+  | "governance"
+  | "execution"
+  | "workflow"
+  | "view"
+  | "hub"
+  | "module";
 
 /**
  * Standard CRUD + administrative operations
  */
-export type Operation = 
-  | 'create'
-  | 'read'
-  | 'update'
-  | 'delete'
-  | 'execute'
-  | 'approve'
-  | 'reject'
-  | 'admin'
-  | 'export'
-  | 'import';
+export type Operation =
+  | "create"
+  | "read"
+  | "update"
+  | "delete"
+  | "execute"
+  | "approve"
+  | "reject"
+  | "admin"
+  | "export"
+  | "import";
 
 /**
  * Permission string format: resource:operation
  * Examples: 'account:read', 'action:execute', 'policy:admin'
  */
-export type Permission = `${ResourceType}:${Operation}` | '*:*';
+export type Permission = `${ResourceType}:${Operation}` | "*:*";
 
 /**
  * Role definition
@@ -139,10 +139,10 @@ export type AssignRole = z.infer<typeof AssignRoleSchema>;
  * Default system roles
  */
 export const DEFAULT_ROLES = {
-  ADMIN: 'Admin',
-  MANAGER: 'Manager',
-  MEMBER: 'Member',
-  VIEWER: 'Viewer',
+  ADMIN: "Admin",
+  MANAGER: "Manager",
+  MEMBER: "Member",
+  VIEWER: "Viewer",
 } as const;
 
 /**
@@ -150,100 +150,100 @@ export const DEFAULT_ROLES = {
  */
 export const DEFAULT_PERMISSIONS = {
   Admin: [
-    '*:*', // Full access to everything
+    "*:*", // Full access to everything
   ],
   Manager: [
     // User & Team Management
-    'user:read',
-    'user:create',
-    'user:update',
-    'role:read',
-    'role:create',
-    'role:update',
-    
+    "user:read",
+    "user:create",
+    "user:update",
+    "role:read",
+    "role:create",
+    "role:update",
+
     // Account & Connector Management
-    'account:read',
-    'account:create',
-    'account:update',
-    'connector:read',
-    'connector:create',
-    'connector:update',
-    
+    "account:read",
+    "account:create",
+    "account:update",
+    "connector:read",
+    "connector:create",
+    "connector:update",
+
     // Action & Workflow Management
-    'action:read',
-    'action:execute',
-    'action:approve',
-    'workflow:read',
-    'workflow:create',
-    'workflow:update',
-    
+    "action:read",
+    "action:execute",
+    "action:approve",
+    "workflow:read",
+    "workflow:create",
+    "workflow:update",
+
     // Policy Management
-    'policy:read',
-    'policy:create',
-    'policy:update',
-    'governance:read',
-    'governance:approve',
-    
+    "policy:read",
+    "policy:create",
+    "policy:update",
+    "governance:read",
+    "governance:approve",
+
     // Knowledge & Execution
-    'knowledge:read',
-    'knowledge:create',
-    'knowledge:update',
-    'execution:read',
-    
+    "knowledge:read",
+    "knowledge:create",
+    "knowledge:update",
+    "execution:read",
+
     // Billing & Audit (read-only)
-    'billing:read',
-    'audit:read',
-    
+    "billing:read",
+    "audit:read",
+
     // Views & Hubs
-    'view:read',
-    'hub:read',
-    'module:read',
+    "view:read",
+    "hub:read",
+    "module:read",
   ],
   Member: [
     // Read-only user access
-    'user:read',
-    'role:read',
-    
+    "user:read",
+    "role:read",
+
     // Account & Connector (read + limited write)
-    'account:read',
-    'account:update',
-    'connector:read',
-    
+    "account:read",
+    "account:update",
+    "connector:read",
+
     // Actions (execute with approval)
-    'action:read',
-    'action:execute',
-    'workflow:read',
-    'workflow:create',
-    
+    "action:read",
+    "action:execute",
+    "workflow:read",
+    "workflow:create",
+
     // Knowledge
-    'knowledge:read',
-    'knowledge:create',
-    
+    "knowledge:read",
+    "knowledge:create",
+
     // Execution & Governance (read-only)
-    'execution:read',
-    'governance:read',
-    'policy:read',
-    
+    "execution:read",
+    "governance:read",
+    "policy:read",
+
     // Views & Hubs
-    'view:read',
-    'hub:read',
-    'module:read',
+    "view:read",
+    "hub:read",
+    "module:read",
   ],
   Viewer: [
     // Read-only access
-    'user:read',
-    'role:read',
-    'account:read',
-    'connector:read',
-    'action:read',
-    'workflow:read',
-    'policy:read',
-    'governance:read',
-    'knowledge:read',
-    'execution:read',
-    'view:read',
-    'hub:read',
-    'module:read',
+    "user:read",
+    "role:read",
+    "account:read",
+    "connector:read",
+    "action:read",
+    "workflow:read",
+    "policy:read",
+    "governance:read",
+    "knowledge:read",
+    "execution:read",
+    "view:read",
+    "hub:read",
+    "module:read",
   ],
 } as const;
 
@@ -251,8 +251,9 @@ export const DEFAULT_PERMISSIONS = {
  * Role descriptions
  */
 export const ROLE_DESCRIPTIONS = {
-  Admin: 'Full system access with all permissions including user management, billing, and system configuration',
-  Manager: 'Can manage teams, connectors, and workflows. Can approve actions and create policies',
-  Member: 'Can create and execute workflows, manage own accounts, and contribute knowledge',
-  Viewer: 'Read-only access to all resources without modification privileges',
+  Admin:
+    "Full system access with all permissions including user management, billing, and system configuration",
+  Manager: "Can manage teams, connectors, and workflows. Can approve actions and create policies",
+  Member: "Can create and execute workflows, manage own accounts, and contribute knowledge",
+  Viewer: "Read-only access to all resources without modification privileges",
 } as const;

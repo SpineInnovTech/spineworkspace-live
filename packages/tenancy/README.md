@@ -34,11 +34,11 @@ npm install @integratewise/tenancy
 ### Next.js Middleware
 
 ```typescript
-import { createTenantMiddleware } from '@integratewise/tenancy/middleware';
-import type { TenantId } from '@integratewise/types';
+import { createTenantMiddleware } from "@integratewise/tenancy/middleware";
+import type { TenantId } from "@integratewise/types";
 
 const tenantMiddleware = createTenantMiddleware({
-  defaultTenantId: 'ten_demo' as TenantId,
+  defaultTenantId: "ten_demo" as TenantId,
   requireTenant: false,
   injectHeaders: true,
 });
@@ -53,19 +53,22 @@ export async function middleware(request: NextRequest) {
 ### Hono (Cloudflare Workers)
 
 ```typescript
-import { Hono } from 'hono';
-import { tenantMiddleware, getTenantFromContext } from '@integratewise/tenancy/worker';
+import { Hono } from "hono";
+import { tenantMiddleware, getTenantFromContext } from "@integratewise/tenancy/worker";
 
 const app = new Hono<{ Bindings: Env & TenantContextEnv }>();
 
 // Add tenant middleware
-app.use('*', tenantMiddleware({
-  defaultTenantId: 'ten_demo' as TenantId,
-  requireTenant: false,
-}));
+app.use(
+  "*",
+  tenantMiddleware({
+    defaultTenantId: "ten_demo" as TenantId,
+    requireTenant: false,
+  })
+);
 
 // Use tenant context in routes
-app.get('/api/data', async (c) => {
+app.get("/api/data", async (c) => {
   const tenant = getTenantFromContext(c);
   if (tenant) {
     console.log(`Tenant: ${tenant.tenantId}`);
@@ -77,25 +80,25 @@ app.get('/api/data', async (c) => {
 ### Raw Cloudflare Workers
 
 ```typescript
-import { resolveTenantForWorker } from '@integratewise/tenancy/worker';
+import { resolveTenantForWorker } from "@integratewise/tenancy/worker";
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const result = await resolveTenantForWorker(request, {
-      defaultTenantId: 'ten_demo' as TenantId,
+      defaultTenantId: "ten_demo" as TenantId,
       requireTenant: false,
     });
-    
+
     if (!result.context) {
-      return new Response(JSON.stringify({ error: 'Tenant not found' }), {
+      return new Response(JSON.stringify({ error: "Tenant not found" }), {
         status: 401,
       });
     }
-    
+
     // Use result.context.tenantId
     // ...
-  }
-}
+  },
+};
 ```
 
 ## API Reference
@@ -103,6 +106,7 @@ export default {
 ### `resolveTenant(request, options)`
 
 Resolves tenant from request using priority order:
+
 1. Header (`x-tenant-id`)
 2. Subdomain
 3. JWT token
@@ -137,7 +141,7 @@ Raw Cloudflare Worker function for tenant resolution.
 ### Subdomain Lookup Table
 
 ```typescript
-import { createTenantMiddleware } from '@integratewise/tenancy/middleware';
+import { createTenantMiddleware } from "@integratewise/tenancy/middleware";
 
 const tenantMiddleware = createTenantMiddleware({
   subdomainLookup: async (subdomain: string) => {
@@ -145,14 +149,14 @@ const tenantMiddleware = createTenantMiddleware({
     const tenant = await db.tenants.findBySubdomain(subdomain);
     return tenant?.id || null;
   },
-  baseDomain: 'example.com',
+  baseDomain: "example.com",
 });
 ```
 
 ### Error Handling
 
 ```typescript
-import { resolveTenant, TenantResolutionErrorCode } from '@integratewise/tenancy';
+import { resolveTenant, TenantResolutionErrorCode } from "@integratewise/tenancy";
 
 const result = await resolveTenant(request);
 
@@ -175,7 +179,7 @@ if (!result.success) {
 
 ```typescript
 const tenantMiddleware = createTenantMiddleware({
-  debug: process.env.NODE_ENV === 'development',
+  debug: process.env.NODE_ENV === "development",
   logger: (message, data) => {
     console.log(`[Tenancy] ${message}`, data);
   },

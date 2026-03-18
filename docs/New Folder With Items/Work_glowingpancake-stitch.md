@@ -29,14 +29,14 @@ This file holds **summaries** of what was done and **findings** from the Glowing
 
 ### 4. What was done
 
-| Action | Location / detail |
-|--------|-------------------|
-| **Doc added** | `docs/DEV_PORTAL_AND_GLOWING_PANCAKE.md` — states Dev Command Center lives in-repo as `apps/dev-portal`; how to run; optional sync from Glowing Pancake repo; relationship to IntegrateWise OS. (Later reframed as “Ops Portal” and marked optional; see current version of that doc.) |
-| **CLAUDE.md** | Added `apps/dev-portal/` to codebase structure with one-line description and link to the doc. |
-| **AGENTS.md** | Added **Dev Portal** to “Running services” table: `pnpm --filter @integratewise/dev-portal dev` (port 3000). |
-| **Package rename** | `apps/dev-portal/package.json`: `name` set to `@integratewise/dev-portal` for monorepo consistency. |
-| **apps/dev-portal/README.md** | Updated title to “IntegrateWise OS — Dev Command Center (Glowing Pancake)”; Quick Start updated to “from monorepo root” with `pnpm --filter @integratewise/dev-portal dev`. |
-| **docs/README.md** | Added row for DEV_PORTAL_AND_GLOWING_PANCAKE.md in the doc index. |
+| Action                        | Location / detail                                                                                                                                                                                                                                                                      |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Doc added**                 | `docs/DEV_PORTAL_AND_GLOWING_PANCAKE.md` — states Dev Command Center lives in-repo as `apps/dev-portal`; how to run; optional sync from Glowing Pancake repo; relationship to IntegrateWise OS. (Later reframed as “Ops Portal” and marked optional; see current version of that doc.) |
+| **CLAUDE.md**                 | Added `apps/dev-portal/` to codebase structure with one-line description and link to the doc.                                                                                                                                                                                          |
+| **AGENTS.md**                 | Added **Dev Portal** to “Running services” table: `pnpm --filter @integratewise/dev-portal dev` (port 3000).                                                                                                                                                                           |
+| **Package rename**            | `apps/dev-portal/package.json`: `name` set to `@integratewise/dev-portal` for monorepo consistency.                                                                                                                                                                                    |
+| **apps/dev-portal/README.md** | Updated title to “IntegrateWise OS — Dev Command Center (Glowing Pancake)”; Quick Start updated to “from monorepo root” with `pnpm --filter @integratewise/dev-portal dev`.                                                                                                            |
+| **docs/README.md**            | Added row for DEV_PORTAL_AND_GLOWING_PANCAKE.md in the doc index.                                                                                                                                                                                                                      |
 
 ---
 
@@ -46,10 +46,10 @@ This file holds **summaries** of what was done and **findings** from the Glowing
 
 2. **Optional Ops Portal:** The same app is now described in docs as an **Ops Portal** (optional internal operations dashboard). The main product (apps/web, Gateway, Spine, pipeline, L2) does not depend on it. Deploy the portal only when you want an internal dashboard (architecture, gaps, timeline, MCP/Python wiring, n8n 10-agent control center, etc.).
 
-3. **Two AI context locations:**  
-   - **Repo root `public/`** — main product’s No-Hallucination Library (canonical for integratewise.ai / app.integratewise.ai).  
+3. **Two AI context locations:**
+   - **Repo root `public/`** — main product’s No-Hallucination Library (canonical for integratewise.ai / app.integratewise.ai).
    - **`apps/dev-portal/public/`** — portal’s own llm.txt, context.json, ai-context.json for the portal UI.  
-   Keep both if the portal serves its own context; point the portal at the root context URLs if you want a single source.
+     Keep both if the portal serves its own context; point the portal at the root context URLs if you want a single source.
 
 4. **Syncing from glowing-pancake-main (optional):** If the external Glowing Pancake repo is still updated, you can copy changes (e.g. `src/`, `public/`, `src/lib/data.ts`) into `apps/dev-portal/` and then align branding/links to IntegrateWise OS (Spine, DT360, app.integratewise.ai). The doc `DEV_PORTAL_AND_GLOWING_PANCAKE.md` describes this.
 

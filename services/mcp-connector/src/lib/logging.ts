@@ -33,23 +33,23 @@ export function getTraceId(): string {
 export function structuredLog(requestId: string, environment?: string): StructuredLog {
   const baseContext = {
     requestId,
-    environment: environment || 'development',
+    environment: environment || "development",
     timestamp: new Date().toISOString(),
   };
 
   return {
     info: (message: string, data?: Record<string, unknown>) => {
-      console.log(JSON.stringify({ level: 'info', message, ...baseContext, ...data }));
+      console.log(JSON.stringify({ level: "info", message, ...baseContext, ...data }));
     },
     warn: (message: string, data?: Record<string, unknown>) => {
-      console.warn(JSON.stringify({ level: 'warn', message, ...baseContext, ...data }));
+      console.warn(JSON.stringify({ level: "warn", message, ...baseContext, ...data }));
     },
     error: (message: string, data?: Record<string, unknown>) => {
-      console.error(JSON.stringify({ level: 'error', message, ...baseContext, ...data }));
+      console.error(JSON.stringify({ level: "error", message, ...baseContext, ...data }));
     },
     debug: (message: string, data?: Record<string, unknown>) => {
-      if (environment === 'development') {
-        console.log(JSON.stringify({ level: 'debug', message, ...baseContext, ...data }));
+      if (environment === "development") {
+        console.log(JSON.stringify({ level: "debug", message, ...baseContext, ...data }));
       }
     },
   };

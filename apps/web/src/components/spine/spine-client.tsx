@@ -11,7 +11,6 @@ import { useState, useEffect, useCallback, createContext, useContext, type React
 import { supabase } from "../../utils/supabase/client";
 import { projectId, publicAnonKey } from "../../utils/supabase/info";
 
-
 const API_BASE = `https://${projectId}.supabase.co/functions/v1/make-server-e3b03387`;
 
 const headers = {
@@ -100,7 +99,9 @@ function useApiFetch<T>(fetchFn: () => Promise<T>, deps: any[] = [], enabled = t
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [...deps, enabled]);
 
-  useEffect(() => { refetch(); }, [refetch]);
+  useEffect(() => {
+    refetch();
+  }, [refetch]);
 
   return { data, loading, error, refetch };
 }
@@ -108,26 +109,43 @@ function useApiFetch<T>(fetchFn: () => Promise<T>, deps: any[] = [], enabled = t
 // ─── API Functions ───────────────────────────────────────────────────────────
 
 export const initializeSpine = (params: {
-  connectedApps: string[]; userName: string; role: string; orgType?: string; activeCtx?: string;
+  connectedApps: string[];
+  userName: string;
+  role: string;
+  orgType?: string;
+  activeCtx?: string;
 }) => apiFetch("/spine/initialize", { method: "POST", body: params }, "Initialize");
 
 export const fetchProjection = <T = any,>(department: string, tenantId: string) =>
-  apiFetch<T>(`/spine/projection/${department}?tenantId=${tenantId}`, undefined, `Projection(${department})`);
+  apiFetch<T>(
+    `/spine/projection/${department}?tenantId=${tenantId}`,
+    undefined,
+    `Projection(${department})`
+  );
 
 export const fetchReadiness = (tenantId: string) =>
-  apiFetch<Record<string, DepartmentReadiness>>(`/spine/readiness?tenantId=${tenantId}`, undefined, "Readiness");
+  apiFetch<Record<string, DepartmentReadiness>>(
+    `/spine/readiness?tenantId=${tenantId}`,
+    undefined,
+    "Readiness"
+  );
 
 export const fetchEntities = <T = any,>(type: string, tenantId: string) =>
   apiFetch<{ type: string; count: number; entities: T[]; provenance: any }>(
-    `/spine/entities/${type}?tenantId=${tenantId}`, undefined, `Entities(${type})`
+    `/spine/entities/${type}?tenantId=${tenantId}`,
+    undefined,
+    `Entities(${type})`
   );
 
 export const fetchSpineMetadata = (tenantId: string) =>
   apiFetch(`/spine/metadata?tenantId=${tenantId}`, undefined, "Metadata");
 
 export const addConnector = (connectorId: string, tenantId: string) =>
-  apiFetch(`/spine/connector/add`, { method: "POST", body: { connectorId, tenantId } }, `AddConnector(${connectorId})`);
-
+  apiFetch(
+    `/spine/connector/add`,
+    { method: "POST", body: { connectorId, tenantId } },
+    `AddConnector(${connectorId})`
+  );
 
 // ─── CSM Intelligence API ───────────────────────────────────────────────────
 
@@ -135,7 +153,11 @@ export const initializeCSM = (tables: Record<string, any[]>, tenantId = "t1") =>
   apiFetch("/csm/initialize", { method: "POST", body: { tenantId, tables } }, "CSM Init");
 
 export const fetchCSMTable = <T = any,>(table: string, tenantId = "t1") =>
-  apiFetch<{ table: string; count: number; data: T[] }>(`/csm/${table}?tenantId=${tenantId}`, undefined, `CSM(${table})`);
+  apiFetch<{ table: string; count: number; data: T[] }>(
+    `/csm/${table}?tenantId=${tenantId}`,
+    undefined,
+    `CSM(${table})`
+  );
 
 export const fetchCSMRecord = <T = any,>(table: string, id: string, tenantId = "t1") =>
   apiFetch<T>(`/csm/${table}/${id}?tenantId=${tenantId}`, undefined, `CSM(${table}/${id})`);
@@ -145,35 +167,78 @@ export const fetchCSMSchema = (tenantId = "t1") =>
 
 // ─── Universal Domain API ───────────────────────────────────────────────────
 
-export const fetchDomainRegistry = () =>
-  apiFetch("/domain/registry", undefined, "Domain Registry");
+export const fetchDomainRegistry = () => apiFetch("/domain/registry", undefined, "Domain Registry");
 
-export const initializeAllDomains = (domains: Record<string, Record<string, any[]>>, tenantId = "t1") =>
-  apiFetch("/domain/initialize-all", { method: "POST", body: { tenantId, domains } }, "Bulk Domain Init");
+export const initializeAllDomains = (
+  domains: Record<string, Record<string, any[]>>,
+  tenantId = "t1"
+) =>
+  apiFetch(
+    "/domain/initialize-all",
+    { method: "POST", body: { tenantId, domains } },
+    "Bulk Domain Init"
+  );
 
 export const initializeDomain = (domain: string, tables: Record<string, any[]>, tenantId = "t1") =>
-  apiFetch(`/domain/${domain}/initialize`, { method: "POST", body: { tenantId, tables } }, `Domain Init(${domain})`);
+  apiFetch(
+    `/domain/${domain}/initialize`,
+    { method: "POST", body: { tenantId, tables } },
+    `Domain Init(${domain})`
+  );
 
 export const fetchDomainSchema = (domain: string, tenantId = "t1") =>
   apiFetch(`/domain/${domain}/schema?tenantId=${tenantId}`, undefined, `Domain Schema(${domain})`);
 
 export const fetchDomainTable = <T = any,>(domain: string, table: string, tenantId: string) =>
   apiFetch<{ domain: string; table: string; count: number; data: T[] }>(
-    `/domain/${domain}/${table}?tenantId=${tenantId}`, undefined, `Domain(${domain}/${table})`
+    `/domain/${domain}/${table}?tenantId=${tenantId}`,
+    undefined,
+    `Domain(${domain}/${table})`
   );
 
-export const fetchDomainRecord = <T = any,>(domain: string, table: string, id: string, tenantId: string) =>
-  apiFetch<T>(`/domain/${domain}/${table}/${id}?tenantId=${tenantId}`, undefined, `Domain(${domain}/${table}/${id})`);
+export const fetchDomainRecord = <T = any,>(
+  domain: string,
+  table: string,
+  id: string,
+  tenantId: string
+) =>
+  apiFetch<T>(
+    `/domain/${domain}/${table}/${id}?tenantId=${tenantId}`,
+    undefined,
+    `Domain(${domain}/${table}/${id})`
+  );
 
-export const createDomainRecord = (domain: string, table: string, record: Record<string, any>, tenantId: string) =>
-  apiFetch(`/domain/${domain}/${table}?tenantId=${tenantId}`, { method: "POST", body: record }, `Create(${domain}/${table})`);
+export const createDomainRecord = (
+  domain: string,
+  table: string,
+  record: Record<string, any>,
+  tenantId: string
+) =>
+  apiFetch(
+    `/domain/${domain}/${table}?tenantId=${tenantId}`,
+    { method: "POST", body: record },
+    `Create(${domain}/${table})`
+  );
 
-export const updateDomainRecord = (domain: string, table: string, id: string, fields: Record<string, any>, tenantId: string) =>
-  apiFetch(`/domain/${domain}/${table}/${id}?tenantId=${tenantId}`, { method: "PUT", body: fields }, `Update(${domain}/${table}/${id})`);
+export const updateDomainRecord = (
+  domain: string,
+  table: string,
+  id: string,
+  fields: Record<string, any>,
+  tenantId: string
+) =>
+  apiFetch(
+    `/domain/${domain}/${table}/${id}?tenantId=${tenantId}`,
+    { method: "PUT", body: fields },
+    `Update(${domain}/${table}/${id})`
+  );
 
 export const deleteDomainRecord = (domain: string, table: string, id: string, tenantId: string) =>
-  apiFetch(`/domain/${domain}/${table}/${id}?tenantId=${tenantId}`, { method: "DELETE" }, `Delete(${domain}/${table}/${id})`);
-
+  apiFetch(
+    `/domain/${domain}/${table}/${id}?tenantId=${tenantId}`,
+    { method: "DELETE" },
+    `Delete(${domain}/${table}/${id})`
+  );
 
 // ─── React Hooks (built on generic useApiFetch) ──────────────────────────────
 
@@ -182,7 +247,9 @@ export function useDomainTable<T = any>(domain: string, table: string) {
   /** Guard: skip fetch until a real tenantId is available (prevents cross-user bleed) */
   const enabled = !!(tenantId && tenantId !== "anonymous");
   const result = useApiFetch<{ domain: string; table: string; count: number; data: T[] }>(
-    () => fetchDomainTable<T>(domain, table, tenantId), [domain, table, tenantId], enabled
+    () => fetchDomainTable<T>(domain, table, tenantId),
+    [domain, table, tenantId],
+    enabled
   );
   return { ...result, data: result.data?.data ?? null };
 }
@@ -194,7 +261,11 @@ export function useDomainRegistry() {
 export function useSpineProjection<T = any>(department: string) {
   const { tenantId } = useSpine();
   const enabled = !!(tenantId && tenantId !== "anonymous");
-  return useApiFetch<T>(() => fetchProjection<T>(department, tenantId), [department, tenantId], enabled);
+  return useApiFetch<T>(
+    () => fetchProjection<T>(department, tenantId),
+    [department, tenantId],
+    enabled
+  );
 }
 
 export function useSpineReadiness() {
@@ -207,11 +278,18 @@ export function useSpineEntities<T = any>(type: string) {
   const { initialized, tenantId } = useSpine();
   const enabled = initialized && !!(tenantId && tenantId !== "anonymous");
   const result = useApiFetch<{ type: string; count: number; entities: T[]; provenance: any }>(
-    () => fetchEntities<T>(type, tenantId), [type, initialized, tenantId], enabled
+    () => fetchEntities<T>(type, tenantId),
+    [type, initialized, tenantId],
+    enabled
   );
-  return { data: result.data?.entities ?? null, provenance: result.data?.provenance ?? null, loading: result.loading, error: result.error, refetch: result.refetch };
+  return {
+    data: result.data?.entities ?? null,
+    provenance: result.data?.provenance ?? null,
+    loading: result.loading,
+    error: result.error,
+    refetch: result.refetch,
+  };
 }
-
 
 // ─── Spine Context (global state for spine initialization status) ─────────────
 
@@ -224,7 +302,13 @@ interface SpineContextValue {
   role: string;
   /** Real tenant ID from Supabase auth — never a shared fallback like "t1" */
   tenantId: string;
-  initialize: (params: { connectedApps: string[]; userName: string; role: string; orgType?: string; activeCtx?: string }) => Promise<void>;
+  initialize: (params: {
+    connectedApps: string[];
+    userName: string;
+    role: string;
+    orgType?: string;
+    activeCtx?: string;
+  }) => Promise<void>;
   addNewConnector: (connectorId: string) => Promise<void>;
   refreshReadiness: () => Promise<void>;
 }
@@ -241,7 +325,6 @@ const SpineContext = createContext<SpineContextValue>({
   addNewConnector: async () => {},
   refreshReadiness: async () => {},
 });
-
 
 export function useSpine() {
   return useContext(SpineContext);
@@ -264,46 +347,62 @@ export function SpineProvider({ children }: { children: ReactNode }) {
         setTenantId(data.session.user.id);
       }
     });
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_, session) => {
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_, session) => {
       if (mounted) setTenantId(session?.user?.id ?? "anonymous");
     });
-    return () => { mounted = false; subscription.unsubscribe(); };
+    return () => {
+      mounted = false;
+      subscription.unsubscribe();
+    };
   }, []);
 
-  const initialize = useCallback(async (params: { connectedApps: string[]; userName: string; role: string; orgType?: string; activeCtx?: string }) => {
+  const initialize = useCallback(
+    async (params: {
+      connectedApps: string[];
+      userName: string;
+      role: string;
+      orgType?: string;
+      activeCtx?: string;
+    }) => {
+      setInitializing(true);
+      try {
+        const result = await initializeSpine(params);
+        setConnectedApps(params.connectedApps);
+        setUserName(params.userName);
+        setRole(params.role);
+        setReadiness(result.readiness);
+        setInitialized(true);
+        console.log("[SpineProvider] SSOT initialized successfully", result.entityCounts);
+      } catch (err) {
+        console.error("[SpineProvider] Initialization failed:", err);
+        // Still mark as initialized so the app doesn't hang — data just won't be there
+        setConnectedApps(params.connectedApps);
+        setUserName(params.userName);
+        setRole(params.role);
+        setInitialized(true);
+      } finally {
+        setInitializing(false);
+      }
+    },
+    []
+  );
 
-    setInitializing(true);
-    try {
-      const result = await initializeSpine(params);
-      setConnectedApps(params.connectedApps);
-      setUserName(params.userName);
-      setRole(params.role);
-      setReadiness(result.readiness);
-      setInitialized(true);
-      console.log("[SpineProvider] SSOT initialized successfully", result.entityCounts);
-    } catch (err) {
-      console.error("[SpineProvider] Initialization failed:", err);
-      // Still mark as initialized so the app doesn't hang — data just won't be there
-      setConnectedApps(params.connectedApps);
-      setUserName(params.userName);
-      setRole(params.role);
-      setInitialized(true);
-    } finally {
-      setInitializing(false);
-    }
-  }, []);
-
-  const addNewConnector = useCallback(async (connectorId: string) => {
-    if (!tenantId || tenantId === "anonymous") return;
-    try {
-      const result = await addConnector(connectorId, tenantId);
-      setConnectedApps(prev => [...prev, connectorId]);
-      setReadiness(result.readiness);
-      console.log(`[SpineProvider] Connector ${connectorId} added, SSOT re-normalized`);
-    } catch (err) {
-      console.error(`[SpineProvider] Failed to add connector ${connectorId}:`, err);
-    }
-  }, [tenantId]);
+  const addNewConnector = useCallback(
+    async (connectorId: string) => {
+      if (!tenantId || tenantId === "anonymous") return;
+      try {
+        const result = await addConnector(connectorId, tenantId);
+        setConnectedApps((prev) => [...prev, connectorId]);
+        setReadiness(result.readiness);
+        console.log(`[SpineProvider] Connector ${connectorId} added, SSOT re-normalized`);
+      } catch (err) {
+        console.error(`[SpineProvider] Failed to add connector ${connectorId}:`, err);
+      }
+    },
+    [tenantId]
+  );
 
   const refreshReadiness = useCallback(async () => {
     if (!tenantId || tenantId === "anonymous") return;
@@ -316,7 +415,20 @@ export function SpineProvider({ children }: { children: ReactNode }) {
   }, [tenantId]);
 
   return (
-    <SpineContext.Provider value={{ initialized, initializing, connectedApps, readiness, userName, role, tenantId, initialize, addNewConnector, refreshReadiness }}>
+    <SpineContext.Provider
+      value={{
+        initialized,
+        initializing,
+        connectedApps,
+        readiness,
+        userName,
+        role,
+        tenantId,
+        initialize,
+        addNewConnector,
+        refreshReadiness,
+      }}
+    >
       {children}
     </SpineContext.Provider>
   );

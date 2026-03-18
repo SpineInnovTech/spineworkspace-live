@@ -4,15 +4,15 @@
 
 ## Why all three exist — varied reasons
 
-| Piece | Primary reason it exists | What problem it solves |
-|-------|--------------------------|-------------------------|
-| **No-Hallucination Library** | So AI (and humans) have a **single, versioned source of truth** for *what IntegrateWise is* — product, architecture, flows, govern, URLs. | Stops AI from inventing or misstating the product; every meta-claim is traceable to llm.txt / context.json. |
-| **MCP Connector** | So AI clients (Claude, Cursor, etc.) can **discover and invoke tools** in a standard way — query context, create tasks, trigger workflows, call Python analysis. | It is the *how* AI interacts with the system (tool discovery + execution), not the *what* the product is. |
-| **Python Intelligence** | To run **Spine-shaped analysis** (recommendations, signals, agent logic) in the pipeline and on demand. | Adds analytical/reasoning capability; Python never stores domain data — Spine remains SSOT; all execution behind Govern/HITL/Act. **Wired only:** Normalizer, engine services (Think, Act, Intelligence), sometimes workflows (e.g. MCP tool via n8n). |
+| Piece                        | Primary reason it exists                                                                                                                                         | What problem it solves                                                                                                                                                                                                                                 |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **No-Hallucination Library** | So AI (and humans) have a **single, versioned source of truth** for _what IntegrateWise is_ — product, architecture, flows, govern, URLs.                        | Stops AI from inventing or misstating the product; every meta-claim is traceable to llm.txt / context.json.                                                                                                                                            |
+| **MCP Connector**            | So AI clients (Claude, Cursor, etc.) can **discover and invoke tools** in a standard way — query context, create tasks, trigger workflows, call Python analysis. | It is the _how_ AI interacts with the system (tool discovery + execution), not the _what_ the product is.                                                                                                                                              |
+| **Python Intelligence**      | To run **Spine-shaped analysis** (recommendations, signals, agent logic) in the pipeline and on demand.                                                          | Adds analytical/reasoning capability; Python never stores domain data — Spine remains SSOT; all execution behind Govern/HITL/Act. **Wired only:** Normalizer, engine services (Think, Act, Intelligence), sometimes workflows (e.g. MCP tool via n8n). |
 
-- **Library** = *grounding* (read this to describe IntegrateWise correctly).
-- **MCP Connector** = *gateway* (use this to call tools that read/write through Spine and Govern).
-- **Python Intelligence** = *analysis engine* — wired **only** in **Normalizer**, **engine services** (Think, Act, Intelligence), and **sometimes workflows** (e.g. MCP tool via n8n); Spine-shaped input only.
+- **Library** = _grounding_ (read this to describe IntegrateWise correctly).
+- **MCP Connector** = _gateway_ (use this to call tools that read/write through Spine and Govern).
+- **Python Intelligence** = _analysis engine_ — wired **only** in **Normalizer**, **engine services** (Think, Act, Intelligence), and **sometimes workflows** (e.g. MCP tool via n8n); Spine-shaped input only.
 
 ---
 
@@ -22,6 +22,7 @@
 **Where:** `public/llm.txt`, `public/context.json`, `public/.well-known/ai-context.json` (see `public/NO_HALLUCINATION_LIBRARY.md`).
 
 **With Spine:**
+
 - **Library** = truth for **what IntegrateWise is** (product, layers, pipeline, govern, MCP URL).
 - **Spine** = truth for **domain data** (accounts, deals, tickets, etc.).
 - AI should use Library for meta-answers and Spine + evidence_refs for entity-level answers (no hallucination without citation).
@@ -40,9 +41,10 @@ The main app (e.g. Cloudflare Pages for integratewise.ai) serves them. The optio
 **Where:** n8n at `n8n.integratewise.online/mcp` (see `public/.well-known/ai-context.json`); tool definitions in `apps/dev-portal/mcp-server/` (Ops Portal repo area), wiring in `apps/dev-portal/MCP_WIRING.md`. Also `services/mcp-connector` (IntegrateWise Worker) for session capture and tool routing.
 
 **With Spine:**
+
 - **query_context** can return data derived from Spine (e.g. BFF/workspace APIs) if n8n workflows call Gateway/BFF with JWT and x-tenant-id.
 - **create_task / trigger_workflow** can write to Spine-linked tables (e.g. actions, tasks) via backend APIs; keep approval (Govern) for any write.
-- **analyze_with_python** calls the Python Intelligence API; see §3.  
+- **analyze_with_python** calls the Python Intelligence API; see §3.
 - MCP does **not** replace the Spine; it is an **AI-facing gateway** that should call Spine-backed services (Gateway → BFF / Intelligence / Pipeline) where appropriate.
 
 **Wiring:** Configure Claude/Cursor to use `ai_integration.mcp_server` from `.well-known/ai-context.json`. n8n workflows implement each tool (webhook → HTTP to Gateway or Python API).
@@ -64,8 +66,9 @@ Python is wired **only** as part of:
 No other callers. Python is not exposed as a standalone product surface; it is a backend dependency of Normalizer, engine services, and (optionally) workflows.
 
 **With Spine (already wired):**
-- **Normalizer → Python:** `POST /analyze` with `signal_id`, `spine_id`, `workspace_id`, `domain_schema`, `hydration_bucket`, `entity_snapshot`, `recent_context`, `recent_knowledge`.  
-- Python returns `recommended_action`, `confidence`, `reasoning`, `requires_approval`, `auto_execute`.  
+
+- **Normalizer → Python:** `POST /analyze` with `signal_id`, `spine_id`, `workspace_id`, `domain_schema`, `hydration_bucket`, `entity_snapshot`, `recent_context`, `recent_knowledge`.
+- Python returns `recommended_action`, `confidence`, `reasoning`, `requires_approval`, `auto_execute`.
 - This feeds **signals and recommendations** that stay within the Govern/HITL/Act loop; all execution is approval-gated.
 
 **Other endpoints (churn, health, quality, architecture):** Used only by **engine services** or **workflows** (e.g. MCP tool `analyze_with_python` via n8n). When calling with tenant/entity data, pass only Spine-derived or aggregated data; Spine remains SSOT.
@@ -114,6 +117,7 @@ COGNITIVE LOOP:  Spine + Context + Knowledge UI → Entity 360 → No-Hallucinat
 Both are in sync with the Spine model: Library = meta grounding; Python runs in the normalization step (before Entity 360), Spine-shaped in/out, Govern/HITL/Act for execution.
 
 **Wiring (all connected):**
+
 - **Library:** BFF `GET /api/v1/workspace/ai-context` returns discovery and grounding URLs. Brainstorm (Intelligence) system prompt injects No-Hallucination rule and Library base URL. `LIBRARY_BASE_URL` in BFF and Intelligence wrangler.
 - **Python:** Wired **only** in Normalizer (pipeline), engine services (Think/Act/Intelligence when they call Python), and sometimes workflows (e.g. n8n implementing `analyze_with_python`). No direct frontend-to-Python requirement; any on-demand analysis goes through engine services or workflows.
 

@@ -1,4 +1,3 @@
-import { z } from "zod";
 import axios, { AxiosInstance } from "axios";
 import { BaseConnector, ConnectorConfig, ConnectorError } from "@integratewise/connector-contracts";
 
@@ -122,7 +121,7 @@ export class JiraConnector extends BaseConnector {
       timeout: 30000,
       headers: {
         "Content-Type": "application/json",
-        "Accept": "application/json",
+        Accept: "application/json",
       },
       auth: {
         username: config.email,
@@ -273,14 +272,17 @@ export class JiraConnector extends BaseConnector {
     }
   }
 
-  async updateIssue(issueKey: string, updateData: {
-    summary?: string;
-    description?: string;
-    assignee?: { accountId: string } | null;
-    status?: { name: string };
-    priority?: { name: string };
-    labels?: string[];
-  }): Promise<JiraIssue> {
+  async updateIssue(
+    issueKey: string,
+    updateData: {
+      summary?: string;
+      description?: string;
+      assignee?: { accountId: string } | null;
+      status?: { name: string };
+      priority?: { name: string };
+      labels?: string[];
+    }
+  ): Promise<JiraIssue> {
     try {
       const fields: any = {};
 
@@ -307,7 +309,7 @@ export class JiraConnector extends BaseConnector {
         };
       }
 
-      const response = await this.client.put(`/issue/${issueKey}`, { fields });
+      await this.client.put(`/issue/${issueKey}`, { fields });
 
       // Handle status transition separately
       if (updateData.status) {
@@ -376,11 +378,14 @@ export class JiraConnector extends BaseConnector {
     }
   }
 
-  async addWorklog(issueKey: string, worklog: {
-    timeSpentSeconds: number;
-    started: string;
-    comment?: string;
-  }): Promise<JiraWorklog> {
+  async addWorklog(
+    issueKey: string,
+    worklog: {
+      timeSpentSeconds: number;
+      started: string;
+      comment?: string;
+    }
+  ): Promise<JiraWorklog> {
     try {
       const response = await this.client.post(`/issue/${issueKey}/worklog`, worklog);
       return response.data;
@@ -406,16 +411,14 @@ export class JiraConnector extends BaseConnector {
     }
   }
 
-  async getUsers(params?: {
-    username?: string;
-    project?: string;
-    maxResults?: number;
-  }): Promise<Array<{
-    accountId: string;
-    displayName: string;
-    emailAddress?: string;
-    active: boolean;
-  }>> {
+  async getUsers(params?: { username?: string; project?: string; maxResults?: number }): Promise<
+    Array<{
+      accountId: string;
+      displayName: string;
+      emailAddress?: string;
+      active: boolean;
+    }>
+  > {
     try {
       const response = await this.client.get("/users/search", { params });
       return response.data || [];
@@ -478,7 +481,7 @@ export class JiraConnector extends BaseConnector {
         if (issue.fields.resolutiondate && issue.fields.created) {
           const created = new Date(issue.fields.created).getTime();
           const resolved = new Date(issue.fields.resolutiondate).getTime();
-          totalResolutionTime += (resolved - created);
+          totalResolutionTime += resolved - created;
           resolvedCount++;
         }
       }

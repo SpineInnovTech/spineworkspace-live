@@ -40,6 +40,7 @@ NEUTRAL GRAYS:
 ### **Core Principle: Demo-Mode Multi-Context Workspace**
 
 The application is a **single-page React app** with:
+
 1. **Marketing site** (light mode, white backgrounds)
 2. **Workspace app** (dark mode, Blue-Teal system)
 3. **Hanging-garden dynamic workspace** (module-based, role-filtered)
@@ -62,20 +63,21 @@ Landing Page (/) → Login (#app) → Onboarding (5 steps) → Workspace Shell
 
 ```typescript
 // From spine/types.ts
-export type CTXEnum = 
-  | "CTX_CS"          // Customer Success — 12 modules
-  | "CTX_SALES"       // Sales Operations — 14 modules
-  | "CTX_SUPPORT"     // Customer Support
-  | "CTX_PM"          // Project Management
-  | "CTX_MARKETING"   // Marketing — 16 modules
-  | "CTX_BIZOPS"      // Business Operations (DEFAULT) — 23 modules (most comprehensive)
-  | "CTX_TECH"        // Engineering
-  | "CTX_HR"          // People & Culture
-  | "CTX_FINANCE"     // Finance
-  | "CTX_LEGAL";      // Legal
+export type CTXEnum =
+  | "CTX_CS" // Customer Success — 12 modules
+  | "CTX_SALES" // Sales Operations — 14 modules
+  | "CTX_SUPPORT" // Customer Support
+  | "CTX_PM" // Project Management
+  | "CTX_MARKETING" // Marketing — 16 modules
+  | "CTX_BIZOPS" // Business Operations (DEFAULT) — 23 modules (most comprehensive)
+  | "CTX_TECH" // Engineering
+  | "CTX_HR" // People & Culture
+  | "CTX_FINANCE" // Finance
+  | "CTX_LEGAL"; // Legal
 ```
 
 **KEY INSIGHT:** Contexts are **NOT locked views**. Users can:
+
 - Switch contexts freely via sidebar dropdown
 - See different module sets per context
 - Access all 10 contexts (no role restrictions in demo mode)
@@ -88,13 +90,13 @@ export type CTXEnum =
 
 **✅ 18 Production-Ready Modules** with real mock data bindings:
 
-| Category | Modules | Role Constraints |
-|----------|---------|------------------|
-| **Productivity** | Task Tracker, Activity Feed, Quick Notes, Calendar Glance | Personal, CS, Sales, Ops |
-| **Sales & Revenue** | Revenue Chart, Recent Deals, Pipeline Snapshot, Quota Tracker, Forecast Summary | Admin, Business-Ops, Sales |
-| **Customer Success** | Account Health, Renewal Radar, Ticket Queue | Admin, Business-Ops, Success |
-| **Marketing** | Campaign Performance, Lead Funnel | Admin, Business-Ops, Marketing |
-| **Operations** | Integration Status, KPI Scorecard, Team Overview, Approval Queue | Admin, Business-Ops |
+| Category             | Modules                                                                         | Role Constraints               |
+| -------------------- | ------------------------------------------------------------------------------- | ------------------------------ |
+| **Productivity**     | Task Tracker, Activity Feed, Quick Notes, Calendar Glance                       | Personal, CS, Sales, Ops       |
+| **Sales & Revenue**  | Revenue Chart, Recent Deals, Pipeline Snapshot, Quota Tracker, Forecast Summary | Admin, Business-Ops, Sales     |
+| **Customer Success** | Account Health, Renewal Radar, Ticket Queue                                     | Admin, Business-Ops, Success   |
+| **Marketing**        | Campaign Performance, Lead Funnel                                               | Admin, Business-Ops, Marketing |
+| **Operations**       | Integration Status, KPI Scorecard, Team Overview, Approval Queue                | Admin, Business-Ops            |
 
 ### **Module Packs (6 Curated Sets)**
 
@@ -111,6 +113,7 @@ personalPack:   4 modules  → developer, tech
 ### **Module Features**
 
 ✅ **Implemented:**
+
 - Role-based filtering (modules hidden if user lacks role)
 - Pack switching (one-click load of pre-curated sets)
 - Drag-and-drop reordering
@@ -120,6 +123,7 @@ personalPack:   4 modules  → developer, tech
 - Search & filter in module catalog
 
 ✅ **Data Quality:**
+
 - 18 unique renderers with real mock data
 - Indian/APAC-focused mock data (TechServe India, FinanceFlow Solutions, etc.)
 - Contextual relationships (deals → accounts, tasks → people)
@@ -132,11 +136,11 @@ personalPack:   4 modules  → developer, tech
 ```typescript
 // From onboarding-flow.tsx
 const STEPS = [
-  { id: "identity", label: "Identity" },      // Name + Role (free text)
-  { id: "orgtype", label: "Org DNA" },        // PRODUCT / SERVICES / HYBRID
-  { id: "context", label: "Context" },        // Choose primary operating context (1 of 10)
-  { id: "connect", label: "Connect" },        // Select data sources (6 connectors)
-  { id: "spine", label: "Spine" },            // Ignite Spine (demo mode only)
+  { id: "identity", label: "Identity" }, // Name + Role (free text)
+  { id: "orgtype", label: "Org DNA" }, // PRODUCT / SERVICES / HYBRID
+  { id: "context", label: "Context" }, // Choose primary operating context (1 of 10)
+  { id: "connect", label: "Connect" }, // Select data sources (6 connectors)
+  { id: "spine", label: "Spine" }, // Ignite Spine (demo mode only)
 ];
 ```
 
@@ -212,6 +216,7 @@ MOCK_REVENUE: 6 months of ARR/MRR waterfall data
 ```
 
 **✅ DATA QUALITY:**
+
 - Indian/APAC company names (TechServe India, FinanceFlow Solutions, CloudBridge APAC)
 - Realistic relationships (deals have owners from team data)
 - Time-based data (calendar events, renewals with countdown)
@@ -220,16 +225,18 @@ MOCK_REVENUE: 6 months of ARR/MRR waterfall data
 ### **Persistence (localStorage)**
 
 **✅ NEWLY IMPLEMENTED:**
+
 ```typescript
 // Workspace layout persisted automatically
-localStorage.setItem('workspace-layout', JSON.stringify(layout));
-localStorage.setItem('workspace-active-pack', activePack);
+localStorage.setItem("workspace-layout", JSON.stringify(layout));
+localStorage.setItem("workspace-active-pack", activePack);
 
 // Restored on page load
-const saved = localStorage.getItem('workspace-layout');
+const saved = localStorage.getItem("workspace-layout");
 ```
 
 **Persisted Data:**
+
 - Active module list
 - Module order
 - Selected pack
@@ -265,13 +272,19 @@ export const COLORS = {
 ```css
 /* From globals.css */
 :root {
-  --font-size: 14px;  /* Base size */
+  --font-size: 14px; /* Base size */
 }
 
-h1, h2, h3, h4 { font-weight: 500; }  /* Medium weight */
+h1,
+h2,
+h3,
+h4 {
+  font-weight: 500;
+} /* Medium weight */
 ```
 
 **Responsive text sizing added:**
+
 ```tsx
 <span className="text-xs sm:text-[11px]">  {/* Scales down on mobile */}
 ```
@@ -285,6 +298,7 @@ h1, h2, h3, h4 { font-weight: 500; }  /* Medium weight */
 **Documentation claimed:** Every user has exactly 3 views (Personal, Team, Work).
 
 **Reality:** Users have:
+
 - Free access to all 10 operating contexts (switchable)
 - Access to all 4 deep dive domains
 - No view restrictions based on role
@@ -296,12 +310,14 @@ h1, h2, h3, h4 { font-weight: 500; }  /* Medium weight */
 **Current state:** All data is **mock/demo data** from `module-data.ts`.
 
 **No real Spine integration:**
+
 - No production OAuth flows
 - No real-time data fetching
 - No Spine API calls
 - Demo mode only
 
 **Transition to production:** Would require:
+
 1. Implement Spine V2 API client
 2. Replace `getModuleData()` with real API calls
 3. Add OAuth flows for each connector
@@ -365,23 +381,24 @@ h1, h2, h3, h4 { font-weight: 500; }  /* Medium weight */
 
 ## 📊 **Architecture Statistics**
 
-| Component | Count | Status |
-|-----------|-------|--------|
-| **Total Files** | ~150 files | ✅ Organized |
-| **Module Renderers** | 18 | ✅ Production-ready |
-| **Module Packs** | 6 | ✅ Role-mapped |
-| **Operating Contexts** | 10 | ✅ Switchable |
-| **Deep Dive Domains** | 4 | ✅ Specialized shells |
-| **Mock Data Sets** | 18 | ✅ Realistic & contextual |
-| **Color Tokens** | Unified | ✅ CSS + TS aligned |
-| **localStorage Keys** | 2 | ✅ Persisted |
-| **Accessibility Score** | WCAG AA | ✅ Pink fixed |
+| Component               | Count      | Status                    |
+| ----------------------- | ---------- | ------------------------- |
+| **Total Files**         | ~150 files | ✅ Organized              |
+| **Module Renderers**    | 18         | ✅ Production-ready       |
+| **Module Packs**        | 6          | ✅ Role-mapped            |
+| **Operating Contexts**  | 10         | ✅ Switchable             |
+| **Deep Dive Domains**   | 4          | ✅ Specialized shells     |
+| **Mock Data Sets**      | 18         | ✅ Realistic & contextual |
+| **Color Tokens**        | Unified    | ✅ CSS + TS aligned       |
+| **localStorage Keys**   | 2          | ✅ Persisted              |
+| **Accessibility Score** | WCAG AA    | ✅ Pink fixed             |
 
 ---
 
 ## 🎯 **Next Development Priorities**
 
 ### **HIGH PRIORITY**
+
 1. ✅ ~~Resolve color system conflicts~~ **DONE**
 2. ✅ ~~Add role-based module filtering~~ **DONE**
 3. ✅ ~~Add localStorage persistence~~ **DONE**
@@ -390,12 +407,14 @@ h1, h2, h3, h4 { font-weight: 500; }  /* Medium weight */
 6. 🔵 Add error boundaries for failed module renders
 
 ### **MEDIUM PRIORITY**
+
 7. 🟡 Implement org-DNA-based module filtering
 8. 🟡 Add module search in catalog (fuzzy search)
 9. 🟡 Add keyboard navigation for drag-drop
 10. 🟡 Optimize mobile responsive layout (stack modules vertically)
 
 ### **LOW PRIORITY (Future)**
+
 11. ⚪ Connect to real Spine V2 API
 12. ⚪ Add OAuth flows for connectors
 13. ⚪ Implement 3-view model (if decided)

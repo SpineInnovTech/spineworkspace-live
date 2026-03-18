@@ -27,16 +27,16 @@ Agent runs are not autonomous background jobs. They are triggered events — on-
 
 ## 2. The Execution Loop (Step by Step)
 
-| Step | Component | What Happens | Output |
-| ---- | --------- | ------------ | ------ |
-| **0** | **Trigger** | Something initiates a Think cycle: user requests insights (on-demand), cron fires (scheduled), new data lands in Spine after pipeline write (event-driven via THINK_QUEUE). | Think invocation |
-| **1** | **Entity 360** | Think builds a fused view: Spine domain data + `context_extractions` + `files` (Flow B) + Knowledge chunks + Signals. Optionally includes Knowledge UI (Flow C) when `link_knowledge_ui_to_entity360 = true`. Join key: `(tenant_id, entity_type, entity_id)`. | Read-only entity view |
-| **2** | **Think** | Reasoning engine consumes Entity 360 + No-Hallucination Library (grounding) + `decision_memory` (past rejections). Produces `action_proposals` (Spine-shaped), AI insights, and `evidence_refs` (citations to spine signals, context artifacts, AI sessions). | `action_proposals` persisted to `actions` table with status `pending_approval` |
-| **3** | **Govern** | Policy engine evaluates each proposal against tenant policies, RBAC, and compliance rules. Checks: action type allowed, user roles sufficient, priority thresholds met, sensitive data policies respected. Logs decision with `correlation_id`. | Allow / Block decision; audit log entry |
-| **4** | **HITL** | Human review. Pending actions appear in the approval queue (frontend: `GET /api/v1/cognitive/hitl/queue`). User sees the proposal, evidence (via Evidence Drawer), reasoning chain, and policy state. User clicks Approve or Deny. | User decision: `approve` or `deny` |
-| **5a** | **Act** (on Approve) | Execution engine runs the approved action. Validates `x-approval-token` (issued at HITL Approve). Executes: connector write-back, pipeline re-ingest, Spine update, or external API call. Writes results back to Spine. | Spine updated; audit trail recorded |
-| **5b** | **Adjust** (on Deny) | Learning engine records the denial. Writes to `decision_memory` table: why denied, context, user feedback. This feedback is read by Think in the next cycle to avoid similar proposals. | `decision_memory` row; no execution |
-| **6** | **Repeat** | After Act writes to Spine, the next Think cycle occurs on the next trigger. Think reads the updated Entity 360 and produces new proposals informed by the latest state. The loop continues. | Next Think invocation on trigger |
+| Step   | Component            | What Happens                                                                                                                                                                                                                                                   | Output                                                                         |
+| ------ | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| **0**  | **Trigger**          | Something initiates a Think cycle: user requests insights (on-demand), cron fires (scheduled), new data lands in Spine after pipeline write (event-driven via THINK_QUEUE).                                                                                    | Think invocation                                                               |
+| **1**  | **Entity 360**       | Think builds a fused view: Spine domain data + `context_extractions` + `files` (Flow B) + Knowledge chunks + Signals. Optionally includes Knowledge UI (Flow C) when `link_knowledge_ui_to_entity360 = true`. Join key: `(tenant_id, entity_type, entity_id)`. | Read-only entity view                                                          |
+| **2**  | **Think**            | Reasoning engine consumes Entity 360 + No-Hallucination Library (grounding) + `decision_memory` (past rejections). Produces `action_proposals` (Spine-shaped), AI insights, and `evidence_refs` (citations to spine signals, context artifacts, AI sessions).  | `action_proposals` persisted to `actions` table with status `pending_approval` |
+| **3**  | **Govern**           | Policy engine evaluates each proposal against tenant policies, RBAC, and compliance rules. Checks: action type allowed, user roles sufficient, priority thresholds met, sensitive data policies respected. Logs decision with `correlation_id`.                | Allow / Block decision; audit log entry                                        |
+| **4**  | **HITL**             | Human review. Pending actions appear in the approval queue (frontend: `GET /api/v1/cognitive/hitl/queue`). User sees the proposal, evidence (via Evidence Drawer), reasoning chain, and policy state. User clicks Approve or Deny.                             | User decision: `approve` or `deny`                                             |
+| **5a** | **Act** (on Approve) | Execution engine runs the approved action. Validates `x-approval-token` (issued at HITL Approve). Executes: connector write-back, pipeline re-ingest, Spine update, or external API call. Writes results back to Spine.                                        | Spine updated; audit trail recorded                                            |
+| **5b** | **Adjust** (on Deny) | Learning engine records the denial. Writes to `decision_memory` table: why denied, context, user feedback. This feedback is read by Think in the next cycle to avoid similar proposals.                                                                        | `decision_memory` row; no execution                                            |
+| **6**  | **Repeat**           | After Act writes to Spine, the next Think cycle occurs on the next trigger. Think reads the updated Entity 360 and produces new proposals informed by the latest state. The loop continues.                                                                    | Next Think invocation on trigger                                               |
 
 **Evidence and audit** are logged at every step. Every proposal, decision, execution, and denial carries a `correlation_id`, `tenant_id`, `user_id`, and `action_id` for full traceability.
 
@@ -49,17 +49,20 @@ Think is the cognitive core. It reads data, reasons over it, and produces propos
 **Service:** `services/think/` — Cloudflare Worker (bundled into INTELLIGENCE Worker).
 
 **What Think reads:**
+
 - **Entity 360** — Spine + Knowledge + Signals (built at read time via `fuseSources`; not materialized)
 - **No-Hallucination Library** — Static grounding (llm.txt, context.json) + dynamic compounding space (when linked)
 - **Decision Memory** — Past rejections from Adjust; informs future proposal scoring
 - **Accelerators** — Health Score, Churn Prediction, Revenue Forecast, Pipeline Velocity, NPS Analysis, Data Quality (computed from Spine data, not raw connector API calls)
 
 **What Think produces:**
+
 - **`action_proposals`** — Spine-shaped proposed actions (e.g., "Update deal stage to Negotiation", "Send renewal reminder", "Flag account as at-risk"). Each proposal has: `action_type`, `target_tool`, `entity_type`, `entity_id`, `parameters`, `confidence`, `reasoning`, `requires_approval`.
 - **AI Insights** — Proactive suggestions, daily insights, workflow ideas. Surface in the workspace without requiring approval.
 - **`evidence_refs`** — References to the data that informed the proposal: spine signals, context artifacts (Flow B), AI sessions (when entity-linked). Displayed in the Evidence Drawer so users can verify reasoning.
 
 **Triggers:**
+
 - **On-demand:** `POST /v1/think/analyze` — workspace requests analysis for a specific entity
 - **Scheduled:** Cron-based periodic analysis across entities
 - **Event-driven:** THINK_QUEUE consumer — fires when pipeline writes new data to Spine
@@ -86,6 +89,7 @@ Govern is the policy enforcement layer. No execution happens without passing Gov
 **Service:** `services/govern/` — Cloudflare Worker (bundled into INTELLIGENCE Worker).
 
 **What Govern does:**
+
 1. **Policy check** — Evaluates the proposal against tenant-scoped policies: action type allowed, role requirements met, priority thresholds, evidence requirements, sensitive data policies.
 2. **Approval token** — `x-approval-token` is required when invoking Act. The token is issued at HITL Approve and validated by Govern/Act before execution.
 3. **Audit logging** — Every policy check (allow or block) is logged with `correlation_id`, `tenant_id`, `user_id`, `action_type`, `decision`, `reason`.
@@ -107,6 +111,7 @@ Govern is the policy enforcement layer. No execution happens without passing Gov
 | `GET /v1/audit/summary` | Audit summary statistics |
 
 **Policy schema:**
+
 ```
 tenant_id, action_type, required_roles[], max_priority,
 min_evidence_refs, auto_approve_below_priority, conditions{},
@@ -120,6 +125,7 @@ is_active, created_at, updated_at
 HITL is the human review step. Pending actions live in the `actions` table (Supabase) and/or a Durable Object for real-time state.
 
 **What the user sees:** An approval queue in the workspace UI with:
+
 - Proposal title and description
 - Entity context (which account, deal, contact)
 - Confidence score and reasoning
@@ -133,6 +139,7 @@ HITL is the human review step. Pending actions live in the `actions` table (Supa
 | **Deny** | Action goes to Adjust. Frontend calls `hitlAction(action_id, decision='deny', reason)`. No execution occurs. |
 
 **Frontend integration:**
+
 - Queue: `GET /api/v1/cognitive/hitl/queue` (via BFF/Gateway)
 - Decision: `POST /api/v1/cognitive/hitl/queue` with `{ action_id, decision, reason }`
 - BFF code: `getApprovalQueue`, `handleApproval` in `services/workflow/`
@@ -146,10 +153,12 @@ Act runs approved actions. It is the only component that writes back to external
 **Service:** `services/act/` — Cloudflare Worker (bundled into INTELLIGENCE Worker).
 
 **Preconditions (both required):**
+
 1. Govern has allowed the action (policy passed)
 2. HITL has approved (valid `x-approval-token` present)
 
 **What Act does:**
+
 - **Connector write-back** — Updates the source system (e.g., update a deal stage in Salesforce, send an email, create a task in Jira) via the connector's write API
 - **Pipeline re-ingest** — Triggers the 8-stage pipeline to re-process the updated data so the Spine reflects the change
 - **Spine direct update** — For internal updates (e.g., status changes, metadata updates) that don't require external system writes
@@ -171,6 +180,7 @@ Act runs approved actions. It is the only component that writes back to external
 Adjust runs when a user denies an action. It does not execute anything — it learns.
 
 **What Adjust records:**
+
 - `decision_memory` row: `tenant_id`, `action_id`, `entity_type`, `entity_id`, `decision: denied`, `reason` (user's feedback), `context` (proposal details), `created_at`
 - Audit log entry with `correlation_id`
 
@@ -187,18 +197,20 @@ Beyond the core execution loop, IntegrateWise runs a multi-agent colony for comp
 **Service:** `services/agents/` — Cloudflare Worker with Workflows SDK (bundled into INTELLIGENCE Worker).
 
 **Architecture:**
+
 - **One Orchestrator Agent** — the single entry point. Analyzes the incoming task, produces a plan with assignments to specialized agents.
 - **Five Specialized Agents:**
 
-| Agent | Role | System Prompt Focus |
-| ----- | ---- | ------------------- |
-| **Research** | Gathers information from Knowledge base, APIs, Spine data | Information retrieval, source verification |
-| **Analyst** | Analyzes data, identifies patterns, generates insights | Statistical analysis, trend detection, risk assessment |
-| **Writer** | Creates content: reports, emails, summaries, proposals | Clear communication, audience-appropriate tone |
-| **Planner** | Creates action plans, roadmaps, project schedules | Task decomposition, dependency mapping, timeline estimation |
-| **Executor** | Executes approved actions via connectors/APIs | Tool execution, error handling, result verification |
+| Agent        | Role                                                      | System Prompt Focus                                         |
+| ------------ | --------------------------------------------------------- | ----------------------------------------------------------- |
+| **Research** | Gathers information from Knowledge base, APIs, Spine data | Information retrieval, source verification                  |
+| **Analyst**  | Analyzes data, identifies patterns, generates insights    | Statistical analysis, trend detection, risk assessment      |
+| **Writer**   | Creates content: reports, emails, summaries, proposals    | Clear communication, audience-appropriate tone              |
+| **Planner**  | Creates action plans, roadmaps, project schedules         | Task decomposition, dependency mapping, timeline estimation |
+| **Executor** | Executes approved actions via connectors/APIs             | Tool execution, error handling, result verification         |
 
 **Colony workflow (Cloudflare Workflows SDK):**
+
 1. Colony run triggered via `POST /api/v1/agents/colony/run` with task objective, context, priority
 2. Step 1: Orchestrator analyzes task → produces plan with `assignments[]` (which agent, what subtask, priority, dependencies)
 3. Step 2: Specialized agents execute assignments in priority/dependency order
@@ -218,18 +230,21 @@ Beyond the core execution loop, IntegrateWise runs a multi-agent colony for comp
 The AI Twin is the persistent, context-aware agent that operates within the execution loop and provides proactive intelligence.
 
 **What the Twin does:**
+
 - **Proactive suggestions** — Surfaces "what needs attention" based on Entity 360 + decision_memory + drift events
 - **Memory browser** — Retrieves and organizes past decisions, patterns, and learnings
 - **Draft actions** — Produces draft summaries and next steps (`twin/act` with `draft_only: true`; no execution)
 - **Full actions** — When `draft_only: false`, routes through Govern → HITL → Act
 
 **What the Twin reads:**
+
 - Entity 360 (Spine + Knowledge + Signals)
 - No-Hallucination Library (grounding)
 - Decision Memory (past rejections and learnings)
 - Compounding Space (Knowledge UI, only when `link_knowledge_ui_to_entity360 = true`)
 
 **What the Twin does NOT do:**
+
 - Does not write to Spine or Entity 360 directly
 - Does not bypass Govern or HITL
 - Does not read triage space (only compounding space when linked)
@@ -265,13 +280,13 @@ Every step of an agent run produces auditable artifacts. This is not optional �
 
 Agent runs are not always-on background processes. They fire in response to specific triggers.
 
-| Trigger Type | When It Fires | Example |
-| ------------ | ------------- | ------- |
-| **On-demand** | User requests analysis from workspace UI | User clicks "Analyze" on an account detail page → `POST /v1/think/analyze` |
-| **Event-driven** | New data lands in Spine after pipeline write | Normalizer sectorize completes → emits to THINK_QUEUE → Think consumer fires |
-| **Scheduled** | Cron job at configured interval | Daily analysis cron → Think runs for all entities with new data since last run |
-| **Colony** | User or system triggers a complex task | User submits "Research competitor landscape" → Colony run → Orchestrator + specialists |
-| **Twin** | User opens proactive suggestions panel | Frontend calls `GET /api/v1/cognitive/twin/proactive` → Twin reads Entity 360 |
+| Trigger Type     | When It Fires                                | Example                                                                                |
+| ---------------- | -------------------------------------------- | -------------------------------------------------------------------------------------- |
+| **On-demand**    | User requests analysis from workspace UI     | User clicks "Analyze" on an account detail page → `POST /v1/think/analyze`             |
+| **Event-driven** | New data lands in Spine after pipeline write | Normalizer sectorize completes → emits to THINK_QUEUE → Think consumer fires           |
+| **Scheduled**    | Cron job at configured interval              | Daily analysis cron → Think runs for all entities with new data since last run         |
+| **Colony**       | User or system triggers a complex task       | User submits "Research competitor landscape" → Colony run → Orchestrator + specialists |
+| **Twin**         | User opens proactive suggestions panel       | Frontend calls `GET /api/v1/cognitive/twin/proactive` → Twin reads Entity 360          |
 
 **There is no separate "REPEAT" trigger.** After Act updates the Spine, the next Think run occurs on the next applicable trigger (on-demand, cron, or event). The loop is continuous but not unbounded — it advances one cycle per trigger.
 
@@ -279,13 +294,14 @@ Agent runs are not always-on background processes. They fire in response to spec
 
 ## 12. How Agent Runs Interact with the Three Flows
 
-| Flow | Relationship to Agent Runs |
-| ---- | ------------------------- |
-| **Flow A (Structured Truth)** | Flow A populates the Spine with structured records. Agent runs read this data via Entity 360. Act can write back to source systems (connector write-back) which triggers Flow A pipeline re-ingest → Spine updated. |
-| **Flow B (Unstructured Context)** | Flow B enriches the Spine with `context_extractions`, `files`, and Knowledge chunks. Agent runs read this context via Entity 360 (Spine refs) and Knowledge (searchable chunks). Think cites Flow B artifacts as `evidence_refs`. |
+| Flow                                | Relationship to Agent Runs                                                                                                                                                                                                                                                         |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Flow A (Structured Truth)**       | Flow A populates the Spine with structured records. Agent runs read this data via Entity 360. Act can write back to source systems (connector write-back) which triggers Flow A pipeline re-ingest → Spine updated.                                                                |
+| **Flow B (Unstructured Context)**   | Flow B enriches the Spine with `context_extractions`, `files`, and Knowledge chunks. Agent runs read this context via Entity 360 (Spine refs) and Knowledge (searchable chunks). Think cites Flow B artifacts as `evidence_refs`.                                                  |
 | **Flow C (AI Chat + Knowledge UI)** | Flow C content lives in the Compounding Space (separate from Spine). Agent runs read it only when `link_knowledge_ui_to_entity360 = true`. Flow C never writes to Spine directly; approved actions from Flow C sessions enter the execution loop and route through Act → pipeline. |
 
 **Data flow summary:**
+
 ```
 Flow A (structured) ──┐
 Flow B (unstructured) ─┤──→ Spine + Knowledge ──→ Entity 360 ──→ Think
@@ -313,11 +329,11 @@ Flow C (AI chat) ──────┘    (optional read)
 
 All agent run services are bundled into the **INTELLIGENCE** consolidated Worker in production. They communicate via Cloudflare Service Bindings, not HTTP over the internet.
 
-| Service | Code Location | Bundled Into | Service Bindings |
-| ------- | ------------- | ------------ | ---------------- |
-| Think | `services/think/` | INTELLIGENCE | KNOWLEDGE, GOVERN, ACT, WORKFLOW |
-| Govern | `services/govern/` | INTELLIGENCE | (standalone policy engine) |
-| Act | `services/act/` | INTELLIGENCE | GOVERN, THINK, STORE, CONNECTOR, PIPELINE |
+| Service         | Code Location      | Bundled Into | Service Bindings                                      |
+| --------------- | ------------------ | ------------ | ----------------------------------------------------- |
+| Think           | `services/think/`  | INTELLIGENCE | KNOWLEDGE, GOVERN, ACT, WORKFLOW                      |
+| Govern          | `services/govern/` | INTELLIGENCE | (standalone policy engine)                            |
+| Act             | `services/act/`    | INTELLIGENCE | GOVERN, THINK, STORE, CONNECTOR, PIPELINE             |
 | Agents (Colony) | `services/agents/` | INTELLIGENCE | THINK, GOVERN, KNOWLEDGE, AI, AGENT_COLONY (Workflow) |
 
 **Gateway routing:**

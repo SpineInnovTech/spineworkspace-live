@@ -1,15 +1,15 @@
 /**
  * IntegrateWise Normalizer - Idempotency Module (D1 Edition)
- * 
+ *
  * Best Practice Guardrail #2: Idempotency Keys
- * 
+ *
  * Ensures no duplicate canonical writes by tracking:
  * - source + external_id + tenant_id as deterministic key
  * - First processed timestamp
  * - Process count for observability
  */
 
-import type { EntityType } from './types';
+import type { EntityType } from "./types";
 
 interface IdempotencyCheckResult {
   isDuplicate: boolean;
@@ -37,12 +37,12 @@ export function generateIdempotencyKey(
  * Generate an idempotency key from raw data
  */
 export function generateKeyFromData(
-  entityType: EntityType,
+  _entityType: EntityType,
   tenantId: string,
   data: Record<string, unknown>
 ): string {
-  const sourceSystem = (data.source_system as string) || 'unknown';
-  const externalId = (data.external_id as string) || (data.id as string) || 'unknown';
+  const sourceSystem = (data.source_system as string) || "unknown";
+  const externalId = (data.external_id as string) || (data.id as string) || "unknown";
 
   return generateIdempotencyKey(sourceSystem, externalId, tenantId);
 }
@@ -53,27 +53,37 @@ export function generateKeyFromData(
 export async function checkIdempotency(
   idempotencyKey: string,
   tenantId: string,
-  entityType: EntityType,
+  _entityType: EntityType,
   db: D1Database
 ): Promise<IdempotencyCheckResult> {
   try {
-    const existing = await db.prepare(`
+    const existing = await db
+      .prepare(
+        `
       SELECT entity_id, first_processed_at, process_count 
       FROM idempotency_keys 
       WHERE idempotency_key = ? AND tenant_id = ?
-    `).bind(idempotencyKey, tenantId).first<{
-      entity_id: string;
-      first_processed_at: string;
-      process_count: number;
-    }>();
+    `
+      )
+      .bind(idempotencyKey, tenantId)
+      .first<{
+        entity_id: string;
+        first_processed_at: string;
+        process_count: number;
+      }>();
 
     if (existing) {
       // Update process count
-      await db.prepare(`
+      await db
+        .prepare(
+          `
         UPDATE idempotency_keys 
         SET process_count = process_count + 1, last_seen_at = CURRENT_TIMESTAMP 
         WHERE idempotency_key = ?
-      `).bind(idempotencyKey).run();
+      `
+        )
+        .bind(idempotencyKey)
+        .run();
 
       return {
         isDuplicate: true,
@@ -85,7 +95,7 @@ export async function checkIdempotency(
 
     return { isDuplicate: false };
   } catch (error) {
-    console.error('[Idempotency] D1 Error:', error);
+    console.error("[Idempotency] D1 Error:", error);
     return { isDuplicate: false };
   }
 }
@@ -101,11 +111,16 @@ export async function registerIdempotencyKey(
   db: D1Database
 ): Promise<void> {
   try {
-    await db.prepare(`
+    await db
+      .prepare(
+        `
       INSERT INTO idempotency_keys (idempotency_key, tenant_id, entity_type, entity_id)
       VALUES (?, ?, ?, ?)
-    `).bind(idempotencyKey, tenantId, entityType, entityId).run();
+    `
+      )
+      .bind(idempotencyKey, tenantId, entityType, entityId)
+      .run();
   } catch (error) {
-    console.error('[Idempotency] D1 Registration Error:', error);
+    console.error("[Idempotency] D1 Registration Error:", error);
   }
 }

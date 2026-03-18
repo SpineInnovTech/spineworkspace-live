@@ -1,6 +1,6 @@
 /**
  * Spine Canonical Entity: Task
- * 
+ *
  * Represents a task or action item that can originate from any source tool
  * and be normalized into the Spine structure.
  */
@@ -16,10 +16,10 @@ export interface Task {
   description?: string;
 
   /** Status: pending | in_progress | completed | cancelled | blocked */
-  status: 'pending' | 'in_progress' | 'completed' | 'cancelled' | 'blocked';
+  status: "pending" | "in_progress" | "completed" | "cancelled" | "blocked";
 
   /** Priority: low | medium | high | urgent */
-  priority: 'low' | 'medium' | 'high' | 'urgent';
+  priority: "low" | "medium" | "high" | "urgent";
 
   /** ISO 8601 date string */
   due_date?: string;

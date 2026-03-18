@@ -6,7 +6,7 @@ type HitlRecord = {
   signal_id: string;
   spine_id?: string;
   workspace_id?: string;
-  status: 'pending' | 'approved' | 'rejected';
+  status: "pending" | "approved" | "rejected";
   created_at: number;
   resolved_at?: number;
   resolved_by?: string;
@@ -25,10 +25,13 @@ export class HITLGate {
   async fetch(request: Request): Promise<Response> {
     const url = new URL(request.url);
 
-    if (url.pathname === '/create' && request.method === 'POST') {
-      const { signal_id, analysis, workspace_id, spine_id } = await request.json() as Record<string, any>;
+    if (url.pathname === "/create" && request.method === "POST") {
+      const { signal_id, analysis, workspace_id, spine_id } = (await request.json()) as Record<
+        string,
+        any
+      >;
       if (!signal_id) {
-        return new Response(JSON.stringify({ error: 'signal_id required' }), { status: 400 });
+        return new Response(JSON.stringify({ error: "signal_id required" }), { status: 400 });
       }
 
       const record: HitlRecord = {
@@ -36,27 +39,29 @@ export class HITLGate {
         spine_id,
         workspace_id,
         ...(analysis || {}),
-        status: 'pending',
+        status: "pending",
         created_at: Date.now(),
       };
       await this.state.storage.put(`hitl:${signal_id}`, record);
-      return new Response(JSON.stringify({ status: 'pending', signal_id }), {
-        headers: { 'Content-Type': 'application/json' },
+      return new Response(JSON.stringify({ status: "pending", signal_id }), {
+        headers: { "Content-Type": "application/json" },
       });
     }
 
-    if (url.pathname === '/resolve' && request.method === 'POST') {
-      const { signal_id, decision, user_id } = await request.json() as Record<string, any>;
+    if (url.pathname === "/resolve" && request.method === "POST") {
+      const { signal_id, decision, user_id } = (await request.json()) as Record<string, any>;
       if (!signal_id || !decision) {
-        return new Response(JSON.stringify({ error: 'signal_id and decision required' }), { status: 400 });
+        return new Response(JSON.stringify({ error: "signal_id and decision required" }), {
+          status: 400,
+        });
       }
 
       const pending = await this.state.storage.get<HitlRecord>(`hitl:${signal_id}`);
       if (!pending) {
-        return new Response(JSON.stringify({ error: 'signal not found' }), { status: 404 });
+        return new Response(JSON.stringify({ error: "signal not found" }), { status: 404 });
       }
 
-      if (decision === 'approved') {
+      if (decision === "approved") {
         const executePayload = {
           action: pending.recommended_action,
           signal_id,
@@ -67,82 +72,84 @@ export class HITLGate {
 
         let executeResponse: Response | null = null;
         if (this.env.ACT) {
-          executeResponse = await this.env.ACT.fetch(new Request('http://act/execute', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'x-tenant-id': String(pending.workspace_id || 'default'),
-            },
-            body: JSON.stringify(executePayload),
-          }));
+          executeResponse = await this.env.ACT.fetch(
+            new Request("http://act/execute", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "x-tenant-id": String(pending.workspace_id || "default"),
+              },
+              body: JSON.stringify(executePayload),
+            })
+          );
         } else {
-          executeResponse = await fetch('https://act.integratewise.online/execute', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+          executeResponse = await fetch("https://act.integratewise.online/execute", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
             body: JSON.stringify(executePayload),
           });
         }
 
         if (!executeResponse || !executeResponse.ok) {
-          return new Response(JSON.stringify({ status: 'execution_failed' }), {
+          return new Response(JSON.stringify({ status: "execution_failed" }), {
             status: 502,
-            headers: { 'Content-Type': 'application/json' },
+            headers: { "Content-Type": "application/json" },
           });
         }
 
         await this.state.storage.put(`hitl:${signal_id}`, {
           ...pending,
-          status: 'approved',
+          status: "approved",
           resolved_by: user_id,
           resolved_at: Date.now(),
         } satisfies HitlRecord);
-        return new Response(JSON.stringify({ status: 'executed' }), {
-          headers: { 'Content-Type': 'application/json' },
+        return new Response(JSON.stringify({ status: "executed" }), {
+          headers: { "Content-Type": "application/json" },
         });
       }
 
       await this.state.storage.put(`hitl:${signal_id}`, {
         ...pending,
-        status: 'rejected',
+        status: "rejected",
         resolved_by: user_id,
         resolved_at: Date.now(),
       } satisfies HitlRecord);
-      return new Response(JSON.stringify({ status: 'rejected' }), {
-        headers: { 'Content-Type': 'application/json' },
+      return new Response(JSON.stringify({ status: "rejected" }), {
+        headers: { "Content-Type": "application/json" },
       });
     }
 
-    if (url.pathname === '/status' && request.method === 'GET') {
-      const signalId = url.searchParams.get('signal_id');
+    if (url.pathname === "/status" && request.method === "GET") {
+      const signalId = url.searchParams.get("signal_id");
       if (!signalId) {
-        return new Response(JSON.stringify({ error: 'signal_id required' }), {
+        return new Response(JSON.stringify({ error: "signal_id required" }), {
           status: 400,
-          headers: { 'Content-Type': 'application/json' },
+          headers: { "Content-Type": "application/json" },
         });
       }
       const record = await this.state.storage.get<HitlRecord>(`hitl:${signalId}`);
       if (!record) {
-        return new Response(JSON.stringify({ error: 'signal not found' }), {
+        return new Response(JSON.stringify({ error: "signal not found" }), {
           status: 404,
-          headers: { 'Content-Type': 'application/json' },
+          headers: { "Content-Type": "application/json" },
         });
       }
       return new Response(JSON.stringify(record), {
-        headers: { 'Content-Type': 'application/json' },
+        headers: { "Content-Type": "application/json" },
       });
     }
 
-    if (url.pathname === '/count' && request.method === 'GET') {
-      const list = await this.state.storage.list<HitlRecord>({ prefix: 'hitl:' });
+    if (url.pathname === "/count" && request.method === "GET") {
+      const list = await this.state.storage.list<HitlRecord>({ prefix: "hitl:" });
       let pending = 0;
       for (const [, item] of list) {
-        if (item.status === 'pending') pending += 1;
+        if (item.status === "pending") pending += 1;
       }
       return new Response(JSON.stringify({ pending }), {
-        headers: { 'Content-Type': 'application/json' },
+        headers: { "Content-Type": "application/json" },
       });
     }
 
-    return new Response('Not found', { status: 404 });
+    return new Response("Not found", { status: 404 });
   }
 }

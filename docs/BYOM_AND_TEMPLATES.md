@@ -9,12 +9,12 @@
 
 ### Implemented
 
-| Item | Location | Notes |
-|------|----------|--------|
-| **Schema** | `sql-migrations/009_spine_ssot.sql` | **tenant_ai_config**: tenant_id, model_provider (openai \| anthropic \| custom), model_name (default gpt-4o), model_version, api_endpoint, **api_key_vault_ref**, embedding_model (default text-embedding-3-small), updated_at. |
-| **RBAC** | `apps/web/src/components/admin/types.ts`, `rbac-manager.tsx`, `mock-data.ts` | Permission **byom_manage** — super_admin can manage BYOM; other roles false. |
-| **UI** | `apps/web/src/components/intelligence-drawer.tsx` | BYOM banner: “Connect OpenAI, Anthropic, or self-hosted models” with **Configure** button (no API wired yet). |
-| **Docs** | `docs/architecture/SPINE_AS_FOUNDATION_ARCHITECTURE.md`, `docs/architecture/ARCHITECTURE.md` | **BYOK** (Bring Your Own Key) for AI tools: tenant/user can supply own API keys for AI providers. |
+| Item       | Location                                                                                     | Notes                                                                                                                                                                                                                           |
+| ---------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Schema** | `sql-migrations/009_spine_ssot.sql`                                                          | **tenant_ai_config**: tenant_id, model_provider (openai \| anthropic \| custom), model_name (default gpt-4o), model_version, api_endpoint, **api_key_vault_ref**, embedding_model (default text-embedding-3-small), updated_at. |
+| **RBAC**   | `apps/web/src/components/admin/types.ts`, `rbac-manager.tsx`, `mock-data.ts`                 | Permission **byom_manage** — super_admin can manage BYOM; other roles false.                                                                                                                                                    |
+| **UI**     | `apps/web/src/components/intelligence-drawer.tsx`                                            | BYOM banner: “Connect OpenAI, Anthropic, or self-hosted models” with **Configure** button (no API wired yet).                                                                                                                   |
+| **Docs**   | `docs/architecture/SPINE_AS_FOUNDATION_ARCHITECTURE.md`, `docs/architecture/ARCHITECTURE.md` | **BYOK** (Bring Your Own Key) for AI tools: tenant/user can supply own API keys for AI providers.                                                                                                                               |
 
 ### Not yet wired
 
@@ -34,11 +34,11 @@
 
 ### Implemented
 
-| Item | Location | Notes |
-|------|----------|--------|
-| **Schema** | `sql-migrations/flow-a/040_create_ssot_schema.sql` | **templates** table: org_id, key, name, **type** (email \| doc \| prompt \| workflow \| report \| notification), description, body, config (JSONB), is_active, version. UNIQUE(org_id, key). RLS enabled. |
-| **Think actions** | `services/think/src/actions.ts` | **ACTION_TEMPLATES** (code-level): situation_key → suggested actions with parameters_template; used for situation→action mapping, not DB templates. |
-| **Product/UI** | Various | “Template” as document type (e.g. Success Plan Template, QBR Deck, NDA Template); page templates (Landing, Standard, Pricing); workflow “custom (BYOM)” option; SKU features like pipeline_templates, campaign_templates, qbr_templates. |
+| Item              | Location                                           | Notes                                                                                                                                                                                                                                    |
+| ----------------- | -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Schema**        | `sql-migrations/flow-a/040_create_ssot_schema.sql` | **templates** table: org_id, key, name, **type** (email \| doc \| prompt \| workflow \| report \| notification), description, body, config (JSONB), is_active, version. UNIQUE(org_id, key). RLS enabled.                                |
+| **Think actions** | `services/think/src/actions.ts`                    | **ACTION_TEMPLATES** (code-level): situation_key → suggested actions with parameters_template; used for situation→action mapping, not DB templates.                                                                                      |
+| **Product/UI**    | Various                                            | “Template” as document type (e.g. Success Plan Template, QBR Deck, NDA Template); page templates (Landing, Standard, Pricing); workflow “custom (BYOM)” option; SKU features like pipeline_templates, campaign_templates, qbr_templates. |
 
 ### Not yet wired
 

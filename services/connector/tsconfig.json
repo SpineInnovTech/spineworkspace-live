@@ -1,8 +1,18 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
     "outDir": "./dist",
+    "rootDir": "..",
     "types": ["@cloudflare/workers-types"]
   },
-  "include": ["src/**/*.ts", "../loader/src/**/*.ts", "../mcp-connector/src/**/*.ts", "../store/src/**/*.ts"]
+  "include": [
+    "src/**/*.ts",
+    "../loader/src/**/*.ts",
+    "../mcp-connector/src/**/*.ts",
+    "../store/src/**/*.ts"
+  ],
+  "exclude": ["**/*.test.ts", "node_modules", "dist"]
 }

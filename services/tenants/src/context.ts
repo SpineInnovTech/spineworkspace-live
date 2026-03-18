@@ -1,11 +1,11 @@
 /**
  * Tenant Context Resolver
- * 
+ *
  * Resolves tenant context from request headers, subdomain, or JWT claims
  */
 
-import { neon } from '@neondatabase/serverless';
-import type { TenantContext, PlanLimits, Plan } from './types';
+import { neon } from "@neondatabase/serverless";
+import type { TenantContext, PlanLimits, Plan } from "./types";
 
 export interface Env {
   DATABASE_URL: string;
@@ -30,8 +30,20 @@ export interface Env {
   ASANA_CLIENT_SECRET: string;
   LINEAR_CLIENT_ID: string;
   LINEAR_CLIENT_SECRET: string;
+  OUTLOOK_CLIENT_ID?: string;
+  OUTLOOK_CLIENT_SECRET?: string;
+  ZENDESK_CLIENT_ID?: string;
+  ZENDESK_CLIENT_SECRET?: string;
+  INTERCOM_CLIENT_ID?: string;
+  INTERCOM_CLIENT_SECRET?: string;
+  JIRA_CLIENT_ID?: string;
+  JIRA_CLIENT_SECRET?: string;
+  STRIPE_CLIENT_ID?: string;
+  STRIPE_CLIENT_SECRET?: string;
   TOKEN_ENCRYPTION_KEY?: string;
   OAUTH_STATE_KV?: KVNamespace;
+  /** Shared connector KV (installation-id→tenant bindings, status, etc.) */
+  CONNECTOR_STATUS?: KVNamespace;
 }
 
 /**
@@ -40,7 +52,7 @@ export interface Env {
  */
 export function extractTenantId(request: Request): string | null {
   // 1. Check header
-  const headerTenantId = request.headers.get('x-tenant-id');
+  const headerTenantId = request.headers.get("x-tenant-id");
   if (headerTenantId) {
     return headerTenantId;
   }
@@ -104,14 +116,11 @@ export function getPlanLimits(plan: Plan): PlanLimits {
 /**
  * Resolve tenant context from request
  */
-export async function resolveTenantContext(
-  request: Request,
-  env: Env
-): Promise<TenantContext> {
+export async function resolveTenantContext(request: Request, env: Env): Promise<TenantContext> {
   const tenantId = extractTenantId(request);
-  
+
   if (!tenantId) {
-    throw new Error('Tenant ID not found in request');
+    throw new Error("Tenant ID not found in request");
   }
 
   const sql = neon(env.DATABASE_URL);
@@ -141,7 +150,7 @@ export async function resolveTenantContext(
   const limits = getPlanLimits(plan);
 
   // Get default workspace ID (or from header)
-  const workspaceId = request.headers.get('x-workspace-id') || 'default';
+  const workspaceId = request.headers.get("x-workspace-id") || "default";
 
   // Get enabled features from settings
   const features = tenant.settings?.features || [];
@@ -159,10 +168,7 @@ export async function resolveTenantContext(
 /**
  * Get tenant by slug (for subdomain resolution)
  */
-export async function getTenantBySlug(
-  slug: string,
-  env: Env
-): Promise<string | null> {
+export async function getTenantBySlug(slug: string, env: Env): Promise<string | null> {
   const sql = neon(env.DATABASE_URL);
 
   const result = await sql`

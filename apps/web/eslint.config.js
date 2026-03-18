@@ -27,5 +27,5 @@ export default tseslint.config(
       "no-undef": "off",
       "no-empty": "warn",
     },
-  },
+  }
 );

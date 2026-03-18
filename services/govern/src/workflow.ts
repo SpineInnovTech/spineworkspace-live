@@ -1,10 +1,10 @@
-import { neon } from '@neondatabase/serverless';
-import { logDecision } from './audit';
+import { neon } from "@neondatabase/serverless";
+import { logDecision } from "./audit";
 
 // ============================================================================
 // Action Status Types
 // ============================================================================
-export type ActionStatus = 'pending' | 'approved' | 'rejected' | 'executed' | 'failed';
+export type ActionStatus = "pending" | "approved" | "rejected" | "executed" | "failed";
 
 // ============================================================================
 // Approval Workflow
@@ -36,7 +36,7 @@ export async function approveAction(
 
   const action = actionResult[0];
 
-  if (action.status !== 'pending') {
+  if (action.status !== "pending") {
     throw new Error(`Cannot approve action with status: ${action.status}`);
   }
 
@@ -53,18 +53,22 @@ export async function approveAction(
   `;
 
   // Log to governance audit log
-  await logDecision(dbUrl, {
-    tenant_id: action.tenant_id,
-    action_id: action_id,
-    user_id: user_id,
-    decision: 'approved',
-    reason: reason || 'Action approved',
-    action_type: action.action_type,
-    metadata: {
-      previous_status: action.status,
-      new_status: 'approved',
+  await logDecision(
+    dbUrl,
+    {
+      tenant_id: action.tenant_id,
+      action_id: action_id,
+      user_id: user_id,
+      decision: "approved",
+      reason: reason || "Action approved",
+      action_type: action.action_type,
+      metadata: {
+        previous_status: action.status,
+        new_status: "approved",
+      },
     },
-  }, signatureKey);
+    signatureKey
+  );
 }
 
 /**
@@ -93,7 +97,7 @@ export async function rejectAction(
 
   const action = actionResult[0];
 
-  if (action.status !== 'pending') {
+  if (action.status !== "pending") {
     throw new Error(`Cannot reject action with status: ${action.status}`);
   }
 
@@ -110,18 +114,22 @@ export async function rejectAction(
   `;
 
   // Log to governance audit log
-  await logDecision(dbUrl, {
-    tenant_id: action.tenant_id,
-    action_id: action_id,
-    user_id: user_id,
-    decision: 'rejected',
-    reason: reason,
-    action_type: action.action_type,
-    metadata: {
-      previous_status: action.status,
-      new_status: 'rejected',
+  await logDecision(
+    dbUrl,
+    {
+      tenant_id: action.tenant_id,
+      action_id: action_id,
+      user_id: user_id,
+      decision: "rejected",
+      reason: reason,
+      action_type: action.action_type,
+      metadata: {
+        previous_status: action.status,
+        new_status: "rejected",
+      },
     },
-  }, signatureKey);
+    signatureKey
+  );
 }
 
 /**

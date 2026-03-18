@@ -1,6 +1,6 @@
 /**
  * Ops Dashboard — L1 Workspace Surface
- * 
+ *
  * Rule: All data comes from SSOT (Spine) projections only.
  * No tool-specific schemas. Everything speaks canonical Spine language.
  */
@@ -47,9 +47,31 @@ interface BizOpsProjection {
   accounts: any[];
   revenueTimeline: { month: string; arr: number; mrr: number }[];
   teamCapacity: { name: string; utilization: number }[];
-  actionItems: { id: number; title: string; priority: string; type: string; due: string; source?: string }[];
-  recentActivity: { id: number; action: string; entity: string; entityId: string; time: string; icon: string; source: string }[];
-  connectorStatuses: { id: string; name: string; icon: string; status: string; entitiesNormalized: number; confidence: number }[];
+  actionItems: {
+    id: number;
+    title: string;
+    priority: string;
+    type: string;
+    due: string;
+    source?: string;
+  }[];
+  recentActivity: {
+    id: number;
+    action: string;
+    entity: string;
+    entityId: string;
+    time: string;
+    icon: string;
+    source: string;
+  }[];
+  connectorStatuses: {
+    id: string;
+    name: string;
+    icon: string;
+    status: string;
+    entitiesNormalized: number;
+    confidence: number;
+  }[];
 }
 
 const priorityColors: Record<string, string> = {
@@ -78,20 +100,23 @@ export function OpsDashboard() {
       <div className="flex items-center justify-center h-full">
         <div className="text-center space-y-2">
           <Database className="w-8 h-8 text-muted-foreground mx-auto" />
-          <p className="text-sm text-muted-foreground">Unified Intelligence Layer not ready. Complete onboarding to populate SSOT.</p>
+          <p className="text-sm text-muted-foreground">
+            Unified Intelligence Layer not ready. Complete onboarding to populate SSOT.
+          </p>
           {error && <p className="text-xs text-[var(--iw-danger)]">{error}</p>}
         </div>
       </div>
     );
   }
 
-  const { summary, revenueTimeline, teamCapacity, actionItems, recentActivity, connectorStatuses } = projection;
+  const { summary, revenueTimeline, teamCapacity, actionItems, recentActivity, connectorStatuses } =
+    projection;
 
   // Derive chart data — all values from Spine, scaled for display
   const chartData = revenueTimeline.map((d) => ({
     month: d.month,
-    arr: Math.round(d.arr / 1000000 * 10) / 10,
-    mrr: Math.round(d.mrr / 1000000 * 100) / 100,
+    arr: Math.round((d.arr / 1000000) * 10) / 10,
+    mrr: Math.round((d.mrr / 1000000) * 100) / 100,
   }));
 
   return (
@@ -146,7 +171,9 @@ export function OpsDashboard() {
           <div className="flex items-center justify-between mb-4">
             <div>
               <h3>Revenue Trend</h3>
-              <p className="text-xs text-muted-foreground mt-0.5">ARR & MRR from normalized account data</p>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                ARR & MRR from normalized account data
+              </p>
             </div>
             <div className="flex gap-3 text-xs">
               <span className="flex items-center gap-1">
@@ -203,13 +230,19 @@ export function OpsDashboard() {
         <div className="bg-card border border-border rounded-lg p-4">
           <div className="flex items-center justify-between mb-4">
             <h3>Team Capacity</h3>
-            <span className="text-[10px] text-muted-foreground px-2 py-0.5 bg-secondary rounded-full">IST</span>
+            <span className="text-[10px] text-muted-foreground px-2 py-0.5 bg-secondary rounded-full">
+              IST
+            </span>
           </div>
           <div className="h-[220px]">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={teamCapacity} layout="vertical">
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" horizontal={false} />
-                <XAxis type="number" domain={[0, 100]} tick={{ fontSize: 10, fill: "var(--muted-foreground)" }} />
+                <XAxis
+                  type="number"
+                  domain={[0, 100]}
+                  tick={{ fontSize: 10, fill: "var(--muted-foreground)" }}
+                />
                 <YAxis
                   dataKey="name"
                   type="category"
@@ -263,7 +296,10 @@ export function OpsDashboard() {
                 <div className="flex-1 min-w-0">
                   <p className="text-sm truncate">{item.title}</p>
                 </div>
-                <span className={`text-[10px] px-1.5 py-0.5 rounded-full ${priorityColors[item.priority] || ""}`} style={{ fontWeight: 500 }}>
+                <span
+                  className={`text-[10px] px-1.5 py-0.5 rounded-full ${priorityColors[item.priority] || ""}`}
+                  style={{ fontWeight: 500 }}
+                >
                   {item.priority}
                 </span>
                 <span className="text-[11px] text-muted-foreground flex items-center gap-1">
@@ -296,7 +332,9 @@ export function OpsDashboard() {
                 <span className="text-[10px] px-1.5 py-0.5 rounded bg-secondary text-muted-foreground font-mono">
                   {item.entity}
                 </span>
-                <span className="text-[11px] text-muted-foreground whitespace-nowrap">{item.time}</span>
+                <span className="text-[11px] text-muted-foreground whitespace-nowrap">
+                  {item.time}
+                </span>
               </div>
             ))}
             {recentActivity.length === 0 && (
@@ -313,14 +351,18 @@ export function OpsDashboard() {
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
             <h3>Unified Intelligence Layer Data Sources</h3>
-            <span className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary font-semibold">SSOT</span>
+            <span className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary font-semibold">
+              SSOT
+            </span>
           </div>
           <div className="flex gap-4 text-[11px] text-muted-foreground">
             <span className="flex items-center gap-1">
-              <span className="w-2 h-2 rounded-full bg-[var(--iw-success)]" /> Connected ({connectorStatuses.length})
+              <span className="w-2 h-2 rounded-full bg-[var(--iw-success)]" /> Connected (
+              {connectorStatuses.length})
             </span>
             <span className="flex items-center gap-1">
-              <Database className="w-3 h-3" /> Entities: {projection.accounts.length + (projection as any).recentActivity?.length || 0}
+              <Database className="w-3 h-3" /> Entities:{" "}
+              {projection.accounts.length + (projection as any).recentActivity?.length || 0}
             </span>
           </div>
         </div>
@@ -333,7 +375,9 @@ export function OpsDashboard() {
               <span className="text-sm">{cs.icon}</span>
               <div className="min-w-0 flex-1">
                 <span className="text-xs truncate block">{cs.name}</span>
-                <span className="text-[9px] text-muted-foreground">{cs.entitiesNormalized} entities</span>
+                <span className="text-[9px] text-muted-foreground">
+                  {cs.entitiesNormalized} entities
+                </span>
               </div>
               <span className="w-2 h-2 rounded-full bg-[var(--iw-success)] flex-shrink-0" />
             </div>
@@ -372,7 +416,9 @@ function KPICard({
           {icon}
         </div>
       </div>
-      <div className="text-2xl mb-1" style={{ fontWeight: 600, color }}>{value}</div>
+      <div className="text-2xl mb-1" style={{ fontWeight: 600, color }}>
+        {value}
+      </div>
       <div className="flex items-center gap-2">
         <span
           className={`text-[11px] flex items-center gap-0.5 ${

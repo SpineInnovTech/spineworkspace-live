@@ -1,8 +1,8 @@
 // Entitlement Enforcement Utilities
 // Server-side and client-side helpers to gate features based on subscription
 
-import { BillingService } from './service';
-import { ENTITLEMENT_KEYS, type EntitlementKey } from './types';
+import { BillingService } from "./service";
+import { ENTITLEMENT_KEYS, type EntitlementKey } from "./types";
 
 /**
  * Server-side entitlement check
@@ -17,9 +17,9 @@ export class EntitlementEnforcement {
       const hasAccess = await BillingService.hasEntitlement(org_id, entitlementKey);
       return hasAccess;
     } catch (error) {
-      console.error('Error checking entitlement:', error);
+      console.error("Error checking entitlement:", error);
       // Fail open in development, closed in production
-      return process.env.NODE_ENV === 'development';
+      return process.env.NODE_ENV === "development";
     }
   }
 
@@ -31,7 +31,7 @@ export class EntitlementEnforcement {
       const value = await BillingService.getEntitlementValue(org_id, entitlementKey);
       return value;
     } catch (error) {
-      console.error('Error getting entitlement value:', error);
+      console.error("Error getting entitlement value:", error);
       return null;
     }
   }
@@ -46,17 +46,17 @@ export class EntitlementEnforcement {
   ): Promise<{ allowed: boolean; limit: number; usage: number }> {
     try {
       const limit = await this.getValue(org_id, entitlementKey);
-      
+
       // Unlimited plans have very high limits
       const isUnlimited = limit >= 999999;
-      
+
       return {
         allowed: isUnlimited || currentUsage < limit,
         limit: isUnlimited ? Infinity : limit,
         usage: currentUsage,
       };
     } catch (error) {
-      console.error('Error checking limit:', error);
+      console.error("Error checking limit:", error);
       return { allowed: false, limit: 0, usage: currentUsage };
     }
   }
@@ -67,7 +67,7 @@ export class EntitlementEnforcement {
    */
   static async requireEntitlement(org_id: string, entitlementKey: EntitlementKey): Promise<void> {
     const hasAccess = await this.checkAccess(org_id, entitlementKey);
-    
+
     if (!hasAccess) {
       throw new EntitlementError(
         `Feature not available: ${entitlementKey}. Please upgrade your plan.`,
@@ -85,7 +85,7 @@ export class EntitlementEnforcement {
     currentUsage: number
   ): Promise<void> {
     const result = await this.checkLimit(org_id, entitlementKey, currentUsage);
-    
+
     if (!result.allowed) {
       throw new EntitlementError(
         `Limit exceeded: ${entitlementKey}. Current: ${result.usage}, Limit: ${result.limit}. Please upgrade your plan.`,
@@ -102,7 +102,7 @@ export class EntitlementEnforcement {
     try {
       return await BillingService.getEntitlements(org_id);
     } catch (error) {
-      console.error('Error getting all entitlements:', error);
+      console.error("Error getting all entitlements:", error);
       return {};
     }
   }
@@ -113,9 +113,11 @@ export class EntitlementEnforcement {
   static async isSubscriptionActive(org_id: string): Promise<boolean> {
     try {
       const subscription = await BillingService.getSubscription(org_id);
-      return subscription !== null && ['trial', 'active'].includes(subscription.subscription.status);
+      return (
+        subscription !== null && ["trial", "active"].includes(subscription.subscription.status)
+      );
     } catch (error) {
-      console.error('Error checking subscription status:', error);
+      console.error("Error checking subscription status:", error);
       return false;
     }
   }
@@ -131,16 +133,16 @@ export class EntitlementError extends Error {
     public details?: Record<string, any>
   ) {
     super(message);
-    this.name = 'EntitlementError';
+    this.name = "EntitlementError";
   }
 
   toJSON() {
     return {
-      error: 'EntitlementError',
+      error: "EntitlementError",
       message: this.message,
       entitlement: this.entitlementKey,
       details: this.details,
-      upgrade_url: '/pricing',
+      upgrade_url: "/pricing",
     };
   }
 }
@@ -160,7 +162,7 @@ export async function withEntitlement(
     if (error instanceof EntitlementError) {
       return new Response(JSON.stringify(error.toJSON()), {
         status: 403,
-        headers: { 'Content-Type': 'application/json' },
+        headers: { "Content-Type": "application/json" },
       });
     }
     throw error;
@@ -183,7 +185,7 @@ export async function withLimitCheck(
     if (error instanceof EntitlementError) {
       return new Response(JSON.stringify(error.toJSON()), {
         status: 403,
-        headers: { 'Content-Type': 'application/json' },
+        headers: { "Content-Type": "application/json" },
       });
     }
     throw error;
@@ -198,8 +200,8 @@ export function getDefaultEntitlements() {
     [ENTITLEMENT_KEYS.MAX_WORKFLOWS]: 5,
     [ENTITLEMENT_KEYS.MAX_INTEGRATIONS]: 3,
     [ENTITLEMENT_KEYS.RAG_QUOTA_TOKENS_MONTH]: 1000,
-    [ENTITLEMENT_KEYS.ANALYTICS_LEVEL]: 'basic',
-    [ENTITLEMENT_KEYS.SUPPORT_SLA]: 'email_48h',
+    [ENTITLEMENT_KEYS.ANALYTICS_LEVEL]: "basic",
+    [ENTITLEMENT_KEYS.SUPPORT_SLA]: "email_48h",
     [ENTITLEMENT_KEYS.API_ACCESS]: false,
     [ENTITLEMENT_KEYS.WEBHOOKS_ENABLED]: false,
     [ENTITLEMENT_KEYS.TEAM_COLLABORATION]: false,
@@ -213,16 +215,16 @@ export function getDefaultEntitlements() {
  * Format entitlement value for display
  */
 export function formatEntitlementValue(key: EntitlementKey, value: any): string {
-  if (typeof value === 'boolean') {
-    return value ? 'Enabled' : 'Disabled';
+  if (typeof value === "boolean") {
+    return value ? "Enabled" : "Disabled";
   }
-  
-  if (typeof value === 'number') {
+
+  if (typeof value === "number") {
     if (value >= 999999) {
-      return 'Unlimited';
+      return "Unlimited";
     }
     return value.toLocaleString();
   }
-  
+
   return String(value);
 }

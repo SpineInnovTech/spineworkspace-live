@@ -1,50 +1,50 @@
 /**
  * Embeddings Service
- * 
+ *
  * Vector embeddings generation and hybrid search.
  * Combines semantic similarity with keyword matching.
- * 
+ *
  * @integratewise/knowledge
  */
 
 export interface EmbeddingConfig {
   /** Model to use for embeddings */
-  model: "text-embedding-3-small" | "text-embedding-3-large" | "text-embedding-ada-002"
+  model: "text-embedding-3-small" | "text-embedding-3-large" | "text-embedding-ada-002";
   /** Dimensions for the embedding (only for text-embedding-3-*) */
-  dimensions?: number
+  dimensions?: number;
   /** Batch size for processing */
-  batchSize: number
+  batchSize: number;
   /** Rate limit (requests per minute) */
-  rateLimit: number
+  rateLimit: number;
 }
 
 export interface EmbeddingResult {
-  id: string
-  text: string
-  embedding: number[]
-  tokenCount: number
-  model: string
+  id: string;
+  text: string;
+  embedding: number[];
+  tokenCount: number;
+  model: string;
 }
 
 export interface SearchResult {
-  id: string
-  content: string
-  score: number
-  metadata: Record<string, unknown>
-  matchType: "semantic" | "keyword" | "hybrid"
+  id: string;
+  content: string;
+  score: number;
+  metadata: Record<string, unknown>;
+  matchType: "semantic" | "keyword" | "hybrid";
 }
 
 export interface HybridSearchOptions {
   /** Weight for semantic similarity (0-1) */
-  semanticWeight: number
+  semanticWeight: number;
   /** Weight for keyword matching (0-1) */
-  keywordWeight: number
+  keywordWeight: number;
   /** Minimum score threshold */
-  minScore: number
+  minScore: number;
   /** Maximum results to return */
-  limit: number
+  limit: number;
   /** Filters to apply */
-  filters?: Record<string, unknown>
+  filters?: Record<string, unknown>;
 }
 
 const DEFAULT_CONFIG: EmbeddingConfig = {
@@ -52,14 +52,14 @@ const DEFAULT_CONFIG: EmbeddingConfig = {
   dimensions: 1536,
   batchSize: 100,
   rateLimit: 3000,
-}
+};
 
-const DEFAULT_SEARCH_OPTIONS: HybridSearchOptions = {
+export const DEFAULT_SEARCH_OPTIONS: HybridSearchOptions = {
   semanticWeight: 0.7,
   keywordWeight: 0.3,
   minScore: 0.5,
   limit: 10,
-}
+};
 
 /**
  * Generate embeddings using OpenAI API
@@ -69,11 +69,11 @@ export async function generateEmbeddings(
   config: EmbeddingConfig = DEFAULT_CONFIG,
   openaiApiKey: string
 ): Promise<EmbeddingResult[]> {
-  const results: EmbeddingResult[] = []
+  const results: EmbeddingResult[] = [];
 
   // Process in batches
   for (let i = 0; i < texts.length; i += config.batchSize) {
-    const batch = texts.slice(i, i + config.batchSize)
+    const batch = texts.slice(i, i + config.batchSize);
 
     const response = await fetch("https://api.openai.com/v1/embeddings", {
       method: "POST",
@@ -86,17 +86,17 @@ export async function generateEmbeddings(
         input: batch,
         dimensions: config.dimensions,
       }),
-    })
+    });
 
     if (!response.ok) {
-      const error = await response.text()
-      throw new Error(`OpenAI API error: ${response.status} - ${error}`)
+      const error = await response.text();
+      throw new Error(`OpenAI API error: ${response.status} - ${error}`);
     }
 
     const data = (await response.json()) as {
-      data: Array<{ embedding: number[]; index: number }>
-      usage: { total_tokens: number }
-    }
+      data: Array<{ embedding: number[]; index: number }>;
+      usage: { total_tokens: number };
+    };
 
     for (const item of data.data) {
       results.push({
@@ -105,11 +105,11 @@ export async function generateEmbeddings(
         embedding: item.embedding,
         tokenCount: Math.ceil(batch[item.index].length / 4), // Approximate
         model: config.model,
-      })
+      });
     }
   }
 
-  return results
+  return results;
 }
 
 /**
@@ -119,40 +119,40 @@ export function chunkText(
   text: string,
   options: { maxTokens?: number; overlap?: number } = {}
 ): string[] {
-  const maxTokens = options.maxTokens ?? 512
-  const overlap = options.overlap ?? 50
-  const approxCharsPerToken = 4
+  const maxTokens = options.maxTokens ?? 512;
+  const overlap = options.overlap ?? 50;
+  const approxCharsPerToken = 4;
 
-  const maxChars = maxTokens * approxCharsPerToken
-  const overlapChars = overlap * approxCharsPerToken
+  const maxChars = maxTokens * approxCharsPerToken;
+  const overlapChars = overlap * approxCharsPerToken;
 
   if (text.length <= maxChars) {
-    return [text]
+    return [text];
   }
 
-  const chunks: string[] = []
-  let start = 0
+  const chunks: string[] = [];
+  let start = 0;
 
   while (start < text.length) {
-    let end = start + maxChars
+    let end = start + maxChars;
 
     // Try to break at sentence boundary
     if (end < text.length) {
-      const breakPoints = [". ", "! ", "? ", "\n\n", "\n", ". "]
+      const breakPoints = [". ", "! ", "? ", "\n\n", "\n", ". "];
       for (const bp of breakPoints) {
-        const lastBreak = text.lastIndexOf(bp, end)
+        const lastBreak = text.lastIndexOf(bp, end);
         if (lastBreak > start + maxChars / 2) {
-          end = lastBreak + bp.length
-          break
+          end = lastBreak + bp.length;
+          break;
         }
       }
     }
 
-    chunks.push(text.slice(start, end).trim())
-    start = end - overlapChars
+    chunks.push(text.slice(start, end).trim());
+    start = end - overlapChars;
   }
 
-  return chunks.filter((chunk) => chunk.length > 0)
+  return chunks.filter((chunk) => chunk.length > 0);
 }
 
 /**
@@ -160,21 +160,21 @@ export function chunkText(
  */
 export function cosineSimilarity(a: number[], b: number[]): number {
   if (a.length !== b.length) {
-    throw new Error("Vectors must have same dimensions")
+    throw new Error("Vectors must have same dimensions");
   }
 
-  let dotProduct = 0
-  let normA = 0
-  let normB = 0
+  let dotProduct = 0;
+  let normA = 0;
+  let normB = 0;
 
   for (let i = 0; i < a.length; i++) {
-    dotProduct += a[i] * b[i]
-    normA += a[i] * a[i]
-    normB += b[i] * b[i]
+    dotProduct += a[i] * b[i];
+    normA += a[i] * a[i];
+    normB += b[i] * b[i];
   }
 
-  if (normA === 0 || normB === 0) return 0
-  return dotProduct / (Math.sqrt(normA) * Math.sqrt(normB))
+  if (normA === 0 || normB === 0) return 0;
+  return dotProduct / (Math.sqrt(normA) * Math.sqrt(normB));
 }
 
 /**
@@ -285,7 +285,7 @@ export const embeddingQueries = {
     WHERE tenant_id = $1
     GROUP BY source
   `,
-}
+};
 
 /**
  * SQL migration for embeddings table
@@ -319,7 +319,7 @@ CREATE INDEX IF NOT EXISTS idx_embeddings_search ON embeddings USING gin(search_
 -- Tenant and source indexes
 CREATE INDEX IF NOT EXISTS idx_embeddings_tenant ON embeddings(tenant_id);
 CREATE INDEX IF NOT EXISTS idx_embeddings_source ON embeddings(source, tenant_id);
-`
+`;
 
 /**
  * Embedding service class
@@ -334,15 +334,15 @@ export class EmbeddingService {
    * Generate embedding for a single text
    */
   async embed(text: string): Promise<number[]> {
-    const results = await generateEmbeddings([text], this.config, this.openaiApiKey)
-    return results[0].embedding
+    const results = await generateEmbeddings([text], this.config, this.openaiApiKey);
+    return results[0].embedding;
   }
 
   /**
    * Generate embeddings for multiple texts
    */
   async embedBatch(texts: string[]): Promise<EmbeddingResult[]> {
-    return generateEmbeddings(texts, this.config, this.openaiApiKey)
+    return generateEmbeddings(texts, this.config, this.openaiApiKey);
   }
 
   /**
@@ -352,8 +352,8 @@ export class EmbeddingService {
     content: string,
     options?: { maxTokens?: number; overlap?: number }
   ): Promise<EmbeddingResult[]> {
-    const chunks = chunkText(content, options)
-    return this.embedBatch(chunks)
+    const chunks = chunkText(content, options);
+    return this.embedBatch(chunks);
   }
 
   /**
@@ -363,15 +363,15 @@ export class EmbeddingService {
     query: string,
     candidates: Array<{ id: string; text: string }>
   ): Promise<Array<{ id: string; score: number }>> {
-    const queryEmbedding = await this.embed(query)
-    const candidateEmbeddings = await this.embedBatch(candidates.map((c) => c.text))
+    const queryEmbedding = await this.embed(query);
+    const candidateEmbeddings = await this.embedBatch(candidates.map((c) => c.text));
 
     const ranked = candidates.map((candidate, index) => ({
       id: candidate.id,
       score: cosineSimilarity(queryEmbedding, candidateEmbeddings[index].embedding),
-    }))
+    }));
 
-    return ranked.sort((a, b) => b.score - a.score)
+    return ranked.sort((a, b) => b.score - a.score);
   }
 }
 
@@ -382,8 +382,5 @@ export function createEmbeddingService(
   openaiApiKey: string,
   config?: Partial<EmbeddingConfig>
 ): EmbeddingService {
-  return new EmbeddingService(
-    { ...DEFAULT_CONFIG, ...config },
-    openaiApiKey
-  )
+  return new EmbeddingService({ ...DEFAULT_CONFIG, ...config }, openaiApiKey);
 }

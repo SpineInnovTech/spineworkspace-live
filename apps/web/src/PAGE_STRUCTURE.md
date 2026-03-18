@@ -7,6 +7,7 @@
 ## 🗺️ Page Architecture Overview
 
 IntegrateWise uses **React Router's Data mode** with a multi-layered page structure supporting:
+
 - **Marketing Site** (28 page components)
 - **Workspace Application** (10 switchable contexts)
 - **Deep Dive Domains** (4 specialized shells with 30+ views)
@@ -33,14 +34,14 @@ createBrowserRouter([
       { path: "problem", Component: ProblemPage },
       { path: "differentiators", Component: DifferentiatorsDetail },
       { path: "product/:productId", Component: GenericPage },
-      
+
       // AUTHENTICATION
       { path: "login", Component: LoginPage },
       { path: "signup", Component: SignupPage },
-      
+
       // WORKSPACE APPLICATION
-      { 
-        path: "workspace", 
+      {
+        path: "workspace",
         Component: WorkspaceShell,
         children: [
           // 10 SWITCHABLE CONTEXTS
@@ -54,7 +55,7 @@ createBrowserRouter([
           { path: "engineering", Component: EngineeringDashboard },
           { path: "admin", Component: AdminDashboard },
           { path: "analytics", Component: AnalyticsDashboard },
-          
+
           // DEEP DIVE DOMAINS
           { path: "domain/account-success", Component: AccountSuccessShell },
           { path: "domain/personal", Component: PersonalShell },
@@ -62,13 +63,13 @@ createBrowserRouter([
           { path: "domain/salesops", Component: SalesOpsShell },
         ]
       },
-      
+
       // USER MANAGEMENT
       { path: "profile", Component: ProfilePage },
       { path: "settings", Component: SettingsPage },
       { path: "subscriptions", Component: SubscriptionsPage },
       { path: "onboarding", Component: OnboardingFlow },
-      
+
       // FALLBACK
       { path: "*", Component: NotFound },
     ],
@@ -81,6 +82,7 @@ createBrowserRouter([
 ## 🏗️ Page Hierarchy & Frame Structure
 
 ### **LEVEL 1: Marketing Site** (Public)
+
 ```
 ┌─────────────────────────────────────────────────────────────┐
 │                     MARKETING SITE                          │
@@ -118,6 +120,7 @@ Pages:
 ```
 
 ### **LEVEL 2: Authentication** (Public)
+
 ```
 ┌─────────────────────────────────────────────────────────────┐
 │                  AUTHENTICATION PAGES                        │
@@ -145,6 +148,7 @@ Pages:
 ```
 
 ### **LEVEL 3: Workspace Application** (Authenticated)
+
 ```
 ┌─────────────────────────────────────────────────────────────┐
 │                    WORKSPACE SHELL                          │
@@ -189,6 +193,7 @@ Workspace Routes:
 ```
 
 ### **LEVEL 4: Deep Dive Domains** (Specialized Views)
+
 ```
 ┌─────────────────────────────────────────────────────────────┐
 │                   DOMAIN DEEP DIVE SHELL                    │
@@ -248,6 +253,7 @@ Domain Routes:
 ```
 
 ### **LEVEL 5: User Management** (Settings)
+
 ```
 ┌─────────────────────────────────────────────────────────────┐
 │                   USER MANAGEMENT PAGES                     │
@@ -286,6 +292,7 @@ Pages:
 ## 🎨 Frame Definitions
 
 ### **Frame 1: Marketing Landing**
+
 - **Layout:** Navbar + Content + Footer
 - **Navigation:** Sticky top navbar with scroll behavior
 - **Color Scheme:** Light background, white sections, Teal-Blue accents
@@ -297,6 +304,7 @@ Pages:
   - CTA buttons throughout
 
 ### **Frame 2: Centered Authentication**
+
 - **Layout:** Centered card on gradient background
 - **Navigation:** Minimal (logo + link to switch auth mode)
 - **Color Scheme:** Dark gradient background, white form card
@@ -308,15 +316,16 @@ Pages:
   - OAuth buttons
 
 ### **Frame 3: Workspace Shell**
+
 - **Layout:** Sidebar (left) + Top Bar + Content Area
-- **Navigation:** 
+- **Navigation:**
   - Sidebar: Vertical navigation with context switcher
   - Top Bar: Search, Cmd+K palette, user menu
-- **Color Scheme:** 
+- **Color Scheme:**
   - Sidebar: `#0C1222` (Navy Black)
   - Content: Light gray background
   - Active: `#0EA5E9` (Sky Blue)
-- **Responsive:** 
+- **Responsive:**
   - Desktop: Fixed sidebar (256px)
   - Mobile: Collapsible drawer
 - **Components Used:**
@@ -327,6 +336,7 @@ Pages:
   - Context-specific dashboards
 
 ### **Frame 4: Domain Deep Dive**
+
 - **Layout:** Domain Sidebar (left) + View Selector + Content
 - **Navigation:**
   - Domain Sidebar: 17+ specialized views
@@ -347,6 +357,7 @@ Pages:
   - `intelligence-overlay.tsx` (domain-specific AI)
 
 ### **Frame 5: Settings & Admin**
+
 - **Layout:** Simple header + content (no persistent sidebar)
 - **Navigation:** Back button + tabs within page
 - **Color Scheme:** Clean white/gray, standard form styling
@@ -362,6 +373,7 @@ Pages:
 ## 🔄 Navigation Patterns
 
 ### **Context Switching**
+
 ```typescript
 // User clicks context in sidebar
 Current: /workspace/sales
@@ -373,6 +385,7 @@ New: /workspace/marketing
 ```
 
 ### **Deep Dive Entry**
+
 ```typescript
 // From workspace context
 Current: /workspace/customer-success
@@ -383,6 +396,7 @@ New: /workspace/domain/account-success
 ```
 
 ### **View Switching (Within Domain)**
+
 ```typescript
 // Within Account Success domain
 Current: /workspace/domain/account-success/view/account-master
@@ -393,6 +407,7 @@ New: /workspace/domain/account-success/view/platform-health
 ```
 
 ### **Intelligence Overlay**
+
 ```typescript
 // AI overlay available in all workspace/domain views
 // Toggleable via:
@@ -410,6 +425,7 @@ Persistent: Yes (state preserved across navigation)
 ## 🧭 URL Structure & Patterns
 
 ### **Marketing Site**
+
 ```
 https://integratewise.com/
 https://integratewise.com/audience
@@ -419,6 +435,7 @@ https://integratewise.com/product/deal-predictor
 ```
 
 ### **Authentication**
+
 ```
 https://integratewise.com/login
 https://integratewise.com/signup
@@ -426,6 +443,7 @@ https://integratewise.com/onboarding
 ```
 
 ### **Workspace**
+
 ```
 https://integratewise.com/workspace/sales
 https://integratewise.com/workspace/marketing
@@ -433,6 +451,7 @@ https://integratewise.com/workspace/business-ops
 ```
 
 ### **Domains**
+
 ```
 https://integratewise.com/workspace/domain/account-success
 https://integratewise.com/workspace/domain/account-success/view/account-master
@@ -441,6 +460,7 @@ https://integratewise.com/workspace/domain/revops/view/pipeline
 ```
 
 ### **User Management**
+
 ```
 https://integratewise.com/profile
 https://integratewise.com/settings
@@ -452,39 +472,43 @@ https://integratewise.com/subscriptions
 ## 🎯 Page Component Mapping
 
 ### **Marketing Site Components** (28 files)
-| Route | Component | Frame |
-|-------|-----------|-------|
-| `/` | `Hero + sections` | Marketing Landing |
-| `/audience` | `AudiencePage.tsx` | Marketing Landing |
-| `/pricing` | `PricingPage.tsx` | Marketing Landing |
-| `/technical` | `TechnicalPage.tsx` | Marketing Landing |
-| `/problem` | `ProblemPage.tsx` | Marketing Landing |
+
+| Route              | Component                   | Frame             |
+| ------------------ | --------------------------- | ----------------- |
+| `/`                | `Hero + sections`           | Marketing Landing |
+| `/audience`        | `AudiencePage.tsx`          | Marketing Landing |
+| `/pricing`         | `PricingPage.tsx`           | Marketing Landing |
+| `/technical`       | `TechnicalPage.tsx`         | Marketing Landing |
+| `/problem`         | `ProblemPage.tsx`           | Marketing Landing |
 | `/differentiators` | `DifferentiatorsDetail.tsx` | Marketing Landing |
 
 ### **Workspace Context Components** (10 contexts)
-| Route | Component | Frame |
-|-------|-----------|-------|
-| `/workspace/website` | `website/dashboard.tsx` | Workspace Shell |
-| `/workspace/sales` | `sales/dashboard.tsx` | Workspace Shell |
-| `/workspace/marketing` | `marketing/dashboard.tsx` | Workspace Shell |
-| `/workspace/business-ops` | `business-ops/dashboard.tsx` | Workspace Shell |
+
+| Route                         | Component                        | Frame           |
+| ----------------------------- | -------------------------------- | --------------- |
+| `/workspace/website`          | `website/dashboard.tsx`          | Workspace Shell |
+| `/workspace/sales`            | `sales/dashboard.tsx`            | Workspace Shell |
+| `/workspace/marketing`        | `marketing/dashboard.tsx`        | Workspace Shell |
+| `/workspace/business-ops`     | `business-ops/dashboard.tsx`     | Workspace Shell |
 | `/workspace/customer-success` | `customer-success/dashboard.tsx` | Workspace Shell |
-| `/workspace/admin` | `admin/tenant-manager.tsx` | Workspace Shell |
+| `/workspace/admin`            | `admin/tenant-manager.tsx`       | Workspace Shell |
 
 ### **Domain Components** (4 domains, 30+ views)
-| Route | Component | Frame |
-|-------|-----------|-------|
-| `/workspace/domain/account-success` | `domains/account-success/shell.tsx` | Domain Deep Dive |
+
+| Route                                      | Component                             | Frame            |
+| ------------------------------------------ | ------------------------------------- | ---------------- |
+| `/workspace/domain/account-success`        | `domains/account-success/shell.tsx`   | Domain Deep Dive |
 | `/workspace/domain/account-success/view/*` | `domains/account-success/views/*.tsx` | Domain Deep Dive |
-| `/workspace/domain/revops` | `domains/revops/shell.tsx` | Domain Deep Dive |
-| `/workspace/domain/salesops` | `domains/salesops/shell.tsx` | Domain Deep Dive |
-| `/workspace/domain/personal` | `domains/personal/shell.tsx` | Domain Deep Dive |
+| `/workspace/domain/revops`                 | `domains/revops/shell.tsx`            | Domain Deep Dive |
+| `/workspace/domain/salesops`               | `domains/salesops/shell.tsx`          | Domain Deep Dive |
+| `/workspace/domain/personal`               | `domains/personal/shell.tsx`          | Domain Deep Dive |
 
 ---
 
 ## 🔐 Route Protection & Access Control
 
 ### **Public Routes** (No auth required)
+
 - `/` (home)
 - `/audience`
 - `/pricing`
@@ -495,6 +519,7 @@ https://integratewise.com/subscriptions
 - `/signup`
 
 ### **Protected Routes** (Auth required)
+
 - `/workspace/*` (all workspace contexts)
 - `/workspace/domain/*` (all domains)
 - `/profile`
@@ -503,6 +528,7 @@ https://integratewise.com/subscriptions
 - `/onboarding`
 
 ### **Admin Routes** (Admin role required)
+
 - `/workspace/admin`
 - `/workspace/admin/tenant-manager`
 - `/workspace/admin/rbac-manager`
@@ -513,6 +539,7 @@ https://integratewise.com/subscriptions
 ## 📊 Page Load Performance
 
 ### **Critical Rendering Path**
+
 1. **App.tsx** - Router initialization
 2. **Route matching** - Determine current page
 3. **Shell loading** - Load frame (Marketing, Workspace, Domain)
@@ -520,6 +547,7 @@ https://integratewise.com/subscriptions
 5. **Data fetching** - Spine projections, API calls (if applicable)
 
 ### **Optimization Strategies**
+
 - **Code splitting:** Each route lazy-loaded
 - **Prefetching:** Hover-based route prefetching
 - **Caching:** Spine data cached in memory
@@ -530,6 +558,7 @@ https://integratewise.com/subscriptions
 ## 🎬 Navigation Flow Examples
 
 ### **Example 1: Landing to Workspace**
+
 ```
 1. User visits: https://integratewise.com/
 2. Views Hero + features
@@ -541,6 +570,7 @@ https://integratewise.com/subscriptions
 ```
 
 ### **Example 2: Context Switching**
+
 ```
 1. User in: /workspace/sales
 2. Clicks "Marketing" in sidebar
@@ -550,6 +580,7 @@ https://integratewise.com/subscriptions
 ```
 
 ### **Example 3: Deep Dive Navigation**
+
 ```
 1. User in: /workspace/customer-success
 2. Clicks "Deep Dive: Account Success"
@@ -565,6 +596,7 @@ https://integratewise.com/subscriptions
 ## 🚀 Future Expansion
 
 ### **Planned Page Types**
+
 - Reports & Analytics pages
 - Team collaboration pages
 - API documentation browser
@@ -572,6 +604,7 @@ https://integratewise.com/subscriptions
 - Integration marketplace
 
 ### **Routing Enhancements**
+
 - Modal routes (e.g., `/workspace/sales?modal=create-deal`)
 - Query-based filtering (e.g., `/workspace/sales?status=open&owner=me`)
 - Deep linking to specific views

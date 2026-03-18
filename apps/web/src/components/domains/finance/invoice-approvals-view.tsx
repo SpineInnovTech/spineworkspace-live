@@ -18,14 +18,45 @@ const STUB_ITEMS: Array<{
   submittedBy: string;
   status: "pending" | "approved" | "rejected";
 }> = [
-  { id: "1", invoiceId: "INV-3011", vendor: "Acme Corp", amount: 12500, dueDate: "2026-03-15", submittedBy: "J. Smith", status: "pending" },
-  { id: "2", invoiceId: "INV-3012", vendor: "CloudServe", amount: 8400, dueDate: "2026-03-18", submittedBy: "M. Lee", status: "pending" },
-  { id: "3", invoiceId: "INV-3010", vendor: "Office Supplies Co", amount: 1200, dueDate: "2026-03-10", submittedBy: "A. Jones", status: "approved" },
-  { id: "4", invoiceId: "INV-3009", vendor: "Consulting LLC", amount: 18500, dueDate: "2026-03-08", submittedBy: "K. Park", status: "rejected" },
+  {
+    id: "1",
+    invoiceId: "INV-3011",
+    vendor: "Acme Corp",
+    amount: 12500,
+    dueDate: "2026-03-15",
+    submittedBy: "J. Smith",
+    status: "pending",
+  },
+  {
+    id: "2",
+    invoiceId: "INV-3012",
+    vendor: "CloudServe",
+    amount: 8400,
+    dueDate: "2026-03-18",
+    submittedBy: "M. Lee",
+    status: "pending",
+  },
+  {
+    id: "3",
+    invoiceId: "INV-3010",
+    vendor: "Office Supplies Co",
+    amount: 1200,
+    dueDate: "2026-03-10",
+    submittedBy: "A. Jones",
+    status: "approved",
+  },
+  {
+    id: "4",
+    invoiceId: "INV-3009",
+    vendor: "Consulting LLC",
+    amount: 18500,
+    dueDate: "2026-03-08",
+    submittedBy: "K. Park",
+    status: "rejected",
+  },
 ];
 
-const formatCurrency = (n: number) =>
-  n >= 1000 ? `$${(n / 1000).toFixed(1)}K` : `$${n}`;
+const formatCurrency = (n: number) => (n >= 1000 ? `$${(n / 1000).toFixed(1)}K` : `$${n}`);
 
 export function InvoiceApprovalsView() {
   const [items, setItems] = useState(STUB_ITEMS);
@@ -69,7 +100,9 @@ export function InvoiceApprovalsView() {
                 className="flex items-center justify-between rounded-lg border p-4 bg-card hover:bg-muted/30 transition-colors"
               >
                 <div className="min-w-0">
-                  <p className="text-sm font-medium truncate">{row.invoiceId} · {row.vendor}</p>
+                  <p className="text-sm font-medium truncate">
+                    {row.invoiceId} · {row.vendor}
+                  </p>
                   <p className="text-xs text-muted-foreground">
                     {formatCurrency(row.amount)} · Due {row.dueDate} · {row.submittedBy}
                   </p>
@@ -83,7 +116,11 @@ export function InvoiceApprovalsView() {
                     onClick={() => setStatus(row.id, "rejected")}
                     aria-label={`Reject invoice ${row.invoiceId}`}
                   >
-                    {acting === row.id ? <Loader2 className="w-3 h-3 animate-spin" aria-hidden /> : <XCircle className="w-3 h-3" aria-hidden />}
+                    {acting === row.id ? (
+                      <Loader2 className="w-3 h-3 animate-spin" aria-hidden />
+                    ) : (
+                      <XCircle className="w-3 h-3" aria-hidden />
+                    )}
                     Reject
                   </Button>
                   <Button
@@ -92,7 +129,11 @@ export function InvoiceApprovalsView() {
                     onClick={() => setStatus(row.id, "approved")}
                     aria-label={`Approve invoice ${row.invoiceId}`}
                   >
-                    {acting === row.id ? <Loader2 className="w-3 h-3 animate-spin" aria-hidden /> : <CheckCircle className="w-3 h-3" aria-hidden />}
+                    {acting === row.id ? (
+                      <Loader2 className="w-3 h-3 animate-spin" aria-hidden />
+                    ) : (
+                      <CheckCircle className="w-3 h-3" aria-hidden />
+                    )}
                     Approve
                   </Button>
                 </div>
@@ -109,9 +150,19 @@ export function InvoiceApprovalsView() {
           </CardHeader>
           <CardContent className="space-y-2">
             {approved.map((row) => (
-              <div key={row.id} className="flex items-center justify-between text-sm py-1.5 border-b border-border/50 last:border-0">
-                <span className="truncate">{row.invoiceId} · {row.vendor}</span>
-                <Badge variant="secondary" className="bg-green-500/15 text-green-700 dark:text-green-400">Approved</Badge>
+              <div
+                key={row.id}
+                className="flex items-center justify-between text-sm py-1.5 border-b border-border/50 last:border-0"
+              >
+                <span className="truncate">
+                  {row.invoiceId} · {row.vendor}
+                </span>
+                <Badge
+                  variant="secondary"
+                  className="bg-green-500/15 text-green-700 dark:text-green-400"
+                >
+                  Approved
+                </Badge>
               </div>
             ))}
             {approved.length === 0 && <p className="text-xs text-muted-foreground">None yet</p>}
@@ -123,9 +174,16 @@ export function InvoiceApprovalsView() {
           </CardHeader>
           <CardContent className="space-y-2">
             {rejected.map((row) => (
-              <div key={row.id} className="flex items-center justify-between text-sm py-1.5 border-b border-border/50 last:border-0">
-                <span className="truncate">{row.invoiceId} · {row.vendor}</span>
-                <Badge variant="secondary" className="bg-destructive/15 text-destructive">Rejected</Badge>
+              <div
+                key={row.id}
+                className="flex items-center justify-between text-sm py-1.5 border-b border-border/50 last:border-0"
+              >
+                <span className="truncate">
+                  {row.invoiceId} · {row.vendor}
+                </span>
+                <Badge variant="secondary" className="bg-destructive/15 text-destructive">
+                  Rejected
+                </Badge>
               </div>
             ))}
             {rejected.length === 0 && <p className="text-xs text-muted-foreground">None yet</p>}

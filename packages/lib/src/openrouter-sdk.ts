@@ -7,7 +7,7 @@
  * @see https://openrouter.ai/docs/sdks/typescript
  */
 
-import { OpenRouter } from '@openrouter/sdk';
+import { OpenRouter } from "@openrouter/sdk";
 
 export type { OpenRouter };
 
@@ -19,8 +19,8 @@ export interface OpenRouterSDKEnv {
   OPENROUTER_SITE_NAME?: string;
 }
 
-const DEFAULT_SITE_URL = 'https://app.integratewise.ai';
-const DEFAULT_SITE_NAME = 'IntegrateWise OS';
+const DEFAULT_SITE_URL = "https://app.integratewise.ai";
+const DEFAULT_SITE_NAME = "IntegrateWise OS";
 
 /**
  * Create a configured OpenRouter SDK instance from environment.
@@ -46,7 +46,7 @@ const DEFAULT_SITE_NAME = 'IntegrateWise OS';
 export function createOpenRouterFromEnv(env: OpenRouterSDKEnv): OpenRouter {
   const apiKey = env.OPENROUTER_API_KEY;
   if (!apiKey) {
-    throw new Error('OPENROUTER_API_KEY is required for OpenRouter SDK');
+    throw new Error("OPENROUTER_API_KEY is required for OpenRouter SDK");
   }
 
   const siteUrl = env.OPENROUTER_SITE_URL ?? DEFAULT_SITE_URL;

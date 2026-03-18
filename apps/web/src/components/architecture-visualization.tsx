@@ -36,7 +36,8 @@ export function ArchitectureVisualization() {
             Five-Layer Cognitive Operating System
           </h2>
           <p className="text-xs text-slate-400 mt-1 max-w-lg mx-auto">
-            From raw connector events to governed human action — every layer has a strict boundary and clear responsibility.
+            From raw connector events to governed human action — every layer has a strict boundary
+            and clear responsibility.
           </p>
         </div>
 
@@ -56,7 +57,9 @@ export function ArchitectureVisualization() {
                   <div className="w-12 h-12 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center">
                     <Briefcase className="w-6 h-6 text-white" />
                   </div>
-                  <span className="text-[8px] font-black bg-white/15 rounded-full px-2 py-0.5">L5</span>
+                  <span className="text-[8px] font-black bg-white/15 rounded-full px-2 py-0.5">
+                    L5
+                  </span>
                 </div>
 
                 <div className="flex-1 min-w-0">
@@ -67,7 +70,8 @@ export function ArchitectureVisualization() {
                     </span>
                   </div>
                   <p className="text-xs text-white/50 mb-3">
-                    Where insights become work. Prioritized actions, task queues, and governed execution — nothing runs without human approval.
+                    Where insights become work. Prioritized actions, task queues, and governed
+                    execution — nothing runs without human approval.
                   </p>
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
                     {[
@@ -76,7 +80,10 @@ export function ArchitectureVisualization() {
                       { icon: Users, label: "Team Actions", detail: "156 /month" },
                       { icon: BarChart3, label: "Execution Log", detail: "Auditable" },
                     ].map((item, i) => (
-                      <div key={i} className="bg-white/[0.06] border border-white/10 rounded-lg p-2.5 flex items-center gap-2">
+                      <div
+                        key={i}
+                        className="bg-white/[0.06] border border-white/10 rounded-lg p-2.5 flex items-center gap-2"
+                      >
                         <item.icon className="w-3.5 h-3.5 text-white/60 shrink-0" />
                         <div>
                           <div className="text-[9px] font-bold">{item.label}</div>
@@ -106,7 +113,9 @@ export function ArchitectureVisualization() {
                   <div className="w-12 h-12 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center">
                     <Cpu className="w-6 h-6 text-white" />
                   </div>
-                  <span className="text-[8px] font-black bg-white/15 rounded-full px-2 py-0.5">L4</span>
+                  <span className="text-[8px] font-black bg-white/15 rounded-full px-2 py-0.5">
+                    L4
+                  </span>
                 </div>
 
                 <div className="flex-1 min-w-0">
@@ -117,7 +126,8 @@ export function ArchitectureVisualization() {
                     </span>
                   </div>
                   <p className="text-xs text-white/50 mb-3">
-                    Context-aware dashboards, AI chat loops, and interactive decision surfaces. Where humans interact with intelligence.
+                    Context-aware dashboards, AI chat loops, and interactive decision surfaces.
+                    Where humans interact with intelligence.
                   </p>
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
                     {[
@@ -126,7 +136,10 @@ export function ArchitectureVisualization() {
                       { icon: MessageSquare, label: "Decision UI", detail: "Interactive" },
                       { icon: GitBranch, label: "Workflow Canvas", detail: "Visual builder" },
                     ].map((item, i) => (
-                      <div key={i} className="bg-white/[0.06] border border-white/10 rounded-lg p-2.5 flex items-center gap-2">
+                      <div
+                        key={i}
+                        className="bg-white/[0.06] border border-white/10 rounded-lg p-2.5 flex items-center gap-2"
+                      >
                         <item.icon className="w-3.5 h-3.5 text-white/60 shrink-0" />
                         <div>
                           <div className="text-[9px] font-bold">{item.label}</div>
@@ -156,7 +169,9 @@ export function ArchitectureVisualization() {
                   <div className="w-12 h-12 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center">
                     <Brain className="w-6 h-6 text-white" />
                   </div>
-                  <span className="text-[8px] font-black bg-white/15 rounded-full px-2 py-0.5">L3</span>
+                  <span className="text-[8px] font-black bg-white/15 rounded-full px-2 py-0.5">
+                    L3
+                  </span>
                 </div>
 
                 <div className="flex-1 min-w-0">
@@ -167,7 +182,8 @@ export function ArchitectureVisualization() {
                     </span>
                   </div>
                   <p className="text-xs text-white/50 mb-3">
-                    AI reasoning on Unified Intelligence Layer data. Edge corrections, dual-context analysis, situation convergence, and goal alignment.
+                    AI reasoning on Unified Intelligence Layer data. Edge corrections, dual-context
+                    analysis, situation convergence, and goal alignment.
                   </p>
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
                     {[
@@ -176,7 +192,10 @@ export function ArchitectureVisualization() {
                       { icon: Zap, label: "Situation Engine", detail: "Convergence" },
                       { icon: Settings, label: "Edge Correction", detail: "Self-learning" },
                     ].map((item, i) => (
-                      <div key={i} className="bg-white/[0.06] border border-white/10 rounded-lg p-2.5 flex items-center gap-2">
+                      <div
+                        key={i}
+                        className="bg-white/[0.06] border border-white/10 rounded-lg p-2.5 flex items-center gap-2"
+                      >
                         <item.icon className="w-3.5 h-3.5 text-white/60 shrink-0" />
                         <div>
                           <div className="text-[9px] font-bold">{item.label}</div>
@@ -206,7 +225,9 @@ export function ArchitectureVisualization() {
                   <div className="w-12 h-12 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center">
                     <Database className="w-6 h-6 text-white" />
                   </div>
-                  <span className="text-[8px] font-black bg-white/15 rounded-full px-2 py-0.5">L2</span>
+                  <span className="text-[8px] font-black bg-white/15 rounded-full px-2 py-0.5">
+                    L2
+                  </span>
                 </div>
 
                 <div className="flex-1 min-w-0">
@@ -217,16 +238,24 @@ export function ArchitectureVisualization() {
                     </span>
                   </div>
                   <p className="text-xs text-white/50 mb-3">
-                    Unified Intelligence Layer — single source of truth. Cross-tool entity matching, provenance tracking, schema enforcement, and digital twin.
+                    Unified Intelligence Layer — single source of truth. Cross-tool entity matching,
+                    provenance tracking, schema enforcement, and digital twin.
                   </p>
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
                     {[
-                      { icon: Database, label: "Unified Intelligence Layer", detail: "2,847 entities" },
+                      {
+                        icon: Database,
+                        label: "Unified Intelligence Layer",
+                        detail: "2,847 entities",
+                      },
                       { icon: Layers, label: "Digital Twin", detail: "Multi-source" },
                       { icon: FileText, label: "Evidence Drawer", detail: "Provenance" },
                       { icon: GitBranch, label: "Schema Health", detail: "99.4% match" },
                     ].map((item, i) => (
-                      <div key={i} className="bg-white/[0.06] border border-white/10 rounded-lg p-2.5 flex items-center gap-2">
+                      <div
+                        key={i}
+                        className="bg-white/[0.06] border border-white/10 rounded-lg p-2.5 flex items-center gap-2"
+                      >
                         <item.icon className="w-3.5 h-3.5 text-white/60 shrink-0" />
                         <div>
                           <div className="text-[9px] font-bold">{item.label}</div>
@@ -256,7 +285,9 @@ export function ArchitectureVisualization() {
                   <div className="w-12 h-12 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center">
                     <Network className="w-6 h-6 text-white" />
                   </div>
-                  <span className="text-[8px] font-black bg-white/15 rounded-full px-2 py-0.5">L1</span>
+                  <span className="text-[8px] font-black bg-white/15 rounded-full px-2 py-0.5">
+                    L1
+                  </span>
                 </div>
 
                 <div className="flex-1 min-w-0">
@@ -267,7 +298,8 @@ export function ArchitectureVisualization() {
                     </span>
                   </div>
                   <p className="text-xs text-white/50 mb-3">
-                    Raw event ingestion from all connected tools. Webhook validation, deduplication, auth, and governance infrastructure.
+                    Raw event ingestion from all connected tools. Webhook validation, deduplication,
+                    auth, and governance infrastructure.
                   </p>
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
                     {[
@@ -276,7 +308,10 @@ export function ArchitectureVisualization() {
                       { icon: Settings, label: "Governance", detail: "Audit trail" },
                       { icon: Zap, label: "Event Stream", detail: "1,247/min" },
                     ].map((item, i) => (
-                      <div key={i} className="bg-white/[0.06] border border-white/10 rounded-lg p-2.5 flex items-center gap-2">
+                      <div
+                        key={i}
+                        className="bg-white/[0.06] border border-white/10 rounded-lg p-2.5 flex items-center gap-2"
+                      >
                         <item.icon className="w-3.5 h-3.5 text-white/60 shrink-0" />
                         <div>
                           <div className="text-[9px] font-bold">{item.label}</div>
@@ -309,7 +344,9 @@ function FlowArrow({ label, color }: { label: string; color: string }) {
     <div className="flex items-center justify-center py-0 relative z-10">
       <div className="flex items-center gap-2 bg-card px-3 py-1 rounded-full border border-border shadow-sm">
         <ArrowDown className="w-2.5 h-2.5 text-slate-400" />
-        <span className="text-[7px] font-bold text-slate-400 uppercase tracking-wider">{label}</span>
+        <span className="text-[7px] font-bold text-slate-400 uppercase tracking-wider">
+          {label}
+        </span>
         <ArrowDown className="w-2.5 h-2.5 text-slate-400 rotate-180" />
       </div>
     </div>

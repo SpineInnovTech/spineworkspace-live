@@ -4,11 +4,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { ChevronDown } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/ui/collapsible";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { useState } from "react";
 
 interface ArchLayerProps {
@@ -19,7 +15,13 @@ interface ArchLayerProps {
   defaultOpen?: boolean;
 }
 
-export function ArchLayer({ badge, badgeColor, title, children, defaultOpen = false }: ArchLayerProps) {
+export function ArchLayer({
+  badge,
+  badgeColor,
+  title,
+  children,
+  defaultOpen = false,
+}: ArchLayerProps) {
   const [isOpen, setIsOpen] = useState(defaultOpen);
 
   return (
@@ -31,10 +33,7 @@ export function ArchLayer({ badge, badgeColor, title, children, defaultOpen = fa
               <Badge className={badgeColor}>{badge}</Badge>
               <span className="font-semibold">{title}</span>
             </div>
-            <motion.div
-              animate={{ rotate: isOpen ? 180 : 0 }}
-              transition={{ duration: 0.2 }}
-            >
+            <motion.div animate={{ rotate: isOpen ? 180 : 0 }} transition={{ duration: 0.2 }}>
               <ChevronDown className="h-5 w-5 text-muted-foreground" />
             </motion.div>
           </div>

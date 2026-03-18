@@ -1,8 +1,8 @@
 /**
  * @integratewise/rbac
- * 
+ *
  * Role-Based Access Control (RBAC) engine for IntegrateWise
- * 
+ *
  * Features:
  * - Fine-grained permission system
  * - Default roles: Admin, Manager, Member, Viewer
@@ -12,7 +12,7 @@
  */
 
 // Export types
-export * from './types';
+export * from "./types";
 
 // Export engine functions
 export {
@@ -21,7 +21,7 @@ export {
   hasPermission,
   hasAllPermissions,
   hasAnyPermission,
-  
+
   // Role CRUD
   listRoles,
   getRole,
@@ -29,21 +29,21 @@ export {
   createRole,
   updateRole,
   deleteRole,
-  
+
   // User role assignments
   getUserWithRoles,
   assignRole,
   revokeRole,
   getUsersByRole,
-  
+
   // Permission checks
   checkPermission,
   checkAllPermissions,
   checkAnyPermission,
-  
+
   // Seeding
   seedDefaultRoles,
-} from './engine';
+} from "./engine";
 
 // Export utilities
-export { createPermissionMiddleware } from './middleware';
+export { createPermissionMiddleware } from "./middleware";

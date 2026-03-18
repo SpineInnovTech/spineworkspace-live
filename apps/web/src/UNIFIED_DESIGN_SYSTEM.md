@@ -18,7 +18,7 @@ PRIMARY_BLUE:     #0ea5e9  (Sky 500)
 PRIMARY_LIGHT:    #38bdf8  (Sky 400 - for dark mode)
 PRIMARY_DARK:     #0284c7  (Sky 600 - for hover states)
 
-// Teal - Accent & secondary actions  
+// Teal - Accent & secondary actions
 ACCENT_TEAL:      #14b8a6  (Teal 500)
 ACCENT_LIGHT:     #2dd4bf  (Teal 400)
 ACCENT_DARK:      #0d9488  (Teal 600)
@@ -92,26 +92,31 @@ DANGER:           #dc4a4a  (Red)
 ## 🎯 **Design Principles**
 
 ### **1. Consistency First**
+
 - Same colors across landing pages and app
 - No separate marketing vs product palettes
 - Cohesive brand identity everywhere
 
 ### **2. Sky Blue = Primary**
+
 - All main actions use Sky Blue (#0ea5e9)
 - Headlines, buttons, active states
 - Trust, technology, intelligence
 
 ### **3. Teal = Accent**
+
 - Secondary actions and highlights
 - Success states, positive metrics
-- Energy,  growth, innovation
+- Energy, growth, innovation
 
 ### **4. Dark Mode Native**
+
 - App defaults to dark mode for productivity
 - Uses Navy Black (#0c1222) base
 - Lighter Sky 400 (#38bdf8) for better contrast
 
 ### **5. Light Mode Clean**
+
 - Landing pages use light mode
 - White backgrounds (#ffffff)
 - Crisp, professional appearance
@@ -176,11 +181,11 @@ DANGER:           #dc4a4a  (Red)
 ```tsx
 // Recommended chart color scale
 const CHART_COLORS = [
-  "#0ea5e9",  // Sky 500 - Primary data
-  "#14b8a6",  // Teal 500 - Secondary data
-  "#f59e0b",  // Amber 500 - Warnings/highlights
-  "#8b5cf6",  // Purple 500 - Special categories
-  "#10b981",  // Green 500 - Positive metrics
+  "#0ea5e9", // Sky 500 - Primary data
+  "#14b8a6", // Teal 500 - Secondary data
+  "#f59e0b", // Amber 500 - Warnings/highlights
+  "#8b5cf6", // Purple 500 - Special categories
+  "#10b981", // Green 500 - Positive metrics
 ];
 ```
 
@@ -192,7 +197,7 @@ const CHART_COLORS = [
 
 ```css
 :root {
-  --primary: #0ea5e9;           /* Sky 500 */
+  --primary: #0ea5e9; /* Sky 500 */
   --iw-blue: #0ea5e9;
   --iw-teal: #14b8a6;
   --background: #f5f6fa;
@@ -200,9 +205,9 @@ const CHART_COLORS = [
 }
 
 .dark {
-  --background: #0c1222;        /* Navy Black */
-  --card: #131b2e;              /* Dark card */
-  --primary: #38bdf8;           /* Sky 400 (lighter for dark bg) */
+  --background: #0c1222; /* Navy Black */
+  --card: #131b2e; /* Dark card */
+  --primary: #38bdf8; /* Sky 400 (lighter for dark bg) */
 }
 ```
 
@@ -211,12 +216,12 @@ const CHART_COLORS = [
 ```typescript
 // From /utils/colors.ts
 export const COLORS = {
-  primary: "#0EA5E9",       // Sky 500
-  primaryLight: "#38BDF8",  // Sky 400
-  accent: "#14B8A6",        // Teal 500
-  darkBase: "#0C1222",      // Navy Black
+  primary: "#0EA5E9", // Sky 500
+  primaryLight: "#38BDF8", // Sky 400
+  accent: "#14B8A6", // Teal 500
+  darkBase: "#0C1222", // Navy Black
   // ...
-}
+};
 ```
 
 ---
@@ -225,15 +230,16 @@ export const COLORS = {
 
 All colors meet **WCAG AA** standards:
 
-| Color | On White Background | On Dark Background | Status |
-|-------|-------------------|-------------------|--------|
-| Sky 500 (#0ea5e9) | 3.1:1 | N/A | ⚠️ Use for large text/backgrounds only |
-| Sky 600 (#0284c7) | 4.8:1 | N/A | ✅ Pass for all text |
-| Teal 500 (#14b8a6) | 3.0:1 | N/A | ⚠️ Use for large text/backgrounds only |
-| Teal 600 (#0d9488) | 4.5:1 | N/A | ✅ Pass for all text |
-| Slate 600 (#64748b) | 5.9:1 | N/A | ✅ Pass for all text |
+| Color               | On White Background | On Dark Background | Status                                 |
+| ------------------- | ------------------- | ------------------ | -------------------------------------- |
+| Sky 500 (#0ea5e9)   | 3.1:1               | N/A                | ⚠️ Use for large text/backgrounds only |
+| Sky 600 (#0284c7)   | 4.8:1               | N/A                | ✅ Pass for all text                   |
+| Teal 500 (#14b8a6)  | 3.0:1               | N/A                | ⚠️ Use for large text/backgrounds only |
+| Teal 600 (#0d9488)  | 4.5:1               | N/A                | ✅ Pass for all text                   |
+| Slate 600 (#64748b) | 5.9:1               | N/A                | ✅ Pass for all text                   |
 
 **Recommendations:**
+
 - For body text on white: Use Slate 600+ (#64748b) or darker
 - For headlines: Sky 600 (#0284c7) or Teal 600 (#0d9488)
 - For large text/buttons: Sky 500 (#0ea5e9) acceptable
@@ -250,14 +256,14 @@ All colors meet **WCAG AA** standards:
 ✅ `/components/landing/Navbar.tsx` — Updated all colors  
 ✅ `/components/landing/UnifiedLandingPage.tsx` — New unified landing  
 ✅ `/App.tsx` — Using unified landing page  
-✅ All workspace modules — Already using unified system  
+✅ All workspace modules — Already using unified system
 
 ### **Old Colors Removed**
 
 ❌ Navy #1e2a4a — Replaced by Sky Blue #0ea5e9  
 ❌ Bright Pink #f54476 — Replaced by Teal #14b8a6  
 ❌ Logo Blue #4256ab — Replaced by Sky Blue #0ea5e9  
-❌ Dark Slate #0f172b — Replaced by Sky 600 #0284c7  
+❌ Dark Slate #0f172b — Replaced by Sky 600 #0284c7
 
 ---
 
@@ -267,31 +273,31 @@ All colors meet **WCAG AA** standards:
 
 ```tsx
 // Primary Button
-className="bg-sky-500 hover:bg-sky-600 text-white"
+className = "bg-sky-500 hover:bg-sky-600 text-white";
 
 // Link
-className="text-sky-600 hover:text-teal-500"
+className = "text-sky-600 hover:text-teal-500";
 
 // Active State
-className="bg-sky-500 text-white"
+className = "bg-sky-500 text-white";
 
-// Hover State  
-className="hover:bg-sky-50"
+// Hover State
+className = "hover:bg-sky-50";
 
 // Border
-className="border-sky-500/20"
+className = "border-sky-500/20";
 
 // Text Primary
-className="text-sky-600"
+className = "text-sky-600";
 
 // Text Accent
-className="text-teal-500"
+className = "text-teal-500";
 
 // Background Gradient
-className="from-sky-500 to-teal-500"
+className = "from-sky-500 to-teal-500";
 
 // Shadow
-className="shadow-lg shadow-sky-500/20"
+className = "shadow-lg shadow-sky-500/20";
 ```
 
 ---
@@ -303,7 +309,7 @@ className="shadow-lg shadow-sky-500/20"
 ✅ **Better UX** — No jarring transitions between landing and app  
 ✅ **Clearer Communication** — Designers and developers speak same language  
 ✅ **Faster Development** — No decision fatigue about which palette to use  
-✅ **Professional Appearance** — Cohesive design signals quality  
+✅ **Professional Appearance** — Cohesive design signals quality
 
 ---
 

@@ -28,36 +28,36 @@ Wiring (BFF hardening: tenant-config, dashboard, readiness, projection) is in pl
 
 ### 12 Departments (functional areas)
 
-| # | Department |
-|---|------------|
-| 1 | Sales |
-| 2 | Marketing |
-| 3 | RevOps |
-| 4 | Customer Success |
-| 5 | Support |
-| 6 | Engineering |
-| 7 | Product |
-| 8 | Finance |
-| 9 | Legal |
-| 10 | HR |
-| 11 | Supply Chain |
-| 12 | Service Operations |
+| #   | Department         |
+| --- | ------------------ |
+| 1   | Sales              |
+| 2   | Marketing          |
+| 3   | RevOps             |
+| 4   | Customer Success   |
+| 5   | Support            |
+| 6   | Engineering        |
+| 7   | Product            |
+| 8   | Finance            |
+| 9   | Legal              |
+| 10  | HR                 |
+| 11  | Supply Chain       |
+| 12  | Service Operations |
 
 ### 11 Industries (organizational context)
 
-| # | Industry |
-|---|----------|
-| 1 | SaaS / Technology |
-| 2 | Professional Services |
-| 3 | Healthcare |
-| 4 | Education |
-| 5 | Manufacturing |
-| 6 | Automotive |
-| 7 | Retail / Commerce |
-| 8 | Financial Services |
-| 9 | Logistics |
-| 10 | Media |
-| 11 | Public Sector |
+| #   | Industry              |
+| --- | --------------------- |
+| 1   | SaaS / Technology     |
+| 2   | Professional Services |
+| 3   | Healthcare            |
+| 4   | Education             |
+| 5   | Manufacturing         |
+| 6   | Automotive            |
+| 7   | Retail / Commerce     |
+| 8   | Financial Services    |
+| 9   | Logistics             |
+| 10  | Media                 |
+| 11  | Public Sector         |
 
 **Audience (all industries):** The product extends to **Business users** (12 departments), **Executives** (cross-cutting CTX_EXECUTIVE), and **IT admins** (Admin, RBAC, tenant config, connectors) in **every** of the 11 industries. Same spine, same strict schema, industry-aware config for all.
 
@@ -90,13 +90,13 @@ Wiring (BFF hardening: tenant-config, dashboard, readiness, projection) is in pl
 
 **Example: Sales in SaaS vs Sales in Healthcare**
 
-| Aspect | SaaS / Technology | Healthcare |
-|--------|-------------------|------------|
-| Primary entities | Deals, MRR, ARR, Subscriptions | Contracts, RFPs, Procurement cycles |
-| Key metrics | Pipeline velocity, CAC, LTV, NRR | Contract win rate, compliance score, cycle time |
-| Connectors | HubSpot, Salesforce, Stripe | Epic, Cerner, compliance tools |
-| Canonical fields | arr, mrr, churn_rate, nrr | contract_value, procurement_stage, hipaa_status |
-| Compliance | SOC 2 (optional) | HIPAA, FDA (mandatory in spine) |
+| Aspect           | SaaS / Technology                | Healthcare                                      |
+| ---------------- | -------------------------------- | ----------------------------------------------- |
+| Primary entities | Deals, MRR, ARR, Subscriptions   | Contracts, RFPs, Procurement cycles             |
+| Key metrics      | Pipeline velocity, CAC, LTV, NRR | Contract win rate, compliance score, cycle time |
+| Connectors       | HubSpot, Salesforce, Stripe      | Epic, Cerner, compliance tools                  |
+| Canonical fields | arr, mrr, churn_rate, nrr        | contract_value, procurement_stage, hipaa_status |
+| Compliance       | SOC 2 (optional)                 | HIPAA, FDA (mandatory in spine)                 |
 
 ---
 
@@ -113,21 +113,21 @@ BFF `initializeWorkspace` accepts: `industry`, `companySize`, `userType`, `depar
 
 ### activeCtxToDepartments()
 
-Maps CTX_* to department list; includes REVOPS, PRODUCT, SUPPLY_CHAIN, SERVICE_OPS, CTX_EXECUTIVE. Used when frontend does not send explicit `departments[]`.
+Maps CTX\_\* to department list; includes REVOPS, PRODUCT, SUPPLY_CHAIN, SERVICE_OPS, CTX_EXECUTIVE. Used when frontend does not send explicit `departments[]`.
 
 ---
 
 ## 5. Corrected onboarding flow (7 steps — target)
 
-| Step | Content | Data field | Spine effect |
-|------|---------|------------|--------------|
-| 0 | Usage Type — Personal / Work / Business | userType | Workspace model |
-| 1 | Industry — 11 options + Other | industry | **Progressive hydration starts** — seed industry base |
-| 2 | Department/Role — 12 departments grouped | departments[], activeCtx | Layer department entities + metrics |
-| 3 | Company Size | companySize | Tier + connector suggestions |
-| 4 | Tools/Connectors | connectedApps[] | depth_matrix_snapshot, creamy if OAuth done |
-| 5 | Desired Outcome | desiredOutcome | First AI insights personalisation |
-| 6 | Workspace Name | workspaceName | Final label; workspace.initialize |
+| Step | Content                                  | Data field               | Spine effect                                          |
+| ---- | ---------------------------------------- | ------------------------ | ----------------------------------------------------- |
+| 0    | Usage Type — Personal / Work / Business  | userType                 | Workspace model                                       |
+| 1    | Industry — 11 options + Other            | industry                 | **Progressive hydration starts** — seed industry base |
+| 2    | Department/Role — 12 departments grouped | departments[], activeCtx | Layer department entities + metrics                   |
+| 3    | Company Size                             | companySize              | Tier + connector suggestions                          |
+| 4    | Tools/Connectors                         | connectedApps[]          | depth_matrix_snapshot, creamy if OAuth done           |
+| 5    | Desired Outcome                          | desiredOutcome           | First AI insights personalisation                     |
+| 6    | Workspace Name                           | workspaceName            | Final label; workspace.initialize                     |
 
 **Progressive hydration:** Spine config starts at step 1 (industry); enriched at step 2 (departments); connectors at step 4; final initialize at step 6/7.
 
@@ -161,13 +161,13 @@ Maps CTX_* to department list; includes REVOPS, PRODUCT, SUPPLY_CHAIN, SERVICE_O
 
 ## 8. Gaps and next steps (ordered)
 
-| # | Gap | Recommendation |
-|---|-----|----------------|
-| 1 | ~~No industry in spine config (DB)~~ | Done: migration 054 + BFF |
-| 2 | ~~DOMAIN_SPINE_CONFIG flat~~ | Done: getSpineConfig(industry, department) |
-| 3 | ~~Onboarding 3 steps~~ | Done: 7-step flow + progressive hydration |
-| 4 | THINK tenant-config check ⏳ | Validate entity_type/department against tenant config in proposals |
-| 5 | Context ingestion ⏳ | Scope doc/email ingestion by tenant spine config |
+| #   | Gap                                  | Recommendation                                                     |
+| --- | ------------------------------------ | ------------------------------------------------------------------ |
+| 1   | ~~No industry in spine config (DB)~~ | Done: migration 054 + BFF                                          |
+| 2   | ~~DOMAIN_SPINE_CONFIG flat~~         | Done: getSpineConfig(industry, department)                         |
+| 3   | ~~Onboarding 3 steps~~               | Done: 7-step flow + progressive hydration                          |
+| 4   | THINK tenant-config check ⏳         | Validate entity_type/department against tenant config in proposals |
+| 5   | Context ingestion ⏳                 | Scope doc/email ingestion by tenant spine config                   |
 
 ---
 

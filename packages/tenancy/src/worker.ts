@@ -1,6 +1,6 @@
 /**
  * Cloudflare Worker / Hono Middleware Integration
- * 
+ *
  * Middleware functions for Cloudflare Workers and Hono framework
  */
 
@@ -25,11 +25,11 @@ export interface WorkerTenantOptions extends TenantResolutionOptions {
 
 /**
  * Create Hono middleware for tenant resolution
- * 
+ *
  * Usage:
  * ```ts
  * import { tenantMiddleware } from '@integratewise/tenancy/worker';
- * 
+ *
  * app.use('*', tenantMiddleware({
  *   defaultTenantId: 'ten_demo' as TenantId,
  *   requireTenant: false,
@@ -58,7 +58,7 @@ export function tenantMiddleware(
     // Attach tenant context to Hono context
     if (result.context) {
       c.set(contextKey as keyof TenantContextEnv, result.context);
-      
+
       // Also set as header for downstream services
       c.header("x-tenant-id", result.context.tenantId);
     }
@@ -78,7 +78,7 @@ export function getTenantFromContext<T extends TenantContextEnv>(
 
 /**
  * Create raw Cloudflare Worker middleware (non-Hono)
- * 
+ *
  * Usage:
  * ```ts
  * export default {
@@ -86,13 +86,13 @@ export function getTenantFromContext<T extends TenantContextEnv>(
  *     const tenantResult = await resolveTenantForWorker(request, {
  *       defaultTenantId: 'ten_demo' as TenantId,
  *     });
- *     
+ *
  *     if (!tenantResult.context) {
  *       return new Response(JSON.stringify({ error: 'Tenant not found' }), {
  *         status: 401,
  *       });
  *     }
- *     
+ *
  *     // Use tenantResult.context.tenantId
  *     // ...
  *   }

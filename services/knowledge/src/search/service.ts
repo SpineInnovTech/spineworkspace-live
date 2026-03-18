@@ -1,18 +1,18 @@
 /**
  * Knowledge Search Service
- * 
+ *
  * Implements semantic, keyword, and hybrid search across document chunks
  * and AI sessions using pgvector for vector similarity.
  */
 
-import { neon } from '@neondatabase/serverless';
-import { EmbeddingService, formatForPgVector } from '../embedding';
+import { neon } from "@neondatabase/serverless";
+import { EmbeddingService, formatForPgVector } from "../embedding";
 
 // ============================================================================
 // Types
 // ============================================================================
 
-export type SearchType = 'vector' | 'keyword' | 'hybrid';
+export type SearchType = "vector" | "keyword" | "hybrid";
 
 export interface SearchOptions {
   type?: SearchType;
@@ -71,12 +71,12 @@ export interface SearchResponse {
 export class SearchService {
   private dbUrl: string;
   private embedder: EmbeddingService;
-  
+
   constructor(dbUrl: string, embedder: EmbeddingService) {
     this.dbUrl = dbUrl;
     this.embedder = embedder;
   }
-  
+
   /**
    * Semantic search across document chunks
    */
@@ -86,25 +86,25 @@ export class SearchService {
     options: SearchOptions = {}
   ): Promise<SearchResponse> {
     const startTime = Date.now();
-    const searchType = options.type || 'hybrid';
+    const searchType = options.type || "hybrid";
     const topK = options.topK || 10;
     const minScore = options.minScore || 0.5;
-    
+
     let results: SearchResult[];
-    
+
     switch (searchType) {
-      case 'vector':
+      case "vector":
         results = await this.vectorSearch(tenantId, query, topK, minScore, options);
         break;
-      case 'keyword':
+      case "keyword":
         results = await this.keywordSearch(tenantId, query, topK, options);
         break;
-      case 'hybrid':
+      case "hybrid":
       default:
         results = await this.hybridSearch(tenantId, query, topK, minScore, options);
         break;
     }
-    
+
     return {
       results,
       query,
@@ -113,7 +113,7 @@ export class SearchService {
       processingTimeMs: Date.now() - startTime,
     };
   }
-  
+
   /**
    * Pure vector similarity search
    */
@@ -125,18 +125,11 @@ export class SearchService {
     options: SearchOptions
   ): Promise<SearchResult[]> {
     const sql = neon(this.dbUrl);
-    
+
     // Get query embedding
     const embeddingResult = await this.embedder.embed(query);
     const queryVector = formatForPgVector(embeddingResult.embedding);
-    
-    // Build filter conditions
-    const entityTypeFilter = options.entityType ? `AND dc.entity_type = '${options.entityType}'` : '';
-    const entityIdFilter = options.entityId ? `AND dc.entity_id = '${options.entityId}'` : '';
-    const sourceTypesFilter = options.sourceTypes?.length 
-      ? `AND dc.source_type = ANY(ARRAY['${options.sourceTypes.join("','")}'])` 
-      : '';
-    
+
     const results = await sql`
       SELECT 
         dc.id AS chunk_id,
@@ -160,10 +153,10 @@ export class SearchService {
       ORDER BY ce.embedding <=> ${queryVector}::vector
       LIMIT ${topK}
     `;
-    
-    return results.map(r => this.mapToSearchResult(r, options.includeMetadata));
+
+    return results.map((r) => this.mapToSearchResult(r, options.includeMetadata));
   }
-  
+
   /**
    * Full-text keyword search
    */
@@ -174,7 +167,7 @@ export class SearchService {
     options: SearchOptions
   ): Promise<SearchResult[]> {
     const sql = neon(this.dbUrl);
-    
+
     const results = await sql`
       SELECT 
         dc.id AS chunk_id,
@@ -197,10 +190,10 @@ export class SearchService {
       ORDER BY ts_rank(to_tsvector('english', dc.content), plainto_tsquery('english', ${query})) DESC
       LIMIT ${topK}
     `;
-    
-    return results.map(r => this.mapToSearchResult(r, options.includeMetadata));
+
+    return results.map((r) => this.mapToSearchResult(r, options.includeMetadata));
   }
-  
+
   /**
    * Hybrid search combining vector and keyword
    */
@@ -212,11 +205,11 @@ export class SearchService {
     options: SearchOptions
   ): Promise<SearchResult[]> {
     const sql = neon(this.dbUrl);
-    
+
     // Get query embedding
     const embeddingResult = await this.embedder.embed(query);
     const queryVector = formatForPgVector(embeddingResult.embedding);
-    
+
     // Use the database function for hybrid search
     const results = await sql`
       SELECT * FROM semantic_search(
@@ -230,10 +223,10 @@ export class SearchService {
         ${minScore}
       )
     `;
-    
-    return results.map(r => this.mapToSearchResult(r, options.includeMetadata));
+
+    return results.map((r) => this.mapToSearchResult(r, options.includeMetadata));
   }
-  
+
   /**
    * Search across AI sessions
    */
@@ -245,11 +238,11 @@ export class SearchService {
     const sql = neon(this.dbUrl);
     const topK = options.topK || 10;
     const minScore = options.minScore || 0.5;
-    
+
     // Get query embedding
     const embeddingResult = await this.embedder.embed(query);
     const queryVector = formatForPgVector(embeddingResult.embedding);
-    
+
     // Use the database function for session search
     const results = await sql`
       SELECT * FROM session_search(
@@ -261,8 +254,8 @@ export class SearchService {
         ${minScore}
       )
     `;
-    
-    return results.map(r => ({
+
+    return results.map((r) => ({
       sessionId: r.session_id,
       summary: r.session_summary,
       similarityScore: parseFloat(r.similarity_score),
@@ -273,17 +266,13 @@ export class SearchService {
       entityId: r.entity_id,
     }));
   }
-  
+
   /**
    * Find similar chunks to a given chunk
    */
-  async findSimilar(
-    tenantId: string,
-    chunkId: string,
-    topK: number = 5
-  ): Promise<SearchResult[]> {
+  async findSimilar(tenantId: string, chunkId: string, topK: number = 5): Promise<SearchResult[]> {
     const sql = neon(this.dbUrl);
-    
+
     const results = await sql`
       SELECT 
         dc.id AS chunk_id,
@@ -313,10 +302,10 @@ export class SearchService {
       JOIN document_chunks dc ON dc.id = ce.chunk_id
       WHERE source_ce.chunk_id = ${chunkId}::uuid
     `;
-    
-    return results.map(r => this.mapToSearchResult(r, true));
+
+    return results.map((r) => this.mapToSearchResult(r, true));
   }
-  
+
   /**
    * Log search for analytics
    */
@@ -332,7 +321,7 @@ export class SearchService {
   ): Promise<void> {
     const sql = neon(this.dbUrl);
     const vectorStr = formatForPgVector(queryEmbedding);
-    
+
     await sql`
       INSERT INTO search_history (
         tenant_id,
@@ -354,14 +343,14 @@ export class SearchService {
         ${searchType},
         ${results.length},
         ${results.length},
-        ${results.map(r => r.chunkId)}::uuid[],
-        ${results.map(r => r.combinedScore)}::numeric[],
+        ${results.map((r) => r.chunkId)}::uuid[],
+        ${results.map((r) => r.combinedScore)}::numeric[],
         ${durationMs},
         ${correlationId || null}
       )
     `;
   }
-  
+
   /**
    * Map database row to SearchResult
    */
@@ -379,7 +368,7 @@ export class SearchService {
       fileId: row.file_id,
       sessionId: row.session_id,
     };
-    
+
     if (includeMetadata) {
       result.metadata = {
         chunkIndex: row.chunk_index,
@@ -387,7 +376,7 @@ export class SearchService {
         tokenCount: row.token_count,
       };
     }
-    
+
     return result;
   }
 }
@@ -396,9 +385,6 @@ export class SearchService {
 // Factory Function
 // ============================================================================
 
-export function createSearchService(
-  dbUrl: string,
-  embedder: EmbeddingService
-): SearchService {
+export function createSearchService(dbUrl: string, embedder: EmbeddingService): SearchService {
   return new SearchService(dbUrl, embedder);
 }

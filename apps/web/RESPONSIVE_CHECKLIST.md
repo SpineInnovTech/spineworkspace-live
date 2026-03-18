@@ -15,12 +15,12 @@ Verify at **375px**, **768px**, and **1024px+** viewports. No horizontal scroll 
 
 ## Key areas
 
-| Area | 375px | 768px | 1024px+ |
-|------|--------|-------|---------|
-| Workspace shell | No horizontal scroll; sidebar as drawer | Sidebar visible or collapsible | Full layout |
-| Sidebar nav items | min-h 44px | min-h 44px | min-h 44px |
-| Onboarding | Single column; cards full width | Same | max-w container |
-| Buttons (primary/icon) | min 44×44px | min 44×44px | min 44×44px |
+| Area                   | 375px                                   | 768px                          | 1024px+         |
+| ---------------------- | --------------------------------------- | ------------------------------ | --------------- |
+| Workspace shell        | No horizontal scroll; sidebar as drawer | Sidebar visible or collapsible | Full layout     |
+| Sidebar nav items      | min-h 44px                              | min-h 44px                     | min-h 44px      |
+| Onboarding             | Single column; cards full width         | Same                           | max-w container |
+| Buttons (primary/icon) | min 44×44px                             | min 44×44px                    | min 44×44px     |
 
 ## Implementation notes
 

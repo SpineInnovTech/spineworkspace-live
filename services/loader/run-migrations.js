@@ -5,31 +5,31 @@
  * Applies all SQL migrations to Neon database
  */
 
-import { neon } from '@neondatabase/serverless';
-import { readFileSync, readdirSync } from 'fs';
-import { join } from 'path';
+import { neon } from "@neondatabase/serverless";
+import { readFileSync, readdirSync } from "fs";
+import { join } from "path";
 
 const NEON_CONNECTION_STRING = process.env.DATABASE_URL;
 
 if (!NEON_CONNECTION_STRING) {
-  console.error('❌ DATABASE_URL environment variable is required');
+  console.error("❌ DATABASE_URL environment variable is required");
   console.error('Usage: DATABASE_URL="postgresql://..." node services/loader/run-migrations.js');
   process.exit(1);
 }
-const MIGRATIONS_DIR = join(process.cwd(), '..', '..', 'sql-migrations');
+const MIGRATIONS_DIR = join(process.cwd(), "..", "..", "sql-migrations");
 
 async function runMigrations() {
-  console.log('🚀 Running Neon Database Migrations\n');
-  console.log('=' .repeat(50));
+  console.log("🚀 Running Neon Database Migrations\n");
+  console.log("=".repeat(50));
 
   const sql = neon(NEON_CONNECTION_STRING);
 
   try {
-    console.log('🔌 Connecting to Neon...');
+    console.log("🔌 Connecting to Neon...");
 
     // Get all migration files
     const migrationFiles = readdirSync(MIGRATIONS_DIR)
-      .filter(file => file.endsWith('.sql'))
+      .filter((file) => file.endsWith(".sql"))
       .sort(); // Sort to ensure proper order
 
     console.log(`📁 Found ${migrationFiles.length} migration files\n`);
@@ -38,7 +38,7 @@ async function runMigrations() {
       console.log(`📄 Applying migration: ${file}`);
 
       const filePath = join(MIGRATIONS_DIR, file);
-      const migrationSQL = readFileSync(filePath, 'utf8');
+      const migrationSQL = readFileSync(filePath, "utf8");
 
       try {
         // Execute the migration SQL
@@ -51,7 +51,7 @@ async function runMigrations() {
       }
     }
 
-    console.log('\n🔍 Verifying migration results...');
+    console.log("\n🔍 Verifying migration results...");
 
     // Check final table count
     const result = await sql`
@@ -63,10 +63,9 @@ async function runMigrations() {
     `;
 
     console.log(`\n📊 Final table count: ${result.length}`);
-    console.log('✅ Migration process completed!');
-
+    console.log("✅ Migration process completed!");
   } catch (error) {
-    console.error('❌ Error during migration:', error.message);
+    console.error("❌ Error during migration:", error.message);
     process.exit(1);
   }
 }

@@ -4,17 +4,16 @@
  * for all canonical entity types.
  */
 
-import { schemas, entityTypes } from './schemas';
-import { runNormalizerAccelerator, type NormalizerContext } from './normalizer-accelerator';
+import { schemas, entityTypes } from "./schemas";
+import { runNormalizerAccelerator, type NormalizerContext } from "./normalizer-accelerator";
 import type {
   EntityType,
   NormalizeResponse,
   ValidateResponse,
   ValidationError,
   VersionInfo,
-  Env
-} from './types';
-import { writeToDLQ } from './dlq';
+} from "./types";
+import { writeToDLQ } from "./dlq";
 
 // =============================================================================
 // VALIDATOR SETUP (Cloudflare Workers compatible)
@@ -22,14 +21,28 @@ import { writeToDLQ } from './dlq';
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-function validateEntity(data: any, schema: any): { valid: boolean; errors?: Array<{ msg: string; field: string; code: 'missing_field' | 'format_error' | 'validation_error' }> } {
-  const errors: Array<{ msg: string; field: string; code: 'missing_field' | 'format_error' | 'validation_error' }> = [];
+function validateEntity(
+  data: any,
+  schema: any
+): {
+  valid: boolean;
+  errors?: Array<{
+    msg: string;
+    field: string;
+    code: "missing_field" | "format_error" | "validation_error";
+  }>;
+} {
+  const errors: Array<{
+    msg: string;
+    field: string;
+    code: "missing_field" | "format_error" | "validation_error";
+  }> = [];
 
   // Required fields
   if (schema.required) {
     for (const field of schema.required) {
       if (!(field in data)) {
-        errors.push({ msg: `Missing required field: ${field}`, field, code: 'missing_field' });
+        errors.push({ msg: `Missing required field: ${field}`, field, code: "missing_field" });
       }
     }
   }
@@ -42,31 +55,42 @@ function validateEntity(data: any, schema: any): { valid: boolean; errors?: Arra
       const expectedType = fieldSchema?.type;
       const format = fieldSchema?.format;
 
-      if (expectedType === 'string' && typeof value !== 'string') {
-        errors.push({ msg: `Field ${field} must be a string`, field, code: 'validation_error' });
-      } else if (expectedType === 'string' && format === 'uuid' && typeof value === 'string') {
+      if (expectedType === "string" && typeof value !== "string") {
+        errors.push({ msg: `Field ${field} must be a string`, field, code: "validation_error" });
+      } else if (expectedType === "string" && format === "uuid" && typeof value === "string") {
         if (!UUID_REGEX.test(value)) {
-          errors.push({ msg: `Field ${field} must be a valid UUID format`, field, code: 'format_error' });
+          errors.push({
+            msg: `Field ${field} must be a valid UUID format`,
+            field,
+            code: "format_error",
+          });
         }
-      } else if (expectedType === 'number' && typeof value !== 'number') {
-        errors.push({ msg: `Field ${field} must be a number`, field, code: 'validation_error' });
-      } else if (expectedType === 'boolean' && typeof value !== 'boolean') {
-        errors.push({ msg: `Field ${field} must be a boolean`, field, code: 'validation_error' });
-      } else if (expectedType === 'array' && !Array.isArray(value)) {
-        errors.push({ msg: `Field ${field} must be an array`, field, code: 'validation_error' });
-      } else if (expectedType === 'object' && (typeof value !== 'object' || Array.isArray(value))) {
-        errors.push({ msg: `Field ${field} must be an object`, field, code: 'validation_error' });
+      } else if (expectedType === "number" && typeof value !== "number") {
+        errors.push({ msg: `Field ${field} must be a number`, field, code: "validation_error" });
+      } else if (expectedType === "boolean" && typeof value !== "boolean") {
+        errors.push({ msg: `Field ${field} must be a boolean`, field, code: "validation_error" });
+      } else if (expectedType === "array" && !Array.isArray(value)) {
+        errors.push({ msg: `Field ${field} must be an array`, field, code: "validation_error" });
+      } else if (expectedType === "object" && (typeof value !== "object" || Array.isArray(value))) {
+        errors.push({ msg: `Field ${field} must be an object`, field, code: "validation_error" });
       }
     }
   }
 
   return {
     valid: errors.length === 0,
-    errors: errors.length > 0 ? errors : undefined
+    errors: errors.length > 0 ? errors : undefined,
   };
 }
 
-type ValidatorResult = { valid: boolean; errors?: Array<{ msg: string; field: string; code: 'missing_field' | 'format_error' | 'validation_error' }> };
+type ValidatorResult = {
+  valid: boolean;
+  errors?: Array<{
+    msg: string;
+    field: string;
+    code: "missing_field" | "format_error" | "validation_error";
+  }>;
+};
 const validators: Record<string, (data: any) => ValidatorResult> = {};
 for (const entityType of entityTypes) {
   validators[entityType] = (data: any) => validateEntity(data, schemas[entityType]);
@@ -77,26 +101,26 @@ for (const entityType of entityTypes) {
  */
 function determineTrustMetrics(data: any, source: string, hasR2: boolean): any {
   let score = 80;
-  const reasoning = ['Source system identified'];
+  const reasoning = ["Source system identified"];
 
-  if (source === 'hubspot' || source === 'salesforce') {
+  if (source === "hubspot" || source === "salesforce") {
     score += 10;
-    reasoning.push('Verified CRM connector source');
-  } else if (source === 'internal') {
+    reasoning.push("Verified CRM connector source");
+  } else if (source === "internal") {
     score += 15;
-    reasoning.push('First-party internal system');
+    reasoning.push("First-party internal system");
   }
 
   if (hasR2) {
     score += 5;
-    reasoning.push('Immutable storage verification');
+    reasoning.push("Immutable storage verification");
   }
 
   // Completeness check
   const fieldCount = Object.keys(data).length;
   if (fieldCount > 10) {
     score += 5;
-    reasoning.push('High data completeness');
+    reasoning.push("High data completeness");
   }
 
   return {
@@ -105,8 +129,8 @@ function determineTrustMetrics(data: any, source: string, hasR2: boolean): any {
     provenance: {
       source,
       verified: score > 85,
-      hops: hasR2 ? 2 : 1
-    }
+      hops: hasR2 ? 2 : 1,
+    },
   };
 }
 
@@ -127,7 +151,7 @@ export function generateDedupKey(
   data: Record<string, unknown>
 ): string {
   const externalId = (data.external_id as string) || (data.id as string);
-  const sourceSystem = (data.source_system as string) || '';
+  const sourceSystem = (data.source_system as string) || "";
 
   if (externalId) {
     const middle = sourceSystem ? `${sourceSystem}:${externalId}` : externalId;
@@ -135,7 +159,9 @@ export function generateDedupKey(
   }
 
   // No external_id: use deterministic content hash of relevant fields
-  const keys = Object.keys(data).filter((k) => !k.startsWith('_')).sort();
+  const keys = Object.keys(data)
+    .filter((k) => !k.startsWith("_"))
+    .sort();
   const payload: Record<string, unknown> = {};
   for (const k of keys) payload[k] = data[k];
   const stable = JSON.stringify(payload);
@@ -148,7 +174,11 @@ export function generateDedupKey(
  */
 export function validate(entityType: string, data: Record<string, unknown>): ValidateResponse {
   const validator = validators[entityType];
-  if (!validator) return { valid: false, errors: [{ field: 'entity_type', message: 'Unknown type', code: 'schema_not_found' }] };
+  if (!validator)
+    return {
+      valid: false,
+      errors: [{ field: "entity_type", message: "Unknown type", code: "schema_not_found" }],
+    };
 
   const result = validator(data);
   if (result.valid) return { valid: true, errors: [] };
@@ -156,7 +186,7 @@ export function validate(entityType: string, data: Record<string, unknown>): Val
   const errors: ValidationError[] = (result.errors || []).map((err) => ({
     field: err.field,
     message: err.msg,
-    code: err.code
+    code: err.code,
   }));
 
   return { valid: false, errors };
@@ -169,23 +199,28 @@ async function getOrCreateVersion(
   dedupKey: string,
   db: D1Database | undefined | null
 ): Promise<VersionInfo> {
-  if (!db || typeof (db as any).prepare !== 'function') {
+  if (!db || typeof (db as any).prepare !== "function") {
     return { dedup_key: dedupKey, version: 1, updated_at: new Date().toISOString() };
   }
   try {
-    const existing = await db.prepare(`SELECT version FROM canonical_versions WHERE dedup_key = ?`)
+    const existing = await db
+      .prepare(`SELECT version FROM canonical_versions WHERE dedup_key = ?`)
       .bind(dedupKey)
       .first<{ version: number }>();
 
     if (existing) {
       const newVersion = existing.version + 1;
-      await db.prepare(`UPDATE canonical_versions SET version = ?, updated_at = CURRENT_TIMESTAMP WHERE dedup_key = ?`)
+      await db
+        .prepare(
+          `UPDATE canonical_versions SET version = ?, updated_at = CURRENT_TIMESTAMP WHERE dedup_key = ?`
+        )
         .bind(newVersion, dedupKey)
         .run();
       return { dedup_key: dedupKey, version: newVersion, updated_at: new Date().toISOString() };
     }
 
-    await db.prepare(`INSERT INTO canonical_versions (dedup_key, version) VALUES (?, 1)`)
+    await db
+      .prepare(`INSERT INTO canonical_versions (dedup_key, version) VALUES (?, 1)`)
       .bind(dedupKey)
       .run();
 
@@ -207,11 +242,15 @@ export async function normalize(
   env?: any,
   context: Partial<NormalizerContext> = {}
 ): Promise<NormalizeResponse> {
-  const tenantId = context.tenant_id || (rawData.tenant_id as string) || (rawData.organization_id as string) || 'default';
+  const tenantId =
+    context.tenant_id ||
+    (rawData.tenant_id as string) ||
+    (rawData.organization_id as string) ||
+    "default";
 
   // 0. Resolve R2 Reference if present
   let dataToProcess = rawData;
-  if (rawData && rawData._r2_ref && typeof rawData._r2_ref === 'string') {
+  if (rawData && rawData._r2_ref && typeof rawData._r2_ref === "string") {
     if (env && env.FILES) {
       const obj = await env.FILES.get(rawData._r2_ref);
       if (obj) {
@@ -223,11 +262,17 @@ export async function normalize(
   // 1. Validate
   const validation = validate(entityType, dataToProcess);
   if (!validation.valid) {
-    const dlqResult = await writeToDLQ(tenantId, entityType as EntityType, dataToProcess, validation.errors!, undefined);
+    const dlqResult = await writeToDLQ(
+      tenantId,
+      entityType as EntityType,
+      dataToProcess,
+      validation.errors!,
+      undefined
+    );
     return {
       success: false,
       entity_type: entityType as EntityType,
-      dedup_key: '',
+      dedup_key: "",
       version: 0,
       errors: validation.errors,
       dlq_id: dlqResult.dlq_id,
@@ -235,13 +280,13 @@ export async function normalize(
   }
 
   // 1.5. Golden Path: Run Normalizer Accelerator (NA0-NA5)
-  const source = (dataToProcess.source_system as string) || 'unknown';
+  const source = (dataToProcess.source_system as string) || "unknown";
   const acceleratedData = await runNormalizerAccelerator(dataToProcess, {
     tenant_id: tenantId,
     entity_type: entityType,
     source: source,
     env: env, // Pass env for service URLs
-    ...context
+    ...context,
   });
 
   // 2. Dedup & Version
@@ -255,7 +300,7 @@ export async function normalize(
       version: versionInfo.version,
       normalized_at: versionInfo.updated_at,
       entity_type: entityType,
-      tenant_id: tenantId
+      tenant_id: tenantId,
     },
   };
 
@@ -265,7 +310,7 @@ export async function normalize(
     dedup_key: dedupKey,
     version: versionInfo.version,
     normalized_data: normalizedData,
-    trust_metrics: determineTrustMetrics(dataToProcess, source, !!rawData._r2_ref)
+    trust_metrics: determineTrustMetrics(dataToProcess, source, !!rawData._r2_ref),
   };
 }
 

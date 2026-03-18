@@ -25,8 +25,8 @@ This is good for first-time visitors.
 
 Two buttons:
 
-* **Stop the Plumbing**
-* **See the Problem**
+- **Stop the Plumbing**
+- **See the Problem**
 
 This creates a narrative flow.
 
@@ -40,11 +40,11 @@ Right now the page has **zero product visualization**.
 
 For an **app landing page**, users must see:
 
-* workspace UI
-* AI reasoning
-* evidence drawer
-* approval workflow
-* integrations
+- workspace UI
+- AI reasoning
+- evidence drawer
+- approval workflow
+- integrations
 
 Without product visuals, visitors assume this is **consulting or integration services**.
 
@@ -52,7 +52,7 @@ This is the biggest issue.
 
 ---
 
-## 2. No explanation of *what the product actually is*
+## 2. No explanation of _what the product actually is_
 
 The copy explains the problem but not the solution clearly.
 
@@ -68,11 +68,11 @@ Right now that concept is missing.
 
 Your strongest ideas are not present:
 
-* Evidence-backed AI
-* Human approval loop
-* Contextual intelligence
-* Digital twin
-* Knowledge workspace
+- Evidence-backed AI
+- Human approval loop
+- Contextual intelligence
+- Digital twin
+- Knowledge workspace
 
 These must appear **above the fold or immediately after.**
 
@@ -84,9 +84,9 @@ These must appear **above the fold or immediately after.**
 
 Users typically expect:
 
-* Try product
-* Watch demo
-* Explore workspace
+- Try product
+- Watch demo
+- Explore workspace
 
 A better pair might be:
 
@@ -102,10 +102,10 @@ Secondary
 
 App landing pages usually show:
 
-* tool integrations
-* architecture
-* workflow
-* outcomes
+- tool integrations
+- architecture
+- workflow
+- outcomes
 
 This page has none.
 
@@ -123,10 +123,10 @@ Example structure:
 
 Large workspace screenshot showing:
 
-* Layer 1 workspace
-* Layer 2 cognitive drawer
-* approval step
-* evidence panel
+- Layer 1 workspace
+- Layer 2 cognitive drawer
+- approval step
+- evidence panel
 
 Headline:
 **A Workspace That Thinks in Context**
@@ -150,13 +150,13 @@ This mirrors your **Think → Approve → Execute** loop.
 
 Logos for:
 
-* Gmail
-* Slack
-* Salesforce
-* Notion
-* Drive
-* Calendar
-* etc.
+- Gmail
+- Slack
+- Salesforce
+- Notion
+- Drive
+- Calendar
+- etc.
 
 This reinforces **tool unification**.
 
@@ -166,11 +166,11 @@ This reinforces **tool unification**.
 
 Show your **L2 drawer** concept:
 
-* Evidence
-* Context
-* Policies
-* Approvals
-* Audit trail
+- Evidence
+- Context
+- Policies
+- Approvals
+- Audit trail
 
 This is the **true differentiator**.
 
@@ -184,9 +184,9 @@ An app landing page must include:
 
 Examples:
 
-* Personal workspace
-* CSM workspace
-* Business workspace
+- Personal workspace
+- CSM workspace
+- Business workspace
 
 ### 2. AI reasoning panel
 

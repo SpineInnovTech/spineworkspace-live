@@ -11,12 +11,7 @@
     },
     "cloudflare": {
       "command": "npx",
-      "args": [
-        "-y",
-        "@cloudflare/mcp-server-cloudflare",
-        "run",
-        "${input:cloudflare_account_id}"
-      ]
+      "args": ["-y", "@cloudflare/mcp-server-cloudflare", "run", "${input:cloudflare_account_id}"]
     },
     "github": {
       "command": "npx",
@@ -31,9 +26,28 @@
     }
   },
   "inputs": [
-    { "id": "github_token", "type": "promptString", "description": "GitHub Personal Access Token", "password": true },
-    { "id": "integratewise_mcp_token", "type": "promptString", "description": "IntegrateWise JWT or MCP key", "password": true },
-    { "id": "integratewise_tenant_id", "type": "promptString", "description": "IntegrateWise tenant ID" },
-    { "id": "cloudflare_account_id", "type": "promptString", "description": "Cloudflare account ID", "default": "a1bbbb12a32cdbb68dd170b09fe8b5f3" }
+    {
+      "id": "github_token",
+      "type": "promptString",
+      "description": "GitHub Personal Access Token",
+      "password": true
+    },
+    {
+      "id": "integratewise_mcp_token",
+      "type": "promptString",
+      "description": "IntegrateWise JWT or MCP key",
+      "password": true
+    },
+    {
+      "id": "integratewise_tenant_id",
+      "type": "promptString",
+      "description": "IntegrateWise tenant ID"
+    },
+    {
+      "id": "cloudflare_account_id",
+      "type": "promptString",
+      "description": "Cloudflare account ID",
+      "default": "a1bbbb12a32cdbb68dd170b09fe8b5f3"
+    }
   ]
 }

@@ -1,57 +1,61 @@
 /**
  * Webhook Ingress Service - Real-time Connector Events
- * 
+ *
  * Architecture v3.6: Receives webhooks from external systems and broadcasts
  * real-time updates to connected clients via Stream Gateway.
- * 
+ *
  * Providers Supported:
  * - HubSpot (contact/deal/company changes)
  * - Salesforce (opportunity/account updates)
  * - Stripe (payment events)
  * - GitHub (push/pull_request/issue events)
- * 
+ *
  * Data Flow:
  * External System → Webhook POST → Verify → Process → Broadcast → UI
  */
 
-import { Hono } from 'hono';
-import { cors } from 'hono/cors';
+import { Hono } from "hono";
+import { cors } from "hono/cors";
 
 interface Env {
   // Service bindings
   BFF: Fetcher;
   CONNECTOR: Fetcher;
-  
+
   // Pipeline queue — webhook data enters 8-stage normalization
   PIPELINE_QUEUE: Queue;
-  
+
   // KV stores
   WEBHOOK_LOG?: KVNamespace;
   WEBHOOK_SECRETS?: KVNamespace;
   CONNECTOR_STATUS: KVNamespace;
-  
+
   // Secrets
   HUBSPOT_WEBHOOK_SECRET?: string;
   SALESFORCE_WEBHOOK_SECRET?: string;
   STRIPE_WEBHOOK_SECRET?: string;
   GITHUB_WEBHOOK_SECRET?: string;
+  /** Optional: Slack signing secret for /webhooks/slack* signature verification */
+  SLACK_SIGNING_SECRET?: string;
+  /** Runtime env name (wrangler var) */
+  ENVIRONMENT?: string;
 }
 
 const app = new Hono<{ Bindings: Env }>();
 
-app.use('*', cors());
+app.use("*", cors());
 
 // =============================================================================
 // HEALTH & STATUS
 // =============================================================================
 
-app.get('/health', (c) => {
+app.get("/health", (c) => {
   return c.json({
-    status: 'ok',
-    service: 'webhook-ingress',
-    version: '1.0.0',
+    status: "ok",
+    service: "webhook-ingress",
+    version: "1.0.0",
     timestamp: new Date().toISOString(),
-    supported_providers: ['hubspot', 'salesforce', 'stripe', 'github'],
+    supported_providers: ["hubspot", "salesforce", "stripe", "github", "slack"],
   });
 });
 
@@ -64,23 +68,22 @@ app.get('/health', (c) => {
  * Receives: contact.creation, contact.propertyChange, deal.creation, etc.
  * Docs: https://developers.hubspot.com/docs/api/webhooks
  */
-app.post('/webhooks/hubspot', async (c) => {
+app.post("/webhooks/hubspot", async (c) => {
   const startTime = Date.now();
   const body = await c.req.text();
-  const signature = c.req.header('X-HubSpot-Signature') ||
-    c.req.header('X-HubSpot-Signature-v3');
-  const timestampHeader = c.req.header('X-HubSpot-Request-Timestamp');
-  
-  // Get tenant from request (HubSpot sends app ID, we map to tenant)
-  const appId = c.req.query('appId');
-  const tenantId = await resolveTenantFromAppId(appId, c.env);
-  
-  if (!tenantId) {
-    return c.json({ error: 'Unknown app/tenant' }, 401);
-  }
-  
+  const signature = c.req.header("X-HubSpot-Signature") || c.req.header("X-HubSpot-Signature-v3");
+  const timestampHeader = c.req.header("X-HubSpot-Request-Timestamp");
+
+  // Preferred: gateway registers tenant-scoped URLs (config endpoint returns ?tenantId=...).
+  // Fallback: resolve from HubSpot appId mapping in KV.
+  const tenantIdFromQuery = c.req.query("tenantId") || c.req.query("tenant_id") || null;
+  const appId = c.req.query("appId");
+
   // Verify signature if secret configured
-  if (c.env.HUBSPOT_WEBHOOK_SECRET && signature) {
+  if (c.env.HUBSPOT_WEBHOOK_SECRET) {
+    if (!signature) {
+      return c.json({ error: "Missing signature" }, 401);
+    }
     const isValid = await verifyHubSpotSignature({
       body,
       signature,
@@ -90,40 +93,49 @@ app.post('/webhooks/hubspot', async (c) => {
       timestampHeader,
     });
     if (!isValid) {
-      console.error('[HubSpot Webhook] Invalid signature');
-      return c.json({ error: 'Invalid signature' }, 401);
+      console.error("[HubSpot Webhook] Invalid signature");
+      return c.json({ error: "Invalid signature" }, 401);
     }
   }
-  
+
   try {
     const events = JSON.parse(body);
+    const first = Array.isArray(events) ? events[0] : events;
+    const tenantId =
+      (await resolveTenantFromHubSpotPortalId(first?.portalId, c.env)) ||
+      (await resolveTenantFromAppId(appId, c.env)) ||
+      tenantIdFromQuery;
+    if (!tenantId) return c.json({ error: "Unknown tenant" }, 401);
     const results = [];
-    
+
     for (const event of Array.isArray(events) ? events : [events]) {
       const result = await processHubSpotEvent(event, tenantId, c.env);
       results.push(result);
 
       // Forward to pipeline for 8-stage normalization → Spine
-      await forwardToPipeline(c.env, tenantId, 'hubspot', event.eventType || 'unknown', event);
+      await forwardToPipeline(c.env, tenantId, "hubspot", event.eventType || "unknown", event);
 
       // Broadcast real-time update
-      await broadcastConnectorEvent({
-        tenantId,
-        eventType: `hubspot.${event.eventType}`,
-        entityType: event.objectType,
-        entityId: event.objectId,
-        timestamp: event.occurredAt || new Date().toISOString(),
-        payload: event,
-      }, c.env);
+      await broadcastConnectorEvent(
+        {
+          tenantId,
+          eventType: `hubspot.${event.eventType}`,
+          entityType: event.objectType,
+          entityId: event.objectId,
+          timestamp: event.occurredAt || new Date().toISOString(),
+          payload: event,
+        },
+        c.env
+      );
     }
-    
+
     // Log webhook
     if (c.env.WEBHOOK_LOG) {
       await c.env.WEBHOOK_LOG.put(
         `webhook:${tenantId}:hubspot:${Date.now()}`,
         JSON.stringify({
           timestamp: new Date().toISOString(),
-          provider: 'hubspot',
+          provider: "hubspot",
           tenantId,
           eventCount: results.length,
           processingTime: Date.now() - startTime,
@@ -131,20 +143,22 @@ app.post('/webhooks/hubspot', async (c) => {
         { expirationTtl: 86400 * 7 } // 7 days retention
       );
     }
-    
-    return c.json({ 
-      success: true, 
+
+    return c.json({
+      success: true,
       processed: results.length,
       tenantId,
       processingTime: Date.now() - startTime,
     });
-    
   } catch (error) {
-    console.error('[HubSpot Webhook] Processing error:', error);
-    return c.json({ 
-      success: false, 
-      error: error instanceof Error ? error.message : 'Processing failed'
-    }, 500);
+    console.error("[HubSpot Webhook] Processing error:", error);
+    return c.json(
+      {
+        success: false,
+        error: error instanceof Error ? error.message : "Processing failed",
+      },
+      500
+    );
   }
 });
 
@@ -152,82 +166,207 @@ app.post('/webhooks/hubspot', async (c) => {
 // SALESFORCE WEBHOOK HANDLER (Platform Events)
 // =============================================================================
 
-app.post('/webhooks/salesforce', async (c) => {
-  const startTime = Date.now();
+app.post("/webhooks/salesforce", async (c) => {
   const body = await c.req.text();
-  
+
   // Salesforce uses certificate-based auth, verify if needed
   // For now, rely on tenant mapping
-  const tenantId = c.req.query('tenantId');
-  
+  const tenantId = c.req.query("tenantId");
+
   if (!tenantId) {
-    return c.json({ error: 'Missing tenantId' }, 400);
+    return c.json({ error: "Missing tenantId" }, 400);
   }
-  
+
   try {
     const event = JSON.parse(body);
-    
+
     await processSalesforceEvent(event, tenantId, c.env);
 
     // Forward to pipeline
-    await forwardToPipeline(c.env, tenantId, 'salesforce', event.event?.type || 'update', event.payload?.sobject || event);
+    await forwardToPipeline(
+      c.env,
+      tenantId,
+      "salesforce",
+      event.event?.type || "update",
+      event.payload?.sobject || event
+    );
 
     // Broadcast real-time update
-    await broadcastConnectorEvent({
-      tenantId,
-      eventType: `salesforce.${event.event?.type}`,
-      entityType: event.payload?.sobject?.attributes?.type,
-      entityId: event.payload?.sobject?.Id,
-      timestamp: event.event?.createdDate || new Date().toISOString(),
-      payload: event.payload?.sobject,
-    }, c.env);
-    
+    await broadcastConnectorEvent(
+      {
+        tenantId,
+        eventType: `salesforce.${event.event?.type}`,
+        entityType: event.payload?.sobject?.attributes?.type,
+        entityId: event.payload?.sobject?.Id,
+        timestamp: event.event?.createdDate || new Date().toISOString(),
+        payload: event.payload?.sobject,
+      },
+      c.env
+    );
+
     return c.json({ success: true, tenantId });
-    
   } catch (error) {
-    console.error('[Salesforce Webhook] Processing error:', error);
-    return c.json({ error: 'Processing failed' }, 500);
+    console.error("[Salesforce Webhook] Processing error:", error);
+    return c.json({ error: "Processing failed" }, 500);
   }
+});
+
+// =============================================================================
+// SLACK WEBHOOK HANDLERS
+// =============================================================================
+
+/**
+ * Slack Workflow Builder step execution.
+ * Expects tenant-scoped webhook URL: /webhooks/slack-workflow?tenantId=...
+ */
+app.post("/webhooks/slack-workflow", async (c) => {
+  const rawBody = await c.req.text();
+  const signature = c.req.header("x-slack-signature");
+  const timestamp = c.req.header("x-slack-request-timestamp");
+
+  if (c.env.SLACK_SIGNING_SECRET) {
+    const ok = await verifySlackSignature(
+      rawBody,
+      signature ?? null,
+      timestamp ?? null,
+      c.env.SLACK_SIGNING_SECRET
+    );
+    if (!ok) return c.json({ error: "Invalid signature" }, 401);
+  }
+
+  let payload: any;
+  try {
+    payload = JSON.parse(rawBody);
+  } catch {
+    return c.json({ error: "Invalid JSON" }, 400);
+  }
+
+  const teamId = String(payload?.team_id || payload?.team?.id || payload?.teamId || "");
+  const tenantIdFromKV = teamId
+    ? await c.env.CONNECTOR_STATUS.get(`slack:workspace:${teamId}:tenant`)
+    : null;
+  const tenantIdFromQuery = c.req.query("tenantId") || c.req.query("tenant_id") || null;
+  const tenantId =
+    tenantIdFromKV || (c.env.ENVIRONMENT !== "production" ? tenantIdFromQuery : null);
+  if (!tenantId) return c.json({ error: "Unknown tenant" }, 401);
+
+  await forwardToPipeline(c.env, tenantId, "slack", "workflow_step", payload);
+  await broadcastConnectorEvent(
+    {
+      tenantId,
+      eventType: "slack.workflow_step",
+      entityType: "interaction_event",
+      timestamp: new Date().toISOString(),
+      payload,
+    },
+    c.env
+  );
+
+  // Minimal workflow outputs so Slack step can proceed.
+  return c.json({
+    outputs: {
+      status: { value: "queued" },
+    },
+  });
+});
+
+/**
+ * Slack interactivity payloads are sent as application/x-www-form-urlencoded with a `payload` field.
+ * Expects tenant-scoped webhook URL: /webhooks/slack/interactivity?tenantId=...
+ */
+app.post("/webhooks/slack/interactivity", async (c) => {
+  const rawBody = await c.req.text();
+  const signature = c.req.header("x-slack-signature");
+  const timestamp = c.req.header("x-slack-request-timestamp");
+
+  if (c.env.SLACK_SIGNING_SECRET) {
+    const ok = await verifySlackSignature(
+      rawBody,
+      signature ?? null,
+      timestamp ?? null,
+      c.env.SLACK_SIGNING_SECRET
+    );
+    if (!ok) return c.json({ error: "Invalid signature" }, 401);
+  }
+
+  const params = new URLSearchParams(rawBody);
+  const payloadRaw = params.get("payload");
+  if (!payloadRaw) return c.json({ error: "Missing payload" }, 400);
+
+  let payload: any;
+  try {
+    payload = JSON.parse(payloadRaw);
+  } catch {
+    return c.json({ error: "Invalid payload JSON" }, 400);
+  }
+
+  const teamId = String(payload?.team?.id || payload?.team_id || payload?.teamId || "");
+  const tenantIdFromKV = teamId
+    ? await c.env.CONNECTOR_STATUS.get(`slack:workspace:${teamId}:tenant`)
+    : null;
+  const tenantIdFromQuery = c.req.query("tenantId") || c.req.query("tenant_id") || null;
+  const tenantId =
+    tenantIdFromKV || (c.env.ENVIRONMENT !== "production" ? tenantIdFromQuery : null);
+  if (!tenantId) return c.json({ error: "Unknown tenant" }, 401);
+
+  await forwardToPipeline(c.env, tenantId, "slack", "interactivity", payload);
+  await broadcastConnectorEvent(
+    {
+      tenantId,
+      eventType: "slack.interactivity",
+      entityType: "interaction_event",
+      timestamp: new Date().toISOString(),
+      payload,
+    },
+    c.env
+  );
+
+  return c.json({ response_type: "ephemeral", text: "Received" });
 });
 
 // =============================================================================
 // STRIPE WEBHOOK HANDLER
 // =============================================================================
 
-app.post('/webhooks/stripe', async (c) => {
+app.post("/webhooks/stripe", async (c) => {
   const body = await c.req.text();
-  const signature = c.req.header('Stripe-Signature');
-  
+  const signature = c.req.header("Stripe-Signature");
+
   // Verify Stripe signature
-  if (c.env.STRIPE_WEBHOOK_SECRET && signature) {
+  if (c.env.STRIPE_WEBHOOK_SECRET) {
+    if (!signature) {
+      return c.json({ error: "Missing signature" }, 401);
+    }
     const isValid = await verifyStripeSignature(body, signature, c.env.STRIPE_WEBHOOK_SECRET);
     if (!isValid) {
-      return c.json({ error: 'Invalid signature' }, 401);
+      return c.json({ error: "Invalid signature" }, 401);
     }
   }
-  
+
   try {
     const event = JSON.parse(body);
     const tenantId = await resolveTenantFromCustomerId(event.data?.object?.customer, c.env);
-    
+
     if (tenantId) {
       // Forward to pipeline
-      await forwardToPipeline(c.env, tenantId, 'stripe', event.type, event.data?.object);
+      await forwardToPipeline(c.env, tenantId, "stripe", event.type, event.data?.object);
 
-      await broadcastConnectorEvent({
-        tenantId,
-        eventType: `stripe.${event.type}`,
-        entityType: 'payment',
-        timestamp: new Date().toISOString(),
-        payload: event.data?.object,
-      }, c.env);
+      await broadcastConnectorEvent(
+        {
+          tenantId,
+          eventType: `stripe.${event.type}`,
+          entityType: "payment",
+          timestamp: new Date().toISOString(),
+          payload: event.data?.object,
+        },
+        c.env
+      );
     }
-    
+
     return c.json({ received: true });
-    
   } catch (error) {
-    console.error('[Stripe Webhook] Error:', error);
-    return c.json({ error: 'Processing failed' }, 500);
+    console.error("[Stripe Webhook] Error:", error);
+    return c.json({ error: "Processing failed" }, 500);
   }
 });
 
@@ -235,41 +374,46 @@ app.post('/webhooks/stripe', async (c) => {
 // GITHUB WEBHOOK HANDLER
 // =============================================================================
 
-app.post('/webhooks/github', async (c) => {
+app.post("/webhooks/github", async (c) => {
   const body = await c.req.text();
-  const signature = c.req.header('X-Hub-Signature-256');
-  const eventType = c.req.header('X-GitHub-Event');
-  
+  const signature = c.req.header("X-Hub-Signature-256");
+  const eventType = c.req.header("X-GitHub-Event");
+
   // Verify signature
-  if (c.env.GITHUB_WEBHOOK_SECRET && signature) {
+  if (c.env.GITHUB_WEBHOOK_SECRET) {
+    if (!signature) {
+      return c.json({ error: "Missing signature" }, 401);
+    }
     const isValid = await verifyGitHubSignature(body, signature, c.env.GITHUB_WEBHOOK_SECRET);
     if (!isValid) {
-      return c.json({ error: 'Invalid signature' }, 401);
+      return c.json({ error: "Invalid signature" }, 401);
     }
   }
-  
+
   try {
     const payload = JSON.parse(body);
-    const tenantId = c.req.query('tenantId'); // GitHub apps set this
-    
+    const tenantId = c.req.query("tenantId"); // GitHub apps set this
+
     if (tenantId) {
       // Forward to pipeline
-      await forwardToPipeline(c.env, tenantId, 'github', eventType || 'push', payload);
+      await forwardToPipeline(c.env, tenantId, "github", eventType || "push", payload);
 
-      await broadcastConnectorEvent({
-        tenantId,
-        eventType: `github.${eventType}`,
-        entityType: payload.pull_request ? 'pull_request' : payload.issue ? 'issue' : 'push',
-        timestamp: new Date().toISOString(),
-        payload,
-      }, c.env);
+      await broadcastConnectorEvent(
+        {
+          tenantId,
+          eventType: `github.${eventType}`,
+          entityType: payload.pull_request ? "pull_request" : payload.issue ? "issue" : "push",
+          timestamp: new Date().toISOString(),
+          payload,
+        },
+        c.env
+      );
     }
-    
+
     return c.json({ success: true });
-    
   } catch (error) {
-    console.error('[GitHub Webhook] Error:', error);
-    return c.json({ error: 'Processing failed' }, 500);
+    console.error("[GitHub Webhook] Error:", error);
+    return c.json({ error: "Processing failed" }, 500);
   }
 });
 
@@ -286,17 +430,26 @@ async function forwardToPipeline(
   tenantId: string,
   provider: string,
   eventType: string,
-  payload: any,
+  payload: any
 ): Promise<void> {
   try {
+    const traceId = crypto.randomUUID();
+    const receivedAt = new Date().toISOString();
+    const objPayload = payload && typeof payload === "object" ? payload : { value: payload };
     await env.PIPELINE_QUEUE.send({
+      stage: "analyze",
       tenant_id: tenantId,
       source: provider,
-      entity_type: eventType,
-      stage: 'analyze',
-      data: payload,
-      correlation_id: `webhook-${provider}-${Date.now()}`,
-      received_at: new Date().toISOString(),
+      source_type: "webhook",
+      payload: {
+        ...objPayload,
+        _webhook_event_type: eventType,
+      },
+      metadata: {
+        trace_id: traceId,
+        attempt: 0,
+        received_at: receivedAt,
+      },
     });
   } catch (err: any) {
     console.error(`[Pipeline Forward] Failed for ${provider}:`, err.message);
@@ -305,47 +458,91 @@ async function forwardToPipeline(
 
 async function resolveTenantFromAppId(appId: string | undefined, env: Env): Promise<string | null> {
   if (!appId) return null;
-  
+
   // Look up tenant mapping in KV or CONNECTOR_STATUS
   const mapping = await env.CONNECTOR_STATUS.get(`app:${appId}:tenant`);
   return mapping || null;
 }
 
-async function resolveTenantFromCustomerId(customerId: string | undefined, env: Env): Promise<string | null> {
+async function resolveTenantFromHubSpotPortalId(
+  portalId: unknown,
+  env: Env
+): Promise<string | null> {
+  if (!portalId) return null;
+  const key = `hubspot:portal:${String(portalId)}:tenant`;
+  const mapping = await env.CONNECTOR_STATUS.get(key);
+  return mapping || null;
+}
+
+async function resolveTenantFromCustomerId(
+  customerId: string | undefined,
+  env: Env
+): Promise<string | null> {
   if (!customerId) return null;
-  
+
   const mapping = await env.CONNECTOR_STATUS.get(`stripe:${customerId}:tenant`);
   return mapping || null;
+}
+
+async function verifySlackSignature(
+  rawBody: string,
+  signature: string | null,
+  timestamp: string | null,
+  signingSecret: string
+): Promise<boolean> {
+  if (!signature || !timestamp || !signingSecret) return false;
+  if (!signature.startsWith("v0=")) return false;
+
+  const ts = Number(timestamp);
+  const now = Math.floor(Date.now() / 1000);
+  if (!Number.isFinite(ts) || Math.abs(now - ts) > 300) return false;
+
+  const encoder = new TextEncoder();
+  const key = await crypto.subtle.importKey(
+    "raw",
+    encoder.encode(signingSecret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"]
+  );
+  const digest = await crypto.subtle.sign(
+    "HMAC",
+    key,
+    encoder.encode(`v0:${timestamp}:${rawBody}`)
+  );
+  const hex = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  const computed = `v0=${hex}`;
+  return timingSafeEqual(signature, computed);
 }
 
 async function processHubSpotEvent(event: any, tenantId: string, env: Env): Promise<void> {
   // Update connector status with real-time info
   const statusKey = `connector:${tenantId}:hubspot`;
   const currentStatus = await env.CONNECTOR_STATUS.get(statusKey);
-  
+
   const status = currentStatus ? JSON.parse(currentStatus) : {};
   status.lastWebhookReceived = new Date().toISOString();
   status.webhookEvents = (status.webhookEvents || 0) + 1;
   status.lastEventType = event.eventType;
-  
+
   // If this is a data change event, mark that incremental sync is needed
-  if (event.eventType?.includes('propertyChange') || event.eventType?.includes('creation')) {
+  if (event.eventType?.includes("propertyChange") || event.eventType?.includes("creation")) {
     status.needsIncrementalSync = true;
     status.pendingChanges = (status.pendingChanges || 0) + 1;
   }
-  
+
   await env.CONNECTOR_STATUS.put(statusKey, JSON.stringify(status), { expirationTtl: 7200 });
 }
 
 async function processSalesforceEvent(event: any, tenantId: string, env: Env): Promise<void> {
   const statusKey = `connector:${tenantId}:salesforce`;
   const currentStatus = await env.CONNECTOR_STATUS.get(statusKey);
-  
+
   const status = currentStatus ? JSON.parse(currentStatus) : {};
   status.lastWebhookReceived = new Date().toISOString();
   status.lastEventType = event.event?.type;
   status.needsIncrementalSync = true;
-  
+
   await env.CONNECTOR_STATUS.put(statusKey, JSON.stringify(status), { expirationTtl: 7200 });
 }
 
@@ -368,39 +565,40 @@ async function broadcastConnectorEvent(
     // Format matches Signal interface expected by SignalStreamDO
     const signal = {
       id: `webhook-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
-      type: 'connector.update',
-      severity: 'info' as const,
-      title: `${event.eventType} from ${event.entityType || 'unknown'}`,
+      type: "connector.update",
+      severity: "info" as const,
+      title: `${event.eventType} from ${event.entityType || "unknown"}`,
       description: `Real-time update: ${event.eventType}`,
       entity_type: event.entityType,
       entity_id: event.entityId,
       data: {
         eventType: event.eventType,
-        provider: event.eventType.split('.')[0],
+        provider: event.eventType.split(".")[0],
         timestamp: event.timestamp,
         payload: event.payload,
       },
       created_at: event.timestamp,
     };
-    
-    const response = await env.BFF.fetch(new Request('https://local/broadcast', {
-      method: 'POST',
-      headers: { 
-        'Content-Type': 'application/json',
-        'x-tenant-id': event.tenantId,
-      },
-      body: JSON.stringify(signal),
-    }));
-    
+
+    const response = await env.BFF.fetch(
+      new Request("https://local/broadcast", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-tenant-id": event.tenantId,
+        },
+        body: JSON.stringify(signal),
+      })
+    );
+
     if (!response.ok) {
-      console.warn('[Broadcast] Failed to broadcast event:', response.status);
+      console.warn("[Broadcast] Failed to broadcast event:", response.status);
     } else {
       const result = await response.json();
-      console.log('[Broadcast] Event broadcasted:', result);
+      console.log("[Broadcast] Event broadcasted:", result);
     }
-    
   } catch (error) {
-    console.error('[Broadcast] Error broadcasting event:', error);
+    console.error("[Broadcast] Error broadcasting event:", error);
     // Don't fail the webhook if broadcast fails
   }
 }
@@ -422,36 +620,44 @@ async function verifyHubSpotSignature(input: {
   // HubSpot v3 (recommended): base64(HMAC_SHA256(method + url + body + timestamp))
   if (signature.length > 50 && input.timestampHeader) {
     const payload = `${input.method}${new URL(input.url).toString()}${input.body}${input.timestampHeader}`;
-    const digest = await hmacSha256(input.secret, payload, 'base64');
+    const digest = await hmacSha256(input.secret, payload, "base64");
     return timingSafeEqual(digest, signature);
   }
 
   // HubSpot legacy: hex(HMAC_SHA256(body))
-  const hexDigest = await hmacSha256(input.secret, input.body, 'hex');
+  const hexDigest = await hmacSha256(input.secret, input.body, "hex");
   return timingSafeEqual(hexDigest.toLowerCase(), signature.toLowerCase());
 }
 
-async function verifyStripeSignature(body: string, signature: string, secret: string): Promise<boolean> {
+async function verifyStripeSignature(
+  body: string,
+  signature: string,
+  secret: string
+): Promise<boolean> {
   const parsed = parseStripeSignature(signature);
   if (!parsed.timestamp || !parsed.v1) return false;
 
   const signedPayload = `${parsed.timestamp}.${body}`;
-  const expected = await hmacSha256(secret, signedPayload, 'hex');
+  const expected = await hmacSha256(secret, signedPayload, "hex");
   return timingSafeEqual(expected, parsed.v1.toLowerCase());
 }
 
-async function verifyGitHubSignature(body: string, signature: string, secret: string): Promise<boolean> {
-  const normalized = signature.replace(/^sha256=/, '').toLowerCase();
-  const expected = await hmacSha256(secret, body, 'hex');
+async function verifyGitHubSignature(
+  body: string,
+  signature: string,
+  secret: string
+): Promise<boolean> {
+  const normalized = signature.replace(/^sha256=/, "").toLowerCase();
+  const expected = await hmacSha256(secret, body, "hex");
   return timingSafeEqual(expected, normalized);
 }
 
 function parseStripeSignature(header: string): { timestamp?: string; v1?: string } {
   const out: { timestamp?: string; v1?: string } = {};
-  for (const part of header.split(',')) {
-    const [key, value] = part.split('=');
-    if (key === 't') out.timestamp = value;
-    if (key === 'v1') out.v1 = value;
+  for (const part of header.split(",")) {
+    const [key, value] = part.split("=");
+    if (key === "t") out.timestamp = value;
+    if (key === "v1") out.v1 = value;
   }
   return out;
 }
@@ -465,24 +671,28 @@ function timingSafeEqual(a: string, b: string): boolean {
   return mismatch === 0;
 }
 
-async function hmacSha256(secret: string, payload: string, encoding: 'hex' | 'base64'): Promise<string> {
+async function hmacSha256(
+  secret: string,
+  payload: string,
+  encoding: "hex" | "base64"
+): Promise<string> {
   const key = await crypto.subtle.importKey(
-    'raw',
+    "raw",
     new TextEncoder().encode(secret),
-    { name: 'HMAC', hash: 'SHA-256' },
+    { name: "HMAC", hash: "SHA-256" },
     false,
-    ['sign']
+    ["sign"]
   );
-  const digest = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(payload));
+  const digest = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(payload));
   const bytes = new Uint8Array(digest);
 
-  if (encoding === 'base64') {
-    let binary = '';
+  if (encoding === "base64") {
+    let binary = "";
     for (const b of bytes) binary += String.fromCharCode(b);
     return btoa(binary);
   }
 
-  return [...bytes].map((b) => b.toString(16).padStart(2, '0')).join('');
+  return [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
 // =============================================================================
@@ -493,44 +703,44 @@ async function hmacSha256(secret: string, payload: string, encoding: 'hex' | 'ba
  * Return webhook configuration for setting up external systems
  * This tells HubSpot, Stripe, etc. where to send webhooks
  */
-app.get('/config/:provider', async (c) => {
-  const provider = c.req.param('provider');
-  const tenantId = c.req.query('tenantId');
-  
+app.get("/config/:provider", async (c) => {
+  const provider = c.req.param("provider");
+  const tenantId = c.req.query("tenantId");
+
   if (!tenantId) {
-    return c.json({ error: 'Missing tenantId' }, 400);
+    return c.json({ error: "Missing tenantId" }, 400);
   }
-  
-  const baseUrl = 'https://gateway.integratewise.ai';
-  
+
+  const baseUrl = "https://gateway.integratewise.ai";
+
   const configs: Record<string, any> = {
     hubspot: {
       targetUrl: `${baseUrl}/webhooks/hubspot?tenantId=${tenantId}`,
       subscriptions: [
-        'contact.creation',
-        'contact.propertyChange',
-        'deal.creation',
-        'deal.propertyChange',
-        'company.creation',
-        'company.propertyChange',
+        "contact.creation",
+        "contact.propertyChange",
+        "deal.creation",
+        "deal.propertyChange",
+        "company.creation",
+        "company.propertyChange",
       ],
     },
     stripe: {
       endpoint: `${baseUrl}/webhooks/stripe`,
       events: [
-        'payment_intent.succeeded',
-        'payment_intent.payment_failed',
-        'invoice.paid',
-        'invoice.payment_failed',
-        'customer.subscription.updated',
+        "payment_intent.succeeded",
+        "payment_intent.payment_failed",
+        "invoice.paid",
+        "invoice.payment_failed",
+        "customer.subscription.updated",
       ],
     },
     github: {
       url: `${baseUrl}/webhooks/github?tenantId=${tenantId}`,
-      events: ['push', 'pull_request', 'issues', 'workflow_run'],
+      events: ["push", "pull_request", "issues", "workflow_run"],
     },
   };
-  
+
   return c.json({
     provider,
     tenantId,

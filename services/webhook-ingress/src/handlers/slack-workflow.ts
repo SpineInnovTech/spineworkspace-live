@@ -1,13 +1,13 @@
 /**
  * Slack Workflow Builder & Interactivity Handler
- * 
+ *
  * Handles:
  * - POST /webhooks/slack-workflow (Workflow Builder step execution)
  * - POST /webhooks/slack/interactivity (button clicks, emoji reactions)
  * - Tenant resolution from slack_workspace_id
  * - Integration with existing APIs (HITL, triage, etc.)
  */
-import { Context } from 'hono';
+import { Context } from "hono";
 
 export interface SlackWorkflowPayload {
   workflow_step: {
@@ -63,7 +63,7 @@ async function resolveTenantFromSlackWorkspace(
   env: any
 ): Promise<string | null> {
   if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) return null;
-  
+
   try {
     // TODO: Query tenant_spine_config or slack_tenant_mapping table
     // For now, return default tenant for demo
@@ -80,27 +80,30 @@ async function resolveTenantFromSlackWorkspace(
  */
 export async function handleSlackWorkflow(c: Context) {
   try {
-    const body = await c.req.json() as SlackWorkflowPayload;
+    const body = (await c.req.json()) as SlackWorkflowPayload;
     const slackWorkspaceId = body.team.id;
     const tenantId = await resolveTenantFromSlackWorkspace(slackWorkspaceId, c.env);
-    
+
     if (!tenantId) {
-      return c.json({ 
-        error: "Workspace not linked", 
-        message: "This Slack workspace is not connected to an IntegrateWise tenant" 
-      }, 400);
+      return c.json(
+        {
+          error: "Workspace not linked",
+          message: "This Slack workspace is not connected to an IntegrateWise tenant",
+        },
+        400
+      );
     }
 
     const inputs = body.event.workflow_step.inputs;
     const stepId = body.workflow_step.step_id;
-    
+
     // Route to appropriate action based on step configuration
     switch (stepId) {
       case "create_approval_request": {
         const title = inputs.title?.value || "Slack approval request";
         const description = inputs.description?.value || "";
         const urgency = inputs.urgency?.value || "medium";
-        
+
         // Create action in HITL queue (reuse existing API)
         const response = await fetch(`${getApiBaseUrl(c.env)}/api/v1/cognitive/hitl/queue`, {
           method: "POST",
@@ -121,54 +124,56 @@ export async function handleSlackWorkflow(c: Context) {
             },
           }),
         });
-        
+
         if (response.ok) {
           return c.json({
             outputs: {
               status: { value: "created" },
-              action_id: { value: `ACT-${Date.now()}` }
-            }
+              action_id: { value: `ACT-${Date.now()}` },
+            },
           });
         }
         break;
       }
-      
+
       case "trigger_sync": {
         const connector = inputs.connector?.value || "salesforce";
         const entityType = inputs.entity_type?.value || "account";
-        
+
         // Trigger connector sync (reuse existing API)
-        const response = await fetch(`${getApiBaseUrl(c.env)}/api/v1/connector/sync/${connector}/${entityType}`, {
-          method: "POST", 
-          headers: {
-            "Content-Type": "application/json",
-            "x-tenant-id": tenantId,
-          },
-          body: JSON.stringify({
-            phase: "needed",
-            limit: 100,
-            source: "slack_workflow"
-          }),
-        });
-        
+        const response = await fetch(
+          `${getApiBaseUrl(c.env)}/api/v1/connector/sync/${connector}/${entityType}`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "x-tenant-id": tenantId,
+            },
+            body: JSON.stringify({
+              phase: "needed",
+              limit: 100,
+              source: "slack_workflow",
+            }),
+          }
+        );
+
         if (response.ok) {
-          const result = await response.json();
+          const result = (await response.json()) as any;
           return c.json({
             outputs: {
               status: { value: "synced" },
-              records_processed: { value: String(result.synced || 0) }
-            }
+              records_processed: { value: String(result.synced || 0) },
+            },
           });
         }
         break;
       }
-      
+
       default:
         return c.json({ error: "Unknown workflow step", step_id: stepId }, 400);
     }
-    
+
     return c.json({ error: "Workflow execution failed" }, 500);
-    
   } catch (error: any) {
     console.error("[Slack] Workflow handler error:", error.message);
     return c.json({ error: "Internal server error" }, 500);
@@ -176,17 +181,17 @@ export async function handleSlackWorkflow(c: Context) {
 }
 
 /**
- * POST /webhooks/slack/interactivity  
+ * POST /webhooks/slack/interactivity
  * Handle interactive elements (button clicks, emoji reactions)
  */
 export async function handleSlackInteractivity(c: Context) {
   try {
     const formData = await c.req.formData();
     const payload = JSON.parse(formData.get("payload") as string) as SlackInteractivityPayload;
-    
+
     const slackWorkspaceId = payload.team.id;
     const tenantId = await resolveTenantFromSlackWorkspace(slackWorkspaceId, c.env);
-    
+
     if (!tenantId) {
       return c.json({ error: "Workspace not linked" }, 400);
     }
@@ -196,70 +201,77 @@ export async function handleSlackInteractivity(c: Context) {
         // Handle emoji reactions on triage items (✅ = approve, ❌ = discard)
         if (action.action_id.startsWith("triage_")) {
           const triageId = action.action_id.replace("triage_", "");
-          const decision = action.value === "approve" ? "approved" : 
-                         action.value === "discard" ? "discarded" : 
-                         action.value === "defer" ? "deferred" : null;
-          
+          const decision =
+            action.value === "approve"
+              ? "approved"
+              : action.value === "discard"
+                ? "discarded"
+                : action.value === "defer"
+                  ? "deferred"
+                  : null;
+
           if (decision && triageId) {
             // Update triage status (reuse existing API)
-            const response = await fetch(`${getApiBaseUrl(c.env)}/api/v1/knowledge/triage/${triageId}`, {
-              method: "PATCH",
-              headers: {
-                "Content-Type": "application/json", 
-                "x-tenant-id": tenantId,
-                "x-user-id": payload.user.id,
-              },
-              body: JSON.stringify({ 
-                action: decision,
-                source: "slack_interaction",
-                user_context: {
-                  slack_user_id: payload.user.id,
-                  slack_user_name: payload.user.name,
-                }
-              }),
-            });
-            
+            const response = await fetch(
+              `${getApiBaseUrl(c.env)}/api/v1/knowledge/triage/${triageId}`,
+              {
+                method: "PATCH",
+                headers: {
+                  "Content-Type": "application/json",
+                  "x-tenant-id": tenantId,
+                  "x-user-id": payload.user.id,
+                },
+                body: JSON.stringify({
+                  action: decision,
+                  source: "slack_interaction",
+                  user_context: {
+                    slack_user_id: payload.user.id,
+                    slack_user_name: payload.user.name,
+                  },
+                }),
+              }
+            );
+
             if (response.ok) {
               return c.json({
                 response_type: "ephemeral",
-                text: `Triage item ${decision}. Thank you!`
+                text: `Triage item ${decision}. Thank you!`,
               });
             }
           }
         }
-        
-        // Handle approval decisions (✅ = approve, ❌ = deny)  
+
+        // Handle approval decisions (✅ = approve, ❌ = deny)
         if (action.action_id.startsWith("approval_")) {
           const actionId = action.action_id.replace("approval_", "");
           const decision = action.value === "approve" ? "approve" : "deny";
-          
+
           // Submit approval decision (reuse existing API)
           const response = await fetch(`${getApiBaseUrl(c.env)}/api/v1/cognitive/hitl/queue`, {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
-              "x-tenant-id": tenantId, 
+              "x-tenant-id": tenantId,
               "x-user-id": payload.user.id,
             },
             body: JSON.stringify({
               action_id: actionId,
               decision,
-              reason: `${decision === "approve" ? "Approved" : "Denied"} via Slack by ${payload.user.name}`
+              reason: `${decision === "approve" ? "Approved" : "Denied"} via Slack by ${payload.user.name}`,
             }),
           });
-          
+
           if (response.ok) {
             return c.json({
-              response_type: "ephemeral", 
-              text: `Action ${decision}d. Decision recorded in audit trail.`
+              response_type: "ephemeral",
+              text: `Action ${decision}d. Decision recorded in audit trail.`,
             });
           }
         }
       }
     }
-    
+
     return c.json({ response_type: "ephemeral", text: "Action not recognized" });
-    
   } catch (error: any) {
     console.error("[Slack] Interactivity handler error:", error.message);
     return c.json({ error: "Internal server error" }, 500);
@@ -276,26 +288,26 @@ export async function verifySlackSignature(
   signingSecret: string
 ): Promise<boolean> {
   if (!signature || !timestamp || !signingSecret) return false;
-  
+
   const ts = parseInt(timestamp);
   const now = Math.floor(Date.now() / 1000);
-  
+
   // Prevent replay attacks (5 minute window)
   if (Math.abs(now - ts) > 300) return false;
-  
+
   const sigBaseString = `v0:${timestamp}:${rawBody}`;
   const encoder = new TextEncoder();
   const key = await crypto.subtle.importKey(
-    "raw", 
+    "raw",
     encoder.encode(signingSecret),
     { name: "HMAC", hash: "SHA-256" },
     false,
     ["sign"]
   );
-  
+
   const signature_buffer = await crypto.subtle.sign("HMAC", key, encoder.encode(sigBaseString));
-  const computed = `v0=${Array.from(new Uint8Array(signature_buffer), b => b.toString(16).padStart(2, '0')).join('')}`;
-  
+  const computed = `v0=${Array.from(new Uint8Array(signature_buffer), (b) => b.toString(16).padStart(2, "0")).join("")}`;
+
   return signature === computed;
 }
 

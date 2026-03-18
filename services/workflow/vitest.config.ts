@@ -1,15 +1,15 @@
-import { defineConfig } from 'vitest/config';
-import path from 'path';
+import { defineConfig } from "vitest/config";
+import path from "path";
 
 export default defineConfig({
   test: {
     globals: true,
-    environment: 'node',
-    include: ['src/**/*.test.ts'],
+    environment: "node",
+    include: ["src/**/*.test.ts"],
   },
   resolve: {
     alias: {
-      'cloudflare:workers': path.resolve(__dirname, '../../vitest-stubs/cloudflare-workers.ts'),
+      "cloudflare:workers": path.resolve(__dirname, "../../vitest-stubs/cloudflare-workers.ts"),
     },
   },
 });

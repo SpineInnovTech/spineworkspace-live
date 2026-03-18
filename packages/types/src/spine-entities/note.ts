@@ -1,6 +1,6 @@
 /**
  * Spine Canonical Entity: Note
- * 
+ *
  * Represents a note, document, or knowledge artifact that can be linked
  * to other entities and preserved across tools.
  */

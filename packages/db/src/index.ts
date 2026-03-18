@@ -1,9 +1,11 @@
 /**
  * IntegrateWise Database Package
- * 
+ *
  * Supabase-only implementation (Neon removed)
  * Provides database clients for Workers and server environments
  */
+
+import { createDbClient } from "./supabase";
 
 // Supabase client exports
 export {
@@ -14,11 +16,10 @@ export {
   createClient,
   SupabaseClient,
   type DatabaseConfig,
-} from './supabase'
+} from "./supabase";
 
 // Backward compatibility - redirects to Supabase
-export function createDb(connectionString?: string) {
-  console.warn('createDb() is deprecated, use createDbClient() from @integratewise/db')
-  const { createDbClient } = require('./supabase')
-  return createDbClient()
+export function createDb(_connectionString?: string) {
+  console.warn("createDb() is deprecated, use createDbClient() from @integratewise/db");
+  return createDbClient();
 }

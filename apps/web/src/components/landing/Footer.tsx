@@ -65,11 +65,7 @@ export function Footer({ onNavigate }: FooterProps) {
           {/* Link columns */}
           {Object.entries(footerLinks).map(([category, links]) => (
             <div key={category}>
-              <h4
-                className="text-foreground mb-4 font-semibold text-[13px]"
-              >
-                {category}
-              </h4>
+              <h4 className="text-foreground mb-4 font-semibold text-[13px]">{category}</h4>
               <ul className="space-y-2.5">
                 {links.map((link) => (
                   <li key={link.label}>

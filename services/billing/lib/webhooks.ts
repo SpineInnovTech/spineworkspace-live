@@ -1,9 +1,9 @@
 // Billing Webhook Handlers
 // Supports payment provider webhooks with signature verification
 
-import { createHmac, timingSafeEqual } from 'crypto';
-import { createClient } from '@/lib/supabase/server';
-import type { WebhookEvent } from './types';
+import { createHmac, timingSafeEqual } from "crypto";
+import { createClient } from "@/lib/supabase/server";
+import type { WebhookEvent } from "./types";
 
 interface WebhookConfig {
   secret: string;
@@ -28,19 +28,19 @@ export class WebhookVerifier {
         const now = Math.floor(Date.now() / 1000);
         const tolerance = 300; // 5 minutes
         if (Math.abs(now - timestamp) > tolerance) {
-          console.warn('Webhook timestamp outside tolerance window');
+          console.warn("Webhook timestamp outside tolerance window");
           return false;
         }
       }
 
       // Compute HMAC signature
-      const hmac = createHmac('sha256', secret);
+      const hmac = createHmac("sha256", secret);
       hmac.update(payload);
-      const expectedSignature = hmac.digest('hex');
+      const expectedSignature = hmac.digest("hex");
 
       // Timing-safe comparison
-      const expectedBuffer = Buffer.from(expectedSignature, 'hex');
-      const receivedBuffer = Buffer.from(signature, 'hex');
+      const expectedBuffer = Buffer.from(expectedSignature, "hex");
+      const receivedBuffer = Buffer.from(signature, "hex");
 
       if (expectedBuffer.length !== receivedBuffer.length) {
         return false;
@@ -48,7 +48,7 @@ export class WebhookVerifier {
 
       return timingSafeEqual(expectedBuffer, receivedBuffer);
     } catch (error) {
-      console.error('Error verifying webhook signature:', error);
+      console.error("Error verifying webhook signature:", error);
       return false;
     }
   }
@@ -63,7 +63,12 @@ export class WebhookVerifier {
   /**
    * Verify Stripe webhook signature
    */
-  static verifyStripe(payload: string, signature: string, secret: string, timestamp: number): boolean {
+  static verifyStripe(
+    payload: string,
+    signature: string,
+    secret: string,
+    timestamp: number
+  ): boolean {
     const signedPayload = `${timestamp}.${payload}`;
     return this.verifySignature(signedPayload, signature, secret, timestamp);
   }
@@ -81,18 +86,18 @@ export class WebhookProcessor {
     const paymentId = data.payment_id || data.id;
     const invoiceId = data.invoice_id;
     const amountCents = data.amount || data.amount_cents;
-    const currency = data.currency || 'INR';
+    const currency = data.currency || "INR";
 
     if (!paymentId || !invoiceId) {
-      throw new Error('Missing required payment data');
+      throw new Error("Missing required payment data");
     }
 
     // Check if payment already processed (idempotency)
     const { data: existingPayment } = await supabase
-      .from('payments')
-      .select('id')
-      .eq('provider', provider)
-      .eq('provider_payment_id', paymentId)
+      .from("payments")
+      .select("id")
+      .eq("provider", provider)
+      .eq("provider_payment_id", paymentId)
       .single();
 
     if (existingPayment) {
@@ -102,9 +107,9 @@ export class WebhookProcessor {
 
     // Get invoice
     const { data: invoice, error: invoiceError } = await supabase
-      .from('invoices')
-      .select('*')
-      .eq('id', invoiceId)
+      .from("invoices")
+      .select("*")
+      .eq("id", invoiceId)
       .single();
 
     if (invoiceError || !invoice) {
@@ -112,57 +117,55 @@ export class WebhookProcessor {
     }
 
     // Create payment record
-    const { error: paymentError } = await supabase
-      .from('payments')
-      .insert({
-        invoice_id: invoiceId,
-        provider,
-        provider_payment_id: paymentId,
-        amount_cents: amountCents,
-        currency,
-        status: 'succeeded',
-        metadata: data,
-      });
+    const { error: paymentError } = await supabase.from("payments").insert({
+      invoice_id: invoiceId,
+      provider,
+      provider_payment_id: paymentId,
+      amount_cents: amountCents,
+      currency,
+      status: "succeeded",
+      metadata: data,
+    });
 
     if (paymentError) {
-      console.error('Error creating payment:', paymentError);
-      throw new Error('Failed to create payment record');
+      console.error("Error creating payment:", paymentError);
+      throw new Error("Failed to create payment record");
     }
 
     // Update invoice status
     const { error: updateError } = await supabase
-      .from('invoices')
+      .from("invoices")
       .update({
-        status: 'paid',
+        status: "paid",
         paid_at: new Date().toISOString(),
       })
-      .eq('id', invoiceId);
+      .eq("id", invoiceId);
 
     if (updateError) {
-      console.error('Error updating invoice:', updateError);
-      throw new Error('Failed to update invoice');
+      console.error("Error updating invoice:", updateError);
+      throw new Error("Failed to update invoice");
     }
 
     // Update subscription status if needed
     if (invoice.subscription_id) {
       const { data: subscription } = await supabase
-        .from('org_subscriptions')
-        .select('*')
-        .eq('id', invoice.subscription_id)
+        .from("org_subscriptions")
+        .select("*")
+        .eq("id", invoice.subscription_id)
         .single();
 
-      if (subscription && subscription.status === 'past_due') {
+      if (subscription && subscription.status === "past_due") {
         await supabase
-          .from('org_subscriptions')
-          .update({ status: 'active' })
-          .eq('id', invoice.subscription_id);
+          .from("org_subscriptions")
+          .update({ status: "active" })
+          .eq("id", invoice.subscription_id);
       }
     }
 
     // Create audit log
-    await supabase.from('billing_audit_log').insert({
+    await supabase.from("billing_audit_log").insert({
       org_id: invoice.org_id,
-      event_type: 'payment_success',
+      event_type: "payment_success",
       metadata: { payment_id: paymentId, invoice_id: invoiceId, amount_cents: amountCents },
     });
 
@@ -179,65 +182,65 @@ export class WebhookProcessor {
     const paymentId = data.payment_id || data.id;
     const invoiceId = data.invoice_id;
     const amountCents = data.amount || data.amount_cents;
-    const currency = data.currency || 'INR';
+    const currency = data.currency || "INR";
     const failureReason = data.failure_reason || data.error_description;
 
     if (!paymentId || !invoiceId) {
-      throw new Error('Missing required payment data');
+      throw new Error("Missing required payment data");
     }
 
     // Check for existing payment
     const { data: existingPayment } = await supabase
-      .from('payments')
-      .select('id')
-      .eq('provider', provider)
-      .eq('provider_payment_id', paymentId)
+      .from("payments")
+      .select("id")
+      .eq("provider", provider)
+      .eq("provider_payment_id", paymentId)
       .single();
 
     if (existingPayment) {
       // Update existing payment to failed
       await supabase
-        .from('payments')
+        .from("payments")
         .update({
-          status: 'failed',
+          status: "failed",
           metadata: { ...data, failure_reason: failureReason },
         })
-        .eq('id', existingPayment.id);
+        .eq("id", existingPayment.id);
     } else {
       // Create failed payment record
-      await supabase.from('payments').insert({
+      await supabase.from("payments").insert({
         invoice_id: invoiceId,
         provider,
         provider_payment_id: paymentId,
         amount_cents: amountCents,
         currency,
-        status: 'failed',
+        status: "failed",
         metadata: { ...data, failure_reason: failureReason },
       });
     }
 
     // Get invoice and subscription
     const { data: invoice } = await supabase
-      .from('invoices')
-      .select('*')
-      .eq('id', invoiceId)
+      .from("invoices")
+      .select("*")
+      .eq("id", invoiceId)
       .single();
 
     if (invoice && invoice.subscription_id) {
       // Mark subscription as past_due after failed payment
       await supabase
-        .from('org_subscriptions')
-        .update({ status: 'past_due' })
-        .eq('id', invoice.subscription_id);
+        .from("org_subscriptions")
+        .update({ status: "past_due" })
+        .eq("id", invoice.subscription_id);
 
       // Create audit log
-      await supabase.from('billing_audit_log').insert({
+      await supabase.from("billing_audit_log").insert({
         org_id: invoice.org_id,
-        event_type: 'payment_failed',
-        metadata: { 
-          payment_id: paymentId, 
-          invoice_id: invoiceId, 
-          failure_reason: failureReason 
+        event_type: "payment_failed",
+        metadata: {
+          payment_id: paymentId,
+          invoice_id: invoiceId,
+          failure_reason: failureReason,
         },
       });
     }
@@ -257,40 +260,40 @@ export class WebhookProcessor {
     const newPeriodEnd = new Date(data.current_period_end * 1000);
 
     if (!subscriptionId) {
-      throw new Error('Missing subscription_id');
+      throw new Error("Missing subscription_id");
     }
 
     // Update subscription period
     const { data: subscription, error } = await supabase
-      .from('org_subscriptions')
+      .from("org_subscriptions")
       .update({
         current_period_start: newPeriodStart.toISOString(),
         current_period_end: newPeriodEnd.toISOString(),
         updated_at: new Date().toISOString(),
       })
-      .eq('id', subscriptionId)
+      .eq("id", subscriptionId)
       .select()
       .single();
 
     if (error) {
-      console.error('Error updating subscription:', error);
-      throw new Error('Failed to update subscription');
+      console.error("Error updating subscription:", error);
+      throw new Error("Failed to update subscription");
     }
 
     // Create renewal invoice
     const { data: plan } = await supabase
-      .from('plans')
-      .select('*')
-      .eq('id', subscription.plan_id)
+      .from("plans")
+      .select("*")
+      .eq("id", subscription.plan_id)
       .single();
 
     if (plan) {
-      await supabase.from('invoices').insert({
+      await supabase.from("invoices").insert({
         org_id: subscription.org_id,
         subscription_id: subscriptionId,
         amount_cents: plan.price_cents,
         currency: plan.currency,
-        status: 'open',
+        status: "open",
         due_at: newPeriodEnd.toISOString(),
         line_items: [
           {
@@ -317,26 +320,26 @@ export class WebhookProcessor {
     const subscriptionId = data.subscription_id;
 
     if (!subscriptionId) {
-      throw new Error('Missing subscription_id');
+      throw new Error("Missing subscription_id");
     }
 
     const { data: subscription } = await supabase
-      .from('org_subscriptions')
-      .select('*')
-      .eq('id', subscriptionId)
+      .from("org_subscriptions")
+      .select("*")
+      .eq("id", subscriptionId)
       .single();
 
     if (subscription) {
       // Update status from trial to active
       await supabase
-        .from('org_subscriptions')
-        .update({ status: 'active' })
-        .eq('id', subscriptionId);
+        .from("org_subscriptions")
+        .update({ status: "active" })
+        .eq("id", subscriptionId);
 
       // Create audit log
-      await supabase.from('billing_audit_log').insert({
+      await supabase.from("billing_audit_log").insert({
         org_id: subscription.org_id,
-        event_type: 'trial_ended',
+        event_type: "trial_ended",
         metadata: { subscription_id: subscriptionId },
       });
 
@@ -355,26 +358,26 @@ export function createWebhookHandler(provider: string, config: WebhookConfig) {
       const body = await request.text();
       const signature = request.headers.get(config.signatureHeader);
       const timestamp = config.timestampHeader
-        ? parseInt(request.headers.get(config.timestampHeader) || '0', 10)
+        ? parseInt(request.headers.get(config.timestampHeader) || "0", 10)
         : undefined;
 
       if (!signature) {
-        return new Response('Missing signature', { status: 401 });
+        return new Response("Missing signature", { status: 401 });
       }
 
       // Verify signature
       let isValid = false;
-      if (provider === 'razorpay') {
+      if (provider === "razorpay") {
         isValid = WebhookVerifier.verifyRazorpay(body, signature, config.secret);
-      } else if (provider === 'stripe' && timestamp) {
+      } else if (provider === "stripe" && timestamp) {
         isValid = WebhookVerifier.verifyStripe(body, signature, config.secret, timestamp);
       } else {
         isValid = WebhookVerifier.verifySignature(body, signature, config.secret, timestamp);
       }
 
       if (!isValid) {
-        console.error('Invalid webhook signature');
-        return new Response('Invalid signature', { status: 401 });
+        console.error("Invalid webhook signature");
+        return new Response("Invalid signature", { status: 401 });
       }
 
       // Parse event
@@ -385,23 +388,23 @@ export function createWebhookHandler(provider: string, config: WebhookConfig) {
       const eventType = event.type || event.data?.event;
 
       switch (eventType) {
-        case 'payment.success':
-        case 'payment.succeeded':
-        case 'charge.succeeded':
+        case "payment.success":
+        case "payment.succeeded":
+        case "charge.succeeded":
           await WebhookProcessor.processPaymentSuccess(event);
           break;
 
-        case 'payment.failed':
-        case 'charge.failed':
+        case "payment.failed":
+        case "charge.failed":
           await WebhookProcessor.processPaymentFailure(event);
           break;
 
-        case 'subscription.renewed':
-        case 'invoice.payment_succeeded':
+        case "subscription.renewed":
+        case "invoice.payment_succeeded":
           await WebhookProcessor.processSubscriptionRenewal(event);
           break;
 
-        case 'subscription.trial_will_end':
+        case "subscription.trial_will_end":
           await WebhookProcessor.processTrialEnding(event);
           break;
 
@@ -409,10 +412,10 @@ export function createWebhookHandler(provider: string, config: WebhookConfig) {
           console.log(`Unhandled webhook event type: ${eventType}`);
       }
 
-      return new Response('Webhook processed', { status: 200 });
+      return new Response("Webhook processed", { status: 200 });
     } catch (error) {
-      console.error('Webhook processing error:', error);
-      return new Response('Webhook processing failed', { status: 500 });
+      console.error("Webhook processing error:", error);
+      return new Response("Webhook processing failed", { status: 500 });
     }
   };
 }

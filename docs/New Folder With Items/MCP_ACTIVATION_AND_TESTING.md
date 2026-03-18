@@ -10,12 +10,12 @@
 
 The **Connector** worker (loader + mcp-connector + store) exposes MCP-style tool discovery and invocation. When requests go through the Gateway:
 
-| What | URL (production) | Auth |
-|------|------------------|------|
-| **Base** | `https://gateway.integratewise.ai/api/v1/connector` | JWT + `x-tenant-id` (app) or `Authorization: Bearer <MCP_KEY>` (session capture) |
-| **Tool discovery** | `GET /api/v1/connector/tools` | Required |
-| **Tool invocation** | `POST /api/v1/connector/invoke` | Required |
-| **MCP config** | `GET /api/v1/connector/config/mcp-server` | None (returns URL and protocol hint) |
+| What                | URL (production)                                    | Auth                                                                             |
+| ------------------- | --------------------------------------------------- | -------------------------------------------------------------------------------- |
+| **Base**            | `https://gateway.integratewise.ai/api/v1/connector` | JWT + `x-tenant-id` (app) or `Authorization: Bearer <MCP_KEY>` (session capture) |
+| **Tool discovery**  | `GET /api/v1/connector/tools`                       | Required                                                                         |
+| **Tool invocation** | `POST /api/v1/connector/invoke`                     | Required                                                                         |
+| **MCP config**      | `GET /api/v1/connector/config/mcp-server`           | None (returns URL and protocol hint)                                             |
 
 For **local/staging**, replace the host (e.g. `http://localhost:8787` if Gateway runs locally).
 
@@ -29,6 +29,7 @@ For **local/staging**, replace the host (e.g. `http://localhost:8787` if Gateway
 - **MCP API key (no real connector or login needed):** Use `Authorization: Bearer <MCP_CONNECTOR_API_KEY>` or header `X-MCP-Key: <key>`, **and** send `x-tenant-id: <tenant_id>` (required). The same key is used for `/tools`, `/invoke`, and session-capture endpoints. See **§2.1 How to get the API key** below.
 
 For the **Cursor MCP bridge** (stdio script that talks to cloud), set:
+
 - `INTEGRATEWISE_MCP_URL` — base URL (e.g. `https://gateway.integratewise.ai/api/v1/connector`)
 - `INTEGRATEWISE_MCP_TOKEN` — JWT or MCP key (Bearer)
 - `INTEGRATEWISE_TENANT_ID` — tenant for invoke (required by cloud)
@@ -62,6 +63,7 @@ If the Connector worker is deployed by someone else (e.g. DevOps), ask them for 
 **Request:** `GET {base}/tools` with `Authorization` and `x-tenant-id`.
 
 **Response:** JSON with `name`, `version`, `protocol`, and `tools` array. Each tool has:
+
 - `name` (e.g. `kb.write_session_summary`, `kb.write_article`, `kb.get_artifact`, `kb.list_recent`, `kb.search`, `kb.topic_upsert`, `kb.topic_list`)
 - `description`
 - `input_schema` (JSON Schema with `required`, `properties`)
@@ -162,9 +164,11 @@ Do these **before** enabling the Cloudflare MCP server in Cursor:
    - Have a Cloudflare account and know your **account ID** (Dashboard → Workers & Pages → right sidebar, or `npx wrangler whoami`).
 
 2. **Wrangler CLI (auth)**
+
    ```bash
    npx wrangler login
    ```
+
    Complete the browser login so Wrangler (and the MCP server) can access your account.
 
 3. **Optional but recommended: at least one application (Worker or Pages)**

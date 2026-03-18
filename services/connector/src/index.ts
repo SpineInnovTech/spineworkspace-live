@@ -9,9 +9,9 @@
  *
  * Cron trigger: every 5 minutes (connector polling via loader)
  */
-import loaderWorker from '../../loader/src/index';
-import mcpApp from '../../mcp-connector/src/index';
-import storeApp from '../../store/src/index';
+import loaderWorker from "../../loader/src/index";
+import mcpApp from "../../mcp-connector/src/index";
+import storeApp from "../../store/src/index";
 
 export interface Env {
   SUPABASE_URL: string;
@@ -22,93 +22,159 @@ export interface Env {
   EDGE_DB: D1Database;
   FILES: R2Bucket;
   KNOWLEDGE: Fetcher;
+  ENVIRONMENT?: string;
+  /** Optional: MCP API key for /tools and /invoke (Bearer or X-MCP-Key). */
+  MCP_CONNECTOR_API_KEY?: string;
+  /** Optional: Figma Personal Access Token for figma.* tools. */
+  FIGMA_ACCESS_TOKEN?: string;
 }
+
+const CONNECTOR_INFO = {
+  status: "ok",
+  service: "connector",
+  components: ["loader", "mcp-connector", "store"],
+  routes: [
+    "/health",
+    "/api/v1/connector/*",
+    "/tools",
+    "/invoke",
+    "/v1/mcp/*",
+    "/files/*",
+    "/upload/*",
+  ],
+};
 
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
+    const pathname = url.pathname;
 
-    // Health check for consolidated worker
-    if (url.pathname === '/health') {
-      return new Response(JSON.stringify({
-        status: 'ok',
-        service: 'connector',
-        components: ['loader', 'mcp-connector', 'store'],
-        ts: Date.now()
-      }), { headers: { 'Content-Type': 'application/json' } });
+    // Root and health: always return 200 so probes and direct hits never get 404
+    if (pathname === "/" || pathname === "/health") {
+      return new Response(
+        JSON.stringify({
+          ...CONNECTOR_INFO,
+          ts: Date.now(),
+        }),
+        { headers: { "Content-Type": "application/json" } }
+      );
+    }
+    if (pathname === "/api/v1/connector" && request.method === "GET") {
+      return new Response(JSON.stringify({ ...CONNECTOR_INFO, ts: Date.now() }), {
+        headers: { "Content-Type": "application/json" },
+      });
     }
 
     // MCP routes: /mcp/*, /tools/*, /sessions/*, /config/*, /invoke, /v1/mcp/*
     // When reached via Gateway, path is /api/v1/connector/... — strip prefix so MCP app sees /config/mcp-server, /mcp/*, etc.
-    const pathname = url.pathname;
-    const mcpPath = pathname.startsWith('/api/v1/connector/')
-      ? pathname.slice('/api/v1/connector'.length) || '/'
+    const mcpPath = pathname.startsWith("/api/v1/connector/")
+      ? pathname.slice("/api/v1/connector".length) || "/"
       : pathname;
     const isMcpRoute =
-      mcpPath === '/config/mcp-server' || mcpPath.startsWith('/config/') ||
-      mcpPath === '/mcp' || mcpPath.startsWith('/mcp/') ||
-      mcpPath === '/tools' || mcpPath.startsWith('/tools/') ||
-      mcpPath === '/sessions' || mcpPath.startsWith('/sessions/') ||
-      mcpPath === '/invoke' || mcpPath.startsWith('/invoke') ||
-      mcpPath.startsWith('/v1/mcp/');
+      mcpPath === "/config/mcp-server" ||
+      mcpPath.startsWith("/config/") ||
+      mcpPath === "/mcp" ||
+      mcpPath.startsWith("/mcp/") ||
+      mcpPath === "/tools" ||
+      mcpPath.startsWith("/tools/") ||
+      mcpPath === "/sessions" ||
+      mcpPath.startsWith("/sessions/") ||
+      mcpPath === "/invoke" ||
+      mcpPath.startsWith("/invoke") ||
+      mcpPath.startsWith("/v1/mcp/");
     if (isMcpRoute) {
       const mcpUrl = new URL(mcpPath, request.url);
       const mcpRequest = new Request(mcpUrl.toString(), {
         method: request.method,
         headers: request.headers,
-        body: request.method !== 'GET' && request.body ? request.body : undefined,
+        body: request.method !== "GET" && request.body ? request.body : undefined,
       });
-      return mcpApp.fetch(mcpRequest, env, ctx);
+      // MCP app expects DB (D1); connector exposes EDGE_DB. Pass FIGMA_ACCESS_TOKEN and MCP_CONNECTOR_API_KEY through.
+      const mcpEnv = {
+        ...env,
+        DB: env.EDGE_DB,
+        ENVIRONMENT: env.ENVIRONMENT ?? "production",
+        MCP_CONNECTOR_API_KEY: env.MCP_CONNECTOR_API_KEY,
+        FIGMA_ACCESS_TOKEN: env.FIGMA_ACCESS_TOKEN,
+      };
+      return mcpApp.fetch(mcpRequest, mcpEnv as Parameters<typeof mcpApp.fetch>[1], ctx);
     }
 
     // Store routes: /files/*, /upload/*
-    if (url.pathname === '/files' || url.pathname.startsWith('/files/') ||
-        url.pathname === '/upload' || url.pathname.startsWith('/upload/')) {
+    if (
+      url.pathname === "/files" ||
+      url.pathname.startsWith("/files/") ||
+      url.pathname === "/upload" ||
+      url.pathname.startsWith("/upload/")
+    ) {
       return storeApp.fetch(request, env, ctx);
     }
 
     // Execute route: called by Act service to write back to external tools
-    if ((pathname === '/api/v1/connector/execute' || mcpPath === '/execute') && request.method === 'POST') {
+    if (
+      (pathname === "/api/v1/connector/execute" || mcpPath === "/execute") &&
+      request.method === "POST"
+    ) {
       try {
-        const body = await request.json() as {
+        const body = (await request.json()) as {
           tool: string;
           operation: string;
           parameters: Record<string, any>;
           tenant_id: string;
         };
-        const tenantId = request.headers.get('x-tenant-id') || body.tenant_id;
+        const tenantId = request.headers.get("x-tenant-id") || body.tenant_id;
 
         // Dynamically import the connector adapter and call the operation
         // For now, route through the loader's sync handler which has adapter access
-        const execUrl = new URL(`/api/v1/connector/sync/${body.tool}/${body.operation}`, request.url);
+        const execUrl = new URL(
+          `/api/v1/connector/sync/${body.tool}/${body.operation}`,
+          request.url
+        );
         const execReq = new Request(execUrl.toString(), {
-          method: 'POST',
+          method: "POST",
           headers: request.headers,
           body: JSON.stringify({ ...body.parameters, tenant_id: tenantId }),
         });
 
         const result = await loaderWorker.fetch(execReq, env);
-        const resultData = await result.json().catch(() => ({ status: 'executed' }));
+        const resultData = await result.json().catch(() => ({ status: "executed" }));
 
         // Re-ingest the result into the pipeline so Spine is updated
         if (env.PIPELINE_QUEUE) {
+          const traceId = request.headers.get("x-correlation-id") || crypto.randomUUID();
           await env.PIPELINE_QUEUE.send({
+            stage: "analyze",
             tenant_id: tenantId,
             source: body.tool,
-            entity_type: body.operation,
-            stage: 'analyze',
-            data: { ...body.parameters, _execution_result: resultData },
-            metadata: { correlation_id: request.headers.get('x-correlation-id') || crypto.randomUUID() },
+            source_type: "action",
+            payload: {
+              ...body.parameters,
+              _operation: body.operation,
+              _execution_result: resultData,
+            },
+            metadata: {
+              trace_id: traceId,
+              attempt: 0,
+              received_at: new Date().toISOString(),
+            },
           });
         }
 
-        return new Response(JSON.stringify({ status: 'executed', tool: body.tool, operation: body.operation, result: resultData }), {
-          headers: { 'Content-Type': 'application/json' },
-        });
+        return new Response(
+          JSON.stringify({
+            status: "executed",
+            tool: body.tool,
+            operation: body.operation,
+            result: resultData,
+          }),
+          {
+            headers: { "Content-Type": "application/json" },
+          }
+        );
       } catch (err: any) {
-        return new Response(JSON.stringify({ error: 'Execution failed', message: err?.message }), {
+        return new Response(JSON.stringify({ error: "Execution failed", message: err?.message }), {
           status: 500,
-          headers: { 'Content-Type': 'application/json' },
+          headers: { "Content-Type": "application/json" },
         });
       }
     }
@@ -120,5 +186,5 @@ export default {
   async scheduled(event: ScheduledEvent, env: Env, ctx: ExecutionContext): Promise<void> {
     // Loader: cron-based connector polling (every 5 minutes)
     return loaderWorker.scheduled(event, env, ctx);
-  }
+  },
 };

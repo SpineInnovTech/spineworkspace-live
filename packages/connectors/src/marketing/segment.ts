@@ -1,5 +1,10 @@
 import axios, { AxiosInstance } from "axios";
-import { BaseConnector, ConnectorConfig, ConnectorError, ConnectorMetadata } from "@integratewise/connector-contracts";
+import {
+  BaseConnector,
+  ConnectorConfig,
+  ConnectorError,
+  ConnectorMetadata,
+} from "@integratewise/connector-contracts";
 
 // ============================================================================
 // Segment Connector — Segment HTTP Tracking API v2 + Config API
@@ -82,7 +87,7 @@ export class SegmentConnector extends BaseConnector {
       baseURL: "https://api.segmentapis.com",
       timeout: 30000,
       headers: {
-        "Authorization": `Bearer ${config.apiToken || ""}`,
+        Authorization: `Bearer ${config.apiToken || ""}`,
         "Content-Type": "application/json",
       },
     });
@@ -91,9 +96,14 @@ export class SegmentConnector extends BaseConnector {
       client.interceptors.response.use(
         (response) => response,
         (error) => {
-          if (error.response?.status === 401) throw new ConnectorError("Invalid Segment credentials", error);
-          if (error.response?.status === 429) throw new ConnectorError("Segment API rate limit exceeded", error);
-          throw new ConnectorError(`Segment API error: ${error.response?.data?.error?.message || error.message}`, error);
+          if (error.response?.status === 401)
+            throw new ConnectorError("Invalid Segment credentials", error);
+          if (error.response?.status === 429)
+            throw new ConnectorError("Segment API rate limit exceeded", error);
+          throw new ConnectorError(
+            `Segment API error: ${error.response?.data?.error?.message || error.message}`,
+            error
+          );
         }
       );
     }
@@ -126,7 +136,11 @@ export class SegmentConnector extends BaseConnector {
   // ---------------------------------------------------------------------------
   // Tracking API — Core Methods
   // ---------------------------------------------------------------------------
-  async identify(userId: string, traits?: SegmentIdentifyTraits, context?: Record<string, any>): Promise<{ success: boolean }> {
+  async identify(
+    userId: string,
+    traits?: SegmentIdentifyTraits,
+    context?: Record<string, any>
+  ): Promise<{ success: boolean }> {
     try {
       const response = await this.trackingClient.post("/identify", {
         userId,
@@ -140,7 +154,12 @@ export class SegmentConnector extends BaseConnector {
     }
   }
 
-  async track(userId: string, event: string, properties?: SegmentTrackProperties, context?: Record<string, any>): Promise<{ success: boolean }> {
+  async track(
+    userId: string,
+    event: string,
+    properties?: SegmentTrackProperties,
+    context?: Record<string, any>
+  ): Promise<{ success: boolean }> {
     try {
       const response = await this.trackingClient.post("/track", {
         userId,
@@ -155,7 +174,12 @@ export class SegmentConnector extends BaseConnector {
     }
   }
 
-  async page(userId: string, name: string, properties?: SegmentPageProperties, context?: Record<string, any>): Promise<{ success: boolean }> {
+  async page(
+    userId: string,
+    name: string,
+    properties?: SegmentPageProperties,
+    context?: Record<string, any>
+  ): Promise<{ success: boolean }> {
     try {
       const response = await this.trackingClient.post("/page", {
         userId,
@@ -170,7 +194,11 @@ export class SegmentConnector extends BaseConnector {
     }
   }
 
-  async screen(userId: string, name: string, properties?: Record<string, any>): Promise<{ success: boolean }> {
+  async screen(
+    userId: string,
+    name: string,
+    properties?: Record<string, any>
+  ): Promise<{ success: boolean }> {
     try {
       const response = await this.trackingClient.post("/screen", {
         userId,
@@ -184,7 +212,11 @@ export class SegmentConnector extends BaseConnector {
     }
   }
 
-  async group(userId: string, groupId: string, traits?: Record<string, any>): Promise<{ success: boolean }> {
+  async group(
+    userId: string,
+    groupId: string,
+    traits?: Record<string, any>
+  ): Promise<{ success: boolean }> {
     try {
       const response = await this.trackingClient.post("/group", {
         userId,
@@ -211,15 +243,17 @@ export class SegmentConnector extends BaseConnector {
     }
   }
 
-  async batch(messages: Array<{
-    type: "identify" | "track" | "page" | "screen" | "group" | "alias";
-    userId?: string;
-    anonymousId?: string;
-    event?: string;
-    traits?: Record<string, any>;
-    properties?: Record<string, any>;
-    context?: Record<string, any>;
-  }>): Promise<{ success: boolean }> {
+  async batch(
+    messages: Array<{
+      type: "identify" | "track" | "page" | "screen" | "group" | "alias";
+      userId?: string;
+      anonymousId?: string;
+      event?: string;
+      traits?: Record<string, any>;
+      properties?: Record<string, any>;
+      context?: Record<string, any>;
+    }>
+  ): Promise<{ success: boolean }> {
     try {
       const response = await this.trackingClient.post("/batch", {
         batch: messages.map((m) => ({
@@ -236,7 +270,10 @@ export class SegmentConnector extends BaseConnector {
   // ---------------------------------------------------------------------------
   // Config / Public API — Sources & Destinations
   // ---------------------------------------------------------------------------
-  async listSources(params?: { pageSize?: number; pageToken?: string }): Promise<{ data: { sources: SegmentSource[] }; pagination: { next?: string } }> {
+  async listSources(params?: {
+    pageSize?: number;
+    pageToken?: string;
+  }): Promise<{ data: { sources: SegmentSource[] }; pagination: { next?: string } }> {
     try {
       const response = await this.configClient.get("/sources", { params });
       return response.data;
@@ -263,7 +300,11 @@ export class SegmentConnector extends BaseConnector {
     }
   }
 
-  async updateDestination(destinationId: string, settings: Record<string, any>, enabled?: boolean): Promise<SegmentDestination> {
+  async updateDestination(
+    destinationId: string,
+    settings: Record<string, any>,
+    enabled?: boolean
+  ): Promise<SegmentDestination> {
     try {
       const body: any = {};
       if (settings) body.settings = settings;
@@ -278,9 +319,14 @@ export class SegmentConnector extends BaseConnector {
   // ---------------------------------------------------------------------------
   // Profiles API (Optional — Engage/Personas)
   // ---------------------------------------------------------------------------
-  async getProfile(userId: string, namespace = "user_id"): Promise<{ traits: Record<string, any>; events: any[] } | null> {
+  async getProfile(
+    userId: string,
+    namespace = "user_id"
+  ): Promise<{ traits: Record<string, any>; events: any[] } | null> {
     try {
-      const response = await this.configClient.get(`/spaces/${this.config.workspace}/collections/users/profiles/${namespace}:${userId}/traits`);
+      const response = await this.configClient.get(
+        `/spaces/${this.config.workspace}/collections/users/profiles/${namespace}:${userId}/traits`
+      );
       return response.data;
     } catch (error: any) {
       if (error.response?.status === 404) return null;

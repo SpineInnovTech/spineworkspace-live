@@ -7,18 +7,44 @@
 
 import React from "react";
 import {
-  CheckSquare, Circle, Clock, ArrowUpRight, ArrowDownRight, Minus,
-  Mail, Phone, Video, Zap, AlertTriangle, CheckCircle, XCircle,
-  TrendingUp, TrendingDown,
+  CheckSquare,
+  Circle,
+  Clock,
+  ArrowUpRight,
+  ArrowDownRight,
+  Minus,
+  Mail,
+  Phone,
+  Video,
+  Zap,
+  AlertTriangle,
+  CheckCircle,
+  XCircle,
+  TrendingUp,
+  TrendingDown,
 } from "lucide-react";
 import { getModuleData } from "./module-data";
 import { StrategicHubView } from "@/components/strategic-hub/strategic-hub-view";
 import { useModuleData } from "@/lib/use-module-data";
 import type {
-  TaskItem, ActivityItem, NoteItem, CalendarEvent, DealItem,
-  PipelineStage, QuotaItem, ForecastData, AccountHealthItem,
-  RenewalItem, TicketItem, CampaignItem, LeadItem,
-  IntegrationItem, KPIItem, TeamMember, ApprovalItem, RevenueData,
+  TaskItem,
+  ActivityItem,
+  NoteItem,
+  CalendarEvent,
+  DealItem,
+  PipelineStage,
+  QuotaItem,
+  ForecastData,
+  AccountHealthItem,
+  RenewalItem,
+  TicketItem,
+  CampaignItem,
+  LeadItem,
+  IntegrationItem,
+  KPIItem,
+  TeamMember,
+  ApprovalItem,
+  RevenueData,
 } from "./module-data";
 
 interface ModuleRendererProps {
@@ -39,11 +65,22 @@ function StatusDot({ color }: { color: string }) {
   return <div className={`w-2 h-2 rounded-full shrink-0 ${color}`} />;
 }
 
-function ProgressBar({ value, max, className = "" }: { value: number; max: number; className?: string }) {
+function ProgressBar({
+  value,
+  max,
+  className = "",
+}: {
+  value: number;
+  max: number;
+  className?: string;
+}) {
   const pct = Math.min((value / max) * 100, 100);
   return (
     <div className={`h-1.5 w-full bg-secondary rounded-full overflow-hidden ${className}`}>
-      <div className="h-full rounded-full bg-[#3F5185] transition-all" style={{ width: `${pct}%` }} />
+      <div
+        className="h-full rounded-full bg-[#3F5185] transition-all"
+        style={{ width: `${pct}%` }}
+      />
     </div>
   );
 }
@@ -53,9 +90,9 @@ function ProgressBar({ value, max, className = "" }: { value: number; max: numbe
 function TaskTrackerView({ data }: { data?: TaskItem[] | null }) {
   const tasks = (data ?? getModuleData("tasks")) as TaskItem[];
   const statusColors: Record<string, string> = {
-    "todo": "bg-slate-400",
+    todo: "bg-slate-400",
     "in-progress": "bg-[#3F5185]",
-    "done": "bg-emerald-500",
+    done: "bg-emerald-500",
   };
   const priorityColors: Record<string, string> = {
     high: "text-red-400",
@@ -65,8 +102,11 @@ function TaskTrackerView({ data }: { data?: TaskItem[] | null }) {
 
   return (
     <div className="space-y-1.5">
-      {tasks.slice(0, 5).map(t => (
-        <div key={t.id} className="flex items-center gap-2 py-1.5 px-1 rounded hover:bg-secondary/50 transition-colors">
+      {tasks.slice(0, 5).map((t) => (
+        <div
+          key={t.id}
+          className="flex items-center gap-2 py-1.5 px-1 rounded hover:bg-secondary/50 transition-colors"
+        >
           <StatusDot color={statusColors[t.status]} />
           <span className="flex-1 text-xs sm:text-[11px] truncate">{t.title}</span>
           <span className={`text-[10px] ${priorityColors[t.priority]}`}>
@@ -76,7 +116,7 @@ function TaskTrackerView({ data }: { data?: TaskItem[] | null }) {
         </div>
       ))}
       <div className="text-[10px] text-muted-foreground pt-1">
-        {tasks.filter(t => t.status === "done").length}/{tasks.length} completed
+        {tasks.filter((t) => t.status === "done").length}/{tasks.length} completed
       </div>
     </div>
   );
@@ -97,7 +137,7 @@ function ActivityFeedView({ data }: { data?: ActivityItem[] | null }) {
 
   return (
     <div className="space-y-2">
-      {items.map(item => (
+      {items.map((item) => (
         <div key={item.id} className="flex items-start gap-2 py-1">
           <div className="w-6 h-6 rounded-full bg-secondary flex items-center justify-center text-muted-foreground shrink-0 mt-0.5">
             {typeIcons[item.type] || <Circle className="w-3 h-3" />}
@@ -124,8 +164,11 @@ function QuickNotesView({ data }: { data?: NoteItem[] | null }) {
   const notes = (data ?? getModuleData("notes")) as NoteItem[];
   return (
     <div className="space-y-3">
-      {notes.map(n => (
-        <div key={n.id} className="p-2.5 bg-secondary/50 rounded-lg hover:bg-secondary/80 transition-colors cursor-pointer">
+      {notes.map((n) => (
+        <div
+          key={n.id}
+          className="p-2.5 bg-secondary/50 rounded-lg hover:bg-secondary/80 transition-colors cursor-pointer"
+        >
           <div className="flex justify-between items-start mb-1">
             <h4 className="text-xs font-medium">{n.title}</h4>
             <span className="text-[10px] text-muted-foreground shrink-0 ml-2">{n.updatedAt}</span>
@@ -151,8 +194,11 @@ function CalendarGlanceView({ data }: { data?: CalendarEvent[] | null }) {
   return (
     <div className="space-y-1.5">
       <div className="text-[10px] text-muted-foreground mb-2">Today — {events.length} events</div>
-      {events.map(ev => (
-        <div key={ev.id} className={`flex items-center gap-2 py-1.5 px-2 rounded bg-secondary/30 border-l-2 ${typeColors[ev.type]}`}>
+      {events.map((ev) => (
+        <div
+          key={ev.id}
+          className={`flex items-center gap-2 py-1.5 px-2 rounded bg-secondary/30 border-l-2 ${typeColors[ev.type]}`}
+        >
           <div className="text-[11px] text-muted-foreground w-16 shrink-0">{ev.time}</div>
           <div className="flex-1 min-w-0">
             <div className="text-xs truncate">{ev.title}</div>
@@ -170,13 +216,15 @@ function RevenueOverviewView({ data: revenueData }: { data?: RevenueData[] | nul
   const data = (revenueData ?? getModuleData("revenue")) as RevenueData[];
   const latest = data[data.length - 1];
   const prev = data[data.length - 2];
-  const maxArr = Math.max(...data.map(d => d.arr));
+  const maxArr = Math.max(...data.map((d) => d.arr));
 
   return (
     <div>
       <div className="grid grid-cols-3 gap-4 mb-4">
         <div>
-          <div className="text-[10px] text-muted-foreground uppercase tracking-wider">Current ARR</div>
+          <div className="text-[10px] text-muted-foreground uppercase tracking-wider">
+            Current ARR
+          </div>
           <div className="text-lg text-[#5A6FA0]">{formatCurrency(latest.arr)}</div>
           <div className="text-[10px] text-emerald-400 flex items-center gap-0.5">
             <ArrowUpRight className="w-3 h-3" />
@@ -188,8 +236,14 @@ function RevenueOverviewView({ data: revenueData }: { data?: RevenueData[] | nul
           <div className="text-lg text-[#F54476]">{formatCurrency(latest.mrr)}</div>
         </div>
         <div>
-          <div className="text-[10px] text-muted-foreground uppercase tracking-wider">Net New Q1</div>
-          <div className="text-lg text-[#5A6FA0]">{formatCurrency(data.slice(-3).reduce((sum, d) => sum + d.newBiz + d.expansion + d.churn, 0))}</div>
+          <div className="text-[10px] text-muted-foreground uppercase tracking-wider">
+            Net New Q1
+          </div>
+          <div className="text-lg text-[#5A6FA0]">
+            {formatCurrency(
+              data.slice(-3).reduce((sum, d) => sum + d.newBiz + d.expansion + d.churn, 0)
+            )}
+          </div>
         </div>
       </div>
       {/* Mini bar chart */}
@@ -221,12 +275,17 @@ function RecentDealsView({ data }: { data?: DealItem[] | null }) {
 
   return (
     <div className="space-y-2">
-      {deals.map(d => (
-        <div key={d.id} className="flex items-center gap-3 py-1.5 px-1 rounded hover:bg-secondary/50 transition-colors">
+      {deals.map((d) => (
+        <div
+          key={d.id}
+          className="flex items-center gap-3 py-1.5 px-1 rounded hover:bg-secondary/50 transition-colors"
+        >
           <StatusDot color={stageColors[d.stage] || "bg-[#3F5185]"} />
           <div className="flex-1 min-w-0">
             <div className="text-xs truncate">{d.name}</div>
-            <div className="text-[10px] text-muted-foreground">{d.account} · {d.owner}</div>
+            <div className="text-[10px] text-muted-foreground">
+              {d.account} · {d.owner}
+            </div>
           </div>
           <div className="text-right shrink-0">
             <div className="text-xs">{formatCurrency(d.amount)}</div>
@@ -250,10 +309,12 @@ function PipelineSnapshotView({ data }: { data?: PipelineStage[] | null }) {
         <span>Total Pipeline</span>
         <span className="text-foreground">{formatCurrency(total)}</span>
       </div>
-      {stages.map(s => (
+      {stages.map((s) => (
         <div key={s.stage}>
           <div className="flex justify-between text-[11px] mb-0.5">
-            <span>{s.stage} ({s.count})</span>
+            <span>
+              {s.stage} ({s.count})
+            </span>
             <span className="text-muted-foreground">{formatCurrency(s.value)}</span>
           </div>
           <ProgressBar value={s.value} max={total} />
@@ -270,16 +331,27 @@ function QuotaTrackerView({ data }: { data?: QuotaItem[] | null }) {
 
   return (
     <div className="space-y-3">
-      {quotas.map(q => (
+      {quotas.map((q) => (
         <div key={q.rep}>
           <div className="flex justify-between text-xs mb-1">
             <span>{q.rep}</span>
-            <span className={q.attainment >= 40 ? "text-emerald-400" : q.attainment > 0 ? "text-amber-400" : "text-muted-foreground"}>
+            <span
+              className={
+                q.attainment >= 40
+                  ? "text-emerald-400"
+                  : q.attainment > 0
+                    ? "text-amber-400"
+                    : "text-muted-foreground"
+              }
+            >
               {q.attainment}%
             </span>
           </div>
           <div className="h-1.5 w-full bg-secondary rounded-full overflow-hidden">
-            <div className="h-full rounded-full bg-[#3F5185] transition-all" style={{ width: `${Math.min(q.attainment, 100)}%` }} />
+            <div
+              className="h-full rounded-full bg-[#3F5185] transition-all"
+              style={{ width: `${Math.min(q.attainment, 100)}%` }}
+            />
           </div>
           <div className="flex justify-between text-[10px] text-muted-foreground mt-0.5">
             <span>Closed: {formatCurrency(q.closed)}</span>
@@ -300,7 +372,9 @@ function ForecastSummaryView({ data }: { data?: ForecastData | null }) {
     <div className="space-y-3">
       <div className="flex items-center justify-between">
         <span className="text-xs text-muted-foreground">{f.period}</span>
-        <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#3F5185]/15 text-[#5A6FA0]">{f.confidence}% confidence</span>
+        <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#3F5185]/15 text-[#5A6FA0]">
+          {f.confidence}% confidence
+        </span>
       </div>
       <div className="grid grid-cols-2 gap-3">
         <div>
@@ -349,18 +423,21 @@ function AccountHealthView({ data }: { data?: AccountHealthItem[] | null }) {
 
   return (
     <div className="space-y-2">
-      {accounts.map(a => (
-        <div key={a.id} className="flex items-center gap-3 py-1.5 px-1 rounded hover:bg-secondary/50 transition-colors">
+      {accounts.map((a) => (
+        <div
+          key={a.id}
+          className="flex items-center gap-3 py-1.5 px-1 rounded hover:bg-secondary/50 transition-colors"
+        >
           <div className={`text-sm w-8 text-center ${riskColors[a.riskLevel]}`}>
             {a.healthScore}
           </div>
           <div className="flex-1 min-w-0">
             <div className="text-xs truncate">{a.name}</div>
-            <div className="text-[10px] text-muted-foreground">{formatCurrency(a.arr)} ARR · {a.csm}</div>
+            <div className="text-[10px] text-muted-foreground">
+              {formatCurrency(a.arr)} ARR · {a.csm}
+            </div>
           </div>
-          <div className="flex items-center gap-1 shrink-0">
-            {trendIcons[a.trend]}
-          </div>
+          <div className="flex items-center gap-1 shrink-0">{trendIcons[a.trend]}</div>
         </div>
       ))}
     </div>
@@ -379,12 +456,17 @@ function RenewalRadarView({ data }: { data?: RenewalItem[] | null }) {
 
   return (
     <div className="space-y-2">
-      {renewals.map(r => (
-        <div key={r.id} className="flex items-center gap-3 py-1.5 px-1 rounded hover:bg-secondary/50 transition-colors">
+      {renewals.map((r) => (
+        <div
+          key={r.id}
+          className="flex items-center gap-3 py-1.5 px-1 rounded hover:bg-secondary/50 transition-colors"
+        >
           <StatusDot color={riskColors[r.risk]} />
           <div className="flex-1 min-w-0">
             <div className="text-xs truncate">{r.account}</div>
-            <div className="text-[10px] text-muted-foreground">{formatCurrency(r.arr)} · {r.daysUntilRenewal}d</div>
+            <div className="text-[10px] text-muted-foreground">
+              {formatCurrency(r.arr)} · {r.daysUntilRenewal}d
+            </div>
           </div>
           <div className="text-[10px] text-muted-foreground shrink-0">{r.likelihood}%</div>
         </div>
@@ -406,9 +488,14 @@ function TicketQueueView({ data }: { data?: TicketItem[] | null }) {
 
   return (
     <div className="space-y-1.5">
-      {tickets.map(t => (
-        <div key={t.id} className="flex items-center gap-2 py-1.5 px-1 rounded hover:bg-secondary/50 transition-colors">
-          <span className={`text-[9px] px-1.5 py-0.5 rounded text-white ${priorityColors[t.priority]}`}>
+      {tickets.map((t) => (
+        <div
+          key={t.id}
+          className="flex items-center gap-2 py-1.5 px-1 rounded hover:bg-secondary/50 transition-colors"
+        >
+          <span
+            className={`text-[9px] px-1.5 py-0.5 rounded text-white ${priorityColors[t.priority]}`}
+          >
             {t.priority}
           </span>
           <div className="flex-1 min-w-0">
@@ -434,7 +521,7 @@ function CampaignPerformanceView({ data }: { data?: CampaignItem[] | null }) {
 
   return (
     <div className="space-y-3">
-      {campaigns.map(c => (
+      {campaigns.map((c) => (
         <div key={c.id} className="p-2 bg-secondary/30 rounded-lg">
           <div className="flex justify-between items-start mb-1.5">
             <div className="flex-1 min-w-0">
@@ -470,14 +557,19 @@ function LeadFunnelView({ data }: { data?: LeadItem[] | null }) {
 
   return (
     <div className="space-y-2">
-      {leads.map(l => (
-        <div key={l.id} className="flex items-center gap-3 py-1.5 px-1 rounded hover:bg-secondary/50 transition-colors">
+      {leads.map((l) => (
+        <div
+          key={l.id}
+          className="flex items-center gap-3 py-1.5 px-1 rounded hover:bg-secondary/50 transition-colors"
+        >
           <div className="w-7 h-7 rounded-full bg-secondary flex items-center justify-center text-[10px]">
             {l.score}
           </div>
           <div className="flex-1 min-w-0">
             <div className="text-xs truncate">{l.name}</div>
-            <div className="text-[10px] text-muted-foreground">{l.company} · {l.source}</div>
+            <div className="text-[10px] text-muted-foreground">
+              {l.company} · {l.source}
+            </div>
           </div>
           <span className="text-[10px] px-1.5 py-0.5 rounded bg-secondary text-muted-foreground">
             {statusLabels[l.status]}
@@ -501,8 +593,11 @@ function IntegrationStatusView({ data }: { data?: IntegrationItem[] | null }) {
 
   return (
     <div className="space-y-1.5">
-      {integrations.map(i => (
-        <div key={i.id} className="flex items-center gap-2 py-1.5 px-1 rounded hover:bg-secondary/50 transition-colors">
+      {integrations.map((i) => (
+        <div
+          key={i.id}
+          className="flex items-center gap-2 py-1.5 px-1 rounded hover:bg-secondary/50 transition-colors"
+        >
           {statusIcons[i.status]}
           <div className="flex-1 min-w-0">
             <div className="text-xs">{i.name}</div>
@@ -522,13 +617,13 @@ function KPIScorecardView({ data }: { data?: KPIItem[] | null }) {
   const statusColors: Record<string, string> = {
     "on-track": "text-emerald-400",
     "at-risk": "text-amber-400",
-    "behind": "text-red-400",
-    "improving": "text-[#5A6FA0]",
+    behind: "text-red-400",
+    improving: "text-[#5A6FA0]",
   };
 
   return (
     <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-      {kpis.map(k => (
+      {kpis.map((k) => (
         <div key={k.id} className="p-3 bg-secondary/30 rounded-lg">
           <div className="text-[10px] text-muted-foreground mb-1">{k.name}</div>
           <div className="flex items-baseline gap-1">
@@ -536,9 +631,16 @@ function KPIScorecardView({ data }: { data?: KPIItem[] | null }) {
             <span className="text-[10px] text-muted-foreground">{k.unit}</span>
           </div>
           <div className="flex items-center justify-between mt-1">
-            <span className="text-[10px] text-muted-foreground">Target: {k.target}{k.unit}</span>
+            <span className="text-[10px] text-muted-foreground">
+              Target: {k.target}
+              {k.unit}
+            </span>
             <span className={`text-[10px] flex items-center gap-0.5 ${statusColors[k.status]}`}>
-              {k.trend > 0 ? <ArrowUpRight className="w-2.5 h-2.5" /> : <ArrowDownRight className="w-2.5 h-2.5" />}
+              {k.trend > 0 ? (
+                <ArrowUpRight className="w-2.5 h-2.5" />
+              ) : (
+                <ArrowDownRight className="w-2.5 h-2.5" />
+              )}
               {Math.abs(k.trend)}
             </span>
           </div>
@@ -560,17 +662,27 @@ function TeamOverviewView({ data }: { data?: TeamMember[] | null }) {
 
   return (
     <div className="space-y-1.5">
-      {members.slice(0, 6).map(m => (
-        <div key={m.id} className="flex items-center gap-2 py-1 px-1 rounded hover:bg-secondary/50 transition-colors">
+      {members.slice(0, 6).map((m) => (
+        <div
+          key={m.id}
+          className="flex items-center gap-2 py-1 px-1 rounded hover:bg-secondary/50 transition-colors"
+        >
           <div className="relative">
             <div className="w-7 h-7 rounded-full bg-secondary flex items-center justify-center text-[10px]">
-              {m.name.split(" ").map(n => n[0]).join("")}
+              {m.name
+                .split(" ")
+                .map((n) => n[0])
+                .join("")}
             </div>
-            <div className={`absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border-2 border-card ${statusColors[m.status]}`} />
+            <div
+              className={`absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border-2 border-card ${statusColors[m.status]}`}
+            />
           </div>
           <div className="flex-1 min-w-0">
             <div className="text-xs truncate">{m.name}</div>
-            <div className="text-[10px] text-muted-foreground">{m.role} · {m.location}</div>
+            <div className="text-[10px] text-muted-foreground">
+              {m.role} · {m.location}
+            </div>
           </div>
         </div>
       ))}
@@ -595,11 +707,13 @@ function ApprovalQueueView({ data }: { data?: ApprovalItem[] | null }) {
 
   return (
     <div className="space-y-2">
-      {approvals.map(a => (
+      {approvals.map((a) => (
         <div key={a.id} className="p-2.5 bg-secondary/30 rounded-lg">
           <div className="flex justify-between items-start mb-1">
             <div className="text-xs truncate flex-1">{a.title}</div>
-            <span className={`text-[10px] px-1.5 py-0.5 rounded ${statusColors[a.status]} shrink-0 ml-2`}>
+            <span
+              className={`text-[10px] px-1.5 py-0.5 rounded ${statusColors[a.status]} shrink-0 ml-2`}
+            >
               {a.status}
             </span>
           </div>

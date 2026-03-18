@@ -1,6 +1,6 @@
 /**
  * Next.js Middleware Integration
- * 
+ *
  * Middleware functions for Next.js to resolve and inject tenant context
  */
 
@@ -27,7 +27,7 @@ export interface NextTenantOptions extends TenantResolutionOptions {
 
 /**
  * Create Next.js middleware that resolves tenant context
- * 
+ *
  * Usage:
  * ```ts
  * export async function middleware(request: NextRequest) {
@@ -35,7 +35,7 @@ export interface NextTenantOptions extends TenantResolutionOptions {
  *     defaultTenantId: 'ten_demo' as TenantId,
  *     requireTenant: false,
  *   });
- *   
+ *
  *   return tenantMiddleware(request);
  * }
  * ```
@@ -53,7 +53,7 @@ export function createTenantMiddleware(options: NextTenantOptions = {}) {
     // If tenant is required but not found, return error
     if (options.requireTenant && !result.context) {
       return NextResponse.json(
-        { 
+        {
           error: result.error || "Tenant not found",
           code: result.errorCode || "TENANT_NOT_FOUND",
         },
@@ -89,9 +89,7 @@ export function createTenantMiddleware(options: NextTenantOptions = {}) {
  * Extract tenant context from Next.js request headers
  * (for use in API routes or server components)
  */
-export function getTenantFromRequest(
-  request: NextRequest | Request
-): TenantContext | null {
+export function getTenantFromRequest(request: NextRequest | Request): TenantContext | null {
   const contextHeader = request.headers.get("x-tenant-context");
   if (contextHeader) {
     try {

@@ -1,5 +1,10 @@
 import axios, { AxiosInstance } from "axios";
-import { BaseConnector, ConnectorConfig, ConnectorError, ConnectorMetadata } from "@integratewise/connector-contracts";
+import {
+  BaseConnector,
+  ConnectorConfig,
+  ConnectorError,
+  ConnectorMetadata,
+} from "@integratewise/connector-contracts";
 
 // ============================================================================
 // Anthropic Connector — Anthropic Messages API (2023-06-01)
@@ -61,11 +66,24 @@ export interface AnthropicMessageResponse {
   model: string;
   stop_reason: "end_turn" | "max_tokens" | "stop_sequence" | "tool_use";
   stop_sequence: string | null;
-  usage: { input_tokens: number; output_tokens: number; cache_creation_input_tokens?: number; cache_read_input_tokens?: number };
+  usage: {
+    input_tokens: number;
+    output_tokens: number;
+    cache_creation_input_tokens?: number;
+    cache_read_input_tokens?: number;
+  };
 }
 
 export interface AnthropicStreamEvent {
-  type: "message_start" | "content_block_start" | "content_block_delta" | "content_block_stop" | "message_delta" | "message_stop" | "ping" | "error";
+  type:
+    | "message_start"
+    | "content_block_start"
+    | "content_block_delta"
+    | "content_block_stop"
+    | "message_delta"
+    | "message_stop"
+    | "ping"
+    | "error";
   message?: AnthropicMessageResponse;
   index?: number;
   content_block?: AnthropicContentBlock;
@@ -90,7 +108,13 @@ export interface AnthropicBatch {
   id: string;
   type: "message_batch";
   processing_status: "in_progress" | "canceling" | "ended";
-  request_counts: { processing: number; succeeded: number; errored: number; canceled: number; expired: number };
+  request_counts: {
+    processing: number;
+    succeeded: number;
+    errored: number;
+    canceled: number;
+    expired: number;
+  };
   ended_at: string | null;
   created_at: string;
   expires_at: string;
@@ -122,10 +146,12 @@ export class AnthropicConnector extends BaseConnector {
         const msg = error.response?.data?.error?.message || error.message;
         if (status === 401) throw new ConnectorError("Invalid Anthropic API key", error);
         if (status === 403) throw new ConnectorError(`Anthropic permission denied: ${msg}`, error);
-        if (status === 429) throw new ConnectorError(`Anthropic rate limit exceeded: ${msg}`, error);
+        if (status === 429)
+          throw new ConnectorError(`Anthropic rate limit exceeded: ${msg}`, error);
         if (status === 400) throw new ConnectorError(`Anthropic bad request: ${msg}`, error);
         if (status === 404) throw new ConnectorError(`Anthropic resource not found: ${msg}`, error);
-        if (status === 529) throw new ConnectorError("Anthropic API overloaded, retry later", error);
+        if (status === 529)
+          throw new ConnectorError("Anthropic API overloaded, retry later", error);
         throw new ConnectorError(`Anthropic API error: ${msg}`, error);
       }
     );
@@ -187,9 +213,15 @@ export class AnthropicConnector extends BaseConnector {
     }
   }
 
-  async *streamMessage(params: AnthropicCreateMessageParams): AsyncGenerator<AnthropicStreamEvent, void, undefined> {
+  async *streamMessage(
+    params: AnthropicCreateMessageParams
+  ): AsyncGenerator<AnthropicStreamEvent, void, undefined> {
     try {
-      const response = await this.client.post("/messages", { ...params, stream: true }, { responseType: "stream" });
+      const response = await this.client.post(
+        "/messages",
+        { ...params, stream: true },
+        { responseType: "stream" }
+      );
       const stream = response.data;
       let buffer = "";
 
@@ -223,13 +255,16 @@ export class AnthropicConnector extends BaseConnector {
   // ---------------------------------------------------------------------------
   // Convenience: simple text message
   // ---------------------------------------------------------------------------
-  async chat(userMessage: string, options?: {
-    model?: string;
-    system?: string;
-    maxTokens?: number;
-    temperature?: number;
-    tools?: AnthropicTool[];
-  }): Promise<{ text: string; usage: AnthropicMessageResponse["usage"]; stopReason: string }> {
+  async chat(
+    userMessage: string,
+    options?: {
+      model?: string;
+      system?: string;
+      maxTokens?: number;
+      temperature?: number;
+      tools?: AnthropicTool[];
+    }
+  ): Promise<{ text: string; usage: AnthropicMessageResponse["usage"]; stopReason: string }> {
     const response = await this.createMessage({
       model: options?.model || this.config.defaultModel || "claude-sonnet-4-20250514",
       max_tokens: options?.maxTokens || 4096,
@@ -247,12 +282,15 @@ export class AnthropicConnector extends BaseConnector {
     };
   }
 
-  async multiTurnChat(messages: Array<{ role: "user" | "assistant"; content: string }>, options?: {
-    model?: string;
-    system?: string;
-    maxTokens?: number;
-    temperature?: number;
-  }): Promise<AnthropicMessageResponse> {
+  async multiTurnChat(
+    messages: Array<{ role: "user" | "assistant"; content: string }>,
+    options?: {
+      model?: string;
+      system?: string;
+      maxTokens?: number;
+      temperature?: number;
+    }
+  ): Promise<AnthropicMessageResponse> {
     return this.createMessage({
       model: options?.model || this.config.defaultModel || "claude-sonnet-4-20250514",
       max_tokens: options?.maxTokens || 4096,
@@ -265,20 +303,27 @@ export class AnthropicConnector extends BaseConnector {
   // ---------------------------------------------------------------------------
   // Vision
   // ---------------------------------------------------------------------------
-  async analyzeImage(imageBase64: string, mediaType: string, prompt: string, options?: {
-    model?: string;
-    maxTokens?: number;
-  }): Promise<AnthropicMessageResponse> {
+  async analyzeImage(
+    imageBase64: string,
+    mediaType: string,
+    prompt: string,
+    options?: {
+      model?: string;
+      maxTokens?: number;
+    }
+  ): Promise<AnthropicMessageResponse> {
     return this.createMessage({
       model: options?.model || this.config.defaultModel || "claude-sonnet-4-20250514",
       max_tokens: options?.maxTokens || 4096,
-      messages: [{
-        role: "user",
-        content: [
-          { type: "image", source: { type: "base64", media_type: mediaType, data: imageBase64 } },
-          { type: "text", text: prompt },
-        ],
-      }],
+      messages: [
+        {
+          role: "user",
+          content: [
+            { type: "image", source: { type: "base64", media_type: mediaType, data: imageBase64 } },
+            { type: "text", text: prompt },
+          ],
+        },
+      ],
     });
   }
 
@@ -288,7 +333,12 @@ export class AnthropicConnector extends BaseConnector {
   async createMessageWithTools(
     messages: AnthropicMessage[],
     tools: AnthropicTool[],
-    options?: { model?: string; maxTokens?: number; system?: string; toolChoice?: AnthropicCreateMessageParams["tool_choice"] }
+    options?: {
+      model?: string;
+      maxTokens?: number;
+      system?: string;
+      toolChoice?: AnthropicCreateMessageParams["tool_choice"];
+    }
   ): Promise<AnthropicMessageResponse> {
     return this.createMessage({
       model: options?.model || this.config.defaultModel || "claude-sonnet-4-20250514",
@@ -300,7 +350,9 @@ export class AnthropicConnector extends BaseConnector {
     });
   }
 
-  extractToolCalls(response: AnthropicMessageResponse): Array<{ id: string; name: string; input: Record<string, any> }> {
+  extractToolCalls(
+    response: AnthropicMessageResponse
+  ): Array<{ id: string; name: string; input: Record<string, any> }> {
     return response.content
       .filter((b) => b.type === "tool_use")
       .map((b) => ({ id: b.id!, name: b.name!, input: b.input! }));
@@ -309,16 +361,25 @@ export class AnthropicConnector extends BaseConnector {
   buildToolResult(toolUseId: string, result: string, isError = false): AnthropicMessage {
     return {
       role: "user",
-      content: [{ type: "tool_result", tool_use_id: toolUseId, content: result, is_error: isError }],
+      content: [
+        { type: "tool_result", tool_use_id: toolUseId, content: result, is_error: isError },
+      ],
     };
   }
 
   // ---------------------------------------------------------------------------
   // Models
   // ---------------------------------------------------------------------------
-  async listModels(params?: { limit?: number; before_id?: string; after_id?: string }): Promise<{ data: AnthropicModel[]; has_more: boolean; first_id: string | null; last_id: string | null }> {
+  async listModels(params?: { limit?: number; before_id?: string; after_id?: string }): Promise<{
+    data: AnthropicModel[];
+    has_more: boolean;
+    first_id: string | null;
+    last_id: string | null;
+  }> {
     try {
-      const response = await this.client.get("/models", { params: { limit: params?.limit || 20, ...params } });
+      const response = await this.client.get("/models", {
+        params: { limit: params?.limit || 20, ...params },
+      });
       return response.data;
     } catch (error) {
       throw new ConnectorError("Failed to list Anthropic models", error);
@@ -355,7 +416,11 @@ export class AnthropicConnector extends BaseConnector {
     }
   }
 
-  async listBatches(params?: { limit?: number; before_id?: string; after_id?: string }): Promise<{ data: AnthropicBatch[]; has_more: boolean }> {
+  async listBatches(params?: {
+    limit?: number;
+    before_id?: string;
+    after_id?: string;
+  }): Promise<{ data: AnthropicBatch[]; has_more: boolean }> {
     try {
       const response = await this.client.get("/messages/batches", { params });
       return response.data;
@@ -388,7 +453,12 @@ export class AnthropicConnector extends BaseConnector {
   // ---------------------------------------------------------------------------
   // Token counting
   // ---------------------------------------------------------------------------
-  async countTokens(params: { model: string; messages: AnthropicMessage[]; system?: string; tools?: AnthropicTool[] }): Promise<{ input_tokens: number }> {
+  async countTokens(params: {
+    model: string;
+    messages: AnthropicMessage[];
+    system?: string;
+    tools?: AnthropicTool[];
+  }): Promise<{ input_tokens: number }> {
     try {
       const response = await this.client.post("/messages/count_tokens", params);
       return response.data;

@@ -1,13 +1,16 @@
 /**
- * IntegrateWise Custom Connector - MCP Tool Server
- * 
- * Implements MCP-style tool discovery and invocation interface for Knowledge Bank operations.
- * Provides 7 tools: write_session_summary, write_article, get_artifact, list_recent, search, topic_upsert, topic_list
+ * IntegrateWise MCP Tool Server — tool definitions and invoke handlers.
+ *
+ * Real intent: MCP is the protocol layer for external AI systems (Claude, ChatGPT, Perplexity, etc.)
+ * to talk to IntegrateWise. Primary tools are Knowledge Bank (kb.*): session summaries, articles,
+ * search, topics — Flow C ingest and compounding. Figma (figma.*) is an optional provider extension:
+ * when FIGMA_ACCESS_TOKEN is set, AIs can call the Figma API via this same endpoint. More
+ * provider namespaces (e.g. other design or productivity tools) can be added the same way.
  */
 
-import type { Context } from 'hono';
-import { z } from 'zod';
-import { getTraceId } from '../lib/logging';
+import type { Context } from "hono";
+import { z } from "zod";
+import { getTraceId } from "../lib/logging";
 
 type Log = {
   info: (message: string, data?: Record<string, unknown>) => void;
@@ -26,6 +29,7 @@ type Bindings = {
   MCP_CONNECTOR_API_KEY?: string; // When set, Bearer or X-MCP-Key can be used for /tools and /invoke (no JWT needed)
   DB?: D1Database;
   KNOWLEDGE?: Fetcher; // Service binding to integratewise-knowledge for file operations
+  FIGMA_ACCESS_TOKEN?: string; // Optional: Figma Personal Access Token for figma.* tools
 };
 
 // ============================================================================
@@ -34,154 +38,167 @@ type Bindings = {
 
 const TOOL_DEFINITIONS = [
   {
-    name: 'kb.write_session_summary',
-    description: 'Write a session-end summary artifact into the Knowledge Bank (GCS content + Firestore metadata) and return the artifact reference. Idempotent by session_id.',
-    permissions: ['Admin', 'Member'],
+    name: "kb.write_session_summary",
+    description:
+      "Write a session-end summary artifact into the Knowledge Bank (GCS content + Firestore metadata) and return the artifact reference. Idempotent by session_id.",
+    permissions: ["Admin", "Member"],
     input_schema: {
-      type: 'object',
+      type: "object",
       additionalProperties: false,
-      required: ['tenant_id', 'user_id', 'provider', 'session_id', 'started_at', 'ended_at', 'summary_md'],
+      required: [
+        "tenant_id",
+        "user_id",
+        "provider",
+        "session_id",
+        "started_at",
+        "ended_at",
+        "summary_md",
+      ],
       properties: {
-        tenant_id: { type: 'string', minLength: 1 },
-        user_id: { type: 'string', minLength: 1 },
+        tenant_id: { type: "string", minLength: 1 },
+        user_id: { type: "string", minLength: 1 },
         provider: {
-          type: 'string',
-          enum: ['chatgpt', 'claude', 'grok', 'gemini', 'other'],
+          type: "string",
+          enum: ["chatgpt", "claude", "grok", "gemini", "other"],
         },
-        session_id: { type: 'string', minLength: 1 },
-        started_at: { type: 'string', format: 'date-time' },
-        ended_at: { type: 'string', format: 'date-time' },
-        summary_md: { type: 'string', minLength: 1 },
+        session_id: { type: "string", minLength: 1 },
+        started_at: { type: "string", format: "date-time" },
+        ended_at: { type: "string", format: "date-time" },
+        summary_md: { type: "string", minLength: 1 },
         topics: {
-          type: 'array',
-          items: { type: 'string', minLength: 1 },
+          type: "array",
+          items: { type: "string", minLength: 1 },
           default: [],
         },
-        project: { type: 'string' },
+        project: { type: "string" },
       },
     },
     output_schema: {
-      type: 'object',
+      type: "object",
       additionalProperties: false,
-      required: ['artifact_id', 'gcs_uri', 'created_at'],
+      required: ["artifact_id", "gcs_uri", "created_at"],
       properties: {
-        artifact_id: { type: 'string' },
-        gcs_uri: { type: 'string' },
-        metadata_ref: { type: 'string', description: 'Firestore document path' },
-        created_at: { type: 'string', format: 'date-time' },
-        signed_url: { type: 'string', description: 'Optional signed URL for direct retrieval' },
+        artifact_id: { type: "string" },
+        gcs_uri: { type: "string" },
+        metadata_ref: { type: "string", description: "Firestore document path" },
+        created_at: { type: "string", format: "date-time" },
+        signed_url: { type: "string", description: "Optional signed URL for direct retrieval" },
       },
     },
   },
   {
-    name: 'kb.write_article',
-    description: 'Create or update a Knowledge Bank article (promoted artifact) and return references.',
-    permissions: ['Admin', 'Member'],
+    name: "kb.write_article",
+    description:
+      "Create or update a Knowledge Bank article (promoted artifact) and return references.",
+    permissions: ["Admin", "Member"],
     input_schema: {
-      type: 'object',
+      type: "object",
       additionalProperties: false,
-      required: ['tenant_id', 'title', 'content_md'],
+      required: ["tenant_id", "title", "content_md"],
       properties: {
-        tenant_id: { type: 'string', minLength: 1 },
-        article_id: { type: 'string', description: 'If omitted, server generates.' },
-        title: { type: 'string', minLength: 1, maxLength: 200 },
-        content_md: { type: 'string', minLength: 1 },
+        tenant_id: { type: "string", minLength: 1 },
+        article_id: { type: "string", description: "If omitted, server generates." },
+        title: { type: "string", minLength: 1, maxLength: 200 },
+        content_md: { type: "string", minLength: 1 },
         topics: {
-          type: 'array',
-          items: { type: 'string', minLength: 1 },
+          type: "array",
+          items: { type: "string", minLength: 1 },
           default: [],
         },
         visibility: {
-          type: 'string',
-          enum: ['private', 'team', 'org'],
-          default: 'team',
+          type: "string",
+          enum: ["private", "team", "org"],
+          default: "team",
         },
         tags: {
-          type: 'array',
-          items: { type: 'string', minLength: 1 },
+          type: "array",
+          items: { type: "string", minLength: 1 },
           default: [],
         },
       },
     },
     output_schema: {
-      type: 'object',
+      type: "object",
       additionalProperties: false,
-      required: ['article_id', 'artifact_id', 'gcs_uri', 'updated_at'],
+      required: ["article_id", "artifact_id", "gcs_uri", "updated_at"],
       properties: {
-        article_id: { type: 'string' },
-        artifact_id: { type: 'string' },
-        gcs_uri: { type: 'string' },
-        metadata_ref: { type: 'string' },
-        updated_at: { type: 'string', format: 'date-time' },
-        signed_url: { type: 'string' },
+        article_id: { type: "string" },
+        artifact_id: { type: "string" },
+        gcs_uri: { type: "string" },
+        metadata_ref: { type: "string" },
+        updated_at: { type: "string", format: "date-time" },
+        signed_url: { type: "string" },
       },
     },
   },
   {
-    name: 'kb.get_artifact',
-    description: 'Fetch artifact metadata and access pointers (GCS URI and optional signed URL).',
-    permissions: ['Admin', 'Member', 'Viewer'],
+    name: "kb.get_artifact",
+    description: "Fetch artifact metadata and access pointers (GCS URI and optional signed URL).",
+    permissions: ["Admin", "Member", "Viewer"],
     input_schema: {
-      type: 'object',
+      type: "object",
       additionalProperties: false,
-      required: ['tenant_id', 'artifact_id'],
+      required: ["tenant_id", "artifact_id"],
       properties: {
-        tenant_id: { type: 'string', minLength: 1 },
-        artifact_id: { type: 'string', minLength: 1 },
+        tenant_id: { type: "string", minLength: 1 },
+        artifact_id: { type: "string", minLength: 1 },
       },
     },
     output_schema: {
-      type: 'object',
+      type: "object",
       additionalProperties: false,
-      required: ['artifact_id', 'type', 'created_at', 'gcs_uri'],
+      required: ["artifact_id", "type", "created_at", "gcs_uri"],
       properties: {
-        artifact_id: { type: 'string' },
-        type: { type: 'string', enum: ['session_summary', 'kb_article', 'thread_rollup', 'project_rollup'] },
-        title: { type: 'string' },
-        topics: { type: 'array', items: { type: 'string' } },
-        created_at: { type: 'string', format: 'date-time' },
-        updated_at: { type: 'string', format: 'date-time' },
-        gcs_uri: { type: 'string' },
-        signed_url: { type: 'string' },
-        source: { type: 'string', description: 'ai_relay|manual|workflow' },
+        artifact_id: { type: "string" },
+        type: {
+          type: "string",
+          enum: ["session_summary", "kb_article", "thread_rollup", "project_rollup"],
+        },
+        title: { type: "string" },
+        topics: { type: "array", items: { type: "string" } },
+        created_at: { type: "string", format: "date-time" },
+        updated_at: { type: "string", format: "date-time" },
+        gcs_uri: { type: "string" },
+        signed_url: { type: "string" },
+        source: { type: "string", description: "ai_relay|manual|workflow" },
       },
     },
   },
   {
-    name: 'kb.list_recent',
-    description: 'List recent Knowledge Bank artifacts, optionally filtered by topic or type.',
-    permissions: ['Admin', 'Member', 'Viewer'],
+    name: "kb.list_recent",
+    description: "List recent Knowledge Bank artifacts, optionally filtered by topic or type.",
+    permissions: ["Admin", "Member", "Viewer"],
     input_schema: {
-      type: 'object',
+      type: "object",
       additionalProperties: false,
-      required: ['tenant_id'],
+      required: ["tenant_id"],
       properties: {
-        tenant_id: { type: 'string', minLength: 1 },
-        limit: { type: 'integer', minimum: 1, maximum: 100, default: 20 },
-        topic: { type: 'string' },
+        tenant_id: { type: "string", minLength: 1 },
+        limit: { type: "integer", minimum: 1, maximum: 100, default: 20 },
+        topic: { type: "string" },
         type: {
-          type: 'string',
-          enum: ['session_summary', 'kb_article', 'thread_rollup', 'project_rollup'],
+          type: "string",
+          enum: ["session_summary", "kb_article", "thread_rollup", "project_rollup"],
         },
       },
     },
     output_schema: {
-      type: 'object',
+      type: "object",
       additionalProperties: false,
-      required: ['items'],
+      required: ["items"],
       properties: {
         items: {
-          type: 'array',
+          type: "array",
           items: {
-            type: 'object',
+            type: "object",
             additionalProperties: false,
-            required: ['artifact_id', 'type', 'created_at'],
+            required: ["artifact_id", "type", "created_at"],
             properties: {
-              artifact_id: { type: 'string' },
-              type: { type: 'string' },
-              title: { type: 'string' },
-              topics: { type: 'array', items: { type: 'string' } },
-              created_at: { type: 'string', format: 'date-time' },
+              artifact_id: { type: "string" },
+              type: { type: "string" },
+              title: { type: "string" },
+              topics: { type: "array", items: { type: "string" } },
+              created_at: { type: "string", format: "date-time" },
             },
           },
         },
@@ -189,40 +206,41 @@ const TOOL_DEFINITIONS = [
     },
   },
   {
-    name: 'kb.search',
-    description: 'Search Knowledge Bank using Vertex AI Search with tenant/topic/date filters. Enforces tenant isolation server-side.',
-    permissions: ['Admin', 'Member', 'Viewer'],
+    name: "kb.search",
+    description:
+      "Search Knowledge Bank using Vertex AI Search with tenant/topic/date filters. Enforces tenant isolation server-side.",
+    permissions: ["Admin", "Member", "Viewer"],
     input_schema: {
-      type: 'object',
+      type: "object",
       additionalProperties: false,
-      required: ['tenant_id', 'q'],
+      required: ["tenant_id", "q"],
       properties: {
-        tenant_id: { type: 'string', minLength: 1 },
-        q: { type: 'string', minLength: 1 },
-        topic: { type: 'string' },
-        from: { type: 'string', format: 'date-time' },
-        to: { type: 'string', format: 'date-time' },
-        limit: { type: 'integer', minimum: 1, maximum: 50, default: 10 },
+        tenant_id: { type: "string", minLength: 1 },
+        q: { type: "string", minLength: 1 },
+        topic: { type: "string" },
+        from: { type: "string", format: "date-time" },
+        to: { type: "string", format: "date-time" },
+        limit: { type: "integer", minimum: 1, maximum: 50, default: 10 },
       },
     },
     output_schema: {
-      type: 'object',
+      type: "object",
       additionalProperties: false,
-      required: ['results'],
+      required: ["results"],
       properties: {
         results: {
-          type: 'array',
+          type: "array",
           items: {
-            type: 'object',
+            type: "object",
             additionalProperties: false,
-            required: ['artifact_id', 'title', 'snippet', 'created_at'],
+            required: ["artifact_id", "title", "snippet", "created_at"],
             properties: {
-              artifact_id: { type: 'string' },
-              title: { type: 'string' },
-              snippet: { type: 'string' },
-              topics: { type: 'array', items: { type: 'string' } },
-              created_at: { type: 'string', format: 'date-time' },
-              score: { type: 'number' },
+              artifact_id: { type: "string" },
+              title: { type: "string" },
+              snippet: { type: "string" },
+              topics: { type: "array", items: { type: "string" } },
+              created_at: { type: "string", format: "date-time" },
+              score: { type: "number" },
             },
           },
         },
@@ -230,68 +248,141 @@ const TOOL_DEFINITIONS = [
     },
   },
   {
-    name: 'kb.topic_upsert',
-    description: 'Create or update a topic sync policy. cadence supports weekly/biweekly; hourly_opt_in is a flag only.',
-    permissions: ['Admin'],
+    name: "kb.topic_upsert",
+    description:
+      "Create or update a topic sync policy. cadence supports weekly/biweekly; hourly_opt_in is a flag only.",
+    permissions: ["Admin"],
     input_schema: {
-      type: 'object',
+      type: "object",
       additionalProperties: false,
-      required: ['tenant_id', 'topic_name', 'cadence'],
+      required: ["tenant_id", "topic_name", "cadence"],
       properties: {
-        tenant_id: { type: 'string', minLength: 1 },
-        topic_name: { type: 'string', minLength: 1, maxLength: 120 },
-        cadence: { type: 'string', enum: ['weekly', 'biweekly'] },
-        hourly_opt_in: { type: 'boolean', default: false },
+        tenant_id: { type: "string", minLength: 1 },
+        topic_name: { type: "string", minLength: 1, maxLength: 120 },
+        cadence: { type: "string", enum: ["weekly", "biweekly"] },
+        hourly_opt_in: { type: "boolean", default: false },
       },
     },
     output_schema: {
-      type: 'object',
+      type: "object",
       additionalProperties: false,
-      required: ['topic_id', 'name', 'cadence', 'updated_at'],
+      required: ["topic_id", "name", "cadence", "updated_at"],
       properties: {
-        topic_id: { type: 'string' },
-        name: { type: 'string' },
-        cadence: { type: 'string' },
-        hourly_opt_in: { type: 'boolean' },
-        last_synced_at: { type: 'string', format: 'date-time' },
-        updated_at: { type: 'string', format: 'date-time' },
+        topic_id: { type: "string" },
+        name: { type: "string" },
+        cadence: { type: "string" },
+        hourly_opt_in: { type: "boolean" },
+        last_synced_at: { type: "string", format: "date-time" },
+        updated_at: { type: "string", format: "date-time" },
       },
     },
   },
   {
-    name: 'kb.topic_list',
-    description: 'List topics and sync policies for a tenant.',
-    permissions: ['Admin', 'Member', 'Viewer'],
+    name: "kb.topic_list",
+    description: "List topics and sync policies for a tenant.",
+    permissions: ["Admin", "Member", "Viewer"],
     input_schema: {
-      type: 'object',
+      type: "object",
       additionalProperties: false,
-      required: ['tenant_id'],
+      required: ["tenant_id"],
       properties: {
-        tenant_id: { type: 'string', minLength: 1 },
+        tenant_id: { type: "string", minLength: 1 },
       },
     },
     output_schema: {
-      type: 'object',
+      type: "object",
       additionalProperties: false,
-      required: ['items'],
+      required: ["items"],
       properties: {
         items: {
-          type: 'array',
+          type: "array",
           items: {
-            type: 'object',
+            type: "object",
             additionalProperties: false,
-            required: ['topic_id', 'name', 'cadence'],
+            required: ["topic_id", "name", "cadence"],
             properties: {
-              topic_id: { type: 'string' },
-              name: { type: 'string' },
-              cadence: { type: 'string' },
-              hourly_opt_in: { type: 'boolean' },
-              last_synced_at: { type: 'string', format: 'date-time' },
+              topic_id: { type: "string" },
+              name: { type: "string" },
+              cadence: { type: "string" },
+              hourly_opt_in: { type: "boolean" },
+              last_synced_at: { type: "string", format: "date-time" },
             },
           },
         },
       },
     },
+  },
+  // Figma API tools (require FIGMA_ACCESS_TOKEN)
+  {
+    name: "figma.get_file",
+    description: "Fetch a Figma file's document tree, pages, and components.",
+    permissions: ["Admin", "Member"],
+    input_schema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["file_key"],
+      properties: {
+        file_key: { type: "string", description: "Figma file key from the URL" },
+        depth: { type: "integer", default: 2, description: "Node tree depth" },
+      },
+    },
+    output_schema: { type: "object", additionalProperties: true },
+  },
+  {
+    name: "figma.get_components",
+    description: "List all published components in a Figma file.",
+    permissions: ["Admin", "Member", "Viewer"],
+    input_schema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["file_key"],
+      properties: { file_key: { type: "string" } },
+    },
+    output_schema: { type: "object", additionalProperties: true },
+  },
+  {
+    name: "figma.get_node",
+    description: "Get a specific node (frame, component, etc.) from a Figma file.",
+    permissions: ["Admin", "Member", "Viewer"],
+    input_schema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["file_key", "node_id"],
+      properties: {
+        file_key: { type: "string" },
+        node_id: { type: "string", description: "Node ID from Figma" },
+      },
+    },
+    output_schema: { type: "object", additionalProperties: true },
+  },
+  {
+    name: "figma.export_image",
+    description: "Export a Figma node as an image (PNG/SVG/PDF). Returns image URLs.",
+    permissions: ["Admin", "Member"],
+    input_schema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["file_key", "node_id"],
+      properties: {
+        file_key: { type: "string" },
+        node_id: { type: "string" },
+        format: { type: "string", enum: ["png", "svg", "pdf", "jpg"], default: "png" },
+        scale: { type: "number", default: 1 },
+      },
+    },
+    output_schema: { type: "object", additionalProperties: true },
+  },
+  {
+    name: "figma.get_comments",
+    description: "Fetch all comments on a Figma file.",
+    permissions: ["Admin", "Member", "Viewer"],
+    input_schema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["file_key"],
+      properties: { file_key: { type: "string" } },
+    },
+    output_schema: { type: "object", additionalProperties: true },
   },
 ] as const;
 
@@ -299,10 +390,15 @@ const TOOL_DEFINITIONS = [
 // ZOD SCHEMAS FOR VALIDATION
 // ============================================================================
 
-const ProviderSchema = z.enum(['chatgpt', 'claude', 'grok', 'gemini', 'other']);
-const CadenceSchema = z.enum(['weekly', 'biweekly']);
-const VisibilitySchema = z.enum(['private', 'team', 'org']);
-const ArtifactTypeSchema = z.enum(['session_summary', 'kb_article', 'thread_rollup', 'project_rollup']);
+const ProviderSchema = z.enum(["chatgpt", "claude", "grok", "gemini", "other"]);
+const CadenceSchema = z.enum(["weekly", "biweekly"]);
+const VisibilitySchema = z.enum(["private", "team", "org"]);
+const ArtifactTypeSchema = z.enum([
+  "session_summary",
+  "kb_article",
+  "thread_rollup",
+  "project_rollup",
+]);
 
 const WriteSessionSummaryInputSchema = z.object({
   tenant_id: z.string().min(1),
@@ -322,7 +418,7 @@ const WriteArticleInputSchema = z.object({
   title: z.string().min(1).max(200),
   content_md: z.string().min(1),
   topics: z.array(z.string().min(1)).default([]),
-  visibility: VisibilitySchema.default('team'),
+  visibility: VisibilitySchema.default("team"),
   tags: z.array(z.string().min(1)).default([]),
 });
 
@@ -358,6 +454,31 @@ const TopicListInputSchema = z.object({
   tenant_id: z.string().min(1),
 });
 
+const FigmaGetFileInputSchema = z.object({
+  file_key: z.string().min(1),
+  depth: z.number().int().min(0).max(4).default(2),
+});
+
+const FigmaGetComponentsInputSchema = z.object({
+  file_key: z.string().min(1),
+});
+
+const FigmaGetNodeInputSchema = z.object({
+  file_key: z.string().min(1),
+  node_id: z.string().min(1),
+});
+
+const FigmaExportImageInputSchema = z.object({
+  file_key: z.string().min(1),
+  node_id: z.string().min(1),
+  format: z.enum(["png", "svg", "pdf", "jpg"]).default("png"),
+  scale: z.number().min(0.01).max(4).default(1),
+});
+
+const FigmaGetCommentsInputSchema = z.object({
+  file_key: z.string().min(1),
+});
+
 // ============================================================================
 // REQUEST/RESPONSE ENVELOPES
 // ============================================================================
@@ -367,7 +488,7 @@ const InvokeRequestSchema = z.object({
   actor: z.object({
     tenant_id: z.string(),
     user_id: z.string(),
-    roles: z.array(z.enum(['Admin', 'Member', 'Viewer'])),
+    roles: z.array(z.enum(["Admin", "Member", "Viewer"])),
   }),
   tool: z.object({
     name: z.string(),
@@ -375,16 +496,14 @@ const InvokeRequestSchema = z.object({
   }),
 });
 
-type InvokeRequest = z.infer<typeof InvokeRequestSchema>;
-
 type ErrorCode =
-  | 'UNAUTHORIZED'
-  | 'FORBIDDEN'
-  | 'VALIDATION_ERROR'
-  | 'NOT_FOUND'
-  | 'CONFLICT'
-  | 'RATE_LIMITED'
-  | 'INTERNAL';
+  | "UNAUTHORIZED"
+  | "FORBIDDEN"
+  | "VALIDATION_ERROR"
+  | "NOT_FOUND"
+  | "CONFLICT"
+  | "RATE_LIMITED"
+  | "INTERNAL";
 
 // ============================================================================
 // AUTHENTICATION & AUTHORIZATION
@@ -401,18 +520,18 @@ async function verifyAuth(
   log: Log,
   env: { MCP_CONNECTOR_API_KEY?: string },
   tenantHeader: string | null,
-  userHeader: string | null,
+  userHeader: string | null
 ): Promise<{ tenant_id: string; user_id: string; roles: string[] } | null> {
   // Service-to-service requests (no auth header needed due to Cloudflare binding)
   if (isServiceBinding) {
     return {
-      tenant_id: 'service-account',
-      user_id: 'service-account',
-      roles: ['Admin'],
+      tenant_id: "service-account",
+      user_id: "service-account",
+      roles: ["Admin"],
     };
   }
 
-  const bearerToken = authHeader?.startsWith('Bearer ') ? authHeader.slice(7) : null;
+  const bearerToken = authHeader?.startsWith("Bearer ") ? authHeader.slice(7) : null;
   const token = bearerToken || mcpKeyHeader || null;
 
   if (!token) {
@@ -421,34 +540,34 @@ async function verifyAuth(
 
   // MCP API key: same secret as set in MCP_CONNECTOR_API_KEY; requires x-tenant-id
   if (env.MCP_CONNECTOR_API_KEY && token === env.MCP_CONNECTOR_API_KEY) {
-    const tenant_id = (tenantHeader || '').trim();
+    const tenant_id = (tenantHeader || "").trim();
     if (!tenant_id) {
-      log.warn('MCP key auth requires x-tenant-id header');
+      log.warn("MCP key auth requires x-tenant-id header");
       return null;
     }
     return {
       tenant_id,
-      user_id: (userHeader || '').trim() || 'mcp-key-user',
-      roles: ['Admin', 'Member'],
+      user_id: (userHeader || "").trim() || "mcp-key-user",
+      roles: ["Admin", "Member"],
     };
   }
 
   // JWT: decode payload (tenant_id, user_id, roles)
   try {
-    const parts = token.split('.');
+    const parts = token.split(".");
     if (parts.length !== 3) {
-      log.warn('Invalid JWT format');
+      log.warn("Invalid JWT format");
       return null;
     }
 
     const decoded = JSON.parse(atob(parts[1]));
     return {
-      tenant_id: decoded.tenant_id || 'default-tenant',
-      user_id: decoded.user_id || 'default-user',
-      roles: decoded.roles || ['Member'],
+      tenant_id: decoded.tenant_id || "default-tenant",
+      user_id: decoded.user_id || "default-user",
+      roles: decoded.roles || ["Member"],
     };
   } catch (error) {
-    log.warn('Token verification failed', {
+    log.warn("Token verification failed", {
       error: error instanceof Error ? error.message : String(error),
     });
     return null;
@@ -459,21 +578,18 @@ async function verifyAuth(
  * Check if user has required permission for tool
  */
 function checkPermission(toolName: string, userRoles: string[]): boolean {
-  const tool = TOOL_DEFINITIONS.find(t => t.name === toolName);
+  const tool = TOOL_DEFINITIONS.find((t) => t.name === toolName);
   if (!tool) {
     return false;
   }
 
-  return tool.permissions.some(perm => userRoles.includes(perm));
+  return tool.permissions.some((perm) => userRoles.includes(perm));
 }
 
 /**
  * Validate tenant isolation - ensure tenant_id in request matches authenticated tenant
  */
-function validateTenantIsolation(
-  requestTenantId: string,
-  authenticatedTenantId: string,
-): boolean {
+function validateTenantIsolation(requestTenantId: string, authenticatedTenantId: string): boolean {
   return requestTenantId === authenticatedTenantId;
 }
 
@@ -522,49 +638,52 @@ async function uploadFileToStore(
   tenantId: string,
   file: File | Blob,
   fileName: string,
-  contentType: string,
-  log: Log,
+  _contentType: string,
+  log: Log
 ): Promise<{ file_id: string; r2_url: string; size: number } | null> {
   if (!env.KNOWLEDGE) {
-    log.warn('KNOWLEDGE service binding not available, cannot upload file');
+    log.warn("KNOWLEDGE service binding not available, cannot upload file");
     return null;
   }
 
   try {
     const formData = new FormData();
-    formData.append('file', file, fileName);
-    formData.append('metadata', JSON.stringify({
-      source: 'mcp-connector',
-      tenant_id: tenantId,
-      uploaded_at: new Date().toISOString(),
-    }));
+    formData.append("file", file, fileName);
+    formData.append(
+      "metadata",
+      JSON.stringify({
+        source: "mcp-connector",
+        tenant_id: tenantId,
+        uploaded_at: new Date().toISOString(),
+      })
+    );
 
     const res = await env.KNOWLEDGE.fetch(
-      new Request('http://knowledge/v1/store/upload', {
-        method: 'POST',
+      new Request("http://knowledge/v1/store/upload", {
+        method: "POST",
         headers: {
-          'x-tenant-id': tenantId,
+          "x-tenant-id": tenantId,
         },
         body: formData,
-      }),
+      })
     );
 
     if (!res.ok) {
-      log.error('File upload to Store failed', {
+      log.error("File upload to Store failed", {
         status: res.status,
         statusText: res.statusText,
       });
       return null;
     }
 
-    const result = await res.json() as {
+    const result = (await res.json()) as {
       file_id: string;
       r2_url: string;
       size: number;
     };
     return result;
   } catch (error) {
-    log.error('File upload exception', {
+    log.error("File upload exception", {
       error: error instanceof Error ? error.message : String(error),
     });
     return null;
@@ -579,25 +698,25 @@ async function fetchFileFromStore(
   env: Bindings,
   tenantId: string,
   fileId: string,
-  log: Log,
+  log: Log
 ): Promise<Response | null> {
   if (!env.KNOWLEDGE) {
-    log.warn('KNOWLEDGE service binding not available, cannot fetch file');
+    log.warn("KNOWLEDGE service binding not available, cannot fetch file");
     return null;
   }
 
   try {
     const res = await env.KNOWLEDGE.fetch(
       new Request(`http://knowledge/v1/store/files/${fileId}`, {
-        method: 'GET',
+        method: "GET",
         headers: {
-          'x-tenant-id': tenantId,
+          "x-tenant-id": tenantId,
         },
-      }),
+      })
     );
 
     if (!res.ok) {
-      log.warn('File fetch from Store failed', {
+      log.warn("File fetch from Store failed", {
         status: res.status,
         fileId,
       });
@@ -606,7 +725,7 @@ async function fetchFileFromStore(
 
     return res;
   } catch (error) {
-    log.error('File fetch exception', {
+    log.error("File fetch exception", {
       error: error instanceof Error ? error.message : String(error),
       fileId,
     });
@@ -621,9 +740,9 @@ async function writeSessionSummary(
   input: z.infer<typeof WriteSessionSummaryInputSchema>,
   env: Bindings,
   log: Log,
-  idempotencyKey?: string,
+  _idempotencyKey?: string
 ): Promise<any> {
-  const bucket = env.KB_BUCKET || 'integratewise-kb-default';
+  const bucket = env.KB_BUCKET || "integratewise-kb-default";
   const artifactId = generateArtifactId();
   const gcsUri = getSessionSummaryGcsUri(input.tenant_id, input.session_id, bucket);
   const metadataPath = getSessionMetadataPath(input.tenant_id, input.session_id);
@@ -636,7 +755,7 @@ async function writeSessionSummary(
 
     if (existing) {
       const existingData = JSON.parse(existing);
-      log.info('Idempotent write_session_summary call', { session_id: input.session_id });
+      log.info("Idempotent write_session_summary call", { session_id: input.session_id });
       return {
         artifact_id: existingData.artifact_id,
         gcs_uri: existingData.gcs_uri,
@@ -647,14 +766,14 @@ async function writeSessionSummary(
     }
 
     // Upload session summary to Store service via R2
-    const summaryBlob = new Blob([input.summary_md], { type: 'text/markdown' });
+    const summaryBlob = new Blob([input.summary_md], { type: "text/markdown" });
     const fileUploadResult = await uploadFileToStore(
       env,
       input.tenant_id,
       summaryBlob,
       `${input.session_id}.md`,
-      'text/markdown',
-      log,
+      "text/markdown",
+      log
     );
 
     const result = {
@@ -669,23 +788,31 @@ async function writeSessionSummary(
     await env.MCP_IDEMPOTENCY.put(
       idempotencyKey,
       JSON.stringify(result),
-      { expirationTtl: 60 * 60 * 24 * 7 }, // 7 days
+      { expirationTtl: 60 * 60 * 24 * 7 } // 7 days
     );
 
     // Spine Integration: Log event to D1
     if (env.DB) {
       try {
-        await env.DB.prepare(`
+        await env.DB.prepare(
+          `
            INSERT INTO spine_events (id, tenant_id, event_type, source, payload, created_at)
            VALUES (?, ?, 'session.summary.created', 'mcp-connector', ?, ?)
-         `).bind(
-          artifactId,
-          input.tenant_id,
-          JSON.stringify({ session_id: input.session_id, summary: input.summary_md, gcs_uri: gcsUri }),
-          createdAt
-        ).run();
+         `
+        )
+          .bind(
+            artifactId,
+            input.tenant_id,
+            JSON.stringify({
+              session_id: input.session_id,
+              summary: input.summary_md,
+              gcs_uri: gcsUri,
+            }),
+            createdAt
+          )
+          .run();
       } catch (e: any) {
-        log.warn('Failed to write to Spine DB', { error: e.message });
+        log.warn("Failed to write to Spine DB", { error: e.message });
       }
     }
 
@@ -707,42 +834,47 @@ async function writeSessionSummary(
 async function writeArticle(
   input: z.infer<typeof WriteArticleInputSchema>,
   env: Bindings,
-  log: Log,
+  log: Log
 ): Promise<any> {
-  const bucket = env.KB_BUCKET || 'integratewise-kb-default';
-  const articleId = input.article_id || `article_${Date.now()}_${Math.random().toString(36).substring(2, 15)}`;
+  const bucket = env.KB_BUCKET || "integratewise-kb-default";
+  const articleId =
+    input.article_id || `article_${Date.now()}_${Math.random().toString(36).substring(2, 15)}`;
   const artifactId = generateArtifactId();
   const gcsUri = getArticleGcsUri(input.tenant_id, articleId, bucket);
   const metadataPath = getArticleMetadataPath(input.tenant_id, articleId);
   const updatedAt = new Date().toISOString();
 
-  log.info('Writing article', { article_id: articleId, tenant_id: input.tenant_id });
+  log.info("Writing article", { article_id: articleId, tenant_id: input.tenant_id });
 
   // Upload article content to Store service via R2
-  const contentBlob = new Blob([input.content_md], { type: 'text/markdown' });
+  const contentBlob = new Blob([input.content_md], { type: "text/markdown" });
   const fileUploadResult = await uploadFileToStore(
     env,
     input.tenant_id,
     contentBlob,
     `${articleId}.md`,
-    'text/markdown',
-    log,
+    "text/markdown",
+    log
   );
 
   // Spine Integration: Log event to D1
   if (env.DB) {
     try {
-      await env.DB.prepare(`
+      await env.DB.prepare(
+        `
           INSERT INTO spine_events (id, tenant_id, event_type, source, payload, created_at)
           VALUES (?, ?, 'kb.article.created', 'mcp-connector', ?, ?)
-        `).bind(
-        artifactId,
-        input.tenant_id,
-        JSON.stringify({ article_id: articleId, title: input.title, tags: input.tags }),
-        updatedAt
-      ).run();
+        `
+      )
+        .bind(
+          artifactId,
+          input.tenant_id,
+          JSON.stringify({ article_id: articleId, title: input.title, tags: input.tags }),
+          updatedAt
+        )
+        .run();
     } catch (e: any) {
-      log.warn('Failed to write to Spine DB', { error: e.message });
+      log.warn("Failed to write to Spine DB", { error: e.message });
     }
   }
 
@@ -762,28 +894,25 @@ async function writeArticle(
 async function getArtifact(
   input: z.infer<typeof GetArtifactInputSchema>,
   env: Bindings,
-  log: Log,
+  log: Log
 ): Promise<any> {
-  log.info('Getting artifact', { artifact_id: input.artifact_id, tenant_id: input.tenant_id });
+  log.info("Getting artifact", { artifact_id: input.artifact_id, tenant_id: input.tenant_id });
 
   // Fetch artifact metadata and file from Store service via R2
-  const fileResponse = await fetchFileFromStore(
-    env,
-    input.tenant_id,
-    input.artifact_id,
-    log,
-  );
+  const fileResponse = await fetchFileFromStore(env, input.tenant_id, input.artifact_id, log);
 
   const r2Uri = fileResponse
-    ? `r2://${env.KB_BUCKET || 'integratewise-kb-default'}/${input.tenant_id}/artifacts/${input.artifact_id}`
+    ? `r2://${env.KB_BUCKET || "integratewise-kb-default"}/${input.tenant_id}/artifacts/${input.artifact_id}`
     : undefined;
 
   // Placeholder response with Store service file reference
   return {
     artifact_id: input.artifact_id,
-    type: 'session_summary' as const,
+    type: "session_summary" as const,
     created_at: new Date().toISOString(),
-    gcs_uri: r2Uri || `gs://${env.KB_BUCKET || 'integratewise-kb-default'}/${input.tenant_id}/artifacts/${input.artifact_id}`,
+    gcs_uri:
+      r2Uri ||
+      `gs://${env.KB_BUCKET || "integratewise-kb-default"}/${input.tenant_id}/artifacts/${input.artifact_id}`,
     signed_url: r2Uri || undefined,
   };
 }
@@ -794,13 +923,13 @@ async function getArtifact(
 async function listRecent(
   input: z.infer<typeof ListRecentInputSchema>,
   env: Bindings,
-  log: Log,
+  log: Log
 ): Promise<any> {
-  log.info('Listing recent artifacts', { tenant_id: input.tenant_id, limit: input.limit });
+  log.info("Listing recent artifacts", { tenant_id: input.tenant_id, limit: input.limit });
 
   // Query D1 for recent artifacts with optional filtering
   if (!env.DB) {
-    log.warn('DB binding not available, returning empty list');
+    log.warn("DB binding not available, returning empty list");
     return { items: [] };
   }
 
@@ -827,7 +956,9 @@ async function listRecent(
     query += ` ORDER BY created_at DESC LIMIT ?`;
     params.push(input.limit);
 
-    const result = await env.DB.prepare(query).bind(...params).all();
+    const result = await env.DB.prepare(query)
+      .bind(...params)
+      .all();
 
     const items = (result.results || []).map((row: any) => ({
       artifact_id: row.id,
@@ -839,7 +970,7 @@ async function listRecent(
 
     return { items };
   } catch (error) {
-    log.error('Failed to list recent artifacts', {
+    log.error("Failed to list recent artifacts", {
       error: error instanceof Error ? error.message : String(error),
     });
     return { items: [] };
@@ -852,9 +983,9 @@ async function listRecent(
 async function search(
   input: z.infer<typeof SearchInputSchema>,
   env: Bindings,
-  log: Log,
+  log: Log
 ): Promise<any> {
-  log.info('Searching Knowledge Bank', {
+  log.info("Searching Knowledge Bank", {
     tenant_id: input.tenant_id,
     query: input.q,
     topic: input.topic,
@@ -862,7 +993,7 @@ async function search(
 
   // Search via D1 with full-text search or simple LIKE query
   if (!env.DB) {
-    log.warn('DB binding not available, returning empty results');
+    log.warn("DB binding not available, returning empty results");
     return { results: [] };
   }
 
@@ -894,7 +1025,9 @@ async function search(
     query += ` ORDER BY relevance_score DESC, created_at DESC LIMIT ?`;
     params.push(input.limit);
 
-    const result = await env.DB.prepare(query).bind(...params).all();
+    const result = await env.DB.prepare(query)
+      .bind(...params)
+      .all();
 
     const results = (result.results || []).map((row: any) => ({
       artifact_id: row.id,
@@ -907,7 +1040,7 @@ async function search(
 
     return { results };
   } catch (error) {
-    log.error('Search failed', {
+    log.error("Search failed", {
       error: error instanceof Error ? error.message : String(error),
     });
     return { results: [] };
@@ -920,20 +1053,21 @@ async function search(
 async function topicUpsert(
   input: z.infer<typeof TopicUpsertInputSchema>,
   env: Bindings,
-  log: Log,
+  log: Log
 ): Promise<any> {
-  const topicId = `topic_${input.tenant_id}_${input.topic_name.replace(/\s+/g, '_').toLowerCase()}`;
-  log.info('Upserting topic', { topic_id: topicId, tenant_id: input.tenant_id });
+  const topicId = `topic_${input.tenant_id}_${input.topic_name.replace(/\s+/g, "_").toLowerCase()}`;
+  log.info("Upserting topic", { topic_id: topicId, tenant_id: input.tenant_id });
 
   // Insert or update topic policy in D1
   if (!env.DB) {
-    log.error('DB binding not available, cannot upsert topic');
-    throw new Error('Database unavailable. Please try again later.');
+    log.error("DB binding not available, cannot upsert topic");
+    throw new Error("Database unavailable. Please try again later.");
   }
 
   try {
     const now = new Date().toISOString();
-    await env.DB.prepare(`
+    await env.DB.prepare(
+      `
       INSERT INTO kb_topic_policies (id, tenant_id, name, cadence, hourly_opt_in, updated_at)
       VALUES (?, ?, ?, ?, ?, ?)
       ON CONFLICT (id) DO UPDATE SET
@@ -941,7 +1075,17 @@ async function topicUpsert(
         cadence = excluded.cadence,
         hourly_opt_in = excluded.hourly_opt_in,
         updated_at = excluded.updated_at
-    `).bind(topicId, input.tenant_id, input.topic_name, input.cadence, input.hourly_opt_in ? 1 : 0, now).run();
+    `
+    )
+      .bind(
+        topicId,
+        input.tenant_id,
+        input.topic_name,
+        input.cadence,
+        input.hourly_opt_in ? 1 : 0,
+        now
+      )
+      .run();
 
     return {
       topic_id: topicId,
@@ -951,7 +1095,7 @@ async function topicUpsert(
       updated_at: now,
     };
   } catch (error) {
-    log.error('Failed to upsert topic', {
+    log.error("Failed to upsert topic", {
       error: error instanceof Error ? error.message : String(error),
     });
     throw error;
@@ -964,23 +1108,27 @@ async function topicUpsert(
 async function topicList(
   input: z.infer<typeof TopicListInputSchema>,
   env: Bindings,
-  log: Log,
+  log: Log
 ): Promise<any> {
-  log.info('Listing topics', { tenant_id: input.tenant_id });
+  log.info("Listing topics", { tenant_id: input.tenant_id });
 
   // Query D1 for topics for this tenant
   if (!env.DB) {
-    log.error('DB binding not available, cannot list topics');
-    throw new Error('Database unavailable. Please try again later.');
+    log.error("DB binding not available, cannot list topics");
+    throw new Error("Database unavailable. Please try again later.");
   }
 
   try {
-    const result = await env.DB.prepare(`
+    const result = await env.DB.prepare(
+      `
       SELECT id, name, cadence, hourly_opt_in, last_synced_at
       FROM kb_topic_policies
       WHERE tenant_id = ?
       ORDER BY updated_at DESC
-    `).bind(input.tenant_id).all();
+    `
+    )
+      .bind(input.tenant_id)
+      .all();
 
     const items = (result.results || []).map((row: any) => ({
       topic_id: row.id,
@@ -992,10 +1140,98 @@ async function topicList(
 
     return { items };
   } catch (error) {
-    log.error('Failed to list topics', {
+    log.error("Failed to list topics", {
       error: error instanceof Error ? error.message : String(error),
     });
     throw error;
+  }
+}
+
+// ============================================================================
+// FIGMA API (direct to api.figma.com)
+// ============================================================================
+
+const FIGMA_API_BASE = "https://api.figma.com/v1";
+
+async function handleFigmaInvoke(
+  toolName: string,
+  args: Record<string, unknown>,
+  figmaToken: string,
+  log: Log
+): Promise<unknown> {
+  const headers: Record<string, string> = {
+    "X-Figma-Token": figmaToken,
+  };
+
+  switch (toolName) {
+    case "figma.get_file": {
+      const { file_key, depth } = FigmaGetFileInputSchema.parse(args);
+      const res = await fetch(`${FIGMA_API_BASE}/files/${file_key}?depth=${depth ?? 2}`, {
+        headers,
+      });
+      if (!res.ok) {
+        const errText = await res.text();
+        log.warn("Figma API error", { tool: toolName, status: res.status, file_key });
+        throw new Error(`Figma API error ${res.status}: ${errText}`);
+      }
+      return (await res.json()) as unknown;
+    }
+    case "figma.get_components": {
+      const { file_key } = FigmaGetComponentsInputSchema.parse(args);
+      const res = await fetch(`${FIGMA_API_BASE}/files/${file_key}/components`, {
+        headers,
+      });
+      if (!res.ok) {
+        const errText = await res.text();
+        log.warn("Figma API error", { tool: toolName, status: res.status, file_key });
+        throw new Error(`Figma API error ${res.status}: ${errText}`);
+      }
+      return (await res.json()) as unknown;
+    }
+    case "figma.get_node": {
+      const { file_key, node_id } = FigmaGetNodeInputSchema.parse(args);
+      const res = await fetch(
+        `${FIGMA_API_BASE}/files/${file_key}/nodes?ids=${encodeURIComponent(node_id)}`,
+        { headers }
+      );
+      if (!res.ok) {
+        const errText = await res.text();
+        log.warn("Figma API error", { tool: toolName, status: res.status, file_key });
+        throw new Error(`Figma API error ${res.status}: ${errText}`);
+      }
+      return (await res.json()) as unknown;
+    }
+    case "figma.export_image": {
+      const { file_key, node_id, format, scale } = FigmaExportImageInputSchema.parse(args);
+      const params = new URLSearchParams({
+        ids: node_id,
+        format: format ?? "png",
+        scale: String(scale ?? 1),
+      });
+      const res = await fetch(`${FIGMA_API_BASE}/images/${file_key}?${params.toString()}`, {
+        headers,
+      });
+      if (!res.ok) {
+        const errText = await res.text();
+        log.warn("Figma API error", { tool: toolName, status: res.status, file_key });
+        throw new Error(`Figma API error ${res.status}: ${errText}`);
+      }
+      return (await res.json()) as unknown;
+    }
+    case "figma.get_comments": {
+      const { file_key } = FigmaGetCommentsInputSchema.parse(args);
+      const res = await fetch(`${FIGMA_API_BASE}/files/${file_key}/comments`, {
+        headers,
+      });
+      if (!res.ok) {
+        const errText = await res.text();
+        log.warn("Figma API error", { tool: toolName, status: res.status, file_key });
+        throw new Error(`Figma API error ${res.status}: ${errText}`);
+      }
+      return (await res.json()) as unknown;
+    }
+    default:
+      throw new Error(`Unknown Figma tool: ${toolName}`);
   }
 }
 
@@ -1008,9 +1244,9 @@ async function topicList(
  */
 export async function toolsHandler(c: Context) {
   return c.json({
-    name: 'integratewise-custom-connector',
-    version: '1.0.0',
-    protocol: 'mcp-like',
+    name: "integratewise-custom-connector",
+    version: "1.0.0",
+    protocol: "mcp-like",
     tools: TOOL_DEFINITIONS,
   });
 }
@@ -1019,9 +1255,9 @@ export async function toolsHandler(c: Context) {
  * POST /invoke - Tool invocation endpoint
  */
 export async function invokeHandler(c: Context) {
-  const log = c.get('log') as Log;
+  const log = c.get("log") as Log;
   const traceId = getTraceId();
-  const requestId = c.get('requestId');
+  const requestId = c.get("requestId");
 
   // Parse request body
   let body: unknown;
@@ -1031,18 +1267,18 @@ export async function invokeHandler(c: Context) {
     return c.json(
       {
         request_id: requestId,
-        status: 'error',
-        tool: { name: 'unknown' },
+        status: "error",
+        tool: { name: "unknown" },
         error: {
-          code: 'VALIDATION_ERROR' as ErrorCode,
-          message: 'Invalid JSON payload',
+          code: "VALIDATION_ERROR" as ErrorCode,
+          message: "Invalid JSON payload",
         },
         meta: {
           server_time: new Date().toISOString(),
           trace_id: traceId,
         },
       },
-      400,
+      400
     );
   }
 
@@ -1052,11 +1288,11 @@ export async function invokeHandler(c: Context) {
     return c.json(
       {
         request_id: requestId,
-        status: 'error',
-        tool: { name: 'unknown' },
+        status: "error",
+        tool: { name: "unknown" },
         error: {
-          code: 'VALIDATION_ERROR' as ErrorCode,
-          message: 'Invalid request envelope',
+          code: "VALIDATION_ERROR" as ErrorCode,
+          message: "Invalid request envelope",
           details: parsedRequest.error.flatten(),
         },
         meta: {
@@ -1064,62 +1300,65 @@ export async function invokeHandler(c: Context) {
           trace_id: traceId,
         },
       },
-      400,
+      400
     );
   }
 
   const request = parsedRequest.data;
 
   // Verify authentication (service binding, MCP API key, or JWT)
-  const authHeader = c.req.header('Authorization');
-  const mcpKeyHeader = c.req.header('X-MCP-Key');
-  const isServiceBinding = c.req.header('cf-worker') !== undefined;
+  const authHeader = c.req.header("Authorization");
+  const mcpKeyHeader = c.req.header("X-MCP-Key");
+  const isServiceBinding = c.req.header("cf-worker") !== undefined;
   const auth = await verifyAuth(
     authHeader || null,
     mcpKeyHeader || null,
     isServiceBinding,
     log,
     { MCP_CONNECTOR_API_KEY: (c.env as Bindings).MCP_CONNECTOR_API_KEY },
-    c.req.header('x-tenant-id') || null,
-    c.req.header('x-user-id') || null,
+    c.req.header("x-tenant-id") || null,
+    c.req.header("x-user-id") || null
   );
 
   if (!auth) {
     return c.json(
       {
         request_id: request.request_id,
-        status: 'error',
+        status: "error",
         tool: { name: request.tool.name },
         error: {
-          code: 'UNAUTHORIZED' as ErrorCode,
-          message: 'Missing or invalid Authorization header',
+          code: "UNAUTHORIZED" as ErrorCode,
+          message: "Missing or invalid Authorization header",
         },
         meta: {
           server_time: new Date().toISOString(),
           trace_id: traceId,
         },
       },
-      401,
+      401
     );
   }
 
   // Validate tenant isolation
-  if (request.tool.arguments.tenant_id && !validateTenantIsolation(request.tool.arguments.tenant_id as string, auth.tenant_id)) {
+  if (
+    request.tool.arguments.tenant_id &&
+    !validateTenantIsolation(request.tool.arguments.tenant_id as string, auth.tenant_id)
+  ) {
     return c.json(
       {
         request_id: request.request_id,
-        status: 'error',
+        status: "error",
         tool: { name: request.tool.name },
         error: {
-          code: 'FORBIDDEN' as ErrorCode,
-          message: 'Tenant ID mismatch',
+          code: "FORBIDDEN" as ErrorCode,
+          message: "Tenant ID mismatch",
         },
         meta: {
           server_time: new Date().toISOString(),
           trace_id: traceId,
         },
       },
-      403,
+      403
     );
   }
 
@@ -1128,72 +1367,109 @@ export async function invokeHandler(c: Context) {
     return c.json(
       {
         request_id: request.request_id,
-        status: 'error',
+        status: "error",
         tool: { name: request.tool.name },
         error: {
-          code: 'FORBIDDEN' as ErrorCode,
-          message: 'Insufficient permissions',
+          code: "FORBIDDEN" as ErrorCode,
+          message: "Insufficient permissions",
         },
         meta: {
           server_time: new Date().toISOString(),
           trace_id: traceId,
         },
       },
-      403,
+      403
     );
   }
 
   // Get idempotency key if provided
-  const idempotencyKey = c.req.header('Idempotency-Key');
+  const idempotencyKey = c.req.header("Idempotency-Key");
 
   // Route to appropriate tool handler
   try {
     let result: unknown;
 
     switch (request.tool.name) {
-      case 'kb.write_session_summary': {
+      case "kb.write_session_summary": {
         const input = WriteSessionSummaryInputSchema.parse(request.tool.arguments);
-        result = await writeSessionSummary(input, c.env as Bindings, log, idempotencyKey || undefined);
+        result = await writeSessionSummary(
+          input,
+          c.env as Bindings,
+          log,
+          idempotencyKey || undefined
+        );
         break;
       }
-      case 'kb.write_article': {
+      case "kb.write_article": {
         const input = WriteArticleInputSchema.parse(request.tool.arguments);
         result = await writeArticle(input, c.env as Bindings, log);
         break;
       }
-      case 'kb.get_artifact': {
+      case "kb.get_artifact": {
         const input = GetArtifactInputSchema.parse(request.tool.arguments);
         result = await getArtifact(input, c.env as Bindings, log);
         break;
       }
-      case 'kb.list_recent': {
+      case "kb.list_recent": {
         const input = ListRecentInputSchema.parse(request.tool.arguments);
         result = await listRecent(input, c.env as Bindings, log);
         break;
       }
-      case 'kb.search': {
+      case "kb.search": {
         const input = SearchInputSchema.parse(request.tool.arguments);
         result = await search(input, c.env as Bindings, log);
         break;
       }
-      case 'kb.topic_upsert': {
+      case "kb.topic_upsert": {
         const input = TopicUpsertInputSchema.parse(request.tool.arguments);
         result = await topicUpsert(input, c.env as Bindings, log);
         break;
       }
-      case 'kb.topic_list': {
+      case "kb.topic_list": {
         const input = TopicListInputSchema.parse(request.tool.arguments);
         result = await topicList(input, c.env as Bindings, log);
+        break;
+      }
+      case "figma.get_file":
+      case "figma.get_components":
+      case "figma.get_node":
+      case "figma.export_image":
+      case "figma.get_comments": {
+        const token = (c.env as Bindings).FIGMA_ACCESS_TOKEN;
+        if (!token) {
+          return c.json(
+            {
+              request_id: request.request_id,
+              status: "error",
+              tool: { name: request.tool.name },
+              error: {
+                code: "INTERNAL" as ErrorCode,
+                message: "Figma integration not configured. Set FIGMA_ACCESS_TOKEN on the Worker.",
+              },
+              meta: {
+                server_time: new Date().toISOString(),
+                trace_id: traceId,
+              },
+            },
+            503
+          );
+        }
+        result = await handleFigmaInvoke(
+          request.tool.name,
+          request.tool.arguments as Record<string, unknown>,
+          token,
+          log
+        );
         break;
       }
       default:
         return c.json(
           {
             request_id: request.request_id,
-            status: 'error',
+            status: "error",
             tool: { name: request.tool.name },
             error: {
-              code: 'NOT_FOUND' as ErrorCode,
+              code: "NOT_FOUND" as ErrorCode,
               message: `Unknown tool: ${request.tool.name}`,
             },
             meta: {
@@ -1201,14 +1477,14 @@ export async function invokeHandler(c: Context) {
               trace_id: traceId,
             },
           },
-          404,
+          404
         );
     }
 
     // Success response
     return c.json({
       request_id: request.request_id,
-      status: 'ok',
+      status: "ok",
       tool: { name: request.tool.name },
       result,
       meta: {
@@ -1222,11 +1498,11 @@ export async function invokeHandler(c: Context) {
       return c.json(
         {
           request_id: request.request_id,
-          status: 'error',
+          status: "error",
           tool: { name: request.tool.name },
           error: {
-            code: 'VALIDATION_ERROR' as ErrorCode,
-            message: 'Invalid tool arguments',
+            code: "VALIDATION_ERROR" as ErrorCode,
+            message: "Invalid tool arguments",
             details: error.flatten(),
           },
           meta: {
@@ -1234,32 +1510,32 @@ export async function invokeHandler(c: Context) {
             trace_id: traceId,
           },
         },
-        400,
+        400
       );
     }
 
     // Handle other errors
-    log.error('Tool invocation error', {
+    log.error("Tool invocation error", {
       tool: request.tool.name,
-      error: error instanceof Error ? error.message : 'Unknown error',
+      error: error instanceof Error ? error.message : "Unknown error",
       stack: error instanceof Error ? error.stack : undefined,
     });
 
     return c.json(
       {
         request_id: request.request_id,
-        status: 'error',
+        status: "error",
         tool: { name: request.tool.name },
         error: {
-          code: 'INTERNAL' as ErrorCode,
-          message: 'Internal server error',
+          code: "INTERNAL" as ErrorCode,
+          message: "Internal server error",
         },
         meta: {
           server_time: new Date().toISOString(),
           trace_id: traceId,
         },
       },
-      500,
+      500
     );
   }
 }

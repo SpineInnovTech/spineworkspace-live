@@ -9,22 +9,23 @@
 
 ### **Key Documentation Files**
 
-| File | Purpose | Status |
-|------|---------|--------|
-| **[PROJECT_STRUCTURE.md](./PROJECT_STRUCTURE.md)** | Complete directory organization & architecture map | ✅ Up to date |
-| **[PAGE_STRUCTURE.md](./PAGE_STRUCTURE.md)** | Page hierarchy, routing, and navigation patterns | ✅ Up to date |
-| **[FRAME_DEFINITIONS.md](./FRAME_DEFINITIONS.md)** | UI frame specifications & layout structures | ✅ Up to date |
-| **[QUICK_REFERENCE.md](./QUICK_REFERENCE.md)** | Instant answers for common tasks | ✅ Up to date |
-| **[ColorMigration.md](./guidelines/ColorMigration.md)** | Color system migration guide & checklist | ✅ Active |
-| **[Guidelines.md](./guidelines/Guidelines.md)** | Architecture & development guidelines | ✅ Reference |
-| **[colors.ts](./utils/colors.ts)** | Centralized color palette & utilities | ✅ Source of truth |
-| **[globals.css](./styles/globals.css)** | CSS design tokens & theme variables | ✅ Active |
+| File                                                    | Purpose                                            | Status             |
+| ------------------------------------------------------- | -------------------------------------------------- | ------------------ |
+| **[PROJECT_STRUCTURE.md](./PROJECT_STRUCTURE.md)**      | Complete directory organization & architecture map | ✅ Up to date      |
+| **[PAGE_STRUCTURE.md](./PAGE_STRUCTURE.md)**            | Page hierarchy, routing, and navigation patterns   | ✅ Up to date      |
+| **[FRAME_DEFINITIONS.md](./FRAME_DEFINITIONS.md)**      | UI frame specifications & layout structures        | ✅ Up to date      |
+| **[QUICK_REFERENCE.md](./QUICK_REFERENCE.md)**          | Instant answers for common tasks                   | ✅ Up to date      |
+| **[ColorMigration.md](./guidelines/ColorMigration.md)** | Color system migration guide & checklist           | ✅ Active          |
+| **[Guidelines.md](./guidelines/Guidelines.md)**         | Architecture & development guidelines              | ✅ Reference       |
+| **[colors.ts](./utils/colors.ts)**                      | Centralized color palette & utilities              | ✅ Source of truth |
+| **[globals.css](./styles/globals.css)**                 | CSS design tokens & theme variables                | ✅ Active          |
 
 ---
 
 ## 🎨 Color System (Teal-Blue Palette)
 
 ### **Brand Colors**
+
 ```css
 Primary:    #0EA5E9  /* Sky Blue */
 Accent:     #14B8A6  /* Teal */
@@ -49,8 +50,9 @@ className="bg-[var(--iw-blue)] text-white"
 ```
 
 ### **Migration Status**
+
 - ✅ **Completed:** 5 files (App, Hero, Audience, color system)
-- ✅ **Compliant:** 12+ files (website/*, auth/*, onboarding/*)
+- ✅ **Compliant:** 12+ files (website/_, auth/_, onboarding/\*)
 - 🔄 **In Progress:** 16 files, 113 instances remaining
   - 6 workspace components (DashboardShell, intelligence-overlay, etc.)
   - 10 landing pages (Navbar, Pricing, Pillars, etc.)
@@ -110,6 +112,7 @@ See **[PROJECT_STRUCTURE.md](./PROJECT_STRUCTURE.md)** for complete 180+ file di
 ## 🏗️ Architecture Highlights
 
 ### **12-Layer System**
+
 ```
 L12: Intelligence Overlay (AI Agents)
 L11: Goal Framework (OKRs)
@@ -126,6 +129,7 @@ L1:  External Platforms
 ```
 
 ### **10 Workspace Contexts**
+
 1. Website - Content & blog management
 2. Sales - Pipeline, deals, forecasting
 3. Marketing - Campaigns, email studio
@@ -138,6 +142,7 @@ L1:  External Platforms
 10. Analytics - Cross-workspace insights
 
 ### **4 Domain Deep Dives**
+
 - **Account Success** - 17+ specialized CSM views
 - **Personal** - Individual productivity
 - **RevOps** - Revenue operations intelligence
@@ -148,6 +153,7 @@ L1:  External Platforms
 ## 🎯 Current Focus: Color Migration
 
 ### **What's Been Done** ✅
+
 1. Created centralized color system (`/utils/colors.ts`)
 2. Documented migration guide (`/guidelines/ColorMigration.md`)
 3. Updated key landing pages (Hero, Audience)
@@ -155,6 +161,7 @@ L1:  External Platforms
 5. Verified CSS variable compliance (`/styles/globals.css`)
 
 ### **What's Next** 🔄
+
 1. **Workspace Components** (High Priority - User Facing)
    - DashboardShell.tsx (23 instances)
    - intelligence-overlay-new.tsx (7 instances)
@@ -175,27 +182,30 @@ L1:  External Platforms
 ## 📚 Development Guidelines
 
 ### **Color Usage Rules**
+
 1. **New components** - Use imports from `/utils/colors.ts`
 2. **Workspace contexts** - Use CSS variables (`var(--iw-blue)`)
 3. **Landing pages** - Direct hex values for simplicity
 4. **Never use** - Legacy colors `#3F5185` or `#1E2A4A`
 
 ### **Import Conventions**
+
 ```typescript
 // Colors
-import { COLORS, TW_COLORS, UI_COLORS } from '@/utils/colors';
+import { COLORS, TW_COLORS, UI_COLORS } from "@/utils/colors";
 
 // Spine data
-import { useSpineProjection } from '@/components/spine/spine-client';
+import { useSpineProjection } from "@/components/spine/spine-client";
 
 // UI components
-import { Button } from '@/components/ui/button';
+import { Button } from "@/components/ui/button";
 
 // Domain shells
-import { AccountSuccessShell } from '@/components/domains/account-success/shell';
+import { AccountSuccessShell } from "@/components/domains/account-success/shell";
 ```
 
 ### **Protected Files** 🔒
+
 - `/components/figma/ImageWithFallback.tsx` - Do not modify
 
 ---

@@ -1,19 +1,45 @@
 /**
  * Supabase Database Client
- * 
+ *
  * Replaces Neon with Supabase PostgreSQL
  * Uses connection pooling for serverless environments
  */
 
-import { createClient, SupabaseClient } from '@supabase/supabase-js'
+import { createClient, SupabaseClient } from "@supabase/supabase-js";
 
 // Database schema for Spine
-const SCHEMA = 'hub'
+const SCHEMA = "hub";
+
+// supabase-js encodes the schema name into the client type. Most of our code
+// doesn't care which schema the client is bound to, so we widen it here.
+type AnySupabaseClient = SupabaseClient<any, any, any, any, any>;
 
 export interface DatabaseConfig {
-  url: string
-  serviceRoleKey: string
-  schema?: string
+  url: string;
+  serviceRoleKey: string;
+  schema?: string;
+}
+
+function readProcessEnv(key: string): string | undefined {
+  // Cloudflare Workers don't have `process.env`, but some server-side contexts do.
+  const env = (globalThis as any)?.process?.env as Record<string, string | undefined> | undefined;
+  return env?.[key];
+}
+
+function resolveSupabaseUrl(): string {
+  const url = readProcessEnv("SUPABASE_URL") || readProcessEnv("NEXT_PUBLIC_SUPABASE_URL");
+  if (!url) {
+    throw new Error("Missing SUPABASE_URL (or NEXT_PUBLIC_SUPABASE_URL) environment variable");
+  }
+  return url;
+}
+
+function resolveServiceRoleKey(): string {
+  const key = readProcessEnv("SUPABASE_SERVICE_ROLE_KEY");
+  if (!key) {
+    throw new Error("Missing SUPABASE_SERVICE_ROLE_KEY environment variable");
+  }
+  return key;
 }
 
 /**
@@ -21,20 +47,20 @@ export interface DatabaseConfig {
  * Use for: Server-side operations, migrations, admin functions
  */
 export function createAdminClient(
-  url: string = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  serviceRoleKey: string = process.env.SUPABASE_SERVICE_ROLE_KEY!
-): SupabaseClient {
+  url: string = resolveSupabaseUrl(),
+  serviceRoleKey: string = resolveServiceRoleKey()
+): AnySupabaseClient {
   return createClient(url, serviceRoleKey, {
     db: { schema: SCHEMA },
     auth: {
       autoRefreshToken: false,
       persistSession: false,
     },
-  })
+  });
 }
 
-let _cachedDbClient: SupabaseClient | null = null
-let _cachedDbKey: string | null = null
+let _cachedDbClient: AnySupabaseClient | null = null;
+let _cachedDbKey: string | null = null;
 
 /**
  * Create a Supabase client with schema set.
@@ -43,26 +69,27 @@ let _cachedDbKey: string | null = null
  * The client is cached per unique (url + key + schema) combination to avoid
  * creating a new instance on every call.
  */
-export function createDbClient(config?: Partial<DatabaseConfig>): SupabaseClient {
-  const url = config?.url || process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL!
-  const key = config?.serviceRoleKey || process.env.SUPABASE_SERVICE_ROLE_KEY!
-  const schema = config?.schema || SCHEMA
+export function createDbClient(config?: Partial<DatabaseConfig>): AnySupabaseClient {
+  const url = config?.url || resolveSupabaseUrl();
+  const key = config?.serviceRoleKey || resolveServiceRoleKey();
+  const schema = config?.schema || SCHEMA;
 
-  const cacheKey = `${url}|${key}|${schema}`
+  const cacheKey = `${url}|${key}|${schema}`;
   if (_cachedDbClient && _cachedDbKey === cacheKey) {
-    return _cachedDbClient
+    return _cachedDbClient;
   }
 
-  _cachedDbClient = createClient(url, key, {
+  const client = createClient(url, key, {
     db: { schema },
     auth: {
       autoRefreshToken: false,
       persistSession: false,
     },
-  })
-  _cachedDbKey = cacheKey
+  });
+  _cachedDbClient = client;
+  _cachedDbKey = cacheKey;
 
-  return _cachedDbClient
+  return client;
 }
 
 /**
@@ -74,51 +101,53 @@ export function createDbClient(config?: Partial<DatabaseConfig>): SupabaseClient
  * dedicated stored procedure instead.
  */
 export async function query<T = any>(
-  client: SupabaseClient,
+  client: AnySupabaseClient,
   sql: string,
   params?: Record<string, any>
 ): Promise<T[]> {
   console.warn(
-    '[DEPRECATED] query() passes raw SQL to exec_sql RPC. ' +
-    'Use the Supabase query builder or a stored procedure instead.'
-  )
+    "[DEPRECATED] query() passes raw SQL to exec_sql RPC. " +
+      "Use the Supabase query builder or a stored procedure instead."
+  );
 
   if (!params || Object.keys(params).length === 0) {
     console.warn(
-      '[SECURITY] query() called without parameters – this is likely unsafe. ' +
-      'Always use parameterized queries.'
-    )
+      "[SECURITY] query() called without parameters – this is likely unsafe. " +
+        "Always use parameterized queries."
+    );
   }
 
-  const { data, error } = await client.rpc('exec_sql', { sql, params })
-  
+  const { data, error } = await client.rpc("exec_sql", { sql, params });
+
   if (error) {
-    throw new Error(`Database query failed: ${error.message}`)
+    throw new Error(`Database query failed: ${error.message}`);
   }
-  
-  return data || []
+
+  return data || [];
 }
 
 /**
  * Check database connection health
  */
-export async function checkHealth(client: SupabaseClient): Promise<{ healthy: boolean; latency: number }> {
-  const start = Date.now()
-  
+export async function checkHealth(
+  client: AnySupabaseClient
+): Promise<{ healthy: boolean; latency: number }> {
+  const start = Date.now();
+
   try {
-    const { error } = await client.from('health_check').select('*').limit(1)
-    const latency = Date.now() - start
-    
+    const { error } = await client.from("health_check").select("*").limit(1);
+    const latency = Date.now() - start;
+
     // Non-fatal PostgREST errors that still indicate a healthy connection:
     //   PGRST116 – row not found / no rows returned
     //   PGRST204 – column not found
     //   42P01    – relation (table) does not exist
-    const NON_FATAL_CODES = new Set(['PGRST116', 'PGRST204', '42P01'])
-    const healthy = !error || NON_FATAL_CODES.has(error.code)
-    return { healthy, latency }
+    const NON_FATAL_CODES = new Set(["PGRST116", "PGRST204", "42P01"]);
+    const healthy = !error || NON_FATAL_CODES.has(error.code);
+    return { healthy, latency };
   } catch (e) {
-    return { healthy: false, latency: Date.now() - start }
+    return { healthy: false, latency: Date.now() - start };
   }
 }
 
-export { createClient, SupabaseClient }
+export { createClient, SupabaseClient };

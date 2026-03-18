@@ -1,12 +1,50 @@
 import { useState, useMemo, useCallback, useRef, type DragEvent } from "react";
 import {
-  FileText, Folder, FolderOpen, Search, Grid3x3, List, Plus,
-  Download, Trash2, Star, MoreHorizontal, ChevronRight, Upload,
-  Eye, Lock, Users, Globe, Clock, HardDrive, Image as ImageIcon,
-  Video, File, FileSpreadsheet, FileType2, Presentation, FileCode,
-  Archive, Music, Copy, Move, Pencil, Share2, Info, X, ArrowUpDown,
-  ChevronDown, Filter, FolderPlus, CloudUpload, Check, ArrowUp,
-  SortAsc, SortDesc, LayoutGrid, LayoutList
+  FileText,
+  Folder,
+  FolderOpen,
+  Search,
+  Grid3x3,
+  List,
+  Plus,
+  Download,
+  Trash2,
+  Star,
+  MoreHorizontal,
+  ChevronRight,
+  Upload,
+  Eye,
+  Lock,
+  Users,
+  Globe,
+  Clock,
+  HardDrive,
+  Image as ImageIcon,
+  Video,
+  File,
+  FileSpreadsheet,
+  FileType2,
+  Presentation,
+  FileCode,
+  Archive,
+  Music,
+  Copy,
+  Move,
+  Pencil,
+  Share2,
+  Info,
+  X,
+  ArrowUpDown,
+  ChevronDown,
+  Filter,
+  FolderPlus,
+  CloudUpload,
+  Check,
+  ArrowUp,
+  SortAsc,
+  SortDesc,
+  LayoutGrid,
+  LayoutList,
 } from "lucide-react";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
@@ -14,7 +52,15 @@ import { Badge } from "../ui/badge";
 import { ScrollArea } from "../ui/scroll-area";
 import { Progress } from "../ui/progress";
 import { motion, AnimatePresence } from "motion/react";
-import type { StorageItem, ViewMode, SidePanel, SortField, SortDirection, BreadcrumbItem, FileType } from "./types";
+import type {
+  StorageItem,
+  ViewMode,
+  SidePanel,
+  SortField,
+  SortDirection,
+  BreadcrumbItem,
+  FileType,
+} from "./types";
 import { MOCK_FILES, MOCK_QUOTA, ACTIVITY_LOG } from "./mock-data";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -45,32 +91,85 @@ function formatDate(dateStr: string): string {
 function getFileIcon(type: FileType, size = 20) {
   const iconClass = `w-${size === 20 ? 5 : size === 16 ? 4 : 6} h-${size === 20 ? 5 : size === 16 ? 4 : 6}`;
   switch (type) {
-    case "pdf": return <FileText className={iconClass} style={{ color: "#E53935" }} />;
-    case "doc": case "docx": return <FileType2 className={iconClass} style={{ color: "#1A73E8" }} />;
-    case "xls": case "xlsx": case "csv": return <FileSpreadsheet className={iconClass} style={{ color: "#0F9D58" }} />;
-    case "ppt": case "pptx": return <Presentation className={iconClass} style={{ color: "#F4511E" }} />;
-    case "png": case "jpg": case "jpeg": case "gif": case "svg": case "webp": return <ImageIcon className={iconClass} style={{ color: "#9C27B0" }} />;
-    case "mp4": case "mov": case "avi": return <Video className={iconClass} style={{ color: "#E91E63" }} />;
-    case "mp3": case "wav": return <Music className={iconClass} style={{ color: "#FF9800" }} />;
-    case "zip": case "rar": case "tar": return <Archive className={iconClass} style={{ color: "#795548" }} />;
-    case "json": case "xml": case "md": return <FileCode className={iconClass} style={{ color: "#607D8B" }} />;
-    case "txt": return <FileText className={iconClass} style={{ color: "#9E9E9E" }} />;
-    case "figma": case "sketch": return <Presentation className={iconClass} style={{ color: "#A259FF" }} />;
-    default: return <File className={iconClass} style={{ color: "#9E9E9E" }} />;
+    case "pdf":
+      return <FileText className={iconClass} style={{ color: "#E53935" }} />;
+    case "doc":
+    case "docx":
+      return <FileType2 className={iconClass} style={{ color: "#1A73E8" }} />;
+    case "xls":
+    case "xlsx":
+    case "csv":
+      return <FileSpreadsheet className={iconClass} style={{ color: "#0F9D58" }} />;
+    case "ppt":
+    case "pptx":
+      return <Presentation className={iconClass} style={{ color: "#F4511E" }} />;
+    case "png":
+    case "jpg":
+    case "jpeg":
+    case "gif":
+    case "svg":
+    case "webp":
+      return <ImageIcon className={iconClass} style={{ color: "#9C27B0" }} />;
+    case "mp4":
+    case "mov":
+    case "avi":
+      return <Video className={iconClass} style={{ color: "#E91E63" }} />;
+    case "mp3":
+    case "wav":
+      return <Music className={iconClass} style={{ color: "#FF9800" }} />;
+    case "zip":
+    case "rar":
+    case "tar":
+      return <Archive className={iconClass} style={{ color: "#795548" }} />;
+    case "json":
+    case "xml":
+    case "md":
+      return <FileCode className={iconClass} style={{ color: "#607D8B" }} />;
+    case "txt":
+      return <FileText className={iconClass} style={{ color: "#9E9E9E" }} />;
+    case "figma":
+    case "sketch":
+      return <Presentation className={iconClass} style={{ color: "#A259FF" }} />;
+    default:
+      return <File className={iconClass} style={{ color: "#9E9E9E" }} />;
   }
 }
 
 function getFileColorBg(type: FileType): string {
   switch (type) {
-    case "pdf": return "bg-red-50 dark:bg-red-950/30";
-    case "doc": case "docx": return "bg-blue-50 dark:bg-blue-950/30";
-    case "xls": case "xlsx": case "csv": return "bg-green-50 dark:bg-green-950/30";
-    case "ppt": case "pptx": return "bg-orange-50 dark:bg-orange-950/30";
-    case "png": case "jpg": case "jpeg": case "gif": case "svg": case "webp": return "bg-purple-50 dark:bg-purple-950/30";
-    case "mp4": case "mov": case "avi": return "bg-pink-50 dark:bg-pink-950/30";
-    case "zip": case "rar": case "tar": return "bg-amber-50 dark:bg-amber-950/30";
-    case "json": case "xml": case "md": return "bg-slate-50 dark:bg-slate-950/30";
-    default: return "bg-gray-50 dark:bg-gray-950/30";
+    case "pdf":
+      return "bg-red-50 dark:bg-red-950/30";
+    case "doc":
+    case "docx":
+      return "bg-blue-50 dark:bg-blue-950/30";
+    case "xls":
+    case "xlsx":
+    case "csv":
+      return "bg-green-50 dark:bg-green-950/30";
+    case "ppt":
+    case "pptx":
+      return "bg-orange-50 dark:bg-orange-950/30";
+    case "png":
+    case "jpg":
+    case "jpeg":
+    case "gif":
+    case "svg":
+    case "webp":
+      return "bg-purple-50 dark:bg-purple-950/30";
+    case "mp4":
+    case "mov":
+    case "avi":
+      return "bg-pink-50 dark:bg-pink-950/30";
+    case "zip":
+    case "rar":
+    case "tar":
+      return "bg-amber-50 dark:bg-amber-950/30";
+    case "json":
+    case "xml":
+    case "md":
+      return "bg-slate-50 dark:bg-slate-950/30";
+    default:
+      return "bg-gray-50 dark:bg-gray-950/30";
   }
 }
 
@@ -94,7 +193,11 @@ export function DocumentStorage() {
   const [sortField, setSortField] = useState<SortField>("modified");
   const [sortDirection, setSortDirection] = useState<SortDirection>("desc");
   const [isDragOver, setIsDragOver] = useState(false);
-  const [contextMenu, setContextMenu] = useState<{ x: number; y: number; item: StorageItem } | null>(null);
+  const [contextMenu, setContextMenu] = useState<{
+    x: number;
+    y: number;
+    item: StorageItem;
+  } | null>(null);
   const [showNewFolderDialog, setShowNewFolderDialog] = useState(false);
   const [newFolderName, setNewFolderName] = useState("");
   const [renamingItem, setRenamingItem] = useState<string | null>(null);
@@ -108,7 +211,7 @@ export function DocumentStorage() {
     if (currentFolderId) {
       const buildPath = (id: string | null): BreadcrumbItem[] => {
         if (!id) return [];
-        const folder = files.find(f => f.id === id);
+        const folder = files.find((f) => f.id === id);
         if (!folder) return [];
         return [...buildPath(folder.parentId), { id: folder.id, name: folder.name }];
       };
@@ -122,39 +225,48 @@ export function DocumentStorage() {
     let items: StorageItem[];
 
     if (quickFilter === "starred") {
-      items = files.filter(f => f.starred);
+      items = files.filter((f) => f.starred);
     } else if (quickFilter === "recent") {
       items = [...files]
-        .filter(f => !f.isFolder)
+        .filter((f) => !f.isFolder)
         .sort((a, b) => new Date(b.modifiedAt).getTime() - new Date(a.modifiedAt).getTime())
         .slice(0, 20);
     } else if (quickFilter === "shared") {
-      items = files.filter(f => f.access === "team" || f.access === "organization");
+      items = files.filter((f) => f.access === "team" || f.access === "organization");
     } else {
-      items = files.filter(f => f.parentId === currentFolderId);
+      items = files.filter((f) => f.parentId === currentFolderId);
     }
 
     // Search
     if (searchQuery) {
       const q = searchQuery.toLowerCase();
-      items = files.filter(f =>
-        f.name.toLowerCase().includes(q) ||
-        f.tags.some(t => t.toLowerCase().includes(q)) ||
-        f.owner.name.toLowerCase().includes(q)
+      items = files.filter(
+        (f) =>
+          f.name.toLowerCase().includes(q) ||
+          f.tags.some((t) => t.toLowerCase().includes(q)) ||
+          f.owner.name.toLowerCase().includes(q)
       );
     }
 
     // Sort: folders first, then by field
-    const folders = items.filter(i => i.isFolder);
-    const filesOnly = items.filter(i => !i.isFolder);
+    const folders = items.filter((i) => i.isFolder);
+    const filesOnly = items.filter((i) => !i.isFolder);
 
     const sortFn = (a: StorageItem, b: StorageItem) => {
       let cmp = 0;
       switch (sortField) {
-        case "name": cmp = a.name.localeCompare(b.name); break;
-        case "modified": cmp = new Date(a.modifiedAt).getTime() - new Date(b.modifiedAt).getTime(); break;
-        case "size": cmp = a.size - b.size; break;
-        case "type": cmp = a.type.localeCompare(b.type); break;
+        case "name":
+          cmp = a.name.localeCompare(b.name);
+          break;
+        case "modified":
+          cmp = new Date(a.modifiedAt).getTime() - new Date(b.modifiedAt).getTime();
+          break;
+        case "size":
+          cmp = a.size - b.size;
+          break;
+        case "type":
+          cmp = a.type.localeCompare(b.type);
+          break;
       }
       return sortDirection === "asc" ? cmp : -cmp;
     };
@@ -164,9 +276,9 @@ export function DocumentStorage() {
 
   // ─── Stats ────────────────────────────────────────────────────────────────
   const stats = useMemo(() => {
-    const allFiles = files.filter(f => !f.isFolder);
+    const allFiles = files.filter((f) => !f.isFolder);
     const totalSize = allFiles.reduce((sum, f) => sum + f.size, 0);
-    const folderCount = files.filter(f => f.isFolder).length;
+    const folderCount = files.filter((f) => f.isFolder).length;
     return {
       fileCount: allFiles.length,
       folderCount,
@@ -184,11 +296,11 @@ export function DocumentStorage() {
   }, []);
 
   const toggleStar = useCallback((id: string) => {
-    setFiles(prev => prev.map(f => f.id === id ? { ...f, starred: !f.starred } : f));
+    setFiles((prev) => prev.map((f) => (f.id === id ? { ...f, starred: !f.starred } : f)));
   }, []);
 
   const deleteItems = useCallback((ids: string[]) => {
-    setFiles(prev => prev.filter(f => !ids.includes(f.id)));
+    setFiles((prev) => prev.filter((f) => !ids.includes(f.id)));
     setSelectedItems(new Set());
     setSelectedItem(null);
     setSidePanel("none");
@@ -211,20 +323,20 @@ export function DocumentStorage() {
       tags: [],
       source: "IntegrateWise",
     };
-    setFiles(prev => [...prev, newFolder]);
+    setFiles((prev) => [...prev, newFolder]);
     setNewFolderName("");
     setShowNewFolderDialog(false);
   }, [newFolderName, currentFolderId]);
 
   const renameItem = useCallback((id: string, newName: string) => {
     if (!newName.trim()) return;
-    setFiles(prev => prev.map(f => f.id === id ? { ...f, name: newName.trim() } : f));
+    setFiles((prev) => prev.map((f) => (f.id === id ? { ...f, name: newName.trim() } : f)));
     setRenamingItem(null);
   }, []);
 
   const handleItemClick = useCallback((item: StorageItem, e: React.MouseEvent) => {
     if (e.ctrlKey || e.metaKey) {
-      setSelectedItems(prev => {
+      setSelectedItems((prev) => {
         const next = new Set(prev);
         if (next.has(item.id)) next.delete(item.id);
         else next.add(item.id);
@@ -239,11 +351,14 @@ export function DocumentStorage() {
     }
   }, []);
 
-  const handleItemDoubleClick = useCallback((item: StorageItem) => {
-    if (item.isFolder) {
-      navigateToFolder(item.id);
-    }
-  }, [navigateToFolder]);
+  const handleItemDoubleClick = useCallback(
+    (item: StorageItem) => {
+      if (item.isFolder) {
+        navigateToFolder(item.id);
+      }
+    },
+    [navigateToFolder]
+  );
 
   // ─── Drag & Drop ──────────────────────────────────────────────────────────
   const handleDragOver = useCallback((e: DragEvent) => {
@@ -256,59 +371,65 @@ export function DocumentStorage() {
     setIsDragOver(false);
   }, []);
 
-  const handleDrop = useCallback((e: DragEvent) => {
-    e.preventDefault();
-    setIsDragOver(false);
-    const droppedFiles = Array.from(e.dataTransfer.files);
-    if (droppedFiles.length > 0) {
-      const newFiles: StorageItem[] = droppedFiles.map((file, i) => {
-        const ext = file.name.split(".").pop()?.toLowerCase() || "unknown";
-        return {
-          id: `upload_${Date.now()}_${i}`,
-          name: file.name,
-          type: ext as FileType,
-          isFolder: false,
-          parentId: currentFolderId,
-          size: file.size,
-          createdAt: new Date().toISOString(),
-          modifiedAt: new Date().toISOString(),
-          owner: { id: "u1", name: "Arun Kumar", initials: "AK" },
-          access: "private" as const,
-          starred: false,
-          tags: [],
-          source: "Local",
-          version: 1,
-        };
-      });
-      setFiles(prev => [...prev, ...newFiles]);
-    }
-  }, [currentFolderId]);
+  const handleDrop = useCallback(
+    (e: DragEvent) => {
+      e.preventDefault();
+      setIsDragOver(false);
+      const droppedFiles = Array.from(e.dataTransfer.files);
+      if (droppedFiles.length > 0) {
+        const newFiles: StorageItem[] = droppedFiles.map((file, i) => {
+          const ext = file.name.split(".").pop()?.toLowerCase() || "unknown";
+          return {
+            id: `upload_${Date.now()}_${i}`,
+            name: file.name,
+            type: ext as FileType,
+            isFolder: false,
+            parentId: currentFolderId,
+            size: file.size,
+            createdAt: new Date().toISOString(),
+            modifiedAt: new Date().toISOString(),
+            owner: { id: "u1", name: "Arun Kumar", initials: "AK" },
+            access: "private" as const,
+            starred: false,
+            tags: [],
+            source: "Local",
+            version: 1,
+          };
+        });
+        setFiles((prev) => [...prev, ...newFiles]);
+      }
+    },
+    [currentFolderId]
+  );
 
-  const handleFileUpload = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
-    const uploadedFiles = Array.from(e.target.files || []);
-    if (uploadedFiles.length > 0) {
-      const newFiles: StorageItem[] = uploadedFiles.map((file, i) => {
-        const ext = file.name.split(".").pop()?.toLowerCase() || "unknown";
-        return {
-          id: `upload_${Date.now()}_${i}`,
-          name: file.name,
-          type: ext as FileType,
-          isFolder: false,
-          parentId: currentFolderId,
-          size: file.size,
-          createdAt: new Date().toISOString(),
-          modifiedAt: new Date().toISOString(),
-          owner: { id: "u1", name: "Arun Kumar", initials: "AK" },
-          access: "private" as const,
-          starred: false,
-          tags: [],
-          source: "Local",
-          version: 1,
-        };
-      });
-      setFiles(prev => [...prev, ...newFiles]);
-    }
-  }, [currentFolderId]);
+  const handleFileUpload = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      const uploadedFiles = Array.from(e.target.files || []);
+      if (uploadedFiles.length > 0) {
+        const newFiles: StorageItem[] = uploadedFiles.map((file, i) => {
+          const ext = file.name.split(".").pop()?.toLowerCase() || "unknown";
+          return {
+            id: `upload_${Date.now()}_${i}`,
+            name: file.name,
+            type: ext as FileType,
+            isFolder: false,
+            parentId: currentFolderId,
+            size: file.size,
+            createdAt: new Date().toISOString(),
+            modifiedAt: new Date().toISOString(),
+            owner: { id: "u1", name: "Arun Kumar", initials: "AK" },
+            access: "private" as const,
+            starred: false,
+            tags: [],
+            source: "Local",
+            version: 1,
+          };
+        });
+        setFiles((prev) => [...prev, ...newFiles]);
+      }
+    },
+    [currentFolderId]
+  );
 
   // ─── Context Menu ─────────────────────────────────────────────────────────
   const handleContextMenu = useCallback((e: React.MouseEvent, item: StorageItem) => {
@@ -317,18 +438,24 @@ export function DocumentStorage() {
   }, []);
 
   // ─── Sorting Toggle ───────────────────────────────────────────────────────
-  const toggleSort = useCallback((field: SortField) => {
-    if (sortField === field) {
-      setSortDirection(d => d === "asc" ? "desc" : "asc");
-    } else {
-      setSortField(field);
-      setSortDirection("asc");
-    }
-  }, [sortField]);
+  const toggleSort = useCallback(
+    (field: SortField) => {
+      if (sortField === field) {
+        setSortDirection((d) => (d === "asc" ? "desc" : "asc"));
+      } else {
+        setSortField(field);
+        setSortDirection("asc");
+      }
+    },
+    [sortField]
+  );
 
-  const folderItemCount = useCallback((folderId: string) => {
-    return files.filter(f => f.parentId === folderId).length;
-  }, [files]);
+  const folderItemCount = useCallback(
+    (folderId: string) => {
+      return files.filter((f) => f.parentId === folderId).length;
+    },
+    [files]
+  );
 
   return (
     <div
@@ -342,12 +469,24 @@ export function DocumentStorage() {
           <div className="space-y-0.5">
             <h1 className="text-2xl font-bold tracking-tight">Document Storage</h1>
             <p className="text-sm text-muted-foreground">
-              {stats.fileCount} files, {stats.folderCount} folders  ·  {formatBytes(MOCK_QUOTA.used)} of {formatBytes(MOCK_QUOTA.total)} used
+              {stats.fileCount} files, {stats.folderCount} folders · {formatBytes(MOCK_QUOTA.used)}{" "}
+              of {formatBytes(MOCK_QUOTA.total)} used
             </p>
           </div>
           <div className="flex items-center gap-2">
-            <input ref={fileInputRef} type="file" multiple className="hidden" onChange={handleFileUpload} />
-            <Button variant="outline" size="sm" onClick={() => setShowNewFolderDialog(true)} className="gap-1.5">
+            <input
+              ref={fileInputRef}
+              type="file"
+              multiple
+              className="hidden"
+              onChange={handleFileUpload}
+            />
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setShowNewFolderDialog(true)}
+              className="gap-1.5"
+            >
               <FolderPlus className="w-4 h-4" /> New Folder
             </Button>
             <Button size="sm" onClick={() => fileInputRef.current?.click()} className="gap-1.5">
@@ -359,15 +498,26 @@ export function DocumentStorage() {
         {/* Quick Filters + Search + View Toggle */}
         <div className="flex items-center gap-3 flex-wrap">
           <div className="flex p-0.5 bg-secondary rounded-lg">
-            {(["all", "starred", "recent", "shared"] as const).map(f => (
+            {(["all", "starred", "recent", "shared"] as const).map((f) => (
               <button
                 key={f}
-                onClick={() => { setQuickFilter(f); if (f !== "all") setCurrentFolderId(null); }}
+                onClick={() => {
+                  setQuickFilter(f);
+                  if (f !== "all") setCurrentFolderId(null);
+                }}
                 className={`px-3 py-1.5 rounded-md text-xs font-medium transition-all capitalize ${
-                  quickFilter === f ? "bg-card shadow-sm text-foreground" : "text-muted-foreground hover:text-foreground"
+                  quickFilter === f
+                    ? "bg-card shadow-sm text-foreground"
+                    : "text-muted-foreground hover:text-foreground"
                 }`}
               >
-                {f === "all" ? "All Files" : f === "starred" ? "Starred" : f === "recent" ? "Recent" : "Shared"}
+                {f === "all"
+                  ? "All Files"
+                  : f === "starred"
+                    ? "Starred"
+                    : f === "recent"
+                      ? "Recent"
+                      : "Shared"}
               </button>
             ))}
           </div>
@@ -380,7 +530,10 @@ export function DocumentStorage() {
               className="pl-9 h-8 text-sm"
             />
             {searchQuery && (
-              <button onClick={() => setSearchQuery("")} className="absolute right-2 top-1/2 -translate-y-1/2 p-0.5 rounded hover:bg-secondary">
+              <button
+                onClick={() => setSearchQuery("")}
+                className="absolute right-2 top-1/2 -translate-y-1/2 p-0.5 rounded hover:bg-secondary"
+              >
                 <X className="w-3.5 h-3.5 text-muted-foreground" />
               </button>
             )}
@@ -458,7 +611,9 @@ export function DocumentStorage() {
                 <div className="flex flex-col items-center gap-3 p-8 rounded-xl border-2 border-dashed border-primary/40 bg-card/80">
                   <CloudUpload className="w-12 h-12 text-primary" />
                   <p className="text-lg font-semibold">Drop files to upload</p>
-                  <p className="text-sm text-muted-foreground">Files will be added to {breadcrumbs[breadcrumbs.length - 1]?.name || "My Drive"}</p>
+                  <p className="text-sm text-muted-foreground">
+                    Files will be added to {breadcrumbs[breadcrumbs.length - 1]?.name || "My Drive"}
+                  </p>
                 </div>
               </motion.div>
             )}
@@ -475,16 +630,40 @@ export function DocumentStorage() {
               >
                 <span className="font-medium">{selectedItems.size} items selected</span>
                 <div className="flex items-center gap-2">
-                  <Button size="sm" variant="secondary" className="h-7 text-xs gap-1" onClick={() => { /* download all */ }}>
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    className="h-7 text-xs gap-1"
+                    onClick={() => {
+                      /* download all */
+                    }}
+                  >
                     <Download className="w-3 h-3" /> Download
                   </Button>
-                  <Button size="sm" variant="secondary" className="h-7 text-xs gap-1" onClick={() => { /* move */ }}>
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    className="h-7 text-xs gap-1"
+                    onClick={() => {
+                      /* move */
+                    }}
+                  >
                     <Move className="w-3 h-3" /> Move
                   </Button>
-                  <Button size="sm" variant="destructive" className="h-7 text-xs gap-1" onClick={() => deleteItems(Array.from(selectedItems))}>
+                  <Button
+                    size="sm"
+                    variant="destructive"
+                    className="h-7 text-xs gap-1"
+                    onClick={() => deleteItems(Array.from(selectedItems))}
+                  >
                     <Trash2 className="w-3 h-3" /> Delete
                   </Button>
-                  <Button size="sm" variant="secondary" className="h-7 text-xs" onClick={() => setSelectedItems(new Set())}>
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    className="h-7 text-xs"
+                    onClick={() => setSelectedItems(new Set())}
+                  >
                     Clear
                   </Button>
                 </div>
@@ -504,15 +683,23 @@ export function DocumentStorage() {
                 <p className="text-sm text-muted-foreground max-w-sm">
                   {searchQuery
                     ? `No files or folders matching "${searchQuery}"`
-                    : "Drop files here or click Upload to add documents"
-                  }
+                    : "Drop files here or click Upload to add documents"}
                 </p>
                 {!searchQuery && (
                   <div className="flex gap-2 mt-2">
-                    <Button variant="outline" size="sm" onClick={() => setShowNewFolderDialog(true)} className="gap-1.5">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setShowNewFolderDialog(true)}
+                      className="gap-1.5"
+                    >
                       <FolderPlus className="w-4 h-4" /> New Folder
                     </Button>
-                    <Button size="sm" onClick={() => fileInputRef.current?.click()} className="gap-1.5">
+                    <Button
+                      size="sm"
+                      onClick={() => fileInputRef.current?.click()}
+                      className="gap-1.5"
+                    >
                       <Upload className="w-4 h-4" /> Upload Files
                     </Button>
                   </div>
@@ -569,7 +756,11 @@ export function DocumentStorage() {
             >
               <div className="w-[320px] h-full flex flex-col">
                 {sidePanel === "details" && selectedItem ? (
-                  <DetailPanel item={selectedItem} onClose={() => setSidePanel("none")} onToggleStar={toggleStar} />
+                  <DetailPanel
+                    item={selectedItem}
+                    onClose={() => setSidePanel("none")}
+                    onToggleStar={toggleStar}
+                  />
                 ) : (
                   <ActivityPanel onClose={() => setSidePanel("none")} />
                 )}
@@ -595,9 +786,15 @@ export function DocumentStorage() {
           </div>
         </div>
         <div className="flex items-center gap-4 text-[10px] text-muted-foreground ml-auto">
-          <span className="flex items-center gap-1"><FileText className="w-3 h-3" /> {formatBytes(MOCK_QUOTA.breakdown.documents)}</span>
-          <span className="flex items-center gap-1"><ImageIcon className="w-3 h-3" /> {formatBytes(MOCK_QUOTA.breakdown.images)}</span>
-          <span className="flex items-center gap-1"><Video className="w-3 h-3" /> {formatBytes(MOCK_QUOTA.breakdown.videos)}</span>
+          <span className="flex items-center gap-1">
+            <FileText className="w-3 h-3" /> {formatBytes(MOCK_QUOTA.breakdown.documents)}
+          </span>
+          <span className="flex items-center gap-1">
+            <ImageIcon className="w-3 h-3" /> {formatBytes(MOCK_QUOTA.breakdown.images)}
+          </span>
+          <span className="flex items-center gap-1">
+            <Video className="w-3 h-3" /> {formatBytes(MOCK_QUOTA.breakdown.videos)}
+          </span>
         </div>
       </div>
 
@@ -650,20 +847,24 @@ export function DocumentStorage() {
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
               className="bg-card rounded-xl shadow-xl border border-border p-6 w-full max-w-sm"
-              onClick={e => e.stopPropagation()}
+              onClick={(e) => e.stopPropagation()}
             >
               <h3 className="text-lg font-semibold mb-4">New Folder</h3>
               <Input
                 placeholder="Folder name"
                 value={newFolderName}
-                onChange={e => setNewFolderName(e.target.value)}
-                onKeyDown={e => e.key === "Enter" && createFolder()}
+                onChange={(e) => setNewFolderName(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && createFolder()}
                 autoFocus
                 className="mb-4"
               />
               <div className="flex justify-end gap-2">
-                <Button variant="outline" size="sm" onClick={() => setShowNewFolderDialog(false)}>Cancel</Button>
-                <Button size="sm" onClick={createFolder} disabled={!newFolderName.trim()}>Create</Button>
+                <Button variant="outline" size="sm" onClick={() => setShowNewFolderDialog(false)}>
+                  Cancel
+                </Button>
+                <Button size="sm" onClick={createFolder} disabled={!newFolderName.trim()}>
+                  Create
+                </Button>
               </div>
             </motion.div>
           </motion.div>
@@ -676,9 +877,19 @@ export function DocumentStorage() {
 // ─── Grid View ────────────────────────────────────────────────────────────────
 
 function GridView({
-  items, selectedItems, selectedItem, renamingItem, renameValue,
-  onRenameValueChange, onRename, onCancelRename,
-  onItemClick, onItemDoubleClick, onContextMenu, onToggleStar, folderItemCount,
+  items,
+  selectedItems,
+  selectedItem,
+  renamingItem,
+  renameValue,
+  onRenameValueChange,
+  onRename,
+  onCancelRename,
+  onItemClick,
+  onItemDoubleClick,
+  onContextMenu,
+  onToggleStar,
+  folderItemCount,
 }: {
   items: StorageItem[];
   selectedItems: Set<string>;
@@ -694,22 +905,24 @@ function GridView({
   onToggleStar: (id: string) => void;
   folderItemCount: (id: string) => number;
 }) {
-  const folders = items.filter(i => i.isFolder);
-  const filesOnly = items.filter(i => !i.isFolder);
+  const folders = items.filter((i) => i.isFolder);
+  const filesOnly = items.filter((i) => !i.isFolder);
 
   return (
     <div className="p-6 space-y-6">
       {/* Folders */}
       {folders.length > 0 && (
         <div>
-          <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">Folders</h3>
+          <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">
+            Folders
+          </h3>
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3">
-            {folders.map(folder => (
+            {folders.map((folder) => (
               <div
                 key={folder.id}
-                onClick={e => onItemClick(folder, e)}
+                onClick={(e) => onItemClick(folder, e)}
                 onDoubleClick={() => onItemDoubleClick(folder)}
-                onContextMenu={e => onContextMenu(e, folder)}
+                onContextMenu={(e) => onContextMenu(e, folder)}
                 className={`group relative flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-all hover:shadow-md ${
                   selectedItems.has(folder.id)
                     ? "border-primary bg-primary/5 shadow-sm"
@@ -723,8 +936,8 @@ function GridView({
                   {renamingItem === folder.id ? (
                     <input
                       value={renameValue}
-                      onChange={e => onRenameValueChange(e.target.value)}
-                      onKeyDown={e => {
+                      onChange={(e) => onRenameValueChange(e.target.value)}
+                      onKeyDown={(e) => {
                         if (e.key === "Enter") onRename(folder.id, renameValue);
                         if (e.key === "Escape") onCancelRename();
                       }}
@@ -735,7 +948,9 @@ function GridView({
                   ) : (
                     <div className="text-sm font-medium truncate">{folder.name}</div>
                   )}
-                  <div className="text-[10px] text-muted-foreground">{folderItemCount(folder.id)} items</div>
+                  <div className="text-[10px] text-muted-foreground">
+                    {folderItemCount(folder.id)} items
+                  </div>
                 </div>
                 {folder.starred && (
                   <Star className="w-3 h-3 text-amber-500 fill-amber-500 absolute top-2 right-2" />
@@ -749,16 +964,18 @@ function GridView({
       {/* Files */}
       {filesOnly.length > 0 && (
         <div>
-          <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">Files</h3>
+          <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">
+            Files
+          </h3>
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3">
-            {filesOnly.map(file => {
+            {filesOnly.map((file) => {
               const AccessIcon = ACCESS_ICONS[file.access];
               return (
                 <div
                   key={file.id}
-                  onClick={e => onItemClick(file, e)}
+                  onClick={(e) => onItemClick(file, e)}
                   onDoubleClick={() => onItemDoubleClick(file)}
-                  onContextMenu={e => onContextMenu(e, file)}
+                  onContextMenu={(e) => onContextMenu(e, file)}
                   className={`group relative flex flex-col rounded-xl border cursor-pointer transition-all hover:shadow-md overflow-hidden ${
                     selectedItems.has(file.id)
                       ? "border-primary bg-primary/5 shadow-sm"
@@ -766,21 +983,30 @@ function GridView({
                   }`}
                 >
                   {/* File Preview Area */}
-                  <div className={`h-28 flex items-center justify-center ${getFileColorBg(file.type)} relative`}>
+                  <div
+                    className={`h-28 flex items-center justify-center ${getFileColorBg(file.type)} relative`}
+                  >
                     {getFileIcon(file.type, 24)}
                     <div className="absolute top-2 right-2 flex items-center gap-1">
                       {file.starred && (
                         <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
                       )}
                       <button
-                        onClick={e => { e.stopPropagation(); onToggleStar(file.id); }}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onToggleStar(file.id);
+                        }}
                         className={`p-1 rounded-md bg-card/80 backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-opacity ${file.starred ? "!opacity-100" : ""}`}
                       >
-                        <Star className={`w-3 h-3 ${file.starred ? "text-amber-500 fill-amber-500" : "text-muted-foreground"}`} />
+                        <Star
+                          className={`w-3 h-3 ${file.starred ? "text-amber-500 fill-amber-500" : "text-muted-foreground"}`}
+                        />
                       </button>
                     </div>
                     <div className="absolute top-2 left-2">
-                      <div className={`px-1.5 py-0.5 rounded text-[8px] font-bold uppercase bg-card/80 backdrop-blur-sm text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity`}>
+                      <div
+                        className={`px-1.5 py-0.5 rounded text-[8px] font-bold uppercase bg-card/80 backdrop-blur-sm text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity`}
+                      >
                         {file.type}
                       </div>
                     </div>
@@ -791,8 +1017,8 @@ function GridView({
                     {renamingItem === file.id ? (
                       <input
                         value={renameValue}
-                        onChange={e => onRenameValueChange(e.target.value)}
-                        onKeyDown={e => {
+                        onChange={(e) => onRenameValueChange(e.target.value)}
+                        onKeyDown={(e) => {
                           if (e.key === "Enter") onRename(file.id, renameValue);
                           if (e.key === "Escape") onCancelRename();
                         }}
@@ -801,7 +1027,9 @@ function GridView({
                         className="text-xs font-medium w-full bg-transparent border-b border-primary outline-none"
                       />
                     ) : (
-                      <div className="text-xs font-medium truncate" title={file.name}>{file.name}</div>
+                      <div className="text-xs font-medium truncate" title={file.name}>
+                        {file.name}
+                      </div>
                     )}
                     <div className="flex items-center justify-between text-[10px] text-muted-foreground">
                       <span>{formatBytes(file.size)}</span>
@@ -809,7 +1037,9 @@ function GridView({
                         <AccessIcon className="w-2.5 h-2.5" />
                       </span>
                     </div>
-                    <div className="text-[10px] text-muted-foreground truncate">{formatDate(file.modifiedAt)}</div>
+                    <div className="text-[10px] text-muted-foreground truncate">
+                      {formatDate(file.modifiedAt)}
+                    </div>
                   </div>
                 </div>
               );
@@ -824,9 +1054,22 @@ function GridView({
 // ─── List View ────────────────────────────────────────────────────────────────
 
 function ListView({
-  items, selectedItems, selectedItem, sortField, sortDirection,
-  renamingItem, renameValue, onRenameValueChange, onRename, onCancelRename,
-  onToggleSort, onItemClick, onItemDoubleClick, onContextMenu, onToggleStar, folderItemCount,
+  items,
+  selectedItems,
+  selectedItem,
+  sortField,
+  sortDirection,
+  renamingItem,
+  renameValue,
+  onRenameValueChange,
+  onRename,
+  onCancelRename,
+  onToggleSort,
+  onItemClick,
+  onItemDoubleClick,
+  onContextMenu,
+  onToggleStar,
+  folderItemCount,
 }: {
   items: StorageItem[];
   selectedItems: Set<string>;
@@ -847,7 +1090,11 @@ function ListView({
 }) {
   const SortIcon = ({ field }: { field: SortField }) => {
     if (sortField !== field) return <ArrowUpDown className="w-3 h-3 text-muted-foreground/40" />;
-    return sortDirection === "asc" ? <SortAsc className="w-3 h-3 text-primary" /> : <SortDesc className="w-3 h-3 text-primary" />;
+    return sortDirection === "asc" ? (
+      <SortAsc className="w-3 h-3 text-primary" />
+    ) : (
+      <SortDesc className="w-3 h-3 text-primary" />
+    );
   };
 
   return (
@@ -857,7 +1104,10 @@ function ListView({
           <tr className="border-b border-border">
             <th className="text-left py-2.5 px-3 w-8"></th>
             <th className="text-left py-2.5 px-3">
-              <button onClick={() => onToggleSort("name")} className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground font-medium">
+              <button
+                onClick={() => onToggleSort("name")}
+                className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground font-medium"
+              >
                 Name <SortIcon field="name" />
               </button>
             </th>
@@ -865,12 +1115,18 @@ function ListView({
               <span className="text-xs text-muted-foreground font-medium">Owner</span>
             </th>
             <th className="text-left py-2.5 px-3 hidden md:table-cell">
-              <button onClick={() => onToggleSort("modified")} className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground font-medium">
+              <button
+                onClick={() => onToggleSort("modified")}
+                className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground font-medium"
+              >
                 Modified <SortIcon field="modified" />
               </button>
             </th>
             <th className="text-right py-2.5 px-3 hidden sm:table-cell">
-              <button onClick={() => onToggleSort("size")} className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground font-medium ml-auto">
+              <button
+                onClick={() => onToggleSort("size")}
+                className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground font-medium ml-auto"
+              >
                 Size <SortIcon field="size" />
               </button>
             </th>
@@ -881,25 +1137,30 @@ function ListView({
           </tr>
         </thead>
         <tbody>
-          {items.map(item => {
+          {items.map((item) => {
             const AccessIcon = ACCESS_ICONS[item.access];
             const isSelected = selectedItems.has(item.id);
             return (
               <tr
                 key={item.id}
-                onClick={e => onItemClick(item, e)}
+                onClick={(e) => onItemClick(item, e)}
                 onDoubleClick={() => onItemDoubleClick(item)}
-                onContextMenu={e => onContextMenu(e, item)}
+                onContextMenu={(e) => onContextMenu(e, item)}
                 className={`group border-b border-border/50 cursor-pointer transition-colors ${
                   isSelected ? "bg-primary/5" : "hover:bg-secondary/50"
                 }`}
               >
                 <td className="py-2 px-3">
                   <button
-                    onClick={e => { e.stopPropagation(); onToggleStar(item.id); }}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onToggleStar(item.id);
+                    }}
                     className={`p-0.5 rounded transition-opacity ${item.starred ? "opacity-100" : "opacity-0 group-hover:opacity-100"}`}
                   >
-                    <Star className={`w-3.5 h-3.5 ${item.starred ? "text-amber-500 fill-amber-500" : "text-muted-foreground"}`} />
+                    <Star
+                      className={`w-3.5 h-3.5 ${item.starred ? "text-amber-500 fill-amber-500" : "text-muted-foreground"}`}
+                    />
                   </button>
                 </td>
                 <td className="py-2 px-3">
@@ -909,7 +1170,9 @@ function ListView({
                         <Folder className="w-4 h-4 text-amber-600 dark:text-amber-400" />
                       </div>
                     ) : (
-                      <div className={`w-8 h-8 rounded-lg ${getFileColorBg(item.type)} flex items-center justify-center flex-shrink-0`}>
+                      <div
+                        className={`w-8 h-8 rounded-lg ${getFileColorBg(item.type)} flex items-center justify-center flex-shrink-0`}
+                      >
                         {getFileIcon(item.type, 16)}
                       </div>
                     )}
@@ -917,8 +1180,8 @@ function ListView({
                       {renamingItem === item.id ? (
                         <input
                           value={renameValue}
-                          onChange={e => onRenameValueChange(e.target.value)}
-                          onKeyDown={e => {
+                          onChange={(e) => onRenameValueChange(e.target.value)}
+                          onKeyDown={(e) => {
                             if (e.key === "Enter") onRename(item.id, renameValue);
                             if (e.key === "Escape") onCancelRename();
                           }}
@@ -930,11 +1193,16 @@ function ListView({
                         <div className="text-sm font-medium truncate">{item.name}</div>
                       )}
                       {item.isFolder && (
-                        <div className="text-[10px] text-muted-foreground">{folderItemCount(item.id)} items</div>
+                        <div className="text-[10px] text-muted-foreground">
+                          {folderItemCount(item.id)} items
+                        </div>
                       )}
                     </div>
                     {item.source && !item.isFolder && (
-                      <Badge variant="outline" className="text-[8px] font-mono px-1 py-0 h-4 hidden 2xl:inline-flex">
+                      <Badge
+                        variant="outline"
+                        className="text-[8px] font-mono px-1 py-0 h-4 hidden 2xl:inline-flex"
+                      >
                         {item.source}
                       </Badge>
                     )}
@@ -945,7 +1213,9 @@ function ListView({
                     <div className="w-5 h-5 rounded-full bg-secondary flex items-center justify-center text-[8px] font-bold flex-shrink-0">
                       {item.owner.initials}
                     </div>
-                    <span className="text-xs text-muted-foreground truncate">{item.owner.name}</span>
+                    <span className="text-xs text-muted-foreground truncate">
+                      {item.owner.name}
+                    </span>
                   </div>
                 </td>
                 <td className="py-2 px-3 text-xs text-muted-foreground hidden md:table-cell">
@@ -961,7 +1231,10 @@ function ListView({
                 </td>
                 <td className="py-2 px-3 text-right">
                   <button
-                    onClick={e => { e.stopPropagation(); onContextMenu(e, item); }}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onContextMenu(e, item);
+                    }}
                     className="p-1 rounded-md hover:bg-secondary opacity-0 group-hover:opacity-100 transition-opacity"
                   >
                     <MoreHorizontal className="w-4 h-4 text-muted-foreground" />
@@ -978,7 +1251,15 @@ function ListView({
 
 // ─── Detail Panel ─────────────────────────────────────────────────────────────
 
-function DetailPanel({ item, onClose, onToggleStar }: { item: StorageItem; onClose: () => void; onToggleStar: (id: string) => void }) {
+function DetailPanel({
+  item,
+  onClose,
+  onToggleStar,
+}: {
+  item: StorageItem;
+  onClose: () => void;
+  onToggleStar: (id: string) => void;
+}) {
   const AccessIcon = ACCESS_ICONS[item.access];
 
   return (
@@ -992,7 +1273,9 @@ function DetailPanel({ item, onClose, onToggleStar }: { item: StorageItem; onClo
       <ScrollArea className="flex-1">
         <div className="p-4 space-y-6">
           {/* Preview */}
-          <div className={`w-full h-40 rounded-xl ${item.isFolder ? "bg-amber-50 dark:bg-amber-900/20" : getFileColorBg(item.type)} flex items-center justify-center`}>
+          <div
+            className={`w-full h-40 rounded-xl ${item.isFolder ? "bg-amber-50 dark:bg-amber-900/20" : getFileColorBg(item.type)} flex items-center justify-center`}
+          >
             {item.isFolder ? (
               <FolderOpen className="w-16 h-16 text-amber-500" />
             ) : (
@@ -1008,16 +1291,23 @@ function DetailPanel({ item, onClose, onToggleStar }: { item: StorageItem; onClo
                 <p className="text-xs text-muted-foreground mt-1">{item.description}</p>
               )}
             </div>
-            <button onClick={() => onToggleStar(item.id)} className="p-1 rounded-md hover:bg-secondary flex-shrink-0">
-              <Star className={`w-4 h-4 ${item.starred ? "text-amber-500 fill-amber-500" : "text-muted-foreground"}`} />
+            <button
+              onClick={() => onToggleStar(item.id)}
+              className="p-1 rounded-md hover:bg-secondary flex-shrink-0"
+            >
+              <Star
+                className={`w-4 h-4 ${item.starred ? "text-amber-500 fill-amber-500" : "text-muted-foreground"}`}
+              />
             </button>
           </div>
 
           {/* Tags */}
           {item.tags.length > 0 && (
             <div className="flex flex-wrap gap-1.5">
-              {item.tags.map(tag => (
-                <Badge key={tag} variant="secondary" className="text-[10px] px-2 py-0.5">{tag}</Badge>
+              {item.tags.map((tag) => (
+                <Badge key={tag} variant="secondary" className="text-[10px] px-2 py-0.5">
+                  {tag}
+                </Badge>
               ))}
             </div>
           )}
@@ -1045,7 +1335,9 @@ function DetailPanel({ item, onClose, onToggleStar }: { item: StorageItem; onClo
             <div className="flex items-center justify-between text-xs">
               <span className="text-muted-foreground">Owner</span>
               <span className="font-medium flex items-center gap-1.5">
-                <span className="w-5 h-5 rounded-full bg-secondary flex items-center justify-center text-[8px] font-bold">{item.owner.initials}</span>
+                <span className="w-5 h-5 rounded-full bg-secondary flex items-center justify-center text-[8px] font-bold">
+                  {item.owner.initials}
+                </span>
                 {item.owner.name}
               </span>
             </div>
@@ -1074,11 +1366,18 @@ function DetailPanel({ item, onClose, onToggleStar }: { item: StorageItem; onClo
           {/* Provenance */}
           {item.provenance && item.provenance.length > 0 && (
             <div>
-              <h4 className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider mb-2">Provenance</h4>
+              <h4 className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider mb-2">
+                Provenance
+              </h4>
               <div className="space-y-2">
                 {item.provenance.map((p, i) => (
-                  <div key={i} className="flex items-center gap-2 text-xs p-2 bg-secondary/50 rounded-lg">
-                    <span className="font-mono text-[10px] bg-primary/10 text-primary px-1.5 py-0.5 rounded font-bold">{p.sourceToolName}</span>
+                  <div
+                    key={i}
+                    className="flex items-center gap-2 text-xs p-2 bg-secondary/50 rounded-lg"
+                  >
+                    <span className="font-mono text-[10px] bg-primary/10 text-primary px-1.5 py-0.5 rounded font-bold">
+                      {p.sourceToolName}
+                    </span>
                     <span className="text-muted-foreground">synced {formatDate(p.syncedAt)}</span>
                   </div>
                 ))}
@@ -1097,7 +1396,11 @@ function DetailPanel({ item, onClose, onToggleStar }: { item: StorageItem; onClo
             <Button variant="outline" size="sm" className="w-full gap-2 justify-start">
               <Copy className="w-4 h-4" /> Make a Copy
             </Button>
-            <Button variant="outline" size="sm" className="w-full gap-2 justify-start text-destructive hover:text-destructive">
+            <Button
+              variant="outline"
+              size="sm"
+              className="w-full gap-2 justify-start text-destructive hover:text-destructive"
+            >
               <Trash2 className="w-4 h-4" /> Move to Trash
             </Button>
           </div>
@@ -1142,12 +1445,17 @@ function ActivityPanel({ onClose }: { onClose: () => void }) {
       </div>
       <ScrollArea className="flex-1">
         <div className="p-4 space-y-1">
-          {ACTIVITY_LOG.map(activity => {
+          {ACTIVITY_LOG.map((activity) => {
             const Icon = actionIcons[activity.action] || File;
             const colorClass = actionColors[activity.action] || "text-gray-500 bg-gray-50";
             return (
-              <div key={activity.id} className="flex gap-3 p-2 rounded-lg hover:bg-secondary/50 transition-colors">
-                <div className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ${colorClass}`}>
+              <div
+                key={activity.id}
+                className="flex gap-3 p-2 rounded-lg hover:bg-secondary/50 transition-colors"
+              >
+                <div
+                  className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ${colorClass}`}
+                >
                   <Icon className="w-4 h-4" />
                 </div>
                 <div className="min-w-0 flex-1">
@@ -1170,20 +1478,62 @@ function ActivityPanel({ onClose }: { onClose: () => void }) {
 // ─── Context Menu ─────────────────────────────────────────────────────────────
 
 function ContextMenuOverlay({
-  x, y, item, onClose, onOpen, onRename, onStar, onDelete, onDetails,
+  x,
+  y,
+  item,
+  onClose,
+  onOpen,
+  onRename,
+  onStar,
+  onDelete,
+  onDetails,
 }: {
-  x: number; y: number; item: StorageItem;
-  onClose: () => void; onOpen: () => void; onRename: () => void;
-  onStar: () => void; onDelete: () => void; onDetails: () => void;
+  x: number;
+  y: number;
+  item: StorageItem;
+  onClose: () => void;
+  onOpen: () => void;
+  onRename: () => void;
+  onStar: () => void;
+  onDelete: () => void;
+  onDetails: () => void;
 }) {
   const menuItems = [
-    { icon: item.isFolder ? FolderOpen : Eye, label: item.isFolder ? "Open" : "Preview", action: onOpen },
-    { icon: Download, label: "Download", action: () => { onClose(); } },
+    {
+      icon: item.isFolder ? FolderOpen : Eye,
+      label: item.isFolder ? "Open" : "Preview",
+      action: onOpen,
+    },
+    {
+      icon: Download,
+      label: "Download",
+      action: () => {
+        onClose();
+      },
+    },
     { icon: Pencil, label: "Rename", action: onRename },
     { icon: Star, label: item.starred ? "Remove Star" : "Add Star", action: onStar },
-    { icon: Share2, label: "Share", action: () => { onClose(); } },
-    { icon: Copy, label: "Make a Copy", action: () => { onClose(); } },
-    { icon: Move, label: "Move to...", action: () => { onClose(); } },
+    {
+      icon: Share2,
+      label: "Share",
+      action: () => {
+        onClose();
+      },
+    },
+    {
+      icon: Copy,
+      label: "Make a Copy",
+      action: () => {
+        onClose();
+      },
+    },
+    {
+      icon: Move,
+      label: "Move to...",
+      action: () => {
+        onClose();
+      },
+    },
     null, // divider
     { icon: Info, label: "Details", action: onDetails },
     null,

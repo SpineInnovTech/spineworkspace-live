@@ -8,30 +8,34 @@ export function Problem() {
       icon: <MessageSquareOff className="w-8 h-8 text-iw-pink" />,
       number: "01",
       title: "AI Chats Disappear",
-      description: "You have an incredible brainstorming session with ChatGPT, Claude, or Gemini. You shape an idea, refine strategy, get clarity. Then the tab closes — and the intelligence is gone. Three weeks later, you start over.",
-      pain: "AI becomes a treadmill — not a memory."
+      description:
+        "You have an incredible brainstorming session with ChatGPT, Claude, or Gemini. You shape an idea, refine strategy, get clarity. Then the tab closes — and the intelligence is gone. Three weeks later, you start over.",
+      pain: "AI becomes a treadmill — not a memory.",
     },
     {
       icon: <DatabaseZap className="w-8 h-8 text-iw-pink" />,
       number: "02",
       title: "Data Is Everywhere, Delivers Nothing",
-      description: "CRM has accounts. Billing has payments. Support has tickets. Slack has real conversations. Email has commitments. Each tool holds a piece, but no one sees the whole customer.",
-      pain: "You have data everywhere — but intelligence nowhere."
+      description:
+        "CRM has accounts. Billing has payments. Support has tickets. Slack has real conversations. Email has commitments. Each tool holds a piece, but no one sees the whole customer.",
+      pain: "You have data everywhere — but intelligence nowhere.",
     },
     {
       icon: <FileQuestion className="w-8 h-8 text-iw-pink" />,
       number: "03",
       title: "Documents Go In, Nothing Comes Out",
-      description: "Strategy docs in Notion. Meeting notes in Google Docs. Contracts in Dropbox. Research in PDFs. Each took real effort — but later, no one can find them, and insights don't surface when decisions are made.",
-      pain: "Your best thinking becomes archived content."
+      description:
+        "Strategy docs in Notion. Meeting notes in Google Docs. Contracts in Dropbox. Research in PDFs. Each took real effort — but later, no one can find them, and insights don't surface when decisions are made.",
+      pain: "Your best thinking becomes archived content.",
     },
     {
       icon: <Wrench className="w-8 h-8 text-iw-pink" />,
       number: "04",
       title: "You Do Plumbing Every Single Day",
-      description: "Copy/paste between apps. Export/import spreadsheets. Update the same truth in three places. Chase 'where is that doc?' Rebuild dashboards because numbers don't match.",
-      pain: "You're not doing your job. You're maintaining a broken system of context."
-    }
+      description:
+        "Copy/paste between apps. Export/import spreadsheets. Update the same truth in three places. Chase 'where is that doc?' Rebuild dashboards because numbers don't match.",
+      pain: "You're not doing your job. You're maintaining a broken system of context.",
+    },
   ];
 
   return (
@@ -45,11 +49,13 @@ export function Problem() {
           className="text-center mb-16 md:mb-24"
         >
           <h2 className="text-4xl md:text-5xl font-black text-iw-blue-deep leading-[1.1] mb-8 tracking-tight">
-            The Four Problems<br />
+            The Four Problems
+            <br />
             <span className="text-iw-pink">Draining Every Team</span>
           </h2>
           <p className="text-xl text-slate-500 max-w-2xl mx-auto leading-relaxed font-medium">
-            Modern teams aren't struggling because they lack talent. They're struggling because their work lives in fragments — and every day becomes plumbing.
+            Modern teams aren't struggling because they lack talent. They're struggling because
+            their work lives in fragments — and every day becomes plumbing.
           </p>
         </motion.div>
 
@@ -69,7 +75,9 @@ export function Problem() {
                   {p.icon}
                 </div>
                 <div>
-                  <span className="text-[10px] font-black text-iw-pink tracking-[0.3em] uppercase">{p.number}</span>
+                  <span className="text-[10px] font-black text-iw-pink tracking-[0.3em] uppercase">
+                    {p.number}
+                  </span>
                   <h3 className="text-xl font-black text-iw-blue-deep tracking-tight">{p.title}</h3>
                 </div>
               </div>

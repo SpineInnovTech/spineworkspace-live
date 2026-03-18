@@ -34,13 +34,13 @@ configs/
 
 These are linked from the repository root (symlinks):
 
-| File | Original Location | Purpose |
-|------|------------------|---------|
-| `tsconfig.base.json` | `configs/root/tsconfig.base.json` | Shared TypeScript base config |
-| `turbo.json` | `configs/root/turbo.json` | Turborepo build pipeline |
-| `pnpm-workspace.yaml` | `configs/root/pnpm-workspace.yaml` | pnpm workspace definition |
-| `vercel.json` | `configs/root/vercel.json` | Vercel deployment settings |
-| `firebase.json` | `configs/root/firebase.json` | Firebase hosting config |
+| File                  | Original Location                  | Purpose                       |
+| --------------------- | ---------------------------------- | ----------------------------- |
+| `tsconfig.base.json`  | `configs/root/tsconfig.base.json`  | Shared TypeScript base config |
+| `turbo.json`          | `configs/root/turbo.json`          | Turborepo build pipeline      |
+| `pnpm-workspace.yaml` | `configs/root/pnpm-workspace.yaml` | pnpm workspace definition     |
+| `vercel.json`         | `configs/root/vercel.json`         | Vercel deployment settings    |
+| `firebase.json`       | `configs/root/firebase.json`       | Firebase hosting config       |
 
 ---
 
@@ -48,11 +48,11 @@ These are linked from the repository root (symlinks):
 
 Each service in `services/` has its own:
 
-| File | Purpose | Movable? |
-|------|---------|----------|
+| File            | Purpose                         | Movable?                          |
+| --------------- | ------------------------------- | --------------------------------- |
 | `wrangler.toml` | Cloudflare Worker configuration | ❌ Must stay in service directory |
-| `tsconfig.json` | TypeScript configuration | ❌ Must stay in service directory |
-| `package.json` | NPM package definition | ❌ Must stay in service directory |
+| `tsconfig.json` | TypeScript configuration        | ❌ Must stay in service directory |
+| `package.json`  | NPM package definition          | ❌ Must stay in service directory |
 
 Use the templates in `configs/templates/services/` when creating new services.
 
@@ -62,11 +62,11 @@ Use the templates in `configs/templates/services/` when creating new services.
 
 Each package in `packages/` has its own:
 
-| File | Purpose | Movable? |
-|------|---------|----------|
-| `tsconfig.json` | TypeScript configuration | ❌ Must stay in package directory |
+| File             | Purpose                             | Movable?                          |
+| ---------------- | ----------------------------------- | --------------------------------- |
+| `tsconfig.json`  | TypeScript configuration            | ❌ Must stay in package directory |
 | `tsup.config.ts` | Build configuration (if using tsup) | ❌ Must stay in package directory |
-| `package.json` | NPM package definition | ❌ Must stay in package directory |
+| `package.json`   | NPM package definition              | ❌ Must stay in package directory |
 
 Use the templates in `configs/templates/packages/` when creating new packages.
 
@@ -101,10 +101,12 @@ cp -r configs/templates/packages packages/my-new-package
 ## TypeScript Configuration Strategy
 
 ### Root Base Config
+
 - `configs/root/tsconfig.base.json`: Shared compiler options
 - Referenced by all service/package tsconfig.json files
 
 ### Service Config Pattern
+
 ```json
 {
   "extends": "../../configs/root/tsconfig.base.json",
@@ -117,6 +119,7 @@ cp -r configs/templates/packages packages/my-new-package
 ```
 
 ### Package Config Pattern
+
 ```json
 {
   "extends": "../../configs/root/tsconfig.base.json",
@@ -142,12 +145,15 @@ cp -r configs/templates/packages packages/my-new-package
 ## Updating Configs
 
 ### Root Configs
+
 Edit directly in `configs/root/`. Changes are immediate (symlinked).
 
 ### Service Configs
+
 Edit in-place in `services/{name}/`. Templates in `configs/templates/` are for new services only.
 
 ### Package Configs
+
 Edit in-place in `packages/{name}/`. Templates in `configs/templates/` are for new packages only.
 
 ---
@@ -156,12 +162,14 @@ Edit in-place in `packages/{name}/`. Templates in `configs/templates/` are for n
 
 **Date**: 2026-02-10
 **Changes**:
+
 - Moved root configs to `configs/root/`
 - Created symlinks in repository root
 - Added templates directory
 - Created this documentation
 
-**Impact**: 
+**Impact**:
+
 - No functional changes - configs are symlinked
 - Better organization and discoverability
 - Templates for future growth

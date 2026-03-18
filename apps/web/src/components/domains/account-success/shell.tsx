@@ -5,11 +5,34 @@
  */
 import { useState, useEffect, useCallback } from "react";
 import {
-  LayoutDashboard, HeartPulse, Users, Briefcase, CheckSquare,
-  Calendar, FileText, FolderOpen, Search, Bell, Plus, Sparkles,
-  Brain, Command, RefreshCw, AlertTriangle, Settings,
-  Target, Layers, Zap, Wifi, Activity, Rocket, ShieldAlert,
-  UserCircle, MessageSquare, ClipboardList, Lightbulb,
+  LayoutDashboard,
+  HeartPulse,
+  Users,
+  Briefcase,
+  CheckSquare,
+  Calendar,
+  FileText,
+  FolderOpen,
+  Search,
+  Bell,
+  Plus,
+  Sparkles,
+  Brain,
+  Command,
+  RefreshCw,
+  AlertTriangle,
+  Settings,
+  Target,
+  Layers,
+  Zap,
+  Wifi,
+  Activity,
+  Rocket,
+  ShieldAlert,
+  UserCircle,
+  MessageSquare,
+  ClipboardList,
+  Lightbulb,
   TrendingUp,
 } from "lucide-react";
 import { DomainSidebar, type NavItem } from "../domain-sidebar";
@@ -42,28 +65,119 @@ const domain = domainConfigs["account-success"];
 const navItems: NavItem[] = [
   // Executive Lenses
   { id: "dashboard", label: "Home", icon: <LayoutDashboard className="w-4 h-4" /> },
-  { id: "product-client", label: "Product Intelligence", icon: <Sparkles className="w-4 h-4" />, section: "Executive" },
-  { id: "company-growth", label: "Company Growth", icon: <TrendingUp className="w-4 h-4" />, section: "Executive" },
+  {
+    id: "product-client",
+    label: "Product Intelligence",
+    icon: <Sparkles className="w-4 h-4" />,
+    section: "Executive",
+  },
+  {
+    id: "company-growth",
+    label: "Company Growth",
+    icon: <TrendingUp className="w-4 h-4" />,
+    section: "Executive",
+  },
   // Core
-  { id: "account-master", label: "Account Master", icon: <HeartPulse className="w-4 h-4" />, badge: "8", section: "Core" },
-  { id: "people-team", label: "People & Team", icon: <Users className="w-4 h-4" />, section: "Core" },
+  {
+    id: "account-master",
+    label: "Account Master",
+    icon: <HeartPulse className="w-4 h-4" />,
+    badge: "8",
+    section: "Core",
+  },
+  {
+    id: "people-team",
+    label: "People & Team",
+    icon: <Users className="w-4 h-4" />,
+    section: "Core",
+  },
   // Strategy
-  { id: "business-context", label: "Business Context", icon: <Briefcase className="w-4 h-4" />, section: "Strategy" },
-  { id: "strategic-objectives", label: "Objectives", icon: <Target className="w-4 h-4" />, section: "Strategy", badge: "5" },
-  { id: "stakeholder-outcomes", label: "Outcomes", icon: <UserCircle className="w-4 h-4" />, section: "Strategy" },
-  { id: "success-plans", label: "Success Plans", icon: <ClipboardList className="w-4 h-4" />, section: "Strategy" },
+  {
+    id: "business-context",
+    label: "Business Context",
+    icon: <Briefcase className="w-4 h-4" />,
+    section: "Strategy",
+  },
+  {
+    id: "strategic-objectives",
+    label: "Objectives",
+    icon: <Target className="w-4 h-4" />,
+    section: "Strategy",
+    badge: "5",
+  },
+  {
+    id: "stakeholder-outcomes",
+    label: "Outcomes",
+    icon: <UserCircle className="w-4 h-4" />,
+    section: "Strategy",
+  },
+  {
+    id: "success-plans",
+    label: "Success Plans",
+    icon: <ClipboardList className="w-4 h-4" />,
+    section: "Strategy",
+  },
   // Capabilities
-  { id: "capabilities", label: "Capabilities", icon: <Layers className="w-4 h-4" />, section: "Capabilities" },
-  { id: "value-streams", label: "Value Streams", icon: <Zap className="w-4 h-4" />, section: "Capabilities" },
-  { id: "api-portfolio", label: "API Portfolio", icon: <Wifi className="w-4 h-4" />, section: "Capabilities", badge: "7" },
+  {
+    id: "capabilities",
+    label: "Capabilities",
+    icon: <Layers className="w-4 h-4" />,
+    section: "Capabilities",
+  },
+  {
+    id: "value-streams",
+    label: "Value Streams",
+    icon: <Zap className="w-4 h-4" />,
+    section: "Capabilities",
+  },
+  {
+    id: "api-portfolio",
+    label: "API Portfolio",
+    icon: <Wifi className="w-4 h-4" />,
+    section: "Capabilities",
+    badge: "7",
+  },
   // Operations
-  { id: "platform-health", label: "Health Metrics", icon: <Activity className="w-4 h-4" />, section: "Operations" },
-  { id: "initiatives", label: "Initiatives", icon: <Rocket className="w-4 h-4" />, section: "Operations" },
-  { id: "tasks", label: "Tasks", icon: <CheckSquare className="w-4 h-4" />, section: "Operations", badge: "3" },
+  {
+    id: "platform-health",
+    label: "Health Metrics",
+    icon: <Activity className="w-4 h-4" />,
+    section: "Operations",
+  },
+  {
+    id: "initiatives",
+    label: "Initiatives",
+    icon: <Rocket className="w-4 h-4" />,
+    section: "Operations",
+  },
+  {
+    id: "tasks",
+    label: "Tasks",
+    icon: <CheckSquare className="w-4 h-4" />,
+    section: "Operations",
+    badge: "3",
+  },
   // Risk & Insights
-  { id: "risk-register", label: "Risk Register", icon: <ShieldAlert className="w-4 h-4" />, section: "Risk & Insights", badge: "2" },
-  { id: "engagement-log", label: "Engagement Log", icon: <MessageSquare className="w-4 h-4" />, section: "Risk & Insights" },
-  { id: "insights", label: "Insights", icon: <Lightbulb className="w-4 h-4" />, section: "Risk & Insights", badge: "3" },
+  {
+    id: "risk-register",
+    label: "Risk Register",
+    icon: <ShieldAlert className="w-4 h-4" />,
+    section: "Risk & Insights",
+    badge: "2",
+  },
+  {
+    id: "engagement-log",
+    label: "Engagement Log",
+    icon: <MessageSquare className="w-4 h-4" />,
+    section: "Risk & Insights",
+  },
+  {
+    id: "insights",
+    label: "Insights",
+    icon: <Lightbulb className="w-4 h-4" />,
+    section: "Risk & Insights",
+    badge: "3",
+  },
 ];
 
 interface AccountSuccessShellProps {
@@ -71,11 +185,14 @@ interface AccountSuccessShellProps {
   onOpenIntelligence?: () => void;
 }
 
-export function AccountSuccessShell({ onSwitchDomain, onOpenIntelligence }: AccountSuccessShellProps) {
+export function AccountSuccessShell({
+  onSwitchDomain,
+  onOpenIntelligence,
+}: AccountSuccessShellProps) {
   const [activeView, setActiveView] = useState("dashboard");
   const [collapsed, setCollapsed] = useState(false);
   const [internalIntelligenceOpen, setInternalIntelligenceOpen] = useState(false);
-  
+
   const setIntelligenceOpen = onOpenIntelligence || setInternalIntelligenceOpen;
   const intelligenceOpen = onOpenIntelligence ? false : internalIntelligenceOpen; // If external, internal is always closed or ignored
   const [commandOpen, setCommandOpen] = useState(false);
@@ -86,11 +203,11 @@ export function AccountSuccessShell({ onSwitchDomain, onOpenIntelligence }: Acco
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key === "i") {
         e.preventDefault();
-        setIntelligenceOpen(prev => !prev);
+        setIntelligenceOpen((prev) => !prev);
       }
       if ((e.metaKey || e.ctrlKey) && e.key === "k") {
         e.preventDefault();
-        setCommandOpen(prev => !prev);
+        setCommandOpen((prev) => !prev);
       }
     };
     window.addEventListener("keydown", handleKeyDown);
@@ -99,30 +216,50 @@ export function AccountSuccessShell({ onSwitchDomain, onOpenIntelligence }: Acco
 
   const renderView = () => {
     switch (activeView) {
-      case "dashboard": return <AccountSuccessDashboard />;
-      case "account-master": return <AccountMasterView />;
-      case "people-team": return <PeopleTeamView />;
-      case "business-context": return <BusinessContextView />;
-      case "strategic-objectives": return <StrategicObjectivesView />;
-      case "stakeholder-outcomes": return <StakeholderOutcomesView />;
-      case "success-plans": return <SuccessPlansView />;
-      case "capabilities": return <CapabilitiesView />;
-      case "value-streams": return <ValueStreamsView />;
-      case "api-portfolio": return <ApiPortfolioView />;
-      case "platform-health": return <PlatformHealthView />;
-      case "initiatives": return <InitiativesView />;
-      case "tasks": return <TaskManagerView />;
-      case "risk-register": return <RiskRegisterView />;
-      case "engagement-log": return <EngagementLogView />;
-      case "insights": return <InsightsView />;
-      case "product-client": return <ProductClientView />;
-      case "company-growth": return <CompanyGrowthView />;
+      case "dashboard":
+        return <AccountSuccessDashboard />;
+      case "account-master":
+        return <AccountMasterView />;
+      case "people-team":
+        return <PeopleTeamView />;
+      case "business-context":
+        return <BusinessContextView />;
+      case "strategic-objectives":
+        return <StrategicObjectivesView />;
+      case "stakeholder-outcomes":
+        return <StakeholderOutcomesView />;
+      case "success-plans":
+        return <SuccessPlansView />;
+      case "capabilities":
+        return <CapabilitiesView />;
+      case "value-streams":
+        return <ValueStreamsView />;
+      case "api-portfolio":
+        return <ApiPortfolioView />;
+      case "platform-health":
+        return <PlatformHealthView />;
+      case "initiatives":
+        return <InitiativesView />;
+      case "tasks":
+        return <TaskManagerView />;
+      case "risk-register":
+        return <RiskRegisterView />;
+      case "engagement-log":
+        return <EngagementLogView />;
+      case "insights":
+        return <InsightsView />;
+      case "product-client":
+        return <ProductClientView />;
+      case "company-growth":
+        return <CompanyGrowthView />;
       default:
         return (
           <div className="flex items-center justify-center h-full">
             <div className="text-center space-y-2">
               <div className="text-3xl">{domain.icon}</div>
-              <p className="text-sm text-muted-foreground capitalize">{activeView.replace(/-/g, " ")} — Coming soon</p>
+              <p className="text-sm text-muted-foreground capitalize">
+                {activeView.replace(/-/g, " ")} — Coming soon
+              </p>
             </div>
           </div>
         );
@@ -180,7 +317,9 @@ export function AccountSuccessShell({ onSwitchDomain, onOpenIntelligence }: Acco
             >
               <Command className="w-3 h-3" />
               <span className="hidden sm:inline">Search</span>
-              <span className="text-[10px] px-1 py-0.5 rounded bg-card text-muted-foreground ml-1 hidden sm:inline">⌘K</span>
+              <span className="text-[10px] px-1 py-0.5 rounded bg-card text-muted-foreground ml-1 hidden sm:inline">
+                ⌘K
+              </span>
             </button>
             {/* Quick Add */}
             <button className="p-2 rounded-lg hover:bg-secondary transition-colors">
@@ -203,9 +342,7 @@ export function AccountSuccessShell({ onSwitchDomain, onOpenIntelligence }: Acco
         </div>
 
         {/* Main Content */}
-        <main className="flex-1 overflow-hidden bg-background">
-          {renderView()}
-        </main>
+        <main className="flex-1 overflow-hidden bg-background">{renderView()}</main>
       </div>
 
       {/* L2 Intelligence Overlay — only if NOT external trigger */}
@@ -230,13 +367,21 @@ export function AccountSuccessShell({ onSwitchDomain, onOpenIntelligence }: Acco
       </button>
 
       {/* Command Palette */}
-      {commandOpen && <CSMCommandPalette onClose={() => setCommandOpen(false)} onNavigate={setActiveView} />}
+      {commandOpen && (
+        <CSMCommandPalette onClose={() => setCommandOpen(false)} onNavigate={setActiveView} />
+      )}
     </div>
   );
 }
 
 /* ─── Command Palette (⌘K) ─── */
-function CSMCommandPalette({ onClose, onNavigate }: { onClose: () => void; onNavigate: (view: string) => void }) {
+function CSMCommandPalette({
+  onClose,
+  onNavigate,
+}: {
+  onClose: () => void;
+  onNavigate: (view: string) => void;
+}) {
   const [query, setQuery] = useState("");
 
   const pages = [
@@ -269,13 +414,13 @@ function CSMCommandPalette({ onClose, onNavigate }: { onClose: () => void; onNav
 
   const allItems = [...pages, ...actions];
   const filtered = query
-    ? allItems.filter(i => i.label.toLowerCase().includes(query.toLowerCase()))
+    ? allItems.filter((i) => i.label.toLowerCase().includes(query.toLowerCase()))
     : allItems;
 
-  const categories = [...new Set(filtered.map(i => i.category))];
+  const categories = [...new Set(filtered.map((i) => i.category))];
 
   const handleSelect = (id: string) => {
-    if (pages.find(p => p.id === id)) {
+    if (pages.find((p) => p.id === id)) {
       onNavigate(id);
     }
     onClose();
@@ -291,30 +436,43 @@ function CSMCommandPalette({ onClose, onNavigate }: { onClose: () => void; onNav
             type="text"
             placeholder="Search pages, actions, accounts..."
             value={query}
-            onChange={e => setQuery(e.target.value)}
+            onChange={(e) => setQuery(e.target.value)}
             className="flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
             autoFocus
           />
-          <kbd className="text-[10px] px-1.5 py-0.5 rounded bg-secondary text-muted-foreground">ESC</kbd>
+          <kbd className="text-[10px] px-1.5 py-0.5 rounded bg-secondary text-muted-foreground">
+            ESC
+          </kbd>
         </div>
         <div className="max-h-[300px] overflow-y-auto p-2">
-          {categories.map(cat => (
+          {categories.map((cat) => (
             <div key={cat}>
-              <p className="text-[10px] uppercase tracking-wider text-muted-foreground px-2 py-1.5" style={{ fontWeight: 600 }}>{cat}</p>
-              {filtered.filter(i => i.category === cat).map(item => (
-                <button
-                  key={item.id}
-                  onClick={() => handleSelect(item.id)}
-                  className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-left hover:bg-secondary transition-colors"
-                >
-                  <span className="text-base">{item.icon}</span>
-                  <span className="text-sm" style={{ fontWeight: 500 }}>{item.label}</span>
-                </button>
-              ))}
+              <p
+                className="text-[10px] uppercase tracking-wider text-muted-foreground px-2 py-1.5"
+                style={{ fontWeight: 600 }}
+              >
+                {cat}
+              </p>
+              {filtered
+                .filter((i) => i.category === cat)
+                .map((item) => (
+                  <button
+                    key={item.id}
+                    onClick={() => handleSelect(item.id)}
+                    className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-left hover:bg-secondary transition-colors"
+                  >
+                    <span className="text-base">{item.icon}</span>
+                    <span className="text-sm" style={{ fontWeight: 500 }}>
+                      {item.label}
+                    </span>
+                  </button>
+                ))}
             </div>
           ))}
           {filtered.length === 0 && (
-            <p className="text-sm text-muted-foreground text-center py-6">No results for "{query}"</p>
+            <p className="text-sm text-muted-foreground text-center py-6">
+              No results for "{query}"
+            </p>
           )}
         </div>
       </div>

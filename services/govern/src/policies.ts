@@ -1,6 +1,6 @@
-import { neon } from '@neondatabase/serverless';
-import type { Policy, ActionCheck, CheckResult, CreatePolicy, UpdatePolicy } from './types';
-import { SEVERITY_RANK } from './types';
+import { neon } from "@neondatabase/serverless";
+import type { Policy, ActionCheck, CheckResult, CreatePolicy, UpdatePolicy } from "./types";
+import { SEVERITY_RANK } from "./types";
 
 // ============================================================================
 // Policy CRUD Operations
@@ -9,10 +9,7 @@ import { SEVERITY_RANK } from './types';
 /**
  * List all active policies for a tenant
  */
-export async function listPolicies(
-  dbUrl: string,
-  tenant_id: string
-): Promise<Policy[]> {
+export async function listPolicies(dbUrl: string, tenant_id: string): Promise<Policy[]> {
   const sql = neon(dbUrl);
 
   const result = await sql`
@@ -110,35 +107,35 @@ export async function updatePolicy(
   const values: any[] = [];
 
   if (updates.name !== undefined) {
-    setClauses.push('name = $' + (values.length + 1));
+    setClauses.push("name = $" + (values.length + 1));
     values.push(updates.name);
   }
   if (updates.description !== undefined) {
-    setClauses.push('description = $' + (values.length + 1));
+    setClauses.push("description = $" + (values.length + 1));
     values.push(updates.description);
   }
   if (updates.action_type_pattern !== undefined) {
-    setClauses.push('action_type_pattern = $' + (values.length + 1));
+    setClauses.push("action_type_pattern = $" + (values.length + 1));
     values.push(updates.action_type_pattern);
   }
   if (updates.min_severity !== undefined) {
-    setClauses.push('min_severity = $' + (values.length + 1));
+    setClauses.push("min_severity = $" + (values.length + 1));
     values.push(updates.min_severity);
   }
   if (updates.required_roles !== undefined) {
-    setClauses.push('required_roles = $' + (values.length + 1));
+    setClauses.push("required_roles = $" + (values.length + 1));
     values.push(JSON.stringify(updates.required_roles));
   }
   if (updates.auto_approve !== undefined) {
-    setClauses.push('auto_approve = $' + (values.length + 1));
+    setClauses.push("auto_approve = $" + (values.length + 1));
     values.push(updates.auto_approve);
   }
   if (updates.require_evidence_count !== undefined) {
-    setClauses.push('require_evidence_count = $' + (values.length + 1));
+    setClauses.push("require_evidence_count = $" + (values.length + 1));
     values.push(updates.require_evidence_count);
   }
   if (updates.is_active !== undefined) {
-    setClauses.push('is_active = $' + (values.length + 1));
+    setClauses.push("is_active = $" + (values.length + 1));
     values.push(updates.is_active);
   }
 
@@ -146,7 +143,7 @@ export async function updatePolicy(
     return getPolicy(dbUrl, tenant_id, policy_id);
   }
 
-  setClauses.push('updated_at = NOW()');
+  setClauses.push("updated_at = NOW()");
 
   const result = await sql`
     UPDATE governance_policies
@@ -219,23 +216,20 @@ function matchesActionPattern(actionType: string, pattern: string): boolean {
   if (actionType === pattern) return true;
 
   // Handle ** (matches any depth)
-  if (pattern.endsWith('.**')) {
+  if (pattern.endsWith(".**")) {
     const prefix = pattern.slice(0, -3);
-    return actionType.startsWith(prefix + '.') || actionType === prefix;
+    return actionType.startsWith(prefix + ".") || actionType === prefix;
   }
 
   // Handle * (matches single level)
-  if (pattern.endsWith('.*')) {
+  if (pattern.endsWith(".*")) {
     const prefix = pattern.slice(0, -2);
     const suffix = actionType.slice(prefix.length + 1);
-    return actionType.startsWith(prefix + '.') && !suffix.includes('.');
+    return actionType.startsWith(prefix + ".") && !suffix.includes(".");
   }
 
   // Handle wildcards in the middle
-  const regexPattern = pattern
-    .replace(/\./g, '\\.')
-    .replace(/\*\*/g, '.*')
-    .replace(/\*/g, '[^.]+');
+  const regexPattern = pattern.replace(/\./g, "\\.").replace(/\*\*/g, ".*").replace(/\*/g, "[^.]+");
 
   const regex = new RegExp(`^${regexPattern}$`);
   return regex.test(actionType);
@@ -246,7 +240,7 @@ function matchesActionPattern(actionType: string, pattern: string): boolean {
  */
 function hasRequiredRole(userRoles: string[], requiredRoles: string[]): boolean {
   if (requiredRoles.length === 0) return true;
-  return requiredRoles.some(role => userRoles.includes(role));
+  return requiredRoles.some((role) => userRoles.includes(role));
 }
 
 /**
@@ -271,13 +265,15 @@ export async function canExecute(
   action: ActionCheck,
   cache?: KVNamespace
 ): Promise<CheckResult> {
+  // Reserved for policy/audit enrichment (kept in signature for future use).
+  void user_id;
   const sql = neon(dbUrl);
   const cacheKey = `policies:${tenant_id}`;
   let policies: Policy[] | null = null;
 
   // 1. Try Cache First
   if (cache) {
-    const cached = await cache.get(cacheKey, { type: 'json' });
+    const cached = await cache.get(cacheKey, { type: "json" });
     if (cached) {
       policies = cached as Policy[];
     }
@@ -285,7 +281,7 @@ export async function canExecute(
 
   // 2. Fetch from DB if not in cache
   if (!policies) {
-    policies = await sql`
+    policies = (await sql`
       SELECT 
         id, tenant_id, name, description, action_type_pattern,
         min_severity, required_roles, auto_approve, require_evidence_count,
@@ -300,7 +296,7 @@ export async function canExecute(
           WHEN 'medium' THEN 2
           WHEN 'low' THEN 1
         END DESC
-    ` as Policy[];
+    `) as Policy[];
 
     // 3. Populate Cache
     if (cache && policies.length > 0) {
@@ -309,7 +305,7 @@ export async function canExecute(
   }
 
   // Find matching policies
-  const matchingPolicies = policies.filter(policy =>
+  const matchingPolicies = policies.filter((policy) =>
     matchesActionPattern(action.action_type, policy.action_type_pattern)
   );
 
@@ -317,7 +313,7 @@ export async function canExecute(
   if (matchingPolicies.length === 0) {
     return {
       allowed: true,
-      reason: 'No matching policies found - allowed by default',
+      reason: "No matching policies found - allowed by default",
     };
   }
 
@@ -333,12 +329,15 @@ export async function canExecute(
       return {
         allowed: false,
         policy_id: policy.id,
-        reason: `Missing required role. Required: ${policy.required_roles.join(', ')}`,
+        reason: `Missing required role. Required: ${policy.required_roles.join(", ")}`,
       };
     }
 
     // Check evidence requirements
-    if (policy.require_evidence_count > 0 && action.evidence_ref_count < policy.require_evidence_count) {
+    if (
+      policy.require_evidence_count > 0 &&
+      action.evidence_ref_count < policy.require_evidence_count
+    ) {
       return {
         allowed: false,
         policy_id: policy.id,
@@ -367,6 +366,6 @@ export async function canExecute(
   // Default allow if no policy explicitly denied
   return {
     allowed: true,
-    reason: 'Allowed - no restrictive policies matched',
+    reason: "Allowed - no restrictive policies matched",
   };
 }

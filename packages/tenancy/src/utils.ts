@@ -12,7 +12,7 @@ export function sanitizeError(error: unknown, debug = false): string {
   if (debug) {
     return error instanceof Error ? error.message : String(error);
   }
-  
+
   // Return generic error message in production
   return "Tenant resolution failed";
 }
@@ -36,23 +36,35 @@ export function normalizeTenantId(value: string): string {
  *
  * Special characters in the pattern are escaped to prevent ReDoS.
  */
-export function matchesSubdomainPattern(
-  subdomain: string,
-  pattern: string
-): boolean {
+export function matchesSubdomainPattern(subdomain: string, pattern: string): boolean {
   const escaped = pattern.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const regexPattern =
-    "^" + escaped.replace(/\\\*/g, "[a-z0-9-]*") + "$";
+  const regexPattern = "^" + escaped.replace(/\\\*/g, "[a-z0-9-]*") + "$";
   const regex = new RegExp(regexPattern, "i");
   return regex.test(subdomain);
 }
 
 const MULTI_PART_TLDS = new Set([
-  "co.uk", "co.in", "co.jp", "co.kr", "co.nz", "co.za", "co.id",
-  "com.au", "com.br", "com.cn", "com.mx", "com.sg", "com.tr",
-  "org.uk", "org.au",
-  "net.au", "net.in",
-  "ac.uk", "gov.uk", "gov.in", "gov.au",
+  "co.uk",
+  "co.in",
+  "co.jp",
+  "co.kr",
+  "co.nz",
+  "co.za",
+  "co.id",
+  "com.au",
+  "com.br",
+  "com.cn",
+  "com.mx",
+  "com.sg",
+  "com.tr",
+  "org.uk",
+  "org.au",
+  "net.au",
+  "net.in",
+  "ac.uk",
+  "gov.uk",
+  "gov.in",
+  "gov.au",
   "edu.au",
 ]);
 
@@ -86,7 +98,7 @@ export function isSubdomain(hostname: string, baseDomain?: string): boolean {
   if (baseDomain) {
     return hostname.endsWith(`.${baseDomain}`) || hostname === baseDomain;
   }
-  
+
   const parts = hostname.split(".");
   return parts.length > 2;
 }
@@ -98,10 +110,10 @@ export function safeBase64Decode(input: string): string | null {
   try {
     // JWT uses base64url encoding: replace - with + and _ with /
     const base64 = input.replace(/-/g, "+").replace(/_/g, "/");
-    
+
     // Add padding if needed
     const padded = base64 + "=".repeat((4 - (base64.length % 4)) % 4);
-    
+
     return atob(padded);
   } catch {
     return null;
@@ -140,7 +152,7 @@ export function createLogger(debug = false): (message: string, data?: unknown) =
   return (message: string, data?: unknown) => {
     const timestamp = new Date().toISOString();
     const prefix = `[Tenancy ${timestamp}]`;
-    
+
     if (data !== undefined) {
       console.log(`${prefix} ${message}`, data);
     } else {

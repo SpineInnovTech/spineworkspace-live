@@ -25,8 +25,8 @@ It does NOT replace any technology. It sits across all of it and makes every cat
 
 The Review & Approve (Govern) stage is a HARD GATE. Nothing executes without human approval + audit trail + evidence. This is what makes IntegrateWise fundamentally different from every AI-native tool on the market.
 
-## Primary CTA
-"Stop Being the Human Cable Between Your Own Technology"
+## Primary CTA / Tagline
+"AI that thinks in context and waits for action."
 
 Subheadline: "Your tools, your AI, your data, your context, your memory — none of them know each other."
 

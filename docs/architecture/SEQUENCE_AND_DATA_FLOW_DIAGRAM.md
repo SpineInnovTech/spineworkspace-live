@@ -123,6 +123,7 @@ flowchart LR
 ```
 
 **Legend:**
+
 - **Schema Selector** → `tenant_spine_config` (industry, domains).
 - **Connector sync** → Pipeline (domain-filtered) → Normalizer → **Spine** + **spine_schema_registry**.
 - **Schema Router** = baseline (from TSC + getSpineConfig) ∪ tenant-grown (from registry). Output feeds dashboard, readiness, Entity 360, pipeline filter, normalizer filter.
@@ -170,11 +171,11 @@ sequenceDiagram
 
 ## 4. Flow A / B / C — data flow summary
 
-| Flow | Trigger | Data path | Writes |
-|------|---------|-----------|--------|
+| Flow       | Trigger                  | Data path                                                                                                                                             | Writes                       |
+| ---------- | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
 | **Flow A** | Connector sync, webhooks | Catalog → CONNECTOR → PIPELINE_QUEUE → Loader (S3 filter by tenant domains) → Normalizer (entity type filter) → **Spine** + **spine_schema_registry** | Spine, spine_schema_registry |
-| **Flow B** | Doc/email ingest | KNOWLEDGE → entity link → Spine link; Normalizer → Knowledge + Spine | Spine (links), Knowledge |
-| **Flow C** | AI chat / MCP | MCP → session memory, capture_session | Knowledge only (no Spine) |
+| **Flow B** | Doc/email ingest         | KNOWLEDGE → entity link → Spine link; Normalizer → Knowledge + Spine                                                                                  | Spine (links), Knowledge     |
+| **Flow C** | AI chat / MCP            | MCP → session memory, capture_session                                                                                                                 | Knowledge only (no Spine)    |
 
 Schema Router uses **tenant_spine_config** (from schema selector) and **spine_schema_registry** (grown by Flow A/B sync). It does not apply to Flow C direct writes because Flow C is a knowledge-first path with no direct Spine truth writes.
 

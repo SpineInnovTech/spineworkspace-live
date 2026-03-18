@@ -1,19 +1,19 @@
 /**
  * IntegrateWise OS - Memory Consolidator Workflow
- * 
+ *
  * Scheduled worker that aggregates session memories by:
  * - Topic/subtopic clustering
  * - User/account patterns
  * - Time-based cohorts
- * 
+ *
  * Cron Schedules:
  * - Hourly: Consolidate recent sessions into short-term memory
  * - Daily: Deep consolidation into long-term memory
  * - Weekly: Cross-account pattern extraction
  */
 
-import { Hono } from 'hono';
-import { DurableObject } from 'cloudflare:workers';
+import { Hono } from "hono";
+import { DurableObject } from "cloudflare:workers";
 
 // =============================================================================
 // TYPES
@@ -39,7 +39,7 @@ interface Env {
 }
 
 interface ConsolidationTask {
-  type: 'hourly' | 'daily' | 'weekly';
+  type: "hourly" | "daily" | "weekly";
   tenant_id?: string;
   topic_id?: string;
   user_id?: string;
@@ -65,7 +65,7 @@ interface SessionMemory {
 interface ConsolidatedMemory {
   id: string;
   tenant_id: string;
-  consolidation_type: 'topic' | 'user' | 'account' | 'pattern';
+  consolidation_type: "topic" | "user" | "account" | "pattern";
   topic?: string;
   user_id?: string;
   account_id?: string;
@@ -95,37 +95,40 @@ export class MemoryConsolidator extends DurableObject {
 
   async fetch(request: Request): Promise<Response> {
     const url = new URL(request.url);
-    
+
     switch (url.pathname) {
-      case '/acquire-lock':
+      case "/acquire-lock":
         return this.acquireLock(request);
-      case '/release-lock':
+      case "/release-lock":
         return this.releaseLock(request);
-      case '/status':
+      case "/status":
         return this.getStatus();
       default:
-        return new Response('Not Found', { status: 404 });
+        return new Response("Not Found", { status: 404 });
     }
   }
 
   private async acquireLock(request: Request): Promise<Response> {
-    const { lock_key, ttl_seconds } = await request.json() as { lock_key: string; ttl_seconds: number };
-    
+    const { lock_key, ttl_seconds } = (await request.json()) as {
+      lock_key: string;
+      ttl_seconds: number;
+    };
+
     const existingLock = await this.state.storage.get<number>(`lock:${lock_key}`);
     const now = Date.now();
-    
+
     if (existingLock && existingLock > now) {
       return Response.json({ acquired: false, expires_at: existingLock });
     }
-    
-    const expiresAt = now + (ttl_seconds * 1000);
+
+    const expiresAt = now + ttl_seconds * 1000;
     await this.state.storage.put(`lock:${lock_key}`, expiresAt);
-    
+
     return Response.json({ acquired: true, expires_at: expiresAt });
   }
 
   private async releaseLock(request: Request): Promise<Response> {
-    const { lock_key } = await request.json() as { lock_key: string };
+    const { lock_key } = (await request.json()) as { lock_key: string };
     await this.state.storage.delete(`lock:${lock_key}`);
     return Response.json({ released: true });
   }
@@ -133,13 +136,13 @@ export class MemoryConsolidator extends DurableObject {
   private async getStatus(): Promise<Response> {
     const storage = await this.state.storage.list();
     const locks: Record<string, number> = {};
-    
+
     for (const [key, value] of storage) {
-      if (key.startsWith('lock:')) {
-        locks[key.replace('lock:', '')] = value as number;
+      if (key.startsWith("lock:")) {
+        locks[key.replace("lock:", "")] = value as number;
       }
     }
-    
+
     return Response.json({ locks, timestamp: Date.now() });
   }
 }
@@ -157,15 +160,15 @@ async function supabaseQuery(
   try {
     const res = await fetch(`${url}/rest/v1/${table}?${query}`, {
       headers: {
-        'apikey': key,
-        'Authorization': `Bearer ${key}`,
-        'Content-Type': 'application/json',
+        apikey: key,
+        Authorization: `Bearer ${key}`,
+        "Content-Type": "application/json",
       },
-    })
-    if (!res.ok) return []
-    return res.json()
+    });
+    if (!res.ok) return [];
+    return res.json();
   } catch {
-    return []
+    return [];
   }
 }
 
@@ -178,23 +181,21 @@ async function supabaseMutate(
   query?: string
 ): Promise<any> {
   try {
-    const endpoint = query
-      ? `${url}/rest/v1/${table}?${query}`
-      : `${url}/rest/v1/${table}`
+    const endpoint = query ? `${url}/rest/v1/${table}?${query}` : `${url}/rest/v1/${table}`;
     const res = await fetch(endpoint, {
       method,
       headers: {
-        'apikey': key,
-        'Authorization': `Bearer ${key}`,
-        'Content-Type': 'application/json',
-        'Prefer': 'return=representation',
+        apikey: key,
+        Authorization: `Bearer ${key}`,
+        "Content-Type": "application/json",
+        Prefer: "return=representation",
       },
       body: body ? JSON.stringify(body) : undefined,
-    })
-    if (!res.ok) return null
-    return res.json()
+    });
+    if (!res.ok) return null;
+    return res.json();
   } catch {
-    return null
+    return null;
   }
 }
 
@@ -205,53 +206,53 @@ async function supabaseMutate(
 const app = new Hono<{ Bindings: Env }>();
 
 // Health check
-app.get('/', (c) => {
+app.get("/", (c) => {
   return c.json({
-    status: 'ok',
-    service: 'integratewise-memory-consolidator',
-    description: 'Memory Consolidator Workflow - Scheduled aggregation of session memories',
+    status: "ok",
+    service: "integratewise-memory-consolidator",
+    description: "Memory Consolidator Workflow - Scheduled aggregation of session memories",
   });
 });
 
-app.get('/health', (c) => {
-  return c.json({ status: 'healthy', timestamp: new Date().toISOString() });
+app.get("/health", (c) => {
+  return c.json({ status: "healthy", timestamp: new Date().toISOString() });
 });
 
 // Manual trigger endpoint (for testing)
-app.post('/trigger/:type', async (c) => {
-  const type = c.req.param('type') as 'hourly' | 'daily' | 'weekly';
-  
-  if (!['hourly', 'daily', 'weekly'].includes(type)) {
-    return c.json({ error: 'Invalid consolidation type' }, 400);
+app.post("/trigger/:type", async (c) => {
+  const type = c.req.param("type") as "hourly" | "daily" | "weekly";
+
+  if (!["hourly", "daily", "weekly"].includes(type)) {
+    return c.json({ error: "Invalid consolidation type" }, 400);
   }
-  
+
   const now = new Date();
   const task: ConsolidationTask = {
     type,
     start_time: getStartTime(type, now).toISOString(),
     end_time: now.toISOString(),
   };
-  
+
   await c.env.TASKS_QUEUE.send(task);
-  
-  return c.json({ status: 'queued', task });
+
+  return c.json({ status: "queued", task });
 });
 
 // Status endpoint
-app.get('/status', async (c) => {
-  const consolidatorId = c.env.CONSOLIDATOR.idFromName('global');
+app.get("/status", async (c) => {
+  const consolidatorId = c.env.CONSOLIDATOR.idFromName("global");
   const consolidator = c.env.CONSOLIDATOR.get(consolidatorId);
-  
-  const response = await consolidator.fetch(new Request('http://internal/status'));
+
+  const response = await consolidator.fetch(new Request("http://internal/status"));
   const status = await response.json();
-  
+
   // Get last run times from KV
-  const lastHourly = await c.env.STATE.get('last_hourly_run');
-  const lastDaily = await c.env.STATE.get('last_daily_run');
-  const lastWeekly = await c.env.STATE.get('last_weekly_run');
-  
+  const lastHourly = await c.env.STATE.get("last_hourly_run");
+  const lastDaily = await c.env.STATE.get("last_daily_run");
+  const lastWeekly = await c.env.STATE.get("last_weekly_run");
+
   return c.json({
-    ...status as Record<string, unknown>,
+    ...(status as Record<string, unknown>),
     last_runs: {
       hourly: lastHourly,
       daily: lastDaily,
@@ -265,46 +266,49 @@ app.get('/status', async (c) => {
 // =============================================================================
 
 async function handleScheduled(event: ScheduledEvent, env: Env): Promise<void> {
+  void event;
   const now = new Date();
   const hour = now.getUTCHours();
   const dayOfWeek = now.getUTCDay();
-  
+
   console.log(`[Memory Consolidator] Scheduled event triggered at ${now.toISOString()}`);
-  
+
   // Determine consolidation type based on cron pattern
-  let type: 'hourly' | 'daily' | 'weekly';
-  
+  let type: "hourly" | "daily" | "weekly";
+
   if (hour === 0 && dayOfWeek === 0) {
     // Weekly (Sunday at midnight)
-    type = 'weekly';
+    type = "weekly";
   } else if (hour === 0) {
     // Daily (midnight)
-    type = 'daily';
+    type = "daily";
   } else {
     // Hourly
-    type = 'hourly';
+    type = "hourly";
   }
-  
+
   // Acquire lock to prevent duplicate processing
-  const consolidatorId = env.CONSOLIDATOR.idFromName('global');
+  const consolidatorId = env.CONSOLIDATOR.idFromName("global");
   const consolidator = env.CONSOLIDATOR.get(consolidatorId);
-  
-  const lockResponse = await consolidator.fetch(new Request('http://internal/acquire-lock', {
-    method: 'POST',
-    body: JSON.stringify({ lock_key: `consolidation_${type}`, ttl_seconds: 3600 }),
-  }));
-  
-  const lockResult = await lockResponse.json() as { acquired: boolean };
-  
+
+  const lockResponse = await consolidator.fetch(
+    new Request("http://internal/acquire-lock", {
+      method: "POST",
+      body: JSON.stringify({ lock_key: `consolidation_${type}`, ttl_seconds: 3600 }),
+    })
+  );
+
+  const lockResult = (await lockResponse.json()) as { acquired: boolean };
+
   if (!lockResult.acquired) {
     console.log(`[Memory Consolidator] Lock not acquired for ${type}, skipping`);
     return;
   }
-  
+
   try {
     // Get all active tenants
     const tenants = await getActiveTenants(env);
-    
+
     for (const tenantId of tenants) {
       const task: ConsolidationTask = {
         type,
@@ -312,20 +316,22 @@ async function handleScheduled(event: ScheduledEvent, env: Env): Promise<void> {
         start_time: getStartTime(type, now).toISOString(),
         end_time: now.toISOString(),
       };
-      
+
       await env.TASKS_QUEUE.send(task);
     }
-    
+
     // Update last run time
     await env.STATE.put(`last_${type}_run`, now.toISOString());
-    
+
     console.log(`[Memory Consolidator] Queued ${tenants.length} ${type} consolidation tasks`);
   } finally {
     // Release lock
-    await consolidator.fetch(new Request('http://internal/release-lock', {
-      method: 'POST',
-      body: JSON.stringify({ lock_key: `consolidation_${type}` }),
-    }));
+    await consolidator.fetch(
+      new Request("http://internal/release-lock", {
+        method: "POST",
+        body: JSON.stringify({ lock_key: `consolidation_${type}` }),
+      })
+    );
   }
 }
 
@@ -333,28 +339,25 @@ async function handleScheduled(event: ScheduledEvent, env: Env): Promise<void> {
 // QUEUE HANDLER
 // =============================================================================
 
-async function handleQueue(
-  batch: MessageBatch<ConsolidationTask>,
-  env: Env
-): Promise<void> {
+async function handleQueue(batch: MessageBatch<ConsolidationTask>, env: Env): Promise<void> {
   for (const message of batch.messages) {
     const task = message.body;
-    
+
     console.log(`[Memory Consolidator] Processing ${task.type} task for tenant ${task.tenant_id}`);
-    
+
     try {
       switch (task.type) {
-        case 'hourly':
+        case "hourly":
           await processHourlyConsolidation(env, task);
           break;
-        case 'daily':
+        case "daily":
           await processDailyConsolidation(env, task);
           break;
-        case 'weekly':
+        case "weekly":
           await processWeeklyConsolidation(env, task);
           break;
       }
-      
+
       message.ack();
     } catch (error) {
       console.error(`[Memory Consolidator] Error processing task:`, error);
@@ -374,29 +377,31 @@ async function handleQueue(
  */
 async function processHourlyConsolidation(env: Env, task: ConsolidationTask): Promise<void> {
   if (!task.tenant_id) return;
-  
+
   // Fetch recent sessions from IQ Hub
   const sessions = await fetchRecentSessions(env, task.tenant_id, task.start_time, task.end_time);
-  
+
   if (sessions.length < parseInt(env.MIN_SESSIONS_FOR_CONSOLIDATION)) {
-    console.log(`[Hourly] Skipping tenant ${task.tenant_id}: insufficient sessions (${sessions.length})`);
+    console.log(
+      `[Hourly] Skipping tenant ${task.tenant_id}: insufficient sessions (${sessions.length})`
+    );
     return;
   }
-  
+
   // Group by topic
   const topicGroups = groupSessionsByTopic(sessions);
-  
+
   for (const [topic, topicSessions] of Object.entries(topicGroups)) {
     if (topicSessions.length < 2) continue;
-    
+
     // Generate summary using Think service
     const summary = await generateTopicSummary(env, task.tenant_id, topic, topicSessions);
-    
+
     // Store consolidated memory
     await storeConsolidatedMemory(env, {
       id: crypto.randomUUID(),
       tenant_id: task.tenant_id,
-      consolidation_type: 'topic',
+      consolidation_type: "topic",
       topic,
       summary: summary.summary,
       key_insights: summary.insights,
@@ -418,26 +423,26 @@ async function processHourlyConsolidation(env: Env, task: ConsolidationTask): Pr
  */
 async function processDailyConsolidation(env: Env, task: ConsolidationTask): Promise<void> {
   if (!task.tenant_id) return;
-  
+
   const sessions = await fetchRecentSessions(env, task.tenant_id, task.start_time, task.end_time);
-  
+
   if (sessions.length === 0) {
     console.log(`[Daily] Skipping tenant ${task.tenant_id}: no sessions`);
     return;
   }
-  
+
   // 1. User-level consolidation
   const userGroups = groupSessionsByUser(sessions);
-  
+
   for (const [userId, userSessions] of Object.entries(userGroups)) {
     if (userSessions.length < 2) continue;
-    
+
     const summary = await generateUserSummary(env, task.tenant_id, userId, userSessions);
-    
+
     await storeConsolidatedMemory(env, {
       id: crypto.randomUUID(),
       tenant_id: task.tenant_id,
-      consolidation_type: 'user',
+      consolidation_type: "user",
       user_id: userId,
       summary: summary.summary,
       key_insights: summary.insights,
@@ -449,19 +454,19 @@ async function processDailyConsolidation(env: Env, task: ConsolidationTask): Pro
       created_at: new Date().toISOString(),
     });
   }
-  
+
   // 2. Account-level consolidation
   const accountGroups = groupSessionsByAccount(sessions);
-  
+
   for (const [accountId, accountSessions] of Object.entries(accountGroups)) {
     if (accountSessions.length < 2) continue;
-    
+
     const summary = await generateAccountSummary(env, task.tenant_id, accountId, accountSessions);
-    
+
     await storeConsolidatedMemory(env, {
       id: crypto.randomUUID(),
       tenant_id: task.tenant_id,
-      consolidation_type: 'account',
+      consolidation_type: "account",
       account_id: accountId,
       summary: summary.summary,
       key_insights: summary.insights,
@@ -472,13 +477,13 @@ async function processDailyConsolidation(env: Env, task: ConsolidationTask): Pro
       time_range_end: task.end_time,
       created_at: new Date().toISOString(),
     });
-    
+
     // Send account health signal to Think service
-    if (summary.risk_level && summary.risk_level !== 'normal') {
+    if (summary.risk_level && summary.risk_level !== "normal") {
       await sendAccountHealthSignal(env, task.tenant_id, accountId, summary);
     }
   }
-  
+
   // 3. Cleanup old memories (beyond retention)
   await cleanupOldMemories(env, task.tenant_id);
 }
@@ -491,22 +496,27 @@ async function processDailyConsolidation(env: Env, task: ConsolidationTask): Pro
  */
 async function processWeeklyConsolidation(env: Env, task: ConsolidationTask): Promise<void> {
   if (!task.tenant_id) return;
-  
+
   // Fetch consolidated memories from the past week
-  const memories = await fetchWeeklyConsolidatedMemories(env, task.tenant_id, task.start_time, task.end_time);
-  
+  const memories = await fetchWeeklyConsolidatedMemories(
+    env,
+    task.tenant_id,
+    task.start_time,
+    task.end_time
+  );
+
   if (memories.length < 5) {
     console.log(`[Weekly] Skipping tenant ${task.tenant_id}: insufficient memories`);
     return;
   }
-  
+
   // Extract cross-cutting patterns
   const patterns = await extractCrossAccountPatterns(env, task.tenant_id, memories);
-  
+
   await storeConsolidatedMemory(env, {
     id: crypto.randomUUID(),
     tenant_id: task.tenant_id,
-    consolidation_type: 'pattern',
+    consolidation_type: "pattern",
     summary: patterns.summary,
     key_insights: patterns.insights,
     recurring_themes: patterns.themes,
@@ -516,7 +526,7 @@ async function processWeeklyConsolidation(env: Env, task: ConsolidationTask): Pr
     time_range_end: task.end_time,
     created_at: new Date().toISOString(),
   });
-  
+
   // Update knowledge base with extracted patterns
   await updateKnowledgeBase(env, task.tenant_id, patterns);
 }
@@ -527,19 +537,19 @@ async function processWeeklyConsolidation(env: Env, task: ConsolidationTask): Pr
 
 async function getActiveTenants(env: Env): Promise<string[]> {
   try {
-    const response = await env.TENANTS.fetch('http://internal/v1/tenants/active', {
-      headers: { 'x-internal-service': 'memory-consolidator' },
+    const response = await env.TENANTS.fetch("http://internal/v1/tenants/active", {
+      headers: { "x-internal-service": "memory-consolidator" },
     });
-    
+
     if (!response.ok) {
-      console.error('Failed to fetch active tenants');
+      console.error("Failed to fetch active tenants");
       return [];
     }
-    
-    const data = await response.json() as { tenants: string[] };
+
+    const data = (await response.json()) as { tenants: string[] };
     return data.tenants || [];
   } catch (error) {
-    console.error('Error fetching tenants:', error);
+    console.error("Error fetching tenants:", error);
     return [];
   }
 }
@@ -555,38 +565,38 @@ async function fetchApprovedTriageItems(
   endTime: string
 ): Promise<SessionMemory[]> {
   try {
-    const url = new URL('http://internal/v1/triage/approved');
-    url.searchParams.set('tenant_id', tenantId);
-    url.searchParams.set('start_time', startTime);
-    url.searchParams.set('end_time', endTime);
-    url.searchParams.set('limit', env.CONSOLIDATION_BATCH_SIZE);
+    const url = new URL("http://internal/v1/triage/approved");
+    url.searchParams.set("tenant_id", tenantId);
+    url.searchParams.set("start_time", startTime);
+    url.searchParams.set("end_time", endTime);
+    url.searchParams.set("limit", env.CONSOLIDATION_BATCH_SIZE);
 
     const response = await env.IQ_HUB.fetch(url.toString(), {
       headers: {
-        'x-tenant-id': tenantId,
-        'x-internal-service': 'memory-consolidator',
+        "x-tenant-id": tenantId,
+        "x-internal-service": "memory-consolidator",
       },
     });
 
     if (!response.ok) return [];
 
-    const data = await response.json() as { success?: boolean; data?: { items: any[] } };
+    const data = (await response.json()) as { success?: boolean; data?: { items: any[] } };
     const items = data.data?.items ?? (data as any).items ?? [];
     return items.map((row: any) => ({
       id: row.id ?? row.message_id ?? crypto.randomUUID(),
       tenant_id: row.metadata?.tenant_id ?? tenantId,
-      user_id: row.metadata?.user_id ?? row.user_id ?? '',
+      user_id: row.metadata?.user_id ?? row.user_id ?? "",
       account_id: row.metadata?.account_id ?? row.account_id,
-      topic: row.category ?? 'general',
+      topic: row.category ?? "general",
       subtopic: undefined,
-      content: row.content ?? '',
+      content: row.content ?? "",
       insights: row.metadata?.insights ?? [],
       entities_mentioned: row.metadata?.entities_mentioned ?? [],
-      sentiment: typeof row.sentiment === 'number' ? row.sentiment : 0,
+      sentiment: typeof row.sentiment === "number" ? row.sentiment : 0,
       created_at: row.created_at ?? new Date().toISOString(),
     }));
   } catch (error) {
-    console.error('Error fetching approved triage items:', error);
+    console.error("Error fetching approved triage items:", error);
     return [];
   }
 }
@@ -605,24 +615,24 @@ async function fetchRecentSessions(
   if (approved.length > 0) return approved;
 
   try {
-    const url = new URL('http://internal/iq/sessions');
-    url.searchParams.set('start_time', startTime);
-    url.searchParams.set('end_time', endTime);
-    url.searchParams.set('limit', env.CONSOLIDATION_BATCH_SIZE);
+    const url = new URL("http://internal/iq/sessions");
+    url.searchParams.set("start_time", startTime);
+    url.searchParams.set("end_time", endTime);
+    url.searchParams.set("limit", env.CONSOLIDATION_BATCH_SIZE);
 
     const response = await env.IQ_HUB.fetch(url.toString(), {
       headers: {
-        'x-tenant-id': tenantId,
-        'x-internal-service': 'memory-consolidator',
+        "x-tenant-id": tenantId,
+        "x-internal-service": "memory-consolidator",
       },
     });
 
     if (!response.ok) return [];
 
-    const data = await response.json() as { items: SessionMemory[] };
+    const data = (await response.json()) as { items: SessionMemory[] };
     return data.items || [];
   } catch (error) {
-    console.error('Error fetching sessions:', error);
+    console.error("Error fetching sessions:", error);
     return [];
   }
 }
@@ -638,13 +648,13 @@ async function fetchWeeklyConsolidatedMemories(
     const memories = await supabaseQuery(
       env.SUPABASE_URL,
       env.SUPABASE_SERVICE_KEY,
-      'consolidated_memories',
+      "consolidated_memories",
       `tenant_id=eq.${tenantId}&created_at=gte.${startTime}&created_at=lte.${endTime}&consolidation_type=in.(topic,user,account)&order=created_at.desc`
     );
 
     return memories as unknown as ConsolidatedMemory[];
   } catch (error) {
-    console.error('Error fetching weekly memories:', error);
+    console.error("Error fetching weekly memories:", error);
     return [];
   }
 }
@@ -654,29 +664,38 @@ async function fetchWeeklyConsolidatedMemories(
 // =============================================================================
 
 function groupSessionsByTopic(sessions: SessionMemory[]): Record<string, SessionMemory[]> {
-  return sessions.reduce((acc, session) => {
-    const topic = session.topic || 'general';
-    if (!acc[topic]) acc[topic] = [];
-    acc[topic].push(session);
-    return acc;
-  }, {} as Record<string, SessionMemory[]>);
+  return sessions.reduce(
+    (acc, session) => {
+      const topic = session.topic || "general";
+      if (!acc[topic]) acc[topic] = [];
+      acc[topic].push(session);
+      return acc;
+    },
+    {} as Record<string, SessionMemory[]>
+  );
 }
 
 function groupSessionsByUser(sessions: SessionMemory[]): Record<string, SessionMemory[]> {
-  return sessions.reduce((acc, session) => {
-    if (!acc[session.user_id]) acc[session.user_id] = [];
-    acc[session.user_id].push(session);
-    return acc;
-  }, {} as Record<string, SessionMemory[]>);
+  return sessions.reduce(
+    (acc, session) => {
+      if (!acc[session.user_id]) acc[session.user_id] = [];
+      acc[session.user_id].push(session);
+      return acc;
+    },
+    {} as Record<string, SessionMemory[]>
+  );
 }
 
 function groupSessionsByAccount(sessions: SessionMemory[]): Record<string, SessionMemory[]> {
-  return sessions.reduce((acc, session) => {
-    if (!session.account_id) return acc;
-    if (!acc[session.account_id]) acc[session.account_id] = [];
-    acc[session.account_id].push(session);
-    return acc;
-  }, {} as Record<string, SessionMemory[]>);
+  return sessions.reduce(
+    (acc, session) => {
+      if (!session.account_id) return acc;
+      if (!acc[session.account_id]) acc[session.account_id] = [];
+      acc[session.account_id].push(session);
+      return acc;
+    },
+    {} as Record<string, SessionMemory[]>
+  );
 }
 
 // =============================================================================
@@ -688,7 +707,7 @@ interface SummaryResult {
   insights: string[];
   themes: string[];
   actions: string[];
-  risk_level?: 'normal' | 'elevated' | 'high' | 'critical';
+  risk_level?: "normal" | "elevated" | "high" | "critical";
 }
 
 async function generateTopicSummary(
@@ -698,30 +717,30 @@ async function generateTopicSummary(
   sessions: SessionMemory[]
 ): Promise<SummaryResult> {
   try {
-    const response = await env.THINK.fetch('http://internal/v1/summarize', {
-      method: 'POST',
+    const response = await env.THINK.fetch("http://internal/v1/summarize", {
+      method: "POST",
       headers: {
-        'Content-Type': 'application/json',
-        'x-tenant-id': tenantId,
+        "Content-Type": "application/json",
+        "x-tenant-id": tenantId,
       },
       body: JSON.stringify({
-        type: 'topic_consolidation',
+        type: "topic_consolidation",
         topic,
-        sessions: sessions.map(s => ({
+        sessions: sessions.map((s) => ({
           content: s.content,
           insights: s.insights,
           entities: s.entities_mentioned,
         })),
       }),
     });
-    
+
     if (!response.ok) {
       return createFallbackSummary(sessions);
     }
-    
-    return await response.json() as SummaryResult;
+
+    return (await response.json()) as SummaryResult;
   } catch (error) {
-    console.error('Error generating topic summary:', error);
+    console.error("Error generating topic summary:", error);
     return createFallbackSummary(sessions);
   }
 }
@@ -733,16 +752,16 @@ async function generateUserSummary(
   sessions: SessionMemory[]
 ): Promise<SummaryResult> {
   try {
-    const response = await env.THINK.fetch('http://internal/v1/summarize', {
-      method: 'POST',
+    const response = await env.THINK.fetch("http://internal/v1/summarize", {
+      method: "POST",
       headers: {
-        'Content-Type': 'application/json',
-        'x-tenant-id': tenantId,
+        "Content-Type": "application/json",
+        "x-tenant-id": tenantId,
       },
       body: JSON.stringify({
-        type: 'user_consolidation',
+        type: "user_consolidation",
         user_id: userId,
-        sessions: sessions.map(s => ({
+        sessions: sessions.map((s) => ({
           topic: s.topic,
           content: s.content,
           insights: s.insights,
@@ -750,14 +769,14 @@ async function generateUserSummary(
         })),
       }),
     });
-    
+
     if (!response.ok) {
       return createFallbackSummary(sessions);
     }
-    
-    return await response.json() as SummaryResult;
+
+    return (await response.json()) as SummaryResult;
   } catch (error) {
-    console.error('Error generating user summary:', error);
+    console.error("Error generating user summary:", error);
     return createFallbackSummary(sessions);
   }
 }
@@ -769,16 +788,16 @@ async function generateAccountSummary(
   sessions: SessionMemory[]
 ): Promise<SummaryResult> {
   try {
-    const response = await env.THINK.fetch('http://internal/v1/summarize', {
-      method: 'POST',
+    const response = await env.THINK.fetch("http://internal/v1/summarize", {
+      method: "POST",
       headers: {
-        'Content-Type': 'application/json',
-        'x-tenant-id': tenantId,
+        "Content-Type": "application/json",
+        "x-tenant-id": tenantId,
       },
       body: JSON.stringify({
-        type: 'account_consolidation',
+        type: "account_consolidation",
         account_id: accountId,
-        sessions: sessions.map(s => ({
+        sessions: sessions.map((s) => ({
           user_id: s.user_id,
           topic: s.topic,
           content: s.content,
@@ -787,14 +806,14 @@ async function generateAccountSummary(
         })),
       }),
     });
-    
+
     if (!response.ok) {
       return createFallbackSummary(sessions);
     }
-    
-    return await response.json() as SummaryResult;
+
+    return (await response.json()) as SummaryResult;
   } catch (error) {
-    console.error('Error generating account summary:', error);
+    console.error("Error generating account summary:", error);
     return createFallbackSummary(sessions);
   }
 }
@@ -805,14 +824,14 @@ async function extractCrossAccountPatterns(
   memories: ConsolidatedMemory[]
 ): Promise<SummaryResult & { best_practices: string[] }> {
   try {
-    const response = await env.THINK.fetch('http://internal/v1/extract-patterns', {
-      method: 'POST',
+    const response = await env.THINK.fetch("http://internal/v1/extract-patterns", {
+      method: "POST",
       headers: {
-        'Content-Type': 'application/json',
-        'x-tenant-id': tenantId,
+        "Content-Type": "application/json",
+        "x-tenant-id": tenantId,
       },
       body: JSON.stringify({
-        memories: memories.map(m => ({
+        memories: memories.map((m) => ({
           type: m.consolidation_type,
           summary: m.summary,
           insights: m.key_insights,
@@ -821,22 +840,22 @@ async function extractCrossAccountPatterns(
         })),
       }),
     });
-    
+
     if (!response.ok) {
       return {
-        summary: 'Weekly pattern extraction incomplete',
+        summary: "Weekly pattern extraction incomplete",
         insights: [],
         themes: [],
         actions: [],
         best_practices: [],
       };
     }
-    
-    return await response.json() as SummaryResult & { best_practices: string[] };
+
+    return (await response.json()) as SummaryResult & { best_practices: string[] };
   } catch (error) {
-    console.error('Error extracting patterns:', error);
+    console.error("Error extracting patterns:", error);
     return {
-      summary: 'Weekly pattern extraction failed',
+      summary: "Weekly pattern extraction failed",
       insights: [],
       themes: [],
       actions: [],
@@ -846,16 +865,16 @@ async function extractCrossAccountPatterns(
 }
 
 function createFallbackSummary(sessions: SessionMemory[]): SummaryResult {
-  const allInsights = sessions.flatMap(s => s.insights || []);
-  const allEntities = [...new Set(sessions.flatMap(s => s.entities_mentioned || []))];
+  const allInsights = sessions.flatMap((s) => s.insights || []);
+  const allEntities = [...new Set(sessions.flatMap((s) => s.entities_mentioned || []))];
   const avgSentiment = sessions.reduce((sum, s) => sum + (s.sentiment || 0), 0) / sessions.length;
-  
+
   return {
     summary: `Consolidated ${sessions.length} sessions`,
     insights: allInsights.slice(0, 5),
     themes: allEntities.slice(0, 5),
     actions: [],
-    risk_level: avgSentiment < -0.3 ? 'elevated' : 'normal',
+    risk_level: avgSentiment < -0.3 ? "elevated" : "normal",
   };
 }
 
@@ -869,8 +888,8 @@ async function storeConsolidatedMemory(env: Env, memory: ConsolidatedMemory): Pr
     await supabaseMutate(
       env.SUPABASE_URL,
       env.SUPABASE_SERVICE_KEY,
-      'consolidated_memories',
-      'POST',
+      "consolidated_memories",
+      "POST",
       {
         id: memory.id,
         tenant_id: memory.tenant_id,
@@ -889,7 +908,7 @@ async function storeConsolidatedMemory(env: Env, memory: ConsolidatedMemory): Pr
       }
     );
   } catch (error) {
-    console.error('Error storing consolidated memory:', error);
+    console.error("Error storing consolidated memory:", error);
   }
 }
 
@@ -900,24 +919,24 @@ async function sendAccountHealthSignal(
   summary: SummaryResult
 ): Promise<void> {
   try {
-    await env.THINK.fetch('http://internal/v1/signals', {
-      method: 'POST',
+    await env.THINK.fetch("http://internal/v1/signals", {
+      method: "POST",
       headers: {
-        'Content-Type': 'application/json',
-        'x-tenant-id': tenantId,
+        "Content-Type": "application/json",
+        "x-tenant-id": tenantId,
       },
       body: JSON.stringify({
-        type: 'account_health',
+        type: "account_health",
         account_id: accountId,
         severity: summary.risk_level,
-        title: 'Account health signal from memory consolidation',
+        title: "Account health signal from memory consolidation",
         description: summary.summary,
         insights: summary.insights,
-        source: 'memory-consolidator',
+        source: "memory-consolidator",
       }),
     });
   } catch (error) {
-    console.error('Error sending health signal:', error);
+    console.error("Error sending health signal:", error);
   }
 }
 
@@ -927,21 +946,21 @@ async function updateKnowledgeBase(
   patterns: SummaryResult & { best_practices: string[] }
 ): Promise<void> {
   try {
-    await env.KNOWLEDGE.fetch('http://internal/knowledge/patterns', {
-      method: 'POST',
+    await env.KNOWLEDGE.fetch("http://internal/knowledge/patterns", {
+      method: "POST",
       headers: {
-        'Content-Type': 'application/json',
-        'x-tenant-id': tenantId,
+        "Content-Type": "application/json",
+        "x-tenant-id": tenantId,
       },
       body: JSON.stringify({
-        source: 'memory-consolidation',
+        source: "memory-consolidation",
         patterns: patterns.best_practices,
         themes: patterns.themes,
         insights: patterns.insights,
       }),
     });
   } catch (error) {
-    console.error('Error updating knowledge base:', error);
+    console.error("Error updating knowledge base:", error);
   }
 }
 
@@ -955,13 +974,13 @@ async function cleanupOldMemories(env: Env, tenantId: string): Promise<void> {
     await supabaseMutate(
       env.SUPABASE_URL,
       env.SUPABASE_SERVICE_KEY,
-      'consolidated_memories',
-      'DELETE',
+      "consolidated_memories",
+      "DELETE",
       undefined,
       `tenant_id=eq.${tenantId}&created_at=lt.${cutoffDate.toISOString()}`
     );
   } catch (error) {
-    console.error('Error cleaning up old memories:', error);
+    console.error("Error cleaning up old memories:", error);
   }
 }
 
@@ -969,21 +988,21 @@ async function cleanupOldMemories(env: Env, tenantId: string): Promise<void> {
 // HELPERS
 // =============================================================================
 
-function getStartTime(type: 'hourly' | 'daily' | 'weekly', now: Date): Date {
+function getStartTime(type: "hourly" | "daily" | "weekly", now: Date): Date {
   const start = new Date(now);
-  
+
   switch (type) {
-    case 'hourly':
+    case "hourly":
       start.setHours(start.getHours() - 1);
       break;
-    case 'daily':
+    case "daily":
       start.setDate(start.getDate() - 1);
       break;
-    case 'weekly':
+    case "weekly":
       start.setDate(start.getDate() - 7);
       break;
   }
-  
+
   return start;
 }
 

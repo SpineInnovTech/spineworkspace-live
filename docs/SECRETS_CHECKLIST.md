@@ -23,11 +23,11 @@ Used at **build time** so `VITE_*` are baked into the frontend bundle.
 
 ### Required
 
-| Variable | Value example |
-|----------|----------------|
-| **VITE_API_BASE_URL** | `https://gateway.integratewise.ai` |
-| **VITE_SUPABASE_URL** | `https://<your-project>.supabase.co` |
-| **VITE_SUPABASE_ANON_KEY** | Supabase anon (public) key |
+| Variable                   | Value example                        |
+| -------------------------- | ------------------------------------ |
+| **VITE_API_BASE_URL**      | `https://gateway.integratewise.ai`   |
+| **VITE_SUPABASE_URL**      | `https://<your-project>.supabase.co` |
+| **VITE_SUPABASE_ANON_KEY** | Supabase anon (public) key           |
 
 ### Do not set in Pages
 
@@ -35,12 +35,12 @@ Used at **build time** so `VITE_*` are baked into the frontend bundle.
 
 ### Optional
 
-| Variable | Use |
-|----------|-----|
-| VITE_STREAM_URL | BFF/stream URL (or same as gateway) |
-| VITE_POSTHOG_KEY | PostHog analytics |
-| VITE_SENTRY_DSN | Sentry errors |
-| VITE_LANDING_URL | e.g. `https://integratewise.ai` |
+| Variable         | Use                                 |
+| ---------------- | ----------------------------------- |
+| VITE_STREAM_URL  | BFF/stream URL (or same as gateway) |
+| VITE_POSTHOG_KEY | PostHog analytics                   |
+| VITE_SENTRY_DSN  | Sentry errors                       |
+| VITE_LANDING_URL | e.g. `https://integratewise.ai`     |
 
 ---
 
@@ -52,24 +52,24 @@ Used at **build time** so `VITE_*` are baked into the frontend bundle.
 
 ### Secret names (Store or per-Worker)
 
-| Variable | Who needs it | Notes |
-|----------|----------------|-------|
-| **SUPABASE_URL** | Gateway, Think, Knowledge, Connector, Pipeline, Workflow, Loader, … | All that call Supabase |
-| **SUPABASE_SERVICE_ROLE_KEY** | Gateway, Connector, Pipeline, Knowledge (iq-hub), Loader, Workflow, … | Server-side only |
-| **SUPABASE_SERVICE_KEY** | Think, cognitive-brain, Govern, Store, Knowledge (memory) | Same value as service role key; use the **name** the Worker expects (see INSTRUCTION_MANUAL §6) |
-| **DATABASE_URL** | Govern, Tenants, Admin, Knowledge | Supabase Postgres connection string (e.g. pooler) for direct SQL |
-| **OPENROUTER_API_KEY** | Think, Knowledge | **Exact name** (no underscore) |
-| **GITHUB_WEBHOOK_SECRET** | Connector / webhook ingress | Only if you verify GitHub webhooks |
+| Variable                      | Who needs it                                                          | Notes                                                                                           |
+| ----------------------------- | --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| **SUPABASE_URL**              | Gateway, Think, Knowledge, Connector, Pipeline, Workflow, Loader, …   | All that call Supabase                                                                          |
+| **SUPABASE_SERVICE_ROLE_KEY** | Gateway, Connector, Pipeline, Knowledge (iq-hub), Loader, Workflow, … | Server-side only                                                                                |
+| **SUPABASE_SERVICE_KEY**      | Think, cognitive-brain, Govern, Store, Knowledge (memory)             | Same value as service role key; use the **name** the Worker expects (see INSTRUCTION_MANUAL §6) |
+| **DATABASE_URL**              | Govern, Tenants, Admin, Knowledge                                     | Supabase Postgres connection string (e.g. pooler) for direct SQL                                |
+| **OPENROUTER_API_KEY**        | Think, Knowledge                                                      | **Exact name** (no underscore)                                                                  |
+| **GITHUB_WEBHOOK_SECRET**     | Connector / webhook ingress                                           | Only if you verify GitHub webhooks                                                              |
 
 ---
 
 ## 3. Summary
 
-| Where | What to set |
-|-------|-------------|
+| Where                                       | What to set                                                                                                                                                                                                           |
+| ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Secrets Store** (recommended for Workers) | Create once: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_SERVICE_KEY`, `DATABASE_URL`, `OPENROUTER_API_KEY`, `GITHUB_WEBHOOK_SECRET`. Bind in each Worker’s wrangler. See **docs/SECRETS_STORE_SETUP.md**. |
-| **Cloudflare Pages** (env vars) | `VITE_API_BASE_URL`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`. Same values as you use elsewhere; never service key. |
-| **Cloudflare Workers** (if not using Store) | Per-Worker in Dashboard: same names as above. Prefer Secrets Store. See **docs/INSTRUCTION_MANUAL.md** §5–§6. |
+| **Cloudflare Pages** (env vars)             | `VITE_API_BASE_URL`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`. Same values as you use elsewhere; never service key.                                                                                              |
+| **Cloudflare Workers** (if not using Store) | Per-Worker in Dashboard: same names as above. Prefer Secrets Store. See **docs/INSTRUCTION_MANUAL.md** §5–§6.                                                                                                         |
 
 **GitHub repo secrets:** Not used for your deploy. You can remove or ignore them for this repo; all deploy config lives in Cloudflare.
 

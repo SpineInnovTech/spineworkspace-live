@@ -136,7 +136,16 @@
         "properties": {
           "agent_name": {
             "type": "string",
-            "enum": ["all", "SuccessPilot", "ChurnShield", "VaultGuard", "DataSentinel", "ArchitectIQ", "TemplateForge", "DealDesk"],
+            "enum": [
+              "all",
+              "SuccessPilot",
+              "ChurnShield",
+              "VaultGuard",
+              "DataSentinel",
+              "ArchitectIQ",
+              "TemplateForge",
+              "DealDesk"
+            ],
             "default": "all"
           }
         }

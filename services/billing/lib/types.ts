@@ -1,16 +1,16 @@
 // Billing System Types
 
-export type Currency = 'INR' | 'USD' | 'EUR';
+export type Currency = "INR" | "USD" | "EUR";
 
-export type PlanInterval = 'monthly' | 'yearly';
+export type PlanInterval = "monthly" | "yearly";
 
-export type SubscriptionStatus = 'trial' | 'active' | 'past_due' | 'canceled';
+export type SubscriptionStatus = "trial" | "active" | "past_due" | "canceled";
 
-export type InvoiceStatus = 'draft' | 'open' | 'paid' | 'void';
+export type InvoiceStatus = "draft" | "open" | "paid" | "void";
 
-export type PaymentStatus = 'pending' | 'succeeded' | 'failed' | 'refunded';
+export type PaymentStatus = "pending" | "succeeded" | "failed" | "refunded";
 
-export type EntitlementSource = 'plan' | 'promo' | 'manual';
+export type EntitlementSource = "plan" | "promo" | "manual";
 
 export interface PlanFeature {
   name: string;
@@ -164,29 +164,29 @@ export interface WebhookEvent {
 
 // Entitlement Keys
 export const ENTITLEMENT_KEYS = {
-  MAX_WORKFLOWS: 'max_workflows',
-  MAX_INTEGRATIONS: 'max_integrations',
-  RAG_QUOTA_TOKENS_MONTH: 'rag_quota_tokens_month',
-  ANALYTICS_LEVEL: 'analytics_level',
-  SUPPORT_SLA: 'support_sla',
-  API_ACCESS: 'api_access',
-  WEBHOOKS_ENABLED: 'webhooks_enabled',
-  TEAM_COLLABORATION: 'team_collaboration',
-  CUSTOM_INTEGRATIONS: 'custom_integrations',
-  WHITE_LABEL: 'white_label',
-  ON_PREMISE: 'on_premise',
-  DEDICATED_MANAGER: 'dedicated_manager',
+  MAX_WORKFLOWS: "max_workflows",
+  MAX_INTEGRATIONS: "max_integrations",
+  RAG_QUOTA_TOKENS_MONTH: "rag_quota_tokens_month",
+  ANALYTICS_LEVEL: "analytics_level",
+  SUPPORT_SLA: "support_sla",
+  API_ACCESS: "api_access",
+  WEBHOOKS_ENABLED: "webhooks_enabled",
+  TEAM_COLLABORATION: "team_collaboration",
+  CUSTOM_INTEGRATIONS: "custom_integrations",
+  WHITE_LABEL: "white_label",
+  ON_PREMISE: "on_premise",
+  DEDICATED_MANAGER: "dedicated_manager",
 } as const;
 
-export type EntitlementKey = typeof ENTITLEMENT_KEYS[keyof typeof ENTITLEMENT_KEYS];
+export type EntitlementKey = (typeof ENTITLEMENT_KEYS)[keyof typeof ENTITLEMENT_KEYS];
 
 // Helper type for entitlement values
 export interface EntitlementValues {
   max_workflows: number;
   max_integrations: number;
   rag_quota_tokens_month: number;
-  analytics_level: 'basic' | 'advanced' | 'enterprise';
-  support_sla: 'email_48h' | 'email_24h' | 'priority_4h';
+  analytics_level: "basic" | "advanced" | "enterprise";
+  support_sla: "email_48h" | "email_24h" | "priority_4h";
   api_access: boolean;
   webhooks_enabled: boolean;
   team_collaboration: boolean;

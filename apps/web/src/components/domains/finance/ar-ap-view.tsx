@@ -8,8 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "../../ui/card";
 const STUB_AR = { open: 124_500, overdue: 18_200, totalOutstanding: 142_700 };
 const STUB_AP = { open: 89_300, overdue: 12_000, totalOutstanding: 101_300 };
 
-const formatCurrency = (n: number) =>
-  n >= 1000 ? `$${(n / 1000).toFixed(1)}K` : `$${n}`;
+const formatCurrency = (n: number) => (n >= 1000 ? `$${(n / 1000).toFixed(1)}K` : `$${n}`);
 
 export function ArApView() {
   return (
@@ -17,7 +16,8 @@ export function ArApView() {
       <div>
         <h1 className="text-xl font-semibold">AR / AP Summary</h1>
         <p className="text-sm text-muted-foreground mt-0.5">
-          Open receivables and payables. Data from Spine when Finance entity types (invoice, payment) are connected.
+          Open receivables and payables. Data from Spine when Finance entity types (invoice,
+          payment) are connected.
         </p>
       </div>
 
@@ -63,7 +63,8 @@ export function ArApView() {
       </div>
 
       <p className="text-xs text-muted-foreground">
-        Stub data. Connect billing/ERP connectors and ensure Spine has invoice, payment entity types with balance/amount_due for live figures.
+        Stub data. Connect billing/ERP connectors and ensure Spine has invoice, payment entity types
+        with balance/amount_due for live figures.
       </p>
     </div>
   );

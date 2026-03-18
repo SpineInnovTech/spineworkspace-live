@@ -10,38 +10,106 @@
   },
   "product": {
     "name": "IntegrateWise OS",
-    "tagline": "Stop Being the Human Cable Between Your Own Technology",
+    "tagline": "AI that thinks in context and waits for action.",
     "subtitle": "Your tools, your AI, your data, your context, your memory — none of them know each other.",
     "philosophy": "AI That Thinks in Context, Waits for Approvals"
   },
   "architecture": {
     "layers": [
-      { "id": "L0", "name": "Onboarding", "description": "Entry flow for new tenants. Value before commitment." },
-      { "id": "L1", "name": "Context-Aware Workspace", "modules": 15, "description": "Surfaces end-users interact with daily." },
-      { "id": "L2", "name": "Universal Cognitive Layer", "components": 14, "description": "UI surfaces rendering L3 backend outputs." },
-      { "id": "L3", "name": "Backend Engine", "description": "All processing, storage, reasoning, governance." }
+      {
+        "id": "L0",
+        "name": "Onboarding",
+        "description": "Entry flow for new tenants. Value before commitment."
+      },
+      {
+        "id": "L1",
+        "name": "Context-Aware Workspace",
+        "modules": 15,
+        "description": "Surfaces end-users interact with daily."
+      },
+      {
+        "id": "L2",
+        "name": "Universal Cognitive Layer",
+        "components": 14,
+        "description": "UI surfaces rendering L3 backend outputs."
+      },
+      {
+        "id": "L3",
+        "name": "Backend Engine",
+        "description": "All processing, storage, reasoning, governance."
+      }
     ],
     "pipeline": {
       "stages": 8,
-      "names": ["Analyzer", "Classifier", "Filter", "Refiner", "Extractor", "Validator", "Sanity Scan", "Sectorizer"],
+      "names": [
+        "Analyzer",
+        "Classifier",
+        "Filter",
+        "Refiner",
+        "Extractor",
+        "Validator",
+        "Sanity Scan",
+        "Sectorizer"
+      ],
       "rule": "Every data object must pass through all 8 stages. No bypass."
     },
     "data_flows": [
-      { "id": "A", "name": "Structured Tool Data", "sources": "Webhooks, polling from connected tools" },
-      { "id": "B", "name": "Unstructured Documents", "sources": "Document loaders, chunked + embedded" },
-      { "id": "C", "name": "AI Chat via MCP", "sources": "AI providers (Claude, ChatGPT, Perplexity)", "rule": "ALWAYS requires HITL approval" }
+      {
+        "id": "A",
+        "name": "Structured Tool Data",
+        "sources": "Webhooks, polling from connected tools"
+      },
+      {
+        "id": "B",
+        "name": "Unstructured Documents",
+        "sources": "Document loaders, chunked + embedded"
+      },
+      {
+        "id": "C",
+        "name": "AI Chat via MCP",
+        "sources": "AI providers (Claude, ChatGPT, Perplexity)",
+        "rule": "ALWAYS requires HITL approval"
+      }
     ],
-    "engine_loop": ["LOAD", "NORMALIZE", "STORE", "THINK", "REVIEW & APPROVE (GOVERN)", "ACT", "REPEAT"],
+    "engine_loop": [
+      "LOAD",
+      "NORMALIZE",
+      "STORE",
+      "THINK",
+      "REVIEW & APPROVE (GOVERN)",
+      "ACT",
+      "REPEAT"
+    ],
     "govern": {
       "type": "HARD GATE",
       "rule": "No token = No execution. No exceptions.",
-      "token_lifecycle": ["ISSUED", "PENDING", "APPROVED", "DENIED", "EXECUTED", "EXPIRED", "ARCHIVED"]
+      "token_lifecycle": [
+        "ISSUED",
+        "PENDING",
+        "APPROVED",
+        "DENIED",
+        "EXECUTED",
+        "EXPIRED",
+        "ARCHIVED"
+      ]
     }
   },
   "spaces": [
-    { "id": "personal", "name": "Personal Space", "description": "Private operating system. Always available from Day 1." },
-    { "id": "work", "name": "Work Space", "description": "Professional execution surface. Domain-scoped and adaptive." },
-    { "id": "team", "name": "Team Space", "description": "Collaborative coordination. Appears when team access is granted." }
+    {
+      "id": "personal",
+      "name": "Personal Space",
+      "description": "Private operating system. Always available from Day 1."
+    },
+    {
+      "id": "work",
+      "name": "Work Space",
+      "description": "Professional execution surface. Domain-scoped and adaptive."
+    },
+    {
+      "id": "team",
+      "name": "Team Space",
+      "description": "Collaborative coordination. Appears when team access is granted."
+    }
   ],
   "hydration": {
     "model": "Progressive",
@@ -55,18 +123,53 @@
       { "id": "B6", "name": "Team Activated", "trigger": "Second user invited" },
       { "id": "B7", "name": "Full Intelligence", "trigger": "All flows active" }
     ],
-    "density_threshold": 0.40,
+    "density_threshold": 0.4,
     "fixed_home_blocks": 5
   },
   "agents": {
     "domain_agents": [
-      { "key": "success_pilot", "name": "SuccessPilot", "family": "CS", "purpose": "Health scoring and proactive monitoring" },
-      { "key": "churn_shield", "name": "ChurnShield", "family": "CS", "purpose": "Churn risk detection and prevention" },
-      { "key": "vault_guard", "name": "VaultGuard", "family": "SEC", "purpose": "Security and compliance monitoring" },
-      { "key": "data_sentinel", "name": "DataSentinel", "family": "DATA", "purpose": "Data quality scoring and hygiene" },
-      { "key": "architect_iq", "name": "ArchitectIQ", "family": "SVCS", "purpose": "Technical architecture intelligence" },
-      { "key": "template_forge", "name": "TemplateForge", "family": "SVCS", "purpose": "Template generation and optimization" },
-      { "key": "deal_desk", "name": "DealDesk", "family": "REV", "purpose": "Deal analysis and revenue intelligence" }
+      {
+        "key": "success_pilot",
+        "name": "SuccessPilot",
+        "family": "CS",
+        "purpose": "Health scoring and proactive monitoring"
+      },
+      {
+        "key": "churn_shield",
+        "name": "ChurnShield",
+        "family": "CS",
+        "purpose": "Churn risk detection and prevention"
+      },
+      {
+        "key": "vault_guard",
+        "name": "VaultGuard",
+        "family": "SEC",
+        "purpose": "Security and compliance monitoring"
+      },
+      {
+        "key": "data_sentinel",
+        "name": "DataSentinel",
+        "family": "DATA",
+        "purpose": "Data quality scoring and hygiene"
+      },
+      {
+        "key": "architect_iq",
+        "name": "ArchitectIQ",
+        "family": "SVCS",
+        "purpose": "Technical architecture intelligence"
+      },
+      {
+        "key": "template_forge",
+        "name": "TemplateForge",
+        "family": "SVCS",
+        "purpose": "Template generation and optimization"
+      },
+      {
+        "key": "deal_desk",
+        "name": "DealDesk",
+        "family": "REV",
+        "purpose": "Deal analysis and revenue intelligence"
+      }
     ],
     "colony": {
       "type": "Multi-agent orchestration",
@@ -87,9 +190,17 @@
   },
   "data_stores": [
     { "name": "Spine", "type": "Supabase PostgreSQL", "purpose": "Single source of truth" },
-    { "name": "Context Store", "type": "Supabase pgVector", "purpose": "Unstructured document embeddings" },
+    {
+      "name": "Context Store",
+      "type": "Supabase pgVector",
+      "purpose": "Unstructured document embeddings"
+    },
     { "name": "Knowledge Store", "type": "Supabase PostgreSQL", "purpose": "AI session summaries" },
-    { "name": "Operations Store", "type": "Immutable audit log", "purpose": "All actions + evidence" },
+    {
+      "name": "Operations Store",
+      "type": "Immutable audit log",
+      "purpose": "All actions + evidence"
+    },
     { "name": "Object Storage", "type": "Cloudflare R2", "purpose": "Files, documents, exports" },
     { "name": "Edge State", "type": "Cloudflare D1", "purpose": "Hot cache for fast reads" }
   ],
@@ -139,15 +250,18 @@
     "code_location": "apps/dev-portal/python-intelligence/",
     "env": "PYTHON_INTELLIGENCE_URL (Normalizer/BFF); ENABLE_PYTHON_ANALYSIS to toggle"
   },
-  "seed_roles": [
-    "Customer Success",
-    "Sales",
-    "RevOps",
-    "Marketing",
-    "Product Engineering"
-  ],
+  "seed_roles": ["Customer Success", "Sales", "RevOps", "Marketing", "Product Engineering"],
   "connectors": {
-    "categories": ["CRM", "Project Management", "Communication", "Documents", "Analytics", "Support", "Calendar", "Custom"],
+    "categories": [
+      "CRM",
+      "Project Management",
+      "Communication",
+      "Documents",
+      "Analytics",
+      "Support",
+      "Calendar",
+      "Custom"
+    ],
     "sync_strategies": ["Webhook (real-time)", "Polling (scheduled)", "Manual import"],
     "auth": "OAuth 2.0 (primary)"
   }

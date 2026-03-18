@@ -1,7 +1,6 @@
+export type Provider = "chatgpt" | "claude" | "grok" | "gemini" | "other";
 
-export type Provider = 'chatgpt' | 'claude' | 'grok' | 'gemini' | 'other';
-
-export type Cadence = 'weekly' | 'biweekly';
+export type Cadence = "weekly" | "biweekly";
 
 export interface Attachment {
   name: string;
@@ -28,4 +27,4 @@ export interface Topic {
   last_synced_at?: string; // ISO-8601
 }
 
-export type Page = 'inbox' | 'search' | 'topics' | 'demo';
+export type Page = "inbox" | "search" | "topics" | "demo";

@@ -20,12 +20,12 @@ So Knowledge UI = **search, documents, topics, sessions (IQ Hub)**, and any gove
 
 ### 2.1 Frontend (apps/web)
 
-| Component | Path | Purpose |
-|-----------|------|--------|
+| Component                     | Path                                                                            | Purpose                                                                                                                                                       |
+| ----------------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Knowledge Base (Personal)** | `apps/web/src/components/domains/personal/personal-views.tsx` → `KnowledgeView` | Search, spaces (all, engineering, cs, strategy, sales, templates), article list, “New Article”. Rendered in Personal shell when `activeView === "knowledge"`. |
-| **Intelligence overlay tab** | `apps/web/src/components/intelligence-overlay-new.tsx` | **KnowledgeUI** tab labeled “IQ Hub”; BYOM banner + agent cards. |
-| **Spine / L2 type** | `apps/web/src/components/spine/types.ts` | `"KnowledgeUI"` as L2 component id. |
-| **API client** | `apps/web/src/lib/api-client.ts` | **knowledge**: `search`, `documents`, `upload`, `sessions` → `/api/v1/knowledge/*`. |
+| **Intelligence overlay tab**  | `apps/web/src/components/intelligence-overlay-new.tsx`                          | **KnowledgeUI** tab labeled “IQ Hub”; BYOM banner + agent cards.                                                                                              |
+| **Spine / L2 type**           | `apps/web/src/components/spine/types.ts`                                        | `"KnowledgeUI"` as L2 component id.                                                                                                                           |
+| **API client**                | `apps/web/src/lib/api-client.ts`                                                | **knowledge**: `search`, `documents`, `upload`, `sessions` → `/api/v1/knowledge/*`.                                                                           |
 
 ### 2.2 Backup / reference (src.bak)
 
@@ -38,20 +38,20 @@ So Knowledge UI = **search, documents, topics, sessions (IQ Hub)**, and any gove
 
 ### 2.3 Package: knowledge-bank-ui
 
-| Item | Path | Purpose |
-|------|------|--------|
-| **App** | `packages/knowledge-bank-ui/App.tsx` | Shell with Header; pages: **inbox**, **search**, **topics**, **demo**. |
-| **Pages** | `packages/knowledge-bank-ui/components/` | InboxPage, SearchPage, TopicsPage, DemoPage, Header; icons (Logo, Paperclip, Close, Download, ProviderIcons). |
-| **API** | `packages/knowledge-bank-ui/services/api.ts` | Service layer for knowledge API. |
-| **Types** | `packages/knowledge-bank-ui/types.ts` | Shared types. |
+| Item      | Path                                         | Purpose                                                                                                       |
+| --------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| **App**   | `packages/knowledge-bank-ui/App.tsx`         | Shell with Header; pages: **inbox**, **search**, **topics**, **demo**.                                        |
+| **Pages** | `packages/knowledge-bank-ui/components/`     | InboxPage, SearchPage, TopicsPage, DemoPage, Header; icons (Logo, Paperclip, Close, Download, ProviderIcons). |
+| **API**   | `packages/knowledge-bank-ui/services/api.ts` | Service layer for knowledge API.                                                                              |
+| **Types** | `packages/knowledge-bank-ui/types.ts`        | Shared types.                                                                                                 |
 
 ### 2.4 Backend
 
-| Service | Path | Purpose |
-|---------|------|--------|
-| **Knowledge Worker** | `services/knowledge/src/index.ts` | Routes: search, documents, upload, sessions, Flow B ingest; embedding, chunking, IQ Hub (ai_conversations). |
-| **Knowledge server** | `services/knowledge/server/` | Routes: inbox, search, topics, ingest; auth middleware; storage, Firestore (legacy). |
-| **Workflow view** | `services/workflow/src/views.ts` | **buildKnowledgeView**: fetches topics (knowledge), documents (store), sessions (IQ Hub) for the knowledge view. |
+| Service              | Path                              | Purpose                                                                                                          |
+| -------------------- | --------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| **Knowledge Worker** | `services/knowledge/src/index.ts` | Routes: search, documents, upload, sessions, Flow B ingest; embedding, chunking, IQ Hub (ai_conversations).      |
+| **Knowledge server** | `services/knowledge/server/`      | Routes: inbox, search, topics, ingest; auth middleware; storage, Firestore (legacy).                             |
+| **Workflow view**    | `services/workflow/src/views.ts`  | **buildKnowledgeView**: fetches topics (knowledge), documents (store), sessions (IQ Hub) for the knowledge view. |
 
 ### 2.5 Gateway
 

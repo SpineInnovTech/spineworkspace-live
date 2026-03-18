@@ -74,6 +74,7 @@ integratewise/
 ## Key Files for Agents
 
 ### Frontend
+
 - `apps/web/src/AppShell.tsx` — App lifecycle (Auth → Onboarding → Loader → Workspace)
 - `apps/web/src/lib/api-client.ts` — ALL API routes (v3.5 contract)
 - `apps/web/src/lib/stream-client.ts` — Real-time WebSocket/SSE
@@ -81,15 +82,18 @@ integratewise/
 - `apps/web/src/components/hydration/fabric-engine.tsx` — Hydration Fabric v3.5
 
 ### Backend
+
 - `services/gateway/src/index.ts` — Gateway router (Hono) with JWT + RBAC
 - `services/gateway/wrangler.toml` — Service bindings to all Workers
 
 ### Infrastructure
+
 - **Deploy:** Cloudflare only — repo connected to GitHub; push to main triggers Pages + Workers. No GitHub Actions for deploy; secrets in Cloudflare Dashboard (Pages env, Worker secrets). See docs/SECRETS_CHECKLIST.md.
 - **Secrets:** Cloudflare (Pages env vars, Worker Variables and Secrets). Local: `.env`, `apps/web/.env.local`, `services/*/.dev.vars`; optional `doppler.yaml`.
 - `.github/workflows/` — Optional (CI only); not used for production deploy.
 
 ### Docs (code-derived)
+
 - `docs/README.md` — Doc index and source-of-truth pointers
 - `docs/TECHNICAL_DOCUMENT.md` — **Technical reference**: terminology, architecture summary, key code paths, API pointer, full doc index
 - `docs/INFRASTRUCTURE_MAP.md` — **Single source of truth for infra** (Supabase + Cloudflare; Neon = legacy only; no confusion)
@@ -101,27 +105,27 @@ integratewise/
 
 All routes go through Gateway → downstream Worker via Service Bindings:
 
-| Route                    | Worker                         |
-|--------------------------|--------------------------------|
-| /api/v1/connector/*      | integratewise-mcp-connector    |
-| /api/v1/pipeline/*       | integratewise-spine-v2         |
-| /api/v1/intelligence/*   | integratewise-cognitive-brain  |
-| /api/v1/knowledge/*      | integratewise-knowledge        |
-| /api/v1/workspace/*      | integratewise-stream-gateway   |
-| /api/v1/brainstorm       | integratewise-cognitive-brain  |
-| /api/v1/cognitive/*      | Split across multiple Workers  |
-| /stream/*                | integratewise-stream-gateway   |
-| /admin/*                 | integratewise-admin            |
+| Route                   | Worker                        |
+| ----------------------- | ----------------------------- |
+| /api/v1/connector/\*    | integratewise-mcp-connector   |
+| /api/v1/pipeline/\*     | integratewise-spine-v2        |
+| /api/v1/intelligence/\* | integratewise-cognitive-brain |
+| /api/v1/knowledge/\*    | integratewise-knowledge       |
+| /api/v1/workspace/\*    | integratewise-stream-gateway  |
+| /api/v1/brainstorm      | integratewise-cognitive-brain |
+| /api/v1/cognitive/\*    | Split across multiple Workers |
+| /stream/\*              | integratewise-stream-gateway  |
+| /admin/\*               | integratewise-admin           |
 
 ## Auth Headers (v3.5 Section 22.3)
 
-| Header              | Required | Purpose                    |
-|---------------------|----------|----------------------------|
-| Authorization       | Yes      | Bearer JWT (Supabase PKCE) |
-| x-tenant-id         | Yes      | Tenant isolation           |
-| x-view-context      | No       | Domain context (CTX_CS...) |
-| x-idempotency-key   | Writes   | Prevent duplicates         |
-| x-approval-token    | Actions  | Govern gate token          |
+| Header            | Required | Purpose                    |
+| ----------------- | -------- | -------------------------- |
+| Authorization     | Yes      | Bearer JWT (Supabase PKCE) |
+| x-tenant-id       | Yes      | Tenant isolation           |
+| x-view-context    | No       | Domain context (CTX_CS...) |
+| x-idempotency-key | Writes   | Prevent duplicates         |
+| x-approval-token  | Actions  | Govern gate token          |
 
 ## Quick Start
 
@@ -144,5 +148,6 @@ wrangler deploy -c services/gateway/wrangler.toml
 ```
 
 ---
+
 **Last Updated:** February 28, 2026
 **Architecture Version:** 3.7

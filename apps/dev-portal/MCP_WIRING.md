@@ -63,6 +63,7 @@ Complete guide to wire up MCP, n8n, Python Intelligence, and the Dev Portal.
 ### Step 1: Deploy Python Intelligence Service
 
 **Option A: Cloudflare Workers (Python)**
+
 ```bash
 cd python-intelligence
 pip install -r requirements.txt
@@ -71,6 +72,7 @@ npx wrangler deploy
 ```
 
 **Option B: Vercel**
+
 ```bash
 cd python-intelligence
 vercel --prod
@@ -78,6 +80,7 @@ vercel --prod
 ```
 
 **Option C: Fly.io (Recommended)**
+
 ```bash
 cd python-intelligence
 fly launch --name glowing-pancake-api
@@ -117,10 +120,10 @@ return {
           parameters: {
             type: "object",
             properties: {
-              query: { type: "string", enum: ["architecture", "gaps", "timeline", "status"] }
+              query: { type: "string", enum: ["architecture", "gaps", "timeline", "status"] },
             },
-            required: ["query"]
-          }
+            required: ["query"],
+          },
         },
         {
           name: "analyze_with_python",
@@ -128,21 +131,22 @@ return {
           parameters: {
             type: "object",
             properties: {
-              analysis_type: { type: "string", enum: ["churn_prediction", "health_score"] }
+              analysis_type: { type: "string", enum: ["churn_prediction", "health_score"] },
             },
-            required: ["analysis_type"]
-          }
-        }
-      ]
+            required: ["analysis_type"],
+          },
+        },
+      ],
     },
-    id: $input.json.id
-  }
+    id: $input.json.id,
+  },
 };
 ```
 
 4. **Create Tool Execution Workflows:**
 
 **For `query_context`:**
+
 ```javascript
 // Webhook → HTTP Request (to dev portal API) → Return
 // Or query Supabase directly
@@ -151,19 +155,20 @@ const query = $input.json.params.query;
 // Fetch from your data source
 const response = await $httpRequest({
   method: "GET",
-  url: `https://glowing-pancake.pages.dev/context.json`
+  url: `https://glowing-pancake.pages.dev/context.json`,
 });
 
 return {
   json: {
     jsonrpc: "2.0",
     result: response.body,
-    id: $input.json.id
-  }
+    id: $input.json.id,
+  },
 };
 ```
 
 **For `analyze_with_python`:**
+
 ```javascript
 // Call Python API
 const analysisType = $input.json.params.analysis_type;
@@ -173,16 +178,16 @@ const response = await $httpRequest({
   url: "https://YOUR-PYTHON-API.fly.dev/api/v1/analyze/churn",
   body: {
     customer_id: "123",
-    usage_data: {}
-  }
+    usage_data: {},
+  },
 });
 
 return {
   json: {
     jsonrpc: "2.0",
     result: response.body,
-    id: $input.json.id
-  }
+    id: $input.json.id,
+  },
 };
 ```
 
@@ -208,8 +213,10 @@ curl -X POST https://n8n.glowingpancake.online/mcp-server/http \
 ### Step 4: Connect AI Assistant
 
 **For Claude (Anthropic):**
+
 1. Go to Claude Desktop → Settings → MCP
 2. Add server:
+
 ```json
 {
   "mcpServers": {
@@ -225,8 +232,10 @@ curl -X POST https://n8n.glowingpancake.online/mcp-server/http \
 ```
 
 **For Cursor:**
+
 1. Settings → MCP
 2. Add:
+
 ```json
 {
   "servers": [
@@ -239,6 +248,7 @@ curl -X POST https://n8n.glowingpancake.online/mcp-server/http \
 ```
 
 **For Custom AI:**
+
 ```python
 from mcp import ClientSession, StdioServerParameters
 
@@ -246,7 +256,7 @@ from mcp import ClientSession, StdioServerParameters
 async with ClientSession(server_url="https://n8n.glowingpancake.online/mcp-server/http") as session:
     # List available tools
     tools = await session.list_tools()
-    
+
     # Call a tool
     result = await session.call_tool("query_context", {"query": "architecture"})
 ```
@@ -265,15 +275,15 @@ export const INFRA_NODES = [
     role: "AI-System Bridge",
     className: "infra-mcp",
     tags: ["n8n.glowingpancake.online/mcp-server", "Claude", "GPT", "Tools"],
-    status: "active"  // Update this!
+    status: "active", // Update this!
   },
   {
     name: "Python Intelligence",
     role: "ML/AI Backend",
     className: "infra-python",
     tags: ["Fly.io/Vercel", "ChurnShield", "SuccessPilot"],
-    status: "active"
-  }
+    status: "active",
+  },
 ];
 ```
 
@@ -292,6 +302,7 @@ AI Request → n8n → Create Approval Task → Human Approves → Execute
 ```
 
 **n8n Approval Workflow:**
+
 1. AI calls `create_task` or `update_context`
 2. n8n creates record in `pending_approvals` (Supabase)
 3. n8n sends notification to you
@@ -303,12 +314,12 @@ AI Request → n8n → Create Approval Task → Human Approves → Execute
 
 ## Monitoring
 
-| Service | Health Endpoint |
-|---------|-----------------|
-| Dev Portal | `https://glowing-pancake.pages.dev` |
+| Service    | Health Endpoint                            |
+| ---------- | ------------------------------------------ |
+| Dev Portal | `https://glowing-pancake.pages.dev`        |
 | MCP Server | `https://n8n.glowingpancake.online/health` |
-| Python API | `https://YOUR-API.fly.dev/health` |
-| n8n | `https://n8n.glowingpancake.online` |
+| Python API | `https://YOUR-API.fly.dev/health`          |
+| n8n        | `https://n8n.glowingpancake.online`        |
 
 ---
 

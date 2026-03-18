@@ -35,25 +35,204 @@ interface Connector {
 }
 
 const connectors: Connector[] = [
-  { id: "sf", name: "Salesforce", category: "CRM", emoji: "☁️", status: "connected", lastSync: "2 min ago", records: 14520, apiCalls: 1247, mode: "full", permission: "Full Access" },
-  { id: "hs", name: "HubSpot", category: "CRM", emoji: "🟠", status: "connected", lastSync: "5 min ago", records: 8340, apiCalls: 892, mode: "read-only", permission: "Read-Only" },
-  { id: "slack", name: "Slack", category: "Communication", emoji: "💬", status: "connected", lastSync: "1 min ago", records: 0, apiCalls: 456, mode: "streaming", permission: "Read-Write" },
-  { id: "gmail", name: "Gmail", category: "Communication", emoji: "📧", status: "connected", lastSync: "10 min ago", records: 3200, apiCalls: 234, mode: "read-only", permission: "Read-Only" },
-  { id: "gcal", name: "Google Calendar", category: "Productivity", emoji: "📅", status: "connected", lastSync: "3 min ago", records: 890, apiCalls: 123, mode: "full", permission: "Read-Write" },
-  { id: "stripe", name: "Stripe", category: "Billing", emoji: "💳", status: "syncing", lastSync: "Syncing...", records: 5672, apiCalls: 567, mode: "full", permission: "Read-Only" },
-  { id: "notion", name: "Notion", category: "Productivity", emoji: "📝", status: "connected", lastSync: "15 min ago", records: 1230, apiCalls: 89, mode: "full", permission: "Read-Write" },
-  { id: "zoom", name: "Zoom", category: "Communication", emoji: "📹", status: "connected", lastSync: "30 min ago", records: 456, apiCalls: 34, mode: "read-only", permission: "Read-Only" },
-  { id: "jira", name: "Jira", category: "Productivity", emoji: "🐛", status: "error", lastSync: "Failed 1h ago", records: 2340, apiCalls: 0, mode: "full", permission: "Full Access" },
-  { id: "gdrive", name: "Google Drive", category: "Productivity", emoji: "📁", status: "connected", lastSync: "20 min ago", records: 780, apiCalls: 56, mode: "read-only", permission: "Read-Only" },
-  { id: "razorpay", name: "Razorpay", category: "Billing", emoji: "💰", status: "syncing", lastSync: "Syncing...", records: 1890, apiCalls: 234, mode: "full", permission: "Read-Write" },
-  { id: "asana", name: "Asana", category: "Productivity", emoji: "✅", status: "connected", lastSync: "8 min ago", records: 567, apiCalls: 78, mode: "full", permission: "Read-Write" },
-  { id: "confluence", name: "Confluence", category: "Productivity", emoji: "📚", status: "paused", lastSync: "Paused 2d ago", records: 340, apiCalls: 0, mode: "disconnected", permission: "Read-Only" },
-  { id: "pipedrive", name: "Pipedrive", category: "CRM", emoji: "🔵", status: "read-only", lastSync: "1h ago", records: 2100, apiCalls: 145, mode: "read-only", permission: "Read-Only" },
-  { id: "zoho", name: "Zoho CRM", category: "CRM", emoji: "🟡", status: "connected", lastSync: "45 min ago", records: 3400, apiCalls: 267, mode: "full", permission: "Full Access" },
-  { id: "chatgpt", name: "ChatGPT", category: "AI Tools", emoji: "🤖", status: "connected", lastSync: "Streaming", records: 0, apiCalls: 12, mode: "streaming", permission: "Read-Only" },
+  {
+    id: "sf",
+    name: "Salesforce",
+    category: "CRM",
+    emoji: "☁️",
+    status: "connected",
+    lastSync: "2 min ago",
+    records: 14520,
+    apiCalls: 1247,
+    mode: "full",
+    permission: "Full Access",
+  },
+  {
+    id: "hs",
+    name: "HubSpot",
+    category: "CRM",
+    emoji: "🟠",
+    status: "connected",
+    lastSync: "5 min ago",
+    records: 8340,
+    apiCalls: 892,
+    mode: "read-only",
+    permission: "Read-Only",
+  },
+  {
+    id: "slack",
+    name: "Slack",
+    category: "Communication",
+    emoji: "💬",
+    status: "connected",
+    lastSync: "1 min ago",
+    records: 0,
+    apiCalls: 456,
+    mode: "streaming",
+    permission: "Read-Write",
+  },
+  {
+    id: "gmail",
+    name: "Gmail",
+    category: "Communication",
+    emoji: "📧",
+    status: "connected",
+    lastSync: "10 min ago",
+    records: 3200,
+    apiCalls: 234,
+    mode: "read-only",
+    permission: "Read-Only",
+  },
+  {
+    id: "gcal",
+    name: "Google Calendar",
+    category: "Productivity",
+    emoji: "📅",
+    status: "connected",
+    lastSync: "3 min ago",
+    records: 890,
+    apiCalls: 123,
+    mode: "full",
+    permission: "Read-Write",
+  },
+  {
+    id: "stripe",
+    name: "Stripe",
+    category: "Billing",
+    emoji: "💳",
+    status: "syncing",
+    lastSync: "Syncing...",
+    records: 5672,
+    apiCalls: 567,
+    mode: "full",
+    permission: "Read-Only",
+  },
+  {
+    id: "notion",
+    name: "Notion",
+    category: "Productivity",
+    emoji: "📝",
+    status: "connected",
+    lastSync: "15 min ago",
+    records: 1230,
+    apiCalls: 89,
+    mode: "full",
+    permission: "Read-Write",
+  },
+  {
+    id: "zoom",
+    name: "Zoom",
+    category: "Communication",
+    emoji: "📹",
+    status: "connected",
+    lastSync: "30 min ago",
+    records: 456,
+    apiCalls: 34,
+    mode: "read-only",
+    permission: "Read-Only",
+  },
+  {
+    id: "jira",
+    name: "Jira",
+    category: "Productivity",
+    emoji: "🐛",
+    status: "error",
+    lastSync: "Failed 1h ago",
+    records: 2340,
+    apiCalls: 0,
+    mode: "full",
+    permission: "Full Access",
+  },
+  {
+    id: "gdrive",
+    name: "Google Drive",
+    category: "Productivity",
+    emoji: "📁",
+    status: "connected",
+    lastSync: "20 min ago",
+    records: 780,
+    apiCalls: 56,
+    mode: "read-only",
+    permission: "Read-Only",
+  },
+  {
+    id: "razorpay",
+    name: "Razorpay",
+    category: "Billing",
+    emoji: "💰",
+    status: "syncing",
+    lastSync: "Syncing...",
+    records: 1890,
+    apiCalls: 234,
+    mode: "full",
+    permission: "Read-Write",
+  },
+  {
+    id: "asana",
+    name: "Asana",
+    category: "Productivity",
+    emoji: "✅",
+    status: "connected",
+    lastSync: "8 min ago",
+    records: 567,
+    apiCalls: 78,
+    mode: "full",
+    permission: "Read-Write",
+  },
+  {
+    id: "confluence",
+    name: "Confluence",
+    category: "Productivity",
+    emoji: "📚",
+    status: "paused",
+    lastSync: "Paused 2d ago",
+    records: 340,
+    apiCalls: 0,
+    mode: "disconnected",
+    permission: "Read-Only",
+  },
+  {
+    id: "pipedrive",
+    name: "Pipedrive",
+    category: "CRM",
+    emoji: "🔵",
+    status: "read-only",
+    lastSync: "1h ago",
+    records: 2100,
+    apiCalls: 145,
+    mode: "read-only",
+    permission: "Read-Only",
+  },
+  {
+    id: "zoho",
+    name: "Zoho CRM",
+    category: "CRM",
+    emoji: "🟡",
+    status: "connected",
+    lastSync: "45 min ago",
+    records: 3400,
+    apiCalls: 267,
+    mode: "full",
+    permission: "Full Access",
+  },
+  {
+    id: "chatgpt",
+    name: "ChatGPT",
+    category: "AI Tools",
+    emoji: "🤖",
+    status: "connected",
+    lastSync: "Streaming",
+    records: 0,
+    apiCalls: 12,
+    mode: "streaming",
+    permission: "Read-Only",
+  },
 ];
 
-const statusConfig: Record<ConnectorStatus, { color: string; label: string; icon: React.ComponentType<{ className?: string }> }> = {
+const statusConfig: Record<
+  ConnectorStatus,
+  { color: string; label: string; icon: React.ComponentType<{ className?: string }> }
+> = {
   connected: { color: "var(--iw-success)", label: "Connected", icon: CheckCircle },
   syncing: { color: "var(--iw-warning)", label: "Syncing", icon: Loader2 },
   error: { color: "var(--iw-danger)", label: "Error", icon: AlertCircle },
@@ -77,10 +256,22 @@ export function IntegrationHub() {
   // Mark connectors that are in the Spine SSOT as connected
   const mergedConnectors = connectors.map((c) => {
     const spineIds: Record<string, string> = {
-      sf: "salesforce", hs: "hubspot", slack: "slack", gmail: "gmail", gcal: "calendly",
-      stripe: "stripe", notion: "notion", zoom: "zoom", jira: "jira", gdrive: "google-workspace",
-      razorpay: "razorpay", asana: "asana", confluence: "confluence", pipedrive: "pipedrive",
-      zoho: "zoho", chatgpt: "chatgpt",
+      sf: "salesforce",
+      hs: "hubspot",
+      slack: "slack",
+      gmail: "gmail",
+      gcal: "calendly",
+      stripe: "stripe",
+      notion: "notion",
+      zoom: "zoom",
+      jira: "jira",
+      gdrive: "google-workspace",
+      razorpay: "razorpay",
+      asana: "asana",
+      confluence: "confluence",
+      pipedrive: "pipedrive",
+      zoho: "zoho",
+      chatgpt: "chatgpt",
     };
     const spineId = spineIds[c.id];
     if (spineId && spine.connectedApps.includes(spineId)) {
@@ -112,7 +303,8 @@ export function IntegrationHub() {
         <div>
           <h2>Integration Hub</h2>
           <p className="text-sm text-muted-foreground mt-1">
-            Connectors feed into the Unified Intelligence Layer (SSOT) — normalized once, rendered everywhere
+            Connectors feed into the Unified Intelligence Layer (SSOT) — normalized once, rendered
+            everywhere
             {spine.connectedApps.length > 0 && (
               <span className="ml-2 inline-flex items-center gap-1 text-xs text-primary">
                 <Database className="w-3 h-3" />
@@ -148,7 +340,9 @@ export function IntegrationHub() {
                 <config.icon className={`w-4 h-4 ${status === "syncing" ? "animate-spin" : ""}`} />
               </div>
               <div className="text-left">
-                <div className="text-lg" style={{ fontWeight: 600 }}>{count}</div>
+                <div className="text-lg" style={{ fontWeight: 600 }}>
+                  {count}
+                </div>
                 <div className="text-[11px] text-muted-foreground capitalize">{config.label}</div>
               </div>
             </button>
@@ -208,7 +402,9 @@ function ConnectorCard({ connector }: { connector: Connector }) {
         <div className="flex items-center gap-2">
           <span className="text-xl">{connector.emoji}</span>
           <div>
-            <div className="text-sm" style={{ fontWeight: 500 }}>{connector.name}</div>
+            <div className="text-sm" style={{ fontWeight: 500 }}>
+              {connector.name}
+            </div>
             <div className="text-[10px] text-muted-foreground">{connector.category}</div>
           </div>
         </div>
@@ -220,7 +416,9 @@ function ConnectorCard({ connector }: { connector: Connector }) {
             fontWeight: 500,
           }}
         >
-          <statusCfg.icon className={`w-3 h-3 ${connector.status === "syncing" ? "animate-spin" : ""}`} />
+          <statusCfg.icon
+            className={`w-3 h-3 ${connector.status === "syncing" ? "animate-spin" : ""}`}
+          />
           {statusCfg.label}
         </div>
       </div>
@@ -229,11 +427,15 @@ function ConnectorCard({ connector }: { connector: Connector }) {
       <div className="grid grid-cols-2 gap-2 mb-3">
         <div className="p-2 bg-secondary/50 rounded-md">
           <div className="text-[10px] text-muted-foreground">Records</div>
-          <div className="text-sm font-mono" style={{ fontWeight: 500 }}>{connector.records.toLocaleString()}</div>
+          <div className="text-sm font-mono" style={{ fontWeight: 500 }}>
+            {connector.records.toLocaleString()}
+          </div>
         </div>
         <div className="p-2 bg-secondary/50 rounded-md">
           <div className="text-[10px] text-muted-foreground">API Calls</div>
-          <div className="text-sm font-mono" style={{ fontWeight: 500 }}>{connector.apiCalls.toLocaleString()}</div>
+          <div className="text-sm font-mono" style={{ fontWeight: 500 }}>
+            {connector.apiCalls.toLocaleString()}
+          </div>
         </div>
       </div>
 
@@ -249,7 +451,10 @@ function ConnectorCard({ connector }: { connector: Connector }) {
         >
           {modeCfg.label}
         </span>
-        <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-secondary text-muted-foreground" style={{ fontWeight: 500 }}>
+        <span
+          className="text-[10px] px-1.5 py-0.5 rounded-full bg-secondary text-muted-foreground"
+          style={{ fontWeight: 500 }}
+        >
           {connector.permission}
         </span>
       </div>

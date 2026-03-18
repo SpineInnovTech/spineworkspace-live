@@ -1,19 +1,19 @@
-"use client"
+"use client";
 
-import { Crown, Lock, ArrowRight } from "lucide-react"
-import { cn } from "@/lib/utils"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { planLabel } from "@/lib/entitlements"
-import type { EntitlementTier } from "@/lib/entitlements"
+import { Crown, Lock, ArrowRight } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { planLabel } from "@/lib/entitlements";
+import type { EntitlementTier } from "@/lib/entitlements";
 
 export interface UpgradePromptProps {
-  featureName: string
-  requiredPlan: EntitlementTier
-  currentPlan: EntitlementTier
-  variant?: "inline" | "full" | "banner"
-  className?: string
-  onDismiss?: () => void
+  featureName: string;
+  requiredPlan: EntitlementTier;
+  currentPlan: EntitlementTier;
+  variant?: "inline" | "full" | "banner";
+  className?: string;
+  onDismiss?: () => void;
 }
 
 export function UpgradePrompt({
@@ -24,9 +24,9 @@ export function UpgradePrompt({
   className,
   onDismiss,
 }: UpgradePromptProps) {
-  const upgradeUrl = `/upgrade?feature=${encodeURIComponent(featureName)}&required=${requiredPlan}`
-  const requiredPlanLabel = planLabel(requiredPlan)
-  const currentPlanLabel = planLabel(currentPlan)
+  const upgradeUrl = `/upgrade?feature=${encodeURIComponent(featureName)}&required=${requiredPlan}`;
+  const requiredPlanLabel = planLabel(requiredPlan);
+  const currentPlanLabel = planLabel(currentPlan);
 
   if (variant === "inline") {
     return (
@@ -52,7 +52,7 @@ export function UpgradePrompt({
           </a>
         </Button>
       </div>
-    )
+    );
   }
 
   if (variant === "banner") {
@@ -90,7 +90,7 @@ export function UpgradePrompt({
           )}
         </div>
       </div>
-    )
+    );
   }
 
   return (
@@ -102,7 +102,8 @@ export function UpgradePrompt({
           </div>
           <CardTitle className="text-xl">{featureName}</CardTitle>
           <CardDescription>
-            This feature requires the {requiredPlanLabel} plan. You&apos;re currently on {currentPlanLabel}.
+            This feature requires the {requiredPlanLabel} plan. You&apos;re currently on{" "}
+            {currentPlanLabel}.
           </CardDescription>
         </CardHeader>
         <CardContent className="text-center">
@@ -115,5 +116,5 @@ export function UpgradePrompt({
         </CardContent>
       </Card>
     </div>
-  )
+  );
 }

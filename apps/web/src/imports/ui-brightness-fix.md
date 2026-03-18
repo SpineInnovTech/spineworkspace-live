@@ -13,17 +13,17 @@ In light mode you now have:
 If your top‑level containers or sections are still using hard‑coded classes like:
 
 - ‎⁠className="bg-white"⁠ or ‎⁠className="bg-[#FFFFFF]"⁠ everywhere,
-then you’re effectively sitting on pure white instead of the softer background.
+  then you’re effectively sitting on pure white instead of the softer background.
 
 Quick fix pattern for main shells/sections:
 
 - For marketing pages and workspace content wrappers:
 
- ▫ Replace ‎⁠bg-white⁠ with something like:
+▫ Replace ‎⁠bg-white⁠ with something like:
 
- ⁃ ‎⁠bg-[var(--background)]⁠ or
+⁃ ‎⁠bg-[var(--background)]⁠ or
 
- ⁃ ‎⁠bg-slate-50⁠ / ‎⁠bg-slate-100⁠ (if you’re using Tailwind).
+⁃ ‎⁠bg-slate-50⁠ / ‎⁠bg-slate-100⁠ (if you’re using Tailwind).
 
 - Keep ‎⁠bg-white⁠ only for cards and elevated surfaces.
 
@@ -45,7 +45,7 @@ Things to do in components:
 
 - Make secondary or ghost buttons the default where possible:
 
- ▫ ‎⁠variant="outline"⁠ / ‎⁠border⁠ + neutral background.
+▫ ‎⁠variant="outline"⁠ / ‎⁠border⁠ + neutral background.
 
 - Use ‎⁠accentLight⁠ (‎⁠primary⁠ with opacity) for fills instead of solid blue chips.
 
@@ -97,16 +97,16 @@ If you want a precise first pass:
 
 1. In ‎⁠App.tsx⁠ and ‎⁠WorkspaceShell⁠ outermost wrappers:
 
- ▫ Ensure the top container div is using ‎⁠bg-[var(--background)]⁠ (or ‎⁠bg-slate-50⁠) and not ‎⁠bg-white⁠.
+▫ Ensure the top container div is using ‎⁠bg-[var(--background)]⁠ (or ‎⁠bg-slate-50⁠) and not ‎⁠bg-white⁠.
 
 2. In main landing sections (‎⁠Hero⁠, ‎⁠Pillars⁠, ‎⁠Pricing⁠, ‎⁠sections.tsx⁠):
 
- ▫ Only cards use ‎⁠bg-white⁠.
+▫ Only cards use ‎⁠bg-white⁠.
 
- ▫ Section wrappers use ‎⁠bg-[var(--background)]⁠ or a light neutral.
+▫ Section wrappers use ‎⁠bg-[var(--background)]⁠ or a light neutral.
 
 3. In ‎⁠Sidebar⁠ and ‎⁠DashboardShell⁠:
 
- ▫ Confirm there are no local ‎⁠bg-[#0EA5E9]⁠ or other hard‑coded brights left.
+▫ Confirm there are no local ‎⁠bg-[#0EA5E9]⁠ or other hard‑coded brights left.
 
 Once those three places are using the neutrals correctly, the overall brightness will drop noticeably. The palette itself is fine now; the remaining harshness is almost certainly from component‑level usage, especially ‎⁠bg-white⁠ and solid blues still being applied everywhere.

@@ -32,7 +32,14 @@
     },
     "stage": {
       "type": "string",
-      "enum": ["discovery", "qualification", "proposal", "negotiation", "closed_won", "closed_lost"],
+      "enum": [
+        "discovery",
+        "qualification",
+        "proposal",
+        "negotiation",
+        "closed_won",
+        "closed_lost"
+      ],
       "description": "Deal stage"
     },
     "amount": {

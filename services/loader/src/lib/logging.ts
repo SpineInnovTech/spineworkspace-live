@@ -9,7 +9,7 @@ export function structuredLog(requestId: string, environment: string) {
   const baseLog = {
     requestId,
     environment,
-    service: 'integratewise-webhooks',
+    service: "integratewise-webhooks",
   };
 
   return {
@@ -17,33 +17,33 @@ export function structuredLog(requestId: string, environment: string) {
       console.log(
         JSON.stringify({
           ...baseLog,
-          level: 'info',
+          level: "info",
           message,
           ...data,
           timestamp: new Date().toISOString(),
-        }),
+        })
       );
     },
     warn: (message: string, data?: Record<string, unknown>) => {
       console.warn(
         JSON.stringify({
           ...baseLog,
-          level: 'warn',
+          level: "warn",
           message,
           ...data,
           timestamp: new Date().toISOString(),
-        }),
+        })
       );
     },
     error: (message: string, data?: Record<string, unknown>) => {
       console.error(
         JSON.stringify({
           ...baseLog,
-          level: 'error',
+          level: "error",
           message,
           ...data,
           timestamp: new Date().toISOString(),
-        }),
+        })
       );
     },
   };

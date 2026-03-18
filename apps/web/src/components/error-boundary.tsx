@@ -47,9 +47,7 @@ export class ErrorBoundary extends Component<Props, State> {
           aria-live="assertive"
         >
           <h1 className="text-lg font-semibold">Something went wrong</h1>
-          <p className="text-sm text-muted-foreground max-w-md text-center">
-            {error.message}
-          </p>
+          <p className="text-sm text-muted-foreground max-w-md text-center">{error.message}</p>
           <button
             type="button"
             onClick={this.reset}

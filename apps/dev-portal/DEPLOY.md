@@ -3,12 +3,14 @@
 ## Method 1: Git Integration (Recommended)
 
 ### Step 1: Create GitHub Repo
+
 1. Go to https://github.com/new
 2. Repository name: `integratewise-dev-portal`
 3. Make it **Private** (this is internal)
 4. Click **Create repository**
 
 ### Step 2: Push Code
+
 Copy and run these commands:
 
 ```bash
@@ -19,6 +21,7 @@ git push -u origin main
 ```
 
 ### Step 3: Connect to Cloudflare Pages
+
 1. Go to https://dash.cloudflare.com
 2. Navigate to **Pages** → **Create a project**
 3. Click **Connect to Git**
@@ -26,15 +29,17 @@ git push -u origin main
 5. Click **Begin setup**
 
 ### Step 4: Build Settings
-| Setting | Value |
-|---------|-------|
-| Framework preset | Next.js (Static HTML Export) |
-| Build command | `npm run build` |
-| Build output directory | `out` |
+
+| Setting                | Value                        |
+| ---------------------- | ---------------------------- |
+| Framework preset       | Next.js (Static HTML Export) |
+| Build command          | `npm run build`              |
+| Build output directory | `out`                        |
 
 Click **Save and Deploy**
 
 ### Step 5: Custom Domain
+
 1. After deployment, go to the project → **Custom domains**
 2. Click **Set up a custom domain**
 3. Enter: `integratewise.ai`

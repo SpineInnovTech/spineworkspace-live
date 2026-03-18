@@ -27,17 +27,17 @@
 
 ## 3. Where things live
 
-| What | Where |
-|------|--------|
-| **Full todo table (status + pending action)** | docs/AGENT_WORK_CONSOLIDATED_TABLE.md |
-| **Done vs pending (high level)** | docs/DONE_AND_PENDING_SUMMARY.md |
-| **Secrets Store setup** | docs/SECRETS_STORE_SETUP.md |
-| **Cursor + environments** | docs/CURSOR_AND_ENVIRONMENTS.md |
-| **Supabase ↔ Cloudflare binding** | docs/SUPABASE_CLOUDFLARE_BINDING_AND_FEATURES.md |
-| **Deploy commands (all Workers)** | docs/DEPLOYMENT_CLOUDFLARE_WORKERS_BUILDS.md, scripts/deploy-all-workers.sh |
-| **Observability (OTLP, Sentry)** | docs/WORKERS_OBSERVABILITY_OTLP.md |
-| **Hardening (24 items)** | docs/architecture/CONSOLIDATED_HARDENING_PLAN.md |
-| **Queue/DLQ checklist** | docs/EVENT_DRIVEN_QUEUE_CHECKLIST.md |
+| What                                          | Where                                                                       |
+| --------------------------------------------- | --------------------------------------------------------------------------- |
+| **Full todo table (status + pending action)** | docs/AGENT_WORK_CONSOLIDATED_TABLE.md                                       |
+| **Done vs pending (high level)**              | docs/DONE_AND_PENDING_SUMMARY.md                                            |
+| **Secrets Store setup**                       | docs/SECRETS_STORE_SETUP.md                                                 |
+| **Cursor + environments**                     | docs/CURSOR_AND_ENVIRONMENTS.md                                             |
+| **Supabase ↔ Cloudflare binding**             | docs/SUPABASE_CLOUDFLARE_BINDING_AND_FEATURES.md                            |
+| **Deploy commands (all Workers)**             | docs/DEPLOYMENT_CLOUDFLARE_WORKERS_BUILDS.md, scripts/deploy-all-workers.sh |
+| **Observability (OTLP, Sentry)**              | docs/WORKERS_OBSERVABILITY_OTLP.md                                          |
+| **Hardening (24 items)**                      | docs/architecture/CONSOLIDATED_HARDENING_PLAN.md                            |
+| **Queue/DLQ checklist**                       | docs/EVENT_DRIVEN_QUEUE_CHECKLIST.md                                        |
 
 ---
 
@@ -51,4 +51,4 @@
 
 ---
 
-*Generated from agent session work. Update or rename this file as needed.*
+_Generated from agent session work. Update or rename this file as needed._

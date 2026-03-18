@@ -1,5 +1,5 @@
-import { neon } from '@neondatabase/serverless';
-import type { AuditEntry, AuditFilters } from './types';
+import { neon } from "@neondatabase/serverless";
+import type { AuditEntry, AuditFilters } from "./types";
 
 // ============================================================================
 // Audit Logging
@@ -15,38 +15,41 @@ async function signData(data: any, secret: string): Promise<string> {
   const dataToSign = encoder.encode(msg);
 
   const key = await crypto.subtle.importKey(
-    'raw',
+    "raw",
     keyData,
-    { name: 'HMAC', hash: 'SHA-256' },
+    { name: "HMAC", hash: "SHA-256" },
     false,
-    ['sign']
+    ["sign"]
   );
 
-  const signature = await crypto.subtle.sign('HMAC', key, dataToSign);
+  const signature = await crypto.subtle.sign("HMAC", key, dataToSign);
   return btoa(String.fromCharCode(...new Uint8Array(signature)));
 }
 
 /**
  * Log a governance decision to the audit log
- * 
+ *
  * Best Practice: Includes correlation_id for full request tracing
  * Trust Layer: Digitally signs every entry for tamper-proofing
  */
 export async function logDecision(
   dbUrl: string,
-  entry: Omit<AuditEntry, 'id' | 'created_at' | 'signature'> & { correlation_id?: string },
+  entry: Omit<AuditEntry, "id" | "created_at" | "signature"> & { correlation_id?: string },
   signatureKey: string
 ): Promise<AuditEntry> {
   const sql = neon(dbUrl);
 
   // 1. Generate Signature for the trust layer
-  const signature = await signData({
-    tenant_id: entry.tenant_id,
-    user_id: entry.user_id,
-    decision: entry.decision,
-    correlation_id: entry.correlation_id,
-    action_type: entry.action_type
-  }, signatureKey);
+  const signature = await signData(
+    {
+      tenant_id: entry.tenant_id,
+      user_id: entry.user_id,
+      decision: entry.decision,
+      correlation_id: entry.correlation_id,
+      action_type: entry.action_type,
+    },
+    signatureKey
+  );
 
   const result = await sql`
     INSERT INTO governance_audit_log (
@@ -163,7 +166,7 @@ export async function getAuditLog(
         decision, reason, action_type, metadata, created_at
       FROM governance_audit_log
       WHERE tenant_id = ${tenant_id}
-        AND action_type LIKE ${filters.action_type + '%'}
+        AND action_type LIKE ${filters.action_type + "%"}
       ORDER BY created_at DESC
       LIMIT ${limit}
       OFFSET ${offset}

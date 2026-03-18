@@ -8,27 +8,27 @@
 
 ## 1. Root-level contents
 
-| Item | Purpose |
-|------|--------|
-| `package.json` | Root scripts (build, dev, test, deploy), pnpm workspace entry |
-| `pnpm-workspace.yaml` | Workspace: `apps/*`, `packages/*`, `services/*` |
-| `turbo.json` | Turborepo pipeline (build, dev, lint, test, deploy, clean) |
-| `CLAUDE.md` | **Agent navigation** — structure, quick start, key files |
-| `AGENTS.md` | Cursor/agent instructions, invariants, next-phase priorities |
-| `README.md` | Human-facing overview, live services, 6 consolidated workers |
-| `doppler.yaml` | Secret management config (optional for local) |
-| `.gitignore` | Root ignore (node_modules, .env, dist, .wrangler, .venv, etc.) |
-| `apps/` | Frontend and optional apps |
-| `services/` | Cloudflare Workers (gateway + downstream) |
-| `packages/` | Shared TypeScript packages |
-| `docs/` | Architecture and operational documentation |
-| `scripts/` | Deployment and utility scripts (run from root) |
-| `configs/` | Shared configs (tsconfig, turbo, templates) |
-| `sql-migrations/` | Supabase PostgreSQL + D1 migrations |
-| `public/` | Static assets + **No-Hallucination Library** (llm.txt, context.json, .well-known) |
-| `migrations/` | Supabase export / other migration artifacts (if used) |
-| `.cursor/` | Cursor rules and plans |
-| `.vscode/` | Editor settings |
+| Item                  | Purpose                                                                           |
+| --------------------- | --------------------------------------------------------------------------------- |
+| `package.json`        | Root scripts (build, dev, test, deploy), pnpm workspace entry                     |
+| `pnpm-workspace.yaml` | Workspace: `apps/*`, `packages/*`, `services/*`                                   |
+| `turbo.json`          | Turborepo pipeline (build, dev, lint, test, deploy, clean)                        |
+| `CLAUDE.md`           | **Agent navigation** — structure, quick start, key files                          |
+| `AGENTS.md`           | Cursor/agent instructions, invariants, next-phase priorities                      |
+| `README.md`           | Human-facing overview, live services, 6 consolidated workers                      |
+| `doppler.yaml`        | Secret management config (optional for local)                                     |
+| `.gitignore`          | Root ignore (node_modules, .env, dist, .wrangler, .venv, etc.)                    |
+| `apps/`               | Frontend and optional apps                                                        |
+| `services/`           | Cloudflare Workers (gateway + downstream)                                         |
+| `packages/`           | Shared TypeScript packages                                                        |
+| `docs/`               | Architecture and operational documentation                                        |
+| `scripts/`            | Deployment and utility scripts (run from root)                                    |
+| `configs/`            | Shared configs (tsconfig, turbo, templates)                                       |
+| `sql-migrations/`     | Supabase PostgreSQL + D1 migrations                                               |
+| `public/`             | Static assets + **No-Hallucination Library** (llm.txt, context.json, .well-known) |
+| `migrations/`         | Supabase export / other migration artifacts (if used)                             |
+| `.cursor/`            | Cursor rules and plans                                                            |
+| `.vscode/`            | Editor settings                                                                   |
 
 **Do not** put new app or service code at repo root. Use `apps/`, `services/`, or `packages/` as below.
 
@@ -36,12 +36,12 @@
 
 ## 2. Apps (`apps/`)
 
-| App | Package name | Purpose |
-|-----|--------------|--------|
-| **web** | `@integratewise/web` | **Main SPA** — Vite + React 18. Landing, auth, workspace (app.integratewise.ai). Canonical frontend. |
+| App            | Package name                | Purpose                                                                                                                                            |
+| -------------- | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **web**        | `@integratewise/web`        | **Main SPA** — Vite + React 18. Landing, auth, workspace (app.integratewise.ai). Canonical frontend.                                               |
 | **dev-portal** | `@integratewise/dev-portal` | Ops Portal (Next.js). Internal ops dashboard, MCP server definitions, **Python Intelligence** (`python-intelligence/`). Optional for main product. |
-| **mobile** | — | Placeholder (package.json only). |
-| **desktop** | — | Placeholder (package.json only). |
+| **mobile**     | —                           | Placeholder (package.json only).                                                                                                                   |
+| **desktop**    | —                           | Placeholder (package.json only).                                                                                                                   |
 
 **Note:** Marketing/landing at integratewise.ai may be this repo’s `apps/web` (landing pages) or a separate repo (`integratewise-marketing`) per CLAUDE.md. For **this** repo, the only full app is `web`; `dev-portal` is optional.
 
@@ -53,11 +53,11 @@
 
 All are Cloudflare Workers (Hono). **All service code lives under `services/`** — none are “out of” services. The split is **how they run at runtime**:
 
-| Runtime | Meaning | Examples |
-|--------|---------|----------|
-| **Internal** | Same process as Gateway; Gateway imports and calls them. No separate Worker deploy. | admin, billing, **tenants** |
+| Runtime       | Meaning                                                                                                      | Examples                                                                                                                                         |
+| ------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Internal**  | Same process as Gateway; Gateway imports and calls them. No separate Worker deploy.                          | admin, billing, **tenants**                                                                                                                      |
 | **Component** | Same process as a consolidated Worker; that Worker imports and delegates to them. No separate Worker deploy. | **store**, loader, mcp-connector (used by connector); normalizer, spine-v2 (used by pipeline); think, act, govern, agents (used by intelligence) |
-| **Bound** | Deployed as their **own** Worker; Gateway has a binding and forwards requests. Separate process. | connector, pipeline, intelligence, knowledge, **workflow** (BFF), l2, **webhook-ingress** |
+| **Bound**     | Deployed as their **own** Worker; Gateway has a binding and forwards requests. Separate process.             | connector, pipeline, intelligence, knowledge, **workflow** (BFF), l2, **webhook-ingress**                                                        |
 
 **Why this mix**
 
@@ -69,41 +69,41 @@ So: **tenants** and **store** are “inside” (same process as gateway or conne
 
 ### 3.1 Internal (no binding — run inside Gateway)
 
-| Service | Role |
-|---------|------|
-| **admin** | Tenant/user/workspace CRUD, newsletter, contact, support, system stats/audit/maintenance |
-| **billing** | Plans, checkout, subscriptions, Stripe/Razorpay webhooks |
-| **tenants** | Tenant context, resolve, limits, OAuth |
+| Service     | Role                                                                                     |
+| ----------- | ---------------------------------------------------------------------------------------- |
+| **admin**   | Tenant/user/workspace CRUD, newsletter, contact, support, system stats/audit/maintenance |
+| **billing** | Plans, checkout, subscriptions, Stripe/Razorpay webhooks                                 |
+| **tenants** | Tenant context, resolve, limits, OAuth                                                   |
 
 ### 3.2 Bound Workers (Gateway forwards by route)
 
-| Service | Role |
-|---------|------|
-| **gateway** | Single ingress; JWT auth; rate limits; routes to all below |
-| **connector** | Loader + MCP Connector + Store — connectors, OAuth, pipeline ingestion, many webhook handlers |
-| **pipeline** | **Normalizer + spine-v2** — normalization and Spine SSOT reads/writes (spine-v2 is a core component, not orphaned; see §3.3) |
-| **intelligence** | Think + Act + Govern + Agents — signals, reasoning, execution, policies, agents |
-| **knowledge** | Memories, search, ingest |
-| **workflow** | BFF — workspace, stream, HITL, evidence, audit |
-| **l2** | L2 APIs |
-| **webhook-ingress** | Real-time webhook receive → verify → pipeline + broadcast (HubSpot, Salesforce, Stripe, GitHub) |
+| Service             | Role                                                                                                                         |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| **gateway**         | Single ingress; JWT auth; rate limits; routes to all below                                                                   |
+| **connector**       | Loader + MCP Connector + Store — connectors, OAuth, pipeline ingestion, many webhook handlers                                |
+| **pipeline**        | **Normalizer + spine-v2** — normalization and Spine SSOT reads/writes (spine-v2 is a core component, not orphaned; see §3.3) |
+| **intelligence**    | Think + Act + Govern + Agents — signals, reasoning, execution, policies, agents                                              |
+| **knowledge**       | Memories, search, ingest                                                                                                     |
+| **workflow**        | BFF — workspace, stream, HITL, evidence, audit                                                                               |
+| **l2**              | L2 APIs                                                                                                                      |
+| **webhook-ingress** | Real-time webhook receive → verify → pipeline + broadcast (HubSpot, Salesforce, Stripe, GitHub)                              |
 
 ### 3.3 Component services (used by consolidated Workers, not deployed standalone)
 
 These services are **not orphaned** — they are imported and used by the consolidated Workers above. They do not receive traffic directly from the gateway; the consolidated Worker (e.g. pipeline, connector, intelligence) delegates to them.
 
-| Service | Role | Used by |
-|---------|------|--------|
-| **normalizer** | 8-stage normalization | **pipeline** |
-| **spine-v2** | Spine SSOT reads/writes (only service with Spine write credentials) | **pipeline** |
-| **act** | Execution engine | intelligence |
-| **agents** | Agent runtime | intelligence |
-| **govern** | Approval gate | intelligence |
-| **think** | Reasoning engine | intelligence |
-| **loader** | Pipeline stages, webhook handlers | connector |
-| **mcp-connector** | MCP tool routing | connector |
-| **store** | Storage adapter | connector |
-| **connector-sync** | Connector sync | connector |
+| Service            | Role                                                                | Used by      |
+| ------------------ | ------------------------------------------------------------------- | ------------ |
+| **normalizer**     | 8-stage normalization                                               | **pipeline** |
+| **spine-v2**       | Spine SSOT reads/writes (only service with Spine write credentials) | **pipeline** |
+| **act**            | Execution engine                                                    | intelligence |
+| **agents**         | Agent runtime                                                       | intelligence |
+| **govern**         | Approval gate                                                       | intelligence |
+| **think**          | Reasoning engine                                                    | intelligence |
+| **loader**         | Pipeline stages, webhook handlers                                   | connector    |
+| **mcp-connector**  | MCP tool routing                                                    | connector    |
+| **store**          | Storage adapter                                                     | connector    |
+| **connector-sync** | Connector sync                                                      | connector    |
 
 **Where to add:** New HTTP/Worker capability → either new dir `services/<name>/` with wrangler + package.json, or add to an existing consolidated Worker and document in gateway routes. Prefer consolidating into gateway, connector, pipeline, intelligence, knowledge, workflow, l2, webhook-ingress where it fits.
 
@@ -113,27 +113,27 @@ These services are **not orphaned** — they are imported and used by the consol
 
 Shared TypeScript (and shared config). Consumed by `apps/` and `services/`.
 
-| Package | Purpose |
-|---------|--------|
-| **types** | Shared TypeScript types |
-| **config** | Shared config (env, feature flags) |
-| **rbac** | Role-based access control |
-| **supabase** | Supabase client and DB utilities |
-| **connectors** | Connector adapters and catalog |
-| **connector-utils** | Connector helpers (tenant entity types, etc.) |
-| **connector-contracts** | Connector API contracts |
-| **db** | Database utilities |
-| **lib** | Shared lib (db-gate, etc.) |
-| **api** | API client / shared API code |
-| **webhooks** | Webhook verification/processing helpers |
-| **accelerators** | Accelerator logic |
-| **analytics** | Analytics helpers |
-| **tenancy** | Tenancy utilities |
-| **integration-tests** | Shared integration test setup |
-| **integratewise-mcp-tool-connector** | MCP tool connector package |
-| **knowledge-bank-ui** | Knowledge UI components (if used by web) |
-| **hub** | Hub/portal shared code (if used) |
-| **os-ui** | OS UI components (if used) |
+| Package                              | Purpose                                       |
+| ------------------------------------ | --------------------------------------------- |
+| **types**                            | Shared TypeScript types                       |
+| **config**                           | Shared config (env, feature flags)            |
+| **rbac**                             | Role-based access control                     |
+| **supabase**                         | Supabase client and DB utilities              |
+| **connectors**                       | Connector adapters and catalog                |
+| **connector-utils**                  | Connector helpers (tenant entity types, etc.) |
+| **connector-contracts**              | Connector API contracts                       |
+| **db**                               | Database utilities                            |
+| **lib**                              | Shared lib (db-gate, etc.)                    |
+| **api**                              | API client / shared API code                  |
+| **webhooks**                         | Webhook verification/processing helpers       |
+| **accelerators**                     | Accelerator logic                             |
+| **analytics**                        | Analytics helpers                             |
+| **tenancy**                          | Tenancy utilities                             |
+| **integration-tests**                | Shared integration test setup                 |
+| **integratewise-mcp-tool-connector** | MCP tool connector package                    |
+| **knowledge-bank-ui**                | Knowledge UI components (if used by web)      |
+| **hub**                              | Hub/portal shared code (if used)              |
+| **os-ui**                            | OS UI components (if used)                    |
 
 **Where to add:** New shared types → `packages/types`. New shared runtime used by multiple apps/services → `packages/<name>/` with package.json and `workspace:*` deps. Keep single responsibility; avoid duplicate packages for the same concern.
 
@@ -141,14 +141,14 @@ Shared TypeScript (and shared config). Consumed by `apps/` and `services/`.
 
 ## 5. Other directories
 
-| Directory | Purpose |
-|-----------|--------|
-| **docs/** | All architecture and operational docs. Entry: `docs/README.md`. Code-derived; update when routes or structure change. |
-| **scripts/** | Scripts run from repo root (deploy, verify, setup, rotate secrets). Entry: `scripts/README.md`. |
-| **configs/** | Shared tsconfig, turbo, wrangler templates, sync scripts. Entry: `configs/README.md`. |
-| **sql-migrations/** | Supabase PostgreSQL and D1 migrations (flow-a, d1, restore_usage, etc.). |
-| **public/** | Static assets and **No-Hallucination Library** (llm.txt, context.json, .well-known/ai-context.json). See `public/NO_HALLUCINATION_LIBRARY.md`. |
-| **migrations/** | Supabase export or other migration artifacts (if used). |
+| Directory           | Purpose                                                                                                                                        |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| **docs/**           | All architecture and operational docs. Entry: `docs/README.md`. Code-derived; update when routes or structure change.                          |
+| **scripts/**        | Scripts run from repo root (deploy, verify, setup, rotate secrets). Entry: `scripts/README.md`.                                                |
+| **configs/**        | Shared tsconfig, turbo, wrangler templates, sync scripts. Entry: `configs/README.md`.                                                          |
+| **sql-migrations/** | Supabase PostgreSQL and D1 migrations (flow-a, d1, restore_usage, etc.).                                                                       |
+| **public/**         | Static assets and **No-Hallucination Library** (llm.txt, context.json, .well-known/ai-context.json). See `public/NO_HALLUCINATION_LIBRARY.md`. |
+| **migrations/**     | Supabase export or other migration artifacts (if used).                                                                                        |
 
 ---
 
@@ -175,11 +175,11 @@ Shared TypeScript (and shared config). Consumed by `apps/` and `services/`.
 
 ## 7. Legacy and cleanup
 
-| Item | Recommendation |
-|------|----------------|
-| **apps/web/src.bak/** | Backup of `src/`. Do not use for new work. Archive or delete once any unique pieces are merged or discarded. See `apps/web/src.bak/README.md`. |
-| **.venv/** | Python virtualenv (e.g. for dev-portal/python-intelligence). Should be gitignored; do not commit. |
-| **migrations/** vs **sql-migrations/** | Use `sql-migrations/` for Supabase/D1. If `migrations/` is only for exports, keep it or fold into `sql-migrations` and update any references. |
+| Item                                   | Recommendation                                                                                                                                 |
+| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| **apps/web/src.bak/**                  | Backup of `src/`. Do not use for new work. Archive or delete once any unique pieces are merged or discarded. See `apps/web/src.bak/README.md`. |
+| **.venv/**                             | Python virtualenv (e.g. for dev-portal/python-intelligence). Should be gitignored; do not commit.                                              |
+| **migrations/** vs **sql-migrations/** | Use `sql-migrations/` for Supabase/D1. If `migrations/` is only for exports, keep it or fold into `sql-migrations` and update any references.  |
 
 ---
 

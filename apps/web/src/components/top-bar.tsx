@@ -33,7 +33,7 @@ export function TopBar({
 }: TopBarProps) {
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const spine = useSpine();
-  
+
   return (
     <div className="h-12 border-b border-border bg-card flex items-center justify-between px-4 flex-shrink-0">
       {/* Left Section */}
@@ -92,14 +92,12 @@ export function TopBar({
         {/* RBAC Role */}
         <div className="hidden md:flex items-center gap-1 px-2 py-1 rounded-full bg-secondary text-[10px] text-muted-foreground font-bold">
           <Shield className="w-3 h-3" />
-          <span className="uppercase tracking-tighter">
-            {spine.role || "Admin"}
-          </span>
+          <span className="uppercase tracking-tighter">{spine.role || "Admin"}</span>
         </div>
 
         {/* Product Overview button */}
         {onNavigateToOverview && (
-          <button 
+          <button
             onClick={onNavigateToOverview}
             className="hidden md:flex items-center px-2 py-1 hover:bg-secondary rounded text-xs text-muted-foreground font-semibold transition-colors"
           >
@@ -111,7 +109,12 @@ export function TopBar({
         {spine.userName && (
           <div className="hidden md:flex items-center gap-1.5 px-2 py-1">
             <div className="w-6 h-6 rounded-full bg-emerald-600 flex items-center justify-center text-white text-[9px] font-bold">
-              {spine.userName.split(" ").map(n => n[0]).join("").slice(0, 2).toUpperCase()}
+              {spine.userName
+                .split(" ")
+                .map((n) => n[0])
+                .join("")
+                .slice(0, 2)
+                .toUpperCase()}
             </div>
             <span className="text-xs text-foreground font-semibold">
               {spine.userName.split(" ")[0]}

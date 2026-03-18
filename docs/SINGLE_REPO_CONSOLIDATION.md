@@ -19,12 +19,12 @@
 
 ### 2.1 Code standards (from comparison)
 
-| Item | Source | What was done in live |
-|------|--------|------------------------|
+| Item                 | Source                       | What was done in live                                                                                                                                                                                              |
+| -------------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | **Pre-commit hooks** | ai-workspace-temp (lefthook) | Added `lefthook.yml`: pre-commit runs `pnpm run lint` and `pnpm run typecheck`; pre-push runs `pnpm run test`. Added `lefthook` as devDependency. After clone/install, run `npx lefthook install` to enable hooks. |
-| **Prettier** | ai-workspace-temp | Added `.prettierrc`, `.prettierignore`; root `package.json` scripts `format` and `format:check`; devDependency `prettier`. |
-| **Preflight** | ai-workspace-temp | Added root script `preflight`: install (frozen) → typecheck → lint → test → build. |
-| **Error boundary** | Hard rules (Rule 7) | Added `apps/web/src/components/error-boundary.tsx`; wrapped `<App />` in `main.tsx` with `<ErrorBoundary>`. |
+| **Prettier**         | ai-workspace-temp            | Added `.prettierrc`, `.prettierignore`; root `package.json` scripts `format` and `format:check`; devDependency `prettier`.                                                                                         |
+| **Preflight**        | ai-workspace-temp            | Added root script `preflight`: install (frozen) → typecheck → lint → test → build.                                                                                                                                 |
+| **Error boundary**   | Hard rules (Rule 7)          | Added `apps/web/src/components/error-boundary.tsx`; wrapped `<App />` in `main.tsx` with `<ErrorBoundary>`.                                                                                                        |
 
 ### 2.2 Accelerator API (from brainstorming)
 
@@ -41,15 +41,15 @@
 
 All cherry-picked items above are **in place and wired** as of this doc:
 
-| Item | Wired in live | Location |
-|------|----------------|----------|
-| **Lefthook** | Yes | `lefthook.yml` (pre-commit: lint + typecheck; pre-push: test); `package.json` devDependency `lefthook`. Run `npx lefthook install` after clone to enable. |
-| **Prettier** | Yes | `.prettierrc`, `.prettierignore`; root scripts `format`, `format:check`; devDependency `prettier`. |
-| **Preflight** | Yes | Root script `preflight` in `package.json`. |
-| **Error boundary** | Yes | `apps/web/src/components/error-boundary.tsx`; `<ErrorBoundary>` wraps `<App />` in `apps/web/src/main.tsx`. |
-| **Accelerator API** | Yes | Gateway routes `/api/v1/intelligence/accelerator/*` → INTELLIGENCE; `apps/web/src/lib/api-client.ts` exports `accelerator` (healthScore, churnPrediction, revenueForecast, pipelineVelocity, npsAnalysis, dataQuality). |
-| **Webhook verification** | Yes | `services/gateway/src/index.ts`: `verifyWebhook()`, `timingSafeEqual()`, `hmacHex()`; per-provider (Stripe, HubSpot, Slack, Razorpay, etc.); connector webhooks routed after verification. |
-| **Connectors / Knowledge** | Yes | Gateway + api-client `connector.*`, `knowledge.*`; packages as in §3. |
+| Item                       | Wired in live | Location                                                                                                                                                                                                                |
+| -------------------------- | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Lefthook**               | Yes           | `lefthook.yml` (pre-commit: lint + typecheck; pre-push: test); `package.json` devDependency `lefthook`. Run `npx lefthook install` after clone to enable.                                                               |
+| **Prettier**               | Yes           | `.prettierrc`, `.prettierignore`; root scripts `format`, `format:check`; devDependency `prettier`.                                                                                                                      |
+| **Preflight**              | Yes           | Root script `preflight` in `package.json`.                                                                                                                                                                              |
+| **Error boundary**         | Yes           | `apps/web/src/components/error-boundary.tsx`; `<ErrorBoundary>` wraps `<App />` in `apps/web/src/main.tsx`.                                                                                                             |
+| **Accelerator API**        | Yes           | Gateway routes `/api/v1/intelligence/accelerator/*` → INTELLIGENCE; `apps/web/src/lib/api-client.ts` exports `accelerator` (healthScore, churnPrediction, revenueForecast, pipelineVelocity, npsAnalysis, dataQuality). |
+| **Webhook verification**   | Yes           | `services/gateway/src/index.ts`: `verifyWebhook()`, `timingSafeEqual()`, `hmacHex()`; per-provider (Stripe, HubSpot, Slack, Razorpay, etc.); connector webhooks routed after verification.                              |
+| **Connectors / Knowledge** | Yes           | Gateway + api-client `connector.*`, `knowledge.*`; packages as in §3.                                                                                                                                                   |
 
 **Frontend stack:** Old repos used **Next.js**; live uses **Vite + React** (`apps/web`). Any UI ported from the old repos must be **reimplemented** in Vite/React (no `app/` router, no `getServerSideProps`); see [ASSET_MIGRATION_PLAN.md](ASSET_MIGRATION_PLAN.md) § “Frontend stack”.
 
@@ -57,16 +57,16 @@ All cherry-picked items above are **in place and wired** as of this doc:
 
 ## 3. Where Things Live (Single Repo)
 
-| Concern | Location in live |
-|---------|------------------|
+| Concern                     | Location in live                                                                                                      |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------- |
 | **Lint / typecheck / test** | Root: `pnpm run lint`, `pnpm run typecheck`, `pnpm run test`; Turbo runs per package. CI: `.github/workflows/ci.yml`. |
-| **Format** | Root: `pnpm run format`, `pnpm run format:check`; Prettier config at root. |
-| **Pre-commit / pre-push** | `lefthook.yml`; run `lefthook install` after clone (or via postinstall). |
-| **Connectors** | `packages/connectors` (domain-master, providers); gateway and api-client above. |
-| **Accelerators** | `packages/accelerators`; gateway path `/api/v1/intelligence/accelerator/*`; api-client `accelerator.*`. |
-| **Knowledge** | api-client `knowledge.*`; `packages/knowledge-bank-ui`; backend `services/knowledge`. |
-| **Error boundary** | `apps/web/src/components/error-boundary.tsx`; wraps app in `main.tsx`. |
-| **Hard rules / Cursor** | `.cursor/rules/*`; `AGENTS.md`; `docs/BEST_PRACTICES_IMPLEMENTATION.md`. |
+| **Format**                  | Root: `pnpm run format`, `pnpm run format:check`; Prettier config at root.                                            |
+| **Pre-commit / pre-push**   | `lefthook.yml`; run `lefthook install` after clone (or via postinstall).                                              |
+| **Connectors**              | `packages/connectors` (domain-master, providers); gateway and api-client above.                                       |
+| **Accelerators**            | `packages/accelerators`; gateway path `/api/v1/intelligence/accelerator/*`; api-client `accelerator.*`.               |
+| **Knowledge**               | api-client `knowledge.*`; `packages/knowledge-bank-ui`; backend `services/knowledge`.                                 |
+| **Error boundary**          | `apps/web/src/components/error-boundary.tsx`; wraps app in `main.tsx`.                                                |
+| **Hard rules / Cursor**     | `.cursor/rules/*`; `AGENTS.md`; `docs/BEST_PRACTICES_IMPLEMENTATION.md`.                                              |
 
 ---
 
@@ -78,8 +78,9 @@ All cherry-picked items above are **in place and wired** as of this doc:
 → [ASSET_MIGRATION_PLAN.md](ASSET_MIGRATION_PLAN.md)
 
 Summary:
+
 - **Together:** One main app (web) + existing services + shared packages.
-- **Destinations:** UI → apps/web; backend logic → services/*; shared utilities/contracts → packages/*; docs/specs → docs/.
+- **Destinations:** UI → apps/web; backend logic → services/_; shared utilities/contracts → packages/_; docs/specs → docs/.
 - **Order:** P0 (webhook + tenant limits/metrics) → P1 (triage, brainstorm, landing JSON, schema-discovery) → P2 (creamy, billing examples, contracts, outbox) → P3 (cron, neutron, CS UI).
 
 ---

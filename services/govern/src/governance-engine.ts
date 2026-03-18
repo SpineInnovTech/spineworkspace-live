@@ -1,40 +1,33 @@
 /**
  * Governance Engine
- * 
+ *
  * Data quality rules, validation, and transformation.
  * Enforces policies on data before storage.
- * 
+ *
  * @integratewise/govern
  */
 
-export type RuleAction =
-  | "allow"
-  | "redact"
-  | "mask"
-  | "flag"
-  | "reject"
-  | "transform"
-  | "encrypt"
+export type RuleAction = "allow" | "redact" | "mask" | "flag" | "reject" | "transform" | "encrypt";
 
 export interface GovernanceRule {
-  id: string
-  name: string
-  description?: string
-  priority: number
-  enabled: boolean
-  conditions: RuleCondition[]
-  action: RuleAction
-  actionConfig?: Record<string, unknown>
-  tenantId?: string // null = global rule
-  createdAt: Date
-  updatedAt: Date
+  id: string;
+  name: string;
+  description?: string;
+  priority: number;
+  enabled: boolean;
+  conditions: RuleCondition[];
+  action: RuleAction;
+  actionConfig?: Record<string, unknown>;
+  tenantId?: string; // null = global rule
+  createdAt: Date;
+  updatedAt: Date;
 }
 
 export interface RuleCondition {
-  field: string
-  operator: ConditionOperator
-  value: unknown
-  caseSensitive?: boolean
+  field: string;
+  operator: ConditionOperator;
+  value: unknown;
+  caseSensitive?: boolean;
 }
 
 export type ConditionOperator =
@@ -55,16 +48,16 @@ export type ConditionOperator =
   | "is_email"
   | "is_phone"
   | "is_ssn"
-  | "is_credit_card"
+  | "is_credit_card";
 
 export interface GovernanceResult {
-  allowed: boolean
-  modified: boolean
-  data: Record<string, unknown>
-  appliedRules: string[]
-  flags: string[]
-  redactedFields: string[]
-  errors: string[]
+  allowed: boolean;
+  modified: boolean;
+  data: Record<string, unknown>;
+  appliedRules: string[];
+  flags: string[];
+  redactedFields: string[];
+  errors: string[];
 }
 
 // PII detection patterns
@@ -74,7 +67,7 @@ const PII_PATTERNS = {
   ssn: /\d{3}[-\s]?\d{2}[-\s]?\d{4}/,
   creditCard: /\d{4}[-\s]?\d{4}[-\s]?\d{4}[-\s]?\d{4}/,
   ipAddress: /\b\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\b/,
-}
+};
 
 /**
  * Check if a condition is satisfied
@@ -83,83 +76,75 @@ export function evaluateCondition(
   data: Record<string, unknown>,
   condition: RuleCondition
 ): boolean {
-  const value = getNestedValue(data, condition.field)
-  const conditionValue = condition.value
+  const value = getNestedValue(data, condition.field);
+  const conditionValue = condition.value;
 
   switch (condition.operator) {
     case "equals":
       return condition.caseSensitive
         ? value === conditionValue
-        : String(value).toLowerCase() === String(conditionValue).toLowerCase()
+        : String(value).toLowerCase() === String(conditionValue).toLowerCase();
 
     case "not_equals":
       return condition.caseSensitive
         ? value !== conditionValue
-        : String(value).toLowerCase() !== String(conditionValue).toLowerCase()
+        : String(value).toLowerCase() !== String(conditionValue).toLowerCase();
 
     case "contains":
-      return String(value)
-        .toLowerCase()
-        .includes(String(conditionValue).toLowerCase())
+      return String(value).toLowerCase().includes(String(conditionValue).toLowerCase());
 
     case "not_contains":
-      return !String(value)
-        .toLowerCase()
-        .includes(String(conditionValue).toLowerCase())
+      return !String(value).toLowerCase().includes(String(conditionValue).toLowerCase());
 
     case "starts_with":
-      return String(value)
-        .toLowerCase()
-        .startsWith(String(conditionValue).toLowerCase())
+      return String(value).toLowerCase().startsWith(String(conditionValue).toLowerCase());
 
     case "ends_with":
-      return String(value)
-        .toLowerCase()
-        .endsWith(String(conditionValue).toLowerCase())
+      return String(value).toLowerCase().endsWith(String(conditionValue).toLowerCase());
 
     case "matches_regex":
       try {
-        const regex = new RegExp(String(conditionValue), condition.caseSensitive ? "" : "i")
-        return regex.test(String(value))
+        const regex = new RegExp(String(conditionValue), condition.caseSensitive ? "" : "i");
+        return regex.test(String(value));
       } catch {
-        return false
+        return false;
       }
 
     case "in":
-      return Array.isArray(conditionValue) && conditionValue.includes(value)
+      return Array.isArray(conditionValue) && conditionValue.includes(value);
 
     case "not_in":
-      return Array.isArray(conditionValue) && !conditionValue.includes(value)
+      return Array.isArray(conditionValue) && !conditionValue.includes(value);
 
     case "exists":
-      return value !== undefined && value !== null
+      return value !== undefined && value !== null;
 
     case "not_exists":
-      return value === undefined || value === null
+      return value === undefined || value === null;
 
     case "greater_than":
-      return Number(value) > Number(conditionValue)
+      return Number(value) > Number(conditionValue);
 
     case "less_than":
-      return Number(value) < Number(conditionValue)
+      return Number(value) < Number(conditionValue);
 
     case "is_email":
-      return PII_PATTERNS.email.test(String(value))
+      return PII_PATTERNS.email.test(String(value));
 
     case "is_phone":
-      return PII_PATTERNS.phone.test(String(value))
+      return PII_PATTERNS.phone.test(String(value));
 
     case "is_ssn":
-      return PII_PATTERNS.ssn.test(String(value))
+      return PII_PATTERNS.ssn.test(String(value));
 
     case "is_credit_card":
-      return PII_PATTERNS.creditCard.test(String(value))
+      return PII_PATTERNS.creditCard.test(String(value));
 
     case "is_pii":
-      return isPII(String(value))
+      return isPII(String(value));
 
     default:
-      return false
+      return false;
   }
 }
 
@@ -167,7 +152,7 @@ export function evaluateCondition(
  * Check if value contains PII
  */
 export function isPII(value: string): boolean {
-  return Object.values(PII_PATTERNS).some((pattern) => pattern.test(value))
+  return Object.values(PII_PATTERNS).some((pattern) => pattern.test(value));
 }
 
 /**
@@ -176,10 +161,10 @@ export function isPII(value: string): boolean {
 export function detectPIIType(value: string): string | null {
   for (const [type, pattern] of Object.entries(PII_PATTERNS)) {
     if (pattern.test(value)) {
-      return type
+      return type;
     }
   }
-  return null
+  return null;
 }
 
 /**
@@ -188,32 +173,28 @@ export function detectPIIType(value: string): string | null {
 function getNestedValue(obj: Record<string, unknown>, path: string): unknown {
   return path.split(".").reduce((current, key) => {
     if (current && typeof current === "object" && key in current) {
-      return (current as Record<string, unknown>)[key]
+      return (current as Record<string, unknown>)[key];
     }
-    return undefined
-  }, obj as unknown)
+    return undefined;
+  }, obj as unknown);
 }
 
 /**
  * Set nested value in object using dot notation
  */
-function setNestedValue(
-  obj: Record<string, unknown>,
-  path: string,
-  value: unknown
-): void {
-  const keys = path.split(".")
-  const lastKey = keys.pop()!
-  let current = obj
+function setNestedValue(obj: Record<string, unknown>, path: string, value: unknown): void {
+  const keys = path.split(".");
+  const lastKey = keys.pop()!;
+  let current = obj;
 
   for (const key of keys) {
     if (!(key in current) || typeof current[key] !== "object") {
-      current[key] = {}
+      current[key] = {};
     }
-    current = current[key] as Record<string, unknown>
+    current = current[key] as Record<string, unknown>;
   }
 
-  current[lastKey] = value
+  current[lastKey] = value;
 }
 
 /**
@@ -221,19 +202,19 @@ function setNestedValue(
  */
 export function maskValue(value: string, maskChar = "*", visibleStart = 2, visibleEnd = 2): string {
   if (value.length <= visibleStart + visibleEnd) {
-    return maskChar.repeat(value.length)
+    return maskChar.repeat(value.length);
   }
-  const start = value.slice(0, visibleStart)
-  const end = value.slice(-visibleEnd)
-  const middle = maskChar.repeat(value.length - visibleStart - visibleEnd)
-  return `${start}${middle}${end}`
+  const start = value.slice(0, visibleStart);
+  const end = value.slice(-visibleEnd);
+  const middle = maskChar.repeat(value.length - visibleStart - visibleEnd);
+  return `${start}${middle}${end}`;
 }
 
 /**
  * Redact sensitive data (complete removal)
  */
 export function redactValue(): string {
-  return "[REDACTED]"
+  return "[REDACTED]";
 }
 
 /**
@@ -246,71 +227,71 @@ export function applyRule(
   // Check if all conditions match
   const allConditionsMatch = rule.conditions.every((condition) =>
     evaluateCondition(data, condition)
-  )
+  );
 
   if (!allConditionsMatch) {
-    return { modified: false, data, flags: [] }
+    return { modified: false, data, flags: [] };
   }
 
-  const result = { ...data }
-  const flags: string[] = []
-  let modified = false
+  const result = { ...data };
+  const flags: string[] = [];
+  let modified = false;
 
   switch (rule.action) {
     case "flag":
-      flags.push(rule.name)
-      break
+      flags.push(rule.name);
+      break;
 
     case "reject":
-      throw new GovernanceError(rule.name, "Data rejected by governance rule")
+      throw new GovernanceError(rule.name, "Data rejected by governance rule");
 
     case "redact":
       for (const condition of rule.conditions) {
-        setNestedValue(result, condition.field, redactValue())
-        modified = true
+        setNestedValue(result, condition.field, redactValue());
+        modified = true;
       }
-      break
+      break;
 
     case "mask":
       for (const condition of rule.conditions) {
-        const value = getNestedValue(data, condition.field)
+        const value = getNestedValue(data, condition.field);
         if (value) {
-          setNestedValue(result, condition.field, maskValue(String(value)))
-          modified = true
+          setNestedValue(result, condition.field, maskValue(String(value)));
+          modified = true;
         }
       }
-      break
+      break;
 
     case "transform":
       if (rule.actionConfig?.transformer) {
-        const transformer = rule.actionConfig.transformer as (v: unknown) => unknown
+        const transformer = rule.actionConfig.transformer as (v: unknown) => unknown;
         for (const condition of rule.conditions) {
-          const value = getNestedValue(data, condition.field)
+          const value = getNestedValue(data, condition.field);
           if (value !== undefined) {
-            setNestedValue(result, condition.field, transformer(value))
-            modified = true
+            setNestedValue(result, condition.field, transformer(value));
+            modified = true;
           }
         }
       }
-      break
+      break;
 
     case "encrypt":
       // Encryption would be implemented with actual crypto
       for (const condition of rule.conditions) {
-        const value = getNestedValue(data, condition.field)
+        const value = getNestedValue(data, condition.field);
         if (value) {
-          setNestedValue(result, condition.field, `[ENCRYPTED:${rule.id}]`)
-          modified = true
+          setNestedValue(result, condition.field, `[ENCRYPTED:${rule.id}]`);
+          modified = true;
         }
       }
-      break
+      break;
 
     case "allow":
     default:
-      break
+      break;
   }
 
-  return { modified, data: result, flags }
+  return { modified, data: result, flags };
 }
 
 export class GovernanceError extends Error {
@@ -318,8 +299,8 @@ export class GovernanceError extends Error {
     public readonly ruleName: string,
     message: string
   ) {
-    super(message)
-    this.name = "GovernanceError"
+    super(message);
+    this.name = "GovernanceError";
   }
 }
 
@@ -327,34 +308,29 @@ export class GovernanceError extends Error {
  * Governance Engine class
  */
 export class GovernanceEngine {
-  private rules: GovernanceRule[] = []
+  private rules: GovernanceRule[] = [];
 
   constructor(rules: GovernanceRule[] = []) {
-    this.rules = rules.sort((a, b) => b.priority - a.priority) // Higher priority first
+    this.rules = rules.sort((a, b) => b.priority - a.priority); // Higher priority first
   }
 
   addRule(rule: GovernanceRule): void {
-    this.rules.push(rule)
-    this.rules.sort((a, b) => b.priority - a.priority)
+    this.rules.push(rule);
+    this.rules.sort((a, b) => b.priority - a.priority);
   }
 
   removeRule(ruleId: string): void {
-    this.rules = this.rules.filter((r) => r.id !== ruleId)
+    this.rules = this.rules.filter((r) => r.id !== ruleId);
   }
 
   getRules(tenantId?: string): GovernanceRule[] {
-    return this.rules.filter(
-      (r) => r.enabled && (r.tenantId === null || r.tenantId === tenantId)
-    )
+    return this.rules.filter((r) => r.enabled && (r.tenantId === null || r.tenantId === tenantId));
   }
 
   /**
    * Process data through all governance rules
    */
-  process(
-    data: Record<string, unknown>,
-    tenantId?: string
-  ): GovernanceResult {
+  process(data: Record<string, unknown>, tenantId?: string): GovernanceResult {
     const result: GovernanceResult = {
       allowed: true,
       modified: false,
@@ -363,60 +339,60 @@ export class GovernanceEngine {
       flags: [],
       redactedFields: [],
       errors: [],
-    }
+    };
 
-    const applicableRules = this.getRules(tenantId)
+    const applicableRules = this.getRules(tenantId);
 
     for (const rule of applicableRules) {
       try {
-        const ruleResult = applyRule(result.data, rule)
+        const ruleResult = applyRule(result.data, rule);
 
         if (ruleResult.modified) {
-          result.modified = true
-          result.data = ruleResult.data
-          result.appliedRules.push(rule.name)
+          result.modified = true;
+          result.data = ruleResult.data;
+          result.appliedRules.push(rule.name);
         }
 
         if (ruleResult.flags.length > 0) {
-          result.flags.push(...ruleResult.flags)
-          result.appliedRules.push(rule.name)
+          result.flags.push(...ruleResult.flags);
+          result.appliedRules.push(rule.name);
         }
       } catch (error) {
         if (error instanceof GovernanceError) {
-          result.allowed = false
-          result.errors.push(`${error.ruleName}: ${error.message}`)
-          break
+          result.allowed = false;
+          result.errors.push(`${error.ruleName}: ${error.message}`);
+          break;
         }
-        throw error
+        throw error;
       }
     }
 
-    return result
+    return result;
   }
 
   /**
    * Scan data for PII
    */
   scanForPII(data: Record<string, unknown>): Array<{ field: string; type: string }> {
-    const findings: Array<{ field: string; type: string }> = []
+    const findings: Array<{ field: string; type: string }> = [];
 
     function scan(obj: Record<string, unknown>, prefix = ""): void {
       for (const [key, value] of Object.entries(obj)) {
-        const fieldPath = prefix ? `${prefix}.${key}` : key
+        const fieldPath = prefix ? `${prefix}.${key}` : key;
 
         if (typeof value === "string") {
-          const piiType = detectPIIType(value)
+          const piiType = detectPIIType(value);
           if (piiType) {
-            findings.push({ field: fieldPath, type: piiType })
+            findings.push({ field: fieldPath, type: piiType });
           }
         } else if (typeof value === "object" && value !== null && !Array.isArray(value)) {
-          scan(value as Record<string, unknown>, fieldPath)
+          scan(value as Record<string, unknown>, fieldPath);
         }
       }
     }
 
-    scan(data)
-    return findings
+    scan(data);
+    return findings;
   }
 }
 
@@ -458,7 +434,7 @@ export const defaultRules: GovernanceRule[] = [
     createdAt: new Date(),
     updatedAt: new Date(),
   },
-]
+];
 
 /**
  * SQL migration for governance tables
@@ -497,13 +473,11 @@ CREATE TABLE IF NOT EXISTS governance_audit_log (
 CREATE INDEX IF NOT EXISTS idx_governance_rules_tenant ON governance_rules(tenant_id, enabled);
 CREATE INDEX IF NOT EXISTS idx_governance_audit_entity ON governance_audit_log(entity_type, entity_id);
 CREATE INDEX IF NOT EXISTS idx_governance_audit_tenant ON governance_audit_log(tenant_id, created_at);
-`
+`;
 
 /**
  * Create a governance engine with default rules
  */
-export function createGovernanceEngine(
-  additionalRules: GovernanceRule[] = []
-): GovernanceEngine {
-  return new GovernanceEngine([...defaultRules, ...additionalRules])
+export function createGovernanceEngine(additionalRules: GovernanceRule[] = []): GovernanceEngine {
+  return new GovernanceEngine([...defaultRules, ...additionalRules]);
 }

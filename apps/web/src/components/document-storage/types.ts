@@ -3,14 +3,35 @@
  * Canonical types for the unified document storage module
  */
 
-export type FileType = 
-  | "pdf" | "doc" | "docx" | "xls" | "xlsx" | "ppt" | "pptx"
-  | "png" | "jpg" | "jpeg" | "gif" | "svg" | "webp"
-  | "mp4" | "mov" | "avi"
-  | "mp3" | "wav"
-  | "zip" | "rar" | "tar"
-  | "txt" | "csv" | "json" | "xml" | "md"
-  | "figma" | "sketch"
+export type FileType =
+  | "pdf"
+  | "doc"
+  | "docx"
+  | "xls"
+  | "xlsx"
+  | "ppt"
+  | "pptx"
+  | "png"
+  | "jpg"
+  | "jpeg"
+  | "gif"
+  | "svg"
+  | "webp"
+  | "mp4"
+  | "mov"
+  | "avi"
+  | "mp3"
+  | "wav"
+  | "zip"
+  | "rar"
+  | "tar"
+  | "txt"
+  | "csv"
+  | "json"
+  | "xml"
+  | "md"
+  | "figma"
+  | "sketch"
   | "folder"
   | "unknown";
 

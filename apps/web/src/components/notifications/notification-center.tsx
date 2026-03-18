@@ -25,7 +25,15 @@ import {
 export interface Notification {
   id: string;
   type: "info" | "warning" | "critical" | "success";
-  category: "system" | "workflow" | "rbac" | "integration" | "sales" | "marketing" | "website" | "approval";
+  category:
+    | "system"
+    | "workflow"
+    | "rbac"
+    | "integration"
+    | "sales"
+    | "marketing"
+    | "website"
+    | "approval";
   title: string;
   message: string;
   timestamp: string;
@@ -42,7 +50,8 @@ const initialNotifications: Notification[] = [
     type: "critical",
     category: "workflow",
     title: "Workflow Error: Marketing Attribution Sync",
-    message: "Failed after 3 retries — Salesforce API rate limit exceeded. Last attempt: 5 min ago.",
+    message:
+      "Failed after 3 retries — Salesforce API rate limit exceeded. Last attempt: 5 min ago.",
     timestamp: "5 min ago",
     read: false,
     actionLabel: "View Workflow",
@@ -189,7 +198,10 @@ const initialNotifications: Notification[] = [
   },
 ];
 
-const typeConfig: Record<string, { color: string; bg: string; icon: React.ComponentType<{ className?: string }> }> = {
+const typeConfig: Record<
+  string,
+  { color: string; bg: string; icon: React.ComponentType<{ className?: string }> }
+> = {
   critical: { color: "#F44336", bg: "rgba(244,67,54,0.1)", icon: AlertTriangle },
   warning: { color: "#FF9800", bg: "rgba(255,152,0,0.1)", icon: AlertTriangle },
   success: { color: "#00C853", bg: "rgba(0,200,83,0.1)", icon: Zap },
@@ -316,14 +328,22 @@ export function NotificationCenter({ isOpen, onClose, onNavigate }: Notification
         <div className="flex items-center justify-between px-4 py-3 border-b border-border bg-card">
           <div className="flex items-center gap-2">
             <Bell className="w-4 h-4 text-primary" />
-            <span className="text-sm" style={{ fontWeight: 600 }}>Notifications</span>
+            <span className="text-sm" style={{ fontWeight: 600 }}>
+              Notifications
+            </span>
             {unreadCount > 0 && (
-              <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-primary text-primary-foreground" style={{ fontWeight: 500 }}>
+              <span
+                className="text-[10px] px-1.5 py-0.5 rounded-full bg-primary text-primary-foreground"
+                style={{ fontWeight: 500 }}
+              >
                 {unreadCount}
               </span>
             )}
             {criticalCount > 0 && (
-              <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-[var(--iw-danger)] text-white" style={{ fontWeight: 500 }}>
+              <span
+                className="text-[10px] px-1.5 py-0.5 rounded-full bg-[var(--iw-danger)] text-white"
+                style={{ fontWeight: 500 }}
+              >
                 {criticalCount} critical
               </span>
             )}
@@ -347,7 +367,10 @@ export function NotificationCenter({ isOpen, onClose, onNavigate }: Notification
             >
               <CheckCheck className="w-3.5 h-3.5 text-muted-foreground" />
             </button>
-            <button onClick={onClose} className="p-1.5 rounded-md hover:bg-secondary transition-colors">
+            <button
+              onClick={onClose}
+              className="p-1.5 rounded-md hover:bg-secondary transition-colors"
+            >
               <X className="w-3.5 h-3.5 text-muted-foreground" />
             </button>
           </div>
@@ -361,7 +384,9 @@ export function NotificationCenter({ isOpen, onClose, onNavigate }: Notification
                 key={f}
                 onClick={() => setFilter(f)}
                 className={`px-2.5 py-1 rounded-md text-[11px] capitalize transition-all ${
-                  filter === f ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-secondary"
+                  filter === f
+                    ? "bg-primary/10 text-primary"
+                    : "text-muted-foreground hover:bg-secondary"
                 }`}
                 style={{ fontWeight: filter === f ? 500 : 400 }}
               >
@@ -373,12 +398,23 @@ export function NotificationCenter({ isOpen, onClose, onNavigate }: Notification
             ))}
           </div>
           <div className="flex gap-1 overflow-x-auto pb-0.5">
-            {["all", "approval", "workflow", "rbac", "integration", "sales", "marketing", "system"].map((cat) => (
+            {[
+              "all",
+              "approval",
+              "workflow",
+              "rbac",
+              "integration",
+              "sales",
+              "marketing",
+              "system",
+            ].map((cat) => (
               <button
                 key={cat}
                 onClick={() => setCategoryFilter(cat)}
                 className={`px-2 py-0.5 rounded text-[10px] capitalize whitespace-nowrap transition-all ${
-                  categoryFilter === cat ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+                  categoryFilter === cat
+                    ? "bg-card text-foreground shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
                 }`}
                 style={{ fontWeight: categoryFilter === cat ? 500 : 400 }}
               >
@@ -393,7 +429,8 @@ export function NotificationCenter({ isOpen, onClose, onNavigate }: Notification
           <div className="px-4 py-1.5 bg-[var(--iw-success)]/10 border-b border-[var(--iw-success)]/20 flex items-center gap-2">
             <div className="w-2 h-2 rounded-full bg-[var(--iw-success)] animate-pulse" />
             <span className="text-[10px] text-[var(--iw-success)]" style={{ fontWeight: 500 }}>
-              Live — {liveNotifications.length} new notification{liveNotifications.length > 1 ? "s" : ""}
+              Live — {liveNotifications.length} new notification
+              {liveNotifications.length > 1 ? "s" : ""}
             </span>
           </div>
         )}
@@ -434,9 +471,9 @@ export function NotificationCenter({ isOpen, onClose, onNavigate }: Notification
                       {/* Icon */}
                       <div
                         className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5"
-                        style={{ backgroundColor: cfg.bg }}
+                        style={{ backgroundColor: cfg.bg, color: cfg.color }}
                       >
-                        <TypeIcon className="w-4 h-4" style={{ color: cfg.color }} />
+                        <TypeIcon className="w-4 h-4" />
                       </div>
 
                       {/* Content */}
@@ -468,9 +505,7 @@ export function NotificationCenter({ isOpen, onClose, onNavigate }: Notification
                             {n.category}
                           </span>
                           {n.actor && (
-                            <span className="text-[10px] text-muted-foreground">
-                              by {n.actor}
-                            </span>
+                            <span className="text-[10px] text-muted-foreground">by {n.actor}</span>
                           )}
                         </div>
                         {n.actionLabel && (
@@ -530,7 +565,10 @@ export function NotificationBell({
     >
       <Bell className="w-4 h-4" />
       {unreadCount > 0 && (
-        <span className="absolute top-0.5 right-0.5 min-w-[16px] h-4 flex items-center justify-center bg-[var(--iw-danger)] text-white text-[9px] rounded-full px-1" style={{ fontWeight: 600 }}>
+        <span
+          className="absolute top-0.5 right-0.5 min-w-[16px] h-4 flex items-center justify-center bg-[var(--iw-danger)] text-white text-[9px] rounded-full px-1"
+          style={{ fontWeight: 600 }}
+        >
           {unreadCount > 9 ? "9+" : unreadCount}
         </span>
       )}

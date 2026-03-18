@@ -4,7 +4,12 @@ export const STATUS_METRICS = [
   { label: "Modules", value: "15", sub: "Context-Aware Workspace", color: "text-iw-cyan" },
   { label: "AI Agents", value: "7", sub: "Approval-Based", color: "text-iw-primary" },
   { label: "Cognitive Components", value: "14", sub: "Universal", color: "text-iw-green" },
-  { label: "Revenue Target", value: "$1.2M", sub: "Year 1 via PLG Flywheel", color: "text-iw-green" },
+  {
+    label: "Revenue Target",
+    value: "$1.2M",
+    sub: "Year 1 via PLG Flywheel",
+    color: "text-iw-green",
+  },
 ];
 
 export const ARCHITECTURE_LAYERS = [
@@ -15,9 +20,18 @@ export const ARCHITECTURE_LAYERS = [
     title: "Vision — Unified Intelligence Layer",
     content: `The platform creates a unified intelligence layer across all business tools. Two feedback loops converge in a Single Source of Truth (SSOT) called "The Spine" (Atlas Spine).`,
     items: [
-      { name: "Loop A — Human Context", desc: "Human-governed: decisions, goals, approvals. The learning loop where humans teach the system." },
-      { name: "Loop B — Tool Data", desc: "System-governed: automated ingestion, normalization. Tool data flows into canonical schema." },
-      { name: "The Spine (SSOT)", desc: 'Atlas Spine — canonical truth store where both loops converge. "Normalize Once, Render Anywhere."' },
+      {
+        name: "Loop A — Human Context",
+        desc: "Human-governed: decisions, goals, approvals. The learning loop where humans teach the system.",
+      },
+      {
+        name: "Loop B — Tool Data",
+        desc: "System-governed: automated ingestion, normalization. Tool data flows into canonical schema.",
+      },
+      {
+        name: "The Spine (SSOT)",
+        desc: 'Atlas Spine — canonical truth store where both loops converge. "Normalize Once, Render Anywhere."',
+      },
     ],
   },
   {
@@ -25,7 +39,8 @@ export const ARCHITECTURE_LAYERS = [
     badge: "L1",
     badgeColor: "bg-iw-cyan/15 text-iw-cyan",
     title: "Platform — Modules & Components",
-    content: "15 context-aware workspace modules, 14 universal cognitive components, 8-stage processing pipeline with 4 accelerators. Dual-context design ensures every AI recommendation carries both vendor AND client goal impact.",
+    content:
+      "15 context-aware workspace modules, 14 universal cognitive components, 8-stage processing pipeline with 4 accelerators. Dual-context design ensures every AI recommendation carries both vendor AND client goal impact.",
     items: [],
   },
   {
@@ -104,17 +119,54 @@ export const INFRA_NODES = [
 ];
 
 export const DOMAIN_MAP = [
-  { domain: "glowingpancake.ai", desc: "Internal Dev Portal (Cloudflare Pages) — You are here", status: "active" },
-  { domain: "glowingpancake.co", desc: "Public Website (Webflow) — Paused/Deprioritized", status: "paused" },
-  { domain: "glowingpancake.online", desc: "Infrastructure: n8n, webhooks, APIs (Cloudflare)", status: "active" },
+  {
+    domain: "glowingpancake.ai",
+    desc: "Internal Dev Portal (Cloudflare Pages) — You are here",
+    status: "active",
+  },
+  {
+    domain: "glowingpancake.co",
+    desc: "Public Website (Webflow) — Paused/Deprioritized",
+    status: "paused",
+  },
+  {
+    domain: "glowingpancake.online",
+    desc: "Infrastructure: n8n, webhooks, APIs (Cloudflare)",
+    status: "active",
+  },
 ];
 
 export const GAPS = [
-  { system: "Flow B — Tool-to-Truth Loop", issue: "Re-ingestion mechanism missing", severity: "critical" as const, status: "Not Started" },
-  { system: "Flow C — Context-to-Truth Loop", issue: "Entirely absent", severity: "critical" as const, status: "Not Started" },
-  { system: "Webflow Site", issue: "Zero SEO indexing across 47 pages", severity: "medium" as const, status: "Deprioritized" },
-  { system: "Email Agents", issue: "Not implemented", severity: "medium" as const, status: "Queued" },
-  { system: "LinkedIn / WhatsApp Business", issue: "Setup incomplete", severity: "low" as const, status: "Deprioritized" },
+  {
+    system: "Flow B — Tool-to-Truth Loop",
+    issue: "Re-ingestion mechanism missing",
+    severity: "critical" as const,
+    status: "Not Started",
+  },
+  {
+    system: "Flow C — Context-to-Truth Loop",
+    issue: "Entirely absent",
+    severity: "critical" as const,
+    status: "Not Started",
+  },
+  {
+    system: "Webflow Site",
+    issue: "Zero SEO indexing across 47 pages",
+    severity: "medium" as const,
+    status: "Deprioritized",
+  },
+  {
+    system: "Email Agents",
+    issue: "Not implemented",
+    severity: "medium" as const,
+    status: "Queued",
+  },
+  {
+    system: "LinkedIn / WhatsApp Business",
+    issue: "Setup incomplete",
+    severity: "low" as const,
+    status: "Deprioritized",
+  },
 ];
 
 export const TIMELINE = [

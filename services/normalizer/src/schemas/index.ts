@@ -1,21 +1,21 @@
 /**
  * IntegrateWise Normalizer Service - Schema Index (v11.7 Mastering SSOT)
- * 
+ *
  * Exports all entity schemas for use in validation
  */
 
-import clientSchema from './client.schema.json';
-import dealSchema from './deal.schema.json';
-import ticketSchema from './ticket.schema.json';
-import subscriptionSchema from './subscription.schema.json';
-import eventSchema from './event.schema.json';
+import clientSchema from "./client.schema.json";
+import dealSchema from "./deal.schema.json";
+import ticketSchema from "./ticket.schema.json";
+import subscriptionSchema from "./subscription.schema.json";
+import eventSchema from "./event.schema.json";
 
 // Mastering SSOT Schemas
-import accountMasterSchema from './account_master.schema.json';
-import strategicObjectiveSchema from './strategic_objective.schema.json';
-import insightSchema from './insight.schema.json';
+import accountMasterSchema from "./account_master.schema.json";
+import strategicObjectiveSchema from "./strategic_objective.schema.json";
+import insightSchema from "./insight.schema.json";
 
-import type { EntityType, SchemaInfo } from '../types';
+import type { EntityType, SchemaInfo } from "../types";
 
 // Schema registry mapping
 // Note: Some domains share a schema or use basic validation during this phase
@@ -53,14 +53,14 @@ export function getSchemaInfo(entityType: EntityType): SchemaInfo | null {
 
   return {
     entity_type: entityType,
-    schema_id: schema.$id || '',
-    title: schema.title || '',
-    description: schema.description || '',
+    schema_id: schema.$id || "",
+    title: schema.title || "",
+    description: schema.description || "",
     required_fields: schema.required || [],
-    version: '1.7.0',
+    version: "1.7.0",
   };
 }
 
 export function getAllSchemaInfos(): SchemaInfo[] {
-  return entityTypes.map(type => getSchemaInfo(type)!).filter(Boolean);
+  return entityTypes.map((type) => getSchemaInfo(type)!).filter(Boolean);
 }

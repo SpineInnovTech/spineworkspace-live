@@ -5,8 +5,8 @@ import {
   TokenBucket,
   SlidingWindowLimiter,
   AdaptiveRateLimiter,
-  createAppError
-} from './error-handling';
+  createAppError,
+} from "./error-handling";
 
 /**
  * API client with built-in resilience patterns for external service calls
@@ -18,7 +18,7 @@ export class ResilientApiClient {
   constructor(options: {
     baseURL: string;
     timeout?: number;
-    rateLimitType?: 'token-bucket' | 'sliding-window' | 'adaptive';
+    rateLimitType?: "token-bucket" | "sliding-window" | "adaptive";
     rateLimitConfig?: {
       capacity?: number;
       refillRate?: number;
@@ -36,41 +36,41 @@ export class ResilientApiClient {
     const {
       baseURL,
       timeout = 30000,
-      rateLimitType = 'token-bucket',
+      rateLimitType = "token-bucket",
       rateLimitConfig = {},
       retryConfig = {},
-      headers = {}
+      headers = {},
     } = options;
 
     this.baseURL = baseURL;
     this.timeout = timeout;
     this.defaultHeaders = {
-      'Content-Type': 'application/json',
-      'User-Agent': 'IntegrateWise-ResilientClient/1.0',
-      ...headers
+      "Content-Type": "application/json",
+      "User-Agent": "IntegrateWise-ResilientClient/1.0",
+      ...headers,
     };
 
     this.retryConfig = {
       connectionMaxAttempts: 10,
       rateLimitMaxAttempts: 5,
       governorMaxAttempts: 3,
-      ...retryConfig
+      ...retryConfig,
     };
 
     // Initialize rate limiter
     switch (rateLimitType) {
-      case 'sliding-window':
+      case "sliding-window":
         this.rateLimiter = new SlidingWindowLimiter(
           rateLimitConfig.windowSize || 60000, // 1 minute
           rateLimitConfig.maxRequests || 100
         );
         break;
-      case 'adaptive':
+      case "adaptive":
         this.rateLimiter = new AdaptiveRateLimiter(
           rateLimitConfig.baseRate || 10 // 10 requests per second
         );
         break;
-      case 'token-bucket':
+      case "token-bucket":
       default:
         this.rateLimiter = new TokenBucket(
           rateLimitConfig.capacity || 100,
@@ -93,7 +93,7 @@ export class ResilientApiClient {
    * Make a resilient API request with automatic retries and rate limiting
    */
   async request<T = any>(config: {
-    method: 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH';
+    method: "GET" | "POST" | "PUT" | "DELETE" | "PATCH";
     path: string;
     data?: any;
     headers?: Record<string, string>;
@@ -113,16 +113,16 @@ export class ResilientApiClient {
     const requestHeaders = {
       ...this.defaultHeaders,
       ...headers,
-      ...(correlationId && { 'X-Correlation-ID': correlationId })
+      ...(correlationId && { "X-Correlation-ID": correlationId }),
     };
 
     // Rate limiting check
     const canProceed = await this.checkRateLimit();
     if (!canProceed) {
-      throw createAppError('RATE_LIMIT_EXCEEDED', 'Client-side rate limit exceeded', {
-        operation: 'api_request',
+      throw createAppError("RATE_LIMIT_EXCEEDED", "Client-side rate limit exceeded", {
+        operation: "api_request",
         url,
-        method
+        method,
       });
     }
 
@@ -137,15 +137,15 @@ export class ResilientApiClient {
             method,
             headers: requestHeaders,
             body: data ? JSON.stringify(data) : undefined,
-            signal: controller.signal
+            signal: controller.signal,
           });
 
           clearTimeout(timeoutId);
 
           // Handle rate limiting from server
           if (response.status === 429) {
-            const retryAfter = response.headers.get('retry-after');
-            const error = new Error('Rate limit exceeded');
+            const retryAfter = response.headers.get("retry-after");
+            const error = new Error("Rate limit exceeded");
             (error as any).statusCode = 429;
             (error as any).retryAfter = retryAfter;
             throw error;
@@ -154,10 +154,12 @@ export class ResilientApiClient {
           // Handle governor limits (often 429 with specific messages)
           if (response.status === 429) {
             const responseText = await response.text();
-            if (responseText.toLowerCase().includes('governor') ||
-                responseText.toLowerCase().includes('quota') ||
-                responseText.toLowerCase().includes('daily limit')) {
-              const error = new Error('Governor limit exceeded');
+            if (
+              responseText.toLowerCase().includes("governor") ||
+              responseText.toLowerCase().includes("quota") ||
+              responseText.toLowerCase().includes("daily limit")
+            ) {
+              const error = new Error("Governor limit exceeded");
               (error as any).statusCode = 429;
               (error as any).isGovernorLimit = true;
               throw error;
@@ -171,20 +173,25 @@ export class ResilientApiClient {
             throw error;
           }
 
-          const contentType = response.headers.get('content-type');
-          if (contentType && contentType.includes('application/json')) {
+          const contentType = response.headers.get("content-type");
+          if (contentType && contentType.includes("application/json")) {
             return await response.json();
           } else {
             return await response.text();
           }
         } catch (error) {
-          if (error instanceof Error && error.name === 'AbortError') {
-            throw createAppError('CONNECTION_ERROR', 'Request timeout', {
-              operation: 'api_request',
-              url,
-              method,
-              timeout: this.timeout
-            }, error);
+          if (error instanceof Error && error.name === "AbortError") {
+            throw createAppError(
+              "CONNECTION_ERROR",
+              "Request timeout",
+              {
+                operation: "api_request",
+                url,
+                method,
+                timeout: this.timeout,
+              },
+              error
+            );
           }
           throw error;
         }
@@ -194,10 +201,14 @@ export class ResilientApiClient {
         rateLimitMaxAttempts: this.retryConfig.rateLimitMaxAttempts,
         governorMaxAttempts: this.retryConfig.governorMaxAttempts,
         onConnectionRetry: (attempt, error, delay) => {
-          console.warn(`API request retry ${attempt} for ${method} ${url}: ${error.message}, delay: ${delay}ms`);
+          console.warn(
+            `API request retry ${attempt} for ${method} ${url}: ${error.message}, delay: ${delay}ms`
+          );
         },
         onRateLimit: (retryAfter, attempt) => {
-          console.warn(`API rate limit hit for ${method} ${url}, retry after ${retryAfter}ms (attempt ${attempt})`);
+          console.warn(
+            `API rate limit hit for ${method} ${url}, retry after ${retryAfter}ms (attempt ${attempt})`
+          );
 
           // Update adaptive rate limiter if applicable
           if (this.rateLimiter instanceof AdaptiveRateLimiter) {
@@ -205,13 +216,15 @@ export class ResilientApiClient {
           }
         },
         onGovernorLimit: (retryAfter, attempt) => {
-          console.warn(`API governor limit hit for ${method} ${url}, retry after ${retryAfter}ms (attempt ${attempt})`);
+          console.warn(
+            `API governor limit hit for ${method} ${url}, retry after ${retryAfter}ms (attempt ${attempt})`
+          );
 
           // Update adaptive rate limiter if applicable
           if (this.rateLimiter instanceof AdaptiveRateLimiter) {
             this.rateLimiter.recordRateLimit();
           }
-        }
+        },
       }
     );
   }
@@ -219,62 +232,76 @@ export class ResilientApiClient {
   /**
    * GET request
    */
-  async get<T = any>(path: string, options: {
-    headers?: Record<string, string>;
-    params?: Record<string, string>;
-    correlationId?: string;
-  } = {}): Promise<T> {
+  async get<T = any>(
+    path: string,
+    options: {
+      headers?: Record<string, string>;
+      params?: Record<string, string>;
+      correlationId?: string;
+    } = {}
+  ): Promise<T> {
     return this.request({
-      method: 'GET',
+      method: "GET",
       path,
-      ...options
+      ...options,
     });
   }
 
   /**
    * POST request
    */
-  async post<T = any>(path: string, data: any, options: {
-    headers?: Record<string, string>;
-    params?: Record<string, string>;
-    correlationId?: string;
-  } = {}): Promise<T> {
+  async post<T = any>(
+    path: string,
+    data: any,
+    options: {
+      headers?: Record<string, string>;
+      params?: Record<string, string>;
+      correlationId?: string;
+    } = {}
+  ): Promise<T> {
     return this.request({
-      method: 'POST',
+      method: "POST",
       path,
       data,
-      ...options
+      ...options,
     });
   }
 
   /**
    * PUT request
    */
-  async put<T = any>(path: string, data: any, options: {
-    headers?: Record<string, string>;
-    params?: Record<string, string>;
-    correlationId?: string;
-  } = {}): Promise<T> {
+  async put<T = any>(
+    path: string,
+    data: any,
+    options: {
+      headers?: Record<string, string>;
+      params?: Record<string, string>;
+      correlationId?: string;
+    } = {}
+  ): Promise<T> {
     return this.request({
-      method: 'PUT',
+      method: "PUT",
       path,
       data,
-      ...options
+      ...options,
     });
   }
 
   /**
    * DELETE request
    */
-  async delete<T = any>(path: string, options: {
-    headers?: Record<string, string>;
-    params?: Record<string, string>;
-    correlationId?: string;
-  } = {}): Promise<T> {
+  async delete<T = any>(
+    path: string,
+    options: {
+      headers?: Record<string, string>;
+      params?: Record<string, string>;
+      correlationId?: string;
+    } = {}
+  ): Promise<T> {
     return this.request({
-      method: 'DELETE',
+      method: "DELETE",
       path,
-      ...options
+      ...options,
     });
   }
 
@@ -307,24 +334,24 @@ export class ResilientApiClient {
   } {
     if (this.rateLimiter instanceof TokenBucket) {
       return {
-        type: 'token-bucket',
+        type: "token-bucket",
         availableTokens: this.rateLimiter.getAvailableTokens(),
-        timeToNextToken: this.rateLimiter.getTimeToNextToken()
+        timeToNextToken: this.rateLimiter.getTimeToNextToken(),
       };
     } else if (this.rateLimiter instanceof SlidingWindowLimiter) {
       return {
-        type: 'sliding-window',
+        type: "sliding-window",
         remainingRequests: this.rateLimiter.getRemainingRequests(),
-        timeToNextWindow: this.rateLimiter.getTimeToNextWindow()
+        timeToNextWindow: this.rateLimiter.getTimeToNextWindow(),
       };
     } else if (this.rateLimiter instanceof AdaptiveRateLimiter) {
       return {
-        type: 'adaptive',
-        currentRate: this.rateLimiter.getCurrentRate()
+        type: "adaptive",
+        currentRate: this.rateLimiter.getCurrentRate(),
       };
     }
 
-    return { type: 'none' };
+    return { type: "none" };
   }
 
   /**
@@ -355,20 +382,20 @@ export class ApiClientFactory {
    */
   static createStripeClient(apiKey: string): ResilientApiClient {
     return new ResilientApiClient({
-      baseURL: 'https://api.stripe.com/v1',
+      baseURL: "https://api.stripe.com/v1",
       headers: {
-        'Authorization': `Bearer ${apiKey}`
+        Authorization: `Bearer ${apiKey}`,
       },
-      rateLimitType: 'token-bucket',
+      rateLimitType: "token-bucket",
       rateLimitConfig: {
         capacity: 100, // Stripe allows 100 requests per second
-        refillRate: 100
+        refillRate: 100,
       },
       retryConfig: {
         connectionMaxAttempts: 5,
         rateLimitMaxAttempts: 3,
-        governorMaxAttempts: 1
-      }
+        governorMaxAttempts: 1,
+      },
     });
   }
 
@@ -377,21 +404,21 @@ export class ApiClientFactory {
    */
   static createGitHubClient(token: string): ResilientApiClient {
     return new ResilientApiClient({
-      baseURL: 'https://api.github.com',
+      baseURL: "https://api.github.com",
       headers: {
-        'Authorization': `token ${token}`,
-        'Accept': 'application/vnd.github.v3+json'
+        Authorization: `token ${token}`,
+        Accept: "application/vnd.github.v3+json",
       },
-      rateLimitType: 'token-bucket',
+      rateLimitType: "token-bucket",
       rateLimitConfig: {
         capacity: 5000, // GitHub allows 5000 requests per hour
-        refillRate: 5000 / 3600 // ~1.39 requests per second
+        refillRate: 5000 / 3600, // ~1.39 requests per second
       },
       retryConfig: {
         connectionMaxAttempts: 5,
         rateLimitMaxAttempts: 3,
-        governorMaxAttempts: 1
-      }
+        governorMaxAttempts: 1,
+      },
     });
   }
 
@@ -400,44 +427,47 @@ export class ApiClientFactory {
    */
   static createSlackClient(token: string): ResilientApiClient {
     return new ResilientApiClient({
-      baseURL: 'https://slack.com/api',
+      baseURL: "https://slack.com/api",
       headers: {
-        'Authorization': `Bearer ${token}`
+        Authorization: `Bearer ${token}`,
       },
-      rateLimitType: 'sliding-window',
+      rateLimitType: "sliding-window",
       rateLimitConfig: {
         windowSize: 60000, // 1 minute
-        maxRequests: 100 // Slack tier 1 limit
+        maxRequests: 100, // Slack tier 1 limit
       },
       retryConfig: {
         connectionMaxAttempts: 5,
         rateLimitMaxAttempts: 3,
-        governorMaxAttempts: 1
-      }
+        governorMaxAttempts: 1,
+      },
     });
   }
 
   /**
    * Create a generic API client with adaptive rate limiting
    */
-  static createAdaptiveClient(baseURL: string, options: {
-    headers?: Record<string, string>;
-    baseRate?: number;
-    timeout?: number;
-  } = {}): ResilientApiClient {
+  static createAdaptiveClient(
+    baseURL: string,
+    options: {
+      headers?: Record<string, string>;
+      baseRate?: number;
+      timeout?: number;
+    } = {}
+  ): ResilientApiClient {
     return new ResilientApiClient({
       baseURL,
       headers: options.headers,
       timeout: options.timeout,
-      rateLimitType: 'adaptive',
+      rateLimitType: "adaptive",
       rateLimitConfig: {
-        baseRate: options.baseRate || 10
+        baseRate: options.baseRate || 10,
       },
       retryConfig: {
         connectionMaxAttempts: 10,
         rateLimitMaxAttempts: 5,
-        governorMaxAttempts: 3
-      }
+        governorMaxAttempts: 3,
+      },
     });
   }
 }

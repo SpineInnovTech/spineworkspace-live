@@ -7,12 +7,12 @@
 
 ## 1. Guardrails (Implemented)
 
-| Guardrail | Status | Where wired |
-|-----------|--------|-------------|
-| **Correlation ID propagation** | ✅ | Gateway: forwards `x-correlation-id`; CORS allows it. Normalizer, Think, Act, Govern: `getCorrelationId()`, `logWithContext()`, persisted to situations/signals/audit. DB: `correlation_id` on situations, actions, action_runs, governance_audit_log, events, signals; `v_correlation_trace`. Shared: `packages/lib/src/correlation.ts`. |
-| **Idempotency keys** | ✅ | Gateway: CORS allows `x-idempotency-key`; forwards to downstream. Normalizer: `idempotency.ts` — check/register; POST `/normalize` checks before processing. DB: `idempotency_keys` (TTL 7d), `v_idempotency_status`. |
-| **Missing-plane evidence markers** | ✅ | Think: `fusion.ts` — PlaneStatus, createMissingPlaneMarker, buildEvidenceRefs; situations store plane_status. DB: evidence_refs.is_missing_marker, situations.plane_status. |
-| **Governance audit trail** | ✅ | Govern: audit.ts — logDecision() with correlation_id. DB: governance_audit_log. |
+| Guardrail                          | Status | Where wired                                                                                                                                                                                                                                                                                                                               |
+| ---------------------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Correlation ID propagation**     | ✅     | Gateway: forwards `x-correlation-id`; CORS allows it. Normalizer, Think, Act, Govern: `getCorrelationId()`, `logWithContext()`, persisted to situations/signals/audit. DB: `correlation_id` on situations, actions, action_runs, governance_audit_log, events, signals; `v_correlation_trace`. Shared: `packages/lib/src/correlation.ts`. |
+| **Idempotency keys**               | ✅     | Gateway: CORS allows `x-idempotency-key`; forwards to downstream. Normalizer: `idempotency.ts` — check/register; POST `/normalize` checks before processing. DB: `idempotency_keys` (TTL 7d), `v_idempotency_status`.                                                                                                                     |
+| **Missing-plane evidence markers** | ✅     | Think: `fusion.ts` — PlaneStatus, createMissingPlaneMarker, buildEvidenceRefs; situations store plane_status. DB: evidence_refs.is_missing_marker, situations.plane_status.                                                                                                                                                               |
+| **Governance audit trail**         | ✅     | Govern: audit.ts — logDecision() with correlation_id. DB: governance_audit_log.                                                                                                                                                                                                                                                           |
 
 ## 2. Integration Best Practices
 
@@ -138,10 +138,10 @@
 
 ## 9. Planned / Optional
 
-| Item | Status | Notes |
-|------|--------|------|
-| Structured error envelopes | ⏳ | Consistent format: correlation_id, error_code, message, details across services. |
-| Signal dedup window | ⏳ | Time-based deduplication for signals; configurable window. |
+| Item                       | Status | Notes                                                                            |
+| -------------------------- | ------ | -------------------------------------------------------------------------------- |
+| Structured error envelopes | ⏳     | Consistent format: correlation_id, error_code, message, details across services. |
+| Signal dedup window        | ⏳     | Time-based deduplication for signals; configurable window.                       |
 
 ## 10. Event-Driven & Queue Checklist (complete)
 
@@ -150,6 +150,7 @@ The **full** event-driven/queue checklist (queues, DLQ, retries, event design, c
 **`docs/EVENT_DRIVEN_QUEUE_CHECKLIST.md`**
 
 It includes:
+
 - **§1–8:** Queues & topics, DLQ & retries, event design & contracts, consumer logic, observability & logging, performance & scaling, reliability & operations, security & multi-tenant.
 - **§9–15:** Reprocessing & retry strategy, logging/tracing/correlation, message persistence & durability, caching, idempotency/ordering/consistency, observability guardrails, governance/schema/security.
 - Each item is **mapped to IntegrateWise** (Cloudflare Queues, PIPELINE_QUEUE, SYNC_QUEUE, DLQ, Normalizer, connector-sync, Spine) with status: ✅ Implemented / ⏳ Planned / 📋 Checklist.

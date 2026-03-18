@@ -1,5 +1,5 @@
 /**
- * Engineering — Sprint Board View  
+ * Engineering — Sprint Board View
  * Real module for CTX_TECH. Kanban-style sprint board with stories, tasks, and progress tracking.
  */
 import { useState } from "react";
@@ -30,18 +30,18 @@ const STUB_STORIES: Story[] = [
     assignee: { name: "Raj Patel", initials: "RP" },
     storyPoints: 8,
     epic: "Real-time Features",
-    labels: ["Frontend", "WebSocket", "Dashboard"]
+    labels: ["Frontend", "WebSocket", "Dashboard"],
   },
   {
     id: "IW-102",
-    title: "Optimize database queries for large tenants", 
+    title: "Optimize database queries for large tenants",
     description: "Improve query performance for customers with 10k+ records",
     status: "review",
     priority: "high",
     assignee: { name: "Sarah Chen", initials: "SC" },
     storyPoints: 5,
     epic: "Performance",
-    labels: ["Backend", "Database", "Performance"]
+    labels: ["Backend", "Database", "Performance"],
   },
   {
     id: "IW-103",
@@ -51,7 +51,7 @@ const STUB_STORIES: Story[] = [
     priority: "medium",
     storyPoints: 13,
     epic: "Data Management",
-    labels: ["Import", "CSV", "Data"]
+    labels: ["Import", "CSV", "Data"],
   },
   {
     id: "IW-104",
@@ -62,43 +62,44 @@ const STUB_STORIES: Story[] = [
     assignee: { name: "Alex Kim", initials: "AK" },
     storyPoints: 3,
     epic: "Mobile",
-    labels: ["Frontend", "Mobile", "CSS"]
-  }
+    labels: ["Frontend", "Mobile", "CSS"],
+  },
 ];
 
 const COLUMNS = [
   { id: "backlog", title: "Backlog", color: "bg-muted" },
   { id: "in_progress", title: "In Progress", color: "bg-blue-500/10" },
   { id: "review", title: "Review", color: "bg-orange-500/10" },
-  { id: "done", title: "Done", color: "bg-green-500/10" }
+  { id: "done", title: "Done", color: "bg-green-500/10" },
 ] as const;
 
 const PRIORITY_CONFIG = {
   low: { color: "text-muted-foreground", bg: "bg-muted/50" },
   medium: { color: "text-blue-600", bg: "bg-blue-500/10" },
-  high: { color: "text-orange-600", bg: "bg-orange-500/10" }
+  high: { color: "text-orange-600", bg: "bg-orange-500/10" },
 };
 
 export function SprintBoardView() {
   const [stories] = useState(STUB_STORIES);
   const [selectedEpic, setSelectedEpic] = useState<string>("all");
 
-  const epics = ["all", ...Array.from(new Set(stories.map(s => s.epic).filter(Boolean)))];
-  
-  const filtered = stories.filter(story => 
-    selectedEpic === "all" || story.epic === selectedEpic
-  );
+  const epics = ["all", ...Array.from(new Set(stories.map((s) => s.epic).filter(Boolean)))];
+
+  const filtered = stories.filter((story) => selectedEpic === "all" || story.epic === selectedEpic);
 
   const sprintStats = {
     totalPoints: filtered.reduce((sum, s) => sum + s.storyPoints, 0),
-    completedPoints: filtered.filter(s => s.status === "done").reduce((sum, s) => sum + s.storyPoints, 0),
-    inProgress: filtered.filter(s => s.status === "in_progress").length,
+    completedPoints: filtered
+      .filter((s) => s.status === "done")
+      .reduce((sum, s) => sum + s.storyPoints, 0),
+    inProgress: filtered.filter((s) => s.status === "in_progress").length,
     totalStories: filtered.length,
   };
 
-  const completionRate = sprintStats.totalPoints > 0 
-    ? Math.round((sprintStats.completedPoints / sprintStats.totalPoints) * 100)
-    : 0;
+  const completionRate =
+    sprintStats.totalPoints > 0
+      ? Math.round((sprintStats.completedPoints / sprintStats.totalPoints) * 100)
+      : 0;
 
   return (
     <div className="p-6 space-y-6 overflow-y-auto h-full">
@@ -113,13 +114,13 @@ export function SprintBoardView() {
           </p>
         </div>
         <div className="flex items-center gap-3">
-          <select 
-            value={selectedEpic} 
+          <select
+            value={selectedEpic}
             onChange={(e) => setSelectedEpic(e.target.value)}
             className="px-3 py-2 bg-secondary rounded-md text-sm border-none outline-none focus:ring-2 focus:ring-primary/20"
             aria-label="Filter by epic"
           >
-            {epics.map(epic => (
+            {epics.map((epic) => (
               <option key={epic} value={epic}>
                 {epic === "all" ? "All Epics" : epic}
               </option>
@@ -146,7 +147,9 @@ export function SprintBoardView() {
               <Target className="w-4 h-4 text-primary" />
               <span className="text-sm text-muted-foreground">Story Points</span>
             </div>
-            <div className="text-2xl font-bold">{sprintStats.completedPoints}/{sprintStats.totalPoints}</div>
+            <div className="text-2xl font-bold">
+              {sprintStats.completedPoints}/{sprintStats.totalPoints}
+            </div>
           </CardContent>
         </Card>
         <Card>
@@ -171,31 +174,40 @@ export function SprintBoardView() {
 
       {/* Kanban Board */}
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-4 min-h-[400px]">
-        {COLUMNS.map(column => {
-          const columnStories = filtered.filter(s => s.status === column.id);
+        {COLUMNS.map((column) => {
+          const columnStories = filtered.filter((s) => s.status === column.id);
           return (
             <Card key={column.id} className="flex flex-col">
               <CardHeader className="pb-3">
                 <CardTitle className="text-sm flex items-center justify-between">
                   <span>{column.title}</span>
-                  <Badge variant="outline" className="text-xs">{columnStories.length}</Badge>
+                  <Badge variant="outline" className="text-xs">
+                    {columnStories.length}
+                  </Badge>
                 </CardTitle>
               </CardHeader>
               <CardContent className="flex-1 space-y-3">
-                {columnStories.map(story => {
+                {columnStories.map((story) => {
                   const priorityConfig = PRIORITY_CONFIG[story.priority];
                   return (
-                    <Card key={story.id} className="border-border hover:border-primary/50 transition-colors cursor-pointer">
+                    <Card
+                      key={story.id}
+                      className="border-border hover:border-primary/50 transition-colors cursor-pointer"
+                    >
                       <CardContent className="p-3">
                         <div className="flex items-start justify-between gap-2 mb-2">
                           <span className="text-xs font-medium text-primary">{story.id}</span>
-                          <Badge className={`${priorityConfig.color} ${priorityConfig.bg} text-[10px] px-1.5 py-0.5`}>
+                          <Badge
+                            className={`${priorityConfig.color} ${priorityConfig.bg} text-[10px] px-1.5 py-0.5`}
+                          >
                             {story.priority}
                           </Badge>
                         </div>
                         <h4 className="text-sm font-medium mb-2 line-clamp-2">{story.title}</h4>
-                        <p className="text-xs text-muted-foreground mb-3 line-clamp-2">{story.description}</p>
-                        
+                        <p className="text-xs text-muted-foreground mb-3 line-clamp-2">
+                          {story.description}
+                        </p>
+
                         <div className="flex items-center justify-between text-xs">
                           <div className="flex items-center gap-2">
                             {story.assignee && (
@@ -213,11 +225,15 @@ export function SprintBoardView() {
                             </Badge>
                           )}
                         </div>
-                        
+
                         {story.labels.length > 0 && (
                           <div className="flex gap-1 mt-2 flex-wrap">
-                            {story.labels.slice(0, 3).map(label => (
-                              <Badge key={label} variant="outline" className="text-[9px] px-1.5 py-0.5">
+                            {story.labels.slice(0, 3).map((label) => (
+                              <Badge
+                                key={label}
+                                variant="outline"
+                                className="text-[9px] px-1.5 py-0.5"
+                              >
                                 {label}
                               </Badge>
                             ))}
@@ -227,7 +243,7 @@ export function SprintBoardView() {
                     </Card>
                   );
                 })}
-                
+
                 {columnStories.length === 0 && (
                   <div className="text-center py-8 text-muted-foreground text-xs">
                     No stories in {column.title.toLowerCase()}

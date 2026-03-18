@@ -7,16 +7,16 @@
  * - No duplicate audit logs
  */
 
-import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { WebhookProcessor, WebhookVerifier } from '../webhooks';
-import type { WebhookEvent } from '../types';
-import { createClient } from '@/lib/supabase/server';
+import { describe, it, expect, beforeEach, vi } from "vitest";
+import { WebhookProcessor, WebhookVerifier } from "../webhooks";
+import type { WebhookEvent } from "../types";
+import { createClient } from "@/lib/supabase/server";
 
-vi.mock('@/lib/supabase/server', () => ({
+vi.mock("@/lib/supabase/server", () => ({
   createClient: vi.fn(),
 }));
 
-describe('WebhookProcessor - Idempotency', () => {
+describe("WebhookProcessor - Idempotency", () => {
   const mockSupabase = {
     from: vi.fn(),
   };
@@ -26,24 +26,24 @@ describe('WebhookProcessor - Idempotency', () => {
     vi.mocked(createClient).mockReturnValue(mockSupabase as any);
   });
 
-  describe('processPaymentSuccess', () => {
+  describe("processPaymentSuccess", () => {
     const mockEvent: WebhookEvent = {
-      id: 'evt_test_123',
-      type: 'payment.succeeded',
-      provider: 'stripe',
+      id: "evt_test_123",
+      type: "payment.succeeded",
+      provider: "stripe",
       data: {
-        id: 'pay_123',
-        payment_id: 'pay_123',
-        invoice_id: 'inv_123',
+        id: "pay_123",
+        payment_id: "pay_123",
+        invoice_id: "inv_123",
         amount: 10000,
         amount_cents: 10000,
-        currency: 'USD',
+        currency: "USD",
       },
-      signature: 'sig_test',
+      signature: "sig_test",
       timestamp: Date.now(),
     };
 
-    it('should process payment successfully on first call', async () => {
+    it("should process payment successfully on first call", async () => {
       // Mock: no existing payment
       mockSupabase.from.mockReturnValueOnce({
         select: vi.fn().mockReturnValue({
@@ -61,10 +61,10 @@ describe('WebhookProcessor - Idempotency', () => {
           eq: vi.fn().mockReturnValue({
             single: vi.fn().mockResolvedValue({
               data: {
-                id: 'inv_123',
-                org_id: 'org_123',
-                subscription_id: 'sub_123',
-                status: 'open',
+                id: "inv_123",
+                org_id: "org_123",
+                subscription_id: "sub_123",
+                status: "open",
               },
               error: null,
             }),
@@ -89,7 +89,7 @@ describe('WebhookProcessor - Idempotency', () => {
         select: vi.fn().mockReturnValue({
           eq: vi.fn().mockReturnValue({
             single: vi.fn().mockResolvedValue({
-              data: { id: 'sub_123', status: 'past_due' },
+              data: { id: "sub_123", status: "past_due" },
             }),
           }),
         }),
@@ -110,17 +110,17 @@ describe('WebhookProcessor - Idempotency', () => {
       await WebhookProcessor.processPaymentSuccess(mockEvent);
 
       // Verify payment insert was called
-      expect(mockSupabase.from).toHaveBeenCalledWith('payments');
+      expect(mockSupabase.from).toHaveBeenCalledWith("payments");
     });
 
-    it('should skip processing if payment already exists (idempotency)', async () => {
+    it("should skip processing if payment already exists (idempotency)", async () => {
       // Mock: existing payment found
       mockSupabase.from.mockReturnValueOnce({
         select: vi.fn().mockReturnValue({
           eq: vi.fn().mockReturnValue({
             eq: vi.fn().mockReturnValue({
               single: vi.fn().mockResolvedValue({
-                data: { id: 'pay_existing' },
+                data: { id: "pay_existing" },
                 error: null,
               }),
             }),
@@ -132,12 +132,12 @@ describe('WebhookProcessor - Idempotency', () => {
 
       // Verify no payment insert was called
       const insertCalls = mockSupabase.from.mock.calls.filter(
-        (call) => call[0] === 'payments' && call[1]?.insert
+        (call) => call[0] === "payments" && call[1]?.insert
       );
       expect(insertCalls.length).toBe(0);
     });
 
-    it('should handle duplicate webhook events gracefully', async () => {
+    it("should handle duplicate webhook events gracefully", async () => {
       // First call - process payment
       mockSupabase.from.mockReturnValueOnce({
         select: vi.fn().mockReturnValue({
@@ -154,7 +154,12 @@ describe('WebhookProcessor - Idempotency', () => {
         select: vi.fn().mockReturnValue({
           eq: vi.fn().mockReturnValue({
             single: vi.fn().mockResolvedValue({
-              data: { id: 'inv_123', org_id: 'org_123', subscription_id: 'sub_123', status: 'open' },
+              data: {
+                id: "inv_123",
+                org_id: "org_123",
+                subscription_id: "sub_123",
+                status: "open",
+              },
               error: null,
             }),
           }),
@@ -167,7 +172,9 @@ describe('WebhookProcessor - Idempotency', () => {
       mockSupabase.from.mockReturnValueOnce({
         select: vi.fn().mockReturnValue({
           eq: vi.fn().mockReturnValue({
-            single: vi.fn().mockResolvedValue({ data: { id: 'sub_123', status: 'past_due' }, error: null }),
+            single: vi
+              .fn()
+              .mockResolvedValue({ data: { id: "sub_123", status: "past_due" }, error: null }),
           }),
         }),
       });
@@ -184,7 +191,7 @@ describe('WebhookProcessor - Idempotency', () => {
           eq: vi.fn().mockReturnValue({
             eq: vi.fn().mockReturnValue({
               single: vi.fn().mockResolvedValue({
-                data: { id: 'pay_existing' },
+                data: { id: "pay_existing" },
                 error: null,
               }),
             }),
@@ -196,56 +203,41 @@ describe('WebhookProcessor - Idempotency', () => {
 
       // Should not create duplicate payment: first call does from('payments') for select + insert,
       // second call does from('payments') for select only. So we get 3 from('payments') calls total.
-      const paymentCalls = mockSupabase.from.mock.calls.filter(
-        (call) => call[0] === 'payments'
-      );
+      const paymentCalls = mockSupabase.from.mock.calls.filter((call) => call[0] === "payments");
       expect(paymentCalls.length).toBeLessThanOrEqual(3);
     });
   });
 
-  describe('WebhookVerifier - Signature Verification', () => {
-    it('should verify valid signature', async () => {
-      const payload = 'test payload';
-      const secret = 'test_secret';
-      const { createHmac } = await import('crypto');
-      const hmac = createHmac('sha256', secret);
+  describe("WebhookVerifier - Signature Verification", () => {
+    it("should verify valid signature", async () => {
+      const payload = "test payload";
+      const secret = "test_secret";
+      const { createHmac } = await import("crypto");
+      const hmac = createHmac("sha256", secret);
       hmac.update(payload);
-      const validSignature = hmac.digest('hex');
+      const validSignature = hmac.digest("hex");
 
-      const isValid = WebhookVerifier.verifySignature(
-        payload,
-        validSignature,
-        secret
-      );
+      const isValid = WebhookVerifier.verifySignature(payload, validSignature, secret);
 
       expect(isValid).toBe(true);
     });
 
-    it('should reject invalid signature', () => {
-      const payload = 'test payload';
-      const secret = 'test_secret';
-      const invalidSignature = 'invalid_signature';
+    it("should reject invalid signature", () => {
+      const payload = "test payload";
+      const secret = "test_secret";
+      const invalidSignature = "invalid_signature";
 
-      const isValid = WebhookVerifier.verifySignature(
-        payload,
-        invalidSignature,
-        secret
-      );
+      const isValid = WebhookVerifier.verifySignature(payload, invalidSignature, secret);
 
       expect(isValid).toBe(false);
     });
 
-    it('should reject old timestamps (replay protection)', () => {
-      const payload = 'test payload';
-      const secret = 'test_secret';
+    it("should reject old timestamps (replay protection)", () => {
+      const payload = "test payload";
+      const secret = "test_secret";
       const oldTimestamp = Math.floor(Date.now() / 1000) - 400; // 400 seconds ago
 
-      const isValid = WebhookVerifier.verifySignature(
-        payload,
-        'signature',
-        secret,
-        oldTimestamp
-      );
+      const isValid = WebhookVerifier.verifySignature(payload, "signature", secret, oldTimestamp);
 
       expect(isValid).toBe(false);
     });

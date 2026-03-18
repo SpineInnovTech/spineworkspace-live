@@ -1,4 +1,3 @@
-import { z } from "zod";
 import axios, { AxiosInstance } from "axios";
 import { BaseConnector, ConnectorConfig, ConnectorError } from "@integratewise/connector-contracts";
 
@@ -143,7 +142,7 @@ export class LinearConnector extends BaseConnector {
       timeout: 30000,
       headers: {
         "Content-Type": "application/json",
-        "Authorization": config.apiKey,
+        Authorization: config.apiKey,
       },
     });
 
@@ -158,7 +157,10 @@ export class LinearConnector extends BaseConnector {
           throw new ConnectorError("Linear API rate limit exceeded", error);
         }
         if (error.response?.data?.errors) {
-          throw new ConnectorError(`Linear API error: ${error.response.data.errors[0].message}`, error);
+          throw new ConnectorError(
+            `Linear API error: ${error.response.data.errors[0].message}`,
+            error
+          );
         }
         throw new ConnectorError("Linear API error", error);
       }
@@ -309,12 +311,12 @@ export class LinearConnector extends BaseConnector {
       `;
 
       const data = await this.executeQuery<{
-        issues: { nodes: LinearIssue[]; pageInfo: { hasNextPage: boolean; endCursor?: string } }
+        issues: { nodes: LinearIssue[]; pageInfo: { hasNextPage: boolean; endCursor?: string } };
       }>(query, { first: params?.first || 50, after: params?.after });
 
       return {
         issues: data.issues.nodes,
-        pageInfo: data.issues.pageInfo
+        pageInfo: data.issues.pageInfo,
       };
     } catch (error) {
       throw new ConnectorError("Failed to fetch Linear issues", error);
@@ -459,7 +461,7 @@ export class LinearConnector extends BaseConnector {
       if (issueData.dueDate) input.dueDate = issueData.dueDate;
 
       const data = await this.executeQuery<{
-        issueCreate: { success: boolean; issue: LinearIssue }
+        issueCreate: { success: boolean; issue: LinearIssue };
       }>(mutation, { input });
 
       if (!data.issueCreate.success) {
@@ -472,17 +474,20 @@ export class LinearConnector extends BaseConnector {
     }
   }
 
-  async updateIssue(issueId: string, updateData: {
-    title?: string;
-    description?: string;
-    priority?: number;
-    estimate?: number;
-    assigneeId?: string;
-    projectId?: string;
-    stateId?: string;
-    labelIds?: string[];
-    dueDate?: string;
-  }): Promise<LinearIssue> {
+  async updateIssue(
+    issueId: string,
+    updateData: {
+      title?: string;
+      description?: string;
+      priority?: number;
+      estimate?: number;
+      assigneeId?: string;
+      projectId?: string;
+      stateId?: string;
+      labelIds?: string[];
+      dueDate?: string;
+    }
+  ): Promise<LinearIssue> {
     try {
       const mutation = `
         mutation UpdateIssue($id: String!, $input: IssueUpdateInput!) {
@@ -533,7 +538,7 @@ export class LinearConnector extends BaseConnector {
       if (updateData.dueDate !== undefined) input.dueDate = updateData.dueDate;
 
       const data = await this.executeQuery<{
-        issueUpdate: { success: boolean; issue: LinearIssue }
+        issueUpdate: { success: boolean; issue: LinearIssue };
       }>(mutation, { id: issueId, input });
 
       if (!data.issueUpdate.success) {
@@ -649,7 +654,10 @@ export class LinearConnector extends BaseConnector {
         }
       `;
 
-      const data = await this.executeQuery<{ workflowStates: { nodes: LinearWorkflowState[] } }>(query, { teamId });
+      const data = await this.executeQuery<{ workflowStates: { nodes: LinearWorkflowState[] } }>(
+        query,
+        { teamId }
+      );
       return data.workflowStates.nodes;
     } catch (error) {
       throw new ConnectorError("Failed to fetch Linear workflow states", error);
@@ -697,7 +705,7 @@ export class LinearConnector extends BaseConnector {
           if (issue.startedAt && issue.completedAt) {
             const started = new Date(issue.startedAt).getTime();
             const completed = new Date(issue.completedAt).getTime();
-            totalCycleTime += (completed - started);
+            totalCycleTime += completed - started;
             completedCount++;
           }
 
@@ -705,7 +713,7 @@ export class LinearConnector extends BaseConnector {
           if (issue.createdAt && issue.completedAt) {
             const created = new Date(issue.createdAt).getTime();
             const completed = new Date(issue.completedAt).getTime();
-            totalLeadTime += (completed - created);
+            totalLeadTime += completed - created;
             startedCount++;
           }
 

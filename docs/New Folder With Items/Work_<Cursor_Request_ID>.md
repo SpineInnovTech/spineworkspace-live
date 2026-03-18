@@ -68,4 +68,4 @@
 
 ---
 
-*Summaries and findings derived from [AGENT_WORK_CONSOLIDATED_TABLE.md](AGENT_WORK_CONSOLIDATED_TABLE.md) and linked source docs.*
+_Summaries and findings derived from [AGENT_WORK_CONSOLIDATED_TABLE.md](AGENT_WORK_CONSOLIDATED_TABLE.md) and linked source docs._

@@ -1,5 +1,10 @@
 import axios, { AxiosInstance } from "axios";
-import { BaseConnector, ConnectorConfig, ConnectorError, ConnectorMetadata } from "@integratewise/connector-contracts";
+import {
+  BaseConnector,
+  ConnectorConfig,
+  ConnectorError,
+  ConnectorMetadata,
+} from "@integratewise/connector-contracts";
 
 // ============================================================================
 // Discord Connector — Discord API v10 (Bot Token)
@@ -147,7 +152,7 @@ export class DiscordConnector extends BaseConnector {
       baseURL: "https://discord.com/api/v10",
       timeout: 30000,
       headers: {
-        "Authorization": `Bot ${config.botToken}`,
+        Authorization: `Bot ${config.botToken}`,
         "Content-Type": "application/json",
       },
     });
@@ -163,9 +168,15 @@ export class DiscordConnector extends BaseConnector {
         }
         if (error.response?.status === 429) {
           const retryAfter = error.response.data?.retry_after;
-          throw new ConnectorError(`Discord rate limit exceeded. Retry after ${retryAfter}s`, error);
+          throw new ConnectorError(
+            `Discord rate limit exceeded. Retry after ${retryAfter}s`,
+            error
+          );
         }
-        throw new ConnectorError(`Discord API error: ${error.response?.data?.message || error.message}`, error);
+        throw new ConnectorError(
+          `Discord API error: ${error.response?.data?.message || error.message}`,
+          error
+        );
       }
     );
   }
@@ -203,7 +214,9 @@ export class DiscordConnector extends BaseConnector {
 
   async getGuild(guildId: string): Promise<DiscordGuild> {
     try {
-      const response = await this.client.get(`/guilds/${guildId}`, { params: { with_counts: true } });
+      const response = await this.client.get(`/guilds/${guildId}`, {
+        params: { with_counts: true },
+      });
       return response.data;
     } catch (error) {
       throw new ConnectorError(`Failed to fetch Discord guild ${guildId}`, error);
@@ -231,14 +244,17 @@ export class DiscordConnector extends BaseConnector {
     }
   }
 
-  async createChannel(guildId: string, data: {
-    name: string;
-    type?: number;
-    topic?: string;
-    parent_id?: string;
-    position?: number;
-    nsfw?: boolean;
-  }): Promise<DiscordChannel> {
+  async createChannel(
+    guildId: string,
+    data: {
+      name: string;
+      type?: number;
+      topic?: string;
+      parent_id?: string;
+      position?: number;
+      nsfw?: boolean;
+    }
+  ): Promise<DiscordChannel> {
     try {
       const response = await this.client.post(`/guilds/${guildId}/channels`, data);
       return response.data;
@@ -247,7 +263,12 @@ export class DiscordConnector extends BaseConnector {
     }
   }
 
-  async updateChannel(channelId: string, data: Partial<Pick<DiscordChannel, "name" | "topic" | "position" | "nsfw" | "rate_limit_per_user">>): Promise<DiscordChannel> {
+  async updateChannel(
+    channelId: string,
+    data: Partial<
+      Pick<DiscordChannel, "name" | "topic" | "position" | "nsfw" | "rate_limit_per_user">
+    >
+  ): Promise<DiscordChannel> {
     try {
       const response = await this.client.patch(`/channels/${channelId}`, data);
       return response.data;
@@ -267,7 +288,10 @@ export class DiscordConnector extends BaseConnector {
   // ---------------------------------------------------------------------------
   // Messages
   // ---------------------------------------------------------------------------
-  async getMessages(channelId: string, params?: { limit?: number; before?: string; after?: string; around?: string }): Promise<DiscordMessage[]> {
+  async getMessages(
+    channelId: string,
+    params?: { limit?: number; before?: string; after?: string; around?: string }
+  ): Promise<DiscordMessage[]> {
     try {
       const response = await this.client.get(`/channels/${channelId}/messages`, {
         params: { limit: 50, ...params },
@@ -287,12 +311,16 @@ export class DiscordConnector extends BaseConnector {
     }
   }
 
-  async sendMessage(channelId: string, content: string, options?: {
-    tts?: boolean;
-    embeds?: DiscordEmbed[];
-    allowed_mentions?: { parse?: string[]; users?: string[]; roles?: string[] };
-    message_reference?: { message_id: string; channel_id?: string; guild_id?: string };
-  }): Promise<DiscordMessage> {
+  async sendMessage(
+    channelId: string,
+    content: string,
+    options?: {
+      tts?: boolean;
+      embeds?: DiscordEmbed[];
+      allowed_mentions?: { parse?: string[]; users?: string[]; roles?: string[] };
+      message_reference?: { message_id: string; channel_id?: string; guild_id?: string };
+    }
+  ): Promise<DiscordMessage> {
     try {
       const response = await this.client.post(`/channels/${channelId}/messages`, {
         content,
@@ -304,7 +332,12 @@ export class DiscordConnector extends BaseConnector {
     }
   }
 
-  async editMessage(channelId: string, messageId: string, content: string, embeds?: DiscordEmbed[]): Promise<DiscordMessage> {
+  async editMessage(
+    channelId: string,
+    messageId: string,
+    content: string,
+    embeds?: DiscordEmbed[]
+  ): Promise<DiscordMessage> {
     try {
       const response = await this.client.patch(`/channels/${channelId}/messages/${messageId}`, {
         content,
@@ -356,7 +389,9 @@ export class DiscordConnector extends BaseConnector {
   // ---------------------------------------------------------------------------
   async addReaction(channelId: string, messageId: string, emoji: string): Promise<void> {
     try {
-      await this.client.put(`/channels/${channelId}/messages/${messageId}/reactions/${encodeURIComponent(emoji)}/@me`);
+      await this.client.put(
+        `/channels/${channelId}/messages/${messageId}/reactions/${encodeURIComponent(emoji)}/@me`
+      );
     } catch (error) {
       throw new ConnectorError(`Failed to add reaction to message ${messageId}`, error);
     }
@@ -364,7 +399,9 @@ export class DiscordConnector extends BaseConnector {
 
   async removeReaction(channelId: string, messageId: string, emoji: string): Promise<void> {
     try {
-      await this.client.delete(`/channels/${channelId}/messages/${messageId}/reactions/${encodeURIComponent(emoji)}/@me`);
+      await this.client.delete(
+        `/channels/${channelId}/messages/${messageId}/reactions/${encodeURIComponent(emoji)}/@me`
+      );
     } catch (error) {
       throw new ConnectorError(`Failed to remove reaction from message ${messageId}`, error);
     }
@@ -373,7 +410,10 @@ export class DiscordConnector extends BaseConnector {
   // ---------------------------------------------------------------------------
   // Members
   // ---------------------------------------------------------------------------
-  async getGuildMembers(guildId: string, params?: { limit?: number; after?: string }): Promise<DiscordMember[]> {
+  async getGuildMembers(
+    guildId: string,
+    params?: { limit?: number; after?: string }
+  ): Promise<DiscordMember[]> {
     try {
       const response = await this.client.get(`/guilds/${guildId}/members`, {
         params: { limit: 100, ...params },
@@ -421,7 +461,16 @@ export class DiscordConnector extends BaseConnector {
     }
   }
 
-  async createGuildRole(guildId: string, data: { name: string; color?: number; hoist?: boolean; permissions?: string; mentionable?: boolean }): Promise<DiscordRole> {
+  async createGuildRole(
+    guildId: string,
+    data: {
+      name: string;
+      color?: number;
+      hoist?: boolean;
+      permissions?: string;
+      mentionable?: boolean;
+    }
+  ): Promise<DiscordRole> {
     try {
       const response = await this.client.post(`/guilds/${guildId}/roles`, data);
       return response.data;
@@ -433,7 +482,10 @@ export class DiscordConnector extends BaseConnector {
   // ---------------------------------------------------------------------------
   // Threads
   // ---------------------------------------------------------------------------
-  async createThread(channelId: string, data: { name: string; type?: number; auto_archive_duration?: number; message_id?: string }): Promise<DiscordChannel> {
+  async createThread(
+    channelId: string,
+    data: { name: string; type?: number; auto_archive_duration?: number; message_id?: string }
+  ): Promise<DiscordChannel> {
     try {
       const path = data.message_id
         ? `/channels/${channelId}/messages/${data.message_id}/threads`
@@ -479,12 +531,16 @@ export class DiscordConnector extends BaseConnector {
     }
   }
 
-  async executeWebhook(webhookId: string, webhookToken: string, data: {
-    content?: string;
-    username?: string;
-    avatar_url?: string;
-    embeds?: DiscordEmbed[];
-  }): Promise<void> {
+  async executeWebhook(
+    webhookId: string,
+    webhookToken: string,
+    data: {
+      content?: string;
+      username?: string;
+      avatar_url?: string;
+      embeds?: DiscordEmbed[];
+    }
+  ): Promise<void> {
     try {
       await this.client.post(`/webhooks/${webhookId}/${webhookToken}`, data);
     } catch (error) {

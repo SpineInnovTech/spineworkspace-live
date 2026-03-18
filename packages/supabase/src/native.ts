@@ -1,39 +1,39 @@
 /**
  * Native Client (React Native / Electron)
- * 
+ *
  * For mobile apps (Expo/React Native) and desktop apps (Electron).
  * Uses secure storage for token persistence.
  */
-import { createClient as createSupabaseClient } from '@supabase/supabase-js'
-import type { Database } from './types'
+import { createClient as createSupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "./types";
 
-export type { Database }
-export type SupabaseClient = ReturnType<typeof createSupabaseClient<Database>>
+export type { Database };
+export type SupabaseClient = ReturnType<typeof createSupabaseClient<Database>>;
 
 /**
  * Storage interface for native platforms
  */
 export interface SecureStorage {
-  getItem: (key: string) => Promise<string | null>
-  setItem: (key: string, value: string) => Promise<void>
-  removeItem: (key: string) => Promise<void>
+  getItem: (key: string) => Promise<string | null>;
+  setItem: (key: string, value: string) => Promise<void>;
+  removeItem: (key: string) => Promise<void>;
 }
 
 export interface NativeClientConfig {
-  supabaseUrl: string
-  supabaseAnonKey: string
-  storage: SecureStorage
+  supabaseUrl: string;
+  supabaseAnonKey: string;
+  storage: SecureStorage;
 }
 
-let nativeClient: SupabaseClient | null = null
+let nativeClient: SupabaseClient | null = null;
 
 /**
  * Create Supabase client for native platforms
- * 
+ *
  * @example React Native with expo-secure-store:
  * ```ts
  * import * as SecureStore from 'expo-secure-store'
- * 
+ *
  * const client = createNativeClient({
  *   supabaseUrl: 'https://xxx.supabase.co',
  *   supabaseAnonKey: 'xxx',
@@ -44,12 +44,12 @@ let nativeClient: SupabaseClient | null = null
  *   },
  * })
  * ```
- * 
+ *
  * @example Electron with electron-store:
  * ```ts
  * import Store from 'electron-store'
  * const store = new Store()
- * 
+ *
  * const client = createNativeClient({
  *   supabaseUrl: 'https://xxx.supabase.co',
  *   supabaseAnonKey: 'xxx',
@@ -62,34 +62,34 @@ let nativeClient: SupabaseClient | null = null
  * ```
  */
 export function createNativeClient(config: NativeClientConfig): SupabaseClient {
-  if (nativeClient) return nativeClient
-  
-  const { supabaseUrl, supabaseAnonKey, storage } = config
-  
+  if (nativeClient) return nativeClient;
+
+  const { supabaseUrl, supabaseAnonKey, storage } = config;
+
   if (!supabaseUrl || !supabaseAnonKey) {
-    throw new Error('Missing Supabase configuration')
+    throw new Error("Missing Supabase configuration");
   }
-  
+
   nativeClient = createSupabaseClient<Database>(supabaseUrl, supabaseAnonKey, {
     auth: {
       storage: {
         getItem: async (key: string) => {
-          return storage.getItem(key)
+          return storage.getItem(key);
         },
         setItem: async (key: string, value: string) => {
-          await storage.setItem(key, value)
+          await storage.setItem(key, value);
         },
         removeItem: async (key: string) => {
-          await storage.removeItem(key)
+          await storage.removeItem(key);
         },
       },
       autoRefreshToken: true,
       persistSession: true,
       detectSessionInUrl: false, // Disable URL detection on native
     },
-  })
-  
-  return nativeClient
+  });
+
+  return nativeClient;
 }
 
 /**
@@ -97,17 +97,17 @@ export function createNativeClient(config: NativeClientConfig): SupabaseClient {
  */
 export function getNativeClient(): SupabaseClient {
   if (!nativeClient) {
-    throw new Error('Native client not initialized. Call createNativeClient first.')
+    throw new Error("Native client not initialized. Call createNativeClient first.");
   }
-  return nativeClient
+  return nativeClient;
 }
 
 /**
  * Reset client (useful for logout or testing)
  */
 export function resetNativeClient(): void {
-  nativeClient = null
+  nativeClient = null;
 }
 
 // Re-export types
-export type { SecureStorage as NativeStorage }
+export type { SecureStorage as NativeStorage };

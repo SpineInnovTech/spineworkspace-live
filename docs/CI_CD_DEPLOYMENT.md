@@ -8,9 +8,9 @@
 
 ## 1. Where to set secrets (production)
 
-| Where | What |
-|-------|------|
-| **Cloudflare Pages** | Build env: `VITE_API_BASE_URL`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`. Never service key. |
+| Where                  | What                                                                                                           |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------- |
+| **Cloudflare Pages**   | Build env: `VITE_API_BASE_URL`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`. Never service key.              |
 | **Cloudflare Workers** | Per-Worker secrets: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `OPENROUTER_API_KEY` (Think, Knowledge), etc. |
 
 GitHub repo secrets are **not** used for deploy. See [SECRETS_CHECKLIST.md](SECRETS_CHECKLIST.md).
@@ -21,10 +21,10 @@ GitHub repo secrets are **not** used for deploy. See [SECRETS_CHECKLIST.md](SECR
 
 **Workflow:** `.github/workflows/ci.yml`
 
-| Trigger | Branches |
-|--------|----------|
+| Trigger        | Branches          |
+| -------------- | ----------------- |
 | `pull_request` | `main`, `staging` |
-| `push` | `main`, `staging` |
+| `push`         | `main`, `staging` |
 
 **Jobs:** Single job **Build & Validate** (typecheck → lint → test → build → E2E with Playwright). No deployment.
 
@@ -40,10 +40,10 @@ If you enable GitHub Actions, the workflows below can run CI or manual deploys. 
 
 **Workflow:** `.github/workflows/deploy-frontend.yml`
 
-| Trigger | Branches | Paths |
-|--------|----------|--------|
-| `push` | `main`, `staging` | `apps/web/**`, `packages/**`, `pnpm-lock.yaml`, `.github/workflows/deploy-frontend.yml` |
-| `workflow_dispatch` | — | — (manual: production / staging) |
+| Trigger             | Branches          | Paths                                                                                   |
+| ------------------- | ----------------- | --------------------------------------------------------------------------------------- |
+| `push`              | `main`, `staging` | `apps/web/**`, `packages/**`, `pnpm-lock.yaml`, `.github/workflows/deploy-frontend.yml` |
+| `workflow_dispatch` | —                 | — (manual: production / staging)                                                        |
 
 **Action:** Builds `@integratewise/web`, deploys to Cloudflare Pages project **integratewise**. Production branch `main` → https://app.integratewise.ai; staging → Pages staging URL.
 
@@ -55,10 +55,10 @@ If you enable GitHub Actions, the workflows below can run CI or manual deploys. 
 
 **Workflow:** `.github/workflows/deploy-workers.yml`
 
-| Trigger | Branches | Paths |
-|--------|----------|--------|
-| `push` | `main` only | `services/**`, `packages/**`, `pnpm-lock.yaml`, `.github/workflows/deploy-workers.yml` |
-| `workflow_dispatch` | — | — (manual: service = all \| pipeline \| connector \| mcp-connector \| intelligence \| knowledge \| workflow \| l2 \| gateway; environment = staging \| production) |
+| Trigger             | Branches    | Paths                                                                                                                                                              |
+| ------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `push`              | `main` only | `services/**`, `packages/**`, `pnpm-lock.yaml`, `.github/workflows/deploy-workers.yml`                                                                             |
+| `workflow_dispatch` | —           | — (manual: service = all \| pipeline \| connector \| mcp-connector \| intelligence \| knowledge \| workflow \| l2 \| gateway; environment = staging \| production) |
 
 **Action:** Runs `./scripts/deploy-all-workers.sh <env> <service>`. Post-deploy **Health Check** hits gateway, L2, think, govern.
 
@@ -70,10 +70,10 @@ If you enable GitHub Actions, the workflows below can run CI or manual deploys. 
 
 **Workflow:** `.github/workflows/deploy-landing.yml`
 
-| Trigger | Branches | Paths |
-|--------|----------|--------|
-| `push` | `main`, `staging` | `apps/landing/**`, `pnpm-lock.yaml`, `.github/workflows/deploy-landing.yml` |
-| `workflow_dispatch` | — | — (manual: production / staging) |
+| Trigger             | Branches          | Paths                                                                       |
+| ------------------- | ----------------- | --------------------------------------------------------------------------- |
+| `push`              | `main`, `staging` | `apps/landing/**`, `pnpm-lock.yaml`, `.github/workflows/deploy-landing.yml` |
+| `workflow_dispatch` | —                 | — (manual: production / staging)                                            |
 
 **Action:** Builds `apps/landing`, deploys to Cloudflare Pages project **integratewise-landing** (https://integratewise.ai).
 
@@ -85,10 +85,10 @@ If you enable GitHub Actions, the workflows below can run CI or manual deploys. 
 
 **Workflow:** `.github/workflows/deploy-cloudflare.yml`
 
-| Trigger | Branches | Paths |
-|--------|----------|--------|
-| `push` | `main`, `staging` | `apps/web/**`, `services/**`, `packages/**`, `pnpm-lock.yaml`, `.github/workflows/deploy-cloudflare.yml` |
-| `workflow_dispatch` | — | — (manual: target = frontend \| workers \| all; deploy_method; environment; skip_tests; dry_run) |
+| Trigger             | Branches          | Paths                                                                                                    |
+| ------------------- | ----------------- | -------------------------------------------------------------------------------------------------------- |
+| `push`              | `main`, `staging` | `apps/web/**`, `services/**`, `packages/**`, `pnpm-lock.yaml`, `.github/workflows/deploy-cloudflare.yml` |
+| `workflow_dispatch` | —                 | — (manual: target = frontend \| workers \| all; deploy_method; environment; skip_tests; dry_run)         |
 
 **On push:** Runs **Validate** (typecheck + build) then **Deploy Frontend** only. **Deploy Workers** runs only when triggered manually with `target = workers` or `target = all`.
 
@@ -98,12 +98,12 @@ If you enable GitHub Actions, the workflows below can run CI or manual deploys. 
 
 ## 4. Summary (when GitHub Actions are enabled)
 
-| Change in repo | CI | Deploy frontend (app) | Deploy workers | Deploy landing | Deploy-cloudflare (validate + frontend) |
-|----------------|----|------------------------|----------------|----------------|------------------------------------------|
-| `apps/web/**` or `packages/**` | ✅ | ✅ | — | — | ✅ (validate + frontend) |
-| `services/**` or `packages/**` | ✅ | ✅ (packages) | ✅ (main only) | — | ✅ (validate + frontend) |
-| `apps/landing/**` | ✅ | — | — | ✅ | — |
-| Other (e.g. docs only) | ✅ | — | — | — | — |
+| Change in repo                 | CI  | Deploy frontend (app) | Deploy workers | Deploy landing | Deploy-cloudflare (validate + frontend) |
+| ------------------------------ | --- | --------------------- | -------------- | -------------- | --------------------------------------- |
+| `apps/web/**` or `packages/**` | ✅  | ✅                    | —              | —              | ✅ (validate + frontend)                |
+| `services/**` or `packages/**` | ✅  | ✅ (packages)         | ✅ (main only) | —              | ✅ (validate + frontend)                |
+| `apps/landing/**`              | ✅  | —                     | —              | ✅             | —                                       |
+| Other (e.g. docs only)         | ✅  | —                     | —              | —              | —                                       |
 
 So: **CI runs on every push/PR to main/staging.** Frontend and Workers each auto-deploy when their paths change; Landing deploys when `apps/landing/**` changes. The **deploy-cloudflare** workflow adds a validation job and, on push, deploys the frontend again (so frontend may deploy via both deploy-frontend and deploy-cloudflare when web/packages change).
 
@@ -113,12 +113,12 @@ So: **CI runs on every push/PR to main/staging.** Frontend and Workers each auto
 
 If you enable the deploy workflows, configure **Settings → Secrets and variables → Actions**:
 
-| Secret | Used by |
-|-------|--------|
-| `CLOUDFLARE_API_TOKEN` | Deploy workflows |
-| `CLOUDFLARE_ACCOUNT_ID` | Deploy workflows |
-| `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_API_BASE_URL` | deploy-frontend, deploy-cloudflare |
-| `VITE_STREAM_URL`, `VITE_POSTHOG_KEY`, `VITE_SENTRY_DSN`, `VITE_LANDING_URL` | Optional |
-| `VITE_APP_ENTRY_URL`, `VITE_CONTACT_API_URL` | deploy-landing |
+| Secret                                                                       | Used by                            |
+| ---------------------------------------------------------------------------- | ---------------------------------- |
+| `CLOUDFLARE_API_TOKEN`                                                       | Deploy workflows                   |
+| `CLOUDFLARE_ACCOUNT_ID`                                                      | Deploy workflows                   |
+| `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_API_BASE_URL`           | deploy-frontend, deploy-cloudflare |
+| `VITE_STREAM_URL`, `VITE_POSTHOG_KEY`, `VITE_SENTRY_DSN`, `VITE_LANDING_URL` | Optional                           |
+| `VITE_APP_ENTRY_URL`, `VITE_CONTACT_API_URL`                                 | deploy-landing                     |
 
 **Primary path:** Use **Cloudflare’s Git integration** (Pages + Workers Builds). Set all secrets in **Cloudflare Dashboard**. See [SECRETS_CHECKLIST.md](SECRETS_CHECKLIST.md) and [GETTING_STARTED.md](GETTING_STARTED.md) (§ Deploy).

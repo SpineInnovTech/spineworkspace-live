@@ -7,14 +7,7 @@
  * - Auth state change listener
  * - Login / Signup / Logout / Google OAuth methods
  */
-import {
-  createContext,
-  useContext,
-  useState,
-  useEffect,
-  useCallback,
-  type ReactNode,
-} from "react";
+import { createContext, useContext, useState, useEffect, useCallback, type ReactNode } from "react";
 import { supabase } from "../../utils/supabase/client";
 import { projectId, publicAnonKey } from "../../utils/supabase/info";
 import type { Session, User } from "@supabase/supabase-js";
@@ -73,7 +66,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // 1. Check for existing session
     const initSession = async () => {
       try {
-        const { data: { session: existingSession }, error: sessionError } = await supabase.auth.getSession();
+        const {
+          data: { session: existingSession },
+          error: sessionError,
+        } = await supabase.auth.getSession();
         if (sessionError) {
           console.error("[AuthProvider] Session restore error:", sessionError.message);
         }
@@ -90,21 +86,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     initSession();
 
     // 2. Listen for auth state changes (handles OAuth callback automatically)
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      (event, newSession) => {
-        console.log("[AuthProvider] Auth state change:", event);
-        if (mounted) {
-          setSession(newSession);
-          setLoading(false);
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event, newSession) => {
+      console.log("[AuthProvider] Auth state change:", event);
+      if (mounted) {
+        setSession(newSession);
+        setLoading(false);
 
-          // Clean up URL after OAuth callback (remove ?code= query params)
-          if (event === "SIGNED_IN" && window.location.search.includes("code=")) {
-            const cleanUrl = window.location.origin + "/app";
-            window.history.replaceState({}, "", cleanUrl);
-          }
+        // Clean up URL after OAuth callback (remove ?code= query params)
+        if (event === "SIGNED_IN" && window.location.search.includes("code=")) {
+          const cleanUrl = window.location.origin + "/app";
+          window.history.replaceState({}, "", cleanUrl);
         }
       }
-    );
+    });
 
     return () => {
       mounted = false;
@@ -138,39 +134,43 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   // ── Email/Password Sign Up (via server) ───────────────────────────────
-  const signUp = useCallback(async (name: string, email: string, password: string): Promise<boolean> => {
-    setError("");
-    try {
-      const signupFunction = import.meta.env.VITE_SUPABASE_SIGNUP_FUNCTION ?? "make-server-e3b03387/signup";
-      const serverUrl = `https://${projectId}.supabase.co/functions/v1/${signupFunction}`;
-      const res = await fetch(serverUrl, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${publicAnonKey}`,
-        },
-        body: JSON.stringify({ name, email, password }),
-      });
+  const signUp = useCallback(
+    async (name: string, email: string, password: string): Promise<boolean> => {
+      setError("");
+      try {
+        const signupFunction =
+          import.meta.env.VITE_SUPABASE_SIGNUP_FUNCTION ?? "make-server-e3b03387/signup";
+        const serverUrl = `https://${projectId}.supabase.co/functions/v1/${signupFunction}`;
+        const res = await fetch(serverUrl, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${publicAnonKey}`,
+          },
+          body: JSON.stringify({ name, email, password }),
+        });
 
-      const result = await res.json();
+        const result = await res.json();
 
-      if (!res.ok) {
-        const errMsg = result.error || `Sign up failed (${res.status})`;
-        console.error("[AuthProvider] Sign up server error:", errMsg);
-        setError(errMsg);
+        if (!res.ok) {
+          const errMsg = result.error || `Sign up failed (${res.status})`;
+          console.error("[AuthProvider] Sign up server error:", errMsg);
+          setError(errMsg);
+          return false;
+        }
+
+        // After signup, auto sign in
+        const signedIn = await signIn(email, password);
+        return signedIn;
+      } catch (err: any) {
+        const msg = err?.message || "Network error during sign up";
+        console.error("[AuthProvider] Sign up exception:", msg);
+        setError(msg);
         return false;
       }
-
-      // After signup, auto sign in
-      const signedIn = await signIn(email, password);
-      return signedIn;
-    } catch (err: any) {
-      const msg = err?.message || "Network error during sign up";
-      console.error("[AuthProvider] Sign up exception:", msg);
-      setError(msg);
-      return false;
-    }
-  }, [signIn]);
+    },
+    [signIn]
+  );
 
   // ── Google OAuth Sign In ──────────────────────────────────────────────
   const signInWithGoogle = useCallback(async () => {
@@ -251,7 +251,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
       return true;
     } catch (err: any) {
-      setError(err.message || 'Failed to send reset email');
+      setError(err.message || "Failed to send reset email");
       return false;
     }
   }, []);

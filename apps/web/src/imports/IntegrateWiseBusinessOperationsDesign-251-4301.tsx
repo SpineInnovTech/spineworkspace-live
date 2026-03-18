@@ -2,7 +2,10 @@ import svgPaths from "./svg-z62pw76uqc";
 
 function Text() {
   return (
-    <div className="absolute bg-[rgba(63,81,133,0.1)] h-[21px] left-[270.23px] rounded-[16777200px] top-px w-[131.539px]" data-name="Text">
+    <div
+      className="absolute bg-[rgba(63,81,133,0.1)] h-[21px] left-[270.23px] rounded-[16777200px] top-px w-[131.539px]"
+      data-name="Text"
+    >
       <p className="-translate-x-1/2 absolute font-['Inter:Bold',sans-serif] font-bold leading-[14px] left-[66px] not-italic text-[#3f5185] text-[10.5px] text-center top-[3.5px] tracking-[0.6173px] uppercase">{`Pricing & Plans`}</p>
     </div>
   );
@@ -11,7 +14,14 @@ function Text() {
 function Text1() {
   return (
     <div className="absolute h-[102px] left-[282.46px] top-[1.5px] w-[354.766px]" data-name="Text">
-      <p className="-translate-x-1/2 absolute bg-clip-text font-['Inter:Extra_Bold',sans-serif] font-extrabold leading-[52.5px] left-[177.5px] not-italic text-[42px] text-[rgba(0,0,0,0)] text-center top-[-1px] tracking-[0.3691px] w-[355px] whitespace-pre-wrap" style={{ backgroundImage: "linear-gradient(90deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0) 100%), linear-gradient(rgb(63, 81, 133) 0%, rgb(245, 68, 118) 100%)", WebkitTextFillColor: "transparent" }}>
+      <p
+        className="-translate-x-1/2 absolute bg-clip-text font-['Inter:Extra_Bold',sans-serif] font-extrabold leading-[52.5px] left-[177.5px] not-italic text-[42px] text-[rgba(0,0,0,0)] text-center top-[-1px] tracking-[0.3691px] w-[355px] whitespace-pre-wrap"
+        style={{
+          backgroundImage:
+            "linear-gradient(90deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0) 100%), linear-gradient(rgb(63, 81, 133) 0%, rgb(245, 68, 118) 100%)",
+          WebkitTextFillColor: "transparent",
+        }}
+      >
         Your Team
       </p>
     </div>
@@ -30,31 +40,49 @@ function Heading() {
 function Paragraph() {
   return (
     <div className="absolute h-[51.188px] left-0 top-[162px] w-[672px]" data-name="Paragraph">
-      <p className="-translate-x-1/2 absolute font-['Inter:Regular',sans-serif] font-normal leading-[25.594px] left-[336.37px] not-italic text-[#62748e] text-[15.75px] text-center top-[-0.5px] tracking-[-0.2922px] w-[658px] whitespace-pre-wrap">Start free with 3 connectors. Upgrade as the workspace grows with you. Every plan includes the living truth layer and intelligent insights.</p>
+      <p className="-translate-x-1/2 absolute font-['Inter:Regular',sans-serif] font-normal leading-[25.594px] left-[336.37px] not-italic text-[#62748e] text-[15.75px] text-center top-[-0.5px] tracking-[-0.2922px] w-[658px] whitespace-pre-wrap">
+        Start free with 3 connectors. Upgrade as the workspace grows with you. Every plan includes
+        the living truth layer and intelligent insights.
+      </p>
     </div>
   );
 }
 
 function Button() {
   return (
-    <div className="absolute bg-white h-[35px] left-[5.25px] rounded-[16777200px] shadow-[0px_1px_3px_0px_rgba(0,0,0,0.1),0px_1px_2px_0px_rgba(0,0,0,0.1)] top-[5.39px] w-[84.992px]" data-name="Button">
-      <p className="-translate-x-1/2 absolute font-['Inter:Bold',sans-serif] font-bold leading-[17.5px] left-[42.5px] not-italic text-[#1e2a4a] text-[12.25px] text-center top-[9.25px] tracking-[-0.0179px]">Monthly</p>
+    <div
+      className="absolute bg-white h-[35px] left-[5.25px] rounded-[16777200px] shadow-[0px_1px_3px_0px_rgba(0,0,0,0.1),0px_1px_2px_0px_rgba(0,0,0,0.1)] top-[5.39px] w-[84.992px]"
+      data-name="Button"
+    >
+      <p className="-translate-x-1/2 absolute font-['Inter:Bold',sans-serif] font-bold leading-[17.5px] left-[42.5px] not-italic text-[#1e2a4a] text-[12.25px] text-center top-[9.25px] tracking-[-0.0179px]">
+        Monthly
+      </p>
     </div>
   );
 }
 
 function Text2() {
   return (
-    <div className="absolute bg-[#ecfdf5] h-[17.781px] left-[67.27px] rounded-[16777200px] top-[8.75px] w-[70.367px]" data-name="Text">
-      <p className="-translate-x-1/2 absolute font-['Inter:Black',sans-serif] font-black leading-[14.286px] left-[35.5px] not-italic text-[#096] text-[10px] text-center top-[1.75px] tracking-[0.1172px]">SAVE 20%</p>
+    <div
+      className="absolute bg-[#ecfdf5] h-[17.781px] left-[67.27px] rounded-[16777200px] top-[8.75px] w-[70.367px]"
+      data-name="Text"
+    >
+      <p className="-translate-x-1/2 absolute font-['Inter:Black',sans-serif] font-black leading-[14.286px] left-[35.5px] not-italic text-[#096] text-[10px] text-center top-[1.75px] tracking-[0.1172px]">
+        SAVE 20%
+      </p>
     </div>
   );
 }
 
 function Button1() {
   return (
-    <div className="absolute h-[35.281px] left-[100.74px] rounded-[16777200px] top-[5.25px] w-[155.133px]" data-name="Button">
-      <p className="-translate-x-1/2 absolute font-['Inter:Bold',sans-serif] font-bold leading-[17.5px] left-[39px] not-italic text-[#62748e] text-[12.25px] text-center top-[9.39px] tracking-[-0.0179px]">Annual</p>
+    <div
+      className="absolute h-[35.281px] left-[100.74px] rounded-[16777200px] top-[5.25px] w-[155.133px]"
+      data-name="Button"
+    >
+      <p className="-translate-x-1/2 absolute font-['Inter:Bold',sans-serif] font-bold leading-[17.5px] left-[39px] not-italic text-[#62748e] text-[12.25px] text-center top-[9.39px] tracking-[-0.0179px]">
+        Annual
+      </p>
       <Text2 />
     </div>
   );
@@ -62,7 +90,10 @@ function Button1() {
 
 function Container1() {
   return (
-    <div className="absolute bg-[#f1f5f9] h-[45.781px] left-[205.44px] rounded-[16777200px] top-[241.19px] w-[261.125px]" data-name="Container">
+    <div
+      className="absolute bg-[#f1f5f9] h-[45.781px] left-[205.44px] rounded-[16777200px] top-[241.19px] w-[261.125px]"
+      data-name="Container"
+    >
       <Button />
       <Button1 />
     </div>
@@ -71,7 +102,10 @@ function Container1() {
 
 function Container() {
   return (
-    <div className="absolute h-[286.969px] left-[163px] top-[126px] w-[672px]" data-name="Container">
+    <div
+      className="absolute h-[286.969px] left-[163px] top-[126px] w-[672px]"
+      data-name="Container"
+    >
       <Text />
       <Heading />
       <Paragraph />
@@ -84,7 +118,9 @@ function Heading2() {
   return (
     <div className="h-[24.5px] relative shrink-0 w-[54.188px]" data-name="Heading 3">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Bold',sans-serif] font-bold leading-[24.5px] left-0 not-italic text-[#1e2a4a] text-[15.75px] top-0 tracking-[-0.2922px]">Starter</p>
+        <p className="absolute font-['Inter:Bold',sans-serif] font-bold leading-[24.5px] left-0 not-italic text-[#1e2a4a] text-[15.75px] top-0 tracking-[-0.2922px]">
+          Starter
+        </p>
       </div>
     </div>
   );
@@ -92,9 +128,14 @@ function Heading2() {
 
 function Text3() {
   return (
-    <div className="bg-[#f1f5f9] h-[17px] relative rounded-[3.5px] shrink-0 w-[78.555px]" data-name="Text">
+    <div
+      className="bg-[#f1f5f9] h-[17px] relative rounded-[3.5px] shrink-0 w-[78.555px]"
+      data-name="Text"
+    >
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[13.5px] left-[7px] not-italic text-[#cad5e2] text-[9px] top-[2.25px] tracking-[0.45px]">IW-STR-FREE</p>
+        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[13.5px] left-[7px] not-italic text-[#cad5e2] text-[9px] top-[2.25px] tracking-[0.45px]">
+          IW-STR-FREE
+        </p>
       </div>
     </div>
   );
@@ -102,7 +143,10 @@ function Text3() {
 
 function Container6() {
   return (
-    <div className="content-stretch flex h-[24.5px] items-center justify-between relative shrink-0 w-full" data-name="Container">
+    <div
+      className="content-stretch flex h-[24.5px] items-center justify-between relative shrink-0 w-full"
+      data-name="Container"
+    >
       <Heading2 />
       <Text3 />
     </div>
@@ -112,7 +156,9 @@ function Container6() {
 function Paragraph1() {
   return (
     <div className="h-[17.5px] relative shrink-0 w-full" data-name="Paragraph">
-      <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[17.5px] left-0 not-italic text-[#90a1b9] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">Get started for free</p>
+      <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[17.5px] left-0 not-italic text-[#90a1b9] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">
+        Get started for free
+      </p>
     </div>
   );
 }
@@ -121,7 +167,9 @@ function Text4() {
   return (
     <div className="h-[35px] relative shrink-0 w-[65.164px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Black',sans-serif] font-black leading-[35px] left-0 not-italic text-[#0f172b] text-[31.5px] top-0 tracking-[-0.3838px]">Free</p>
+        <p className="absolute font-['Inter:Black',sans-serif] font-black leading-[35px] left-0 not-italic text-[#0f172b] text-[31.5px] top-0 tracking-[-0.3838px]">
+          Free
+        </p>
       </div>
     </div>
   );
@@ -129,7 +177,10 @@ function Text4() {
 
 function Container7() {
   return (
-    <div className="content-stretch flex h-[35px] items-start relative shrink-0 w-full" data-name="Container">
+    <div
+      className="content-stretch flex h-[35px] items-start relative shrink-0 w-full"
+      data-name="Container"
+    >
       <Text4 />
     </div>
   );
@@ -151,7 +202,10 @@ function Paragraph2() {
   return (
     <div className="h-[42.25px] relative shrink-0 w-[425.25px]" data-name="Paragraph">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[21.125px] left-0 not-italic text-[#62748e] text-[13px] top-px tracking-[-0.0762px] w-[419px] whitespace-pre-wrap">Perfect for small teams exploring integration intelligence. Connect up to 3 tools and experience intelligent insights with no commitment.</p>
+        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[21.125px] left-0 not-italic text-[#62748e] text-[13px] top-px tracking-[-0.0762px] w-[419px] whitespace-pre-wrap">
+          Perfect for small teams exploring integration intelligence. Connect up to 3 tools and
+          experience intelligent insights with no commitment.
+        </p>
       </div>
     </div>
   );
@@ -160,9 +214,21 @@ function Paragraph2() {
 function Icon() {
   return (
     <div className="relative shrink-0 size-[12.25px]" data-name="Icon">
-      <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 12.25 12.25">
+      <svg
+        className="block size-full"
+        fill="none"
+        preserveAspectRatio="none"
+        viewBox="0 0 12.25 12.25"
+      >
         <g id="Icon">
-          <path d={svgPaths.p2dbd6600} id="Vector" stroke="var(--stroke-0, #00BC7D)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.02083" />
+          <path
+            d={svgPaths.p2dbd6600}
+            id="Vector"
+            stroke="var(--stroke-0, #00BC7D)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.02083"
+          />
         </g>
       </svg>
     </div>
@@ -173,7 +239,9 @@ function Text5() {
   return (
     <div className="h-[19.5px] relative shrink-0 w-[79.789px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[19.5px] left-0 not-italic text-[#45556c] text-[13px] top-px tracking-[-0.0762px]">3 connectors</p>
+        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[19.5px] left-0 not-italic text-[#45556c] text-[13px] top-px tracking-[-0.0762px]">
+          3 connectors
+        </p>
       </div>
     </div>
   );
@@ -181,7 +249,10 @@ function Text5() {
 
 function ListItem() {
   return (
-    <div className="content-stretch flex gap-[7px] h-[19.5px] items-start relative shrink-0 w-full" data-name="List Item">
+    <div
+      className="content-stretch flex gap-[7px] h-[19.5px] items-start relative shrink-0 w-full"
+      data-name="List Item"
+    >
       <Icon />
       <Text5 />
     </div>
@@ -191,9 +262,21 @@ function ListItem() {
 function Icon1() {
   return (
     <div className="relative shrink-0 size-[12.25px]" data-name="Icon">
-      <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 12.25 12.25">
+      <svg
+        className="block size-full"
+        fill="none"
+        preserveAspectRatio="none"
+        viewBox="0 0 12.25 12.25"
+      >
         <g id="Icon">
-          <path d={svgPaths.p2dbd6600} id="Vector" stroke="var(--stroke-0, #00BC7D)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.02083" />
+          <path
+            d={svgPaths.p2dbd6600}
+            id="Vector"
+            stroke="var(--stroke-0, #00BC7D)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.02083"
+          />
         </g>
       </svg>
     </div>
@@ -204,7 +287,9 @@ function Text6() {
   return (
     <div className="h-[19.5px] relative shrink-0 w-[119.336px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[19.5px] left-0 not-italic text-[#45556c] text-[13px] top-px tracking-[-0.0762px]">1,000 events/month</p>
+        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[19.5px] left-0 not-italic text-[#45556c] text-[13px] top-px tracking-[-0.0762px]">
+          1,000 events/month
+        </p>
       </div>
     </div>
   );
@@ -212,7 +297,10 @@ function Text6() {
 
 function ListItem1() {
   return (
-    <div className="content-stretch flex gap-[7px] h-[19.5px] items-start relative shrink-0 w-full" data-name="List Item">
+    <div
+      className="content-stretch flex gap-[7px] h-[19.5px] items-start relative shrink-0 w-full"
+      data-name="List Item"
+    >
       <Icon1 />
       <Text6 />
     </div>
@@ -222,9 +310,21 @@ function ListItem1() {
 function Icon2() {
   return (
     <div className="relative shrink-0 size-[12.25px]" data-name="Icon">
-      <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 12.25 12.25">
+      <svg
+        className="block size-full"
+        fill="none"
+        preserveAspectRatio="none"
+        viewBox="0 0 12.25 12.25"
+      >
         <g id="Icon">
-          <path d={svgPaths.p2dbd6600} id="Vector" stroke="var(--stroke-0, #00BC7D)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.02083" />
+          <path
+            d={svgPaths.p2dbd6600}
+            id="Vector"
+            stroke="var(--stroke-0, #00BC7D)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.02083"
+          />
         </g>
       </svg>
     </div>
@@ -235,7 +335,9 @@ function Text7() {
   return (
     <div className="h-[19.5px] relative shrink-0 w-[101.727px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[19.5px] left-0 not-italic text-[#45556c] text-[13px] top-px tracking-[-0.0762px]">2 team members</p>
+        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[19.5px] left-0 not-italic text-[#45556c] text-[13px] top-px tracking-[-0.0762px]">
+          2 team members
+        </p>
       </div>
     </div>
   );
@@ -243,7 +345,10 @@ function Text7() {
 
 function ListItem2() {
   return (
-    <div className="content-stretch flex gap-[7px] h-[19.5px] items-start relative shrink-0 w-full" data-name="List Item">
+    <div
+      className="content-stretch flex gap-[7px] h-[19.5px] items-start relative shrink-0 w-full"
+      data-name="List Item"
+    >
       <Icon2 />
       <Text7 />
     </div>
@@ -253,9 +358,21 @@ function ListItem2() {
 function Icon3() {
   return (
     <div className="relative shrink-0 size-[12.25px]" data-name="Icon">
-      <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 12.25 12.25">
+      <svg
+        className="block size-full"
+        fill="none"
+        preserveAspectRatio="none"
+        viewBox="0 0 12.25 12.25"
+      >
         <g id="Icon">
-          <path d={svgPaths.p2dbd6600} id="Vector" stroke="var(--stroke-0, #00BC7D)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.02083" />
+          <path
+            d={svgPaths.p2dbd6600}
+            id="Vector"
+            stroke="var(--stroke-0, #00BC7D)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.02083"
+          />
         </g>
       </svg>
     </div>
@@ -266,7 +383,9 @@ function Text8() {
   return (
     <div className="h-[19.5px] relative shrink-0 w-[99.055px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[19.5px] left-0 not-italic text-[#45556c] text-[13px] top-px tracking-[-0.0762px]">Basic AI insights</p>
+        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[19.5px] left-0 not-italic text-[#45556c] text-[13px] top-px tracking-[-0.0762px]">
+          Basic AI insights
+        </p>
       </div>
     </div>
   );
@@ -274,7 +393,10 @@ function Text8() {
 
 function ListItem3() {
   return (
-    <div className="content-stretch flex gap-[7px] h-[19.5px] items-start relative shrink-0 w-full" data-name="List Item">
+    <div
+      className="content-stretch flex gap-[7px] h-[19.5px] items-start relative shrink-0 w-full"
+      data-name="List Item"
+    >
       <Icon3 />
       <Text8 />
     </div>
@@ -284,9 +406,21 @@ function ListItem3() {
 function Icon4() {
   return (
     <div className="relative shrink-0 size-[12.25px]" data-name="Icon">
-      <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 12.25 12.25">
+      <svg
+        className="block size-full"
+        fill="none"
+        preserveAspectRatio="none"
+        viewBox="0 0 12.25 12.25"
+      >
         <g id="Icon">
-          <path d={svgPaths.p2dbd6600} id="Vector" stroke="var(--stroke-0, #00BC7D)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.02083" />
+          <path
+            d={svgPaths.p2dbd6600}
+            id="Vector"
+            stroke="var(--stroke-0, #00BC7D)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.02083"
+          />
         </g>
       </svg>
     </div>
@@ -297,7 +431,9 @@ function Text9() {
   return (
     <div className="h-[19.5px] relative shrink-0 w-[119.883px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[19.5px] left-0 not-italic text-[#45556c] text-[13px] top-px tracking-[-0.0762px]">Community support</p>
+        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[19.5px] left-0 not-italic text-[#45556c] text-[13px] top-px tracking-[-0.0762px]">
+          Community support
+        </p>
       </div>
     </div>
   );
@@ -305,7 +441,10 @@ function Text9() {
 
 function ListItem4() {
   return (
-    <div className="content-stretch flex gap-[7px] h-[19.5px] items-start relative shrink-0 w-full" data-name="List Item">
+    <div
+      className="content-stretch flex gap-[7px] h-[19.5px] items-start relative shrink-0 w-full"
+      data-name="List Item"
+    >
       <Icon4 />
       <Text9 />
     </div>
@@ -315,9 +454,21 @@ function ListItem4() {
 function Icon5() {
   return (
     <div className="relative shrink-0 size-[12.25px]" data-name="Icon">
-      <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 12.25 12.25">
+      <svg
+        className="block size-full"
+        fill="none"
+        preserveAspectRatio="none"
+        viewBox="0 0 12.25 12.25"
+      >
         <g id="Icon">
-          <path d={svgPaths.p2dbd6600} id="Vector" stroke="var(--stroke-0, #00BC7D)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.02083" />
+          <path
+            d={svgPaths.p2dbd6600}
+            id="Vector"
+            stroke="var(--stroke-0, #00BC7D)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.02083"
+          />
         </g>
       </svg>
     </div>
@@ -328,7 +479,9 @@ function Text10() {
   return (
     <div className="h-[19.5px] relative shrink-0 w-[123.367px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[19.5px] left-0 not-italic text-[#45556c] text-[13px] top-px tracking-[-0.0762px]">7-day data retention</p>
+        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[19.5px] left-0 not-italic text-[#45556c] text-[13px] top-px tracking-[-0.0762px]">
+          7-day data retention
+        </p>
       </div>
     </div>
   );
@@ -336,7 +489,10 @@ function Text10() {
 
 function ListItem5() {
   return (
-    <div className="content-stretch flex gap-[7px] h-[19.5px] items-start relative shrink-0 w-full" data-name="List Item">
+    <div
+      className="content-stretch flex gap-[7px] h-[19.5px] items-start relative shrink-0 w-full"
+      data-name="List Item"
+    >
       <Icon5 />
       <Text10 />
     </div>
@@ -360,9 +516,14 @@ function List() {
 
 function Button2() {
   return (
-    <div className="bg-[#3f5185] h-[38.5px] relative rounded-[11px] shrink-0 w-[425.25px]" data-name="Button">
+    <div
+      className="bg-[#3f5185] h-[38.5px] relative rounded-[11px] shrink-0 w-[425.25px]"
+      data-name="Button"
+    >
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="-translate-x-1/2 absolute font-['Inter:Bold',sans-serif] font-bold leading-[17.5px] left-[212.98px] not-italic text-[12.25px] text-center text-white top-[11px] tracking-[-0.0179px]">Start Free</p>
+        <p className="-translate-x-1/2 absolute font-['Inter:Bold',sans-serif] font-bold leading-[17.5px] left-[212.98px] not-italic text-[12.25px] text-center text-white top-[11px] tracking-[-0.0179px]">
+          Start Free
+        </p>
       </div>
     </div>
   );
@@ -383,8 +544,14 @@ function Container4() {
 
 function Container3() {
   return (
-    <div className="bg-white col-1 content-stretch flex flex-col items-start justify-self-stretch p-px relative rounded-[14px] row-1 self-stretch shrink-0" data-name="Container">
-      <div aria-hidden="true" className="absolute border border-[#e2e8f0] border-solid inset-0 pointer-events-none rounded-[14px]" />
+    <div
+      className="bg-white col-1 content-stretch flex flex-col items-start justify-self-stretch p-px relative rounded-[14px] row-1 self-stretch shrink-0"
+      data-name="Container"
+    >
+      <div
+        aria-hidden="true"
+        className="absolute border border-[#e2e8f0] border-solid inset-0 pointer-events-none rounded-[14px]"
+      />
       <Container4 />
     </div>
   );
@@ -394,7 +561,9 @@ function Heading3() {
   return (
     <div className="h-[24.5px] relative shrink-0 w-[56.102px]" data-name="Heading 3">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Bold',sans-serif] font-bold leading-[24.5px] left-0 not-italic text-[#1e2a4a] text-[15.75px] top-0 tracking-[-0.2922px]">Growth</p>
+        <p className="absolute font-['Inter:Bold',sans-serif] font-bold leading-[24.5px] left-0 not-italic text-[#1e2a4a] text-[15.75px] top-0 tracking-[-0.2922px]">
+          Growth
+        </p>
       </div>
     </div>
   );
@@ -402,9 +571,14 @@ function Heading3() {
 
 function Text11() {
   return (
-    <div className="bg-[#f1f5f9] h-[17px] relative rounded-[3.5px] shrink-0 w-[78.555px]" data-name="Text">
+    <div
+      className="bg-[#f1f5f9] h-[17px] relative rounded-[3.5px] shrink-0 w-[78.555px]"
+      data-name="Text"
+    >
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[13.5px] left-[7px] not-italic text-[#cad5e2] text-[9px] top-[2.25px] tracking-[0.45px]">IW-GRO-M049</p>
+        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[13.5px] left-[7px] not-italic text-[#cad5e2] text-[9px] top-[2.25px] tracking-[0.45px]">
+          IW-GRO-M049
+        </p>
       </div>
     </div>
   );
@@ -412,7 +586,10 @@ function Text11() {
 
 function Container11() {
   return (
-    <div className="content-stretch flex h-[24.5px] items-center justify-between relative shrink-0 w-full" data-name="Container">
+    <div
+      className="content-stretch flex h-[24.5px] items-center justify-between relative shrink-0 w-full"
+      data-name="Container"
+    >
       <Heading3 />
       <Text11 />
     </div>
@@ -422,7 +599,9 @@ function Container11() {
 function Paragraph3() {
   return (
     <div className="h-[17.5px] relative shrink-0 w-full" data-name="Paragraph">
-      <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[17.5px] left-0 not-italic text-[#90a1b9] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">Scale your intelligence</p>
+      <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[17.5px] left-0 not-italic text-[#90a1b9] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">
+        Scale your intelligence
+      </p>
     </div>
   );
 }
@@ -430,7 +609,9 @@ function Paragraph3() {
 function Text12() {
   return (
     <div className="absolute h-[35px] left-0 top-0 w-[62.695px]" data-name="Text">
-      <p className="absolute font-['Inter:Black',sans-serif] font-black leading-[35px] left-0 not-italic text-[#0f172b] text-[31.5px] top-0 tracking-[-0.3838px]">$49</p>
+      <p className="absolute font-['Inter:Black',sans-serif] font-black leading-[35px] left-0 not-italic text-[#0f172b] text-[31.5px] top-0 tracking-[-0.3838px]">
+        $49
+      </p>
     </div>
   );
 }
@@ -438,7 +619,9 @@ function Text12() {
 function Text13() {
   return (
     <div className="absolute h-[17.5px] left-[66.2px] top-[16px] w-[98.57px]" data-name="Text">
-      <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[17.5px] left-0 not-italic text-[#90a1b9] text-[12.25px] top-[0.5px] tracking-[-0.0179px] w-[99px] whitespace-pre-wrap">/per user / month</p>
+      <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[17.5px] left-0 not-italic text-[#90a1b9] text-[12.25px] top-[0.5px] tracking-[-0.0179px] w-[99px] whitespace-pre-wrap">
+        /per user / month
+      </p>
     </div>
   );
 }
@@ -468,7 +651,10 @@ function Paragraph4() {
   return (
     <div className="h-[63.375px] relative shrink-0 w-[425.25px]" data-name="Paragraph">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[21.125px] left-0 not-italic text-[#62748e] text-[13px] top-px tracking-[-0.0762px] w-[400px] whitespace-pre-wrap">For growing teams that need deeper AI insights, more connectors, and schema monitoring. Includes dual-context scoring and basic governance.</p>
+        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[21.125px] left-0 not-italic text-[#62748e] text-[13px] top-px tracking-[-0.0762px] w-[400px] whitespace-pre-wrap">
+          For growing teams that need deeper AI insights, more connectors, and schema monitoring.
+          Includes dual-context scoring and basic governance.
+        </p>
       </div>
     </div>
   );
@@ -477,9 +663,21 @@ function Paragraph4() {
 function Icon6() {
   return (
     <div className="relative shrink-0 size-[12.25px]" data-name="Icon">
-      <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 12.25 12.25">
+      <svg
+        className="block size-full"
+        fill="none"
+        preserveAspectRatio="none"
+        viewBox="0 0 12.25 12.25"
+      >
         <g id="Icon">
-          <path d={svgPaths.p2dbd6600} id="Vector" stroke="var(--stroke-0, #00BC7D)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.02083" />
+          <path
+            d={svgPaths.p2dbd6600}
+            id="Vector"
+            stroke="var(--stroke-0, #00BC7D)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.02083"
+          />
         </g>
       </svg>
     </div>
@@ -490,7 +688,9 @@ function Text14() {
   return (
     <div className="h-[19.5px] relative shrink-0 w-[85.781px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[19.5px] left-0 not-italic text-[#45556c] text-[13px] top-px tracking-[-0.0762px]">10 connectors</p>
+        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[19.5px] left-0 not-italic text-[#45556c] text-[13px] top-px tracking-[-0.0762px]">
+          10 connectors
+        </p>
       </div>
     </div>
   );
@@ -498,7 +698,10 @@ function Text14() {
 
 function ListItem6() {
   return (
-    <div className="content-stretch flex gap-[7px] h-[19.5px] items-start relative shrink-0 w-full" data-name="List Item">
+    <div
+      className="content-stretch flex gap-[7px] h-[19.5px] items-start relative shrink-0 w-full"
+      data-name="List Item"
+    >
       <Icon6 />
       <Text14 />
     </div>
@@ -508,9 +711,21 @@ function ListItem6() {
 function Icon7() {
   return (
     <div className="relative shrink-0 size-[12.25px]" data-name="Icon">
-      <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 12.25 12.25">
+      <svg
+        className="block size-full"
+        fill="none"
+        preserveAspectRatio="none"
+        viewBox="0 0 12.25 12.25"
+      >
         <g id="Icon">
-          <path d={svgPaths.p2dbd6600} id="Vector" stroke="var(--stroke-0, #00BC7D)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.02083" />
+          <path
+            d={svgPaths.p2dbd6600}
+            id="Vector"
+            stroke="var(--stroke-0, #00BC7D)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.02083"
+          />
         </g>
       </svg>
     </div>
@@ -521,7 +736,9 @@ function Text15() {
   return (
     <div className="h-[19.5px] relative shrink-0 w-[128.984px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[19.5px] left-0 not-italic text-[#45556c] text-[13px] top-px tracking-[-0.0762px]">25,000 events/month</p>
+        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[19.5px] left-0 not-italic text-[#45556c] text-[13px] top-px tracking-[-0.0762px]">
+          25,000 events/month
+        </p>
       </div>
     </div>
   );
@@ -529,7 +746,10 @@ function Text15() {
 
 function ListItem7() {
   return (
-    <div className="content-stretch flex gap-[7px] h-[19.5px] items-start relative shrink-0 w-full" data-name="List Item">
+    <div
+      className="content-stretch flex gap-[7px] h-[19.5px] items-start relative shrink-0 w-full"
+      data-name="List Item"
+    >
       <Icon7 />
       <Text15 />
     </div>
@@ -539,9 +759,21 @@ function ListItem7() {
 function Icon8() {
   return (
     <div className="relative shrink-0 size-[12.25px]" data-name="Icon">
-      <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 12.25 12.25">
+      <svg
+        className="block size-full"
+        fill="none"
+        preserveAspectRatio="none"
+        viewBox="0 0 12.25 12.25"
+      >
         <g id="Icon">
-          <path d={svgPaths.p2dbd6600} id="Vector" stroke="var(--stroke-0, #00BC7D)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.02083" />
+          <path
+            d={svgPaths.p2dbd6600}
+            id="Vector"
+            stroke="var(--stroke-0, #00BC7D)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.02083"
+          />
         </g>
       </svg>
     </div>
@@ -552,7 +784,9 @@ function Text16() {
   return (
     <div className="h-[19.5px] relative shrink-0 w-[144.555px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[19.5px] left-0 not-italic text-[#45556c] text-[13px] top-px tracking-[-0.0762px]">Up to 15 team members</p>
+        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[19.5px] left-0 not-italic text-[#45556c] text-[13px] top-px tracking-[-0.0762px]">
+          Up to 15 team members
+        </p>
       </div>
     </div>
   );
@@ -560,7 +794,10 @@ function Text16() {
 
 function ListItem8() {
   return (
-    <div className="content-stretch flex gap-[7px] h-[19.5px] items-start relative shrink-0 w-full" data-name="List Item">
+    <div
+      className="content-stretch flex gap-[7px] h-[19.5px] items-start relative shrink-0 w-full"
+      data-name="List Item"
+    >
       <Icon8 />
       <Text16 />
     </div>
@@ -570,9 +807,21 @@ function ListItem8() {
 function Icon9() {
   return (
     <div className="relative shrink-0 size-[12.25px]" data-name="Icon">
-      <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 12.25 12.25">
+      <svg
+        className="block size-full"
+        fill="none"
+        preserveAspectRatio="none"
+        viewBox="0 0 12.25 12.25"
+      >
         <g id="Icon">
-          <path d={svgPaths.p2dbd6600} id="Vector" stroke="var(--stroke-0, #00BC7D)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.02083" />
+          <path
+            d={svgPaths.p2dbd6600}
+            id="Vector"
+            stroke="var(--stroke-0, #00BC7D)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.02083"
+          />
         </g>
       </svg>
     </div>
@@ -583,7 +832,9 @@ function Text17() {
   return (
     <div className="h-[19.5px] relative shrink-0 w-[102.844px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[19.5px] left-0 not-italic text-[#45556c] text-[13px] top-px tracking-[-0.0762px]">Full Think Engine</p>
+        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[19.5px] left-0 not-italic text-[#45556c] text-[13px] top-px tracking-[-0.0762px]">
+          Full Think Engine
+        </p>
       </div>
     </div>
   );
@@ -591,7 +842,10 @@ function Text17() {
 
 function ListItem9() {
   return (
-    <div className="content-stretch flex gap-[7px] h-[19.5px] items-start relative shrink-0 w-full" data-name="List Item">
+    <div
+      className="content-stretch flex gap-[7px] h-[19.5px] items-start relative shrink-0 w-full"
+      data-name="List Item"
+    >
       <Icon9 />
       <Text17 />
     </div>
@@ -601,9 +855,21 @@ function ListItem9() {
 function Icon10() {
   return (
     <div className="relative shrink-0 size-[12.25px]" data-name="Icon">
-      <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 12.25 12.25">
+      <svg
+        className="block size-full"
+        fill="none"
+        preserveAspectRatio="none"
+        viewBox="0 0 12.25 12.25"
+      >
         <g id="Icon">
-          <path d={svgPaths.p2dbd6600} id="Vector" stroke="var(--stroke-0, #00BC7D)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.02083" />
+          <path
+            d={svgPaths.p2dbd6600}
+            id="Vector"
+            stroke="var(--stroke-0, #00BC7D)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.02083"
+          />
         </g>
       </svg>
     </div>
@@ -614,7 +880,9 @@ function Text18() {
   return (
     <div className="h-[19.5px] relative shrink-0 w-[127.07px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[19.5px] left-0 not-italic text-[#45556c] text-[13px] top-px tracking-[-0.0762px]">Dual-context scoring</p>
+        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[19.5px] left-0 not-italic text-[#45556c] text-[13px] top-px tracking-[-0.0762px]">
+          Dual-context scoring
+        </p>
       </div>
     </div>
   );
@@ -622,7 +890,10 @@ function Text18() {
 
 function ListItem10() {
   return (
-    <div className="content-stretch flex gap-[7px] h-[19.5px] items-start relative shrink-0 w-full" data-name="List Item">
+    <div
+      className="content-stretch flex gap-[7px] h-[19.5px] items-start relative shrink-0 w-full"
+      data-name="List Item"
+    >
       <Icon10 />
       <Text18 />
     </div>
@@ -632,9 +903,21 @@ function ListItem10() {
 function Icon11() {
   return (
     <div className="relative shrink-0 size-[12.25px]" data-name="Icon">
-      <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 12.25 12.25">
+      <svg
+        className="block size-full"
+        fill="none"
+        preserveAspectRatio="none"
+        viewBox="0 0 12.25 12.25"
+      >
         <g id="Icon">
-          <path d={svgPaths.p2dbd6600} id="Vector" stroke="var(--stroke-0, #00BC7D)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.02083" />
+          <path
+            d={svgPaths.p2dbd6600}
+            id="Vector"
+            stroke="var(--stroke-0, #00BC7D)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.02083"
+          />
         </g>
       </svg>
     </div>
@@ -645,7 +928,9 @@ function Text19() {
   return (
     <div className="h-[19.5px] relative shrink-0 w-[158.281px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[19.5px] left-0 not-italic text-[#45556c] text-[13px] top-px tracking-[-0.0762px]">Schema health monitoring</p>
+        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[19.5px] left-0 not-italic text-[#45556c] text-[13px] top-px tracking-[-0.0762px]">
+          Schema health monitoring
+        </p>
       </div>
     </div>
   );
@@ -653,7 +938,10 @@ function Text19() {
 
 function ListItem11() {
   return (
-    <div className="content-stretch flex gap-[7px] h-[19.5px] items-start relative shrink-0 w-full" data-name="List Item">
+    <div
+      className="content-stretch flex gap-[7px] h-[19.5px] items-start relative shrink-0 w-full"
+      data-name="List Item"
+    >
       <Icon11 />
       <Text19 />
     </div>
@@ -663,9 +951,21 @@ function ListItem11() {
 function Icon12() {
   return (
     <div className="relative shrink-0 size-[12.25px]" data-name="Icon">
-      <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 12.25 12.25">
+      <svg
+        className="block size-full"
+        fill="none"
+        preserveAspectRatio="none"
+        viewBox="0 0 12.25 12.25"
+      >
         <g id="Icon">
-          <path d={svgPaths.p2dbd6600} id="Vector" stroke="var(--stroke-0, #00BC7D)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.02083" />
+          <path
+            d={svgPaths.p2dbd6600}
+            id="Vector"
+            stroke="var(--stroke-0, #00BC7D)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.02083"
+          />
         </g>
       </svg>
     </div>
@@ -676,7 +976,9 @@ function Text20() {
   return (
     <div className="h-[19.5px] relative shrink-0 w-[70.563px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[19.5px] left-0 not-italic text-[#45556c] text-[13px] top-px tracking-[-0.0762px]">Basic RBAC</p>
+        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[19.5px] left-0 not-italic text-[#45556c] text-[13px] top-px tracking-[-0.0762px]">
+          Basic RBAC
+        </p>
       </div>
     </div>
   );
@@ -684,7 +986,10 @@ function Text20() {
 
 function ListItem12() {
   return (
-    <div className="content-stretch flex gap-[7px] h-[19.5px] items-start relative shrink-0 w-full" data-name="List Item">
+    <div
+      className="content-stretch flex gap-[7px] h-[19.5px] items-start relative shrink-0 w-full"
+      data-name="List Item"
+    >
       <Icon12 />
       <Text20 />
     </div>
@@ -694,9 +999,21 @@ function ListItem12() {
 function Icon13() {
   return (
     <div className="relative shrink-0 size-[12.25px]" data-name="Icon">
-      <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 12.25 12.25">
+      <svg
+        className="block size-full"
+        fill="none"
+        preserveAspectRatio="none"
+        viewBox="0 0 12.25 12.25"
+      >
         <g id="Icon">
-          <path d={svgPaths.p2dbd6600} id="Vector" stroke="var(--stroke-0, #00BC7D)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.02083" />
+          <path
+            d={svgPaths.p2dbd6600}
+            id="Vector"
+            stroke="var(--stroke-0, #00BC7D)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.02083"
+          />
         </g>
       </svg>
     </div>
@@ -707,7 +1024,9 @@ function Text21() {
   return (
     <div className="h-[19.5px] relative shrink-0 w-[124.922px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[19.5px] left-0 not-italic text-[#45556c] text-[13px] top-px tracking-[-0.0762px]">Email + chat support</p>
+        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[19.5px] left-0 not-italic text-[#45556c] text-[13px] top-px tracking-[-0.0762px]">
+          Email + chat support
+        </p>
       </div>
     </div>
   );
@@ -715,7 +1034,10 @@ function Text21() {
 
 function ListItem13() {
   return (
-    <div className="content-stretch flex gap-[7px] h-[19.5px] items-start relative shrink-0 w-full" data-name="List Item">
+    <div
+      className="content-stretch flex gap-[7px] h-[19.5px] items-start relative shrink-0 w-full"
+      data-name="List Item"
+    >
       <Icon13 />
       <Text21 />
     </div>
@@ -725,9 +1047,21 @@ function ListItem13() {
 function Icon14() {
   return (
     <div className="relative shrink-0 size-[12.25px]" data-name="Icon">
-      <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 12.25 12.25">
+      <svg
+        className="block size-full"
+        fill="none"
+        preserveAspectRatio="none"
+        viewBox="0 0 12.25 12.25"
+      >
         <g id="Icon">
-          <path d={svgPaths.p2dbd6600} id="Vector" stroke="var(--stroke-0, #00BC7D)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.02083" />
+          <path
+            d={svgPaths.p2dbd6600}
+            id="Vector"
+            stroke="var(--stroke-0, #00BC7D)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.02083"
+          />
         </g>
       </svg>
     </div>
@@ -738,7 +1072,9 @@ function Text22() {
   return (
     <div className="h-[19.5px] relative shrink-0 w-[132.359px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[19.5px] left-0 not-italic text-[#45556c] text-[13px] top-px tracking-[-0.0762px]">90-day data retention</p>
+        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[19.5px] left-0 not-italic text-[#45556c] text-[13px] top-px tracking-[-0.0762px]">
+          90-day data retention
+        </p>
       </div>
     </div>
   );
@@ -746,7 +1082,10 @@ function Text22() {
 
 function ListItem14() {
   return (
-    <div className="content-stretch flex gap-[7px] h-[19.5px] items-start relative shrink-0 w-full" data-name="List Item">
+    <div
+      className="content-stretch flex gap-[7px] h-[19.5px] items-start relative shrink-0 w-full"
+      data-name="List Item"
+    >
       <Icon14 />
       <Text22 />
     </div>
@@ -773,9 +1112,14 @@ function List1() {
 
 function Button3() {
   return (
-    <div className="bg-[#3f5185] h-[38.5px] relative rounded-[11px] shrink-0 w-[425.25px]" data-name="Button">
+    <div
+      className="bg-[#3f5185] h-[38.5px] relative rounded-[11px] shrink-0 w-[425.25px]"
+      data-name="Button"
+    >
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="-translate-x-1/2 absolute font-['Inter:Bold',sans-serif] font-bold leading-[17.5px] left-[213px] not-italic text-[12.25px] text-center text-white top-[11px] tracking-[-0.0179px]">Start 14-Day Trial</p>
+        <p className="-translate-x-1/2 absolute font-['Inter:Bold',sans-serif] font-bold leading-[17.5px] left-[213px] not-italic text-[12.25px] text-center text-white top-[11px] tracking-[-0.0179px]">
+          Start 14-Day Trial
+        </p>
       </div>
     </div>
   );
@@ -796,8 +1140,14 @@ function Container9() {
 
 function Container8() {
   return (
-    <div className="bg-white col-2 content-stretch flex flex-col items-start justify-self-stretch p-px relative rounded-[14px] row-1 self-stretch shrink-0" data-name="Container">
-      <div aria-hidden="true" className="absolute border border-[#e2e8f0] border-solid inset-0 pointer-events-none rounded-[14px]" />
+    <div
+      className="bg-white col-2 content-stretch flex flex-col items-start justify-self-stretch p-px relative rounded-[14px] row-1 self-stretch shrink-0"
+      data-name="Container"
+    >
+      <div
+        aria-hidden="true"
+        className="absolute border border-[#e2e8f0] border-solid inset-0 pointer-events-none rounded-[14px]"
+      />
       <Container9 />
     </div>
   );
@@ -807,7 +1157,9 @@ function Heading4() {
   return (
     <div className="h-[24.5px] relative shrink-0 w-[94.922px]" data-name="Heading 3">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Bold',sans-serif] font-bold leading-[24.5px] left-0 not-italic text-[15.75px] text-white top-0 tracking-[-0.2922px]">Professional</p>
+        <p className="absolute font-['Inter:Bold',sans-serif] font-bold leading-[24.5px] left-0 not-italic text-[15.75px] text-white top-0 tracking-[-0.2922px]">
+          Professional
+        </p>
       </div>
     </div>
   );
@@ -815,9 +1167,14 @@ function Heading4() {
 
 function Text23() {
   return (
-    <div className="bg-[rgba(255,255,255,0.1)] h-[17px] relative rounded-[3.5px] shrink-0 w-[78.555px]" data-name="Text">
+    <div
+      className="bg-[rgba(255,255,255,0.1)] h-[17px] relative rounded-[3.5px] shrink-0 w-[78.555px]"
+      data-name="Text"
+    >
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[13.5px] left-[7px] not-italic text-[9px] text-[rgba(255,255,255,0.4)] top-[2.25px] tracking-[0.45px]">IW-PRO-M149</p>
+        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[13.5px] left-[7px] not-italic text-[9px] text-[rgba(255,255,255,0.4)] top-[2.25px] tracking-[0.45px]">
+          IW-PRO-M149
+        </p>
       </div>
     </div>
   );
@@ -825,7 +1182,10 @@ function Text23() {
 
 function Container16() {
   return (
-    <div className="content-stretch flex h-[24.5px] items-center justify-between relative shrink-0 w-full" data-name="Container">
+    <div
+      className="content-stretch flex h-[24.5px] items-center justify-between relative shrink-0 w-full"
+      data-name="Container"
+    >
       <Heading4 />
       <Text23 />
     </div>
@@ -835,7 +1195,9 @@ function Container16() {
 function Paragraph5() {
   return (
     <div className="h-[17.5px] relative shrink-0 w-full" data-name="Paragraph">
-      <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[17.5px] left-0 not-italic text-[12.25px] text-[rgba(255,255,255,0.5)] top-[0.5px] tracking-[-0.0179px]">Full intelligence, full control</p>
+      <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[17.5px] left-0 not-italic text-[12.25px] text-[rgba(255,255,255,0.5)] top-[0.5px] tracking-[-0.0179px]">
+        Full intelligence, full control
+      </p>
     </div>
   );
 }
@@ -843,7 +1205,9 @@ function Paragraph5() {
 function Text24() {
   return (
     <div className="absolute h-[35px] left-0 top-0 w-[78.203px]" data-name="Text">
-      <p className="absolute font-['Inter:Black',sans-serif] font-black leading-[35px] left-0 not-italic text-[31.5px] text-white top-0 tracking-[-0.3838px]">$149</p>
+      <p className="absolute font-['Inter:Black',sans-serif] font-black leading-[35px] left-0 not-italic text-[31.5px] text-white top-0 tracking-[-0.3838px]">
+        $149
+      </p>
     </div>
   );
 }
@@ -851,7 +1215,9 @@ function Text24() {
 function Text25() {
   return (
     <div className="absolute h-[17.5px] left-[81.7px] top-[16px] w-[98.57px]" data-name="Text">
-      <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[17.5px] left-0 not-italic text-[12.25px] text-[rgba(255,255,255,0.35)] top-[0.5px] tracking-[-0.0179px] w-[99px] whitespace-pre-wrap">/per user / month</p>
+      <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[17.5px] left-0 not-italic text-[12.25px] text-[rgba(255,255,255,0.35)] top-[0.5px] tracking-[-0.0179px] w-[99px] whitespace-pre-wrap">
+        /per user / month
+      </p>
     </div>
   );
 }
@@ -881,7 +1247,10 @@ function Paragraph6() {
   return (
     <div className="h-[63.375px] relative shrink-0 w-[427.25px]" data-name="Paragraph">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[21.125px] left-0 not-italic text-[13px] text-[rgba(255,255,255,0.5)] top-px tracking-[-0.0762px] w-[421px] whitespace-pre-wrap">Unlimited connectors, the complete 7-pillar intelligence loop, advanced governance gates, API access, and compliance-ready audit trails. Built for serious teams.</p>
+        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[21.125px] left-0 not-italic text-[13px] text-[rgba(255,255,255,0.5)] top-px tracking-[-0.0762px] w-[421px] whitespace-pre-wrap">
+          Unlimited connectors, the complete 7-pillar intelligence loop, advanced governance gates,
+          API access, and compliance-ready audit trails. Built for serious teams.
+        </p>
       </div>
     </div>
   );
@@ -890,9 +1259,21 @@ function Paragraph6() {
 function Icon15() {
   return (
     <div className="relative shrink-0 size-[12.25px]" data-name="Icon">
-      <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 12.25 12.25">
+      <svg
+        className="block size-full"
+        fill="none"
+        preserveAspectRatio="none"
+        viewBox="0 0 12.25 12.25"
+      >
         <g id="Icon">
-          <path d={svgPaths.p2dbd6600} id="Vector" stroke="var(--stroke-0, #F54476)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.02083" />
+          <path
+            d={svgPaths.p2dbd6600}
+            id="Vector"
+            stroke="var(--stroke-0, #F54476)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.02083"
+          />
         </g>
       </svg>
     </div>
@@ -903,7 +1284,9 @@ function Text26() {
   return (
     <div className="h-[19.5px] relative shrink-0 w-[129.258px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[19.5px] left-0 not-italic text-[13px] text-[rgba(255,255,255,0.7)] top-px tracking-[-0.0762px]">Unlimited connectors</p>
+        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[19.5px] left-0 not-italic text-[13px] text-[rgba(255,255,255,0.7)] top-px tracking-[-0.0762px]">
+          Unlimited connectors
+        </p>
       </div>
     </div>
   );
@@ -911,7 +1294,10 @@ function Text26() {
 
 function ListItem15() {
   return (
-    <div className="content-stretch flex gap-[7px] h-[19.5px] items-start relative shrink-0 w-full" data-name="List Item">
+    <div
+      className="content-stretch flex gap-[7px] h-[19.5px] items-start relative shrink-0 w-full"
+      data-name="List Item"
+    >
       <Icon15 />
       <Text26 />
     </div>
@@ -921,9 +1307,21 @@ function ListItem15() {
 function Icon16() {
   return (
     <div className="relative shrink-0 size-[12.25px]" data-name="Icon">
-      <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 12.25 12.25">
+      <svg
+        className="block size-full"
+        fill="none"
+        preserveAspectRatio="none"
+        viewBox="0 0 12.25 12.25"
+      >
         <g id="Icon">
-          <path d={svgPaths.p2dbd6600} id="Vector" stroke="var(--stroke-0, #F54476)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.02083" />
+          <path
+            d={svgPaths.p2dbd6600}
+            id="Vector"
+            stroke="var(--stroke-0, #F54476)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.02083"
+          />
         </g>
       </svg>
     </div>
@@ -934,7 +1332,9 @@ function Text27() {
   return (
     <div className="h-[19.5px] relative shrink-0 w-[137.18px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[19.5px] left-0 not-italic text-[13px] text-[rgba(255,255,255,0.7)] top-px tracking-[-0.0762px]">200,000 events/month</p>
+        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[19.5px] left-0 not-italic text-[13px] text-[rgba(255,255,255,0.7)] top-px tracking-[-0.0762px]">
+          200,000 events/month
+        </p>
       </div>
     </div>
   );
@@ -942,7 +1342,10 @@ function Text27() {
 
 function ListItem16() {
   return (
-    <div className="content-stretch flex gap-[7px] h-[19.5px] items-start relative shrink-0 w-full" data-name="List Item">
+    <div
+      className="content-stretch flex gap-[7px] h-[19.5px] items-start relative shrink-0 w-full"
+      data-name="List Item"
+    >
       <Icon16 />
       <Text27 />
     </div>
@@ -952,9 +1355,21 @@ function ListItem16() {
 function Icon17() {
   return (
     <div className="relative shrink-0 size-[12.25px]" data-name="Icon">
-      <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 12.25 12.25">
+      <svg
+        className="block size-full"
+        fill="none"
+        preserveAspectRatio="none"
+        viewBox="0 0 12.25 12.25"
+      >
         <g id="Icon">
-          <path d={svgPaths.p2dbd6600} id="Vector" stroke="var(--stroke-0, #F54476)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.02083" />
+          <path
+            d={svgPaths.p2dbd6600}
+            id="Vector"
+            stroke="var(--stroke-0, #F54476)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.02083"
+          />
         </g>
       </svg>
     </div>
@@ -965,7 +1380,9 @@ function Text28() {
   return (
     <div className="h-[19.5px] relative shrink-0 w-[151.5px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[19.5px] left-0 not-italic text-[13px] text-[rgba(255,255,255,0.7)] top-px tracking-[-0.0762px]">Unlimited team members</p>
+        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[19.5px] left-0 not-italic text-[13px] text-[rgba(255,255,255,0.7)] top-px tracking-[-0.0762px]">
+          Unlimited team members
+        </p>
       </div>
     </div>
   );
@@ -973,7 +1390,10 @@ function Text28() {
 
 function ListItem17() {
   return (
-    <div className="content-stretch flex gap-[7px] h-[19.5px] items-start relative shrink-0 w-full" data-name="List Item">
+    <div
+      className="content-stretch flex gap-[7px] h-[19.5px] items-start relative shrink-0 w-full"
+      data-name="List Item"
+    >
       <Icon17 />
       <Text28 />
     </div>
@@ -983,9 +1403,21 @@ function ListItem17() {
 function Icon18() {
   return (
     <div className="relative shrink-0 size-[12.25px]" data-name="Icon">
-      <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 12.25 12.25">
+      <svg
+        className="block size-full"
+        fill="none"
+        preserveAspectRatio="none"
+        viewBox="0 0 12.25 12.25"
+      >
         <g id="Icon">
-          <path d={svgPaths.p2dbd6600} id="Vector" stroke="var(--stroke-0, #F54476)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.02083" />
+          <path
+            d={svgPaths.p2dbd6600}
+            id="Vector"
+            stroke="var(--stroke-0, #F54476)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.02083"
+          />
         </g>
       </svg>
     </div>
@@ -996,7 +1428,9 @@ function Text29() {
   return (
     <div className="h-[19.5px] relative shrink-0 w-[207.547px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[19.5px] left-0 not-italic text-[13px] text-[rgba(255,255,255,0.7)] top-px tracking-[-0.0762px]">Complete 7-pillar intelligence loop</p>
+        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[19.5px] left-0 not-italic text-[13px] text-[rgba(255,255,255,0.7)] top-px tracking-[-0.0762px]">
+          Complete 7-pillar intelligence loop
+        </p>
       </div>
     </div>
   );
@@ -1004,7 +1438,10 @@ function Text29() {
 
 function ListItem18() {
   return (
-    <div className="content-stretch flex gap-[7px] h-[19.5px] items-start relative shrink-0 w-full" data-name="List Item">
+    <div
+      className="content-stretch flex gap-[7px] h-[19.5px] items-start relative shrink-0 w-full"
+      data-name="List Item"
+    >
       <Icon18 />
       <Text29 />
     </div>
@@ -1014,9 +1451,21 @@ function ListItem18() {
 function Icon19() {
   return (
     <div className="relative shrink-0 size-[12.25px]" data-name="Icon">
-      <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 12.25 12.25">
+      <svg
+        className="block size-full"
+        fill="none"
+        preserveAspectRatio="none"
+        viewBox="0 0 12.25 12.25"
+      >
         <g id="Icon">
-          <path d={svgPaths.p2dbd6600} id="Vector" stroke="var(--stroke-0, #F54476)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.02083" />
+          <path
+            d={svgPaths.p2dbd6600}
+            id="Vector"
+            stroke="var(--stroke-0, #F54476)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.02083"
+          />
         </g>
       </svg>
     </div>
@@ -1027,7 +1476,9 @@ function Text30() {
   return (
     <div className="h-[19.5px] relative shrink-0 w-[171.656px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[19.5px] left-0 not-italic text-[13px] text-[rgba(255,255,255,0.7)] top-px tracking-[-0.0762px]">Advanced governance gates</p>
+        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[19.5px] left-0 not-italic text-[13px] text-[rgba(255,255,255,0.7)] top-px tracking-[-0.0762px]">
+          Advanced governance gates
+        </p>
       </div>
     </div>
   );
@@ -1035,7 +1486,10 @@ function Text30() {
 
 function ListItem19() {
   return (
-    <div className="content-stretch flex gap-[7px] h-[19.5px] items-start relative shrink-0 w-full" data-name="List Item">
+    <div
+      className="content-stretch flex gap-[7px] h-[19.5px] items-start relative shrink-0 w-full"
+      data-name="List Item"
+    >
       <Icon19 />
       <Text30 />
     </div>
@@ -1045,9 +1499,21 @@ function ListItem19() {
 function Icon20() {
   return (
     <div className="relative shrink-0 size-[12.25px]" data-name="Icon">
-      <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 12.25 12.25">
+      <svg
+        className="block size-full"
+        fill="none"
+        preserveAspectRatio="none"
+        viewBox="0 0 12.25 12.25"
+      >
         <g id="Icon">
-          <path d={svgPaths.p2dbd6600} id="Vector" stroke="var(--stroke-0, #F54476)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.02083" />
+          <path
+            d={svgPaths.p2dbd6600}
+            id="Vector"
+            stroke="var(--stroke-0, #F54476)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.02083"
+          />
         </g>
       </svg>
     </div>
@@ -1058,7 +1524,9 @@ function Text31() {
   return (
     <div className="h-[19.5px] relative shrink-0 w-[190.875px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[19.5px] left-0 not-italic text-[13px] text-[rgba(255,255,255,0.7)] top-px tracking-[-0.0762px]">Full RBAC + approval workflows</p>
+        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[19.5px] left-0 not-italic text-[13px] text-[rgba(255,255,255,0.7)] top-px tracking-[-0.0762px]">
+          Full RBAC + approval workflows
+        </p>
       </div>
     </div>
   );
@@ -1066,7 +1534,10 @@ function Text31() {
 
 function ListItem20() {
   return (
-    <div className="content-stretch flex gap-[7px] h-[19.5px] items-start relative shrink-0 w-full" data-name="List Item">
+    <div
+      className="content-stretch flex gap-[7px] h-[19.5px] items-start relative shrink-0 w-full"
+      data-name="List Item"
+    >
       <Icon20 />
       <Text31 />
     </div>
@@ -1076,9 +1547,21 @@ function ListItem20() {
 function Icon21() {
   return (
     <div className="relative shrink-0 size-[12.25px]" data-name="Icon">
-      <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 12.25 12.25">
+      <svg
+        className="block size-full"
+        fill="none"
+        preserveAspectRatio="none"
+        viewBox="0 0 12.25 12.25"
+      >
         <g id="Icon">
-          <path d={svgPaths.p2dbd6600} id="Vector" stroke="var(--stroke-0, #F54476)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.02083" />
+          <path
+            d={svgPaths.p2dbd6600}
+            id="Vector"
+            stroke="var(--stroke-0, #F54476)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.02083"
+          />
         </g>
       </svg>
     </div>
@@ -1089,7 +1572,9 @@ function Text32() {
   return (
     <div className="h-[19.5px] relative shrink-0 w-[213.625px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[19.5px] left-0 not-italic text-[13px] text-[rgba(255,255,255,0.7)] top-px tracking-[-0.0762px]">Compliance reports (SOC 2, GDPR)</p>
+        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[19.5px] left-0 not-italic text-[13px] text-[rgba(255,255,255,0.7)] top-px tracking-[-0.0762px]">
+          Compliance reports (SOC 2, GDPR)
+        </p>
       </div>
     </div>
   );
@@ -1097,7 +1582,10 @@ function Text32() {
 
 function ListItem21() {
   return (
-    <div className="content-stretch flex gap-[7px] h-[19.5px] items-start relative shrink-0 w-full" data-name="List Item">
+    <div
+      className="content-stretch flex gap-[7px] h-[19.5px] items-start relative shrink-0 w-full"
+      data-name="List Item"
+    >
       <Icon21 />
       <Text32 />
     </div>
@@ -1107,9 +1595,21 @@ function ListItem21() {
 function Icon22() {
   return (
     <div className="relative shrink-0 size-[12.25px]" data-name="Icon">
-      <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 12.25 12.25">
+      <svg
+        className="block size-full"
+        fill="none"
+        preserveAspectRatio="none"
+        viewBox="0 0 12.25 12.25"
+      >
         <g id="Icon">
-          <path d={svgPaths.p2dbd6600} id="Vector" stroke="var(--stroke-0, #F54476)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.02083" />
+          <path
+            d={svgPaths.p2dbd6600}
+            id="Vector"
+            stroke="var(--stroke-0, #F54476)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.02083"
+          />
         </g>
       </svg>
     </div>
@@ -1120,7 +1620,9 @@ function Text33() {
   return (
     <div className="h-[19.5px] relative shrink-0 w-[66.023px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[19.5px] left-0 not-italic text-[13px] text-[rgba(255,255,255,0.7)] top-px tracking-[-0.0762px]">API access</p>
+        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[19.5px] left-0 not-italic text-[13px] text-[rgba(255,255,255,0.7)] top-px tracking-[-0.0762px]">
+          API access
+        </p>
       </div>
     </div>
   );
@@ -1128,7 +1630,10 @@ function Text33() {
 
 function ListItem22() {
   return (
-    <div className="content-stretch flex gap-[7px] h-[19.5px] items-start relative shrink-0 w-full" data-name="List Item">
+    <div
+      className="content-stretch flex gap-[7px] h-[19.5px] items-start relative shrink-0 w-full"
+      data-name="List Item"
+    >
       <Icon22 />
       <Text33 />
     </div>
@@ -1138,9 +1643,21 @@ function ListItem22() {
 function Icon23() {
   return (
     <div className="relative shrink-0 size-[12.25px]" data-name="Icon">
-      <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 12.25 12.25">
+      <svg
+        className="block size-full"
+        fill="none"
+        preserveAspectRatio="none"
+        viewBox="0 0 12.25 12.25"
+      >
         <g id="Icon">
-          <path d={svgPaths.p2dbd6600} id="Vector" stroke="var(--stroke-0, #F54476)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.02083" />
+          <path
+            d={svgPaths.p2dbd6600}
+            id="Vector"
+            stroke="var(--stroke-0, #F54476)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.02083"
+          />
         </g>
       </svg>
     </div>
@@ -1151,7 +1668,9 @@ function Text34() {
   return (
     <div className="h-[19.5px] relative shrink-0 w-[187.719px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[19.5px] left-0 not-italic text-[13px] text-[rgba(255,255,255,0.7)] top-px tracking-[-0.0762px]">Priority support (4hr response)</p>
+        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[19.5px] left-0 not-italic text-[13px] text-[rgba(255,255,255,0.7)] top-px tracking-[-0.0762px]">
+          Priority support (4hr response)
+        </p>
       </div>
     </div>
   );
@@ -1159,7 +1678,10 @@ function Text34() {
 
 function ListItem23() {
   return (
-    <div className="content-stretch flex gap-[7px] h-[19.5px] items-start relative shrink-0 w-full" data-name="List Item">
+    <div
+      className="content-stretch flex gap-[7px] h-[19.5px] items-start relative shrink-0 w-full"
+      data-name="List Item"
+    >
       <Icon23 />
       <Text34 />
     </div>
@@ -1169,9 +1691,21 @@ function ListItem23() {
 function Icon24() {
   return (
     <div className="relative shrink-0 size-[12.25px]" data-name="Icon">
-      <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 12.25 12.25">
+      <svg
+        className="block size-full"
+        fill="none"
+        preserveAspectRatio="none"
+        viewBox="0 0 12.25 12.25"
+      >
         <g id="Icon">
-          <path d={svgPaths.p2dbd6600} id="Vector" stroke="var(--stroke-0, #F54476)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.02083" />
+          <path
+            d={svgPaths.p2dbd6600}
+            id="Vector"
+            stroke="var(--stroke-0, #F54476)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.02083"
+          />
         </g>
       </svg>
     </div>
@@ -1182,7 +1716,9 @@ function Text35() {
   return (
     <div className="h-[19.5px] relative shrink-0 w-[140.133px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[19.5px] left-0 not-italic text-[13px] text-[rgba(255,255,255,0.7)] top-px tracking-[-0.0762px]">Custom context modes</p>
+        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[19.5px] left-0 not-italic text-[13px] text-[rgba(255,255,255,0.7)] top-px tracking-[-0.0762px]">
+          Custom context modes
+        </p>
       </div>
     </div>
   );
@@ -1190,7 +1726,10 @@ function Text35() {
 
 function ListItem24() {
   return (
-    <div className="content-stretch flex gap-[7px] h-[19.5px] items-start relative shrink-0 w-full" data-name="List Item">
+    <div
+      className="content-stretch flex gap-[7px] h-[19.5px] items-start relative shrink-0 w-full"
+      data-name="List Item"
+    >
       <Icon24 />
       <Text35 />
     </div>
@@ -1200,9 +1739,21 @@ function ListItem24() {
 function Icon25() {
   return (
     <div className="relative shrink-0 size-[12.25px]" data-name="Icon">
-      <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 12.25 12.25">
+      <svg
+        className="block size-full"
+        fill="none"
+        preserveAspectRatio="none"
+        viewBox="0 0 12.25 12.25"
+      >
         <g id="Icon">
-          <path d={svgPaths.p2dbd6600} id="Vector" stroke="var(--stroke-0, #F54476)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.02083" />
+          <path
+            d={svgPaths.p2dbd6600}
+            id="Vector"
+            stroke="var(--stroke-0, #F54476)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.02083"
+          />
         </g>
       </svg>
     </div>
@@ -1213,7 +1764,9 @@ function Text36() {
   return (
     <div className="h-[19.5px] relative shrink-0 w-[130.578px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[19.5px] left-0 not-italic text-[13px] text-[rgba(255,255,255,0.7)] top-px tracking-[-0.0762px]">Self-healing pipelines</p>
+        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[19.5px] left-0 not-italic text-[13px] text-[rgba(255,255,255,0.7)] top-px tracking-[-0.0762px]">
+          Self-healing pipelines
+        </p>
       </div>
     </div>
   );
@@ -1221,7 +1774,10 @@ function Text36() {
 
 function ListItem25() {
   return (
-    <div className="content-stretch flex gap-[7px] h-[19.5px] items-start relative shrink-0 w-full" data-name="List Item">
+    <div
+      className="content-stretch flex gap-[7px] h-[19.5px] items-start relative shrink-0 w-full"
+      data-name="List Item"
+    >
       <Icon25 />
       <Text36 />
     </div>
@@ -1231,9 +1787,21 @@ function ListItem25() {
 function Icon26() {
   return (
     <div className="relative shrink-0 size-[12.25px]" data-name="Icon">
-      <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 12.25 12.25">
+      <svg
+        className="block size-full"
+        fill="none"
+        preserveAspectRatio="none"
+        viewBox="0 0 12.25 12.25"
+      >
         <g id="Icon">
-          <path d={svgPaths.p2dbd6600} id="Vector" stroke="var(--stroke-0, #F54476)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.02083" />
+          <path
+            d={svgPaths.p2dbd6600}
+            id="Vector"
+            stroke="var(--stroke-0, #F54476)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.02083"
+          />
         </g>
       </svg>
     </div>
@@ -1244,7 +1812,9 @@ function Text37() {
   return (
     <div className="h-[19.5px] relative shrink-0 w-[126.188px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[19.5px] left-0 not-italic text-[13px] text-[rgba(255,255,255,0.7)] top-px tracking-[-0.0762px]">1-year data retention</p>
+        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[19.5px] left-0 not-italic text-[13px] text-[rgba(255,255,255,0.7)] top-px tracking-[-0.0762px]">
+          1-year data retention
+        </p>
       </div>
     </div>
   );
@@ -1252,7 +1822,10 @@ function Text37() {
 
 function ListItem26() {
   return (
-    <div className="content-stretch flex gap-[7px] h-[19.5px] items-start relative shrink-0 w-full" data-name="List Item">
+    <div
+      className="content-stretch flex gap-[7px] h-[19.5px] items-start relative shrink-0 w-full"
+      data-name="List Item"
+    >
       <Icon26 />
       <Text37 />
     </div>
@@ -1282,9 +1855,14 @@ function List2() {
 
 function Button4() {
   return (
-    <div className="bg-[#f54476] h-[38.5px] relative rounded-[11px] shadow-[0px_10px_15px_0px_rgba(245,68,118,0.25),0px_4px_6px_0px_rgba(245,68,118,0.25)] shrink-0 w-[427.25px]" data-name="Button">
+    <div
+      className="bg-[#f54476] h-[38.5px] relative rounded-[11px] shadow-[0px_10px_15px_0px_rgba(245,68,118,0.25),0px_4px_6px_0px_rgba(245,68,118,0.25)] shrink-0 w-[427.25px]"
+      data-name="Button"
+    >
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="-translate-x-1/2 absolute font-['Inter:Bold',sans-serif] font-bold leading-[17.5px] left-[214px] not-italic text-[12.25px] text-center text-white top-[11px] tracking-[-0.0179px]">Start 14-Day Trial</p>
+        <p className="-translate-x-1/2 absolute font-['Inter:Bold',sans-serif] font-bold leading-[17.5px] left-[214px] not-italic text-[12.25px] text-center text-white top-[11px] tracking-[-0.0179px]">
+          Start 14-Day Trial
+        </p>
       </div>
     </div>
   );
@@ -1292,7 +1870,10 @@ function Button4() {
 
 function Container14() {
   return (
-    <div className="absolute content-stretch flex flex-col gap-[17.5px] h-[607.375px] items-start left-0 pl-[21px] py-[21px] top-0 w-[469.25px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex flex-col gap-[17.5px] h-[607.375px] items-start left-0 pl-[21px] py-[21px] top-0 w-[469.25px]"
+      data-name="Container"
+    >
       <Container15 />
       <Paragraph6 />
       <List2 />
@@ -1303,15 +1884,23 @@ function Container14() {
 
 function Container18() {
   return (
-    <div className="absolute bg-[#f54476] h-[22px] left-[174.82px] rounded-[16777200px] shadow-[0px_10px_15px_0px_rgba(245,68,118,0.3),0px_4px_6px_0px_rgba(245,68,118,0.3)] top-[-11px] w-[119.617px]" data-name="Container">
-      <p className="absolute font-['Inter:Black',sans-serif] font-black leading-[15px] left-[14px] not-italic text-[10px] text-white top-[4px] tracking-[0.6172px] uppercase">Most Popular</p>
+    <div
+      className="absolute bg-[#f54476] h-[22px] left-[174.82px] rounded-[16777200px] shadow-[0px_10px_15px_0px_rgba(245,68,118,0.3),0px_4px_6px_0px_rgba(245,68,118,0.3)] top-[-11px] w-[119.617px]"
+      data-name="Container"
+    >
+      <p className="absolute font-['Inter:Black',sans-serif] font-black leading-[15px] left-[14px] not-italic text-[10px] text-white top-[4px] tracking-[0.6172px] uppercase">
+        Most Popular
+      </p>
     </div>
   );
 }
 
 function Container13() {
   return (
-    <div className="bg-[#1e2a4a] col-1 justify-self-stretch relative rounded-[14px] row-2 self-stretch shadow-[0px_0px_0px_0px_#f54476,0px_25px_50px_0px_rgba(0,0,0,0.25)] shrink-0" data-name="Container">
+    <div
+      className="bg-[#1e2a4a] col-1 justify-self-stretch relative rounded-[14px] row-2 self-stretch shadow-[0px_0px_0px_0px_#f54476,0px_25px_50px_0px_rgba(0,0,0,0.25)] shrink-0"
+      data-name="Container"
+    >
       <Container14 />
       <Container18 />
     </div>
@@ -1322,7 +1911,9 @@ function Heading5() {
   return (
     <div className="h-[24.5px] relative shrink-0 w-[79.547px]" data-name="Heading 3">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Bold',sans-serif] font-bold leading-[24.5px] left-0 not-italic text-[#1e2a4a] text-[15.75px] top-0 tracking-[-0.2922px]">Enterprise</p>
+        <p className="absolute font-['Inter:Bold',sans-serif] font-bold leading-[24.5px] left-0 not-italic text-[#1e2a4a] text-[15.75px] top-0 tracking-[-0.2922px]">
+          Enterprise
+        </p>
       </div>
     </div>
   );
@@ -1330,9 +1921,14 @@ function Heading5() {
 
 function Text38() {
   return (
-    <div className="bg-[#f1f5f9] h-[17px] relative rounded-[3.5px] shrink-0 w-[78.555px]" data-name="Text">
+    <div
+      className="bg-[#f1f5f9] h-[17px] relative rounded-[3.5px] shrink-0 w-[78.555px]"
+      data-name="Text"
+    >
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[13.5px] left-[7px] not-italic text-[#cad5e2] text-[9px] top-[2.25px] tracking-[0.45px]">IW-ENT-CUST</p>
+        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[13.5px] left-[7px] not-italic text-[#cad5e2] text-[9px] top-[2.25px] tracking-[0.45px]">
+          IW-ENT-CUST
+        </p>
       </div>
     </div>
   );
@@ -1340,7 +1936,10 @@ function Text38() {
 
 function Container22() {
   return (
-    <div className="content-stretch flex h-[24.5px] items-center justify-between relative shrink-0 w-full" data-name="Container">
+    <div
+      className="content-stretch flex h-[24.5px] items-center justify-between relative shrink-0 w-full"
+      data-name="Container"
+    >
       <Heading5 />
       <Text38 />
     </div>
@@ -1350,7 +1949,9 @@ function Container22() {
 function Paragraph7() {
   return (
     <div className="h-[17.5px] relative shrink-0 w-full" data-name="Paragraph">
-      <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[17.5px] left-0 not-italic text-[#90a1b9] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">Custom-built for your org</p>
+      <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[17.5px] left-0 not-italic text-[#90a1b9] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">
+        Custom-built for your org
+      </p>
     </div>
   );
 }
@@ -1359,7 +1960,9 @@ function Text39() {
   return (
     <div className="h-[35px] relative shrink-0 w-[116.703px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Black',sans-serif] font-black leading-[35px] left-0 not-italic text-[#0f172b] text-[31.5px] top-0 tracking-[-0.3838px]">Custom</p>
+        <p className="absolute font-['Inter:Black',sans-serif] font-black leading-[35px] left-0 not-italic text-[#0f172b] text-[31.5px] top-0 tracking-[-0.3838px]">
+          Custom
+        </p>
       </div>
     </div>
   );
@@ -1367,7 +1970,10 @@ function Text39() {
 
 function Container23() {
   return (
-    <div className="content-stretch flex h-[35px] items-start relative shrink-0 w-full" data-name="Container">
+    <div
+      className="content-stretch flex h-[35px] items-start relative shrink-0 w-full"
+      data-name="Container"
+    >
       <Text39 />
     </div>
   );
@@ -1389,7 +1995,11 @@ function Paragraph8() {
   return (
     <div className="h-[63.375px] relative shrink-0 w-[425.25px]" data-name="Paragraph">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[21.125px] left-0 not-italic text-[#62748e] text-[13px] top-px tracking-[-0.0762px] w-[421px] whitespace-pre-wrap">Everything in Professional, plus private cloud deployment, custom ML models, SAML/SSO, dedicated CSM, white-glove onboarding, and custom SLAs. For organizations that need maximum control.</p>
+        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[21.125px] left-0 not-italic text-[#62748e] text-[13px] top-px tracking-[-0.0762px] w-[421px] whitespace-pre-wrap">
+          Everything in Professional, plus private cloud deployment, custom ML models, SAML/SSO,
+          dedicated CSM, white-glove onboarding, and custom SLAs. For organizations that need
+          maximum control.
+        </p>
       </div>
     </div>
   );
@@ -1398,9 +2008,21 @@ function Paragraph8() {
 function Icon27() {
   return (
     <div className="relative shrink-0 size-[12.25px]" data-name="Icon">
-      <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 12.25 12.25">
+      <svg
+        className="block size-full"
+        fill="none"
+        preserveAspectRatio="none"
+        viewBox="0 0 12.25 12.25"
+      >
         <g id="Icon">
-          <path d={svgPaths.p2dbd6600} id="Vector" stroke="var(--stroke-0, #00BC7D)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.02083" />
+          <path
+            d={svgPaths.p2dbd6600}
+            id="Vector"
+            stroke="var(--stroke-0, #00BC7D)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.02083"
+          />
         </g>
       </svg>
     </div>
@@ -1411,7 +2033,9 @@ function Text40() {
   return (
     <div className="h-[19.5px] relative shrink-0 w-[156.227px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[19.5px] left-0 not-italic text-[#45556c] text-[13px] top-px tracking-[-0.0762px]">Everything in Professional</p>
+        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[19.5px] left-0 not-italic text-[#45556c] text-[13px] top-px tracking-[-0.0762px]">
+          Everything in Professional
+        </p>
       </div>
     </div>
   );
@@ -1419,7 +2043,10 @@ function Text40() {
 
 function ListItem27() {
   return (
-    <div className="content-stretch flex gap-[7px] h-[19.5px] items-start relative shrink-0 w-full" data-name="List Item">
+    <div
+      className="content-stretch flex gap-[7px] h-[19.5px] items-start relative shrink-0 w-full"
+      data-name="List Item"
+    >
       <Icon27 />
       <Text40 />
     </div>
@@ -1429,9 +2056,21 @@ function ListItem27() {
 function Icon28() {
   return (
     <div className="relative shrink-0 size-[12.25px]" data-name="Icon">
-      <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 12.25 12.25">
+      <svg
+        className="block size-full"
+        fill="none"
+        preserveAspectRatio="none"
+        viewBox="0 0 12.25 12.25"
+      >
         <g id="Icon">
-          <path d={svgPaths.p2dbd6600} id="Vector" stroke="var(--stroke-0, #00BC7D)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.02083" />
+          <path
+            d={svgPaths.p2dbd6600}
+            id="Vector"
+            stroke="var(--stroke-0, #00BC7D)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.02083"
+          />
         </g>
       </svg>
     </div>
@@ -1442,7 +2081,9 @@ function Text41() {
   return (
     <div className="h-[19.5px] relative shrink-0 w-[153.906px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[19.5px] left-0 not-italic text-[#45556c] text-[13px] top-px tracking-[-0.0762px]">Private cloud deployment</p>
+        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[19.5px] left-0 not-italic text-[#45556c] text-[13px] top-px tracking-[-0.0762px]">
+          Private cloud deployment
+        </p>
       </div>
     </div>
   );
@@ -1450,7 +2091,10 @@ function Text41() {
 
 function ListItem28() {
   return (
-    <div className="content-stretch flex gap-[7px] h-[19.5px] items-start relative shrink-0 w-full" data-name="List Item">
+    <div
+      className="content-stretch flex gap-[7px] h-[19.5px] items-start relative shrink-0 w-full"
+      data-name="List Item"
+    >
       <Icon28 />
       <Text41 />
     </div>
@@ -1460,9 +2104,21 @@ function ListItem28() {
 function Icon29() {
   return (
     <div className="relative shrink-0 size-[12.25px]" data-name="Icon">
-      <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 12.25 12.25">
+      <svg
+        className="block size-full"
+        fill="none"
+        preserveAspectRatio="none"
+        viewBox="0 0 12.25 12.25"
+      >
         <g id="Icon">
-          <path d={svgPaths.p2dbd6600} id="Vector" stroke="var(--stroke-0, #00BC7D)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.02083" />
+          <path
+            d={svgPaths.p2dbd6600}
+            id="Vector"
+            stroke="var(--stroke-0, #00BC7D)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.02083"
+          />
         </g>
       </svg>
     </div>
@@ -1473,7 +2129,9 @@ function Text42() {
   return (
     <div className="h-[19.5px] relative shrink-0 w-[159.195px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[19.5px] left-0 not-italic text-[#45556c] text-[13px] top-px tracking-[-0.0762px]">Custom ML model training</p>
+        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[19.5px] left-0 not-italic text-[#45556c] text-[13px] top-px tracking-[-0.0762px]">
+          Custom ML model training
+        </p>
       </div>
     </div>
   );
@@ -1481,7 +2139,10 @@ function Text42() {
 
 function ListItem29() {
   return (
-    <div className="content-stretch flex gap-[7px] h-[19.5px] items-start relative shrink-0 w-full" data-name="List Item">
+    <div
+      className="content-stretch flex gap-[7px] h-[19.5px] items-start relative shrink-0 w-full"
+      data-name="List Item"
+    >
       <Icon29 />
       <Text42 />
     </div>
@@ -1491,9 +2152,21 @@ function ListItem29() {
 function Icon30() {
   return (
     <div className="relative shrink-0 size-[12.25px]" data-name="Icon">
-      <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 12.25 12.25">
+      <svg
+        className="block size-full"
+        fill="none"
+        preserveAspectRatio="none"
+        viewBox="0 0 12.25 12.25"
+      >
         <g id="Icon">
-          <path d={svgPaths.p2dbd6600} id="Vector" stroke="var(--stroke-0, #00BC7D)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.02083" />
+          <path
+            d={svgPaths.p2dbd6600}
+            id="Vector"
+            stroke="var(--stroke-0, #00BC7D)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.02083"
+          />
         </g>
       </svg>
     </div>
@@ -1504,7 +2177,9 @@ function Text43() {
   return (
     <div className="h-[19.5px] relative shrink-0 w-[116.07px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[19.5px] left-0 not-italic text-[#45556c] text-[13px] top-px tracking-[-0.0762px]">SAML / SSO / SCIM</p>
+        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[19.5px] left-0 not-italic text-[#45556c] text-[13px] top-px tracking-[-0.0762px]">
+          SAML / SSO / SCIM
+        </p>
       </div>
     </div>
   );
@@ -1512,7 +2187,10 @@ function Text43() {
 
 function ListItem30() {
   return (
-    <div className="content-stretch flex gap-[7px] h-[19.5px] items-start relative shrink-0 w-full" data-name="List Item">
+    <div
+      className="content-stretch flex gap-[7px] h-[19.5px] items-start relative shrink-0 w-full"
+      data-name="List Item"
+    >
       <Icon30 />
       <Text43 />
     </div>
@@ -1522,9 +2200,21 @@ function ListItem30() {
 function Icon31() {
   return (
     <div className="relative shrink-0 size-[12.25px]" data-name="Icon">
-      <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 12.25 12.25">
+      <svg
+        className="block size-full"
+        fill="none"
+        preserveAspectRatio="none"
+        viewBox="0 0 12.25 12.25"
+      >
         <g id="Icon">
-          <path d={svgPaths.p2dbd6600} id="Vector" stroke="var(--stroke-0, #00BC7D)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.02083" />
+          <path
+            d={svgPaths.p2dbd6600}
+            id="Vector"
+            stroke="var(--stroke-0, #00BC7D)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.02083"
+          />
         </g>
       </svg>
     </div>
@@ -1535,7 +2225,9 @@ function Text44() {
   return (
     <div className="h-[19.5px] relative shrink-0 w-[235.492px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[19.5px] left-0 not-italic text-[#45556c] text-[13px] top-px tracking-[-0.0762px]">Dedicated Customer Success Manager</p>
+        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[19.5px] left-0 not-italic text-[#45556c] text-[13px] top-px tracking-[-0.0762px]">
+          Dedicated Customer Success Manager
+        </p>
       </div>
     </div>
   );
@@ -1543,7 +2235,10 @@ function Text44() {
 
 function ListItem31() {
   return (
-    <div className="content-stretch flex gap-[7px] h-[19.5px] items-start relative shrink-0 w-full" data-name="List Item">
+    <div
+      className="content-stretch flex gap-[7px] h-[19.5px] items-start relative shrink-0 w-full"
+      data-name="List Item"
+    >
       <Icon31 />
       <Text44 />
     </div>
@@ -1553,9 +2248,21 @@ function ListItem31() {
 function Icon32() {
   return (
     <div className="relative shrink-0 size-[12.25px]" data-name="Icon">
-      <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 12.25 12.25">
+      <svg
+        className="block size-full"
+        fill="none"
+        preserveAspectRatio="none"
+        viewBox="0 0 12.25 12.25"
+      >
         <g id="Icon">
-          <path d={svgPaths.p2dbd6600} id="Vector" stroke="var(--stroke-0, #00BC7D)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.02083" />
+          <path
+            d={svgPaths.p2dbd6600}
+            id="Vector"
+            stroke="var(--stroke-0, #00BC7D)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.02083"
+          />
         </g>
       </svg>
     </div>
@@ -1574,7 +2281,10 @@ function Text45() {
 
 function ListItem32() {
   return (
-    <div className="content-stretch flex gap-[7px] h-[19.5px] items-start relative shrink-0 w-full" data-name="List Item">
+    <div
+      className="content-stretch flex gap-[7px] h-[19.5px] items-start relative shrink-0 w-full"
+      data-name="List Item"
+    >
       <Icon32 />
       <Text45 />
     </div>
@@ -1584,9 +2294,21 @@ function ListItem32() {
 function Icon33() {
   return (
     <div className="relative shrink-0 size-[12.25px]" data-name="Icon">
-      <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 12.25 12.25">
+      <svg
+        className="block size-full"
+        fill="none"
+        preserveAspectRatio="none"
+        viewBox="0 0 12.25 12.25"
+      >
         <g id="Icon">
-          <path d={svgPaths.p2dbd6600} id="Vector" stroke="var(--stroke-0, #00BC7D)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.02083" />
+          <path
+            d={svgPaths.p2dbd6600}
+            id="Vector"
+            stroke="var(--stroke-0, #00BC7D)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.02083"
+          />
         </g>
       </svg>
     </div>
@@ -1597,7 +2319,9 @@ function Text46() {
   return (
     <div className="h-[19.5px] relative shrink-0 w-[170.141px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[19.5px] left-0 not-italic text-[#45556c] text-[13px] top-px tracking-[-0.0762px]">Custom SLA (up to 99.99%)</p>
+        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[19.5px] left-0 not-italic text-[#45556c] text-[13px] top-px tracking-[-0.0762px]">
+          Custom SLA (up to 99.99%)
+        </p>
       </div>
     </div>
   );
@@ -1605,7 +2329,10 @@ function Text46() {
 
 function ListItem33() {
   return (
-    <div className="content-stretch flex gap-[7px] h-[19.5px] items-start relative shrink-0 w-full" data-name="List Item">
+    <div
+      className="content-stretch flex gap-[7px] h-[19.5px] items-start relative shrink-0 w-full"
+      data-name="List Item"
+    >
       <Icon33 />
       <Text46 />
     </div>
@@ -1615,9 +2342,21 @@ function ListItem33() {
 function Icon34() {
   return (
     <div className="relative shrink-0 size-[12.25px]" data-name="Icon">
-      <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 12.25 12.25">
+      <svg
+        className="block size-full"
+        fill="none"
+        preserveAspectRatio="none"
+        viewBox="0 0 12.25 12.25"
+      >
         <g id="Icon">
-          <path d={svgPaths.p2dbd6600} id="Vector" stroke="var(--stroke-0, #00BC7D)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.02083" />
+          <path
+            d={svgPaths.p2dbd6600}
+            id="Vector"
+            stroke="var(--stroke-0, #00BC7D)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.02083"
+          />
         </g>
       </svg>
     </div>
@@ -1628,7 +2367,9 @@ function Text47() {
   return (
     <div className="h-[19.5px] relative shrink-0 w-[143.406px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[19.5px] left-0 not-italic text-[#45556c] text-[13px] top-px tracking-[-0.0762px]">Data residency controls</p>
+        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[19.5px] left-0 not-italic text-[#45556c] text-[13px] top-px tracking-[-0.0762px]">
+          Data residency controls
+        </p>
       </div>
     </div>
   );
@@ -1636,7 +2377,10 @@ function Text47() {
 
 function ListItem34() {
   return (
-    <div className="content-stretch flex gap-[7px] h-[19.5px] items-start relative shrink-0 w-full" data-name="List Item">
+    <div
+      className="content-stretch flex gap-[7px] h-[19.5px] items-start relative shrink-0 w-full"
+      data-name="List Item"
+    >
       <Icon34 />
       <Text47 />
     </div>
@@ -1646,9 +2390,21 @@ function ListItem34() {
 function Icon35() {
   return (
     <div className="relative shrink-0 size-[12.25px]" data-name="Icon">
-      <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 12.25 12.25">
+      <svg
+        className="block size-full"
+        fill="none"
+        preserveAspectRatio="none"
+        viewBox="0 0 12.25 12.25"
+      >
         <g id="Icon">
-          <path d={svgPaths.p2dbd6600} id="Vector" stroke="var(--stroke-0, #00BC7D)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.02083" />
+          <path
+            d={svgPaths.p2dbd6600}
+            id="Vector"
+            stroke="var(--stroke-0, #00BC7D)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.02083"
+          />
         </g>
       </svg>
     </div>
@@ -1659,7 +2415,9 @@ function Text48() {
   return (
     <div className="h-[19.5px] relative shrink-0 w-[194.102px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[19.5px] left-0 not-italic text-[#45556c] text-[13px] top-px tracking-[-0.0762px]">Custom connector development</p>
+        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[19.5px] left-0 not-italic text-[#45556c] text-[13px] top-px tracking-[-0.0762px]">
+          Custom connector development
+        </p>
       </div>
     </div>
   );
@@ -1667,7 +2425,10 @@ function Text48() {
 
 function ListItem35() {
   return (
-    <div className="content-stretch flex gap-[7px] h-[19.5px] items-start relative shrink-0 w-full" data-name="List Item">
+    <div
+      className="content-stretch flex gap-[7px] h-[19.5px] items-start relative shrink-0 w-full"
+      data-name="List Item"
+    >
       <Icon35 />
       <Text48 />
     </div>
@@ -1677,9 +2438,21 @@ function ListItem35() {
 function Icon36() {
   return (
     <div className="relative shrink-0 size-[12.25px]" data-name="Icon">
-      <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 12.25 12.25">
+      <svg
+        className="block size-full"
+        fill="none"
+        preserveAspectRatio="none"
+        viewBox="0 0 12.25 12.25"
+      >
         <g id="Icon">
-          <path d={svgPaths.p2dbd6600} id="Vector" stroke="var(--stroke-0, #00BC7D)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.02083" />
+          <path
+            d={svgPaths.p2dbd6600}
+            id="Vector"
+            stroke="var(--stroke-0, #00BC7D)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.02083"
+          />
         </g>
       </svg>
     </div>
@@ -1690,7 +2463,9 @@ function Text49() {
   return (
     <div className="h-[19.5px] relative shrink-0 w-[145.805px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[19.5px] left-0 not-italic text-[#45556c] text-[13px] top-px tracking-[-0.0762px]">Unlimited data retention</p>
+        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[19.5px] left-0 not-italic text-[#45556c] text-[13px] top-px tracking-[-0.0762px]">
+          Unlimited data retention
+        </p>
       </div>
     </div>
   );
@@ -1698,7 +2473,10 @@ function Text49() {
 
 function ListItem36() {
   return (
-    <div className="content-stretch flex gap-[7px] h-[19.5px] items-start relative shrink-0 w-full" data-name="List Item">
+    <div
+      className="content-stretch flex gap-[7px] h-[19.5px] items-start relative shrink-0 w-full"
+      data-name="List Item"
+    >
       <Icon36 />
       <Text49 />
     </div>
@@ -1708,9 +2486,21 @@ function ListItem36() {
 function Icon37() {
   return (
     <div className="relative shrink-0 size-[12.25px]" data-name="Icon">
-      <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 12.25 12.25">
+      <svg
+        className="block size-full"
+        fill="none"
+        preserveAspectRatio="none"
+        viewBox="0 0 12.25 12.25"
+      >
         <g id="Icon">
-          <path d={svgPaths.p2dbd6600} id="Vector" stroke="var(--stroke-0, #00BC7D)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.02083" />
+          <path
+            d={svgPaths.p2dbd6600}
+            id="Vector"
+            stroke="var(--stroke-0, #00BC7D)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.02083"
+          />
         </g>
       </svg>
     </div>
@@ -1721,7 +2511,9 @@ function Text50() {
   return (
     <div className="h-[19.5px] relative shrink-0 w-[133.781px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[19.5px] left-0 not-italic text-[#45556c] text-[13px] top-px tracking-[-0.0762px]">Security review + DPA</p>
+        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[19.5px] left-0 not-italic text-[#45556c] text-[13px] top-px tracking-[-0.0762px]">
+          Security review + DPA
+        </p>
       </div>
     </div>
   );
@@ -1729,7 +2521,10 @@ function Text50() {
 
 function ListItem37() {
   return (
-    <div className="content-stretch flex gap-[7px] h-[19.5px] items-start relative shrink-0 w-full" data-name="List Item">
+    <div
+      className="content-stretch flex gap-[7px] h-[19.5px] items-start relative shrink-0 w-full"
+      data-name="List Item"
+    >
       <Icon37 />
       <Text50 />
     </div>
@@ -1739,9 +2534,21 @@ function ListItem37() {
 function Icon38() {
   return (
     <div className="relative shrink-0 size-[12.25px]" data-name="Icon">
-      <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 12.25 12.25">
+      <svg
+        className="block size-full"
+        fill="none"
+        preserveAspectRatio="none"
+        viewBox="0 0 12.25 12.25"
+      >
         <g id="Icon">
-          <path d={svgPaths.p2dbd6600} id="Vector" stroke="var(--stroke-0, #00BC7D)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.02083" />
+          <path
+            d={svgPaths.p2dbd6600}
+            id="Vector"
+            stroke="var(--stroke-0, #00BC7D)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.02083"
+          />
         </g>
       </svg>
     </div>
@@ -1752,7 +2559,9 @@ function Text51() {
   return (
     <div className="h-[19.5px] relative shrink-0 w-[163.063px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[19.5px] left-0 not-italic text-[#45556c] text-[13px] top-px tracking-[-0.0762px]">Quarterly business reviews</p>
+        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[19.5px] left-0 not-italic text-[#45556c] text-[13px] top-px tracking-[-0.0762px]">
+          Quarterly business reviews
+        </p>
       </div>
     </div>
   );
@@ -1760,7 +2569,10 @@ function Text51() {
 
 function ListItem38() {
   return (
-    <div className="content-stretch flex gap-[7px] h-[19.5px] items-start relative shrink-0 w-full" data-name="List Item">
+    <div
+      className="content-stretch flex gap-[7px] h-[19.5px] items-start relative shrink-0 w-full"
+      data-name="List Item"
+    >
       <Icon38 />
       <Text51 />
     </div>
@@ -1790,9 +2602,14 @@ function List3() {
 
 function Button5() {
   return (
-    <div className="bg-[#3f5185] h-[38.5px] relative rounded-[11px] shrink-0 w-[425.25px]" data-name="Button">
+    <div
+      className="bg-[#3f5185] h-[38.5px] relative rounded-[11px] shrink-0 w-[425.25px]"
+      data-name="Button"
+    >
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="-translate-x-1/2 absolute font-['Inter:Bold',sans-serif] font-bold leading-[17.5px] left-[213.02px] not-italic text-[12.25px] text-center text-white top-[11px] tracking-[-0.0179px]">Contact Sales</p>
+        <p className="-translate-x-1/2 absolute font-['Inter:Bold',sans-serif] font-bold leading-[17.5px] left-[213.02px] not-italic text-[12.25px] text-center text-white top-[11px] tracking-[-0.0179px]">
+          Contact Sales
+        </p>
       </div>
     </div>
   );
@@ -1813,8 +2630,14 @@ function Container20() {
 
 function Container19() {
   return (
-    <div className="bg-white col-2 content-stretch flex flex-col items-start justify-self-stretch p-px relative rounded-[14px] row-2 self-stretch shrink-0" data-name="Container">
-      <div aria-hidden="true" className="absolute border border-[#e2e8f0] border-solid inset-0 pointer-events-none rounded-[14px]" />
+    <div
+      className="bg-white col-2 content-stretch flex flex-col items-start justify-self-stretch p-px relative rounded-[14px] row-2 self-stretch shrink-0"
+      data-name="Container"
+    >
+      <div
+        aria-hidden="true"
+        className="absolute border border-[#e2e8f0] border-solid inset-0 pointer-events-none rounded-[14px]"
+      />
       <Container20 />
     </div>
   );
@@ -1822,7 +2645,10 @@ function Container19() {
 
 function Container2() {
   return (
-    <div className="absolute gap-x-[17.5px] gap-y-[17.5px] grid grid-cols-[repeat(2,minmax(0,1fr))] grid-rows-[__minmax(0,527.88fr)_minmax(0,1fr)] h-[1152.75px] left-[21px] top-[454.97px] w-[956px]" data-name="Container">
+    <div
+      className="absolute gap-x-[17.5px] gap-y-[17.5px] grid grid-cols-[repeat(2,minmax(0,1fr))] grid-rows-[__minmax(0,527.88fr)_minmax(0,1fr)] h-[1152.75px] left-[21px] top-[454.97px] w-[956px]"
+      data-name="Container"
+    >
       <Container3 />
       <Container8 />
       <Container13 />
@@ -1842,8 +2668,13 @@ function Section() {
 
 function Heading1() {
   return (
-    <div className="content-stretch flex h-[31.5px] items-start relative shrink-0 w-full" data-name="Heading 2">
-      <p className="flex-[1_0_0] font-['Inter:Extra_Bold',sans-serif] font-extrabold leading-[31.5px] min-h-px min-w-px not-italic relative text-[#1e2a4a] text-[26.25px] text-center tracking-[0.2355px] whitespace-pre-wrap">Compare All Features</p>
+    <div
+      className="content-stretch flex h-[31.5px] items-start relative shrink-0 w-full"
+      data-name="Heading 2"
+    >
+      <p className="flex-[1_0_0] font-['Inter:Extra_Bold',sans-serif] font-extrabold leading-[31.5px] min-h-px min-w-px not-italic relative text-[#1e2a4a] text-[26.25px] text-center tracking-[0.2355px] whitespace-pre-wrap">
+        Compare All Features
+      </p>
     </div>
   );
 }
@@ -1858,7 +2689,10 @@ function Paragraph9() {
 
 function Container24() {
   return (
-    <div className="content-stretch flex flex-col gap-[10.5px] h-[63px] items-start relative shrink-0 w-full" data-name="Container">
+    <div
+      className="content-stretch flex flex-col gap-[10.5px] h-[63px] items-start relative shrink-0 w-full"
+      data-name="Container"
+    >
       <Heading1 />
       <Paragraph9 />
     </div>
@@ -1868,7 +2702,9 @@ function Container24() {
 function Container27() {
   return (
     <div className="absolute h-[45.5px] left-0 top-0 w-[190.797px]" data-name="Container">
-      <p className="absolute font-['Inter:Bold',sans-serif] font-bold leading-[17.5px] left-[14px] not-italic text-[#62748e] text-[12.25px] top-[14.5px] tracking-[-0.0179px]">Feature</p>
+      <p className="absolute font-['Inter:Bold',sans-serif] font-bold leading-[17.5px] left-[14px] not-italic text-[#62748e] text-[12.25px] top-[14.5px] tracking-[-0.0179px]">
+        Feature
+      </p>
     </div>
   );
 }
@@ -1876,7 +2712,9 @@ function Container27() {
 function Container28() {
   return (
     <div className="absolute h-[45.5px] left-[190.8px] top-0 w-[190.797px]" data-name="Container">
-      <p className="-translate-x-1/2 absolute font-['Inter:Bold',sans-serif] font-bold leading-[17.5px] left-[96.09px] not-italic text-[#1e2a4a] text-[12.25px] text-center top-[14.5px] tracking-[-0.0179px]">Starter</p>
+      <p className="-translate-x-1/2 absolute font-['Inter:Bold',sans-serif] font-bold leading-[17.5px] left-[96.09px] not-italic text-[#1e2a4a] text-[12.25px] text-center top-[14.5px] tracking-[-0.0179px]">
+        Starter
+      </p>
     </div>
   );
 }
@@ -1884,7 +2722,9 @@ function Container28() {
 function Container29() {
   return (
     <div className="absolute h-[45.5px] left-[381.59px] top-0 w-[190.805px]" data-name="Container">
-      <p className="-translate-x-1/2 absolute font-['Inter:Bold',sans-serif] font-bold leading-[17.5px] left-[95.45px] not-italic text-[#1e2a4a] text-[12.25px] text-center top-[14.5px] tracking-[-0.0179px]">Growth</p>
+      <p className="-translate-x-1/2 absolute font-['Inter:Bold',sans-serif] font-bold leading-[17.5px] left-[95.45px] not-italic text-[#1e2a4a] text-[12.25px] text-center top-[14.5px] tracking-[-0.0179px]">
+        Growth
+      </p>
     </div>
   );
 }
@@ -1892,7 +2732,9 @@ function Container29() {
 function Container30() {
   return (
     <div className="absolute h-[45.5px] left-[572.4px] top-0 w-[190.797px]" data-name="Container">
-      <p className="-translate-x-1/2 absolute font-['Inter:Bold',sans-serif] font-bold leading-[17.5px] left-[95.73px] not-italic text-[#f54476] text-[12.25px] text-center top-[14.5px] tracking-[-0.0179px]">Professional</p>
+      <p className="-translate-x-1/2 absolute font-['Inter:Bold',sans-serif] font-bold leading-[17.5px] left-[95.73px] not-italic text-[#f54476] text-[12.25px] text-center top-[14.5px] tracking-[-0.0179px]">
+        Professional
+      </p>
     </div>
   );
 }
@@ -1900,7 +2742,9 @@ function Container30() {
 function Container31() {
   return (
     <div className="absolute h-[45.5px] left-[763.2px] top-0 w-[190.805px]" data-name="Container">
-      <p className="-translate-x-1/2 absolute font-['Inter:Bold',sans-serif] font-bold leading-[17.5px] left-[95.91px] not-italic text-[#1e2a4a] text-[12.25px] text-center top-[14.5px] tracking-[-0.0179px]">Enterprise</p>
+      <p className="-translate-x-1/2 absolute font-['Inter:Bold',sans-serif] font-bold leading-[17.5px] left-[95.91px] not-italic text-[#1e2a4a] text-[12.25px] text-center top-[14.5px] tracking-[-0.0179px]">
+        Enterprise
+      </p>
     </div>
   );
 }
@@ -1908,7 +2752,10 @@ function Container31() {
 function Container26() {
   return (
     <div className="bg-[#f8fafc] h-[46.5px] relative shrink-0 w-full" data-name="Container">
-      <div aria-hidden="true" className="absolute border-[#e2e8f0] border-b border-solid inset-0 pointer-events-none" />
+      <div
+        aria-hidden="true"
+        className="absolute border-[#e2e8f0] border-b border-solid inset-0 pointer-events-none"
+      />
       <Container27 />
       <Container28 />
       <Container29 />
@@ -1921,15 +2768,23 @@ function Container26() {
 function Container34() {
   return (
     <div className="absolute h-[34px] left-0 top-0 w-[954px]" data-name="Container">
-      <p className="absolute font-['Inter:Black',sans-serif] font-black leading-[16.5px] left-[14px] not-italic text-[#3f5185] text-[11px] top-[9.25px] tracking-[1.1645px] uppercase">Capacity</p>
+      <p className="absolute font-['Inter:Black',sans-serif] font-black leading-[16.5px] left-[14px] not-italic text-[#3f5185] text-[11px] top-[9.25px] tracking-[1.1645px] uppercase">
+        Capacity
+      </p>
     </div>
   );
 }
 
 function Container33() {
   return (
-    <div className="bg-[rgba(63,81,133,0.05)] h-[35px] relative shrink-0 w-full" data-name="Container">
-      <div aria-hidden="true" className="absolute border-[#f1f5f9] border-b border-solid inset-0 pointer-events-none" />
+    <div
+      className="bg-[rgba(63,81,133,0.05)] h-[35px] relative shrink-0 w-full"
+      data-name="Container"
+    >
+      <div
+        aria-hidden="true"
+        className="absolute border-[#f1f5f9] border-b border-solid inset-0 pointer-events-none"
+      />
       <Container34 />
     </div>
   );
@@ -1940,22 +2795,61 @@ function Icon39() {
     <div className="h-[10.5px] overflow-clip relative shrink-0 w-full" data-name="Icon">
       <div className="absolute inset-[8.33%]" data-name="Vector">
         <div className="absolute inset-[-5%]">
-          <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 9.625 9.625">
-            <path d={svgPaths.p26bf4e40} id="Vector" stroke="var(--stroke-0, #CAD5E2)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="0.875" />
+          <svg
+            className="block size-full"
+            fill="none"
+            preserveAspectRatio="none"
+            viewBox="0 0 9.625 9.625"
+          >
+            <path
+              d={svgPaths.p26bf4e40}
+              id="Vector"
+              stroke="var(--stroke-0, #CAD5E2)"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="0.875"
+            />
           </svg>
         </div>
       </div>
       <div className="absolute bottom-[33.33%] left-1/2 right-1/2 top-1/2" data-name="Vector">
         <div className="absolute inset-[-25%_-0.44px]">
-          <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 0.875 2.625">
-            <path d="M0.4375 2.1875V0.4375" id="Vector" stroke="var(--stroke-0, #CAD5E2)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="0.875" />
+          <svg
+            className="block size-full"
+            fill="none"
+            preserveAspectRatio="none"
+            viewBox="0 0 0.875 2.625"
+          >
+            <path
+              d="M0.4375 2.1875V0.4375"
+              id="Vector"
+              stroke="var(--stroke-0, #CAD5E2)"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="0.875"
+            />
           </svg>
         </div>
       </div>
-      <div className="absolute bottom-[66.67%] left-1/2 right-[49.96%] top-[33.33%]" data-name="Vector">
+      <div
+        className="absolute bottom-[66.67%] left-1/2 right-[49.96%] top-[33.33%]"
+        data-name="Vector"
+      >
         <div className="absolute inset-[-0.44px]">
-          <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 0.879375 0.875">
-            <path d="M0.4375 0.4375H0.441875" id="Vector" stroke="var(--stroke-0, #CAD5E2)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="0.875" />
+          <svg
+            className="block size-full"
+            fill="none"
+            preserveAspectRatio="none"
+            viewBox="0 0 0.879375 0.875"
+          >
+            <path
+              d="M0.4375 0.4375H0.441875"
+              id="Vector"
+              stroke="var(--stroke-0, #CAD5E2)"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="0.875"
+            />
           </svg>
         </div>
       </div>
@@ -1965,7 +2859,10 @@ function Icon39() {
 
 function Text52() {
   return (
-    <div className="absolute content-stretch flex flex-col items-start left-[126.52px] size-[10.5px] top-[15.75px]" data-name="Text">
+    <div
+      className="absolute content-stretch flex flex-col items-start left-[126.52px] size-[10.5px] top-[15.75px]"
+      data-name="Text"
+    >
       <Icon39 />
     </div>
   );
@@ -1974,7 +2871,9 @@ function Text52() {
 function Container36() {
   return (
     <div className="absolute h-[42px] left-0 top-0 w-[190.797px]" data-name="Container">
-      <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-[12.25px] not-italic text-[#314158] text-[12.25px] top-[12.75px] tracking-[-0.0179px]">Native Connectors</p>
+      <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-[12.25px] not-italic text-[#314158] text-[12.25px] top-[12.75px] tracking-[-0.0179px]">
+        Native Connectors
+      </p>
       <Text52 />
     </div>
   );
@@ -1984,7 +2883,9 @@ function Text53() {
   return (
     <div className="h-[17.5px] relative shrink-0 w-[7.836px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">3</p>
+        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">
+          3
+        </p>
       </div>
     </div>
   );
@@ -1992,7 +2893,10 @@ function Text53() {
 
 function Container37() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[190.8px] pr-[0.008px] top-0 w-[190.797px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[190.8px] pr-[0.008px] top-0 w-[190.797px]"
+      data-name="Container"
+    >
       <Text53 />
     </div>
   );
@@ -2002,7 +2906,9 @@ function Text54() {
   return (
     <div className="h-[17.5px] relative shrink-0 w-[13.781px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">10</p>
+        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">
+          10
+        </p>
       </div>
     </div>
   );
@@ -2010,7 +2916,10 @@ function Text54() {
 
 function Container38() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[381.59px] pr-[0.008px] top-0 w-[190.805px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[381.59px] pr-[0.008px] top-0 w-[190.805px]"
+      data-name="Container"
+    >
       <Text54 />
     </div>
   );
@@ -2020,7 +2929,9 @@ function Text55() {
   return (
     <div className="h-[17.5px] relative shrink-0 w-[56.227px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">Unlimited</p>
+        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">
+          Unlimited
+        </p>
       </div>
     </div>
   );
@@ -2028,7 +2939,10 @@ function Text55() {
 
 function Container39() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[572.4px] pr-[0.008px] top-0 w-[190.797px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[572.4px] pr-[0.008px] top-0 w-[190.797px]"
+      data-name="Container"
+    >
       <Text55 />
     </div>
   );
@@ -2038,7 +2952,9 @@ function Text56() {
   return (
     <div className="h-[17.5px] relative shrink-0 w-[56.227px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">Unlimited</p>
+        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">
+          Unlimited
+        </p>
       </div>
     </div>
   );
@@ -2046,7 +2962,10 @@ function Text56() {
 
 function Container40() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[763.2px] top-0 w-[190.805px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[763.2px] top-0 w-[190.805px]"
+      data-name="Container"
+    >
       <Text56 />
     </div>
   );
@@ -2055,7 +2974,10 @@ function Container40() {
 function Container35() {
   return (
     <div className="h-[43px] relative shrink-0 w-full" data-name="Container">
-      <div aria-hidden="true" className="absolute border-[#f8fafc] border-b border-solid inset-0 pointer-events-none" />
+      <div
+        aria-hidden="true"
+        className="absolute border-[#f8fafc] border-b border-solid inset-0 pointer-events-none"
+      />
       <Container36 />
       <Container37 />
       <Container38 />
@@ -2070,22 +2992,61 @@ function Icon40() {
     <div className="h-[10.5px] overflow-clip relative shrink-0 w-full" data-name="Icon">
       <div className="absolute inset-[8.33%]" data-name="Vector">
         <div className="absolute inset-[-5%]">
-          <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 9.625 9.625">
-            <path d={svgPaths.p26bf4e40} id="Vector" stroke="var(--stroke-0, #CAD5E2)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="0.875" />
+          <svg
+            className="block size-full"
+            fill="none"
+            preserveAspectRatio="none"
+            viewBox="0 0 9.625 9.625"
+          >
+            <path
+              d={svgPaths.p26bf4e40}
+              id="Vector"
+              stroke="var(--stroke-0, #CAD5E2)"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="0.875"
+            />
           </svg>
         </div>
       </div>
       <div className="absolute bottom-[33.33%] left-1/2 right-1/2 top-1/2" data-name="Vector">
         <div className="absolute inset-[-25%_-0.44px]">
-          <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 0.875 2.625">
-            <path d="M0.4375 2.1875V0.4375" id="Vector" stroke="var(--stroke-0, #CAD5E2)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="0.875" />
+          <svg
+            className="block size-full"
+            fill="none"
+            preserveAspectRatio="none"
+            viewBox="0 0 0.875 2.625"
+          >
+            <path
+              d="M0.4375 2.1875V0.4375"
+              id="Vector"
+              stroke="var(--stroke-0, #CAD5E2)"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="0.875"
+            />
           </svg>
         </div>
       </div>
-      <div className="absolute bottom-[66.67%] left-1/2 right-[49.96%] top-[33.33%]" data-name="Vector">
+      <div
+        className="absolute bottom-[66.67%] left-1/2 right-[49.96%] top-[33.33%]"
+        data-name="Vector"
+      >
         <div className="absolute inset-[-0.44px]">
-          <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 0.879375 0.875">
-            <path d="M0.4375 0.4375H0.441875" id="Vector" stroke="var(--stroke-0, #CAD5E2)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="0.875" />
+          <svg
+            className="block size-full"
+            fill="none"
+            preserveAspectRatio="none"
+            viewBox="0 0 0.879375 0.875"
+          >
+            <path
+              d="M0.4375 0.4375H0.441875"
+              id="Vector"
+              stroke="var(--stroke-0, #CAD5E2)"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="0.875"
+            />
           </svg>
         </div>
       </div>
@@ -2095,7 +3056,10 @@ function Icon40() {
 
 function Text57() {
   return (
-    <div className="absolute content-stretch flex flex-col items-start left-[104.91px] size-[10.5px] top-[15.75px]" data-name="Text">
+    <div
+      className="absolute content-stretch flex flex-col items-start left-[104.91px] size-[10.5px] top-[15.75px]"
+      data-name="Text"
+    >
       <Icon40 />
     </div>
   );
@@ -2104,7 +3068,9 @@ function Text57() {
 function Container42() {
   return (
     <div className="absolute h-[42px] left-0 top-0 w-[190.797px]" data-name="Container">
-      <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-[12.25px] not-italic text-[#314158] text-[12.25px] top-[12.75px] tracking-[-0.0179px]">Events / Month</p>
+      <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-[12.25px] not-italic text-[#314158] text-[12.25px] top-[12.75px] tracking-[-0.0179px]">
+        Events / Month
+      </p>
       <Text57 />
     </div>
   );
@@ -2114,7 +3080,9 @@ function Text58() {
   return (
     <div className="h-[17.5px] relative shrink-0 w-[32.633px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">1,000</p>
+        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">
+          1,000
+        </p>
       </div>
     </div>
   );
@@ -2122,7 +3090,10 @@ function Text58() {
 
 function Container43() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[190.8px] pr-[0.008px] top-0 w-[190.797px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[190.8px] pr-[0.008px] top-0 w-[190.797px]"
+      data-name="Container"
+    >
       <Text58 />
     </div>
   );
@@ -2132,7 +3103,9 @@ function Text59() {
   return (
     <div className="h-[17.5px] relative shrink-0 w-[41.922px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">25,000</p>
+        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">
+          25,000
+        </p>
       </div>
     </div>
   );
@@ -2140,7 +3113,10 @@ function Text59() {
 
 function Container44() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[381.59px] pr-[0.008px] top-0 w-[190.805px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[381.59px] pr-[0.008px] top-0 w-[190.805px]"
+      data-name="Container"
+    >
       <Text59 />
     </div>
   );
@@ -2150,7 +3126,9 @@ function Text60() {
   return (
     <div className="h-[17.5px] relative shrink-0 w-[49.93px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">200,000</p>
+        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">
+          200,000
+        </p>
       </div>
     </div>
   );
@@ -2158,7 +3136,10 @@ function Text60() {
 
 function Container45() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[572.4px] pr-[0.008px] top-0 w-[190.797px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[572.4px] pr-[0.008px] top-0 w-[190.797px]"
+      data-name="Container"
+    >
       <Text60 />
     </div>
   );
@@ -2168,7 +3149,9 @@ function Text61() {
   return (
     <div className="h-[17.5px] relative shrink-0 w-[56.227px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">Unlimited</p>
+        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">
+          Unlimited
+        </p>
       </div>
     </div>
   );
@@ -2176,7 +3159,10 @@ function Text61() {
 
 function Container46() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[763.2px] top-0 w-[190.805px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[763.2px] top-0 w-[190.805px]"
+      data-name="Container"
+    >
       <Text61 />
     </div>
   );
@@ -2185,7 +3171,10 @@ function Container46() {
 function Container41() {
   return (
     <div className="h-[43px] relative shrink-0 w-full" data-name="Container">
-      <div aria-hidden="true" className="absolute border-[#f8fafc] border-b border-solid inset-0 pointer-events-none" />
+      <div
+        aria-hidden="true"
+        className="absolute border-[#f8fafc] border-b border-solid inset-0 pointer-events-none"
+      />
       <Container42 />
       <Container43 />
       <Container44 />
@@ -2197,8 +3186,13 @@ function Container41() {
 
 function Container48() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center left-0 p-[12.25px] top-0 w-[190.797px]" data-name="Container">
-      <p className="font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] not-italic relative shrink-0 text-[#314158] text-[12.25px] tracking-[-0.0179px]">Team Members</p>
+    <div
+      className="absolute content-stretch flex h-[42px] items-center left-0 p-[12.25px] top-0 w-[190.797px]"
+      data-name="Container"
+    >
+      <p className="font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] not-italic relative shrink-0 text-[#314158] text-[12.25px] tracking-[-0.0179px]">
+        Team Members
+      </p>
     </div>
   );
 }
@@ -2207,7 +3201,9 @@ function Text62() {
   return (
     <div className="h-[17.5px] relative shrink-0 w-[7.539px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">2</p>
+        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">
+          2
+        </p>
       </div>
     </div>
   );
@@ -2215,7 +3211,10 @@ function Text62() {
 
 function Container49() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[190.8px] pr-[0.008px] top-0 w-[190.797px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[190.8px] pr-[0.008px] top-0 w-[190.797px]"
+      data-name="Container"
+    >
       <Text62 />
     </div>
   );
@@ -2225,7 +3224,9 @@ function Text63() {
   return (
     <div className="h-[17.5px] relative shrink-0 w-[48.891px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">Up to 15</p>
+        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">
+          Up to 15
+        </p>
       </div>
     </div>
   );
@@ -2233,7 +3234,10 @@ function Text63() {
 
 function Container50() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[381.59px] pr-[0.008px] top-0 w-[190.805px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[381.59px] pr-[0.008px] top-0 w-[190.805px]"
+      data-name="Container"
+    >
       <Text63 />
     </div>
   );
@@ -2243,7 +3247,9 @@ function Text64() {
   return (
     <div className="h-[17.5px] relative shrink-0 w-[56.227px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">Unlimited</p>
+        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">
+          Unlimited
+        </p>
       </div>
     </div>
   );
@@ -2251,7 +3257,10 @@ function Text64() {
 
 function Container51() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[572.4px] pr-[0.008px] top-0 w-[190.797px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[572.4px] pr-[0.008px] top-0 w-[190.797px]"
+      data-name="Container"
+    >
       <Text64 />
     </div>
   );
@@ -2261,7 +3270,9 @@ function Text65() {
   return (
     <div className="h-[17.5px] relative shrink-0 w-[56.227px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">Unlimited</p>
+        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">
+          Unlimited
+        </p>
       </div>
     </div>
   );
@@ -2269,7 +3280,10 @@ function Text65() {
 
 function Container52() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[763.2px] top-0 w-[190.805px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[763.2px] top-0 w-[190.805px]"
+      data-name="Container"
+    >
       <Text65 />
     </div>
   );
@@ -2278,7 +3292,10 @@ function Container52() {
 function Container47() {
   return (
     <div className="h-[43px] relative shrink-0 w-full" data-name="Container">
-      <div aria-hidden="true" className="absolute border-[#f8fafc] border-b border-solid inset-0 pointer-events-none" />
+      <div
+        aria-hidden="true"
+        className="absolute border-[#f8fafc] border-b border-solid inset-0 pointer-events-none"
+      />
       <Container48 />
       <Container49 />
       <Container50 />
@@ -2290,8 +3307,13 @@ function Container47() {
 
 function Container54() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center left-0 p-[12.25px] top-0 w-[190.797px]" data-name="Container">
-      <p className="font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] not-italic relative shrink-0 text-[#314158] text-[12.25px] tracking-[-0.0179px]">Data Retention</p>
+    <div
+      className="absolute content-stretch flex h-[42px] items-center left-0 p-[12.25px] top-0 w-[190.797px]"
+      data-name="Container"
+    >
+      <p className="font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] not-italic relative shrink-0 text-[#314158] text-[12.25px] tracking-[-0.0179px]">
+        Data Retention
+      </p>
     </div>
   );
 }
@@ -2300,7 +3322,9 @@ function Text66() {
   return (
     <div className="h-[17.5px] relative shrink-0 w-[38.016px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">7 days</p>
+        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">
+          7 days
+        </p>
       </div>
     </div>
   );
@@ -2308,7 +3332,10 @@ function Text66() {
 
 function Container55() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[190.8px] top-0 w-[190.797px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[190.8px] top-0 w-[190.797px]"
+      data-name="Container"
+    >
       <Text66 />
     </div>
   );
@@ -2318,7 +3345,9 @@ function Text67() {
   return (
     <div className="h-[17.5px] relative shrink-0 w-[46.805px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">90 days</p>
+        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">
+          90 days
+        </p>
       </div>
     </div>
   );
@@ -2326,7 +3355,10 @@ function Text67() {
 
 function Container56() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[381.59px] top-0 w-[190.805px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[381.59px] top-0 w-[190.805px]"
+      data-name="Container"
+    >
       <Text67 />
     </div>
   );
@@ -2336,7 +3368,9 @@ function Text68() {
   return (
     <div className="h-[17.5px] relative shrink-0 w-[34.672px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">1 year</p>
+        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">
+          1 year
+        </p>
       </div>
     </div>
   );
@@ -2344,7 +3378,10 @@ function Text68() {
 
 function Container57() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[572.4px] top-0 w-[190.797px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[572.4px] top-0 w-[190.797px]"
+      data-name="Container"
+    >
       <Text68 />
     </div>
   );
@@ -2354,7 +3391,9 @@ function Text69() {
   return (
     <div className="h-[17.5px] relative shrink-0 w-[56.227px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">Unlimited</p>
+        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">
+          Unlimited
+        </p>
       </div>
     </div>
   );
@@ -2362,7 +3401,10 @@ function Text69() {
 
 function Container58() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[763.2px] top-0 w-[190.805px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[763.2px] top-0 w-[190.805px]"
+      data-name="Container"
+    >
       <Text69 />
     </div>
   );
@@ -2371,7 +3413,10 @@ function Container58() {
 function Container53() {
   return (
     <div className="h-[43px] relative shrink-0 w-full" data-name="Container">
-      <div aria-hidden="true" className="absolute border-[#f8fafc] border-b border-solid inset-0 pointer-events-none" />
+      <div
+        aria-hidden="true"
+        className="absolute border-[#f8fafc] border-b border-solid inset-0 pointer-events-none"
+      />
       <Container54 />
       <Container55 />
       <Container56 />
@@ -2383,8 +3428,13 @@ function Container53() {
 
 function Container60() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center left-0 p-[12.25px] top-0 w-[190.797px]" data-name="Container">
-      <p className="font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] not-italic relative shrink-0 text-[#314158] text-[12.25px] tracking-[-0.0179px]">Context Modes</p>
+    <div
+      className="absolute content-stretch flex h-[42px] items-center left-0 p-[12.25px] top-0 w-[190.797px]"
+      data-name="Container"
+    >
+      <p className="font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] not-italic relative shrink-0 text-[#314158] text-[12.25px] tracking-[-0.0179px]">
+        Context Modes
+      </p>
     </div>
   );
 }
@@ -2393,7 +3443,9 @@ function Text70() {
   return (
     <div className="h-[17.5px] relative shrink-0 w-[7.539px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">2</p>
+        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">
+          2
+        </p>
       </div>
     </div>
   );
@@ -2401,7 +3453,10 @@ function Text70() {
 
 function Container61() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[190.8px] pr-[0.008px] top-0 w-[190.797px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[190.8px] pr-[0.008px] top-0 w-[190.797px]"
+      data-name="Container"
+    >
       <Text70 />
     </div>
   );
@@ -2411,7 +3466,9 @@ function Text71() {
   return (
     <div className="h-[17.5px] relative shrink-0 w-[7.742px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">5</p>
+        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">
+          5
+        </p>
       </div>
     </div>
   );
@@ -2419,7 +3476,10 @@ function Text71() {
 
 function Container62() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[381.59px] top-0 w-[190.805px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[381.59px] top-0 w-[190.805px]"
+      data-name="Container"
+    >
       <Text71 />
     </div>
   );
@@ -2429,7 +3489,9 @@ function Text72() {
   return (
     <div className="h-[17.5px] relative shrink-0 w-[32.102px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">All 10</p>
+        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">
+          All 10
+        </p>
       </div>
     </div>
   );
@@ -2437,7 +3499,10 @@ function Text72() {
 
 function Container63() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[572.4px] pr-[0.008px] top-0 w-[190.797px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[572.4px] pr-[0.008px] top-0 w-[190.797px]"
+      data-name="Container"
+    >
       <Text72 />
     </div>
   );
@@ -2447,7 +3512,9 @@ function Text73() {
   return (
     <div className="h-[17.5px] relative shrink-0 w-[92.102px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">All 10 + Custom</p>
+        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">
+          All 10 + Custom
+        </p>
       </div>
     </div>
   );
@@ -2455,7 +3522,10 @@ function Text73() {
 
 function Container64() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[763.2px] top-0 w-[190.805px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[763.2px] top-0 w-[190.805px]"
+      data-name="Container"
+    >
       <Text73 />
     </div>
   );
@@ -2464,7 +3534,10 @@ function Container64() {
 function Container59() {
   return (
     <div className="h-[43px] relative shrink-0 w-full" data-name="Container">
-      <div aria-hidden="true" className="absolute border-[#f8fafc] border-b border-solid inset-0 pointer-events-none" />
+      <div
+        aria-hidden="true"
+        className="absolute border-[#f8fafc] border-b border-solid inset-0 pointer-events-none"
+      />
       <Container60 />
       <Container61 />
       <Container62 />
@@ -2476,8 +3549,13 @@ function Container59() {
 
 function Container66() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center left-0 p-[12.25px] top-0 w-[190.797px]" data-name="Container">
-      <p className="font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] not-italic relative shrink-0 text-[#314158] text-[12.25px] tracking-[-0.0179px]">Workspace Planes</p>
+    <div
+      className="absolute content-stretch flex h-[42px] items-center left-0 p-[12.25px] top-0 w-[190.797px]"
+      data-name="Container"
+    >
+      <p className="font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] not-italic relative shrink-0 text-[#314158] text-[12.25px] tracking-[-0.0179px]">
+        Workspace Planes
+      </p>
     </div>
   );
 }
@@ -2486,7 +3564,9 @@ function Text74() {
   return (
     <div className="h-[17.5px] relative shrink-0 w-[65.328px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">Workspace</p>
+        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">
+          Workspace
+        </p>
       </div>
     </div>
   );
@@ -2494,7 +3574,10 @@ function Text74() {
 
 function Container67() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[190.8px] top-0 w-[190.797px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[190.8px] top-0 w-[190.797px]"
+      data-name="Container"
+    >
       <Text74 />
     </div>
   );
@@ -2504,7 +3587,9 @@ function Text75() {
   return (
     <div className="h-[17.5px] relative shrink-0 w-[129.453px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">Workspace + Connect</p>
+        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">
+          Workspace + Connect
+        </p>
       </div>
     </div>
   );
@@ -2512,7 +3597,10 @@ function Text75() {
 
 function Container68() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[381.59px] pr-[0.008px] top-0 w-[190.805px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[381.59px] pr-[0.008px] top-0 w-[190.805px]"
+      data-name="Container"
+    >
       <Text75 />
     </div>
   );
@@ -2522,7 +3610,9 @@ function Text76() {
   return (
     <div className="h-[17.5px] relative shrink-0 w-[26.156px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">All 3</p>
+        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">
+          All 3
+        </p>
       </div>
     </div>
   );
@@ -2530,7 +3620,10 @@ function Text76() {
 
 function Container69() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[572.4px] top-0 w-[190.797px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[572.4px] top-0 w-[190.797px]"
+      data-name="Container"
+    >
       <Text76 />
     </div>
   );
@@ -2540,7 +3633,9 @@ function Text77() {
   return (
     <div className="h-[17.5px] relative shrink-0 w-[26.156px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">All 3</p>
+        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">
+          All 3
+        </p>
       </div>
     </div>
   );
@@ -2548,7 +3643,10 @@ function Text77() {
 
 function Container70() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[763.2px] pr-[0.008px] top-0 w-[190.805px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[763.2px] pr-[0.008px] top-0 w-[190.805px]"
+      data-name="Container"
+    >
       <Text77 />
     </div>
   );
@@ -2557,7 +3655,10 @@ function Container70() {
 function Container65() {
   return (
     <div className="h-[43px] relative shrink-0 w-full" data-name="Container">
-      <div aria-hidden="true" className="absolute border-[#f8fafc] border-b border-solid inset-0 pointer-events-none" />
+      <div
+        aria-hidden="true"
+        className="absolute border-[#f8fafc] border-b border-solid inset-0 pointer-events-none"
+      />
       <Container66 />
       <Container67 />
       <Container68 />
@@ -2569,7 +3670,10 @@ function Container65() {
 
 function Container32() {
   return (
-    <div className="content-stretch flex flex-col h-[293px] items-start relative shrink-0 w-full" data-name="Container">
+    <div
+      className="content-stretch flex flex-col h-[293px] items-start relative shrink-0 w-full"
+      data-name="Container"
+    >
       <Container33 />
       <Container35 />
       <Container41 />
@@ -2584,15 +3688,23 @@ function Container32() {
 function Container73() {
   return (
     <div className="absolute h-[34px] left-0 top-0 w-[954px]" data-name="Container">
-      <p className="absolute font-['Inter:Black',sans-serif] font-black leading-[16.5px] left-[14px] not-italic text-[#3f5185] text-[11px] top-[9.25px] tracking-[1.1645px] uppercase">Intelligence</p>
+      <p className="absolute font-['Inter:Black',sans-serif] font-black leading-[16.5px] left-[14px] not-italic text-[#3f5185] text-[11px] top-[9.25px] tracking-[1.1645px] uppercase">
+        Intelligence
+      </p>
     </div>
   );
 }
 
 function Container72() {
   return (
-    <div className="bg-[rgba(63,81,133,0.05)] h-[35px] relative shrink-0 w-full" data-name="Container">
-      <div aria-hidden="true" className="absolute border-[#f1f5f9] border-b border-solid inset-0 pointer-events-none" />
+    <div
+      className="bg-[rgba(63,81,133,0.05)] h-[35px] relative shrink-0 w-full"
+      data-name="Container"
+    >
+      <div
+        aria-hidden="true"
+        className="absolute border-[#f1f5f9] border-b border-solid inset-0 pointer-events-none"
+      />
       <Container73 />
     </div>
   );
@@ -2603,22 +3715,61 @@ function Icon41() {
     <div className="h-[10.5px] overflow-clip relative shrink-0 w-full" data-name="Icon">
       <div className="absolute inset-[8.33%]" data-name="Vector">
         <div className="absolute inset-[-5%]">
-          <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 9.625 9.625">
-            <path d={svgPaths.p26bf4e40} id="Vector" stroke="var(--stroke-0, #CAD5E2)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="0.875" />
+          <svg
+            className="block size-full"
+            fill="none"
+            preserveAspectRatio="none"
+            viewBox="0 0 9.625 9.625"
+          >
+            <path
+              d={svgPaths.p26bf4e40}
+              id="Vector"
+              stroke="var(--stroke-0, #CAD5E2)"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="0.875"
+            />
           </svg>
         </div>
       </div>
       <div className="absolute bottom-[33.33%] left-1/2 right-1/2 top-1/2" data-name="Vector">
         <div className="absolute inset-[-25%_-0.44px]">
-          <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 0.875 2.625">
-            <path d="M0.4375 2.1875V0.4375" id="Vector" stroke="var(--stroke-0, #CAD5E2)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="0.875" />
+          <svg
+            className="block size-full"
+            fill="none"
+            preserveAspectRatio="none"
+            viewBox="0 0 0.875 2.625"
+          >
+            <path
+              d="M0.4375 2.1875V0.4375"
+              id="Vector"
+              stroke="var(--stroke-0, #CAD5E2)"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="0.875"
+            />
           </svg>
         </div>
       </div>
-      <div className="absolute bottom-[66.67%] left-1/2 right-[49.96%] top-[33.33%]" data-name="Vector">
+      <div
+        className="absolute bottom-[66.67%] left-1/2 right-[49.96%] top-[33.33%]"
+        data-name="Vector"
+      >
         <div className="absolute inset-[-0.44px]">
-          <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 0.879375 0.875">
-            <path d="M0.4375 0.4375H0.441875" id="Vector" stroke="var(--stroke-0, #CAD5E2)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="0.875" />
+          <svg
+            className="block size-full"
+            fill="none"
+            preserveAspectRatio="none"
+            viewBox="0 0 0.879375 0.875"
+          >
+            <path
+              d="M0.4375 0.4375H0.441875"
+              id="Vector"
+              stroke="var(--stroke-0, #CAD5E2)"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="0.875"
+            />
           </svg>
         </div>
       </div>
@@ -2628,7 +3779,10 @@ function Icon41() {
 
 function Text78() {
   return (
-    <div className="absolute content-stretch flex flex-col items-start left-[111.95px] size-[10.5px] top-[15.75px]" data-name="Text">
+    <div
+      className="absolute content-stretch flex flex-col items-start left-[111.95px] size-[10.5px] top-[15.75px]"
+      data-name="Text"
+    >
       <Icon41 />
     </div>
   );
@@ -2637,7 +3791,9 @@ function Text78() {
 function Container75() {
   return (
     <div className="absolute h-[42px] left-0 top-0 w-[190.797px]" data-name="Container">
-      <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-[12.25px] not-italic text-[#314158] text-[12.25px] top-[12.75px] tracking-[-0.0179px]">Unified Intelligence Layer</p>
+      <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-[12.25px] not-italic text-[#314158] text-[12.25px] top-[12.75px] tracking-[-0.0179px]">
+        Unified Intelligence Layer
+      </p>
       <Text78 />
     </div>
   );
@@ -2648,7 +3804,14 @@ function Icon42() {
     <div className="relative shrink-0 size-[14px]" data-name="Icon">
       <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 14 14">
         <g id="Icon">
-          <path d={svgPaths.p3de7e600} id="Vector" stroke="var(--stroke-0, #00BC7D)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
+          <path
+            d={svgPaths.p3de7e600}
+            id="Vector"
+            stroke="var(--stroke-0, #00BC7D)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
         </g>
       </svg>
     </div>
@@ -2657,7 +3820,10 @@ function Icon42() {
 
 function Container76() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[190.8px] top-0 w-[190.797px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[190.8px] top-0 w-[190.797px]"
+      data-name="Container"
+    >
       <Icon42 />
     </div>
   );
@@ -2668,7 +3834,14 @@ function Icon43() {
     <div className="relative shrink-0 size-[14px]" data-name="Icon">
       <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 14 14">
         <g id="Icon">
-          <path d={svgPaths.p3de7e600} id="Vector" stroke="var(--stroke-0, #00BC7D)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
+          <path
+            d={svgPaths.p3de7e600}
+            id="Vector"
+            stroke="var(--stroke-0, #00BC7D)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
         </g>
       </svg>
     </div>
@@ -2677,7 +3850,10 @@ function Icon43() {
 
 function Container77() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[381.59px] pr-[0.008px] top-0 w-[190.805px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[381.59px] pr-[0.008px] top-0 w-[190.805px]"
+      data-name="Container"
+    >
       <Icon43 />
     </div>
   );
@@ -2688,7 +3864,14 @@ function Icon44() {
     <div className="relative shrink-0 size-[14px]" data-name="Icon">
       <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 14 14">
         <g id="Icon">
-          <path d={svgPaths.p3de7e600} id="Vector" stroke="var(--stroke-0, #00BC7D)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
+          <path
+            d={svgPaths.p3de7e600}
+            id="Vector"
+            stroke="var(--stroke-0, #00BC7D)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
         </g>
       </svg>
     </div>
@@ -2697,7 +3880,10 @@ function Icon44() {
 
 function Container78() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[572.4px] top-0 w-[190.797px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[572.4px] top-0 w-[190.797px]"
+      data-name="Container"
+    >
       <Icon44 />
     </div>
   );
@@ -2708,7 +3894,14 @@ function Icon45() {
     <div className="relative shrink-0 size-[14px]" data-name="Icon">
       <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 14 14">
         <g id="Icon">
-          <path d={svgPaths.p3de7e600} id="Vector" stroke="var(--stroke-0, #00BC7D)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
+          <path
+            d={svgPaths.p3de7e600}
+            id="Vector"
+            stroke="var(--stroke-0, #00BC7D)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
         </g>
       </svg>
     </div>
@@ -2717,7 +3910,10 @@ function Icon45() {
 
 function Container79() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[763.2px] pr-[0.008px] top-0 w-[190.805px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[763.2px] pr-[0.008px] top-0 w-[190.805px]"
+      data-name="Container"
+    >
       <Icon45 />
     </div>
   );
@@ -2726,7 +3922,10 @@ function Container79() {
 function Container74() {
   return (
     <div className="h-[43px] relative shrink-0 w-full" data-name="Container">
-      <div aria-hidden="true" className="absolute border-[#f8fafc] border-b border-solid inset-0 pointer-events-none" />
+      <div
+        aria-hidden="true"
+        className="absolute border-[#f8fafc] border-b border-solid inset-0 pointer-events-none"
+      />
       <Container75 />
       <Container76 />
       <Container77 />
@@ -2741,22 +3940,61 @@ function Icon46() {
     <div className="h-[10.5px] overflow-clip relative shrink-0 w-full" data-name="Icon">
       <div className="absolute inset-[8.33%]" data-name="Vector">
         <div className="absolute inset-[-5%]">
-          <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 9.625 9.625">
-            <path d={svgPaths.p26bf4e40} id="Vector" stroke="var(--stroke-0, #CAD5E2)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="0.875" />
+          <svg
+            className="block size-full"
+            fill="none"
+            preserveAspectRatio="none"
+            viewBox="0 0 9.625 9.625"
+          >
+            <path
+              d={svgPaths.p26bf4e40}
+              id="Vector"
+              stroke="var(--stroke-0, #CAD5E2)"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="0.875"
+            />
           </svg>
         </div>
       </div>
       <div className="absolute bottom-[33.33%] left-1/2 right-1/2 top-1/2" data-name="Vector">
         <div className="absolute inset-[-25%_-0.44px]">
-          <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 0.875 2.625">
-            <path d="M0.4375 2.1875V0.4375" id="Vector" stroke="var(--stroke-0, #CAD5E2)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="0.875" />
+          <svg
+            className="block size-full"
+            fill="none"
+            preserveAspectRatio="none"
+            viewBox="0 0 0.875 2.625"
+          >
+            <path
+              d="M0.4375 2.1875V0.4375"
+              id="Vector"
+              stroke="var(--stroke-0, #CAD5E2)"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="0.875"
+            />
           </svg>
         </div>
       </div>
-      <div className="absolute bottom-[66.67%] left-1/2 right-[49.96%] top-[33.33%]" data-name="Vector">
+      <div
+        className="absolute bottom-[66.67%] left-1/2 right-[49.96%] top-[33.33%]"
+        data-name="Vector"
+      >
         <div className="absolute inset-[-0.44px]">
-          <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 0.879375 0.875">
-            <path d="M0.4375 0.4375H0.441875" id="Vector" stroke="var(--stroke-0, #CAD5E2)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="0.875" />
+          <svg
+            className="block size-full"
+            fill="none"
+            preserveAspectRatio="none"
+            viewBox="0 0 0.879375 0.875"
+          >
+            <path
+              d="M0.4375 0.4375H0.441875"
+              id="Vector"
+              stroke="var(--stroke-0, #CAD5E2)"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="0.875"
+            />
           </svg>
         </div>
       </div>
@@ -2766,7 +4004,10 @@ function Icon46() {
 
 function Text79() {
   return (
-    <div className="absolute content-stretch flex flex-col items-start left-[116.81px] size-[10.5px] top-[15.75px]" data-name="Text">
+    <div
+      className="absolute content-stretch flex flex-col items-start left-[116.81px] size-[10.5px] top-[15.75px]"
+      data-name="Text"
+    >
       <Icon46 />
     </div>
   );
@@ -2775,7 +4016,9 @@ function Text79() {
 function Container81() {
   return (
     <div className="absolute h-[42px] left-0 top-0 w-[190.797px]" data-name="Container">
-      <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-[12.25px] not-italic text-[#314158] text-[12.25px] top-[12.75px] tracking-[-0.0179px]">Entity Resolution</p>
+      <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-[12.25px] not-italic text-[#314158] text-[12.25px] top-[12.75px] tracking-[-0.0179px]">
+        Entity Resolution
+      </p>
       <Text79 />
     </div>
   );
@@ -2785,7 +4028,9 @@ function Text80() {
   return (
     <div className="h-[17.5px] relative shrink-0 w-[31.773px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">Basic</p>
+        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">
+          Basic
+        </p>
       </div>
     </div>
   );
@@ -2793,7 +4038,10 @@ function Text80() {
 
 function Container82() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[190.8px] pr-[0.008px] top-0 w-[190.797px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[190.8px] pr-[0.008px] top-0 w-[190.797px]"
+      data-name="Container"
+    >
       <Text80 />
     </div>
   );
@@ -2803,7 +4051,9 @@ function Text81() {
   return (
     <div className="h-[17.5px] relative shrink-0 w-[38.758px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">99.4%</p>
+        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">
+          99.4%
+        </p>
       </div>
     </div>
   );
@@ -2811,7 +4061,10 @@ function Text81() {
 
 function Container83() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[381.59px] top-0 w-[190.805px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[381.59px] top-0 w-[190.805px]"
+      data-name="Container"
+    >
       <Text81 />
     </div>
   );
@@ -2821,7 +4074,9 @@ function Text82() {
   return (
     <div className="h-[17.5px] relative shrink-0 w-[38.758px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">99.4%</p>
+        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">
+          99.4%
+        </p>
       </div>
     </div>
   );
@@ -2829,7 +4084,10 @@ function Text82() {
 
 function Container84() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[572.4px] pr-[0.008px] top-0 w-[190.797px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[572.4px] pr-[0.008px] top-0 w-[190.797px]"
+      data-name="Container"
+    >
       <Text82 />
     </div>
   );
@@ -2839,7 +4097,9 @@ function Text83() {
   return (
     <div className="h-[17.5px] relative shrink-0 w-[98.766px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">99.4% + Custom</p>
+        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">
+          99.4% + Custom
+        </p>
       </div>
     </div>
   );
@@ -2847,7 +4107,10 @@ function Text83() {
 
 function Container85() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[763.2px] pr-[0.008px] top-0 w-[190.805px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[763.2px] pr-[0.008px] top-0 w-[190.805px]"
+      data-name="Container"
+    >
       <Text83 />
     </div>
   );
@@ -2856,7 +4119,10 @@ function Container85() {
 function Container80() {
   return (
     <div className="h-[43px] relative shrink-0 w-full" data-name="Container">
-      <div aria-hidden="true" className="absolute border-[#f8fafc] border-b border-solid inset-0 pointer-events-none" />
+      <div
+        aria-hidden="true"
+        className="absolute border-[#f8fafc] border-b border-solid inset-0 pointer-events-none"
+      />
       <Container81 />
       <Container82 />
       <Container83 />
@@ -2868,8 +4134,13 @@ function Container80() {
 
 function Container87() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center left-0 p-[12.25px] top-0 w-[190.797px]" data-name="Container">
-      <p className="font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] not-italic relative shrink-0 text-[#314158] text-[12.25px] tracking-[-0.0179px]">Think Engine</p>
+    <div
+      className="absolute content-stretch flex h-[42px] items-center left-0 p-[12.25px] top-0 w-[190.797px]"
+      data-name="Container"
+    >
+      <p className="font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] not-italic relative shrink-0 text-[#314158] text-[12.25px] tracking-[-0.0179px]">
+        Think Engine
+      </p>
     </div>
   );
 }
@@ -2878,7 +4149,9 @@ function Text84() {
   return (
     <div className="h-[17.5px] relative shrink-0 w-[31.773px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">Basic</p>
+        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">
+          Basic
+        </p>
       </div>
     </div>
   );
@@ -2886,7 +4159,10 @@ function Text84() {
 
 function Container88() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[190.8px] pr-[0.008px] top-0 w-[190.797px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[190.8px] pr-[0.008px] top-0 w-[190.797px]"
+      data-name="Container"
+    >
       <Text84 />
     </div>
   );
@@ -2896,7 +4172,9 @@ function Text85() {
   return (
     <div className="h-[17.5px] relative shrink-0 w-[20.914px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">Full</p>
+        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">
+          Full
+        </p>
       </div>
     </div>
   );
@@ -2904,7 +4182,10 @@ function Text85() {
 
 function Container89() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[381.59px] top-0 w-[190.805px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[381.59px] top-0 w-[190.805px]"
+      data-name="Container"
+    >
       <Text85 />
     </div>
   );
@@ -2914,7 +4195,9 @@ function Text86() {
   return (
     <div className="h-[17.5px] relative shrink-0 w-[83.398px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">Full + Memory</p>
+        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">
+          Full + Memory
+        </p>
       </div>
     </div>
   );
@@ -2922,7 +4205,10 @@ function Text86() {
 
 function Container90() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[572.4px] pr-[0.008px] top-0 w-[190.797px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[572.4px] pr-[0.008px] top-0 w-[190.797px]"
+      data-name="Container"
+    >
       <Text86 />
     </div>
   );
@@ -2932,7 +4218,9 @@ function Text87() {
   return (
     <div className="h-[17.5px] relative shrink-0 w-[126.984px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">Full + Custom Models</p>
+        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">
+          Full + Custom Models
+        </p>
       </div>
     </div>
   );
@@ -2940,7 +4228,10 @@ function Text87() {
 
 function Container91() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[763.2px] pr-[0.008px] top-0 w-[190.805px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[763.2px] pr-[0.008px] top-0 w-[190.805px]"
+      data-name="Container"
+    >
       <Text87 />
     </div>
   );
@@ -2949,7 +4240,10 @@ function Container91() {
 function Container86() {
   return (
     <div className="h-[43px] relative shrink-0 w-full" data-name="Container">
-      <div aria-hidden="true" className="absolute border-[#f8fafc] border-b border-solid inset-0 pointer-events-none" />
+      <div
+        aria-hidden="true"
+        className="absolute border-[#f8fafc] border-b border-solid inset-0 pointer-events-none"
+      />
       <Container87 />
       <Container88 />
       <Container89 />
@@ -2964,22 +4258,61 @@ function Icon47() {
     <div className="h-[10.5px] overflow-clip relative shrink-0 w-full" data-name="Icon">
       <div className="absolute inset-[8.33%]" data-name="Vector">
         <div className="absolute inset-[-5%]">
-          <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 9.625 9.625">
-            <path d={svgPaths.p26bf4e40} id="Vector" stroke="var(--stroke-0, #CAD5E2)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="0.875" />
+          <svg
+            className="block size-full"
+            fill="none"
+            preserveAspectRatio="none"
+            viewBox="0 0 9.625 9.625"
+          >
+            <path
+              d={svgPaths.p26bf4e40}
+              id="Vector"
+              stroke="var(--stroke-0, #CAD5E2)"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="0.875"
+            />
           </svg>
         </div>
       </div>
       <div className="absolute bottom-[33.33%] left-1/2 right-1/2 top-1/2" data-name="Vector">
         <div className="absolute inset-[-25%_-0.44px]">
-          <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 0.875 2.625">
-            <path d="M0.4375 2.1875V0.4375" id="Vector" stroke="var(--stroke-0, #CAD5E2)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="0.875" />
+          <svg
+            className="block size-full"
+            fill="none"
+            preserveAspectRatio="none"
+            viewBox="0 0 0.875 2.625"
+          >
+            <path
+              d="M0.4375 2.1875V0.4375"
+              id="Vector"
+              stroke="var(--stroke-0, #CAD5E2)"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="0.875"
+            />
           </svg>
         </div>
       </div>
-      <div className="absolute bottom-[66.67%] left-1/2 right-[49.96%] top-[33.33%]" data-name="Vector">
+      <div
+        className="absolute bottom-[66.67%] left-1/2 right-[49.96%] top-[33.33%]"
+        data-name="Vector"
+      >
         <div className="absolute inset-[-0.44px]">
-          <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 0.879375 0.875">
-            <path d="M0.4375 0.4375H0.441875" id="Vector" stroke="var(--stroke-0, #CAD5E2)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="0.875" />
+          <svg
+            className="block size-full"
+            fill="none"
+            preserveAspectRatio="none"
+            viewBox="0 0 0.879375 0.875"
+          >
+            <path
+              d="M0.4375 0.4375H0.441875"
+              id="Vector"
+              stroke="var(--stroke-0, #CAD5E2)"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="0.875"
+            />
           </svg>
         </div>
       </div>
@@ -2989,7 +4322,10 @@ function Icon47() {
 
 function Text88() {
   return (
-    <div className="absolute content-stretch flex flex-col items-start left-[144.44px] size-[10.5px] top-[15.75px]" data-name="Text">
+    <div
+      className="absolute content-stretch flex flex-col items-start left-[144.44px] size-[10.5px] top-[15.75px]"
+      data-name="Text"
+    >
       <Icon47 />
     </div>
   );
@@ -2998,7 +4334,9 @@ function Text88() {
 function Container93() {
   return (
     <div className="absolute h-[42px] left-0 top-0 w-[190.797px]" data-name="Container">
-      <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-[12.25px] not-italic text-[#314158] text-[12.25px] top-[12.75px] tracking-[-0.0179px]">Dual-Context Scoring</p>
+      <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-[12.25px] not-italic text-[#314158] text-[12.25px] top-[12.75px] tracking-[-0.0179px]">
+        Dual-Context Scoring
+      </p>
       <Text88 />
     </div>
   );
@@ -3009,8 +4347,22 @@ function Icon48() {
     <div className="relative shrink-0 size-[14px]" data-name="Icon">
       <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 14 14">
         <g id="Icon">
-          <path d="M10.5 3.5L3.5 10.5" id="Vector" stroke="var(--stroke-0, #E2E8F0)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
-          <path d="M3.5 3.5L10.5 10.5" id="Vector_2" stroke="var(--stroke-0, #E2E8F0)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
+          <path
+            d="M10.5 3.5L3.5 10.5"
+            id="Vector"
+            stroke="var(--stroke-0, #E2E8F0)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
+          <path
+            d="M3.5 3.5L10.5 10.5"
+            id="Vector_2"
+            stroke="var(--stroke-0, #E2E8F0)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
         </g>
       </svg>
     </div>
@@ -3019,7 +4371,10 @@ function Icon48() {
 
 function Container94() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[190.8px] top-0 w-[190.797px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[190.8px] top-0 w-[190.797px]"
+      data-name="Container"
+    >
       <Icon48 />
     </div>
   );
@@ -3030,7 +4385,14 @@ function Icon49() {
     <div className="relative shrink-0 size-[14px]" data-name="Icon">
       <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 14 14">
         <g id="Icon">
-          <path d={svgPaths.p3de7e600} id="Vector" stroke="var(--stroke-0, #00BC7D)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
+          <path
+            d={svgPaths.p3de7e600}
+            id="Vector"
+            stroke="var(--stroke-0, #00BC7D)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
         </g>
       </svg>
     </div>
@@ -3039,7 +4401,10 @@ function Icon49() {
 
 function Container95() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[381.59px] pr-[0.008px] top-0 w-[190.805px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[381.59px] pr-[0.008px] top-0 w-[190.805px]"
+      data-name="Container"
+    >
       <Icon49 />
     </div>
   );
@@ -3050,7 +4415,14 @@ function Icon50() {
     <div className="relative shrink-0 size-[14px]" data-name="Icon">
       <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 14 14">
         <g id="Icon">
-          <path d={svgPaths.p3de7e600} id="Vector" stroke="var(--stroke-0, #00BC7D)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
+          <path
+            d={svgPaths.p3de7e600}
+            id="Vector"
+            stroke="var(--stroke-0, #00BC7D)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
         </g>
       </svg>
     </div>
@@ -3059,7 +4431,10 @@ function Icon50() {
 
 function Container96() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[572.4px] top-0 w-[190.797px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[572.4px] top-0 w-[190.797px]"
+      data-name="Container"
+    >
       <Icon50 />
     </div>
   );
@@ -3070,7 +4445,14 @@ function Icon51() {
     <div className="relative shrink-0 size-[14px]" data-name="Icon">
       <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 14 14">
         <g id="Icon">
-          <path d={svgPaths.p3de7e600} id="Vector" stroke="var(--stroke-0, #00BC7D)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
+          <path
+            d={svgPaths.p3de7e600}
+            id="Vector"
+            stroke="var(--stroke-0, #00BC7D)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
         </g>
       </svg>
     </div>
@@ -3079,7 +4461,10 @@ function Icon51() {
 
 function Container97() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[763.2px] pr-[0.008px] top-0 w-[190.805px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[763.2px] pr-[0.008px] top-0 w-[190.805px]"
+      data-name="Container"
+    >
       <Icon51 />
     </div>
   );
@@ -3088,7 +4473,10 @@ function Container97() {
 function Container92() {
   return (
     <div className="h-[43px] relative shrink-0 w-full" data-name="Container">
-      <div aria-hidden="true" className="absolute border-[#f8fafc] border-b border-solid inset-0 pointer-events-none" />
+      <div
+        aria-hidden="true"
+        className="absolute border-[#f8fafc] border-b border-solid inset-0 pointer-events-none"
+      />
       <Container93 />
       <Container94 />
       <Container95 />
@@ -3103,22 +4491,61 @@ function Icon52() {
     <div className="h-[10.5px] overflow-clip relative shrink-0 w-full" data-name="Icon">
       <div className="absolute inset-[8.33%]" data-name="Vector">
         <div className="absolute inset-[-5%]">
-          <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 9.625 9.625">
-            <path d={svgPaths.p26bf4e40} id="Vector" stroke="var(--stroke-0, #CAD5E2)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="0.875" />
+          <svg
+            className="block size-full"
+            fill="none"
+            preserveAspectRatio="none"
+            viewBox="0 0 9.625 9.625"
+          >
+            <path
+              d={svgPaths.p26bf4e40}
+              id="Vector"
+              stroke="var(--stroke-0, #CAD5E2)"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="0.875"
+            />
           </svg>
         </div>
       </div>
       <div className="absolute bottom-[33.33%] left-1/2 right-1/2 top-1/2" data-name="Vector">
         <div className="absolute inset-[-25%_-0.44px]">
-          <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 0.875 2.625">
-            <path d="M0.4375 2.1875V0.4375" id="Vector" stroke="var(--stroke-0, #CAD5E2)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="0.875" />
+          <svg
+            className="block size-full"
+            fill="none"
+            preserveAspectRatio="none"
+            viewBox="0 0 0.875 2.625"
+          >
+            <path
+              d="M0.4375 2.1875V0.4375"
+              id="Vector"
+              stroke="var(--stroke-0, #CAD5E2)"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="0.875"
+            />
           </svg>
         </div>
       </div>
-      <div className="absolute bottom-[66.67%] left-1/2 right-[49.96%] top-[33.33%]" data-name="Vector">
+      <div
+        className="absolute bottom-[66.67%] left-1/2 right-[49.96%] top-[33.33%]"
+        data-name="Vector"
+      >
         <div className="absolute inset-[-0.44px]">
-          <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 0.879375 0.875">
-            <path d="M0.4375 0.4375H0.441875" id="Vector" stroke="var(--stroke-0, #CAD5E2)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="0.875" />
+          <svg
+            className="block size-full"
+            fill="none"
+            preserveAspectRatio="none"
+            viewBox="0 0 0.879375 0.875"
+          >
+            <path
+              d="M0.4375 0.4375H0.441875"
+              id="Vector"
+              stroke="var(--stroke-0, #CAD5E2)"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="0.875"
+            />
           </svg>
         </div>
       </div>
@@ -3128,7 +4555,10 @@ function Icon52() {
 
 function Text89() {
   return (
-    <div className="absolute content-stretch flex flex-col items-start left-[114.67px] size-[10.5px] top-[15.75px]" data-name="Text">
+    <div
+      className="absolute content-stretch flex flex-col items-start left-[114.67px] size-[10.5px] top-[15.75px]"
+      data-name="Text"
+    >
       <Icon52 />
     </div>
   );
@@ -3137,7 +4567,9 @@ function Text89() {
 function Container99() {
   return (
     <div className="absolute h-[42px] left-0 top-0 w-[190.797px]" data-name="Container">
-      <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-[12.25px] not-italic text-[#314158] text-[12.25px] top-[12.75px] tracking-[-0.0179px]">Session Memory</p>
+      <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-[12.25px] not-italic text-[#314158] text-[12.25px] top-[12.75px] tracking-[-0.0179px]">
+        Session Memory
+      </p>
       <Text89 />
     </div>
   );
@@ -3148,8 +4580,22 @@ function Icon53() {
     <div className="relative shrink-0 size-[14px]" data-name="Icon">
       <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 14 14">
         <g id="Icon">
-          <path d="M10.5 3.5L3.5 10.5" id="Vector" stroke="var(--stroke-0, #E2E8F0)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
-          <path d="M3.5 3.5L10.5 10.5" id="Vector_2" stroke="var(--stroke-0, #E2E8F0)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
+          <path
+            d="M10.5 3.5L3.5 10.5"
+            id="Vector"
+            stroke="var(--stroke-0, #E2E8F0)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
+          <path
+            d="M3.5 3.5L10.5 10.5"
+            id="Vector_2"
+            stroke="var(--stroke-0, #E2E8F0)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
         </g>
       </svg>
     </div>
@@ -3158,7 +4604,10 @@ function Icon53() {
 
 function Container100() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[190.8px] top-0 w-[190.797px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[190.8px] top-0 w-[190.797px]"
+      data-name="Container"
+    >
       <Icon53 />
     </div>
   );
@@ -3169,7 +4618,14 @@ function Icon54() {
     <div className="relative shrink-0 size-[14px]" data-name="Icon">
       <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 14 14">
         <g id="Icon">
-          <path d={svgPaths.p3de7e600} id="Vector" stroke="var(--stroke-0, #00BC7D)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
+          <path
+            d={svgPaths.p3de7e600}
+            id="Vector"
+            stroke="var(--stroke-0, #00BC7D)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
         </g>
       </svg>
     </div>
@@ -3178,7 +4634,10 @@ function Icon54() {
 
 function Container101() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[381.59px] pr-[0.008px] top-0 w-[190.805px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[381.59px] pr-[0.008px] top-0 w-[190.805px]"
+      data-name="Container"
+    >
       <Icon54 />
     </div>
   );
@@ -3189,7 +4648,14 @@ function Icon55() {
     <div className="relative shrink-0 size-[14px]" data-name="Icon">
       <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 14 14">
         <g id="Icon">
-          <path d={svgPaths.p3de7e600} id="Vector" stroke="var(--stroke-0, #00BC7D)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
+          <path
+            d={svgPaths.p3de7e600}
+            id="Vector"
+            stroke="var(--stroke-0, #00BC7D)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
         </g>
       </svg>
     </div>
@@ -3198,7 +4664,10 @@ function Icon55() {
 
 function Container102() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[572.4px] top-0 w-[190.797px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[572.4px] top-0 w-[190.797px]"
+      data-name="Container"
+    >
       <Icon55 />
     </div>
   );
@@ -3209,7 +4678,14 @@ function Icon56() {
     <div className="relative shrink-0 size-[14px]" data-name="Icon">
       <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 14 14">
         <g id="Icon">
-          <path d={svgPaths.p3de7e600} id="Vector" stroke="var(--stroke-0, #00BC7D)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
+          <path
+            d={svgPaths.p3de7e600}
+            id="Vector"
+            stroke="var(--stroke-0, #00BC7D)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
         </g>
       </svg>
     </div>
@@ -3218,7 +4694,10 @@ function Icon56() {
 
 function Container103() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[763.2px] pr-[0.008px] top-0 w-[190.805px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[763.2px] pr-[0.008px] top-0 w-[190.805px]"
+      data-name="Container"
+    >
       <Icon56 />
     </div>
   );
@@ -3227,7 +4706,10 @@ function Container103() {
 function Container98() {
   return (
     <div className="h-[43px] relative shrink-0 w-full" data-name="Container">
-      <div aria-hidden="true" className="absolute border-[#f8fafc] border-b border-solid inset-0 pointer-events-none" />
+      <div
+        aria-hidden="true"
+        className="absolute border-[#f8fafc] border-b border-solid inset-0 pointer-events-none"
+      />
       <Container99 />
       <Container100 />
       <Container101 />
@@ -3242,22 +4724,61 @@ function Icon57() {
     <div className="h-[10.5px] overflow-clip relative shrink-0 w-full" data-name="Icon">
       <div className="absolute inset-[8.33%]" data-name="Vector">
         <div className="absolute inset-[-5%]">
-          <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 9.625 9.625">
-            <path d={svgPaths.p26bf4e40} id="Vector" stroke="var(--stroke-0, #CAD5E2)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="0.875" />
+          <svg
+            className="block size-full"
+            fill="none"
+            preserveAspectRatio="none"
+            viewBox="0 0 9.625 9.625"
+          >
+            <path
+              d={svgPaths.p26bf4e40}
+              id="Vector"
+              stroke="var(--stroke-0, #CAD5E2)"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="0.875"
+            />
           </svg>
         </div>
       </div>
       <div className="absolute bottom-[33.33%] left-1/2 right-1/2 top-1/2" data-name="Vector">
         <div className="absolute inset-[-25%_-0.44px]">
-          <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 0.875 2.625">
-            <path d="M0.4375 2.1875V0.4375" id="Vector" stroke="var(--stroke-0, #CAD5E2)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="0.875" />
+          <svg
+            className="block size-full"
+            fill="none"
+            preserveAspectRatio="none"
+            viewBox="0 0 0.875 2.625"
+          >
+            <path
+              d="M0.4375 2.1875V0.4375"
+              id="Vector"
+              stroke="var(--stroke-0, #CAD5E2)"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="0.875"
+            />
           </svg>
         </div>
       </div>
-      <div className="absolute bottom-[66.67%] left-1/2 right-[49.96%] top-[33.33%]" data-name="Vector">
+      <div
+        className="absolute bottom-[66.67%] left-1/2 right-[49.96%] top-[33.33%]"
+        data-name="Vector"
+      >
         <div className="absolute inset-[-0.44px]">
-          <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 0.879375 0.875">
-            <path d="M0.4375 0.4375H0.441875" id="Vector" stroke="var(--stroke-0, #CAD5E2)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="0.875" />
+          <svg
+            className="block size-full"
+            fill="none"
+            preserveAspectRatio="none"
+            viewBox="0 0 0.879375 0.875"
+          >
+            <path
+              d="M0.4375 0.4375H0.441875"
+              id="Vector"
+              stroke="var(--stroke-0, #CAD5E2)"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="0.875"
+            />
           </svg>
         </div>
       </div>
@@ -3267,7 +4788,10 @@ function Icon57() {
 
 function Text90() {
   return (
-    <div className="absolute content-stretch flex flex-col items-start left-[147.07px] size-[10.5px] top-[15.75px]" data-name="Text">
+    <div
+      className="absolute content-stretch flex flex-col items-start left-[147.07px] size-[10.5px] top-[15.75px]"
+      data-name="Text"
+    >
       <Icon57 />
     </div>
   );
@@ -3276,7 +4800,9 @@ function Text90() {
 function Container105() {
   return (
     <div className="absolute h-[42px] left-0 top-0 w-[190.797px]" data-name="Container">
-      <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-[12.25px] not-italic text-[#314158] text-[12.25px] top-[12.75px] tracking-[-0.0179px]">Self-Healing Pipelines</p>
+      <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-[12.25px] not-italic text-[#314158] text-[12.25px] top-[12.75px] tracking-[-0.0179px]">
+        Self-Healing Pipelines
+      </p>
       <Text90 />
     </div>
   );
@@ -3287,8 +4813,22 @@ function Icon58() {
     <div className="relative shrink-0 size-[14px]" data-name="Icon">
       <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 14 14">
         <g id="Icon">
-          <path d="M10.5 3.5L3.5 10.5" id="Vector" stroke="var(--stroke-0, #E2E8F0)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
-          <path d="M3.5 3.5L10.5 10.5" id="Vector_2" stroke="var(--stroke-0, #E2E8F0)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
+          <path
+            d="M10.5 3.5L3.5 10.5"
+            id="Vector"
+            stroke="var(--stroke-0, #E2E8F0)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
+          <path
+            d="M3.5 3.5L10.5 10.5"
+            id="Vector_2"
+            stroke="var(--stroke-0, #E2E8F0)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
         </g>
       </svg>
     </div>
@@ -3297,7 +4837,10 @@ function Icon58() {
 
 function Container106() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[190.8px] top-0 w-[190.797px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[190.8px] top-0 w-[190.797px]"
+      data-name="Container"
+    >
       <Icon58 />
     </div>
   );
@@ -3308,8 +4851,22 @@ function Icon59() {
     <div className="relative shrink-0 size-[14px]" data-name="Icon">
       <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 14 14">
         <g id="Icon">
-          <path d="M10.5 3.5L3.5 10.5" id="Vector" stroke="var(--stroke-0, #E2E8F0)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
-          <path d="M3.5 3.5L10.5 10.5" id="Vector_2" stroke="var(--stroke-0, #E2E8F0)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
+          <path
+            d="M10.5 3.5L3.5 10.5"
+            id="Vector"
+            stroke="var(--stroke-0, #E2E8F0)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
+          <path
+            d="M3.5 3.5L10.5 10.5"
+            id="Vector_2"
+            stroke="var(--stroke-0, #E2E8F0)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
         </g>
       </svg>
     </div>
@@ -3318,7 +4875,10 @@ function Icon59() {
 
 function Container107() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[381.59px] pr-[0.008px] top-0 w-[190.805px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[381.59px] pr-[0.008px] top-0 w-[190.805px]"
+      data-name="Container"
+    >
       <Icon59 />
     </div>
   );
@@ -3329,7 +4889,14 @@ function Icon60() {
     <div className="relative shrink-0 size-[14px]" data-name="Icon">
       <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 14 14">
         <g id="Icon">
-          <path d={svgPaths.p3de7e600} id="Vector" stroke="var(--stroke-0, #00BC7D)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
+          <path
+            d={svgPaths.p3de7e600}
+            id="Vector"
+            stroke="var(--stroke-0, #00BC7D)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
         </g>
       </svg>
     </div>
@@ -3338,7 +4905,10 @@ function Icon60() {
 
 function Container108() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[572.4px] top-0 w-[190.797px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[572.4px] top-0 w-[190.797px]"
+      data-name="Container"
+    >
       <Icon60 />
     </div>
   );
@@ -3349,7 +4919,14 @@ function Icon61() {
     <div className="relative shrink-0 size-[14px]" data-name="Icon">
       <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 14 14">
         <g id="Icon">
-          <path d={svgPaths.p3de7e600} id="Vector" stroke="var(--stroke-0, #00BC7D)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
+          <path
+            d={svgPaths.p3de7e600}
+            id="Vector"
+            stroke="var(--stroke-0, #00BC7D)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
         </g>
       </svg>
     </div>
@@ -3358,7 +4935,10 @@ function Icon61() {
 
 function Container109() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[763.2px] pr-[0.008px] top-0 w-[190.805px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[763.2px] pr-[0.008px] top-0 w-[190.805px]"
+      data-name="Container"
+    >
       <Icon61 />
     </div>
   );
@@ -3367,7 +4947,10 @@ function Container109() {
 function Container104() {
   return (
     <div className="h-[43px] relative shrink-0 w-full" data-name="Container">
-      <div aria-hidden="true" className="absolute border-[#f8fafc] border-b border-solid inset-0 pointer-events-none" />
+      <div
+        aria-hidden="true"
+        className="absolute border-[#f8fafc] border-b border-solid inset-0 pointer-events-none"
+      />
       <Container105 />
       <Container106 />
       <Container107 />
@@ -3379,8 +4962,13 @@ function Container104() {
 
 function Container111() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center left-0 p-[12.25px] top-0 w-[190.797px]" data-name="Container">
-      <p className="font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] not-italic relative shrink-0 text-[#314158] text-[12.25px] tracking-[-0.0179px]">Custom ML Models</p>
+    <div
+      className="absolute content-stretch flex h-[42px] items-center left-0 p-[12.25px] top-0 w-[190.797px]"
+      data-name="Container"
+    >
+      <p className="font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] not-italic relative shrink-0 text-[#314158] text-[12.25px] tracking-[-0.0179px]">
+        Custom ML Models
+      </p>
     </div>
   );
 }
@@ -3390,8 +4978,22 @@ function Icon62() {
     <div className="relative shrink-0 size-[14px]" data-name="Icon">
       <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 14 14">
         <g id="Icon">
-          <path d="M10.5 3.5L3.5 10.5" id="Vector" stroke="var(--stroke-0, #E2E8F0)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
-          <path d="M3.5 3.5L10.5 10.5" id="Vector_2" stroke="var(--stroke-0, #E2E8F0)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
+          <path
+            d="M10.5 3.5L3.5 10.5"
+            id="Vector"
+            stroke="var(--stroke-0, #E2E8F0)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
+          <path
+            d="M3.5 3.5L10.5 10.5"
+            id="Vector_2"
+            stroke="var(--stroke-0, #E2E8F0)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
         </g>
       </svg>
     </div>
@@ -3400,7 +5002,10 @@ function Icon62() {
 
 function Container112() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[190.8px] top-0 w-[190.797px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[190.8px] top-0 w-[190.797px]"
+      data-name="Container"
+    >
       <Icon62 />
     </div>
   );
@@ -3411,8 +5016,22 @@ function Icon63() {
     <div className="relative shrink-0 size-[14px]" data-name="Icon">
       <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 14 14">
         <g id="Icon">
-          <path d="M10.5 3.5L3.5 10.5" id="Vector" stroke="var(--stroke-0, #E2E8F0)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
-          <path d="M3.5 3.5L10.5 10.5" id="Vector_2" stroke="var(--stroke-0, #E2E8F0)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
+          <path
+            d="M10.5 3.5L3.5 10.5"
+            id="Vector"
+            stroke="var(--stroke-0, #E2E8F0)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
+          <path
+            d="M3.5 3.5L10.5 10.5"
+            id="Vector_2"
+            stroke="var(--stroke-0, #E2E8F0)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
         </g>
       </svg>
     </div>
@@ -3421,7 +5040,10 @@ function Icon63() {
 
 function Container113() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[381.59px] pr-[0.008px] top-0 w-[190.805px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[381.59px] pr-[0.008px] top-0 w-[190.805px]"
+      data-name="Container"
+    >
       <Icon63 />
     </div>
   );
@@ -3432,8 +5054,22 @@ function Icon64() {
     <div className="relative shrink-0 size-[14px]" data-name="Icon">
       <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 14 14">
         <g id="Icon">
-          <path d="M10.5 3.5L3.5 10.5" id="Vector" stroke="var(--stroke-0, #E2E8F0)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
-          <path d="M3.5 3.5L10.5 10.5" id="Vector_2" stroke="var(--stroke-0, #E2E8F0)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
+          <path
+            d="M10.5 3.5L3.5 10.5"
+            id="Vector"
+            stroke="var(--stroke-0, #E2E8F0)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
+          <path
+            d="M3.5 3.5L10.5 10.5"
+            id="Vector_2"
+            stroke="var(--stroke-0, #E2E8F0)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
         </g>
       </svg>
     </div>
@@ -3442,7 +5078,10 @@ function Icon64() {
 
 function Container114() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[572.4px] top-0 w-[190.797px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[572.4px] top-0 w-[190.797px]"
+      data-name="Container"
+    >
       <Icon64 />
     </div>
   );
@@ -3453,7 +5092,14 @@ function Icon65() {
     <div className="relative shrink-0 size-[14px]" data-name="Icon">
       <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 14 14">
         <g id="Icon">
-          <path d={svgPaths.p3de7e600} id="Vector" stroke="var(--stroke-0, #00BC7D)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
+          <path
+            d={svgPaths.p3de7e600}
+            id="Vector"
+            stroke="var(--stroke-0, #00BC7D)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
         </g>
       </svg>
     </div>
@@ -3462,7 +5108,10 @@ function Icon65() {
 
 function Container115() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[763.2px] pr-[0.008px] top-0 w-[190.805px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[763.2px] pr-[0.008px] top-0 w-[190.805px]"
+      data-name="Container"
+    >
       <Icon65 />
     </div>
   );
@@ -3471,7 +5120,10 @@ function Container115() {
 function Container110() {
   return (
     <div className="h-[43px] relative shrink-0 w-full" data-name="Container">
-      <div aria-hidden="true" className="absolute border-[#f8fafc] border-b border-solid inset-0 pointer-events-none" />
+      <div
+        aria-hidden="true"
+        className="absolute border-[#f8fafc] border-b border-solid inset-0 pointer-events-none"
+      />
       <Container111 />
       <Container112 />
       <Container113 />
@@ -3483,7 +5135,10 @@ function Container110() {
 
 function Container71() {
   return (
-    <div className="content-stretch flex flex-col h-[336px] items-start relative shrink-0 w-full" data-name="Container">
+    <div
+      className="content-stretch flex flex-col h-[336px] items-start relative shrink-0 w-full"
+      data-name="Container"
+    >
       <Container72 />
       <Container74 />
       <Container80 />
@@ -3499,15 +5154,23 @@ function Container71() {
 function Container118() {
   return (
     <div className="absolute h-[34px] left-0 top-0 w-[954px]" data-name="Container">
-      <p className="absolute font-['Inter:Black',sans-serif] font-black leading-[16.5px] left-[14px] not-italic text-[#3f5185] text-[11px] top-[9.25px] tracking-[1.1645px] uppercase">Governance</p>
+      <p className="absolute font-['Inter:Black',sans-serif] font-black leading-[16.5px] left-[14px] not-italic text-[#3f5185] text-[11px] top-[9.25px] tracking-[1.1645px] uppercase">
+        Governance
+      </p>
     </div>
   );
 }
 
 function Container117() {
   return (
-    <div className="bg-[rgba(63,81,133,0.05)] h-[35px] relative shrink-0 w-full" data-name="Container">
-      <div aria-hidden="true" className="absolute border-[#f1f5f9] border-b border-solid inset-0 pointer-events-none" />
+    <div
+      className="bg-[rgba(63,81,133,0.05)] h-[35px] relative shrink-0 w-full"
+      data-name="Container"
+    >
+      <div
+        aria-hidden="true"
+        className="absolute border-[#f1f5f9] border-b border-solid inset-0 pointer-events-none"
+      />
       <Container118 />
     </div>
   );
@@ -3518,22 +5181,61 @@ function Icon66() {
     <div className="h-[10.5px] overflow-clip relative shrink-0 w-full" data-name="Icon">
       <div className="absolute inset-[8.33%]" data-name="Vector">
         <div className="absolute inset-[-5%]">
-          <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 9.625 9.625">
-            <path d={svgPaths.p26bf4e40} id="Vector" stroke="var(--stroke-0, #CAD5E2)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="0.875" />
+          <svg
+            className="block size-full"
+            fill="none"
+            preserveAspectRatio="none"
+            viewBox="0 0 9.625 9.625"
+          >
+            <path
+              d={svgPaths.p26bf4e40}
+              id="Vector"
+              stroke="var(--stroke-0, #CAD5E2)"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="0.875"
+            />
           </svg>
         </div>
       </div>
       <div className="absolute bottom-[33.33%] left-1/2 right-1/2 top-1/2" data-name="Vector">
         <div className="absolute inset-[-25%_-0.44px]">
-          <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 0.875 2.625">
-            <path d="M0.4375 2.1875V0.4375" id="Vector" stroke="var(--stroke-0, #CAD5E2)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="0.875" />
+          <svg
+            className="block size-full"
+            fill="none"
+            preserveAspectRatio="none"
+            viewBox="0 0 0.875 2.625"
+          >
+            <path
+              d="M0.4375 2.1875V0.4375"
+              id="Vector"
+              stroke="var(--stroke-0, #CAD5E2)"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="0.875"
+            />
           </svg>
         </div>
       </div>
-      <div className="absolute bottom-[66.67%] left-1/2 right-[49.96%] top-[33.33%]" data-name="Vector">
+      <div
+        className="absolute bottom-[66.67%] left-1/2 right-[49.96%] top-[33.33%]"
+        data-name="Vector"
+      >
         <div className="absolute inset-[-0.44px]">
-          <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 0.879375 0.875">
-            <path d="M0.4375 0.4375H0.441875" id="Vector" stroke="var(--stroke-0, #CAD5E2)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="0.875" />
+          <svg
+            className="block size-full"
+            fill="none"
+            preserveAspectRatio="none"
+            viewBox="0 0 0.879375 0.875"
+          >
+            <path
+              d="M0.4375 0.4375H0.441875"
+              id="Vector"
+              stroke="var(--stroke-0, #CAD5E2)"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="0.875"
+            />
           </svg>
         </div>
       </div>
@@ -3543,7 +5245,10 @@ function Icon66() {
 
 function Text91() {
   return (
-    <div className="absolute content-stretch flex flex-col items-start left-[125.57px] size-[10.5px] top-[15.75px]" data-name="Text">
+    <div
+      className="absolute content-stretch flex flex-col items-start left-[125.57px] size-[10.5px] top-[15.75px]"
+      data-name="Text"
+    >
       <Icon66 />
     </div>
   );
@@ -3552,7 +5257,9 @@ function Text91() {
 function Container120() {
   return (
     <div className="absolute h-[42px] left-0 top-0 w-[190.797px]" data-name="Container">
-      <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-[12.25px] not-italic text-[#314158] text-[12.25px] top-[12.75px] tracking-[-0.0179px]">Governance Gates</p>
+      <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-[12.25px] not-italic text-[#314158] text-[12.25px] top-[12.75px] tracking-[-0.0179px]">
+        Governance Gates
+      </p>
       <Text91 />
     </div>
   );
@@ -3563,8 +5270,22 @@ function Icon67() {
     <div className="relative shrink-0 size-[14px]" data-name="Icon">
       <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 14 14">
         <g id="Icon">
-          <path d="M10.5 3.5L3.5 10.5" id="Vector" stroke="var(--stroke-0, #E2E8F0)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
-          <path d="M3.5 3.5L10.5 10.5" id="Vector_2" stroke="var(--stroke-0, #E2E8F0)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
+          <path
+            d="M10.5 3.5L3.5 10.5"
+            id="Vector"
+            stroke="var(--stroke-0, #E2E8F0)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
+          <path
+            d="M3.5 3.5L10.5 10.5"
+            id="Vector_2"
+            stroke="var(--stroke-0, #E2E8F0)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
         </g>
       </svg>
     </div>
@@ -3573,7 +5294,10 @@ function Icon67() {
 
 function Container121() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[190.8px] top-0 w-[190.797px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[190.8px] top-0 w-[190.797px]"
+      data-name="Container"
+    >
       <Icon67 />
     </div>
   );
@@ -3583,7 +5307,9 @@ function Text92() {
   return (
     <div className="h-[17.5px] relative shrink-0 w-[31.773px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">Basic</p>
+        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">
+          Basic
+        </p>
       </div>
     </div>
   );
@@ -3591,7 +5317,10 @@ function Text92() {
 
 function Container122() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[381.59px] top-0 w-[190.805px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[381.59px] top-0 w-[190.805px]"
+      data-name="Container"
+    >
       <Text92 />
     </div>
   );
@@ -3601,7 +5330,9 @@ function Text93() {
   return (
     <div className="h-[17.5px] relative shrink-0 w-[58.25px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">Advanced</p>
+        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">
+          Advanced
+        </p>
       </div>
     </div>
   );
@@ -3609,7 +5340,10 @@ function Text93() {
 
 function Container123() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[572.4px] top-0 w-[190.797px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[572.4px] top-0 w-[190.797px]"
+      data-name="Container"
+    >
       <Text93 />
     </div>
   );
@@ -3619,7 +5353,9 @@ function Text94() {
   return (
     <div className="h-[17.5px] relative shrink-0 w-[118.25px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">Advanced + Custom</p>
+        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">
+          Advanced + Custom
+        </p>
       </div>
     </div>
   );
@@ -3627,7 +5363,10 @@ function Text94() {
 
 function Container124() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[763.2px] pr-[0.008px] top-0 w-[190.805px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[763.2px] pr-[0.008px] top-0 w-[190.805px]"
+      data-name="Container"
+    >
       <Text94 />
     </div>
   );
@@ -3636,7 +5375,10 @@ function Container124() {
 function Container119() {
   return (
     <div className="h-[43px] relative shrink-0 w-full" data-name="Container">
-      <div aria-hidden="true" className="absolute border-[#f8fafc] border-b border-solid inset-0 pointer-events-none" />
+      <div
+        aria-hidden="true"
+        className="absolute border-[#f8fafc] border-b border-solid inset-0 pointer-events-none"
+      />
       <Container120 />
       <Container121 />
       <Container122 />
@@ -3648,8 +5390,13 @@ function Container119() {
 
 function Container126() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center left-0 p-[12.25px] top-0 w-[190.797px]" data-name="Container">
-      <p className="font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] not-italic relative shrink-0 text-[#314158] text-[12.25px] tracking-[-0.0179px]">RBAC</p>
+    <div
+      className="absolute content-stretch flex h-[42px] items-center left-0 p-[12.25px] top-0 w-[190.797px]"
+      data-name="Container"
+    >
+      <p className="font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] not-italic relative shrink-0 text-[#314158] text-[12.25px] tracking-[-0.0179px]">
+        RBAC
+      </p>
     </div>
   );
 }
@@ -3659,8 +5406,22 @@ function Icon68() {
     <div className="relative shrink-0 size-[14px]" data-name="Icon">
       <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 14 14">
         <g id="Icon">
-          <path d="M10.5 3.5L3.5 10.5" id="Vector" stroke="var(--stroke-0, #E2E8F0)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
-          <path d="M3.5 3.5L10.5 10.5" id="Vector_2" stroke="var(--stroke-0, #E2E8F0)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
+          <path
+            d="M10.5 3.5L3.5 10.5"
+            id="Vector"
+            stroke="var(--stroke-0, #E2E8F0)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
+          <path
+            d="M3.5 3.5L10.5 10.5"
+            id="Vector_2"
+            stroke="var(--stroke-0, #E2E8F0)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
         </g>
       </svg>
     </div>
@@ -3669,7 +5430,10 @@ function Icon68() {
 
 function Container127() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[190.8px] top-0 w-[190.797px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[190.8px] top-0 w-[190.797px]"
+      data-name="Container"
+    >
       <Icon68 />
     </div>
   );
@@ -3679,7 +5443,9 @@ function Text95() {
   return (
     <div className="h-[17.5px] relative shrink-0 w-[31.773px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">Basic</p>
+        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">
+          Basic
+        </p>
       </div>
     </div>
   );
@@ -3687,7 +5453,10 @@ function Text95() {
 
 function Container128() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[381.59px] top-0 w-[190.805px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[381.59px] top-0 w-[190.805px]"
+      data-name="Container"
+    >
       <Text95 />
     </div>
   );
@@ -3697,7 +5466,9 @@ function Text96() {
   return (
     <div className="h-[17.5px] relative shrink-0 w-[118.07px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">Advanced + Policies</p>
+        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">
+          Advanced + Policies
+        </p>
       </div>
     </div>
   );
@@ -3705,7 +5476,10 @@ function Text96() {
 
 function Container129() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[572.4px] pr-[0.008px] top-0 w-[190.797px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[572.4px] pr-[0.008px] top-0 w-[190.797px]"
+      data-name="Container"
+    >
       <Text96 />
     </div>
   );
@@ -3715,7 +5489,9 @@ function Text97() {
   return (
     <div className="h-[17.5px] relative shrink-0 w-[106.258px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">Enterprise + SCIM</p>
+        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">
+          Enterprise + SCIM
+        </p>
       </div>
     </div>
   );
@@ -3723,7 +5499,10 @@ function Text97() {
 
 function Container130() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[763.2px] top-0 w-[190.805px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[763.2px] top-0 w-[190.805px]"
+      data-name="Container"
+    >
       <Text97 />
     </div>
   );
@@ -3732,7 +5511,10 @@ function Container130() {
 function Container125() {
   return (
     <div className="h-[43px] relative shrink-0 w-full" data-name="Container">
-      <div aria-hidden="true" className="absolute border-[#f8fafc] border-b border-solid inset-0 pointer-events-none" />
+      <div
+        aria-hidden="true"
+        className="absolute border-[#f8fafc] border-b border-solid inset-0 pointer-events-none"
+      />
       <Container126 />
       <Container127 />
       <Container128 />
@@ -3744,8 +5526,13 @@ function Container125() {
 
 function Container132() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center left-0 p-[12.25px] top-0 w-[190.797px]" data-name="Container">
-      <p className="font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] not-italic relative shrink-0 text-[#314158] text-[12.25px] tracking-[-0.0179px]">Audit Trail</p>
+    <div
+      className="absolute content-stretch flex h-[42px] items-center left-0 p-[12.25px] top-0 w-[190.797px]"
+      data-name="Container"
+    >
+      <p className="font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] not-italic relative shrink-0 text-[#314158] text-[12.25px] tracking-[-0.0179px]">
+        Audit Trail
+      </p>
     </div>
   );
 }
@@ -3755,8 +5542,22 @@ function Icon69() {
     <div className="relative shrink-0 size-[14px]" data-name="Icon">
       <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 14 14">
         <g id="Icon">
-          <path d="M10.5 3.5L3.5 10.5" id="Vector" stroke="var(--stroke-0, #E2E8F0)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
-          <path d="M3.5 3.5L10.5 10.5" id="Vector_2" stroke="var(--stroke-0, #E2E8F0)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
+          <path
+            d="M10.5 3.5L3.5 10.5"
+            id="Vector"
+            stroke="var(--stroke-0, #E2E8F0)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
+          <path
+            d="M3.5 3.5L10.5 10.5"
+            id="Vector_2"
+            stroke="var(--stroke-0, #E2E8F0)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
         </g>
       </svg>
     </div>
@@ -3765,7 +5566,10 @@ function Icon69() {
 
 function Container133() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[190.8px] top-0 w-[190.797px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[190.8px] top-0 w-[190.797px]"
+      data-name="Container"
+    >
       <Icon69 />
     </div>
   );
@@ -3775,7 +5579,9 @@ function Text98() {
   return (
     <div className="h-[17.5px] relative shrink-0 w-[46.648px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">30 days</p>
+        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">
+          30 days
+        </p>
       </div>
     </div>
   );
@@ -3783,7 +5589,10 @@ function Text98() {
 
 function Container134() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[381.59px] top-0 w-[190.805px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[381.59px] top-0 w-[190.805px]"
+      data-name="Container"
+    >
       <Text98 />
     </div>
   );
@@ -3793,7 +5602,9 @@ function Text99() {
   return (
     <div className="h-[17.5px] relative shrink-0 w-[34.672px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">1 year</p>
+        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">
+          1 year
+        </p>
       </div>
     </div>
   );
@@ -3801,7 +5612,10 @@ function Text99() {
 
 function Container135() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[572.4px] top-0 w-[190.797px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[572.4px] top-0 w-[190.797px]"
+      data-name="Container"
+    >
       <Text99 />
     </div>
   );
@@ -3811,7 +5625,9 @@ function Text100() {
   return (
     <div className="h-[17.5px] relative shrink-0 w-[56.227px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">Unlimited</p>
+        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">
+          Unlimited
+        </p>
       </div>
     </div>
   );
@@ -3819,7 +5635,10 @@ function Text100() {
 
 function Container136() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[763.2px] top-0 w-[190.805px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[763.2px] top-0 w-[190.805px]"
+      data-name="Container"
+    >
       <Text100 />
     </div>
   );
@@ -3828,7 +5647,10 @@ function Container136() {
 function Container131() {
   return (
     <div className="h-[43px] relative shrink-0 w-full" data-name="Container">
-      <div aria-hidden="true" className="absolute border-[#f8fafc] border-b border-solid inset-0 pointer-events-none" />
+      <div
+        aria-hidden="true"
+        className="absolute border-[#f8fafc] border-b border-solid inset-0 pointer-events-none"
+      />
       <Container132 />
       <Container133 />
       <Container134 />
@@ -3843,22 +5665,61 @@ function Icon70() {
     <div className="h-[10.5px] overflow-clip relative shrink-0 w-full" data-name="Icon">
       <div className="absolute inset-[8.33%]" data-name="Vector">
         <div className="absolute inset-[-5%]">
-          <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 9.625 9.625">
-            <path d={svgPaths.p26bf4e40} id="Vector" stroke="var(--stroke-0, #CAD5E2)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="0.875" />
+          <svg
+            className="block size-full"
+            fill="none"
+            preserveAspectRatio="none"
+            viewBox="0 0 9.625 9.625"
+          >
+            <path
+              d={svgPaths.p26bf4e40}
+              id="Vector"
+              stroke="var(--stroke-0, #CAD5E2)"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="0.875"
+            />
           </svg>
         </div>
       </div>
       <div className="absolute bottom-[33.33%] left-1/2 right-1/2 top-1/2" data-name="Vector">
         <div className="absolute inset-[-25%_-0.44px]">
-          <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 0.875 2.625">
-            <path d="M0.4375 2.1875V0.4375" id="Vector" stroke="var(--stroke-0, #CAD5E2)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="0.875" />
+          <svg
+            className="block size-full"
+            fill="none"
+            preserveAspectRatio="none"
+            viewBox="0 0 0.875 2.625"
+          >
+            <path
+              d="M0.4375 2.1875V0.4375"
+              id="Vector"
+              stroke="var(--stroke-0, #CAD5E2)"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="0.875"
+            />
           </svg>
         </div>
       </div>
-      <div className="absolute bottom-[66.67%] left-1/2 right-[49.96%] top-[33.33%]" data-name="Vector">
+      <div
+        className="absolute bottom-[66.67%] left-1/2 right-[49.96%] top-[33.33%]"
+        data-name="Vector"
+      >
         <div className="absolute inset-[-0.44px]">
-          <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 0.879375 0.875">
-            <path d="M0.4375 0.4375H0.441875" id="Vector" stroke="var(--stroke-0, #CAD5E2)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="0.875" />
+          <svg
+            className="block size-full"
+            fill="none"
+            preserveAspectRatio="none"
+            viewBox="0 0 0.879375 0.875"
+          >
+            <path
+              d="M0.4375 0.4375H0.441875"
+              id="Vector"
+              stroke="var(--stroke-0, #CAD5E2)"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="0.875"
+            />
           </svg>
         </div>
       </div>
@@ -3868,7 +5729,10 @@ function Icon70() {
 
 function Text101() {
   return (
-    <div className="absolute content-stretch flex flex-col items-start left-[136.32px] size-[10.5px] top-[15.75px]" data-name="Text">
+    <div
+      className="absolute content-stretch flex flex-col items-start left-[136.32px] size-[10.5px] top-[15.75px]"
+      data-name="Text"
+    >
       <Icon70 />
     </div>
   );
@@ -3877,7 +5741,9 @@ function Text101() {
 function Container138() {
   return (
     <div className="absolute h-[42px] left-0 top-0 w-[190.797px]" data-name="Container">
-      <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-[12.25px] not-italic text-[#314158] text-[12.25px] top-[12.75px] tracking-[-0.0179px]">Compliance Reports</p>
+      <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-[12.25px] not-italic text-[#314158] text-[12.25px] top-[12.75px] tracking-[-0.0179px]">
+        Compliance Reports
+      </p>
       <Text101 />
     </div>
   );
@@ -3888,8 +5754,22 @@ function Icon71() {
     <div className="relative shrink-0 size-[14px]" data-name="Icon">
       <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 14 14">
         <g id="Icon">
-          <path d="M10.5 3.5L3.5 10.5" id="Vector" stroke="var(--stroke-0, #E2E8F0)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
-          <path d="M3.5 3.5L10.5 10.5" id="Vector_2" stroke="var(--stroke-0, #E2E8F0)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
+          <path
+            d="M10.5 3.5L3.5 10.5"
+            id="Vector"
+            stroke="var(--stroke-0, #E2E8F0)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
+          <path
+            d="M3.5 3.5L10.5 10.5"
+            id="Vector_2"
+            stroke="var(--stroke-0, #E2E8F0)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
         </g>
       </svg>
     </div>
@@ -3898,7 +5778,10 @@ function Icon71() {
 
 function Container139() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[190.8px] top-0 w-[190.797px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[190.8px] top-0 w-[190.797px]"
+      data-name="Container"
+    >
       <Icon71 />
     </div>
   );
@@ -3909,8 +5792,22 @@ function Icon72() {
     <div className="relative shrink-0 size-[14px]" data-name="Icon">
       <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 14 14">
         <g id="Icon">
-          <path d="M10.5 3.5L3.5 10.5" id="Vector" stroke="var(--stroke-0, #E2E8F0)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
-          <path d="M3.5 3.5L10.5 10.5" id="Vector_2" stroke="var(--stroke-0, #E2E8F0)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
+          <path
+            d="M10.5 3.5L3.5 10.5"
+            id="Vector"
+            stroke="var(--stroke-0, #E2E8F0)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
+          <path
+            d="M3.5 3.5L10.5 10.5"
+            id="Vector_2"
+            stroke="var(--stroke-0, #E2E8F0)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
         </g>
       </svg>
     </div>
@@ -3919,7 +5816,10 @@ function Icon72() {
 
 function Container140() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[381.59px] pr-[0.008px] top-0 w-[190.805px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[381.59px] pr-[0.008px] top-0 w-[190.805px]"
+      data-name="Container"
+    >
       <Icon72 />
     </div>
   );
@@ -3930,7 +5830,14 @@ function Icon73() {
     <div className="relative shrink-0 size-[14px]" data-name="Icon">
       <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 14 14">
         <g id="Icon">
-          <path d={svgPaths.p3de7e600} id="Vector" stroke="var(--stroke-0, #00BC7D)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
+          <path
+            d={svgPaths.p3de7e600}
+            id="Vector"
+            stroke="var(--stroke-0, #00BC7D)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
         </g>
       </svg>
     </div>
@@ -3939,7 +5846,10 @@ function Icon73() {
 
 function Container141() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[572.4px] top-0 w-[190.797px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[572.4px] top-0 w-[190.797px]"
+      data-name="Container"
+    >
       <Icon73 />
     </div>
   );
@@ -3950,7 +5860,14 @@ function Icon74() {
     <div className="relative shrink-0 size-[14px]" data-name="Icon">
       <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 14 14">
         <g id="Icon">
-          <path d={svgPaths.p3de7e600} id="Vector" stroke="var(--stroke-0, #00BC7D)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
+          <path
+            d={svgPaths.p3de7e600}
+            id="Vector"
+            stroke="var(--stroke-0, #00BC7D)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
         </g>
       </svg>
     </div>
@@ -3959,7 +5876,10 @@ function Icon74() {
 
 function Container142() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[763.2px] pr-[0.008px] top-0 w-[190.805px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[763.2px] pr-[0.008px] top-0 w-[190.805px]"
+      data-name="Container"
+    >
       <Icon74 />
     </div>
   );
@@ -3968,7 +5888,10 @@ function Container142() {
 function Container137() {
   return (
     <div className="h-[43px] relative shrink-0 w-full" data-name="Container">
-      <div aria-hidden="true" className="absolute border-[#f8fafc] border-b border-solid inset-0 pointer-events-none" />
+      <div
+        aria-hidden="true"
+        className="absolute border-[#f8fafc] border-b border-solid inset-0 pointer-events-none"
+      />
       <Container138 />
       <Container139 />
       <Container140 />
@@ -3980,8 +5903,13 @@ function Container137() {
 
 function Container144() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center left-0 p-[12.25px] top-0 w-[190.797px]" data-name="Container">
-      <p className="font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] not-italic relative shrink-0 text-[#314158] text-[12.25px] tracking-[-0.0179px]">Schema Health Monitoring</p>
+    <div
+      className="absolute content-stretch flex h-[42px] items-center left-0 p-[12.25px] top-0 w-[190.797px]"
+      data-name="Container"
+    >
+      <p className="font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] not-italic relative shrink-0 text-[#314158] text-[12.25px] tracking-[-0.0179px]">
+        Schema Health Monitoring
+      </p>
     </div>
   );
 }
@@ -3991,8 +5919,22 @@ function Icon75() {
     <div className="relative shrink-0 size-[14px]" data-name="Icon">
       <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 14 14">
         <g id="Icon">
-          <path d="M10.5 3.5L3.5 10.5" id="Vector" stroke="var(--stroke-0, #E2E8F0)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
-          <path d="M3.5 3.5L10.5 10.5" id="Vector_2" stroke="var(--stroke-0, #E2E8F0)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
+          <path
+            d="M10.5 3.5L3.5 10.5"
+            id="Vector"
+            stroke="var(--stroke-0, #E2E8F0)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
+          <path
+            d="M3.5 3.5L10.5 10.5"
+            id="Vector_2"
+            stroke="var(--stroke-0, #E2E8F0)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
         </g>
       </svg>
     </div>
@@ -4001,7 +5943,10 @@ function Icon75() {
 
 function Container145() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[190.8px] top-0 w-[190.797px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[190.8px] top-0 w-[190.797px]"
+      data-name="Container"
+    >
       <Icon75 />
     </div>
   );
@@ -4012,7 +5957,14 @@ function Icon76() {
     <div className="relative shrink-0 size-[14px]" data-name="Icon">
       <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 14 14">
         <g id="Icon">
-          <path d={svgPaths.p3de7e600} id="Vector" stroke="var(--stroke-0, #00BC7D)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
+          <path
+            d={svgPaths.p3de7e600}
+            id="Vector"
+            stroke="var(--stroke-0, #00BC7D)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
         </g>
       </svg>
     </div>
@@ -4021,7 +5973,10 @@ function Icon76() {
 
 function Container146() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[381.59px] pr-[0.008px] top-0 w-[190.805px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[381.59px] pr-[0.008px] top-0 w-[190.805px]"
+      data-name="Container"
+    >
       <Icon76 />
     </div>
   );
@@ -4032,7 +5987,14 @@ function Icon77() {
     <div className="relative shrink-0 size-[14px]" data-name="Icon">
       <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 14 14">
         <g id="Icon">
-          <path d={svgPaths.p3de7e600} id="Vector" stroke="var(--stroke-0, #00BC7D)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
+          <path
+            d={svgPaths.p3de7e600}
+            id="Vector"
+            stroke="var(--stroke-0, #00BC7D)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
         </g>
       </svg>
     </div>
@@ -4041,7 +6003,10 @@ function Icon77() {
 
 function Container147() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[572.4px] top-0 w-[190.797px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[572.4px] top-0 w-[190.797px]"
+      data-name="Container"
+    >
       <Icon77 />
     </div>
   );
@@ -4052,7 +6017,14 @@ function Icon78() {
     <div className="relative shrink-0 size-[14px]" data-name="Icon">
       <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 14 14">
         <g id="Icon">
-          <path d={svgPaths.p3de7e600} id="Vector" stroke="var(--stroke-0, #00BC7D)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
+          <path
+            d={svgPaths.p3de7e600}
+            id="Vector"
+            stroke="var(--stroke-0, #00BC7D)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
         </g>
       </svg>
     </div>
@@ -4061,7 +6033,10 @@ function Icon78() {
 
 function Container148() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[763.2px] pr-[0.008px] top-0 w-[190.805px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[763.2px] pr-[0.008px] top-0 w-[190.805px]"
+      data-name="Container"
+    >
       <Icon78 />
     </div>
   );
@@ -4070,7 +6045,10 @@ function Container148() {
 function Container143() {
   return (
     <div className="h-[43px] relative shrink-0 w-full" data-name="Container">
-      <div aria-hidden="true" className="absolute border-[#f8fafc] border-b border-solid inset-0 pointer-events-none" />
+      <div
+        aria-hidden="true"
+        className="absolute border-[#f8fafc] border-b border-solid inset-0 pointer-events-none"
+      />
       <Container144 />
       <Container145 />
       <Container146 />
@@ -4082,7 +6060,10 @@ function Container143() {
 
 function Container116() {
   return (
-    <div className="content-stretch flex flex-col h-[250px] items-start relative shrink-0 w-full" data-name="Container">
+    <div
+      className="content-stretch flex flex-col h-[250px] items-start relative shrink-0 w-full"
+      data-name="Container"
+    >
       <Container117 />
       <Container119 />
       <Container125 />
@@ -4096,15 +6077,23 @@ function Container116() {
 function Container151() {
   return (
     <div className="absolute h-[34px] left-0 top-0 w-[954px]" data-name="Container">
-      <p className="absolute font-['Inter:Black',sans-serif] font-black leading-[16.5px] left-[14px] not-italic text-[#3f5185] text-[11px] top-[9.25px] tracking-[1.1645px] uppercase">Integration</p>
+      <p className="absolute font-['Inter:Black',sans-serif] font-black leading-[16.5px] left-[14px] not-italic text-[#3f5185] text-[11px] top-[9.25px] tracking-[1.1645px] uppercase">
+        Integration
+      </p>
     </div>
   );
 }
 
 function Container150() {
   return (
-    <div className="bg-[rgba(63,81,133,0.05)] h-[35px] relative shrink-0 w-full" data-name="Container">
-      <div aria-hidden="true" className="absolute border-[#f1f5f9] border-b border-solid inset-0 pointer-events-none" />
+    <div
+      className="bg-[rgba(63,81,133,0.05)] h-[35px] relative shrink-0 w-full"
+      data-name="Container"
+    >
+      <div
+        aria-hidden="true"
+        className="absolute border-[#f1f5f9] border-b border-solid inset-0 pointer-events-none"
+      />
       <Container151 />
     </div>
   );
@@ -4115,22 +6104,61 @@ function Icon79() {
     <div className="h-[10.5px] overflow-clip relative shrink-0 w-full" data-name="Icon">
       <div className="absolute inset-[8.33%]" data-name="Vector">
         <div className="absolute inset-[-5%]">
-          <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 9.625 9.625">
-            <path d={svgPaths.p26bf4e40} id="Vector" stroke="var(--stroke-0, #CAD5E2)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="0.875" />
+          <svg
+            className="block size-full"
+            fill="none"
+            preserveAspectRatio="none"
+            viewBox="0 0 9.625 9.625"
+          >
+            <path
+              d={svgPaths.p26bf4e40}
+              id="Vector"
+              stroke="var(--stroke-0, #CAD5E2)"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="0.875"
+            />
           </svg>
         </div>
       </div>
       <div className="absolute bottom-[33.33%] left-1/2 right-1/2 top-1/2" data-name="Vector">
         <div className="absolute inset-[-25%_-0.44px]">
-          <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 0.875 2.625">
-            <path d="M0.4375 2.1875V0.4375" id="Vector" stroke="var(--stroke-0, #CAD5E2)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="0.875" />
+          <svg
+            className="block size-full"
+            fill="none"
+            preserveAspectRatio="none"
+            viewBox="0 0 0.875 2.625"
+          >
+            <path
+              d="M0.4375 2.1875V0.4375"
+              id="Vector"
+              stroke="var(--stroke-0, #CAD5E2)"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="0.875"
+            />
           </svg>
         </div>
       </div>
-      <div className="absolute bottom-[66.67%] left-1/2 right-[49.96%] top-[33.33%]" data-name="Vector">
+      <div
+        className="absolute bottom-[66.67%] left-1/2 right-[49.96%] top-[33.33%]"
+        data-name="Vector"
+      >
         <div className="absolute inset-[-0.44px]">
-          <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 0.879375 0.875">
-            <path d="M0.4375 0.4375H0.441875" id="Vector" stroke="var(--stroke-0, #CAD5E2)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="0.875" />
+          <svg
+            className="block size-full"
+            fill="none"
+            preserveAspectRatio="none"
+            viewBox="0 0 0.879375 0.875"
+          >
+            <path
+              d="M0.4375 0.4375H0.441875"
+              id="Vector"
+              stroke="var(--stroke-0, #CAD5E2)"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="0.875"
+            />
           </svg>
         </div>
       </div>
@@ -4140,7 +6168,10 @@ function Icon79() {
 
 function Text102() {
   return (
-    <div className="absolute content-stretch flex flex-col items-start left-[82.84px] size-[10.5px] top-[15.75px]" data-name="Text">
+    <div
+      className="absolute content-stretch flex flex-col items-start left-[82.84px] size-[10.5px] top-[15.75px]"
+      data-name="Text"
+    >
       <Icon79 />
     </div>
   );
@@ -4149,7 +6180,9 @@ function Text102() {
 function Container153() {
   return (
     <div className="absolute h-[42px] left-0 top-0 w-[190.797px]" data-name="Container">
-      <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-[12.25px] not-italic text-[#314158] text-[12.25px] top-[12.75px] tracking-[-0.0179px]">API Access</p>
+      <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-[12.25px] not-italic text-[#314158] text-[12.25px] top-[12.75px] tracking-[-0.0179px]">
+        API Access
+      </p>
       <Text102 />
     </div>
   );
@@ -4160,8 +6193,22 @@ function Icon80() {
     <div className="relative shrink-0 size-[14px]" data-name="Icon">
       <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 14 14">
         <g id="Icon">
-          <path d="M10.5 3.5L3.5 10.5" id="Vector" stroke="var(--stroke-0, #E2E8F0)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
-          <path d="M3.5 3.5L10.5 10.5" id="Vector_2" stroke="var(--stroke-0, #E2E8F0)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
+          <path
+            d="M10.5 3.5L3.5 10.5"
+            id="Vector"
+            stroke="var(--stroke-0, #E2E8F0)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
+          <path
+            d="M3.5 3.5L10.5 10.5"
+            id="Vector_2"
+            stroke="var(--stroke-0, #E2E8F0)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
         </g>
       </svg>
     </div>
@@ -4170,7 +6217,10 @@ function Icon80() {
 
 function Container154() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[190.8px] top-0 w-[190.797px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[190.8px] top-0 w-[190.797px]"
+      data-name="Container"
+    >
       <Icon80 />
     </div>
   );
@@ -4181,8 +6231,22 @@ function Icon81() {
     <div className="relative shrink-0 size-[14px]" data-name="Icon">
       <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 14 14">
         <g id="Icon">
-          <path d="M10.5 3.5L3.5 10.5" id="Vector" stroke="var(--stroke-0, #E2E8F0)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
-          <path d="M3.5 3.5L10.5 10.5" id="Vector_2" stroke="var(--stroke-0, #E2E8F0)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
+          <path
+            d="M10.5 3.5L3.5 10.5"
+            id="Vector"
+            stroke="var(--stroke-0, #E2E8F0)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
+          <path
+            d="M3.5 3.5L10.5 10.5"
+            id="Vector_2"
+            stroke="var(--stroke-0, #E2E8F0)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
         </g>
       </svg>
     </div>
@@ -4191,7 +6255,10 @@ function Icon81() {
 
 function Container155() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[381.59px] pr-[0.008px] top-0 w-[190.805px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[381.59px] pr-[0.008px] top-0 w-[190.805px]"
+      data-name="Container"
+    >
       <Icon81 />
     </div>
   );
@@ -4202,7 +6269,14 @@ function Icon82() {
     <div className="relative shrink-0 size-[14px]" data-name="Icon">
       <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 14 14">
         <g id="Icon">
-          <path d={svgPaths.p3de7e600} id="Vector" stroke="var(--stroke-0, #00BC7D)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
+          <path
+            d={svgPaths.p3de7e600}
+            id="Vector"
+            stroke="var(--stroke-0, #00BC7D)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
         </g>
       </svg>
     </div>
@@ -4211,7 +6285,10 @@ function Icon82() {
 
 function Container156() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[572.4px] top-0 w-[190.797px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[572.4px] top-0 w-[190.797px]"
+      data-name="Container"
+    >
       <Icon82 />
     </div>
   );
@@ -4222,7 +6299,14 @@ function Icon83() {
     <div className="relative shrink-0 size-[14px]" data-name="Icon">
       <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 14 14">
         <g id="Icon">
-          <path d={svgPaths.p3de7e600} id="Vector" stroke="var(--stroke-0, #00BC7D)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
+          <path
+            d={svgPaths.p3de7e600}
+            id="Vector"
+            stroke="var(--stroke-0, #00BC7D)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
         </g>
       </svg>
     </div>
@@ -4231,7 +6315,10 @@ function Icon83() {
 
 function Container157() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[763.2px] pr-[0.008px] top-0 w-[190.805px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[763.2px] pr-[0.008px] top-0 w-[190.805px]"
+      data-name="Container"
+    >
       <Icon83 />
     </div>
   );
@@ -4240,7 +6327,10 @@ function Container157() {
 function Container152() {
   return (
     <div className="h-[43px] relative shrink-0 w-full" data-name="Container">
-      <div aria-hidden="true" className="absolute border-[#f8fafc] border-b border-solid inset-0 pointer-events-none" />
+      <div
+        aria-hidden="true"
+        className="absolute border-[#f8fafc] border-b border-solid inset-0 pointer-events-none"
+      />
       <Container153 />
       <Container154 />
       <Container155 />
@@ -4252,8 +6342,13 @@ function Container152() {
 
 function Container159() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center left-0 p-[12.25px] top-0 w-[190.797px]" data-name="Container">
-      <p className="font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] not-italic relative shrink-0 text-[#314158] text-[12.25px] tracking-[-0.0179px]">SSO / SAML</p>
+    <div
+      className="absolute content-stretch flex h-[42px] items-center left-0 p-[12.25px] top-0 w-[190.797px]"
+      data-name="Container"
+    >
+      <p className="font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] not-italic relative shrink-0 text-[#314158] text-[12.25px] tracking-[-0.0179px]">
+        SSO / SAML
+      </p>
     </div>
   );
 }
@@ -4263,8 +6358,22 @@ function Icon84() {
     <div className="relative shrink-0 size-[14px]" data-name="Icon">
       <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 14 14">
         <g id="Icon">
-          <path d="M10.5 3.5L3.5 10.5" id="Vector" stroke="var(--stroke-0, #E2E8F0)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
-          <path d="M3.5 3.5L10.5 10.5" id="Vector_2" stroke="var(--stroke-0, #E2E8F0)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
+          <path
+            d="M10.5 3.5L3.5 10.5"
+            id="Vector"
+            stroke="var(--stroke-0, #E2E8F0)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
+          <path
+            d="M3.5 3.5L10.5 10.5"
+            id="Vector_2"
+            stroke="var(--stroke-0, #E2E8F0)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
         </g>
       </svg>
     </div>
@@ -4273,7 +6382,10 @@ function Icon84() {
 
 function Container160() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[190.8px] top-0 w-[190.797px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[190.8px] top-0 w-[190.797px]"
+      data-name="Container"
+    >
       <Icon84 />
     </div>
   );
@@ -4284,8 +6396,22 @@ function Icon85() {
     <div className="relative shrink-0 size-[14px]" data-name="Icon">
       <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 14 14">
         <g id="Icon">
-          <path d="M10.5 3.5L3.5 10.5" id="Vector" stroke="var(--stroke-0, #E2E8F0)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
-          <path d="M3.5 3.5L10.5 10.5" id="Vector_2" stroke="var(--stroke-0, #E2E8F0)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
+          <path
+            d="M10.5 3.5L3.5 10.5"
+            id="Vector"
+            stroke="var(--stroke-0, #E2E8F0)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
+          <path
+            d="M3.5 3.5L10.5 10.5"
+            id="Vector_2"
+            stroke="var(--stroke-0, #E2E8F0)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
         </g>
       </svg>
     </div>
@@ -4294,7 +6420,10 @@ function Icon85() {
 
 function Container161() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[381.59px] pr-[0.008px] top-0 w-[190.805px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[381.59px] pr-[0.008px] top-0 w-[190.805px]"
+      data-name="Container"
+    >
       <Icon85 />
     </div>
   );
@@ -4304,7 +6433,9 @@ function Text103() {
   return (
     <div className="h-[17.5px] relative shrink-0 w-[43.898px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">Add-on</p>
+        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">
+          Add-on
+        </p>
       </div>
     </div>
   );
@@ -4312,7 +6443,10 @@ function Text103() {
 
 function Container162() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[572.4px] pr-[0.008px] top-0 w-[190.797px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[572.4px] pr-[0.008px] top-0 w-[190.797px]"
+      data-name="Container"
+    >
       <Text103 />
     </div>
   );
@@ -4323,7 +6457,14 @@ function Icon86() {
     <div className="relative shrink-0 size-[14px]" data-name="Icon">
       <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 14 14">
         <g id="Icon">
-          <path d={svgPaths.p3de7e600} id="Vector" stroke="var(--stroke-0, #00BC7D)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
+          <path
+            d={svgPaths.p3de7e600}
+            id="Vector"
+            stroke="var(--stroke-0, #00BC7D)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
         </g>
       </svg>
     </div>
@@ -4332,7 +6473,10 @@ function Icon86() {
 
 function Container163() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[763.2px] pr-[0.008px] top-0 w-[190.805px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[763.2px] pr-[0.008px] top-0 w-[190.805px]"
+      data-name="Container"
+    >
       <Icon86 />
     </div>
   );
@@ -4341,7 +6485,10 @@ function Container163() {
 function Container158() {
   return (
     <div className="h-[43px] relative shrink-0 w-full" data-name="Container">
-      <div aria-hidden="true" className="absolute border-[#f8fafc] border-b border-solid inset-0 pointer-events-none" />
+      <div
+        aria-hidden="true"
+        className="absolute border-[#f8fafc] border-b border-solid inset-0 pointer-events-none"
+      />
       <Container159 />
       <Container160 />
       <Container161 />
@@ -4356,22 +6503,61 @@ function Icon87() {
     <div className="h-[10.5px] overflow-clip relative shrink-0 w-full" data-name="Icon">
       <div className="absolute inset-[8.33%]" data-name="Vector">
         <div className="absolute inset-[-5%]">
-          <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 9.625 9.625">
-            <path d={svgPaths.p26bf4e40} id="Vector" stroke="var(--stroke-0, #CAD5E2)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="0.875" />
+          <svg
+            className="block size-full"
+            fill="none"
+            preserveAspectRatio="none"
+            viewBox="0 0 9.625 9.625"
+          >
+            <path
+              d={svgPaths.p26bf4e40}
+              id="Vector"
+              stroke="var(--stroke-0, #CAD5E2)"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="0.875"
+            />
           </svg>
         </div>
       </div>
       <div className="absolute bottom-[33.33%] left-1/2 right-1/2 top-1/2" data-name="Vector">
         <div className="absolute inset-[-25%_-0.44px]">
-          <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 0.875 2.625">
-            <path d="M0.4375 2.1875V0.4375" id="Vector" stroke="var(--stroke-0, #CAD5E2)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="0.875" />
+          <svg
+            className="block size-full"
+            fill="none"
+            preserveAspectRatio="none"
+            viewBox="0 0 0.875 2.625"
+          >
+            <path
+              d="M0.4375 2.1875V0.4375"
+              id="Vector"
+              stroke="var(--stroke-0, #CAD5E2)"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="0.875"
+            />
           </svg>
         </div>
       </div>
-      <div className="absolute bottom-[66.67%] left-1/2 right-[49.96%] top-[33.33%]" data-name="Vector">
+      <div
+        className="absolute bottom-[66.67%] left-1/2 right-[49.96%] top-[33.33%]"
+        data-name="Vector"
+      >
         <div className="absolute inset-[-0.44px]">
-          <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 0.879375 0.875">
-            <path d="M0.4375 0.4375H0.441875" id="Vector" stroke="var(--stroke-0, #CAD5E2)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="0.875" />
+          <svg
+            className="block size-full"
+            fill="none"
+            preserveAspectRatio="none"
+            viewBox="0 0 0.879375 0.875"
+          >
+            <path
+              d="M0.4375 0.4375H0.441875"
+              id="Vector"
+              stroke="var(--stroke-0, #CAD5E2)"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="0.875"
+            />
           </svg>
         </div>
       </div>
@@ -4381,7 +6567,10 @@ function Icon87() {
 
 function Text104() {
   return (
-    <div className="absolute content-stretch flex flex-col items-start left-[108.88px] size-[10.5px] top-[15.75px]" data-name="Text">
+    <div
+      className="absolute content-stretch flex flex-col items-start left-[108.88px] size-[10.5px] top-[15.75px]"
+      data-name="Text"
+    >
       <Icon87 />
     </div>
   );
@@ -4390,7 +6579,9 @@ function Text104() {
 function Container165() {
   return (
     <div className="absolute h-[42px] left-0 top-0 w-[190.797px]" data-name="Container">
-      <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-[12.25px] not-italic text-[#314158] text-[12.25px] top-[12.75px] tracking-[-0.0179px]">Data Residency</p>
+      <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-[12.25px] not-italic text-[#314158] text-[12.25px] top-[12.75px] tracking-[-0.0179px]">
+        Data Residency
+      </p>
       <Text104 />
     </div>
   );
@@ -4401,8 +6592,22 @@ function Icon88() {
     <div className="relative shrink-0 size-[14px]" data-name="Icon">
       <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 14 14">
         <g id="Icon">
-          <path d="M10.5 3.5L3.5 10.5" id="Vector" stroke="var(--stroke-0, #E2E8F0)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
-          <path d="M3.5 3.5L10.5 10.5" id="Vector_2" stroke="var(--stroke-0, #E2E8F0)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
+          <path
+            d="M10.5 3.5L3.5 10.5"
+            id="Vector"
+            stroke="var(--stroke-0, #E2E8F0)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
+          <path
+            d="M3.5 3.5L10.5 10.5"
+            id="Vector_2"
+            stroke="var(--stroke-0, #E2E8F0)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
         </g>
       </svg>
     </div>
@@ -4411,7 +6616,10 @@ function Icon88() {
 
 function Container166() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[190.8px] top-0 w-[190.797px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[190.8px] top-0 w-[190.797px]"
+      data-name="Container"
+    >
       <Icon88 />
     </div>
   );
@@ -4422,8 +6630,22 @@ function Icon89() {
     <div className="relative shrink-0 size-[14px]" data-name="Icon">
       <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 14 14">
         <g id="Icon">
-          <path d="M10.5 3.5L3.5 10.5" id="Vector" stroke="var(--stroke-0, #E2E8F0)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
-          <path d="M3.5 3.5L10.5 10.5" id="Vector_2" stroke="var(--stroke-0, #E2E8F0)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
+          <path
+            d="M10.5 3.5L3.5 10.5"
+            id="Vector"
+            stroke="var(--stroke-0, #E2E8F0)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
+          <path
+            d="M3.5 3.5L10.5 10.5"
+            id="Vector_2"
+            stroke="var(--stroke-0, #E2E8F0)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
         </g>
       </svg>
     </div>
@@ -4432,7 +6654,10 @@ function Icon89() {
 
 function Container167() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[381.59px] pr-[0.008px] top-0 w-[190.805px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[381.59px] pr-[0.008px] top-0 w-[190.805px]"
+      data-name="Container"
+    >
       <Icon89 />
     </div>
   );
@@ -4442,7 +6667,9 @@ function Text105() {
   return (
     <div className="h-[17.5px] relative shrink-0 w-[43.898px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">Add-on</p>
+        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">
+          Add-on
+        </p>
       </div>
     </div>
   );
@@ -4450,7 +6677,10 @@ function Text105() {
 
 function Container168() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[572.4px] pr-[0.008px] top-0 w-[190.797px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[572.4px] pr-[0.008px] top-0 w-[190.797px]"
+      data-name="Container"
+    >
       <Text105 />
     </div>
   );
@@ -4461,7 +6691,14 @@ function Icon90() {
     <div className="relative shrink-0 size-[14px]" data-name="Icon">
       <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 14 14">
         <g id="Icon">
-          <path d={svgPaths.p3de7e600} id="Vector" stroke="var(--stroke-0, #00BC7D)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
+          <path
+            d={svgPaths.p3de7e600}
+            id="Vector"
+            stroke="var(--stroke-0, #00BC7D)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
         </g>
       </svg>
     </div>
@@ -4470,7 +6707,10 @@ function Icon90() {
 
 function Container169() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[763.2px] pr-[0.008px] top-0 w-[190.805px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[763.2px] pr-[0.008px] top-0 w-[190.805px]"
+      data-name="Container"
+    >
       <Icon90 />
     </div>
   );
@@ -4479,7 +6719,10 @@ function Container169() {
 function Container164() {
   return (
     <div className="h-[43px] relative shrink-0 w-full" data-name="Container">
-      <div aria-hidden="true" className="absolute border-[#f8fafc] border-b border-solid inset-0 pointer-events-none" />
+      <div
+        aria-hidden="true"
+        className="absolute border-[#f8fafc] border-b border-solid inset-0 pointer-events-none"
+      />
       <Container165 />
       <Container166 />
       <Container167 />
@@ -4491,8 +6734,13 @@ function Container164() {
 
 function Container171() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center left-0 p-[12.25px] top-0 w-[190.797px]" data-name="Container">
-      <p className="font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] not-italic relative shrink-0 text-[#314158] text-[12.25px] tracking-[-0.0179px]">Custom Connectors</p>
+    <div
+      className="absolute content-stretch flex h-[42px] items-center left-0 p-[12.25px] top-0 w-[190.797px]"
+      data-name="Container"
+    >
+      <p className="font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] not-italic relative shrink-0 text-[#314158] text-[12.25px] tracking-[-0.0179px]">
+        Custom Connectors
+      </p>
     </div>
   );
 }
@@ -4502,8 +6750,22 @@ function Icon91() {
     <div className="relative shrink-0 size-[14px]" data-name="Icon">
       <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 14 14">
         <g id="Icon">
-          <path d="M10.5 3.5L3.5 10.5" id="Vector" stroke="var(--stroke-0, #E2E8F0)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
-          <path d="M3.5 3.5L10.5 10.5" id="Vector_2" stroke="var(--stroke-0, #E2E8F0)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
+          <path
+            d="M10.5 3.5L3.5 10.5"
+            id="Vector"
+            stroke="var(--stroke-0, #E2E8F0)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
+          <path
+            d="M3.5 3.5L10.5 10.5"
+            id="Vector_2"
+            stroke="var(--stroke-0, #E2E8F0)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
         </g>
       </svg>
     </div>
@@ -4512,7 +6774,10 @@ function Icon91() {
 
 function Container172() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[190.8px] top-0 w-[190.797px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[190.8px] top-0 w-[190.797px]"
+      data-name="Container"
+    >
       <Icon91 />
     </div>
   );
@@ -4523,8 +6788,22 @@ function Icon92() {
     <div className="relative shrink-0 size-[14px]" data-name="Icon">
       <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 14 14">
         <g id="Icon">
-          <path d="M10.5 3.5L3.5 10.5" id="Vector" stroke="var(--stroke-0, #E2E8F0)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
-          <path d="M3.5 3.5L10.5 10.5" id="Vector_2" stroke="var(--stroke-0, #E2E8F0)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
+          <path
+            d="M10.5 3.5L3.5 10.5"
+            id="Vector"
+            stroke="var(--stroke-0, #E2E8F0)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
+          <path
+            d="M3.5 3.5L10.5 10.5"
+            id="Vector_2"
+            stroke="var(--stroke-0, #E2E8F0)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
         </g>
       </svg>
     </div>
@@ -4533,7 +6812,10 @@ function Icon92() {
 
 function Container173() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[381.59px] pr-[0.008px] top-0 w-[190.805px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[381.59px] pr-[0.008px] top-0 w-[190.805px]"
+      data-name="Container"
+    >
       <Icon92 />
     </div>
   );
@@ -4543,7 +6825,9 @@ function Text106() {
   return (
     <div className="h-[17.5px] relative shrink-0 w-[43.898px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">Add-on</p>
+        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">
+          Add-on
+        </p>
       </div>
     </div>
   );
@@ -4551,7 +6835,10 @@ function Text106() {
 
 function Container174() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[572.4px] pr-[0.008px] top-0 w-[190.797px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[572.4px] pr-[0.008px] top-0 w-[190.797px]"
+      data-name="Container"
+    >
       <Text106 />
     </div>
   );
@@ -4562,7 +6849,14 @@ function Icon93() {
     <div className="relative shrink-0 size-[14px]" data-name="Icon">
       <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 14 14">
         <g id="Icon">
-          <path d={svgPaths.p3de7e600} id="Vector" stroke="var(--stroke-0, #00BC7D)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
+          <path
+            d={svgPaths.p3de7e600}
+            id="Vector"
+            stroke="var(--stroke-0, #00BC7D)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
         </g>
       </svg>
     </div>
@@ -4571,7 +6865,10 @@ function Icon93() {
 
 function Container175() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[763.2px] pr-[0.008px] top-0 w-[190.805px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[763.2px] pr-[0.008px] top-0 w-[190.805px]"
+      data-name="Container"
+    >
       <Icon93 />
     </div>
   );
@@ -4580,7 +6877,10 @@ function Container175() {
 function Container170() {
   return (
     <div className="h-[43px] relative shrink-0 w-full" data-name="Container">
-      <div aria-hidden="true" className="absolute border-[#f8fafc] border-b border-solid inset-0 pointer-events-none" />
+      <div
+        aria-hidden="true"
+        className="absolute border-[#f8fafc] border-b border-solid inset-0 pointer-events-none"
+      />
       <Container171 />
       <Container172 />
       <Container173 />
@@ -4592,7 +6892,10 @@ function Container170() {
 
 function Container149() {
   return (
-    <div className="content-stretch flex flex-col h-[207px] items-start relative shrink-0 w-full" data-name="Container">
+    <div
+      className="content-stretch flex flex-col h-[207px] items-start relative shrink-0 w-full"
+      data-name="Container"
+    >
       <Container150 />
       <Container152 />
       <Container158 />
@@ -4605,15 +6908,23 @@ function Container149() {
 function Container178() {
   return (
     <div className="absolute h-[34px] left-0 top-0 w-[954px]" data-name="Container">
-      <p className="absolute font-['Inter:Black',sans-serif] font-black leading-[16.5px] left-[14px] not-italic text-[#3f5185] text-[11px] top-[9.25px] tracking-[1.1645px] uppercase">Support</p>
+      <p className="absolute font-['Inter:Black',sans-serif] font-black leading-[16.5px] left-[14px] not-italic text-[#3f5185] text-[11px] top-[9.25px] tracking-[1.1645px] uppercase">
+        Support
+      </p>
     </div>
   );
 }
 
 function Container177() {
   return (
-    <div className="bg-[rgba(63,81,133,0.05)] h-[35px] relative shrink-0 w-full" data-name="Container">
-      <div aria-hidden="true" className="absolute border-[#f1f5f9] border-b border-solid inset-0 pointer-events-none" />
+    <div
+      className="bg-[rgba(63,81,133,0.05)] h-[35px] relative shrink-0 w-full"
+      data-name="Container"
+    >
+      <div
+        aria-hidden="true"
+        className="absolute border-[#f1f5f9] border-b border-solid inset-0 pointer-events-none"
+      />
       <Container178 />
     </div>
   );
@@ -4621,8 +6932,13 @@ function Container177() {
 
 function Container180() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center left-0 p-[12.25px] top-0 w-[190.797px]" data-name="Container">
-      <p className="font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] not-italic relative shrink-0 text-[#314158] text-[12.25px] tracking-[-0.0179px]">Support Channel</p>
+    <div
+      className="absolute content-stretch flex h-[42px] items-center left-0 p-[12.25px] top-0 w-[190.797px]"
+      data-name="Container"
+    >
+      <p className="font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] not-italic relative shrink-0 text-[#314158] text-[12.25px] tracking-[-0.0179px]">
+        Support Channel
+      </p>
     </div>
   );
 }
@@ -4631,7 +6947,9 @@ function Text107() {
   return (
     <div className="h-[17.5px] relative shrink-0 w-[67.258px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">Community</p>
+        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">
+          Community
+        </p>
       </div>
     </div>
   );
@@ -4639,7 +6957,10 @@ function Text107() {
 
 function Container181() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[190.8px] pr-[0.008px] top-0 w-[190.797px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[190.8px] pr-[0.008px] top-0 w-[190.797px]"
+      data-name="Container"
+    >
       <Text107 />
     </div>
   );
@@ -4649,7 +6970,9 @@ function Text108() {
   return (
     <div className="h-[17.5px] relative shrink-0 w-[73.883px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">Email + Chat</p>
+        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">
+          Email + Chat
+        </p>
       </div>
     </div>
   );
@@ -4657,7 +6980,10 @@ function Text108() {
 
 function Container182() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[381.59px] top-0 w-[190.805px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[381.59px] top-0 w-[190.805px]"
+      data-name="Container"
+    >
       <Text108 />
     </div>
   );
@@ -4667,7 +6993,9 @@ function Text109() {
   return (
     <div className="h-[17.5px] relative shrink-0 w-[76.148px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">Priority (4hr)</p>
+        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">
+          Priority (4hr)
+        </p>
       </div>
     </div>
   );
@@ -4675,7 +7003,10 @@ function Text109() {
 
 function Container183() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[572.4px] pr-[0.008px] top-0 w-[190.797px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[572.4px] pr-[0.008px] top-0 w-[190.797px]"
+      data-name="Container"
+    >
       <Text109 />
     </div>
   );
@@ -4685,7 +7016,9 @@ function Text110() {
   return (
     <div className="h-[17.5px] relative shrink-0 w-[91.195px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">Dedicated (1hr)</p>
+        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">
+          Dedicated (1hr)
+        </p>
       </div>
     </div>
   );
@@ -4693,7 +7026,10 @@ function Text110() {
 
 function Container184() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[763.2px] top-0 w-[190.805px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[763.2px] top-0 w-[190.805px]"
+      data-name="Container"
+    >
       <Text110 />
     </div>
   );
@@ -4702,7 +7038,10 @@ function Container184() {
 function Container179() {
   return (
     <div className="h-[43px] relative shrink-0 w-full" data-name="Container">
-      <div aria-hidden="true" className="absolute border-[#f8fafc] border-b border-solid inset-0 pointer-events-none" />
+      <div
+        aria-hidden="true"
+        className="absolute border-[#f8fafc] border-b border-solid inset-0 pointer-events-none"
+      />
       <Container180 />
       <Container181 />
       <Container182 />
@@ -4714,8 +7053,13 @@ function Container179() {
 
 function Container186() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center left-0 p-[12.25px] top-0 w-[190.797px]" data-name="Container">
-      <p className="font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] not-italic relative shrink-0 text-[#314158] text-[12.25px] tracking-[-0.0179px]">Uptime SLA</p>
+    <div
+      className="absolute content-stretch flex h-[42px] items-center left-0 p-[12.25px] top-0 w-[190.797px]"
+      data-name="Container"
+    >
+      <p className="font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] not-italic relative shrink-0 text-[#314158] text-[12.25px] tracking-[-0.0179px]">
+        Uptime SLA
+      </p>
     </div>
   );
 }
@@ -4725,8 +7069,22 @@ function Icon94() {
     <div className="relative shrink-0 size-[14px]" data-name="Icon">
       <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 14 14">
         <g id="Icon">
-          <path d="M10.5 3.5L3.5 10.5" id="Vector" stroke="var(--stroke-0, #E2E8F0)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
-          <path d="M3.5 3.5L10.5 10.5" id="Vector_2" stroke="var(--stroke-0, #E2E8F0)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
+          <path
+            d="M10.5 3.5L3.5 10.5"
+            id="Vector"
+            stroke="var(--stroke-0, #E2E8F0)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
+          <path
+            d="M3.5 3.5L10.5 10.5"
+            id="Vector_2"
+            stroke="var(--stroke-0, #E2E8F0)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
         </g>
       </svg>
     </div>
@@ -4735,7 +7093,10 @@ function Icon94() {
 
 function Container187() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[190.8px] top-0 w-[190.797px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[190.8px] top-0 w-[190.797px]"
+      data-name="Container"
+    >
       <Icon94 />
     </div>
   );
@@ -4745,7 +7106,9 @@ function Text111() {
   return (
     <div className="h-[17.5px] relative shrink-0 w-[38.375px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">99.5%</p>
+        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">
+          99.5%
+        </p>
       </div>
     </div>
   );
@@ -4753,7 +7116,10 @@ function Text111() {
 
 function Container188() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[381.59px] pr-[0.008px] top-0 w-[190.805px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[381.59px] pr-[0.008px] top-0 w-[190.805px]"
+      data-name="Container"
+    >
       <Text111 />
     </div>
   );
@@ -4763,7 +7129,9 @@ function Text112() {
   return (
     <div className="h-[17.5px] relative shrink-0 w-[38.5px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">99.9%</p>
+        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">
+          99.9%
+        </p>
       </div>
     </div>
   );
@@ -4771,7 +7139,10 @@ function Text112() {
 
 function Container189() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[572.4px] top-0 w-[190.797px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[572.4px] top-0 w-[190.797px]"
+      data-name="Container"
+    >
       <Text112 />
     </div>
   );
@@ -4781,7 +7152,9 @@ function Text113() {
   return (
     <div className="h-[17.5px] relative shrink-0 w-[81.758px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">Up to 99.99%</p>
+        <p className="absolute font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">
+          Up to 99.99%
+        </p>
       </div>
     </div>
   );
@@ -4789,7 +7162,10 @@ function Text113() {
 
 function Container190() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[763.2px] top-0 w-[190.805px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[763.2px] top-0 w-[190.805px]"
+      data-name="Container"
+    >
       <Text113 />
     </div>
   );
@@ -4798,7 +7174,10 @@ function Container190() {
 function Container185() {
   return (
     <div className="h-[43px] relative shrink-0 w-full" data-name="Container">
-      <div aria-hidden="true" className="absolute border-[#f8fafc] border-b border-solid inset-0 pointer-events-none" />
+      <div
+        aria-hidden="true"
+        className="absolute border-[#f8fafc] border-b border-solid inset-0 pointer-events-none"
+      />
       <Container186 />
       <Container187 />
       <Container188 />
@@ -4810,8 +7189,13 @@ function Container185() {
 
 function Container192() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center left-0 p-[12.25px] top-0 w-[190.797px]" data-name="Container">
-      <p className="font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] not-italic relative shrink-0 text-[#314158] text-[12.25px] tracking-[-0.0179px]">Dedicated CSM</p>
+    <div
+      className="absolute content-stretch flex h-[42px] items-center left-0 p-[12.25px] top-0 w-[190.797px]"
+      data-name="Container"
+    >
+      <p className="font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] not-italic relative shrink-0 text-[#314158] text-[12.25px] tracking-[-0.0179px]">
+        Dedicated CSM
+      </p>
     </div>
   );
 }
@@ -4821,8 +7205,22 @@ function Icon95() {
     <div className="relative shrink-0 size-[14px]" data-name="Icon">
       <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 14 14">
         <g id="Icon">
-          <path d="M10.5 3.5L3.5 10.5" id="Vector" stroke="var(--stroke-0, #E2E8F0)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
-          <path d="M3.5 3.5L10.5 10.5" id="Vector_2" stroke="var(--stroke-0, #E2E8F0)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
+          <path
+            d="M10.5 3.5L3.5 10.5"
+            id="Vector"
+            stroke="var(--stroke-0, #E2E8F0)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
+          <path
+            d="M3.5 3.5L10.5 10.5"
+            id="Vector_2"
+            stroke="var(--stroke-0, #E2E8F0)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
         </g>
       </svg>
     </div>
@@ -4831,7 +7229,10 @@ function Icon95() {
 
 function Container193() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[190.8px] top-0 w-[190.797px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[190.8px] top-0 w-[190.797px]"
+      data-name="Container"
+    >
       <Icon95 />
     </div>
   );
@@ -4842,8 +7243,22 @@ function Icon96() {
     <div className="relative shrink-0 size-[14px]" data-name="Icon">
       <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 14 14">
         <g id="Icon">
-          <path d="M10.5 3.5L3.5 10.5" id="Vector" stroke="var(--stroke-0, #E2E8F0)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
-          <path d="M3.5 3.5L10.5 10.5" id="Vector_2" stroke="var(--stroke-0, #E2E8F0)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
+          <path
+            d="M10.5 3.5L3.5 10.5"
+            id="Vector"
+            stroke="var(--stroke-0, #E2E8F0)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
+          <path
+            d="M3.5 3.5L10.5 10.5"
+            id="Vector_2"
+            stroke="var(--stroke-0, #E2E8F0)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
         </g>
       </svg>
     </div>
@@ -4852,7 +7267,10 @@ function Icon96() {
 
 function Container194() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[381.59px] pr-[0.008px] top-0 w-[190.805px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[381.59px] pr-[0.008px] top-0 w-[190.805px]"
+      data-name="Container"
+    >
       <Icon96 />
     </div>
   );
@@ -4863,8 +7281,22 @@ function Icon97() {
     <div className="relative shrink-0 size-[14px]" data-name="Icon">
       <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 14 14">
         <g id="Icon">
-          <path d="M10.5 3.5L3.5 10.5" id="Vector" stroke="var(--stroke-0, #E2E8F0)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
-          <path d="M3.5 3.5L10.5 10.5" id="Vector_2" stroke="var(--stroke-0, #E2E8F0)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
+          <path
+            d="M10.5 3.5L3.5 10.5"
+            id="Vector"
+            stroke="var(--stroke-0, #E2E8F0)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
+          <path
+            d="M3.5 3.5L10.5 10.5"
+            id="Vector_2"
+            stroke="var(--stroke-0, #E2E8F0)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
         </g>
       </svg>
     </div>
@@ -4873,7 +7305,10 @@ function Icon97() {
 
 function Container195() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[572.4px] top-0 w-[190.797px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[572.4px] top-0 w-[190.797px]"
+      data-name="Container"
+    >
       <Icon97 />
     </div>
   );
@@ -4884,7 +7319,14 @@ function Icon98() {
     <div className="relative shrink-0 size-[14px]" data-name="Icon">
       <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 14 14">
         <g id="Icon">
-          <path d={svgPaths.p3de7e600} id="Vector" stroke="var(--stroke-0, #00BC7D)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
+          <path
+            d={svgPaths.p3de7e600}
+            id="Vector"
+            stroke="var(--stroke-0, #00BC7D)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
         </g>
       </svg>
     </div>
@@ -4893,7 +7335,10 @@ function Icon98() {
 
 function Container196() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[763.2px] pr-[0.008px] top-0 w-[190.805px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[763.2px] pr-[0.008px] top-0 w-[190.805px]"
+      data-name="Container"
+    >
       <Icon98 />
     </div>
   );
@@ -4902,7 +7347,10 @@ function Container196() {
 function Container191() {
   return (
     <div className="h-[43px] relative shrink-0 w-full" data-name="Container">
-      <div aria-hidden="true" className="absolute border-[#f8fafc] border-b border-solid inset-0 pointer-events-none" />
+      <div
+        aria-hidden="true"
+        className="absolute border-[#f8fafc] border-b border-solid inset-0 pointer-events-none"
+      />
       <Container192 />
       <Container193 />
       <Container194 />
@@ -4914,8 +7362,13 @@ function Container191() {
 
 function Container198() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center left-0 p-[12.25px] top-0 w-[190.797px]" data-name="Container">
-      <p className="font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] not-italic relative shrink-0 text-[#314158] text-[12.25px] tracking-[-0.0179px]">Quarterly Business Reviews</p>
+    <div
+      className="absolute content-stretch flex h-[42px] items-center left-0 p-[12.25px] top-0 w-[190.797px]"
+      data-name="Container"
+    >
+      <p className="font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] not-italic relative shrink-0 text-[#314158] text-[12.25px] tracking-[-0.0179px]">
+        Quarterly Business Reviews
+      </p>
     </div>
   );
 }
@@ -4925,8 +7378,22 @@ function Icon99() {
     <div className="relative shrink-0 size-[14px]" data-name="Icon">
       <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 14 14">
         <g id="Icon">
-          <path d="M10.5 3.5L3.5 10.5" id="Vector" stroke="var(--stroke-0, #E2E8F0)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
-          <path d="M3.5 3.5L10.5 10.5" id="Vector_2" stroke="var(--stroke-0, #E2E8F0)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
+          <path
+            d="M10.5 3.5L3.5 10.5"
+            id="Vector"
+            stroke="var(--stroke-0, #E2E8F0)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
+          <path
+            d="M3.5 3.5L10.5 10.5"
+            id="Vector_2"
+            stroke="var(--stroke-0, #E2E8F0)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
         </g>
       </svg>
     </div>
@@ -4935,7 +7402,10 @@ function Icon99() {
 
 function Container199() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[190.8px] top-0 w-[190.797px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[190.8px] top-0 w-[190.797px]"
+      data-name="Container"
+    >
       <Icon99 />
     </div>
   );
@@ -4946,8 +7416,22 @@ function Icon100() {
     <div className="relative shrink-0 size-[14px]" data-name="Icon">
       <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 14 14">
         <g id="Icon">
-          <path d="M10.5 3.5L3.5 10.5" id="Vector" stroke="var(--stroke-0, #E2E8F0)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
-          <path d="M3.5 3.5L10.5 10.5" id="Vector_2" stroke="var(--stroke-0, #E2E8F0)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
+          <path
+            d="M10.5 3.5L3.5 10.5"
+            id="Vector"
+            stroke="var(--stroke-0, #E2E8F0)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
+          <path
+            d="M3.5 3.5L10.5 10.5"
+            id="Vector_2"
+            stroke="var(--stroke-0, #E2E8F0)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
         </g>
       </svg>
     </div>
@@ -4956,7 +7440,10 @@ function Icon100() {
 
 function Container200() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[381.59px] pr-[0.008px] top-0 w-[190.805px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[381.59px] pr-[0.008px] top-0 w-[190.805px]"
+      data-name="Container"
+    >
       <Icon100 />
     </div>
   );
@@ -4967,8 +7454,22 @@ function Icon101() {
     <div className="relative shrink-0 size-[14px]" data-name="Icon">
       <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 14 14">
         <g id="Icon">
-          <path d="M10.5 3.5L3.5 10.5" id="Vector" stroke="var(--stroke-0, #E2E8F0)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
-          <path d="M3.5 3.5L10.5 10.5" id="Vector_2" stroke="var(--stroke-0, #E2E8F0)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
+          <path
+            d="M10.5 3.5L3.5 10.5"
+            id="Vector"
+            stroke="var(--stroke-0, #E2E8F0)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
+          <path
+            d="M3.5 3.5L10.5 10.5"
+            id="Vector_2"
+            stroke="var(--stroke-0, #E2E8F0)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
         </g>
       </svg>
     </div>
@@ -4977,7 +7478,10 @@ function Icon101() {
 
 function Container201() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[572.4px] top-0 w-[190.797px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[572.4px] top-0 w-[190.797px]"
+      data-name="Container"
+    >
       <Icon101 />
     </div>
   );
@@ -4988,7 +7492,14 @@ function Icon102() {
     <div className="relative shrink-0 size-[14px]" data-name="Icon">
       <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 14 14">
         <g id="Icon">
-          <path d={svgPaths.p3de7e600} id="Vector" stroke="var(--stroke-0, #00BC7D)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
+          <path
+            d={svgPaths.p3de7e600}
+            id="Vector"
+            stroke="var(--stroke-0, #00BC7D)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
         </g>
       </svg>
     </div>
@@ -4997,7 +7508,10 @@ function Icon102() {
 
 function Container202() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[763.2px] pr-[0.008px] top-0 w-[190.805px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[763.2px] pr-[0.008px] top-0 w-[190.805px]"
+      data-name="Container"
+    >
       <Icon102 />
     </div>
   );
@@ -5006,7 +7520,10 @@ function Container202() {
 function Container197() {
   return (
     <div className="h-[43px] relative shrink-0 w-full" data-name="Container">
-      <div aria-hidden="true" className="absolute border-[#f8fafc] border-b border-solid inset-0 pointer-events-none" />
+      <div
+        aria-hidden="true"
+        className="absolute border-[#f8fafc] border-b border-solid inset-0 pointer-events-none"
+      />
       <Container198 />
       <Container199 />
       <Container200 />
@@ -5018,8 +7535,13 @@ function Container197() {
 
 function Container204() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center left-0 p-[12.25px] top-0 w-[190.797px]" data-name="Container">
-      <p className="font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] not-italic relative shrink-0 text-[#314158] text-[12.25px] tracking-[-0.0179px]">White-Glove Onboarding</p>
+    <div
+      className="absolute content-stretch flex h-[42px] items-center left-0 p-[12.25px] top-0 w-[190.797px]"
+      data-name="Container"
+    >
+      <p className="font-['Inter:Medium',sans-serif] font-medium leading-[17.5px] not-italic relative shrink-0 text-[#314158] text-[12.25px] tracking-[-0.0179px]">
+        White-Glove Onboarding
+      </p>
     </div>
   );
 }
@@ -5029,8 +7551,22 @@ function Icon103() {
     <div className="relative shrink-0 size-[14px]" data-name="Icon">
       <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 14 14">
         <g id="Icon">
-          <path d="M10.5 3.5L3.5 10.5" id="Vector" stroke="var(--stroke-0, #E2E8F0)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
-          <path d="M3.5 3.5L10.5 10.5" id="Vector_2" stroke="var(--stroke-0, #E2E8F0)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
+          <path
+            d="M10.5 3.5L3.5 10.5"
+            id="Vector"
+            stroke="var(--stroke-0, #E2E8F0)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
+          <path
+            d="M3.5 3.5L10.5 10.5"
+            id="Vector_2"
+            stroke="var(--stroke-0, #E2E8F0)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
         </g>
       </svg>
     </div>
@@ -5039,7 +7575,10 @@ function Icon103() {
 
 function Container205() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[190.8px] top-0 w-[190.797px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[190.8px] top-0 w-[190.797px]"
+      data-name="Container"
+    >
       <Icon103 />
     </div>
   );
@@ -5050,8 +7589,22 @@ function Icon104() {
     <div className="relative shrink-0 size-[14px]" data-name="Icon">
       <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 14 14">
         <g id="Icon">
-          <path d="M10.5 3.5L3.5 10.5" id="Vector" stroke="var(--stroke-0, #E2E8F0)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
-          <path d="M3.5 3.5L10.5 10.5" id="Vector_2" stroke="var(--stroke-0, #E2E8F0)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
+          <path
+            d="M10.5 3.5L3.5 10.5"
+            id="Vector"
+            stroke="var(--stroke-0, #E2E8F0)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
+          <path
+            d="M3.5 3.5L10.5 10.5"
+            id="Vector_2"
+            stroke="var(--stroke-0, #E2E8F0)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
         </g>
       </svg>
     </div>
@@ -5060,7 +7613,10 @@ function Icon104() {
 
 function Container206() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[381.59px] pr-[0.008px] top-0 w-[190.805px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[381.59px] pr-[0.008px] top-0 w-[190.805px]"
+      data-name="Container"
+    >
       <Icon104 />
     </div>
   );
@@ -5071,8 +7627,22 @@ function Icon105() {
     <div className="relative shrink-0 size-[14px]" data-name="Icon">
       <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 14 14">
         <g id="Icon">
-          <path d="M10.5 3.5L3.5 10.5" id="Vector" stroke="var(--stroke-0, #E2E8F0)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
-          <path d="M3.5 3.5L10.5 10.5" id="Vector_2" stroke="var(--stroke-0, #E2E8F0)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
+          <path
+            d="M10.5 3.5L3.5 10.5"
+            id="Vector"
+            stroke="var(--stroke-0, #E2E8F0)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
+          <path
+            d="M3.5 3.5L10.5 10.5"
+            id="Vector_2"
+            stroke="var(--stroke-0, #E2E8F0)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
         </g>
       </svg>
     </div>
@@ -5081,7 +7651,10 @@ function Icon105() {
 
 function Container207() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[572.4px] top-0 w-[190.797px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[572.4px] top-0 w-[190.797px]"
+      data-name="Container"
+    >
       <Icon105 />
     </div>
   );
@@ -5092,7 +7665,14 @@ function Icon106() {
     <div className="relative shrink-0 size-[14px]" data-name="Icon">
       <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 14 14">
         <g id="Icon">
-          <path d={svgPaths.p3de7e600} id="Vector" stroke="var(--stroke-0, #00BC7D)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
+          <path
+            d={svgPaths.p3de7e600}
+            id="Vector"
+            stroke="var(--stroke-0, #00BC7D)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
         </g>
       </svg>
     </div>
@@ -5101,7 +7681,10 @@ function Icon106() {
 
 function Container208() {
   return (
-    <div className="absolute content-stretch flex h-[42px] items-center justify-center left-[763.2px] pr-[0.008px] top-0 w-[190.805px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[42px] items-center justify-center left-[763.2px] pr-[0.008px] top-0 w-[190.805px]"
+      data-name="Container"
+    >
       <Icon106 />
     </div>
   );
@@ -5110,7 +7693,10 @@ function Container208() {
 function Container203() {
   return (
     <div className="h-[43px] relative shrink-0 w-full" data-name="Container">
-      <div aria-hidden="true" className="absolute border-[#f8fafc] border-b border-solid inset-0 pointer-events-none" />
+      <div
+        aria-hidden="true"
+        className="absolute border-[#f8fafc] border-b border-solid inset-0 pointer-events-none"
+      />
       <Container204 />
       <Container205 />
       <Container206 />
@@ -5122,7 +7708,10 @@ function Container203() {
 
 function Container176() {
   return (
-    <div className="content-stretch flex flex-col h-[250px] items-start relative shrink-0 w-full" data-name="Container">
+    <div
+      className="content-stretch flex flex-col h-[250px] items-start relative shrink-0 w-full"
+      data-name="Container"
+    >
       <Container177 />
       <Container179 />
       <Container185 />
@@ -5135,7 +7724,10 @@ function Container176() {
 
 function Container25() {
   return (
-    <div className="bg-white h-[1384.5px] relative rounded-[14px] shrink-0 w-full" data-name="Container">
+    <div
+      className="bg-white h-[1384.5px] relative rounded-[14px] shrink-0 w-full"
+      data-name="Container"
+    >
       <div className="overflow-clip rounded-[inherit] size-full">
         <div className="content-stretch flex flex-col items-start p-px relative size-full">
           <Container26 />
@@ -5146,14 +7738,20 @@ function Container25() {
           <Container176 />
         </div>
       </div>
-      <div aria-hidden="true" className="absolute border border-[#e2e8f0] border-solid inset-0 pointer-events-none rounded-[14px] shadow-[0px_1px_3px_0px_rgba(0,0,0,0.1),0px_1px_2px_-1px_rgba(0,0,0,0.1)]" />
+      <div
+        aria-hidden="true"
+        className="absolute border border-[#e2e8f0] border-solid inset-0 pointer-events-none rounded-[14px] shadow-[0px_1px_3px_0px_rgba(0,0,0,0.1),0px_1px_2px_-1px_rgba(0,0,0,0.1)]"
+      />
     </div>
   );
 }
 
 function Section1() {
   return (
-    <div className="absolute bg-[#f8fafc] content-stretch flex flex-col gap-[42px] h-[1489.5px] items-start left-0 px-[21px] top-[1761.72px] w-[998px]" data-name="Section">
+    <div
+      className="absolute bg-[#f8fafc] content-stretch flex flex-col gap-[42px] h-[1489.5px] items-start left-0 px-[21px] top-[1761.72px] w-[998px]"
+      data-name="Section"
+    >
       <Container24 />
       <Container25 />
     </div>
@@ -5162,16 +7760,26 @@ function Section1() {
 
 function Text114() {
   return (
-    <div className="absolute bg-[rgba(63,81,133,0.1)] h-[21px] left-[435.89px] rounded-[16777200px] top-px w-[84.211px]" data-name="Text">
-      <p className="-translate-x-1/2 absolute font-['Inter:Bold',sans-serif] font-bold leading-[14px] left-[42.5px] not-italic text-[#3f5185] text-[10.5px] text-center top-[3.5px] tracking-[0.6173px] uppercase">Add-Ons</p>
+    <div
+      className="absolute bg-[rgba(63,81,133,0.1)] h-[21px] left-[435.89px] rounded-[16777200px] top-px w-[84.211px]"
+      data-name="Text"
+    >
+      <p className="-translate-x-1/2 absolute font-['Inter:Bold',sans-serif] font-bold leading-[14px] left-[42.5px] not-italic text-[#3f5185] text-[10.5px] text-center top-[3.5px] tracking-[0.6173px] uppercase">
+        Add-Ons
+      </p>
     </div>
   );
 }
 
 function Heading6() {
   return (
-    <div className="absolute content-stretch flex h-[31.5px] items-start left-0 top-[36px] w-[956px]" data-name="Heading 2">
-      <p className="flex-[1_0_0] font-['Inter:Extra_Bold',sans-serif] font-extrabold leading-[31.5px] min-h-px min-w-px not-italic relative text-[#1e2a4a] text-[26.25px] text-center tracking-[0.2355px] whitespace-pre-wrap">Customize Your Plan</p>
+    <div
+      className="absolute content-stretch flex h-[31.5px] items-start left-0 top-[36px] w-[956px]"
+      data-name="Heading 2"
+    >
+      <p className="flex-[1_0_0] font-['Inter:Extra_Bold',sans-serif] font-extrabold leading-[31.5px] min-h-px min-w-px not-italic relative text-[#1e2a4a] text-[26.25px] text-center tracking-[0.2355px] whitespace-pre-wrap">
+        Customize Your Plan
+      </p>
     </div>
   );
 }
@@ -5179,7 +7787,10 @@ function Heading6() {
 function Paragraph10() {
   return (
     <div className="absolute h-[42px] left-[184px] top-[78px] w-[588px]" data-name="Paragraph">
-      <p className="-translate-x-1/2 absolute font-['Inter:Regular',sans-serif] font-normal leading-[21px] left-[294.25px] not-italic text-[#62748e] text-[14px] text-center top-0 tracking-[-0.1504px] w-[573px] whitespace-pre-wrap">Extend any plan with additional capacity, security features, or premium support. Add-ons can be added or removed at any time.</p>
+      <p className="-translate-x-1/2 absolute font-['Inter:Regular',sans-serif] font-normal leading-[21px] left-[294.25px] not-italic text-[#62748e] text-[14px] text-center top-0 tracking-[-0.1504px] w-[573px] whitespace-pre-wrap">
+        Extend any plan with additional capacity, security features, or premium support. Add-ons can
+        be added or removed at any time.
+      </p>
     </div>
   );
 }
@@ -5199,7 +7810,14 @@ function Icon107() {
     <div className="relative shrink-0 size-[14px]" data-name="Icon">
       <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 14 14">
         <g id="Icon">
-          <path d={svgPaths.p33035500} id="Vector" stroke="var(--stroke-0, #3F5185)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
+          <path
+            d={svgPaths.p33035500}
+            id="Vector"
+            stroke="var(--stroke-0, #3F5185)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
         </g>
       </svg>
     </div>
@@ -5208,7 +7826,10 @@ function Icon107() {
 
 function Container213() {
   return (
-    <div className="bg-[rgba(63,81,133,0.06)] relative rounded-[7px] shrink-0 size-[28px]" data-name="Container">
+    <div
+      className="bg-[rgba(63,81,133,0.06)] relative rounded-[7px] shrink-0 size-[28px]"
+      data-name="Container"
+    >
       <div className="bg-clip-padding border-0 border-[transparent] border-solid content-stretch flex items-center justify-center relative size-full">
         <Icon107 />
       </div>
@@ -5220,7 +7841,9 @@ function Heading7() {
   return (
     <div className="h-[17.5px] relative shrink-0 w-[68.523px]" data-name="Heading 3">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Bold',sans-serif] font-bold leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[0.5946px] uppercase">Capacity</p>
+        <p className="absolute font-['Inter:Bold',sans-serif] font-bold leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[0.5946px] uppercase">
+          Capacity
+        </p>
       </div>
     </div>
   );
@@ -5228,7 +7851,10 @@ function Heading7() {
 
 function Container212() {
   return (
-    <div className="content-stretch flex gap-[7px] h-[28px] items-center relative shrink-0 w-full" data-name="Container">
+    <div
+      className="content-stretch flex gap-[7px] h-[28px] items-center relative shrink-0 w-full"
+      data-name="Container"
+    >
       <Container213 />
       <Heading7 />
     </div>
@@ -5238,10 +7864,29 @@ function Container212() {
 function Icon108() {
   return (
     <div className="relative shrink-0 size-[17.5px]" data-name="Icon">
-      <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 17.5 17.5">
+      <svg
+        className="block size-full"
+        fill="none"
+        preserveAspectRatio="none"
+        viewBox="0 0 17.5 17.5"
+      >
         <g id="Icon">
-          <path d="M3.64583 8.75H13.8542" id="Vector" stroke="var(--stroke-0, #3F5185)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.45833" />
-          <path d="M8.75 3.64583V13.8542" id="Vector_2" stroke="var(--stroke-0, #3F5185)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.45833" />
+          <path
+            d="M3.64583 8.75H13.8542"
+            id="Vector"
+            stroke="var(--stroke-0, #3F5185)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.45833"
+          />
+          <path
+            d="M8.75 3.64583V13.8542"
+            id="Vector_2"
+            stroke="var(--stroke-0, #3F5185)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.45833"
+          />
         </g>
       </svg>
     </div>
@@ -5250,7 +7895,10 @@ function Icon108() {
 
 function Container216() {
   return (
-    <div className="bg-[#f8fafc] relative rounded-[11px] shrink-0 size-[35px]" data-name="Container">
+    <div
+      className="bg-[#f8fafc] relative rounded-[11px] shrink-0 size-[35px]"
+      data-name="Container"
+    >
       <div className="bg-clip-padding border-0 border-[transparent] border-solid content-stretch flex items-center justify-center relative size-full">
         <Icon108 />
       </div>
@@ -5262,7 +7910,9 @@ function Heading8() {
   return (
     <div className="h-[17.5px] relative shrink-0 w-[136.938px]" data-name="Heading 4">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Bold',sans-serif] font-bold leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">Additional Connectors</p>
+        <p className="absolute font-['Inter:Bold',sans-serif] font-bold leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">
+          Additional Connectors
+        </p>
       </div>
     </div>
   );
@@ -5270,9 +7920,14 @@ function Heading8() {
 
 function Text115() {
   return (
-    <div className="bg-[#f8fafc] h-[17px] relative rounded-[3.5px] shrink-0 w-[75.523px]" data-name="Text">
+    <div
+      className="bg-[#f8fafc] h-[17px] relative rounded-[3.5px] shrink-0 w-[75.523px]"
+      data-name="Text"
+    >
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[13.5px] left-[5.25px] not-italic text-[#cad5e2] text-[9px] top-[2.25px]">IW-ADD-CONN5</p>
+        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[13.5px] left-[5.25px] not-italic text-[#cad5e2] text-[9px] top-[2.25px]">
+          IW-ADD-CONN5
+        </p>
       </div>
     </div>
   );
@@ -5280,7 +7935,10 @@ function Text115() {
 
 function Container218() {
   return (
-    <div className="content-stretch flex h-[17.5px] items-center justify-between relative shrink-0 w-full" data-name="Container">
+    <div
+      className="content-stretch flex h-[17.5px] items-center justify-between relative shrink-0 w-full"
+      data-name="Container"
+    >
       <Heading8 />
       <Text115 />
     </div>
@@ -5290,7 +7948,10 @@ function Container218() {
 function Paragraph11() {
   return (
     <div className="h-[42.25px] relative shrink-0 w-full" data-name="Paragraph">
-      <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[21.125px] left-0 not-italic text-[#62748e] text-[13px] top-px tracking-[-0.0762px] w-[352px] whitespace-pre-wrap">Add 5 more native connectors to your plan. Includes auto-schema discovery and health monitoring.</p>
+      <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[21.125px] left-0 not-italic text-[#62748e] text-[13px] top-px tracking-[-0.0762px] w-[352px] whitespace-pre-wrap">
+        Add 5 more native connectors to your plan. Includes auto-schema discovery and health
+        monitoring.
+      </p>
     </div>
   );
 }
@@ -5301,7 +7962,9 @@ function Container220() {
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
         <p className="absolute font-['Inter:Bold',sans-serif] font-bold leading-[0] left-0 not-italic text-[#1e2a4a] text-[0px] top-[0.5px] tracking-[-0.0179px] w-[161px] whitespace-pre-wrap">
           <span className="leading-[17.5px] text-[12.25px]">$29</span>
-          <span className="font-['Inter:Regular',sans-serif] font-normal leading-[15.714px] text-[#90a1b9] text-[11px] tracking-[0.0645px]">per 5 connectors / month</span>
+          <span className="font-['Inter:Regular',sans-serif] font-normal leading-[15.714px] text-[#90a1b9] text-[11px] tracking-[0.0645px]">
+            per 5 connectors / month
+          </span>
         </p>
       </div>
     </div>
@@ -5312,7 +7975,9 @@ function Text116() {
   return (
     <div className="flex-[1_0_0] h-[15px] min-h-px min-w-px relative" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[15px] left-0 not-italic text-[#90a1b9] text-[10px] top-[0.5px] tracking-[0.1172px] w-[171px] whitespace-pre-wrap">Included in Professional, Enterprise</p>
+        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[15px] left-0 not-italic text-[#90a1b9] text-[10px] top-[0.5px] tracking-[0.1172px] w-[171px] whitespace-pre-wrap">
+          Included in Professional, Enterprise
+        </p>
       </div>
     </div>
   );
@@ -5330,7 +7995,10 @@ function Container221() {
 
 function Container219() {
   return (
-    <div className="content-stretch flex h-[17.711px] items-center justify-between relative shrink-0 w-full" data-name="Container">
+    <div
+      className="content-stretch flex h-[17.711px] items-center justify-between relative shrink-0 w-full"
+      data-name="Container"
+    >
       <Container220 />
       <Container221 />
     </div>
@@ -5351,8 +8019,14 @@ function Container217() {
 
 function Container215() {
   return (
-    <div className="absolute bg-white content-stretch flex gap-[14px] h-[124.961px] items-start left-0 pb-px pt-[18.5px] px-[18.5px] rounded-[11px] top-0 w-[471px]" data-name="Container">
-      <div aria-hidden="true" className="absolute border border-[#e2e8f0] border-solid inset-0 pointer-events-none rounded-[11px]" />
+    <div
+      className="absolute bg-white content-stretch flex gap-[14px] h-[124.961px] items-start left-0 pb-px pt-[18.5px] px-[18.5px] rounded-[11px] top-0 w-[471px]"
+      data-name="Container"
+    >
+      <div
+        aria-hidden="true"
+        className="absolute border border-[#e2e8f0] border-solid inset-0 pointer-events-none rounded-[11px]"
+      />
       <Container216 />
       <Container217 />
     </div>
@@ -5362,10 +8036,29 @@ function Container215() {
 function Icon109() {
   return (
     <div className="relative shrink-0 size-[17.5px]" data-name="Icon">
-      <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 17.5 17.5">
+      <svg
+        className="block size-full"
+        fill="none"
+        preserveAspectRatio="none"
+        viewBox="0 0 17.5 17.5"
+      >
         <g id="Icon">
-          <path d="M3.64583 8.75H13.8542" id="Vector" stroke="var(--stroke-0, #3F5185)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.45833" />
-          <path d="M8.75 3.64583V13.8542" id="Vector_2" stroke="var(--stroke-0, #3F5185)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.45833" />
+          <path
+            d="M3.64583 8.75H13.8542"
+            id="Vector"
+            stroke="var(--stroke-0, #3F5185)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.45833"
+          />
+          <path
+            d="M8.75 3.64583V13.8542"
+            id="Vector_2"
+            stroke="var(--stroke-0, #3F5185)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.45833"
+          />
         </g>
       </svg>
     </div>
@@ -5374,7 +8067,10 @@ function Icon109() {
 
 function Container223() {
   return (
-    <div className="bg-[#f8fafc] relative rounded-[11px] shrink-0 size-[35px]" data-name="Container">
+    <div
+      className="bg-[#f8fafc] relative rounded-[11px] shrink-0 size-[35px]"
+      data-name="Container"
+    >
       <div className="bg-clip-padding border-0 border-[transparent] border-solid content-stretch flex items-center justify-center relative size-full">
         <Icon109 />
       </div>
@@ -5386,7 +8082,9 @@ function Heading9() {
   return (
     <div className="h-[17.5px] relative shrink-0 w-[107.109px]" data-name="Heading 4">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Bold',sans-serif] font-bold leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">Additional Events</p>
+        <p className="absolute font-['Inter:Bold',sans-serif] font-bold leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">
+          Additional Events
+        </p>
       </div>
     </div>
   );
@@ -5394,9 +8092,14 @@ function Heading9() {
 
 function Text117() {
   return (
-    <div className="bg-[#f8fafc] h-[17px] relative rounded-[3.5px] shrink-0 w-[80.945px]" data-name="Text">
+    <div
+      className="bg-[#f8fafc] h-[17px] relative rounded-[3.5px] shrink-0 w-[80.945px]"
+      data-name="Text"
+    >
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[13.5px] left-[5.25px] not-italic text-[#cad5e2] text-[9px] top-[2.25px]">IW-ADD-EVT50K</p>
+        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[13.5px] left-[5.25px] not-italic text-[#cad5e2] text-[9px] top-[2.25px]">
+          IW-ADD-EVT50K
+        </p>
       </div>
     </div>
   );
@@ -5404,7 +8107,10 @@ function Text117() {
 
 function Container225() {
   return (
-    <div className="content-stretch flex h-[17.5px] items-center justify-between relative shrink-0 w-full" data-name="Container">
+    <div
+      className="content-stretch flex h-[17.5px] items-center justify-between relative shrink-0 w-full"
+      data-name="Container"
+    >
       <Heading9 />
       <Text117 />
     </div>
@@ -5414,7 +8120,10 @@ function Container225() {
 function Paragraph12() {
   return (
     <div className="h-[42.25px] relative shrink-0 w-full" data-name="Paragraph">
-      <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[21.125px] left-0 not-italic text-[#62748e] text-[13px] top-px tracking-[-0.0762px] w-[365px] whitespace-pre-wrap">Add 50,000 extra events per month. Events include any data change, sync, or API call across connected tools.</p>
+      <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[21.125px] left-0 not-italic text-[#62748e] text-[13px] top-px tracking-[-0.0762px] w-[365px] whitespace-pre-wrap">
+        Add 50,000 extra events per month. Events include any data change, sync, or API call across
+        connected tools.
+      </p>
     </div>
   );
 }
@@ -5425,7 +8134,9 @@ function Container227() {
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
         <p className="absolute font-['Inter:Bold',sans-serif] font-bold leading-[0] left-0 not-italic text-[#1e2a4a] text-[0px] top-[0.5px] tracking-[-0.0179px] w-[151px] whitespace-pre-wrap">
           <span className="leading-[17.5px] text-[12.25px]">$39</span>
-          <span className="font-['Inter:Regular',sans-serif] font-normal leading-[15.714px] text-[#90a1b9] text-[11px] tracking-[0.0645px]">per 50K events / month</span>
+          <span className="font-['Inter:Regular',sans-serif] font-normal leading-[15.714px] text-[#90a1b9] text-[11px] tracking-[0.0645px]">
+            per 50K events / month
+          </span>
         </p>
       </div>
     </div>
@@ -5436,7 +8147,9 @@ function Text118() {
   return (
     <div className="flex-[1_0_0] h-[15px] min-h-px min-w-px relative" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[15px] left-0 not-italic text-[#90a1b9] text-[10px] top-[0.5px] tracking-[0.1172px] w-[106px] whitespace-pre-wrap">Included in Enterprise</p>
+        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[15px] left-0 not-italic text-[#90a1b9] text-[10px] top-[0.5px] tracking-[0.1172px] w-[106px] whitespace-pre-wrap">
+          Included in Enterprise
+        </p>
       </div>
     </div>
   );
@@ -5454,7 +8167,10 @@ function Container228() {
 
 function Container226() {
   return (
-    <div className="content-stretch flex h-[17.711px] items-center justify-between relative shrink-0 w-full" data-name="Container">
+    <div
+      className="content-stretch flex h-[17.711px] items-center justify-between relative shrink-0 w-full"
+      data-name="Container"
+    >
       <Container227 />
       <Container228 />
     </div>
@@ -5475,8 +8191,14 @@ function Container224() {
 
 function Container222() {
   return (
-    <div className="absolute bg-white content-stretch flex gap-[14px] h-[124.961px] items-start left-[485px] pb-px pt-[18.5px] px-[18.5px] rounded-[11px] top-0 w-[471px]" data-name="Container">
-      <div aria-hidden="true" className="absolute border border-[#e2e8f0] border-solid inset-0 pointer-events-none rounded-[11px]" />
+    <div
+      className="absolute bg-white content-stretch flex gap-[14px] h-[124.961px] items-start left-[485px] pb-px pt-[18.5px] px-[18.5px] rounded-[11px] top-0 w-[471px]"
+      data-name="Container"
+    >
+      <div
+        aria-hidden="true"
+        className="absolute border border-[#e2e8f0] border-solid inset-0 pointer-events-none rounded-[11px]"
+      />
       <Container223 />
       <Container224 />
     </div>
@@ -5486,10 +8208,29 @@ function Container222() {
 function Icon110() {
   return (
     <div className="relative shrink-0 size-[17.5px]" data-name="Icon">
-      <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 17.5 17.5">
+      <svg
+        className="block size-full"
+        fill="none"
+        preserveAspectRatio="none"
+        viewBox="0 0 17.5 17.5"
+      >
         <g id="Icon">
-          <path d="M3.64583 8.75H13.8542" id="Vector" stroke="var(--stroke-0, #3F5185)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.45833" />
-          <path d="M8.75 3.64583V13.8542" id="Vector_2" stroke="var(--stroke-0, #3F5185)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.45833" />
+          <path
+            d="M3.64583 8.75H13.8542"
+            id="Vector"
+            stroke="var(--stroke-0, #3F5185)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.45833"
+          />
+          <path
+            d="M8.75 3.64583V13.8542"
+            id="Vector_2"
+            stroke="var(--stroke-0, #3F5185)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.45833"
+          />
         </g>
       </svg>
     </div>
@@ -5498,7 +8239,10 @@ function Icon110() {
 
 function Container230() {
   return (
-    <div className="bg-[#f8fafc] relative rounded-[11px] shrink-0 size-[35px]" data-name="Container">
+    <div
+      className="bg-[#f8fafc] relative rounded-[11px] shrink-0 size-[35px]"
+      data-name="Container"
+    >
       <div className="bg-clip-padding border-0 border-[transparent] border-solid content-stretch flex items-center justify-center relative size-full">
         <Icon110 />
       </div>
@@ -5510,7 +8254,9 @@ function Heading10() {
   return (
     <div className="h-[17.5px] relative shrink-0 w-[101.383px]" data-name="Heading 4">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Bold',sans-serif] font-bold leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">Additional Users</p>
+        <p className="absolute font-['Inter:Bold',sans-serif] font-bold leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">
+          Additional Users
+        </p>
       </div>
     </div>
   );
@@ -5518,9 +8264,14 @@ function Heading10() {
 
 function Text119() {
   return (
-    <div className="bg-[#f8fafc] h-[17px] relative rounded-[3.5px] shrink-0 w-[75.523px]" data-name="Text">
+    <div
+      className="bg-[#f8fafc] h-[17px] relative rounded-[3.5px] shrink-0 w-[75.523px]"
+      data-name="Text"
+    >
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[13.5px] left-[5.25px] not-italic text-[#cad5e2] text-[9px] top-[2.25px]">IW-ADD-USR10</p>
+        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[13.5px] left-[5.25px] not-italic text-[#cad5e2] text-[9px] top-[2.25px]">
+          IW-ADD-USR10
+        </p>
       </div>
     </div>
   );
@@ -5528,7 +8279,10 @@ function Text119() {
 
 function Container232() {
   return (
-    <div className="content-stretch flex h-[17.5px] items-center justify-between relative shrink-0 w-full" data-name="Container">
+    <div
+      className="content-stretch flex h-[17.5px] items-center justify-between relative shrink-0 w-full"
+      data-name="Container"
+    >
       <Heading10 />
       <Text119 />
     </div>
@@ -5538,7 +8292,10 @@ function Container232() {
 function Paragraph13() {
   return (
     <div className="h-[42.25px] relative shrink-0 w-full" data-name="Paragraph">
-      <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[21.125px] left-0 not-italic text-[#62748e] text-[13px] top-px tracking-[-0.0762px] w-[360px] whitespace-pre-wrap">Add 10 more team members to your Growth plan. Each user gets full access to their configured context modes.</p>
+      <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[21.125px] left-0 not-italic text-[#62748e] text-[13px] top-px tracking-[-0.0762px] w-[360px] whitespace-pre-wrap">
+        Add 10 more team members to your Growth plan. Each user gets full access to their configured
+        context modes.
+      </p>
     </div>
   );
 }
@@ -5549,7 +8306,9 @@ function Container234() {
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
         <p className="absolute font-['Inter:Bold',sans-serif] font-bold leading-[0] left-0 not-italic text-[#1e2a4a] text-[0px] top-[0.5px] tracking-[-0.0179px] w-[134px] whitespace-pre-wrap">
           <span className="leading-[17.5px] text-[12.25px]">$19</span>
-          <span className="font-['Inter:Regular',sans-serif] font-normal leading-[15.714px] text-[#90a1b9] text-[11px] tracking-[0.0645px]">per 10 users / month</span>
+          <span className="font-['Inter:Regular',sans-serif] font-normal leading-[15.714px] text-[#90a1b9] text-[11px] tracking-[0.0645px]">
+            per 10 users / month
+          </span>
         </p>
       </div>
     </div>
@@ -5560,7 +8319,9 @@ function Text120() {
   return (
     <div className="flex-[1_0_0] h-[15px] min-h-px min-w-px relative" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[15px] left-0 not-italic text-[#90a1b9] text-[10px] top-[0.5px] tracking-[0.1172px] w-[171px] whitespace-pre-wrap">Included in Professional, Enterprise</p>
+        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[15px] left-0 not-italic text-[#90a1b9] text-[10px] top-[0.5px] tracking-[0.1172px] w-[171px] whitespace-pre-wrap">
+          Included in Professional, Enterprise
+        </p>
       </div>
     </div>
   );
@@ -5578,7 +8339,10 @@ function Container235() {
 
 function Container233() {
   return (
-    <div className="content-stretch flex h-[17.711px] items-center justify-between relative shrink-0 w-full" data-name="Container">
+    <div
+      className="content-stretch flex h-[17.711px] items-center justify-between relative shrink-0 w-full"
+      data-name="Container"
+    >
       <Container234 />
       <Container235 />
     </div>
@@ -5599,8 +8363,14 @@ function Container231() {
 
 function Container229() {
   return (
-    <div className="absolute bg-white content-stretch flex gap-[14px] h-[124.961px] items-start left-0 pb-px pt-[18.5px] px-[18.5px] rounded-[11px] top-[138.96px] w-[471px]" data-name="Container">
-      <div aria-hidden="true" className="absolute border border-[#e2e8f0] border-solid inset-0 pointer-events-none rounded-[11px]" />
+    <div
+      className="absolute bg-white content-stretch flex gap-[14px] h-[124.961px] items-start left-0 pb-px pt-[18.5px] px-[18.5px] rounded-[11px] top-[138.96px] w-[471px]"
+      data-name="Container"
+    >
+      <div
+        aria-hidden="true"
+        className="absolute border border-[#e2e8f0] border-solid inset-0 pointer-events-none rounded-[11px]"
+      />
       <Container230 />
       <Container231 />
     </div>
@@ -5619,7 +8389,10 @@ function Container214() {
 
 function Container211() {
   return (
-    <div className="content-stretch flex flex-col gap-[14px] h-[305.922px] items-start relative shrink-0 w-full" data-name="Container">
+    <div
+      className="content-stretch flex flex-col gap-[14px] h-[305.922px] items-start relative shrink-0 w-full"
+      data-name="Container"
+    >
       <Container212 />
       <Container214 />
     </div>
@@ -5631,7 +8404,14 @@ function Icon111() {
     <div className="relative shrink-0 size-[14px]" data-name="Icon">
       <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 14 14">
         <g id="Icon">
-          <path d={svgPaths.pd04fc00} id="Vector" stroke="var(--stroke-0, #3F5185)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
+          <path
+            d={svgPaths.pd04fc00}
+            id="Vector"
+            stroke="var(--stroke-0, #3F5185)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
         </g>
       </svg>
     </div>
@@ -5640,7 +8420,10 @@ function Icon111() {
 
 function Container238() {
   return (
-    <div className="bg-[rgba(63,81,133,0.06)] relative rounded-[7px] shrink-0 size-[28px]" data-name="Container">
+    <div
+      className="bg-[rgba(63,81,133,0.06)] relative rounded-[7px] shrink-0 size-[28px]"
+      data-name="Container"
+    >
       <div className="bg-clip-padding border-0 border-[transparent] border-solid content-stretch flex items-center justify-center relative size-full">
         <Icon111 />
       </div>
@@ -5660,7 +8443,10 @@ function Heading11() {
 
 function Container237() {
   return (
-    <div className="content-stretch flex gap-[7px] h-[28px] items-center relative shrink-0 w-full" data-name="Container">
+    <div
+      className="content-stretch flex gap-[7px] h-[28px] items-center relative shrink-0 w-full"
+      data-name="Container"
+    >
       <Container238 />
       <Heading11 />
     </div>
@@ -5670,10 +8456,29 @@ function Container237() {
 function Icon112() {
   return (
     <div className="relative shrink-0 size-[17.5px]" data-name="Icon">
-      <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 17.5 17.5">
+      <svg
+        className="block size-full"
+        fill="none"
+        preserveAspectRatio="none"
+        viewBox="0 0 17.5 17.5"
+      >
         <g id="Icon">
-          <path d="M3.64583 8.75H13.8542" id="Vector" stroke="var(--stroke-0, #3F5185)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.45833" />
-          <path d="M8.75 3.64583V13.8542" id="Vector_2" stroke="var(--stroke-0, #3F5185)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.45833" />
+          <path
+            d="M3.64583 8.75H13.8542"
+            id="Vector"
+            stroke="var(--stroke-0, #3F5185)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.45833"
+          />
+          <path
+            d="M8.75 3.64583V13.8542"
+            id="Vector_2"
+            stroke="var(--stroke-0, #3F5185)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.45833"
+          />
         </g>
       </svg>
     </div>
@@ -5682,7 +8487,10 @@ function Icon112() {
 
 function Container241() {
   return (
-    <div className="bg-[#f8fafc] relative rounded-[11px] shrink-0 size-[35px]" data-name="Container">
+    <div
+      className="bg-[#f8fafc] relative rounded-[11px] shrink-0 size-[35px]"
+      data-name="Container"
+    >
       <div className="bg-clip-padding border-0 border-[transparent] border-solid content-stretch flex items-center justify-center relative size-full">
         <Icon112 />
       </div>
@@ -5694,7 +8502,9 @@ function Heading12() {
   return (
     <div className="h-[17.5px] relative shrink-0 w-[72.055px]" data-name="Heading 4">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Bold',sans-serif] font-bold leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">SSO / SAML</p>
+        <p className="absolute font-['Inter:Bold',sans-serif] font-bold leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">
+          SSO / SAML
+        </p>
       </div>
     </div>
   );
@@ -5702,9 +8512,14 @@ function Heading12() {
 
 function Text121() {
   return (
-    <div className="bg-[#f8fafc] h-[17px] relative rounded-[3.5px] shrink-0 w-[64.688px]" data-name="Text">
+    <div
+      className="bg-[#f8fafc] h-[17px] relative rounded-[3.5px] shrink-0 w-[64.688px]"
+      data-name="Text"
+    >
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[13.5px] left-[5.25px] not-italic text-[#cad5e2] text-[9px] top-[2.25px]">IW-ADD-SSO</p>
+        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[13.5px] left-[5.25px] not-italic text-[#cad5e2] text-[9px] top-[2.25px]">
+          IW-ADD-SSO
+        </p>
       </div>
     </div>
   );
@@ -5712,7 +8527,10 @@ function Text121() {
 
 function Container243() {
   return (
-    <div className="content-stretch flex h-[17.5px] items-center justify-between relative shrink-0 w-full" data-name="Container">
+    <div
+      className="content-stretch flex h-[17.5px] items-center justify-between relative shrink-0 w-full"
+      data-name="Container"
+    >
       <Heading12 />
       <Text121 />
     </div>
@@ -5722,7 +8540,10 @@ function Container243() {
 function Paragraph14() {
   return (
     <div className="h-[42.25px] relative shrink-0 w-full" data-name="Paragraph">
-      <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[21.125px] left-0 not-italic text-[#62748e] text-[13px] top-px tracking-[-0.0762px] w-[362px] whitespace-pre-wrap">Enterprise single sign-on with SAML 2.0, SCIM provisioning, and directory sync (Okta, Azure AD, Google Workspace).</p>
+      <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[21.125px] left-0 not-italic text-[#62748e] text-[13px] top-px tracking-[-0.0762px] w-[362px] whitespace-pre-wrap">
+        Enterprise single sign-on with SAML 2.0, SCIM provisioning, and directory sync (Okta, Azure
+        AD, Google Workspace).
+      </p>
     </div>
   );
 }
@@ -5733,7 +8554,9 @@ function Container245() {
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
         <p className="absolute font-['Inter:Bold',sans-serif] font-bold leading-[0] left-0 not-italic text-[#1e2a4a] text-[0px] top-[0.5px] tracking-[-0.0179px] w-[112px] whitespace-pre-wrap">
           <span className="leading-[17.5px] text-[12.25px]">$99</span>
-          <span className="font-['Inter:Regular',sans-serif] font-normal leading-[15.714px] text-[#90a1b9] text-[11px] tracking-[0.0645px]">per month (flat)</span>
+          <span className="font-['Inter:Regular',sans-serif] font-normal leading-[15.714px] text-[#90a1b9] text-[11px] tracking-[0.0645px]">
+            per month (flat)
+          </span>
         </p>
       </div>
     </div>
@@ -5744,7 +8567,9 @@ function Text122() {
   return (
     <div className="flex-[1_0_0] h-[15px] min-h-px min-w-px relative" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[15px] left-0 not-italic text-[#90a1b9] text-[10px] top-[0.5px] tracking-[0.1172px] w-[106px] whitespace-pre-wrap">Included in Enterprise</p>
+        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[15px] left-0 not-italic text-[#90a1b9] text-[10px] top-[0.5px] tracking-[0.1172px] w-[106px] whitespace-pre-wrap">
+          Included in Enterprise
+        </p>
       </div>
     </div>
   );
@@ -5762,7 +8587,10 @@ function Container246() {
 
 function Container244() {
   return (
-    <div className="content-stretch flex h-[17.711px] items-center justify-between relative shrink-0 w-full" data-name="Container">
+    <div
+      className="content-stretch flex h-[17.711px] items-center justify-between relative shrink-0 w-full"
+      data-name="Container"
+    >
       <Container245 />
       <Container246 />
     </div>
@@ -5783,8 +8611,14 @@ function Container242() {
 
 function Container240() {
   return (
-    <div className="absolute bg-white content-stretch flex gap-[14px] h-[124.961px] items-start left-0 pb-px pt-[18.5px] px-[18.5px] rounded-[11px] top-0 w-[471px]" data-name="Container">
-      <div aria-hidden="true" className="absolute border border-[#e2e8f0] border-solid inset-0 pointer-events-none rounded-[11px]" />
+    <div
+      className="absolute bg-white content-stretch flex gap-[14px] h-[124.961px] items-start left-0 pb-px pt-[18.5px] px-[18.5px] rounded-[11px] top-0 w-[471px]"
+      data-name="Container"
+    >
+      <div
+        aria-hidden="true"
+        className="absolute border border-[#e2e8f0] border-solid inset-0 pointer-events-none rounded-[11px]"
+      />
       <Container241 />
       <Container242 />
     </div>
@@ -5794,10 +8628,29 @@ function Container240() {
 function Icon113() {
   return (
     <div className="relative shrink-0 size-[17.5px]" data-name="Icon">
-      <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 17.5 17.5">
+      <svg
+        className="block size-full"
+        fill="none"
+        preserveAspectRatio="none"
+        viewBox="0 0 17.5 17.5"
+      >
         <g id="Icon">
-          <path d="M3.64583 8.75H13.8542" id="Vector" stroke="var(--stroke-0, #3F5185)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.45833" />
-          <path d="M8.75 3.64583V13.8542" id="Vector_2" stroke="var(--stroke-0, #3F5185)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.45833" />
+          <path
+            d="M3.64583 8.75H13.8542"
+            id="Vector"
+            stroke="var(--stroke-0, #3F5185)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.45833"
+          />
+          <path
+            d="M8.75 3.64583V13.8542"
+            id="Vector_2"
+            stroke="var(--stroke-0, #3F5185)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.45833"
+          />
         </g>
       </svg>
     </div>
@@ -5806,7 +8659,10 @@ function Icon113() {
 
 function Container248() {
   return (
-    <div className="bg-[#f8fafc] relative rounded-[11px] shrink-0 size-[35px]" data-name="Container">
+    <div
+      className="bg-[#f8fafc] relative rounded-[11px] shrink-0 size-[35px]"
+      data-name="Container"
+    >
       <div className="bg-clip-padding border-0 border-[transparent] border-solid content-stretch flex items-center justify-center relative size-full">
         <Icon113 />
       </div>
@@ -5818,7 +8674,9 @@ function Heading13() {
   return (
     <div className="h-[17.5px] relative shrink-0 w-[95.172px]" data-name="Heading 4">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Bold',sans-serif] font-bold leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">Data Residency</p>
+        <p className="absolute font-['Inter:Bold',sans-serif] font-bold leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">
+          Data Residency
+        </p>
       </div>
     </div>
   );
@@ -5826,9 +8684,14 @@ function Heading13() {
 
 function Text123() {
   return (
-    <div className="bg-[#f8fafc] h-[17px] relative rounded-[3.5px] shrink-0 w-[86.359px]" data-name="Text">
+    <div
+      className="bg-[#f8fafc] h-[17px] relative rounded-[3.5px] shrink-0 w-[86.359px]"
+      data-name="Text"
+    >
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[13.5px] left-[5.25px] not-italic text-[#cad5e2] text-[9px] top-[2.25px]">IW-ADD-DATARES</p>
+        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[13.5px] left-[5.25px] not-italic text-[#cad5e2] text-[9px] top-[2.25px]">
+          IW-ADD-DATARES
+        </p>
       </div>
     </div>
   );
@@ -5836,7 +8699,10 @@ function Text123() {
 
 function Container250() {
   return (
-    <div className="content-stretch flex h-[17.5px] items-center justify-between relative shrink-0 w-full" data-name="Container">
+    <div
+      className="content-stretch flex h-[17.5px] items-center justify-between relative shrink-0 w-full"
+      data-name="Container"
+    >
       <Heading13 />
       <Text123 />
     </div>
@@ -5846,7 +8712,10 @@ function Container250() {
 function Paragraph15() {
   return (
     <div className="h-[42.25px] relative shrink-0 w-full" data-name="Paragraph">
-      <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[21.125px] left-0 not-italic text-[#62748e] text-[13px] top-px tracking-[-0.0762px] w-[360px] whitespace-pre-wrap">Choose where your data is processed and stored. Currently available in US, EU, and APAC regions.</p>
+      <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[21.125px] left-0 not-italic text-[#62748e] text-[13px] top-px tracking-[-0.0762px] w-[360px] whitespace-pre-wrap">
+        Choose where your data is processed and stored. Currently available in US, EU, and APAC
+        regions.
+      </p>
     </div>
   );
 }
@@ -5857,7 +8726,9 @@ function Container252() {
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
         <p className="absolute font-['Inter:Bold',sans-serif] font-bold leading-[0] left-0 not-italic text-[#1e2a4a] text-[0px] top-[0.5px] tracking-[-0.0179px] w-[118px] whitespace-pre-wrap">
           <span className="leading-[17.5px] text-[12.25px]">$149</span>
-          <span className="font-['Inter:Regular',sans-serif] font-normal leading-[15.714px] text-[#90a1b9] text-[11px] tracking-[0.0645px]">per month (flat)</span>
+          <span className="font-['Inter:Regular',sans-serif] font-normal leading-[15.714px] text-[#90a1b9] text-[11px] tracking-[0.0645px]">
+            per month (flat)
+          </span>
         </p>
       </div>
     </div>
@@ -5868,7 +8739,9 @@ function Text124() {
   return (
     <div className="flex-[1_0_0] h-[15px] min-h-px min-w-px relative" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[15px] left-0 not-italic text-[#90a1b9] text-[10px] top-[0.5px] tracking-[0.1172px] w-[106px] whitespace-pre-wrap">Included in Enterprise</p>
+        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[15px] left-0 not-italic text-[#90a1b9] text-[10px] top-[0.5px] tracking-[0.1172px] w-[106px] whitespace-pre-wrap">
+          Included in Enterprise
+        </p>
       </div>
     </div>
   );
@@ -5886,7 +8759,10 @@ function Container253() {
 
 function Container251() {
   return (
-    <div className="content-stretch flex h-[17.711px] items-center justify-between relative shrink-0 w-full" data-name="Container">
+    <div
+      className="content-stretch flex h-[17.711px] items-center justify-between relative shrink-0 w-full"
+      data-name="Container"
+    >
       <Container252 />
       <Container253 />
     </div>
@@ -5907,8 +8783,14 @@ function Container249() {
 
 function Container247() {
   return (
-    <div className="absolute bg-white content-stretch flex gap-[14px] h-[124.961px] items-start left-[485px] pb-px pt-[18.5px] px-[18.5px] rounded-[11px] top-0 w-[471px]" data-name="Container">
-      <div aria-hidden="true" className="absolute border border-[#e2e8f0] border-solid inset-0 pointer-events-none rounded-[11px]" />
+    <div
+      className="absolute bg-white content-stretch flex gap-[14px] h-[124.961px] items-start left-[485px] pb-px pt-[18.5px] px-[18.5px] rounded-[11px] top-0 w-[471px]"
+      data-name="Container"
+    >
+      <div
+        aria-hidden="true"
+        className="absolute border border-[#e2e8f0] border-solid inset-0 pointer-events-none rounded-[11px]"
+      />
       <Container248 />
       <Container249 />
     </div>
@@ -5918,10 +8800,29 @@ function Container247() {
 function Icon114() {
   return (
     <div className="relative shrink-0 size-[17.5px]" data-name="Icon">
-      <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 17.5 17.5">
+      <svg
+        className="block size-full"
+        fill="none"
+        preserveAspectRatio="none"
+        viewBox="0 0 17.5 17.5"
+      >
         <g id="Icon">
-          <path d="M3.64583 8.75H13.8542" id="Vector" stroke="var(--stroke-0, #3F5185)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.45833" />
-          <path d="M8.75 3.64583V13.8542" id="Vector_2" stroke="var(--stroke-0, #3F5185)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.45833" />
+          <path
+            d="M3.64583 8.75H13.8542"
+            id="Vector"
+            stroke="var(--stroke-0, #3F5185)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.45833"
+          />
+          <path
+            d="M8.75 3.64583V13.8542"
+            id="Vector_2"
+            stroke="var(--stroke-0, #3F5185)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.45833"
+          />
         </g>
       </svg>
     </div>
@@ -5930,7 +8831,10 @@ function Icon114() {
 
 function Container255() {
   return (
-    <div className="bg-[#f8fafc] relative rounded-[11px] shrink-0 size-[35px]" data-name="Container">
+    <div
+      className="bg-[#f8fafc] relative rounded-[11px] shrink-0 size-[35px]"
+      data-name="Container"
+    >
       <div className="bg-clip-padding border-0 border-[transparent] border-solid content-stretch flex items-center justify-center relative size-full">
         <Icon114 />
       </div>
@@ -5950,9 +8854,14 @@ function Heading14() {
 
 function Text125() {
   return (
-    <div className="bg-[#f8fafc] h-[17px] relative rounded-[3.5px] shrink-0 w-[80.945px]" data-name="Text">
+    <div
+      className="bg-[#f8fafc] h-[17px] relative rounded-[3.5px] shrink-0 w-[80.945px]"
+      data-name="Text"
+    >
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[13.5px] left-[5.25px] not-italic text-[#cad5e2] text-[9px] top-[2.25px]">IW-ADD-SECREV</p>
+        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[13.5px] left-[5.25px] not-italic text-[#cad5e2] text-[9px] top-[2.25px]">
+          IW-ADD-SECREV
+        </p>
       </div>
     </div>
   );
@@ -5960,7 +8869,10 @@ function Text125() {
 
 function Container257() {
   return (
-    <div className="content-stretch flex h-[17.5px] items-center justify-between relative shrink-0 w-full" data-name="Container">
+    <div
+      className="content-stretch flex h-[17.5px] items-center justify-between relative shrink-0 w-full"
+      data-name="Container"
+    >
       <Heading14 />
       <Text125 />
     </div>
@@ -5970,7 +8882,10 @@ function Container257() {
 function Paragraph16() {
   return (
     <div className="h-[63.375px] relative shrink-0 w-full" data-name="Paragraph">
-      <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[21.125px] left-0 not-italic text-[#62748e] text-[13px] top-px tracking-[-0.0762px] w-[377px] whitespace-pre-wrap">Comprehensive security architecture review, custom DPA, and vendor risk assessment documentation for your compliance team.</p>
+      <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[21.125px] left-0 not-italic text-[#62748e] text-[13px] top-px tracking-[-0.0762px] w-[377px] whitespace-pre-wrap">
+        Comprehensive security architecture review, custom DPA, and vendor risk assessment
+        documentation for your compliance team.
+      </p>
     </div>
   );
 }
@@ -5981,7 +8896,9 @@ function Container259() {
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
         <p className="absolute font-['Inter:Bold',sans-serif] font-bold leading-[0] left-0 not-italic text-[#1e2a4a] text-[0px] top-[0.5px] tracking-[-0.0179px] w-[84px] whitespace-pre-wrap">
           <span className="leading-[17.5px] text-[12.25px]">$500</span>
-          <span className="font-['Inter:Regular',sans-serif] font-normal leading-[15.714px] text-[#90a1b9] text-[11px] tracking-[0.0645px]">one-time</span>
+          <span className="font-['Inter:Regular',sans-serif] font-normal leading-[15.714px] text-[#90a1b9] text-[11px] tracking-[0.0645px]">
+            one-time
+          </span>
         </p>
       </div>
     </div>
@@ -5994,7 +8911,10 @@ function Container260() {
 
 function Container258() {
   return (
-    <div className="content-stretch flex h-[17.711px] items-center justify-between relative shrink-0 w-full" data-name="Container">
+    <div
+      className="content-stretch flex h-[17.711px] items-center justify-between relative shrink-0 w-full"
+      data-name="Container"
+    >
       <Container259 />
       <Container260 />
     </div>
@@ -6015,8 +8935,14 @@ function Container256() {
 
 function Container254() {
   return (
-    <div className="absolute bg-white content-stretch flex gap-[14px] h-[146.086px] items-start left-0 pb-px pt-[18.5px] px-[18.5px] rounded-[11px] top-[138.96px] w-[471px]" data-name="Container">
-      <div aria-hidden="true" className="absolute border border-[#e2e8f0] border-solid inset-0 pointer-events-none rounded-[11px]" />
+    <div
+      className="absolute bg-white content-stretch flex gap-[14px] h-[146.086px] items-start left-0 pb-px pt-[18.5px] px-[18.5px] rounded-[11px] top-[138.96px] w-[471px]"
+      data-name="Container"
+    >
+      <div
+        aria-hidden="true"
+        className="absolute border border-[#e2e8f0] border-solid inset-0 pointer-events-none rounded-[11px]"
+      />
       <Container255 />
       <Container256 />
     </div>
@@ -6035,7 +8961,10 @@ function Container239() {
 
 function Container236() {
   return (
-    <div className="content-stretch flex flex-col gap-[14px] h-[327.047px] items-start relative shrink-0 w-full" data-name="Container">
+    <div
+      className="content-stretch flex flex-col gap-[14px] h-[327.047px] items-start relative shrink-0 w-full"
+      data-name="Container"
+    >
       <Container237 />
       <Container239 />
     </div>
@@ -6047,7 +8976,14 @@ function Icon115() {
     <div className="relative shrink-0 size-[14px]" data-name="Icon">
       <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 14 14">
         <g id="Icon">
-          <path d={svgPaths.p22a32e80} id="Vector" stroke="var(--stroke-0, #3F5185)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
+          <path
+            d={svgPaths.p22a32e80}
+            id="Vector"
+            stroke="var(--stroke-0, #3F5185)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
         </g>
       </svg>
     </div>
@@ -6056,7 +8992,10 @@ function Icon115() {
 
 function Container263() {
   return (
-    <div className="bg-[rgba(63,81,133,0.06)] relative rounded-[7px] shrink-0 size-[28px]" data-name="Container">
+    <div
+      className="bg-[rgba(63,81,133,0.06)] relative rounded-[7px] shrink-0 size-[28px]"
+      data-name="Container"
+    >
       <div className="bg-clip-padding border-0 border-[transparent] border-solid content-stretch flex items-center justify-center relative size-full">
         <Icon115 />
       </div>
@@ -6068,7 +9007,9 @@ function Heading15() {
   return (
     <div className="h-[17.5px] relative shrink-0 w-[64.492px]" data-name="Heading 3">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Bold',sans-serif] font-bold leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[0.5946px] uppercase">Support</p>
+        <p className="absolute font-['Inter:Bold',sans-serif] font-bold leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[0.5946px] uppercase">
+          Support
+        </p>
       </div>
     </div>
   );
@@ -6076,7 +9017,10 @@ function Heading15() {
 
 function Container262() {
   return (
-    <div className="content-stretch flex gap-[7px] h-[28px] items-center relative shrink-0 w-full" data-name="Container">
+    <div
+      className="content-stretch flex gap-[7px] h-[28px] items-center relative shrink-0 w-full"
+      data-name="Container"
+    >
       <Container263 />
       <Heading15 />
     </div>
@@ -6086,10 +9030,29 @@ function Container262() {
 function Icon116() {
   return (
     <div className="relative shrink-0 size-[17.5px]" data-name="Icon">
-      <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 17.5 17.5">
+      <svg
+        className="block size-full"
+        fill="none"
+        preserveAspectRatio="none"
+        viewBox="0 0 17.5 17.5"
+      >
         <g id="Icon">
-          <path d="M3.64583 8.75H13.8542" id="Vector" stroke="var(--stroke-0, #3F5185)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.45833" />
-          <path d="M8.75 3.64583V13.8542" id="Vector_2" stroke="var(--stroke-0, #3F5185)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.45833" />
+          <path
+            d="M3.64583 8.75H13.8542"
+            id="Vector"
+            stroke="var(--stroke-0, #3F5185)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.45833"
+          />
+          <path
+            d="M8.75 3.64583V13.8542"
+            id="Vector_2"
+            stroke="var(--stroke-0, #3F5185)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.45833"
+          />
         </g>
       </svg>
     </div>
@@ -6098,7 +9061,10 @@ function Icon116() {
 
 function Container266() {
   return (
-    <div className="bg-[#f8fafc] relative rounded-[11px] shrink-0 size-[35px]" data-name="Container">
+    <div
+      className="bg-[#f8fafc] relative rounded-[11px] shrink-0 size-[35px]"
+      data-name="Container"
+    >
       <div className="bg-clip-padding border-0 border-[transparent] border-solid content-stretch flex items-center justify-center relative size-full">
         <Icon116 />
       </div>
@@ -6110,7 +9076,9 @@ function Heading16() {
   return (
     <div className="h-[17.5px] relative shrink-0 w-[82.336px]" data-name="Heading 4">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Bold',sans-serif] font-bold leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">Premium SLA</p>
+        <p className="absolute font-['Inter:Bold',sans-serif] font-bold leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">
+          Premium SLA
+        </p>
       </div>
     </div>
   );
@@ -6118,9 +9086,14 @@ function Heading16() {
 
 function Text126() {
   return (
-    <div className="bg-[#f8fafc] h-[17px] relative rounded-[3.5px] shrink-0 w-[75.523px]" data-name="Text">
+    <div
+      className="bg-[#f8fafc] h-[17px] relative rounded-[3.5px] shrink-0 w-[75.523px]"
+      data-name="Text"
+    >
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[13.5px] left-[5.25px] not-italic text-[#cad5e2] text-[9px] top-[2.25px]">IW-ADD-SLA99</p>
+        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[13.5px] left-[5.25px] not-italic text-[#cad5e2] text-[9px] top-[2.25px]">
+          IW-ADD-SLA99
+        </p>
       </div>
     </div>
   );
@@ -6128,7 +9101,10 @@ function Text126() {
 
 function Container268() {
   return (
-    <div className="content-stretch flex h-[17.5px] items-center justify-between relative shrink-0 w-full" data-name="Container">
+    <div
+      className="content-stretch flex h-[17.5px] items-center justify-between relative shrink-0 w-full"
+      data-name="Container"
+    >
       <Heading16 />
       <Text126 />
     </div>
@@ -6138,7 +9114,10 @@ function Container268() {
 function Paragraph17() {
   return (
     <div className="h-[42.25px] relative shrink-0 w-full" data-name="Paragraph">
-      <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[21.125px] left-0 not-italic text-[#62748e] text-[13px] top-px tracking-[-0.0762px] w-[338px] whitespace-pre-wrap">Upgrade to 99.99% uptime SLA with guaranteed 1-hour response time and dedicated incident channel.</p>
+      <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[21.125px] left-0 not-italic text-[#62748e] text-[13px] top-px tracking-[-0.0762px] w-[338px] whitespace-pre-wrap">
+        Upgrade to 99.99% uptime SLA with guaranteed 1-hour response time and dedicated incident
+        channel.
+      </p>
     </div>
   );
 }
@@ -6149,7 +9128,9 @@ function Container270() {
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
         <p className="absolute font-['Inter:Bold',sans-serif] font-bold leading-[0] left-0 not-italic text-[#1e2a4a] text-[0px] top-[0.5px] tracking-[-0.0179px] w-[118px] whitespace-pre-wrap">
           <span className="leading-[17.5px] text-[12.25px]">$199</span>
-          <span className="font-['Inter:Regular',sans-serif] font-normal leading-[15.714px] text-[#90a1b9] text-[11px] tracking-[0.0645px]">per month (flat)</span>
+          <span className="font-['Inter:Regular',sans-serif] font-normal leading-[15.714px] text-[#90a1b9] text-[11px] tracking-[0.0645px]">
+            per month (flat)
+          </span>
         </p>
       </div>
     </div>
@@ -6160,7 +9141,9 @@ function Text127() {
   return (
     <div className="flex-[1_0_0] h-[15px] min-h-px min-w-px relative" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[15px] left-0 not-italic text-[#90a1b9] text-[10px] top-[0.5px] tracking-[0.1172px] w-[106px] whitespace-pre-wrap">Included in Enterprise</p>
+        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[15px] left-0 not-italic text-[#90a1b9] text-[10px] top-[0.5px] tracking-[0.1172px] w-[106px] whitespace-pre-wrap">
+          Included in Enterprise
+        </p>
       </div>
     </div>
   );
@@ -6178,7 +9161,10 @@ function Container271() {
 
 function Container269() {
   return (
-    <div className="content-stretch flex h-[17.711px] items-center justify-between relative shrink-0 w-full" data-name="Container">
+    <div
+      className="content-stretch flex h-[17.711px] items-center justify-between relative shrink-0 w-full"
+      data-name="Container"
+    >
       <Container270 />
       <Container271 />
     </div>
@@ -6199,8 +9185,14 @@ function Container267() {
 
 function Container265() {
   return (
-    <div className="bg-white col-1 h-[124.961px] justify-self-stretch relative rounded-[11px] row-1 shrink-0" data-name="Container">
-      <div aria-hidden="true" className="absolute border border-[#e2e8f0] border-solid inset-0 pointer-events-none rounded-[11px]" />
+    <div
+      className="bg-white col-1 h-[124.961px] justify-self-stretch relative rounded-[11px] row-1 shrink-0"
+      data-name="Container"
+    >
+      <div
+        aria-hidden="true"
+        className="absolute border border-[#e2e8f0] border-solid inset-0 pointer-events-none rounded-[11px]"
+      />
       <div className="content-stretch flex gap-[14px] items-start pb-px pt-[18.5px] px-[18.5px] relative size-full">
         <Container266 />
         <Container267 />
@@ -6212,10 +9204,29 @@ function Container265() {
 function Icon117() {
   return (
     <div className="relative shrink-0 size-[17.5px]" data-name="Icon">
-      <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 17.5 17.5">
+      <svg
+        className="block size-full"
+        fill="none"
+        preserveAspectRatio="none"
+        viewBox="0 0 17.5 17.5"
+      >
         <g id="Icon">
-          <path d="M3.64583 8.75H13.8542" id="Vector" stroke="var(--stroke-0, #3F5185)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.45833" />
-          <path d="M8.75 3.64583V13.8542" id="Vector_2" stroke="var(--stroke-0, #3F5185)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.45833" />
+          <path
+            d="M3.64583 8.75H13.8542"
+            id="Vector"
+            stroke="var(--stroke-0, #3F5185)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.45833"
+          />
+          <path
+            d="M8.75 3.64583V13.8542"
+            id="Vector_2"
+            stroke="var(--stroke-0, #3F5185)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.45833"
+          />
         </g>
       </svg>
     </div>
@@ -6224,7 +9235,10 @@ function Icon117() {
 
 function Container273() {
   return (
-    <div className="bg-[#f8fafc] relative rounded-[11px] shrink-0 size-[35px]" data-name="Container">
+    <div
+      className="bg-[#f8fafc] relative rounded-[11px] shrink-0 size-[35px]"
+      data-name="Container"
+    >
       <div className="bg-clip-padding border-0 border-[transparent] border-solid content-stretch flex items-center justify-center relative size-full">
         <Icon117 />
       </div>
@@ -6236,7 +9250,9 @@ function Heading17() {
   return (
     <div className="h-[17.5px] relative shrink-0 w-[115.578px]" data-name="Heading 4">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Bold',sans-serif] font-bold leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">Dedicated Support</p>
+        <p className="absolute font-['Inter:Bold',sans-serif] font-bold leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">
+          Dedicated Support
+        </p>
       </div>
     </div>
   );
@@ -6244,9 +9260,14 @@ function Heading17() {
 
 function Text128() {
   return (
-    <div className="bg-[#f8fafc] h-[17px] relative rounded-[3.5px] shrink-0 w-[80.945px]" data-name="Text">
+    <div
+      className="bg-[#f8fafc] h-[17px] relative rounded-[3.5px] shrink-0 w-[80.945px]"
+      data-name="Text"
+    >
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[13.5px] left-[5.25px] not-italic text-[#cad5e2] text-[9px] top-[2.25px]">IW-ADD-DEDSUP</p>
+        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[13.5px] left-[5.25px] not-italic text-[#cad5e2] text-[9px] top-[2.25px]">
+          IW-ADD-DEDSUP
+        </p>
       </div>
     </div>
   );
@@ -6254,7 +9275,10 @@ function Text128() {
 
 function Container275() {
   return (
-    <div className="content-stretch flex h-[17.5px] items-center justify-between relative shrink-0 w-full" data-name="Container">
+    <div
+      className="content-stretch flex h-[17.5px] items-center justify-between relative shrink-0 w-full"
+      data-name="Container"
+    >
       <Heading17 />
       <Text128 />
     </div>
@@ -6264,7 +9288,10 @@ function Container275() {
 function Paragraph18() {
   return (
     <div className="h-[42.25px] relative shrink-0 w-full" data-name="Paragraph">
-      <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[21.125px] left-0 not-italic text-[#62748e] text-[13px] top-px tracking-[-0.0762px] w-[362px] whitespace-pre-wrap">Named support engineer with Slack channel access, weekly syncs, and proactive monitoring of your instance.</p>
+      <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[21.125px] left-0 not-italic text-[#62748e] text-[13px] top-px tracking-[-0.0762px] w-[362px] whitespace-pre-wrap">
+        Named support engineer with Slack channel access, weekly syncs, and proactive monitoring of
+        your instance.
+      </p>
     </div>
   );
 }
@@ -6275,7 +9302,9 @@ function Container277() {
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
         <p className="absolute font-['Inter:Bold',sans-serif] font-bold leading-[0] left-0 not-italic text-[#1e2a4a] text-[0px] top-[0.5px] tracking-[-0.0179px] w-[119px] whitespace-pre-wrap">
           <span className="leading-[17.5px] text-[12.25px]">$299</span>
-          <span className="font-['Inter:Regular',sans-serif] font-normal leading-[15.714px] text-[#90a1b9] text-[11px] tracking-[0.0645px]">per month (flat)</span>
+          <span className="font-['Inter:Regular',sans-serif] font-normal leading-[15.714px] text-[#90a1b9] text-[11px] tracking-[0.0645px]">
+            per month (flat)
+          </span>
         </p>
       </div>
     </div>
@@ -6286,7 +9315,9 @@ function Text129() {
   return (
     <div className="flex-[1_0_0] h-[15px] min-h-px min-w-px relative" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[15px] left-0 not-italic text-[#90a1b9] text-[10px] top-[0.5px] tracking-[0.1172px] w-[106px] whitespace-pre-wrap">Included in Enterprise</p>
+        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[15px] left-0 not-italic text-[#90a1b9] text-[10px] top-[0.5px] tracking-[0.1172px] w-[106px] whitespace-pre-wrap">
+          Included in Enterprise
+        </p>
       </div>
     </div>
   );
@@ -6304,7 +9335,10 @@ function Container278() {
 
 function Container276() {
   return (
-    <div className="content-stretch flex h-[17.711px] items-center justify-between relative shrink-0 w-full" data-name="Container">
+    <div
+      className="content-stretch flex h-[17.711px] items-center justify-between relative shrink-0 w-full"
+      data-name="Container"
+    >
       <Container277 />
       <Container278 />
     </div>
@@ -6325,8 +9359,14 @@ function Container274() {
 
 function Container272() {
   return (
-    <div className="bg-white col-2 h-[124.961px] justify-self-stretch relative rounded-[11px] row-1 shrink-0" data-name="Container">
-      <div aria-hidden="true" className="absolute border border-[#e2e8f0] border-solid inset-0 pointer-events-none rounded-[11px]" />
+    <div
+      className="bg-white col-2 h-[124.961px] justify-self-stretch relative rounded-[11px] row-1 shrink-0"
+      data-name="Container"
+    >
+      <div
+        aria-hidden="true"
+        className="absolute border border-[#e2e8f0] border-solid inset-0 pointer-events-none rounded-[11px]"
+      />
       <div className="content-stretch flex gap-[14px] items-start pb-px pt-[18.5px] px-[18.5px] relative size-full">
         <Container273 />
         <Container274 />
@@ -6337,7 +9377,10 @@ function Container272() {
 
 function Container264() {
   return (
-    <div className="gap-x-[14px] gap-y-[14px] grid grid-cols-[repeat(2,minmax(0,1fr))] grid-rows-[repeat(1,minmax(0,1fr))] h-[124.961px] relative shrink-0 w-full" data-name="Container">
+    <div
+      className="gap-x-[14px] gap-y-[14px] grid grid-cols-[repeat(2,minmax(0,1fr))] grid-rows-[repeat(1,minmax(0,1fr))] h-[124.961px] relative shrink-0 w-full"
+      data-name="Container"
+    >
       <Container265 />
       <Container272 />
     </div>
@@ -6346,7 +9389,10 @@ function Container264() {
 
 function Container261() {
   return (
-    <div className="content-stretch flex flex-col gap-[14px] h-[166.961px] items-start relative shrink-0 w-full" data-name="Container">
+    <div
+      className="content-stretch flex flex-col gap-[14px] h-[166.961px] items-start relative shrink-0 w-full"
+      data-name="Container"
+    >
       <Container262 />
       <Container264 />
     </div>
@@ -6358,7 +9404,14 @@ function Icon118() {
     <div className="relative shrink-0 size-[14px]" data-name="Icon">
       <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 14 14">
         <g clipPath="url(#clip0_251_4323)" id="Icon">
-          <path d={svgPaths.p1c8744f0} id="Vector" stroke="var(--stroke-0, #3F5185)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
+          <path
+            d={svgPaths.p1c8744f0}
+            id="Vector"
+            stroke="var(--stroke-0, #3F5185)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
         </g>
         <defs>
           <clipPath id="clip0_251_4323">
@@ -6372,7 +9425,10 @@ function Icon118() {
 
 function Container281() {
   return (
-    <div className="bg-[rgba(63,81,133,0.06)] relative rounded-[7px] shrink-0 size-[28px]" data-name="Container">
+    <div
+      className="bg-[rgba(63,81,133,0.06)] relative rounded-[7px] shrink-0 size-[28px]"
+      data-name="Container"
+    >
       <div className="bg-clip-padding border-0 border-[transparent] border-solid content-stretch flex items-center justify-center relative size-full">
         <Icon118 />
       </div>
@@ -6384,7 +9440,9 @@ function Heading18() {
   return (
     <div className="h-[17.5px] relative shrink-0 w-[92.453px]" data-name="Heading 3">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Bold',sans-serif] font-bold leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[0.5946px] uppercase">Integration</p>
+        <p className="absolute font-['Inter:Bold',sans-serif] font-bold leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[0.5946px] uppercase">
+          Integration
+        </p>
       </div>
     </div>
   );
@@ -6392,7 +9450,10 @@ function Heading18() {
 
 function Container280() {
   return (
-    <div className="content-stretch flex gap-[7px] h-[28px] items-center relative shrink-0 w-full" data-name="Container">
+    <div
+      className="content-stretch flex gap-[7px] h-[28px] items-center relative shrink-0 w-full"
+      data-name="Container"
+    >
       <Container281 />
       <Heading18 />
     </div>
@@ -6402,10 +9463,29 @@ function Container280() {
 function Icon119() {
   return (
     <div className="relative shrink-0 size-[17.5px]" data-name="Icon">
-      <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 17.5 17.5">
+      <svg
+        className="block size-full"
+        fill="none"
+        preserveAspectRatio="none"
+        viewBox="0 0 17.5 17.5"
+      >
         <g id="Icon">
-          <path d="M3.64583 8.75H13.8542" id="Vector" stroke="var(--stroke-0, #3F5185)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.45833" />
-          <path d="M8.75 3.64583V13.8542" id="Vector_2" stroke="var(--stroke-0, #3F5185)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.45833" />
+          <path
+            d="M3.64583 8.75H13.8542"
+            id="Vector"
+            stroke="var(--stroke-0, #3F5185)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.45833"
+          />
+          <path
+            d="M8.75 3.64583V13.8542"
+            id="Vector_2"
+            stroke="var(--stroke-0, #3F5185)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.45833"
+          />
         </g>
       </svg>
     </div>
@@ -6414,7 +9494,10 @@ function Icon119() {
 
 function Container284() {
   return (
-    <div className="bg-[#f8fafc] relative rounded-[11px] shrink-0 size-[35px]" data-name="Container">
+    <div
+      className="bg-[#f8fafc] relative rounded-[11px] shrink-0 size-[35px]"
+      data-name="Container"
+    >
       <div className="bg-clip-padding border-0 border-[transparent] border-solid content-stretch flex items-center justify-center relative size-full">
         <Icon119 />
       </div>
@@ -6426,7 +9509,9 @@ function Heading19() {
   return (
     <div className="h-[17.5px] relative shrink-0 w-[68.234px]" data-name="Heading 4">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Bold',sans-serif] font-bold leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">API Access</p>
+        <p className="absolute font-['Inter:Bold',sans-serif] font-bold leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">
+          API Access
+        </p>
       </div>
     </div>
   );
@@ -6434,9 +9519,14 @@ function Heading19() {
 
 function Text130() {
   return (
-    <div className="bg-[#f8fafc] h-[17px] relative rounded-[3.5px] shrink-0 w-[64.688px]" data-name="Text">
+    <div
+      className="bg-[#f8fafc] h-[17px] relative rounded-[3.5px] shrink-0 w-[64.688px]"
+      data-name="Text"
+    >
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[13.5px] left-[5.25px] not-italic text-[#cad5e2] text-[9px] top-[2.25px]">IW-ADD-API</p>
+        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[13.5px] left-[5.25px] not-italic text-[#cad5e2] text-[9px] top-[2.25px]">
+          IW-ADD-API
+        </p>
       </div>
     </div>
   );
@@ -6444,7 +9534,10 @@ function Text130() {
 
 function Container286() {
   return (
-    <div className="content-stretch flex h-[17.5px] items-center justify-between relative shrink-0 w-full" data-name="Container">
+    <div
+      className="content-stretch flex h-[17.5px] items-center justify-between relative shrink-0 w-full"
+      data-name="Container"
+    >
       <Heading19 />
       <Text130 />
     </div>
@@ -6454,7 +9547,10 @@ function Container286() {
 function Paragraph19() {
   return (
     <div className="h-[42.25px] relative shrink-0 w-full" data-name="Paragraph">
-      <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[21.125px] left-0 not-italic text-[#62748e] text-[13px] top-px tracking-[-0.0762px] w-[359px] whitespace-pre-wrap">Full REST and GraphQL API access for custom integrations, data export, and webhook configuration.</p>
+      <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[21.125px] left-0 not-italic text-[#62748e] text-[13px] top-px tracking-[-0.0762px] w-[359px] whitespace-pre-wrap">
+        Full REST and GraphQL API access for custom integrations, data export, and webhook
+        configuration.
+      </p>
     </div>
   );
 }
@@ -6465,7 +9561,9 @@ function Container288() {
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
         <p className="absolute font-['Inter:Bold',sans-serif] font-bold leading-[0] left-0 not-italic text-[#1e2a4a] text-[0px] top-[0.5px] tracking-[-0.0179px] w-[83px] whitespace-pre-wrap">
           <span className="leading-[17.5px] text-[12.25px]">$49</span>
-          <span className="font-['Inter:Regular',sans-serif] font-normal leading-[15.714px] text-[#90a1b9] text-[11px] tracking-[0.0645px]">per month</span>
+          <span className="font-['Inter:Regular',sans-serif] font-normal leading-[15.714px] text-[#90a1b9] text-[11px] tracking-[0.0645px]">
+            per month
+          </span>
         </p>
       </div>
     </div>
@@ -6476,7 +9574,9 @@ function Text131() {
   return (
     <div className="flex-[1_0_0] h-[15px] min-h-px min-w-px relative" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[15px] left-0 not-italic text-[#90a1b9] text-[10px] top-[0.5px] tracking-[0.1172px] w-[171px] whitespace-pre-wrap">Included in Professional, Enterprise</p>
+        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[15px] left-0 not-italic text-[#90a1b9] text-[10px] top-[0.5px] tracking-[0.1172px] w-[171px] whitespace-pre-wrap">
+          Included in Professional, Enterprise
+        </p>
       </div>
     </div>
   );
@@ -6494,7 +9594,10 @@ function Container289() {
 
 function Container287() {
   return (
-    <div className="content-stretch flex h-[17.711px] items-center justify-between relative shrink-0 w-full" data-name="Container">
+    <div
+      className="content-stretch flex h-[17.711px] items-center justify-between relative shrink-0 w-full"
+      data-name="Container"
+    >
       <Container288 />
       <Container289 />
     </div>
@@ -6515,8 +9618,14 @@ function Container285() {
 
 function Container283() {
   return (
-    <div className="bg-white col-1 h-[146.086px] justify-self-stretch relative rounded-[11px] row-1 shrink-0" data-name="Container">
-      <div aria-hidden="true" className="absolute border border-[#e2e8f0] border-solid inset-0 pointer-events-none rounded-[11px]" />
+    <div
+      className="bg-white col-1 h-[146.086px] justify-self-stretch relative rounded-[11px] row-1 shrink-0"
+      data-name="Container"
+    >
+      <div
+        aria-hidden="true"
+        className="absolute border border-[#e2e8f0] border-solid inset-0 pointer-events-none rounded-[11px]"
+      />
       <div className="content-stretch flex gap-[14px] items-start pb-px pt-[18.5px] px-[18.5px] relative size-full">
         <Container284 />
         <Container285 />
@@ -6528,10 +9637,29 @@ function Container283() {
 function Icon120() {
   return (
     <div className="relative shrink-0 size-[17.5px]" data-name="Icon">
-      <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 17.5 17.5">
+      <svg
+        className="block size-full"
+        fill="none"
+        preserveAspectRatio="none"
+        viewBox="0 0 17.5 17.5"
+      >
         <g id="Icon">
-          <path d="M3.64583 8.75H13.8542" id="Vector" stroke="var(--stroke-0, #3F5185)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.45833" />
-          <path d="M8.75 3.64583V13.8542" id="Vector_2" stroke="var(--stroke-0, #3F5185)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.45833" />
+          <path
+            d="M3.64583 8.75H13.8542"
+            id="Vector"
+            stroke="var(--stroke-0, #3F5185)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.45833"
+          />
+          <path
+            d="M8.75 3.64583V13.8542"
+            id="Vector_2"
+            stroke="var(--stroke-0, #3F5185)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.45833"
+          />
         </g>
       </svg>
     </div>
@@ -6540,7 +9668,10 @@ function Icon120() {
 
 function Container291() {
   return (
-    <div className="bg-[#f8fafc] relative rounded-[11px] shrink-0 size-[35px]" data-name="Container">
+    <div
+      className="bg-[#f8fafc] relative rounded-[11px] shrink-0 size-[35px]"
+      data-name="Container"
+    >
       <div className="bg-clip-padding border-0 border-[transparent] border-solid content-stretch flex items-center justify-center relative size-full">
         <Icon120 />
       </div>
@@ -6552,7 +9683,9 @@ function Heading20() {
   return (
     <div className="h-[17.5px] relative shrink-0 w-[149.5px]" data-name="Heading 4">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Bold',sans-serif] font-bold leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">Custom Connector Build</p>
+        <p className="absolute font-['Inter:Bold',sans-serif] font-bold leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">
+          Custom Connector Build
+        </p>
       </div>
     </div>
   );
@@ -6560,9 +9693,14 @@ function Heading20() {
 
 function Text132() {
   return (
-    <div className="bg-[#f8fafc] h-[17px] relative rounded-[3.5px] shrink-0 w-[86.359px]" data-name="Text">
+    <div
+      className="bg-[#f8fafc] h-[17px] relative rounded-[3.5px] shrink-0 w-[86.359px]"
+      data-name="Text"
+    >
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[13.5px] left-[5.25px] not-italic text-[#cad5e2] text-[9px] top-[2.25px]">IW-ADD-CUSTINT</p>
+        <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[13.5px] left-[5.25px] not-italic text-[#cad5e2] text-[9px] top-[2.25px]">
+          IW-ADD-CUSTINT
+        </p>
       </div>
     </div>
   );
@@ -6570,7 +9708,10 @@ function Text132() {
 
 function Container293() {
   return (
-    <div className="content-stretch flex h-[17.5px] items-center justify-between relative shrink-0 w-full" data-name="Container">
+    <div
+      className="content-stretch flex h-[17.5px] items-center justify-between relative shrink-0 w-full"
+      data-name="Container"
+    >
       <Heading20 />
       <Text132 />
     </div>
@@ -6591,7 +9732,9 @@ function Container295() {
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
         <p className="absolute font-['Inter:Bold',sans-serif] font-bold leading-[0] left-0 not-italic text-[#1e2a4a] text-[0px] top-[0.5px] tracking-[-0.0179px] w-[169px] whitespace-pre-wrap">
           <span className="leading-[17.5px] text-[12.25px]">$2500</span>
-          <span className="font-['Inter:Regular',sans-serif] font-normal leading-[15.714px] text-[#90a1b9] text-[11px] tracking-[0.0645px]">one-time per connector</span>
+          <span className="font-['Inter:Regular',sans-serif] font-normal leading-[15.714px] text-[#90a1b9] text-[11px] tracking-[0.0645px]">
+            one-time per connector
+          </span>
         </p>
       </div>
     </div>
@@ -6604,7 +9747,10 @@ function Container296() {
 
 function Container294() {
   return (
-    <div className="content-stretch flex h-[17.711px] items-center justify-between relative shrink-0 w-full" data-name="Container">
+    <div
+      className="content-stretch flex h-[17.711px] items-center justify-between relative shrink-0 w-full"
+      data-name="Container"
+    >
       <Container295 />
       <Container296 />
     </div>
@@ -6625,8 +9771,14 @@ function Container292() {
 
 function Container290() {
   return (
-    <div className="bg-white col-2 h-[146.086px] justify-self-stretch relative rounded-[11px] row-1 shrink-0" data-name="Container">
-      <div aria-hidden="true" className="absolute border border-[#e2e8f0] border-solid inset-0 pointer-events-none rounded-[11px]" />
+    <div
+      className="bg-white col-2 h-[146.086px] justify-self-stretch relative rounded-[11px] row-1 shrink-0"
+      data-name="Container"
+    >
+      <div
+        aria-hidden="true"
+        className="absolute border border-[#e2e8f0] border-solid inset-0 pointer-events-none rounded-[11px]"
+      />
       <div className="content-stretch flex gap-[14px] items-start pb-px pt-[18.5px] px-[18.5px] relative size-full">
         <Container291 />
         <Container292 />
@@ -6637,7 +9789,10 @@ function Container290() {
 
 function Container282() {
   return (
-    <div className="gap-x-[14px] gap-y-[14px] grid grid-cols-[repeat(2,minmax(0,1fr))] grid-rows-[repeat(1,minmax(0,1fr))] h-[146.086px] relative shrink-0 w-full" data-name="Container">
+    <div
+      className="gap-x-[14px] gap-y-[14px] grid grid-cols-[repeat(2,minmax(0,1fr))] grid-rows-[repeat(1,minmax(0,1fr))] h-[146.086px] relative shrink-0 w-full"
+      data-name="Container"
+    >
       <Container283 />
       <Container290 />
     </div>
@@ -6646,7 +9801,10 @@ function Container282() {
 
 function Container279() {
   return (
-    <div className="content-stretch flex flex-col gap-[14px] h-[188.086px] items-start relative shrink-0 w-full" data-name="Container">
+    <div
+      className="content-stretch flex flex-col gap-[14px] h-[188.086px] items-start relative shrink-0 w-full"
+      data-name="Container"
+    >
       <Container280 />
       <Container282 />
     </div>
@@ -6655,7 +9813,10 @@ function Container279() {
 
 function Container210() {
   return (
-    <div className="content-stretch flex flex-col gap-[35px] h-[1093.016px] items-start relative shrink-0 w-full" data-name="Container">
+    <div
+      className="content-stretch flex flex-col gap-[35px] h-[1093.016px] items-start relative shrink-0 w-full"
+      data-name="Container"
+    >
       <Container211 />
       <Container236 />
       <Container261 />
@@ -6666,7 +9827,10 @@ function Container210() {
 
 function Section2() {
   return (
-    <div className="absolute bg-white content-stretch flex flex-col gap-[42px] h-[1423.016px] items-start left-0 pt-[84px] px-[21px] top-[3335.22px] w-[998px]" data-name="Section">
+    <div
+      className="absolute bg-white content-stretch flex flex-col gap-[42px] h-[1423.016px] items-start left-0 pt-[84px] px-[21px] top-[3335.22px] w-[998px]"
+      data-name="Section"
+    >
       <Container209 />
       <Container210 />
     </div>
@@ -6675,8 +9839,13 @@ function Section2() {
 
 function Heading21() {
   return (
-    <div className="content-stretch flex h-[31.5px] items-start relative shrink-0 w-full" data-name="Heading 2">
-      <p className="flex-[1_0_0] font-['Inter:Extra_Bold',sans-serif] font-extrabold leading-[31.5px] min-h-px min-w-px not-italic relative text-[#1e2a4a] text-[26.25px] text-center tracking-[0.2355px] whitespace-pre-wrap">Pricing FAQ</p>
+    <div
+      className="content-stretch flex h-[31.5px] items-start relative shrink-0 w-full"
+      data-name="Heading 2"
+    >
+      <p className="flex-[1_0_0] font-['Inter:Extra_Bold',sans-serif] font-extrabold leading-[31.5px] min-h-px min-w-px not-italic relative text-[#1e2a4a] text-[26.25px] text-center tracking-[0.2355px] whitespace-pre-wrap">
+        Pricing FAQ
+      </p>
     </div>
   );
 }
@@ -6684,14 +9853,19 @@ function Heading21() {
 function Paragraph21() {
   return (
     <div className="h-[21px] relative shrink-0 w-full" data-name="Paragraph">
-      <p className="-translate-x-1/2 absolute font-['Inter:Regular',sans-serif] font-normal leading-[21px] left-[315.43px] not-italic text-[#62748e] text-[14px] text-center top-0 tracking-[-0.1504px]">Everything you need to know about billing, plans, and upgrades</p>
+      <p className="-translate-x-1/2 absolute font-['Inter:Regular',sans-serif] font-normal leading-[21px] left-[315.43px] not-italic text-[#62748e] text-[14px] text-center top-0 tracking-[-0.1504px]">
+        Everything you need to know about billing, plans, and upgrades
+      </p>
     </div>
   );
 }
 
 function Container297() {
   return (
-    <div className="content-stretch flex flex-col gap-[10.5px] h-[63px] items-start relative shrink-0 w-full" data-name="Container">
+    <div
+      className="content-stretch flex flex-col gap-[10.5px] h-[63px] items-start relative shrink-0 w-full"
+      data-name="Container"
+    >
       <Heading21 />
       <Paragraph21 />
     </div>
@@ -6702,7 +9876,9 @@ function Text133() {
   return (
     <div className="h-[17.5px] relative shrink-0 w-[198.883px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Semi_Bold',sans-serif] font-semibold leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">Can I switch plans at any time?</p>
+        <p className="absolute font-['Inter:Semi_Bold',sans-serif] font-semibold leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">
+          Can I switch plans at any time?
+        </p>
       </div>
     </div>
   );
@@ -6711,9 +9887,21 @@ function Text133() {
 function Icon121() {
   return (
     <div className="relative shrink-0 size-[17.5px]" data-name="Icon">
-      <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 17.5 17.5">
+      <svg
+        className="block size-full"
+        fill="none"
+        preserveAspectRatio="none"
+        viewBox="0 0 17.5 17.5"
+      >
         <g id="Icon">
-          <path d={svgPaths.p2a8a6e80} id="Vector" stroke="var(--stroke-0, #90A1B9)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.45833" />
+          <path
+            d={svgPaths.p2a8a6e80}
+            id="Vector"
+            stroke="var(--stroke-0, #90A1B9)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.45833"
+          />
         </g>
       </svg>
     </div>
@@ -6735,13 +9923,19 @@ function Button6() {
 
 function Container299() {
   return (
-    <div className="bg-white h-[54.5px] relative rounded-[11px] shrink-0 w-full" data-name="Container">
+    <div
+      className="bg-white h-[54.5px] relative rounded-[11px] shrink-0 w-full"
+      data-name="Container"
+    >
       <div className="overflow-clip rounded-[inherit] size-full">
         <div className="content-stretch flex flex-col items-start p-px relative size-full">
           <Button6 />
         </div>
       </div>
-      <div aria-hidden="true" className="absolute border border-[#e2e8f0] border-solid inset-0 pointer-events-none rounded-[11px]" />
+      <div
+        aria-hidden="true"
+        className="absolute border border-[#e2e8f0] border-solid inset-0 pointer-events-none rounded-[11px]"
+      />
     </div>
   );
 }
@@ -6759,9 +9953,21 @@ function Text134() {
 function Icon122() {
   return (
     <div className="relative shrink-0 size-[17.5px]" data-name="Icon">
-      <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 17.5 17.5">
+      <svg
+        className="block size-full"
+        fill="none"
+        preserveAspectRatio="none"
+        viewBox="0 0 17.5 17.5"
+      >
         <g id="Icon">
-          <path d={svgPaths.p2a8a6e80} id="Vector" stroke="var(--stroke-0, #90A1B9)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.45833" />
+          <path
+            d={svgPaths.p2a8a6e80}
+            id="Vector"
+            stroke="var(--stroke-0, #90A1B9)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.45833"
+          />
         </g>
       </svg>
     </div>
@@ -6783,13 +9989,19 @@ function Button7() {
 
 function Container300() {
   return (
-    <div className="bg-white h-[54.5px] relative rounded-[11px] shrink-0 w-full" data-name="Container">
+    <div
+      className="bg-white h-[54.5px] relative rounded-[11px] shrink-0 w-full"
+      data-name="Container"
+    >
       <div className="overflow-clip rounded-[inherit] size-full">
         <div className="content-stretch flex flex-col items-start p-px relative size-full">
           <Button7 />
         </div>
       </div>
-      <div aria-hidden="true" className="absolute border border-[#e2e8f0] border-solid inset-0 pointer-events-none rounded-[11px]" />
+      <div
+        aria-hidden="true"
+        className="absolute border border-[#e2e8f0] border-solid inset-0 pointer-events-none rounded-[11px]"
+      />
     </div>
   );
 }
@@ -6798,7 +10010,9 @@ function Text135() {
   return (
     <div className="h-[17.5px] relative shrink-0 w-[211.07px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Semi_Bold',sans-serif] font-semibold leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">Is there a free trial of paid plans?</p>
+        <p className="absolute font-['Inter:Semi_Bold',sans-serif] font-semibold leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">
+          Is there a free trial of paid plans?
+        </p>
       </div>
     </div>
   );
@@ -6807,9 +10021,21 @@ function Text135() {
 function Icon123() {
   return (
     <div className="relative shrink-0 size-[17.5px]" data-name="Icon">
-      <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 17.5 17.5">
+      <svg
+        className="block size-full"
+        fill="none"
+        preserveAspectRatio="none"
+        viewBox="0 0 17.5 17.5"
+      >
         <g id="Icon">
-          <path d={svgPaths.p2a8a6e80} id="Vector" stroke="var(--stroke-0, #90A1B9)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.45833" />
+          <path
+            d={svgPaths.p2a8a6e80}
+            id="Vector"
+            stroke="var(--stroke-0, #90A1B9)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.45833"
+          />
         </g>
       </svg>
     </div>
@@ -6831,13 +10057,19 @@ function Button8() {
 
 function Container301() {
   return (
-    <div className="bg-white h-[54.5px] relative rounded-[11px] shrink-0 w-full" data-name="Container">
+    <div
+      className="bg-white h-[54.5px] relative rounded-[11px] shrink-0 w-full"
+      data-name="Container"
+    >
       <div className="overflow-clip rounded-[inherit] size-full">
         <div className="content-stretch flex flex-col items-start p-px relative size-full">
           <Button8 />
         </div>
       </div>
-      <div aria-hidden="true" className="absolute border border-[#e2e8f0] border-solid inset-0 pointer-events-none rounded-[11px]" />
+      <div
+        aria-hidden="true"
+        className="absolute border border-[#e2e8f0] border-solid inset-0 pointer-events-none rounded-[11px]"
+      />
     </div>
   );
 }
@@ -6846,7 +10078,9 @@ function Text136() {
   return (
     <div className="h-[17.5px] relative shrink-0 w-[239.656px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Semi_Bold',sans-serif] font-semibold leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">Do you offer annual billing discounts?</p>
+        <p className="absolute font-['Inter:Semi_Bold',sans-serif] font-semibold leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">
+          Do you offer annual billing discounts?
+        </p>
       </div>
     </div>
   );
@@ -6855,9 +10089,21 @@ function Text136() {
 function Icon124() {
   return (
     <div className="relative shrink-0 size-[17.5px]" data-name="Icon">
-      <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 17.5 17.5">
+      <svg
+        className="block size-full"
+        fill="none"
+        preserveAspectRatio="none"
+        viewBox="0 0 17.5 17.5"
+      >
         <g id="Icon">
-          <path d={svgPaths.p2a8a6e80} id="Vector" stroke="var(--stroke-0, #90A1B9)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.45833" />
+          <path
+            d={svgPaths.p2a8a6e80}
+            id="Vector"
+            stroke="var(--stroke-0, #90A1B9)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.45833"
+          />
         </g>
       </svg>
     </div>
@@ -6879,13 +10125,19 @@ function Button9() {
 
 function Container302() {
   return (
-    <div className="bg-white h-[54.5px] relative rounded-[11px] shrink-0 w-full" data-name="Container">
+    <div
+      className="bg-white h-[54.5px] relative rounded-[11px] shrink-0 w-full"
+      data-name="Container"
+    >
       <div className="overflow-clip rounded-[inherit] size-full">
         <div className="content-stretch flex flex-col items-start p-px relative size-full">
           <Button9 />
         </div>
       </div>
-      <div aria-hidden="true" className="absolute border border-[#e2e8f0] border-solid inset-0 pointer-events-none rounded-[11px]" />
+      <div
+        aria-hidden="true"
+        className="absolute border border-[#e2e8f0] border-solid inset-0 pointer-events-none rounded-[11px]"
+      />
     </div>
   );
 }
@@ -6894,7 +10146,9 @@ function Text137() {
   return (
     <div className="h-[17.5px] relative shrink-0 w-[282.664px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Semi_Bold',sans-serif] font-semibold leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">What happens when I exceed my event limit?</p>
+        <p className="absolute font-['Inter:Semi_Bold',sans-serif] font-semibold leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">
+          What happens when I exceed my event limit?
+        </p>
       </div>
     </div>
   );
@@ -6903,9 +10157,21 @@ function Text137() {
 function Icon125() {
   return (
     <div className="relative shrink-0 size-[17.5px]" data-name="Icon">
-      <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 17.5 17.5">
+      <svg
+        className="block size-full"
+        fill="none"
+        preserveAspectRatio="none"
+        viewBox="0 0 17.5 17.5"
+      >
         <g id="Icon">
-          <path d={svgPaths.p2a8a6e80} id="Vector" stroke="var(--stroke-0, #90A1B9)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.45833" />
+          <path
+            d={svgPaths.p2a8a6e80}
+            id="Vector"
+            stroke="var(--stroke-0, #90A1B9)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.45833"
+          />
         </g>
       </svg>
     </div>
@@ -6927,13 +10193,19 @@ function Button10() {
 
 function Container303() {
   return (
-    <div className="bg-white h-[54.5px] relative rounded-[11px] shrink-0 w-full" data-name="Container">
+    <div
+      className="bg-white h-[54.5px] relative rounded-[11px] shrink-0 w-full"
+      data-name="Container"
+    >
       <div className="overflow-clip rounded-[inherit] size-full">
         <div className="content-stretch flex flex-col items-start p-px relative size-full">
           <Button10 />
         </div>
       </div>
-      <div aria-hidden="true" className="absolute border border-[#e2e8f0] border-solid inset-0 pointer-events-none rounded-[11px]" />
+      <div
+        aria-hidden="true"
+        className="absolute border border-[#e2e8f0] border-solid inset-0 pointer-events-none rounded-[11px]"
+      />
     </div>
   );
 }
@@ -6942,7 +10214,9 @@ function Text138() {
   return (
     <div className="h-[17.5px] relative shrink-0 w-[261.422px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Semi_Bold',sans-serif] font-semibold leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">Can I add connectors without upgrading?</p>
+        <p className="absolute font-['Inter:Semi_Bold',sans-serif] font-semibold leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">
+          Can I add connectors without upgrading?
+        </p>
       </div>
     </div>
   );
@@ -6951,9 +10225,21 @@ function Text138() {
 function Icon126() {
   return (
     <div className="relative shrink-0 size-[17.5px]" data-name="Icon">
-      <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 17.5 17.5">
+      <svg
+        className="block size-full"
+        fill="none"
+        preserveAspectRatio="none"
+        viewBox="0 0 17.5 17.5"
+      >
         <g id="Icon">
-          <path d={svgPaths.p2a8a6e80} id="Vector" stroke="var(--stroke-0, #90A1B9)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.45833" />
+          <path
+            d={svgPaths.p2a8a6e80}
+            id="Vector"
+            stroke="var(--stroke-0, #90A1B9)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.45833"
+          />
         </g>
       </svg>
     </div>
@@ -6975,13 +10261,19 @@ function Button11() {
 
 function Container304() {
   return (
-    <div className="bg-white h-[54.5px] relative rounded-[11px] shrink-0 w-full" data-name="Container">
+    <div
+      className="bg-white h-[54.5px] relative rounded-[11px] shrink-0 w-full"
+      data-name="Container"
+    >
       <div className="overflow-clip rounded-[inherit] size-full">
         <div className="content-stretch flex flex-col items-start p-px relative size-full">
           <Button11 />
         </div>
       </div>
-      <div aria-hidden="true" className="absolute border border-[#e2e8f0] border-solid inset-0 pointer-events-none rounded-[11px]" />
+      <div
+        aria-hidden="true"
+        className="absolute border border-[#e2e8f0] border-solid inset-0 pointer-events-none rounded-[11px]"
+      />
     </div>
   );
 }
@@ -6990,7 +10282,9 @@ function Text139() {
   return (
     <div className="h-[17.5px] relative shrink-0 w-[296.32px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Semi_Bold',sans-serif] font-semibold leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">Is there a discount for nonprofits or education?</p>
+        <p className="absolute font-['Inter:Semi_Bold',sans-serif] font-semibold leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">
+          Is there a discount for nonprofits or education?
+        </p>
       </div>
     </div>
   );
@@ -6999,9 +10293,21 @@ function Text139() {
 function Icon127() {
   return (
     <div className="relative shrink-0 size-[17.5px]" data-name="Icon">
-      <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 17.5 17.5">
+      <svg
+        className="block size-full"
+        fill="none"
+        preserveAspectRatio="none"
+        viewBox="0 0 17.5 17.5"
+      >
         <g id="Icon">
-          <path d={svgPaths.p2a8a6e80} id="Vector" stroke="var(--stroke-0, #90A1B9)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.45833" />
+          <path
+            d={svgPaths.p2a8a6e80}
+            id="Vector"
+            stroke="var(--stroke-0, #90A1B9)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.45833"
+          />
         </g>
       </svg>
     </div>
@@ -7023,13 +10329,19 @@ function Button12() {
 
 function Container305() {
   return (
-    <div className="bg-white h-[54.5px] relative rounded-[11px] shrink-0 w-full" data-name="Container">
+    <div
+      className="bg-white h-[54.5px] relative rounded-[11px] shrink-0 w-full"
+      data-name="Container"
+    >
       <div className="overflow-clip rounded-[inherit] size-full">
         <div className="content-stretch flex flex-col items-start p-px relative size-full">
           <Button12 />
         </div>
       </div>
-      <div aria-hidden="true" className="absolute border border-[#e2e8f0] border-solid inset-0 pointer-events-none rounded-[11px]" />
+      <div
+        aria-hidden="true"
+        className="absolute border border-[#e2e8f0] border-solid inset-0 pointer-events-none rounded-[11px]"
+      />
     </div>
   );
 }
@@ -7038,7 +10350,9 @@ function Text140() {
   return (
     <div className="h-[17.5px] relative shrink-0 w-[212.781px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="absolute font-['Inter:Semi_Bold',sans-serif] font-semibold leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">How does per-user pricing work?</p>
+        <p className="absolute font-['Inter:Semi_Bold',sans-serif] font-semibold leading-[17.5px] left-0 not-italic text-[#1e2a4a] text-[12.25px] top-[0.5px] tracking-[-0.0179px]">
+          How does per-user pricing work?
+        </p>
       </div>
     </div>
   );
@@ -7047,9 +10361,21 @@ function Text140() {
 function Icon128() {
   return (
     <div className="relative shrink-0 size-[17.5px]" data-name="Icon">
-      <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 17.5 17.5">
+      <svg
+        className="block size-full"
+        fill="none"
+        preserveAspectRatio="none"
+        viewBox="0 0 17.5 17.5"
+      >
         <g id="Icon">
-          <path d={svgPaths.p2a8a6e80} id="Vector" stroke="var(--stroke-0, #90A1B9)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.45833" />
+          <path
+            d={svgPaths.p2a8a6e80}
+            id="Vector"
+            stroke="var(--stroke-0, #90A1B9)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.45833"
+          />
         </g>
       </svg>
     </div>
@@ -7071,20 +10397,29 @@ function Button13() {
 
 function Container306() {
   return (
-    <div className="bg-white h-[54.5px] relative rounded-[11px] shrink-0 w-full" data-name="Container">
+    <div
+      className="bg-white h-[54.5px] relative rounded-[11px] shrink-0 w-full"
+      data-name="Container"
+    >
       <div className="overflow-clip rounded-[inherit] size-full">
         <div className="content-stretch flex flex-col items-start p-px relative size-full">
           <Button13 />
         </div>
       </div>
-      <div aria-hidden="true" className="absolute border border-[#e2e8f0] border-solid inset-0 pointer-events-none rounded-[11px]" />
+      <div
+        aria-hidden="true"
+        className="absolute border border-[#e2e8f0] border-solid inset-0 pointer-events-none rounded-[11px]"
+      />
     </div>
   );
 }
 
 function Container298() {
   return (
-    <div className="content-stretch flex flex-col gap-[10.5px] h-[509.5px] items-start relative shrink-0 w-full" data-name="Container">
+    <div
+      className="content-stretch flex flex-col gap-[10.5px] h-[509.5px] items-start relative shrink-0 w-full"
+      data-name="Container"
+    >
       <Container299 />
       <Container300 />
       <Container301 />
@@ -7099,7 +10434,10 @@ function Container298() {
 
 function Section3() {
   return (
-    <div className="absolute bg-[#f8fafc] content-stretch flex flex-col gap-[42px] h-[614.5px] items-start left-[163px] px-[21px] top-[4842.23px] w-[672px]" data-name="Section">
+    <div
+      className="absolute bg-[#f8fafc] content-stretch flex flex-col gap-[42px] h-[614.5px] items-start left-[163px] px-[21px] top-[4842.23px] w-[672px]"
+      data-name="Section"
+    >
       <Container297 />
       <Container298 />
     </div>
@@ -7108,8 +10446,13 @@ function Section3() {
 
 function Text141() {
   return (
-    <div className="absolute bg-[rgba(255,255,255,0.1)] h-[21px] left-[402.53px] rounded-[16777200px] top-[85px] w-[192.938px]" data-name="Text">
-      <p className="-translate-x-1/2 absolute font-['Inter:Bold',sans-serif] font-bold leading-[14px] left-[96.5px] not-italic text-[10.5px] text-[rgba(255,255,255,0.6)] text-center top-[3.5px] tracking-[0.6173px] uppercase">Enterprise · IW-ENT-CUST</p>
+    <div
+      className="absolute bg-[rgba(255,255,255,0.1)] h-[21px] left-[402.53px] rounded-[16777200px] top-[85px] w-[192.938px]"
+      data-name="Text"
+    >
+      <p className="-translate-x-1/2 absolute font-['Inter:Bold',sans-serif] font-bold leading-[14px] left-[96.5px] not-italic text-[10.5px] text-[rgba(255,255,255,0.6)] text-center top-[3.5px] tracking-[0.6173px] uppercase">
+        Enterprise · IW-ENT-CUST
+      </p>
     </div>
   );
 }
@@ -7117,7 +10460,9 @@ function Text141() {
 function Heading22() {
   return (
     <div className="absolute h-[35px] left-[128px] top-[123.5px] w-[742px]" data-name="Heading 2">
-      <p className="-translate-x-1/2 absolute font-['Inter:Extra_Bold',sans-serif] font-extrabold leading-[35px] left-[371.13px] not-italic text-[31.5px] text-center text-white top-0 tracking-[0.4037px]">Need a Custom Solution?</p>
+      <p className="-translate-x-1/2 absolute font-['Inter:Extra_Bold',sans-serif] font-extrabold leading-[35px] left-[371.13px] not-italic text-[31.5px] text-center text-white top-0 tracking-[0.4037px]">
+        Need a Custom Solution?
+      </p>
     </div>
   );
 }
@@ -7135,8 +10480,22 @@ function Icon129() {
     <div className="absolute left-[202.44px] size-[14px] top-[15.75px]" data-name="Icon">
       <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 14 14">
         <g id="Icon">
-          <path d="M2.91667 7H11.0833" id="Vector" stroke="var(--stroke-0, white)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
-          <path d={svgPaths.pf23dd00} id="Vector_2" stroke="var(--stroke-0, white)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
+          <path
+            d="M2.91667 7H11.0833"
+            id="Vector"
+            stroke="var(--stroke-0, white)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
+          <path
+            d={svgPaths.pf23dd00}
+            id="Vector_2"
+            stroke="var(--stroke-0, white)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
         </g>
       </svg>
     </div>
@@ -7145,7 +10504,10 @@ function Icon129() {
 
 function Button14() {
   return (
-    <div className="bg-[#f54476] h-[45.5px] relative rounded-[16777200px] shadow-[0px_10px_15px_0px_rgba(245,68,118,0.2),0px_4px_6px_0px_rgba(245,68,118,0.2)] shrink-0 w-[240.938px]" data-name="Button">
+    <div
+      className="bg-[#f54476] h-[45.5px] relative rounded-[16777200px] shadow-[0px_10px_15px_0px_rgba(245,68,118,0.2),0px_4px_6px_0px_rgba(245,68,118,0.2)] shrink-0 w-[240.938px]"
+      data-name="Button"
+    >
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
         <p className="-translate-x-1/2 absolute font-['Inter:Bold',sans-serif] font-bold leading-[21px] left-[110px] not-italic text-[14px] text-center text-white top-[12.25px] tracking-[-0.1504px]">{`Contact Enterprise Sales `}</p>
         <Icon129 />
@@ -7156,10 +10518,18 @@ function Button14() {
 
 function Button15() {
   return (
-    <div className="h-[49.5px] relative rounded-[16777200px] shrink-0 w-[186.188px]" data-name="Button">
-      <div aria-hidden="true" className="absolute border-2 border-[rgba(255,255,255,0.2)] border-solid inset-0 pointer-events-none rounded-[16777200px]" />
+    <div
+      className="h-[49.5px] relative rounded-[16777200px] shrink-0 w-[186.188px]"
+      data-name="Button"
+    >
+      <div
+        aria-hidden="true"
+        className="absolute border-2 border-[rgba(255,255,255,0.2)] border-solid inset-0 pointer-events-none rounded-[16777200px]"
+      />
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="-translate-x-1/2 absolute font-['Inter:Bold',sans-serif] font-bold leading-[21px] left-[94px] not-italic text-[14px] text-center text-white top-[14.25px] tracking-[-0.1504px]">View Security Docs</p>
+        <p className="-translate-x-1/2 absolute font-['Inter:Bold',sans-serif] font-bold leading-[21px] left-[94px] not-italic text-[14px] text-center text-white top-[14.25px] tracking-[-0.1504px]">
+          View Security Docs
+        </p>
       </div>
     </div>
   );
@@ -7167,7 +10537,10 @@ function Button15() {
 
 function Container307() {
   return (
-    <div className="absolute content-stretch flex gap-[10.5px] h-[49.5px] items-center justify-center left-[128px] top-[249.5px] w-[742px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex gap-[10.5px] h-[49.5px] items-center justify-center left-[128px] top-[249.5px] w-[742px]"
+      data-name="Container"
+    >
       <Button14 />
       <Button15 />
     </div>
@@ -7176,7 +10549,10 @@ function Container307() {
 
 function Section4() {
   return (
-    <div className="absolute bg-[#1e2a4a] h-[383px] left-0 top-[5540.73px] w-[998px]" data-name="Section">
+    <div
+      className="absolute bg-[#1e2a4a] h-[383px] left-0 top-[5540.73px] w-[998px]"
+      data-name="Section"
+    >
       <Text141 />
       <Heading22 />
       <Paragraph22 />
@@ -7192,8 +10568,18 @@ function Icon130() {
         <g clipPath="url(#clip0_251_1302)" id="Icon">
           <path d={svgPaths.p2a321200} fill="var(--fill-0, white)" fillOpacity="0.9" id="Vector" />
           <path d={svgPaths.p89b7f00} fill="var(--fill-0, white)" fillOpacity="0.7" id="Vector_2" />
-          <path d={svgPaths.p3e2c2900} fill="var(--fill-0, white)" fillOpacity="0.9" id="Vector_3" />
-          <path d={svgPaths.p1672ab80} fill="var(--fill-0, white)" fillOpacity="0.8" id="Vector_4" />
+          <path
+            d={svgPaths.p3e2c2900}
+            fill="var(--fill-0, white)"
+            fillOpacity="0.9"
+            id="Vector_3"
+          />
+          <path
+            d={svgPaths.p1672ab80}
+            fill="var(--fill-0, white)"
+            fillOpacity="0.8"
+            id="Vector_4"
+          />
         </g>
         <defs>
           <clipPath id="clip0_251_1302">
@@ -7220,7 +10606,10 @@ function Text143() {
 
 function Text142() {
   return (
-    <div className="absolute content-stretch flex gap-[7px] h-[24.5px] items-center left-0 top-0 w-[154.422px]" data-name="Text">
+    <div
+      className="absolute content-stretch flex gap-[7px] h-[24.5px] items-center left-0 top-0 w-[154.422px]"
+      data-name="Text"
+    >
       <Icon130 />
       <Text143 />
     </div>
@@ -7238,7 +10627,10 @@ function Container310() {
 function Paragraph23() {
   return (
     <div className="absolute h-[79.625px] left-0 top-[42px] w-[280px]" data-name="Paragraph">
-      <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[19.906px] left-0 not-italic text-[12.25px] text-[rgba(255,255,255,0.4)] top-[0.5px] tracking-[-0.0179px] w-[249px] whitespace-pre-wrap">The integration intelligence workspace that makes your tools smarter every day — empowered by AI, with humans always in control.</p>
+      <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[19.906px] left-0 not-italic text-[12.25px] text-[rgba(255,255,255,0.4)] top-[0.5px] tracking-[-0.0179px] w-[249px] whitespace-pre-wrap">
+        The integration intelligence workspace that makes your tools smarter every day — empowered
+        by AI, with humans always in control.
+      </p>
     </div>
   );
 }
@@ -7248,7 +10640,15 @@ function Icon131() {
     <div className="relative shrink-0 size-[14px]" data-name="Icon">
       <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 14 14">
         <g id="Icon">
-          <path d={svgPaths.p4346300} id="Vector" stroke="var(--stroke-0, white)" strokeLinecap="round" strokeLinejoin="round" strokeOpacity="0.3" strokeWidth="1.16667" />
+          <path
+            d={svgPaths.p4346300}
+            id="Vector"
+            stroke="var(--stroke-0, white)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeOpacity="0.3"
+            strokeWidth="1.16667"
+          />
         </g>
       </svg>
     </div>
@@ -7257,7 +10657,10 @@ function Icon131() {
 
 function Link() {
   return (
-    <div className="bg-[rgba(255,255,255,0.05)] relative rounded-[7px] shrink-0 size-[31.5px]" data-name="Link">
+    <div
+      className="bg-[rgba(255,255,255,0.05)] relative rounded-[7px] shrink-0 size-[31.5px]"
+      data-name="Link"
+    >
       <div className="bg-clip-padding border-0 border-[transparent] border-solid content-stretch flex items-center justify-center relative size-full">
         <Icon131 />
       </div>
@@ -7270,9 +10673,33 @@ function Icon132() {
     <div className="relative shrink-0 size-[14px]" data-name="Icon">
       <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 14 14">
         <g id="Icon">
-          <path d={svgPaths.p17d70d00} id="Vector" stroke="var(--stroke-0, white)" strokeLinecap="round" strokeLinejoin="round" strokeOpacity="0.3" strokeWidth="1.16667" />
-          <path d={svgPaths.p73a5000} id="Vector_2" stroke="var(--stroke-0, white)" strokeLinecap="round" strokeLinejoin="round" strokeOpacity="0.3" strokeWidth="1.16667" />
-          <path d={svgPaths.p34626280} id="Vector_3" stroke="var(--stroke-0, white)" strokeLinecap="round" strokeLinejoin="round" strokeOpacity="0.3" strokeWidth="1.16667" />
+          <path
+            d={svgPaths.p17d70d00}
+            id="Vector"
+            stroke="var(--stroke-0, white)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeOpacity="0.3"
+            strokeWidth="1.16667"
+          />
+          <path
+            d={svgPaths.p73a5000}
+            id="Vector_2"
+            stroke="var(--stroke-0, white)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeOpacity="0.3"
+            strokeWidth="1.16667"
+          />
+          <path
+            d={svgPaths.p34626280}
+            id="Vector_3"
+            stroke="var(--stroke-0, white)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeOpacity="0.3"
+            strokeWidth="1.16667"
+          />
         </g>
       </svg>
     </div>
@@ -7281,7 +10708,10 @@ function Icon132() {
 
 function Link1() {
   return (
-    <div className="bg-[rgba(255,255,255,0.05)] relative rounded-[7px] shrink-0 size-[31.5px]" data-name="Link">
+    <div
+      className="bg-[rgba(255,255,255,0.05)] relative rounded-[7px] shrink-0 size-[31.5px]"
+      data-name="Link"
+    >
       <div className="bg-clip-padding border-0 border-[transparent] border-solid content-stretch flex items-center justify-center relative size-full">
         <Icon132 />
       </div>
@@ -7294,8 +10724,24 @@ function Icon133() {
     <div className="relative shrink-0 size-[14px]" data-name="Icon">
       <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 14 14">
         <g id="Icon">
-          <path d={svgPaths.p25b05a00} id="Vector" stroke="var(--stroke-0, white)" strokeLinecap="round" strokeLinejoin="round" strokeOpacity="0.3" strokeWidth="1.16667" />
-          <path d={svgPaths.p3623b300} id="Vector_2" stroke="var(--stroke-0, white)" strokeLinecap="round" strokeLinejoin="round" strokeOpacity="0.3" strokeWidth="1.16667" />
+          <path
+            d={svgPaths.p25b05a00}
+            id="Vector"
+            stroke="var(--stroke-0, white)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeOpacity="0.3"
+            strokeWidth="1.16667"
+          />
+          <path
+            d={svgPaths.p3623b300}
+            id="Vector_2"
+            stroke="var(--stroke-0, white)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeOpacity="0.3"
+            strokeWidth="1.16667"
+          />
         </g>
       </svg>
     </div>
@@ -7304,7 +10750,10 @@ function Icon133() {
 
 function Link2() {
   return (
-    <div className="bg-[rgba(255,255,255,0.05)] relative rounded-[7px] shrink-0 size-[31.5px]" data-name="Link">
+    <div
+      className="bg-[rgba(255,255,255,0.05)] relative rounded-[7px] shrink-0 size-[31.5px]"
+      data-name="Link"
+    >
       <div className="bg-clip-padding border-0 border-[transparent] border-solid content-stretch flex items-center justify-center relative size-full">
         <Icon133 />
       </div>
@@ -7317,8 +10766,24 @@ function Icon134() {
     <div className="relative shrink-0 size-[14px]" data-name="Icon">
       <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 14 14">
         <g id="Icon">
-          <path d={svgPaths.p5c184f0} id="Vector" stroke="var(--stroke-0, white)" strokeLinecap="round" strokeLinejoin="round" strokeOpacity="0.3" strokeWidth="1.16667" />
-          <path d={svgPaths.p2a640080} id="Vector_2" stroke="var(--stroke-0, white)" strokeLinecap="round" strokeLinejoin="round" strokeOpacity="0.3" strokeWidth="1.16667" />
+          <path
+            d={svgPaths.p5c184f0}
+            id="Vector"
+            stroke="var(--stroke-0, white)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeOpacity="0.3"
+            strokeWidth="1.16667"
+          />
+          <path
+            d={svgPaths.p2a640080}
+            id="Vector_2"
+            stroke="var(--stroke-0, white)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeOpacity="0.3"
+            strokeWidth="1.16667"
+          />
         </g>
       </svg>
     </div>
@@ -7327,7 +10792,10 @@ function Icon134() {
 
 function Link3() {
   return (
-    <div className="bg-[rgba(255,255,255,0.05)] relative rounded-[7px] shrink-0 size-[31.5px]" data-name="Link">
+    <div
+      className="bg-[rgba(255,255,255,0.05)] relative rounded-[7px] shrink-0 size-[31.5px]"
+      data-name="Link"
+    >
       <div className="bg-clip-padding border-0 border-[transparent] border-solid content-stretch flex items-center justify-center relative size-full">
         <Icon134 />
       </div>
@@ -7337,7 +10805,10 @@ function Link3() {
 
 function Container311() {
   return (
-    <div className="absolute content-stretch flex gap-[10.5px] h-[31.5px] items-start left-0 top-[142.63px] w-[956px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex gap-[10.5px] h-[31.5px] items-start left-0 top-[142.63px] w-[956px]"
+      data-name="Container"
+    >
       <Link />
       <Link1 />
       <Link2 />
@@ -7359,15 +10830,22 @@ function Container309() {
 function Heading23() {
   return (
     <div className="h-[16.5px] relative shrink-0 w-full" data-name="Heading 4">
-      <p className="absolute font-['Inter:Black',sans-serif] font-black leading-[16.5px] left-0 not-italic text-[11px] text-[rgba(255,255,255,0.6)] top-[0.5px] tracking-[2.2645px] uppercase">Platform</p>
+      <p className="absolute font-['Inter:Black',sans-serif] font-black leading-[16.5px] left-0 not-italic text-[11px] text-[rgba(255,255,255,0.6)] top-[0.5px] tracking-[2.2645px] uppercase">
+        Platform
+      </p>
     </div>
   );
 }
 
 function Button16() {
   return (
-    <div className="absolute content-stretch flex h-[19.5px] items-center left-0 top-0 w-[70.023px]" data-name="Button">
-      <p className="font-['Inter:Medium',sans-serif] font-medium leading-[19.5px] not-italic relative shrink-0 text-[13px] text-[rgba(255,255,255,0.4)] text-center tracking-[-0.0762px]">Overview</p>
+    <div
+      className="absolute content-stretch flex h-[19.5px] items-center left-0 top-0 w-[70.023px]"
+      data-name="Button"
+    >
+      <p className="font-['Inter:Medium',sans-serif] font-medium leading-[19.5px] not-italic relative shrink-0 text-[13px] text-[rgba(255,255,255,0.4)] text-center tracking-[-0.0762px]">
+        Overview
+      </p>
     </div>
   );
 }
@@ -7382,8 +10860,13 @@ function ListItem39() {
 
 function Button17() {
   return (
-    <div className="absolute content-stretch flex h-[19.5px] items-center left-0 top-0 w-[89.164px]" data-name="Button">
-      <p className="font-['Inter:Medium',sans-serif] font-medium leading-[19.5px] not-italic relative shrink-0 text-[13px] text-[rgba(255,255,255,0.4)] text-center tracking-[-0.0762px]">Architecture</p>
+    <div
+      className="absolute content-stretch flex h-[19.5px] items-center left-0 top-0 w-[89.164px]"
+      data-name="Button"
+    >
+      <p className="font-['Inter:Medium',sans-serif] font-medium leading-[19.5px] not-italic relative shrink-0 text-[13px] text-[rgba(255,255,255,0.4)] text-center tracking-[-0.0762px]">
+        Architecture
+      </p>
     </div>
   );
 }
@@ -7398,8 +10881,13 @@ function ListItem40() {
 
 function Button18() {
   return (
-    <div className="absolute content-stretch flex h-[19.5px] items-center left-0 top-0 w-[66.344px]" data-name="Button">
-      <p className="font-['Inter:Medium',sans-serif] font-medium leading-[19.5px] not-italic relative shrink-0 text-[13px] text-[rgba(255,255,255,0.4)] text-center tracking-[-0.0762px]">Features</p>
+    <div
+      className="absolute content-stretch flex h-[19.5px] items-center left-0 top-0 w-[66.344px]"
+      data-name="Button"
+    >
+      <p className="font-['Inter:Medium',sans-serif] font-medium leading-[19.5px] not-italic relative shrink-0 text-[13px] text-[rgba(255,255,255,0.4)] text-center tracking-[-0.0762px]">
+        Features
+      </p>
     </div>
   );
 }
@@ -7414,8 +10902,13 @@ function ListItem41() {
 
 function Button19() {
   return (
-    <div className="absolute content-stretch flex h-[19.5px] items-center left-0 top-0 w-[63.617px]" data-name="Button">
-      <p className="font-['Inter:Medium',sans-serif] font-medium leading-[19.5px] not-italic relative shrink-0 text-[13px] text-[rgba(255,255,255,0.4)] text-center tracking-[-0.0762px]">Security</p>
+    <div
+      className="absolute content-stretch flex h-[19.5px] items-center left-0 top-0 w-[63.617px]"
+      data-name="Button"
+    >
+      <p className="font-['Inter:Medium',sans-serif] font-medium leading-[19.5px] not-italic relative shrink-0 text-[13px] text-[rgba(255,255,255,0.4)] text-center tracking-[-0.0762px]">
+        Security
+      </p>
     </div>
   );
 }
@@ -7430,8 +10923,13 @@ function ListItem42() {
 
 function Button20() {
   return (
-    <div className="absolute content-stretch flex h-[19.5px] items-center left-0 top-0 w-[147.031px]" data-name="Button">
-      <p className="font-['Inter:Medium',sans-serif] font-medium leading-[19.5px] not-italic relative shrink-0 text-[13px] text-[rgba(255,255,255,0.4)] text-center tracking-[-0.0762px]">Enterprise Integration</p>
+    <div
+      className="absolute content-stretch flex h-[19.5px] items-center left-0 top-0 w-[147.031px]"
+      data-name="Button"
+    >
+      <p className="font-['Inter:Medium',sans-serif] font-medium leading-[19.5px] not-italic relative shrink-0 text-[13px] text-[rgba(255,255,255,0.4)] text-center tracking-[-0.0762px]">
+        Enterprise Integration
+      </p>
     </div>
   );
 }
@@ -7446,8 +10944,13 @@ function ListItem43() {
 
 function Button21() {
   return (
-    <div className="absolute content-stretch flex h-[19.5px] items-center left-0 top-0 w-[65.891px]" data-name="Button">
-      <p className="font-['Inter:Medium',sans-serif] font-medium leading-[19.5px] not-italic relative shrink-0 text-[13px] text-[rgba(255,255,255,0.4)] text-center tracking-[-0.0762px]">AI Pillars</p>
+    <div
+      className="absolute content-stretch flex h-[19.5px] items-center left-0 top-0 w-[65.891px]"
+      data-name="Button"
+    >
+      <p className="font-['Inter:Medium',sans-serif] font-medium leading-[19.5px] not-italic relative shrink-0 text-[13px] text-[rgba(255,255,255,0.4)] text-center tracking-[-0.0762px]">
+        AI Pillars
+      </p>
     </div>
   );
 }
@@ -7462,7 +10965,10 @@ function ListItem44() {
 
 function List4() {
   return (
-    <div className="content-stretch flex flex-col gap-[8.75px] h-[160.75px] items-start relative shrink-0 w-full" data-name="List">
+    <div
+      className="content-stretch flex flex-col gap-[8.75px] h-[160.75px] items-start relative shrink-0 w-full"
+      data-name="List"
+    >
       <ListItem39 />
       <ListItem40 />
       <ListItem41 />
@@ -7475,7 +10981,10 @@ function List4() {
 
 function Container312() {
   return (
-    <div className="absolute content-stretch flex flex-col gap-[17.5px] h-[194.75px] items-start left-0 top-[209.13px] w-[295.328px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex flex-col gap-[17.5px] h-[194.75px] items-start left-0 top-[209.13px] w-[295.328px]"
+      data-name="Container"
+    >
       <Heading23 />
       <List4 />
     </div>
@@ -7485,15 +10994,22 @@ function Container312() {
 function Heading24() {
   return (
     <div className="h-[16.5px] relative shrink-0 w-full" data-name="Heading 4">
-      <p className="absolute font-['Inter:Black',sans-serif] font-black leading-[16.5px] left-0 not-italic text-[11px] text-[rgba(255,255,255,0.6)] top-[0.5px] tracking-[2.2645px] uppercase">Solutions</p>
+      <p className="absolute font-['Inter:Black',sans-serif] font-black leading-[16.5px] left-0 not-italic text-[11px] text-[rgba(255,255,255,0.6)] top-[0.5px] tracking-[2.2645px] uppercase">
+        Solutions
+      </p>
     </div>
   );
 }
 
 function Button22() {
   return (
-    <div className="absolute content-stretch flex h-[19.5px] items-center left-0 top-0 w-[77.633px]" data-name="Button">
-      <p className="font-['Inter:Medium',sans-serif] font-medium leading-[19.5px] not-italic relative shrink-0 text-[13px] text-[rgba(255,255,255,0.4)] text-center tracking-[-0.0762px]">Use Cases</p>
+    <div
+      className="absolute content-stretch flex h-[19.5px] items-center left-0 top-0 w-[77.633px]"
+      data-name="Button"
+    >
+      <p className="font-['Inter:Medium',sans-serif] font-medium leading-[19.5px] not-italic relative shrink-0 text-[13px] text-[rgba(255,255,255,0.4)] text-center tracking-[-0.0762px]">
+        Use Cases
+      </p>
     </div>
   );
 }
@@ -7508,8 +11024,13 @@ function ListItem45() {
 
 function Button23() {
   return (
-    <div className="absolute content-stretch flex h-[19.5px] items-center left-0 top-0 w-[128.117px]" data-name="Button">
-      <p className="font-['Inter:Medium',sans-serif] font-medium leading-[19.5px] not-italic relative shrink-0 text-[13px] text-[rgba(255,255,255,0.4)] text-center tracking-[-0.0762px]">Customer Success</p>
+    <div
+      className="absolute content-stretch flex h-[19.5px] items-center left-0 top-0 w-[128.117px]"
+      data-name="Button"
+    >
+      <p className="font-['Inter:Medium',sans-serif] font-medium leading-[19.5px] not-italic relative shrink-0 text-[13px] text-[rgba(255,255,255,0.4)] text-center tracking-[-0.0762px]">
+        Customer Success
+      </p>
     </div>
   );
 }
@@ -7524,8 +11045,13 @@ function ListItem46() {
 
 function Button24() {
   return (
-    <div className="absolute content-stretch flex h-[19.5px] items-center left-0 top-0 w-[137.047px]" data-name="Button">
-      <p className="font-['Inter:Medium',sans-serif] font-medium leading-[19.5px] not-italic relative shrink-0 text-[13px] text-[rgba(255,255,255,0.4)] text-center tracking-[-0.0762px]">Revenue Operations</p>
+    <div
+      className="absolute content-stretch flex h-[19.5px] items-center left-0 top-0 w-[137.047px]"
+      data-name="Button"
+    >
+      <p className="font-['Inter:Medium',sans-serif] font-medium leading-[19.5px] not-italic relative shrink-0 text-[13px] text-[rgba(255,255,255,0.4)] text-center tracking-[-0.0762px]">
+        Revenue Operations
+      </p>
     </div>
   );
 }
@@ -7540,7 +11066,10 @@ function ListItem47() {
 
 function Button25() {
   return (
-    <div className="absolute content-stretch flex h-[19.5px] items-center left-0 top-0 w-[122.695px]" data-name="Button">
+    <div
+      className="absolute content-stretch flex h-[19.5px] items-center left-0 top-0 w-[122.695px]"
+      data-name="Button"
+    >
       <p className="font-['Inter:Medium',sans-serif] font-medium leading-[19.5px] not-italic relative shrink-0 text-[13px] text-[rgba(255,255,255,0.4)] text-center tracking-[-0.0762px]">{`Founders & Execs`}</p>
     </div>
   );
@@ -7556,8 +11085,13 @@ function ListItem48() {
 
 function Button26() {
   return (
-    <div className="absolute content-stretch flex h-[19.5px] items-center left-0 top-0 w-[80.609px]" data-name="Button">
-      <p className="font-['Inter:Medium',sans-serif] font-medium leading-[19.5px] not-italic relative shrink-0 text-[13px] text-[rgba(255,255,255,0.4)] text-center tracking-[-0.0762px]">Operations</p>
+    <div
+      className="absolute content-stretch flex h-[19.5px] items-center left-0 top-0 w-[80.609px]"
+      data-name="Button"
+    >
+      <p className="font-['Inter:Medium',sans-serif] font-medium leading-[19.5px] not-italic relative shrink-0 text-[13px] text-[rgba(255,255,255,0.4)] text-center tracking-[-0.0762px]">
+        Operations
+      </p>
     </div>
   );
 }
@@ -7572,7 +11106,10 @@ function ListItem49() {
 
 function Button27() {
   return (
-    <div className="absolute content-stretch flex h-[19.5px] items-center left-0 top-0 w-[91.797px]" data-name="Button">
+    <div
+      className="absolute content-stretch flex h-[19.5px] items-center left-0 top-0 w-[91.797px]"
+      data-name="Button"
+    >
       <p className="font-['Inter:Medium',sans-serif] font-medium leading-[19.5px] not-italic relative shrink-0 text-[13px] text-[rgba(255,255,255,0.4)] text-center tracking-[-0.0762px]">{`IT & Security`}</p>
     </div>
   );
@@ -7588,7 +11125,10 @@ function ListItem50() {
 
 function List5() {
   return (
-    <div className="content-stretch flex flex-col gap-[8.75px] h-[160.75px] items-start relative shrink-0 w-full" data-name="List">
+    <div
+      className="content-stretch flex flex-col gap-[8.75px] h-[160.75px] items-start relative shrink-0 w-full"
+      data-name="List"
+    >
       <ListItem45 />
       <ListItem46 />
       <ListItem47 />
@@ -7601,7 +11141,10 @@ function List5() {
 
 function Container313() {
   return (
-    <div className="absolute content-stretch flex flex-col gap-[17.5px] h-[194.75px] items-start left-[330.33px] top-[209.13px] w-[295.336px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex flex-col gap-[17.5px] h-[194.75px] items-start left-[330.33px] top-[209.13px] w-[295.336px]"
+      data-name="Container"
+    >
       <Heading24 />
       <List5 />
     </div>
@@ -7611,15 +11154,22 @@ function Container313() {
 function Heading25() {
   return (
     <div className="h-[16.5px] relative shrink-0 w-full" data-name="Heading 4">
-      <p className="absolute font-['Inter:Black',sans-serif] font-black leading-[16.5px] left-0 not-italic text-[11px] text-[rgba(255,255,255,0.6)] top-[0.5px] tracking-[2.2645px] uppercase">Resources</p>
+      <p className="absolute font-['Inter:Black',sans-serif] font-black leading-[16.5px] left-0 not-italic text-[11px] text-[rgba(255,255,255,0.6)] top-[0.5px] tracking-[2.2645px] uppercase">
+        Resources
+      </p>
     </div>
   );
 }
 
 function Button28() {
   return (
-    <div className="absolute content-stretch flex h-[19.5px] items-center left-0 top-0 w-[40.016px]" data-name="Button">
-      <p className="font-['Inter:Medium',sans-serif] font-medium leading-[19.5px] not-italic relative shrink-0 text-[13px] text-[rgba(255,255,255,0.4)] text-center tracking-[-0.0762px]">Blog</p>
+    <div
+      className="absolute content-stretch flex h-[19.5px] items-center left-0 top-0 w-[40.016px]"
+      data-name="Button"
+    >
+      <p className="font-['Inter:Medium',sans-serif] font-medium leading-[19.5px] not-italic relative shrink-0 text-[13px] text-[rgba(255,255,255,0.4)] text-center tracking-[-0.0762px]">
+        Blog
+      </p>
     </div>
   );
 }
@@ -7634,8 +11184,13 @@ function ListItem51() {
 
 function Button29() {
   return (
-    <div className="absolute content-stretch flex h-[19.5px] items-center left-0 top-0 w-[106.867px]" data-name="Button">
-      <p className="font-['Inter:Medium',sans-serif] font-medium leading-[19.5px] not-italic relative shrink-0 text-[13px] text-[rgba(255,255,255,0.4)] text-center tracking-[-0.0762px]">Documentation</p>
+    <div
+      className="absolute content-stretch flex h-[19.5px] items-center left-0 top-0 w-[106.867px]"
+      data-name="Button"
+    >
+      <p className="font-['Inter:Medium',sans-serif] font-medium leading-[19.5px] not-italic relative shrink-0 text-[13px] text-[rgba(255,255,255,0.4)] text-center tracking-[-0.0762px]">
+        Documentation
+      </p>
     </div>
   );
 }
@@ -7650,8 +11205,13 @@ function ListItem52() {
 
 function Button30() {
   return (
-    <div className="absolute content-stretch flex h-[19.5px] items-center left-0 top-0 w-[55.406px]" data-name="Button">
-      <p className="font-['Inter:Medium',sans-serif] font-medium leading-[19.5px] not-italic relative shrink-0 text-[13px] text-[rgba(255,255,255,0.4)] text-center tracking-[-0.0762px]">Guides</p>
+    <div
+      className="absolute content-stretch flex h-[19.5px] items-center left-0 top-0 w-[55.406px]"
+      data-name="Button"
+    >
+      <p className="font-['Inter:Medium',sans-serif] font-medium leading-[19.5px] not-italic relative shrink-0 text-[13px] text-[rgba(255,255,255,0.4)] text-center tracking-[-0.0762px]">
+        Guides
+      </p>
     </div>
   );
 }
@@ -7666,8 +11226,13 @@ function ListItem53() {
 
 function Button31() {
   return (
-    <div className="absolute content-stretch flex h-[19.5px] items-center left-0 top-0 w-[69.961px]" data-name="Button">
-      <p className="font-['Inter:Medium',sans-serif] font-medium leading-[19.5px] not-italic relative shrink-0 text-[13px] text-[rgba(255,255,255,0.4)] text-center tracking-[-0.0762px]">Webinars</p>
+    <div
+      className="absolute content-stretch flex h-[19.5px] items-center left-0 top-0 w-[69.961px]"
+      data-name="Button"
+    >
+      <p className="font-['Inter:Medium',sans-serif] font-medium leading-[19.5px] not-italic relative shrink-0 text-[13px] text-[rgba(255,255,255,0.4)] text-center tracking-[-0.0762px]">
+        Webinars
+      </p>
     </div>
   );
 }
@@ -7682,8 +11247,13 @@ function ListItem54() {
 
 function Button32() {
   return (
-    <div className="absolute content-stretch flex h-[19.5px] items-center left-0 top-0 w-[93.422px]" data-name="Button">
-      <p className="font-['Inter:Medium',sans-serif] font-medium leading-[19.5px] not-italic relative shrink-0 text-[13px] text-[rgba(255,255,255,0.4)] text-center tracking-[-0.0762px]">Case Studies</p>
+    <div
+      className="absolute content-stretch flex h-[19.5px] items-center left-0 top-0 w-[93.422px]"
+      data-name="Button"
+    >
+      <p className="font-['Inter:Medium',sans-serif] font-medium leading-[19.5px] not-italic relative shrink-0 text-[13px] text-[rgba(255,255,255,0.4)] text-center tracking-[-0.0762px]">
+        Case Studies
+      </p>
     </div>
   );
 }
@@ -7698,8 +11268,13 @@ function ListItem55() {
 
 function Button33() {
   return (
-    <div className="absolute content-stretch flex h-[19.5px] items-center left-0 top-0 w-[79.531px]" data-name="Button">
-      <p className="font-['Inter:Medium',sans-serif] font-medium leading-[19.5px] not-italic relative shrink-0 text-[13px] text-[rgba(255,255,255,0.4)] text-center tracking-[-0.0762px]">Newsletter</p>
+    <div
+      className="absolute content-stretch flex h-[19.5px] items-center left-0 top-0 w-[79.531px]"
+      data-name="Button"
+    >
+      <p className="font-['Inter:Medium',sans-serif] font-medium leading-[19.5px] not-italic relative shrink-0 text-[13px] text-[rgba(255,255,255,0.4)] text-center tracking-[-0.0762px]">
+        Newsletter
+      </p>
     </div>
   );
 }
@@ -7714,7 +11289,10 @@ function ListItem56() {
 
 function List6() {
   return (
-    <div className="content-stretch flex flex-col gap-[8.75px] h-[160.75px] items-start relative shrink-0 w-full" data-name="List">
+    <div
+      className="content-stretch flex flex-col gap-[8.75px] h-[160.75px] items-start relative shrink-0 w-full"
+      data-name="List"
+    >
       <ListItem51 />
       <ListItem52 />
       <ListItem53 />
@@ -7727,7 +11305,10 @@ function List6() {
 
 function Container314() {
   return (
-    <div className="absolute content-stretch flex flex-col gap-[17.5px] h-[194.75px] items-start left-[660.66px] top-[209.13px] w-[295.336px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex flex-col gap-[17.5px] h-[194.75px] items-start left-[660.66px] top-[209.13px] w-[295.336px]"
+      data-name="Container"
+    >
       <Heading25 />
       <List6 />
     </div>
@@ -7737,15 +11318,22 @@ function Container314() {
 function Heading26() {
   return (
     <div className="h-[16.5px] relative shrink-0 w-full" data-name="Heading 4">
-      <p className="absolute font-['Inter:Black',sans-serif] font-black leading-[16.5px] left-0 not-italic text-[11px] text-[rgba(255,255,255,0.6)] top-[0.5px] tracking-[2.2645px] uppercase">Company</p>
+      <p className="absolute font-['Inter:Black',sans-serif] font-black leading-[16.5px] left-0 not-italic text-[11px] text-[rgba(255,255,255,0.6)] top-[0.5px] tracking-[2.2645px] uppercase">
+        Company
+      </p>
     </div>
   );
 }
 
 function Button34() {
   return (
-    <div className="absolute content-stretch flex h-[19.5px] items-center left-0 top-0 w-[61.43px]" data-name="Button">
-      <p className="font-['Inter:Medium',sans-serif] font-medium leading-[19.5px] not-italic relative shrink-0 text-[13px] text-[rgba(255,255,255,0.4)] text-center tracking-[-0.0762px]">Contact</p>
+    <div
+      className="absolute content-stretch flex h-[19.5px] items-center left-0 top-0 w-[61.43px]"
+      data-name="Button"
+    >
+      <p className="font-['Inter:Medium',sans-serif] font-medium leading-[19.5px] not-italic relative shrink-0 text-[13px] text-[rgba(255,255,255,0.4)] text-center tracking-[-0.0762px]">
+        Contact
+      </p>
     </div>
   );
 }
@@ -7760,8 +11348,13 @@ function ListItem57() {
 
 function Button35() {
   return (
-    <div className="absolute content-stretch flex h-[19.5px] items-center left-0 top-0 w-[55.352px]" data-name="Button">
-      <p className="font-['Inter:Medium',sans-serif] font-medium leading-[19.5px] not-italic relative shrink-0 text-[13px] text-[rgba(255,255,255,0.4)] text-center tracking-[-0.0762px]">Pricing</p>
+    <div
+      className="absolute content-stretch flex h-[19.5px] items-center left-0 top-0 w-[55.352px]"
+      data-name="Button"
+    >
+      <p className="font-['Inter:Medium',sans-serif] font-medium leading-[19.5px] not-italic relative shrink-0 text-[13px] text-[rgba(255,255,255,0.4)] text-center tracking-[-0.0762px]">
+        Pricing
+      </p>
     </div>
   );
 }
@@ -7776,8 +11369,13 @@ function ListItem58() {
 
 function Button36() {
   return (
-    <div className="absolute content-stretch flex h-[19.5px] items-center left-0 top-0 w-[62.203px]" data-name="Button">
-      <p className="font-['Inter:Medium',sans-serif] font-medium leading-[19.5px] not-italic relative shrink-0 text-[13px] text-[rgba(255,255,255,0.4)] text-center tracking-[-0.0762px]">Support</p>
+    <div
+      className="absolute content-stretch flex h-[19.5px] items-center left-0 top-0 w-[62.203px]"
+      data-name="Button"
+    >
+      <p className="font-['Inter:Medium',sans-serif] font-medium leading-[19.5px] not-italic relative shrink-0 text-[13px] text-[rgba(255,255,255,0.4)] text-center tracking-[-0.0762px]">
+        Support
+      </p>
     </div>
   );
 }
@@ -7792,8 +11390,13 @@ function ListItem59() {
 
 function Button37() {
   return (
-    <div className="absolute content-stretch flex h-[19.5px] items-center left-0 top-0 w-[45.5px]" data-name="Button">
-      <p className="font-['Inter:Medium',sans-serif] font-medium leading-[19.5px] not-italic relative shrink-0 text-[13px] text-[rgba(255,255,255,0.4)] text-center tracking-[-0.0762px]">Legal</p>
+    <div
+      className="absolute content-stretch flex h-[19.5px] items-center left-0 top-0 w-[45.5px]"
+      data-name="Button"
+    >
+      <p className="font-['Inter:Medium',sans-serif] font-medium leading-[19.5px] not-italic relative shrink-0 text-[13px] text-[rgba(255,255,255,0.4)] text-center tracking-[-0.0762px]">
+        Legal
+      </p>
     </div>
   );
 }
@@ -7808,8 +11411,13 @@ function ListItem60() {
 
 function Button38() {
   return (
-    <div className="absolute content-stretch flex h-[19.5px] items-center left-0 top-0 w-[60.625px]" data-name="Button">
-      <p className="font-['Inter:Medium',sans-serif] font-medium leading-[19.5px] not-italic relative shrink-0 text-[13px] text-[rgba(255,255,255,0.4)] text-center tracking-[-0.0762px]">Careers</p>
+    <div
+      className="absolute content-stretch flex h-[19.5px] items-center left-0 top-0 w-[60.625px]"
+      data-name="Button"
+    >
+      <p className="font-['Inter:Medium',sans-serif] font-medium leading-[19.5px] not-italic relative shrink-0 text-[13px] text-[rgba(255,255,255,0.4)] text-center tracking-[-0.0762px]">
+        Careers
+      </p>
     </div>
   );
 }
@@ -7824,7 +11432,10 @@ function ListItem61() {
 
 function List7() {
   return (
-    <div className="content-stretch flex flex-col gap-[8.75px] h-[132.5px] items-start relative shrink-0 w-full" data-name="List">
+    <div
+      className="content-stretch flex flex-col gap-[8.75px] h-[132.5px] items-start relative shrink-0 w-full"
+      data-name="List"
+    >
       <ListItem57 />
       <ListItem58 />
       <ListItem59 />
@@ -7836,7 +11447,10 @@ function List7() {
 
 function Container315() {
   return (
-    <div className="absolute content-stretch flex flex-col gap-[17.5px] h-[166.5px] items-start left-0 top-[438.88px] w-[295.328px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex flex-col gap-[17.5px] h-[166.5px] items-start left-0 top-[438.88px] w-[295.328px]"
+      data-name="Container"
+    >
       <Heading26 />
       <List7 />
     </div>
@@ -7858,7 +11472,9 @@ function Container308() {
 function Heading27() {
   return (
     <div className="h-[21px] relative shrink-0 w-full" data-name="Heading 3">
-      <p className="absolute font-['Inter:Bold',sans-serif] font-bold leading-[21px] left-0 not-italic text-[14px] text-white top-0 tracking-[-0.1504px]">Stay in the Intelligence Loop</p>
+      <p className="absolute font-['Inter:Bold',sans-serif] font-bold leading-[21px] left-0 not-italic text-[14px] text-white top-0 tracking-[-0.1504px]">
+        Stay in the Intelligence Loop
+      </p>
     </div>
   );
 }
@@ -7866,7 +11482,10 @@ function Heading27() {
 function Paragraph24() {
   return (
     <div className="h-[35px] relative shrink-0 w-full" data-name="Paragraph">
-      <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[17.5px] left-0 not-italic text-[12.25px] text-[rgba(255,255,255,0.4)] top-[0.5px] tracking-[-0.0179px] w-[535px] whitespace-pre-wrap">Weekly insights on integration intelligence, product updates, and best practices. Join 2,400+ subscribers.</p>
+      <p className="absolute font-['Inter:Regular',sans-serif] font-normal leading-[17.5px] left-0 not-italic text-[12.25px] text-[rgba(255,255,255,0.4)] top-[0.5px] tracking-[-0.0179px] w-[535px] whitespace-pre-wrap">
+        Weekly insights on integration intelligence, product updates, and best practices. Join
+        2,400+ subscribers.
+      </p>
     </div>
   );
 }
@@ -7884,13 +11503,21 @@ function Container318() {
 
 function EmailInput() {
   return (
-    <div className="bg-[rgba(255,255,255,0.1)] flex-[1_0_0] h-[37px] min-h-px min-w-px relative rounded-[7px]" data-name="Email Input">
+    <div
+      className="bg-[rgba(255,255,255,0.1)] flex-[1_0_0] h-[37px] min-h-px min-w-px relative rounded-[7px]"
+      data-name="Email Input"
+    >
       <div className="flex flex-row items-center overflow-clip rounded-[inherit] size-full">
         <div className="bg-clip-padding border-0 border-[transparent] border-solid content-stretch flex items-center px-[14px] py-[8.75px] relative size-full">
-          <p className="font-['Inter:Regular',sans-serif] font-normal leading-[normal] not-italic relative shrink-0 text-[12.25px] text-[rgba(255,255,255,0.25)] tracking-[-0.0179px]">you@company.com</p>
+          <p className="font-['Inter:Regular',sans-serif] font-normal leading-[normal] not-italic relative shrink-0 text-[12.25px] text-[rgba(255,255,255,0.25)] tracking-[-0.0179px]">
+            you@company.com
+          </p>
         </div>
       </div>
-      <div aria-hidden="true" className="absolute border border-[rgba(255,255,255,0.1)] border-solid inset-0 pointer-events-none rounded-[7px]" />
+      <div
+        aria-hidden="true"
+        className="absolute border border-[rgba(255,255,255,0.1)] border-solid inset-0 pointer-events-none rounded-[7px]"
+      />
     </div>
   );
 }
@@ -7898,10 +11525,29 @@ function EmailInput() {
 function Icon135() {
   return (
     <div className="absolute left-[84.85px] size-[12.25px] top-[12.38px]" data-name="Icon">
-      <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 12.25 12.25">
+      <svg
+        className="block size-full"
+        fill="none"
+        preserveAspectRatio="none"
+        viewBox="0 0 12.25 12.25"
+      >
         <g id="Icon">
-          <path d="M2.55208 6.125H9.69792" id="Vector" stroke="var(--stroke-0, white)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.02083" />
-          <path d={svgPaths.p31808400} id="Vector_2" stroke="var(--stroke-0, white)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.02083" />
+          <path
+            d="M2.55208 6.125H9.69792"
+            id="Vector"
+            stroke="var(--stroke-0, white)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.02083"
+          />
+          <path
+            d={svgPaths.p31808400}
+            id="Vector_2"
+            stroke="var(--stroke-0, white)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.02083"
+          />
         </g>
       </svg>
     </div>
@@ -7910,7 +11556,10 @@ function Icon135() {
 
 function Button39() {
   return (
-    <div className="bg-[#f54476] h-[37px] relative rounded-[7px] shrink-0 w-[114.602px]" data-name="Button">
+    <div
+      className="bg-[#f54476] h-[37px] relative rounded-[7px] shrink-0 w-[114.602px]"
+      data-name="Button"
+    >
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
         <p className="-translate-x-1/2 absolute font-['Inter:Bold',sans-serif] font-bold leading-[17.5px] left-[49px] not-italic text-[12.25px] text-center text-white top-[10.25px] tracking-[-0.0179px]">{`Subscribe `}</p>
         <Icon135 />
@@ -7932,7 +11581,10 @@ function Form() {
 
 function Container317() {
   return (
-    <div className="content-stretch flex gap-[17.5px] h-[59.5px] items-center relative shrink-0 w-full" data-name="Container">
+    <div
+      className="content-stretch flex gap-[17.5px] h-[59.5px] items-center relative shrink-0 w-full"
+      data-name="Container"
+    >
       <Container318 />
       <Form />
     </div>
@@ -7941,8 +11593,14 @@ function Container317() {
 
 function Container316() {
   return (
-    <div className="bg-[rgba(255,255,255,0.05)] h-[117.5px] relative rounded-[14px] shrink-0 w-full" data-name="Container">
-      <div aria-hidden="true" className="absolute border border-[rgba(255,255,255,0.05)] border-solid inset-0 pointer-events-none rounded-[14px]" />
+    <div
+      className="bg-[rgba(255,255,255,0.05)] h-[117.5px] relative rounded-[14px] shrink-0 w-full"
+      data-name="Container"
+    >
+      <div
+        aria-hidden="true"
+        className="absolute border border-[rgba(255,255,255,0.05)] border-solid inset-0 pointer-events-none rounded-[14px]"
+      />
       <div className="content-stretch flex flex-col items-start pb-px pt-[29px] px-[29px] relative size-full">
         <Container317 />
       </div>
@@ -7953,7 +11611,9 @@ function Container316() {
 function Paragraph25() {
   return (
     <div className="absolute h-[16.5px] left-0 top-0 w-[192.898px]" data-name="Paragraph">
-      <p className="absolute font-['Inter:Bold',sans-serif] font-bold leading-[16.5px] left-0 not-italic text-[11px] text-[rgba(255,255,255,0.2)] top-[0.5px] tracking-[1.1645px] uppercase w-[193px] whitespace-pre-wrap">© 2026 IntegrateWise Inc.</p>
+      <p className="absolute font-['Inter:Bold',sans-serif] font-bold leading-[16.5px] left-0 not-italic text-[11px] text-[rgba(255,255,255,0.2)] top-[0.5px] tracking-[1.1645px] uppercase w-[193px] whitespace-pre-wrap">
+        © 2026 IntegrateWise Inc.
+      </p>
     </div>
   );
 }
@@ -7961,7 +11621,9 @@ function Paragraph25() {
 function Paragraph26() {
   return (
     <div className="absolute h-[16.5px] left-[213.9px] top-0 w-[201.813px]" data-name="Paragraph">
-      <p className="absolute font-['Inter:Bold',sans-serif] font-bold leading-[16.5px] left-0 not-italic text-[11px] text-[rgba(255,255,255,0.2)] top-[0.5px] tracking-[1.1645px] uppercase">San Francisco · Bangalore</p>
+      <p className="absolute font-['Inter:Bold',sans-serif] font-bold leading-[16.5px] left-0 not-italic text-[11px] text-[rgba(255,255,255,0.2)] top-[0.5px] tracking-[1.1645px] uppercase">
+        San Francisco · Bangalore
+      </p>
     </div>
   );
 }
@@ -7980,7 +11642,9 @@ function Container320() {
 function Button40() {
   return (
     <div className="absolute h-[16.5px] left-0 top-0 w-[57.375px]" data-name="Button">
-      <p className="-translate-x-1/2 absolute font-['Inter:Bold',sans-serif] font-bold leading-[16.5px] left-[29px] not-italic text-[11px] text-[rgba(255,255,255,0.2)] text-center top-[0.5px] tracking-[1.1645px] uppercase">Privacy</p>
+      <p className="-translate-x-1/2 absolute font-['Inter:Bold',sans-serif] font-bold leading-[16.5px] left-[29px] not-italic text-[11px] text-[rgba(255,255,255,0.2)] text-center top-[0.5px] tracking-[1.1645px] uppercase">
+        Privacy
+      </p>
     </div>
   );
 }
@@ -7988,7 +11652,9 @@ function Button40() {
 function Button41() {
   return (
     <div className="absolute h-[16.5px] left-[74.88px] top-0 w-[44.969px]" data-name="Button">
-      <p className="-translate-x-1/2 absolute font-['Inter:Bold',sans-serif] font-bold leading-[16.5px] left-[22px] not-italic text-[11px] text-[rgba(255,255,255,0.2)] text-center top-[0.5px] tracking-[1.1645px] uppercase">Terms</p>
+      <p className="-translate-x-1/2 absolute font-['Inter:Bold',sans-serif] font-bold leading-[16.5px] left-[22px] not-italic text-[11px] text-[rgba(255,255,255,0.2)] text-center top-[0.5px] tracking-[1.1645px] uppercase">
+        Terms
+      </p>
     </div>
   );
 }
@@ -7996,7 +11662,9 @@ function Button41() {
 function Button42() {
   return (
     <div className="absolute h-[16.5px] left-[137.34px] top-0 w-[66.297px]" data-name="Button">
-      <p className="-translate-x-1/2 absolute font-['Inter:Bold',sans-serif] font-bold leading-[16.5px] left-[33.5px] not-italic text-[11px] text-[rgba(255,255,255,0.2)] text-center top-[0.5px] tracking-[1.1645px] uppercase">Security</p>
+      <p className="-translate-x-1/2 absolute font-['Inter:Bold',sans-serif] font-bold leading-[16.5px] left-[33.5px] not-italic text-[11px] text-[rgba(255,255,255,0.2)] text-center top-[0.5px] tracking-[1.1645px] uppercase">
+        Security
+      </p>
     </div>
   );
 }
@@ -8004,7 +11672,9 @@ function Button42() {
 function Button43() {
   return (
     <div className="absolute h-[16.5px] left-[221.14px] top-0 w-[51.125px]" data-name="Button">
-      <p className="-translate-x-1/2 absolute font-['Inter:Bold',sans-serif] font-bold leading-[16.5px] left-[26px] not-italic text-[11px] text-[rgba(255,255,255,0.2)] text-center top-[0.5px] tracking-[1.1645px] uppercase">Status</p>
+      <p className="-translate-x-1/2 absolute font-['Inter:Bold',sans-serif] font-bold leading-[16.5px] left-[26px] not-italic text-[11px] text-[rgba(255,255,255,0.2)] text-center top-[0.5px] tracking-[1.1645px] uppercase">
+        Status
+      </p>
     </div>
   );
 }
@@ -8024,8 +11694,14 @@ function Container321() {
 
 function Container319() {
   return (
-    <div className="content-stretch flex h-[45.5px] items-center justify-between pt-px relative shrink-0 w-full" data-name="Container">
-      <div aria-hidden="true" className="absolute border-[rgba(255,255,255,0.05)] border-solid border-t inset-0 pointer-events-none" />
+    <div
+      className="content-stretch flex h-[45.5px] items-center justify-between pt-px relative shrink-0 w-full"
+      data-name="Container"
+    >
+      <div
+        aria-hidden="true"
+        className="absolute border-[rgba(255,255,255,0.05)] border-solid border-t inset-0 pointer-events-none"
+      />
       <Container320 />
       <Container321 />
     </div>
@@ -8034,7 +11710,10 @@ function Container319() {
 
 function Footer() {
   return (
-    <div className="absolute bg-[#1e2a4a] content-stretch flex flex-col gap-[56px] h-[971.375px] items-start left-0 pt-[70px] px-[21px] top-[5923.73px] w-[998px]" data-name="Footer">
+    <div
+      className="absolute bg-[#1e2a4a] content-stretch flex flex-col gap-[56px] h-[971.375px] items-start left-0 pt-[70px] px-[21px] top-[5923.73px] w-[998px]"
+      data-name="Footer"
+    >
       <Container308 />
       <Container316 />
       <Container319 />
@@ -8057,7 +11736,10 @@ function PQ() {
 
 function Body() {
   return (
-    <div className="absolute bg-[#f3f4f6] content-stretch flex flex-col h-[776px] items-start left-0 top-0 w-[998px]" data-name="Body">
+    <div
+      className="absolute bg-[#f3f4f6] content-stretch flex flex-col h-[776px] items-start left-0 top-0 w-[998px]"
+      data-name="Body"
+    >
       <PQ />
     </div>
   );
@@ -8112,15 +11794,39 @@ function Icon136() {
     <div className="h-[21px] overflow-clip relative shrink-0 w-full" data-name="Icon">
       <div className="absolute inset-1/4" data-name="Vector">
         <div className="absolute inset-[-8.33%]">
-          <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 12.25 12.25">
-            <path d="M11.375 0.875L0.875 11.375" id="Vector" stroke="var(--stroke-0, #1E2A4A)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.75" />
+          <svg
+            className="block size-full"
+            fill="none"
+            preserveAspectRatio="none"
+            viewBox="0 0 12.25 12.25"
+          >
+            <path
+              d="M11.375 0.875L0.875 11.375"
+              id="Vector"
+              stroke="var(--stroke-0, #1E2A4A)"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="1.75"
+            />
           </svg>
         </div>
       </div>
       <div className="absolute inset-1/4" data-name="Vector">
         <div className="absolute inset-[-8.33%]">
-          <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 12.25 12.25">
-            <path d="M0.875 0.875L11.375 11.375" id="Vector" stroke="var(--stroke-0, #1E2A4A)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.75" />
+          <svg
+            className="block size-full"
+            fill="none"
+            preserveAspectRatio="none"
+            viewBox="0 0 12.25 12.25"
+          >
+            <path
+              d="M0.875 0.875L11.375 11.375"
+              id="Vector"
+              stroke="var(--stroke-0, #1E2A4A)"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="1.75"
+            />
           </svg>
         </div>
       </div>
@@ -8140,7 +11846,10 @@ function Button44() {
 
 function Container322() {
   return (
-    <div className="absolute content-stretch flex h-[35px] items-center justify-between left-[21px] top-[17.5px] w-[956px]" data-name="Container">
+    <div
+      className="absolute content-stretch flex h-[35px] items-center justify-between left-[21px] top-[17.5px] w-[956px]"
+      data-name="Container"
+    >
       <Container323 />
       <Button44 />
     </div>
@@ -8151,7 +11860,9 @@ function Text145() {
   return (
     <div className="h-[21px] relative shrink-0 w-[69.047px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="-translate-x-1/2 absolute font-['Inter:Black',sans-serif] font-black leading-[21px] left-[35px] not-italic text-[#1e2a4a] text-[14px] text-center top-0 tracking-[-0.5004px] uppercase">Product</p>
+        <p className="-translate-x-1/2 absolute font-['Inter:Black',sans-serif] font-black leading-[21px] left-[35px] not-italic text-[#1e2a4a] text-[14px] text-center top-0 tracking-[-0.5004px] uppercase">
+          Product
+        </p>
       </div>
     </div>
   );
@@ -8162,7 +11873,14 @@ function Icon137() {
     <div className="relative size-[14px]" data-name="Icon">
       <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 14 14">
         <g id="Icon">
-          <path d="M3.5 5.25L7 8.75L10.5 5.25" id="Vector" stroke="var(--stroke-0, #90A1B9)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
+          <path
+            d="M3.5 5.25L7 8.75L10.5 5.25"
+            id="Vector"
+            stroke="var(--stroke-0, #90A1B9)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
         </g>
       </svg>
     </div>
@@ -8189,7 +11907,9 @@ function Button45() {
 function Container330() {
   return (
     <div className="h-[25.5px] relative shrink-0 w-full" data-name="Container">
-      <p className="absolute font-['Inter:Black',sans-serif] font-black leading-[15px] left-[10.5px] not-italic text-[#3f5185] text-[10px] top-[5.75px] tracking-[2.1172px] uppercase">Platform</p>
+      <p className="absolute font-['Inter:Black',sans-serif] font-black leading-[15px] left-[10.5px] not-italic text-[#3f5185] text-[10px] top-[5.75px] tracking-[2.1172px] uppercase">
+        Platform
+      </p>
     </div>
   );
 }
@@ -8197,7 +11917,9 @@ function Container330() {
 function Button46() {
   return (
     <div className="h-[31.5px] relative rounded-[7px] shrink-0 w-full" data-name="Button">
-      <p className="absolute font-['Inter:Semi_Bold',sans-serif] font-semibold leading-[17.5px] left-[10.5px] not-italic text-[#45556c] text-[12.25px] top-[7.5px] tracking-[-0.0179px]">Platform Overview</p>
+      <p className="absolute font-['Inter:Semi_Bold',sans-serif] font-semibold leading-[17.5px] left-[10.5px] not-italic text-[#45556c] text-[12.25px] top-[7.5px] tracking-[-0.0179px]">
+        Platform Overview
+      </p>
     </div>
   );
 }
@@ -8205,7 +11927,9 @@ function Button46() {
 function Button47() {
   return (
     <div className="h-[31.5px] relative rounded-[7px] shrink-0 w-full" data-name="Button">
-      <p className="absolute font-['Inter:Semi_Bold',sans-serif] font-semibold leading-[17.5px] left-[10.5px] not-italic text-[#45556c] text-[12.25px] top-[7.5px] tracking-[-0.0179px]">Architecture</p>
+      <p className="absolute font-['Inter:Semi_Bold',sans-serif] font-semibold leading-[17.5px] left-[10.5px] not-italic text-[#45556c] text-[12.25px] top-[7.5px] tracking-[-0.0179px]">
+        Architecture
+      </p>
     </div>
   );
 }
@@ -8213,7 +11937,9 @@ function Button47() {
 function Button48() {
   return (
     <div className="h-[31.5px] relative rounded-[7px] shrink-0 w-full" data-name="Button">
-      <p className="absolute font-['Inter:Semi_Bold',sans-serif] font-semibold leading-[17.5px] left-[10.5px] not-italic text-[#45556c] text-[12.25px] top-[7.5px] tracking-[-0.0179px]">Features</p>
+      <p className="absolute font-['Inter:Semi_Bold',sans-serif] font-semibold leading-[17.5px] left-[10.5px] not-italic text-[#45556c] text-[12.25px] top-[7.5px] tracking-[-0.0179px]">
+        Features
+      </p>
     </div>
   );
 }
@@ -8221,7 +11947,9 @@ function Button48() {
 function Button49() {
   return (
     <div className="h-[31.5px] relative rounded-[7px] shrink-0 w-full" data-name="Button">
-      <p className="absolute font-['Inter:Semi_Bold',sans-serif] font-semibold leading-[17.5px] left-[10.5px] not-italic text-[#45556c] text-[12.25px] top-[7.5px] tracking-[-0.0179px]">Security</p>
+      <p className="absolute font-['Inter:Semi_Bold',sans-serif] font-semibold leading-[17.5px] left-[10.5px] not-italic text-[#45556c] text-[12.25px] top-[7.5px] tracking-[-0.0179px]">
+        Security
+      </p>
     </div>
   );
 }
@@ -8229,14 +11957,19 @@ function Button49() {
 function Button50() {
   return (
     <div className="h-[31.5px] relative rounded-[7px] shrink-0 w-full" data-name="Button">
-      <p className="absolute font-['Inter:Semi_Bold',sans-serif] font-semibold leading-[17.5px] left-[10.5px] not-italic text-[#45556c] text-[12.25px] top-[7.5px] tracking-[-0.0179px]">Enterprise Integration</p>
+      <p className="absolute font-['Inter:Semi_Bold',sans-serif] font-semibold leading-[17.5px] left-[10.5px] not-italic text-[#45556c] text-[12.25px] top-[7.5px] tracking-[-0.0179px]">
+        Enterprise Integration
+      </p>
     </div>
   );
 }
 
 function Container331() {
   return (
-    <div className="content-stretch flex flex-col gap-[1.75px] h-[164.5px] items-start relative shrink-0 w-full" data-name="Container">
+    <div
+      className="content-stretch flex flex-col gap-[1.75px] h-[164.5px] items-start relative shrink-0 w-full"
+      data-name="Container"
+    >
       <Button46 />
       <Button47 />
       <Button48 />
@@ -8248,7 +11981,10 @@ function Container331() {
 
 function Container329() {
   return (
-    <div className="content-stretch flex flex-col gap-[3.5px] h-[193.5px] items-start relative shrink-0 w-full" data-name="Container">
+    <div
+      className="content-stretch flex flex-col gap-[3.5px] h-[193.5px] items-start relative shrink-0 w-full"
+      data-name="Container"
+    >
       <Container330 />
       <Container331 />
     </div>
@@ -8258,7 +11994,9 @@ function Container329() {
 function Container333() {
   return (
     <div className="h-[25.5px] relative shrink-0 w-full" data-name="Container">
-      <p className="absolute font-['Inter:Black',sans-serif] font-black leading-[15px] left-[10.5px] not-italic text-[#3f5185] text-[10px] top-[5.75px] tracking-[2.1172px] uppercase">7 AI Pillars</p>
+      <p className="absolute font-['Inter:Black',sans-serif] font-black leading-[15px] left-[10.5px] not-italic text-[#3f5185] text-[10px] top-[5.75px] tracking-[2.1172px] uppercase">
+        7 AI Pillars
+      </p>
     </div>
   );
 }
@@ -8266,7 +12004,9 @@ function Container333() {
 function Button51() {
   return (
     <div className="h-[31.5px] relative rounded-[7px] shrink-0 w-full" data-name="Button">
-      <p className="absolute font-['Inter:Semi_Bold',sans-serif] font-semibold leading-[17.5px] left-[10.5px] not-italic text-[#45556c] text-[12.25px] top-[7.5px] tracking-[-0.0179px]">Connect</p>
+      <p className="absolute font-['Inter:Semi_Bold',sans-serif] font-semibold leading-[17.5px] left-[10.5px] not-italic text-[#45556c] text-[12.25px] top-[7.5px] tracking-[-0.0179px]">
+        Connect
+      </p>
     </div>
   );
 }
@@ -8274,7 +12014,9 @@ function Button51() {
 function Button52() {
   return (
     <div className="h-[31.5px] relative rounded-[7px] shrink-0 w-full" data-name="Button">
-      <p className="absolute font-['Inter:Semi_Bold',sans-serif] font-semibold leading-[17.5px] left-[10.5px] not-italic text-[#45556c] text-[12.25px] top-[7.5px] tracking-[-0.0179px]">Context</p>
+      <p className="absolute font-['Inter:Semi_Bold',sans-serif] font-semibold leading-[17.5px] left-[10.5px] not-italic text-[#45556c] text-[12.25px] top-[7.5px] tracking-[-0.0179px]">
+        Context
+      </p>
     </div>
   );
 }
@@ -8282,7 +12024,9 @@ function Button52() {
 function Button53() {
   return (
     <div className="h-[31.5px] relative rounded-[7px] shrink-0 w-full" data-name="Button">
-      <p className="absolute font-['Inter:Semi_Bold',sans-serif] font-semibold leading-[17.5px] left-[10.5px] not-italic text-[#45556c] text-[12.25px] top-[7.5px] tracking-[-0.0179px]">Cognition</p>
+      <p className="absolute font-['Inter:Semi_Bold',sans-serif] font-semibold leading-[17.5px] left-[10.5px] not-italic text-[#45556c] text-[12.25px] top-[7.5px] tracking-[-0.0179px]">
+        Cognition
+      </p>
     </div>
   );
 }
@@ -8290,7 +12034,9 @@ function Button53() {
 function Button54() {
   return (
     <div className="h-[31.5px] relative rounded-[7px] shrink-0 w-full" data-name="Button">
-      <p className="absolute font-['Inter:Semi_Bold',sans-serif] font-semibold leading-[17.5px] left-[10.5px] not-italic text-[#45556c] text-[12.25px] top-[7.5px] tracking-[-0.0179px]">Action</p>
+      <p className="absolute font-['Inter:Semi_Bold',sans-serif] font-semibold leading-[17.5px] left-[10.5px] not-italic text-[#45556c] text-[12.25px] top-[7.5px] tracking-[-0.0179px]">
+        Action
+      </p>
     </div>
   );
 }
@@ -8298,7 +12044,9 @@ function Button54() {
 function Button55() {
   return (
     <div className="h-[31.5px] relative rounded-[7px] shrink-0 w-full" data-name="Button">
-      <p className="absolute font-['Inter:Semi_Bold',sans-serif] font-semibold leading-[17.5px] left-[10.5px] not-italic text-[#45556c] text-[12.25px] top-[7.5px] tracking-[-0.0179px]">Memory</p>
+      <p className="absolute font-['Inter:Semi_Bold',sans-serif] font-semibold leading-[17.5px] left-[10.5px] not-italic text-[#45556c] text-[12.25px] top-[7.5px] tracking-[-0.0179px]">
+        Memory
+      </p>
     </div>
   );
 }
@@ -8306,7 +12054,9 @@ function Button55() {
 function Button56() {
   return (
     <div className="h-[31.5px] relative rounded-[7px] shrink-0 w-full" data-name="Button">
-      <p className="absolute font-['Inter:Semi_Bold',sans-serif] font-semibold leading-[17.5px] left-[10.5px] not-italic text-[#45556c] text-[12.25px] top-[7.5px] tracking-[-0.0179px]">Correct</p>
+      <p className="absolute font-['Inter:Semi_Bold',sans-serif] font-semibold leading-[17.5px] left-[10.5px] not-italic text-[#45556c] text-[12.25px] top-[7.5px] tracking-[-0.0179px]">
+        Correct
+      </p>
     </div>
   );
 }
@@ -8314,14 +12064,19 @@ function Button56() {
 function Button57() {
   return (
     <div className="h-[31.5px] relative rounded-[7px] shrink-0 w-full" data-name="Button">
-      <p className="absolute font-['Inter:Semi_Bold',sans-serif] font-semibold leading-[17.5px] left-[10.5px] not-italic text-[#45556c] text-[12.25px] top-[7.5px] tracking-[-0.0179px]">Repeat</p>
+      <p className="absolute font-['Inter:Semi_Bold',sans-serif] font-semibold leading-[17.5px] left-[10.5px] not-italic text-[#45556c] text-[12.25px] top-[7.5px] tracking-[-0.0179px]">
+        Repeat
+      </p>
     </div>
   );
 }
 
 function Container334() {
   return (
-    <div className="content-stretch flex flex-col gap-[1.75px] h-[231px] items-start relative shrink-0 w-full" data-name="Container">
+    <div
+      className="content-stretch flex flex-col gap-[1.75px] h-[231px] items-start relative shrink-0 w-full"
+      data-name="Container"
+    >
       <Button51 />
       <Button52 />
       <Button53 />
@@ -8335,7 +12090,10 @@ function Container334() {
 
 function Container332() {
   return (
-    <div className="content-stretch flex flex-col gap-[3.5px] h-[260px] items-start relative shrink-0 w-full" data-name="Container">
+    <div
+      className="content-stretch flex flex-col gap-[3.5px] h-[260px] items-start relative shrink-0 w-full"
+      data-name="Container"
+    >
       <Container333 />
       <Container334 />
     </div>
@@ -8357,7 +12115,10 @@ function Container328() {
 
 function Container327() {
   return (
-    <div className="content-stretch flex flex-col h-[520px] items-start relative shrink-0 w-full" data-name="Container">
+    <div
+      className="content-stretch flex flex-col h-[520px] items-start relative shrink-0 w-full"
+      data-name="Container"
+    >
       <Button45 />
       <Container328 />
     </div>
@@ -8368,7 +12129,9 @@ function Text146() {
   return (
     <div className="h-[21px] relative shrink-0 w-[82.195px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="-translate-x-1/2 absolute font-['Inter:Black',sans-serif] font-black leading-[21px] left-[41.5px] not-italic text-[#1e2a4a] text-[14px] text-center top-0 tracking-[-0.5004px] uppercase">Solutions</p>
+        <p className="-translate-x-1/2 absolute font-['Inter:Black',sans-serif] font-black leading-[21px] left-[41.5px] not-italic text-[#1e2a4a] text-[14px] text-center top-0 tracking-[-0.5004px] uppercase">
+          Solutions
+        </p>
       </div>
     </div>
   );
@@ -8379,7 +12142,14 @@ function Icon138() {
     <div className="relative shrink-0 size-[14px]" data-name="Icon">
       <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 14 14">
         <g id="Icon">
-          <path d="M3.5 5.25L7 8.75L10.5 5.25" id="Vector" stroke="var(--stroke-0, #90A1B9)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
+          <path
+            d="M3.5 5.25L7 8.75L10.5 5.25"
+            id="Vector"
+            stroke="var(--stroke-0, #90A1B9)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
         </g>
       </svg>
     </div>
@@ -8403,7 +12173,9 @@ function Text147() {
   return (
     <div className="h-[21px] relative shrink-0 w-[85.828px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="-translate-x-1/2 absolute font-['Inter:Black',sans-serif] font-black leading-[21px] left-[43.5px] not-italic text-[#1e2a4a] text-[14px] text-center top-0 tracking-[-0.5004px] uppercase">Resources</p>
+        <p className="-translate-x-1/2 absolute font-['Inter:Black',sans-serif] font-black leading-[21px] left-[43.5px] not-italic text-[#1e2a4a] text-[14px] text-center top-0 tracking-[-0.5004px] uppercase">
+          Resources
+        </p>
       </div>
     </div>
   );
@@ -8414,7 +12186,14 @@ function Icon139() {
     <div className="relative shrink-0 size-[14px]" data-name="Icon">
       <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 14 14">
         <g id="Icon">
-          <path d="M3.5 5.25L7 8.75L10.5 5.25" id="Vector" stroke="var(--stroke-0, #90A1B9)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.16667" />
+          <path
+            d="M3.5 5.25L7 8.75L10.5 5.25"
+            id="Vector"
+            stroke="var(--stroke-0, #90A1B9)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.16667"
+          />
         </g>
       </svg>
     </div>
@@ -8438,7 +12217,9 @@ function Text148() {
   return (
     <div className="h-[21px] relative shrink-0 w-[58.633px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="-translate-x-1/2 absolute font-['Inter:Black',sans-serif] font-black leading-[21px] left-[29px] not-italic text-[#1e2a4a] text-[14px] text-center top-0 tracking-[-0.5004px] uppercase">Pricing</p>
+        <p className="-translate-x-1/2 absolute font-['Inter:Black',sans-serif] font-black leading-[21px] left-[29px] not-italic text-[#1e2a4a] text-[14px] text-center top-0 tracking-[-0.5004px] uppercase">
+          Pricing
+        </p>
       </div>
     </div>
   );
@@ -8460,7 +12241,9 @@ function Text149() {
   return (
     <div className="h-[21px] relative shrink-0 w-[68.125px]" data-name="Text">
       <div className="bg-clip-padding border-0 border-[transparent] border-solid relative size-full">
-        <p className="-translate-x-1/2 absolute font-['Inter:Black',sans-serif] font-black leading-[21px] left-[34.5px] not-italic text-[#1e2a4a] text-[14px] text-center top-0 tracking-[-0.5004px] uppercase">Contact</p>
+        <p className="-translate-x-1/2 absolute font-['Inter:Black',sans-serif] font-black leading-[21px] left-[34.5px] not-italic text-[#1e2a4a] text-[14px] text-center top-0 tracking-[-0.5004px] uppercase">
+          Contact
+        </p>
       </div>
     </div>
   );
@@ -8480,7 +12263,10 @@ function Button61() {
 
 function Container326() {
   return (
-    <div className="content-stretch flex flex-col gap-[3.5px] h-[702px] items-start relative shrink-0 w-full" data-name="Container">
+    <div
+      className="content-stretch flex flex-col gap-[3.5px] h-[702px] items-start relative shrink-0 w-full"
+      data-name="Container"
+    >
       <Container327 />
       <Button58 />
       <Button59 />
@@ -8492,16 +12278,27 @@ function Container326() {
 
 function Button62() {
   return (
-    <div className="bg-[#f54476] h-[45.5px] relative rounded-[11px] shadow-[0px_10px_15px_0px_rgba(245,68,118,0.2),0px_4px_6px_0px_rgba(245,68,118,0.2)] shrink-0 w-full" data-name="Button">
-      <p className="-translate-x-1/2 absolute font-['Inter:Black',sans-serif] font-black leading-[17.5px] left-[479.13px] not-italic text-[12.25px] text-center text-white top-[14.5px] tracking-[1.8196px] uppercase">Request Access</p>
+    <div
+      className="bg-[#f54476] h-[45.5px] relative rounded-[11px] shadow-[0px_10px_15px_0px_rgba(245,68,118,0.2),0px_4px_6px_0px_rgba(245,68,118,0.2)] shrink-0 w-full"
+      data-name="Button"
+    >
+      <p className="-translate-x-1/2 absolute font-['Inter:Black',sans-serif] font-black leading-[17.5px] left-[479.13px] not-italic text-[12.25px] text-center text-white top-[14.5px] tracking-[1.8196px] uppercase">
+        Request Access
+      </p>
     </div>
   );
 }
 
 function Container335() {
   return (
-    <div className="content-stretch flex flex-col h-[60.5px] items-start pt-[15px] relative shrink-0 w-full" data-name="Container">
-      <div aria-hidden="true" className="absolute border-[#f1f5f9] border-solid border-t inset-0 pointer-events-none" />
+    <div
+      className="content-stretch flex flex-col h-[60.5px] items-start pt-[15px] relative shrink-0 w-full"
+      data-name="Container"
+    >
+      <div
+        aria-hidden="true"
+        className="absolute border-[#f1f5f9] border-solid border-t inset-0 pointer-events-none"
+      />
       <Button62 />
     </div>
   );
@@ -8522,11 +12319,17 @@ function Container325() {
 
 function Container324() {
   return (
-    <div className="absolute bg-white h-[621.797px] left-0 top-[52.5px] w-[998px]" data-name="Container">
+    <div
+      className="absolute bg-white h-[621.797px] left-0 top-[52.5px] w-[998px]"
+      data-name="Container"
+    >
       <div className="content-stretch flex flex-col items-start overflow-clip pb-px relative rounded-[inherit] size-full">
         <Container325 />
       </div>
-      <div aria-hidden="true" className="absolute border-[#f1f5f9] border-b border-solid inset-0 pointer-events-none shadow-[0px_25px_50px_-12px_rgba(0,0,0,0.25)]" />
+      <div
+        aria-hidden="true"
+        className="absolute border-[#f1f5f9] border-b border-solid inset-0 pointer-events-none shadow-[0px_25px_50px_-12px_rgba(0,0,0,0.25)]"
+      />
     </div>
   );
 }
@@ -8542,7 +12345,10 @@ function Navigation() {
 
 export default function IntegrateWiseBusinessOperationsDesign() {
   return (
-    <div className="bg-white relative size-full" data-name="IntegrateWise Business Operations Design">
+    <div
+      className="bg-white relative size-full"
+      data-name="IntegrateWise Business Operations Design"
+    >
       <Body />
       <Navigation />
     </div>

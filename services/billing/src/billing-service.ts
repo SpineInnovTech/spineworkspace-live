@@ -1,77 +1,77 @@
 /**
  * Billing Service
- * 
+ *
  * Subscription management, usage tracking, and Stripe integration.
  * Handles plans, invoices, and payment processing.
- * 
+ *
  * @integratewise/billing
  */
 
 export interface Plan {
-  id: string
-  name: string
-  slug: string
-  description?: string
-  priceMonthly: number
-  priceYearly: number
-  stripePriceIdMonthly: string
-  stripePriceIdYearly: string
-  features: PlanFeature[]
-  limits: PlanLimits
-  isActive: boolean
-  sortOrder: number
+  id: string;
+  name: string;
+  slug: string;
+  description?: string;
+  priceMonthly: number;
+  priceYearly: number;
+  stripePriceIdMonthly: string;
+  stripePriceIdYearly: string;
+  features: PlanFeature[];
+  limits: PlanLimits;
+  isActive: boolean;
+  sortOrder: number;
 }
 
 export interface SKU {
-  id: string
-  product_code: string
-  name: string
-  description?: string
-  tier: 'free' | 'starter' | 'professional' | 'enterprise' | 'addon'
-  billing_type: 'one_time' | 'recurring'
-  billing_interval?: 'monthly' | 'yearly'
-  price_cents: number
-  currency: string
-  stripe_price_id?: string
-  razorpay_plan_id?: string
-  features: string[] | string
-  limits: Record<string, number>
-  sort_order: number
-  status: 'active' | 'inactive' | 'archived'
-  created_at?: string
-  updated_at?: string
+  id: string;
+  product_code: string;
+  name: string;
+  description?: string;
+  tier: "free" | "starter" | "professional" | "enterprise" | "addon";
+  billing_type: "one_time" | "recurring";
+  billing_interval?: "monthly" | "yearly";
+  price_cents: number;
+  currency: string;
+  stripe_price_id?: string;
+  razorpay_plan_id?: string;
+  features: string[] | string;
+  limits: Record<string, number>;
+  sort_order: number;
+  status: "active" | "inactive" | "archived";
+  created_at?: string;
+  updated_at?: string;
 }
 
 export interface PlanFeature {
-  key: string
-  name: string
-  description?: string
-  included: boolean
-  limit?: number
+  key: string;
+  name: string;
+  description?: string;
+  included: boolean;
+  limit?: number;
 }
 
 export interface PlanLimits {
-  users: number
-  integrations: number
-  apiCallsPerMonth: number
-  storageGb: number
-  aiQueriesPerMonth: number
-  dataRetentionDays: number
+  users: number;
+  integrations: number;
+  apiCallsPerMonth: number;
+  storageGb: number;
+  aiQueriesPerMonth: number;
+  dataRetentionDays: number;
 }
 
 export interface Subscription {
-  id: string
-  tenantId: string
-  planId: string
-  status: SubscriptionStatus
-  billingInterval: "monthly" | "yearly"
-  currentPeriodStart: Date
-  currentPeriodEnd: Date
-  cancelAtPeriodEnd: boolean
-  stripeSubscriptionId: string
-  stripeCustomerId: string
-  createdAt: Date
-  updatedAt: Date
+  id: string;
+  tenantId: string;
+  planId: string;
+  status: SubscriptionStatus;
+  billingInterval: "monthly" | "yearly";
+  currentPeriodStart: Date;
+  currentPeriodEnd: Date;
+  cancelAtPeriodEnd: boolean;
+  stripeSubscriptionId: string;
+  stripeCustomerId: string;
+  createdAt: Date;
+  updatedAt: Date;
 }
 
 export type SubscriptionStatus =
@@ -81,35 +81,35 @@ export type SubscriptionStatus =
   | "trialing"
   | "incomplete"
   | "incomplete_expired"
-  | "paused"
+  | "paused";
 
 export interface Invoice {
-  id: string
-  tenantId: string
-  subscriptionId: string
-  stripeInvoiceId: string
-  amountDue: number
-  amountPaid: number
-  currency: string
-  status: InvoiceStatus
-  periodStart: Date
-  periodEnd: Date
-  dueDate?: Date
-  paidAt?: Date
-  invoiceUrl?: string
-  invoicePdf?: string
-  createdAt: Date
+  id: string;
+  tenantId: string;
+  subscriptionId: string;
+  stripeInvoiceId: string;
+  amountDue: number;
+  amountPaid: number;
+  currency: string;
+  status: InvoiceStatus;
+  periodStart: Date;
+  periodEnd: Date;
+  dueDate?: Date;
+  paidAt?: Date;
+  invoiceUrl?: string;
+  invoicePdf?: string;
+  createdAt: Date;
 }
 
-export type InvoiceStatus = "draft" | "open" | "paid" | "void" | "uncollectible"
+export type InvoiceStatus = "draft" | "open" | "paid" | "void" | "uncollectible";
 
 export interface UsageRecord {
-  id: string
-  tenantId: string
-  metricKey: UsageMetric
-  quantity: number
-  timestamp: Date
-  metadata?: Record<string, unknown>
+  id: string;
+  tenantId: string;
+  metricKey: UsageMetric;
+  quantity: number;
+  timestamp: Date;
+  metadata?: Record<string, unknown>;
 }
 
 export type UsageMetric =
@@ -118,7 +118,7 @@ export type UsageMetric =
   | "storage_bytes"
   | "integrations"
   | "users"
-  | "data_syncs"
+  | "data_syncs";
 
 /**
  * Default plans
@@ -237,7 +237,7 @@ export const PLANS: Plan[] = [
     isActive: true,
     sortOrder: 3,
   },
-]
+];
 
 /**
  * Check if usage is within plan limits
@@ -247,9 +247,9 @@ export function isWithinLimits(
   metric: keyof PlanLimits,
   currentUsage: number
 ): boolean {
-  const limit = plan.limits[metric]
-  if (limit === -1) return true // Unlimited
-  return currentUsage < limit
+  const limit = plan.limits[metric];
+  if (limit === -1) return true; // Unlimited
+  return currentUsage < limit;
 }
 
 /**
@@ -260,10 +260,10 @@ export function getUsagePercentage(
   metric: keyof PlanLimits,
   currentUsage: number
 ): number {
-  const limit = plan.limits[metric]
-  if (limit === -1) return 0 // Unlimited shows as 0%
-  if (limit === 0) return 100 // Edge case
-  return Math.min(100, (currentUsage / limit) * 100)
+  const limit = plan.limits[metric];
+  if (limit === -1) return 0; // Unlimited shows as 0%
+  if (limit === 0) return 100; // Edge case
+  return Math.min(100, (currentUsage / limit) * 100);
 }
 
 /**
@@ -353,7 +353,7 @@ export const billingQueries = {
       AND timestamp >= date_trunc('month', NOW())
     GROUP BY metric_key
   `,
-}
+};
 
 /**
  * SQL migration for billing tables
@@ -442,7 +442,7 @@ VALUES
    '[{"key": "integrations", "name": "Unlimited", "included": true}]'::jsonb,
    '{"users": -1, "integrations": -1, "apiCallsPerMonth": 500000}'::jsonb, 2)
 ON CONFLICT (id) DO NOTHING;
-`
+`;
 
 /**
  * Stripe webhook event types we handle
@@ -455,9 +455,9 @@ export const STRIPE_WEBHOOK_EVENTS = [
   "invoice.payment_failed",
   "invoice.finalized",
   "checkout.session.completed",
-] as const
+] as const;
 
-export type StripeWebhookEvent = (typeof STRIPE_WEBHOOK_EVENTS)[number]
+export type StripeWebhookEvent = (typeof STRIPE_WEBHOOK_EVENTS)[number];
 
 /**
  * SQL migration for SKU and payment system
@@ -465,7 +465,7 @@ export type StripeWebhookEvent = (typeof STRIPE_WEBHOOK_EVENTS)[number]
 export const SKU_MIGRATIONS = `
 -- Product SKUs, Payment Transactions, and Tenant Subscriptions
 -- See: migrations/20260301_product_skus_and_billing.sql
-`
+`;
 
 /**
  * Map Stripe subscription status to our status
@@ -479,8 +479,8 @@ export function mapStripeStatus(stripeStatus: string): SubscriptionStatus {
     incomplete: "incomplete",
     incomplete_expired: "incomplete_expired",
     paused: "paused",
-  }
-  return statusMap[stripeStatus] || "incomplete"
+  };
+  return statusMap[stripeStatus] || "incomplete";
 }
 
 /**
@@ -492,11 +492,12 @@ export function calculateProration(
   daysRemaining: number,
   totalDays: number
 ): number {
-  const currentDaily = currentPlan.priceMonthly / 30
-  const newDaily = newPlan.priceMonthly / 30
+  const daysInPeriod = totalDays > 0 ? totalDays : 30;
+  const currentDaily = currentPlan.priceMonthly / daysInPeriod;
+  const newDaily = newPlan.priceMonthly / daysInPeriod;
 
-  const unusedCredit = currentDaily * daysRemaining
-  const newCharge = newDaily * daysRemaining
+  const unusedCredit = currentDaily * daysRemaining;
+  const newCharge = newDaily * daysRemaining;
 
-  return Math.round((newCharge - unusedCredit) * 100) // In cents
+  return Math.round((newCharge - unusedCredit) * 100); // In cents
 }

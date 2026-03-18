@@ -59,7 +59,7 @@ Authenticated routes need:
 - `VITE_SUPABASE_URL`
 - `VITE_SUPABASE_ANON_KEY`
 
-Create `apps/web/.env.local` (gitignored) and restart the dev server after changes. Or use **root .env + sync:** see **docs/LOCAL_DEVELOPMENT.md** (wire all env vars locally; optional `scripts/sync-local-env.sh` to copy root .env to apps/web/.env.local and services/*/.dev.vars).
+Create `apps/web/.env.local` (gitignored) and restart the dev server after changes. Or use **root .env + sync:** see **docs/LOCAL_DEVELOPMENT.md** (wire all env vars locally; optional `scripts/sync-local-env.sh` to copy root .env to apps/web/.env.local and services/\*/.dev.vars).
 
 ## OpenRouter (Think / Knowledge)
 
@@ -67,16 +67,16 @@ For local runs of **Think** or **Knowledge** (e.g. `wrangler dev`), set **OPENRO
 
 ## Key scripts (from root package.json)
 
-| Script | Command |
-|--------|---------|
-| build | `turbo build` |
-| dev | `turbo dev` |
-| lint | `turbo lint` |
-| test | `turbo test` |
-| typecheck | `turbo typecheck` |
-| format | `prettier --write` (all TS/JS/JSON/MD/CSS) |
-| format:check | `prettier --check` |
-| preflight | install (frozen) → typecheck → lint → test → build |
+| Script        | Command                                                              |
+| ------------- | -------------------------------------------------------------------- |
+| build         | `turbo build`                                                        |
+| dev           | `turbo dev`                                                          |
+| lint          | `turbo lint`                                                         |
+| test          | `turbo test`                                                         |
+| typecheck     | `turbo typecheck`                                                    |
+| format        | `prettier --write` (all TS/JS/JSON/MD/CSS)                           |
+| format:check  | `prettier --check`                                                   |
+| preflight     | install (frozen) → typecheck → lint → test → build                   |
 | deploy:worker | `bash scripts/cloudflare-deploy-worker.sh` (see `scripts/README.md`) |
 
 ## Git hooks (Lefthook)

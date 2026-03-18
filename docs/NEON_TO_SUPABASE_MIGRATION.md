@@ -10,10 +10,10 @@
 
 ## 1. Source and destination
 
-| | Details |
-|---|--------|
-| **Source** | Neon (current connection). Reference the 29 tables and schemas from [phase-5-8-runbook.sql](../sql-migrations/phase-5-8-runbook.sql) and [LEGACY_NEON_AND_DB_EXPLORATION.md](LEGACY_NEON_AND_DB_EXPLORATION.md) (V11 entities, runbook tables). |
-| **Destination** | Single Supabase project (auth, profiles, spine, audit, etc.). Schema applied via [sql-migrations/](../sql-migrations/) where not already present. |
+|                 | Details                                                                                                                                                                                                                                         |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Source**      | Neon (current connection). Reference the 29 tables and schemas from [phase-5-8-runbook.sql](../sql-migrations/phase-5-8-runbook.sql) and [LEGACY_NEON_AND_DB_EXPLORATION.md](LEGACY_NEON_AND_DB_EXPLORATION.md) (V11 entities, runbook tables). |
+| **Destination** | Single Supabase project (auth, profiles, spine, audit, etc.). Schema applied via [sql-migrations/](../sql-migrations/) where not already present.                                                                                               |
 
 ---
 
@@ -51,13 +51,13 @@ Migration scope must match what the repo actually uses.
 
 These need a Postgres connection string; after cutover they all point to Supabase.
 
-| Service | Tables / APIs expected |
-|---------|-------------------------|
-| **govern** | `governance_policies`, `governance_audit_log`, `actions` |
+| Service       | Tables / APIs expected                                                                                                                                                                                                     |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **govern**    | `governance_policies`, `governance_audit_log`, `actions`                                                                                                                                                                   |
 | **knowledge** | `document_chunks`, `chunk_embeddings`, `file_embeddings`, `files`, `file_versions`, `consolidated_memories`, `ai_sessions`, `triage_results`, `extraction_feedback`, `search_history`, `embeddings`, plus search functions |
-| **admin** | Many raw SQL endpoints (tenant, user, app, etc.) |
-| **tenants** | Tenant/connector tables |
-| **webhooks** | `NEON_CONNECTION_STRING` for event persistence → after cutover use Supabase connection string |
+| **admin**     | Many raw SQL endpoints (tenant, user, app, etc.)                                                                                                                                                                           |
+| **tenants**   | Tenant/connector tables                                                                                                                                                                                                    |
+| **webhooks**  | `NEON_CONNECTION_STRING` for event persistence → after cutover use Supabase connection string                                                                                                                              |
 
 ### Services that use only `SUPABASE_URL` (no change)
 
@@ -73,37 +73,37 @@ Gateway (auth), think, workflow, store, spine-v2, normalizer, loader, intelligen
 
 The 29 runbook tables (phase-5-8-runbook.sql) map to live as below. Use this to reconcile and add any missing tables/columns via new sql-migrations.
 
-| Neon (runbook) | Supabase / migration | Notes |
-|----------------|----------------------|-------|
-| tenants | tenants | 001_supabase_schema.sql |
-| users | profiles | 001_supabase_schema.sql (auth-linked) |
-| roles | — | Add if needed (001 has user_role enum; RBAC in 031_rbac_system.sql) |
-| permissions | — | Add if needed; 031_rbac_system.sql |
-| role_permissions | — | Add if needed |
-| user_roles | — | Add if needed |
-| projects | — | Add or map to base_buckets / workspace |
-| apps | — | Add if needed |
-| credentials | — | Add if needed (connector tokens) |
-| documents | — | 001 has base_buckets; 010 has files |
-| files | files | 010_knowledge_storage.sql |
-| file_versions | file_versions | 010_knowledge_storage.sql |
-| file_bindings | — | Add or fold into files metadata |
-| doc_links | — | Add if needed |
-| navigation_items | — | Add if needed |
-| notebooks | — | Add if needed |
-| tasks | — | 001/flow-a; spine has tasks |
-| ui_modals | — | Add if needed |
-| audit_logs | audit_log | 001_supabase_schema.sql |
-| events | events | 009_spine_ssot, flow-a |
-| signals | signals | 003_signal_model.sql |
-| situations | situations | flow-a/041_create_think_engine.sql |
-| evidence_refs | — | Add if needed; 003/evidence |
-| ai_sessions | ai_sessions | knowledge / triage |
-| ai_session_memories | — | Add if needed |
-| agent_decisions | — | Add or map to decision_memory |
-| action_proposals | actions | flow-a/041_create_think_engine.sql (actions table) |
-| file_embeddings | file_embeddings | 010_knowledge_storage.sql |
-| playing_with_neon | — | Skip or drop (test table) |
+| Neon (runbook)      | Supabase / migration | Notes                                                               |
+| ------------------- | -------------------- | ------------------------------------------------------------------- |
+| tenants             | tenants              | 001_supabase_schema.sql                                             |
+| users               | profiles             | 001_supabase_schema.sql (auth-linked)                               |
+| roles               | —                    | Add if needed (001 has user_role enum; RBAC in 031_rbac_system.sql) |
+| permissions         | —                    | Add if needed; 031_rbac_system.sql                                  |
+| role_permissions    | —                    | Add if needed                                                       |
+| user_roles          | —                    | Add if needed                                                       |
+| projects            | —                    | Add or map to base_buckets / workspace                              |
+| apps                | —                    | Add if needed                                                       |
+| credentials         | —                    | Add if needed (connector tokens)                                    |
+| documents           | —                    | 001 has base_buckets; 010 has files                                 |
+| files               | files                | 010_knowledge_storage.sql                                           |
+| file_versions       | file_versions        | 010_knowledge_storage.sql                                           |
+| file_bindings       | —                    | Add or fold into files metadata                                     |
+| doc_links           | —                    | Add if needed                                                       |
+| navigation_items    | —                    | Add if needed                                                       |
+| notebooks           | —                    | Add if needed                                                       |
+| tasks               | —                    | 001/flow-a; spine has tasks                                         |
+| ui_modals           | —                    | Add if needed                                                       |
+| audit_logs          | audit_log            | 001_supabase_schema.sql                                             |
+| events              | events               | 009_spine_ssot, flow-a                                              |
+| signals             | signals              | 003_signal_model.sql                                                |
+| situations          | situations           | flow-a/041_create_think_engine.sql                                  |
+| evidence_refs       | —                    | Add if needed; 003/evidence                                         |
+| ai_sessions         | ai_sessions          | knowledge / triage                                                  |
+| ai_session_memories | —                    | Add if needed                                                       |
+| agent_decisions     | —                    | Add or map to decision_memory                                       |
+| action_proposals    | actions              | flow-a/041_create_think_engine.sql (actions table)                  |
+| file_embeddings     | file_embeddings      | 010_knowledge_storage.sql                                           |
+| playing_with_neon   | —                    | Skip or drop (test table)                                           |
 
 **Governance (codebase expects):** governance_policies, governance_audit_log → 018_governance.sql. **Knowledge:** document_chunks, chunk_embeddings, consolidated_memories, triage_results, extraction_feedback → 010, 022, restore_usage/051_triage_bot.sql, 042_extraction_feedback.sql. Add any missing table via new migration.
 
@@ -126,10 +126,10 @@ Result: existing tables in Supabase are brought up to or beyond what Neon has, s
 
 Taken via Neon Postgres MCP (`list_projects`, `get_database_tables`, `run_sql`). Use MCP to re-run pre-flight or list tables when needed.
 
-**Projects (IntegrateWise org):** Hub = `long-silence-07057931` (neondb, public — runbook source). Data-Spine = `jolly-hall-21143893` (hub = 29 runbook tables; public = spine_*, iw_*, loader_runs, etc.). HubControl, WebHooks, Perp, portfolio also listed.
+**Projects (IntegrateWise org):** Hub = `long-silence-07057931` (neondb, public — runbook source). Data-Spine = `jolly-hall-21143893` (hub = 29 runbook tables; public = spine*\*, iw*\*, loader_runs, etc.). HubControl, WebHooks, Perp, portfolio also listed.
 
 **Data-Spine hub pre-flight row counts:** tenants 1, users 2, roles 4, permissions 1, role_permissions 1, user_roles 1, credentials 1, navigation_items 1; all other 29 tables 0. Use Data-Spine as schema source for hardening; for full DDL use `./scripts/export-neon-schema.sh` with Data-Spine connection string and include **hub** schema.
 
 ---
 
-*Last updated: March 2026. Migration from Neon only; final state = everything in Supabase.*
+_Last updated: March 2026. Migration from Neon only; final state = everything in Supabase._

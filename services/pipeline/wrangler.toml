@@ -82,7 +82,7 @@ database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 
 [[kv_namespaces]]
 binding = "CACHE"
-id = "f7a3d773ff2841f7954d3cfeae82594f"
+id = "18aa20dfeb304f0ba592d9070964dd31"
 
 [[kv_namespaces]]
 binding = "SIGNAL_CACHE"

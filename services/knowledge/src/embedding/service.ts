@@ -1,6 +1,6 @@
 /**
  * Embedding Service
- * 
+ *
  * Generates vector embeddings for text chunks using OpenAI, OpenRouter, or Voyage AI.
  * Handles batching, rate limiting, and error recovery.
  */
@@ -10,7 +10,7 @@
 // ============================================================================
 
 export interface EmbeddingConfig {
-  provider: 'openai' | 'openrouter' | 'voyage' | 'local';
+  provider: "openai" | "openrouter" | "voyage" | "local";
   model: string;
   dimensions: number;
   batchSize: number;
@@ -48,8 +48,8 @@ export interface EmbeddingError {
 // Do NOT change without migrating existing embeddings.
 
 export const LOCKED_EMBEDDING_CONFIG: EmbeddingConfig = {
-  provider: 'openai',
-  model: 'text-embedding-3-small',
+  provider: "openai",
+  model: "text-embedding-3-small",
   dimensions: 1536,
   batchSize: 100,
   maxRetries: 3,
@@ -59,51 +59,51 @@ export const LOCKED_EMBEDDING_CONFIG: EmbeddingConfig = {
 // WARNING: These are for migration/testing only. Production should use LOCKED_EMBEDDING_CONFIG.
 // @deprecated - Use LOCKED_EMBEDDING_CONFIG for production
 export const EMBEDDING_CONFIGS: Record<string, EmbeddingConfig> = {
-  'openai-small': LOCKED_EMBEDDING_CONFIG, // Locked default
-  'openai-large': {
-    provider: 'openai',
-    model: 'text-embedding-3-large',
+  "openai-small": LOCKED_EMBEDDING_CONFIG, // Locked default
+  "openai-large": {
+    provider: "openai",
+    model: "text-embedding-3-large",
     dimensions: 3072,
     batchSize: 50,
     maxRetries: 3,
     retryDelayMs: 1000,
   },
-  'openai-ada': {
-    provider: 'openai',
-    model: 'text-embedding-ada-002',
+  "openai-ada": {
+    provider: "openai",
+    model: "text-embedding-ada-002",
     dimensions: 1536,
     batchSize: 100,
     maxRetries: 3,
     retryDelayMs: 1000,
   },
   // OpenRouter configurations (proxies to OpenAI embeddings)
-  'openrouter-small': {
-    provider: 'openrouter',
-    model: 'openai/text-embedding-3-small',
+  "openrouter-small": {
+    provider: "openrouter",
+    model: "openai/text-embedding-3-small",
     dimensions: 1536,
     batchSize: 100,
     maxRetries: 3,
     retryDelayMs: 1000,
   },
-  'openrouter-large': {
-    provider: 'openrouter',
-    model: 'openai/text-embedding-3-large',
+  "openrouter-large": {
+    provider: "openrouter",
+    model: "openai/text-embedding-3-large",
     dimensions: 3072,
     batchSize: 50,
     maxRetries: 3,
     retryDelayMs: 1000,
   },
-  'voyage-2': {
-    provider: 'voyage',
-    model: 'voyage-2',
+  "voyage-2": {
+    provider: "voyage",
+    model: "voyage-2",
     dimensions: 1024,
     batchSize: 128,
     maxRetries: 3,
     retryDelayMs: 1000,
   },
-  'voyage-large': {
-    provider: 'voyage',
-    model: 'voyage-large-2',
+  "voyage-large": {
+    provider: "voyage",
+    model: "voyage-large-2",
     dimensions: 1536,
     batchSize: 64,
     maxRetries: 3,
@@ -111,7 +111,7 @@ export const EMBEDDING_CONFIGS: Record<string, EmbeddingConfig> = {
   },
 };
 
-export const DEFAULT_CONFIG = EMBEDDING_CONFIGS['openai-small'];
+export const DEFAULT_CONFIG = EMBEDDING_CONFIGS["openai-small"];
 
 // ============================================================================
 // Embedding Service Class
@@ -121,40 +121,40 @@ export class EmbeddingService {
   private config: EmbeddingConfig;
   private apiKey: string;
   private baseUrl: string;
-  
+
   constructor(
     apiKey: string,
-    configName: string = 'openai-small',
+    configName: string = "openai-small",
     customConfig?: Partial<EmbeddingConfig>
   ) {
     this.apiKey = apiKey;
     this.config = {
-      ...EMBEDDING_CONFIGS[configName] || DEFAULT_CONFIG,
+      ...(EMBEDDING_CONFIGS[configName] || DEFAULT_CONFIG),
       ...customConfig,
     };
-    
+
     // Set base URL based on provider
     switch (this.config.provider) {
-      case 'voyage':
-        this.baseUrl = 'https://api.voyageai.com/v1';
+      case "voyage":
+        this.baseUrl = "https://api.voyageai.com/v1";
         break;
-      case 'openrouter':
-        this.baseUrl = 'https://openrouter.ai/api/v1';
+      case "openrouter":
+        this.baseUrl = "https://openrouter.ai/api/v1";
         break;
-      case 'openai':
+      case "openai":
       default:
-        this.baseUrl = 'https://api.openai.com/v1';
+        this.baseUrl = "https://api.openai.com/v1";
         break;
     }
   }
-  
+
   /**
    * Get current configuration
    */
   getConfig(): EmbeddingConfig {
     return { ...this.config };
   }
-  
+
   /**
    * Embed a single text string
    */
@@ -166,7 +166,7 @@ export class EmbeddingService {
       tokenCount: result.embeddings[0].tokenCount,
     };
   }
-  
+
   /**
    * Embed multiple texts in batches
    */
@@ -174,12 +174,12 @@ export class EmbeddingService {
     const startTime = Date.now();
     const allEmbeddings: Array<{ index: number; embedding: number[]; tokenCount: number }> = [];
     let totalTokens = 0;
-    
+
     // Process in batches
     for (let i = 0; i < texts.length; i += this.config.batchSize) {
       const batch = texts.slice(i, i + this.config.batchSize);
       const batchResult = await this.embedBatchInternal(batch);
-      
+
       // Add index offset
       for (const emb of batchResult.embeddings) {
         allEmbeddings.push({
@@ -189,13 +189,13 @@ export class EmbeddingService {
         });
         totalTokens += emb.tokenCount;
       }
-      
+
       // Rate limit between batches
       if (i + this.config.batchSize < texts.length) {
         await this.delay(100);
       }
     }
-    
+
     return {
       embeddings: allEmbeddings,
       model: this.config.model,
@@ -203,7 +203,7 @@ export class EmbeddingService {
       processingTimeMs: Date.now() - startTime,
     };
   }
-  
+
   /**
    * Internal batch embedding with retry logic
    */
@@ -222,32 +222,32 @@ export class EmbeddingService {
       throw error;
     }
   }
-  
+
   /**
    * Call the embedding API
    */
   private async callEmbeddingAPI(texts: string[]): Promise<any> {
     const endpoint = `${this.baseUrl}/embeddings`;
-    
+
     const body: Record<string, any> = {
       input: texts,
       model: this.config.model,
     };
-    
+
     // OpenAI-specific: specify dimensions for text-embedding-3 models
-    if (this.config.provider === 'openai' && this.config.model.includes('text-embedding-3')) {
+    if (this.config.provider === "openai" && this.config.model.includes("text-embedding-3")) {
       body.dimensions = this.config.dimensions;
     }
-    
+
     const response = await fetch(endpoint, {
-      method: 'POST',
+      method: "POST",
       headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${this.apiKey}`,
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${this.apiKey}`,
       },
       body: JSON.stringify(body),
     });
-    
+
     if (!response.ok) {
       const errorText = await response.text();
       throw new EmbeddingAPIError(
@@ -256,31 +256,31 @@ export class EmbeddingService {
         errorText
       );
     }
-    
+
     return response.json();
   }
-  
+
   /**
    * Parse API response
    */
   private parseResponse(response: any): {
-    embeddings: Array<{ index: number; embedding: number[]; tokenCount: number }>
+    embeddings: Array<{ index: number; embedding: number[]; tokenCount: number }>;
   } {
     const embeddings: Array<{ index: number; embedding: number[]; tokenCount: number }> = [];
-    
+
     for (const item of response.data) {
       embeddings.push({
         index: item.index,
         embedding: item.embedding,
-        tokenCount: response.usage?.prompt_tokens 
+        tokenCount: response.usage?.prompt_tokens
           ? Math.ceil(response.usage.prompt_tokens / response.data.length)
           : 0,
       });
     }
-    
+
     return { embeddings };
   }
-  
+
   /**
    * Check if error is retryable
    */
@@ -290,14 +290,14 @@ export class EmbeddingService {
       return error.statusCode === 429 || error.statusCode >= 500;
     }
     // Retry on network errors
-    return error.message?.includes('fetch') || error.message?.includes('network');
+    return error.message?.includes("fetch") || error.message?.includes("network");
   }
-  
+
   /**
    * Delay helper
    */
   private delay(ms: number): Promise<void> {
-    return new Promise(resolve => setTimeout(resolve, ms));
+    return new Promise((resolve) => setTimeout(resolve, ms));
   }
 }
 
@@ -308,10 +308,10 @@ export class EmbeddingService {
 export class EmbeddingAPIError extends Error {
   statusCode: number;
   details: string;
-  
+
   constructor(message: string, statusCode: number, details: string) {
     super(message);
-    this.name = 'EmbeddingAPIError';
+    this.name = "EmbeddingAPIError";
     this.statusCode = statusCode;
     this.details = details;
   }
@@ -326,9 +326,9 @@ export class EmbeddingAPIError extends Error {
  */
 export function createOpenAIEmbedder(
   apiKey: string,
-  model: 'small' | 'large' | 'ada' = 'small'
+  model: "small" | "large" | "ada" = "small"
 ): EmbeddingService {
-  const configName = model === 'ada' ? 'openai-ada' : `openai-${model}`;
+  const configName = model === "ada" ? "openai-ada" : `openai-${model}`;
   return new EmbeddingService(apiKey, configName);
 }
 
@@ -338,7 +338,7 @@ export function createOpenAIEmbedder(
  */
 export function createOpenRouterEmbedder(
   apiKey: string,
-  model: 'small' | 'large' = 'small'
+  model: "small" | "large" = "small"
 ): EmbeddingService {
   const configName = `openrouter-${model}`;
   return new EmbeddingService(apiKey, configName);
@@ -349,9 +349,9 @@ export function createOpenRouterEmbedder(
  */
 export function createVoyageEmbedder(
   apiKey: string,
-  model: 'voyage-2' | 'voyage-large' = 'voyage-2'
+  model: "voyage-2" | "voyage-large" = "voyage-2"
 ): EmbeddingService {
-  const configName = model === 'voyage-large' ? 'voyage-large' : 'voyage-2';
+  const configName = model === "voyage-large" ? "voyage-large" : "voyage-2";
   return new EmbeddingService(apiKey, configName);
 }
 
@@ -364,19 +364,19 @@ export function createVoyageEmbedder(
  */
 export function cosineSimilarity(a: number[], b: number[]): number {
   if (a.length !== b.length) {
-    throw new Error('Vectors must have the same length');
+    throw new Error("Vectors must have the same length");
   }
-  
+
   let dotProduct = 0;
   let normA = 0;
   let normB = 0;
-  
+
   for (let i = 0; i < a.length; i++) {
     dotProduct += a[i] * b[i];
     normA += a[i] * a[i];
     normB += b[i] * b[i];
   }
-  
+
   return dotProduct / (Math.sqrt(normA) * Math.sqrt(normB));
 }
 
@@ -385,12 +385,12 @@ export function cosineSimilarity(a: number[], b: number[]): number {
  */
 export function normalizeVector(v: number[]): number[] {
   const norm = Math.sqrt(v.reduce((sum, x) => sum + x * x, 0));
-  return v.map(x => x / norm);
+  return v.map((x) => x / norm);
 }
 
 /**
  * Format embedding for pgvector
  */
 export function formatForPgVector(embedding: number[]): string {
-  return '[' + embedding.join(',') + ']';
+  return "[" + embedding.join(",") + "]";
 }

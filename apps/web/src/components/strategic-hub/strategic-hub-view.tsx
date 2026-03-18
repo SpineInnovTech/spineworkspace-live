@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Target, BarChart3, Loader2 } from "lucide-react";
-import { apiClient } from "@/lib/api-client";
+import { workspace } from "@/lib/api-client";
 import { Card } from "@/components/ui/card";
 
 /** §17.5 Strategic Hub — minimal list view of goals and metrics (Rule 14 trackable). */
@@ -13,7 +13,7 @@ export function StrategicHubView() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    apiClient.workspace
+    workspace
       .goals()
       .then((res) => {
         setGoals(res.goals ?? []);
@@ -41,9 +41,7 @@ export function StrategicHubView() {
         Goals and metrics for tracking outcomes (Rule 14).
       </p>
 
-      {error && (
-        <p className="text-destructive text-sm">{error}</p>
-      )}
+      {error && <p className="text-destructive text-sm">{error}</p>}
 
       <div className="grid gap-4 md:grid-cols-2">
         <Card className="p-4">
@@ -55,7 +53,14 @@ export function StrategicHubView() {
             <p className="text-sm text-muted-foreground">No goals yet</p>
           ) : (
             <ul className="space-y-2">
-              {(goals as Array<{ goal_id?: string; name?: string; status?: string; progress_pct?: number }>).map((g) => (
+              {(
+                goals as Array<{
+                  goal_id?: string;
+                  name?: string;
+                  status?: string;
+                  progress_pct?: number;
+                }>
+              ).map((g) => (
                 <li key={g.goal_id ?? g.name} className="text-sm">
                   <span className="font-medium">{g.name ?? "Untitled"}</span>
                   {g.progress_pct != null && (
@@ -79,7 +84,15 @@ export function StrategicHubView() {
             <p className="text-sm text-muted-foreground">No metrics yet</p>
           ) : (
             <ul className="space-y-2">
-              {(metrics as Array<{ metric_id?: string; name?: string; current_value?: number; target_value?: number; unit?: string }>).map((m) => (
+              {(
+                metrics as Array<{
+                  metric_id?: string;
+                  name?: string;
+                  current_value?: number;
+                  target_value?: number;
+                  unit?: string;
+                }>
+              ).map((m) => (
                 <li key={m.metric_id ?? m.name} className="text-sm">
                   <span className="font-medium">{m.name ?? "Untitled"}</span>
                   <span className="text-muted-foreground ml-2">

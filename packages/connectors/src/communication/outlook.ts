@@ -1,5 +1,10 @@
 import axios, { AxiosInstance } from "axios";
-import { BaseConnector, ConnectorConfig, ConnectorError, ConnectorMetadata } from "@integratewise/connector-contracts";
+import {
+  BaseConnector,
+  ConnectorConfig,
+  ConnectorError,
+  ConnectorMetadata,
+} from "@integratewise/connector-contracts";
 
 // ============================================================================
 // Outlook / Microsoft Graph Mail Connector — Graph API v1.0 (OAuth 2.0)
@@ -132,7 +137,7 @@ export class OutlookConnector extends BaseConnector {
       baseURL: "https://graph.microsoft.com/v1.0",
       timeout: 30000,
       headers: {
-        "Authorization": `Bearer ${config.accessToken}`,
+        Authorization: `Bearer ${config.accessToken}`,
         "Content-Type": "application/json",
       },
     });
@@ -140,7 +145,12 @@ export class OutlookConnector extends BaseConnector {
     this.client.interceptors.response.use(
       (response) => response,
       async (error) => {
-        if (error.response?.status === 401 && config.refreshToken && config.clientId && config.clientSecret) {
+        if (
+          error.response?.status === 401 &&
+          config.refreshToken &&
+          config.clientId &&
+          config.clientSecret
+        ) {
           const newToken = await this.refreshAccessToken();
           if (newToken) {
             error.config.headers["Authorization"] = `Bearer ${newToken}`;
@@ -149,9 +159,15 @@ export class OutlookConnector extends BaseConnector {
         }
         if (error.response?.status === 429) {
           const retryAfter = error.response.headers["retry-after"];
-          throw new ConnectorError(`Microsoft Graph rate limit exceeded. Retry after ${retryAfter}s`, error);
+          throw new ConnectorError(
+            `Microsoft Graph rate limit exceeded. Retry after ${retryAfter}s`,
+            error
+          );
         }
-        throw new ConnectorError(`Microsoft Graph API error: ${error.response?.data?.error?.message || error.message}`, error);
+        throw new ConnectorError(
+          `Microsoft Graph API error: ${error.response?.data?.error?.message || error.message}`,
+          error
+        );
       }
     );
   }
@@ -201,9 +217,13 @@ export class OutlookConnector extends BaseConnector {
   // ---------------------------------------------------------------------------
   // Messages — List / Get / Search
   // ---------------------------------------------------------------------------
-  async listMessages(params?: OutlookListParams): Promise<{ value: OutlookMessage[]; "@odata.nextLink"?: string }> {
+  async listMessages(
+    params?: OutlookListParams
+  ): Promise<{ value: OutlookMessage[]; "@odata.nextLink"?: string }> {
     try {
-      const response = await this.client.get(`${this.userPath}/messages`, { params: { $top: 50, ...params } });
+      const response = await this.client.get(`${this.userPath}/messages`, {
+        params: { $top: 50, ...params },
+      });
       return response.data;
     } catch (error) {
       throw new ConnectorError("Failed to list Outlook messages", error);
@@ -232,9 +252,14 @@ export class OutlookConnector extends BaseConnector {
     }
   }
 
-  async getMessagesInFolder(folderId: string, params?: OutlookListParams): Promise<{ value: OutlookMessage[]; "@odata.nextLink"?: string }> {
+  async getMessagesInFolder(
+    folderId: string,
+    params?: OutlookListParams
+  ): Promise<{ value: OutlookMessage[]; "@odata.nextLink"?: string }> {
     try {
-      const response = await this.client.get(`${this.userPath}/mailFolders/${folderId}/messages`, { params: { $top: 50, ...params } });
+      const response = await this.client.get(`${this.userPath}/mailFolders/${folderId}/messages`, {
+        params: { $top: 50, ...params },
+      });
       return response.data;
     } catch (error) {
       throw new ConnectorError(`Failed to list messages in folder ${folderId}`, error);
@@ -288,7 +313,11 @@ export class OutlookConnector extends BaseConnector {
     }
   }
 
-  async forwardMessage(messageId: string, toRecipients: Array<{ name?: string; address: string }>, comment?: string): Promise<void> {
+  async forwardMessage(
+    messageId: string,
+    toRecipients: Array<{ name?: string; address: string }>,
+    comment?: string
+  ): Promise<void> {
     try {
       await this.client.post(`${this.userPath}/messages/${messageId}/forward`, {
         comment,
@@ -302,7 +331,12 @@ export class OutlookConnector extends BaseConnector {
   // ---------------------------------------------------------------------------
   // Messages — Update / Move / Delete
   // ---------------------------------------------------------------------------
-  async updateMessage(messageId: string, update: Partial<Pick<OutlookMessage, "isRead" | "categories" | "flag" | "importance" | "subject">>): Promise<OutlookMessage> {
+  async updateMessage(
+    messageId: string,
+    update: Partial<
+      Pick<OutlookMessage, "isRead" | "categories" | "flag" | "importance" | "subject">
+    >
+  ): Promise<OutlookMessage> {
     try {
       const response = await this.client.patch(`${this.userPath}/messages/${messageId}`, update);
       return response.data;
@@ -342,12 +376,18 @@ export class OutlookConnector extends BaseConnector {
     }
   }
 
-  async addAttachment(messageId: string, attachment: { name: string; contentType: string; contentBytes: string }): Promise<OutlookAttachment> {
+  async addAttachment(
+    messageId: string,
+    attachment: { name: string; contentType: string; contentBytes: string }
+  ): Promise<OutlookAttachment> {
     try {
-      const response = await this.client.post(`${this.userPath}/messages/${messageId}/attachments`, {
-        "@odata.type": "#microsoft.graph.fileAttachment",
-        ...attachment,
-      });
+      const response = await this.client.post(
+        `${this.userPath}/messages/${messageId}/attachments`,
+        {
+          "@odata.type": "#microsoft.graph.fileAttachment",
+          ...attachment,
+        }
+      );
       return response.data;
     } catch (error) {
       throw new ConnectorError(`Failed to add attachment to message ${messageId}`, error);
@@ -381,9 +421,13 @@ export class OutlookConnector extends BaseConnector {
   // ---------------------------------------------------------------------------
   // Contacts
   // ---------------------------------------------------------------------------
-  async listContacts(params?: OutlookListParams): Promise<{ value: OutlookContact[]; "@odata.nextLink"?: string }> {
+  async listContacts(
+    params?: OutlookListParams
+  ): Promise<{ value: OutlookContact[]; "@odata.nextLink"?: string }> {
     try {
-      const response = await this.client.get(`${this.userPath}/contacts`, { params: { $top: 50, ...params } });
+      const response = await this.client.get(`${this.userPath}/contacts`, {
+        params: { $top: 50, ...params },
+      });
       return response.data;
     } catch (error) {
       throw new ConnectorError("Failed to list Outlook contacts", error);
@@ -402,9 +446,13 @@ export class OutlookConnector extends BaseConnector {
   // ---------------------------------------------------------------------------
   // Calendar Events
   // ---------------------------------------------------------------------------
-  async listEvents(params?: OutlookListParams): Promise<{ value: OutlookEvent[]; "@odata.nextLink"?: string }> {
+  async listEvents(
+    params?: OutlookListParams
+  ): Promise<{ value: OutlookEvent[]; "@odata.nextLink"?: string }> {
     try {
-      const response = await this.client.get(`${this.userPath}/events`, { params: { $top: 50, ...params } });
+      const response = await this.client.get(`${this.userPath}/events`, {
+        params: { $top: 50, ...params },
+      });
       return response.data;
     } catch (error) {
       throw new ConnectorError("Failed to list Outlook events", error);
@@ -455,7 +503,9 @@ export class OutlookConnector extends BaseConnector {
   // ---------------------------------------------------------------------------
   // Delta Queries (Incremental Sync)
   // ---------------------------------------------------------------------------
-  async getMessagesDelta(deltaLink?: string): Promise<{ value: OutlookMessage[]; "@odata.deltaLink"?: string; "@odata.nextLink"?: string }> {
+  async getMessagesDelta(
+    deltaLink?: string
+  ): Promise<{ value: OutlookMessage[]; "@odata.deltaLink"?: string; "@odata.nextLink"?: string }> {
     try {
       const url = deltaLink || `${this.userPath}/mailFolders/inbox/messages/delta`;
       const response = await this.client.get(url);

@@ -1,11 +1,11 @@
 /**
  * IntegrateWise V11.11 - Spine Module
- * 
+ *
  * LOOP B: Truth Store
  * The Spine is the SINGLE SOURCE OF TRUTH for all verified, normalized data.
  */
 
-export * from './types';
+export * from "./types";
 
 // Re-export health score utilities
 export {
@@ -13,7 +13,7 @@ export {
   getHealthStatus,
   type HealthScoreComponents,
   type HealthScoreInput,
-} from './types';
+} from "./types";
 
-export * from './contracts';
-export * from './src/webhooks';
+export * from "./contracts";
+export * from "./src/webhooks";

@@ -1,6 +1,6 @@
 /**
  * IntegrateWise Normalizer Service - Type Definitions
- * 
+ *
  * Best Practice: All types include correlation_id for end-to-end tracing
  */
 
@@ -10,51 +10,148 @@
 
 export type EntityType =
   // ── Shared / Cross-Domain ──
-  | 'client' | 'deal' | 'ticket' | 'subscription' | 'event'
-  | 'task' | 'insight' | 'engagement_log'
+  | "client"
+  | "deal"
+  | "ticket"
+  | "subscription"
+  | "event"
+  | "task"
+  | "insight"
+  | "engagement_log"
   // ── Account Success / CSM ──
-  | 'account_master' | 'people_team' | 'business_context' | 'strategic_objective'
-  | 'capability' | 'value_stream' | 'api_portfolio' | 'account_metric'
-  | 'initiative' | 'risk_register' | 'platform_health' | 'stakeholder_outcome'
-  | 'success_plan'
+  | "account_master"
+  | "people_team"
+  | "business_context"
+  | "strategic_objective"
+  | "capability"
+  | "value_stream"
+  | "api_portfolio"
+  | "account_metric"
+  | "initiative"
+  | "risk_register"
+  | "platform_health"
+  | "stakeholder_outcome"
+  | "success_plan"
   // ── Sales / RevOps / SalesOps ──
-  | 'revenue_master' | 'pipeline_intelligence' | 'forecast' | 'quota'
-  | 'revenue_attribution' | 'billing_sync' | 'territory' | 'commission'
-  | 'revenue_metric' | 'churn_analysis' | 'competitor_intel' | 'rep_performance'
+  | "revenue_master"
+  | "pipeline_intelligence"
+  | "forecast"
+  | "quota"
+  | "revenue_attribution"
+  | "billing_sync"
+  | "territory"
+  | "commission"
+  | "revenue_metric"
+  | "churn_analysis"
+  | "competitor_intel"
+  | "rep_performance"
   // ── Marketing ──
-  | 'campaign' | 'lead_attribution' | 'email_campaign' | 'social_campaign'
-  | 'content_asset' | 'landing_page' | 'form_submission' | 'website_analytics'
-  | 'seo_tracker' | 'ad_spend' | 'audience_segment' | 'funnel_stage'
-  | 'marketing_metric'
+  | "campaign"
+  | "lead_attribution"
+  | "email_campaign"
+  | "social_campaign"
+  | "content_asset"
+  | "landing_page"
+  | "form_submission"
+  | "website_analytics"
+  | "seo_tracker"
+  | "ad_spend"
+  | "audience_segment"
+  | "funnel_stage"
+  | "marketing_metric"
   // ── Support ──
-  | 'sla_tracker' | 'knowledge_article' | 'csat_survey' | 'agent_performance'
-  | 'escalation' | 'queue' | 'bug_report' | 'feature_request' | 'resolution'
-  | 'support_metric' | 'customer_feedback'
+  | "sla_tracker"
+  | "knowledge_article"
+  | "csat_survey"
+  | "agent_performance"
+  | "escalation"
+  | "queue"
+  | "bug_report"
+  | "feature_request"
+  | "resolution"
+  | "support_metric"
+  | "customer_feedback"
   // ── Finance ──
-  | 'invoice' | 'payment' | 'subscription_billing' | 'revenue_recognition'
-  | 'expense' | 'budget' | 'financial_forecast' | 'tax_record' | 'vendor_payment'
-  | 'accounts_receivable' | 'accounts_payable' | 'financial_metric' | 'audit_entry'
+  | "invoice"
+  | "payment"
+  | "subscription_billing"
+  | "revenue_recognition"
+  | "expense"
+  | "budget"
+  | "financial_forecast"
+  | "tax_record"
+  | "vendor_payment"
+  | "accounts_receivable"
+  | "accounts_payable"
+  | "financial_metric"
+  | "audit_entry"
   // ── Legal ──
-  | 'contract' | 'compliance_check' | 'legal_entity' | 'nda' | 'ip_asset'
-  | 'litigation' | 'regulatory_filing' | 'policy' | 'amendment'
-  | 'legal_approval' | 'legal_risk' | 'legal_metric'
+  | "contract"
+  | "compliance_check"
+  | "legal_entity"
+  | "nda"
+  | "ip_asset"
+  | "litigation"
+  | "regulatory_filing"
+  | "policy"
+  | "amendment"
+  | "legal_approval"
+  | "legal_risk"
+  | "legal_metric"
   // ── HR ──
-  | 'employee' | 'candidate' | 'job_posting' | 'interview' | 'onboarding'
-  | 'performance_review' | 'compensation' | 'leave' | 'training'
-  | 'team_structure' | 'engagement_survey' | 'headcount_plan' | 'hr_metric'
+  | "employee"
+  | "candidate"
+  | "job_posting"
+  | "interview"
+  | "onboarding"
+  | "performance_review"
+  | "compensation"
+  | "leave"
+  | "training"
+  | "team_structure"
+  | "engagement_survey"
+  | "headcount_plan"
+  | "hr_metric"
   // ── Engineering ──
-  | 'eng_project' | 'sprint' | 'issue' | 'pull_request' | 'deployment'
-  | 'incident' | 'service_health' | 'architecture_decision' | 'tech_debt'
-  | 'code_review' | 'release' | 'ci_cd_pipeline' | 'infrastructure'
-  | 'engineering_metric'
+  | "eng_project"
+  | "sprint"
+  | "issue"
+  | "pull_request"
+  | "deployment"
+  | "incident"
+  | "service_health"
+  | "architecture_decision"
+  | "tech_debt"
+  | "code_review"
+  | "release"
+  | "ci_cd_pipeline"
+  | "infrastructure"
+  | "engineering_metric"
   // ── Personal ──
-  | 'personal_dashboard' | 'personal_task' | 'calendar_event' | 'note'
-  | 'personal_goal' | 'habit' | 'bookmark' | 'journal_entry'
-  | 'personal_contact' | 'personal_project' | 'time_log' | 'personal_metric'
+  | "personal_dashboard"
+  | "personal_task"
+  | "calendar_event"
+  | "note"
+  | "personal_goal"
+  | "habit"
+  | "bookmark"
+  | "journal_entry"
+  | "personal_contact"
+  | "personal_project"
+  | "time_log"
+  | "personal_metric"
   // ── BizOps / Console ──
-  | 'organization' | 'department' | 'integration' | 'workflow' | 'rbac_policy'
-  | 'user_activity' | 'notification' | 'approval_item' | 'platform_usage'
-  | 'bizops_metric' | 'system_health_entry';
+  | "organization"
+  | "department"
+  | "integration"
+  | "workflow"
+  | "rbac_policy"
+  | "user_activity"
+  | "notification"
+  | "approval_item"
+  | "platform_usage"
+  | "bizops_metric"
+  | "system_health_entry";
 
 // =============================================================================
 // NORMALIZATION REQUEST/RESPONSE
@@ -62,7 +159,7 @@ export type EntityType =
 
 export interface NormalizeRequest {
   tenant_id: string;
-  category?: 'personal' | 'csm' | 'business' | 'team';
+  category?: "personal" | "csm" | "business" | "team";
   user_id?: string;
   account_id?: string;
   team_id?: string;
@@ -124,14 +221,14 @@ export interface ValidationError {
 }
 
 export type ErrorCode =
-  | 'validation_error'
-  | 'format_error'
-  | 'missing_field'
-  | 'invalid_type'
-  | 'invalid_enum'
-  | 'constraint_violation'
-  | 'schema_not_found'
-  | 'unknown_error';
+  | "validation_error"
+  | "format_error"
+  | "missing_field"
+  | "invalid_type"
+  | "invalid_enum"
+  | "constraint_violation"
+  | "schema_not_found"
+  | "unknown_error";
 
 export interface ValidateRequest {
   entity_type: EntityType;
@@ -162,11 +259,11 @@ export interface DLQEntry {
 }
 
 export type ErrorClassification =
-  | 'validation'      // Schema validation failed
-  | 'format'          // Data format issues (dates, UUIDs, etc.)
-  | 'missing_field'   // Required field missing
-  | 'transform'       // Transformation/mapping error
-  | 'system';         // System/database error
+  | "validation" // Schema validation failed
+  | "format" // Data format issues (dates, UUIDs, etc.)
+  | "missing_field" // Required field missing
+  | "transform" // Transformation/mapping error
+  | "system"; // System/database error
 
 export interface DLQWriteResult {
   success: boolean;

@@ -26,12 +26,12 @@
 
 **Source:** Navigation and context switching
 
-| Component | Two-view adherence | Verification |
-|-----------|-------------------|--------------|
-| **Sidebar navigation** | ✅ Personal + Work sections only | `personalExpanded`, `workExpanded` state; two `SectionHeader` calls |
-| **Context switching** | ✅ activeCtx drives Work view | Work modules = `CTX_MODULES[activeCtx]`; Personal modules = fixed set |
-| **Deep dive domains** | ✅ Optional overlay | Deep dives are overlays on top of the two views, not a third view |
-| **Profile/Settings** | ✅ System modules | Profile, Settings, etc. are system-level, not a separate workspace view |
+| Component              | Two-view adherence               | Verification                                                            |
+| ---------------------- | -------------------------------- | ----------------------------------------------------------------------- |
+| **Sidebar navigation** | ✅ Personal + Work sections only | `personalExpanded`, `workExpanded` state; two `SectionHeader` calls     |
+| **Context switching**  | ✅ activeCtx drives Work view    | Work modules = `CTX_MODULES[activeCtx]`; Personal modules = fixed set   |
+| **Deep dive domains**  | ✅ Optional overlay              | Deep dives are overlays on top of the two views, not a third view       |
+| **Profile/Settings**   | ✅ System modules                | Profile, Settings, etc. are system-level, not a separate workspace view |
 
 ---
 
@@ -91,6 +91,7 @@
 2. **Work View:** Domain-specific modules based on activeCtx/department (Sales → Pipeline/Deals, CS → Accounts/Risks, etc.)
 
 **No third view found.** All components respect this model:
+
 - Sidebar renders Personal + Work sections
 - Content routing uses module + activeCtx (domain context within Work view)
 - State management maintains activeCtx for Work view, Personal view is constant

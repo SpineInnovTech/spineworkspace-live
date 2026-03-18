@@ -1,5 +1,9 @@
 import axios, { AxiosInstance } from "axios";
-import { BaseConnector, ConnectorConfig, ConnectorMetadata } from "@integratewise/connector-contracts";
+import {
+  BaseConnector,
+  ConnectorConfig,
+  ConnectorMetadata,
+} from "@integratewise/connector-contracts";
 
 export interface GoogleAnalyticsConfig extends ConnectorConfig {
   /** OAuth2 access token (required for testConnection and API calls). */
@@ -43,13 +47,18 @@ export class GoogleAnalyticsConnector extends BaseConnector {
     }
     try {
       const response = await this.client.get("/accountSummaries");
-      return response.status === 200 && (Array.isArray(response.data?.items) || response.data?.items === undefined);
+      return (
+        response.status === 200 &&
+        (Array.isArray(response.data?.items) || response.data?.items === undefined)
+      );
     } catch {
       return false;
     }
   }
 
-  async getReport(params: Record<string, unknown>): Promise<{ rows: unknown[]; totals: Record<string, unknown> }> {
+  async getReport(
+    _params: Record<string, unknown>
+  ): Promise<{ rows: unknown[]; totals: Record<string, unknown> }> {
     return {
       rows: [],
       totals: {},

@@ -2,6 +2,13 @@ node_modules
 dist
 .next
 .wrangler
+.pnpm-home
+.turbo
+.claude
+.cursor/plans
+apps/web/src.bak
+docs/archive
+legacy-repos
 coverage
 *.min.js
 pnpm-lock.yaml

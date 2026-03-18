@@ -1,5 +1,11 @@
 import { describe, it, expect } from "vitest";
-import { validateRegistry, getConnectorById, DOMAIN_CONNECTOR_MAP, CONNECTOR_CATALOG, getSerializableCatalog } from "./registry";
+import {
+  validateRegistry,
+  getConnectorById,
+  DOMAIN_CONNECTOR_MAP,
+  CONNECTOR_CATALOG,
+  getSerializableCatalog,
+} from "./registry";
 
 const EXPECTED_CATALOG_SIZE = 50;
 

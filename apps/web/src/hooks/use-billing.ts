@@ -1,9 +1,9 @@
 /**
  * useBilling — React hook for billing data (subscription, usage, plans).
  */
-import { useState, useEffect, useCallback } from 'react';
-import { useTenant } from '@/contexts/tenant-context';
-import { getBillingClient } from '@/lib/billing-client';
+import { useState, useEffect, useCallback } from "react";
+import { useTenant } from "@/contexts/tenant-context";
+import { getBillingClient } from "@/lib/billing-client";
 
 export interface BillingState {
   plan: string | null;
@@ -35,9 +35,8 @@ export function useBilling() {
 
   const fetchAll = useCallback(async () => {
     const client = getBillingClient();
-    const token = typeof window !== 'undefined'
-      ? (window.localStorage.getItem('access_token') || '')
-      : '';
+    const token =
+      typeof window !== "undefined" ? window.localStorage.getItem("access_token") || "" : "";
     if (tenantId) client.setAuth(token, tenantId);
 
     setState((s) => ({ ...s, isLoading: true, error: null }));
@@ -59,13 +58,21 @@ export function useBilling() {
         usage: entitlements?.usage || {},
         limits: entitlements?.limits || {},
         remaining: entitlements?.remaining || {},
-        plans: Array.isArray((plans as any)?.plans) ? (plans as any).plans : Array.isArray(plans) ? plans : [],
+        plans: Array.isArray((plans as any)?.plans)
+          ? (plans as any).plans
+          : Array.isArray(plans)
+            ? plans
+            : [],
         invoices: [],
         isLoading: false,
         error: null,
       });
     } catch (err: any) {
-      setState((s) => ({ ...s, isLoading: false, error: err?.message || 'Failed to load billing data' }));
+      setState((s) => ({
+        ...s,
+        isLoading: false,
+        error: err?.message || "Failed to load billing data",
+      }));
     }
   }, [tenantId]);
 
@@ -75,16 +82,13 @@ export function useBilling() {
 
   const refetch = useCallback(() => fetchAll(), [fetchAll]);
 
-  const checkout = useCallback(
-    async (skuId: string, gateway: 'stripe' | 'razorpay' = 'stripe') => {
-      const client = getBillingClient();
-      const result = await client.createCheckout({ sku_id: skuId, gateway });
-      const url = (result as any)?.checkout_url || (result as any)?.url;
-      if (url && typeof window !== 'undefined') window.location.href = url;
-      return result;
-    },
-    [],
-  );
+  const checkout = useCallback(async (skuId: string, gateway: "stripe" | "razorpay" = "stripe") => {
+    const client = getBillingClient();
+    const result = await client.createCheckout({ sku_id: skuId, gateway });
+    const url = (result as any)?.checkout_url || (result as any)?.url;
+    if (url && typeof window !== "undefined") window.location.href = url;
+    return result;
+  }, []);
 
   return { ...state, refetch, checkout };
 }

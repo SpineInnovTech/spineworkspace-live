@@ -1,5 +1,10 @@
 import axios, { AxiosInstance } from "axios";
-import { BaseConnector, ConnectorConfig, ConnectorError, ConnectorMetadata } from "@integratewise/connector-contracts";
+import {
+  BaseConnector,
+  ConnectorConfig,
+  ConnectorError,
+  ConnectorMetadata,
+} from "@integratewise/connector-contracts";
 
 export interface ZohoBooksConfig extends ConnectorConfig {
   clientId?: string;
@@ -58,9 +63,11 @@ export class ZohoBooksConnector extends BaseConnector {
     this.config = config;
     const region = config.region ?? "IN";
     const baseURL =
-      region === "US" ? "https://www.zohoapis.com/books/v3"
-      : region === "EU" ? "https://www.zohoapis.eu/books/v3"
-      : "https://www.zohoapis.in/books/v3";
+      region === "US"
+        ? "https://www.zohoapis.com/books/v3"
+        : region === "EU"
+          ? "https://www.zohoapis.eu/books/v3"
+          : "https://www.zohoapis.in/books/v3";
     const headers: Record<string, string> = { Accept: "application/json" };
     if (config.accessToken) {
       headers["Authorization"] = `Zoho-oauthtoken ${config.accessToken}`;
@@ -77,8 +84,8 @@ export class ZohoBooksConnector extends BaseConnector {
       capabilities: {
         sync: true,
         webhooks: true,
-        dataVelocity: "high"
-      }
+        dataVelocity: "high",
+      },
     };
   }
 
@@ -105,8 +112,8 @@ export class ZohoBooksConnector extends BaseConnector {
       const response = await this.client.get("/invoices", {
         params: {
           organization_id: this.config.organizationId,
-          ...params
-        }
+          ...params,
+        },
       });
       return response.data.invoices || [];
     } catch (error) {
@@ -115,15 +122,13 @@ export class ZohoBooksConnector extends BaseConnector {
   }
 
   // Get customers
-  async getCustomers(params?: {
-    search_text?: string;
-  }): Promise<ZohoCustomer[]> {
+  async getCustomers(params?: { search_text?: string }): Promise<ZohoCustomer[]> {
     try {
       const response = await this.client.get("/contacts", {
         params: {
           organization_id: this.config.organizationId,
-          ...params
-        }
+          ...params,
+        },
       });
       return response.data.contacts || [];
     } catch (error) {

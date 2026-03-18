@@ -1,6 +1,6 @@
 /**
  * Spine Canonical Entity: Conversation
- * 
+ *
  * Represents a conversation thread (Slack, email, AI chat, etc.)
  * that can be ingested and linked to other work artifacts.
  */

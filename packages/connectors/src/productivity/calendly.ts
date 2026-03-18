@@ -1,5 +1,10 @@
 import axios, { AxiosInstance } from "axios";
-import { BaseConnector, ConnectorConfig, ConnectorError, ConnectorMetadata } from "@integratewise/connector-contracts";
+import {
+  BaseConnector,
+  ConnectorConfig,
+  ConnectorError,
+  ConnectorMetadata,
+} from "@integratewise/connector-contracts";
 
 // ============================================================================
 // Calendly Connector — Calendly API v2
@@ -68,11 +73,24 @@ export interface CalendlyInvitee {
   created_at: string;
   updated_at: string;
   questions_and_answers: Array<{ question: string; answer: string; position: number }>;
-  tracking: { utm_campaign: string | null; utm_source: string | null; utm_medium: string | null; utm_term: string | null; utm_content: string | null; salesforce_uuid: string | null };
+  tracking: {
+    utm_campaign: string | null;
+    utm_source: string | null;
+    utm_medium: string | null;
+    utm_term: string | null;
+    utm_content: string | null;
+    salesforce_uuid: string | null;
+  };
   cancel_url: string;
   reschedule_url: string;
   no_show: { uri: string; created_at: string } | null;
-  payment?: { external_id: string; provider: string; amount: number; currency: string; terms: string };
+  payment?: {
+    external_id: string;
+    provider: string;
+    amount: number;
+    currency: string;
+    terms: string;
+  };
 }
 
 export interface CalendlyWebhookSubscription {
@@ -207,11 +225,26 @@ export class CalendlyConnector extends BaseConnector {
   // ---------------------------------------------------------------------------
   // Event Types
   // ---------------------------------------------------------------------------
-  async listEventTypes(params?: { active?: boolean; count?: number; page_token?: string; sort?: string; user_uri?: string }): Promise<{ collection: CalendlyEventType[]; pagination: { count: number; next_page_token: string | null } }> {
+  async listEventTypes(params?: {
+    active?: boolean;
+    count?: number;
+    page_token?: string;
+    sort?: string;
+    user_uri?: string;
+  }): Promise<{
+    collection: CalendlyEventType[];
+    pagination: { count: number; next_page_token: string | null };
+  }> {
     try {
-      const userUri = params?.user_uri || await this.ensureUserUri();
+      const userUri = params?.user_uri || (await this.ensureUserUri());
       const response = await this.client.get("/event_types", {
-        params: { user: userUri, active: params?.active, count: params?.count || 20, page_token: params?.page_token, sort: params?.sort },
+        params: {
+          user: userUri,
+          active: params?.active,
+          count: params?.count || 20,
+          page_token: params?.page_token,
+          sort: params?.sort,
+        },
       });
       return response.data;
     } catch (error) {
@@ -231,9 +264,14 @@ export class CalendlyConnector extends BaseConnector {
   // ---------------------------------------------------------------------------
   // Scheduled Events
   // ---------------------------------------------------------------------------
-  async listScheduledEvents(params?: CalendlyListParams & { user_uri?: string; organization_uri?: string }): Promise<{ collection: CalendlyScheduledEvent[]; pagination: { count: number; next_page_token: string | null } }> {
+  async listScheduledEvents(
+    params?: CalendlyListParams & { user_uri?: string; organization_uri?: string }
+  ): Promise<{
+    collection: CalendlyScheduledEvent[];
+    pagination: { count: number; next_page_token: string | null };
+  }> {
     try {
-      const userUri = params?.user_uri || await this.ensureUserUri();
+      const userUri = params?.user_uri || (await this.ensureUserUri());
       const response = await this.client.get("/scheduled_events", {
         params: {
           user: userUri,
@@ -263,7 +301,9 @@ export class CalendlyConnector extends BaseConnector {
 
   async cancelEvent(eventUri: string, reason?: string): Promise<void> {
     try {
-      await this.client.post(`${eventUri}/cancellation`, { reason: reason || "Canceled via IntegrateWise" });
+      await this.client.post(`${eventUri}/cancellation`, {
+        reason: reason || "Canceled via IntegrateWise",
+      });
     } catch (error) {
       throw new ConnectorError("Failed to cancel Calendly event", error);
     }
@@ -272,10 +312,28 @@ export class CalendlyConnector extends BaseConnector {
   // ---------------------------------------------------------------------------
   // Invitees
   // ---------------------------------------------------------------------------
-  async listInvitees(eventUri: string, params?: { count?: number; page_token?: string; sort?: string; status?: "active" | "canceled"; email?: string }): Promise<{ collection: CalendlyInvitee[]; pagination: { count: number; next_page_token: string | null } }> {
+  async listInvitees(
+    eventUri: string,
+    params?: {
+      count?: number;
+      page_token?: string;
+      sort?: string;
+      status?: "active" | "canceled";
+      email?: string;
+    }
+  ): Promise<{
+    collection: CalendlyInvitee[];
+    pagination: { count: number; next_page_token: string | null };
+  }> {
     try {
       const response = await this.client.get(`${eventUri}/invitees`, {
-        params: { count: params?.count || 20, page_token: params?.page_token, sort: params?.sort, status: params?.status, email: params?.email },
+        params: {
+          count: params?.count || 20,
+          page_token: params?.page_token,
+          sort: params?.sort,
+          status: params?.status,
+          email: params?.email,
+        },
       });
       return response.data;
     } catch (error) {
@@ -312,11 +370,20 @@ export class CalendlyConnector extends BaseConnector {
   // ---------------------------------------------------------------------------
   // Webhook Subscriptions
   // ---------------------------------------------------------------------------
-  async listWebhookSubscriptions(scope: "user" | "organization" = "user", params?: { count?: number; page_token?: string; sort?: string }): Promise<{ collection: CalendlyWebhookSubscription[]; pagination: any }> {
+  async listWebhookSubscriptions(
+    scope: "user" | "organization" = "user",
+    params?: { count?: number; page_token?: string; sort?: string }
+  ): Promise<{ collection: CalendlyWebhookSubscription[]; pagination: any }> {
     try {
-      const scopeUri = scope === "organization" ? await this.ensureOrgUri() : await this.ensureUserUri();
+      const scopeUri =
+        scope === "organization" ? await this.ensureOrgUri() : await this.ensureUserUri();
       const response = await this.client.get("/webhook_subscriptions", {
-        params: { organization: await this.ensureOrgUri(), scope, user: scope === "user" ? scopeUri : undefined, ...params },
+        params: {
+          organization: await this.ensureOrgUri(),
+          scope,
+          user: scope === "user" ? scopeUri : undefined,
+          ...params,
+        },
       });
       return response.data;
     } catch (error) {
@@ -324,7 +391,12 @@ export class CalendlyConnector extends BaseConnector {
     }
   }
 
-  async createWebhookSubscription(callbackUrl: string, events: string[], scope: "user" | "organization" = "user", signingKey?: string): Promise<CalendlyWebhookSubscription> {
+  async createWebhookSubscription(
+    callbackUrl: string,
+    events: string[],
+    scope: "user" | "organization" = "user",
+    signingKey?: string
+  ): Promise<CalendlyWebhookSubscription> {
     try {
       const orgUri = await this.ensureOrgUri();
       const userUri = scope === "user" ? await this.ensureUserUri() : undefined;
@@ -353,10 +425,14 @@ export class CalendlyConnector extends BaseConnector {
   // ---------------------------------------------------------------------------
   // Availability
   // ---------------------------------------------------------------------------
-  async listAvailabilitySchedules(userUri?: string): Promise<{ collection: CalendlyAvailabilitySchedule[] }> {
+  async listAvailabilitySchedules(
+    userUri?: string
+  ): Promise<{ collection: CalendlyAvailabilitySchedule[] }> {
     try {
-      const uri = userUri || await this.ensureUserUri();
-      const response = await this.client.get("/user_availability_schedules", { params: { user: uri } });
+      const uri = userUri || (await this.ensureUserUri());
+      const response = await this.client.get("/user_availability_schedules", {
+        params: { user: uri },
+      });
       return response.data;
     } catch (error) {
       throw new ConnectorError("Failed to list availability schedules", error);
@@ -375,7 +451,20 @@ export class CalendlyConnector extends BaseConnector {
   // ---------------------------------------------------------------------------
   // Organization
   // ---------------------------------------------------------------------------
-  async listOrganizationMembers(params?: { count?: number; page_token?: string; email?: string }): Promise<{ collection: Array<{ uri: string; role: string; user: CalendlyUser; created_at: string; updated_at: string }>; pagination: any }> {
+  async listOrganizationMembers(params?: {
+    count?: number;
+    page_token?: string;
+    email?: string;
+  }): Promise<{
+    collection: Array<{
+      uri: string;
+      role: string;
+      user: CalendlyUser;
+      created_at: string;
+      updated_at: string;
+    }>;
+    pagination: any;
+  }> {
     try {
       const orgUri = await this.ensureOrgUri();
       const response = await this.client.get("/organization_memberships", {

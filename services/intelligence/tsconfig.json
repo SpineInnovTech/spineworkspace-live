@@ -1,8 +1,25 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "lib": ["ES2022"],
+    "moduleResolution": "bundler",
     "outDir": "./dist",
+    "rootDir": "..",
     "types": ["@cloudflare/workers-types"]
   },
-  "include": ["src/**/*.ts", "../think/src/**/*.ts", "../act/src/**/*.ts", "../govern/src/**/*.ts", "../agents/src/**/*.ts"]
+  "include": [
+    "src/**/*.ts",
+    "../think/src/**/*.ts",
+    "../act/src/**/*.ts",
+    "../govern/src/**/*.ts",
+    "../agents/src/**/*.ts"
+  ],
+  "exclude": [
+    "../think/src/**/*.test.ts",
+    "../act/src/**/*.test.ts",
+    "../govern/src/**/*.test.ts",
+    "../agents/src/**/*.test.ts"
+  ]
 }

@@ -20,11 +20,11 @@ Not another integration platform. Not another AI wrapper. The **context layer** 
 
 ## Live
 
-| Service        | URL |
-|----------------|-----|
-| **App**        | [app.integratewise.ai](https://app.integratewise.ai) |
-| **Marketing**  | [integratewise.ai](https://integratewise.ai) |
-| **API Gateway**| [gateway.integratewise.ai](https://gateway.integratewise.ai) |
+| Service         | URL                                                          |
+| --------------- | ------------------------------------------------------------ |
+| **App**         | [app.integratewise.ai](https://app.integratewise.ai)         |
+| **Marketing**   | [integratewise.ai](https://integratewise.ai)                 |
+| **API Gateway** | [gateway.integratewise.ai](https://gateway.integratewise.ai) |
 
 ---
 
@@ -71,16 +71,16 @@ Open [http://localhost:3000](http://localhost:3000). For auth and live backend, 
 
 ## Docs
 
-| Doc | Purpose |
-|-----|--------|
-| [CLAUDE.md](CLAUDE.md) | Agent navigation, codebase layout, quick start |
-| [AGENTS.md](AGENTS.md) | Cursor/agent rules, next-phase priorities |
-| [docs/README.md](docs/README.md) | Doc index, architecture, reference |
-| [docs/INSTRUCTION_MANUAL.md](docs/INSTRUCTION_MANUAL.md) | **Follow this** — one-time setup, env wiring, run local, git, Cursor |
-| [docs/INTEGRATEWISE_PORTFOLIO.md](docs/INTEGRATEWISE_PORTFOLIO.md) | Product & company overview, problem, solution, Spine |
-| [docs/API_ROUTES.md](docs/API_ROUTES.md) | Route table (Gateway → Workers) |
-| [docs/REPO_STRUCTURE.md](docs/REPO_STRUCTURE.md) | Monorepo layout, where to add code |
-| [docs/SECRETS_CHECKLIST.md](docs/SECRETS_CHECKLIST.md) | Cloudflare-only deploy — Pages + Workers secrets |
+| Doc                                                                | Purpose                                                              |
+| ------------------------------------------------------------------ | -------------------------------------------------------------------- |
+| [CLAUDE.md](CLAUDE.md)                                             | Agent navigation, codebase layout, quick start                       |
+| [AGENTS.md](AGENTS.md)                                             | Cursor/agent rules, next-phase priorities                            |
+| [docs/README.md](docs/README.md)                                   | Doc index, architecture, reference                                   |
+| [docs/INSTRUCTION_MANUAL.md](docs/INSTRUCTION_MANUAL.md)           | **Follow this** — one-time setup, env wiring, run local, git, Cursor |
+| [docs/INTEGRATEWISE_PORTFOLIO.md](docs/INTEGRATEWISE_PORTFOLIO.md) | Product & company overview, problem, solution, Spine                 |
+| [docs/API_ROUTES.md](docs/API_ROUTES.md)                           | Route table (Gateway → Workers)                                      |
+| [docs/REPO_STRUCTURE.md](docs/REPO_STRUCTURE.md)                   | Monorepo layout, where to add code                                   |
+| [docs/SECRETS_CHECKLIST.md](docs/SECRETS_CHECKLIST.md)             | Cloudflare-only deploy — Pages + Workers secrets                     |
 
 ---
 

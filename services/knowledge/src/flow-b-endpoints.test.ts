@@ -1,65 +1,73 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi } from "vitest";
 
 // Mock neon serverless
-vi.mock('@neondatabase/serverless', () => ({
+vi.mock("@neondatabase/serverless", () => ({
   neon: () => {
-    const sqlFn = async (...args: any[]) => [];
-    sqlFn.unsafe = async (...args: any[]) => [];
+    const sqlFn = async (...args: any[]) => {
+      void args;
+      return [];
+    };
+    sqlFn.unsafe = async (...args: any[]) => {
+      void args;
+      return [];
+    };
     return sqlFn;
   },
 }));
 
 // Mock knowledge modules
-vi.mock('./chunking', () => ({
+vi.mock("./chunking", () => ({
   chunkDocument: vi.fn().mockResolvedValue({ chunks: [], totalTokens: 0, processingTimeMs: 0 }),
   chunkSession: vi.fn().mockResolvedValue({ chunks: [], totalTokens: 0 }),
 }));
 
-vi.mock('./embedding', () => ({
+vi.mock("./embedding", () => ({
   createOpenAIEmbedder: vi.fn(),
   createOpenRouterEmbedder: vi.fn(),
   storeChunks: vi.fn().mockResolvedValue([]),
   storeEmbeddings: vi.fn().mockResolvedValue(undefined),
   storeSessionEmbedding: vi.fn().mockResolvedValue(undefined),
-  processAndStoreDocument: vi.fn().mockResolvedValue({ chunkIds: [], embeddingIds: [], totalChunks: 0, totalTokens: 0 }),
+  processAndStoreDocument: vi
+    .fn()
+    .mockResolvedValue({ chunkIds: [], embeddingIds: [], totalChunks: 0, totalTokens: 0 }),
 }));
 
-vi.mock('./search', () => ({
+vi.mock("./search", () => ({
   createSearchService: vi.fn(),
 }));
 
-vi.mock('@integratewise/connector-utils', () => ({
+vi.mock("@integratewise/connector-utils", () => ({
   enforceTenantLimits: vi.fn().mockResolvedValue({ allowed: true }),
 }));
 
-describe('Flow B Endpoints', () => {
+describe("Flow B Endpoints", () => {
   const baseEnv = {
-    DATABASE_URL: 'postgres://test:test@localhost/test',
-    OPENROUTER_API_KEY: 'test-key',
-    ENVIRONMENT: 'test',
+    DATABASE_URL: "postgres://test:test@localhost/test",
+    OPENROUTER_API_KEY: "test-key",
+    ENVIRONMENT: "test",
   };
 
-  describe('GET /v1/knowledge/processing-status/:id', () => {
-    it('should require x-tenant-id', async () => {
-      const mod = await import('./index');
+  describe("GET /v1/knowledge/processing-status/:id", () => {
+    it("should require x-tenant-id", async () => {
+      const mod = await import("./index");
       const app = mod.default;
 
-      const req = new Request('http://localhost/v1/knowledge/processing-status/file-123', {
-        method: 'GET',
+      const req = new Request("http://localhost/v1/knowledge/processing-status/file-123", {
+        method: "GET",
       });
 
       const res = await app.fetch(req, baseEnv);
       expect(res.status).toBe(400);
-      const body = await res.json() as any;
-      expect(body.error.code).toBe('MISSING_TENANT');
+      const body = (await res.json()) as any;
+      expect(body.error.code).toBe("MISSING_TENANT");
     });
 
-    it('should return 404 for non-existent file', async () => {
-      const mod = await import('./index');
+    it("should return 404 for non-existent file", async () => {
+      const mod = await import("./index");
       const app = mod.default;
 
-      const req = new Request('http://localhost/v1/knowledge/processing-status/file-999', {
-        headers: { 'x-tenant-id': 'tenant-123' },
+      const req = new Request("http://localhost/v1/knowledge/processing-status/file-999", {
+        headers: { "x-tenant-id": "tenant-123" },
       });
 
       const res = await app.fetch(req, baseEnv);
@@ -68,54 +76,54 @@ describe('Flow B Endpoints', () => {
     });
   });
 
-  describe('POST /v1/knowledge/extraction-feedback', () => {
-    it('should require x-tenant-id', async () => {
-      const mod = await import('./index');
+  describe("POST /v1/knowledge/extraction-feedback", () => {
+    it("should require x-tenant-id", async () => {
+      const mod = await import("./index");
       const app = mod.default;
 
-      const req = new Request('http://localhost/v1/knowledge/extraction-feedback', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ documentId: 'doc-1' }),
+      const req = new Request("http://localhost/v1/knowledge/extraction-feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ documentId: "doc-1" }),
       });
 
       const res = await app.fetch(req, baseEnv);
       expect(res.status).toBe(400);
     });
 
-    it('should require documentId or file_id', async () => {
-      const mod = await import('./index');
+    it("should require documentId or file_id", async () => {
+      const mod = await import("./index");
       const app = mod.default;
 
-      const req = new Request('http://localhost/v1/knowledge/extraction-feedback', {
-        method: 'POST',
+      const req = new Request("http://localhost/v1/knowledge/extraction-feedback", {
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
-          'x-tenant-id': 'tenant-123',
+          "Content-Type": "application/json",
+          "x-tenant-id": "tenant-123",
         },
         body: JSON.stringify({ rating: 5 }),
       });
 
       const res = await app.fetch(req, baseEnv);
       expect(res.status).toBe(400);
-      const body = await res.json() as any;
-      expect(body.error.code).toBe('VALIDATION_ERROR');
+      const body = (await res.json()) as any;
+      expect(body.error.code).toBe("VALIDATION_ERROR");
     });
 
-    it('should accept frontend-style body with documentId', async () => {
-      const mod = await import('./index');
+    it("should accept frontend-style body with documentId", async () => {
+      const mod = await import("./index");
       const app = mod.default;
 
-      const req = new Request('http://localhost/v1/knowledge/extraction-feedback', {
-        method: 'POST',
+      const req = new Request("http://localhost/v1/knowledge/extraction-feedback", {
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
-          'x-tenant-id': 'tenant-123',
+          "Content-Type": "application/json",
+          "x-tenant-id": "tenant-123",
         },
         body: JSON.stringify({
-          documentId: 'doc-001',
-          extractionId: 'ext-001',
-          corrections: [{ field: 'name', original: 'Jon', corrected: 'John' }],
+          documentId: "doc-001",
+          extractionId: "ext-001",
+          corrections: [{ field: "name", original: "Jon", corrected: "John" }],
           approved: true,
         }),
       });
@@ -125,21 +133,21 @@ describe('Flow B Endpoints', () => {
       expect([200, 500]).toContain(res.status);
     });
 
-    it('should accept backend-style body with file_id', async () => {
-      const mod = await import('./index');
+    it("should accept backend-style body with file_id", async () => {
+      const mod = await import("./index");
       const app = mod.default;
 
-      const req = new Request('http://localhost/v1/knowledge/extraction-feedback', {
-        method: 'POST',
+      const req = new Request("http://localhost/v1/knowledge/extraction-feedback", {
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
-          'x-tenant-id': 'tenant-123',
+          "Content-Type": "application/json",
+          "x-tenant-id": "tenant-123",
         },
         body: JSON.stringify({
-          file_id: 'file-001',
-          version_id: 'v-001',
+          file_id: "file-001",
+          version_id: "v-001",
           rating: 4,
-          feedback_text: 'Good extraction',
+          feedback_text: "Good extraction",
         }),
       });
 
@@ -148,13 +156,13 @@ describe('Flow B Endpoints', () => {
     });
   });
 
-  describe('POST /v1/knowledge/reprocess/:id', () => {
-    it('should require x-tenant-id', async () => {
-      const mod = await import('./index');
+  describe("POST /v1/knowledge/reprocess/:id", () => {
+    it("should require x-tenant-id", async () => {
+      const mod = await import("./index");
       const app = mod.default;
 
-      const req = new Request('http://localhost/v1/knowledge/reprocess/file-123', {
-        method: 'POST',
+      const req = new Request("http://localhost/v1/knowledge/reprocess/file-123", {
+        method: "POST",
       });
 
       const res = await app.fetch(req, baseEnv);
