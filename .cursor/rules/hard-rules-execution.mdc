@@ -10,7 +10,7 @@ alwaysApply: true
 
 # Execution Hard Rules (Non-Negotiable)
 
-These 14 rules govern **every action**. Violation = stop, fix, then proceed.
+These 15 rules govern **every action**. Violation = stop, fix, then proceed.
 
 ## Rule 1: Marketing Sophistication (95% product match)
 - Every feature ships with marketing content
@@ -113,10 +113,16 @@ These 14 rules govern **every action**. Violation = stop, fix, then proceed.
 - Apply to: features, modules, connectors, dashboards, Strategic Hub (goals, values, tools, ROI mapping), analytics, and any capability we ship. No “black box” delivery without a way to track goals/metrics.
 - Violation: Shipping a feature, tool, or service with no way for the product owner (internal or client) to measure goals or metrics or to see that something has been done.
 
+## Rule 15: Schema-Bound Fetch — Extract Only What the Schema Defines
+- **Whatever is set in the schema is the only data we fetch.** From every tool — CRM, ERP, chat-based, context-based, or any other source — we **extract only** the data that the Spine schema defines as available and needed.
+- **Schema drives intake.** Connectors and the pipeline must request and extract only entity types and fields that exist in the resolved Spine schema (baseline + tenant-grown). No “pull everything then filter”; the schema defines what we ask for and what we take.
+- **Applies universally.** Structured tools (CRM, ERP), unstructured/context tools (docs, mail, chat), and any future connector type follow the same rule: only schema-defined, Spine-needed data is fetched and processed.
+- Violation: Fetching or extracting fields or entity types not in the schema; building connectors that pull full provider datasets with the intent to filter later; offering “sync all” or “replicate all” from a tool regardless of schema.
+
 ## Execution Methodology
 **Pre:** Read docs → verify gaps → plan mobile-first accessible solution → consider conversion + analytics
 **During:** Test mobile first → verify accessibility → monitor perf → maintain quality → document
-**Post:** Verify all 14 rules → test conversion e2e → confirm analytics → update docs → measure impact
+**Post:** Verify all 15 rules → test conversion e2e → confirm analytics → update docs → measure impact
 
 ## Violation Protocol
 1. STOP immediately

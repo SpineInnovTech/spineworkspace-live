@@ -24,7 +24,7 @@ binding = "PIPELINE_QUEUE"
 # KV for connector status (shared across all providers)
 [[kv_namespaces]]
 binding = "CONNECTOR_STATUS"
-id = "00000000-0000-0000-0000-000000000020"
+id = "f7a3d773ff2841f7954d3cfeae82594f"
 
 # Service bindings
 [[services]]

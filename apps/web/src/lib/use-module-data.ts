@@ -57,7 +57,11 @@ function mapEntityToAccountHealth(e: any): AccountHealthItem {
     name: e?.name ?? d?.name ?? d?.account_name ?? "Unnamed",
     healthScore: score,
     trend: (d?.trend ?? "stable") as "up" | "down" | "stable",
-    riskLevel: (d?.risk_level ?? (score < 40 ? "high" : score < 70 ? "medium" : "low")) as "low" | "medium" | "high" | "critical",
+    riskLevel: (d?.risk_level ?? (score < 40 ? "high" : score < 70 ? "medium" : "low")) as
+      | "low"
+      | "medium"
+      | "high"
+      | "critical",
     arr: Number(d?.arr ?? 0) || 0,
     renewalDate: d?.renewal_date ?? "",
     csm: d?.csm ?? d?.owner ?? "",
@@ -70,7 +74,11 @@ function mapEntityToTicket(e: any): TicketItem {
     id: e?.id ?? d?.id ?? "",
     title: d?.title ?? d?.subject ?? "Untitled Ticket",
     status: (d?.status ?? "open") as any,
-    priority: (d?.priority?.toString().startsWith("P") ? d.priority : "P3") as "P1" | "P2" | "P3" | "P4",
+    priority: (d?.priority?.toString().startsWith("P") ? d.priority : "P3") as
+      | "P1"
+      | "P2"
+      | "P3"
+      | "P4",
     account: d?.account ?? d?.account_name ?? "",
     slaRemaining: d?.sla_remaining ?? "24h",
     assignee: d?.assignee ?? d?.owner ?? "Unassigned",
@@ -88,10 +96,7 @@ const DASHBOARD_KEY_MAP: Record<string, (list: any[]) => any> = {
  * Fetches module data: real from workspace.dashboard(domain) when API is configured,
  * otherwise mock from getModuleData(dataKey). Maps dashboard slices to UI shapes where defined.
  */
-export function useModuleData(
-  dataKey: string,
-  domain?: string
-): UseModuleDataResult {
+export function useModuleData(dataKey: string, domain?: string): UseModuleDataResult {
   const apiConfigured = !!getApiBaseUrl();
   const [data, setData] = useState<unknown>(() => (apiConfigured ? null : getModuleData(dataKey)));
   const [loading, setLoading] = useState(apiConfigured);
@@ -118,10 +123,7 @@ export function useModuleData(
       };
       const mapper = DASHBOARD_KEY_MAP[dataKey];
       if (mapper) {
-        const list =
-          dataKey === "accountHealth"
-            ? dashboard.accounts
-            : (dashboard as any)[dataKey];
+        const list = dataKey === "accountHealth" ? dashboard.accounts : (dashboard as any)[dataKey];
         setData(mapper(list));
         setIsReal(true);
       } else {

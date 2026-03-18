@@ -1,4 +1,3 @@
-import { z } from "zod";
 import axios, { AxiosInstance } from "axios";
 import { BaseConnector, ConnectorConfig, ConnectorError } from "@integratewise/connector-contracts";
 
@@ -186,12 +185,14 @@ export class IndiaFilingsConnector extends BaseConnector {
     }
   }
 
-  async getUpcomingDeadlines(companyId: string): Promise<Array<{
-    type: string;
-    due_date: string;
-    description: string;
-    priority: "high" | "medium" | "low";
-  }>> {
+  async getUpcomingDeadlines(companyId: string): Promise<
+    Array<{
+      type: string;
+      due_date: string;
+      description: string;
+      priority: "high" | "medium" | "low";
+    }>
+  > {
     try {
       const response = await this.client.get(`/companies/${companyId}/deadlines`);
       return response.data.deadlines || [];
@@ -200,12 +201,15 @@ export class IndiaFilingsConnector extends BaseConnector {
     }
   }
 
-  async uploadDocument(filingId: string, document: {
-    document_type: "invoice" | "receipt" | "form" | "certificate";
-    file_name: string;
-    file_content: string; // base64 encoded
-    mime_type: string;
-  }): Promise<{ document_id: string; status: string }> {
+  async uploadDocument(
+    filingId: string,
+    document: {
+      document_type: "invoice" | "receipt" | "form" | "certificate";
+      file_name: string;
+      file_content: string; // base64 encoded
+      mime_type: string;
+    }
+  ): Promise<{ document_id: string; status: string }> {
     try {
       const response = await this.client.post(`/filings/${filingId}/documents`, document);
       return response.data;
@@ -214,11 +218,14 @@ export class IndiaFilingsConnector extends BaseConnector {
     }
   }
 
-  async getGSTReturns(gstin: string, params?: {
-    from_period?: string;
-    to_period?: string;
-    return_type?: string;
-  }): Promise<GSTReturn[]> {
+  async getGSTReturns(
+    gstin: string,
+    params?: {
+      from_period?: string;
+      to_period?: string;
+      return_type?: string;
+    }
+  ): Promise<GSTReturn[]> {
     try {
       const response = await this.client.get(`/gst/${gstin}/returns`, { params });
       return response.data.returns || [];

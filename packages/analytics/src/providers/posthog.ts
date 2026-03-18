@@ -1,6 +1,6 @@
 /**
  * PostHog Analytics Provider
- * 
+ *
  * PostHog is an open-source product analytics platform.
  * https://posthog.com
  */
@@ -10,82 +10,82 @@ import type {
   UserProperties,
   EventProperties,
   PageProperties,
-} from '../types'
+} from "../types";
 
-let posthog: any = null
+let posthog: any = null;
 
 export const PostHogProvider: AnalyticsProvider = {
-  name: 'posthog',
+  name: "posthog",
 
   async init(config: ProviderConfig): Promise<void> {
-    if (typeof window === 'undefined') return
-    
-    const PostHog = (await import('posthog-js')).default
-    
+    if (typeof window === "undefined") return;
+
+    const PostHog = (await import("posthog-js")).default;
+
     PostHog.init(config.apiKey!, {
-      api_host: config.host || 'https://app.posthog.com',
+      api_host: config.host || "https://app.posthog.com",
       autocapture: config.autocapture ?? true,
       capture_pageview: false, // We handle page views manually
-      persistence: config.persistence === 'cookie' ? 'cookie' : 'localStorage',
+      persistence: config.persistence === "cookie" ? "cookie" : "localStorage",
       loaded: (ph: any) => {
-        posthog = ph
+        posthog = ph;
         if (config.debug) {
-          ph.debug()
+          ph.debug();
         }
       },
-    })
-    
-    posthog = PostHog
+    });
+
+    posthog = PostHog;
   },
 
   identify(userId: string, properties?: UserProperties): void {
-    if (!posthog) return
-    posthog.identify(userId, properties)
+    if (!posthog) return;
+    posthog.identify(userId, properties);
   },
 
   track(event: string, properties?: EventProperties): void {
-    if (!posthog) return
-    posthog.capture(event, properties)
+    if (!posthog) return;
+    posthog.capture(event, properties);
   },
 
   page(properties?: PageProperties): void {
-    if (!posthog) return
-    posthog.capture('$pageview', {
+    if (!posthog) return;
+    posthog.capture("$pageview", {
       $current_url: window.location.href,
       ...properties,
-    })
+    });
   },
 
   reset(): void {
-    if (!posthog) return
-    posthog.reset()
+    if (!posthog) return;
+    posthog.reset();
   },
 
   setSuperProperties(properties: EventProperties): void {
-    if (!posthog) return
-    posthog.register(properties)
+    if (!posthog) return;
+    posthog.register(properties);
   },
 
   optOut(): void {
-    if (!posthog) return
-    posthog.opt_out_capturing()
+    if (!posthog) return;
+    posthog.opt_out_capturing();
   },
 
   optIn(): void {
-    if (!posthog) return
-    posthog.opt_in_capturing()
+    if (!posthog) return;
+    posthog.opt_in_capturing();
   },
 
   isOptedOut(): boolean {
-    if (!posthog) return false
-    return posthog.has_opted_out_capturing()
+    if (!posthog) return false;
+    return posthog.has_opted_out_capturing();
   },
 
   shutdown(): void {
-    if (!posthog) return
-    posthog.reset()
-    posthog = null
+    if (!posthog) return;
+    posthog.reset();
+    posthog = null;
   },
-}
+};
 
-export default PostHogProvider
+export default PostHogProvider;

@@ -1,6 +1,6 @@
 /**
  * Spine Canonical Entity: Plan
- * 
+ *
  * Represents a plan, project, or initiative with milestones and objectives.
  */
 
@@ -24,7 +24,7 @@ export interface Plan {
   end_date?: string;
 
   /** Status: draft | active | completed | cancelled */
-  status: 'draft' | 'active' | 'completed' | 'cancelled';
+  status: "draft" | "active" | "completed" | "cancelled";
 
   /** ISO 8601 timestamp */
   created_at: string;
@@ -50,7 +50,7 @@ export interface Milestone {
   target_date?: string;
 
   /** Status: pending | in_progress | completed */
-  status: 'pending' | 'in_progress' | 'completed';
+  status: "pending" | "in_progress" | "completed";
 
   /** Linked task IDs */
   task_ids?: string[];

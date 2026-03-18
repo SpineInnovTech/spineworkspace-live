@@ -1,9 +1,9 @@
 /**
  * OpenRouter AI Provider Integration
- * 
+ *
  * OpenRouter provides a unified API to access multiple AI models
  * (OpenAI, Anthropic, Meta, Google, etc.) with automatic fallbacks.
- * 
+ *
  * @see https://openrouter.ai/docs
  */
 
@@ -14,13 +14,13 @@
 export interface OpenRouterConfig {
   apiKey: string;
   baseUrl?: string;
-  siteUrl?: string;    // Your site URL for rankings
-  siteName?: string;   // Your site name for rankings
+  siteUrl?: string; // Your site URL for rankings
+  siteName?: string; // Your site name for rankings
   defaultModel?: string;
 }
 
 export interface ChatMessage {
-  role: 'system' | 'user' | 'assistant';
+  role: "system" | "user" | "assistant";
   content: string;
 }
 
@@ -84,50 +84,50 @@ export const OPENROUTER_MODELS = {
   // Chat / Completion Models
   chat: {
     // OpenAI
-    'gpt-4o': 'openai/gpt-4o',
-    'gpt-4o-mini': 'openai/gpt-4o-mini',
-    'gpt-4-turbo': 'openai/gpt-4-turbo',
-    'o1-preview': 'openai/o1-preview',
-    'o1-mini': 'openai/o1-mini',
-    
+    "gpt-4o": "openai/gpt-4o",
+    "gpt-4o-mini": "openai/gpt-4o-mini",
+    "gpt-4-turbo": "openai/gpt-4-turbo",
+    "o1-preview": "openai/o1-preview",
+    "o1-mini": "openai/o1-mini",
+
     // Anthropic
-    'claude-3.5-sonnet': 'anthropic/claude-3.5-sonnet',
-    'claude-3-opus': 'anthropic/claude-3-opus',
-    'claude-3-haiku': 'anthropic/claude-3-haiku',
-    
+    "claude-3.5-sonnet": "anthropic/claude-3.5-sonnet",
+    "claude-3-opus": "anthropic/claude-3-opus",
+    "claude-3-haiku": "anthropic/claude-3-haiku",
+
     // Meta Llama
-    'llama-3.1-405b': 'meta-llama/llama-3.1-405b-instruct',
-    'llama-3.1-70b': 'meta-llama/llama-3.1-70b-instruct',
-    'llama-3.1-8b': 'meta-llama/llama-3.1-8b-instruct',
-    
+    "llama-3.1-405b": "meta-llama/llama-3.1-405b-instruct",
+    "llama-3.1-70b": "meta-llama/llama-3.1-70b-instruct",
+    "llama-3.1-8b": "meta-llama/llama-3.1-8b-instruct",
+
     // Google
-    'gemini-pro-1.5': 'google/gemini-pro-1.5',
-    'gemini-flash-1.5': 'google/gemini-flash-1.5',
-    
+    "gemini-pro-1.5": "google/gemini-pro-1.5",
+    "gemini-flash-1.5": "google/gemini-flash-1.5",
+
     // Mistral
-    'mistral-large': 'mistralai/mistral-large',
-    'mixtral-8x22b': 'mistralai/mixtral-8x22b-instruct',
-    
+    "mistral-large": "mistralai/mistral-large",
+    "mixtral-8x22b": "mistralai/mixtral-8x22b-instruct",
+
     // DeepSeek (cost-effective)
-    'deepseek-chat': 'deepseek/deepseek-chat',
-    'deepseek-coder': 'deepseek/deepseek-coder',
+    "deepseek-chat": "deepseek/deepseek-chat",
+    "deepseek-coder": "deepseek/deepseek-coder",
   },
-  
+
   // Embedding Models (OpenRouter proxies to OpenAI for embeddings)
   embedding: {
-    'text-embedding-3-small': 'openai/text-embedding-3-small',
-    'text-embedding-3-large': 'openai/text-embedding-3-large',
-    'text-embedding-ada-002': 'openai/text-embedding-ada-002',
+    "text-embedding-3-small": "openai/text-embedding-3-small",
+    "text-embedding-3-large": "openai/text-embedding-3-large",
+    "text-embedding-ada-002": "openai/text-embedding-ada-002",
   },
 } as const;
 
 // Default models for different use cases
 export const DEFAULT_MODELS = {
-  chat: 'anthropic/claude-3.5-sonnet',     // Best quality
-  fastChat: 'openai/gpt-4o-mini',           // Fast and cheap
-  embedding: 'openai/text-embedding-3-small', // Standard embeddings
-  analysis: 'anthropic/claude-3.5-sonnet',  // Deep analysis
-  coding: 'deepseek/deepseek-coder',        // Cost-effective coding
+  chat: "anthropic/claude-3.5-sonnet", // Best quality
+  fastChat: "openai/gpt-4o-mini", // Fast and cheap
+  embedding: "openai/text-embedding-3-small", // Standard embeddings
+  analysis: "anthropic/claude-3.5-sonnet", // Deep analysis
+  coding: "deepseek/deepseek-coder", // Cost-effective coding
 };
 
 // ============================================================================
@@ -140,41 +140,41 @@ export class OpenRouterClient {
   private siteUrl?: string;
   private siteName?: string;
   private defaultModel: string;
-  
+
   constructor(config: OpenRouterConfig) {
     this.apiKey = config.apiKey;
-    this.baseUrl = config.baseUrl || 'https://openrouter.ai/api/v1';
+    this.baseUrl = config.baseUrl || "https://openrouter.ai/api/v1";
     this.siteUrl = config.siteUrl;
     this.siteName = config.siteName;
     this.defaultModel = config.defaultModel || DEFAULT_MODELS.chat;
   }
-  
+
   /**
    * Build standard headers for OpenRouter API
    */
   private getHeaders(): Record<string, string> {
     const headers: Record<string, string> = {
-      'Authorization': `Bearer ${this.apiKey}`,
-      'Content-Type': 'application/json',
+      Authorization: `Bearer ${this.apiKey}`,
+      "Content-Type": "application/json",
     };
-    
+
     if (this.siteUrl) {
-      headers['HTTP-Referer'] = this.siteUrl;
+      headers["HTTP-Referer"] = this.siteUrl;
     }
-    
+
     if (this.siteName) {
-      headers['X-Title'] = this.siteName;
+      headers["X-Title"] = this.siteName;
     }
-    
+
     return headers;
   }
-  
+
   /**
    * Chat completion
    */
   async chat(request: ChatCompletionRequest): Promise<ChatCompletionResponse> {
     const response = await fetch(`${this.baseUrl}/chat/completions`, {
-      method: 'POST',
+      method: "POST",
       headers: this.getHeaders(),
       body: JSON.stringify({
         model: request.model || this.defaultModel,
@@ -185,22 +185,22 @@ export class OpenRouterClient {
         stream: request.stream ?? false,
       }),
     });
-    
+
     if (!response.ok) {
       const error = await response.text();
       throw new Error(`OpenRouter chat error: ${response.status} - ${error}`);
     }
-    
+
     return response.json() as Promise<ChatCompletionResponse>;
   }
-  
+
   /**
    * Generate embeddings
    * Note: OpenRouter proxies embedding requests to OpenAI
    */
   async embed(request: EmbeddingRequest): Promise<EmbeddingResponse> {
     const response = await fetch(`${this.baseUrl}/embeddings`, {
-      method: 'POST',
+      method: "POST",
       headers: this.getHeaders(),
       body: JSON.stringify({
         model: request.model || DEFAULT_MODELS.embedding,
@@ -208,15 +208,15 @@ export class OpenRouterClient {
         dimensions: request.dimensions,
       }),
     });
-    
+
     if (!response.ok) {
       const error = await response.text();
       throw new Error(`OpenRouter embedding error: ${response.status} - ${error}`);
     }
-    
+
     return response.json() as Promise<EmbeddingResponse>;
   }
-  
+
   /**
    * Single text embedding (convenience method)
    */
@@ -228,7 +228,7 @@ export class OpenRouterClient {
     });
     return result.data[0].embedding;
   }
-  
+
   /**
    * Batch text embeddings
    */
@@ -238,42 +238,42 @@ export class OpenRouterClient {
       input: texts,
       dimensions: dimensions || 1536,
     });
-    
+
     // Sort by index and return embeddings
     const sorted = result.data.sort((a, b) => a.index - b.index);
-    return sorted.map(d => d.embedding);
+    return sorted.map((d) => d.embedding);
   }
-  
+
   /**
    * Simple text completion (convenience method)
    */
   async complete(
-    prompt: string, 
-    options?: { 
-      model?: string; 
+    prompt: string,
+    options?: {
+      model?: string;
       systemPrompt?: string;
       temperature?: number;
       maxTokens?: number;
     }
   ): Promise<string> {
     const messages: ChatMessage[] = [];
-    
+
     if (options?.systemPrompt) {
-      messages.push({ role: 'system', content: options.systemPrompt });
+      messages.push({ role: "system", content: options.systemPrompt });
     }
-    
-    messages.push({ role: 'user', content: prompt });
-    
+
+    messages.push({ role: "user", content: prompt });
+
     const response = await this.chat({
       model: options?.model,
       messages,
       temperature: options?.temperature,
       max_tokens: options?.maxTokens,
     });
-    
-    return response.choices[0]?.message?.content || '';
+
+    return response.choices[0]?.message?.content || "";
   }
-  
+
   /**
    * List available models
    */
@@ -281,15 +281,15 @@ export class OpenRouterClient {
     const response = await fetch(`${this.baseUrl}/models`, {
       headers: this.getHeaders(),
     });
-    
+
     if (!response.ok) {
       throw new Error(`OpenRouter models error: ${response.status}`);
     }
-    
-    const data = await response.json() as { data: ModelInfo[] };
+
+    const data = (await response.json()) as { data: ModelInfo[] };
     return data.data;
   }
-  
+
   /**
    * Check API key validity
    */
@@ -317,13 +317,13 @@ export function createOpenRouterClient(env: {
   OPENROUTER_DEFAULT_MODEL?: string;
 }): OpenRouterClient {
   if (!env.OPENROUTER_API_KEY) {
-    throw new Error('OPENROUTER_API_KEY is required');
+    throw new Error("OPENROUTER_API_KEY is required");
   }
-  
+
   return new OpenRouterClient({
     apiKey: env.OPENROUTER_API_KEY,
-    siteUrl: env.OPENROUTER_SITE_URL || 'https://app.integratewise.ai',
-    siteName: env.OPENROUTER_SITE_NAME || 'IntegrateWise OS',
+    siteUrl: env.OPENROUTER_SITE_URL || "https://app.integratewise.ai",
+    siteName: env.OPENROUTER_SITE_NAME || "IntegrateWise OS",
     defaultModel: env.OPENROUTER_DEFAULT_MODEL,
   });
 }
@@ -355,5 +355,5 @@ export async function chatViaOpenRouter(
     temperature: options?.temperature,
     max_tokens: options?.maxTokens,
   });
-  return response.choices[0]?.message?.content || '';
+  return response.choices[0]?.message?.content || "";
 }

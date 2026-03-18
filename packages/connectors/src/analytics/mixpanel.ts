@@ -1,12 +1,17 @@
 import axios, { AxiosInstance } from "axios";
-import { BaseConnector, ConnectorConfig, ConnectorError, ConnectorMetadata } from "@integratewise/connector-contracts";
+import {
+  BaseConnector,
+  ConnectorConfig,
+  ConnectorError,
+  ConnectorMetadata,
+} from "@integratewise/connector-contracts";
 
 // ============================================================================
 // Mixpanel Connector — Mixpanel Ingestion + Data Export API
 // ============================================================================
 
 export interface MixpanelConfig extends ConnectorConfig {
-  projectToken: string;       // For tracking/ingestion
+  projectToken: string; // For tracking/ingestion
   serviceAccountUser?: string; // For data export
   serviceAccountSecret?: string;
   projectId?: string;
@@ -39,14 +44,28 @@ export interface MixpanelQueryResult {
 
 export interface MixpanelFunnel {
   meta: { dates: string[] };
-  data: Record<string, { steps: Array<{ count: number; step_conv_ratio: number; overall_conv_ratio: number; avg_time?: number; event: string }> }>;
+  data: Record<
+    string,
+    {
+      steps: Array<{
+        count: number;
+        step_conv_ratio: number;
+        overall_conv_ratio: number;
+        avg_time?: number;
+        event: string;
+      }>;
+    }
+  >;
 }
 
 export interface MixpanelRetention {
-  data: Record<string, {
-    counts: number[];
-    first: number;
-  }>;
+  data: Record<
+    string,
+    {
+      counts: number[];
+      first: number;
+    }
+  >;
 }
 
 export interface MixpanelCohort {
@@ -74,24 +93,30 @@ export class MixpanelConnector extends BaseConnector {
     this.ingestionClient = axios.create({
       baseURL: ingestionBase,
       timeout: 10000,
-      headers: { "Content-Type": "application/json", "Accept": "text/plain" },
+      headers: { "Content-Type": "application/json", Accept: "text/plain" },
     });
 
     this.dataClient = axios.create({
       baseURL: dataBase,
       timeout: 60000,
-      headers: { "Content-Type": "application/json", "Accept": "application/json" },
-      auth: config.serviceAccountUser && config.serviceAccountSecret
-        ? { username: config.serviceAccountUser, password: config.serviceAccountSecret }
-        : undefined,
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      auth:
+        config.serviceAccountUser && config.serviceAccountSecret
+          ? { username: config.serviceAccountUser, password: config.serviceAccountSecret }
+          : undefined,
     });
 
     this.dataClient.interceptors.response.use(
       (response) => response,
       (error) => {
-        if (error.response?.status === 401) throw new ConnectorError("Invalid Mixpanel credentials", error);
-        if (error.response?.status === 429) throw new ConnectorError("Mixpanel API rate limit exceeded", error);
-        throw new ConnectorError(`Mixpanel API error: ${error.response?.data?.error || error.message}`, error);
+        if (error.response?.status === 401)
+          throw new ConnectorError("Invalid Mixpanel credentials", error);
+        if (error.response?.status === 429)
+          throw new ConnectorError("Mixpanel API rate limit exceeded", error);
+        throw new ConnectorError(
+          `Mixpanel API error: ${error.response?.data?.error || error.message}`,
+          error
+        );
       }
     );
   }
@@ -109,10 +134,12 @@ export class MixpanelConnector extends BaseConnector {
   async testConnection(): Promise<boolean> {
     try {
       // Track a minimal event to verify token
-      const response = await this.ingestionClient.post("/track", [{
-        event: "$iw_health_check",
-        properties: { distinct_id: "__iw__", token: this.config.projectToken },
-      }]);
+      const response = await this.ingestionClient.post("/track", [
+        {
+          event: "$iw_health_check",
+          properties: { distinct_id: "__iw__", token: this.config.projectToken },
+        },
+      ]);
       return response.status === 200;
     } catch {
       return false;
@@ -122,7 +149,9 @@ export class MixpanelConnector extends BaseConnector {
   // ---------------------------------------------------------------------------
   // Tracking / Ingestion API
   // ---------------------------------------------------------------------------
-  async track(events: MixpanelEvent | MixpanelEvent[]): Promise<{ status: number; error?: string }> {
+  async track(
+    events: MixpanelEvent | MixpanelEvent[]
+  ): Promise<{ status: number; error?: string }> {
     try {
       const batch = Array.isArray(events) ? events : [events];
       const payload = batch.map((e) => ({
@@ -159,52 +188,72 @@ export class MixpanelConnector extends BaseConnector {
   // ---------------------------------------------------------------------------
   // User Profiles
   // ---------------------------------------------------------------------------
-  async setProfile(distinctId: string, properties: Record<string, any>): Promise<{ status: number }> {
+  async setProfile(
+    distinctId: string,
+    properties: Record<string, any>
+  ): Promise<{ status: number }> {
     try {
-      const response = await this.ingestionClient.post("/engage", [{
-        $token: this.config.projectToken,
-        $distinct_id: distinctId,
-        $set: properties,
-      }]);
+      const response = await this.ingestionClient.post("/engage", [
+        {
+          $token: this.config.projectToken,
+          $distinct_id: distinctId,
+          $set: properties,
+        },
+      ]);
       return response.data;
     } catch (error) {
       throw new ConnectorError(`Failed to set Mixpanel profile for ${distinctId}`, error);
     }
   }
 
-  async setProfileOnce(distinctId: string, properties: Record<string, any>): Promise<{ status: number }> {
+  async setProfileOnce(
+    distinctId: string,
+    properties: Record<string, any>
+  ): Promise<{ status: number }> {
     try {
-      const response = await this.ingestionClient.post("/engage", [{
-        $token: this.config.projectToken,
-        $distinct_id: distinctId,
-        $set_once: properties,
-      }]);
+      const response = await this.ingestionClient.post("/engage", [
+        {
+          $token: this.config.projectToken,
+          $distinct_id: distinctId,
+          $set_once: properties,
+        },
+      ]);
       return response.data;
     } catch (error) {
       throw new ConnectorError(`Failed to set_once Mixpanel profile for ${distinctId}`, error);
     }
   }
 
-  async incrementProfile(distinctId: string, properties: Record<string, number>): Promise<{ status: number }> {
+  async incrementProfile(
+    distinctId: string,
+    properties: Record<string, number>
+  ): Promise<{ status: number }> {
     try {
-      const response = await this.ingestionClient.post("/engage", [{
-        $token: this.config.projectToken,
-        $distinct_id: distinctId,
-        $add: properties,
-      }]);
+      const response = await this.ingestionClient.post("/engage", [
+        {
+          $token: this.config.projectToken,
+          $distinct_id: distinctId,
+          $add: properties,
+        },
+      ]);
       return response.data;
     } catch (error) {
       throw new ConnectorError(`Failed to increment Mixpanel profile for ${distinctId}`, error);
     }
   }
 
-  async appendToProfile(distinctId: string, properties: Record<string, any>): Promise<{ status: number }> {
+  async appendToProfile(
+    distinctId: string,
+    properties: Record<string, any>
+  ): Promise<{ status: number }> {
     try {
-      const response = await this.ingestionClient.post("/engage", [{
-        $token: this.config.projectToken,
-        $distinct_id: distinctId,
-        $append: properties,
-      }]);
+      const response = await this.ingestionClient.post("/engage", [
+        {
+          $token: this.config.projectToken,
+          $distinct_id: distinctId,
+          $append: properties,
+        },
+      ]);
       return response.data;
     } catch (error) {
       throw new ConnectorError(`Failed to append to Mixpanel profile for ${distinctId}`, error);
@@ -213,11 +262,13 @@ export class MixpanelConnector extends BaseConnector {
 
   async deleteProfile(distinctId: string): Promise<{ status: number }> {
     try {
-      const response = await this.ingestionClient.post("/engage", [{
-        $token: this.config.projectToken,
-        $distinct_id: distinctId,
-        $delete: "",
-      }]);
+      const response = await this.ingestionClient.post("/engage", [
+        {
+          $token: this.config.projectToken,
+          $distinct_id: distinctId,
+          $delete: "",
+        },
+      ]);
       return response.data;
     } catch (error) {
       throw new ConnectorError(`Failed to delete Mixpanel profile for ${distinctId}`, error);
@@ -252,7 +303,11 @@ export class MixpanelConnector extends BaseConnector {
     }
   }
 
-  async getTopEvents(params: { from_date: string; to_date: string; limit?: number }): Promise<{ events: Array<{ event: string; count: number }> }> {
+  async getTopEvents(params: {
+    from_date: string;
+    to_date: string;
+    limit?: number;
+  }): Promise<{ events: Array<{ event: string; count: number }> }> {
     try {
       const response = await this.dataClient.get("/events/top", {
         params: { ...params, type: "general", limit: params.limit || 10 },
@@ -263,7 +318,10 @@ export class MixpanelConnector extends BaseConnector {
     }
   }
 
-  async getFunnelReport(funnelId: number, params: { from_date: string; to_date: string; unit?: string }): Promise<MixpanelFunnel> {
+  async getFunnelReport(
+    funnelId: number,
+    params: { from_date: string; to_date: string; unit?: string }
+  ): Promise<MixpanelFunnel> {
     try {
       const response = await this.dataClient.get(`/funnels`, {
         params: { funnel_id: funnelId, ...params, unit: params.unit || "day" },
@@ -284,7 +342,11 @@ export class MixpanelConnector extends BaseConnector {
   }): Promise<MixpanelRetention> {
     try {
       const response = await this.dataClient.get("/retention", {
-        params: { ...params, unit: params.unit || "day", retention_type: params.retention_type || "birth" },
+        params: {
+          ...params,
+          unit: params.unit || "day",
+          retention_type: params.retention_type || "birth",
+        },
       });
       return response.data;
     } catch (error) {
@@ -326,14 +388,20 @@ export class MixpanelConnector extends BaseConnector {
   // ---------------------------------------------------------------------------
   // Group Analytics
   // ---------------------------------------------------------------------------
-  async setGroup(groupKey: string, groupId: string, properties: Record<string, any>): Promise<{ status: number }> {
+  async setGroup(
+    groupKey: string,
+    groupId: string,
+    properties: Record<string, any>
+  ): Promise<{ status: number }> {
     try {
-      const response = await this.ingestionClient.post("/groups", [{
-        $token: this.config.projectToken,
-        $group_key: groupKey,
-        $group_id: groupId,
-        $set: properties,
-      }]);
+      const response = await this.ingestionClient.post("/groups", [
+        {
+          $token: this.config.projectToken,
+          $group_key: groupKey,
+          $group_id: groupId,
+          $set: properties,
+        },
+      ]);
       return response.data;
     } catch (error) {
       throw new ConnectorError(`Failed to set Mixpanel group ${groupKey}:${groupId}`, error);

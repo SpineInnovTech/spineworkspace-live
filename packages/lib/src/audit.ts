@@ -1,11 +1,13 @@
 /**
  * Audit Logging Module
- * 
+ *
  * Migrated from Neon to Supabase
  * Uses Supabase client for all database operations
  */
 
-import { createClient, SupabaseClient } from '@supabase/supabase-js';
+import { createClient, SupabaseClient } from "@supabase/supabase-js";
+
+type AnySupabaseClient = SupabaseClient<any, any, any, any, any>;
 
 export interface AuditEvent {
   actor_user_id?: string;
@@ -44,12 +46,12 @@ export interface BillingAuditEvent {
 }
 
 // Helper to create Supabase client
-function createDbClient(_dbUrl?: string): SupabaseClient {
+function createDbClient(_dbUrl?: string): AnySupabaseClient {
   const url = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL!;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY!;
-  
+
   return createClient(url, key, {
-    db: { schema: 'hub' },
+    db: { schema: "hub" },
     auth: {
       autoRefreshToken: false,
       persistSession: false,
@@ -60,29 +62,24 @@ function createDbClient(_dbUrl?: string): SupabaseClient {
 /**
  * Log a general audit event to the audit_logs table
  */
-export async function logAuditEvent(
-  dbUrl: string,
-  event: AuditEvent
-): Promise<void> {
+export async function logAuditEvent(dbUrl: string, event: AuditEvent): Promise<void> {
   const supabase = createDbClient(dbUrl);
 
-  const { error } = await supabase
-    .from('audit_logs')
-    .insert({
-      actor_user_id: event.actor_user_id || null,
-      org_id: event.org_id || null,
-      workspace_id: event.workspace_id || null,
-      action: event.action,
-      target_type: event.target_type || null,
-      target_id: event.target_id || null,
-      payload: event.payload || null,
-      ip_address: event.ip_address || null,
-      user_agent: event.user_agent || null,
-      correlation_id: event.correlation_id || null,
-    });
+  const { error } = await supabase.from("audit_logs").insert({
+    actor_user_id: event.actor_user_id || null,
+    org_id: event.org_id || null,
+    workspace_id: event.workspace_id || null,
+    action: event.action,
+    target_type: event.target_type || null,
+    target_id: event.target_id || null,
+    payload: event.payload || null,
+    ip_address: event.ip_address || null,
+    user_agent: event.user_agent || null,
+    correlation_id: event.correlation_id || null,
+  });
 
   if (error) {
-    console.error('Failed to log audit event:', error);
+    console.error("Failed to log audit event:", error);
     throw error;
   }
 }
@@ -96,25 +93,23 @@ export async function logGovernanceEvent(
 ): Promise<void> {
   const supabase = createDbClient(dbUrl);
 
-  const { error } = await supabase
-    .from('governance_audit_log')
-    .insert({
-      tenant_id: event.tenant_id,
-      action_id: event.action_id || null,
-      policy_id: event.policy_id || null,
-      user_id: event.user_id,
-      decision: event.decision,
-      reason: event.reason || null,
-      action_type: event.action_type || null,
-      metadata: event.metadata || null,
-      correlation_id: event.correlation_id || null,
-      event_type: event.event_type || null,
-      ip_address: event.ip_address || null,
-      user_agent: event.user_agent || null,
-    });
+  const { error } = await supabase.from("governance_audit_log").insert({
+    tenant_id: event.tenant_id,
+    action_id: event.action_id || null,
+    policy_id: event.policy_id || null,
+    user_id: event.user_id,
+    decision: event.decision,
+    reason: event.reason || null,
+    action_type: event.action_type || null,
+    metadata: event.metadata || null,
+    correlation_id: event.correlation_id || null,
+    event_type: event.event_type || null,
+    ip_address: event.ip_address || null,
+    user_agent: event.user_agent || null,
+  });
 
   if (error) {
-    console.error('Failed to log governance event:', error);
+    console.error("Failed to log governance event:", error);
     throw error;
   }
 }
@@ -122,24 +117,19 @@ export async function logGovernanceEvent(
 /**
  * Log a billing event to the billing_audit_log table
  */
-export async function logBillingEvent(
-  dbUrl: string,
-  event: BillingAuditEvent
-): Promise<void> {
+export async function logBillingEvent(dbUrl: string, event: BillingAuditEvent): Promise<void> {
   const supabase = createDbClient(dbUrl);
 
-  const { error } = await supabase
-    .from('billing_audit_log')
-    .insert({
-      org_id: event.org_id,
-      event_type: event.event_type,
-      actor_id: event.actor_id || null,
-      metadata: event.metadata || null,
-      correlation_id: event.correlation_id || null,
-    });
+  const { error } = await supabase.from("billing_audit_log").insert({
+    org_id: event.org_id,
+    event_type: event.event_type,
+    actor_id: event.actor_id || null,
+    metadata: event.metadata || null,
+    correlation_id: event.correlation_id || null,
+  });
 
   if (error) {
-    console.error('Failed to log billing event:', error);
+    console.error("Failed to log billing event:", error);
     throw error;
   }
 }
@@ -151,15 +141,14 @@ export function extractClientInfo(request: Request): {
   ipAddress?: string;
   userAgent?: string;
 } {
-  const ipAddress = request.headers.get('x-forwarded-for') ||
-                   request.headers.get('x-real-ip') ||
-                   'unknown';
+  const ipAddress =
+    request.headers.get("x-forwarded-for") || request.headers.get("x-real-ip") || "unknown";
 
-  const userAgent = request.headers.get('user-agent') || undefined;
+  const userAgent = request.headers.get("user-agent") || undefined;
 
   return {
-    ipAddress: ipAddress !== 'unknown' ? ipAddress : undefined,
-    userAgent
+    ipAddress: ipAddress !== "unknown" ? ipAddress : undefined,
+    userAgent,
   };
 }
 
@@ -182,16 +171,16 @@ export function createAuditMiddleware(dbUrl: string) {
     await logAuditEvent(dbUrl, {
       actor_user_id: userId,
       org_id: orgId,
-      action: 'API_ACCESS',
-      target_type: 'endpoint',
+      action: "API_ACCESS",
+      target_type: "endpoint",
       target_id: request.url,
       payload: {
         method: request.method,
-        path: new URL(request.url).pathname
+        path: new URL(request.url).pathname,
       },
       ip_address: clientInfo.ipAddress,
       user_agent: clientInfo.userAgent,
-      correlation_id: correlationId
+      correlation_id: correlationId,
     });
 
     return correlationId;

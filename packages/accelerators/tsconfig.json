@@ -1,14 +1,12 @@
 {
-    "extends": "../../configs/root/tsconfig.base.json",
-    "compilerOptions": {
-        "outDir": "./dist",
-        "rootDir": "./src",
-        "noEmit": false,
-        "declaration": true,
-        "declarationMap": true,
-        "allowImportingTsExtensions": false
-    },
-    "include": [
-        "src/**/*"
-    ]
+  "extends": "../../configs/root/tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "./dist",
+    "rootDir": "./src",
+    "noEmit": false,
+    "declaration": true,
+    "declarationMap": true,
+    "allowImportingTsExtensions": false
+  },
+  "include": ["src/**/*"]
 }

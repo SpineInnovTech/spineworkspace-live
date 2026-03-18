@@ -1,5 +1,5 @@
-import type { Context } from 'hono';
-import { z } from 'zod';
+import type { Context } from "hono";
+import { z } from "zod";
 
 type Log = {
   info: (message: string, data?: Record<string, unknown>) => void;
@@ -25,11 +25,11 @@ type WebformData = z.infer<typeof WebformSchema>;
  * Accepts form submissions and forwards to core engine as events
  */
 export async function webformHandler(c: Context) {
-  const log = c.get('log') as Log;
+  const log = c.get("log") as Log;
 
   // Only accept POST requests
-  if (c.req.method !== 'POST') {
-    return c.json({ error: 'Method not allowed' }, 405);
+  if (c.req.method !== "POST") {
+    return c.json({ error: "Method not allowed" }, 405);
   }
 
   // Parse and validate body
@@ -37,67 +37,67 @@ export async function webformHandler(c: Context) {
   try {
     body = await c.req.json();
   } catch {
-    log.warn('Invalid JSON payload');
-    return c.json({ error: 'Invalid JSON payload' }, 400);
+    log.warn("Invalid JSON payload");
+    return c.json({ error: "Invalid JSON payload" }, 400);
   }
 
   const parsed = WebformSchema.safeParse(body);
 
   if (!parsed.success) {
-    log.warn('Invalid webform payload', { errors: parsed.error.flatten() });
+    log.warn("Invalid webform payload", { errors: parsed.error.flatten() });
     return c.json(
       {
-        error: 'Invalid form data',
+        error: "Invalid form data",
         details: parsed.error.flatten(),
       },
-      400,
+      400
     );
   }
 
   const formData: WebformData = parsed.data;
 
-  log.info('Webform submission received', {
+  log.info("Webform submission received", {
     email: formData.email,
-    source: formData.source || 'contact',
+    source: formData.source || "contact",
     hasCompany: !!formData.company,
   });
 
   // Create Spine event from webform submission
   const spineEvent = {
     id: crypto.randomUUID(),
-    source: 'webform',
-    type: 'form.submission',
+    source: "webform",
+    type: "form.submission",
     timestamp: new Date().toISOString(),
     payload: {
       name: formData.name,
       email: formData.email,
       company: formData.company,
       message: formData.message,
-      source: formData.source || 'contact',
+      source: formData.source || "contact",
       referrer: formData.referrer,
       metadata: formData.metadata || {},
     },
     metadata: {
-      userAgent: c.req.header('user-agent'),
-      ip: c.req.header('cf-connecting-ip') || c.req.header('x-forwarded-for') || 'unknown',
-      requestId: c.get('requestId'),
+      userAgent: c.req.header("user-agent"),
+      ip: c.req.header("cf-connecting-ip") || c.req.header("x-forwarded-for") || "unknown",
+      requestId: c.get("requestId"),
     },
   };
 
   // Forward to core engine
   try {
     const response = await fetch(`${c.env.CORE_ENGINE_URL}/events`, {
-      method: 'POST',
+      method: "POST",
       headers: {
-        'Content-Type': 'application/json',
-        'x-request-id': c.get('requestId'),
-        'x-source': 'webform',
+        "Content-Type": "application/json",
+        "x-request-id": c.get("requestId"),
+        "x-source": "webform",
       },
       body: JSON.stringify(spineEvent),
     });
 
     if (!response.ok) {
-      log.error('Failed to forward webform event', {
+      log.error("Failed to forward webform event", {
         status: response.status,
         email: formData.email,
       });
@@ -107,13 +107,13 @@ export async function webformHandler(c: Context) {
       return c.json(
         {
           success: true,
-          message: 'Thank you for your submission. We will get back to you soon.',
+          message: "Thank you for your submission. We will get back to you soon.",
         },
-        200,
+        200
       );
     }
 
-    log.info('Webform event forwarded successfully', {
+    log.info("Webform event forwarded successfully", {
       eventId: spineEvent.id,
       email: formData.email,
     });
@@ -121,14 +121,14 @@ export async function webformHandler(c: Context) {
     return c.json(
       {
         success: true,
-        message: 'Thank you for your submission. We will get back to you soon.',
+        message: "Thank you for your submission. We will get back to you soon.",
         id: spineEvent.id,
       },
-      200,
+      200
     );
   } catch (error) {
-    log.error('Error forwarding webform event', {
-      error: error instanceof Error ? error.message : 'Unknown error',
+    log.error("Error forwarding webform event", {
+      error: error instanceof Error ? error.message : "Unknown error",
       email: formData.email,
     });
 
@@ -137,9 +137,9 @@ export async function webformHandler(c: Context) {
     return c.json(
       {
         success: true,
-        message: 'Thank you for your submission. We will get back to you soon.',
+        message: "Thank you for your submission. We will get back to you soon.",
       },
-      200,
+      200
     );
   }
 }
@@ -149,17 +149,17 @@ export async function webformHandler(c: Context) {
  */
 export async function webformInfoHandler(c: Context) {
   return c.json({
-    endpoint: '/webform',
-    method: 'POST',
-    description: 'Public webform submission endpoint',
-    requiredFields: ['name', 'email', 'message'],
-    optionalFields: ['company', 'source', 'referrer', 'metadata'],
+    endpoint: "/webform",
+    method: "POST",
+    description: "Public webform submission endpoint",
+    requiredFields: ["name", "email", "message"],
+    optionalFields: ["company", "source", "referrer", "metadata"],
     example: {
-      name: 'John Doe',
-      email: 'john@example.com',
-      company: 'Acme Corp',
-      message: 'Interested in learning more about IntegrateWise',
-      source: 'contact',
+      name: "John Doe",
+      email: "john@example.com",
+      company: "Acme Corp",
+      message: "Interested in learning more about IntegrateWise",
+      source: "contact",
     },
   });
 }

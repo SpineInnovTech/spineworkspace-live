@@ -33,10 +33,10 @@ const STUB_TICKETS: Ticket[] = [
     customer: "TechServe India",
     created_at: "2026-03-14T09:30:00Z",
     sla_due: "2026-03-15T09:30:00Z",
-    tags: ["API", "OAuth", "Integration"]
+    tags: ["API", "OAuth", "Integration"],
   },
   {
-    id: "TKT-002", 
+    id: "TKT-002",
     title: "Dashboard loading performance issues",
     description: "Dashboard takes 15+ seconds to load with large datasets",
     priority: "medium",
@@ -45,17 +45,17 @@ const STUB_TICKETS: Ticket[] = [
     customer: "CloudBridge APAC",
     created_at: "2026-03-14T14:15:00Z",
     sla_due: "2026-03-16T14:15:00Z",
-    tags: ["Performance", "Dashboard", "Frontend"]
+    tags: ["Performance", "Dashboard", "Frontend"],
   },
   {
     id: "TKT-003",
     title: "Bulk data export feature request",
     description: "Customer needs ability to export account data in CSV format",
-    priority: "low", 
+    priority: "low",
     status: "waiting",
     customer: "FinanceFlow Solutions",
     created_at: "2026-03-13T11:00:00Z",
-    tags: ["Export", "Feature Request", "Data"]
+    tags: ["Export", "Feature Request", "Data"],
   },
   {
     id: "TKT-004",
@@ -67,15 +67,15 @@ const STUB_TICKETS: Ticket[] = [
     customer: "DataVault Security",
     created_at: "2026-03-14T16:45:00Z",
     sla_due: "2026-03-14T20:45:00Z",
-    tags: ["SSO", "SAML", "Authentication", "Security"]
-  }
+    tags: ["SSO", "SAML", "Authentication", "Security"],
+  },
 ];
 
 const PRIORITY_CONFIG = {
   low: { color: "bg-muted text-muted-foreground", label: "Low" },
   medium: { color: "bg-blue-500/10 text-blue-600", label: "Medium" },
   high: { color: "bg-orange-500/10 text-orange-600", label: "High" },
-  urgent: { color: "bg-red-500/10 text-red-600", label: "Urgent" }
+  urgent: { color: "bg-red-500/10 text-red-600", label: "Urgent" },
 };
 
 const STATUS_CONFIG = {
@@ -83,7 +83,7 @@ const STATUS_CONFIG = {
   in_progress: { color: "bg-blue-500/10 text-blue-600", icon: Clock },
   waiting: { color: "bg-yellow-500/10 text-yellow-600", icon: Clock },
   resolved: { color: "bg-green-500/10 text-green-600", icon: CheckCircle },
-  closed: { color: "bg-muted text-muted-foreground", icon: CheckCircle }
+  closed: { color: "bg-muted text-muted-foreground", icon: CheckCircle },
 };
 
 function formatDate(iso: string): string {
@@ -109,18 +109,22 @@ export function TicketQueueView() {
   const [filter, setFilter] = useState<string>("all");
   const [search, setSearch] = useState("");
 
-  const filtered = tickets.filter(ticket => {
+  const filtered = tickets.filter((ticket) => {
     if (filter !== "all" && ticket.status !== filter) return false;
-    if (search && !ticket.title.toLowerCase().includes(search.toLowerCase()) && 
-        !ticket.customer.toLowerCase().includes(search.toLowerCase())) return false;
+    if (
+      search &&
+      !ticket.title.toLowerCase().includes(search.toLowerCase()) &&
+      !ticket.customer.toLowerCase().includes(search.toLowerCase())
+    )
+      return false;
     return true;
   });
 
   const stats = {
-    open: tickets.filter(t => t.status === "open").length,
-    urgent: tickets.filter(t => t.priority === "urgent").length,
-    slaBreached: tickets.filter(t => isSlaBreached(t.sla_due)).length,
-    unassigned: tickets.filter(t => !t.assignee).length,
+    open: tickets.filter((t) => t.status === "open").length,
+    urgent: tickets.filter((t) => t.priority === "urgent").length,
+    slaBreached: tickets.filter((t) => isSlaBreached(t.sla_due)).length,
+    unassigned: tickets.filter((t) => !t.assignee).length,
   };
 
   return (
@@ -190,7 +194,9 @@ export function TicketQueueView() {
               key={status}
               onClick={() => setFilter(status)}
               className={`px-3 py-1 rounded text-xs capitalize transition-all ${
-                filter === status ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+                filter === status
+                  ? "bg-card text-foreground shadow-sm"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
               {status === "all" ? "All" : status.replace("_", " ")}
@@ -227,9 +233,13 @@ export function TicketQueueView() {
                       )}
                     </div>
                     <h3 className="text-sm font-medium mb-1">{ticket.title}</h3>
-                    <p className="text-xs text-muted-foreground line-clamp-2">{ticket.description}</p>
+                    <p className="text-xs text-muted-foreground line-clamp-2">
+                      {ticket.description}
+                    </p>
                   </div>
-                  <Button size="sm" variant="outline">View</Button>
+                  <Button size="sm" variant="outline">
+                    View
+                  </Button>
                 </div>
               </CardHeader>
               <CardContent className="pt-0">
@@ -252,7 +262,7 @@ export function TicketQueueView() {
                 </div>
                 {ticket.tags.length > 0 && (
                   <div className="flex gap-1 mt-2">
-                    {ticket.tags.map(tag => (
+                    {ticket.tags.map((tag) => (
                       <Badge key={tag} variant="outline" className="text-[10px] px-1.5 py-0.5">
                         {tag}
                       </Badge>

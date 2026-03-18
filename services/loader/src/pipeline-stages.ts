@@ -50,9 +50,9 @@ export interface PipelineEnvelope {
     tenant_id: string;
     request_id: string;
     received_at: string;
-    data_kind: 'entity' | 'activity' | 'event' | 'file' | 'unknown';
+    data_kind: "entity" | "activity" | "event" | "file" | "unknown";
     domain: string;
-    sensitivity: 'public' | 'internal' | 'confidential' | 'restricted';
+    sensitivity: "public" | "internal" | "confidential" | "restricted";
     pii_fields: string[];
     entity_type: string;
     is_duplicate: boolean;
@@ -76,68 +76,99 @@ export interface PipelineEnvelope {
 
 async function sha256(data: string): Promise<string> {
   const encoder = new TextEncoder();
-  const buf = await crypto.subtle.digest('SHA-256', encoder.encode(data));
-  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+  const buf = await crypto.subtle.digest("SHA-256", encoder.encode(data));
+  return Array.from(new Uint8Array(buf))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
 }
 
 /** Deterministic JSON serialization for fingerprinting */
 function stableStringify(obj: any): string {
-  if (obj === null || obj === undefined) return '';
-  if (typeof obj !== 'object') return String(obj);
-  if (Array.isArray(obj)) return `[${obj.map(stableStringify).join(',')}]`;
-  return `{${Object.keys(obj).sort().map(k => `${k}:${stableStringify(obj[k])}`).join(',')}}`;
+  if (obj === null || obj === undefined) return "";
+  if (typeof obj !== "object") return String(obj);
+  if (Array.isArray(obj)) return `[${obj.map(stableStringify).join(",")}]`;
+  return `{${Object.keys(obj)
+    .sort()
+    .map((k) => `${k}:${stableStringify(obj[k])}`)
+    .join(",")}}`;
 }
 
 // Domain detection from source + data shape
 const DOMAIN_MAP: Record<string, string> = {
-  hubspot: 'crm', salesforce: 'crm', pipedrive: 'crm',
-  slack: 'communication', discord: 'communication', teams: 'communication',
-  github: 'engineering', gitlab: 'engineering', linear: 'engineering', jira: 'engineering', asana: 'engineering',
-  stripe: 'billing', chargebee: 'billing', paddle: 'billing',
-  zendesk: 'support', intercom: 'support', freshdesk: 'support',
-  notion: 'productivity', google: 'productivity', confluence: 'productivity',
-  mixpanel: 'analytics', amplitude: 'analytics', segment: 'analytics',
-  mailchimp: 'marketing', sendgrid: 'marketing',
+  hubspot: "crm",
+  salesforce: "crm",
+  pipedrive: "crm",
+  slack: "communication",
+  discord: "communication",
+  teams: "communication",
+  github: "engineering",
+  gitlab: "engineering",
+  linear: "engineering",
+  jira: "engineering",
+  asana: "engineering",
+  stripe: "billing",
+  chargebee: "billing",
+  paddle: "billing",
+  zendesk: "support",
+  intercom: "support",
+  freshdesk: "support",
+  notion: "productivity",
+  google: "productivity",
+  confluence: "productivity",
+  mixpanel: "analytics",
+  amplitude: "analytics",
+  segment: "analytics",
+  mailchimp: "marketing",
+  sendgrid: "marketing",
 };
 
 // Entity type keywords for data_kind detection
-const ENTITY_KEYWORDS = ['contact', 'company', 'account', 'deal', 'opportunity', 'user', 'organization', 'lead'];
-const ACTIVITY_KEYWORDS = ['message', 'comment', 'note', 'call', 'email', 'meeting', 'event'];
-const EVENT_KEYWORDS = ['webhook', 'notification', 'alert', 'trigger', 'action'];
+const ENTITY_KEYWORDS = [
+  "contact",
+  "company",
+  "account",
+  "deal",
+  "opportunity",
+  "user",
+  "organization",
+  "lead",
+];
+const ACTIVITY_KEYWORDS = ["message", "comment", "note", "call", "email", "meeting", "event"];
+const EVENT_KEYWORDS = ["webhook", "notification", "alert", "trigger", "action"];
 
 // PII regex patterns — expanded for Phase 2 hardening
 const PII_PATTERNS: [string, RegExp][] = [
-  ['email', /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b/],
-  ['phone', /\b(\+?\d{1,3}[-.\s]?)?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}\b/],
-  ['ssn', /\b\d{3}-\d{2}-\d{4}\b/],
-  ['credit_card', /\b\d{4}[-\s]?\d{4}[-\s]?\d{4}[-\s]?\d{4}\b/],
-  ['ip_address', /\b\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\b/],
-  ['passport', /\b[A-Z]{1,2}\d{6,9}\b/],
-  ['iban', /\b[A-Z]{2}\d{2}[A-Z0-9]{4,30}\b/],
-  ['date_of_birth', /\b(dob|date.?of.?birth|birthday)\b/i],
-  ['api_key', /\b(sk|pk|api)[_-][a-zA-Z0-9]{20,}\b/],
+  ["email", /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b/],
+  ["phone", /\b(\+?\d{1,3}[-.\s]?)?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}\b/],
+  ["ssn", /\b\d{3}-\d{2}-\d{4}\b/],
+  ["credit_card", /\b\d{4}[-\s]?\d{4}[-\s]?\d{4}[-\s]?\d{4}\b/],
+  ["ip_address", /\b\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\b/],
+  ["passport", /\b[A-Z]{1,2}\d{6,9}\b/],
+  ["iban", /\b[A-Z]{2}\d{2}[A-Z0-9]{4,30}\b/],
+  ["date_of_birth", /\b(dob|date.?of.?birth|birthday)\b/i],
+  ["api_key", /\b(sk|pk|api)[_-][a-zA-Z0-9]{20,}\b/],
 ];
 
 // Structured error codes per pipeline stage
 export const PIPELINE_ERROR_CODES = {
-  S1_FINGERPRINT_FAILED: 'PIPE_S1_001',
-  S2_CLASSIFIER_FAILED: 'PIPE_S2_001',
-  S2_UNKNOWN_DOMAIN: 'PIPE_S2_002',
-  S3_DEDUP_DB_ERROR: 'PIPE_S3_001',
-  S3_TENANT_INVALID: 'PIPE_S3_002',
-  S4_SPLIT_FAILED: 'PIPE_S4_001',
-  S5_MAPPING_FAILED: 'PIPE_S5_001',
-  S6_REQUIRED_MISSING: 'PIPE_S6_001',
-  S6_TYPE_MISMATCH: 'PIPE_S6_002',
-  S7_ROUTING_FAILED: 'PIPE_S7_001',
-  S8_WRITE_FAILED: 'PIPE_S8_001',
-  S8_QUEUE_SEND_FAILED: 'PIPE_S8_002',
+  S1_FINGERPRINT_FAILED: "PIPE_S1_001",
+  S2_CLASSIFIER_FAILED: "PIPE_S2_001",
+  S2_UNKNOWN_DOMAIN: "PIPE_S2_002",
+  S3_DEDUP_DB_ERROR: "PIPE_S3_001",
+  S3_TENANT_INVALID: "PIPE_S3_002",
+  S4_SPLIT_FAILED: "PIPE_S4_001",
+  S5_MAPPING_FAILED: "PIPE_S5_001",
+  S6_REQUIRED_MISSING: "PIPE_S6_001",
+  S6_TYPE_MISMATCH: "PIPE_S6_002",
+  S7_ROUTING_FAILED: "PIPE_S7_001",
+  S8_WRITE_FAILED: "PIPE_S8_001",
+  S8_QUEUE_SEND_FAILED: "PIPE_S8_002",
 } as const;
 
 export interface StageMetrics {
   stage: string;
   duration_ms: number;
-  status: 'ok' | 'error' | 'warning';
+  status: "ok" | "error" | "warning";
   error_code?: string;
 }
 
@@ -161,267 +192,472 @@ async function emitStageMetric(metric: StageMetrics & { tenant_id: string; reque
 // Spine column names must exist in Spine schema; see docs/SPINE_DEPTH_MATRIX.md for per-department canonical fields.
 const CANONICAL_FIELDS: Record<string, Record<string, string>> = {
   crm: {
-    firstname: 'first_name', first_name: 'first_name', firstName: 'first_name',
-    lastname: 'last_name', last_name: 'last_name', lastName: 'last_name',
-    email: 'email', emailaddress: 'email', email_address: 'email',
-    company: 'company_name', companyname: 'company_name', company_name: 'company_name',
-    phone: 'phone', phonenumber: 'phone', phone_number: 'phone',
-    title: 'title', jobtitle: 'title', job_title: 'title',
-    website: 'website', url: 'website',
-    dealname: 'deal_name', deal_name: 'deal_name', name: 'name',
-    amount: 'amount', value: 'amount', dealvalue: 'amount',
-    stage: 'stage', dealstage: 'stage', pipeline_stage: 'stage',
-    closedate: 'close_date', close_date: 'close_date',
-    owner: 'owner_id', ownerid: 'owner_id', owner_id: 'owner_id',
-    probability: 'probability', dealProbability: 'probability',
-    forecast_category: 'forecast_category', forecastCategory: 'forecast_category',
-    lead_source: 'lead_source', leadSource: 'lead_source',
-    next_step: 'next_step', nextStep: 'next_step',
-    competitor: 'competitor', competitorName: 'competitor',
-    champion: 'champion_name', championName: 'champion_name',
-    economic_buyer: 'economic_buyer', economicBuyer: 'economic_buyer',
-    deal_id: 'deal_id', opportunity_id: 'deal_id', opportunityId: 'deal_id',
-    account_id: 'account_id', accountId: 'account_id',
-    pipeline_id: 'pipeline_id', pipelineId: 'pipeline_id',
-    weighted_amount: 'weighted_amount', weightedAmount: 'weighted_amount',
-    quota: 'quota', quota_amount: 'quota_amount',
+    firstname: "first_name",
+    first_name: "first_name",
+    firstName: "first_name",
+    lastname: "last_name",
+    last_name: "last_name",
+    lastName: "last_name",
+    email: "email",
+    emailaddress: "email",
+    email_address: "email",
+    company: "company_name",
+    companyname: "company_name",
+    company_name: "company_name",
+    phone: "phone",
+    phonenumber: "phone",
+    phone_number: "phone",
+    title: "title",
+    jobtitle: "title",
+    job_title: "title",
+    website: "website",
+    url: "website",
+    dealname: "deal_name",
+    deal_name: "deal_name",
+    name: "name",
+    amount: "amount",
+    value: "amount",
+    dealvalue: "amount",
+    stage: "stage",
+    dealstage: "stage",
+    pipeline_stage: "stage",
+    closedate: "close_date",
+    close_date: "close_date",
+    owner: "owner_id",
+    ownerid: "owner_id",
+    owner_id: "owner_id",
+    probability: "probability",
+    dealProbability: "probability",
+    forecast_category: "forecast_category",
+    forecastCategory: "forecast_category",
+    lead_source: "lead_source",
+    leadSource: "lead_source",
+    next_step: "next_step",
+    nextStep: "next_step",
+    competitor: "competitor",
+    competitorName: "competitor",
+    champion: "champion_name",
+    championName: "champion_name",
+    economic_buyer: "economic_buyer",
+    economicBuyer: "economic_buyer",
+    deal_id: "deal_id",
+    opportunity_id: "deal_id",
+    opportunityId: "deal_id",
+    account_id: "account_id",
+    accountId: "account_id",
+    pipeline_id: "pipeline_id",
+    pipelineId: "pipeline_id",
+    weighted_amount: "weighted_amount",
+    weightedAmount: "weighted_amount",
+    quota: "quota",
+    quota_amount: "quota_amount",
   },
   engineering: {
-    title: 'title', summary: 'title',
-    description: 'description', body: 'description',
-    state: 'status', status: 'status',
-    assignee: 'assignee', assigned_to: 'assignee',
-    priority: 'priority', severity: 'severity',
-    labels: 'labels', tags: 'labels',
-    repository: 'repository', repo: 'repository',
-    number: 'number', key: 'issue_key',
-    sprint: 'sprint_id', sprintId: 'sprint_id',
-    story_points: 'story_points', storyPoints: 'story_points',
-    epic: 'epic_id', epicId: 'epic_id',
-    fix_version: 'fix_version', fixVersion: 'fix_version',
-    components: 'components', component: 'components',
-    reporter: 'reporter', created_by: 'reporter',
-    resolution: 'resolution', resolutiondate: 'resolved_date',
-    environment: 'environment', env: 'environment',
-    branch: 'branch_source', sourceBranch: 'branch_source',
-    target_branch: 'branch_target', targetBranch: 'branch_target',
-    merged: 'merged_date', mergedAt: 'merged_date',
-    commit_sha: 'commit_sha', sha: 'commit_sha',
-    ci_status: 'ci_status', buildStatus: 'ci_status',
+    title: "title",
+    summary: "title",
+    description: "description",
+    body: "description",
+    state: "status",
+    status: "status",
+    assignee: "assignee",
+    assigned_to: "assignee",
+    priority: "priority",
+    severity: "severity",
+    labels: "labels",
+    tags: "labels",
+    repository: "repository",
+    repo: "repository",
+    number: "number",
+    key: "issue_key",
+    sprint: "sprint_id",
+    sprintId: "sprint_id",
+    story_points: "story_points",
+    storyPoints: "story_points",
+    epic: "epic_id",
+    epicId: "epic_id",
+    fix_version: "fix_version",
+    fixVersion: "fix_version",
+    components: "components",
+    component: "components",
+    reporter: "reporter",
+    created_by: "reporter",
+    resolution: "resolution",
+    resolutiondate: "resolved_date",
+    environment: "environment",
+    env: "environment",
+    branch: "branch_source",
+    sourceBranch: "branch_source",
+    target_branch: "branch_target",
+    targetBranch: "branch_target",
+    merged: "merged_date",
+    mergedAt: "merged_date",
+    commit_sha: "commit_sha",
+    sha: "commit_sha",
+    ci_status: "ci_status",
+    buildStatus: "ci_status",
   },
   support: {
-    subject: 'title', title: 'title',
-    description: 'description', body: 'description',
-    status: 'status', state: 'status',
-    priority: 'priority', urgency: 'priority',
-    assignee: 'assignee', assigned_to: 'assignee', assigned_agent: 'assignee',
-    requester: 'requester', customer: 'requester', requester_email: 'requester_email',
-    tags: 'labels',
-    channel: 'channel', via: 'channel',
-    type: 'ticket_type', ticket_type: 'ticket_type',
-    satisfaction_rating: 'satisfaction_rating', csat: 'satisfaction_rating', csat_score: 'satisfaction_rating',
-    sla_policy: 'sla_policy', sla: 'sla_policy', sla_met: 'sla_met',
-    first_response_at: 'first_response_at', firstResponseAt: 'first_response_at',
-    resolved_at: 'resolved_at', resolvedAt: 'resolved_at',
-    reopen_count: 'reopen_count', reopens: 'reopen_count',
-    group: 'assigned_group', assignedGroup: 'assigned_group',
-    product_area: 'product_area', category: 'product_area',
-    ticket_id: 'ticket_id', ticketId: 'ticket_id',
-    severity: 'severity',
+    subject: "title",
+    title: "title",
+    description: "description",
+    body: "description",
+    status: "status",
+    state: "status",
+    priority: "priority",
+    urgency: "priority",
+    assignee: "assignee",
+    assigned_to: "assignee",
+    assigned_agent: "assignee",
+    requester: "requester",
+    customer: "requester",
+    requester_email: "requester_email",
+    tags: "labels",
+    channel: "channel",
+    via: "channel",
+    type: "ticket_type",
+    ticket_type: "ticket_type",
+    satisfaction_rating: "satisfaction_rating",
+    csat: "satisfaction_rating",
+    csat_score: "satisfaction_rating",
+    sla_policy: "sla_policy",
+    sla: "sla_policy",
+    sla_met: "sla_met",
+    first_response_at: "first_response_at",
+    firstResponseAt: "first_response_at",
+    resolved_at: "resolved_at",
+    resolvedAt: "resolved_at",
+    reopen_count: "reopen_count",
+    reopens: "reopen_count",
+    group: "assigned_group",
+    assignedGroup: "assigned_group",
+    product_area: "product_area",
+    category: "product_area",
+    ticket_id: "ticket_id",
+    ticketId: "ticket_id",
+    severity: "severity",
   },
   csm: {
-    health_score: 'health_score', healthScore: 'health_score',
-    renewal_risk: 'renewal_risk', renewalRisk: 'renewal_risk',
-    adoption: 'adoption', adoption_score: 'adoption',
-    outcomes_met: 'outcomes_met', outcomesMet: 'outcomes_met',
-    risk_register: 'risk_register', riskRegister: 'risk_register',
-    renewal_date: 'renewal_date', renewalDate: 'renewal_date',
-    arr: 'arr', acv: 'arr',
-    engagement_cadence: 'engagement_cadence', engagementCadence: 'engagement_cadence',
-    account_id: 'account_id', accountId: 'account_id',
-    success_plan: 'success_plan_id', successPlanId: 'success_plan_id',
+    health_score: "health_score",
+    healthScore: "health_score",
+    renewal_risk: "renewal_risk",
+    renewalRisk: "renewal_risk",
+    adoption: "adoption",
+    adoption_score: "adoption",
+    outcomes_met: "outcomes_met",
+    outcomesMet: "outcomes_met",
+    risk_register: "risk_register",
+    riskRegister: "risk_register",
+    renewal_date: "renewal_date",
+    renewalDate: "renewal_date",
+    arr: "arr",
+    acv: "arr",
+    engagement_cadence: "engagement_cadence",
+    engagementCadence: "engagement_cadence",
+    account_id: "account_id",
+    accountId: "account_id",
+    success_plan: "success_plan_id",
+    successPlanId: "success_plan_id",
   },
   marketing: {
-    campaign_name: 'campaign_name', name: 'campaign_name', campaignName: 'campaign_name',
-    campaign_type: 'campaign_type', type: 'campaign_type',
-    status: 'status', state: 'status',
-    channel: 'channel', medium: 'channel',
-    budget: 'budget', planned_cost: 'budget',
-    actual_spend: 'actual_spend', spend: 'actual_spend', cost: 'actual_spend',
-    impressions: 'impressions', views: 'impressions',
-    clicks: 'clicks', click_count: 'clicks',
-    conversions: 'conversions', conversion_count: 'conversions',
-    ctr: 'click_through_rate', click_through_rate: 'click_through_rate',
-    conversion_rate: 'conversion_rate', cvr: 'conversion_rate',
-    cpl: 'cost_per_lead', cost_per_lead: 'cost_per_lead',
-    cac: 'customer_acquisition_cost', acquisition_cost: 'customer_acquisition_cost',
-    roas: 'roas', return_on_ad_spend: 'roas',
-    revenue_attributed: 'revenue_attributed', attributed_revenue: 'revenue_attributed',
-    start_date: 'start_date', startDate: 'start_date',
-    end_date: 'end_date', endDate: 'end_date',
-    owner: 'owner_id', owner_id: 'owner_id',
-    utm_source: 'utm_source', source: 'utm_source',
-    utm_medium: 'utm_medium',
-    utm_campaign: 'utm_campaign',
-    lead_score: 'lead_score', score: 'lead_score',
-    open_rate: 'open_rate', openRate: 'open_rate',
-    bounce_rate: 'bounce_rate', bounceRate: 'bounce_rate',
-    unsubscribe_rate: 'unsubscribe_rate',
+    campaign_name: "campaign_name",
+    name: "campaign_name",
+    campaignName: "campaign_name",
+    campaign_type: "campaign_type",
+    type: "campaign_type",
+    status: "status",
+    state: "status",
+    channel: "channel",
+    medium: "channel",
+    budget: "budget",
+    planned_cost: "budget",
+    actual_spend: "actual_spend",
+    spend: "actual_spend",
+    cost: "actual_spend",
+    impressions: "impressions",
+    views: "impressions",
+    clicks: "clicks",
+    click_count: "clicks",
+    conversions: "conversions",
+    conversion_count: "conversions",
+    ctr: "click_through_rate",
+    click_through_rate: "click_through_rate",
+    conversion_rate: "conversion_rate",
+    cvr: "conversion_rate",
+    cpl: "cost_per_lead",
+    cost_per_lead: "cost_per_lead",
+    cac: "customer_acquisition_cost",
+    acquisition_cost: "customer_acquisition_cost",
+    roas: "roas",
+    return_on_ad_spend: "roas",
+    revenue_attributed: "revenue_attributed",
+    attributed_revenue: "revenue_attributed",
+    start_date: "start_date",
+    startDate: "start_date",
+    end_date: "end_date",
+    endDate: "end_date",
+    owner: "owner_id",
+    owner_id: "owner_id",
+    utm_source: "utm_source",
+    source: "utm_source",
+    utm_medium: "utm_medium",
+    utm_campaign: "utm_campaign",
+    lead_score: "lead_score",
+    score: "lead_score",
+    open_rate: "open_rate",
+    openRate: "open_rate",
+    bounce_rate: "bounce_rate",
+    bounceRate: "bounce_rate",
+    unsubscribe_rate: "unsubscribe_rate",
   },
   billing: {
-    customer: 'account_name', customer_name: 'account_name',
-    invoice_number: 'invoice_number', number: 'invoice_number', invoice_id: 'invoice_number',
-    amount: 'amount', total: 'amount', amount_due: 'amount',
-    currency: 'currency',
-    status: 'status', state: 'status',
-    due_date: 'due_date', dueDate: 'due_date',
-    paid_date: 'paid_date', paidAt: 'paid_date',
-    subscription: 'subscription_id', subscriptionId: 'subscription_id',
-    plan: 'plan_name', planName: 'plan_name',
-    interval: 'billing_cycle', billing_cycle: 'billing_cycle',
-    mrr: 'mrr', monthly_recurring_revenue: 'mrr',
-    arr: 'arr', annual_recurring_revenue: 'arr',
-    payment_method: 'payment_method', paymentMethod: 'payment_method',
-    payment_terms: 'payment_terms', paymentTerms: 'payment_terms',
-    discount: 'discount_percent', discount_percent: 'discount_percent',
-    tax: 'tax_amount', tax_amount: 'tax_amount',
-    refund_amount: 'refund_amount', refunded: 'refund_amount',
-    churn_date: 'churn_date', cancelled_at: 'churn_date',
-    cancellation_reason: 'cancellation_reason',
-    aging_bucket: 'aging_bucket', agingBucket: 'aging_bucket',
-    rev_rec_schedule: 'rev_rec_schedule', revRecSchedule: 'rev_rec_schedule',
-    dso_days: 'dso_days', dsoDays: 'dso_days',
-    contract_id: 'contract_id', contractId: 'contract_id',
+    customer: "account_name",
+    customer_name: "account_name",
+    invoice_number: "invoice_number",
+    number: "invoice_number",
+    invoice_id: "invoice_number",
+    amount: "amount",
+    total: "amount",
+    amount_due: "amount",
+    currency: "currency",
+    status: "status",
+    state: "status",
+    due_date: "due_date",
+    dueDate: "due_date",
+    paid_date: "paid_date",
+    paidAt: "paid_date",
+    subscription: "subscription_id",
+    subscriptionId: "subscription_id",
+    plan: "plan_name",
+    planName: "plan_name",
+    interval: "billing_cycle",
+    billing_cycle: "billing_cycle",
+    mrr: "mrr",
+    monthly_recurring_revenue: "mrr",
+    arr: "arr",
+    annual_recurring_revenue: "arr",
+    payment_method: "payment_method",
+    paymentMethod: "payment_method",
+    payment_terms: "payment_terms",
+    paymentTerms: "payment_terms",
+    discount: "discount_percent",
+    discount_percent: "discount_percent",
+    tax: "tax_amount",
+    tax_amount: "tax_amount",
+    refund_amount: "refund_amount",
+    refunded: "refund_amount",
+    churn_date: "churn_date",
+    cancelled_at: "churn_date",
+    cancellation_reason: "cancellation_reason",
+    aging_bucket: "aging_bucket",
+    agingBucket: "aging_bucket",
+    rev_rec_schedule: "rev_rec_schedule",
+    revRecSchedule: "rev_rec_schedule",
+    dso_days: "dso_days",
+    dsoDays: "dso_days",
+    contract_id: "contract_id",
+    contractId: "contract_id",
   },
   communication: {
-    text: 'text', message: 'text', content: 'text',
-    sender: 'sender', from: 'sender', author: 'sender',
-    channel: 'channel', channel_name: 'channel',
-    thread_ts: 'thread_id', threadId: 'thread_id',
-    timestamp: 'timestamp', ts: 'timestamp',
-    reactions: 'reactions',
-    attachments: 'attachments', files: 'attachments',
-    mentions: 'mentions',
-    sentiment: 'sentiment',
+    text: "text",
+    message: "text",
+    content: "text",
+    sender: "sender",
+    from: "sender",
+    author: "sender",
+    channel: "channel",
+    channel_name: "channel",
+    thread_ts: "thread_id",
+    threadId: "thread_id",
+    timestamp: "timestamp",
+    ts: "timestamp",
+    reactions: "reactions",
+    attachments: "attachments",
+    files: "attachments",
+    mentions: "mentions",
+    sentiment: "sentiment",
   },
   productivity: {
-    title: 'title', name: 'title',
-    content: 'content', body: 'content',
-    status: 'status', state: 'status',
-    tags: 'tags', labels: 'tags',
-    owner: 'owner_id', created_by: 'owner_id',
-    parent: 'parent_id', parentId: 'parent_id',
-    due_date: 'due_date', deadline: 'due_date',
-    completed_at: 'completed_at', completedAt: 'completed_at',
-    priority: 'priority',
-    project: 'project_id', projectId: 'project_id',
+    title: "title",
+    name: "title",
+    content: "content",
+    body: "content",
+    status: "status",
+    state: "status",
+    tags: "tags",
+    labels: "tags",
+    owner: "owner_id",
+    created_by: "owner_id",
+    parent: "parent_id",
+    parentId: "parent_id",
+    due_date: "due_date",
+    deadline: "due_date",
+    completed_at: "completed_at",
+    completedAt: "completed_at",
+    priority: "priority",
+    project: "project_id",
+    projectId: "project_id",
   },
   analytics: {
-    event_name: 'event_name', event: 'event_name',
-    distinct_id: 'user_id', userId: 'user_id', user_id: 'user_id',
-    properties: 'properties', data: 'properties',
-    timestamp: 'timestamp', time: 'timestamp',
-    session_id: 'session_id', sessionId: 'session_id',
-    page: 'page_url', page_url: 'page_url',
-    referrer: 'referrer', referer: 'referrer',
-    device: 'device', device_type: 'device',
-    country: 'country', geo_country: 'country',
-    conversion: 'conversion_value', value: 'conversion_value',
+    event_name: "event_name",
+    event: "event_name",
+    distinct_id: "user_id",
+    userId: "user_id",
+    user_id: "user_id",
+    properties: "properties",
+    data: "properties",
+    timestamp: "timestamp",
+    time: "timestamp",
+    session_id: "session_id",
+    sessionId: "session_id",
+    page: "page_url",
+    page_url: "page_url",
+    referrer: "referrer",
+    referer: "referrer",
+    device: "device",
+    device_type: "device",
+    country: "country",
+    geo_country: "country",
+    conversion: "conversion_value",
+    value: "conversion_value",
   },
   hr: {
-    full_name: 'full_name', name: 'full_name', displayName: 'full_name',
-    email: 'email', work_email: 'email',
-    department: 'department', dept: 'department',
-    title: 'title', job_title: 'title', position: 'title',
-    manager: 'manager_id', managerId: 'manager_id', reports_to: 'manager_id',
-    start_date: 'start_date', hire_date: 'start_date', hireDate: 'start_date',
-    end_date: 'end_date', termination_date: 'end_date',
-    employment_type: 'employment_type', type: 'employment_type',
-    location: 'location', office: 'location',
-    status: 'status', employment_status: 'status',
-    salary: 'annual_salary', compensation: 'annual_salary',
-    performance_rating: 'performance_rating', rating: 'performance_rating',
-    team: 'team', group: 'team',
+    full_name: "full_name",
+    name: "full_name",
+    displayName: "full_name",
+    email: "email",
+    work_email: "email",
+    department: "department",
+    dept: "department",
+    title: "title",
+    job_title: "title",
+    position: "title",
+    manager: "manager_id",
+    managerId: "manager_id",
+    reports_to: "manager_id",
+    start_date: "start_date",
+    hire_date: "start_date",
+    hireDate: "start_date",
+    end_date: "end_date",
+    termination_date: "end_date",
+    employment_type: "employment_type",
+    type: "employment_type",
+    location: "location",
+    office: "location",
+    status: "status",
+    employment_status: "status",
+    salary: "annual_salary",
+    compensation: "annual_salary",
+    performance_rating: "performance_rating",
+    rating: "performance_rating",
+    team: "team",
+    group: "team",
   },
   finance: {
-    amount: 'amount', total: 'amount', value: 'amount',
-    currency: 'currency',
-    status: 'status', state: 'status',
-    date: 'transaction_date', transaction_date: 'transaction_date',
-    due_date: 'due_date', dueDate: 'due_date',
-    category: 'category', expense_type: 'category',
-    vendor: 'vendor_name', vendor_name: 'vendor_name',
-    department: 'department', cost_center: 'department',
-    gl_account: 'gl_account', account_code: 'gl_account',
-    approved_by: 'approved_by', approver: 'approved_by',
-    po_number: 'po_number', purchase_order: 'po_number',
-    payment_method: 'payment_method',
-    tax_amount: 'tax_amount', tax: 'tax_amount',
-    invoice_number: 'invoice_number', reference: 'invoice_number',
+    amount: "amount",
+    total: "amount",
+    value: "amount",
+    currency: "currency",
+    status: "status",
+    state: "status",
+    date: "transaction_date",
+    transaction_date: "transaction_date",
+    due_date: "due_date",
+    dueDate: "due_date",
+    category: "category",
+    expense_type: "category",
+    vendor: "vendor_name",
+    vendor_name: "vendor_name",
+    department: "department",
+    cost_center: "department",
+    gl_account: "gl_account",
+    account_code: "gl_account",
+    approved_by: "approved_by",
+    approver: "approved_by",
+    po_number: "po_number",
+    purchase_order: "po_number",
+    payment_method: "payment_method",
+    tax_amount: "tax_amount",
+    tax: "tax_amount",
+    invoice_number: "invoice_number",
+    reference: "invoice_number",
   },
   legal: {
-    contract_name: 'contract_name', name: 'contract_name', title: 'contract_name',
-    contract_type: 'contract_type', type: 'contract_type',
-    status: 'status', state: 'status',
-    effective_date: 'effective_date', start_date: 'effective_date',
-    expiration_date: 'expiration_date', end_date: 'expiration_date',
-    total_value: 'total_value', value: 'total_value', amount: 'total_value',
-    governing_law: 'governing_law', jurisdiction: 'governing_law',
-    signatory: 'signatory_customer', signed_by: 'signatory_customer',
-    auto_renew: 'auto_renew', autoRenew: 'auto_renew',
-    document_url: 'document_url', doc_url: 'document_url',
-    owner: 'owner', assigned_to: 'owner',
-    framework: 'compliance_framework', compliance: 'compliance_framework',
+    contract_name: "contract_name",
+    name: "contract_name",
+    title: "contract_name",
+    contract_type: "contract_type",
+    type: "contract_type",
+    status: "status",
+    state: "status",
+    effective_date: "effective_date",
+    start_date: "effective_date",
+    expiration_date: "expiration_date",
+    end_date: "expiration_date",
+    total_value: "total_value",
+    value: "total_value",
+    amount: "total_value",
+    governing_law: "governing_law",
+    jurisdiction: "governing_law",
+    signatory: "signatory_customer",
+    signed_by: "signatory_customer",
+    auto_renew: "auto_renew",
+    autoRenew: "auto_renew",
+    document_url: "document_url",
+    doc_url: "document_url",
+    owner: "owner",
+    assigned_to: "owner",
+    framework: "compliance_framework",
+    compliance: "compliance_framework",
   },
 };
 
 // Required fields per entity type (all domains)
 const REQUIRED_FIELDS: Record<string, string[]> = {
   // Shared
-  contact: ['email'],
-  deal: ['deal_name'],
-  account: ['company_name'],
-  ticket: ['title'],
-  issue: ['title'],
-  message: ['text'],
+  contact: ["email"],
+  deal: ["deal_name"],
+  account: ["company_name"],
+  ticket: ["title"],
+  issue: ["title"],
+  message: ["text"],
   // Sales/RevOps
-  revenue_master: ['account_name', 'arr'],
-  forecast: ['period', 'forecast_category'],
-  quota: ['period', 'quota_amount'],
+  revenue_master: ["account_name", "arr"],
+  forecast: ["period", "forecast_category"],
+  quota: ["period", "quota_amount"],
   // Marketing
-  campaign: ['campaign_name'],
-  email_campaign: ['campaign_name', 'subject_line'],
+  campaign: ["campaign_name"],
+  email_campaign: ["campaign_name", "subject_line"],
   // Support
-  knowledge_article: ['title'],
-  bug_report: ['title', 'severity'],
+  knowledge_article: ["title"],
+  bug_report: ["title", "severity"],
   // Finance
-  invoice: ['amount', 'currency'],
-  payment: ['amount'],
-  budget: ['department', 'allocated_amount'],
-  expense: ['amount', 'category'],
+  invoice: ["amount", "currency"],
+  payment: ["amount"],
+  budget: ["department", "allocated_amount"],
+  expense: ["amount", "category"],
   // Legal
-  contract: ['contract_name'],
-  compliance_check: ['framework', 'requirement_name'],
+  contract: ["contract_name"],
+  compliance_check: ["framework", "requirement_name"],
   // HR
-  employee: ['full_name', 'email'],
-  candidate: ['full_name', 'email'],
-  job_posting: ['title', 'department'],
+  employee: ["full_name", "email"],
+  candidate: ["full_name", "email"],
+  job_posting: ["title", "department"],
   // Engineering
-  eng_project: ['project_name'],
-  sprint: ['sprint_name'],
-  pull_request: ['title', 'repository'],
-  deployment: ['service_name', 'version'],
-  incident: ['title', 'severity'],
+  eng_project: ["project_name"],
+  sprint: ["sprint_name"],
+  pull_request: ["title", "repository"],
+  deployment: ["service_name", "version"],
+  incident: ["title", "severity"],
   // Personal
-  personal_task: ['title'],
-  personal_goal: ['title'],
-  note: ['content'],
+  personal_task: ["title"],
+  personal_goal: ["title"],
+  note: ["content"],
 };
 
 function toSnakeCase(str: string): string {
   return str
-    .replace(/([a-z])([A-Z])/g, '$1_$2')
-    .replace(/[\s-]+/g, '_')
+    .replace(/([a-z])([A-Z])/g, "$1_$2")
+    .replace(/[\s-]+/g, "_")
     .toLowerCase();
 }
 
@@ -442,57 +678,62 @@ async function stage1_Analyzer(data: any, ctx: IngestionContext): Promise<Pipeli
       tenant_id: ctx.tenant_id,
       request_id: ctx.requestId,
       received_at: new Date().toISOString(),
-      data_kind: 'unknown',
-      domain: DOMAIN_MAP[ctx.source] || 'general',
-      sensitivity: 'internal',
+      data_kind: "unknown",
+      domain: DOMAIN_MAP[ctx.source] || "general",
+      sensitivity: "internal",
       pii_fields: [],
-      entity_type: '',
+      entity_type: "",
       is_duplicate: false,
       validation_errors: [],
       validation_warnings: [],
     },
     canonical: {},
-    write_plan: { spine: false, context_store: false, audit: true, targets: ['audit'] },
+    write_plan: { spine: false, context_store: false, audit: true, targets: ["audit"] },
     children: [],
   };
 
-  console.log(`[S1:Analyzer] fingerprint=${fingerprint.slice(0, 12)}… source=${ctx.source} tenant=${ctx.tenant_id}`);
+  console.log(
+    `[S1:Analyzer] fingerprint=${fingerprint.slice(0, 12)}… source=${ctx.source} tenant=${ctx.tenant_id}`
+  );
   return envelope;
 }
 
 /**
  * S2: Classifier — Detect data_kind, domain, PII sensitivity
  */
-async function stage2_Classifier(envelope: PipelineEnvelope, ctx: IngestionContext): Promise<PipelineEnvelope> {
+async function stage2_Classifier(
+  envelope: PipelineEnvelope,
+  ctx: IngestionContext
+): Promise<PipelineEnvelope> {
   const raw = envelope.raw;
   const jsonStr = JSON.stringify(raw).toLowerCase();
 
   // Detect data_kind from content shape
-  const entityScore = ENTITY_KEYWORDS.filter(k => jsonStr.includes(k)).length;
-  const activityScore = ACTIVITY_KEYWORDS.filter(k => jsonStr.includes(k)).length;
-  const eventScore = EVENT_KEYWORDS.filter(k => jsonStr.includes(k)).length;
+  const entityScore = ENTITY_KEYWORDS.filter((k) => jsonStr.includes(k)).length;
+  const activityScore = ACTIVITY_KEYWORDS.filter((k) => jsonStr.includes(k)).length;
+  const eventScore = EVENT_KEYWORDS.filter((k) => jsonStr.includes(k)).length;
 
   if (entityScore > activityScore && entityScore > eventScore) {
-    envelope.meta.data_kind = 'entity';
+    envelope.meta.data_kind = "entity";
   } else if (activityScore > eventScore) {
-    envelope.meta.data_kind = 'activity';
+    envelope.meta.data_kind = "activity";
   } else if (eventScore > 0) {
-    envelope.meta.data_kind = 'event';
+    envelope.meta.data_kind = "event";
   }
 
   // Derive entity_type from __meta or field inspection
   if (raw?.__meta?.event_type) {
-    envelope.meta.entity_type = raw.__meta.event_type.split('.').pop() || 'generic';
+    envelope.meta.entity_type = raw.__meta.event_type.split(".").pop() || "generic";
   } else if (raw?.type) {
     envelope.meta.entity_type = String(raw.type);
   } else if (raw?.object) {
     envelope.meta.entity_type = String(raw.object);
   } else {
     // Guess from presence of key fields
-    if (raw?.email || raw?.first_name || raw?.firstname) envelope.meta.entity_type = 'contact';
-    else if (raw?.deal_name || raw?.dealname || raw?.amount) envelope.meta.entity_type = 'deal';
-    else if (raw?.company_name || raw?.companyname) envelope.meta.entity_type = 'account';
-    else envelope.meta.entity_type = 'generic';
+    if (raw?.email || raw?.first_name || raw?.firstname) envelope.meta.entity_type = "contact";
+    else if (raw?.deal_name || raw?.dealname || raw?.amount) envelope.meta.entity_type = "deal";
+    else if (raw?.company_name || raw?.companyname) envelope.meta.entity_type = "account";
+    else envelope.meta.entity_type = "generic";
   }
 
   // Override domain if category is provided
@@ -510,32 +751,42 @@ async function stage2_Classifier(envelope: PipelineEnvelope, ctx: IngestionConte
   }
   envelope.meta.pii_fields = piiFound;
 
-  if (piiFound.includes('ssn') || piiFound.includes('credit_card')) {
-    envelope.meta.sensitivity = 'restricted';
+  if (piiFound.includes("ssn") || piiFound.includes("credit_card")) {
+    envelope.meta.sensitivity = "restricted";
   } else if (piiFound.length > 0) {
-    envelope.meta.sensitivity = 'confidential';
+    envelope.meta.sensitivity = "confidential";
   }
 
-  console.log(`[S2:Classifier] kind=${envelope.meta.data_kind} entity=${envelope.meta.entity_type} domain=${envelope.meta.domain} sensitivity=${envelope.meta.sensitivity} pii=[${piiFound}]`);
+  console.log(
+    `[S2:Classifier] kind=${envelope.meta.data_kind} entity=${envelope.meta.entity_type} domain=${envelope.meta.domain} sensitivity=${envelope.meta.sensitivity} pii=[${piiFound}]`
+  );
   return envelope;
 }
 
 /**
  * S3: Filter — Idempotency (D1 fingerprint check), tenant validation
  */
-async function stage3_Filter(envelope: PipelineEnvelope, ctx: IngestionContext): Promise<PipelineEnvelope> {
+async function stage3_Filter(
+  envelope: PipelineEnvelope,
+  ctx: IngestionContext
+): Promise<PipelineEnvelope> {
   // Tenant validation
-  if (!ctx.tenant_id || ctx.tenant_id === 'default') {
-    envelope.meta.validation_warnings.push('Tenant ID is missing or default');
+  if (!ctx.tenant_id || ctx.tenant_id === "default") {
+    envelope.meta.validation_warnings.push("Tenant ID is missing or default");
   }
 
   // Adaptive Spine: skip if domain not in tenant's Spine config
   if (ctx.allowedDomainKeys && ctx.allowedDomainKeys.length > 0) {
-    const domain = envelope.meta.domain || '';
+    const domain = envelope.meta.domain || "";
     if (!ctx.allowedDomainKeys.includes(domain)) {
       (envelope as any).meta = { ...envelope.meta, skipped: true };
-      (envelope as any).__pipeline = { skip_reason: 'domain not in tenant Spine config', skipped: true };
-      console.log(`[S3:Filter] Skipped — domain ${domain} not in tenant allowed domains [${ctx.allowedDomainKeys.join(', ')}]`);
+      (envelope as any).__pipeline = {
+        skip_reason: "domain not in tenant Spine config",
+        skipped: true,
+      };
+      console.log(
+        `[S3:Filter] Skipped — domain ${domain} not in tenant allowed domains [${ctx.allowedDomainKeys.join(", ")}]`
+      );
       return envelope;
     }
   }
@@ -544,19 +795,23 @@ async function stage3_Filter(envelope: PipelineEnvelope, ctx: IngestionContext):
   if (ctx.db) {
     try {
       const existing = await ctx.db
-        .prepare('SELECT fingerprint FROM processed_fingerprints WHERE fingerprint = ?')
+        .prepare("SELECT fingerprint FROM processed_fingerprints WHERE fingerprint = ?")
         .bind(envelope.fingerprint)
         .first();
 
       if (existing) {
         envelope.meta.is_duplicate = true;
-        console.log(`[S3:Filter] DUPLICATE detected — fingerprint=${envelope.fingerprint.slice(0, 12)}…`);
+        console.log(
+          `[S3:Filter] DUPLICATE detected — fingerprint=${envelope.fingerprint.slice(0, 12)}…`
+        );
         return envelope;
       }
 
       // Insert fingerprint for future dedup
       await ctx.db
-        .prepare('INSERT INTO processed_fingerprints (fingerprint, tenant_id, source, entity_type) VALUES (?, ?, ?, ?)')
+        .prepare(
+          "INSERT INTO processed_fingerprints (fingerprint, tenant_id, source, entity_type) VALUES (?, ?, ?, ?)"
+        )
         .bind(envelope.fingerprint, ctx.tenant_id, ctx.source, envelope.meta.entity_type)
         .run();
     } catch (err) {
@@ -572,7 +827,10 @@ async function stage3_Filter(envelope: PipelineEnvelope, ctx: IngestionContext):
 /**
  * S4: Refiner — Split composites, extract cross-ref IDs, normalize field names
  */
-async function stage4_Refiner(envelope: PipelineEnvelope, ctx: IngestionContext): Promise<PipelineEnvelope> {
+async function stage4_Refiner(
+  envelope: PipelineEnvelope,
+  _ctx: IngestionContext
+): Promise<PipelineEnvelope> {
   const raw = envelope.raw;
 
   // Detect and split composite payloads (arrays or nested collections)
@@ -592,10 +850,10 @@ async function stage4_Refiner(envelope: PipelineEnvelope, ctx: IngestionContext)
 
   // Normalize field names to snake_case on the primary object
   const target = envelope.children.length > 0 ? envelope.children[0] : raw;
-  if (target && typeof target === 'object' && !Array.isArray(target)) {
+  if (target && typeof target === "object" && !Array.isArray(target)) {
     const normalized: Record<string, unknown> = {};
     for (const [key, value] of Object.entries(target)) {
-      if (key.startsWith('__')) {
+      if (key.startsWith("__")) {
         normalized[key] = value; // Preserve meta keys
       } else {
         normalized[toSnakeCase(key)] = value;
@@ -608,7 +866,14 @@ async function stage4_Refiner(envelope: PipelineEnvelope, ctx: IngestionContext)
   }
 
   // Extract cross-reference IDs from the raw data
-  const crossRefKeys = ['id', 'external_id', 'hubspot_id', 'salesforce_id', 'stripe_id', 'github_id'];
+  const crossRefKeys = [
+    "id",
+    "external_id",
+    "hubspot_id",
+    "salesforce_id",
+    "stripe_id",
+    "github_id",
+  ];
   for (const key of crossRefKeys) {
     const val = raw?.[key] || raw?.[toSnakeCase(key)];
     if (val) {
@@ -616,21 +881,26 @@ async function stage4_Refiner(envelope: PipelineEnvelope, ctx: IngestionContext)
     }
   }
 
-  console.log(`[S4:Refiner] children=${envelope.children.length} crossRefs=${Object.keys(envelope.canonical).filter(k => k.startsWith('xref_')).length}`);
+  console.log(
+    `[S4:Refiner] children=${envelope.children.length} crossRefs=${Object.keys(envelope.canonical).filter((k) => k.startsWith("xref_")).length}`
+  );
   return envelope;
 }
 
 /**
  * S5: Extractor — Map fields to canonical schema
  */
-async function stage5_Extractor(envelope: PipelineEnvelope, ctx: IngestionContext): Promise<PipelineEnvelope> {
+async function stage5_Extractor(
+  envelope: PipelineEnvelope,
+  _ctx: IngestionContext
+): Promise<PipelineEnvelope> {
   const domain = envelope.meta.domain;
   const fieldMap = CANONICAL_FIELDS[domain] || {};
   const source = envelope.children.length > 0 ? envelope.children[0] : envelope.raw;
 
-  if (source && typeof source === 'object') {
+  if (source && typeof source === "object") {
     for (const [rawKey, value] of Object.entries(source)) {
-      if (rawKey.startsWith('__')) continue;
+      if (rawKey.startsWith("__")) continue;
       const snakeKey = toSnakeCase(rawKey);
       const canonicalKey = fieldMap[snakeKey] || fieldMap[rawKey];
       if (canonicalKey) {
@@ -643,26 +913,31 @@ async function stage5_Extractor(envelope: PipelineEnvelope, ctx: IngestionContex
   }
 
   // Extract text content for context store
-  const textFields = ['description', 'body', 'text', 'content', 'notes', 'summary'];
+  const textFields = ["description", "body", "text", "content", "notes", "summary"];
   const texts: string[] = [];
   for (const field of textFields) {
     const val = (source as any)?.[field];
-    if (val && typeof val === 'string' && val.length > 50) {
+    if (val && typeof val === "string" && val.length > 50) {
       texts.push(val);
     }
   }
   if (texts.length > 0) {
-    (envelope.canonical as any).__text_content = texts.join('\n\n');
+    (envelope.canonical as any).__text_content = texts.join("\n\n");
   }
 
-  console.log(`[S5:Extractor] mapped ${Object.keys(envelope.canonical).length} canonical fields, ${texts.length} text blocks`);
+  console.log(
+    `[S5:Extractor] mapped ${Object.keys(envelope.canonical).length} canonical fields, ${texts.length} text blocks`
+  );
   return envelope;
 }
 
 /**
  * S6: Validator — Required fields, type checks, warning/error flagging
  */
-async function stage6_Validator(envelope: PipelineEnvelope, ctx: IngestionContext): Promise<PipelineEnvelope> {
+async function stage6_Validator(
+  envelope: PipelineEnvelope,
+  _ctx: IngestionContext
+): Promise<PipelineEnvelope> {
   const entityType = envelope.meta.entity_type;
   const required = REQUIRED_FIELDS[entityType] || [];
 
@@ -674,18 +949,18 @@ async function stage6_Validator(envelope: PipelineEnvelope, ctx: IngestionContex
   }
 
   // Type validations
-  const emailVal = envelope.canonical['email'];
-  if (emailVal && typeof emailVal === 'string') {
+  const emailVal = envelope.canonical["email"];
+  if (emailVal && typeof emailVal === "string") {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) {
       envelope.meta.validation_warnings.push(`Invalid email format: ${emailVal}`);
     }
   }
 
   // Date field parsing
-  const dateFields = ['close_date', 'created_at', 'updated_at', 'due_date'];
+  const dateFields = ["close_date", "created_at", "updated_at", "due_date"];
   for (const df of dateFields) {
     const val = envelope.canonical[df];
-    if (val && typeof val === 'string') {
+    if (val && typeof val === "string") {
       const parsed = new Date(val);
       if (isNaN(parsed.getTime())) {
         envelope.meta.validation_warnings.push(`Unparseable date in ${df}: ${val}`);
@@ -696,12 +971,12 @@ async function stage6_Validator(envelope: PipelineEnvelope, ctx: IngestionContex
   }
 
   // Numeric fields
-  if (envelope.canonical['amount'] !== undefined) {
-    const num = Number(envelope.canonical['amount']);
+  if (envelope.canonical["amount"] !== undefined) {
+    const num = Number(envelope.canonical["amount"]);
     if (isNaN(num)) {
-      envelope.meta.validation_warnings.push(`Non-numeric amount: ${envelope.canonical['amount']}`);
+      envelope.meta.validation_warnings.push(`Non-numeric amount: ${envelope.canonical["amount"]}`);
     } else {
-      envelope.canonical['amount'] = num;
+      envelope.canonical["amount"] = num;
     }
   }
 
@@ -714,32 +989,37 @@ async function stage6_Validator(envelope: PipelineEnvelope, ctx: IngestionContex
 /**
  * S7: Split Router — Generate write plan
  */
-async function stage7_SplitRouter(envelope: PipelineEnvelope, ctx: IngestionContext): Promise<PipelineEnvelope> {
-  const targets: string[] = ['audit']; // Always write audit trace
+async function stage7_SplitRouter(
+  envelope: PipelineEnvelope,
+  _ctx: IngestionContext
+): Promise<PipelineEnvelope> {
+  const targets: string[] = ["audit"]; // Always write audit trace
 
   // Skip Spine write if duplicate or too many validation errors
   if (envelope.meta.is_duplicate) {
     console.log(`[S7:SplitRouter] Skipping writes — duplicate`);
-    envelope.write_plan = { spine: false, context_store: false, audit: true, targets: ['audit'] };
+    envelope.write_plan = { spine: false, context_store: false, audit: true, targets: ["audit"] };
     return envelope;
   }
 
   if (envelope.meta.validation_errors.length > 3) {
-    console.log(`[S7:SplitRouter] Routing to DLQ — ${envelope.meta.validation_errors.length} errors`);
-    targets.push('dlq');
+    console.log(
+      `[S7:SplitRouter] Routing to DLQ — ${envelope.meta.validation_errors.length} errors`
+    );
+    targets.push("dlq");
     envelope.write_plan = { spine: false, context_store: false, audit: true, targets };
     return envelope;
   }
 
   // Route to Spine if it's a valid entity or activity
-  if (envelope.meta.data_kind === 'entity' || envelope.meta.data_kind === 'activity') {
-    targets.push('spine');
+  if (envelope.meta.data_kind === "entity" || envelope.meta.data_kind === "activity") {
+    targets.push("spine");
     envelope.write_plan.spine = true;
   }
 
   // Route to Context Store if we extracted text content
   if ((envelope.canonical as any).__text_content) {
-    targets.push('context_store');
+    targets.push("context_store");
     envelope.write_plan.context_store = true;
   }
 
@@ -756,9 +1036,14 @@ async function stage7_SplitRouter(envelope: PipelineEnvelope, ctx: IngestionCont
  * This stage prepares the final payload shape and logs the audit trace.
  * Heavy writes are deferred to the existing pipeline.ts flow.
  */
-async function stage8_Writers(envelope: PipelineEnvelope, ctx: IngestionContext): Promise<PipelineEnvelope> {
+async function stage8_Writers(
+  envelope: PipelineEnvelope,
+  ctx: IngestionContext
+): Promise<PipelineEnvelope> {
   // Audit trace (always)
-  console.log(`[S8:Writers] audit trace: request=${ctx.requestId} fp=${envelope.fingerprint.slice(0, 12)}… targets=[${envelope.write_plan.targets}]`);
+  console.log(
+    `[S8:Writers] audit trace: request=${ctx.requestId} fp=${envelope.fingerprint.slice(0, 12)}… targets=[${envelope.write_plan.targets}]`
+  );
 
   // Enqueue for async AI analysis
   if (ctx.thinkQueue && envelope.write_plan.spine) {
@@ -799,7 +1084,7 @@ export async function run8StagePipeline(data: any, ctx: IngestionContext): Promi
     try {
       const result = await fn();
       const duration = Date.now() - start;
-      const metric: StageMetrics = { stage: stageName, duration_ms: duration, status: 'ok' };
+      const metric: StageMetrics = { stage: stageName, duration_ms: duration, status: "ok" };
       stageTimings.push(metric);
       emitStageMetric({ ...metric, tenant_id: ctx.tenant_id, request_id: ctx.requestId });
       return result;
@@ -816,7 +1101,12 @@ export async function run8StagePipeline(data: any, ctx: IngestionContext): Promi
         S8_Writers: PIPELINE_ERROR_CODES.S8_WRITE_FAILED,
       };
       const errorCode = err.code || codeMap[stageName] || `${stageName}_FAILED`;
-      const metric: StageMetrics = { stage: stageName, duration_ms: duration, status: 'error', error_code: errorCode };
+      const metric: StageMetrics = {
+        stage: stageName,
+        duration_ms: duration,
+        status: "error",
+        error_code: errorCode,
+      };
       stageTimings.push(metric);
       emitStageMetric({ ...metric, tenant_id: ctx.tenant_id, request_id: ctx.requestId });
       const wrapped = new Error(err.message || String(err)) as Error & { code: string };
@@ -826,17 +1116,19 @@ export async function run8StagePipeline(data: any, ctx: IngestionContext): Promi
   }
 
   // S1: Analyzer
-  envelope = await timed('S1_Analyzer', () => stage1_Analyzer(data, ctx));
+  envelope = await timed("S1_Analyzer", () => stage1_Analyzer(data, ctx));
 
   // S2: Classifier
-  envelope = await timed('S2_Classifier', () => stage2_Classifier(envelope, ctx));
+  envelope = await timed("S2_Classifier", () => stage2_Classifier(envelope, ctx));
 
   // S3: Filter (dedup + Adaptive Spine domain filter)
-  envelope = await timed('S3_Filter', () => stage3_Filter(envelope, ctx));
+  envelope = await timed("S3_Filter", () => stage3_Filter(envelope, ctx));
 
   // Short-circuit on duplicate
   if (envelope.meta.is_duplicate) {
-    console.log(`[Pipeline] Duplicate detected — returning early (${Date.now() - pipelineStart}ms)`);
+    console.log(
+      `[Pipeline] Duplicate detected — returning early (${Date.now() - pipelineStart}ms)`
+    );
     return {
       ...envelope.canonical,
       __pipeline: {
@@ -851,7 +1143,9 @@ export async function run8StagePipeline(data: any, ctx: IngestionContext): Promi
 
   // Short-circuit when domain not in tenant Spine config (Adaptive Spine)
   if ((envelope.meta as any).skipped && (envelope as any).__pipeline?.skip_reason) {
-    console.log(`[Pipeline] Skipped (tenant domain filter) — ${(envelope as any).__pipeline.skip_reason} (${Date.now() - pipelineStart}ms)`);
+    console.log(
+      `[Pipeline] Skipped (tenant domain filter) — ${(envelope as any).__pipeline.skip_reason} (${Date.now() - pipelineStart}ms)`
+    );
     return {
       ...envelope.canonical,
       __pipeline: {
@@ -866,19 +1160,19 @@ export async function run8StagePipeline(data: any, ctx: IngestionContext): Promi
   }
 
   // S4: Refiner
-  envelope = await timed('S4_Refiner', () => stage4_Refiner(envelope, ctx));
+  envelope = await timed("S4_Refiner", () => stage4_Refiner(envelope, ctx));
 
   // S5: Extractor
-  envelope = await timed('S5_Extractor', () => stage5_Extractor(envelope, ctx));
+  envelope = await timed("S5_Extractor", () => stage5_Extractor(envelope, ctx));
 
   // S6: Validator
-  envelope = await timed('S6_Validator', () => stage6_Validator(envelope, ctx));
+  envelope = await timed("S6_Validator", () => stage6_Validator(envelope, ctx));
 
   // S7: Split Router
-  envelope = await timed('S7_SplitRouter', () => stage7_SplitRouter(envelope, ctx));
+  envelope = await timed("S7_SplitRouter", () => stage7_SplitRouter(envelope, ctx));
 
   // S8: Writers
-  envelope = await timed('S8_Writers', () => stage8_Writers(envelope, ctx));
+  envelope = await timed("S8_Writers", () => stage8_Writers(envelope, ctx));
 
   const totalMs = Date.now() - pipelineStart;
   console.log(`[Pipeline] Complete: ${totalMs}ms, ${stageTimings.length} stages`);

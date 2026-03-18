@@ -43,7 +43,7 @@ test.describe("Conversion Funnel", () => {
         !e.includes("Non-Error") &&
         !e.includes("hydration") &&
         !e.includes("Hydration") &&
-        !e.includes("already been declared"),
+        !e.includes("already been declared")
     );
     expect(criticalErrors).toHaveLength(0);
   });
@@ -53,7 +53,7 @@ test.describe("Conversion Funnel", () => {
 
     // Find all link/button elements that look like CTAs
     const ctas = page.locator(
-      'a[href*="signup"], a[href*="app"], button:has-text("Start"), button:has-text("Get")',
+      'a[href*="signup"], a[href*="app"], button:has-text("Start"), button:has-text("Get")'
     );
     const count = await ctas.count();
 

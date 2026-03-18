@@ -3,6 +3,10 @@ main = "src/index.ts"
 compatibility_date = "2024-12-01"
 compatibility_flags = ["nodejs_compat"]
 
+# Local dev: optional vars (secrets from .dev.vars or Secrets Store)
+[vars]
+ENVIRONMENT = "development"
+
 # Secrets from Cloudflare Secrets Store — replace 1fd83fc5881e4cd296ae3c2fbe80693c (see docs/SECRETS_STORE_SETUP.md)
 [[secrets_store_secrets]]
 binding = "SUPABASE_URL"
@@ -18,6 +22,8 @@ secret_name = "SUPABASE_SERVICE_ROLE_KEY"
 binding = "GITHUB_WEBHOOK_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "GITHUB_WEBHOOK_SECRET"
+
+# Optional: Figma tools — add FIGMA_ACCESS_TOKEN via Dashboard or: wrangler secret put FIGMA_ACCESS_TOKEN
 
 # MCP sessions -> knowledge queue
 [[queues.producers]]

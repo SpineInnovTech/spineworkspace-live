@@ -21,10 +21,10 @@
 
 ## Summary
 
-| Domain                 | Attach in                          | Purpose        |
-|------------------------|-------------------------------------|----------------|
-| **app.integratewise.ai** | Pages project → Custom domains     | SPA (apps/web) |
-| **integratewise.ai**     | Pages or marketing project → Custom domains | Marketing / root |
-| **API (e.g. api.* or gateway.*)** | Zone → Workers Routes (and DNS) | Gateway Worker |
+| Domain                            | Attach in                                   | Purpose          |
+| --------------------------------- | ------------------------------------------- | ---------------- |
+| **app.integratewise.ai**          | Pages project → Custom domains              | SPA (apps/web)   |
+| **integratewise.ai**              | Pages or marketing project → Custom domains | Marketing / root |
+| **API (e.g. api._ or gateway._)** | Zone → Workers Routes (and DNS)             | Gateway Worker   |
 
 After adding the custom domain on the Pages project, it may take a few minutes for the certificate and the “custom domains” list to update.

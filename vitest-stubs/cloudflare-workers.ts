@@ -6,7 +6,7 @@
 export class DurableObject {
   constructor(_state: unknown, _env: Record<string, unknown>) {}
   async fetch(_request: Request): Promise<Response> {
-    return new Response('OK', { status: 200 });
+    return new Response("OK", { status: 200 });
   }
 }
 

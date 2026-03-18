@@ -1,9 +1,26 @@
 import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import {
-  Send, Bot, User, Sparkles, Zap, Building2, TrendingUp,
-  AlertTriangle, RefreshCw, Clock, ChevronRight, FileText,
-  Target, Database, BarChart3, CheckCircle2, Copy, ThumbsUp, ThumbsDown, Loader2
+  Send,
+  Bot,
+  User,
+  Sparkles,
+  Zap,
+  Building2,
+  TrendingUp,
+  AlertTriangle,
+  RefreshCw,
+  Clock,
+  ChevronRight,
+  FileText,
+  Target,
+  Database,
+  BarChart3,
+  CheckCircle2,
+  Copy,
+  ThumbsUp,
+  ThumbsDown,
+  Loader2,
 } from "lucide-react";
 import { Card, CardContent } from "./ui/card";
 import { Button } from "./ui/button";
@@ -11,7 +28,7 @@ import { ScrollArea } from "./ui/scroll-area";
 import { Badge } from "./ui/badge";
 import { useSpine } from "./spine/spine-client";
 import { type CTXEnum } from "./spine/types";
-import { projectId, publicAnonKey } from '../utils/supabase/info';
+import { projectId, publicAnonKey } from "../utils/supabase/info";
 
 interface ChatMessage {
   id: string;
@@ -32,9 +49,17 @@ interface InsightCard {
 }
 
 const SUGGESTED_PROMPTS = [
-  { icon: Building2, text: "Which accounts are at risk of churning this quarter?", category: "Accounts" },
+  {
+    icon: Building2,
+    text: "Which accounts are at risk of churning this quarter?",
+    category: "Accounts",
+  },
   { icon: TrendingUp, text: "Show me our expansion pipeline and signals", category: "Growth" },
-  { icon: AlertTriangle, text: "What critical incidents need attention today?", category: "Alerts" },
+  {
+    icon: AlertTriangle,
+    text: "What critical incidents need attention today?",
+    category: "Alerts",
+  },
   { icon: BarChart3, text: "How are we tracking against our quarterly goals?", category: "Goals" },
   { icon: Target, text: "Which team members are overloaded right now?", category: "Team" },
   { icon: Database, text: "Summarize the data health across all integrations", category: "Data" },
@@ -55,43 +80,50 @@ export function AIChat({ activeCtx }: { activeCtx: CTXEnum }) {
 
   const sendMessage = async (text: string) => {
     if (!text.trim()) return;
-    
-    const userMsg: ChatMessage = { 
-      id: `u${Date.now()}`, 
-      role: "user", 
-      content: text, 
-      timestamp: new Date() 
+
+    const userMsg: ChatMessage = {
+      id: `u${Date.now()}`,
+      role: "user",
+      content: text,
+      timestamp: new Date(),
     };
-    
-    setMessages(prev => [...prev, userMsg]);
+
+    setMessages((prev) => [...prev, userMsg]);
     setInput("");
     setIsTyping(true);
 
     try {
       // API call disabled while fixing 403 deploy error
       // Mocking response instead
-      await new Promise(res => setTimeout(res, 800));
+      await new Promise((res) => setTimeout(res, 800));
       const data = {
         id: `mock-${Date.now()}`,
         role: "assistant",
         content: `You asked: "${text}". I am currently running in mock mode because the edge function deployment is failing.`,
         timestamp: new Date().toISOString(),
-        suggestions: ["Tell me more"]
+        suggestions: ["Tell me more"],
       };
 
-      setMessages(prev => [...prev, {
-        ...data,
-        timestamp: new Date(data.timestamp)
-      } as ChatMessage]);
+      setMessages((prev) => [
+        ...prev,
+        {
+          ...data,
+          timestamp: new Date(data.timestamp),
+        } as ChatMessage,
+      ]);
     } catch (err) {
       console.error("AI Chat Error:", err);
-      setMessages(prev => [...prev, {
-        id: `e${Date.now()}`,
-        role: "assistant",
-        content: "I'm sorry, I'm having trouble connecting to my intelligence core. Please check your connection or try again later.",
-        timestamp: new Date(),
-        suggestions: ["Retry", "Check system status"]
-      }]);
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `e${Date.now()}`,
+          role: "assistant",
+          content:
+            "I'm sorry, I'm having trouble connecting to my intelligence core. Please check your connection or try again later.",
+          timestamp: new Date(),
+          suggestions: ["Retry", "Check system status"],
+        },
+      ]);
     } finally {
       setIsTyping(false);
     }
@@ -107,7 +139,9 @@ export function AIChat({ activeCtx }: { activeCtx: CTXEnum }) {
           </div>
           <div>
             <h2 className="text-lg font-bold">IntegrateWise Intelligence</h2>
-            <p className="text-[10px] text-muted-foreground">Ask anything about your data, accounts, goals, or team activity</p>
+            <p className="text-[10px] text-muted-foreground">
+              Ask anything about your data, accounts, goals, or team activity
+            </p>
           </div>
           <Badge variant="outline" className="ml-auto text-[9px] font-bold gap-1">
             <div className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
@@ -124,7 +158,10 @@ export function AIChat({ activeCtx }: { activeCtx: CTXEnum }) {
               <Sparkles className="w-8 h-8 text-[#3F5185]" />
             </div>
             <h3 className="text-lg font-bold mb-1">How can I help?</h3>
-            <p className="text-sm text-muted-foreground mb-6 max-w-sm">I can query your connected tools, surface insights, track goals, and help you take action — all from one conversation.</p>
+            <p className="text-sm text-muted-foreground mb-6 max-w-sm">
+              I can query your connected tools, surface insights, track goals, and help you take
+              action — all from one conversation.
+            </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-w-lg w-full">
               {SUGGESTED_PROMPTS.map((prompt, i) => (
                 <button
@@ -143,14 +180,21 @@ export function AIChat({ activeCtx }: { activeCtx: CTXEnum }) {
           </div>
         )}
 
-        {messages.map(msg => (
-          <motion.div key={msg.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className={`flex gap-3 ${msg.role === "user" ? "justify-end" : ""}`}>
+        {messages.map((msg) => (
+          <motion.div
+            key={msg.id}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            className={`flex gap-3 ${msg.role === "user" ? "justify-end" : ""}`}
+          >
             {msg.role === "assistant" && (
               <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-[#3F5185] to-[#14B8A6] flex items-center justify-center shrink-0 mt-0.5">
                 <Bot className="w-3.5 h-3.5 text-white" />
               </div>
             )}
-            <div className={`max-w-[85%] ${msg.role === "user" ? "bg-[#3F5185] text-white rounded-2xl rounded-br-md px-4 py-2.5" : ""}`}>
+            <div
+              className={`max-w-[85%] ${msg.role === "user" ? "bg-[#3F5185] text-white rounded-2xl rounded-br-md px-4 py-2.5" : ""}`}
+            >
               {msg.role === "assistant" && (
                 <div className="space-y-3">
                   <p className="text-sm leading-relaxed">{msg.content}</p>
@@ -158,7 +202,8 @@ export function AIChat({ activeCtx }: { activeCtx: CTXEnum }) {
                     <div className="flex flex-wrap gap-1">
                       {msg.sources.map((s, i) => (
                         <Badge key={i} variant="outline" className="text-[8px] font-mono gap-1">
-                          <Database className="w-2.5 h-2.5" />{s.tool}: {s.entity}
+                          <Database className="w-2.5 h-2.5" />
+                          {s.tool}: {s.entity}
                         </Badge>
                       ))}
                     </div>
@@ -166,13 +211,20 @@ export function AIChat({ activeCtx }: { activeCtx: CTXEnum }) {
                   {msg.cards && (
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       {msg.cards.map((card, i) => (
-                        <Card key={i} className="border shadow-sm hover:shadow-md transition-all cursor-pointer">
+                        <Card
+                          key={i}
+                          className="border shadow-sm hover:shadow-md transition-all cursor-pointer"
+                        >
                           <CardContent className="p-3">
                             <div className="flex items-start justify-between mb-1">
                               <h4 className="text-xs font-bold">{card.title}</h4>
-                              <Badge className={`${card.color} text-white border-0 text-[8px]`}>{card.value}</Badge>
+                              <Badge className={`${card.color} text-white border-0 text-[8px]`}>
+                                {card.value}
+                              </Badge>
                             </div>
-                            <p className="text-[10px] text-muted-foreground leading-relaxed">{card.detail}</p>
+                            <p className="text-[10px] text-muted-foreground leading-relaxed">
+                              {card.detail}
+                            </p>
                           </CardContent>
                         </Card>
                       ))}
@@ -181,16 +233,26 @@ export function AIChat({ activeCtx }: { activeCtx: CTXEnum }) {
                   {msg.suggestions && (
                     <div className="flex flex-wrap gap-1.5">
                       {msg.suggestions.map((s, i) => (
-                        <button key={i} onClick={() => sendMessage(s)} className="text-[10px] font-medium px-2.5 py-1 rounded-full bg-secondary hover:bg-[#3F5185]/10 hover:text-[#3F5185] transition-all border border-border">
+                        <button
+                          key={i}
+                          onClick={() => sendMessage(s)}
+                          className="text-[10px] font-medium px-2.5 py-1 rounded-full bg-secondary hover:bg-[#3F5185]/10 hover:text-[#3F5185] transition-all border border-border"
+                        >
                           {s}
                         </button>
                       ))}
                     </div>
                   )}
                   <div className="flex items-center gap-2 pt-1">
-                    <button className="p-1 rounded hover:bg-secondary text-muted-foreground"><Copy className="w-3 h-3" /></button>
-                    <button className="p-1 rounded hover:bg-secondary text-muted-foreground"><ThumbsUp className="w-3 h-3" /></button>
-                    <button className="p-1 rounded hover:bg-secondary text-muted-foreground"><ThumbsDown className="w-3 h-3" /></button>
+                    <button className="p-1 rounded hover:bg-secondary text-muted-foreground">
+                      <Copy className="w-3 h-3" />
+                    </button>
+                    <button className="p-1 rounded hover:bg-secondary text-muted-foreground">
+                      <ThumbsUp className="w-3 h-3" />
+                    </button>
+                    <button className="p-1 rounded hover:bg-secondary text-muted-foreground">
+                      <ThumbsDown className="w-3 h-3" />
+                    </button>
                   </div>
                 </div>
               )}
@@ -210,9 +272,18 @@ export function AIChat({ activeCtx }: { activeCtx: CTXEnum }) {
               <Bot className="w-3.5 h-3.5 text-white" />
             </div>
             <div className="flex items-center gap-1 py-3">
-              <div className="w-2 h-2 rounded-full bg-muted-foreground/40 animate-bounce" style={{ animationDelay: "0ms" }} />
-              <div className="w-2 h-2 rounded-full bg-muted-foreground/40 animate-bounce" style={{ animationDelay: "150ms" }} />
-              <div className="w-2 h-2 rounded-full bg-muted-foreground/40 animate-bounce" style={{ animationDelay: "300ms" }} />
+              <div
+                className="w-2 h-2 rounded-full bg-muted-foreground/40 animate-bounce"
+                style={{ animationDelay: "0ms" }}
+              />
+              <div
+                className="w-2 h-2 rounded-full bg-muted-foreground/40 animate-bounce"
+                style={{ animationDelay: "150ms" }}
+              />
+              <div
+                className="w-2 h-2 rounded-full bg-muted-foreground/40 animate-bounce"
+                style={{ animationDelay: "300ms" }}
+              />
             </div>
           </motion.div>
         )}
@@ -220,14 +291,25 @@ export function AIChat({ activeCtx }: { activeCtx: CTXEnum }) {
 
       {/* Input */}
       <div className="px-6 py-3 border-t border-border shrink-0">
-        <form onSubmit={e => { e.preventDefault(); sendMessage(input); }} className="flex items-center gap-2">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            sendMessage(input);
+          }}
+          className="flex items-center gap-2"
+        >
           <input
             value={input}
-            onChange={e => setInput(e.target.value)}
+            onChange={(e) => setInput(e.target.value)}
             placeholder="Ask about accounts, goals, data health, or anything..."
             className="flex-1 bg-secondary/50 rounded-xl px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-[#3F5185]/20 border border-border"
           />
-          <Button type="submit" size="icon" disabled={!input.trim()} className="bg-[#3F5185] hover:bg-[#2E3D66] rounded-xl w-10 h-10 shrink-0">
+          <Button
+            type="submit"
+            size="icon"
+            disabled={!input.trim()}
+            className="bg-[#3F5185] hover:bg-[#2E3D66] rounded-xl w-10 h-10 shrink-0"
+          >
             <Send className="w-4 h-4" />
           </Button>
         </form>

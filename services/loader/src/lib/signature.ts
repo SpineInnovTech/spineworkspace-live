@@ -4,13 +4,13 @@
 export async function verifyStripeSignature(
   payload: string,
   signature: string | null,
-  secret: string,
+  secret: string
 ): Promise<boolean> {
   if (!signature) return false;
 
-  const parts = signature.split(',');
-  const timestamp = parts.find(p => p.startsWith('t='))?.slice(2);
-  const v1Signature = parts.find(p => p.startsWith('v1='))?.slice(3);
+  const parts = signature.split(",");
+  const timestamp = parts.find((p) => p.startsWith("t="))?.slice(2);
+  const v1Signature = parts.find((p) => p.startsWith("v1="))?.slice(3);
 
   if (!timestamp || !v1Signature) return false;
 
@@ -23,18 +23,18 @@ export async function verifyStripeSignature(
   const signedPayload = `${timestamp}.${payload}`;
   const encoder = new TextEncoder();
   const key = await crypto.subtle.importKey(
-    'raw',
+    "raw",
     encoder.encode(secret),
-    { name: 'HMAC', hash: 'SHA-256' },
+    { name: "HMAC", hash: "SHA-256" },
     false,
-    ['sign'],
+    ["sign"]
   );
 
-  const signatureBuffer = await crypto.subtle.sign('HMAC', key, encoder.encode(signedPayload));
+  const signatureBuffer = await crypto.subtle.sign("HMAC", key, encoder.encode(signedPayload));
 
   const expectedSignature = Array.from(new Uint8Array(signatureBuffer))
-    .map(b => b.toString(16).padStart(2, '0'))
-    .join('');
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
 
   // Constant-time comparison
   return timingSafeEqual(v1Signature, expectedSignature);
@@ -47,7 +47,7 @@ export async function verifyHubSpotSignature(
   secret: string,
   requestMethod: string,
   requestUri: string,
-  timestamp: string | null,
+  timestamp: string | null
 ): Promise<boolean> {
   if (!signature || !timestamp) return false;
 
@@ -61,14 +61,14 @@ export async function verifyHubSpotSignature(
 
   const encoder = new TextEncoder();
   const key = await crypto.subtle.importKey(
-    'raw',
+    "raw",
     encoder.encode(secret),
-    { name: 'HMAC', hash: 'SHA-256' },
+    { name: "HMAC", hash: "SHA-256" },
     false,
-    ['sign'],
+    ["sign"]
   );
 
-  const signatureBuffer = await crypto.subtle.sign('HMAC', key, encoder.encode(signedPayload));
+  const signatureBuffer = await crypto.subtle.sign("HMAC", key, encoder.encode(signedPayload));
 
   const expectedSignature = btoa(String.fromCharCode(...new Uint8Array(signatureBuffer)));
 
@@ -80,7 +80,7 @@ export async function verifySlackSignature(
   payload: string,
   signature: string | null,
   timestamp: string | null,
-  secret: string,
+  secret: string
 ): Promise<boolean> {
   if (!signature || !timestamp) return false;
 
@@ -90,7 +90,7 @@ export async function verifySlackSignature(
   if (Math.abs(now - timestampNum) > 300) return false;
 
   // Slack signature format: v0=<signature>
-  if (!signature.startsWith('v0=')) return false;
+  if (!signature.startsWith("v0=")) return false;
   const providedSignature = signature.slice(3);
 
   // Compute expected signature: HMAC-SHA256(secret, "v0:timestamp:body")
@@ -98,18 +98,18 @@ export async function verifySlackSignature(
 
   const encoder = new TextEncoder();
   const key = await crypto.subtle.importKey(
-    'raw',
+    "raw",
     encoder.encode(secret),
-    { name: 'HMAC', hash: 'SHA-256' },
+    { name: "HMAC", hash: "SHA-256" },
     false,
-    ['sign'],
+    ["sign"]
   );
 
-  const signatureBuffer = await crypto.subtle.sign('HMAC', key, encoder.encode(signedPayload));
+  const signatureBuffer = await crypto.subtle.sign("HMAC", key, encoder.encode(signedPayload));
 
   const expectedSignature = Array.from(new Uint8Array(signatureBuffer))
-    .map(b => b.toString(16).padStart(2, '0'))
-    .join('');
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
 
   // Constant-time comparison
   return timingSafeEqual(providedSignature, expectedSignature);

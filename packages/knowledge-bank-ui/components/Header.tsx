@@ -1,7 +1,6 @@
-
-import React from 'react';
-import type { Page } from '../types';
-import { LogoIcon } from './icons/LogoIcon';
+import React from "react";
+import type { Page } from "../types";
+import { LogoIcon } from "./icons/LogoIcon";
 
 interface HeaderProps {
   currentPage: Page;
@@ -19,11 +18,9 @@ const NavItem: React.FC<{
     <button
       onClick={() => setCurrentPage(page)}
       className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${
-        isActive
-          ? 'bg-slate-700 text-white'
-          : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+        isActive ? "bg-slate-700 text-white" : "text-slate-300 hover:bg-slate-800 hover:text-white"
       }`}
-      aria-current={isActive ? 'page' : undefined}
+      aria-current={isActive ? "page" : undefined}
     >
       {children}
     </button>
@@ -41,15 +38,25 @@ const Header: React.FC<HeaderProps> = ({ currentPage, setCurrentPage }) => {
             </div>
             <div className="hidden md:block">
               <div className="ml-10 flex items-baseline space-x-4">
-                <NavItem page="inbox" currentPage={currentPage} setCurrentPage={setCurrentPage}>Inbox</NavItem>
-                <NavItem page="search" currentPage={currentPage} setCurrentPage={setCurrentPage}>Search</NavItem>
-                <NavItem page="topics" currentPage={currentPage} setCurrentPage={setCurrentPage}>Topic Config</NavItem>
-                <NavItem page="demo" currentPage={currentPage} setCurrentPage={setCurrentPage}>API & Demo</NavItem>
+                <NavItem page="inbox" currentPage={currentPage} setCurrentPage={setCurrentPage}>
+                  Inbox
+                </NavItem>
+                <NavItem page="search" currentPage={currentPage} setCurrentPage={setCurrentPage}>
+                  Search
+                </NavItem>
+                <NavItem page="topics" currentPage={currentPage} setCurrentPage={setCurrentPage}>
+                  Topic Config
+                </NavItem>
+                <NavItem page="demo" currentPage={currentPage} setCurrentPage={setCurrentPage}>
+                  API & Demo
+                </NavItem>
               </div>
             </div>
           </div>
           <div className="flex items-center">
-            <span className="text-sm text-slate-400">Tenant: <span className="font-semibold text-slate-200">demo-tenant</span></span>
+            <span className="text-sm text-slate-400">
+              Tenant: <span className="font-semibold text-slate-200">demo-tenant</span>
+            </span>
           </div>
         </div>
       </div>

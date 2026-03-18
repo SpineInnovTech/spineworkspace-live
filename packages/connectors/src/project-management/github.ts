@@ -1,5 +1,10 @@
 import axios, { AxiosInstance } from "axios";
-import { BaseConnector, ConnectorConfig, ConnectorError, ConnectorMetadata } from "@integratewise/connector-contracts";
+import {
+  BaseConnector,
+  ConnectorConfig,
+  ConnectorError,
+  ConnectorMetadata,
+} from "@integratewise/connector-contracts";
 
 // ============================================================================
 // GitHub Connector — GitHub REST API (2022-11-28)
@@ -84,7 +89,14 @@ export interface GitHubWorkflowRun {
   id: number;
   name: string;
   status: "queued" | "in_progress" | "completed" | "waiting";
-  conclusion: "success" | "failure" | "cancelled" | "skipped" | "timed_out" | "action_required" | null;
+  conclusion:
+    | "success"
+    | "failure"
+    | "cancelled"
+    | "skipped"
+    | "timed_out"
+    | "action_required"
+    | null;
   html_url: string;
   run_number: number;
   event: string;
@@ -106,7 +118,13 @@ export interface GitHubRelease {
   created_at: string;
   published_at: string;
   author: { login: string; id: number };
-  assets: Array<{ id: number; name: string; size: number; download_count: number; browser_download_url: string }>;
+  assets: Array<{
+    id: number;
+    name: string;
+    size: number;
+    download_count: number;
+    browser_download_url: string;
+  }>;
 }
 
 export interface GitHubWebhook {
@@ -156,7 +174,10 @@ export class GitHubConnector extends BaseConnector {
           const rateLimitRemaining = error.response?.headers?.["x-ratelimit-remaining"];
           if (rateLimitRemaining === "0") {
             const resetAt = error.response?.headers?.["x-ratelimit-reset"];
-            throw new ConnectorError(`GitHub rate limit exceeded. Resets at ${new Date(Number(resetAt) * 1000).toISOString()}`, error);
+            throw new ConnectorError(
+              `GitHub rate limit exceeded. Resets at ${new Date(Number(resetAt) * 1000).toISOString()}`,
+              error
+            );
           }
           throw new ConnectorError(`GitHub permission denied: ${msg}`, error);
         }
@@ -189,7 +210,15 @@ export class GitHubConnector extends BaseConnector {
   // ---------------------------------------------------------------------------
   // Authenticated User
   // ---------------------------------------------------------------------------
-  async getAuthenticatedUser(): Promise<{ login: string; id: number; name: string; email: string; avatar_url: string; public_repos: number; total_private_repos: number }> {
+  async getAuthenticatedUser(): Promise<{
+    login: string;
+    id: number;
+    name: string;
+    email: string;
+    avatar_url: string;
+    public_repos: number;
+    total_private_repos: number;
+  }> {
     try {
       const response = await this.client.get("/user");
       return response.data;
@@ -201,9 +230,13 @@ export class GitHubConnector extends BaseConnector {
   // ---------------------------------------------------------------------------
   // Repositories
   // ---------------------------------------------------------------------------
-  async listRepos(params?: GitHubListParams & { type?: "all" | "owner" | "public" | "private" | "member" }): Promise<GitHubRepo[]> {
+  async listRepos(
+    params?: GitHubListParams & { type?: "all" | "owner" | "public" | "private" | "member" }
+  ): Promise<GitHubRepo[]> {
     try {
-      const response = await this.client.get("/user/repos", { params: { per_page: params?.per_page || 30, ...params } });
+      const response = await this.client.get("/user/repos", {
+        params: { per_page: params?.per_page || 30, ...params },
+      });
       return response.data;
     } catch (error) {
       throw new ConnectorError("Failed to list GitHub repos", error);
@@ -219,7 +252,14 @@ export class GitHubConnector extends BaseConnector {
     }
   }
 
-  async createRepo(body: { name: string; description?: string; private?: boolean; auto_init?: boolean; gitignore_template?: string; license_template?: string }): Promise<GitHubRepo> {
+  async createRepo(body: {
+    name: string;
+    description?: string;
+    private?: boolean;
+    auto_init?: boolean;
+    gitignore_template?: string;
+    license_template?: string;
+  }): Promise<GitHubRepo> {
     try {
       const response = await this.client.post("/user/repos", body);
       return response.data;
@@ -228,7 +268,11 @@ export class GitHubConnector extends BaseConnector {
     }
   }
 
-  async listBranches(owner: string, repo: string, params?: { per_page?: number; page?: number; protected?: boolean }): Promise<Array<{ name: string; commit: { sha: string; url: string }; protected: boolean }>> {
+  async listBranches(
+    owner: string,
+    repo: string,
+    params?: { per_page?: number; page?: number; protected?: boolean }
+  ): Promise<Array<{ name: string; commit: { sha: string; url: string }; protected: boolean }>> {
     try {
       const response = await this.client.get(`/repos/${owner}/${repo}/branches`, { params });
       return response.data;
@@ -237,9 +281,29 @@ export class GitHubConnector extends BaseConnector {
     }
   }
 
-  async listCommits(owner: string, repo: string, params?: { sha?: string; path?: string; since?: string; until?: string; per_page?: number; page?: number }): Promise<Array<{ sha: string; commit: { message: string; author: { name: string; email: string; date: string } }; author: { login: string } | null; html_url: string }>> {
+  async listCommits(
+    owner: string,
+    repo: string,
+    params?: {
+      sha?: string;
+      path?: string;
+      since?: string;
+      until?: string;
+      per_page?: number;
+      page?: number;
+    }
+  ): Promise<
+    Array<{
+      sha: string;
+      commit: { message: string; author: { name: string; email: string; date: string } };
+      author: { login: string } | null;
+      html_url: string;
+    }>
+  > {
     try {
-      const response = await this.client.get(`/repos/${owner}/${repo}/commits`, { params: { per_page: params?.per_page || 30, ...params } });
+      const response = await this.client.get(`/repos/${owner}/${repo}/commits`, {
+        params: { per_page: params?.per_page || 30, ...params },
+      });
       return response.data;
     } catch (error) {
       throw new ConnectorError(`Failed to list commits for ${owner}/${repo}`, error);
@@ -249,9 +313,15 @@ export class GitHubConnector extends BaseConnector {
   // ---------------------------------------------------------------------------
   // Issues
   // ---------------------------------------------------------------------------
-  async listIssues(owner: string, repo: string, params?: GitHubListParams & { labels?: string; assignee?: string; milestone?: string | number }): Promise<GitHubIssue[]> {
+  async listIssues(
+    owner: string,
+    repo: string,
+    params?: GitHubListParams & { labels?: string; assignee?: string; milestone?: string | number }
+  ): Promise<GitHubIssue[]> {
     try {
-      const response = await this.client.get(`/repos/${owner}/${repo}/issues`, { params: { per_page: params?.per_page || 30, ...params } });
+      const response = await this.client.get(`/repos/${owner}/${repo}/issues`, {
+        params: { per_page: params?.per_page || 30, ...params },
+      });
       return response.data;
     } catch (error) {
       throw new ConnectorError(`Failed to list issues for ${owner}/${repo}`, error);
@@ -267,7 +337,17 @@ export class GitHubConnector extends BaseConnector {
     }
   }
 
-  async createIssue(owner: string, repo: string, body: { title: string; body?: string; assignees?: string[]; labels?: string[]; milestone?: number }): Promise<GitHubIssue> {
+  async createIssue(
+    owner: string,
+    repo: string,
+    body: {
+      title: string;
+      body?: string;
+      assignees?: string[];
+      labels?: string[];
+      milestone?: number;
+    }
+  ): Promise<GitHubIssue> {
     try {
       const response = await this.client.post(`/repos/${owner}/${repo}/issues`, body);
       return response.data;
@@ -276,27 +356,67 @@ export class GitHubConnector extends BaseConnector {
     }
   }
 
-  async updateIssue(owner: string, repo: string, issueNumber: number, updates: { title?: string; body?: string; state?: "open" | "closed"; state_reason?: "completed" | "not_planned" | "reopened"; labels?: string[]; assignees?: string[]; milestone?: number | null }): Promise<GitHubIssue> {
+  async updateIssue(
+    owner: string,
+    repo: string,
+    issueNumber: number,
+    updates: {
+      title?: string;
+      body?: string;
+      state?: "open" | "closed";
+      state_reason?: "completed" | "not_planned" | "reopened";
+      labels?: string[];
+      assignees?: string[];
+      milestone?: number | null;
+    }
+  ): Promise<GitHubIssue> {
     try {
-      const response = await this.client.patch(`/repos/${owner}/${repo}/issues/${issueNumber}`, updates);
+      const response = await this.client.patch(
+        `/repos/${owner}/${repo}/issues/${issueNumber}`,
+        updates
+      );
       return response.data;
     } catch (error) {
       throw new ConnectorError(`Failed to update issue #${issueNumber}`, error);
     }
   }
 
-  async listIssueComments(owner: string, repo: string, issueNumber: number, params?: { per_page?: number; page?: number; since?: string }): Promise<Array<{ id: number; body: string; user: { login: string }; created_at: string; updated_at: string }>> {
+  async listIssueComments(
+    owner: string,
+    repo: string,
+    issueNumber: number,
+    params?: { per_page?: number; page?: number; since?: string }
+  ): Promise<
+    Array<{
+      id: number;
+      body: string;
+      user: { login: string };
+      created_at: string;
+      updated_at: string;
+    }>
+  > {
     try {
-      const response = await this.client.get(`/repos/${owner}/${repo}/issues/${issueNumber}/comments`, { params });
+      const response = await this.client.get(
+        `/repos/${owner}/${repo}/issues/${issueNumber}/comments`,
+        { params }
+      );
       return response.data;
     } catch (error) {
       throw new ConnectorError(`Failed to list comments on issue #${issueNumber}`, error);
     }
   }
 
-  async createIssueComment(owner: string, repo: string, issueNumber: number, body: string): Promise<{ id: number; body: string; created_at: string }> {
+  async createIssueComment(
+    owner: string,
+    repo: string,
+    issueNumber: number,
+    body: string
+  ): Promise<{ id: number; body: string; created_at: string }> {
     try {
-      const response = await this.client.post(`/repos/${owner}/${repo}/issues/${issueNumber}/comments`, { body });
+      const response = await this.client.post(
+        `/repos/${owner}/${repo}/issues/${issueNumber}/comments`,
+        { body }
+      );
       return response.data;
     } catch (error) {
       throw new ConnectorError(`Failed to create comment on issue #${issueNumber}`, error);
@@ -306,9 +426,15 @@ export class GitHubConnector extends BaseConnector {
   // ---------------------------------------------------------------------------
   // Pull Requests
   // ---------------------------------------------------------------------------
-  async listPullRequests(owner: string, repo: string, params?: GitHubListParams & { head?: string; base?: string }): Promise<GitHubPullRequest[]> {
+  async listPullRequests(
+    owner: string,
+    repo: string,
+    params?: GitHubListParams & { head?: string; base?: string }
+  ): Promise<GitHubPullRequest[]> {
     try {
-      const response = await this.client.get(`/repos/${owner}/${repo}/pulls`, { params: { per_page: params?.per_page || 30, ...params } });
+      const response = await this.client.get(`/repos/${owner}/${repo}/pulls`, {
+        params: { per_page: params?.per_page || 30, ...params },
+      });
       return response.data;
     } catch (error) {
       throw new ConnectorError(`Failed to list PRs for ${owner}/${repo}`, error);
@@ -324,7 +450,11 @@ export class GitHubConnector extends BaseConnector {
     }
   }
 
-  async createPullRequest(owner: string, repo: string, body: { title: string; body?: string; head: string; base: string; draft?: boolean }): Promise<GitHubPullRequest> {
+  async createPullRequest(
+    owner: string,
+    repo: string,
+    body: { title: string; body?: string; head: string; base: string; draft?: boolean }
+  ): Promise<GitHubPullRequest> {
     try {
       const response = await this.client.post(`/repos/${owner}/${repo}/pulls`, body);
       return response.data;
@@ -333,25 +463,58 @@ export class GitHubConnector extends BaseConnector {
     }
   }
 
-  async updatePullRequest(owner: string, repo: string, prNumber: number, updates: { title?: string; body?: string; state?: "open" | "closed"; base?: string }): Promise<GitHubPullRequest> {
+  async updatePullRequest(
+    owner: string,
+    repo: string,
+    prNumber: number,
+    updates: { title?: string; body?: string; state?: "open" | "closed"; base?: string }
+  ): Promise<GitHubPullRequest> {
     try {
-      const response = await this.client.patch(`/repos/${owner}/${repo}/pulls/${prNumber}`, updates);
+      const response = await this.client.patch(
+        `/repos/${owner}/${repo}/pulls/${prNumber}`,
+        updates
+      );
       return response.data;
     } catch (error) {
       throw new ConnectorError(`Failed to update PR #${prNumber}`, error);
     }
   }
 
-  async mergePullRequest(owner: string, repo: string, prNumber: number, options?: { commit_title?: string; commit_message?: string; merge_method?: "merge" | "squash" | "rebase"; sha?: string }): Promise<{ sha: string; merged: boolean; message: string }> {
+  async mergePullRequest(
+    owner: string,
+    repo: string,
+    prNumber: number,
+    options?: {
+      commit_title?: string;
+      commit_message?: string;
+      merge_method?: "merge" | "squash" | "rebase";
+      sha?: string;
+    }
+  ): Promise<{ sha: string; merged: boolean; message: string }> {
     try {
-      const response = await this.client.put(`/repos/${owner}/${repo}/pulls/${prNumber}/merge`, options);
+      const response = await this.client.put(
+        `/repos/${owner}/${repo}/pulls/${prNumber}/merge`,
+        options
+      );
       return response.data;
     } catch (error) {
       throw new ConnectorError(`Failed to merge PR #${prNumber}`, error);
     }
   }
 
-  async listPRReviews(owner: string, repo: string, prNumber: number): Promise<Array<{ id: number; user: { login: string }; body: string; state: string; submitted_at: string }>> {
+  async listPRReviews(
+    owner: string,
+    repo: string,
+    prNumber: number
+  ): Promise<
+    Array<{
+      id: number;
+      user: { login: string };
+      body: string;
+      state: string;
+      submitted_at: string;
+    }>
+  > {
     try {
       const response = await this.client.get(`/repos/${owner}/${repo}/pulls/${prNumber}/reviews`);
       return response.data;
@@ -360,9 +523,18 @@ export class GitHubConnector extends BaseConnector {
     }
   }
 
-  async requestReviewers(owner: string, repo: string, prNumber: number, reviewers: string[], teamReviewers?: string[]): Promise<GitHubPullRequest> {
+  async requestReviewers(
+    owner: string,
+    repo: string,
+    prNumber: number,
+    reviewers: string[],
+    teamReviewers?: string[]
+  ): Promise<GitHubPullRequest> {
     try {
-      const response = await this.client.post(`/repos/${owner}/${repo}/pulls/${prNumber}/requested_reviewers`, { reviewers, team_reviewers: teamReviewers });
+      const response = await this.client.post(
+        `/repos/${owner}/${repo}/pulls/${prNumber}/requested_reviewers`,
+        { reviewers, team_reviewers: teamReviewers }
+      );
       return response.data;
     } catch (error) {
       throw new ConnectorError(`Failed to request reviewers for PR #${prNumber}`, error);
@@ -372,22 +544,44 @@ export class GitHubConnector extends BaseConnector {
   // ---------------------------------------------------------------------------
   // Actions / Workflows
   // ---------------------------------------------------------------------------
-  async listWorkflowRuns(owner: string, repo: string, params?: { workflow_id?: number | string; branch?: string; event?: string; status?: string; per_page?: number; page?: number }): Promise<{ total_count: number; workflow_runs: GitHubWorkflowRun[] }> {
+  async listWorkflowRuns(
+    owner: string,
+    repo: string,
+    params?: {
+      workflow_id?: number | string;
+      branch?: string;
+      event?: string;
+      status?: string;
+      per_page?: number;
+      page?: number;
+    }
+  ): Promise<{ total_count: number; workflow_runs: GitHubWorkflowRun[] }> {
     try {
       const path = params?.workflow_id
         ? `/repos/${owner}/${repo}/actions/workflows/${params.workflow_id}/runs`
         : `/repos/${owner}/${repo}/actions/runs`;
       const { workflow_id: _, ...queryParams } = params || {};
-      const response = await this.client.get(path, { params: { per_page: queryParams?.per_page || 20, ...queryParams } });
+      const response = await this.client.get(path, {
+        params: { per_page: queryParams?.per_page || 20, ...queryParams },
+      });
       return response.data;
     } catch (error) {
       throw new ConnectorError(`Failed to list workflow runs for ${owner}/${repo}`, error);
     }
   }
 
-  async triggerWorkflow(owner: string, repo: string, workflowId: number | string, ref: string, inputs?: Record<string, string>): Promise<void> {
+  async triggerWorkflow(
+    owner: string,
+    repo: string,
+    workflowId: number | string,
+    ref: string,
+    inputs?: Record<string, string>
+  ): Promise<void> {
     try {
-      await this.client.post(`/repos/${owner}/${repo}/actions/workflows/${workflowId}/dispatches`, { ref, inputs });
+      await this.client.post(`/repos/${owner}/${repo}/actions/workflows/${workflowId}/dispatches`, {
+        ref,
+        inputs,
+      });
     } catch (error) {
       throw new ConnectorError(`Failed to trigger workflow ${workflowId}`, error);
     }
@@ -396,7 +590,11 @@ export class GitHubConnector extends BaseConnector {
   // ---------------------------------------------------------------------------
   // Releases
   // ---------------------------------------------------------------------------
-  async listReleases(owner: string, repo: string, params?: { per_page?: number; page?: number }): Promise<GitHubRelease[]> {
+  async listReleases(
+    owner: string,
+    repo: string,
+    params?: { per_page?: number; page?: number }
+  ): Promise<GitHubRelease[]> {
     try {
       const response = await this.client.get(`/repos/${owner}/${repo}/releases`, { params });
       return response.data;
@@ -405,7 +603,19 @@ export class GitHubConnector extends BaseConnector {
     }
   }
 
-  async createRelease(owner: string, repo: string, body: { tag_name: string; name?: string; body?: string; draft?: boolean; prerelease?: boolean; target_commitish?: string; generate_release_notes?: boolean }): Promise<GitHubRelease> {
+  async createRelease(
+    owner: string,
+    repo: string,
+    body: {
+      tag_name: string;
+      name?: string;
+      body?: string;
+      draft?: boolean;
+      prerelease?: boolean;
+      target_commitish?: string;
+      generate_release_notes?: boolean;
+    }
+  ): Promise<GitHubRelease> {
     try {
       const response = await this.client.post(`/repos/${owner}/${repo}/releases`, body);
       return response.data;
@@ -426,7 +636,15 @@ export class GitHubConnector extends BaseConnector {
     }
   }
 
-  async createWebhook(owner: string, repo: string, body: { config: { url: string; content_type?: string; secret?: string }; events: string[]; active?: boolean }): Promise<GitHubWebhook> {
+  async createWebhook(
+    owner: string,
+    repo: string,
+    body: {
+      config: { url: string; content_type?: string; secret?: string };
+      events: string[];
+      active?: boolean;
+    }
+  ): Promise<GitHubWebhook> {
     try {
       const response = await this.client.post(`/repos/${owner}/${repo}/hooks`, {
         name: "web",
@@ -451,16 +669,38 @@ export class GitHubConnector extends BaseConnector {
   // ---------------------------------------------------------------------------
   // Search
   // ---------------------------------------------------------------------------
-  async searchCode(query: string, params?: { per_page?: number; page?: number }): Promise<{ total_count: number; items: Array<{ name: string; path: string; sha: string; html_url: string; repository: { full_name: string } }> }> {
+  async searchCode(
+    query: string,
+    params?: { per_page?: number; page?: number }
+  ): Promise<{
+    total_count: number;
+    items: Array<{
+      name: string;
+      path: string;
+      sha: string;
+      html_url: string;
+      repository: { full_name: string };
+    }>;
+  }> {
     try {
-      const response = await this.client.get("/search/code", { params: { q: query, per_page: params?.per_page || 30, ...params } });
+      const response = await this.client.get("/search/code", {
+        params: { q: query, per_page: params?.per_page || 30, ...params },
+      });
       return response.data;
     } catch (error) {
       throw new ConnectorError("Failed to search GitHub code", error);
     }
   }
 
-  async searchIssues(query: string, params?: { per_page?: number; page?: number; sort?: "comments" | "reactions" | "created" | "updated"; order?: "asc" | "desc" }): Promise<{ total_count: number; items: GitHubIssue[] }> {
+  async searchIssues(
+    query: string,
+    params?: {
+      per_page?: number;
+      page?: number;
+      sort?: "comments" | "reactions" | "created" | "updated";
+      order?: "asc" | "desc";
+    }
+  ): Promise<{ total_count: number; items: GitHubIssue[] }> {
     try {
       const response = await this.client.get("/search/issues", { params: { q: query, ...params } });
       return response.data;
@@ -472,11 +712,16 @@ export class GitHubConnector extends BaseConnector {
   // ---------------------------------------------------------------------------
   // Pagination helper
   // ---------------------------------------------------------------------------
-  async *paginate<T>(endpoint: string, params?: Record<string, any>): AsyncGenerator<T[], void, undefined> {
+  async *paginate<T>(
+    endpoint: string,
+    params?: Record<string, any>
+  ): AsyncGenerator<T[], void, undefined> {
     let page = 1;
     const perPage = params?.per_page || 100;
     while (true) {
-      const response = await this.client.get(endpoint, { params: { ...params, page, per_page: perPage } });
+      const response = await this.client.get(endpoint, {
+        params: { ...params, page, per_page: perPage },
+      });
       const data: T[] = response.data;
       if (data.length === 0) break;
       yield data;

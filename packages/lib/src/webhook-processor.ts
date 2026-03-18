@@ -20,9 +20,9 @@ import {
   SlidingWindowLimiter,
   AdaptiveRateLimiter,
   createAppError,
-  ERROR_CODES
-} from './error-handling';
-import { ResilientApiClient, ApiClientFactory } from './api-client';
+  ERROR_CODES,
+} from "./error-handling";
+import { ResilientApiClient, ApiClientFactory } from "./api-client";
 
 /**
  * Webhook processing configuration
@@ -57,7 +57,7 @@ export interface WebhookProcessorConfig {
 
   /** Rate limiting configuration */
   rateLimit: {
-    type: 'token-bucket' | 'sliding-window' | 'adaptive';
+    type: "token-bucket" | "sliding-window" | "adaptive";
     config: {
       capacity?: number;
       refillRate?: number;
@@ -89,17 +89,17 @@ export const DEFAULT_WEBHOOK_CONFIG: WebhookProcessorConfig = {
 
   circuitBreaker: {
     failureThreshold: 5,
-    recoveryTimeout: 60000 // 1 minute
+    recoveryTimeout: 60000, // 1 minute
   },
 
   rateLimit: {
-    type: 'adaptive',
+    type: "adaptive",
     config: {
-      baseRate: 10 // 10 requests per second
-    }
+      baseRate: 10, // 10 requests per second
+    },
   },
 
-  timeout: 30000 // 30 seconds
+  timeout: 30000, // 30 seconds
 };
 
 /**
@@ -151,18 +151,16 @@ export class WebhookProcessor {
     // Initialize rate limiter
     const rlConfig = this.config.rateLimit;
     switch (rlConfig.type) {
-      case 'sliding-window':
+      case "sliding-window":
         this.rateLimiter = new SlidingWindowLimiter(
           rlConfig.config.windowSize || 60000,
           rlConfig.config.maxRequests || 100
         );
         break;
-      case 'adaptive':
-        this.rateLimiter = new AdaptiveRateLimiter(
-          rlConfig.config.baseRate || 10
-        );
+      case "adaptive":
+        this.rateLimiter = new AdaptiveRateLimiter(rlConfig.config.baseRate || 10);
         break;
-      case 'token-bucket':
+      case "token-bucket":
       default:
         this.rateLimiter = new TokenBucket(
           rlConfig.config.capacity || 100,
@@ -188,10 +186,10 @@ export class WebhookProcessor {
       // Check rate limit before processing
       const canProceed = await this.checkRateLimit();
       if (!canProceed) {
-        throw createAppError('RATE_LIMIT_EXCEEDED', 'Webhook processing rate limit exceeded', {
-          operation: 'webhook_processing',
+        throw createAppError("RATE_LIMIT_EXCEEDED", "Webhook processing rate limit exceeded", {
+          operation: "webhook_processing",
           webhookId: webhook.id,
-          correlationId
+          correlationId,
         });
       }
 
@@ -221,26 +219,35 @@ export class WebhookProcessor {
             governorBaseDelay: this.config.governorBaseDelay,
             governorMaxDelay: this.config.governorMaxDelay,
             onConnectionRetry: (attempt, error, delay) => {
-              console.warn(`Webhook ${webhook.id} connection retry ${attempt}: ${error.message}, delay: ${delay}ms`, {
-                correlationId,
-                eventType: webhook.eventType,
-                provider: webhook.provider
-              });
+              console.warn(
+                `Webhook ${webhook.id} connection retry ${attempt}: ${error.message}, delay: ${delay}ms`,
+                {
+                  correlationId,
+                  eventType: webhook.eventType,
+                  provider: webhook.provider,
+                }
+              );
             },
             onRateLimit: (retryAfter, attempt) => {
-              console.warn(`Webhook ${webhook.id} rate limit hit, retry after ${retryAfter}ms (attempt ${attempt})`, {
-                correlationId,
-                eventType: webhook.eventType,
-                provider: webhook.provider
-              });
+              console.warn(
+                `Webhook ${webhook.id} rate limit hit, retry after ${retryAfter}ms (attempt ${attempt})`,
+                {
+                  correlationId,
+                  eventType: webhook.eventType,
+                  provider: webhook.provider,
+                }
+              );
             },
             onGovernorLimit: (retryAfter, attempt) => {
-              console.warn(`Webhook ${webhook.id} governor limit hit, retry after ${retryAfter}ms (attempt ${attempt})`, {
-                correlationId,
-                eventType: webhook.eventType,
-                provider: webhook.provider
-              });
-            }
+              console.warn(
+                `Webhook ${webhook.id} governor limit hit, retry after ${retryAfter}ms (attempt ${attempt})`,
+                {
+                  correlationId,
+                  eventType: webhook.eventType,
+                  provider: webhook.provider,
+                }
+              );
+            },
           }
         );
       });
@@ -255,22 +262,27 @@ export class WebhookProcessor {
         eventId: webhook.id,
         correlationId,
         processingTime: Date.now() - startTime,
-        attempts
+        attempts,
       };
-
     } catch (error) {
       // Record error for adaptive rate limiter
       if (this.rateLimiter instanceof AdaptiveRateLimiter) {
         this.rateLimiter.recordError();
       }
 
-      const appError = error instanceof Error && 'code' in error
-        ? error as any
-        : createAppError('INTERNAL_ERROR', error instanceof Error ? error.message : 'Unknown error', {
-            operation: 'webhook_processing',
-            webhookId: webhook.id,
-            correlationId
-          }, error instanceof Error ? error : undefined);
+      const appError =
+        error instanceof Error && "code" in error
+          ? (error as any)
+          : createAppError(
+              "INTERNAL_ERROR",
+              error instanceof Error ? error.message : "Unknown error",
+              {
+                operation: "webhook_processing",
+                webhookId: webhook.id,
+                correlationId,
+              },
+              error instanceof Error ? error : undefined
+            );
 
       return {
         success: false,
@@ -281,8 +293,8 @@ export class WebhookProcessor {
         error: {
           code: appError.code,
           message: appError.message,
-          retryable: this.isRetryableError(appError)
-        }
+          retryable: this.isRetryableError(appError),
+        },
       };
     }
   }
@@ -321,10 +333,10 @@ export class WebhookProcessor {
             processingTime: 0,
             attempts: 1,
             error: {
-              code: 'BATCH_PROCESSING_ERROR',
-              message: error instanceof Error ? error.message : 'Batch processing failed',
-              retryable: false
-            }
+              code: "BATCH_PROCESSING_ERROR",
+              message: error instanceof Error ? error.message : "Batch processing failed",
+              retryable: false,
+            },
           };
         }
       });
@@ -342,11 +354,11 @@ export class WebhookProcessor {
   private async validateWebhookSignature(webhook: WebhookPayload): Promise<void> {
     // Per-provider signature validation (e.g. HMAC) — implement per webhook provider.
     if (!webhook.signature) {
-      throw createAppError('VALIDATION_ERROR', 'Missing webhook signature');
+      throw createAppError("VALIDATION_ERROR", "Missing webhook signature");
     }
 
     // Example: HMAC validation for GitHub webhooks
-    if (webhook.provider === 'github') {
+    if (webhook.provider === "github") {
       // Implement GitHub webhook signature validation
       // const expectedSignature = crypto.createHmac('sha256', secret).update(JSON.stringify(webhook.payload)).digest('hex');
       // if (!crypto.timingSafeEqual(Buffer.from(signature), Buffer.from(expectedSignature))) {
@@ -381,7 +393,7 @@ export class WebhookProcessor {
       ERROR_CODES.CONNECTION_ERROR.code,
       ERROR_CODES.RATE_LIMIT_EXCEEDED.code,
       ERROR_CODES.GOVERNOR_LIMIT_EXCEEDED.code,
-      ERROR_CODES.EXTERNAL_SERVICE_ERROR.code
+      ERROR_CODES.EXTERNAL_SERVICE_ERROR.code,
     ];
 
     return retryableCodes.includes(error.code);
@@ -400,24 +412,24 @@ export class WebhookProcessor {
   } {
     if (this.rateLimiter instanceof TokenBucket) {
       return {
-        type: 'token-bucket',
+        type: "token-bucket",
         availableTokens: this.rateLimiter.getAvailableTokens(),
-        timeToNextToken: this.rateLimiter.getTimeToNextToken()
+        timeToNextToken: this.rateLimiter.getTimeToNextToken(),
       };
     } else if (this.rateLimiter instanceof SlidingWindowLimiter) {
       return {
-        type: 'sliding-window',
+        type: "sliding-window",
         remainingRequests: this.rateLimiter.getRemainingRequests(),
-        timeToNextWindow: this.rateLimiter.getTimeToNextWindow()
+        timeToNextWindow: this.rateLimiter.getTimeToNextWindow(),
       };
     } else if (this.rateLimiter instanceof AdaptiveRateLimiter) {
       return {
-        type: 'adaptive',
-        currentRate: this.rateLimiter.getCurrentRate()
+        type: "adaptive",
+        currentRate: this.rateLimiter.getCurrentRate(),
       };
     }
 
-    return { type: 'none' };
+    return { type: "none" };
   }
 
   /**
@@ -451,17 +463,17 @@ export class WebhookProcessorFactory {
 
       circuitBreaker: {
         failureThreshold: 10,
-        recoveryTimeout: 300000 // 5 minutes
+        recoveryTimeout: 300000, // 5 minutes
       },
 
       rateLimit: {
-        type: 'adaptive',
+        type: "adaptive",
         config: {
-          baseRate: 50 // 50 requests per second
-        }
+          baseRate: 50, // 50 requests per second
+        },
       },
 
-      timeout: 60000 // 1 minute
+      timeout: 60000, // 1 minute
     });
   }
 
@@ -484,18 +496,18 @@ export class WebhookProcessorFactory {
 
       circuitBreaker: {
         failureThreshold: 3, // Lower threshold for critical webhooks
-        recoveryTimeout: 600000 // 10 minutes
+        recoveryTimeout: 600000, // 10 minutes
       },
 
       rateLimit: {
-        type: 'token-bucket',
+        type: "token-bucket",
         config: {
           capacity: 10,
-          refillRate: 1 // 1 request per second, very conservative
-        }
+          refillRate: 1, // 1 request per second, very conservative
+        },
       },
 
-      timeout: 120000 // 2 minutes
+      timeout: 120000, // 2 minutes
     });
   }
 
@@ -518,18 +530,18 @@ export class WebhookProcessorFactory {
 
       circuitBreaker: {
         failureThreshold: 8,
-        recoveryTimeout: 900000 // 15 minutes
+        recoveryTimeout: 900000, // 15 minutes
       },
 
       rateLimit: {
-        type: 'sliding-window',
+        type: "sliding-window",
         config: {
           windowSize: 60000, // 1 minute
-          maxRequests: 30 // 30 requests per minute
-        }
+          maxRequests: 30, // 30 requests per minute
+        },
       },
 
-      timeout: 45000 // 45 seconds
+      timeout: 45000, // 45 seconds
     });
   }
 }

@@ -15,12 +15,13 @@ import {
   ChevronDown,
   X,
 } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { cognitive } from "../../lib/api-client";
 import type { HITLApproval, AuditLogEntry } from "../../lib/api-client";
 
 type TabId = "pending" | "approved" | "rejected" | "audit";
 
-const TAB_CONFIG: { id: TabId; label: string; icon: React.ComponentType<{ className?: string; "aria-hidden"?: boolean }> }[] = [
+const TAB_CONFIG: { id: TabId; label: string; icon: LucideIcon }[] = [
   { id: "pending", label: "Pending", icon: Clock },
   { id: "approved", label: "Approved", icon: CheckCircle },
   { id: "rejected", label: "Rejected", icon: XCircle },
@@ -56,7 +57,11 @@ export function GovernanceView() {
   });
   const [error, setError] = useState<string | null>(null);
   const [actingId, setActingId] = useState<string | null>(null);
-  const [modal, setModal] = useState<{ action: HITLApproval; decision: "approve" | "deny"; reason: string } | null>(null);
+  const [modal, setModal] = useState<{
+    action: HITLApproval;
+    decision: "approve" | "deny";
+    reason: string;
+  } | null>(null);
 
   const loadPending = useCallback(async () => {
     setLoading((l) => ({ ...l, pending: true }));
@@ -148,19 +153,28 @@ export function GovernanceView() {
   const isLoading = loading[activeTab];
 
   return (
-    <div className="p-4 sm:p-6 space-y-4 overflow-y-auto h-full" role="region" aria-label="Governance — Approval queues and audit log">
+    <div
+      className="p-4 sm:p-6 space-y-4 overflow-y-auto h-full"
+      role="region"
+      aria-label="Governance — Approval queues and audit log"
+    >
       <div>
         <h1 className="text-xl font-semibold flex items-center gap-2">
           <Shield className="w-5 h-5 text-primary" aria-hidden />
           Governance
         </h1>
         <p className="text-sm text-muted-foreground mt-0.5">
-          AI-generated actions pending your approval. Approve or reject, then review history and audit trail.
+          AI-generated actions pending your approval. Approve or reject, then review history and
+          audit trail.
         </p>
       </div>
 
       {/* Tabs */}
-      <div className="flex flex-wrap gap-1 p-0.5 bg-muted/50 rounded-lg" role="tablist" aria-label="Approval and audit tabs">
+      <div
+        className="flex flex-wrap gap-1 p-0.5 bg-muted/50 rounded-lg"
+        role="tablist"
+        aria-label="Approval and audit tabs"
+      >
         {TAB_CONFIG.map(({ id, label, icon: Icon }) => (
           <button
             key={id}
@@ -179,7 +193,10 @@ export function GovernanceView() {
             <Icon className="w-4 h-4" aria-hidden />
             {label}
             {id === "pending" && pending.length > 0 && (
-              <span className="ml-0.5 text-xs px-1.5 py-0 rounded-full bg-[var(--iw-warning)]/20 text-[var(--iw-warning)] font-semibold" aria-label={`${pending.length} pending`}>
+              <span
+                className="ml-0.5 text-xs px-1.5 py-0 rounded-full bg-[var(--iw-warning)]/20 text-[var(--iw-warning)] font-semibold"
+                aria-label={`${pending.length} pending`}
+              >
                 {pending.length}
               </span>
             )}
@@ -188,7 +205,10 @@ export function GovernanceView() {
       </div>
 
       {error && (
-        <div className="flex items-center gap-2 p-3 rounded-lg bg-destructive/10 border border-destructive/20 text-destructive text-sm" role="alert">
+        <div
+          className="flex items-center gap-2 p-3 rounded-lg bg-destructive/10 border border-destructive/20 text-destructive text-sm"
+          role="alert"
+        >
           <AlertCircle className="w-4 h-4 shrink-0" aria-hidden />
           {error}
         </div>
@@ -203,7 +223,10 @@ export function GovernanceView() {
         className="space-y-3"
       >
         {loading.pending ? (
-          <div className="flex items-center justify-center py-12 text-muted-foreground" aria-live="polite">
+          <div
+            className="flex items-center justify-center py-12 text-muted-foreground"
+            aria-live="polite"
+          >
             <Loader2 className="w-8 h-8 animate-spin mr-2" aria-hidden />
             <span>Loading pending approvals…</span>
           </div>
@@ -211,7 +234,9 @@ export function GovernanceView() {
           <div className="rounded-lg border border-border bg-card p-8 text-center text-muted-foreground">
             <Clock className="w-10 h-10 mx-auto mb-2 opacity-50" aria-hidden />
             <p className="text-sm font-medium">No pending approvals</p>
-            <p className="text-xs mt-1">When Think proposes an action that requires approval, it will appear here.</p>
+            <p className="text-xs mt-1">
+              When Think proposes an action that requires approval, it will appear here.
+            </p>
           </div>
         ) : (
           <ul className="space-y-3 list-none p-0 m-0">
@@ -219,20 +244,33 @@ export function GovernanceView() {
               <li key={item.id} className="rounded-lg border border-border bg-card overflow-hidden">
                 <div className="p-4">
                   <div className="flex flex-wrap items-start gap-2">
-                    <span className="text-xs font-medium px-1.5 py-0.5 rounded bg-[var(--iw-warning)]/20 text-[var(--iw-warning)]">Pending</span>
-                    <span className="text-xs text-muted-foreground">{item.action_type ?? "ai_recommendation"}</span>
+                    <span className="text-xs font-medium px-1.5 py-0.5 rounded bg-[var(--iw-warning)]/20 text-[var(--iw-warning)]">
+                      Pending
+                    </span>
+                    <span className="text-xs text-muted-foreground">
+                      {item.action_type ?? "ai_recommendation"}
+                    </span>
                   </div>
-                  <p className="text-sm font-medium mt-2">{item.payload?.title ?? item.payload?.description ?? "AI recommendation"}</p>
-                  {item.payload?.description && item.payload?.title !== item.payload?.description && (
-                    <p className="text-xs text-muted-foreground mt-1">{item.payload.description}</p>
-                  )}
+                  <p className="text-sm font-medium mt-2">
+                    {item.payload?.title ?? item.payload?.description ?? "AI recommendation"}
+                  </p>
+                  {item.payload?.description &&
+                    item.payload?.title !== item.payload?.description && (
+                      <p className="text-xs text-muted-foreground mt-1">
+                        {item.payload.description}
+                      </p>
+                    )}
                   {item.payload?.entity_type && (
                     <p className="text-xs text-muted-foreground mt-1">
                       Entity: {item.payload.entity_type}
-                      {item.payload.entity_id ? ` · ${String(item.payload.entity_id).slice(0, 8)}…` : ""}
+                      {item.payload.entity_id
+                        ? ` · ${String(item.payload.entity_id).slice(0, 8)}…`
+                        : ""}
                     </p>
                   )}
-                  <p className="text-xs text-muted-foreground mt-1">{formatDate(item.created_at)}</p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    {formatDate(item.created_at)}
+                  </p>
                   <div className="flex flex-wrap gap-2 mt-3">
                     <button
                       type="button"
@@ -259,23 +297,40 @@ export function GovernanceView() {
       </div>
 
       {/* Approved panel */}
-      <div id="panel-approved" role="tabpanel" aria-labelledby="tab-approved" hidden={activeTab !== "approved"} className="space-y-3">
+      <div
+        id="panel-approved"
+        role="tabpanel"
+        aria-labelledby="tab-approved"
+        hidden={activeTab !== "approved"}
+        className="space-y-3"
+      >
         {loading.approved ? (
-          <div className="flex items-center justify-center py-12 text-muted-foreground" aria-live="polite">
+          <div
+            className="flex items-center justify-center py-12 text-muted-foreground"
+            aria-live="polite"
+          >
             <Loader2 className="w-8 h-8 animate-spin mr-2" aria-hidden /> Loading…
           </div>
         ) : approved.length === 0 ? (
-          <div className="rounded-lg border border-border bg-card p-8 text-center text-muted-foreground text-sm">No approved actions yet.</div>
+          <div className="rounded-lg border border-border bg-card p-8 text-center text-muted-foreground text-sm">
+            No approved actions yet.
+          </div>
         ) : (
           <ul className="space-y-3 list-none p-0 m-0">
             {approved.map((item) => (
               <li key={item.id} className="rounded-lg border border-border bg-card p-4">
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-medium px-1.5 py-0.5 rounded bg-[var(--iw-success)]/20 text-[var(--iw-success)]">Approved</span>
+                  <span className="text-xs font-medium px-1.5 py-0.5 rounded bg-[var(--iw-success)]/20 text-[var(--iw-success)]">
+                    Approved
+                  </span>
                   <span className="text-xs text-muted-foreground">{item.action_type ?? "—"}</span>
                 </div>
-                <p className="text-sm font-medium mt-2">{item.payload?.title ?? item.payload?.description ?? "—"}</p>
-                <p className="text-xs text-muted-foreground mt-1">{formatDate(item.approved_at ?? item.created_at)} · by {item.approved_by ?? "—"}</p>
+                <p className="text-sm font-medium mt-2">
+                  {item.payload?.title ?? item.payload?.description ?? "—"}
+                </p>
+                <p className="text-xs text-muted-foreground mt-1">
+                  {formatDate(item.approved_at ?? item.created_at)} · by {item.approved_by ?? "—"}
+                </p>
               </li>
             ))}
           </ul>
@@ -283,23 +338,40 @@ export function GovernanceView() {
       </div>
 
       {/* Rejected panel */}
-      <div id="panel-rejected" role="tabpanel" aria-labelledby="tab-rejected" hidden={activeTab !== "rejected"} className="space-y-3">
+      <div
+        id="panel-rejected"
+        role="tabpanel"
+        aria-labelledby="tab-rejected"
+        hidden={activeTab !== "rejected"}
+        className="space-y-3"
+      >
         {loading.rejected ? (
-          <div className="flex items-center justify-center py-12 text-muted-foreground" aria-live="polite">
+          <div
+            className="flex items-center justify-center py-12 text-muted-foreground"
+            aria-live="polite"
+          >
             <Loader2 className="w-8 h-8 animate-spin mr-2" aria-hidden /> Loading…
           </div>
         ) : rejected.length === 0 ? (
-          <div className="rounded-lg border border-border bg-card p-8 text-center text-muted-foreground text-sm">No rejected actions yet.</div>
+          <div className="rounded-lg border border-border bg-card p-8 text-center text-muted-foreground text-sm">
+            No rejected actions yet.
+          </div>
         ) : (
           <ul className="space-y-3 list-none p-0 m-0">
             {rejected.map((item) => (
               <li key={item.id} className="rounded-lg border border-border bg-card p-4">
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-medium px-1.5 py-0.5 rounded bg-destructive/20 text-destructive">Rejected</span>
+                  <span className="text-xs font-medium px-1.5 py-0.5 rounded bg-destructive/20 text-destructive">
+                    Rejected
+                  </span>
                   <span className="text-xs text-muted-foreground">{item.action_type ?? "—"}</span>
                 </div>
-                <p className="text-sm font-medium mt-2">{item.payload?.title ?? item.payload?.description ?? "—"}</p>
-                <p className="text-xs text-muted-foreground mt-1">{formatDate(item.approved_at ?? item.created_at)} · by {item.approved_by ?? "—"}</p>
+                <p className="text-sm font-medium mt-2">
+                  {item.payload?.title ?? item.payload?.description ?? "—"}
+                </p>
+                <p className="text-xs text-muted-foreground mt-1">
+                  {formatDate(item.approved_at ?? item.created_at)} · by {item.approved_by ?? "—"}
+                </p>
               </li>
             ))}
           </ul>
@@ -307,21 +379,43 @@ export function GovernanceView() {
       </div>
 
       {/* Audit panel */}
-      <div id="panel-audit" role="tabpanel" aria-labelledby="tab-audit" hidden={activeTab !== "audit"} className="space-y-3">
+      <div
+        id="panel-audit"
+        role="tabpanel"
+        aria-labelledby="tab-audit"
+        hidden={activeTab !== "audit"}
+        className="space-y-3"
+      >
         {loading.audit ? (
-          <div className="flex items-center justify-center py-12 text-muted-foreground" aria-live="polite">
+          <div
+            className="flex items-center justify-center py-12 text-muted-foreground"
+            aria-live="polite"
+          >
             <Loader2 className="w-8 h-8 animate-spin mr-2" aria-hidden /> Loading audit log…
           </div>
         ) : auditEntries.length === 0 ? (
-          <div className="rounded-lg border border-border bg-card p-8 text-center text-muted-foreground text-sm">No audit entries yet.</div>
+          <div className="rounded-lg border border-border bg-card p-8 text-center text-muted-foreground text-sm">
+            No audit entries yet.
+          </div>
         ) : (
           <ul className="space-y-2 list-none p-0 m-0">
             {auditEntries.map((entry, i) => (
-              <li key={entry.id ?? i} className="rounded-lg border border-border bg-card px-4 py-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+              <li
+                key={entry.id ?? i}
+                className="rounded-lg border border-border bg-card px-4 py-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm"
+              >
                 <span className="font-medium">{entry.action}</span>
                 <span className="text-muted-foreground">{formatDate(entry.created_at)}</span>
-                {entry.user_id && <span className="text-muted-foreground">user {String(entry.user_id).slice(0, 8)}…</span>}
-                {entry.entity_id && <span className="text-muted-foreground">entity {String(entry.entity_id).slice(0, 8)}…</span>}
+                {entry.user_id && (
+                  <span className="text-muted-foreground">
+                    user {String(entry.user_id).slice(0, 8)}…
+                  </span>
+                )}
+                {entry.entity_id && (
+                  <span className="text-muted-foreground">
+                    entity {String(entry.entity_id).slice(0, 8)}…
+                  </span>
+                )}
               </li>
             ))}
           </ul>
@@ -331,7 +425,11 @@ export function GovernanceView() {
       {/* Approve/Reject modal */}
       {modal && (
         <>
-          <div className="fixed inset-0 z-50 bg-black/50" aria-hidden onClick={() => setModal(null)} />
+          <div
+            className="fixed inset-0 z-50 bg-black/50"
+            aria-hidden
+            onClick={() => setModal(null)}
+          />
           <div
             className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50 w-[90%] max-w-[440px] bg-card border border-border rounded-xl shadow-xl p-4"
             role="dialog"
@@ -341,28 +439,47 @@ export function GovernanceView() {
           >
             <div className="flex items-center justify-between mb-3">
               <h2 id="modal-title" className="text-lg font-semibold flex items-center gap-2">
-                {modal.decision === "approve" ? <CheckCircle className="w-5 h-5 text-[var(--iw-success)]" aria-hidden /> : <XCircle className="w-5 h-5 text-destructive" aria-hidden />}
+                {modal.decision === "approve" ? (
+                  <CheckCircle className="w-5 h-5 text-[var(--iw-success)]" aria-hidden />
+                ) : (
+                  <XCircle className="w-5 h-5 text-destructive" aria-hidden />
+                )}
                 {modal.decision === "approve" ? "Approve" : "Reject"} recommendation
               </h2>
-              <button type="button" onClick={() => setModal(null)} className="p-2 rounded-md hover:bg-muted" aria-label="Close dialog">
+              <button
+                type="button"
+                onClick={() => setModal(null)}
+                className="p-2 rounded-md hover:bg-muted"
+                aria-label="Close dialog"
+              >
                 <X className="w-4 h-4" aria-hidden />
               </button>
             </div>
             <p id="modal-desc" className="text-sm text-muted-foreground mb-3">
-              {modal.action.payload?.title ?? modal.action.payload?.description ?? "AI recommendation"}
+              {modal.action.payload?.title ??
+                modal.action.payload?.description ??
+                "AI recommendation"}
             </p>
             <label className="block text-xs font-medium text-muted-foreground mb-1">
               {modal.decision === "deny" ? "Reason for rejection (optional)" : "Note (optional)"}
             </label>
             <textarea
               value={modal.reason}
-              onChange={(e) => setModal((m) => m ? { ...m, reason: e.target.value } : null)}
-              placeholder={modal.decision === "deny" ? "e.g. Not relevant for this account" : "e.g. Approved for rollout"}
+              onChange={(e) => setModal((m) => (m ? { ...m, reason: e.target.value } : null))}
+              placeholder={
+                modal.decision === "deny"
+                  ? "e.g. Not relevant for this account"
+                  : "e.g. Approved for rollout"
+              }
               className="w-full px-3 py-2 rounded-md border border-border bg-background text-sm resize-none h-20 focus:outline-none focus:ring-2 focus:ring-primary/20"
               aria-label={modal.decision === "deny" ? "Reason for rejection" : "Approval note"}
             />
             <div className="flex gap-2 mt-4">
-              <button type="button" onClick={() => setModal(null)} className="flex-1 py-2 rounded-md bg-muted text-sm font-medium hover:bg-muted/80 min-h-[44px] touch-manipulation">
+              <button
+                type="button"
+                onClick={() => setModal(null)}
+                className="flex-1 py-2 rounded-md bg-muted text-sm font-medium hover:bg-muted/80 min-h-[44px] touch-manipulation"
+              >
                 Cancel
               </button>
               <button
@@ -370,10 +487,14 @@ export function GovernanceView() {
                 onClick={submitDecision}
                 disabled={actingId === modal.action.id}
                 className={`flex-1 py-2 rounded-md text-sm font-medium text-white min-h-[44px] touch-manipulation flex items-center justify-center gap-2 ${
-                  modal.decision === "approve" ? "bg-[var(--iw-success)] hover:opacity-90" : "bg-destructive hover:opacity-90"
+                  modal.decision === "approve"
+                    ? "bg-[var(--iw-success)] hover:opacity-90"
+                    : "bg-destructive hover:opacity-90"
                 } ${actingId === modal.action.id ? "opacity-70 cursor-wait" : ""}`}
               >
-                {actingId === modal.action.id ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden /> : null}
+                {actingId === modal.action.id ? (
+                  <Loader2 className="w-4 h-4 animate-spin" aria-hidden />
+                ) : null}
                 {modal.decision === "approve" ? "Confirm approval" : "Confirm rejection"}
               </button>
             </div>

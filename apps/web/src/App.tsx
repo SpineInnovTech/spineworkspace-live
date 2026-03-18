@@ -1,9 +1,4 @@
-import React, {
-  useState,
-  useEffect,
-  useCallback,
-  useMemo,
-} from "react";
+import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import faviconSrc from "figma:asset/bcaf13c3a18bdb4dbfd3ccee1dd81293eb966a9a.png";
 
@@ -32,37 +27,30 @@ import { SignUpPage } from "./components/auth/signup-page";
 import { AuthProvider, useAuth } from "./components/auth/auth-provider";
 
 // ── API Client (Gateway wiring) ──
-import { initApiClient, getViewContextValue, workspace, getApiBaseUrl, connector } from "./lib/api-client";
+import {
+  initApiClient,
+  getViewContextValue,
+  workspace,
+  getApiBaseUrl,
+  connector,
+} from "./lib/api-client";
 
 /** Demo mode flag — set VITE_DEMO_AUTH=true to use setTimeout-based demo auth */
 const DEMO_AUTH = import.meta.env.VITE_DEMO_AUTH === "true";
 
 // ── Full Workspace System ──
-import {
-  SpineProvider,
-  useSpine,
-} from "./components/spine/spine-client";
+import { SpineProvider, useSpine } from "./components/spine/spine-client";
 import { GoalProvider } from "./components/goal-framework/goal-context";
 import { OnboardingFlow } from "./components/onboarding/onboarding-flow";
 import { WorkspaceShell } from "./components/workspace-shell";
 import { ThemeProvider } from "./components/theme-provider";
 import { AppOverviewPage } from "./components/app-overview-page";
-import type {
-  CTXEnum,
-  OrgType,
-} from "./components/spine/types";
+import type { CTXEnum, OrgType } from "./components/spine/types";
 
 // ── Page types ──
 type Page = string;
 
-const DEDICATED_PAGES = new Set([
-  "home",
-  "technical",
-  "problem",
-  "audience",
-  "pricing",
-  "app",
-]);
+const DEDICATED_PAGES = new Set(["home", "technical", "problem", "audience", "pricing", "app"]);
 
 const HASH_TO_PAGE: Record<string, string> = {
   technical: "technical",
@@ -189,7 +177,7 @@ interface WorkspaceAppProps {
     signInWithGoogle: () => Promise<void>;
     signInWithGitHub: () => Promise<void>;
     signOut: () => Promise<void>;
-    user: { id: string; user_metadata?: Record<string, any> } | null;
+    user: { id: string; email?: string; user_metadata?: Record<string, any> } | null;
     error: string;
     clearError: () => void;
     resetPassword: (email: string) => Promise<boolean>;
@@ -216,8 +204,7 @@ function WorkspaceApp({ authMethods }: WorkspaceAppProps = {}) {
     "login" | "signup" | "onboarding" | "overview" | "workspace"
   >(initialAuth);
   const [orgType, setOrgType] = useState<OrgType>("PRODUCT");
-  const [activeCtx, setActiveCtx] =
-    useState<CTXEnum>("CTX_BIZOPS");
+  const [activeCtx, setActiveCtx] = useState<CTXEnum>("CTX_BIZOPS");
   const [loginError, setLoginError] = useState("");
   const [loginLoading, setLoginLoading] = useState(false);
   const [signUpError, setSignUpError] = useState("");
@@ -240,7 +227,9 @@ function WorkspaceApp({ authMethods }: WorkspaceAppProps = {}) {
       .then(() => {
         console.log(`[App] OAuth callback success: ${provider}`);
         // Trigger initial sync (creamy) so basic details are hydrated; auth on sync wired after final testing.
-        connector.triggerInitialSync(provider).catch((e) => console.warn(`[App] Initial sync trigger failed (${provider}):`, e));
+        connector
+          .triggerInitialSync(provider)
+          .catch((e) => console.warn(`[App] Initial sync trigger failed (${provider}):`, e));
         window.history.replaceState({}, "", "/app");
       })
       .catch((err) => {
@@ -269,7 +258,7 @@ function WorkspaceApp({ authMethods }: WorkspaceAppProps = {}) {
         setAuthState("onboarding");
       }
     },
-    [isRealAuth, authMethods],
+    [isRealAuth, authMethods]
   );
 
   const handleSignUp = useCallback(
@@ -293,31 +282,43 @@ function WorkspaceApp({ authMethods }: WorkspaceAppProps = {}) {
         setAuthState("onboarding");
       }
     },
-    [isRealAuth, authMethods],
+    [isRealAuth, authMethods]
   );
 
   const handleOnboardingStepComplete = useCallback(
-    (stepIndex: number, partial: Partial<{
-      userName: string; userType: string; industry: string; departments: string[];
-      activeCtx: CTXEnum; companySize: string; connectedApps: string[];
-      desiredOutcome: string; workspaceName: string; workspaceType?: string;
-    }>) => {
+    (
+      stepIndex: number,
+      partial: Partial<{
+        userName: string;
+        userType: string;
+        industry: string;
+        departments: string[];
+        activeCtx: CTXEnum;
+        companySize: string;
+        connectedApps: string[];
+        desiredOutcome: string;
+        workspaceName: string;
+        workspaceType?: string;
+      }>
+    ) => {
       if (!getApiBaseUrl()) return;
       // Progressive hydration: seed spine config after Profile (step 1) — 4-screen flow
       if (stepIndex === 1 && (partial.industry || partial.departments?.length)) {
-        workspace.initialize({
-          userName: partial.userName || "User",
-          connectedApps: [],
-          industry: partial.industry || "SAAS_TECH",
-          userType: partial.userType || "work",
-          activeCtx: partial.activeCtx || "CTX_BIZOPS",
-          departments: partial.departments ?? ["SALES"],
-          companySize: partial.companySize,
-          workspaceType: partial.workspaceType,
-        }).catch(() => {});
+        workspace
+          .initialize({
+            userName: partial.userName || "User",
+            connectedApps: [],
+            industry: partial.industry || "SAAS_TECH",
+            userType: partial.userType || "work",
+            activeCtx: partial.activeCtx || "CTX_BIZOPS",
+            departments: partial.departments ?? ["SALES"],
+            companySize: partial.companySize,
+            workspaceType: partial.workspaceType,
+          })
+          .catch(() => {});
       }
     },
-    [],
+    []
   );
 
   const handleOnboardingComplete = useCallback(
@@ -374,17 +375,24 @@ function WorkspaceApp({ authMethods }: WorkspaceAppProps = {}) {
           });
           // L3 Adaptive Spine: seed schema observations for primary department
           const domain = finalData.departments[0] || "SALES";
-          const connectors = (finalData.connectedApps || []).reduce<Record<string, boolean>>((acc, app) => {
-            acc[app] = true;
-            return acc;
-          }, {});
-          await workspace.initializeSpine({ domain, connectors, industry: finalData.industry }).catch(() => {});
+          const connectors = (finalData.connectedApps || []).reduce<Record<string, boolean>>(
+            (acc, app) => {
+              acc[app] = true;
+              return acc;
+            },
+            {}
+          );
+          await workspace
+            .initializeSpine({ domain, connectors, industry: finalData.industry })
+            .catch(() => {});
           // Wiring roadmap Item 3: trigger initial (creamy) sync for each connected tool so Spine is hydrated before workspace
           const apps = finalData.connectedApps || [];
           for (const provider of apps) {
-            connector.triggerInitialSync(provider).catch((e) =>
-              console.warn(`[App] Initial sync trigger (${provider}):`, e?.message || e)
-            );
+            connector
+              .triggerInitialSync(provider)
+              .catch((e) =>
+                console.warn(`[App] Initial sync trigger (${provider}):`, e?.message || e)
+              );
           }
         } catch (err) {
           console.warn("[App] L0→L3 workspace.initialize:", err);
@@ -393,7 +401,7 @@ function WorkspaceApp({ authMethods }: WorkspaceAppProps = {}) {
 
       setAuthState("workspace");
     },
-    [spine, registeredName],
+    [spine, registeredName]
   );
 
   if (authState === "login") {
@@ -405,7 +413,9 @@ function WorkspaceApp({ authMethods }: WorkspaceAppProps = {}) {
           authMethods?.clearError?.();
           setAuthState("signup");
         }}
-        onForgotPassword={(email) => { if (email && authMethods?.resetPassword) authMethods.resetPassword(email); }}
+        onForgotPassword={(email) => {
+          if (email && authMethods?.resetPassword) authMethods.resetPassword(email);
+        }}
         onGoogleLogin={authMethods?.signInWithGoogle}
         onGitHubLogin={authMethods?.signInWithGitHub}
         error={loginError}
@@ -443,9 +453,9 @@ function WorkspaceApp({ authMethods }: WorkspaceAppProps = {}) {
 
   if (authState === "overview") {
     return (
-      <AppOverviewPage 
-        onNavigateToWorkspace={() => setAuthState("workspace")} 
-        onLogout={() => setAuthState("login")} 
+      <AppOverviewPage
+        onNavigateToWorkspace={() => setAuthState("workspace")}
+        onLogout={() => setAuthState("login")}
       />
     );
   }
@@ -473,9 +483,8 @@ export default function App() {
   // Set favicon AND prevent dark mode flash for workspace AND prevent dark mode flash for workspace
   useEffect(() => {
     const link =
-      (document.querySelector(
-        "link[rel~='icon']",
-      ) as HTMLLinkElement) || document.createElement("link");
+      (document.querySelector("link[rel~='icon']") as HTMLLinkElement) ||
+      document.createElement("link");
     link.rel = "icon";
     link.type = "image/png";
     link.href = faviconSrc;
@@ -577,10 +586,7 @@ export default function App() {
   // ── Marketing Site ──
   return (
     <div className="min-h-screen bg-background font-sans text-foreground selection:bg-primary/30">
-      <Navbar
-        onNavigate={setCurrentPage}
-        currentPage={currentPage}
-      />
+      <Navbar onNavigate={setCurrentPage} currentPage={currentPage} />
       <AnimatePresence mode="wait">
         <motion.main
           key={currentPage}

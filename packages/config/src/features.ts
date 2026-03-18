@@ -1,3 +1,3 @@
 export const features = {
-    enableBeta: false,
+  enableBeta: false,
 };

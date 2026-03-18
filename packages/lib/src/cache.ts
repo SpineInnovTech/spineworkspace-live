@@ -1,5 +1,10 @@
-import { Redis } from 'redis';
-import { createAppError, withErrorHandling, withConnectionRetry, ERROR_CODES } from './error-handling';
+import { createClient } from "redis";
+import {
+  createAppError,
+  withErrorHandling,
+  withConnectionRetry,
+  ERROR_CODES,
+} from "./error-handling";
 
 // Cache configuration
 export interface CacheConfig {
@@ -13,16 +18,16 @@ export interface CacheConfig {
 
 // Default cache configuration
 const DEFAULT_CONFIG: CacheConfig = {
-  host: process.env.REDIS_HOST || 'localhost',
-  port: parseInt(process.env.REDIS_PORT || '6379'),
+  host: process.env.REDIS_HOST || "localhost",
+  port: parseInt(process.env.REDIS_PORT || "6379"),
   password: process.env.REDIS_PASSWORD,
-  db: parseInt(process.env.REDIS_DB || '0'),
+  db: parseInt(process.env.REDIS_DB || "0"),
   ttl: 3600, // 1 hour default
-  keyPrefix: 'integratewise:'
+  keyPrefix: "integratewise:",
 };
 
 class CacheManager {
-  private client: Redis | null = null;
+  private client: ReturnType<typeof createClient> | null = null;
   private config: CacheConfig;
   private connected: boolean = false;
 
@@ -31,58 +36,53 @@ class CacheManager {
   }
 
   async connect(): Promise<void> {
-    if (this.connected && this.client) {
+    if (this.client?.isReady) {
+      this.connected = true;
       return;
     }
 
     try {
-      this.client = new Redis({
-        host: this.config.host,
-        port: this.config.port,
+      const client = createClient({
         password: this.config.password,
-        db: this.config.db,
-        retry_strategy: (options) => {
-          if (options.error && options.error.code === 'ECONNREFUSED') {
-            console.error('Redis connection refused');
-            return new Error('Redis connection refused');
-          }
-          if (options.total_retry_time > 1000 * 60 * 60) {
-            console.error('Redis retry time exhausted');
-            return new Error('Retry time exhausted');
-          }
-          if (options.attempt > 10) {
-            return undefined;
-          }
-          // Exponential backoff
-          return Math.min(options.attempt * 100, 3000);
-        }
+        database: this.config.db ?? 0,
+        socket: {
+          host: this.config.host ?? "localhost",
+          port: this.config.port ?? 6379,
+          reconnectStrategy: (retries) => {
+            if (retries > 10) {
+              return new Error("Redis reconnect retries exhausted");
+            }
+            return Math.min(retries * 100, 3000);
+          },
+        },
       });
 
-      this.client.on('connect', () => {
-        console.log('Redis connected');
+      client.on("connect", () => {
+        console.log("Redis connected");
         this.connected = true;
       });
 
-      this.client.on('error', (err) => {
-        console.error('Redis error:', err);
+      client.on("error", (err: unknown) => {
+        console.error("Redis error:", err);
         this.connected = false;
       });
 
-      this.client.on('ready', () => {
-        console.log('Redis ready');
+      client.on("ready", () => {
+        console.log("Redis ready");
         this.connected = true;
       });
 
-      this.client.on('end', () => {
-        console.log('Redis connection ended');
+      client.on("end", () => {
+        console.log("Redis connection ended");
         this.connected = false;
       });
 
       // Wait for connection
-      await this.client.connect();
-
+      await client.connect();
+      this.client = client;
+      this.connected = true;
     } catch (error) {
-      console.error('Failed to connect to Redis:', error);
+      console.error("Failed to connect to Redis:", error);
       this.client = null;
       this.connected = false;
       throw error;
@@ -91,7 +91,7 @@ class CacheManager {
 
   async disconnect(): Promise<void> {
     if (this.client) {
-      await this.client.disconnect();
+      await this.client.quit();
       this.client = null;
       this.connected = false;
     }
@@ -134,12 +134,14 @@ class CacheManager {
             baseDelay: 500,
             maxDelay: 5000,
             onRetry: (attempt, error, delay) => {
-              console.warn(`Cache get retry ${attempt} for key ${key}, error: ${error.message}, delay: ${delay}ms`);
-            }
+              console.warn(
+                `Cache get retry ${attempt} for key ${key}, error: ${error.message}, delay: ${delay}ms`
+              );
+            },
           }
         );
       },
-      { operation: 'cache.get', metadata: { key } },
+      { operation: "cache.get", metadata: { key } },
       null
     );
   }
@@ -162,7 +164,10 @@ class CacheManager {
             try {
               serializedValue = JSON.stringify(value);
             } catch (serializeError) {
-              throw createAppError('VALIDATION_ERROR', `Cannot serialize value for cache key ${key}`);
+              throw createAppError(
+                "VALIDATION_ERROR",
+                `Cannot serialize value for cache key ${key}`
+              );
             }
 
             const effectiveTtl = ttl || this.config.ttl;
@@ -180,12 +185,14 @@ class CacheManager {
             baseDelay: 500,
             maxDelay: 5000,
             onRetry: (attempt, error, delay) => {
-              console.warn(`Cache set retry ${attempt} for key ${key}, error: ${error.message}, delay: ${delay}ms`);
-            }
+              console.warn(
+                `Cache set retry ${attempt} for key ${key}, error: ${error.message}, delay: ${delay}ms`
+              );
+            },
           }
         );
       },
-      { operation: 'cache.set', metadata: { key, ttl } },
+      { operation: "cache.set", metadata: { key, ttl } },
       false
     );
   }
@@ -212,12 +219,14 @@ class CacheManager {
             baseDelay: 500,
             maxDelay: 5000,
             onRetry: (attempt, error, delay) => {
-              console.warn(`Cache del retry ${attempt} for key ${key}, error: ${error.message}, delay: ${delay}ms`);
-            }
+              console.warn(
+                `Cache del retry ${attempt} for key ${key}, error: ${error.message}, delay: ${delay}ms`
+              );
+            },
           }
         );
       },
-      { operation: 'cache.del', metadata: { key } },
+      { operation: "cache.del", metadata: { key } },
       false
     );
   }
@@ -232,7 +241,7 @@ class CacheManager {
         const result = await this.client.exists(this.getKey(key));
         return result === 1;
       },
-      { operation: 'cache.exists', metadata: { key } },
+      { operation: "cache.exists", metadata: { key } },
       false
     );
   }
@@ -247,7 +256,7 @@ class CacheManager {
         await this.client.expire(this.getKey(key), ttl);
         return true;
       },
-      { operation: 'cache.expire', metadata: { key, ttl } },
+      { operation: "cache.expire", metadata: { key, ttl } },
       false
     );
   }
@@ -265,21 +274,21 @@ class CacheManager {
     }
   }
 
-  async keys(pattern: string = '*'): Promise<string[]> {
+  async keys(pattern: string = "*"): Promise<string[]> {
     if (!this.client || !this.connected) {
       return [];
     }
 
     try {
       const keys = await this.client.keys(`${this.config.keyPrefix}${pattern}`);
-      return keys.map(key => key.replace(this.config.keyPrefix!, ''));
+      return keys.map((key) => key.replace(this.config.keyPrefix!, ""));
     } catch (error) {
       console.error(`Cache keys error for pattern ${pattern}:`, error);
       return [];
     }
   }
 
-  async clear(pattern: string = '*'): Promise<number> {
+  async clear(pattern: string = "*"): Promise<number> {
     if (!this.client || !this.connected) {
       return 0;
     }
@@ -290,7 +299,7 @@ class CacheManager {
         return 0;
       }
 
-      const fullKeys = keys.map(key => this.getKey(key));
+      const fullKeys = keys.map((key) => this.getKey(key));
       return await this.client.del(fullKeys);
     } catch (error) {
       console.error(`Cache clear error for pattern ${pattern}:`, error);
@@ -365,7 +374,7 @@ class CacheManager {
     }
 
     try {
-      const serializedValues = values.map(v => JSON.stringify(v));
+      const serializedValues = values.map((v) => JSON.stringify(v));
       return await this.client.lPush(this.getKey(key), serializedValues);
     } catch (error) {
       console.error(`Cache lpush error for key ${key}:`, error);
@@ -411,9 +420,9 @@ class CacheManager {
 
     try {
       const result = await this.client.ping();
-      return result === 'PONG';
+      return result === "PONG";
     } catch (error) {
-      console.error('Redis ping error:', error);
+      console.error("Redis ping error:", error);
       return false;
     }
   }
@@ -473,7 +482,7 @@ export const cache = {
   isConnected(): boolean {
     const manager = getCacheManager();
     return manager.isConnected();
-  }
+  },
 };
 
 export default cache;

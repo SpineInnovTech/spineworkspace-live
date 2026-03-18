@@ -7,6 +7,7 @@
 ## 🎨 Colors: Copy-Paste Ready
 
 ### **Current Palette (Teal-Blue)**
+
 ```typescript
 Primary:    #0EA5E9  // Sky Blue
 Accent:     #14B8A6  // Teal
@@ -15,6 +16,7 @@ CTA Pink:   #F54476  // Brand Pop
 ```
 
 ### **Quick Replace**
+
 ```bash
 # Old → New
 #3F5185 → #0EA5E9  (Primary Blue)
@@ -45,6 +47,7 @@ className="bg-[var(--iw-blue)] text-white"
 ## 📁 Files: Where Is Everything?
 
 ### **Documentation**
+
 ```bash
 /README.md                       # Start here
 /PROJECT_STRUCTURE.md            # Complete file tree
@@ -57,12 +60,14 @@ className="bg-[var(--iw-blue)] text-white"
 ```
 
 ### **Color System**
+
 ```bash
 /utils/colors.ts                 # TS constants
 /styles/globals.css              # CSS variables
 ```
 
 ### **Components**
+
 ```bash
 /App.tsx                         # Entry point
 /components/landing/*            # Marketing (28 files)
@@ -111,17 +116,21 @@ grep -r "from '@/utils/colors'" components/
 ## 📊 Status: Quick Glance
 
 ### **✅ Done (17 files)**
+
 - System files (3): colors.ts, globals.css, docs
 - Updated (4): App.tsx, Hero.tsx, Audience.tsx, AudiencePage.tsx
-- Compliant (10+): website/*, domains/*, auth/*
+- Compliant (10+): website/_, domains/_, auth/\*
 
 ### **🔄 Next Up (16 files, 113 instances)**
+
 **High Priority (Workspace):**
+
 - DashboardShell.tsx (23)
 - intelligence-overlay-new.tsx (7)
 - architecture-visualization.tsx (6)
 
 **Medium Priority (Landing):**
+
 - PricingPage.tsx (15)
 - TechnicalPage.tsx (13+)
 - sections.tsx (20+)
@@ -132,17 +141,17 @@ grep -r "from '@/utils/colors'" components/
 
 ```typescript
 // Colors
-import { COLORS, TW_COLORS, UI_COLORS } from '@/utils/colors';
+import { COLORS, TW_COLORS, UI_COLORS } from "@/utils/colors";
 
 // Spine (SSOT)
-import { useSpineProjection } from '@/components/spine/spine-client';
+import { useSpineProjection } from "@/components/spine/spine-client";
 
 // UI Components
-import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 
 // Domain Shells
-import { AccountSuccessShell } from '@/components/domains/account-success/shell';
+import { AccountSuccessShell } from "@/components/domains/account-success/shell";
 ```
 
 ---
@@ -150,6 +159,7 @@ import { AccountSuccessShell } from '@/components/domains/account-success/shell'
 ## 🎯 Common Tasks
 
 ### **Add Color to Component**
+
 ```tsx
 import { COLORS } from '@/utils/colors';
 
@@ -164,15 +174,17 @@ import { COLORS } from '@/utils/colors';
 ```
 
 ### **Create Gradient**
+
 ```tsx
 // Old
-className="bg-gradient-to-r from-[#3F5185] to-[#1E2A4A]"
+className = "bg-gradient-to-r from-[#3F5185] to-[#1E2A4A]";
 
 // New
-className="bg-gradient-to-r from-[#0EA5E9] to-[#0C1222]"
+className = "bg-gradient-to-r from-[#0EA5E9] to-[#0C1222]";
 ```
 
 ### **Check File Status**
+
 ```bash
 # View migration guide
 cat guidelines/ColorMigration.md
@@ -189,12 +201,14 @@ cat utils/colors.ts
 ## 🚨 Rules & Gotchas
 
 ### **DO ✅**
+
 - Use `/utils/colors.ts` for new components
 - Use CSS variables (`var(--iw-*)`) in workspace contexts
 - Test changes visually
 - Update ColorMigration.md when done
 
 ### **DON'T ❌**
+
 - Use legacy colors (`#3F5185`, `#1E2A4A`)
 - Edit `/components/figma/ImageWithFallback.tsx` (protected)
 - Mix different color methods in same file
@@ -204,14 +218,14 @@ cat utils/colors.ts
 
 ## 📖 Learn More
 
-| Topic | File |
-|-------|------|
-| Full project structure | `/PROJECT_STRUCTURE.md` |
-| Migration guide | `/guidelines/ColorMigration.md` |
-| Color palette | `/utils/colors.ts` |
-| CSS tokens | `/styles/globals.css` |
-| Documentation hub | `/guidelines/INDEX.md` |
-| Visual map | `/guidelines/DOCUMENTATION_MAP.md` |
+| Topic                  | File                               |
+| ---------------------- | ---------------------------------- |
+| Full project structure | `/PROJECT_STRUCTURE.md`            |
+| Migration guide        | `/guidelines/ColorMigration.md`    |
+| Color palette          | `/utils/colors.ts`                 |
+| CSS tokens             | `/styles/globals.css`              |
+| Documentation hub      | `/guidelines/INDEX.md`             |
+| Visual map             | `/guidelines/DOCUMENTATION_MAP.md` |
 
 ---
 

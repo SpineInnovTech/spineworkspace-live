@@ -1,5 +1,10 @@
 import axios, { AxiosInstance } from "axios";
-import { BaseConnector, ConnectorConfig, ConnectorError, ConnectorMetadata } from "@integratewise/connector-contracts";
+import {
+  BaseConnector,
+  ConnectorConfig,
+  ConnectorError,
+  ConnectorMetadata,
+} from "@integratewise/connector-contracts";
 
 // ============================================================================
 // Notion Connector — Notion API (2022-06-28)
@@ -143,7 +148,10 @@ export class NotionConnector extends BaseConnector {
     }
   }
 
-  async listUsers(params?: { start_cursor?: string; page_size?: number }): Promise<NotionListResponse<NotionUser>> {
+  async listUsers(params?: {
+    start_cursor?: string;
+    page_size?: number;
+  }): Promise<NotionListResponse<NotionUser>> {
     try {
       const response = await this.client.get("/users", { params });
       return response.data;
@@ -179,12 +187,15 @@ export class NotionConnector extends BaseConnector {
     }
   }
 
-  async updatePage(pageId: string, body: {
-    properties?: Record<string, any>;
-    archived?: boolean;
-    icon?: any;
-    cover?: any;
-  }): Promise<NotionPage> {
+  async updatePage(
+    pageId: string,
+    body: {
+      properties?: Record<string, any>;
+      archived?: boolean;
+      icon?: any;
+      cover?: any;
+    }
+  ): Promise<NotionPage> {
     try {
       const response = await this.client.patch(`/pages/${pageId}`, body);
       return response.data;
@@ -197,9 +208,15 @@ export class NotionConnector extends BaseConnector {
     return this.updatePage(pageId, { archived: true });
   }
 
-  async getPageProperty(pageId: string, propertyId: string, params?: { start_cursor?: string; page_size?: number }): Promise<any> {
+  async getPageProperty(
+    pageId: string,
+    propertyId: string,
+    params?: { start_cursor?: string; page_size?: number }
+  ): Promise<any> {
     try {
-      const response = await this.client.get(`/pages/${pageId}/properties/${propertyId}`, { params });
+      const response = await this.client.get(`/pages/${pageId}/properties/${propertyId}`, {
+        params,
+      });
       return response.data;
     } catch (error) {
       throw new ConnectorError(`Failed to get page property ${propertyId}`, error);
@@ -231,12 +248,15 @@ export class NotionConnector extends BaseConnector {
     }
   }
 
-  async updateDatabase(databaseId: string, body: {
-    title?: Array<{ type: "text"; text: { content: string } }>;
-    description?: Array<any>;
-    properties?: Record<string, any>;
-    archived?: boolean;
-  }): Promise<NotionDatabase> {
+  async updateDatabase(
+    databaseId: string,
+    body: {
+      title?: Array<{ type: "text"; text: { content: string } }>;
+      description?: Array<any>;
+      properties?: Record<string, any>;
+      archived?: boolean;
+    }
+  ): Promise<NotionDatabase> {
     try {
       const response = await this.client.patch(`/databases/${databaseId}`, body);
       return response.data;
@@ -245,12 +265,18 @@ export class NotionConnector extends BaseConnector {
     }
   }
 
-  async queryDatabase(databaseId: string, body?: {
-    filter?: any;
-    sorts?: Array<{ property: string; direction: "ascending" | "descending" } | { timestamp: "created_time" | "last_edited_time"; direction: "ascending" | "descending" }>;
-    start_cursor?: string;
-    page_size?: number;
-  }): Promise<NotionListResponse<NotionPage>> {
+  async queryDatabase(
+    databaseId: string,
+    body?: {
+      filter?: any;
+      sorts?: Array<
+        | { property: string; direction: "ascending" | "descending" }
+        | { timestamp: "created_time" | "last_edited_time"; direction: "ascending" | "descending" }
+      >;
+      start_cursor?: string;
+      page_size?: number;
+    }
+  ): Promise<NotionListResponse<NotionPage>> {
     try {
       const response = await this.client.post(`/databases/${databaseId}/query`, body || {});
       return response.data;
@@ -271,7 +297,10 @@ export class NotionConnector extends BaseConnector {
     }
   }
 
-  async getBlockChildren(blockId: string, params?: { start_cursor?: string; page_size?: number }): Promise<NotionListResponse<NotionBlock>> {
+  async getBlockChildren(
+    blockId: string,
+    params?: { start_cursor?: string; page_size?: number }
+  ): Promise<NotionListResponse<NotionBlock>> {
     try {
       const response = await this.client.get(`/blocks/${blockId}/children`, { params });
       return response.data;
@@ -280,7 +309,10 @@ export class NotionConnector extends BaseConnector {
     }
   }
 
-  async appendBlockChildren(blockId: string, children: any[]): Promise<NotionListResponse<NotionBlock>> {
+  async appendBlockChildren(
+    blockId: string,
+    children: any[]
+  ): Promise<NotionListResponse<NotionBlock>> {
     try {
       const response = await this.client.patch(`/blocks/${blockId}/children`, { children });
       return response.data;
@@ -310,7 +342,9 @@ export class NotionConnector extends BaseConnector {
   // ---------------------------------------------------------------------------
   // Search
   // ---------------------------------------------------------------------------
-  async search(params?: NotionSearchParams): Promise<NotionListResponse<NotionPage | NotionDatabase>> {
+  async search(
+    params?: NotionSearchParams
+  ): Promise<NotionListResponse<NotionPage | NotionDatabase>> {
     try {
       const response = await this.client.post("/search", params || {});
       return response.data;
@@ -322,9 +356,14 @@ export class NotionConnector extends BaseConnector {
   // ---------------------------------------------------------------------------
   // Comments
   // ---------------------------------------------------------------------------
-  async listComments(blockId: string, params?: { start_cursor?: string; page_size?: number }): Promise<NotionListResponse<NotionComment>> {
+  async listComments(
+    blockId: string,
+    params?: { start_cursor?: string; page_size?: number }
+  ): Promise<NotionListResponse<NotionComment>> {
     try {
-      const response = await this.client.get("/comments", { params: { block_id: blockId, ...params } });
+      const response = await this.client.get("/comments", {
+        params: { block_id: blockId, ...params },
+      });
       return response.data;
     } catch (error) {
       throw new ConnectorError(`Failed to list comments on block ${blockId}`, error);
@@ -347,7 +386,11 @@ export class NotionConnector extends BaseConnector {
   // ---------------------------------------------------------------------------
   // Pagination helper
   // ---------------------------------------------------------------------------
-  async *paginateDatabase(databaseId: string, filter?: any, sorts?: any[]): AsyncGenerator<NotionPage[], void, undefined> {
+  async *paginateDatabase(
+    databaseId: string,
+    filter?: any,
+    sorts?: any[]
+  ): AsyncGenerator<NotionPage[], void, undefined> {
     let cursor: string | undefined;
     let hasMore = true;
     while (hasMore) {

@@ -5,6 +5,7 @@ ML/AI backend services for Glowing Pancake.
 ## Services
 
 ### 1. Churn Prediction (ChurnShield Agent)
+
 ```python
 from agents.churn_shield import ChurnShield
 
@@ -14,6 +15,7 @@ result = predictor.predict(customer_data)
 ```
 
 ### 2. Health Scoring (SuccessPilot Agent)
+
 ```python
 from agents.success_pilot import SuccessPilot
 
@@ -23,6 +25,7 @@ health_score = scorer.calculate_health(account_data)
 ```
 
 ### 3. Data Quality (DataSentinel Agent)
+
 ```python
 from agents.data_sentinel import DataSentinel
 
@@ -32,6 +35,7 @@ quality_report = sentinel.check_quality(dataset)
 ```
 
 ### 4. Architecture Recommendations (ArchitectIQ)
+
 ```python
 from agents.architect_iq import ArchitectIQ
 
@@ -42,30 +46,33 @@ recommendation = architect.recommend_integration(requirements)
 
 ## API Endpoints
 
-| Endpoint | Method | Description |
-|----------|--------|-------------|
-| `/api/v1/analyze/churn` | POST | Churn prediction |
-| `/api/v1/analyze/health` | POST | Health scoring |
-| `/api/v1/analyze/quality` | POST | Data quality check |
-| `/api/v1/analyze/architecture` | POST | Architecture recommendation |
-| `/api/v1/generate/template` | POST | Template generation |
-| `/api/v1/generate/report` | POST | Report generation |
+| Endpoint                       | Method | Description                 |
+| ------------------------------ | ------ | --------------------------- |
+| `/api/v1/analyze/churn`        | POST   | Churn prediction            |
+| `/api/v1/analyze/health`       | POST   | Health scoring              |
+| `/api/v1/analyze/quality`      | POST   | Data quality check          |
+| `/api/v1/analyze/architecture` | POST   | Architecture recommendation |
+| `/api/v1/generate/template`    | POST   | Template generation         |
+| `/api/v1/generate/report`      | POST   | Report generation           |
 
 ## Deployment
 
 ### Option 1: Cloudflare Workers (Python)
+
 ```bash
 # Deploy Python Worker
 npx wrangler deploy workers/analyze.py
 ```
 
 ### Option 2: Vercel Serverless
+
 ```bash
 # Deploy to Vercel
 vercel --prod
 ```
 
 ### Option 3: Fly.io (Recommended)
+
 ```bash
 # Deploy container
 fly deploy

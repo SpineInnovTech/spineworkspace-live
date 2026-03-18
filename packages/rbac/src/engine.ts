@@ -1,4 +1,4 @@
-import { createClient, SupabaseClient } from '@supabase/supabase-js';
+import { createClient, SupabaseClient } from "@supabase/supabase-js";
 import type {
   Role,
   CreateRole,
@@ -8,8 +8,8 @@ import type {
   PermissionCheck,
   PermissionCheckResult,
   Permission,
-} from './types';
-import { DEFAULT_ROLES, DEFAULT_PERMISSIONS, ROLE_DESCRIPTIONS } from './types';
+} from "./types";
+import { DEFAULT_ROLES, DEFAULT_PERMISSIONS, ROLE_DESCRIPTIONS } from "./types";
 
 // ============================================================================
 // Supabase Client Helper
@@ -32,7 +32,7 @@ function createDbClient(dbUrl: string): SupabaseClient {
   if (cached) return cached;
 
   const client = createClient(url, key, {
-    db: { schema: 'hub' },
+    db: { schema: "hub" },
     auth: {
       autoRefreshToken: false,
       persistSession: false,
@@ -56,17 +56,17 @@ export function matchesPermission(userPermission: string, requiredPermission: st
   if (userPermission === requiredPermission) return true;
 
   // Super admin wildcard
-  if (userPermission === '*:*') return true;
+  if (userPermission === "*:*") return true;
 
   // Parse permissions
-  const [userResource, userOperation] = userPermission.split(':');
-  const [reqResource, reqOperation] = requiredPermission.split(':');
+  const [userResource, userOperation] = userPermission.split(":");
+  const [reqResource, reqOperation] = requiredPermission.split(":");
 
   // Resource wildcard match (e.g., 'account:*' matches 'account:read')
-  if (userResource === reqResource && userOperation === '*') return true;
+  if (userResource === reqResource && userOperation === "*") return true;
 
   // Operation wildcard match (e.g., '*:read' matches 'account:read')
-  if (userResource === '*' && userOperation === reqOperation) return true;
+  if (userResource === "*" && userOperation === reqOperation) return true;
 
   return false;
 }
@@ -75,21 +75,27 @@ export function matchesPermission(userPermission: string, requiredPermission: st
  * Check if a user has a specific permission
  */
 export function hasPermission(userPermissions: string[], requiredPermission: string): boolean {
-  return userPermissions.some(perm => matchesPermission(perm, requiredPermission));
+  return userPermissions.some((perm) => matchesPermission(perm, requiredPermission));
 }
 
 /**
  * Check if a user has ALL of the required permissions
  */
-export function hasAllPermissions(userPermissions: string[], requiredPermissions: string[]): boolean {
-  return requiredPermissions.every(req => hasPermission(userPermissions, req));
+export function hasAllPermissions(
+  userPermissions: string[],
+  requiredPermissions: string[]
+): boolean {
+  return requiredPermissions.every((req) => hasPermission(userPermissions, req));
 }
 
 /**
  * Check if a user has ANY of the required permissions
  */
-export function hasAnyPermission(userPermissions: string[], requiredPermissions: string[]): boolean {
-  return requiredPermissions.some(req => hasPermission(userPermissions, req));
+export function hasAnyPermission(
+  userPermissions: string[],
+  requiredPermissions: string[]
+): boolean {
+  return requiredPermissions.some((req) => hasPermission(userPermissions, req));
 }
 
 // ============================================================================
@@ -99,22 +105,19 @@ export function hasAnyPermission(userPermissions: string[], requiredPermissions:
 /**
  * List all roles for a tenant (or system roles if tenant_id is null)
  */
-export async function listRoles(
-  _dbUrl: string,
-  tenant_id?: string
-): Promise<Role[]> {
+export async function listRoles(_dbUrl: string, tenant_id?: string): Promise<Role[]> {
   const supabase = createDbClient(_dbUrl);
 
   let query = supabase
-    .from('roles')
-    .select('*')
-    .order('is_system_role', { ascending: false })
-    .order('name');
+    .from("roles")
+    .select("*")
+    .order("is_system_role", { ascending: false })
+    .order("name");
 
   if (tenant_id) {
     query = query.or(`tenant_id.eq.${tenant_id},is_system_role.eq.true`);
   } else {
-    query = query.eq('is_system_role', true);
+    query = query.eq("is_system_role", true);
   }
 
   const { data, error } = await query;
@@ -125,17 +128,10 @@ export async function listRoles(
 /**
  * Get a role by ID
  */
-export async function getRole(
-  _dbUrl: string,
-  role_id: string
-): Promise<Role | null> {
+export async function getRole(_dbUrl: string, role_id: string): Promise<Role | null> {
   const supabase = createDbClient(_dbUrl);
 
-  const { data, error } = await supabase
-    .from('roles')
-    .select('*')
-    .eq('id', role_id)
-    .single();
+  const { data, error } = await supabase.from("roles").select("*").eq("id", role_id).single();
 
   if (error) return null;
   return data as Role;
@@ -151,15 +147,12 @@ export async function getRoleByName(
 ): Promise<Role | null> {
   const supabase = createDbClient(_dbUrl);
 
-  let query = supabase
-    .from('roles')
-    .select('*')
-    .eq('name', name);
+  let query = supabase.from("roles").select("*").eq("name", name);
 
   if (tenant_id) {
     query = query.or(`tenant_id.eq.${tenant_id},is_system_role.eq.true`);
   } else {
-    query = query.eq('is_system_role', true);
+    query = query.eq("is_system_role", true);
   }
 
   const { data, error } = await query.single();
@@ -170,14 +163,11 @@ export async function getRoleByName(
 /**
  * Create a new role
  */
-export async function createRole(
-  _dbUrl: string,
-  role: CreateRole
-): Promise<Role> {
+export async function createRole(_dbUrl: string, role: CreateRole): Promise<Role> {
   const supabase = createDbClient(_dbUrl);
 
   const { data, error } = await supabase
-    .from('roles')
+    .from("roles")
     .insert({
       tenant_id: role.tenant_id || null,
       name: role.name,
@@ -209,10 +199,10 @@ export async function updateRole(
   updateData.updated_at = new Date().toISOString();
 
   const { data, error } = await supabase
-    .from('roles')
+    .from("roles")
     .update(updateData)
-    .eq('id', role_id)
-    .eq('is_system_role', false)
+    .eq("id", role_id)
+    .eq("is_system_role", false)
     .select()
     .single();
 
@@ -223,28 +213,25 @@ export async function updateRole(
 /**
  * Delete a role (cannot delete system roles or roles assigned to users)
  */
-export async function deleteRole(
-  _dbUrl: string,
-  role_id: string
-): Promise<boolean> {
+export async function deleteRole(_dbUrl: string, role_id: string): Promise<boolean> {
   const supabase = createDbClient(_dbUrl);
 
   // Check if role is assigned to any users
   const { count, error: countError } = await supabase
-    .from('user_roles')
-    .select('*', { count: 'exact', head: true })
-    .eq('role_id', role_id);
+    .from("user_roles")
+    .select("*", { count: "exact", head: true })
+    .eq("role_id", role_id);
 
   if (countError) throw countError;
   if (count && count > 0) {
-    throw new Error('Cannot delete role that is assigned to users');
+    throw new Error("Cannot delete role that is assigned to users");
   }
 
   const { error } = await supabase
-    .from('roles')
+    .from("roles")
     .delete()
-    .eq('id', role_id)
-    .eq('is_system_role', false);
+    .eq("id", role_id)
+    .eq("is_system_role", false);
 
   return !error;
 }
@@ -265,10 +252,10 @@ export async function getUserWithRoles(
 
   // Get user
   const { data: user, error: userError } = await supabase
-    .from('users')
-    .select('id, org_id')
-    .eq('id', user_id)
-    .eq('org_id', tenant_id)
+    .from("users")
+    .select("id, org_id")
+    .eq("id", user_id)
+    .eq("org_id", tenant_id)
     .single();
 
   if (userError || !user) return null;
@@ -276,11 +263,13 @@ export async function getUserWithRoles(
   // Get user's roles with a join, filtering to roles that belong to this
   // tenant or are system-wide (is_system_role = true).
   const { data: roleData, error: rolesError } = await supabase
-    .from('user_roles')
-    .select(`
+    .from("user_roles")
+    .select(
+      `
       role:roles(*)
-    `)
-    .eq('user_id', user_id)
+    `
+    )
+    .eq("user_id", user_id)
     .or(`role.tenant_id.eq.${tenant_id},role.is_system_role.eq.true`);
 
   if (rolesError) throw rolesError;
@@ -306,23 +295,21 @@ export async function getUserWithRoles(
 /**
  * Assign a role to a user
  */
-export async function assignRole(
-  _dbUrl: string,
-  assignment: AssignRole
-): Promise<void> {
+export async function assignRole(_dbUrl: string, assignment: AssignRole): Promise<void> {
   const supabase = createDbClient(_dbUrl);
 
-  const { error } = await supabase
-    .from('user_roles')
-    .upsert({
+  const { error } = await supabase.from("user_roles").upsert(
+    {
       user_id: assignment.user_id,
       role_id: assignment.role_id,
       assigned_by: assignment.assigned_by || null,
       assigned_at: new Date().toISOString(),
-    }, {
-      onConflict: 'user_id,role_id',
+    },
+    {
+      onConflict: "user_id,role_id",
       ignoreDuplicates: true,
-    });
+    }
+  );
 
   if (error) throw error;
 }
@@ -330,18 +317,14 @@ export async function assignRole(
 /**
  * Revoke a role from a user
  */
-export async function revokeRole(
-  _dbUrl: string,
-  user_id: string,
-  role_id: string
-): Promise<void> {
+export async function revokeRole(_dbUrl: string, user_id: string, role_id: string): Promise<void> {
   const supabase = createDbClient(_dbUrl);
 
   const { error } = await supabase
-    .from('user_roles')
+    .from("user_roles")
     .delete()
-    .eq('user_id', user_id)
-    .eq('role_id', role_id);
+    .eq("user_id", user_id)
+    .eq("role_id", role_id);
 
   if (error) throw error;
 }
@@ -357,12 +340,14 @@ export async function getUsersByRole(
   const supabase = createDbClient(_dbUrl);
 
   const { data, error } = await supabase
-    .from('user_roles')
-    .select(`
+    .from("user_roles")
+    .select(
+      `
       user:users(id)
-    `)
-    .eq('role_id', role_id)
-    .eq('user.org_id', tenant_id);
+    `
+    )
+    .eq("role_id", role_id)
+    .eq("user.org_id", tenant_id);
 
   if (error) throw error;
   return data?.map((r: any) => r.user?.id).filter(Boolean) || [];
@@ -384,14 +369,14 @@ export async function checkPermission(
   if (!userWithRoles) {
     return {
       allowed: false,
-      reason: 'User not found or not part of tenant',
+      reason: "User not found or not part of tenant",
     };
   }
 
   if (userWithRoles.roles.length === 0) {
     return {
       allowed: false,
-      reason: 'User has no roles assigned',
+      reason: "User has no roles assigned",
     };
   }
 
@@ -400,7 +385,7 @@ export async function checkPermission(
 
   if (allowed) {
     // Find which role granted the permission
-    const matchedRole = userWithRoles.roles.find(role =>
+    const matchedRole = userWithRoles.roles.find((role) =>
       hasPermission(role.permissions, check.permission)
     );
 
@@ -428,18 +413,16 @@ export async function checkAllPermissions(
   const userWithRoles = await getUserWithRoles(_dbUrl, user_id, tenant_id);
 
   if (!userWithRoles) {
-    return { allowed: false, reason: 'User not found' };
+    return { allowed: false, reason: "User not found" };
   }
 
   const allowed = hasAllPermissions(userWithRoles.permissions, permissions);
 
   if (!allowed) {
-    const missing = permissions.filter(
-      perm => !hasPermission(userWithRoles.permissions, perm)
-    );
+    const missing = permissions.filter((perm) => !hasPermission(userWithRoles.permissions, perm));
     return {
       allowed: false,
-      reason: `Missing required permissions: ${missing.join(', ')}`,
+      reason: `Missing required permissions: ${missing.join(", ")}`,
     };
   }
 
@@ -458,7 +441,7 @@ export async function checkAnyPermission(
   const userWithRoles = await getUserWithRoles(_dbUrl, user_id, tenant_id);
 
   if (!userWithRoles) {
-    return { allowed: false, reason: 'User not found' };
+    return { allowed: false, reason: "User not found" };
   }
 
   const allowed = hasAnyPermission(userWithRoles.permissions, permissions);
@@ -466,7 +449,7 @@ export async function checkAnyPermission(
   if (!allowed) {
     return {
       allowed: false,
-      reason: `Missing any of required permissions: ${permissions.join(', ')}`,
+      reason: `Missing any of required permissions: ${permissions.join(", ")}`,
     };
   }
 
@@ -486,16 +469,17 @@ export async function seedDefaultRoles(_dbUrl: string): Promise<void> {
   for (const [roleName, permissions] of Object.entries(DEFAULT_PERMISSIONS)) {
     const description = ROLE_DESCRIPTIONS[roleName as keyof typeof ROLE_DESCRIPTIONS];
 
-    await supabase
-      .from('roles')
-      .upsert({
+    await supabase.from("roles").upsert(
+      {
         name: roleName,
         description,
         permissions,
         is_system_role: true,
         tenant_id: null,
-      }, {
-        onConflict: 'name',
-      });
+      },
+      {
+        onConflict: "name",
+      }
+    );
   }
 }

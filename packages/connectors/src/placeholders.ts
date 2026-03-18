@@ -28,7 +28,13 @@ abstract class BaseAdapterConnector extends BaseConnector {
   async testConnection(): Promise<boolean> {
     return true;
   }
-  async sync(_opts: { phase?: string; since?: string; cursor?: string; limit?: number; entityType?: string }): Promise<{ entities: unknown[]; next_cursor?: string }> {
+  async sync(_opts: {
+    phase?: string;
+    since?: string;
+    cursor?: string;
+    limit?: number;
+    entityType?: string;
+  }): Promise<{ entities: unknown[]; next_cursor?: string }> {
     return { entities: [] };
   }
 }

@@ -8,6 +8,7 @@
 **IntegrateWise OS** is a **Universal Cognitive Operating System** — a knowledge workspace that connects your full tech stack (CRM, support, productivity, docs, chat) into one living graph. The **Spine (SSOT)** is the single source of truth; AI thinks in context and waits for your approval before acting.
 
 **Key URLs:**
+
 - App: https://app.integratewise.ai
 - Marketing: https://integratewise.ai
 - API Gateway: https://gateway.integratewise.ai
@@ -18,22 +19,23 @@
 
 ### Core Technologies
 
-| Layer | Technology | Purpose |
-|-------|------------|---------|
-| **Frontend** | Vite 6 + React 18 + TypeScript | Main SPA (apps/web) |
-| **Frontend (Dev Portal)** | Next.js 14 + React 18 | Internal ops dashboard |
-| **Backend** | Cloudflare Workers (Hono framework) | API Gateway + microservices |
-| **Database (Source of Truth)** | Supabase (PostgreSQL + pgVector) | Auth, profiles, spine, actions, audit |
-| **Database (Ops/Edge)** | Cloudflare D1 | Analytics, conversion events |
-| **Cache/Rate Limiting** | Cloudflare KV | Sessions, rate limits, signal cache |
-| **File Storage** | Cloudflare R2 | Raw files |
-| **Message Queue** | Cloudflare Queues | Pipeline ingestion |
-| **Monorepo** | pnpm 9.x + Turborepo | Workspace management |
-| **Package Manager** | pnpm 9.0.0 | Dependency management |
+| Layer                          | Technology                          | Purpose                               |
+| ------------------------------ | ----------------------------------- | ------------------------------------- |
+| **Frontend**                   | Vite 6 + React 18 + TypeScript      | Main SPA (apps/web)                   |
+| **Frontend (Dev Portal)**      | Next.js 14 + React 18               | Internal ops dashboard                |
+| **Backend**                    | Cloudflare Workers (Hono framework) | API Gateway + microservices           |
+| **Database (Source of Truth)** | Supabase (PostgreSQL + pgVector)    | Auth, profiles, spine, actions, audit |
+| **Database (Ops/Edge)**        | Cloudflare D1                       | Analytics, conversion events          |
+| **Cache/Rate Limiting**        | Cloudflare KV                       | Sessions, rate limits, signal cache   |
+| **File Storage**               | Cloudflare R2                       | Raw files                             |
+| **Message Queue**              | Cloudflare Queues                   | Pipeline ingestion                    |
+| **Monorepo**                   | pnpm 9.x + Turborepo                | Workspace management                  |
+| **Package Manager**            | pnpm 9.0.0                          | Dependency management                 |
 
 ### Key Dependencies
 
 **Frontend (`apps/web`):**
+
 - **UI:** Radix UI primitives, Tailwind CSS v4, Framer Motion, GSAP
 - **State:** TanStack Query (React Query), React Hook Form
 - **Auth:** Supabase Auth (PKCE JWT)
@@ -42,6 +44,7 @@
 - **Testing:** Playwright (E2E)
 
 **Backend (`services/*`):**
+
 - **Framework:** Hono (lightweight web framework)
 - **Database:** @neondatabase/serverless (works with Supabase Postgres)
 - **Validation:** Zod
@@ -116,12 +119,12 @@ integratewise/
 
 Services are categorized by runtime model:
 
-| Type | Services | Description |
-|------|----------|-------------|
-| **Gateway** | gateway | Single ingress; JWT auth; routes to all downstream |
-| **Bound Workers** | connector, pipeline, intelligence, knowledge, workflow (BFF), l2, webhook-ingress | Separate Workers; Gateway binds to them |
-| **Internal** | admin, billing, tenants | Run inside Gateway process |
-| **Component** | loader, mcp-connector, store, normalizer, spine-v2, think, act, govern, agents | Imported by consolidated Workers; not deployed standalone |
+| Type              | Services                                                                          | Description                                               |
+| ----------------- | --------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| **Gateway**       | gateway                                                                           | Single ingress; JWT auth; routes to all downstream        |
+| **Bound Workers** | connector, pipeline, intelligence, knowledge, workflow (BFF), l2, webhook-ingress | Separate Workers; Gateway binds to them                   |
+| **Internal**      | admin, billing, tenants                                                           | Run inside Gateway process                                |
+| **Component**     | loader, mcp-connector, store, normalizer, spine-v2, think, act, govern, agents    | Imported by consolidated Workers; not deployed standalone |
 
 ---
 
@@ -170,6 +173,7 @@ pnpm clean
 ### App-specific Commands
 
 **Web App (`apps/web`):**
+
 ```bash
 # Development server (port 3000)
 pnpm --filter @integratewise/web dev
@@ -196,6 +200,7 @@ pnpm --filter @integratewise/web lint
 ```
 
 **Dev Portal (`apps/dev-portal`):**
+
 ```bash
 # Development
 pnpm --filter @integratewise/dev-portal dev
@@ -210,6 +215,7 @@ pnpm --filter @integratewise/dev-portal pages:deploy
 ### Service Commands
 
 **Gateway Service (`services/gateway`):**
+
 ```bash
 # Local development with Wrangler
 pnpm --filter @integratewise/gateway dev
@@ -261,6 +267,7 @@ pnpm --filter @integratewise/gateway typecheck
 ### TypeScript Standards
 
 **Base Configuration (`tsconfig.base.json`):**
+
 - Target: ES2022
 - Module: NodeNext
 - Strict mode enabled
@@ -270,6 +277,7 @@ pnpm --filter @integratewise/gateway typecheck
 - `isolatedModules`: true
 
 **Frontend (`apps/web/tsconfig.json`):**
+
 - Target: ES2020
 - Module: ESNext with bundler resolution
 - JSX: react-jsx
@@ -321,6 +329,7 @@ pnpm --filter @integratewise/mcp-connector test:coverage
 ```
 
 **Test Configuration:**
+
 - Tests located in `services/<name>/src/**/*.test.ts`
 - Coverage output: `services/<name>/coverage/`
 
@@ -343,6 +352,7 @@ pnpm --filter @integratewise/web test:e2e:install
 ```
 
 **Playwright Configuration:**
+
 - Config file: `apps/web/playwright.config.ts`
 - Test directory: `apps/web/e2e/`
 - Browsers: Chromium, Firefox, WebKit
@@ -359,11 +369,13 @@ npx lefthook install
 ```
 
 **Pre-commit (parallel):**
+
 - `pnpm run format:check` — Verify formatting
 - `pnpm run lint` — Run ESLint
 - `pnpm run typecheck` — TypeScript check
 
 **Pre-push:**
+
 - `pnpm run test` — Run all tests
 
 ---
@@ -379,23 +391,25 @@ npx lefthook install
 
 ### Required Headers
 
-| Header | Required | Purpose |
-|--------|----------|---------|
-| `Authorization` | Yes | Bearer JWT (Supabase PKCE) |
-| `x-tenant-id` | Yes | Tenant isolation |
-| `x-view-context` | No | Domain context (CTX_CS...) |
-| `x-idempotency-key` | Writes | Prevent duplicates |
-| `x-approval-token` | Actions | Govern gate token |
+| Header              | Required | Purpose                    |
+| ------------------- | -------- | -------------------------- |
+| `Authorization`     | Yes      | Bearer JWT (Supabase PKCE) |
+| `x-tenant-id`       | Yes      | Tenant isolation           |
+| `x-view-context`    | No       | Domain context (CTX_CS...) |
+| `x-idempotency-key` | Writes   | Prevent duplicates         |
+| `x-approval-token`  | Actions  | Govern gate token          |
 
 ### Secrets Management
 
 **Production:**
+
 - Secrets stored in **Cloudflare Dashboard** only
 - Pages environment variables for frontend
 - Worker Variables and Secrets for backend
 - **NO GitHub Actions** — repo connected directly to Cloudflare
 
 **Local Development:**
+
 - `.env` files (gitignored)
 - `apps/web/.env.local` — Frontend env vars
 - `services/<name>/.dev.vars` — Worker secrets
@@ -404,6 +418,7 @@ npx lefthook install
 **Required Environment Variables:**
 
 Frontend (`apps/web/.env.local`):
+
 ```bash
 VITE_SUPABASE_URL=https://<project>.supabase.co
 VITE_SUPABASE_ANON_KEY=<anon-key>
@@ -411,6 +426,7 @@ VITE_API_BASE_URL=https://gateway.integratewise.ai
 ```
 
 Backend Workers:
+
 ```bash
 SUPABASE_URL=<supabase-url>
 SUPABASE_SERVICE_ROLE_KEY=<service-role-key>
@@ -466,21 +482,25 @@ pnpm preflight
 ### Adding New Code
 
 **New Frontend Feature:**
+
 1. Add to `apps/web/src/`
 2. Follow existing component patterns
 3. Update relevant documentation
 
 **New API Route:**
+
 1. Implement in correct Worker under `services/`
 2. Add route in `services/gateway/src/index.ts`
 3. Document in `docs/API_ROUTES.md`
 
 **New Shared Package:**
+
 1. Create `packages/<name>/`
 2. Add to root `tsconfig.json` references
 3. Use `workspace:*` for internal dependencies
 
 **New Connector:**
+
 1. Add to `packages/connectors/`
 2. Update catalog in `catalog.ts`
 3. Add loader/webhook handlers in `services/loader/`
@@ -492,6 +512,7 @@ pnpm preflight
 **Read `.cursor/rules/product-clarity-spine-moat.mdc`** — Spine is the **core moat**; IntegrateWise is **the intelligence layer across SaaS tools**, not another SaaS tool. **Truth + Context + Intelligence**; Spine must be system of context, power the intelligence layer, improve over time.
 
 **Avoid:**
+
 - Spine as just a database
 - Ingest-everything without structure
 - Positioning as a migration/ETL tool
@@ -527,32 +548,32 @@ Full narrative: `docs/INTEGRATEWISE_PORTFOLIO.md` §6.
 
 When working on specific areas, read the corresponding Cursor rules:
 
-| Area | Rule File |
-|------|-----------|
-| Event queues, DLQ | `.cursor/rules/event-queue-dlq.mdc` |
-| AI context, grounding | `.cursor/rules/ai-context-no-hallucination.mdc` |
-| Execution flows | `.cursor/rules/execution-flows-and-modules.mdc` |
-| User journeys | `.cursor/rules/user-journey-copilot.mdc` |
-| Spine wiring | `.cursor/rules/spine-ssot-wiring.mdc` |
-| Workspace hardening | `.cursor/rules/workspace-hardening.mdc` |
-| Workspace view model | `.cursor/rules/workspace-view-model.mdc` |
-| Supabase/Postgres | `.cursor/rules/supabase-postgres-best-practices.mdc` |
+| Area                  | Rule File                                            |
+| --------------------- | ---------------------------------------------------- |
+| Event queues, DLQ     | `.cursor/rules/event-queue-dlq.mdc`                  |
+| AI context, grounding | `.cursor/rules/ai-context-no-hallucination.mdc`      |
+| Execution flows       | `.cursor/rules/execution-flows-and-modules.mdc`      |
+| User journeys         | `.cursor/rules/user-journey-copilot.mdc`             |
+| Spine wiring          | `.cursor/rules/spine-ssot-wiring.mdc`                |
+| Workspace hardening   | `.cursor/rules/workspace-hardening.mdc`              |
+| Workspace view model  | `.cursor/rules/workspace-view-model.mdc`             |
+| Supabase/Postgres     | `.cursor/rules/supabase-postgres-best-practices.mdc` |
 
 ---
 
 ## Key Documentation
 
-| Document | Purpose |
-|----------|---------|
-| `CLAUDE.md` | **Agent navigation** — structure, quick start, key files |
-| `docs/TECHNICAL_DOCUMENT.md` | Technical reference — terminology, architecture, API pointers |
-| `docs/REPO_STRUCTURE.md` | Monorepo layout — where to put new code |
-| `docs/GETTING_STARTED.md` | Install, dev, build, deploy instructions |
-| `docs/INFRASTRUCTURE_MAP.md` | Single source of truth for infra (Supabase + Cloudflare) |
-| `docs/API_ROUTES.md` | Route table (Gateway → Workers) |
-| `docs/SECRETS_CHECKLIST.md` | Cloudflare secrets configuration |
-| `docs/BEST_PRACTICES_IMPLEMENTATION.md` | Guardrails, integration, security, observability |
-| `public/NO_HALLUCINATION_LIBRARY.md` | AI grounding files |
+| Document                                | Purpose                                                       |
+| --------------------------------------- | ------------------------------------------------------------- |
+| `CLAUDE.md`                             | **Agent navigation** — structure, quick start, key files      |
+| `docs/TECHNICAL_DOCUMENT.md`            | Technical reference — terminology, architecture, API pointers |
+| `docs/REPO_STRUCTURE.md`                | Monorepo layout — where to put new code                       |
+| `docs/GETTING_STARTED.md`               | Install, dev, build, deploy instructions                      |
+| `docs/INFRASTRUCTURE_MAP.md`            | Single source of truth for infra (Supabase + Cloudflare)      |
+| `docs/API_ROUTES.md`                    | Route table (Gateway → Workers)                               |
+| `docs/SECRETS_CHECKLIST.md`             | Cloudflare secrets configuration                              |
+| `docs/BEST_PRACTICES_IMPLEMENTATION.md` | Guardrails, integration, security, observability              |
+| `public/NO_HALLUCINATION_LIBRARY.md`    | AI grounding files                                            |
 
 ---
 
@@ -572,11 +593,11 @@ This is **not needed** for `apps/web` (uses esbuild 0.21.x via Vite 6 — works 
 
 ### Running Services
 
-| App | Command | Port | Notes |
-|-----|---------|------|-------|
-| Web SPA | `pnpm --filter @integratewise/web dev` | 3000 | Works without backend (mock mode) |
-| Dev Portal | `pnpm --filter @integratewise/dev-portal dev` | 3000 | Internal ops dashboard |
-| Landing page | `ESBUILD_BINARY_PATH=... pnpm --filter my-app dev` | 5173 | See esbuild workaround above |
+| App          | Command                                            | Port | Notes                             |
+| ------------ | -------------------------------------------------- | ---- | --------------------------------- |
+| Web SPA      | `pnpm --filter @integratewise/web dev`             | 3000 | Works without backend (mock mode) |
+| Dev Portal   | `pnpm --filter @integratewise/dev-portal dev`      | 3000 | Internal ops dashboard            |
+| Landing page | `ESBUILD_BINARY_PATH=... pnpm --filter my-app dev` | 5173 | See esbuild workaround above      |
 
 ---
 
@@ -590,4 +611,4 @@ The repo includes pre-configured VS Code settings:
 
 ---
 
-*Keep this file in sync with code and architecture. When adding new terminology, build processes, or conventions, update this document.*
+_Keep this file in sync with code and architecture. When adding new terminology, build processes, or conventions, update this document._

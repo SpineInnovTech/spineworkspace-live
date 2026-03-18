@@ -1,37 +1,37 @@
 import axios from "axios";
-import { BaseConnector, ConnectorConfig, ConnectorError } from "@integratewise/connector-contracts";
+import { BaseConnector, ConnectorConfig } from "@integratewise/connector-contracts";
 
 export interface IntercomConfig extends ConnectorConfig {
-    accessToken: string;
+  accessToken: string;
 }
 
 export class IntercomConnector extends BaseConnector {
-    constructor(protected override config: IntercomConfig) {
-        super(config);
-    }
+  constructor(protected override config: IntercomConfig) {
+    super(config);
+  }
 
-    private get client() {
-        return axios.create({
-            baseURL: "https://api.intercom.io",
-            headers: {
-                "Authorization": `Bearer ${this.config.accessToken}`,
-                "Content-Type": "application/json",
-                "Intercom-Version": "2.10",
-            },
-        });
-    }
+  private get client() {
+    return axios.create({
+      baseURL: "https://api.intercom.io",
+      headers: {
+        Authorization: `Bearer ${this.config.accessToken}`,
+        "Content-Type": "application/json",
+        "Intercom-Version": "2.10",
+      },
+    });
+  }
 
-    async testConnection(): Promise<boolean> {
-        try {
-            await this.client.get("/me");
-            return true;
-        } catch {
-            return false;
-        }
+  async testConnection(): Promise<boolean> {
+    try {
+      await this.client.get("/me");
+      return true;
+    } catch {
+      return false;
     }
+  }
 
-    async getContacts(): Promise<any[]> {
-        const res = await this.client.get("/contacts");
-        return res.data.data;
-    }
+  async getContacts(): Promise<any[]> {
+    const res = await this.client.get("/contacts");
+    return res.data.data;
+  }
 }

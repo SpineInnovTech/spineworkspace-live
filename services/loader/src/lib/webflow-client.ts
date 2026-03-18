@@ -53,7 +53,7 @@ export interface WebflowFormSubmission {
  */
 export class WebflowClient {
   private apiKey: string;
-  private baseUrl = 'https://api.webflow.com/v2';
+  private baseUrl = "https://api.webflow.com/v2";
 
   constructor(apiKey: string) {
     this.apiKey = apiKey;
@@ -66,7 +66,7 @@ export class WebflowClient {
     const response = await fetch(`${this.baseUrl}/sites`, {
       headers: {
         Authorization: `Bearer ${this.apiKey}`,
-        'Content-Type': 'application/json',
+        "Content-Type": "application/json",
       },
     });
 
@@ -85,7 +85,7 @@ export class WebflowClient {
     const response = await fetch(`${this.baseUrl}/sites/${siteId}`, {
       headers: {
         Authorization: `Bearer ${this.apiKey}`,
-        'Content-Type': 'application/json',
+        "Content-Type": "application/json",
       },
     });
 
@@ -103,7 +103,7 @@ export class WebflowClient {
     const response = await fetch(`${this.baseUrl}/sites/${siteId}/collections`, {
       headers: {
         Authorization: `Bearer ${this.apiKey}`,
-        'Content-Type': 'application/json',
+        "Content-Type": "application/json",
       },
     });
 
@@ -118,19 +118,13 @@ export class WebflowClient {
   /**
    * Get a specific collection
    */
-  async getCollection(
-    siteId: string,
-    collectionId: string,
-  ): Promise<WebflowCollection> {
-    const response = await fetch(
-      `${this.baseUrl}/sites/${siteId}/collections/${collectionId}`,
-      {
-        headers: {
-          Authorization: `Bearer ${this.apiKey}`,
-          'Content-Type': 'application/json',
-        },
+  async getCollection(siteId: string, collectionId: string): Promise<WebflowCollection> {
+    const response = await fetch(`${this.baseUrl}/sites/${siteId}/collections/${collectionId}`, {
+      headers: {
+        Authorization: `Bearer ${this.apiKey}`,
+        "Content-Type": "application/json",
       },
-    );
+    });
 
     if (!response.ok) {
       throw new Error(`Webflow API error: ${response.status} ${response.statusText}`);
@@ -148,20 +142,20 @@ export class WebflowClient {
     options?: {
       limit?: number;
       offset?: number;
-    },
+    }
   ): Promise<{ items: WebflowCollectionItem[]; pagination?: any }> {
     const params = new URLSearchParams();
-    if (options?.limit) params.append('limit', options.limit.toString());
-    if (options?.offset) params.append('offset', options.offset.toString());
+    if (options?.limit) params.append("limit", options.limit.toString());
+    if (options?.offset) params.append("offset", options.offset.toString());
 
     const url = `${this.baseUrl}/sites/${siteId}/collections/${collectionId}/items${
-      params.toString() ? `?${params.toString()}` : ''
+      params.toString() ? `?${params.toString()}` : ""
     }`;
 
     const response = await fetch(url, {
       headers: {
         Authorization: `Bearer ${this.apiKey}`,
-        'Content-Type': 'application/json',
+        "Content-Type": "application/json",
       },
     });
 
@@ -178,16 +172,16 @@ export class WebflowClient {
   async getCollectionItem(
     siteId: string,
     collectionId: string,
-    itemId: string,
+    itemId: string
   ): Promise<WebflowCollectionItem> {
     const response = await fetch(
       `${this.baseUrl}/sites/${siteId}/collections/${collectionId}/items/${itemId}`,
       {
         headers: {
           Authorization: `Bearer ${this.apiKey}`,
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
         },
-      },
+      }
     );
 
     if (!response.ok) {
@@ -204,21 +198,21 @@ export class WebflowClient {
     siteId: string,
     collectionId: string,
     fieldData: Record<string, any>,
-    isDraft: boolean = false,
+    isDraft: boolean = false
   ): Promise<WebflowCollectionItem> {
     const response = await fetch(
       `${this.baseUrl}/sites/${siteId}/collections/${collectionId}/items`,
       {
-        method: 'POST',
+        method: "POST",
         headers: {
           Authorization: `Bearer ${this.apiKey}`,
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
         },
         body: JSON.stringify({
           fieldData,
           isDraft,
         }),
-      },
+      }
     );
 
     if (!response.ok) {
@@ -236,20 +230,20 @@ export class WebflowClient {
     siteId: string,
     collectionId: string,
     itemId: string,
-    fieldData: Record<string, any>,
+    fieldData: Record<string, any>
   ): Promise<WebflowCollectionItem> {
     const response = await fetch(
       `${this.baseUrl}/sites/${siteId}/collections/${collectionId}/items/${itemId}`,
       {
-        method: 'PATCH',
+        method: "PATCH",
         headers: {
           Authorization: `Bearer ${this.apiKey}`,
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
         },
         body: JSON.stringify({
           fieldData,
         }),
-      },
+      }
     );
 
     if (!response.ok) {
@@ -263,20 +257,16 @@ export class WebflowClient {
   /**
    * Delete a collection item
    */
-  async deleteCollectionItem(
-    siteId: string,
-    collectionId: string,
-    itemId: string,
-  ): Promise<void> {
+  async deleteCollectionItem(siteId: string, collectionId: string, itemId: string): Promise<void> {
     const response = await fetch(
       `${this.baseUrl}/sites/${siteId}/collections/${collectionId}/items/${itemId}`,
       {
-        method: 'DELETE',
+        method: "DELETE",
         headers: {
           Authorization: `Bearer ${this.apiKey}`,
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
         },
-      },
+      }
     );
 
     if (!response.ok) {
@@ -290,20 +280,20 @@ export class WebflowClient {
   async publishCollectionItems(
     siteId: string,
     collectionId: string,
-    itemIds: string[],
+    itemIds: string[]
   ): Promise<void> {
     const response = await fetch(
       `${this.baseUrl}/sites/${siteId}/collections/${collectionId}/items/publish`,
       {
-        method: 'POST',
+        method: "POST",
         headers: {
           Authorization: `Bearer ${this.apiKey}`,
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
         },
         body: JSON.stringify({
           itemIds,
         }),
-      },
+      }
     );
 
     if (!response.ok) {
@@ -320,21 +310,21 @@ export class WebflowClient {
     options?: {
       limit?: number;
       offset?: number;
-    },
+    }
   ): Promise<{ submissions: WebflowFormSubmission[]; pagination?: any }> {
     const params = new URLSearchParams();
-    if (formId) params.append('formId', formId);
-    if (options?.limit) params.append('limit', options.limit.toString());
-    if (options?.offset) params.append('offset', options.offset.toString());
+    if (formId) params.append("formId", formId);
+    if (options?.limit) params.append("limit", options.limit.toString());
+    if (options?.offset) params.append("offset", options.offset.toString());
 
     const url = `${this.baseUrl}/sites/${siteId}/form_submissions${
-      params.toString() ? `?${params.toString()}` : ''
+      params.toString() ? `?${params.toString()}` : ""
     }`;
 
     const response = await fetch(url, {
       headers: {
         Authorization: `Bearer ${this.apiKey}`,
-        'Content-Type': 'application/json',
+        "Content-Type": "application/json",
       },
     });
 

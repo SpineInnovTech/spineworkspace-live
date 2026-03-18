@@ -37,7 +37,17 @@ export interface User {
   modules: ModuleAccess;
 }
 
-export type RoleId = "super_admin" | "admin" | "ops_manager" | "analyst" | "cs_lead" | "sales_rep" | "marketing_mgr" | "viewer" | "external_auditor" | "custom";
+export type RoleId =
+  | "super_admin"
+  | "admin"
+  | "ops_manager"
+  | "analyst"
+  | "cs_lead"
+  | "sales_rep"
+  | "marketing_mgr"
+  | "viewer"
+  | "external_auditor"
+  | "custom";
 
 export interface Role {
   id: RoleId;
@@ -106,7 +116,19 @@ export interface AuditEntry {
   id: string;
   timestamp: string;
   user: string;
-  action: "created" | "updated" | "deleted" | "accessed" | "exported" | "login" | "logout" | "role_changed" | "permission_changed" | "tenant_switched" | "invite_sent" | "mfa_toggled";
+  action:
+    | "created"
+    | "updated"
+    | "deleted"
+    | "accessed"
+    | "exported"
+    | "login"
+    | "logout"
+    | "role_changed"
+    | "permission_changed"
+    | "tenant_switched"
+    | "invite_sent"
+    | "mfa_toggled";
   target: string;
   details: string;
   ipAddress: string;

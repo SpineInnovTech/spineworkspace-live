@@ -6,13 +6,13 @@ import { INFRA_NODES, DOMAIN_MAP } from "@/lib/data";
 import { Globe, Server, Database, Cloud, FileBox, Layers } from "lucide-react";
 
 const iconMap: Record<string, React.ReactNode> = {
-  "Cloudflare": <Cloud className="h-5 w-5" />,
-  "Supabase": <Database className="h-5 w-5" />,
-  "n8n": <Layers className="h-5 w-5" />,
+  Cloudflare: <Cloud className="h-5 w-5" />,
+  Supabase: <Database className="h-5 w-5" />,
+  n8n: <Layers className="h-5 w-5" />,
   "Neon PostgreSQL": <Database className="h-5 w-5" />,
-  "Vercel": <Server className="h-5 w-5" />,
-  "Notion": <FileBox className="h-5 w-5" />,
-  "Box": <FileBox className="h-5 w-5" />,
+  Vercel: <Server className="h-5 w-5" />,
+  Notion: <FileBox className="h-5 w-5" />,
+  Box: <FileBox className="h-5 w-5" />,
 };
 
 export function InfrastructureSection() {
@@ -53,12 +53,11 @@ export function InfrastructureSection() {
         {DOMAIN_MAP.map((domain) => (
           <Card key={domain.domain} className="p-4">
             <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
-              <code className="font-mono text-sm text-iw-cyan whitespace-nowrap">{domain.domain}</code>
+              <code className="font-mono text-sm text-iw-cyan whitespace-nowrap">
+                {domain.domain}
+              </code>
               <div className="flex-1 text-sm text-muted-foreground">{domain.desc}</div>
-              <Badge
-                variant={domain.status === "active" ? "green" : "info"}
-                className="w-fit"
-              >
+              <Badge variant={domain.status === "active" ? "green" : "info"} className="w-fit">
                 {domain.status}
               </Badge>
             </div>

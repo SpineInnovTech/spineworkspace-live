@@ -5,18 +5,19 @@
  * Checks how many tables exist in Neon database
  */
 
-import { neon } from '@neondatabase/serverless';
+import { neon } from "@neondatabase/serverless";
 
-const NEON_CONNECTION_STRING = "REMOVED-SECRET";
+const NEON_CONNECTION_STRING =
+  "REMOVED-SECRET";
 
 async function checkTables() {
-  console.log('🔍 Checking Neon Database Tables\n');
-  console.log('=' .repeat(50));
+  console.log("🔍 Checking Neon Database Tables\n");
+  console.log("=".repeat(50));
 
   const sql = neon(NEON_CONNECTION_STRING);
 
   try {
-    console.log('🔌 Connecting to Neon...');
+    console.log("🔌 Connecting to Neon...");
 
     // Get all tables in the database
     const result = await sql`
@@ -37,15 +38,14 @@ async function checkTables() {
 
     if (result.length < 53) {
       console.log(`\n⚠️  Warning: Expected 53 tables (from Supabase), but found ${result.length}`);
-      console.log('Some migrations may not have been applied to Neon.');
+      console.log("Some migrations may not have been applied to Neon.");
     } else if (result.length === 53) {
-      console.log('\n✅ Table count matches Supabase!');
+      console.log("\n✅ Table count matches Supabase!");
     } else {
       console.log(`\nℹ️  More tables in Neon (${result.length}) than Supabase (53)`);
     }
-
   } catch (error) {
-    console.error('❌ Error connecting to database:', error.message);
+    console.error("❌ Error connecting to database:", error.message);
     process.exit(1);
   }
 }

@@ -18,20 +18,22 @@ export function generateUUID(): string {
  */
 export function generateUUIDv7(): string {
   const timestamp = BigInt(Date.now());
-  const timestampHex = timestamp.toString(16).padStart(12, '0');
-  
+  const timestampHex = timestamp.toString(16).padStart(12, "0");
+
   const randomBytes = crypto.getRandomValues(new Uint8Array(10));
-  
+
   const timeLow = timestampHex.slice(0, 8);
   const timeMid = timestampHex.slice(8, 12);
-  const timeHiAndVersion = '7' + randomBytes[0].toString(16).padStart(2, '0').slice(1) + 
-                           randomBytes[1].toString(16).padStart(2, '0').slice(0, 2);
-  const clockSeqHiAndReserved = ((0x80 | (randomBytes[2] & 0x3f))).toString(16).padStart(2, '0');
-  const clockSeqLow = randomBytes[3].toString(16).padStart(2, '0');
+  const timeHiAndVersion =
+    "7" +
+    randomBytes[0].toString(16).padStart(2, "0").slice(1) +
+    randomBytes[1].toString(16).padStart(2, "0").slice(0, 2);
+  const clockSeqHiAndReserved = (0x80 | (randomBytes[2] & 0x3f)).toString(16).padStart(2, "0");
+  const clockSeqLow = randomBytes[3].toString(16).padStart(2, "0");
   const node = Array.from(randomBytes.slice(4, 10))
-    .map(b => b.toString(16).padStart(2, '0'))
-    .join('');
-  
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+
   return `${timeLow}-${timeMid}-${timeHiAndVersion}-${clockSeqHiAndReserved}${clockSeqLow}-${node}`;
 }
 
@@ -48,17 +50,17 @@ export function isValidUUID(value: string): boolean {
 
 // Sleep/delay helper
 export function sleep(ms: number): Promise<void> {
-  return new Promise(resolve => setTimeout(resolve, ms));
+  return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 // Retry with exponential backoff
 export async function retry<T>(
   fn: () => Promise<T>,
-  options: { maxAttempts?: number; baseDelayMs?: number; maxDelayMs?: number } = {},
+  options: { maxAttempts?: number; baseDelayMs?: number; maxDelayMs?: number } = {}
 ): Promise<T> {
   const { maxAttempts = 3, baseDelayMs = 1000, maxDelayMs = 30000 } = options;
 
-  let lastError: Error = new Error('retry failed');
+  let lastError: Error = new Error("retry failed");
 
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     try {
@@ -94,9 +96,11 @@ export function safeJsonParse<T>(json: string, fallback: T): T {
  * All persistent entity IDs must be UUIDs.
  */
 export function shortId(length = 8): string {
-  console.warn('DEPRECATED: shortId() should not be used for entity IDs. Use generateUUID() instead.');
-  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
-  let result = '';
+  console.warn(
+    "DEPRECATED: shortId() should not be used for entity IDs. Use generateUUID() instead."
+  );
+  const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+  let result = "";
   for (let i = 0; i < length; i++) {
     result += chars.charAt(Math.floor(Math.random() * chars.length));
   }
@@ -109,8 +113,8 @@ export function shortId(length = 8): string {
  * The underlying entity must still have a UUID primary key
  */
 export function generateReferenceCode(prefix: string, length = 6): string {
-  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // Removed ambiguous chars (0,O,1,I)
-  let code = '';
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // Removed ambiguous chars (0,O,1,I)
+  let code = "";
   for (let i = 0; i < length; i++) {
     code += chars.charAt(Math.floor(Math.random() * chars.length));
   }

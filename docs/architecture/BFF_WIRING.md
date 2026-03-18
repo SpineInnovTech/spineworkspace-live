@@ -9,26 +9,26 @@
 
 All requests with the following path prefixes are routed by the Gateway to **BFF** (`integratewise-bff`):
 
-| Path prefix | BFF handler | Notes |
-|-------------|-------------|--------|
-| `/api/v1/workspace` | index.ts + stream-gateway | initialize, tenant-config, dashboard, projection, readiness, entities, completeness, ai-context, python/analyze, **navigation**, **space/:type**, **view/:id**, **hydration/manifest** |
-| `/api/v1/cognitive/hitl` | index.ts | queue (GET/POST), create, resolve, status, count (Supabase `actions` + HITL DO) |
-| `/api/v1/cognitive/evidence` | index.ts | getEvidence (Supabase `audit_log`) |
-| `/api/v1/cognitive/audit` | index.ts | getAuditLog (Supabase `audit_log`) |
-| `/api/v1/analytics` | analytics sub-app | conversion, performance, dashboard, funnels, tests, stream |
-| `/stream/*`, `/ws/*`, `/sse/*` | stream-gateway | WebSocket/SSE, Durable Objects (SignalStreamDO, PresenceDO, RoomDO) |
+| Path prefix                    | BFF handler               | Notes                                                                                                                                                                                  |
+| ------------------------------ | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/api/v1/workspace`            | index.ts + stream-gateway | initialize, tenant-config, dashboard, projection, readiness, entities, completeness, ai-context, python/analyze, **navigation**, **space/:type**, **view/:id**, **hydration/manifest** |
+| `/api/v1/cognitive/hitl`       | index.ts                  | queue (GET/POST), create, resolve, status, count (Supabase `actions` + HITL DO)                                                                                                        |
+| `/api/v1/cognitive/evidence`   | index.ts                  | getEvidence (Supabase `audit_log`)                                                                                                                                                     |
+| `/api/v1/cognitive/audit`      | index.ts                  | getAuditLog (Supabase `audit_log`)                                                                                                                                                     |
+| `/api/v1/analytics`            | analytics sub-app         | conversion, performance, dashboard, funnels, tests, stream                                                                                                                             |
+| `/stream/*`, `/ws/*`, `/sse/*` | stream-gateway            | WebSocket/SSE, Durable Objects (SignalStreamDO, PresenceDO, RoomDO)                                                                                                                    |
 
 ---
 
 ## BFF service bindings (wrangler.toml)
 
-| Binding | Service | Purpose |
-|---------|---------|--------|
-| **SPINE** | integratewise-pipeline | Entities, dashboard entities, completeness, projection (Spine read) |
-| **KNOWLEDGE** | integratewise-knowledge | View aggregation, Entity 360 (when used) |
-| **THINK** | integratewise-intelligence | Signals feed, dashboard signals, ADJUST rejection feedback (`/v1/signals`, `/v1/decisions`) |
-| **ACT** | integratewise-intelligence | HITL DO synchronous execute (`/act/execute`); approved actions also sent via ACT_QUEUE |
-| **ACT_QUEUE** | Queue (intelligence-act) | Approved actions sent here; intelligence worker consumes and runs Act |
+| Binding       | Service                    | Purpose                                                                                     |
+| ------------- | -------------------------- | ------------------------------------------------------------------------------------------- |
+| **SPINE**     | integratewise-pipeline     | Entities, dashboard entities, completeness, projection (Spine read)                         |
+| **KNOWLEDGE** | integratewise-knowledge    | View aggregation, Entity 360 (when used)                                                    |
+| **THINK**     | integratewise-intelligence | Signals feed, dashboard signals, ADJUST rejection feedback (`/v1/signals`, `/v1/decisions`) |
+| **ACT**       | integratewise-intelligence | HITL DO synchronous execute (`/act/execute`); approved actions also sent via ACT_QUEUE      |
+| **ACT_QUEUE** | Queue (intelligence-act)   | Approved actions sent here; intelligence worker consumes and runs Act                       |
 
 Both **THINK** and **ACT** point to the **consolidated intelligence worker** so that signals, decisions, and execute all hit the same Worker (think/act/govern/agents/cognitive-brain).
 

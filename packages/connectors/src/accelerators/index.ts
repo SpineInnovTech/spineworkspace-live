@@ -1,6 +1,11 @@
 // Accelerators Index
 export { IndiaAccountingAccelerator, createIndiaAccountingAccelerator } from "./india-accounting";
-export type { IndiaAccountingConfig, GSTFiling, TDSFiling, AccountingReport } from "./india-accounting";
+export type {
+  IndiaAccountingConfig,
+  GSTFiling,
+  TDSFiling,
+  AccountingReport,
+} from "./india-accounting";
 
 export { SubscriptionMetricsAccelerator } from "./subscription";
 export { FinanceAccelerator } from "./finance";

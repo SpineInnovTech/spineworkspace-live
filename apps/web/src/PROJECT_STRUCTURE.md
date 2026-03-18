@@ -190,6 +190,7 @@
 ## 🎨 Color System Architecture
 
 ### **Active Color Palette** ✅
+
 Defined in **3 interconnected files:**
 
 1. **`/styles/globals.css`** - CSS Variables (Design Tokens)
@@ -211,13 +212,13 @@ Defined in **3 interconnected files:**
 
 ### **Color Mapping Reference**
 
-| Legacy Color | New Color | Name | Usage |
-|-------------|-----------|------|-------|
-| `#3F5185` | `#0EA5E9` | Sky Blue | Primary buttons, accents, links |
-| `#1E2A4A` | `#0C1222` | Navy Black | Sidebar, dark sections, headers |
-| `#344573` | `#0284C7` | Primary Dark | Gradients, hover states |
-| N/A | `#14B8A6` | Teal | Accent color, success indicators |
-| N/A | `#F54476` | Pink | CTA buttons, brand highlights |
+| Legacy Color | New Color | Name         | Usage                            |
+| ------------ | --------- | ------------ | -------------------------------- |
+| `#3F5185`    | `#0EA5E9` | Sky Blue     | Primary buttons, accents, links  |
+| `#1E2A4A`    | `#0C1222` | Navy Black   | Sidebar, dark sections, headers  |
+| `#344573`    | `#0284C7` | Primary Dark | Gradients, hover states          |
+| N/A          | `#14B8A6` | Teal         | Accent color, success indicators |
+| N/A          | `#F54476` | Pink         | CTA buttons, brand highlights    |
 
 ---
 
@@ -256,6 +257,7 @@ Defined in **3 interconnected files:**
 ## 🎯 Color Migration Status
 
 ### ✅ **Completed (5 files)**
+
 - `/App.tsx` - Router + page flash fix
 - `/components/landing/Hero.tsx` - Hero section
 - `/components/landing/Audience.tsx` - Audience section
@@ -264,6 +266,7 @@ Defined in **3 interconnected files:**
 - `/guidelines/ColorMigration.md` - Migration guide (NEW)
 
 ### ✅ **Compliant (6 files - no changes needed)**
+
 - All `/components/website/*` - Uses CSS variable system
 - All `/components/domains/*` - Uses design tokens
 - `/components/auth/*` - Already using Teal-Blue
@@ -272,6 +275,7 @@ Defined in **3 interconnected files:**
 ### 🔄 **Pending Update (16 files, 113 instances)**
 
 **Workspace Components (6 files, 39 instances):**
+
 1. `DashboardShell.tsx` - 23 instances
 2. `intelligence-overlay-new.tsx` - 7 instances
 3. `architecture-visualization.tsx` - 6 instances
@@ -280,6 +284,7 @@ Defined in **3 interconnected files:**
 6. `LayerAudit.tsx` - 1 instance
 
 **Landing Pages (10 files, 74 instances):**
+
 1. `Navbar.tsx` - 9 instances
 2. `Pillars.tsx` - 9 instances
 3. `Pricing.tsx` - 9 instances
@@ -296,6 +301,7 @@ Defined in **3 interconnected files:**
 ## 📦 Key Features & Capabilities
 
 ### **10 Switchable Workspace Contexts**
+
 1. Website - Content management
 2. Sales - Pipeline, deals, forecasting
 3. Marketing - Campaigns, email, social
@@ -308,17 +314,20 @@ Defined in **3 interconnected files:**
 10. Analytics - Cross-workspace insights
 
 ### **4 Domain "Deep Dive" Shells**
+
 1. **Account Success** - 17+ specialized CSM views
 2. **Personal** - Individual productivity workspace
 3. **RevOps** - Revenue operations intelligence
 4. **SalesOps** - Sales operations analytics
 
 ### **AI Intelligence Overlay**
+
 - ChurnShield, DealPredictor, LeadScorer agents
 - Contextual AI chat in every workspace
 - Intelligence drawer with real-time insights
 
 ### **SSOT Spine System**
+
 - Canonical data normalization
 - Multi-source entity resolution
 - Domain-specific projections
@@ -332,17 +341,17 @@ Defined in **3 interconnected files:**
 
 ```typescript
 // Color system imports
-import { COLORS, TW_COLORS, UI_COLORS } from '@/utils/colors';
+import { COLORS, TW_COLORS, UI_COLORS } from "@/utils/colors";
 
 // Spine data hooks
-import { useSpineProjection } from '@/components/spine/spine-client';
+import { useSpineProjection } from "@/components/spine/spine-client";
 
 // UI components
-import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 
 // Domain shells
-import { AccountSuccessShell } from '@/components/domains/account-success/shell';
+import { AccountSuccessShell } from "@/components/domains/account-success/shell";
 ```
 
 ### **Critical Dependencies**
@@ -384,9 +393,11 @@ className="bg-[var(--iw-blue)] text-white"
 ```
 
 ### **Protected Files** 🔒
+
 - `/components/figma/ImageWithFallback.tsx` - Do not modify
 
 ### **Next Steps**
+
 1. ✅ Color system established (`/utils/colors.ts`)
 2. ✅ Migration guide created (`/guidelines/ColorMigration.md`)
 3. 🔄 Update workspace components (6 files)

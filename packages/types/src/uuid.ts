@@ -1,10 +1,10 @@
 /**
  * IntegrateWise OS - UUID Type System
- * 
+ *
  * This module provides branded UUID types for compile-time type safety.
  * All entity IDs in the system should use these branded types to ensure
  * type-safe ID handling across services, APIs, and UI components.
- * 
+ *
  * @module @integratewise/types/uuid
  */
 
@@ -26,22 +26,22 @@ type Brand<T, B extends string> = T & { readonly [__brand]: B };
 /**
  * Generic UUID type - use for untyped UUIDs or when entity type is unknown
  */
-export type UUID = Brand<string, 'UUID'>;
+export type UUID = Brand<string, "UUID">;
 
 /**
  * Tenant identifier - root entity for multi-tenancy
  */
-export type TenantId = Brand<string, 'TenantId'>;
+export type TenantId = Brand<string, "TenantId">;
 
 /**
  * User identifier - authenticated user
  */
-export type UserId = Brand<string, 'UserId'>;
+export type UserId = Brand<string, "UserId">;
 
 /**
  * Workspace identifier - user's workspace
  */
-export type WorkspaceId = Brand<string, 'WorkspaceId'>;
+export type WorkspaceId = Brand<string, "WorkspaceId">;
 
 // ============================================
 // ENTITY UUID TYPES
@@ -50,32 +50,32 @@ export type WorkspaceId = Brand<string, 'WorkspaceId'>;
 /**
  * Account identifier - customer/account in the system
  */
-export type AccountId = Brand<string, 'AccountId'>;
+export type AccountId = Brand<string, "AccountId">;
 
 /**
  * Stakeholder identifier - contact/person at an account
  */
-export type StakeholderId = Brand<string, 'StakeholderId'>;
+export type StakeholderId = Brand<string, "StakeholderId">;
 
 /**
  * Deal/Opportunity identifier
  */
-export type DealId = Brand<string, 'DealId'>;
+export type DealId = Brand<string, "DealId">;
 
 /**
  * Project identifier
  */
-export type ProjectId = Brand<string, 'ProjectId'>;
+export type ProjectId = Brand<string, "ProjectId">;
 
 /**
  * Spine Entity identifier - unified entity in spine
  */
-export type SpineEntityId = Brand<string, 'SpineEntityId'>;
+export type SpineEntityId = Brand<string, "SpineEntityId">;
 
 /**
  * Canonical Entity identifier - resolved/merged entity
  */
-export type CanonicalEntityId = Brand<string, 'CanonicalEntityId'>;
+export type CanonicalEntityId = Brand<string, "CanonicalEntityId">;
 
 // ============================================
 // FLOW & SIGNAL UUID TYPES
@@ -84,22 +84,22 @@ export type CanonicalEntityId = Brand<string, 'CanonicalEntityId'>;
 /**
  * Signal identifier - detected signal/event
  */
-export type SignalId = Brand<string, 'SignalId'>;
+export type SignalId = Brand<string, "SignalId">;
 
 /**
  * Situation identifier - aggregated context
  */
-export type SituationId = Brand<string, 'SituationId'>;
+export type SituationId = Brand<string, "SituationId">;
 
 /**
  * Evidence identifier - supporting evidence item
  */
-export type EvidenceId = Brand<string, 'EvidenceId'>;
+export type EvidenceId = Brand<string, "EvidenceId">;
 
 /**
  * Insight identifier - AI-generated insight
  */
-export type InsightId = Brand<string, 'InsightId'>;
+export type InsightId = Brand<string, "InsightId">;
 
 // ============================================
 // EXECUTION UUID TYPES
@@ -108,27 +108,27 @@ export type InsightId = Brand<string, 'InsightId'>;
 /**
  * Proposal identifier - proposed action
  */
-export type ProposalId = Brand<string, 'ProposalId'>;
+export type ProposalId = Brand<string, "ProposalId">;
 
 /**
  * Execution identifier - execution attempt
  */
-export type ExecutionId = Brand<string, 'ExecutionId'>;
+export type ExecutionId = Brand<string, "ExecutionId">;
 
 /**
  * Action identifier - action template
  */
-export type ActionId = Brand<string, 'ActionId'>;
+export type ActionId = Brand<string, "ActionId">;
 
 /**
  * Approval identifier - approval request
  */
-export type ApprovalId = Brand<string, 'ApprovalId'>;
+export type ApprovalId = Brand<string, "ApprovalId">;
 
 /**
  * Policy identifier - governance policy
  */
-export type PolicyId = Brand<string, 'PolicyId'>;
+export type PolicyId = Brand<string, "PolicyId">;
 
 // ============================================
 // SESSION & MEMORY UUID TYPES
@@ -137,22 +137,22 @@ export type PolicyId = Brand<string, 'PolicyId'>;
 /**
  * Session identifier - user session
  */
-export type SessionId = Brand<string, 'SessionId'>;
+export type SessionId = Brand<string, "SessionId">;
 
 /**
  * MCP Session identifier - MCP connection session
  */
-export type MCPSessionId = Brand<string, 'MCPSessionId'>;
+export type MCPSessionId = Brand<string, "MCPSessionId">;
 
 /**
  * Memory identifier - memory object
  */
-export type MemoryId = Brand<string, 'MemoryId'>;
+export type MemoryId = Brand<string, "MemoryId">;
 
 /**
  * Summary identifier - aggregated summary
  */
-export type SummaryId = Brand<string, 'SummaryId'>;
+export type SummaryId = Brand<string, "SummaryId">;
 
 // ============================================
 // KNOWLEDGE UUID TYPES
@@ -161,17 +161,17 @@ export type SummaryId = Brand<string, 'SummaryId'>;
 /**
  * Document identifier - knowledge document
  */
-export type DocumentId = Brand<string, 'DocumentId'>;
+export type DocumentId = Brand<string, "DocumentId">;
 
 /**
  * Chunk identifier - document chunk for embedding
  */
-export type ChunkId = Brand<string, 'ChunkId'>;
+export type ChunkId = Brand<string, "ChunkId">;
 
 /**
  * Topic identifier - knowledge topic
  */
-export type TopicId = Brand<string, 'TopicId'>;
+export type TopicId = Brand<string, "TopicId">;
 
 // ============================================
 // INTEGRATION UUID TYPES
@@ -180,22 +180,22 @@ export type TopicId = Brand<string, 'TopicId'>;
 /**
  * Connector identifier - integration connector instance
  */
-export type ConnectorId = Brand<string, 'ConnectorId'>;
+export type ConnectorId = Brand<string, "ConnectorId">;
 
 /**
  * Webhook identifier - webhook registration
  */
-export type WebhookId = Brand<string, 'WebhookId'>;
+export type WebhookId = Brand<string, "WebhookId">;
 
 /**
  * Sync identifier - sync job
  */
-export type SyncId = Brand<string, 'SyncId'>;
+export type SyncId = Brand<string, "SyncId">;
 
 /**
  * Event identifier - raw event
  */
-export type EventId = Brand<string, 'EventId'>;
+export type EventId = Brand<string, "EventId">;
 
 // ============================================
 // CORRECTION & LEARNING UUID TYPES
@@ -204,12 +204,12 @@ export type EventId = Brand<string, 'EventId'>;
 /**
  * Correction identifier - correction event
  */
-export type CorrectionId = Brand<string, 'CorrectionId'>;
+export type CorrectionId = Brand<string, "CorrectionId">;
 
 /**
  * Learning Signal identifier
  */
-export type LearningSignalId = Brand<string, 'LearningSignalId'>;
+export type LearningSignalId = Brand<string, "LearningSignalId">;
 
 // ============================================
 // AUDIT UUID TYPES
@@ -218,22 +218,22 @@ export type LearningSignalId = Brand<string, 'LearningSignalId'>;
 /**
  * Audit Log Entry identifier
  */
-export type AuditLogId = Brand<string, 'AuditLogId'>;
+export type AuditLogId = Brand<string, "AuditLogId">;
 
 /**
  * Risk Registry Entry identifier
  */
-export type RiskId = Brand<string, 'RiskId'>;
+export type RiskId = Brand<string, "RiskId">;
 
 /**
  * Decision identifier - for audit trail of decisions
  */
-export type DecisionId = Brand<string, 'DecisionId'>;
+export type DecisionId = Brand<string, "DecisionId">;
 
 /**
  * Correlation identifier - links between evidence/entities
  */
-export type CorrelationId = Brand<string, 'CorrelationId'>;
+export type CorrelationId = Brand<string, "CorrelationId">;
 
 // ============================================
 // VALIDATION & UTILITIES
@@ -252,27 +252,28 @@ const UUID_V7_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[
 /**
  * Generic UUID regex pattern (v1-v7)
  */
-const UUID_GENERIC_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-7][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const UUID_GENERIC_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-7][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 /**
  * Check if a string is a valid UUID (any version)
  */
 export function isUUID(value: unknown): value is UUID {
-  return typeof value === 'string' && UUID_GENERIC_REGEX.test(value);
+  return typeof value === "string" && UUID_GENERIC_REGEX.test(value);
 }
 
 /**
  * Check if a string is a valid UUID v4
  */
 export function isUUIDv4(value: unknown): value is UUID {
-  return typeof value === 'string' && UUID_V4_REGEX.test(value);
+  return typeof value === "string" && UUID_V4_REGEX.test(value);
 }
 
 /**
  * Check if a string is a valid UUID v7
  */
 export function isUUIDv7(value: unknown): value is UUID {
-  return typeof value === 'string' && UUID_V7_REGEX.test(value);
+  return typeof value === "string" && UUID_V7_REGEX.test(value);
 }
 
 /**
@@ -331,16 +332,16 @@ function createTypedConverter<T extends string>(typeName: string) {
 }
 
 // Export typed converters for each entity type
-export const TenantIdUtils = createTypedConverter<TenantId>('TenantId');
-export const UserIdUtils = createTypedConverter<UserId>('UserId');
-export const AccountIdUtils = createTypedConverter<AccountId>('AccountId');
-export const SessionIdUtils = createTypedConverter<SessionId>('SessionId');
-export const SignalIdUtils = createTypedConverter<SignalId>('SignalId');
-export const ExecutionIdUtils = createTypedConverter<ExecutionId>('ExecutionId');
-export const ProposalIdUtils = createTypedConverter<ProposalId>('ProposalId');
-export const SpineEntityIdUtils = createTypedConverter<SpineEntityId>('SpineEntityId');
-export const DocumentIdUtils = createTypedConverter<DocumentId>('DocumentId');
-export const ConnectorIdUtils = createTypedConverter<ConnectorId>('ConnectorId');
+export const TenantIdUtils = createTypedConverter<TenantId>("TenantId");
+export const UserIdUtils = createTypedConverter<UserId>("UserId");
+export const AccountIdUtils = createTypedConverter<AccountId>("AccountId");
+export const SessionIdUtils = createTypedConverter<SessionId>("SessionId");
+export const SignalIdUtils = createTypedConverter<SignalId>("SignalId");
+export const ExecutionIdUtils = createTypedConverter<ExecutionId>("ExecutionId");
+export const ProposalIdUtils = createTypedConverter<ProposalId>("ProposalId");
+export const SpineEntityIdUtils = createTypedConverter<SpineEntityId>("SpineEntityId");
+export const DocumentIdUtils = createTypedConverter<DocumentId>("DocumentId");
+export const ConnectorIdUtils = createTypedConverter<ConnectorId>("ConnectorId");
 
 // ============================================
 // UUID GENERATION
@@ -364,28 +365,30 @@ export function generateTypedUUID<T extends UUID>(): T {
 /**
  * Generate a UUID v7 (time-sortable)
  * Use for IDs where chronological ordering is beneficial (signals, events, logs)
- * 
+ *
  * Format: TTTTTTTT-TTTT-7RRR-RRRR-RRRRRRRRRRRR
  * Where T = timestamp bits, R = random bits
  */
 export function generateUUIDv7(): UUID {
   const timestamp = BigInt(Date.now());
-  const timestampHex = timestamp.toString(16).padStart(12, '0');
-  
+  const timestampHex = timestamp.toString(16).padStart(12, "0");
+
   // Get random bytes
   const randomBytes = crypto.getRandomValues(new Uint8Array(10));
-  
+
   // Build UUID v7 structure
   const timeLow = timestampHex.slice(0, 8);
   const timeMid = timestampHex.slice(8, 12);
-  const timeHiAndVersion = '7' + randomBytes[0].toString(16).padStart(2, '0').slice(1) + 
-                           randomBytes[1].toString(16).padStart(2, '0').slice(0, 2);
-  const clockSeqHiAndReserved = ((0x80 | (randomBytes[2] & 0x3f))).toString(16).padStart(2, '0');
-  const clockSeqLow = randomBytes[3].toString(16).padStart(2, '0');
+  const timeHiAndVersion =
+    "7" +
+    randomBytes[0].toString(16).padStart(2, "0").slice(1) +
+    randomBytes[1].toString(16).padStart(2, "0").slice(0, 2);
+  const clockSeqHiAndReserved = (0x80 | (randomBytes[2] & 0x3f)).toString(16).padStart(2, "0");
+  const clockSeqLow = randomBytes[3].toString(16).padStart(2, "0");
   const node = Array.from(randomBytes.slice(4, 10))
-    .map(b => b.toString(16).padStart(2, '0'))
-    .join('');
-  
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+
   return `${timeLow}-${timeMid}-${timeHiAndVersion}-${clockSeqHiAndReserved}${clockSeqLow}-${node}` as UUID;
 }
 
@@ -406,8 +409,8 @@ export function generateTypedUUIDv7<T extends UUID>(): T {
  */
 export function extractTimestampFromUUIDv7(uuid: UUID): Date | null {
   if (!isUUIDv7(uuid)) return null;
-  
-  const hex = uuid.replace(/-/g, '').slice(0, 12);
+
+  const hex = uuid.replace(/-/g, "").slice(0, 12);
   const timestamp = parseInt(hex, 16);
   return new Date(timestamp);
 }
@@ -424,14 +427,14 @@ export function compareUUIDs(a: UUID, b: UUID): number {
  * Create a nil UUID (all zeros)
  */
 export function nilUUID(): UUID {
-  return '00000000-0000-0000-0000-000000000000' as UUID;
+  return "00000000-0000-0000-0000-000000000000" as UUID;
 }
 
 /**
  * Check if a UUID is nil
  */
 export function isNilUUID(uuid: UUID): boolean {
-  return uuid === '00000000-0000-0000-0000-000000000000';
+  return uuid === "00000000-0000-0000-0000-000000000000";
 }
 
 // ============================================

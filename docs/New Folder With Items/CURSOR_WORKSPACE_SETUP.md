@@ -22,12 +22,12 @@ Do this once per machine; then the workspace has everything needed for MCP.
 
 Servers configured for the workspace:
 
-| Server              | Purpose                                      |
-|---------------------|----------------------------------------------|
+| Server              | Purpose                                            |
+| ------------------- | -------------------------------------------------- |
 | integratewise-cloud | IntegrateWise tools (Knowledge, session) via cloud |
-| cloudflare          | Workers, KV, D1, R2, Builds, Observability, Docs |
-| github              | GitHub API                                   |
-| supabase            | Supabase project (`.cursor/mcp.json`)        |
+| cloudflare          | Workers, KV, D1, R2, Builds, Observability, Docs   |
+| github              | GitHub API                                         |
+| supabase            | Supabase project (`.cursor/mcp.json`)              |
 
 ---
 

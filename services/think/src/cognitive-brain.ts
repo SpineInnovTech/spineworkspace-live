@@ -1,12 +1,12 @@
 /**
  * Cognitive Brain Service - L2 Intelligence Layer
- * 
+ *
  * Routes for:
  * - Decision Memory (organizational learning)
  * - Trust Score Engine (source reliability, autonomy control)
  * - Simulation Engine (outcome prediction)
  * - Drift Detection (model-reality divergence)
- * 
+ *
  * Constitutional Compliance:
  * - Clause 1: Temporal Truth (time-indexed data)
  * - Clause 2: Source Trust Physics
@@ -15,125 +15,127 @@
  * - Clause 5: Autonomy Kill Hierarchy
  */
 
-import { Hono } from 'hono';
-import { z } from 'zod';
-import { cors } from 'hono/cors';
-import { secureHeaders } from 'hono/secure-headers';
+import { Hono } from "hono";
+import { z } from "zod";
+import { cors } from "hono/cors";
+import { secureHeaders } from "hono/secure-headers";
 
 // Route modules
-import { decisionMemoryRoutes } from './cognitive-routes/decision-memory';
-import { trustScoreRoutes } from './cognitive-routes/trust-score';
-import { simulationRoutes } from './cognitive-routes/simulation';
-import { driftDetectionRoutes } from './cognitive-routes/drift-detection';
+import { decisionMemoryRoutes } from "./cognitive-routes/decision-memory";
+import { trustScoreRoutes } from "./cognitive-routes/trust-score";
+import { simulationRoutes } from "./cognitive-routes/simulation";
+import { driftDetectionRoutes } from "./cognitive-routes/drift-detection";
 
 type Bindings = {
-    // Primary data source (truth database)
-    SUPABASE_URL: string;
-    SUPABASE_SERVICE_KEY: string;
+  // Primary data source (truth database)
+  SUPABASE_URL: string;
+  SUPABASE_SERVICE_KEY: string;
 
-    // Edge cache (D1) — used for cached projections, idempotency, and sync cursors
-    DB: D1Database;
+  // Edge cache (D1) — used for cached projections, idempotency, and sync cursors
+  DB: D1Database;
 
-    // Service bindings (v3.6 Section 19.3-19.4)
-    THINK: Fetcher;
-    ACT: Fetcher;
-    GOVERN: Fetcher;
-    KNOWLEDGE: Fetcher;
-    CONNECTOR: Fetcher;
-    WORKFLOW?: Fetcher;
+  // Service bindings (v3.6 Section 19.3-19.4)
+  THINK: Fetcher;
+  ACT: Fetcher;
+  GOVERN: Fetcher;
+  KNOWLEDGE: Fetcher;
+  CONNECTOR: Fetcher;
+  WORKFLOW?: Fetcher;
 
-    ENVIRONMENT: string;
-    SERVICE_SECRET?: string;
-    OPENROUTER_API_KEY?: string;
+  ENVIRONMENT: string;
+  SERVICE_SECRET?: string;
+  OPENROUTER_API_KEY?: string;
 };
 
 /** §17.6: Get link_knowledge_ui_to_entity360 for Twin. When false, do not read Knowledge UI. */
 async function getLinkKnowledgeUI(env: Bindings, tenantId: string): Promise<boolean> {
-    if (!env.WORKFLOW) return true;
-    try {
-        const r = await env.WORKFLOW.fetch(`https://workflow/internal/tenant-config/link-knowledge-ui?tenant_id=${encodeURIComponent(tenantId)}`);
-        const d = await r.json() as { link?: boolean };
-        return d?.link ?? true;
-    } catch {
-        return true;
-    }
+  if (!env.WORKFLOW) return true;
+  try {
+    const r = await env.WORKFLOW.fetch(
+      `https://workflow/internal/tenant-config/link-knowledge-ui?tenant_id=${encodeURIComponent(tenantId)}`
+    );
+    const d = (await r.json()) as { link?: boolean };
+    return d?.link ?? true;
+  } catch {
+    return true;
+  }
 }
 
 type CognitiveBrainBindings = Bindings & {
-    // DLQ is consumed via [[queues.consumers]] in wrangler.toml
+  // DLQ is consumed via [[queues.consumers]] in wrangler.toml
 };
 
 // ============================================================================
 // Supabase Query Helper (Truth Database)
 // ============================================================================
 async function supabaseQuery(
-    url: string,
-    key: string,
-    table: string,
-    query: string
+  url: string,
+  key: string,
+  table: string,
+  query: string
 ): Promise<any[]> {
-    try {
-        const res = await fetch(`${url}/rest/v1/${table}?${query}`, {
-            headers: {
-                'apikey': key,
-                'Authorization': `Bearer ${key}`,
-                'Content-Type': 'application/json',
-            },
-        });
+  try {
+    const res = await fetch(`${url}/rest/v1/${table}?${query}`, {
+      headers: {
+        apikey: key,
+        Authorization: `Bearer ${key}`,
+        "Content-Type": "application/json",
+      },
+    });
 
-        if (!res.ok) {
-            console.error(`Supabase query failed: ${res.status} ${res.statusText}`);
-            return [];
-        }
-
-        return res.json();
-    } catch (err: any) {
-        console.error(`Supabase fetch error: ${err.message}`);
-        return [];
+    if (!res.ok) {
+      console.error(`Supabase query failed: ${res.status} ${res.statusText}`);
+      return [];
     }
+
+    return res.json();
+  } catch (err: any) {
+    console.error(`Supabase fetch error: ${err.message}`);
+    return [];
+  }
 }
 
 /** Persona from tenant_spine_config for THINK: workflow ideas and daily insights by department/industry. */
 export interface TenantPersona {
-    industry: string | null;
-    departments: string[];
-    user_type: string | null;
-    company_size: string | null;
+  industry: string | null;
+  departments: string[];
+  user_type: string | null;
+  company_size: string | null;
 }
 
 async function getTenantPersona(
-    url: string,
-    key: string,
-    tenantId: string
+  url: string,
+  key: string,
+  tenantId: string
 ): Promise<TenantPersona> {
-    const rows = await supabaseQuery(
-        url,
-        key,
-        'tenant_spine_config',
-        `tenant_id=eq.${encodeURIComponent(tenantId)}&select=industry,domains,user_type,company_size&limit=1`
-    );
-    const row = rows?.[0];
-    return {
-        industry: row?.industry ?? null,
-        departments: Array.isArray(row?.domains) ? row.domains : [],
-        user_type: row?.user_type ?? null,
-        company_size: row?.company_size ?? null,
-    };
+  const rows = await supabaseQuery(
+    url,
+    key,
+    "tenant_spine_config",
+    `tenant_id=eq.${encodeURIComponent(tenantId)}&select=industry,domains,user_type,company_size&limit=1`
+  );
+  const row = rows?.[0];
+  return {
+    industry: row?.industry ?? null,
+    departments: Array.isArray(row?.domains) ? row.domains : [],
+    user_type: row?.user_type ?? null,
+    company_size: row?.company_size ?? null,
+  };
 }
 
 const app = new Hono<{ Bindings: Bindings }>();
 
-app.use('*', cors());
-app.use('*', secureHeaders());
+app.use("*", cors());
+app.use("*", secureHeaders());
 
 // ============================================================================
 // Correlation ID Middleware
 // ============================================================================
-app.use('*', async (c, next) => {
-    const correlationId = c.req.header('x-correlation-id') || crypto.randomUUID();
-    c.set('correlationId' as any, correlationId);
-    c.res.headers.set('x-correlation-id', correlationId);
-    await next();
+app.use("*", async (c, next) => {
+  const correlationId = c.req.header("x-correlation-id") || crypto.randomUUID();
+  c.set("correlationId" as any, correlationId);
+  c.res.headers.set("x-correlation-id", correlationId);
+  await next();
 });
 
 // ============================================================================
@@ -141,133 +143,142 @@ app.use('*', async (c, next) => {
 // ============================================================================
 const requestCounts = new Map<string, { count: number; reset: number }>();
 
-app.use('/v1/*', async (c, next) => {
-    const tenantId = c.req.header('x-tenant-id') || 'anonymous';
-    const now = Date.now();
-    const windowMs = 60000;
-    const maxRequests = 200;
+app.use("/v1/*", async (c, next) => {
+  const tenantId = c.req.header("x-tenant-id") || "anonymous";
+  const now = Date.now();
+  const windowMs = 60000;
+  const maxRequests = 200;
 
-    const current = requestCounts.get(tenantId);
-    if (!current || now > current.reset) {
-        requestCounts.set(tenantId, { count: 1, reset: now + windowMs });
-    } else if (current.count >= maxRequests) {
-        return c.json({ error: 'Rate limit exceeded', retry_after: Math.ceil((current.reset - now) / 1000) }, 429);
-    } else {
-        current.count++;
-    }
-    await next();
+  const current = requestCounts.get(tenantId);
+  if (!current || now > current.reset) {
+    requestCounts.set(tenantId, { count: 1, reset: now + windowMs });
+  } else if (current.count >= maxRequests) {
+    return c.json(
+      { error: "Rate limit exceeded", retry_after: Math.ceil((current.reset - now) / 1000) },
+      429
+    );
+  } else {
+    current.count++;
+  }
+  await next();
 });
 
 // ============================================================================
 // Health Check
 // ============================================================================
-app.get('/health', (c) => c.json({
-    status: 'ok',
-    service: 'Cognitive Brain (L2)',
-    version: 'v1.0',
-    database: 'Supabase (truth) + D1 (edge cache)',
-    constitution: 'v1',
-    subsystems: ['decision-memory', 'trust-score', 'simulation', 'drift-detection']
-}));
+app.get("/health", (c) =>
+  c.json({
+    status: "ok",
+    service: "Cognitive Brain (L2)",
+    version: "v1.0",
+    database: "Supabase (truth) + D1 (edge cache)",
+    constitution: "v1",
+    subsystems: ["decision-memory", "trust-score", "simulation", "drift-detection"],
+  })
+);
 
 // ============================================================================
 // Mount Route Modules
 // ============================================================================
-app.route('/v1/decisions', decisionMemoryRoutes);
-app.route('/v1/trust', trustScoreRoutes);
-app.route('/v1/simulation', simulationRoutes);
-app.route('/v1/drift', driftDetectionRoutes);
+app.route("/v1/decisions", decisionMemoryRoutes);
+app.route("/v1/trust", trustScoreRoutes);
+app.route("/v1/simulation", simulationRoutes);
+app.route("/v1/drift", driftDetectionRoutes);
 
 // ============================================================================
 // Brainstorm (⌘J) — Scoped AI Chat with SSE Streaming
 // Architecture v3.6: Flow C — always HITL, scoped to entity/goal context
 // Wired to OpenRouter Claude Messages API for intelligent analysis
 // ============================================================================
-app.post('/v1/brainstorm', async (c) => {
-    const tenantId = c.req.header('x-tenant-id');
-    if (!tenantId) return c.json({ error: 'x-tenant-id required' }, 400);
+app.post("/v1/brainstorm", async (c) => {
+  const tenantId = c.req.header("x-tenant-id");
+  if (!tenantId) return c.json({ error: "x-tenant-id required" }, 400);
 
-    const correlationId = c.get('correlationId' as any) || crypto.randomUUID();
+  const correlationId = c.get("correlationId" as any) || crypto.randomUUID();
 
-    let body: any;
-    try {
-        body = await c.req.json();
-    } catch {
-        return c.json({ error: 'Invalid JSON body' }, 400);
-    }
+  let body: any;
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json({ error: "Invalid JSON body" }, 400);
+  }
 
-    const { query, context, model } = body;
-    if (!query) return c.json({ error: 'query is required' }, 400);
+  const { query, context, model } = body;
+  if (!query) return c.json({ error: "query is required" }, 400);
 
-    // SSE response for streaming
-    const encoder = new TextEncoder();
-    const stream = new ReadableStream({
-        async start(controller) {
-            const send = (data: any) => {
-                controller.enqueue(encoder.encode(`data: ${JSON.stringify(data)}\n\n`));
-            };
+  // SSE response for streaming
+  const encoder = new TextEncoder();
+  const stream = new ReadableStream({
+    async start(controller) {
+      const send = (data: any) => {
+        controller.enqueue(encoder.encode(`data: ${JSON.stringify(data)}\n\n`));
+      };
 
-            try {
-                // Phase 1: Acknowledge + context retrieval
-                send({
-                    type: 'status',
-                    phase: 'context',
-                    message: 'Gathering context...',
-                    correlation_id: correlationId,
-                });
+      try {
+        // Phase 1: Acknowledge + context retrieval
+        send({
+          type: "status",
+          phase: "context",
+          message: "Gathering context...",
+          correlation_id: correlationId,
+        });
 
-                // Retrieve relevant decisions and drift events for context
-                let decisions: any[] = [];
-                let drifts: any[] = [];
+        // Retrieve relevant decisions and drift events for context
+        let decisions: any[] = [];
+        let drifts: any[] = [];
 
-                if (context?.entityId || context?.goalId) {
-                    try {
-                        // Query Supabase (truth database)
-                        const query = `tenant_id=eq.${tenantId}&order=created_at.desc&limit=5`;
-                        decisions = await supabaseQuery(
-                            c.env.SUPABASE_URL,
-                            c.env.SUPABASE_SERVICE_KEY,
-                            'decision_memory',
-                            query
-                        );
-                    } catch { /* non-blocking — Supabase error logged */ }
-                }
+        if (context?.entityId || context?.goalId) {
+          try {
+            // Query Supabase (truth database)
+            const query = `tenant_id=eq.${tenantId}&order=created_at.desc&limit=5`;
+            decisions = await supabaseQuery(
+              c.env.SUPABASE_URL,
+              c.env.SUPABASE_SERVICE_KEY,
+              "decision_memory",
+              query
+            );
+          } catch {
+            /* non-blocking — Supabase error logged */
+          }
+        }
 
-                // Get active drift events from Supabase
-                try {
-                    const query = `tenant_id=eq.${tenantId}&response_status=eq.active&order=detected_at.desc&limit=3`;
-                    drifts = await supabaseQuery(
-                        c.env.SUPABASE_URL,
-                        c.env.SUPABASE_SERVICE_KEY,
-                        'drift_events',
-                        query
-                    );
-                } catch { /* non-blocking — Supabase error logged */ }
+        // Get active drift events from Supabase
+        try {
+          const query = `tenant_id=eq.${tenantId}&response_status=eq.active&order=detected_at.desc&limit=3`;
+          drifts = await supabaseQuery(
+            c.env.SUPABASE_URL,
+            c.env.SUPABASE_SERVICE_KEY,
+            "drift_events",
+            query
+          );
+        } catch {
+          /* non-blocking — Supabase error logged */
+        }
 
-                send({
-                    type: 'context',
-                    decisions: decisions.length,
-                    drifts: drifts.length,
-                    entity_id: context?.entityId,
-                    goal_id: context?.goalId,
-                    domain: context?.domain,
-                });
+        send({
+          type: "context",
+          decisions: decisions.length,
+          drifts: drifts.length,
+          entity_id: context?.entityId,
+          goal_id: context?.goalId,
+          domain: context?.domain,
+        });
 
-                // Phase 2: Call OpenRouter Claude API if API key is available
-                const apiKey = c.env.OPENROUTER_API_KEY;
+        // Phase 2: Call OpenRouter Claude API if API key is available
+        const apiKey = c.env.OPENROUTER_API_KEY;
 
-                if (apiKey) {
-                    send({
-                        type: 'status',
-                        phase: 'thinking',
-                        message: 'Analyzing with Claude AI context...',
-                    });
+        if (apiKey) {
+          send({
+            type: "status",
+            phase: "thinking",
+            message: "Analyzing with Claude AI context...",
+          });
 
-                    // No-Hallucination Library: base URL for AI grounding (env or default)
-                    const libraryBase = (c.env as any).LIBRARY_BASE_URL || 'https://integratewise.ai';
+          // No-Hallucination Library: base URL for AI grounding (env or default)
+          const libraryBase = (c.env as any).LIBRARY_BASE_URL || "https://integratewise.ai";
 
-                    // Build system prompt with organizational context and Library grounding
-                    const systemPrompt = `You are the IntegrateWise Intelligence Engine — a cognitive assistant embedded in a B2B SaaS operating system. You help users make data-driven decisions by analyzing their organizational context, signals, and patterns.
+          // Build system prompt with organizational context and Library grounding
+          const systemPrompt = `You are the IntegrateWise Intelligence Engine — a cognitive assistant embedded in a B2B SaaS operating system. You help users make data-driven decisions by analyzing their organizational context, signals, and patterns.
 
 No-Hallucination rule: For any claim about IntegrateWise product, architecture, or process, use only the canonical source: ${libraryBase}/llm.txt (human-readable) and ${libraryBase}/context.json (structured). Do not describe IntegrateWise from memory alone; cite or rely on these grounding files.
 
@@ -278,10 +289,10 @@ Your Role:
 - Never hallucinate data — if you don't have information, acknowledge the gap
 
 Context Available:
-- Recent decisions: ${decisions.length > 0 ? JSON.stringify(decisions.slice(0, 3)) : 'No recent decisions'}
-- Active drift events: ${drifts.length > 0 ? JSON.stringify(drifts.slice(0, 2)) : 'No active drifts'}
-- Domain: ${context?.domain || 'general'}
-- Entity: ${context?.entityId || 'unscoped'}
+- Recent decisions: ${decisions.length > 0 ? JSON.stringify(decisions.slice(0, 3)) : "No recent decisions"}
+- Active drift events: ${drifts.length > 0 ? JSON.stringify(drifts.slice(0, 2)) : "No active drifts"}
+- Domain: ${context?.domain || "general"}
+- Entity: ${context?.entityId || "unscoped"}
 
 Response Style:
 - Start with a direct answer to the user's query
@@ -289,151 +300,153 @@ Response Style:
 - Reference specific data when available
 - End with 2-3 actionable suggestions`;
 
-                    try {
-                        const openrouterResponse = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-                            method: "POST",
-                            headers: {
-                                "Content-Type": "application/json",
-                                "Authorization": `Bearer ${apiKey}`,
-                                "HTTP-Referer": "https://integratewise.ai",
-                                "X-Title": "IntegrateWise",
-                            },
-                            body: JSON.stringify({
-                                model: model ? `anthropic/${model}` : "anthropic/claude-sonnet-4-20250514",
-                                max_tokens: 2048,
-                                stream: true,
-                                messages: [
-                                    { role: "system", content: systemPrompt },
-                                    { role: "user", content: query }
-                                ],
-                            }),
-                        });
+          try {
+            const openrouterResponse = await fetch(
+              "https://openrouter.ai/api/v1/chat/completions",
+              {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                  Authorization: `Bearer ${apiKey}`,
+                  "HTTP-Referer": "https://integratewise.ai",
+                  "X-Title": "IntegrateWise",
+                },
+                body: JSON.stringify({
+                  model: model ? `anthropic/${model}` : "anthropic/claude-sonnet-4-20250514",
+                  max_tokens: 2048,
+                  stream: true,
+                  messages: [
+                    { role: "system", content: systemPrompt },
+                    { role: "user", content: query },
+                  ],
+                }),
+              }
+            );
 
-                        if (!openrouterResponse.ok) {
-                            throw new Error(`OpenRouter API error: ${openrouterResponse.status}`);
-                        }
-
-                        // Stream OpenRouter response (OpenAI SSE format)
-                        const reader = openrouterResponse.body?.getReader();
-                        if (!reader) throw new Error('No response stream');
-
-                        const decoder = new TextDecoder();
-                        let buffer = '';
-
-                        while (true) {
-                            const { done, value } = await reader.read();
-                            if (done) break;
-
-                            buffer += decoder.decode(value, { stream: true });
-                            const lines = buffer.split('\n');
-                            buffer = lines.pop() || '';
-
-                            for (const line of lines) {
-                                if (!line.startsWith('data:')) continue;
-
-                                try {
-                                    const dataStr = line.slice(5).trim();
-
-                                    // Handle stream end marker
-                                    if (dataStr === '[DONE]') {
-                                        send({
-                                            type: 'brainstorm_complete',
-                                            context_used: {
-                                                decisions_referenced: decisions.length,
-                                                drifts_analyzed: drifts.length,
-                                                entity_id: context?.entityId,
-                                                domain: context?.domain || 'general',
-                                            },
-                                            correlation_id: correlationId,
-                                        });
-                                        continue;
-                                    }
-
-                                    const event = JSON.parse(dataStr);
-
-                                    // Stream content delta (OpenAI format)
-                                    if (event.choices?.[0]?.delta?.content) {
-                                        send({
-                                            type: 'brainstorm_chunk',
-                                            content: event.choices[0].delta.content,
-                                        });
-                                    }
-                                } catch {
-                                    // Ignore JSON parse errors for non-JSON lines
-                                }
-                            }
-                        }
-
-                    } catch (err: any) {
-                        // Fallback to structured skeleton if API call fails
-                        send({
-                            type: 'status',
-                            phase: 'fallback',
-                            message: `Claude API unavailable (${err.message}). Using structured analysis...`,
-                        });
-
-                        send({
-                            type: 'brainstorm',
-                            content: `Brainstorm analysis for: "${query}"\n\nAPI Context:\n- Decisions referenced: ${decisions.length}\n- Active drifts: ${drifts.length}\n- Domain: ${context?.domain || 'general'}`,
-                            context_used: {
-                                decisions_referenced: decisions.length,
-                                drifts_analyzed: drifts.length,
-                                entity_id: context?.entityId,
-                                domain: context?.domain || 'general',
-                            },
-                            suggestions: [
-                                'Connect this to your active goals for deeper analysis',
-                                'Review related signals in the Intelligence dashboard',
-                                'Check trust scores for data sources mentioned',
-                            ],
-                            correlation_id: correlationId,
-                        });
-                    }
-                } else {
-                    // No API key — return structured skeleton
-                    send({
-                        type: 'status',
-                        phase: 'thinking',
-                        message: 'Analyzing with cognitive context (no LLM)...',
-                    });
-
-                    send({
-                        type: 'brainstorm',
-                        content: `Brainstorm analysis for: "${query}"\n\nContext Summary:\n- Recent decisions: ${decisions.length}\n- Active drift events: ${drifts.length}\n- Domain: ${context?.domain || 'general'}`,
-                        context_used: {
-                            decisions_referenced: decisions.length,
-                            drifts_analyzed: drifts.length,
-                            entity_id: context?.entityId,
-                            domain: context?.domain || 'general',
-                        },
-                        suggestions: [
-                            'Connect this to your active goals for deeper analysis',
-                            'Review related signals in the Intelligence dashboard',
-                            'Check trust scores for data sources mentioned',
-                        ],
-                        correlation_id: correlationId,
-                    });
-                }
-
-                send({ type: 'done' });
-                controller.enqueue(encoder.encode('data: [DONE]\n\n'));
-            } catch (err: any) {
-                send({ type: 'error', message: err.message });
-                controller.enqueue(encoder.encode('data: [DONE]\n\n'));
+            if (!openrouterResponse.ok) {
+              throw new Error(`OpenRouter API error: ${openrouterResponse.status}`);
             }
 
-            controller.close();
-        },
-    });
+            // Stream OpenRouter response (OpenAI SSE format)
+            const reader = openrouterResponse.body?.getReader();
+            if (!reader) throw new Error("No response stream");
 
-    return new Response(stream, {
-        headers: {
-            'Content-Type': 'text/event-stream',
-            'Cache-Control': 'no-cache',
-            'Connection': 'keep-alive',
-            'x-correlation-id': correlationId,
-        },
-    });
+            const decoder = new TextDecoder();
+            let buffer = "";
+
+            while (true) {
+              const { done, value } = await reader.read();
+              if (done) break;
+
+              buffer += decoder.decode(value, { stream: true });
+              const lines = buffer.split("\n");
+              buffer = lines.pop() || "";
+
+              for (const line of lines) {
+                if (!line.startsWith("data:")) continue;
+
+                try {
+                  const dataStr = line.slice(5).trim();
+
+                  // Handle stream end marker
+                  if (dataStr === "[DONE]") {
+                    send({
+                      type: "brainstorm_complete",
+                      context_used: {
+                        decisions_referenced: decisions.length,
+                        drifts_analyzed: drifts.length,
+                        entity_id: context?.entityId,
+                        domain: context?.domain || "general",
+                      },
+                      correlation_id: correlationId,
+                    });
+                    continue;
+                  }
+
+                  const event = JSON.parse(dataStr);
+
+                  // Stream content delta (OpenAI format)
+                  if (event.choices?.[0]?.delta?.content) {
+                    send({
+                      type: "brainstorm_chunk",
+                      content: event.choices[0].delta.content,
+                    });
+                  }
+                } catch {
+                  // Ignore JSON parse errors for non-JSON lines
+                }
+              }
+            }
+          } catch (err: any) {
+            // Fallback to structured skeleton if API call fails
+            send({
+              type: "status",
+              phase: "fallback",
+              message: `Claude API unavailable (${err.message}). Using structured analysis...`,
+            });
+
+            send({
+              type: "brainstorm",
+              content: `Brainstorm analysis for: "${query}"\n\nAPI Context:\n- Decisions referenced: ${decisions.length}\n- Active drifts: ${drifts.length}\n- Domain: ${context?.domain || "general"}`,
+              context_used: {
+                decisions_referenced: decisions.length,
+                drifts_analyzed: drifts.length,
+                entity_id: context?.entityId,
+                domain: context?.domain || "general",
+              },
+              suggestions: [
+                "Connect this to your active goals for deeper analysis",
+                "Review related signals in the Intelligence dashboard",
+                "Check trust scores for data sources mentioned",
+              ],
+              correlation_id: correlationId,
+            });
+          }
+        } else {
+          // No API key — return structured skeleton
+          send({
+            type: "status",
+            phase: "thinking",
+            message: "Analyzing with cognitive context (no LLM)...",
+          });
+
+          send({
+            type: "brainstorm",
+            content: `Brainstorm analysis for: "${query}"\n\nContext Summary:\n- Recent decisions: ${decisions.length}\n- Active drift events: ${drifts.length}\n- Domain: ${context?.domain || "general"}`,
+            context_used: {
+              decisions_referenced: decisions.length,
+              drifts_analyzed: drifts.length,
+              entity_id: context?.entityId,
+              domain: context?.domain || "general",
+            },
+            suggestions: [
+              "Connect this to your active goals for deeper analysis",
+              "Review related signals in the Intelligence dashboard",
+              "Check trust scores for data sources mentioned",
+            ],
+            correlation_id: correlationId,
+          });
+        }
+
+        send({ type: "done" });
+        controller.enqueue(encoder.encode("data: [DONE]\n\n"));
+      } catch (err: any) {
+        send({ type: "error", message: err.message });
+        controller.enqueue(encoder.encode("data: [DONE]\n\n"));
+      }
+
+      controller.close();
+    },
+  });
+
+  return new Response(stream, {
+    headers: {
+      "Content-Type": "text/event-stream",
+      "Cache-Control": "no-cache",
+      Connection: "keep-alive",
+      "x-correlation-id": correlationId,
+    },
+  });
 });
 
 // ============================================================================
@@ -453,80 +466,90 @@ Response Style:
 // ============================================================================
 
 const ContextToTruthSchema = z.object({
-    messages: z.array(z.object({
-        role: z.enum(['user', 'assistant', 'system']),
+  messages: z
+    .array(
+      z.object({
+        role: z.enum(["user", "assistant", "system"]),
         content: z.string(),
-    })).optional(),
-    session_id: z.string().optional(),
-    sessionId: z.string().optional(),
-    entities: z.array(z.object({
+      })
+    )
+    .optional(),
+  session_id: z.string().optional(),
+  sessionId: z.string().optional(),
+  entities: z
+    .array(
+      z.object({
         type: z.string(),
         data: z.record(z.any()).optional(),
         name: z.string().optional(),
         properties: z.record(z.any()).optional(),
-    })).optional(),
-    confidence: z.number().min(0).max(1).optional(),
-    context: z.object({
-        domain: z.string().optional(),
-        entity_id: z.string().optional(),
-        entity_type: z.string().optional(),
-        goal_id: z.string().optional(),
-    }).optional(),
+      })
+    )
+    .optional(),
+  confidence: z.number().min(0).max(1).optional(),
+  context: z
+    .object({
+      domain: z.string().optional(),
+      entity_id: z.string().optional(),
+      entity_type: z.string().optional(),
+      goal_id: z.string().optional(),
+    })
+    .optional(),
 });
 
-app.post('/v1/cognitive/context-to-truth', async (c) => {
-    const tenantId = c.req.header('x-tenant-id');
-    if (!tenantId) return c.json({ error: 'x-tenant-id required' }, 400);
+app.post("/v1/cognitive/context-to-truth", async (c) => {
+  const tenantId = c.req.header("x-tenant-id");
+  if (!tenantId) return c.json({ error: "x-tenant-id required" }, 400);
 
-    const correlationId = c.get('correlationId' as any) || crypto.randomUUID();
+  const correlationId = c.get("correlationId" as any) || crypto.randomUUID();
 
-    let body: any;
-    try {
-        body = await c.req.json();
-    } catch {
-        return c.json({ error: 'Invalid JSON body' }, 400);
+  let body: any;
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json({ error: "Invalid JSON body" }, 400);
+  }
+
+  const parsed = ContextToTruthSchema.safeParse(body);
+  if (!parsed.success) {
+    return c.json({ error: "Validation failed", details: parsed.error.flatten() }, 400);
+  }
+
+  const { messages, entities: preExtracted, confidence, context } = parsed.data;
+  const sessionId = parsed.data.session_id || parsed.data.sessionId || crypto.randomUUID();
+
+  try {
+    let extractedData: any = null;
+
+    // If caller provides pre-extracted entities (from useFlowC), package them
+    if (preExtracted && preExtracted.length > 0) {
+      extractedData = {
+        entities: preExtracted.map((e) => ({
+          type: e.type,
+          name: e.name || e.data?.name || "Unnamed",
+          properties: e.properties || e.data || {},
+          confidence: confidence || 0.7,
+        })),
+        signals: [],
+        recommendations: [],
+        memories: preExtracted.map((e) => ({
+          memory_type: "fact" as const,
+          memory_key: `${e.type}.${e.name || e.data?.name || "entity"}`,
+          memory_value: JSON.stringify(e.properties || e.data || {}),
+          confidence_score: confidence || 0.7,
+        })),
+        summary: `Session ${sessionId.slice(0, 8)}: ${preExtracted.length} entities discovered`,
+      };
     }
 
-    const parsed = ContextToTruthSchema.safeParse(body);
-    if (!parsed.success) {
-        return c.json({ error: 'Validation failed', details: parsed.error.flatten() }, 400);
-    }
+    // If messages provided, run AI triage extraction
+    if (!extractedData && messages && messages.length > 0) {
+      const conversationText = messages
+        .filter((m) => m.role !== "system")
+        .map((m) => `${m.role}: ${m.content}`)
+        .join("\n\n");
 
-    const { messages, entities: preExtracted, confidence, context } = parsed.data;
-    const sessionId = parsed.data.session_id || parsed.data.sessionId || crypto.randomUUID();
-
-    try {
-        let extractedData: any = null;
-
-        // If caller provides pre-extracted entities (from useFlowC), package them
-        if (preExtracted && preExtracted.length > 0) {
-            extractedData = {
-                entities: preExtracted.map(e => ({
-                    type: e.type,
-                    name: e.name || e.data?.name || 'Unnamed',
-                    properties: e.properties || e.data || {},
-                    confidence: confidence || 0.7,
-                })),
-                signals: [],
-                recommendations: [],
-                memories: preExtracted.map(e => ({
-                    memory_type: 'fact' as const,
-                    memory_key: `${e.type}.${e.name || e.data?.name || 'entity'}`,
-                    memory_value: JSON.stringify(e.properties || e.data || {}),
-                    confidence_score: confidence || 0.7,
-                })),
-                summary: `Session ${sessionId.slice(0, 8)}: ${preExtracted.length} entities discovered`,
-            };
-        }
-
-        // If messages provided, run AI triage extraction
-        if (!extractedData && messages && messages.length > 0) {
-            const conversationText = messages
-                .filter(m => m.role !== 'system')
-                .map(m => `${m.role}: ${m.content}`)
-                .join('\n\n');
-
-            const extractionPrompt = `Analyze this conversation and extract structured data in JSON format.
+      const extractionPrompt = `Analyze this conversation and extract structured data in JSON format.
 
 Extract:
 1. "memories" — array of {memory_type: 'insight'|'preference'|'fact'|'decision'|'action_item', memory_key, memory_value, confidence_score: 0.0-1.0}
@@ -538,180 +561,192 @@ Extract:
 Conversation:
 ${conversationText}
 
-Domain: ${context?.domain || 'general'}
-Entity scope: ${context?.entity_type || 'unscoped'} ${context?.entity_id || ''}
+Domain: ${context?.domain || "general"}
+Entity scope: ${context?.entity_type || "unscoped"} ${context?.entity_id || ""}
 
 Respond ONLY with valid JSON.`;
 
-            const apiKey = c.env.OPENROUTER_API_KEY;
-            if (apiKey) {
-                try {
-                    const aiResponse = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            Authorization: `Bearer ${apiKey}`,
-                            'HTTP-Referer': 'https://integratewise.ai',
-                            'X-Title': 'IntegrateWise',
-                        },
-                        body: JSON.stringify({
-                            model: 'anthropic/claude-sonnet-4-20250514',
-                            max_tokens: 4096,
-                            messages: [
-                                { role: 'system', content: 'You are a data extraction engine. Extract structured memories, entities, signals, and recommendations from conversations. Always respond with valid JSON only.' },
-                                { role: 'user', content: extractionPrompt },
-                            ],
-                        }),
-                    });
-
-                    if (aiResponse.ok) {
-                        const result = await aiResponse.json() as any;
-                        const content = result.choices?.[0]?.message?.content || '';
-                        const jsonStr = content.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
-                        try {
-                            extractedData = JSON.parse(jsonStr);
-                        } catch {
-                            console.warn('[FlowC] Failed to parse AI JSON response');
-                        }
-                    }
-                } catch (err: any) {
-                    console.error('[FlowC] AI triage extraction failed:', err.message);
-                }
-            }
-        }
-
-        // Fallback if no extraction succeeded
-        if (!extractedData) {
-            extractedData = {
-                entities: [],
-                signals: [],
-                recommendations: [],
-                memories: [{
-                    memory_type: 'insight',
-                    memory_key: `session.${sessionId.slice(0, 8)}`,
-                    memory_value: `AI session in ${context?.domain || 'general'} domain`,
-                    confidence_score: 0.5,
-                }],
-                summary: `AI conversation session ${sessionId.slice(0, 8)}.`,
-            };
-        }
-
-        const memories = extractedData.memories || [];
-        const entities = extractedData.entities || [];
-
-        // ── Step 1: Write session summary + memories to MCP Connector → Knowledge ──
-        // This is the canonical Flow C ingestion path.
-        // MCP Connector writes to D1 (session store) + Knowledge Bank (embeddings).
-        // Flow C NEVER writes to Spine — only to Knowledge.
-        let mcpWriteSuccess = false;
-        if (c.env.CONNECTOR) {
-            try {
-                const mcpRes = await c.env.CONNECTOR.fetch(new Request('http://connector/v1/mcp/save_session_memory', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'x-tenant-id': tenantId,
-                        'x-correlation-id': correlationId,
-                    },
-                    body: JSON.stringify({
-                        tenant_id: tenantId,
-                        session_id: sessionId,
-                        tool_source: 'integratewise',
-                        summary: extractedData.summary || '',
-                        memories: memories.map((m: any) => ({
-                            memory_type: m.memory_type || 'insight',
-                            memory_key: m.memory_key || 'general',
-                            memory_value: m.memory_value || '',
-                            confidence_score: m.confidence_score || 0.7,
-                            entity_type: context?.entity_type,
-                            entity_id: context?.entity_id,
-                        })),
-                        entity_type: context?.entity_type,
-                        entity_id: context?.entity_id,
-                        domain: context?.domain || 'general',
-                    }),
-                }));
-                mcpWriteSuccess = mcpRes.ok;
-            } catch {
-                console.warn('[FlowC] MCP session memory write failed (non-blocking)');
-            }
-        }
-
-        // ── Step 2: Write to Knowledge service for embedding + retrieval ──
-        // The Triage Bot aspect: Knowledge service embeds the session so it's
-        // searchable and available for the Think layer to generate AI suggestions.
-        if (c.env.KNOWLEDGE) {
-            try {
-                await c.env.KNOWLEDGE.fetch(new Request('http://knowledge/knowledge/embed/session', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'x-tenant-id': tenantId,
-                        'x-correlation-id': correlationId,
-                    },
-                    body: JSON.stringify({
-                        session_id: sessionId,
-                        tenant_id: tenantId,
-                        summary: extractedData.summary || '',
-                        tool_calls: [],
-                        memories: memories.map((m: any) => m.memory_value || ''),
-                        entity_type: context?.entity_type,
-                        entity_id: context?.entity_id,
-                    }),
-                }));
-            } catch {
-                console.warn('[FlowC] Knowledge embedding failed (non-blocking)');
-            }
-        }
-
-        // ── Step 3: Audit trail ──
+      const apiKey = c.env.OPENROUTER_API_KEY;
+      if (apiKey) {
         try {
-            await fetch(`${c.env.SUPABASE_URL}/rest/v1/audit_log`, {
-                method: 'POST',
-                headers: {
-                    apikey: c.env.SUPABASE_SERVICE_KEY,
-                    Authorization: `Bearer ${c.env.SUPABASE_SERVICE_KEY}`,
-                    'Content-Type': 'application/json',
-                    Prefer: 'return=minimal',
-                },
-                body: JSON.stringify({
-                    tenant_id: tenantId,
-                    user_id: c.req.header('x-user-id') || 'system',
-                    action: 'flow_c.session_to_knowledge',
-                    entity_id: sessionId,
-                    details: {
-                        memories_written: memories.length,
-                        entities_discovered: entities.length,
-                        mcp_write: mcpWriteSuccess,
-                        domain: context?.domain,
-                        correlation_id: correlationId,
-                    },
-                    source: 'flow_c',
-                }),
-            });
-        } catch {
-            console.warn('[FlowC] Audit write failed (non-blocking)');
-        }
-
-        return c.json({
-            success: true,
-            session_id: sessionId,
-            status: 'written_to_knowledge',
-            extracted: {
-                entities: entities,
-                signals: extractedData.signals || [],
-                recommendations: extractedData.recommendations || [],
-                memories,
-                summary: extractedData.summary || '',
+          const aiResponse = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${apiKey}`,
+              "HTTP-Referer": "https://integratewise.ai",
+              "X-Title": "IntegrateWise",
             },
-            knowledge_write: mcpWriteSuccess,
-            correlation_id: correlationId,
-        });
+            body: JSON.stringify({
+              model: "anthropic/claude-sonnet-4-20250514",
+              max_tokens: 4096,
+              messages: [
+                {
+                  role: "system",
+                  content:
+                    "You are a data extraction engine. Extract structured memories, entities, signals, and recommendations from conversations. Always respond with valid JSON only.",
+                },
+                { role: "user", content: extractionPrompt },
+              ],
+            }),
+          });
 
-    } catch (err: any) {
-        console.error('[FlowC] Context-to-truth failed:', err.message);
-        return c.json({ error: 'Context-to-truth extraction failed', message: err.message }, 500);
+          if (aiResponse.ok) {
+            const result = (await aiResponse.json()) as any;
+            const content = result.choices?.[0]?.message?.content || "";
+            const jsonStr = content
+              .replace(/```json\n?/g, "")
+              .replace(/```\n?/g, "")
+              .trim();
+            try {
+              extractedData = JSON.parse(jsonStr);
+            } catch {
+              console.warn("[FlowC] Failed to parse AI JSON response");
+            }
+          }
+        } catch (err: any) {
+          console.error("[FlowC] AI triage extraction failed:", err.message);
+        }
+      }
     }
+
+    // Fallback if no extraction succeeded
+    if (!extractedData) {
+      extractedData = {
+        entities: [],
+        signals: [],
+        recommendations: [],
+        memories: [
+          {
+            memory_type: "insight",
+            memory_key: `session.${sessionId.slice(0, 8)}`,
+            memory_value: `AI session in ${context?.domain || "general"} domain`,
+            confidence_score: 0.5,
+          },
+        ],
+        summary: `AI conversation session ${sessionId.slice(0, 8)}.`,
+      };
+    }
+
+    const memories = extractedData.memories || [];
+    const entities = extractedData.entities || [];
+
+    // ── Step 1: Write session summary + memories to MCP Connector → Knowledge ──
+    // This is the canonical Flow C ingestion path.
+    // MCP Connector writes to D1 (session store) + Knowledge Bank (embeddings).
+    // Flow C NEVER writes to Spine — only to Knowledge.
+    let mcpWriteSuccess = false;
+    if (c.env.CONNECTOR) {
+      try {
+        const mcpRes = await c.env.CONNECTOR.fetch(
+          new Request("http://connector/v1/mcp/save_session_memory", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "x-tenant-id": tenantId,
+              "x-correlation-id": correlationId,
+            },
+            body: JSON.stringify({
+              tenant_id: tenantId,
+              session_id: sessionId,
+              tool_source: "integratewise",
+              summary: extractedData.summary || "",
+              memories: memories.map((m: any) => ({
+                memory_type: m.memory_type || "insight",
+                memory_key: m.memory_key || "general",
+                memory_value: m.memory_value || "",
+                confidence_score: m.confidence_score || 0.7,
+                entity_type: context?.entity_type,
+                entity_id: context?.entity_id,
+              })),
+              entity_type: context?.entity_type,
+              entity_id: context?.entity_id,
+              domain: context?.domain || "general",
+            }),
+          })
+        );
+        mcpWriteSuccess = mcpRes.ok;
+      } catch {
+        console.warn("[FlowC] MCP session memory write failed (non-blocking)");
+      }
+    }
+
+    // ── Step 2: Write to Knowledge service for embedding + retrieval ──
+    // The Triage Bot aspect: Knowledge service embeds the session so it's
+    // searchable and available for the Think layer to generate AI suggestions.
+    if (c.env.KNOWLEDGE) {
+      try {
+        await c.env.KNOWLEDGE.fetch(
+          new Request("http://knowledge/knowledge/embed/session", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "x-tenant-id": tenantId,
+              "x-correlation-id": correlationId,
+            },
+            body: JSON.stringify({
+              session_id: sessionId,
+              tenant_id: tenantId,
+              summary: extractedData.summary || "",
+              tool_calls: [],
+              memories: memories.map((m: any) => m.memory_value || ""),
+              entity_type: context?.entity_type,
+              entity_id: context?.entity_id,
+            }),
+          })
+        );
+      } catch {
+        console.warn("[FlowC] Knowledge embedding failed (non-blocking)");
+      }
+    }
+
+    // ── Step 3: Audit trail ──
+    try {
+      await fetch(`${c.env.SUPABASE_URL}/rest/v1/audit_log`, {
+        method: "POST",
+        headers: {
+          apikey: c.env.SUPABASE_SERVICE_KEY,
+          Authorization: `Bearer ${c.env.SUPABASE_SERVICE_KEY}`,
+          "Content-Type": "application/json",
+          Prefer: "return=minimal",
+        },
+        body: JSON.stringify({
+          tenant_id: tenantId,
+          user_id: c.req.header("x-user-id") || "system",
+          action: "flow_c.session_to_knowledge",
+          entity_id: sessionId,
+          details: {
+            memories_written: memories.length,
+            entities_discovered: entities.length,
+            mcp_write: mcpWriteSuccess,
+            domain: context?.domain,
+            correlation_id: correlationId,
+          },
+          source: "flow_c",
+        }),
+      });
+    } catch {
+      console.warn("[FlowC] Audit write failed (non-blocking)");
+    }
+
+    return c.json({
+      success: true,
+      session_id: sessionId,
+      status: "written_to_knowledge",
+      extracted: {
+        entities: entities,
+        signals: extractedData.signals || [],
+        recommendations: extractedData.recommendations || [],
+        memories,
+        summary: extractedData.summary || "",
+      },
+      knowledge_write: mcpWriteSuccess,
+      correlation_id: correlationId,
+    });
+  } catch (err: any) {
+    console.error("[FlowC] Context-to-truth failed:", err.message);
+    return c.json({ error: "Context-to-truth extraction failed", message: err.message }, 500);
+  }
 });
 
 // ============================================================================
@@ -719,414 +754,483 @@ Respond ONLY with valid JSON.`;
 // Frontend useFlowC.checkProposal() uses this to track session processing.
 // ============================================================================
 
-app.get('/v1/cognitive/context-to-truth/:sessionId', async (c) => {
-    const tenantId = c.req.header('x-tenant-id');
-    if (!tenantId) return c.json({ error: 'x-tenant-id required' }, 400);
+app.get("/v1/cognitive/context-to-truth/:sessionId", async (c) => {
+  const tenantId = c.req.header("x-tenant-id");
+  if (!tenantId) return c.json({ error: "x-tenant-id required" }, 400);
 
-    const sessionId = c.req.param('sessionId');
+  const sessionId = c.req.param("sessionId");
 
-    try {
-        // Check if session exists in MCP connector (session memory store)
-        let sessionData: any = null;
-        if (c.env.CONNECTOR) {
-            try {
-                const res = await c.env.CONNECTOR.fetch(new Request(`http://connector/v1/mcp/sessions/${sessionId}`, {
-                    headers: { 'x-tenant-id': tenantId },
-                }));
-                if (res.ok) {
-                    sessionData = await res.json();
-                }
-            } catch { /* non-blocking */ }
-        }
-
-        // Check audit log for this session's processing record
-        const auditEntries = await supabaseQuery(
-            c.env.SUPABASE_URL,
-            c.env.SUPABASE_SERVICE_KEY,
-            'audit_log',
-            `tenant_id=eq.${tenantId}&entity_id=eq.${sessionId}&action=eq.flow_c.session_to_knowledge&order=created_at.desc&limit=1`
+  try {
+    // Check if session exists in MCP connector (session memory store)
+    let sessionData: any = null;
+    if (c.env.CONNECTOR) {
+      try {
+        const res = await c.env.CONNECTOR.fetch(
+          new Request(`http://connector/v1/mcp/sessions/${sessionId}`, {
+            headers: { "x-tenant-id": tenantId },
+          })
         );
-
-        const auditEntry = auditEntries[0];
-        const status = auditEntry
-            ? 'written_to_knowledge'
-            : sessionData
-                ? 'processing'
-                : 'not_found';
-
-        return c.json({
-            session_id: sessionId,
-            status,
-            entities: sessionData?.entities || [],
-            memories_written: auditEntry?.details?.memories_written || 0,
-            entities_discovered: auditEntry?.details?.entities_discovered || 0,
-            knowledge_write: auditEntry?.details?.mcp_write || false,
-            created_at: auditEntry?.created_at || null,
-        });
-    } catch (err: any) {
-        return c.json({ error: err.message }, 500);
+        if (res.ok) {
+          sessionData = await res.json();
+        }
+      } catch {
+        /* non-blocking */
+      }
     }
+
+    // Check audit log for this session's processing record
+    const auditEntries = await supabaseQuery(
+      c.env.SUPABASE_URL,
+      c.env.SUPABASE_SERVICE_KEY,
+      "audit_log",
+      `tenant_id=eq.${tenantId}&entity_id=eq.${sessionId}&action=eq.flow_c.session_to_knowledge&order=created_at.desc&limit=1`
+    );
+
+    const auditEntry = auditEntries[0];
+    const status = auditEntry ? "written_to_knowledge" : sessionData ? "processing" : "not_found";
+
+    return c.json({
+      session_id: sessionId,
+      status,
+      entities: sessionData?.entities || [],
+      memories_written: auditEntry?.details?.memories_written || 0,
+      entities_discovered: auditEntry?.details?.entities_discovered || 0,
+      knowledge_write: auditEntry?.details?.mcp_write || false,
+      created_at: auditEntry?.created_at || null,
+    });
+  } catch (err: any) {
+    return c.json({ error: err.message }, 500);
+  }
 });
 
 // ============================================================================
 // Digital Twin — Proactive Suggestions + Memory Browser
 // ============================================================================
-app.get('/v1/twin/proactive', async (c) => {
-    const tenantId = c.req.header('x-tenant-id');
-    if (!tenantId) return c.json({ error: 'x-tenant-id required' }, 400);
+app.get("/v1/twin/proactive", async (c) => {
+  const tenantId = c.req.header("x-tenant-id");
+  if (!tenantId) return c.json({ error: "x-tenant-id required" }, 400);
 
-    const linkKnowledgeUI = await getLinkKnowledgeUI(c.env, tenantId);
+  const linkKnowledgeUI = await getLinkKnowledgeUI(c.env, tenantId);
 
-    try {
-        const [recentDecisions, activeDrifts, persona] = await Promise.all([
-            supabaseQuery(
-                c.env.SUPABASE_URL,
-                c.env.SUPABASE_SERVICE_KEY,
-                'decision_memory',
-                `tenant_id=eq.${tenantId}&order=created_at.desc&limit=10`
-            ),
-            supabaseQuery(
-                c.env.SUPABASE_URL,
-                c.env.SUPABASE_SERVICE_KEY,
-                'drift_events',
-                `tenant_id=eq.${tenantId}&response_status=eq.pending&order=detected_at.desc&limit=5`
-            ),
-            getTenantPersona(c.env.SUPABASE_URL, c.env.SUPABASE_SERVICE_KEY, tenantId),
-        ]);
+  try {
+    const [recentDecisions, activeDrifts, persona] = await Promise.all([
+      supabaseQuery(
+        c.env.SUPABASE_URL,
+        c.env.SUPABASE_SERVICE_KEY,
+        "decision_memory",
+        `tenant_id=eq.${tenantId}&order=created_at.desc&limit=10`
+      ),
+      supabaseQuery(
+        c.env.SUPABASE_URL,
+        c.env.SUPABASE_SERVICE_KEY,
+        "drift_events",
+        `tenant_id=eq.${tenantId}&response_status=eq.pending&order=detected_at.desc&limit=5`
+      ),
+      getTenantPersona(c.env.SUPABASE_URL, c.env.SUPABASE_SERVICE_KEY, tenantId),
+    ]);
 
-        return c.json({
-            tenant_id: tenantId,
-            persona,
-            suggestions: [
-                ...(activeDrifts || []).map((d: any) => ({
-                    type: 'drift_alert',
-                    priority: d.severity === 'critical' ? 'high' : 'medium',
-                    message: `Drift detected: ${d.description}`,
-                    drift_id: d.id,
-                })),
-                ...(recentDecisions || []).slice(0, 3).map((d: any) => ({
-                    type: 'decision_review',
-                    priority: 'low',
-                    message: `Review outcome of: ${d.summary}`,
-                    decision_id: d.id,
-                })),
-            ],
-            link_knowledge_ui: linkKnowledgeUI,
-            generated_at: new Date().toISOString(),
-        });
-    } catch (err: any) {
-        return c.json({ error: err.message }, 500);
-    }
+    return c.json({
+      tenant_id: tenantId,
+      persona,
+      suggestions: [
+        ...(activeDrifts || []).map((d: any) => ({
+          type: "drift_alert",
+          priority: d.severity === "critical" ? "high" : "medium",
+          message: `Drift detected: ${d.description}`,
+          drift_id: d.id,
+        })),
+        ...(recentDecisions || []).slice(0, 3).map((d: any) => ({
+          type: "decision_review",
+          priority: "low",
+          message: `Review outcome of: ${d.summary}`,
+          decision_id: d.id,
+        })),
+      ],
+      link_knowledge_ui: linkKnowledgeUI,
+      generated_at: new Date().toISOString(),
+    });
+  } catch (err: any) {
+    return c.json({ error: err.message }, 500);
+  }
 });
 
-app.get('/v1/twin/memories', async (c) => {
-    const tenantId = c.req.header('x-tenant-id');
-    if (!tenantId) return c.json({ error: 'x-tenant-id required' }, 400);
+app.get("/v1/twin/memories", async (c) => {
+  const tenantId = c.req.header("x-tenant-id");
+  if (!tenantId) return c.json({ error: "x-tenant-id required" }, 400);
 
-    const linkKnowledgeUI = await getLinkKnowledgeUI(c.env, tenantId);
-    const entityId = c.req.query('entity_id');
-    const goalId = c.req.query('goal_id');
-    const limit = parseInt(c.req.query('limit') || '20');
+  const linkKnowledgeUI = await getLinkKnowledgeUI(c.env, tenantId);
+  const entityId = c.req.query("entity_id");
+  const goalId = c.req.query("goal_id");
+  const limit = parseInt(c.req.query("limit") || "20");
 
-    try {
-        // Build Supabase query string (truth database)
-        let queryStr = `tenant_id=eq.${tenantId}&order=created_at.desc&limit=${limit}`;
+  try {
+    // Build Supabase query string (truth database)
+    let queryStr = `tenant_id=eq.${tenantId}&order=created_at.desc&limit=${limit}`;
 
-        const memories = await supabaseQuery(
-            c.env.SUPABASE_URL,
-            c.env.SUPABASE_SERVICE_KEY,
-            'decision_memory',
-            queryStr
-        );
+    const memories = await supabaseQuery(
+      c.env.SUPABASE_URL,
+      c.env.SUPABASE_SERVICE_KEY,
+      "decision_memory",
+      queryStr
+    );
 
-        return c.json({
-            tenant_id: tenantId,
-            memories: memories || [],
-            total: memories?.length || 0,
-            filters: { entity_id: entityId, goal_id: goalId },
-            link_knowledge_ui: linkKnowledgeUI,
-        });
-    } catch (err: any) {
-        return c.json({ error: err.message }, 500);
-    }
+    return c.json({
+      tenant_id: tenantId,
+      memories: memories || [],
+      total: memories?.length || 0,
+      filters: { entity_id: entityId, goal_id: goalId },
+      link_knowledge_ui: linkKnowledgeUI,
+    });
+  } catch (err: any) {
+    return c.json({ error: err.message }, 500);
+  }
 });
 
 // ============================================================================
 // AI Insights — brainstorm_insights + session context (Entity 360 / L2 feed)
 // ============================================================================
-app.get('/v1/insights', async (c) => {
-    const tenantId = c.req.header('x-tenant-id');
-    if (!tenantId) return c.json({ error: 'x-tenant-id required' }, 400);
+app.get("/v1/insights", async (c) => {
+  const tenantId = c.req.header("x-tenant-id");
+  if (!tenantId) return c.json({ error: "x-tenant-id required" }, 400);
 
-    const limit = Math.min(parseInt(c.req.query('limit') || '50'), 100);
-    const insightType = c.req.query('insight_type');
+  const limit = Math.min(parseInt(c.req.query("limit") || "50"), 100);
+  const insightType = c.req.query("insight_type");
 
-    try {
-        let queryStr = `tenant_id=eq.${tenantId}&order=created_at.desc&limit=${limit}`;
-        if (insightType) queryStr += `&insight_type=eq.${encodeURIComponent(insightType)}`;
+  try {
+    let queryStr = `tenant_id=eq.${tenantId}&order=created_at.desc&limit=${limit}`;
+    if (insightType) queryStr += `&insight_type=eq.${encodeURIComponent(insightType)}`;
 
-        const insights = await supabaseQuery(
-            c.env.SUPABASE_URL,
-            c.env.SUPABASE_SERVICE_KEY,
-            'brainstorm_insights',
-            queryStr
-        );
+    const insights = await supabaseQuery(
+      c.env.SUPABASE_URL,
+      c.env.SUPABASE_SERVICE_KEY,
+      "brainstorm_insights",
+      queryStr
+    );
 
-        return c.json({
-            tenant_id: tenantId,
-            insights: insights || [],
-            total: insights?.length || 0,
-            generated_at: new Date().toISOString(),
-        });
-    } catch (err: any) {
-        return c.json({ error: (err as Error).message }, 500);
-    }
+    return c.json({
+      tenant_id: tenantId,
+      insights: insights || [],
+      total: insights?.length || 0,
+      generated_at: new Date().toISOString(),
+    });
+  } catch (err: any) {
+    return c.json({ error: (err as Error).message }, 500);
+  }
 });
 
 // ----------------------------------------------------------------------------
 // Daily insights by user persona (department, industry, role)
 // ----------------------------------------------------------------------------
-app.get('/v1/insights/daily', async (c) => {
-    const tenantId = c.req.header('x-tenant-id');
-    if (!tenantId) return c.json({ error: 'x-tenant-id required' }, 400);
+app.get("/v1/insights/daily", async (c) => {
+  const tenantId = c.req.header("x-tenant-id");
+  if (!tenantId) return c.json({ error: "x-tenant-id required" }, 400);
 
-    try {
-        const [persona, insights] = await Promise.all([
-            getTenantPersona(c.env.SUPABASE_URL, c.env.SUPABASE_SERVICE_KEY, tenantId),
-            supabaseQuery(
-                c.env.SUPABASE_URL,
-                c.env.SUPABASE_SERVICE_KEY,
-                'brainstorm_insights',
-                `tenant_id=eq.${tenantId}&order=created_at.desc&limit=20`
-            ),
-        ]);
+  try {
+    const [persona, insights] = await Promise.all([
+      getTenantPersona(c.env.SUPABASE_URL, c.env.SUPABASE_SERVICE_KEY, tenantId),
+      supabaseQuery(
+        c.env.SUPABASE_URL,
+        c.env.SUPABASE_SERVICE_KEY,
+        "brainstorm_insights",
+        `tenant_id=eq.${tenantId}&order=created_at.desc&limit=20`
+      ),
+    ]);
 
-        const daily = (insights || []).slice(0, 10).map((i: any) => ({
-            id: i.id,
-            insight_type: i.insight_type || 'general',
-            title: i.title || i.summary?.slice(0, 80) || 'Insight',
-            summary: i.summary,
-            entity_type: i.entity_type,
-            entity_id: i.entity_id,
-            created_at: i.created_at,
-        }));
+    const daily = (insights || []).slice(0, 10).map((i: any) => ({
+      id: i.id,
+      insight_type: i.insight_type || "general",
+      title: i.title || i.summary?.slice(0, 80) || "Insight",
+      summary: i.summary,
+      entity_type: i.entity_type,
+      entity_id: i.entity_id,
+      created_at: i.created_at,
+    }));
 
-        return c.json({
-            tenant_id: tenantId,
-            persona,
-            daily_insights: daily,
-            generated_at: new Date().toISOString(),
-        });
-    } catch (err: any) {
-        return c.json({ error: (err as Error).message }, 500);
-    }
+    return c.json({
+      tenant_id: tenantId,
+      persona,
+      daily_insights: daily,
+      generated_at: new Date().toISOString(),
+    });
+  } catch (err: any) {
+    return c.json({ error: (err as Error).message }, 500);
+  }
 });
 
 // ----------------------------------------------------------------------------
 // Workflow ideas by user persona (department × industry)
 // ----------------------------------------------------------------------------
-const WORKFLOW_IDEAS_BY_PERSONA: Record<string, { id: string; title: string; description: string; department?: string }[]> = {
-    SALES: [
-        { id: 'wf-sales-1', title: 'Auto-flag at-risk deals', description: 'When deal stage age exceeds threshold, create task and notify owner', department: 'SALES' },
-        { id: 'wf-sales-2', title: 'Pipeline sync to forecast', description: 'Sync won/lost to forecast and update quota attainment', department: 'SALES' },
-    ],
-    REVOPS: [
-        { id: 'wf-revops-1', title: 'Revenue reconciliation', description: 'Daily match CRM closed-won to billing and flag variances', department: 'REVOPS' },
-        { id: 'wf-revops-2', title: 'Attribution refresh', description: 'Recompute first-touch and multi-touch attribution when new conversions land', department: 'REVOPS' },
-    ],
-    CUSTOMER_SUCCESS: [
-        { id: 'wf-cs-1', title: 'Health score → task', description: 'When health drops below threshold, create CSM task and add to standup', department: 'CUSTOMER_SUCCESS' },
-        { id: 'wf-cs-2', title: 'Renewal reminder', description: '60/30/14 days before renewal: suggest outreach and prep materials', department: 'CUSTOMER_SUCCESS' },
-    ],
-    FINANCE: [
-        { id: 'wf-fin-1', title: 'Invoice-to-cash reminder', description: 'Remind on overdue invoices and suggest follow-up', department: 'FINANCE' },
-        { id: 'wf-fin-2', title: 'Revenue recognition', description: 'Notify when deal closes for rev-rec and deferral schedule', department: 'FINANCE' },
-    ],
-    PRODUCT: [
-        { id: 'wf-product-1', title: 'Feedback to roadmap', description: 'Triage support/feedback by theme and suggest roadmap item', department: 'PRODUCT' },
-        { id: 'wf-product-2', title: 'Release health check', description: 'Post-release: aggregate errors and NPS for 7-day rollup', department: 'PRODUCT' },
-    ],
+const WORKFLOW_IDEAS_BY_PERSONA: Record<
+  string,
+  { id: string; title: string; description: string; department?: string }[]
+> = {
+  SALES: [
+    {
+      id: "wf-sales-1",
+      title: "Auto-flag at-risk deals",
+      description: "When deal stage age exceeds threshold, create task and notify owner",
+      department: "SALES",
+    },
+    {
+      id: "wf-sales-2",
+      title: "Pipeline sync to forecast",
+      description: "Sync won/lost to forecast and update quota attainment",
+      department: "SALES",
+    },
+  ],
+  REVOPS: [
+    {
+      id: "wf-revops-1",
+      title: "Revenue reconciliation",
+      description: "Daily match CRM closed-won to billing and flag variances",
+      department: "REVOPS",
+    },
+    {
+      id: "wf-revops-2",
+      title: "Attribution refresh",
+      description: "Recompute first-touch and multi-touch attribution when new conversions land",
+      department: "REVOPS",
+    },
+  ],
+  CUSTOMER_SUCCESS: [
+    {
+      id: "wf-cs-1",
+      title: "Health score → task",
+      description: "When health drops below threshold, create CSM task and add to standup",
+      department: "CUSTOMER_SUCCESS",
+    },
+    {
+      id: "wf-cs-2",
+      title: "Renewal reminder",
+      description: "60/30/14 days before renewal: suggest outreach and prep materials",
+      department: "CUSTOMER_SUCCESS",
+    },
+  ],
+  FINANCE: [
+    {
+      id: "wf-fin-1",
+      title: "Invoice-to-cash reminder",
+      description: "Remind on overdue invoices and suggest follow-up",
+      department: "FINANCE",
+    },
+    {
+      id: "wf-fin-2",
+      title: "Revenue recognition",
+      description: "Notify when deal closes for rev-rec and deferral schedule",
+      department: "FINANCE",
+    },
+  ],
+  PRODUCT: [
+    {
+      id: "wf-product-1",
+      title: "Feedback to roadmap",
+      description: "Triage support/feedback by theme and suggest roadmap item",
+      department: "PRODUCT",
+    },
+    {
+      id: "wf-product-2",
+      title: "Release health check",
+      description: "Post-release: aggregate errors and NPS for 7-day rollup",
+      department: "PRODUCT",
+    },
+  ],
 };
 
-app.get('/v1/insights/workflow-ideas', async (c) => {
-    const tenantId = c.req.header('x-tenant-id');
-    if (!tenantId) return c.json({ error: 'x-tenant-id required' }, 400);
+app.get("/v1/insights/workflow-ideas", async (c) => {
+  const tenantId = c.req.header("x-tenant-id");
+  if (!tenantId) return c.json({ error: "x-tenant-id required" }, 400);
 
-    try {
-        const persona = await getTenantPersona(c.env.SUPABASE_URL, c.env.SUPABASE_SERVICE_KEY, tenantId);
-        const departments = persona.departments?.length ? persona.departments : ['SALES', 'CUSTOMER_SUCCESS'];
-        const workflow_ideas: { id: string; title: string; description: string; department?: string }[] = [];
-        const seen = new Set<string>();
-        for (const dept of departments) {
-            const ideas = WORKFLOW_IDEAS_BY_PERSONA[dept] || [];
-            for (const w of ideas) {
-                if (!seen.has(w.id)) {
-                    seen.add(w.id);
-                    workflow_ideas.push(w);
-                }
-            }
+  try {
+    const persona = await getTenantPersona(
+      c.env.SUPABASE_URL,
+      c.env.SUPABASE_SERVICE_KEY,
+      tenantId
+    );
+    const departments = persona.departments?.length
+      ? persona.departments
+      : ["SALES", "CUSTOMER_SUCCESS"];
+    const workflow_ideas: {
+      id: string;
+      title: string;
+      description: string;
+      department?: string;
+    }[] = [];
+    const seen = new Set<string>();
+    for (const dept of departments) {
+      const ideas = WORKFLOW_IDEAS_BY_PERSONA[dept] || [];
+      for (const w of ideas) {
+        if (!seen.has(w.id)) {
+          seen.add(w.id);
+          workflow_ideas.push(w);
         }
-
-        return c.json({
-            tenant_id: tenantId,
-            persona,
-            workflow_ideas,
-            generated_at: new Date().toISOString(),
-        });
-    } catch (err: any) {
-        return c.json({ error: (err as Error).message }, 500);
+      }
     }
+
+    return c.json({
+      tenant_id: tenantId,
+      persona,
+      workflow_ideas,
+      generated_at: new Date().toISOString(),
+    });
+  } catch (err: any) {
+    return c.json({ error: (err as Error).message }, 500);
+  }
 });
 
 // ----------------------------------------------------------------------------
 // Twin act inside THINK: draft-only (suggest) or execute via GOVERN + ACT
 // ----------------------------------------------------------------------------
-app.post('/v1/twin/act', async (c) => {
-    const tenantId = c.req.header('x-tenant-id');
-    const userId = c.req.header('x-user-id') || 'system';
-    if (!tenantId) return c.json({ error: 'x-tenant-id required' }, 400);
+app.post("/v1/twin/act", async (c) => {
+  const tenantId = c.req.header("x-tenant-id");
+  const userId = c.req.header("x-user-id") || "system";
+  if (!tenantId) return c.json({ error: "x-tenant-id required" }, 400);
 
-    const linkKnowledgeUI = await getLinkKnowledgeUI(c.env, tenantId);
+  const linkKnowledgeUI = await getLinkKnowledgeUI(c.env, tenantId);
 
-    let body: any;
+  let body: any;
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json({ error: "Invalid JSON body" }, 400);
+  }
+
+  const { action_key, entity_type, entity_id, parameters = {}, draft_only = true } = body;
+  if (!action_key) return c.json({ error: "action_key is required" }, 400);
+
+  const correlationId = c.get("correlationId" as any) || crypto.randomUUID();
+
+  if (draft_only) {
     try {
-        body = await c.req.json();
-    } catch {
-        return c.json({ error: 'Invalid JSON body' }, 400);
-    }
-
-    const { action_key, entity_type, entity_id, parameters = {}, draft_only = true } = body;
-    if (!action_key) return c.json({ error: 'action_key is required' }, 400);
-
-    const correlationId = c.get('correlationId' as any) || crypto.randomUUID();
-
-    if (draft_only) {
-        try {
-            const draft = {
-                action_key,
-                suggested_summary: `Suggested action: ${action_key} for ${entity_type || 'entity'} ${entity_id || ''}`,
-                suggested_next_steps: ['Review in HITL queue', 'Approve to execute via ACT'],
-                parameters,
-            };
-            return c.json({
-                tenant_id: tenantId,
-                draft_only: true,
-                draft,
-                link_knowledge_ui: linkKnowledgeUI,
-                generated_at: new Date().toISOString(),
-            });
-        } catch (err: any) {
-            return c.json({ error: err.message }, 500);
-        }
-    }
-
-    try {
-        const governReq = new Request('http://govern/v1/check', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'x-tenant-id': tenantId,
-                'x-user-id': userId,
-                'x-correlation-id': correlationId,
-            },
-            body: JSON.stringify({
-                action_type: action_key,
-                priority: 'medium',
-                parameters: { ...parameters, entity_type, entity_id },
-            }),
-        });
-        const governRes = c.env.GOVERN ? await c.env.GOVERN.fetch(governReq) : null;
-        const governOk = governRes?.ok;
-        const governData = governRes ? await governRes.json().catch(() => ({})) : null;
-
-        if (!governOk || !governData?.data?.allowed) {
-            return c.json({
-                tenant_id: tenantId,
-                executed: false,
-                reason: 'govern_check_failed',
-                message: 'Action not allowed by policy',
-                link_knowledge_ui: linkKnowledgeUI,
-                generated_at: new Date().toISOString(),
-            }, 403);
-        }
-
-        const actReq = new Request('http://act/execute', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'x-tenant-id': tenantId,
-                'x-user-id': userId,
-                'x-correlation-id': correlationId,
-            },
-            body: JSON.stringify({
-                action: action_key,
-                spine_id: entity_id,
-                params: { ...parameters, entity_type, entity_id },
-            }),
-        });
-        const actRes = c.env.ACT ? await c.env.ACT.fetch(actReq) : null;
-        const actOk = actRes?.ok;
-
-        return c.json({
-            tenant_id: tenantId,
-            executed: actOk,
-            action_key,
-            entity_type,
-            entity_id,
-            govern_allowed: true,
-            link_knowledge_ui: linkKnowledgeUI,
-            generated_at: new Date().toISOString(),
-        });
+      const draft = {
+        action_key,
+        suggested_summary: `Suggested action: ${action_key} for ${entity_type || "entity"} ${entity_id || ""}`,
+        suggested_next_steps: ["Review in HITL queue", "Approve to execute via ACT"],
+        parameters,
+      };
+      return c.json({
+        tenant_id: tenantId,
+        draft_only: true,
+        draft,
+        link_knowledge_ui: linkKnowledgeUI,
+        generated_at: new Date().toISOString(),
+      });
     } catch (err: any) {
-        return c.json({ error: err.message }, 500);
+      return c.json({ error: err.message }, 500);
     }
+  }
+
+  try {
+    const governReq = new Request("http://govern/v1/check", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-tenant-id": tenantId,
+        "x-user-id": userId,
+        "x-correlation-id": correlationId,
+      },
+      body: JSON.stringify({
+        action_type: action_key,
+        priority: "medium",
+        parameters: { ...parameters, entity_type, entity_id },
+      }),
+    });
+    const governRes = c.env.GOVERN ? await c.env.GOVERN.fetch(governReq) : null;
+    const governOk = governRes?.ok;
+    const governData = governRes
+      ? ((await governRes.json().catch(() => null)) as { data?: { allowed?: boolean } } | null)
+      : null;
+
+    if (!governOk || !governData?.data?.allowed) {
+      return c.json(
+        {
+          tenant_id: tenantId,
+          executed: false,
+          reason: "govern_check_failed",
+          message: "Action not allowed by policy",
+          link_knowledge_ui: linkKnowledgeUI,
+          generated_at: new Date().toISOString(),
+        },
+        403
+      );
+    }
+
+    const actReq = new Request("http://act/execute", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-tenant-id": tenantId,
+        "x-user-id": userId,
+        "x-correlation-id": correlationId,
+      },
+      body: JSON.stringify({
+        action: action_key,
+        spine_id: entity_id,
+        params: { ...parameters, entity_type, entity_id },
+      }),
+    });
+    const actRes = c.env.ACT ? await c.env.ACT.fetch(actReq) : null;
+    const actOk = actRes?.ok;
+
+    return c.json({
+      tenant_id: tenantId,
+      executed: actOk,
+      action_key,
+      entity_type,
+      entity_id,
+      govern_allowed: true,
+      link_knowledge_ui: linkKnowledgeUI,
+      generated_at: new Date().toISOString(),
+    });
+  } catch (err: any) {
+    return c.json({ error: err.message }, 500);
+  }
 });
 
 // ============================================================================
 // System Status
 // ============================================================================
-app.get('/v1/status', async (c) => {
-    const tenantId = c.req.header('x-tenant-id');
-    if (!tenantId) return c.json({ error: 'x-tenant-id required' }, 400);
+app.get("/v1/status", async (c) => {
+  const tenantId = c.req.header("x-tenant-id");
+  if (!tenantId) return c.json({ error: "x-tenant-id required" }, 400);
 
-    try {
-        // Get counts from Supabase (truth database)
-        const decisionResults = await supabaseQuery(
-            c.env.SUPABASE_URL,
-            c.env.SUPABASE_SERVICE_KEY,
-            'decision_memory',
-            `tenant_id=eq.${tenantId}&select=id`
-        );
+  try {
+    // Get counts from Supabase (truth database)
+    const decisionResults = await supabaseQuery(
+      c.env.SUPABASE_URL,
+      c.env.SUPABASE_SERVICE_KEY,
+      "decision_memory",
+      `tenant_id=eq.${tenantId}&select=id`
+    );
 
-        const driftResults = await supabaseQuery(
-            c.env.SUPABASE_URL,
-            c.env.SUPABASE_SERVICE_KEY,
-            'drift_events',
-            `tenant_id=eq.${tenantId}&response_status=eq.pending&select=id`
-        );
+    const driftResults = await supabaseQuery(
+      c.env.SUPABASE_URL,
+      c.env.SUPABASE_SERVICE_KEY,
+      "drift_events",
+      `tenant_id=eq.${tenantId}&response_status=eq.pending&select=id`
+    );
 
-        const overrideResults = await supabaseQuery(
-            c.env.SUPABASE_URL,
-            c.env.SUPABASE_SERVICE_KEY,
-            'autonomy_overrides',
-            `tenant_id=eq.${tenantId}&select=id`
-        );
+    const overrideResults = await supabaseQuery(
+      c.env.SUPABASE_URL,
+      c.env.SUPABASE_SERVICE_KEY,
+      "autonomy_overrides",
+      `tenant_id=eq.${tenantId}&select=id`
+    );
 
-        return c.json({
-            tenant_id: tenantId,
-            decision_memory: {
-                total_decisions: decisionResults?.length || 0
-            },
-            drift_detection: {
-                pending_drifts: driftResults?.length || 0
-            },
-            autonomy: {
-                active_overrides: overrideResults?.length || 0
-            }
-        });
-    } catch (err: any) {
-        return c.json({ error: err.message }, 500);
-    }
+    return c.json({
+      tenant_id: tenantId,
+      decision_memory: {
+        total_decisions: decisionResults?.length || 0,
+      },
+      drift_detection: {
+        pending_drifts: driftResults?.length || 0,
+      },
+      autonomy: {
+        active_overrides: overrideResults?.length || 0,
+      },
+    });
+  } catch (err: any) {
+    return c.json({ error: err.message }, 500);
+  }
 });
 
 // ============================================================================
@@ -1155,7 +1259,9 @@ export const queue = {
       const trace_id = msg_correlation_id || correlationId;
 
       try {
-        console.log(`[Cognitive Brain DLQ] Processing failed message for tenant ${tenant_id} - Correlation: ${trace_id}`);
+        console.log(
+          `[Cognitive Brain DLQ] Processing failed message for tenant ${tenant_id} - Correlation: ${trace_id}`
+        );
 
         // 1. Log comprehensive error details
         const errorLog = {
@@ -1165,32 +1271,33 @@ export const queue = {
           entity_type,
           source_system,
           error_message: error,
-          error_type: error_type || 'unknown',
+          error_type: error_type || "unknown",
           error_details: errors ? JSON.stringify(errors) : null,
           raw_data_preview: raw_data ? JSON.stringify(raw_data).substring(0, 500) : null,
-          severity: error_type === 'system_error' ? 'critical' : 'warning',
+          severity: error_type === "system_error" ? "critical" : "warning",
         };
 
-        console.error('[Cognitive Brain DLQ] Error Details:', JSON.stringify(errorLog, null, 2));
+        console.error("[Cognitive Brain DLQ] Error Details:", JSON.stringify(errorLog, null, 2));
 
         // 2. Categorize failure type
-        let failureCategory = 'unknown';
-        if (error_type === 'system_error') {
-          failureCategory = 'system';
-        } else if (error?.includes('validation')) {
-          failureCategory = 'validation';
-        } else if (error?.includes('format')) {
-          failureCategory = 'format';
-        } else if (error?.includes('missing')) {
-          failureCategory = 'missing_field';
-        } else if (error?.includes('transform')) {
-          failureCategory = 'transform';
+        let failureCategory = "unknown";
+        if (error_type === "system_error") {
+          failureCategory = "system";
+        } else if (error?.includes("validation")) {
+          failureCategory = "validation";
+        } else if (error?.includes("format")) {
+          failureCategory = "format";
+        } else if (error?.includes("missing")) {
+          failureCategory = "missing_field";
+        } else if (error?.includes("transform")) {
+          failureCategory = "transform";
         }
 
         // 3. Store failure metadata in D1 edge cache for monitoring/alerting
         try {
           const dlq_id = crypto.randomUUID();
-          await env.DB.prepare(`
+          await env.DB.prepare(
+            `
             INSERT INTO dlq_entries (
               id,
               tenant_id,
@@ -1204,19 +1311,22 @@ export const queue = {
               severity,
               stored_at
             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-          `).bind(
-            dlq_id,
-            tenant_id,
-            entity_type,
-            source_system,
-            error,
-            error_type || 'unknown',
-            failureCategory,
-            raw_data ? JSON.stringify(raw_data).substring(0, 1000) : null,
-            trace_id,
-            error_type === 'system_error' ? 'critical' : 'warning',
-            new Date().toISOString()
-          ).run();
+          `
+          )
+            .bind(
+              dlq_id,
+              tenant_id,
+              entity_type,
+              source_system,
+              error,
+              error_type || "unknown",
+              failureCategory,
+              raw_data ? JSON.stringify(raw_data).substring(0, 1000) : null,
+              trace_id,
+              error_type === "system_error" ? "critical" : "warning",
+              new Date().toISOString()
+            )
+            .run();
 
           console.log(`[Cognitive Brain DLQ] Stored DLQ entry: ${dlq_id}`);
         } catch (db_err: any) {
@@ -1225,25 +1335,28 @@ export const queue = {
         }
 
         // 4. Create monitoring alert for critical failures
-        if (error_type === 'system_error') {
-          console.warn(`[Cognitive Brain DLQ] CRITICAL: System error in pipeline for tenant ${tenant_id}`);
+        if (error_type === "system_error") {
+          console.warn(
+            `[Cognitive Brain DLQ] CRITICAL: System error in pipeline for tenant ${tenant_id}`
+          );
           // In production, would trigger alert to ops team (e.g., PagerDuty, Slack)
         }
 
         // 5. Always ack DLQ messages (terminal queue — no retries)
         message.ack();
         console.log(`[Cognitive Brain DLQ] Message acked (terminal): ${trace_id}`);
-
       } catch (error: any) {
         // Even if processing fails, ack the message to prevent infinite loops
-        console.error(`[Cognitive Brain DLQ] Unexpected error processing DLQ message: ${error.message}`);
+        console.error(
+          `[Cognitive Brain DLQ] Unexpected error processing DLQ message: ${error.message}`
+        );
         message.ack();
       }
     }
-  }
+  },
 };
 
 export default {
   fetch: app.fetch,
-  queue: queue.queue
+  queue: queue.queue,
 };

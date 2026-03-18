@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from "zod";
 
 /**
  * Structured error envelope for all services (HARDENING §37, SPINE_AS_FOUNDATION guardrails).

@@ -46,10 +46,13 @@ export function GenericPage({ pageId }: GenericPageProps) {
               We're building something great. Check back soon for the full content.
             </p>
             <button
-              onClick={() => { window.location.hash = ""; }}
+              onClick={() => {
+                window.location.hash = "";
+              }}
               className="px-7 py-3.5 bg-iw-pink hover:bg-[#E03A66] text-white rounded-full font-bold flex items-center gap-2 mx-auto group"
             >
-              Back to Home <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+              Back to Home{" "}
+              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
             </button>
           </motion.div>
         </div>
@@ -107,10 +110,7 @@ export function GenericPage({ pageId }: GenericPageProps) {
 
       {/* 11. Testimonials */}
       {content.testimonials && (
-        <TestimonialSection
-          testimonials={content.testimonials}
-          title={content.testimonialTitle}
-        />
+        <TestimonialSection testimonials={content.testimonials} title={content.testimonialTitle} />
       )}
 
       {/* 12. Newsletter */}

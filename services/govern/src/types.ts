@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from "zod";
 
 // ============================================================================
 // Environment Bindings
@@ -27,7 +27,7 @@ export const PolicySchema = z.object({
   name: z.string().min(1).max(255),
   description: z.string().optional(),
   action_type_pattern: z.string().min(1), // Supports wildcards like 'billing.*'
-  min_severity: z.enum(['low', 'medium', 'high', 'critical']).default('low'),
+  min_severity: z.enum(["low", "medium", "high", "critical"]).default("low"),
   required_roles: z.array(z.string()).default([]),
   auto_approve: z.boolean().default(false),
   require_evidence_count: z.number().int().min(0).default(0),
@@ -60,7 +60,7 @@ export type UpdatePolicy = z.infer<typeof UpdatePolicySchema>;
 // ============================================================================
 export const ActionCheckSchema = z.object({
   action_type: z.string().min(1),
-  priority: z.enum(['low', 'medium', 'high', 'critical']),
+  priority: z.enum(["low", "medium", "high", "critical"]),
   parameters: z.record(z.any()).default({}),
   evidence_ref_count: z.number().int().min(0).default(0),
 });
@@ -86,7 +86,7 @@ export type ApproveAction = z.infer<typeof ApproveActionSchema>;
 
 export const RejectActionSchema = z.object({
   action_id: z.string().uuid(),
-  reason: z.string().min(1, 'Rejection reason is required'),
+  reason: z.string().min(1, "Rejection reason is required"),
 });
 
 export type RejectAction = z.infer<typeof RejectActionSchema>;
@@ -100,7 +100,7 @@ export const AuditEntrySchema = z.object({
   action_id: z.string().uuid().optional(),
   policy_id: z.string().uuid().optional(),
   user_id: z.string().uuid(),
-  decision: z.enum(['allowed', 'denied', 'approved', 'rejected', 'auto_approved']),
+  decision: z.enum(["allowed", "denied", "approved", "rejected", "auto_approved"]),
   reason: z.string().optional(),
   action_type: z.string().optional(),
   metadata: z.record(z.any()).optional(),
@@ -115,7 +115,7 @@ export const AuditFiltersSchema = z.object({
   action_id: z.string().uuid().optional(),
   policy_id: z.string().uuid().optional(),
   user_id: z.string().uuid().optional(),
-  decision: z.enum(['allowed', 'denied', 'approved', 'rejected', 'auto_approved']).optional(),
+  decision: z.enum(["allowed", "denied", "approved", "rejected", "auto_approved"]).optional(),
   action_type: z.string().optional(),
   from_date: z.string().datetime().optional(),
   to_date: z.string().datetime().optional(),

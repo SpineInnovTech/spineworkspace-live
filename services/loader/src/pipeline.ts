@@ -1,4 +1,4 @@
-import { run8StagePipeline, setMetricsKV } from './pipeline-stages';
+import { run8StagePipeline, setMetricsKV } from "./pipeline-stages";
 /**
  * Loader Pipeline
  * Wires Loader service to call Normalizer before storing data to Spine.
@@ -17,8 +17,8 @@ import { run8StagePipeline, setMetricsKV } from './pipeline-stages';
  */
 
 // Default URLs - will be overridden by env vars passed via context
-const DEFAULT_NORMALIZER_URL = 'http://localhost:8786';
-const DEFAULT_STORE_URL = 'http://localhost:8787';
+const DEFAULT_NORMALIZER_URL = "http://localhost:8786";
+const DEFAULT_STORE_URL = "http://localhost:8787";
 
 export interface PipelineResult {
   success: boolean;
@@ -32,17 +32,20 @@ export interface PipelineResult {
 
 /** Map tenant_spine_config.domains to pipeline domain keys (same as BFF TENANT_DOMAIN_TO_READINESS_KEY). */
 const TENANT_DOMAIN_TO_PIPELINE_KEY: Record<string, string> = {
-  CSM: 'CUSTOMER_SUCCESS',
-  ENGINEERING: 'PRODUCT_ENGINEERING',
-  SUPPORT: 'SERVICE',
-  PROJECTS: 'BIZOPS',
+  CSM: "CUSTOMER_SUCCESS",
+  ENGINEERING: "PRODUCT_ENGINEERING",
+  SUPPORT: "SERVICE",
+  PROJECTS: "BIZOPS",
 };
 
 /**
  * Fetch allowed domain keys for this tenant from tenant_spine_config (Adaptive Spine).
  * When SUPABASE_* env is set, returns domain keys to allow; otherwise empty (no filtering).
  */
-async function getTenantAllowedDomainKeys(env: { SUPABASE_URL?: string; SUPABASE_SERVICE_ROLE_KEY?: string }, tenantId: string): Promise<string[]> {
+async function getTenantAllowedDomainKeys(
+  env: { SUPABASE_URL?: string; SUPABASE_SERVICE_ROLE_KEY?: string },
+  tenantId: string
+): Promise<string[]> {
   if (!tenantId || !env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) return [];
   try {
     const res = await fetch(
@@ -97,59 +100,59 @@ export interface PipelineContext {
 export function mapSourceToEntityType(source: string, eventType?: string): string {
   const sourceMapping: Record<string, string | Record<string, string>> = {
     hubspot: {
-      'contact.creation': 'contact',
-      'contact.propertyChange': 'contact',
-      'contact.deletion': 'contact',
-      'deal.creation': 'deal',
-      'deal.propertyChange': 'deal',
-      'deal.deletion': 'deal',
-      'company.creation': 'account',
-      'company.propertyChange': 'account',
-      'company.deletion': 'account',
-      default: 'generic',
+      "contact.creation": "contact",
+      "contact.propertyChange": "contact",
+      "contact.deletion": "contact",
+      "deal.creation": "deal",
+      "deal.propertyChange": "deal",
+      "deal.deletion": "deal",
+      "company.creation": "account",
+      "company.propertyChange": "account",
+      "company.deletion": "account",
+      default: "generic",
     },
     stripe: {
-      'checkout.session.completed': 'payment',
-      'customer.subscription.created': 'subscription',
-      'customer.subscription.updated': 'subscription',
-      'customer.subscription.deleted': 'subscription',
-      'invoice.paid': 'invoice',
-      'invoice.payment_failed': 'invoice',
-      default: 'payment',
+      "checkout.session.completed": "payment",
+      "customer.subscription.created": "subscription",
+      "customer.subscription.updated": "subscription",
+      "customer.subscription.deleted": "subscription",
+      "invoice.paid": "invoice",
+      "invoice.payment_failed": "invoice",
+      default: "payment",
     },
     slack: {
-      message: 'message',
-      channel: 'channel',
-      user_change: 'user',
-      default: 'message',
+      message: "message",
+      channel: "channel",
+      user_change: "user",
+      default: "message",
     },
     webflow: {
-      form_submission: 'form_submission',
-      form_submit: 'form_submission',
-      collection_item_created: 'cms_item',
-      collection_item_updated: 'cms_item',
-      collection_item_deleted: 'cms_item',
-      ecommerce_order_created: 'order',
-      ecommerce_order_updated: 'order',
-      default: 'cms_item',
+      form_submission: "form_submission",
+      form_submit: "form_submission",
+      collection_item_created: "cms_item",
+      collection_item_updated: "cms_item",
+      collection_item_deleted: "cms_item",
+      ecommerce_order_created: "order",
+      ecommerce_order_updated: "order",
+      default: "cms_item",
     },
-    notion: 'page',
-    discord: 'message',
-    asana: 'task',
-    github: 'event',
+    notion: "page",
+    discord: "message",
+    asana: "task",
+    github: "event",
   };
 
   const mapping = sourceMapping[source];
 
-  if (typeof mapping === 'string') {
+  if (typeof mapping === "string") {
     return mapping;
   }
 
-  if (typeof mapping === 'object' && eventType) {
-    return mapping[eventType] || mapping.default || 'generic';
+  if (typeof mapping === "object" && eventType) {
+    return mapping[eventType] || mapping.default || "generic";
   }
 
-  return 'generic';
+  return "generic";
 }
 
 /**
@@ -172,7 +175,11 @@ export async function processIncoming(
     // Adaptive Spine: resolve tenant_id → allowed domain keys (skip filtering if no Supabase)
     const allowedDomainKeys = await getTenantAllowedDomainKeys(context?.env ?? {}, tenant_id);
     // 0. Golden Path Wiring (Universal Stages)
-    if (log?.info) log.info('Pipeline: Running 8-Stage Ingestion Pipeline', { requestId, allowedDomainKeys: allowedDomainKeys.length ? allowedDomainKeys : undefined });
+    if (log?.info)
+      log.info("Pipeline: Running 8-Stage Ingestion Pipeline", {
+        requestId,
+        allowedDomainKeys: allowedDomainKeys.length ? allowedDomainKeys : undefined,
+      });
     const processedData = await run8StagePipeline(raw_data, {
       tenant_id,
       source: source_system,
@@ -190,19 +197,24 @@ export async function processIncoming(
 
     // Check if pipeline detected a duplicate — skip downstream processing
     if (processedData?.__pipeline?.is_duplicate || processedData?.__pipeline?.skipped) {
-      if (log?.info) log.info('Pipeline: Duplicate detected by 8-stage pipeline, skipping', { requestId });
+      if (log?.info)
+        log.info("Pipeline: Duplicate detected by 8-stage pipeline, skipping", { requestId });
       return {
         success: true,
         entity_type,
-        entity_id: 'duplicate',
-        errors: ['Duplicate payload — skipped'],
+        entity_id: "duplicate",
+        errors: ["Duplicate payload — skipped"],
       };
     }
 
     // Check write plan — if spine is false, skip normalization/storage
     const writePlan = processedData?.__pipeline?.write_plan;
     if (writePlan && !writePlan.spine) {
-      if (log?.info) log.info('Pipeline: Write plan excludes spine, skipping store', { requestId, targets: writePlan.targets });
+      if (log?.info)
+        log.info("Pipeline: Write plan excludes spine, skipping store", {
+          requestId,
+          targets: writePlan.targets,
+        });
       return {
         success: true,
         entity_type: processedData?.__pipeline?.entity_type || entity_type,
@@ -221,16 +233,16 @@ export async function processIncoming(
           tenant_id,
           requestId,
           entity_type,
-          source_system
-        }
+          source_system,
+        },
       });
       finalPayload = { _r2_ref: r2Key };
-      if (log?.info) log.info('Pipeline: Payload offloaded to R2', { r2Key, requestId });
+      if (log?.info) log.info("Pipeline: Payload offloaded to R2", { r2Key, requestId });
     }
 
     // 1. Call Normalizer /v1/normalize
     if (log?.info) {
-      log.info('Pipeline: Calling Normalizer', {
+      log.info("Pipeline: Calling Normalizer", {
         entity_type,
         source_system,
         tenant_id,
@@ -239,11 +251,11 @@ export async function processIncoming(
     }
 
     const normalizeResponse = await fetch(`${normalizerUrl}/v1/normalize`, {
-      method: 'POST',
+      method: "POST",
       headers: {
-        'Content-Type': 'application/json',
-        'x-request-id': requestId,
-        'x-tenant-id': tenant_id,
+        "Content-Type": "application/json",
+        "x-request-id": requestId,
+        "x-tenant-id": tenant_id,
       },
       body: JSON.stringify({
         entity_type,
@@ -265,11 +277,11 @@ export async function processIncoming(
 
     // Handle Normalizer response
     if (!normalizeResponse.ok) {
-      const errorBody = await normalizeResponse.text().catch(() => 'Unknown error');
+      const errorBody = await normalizeResponse.text().catch(() => "Unknown error");
       const isDlq = normalizeResponse.status === 422;
 
       if (log?.warn) {
-        log.warn('Pipeline: Normalization failed', {
+        log.warn("Pipeline: Normalization failed", {
           status: normalizeResponse.status,
           dlq: isDlq,
           error: errorBody,
@@ -285,7 +297,7 @@ export async function processIncoming(
       };
     }
 
-    const normalizeResult = await normalizeResponse.json() as {
+    const normalizeResult = (await normalizeResponse.json()) as {
       success: boolean;
       entity_type: string;
       entity_id: string;
@@ -296,7 +308,7 @@ export async function processIncoming(
 
     if (!normalizeResult.success) {
       if (log?.warn) {
-        log.warn('Pipeline: Normalizer returned failure', {
+        log.warn("Pipeline: Normalizer returned failure", {
           errors: normalizeResult.errors,
           requestId,
         });
@@ -306,13 +318,13 @@ export async function processIncoming(
         success: false,
         entity_type,
         dlq: true,
-        errors: normalizeResult.errors || ['Normalization returned failure'],
+        errors: normalizeResult.errors || ["Normalization returned failure"],
       };
     }
 
     // 2. Store to appropriate Spine table
     if (log?.info) {
-      log.info('Pipeline: Storing to Spine', {
+      log.info("Pipeline: Storing to Spine", {
         entity_type: normalizeResult.entity_type,
         entity_id: normalizeResult.entity_id,
         version: normalizeResult.version,
@@ -321,11 +333,11 @@ export async function processIncoming(
     }
 
     const storeResponse = await fetch(`${storeUrl}/v1/spine/${normalizeResult.entity_type}`, {
-      method: 'POST',
+      method: "POST",
       headers: {
-        'Content-Type': 'application/json',
-        'x-request-id': requestId,
-        'x-tenant-id': tenant_id,
+        "Content-Type": "application/json",
+        "x-request-id": requestId,
+        "x-tenant-id": tenant_id,
       },
       body: JSON.stringify({
         entity_id: normalizeResult.entity_id,
@@ -341,10 +353,10 @@ export async function processIncoming(
     });
 
     if (!storeResponse.ok) {
-      const storeError = await storeResponse.text().catch(() => 'Unknown store error');
+      const storeError = await storeResponse.text().catch(() => "Unknown store error");
 
       if (log?.error) {
-        log.error('Pipeline: Store failed', {
+        log.error("Pipeline: Store failed", {
           status: storeResponse.status,
           error: storeError,
           requestId,
@@ -374,9 +386,9 @@ export async function processIncoming(
           r2_key: r2Key,
           source: source_system,
           user_id: context?.user_id,
-        }
+        },
       });
-      if (log?.info) log.info('Pipeline: Message sent to THINK_QUEUE', { requestId });
+      if (log?.info) log.info("Pipeline: Message sent to THINK_QUEUE", { requestId });
     }
 
     // 4. Publish Cognitive Event (Frontend L3→L2 Trigger)
@@ -385,10 +397,10 @@ export async function processIncoming(
     if (cognitiveEventsUrl) {
       try {
         await fetch(cognitiveEventsUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            type: 'ingestion_complete',
+            type: "ingestion_complete",
             payload: {
               entityId: normalizeResult.entity_id,
               entityType: normalizeResult.entity_type,
@@ -399,16 +411,24 @@ export async function processIncoming(
             },
           }),
         });
-        if (log?.info) log.info('Pipeline: Cognitive event published', { requestId, entityId: normalizeResult.entity_id });
+        if (log?.info)
+          log.info("Pipeline: Cognitive event published", {
+            requestId,
+            entityId: normalizeResult.entity_id,
+          });
       } catch (err) {
         // Non-blocking: cognitive events are best-effort
-        if (log?.warn) log.warn('Pipeline: Cognitive event publish failed (non-blocking)', { requestId, error: (err as Error).message });
+        if (log?.warn)
+          log.warn("Pipeline: Cognitive event publish failed (non-blocking)", {
+            requestId,
+            error: (err as Error).message,
+          });
       }
     }
 
     // 5. Success
     if (log?.info) {
-      log.info('Pipeline: Complete', {
+      log.info("Pipeline: Complete", {
         entity_type: normalizeResult.entity_type,
         entity_id: normalizeResult.entity_id,
         version: normalizeResult.version,
@@ -423,12 +443,11 @@ export async function processIncoming(
       canonical_record: normalizeResult.canonical_record,
       version: normalizeResult.version,
     };
-
   } catch (error) {
-    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+    const errorMessage = error instanceof Error ? error.message : "Unknown error";
 
     if (log?.error) {
-      log.error('Pipeline: Unexpected error', {
+      log.error("Pipeline: Unexpected error", {
         error: errorMessage,
         entity_type,
         source_system,
@@ -456,7 +475,7 @@ export async function processBatch(
   const log = context?.log;
 
   if (log?.info) {
-    log.info('Pipeline: Processing batch', {
+    log.info("Pipeline: Processing batch", {
       itemCount: items.length,
       source_system,
       tenant_id,
@@ -465,19 +484,21 @@ export async function processBatch(
 
   const results = await Promise.allSettled(
     items.map((item) => {
-      const resolvedEntityType = item.entity_type || mapSourceToEntityType(source_system, item.event_type);
+      const resolvedEntityType =
+        item.entity_type || mapSourceToEntityType(source_system, item.event_type);
       return processIncoming(resolvedEntityType, item.data, tenant_id, source_system, context);
     })
   );
 
   const pipelineResults: PipelineResult[] = results.map((result, index) => {
-    if (result.status === 'fulfilled') {
+    if (result.status === "fulfilled") {
       return result.value;
     }
-    const errorMessage = result.reason instanceof Error ? result.reason.message : 'Unknown batch error';
+    const errorMessage =
+      result.reason instanceof Error ? result.reason.message : "Unknown batch error";
     return {
       success: false,
-      entity_type: items[index].entity_type || 'unknown',
+      entity_type: items[index].entity_type || "unknown",
       errors: [`Batch processing error: ${errorMessage}`],
     };
   });
@@ -487,7 +508,7 @@ export async function processBatch(
   const errorCount = pipelineResults.filter((r) => !r.success && !r.dlq).length;
 
   if (log?.info) {
-    log.info('Pipeline: Batch complete', {
+    log.info("Pipeline: Batch complete", {
       total: items.length,
       success: successCount,
       dlq: dlqCount,
@@ -515,8 +536,8 @@ export function createPipelineContext(c: any): PipelineContext {
       SUPABASE_URL: c.env?.SUPABASE_URL,
       SUPABASE_SERVICE_ROLE_KEY: c.env?.SUPABASE_SERVICE_ROLE_KEY,
     },
-    requestId: c.get?.('requestId') || crypto.randomUUID(),
-    log: c.get?.('log') || {
+    requestId: c.get?.("requestId") || crypto.randomUUID(),
+    log: c.get?.("log") || {
       info: (msg: string, data?: any) => console.log(msg, data),
       warn: (msg: string, data?: any) => console.warn(msg, data),
       error: (msg: string, data?: any) => console.error(msg, data),
@@ -539,7 +560,7 @@ export async function processWebhook(
 ): Promise<PipelineResult> {
   const context = createPipelineContext(c);
   const entityType = mapSourceToEntityType(data.source, data.eventType);
-  const tenantId = data.tenantId || c.get?.('tenantId') || 'default';
+  const tenantId = data.tenantId || c.get?.("tenantId") || "default";
 
   return processIncoming(
     entityType,

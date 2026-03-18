@@ -1,39 +1,39 @@
-"use client"
+"use client";
 
-import * as React from "react"
-import { Check, Minus, Crown, Sparkles } from "lucide-react"
-import { cn } from "@/lib/utils"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { Switch } from "@/components/ui/switch"
-import { Label } from "@/components/ui/label"
-import { PLAN_TIERS, FEATURE_CATEGORIES, FEATURE_DESCRIPTIONS } from "@/config/plan-tiers"
-import type { EntitlementTier } from "@/lib/entitlements"
+import * as React from "react";
+import { Check, Minus, Crown, Sparkles } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
+import { PLAN_TIERS, FEATURE_CATEGORIES, FEATURE_DESCRIPTIONS } from "@/config/plan-tiers";
+import type { EntitlementTier } from "@/lib/entitlements";
 
 export interface PlanComparisonTableProps {
-  currentPlan: EntitlementTier
-  billingCycle: "monthly" | "annual"
-  onBillingCycleChange: (cycle: "monthly" | "annual") => void
-  onSelectPlan: (plan: EntitlementTier) => void
-  className?: string
+  currentPlan: EntitlementTier;
+  billingCycle: "monthly" | "annual";
+  onBillingCycleChange: (cycle: "monthly" | "annual") => void;
+  onSelectPlan: (plan: EntitlementTier) => void;
+  className?: string;
 }
 
 function formatPrice(price: number | null): string {
-  if (price === null) return "Custom"
-  if (price === 0) return "Free"
-  return `$${price}`
+  if (price === null) return "Custom";
+  if (price === 0) return "Free";
+  return `$${price}`;
 }
 
 function formatLimit(value: number | null): string {
-  if (value === null) return "Unlimited"
-  return value.toLocaleString()
+  if (value === null) return "Unlimited";
+  return value.toLocaleString();
 }
 
 function FeatureValue({ value }: { value: boolean | string }) {
-  if (value === true) return <Check className="h-5 w-5 text-green-500" />
-  if (value === false) return <Minus className="h-5 w-5 text-slate-300" />
-  return <span className="text-sm text-slate-600 capitalize">{value}</span>
+  if (value === true) return <Check className="h-5 w-5 text-green-500" />;
+  if (value === false) return <Minus className="h-5 w-5 text-slate-300" />;
+  return <span className="text-sm text-slate-600 capitalize">{value}</span>;
 }
 
 export function PlanComparisonTable({
@@ -43,7 +43,7 @@ export function PlanComparisonTable({
   onSelectPlan,
   className,
 }: PlanComparisonTableProps) {
-  const annualSavings = Math.round(((39 - 29) / 39) * 100)
+  const annualSavings = Math.round(((39 - 29) / 39) * 100);
 
   return (
     <div className={cn("space-y-8", className)}>
@@ -78,9 +78,9 @@ export function PlanComparisonTable({
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         {PLAN_TIERS.map((tier) => {
-          const isCurrent = tier.id === currentPlan
-          const price = billingCycle === "annual" ? tier.priceAnnual : tier.priceMonthly
-          const isHighlighted = tier.highlighted
+          const isCurrent = tier.id === currentPlan;
+          const price = billingCycle === "annual" ? tier.priceAnnual : tier.priceMonthly;
+          const isHighlighted = tier.highlighted;
 
           return (
             <Card
@@ -117,16 +117,22 @@ export function PlanComparisonTable({
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Integrations</span>
-                    <span className="font-medium">{formatLimit(tier.limits?.integrations ?? null)}</span>
+                    <span className="font-medium">
+                      {formatLimit(tier.limits?.integrations ?? null)}
+                    </span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">AI Sessions</span>
-                    <span className="font-medium">{formatLimit(tier.limits?.aiSessions ?? null)}</span>
+                    <span className="font-medium">
+                      {formatLimit(tier.limits?.aiSessions ?? null)}
+                    </span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Storage</span>
                     <span className="font-medium">
-                      {tier.limits?.storageGb === null ? "Unlimited" : `${tier.limits?.storageGb} GB`}
+                      {tier.limits?.storageGb === null
+                        ? "Unlimited"
+                        : `${tier.limits?.storageGb} GB`}
                     </span>
                   </div>
                 </div>
@@ -137,7 +143,11 @@ export function PlanComparisonTable({
                       Current Plan
                     </Button>
                   ) : tier.priceMonthly === null ? (
-                    <Button variant="outline" className="w-full" onClick={() => onSelectPlan(tier.id as EntitlementTier)}>
+                    <Button
+                      variant="outline"
+                      className="w-full"
+                      onClick={() => onSelectPlan(tier.id as EntitlementTier)}
+                    >
                       Contact Sales
                     </Button>
                   ) : (
@@ -155,7 +165,7 @@ export function PlanComparisonTable({
                 </div>
               </CardContent>
             </Card>
-          )
+          );
         })}
       </div>
 
@@ -181,7 +191,10 @@ export function PlanComparisonTable({
             {FEATURE_CATEGORIES.map((category) => (
               <React.Fragment key={category.key}>
                 <tr className="bg-muted/30">
-                  <td colSpan={5} className="py-2 px-4 font-semibold text-xs uppercase tracking-wider text-muted-foreground">
+                  <td
+                    colSpan={5}
+                    className="py-2 px-4 font-semibold text-xs uppercase tracking-wider text-muted-foreground"
+                  >
                     {category.label}
                   </td>
                 </tr>
@@ -199,7 +212,12 @@ export function PlanComparisonTable({
                         )}
                       >
                         <div className="flex justify-center">
-                          <FeatureValue value={(tier.features as Record<string, boolean | string>)[featureKey] ?? false} />
+                          <FeatureValue
+                            value={
+                              (tier.features as Record<string, boolean | string>)[featureKey] ??
+                              false
+                            }
+                          />
                         </div>
                       </td>
                     ))}
@@ -211,5 +229,5 @@ export function PlanComparisonTable({
         </table>
       </div>
     </div>
-  )
+  );
 }

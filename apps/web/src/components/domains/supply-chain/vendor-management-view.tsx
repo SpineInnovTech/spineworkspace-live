@@ -6,7 +6,15 @@ import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "../../ui/card";
 import { Badge } from "../../ui/badge";
 import { Button } from "../../ui/button";
-import { Package, TrendingUp, AlertTriangle, CheckCircle, DollarSign, Calendar, Search } from "lucide-react";
+import {
+  Package,
+  TrendingUp,
+  AlertTriangle,
+  CheckCircle,
+  DollarSign,
+  Calendar,
+  Search,
+} from "lucide-react";
 
 interface Vendor {
   id: string;
@@ -40,19 +48,19 @@ const STUB_VENDORS: Vendor[] = [
     phone: "+91 98765 43210",
     location: "Bengaluru, India",
     contractValue: 125000,
-    contractStart: "2024-01-01", 
+    contractStart: "2024-01-01",
     contractEnd: "2026-12-31",
     performanceScore: 94,
     lastOrder: "2026-03-10",
     riskLevel: "low",
-    tags: ["Cloud Infrastructure", "Support", "24x7"]
+    tags: ["Cloud Infrastructure", "Support", "24x7"],
   },
   {
     id: "VND-002",
     name: "GlobalLogistics Partners",
     category: "logistics",
     status: "active",
-    tier: "preferred", 
+    tier: "preferred",
     contactPerson: "Sarah Wilson",
     email: "sarah.wilson@globallogistics.com",
     location: "Singapore",
@@ -62,7 +70,7 @@ const STUB_VENDORS: Vendor[] = [
     performanceScore: 87,
     lastOrder: "2026-03-12",
     riskLevel: "medium",
-    tags: ["Shipping", "APAC", "Express Delivery"]
+    tags: ["Shipping", "APAC", "Express Delivery"],
   },
   {
     id: "VND-003",
@@ -77,8 +85,8 @@ const STUB_VENDORS: Vendor[] = [
     contractStart: "2026-03-01",
     contractEnd: "2027-02-28",
     performanceScore: 0,
-    riskLevel: "medium", 
-    tags: ["Security", "Data Protection", "Compliance"]
+    riskLevel: "medium",
+    tags: ["Security", "Data Protection", "Compliance"],
   },
   {
     id: "VND-004",
@@ -95,44 +103,44 @@ const STUB_VENDORS: Vendor[] = [
     performanceScore: 76,
     lastOrder: "2026-02-28",
     riskLevel: "high",
-    tags: ["Office Supplies", "Stationery", "Local"]
-  }
+    tags: ["Office Supplies", "Stationery", "Local"],
+  },
 ];
 
 const STATUS_CONFIG = {
   active: { color: "bg-green-500/10 text-green-600", label: "Active" },
   onboarding: { color: "bg-blue-500/10 text-blue-600", label: "Onboarding" },
   suspended: { color: "bg-yellow-500/10 text-yellow-600", label: "Suspended" },
-  terminated: { color: "bg-red-500/10 text-red-600", label: "Terminated" }
+  terminated: { color: "bg-red-500/10 text-red-600", label: "Terminated" },
 };
 
 const TIER_CONFIG = {
   strategic: { color: "bg-purple-500/10 text-purple-600", label: "Strategic" },
   preferred: { color: "bg-blue-500/10 text-blue-600", label: "Preferred" },
   approved: { color: "bg-green-500/10 text-green-600", label: "Approved" },
-  conditional: { color: "bg-yellow-500/10 text-yellow-600", label: "Conditional" }
+  conditional: { color: "bg-yellow-500/10 text-yellow-600", label: "Conditional" },
 };
 
 const RISK_CONFIG = {
   low: { color: "text-green-600", bg: "bg-green-500/10" },
   medium: { color: "text-yellow-600", bg: "bg-yellow-500/10" },
-  high: { color: "text-red-600", bg: "bg-red-500/10" }
+  high: { color: "text-red-600", bg: "bg-red-500/10" },
 };
 
 function formatCurrency(amount: number): string {
   return new Intl.NumberFormat("en-US", {
     style: "currency",
     currency: "USD",
-    maximumFractionDigits: 0
+    maximumFractionDigits: 0,
   }).format(amount);
 }
 
 function formatDate(iso: string): string {
   try {
-    return new Date(iso).toLocaleDateString(undefined, { 
-      month: "short", 
-      day: "numeric", 
-      year: "numeric" 
+    return new Date(iso).toLocaleDateString(undefined, {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
     });
   } catch {
     return "—";
@@ -143,24 +151,31 @@ export function VendorManagementView() {
   const [vendors] = useState(STUB_VENDORS);
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("all");
-  
-  const categories = ["all", ...Array.from(new Set(vendors.map(v => v.category)))];
-  
-  const filtered = vendors.filter(vendor => {
+
+  const categories = ["all", ...Array.from(new Set(vendors.map((v) => v.category)))];
+
+  const filtered = vendors.filter((vendor) => {
     if (categoryFilter !== "all" && vendor.category !== categoryFilter) return false;
     if (search) {
       const searchLower = search.toLowerCase();
-      return vendor.name.toLowerCase().includes(searchLower) ||
-             vendor.contactPerson.toLowerCase().includes(searchLower);
+      return (
+        vendor.name.toLowerCase().includes(searchLower) ||
+        vendor.contactPerson.toLowerCase().includes(searchLower)
+      );
     }
     return true;
   });
 
   const stats = {
     total: vendors.length,
-    active: vendors.filter(v => v.status === "active").length,
+    active: vendors.filter((v) => v.status === "active").length,
     totalValue: vendors.reduce((sum, v) => sum + v.contractValue, 0),
-    avgPerformance: Math.round(vendors.filter(v => v.performanceScore > 0).reduce((sum, v) => sum + v.performanceScore, 0) / vendors.filter(v => v.performanceScore > 0).length || 0)
+    avgPerformance: Math.round(
+      vendors
+        .filter((v) => v.performanceScore > 0)
+        .reduce((sum, v) => sum + v.performanceScore, 0) /
+        vendors.filter((v) => v.performanceScore > 0).length || 0
+    ),
   };
 
   return (
@@ -236,9 +251,11 @@ export function VendorManagementView() {
           className="px-3 py-2 bg-secondary rounded-md text-sm border-none outline-none focus:ring-2 focus:ring-primary/20"
           aria-label="Filter by category"
         >
-          {categories.map(category => (
+          {categories.map((category) => (
             <option key={category} value={category}>
-              {category === "all" ? "All Categories" : category.charAt(0).toUpperCase() + category.slice(1)}
+              {category === "all"
+                ? "All Categories"
+                : category.charAt(0).toUpperCase() + category.slice(1)}
             </option>
           ))}
         </select>
@@ -246,7 +263,7 @@ export function VendorManagementView() {
 
       {/* Vendor List */}
       <div className="space-y-3">
-        {filtered.map(vendor => {
+        {filtered.map((vendor) => {
           const statusConfig = STATUS_CONFIG[vendor.status];
           const tierConfig = TIER_CONFIG[vendor.tier];
           const riskConfig = RISK_CONFIG[vendor.riskLevel];
@@ -260,7 +277,9 @@ export function VendorManagementView() {
                       <span className="text-sm font-semibold">{vendor.id}</span>
                       <Badge className={statusConfig.color}>{statusConfig.label}</Badge>
                       <Badge className={tierConfig.color}>{tierConfig.label}</Badge>
-                      <Badge className={riskConfig.color + " " + riskConfig.bg}>{vendor.riskLevel.toUpperCase()}</Badge>
+                      <Badge className={riskConfig.color + " " + riskConfig.bg}>
+                        {vendor.riskLevel.toUpperCase()}
+                      </Badge>
                     </div>
                     <h3 className="font-medium text-sm mb-1">{vendor.name}</h3>
                     <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 text-xs text-muted-foreground">
@@ -268,22 +287,26 @@ export function VendorManagementView() {
                         <span className="font-medium">Contact:</span> {vendor.contactPerson}
                       </div>
                       <div>
-                        <span className="font-medium">Value:</span> {formatCurrency(vendor.contractValue)}
+                        <span className="font-medium">Value:</span>{" "}
+                        {formatCurrency(vendor.contractValue)}
                       </div>
                       <div>
                         <span className="font-medium">Performance:</span> {vendor.performanceScore}%
                       </div>
                       <div>
-                        <span className="font-medium">Contract:</span> {formatDate(vendor.contractEnd)}
+                        <span className="font-medium">Contract:</span>{" "}
+                        {formatDate(vendor.contractEnd)}
                       </div>
                     </div>
                   </div>
-                  <Button size="sm" variant="outline">Manage</Button>
+                  <Button size="sm" variant="outline">
+                    Manage
+                  </Button>
                 </div>
-                
+
                 {vendor.tags.length > 0 && (
                   <div className="flex gap-1 mt-3 flex-wrap">
-                    {vendor.tags.map(tag => (
+                    {vendor.tags.map((tag) => (
                       <Badge key={tag} variant="outline" className="text-[10px] px-1.5 py-0.5">
                         {tag}
                       </Badge>

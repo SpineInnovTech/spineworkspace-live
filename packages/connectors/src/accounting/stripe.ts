@@ -1,5 +1,10 @@
 import axios, { AxiosInstance } from "axios";
-import { BaseConnector, ConnectorConfig, ConnectorError, ConnectorMetadata } from "@integratewise/connector-contracts";
+import {
+  BaseConnector,
+  ConnectorConfig,
+  ConnectorError,
+  ConnectorMetadata,
+} from "@integratewise/connector-contracts";
 
 // ============================================================================
 // Stripe Connector — Stripe API (API Key Auth)
@@ -23,7 +28,14 @@ export interface StripeCustomer {
   balance: number;
   delinquent: boolean;
   metadata: Record<string, string>;
-  address?: { line1?: string; line2?: string; city?: string; state?: string; postal_code?: string; country?: string };
+  address?: {
+    line1?: string;
+    line2?: string;
+    city?: string;
+    state?: string;
+    postal_code?: string;
+    country?: string;
+  };
 }
 
 export interface StripePaymentIntent {
@@ -32,7 +44,14 @@ export interface StripePaymentIntent {
   amount: number;
   amount_received: number;
   currency: string;
-  status: "requires_payment_method" | "requires_confirmation" | "requires_action" | "processing" | "requires_capture" | "canceled" | "succeeded";
+  status:
+    | "requires_payment_method"
+    | "requires_confirmation"
+    | "requires_action"
+    | "processing"
+    | "requires_capture"
+    | "canceled"
+    | "succeeded";
   customer?: string;
   description?: string;
   created: number;
@@ -57,7 +76,15 @@ export interface StripeInvoice {
   subscription?: string;
   hosted_invoice_url?: string;
   invoice_pdf?: string;
-  lines: { data: Array<{ id: string; amount: number; description?: string; quantity?: number; price?: { id: string; unit_amount: number } }> };
+  lines: {
+    data: Array<{
+      id: string;
+      amount: number;
+      description?: string;
+      quantity?: number;
+      price?: { id: string; unit_amount: number };
+    }>;
+  };
   metadata: Record<string, string>;
 }
 
@@ -65,13 +92,27 @@ export interface StripeSubscription {
   id: string;
   object: "subscription";
   customer: string;
-  status: "incomplete" | "incomplete_expired" | "trialing" | "active" | "past_due" | "canceled" | "unpaid" | "paused";
+  status:
+    | "incomplete"
+    | "incomplete_expired"
+    | "trialing"
+    | "active"
+    | "past_due"
+    | "canceled"
+    | "unpaid"
+    | "paused";
   current_period_start: number;
   current_period_end: number;
   cancel_at_period_end: boolean;
   canceled_at?: number;
   created: number;
-  items: { data: Array<{ id: string; price: { id: string; unit_amount: number; currency: string; recurring: { interval: string } }; quantity: number }> };
+  items: {
+    data: Array<{
+      id: string;
+      price: { id: string; unit_amount: number; currency: string; recurring: { interval: string } };
+      quantity: number;
+    }>;
+  };
   metadata: Record<string, string>;
   trial_start?: number;
   trial_end?: number;
@@ -134,7 +175,7 @@ export class StripeConnector extends BaseConnector {
       baseURL: "https://api.stripe.com/v1",
       timeout: 30000,
       headers: {
-        "Authorization": `Bearer ${config.secretKey}`,
+        Authorization: `Bearer ${config.secretKey}`,
         "Content-Type": "application/x-www-form-urlencoded",
         "Stripe-Version": config.apiVersion || "2025-01-27.acacia",
       },
@@ -143,10 +184,15 @@ export class StripeConnector extends BaseConnector {
     this.client.interceptors.response.use(
       (response) => response,
       (error) => {
-        if (error.response?.status === 401) throw new ConnectorError("Invalid Stripe API key", error);
-        if (error.response?.status === 429) throw new ConnectorError("Stripe API rate limit exceeded", error);
+        if (error.response?.status === 401)
+          throw new ConnectorError("Invalid Stripe API key", error);
+        if (error.response?.status === 429)
+          throw new ConnectorError("Stripe API rate limit exceeded", error);
         const stripeError = error.response?.data?.error;
-        throw new ConnectorError(`Stripe API error: ${stripeError?.message || error.message} (type: ${stripeError?.type})`, error);
+        throw new ConnectorError(
+          `Stripe API error: ${stripeError?.message || error.message} (type: ${stripeError?.type})`,
+          error
+        );
       }
     );
   }
@@ -189,7 +235,10 @@ export class StripeConnector extends BaseConnector {
   // ---------------------------------------------------------------------------
   // Balance
   // ---------------------------------------------------------------------------
-  async getBalance(): Promise<{ available: Array<{ amount: number; currency: string }>; pending: Array<{ amount: number; currency: string }> }> {
+  async getBalance(): Promise<{
+    available: Array<{ amount: number; currency: string }>;
+    pending: Array<{ amount: number; currency: string }>;
+  }> {
     try {
       const response = await this.client.get("/balance");
       return response.data;
@@ -201,7 +250,9 @@ export class StripeConnector extends BaseConnector {
   // ---------------------------------------------------------------------------
   // Customers — CRUD
   // ---------------------------------------------------------------------------
-  async listCustomers(params?: StripeListParams & { email?: string }): Promise<{ data: StripeCustomer[]; has_more: boolean }> {
+  async listCustomers(
+    params?: StripeListParams & { email?: string }
+  ): Promise<{ data: StripeCustomer[]; has_more: boolean }> {
     try {
       const response = await this.client.get("/customers", { params: { limit: 100, ...params } });
       return response.data;
@@ -219,7 +270,13 @@ export class StripeConnector extends BaseConnector {
     }
   }
 
-  async createCustomer(data: { email?: string; name?: string; phone?: string; description?: string; metadata?: Record<string, string> }): Promise<StripeCustomer> {
+  async createCustomer(data: {
+    email?: string;
+    name?: string;
+    phone?: string;
+    description?: string;
+    metadata?: Record<string, string>;
+  }): Promise<StripeCustomer> {
     try {
       const response = await this.client.post("/customers", this.toFormData(data));
       return response.data;
@@ -228,7 +285,16 @@ export class StripeConnector extends BaseConnector {
     }
   }
 
-  async updateCustomer(customerId: string, data: Partial<{ email: string; name: string; phone: string; description: string; metadata: Record<string, string> }>): Promise<StripeCustomer> {
+  async updateCustomer(
+    customerId: string,
+    data: Partial<{
+      email: string;
+      name: string;
+      phone: string;
+      description: string;
+      metadata: Record<string, string>;
+    }>
+  ): Promise<StripeCustomer> {
     try {
       const response = await this.client.post(`/customers/${customerId}`, this.toFormData(data));
       return response.data;
@@ -249,16 +315,27 @@ export class StripeConnector extends BaseConnector {
   // ---------------------------------------------------------------------------
   // Payment Intents
   // ---------------------------------------------------------------------------
-  async listPaymentIntents(params?: StripeListParams & { customer?: string }): Promise<{ data: StripePaymentIntent[]; has_more: boolean }> {
+  async listPaymentIntents(
+    params?: StripeListParams & { customer?: string }
+  ): Promise<{ data: StripePaymentIntent[]; has_more: boolean }> {
     try {
-      const response = await this.client.get("/payment_intents", { params: { limit: 100, ...params } });
+      const response = await this.client.get("/payment_intents", {
+        params: { limit: 100, ...params },
+      });
       return response.data;
     } catch (error) {
       throw new ConnectorError("Failed to list Stripe payment intents", error);
     }
   }
 
-  async createPaymentIntent(data: { amount: number; currency: string; customer?: string; description?: string; metadata?: Record<string, string>; payment_method_types?: string[] }): Promise<StripePaymentIntent> {
+  async createPaymentIntent(data: {
+    amount: number;
+    currency: string;
+    customer?: string;
+    description?: string;
+    metadata?: Record<string, string>;
+    payment_method_types?: string[];
+  }): Promise<StripePaymentIntent> {
     try {
       const response = await this.client.post("/payment_intents", this.toFormData(data));
       return response.data;
@@ -267,18 +344,30 @@ export class StripeConnector extends BaseConnector {
     }
   }
 
-  async capturePaymentIntent(paymentIntentId: string, amount?: number): Promise<StripePaymentIntent> {
+  async capturePaymentIntent(
+    paymentIntentId: string,
+    amount?: number
+  ): Promise<StripePaymentIntent> {
     try {
-      const response = await this.client.post(`/payment_intents/${paymentIntentId}/capture`, amount ? this.toFormData({ amount_to_capture: amount }) : undefined);
+      const response = await this.client.post(
+        `/payment_intents/${paymentIntentId}/capture`,
+        amount ? this.toFormData({ amount_to_capture: amount }) : undefined
+      );
       return response.data;
     } catch (error) {
       throw new ConnectorError(`Failed to capture payment intent ${paymentIntentId}`, error);
     }
   }
 
-  async cancelPaymentIntent(paymentIntentId: string, reason?: string): Promise<StripePaymentIntent> {
+  async cancelPaymentIntent(
+    paymentIntentId: string,
+    reason?: string
+  ): Promise<StripePaymentIntent> {
     try {
-      const response = await this.client.post(`/payment_intents/${paymentIntentId}/cancel`, reason ? this.toFormData({ cancellation_reason: reason }) : undefined);
+      const response = await this.client.post(
+        `/payment_intents/${paymentIntentId}/cancel`,
+        reason ? this.toFormData({ cancellation_reason: reason }) : undefined
+      );
       return response.data;
     } catch (error) {
       throw new ConnectorError(`Failed to cancel payment intent ${paymentIntentId}`, error);
@@ -288,7 +377,9 @@ export class StripeConnector extends BaseConnector {
   // ---------------------------------------------------------------------------
   // Invoices
   // ---------------------------------------------------------------------------
-  async listInvoices(params?: StripeListParams & { customer?: string; status?: string; subscription?: string }): Promise<{ data: StripeInvoice[]; has_more: boolean }> {
+  async listInvoices(
+    params?: StripeListParams & { customer?: string; status?: string; subscription?: string }
+  ): Promise<{ data: StripeInvoice[]; has_more: boolean }> {
     try {
       const response = await this.client.get("/invoices", { params: { limit: 100, ...params } });
       return response.data;
@@ -306,7 +397,13 @@ export class StripeConnector extends BaseConnector {
     }
   }
 
-  async createInvoice(data: { customer: string; auto_advance?: boolean; collection_method?: "charge_automatically" | "send_invoice"; days_until_due?: number; metadata?: Record<string, string> }): Promise<StripeInvoice> {
+  async createInvoice(data: {
+    customer: string;
+    auto_advance?: boolean;
+    collection_method?: "charge_automatically" | "send_invoice";
+    days_until_due?: number;
+    metadata?: Record<string, string>;
+  }): Promise<StripeInvoice> {
     try {
       const response = await this.client.post("/invoices", this.toFormData(data));
       return response.data;
@@ -336,9 +433,13 @@ export class StripeConnector extends BaseConnector {
   // ---------------------------------------------------------------------------
   // Subscriptions
   // ---------------------------------------------------------------------------
-  async listSubscriptions(params?: StripeListParams & { customer?: string; status?: string }): Promise<{ data: StripeSubscription[]; has_more: boolean }> {
+  async listSubscriptions(
+    params?: StripeListParams & { customer?: string; status?: string }
+  ): Promise<{ data: StripeSubscription[]; has_more: boolean }> {
     try {
-      const response = await this.client.get("/subscriptions", { params: { limit: 100, ...params } });
+      const response = await this.client.get("/subscriptions", {
+        params: { limit: 100, ...params },
+      });
       return response.data;
     } catch (error) {
       throw new ConnectorError("Failed to list Stripe subscriptions", error);
@@ -354,7 +455,12 @@ export class StripeConnector extends BaseConnector {
     }
   }
 
-  async createSubscription(data: { customer: string; items: Array<{ price: string; quantity?: number }>; trial_period_days?: number; metadata?: Record<string, string> }): Promise<StripeSubscription> {
+  async createSubscription(data: {
+    customer: string;
+    items: Array<{ price: string; quantity?: number }>;
+    trial_period_days?: number;
+    metadata?: Record<string, string>;
+  }): Promise<StripeSubscription> {
     try {
       const response = await this.client.post("/subscriptions", this.toFormData(data));
       return response.data;
@@ -363,10 +469,16 @@ export class StripeConnector extends BaseConnector {
     }
   }
 
-  async cancelSubscription(subscriptionId: string, atPeriodEnd = true): Promise<StripeSubscription> {
+  async cancelSubscription(
+    subscriptionId: string,
+    atPeriodEnd = true
+  ): Promise<StripeSubscription> {
     try {
       if (atPeriodEnd) {
-        const response = await this.client.post(`/subscriptions/${subscriptionId}`, this.toFormData({ cancel_at_period_end: true }));
+        const response = await this.client.post(
+          `/subscriptions/${subscriptionId}`,
+          this.toFormData({ cancel_at_period_end: true })
+        );
         return response.data;
       }
       const response = await this.client.delete(`/subscriptions/${subscriptionId}`);
@@ -379,7 +491,9 @@ export class StripeConnector extends BaseConnector {
   // ---------------------------------------------------------------------------
   // Products & Prices
   // ---------------------------------------------------------------------------
-  async listProducts(params?: StripeListParams & { active?: boolean }): Promise<{ data: StripeProduct[]; has_more: boolean }> {
+  async listProducts(
+    params?: StripeListParams & { active?: boolean }
+  ): Promise<{ data: StripeProduct[]; has_more: boolean }> {
     try {
       const response = await this.client.get("/products", { params: { limit: 100, ...params } });
       return response.data;
@@ -388,7 +502,11 @@ export class StripeConnector extends BaseConnector {
     }
   }
 
-  async createProduct(data: { name: string; description?: string; metadata?: Record<string, string> }): Promise<StripeProduct> {
+  async createProduct(data: {
+    name: string;
+    description?: string;
+    metadata?: Record<string, string>;
+  }): Promise<StripeProduct> {
     try {
       const response = await this.client.post("/products", this.toFormData(data));
       return response.data;
@@ -397,7 +515,9 @@ export class StripeConnector extends BaseConnector {
     }
   }
 
-  async listPrices(params?: StripeListParams & { product?: string; active?: boolean }): Promise<{ data: StripePrice[]; has_more: boolean }> {
+  async listPrices(
+    params?: StripeListParams & { product?: string; active?: boolean }
+  ): Promise<{ data: StripePrice[]; has_more: boolean }> {
     try {
       const response = await this.client.get("/prices", { params: { limit: 100, ...params } });
       return response.data;
@@ -406,7 +526,13 @@ export class StripeConnector extends BaseConnector {
     }
   }
 
-  async createPrice(data: { product: string; unit_amount: number; currency: string; recurring?: { interval: string }; metadata?: Record<string, string> }): Promise<StripePrice> {
+  async createPrice(data: {
+    product: string;
+    unit_amount: number;
+    currency: string;
+    recurring?: { interval: string };
+    metadata?: Record<string, string>;
+  }): Promise<StripePrice> {
     try {
       const response = await this.client.post("/prices", this.toFormData(data));
       return response.data;
@@ -418,7 +544,13 @@ export class StripeConnector extends BaseConnector {
   // ---------------------------------------------------------------------------
   // Refunds
   // ---------------------------------------------------------------------------
-  async createRefund(data: { payment_intent?: string; charge?: string; amount?: number; reason?: "duplicate" | "fraudulent" | "requested_by_customer"; metadata?: Record<string, string> }): Promise<StripeRefund> {
+  async createRefund(data: {
+    payment_intent?: string;
+    charge?: string;
+    amount?: number;
+    reason?: "duplicate" | "fraudulent" | "requested_by_customer";
+    metadata?: Record<string, string>;
+  }): Promise<StripeRefund> {
     try {
       const response = await this.client.post("/refunds", this.toFormData(data));
       return response.data;
@@ -430,7 +562,9 @@ export class StripeConnector extends BaseConnector {
   // ---------------------------------------------------------------------------
   // Webhooks
   // ---------------------------------------------------------------------------
-  async listWebhookEndpoints(): Promise<{ data: Array<{ id: string; url: string; enabled_events: string[]; status: string }> }> {
+  async listWebhookEndpoints(): Promise<{
+    data: Array<{ id: string; url: string; enabled_events: string[]; status: string }>;
+  }> {
     try {
       const response = await this.client.get("/webhook_endpoints");
       return response.data;
@@ -439,7 +573,11 @@ export class StripeConnector extends BaseConnector {
     }
   }
 
-  async createWebhookEndpoint(data: { url: string; enabled_events: string[]; description?: string }): Promise<{ id: string; secret: string; url: string }> {
+  async createWebhookEndpoint(data: {
+    url: string;
+    enabled_events: string[];
+    description?: string;
+  }): Promise<{ id: string; secret: string; url: string }> {
     try {
       const response = await this.client.post("/webhook_endpoints", this.toFormData(data));
       return response.data;

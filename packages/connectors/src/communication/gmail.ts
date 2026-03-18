@@ -1,5 +1,10 @@
 import axios, { AxiosInstance } from "axios";
-import { BaseConnector, ConnectorConfig, ConnectorError, ConnectorMetadata } from "@integratewise/connector-contracts";
+import {
+  BaseConnector,
+  ConnectorConfig,
+  ConnectorError,
+  ConnectorMetadata,
+} from "@integratewise/connector-contracts";
 
 // ============================================================================
 // Gmail Connector — Google Gmail API v1 (OAuth 2.0)
@@ -93,7 +98,7 @@ export class GmailConnector extends BaseConnector {
       baseURL: "https://gmail.googleapis.com/gmail/v1/users/me",
       timeout: 30000,
       headers: {
-        "Authorization": `Bearer ${config.accessToken}`,
+        Authorization: `Bearer ${config.accessToken}`,
         "Content-Type": "application/json",
       },
     });
@@ -101,7 +106,12 @@ export class GmailConnector extends BaseConnector {
     this.client.interceptors.response.use(
       (response) => response,
       async (error) => {
-        if (error.response?.status === 401 && config.refreshToken && config.clientId && config.clientSecret) {
+        if (
+          error.response?.status === 401 &&
+          config.refreshToken &&
+          config.clientId &&
+          config.clientSecret
+        ) {
           const newToken = await this.refreshAccessToken();
           if (newToken) {
             error.config.headers["Authorization"] = `Bearer ${newToken}`;
@@ -111,7 +121,10 @@ export class GmailConnector extends BaseConnector {
         if (error.response?.status === 429) {
           throw new ConnectorError("Gmail API rate limit exceeded", error);
         }
-        throw new ConnectorError(`Gmail API error: ${error.response?.data?.error?.message || error.message}`, error);
+        throw new ConnectorError(
+          `Gmail API error: ${error.response?.data?.error?.message || error.message}`,
+          error
+        );
       }
     );
   }
@@ -158,7 +171,12 @@ export class GmailConnector extends BaseConnector {
   // ---------------------------------------------------------------------------
   // Profile
   // ---------------------------------------------------------------------------
-  async getProfile(): Promise<{ emailAddress: string; messagesTotal: number; threadsTotal: number; historyId: string }> {
+  async getProfile(): Promise<{
+    emailAddress: string;
+    messagesTotal: number;
+    threadsTotal: number;
+    historyId: string;
+  }> {
     try {
       const response = await this.client.get("/profile");
       return response.data;
@@ -170,7 +188,11 @@ export class GmailConnector extends BaseConnector {
   // ---------------------------------------------------------------------------
   // Messages — List / Get / Search
   // ---------------------------------------------------------------------------
-  async listMessages(params?: GmailSearchParams): Promise<{ messages: Array<{ id: string; threadId: string }>; nextPageToken?: string; resultSizeEstimate: number }> {
+  async listMessages(params?: GmailSearchParams): Promise<{
+    messages: Array<{ id: string; threadId: string }>;
+    nextPageToken?: string;
+    resultSizeEstimate: number;
+  }> {
     try {
       const response = await this.client.get("/messages", {
         params: {
@@ -187,7 +209,10 @@ export class GmailConnector extends BaseConnector {
     }
   }
 
-  async getMessage(messageId: string, format: "full" | "metadata" | "minimal" | "raw" = "full"): Promise<GmailMessage> {
+  async getMessage(
+    messageId: string,
+    format: "full" | "metadata" | "minimal" | "raw" = "full"
+  ): Promise<GmailMessage> {
     try {
       const response = await this.client.get(`/messages/${messageId}`, { params: { format } });
       return response.data;
@@ -196,10 +221,11 @@ export class GmailConnector extends BaseConnector {
     }
   }
 
-  async getMessagesBatch(messageIds: string[], format: "full" | "metadata" | "minimal" = "metadata"): Promise<GmailMessage[]> {
-    const results = await Promise.allSettled(
-      messageIds.map((id) => this.getMessage(id, format))
-    );
+  async getMessagesBatch(
+    messageIds: string[],
+    format: "full" | "metadata" | "minimal" = "metadata"
+  ): Promise<GmailMessage[]> {
+    const results = await Promise.allSettled(messageIds.map((id) => this.getMessage(id, format)));
     return results
       .filter((r): r is PromiseFulfilledResult<GmailMessage> => r.status === "fulfilled")
       .map((r) => r.value);
@@ -231,7 +257,10 @@ export class GmailConnector extends BaseConnector {
     }
   }
 
-  async replyToMessage(messageId: string, options: Omit<GmailSendOptions, "threadId">): Promise<GmailMessage> {
+  async replyToMessage(
+    messageId: string,
+    options: Omit<GmailSendOptions, "threadId">
+  ): Promise<GmailMessage> {
     const original = await this.getMessage(messageId, "metadata");
     const messageIdHeader = original.payload.headers.find((h) => h.name === "Message-ID")?.value;
     const references = original.payload.headers.find((h) => h.name === "References")?.value || "";
@@ -246,7 +275,11 @@ export class GmailConnector extends BaseConnector {
   // ---------------------------------------------------------------------------
   // Messages — Modify / Trash / Delete
   // ---------------------------------------------------------------------------
-  async modifyMessage(messageId: string, addLabelIds?: string[], removeLabelIds?: string[]): Promise<GmailMessage> {
+  async modifyMessage(
+    messageId: string,
+    addLabelIds?: string[],
+    removeLabelIds?: string[]
+  ): Promise<GmailMessage> {
     try {
       const response = await this.client.post(`/messages/${messageId}/modify`, {
         addLabelIds: addLabelIds || [],
@@ -293,7 +326,10 @@ export class GmailConnector extends BaseConnector {
   // ---------------------------------------------------------------------------
   // Threads
   // ---------------------------------------------------------------------------
-  async listThreads(params?: GmailSearchParams): Promise<{ threads: Array<{ id: string; snippet: string; historyId: string }>; nextPageToken?: string }> {
+  async listThreads(params?: GmailSearchParams): Promise<{
+    threads: Array<{ id: string; snippet: string; historyId: string }>;
+    nextPageToken?: string;
+  }> {
     try {
       const response = await this.client.get("/threads", {
         params: {
@@ -309,7 +345,10 @@ export class GmailConnector extends BaseConnector {
     }
   }
 
-  async getThread(threadId: string, format: "full" | "metadata" | "minimal" = "full"): Promise<GmailThread> {
+  async getThread(
+    threadId: string,
+    format: "full" | "metadata" | "minimal" = "full"
+  ): Promise<GmailThread> {
     try {
       const response = await this.client.get(`/threads/${threadId}`, { params: { format } });
       return response.data;
@@ -338,7 +377,13 @@ export class GmailConnector extends BaseConnector {
     }
   }
 
-  async createLabel(name: string, options?: { messageListVisibility?: "show" | "hide"; labelListVisibility?: "labelShow" | "labelShowIfUnread" | "labelHide" }): Promise<GmailLabel> {
+  async createLabel(
+    name: string,
+    options?: {
+      messageListVisibility?: "show" | "hide";
+      labelListVisibility?: "labelShow" | "labelShowIfUnread" | "labelHide";
+    }
+  ): Promise<GmailLabel> {
     try {
       const response = await this.client.post("/labels", { name, ...options });
       return response.data;
@@ -358,7 +403,10 @@ export class GmailConnector extends BaseConnector {
   // ---------------------------------------------------------------------------
   // Drafts
   // ---------------------------------------------------------------------------
-  async listDrafts(maxResults = 50, pageToken?: string): Promise<{ drafts: GmailDraft[]; nextPageToken?: string }> {
+  async listDrafts(
+    maxResults = 50,
+    pageToken?: string
+  ): Promise<{ drafts: GmailDraft[]; nextPageToken?: string }> {
     try {
       const response = await this.client.get("/drafts", { params: { maxResults, pageToken } });
       return response.data;
@@ -391,7 +439,10 @@ export class GmailConnector extends BaseConnector {
   // ---------------------------------------------------------------------------
   // Watch (Push Notifications via Pub/Sub)
   // ---------------------------------------------------------------------------
-  async watchInbox(topicName: string, labelIds?: string[]): Promise<{ historyId: string; expiration: string }> {
+  async watchInbox(
+    topicName: string,
+    labelIds?: string[]
+  ): Promise<{ historyId: string; expiration: string }> {
     try {
       const response = await this.client.post("/watch", {
         topicName,
@@ -415,7 +466,10 @@ export class GmailConnector extends BaseConnector {
   // ---------------------------------------------------------------------------
   // History (Incremental Sync)
   // ---------------------------------------------------------------------------
-  async getHistory(startHistoryId: string, historyTypes?: Array<"messageAdded" | "messageDeleted" | "labelAdded" | "labelRemoved">): Promise<{
+  async getHistory(
+    startHistoryId: string,
+    historyTypes?: Array<"messageAdded" | "messageDeleted" | "labelAdded" | "labelRemoved">
+  ): Promise<{
     history: Array<{
       id: string;
       messages?: Array<{ id: string; threadId: string }>;
@@ -460,19 +514,29 @@ export class GmailConnector extends BaseConnector {
         options.htmlBody || options.body,
       ];
       for (const att of options.attachments) {
-        parts.push(`--${boundary}`, `Content-Type: ${att.mimeType}; name="${att.filename}"`, `Content-Disposition: attachment; filename="${att.filename}"`, `Content-Transfer-Encoding: base64`, "", att.data);
+        parts.push(
+          `--${boundary}`,
+          `Content-Type: ${att.mimeType}; name="${att.filename}"`,
+          `Content-Disposition: attachment; filename="${att.filename}"`,
+          `Content-Transfer-Encoding: base64`,
+          "",
+          att.data
+        );
       }
       parts.push(`--${boundary}--`);
       message = `${headers.join("\r\n")}\r\n\r\n${parts.join("\r\n")}`;
     } else {
-      headers.push(`Content-Type: ${options.htmlBody ? "text/html" : "text/plain"}; charset="UTF-8"`);
+      headers.push(
+        `Content-Type: ${options.htmlBody ? "text/html" : "text/plain"}; charset="UTF-8"`
+      );
       message = `${headers.join("\r\n")}\r\n\r\n${options.htmlBody || options.body}`;
     }
     return Buffer.from(message).toString("base64url");
   }
 
   extractHeader(message: GmailMessage, headerName: string): string | undefined {
-    return message.payload.headers.find((h) => h.name.toLowerCase() === headerName.toLowerCase())?.value;
+    return message.payload.headers.find((h) => h.name.toLowerCase() === headerName.toLowerCase())
+      ?.value;
   }
 
   extractBody(message: GmailMessage): string {

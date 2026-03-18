@@ -39,7 +39,7 @@ export function ModuleCatalog({
   // Collect all unique domain tags
   const allTags = useMemo(() => {
     const tags = new Set<string>();
-    availableModules.forEach(m => m.domainTags?.forEach(t => tags.add(t)));
+    availableModules.forEach((m) => m.domainTags?.forEach((t) => tags.add(t)));
     return Array.from(tags).sort();
   }, [availableModules]);
 
@@ -55,31 +55,31 @@ export function ModuleCatalog({
 
     // Tab filter
     if (filterTab === "pack") {
-      modules = modules.filter(m => packModuleIds.has(m.id));
+      modules = modules.filter((m) => packModuleIds.has(m.id));
     } else if (filterTab === "available") {
-      modules = modules.filter(m => !activeModules.includes(m.id));
+      modules = modules.filter((m) => !activeModules.includes(m.id));
     }
 
     // Tag filter
     if (tagFilter) {
-      modules = modules.filter(m => m.domainTags?.includes(tagFilter));
+      modules = modules.filter((m) => m.domainTags?.includes(tagFilter));
     }
 
     // Search filter
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase();
       modules = modules.filter(
-        m =>
+        (m) =>
           m.label.toLowerCase().includes(q) ||
           m.description?.toLowerCase().includes(q) ||
           m.dataKey.toLowerCase().includes(q) ||
-          m.domainTags?.some(t => t.toLowerCase().includes(q))
+          m.domainTags?.some((t) => t.toLowerCase().includes(q))
       );
     }
 
     // Role constraint filter
     if (userRole) {
-      modules = modules.filter(m => !m.roleConstraints || m.roleConstraints.includes(userRole));
+      modules = modules.filter((m) => !m.roleConstraints || m.roleConstraints.includes(userRole));
     }
 
     return modules;
@@ -112,7 +112,7 @@ export function ModuleCatalog({
               type="text"
               placeholder="Search modules..."
               value={searchQuery}
-              onChange={e => setSearchQuery(e.target.value)}
+              onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full pl-8 pr-3 py-1.5 bg-background border border-border rounded-md text-xs focus:outline-none focus:ring-1 focus:ring-[#3F5185]/50"
             />
           </div>
@@ -120,7 +120,7 @@ export function ModuleCatalog({
           <div className="flex items-center gap-2 flex-wrap">
             {/* Tabs */}
             <div className="flex bg-secondary rounded-md p-0.5 text-[10px]">
-              {(["all", "pack", "available"] as FilterTab[]).map(tab => (
+              {(["all", "pack", "available"] as FilterTab[]).map((tab) => (
                 <button
                   key={tab}
                   onClick={() => setFilterTab(tab)}
@@ -138,7 +138,7 @@ export function ModuleCatalog({
             {/* Domain tag chips */}
             <div className="flex items-center gap-1 ml-2">
               <Filter className="w-3 h-3 text-muted-foreground" />
-              {allTags.map(tag => (
+              {allTags.map((tag) => (
                 <button
                   key={tag}
                   onClick={() => setTagFilter(tagFilter === tag ? null : tag)}
@@ -164,7 +164,7 @@ export function ModuleCatalog({
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {filteredModules.map(mod => {
+              {filteredModules.map((mod) => {
                 const isActive = activeModules.includes(mod.id);
                 const isInPack = packModuleIds.has(mod.id);
 
@@ -215,11 +215,13 @@ export function ModuleCatalog({
                       )}
                     </div>
                     {mod.description && (
-                      <p className="text-[10px] text-muted-foreground leading-relaxed">{mod.description}</p>
+                      <p className="text-[10px] text-muted-foreground leading-relaxed">
+                        {mod.description}
+                      </p>
                     )}
                     {/* Tags */}
                     <div className="flex gap-1 flex-wrap">
-                      {mod.domainTags?.map(tag => (
+                      {mod.domainTags?.map((tag) => (
                         <span
                           key={tag}
                           className="text-[8px] px-1.5 py-px rounded bg-secondary text-muted-foreground uppercase tracking-wider"

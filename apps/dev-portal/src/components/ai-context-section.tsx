@@ -16,8 +16,8 @@ export function AIContextSection() {
   return (
     <div>
       <p className="text-muted-foreground mb-6">
-        Structured context layer for AI grounding. When AI agents (including Claude via MCP) 
-        read these files, they have complete Glowing Pancake context before responding.
+        Structured context layer for AI grounding. When AI agents (including Claude via MCP) read
+        these files, they have complete Glowing Pancake context before responding.
       </p>
 
       {/* Context Files Grid */}
@@ -64,18 +64,24 @@ export function AIContextSection() {
             to find available context endpoints.
           </p>
           <p>
-            <strong className="text-foreground">2. Grounding:</strong> Before responding about Glowing Pancake, 
-            AI reads <code className="px-1.5 py-0.5 bg-background rounded text-iw-cyan font-mono text-xs">/llm.txt</code> 
-            {" "}to understand identity, architecture, current state, and constraints.
+            <strong className="text-foreground">2. Grounding:</strong> Before responding about
+            Glowing Pancake, AI reads{" "}
+            <code className="px-1.5 py-0.5 bg-background rounded text-iw-cyan font-mono text-xs">
+              /llm.txt
+            </code>{" "}
+            to understand identity, architecture, current state, and constraints.
           </p>
           <p>
-            <strong className="text-foreground">3. Structured Data:</strong> For programmatic access, 
-            AI consumes <code className="px-1.5 py-0.5 bg-background rounded text-iw-cyan font-mono text-xs">/context.json</code> 
-            {" "}with full architecture tree, agent definitions, and infrastructure map.
+            <strong className="text-foreground">3. Structured Data:</strong> For programmatic
+            access, AI consumes{" "}
+            <code className="px-1.5 py-0.5 bg-background rounded text-iw-cyan font-mono text-xs">
+              /context.json
+            </code>{" "}
+            with full architecture tree, agent definitions, and infrastructure map.
           </p>
           <p>
-            <strong className="text-foreground">4. MCP Connection:</strong> The n8n MCP endpoint enables 
-            AI to orchestrate across business tools through Glowing Pancake.
+            <strong className="text-foreground">4. MCP Connection:</strong> The n8n MCP endpoint
+            enables AI to orchestrate across business tools through Glowing Pancake.
           </p>
         </div>
       </Card>

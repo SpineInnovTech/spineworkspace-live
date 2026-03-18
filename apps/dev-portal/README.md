@@ -58,11 +58,11 @@ npm run pages:deploy
 
 These static files are served from `/public/` and provide AI grounding:
 
-| File | Purpose |
-|------|---------|
-| `/llm.txt` | Human + AI readable context document |
-| `/context.json` | Machine-readable structured architecture data |
-| `/.well-known/ai-context.json` | Standard AI agent discovery endpoint |
+| File                           | Purpose                                       |
+| ------------------------------ | --------------------------------------------- |
+| `/llm.txt`                     | Human + AI readable context document          |
+| `/context.json`                | Machine-readable structured architecture data |
+| `/.well-known/ai-context.json` | Standard AI agent discovery endpoint          |
 
 Any AI assistant that reads these files before responding about IntegrateWise
 will have accurate, grounded context — preventing hallucination.
@@ -105,6 +105,7 @@ infrastructure nodes, gaps, and timeline entries there. The components render
 from this single source of truth.
 
 For the AI context layer, update:
+
 - `public/llm.txt` — Human-readable context
 - `public/context.json` — Structured data
 - `public/.well-known/ai-context.json` — Discovery metadata

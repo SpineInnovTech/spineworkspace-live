@@ -1,6 +1,6 @@
 /**
  * Tenant Resolution Logic
- * 
+ *
  * Resolves tenant ID from:
  * 1. Header (x-tenant-id) - highest priority
  * 2. Subdomain (e.g., acme.example.com -> acme)
@@ -28,20 +28,26 @@ import {
 /**
  * Common subdomain prefixes that should be skipped
  */
-const SKIP_SUBDOMAIN_PREFIXES = ["www", "app", "api", "admin", "admin-api", "cdn", "static", "assets"];
+const SKIP_SUBDOMAIN_PREFIXES = [
+  "www",
+  "app",
+  "api",
+  "admin",
+  "admin-api",
+  "cdn",
+  "static",
+  "assets",
+];
 
 /**
  * Extract tenant ID from subdomain
- * 
+ *
  * Examples:
  * - acme.example.com -> acme
  * - acme.app.example.com -> acme (if baseDomain is 'app.example.com')
  * - example.com -> null
  */
-export function extractTenantFromSubdomain(
-  hostname: string,
-  baseDomain?: string
-): string | null {
+export function extractTenantFromSubdomain(hostname: string, baseDomain?: string): string | null {
   if (!hostname) return null;
 
   // Remove port if present
@@ -142,7 +148,7 @@ export function extractTenantFromJWT(
 
 /**
  * Resolve tenant from request
- * 
+ *
  * Priority order:
  * 1. Header (x-tenant-id) - highest priority
  * 2. Subdomain
@@ -172,7 +178,7 @@ export async function resolveTenant(
     if (tenantHeader) {
       const normalized = normalizeTenantId(tenantHeader);
       const tenantId = TenantIdUtils.tryTo(normalized);
-      
+
       if (tenantId) {
         log(`Tenant resolved from header: ${tenantId}`);
         return {
@@ -207,7 +213,7 @@ export async function resolveTenant(
           const isAllowed = allowedSubdomains.some((pattern) =>
             matchesSubdomainPattern(subdomain, pattern)
           );
-          
+
           if (!isAllowed) {
             log(`Subdomain not allowed: ${subdomain}`);
             return {
@@ -263,7 +269,7 @@ export async function resolveTenant(
     if (authHeader && authHeader.startsWith("Bearer ")) {
       const token = authHeader.slice(7);
       const tenantIdStr = extractTenantFromJWT(token);
-      
+
       if (tenantIdStr) {
         const tenantId = TenantIdUtils.tryTo(tenantIdStr);
         if (tenantId) {
@@ -321,7 +327,7 @@ export async function resolveTenant(
   } catch (error) {
     const errorMessage = sanitizeError(error, debug);
     log(`Tenant resolution error: ${errorMessage}`, error);
-    
+
     return {
       success: false,
       context: null,
@@ -333,7 +339,7 @@ export async function resolveTenant(
 
 /**
  * Get tenant context from request (convenience wrapper)
- * 
+ *
  * Note: This is async now due to potential subdomain lookup.
  * Use await when calling this function.
  */

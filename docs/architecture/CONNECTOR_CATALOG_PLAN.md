@@ -24,18 +24,18 @@ The connector catalog serves:
 
 ### Canonical 50 (by domain)
 
-| Domain        | Count | Connector ids |
-|---------------|-------|----------------|
-| **CRM**       | 6     | salesforce, hubspot, pipedrive, zoho-crm, freshsales, close |
-| **Support**   | 6     | zendesk, intercom, helpscout, front, freshdesk, kustomer |
-| **Communication** | 6 | slack, microsoft-teams, zoom, twilio, discord, whatsapp-business |
-| **Marketing** | 6     | hubspot-marketing, braze, sendgrid, mailchimp, marketo, customer-io |
-| **Finance**   | 6     | quickbooks, xero, freshbooks, chargebee, stripe, paddle |
-| **Analytics** | 5     | google-analytics, amplitude, heap, mixpanel, metabase |
-| **Engineering** | 5   | github, gitlab, bitbucket, jira, linear |
-| **Productivity** | 5   | notion, google-drive, dropbox, onedrive, airtable |
-| **Commerce**  | 3     | shopify, woocommerce, bigcommerce |
-| **AI**        | 2     | openai, cohere |
+| Domain            | Count | Connector ids                                                       |
+| ----------------- | ----- | ------------------------------------------------------------------- |
+| **CRM**           | 6     | salesforce, hubspot, pipedrive, zoho-crm, freshsales, close         |
+| **Support**       | 6     | zendesk, intercom, helpscout, front, freshdesk, kustomer            |
+| **Communication** | 6     | slack, microsoft-teams, zoom, twilio, discord, whatsapp-business    |
+| **Marketing**     | 6     | hubspot-marketing, braze, sendgrid, mailchimp, marketo, customer-io |
+| **Finance**       | 6     | quickbooks, xero, freshbooks, chargebee, stripe, paddle             |
+| **Analytics**     | 5     | google-analytics, amplitude, heap, mixpanel, metabase               |
+| **Engineering**   | 5     | github, gitlab, bitbucket, jira, linear                             |
+| **Productivity**  | 5     | notion, google-drive, dropbox, onedrive, airtable                   |
+| **Commerce**      | 3     | shopify, woocommerce, bigcommerce                                   |
+| **AI**            | 2     | openai, cohere                                                      |
 
 **Auth:** Each entry has `authType`: `"oauth"` or `"api_key"` — see `catalog.ts` for per-connector value. OAuth-ready in tenants (authorize/callback wired) is a subset; catalog API returns `authReady` per id.
 
@@ -43,19 +43,19 @@ The connector catalog serves:
 
 ## 3. Implementation status (from code)
 
-| Component | Status | Location |
-|-----------|--------|----------|
-| **Catalog** | 50 entries, departments/industries | `packages/connectors/src/catalog.ts` |
-| **Catalog types** | `ConnectorCatalogEntry`, `DEPARTMENTS`, `INDUSTRIES` | `packages/connectors/src/catalog-types.ts` |
-| **Registry** | `getConnectorById`, `DOMAIN_CONNECTOR_MAP`, `validateRegistry()` | `packages/connectors/src/registry.ts` |
-| **Accelerators** | 5 accelerators; `required_connector_ids` validated against catalog | `registry.ts` → `ACCELERATOR_CATALOG` |
-| **MCP tools** | 6 tools with `required_connector_ids`; validated | `registry.ts` → `MCP_TOOLS` |
-| **Domain masters** | Catalog-driven via `getProvidersForDomain(domain)` | `packages/connectors/src/domain-master/catalog-bridge.ts`, `domains/*.ts` |
-| **Catalog API** | `GET /api/v1/connectors/catalog` → tenants → `getSerializableCatalog()` + `authReady` | `services/tenants`, Gateway |
-| **Frontend** | Integrations Hub: catalog + department/industry filters; onboarding step 4: catalog-driven tools (Structured / Unstructured / AI) | `apps/web` |
-| **Loader sync** | Resolves adapter by `getConnectorById(provider)`; accepts `status === 'active' \|\| 'connected'` | `services/loader` |
-| **OAuth** | Tenants: AUTH_URLS per provider; catalog-only ids get `authReady: false` | `services/tenants` |
-| **Adapter contract** | Every catalog entry has a class with `testConnection()`, `getMetadata()`, `sync()`; capabilities.sync true where sync implemented | `placeholders.ts` (adapters), real connectors in respective folders |
+| Component            | Status                                                                                                                            | Location                                                                  |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| **Catalog**          | 50 entries, departments/industries                                                                                                | `packages/connectors/src/catalog.ts`                                      |
+| **Catalog types**    | `ConnectorCatalogEntry`, `DEPARTMENTS`, `INDUSTRIES`                                                                              | `packages/connectors/src/catalog-types.ts`                                |
+| **Registry**         | `getConnectorById`, `DOMAIN_CONNECTOR_MAP`, `validateRegistry()`                                                                  | `packages/connectors/src/registry.ts`                                     |
+| **Accelerators**     | 5 accelerators; `required_connector_ids` validated against catalog                                                                | `registry.ts` → `ACCELERATOR_CATALOG`                                     |
+| **MCP tools**        | 6 tools with `required_connector_ids`; validated                                                                                  | `registry.ts` → `MCP_TOOLS`                                               |
+| **Domain masters**   | Catalog-driven via `getProvidersForDomain(domain)`                                                                                | `packages/connectors/src/domain-master/catalog-bridge.ts`, `domains/*.ts` |
+| **Catalog API**      | `GET /api/v1/connectors/catalog` → tenants → `getSerializableCatalog()` + `authReady`                                             | `services/tenants`, Gateway                                               |
+| **Frontend**         | Integrations Hub: catalog + department/industry filters; onboarding step 4: catalog-driven tools (Structured / Unstructured / AI) | `apps/web`                                                                |
+| **Loader sync**      | Resolves adapter by `getConnectorById(provider)`; accepts `status === 'active' \|\| 'connected'`                                  | `services/loader`                                                         |
+| **OAuth**            | Tenants: AUTH_URLS per provider; catalog-only ids get `authReady: false`                                                          | `services/tenants`                                                        |
+| **Adapter contract** | Every catalog entry has a class with `testConnection()`, `getMetadata()`, `sync()`; capabilities.sync true where sync implemented | `placeholders.ts` (adapters), real connectors in respective folders       |
 
 ---
 
@@ -79,10 +79,10 @@ Catalog entries include optional `departments` and `industries` arrays for filte
 
 The **schema selector** is the onboarding **Industry** (step 1) and **Department** (step 2) selection. It drives the tenant’s Spine schema and connector list:
 
-| Step | UI | Role | Backend |
-|------|----|------|--------|
-| **Step 1 — Industry** | “What industry are you in?” (11 options) | **Resource Type** — vertical schema extension (entities + compliance) | `tenant_spine_config.industry`; `getSpineConfig(industry, domain)` for allowed entity types |
-| **Step 2 — Departments** | “What departments do you work in?” (12 options, multi-select by group) | **Traits** — functional layer; shapes workspace modules and metrics | `tenant_spine_config.domains`; step 4 connector list filtered by selected departments |
+| Step                     | UI                                                                     | Role                                                                  | Backend                                                                                     |
+| ------------------------ | ---------------------------------------------------------------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| **Step 1 — Industry**    | “What industry are you in?” (11 options)                               | **Resource Type** — vertical schema extension (entities + compliance) | `tenant_spine_config.industry`; `getSpineConfig(industry, domain)` for allowed entity types |
+| **Step 2 — Departments** | “What departments do you work in?” (12 options, multi-select by group) | **Traits** — functional layer; shapes workspace modules and metrics   | `tenant_spine_config.domains`; step 4 connector list filtered by selected departments       |
 
 **Location:** `apps/web/src/components/onboarding/onboarding-flow.tsx`.
 
@@ -100,10 +100,10 @@ So the schema selector is **fully aligned** with the 12×11 model and the 50-con
 
 The **Schema Router** resolves “which spine applies for this tenant” by merging **baseline** (industry × department) with **tenant-grown** state. It is the runtime that makes the adaptive schema work without a code deploy when the schema grows.
 
-| Input | Source | Role |
-|-------|--------|------|
-| **Baseline** | **Schema selector** (onboarding step 1 + 2) → `tenant_spine_config.industry`, `tenant_spine_config.domains` | `getSpineConfig(industry, domain)` → `entity_types`, `priority_fields` per department; 12×11 aligned. |
-| **Tenant-grown** | Connector sync / pipeline | `spine_schema_registry` (tenant_id, entity_type, field_path); new entity types and fields from any of the **50 catalog connectors** (and future connectors) are picked up by the router. |
+| Input            | Source                                                                                                      | Role                                                                                                                                                                                     |
+| ---------------- | ----------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Baseline**     | **Schema selector** (onboarding step 1 + 2) → `tenant_spine_config.industry`, `tenant_spine_config.domains` | `getSpineConfig(industry, domain)` → `entity_types`, `priority_fields` per department; 12×11 aligned.                                                                                    |
+| **Tenant-grown** | Connector sync / pipeline                                                                                   | `spine_schema_registry` (tenant_id, entity_type, field_path); new entity types and fields from any of the **50 catalog connectors** (and future connectors) are picked up by the router. |
 
 **Rule:** Resolved spine = baseline ∪ tenant-grown. Allowed entity types = `getAllowedEntityTypesForTenant(domains, industry)` ∪ entity types in `spine_schema_registry` for that tenant.
 

@@ -11,7 +11,15 @@ import type { TriageResult } from "../../lib/api-client";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
 import { Button } from "../ui/button";
 import { Badge } from "../ui/badge";
-import { Loader2, RefreshCw, ListFilter, AlertCircle, CheckCircle2, XCircle, Clock } from "lucide-react";
+import {
+  Loader2,
+  RefreshCw,
+  ListFilter,
+  AlertCircle,
+  CheckCircle2,
+  XCircle,
+  Clock,
+} from "lucide-react";
 
 export function TriageView() {
   const [status, setStatus] = useState<{
@@ -93,12 +101,16 @@ export function TriageView() {
           Triage
         </h1>
         <p className="text-muted-foreground text-sm">
-          AI-powered triage (Cloudflare Workers AI). Session and message classification for consolidation and HITL.
+          AI-powered triage (Cloudflare Workers AI). Session and message classification for
+          consolidation and HITL.
         </p>
       </div>
 
       {error && (
-        <div className="flex items-center gap-2 rounded-lg border border-destructive/50 bg-destructive/10 px-4 py-3 text-sm text-destructive" role="alert">
+        <div
+          className="flex items-center gap-2 rounded-lg border border-destructive/50 bg-destructive/10 px-4 py-3 text-sm text-destructive"
+          role="alert"
+        >
           <AlertCircle className="w-4 h-4 shrink-0" aria-hidden />
           {error}
         </div>
@@ -107,7 +119,9 @@ export function TriageView() {
       <Card>
         <CardHeader className="pb-2">
           <CardTitle className="text-base">Pipeline status</CardTitle>
-          <CardDescription>Session and memory counts; triage runs classify and feed consolidation.</CardDescription>
+          <CardDescription>
+            Session and memory counts; triage runs classify and feed consolidation.
+          </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           {status && (
@@ -140,7 +154,11 @@ export function TriageView() {
               disabled={runLoading}
               aria-label="Run hourly consolidation"
             >
-              {runLoading ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden /> : <RefreshCw className="w-4 h-4" aria-hidden />}
+              {runLoading ? (
+                <Loader2 className="w-4 h-4 animate-spin" aria-hidden />
+              ) : (
+                <RefreshCw className="w-4 h-4" aria-hidden />
+              )}
               Run hourly
             </Button>
             <Button
@@ -161,7 +179,13 @@ export function TriageView() {
             >
               Run weekly
             </Button>
-            <Button size="sm" variant="ghost" onClick={load} disabled={loading} aria-label="Refresh triage data">
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={load}
+              disabled={loading}
+              aria-label="Refresh triage data"
+            >
               Refresh
             </Button>
           </div>
@@ -171,7 +195,9 @@ export function TriageView() {
       <Card>
         <CardHeader className="pb-2">
           <CardTitle className="text-base">Inbox (pending / deferred)</CardTitle>
-          <CardDescription>Approve to promote to compounding; discard or defer. Flow C user-approval gate.</CardDescription>
+          <CardDescription>
+            Approve to promote to compounding; discard or defer. Flow C user-approval gate.
+          </CardDescription>
         </CardHeader>
         <CardContent>
           {inboxItems.length === 0 ? (
@@ -193,14 +219,22 @@ export function TriageView() {
                     <tr key={r.id} className="border-b last:border-0">
                       <td className="py-2">{r.platform}</td>
                       <td className="py-2">
-                        <Badge variant={r.priority === "urgent" || r.priority === "high" ? "destructive" : "secondary"}>
+                        <Badge
+                          variant={
+                            r.priority === "urgent" || r.priority === "high"
+                              ? "destructive"
+                              : "secondary"
+                          }
+                        >
                           {r.priority}
                         </Badge>
                       </td>
                       <td className="py-2 max-w-[180px] truncate" title={r.content}>
                         {r.content || "—"}
                       </td>
-                      <td className="py-2 text-muted-foreground">{r.created_at ? new Date(r.created_at).toLocaleDateString() : "—"}</td>
+                      <td className="py-2 text-muted-foreground">
+                        {r.created_at ? new Date(r.created_at).toLocaleDateString() : "—"}
+                      </td>
                       <td className="py-2 text-right">
                         <div className="flex justify-end gap-1 flex-wrap">
                           <Button
@@ -211,7 +245,11 @@ export function TriageView() {
                             disabled={actingId === r.id}
                             aria-label={`Approve item ${r.id}`}
                           >
-                            {actingId === r.id ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden /> : <CheckCircle2 className="w-4 h-4" aria-hidden />}
+                            {actingId === r.id ? (
+                              <Loader2 className="w-4 h-4 animate-spin" aria-hidden />
+                            ) : (
+                              <CheckCircle2 className="w-4 h-4" aria-hidden />
+                            )}
                           </Button>
                           <Button
                             size="sm"
@@ -247,7 +285,9 @@ export function TriageView() {
       <Card>
         <CardHeader className="pb-2">
           <CardTitle className="text-base">Recent triage results</CardTitle>
-          <CardDescription>Classified by Cloudflare AI (session and message triage).</CardDescription>
+          <CardDescription>
+            Classified by Cloudflare AI (session and message triage).
+          </CardDescription>
         </CardHeader>
         <CardContent>
           {results.length === 0 ? (
@@ -270,7 +310,13 @@ export function TriageView() {
                     <tr key={r.id} className="border-b last:border-0">
                       <td className="py-2">{r.platform}</td>
                       <td className="py-2">
-                        <Badge variant={r.priority === "urgent" || r.priority === "high" ? "destructive" : "secondary"}>
+                        <Badge
+                          variant={
+                            r.priority === "urgent" || r.priority === "high"
+                              ? "destructive"
+                              : "secondary"
+                          }
+                        >
                           {r.priority}
                         </Badge>
                       </td>
@@ -279,7 +325,9 @@ export function TriageView() {
                       <td className="py-2 max-w-[200px] truncate" title={r.content}>
                         {r.content || "—"}
                       </td>
-                      <td className="py-2 text-muted-foreground">{r.created_at ? new Date(r.created_at).toLocaleDateString() : "—"}</td>
+                      <td className="py-2 text-muted-foreground">
+                        {r.created_at ? new Date(r.created_at).toLocaleDateString() : "—"}
+                      </td>
                     </tr>
                   ))}
                 </tbody>

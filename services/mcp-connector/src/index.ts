@@ -1,15 +1,15 @@
 /**
  * IntegrateWise MCP Tool Server
- * 
+ *
  * Standalone Cloudflare Worker for MCP-style tool discovery and invocation.
  * Provides Knowledge Bank operations via 7 tools.
  */
 
-import { Hono } from 'hono';
-import { cors } from 'hono/cors';
-import { getTenantAllowedEntityTypes } from '@integratewise/connector-utils';
-import { structuredLog, getRequestId } from './lib/logging';
-import { toolsHandler, invokeHandler } from './handlers/tools';
+import { Hono } from "hono";
+import { cors } from "hono/cors";
+import { getTenantAllowedEntityTypes } from "@integratewise/connector-utils";
+import { structuredLog, getRequestId } from "./lib/logging";
+import { toolsHandler, invokeHandler } from "./handlers/tools";
 
 type Bindings = {
   KB_BUCKET?: string;
@@ -18,7 +18,7 @@ type Bindings = {
   VERTEX_AI_SEARCH_ENGINE_ID?: string;
   VERTEX_AI_LOCATION?: string;
   DATABASE_URL?: string; // Legacy
-  DB: D1Database; // Day 2: D1 Database
+  DB?: D1Database; // Day 2: D1 Database (required when run in connector; optional for standalone)
   KNOWLEDGE_SERVICE_URL?: string; // Day 2: Knowledge service for embedding
   KNOWLEDGE: Fetcher; // Service binding to integratewise-knowledge
   ENVIRONMENT: string;
@@ -28,6 +28,8 @@ type Bindings = {
   // Optional: tenant Spine config for context ingestion scoping (HARDENING_AND_WIRING.md §7)
   SUPABASE_URL?: string;
   SUPABASE_SERVICE_ROLE_KEY?: string;
+  // Optional: Figma Personal Access Token for figma.* tools (set via wrangler secret put FIGMA_ACCESS_TOKEN)
+  FIGMA_ACCESS_TOKEN?: string;
 };
 
 type Variables = {
@@ -38,32 +40,32 @@ type Variables = {
 const app = new Hono<{ Bindings: Bindings; Variables: Variables }>();
 
 // CORS for preflight
-app.use('*', cors());
+app.use("*", cors());
 
 // Request ID and logging middleware
-app.use('*', async (c, next) => {
-  const requestId = getRequestId(c.req.header('x-request-id'));
-  c.set('requestId', requestId);
-  c.set('log', structuredLog(requestId, c.env.ENVIRONMENT));
+app.use("*", async (c, next) => {
+  const requestId = getRequestId(c.req.header("x-request-id"));
+  c.set("requestId", requestId);
+  c.set("log", structuredLog(requestId, c.env.ENVIRONMENT));
 
-  const log = c.get('log');
+  const log = c.get("log");
   const start = Date.now();
 
-  log.info('Request started', {
+  log.info("Request started", {
     method: c.req.method,
     path: c.req.path,
   });
 
   await next();
 
-  log.info('Request completed', {
+  log.info("Request completed", {
     method: c.req.method,
     path: c.req.path,
     status: c.res.status,
     durationMs: Date.now() - start,
   });
 
-  c.res.headers.set('x-request-id', requestId);
+  c.res.headers.set("x-request-id", requestId);
 });
 
 // ============================================================================
@@ -71,65 +73,65 @@ app.use('*', async (c, next) => {
 // ============================================================================
 
 // Root endpoint
-app.get('/', (c) => {
+app.get("/", (c) => {
   return c.json({
-    name: 'IntegrateWise MCP Tool Server',
-    version: '1.0.0',
-    status: 'ok',
-    protocol: 'mcp-like',
+    name: "IntegrateWise MCP Tool Server",
+    version: "1.0.0",
+    status: "ok",
+    protocol: "mcp-like",
     endpoints: {
-      tools: '/tools',
-      invoke: '/invoke',
-      health: '/health',
-      mcpConfig: '/config/mcp-server',
+      tools: "/tools",
+      invoke: "/invoke",
+      health: "/health",
+      mcpConfig: "/config/mcp-server",
     },
-    mcp_server: c.env.MCP_SERVER_URL || 'https://n8n.integratewise.online/mcp',
+    mcp_server: c.env.MCP_SERVER_URL || "https://n8n.integratewise.online/mcp",
     timestamp: new Date().toISOString(),
   });
 });
 
 // Health check
-app.get('/health', (c) => {
+app.get("/health", (c) => {
   return c.json({
-    status: 'ok',
-    worker: 'integratewise-mcp-tool-server',
-    version: '2.0.0-semantic',
+    status: "ok",
+    worker: "integratewise-mcp-tool-server",
+    version: "2.0.0-semantic",
     environment: c.env.ENVIRONMENT,
     timestamp: new Date().toISOString(),
-    features: [
-      'session-capture',
-      'auto-embedding',
-      'entity-linking',
-      'correlation-tracing'
-    ],
+    features: ["session-capture", "auto-embedding", "entity-linking", "correlation-tracing"],
     tools: {
-      count: 7,
+      count: 12,
       names: [
-        'kb.write_session_summary',
-        'kb.write_article',
-        'kb.get_artifact',
-        'kb.list_recent',
-        'kb.search',
-        'kb.topic_upsert',
-        'kb.topic_list',
+        "kb.write_session_summary",
+        "kb.write_article",
+        "kb.get_artifact",
+        "kb.list_recent",
+        "kb.search",
+        "kb.topic_upsert",
+        "kb.topic_list",
+        "figma.get_file",
+        "figma.get_components",
+        "figma.get_node",
+        "figma.export_image",
+        "figma.get_comments",
       ],
     },
   });
 });
 
 // MCP server configuration endpoint (v3.6 Section 16.1)
-app.get('/config/mcp-server', (c) => {
-  const mcpServerUrl = c.env.MCP_SERVER_URL || 'https://n8n.integratewise.online/mcp';
+app.get("/config/mcp-server", (c) => {
+  const mcpServerUrl = c.env.MCP_SERVER_URL || "https://n8n.integratewise.online/mcp";
   return c.json({
     mcp_server: {
       url: mcpServerUrl,
-      protocol: 'sse',
-      discovery: 'standard',
-      providers: ['claude', 'chatgpt', 'perplexity'],
-      description: 'IntegrateWise canonical MCP server endpoint for AI provider integration',
-      hosted: 'n8n.integratewise.online',
-      tunneled_by: 'Cloudflare',
-      purpose: 'Multi-system tool orchestration and connector discovery',
+      protocol: "sse",
+      discovery: "standard",
+      providers: ["claude", "chatgpt", "perplexity"],
+      description: "IntegrateWise canonical MCP server endpoint for AI provider integration",
+      hosted: "n8n.integratewise.online",
+      tunneled_by: "Cloudflare",
+      purpose: "Multi-system tool orchestration and connector discovery",
     },
     timestamp: new Date().toISOString(),
   });
@@ -140,17 +142,15 @@ app.get('/config/mcp-server', (c) => {
 // ============================================================================
 
 // Tool discovery
-app.get('/tools', toolsHandler);
+app.get("/tools", toolsHandler);
 
 // Tool invocation
-app.post('/invoke', invokeHandler);
+app.post("/invoke", invokeHandler);
 
 // ============================================================================
 // AI SESSION MEMORY CAPTURE (Part 1)
 // ============================================================================
-import { SaveSessionMemorySchema } from './lib/schema';
-import { updateFirestoreDocument } from './lib/firestore';
-
+import { SaveSessionMemorySchema } from "./lib/schema";
 // Day 2: Helper to trigger session embedding via Knowledge service (Fetcher binding)
 async function triggerSessionEmbedding(
   knowledge: Fetcher,
@@ -161,12 +161,12 @@ async function triggerSessionEmbedding(
   correlationId: string
 ): Promise<{ session_id: string; chunks_created: number; total_tokens: number } | null> {
   try {
-    const response = await knowledge.fetch('https://internal/knowledge/embed/session', {
-      method: 'POST',
+    const response = await knowledge.fetch("https://internal/knowledge/embed/session", {
+      method: "POST",
       headers: {
-        'Content-Type': 'application/json',
-        'x-tenant-id': tenantId,
-        'x-correlation-id': correlationId,
+        "Content-Type": "application/json",
+        "x-tenant-id": tenantId,
+        "x-correlation-id": correlationId,
       },
       body: JSON.stringify({
         session_id: sessionId,
@@ -181,41 +181,47 @@ async function triggerSessionEmbedding(
       throw new Error(`Knowledge service error: ${response.status} ${errorText}`);
     }
 
-    const result = await response.json() as { success: boolean; data: { session_id: string; chunks_created: number; total_tokens: number } };
+    const result = (await response.json()) as {
+      success: boolean;
+      data: { session_id: string; chunks_created: number; total_tokens: number };
+    };
     if (!result.success) {
-      throw new Error('Knowledge service returned unsuccessful response');
+      throw new Error("Knowledge service returned unsuccessful response");
     }
     return result.data;
   } catch (error) {
-    console.error('Session embedding failed:', error);
+    console.error("Session embedding failed:", error);
     return null;
   }
 }
 
-app.post('/v1/mcp/save_session_memory', async (c) => {
-  const log = c.get('log');
-  const apiKey = c.req.header('Authorization')?.replace('Bearer ', '') || c.req.header('X-MCP-Key');
+app.post("/v1/mcp/save_session_memory", async (c) => {
+  const log = c.get("log");
+  const apiKey = c.req.header("Authorization")?.replace("Bearer ", "") || c.req.header("X-MCP-Key");
 
   if (!apiKey || apiKey !== c.env.MCP_CONNECTOR_API_KEY) {
-    log.warn('Unauthorized session memory capture attempt');
-    return c.json({ status: 'error', error: 'unauthorized' }, 401);
+    log.warn("Unauthorized session memory capture attempt");
+    return c.json({ status: "error", error: "unauthorized" }, 401);
   }
 
   let body: any;
   try {
     body = await c.req.json();
   } catch {
-    return c.json({ status: 'error', error: 'invalid_json' }, 400);
+    return c.json({ status: "error", error: "invalid_json" }, 400);
   }
 
   const result = SaveSessionMemorySchema.safeParse(body);
   if (!result.success) {
-    log.warn('Validation failed for session memory capture', { details: result.error.flatten() });
-    return c.json({
-      status: 'error',
-      error: 'validation_failed',
-      details: result.error.flatten()
-    }, 400);
+    log.warn("Validation failed for session memory capture", { details: result.error.flatten() });
+    return c.json(
+      {
+        status: "error",
+        error: "validation_failed",
+        details: result.error.flatten(),
+      },
+      400
+    );
   }
 
   const { tenant_id, session_id, tool_source, user_label, summary, memories } = result.data;
@@ -225,52 +231,63 @@ app.post('/v1/mcp/save_session_memory', async (c) => {
     // 1. Write the main session document to D1
     if (c.env.DB) {
       try {
-        await c.env.DB.prepare(`
+        await c.env.DB.prepare(
+          `
           INSERT INTO ai_sessions (id, tenant_id, user_id, session_type, status, metadata, created_at, updated_at)
           VALUES (?, ?, ?, ?, ?, ?, ?, ?)
           ON CONFLICT (id) DO UPDATE SET updated_at = excluded.updated_at
-        `).bind(
-          session_id,
-          tenant_id,
-          null,
-          'mcp',
-          'active',
-          JSON.stringify({ tool_source, user_label, summary, version: 'v1' }),
-          now.toISOString(),
-          now.toISOString()
-        ).run();
+        `
+        )
+          .bind(
+            session_id,
+            tenant_id,
+            null,
+            "mcp",
+            "active",
+            JSON.stringify({ tool_source, user_label, summary, version: "v1" }),
+            now.toISOString(),
+            now.toISOString()
+          )
+          .run();
       } catch (dbError: any) {
-        log.warn('Failed to store session in D1 (non-blocking)', { error: dbError.message });
+        log.warn("Failed to store session in D1 (non-blocking)", { error: dbError.message });
       }
     }
 
     // 2. Write each memory to D1
     if (c.env.DB) {
       try {
-        await Promise.all(memories.map((memory: any, index: number) => {
-          return c.env.DB!.prepare(`
+        await Promise.all(
+          memories.map((memory: any, index: number) => {
+            return c.env
+              .DB!.prepare(
+                `
             INSERT INTO ai_session_memories (id, tenant_id, session_id, memory_type, content, importance, created_at)
             VALUES (?, ?, ?, ?, ?, ?, ?)
-          `).bind(
-            `${session_id}::${index}`,
-            tenant_id,
-            session_id,
-            'mcp_memory',
-            JSON.stringify({ ...memory, confidence_score: memory.confidence_score ?? 0.7 }),
-            memory.confidence_score ?? 0.7,
-            now.toISOString()
-          ).run();
-        }));
+          `
+              )
+              .bind(
+                `${session_id}::${index}`,
+                tenant_id,
+                session_id,
+                "mcp_memory",
+                JSON.stringify({ ...memory, confidence_score: memory.confidence_score ?? 0.7 }),
+                memory.confidence_score ?? 0.7,
+                now.toISOString()
+              )
+              .run();
+          })
+        );
       } catch (dbError: any) {
-        log.warn('Failed to store memories in D1 (non-blocking)', { error: dbError.message });
+        log.warn("Failed to store memories in D1 (non-blocking)", { error: dbError.message });
       }
     }
 
-    log.info('Successfully stored AI session memories', {
+    log.info("Successfully stored AI session memories", {
       tenant_id,
       session_id,
       tool_source,
-      memories_count: memories.length
+      memories_count: memories.length,
     });
 
     // Day 2: Trigger auto-embedding for semantic search via KNOWLEDGE service binding
@@ -283,48 +300,50 @@ app.post('/v1/mcp/save_session_memory', async (c) => {
           session_id,
           summary,
           memories.map((m: any) => m.text || m.content || JSON.stringify(m)),
-          c.get('requestId')
+          c.get("requestId")
         );
-        log.info('Auto-embedding triggered', {
+        log.info("Auto-embedding triggered", {
           session_id,
           chunks_created: embeddingResult?.chunks_created,
         });
       } catch (embedError: any) {
-        log.warn('Auto-embedding failed (non-blocking)', { error: embedError.message });
+        log.warn("Auto-embedding failed (non-blocking)", { error: embedError.message });
       }
 
       // Triage bot (Cloudflare AI): session triage for consolidation → review → AI agent access
       try {
-        await c.env.KNOWLEDGE.fetch('http://internal/v1/triage/session', {
-          method: 'POST',
+        await c.env.KNOWLEDGE.fetch("http://internal/v1/triage/session", {
+          method: "POST",
           headers: {
-            'Content-Type': 'application/json',
-            'x-tenant-id': tenant_id,
-            'x-correlation-id': c.get('requestId'),
+            "Content-Type": "application/json",
+            "x-tenant-id": tenant_id,
+            "x-correlation-id": c.get("requestId"),
           },
           body: JSON.stringify({
             session_id,
             summary,
-            memories: memories.map((m: any) => ({ text: m.text ?? m.content, content: m.content ?? m.text })),
+            memories: memories.map((m: any) => ({
+              text: m.text ?? m.content,
+              content: m.content ?? m.text,
+            })),
           }),
         });
       } catch (triageErr: any) {
-        log.warn('Triage session call failed (non-blocking)', { error: triageErr.message });
+        log.warn("Triage session call failed (non-blocking)", { error: triageErr.message });
       }
     }
 
     return c.json({
-      status: 'success',
+      status: "success",
       stored_memories: memories.length,
       tenant_id,
       session_id,
-      embedding_status: embeddingResult ? 'completed' : 'skipped',
-      timestamp: now.toISOString()
+      embedding_status: embeddingResult ? "completed" : "skipped",
+      timestamp: now.toISOString(),
     });
-
   } catch (error: any) {
-    log.error('Failed to store AI session memories', { error: error.message });
-    return c.json({ status: 'error', error: 'internal_storage_error' }, 500);
+    log.error("Failed to store AI session memories", { error: error.message });
+    return c.json({ status: "error", error: "internal_storage_error" }, 500);
   }
 });
 
@@ -332,85 +351,113 @@ app.post('/v1/mcp/save_session_memory', async (c) => {
 // Day 2: ENHANCED SESSION CAPTURE WITH ENTITY LINKING
 // ============================================================================
 
-import { z } from 'zod';
+import { z } from "zod";
 
 const EnhancedSessionSchema = z.object({
   tenant_id: z.string().uuid(),
   session_id: z.string().uuid(),
-  tool_source: z.string().default('unknown'),
+  tool_source: z.string().default("unknown"),
   user_label: z.string().optional(),
 
   // Session content
   summary: z.string().min(1),
-  messages: z.array(z.object({
-    role: z.enum(['user', 'assistant', 'system', 'tool']),
-    content: z.string(),
-    timestamp: z.string().optional(),
-  })).optional(),
+  messages: z
+    .array(
+      z.object({
+        role: z.enum(["user", "assistant", "system", "tool"]),
+        content: z.string(),
+        timestamp: z.string().optional(),
+      })
+    )
+    .optional(),
 
   // Tool calls made during session
-  tool_calls: z.array(z.object({
-    tool_name: z.string(),
-    tool_input: z.any().optional(),
-    tool_output: z.any().optional(),
-  })).optional(),
+  tool_calls: z
+    .array(
+      z.object({
+        tool_name: z.string(),
+        tool_input: z.any().optional(),
+        tool_output: z.any().optional(),
+      })
+    )
+    .optional(),
 
   // Entity linking
   entity_type: z.string().optional(), // e.g., 'account', 'opportunity'
   entity_id: z.string().optional(),
-  related_entities: z.array(z.object({
-    entity_type: z.string(),
-    entity_id: z.string(),
-    relationship: z.string().optional(), // e.g., 'mentioned', 'primary', 'related'
-  })).optional(),
+  related_entities: z
+    .array(
+      z.object({
+        entity_type: z.string(),
+        entity_id: z.string(),
+        relationship: z.string().optional(), // e.g., 'mentioned', 'primary', 'related'
+      })
+    )
+    .optional(),
 
   // Extracted memories
-  memories: z.array(z.object({
-    memory_type: z.string(),
-    memory_key: z.string(),
-    memory_value: z.string(),
-    confidence_score: z.number().min(0).max(1).optional(),
-    entity_type: z.string().optional(),
-    entity_id: z.string().optional(),
-  })).optional(),
+  memories: z
+    .array(
+      z.object({
+        memory_type: z.string(),
+        memory_key: z.string(),
+        memory_value: z.string(),
+        confidence_score: z.number().min(0).max(1).optional(),
+        entity_type: z.string().optional(),
+        entity_id: z.string().optional(),
+      })
+    )
+    .optional(),
 
   // Auto-embedding control
   auto_embed: z.boolean().optional().default(true),
 });
 
-app.post('/v1/mcp/capture_session', async (c) => {
-  const log = c.get('log');
-  const correlationId = c.get('requestId');
+app.post("/v1/mcp/capture_session", async (c) => {
+  const log = c.get("log");
+  const correlationId = c.get("requestId");
 
-  const apiKey = c.req.header('Authorization')?.replace('Bearer ', '') || c.req.header('X-MCP-Key');
+  const apiKey = c.req.header("Authorization")?.replace("Bearer ", "") || c.req.header("X-MCP-Key");
 
   if (!apiKey || apiKey !== c.env.MCP_CONNECTOR_API_KEY) {
-    log.warn('Unauthorized enhanced session capture attempt');
-    return c.json({ status: 'error', error: 'unauthorized', correlation_id: correlationId }, 401);
+    log.warn("Unauthorized enhanced session capture attempt");
+    return c.json({ status: "error", error: "unauthorized", correlation_id: correlationId }, 401);
   }
 
   let body: any;
   try {
     body = await c.req.json();
   } catch {
-    return c.json({ status: 'error', error: 'invalid_json', correlation_id: correlationId }, 400);
+    return c.json({ status: "error", error: "invalid_json", correlation_id: correlationId }, 400);
   }
 
   const result = EnhancedSessionSchema.safeParse(body);
   if (!result.success) {
-    log.warn('Validation failed for enhanced session capture', { details: result.error.flatten() });
-    return c.json({
-      status: 'error',
-      error: 'validation_failed',
-      details: result.error.flatten(),
-      correlation_id: correlationId
-    }, 400);
+    log.warn("Validation failed for enhanced session capture", { details: result.error.flatten() });
+    return c.json(
+      {
+        status: "error",
+        error: "validation_failed",
+        details: result.error.flatten(),
+        correlation_id: correlationId,
+      },
+      400
+    );
   }
 
   const {
-    tenant_id, session_id, tool_source, user_label, summary,
-    messages, tool_calls, entity_type, entity_id, related_entities,
-    memories, auto_embed
+    tenant_id,
+    session_id,
+    tool_source,
+    user_label,
+    summary,
+    messages,
+    tool_calls,
+    entity_type,
+    entity_id,
+    related_entities,
+    memories,
+    auto_embed,
   } = result.data;
 
   const now = new Date();
@@ -419,94 +466,125 @@ app.post('/v1/mcp/capture_session', async (c) => {
     // 1. Write the main session document with enhanced metadata to D1
     if (c.env.DB) {
       try {
-        await c.env.DB.prepare(`
+        await c.env.DB.prepare(
+          `
           INSERT INTO ai_sessions (id, tenant_id, user_id, session_type, status, metadata, created_at, updated_at)
           VALUES (?, ?, ?, ?, ?, ?, ?, ?)
           ON CONFLICT (id) DO UPDATE SET updated_at = excluded.updated_at
-        `).bind(
-          session_id,
-          tenant_id,
-          null,
-          'mcp',
-          'active',
-          JSON.stringify({
-            tool_source,
-            user_label,
-            summary,
-            entity_type,
-            entity_id,
-            related_entities: related_entities || [],
-            tool_names: tool_calls?.map((tc: any) => tc.tool_name) || [],
-            message_count: messages?.length || 0,
-            version: 'v2'
-          }),
-          now.toISOString(),
-          now.toISOString()
-        ).run();
+        `
+        )
+          .bind(
+            session_id,
+            tenant_id,
+            null,
+            "mcp",
+            "active",
+            JSON.stringify({
+              tool_source,
+              user_label,
+              summary,
+              entity_type,
+              entity_id,
+              related_entities: related_entities || [],
+              tool_names: tool_calls?.map((tc: any) => tc.tool_name) || [],
+              message_count: messages?.length || 0,
+              version: "v2",
+            }),
+            now.toISOString(),
+            now.toISOString()
+          )
+          .run();
       } catch (dbError: any) {
-        log.warn('Failed to store enhanced session in D1 (non-blocking)', { error: dbError.message });
+        log.warn("Failed to store enhanced session in D1 (non-blocking)", {
+          error: dbError.message,
+        });
       }
     }
 
     // 2. Write each memory with entity linking to D1
     if (c.env.DB && memories && memories.length > 0) {
       try {
-        await Promise.all(memories.map((memory: any, index: number) => {
-          return c.env.DB!.prepare(`
+        await Promise.all(
+          memories.map((memory: any, index: number) => {
+            return c.env
+              .DB!.prepare(
+                `
             INSERT INTO ai_session_memories (id, tenant_id, session_id, memory_type, content, importance, created_at)
             VALUES (?, ?, ?, ?, ?, ?, ?)
-          `).bind(
-            `${session_id}::${index}`,
-            tenant_id,
-            session_id,
-            'mcp_memory',
-            JSON.stringify({
-              ...memory,
-              entity_type: memory.entity_type || entity_type,
-              entity_id: memory.entity_id || entity_id,
-              confidence_score: memory.confidence_score ?? 0.7
-            }),
-            memory.confidence_score ?? 0.7,
-            now.toISOString()
-          ).run();
-        }));
+          `
+              )
+              .bind(
+                `${session_id}::${index}`,
+                tenant_id,
+                session_id,
+                "mcp_memory",
+                JSON.stringify({
+                  ...memory,
+                  entity_type: memory.entity_type || entity_type,
+                  entity_id: memory.entity_id || entity_id,
+                  confidence_score: memory.confidence_score ?? 0.7,
+                }),
+                memory.confidence_score ?? 0.7,
+                now.toISOString()
+              )
+              .run();
+          })
+        );
       } catch (dbError: any) {
-        log.warn('Failed to store memories in D1 (non-blocking)', { error: dbError.message });
+        log.warn("Failed to store memories in D1 (non-blocking)", { error: dbError.message });
       }
     }
 
     // 3. Write entity links to Spine (using D1) — only for entities allowed for tenant (HARDENING_AND_WIRING.md §7)
     let allowedTypes: Set<string> | null = null;
     if (c.env.SUPABASE_URL && c.env.SUPABASE_SERVICE_ROLE_KEY) {
-      allowedTypes = await getTenantAllowedEntityTypes(c.env.SUPABASE_URL, c.env.SUPABASE_SERVICE_ROLE_KEY, tenant_id);
+      allowedTypes = await getTenantAllowedEntityTypes(
+        c.env.SUPABASE_URL,
+        c.env.SUPABASE_SERVICE_ROLE_KEY,
+        tenant_id
+      );
     }
     const allowEntity = (et: string) => allowedTypes == null || allowedTypes.has(et);
     const shouldLinkPrimary = !!entity_type && !!entity_id && allowEntity(entity_type);
 
     if (c.env.DB && shouldLinkPrimary && entity_type && entity_id) {
       try {
-        await c.env.DB.prepare(`
+        await c.env.DB.prepare(
+          `
           INSERT INTO session_entity_links (session_id, tenant_id, entity_type, entity_id, link_type)
           VALUES (?, ?, ?, ?, 'primary')
           ON CONFLICT (session_id, entity_type, entity_id) DO UPDATE SET updated_at = datetime('now')
-        `).bind(session_id, tenant_id, entity_type, entity_id).run();
+        `
+        )
+          .bind(session_id, tenant_id, entity_type, entity_id)
+          .run();
 
         if (related_entities && related_entities.length > 0) {
           for (const re of related_entities) {
             if (!allowEntity(re.entity_type)) continue;
-            await c.env.DB.prepare(`
+            await c.env.DB.prepare(
+              `
               INSERT INTO session_entity_links (session_id, tenant_id, entity_type, entity_id, link_type)
               VALUES (?, ?, ?, ?, ?)
               ON CONFLICT (session_id, entity_type, entity_id) DO UPDATE SET updated_at = datetime('now')
-            `).bind(session_id, tenant_id, re.entity_type, re.entity_id, re.relationship || 'related').run();
+            `
+            )
+              .bind(
+                session_id,
+                tenant_id,
+                re.entity_type,
+                re.entity_id,
+                re.relationship || "related"
+              )
+              .run();
           }
         }
       } catch (dbError: any) {
-        log.warn('Entity linking to Spine failed (non-blocking)', { error: dbError.message });
+        log.warn("Entity linking to Spine failed (non-blocking)", { error: dbError.message });
       }
     }
 
-    log.info('Successfully captured enhanced AI session', {
+    log.info("Successfully captured enhanced AI session", {
       tenant_id,
       session_id,
       tool_source,
@@ -528,35 +606,37 @@ app.post('/v1/mcp/capture_session', async (c) => {
           memories?.map((m: any) => m.memory_value || m.content || JSON.stringify(m)) || [],
           correlationId
         );
-        log.info('Auto-embedding completed', {
+        log.info("Auto-embedding completed", {
           session_id,
           chunks_created: embeddingResult?.chunks_created,
         });
       } catch (embedError: any) {
-        log.warn('Auto-embedding failed (non-blocking)', { error: embedError.message });
+        log.warn("Auto-embedding failed (non-blocking)", { error: embedError.message });
       }
     }
 
     return c.json({
-      status: 'success',
+      status: "success",
       session_id,
       tenant_id,
       entity_linked: !!(entity_type && entity_id),
       related_entities_linked: related_entities?.length || 0,
       memories_stored: memories?.length || 0,
-      embedding_status: embeddingResult ? 'completed' : (auto_embed ? 'skipped' : 'disabled'),
+      embedding_status: embeddingResult ? "completed" : auto_embed ? "skipped" : "disabled",
       chunks_created: embeddingResult?.chunks_created || 0,
       correlation_id: correlationId,
-      timestamp: now.toISOString()
+      timestamp: now.toISOString(),
     });
-
   } catch (error: any) {
-    log.error('Failed to capture enhanced AI session', { error: error.message });
-    return c.json({
-      status: 'error',
-      error: 'internal_storage_error',
-      correlation_id: correlationId
-    }, 500);
+    log.error("Failed to capture enhanced AI session", { error: error.message });
+    return c.json(
+      {
+        status: "error",
+        error: "internal_storage_error",
+        correlation_id: correlationId,
+      },
+      500
+    );
   }
 });
 
@@ -565,26 +645,26 @@ app.post('/v1/mcp/capture_session', async (c) => {
 // ============================================================================
 
 // Catch-all for unknown routes
-app.all('*', (c) => {
-  const log = c.get('log');
-  log.warn('Unknown endpoint', { path: c.req.path });
-  return c.json({ error: 'Not found' }, 404);
+app.all("*", (c) => {
+  const log = c.get("log");
+  log.warn("Unknown endpoint", { path: c.req.path });
+  return c.json({ error: "Not found" }, 404);
 });
 
 // Error handler
 app.onError((err, c) => {
-  const log = c.get('log');
-  log.error('Unhandled error', {
+  const log = c.get("log");
+  log.error("Unhandled error", {
     error: err.message,
     stack: err.stack,
   });
 
   return c.json(
     {
-      error: 'Internal server error',
-      requestId: c.get('requestId'),
+      error: "Internal server error",
+      requestId: c.get("requestId"),
     },
-    500,
+    500
   );
 });
 

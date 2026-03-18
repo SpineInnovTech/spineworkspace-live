@@ -10,7 +10,6 @@ description:
 
 # My Agent
 
-
 INTEGRATEWISE
 Universal Cognitive Operating System
 PROPOSED SYSTEM — COMPLETE TECHNICAL SPECIFICATION
@@ -19,15 +18,15 @@ AI-Powered Knowledge Workspace
 First application since 1945 to complete the loop of human approval
 and post-approval agent execution with audit rails and evidence backing
 IntegrateWise LLP
-Version 1.0  |  February 2026
+Version 1.0 | February 2026
 Confidential
 
 1. Executive Summary
-IntegrateWise is a Universal Cognitive Operating System — an AI-powered Knowledge Workspace that fundamentally changes how organizations work with their tools, data, and AI. It is the first application since 1945 to complete the full loop of human approval and post-approval agent execution with audit rails and evidence backing.
+   IntegrateWise is a Universal Cognitive Operating System — an AI-powered Knowledge Workspace that fundamentally changes how organizations work with their tools, data, and AI. It is the first application since 1945 to complete the full loop of human approval and post-approval agent execution with audit rails and evidence backing.
 
 CORE PHILOSOPHY
 “AI That Thinks in Context, Waits for Approvals”
-Normalize Once, Render Anywhere  |  Enhance, Don’t Replace
+Normalize Once, Render Anywhere | Enhance, Don’t Replace
 
 1.1 Three Core Problems Solved
 Problem
@@ -49,7 +48,7 @@ LOAD → NORMALIZE → STORE → THINK → REVIEW & APPROVE → ACT → REPEAT
 The differentiator: The REVIEW & APPROVE (Govern) stage is a hard gate. Nothing executes without human approval + audit trail + evidence. This is what makes IntegrateWise fundamentally different from every AI-native tool on the market.
 
 2. Four-Layer Architecture (L0–L3)
-IntegrateWise is organized into four architectural layers, each with distinct responsibilities. Data flows from external tools through L3 (backend engine), surfaces through L1 (workspace), and is reasoned about by L2 (cognitive layer). L0 handles the initial onboarding experience.
+   IntegrateWise is organized into four architectural layers, each with distinct responsibilities. Data flows from external tools through L3 (backend engine), surfaces through L1 (workspace), and is reasoned about by L2 (cognitive layer). L0 handles the initial onboarding experience.
 
 Layer
 Name
@@ -75,26 +74,27 @@ Pipeline stages, accelerators, stores, engines, dual-loop architecture, security
 Every piece of data — whether ingested from connected tools, uploaded as documents, or captured from AI chat sessions — must flow through L3 before reaching the workspace (L1) or cognitive layer (L2). There are no shortcuts.
 
 3. L0: Onboarding Flow
-L0 is the entry flow for new tenants. It is not a separate service — it is an orchestrated sequence across the Gateway, Connector, Pipeline, and Onboarding Accelerator. The design principle is to deliver value before asking for commitment.
+   L0 is the entry flow for new tenants. It is not a separate service — it is an orchestrated sequence across the Gateway, Connector, Pipeline, and Onboarding Accelerator. The design principle is to deliver value before asking for commitment.
 
 Stage
 What Happens
 Duration
-1. Entry + AI Insights
-Name + DOB input. AI personality analysis generates working style predictions, strengths, and growth areas. First “wow moment” for the user.
-0–15 sec
-2. AI Loader Demo
-Natural language input demo. AI transforms unstructured input into structured actions across 4 tools simultaneously. Second “wow moment.”
-15–30 sec
-3. Context Selection
-Two workspace paths: Productivity Hub (OS) for ICs/PMs/Team Leads, or CS Platform for CSMs/AMs/CS Leaders. Same user can switch anytime — two lenses, not separate products. Signup (Google OAuth / email) happens here.
-30–50 sec
-4. Tool Connect + First Hydration
-Connect 1–2 tools via OAuth or upload a data dump (CSV/JSON/PDF). Backfill sync runs paginated historical import through the full 8-stage pipeline. Onboarding Accelerator bootstraps the workspace.
-50–120 sec
 
-4. L1: Context-Aware Workspace (15 Modules)
-The L1 workspace is the user-facing surface of IntegrateWise. It consists of 15 modules, each providing a context-aware projection of normalized data from the Spine. Modules are not independent apps — they are views into the same SSOT, rendered based on the active CTX enum (context type).
+1. Entry + AI Insights
+   Name + DOB input. AI personality analysis generates working style predictions, strengths, and growth areas. First “wow moment” for the user.
+   0–15 sec
+2. AI Loader Demo
+   Natural language input demo. AI transforms unstructured input into structured actions across 4 tools simultaneously. Second “wow moment.”
+   15–30 sec
+3. Context Selection
+   Two workspace paths: Productivity Hub (OS) for ICs/PMs/Team Leads, or CS Platform for CSMs/AMs/CS Leaders. Same user can switch anytime — two lenses, not separate products. Signup (Google OAuth / email) happens here.
+   30–50 sec
+4. Tool Connect + First Hydration
+   Connect 1–2 tools via OAuth or upload a data dump (CSV/JSON/PDF). Backfill sync runs paginated historical import through the full 8-stage pipeline. Onboarding Accelerator bootstraps the workspace.
+   50–120 sec
+
+5. L1: Context-Aware Workspace (15 Modules)
+   The L1 workspace is the user-facing surface of IntegrateWise. It consists of 15 modules, each providing a context-aware projection of normalized data from the Spine. Modules are not independent apps — they are views into the same SSOT, rendered based on the active CTX enum (context type).
 
 Module
 Purpose
@@ -146,7 +146,7 @@ Cross-module analytics with growth-aligned reporting
 All stores + Domain Accelerators
 
 5. L2: Universal Cognitive Layer (14 Components)
-The L2 cognitive layer is the reasoning and governance engine. Its 14 components are universal — they operate across all workspace contexts, not tied to any single module. Together, they form the intelligence that makes IntegrateWise a cognitive system rather than a passive data viewer.
+   The L2 cognitive layer is the reasoning and governance engine. Its 14 components are universal — they operate across all workspace contexts, not tied to any single module. Together, they form the intelligence that makes IntegrateWise a cognitive system rather than a passive data viewer.
 
 Component
 Type
@@ -195,30 +195,30 @@ Simulation
 Workspace simulation — test proposed changes before committing to production
 
 6. L3: Universal Backend Engine
-The L3 backend is the engine that powers the entire platform. It follows three inviolable principles:
-	•	"Normalize Once, Render Anywhere" — every data object is transformed into a canonical schema exactly once and can then be projected into any context.
-	•	"AI That Thinks in Context, Waits for Approvals" — all AI-driven actions require human-in-the-loop governance before execution.
-	•	"Every Path is Mandatory" — no data bypasses the 8-stage pipeline regardless of source.
-6.1 Three Data Ingestion Planes
-All data entering IntegrateWise arrives via one of three planes. All three converge into the Think Engine, which produces Situations and Proposed Actions.
-Plane
-Data Type
-Ingestion Path
-Storage
-Plane 1: Structured (Tool Data)
-CRM deals, support tickets, billing events, calendar entries
-Webhooks/Polling → Connector Service → 8-Stage Pipeline
-Spine (Neon PostgreSQL)
-Plane 2: Unstructured (Documents)
-PDFs, CSVs, spreadsheets, emails, images
-Upload/Watch → R2 raw storage → Knowledge Service → Chunk + Embed
-Context Store (pgvector + R2)
-Plane 3: AI Chats (MCP Sessions)
-Conversations from Claude, ChatGPT, other AI providers
-MCP Connectors → Session Summarization → Compress at Source
-AI Chats Store
-6.2 Eight-Stage Mandatory Pipeline
-Every piece of data entering IntegrateWise — regardless of source, type, or urgency — must pass through all 8 stages. There are no shortcuts. This ensures data quality, consistency, security, and auditability. The pipeline is implemented as a series of Cloudflare Queue consumers, with each stage reading from an inbound queue, processing, and writing to the next stage’s queue. Failed items at any stage are routed to the DLQ (Dead Letter Queue).
+   The L3 backend is the engine that powers the entire platform. It follows three inviolable principles:
+   • "Normalize Once, Render Anywhere" — every data object is transformed into a canonical schema exactly once and can then be projected into any context.
+   • "AI That Thinks in Context, Waits for Approvals" — all AI-driven actions require human-in-the-loop governance before execution.
+   • "Every Path is Mandatory" — no data bypasses the 8-stage pipeline regardless of source.
+   6.1 Three Data Ingestion Planes
+   All data entering IntegrateWise arrives via one of three planes. All three converge into the Think Engine, which produces Situations and Proposed Actions.
+   Plane
+   Data Type
+   Ingestion Path
+   Storage
+   Plane 1: Structured (Tool Data)
+   CRM deals, support tickets, billing events, calendar entries
+   Webhooks/Polling → Connector Service → 8-Stage Pipeline
+   Spine (Neon PostgreSQL)
+   Plane 2: Unstructured (Documents)
+   PDFs, CSVs, spreadsheets, emails, images
+   Upload/Watch → R2 raw storage → Knowledge Service → Chunk + Embed
+   Context Store (pgvector + R2)
+   Plane 3: AI Chats (MCP Sessions)
+   Conversations from Claude, ChatGPT, other AI providers
+   MCP Connectors → Session Summarization → Compress at Source
+   AI Chats Store
+   6.2 Eight-Stage Mandatory Pipeline
+   Every piece of data entering IntegrateWise — regardless of source, type, or urgency — must pass through all 8 stages. There are no shortcuts. This ensures data quality, consistency, security, and auditability. The pipeline is implemented as a series of Cloudflare Queue consumers, with each stage reading from an inbound queue, processing, and writing to the next stage’s queue. Failed items at any stage are routed to the DLQ (Dead Letter Queue).
 
 Stage
 Name
@@ -305,52 +305,14 @@ Failed pipeline items with full context for debugging and replay.
 Write from any pipeline stage; read by ops tooling
 
 7. AI Agent System
-only one cognitive twin 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+   only one cognitive twin
 
 forecast adjustments
 
 Approval-only execution: Every agent proposal passes through the HITL gate. The Think Engine generates situations and proposed actions; the Govern layer enforces policy compliance; the HITL component presents proposals to the human approver. Only after explicit approval does the Act Engine execute. The Adjust component captures the approval or rejection to improve future proposals.
 
 8. Dual-Loop Architecture
-IntegrateWise operates two reinforcing feedback loops that converge to create a self-improving system. This is the mechanism that closes the “data-back-to-learning” loop — the core differentiator.
+   IntegrateWise operates two reinforcing feedback loops that converge to create a self-improving system. This is the mechanism that closes the “data-back-to-learning” loop — the core differentiator.
 
 8.1 Loop A: Context-to-Truth (Human-Governed)
 Loop A captures human intelligence from governed channels (Slack, WhatsApp, Telegram, Custom GPTs) and converts it into executable actions.
@@ -364,7 +326,7 @@ Loader → 8-Stage Pipeline → Store (Spine) → Think Engine → Act Engine �
 Loop A feeds Loop B through tools: human decisions result in tool updates, which Loop B ingests and normalizes. Loop A triggers change; Loop B confirms truth. Both converge into the Think Engine’s views, and both repeat continuously. The convergence point is the Spine, where all validated truth resides regardless of origin.
 
 9. Infrastructure Stack
-The backend is built on a serverless-first infrastructure, optimized for cost efficiency at early scale while maintaining the ability to handle enterprise workloads.
+   The backend is built on a serverless-first infrastructure, optimized for cost efficiency at early scale while maintaining the ability to handle enterprise workloads.
 
 Layer
 Service
@@ -407,7 +369,7 @@ n8n (self-hosted)
 Internal operational workflows, email triage, notification routing. Hosted at n8n.integratewise.online.
 
 10. Security Model
-Security is enforced at every layer, from network edge to database row. The model follows zero-trust principles: every request is authenticated, every query is scoped, and every action is audited.
+    Security is enforced at every layer, from network edge to database row. The model follows zero-trust principles: every request is authenticated, every query is scoped, and every action is audited.
 
 Layer
 Mechanism
@@ -444,14 +406,14 @@ GDPR, DPDP Act 2023
 Right to access, erasure, portability. Cascade delete with audit trail.
 
 10.1 Data Commitments
-	•	No data selling — data is never sold, rented, or shared with third parties
-	•	No AI training — customer data is never used to train AI models
-	•	Full portability — export all data at any time
-	•	Complete deletion — request deletion and everything is removed, with audit confirmation
-	•	Transparent processing — data is only processed as the customer directs
+• No data selling — data is never sold, rented, or shared with third parties
+• No AI training — customer data is never used to train AI models
+• Full portability — export all data at any time
+• Complete deletion — request deletion and everything is removed, with audit confirmation
+• Transparent processing — data is only processed as the customer directs
 
 11. Queue and Event Architecture
-Each pipeline stage and major subsystem has its own dedicated Cloudflare Queue. This provides isolation, independent scaling, and granular monitoring.
+    Each pipeline stage and major subsystem has its own dedicated Cloudflare Queue. This provides isolation, independent scaling, and granular monitoring.
 
 Queue Name
 Producer
@@ -515,7 +477,7 @@ Session Processor
 AI chat session captures
 
 12. Growth-Aligned Data Model
-IntegrateWise does not just track data — it tracks growth. Every record, metric, and signal is linked to organizational goals. This is the non-negotiable differentiator.
+    IntegrateWise does not just track data — it tracks growth. Every record, metric, and signal is linked to organizational goals. This is the non-negotiable differentiator.
 
 Dimension
 Traditional Systems
@@ -537,7 +499,7 @@ Data disconnected from goals
 Every metric is a percentage of a goal, with risk scoring and gap analysis
 
 13. Unique Architectural Combination
-IntegrateWise combines eight architectural elements that no single competitor has brought together:
+    IntegrateWise combines eight architectural elements that no single competitor has brought together:
 
 Element
 Exists Elsewhere?

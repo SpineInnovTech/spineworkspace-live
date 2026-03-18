@@ -27,8 +27,10 @@ export function TimelineSection() {
             >
               {/* Timeline dot */}
               <div className="absolute left-4 top-6 w-3 h-3 rounded-full bg-iw-cyan border-2 border-background hidden md:block -translate-x-1.5 z-10" />
-              
-              <Card className={`ml-0 md:ml-10 p-5 ${item.isLatest ? 'border-iw-cyan/50 bg-iw-cyan/5' : ''}`}>
+
+              <Card
+                className={`ml-0 md:ml-10 p-5 ${item.isLatest ? "border-iw-cyan/50 bg-iw-cyan/5" : ""}`}
+              >
                 <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 mb-2">
                   <div className="font-mono text-xs text-iw-cyan font-semibold uppercase tracking-wider">
                     {item.date}

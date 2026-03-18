@@ -22,9 +22,7 @@ import type { SubdomainLookupFn } from "./types";
  * });
  * ```
  */
-export function createMemorySubdomainLookup(
-  map: Record<string, TenantId>
-): SubdomainLookupFn {
+export function createMemorySubdomainLookup(map: Record<string, TenantId>): SubdomainLookupFn {
   return (subdomain: string) => map[subdomain] ?? null;
 }
 
@@ -88,9 +86,7 @@ export function createValidatedSubdomainLookup(
  * Combine multiple lookup functions into a single one that tries each in order
  * and returns the first non-null result.
  */
-export function combineSubdomainLookups(
-  ...lookups: SubdomainLookupFn[]
-): SubdomainLookupFn {
+export function combineSubdomainLookups(...lookups: SubdomainLookupFn[]): SubdomainLookupFn {
   return async (subdomain: string): Promise<TenantId | null> => {
     for (const lookup of lookups) {
       const result = await lookup(subdomain);

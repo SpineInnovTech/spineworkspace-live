@@ -5,11 +5,15 @@
  * Scheduled for removal in the next major version.
  */
 export class Orchestrator {
-    async sync(connectorId: string): Promise<void> {
-        throw new Error('NotImplementedError: Orchestrator.sync is deprecated. Use the pipeline worker queue instead.');
-    }
+  async sync(_connectorId: string): Promise<void> {
+    throw new Error(
+      "NotImplementedError: Orchestrator.sync is deprecated. Use the pipeline worker queue instead."
+    );
+  }
 
-    async runAccelerators(connectorId: string): Promise<void> {
-        throw new Error('NotImplementedError: Orchestrator.runAccelerators is deprecated. Use the pipeline worker queue instead.');
-    }
+  async runAccelerators(_connectorId: string): Promise<void> {
+    throw new Error(
+      "NotImplementedError: Orchestrator.runAccelerators is deprecated. Use the pipeline worker queue instead."
+    );
+  }
 }

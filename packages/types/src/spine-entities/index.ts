@@ -1,16 +1,16 @@
 /**
  * Spine Canonical Entity Types
- * 
+ *
  * Central export for all Spine entity schemas.
  * These represent the normalized structure that preserves meaning
  * across different source tools.
  */
 
-export * from './task';
-export * from './note';
-export * from './conversation';
-export * from './plan';
-export * from './health-metric';
+export * from "./task";
+export * from "./note";
+export * from "./conversation";
+export * from "./plan";
+export * from "./health-metric";
 
 /**
  * Reserved fields across all Spine entities:
@@ -20,7 +20,7 @@ export * from './health-metric';
  * - source_tool: string (required, identifies origin)
  * - external_ref: string (required, source tool's ID)
  * - metadata: Record<string, unknown> (optional, tool-specific fields)
- * 
+ *
  * Normalization rules:
  * 1. All timestamps normalized to ISO 8601 UTC
  * 2. All IDs normalized to UUID v4 (Spine generates if missing)

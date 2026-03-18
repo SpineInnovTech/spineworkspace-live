@@ -1,13 +1,13 @@
 /**
  * Tenant Service Types
- * 
+ *
  * Core types for multi-tenant SaaS functionality
  */
 
-export type Plan = 'personal' | 'team' | 'org' | 'enterprise';
-export type TenantStatus = 'active' | 'trial' | 'suspended' | 'churned';
-export type WorkspaceType = 'production' | 'staging' | 'development';
-export type UserStatus = 'active' | 'invited' | 'suspended';
+export type Plan = "personal" | "team" | "org" | "enterprise";
+export type TenantStatus = "active" | "trial" | "suspended" | "churned";
+export type WorkspaceType = "production" | "staging" | "development";
+export type UserStatus = "active" | "invited" | "suspended";
 
 export interface TenantContext {
   tenantId: string;
@@ -83,10 +83,10 @@ export interface Subscription {
 }
 
 export type SubscriptionStatus =
-  | 'active'
-  | 'past_due'
-  | 'canceled'
-  | 'trialing'
-  | 'incomplete'
-  | 'incomplete_expired'
-  | 'paused';
+  | "active"
+  | "past_due"
+  | "canceled"
+  | "trialing"
+  | "incomplete"
+  | "incomplete_expired"
+  | "paused";

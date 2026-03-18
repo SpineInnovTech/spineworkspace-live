@@ -43,7 +43,8 @@ export interface ConnectorCatalogEntry<T = unknown> {
   domain: string;
   category: string;
   authType: AuthType;
-  class: new (config: Record<string, unknown>) => T;
+  /** Connector class; config shape is connector-specific (SalesforceConfig, HubSpotConfig, etc.). */
+  class: new (config: any) => T;
   /** Optional: which departments this connector serves */
   departments?: Department[];
   /** Optional: which industries this connector is relevant for */

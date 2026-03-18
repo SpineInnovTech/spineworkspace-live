@@ -22,7 +22,8 @@ export function Pricing() {
               Simple, value-aligned pricing
             </h2>
             <p className="text-xl text-slate-500 max-w-2xl mx-auto font-medium leading-relaxed mb-8">
-              Start free. Scale as your intelligence grows. Every plan includes the living truth layer and intelligent insights.
+              Start free. Scale as your intelligence grows. Every plan includes the living truth
+              layer and intelligent insights.
             </p>
 
             {/* Billing Toggle */}
@@ -52,13 +53,14 @@ export function Pricing() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-5 items-stretch">
           {PRICING_TIERS.map((tier, i) => {
-            const price = tier.priceMonthly === 0
-              ? "Free"
-              : tier.priceMonthly < 0
-                ? "Custom"
-                : annual
-                  ? `$${tier.priceAnnual}`
-                  : `$${tier.priceMonthly}`;
+            const price =
+              tier.priceMonthly === 0
+                ? "Free"
+                : tier.priceMonthly < 0
+                  ? "Custom"
+                  : annual
+                    ? `$${tier.priceAnnual}`
+                    : `$${tier.priceMonthly}`;
 
             return (
               <motion.div
@@ -83,38 +85,54 @@ export function Pricing() {
                   {/* Header */}
                   <div className="mb-6">
                     <div className="flex items-center gap-2 mb-1">
-                      <h3 className={`text-lg font-black tracking-tight ${tier.highlighted ? "text-white" : "text-iw-blue-deep"}`}>
+                      <h3
+                        className={`text-lg font-black tracking-tight ${tier.highlighted ? "text-white" : "text-iw-blue-deep"}`}
+                      >
                         {tier.name}
                       </h3>
-                      <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${
-                        tier.highlighted ? "bg-white/10 text-white/60" : "bg-slate-100 text-slate-400"
-                      }`}>
+                      <span
+                        className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${
+                          tier.highlighted
+                            ? "bg-white/10 text-white/60"
+                            : "bg-slate-100 text-slate-400"
+                        }`}
+                      >
                         {tier.sku}
                       </span>
                     </div>
-                    <p className={`text-sm mb-4 ${tier.highlighted ? "text-white/50" : "text-slate-400"}`}>
+                    <p
+                      className={`text-sm mb-4 ${tier.highlighted ? "text-white/50" : "text-slate-400"}`}
+                    >
                       {tier.tagline}
                     </p>
                     <div className="flex items-baseline gap-1.5">
                       <span className="text-4xl font-black tracking-tighter">{price}</span>
                       {tier.priceMonthly > 0 && (
-                        <span className={`text-sm font-medium ${tier.highlighted ? "text-white/40" : "text-slate-400"}`}>
+                        <span
+                          className={`text-sm font-medium ${tier.highlighted ? "text-white/40" : "text-slate-400"}`}
+                        >
                           /{tier.billingLabel}
                         </span>
                       )}
                       {tier.priceMonthly === 0 && (
-                        <span className={`text-sm font-medium ${tier.highlighted ? "text-white/40" : "text-slate-400"}`}>
+                        <span
+                          className={`text-sm font-medium ${tier.highlighted ? "text-white/40" : "text-slate-400"}`}
+                        >
                           {tier.billingLabel}
                         </span>
                       )}
                       {tier.priceMonthly < 0 && (
-                        <span className={`text-sm font-medium ${tier.highlighted ? "text-white/40" : "text-slate-400"}`}>
+                        <span
+                          className={`text-sm font-medium ${tier.highlighted ? "text-white/40" : "text-slate-400"}`}
+                        >
                           {tier.billingLabel}
                         </span>
                       )}
                     </div>
                     {annual && tier.annualSavings && (
-                      <p className="text-[11px] font-bold text-iw-pink mt-1.5">{tier.annualSavings}</p>
+                      <p className="text-[11px] font-bold text-iw-pink mt-1.5">
+                        {tier.annualSavings}
+                      </p>
                     )}
                   </div>
 
@@ -122,10 +140,14 @@ export function Pricing() {
                   <ul className="space-y-2.5 flex-1 mb-6">
                     {tier.features.map((feature, j) => (
                       <li key={j} className="flex items-start gap-2.5 text-sm">
-                        <Check className={`w-4 h-4 mt-0.5 shrink-0 ${
-                          tier.highlighted ? "text-iw-pink" : "text-emerald-500"
-                        }`} />
-                        <span className={`${tier.highlighted ? "text-white/75" : "text-slate-600"} leading-snug`}>
+                        <Check
+                          className={`w-4 h-4 mt-0.5 shrink-0 ${
+                            tier.highlighted ? "text-iw-pink" : "text-emerald-500"
+                          }`}
+                        />
+                        <span
+                          className={`${tier.highlighted ? "text-white/75" : "text-slate-600"} leading-snug`}
+                        >
                           {feature}
                         </span>
                       </li>
@@ -134,7 +156,9 @@ export function Pricing() {
 
                   {/* CTA */}
                   <button
-                    onClick={() => { window.location.hash = tier.ctaHash; }}
+                    onClick={() => {
+                      window.location.hash = tier.ctaHash;
+                    }}
                     className={`w-full py-3.5 rounded-xl font-bold text-sm transition-all ${
                       tier.highlighted
                         ? "bg-iw-pink hover:bg-[#E03A66] text-white shadow-lg shadow-iw-pink/30"
@@ -162,17 +186,22 @@ export function Pricing() {
               Need help choosing the right plan?
             </h3>
             <p className="text-white/50 text-base mb-8 font-medium">
-              Our team will help you find the perfect fit based on your tool stack, team size, and intelligence requirements.
+              Our team will help you find the perfect fit based on your tool stack, team size, and
+              intelligence requirements.
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
               <button
-                onClick={() => { window.location.hash = "contact"; }}
+                onClick={() => {
+                  window.location.hash = "contact";
+                }}
                 className="w-full sm:w-auto px-8 py-4 bg-iw-pink hover:bg-[#E03A66] text-white rounded-full font-bold text-sm shadow-xl shadow-iw-pink/30 transition-all flex items-center justify-center gap-2"
               >
                 Talk to Sales <ArrowRight className="w-4 h-4" />
               </button>
               <button
-                onClick={() => { window.location.hash = "pricing"; }}
+                onClick={() => {
+                  window.location.hash = "pricing";
+                }}
                 className="w-full sm:w-auto px-8 py-4 bg-white/10 hover:bg-white/20 text-white rounded-full font-bold text-sm transition-all"
               >
                 Compare All Features

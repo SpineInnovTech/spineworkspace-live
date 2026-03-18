@@ -7,7 +7,13 @@ import React from "react";
 const MOCK_RELEASES = [
   { service: "Gateway", status: "stable", env: "production", version: "2.4.1", updated: "1h ago" },
   { service: "Spine", status: "stable", env: "production", version: "1.0.0", updated: "3d ago" },
-  { service: "Think", status: "stable", env: "staging", version: "11.11.2-beta", updated: "5m ago" },
+  {
+    service: "Think",
+    status: "stable",
+    env: "staging",
+    version: "11.11.2-beta",
+    updated: "5m ago",
+  },
 ];
 
 export function ReleaseControlDashboard() {

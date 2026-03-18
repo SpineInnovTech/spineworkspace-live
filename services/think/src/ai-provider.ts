@@ -9,7 +9,7 @@
  */
 
 export interface AIMessage {
-  role: 'system' | 'user' | 'assistant';
+  role: "system" | "user" | "assistant";
   content: string;
 }
 
@@ -33,8 +33,8 @@ export interface AIProviderConfig {
   defaultModel?: string;
 }
 
-const DEFAULT_MODEL = 'anthropic/claude-sonnet-4-20250514';
-const OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions';
+const DEFAULT_MODEL = "anthropic/claude-sonnet-4-20250514";
+const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
 
 export class AIProvider {
   private config: AIProviderConfig;
@@ -44,17 +44,24 @@ export class AIProvider {
   }
 
   get isConfigured(): boolean {
-    return !!(this.config.openrouterApiKey || this.config.openaiApiKey || this.config.anthropicApiKey);
+    return !!(
+      this.config.openrouterApiKey ||
+      this.config.openaiApiKey ||
+      this.config.anthropicApiKey
+    );
   }
 
-  async complete(messages: AIMessage[], options?: AICompletionOptions): Promise<AICompletionResult> {
+  async complete(
+    messages: AIMessage[],
+    options?: AICompletionOptions
+  ): Promise<AICompletionResult> {
     const model = options?.model || this.config.defaultModel || DEFAULT_MODEL;
 
     if (this.config.openrouterApiKey) {
       return this.completeViaOpenRouter(messages, model, options);
     }
 
-    throw new Error('No AI provider configured. Set OPENROUTER_API_KEY.');
+    throw new Error("No AI provider configured. Set OPENROUTER_API_KEY.");
   }
 
   async *stream(messages: AIMessage[], options?: AICompletionOptions): AsyncGenerator<string> {
@@ -65,21 +72,21 @@ export class AIProvider {
       return;
     }
 
-    throw new Error('No AI provider configured. Set OPENROUTER_API_KEY.');
+    throw new Error("No AI provider configured. Set OPENROUTER_API_KEY.");
   }
 
   private async completeViaOpenRouter(
     messages: AIMessage[],
     model: string,
-    options?: AICompletionOptions,
+    options?: AICompletionOptions
   ): Promise<AICompletionResult> {
     const response = await fetch(OPENROUTER_URL, {
-      method: 'POST',
+      method: "POST",
       headers: {
-        'Content-Type': 'application/json',
+        "Content-Type": "application/json",
         Authorization: `Bearer ${this.config.openrouterApiKey}`,
-        'HTTP-Referer': 'https://integratewise.ai',
-        'X-Title': 'IntegrateWise',
+        "HTTP-Referer": "https://integratewise.ai",
+        "X-Title": "IntegrateWise",
       },
       body: JSON.stringify({
         model,
@@ -95,7 +102,7 @@ export class AIProvider {
 
     const result = (await response.json()) as any;
     return {
-      content: result.choices?.[0]?.message?.content || '',
+      content: result.choices?.[0]?.message?.content || "",
       model: result.model || model,
       usage: result.usage,
     };
@@ -104,15 +111,15 @@ export class AIProvider {
   private async *streamViaOpenRouter(
     messages: AIMessage[],
     model: string,
-    options?: AICompletionOptions,
+    options?: AICompletionOptions
   ): AsyncGenerator<string> {
     const response = await fetch(OPENROUTER_URL, {
-      method: 'POST',
+      method: "POST",
       headers: {
-        'Content-Type': 'application/json',
+        "Content-Type": "application/json",
         Authorization: `Bearer ${this.config.openrouterApiKey}`,
-        'HTTP-Referer': 'https://integratewise.ai',
-        'X-Title': 'IntegrateWise',
+        "HTTP-Referer": "https://integratewise.ai",
+        "X-Title": "IntegrateWise",
       },
       body: JSON.stringify({
         model,
@@ -128,23 +135,23 @@ export class AIProvider {
     }
 
     const reader = response.body?.getReader();
-    if (!reader) throw new Error('No response stream');
+    if (!reader) throw new Error("No response stream");
 
     const decoder = new TextDecoder();
-    let buffer = '';
+    let buffer = "";
 
     while (true) {
       const { done, value } = await reader.read();
       if (done) break;
 
       buffer += decoder.decode(value, { stream: true });
-      const lines = buffer.split('\n');
-      buffer = lines.pop() || '';
+      const lines = buffer.split("\n");
+      buffer = lines.pop() || "";
 
       for (const line of lines) {
-        if (!line.startsWith('data:')) continue;
+        if (!line.startsWith("data:")) continue;
         const dataStr = line.slice(5).trim();
-        if (dataStr === '[DONE]') return;
+        if (dataStr === "[DONE]") return;
 
         try {
           const event = JSON.parse(dataStr);

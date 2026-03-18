@@ -86,19 +86,123 @@ interface NodeTemplate {
 // Node Templates
 // ========================================
 const nodeTemplates: NodeTemplate[] = [
-  { type: "trigger", label: "Event Trigger", icon: Zap, color: "#FF9800", bg: "rgba(255,152,0,0.15)", category: "triggers", description: "Start on event" },
-  { type: "webhook", label: "Webhook", icon: Webhook, color: "#7C4DFF", bg: "rgba(124,77,255,0.15)", category: "triggers", description: "HTTP webhook" },
-  { type: "action", label: "Action Step", icon: Play, color: "#0066FF", bg: "rgba(0,102,255,0.15)", category: "actions", description: "Execute action" },
-  { type: "email", label: "Send Email", icon: Mail, color: "#FF4081", bg: "rgba(255,64,129,0.15)", category: "actions", description: "Send email" },
-  { type: "slack", label: "Slack Message", icon: MessageSquare, color: "#00C853", bg: "rgba(0,200,83,0.15)", category: "actions", description: "Post to Slack" },
-  { type: "api_call", label: "API Call", icon: Globe, color: "#00BCD4", bg: "rgba(0,188,212,0.15)", category: "integrations", description: "Call external API" },
-  { type: "transform", label: "Transform Data", icon: Code, color: "#9E9E9E", bg: "rgba(158,158,158,0.15)", category: "actions", description: "Map & transform" },
-  { type: "condition", label: "Condition", icon: Split, color: "#FF9800", bg: "rgba(255,152,0,0.15)", category: "logic", description: "If/else branch" },
-  { type: "delay", label: "Delay/Wait", icon: Timer, color: "#795548", bg: "rgba(121,85,72,0.15)", category: "logic", description: "Wait for time" },
-  { type: "loop", label: "Loop/Iterate", icon: Merge, color: "#607D8B", bg: "rgba(96,125,139,0.15)", category: "logic", description: "Iterate over list" },
-  { type: "ai_agent", label: "AI Agent", icon: Bot, color: "#7C4DFF", bg: "rgba(124,77,255,0.15)", category: "ai", description: "AI processing" },
-  { type: "approval", label: "Approval Gate", icon: Shield, color: "#F44336", bg: "rgba(244,67,54,0.15)", category: "logic", description: "Require approval" },
-  { type: "end", label: "End", icon: CheckCircle, color: "#00C853", bg: "rgba(0,200,83,0.15)", category: "logic", description: "Workflow end" },
+  {
+    type: "trigger",
+    label: "Event Trigger",
+    icon: Zap,
+    color: "#FF9800",
+    bg: "rgba(255,152,0,0.15)",
+    category: "triggers",
+    description: "Start on event",
+  },
+  {
+    type: "webhook",
+    label: "Webhook",
+    icon: Webhook,
+    color: "#7C4DFF",
+    bg: "rgba(124,77,255,0.15)",
+    category: "triggers",
+    description: "HTTP webhook",
+  },
+  {
+    type: "action",
+    label: "Action Step",
+    icon: Play,
+    color: "#0066FF",
+    bg: "rgba(0,102,255,0.15)",
+    category: "actions",
+    description: "Execute action",
+  },
+  {
+    type: "email",
+    label: "Send Email",
+    icon: Mail,
+    color: "#FF4081",
+    bg: "rgba(255,64,129,0.15)",
+    category: "actions",
+    description: "Send email",
+  },
+  {
+    type: "slack",
+    label: "Slack Message",
+    icon: MessageSquare,
+    color: "#00C853",
+    bg: "rgba(0,200,83,0.15)",
+    category: "actions",
+    description: "Post to Slack",
+  },
+  {
+    type: "api_call",
+    label: "API Call",
+    icon: Globe,
+    color: "#00BCD4",
+    bg: "rgba(0,188,212,0.15)",
+    category: "integrations",
+    description: "Call external API",
+  },
+  {
+    type: "transform",
+    label: "Transform Data",
+    icon: Code,
+    color: "#9E9E9E",
+    bg: "rgba(158,158,158,0.15)",
+    category: "actions",
+    description: "Map & transform",
+  },
+  {
+    type: "condition",
+    label: "Condition",
+    icon: Split,
+    color: "#FF9800",
+    bg: "rgba(255,152,0,0.15)",
+    category: "logic",
+    description: "If/else branch",
+  },
+  {
+    type: "delay",
+    label: "Delay/Wait",
+    icon: Timer,
+    color: "#795548",
+    bg: "rgba(121,85,72,0.15)",
+    category: "logic",
+    description: "Wait for time",
+  },
+  {
+    type: "loop",
+    label: "Loop/Iterate",
+    icon: Merge,
+    color: "#607D8B",
+    bg: "rgba(96,125,139,0.15)",
+    category: "logic",
+    description: "Iterate over list",
+  },
+  {
+    type: "ai_agent",
+    label: "AI Agent",
+    icon: Bot,
+    color: "#7C4DFF",
+    bg: "rgba(124,77,255,0.15)",
+    category: "ai",
+    description: "AI processing",
+  },
+  {
+    type: "approval",
+    label: "Approval Gate",
+    icon: Shield,
+    color: "#F44336",
+    bg: "rgba(244,67,54,0.15)",
+    category: "logic",
+    description: "Require approval",
+  },
+  {
+    type: "end",
+    label: "End",
+    icon: CheckCircle,
+    color: "#00C853",
+    bg: "rgba(0,200,83,0.15)",
+    category: "logic",
+    description: "Workflow end",
+  },
 ];
 
 const categoryLabels: Record<string, string> = {
@@ -113,12 +217,60 @@ const categoryLabels: Record<string, string> = {
 // Initial workflow for demo
 // ========================================
 const initialNodes: CanvasNode[] = [
-  { id: "n1", type: "trigger", label: "New Lead Created", x: 100, y: 100, config: { event: "lead.created", source: "Salesforce" }, status: "success" },
-  { id: "n2", type: "condition", label: "APAC Region?", x: 400, y: 100, config: { field: "region", operator: "equals", value: "APAC" }, status: "success" },
-  { id: "n3", type: "ai_agent", label: "Score Lead", x: 700, y: 40, config: { model: "gpt-4", prompt: "Score lead based on firmographics" }, status: "success" },
-  { id: "n4", type: "slack", label: "Notify Non-APAC Team", x: 700, y: 220, config: { channel: "#sales-global", message: "New non-APAC lead assigned" }, status: "idle" },
-  { id: "n5", type: "action", label: "Assign to APAC Rep", x: 1000, y: 40, config: { action: "assign_owner", team: "APAC Sales" }, status: "running" },
-  { id: "n6", type: "email", label: "Welcome Email", x: 1300, y: 40, config: { template: "welcome_lead", subject: "Welcome to IntegrateWise" }, status: "idle" },
+  {
+    id: "n1",
+    type: "trigger",
+    label: "New Lead Created",
+    x: 100,
+    y: 100,
+    config: { event: "lead.created", source: "Salesforce" },
+    status: "success",
+  },
+  {
+    id: "n2",
+    type: "condition",
+    label: "APAC Region?",
+    x: 400,
+    y: 100,
+    config: { field: "region", operator: "equals", value: "APAC" },
+    status: "success",
+  },
+  {
+    id: "n3",
+    type: "ai_agent",
+    label: "Score Lead",
+    x: 700,
+    y: 40,
+    config: { model: "gpt-4", prompt: "Score lead based on firmographics" },
+    status: "success",
+  },
+  {
+    id: "n4",
+    type: "slack",
+    label: "Notify Non-APAC Team",
+    x: 700,
+    y: 220,
+    config: { channel: "#sales-global", message: "New non-APAC lead assigned" },
+    status: "idle",
+  },
+  {
+    id: "n5",
+    type: "action",
+    label: "Assign to APAC Rep",
+    x: 1000,
+    y: 40,
+    config: { action: "assign_owner", team: "APAC Sales" },
+    status: "running",
+  },
+  {
+    id: "n6",
+    type: "email",
+    label: "Welcome Email",
+    x: 1300,
+    y: 40,
+    config: { template: "welcome_lead", subject: "Welcome to IntegrateWise" },
+    status: "idle",
+  },
   { id: "n7", type: "end", label: "Done", x: 1550, y: 40, config: {}, status: "idle" },
 ];
 
@@ -138,8 +290,15 @@ export function WorkflowCanvas() {
   const [nodes, setNodes] = useState<CanvasNode[]>(initialNodes);
   const [connections, setConnections] = useState<Connection[]>(initialConnections);
   const [selectedNode, setSelectedNode] = useState<string | null>(null);
-  const [dragState, setDragState] = useState<{ nodeId: string; offsetX: number; offsetY: number } | null>(null);
-  const [connectingFrom, setConnectingFrom] = useState<{ nodeId: string; port: "output" | "true" | "false" } | null>(null);
+  const [dragState, setDragState] = useState<{
+    nodeId: string;
+    offsetX: number;
+    offsetY: number;
+  } | null>(null);
+  const [connectingFrom, setConnectingFrom] = useState<{
+    nodeId: string;
+    port: "output" | "true" | "false";
+  } | null>(null);
   const [panOffset, setPanOffset] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(0.85);
   const [isPanning, setIsPanning] = useState(false);
@@ -155,38 +314,48 @@ export function WorkflowCanvas() {
   const NODE_HEIGHT = 72;
 
   // Handle node drag
-  const handleMouseDown = useCallback((e: React.MouseEvent, nodeId: string) => {
-    e.stopPropagation();
-    const node = nodes.find((n) => n.id === nodeId);
-    if (!node) return;
-    const rect = canvasRef.current?.getBoundingClientRect();
-    if (!rect) return;
-    setDragState({
-      nodeId,
-      offsetX: (e.clientX - rect.left) / zoom - panOffset.x - node.x,
-      offsetY: (e.clientY - rect.top) / zoom - panOffset.y - node.y,
-    });
-    setSelectedNode(nodeId);
-    setShowConfigPanel(true);
-  }, [nodes, zoom, panOffset]);
-
-  const handleMouseMove = useCallback((e: React.MouseEvent) => {
-    if (dragState) {
+  const handleMouseDown = useCallback(
+    (e: React.MouseEvent, nodeId: string) => {
+      e.stopPropagation();
+      const node = nodes.find((n) => n.id === nodeId);
+      if (!node) return;
       const rect = canvasRef.current?.getBoundingClientRect();
       if (!rect) return;
-      const x = (e.clientX - rect.left) / zoom - panOffset.x - dragState.offsetX;
-      const y = (e.clientY - rect.top) / zoom - panOffset.y - dragState.offsetY;
-      setNodes((prev) =>
-        prev.map((n) => (n.id === dragState.nodeId ? { ...n, x: Math.round(x / 10) * 10, y: Math.round(y / 10) * 10 } : n))
-      );
-    }
-    if (isPanning) {
-      const dx = e.clientX - panStart.x;
-      const dy = e.clientY - panStart.y;
-      setPanOffset((prev) => ({ x: prev.x + dx / zoom, y: prev.y + dy / zoom }));
-      setPanStart({ x: e.clientX, y: e.clientY });
-    }
-  }, [dragState, isPanning, panStart, zoom, panOffset]);
+      setDragState({
+        nodeId,
+        offsetX: (e.clientX - rect.left) / zoom - panOffset.x - node.x,
+        offsetY: (e.clientY - rect.top) / zoom - panOffset.y - node.y,
+      });
+      setSelectedNode(nodeId);
+      setShowConfigPanel(true);
+    },
+    [nodes, zoom, panOffset]
+  );
+
+  const handleMouseMove = useCallback(
+    (e: React.MouseEvent) => {
+      if (dragState) {
+        const rect = canvasRef.current?.getBoundingClientRect();
+        if (!rect) return;
+        const x = (e.clientX - rect.left) / zoom - panOffset.x - dragState.offsetX;
+        const y = (e.clientY - rect.top) / zoom - panOffset.y - dragState.offsetY;
+        setNodes((prev) =>
+          prev.map((n) =>
+            n.id === dragState.nodeId
+              ? { ...n, x: Math.round(x / 10) * 10, y: Math.round(y / 10) * 10 }
+              : n
+          )
+        );
+      }
+      if (isPanning) {
+        const dx = e.clientX - panStart.x;
+        const dy = e.clientY - panStart.y;
+        setPanOffset((prev) => ({ x: prev.x + dx / zoom, y: prev.y + dy / zoom }));
+        setPanStart({ x: e.clientX, y: e.clientY });
+      }
+    },
+    [dragState, isPanning, panStart, zoom, panOffset]
+  );
 
   const handleMouseUp = useCallback(() => {
     setDragState(null);
@@ -229,7 +398,11 @@ export function WorkflowCanvas() {
   };
 
   // Start connecting
-  const handlePortClick = (e: React.MouseEvent, nodeId: string, port: "output" | "true" | "false") => {
+  const handlePortClick = (
+    e: React.MouseEvent,
+    nodeId: string,
+    port: "output" | "true" | "false"
+  ) => {
     e.stopPropagation();
     if (connectingFrom) {
       // Complete connection
@@ -239,7 +412,12 @@ export function WorkflowCanvas() {
           from: connectingFrom.nodeId,
           to: nodeId,
           fromPort: connectingFrom.port,
-          label: connectingFrom.port === "true" ? "Yes" : connectingFrom.port === "false" ? "No" : undefined,
+          label:
+            connectingFrom.port === "true"
+              ? "Yes"
+              : connectingFrom.port === "false"
+                ? "No"
+                : undefined,
         };
         setConnections((prev) => [...prev, newConn]);
       }
@@ -263,12 +441,18 @@ export function WorkflowCanvas() {
       if (i < orderedNodes.length) {
         setNodes((prev) =>
           prev.map((n) =>
-            n.id === orderedNodes[i].id ? { ...n, status: "running" } : n.status === "running" ? { ...n, status: "success" } : n
+            n.id === orderedNodes[i].id
+              ? { ...n, status: "running" }
+              : n.status === "running"
+                ? { ...n, status: "success" }
+                : n
           )
         );
         i++;
       } else {
-        setNodes((prev) => prev.map((n) => (n.status === "running" ? { ...n, status: "success" } : n)));
+        setNodes((prev) =>
+          prev.map((n) => (n.status === "running" ? { ...n, status: "success" } : n))
+        );
         setIsRunning(false);
         clearInterval(interval);
       }
@@ -294,7 +478,9 @@ export function WorkflowCanvas() {
   };
 
   const selectedNodeData = nodes.find((n) => n.id === selectedNode);
-  const selectedTemplate = selectedNodeData ? nodeTemplates.find((t) => t.type === selectedNodeData.type) : null;
+  const selectedTemplate = selectedNodeData
+    ? nodeTemplates.find((t) => t.type === selectedNodeData.type)
+    : null;
 
   return (
     <div className="h-full flex flex-col overflow-hidden">
@@ -310,27 +496,55 @@ export function WorkflowCanvas() {
               style={{ fontWeight: 600 }}
             />
           </div>
-          <span className="text-[10px] px-2 py-0.5 rounded-full bg-[var(--iw-success)]/10 text-[var(--iw-success)]" style={{ fontWeight: 500 }}>
+          <span
+            className="text-[10px] px-2 py-0.5 rounded-full bg-[var(--iw-success)]/10 text-[var(--iw-success)]"
+            style={{ fontWeight: 500 }}
+          >
             Draft
           </span>
-          <span className="text-[10px] text-muted-foreground">{nodes.length} nodes · {connections.length} connections</span>
+          <span className="text-[10px] text-muted-foreground">
+            {nodes.length} nodes · {connections.length} connections
+          </span>
         </div>
         <div className="flex items-center gap-2">
-          <button className="p-1.5 rounded-md hover:bg-secondary transition-colors text-muted-foreground" title="Undo">
+          <button
+            className="p-1.5 rounded-md hover:bg-secondary transition-colors text-muted-foreground"
+            title="Undo"
+          >
             <Undo2 className="w-4 h-4" />
           </button>
-          <button className="p-1.5 rounded-md hover:bg-secondary transition-colors text-muted-foreground" title="Redo">
+          <button
+            className="p-1.5 rounded-md hover:bg-secondary transition-colors text-muted-foreground"
+            title="Redo"
+          >
             <Redo2 className="w-4 h-4" />
           </button>
           <div className="w-px h-5 bg-border mx-1" />
-          <button onClick={() => setZoom((z) => Math.min(z + 0.1, 2))} className="p-1.5 rounded-md hover:bg-secondary transition-colors text-muted-foreground" title="Zoom In">
+          <button
+            onClick={() => setZoom((z) => Math.min(z + 0.1, 2))}
+            className="p-1.5 rounded-md hover:bg-secondary transition-colors text-muted-foreground"
+            title="Zoom In"
+          >
             <ZoomIn className="w-4 h-4" />
           </button>
-          <span className="text-[10px] text-muted-foreground min-w-[40px] text-center">{Math.round(zoom * 100)}%</span>
-          <button onClick={() => setZoom((z) => Math.max(z - 0.1, 0.3))} className="p-1.5 rounded-md hover:bg-secondary transition-colors text-muted-foreground" title="Zoom Out">
+          <span className="text-[10px] text-muted-foreground min-w-[40px] text-center">
+            {Math.round(zoom * 100)}%
+          </span>
+          <button
+            onClick={() => setZoom((z) => Math.max(z - 0.1, 0.3))}
+            className="p-1.5 rounded-md hover:bg-secondary transition-colors text-muted-foreground"
+            title="Zoom Out"
+          >
             <ZoomOut className="w-4 h-4" />
           </button>
-          <button onClick={() => { setZoom(0.85); setPanOffset({ x: 0, y: 0 }); }} className="p-1.5 rounded-md hover:bg-secondary transition-colors text-muted-foreground" title="Fit">
+          <button
+            onClick={() => {
+              setZoom(0.85);
+              setPanOffset({ x: 0, y: 0 });
+            }}
+            className="p-1.5 rounded-md hover:bg-secondary transition-colors text-muted-foreground"
+            title="Fit"
+          >
             <Maximize2 className="w-4 h-4" />
           </button>
           <div className="w-px h-5 bg-border mx-1" />
@@ -338,7 +552,9 @@ export function WorkflowCanvas() {
             onClick={simulateRun}
             disabled={isRunning}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs text-white transition-all ${
-              isRunning ? "bg-[var(--iw-warning)] animate-pulse" : "bg-[var(--iw-success)] hover:opacity-90"
+              isRunning
+                ? "bg-[var(--iw-warning)] animate-pulse"
+                : "bg-[var(--iw-success)] hover:opacity-90"
             }`}
           >
             <Play className="w-3.5 h-3.5" />
@@ -356,8 +572,13 @@ export function WorkflowCanvas() {
           <div className="w-[220px] border-r border-border bg-card overflow-y-auto flex-shrink-0">
             <div className="p-3">
               <div className="flex items-center justify-between mb-3">
-                <span className="text-xs" style={{ fontWeight: 600 }}>Node Palette</span>
-                <button onClick={() => setShowNodePanel(false)} className="p-0.5 rounded hover:bg-secondary transition-colors">
+                <span className="text-xs" style={{ fontWeight: 600 }}>
+                  Node Palette
+                </span>
+                <button
+                  onClick={() => setShowNodePanel(false)}
+                  className="p-0.5 rounded hover:bg-secondary transition-colors"
+                >
                   <X className="w-3 h-3 text-muted-foreground" />
                 </button>
               </div>
@@ -365,7 +586,10 @@ export function WorkflowCanvas() {
                 const catNodes = nodeTemplates.filter((t) => t.category === catKey);
                 return (
                   <div key={catKey} className="mb-3">
-                    <div className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1.5 px-1" style={{ fontWeight: 600 }}>
+                    <div
+                      className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1.5 px-1"
+                      style={{ fontWeight: 600 }}
+                    >
                       {catLabel}
                     </div>
                     <div className="space-y-1">
@@ -379,13 +603,17 @@ export function WorkflowCanvas() {
                           >
                             <div
                               className="w-7 h-7 rounded flex items-center justify-center flex-shrink-0"
-                              style={{ backgroundColor: template.bg }}
+                              style={{ backgroundColor: template.bg, color: template.color }}
                             >
-                              <Icon className="w-3.5 h-3.5" style={{ color: template.color }} />
+                              <Icon className="w-3.5 h-3.5" />
                             </div>
                             <div className="min-w-0">
-                              <div className="text-[11px] truncate" style={{ fontWeight: 500 }}>{template.label}</div>
-                              <div className="text-[9px] text-muted-foreground truncate">{template.description}</div>
+                              <div className="text-[11px] truncate" style={{ fontWeight: 500 }}>
+                                {template.label}
+                              </div>
+                              <div className="text-[9px] text-muted-foreground truncate">
+                                {template.description}
+                              </div>
                             </div>
                             <Plus className="w-3 h-3 text-muted-foreground opacity-0 group-hover:opacity-100 flex-shrink-0" />
                           </button>
@@ -410,9 +638,19 @@ export function WorkflowCanvas() {
           style={{ background: "var(--background)" }}
         >
           {/* Grid Pattern */}
-          <svg className="absolute inset-0 w-full h-full pointer-events-none" style={{ opacity: 0.3 }}>
+          <svg
+            className="absolute inset-0 w-full h-full pointer-events-none"
+            style={{ opacity: 0.3 }}
+          >
             <defs>
-              <pattern id="grid" width={20 * zoom} height={20 * zoom} patternUnits="userSpaceOnUse" x={(panOffset.x * zoom) % (20 * zoom)} y={(panOffset.y * zoom) % (20 * zoom)}>
+              <pattern
+                id="grid"
+                width={20 * zoom}
+                height={20 * zoom}
+                patternUnits="userSpaceOnUse"
+                x={(panOffset.x * zoom) % (20 * zoom)}
+                y={(panOffset.y * zoom) % (20 * zoom)}
+              >
                 <circle cx="1" cy="1" r="0.5" fill="var(--muted-foreground)" opacity="0.3" />
               </pattern>
             </defs>
@@ -431,7 +669,10 @@ export function WorkflowCanvas() {
 
           {/* Connection Mode Indicator */}
           {connectingFrom && (
-            <div className="absolute top-3 left-1/2 -translate-x-1/2 z-10 px-3 py-1.5 rounded-md bg-primary/10 border border-primary/30 text-xs text-primary" style={{ fontWeight: 500 }}>
+            <div
+              className="absolute top-3 left-1/2 -translate-x-1/2 z-10 px-3 py-1.5 rounded-md bg-primary/10 border border-primary/30 text-xs text-primary"
+              style={{ fontWeight: 500 }}
+            >
               Click a node's input port to connect · Press Escape to cancel
             </div>
           )}
@@ -455,10 +696,24 @@ export function WorkflowCanvas() {
               style={{ overflow: "visible" }}
             >
               <defs>
-                <marker id="arrowhead" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <marker
+                  id="arrowhead"
+                  markerWidth="8"
+                  markerHeight="6"
+                  refX="8"
+                  refY="3"
+                  orient="auto"
+                >
                   <polygon points="0 0, 8 3, 0 6" fill="var(--muted-foreground)" opacity="0.5" />
                 </marker>
-                <marker id="arrowhead-active" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <marker
+                  id="arrowhead-active"
+                  markerWidth="8"
+                  markerHeight="6"
+                  refX="8"
+                  refY="3"
+                  orient="auto"
+                >
                   <polygon points="0 0, 8 3, 0 6" fill="var(--primary)" />
                 </marker>
               </defs>
@@ -510,10 +765,15 @@ export function WorkflowCanvas() {
               const isCondition = node.type === "condition";
 
               const statusBorderColor =
-                node.status === "running" ? "var(--iw-warning)" :
-                node.status === "success" ? "var(--iw-success)" :
-                node.status === "error" ? "var(--iw-danger)" :
-                isSelected ? "var(--primary)" : "var(--border)";
+                node.status === "running"
+                  ? "var(--iw-warning)"
+                  : node.status === "success"
+                    ? "var(--iw-success)"
+                    : node.status === "error"
+                      ? "var(--iw-danger)"
+                      : isSelected
+                        ? "var(--primary)"
+                        : "var(--border)";
 
               return (
                 <div
@@ -547,9 +807,11 @@ export function WorkflowCanvas() {
                       }`}
                       style={{
                         backgroundColor:
-                          node.status === "success" ? "var(--iw-success)" :
-                          node.status === "running" ? "var(--iw-warning)" :
-                          "var(--iw-danger)",
+                          node.status === "success"
+                            ? "var(--iw-success)"
+                            : node.status === "running"
+                              ? "var(--iw-warning)"
+                              : "var(--iw-danger)",
                       }}
                     >
                       {node.status === "success" && <CheckCircle className="w-2 h-2 text-white" />}
@@ -561,13 +823,17 @@ export function WorkflowCanvas() {
                   <div className="flex items-center gap-2.5 p-2.5 h-full">
                     <div
                       className="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0"
-                      style={{ backgroundColor: template.bg }}
+                      style={{ backgroundColor: template.bg, color: template.color }}
                     >
-                      <Icon className="w-4 h-4" style={{ color: template.color }} />
+                      <Icon className="w-4 h-4" />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <div className="text-[11px] truncate" style={{ fontWeight: 600 }}>{node.label}</div>
-                      <div className="text-[9px] text-muted-foreground truncate">{template.description}</div>
+                      <div className="text-[11px] truncate" style={{ fontWeight: 600 }}>
+                        {node.label}
+                      </div>
+                      <div className="text-[9px] text-muted-foreground truncate">
+                        {template.description}
+                      </div>
                     </div>
                   </div>
 
@@ -602,7 +868,12 @@ export function WorkflowCanvas() {
                         onClick={(e) => handlePortClick(e, node.id, "true")}
                         title="True"
                       >
-                        <span className="absolute -right-4 top-1/2 -translate-y-1/2 text-[8px] text-[var(--iw-success)]" style={{ fontWeight: 600 }}>T</span>
+                        <span
+                          className="absolute -right-4 top-1/2 -translate-y-1/2 text-[8px] text-[var(--iw-success)]"
+                          style={{ fontWeight: 600 }}
+                        >
+                          T
+                        </span>
                       </div>
                       <div
                         className="absolute -right-[7px] top-2/3 -translate-y-1/2 w-3.5 h-3.5 rounded-full border-2 bg-card cursor-crosshair hover:bg-[var(--iw-danger)] hover:border-[var(--iw-danger)] transition-colors z-20"
@@ -610,7 +881,12 @@ export function WorkflowCanvas() {
                         onClick={(e) => handlePortClick(e, node.id, "false")}
                         title="False"
                       >
-                        <span className="absolute -right-4 top-1/2 -translate-y-1/2 text-[8px] text-[var(--iw-danger)]" style={{ fontWeight: 600 }}>F</span>
+                        <span
+                          className="absolute -right-4 top-1/2 -translate-y-1/2 text-[8px] text-[var(--iw-danger)]"
+                          style={{ fontWeight: 600 }}
+                        >
+                          F
+                        </span>
                       </div>
                     </>
                   )}
@@ -663,12 +939,23 @@ export function WorkflowCanvas() {
           <div className="w-[280px] border-l border-border bg-card overflow-y-auto flex-shrink-0">
             <div className="p-3 border-b border-border flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <div className="w-6 h-6 rounded flex items-center justify-center" style={{ backgroundColor: selectedTemplate.bg }}>
-                  {(() => { const Icon = selectedTemplate.icon; return <Icon className="w-3.5 h-3.5" style={{ color: selectedTemplate.color }} />; })()}
+                <div
+                  className="w-6 h-6 rounded flex items-center justify-center"
+                  style={{ backgroundColor: selectedTemplate.bg, color: selectedTemplate.color }}
+                >
+                  {(() => {
+                    const Icon = selectedTemplate.icon;
+                    return <Icon className="w-3.5 h-3.5" />;
+                  })()}
                 </div>
-                <span className="text-xs" style={{ fontWeight: 600 }}>Configure Node</span>
+                <span className="text-xs" style={{ fontWeight: 600 }}>
+                  Configure Node
+                </span>
               </div>
-              <button onClick={() => setShowConfigPanel(false)} className="p-0.5 rounded hover:bg-secondary transition-colors">
+              <button
+                onClick={() => setShowConfigPanel(false)}
+                className="p-0.5 rounded hover:bg-secondary transition-colors"
+              >
                 <X className="w-3 h-3 text-muted-foreground" />
               </button>
             </div>
@@ -676,11 +963,18 @@ export function WorkflowCanvas() {
             <div className="p-3 space-y-3">
               {/* Node Label */}
               <div>
-                <label className="text-[10px] text-muted-foreground mb-1 block uppercase tracking-wider" style={{ fontWeight: 500 }}>Label</label>
+                <label
+                  className="text-[10px] text-muted-foreground mb-1 block uppercase tracking-wider"
+                  style={{ fontWeight: 500 }}
+                >
+                  Label
+                </label>
                 <input
                   value={selectedNodeData.label}
                   onChange={(e) =>
-                    setNodes((prev) => prev.map((n) => (n.id === selectedNode ? { ...n, label: e.target.value } : n)))
+                    setNodes((prev) =>
+                      prev.map((n) => (n.id === selectedNode ? { ...n, label: e.target.value } : n))
+                    )
                   }
                   className="w-full px-2.5 py-1.5 bg-secondary rounded-md text-xs border-none outline-none focus:ring-2 focus:ring-primary/20"
                 />
@@ -688,29 +982,48 @@ export function WorkflowCanvas() {
 
               {/* Type */}
               <div>
-                <label className="text-[10px] text-muted-foreground mb-1 block uppercase tracking-wider" style={{ fontWeight: 500 }}>Type</label>
-                <div className="text-[11px] px-2.5 py-1.5 bg-secondary rounded-md" style={{ fontWeight: 500 }}>
+                <label
+                  className="text-[10px] text-muted-foreground mb-1 block uppercase tracking-wider"
+                  style={{ fontWeight: 500 }}
+                >
+                  Type
+                </label>
+                <div
+                  className="text-[11px] px-2.5 py-1.5 bg-secondary rounded-md"
+                  style={{ fontWeight: 500 }}
+                >
                   {selectedTemplate.label}
                 </div>
               </div>
 
               {/* Status */}
               <div>
-                <label className="text-[10px] text-muted-foreground mb-1 block uppercase tracking-wider" style={{ fontWeight: 500 }}>Status</label>
+                <label
+                  className="text-[10px] text-muted-foreground mb-1 block uppercase tracking-wider"
+                  style={{ fontWeight: 500 }}
+                >
+                  Status
+                </label>
                 <span
                   className="text-[10px] px-2 py-0.5 rounded capitalize"
                   style={{
                     fontWeight: 500,
                     backgroundColor:
-                      selectedNodeData.status === "success" ? "rgba(0,200,83,0.1)" :
-                      selectedNodeData.status === "running" ? "rgba(255,152,0,0.1)" :
-                      selectedNodeData.status === "error" ? "rgba(244,67,54,0.1)" :
-                      "var(--secondary)",
+                      selectedNodeData.status === "success"
+                        ? "rgba(0,200,83,0.1)"
+                        : selectedNodeData.status === "running"
+                          ? "rgba(255,152,0,0.1)"
+                          : selectedNodeData.status === "error"
+                            ? "rgba(244,67,54,0.1)"
+                            : "var(--secondary)",
                     color:
-                      selectedNodeData.status === "success" ? "#00C853" :
-                      selectedNodeData.status === "running" ? "#FF9800" :
-                      selectedNodeData.status === "error" ? "#F44336" :
-                      "var(--muted-foreground)",
+                      selectedNodeData.status === "success"
+                        ? "#00C853"
+                        : selectedNodeData.status === "running"
+                          ? "#FF9800"
+                          : selectedNodeData.status === "error"
+                            ? "#F44336"
+                            : "var(--muted-foreground)",
                   }}
                 >
                   {selectedNodeData.status || "idle"}
@@ -721,7 +1034,12 @@ export function WorkflowCanvas() {
               {selectedNodeData.type === "trigger" && (
                 <>
                   <div>
-                    <label className="text-[10px] text-muted-foreground mb-1 block uppercase tracking-wider" style={{ fontWeight: 500 }}>Event</label>
+                    <label
+                      className="text-[10px] text-muted-foreground mb-1 block uppercase tracking-wider"
+                      style={{ fontWeight: 500 }}
+                    >
+                      Event
+                    </label>
                     <select className="w-full px-2.5 py-1.5 bg-secondary rounded-md text-xs border-none outline-none cursor-pointer">
                       <option>lead.created</option>
                       <option>deal.updated</option>
@@ -731,7 +1049,12 @@ export function WorkflowCanvas() {
                     </select>
                   </div>
                   <div>
-                    <label className="text-[10px] text-muted-foreground mb-1 block uppercase tracking-wider" style={{ fontWeight: 500 }}>Source</label>
+                    <label
+                      className="text-[10px] text-muted-foreground mb-1 block uppercase tracking-wider"
+                      style={{ fontWeight: 500 }}
+                    >
+                      Source
+                    </label>
                     <select className="w-full px-2.5 py-1.5 bg-secondary rounded-md text-xs border-none outline-none cursor-pointer">
                       <option>Salesforce</option>
                       <option>HubSpot</option>
@@ -745,7 +1068,12 @@ export function WorkflowCanvas() {
               {selectedNodeData.type === "condition" && (
                 <>
                   <div>
-                    <label className="text-[10px] text-muted-foreground mb-1 block uppercase tracking-wider" style={{ fontWeight: 500 }}>Field</label>
+                    <label
+                      className="text-[10px] text-muted-foreground mb-1 block uppercase tracking-wider"
+                      style={{ fontWeight: 500 }}
+                    >
+                      Field
+                    </label>
                     <input
                       defaultValue={selectedNodeData.config.field || ""}
                       className="w-full px-2.5 py-1.5 bg-secondary rounded-md text-xs border-none outline-none focus:ring-2 focus:ring-primary/20"
@@ -753,7 +1081,12 @@ export function WorkflowCanvas() {
                     />
                   </div>
                   <div>
-                    <label className="text-[10px] text-muted-foreground mb-1 block uppercase tracking-wider" style={{ fontWeight: 500 }}>Operator</label>
+                    <label
+                      className="text-[10px] text-muted-foreground mb-1 block uppercase tracking-wider"
+                      style={{ fontWeight: 500 }}
+                    >
+                      Operator
+                    </label>
                     <select className="w-full px-2.5 py-1.5 bg-secondary rounded-md text-xs border-none outline-none cursor-pointer">
                       <option>equals</option>
                       <option>not equals</option>
@@ -763,7 +1096,12 @@ export function WorkflowCanvas() {
                     </select>
                   </div>
                   <div>
-                    <label className="text-[10px] text-muted-foreground mb-1 block uppercase tracking-wider" style={{ fontWeight: 500 }}>Value</label>
+                    <label
+                      className="text-[10px] text-muted-foreground mb-1 block uppercase tracking-wider"
+                      style={{ fontWeight: 500 }}
+                    >
+                      Value
+                    </label>
                     <input
                       defaultValue={selectedNodeData.config.value || ""}
                       className="w-full px-2.5 py-1.5 bg-secondary rounded-md text-xs border-none outline-none focus:ring-2 focus:ring-primary/20"
@@ -776,7 +1114,12 @@ export function WorkflowCanvas() {
               {selectedNodeData.type === "email" && (
                 <>
                   <div>
-                    <label className="text-[10px] text-muted-foreground mb-1 block uppercase tracking-wider" style={{ fontWeight: 500 }}>Template</label>
+                    <label
+                      className="text-[10px] text-muted-foreground mb-1 block uppercase tracking-wider"
+                      style={{ fontWeight: 500 }}
+                    >
+                      Template
+                    </label>
                     <select className="w-full px-2.5 py-1.5 bg-secondary rounded-md text-xs border-none outline-none cursor-pointer">
                       <option>welcome_lead</option>
                       <option>follow_up</option>
@@ -785,7 +1128,12 @@ export function WorkflowCanvas() {
                     </select>
                   </div>
                   <div>
-                    <label className="text-[10px] text-muted-foreground mb-1 block uppercase tracking-wider" style={{ fontWeight: 500 }}>Subject</label>
+                    <label
+                      className="text-[10px] text-muted-foreground mb-1 block uppercase tracking-wider"
+                      style={{ fontWeight: 500 }}
+                    >
+                      Subject
+                    </label>
                     <input
                       defaultValue={selectedNodeData.config.subject || ""}
                       className="w-full px-2.5 py-1.5 bg-secondary rounded-md text-xs border-none outline-none focus:ring-2 focus:ring-primary/20"
@@ -798,7 +1146,12 @@ export function WorkflowCanvas() {
               {selectedNodeData.type === "slack" && (
                 <>
                   <div>
-                    <label className="text-[10px] text-muted-foreground mb-1 block uppercase tracking-wider" style={{ fontWeight: 500 }}>Channel</label>
+                    <label
+                      className="text-[10px] text-muted-foreground mb-1 block uppercase tracking-wider"
+                      style={{ fontWeight: 500 }}
+                    >
+                      Channel
+                    </label>
                     <input
                       defaultValue={selectedNodeData.config.channel || ""}
                       className="w-full px-2.5 py-1.5 bg-secondary rounded-md text-xs border-none outline-none focus:ring-2 focus:ring-primary/20"
@@ -806,7 +1159,12 @@ export function WorkflowCanvas() {
                     />
                   </div>
                   <div>
-                    <label className="text-[10px] text-muted-foreground mb-1 block uppercase tracking-wider" style={{ fontWeight: 500 }}>Message</label>
+                    <label
+                      className="text-[10px] text-muted-foreground mb-1 block uppercase tracking-wider"
+                      style={{ fontWeight: 500 }}
+                    >
+                      Message
+                    </label>
                     <textarea
                       defaultValue={selectedNodeData.config.message || ""}
                       className="w-full px-2.5 py-1.5 bg-secondary rounded-md text-xs border-none outline-none focus:ring-2 focus:ring-primary/20 resize-none h-16"
@@ -819,7 +1177,12 @@ export function WorkflowCanvas() {
               {selectedNodeData.type === "ai_agent" && (
                 <>
                   <div>
-                    <label className="text-[10px] text-muted-foreground mb-1 block uppercase tracking-wider" style={{ fontWeight: 500 }}>Model</label>
+                    <label
+                      className="text-[10px] text-muted-foreground mb-1 block uppercase tracking-wider"
+                      style={{ fontWeight: 500 }}
+                    >
+                      Model
+                    </label>
                     <select className="w-full px-2.5 py-1.5 bg-secondary rounded-md text-xs border-none outline-none cursor-pointer">
                       <option>gpt-4</option>
                       <option>gpt-4-turbo</option>
@@ -828,7 +1191,12 @@ export function WorkflowCanvas() {
                     </select>
                   </div>
                   <div>
-                    <label className="text-[10px] text-muted-foreground mb-1 block uppercase tracking-wider" style={{ fontWeight: 500 }}>Prompt</label>
+                    <label
+                      className="text-[10px] text-muted-foreground mb-1 block uppercase tracking-wider"
+                      style={{ fontWeight: 500 }}
+                    >
+                      Prompt
+                    </label>
                     <textarea
                       defaultValue={selectedNodeData.config.prompt || ""}
                       className="w-full px-2.5 py-1.5 bg-secondary rounded-md text-xs border-none outline-none focus:ring-2 focus:ring-primary/20 resize-none h-20"
@@ -841,7 +1209,12 @@ export function WorkflowCanvas() {
               {selectedNodeData.type === "delay" && (
                 <>
                   <div>
-                    <label className="text-[10px] text-muted-foreground mb-1 block uppercase tracking-wider" style={{ fontWeight: 500 }}>Duration</label>
+                    <label
+                      className="text-[10px] text-muted-foreground mb-1 block uppercase tracking-wider"
+                      style={{ fontWeight: 500 }}
+                    >
+                      Duration
+                    </label>
                     <div className="flex gap-2">
                       <input
                         type="number"
@@ -861,7 +1234,12 @@ export function WorkflowCanvas() {
               {selectedNodeData.type === "approval" && (
                 <>
                   <div>
-                    <label className="text-[10px] text-muted-foreground mb-1 block uppercase tracking-wider" style={{ fontWeight: 500 }}>Approvers</label>
+                    <label
+                      className="text-[10px] text-muted-foreground mb-1 block uppercase tracking-wider"
+                      style={{ fontWeight: 500 }}
+                    >
+                      Approvers
+                    </label>
                     <select className="w-full px-2.5 py-1.5 bg-secondary rounded-md text-xs border-none outline-none cursor-pointer">
                       <option>Admin (Arun Kumar)</option>
                       <option>Ops Manager (Priya Sharma)</option>
@@ -869,7 +1247,12 @@ export function WorkflowCanvas() {
                     </select>
                   </div>
                   <div>
-                    <label className="text-[10px] text-muted-foreground mb-1 block uppercase tracking-wider" style={{ fontWeight: 500 }}>Timeout</label>
+                    <label
+                      className="text-[10px] text-muted-foreground mb-1 block uppercase tracking-wider"
+                      style={{ fontWeight: 500 }}
+                    >
+                      Timeout
+                    </label>
                     <select className="w-full px-2.5 py-1.5 bg-secondary rounded-md text-xs border-none outline-none cursor-pointer">
                       <option>24 hours</option>
                       <option>48 hours</option>
@@ -882,8 +1265,14 @@ export function WorkflowCanvas() {
 
               {/* Connections */}
               <div className="pt-2 border-t border-border">
-                <label className="text-[10px] text-muted-foreground mb-1.5 block uppercase tracking-wider" style={{ fontWeight: 500 }}>Connections</label>
-                {connections.filter((c) => c.from === selectedNode || c.to === selectedNode).length === 0 ? (
+                <label
+                  className="text-[10px] text-muted-foreground mb-1.5 block uppercase tracking-wider"
+                  style={{ fontWeight: 500 }}
+                >
+                  Connections
+                </label>
+                {connections.filter((c) => c.from === selectedNode || c.to === selectedNode)
+                  .length === 0 ? (
                   <div className="text-[10px] text-muted-foreground italic">No connections</div>
                 ) : (
                   <div className="space-y-1">
@@ -894,10 +1283,15 @@ export function WorkflowCanvas() {
                         const otherNode = nodes.find((n) => n.id === otherNodeId);
                         const direction = c.from === selectedNode ? "→" : "←";
                         return (
-                          <div key={c.id} className="flex items-center justify-between text-[10px] px-2 py-1 rounded bg-secondary/50">
+                          <div
+                            key={c.id}
+                            className="flex items-center justify-between text-[10px] px-2 py-1 rounded bg-secondary/50"
+                          >
                             <span>
                               {direction} {otherNode?.label || "Unknown"}
-                              {c.label && <span className="text-muted-foreground ml-1">({c.label})</span>}
+                              {c.label && (
+                                <span className="text-muted-foreground ml-1">({c.label})</span>
+                              )}
                             </span>
                             <button
                               onClick={() => deleteConnection(c.id)}

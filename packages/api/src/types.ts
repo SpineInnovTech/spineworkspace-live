@@ -14,45 +14,45 @@ export interface Env {
 }
 
 export type EntityType =
-  | 'project'
-  | 'task'
-  | 'customer'
-  | 'opportunity'
-  | 'document'
-  | 'note'
-  | 'metric'
-  | 'event'
-  | 'lead'           // CRM leads from webhooks
-  | 'contact'        // CRM contacts
-  | 'deal'           // Sales deals
-  | 'team_member'
-  | 'compliance'
-  | 'rnd';
+  | "project"
+  | "task"
+  | "customer"
+  | "opportunity"
+  | "document"
+  | "note"
+  | "metric"
+  | "event"
+  | "lead" // CRM leads from webhooks
+  | "contact" // CRM contacts
+  | "deal" // Sales deals
+  | "team_member"
+  | "compliance"
+  | "rnd";
 
 // Webhook source providers
 export type WebhookSource =
-  | 'hubspot'
-  | 'salesforce'
-  | 'pipedrive'
-  | 'linkedin'
-  | 'canva'
-  | 'google_ads'
-  | 'meta'
-  | 'whatsapp'
-  | 'razorpay'
-  | 'stripe'
-  | 'github'
-  | 'vercel'
-  | 'todoist'
-  | 'notion'
-  | 'coda'
-  | 'slack'
-  | 'linear'
-  | 'shopify'
-  | 'manual';
+  | "hubspot"
+  | "salesforce"
+  | "pipedrive"
+  | "linkedin"
+  | "canva"
+  | "google_ads"
+  | "meta"
+  | "whatsapp"
+  | "razorpay"
+  | "stripe"
+  | "github"
+  | "vercel"
+  | "todoist"
+  | "notion"
+  | "coda"
+  | "slack"
+  | "linear"
+  | "shopify"
+  | "manual";
 
-export type EntityStatus = 'active' | 'completed' | 'archived' | 'blocked' | 'pending';
-export type Priority = 'low' | 'medium' | 'high' | 'urgent';
+export type EntityStatus = "active" | "completed" | "archived" | "blocked" | "pending";
+export type Priority = "low" | "medium" | "high" | "urgent";
 
 export interface Entity {
   id: string;

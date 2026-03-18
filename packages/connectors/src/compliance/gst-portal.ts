@@ -1,4 +1,3 @@
-import { z } from "zod";
 import axios, { AxiosInstance } from "axios";
 import { BaseConnector, ConnectorConfig, ConnectorError } from "@integratewise/connector-contracts";
 
@@ -226,7 +225,10 @@ export class GSTPortalConnector extends BaseConnector {
     }
   }
 
-  async downloadGSTReturn(returnType: string, period: string): Promise<{
+  async downloadGSTReturn(
+    returnType: string,
+    period: string
+  ): Promise<{
     fileContent: string; // base64 encoded PDF
     fileName: string;
   }> {
@@ -245,7 +247,10 @@ export class GSTPortalConnector extends BaseConnector {
     }
   }
 
-  async getFilingStatus(returnType: string, period: string): Promise<{
+  async getFilingStatus(
+    returnType: string,
+    period: string
+  ): Promise<{
     status: "not_filed" | "filed" | "pending" | "rejected";
     filing_date?: string;
     due_date: string;
@@ -284,16 +289,15 @@ export class GSTPortalConnector extends BaseConnector {
     }
   }
 
-  async getPaymentHistory(params?: {
-    fromDate?: string;
-    toDate?: string;
-  }): Promise<Array<{
-    date: string;
-    amount: number;
-    reference_number: string;
-    payment_mode: string;
-    status: "success" | "failed" | "pending";
-  }>> {
+  async getPaymentHistory(params?: { fromDate?: string; toDate?: string }): Promise<
+    Array<{
+      date: string;
+      amount: number;
+      reference_number: string;
+      payment_mode: string;
+      status: "success" | "failed" | "pending";
+    }>
+  > {
     try {
       const response = await this.client.get("/payments/history", { params });
       return response.data.payments || [];

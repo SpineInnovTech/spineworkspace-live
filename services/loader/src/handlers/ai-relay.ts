@@ -1,5 +1,5 @@
-import type { Context } from 'hono';
-import { z } from 'zod';
+import type { Context } from "hono";
+import { z } from "zod";
 
 // TODO: Move AIRelayWebhookSchema to @integratewise/types/webhooks and normalizeAIRelayEvent
 // to @integratewise/lib/normalizers once those module exports are available.
@@ -16,7 +16,7 @@ const AIRelayWebhookSchema = z.object({
 // Inline normalizer — not yet exported from @integratewise/lib
 function normalizeAIRelayEvent(event: z.infer<typeof AIRelayWebhookSchema>) {
   return {
-    source: 'ai-relay',
+    source: "ai-relay",
     event_type: event.type,
     event_id: event.id,
     workspace_id: event.workspace_id,
@@ -53,7 +53,7 @@ async function verifyAIRelaySignature(
   rawBody: string,
   signature: string | null,
   timestamp: string | null,
-  secret: string,
+  secret: string
 ): Promise<boolean> {
   if (!signature || !timestamp) {
     return false;
@@ -75,20 +75,20 @@ async function verifyAIRelaySignature(
   // Compute expected signature using Web Crypto API
   const encoder = new TextEncoder();
   const key = await crypto.subtle.importKey(
-    'raw',
+    "raw",
     encoder.encode(secret),
-    { name: 'HMAC', hash: 'SHA-256' },
+    { name: "HMAC", hash: "SHA-256" },
     false,
-    ['sign'],
+    ["sign"]
   );
 
-  const signatureBuffer = await crypto.subtle.sign('HMAC', key, encoder.encode(basestring));
+  const signatureBuffer = await crypto.subtle.sign("HMAC", key, encoder.encode(basestring));
   const expectedSignature = Array.from(new Uint8Array(signatureBuffer))
-    .map(b => b.toString(16).padStart(2, '0'))
-    .join('');
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
 
   // Extract signature from header (format: "v1=<signature>")
-  const actualSignature = signature.startsWith('v1=') ? signature.slice(3) : signature;
+  const actualSignature = signature.startsWith("v1=") ? signature.slice(3) : signature;
 
   // Constant-time comparison
   return timingSafeEqual(actualSignature, expectedSignature);
@@ -99,46 +99,51 @@ async function verifyAIRelaySignature(
  * Receives AI completion events from AI-Relay Gateway service
  */
 export async function aiRelayHandler(c: Context) {
-  const log = c.get('log') as Log;
+  const log = c.get("log") as Log;
 
   // Get raw body for signature verification (use stored body if available from idempotency middleware)
-  const rawBody = (c.get('webhookRawBody') as string | undefined) || await c.req.text();
-  const signature = c.req.header('x-ai-relay-signature');
-  const timestamp = c.req.header('x-ai-relay-timestamp');
+  const rawBody = (c.get("webhookRawBody") as string | undefined) || (await c.req.text());
+  const signature = c.req.header("x-ai-relay-signature");
+  const timestamp = c.req.header("x-ai-relay-timestamp");
 
   // Parse body
   let body: unknown;
   try {
     body = JSON.parse(rawBody);
   } catch {
-    log.warn('Invalid JSON payload');
-    return c.json({ error: 'Invalid payload' }, 400);
+    log.warn("Invalid JSON payload");
+    return c.json({ error: "Invalid payload" }, 400);
   }
 
   const parsed = AIRelayWebhookSchema.safeParse(body);
 
   if (!parsed.success) {
-    log.warn('Invalid AI-Relay payload schema', { errors: parsed.error.flatten() });
-    return c.json({ error: 'Invalid payload', details: parsed.error.flatten() }, 400);
+    log.warn("Invalid AI-Relay payload schema", { errors: parsed.error.flatten() });
+    return c.json({ error: "Invalid payload", details: parsed.error.flatten() }, 400);
   }
 
   // Verify signature
-  const secret = c.env.AI_RELAY_WEBHOOK_SECRET ?? '';
+  const secret = c.env.AI_RELAY_WEBHOOK_SECRET ?? "";
   if (secret) {
-    const isValid = await verifyAIRelaySignature(rawBody, signature ?? null, timestamp ?? null, secret);
+    const isValid = await verifyAIRelaySignature(
+      rawBody,
+      signature ?? null,
+      timestamp ?? null,
+      secret
+    );
 
     if (!isValid) {
-      log.warn('Invalid AI-Relay signature', {
+      log.warn("Invalid AI-Relay signature", {
         hasSignature: !!signature,
         hasTimestamp: !!timestamp,
       });
-      return c.json({ error: 'Invalid signature' }, 401);
+      return c.json({ error: "Invalid signature" }, 401);
     }
   } else {
-    log.warn('AI_RELAY_WEBHOOK_SECRET not configured, skipping signature verification');
+    log.warn("AI_RELAY_WEBHOOK_SECRET not configured, skipping signature verification");
   }
 
-  log.info('AI-Relay webhook received', {
+  log.info("AI-Relay webhook received", {
     eventType: parsed.data.type,
     eventId: parsed.data.id,
     workspaceId: parsed.data.workspace_id,
@@ -150,17 +155,17 @@ export async function aiRelayHandler(c: Context) {
 
   // Forward to core engine
   const response = await fetch(`${c.env.CORE_ENGINE_URL}/events`, {
-    method: 'POST',
+    method: "POST",
     headers: {
-      'Content-Type': 'application/json',
-      'x-request-id': c.get('requestId'),
+      "Content-Type": "application/json",
+      "x-request-id": c.get("requestId"),
     },
     body: JSON.stringify(spineEvent),
   });
 
   if (!response.ok) {
-    log.error('Failed to forward AI-Relay event', { status: response.status });
-    return c.json({ error: 'Failed to forward event' }, 500);
+    log.error("Failed to forward AI-Relay event", { status: response.status });
+    return c.json({ error: "Failed to forward event" }, 500);
   }
 
   return c.json({ ok: true, event_id: parsed.data.id });

@@ -33,14 +33,14 @@
 
 ## 4. References
 
-| Reference | Content |
-|-----------|---------|
-| [BUSINESS_USER_NAV_AND_SCHEMA.md](BUSINESS_USER_NAV_AND_SCHEMA.md) | Business User nav (main app + Account Success Deep Dive), robust schema (CUSTOMER_SUCCESS, cs.*, CSM_TABLE_REGISTRY) |
-| [MULESOFT_ACCOUNT_SUCCESS_SPINE.md](MULESOFT_ACCOUNT_SUCCESS_SPINE.md) | MuleSoft Account Success spine (cs.* tables, migrations) |
-| `apps/web/.../account-success/shell.tsx` | Account Success shell: 6 sections, 18 views |
-| `services/workflow/src/index.ts` | `DOMAIN_SPINE_CONFIG.CUSTOMER_SUCCESS` (18 entity types, priority_fields) |
-| [ENGINEERING_COPILOT.md](ENGINEERING_COPILOT.md) | Next-phase priorities: flagship Work experience, real flows, governance UI, onboarding → Work |
-| [FIRST_HARDENING_SCOPE.md](FIRST_HARDENING_SCOPE.md) | First hardening order: MuleSoft Account Success → IntegrateWise Business Ops → Automotive → SGA Automobiles |
+| Reference                                                              | Content                                                                                                               |
+| ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| [BUSINESS_USER_NAV_AND_SCHEMA.md](BUSINESS_USER_NAV_AND_SCHEMA.md)     | Business User nav (main app + Account Success Deep Dive), robust schema (CUSTOMER_SUCCESS, cs.\*, CSM_TABLE_REGISTRY) |
+| [MULESOFT_ACCOUNT_SUCCESS_SPINE.md](MULESOFT_ACCOUNT_SUCCESS_SPINE.md) | MuleSoft Account Success spine (cs.\* tables, migrations)                                                             |
+| `apps/web/.../account-success/shell.tsx`                               | Account Success shell: 6 sections, 18 views                                                                           |
+| `services/workflow/src/index.ts`                                       | `DOMAIN_SPINE_CONFIG.CUSTOMER_SUCCESS` (18 entity types, priority_fields)                                             |
+| [ENGINEERING_COPILOT.md](ENGINEERING_COPILOT.md)                       | Next-phase priorities: flagship Work experience, real flows, governance UI, onboarding → Work                         |
+| [FIRST_HARDENING_SCOPE.md](FIRST_HARDENING_SCOPE.md)                   | First hardening order: MuleSoft Account Success → IntegrateWise Business Ops → Automotive → SGA Automobiles           |
 
 ---
 
@@ -57,4 +57,4 @@ See [FIRST_HARDENING_SCOPE.md](FIRST_HARDENING_SCOPE.md) and [HARDENING_AND_WIRI
 
 ---
 
-*Last updated: March 2026.*
+_Last updated: March 2026._

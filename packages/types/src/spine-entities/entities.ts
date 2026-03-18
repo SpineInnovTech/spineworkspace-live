@@ -1,34 +1,34 @@
-import { z } from 'zod';
+import { z } from "zod";
 
 // --- Shared Types ---
 
 export const SourceToolSchema = z.enum([
-  'Jira',
-  'Asana',
-  'Trello',
-  'GitHub',
-  'Linear',
-  'Slack',
-  'Gmail',
-  'Outlook',
-  'Notion',
-  'HubSpot',
-  'Salesforce',
-  'Internal',
-  'Other'
+  "Jira",
+  "Asana",
+  "Trello",
+  "GitHub",
+  "Linear",
+  "Slack",
+  "Gmail",
+  "Outlook",
+  "Notion",
+  "HubSpot",
+  "Salesforce",
+  "Internal",
+  "Other",
 ]);
 export type SourceTool = z.infer<typeof SourceToolSchema>;
 
-export const PrioritySchema = z.enum(['Low', 'Medium', 'High', 'Urgent']);
+export const PrioritySchema = z.enum(["Low", "Medium", "High", "Urgent"]);
 export type Priority = z.infer<typeof PrioritySchema>;
 
 export const StatusSchema = z.enum([
-  'Todo',
-  'In_Progress',
-  'In_Review',
-  'Done',
-  'Canceled',
-  'Backlog'
+  "Todo",
+  "In_Progress",
+  "In_Review",
+  "Done",
+  "Canceled",
+  "Backlog",
 ]);
 export type Status = z.infer<typeof StatusSchema>;
 
@@ -45,7 +45,7 @@ export const TaskSchema = z.object({
   source_tool: SourceToolSchema,
   external_ref: z.string().optional(), // ID in the source system
   created_at: z.string().datetime(),
-  updated_at: z.string().datetime()
+  updated_at: z.string().datetime(),
 });
 export type Task = z.infer<typeof TaskSchema>;
 
@@ -59,7 +59,7 @@ export const NoteSchema = z.object({
   source_tool: SourceToolSchema,
   external_ref: z.string().optional(),
   linked_entity_ids: z.array(z.string().uuid()),
-  created_at: z.string().datetime()
+  created_at: z.string().datetime(),
 });
 export type Note = z.infer<typeof NoteSchema>;
 
@@ -69,7 +69,7 @@ export const ParticipantSchema = z.object({
   id: z.string(),
   name: z.string(),
   email: z.string().email().optional(),
-  role: z.string().optional()
+  role: z.string().optional(),
 });
 
 export const ConversationSchema = z.object({
@@ -80,7 +80,7 @@ export const ConversationSchema = z.object({
   participants: z.array(ParticipantSchema),
   created_at: z.string().datetime(),
   linkage_score: z.number().min(0).max(1), // AI-computed relevance score
-  external_thread_id: z.string().optional()
+  external_thread_id: z.string().optional(),
 });
 export type Conversation = z.infer<typeof ConversationSchema>;
 
@@ -90,7 +90,7 @@ export const MilestoneSchema = z.object({
   id: z.string().uuid(),
   title: z.string(),
   due_date: z.string().datetime().optional(),
-  completed: z.boolean()
+  completed: z.boolean(),
 });
 
 export const PlanSchema = z.object({
@@ -100,19 +100,19 @@ export const PlanSchema = z.object({
   owner_id: z.string(),
   start_date: z.string().datetime(),
   end_date: z.string().datetime().optional(),
-  status: z.enum(['Draft', 'Active', 'Completed', 'On_Hold', 'At_Risk'])
+  status: z.enum(["Draft", "Active", "Completed", "On_Hold", "At_Risk"]),
 });
 export type Plan = z.infer<typeof PlanSchema>;
 
 // --- HealthMetric Schema (CS) ---
 
 export const MetricTypeSchema = z.enum([
-  'Usage',
-  'NPS',
-  'Ticket_Severity',
-  'Renewal_Proximity',
-  'Engagement',
-  'Custom'
+  "Usage",
+  "NPS",
+  "Ticket_Severity",
+  "Renewal_Proximity",
+  "Engagement",
+  "Custom",
 ]);
 
 export const HealthMetricSchema = z.object({
@@ -122,7 +122,7 @@ export const HealthMetricSchema = z.object({
   value: z.number(), // Normalized 0-100 or raw value depending on context, usually normalized for health score
   weight: z.number().min(0).max(1),
   period: z.string(), // e.g., "2023-Q4", "2024-01"
-  computed_at: z.string().datetime()
+  computed_at: z.string().datetime(),
 });
 export type HealthMetric = z.infer<typeof HealthMetricSchema>;
 
@@ -132,5 +132,5 @@ export const Schemas = {
   Note: NoteSchema,
   Conversation: ConversationSchema,
   Plan: PlanSchema,
-  HealthMetric: HealthMetricSchema
+  HealthMetric: HealthMetricSchema,
 };

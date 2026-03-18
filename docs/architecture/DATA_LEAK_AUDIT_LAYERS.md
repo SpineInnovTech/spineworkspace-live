@@ -9,13 +9,13 @@
 
 ## 1. Summary
 
-| Boundary | Control | Status | Notes |
-|----------|---------|--------|------|
-| **Tenant isolation** | Gateway: tenant from JWT only; reject header/JWT mismatch | ✅ | All authenticated API requests get `x-tenant-id` from JWT; downstream must use it |
-| **Truth boundary (Flow C)** | Flow C does not directly create Spine truth rows; it writes to Knowledge / ai_sessions / session_entity_links (when allowed) | ✅ | cognitive-brain + mcp-connector documented and implemented accordingly |
-| **Spine write path** | Only pipeline (normalizer → spine-v2); tenant from queue message | ✅ | Gateway does not expose Spine write to client; body.tenant_id in spine comes from normalizer only |
-| **Admin / cross-tenant** | Admin API requires admin/super_admin/owner or x-admin-api-key | ✅ | Admin service enforces role |
-| **Response scoping** | All Supabase/D1 queries use `.eq('tenant_id', tenantId)` or equivalent | ✅ | Verified in workflow, spine-v2, think, govern, act, knowledge, billing, analytics |
+| Boundary                    | Control                                                                                                                      | Status | Notes                                                                                             |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------- |
+| **Tenant isolation**        | Gateway: tenant from JWT only; reject header/JWT mismatch                                                                    | ✅     | All authenticated API requests get `x-tenant-id` from JWT; downstream must use it                 |
+| **Truth boundary (Flow C)** | Flow C does not directly create Spine truth rows; it writes to Knowledge / ai_sessions / session_entity_links (when allowed) | ✅     | cognitive-brain + mcp-connector documented and implemented accordingly                            |
+| **Spine write path**        | Only pipeline (normalizer → spine-v2); tenant from queue message                                                             | ✅     | Gateway does not expose Spine write to client; body.tenant_id in spine comes from normalizer only |
+| **Admin / cross-tenant**    | Admin API requires admin/super_admin/owner or x-admin-api-key                                                                | ✅     | Admin service enforces role                                                                       |
+| **Response scoping**        | All Supabase/D1 queries use `.eq('tenant_id', tenantId)` or equivalent                                                       | ✅     | Verified in workflow, spine-v2, think, govern, act, knowledge, billing, analytics                 |
 
 ---
 
@@ -32,16 +32,16 @@
 
 ## 3. Tenant Isolation Downstream
 
-| Service | Tenant source | Usage |
-|---------|----------------|------|
-| **BFF (workflow)** | `request.headers.get('x-tenant-id')` (from gateway) | getDashboard, getApprovalQueue, handleApproval, getAuditLog, getEvidence, getTenantSpineConfig, initializeWorkspace, etc. All Supabase queries use `.eq('tenant_id', tenantId)`. |
-| **Spine-v2** | **Read:** `request.headers.get('x-tenant-id')`. **Write:** `body.tenant_id` (only called by normalizer with queue message) | Entities, signals, dashboard, audit_log — all filtered by tenant. Primary internal route is `/v1/spine/{entity_type}` (legacy `/api/write` compatible). |
-| **Think / Intelligence** | Header `x-tenant-id` for HTTP; queue consumer uses `signal.workspace_id` (set by normalizer from message tenant_id) | Signals, situations, accelerators, decisions — tenant-scoped. |
-| **Govern** | Header / request context | Policies, approve, audit — SQL/API all use `tenant_id`. |
-| **Act** | Header + action record | Execute uses `context.tenant_id`; action fetch by id + tenant_id. |
-| **Knowledge** | Header `x-tenant-id` or middleware `c.get('tenantId')` | Files, sessions, memories, search — all queries include tenant. |
-| **Analytics (BFF)** | Header `x-tenant-id` | All D1 queries use `tenant_id = ?`. |
-| **Admin** | JWT role or x-admin-api-key | Lists tenants / users; only callable by admin role or system key. |
+| Service                  | Tenant source                                                                                                              | Usage                                                                                                                                                                            |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **BFF (workflow)**       | `request.headers.get('x-tenant-id')` (from gateway)                                                                        | getDashboard, getApprovalQueue, handleApproval, getAuditLog, getEvidence, getTenantSpineConfig, initializeWorkspace, etc. All Supabase queries use `.eq('tenant_id', tenantId)`. |
+| **Spine-v2**             | **Read:** `request.headers.get('x-tenant-id')`. **Write:** `body.tenant_id` (only called by normalizer with queue message) | Entities, signals, dashboard, audit_log — all filtered by tenant. Primary internal route is `/v1/spine/{entity_type}` (legacy `/api/write` compatible).                          |
+| **Think / Intelligence** | Header `x-tenant-id` for HTTP; queue consumer uses `signal.workspace_id` (set by normalizer from message tenant_id)        | Signals, situations, accelerators, decisions — tenant-scoped.                                                                                                                    |
+| **Govern**               | Header / request context                                                                                                   | Policies, approve, audit — SQL/API all use `tenant_id`.                                                                                                                          |
+| **Act**                  | Header + action record                                                                                                     | Execute uses `context.tenant_id`; action fetch by id + tenant_id.                                                                                                                |
+| **Knowledge**            | Header `x-tenant-id` or middleware `c.get('tenantId')`                                                                     | Files, sessions, memories, search — all queries include tenant.                                                                                                                  |
+| **Analytics (BFF)**      | Header `x-tenant-id`                                                                                                       | All D1 queries use `tenant_id = ?`.                                                                                                                                              |
+| **Admin**                | JWT role or x-admin-api-key                                                                                                | Lists tenants / users; only callable by admin role or system key.                                                                                                                |
 
 **Hardening rule:** Any new endpoint that reads or writes tenant-scoped data must take `tenant_id` from the **enriched request header** (or from a queue message produced by a component that got tenant from the header). Never use `req.body.tenant_id` or `req.query.tenant_id` for authorization or scoping on user-facing APIs.
 
@@ -99,4 +99,4 @@ When adding a new API or queue consumer:
 
 ---
 
-*Re-run or update this audit when adding new services, new routes, or new queue consumers. Keep HARDENING_AND_WIRING.md and this doc in sync.*
+_Re-run or update this audit when adding new services, new routes, or new queue consumers. Keep HARDENING_AND_WIRING.md and this doc in sync._

@@ -10,39 +10,42 @@
 
 ### §17 Implementation status (committed)
 
-| Item | Status | Code path |
-|------|--------|-----------|
+| Item                                              | Status  | Code path                                                                                                                                                                                |
+| ------------------------------------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **§17.1** link_knowledge_ui_to_entity360 consumer | ✅ Done | `tenant-spine-config.ts` getTenantLinkKnowledgeToEntity360; `views.ts` buildAccount360View; `fusion.ts`, `semantic-lookup.ts`, `engine.ts` includeKnowledgeUI; `cognitive-brain.ts` Twin |
-| **§17.2** Flow C approval gate | ✅ Done | `058_triage_approval_status.sql`; `PATCH /v1/triage/:id`; Memory Consolidator `fetchApprovedTriageItems`; `POST /v1/triage/session` sets pending |
-| **§17.3** Flow C two spaces | ✅ Done | `GET /v1/knowledge/inbox`; gateway route; Search queries document_chunks (compounding) |
-| **§17.4** Think → actions bridge | ✅ Done | Think queue: processEvent; persist proposals with requires_approval to Supabase actions |
-| **§17.5** Strategic Hub | ✅ Done | `GET /api/v1/workspace/goals`; StrategicHubView; strategic-hub module |
-| **§17.6** Twin Library-only | ✅ Done | Twin proactive/memories/act call getLinkKnowledgeUI; link_knowledge_ui in response |
+| **§17.2** Flow C approval gate                    | ✅ Done | `058_triage_approval_status.sql`; `PATCH /v1/triage/:id`; Memory Consolidator `fetchApprovedTriageItems`; `POST /v1/triage/session` sets pending                                         |
+| **§17.3** Flow C two spaces                       | ✅ Done | `GET /v1/knowledge/inbox`; gateway route; Search queries document_chunks (compounding)                                                                                                   |
+| **§17.4** Think → actions bridge                  | ✅ Done | Think queue: processEvent; persist proposals with requires_approval to Supabase actions                                                                                                  |
+| **§17.5** Strategic Hub                           | ✅ Done | `GET /api/v1/workspace/goals`; StrategicHubView; strategic-hub module                                                                                                                    |
+| **§17.6** Twin Library-only                       | ✅ Done | Twin proactive/memories/act call getLinkKnowledgeUI; link_knowledge_ui in response                                                                                                       |
 
 ### §17 Remaining (P2)
 
-| Item | Status | Action |
-|------|--------|--------|
+| Item                        | Status  | Action                                                |
+| --------------------------- | ------- | ----------------------------------------------------- |
 | **§17.7** Slack Flow C path | Pending | Slack app for session summaries; emoji → PATCH triage |
-| **§17.8** Analytics wiring | Pending | Verify frontend → analytics; RUM collection |
+| **§17.8** Analytics wiring  | Pending | Verify frontend → analytics; RUM collection           |
 
 ---
 
 ## 2. What must be in final code (flow checklist)
 
 ### Flow A — Structured data
+
 - [x] Connector sync → Loader → Pipeline (8 stages)
 - [x] Spine write + record_spine_field_observation
 - [x] Entity 360 reads Spine (fuseSources, buildAccount360View)
 - [ ] Sync phases (creamy, needed, delta) — document cursor/chunking
 
 ### Flow B — Unstructured data
+
 - [x] Ingest → entity linking → Spine + Knowledge
 - [ ] Knowledge queue path — verify KNOWLEDGE_QUEUE binding
 - [x] Entity 360 reads Knowledge (Flow B)
 - [x] Context–Spine linkage
 
 ### Flow C — AI chat and Knowledge UI
+
 - [x] Entry sources → D1 (MCP, triage)
 - [x] Triage Center Bot writes to triage_results
 - [x] Two spaces (Inbox vs Search)
@@ -53,18 +56,21 @@
 - [ ] Slack Flow C path
 
 ### Entity 360 and Think
+
 - [x] Entity 360 = Spine + Knowledge + Signals (Flow A+B only)
 - [x] Entity 360 + Knowledge UI when link=yes (gated)
 - [x] Think consumes Entity 360 + Library
 - [x] Think → action_proposals → actions (bridge implemented)
 
 ### Govern, HITL, Act
+
 - [x] Govern hard gate
 - [x] HITL queue from actions
 - [x] Approve → ACT_QUEUE → Act
 - [x] Act dual path (action_id, action_proposal_id)
 
 ### Goals and metrics (Rule 14)
+
 - [x] spine.goal, spine.metric tables
 - [x] Strategic Hub API + UI
 - [ ] Metrics → Think/Signals — verify wiring
@@ -76,31 +82,31 @@
 
 ### Immediate (before next deploy)
 
-| # | Todo | Source | Action |
-|---|------|--------|--------|
-| 1 | Run migration 058 | §17.2 | Apply 058_triage_approval_status.sql on DATABASE_URL (Neon) |
-| 2 | Inbox UI — Approve/Discard/Defer | §17.3 | Wire TriageView to PATCH /v1/triage/:id |
-| 3 | Verify spine.goal/spine.metric schema | §17.5 | Ensure Accept-Profile: spine works; tables exist |
+| #   | Todo                                  | Source | Action                                                      |
+| --- | ------------------------------------- | ------ | ----------------------------------------------------------- |
+| 1   | Run migration 058                     | §17.2  | Apply 058_triage_approval_status.sql on DATABASE_URL (Neon) |
+| 2   | Inbox UI — Approve/Discard/Defer      | §17.3  | Wire TriageView to PATCH /v1/triage/:id                     |
+| 3   | Verify spine.goal/spine.metric schema | §17.5  | Ensure Accept-Profile: spine works; tables exist            |
 
 ### Next-phase (AGENTS.md order)
 
-| # | Todo | Status | Action |
-|---|------|--------|--------|
-| 1 | Upgrade fallback domains | Partial | 1–2 real modules per fallback; nav checklist |
-| 2 | Flagship Work experience | Partial | REVOPS or CUSTOMER_SUCCESS E2E with real data |
-| 3 | Real flows | Partial | CRM path + doc ingest + AI flow |
-| 4 | Governance UI | Partial | Approval queues UI, role/domain routing, audit view |
-| 5 | Onboarding drives Work | Partial | Who/Why + domain → first Work modules |
+| #   | Todo                     | Status  | Action                                              |
+| --- | ------------------------ | ------- | --------------------------------------------------- |
+| 1   | Upgrade fallback domains | Partial | 1–2 real modules per fallback; nav checklist        |
+| 2   | Flagship Work experience | Partial | REVOPS or CUSTOMER_SUCCESS E2E with real data       |
+| 3   | Real flows               | Partial | CRM path + doc ingest + AI flow                     |
+| 4   | Governance UI            | Partial | Approval queues UI, role/domain routing, audit view |
+| 5   | Onboarding drives Work   | Partial | Who/Why + domain → first Work modules               |
 
 ### Phase 0 — Workspace robust
 
-| # | Todo | Status | Action |
-|---|------|--------|--------|
-| 0.1 | Two-view model | Partial | Confirm no third view |
-| 0.2 | Nav from tenant config | ✅ | — |
-| 0.3 | Content routing | Partial | Audit DOMAIN_CONTENT_MAP; fix 404/stub |
-| 0.4 | Shell and layout | ✅ | — |
-| 0.5 | Workspace wiring | ✅ | — |
+| #   | Todo                   | Status  | Action                                 |
+| --- | ---------------------- | ------- | -------------------------------------- |
+| 0.1 | Two-view model         | Partial | Confirm no third view                  |
+| 0.2 | Nav from tenant config | ✅      | —                                      |
+| 0.3 | Content routing        | Partial | Audit DOMAIN_CONTENT_MAP; fix 404/stub |
+| 0.4 | Shell and layout       | ✅      | —                                      |
+| 0.5 | Workspace wiring       | ✅      | —                                      |
 
 ### Hardening A–E (see AGENT_WORK_CONSOLIDATED_TABLE)
 
@@ -113,25 +119,25 @@
 
 ### CI / quality (pre-existing)
 
-| # | Todo | Action |
-|---|------|--------|
-| 1 | Lint | Add eslint.config to connectors, types, lib |
-| 2 | Typecheck | Fix lib, db, web tsconfig |
-| 3 | Tests | Add DB mocks for govern, normalizer, think |
+| #   | Todo      | Action                                      |
+| --- | --------- | ------------------------------------------- |
+| 1   | Lint      | Add eslint.config to connectors, types, lib |
+| 2   | Typecheck | Fix lib, db, web tsconfig                   |
+| 3   | Tests     | Add DB mocks for govern, normalizer, think  |
 
 ---
 
 ## 4. Doc alignment
 
-| Doc | Role | Keep in sync with |
-|-----|------|-------------------|
-| FULL_DATA_FLOW_SPEC | Flow + §17 plan | Code; END_TO_END_COMPLETENESS_AUDIT |
-| END_TO_END_COMPLETENESS_AUDIT | Gap checklist | §17 status; update when items done |
-| AGENT_WORK_CONSOLIDATED_TABLE | Master todo table | REPLAN_TODO; mark items done |
-| DONE_AND_PENDING_SUMMARY | Quick reference | REPLAN_TODO; §17 done |
-| CONSOLIDATED_IMPLEMENTATION_REFERENCE | Cross-doc index | No code; links only |
-| CURSOR_AND_ENVIRONMENTS | Env wiring | LOCAL_DEVELOPMENT; SECRETS_CHECKLIST |
-| DEPLOYMENT_CLOUDFLARE_WORKERS_BUILDS | Deploy commands | deploy-all-workers.sh |
+| Doc                                   | Role              | Keep in sync with                    |
+| ------------------------------------- | ----------------- | ------------------------------------ |
+| FULL_DATA_FLOW_SPEC                   | Flow + §17 plan   | Code; END_TO_END_COMPLETENESS_AUDIT  |
+| END_TO_END_COMPLETENESS_AUDIT         | Gap checklist     | §17 status; update when items done   |
+| AGENT_WORK_CONSOLIDATED_TABLE         | Master todo table | REPLAN_TODO; mark items done         |
+| DONE_AND_PENDING_SUMMARY              | Quick reference   | REPLAN_TODO; §17 done                |
+| CONSOLIDATED_IMPLEMENTATION_REFERENCE | Cross-doc index   | No code; links only                  |
+| CURSOR_AND_ENVIRONMENTS               | Env wiring        | LOCAL_DEVELOPMENT; SECRETS_CHECKLIST |
+| DEPLOYMENT_CLOUDFLARE_WORKERS_BUILDS  | Deploy commands   | deploy-all-workers.sh                |
 
 ---
 

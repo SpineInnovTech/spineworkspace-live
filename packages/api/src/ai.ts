@@ -1,8 +1,8 @@
-import { Env, Entity, Metric, CommandResult, EntityType } from './types';
-import * as db from './db';
+import { Env, Entity, Metric, CommandResult, EntityType } from "./types";
+import * as db from "./db";
 
 interface ParsedIntent {
-  action: 'create' | 'list' | 'update' | 'delete' | 'search' | 'metrics' | 'unknown';
+  action: "create" | "list" | "update" | "delete" | "search" | "metrics" | "unknown";
   entityType?: EntityType;
   filters?: Record<string, string>;
   data?: Record<string, unknown>;
@@ -18,21 +18,23 @@ function parseIntent(input: string): ParsedIntent {
     const match = normalized.match(/^(create|add|new)\s+(\w+)\s*:?\s*(.*)$/);
     if (match) {
       return {
-        action: 'create',
+        action: "create",
         entityType: match[2] as EntityType,
-        data: { title: match[3] || 'Untitled' },
+        data: { title: match[3] || "Untitled" },
       };
     }
   }
 
   // List patterns
-  if (normalized.match(/^(show|list|get)\s+(all\s+)?(projects?|tasks?|customers?|opportunities?)/)) {
+  if (
+    normalized.match(/^(show|list|get)\s+(all\s+)?(projects?|tasks?|customers?|opportunities?)/)
+  ) {
     const match = normalized.match(/^(show|list|get)\s+(all\s+)?(\w+)/);
     if (match) {
-      let type = match[3].replace(/s$/, ''); // Remove trailing 's'
-      if (type === 'opportunitie') type = 'opportunity';
+      let type = match[3].replace(/s$/, ""); // Remove trailing 's'
+      if (type === "opportunitie") type = "opportunity";
       return {
-        action: 'list',
+        action: "list",
         entityType: type as EntityType,
       };
     }
@@ -40,120 +42,125 @@ function parseIntent(input: string): ParsedIntent {
 
   // Metrics patterns
   if (normalized.match(/^(show|get|what'?s?)\s+(the\s+)?(mrr|burn|runway|metrics|kpis?)/)) {
-    return { action: 'metrics', query: normalized };
+    return { action: "metrics", query: normalized };
   }
 
   if (normalized.match(/(weekly|monthly|daily)\s+(mrr|burn|metrics)/)) {
-    return { action: 'metrics', query: normalized };
+    return { action: "metrics", query: normalized };
   }
 
   // Search patterns
   if (normalized.match(/^(search|find|look for)\s+/)) {
-    const query = normalized.replace(/^(search|find|look for)\s+/, '');
-    return { action: 'search', query };
+    const query = normalized.replace(/^(search|find|look for)\s+/, "");
+    return { action: "search", query };
   }
 
   // Update patterns
   if (normalized.match(/^(update|mark|set|complete)\s+/)) {
-    return { action: 'update', query: normalized };
+    return { action: "update", query: normalized };
   }
 
   // Pull/sync patterns (for integrations)
   if (normalized.match(/^(pull|sync|fetch)\s+(latest\s+)?(opportunities?|sfdc|salesforce)/)) {
-    return { action: 'list', entityType: 'opportunity', filters: { source: 'salesforce' } };
+    return { action: "list", entityType: "opportunity", filters: { source: "salesforce" } };
   }
 
   // Index docs
   if (normalized.match(/^(index|sync)\s+(docs?|documents?)/)) {
-    return { action: 'list', entityType: 'document' };
+    return { action: "list", entityType: "document" };
   }
 
-  return { action: 'unknown', query: normalized };
+  return { action: "unknown", query: normalized };
 }
 
-export async function processCommand(
-  env: Env,
-  input: string
-): Promise<CommandResult> {
+export async function processCommand(env: Env, input: string): Promise<CommandResult> {
   const intent = parseIntent(input);
 
   try {
     switch (intent.action) {
-      case 'create': {
+      case "create": {
         if (!intent.entityType || !intent.data) {
           return {
-            intent: 'create',
+            intent: "create",
             message: 'Could not determine what to create. Try: "Create project: My Project Name"',
           };
         }
         const entity = await db.createEntity(env.DB, {
           type: intent.entityType,
           title: intent.data.title as string,
-          status: 'active',
-          priority: 'medium',
+          status: "active",
+          priority: "medium",
         });
         await db.logActivity(env.DB, {
           entity_id: entity.id,
-          action: 'created',
-          details: { via: 'ai_command', input },
+          action: "created",
+          details: { via: "ai_command", input },
         });
         return {
-          intent: 'create',
-          action: 'created',
+          intent: "create",
+          action: "created",
           entities: [entity],
           message: `Created ${intent.entityType}: "${entity.title}"`,
         };
       }
 
-      case 'list': {
+      case "list": {
         const entities = await db.listEntities(env.DB, {
           type: intent.entityType,
           ...intent.filters,
         });
         return {
-          intent: 'list',
+          intent: "list",
           entities,
-          message: `Found ${entities.length} ${intent.entityType || 'items'}`,
+          message: `Found ${entities.length} ${intent.entityType || "items"}`,
         };
       }
 
-      case 'search': {
+      case "search": {
         if (!intent.query) {
-          return { intent: 'search', message: 'Please provide a search query' };
+          return { intent: "search", message: "Please provide a search query" };
         }
         const entities = await db.searchEntities(env.DB, intent.query);
         return {
-          intent: 'search',
+          intent: "search",
           entities,
           message: `Found ${entities.length} results for "${intent.query}"`,
         };
       }
 
-      case 'metrics': {
-        const category = intent.query?.includes('finance') ? 'finance'
-          : intent.query?.includes('sales') ? 'sales'
-          : intent.query?.includes('marketing') ? 'marketing'
-          : intent.query?.includes('team') ? 'team'
-          : undefined;
+      case "metrics": {
+        const category = intent.query?.includes("finance")
+          ? "finance"
+          : intent.query?.includes("sales")
+            ? "sales"
+            : intent.query?.includes("marketing")
+              ? "marketing"
+              : intent.query?.includes("team")
+                ? "team"
+                : undefined;
 
         const metrics = await db.getLatestMetrics(env.DB, category);
         const metricList = Object.entries(metrics).map(([key, value]) => ({
           id: key,
           key,
           value,
-          category: category || 'general',
+          category: category || "general",
           created_at: new Date().toISOString(),
         }));
 
         return {
-          intent: 'metrics',
+          intent: "metrics",
           metrics: metricList,
           data: metrics,
-          message: `Current metrics: ${Object.entries(metrics).map(([k, v]) => `${k}: ${v}`).join(', ') || 'No metrics found'}`,
+          message: `Current metrics: ${
+            Object.entries(metrics)
+              .map(([k, v]) => `${k}: ${v}`)
+              .join(", ") || "No metrics found"
+          }`,
         };
       }
 
-      case 'unknown':
+      case "unknown":
       default:
         // Could integrate with Claude API here for more complex commands
         const suggestions = [
@@ -163,15 +170,15 @@ export async function processCommand(
           'Try: "Show metrics"',
         ];
         return {
-          intent: 'unknown',
+          intent: "unknown",
           message: `I didn't understand that command. ${suggestions[Math.floor(Math.random() * suggestions.length)]}`,
         };
     }
   } catch (error) {
-    console.error('Command processing error:', error);
+    console.error("Command processing error:", error);
     return {
       intent: intent.action,
-      message: `Error processing command: ${error instanceof Error ? error.message : 'Unknown error'}`,
+      message: `Error processing command: ${error instanceof Error ? error.message : "Unknown error"}`,
     };
   }
 }
@@ -199,7 +206,7 @@ Available actions:
 - metrics: Get KPIs and metrics
 
 Current context:
-${context ? JSON.stringify(context, null, 2) : 'No context available'}
+${context ? JSON.stringify(context, null, 2) : "No context available"}
 
 Respond with a JSON object:
 {
@@ -210,18 +217,18 @@ Respond with a JSON object:
   "message": "Human-readable response"
 }`;
 
-    const response = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
       headers: {
-        'Content-Type': 'application/json',
-        'x-api-key': env.ANTHROPIC_API_KEY,
-        'anthropic-version': '2023-06-01',
+        "Content-Type": "application/json",
+        "x-api-key": env.ANTHROPIC_API_KEY,
+        "anthropic-version": "2023-06-01",
       },
       body: JSON.stringify({
-        model: 'claude-3-haiku-20240307',
+        model: "claude-3-haiku-20240307",
         max_tokens: 1024,
         system: systemPrompt,
-        messages: [{ role: 'user', content: input }],
+        messages: [{ role: "user", content: input }],
       }),
     });
 
@@ -229,23 +236,26 @@ Respond with a JSON object:
       throw new Error(`Claude API error: ${response.status}`);
     }
 
-    const result = await response.json() as { content: { text: string }[] };
-    const text = result.content[0]?.text || '';
+    const result = (await response.json()) as { content: { text: string }[] };
+    const text = result.content[0]?.text || "";
 
     // Try to parse JSON from response
     const jsonMatch = text.match(/\{[\s\S]*\}/);
     if (jsonMatch) {
       const parsed = JSON.parse(jsonMatch[0]);
       // Execute the parsed action
-      return processCommand(env, `${parsed.action} ${parsed.entityType || ''}: ${parsed.data?.title || ''}`);
+      return processCommand(
+        env,
+        `${parsed.action} ${parsed.entityType || ""}: ${parsed.data?.title || ""}`
+      );
     }
 
     return {
-      intent: 'ai_response',
+      intent: "ai_response",
       message: text,
     };
   } catch (error) {
-    console.error('Claude processing error:', error);
+    console.error("Claude processing error:", error);
     // Fall back to simple parser
     return processCommand(env, input);
   }

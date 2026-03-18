@@ -12,26 +12,26 @@ This document is **derived from the codebase** — config files, gateway routes,
 
 ## 1. Product & organization
 
-| Field | Value (from code) |
-|-------|-------------------|
-| **Product name** | IntegrateWise OS |
-| **Tagline** | Stop Being the Human Cable Between Your Own Technology |
-| **Subtitle** | Your tools, your AI, your data, your context, your memory — none of them know each other. |
-| **Philosophy** | AI That Thinks in Context, Waits for Approvals |
-| **Organization** | IntegrateWise LLP, Bengaluru, India |
-| **Category** | Universal Cognitive Operating System |
-| **Context version** | 3.7 |
+| Field               | Value (from code)                                                                         |
+| ------------------- | ----------------------------------------------------------------------------------------- |
+| **Product name**    | IntegrateWise OS                                                                          |
+| **Tagline**         | AI that thinks in context and waits for action.                                           |
+| **Subtitle**        | Your tools, your AI, your data, your context, your memory — none of them know each other. |
+| **Philosophy**      | AI That Thinks in Context, Waits for Approvals                                            |
+| **Organization**    | IntegrateWise LLP, Bengaluru, India                                                       |
+| **Category**        | Universal Cognitive Operating System                                                      |
+| **Context version** | 3.7                                                                                       |
 
 ---
 
 ## 2. Four-layer architecture (L0 → L3)
 
-| Layer | Name | Purpose (from code/config) |
-|-------|------|----------------------------|
-| **L0** | Onboarding | Entry flow for new tenants. Value before commitment. |
-| **L1** | Context-Aware Workspace | Surfaces end-users interact with daily. 15+ modules; context (CTX) drives which modules are shown. |
-| **L2** | Universal Cognitive Layer | UI surfaces rendering L3 backend outputs. 14 cognitive components. |
-| **L3** | Backend Engine | All processing, storage, reasoning, governance. |
+| Layer  | Name                      | Purpose (from code/config)                                                                         |
+| ------ | ------------------------- | -------------------------------------------------------------------------------------------------- |
+| **L0** | Onboarding                | Entry flow for new tenants. Value before commitment.                                               |
+| **L1** | Context-Aware Workspace   | Surfaces end-users interact with daily. 15+ modules; context (CTX) drives which modules are shown. |
+| **L2** | Universal Cognitive Layer | UI surfaces rendering L3 backend outputs. 14 cognitive components.                                 |
+| **L3** | Backend Engine            | All processing, storage, reasoning, governance.                                                    |
 
 **Data rule:** Every piece of data must flow through L3 before reaching L1 or L2. No shortcuts.
 
@@ -51,12 +51,12 @@ This document is **derived from the codebase** — config files, gateway routes,
 
 **L0 = Onboarding — four stages (from agent/docs):** L0 is the entry flow for new tenants, orchestrated across Gateway, Connector, Pipeline, and Onboarding Accelerator. Not a separate service.
 
-| Stage | Name | What happens |
-|-------|------|--------------|
-| 1 | Entry + AI Insights | Name + DOB input; AI personality analysis → working style, strengths, growth areas. First “wow moment.” |
-| 2 | AI Loader Demo | Natural language input demo; AI transforms unstructured input into structured actions across tools. Second “wow moment.” |
-| 3 | Context Selection | Two paths: Productivity Hub (OS) for ICs/PMs/Team Leads, or CS Platform for CSMs/AMs/CS Leaders. Signup (Google OAuth / email) here. |
-| 4 | Tool Connect + First Hydration | Connect 1–2 tools via OAuth or upload (CSV/JSON/PDF). Backfill sync through 8-stage pipeline. Onboarding Accelerator bootstraps workspace. |
+| Stage | Name                           | What happens                                                                                                                               |
+| ----- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1     | Entry + AI Insights            | Name + DOB input; AI personality analysis → working style, strengths, growth areas. First “wow moment.”                                    |
+| 2     | AI Loader Demo                 | Natural language input demo; AI transforms unstructured input into structured actions across tools. Second “wow moment.”                   |
+| 3     | Context Selection              | Two paths: Productivity Hub (OS) for ICs/PMs/Team Leads, or CS Platform for CSMs/AMs/CS Leaders. Signup (Google OAuth / email) here.       |
+| 4     | Tool Connect + First Hydration | Connect 1–2 tools via OAuth or upload (CSV/JSON/PDF). Backfill sync through 8-stage pipeline. Onboarding Accelerator bootstraps workspace. |
 
 ---
 
@@ -74,16 +74,16 @@ LOAD → NORMALIZE → STORE → THINK → REVIEW & APPROVE (GOVERN) → ACT →
 
 **Loader** (`services/loader/src/pipeline-stages.ts`):
 
-| Stage | Name | Responsibility (from code) |
-|-------|------|----------------------------|
-| S1 | Analyzer | SHA-256 fingerprint, envelope with metadata |
-| S2 | Classifier | data_kind detection, domain mapping, PII sensitivity scan |
-| S3 | Filter | Idempotency check (D1 fingerprints), tenant validation |
-| S4 | Refiner | Split composites, extract cross-ref IDs, normalize field names |
-| S5 | Extractor | Map to canonical schema, extract text/file metadata |
-| S6 | Validator | Required field checks, type validation, warning vs error |
-| S7 | Split Router | Generate write plan (Unified Intelligence Layer / Context / Audit targets) |
-| S8 | Writers | Execute write plan, enqueue async analysis |
+| Stage | Name         | Responsibility (from code)                                                 |
+| ----- | ------------ | -------------------------------------------------------------------------- |
+| S1    | Analyzer     | SHA-256 fingerprint, envelope with metadata                                |
+| S2    | Classifier   | data_kind detection, domain mapping, PII sensitivity scan                  |
+| S3    | Filter       | Idempotency check (D1 fingerprints), tenant validation                     |
+| S4    | Refiner      | Split composites, extract cross-ref IDs, normalize field names             |
+| S5    | Extractor    | Map to canonical schema, extract text/file metadata                        |
+| S6    | Validator    | Required field checks, type validation, warning vs error                   |
+| S7    | Split Router | Generate write plan (Unified Intelligence Layer / Context / Audit targets) |
+| S8    | Writers      | Execute write plan, enqueue async analysis                                 |
 
 **Normalizer** (`services/normalizer/src/index.ts`) implements equivalent stages: `analyze` → `classify` → `filter` → `refine` → `extract` → `validate` → `sanity` → sectorize. Filter stage applies **Adaptive UIL** (tenant spine config): drops entities whose `entity_type` is not in the tenant’s allowed set.
 
@@ -95,11 +95,11 @@ LOAD → NORMALIZE → STORE → THINK → REVIEW & APPROVE (GOVERN) → ACT →
 
 ## 5. Three data flows (from code)
 
-| Flow | Name | Sources | Truth / Unified Intelligence Layer | Implementation |
-|------|------|---------|-----------------------------------|-----------------|
-| **A** | Structured Tool Data | Webhooks, polling from connected tools | **Yes** — Connector → Loader → Normalizer → Unified Intelligence Layer | `services/loader/src/lib/flowA.ts`: store raw → pipeline (normalize) → spine |
-| **B** | Unstructured Documents | Document loaders, chunked + embedded | **Yes** — Ingest → entity linking → Unified Intelligence Layer (e.g. context_extractions, files); Knowledge linked | Knowledge service: document ingestion, chunks/embeddings; Flow B never writes to UIL without entity link |
-| **C** | AI Chat via MCP | AI providers (Claude, ChatGPT, Perplexity) | **No** — ALWAYS HITL; never writes to Unified Intelligence Layer or Entity 360 | `services/think/src/cognitive-brain.ts`: Flow C writes to Knowledge only; "Flow C NEVER writes to spine" |
+| Flow  | Name                   | Sources                                    | Truth / Unified Intelligence Layer                                                                                 | Implementation                                                                                           |
+| ----- | ---------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
+| **A** | Structured Tool Data   | Webhooks, polling from connected tools     | **Yes** — Connector → Loader → Normalizer → Unified Intelligence Layer                                             | `services/loader/src/lib/flowA.ts`: store raw → pipeline (normalize) → spine                             |
+| **B** | Unstructured Documents | Document loaders, chunked + embedded       | **Yes** — Ingest → entity linking → Unified Intelligence Layer (e.g. context_extractions, files); Knowledge linked | Knowledge service: document ingestion, chunks/embeddings; Flow B never writes to UIL without entity link |
+| **C** | AI Chat via MCP        | AI providers (Claude, ChatGPT, Perplexity) | **No** — ALWAYS HITL; never writes to Unified Intelligence Layer or Entity 360                                     | `services/think/src/cognitive-brain.ts`: Flow C writes to Knowledge only; "Flow C NEVER writes to spine" |
 
 **Truth boundary (from docs/code):** Flows A and B directly update the Unified Intelligence Layer. Flow C is knowledge-first and does not directly create truth rows. Entity 360 = Unified Intelligence Layer + Knowledge + Signals (Flow A + B baseline), with optional curated Knowledge UI linkage when tenant configuration enables it.
 
@@ -111,9 +111,9 @@ LOAD → NORMALIZE → STORE → THINK → REVIEW & APPROVE (GOVERN) → ACT →
 
 From `public/context.json`:
 
-- **Type:** HARD GATE  
-- **Rule:** No token = No execution. No exceptions.  
-- **Token lifecycle:** ISSUED, PENDING, APPROVED, DENIED, EXECUTED, EXPIRED, ARCHIVED  
+- **Type:** HARD GATE
+- **Rule:** No token = No execution. No exceptions.
+- **Token lifecycle:** ISSUED, PENDING, APPROVED, DENIED, EXECUTED, EXPIRED, ARCHIVED
 
 Auth header for actions: `x-approval-token` (Govern gate).
 
@@ -125,9 +125,9 @@ Auth header for actions: `x-approval-token` (Govern gate).
 
 **Context enum (CTXEnum)** — `apps/web/src/components/spine/types.ts`:
 
-- CTX_CS, CTX_SALES, CTX_SUPPORT, CTX_PM, CTX_MARKETING, CTX_BIZOPS  
-- CTX_TECH, CTX_HR, CTX_FINANCE, CTX_LEGAL  
-- CTX_REVOPS, CTX_PRODUCT, CTX_SUPPLY_CHAIN, CTX_SERVICE_OPS, CTX_EXECUTIVE  
+- CTX_CS, CTX_SALES, CTX_SUPPORT, CTX_PM, CTX_MARKETING, CTX_BIZOPS
+- CTX_TECH, CTX_HR, CTX_FINANCE, CTX_LEGAL
+- CTX_REVOPS, CTX_PRODUCT, CTX_SUPPLY_CHAIN, CTX_SERVICE_OPS, CTX_EXECUTIVE
 
 **L1 modules (L1Module)** — same file:
 
@@ -135,13 +135,13 @@ Home, Projects, Accounts, Contacts, Meetings, Docs, Tasks, Calendar, Notes, Know
 
 **CTX → modules mapping** — `apps/web/src/components/workspace-shell.tsx` (`CTX_MODULES`):
 
-| CTX | Example modules |
-|-----|------------------|
-| CTX_CS | Home, Accounts, Contacts, Meetings, Docs, Tasks, Calendar, Risks, Expansion, Analytics, Workflows, Projects |
-| CTX_SALES | Home, Pipeline, Deals, Accounts, Contacts, Forecasting, Activities, Quotes, Meetings, Tasks, Calendar, Docs, Analytics |
+| CTX           | Example modules                                                                                                                                 |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| CTX_CS        | Home, Accounts, Contacts, Meetings, Docs, Tasks, Calendar, Risks, Expansion, Analytics, Workflows, Projects                                     |
+| CTX_SALES     | Home, Pipeline, Deals, Accounts, Contacts, Forecasting, Activities, Quotes, Meetings, Tasks, Calendar, Docs, Analytics                          |
 | CTX_MARKETING | Home, Campaigns, Email Studio, Social, Attribution, Forms, Blog, SEO, Pages, Media Library, Theme, Website, Analytics, Contacts, Docs, Calendar |
-| CTX_BIZOPS | Home, Projects, Accounts, …, Pipeline, Risks, RBAC, Approvals, Admin |
-| … | (one list per CTX) |
+| CTX_BIZOPS    | Home, Projects, Accounts, …, Pipeline, Risks, RBAC, Approvals, Admin                                                                            |
+| …             | (one list per CTX)                                                                                                                              |
 
 **Domain deep-dives** — `apps/web/src/components/domains/domain-types.ts` (`DomainId`):
 
@@ -155,36 +155,36 @@ integratewise-apac, personal, account-success, revops, salesops, marketing, supp
 
 **12 Departments** (horizontal — functional behaviour):
 
-| # | Department | Happy path completed = |
-|---|------------|------------------------|
-| 1 | **Sales** | Pipeline + AI-highlighted deals; AE Today; deal drill-down + AI next steps; approve/reject in tools. |
-| 2 | **Marketing** | Campaigns/attribution; Personal campaign tasks + AI; approval queue for budget/channel. |
-| 3 | **RevOps** | Unified pipeline/forecast/risk; first AI recommendation in approval queue; weekly forecast review with approve/reject. |
-| 4 | **Customer Success** | Health/churn/renewal in Work; Personal Today from Work signals; CS approval queue for outreach. |
-| 5 | **Support** | Queues/SLAs; AI backlog and recurring issues; approve routing/escalation; tickets, CSAT, knowledge base. |
-| 6 | **Engineering** | Sprints, incidents, deploys; priorities from Work; governance for reprioritization/beta. |
-| 7 | **Product** | Features, roadmap, usage analytics; Work priorities; governance for roadmap/beta. |
-| 8 | **Finance** | Invoices, AR/AP, rev rec, cash flow; AI forecasts; governance for budget/terms; audit. |
-| 9 | **Legal** | Contracts, clauses, obligations, compliance; approval queue for terms/clauses. |
-| 10 | **HR** | HRIS, comp bands, engagement, attrition risk; approval queue for comp/headcount. |
-| 11 | **Supply Chain** | Orders, inventory, suppliers, fulfilment; AI renewals/anomalies; approval queue for spend/renewals. |
-| 12 | **Service Ops** | Field service, work orders, asset management; AI-backed routing; approval queue where applicable. |
+| #   | Department           | Happy path completed =                                                                                                 |
+| --- | -------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| 1   | **Sales**            | Pipeline + AI-highlighted deals; AE Today; deal drill-down + AI next steps; approve/reject in tools.                   |
+| 2   | **Marketing**        | Campaigns/attribution; Personal campaign tasks + AI; approval queue for budget/channel.                                |
+| 3   | **RevOps**           | Unified pipeline/forecast/risk; first AI recommendation in approval queue; weekly forecast review with approve/reject. |
+| 4   | **Customer Success** | Health/churn/renewal in Work; Personal Today from Work signals; CS approval queue for outreach.                        |
+| 5   | **Support**          | Queues/SLAs; AI backlog and recurring issues; approve routing/escalation; tickets, CSAT, knowledge base.               |
+| 6   | **Engineering**      | Sprints, incidents, deploys; priorities from Work; governance for reprioritization/beta.                               |
+| 7   | **Product**          | Features, roadmap, usage analytics; Work priorities; governance for roadmap/beta.                                      |
+| 8   | **Finance**          | Invoices, AR/AP, rev rec, cash flow; AI forecasts; governance for budget/terms; audit.                                 |
+| 9   | **Legal**            | Contracts, clauses, obligations, compliance; approval queue for terms/clauses.                                         |
+| 10  | **HR**               | HRIS, comp bands, engagement, attrition risk; approval queue for comp/headcount.                                       |
+| 11  | **Supply Chain**     | Orders, inventory, suppliers, fulfilment; AI renewals/anomalies; approval queue for spend/renewals.                    |
+| 12  | **Service Ops**      | Field service, work orders, asset management; AI-backed routing; approval queue where applicable.                      |
 
 **11 Industries** (vertical — schema extensions; from SPINE_AS_FOUNDATION_ARCHITECTURE):
 
-| # | Industry | Schema extensions (examples) |
-|---|----------|-------------------------------|
-| 1 | **SaaS / Technology** | Product usage, MRR/ARR, churn, feature adoption |
-| 2 | **Professional Services** | Utilisation, billable hours, project margin |
-| 3 | **Healthcare** | Patient, Claim, Provider, HIPAA compliance |
-| 4 | **Education** | Student, Enrolment, Course, LMS outcomes |
-| 5 | **Manufacturing** | BOM, production orders, quality, shop floor |
-| 6 | **Automotive** | Vehicle, VIN, service history, warranty, parts |
-| 7 | **Retail / Commerce** | SKU, inventory, POS, customer lifetime value |
-| 8 | **Financial Services** | Portfolio, KYC, risk scoring, regulatory |
-| 9 | **Logistics** | Shipment, route, carrier, customs, tracking |
-| 10 | **Media** | Content, audience, rights, distribution |
-| 11 | **Public Sector** | Citizen, case, compliance, grant, audit |
+| #   | Industry                  | Schema extensions (examples)                    |
+| --- | ------------------------- | ----------------------------------------------- |
+| 1   | **SaaS / Technology**     | Product usage, MRR/ARR, churn, feature adoption |
+| 2   | **Professional Services** | Utilisation, billable hours, project margin     |
+| 3   | **Healthcare**            | Patient, Claim, Provider, HIPAA compliance      |
+| 4   | **Education**             | Student, Enrolment, Course, LMS outcomes        |
+| 5   | **Manufacturing**         | BOM, production orders, quality, shop floor     |
+| 6   | **Automotive**            | Vehicle, VIN, service history, warranty, parts  |
+| 7   | **Retail / Commerce**     | SKU, inventory, POS, customer lifetime value    |
+| 8   | **Financial Services**    | Portfolio, KYC, risk scoring, regulatory        |
+| 9   | **Logistics**             | Shipment, route, carrier, customs, tracking     |
+| 10  | **Media**                 | Content, audience, rights, distribution         |
+| 11  | **Public Sector**         | Citizen, case, compliance, grant, audit         |
 
 **Composition (Resource Types + Traits):** Industry = base schema; Department = functional layer. Example: **Healthcare × Sales** → Sales entities (pipeline, deals, forecasting) + Healthcare schema (Patient, Provider, Claim, HIPAA). Tenant onboarding selects department(s) and industry; Unified Intelligence Layer schema = f(industry, department).
 
@@ -214,37 +214,37 @@ These are the 14 cognitive components; they consume L3 outputs and render in the
 
 All traffic goes through the Gateway. Path prefix → target (Worker or internal).
 
-| Path prefix | Target | Worker / handler |
-|-------------|--------|-------------------|
-| /api/v1/billing | INTERNAL_BILLING | billing (in-process) |
-| /api/v1/tenants | INTERNAL_TENANTS | tenants (in-process) |
-| /api/v1/analytics | BFF | integratewise-bff |
-| /api/v1/agents | INTELLIGENCE | integratewise-intelligence |
-| /api/v1/connectors, /api/v1/connector | CONNECTOR | integratewise-connector |
-| /api/v1/pipeline | PIPELINE | integratewise-pipeline |
-| /api/v1/intelligence | INTELLIGENCE | integratewise-intelligence |
-| /api/v1/cognitive/spine | PIPELINE | integratewise-pipeline |
-| /api/v1/cognitive/evidence | BFF | integratewise-bff |
-| /api/v1/cognitive/memories | KNOWLEDGE | integratewise-knowledge |
-| /api/v1/cognitive/signals | INTELLIGENCE | integratewise-intelligence |
-| /api/v1/cognitive/think | INTELLIGENCE | integratewise-intelligence |
-| /api/v1/cognitive/act | INTELLIGENCE | integratewise-intelligence |
-| /api/v1/cognitive/govern | INTELLIGENCE | integratewise-intelligence |
-| /api/v1/cognitive/context-to-truth | INTELLIGENCE | integratewise-intelligence |
-| /api/v1/cognitive/hitl | BFF | integratewise-bff |
-| /api/v1/brainstorm | INTELLIGENCE | integratewise-intelligence |
-| /api/v1/knowledge | KNOWLEDGE | integratewise-knowledge |
-| /api/v1/workspace | BFF | integratewise-bff |
-| /api/v1/cognitive/twin | INTELLIGENCE | integratewise-intelligence |
-| /api/v1/cognitive/insights | INTELLIGENCE | integratewise-intelligence |
-| /api/v1/cognitive/audit | BFF | integratewise-bff |
-| /api/v1/cognitive/agents | INTELLIGENCE | integratewise-intelligence |
-| /api/v1/l2 | L2 | integratewise-l2 |
-| /ws, /sse, /stream | BFF | integratewise-bff |
-| /admin | INTERNAL_ADMIN | admin (in-process) |
-| /webhooks/billing | INTERNAL_BILLING | billing (in-process) |
-| /webhooks, /webhooks/:provider | WEBHOOK_INGRESS | integratewise-webhook-ingress (hubspot, salesforce, stripe, github; CONNECTOR fallback if not deployed) |
-| /oauth | INTERNAL_TENANTS | tenants (in-process; OAuth callback + tenant resolve) |
+| Path prefix                           | Target           | Worker / handler                                                                                        |
+| ------------------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------- |
+| /api/v1/billing                       | INTERNAL_BILLING | billing (in-process)                                                                                    |
+| /api/v1/tenants                       | INTERNAL_TENANTS | tenants (in-process)                                                                                    |
+| /api/v1/analytics                     | BFF              | integratewise-bff                                                                                       |
+| /api/v1/agents                        | INTELLIGENCE     | integratewise-intelligence                                                                              |
+| /api/v1/connectors, /api/v1/connector | CONNECTOR        | integratewise-connector                                                                                 |
+| /api/v1/pipeline                      | PIPELINE         | integratewise-pipeline                                                                                  |
+| /api/v1/intelligence                  | INTELLIGENCE     | integratewise-intelligence                                                                              |
+| /api/v1/cognitive/spine               | PIPELINE         | integratewise-pipeline                                                                                  |
+| /api/v1/cognitive/evidence            | BFF              | integratewise-bff                                                                                       |
+| /api/v1/cognitive/memories            | KNOWLEDGE        | integratewise-knowledge                                                                                 |
+| /api/v1/cognitive/signals             | INTELLIGENCE     | integratewise-intelligence                                                                              |
+| /api/v1/cognitive/think               | INTELLIGENCE     | integratewise-intelligence                                                                              |
+| /api/v1/cognitive/act                 | INTELLIGENCE     | integratewise-intelligence                                                                              |
+| /api/v1/cognitive/govern              | INTELLIGENCE     | integratewise-intelligence                                                                              |
+| /api/v1/cognitive/context-to-truth    | INTELLIGENCE     | integratewise-intelligence                                                                              |
+| /api/v1/cognitive/hitl                | BFF              | integratewise-bff                                                                                       |
+| /api/v1/brainstorm                    | INTELLIGENCE     | integratewise-intelligence                                                                              |
+| /api/v1/knowledge                     | KNOWLEDGE        | integratewise-knowledge                                                                                 |
+| /api/v1/workspace                     | BFF              | integratewise-bff                                                                                       |
+| /api/v1/cognitive/twin                | INTELLIGENCE     | integratewise-intelligence                                                                              |
+| /api/v1/cognitive/insights            | INTELLIGENCE     | integratewise-intelligence                                                                              |
+| /api/v1/cognitive/audit               | BFF              | integratewise-bff                                                                                       |
+| /api/v1/cognitive/agents              | INTELLIGENCE     | integratewise-intelligence                                                                              |
+| /api/v1/l2                            | L2               | integratewise-l2                                                                                        |
+| /ws, /sse, /stream                    | BFF              | integratewise-bff                                                                                       |
+| /admin                                | INTERNAL_ADMIN   | admin (in-process)                                                                                      |
+| /webhooks/billing                     | INTERNAL_BILLING | billing (in-process)                                                                                    |
+| /webhooks, /webhooks/:provider        | WEBHOOK_INGRESS  | integratewise-webhook-ingress (hubspot, salesforce, stripe, github; CONNECTOR fallback if not deployed) |
+| /oauth                                | INTERNAL_TENANTS | tenants (in-process; OAuth callback + tenant resolve)                                                   |
 
 **Auth headers (context.json):** Authorization (Bearer JWT, required), x-tenant-id (required), x-view-context (optional), x-idempotency-key (writes), x-approval-token (actions).
 
@@ -254,36 +254,36 @@ All traffic goes through the Gateway. Path prefix → target (Worker or internal
 
 ## 10. Data stores (from context.json)
 
-| Store | Type | Purpose |
-|-------|------|---------|
-| Unified Intelligence Layer (spine) | Supabase PostgreSQL | Single source of truth |
-| Context Store | Supabase pgVector | Unstructured document embeddings |
-| Knowledge Store | Supabase PostgreSQL | AI session summaries |
-| Operations Store | Immutable audit log | All actions + evidence |
-| Object Storage | Cloudflare R2 | Files, documents, exports |
-| Edge State | Cloudflare D1 | Hot cache for fast reads |
+| Store                              | Type                | Purpose                          |
+| ---------------------------------- | ------------------- | -------------------------------- |
+| Unified Intelligence Layer (spine) | Supabase PostgreSQL | Single source of truth           |
+| Context Store                      | Supabase pgVector   | Unstructured document embeddings |
+| Knowledge Store                    | Supabase PostgreSQL | AI session summaries             |
+| Operations Store                   | Immutable audit log | All actions + evidence           |
+| Object Storage                     | Cloudflare R2       | Files, documents, exports        |
+| Edge State                         | Cloudflare D1       | Hot cache for fast reads         |
 
 ---
 
 ## 11. Unified Intelligence Layer flow (code rule)
 
-- **Connector** (Flow A) → **Loader** (8 stages) → **Normalizer** → **Unified Intelligence Layer** (spine).  
-- **Flow B:** Doc/context ingestion → entity linking → Unified Intelligence Layer (context_extractions, files) + Knowledge.  
-- **Flow C:** AI sessions → Knowledge only; never Unified Intelligence Layer.  
+- **Connector** (Flow A) → **Loader** (8 stages) → **Normalizer** → **Unified Intelligence Layer** (spine).
+- **Flow B:** Doc/context ingestion → entity linking → Unified Intelligence Layer (context_extractions, files) + Knowledge.
+- **Flow C:** AI sessions → Knowledge only; never Unified Intelligence Layer.
 - **Unified Intelligence Layer objects (context.json):** Goal, Metric, Outcome, Intervention. Rule: No metric without goal_refs.
 
 ---
 
 ## 12. Infrastructure (from context.json)
 
-- **Auth:** Supabase Auth (Google SSO, GitHub SSO, email/password)  
-- **Database:** Supabase PostgreSQL with RLS  
-- **Compute:** Cloudflare Workers  
-- **Hosting:** Cloudflare Pages  
-- **Queues:** Cloudflare Queues  
-- **Secrets:** Doppler (189+ secrets); production: Cloudflare (Pages env, Wrangler secrets)  
-- **Workflows:** n8n (self-hosted) — from context.json  
-- **Status:** LOCKED  
+- **Auth:** Supabase Auth (Google SSO, GitHub SSO, email/password)
+- **Database:** Supabase PostgreSQL with RLS
+- **Compute:** Cloudflare Workers
+- **Hosting:** Cloudflare Pages
+- **Queues:** Cloudflare Queues
+- **Secrets:** Doppler (189+ secrets); production: Cloudflare (Pages env, Wrangler secrets)
+- **Workflows:** n8n (self-hosted) — from context.json
+- **Status:** LOCKED
 - **App domain:** https://app.integratewise.ai (SPA); API via Gateway (e.g. https://gateway.integratewise.ai).
 
 ---
@@ -292,12 +292,12 @@ All traffic goes through the Gateway. Path prefix → target (Worker or internal
 
 Pipeline and connector-sync use Cloudflare Queues; failures go to DLQ after bounded retries.
 
-| Queue / binding | Producer | Consumer | Purpose |
-|-----------------|----------|----------|---------|
-| PIPELINE_QUEUE | Connector-sync, webhook handlers | Normalizer (8 stages, stage field) | Work distribution per pipeline stage |
-| SYNC_QUEUE | Cron / scheduler | Connector-sync | Connector sync jobs (tenant + provider) |
-| DLQ_QUEUE | Normalizer (after max retries) | DLQ consumer (log + store) | Poison messages; terminal queue |
-| ops.dlq | Intelligence / Think (on failure) | DLQ consumer | Cognitive-path failures |
+| Queue / binding | Producer                          | Consumer                           | Purpose                                 |
+| --------------- | --------------------------------- | ---------------------------------- | --------------------------------------- |
+| PIPELINE_QUEUE  | Connector-sync, webhook handlers  | Normalizer (8 stages, stage field) | Work distribution per pipeline stage    |
+| SYNC_QUEUE      | Cron / scheduler                  | Connector-sync                     | Connector sync jobs (tenant + provider) |
+| DLQ_QUEUE       | Normalizer (after max retries)    | DLQ consumer (log + store)         | Poison messages; terminal queue         |
+| ops.dlq         | Intelligence / Think (on failure) | DLQ consumer                       | Cognitive-path failures                 |
 
 **Retries:** Normalizer uses 3 attempts, delay 30s × (attempt + 1), then send to DLQ. Message envelope: tenant_id, correlation_id, stage, payload, metadata (attempt, received_at). See `docs/EVENT_DRIVEN_QUEUE_CHECKLIST.md`.
 
@@ -389,7 +389,7 @@ The following sections are **code-level** detail: envelope shapes, key types, se
 
 ## 20. Normalizer deep (from code)
 
-**Env:** PIPELINE_QUEUE, KNOWLEDGE_QUEUE, ACCELERATOR_QUEUE, INTELLIGENCE_QUEUE, SIGNAL_QUEUE?, DLQ_QUEUE, SPINE (Fetcher), D1?, SIGNAL_CACHE?, METRICS?, SUPABASE_*, PYTHON_INTELLIGENCE_URL?, ENABLE_SIGNALS?, ENABLE_PYTHON_ANALYSIS?.
+**Env:** PIPELINE*QUEUE, KNOWLEDGE_QUEUE, ACCELERATOR_QUEUE, INTELLIGENCE_QUEUE, SIGNAL_QUEUE?, DLQ_QUEUE, SPINE (Fetcher), D1?, SIGNAL_CACHE?, METRICS?, SUPABASE*\*, PYTHON_INTELLIGENCE_URL?, ENABLE_SIGNALS?, ENABLE_PYTHON_ANALYSIS?.
 
 **Stages array:** `['analyze','classify','filter','refine','extract','validate','sanity','sectorize']`.
 
@@ -397,7 +397,7 @@ The following sections are **code-level** detail: envelope shapes, key types, se
 
 **getTenantAllowedEntityTypes(env, tenantId):** GET `tenant_spine_config?tenant_id=eq.<id>&select=domains` → expand domains via DOMAIN_TO_ENTITY_TYPES → return Set of allowed entity_type. Filter stage drops message if entity_type not in set.
 
-**processStage:** analyze → detectEntityType, stamp _entity_type, _analyzed_at. classify → _priority (deal→high else normal), _classified_at. filter → allowed entity types + data age &lt; 90 days (except account/contact). refine → normalizeFields(payload, source). extract/validate/sanity → pass-through (TODO embeddings, dedup, AI anomaly). sectorize → handled after return by sectorize().
+**processStage:** analyze → detectEntityType, stamp \_entity_type, \_analyzed_at. classify → \_priority (deal→high else normal), \_classified_at. filter → allowed entity types + data age &lt; 90 days (except account/contact). refine → normalizeFields(payload, source). extract/validate/sanity → pass-through (TODO embeddings, dedup, AI anomaly). sectorize → handled after return by sectorize().
 
 **sectorize():** Build entities array (entity_type, name, source, source_id, data). POST to SPINE `https://spine/v1/spine/{entity_type}` with tenant_id, entities, trace_id (primary path; `/api/write` legacy compatibility remains). On success: resolveHydrationBucket, optional Entity360 cache (D1 entity360_cache), callPythonIntelligence (if ENABLE_PYTHON_ANALYSIS), enqueue SIGNAL_QUEUE/INTELLIGENCE_QUEUE. PipelineMessage: stage, tenant_id, source, source_type, payload, metadata (trace_id, attempt, received_at).
 
@@ -423,7 +423,7 @@ The following sections are **code-level** detail: envelope shapes, key types, se
 
 **Spine-v2 write:** Primary route POST `/v1/spine/{entity_type}` with body `{ tenant_id, entities[], trace_id }`; legacy `/api/write` is supported for compatibility. For mapped types, writes route to schema tables via `ENTITY_TYPE_TO_TABLE` with conflict key `tenant_id,<table_pk>`; fallback is `public.entities` (`tenant_id,source,source_id`). Optional: recordFieldObservations → RPC `record_spine_field_observation` (adaptive spine registry). getSupabase(env, tenantId) with x-tenant-id header.
 
-**BFF/Workflow routes (workflow/src/index.ts):** POST `/api/v1/workspace/initialize` → initializeWorkspace. GET `/api/v1/workspace/tenant-config` → getTenantSpineConfig. GET `/api/v1/workspace/ai-context` → getAIContextUrls. POST `/api/v1/workspace/python/analyze` → proxyPythonAnalyze. GET `/api/v1/workspace/projection/:dept` → getProjection. GET `/api/v1/workspace/readiness` → getReadiness. GET `/api/v1/workspace/dashboard?domain=` → getDashboard. GET `/api/v1/workspace/entities` → proxy to SPINE. GET/POST `/api/v1/cognitive/hitl/queue` → getApprovalQueue, handleApproval (action_id, decision). GET `/api/v1/cognitive/audit` → getAuditLog. GET `/stream/events` → streamEvents (SSE). Durable Object proxies: /hitl/create|resolve|status|count (and /api/v1/cognitive/hitl/*). Env: SPINE, KNOWLEDGE, THINK, ACT?, ACT_QUEUE, HITL_GATE (DurableObjectNamespace), SIGNAL_STREAM?, PRESENCE?, ROOM?, LIBRARY_BASE_URL?, PYTHON_INTELLIGENCE_URL?.
+**BFF/Workflow routes (workflow/src/index.ts):** POST `/api/v1/workspace/initialize` → initializeWorkspace. GET `/api/v1/workspace/tenant-config` → getTenantSpineConfig. GET `/api/v1/workspace/ai-context` → getAIContextUrls. POST `/api/v1/workspace/python/analyze` → proxyPythonAnalyze. GET `/api/v1/workspace/projection/:dept` → getProjection. GET `/api/v1/workspace/readiness` → getReadiness. GET `/api/v1/workspace/dashboard?domain=` → getDashboard. GET `/api/v1/workspace/entities` → proxy to SPINE. GET/POST `/api/v1/cognitive/hitl/queue` → getApprovalQueue, handleApproval (action_id, decision). GET `/api/v1/cognitive/audit` → getAuditLog. GET `/stream/events` → streamEvents (SSE). Durable Object proxies: /hitl/create|resolve|status|count (and /api/v1/cognitive/hitl/\*). Env: SPINE, KNOWLEDGE, THINK, ACT?, ACT_QUEUE, HITL_GATE (DurableObjectNamespace), SIGNAL_STREAM?, PRESENCE?, ROOM?, LIBRARY_BASE_URL?, PYTHON_INTELLIGENCE_URL?.
 
 ---
 
@@ -433,17 +433,17 @@ The following sections are **code-level** detail: envelope shapes, key types, se
 
 **Cognitive-brain (cognitive-brain.ts):** POST `/v1/brainstorm`. POST `/v1/cognitive/context-to-truth` (Flow C context-to-truth). GET `/v1/cognitive/context-to-truth/:sessionId`. GET `/v1/twin/proactive`, GET `/v1/twin/memories`, POST `/v1/twin/act`. GET `/v1/insights`, `/v1/insights/daily`, `/v1/insights/workflow-ideas`. GET `/v1/status`. Flow C: session ingestion writes to Knowledge only; never to Unified Intelligence Layer. DLQ consumer for failed cognitive messages.
 
-**Gateway rewrites to Intelligence:** /api/v1/intelligence/signals→/v1/signals, /api/v1/intelligence/situations→/v1/situations, /api/v1/cognitive/think/analyze→/v1/think/analyze, /api/v1/cognitive/act/execute→/act/execute, /api/v1/cognitive/govern/policies→/v1/policies, /api/v1/cognitive/twin→/v1/twin, /api/v1/cognitive/insights→/v1/insights. Agents: /api/v1/agents/colony/*→/colony/*, /api/v1/agents/(research|analyst|writer|planner|executor)→/agent/:role.
+**Gateway rewrites to Intelligence:** /api/v1/intelligence/signals→/v1/signals, /api/v1/intelligence/situations→/v1/situations, /api/v1/cognitive/think/analyze→/v1/think/analyze, /api/v1/cognitive/act/execute→/act/execute, /api/v1/cognitive/govern/policies→/v1/policies, /api/v1/cognitive/twin→/v1/twin, /api/v1/cognitive/insights→/v1/insights. Agents: /api/v1/agents/colony/_→/colony/_, /api/v1/agents/(research|analyst|writer|planner|executor)→/agent/:role.
 
 ---
 
 ## 24. Knowledge & Gateway path rewrites (from code)
 
-**Knowledge (Gateway → Knowledge worker):** /api/v1/knowledge/search→/knowledge/search. /api/v1/knowledge/sessions→/knowledge/search/sessions. /api/v1/knowledge/upload→/v1/store/upload. /api/v1/knowledge/ingest→/v1/knowledge/ingest. /api/v1/knowledge/processing-status/*, extraction-feedback, reprocess/*, triage*, documents, topics*, memories* → /v1/knowledge/* or /v1/triage*. /api/v1/cognitive/memories→/v1/knowledge/memories.
+**Knowledge (Gateway → Knowledge worker):** /api/v1/knowledge/search→/knowledge/search. /api/v1/knowledge/sessions→/knowledge/search/sessions. /api/v1/knowledge/upload→/v1/store/upload. /api/v1/knowledge/ingest→/v1/knowledge/ingest. /api/v1/knowledge/processing-status/_, extraction-feedback, reprocess/_, triage*, documents, topics*, memories* → /v1/knowledge/* or /v1/triage\*. /api/v1/cognitive/memories→/v1/knowledge/memories.
 
-**Connector (Gateway):** /api/v1/connectors/catalog (50 connectors), /api/v1/connectors/list, /api/v1/connector/list → tenantsApp. /api/v1/connectors/:id/authorize, callback, disconnect, status → tenantsApp /v1/connectors/:id/*. Legacy /api/v1/connector/sync/:provider → 501 (use webhook/scheduled sync). Other /api/v1/connector/* → CONNECTOR binding.
+**Connector (Gateway):** /api/v1/connectors/catalog (50 connectors), /api/v1/connectors/list, /api/v1/connector/list → tenantsApp. /api/v1/connectors/:id/authorize, callback, disconnect, status → tenantsApp /v1/connectors/:id/_. Legacy /api/v1/connector/sync/:provider → 501 (use webhook/scheduled sync). Other /api/v1/connector/_ → CONNECTOR binding.
 
-**Billing (Gateway):** /api/v1/billing/entitlements/*→/v1/entitlements/*, usage→/v1/usage, invoices/*→/v1/invoices/*, subscriptions→/v1/subscriptions/*. /webhooks/billing/*→/v1/billing/webhooks/*.
+**Billing (Gateway):** /api/v1/billing/entitlements/_→/v1/entitlements/_, usage→/v1/usage, invoices/_→/v1/invoices/_, subscriptions→/v1/subscriptions/*. /webhooks/billing/*→/v1/billing/webhooks/\*.
 
 **Gateway entry:** API_PREFIXES: /api/, /webhooks/, /admin/, /stream/, /health, /metrics/, /app, /oauth/. Non-API routes pass through to origin. /pricing → 301 to app.integratewise.ai. CORS: ALLOWED_ORIGINS, Access-Control-Allow-Headers include x-correlation-id, x-view-context, x-approval-token.
 
@@ -477,10 +477,10 @@ The following sections are **code-level** detail: envelope shapes, key types, se
 
 **Source:** `docs/REPO_STRUCTURE.md`. All service code lives under `services/`; the split is how they **run at runtime**.
 
-| Kind | Meaning | Services |
-|------|---------|----------|
-| **Internal** | Same process as Gateway; no separate Worker | admin, billing, tenants |
-| **Bound** | Deployed as own Worker; Gateway has binding and forwards | gateway, connector, pipeline, intelligence, knowledge, workflow (BFF), l2, webhook-ingress |
+| Kind          | Meaning                                                                               | Services                                                                                                                                                     |
+| ------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Internal**  | Same process as Gateway; no separate Worker                                           | admin, billing, tenants                                                                                                                                      |
+| **Bound**     | Deployed as own Worker; Gateway has binding and forwards                              | gateway, connector, pipeline, intelligence, knowledge, workflow (BFF), l2, webhook-ingress                                                                   |
 | **Component** | Code in services/ but **bundled into** a consolidated Worker; not deployed standalone | normalizer, spine-v2 → **pipeline**; loader, mcp-connector, store → **connector**; think, act, govern, agents → **intelligence**; connector-sync → connector |
 
 **Consolidation:** **Connector** Worker = Loader + MCP Connector + Store. **Pipeline** Worker = Normalizer + spine-v2. **Intelligence** Worker = Think + Act + Govern + Agents. Only spine-v2 holds Unified Intelligence Layer write credentials; Normalizer calls spine-v2 via binding.
@@ -493,17 +493,17 @@ The following sections are **code-level** detail: envelope shapes, key types, se
 
 Referenced in spine-v2, normalizer, workflow, and sql-migrations. RLS and tenant isolation apply.
 
-| Table / concept | Purpose |
-|-----------------|---------|
-| **entities** | Unified Intelligence Layer (SSOT); upsert by tenant_id, source, source_id; entity_type, name, data, last_synced_at, updated_at |
-| **tenant_spine_config** | Adaptive UIL config; tenant_id, domains[]; used by Normalizer and Loader to resolve allowed entity types |
-| **audit_log** | Operations store; spine-v2 writes on write; used for audit trail |
-| **signals** | Signals store; tenant_id, severity, status (e.g. active) |
-| **actions** | Actions (e.g. pending_approval); tenant_id, status |
-| **connectors** | Connector status per tenant; tool_name, status, entity_count, last_sync_at |
-| **spine_schema_registry** / **record_spine_field_observation** | Adaptive UIL field registry; record per tenant, entity_type, field_key, data_type, sample |
-| **decision_memory** | Decision memory (think/learn); migrations 040 |
-| **profiles** / auth | Supabase Auth + profiles (e.g. user_metadata.tenant_id, onboarding_complete) |
+| Table / concept                                                | Purpose                                                                                                                        |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| **entities**                                                   | Unified Intelligence Layer (SSOT); upsert by tenant_id, source, source_id; entity_type, name, data, last_synced_at, updated_at |
+| **tenant_spine_config**                                        | Adaptive UIL config; tenant_id, domains[]; used by Normalizer and Loader to resolve allowed entity types                       |
+| **audit_log**                                                  | Operations store; spine-v2 writes on write; used for audit trail                                                               |
+| **signals**                                                    | Signals store; tenant_id, severity, status (e.g. active)                                                                       |
+| **actions**                                                    | Actions (e.g. pending_approval); tenant_id, status                                                                             |
+| **connectors**                                                 | Connector status per tenant; tool_name, status, entity_count, last_sync_at                                                     |
+| **spine_schema_registry** / **record_spine_field_observation** | Adaptive UIL field registry; record per tenant, entity_type, field_key, data_type, sample                                      |
+| **decision_memory**                                            | Decision memory (think/learn); migrations 040                                                                                  |
+| **profiles** / auth                                            | Supabase Auth + profiles (e.g. user_metadata.tenant_id, onboarding_complete)                                                   |
 
 D1 (Edge): pipeline fingerprint/idempotency, entity360_cache (Normalizer), analytics tables (workflow/BFF). See sql-migrations/d1 and workflow D1 migrations.
 
@@ -511,22 +511,22 @@ D1 (Edge): pipeline fingerprint/idempotency, entity360_cache (Normalizer), analy
 
 ## 29. Shared packages (from REPO_STRUCTURE)
 
-| Package | Purpose |
-|---------|---------|
-| **types** | Shared TypeScript types |
-| **config** | Shared config (env, feature flags) |
-| **rbac** | Role-based access control |
-| **supabase** | Supabase client and DB utilities |
-| **connectors** | Connector adapters and catalog (**50 connectors**: CRM, accounting, support, e‑commerce, communication, marketing, analytics, compliance, project management, productivity, AI, HR; see `packages/connectors/src/catalog.ts`) |
-| **connector-utils** | Connector helpers (tenant entity types, etc.) |
-| **connector-contracts** | Connector API contracts |
-| **db** | Database utilities |
-| **lib** | Shared lib (db-gate, etc.) |
-| **api** | API client / shared API code |
-| **webhooks** | Webhook verification/processing helpers |
-| **accelerators** | Accelerator logic |
-| **analytics** | Analytics helpers |
-| **tenancy** | Tenancy utilities |
+| Package                 | Purpose                                                                                                                                                                                                                       |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **types**               | Shared TypeScript types                                                                                                                                                                                                       |
+| **config**              | Shared config (env, feature flags)                                                                                                                                                                                            |
+| **rbac**                | Role-based access control                                                                                                                                                                                                     |
+| **supabase**            | Supabase client and DB utilities                                                                                                                                                                                              |
+| **connectors**          | Connector adapters and catalog (**50 connectors**: CRM, accounting, support, e‑commerce, communication, marketing, analytics, compliance, project management, productivity, AI, HR; see `packages/connectors/src/catalog.ts`) |
+| **connector-utils**     | Connector helpers (tenant entity types, etc.)                                                                                                                                                                                 |
+| **connector-contracts** | Connector API contracts                                                                                                                                                                                                       |
+| **db**                  | Database utilities                                                                                                                                                                                                            |
+| **lib**                 | Shared lib (db-gate, etc.)                                                                                                                                                                                                    |
+| **api**                 | API client / shared API code                                                                                                                                                                                                  |
+| **webhooks**            | Webhook verification/processing helpers                                                                                                                                                                                       |
+| **accelerators**        | Accelerator logic                                                                                                                                                                                                             |
+| **analytics**           | Analytics helpers                                                                                                                                                                                                             |
+| **tenancy**             | Tenancy utilities                                                                                                                                                                                                             |
 
 Apps and services depend on these via pnpm workspace. New shared types → packages/types; new shared runtime → packages/<name>.
 
@@ -534,20 +534,20 @@ Apps and services depend on these via pnpm workspace. New shared types → packa
 
 ## 30. Related docs (entry points)
 
-| Doc | Purpose |
-|-----|---------|
-| **CLAUDE.md** | Agent navigation — structure, quick start, key files |
-| **AGENTS.md** | Cursor/agent instructions, invariants, next-phase priorities |
-| **docs/README.md** | Doc index and source-of-truth pointers |
-| **docs/REPO_STRUCTURE.md** | Where to put new code; apps, services, packages layout; Internal/Component/Bound |
-| **docs/API_ROUTES.md** | Route table derived from gateway ROUTES |
-| **docs/GETTING_STARTED.md** | Install, dev, build, deploy |
-| **[ARCHITECTURE.md](ARCHITECTURE.md)** | High-level structure and layers |
+| Doc                                                                            | Purpose                                                                          |
+| ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
+| **CLAUDE.md**                                                                  | Agent navigation — structure, quick start, key files                             |
+| **AGENTS.md**                                                                  | Cursor/agent instructions, invariants, next-phase priorities                     |
+| **docs/README.md**                                                             | Doc index and source-of-truth pointers                                           |
+| **docs/REPO_STRUCTURE.md**                                                     | Where to put new code; apps, services, packages layout; Internal/Component/Bound |
+| **docs/API_ROUTES.md**                                                         | Route table derived from gateway ROUTES                                          |
+| **docs/GETTING_STARTED.md**                                                    | Install, dev, build, deploy                                                      |
+| **[ARCHITECTURE.md](ARCHITECTURE.md)**                                         | High-level structure and layers                                                  |
 | **[SPINE_AS_FOUNDATION_ARCHITECTURE.md](SPINE_AS_FOUNDATION_ARCHITECTURE.md)** | Unified Intelligence Layer flow, 12 domains, flows, cognitive loop, depth matrix |
-| **docs/EVENT_DRIVEN_QUEUE_CHECKLIST.md** | Queues, DLQ, retries, logging, IntegrateWise mapping |
-| **docs/ENGINEERING_COPILOT.md** | Invariants, next-phase priorities, nav checklist |
-| **[DESIGN_SOURCES_INTEGRATION.md](DESIGN_SOURCES_INTEGRATION.md)** | Per-domain status, nav checklist |
-| **public/NO_HALLUCINATION_LIBRARY.md** | Grounding assets (llm.txt, context.json, .well-known) |
+| **docs/EVENT_DRIVEN_QUEUE_CHECKLIST.md**                                       | Queues, DLQ, retries, logging, IntegrateWise mapping                             |
+| **docs/ENGINEERING_COPILOT.md**                                                | Invariants, next-phase priorities, nav checklist                                 |
+| **[DESIGN_SOURCES_INTEGRATION.md](DESIGN_SOURCES_INTEGRATION.md)**             | Per-domain status, nav checklist                                                 |
+| **public/NO_HALLUCINATION_LIBRARY.md**                                         | Grounding assets (llm.txt, context.json, .well-known)                            |
 
 ---
 
@@ -567,13 +567,13 @@ Apps and services depend on these via pnpm workspace. New shared types → packa
 
 **Mapping:** Gateway forwards all `/api/v1/l2` requests to the **L2** Worker (bound service). L2 is a **standalone** Worker; it does not call other IntegrateWise services. It uses **L2_INSIGHTS** KV when bound; otherwise returns demo data or in-memory state.
 
-| Method | Path | Purpose |
-|--------|------|---------|
-| GET | /api/v1/l2/insights | AI-derived insights for a view (query: viewId, userId). KV key: insights:{userId}:{viewId}. Demo: personal-today returns one seed insight. |
-| GET | /api/v1/l2/recommendations | Pending or decided recommendations (query: viewId, userId, status, limit). KV key: recs:{userId}:{viewId}. |
-| POST | /api/v1/l2/recommendations/:id/decision | Record approve/reject for a recommendation (body: decision, reason?, actor?, viewId?). Persists to KV or in-memory for demo recs. |
-| POST | /api/v1/l2/events | Ingest Flow A/B/C and user actions (e.g. dismiss insight). Body: type, source, payload (action, insightId, userId), entityRefs?, timestamp?. Dismiss writes to KV dismissed:{userId}. |
-| GET | /api/v1/l2/health | Health check (service: l2). |
+| Method | Path                                    | Purpose                                                                                                                                                                               |
+| ------ | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GET    | /api/v1/l2/insights                     | AI-derived insights for a view (query: viewId, userId). KV key: insights:{userId}:{viewId}. Demo: personal-today returns one seed insight.                                            |
+| GET    | /api/v1/l2/recommendations              | Pending or decided recommendations (query: viewId, userId, status, limit). KV key: recs:{userId}:{viewId}.                                                                            |
+| POST   | /api/v1/l2/recommendations/:id/decision | Record approve/reject for a recommendation (body: decision, reason?, actor?, viewId?). Persists to KV or in-memory for demo recs.                                                     |
+| POST   | /api/v1/l2/events                       | Ingest Flow A/B/C and user actions (e.g. dismiss insight). Body: type, source, payload (action, insightId, userId), entityRefs?, timestamp?. Dismiss writes to KV dismissed:{userId}. |
+| GET    | /api/v1/l2/health                       | Health check (service: l2).                                                                                                                                                           |
 
 **Types (from code):** L2Insight (id, title, body, whyItMatters?, severity?, entities?, createdAt). L2Recommendation (id, title, description, evidenceRefs, evidenceSummary?, status pending|approved|rejected, suggestedAction?, entity?, decidedAt?, decidedBy?, reason?).
 
@@ -591,36 +591,36 @@ Apps and services depend on these via pnpm workspace. New shared types → packa
 
 **Unified D1** (`sql-migrations/d1/0001_unified_schema.sql`): Single D1 DB for edge consistency. All tables use tenant_id for isolation.
 
-| Section | Tables (examples) |
-|---------|-------------------|
-| 1 Gateway | events, normalization_errors |
-| 2 Spine V2 | spine_entity_core, spine_entity_attributes, spine_entity_layers, spine_entity_completeness, spine_schema_registry |
-| 3 Cognitive Brain | decision_memory, decision_patterns, trust_scores, source_reliability, simulation_models, simulation_requests, outcome_predictions, model_beliefs, reality_observations, drift_events, readiness_adjustments, autonomy_overrides |
-| 4 Think | signals, situations, action_proposals, evidence_refs, audit_logs, ai_session_memories |
-| 5 Act | action_runs (+ shared) |
-| 6 Knowledge | document_chunks, chunk_embeddings, file_embeddings, session_embeddings, embeddings, files, file_versions, search_history |
-| 7 Normalizer | canonical_entities, canonical_versions, entity_merges, idempotency_keys |
-| 8 MCP Connector | session_entity_links, spine_events |
-| 9 Govern | governance_policies, governance_rules, governance_audit_log |
-| 10 Loader | processed_fingerprints, ai_sessions |
-| 11 Store | (shared with Knowledge) |
-| 12 IQ Hub | ai_conversations, ai_messages, ai_memories, ai_session_summaries |
-| 13 Agents | agent_colony_runs |
-| 14 Workflow | workflow_recommendations |
-| 15 Memory Consolidator | consolidated_memories, consolidation_runs, memory_links |
-| X Newsletter/Contact | newsletter_subscribers, contact_submissions, support_tickets |
-| XI Billing | product_skus, payment_transactions, tenant_subscriptions |
-| XII MCP KB | kb_artifacts, kb_topic_policies |
+| Section                | Tables (examples)                                                                                                                                                                                                               |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1 Gateway              | events, normalization_errors                                                                                                                                                                                                    |
+| 2 Spine V2             | spine_entity_core, spine_entity_attributes, spine_entity_layers, spine_entity_completeness, spine_schema_registry                                                                                                               |
+| 3 Cognitive Brain      | decision_memory, decision_patterns, trust_scores, source_reliability, simulation_models, simulation_requests, outcome_predictions, model_beliefs, reality_observations, drift_events, readiness_adjustments, autonomy_overrides |
+| 4 Think                | signals, situations, action_proposals, evidence_refs, audit_logs, ai_session_memories                                                                                                                                           |
+| 5 Act                  | action_runs (+ shared)                                                                                                                                                                                                          |
+| 6 Knowledge            | document_chunks, chunk_embeddings, file_embeddings, session_embeddings, embeddings, files, file_versions, search_history                                                                                                        |
+| 7 Normalizer           | canonical_entities, canonical_versions, entity_merges, idempotency_keys                                                                                                                                                         |
+| 8 MCP Connector        | session_entity_links, spine_events                                                                                                                                                                                              |
+| 9 Govern               | governance_policies, governance_rules, governance_audit_log                                                                                                                                                                     |
+| 10 Loader              | processed_fingerprints, ai_sessions                                                                                                                                                                                             |
+| 11 Store               | (shared with Knowledge)                                                                                                                                                                                                         |
+| 12 IQ Hub              | ai_conversations, ai_messages, ai_memories, ai_session_summaries                                                                                                                                                                |
+| 13 Agents              | agent_colony_runs                                                                                                                                                                                                               |
+| 14 Workflow            | workflow_recommendations                                                                                                                                                                                                        |
+| 15 Memory Consolidator | consolidated_memories, consolidation_runs, memory_links                                                                                                                                                                         |
+| X Newsletter/Contact   | newsletter_subscribers, contact_submissions, support_tickets                                                                                                                                                                    |
+| XI Billing             | product_skus, payment_transactions, tenant_subscriptions                                                                                                                                                                        |
+| XII MCP KB             | kb_artifacts, kb_topic_policies                                                                                                                                                                                                 |
 
 **Workflow BFF D1** (`services/workflow/d1_migrations/0000_analytics_tables.sql`): Analytics-only D1 for sub-100ms reads.
 
-| Table | Purpose |
-|-------|---------|
-| conversion_events | tenant_id, event_type, page_url, variant_id, test_id, funnel_step, visitor_id, session_id, metadata |
-| ab_test_assignments | tenant_id, test_id, variant_id, visitor_id |
-| funnel_sessions | tenant_id, visitor_id, funnel_id, current_step, steps_completed |
-| performance_metrics | tenant_id, session_id, url, cls, fid, fcp, lcp, ttfb, inp, page_load_time, etc. |
-| daily_aggregates | tenant_id, date, metric_type, metric_key, value, count, p50, p95 |
+| Table               | Purpose                                                                                             |
+| ------------------- | --------------------------------------------------------------------------------------------------- |
+| conversion_events   | tenant_id, event_type, page_url, variant_id, test_id, funnel_step, visitor_id, session_id, metadata |
+| ab_test_assignments | tenant_id, test_id, variant_id, visitor_id                                                          |
+| funnel_sessions     | tenant_id, visitor_id, funnel_id, current_step, steps_completed                                     |
+| performance_metrics | tenant_id, session_id, url, cls, fid, fcp, lcp, ttfb, inp, page_load_time, etc.                     |
+| daily_aggregates    | tenant_id, date, metric_type, metric_key, value, count, p50, p95                                    |
 
 Normalizer also uses D1 for **entity360_cache** (spine_id, workspace_id, payload, expires_at, version) when D1 is bound. Loader may use D1 for **processed_fingerprints** (idempotency). See services' wrangler.toml for bindings.
 
@@ -630,15 +630,15 @@ Normalizer also uses D1 for **entity360_cache** (spine_id, workspace_id, payload
 
 **Think service** (`services/think/src/index.ts`) exposes these accelerator endpoints (GET). They are **intelligence endpoints** over Unified Intelligence Layer/context data, not direct connector API calls. Ingestion-time accelerators live in `packages/connectors/src/accelerators/`.
 
-| Endpoint | Name (registry) |
-|----------|------------------|
-| /v1/accelerator/health-score | Customer Health Score |
-| /v1/accelerator/churn-prediction | Churn Prediction |
-| /v1/accelerator/revenue-forecast | Revenue Forecaster |
-| /v1/accelerator/pipeline-velocity | Pipeline Velocity |
-| /v1/accelerator/nps-analysis | NPS Analysis |
-| /v1/accelerator/data-quality | Data Quality |
-| /v1/accelerator/registry | Registry (lists all above + role/vertical views: CSM Account 360, Executive Business Cockpit, etc.) |
+| Endpoint                          | Name (registry)                                                                                     |
+| --------------------------------- | --------------------------------------------------------------------------------------------------- |
+| /v1/accelerator/health-score      | Customer Health Score                                                                               |
+| /v1/accelerator/churn-prediction  | Churn Prediction                                                                                    |
+| /v1/accelerator/revenue-forecast  | Revenue Forecaster                                                                                  |
+| /v1/accelerator/pipeline-velocity | Pipeline Velocity                                                                                   |
+| /v1/accelerator/nps-analysis      | NPS Analysis                                                                                        |
+| /v1/accelerator/data-quality      | Data Quality                                                                                        |
+| /v1/accelerator/registry          | Registry (lists all above + role/vertical views: CSM Account 360, Executive Business Cockpit, etc.) |
 
 Gateway: `/api/v1/intelligence/accelerator/*` → Intelligence Worker `/v1/accelerator/*`. **Broader connector/accelerator assets:** The **integratewise-brainstorming** repo may contain a larger set of connectors and accelerator specs; this repo holds the runtime (think routes + packages/connectors).
 
@@ -656,75 +656,75 @@ Consolidated from HARDENING_AND_WIRING.md, WIRING_CHECK_SUMMARY.md, DATA_FLOW_LO
 
 ### 37.1 Tenant / Unified Intelligence Layer hardening (⏳)
 
-| Item | Where | Notes |
-|------|-------|--------|
-| **THINK → proposals: tenant config check** | Think (INTELLIGENCE) | Validate entity_type/domain against tenant_spine_config when generating action_proposals. Doc: HARDENING_AND_WIRING §1 step 10. |
-| **Entity 360 tenant filtering** | BFF `buildAccount360View` (workflow/views.ts) | Restrict which entity types/domains are fetched using tenant UIL (spine) config. Currently uses tenant_id but does not filter by allowed entity types. WIRING_CHECK_SUMMARY §5. |
-| **Context (Flow B/C) ingestion by tenant** | Knowledge / ingestion paths | Scope doc/email/AI ingestion by tenant UIL config; only link to entities that exist for tenant. SPINE_AS_FOUNDATION §12. |
+| Item                                       | Where                                         | Notes                                                                                                                                                                           |
+| ------------------------------------------ | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **THINK → proposals: tenant config check** | Think (INTELLIGENCE)                          | Validate entity_type/domain against tenant_spine_config when generating action_proposals. Doc: HARDENING_AND_WIRING §1 step 10.                                                 |
+| **Entity 360 tenant filtering**            | BFF `buildAccount360View` (workflow/views.ts) | Restrict which entity types/domains are fetched using tenant UIL (spine) config. Currently uses tenant_id but does not filter by allowed entity types. WIRING_CHECK_SUMMARY §5. |
+| **Context (Flow B/C) ingestion by tenant** | Knowledge / ingestion paths                   | Scope doc/email/AI ingestion by tenant UIL config; only link to entities that exist for tenant. SPINE_AS_FOUNDATION §12.                                                        |
 
 ### 37.2 Pipeline / Normalizer (⏳)
 
-| Item | Where | Notes |
-|------|-------|--------|
-| **Normalizer queue path → Knowledge** | Normalizer sectorize() | Queue path writes only to Unified Intelligence Layer; does not call Knowledge or runNormalizerAccelerator. Context linking to Context UI only when normalize() HTTP path is used. Wire: sectorize() optionally call Knowledge ingest or enqueue to KNOWLEDGE_QUEUE (entity_type, entity_id, content). DATA_FLOW_LOADER_NORMALIZER_SPINE_AND_CONTEXT. |
-| **Extract stage: embeddings → Knowledge** | Normalizer processStage('extract') | TODO in code: generate embeddings and send to knowledge queue. |
-| **Sanity stage: AI anomaly check** | Normalizer processStage('sanity') | TODO in code: call OpenRouter for AI-powered anomaly check on high-value entities. |
+| Item                                      | Where                              | Notes                                                                                                                                                                                                                                                                                                                                                |
+| ----------------------------------------- | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Normalizer queue path → Knowledge**     | Normalizer sectorize()             | Queue path writes only to Unified Intelligence Layer; does not call Knowledge or runNormalizerAccelerator. Context linking to Context UI only when normalize() HTTP path is used. Wire: sectorize() optionally call Knowledge ingest or enqueue to KNOWLEDGE_QUEUE (entity_type, entity_id, content). DATA_FLOW_LOADER_NORMALIZER_SPINE_AND_CONTEXT. |
+| **Extract stage: embeddings → Knowledge** | Normalizer processStage('extract') | TODO in code: generate embeddings and send to knowledge queue.                                                                                                                                                                                                                                                                                       |
+| **Sanity stage: AI anomaly check**        | Normalizer processStage('sanity')  | TODO in code: call OpenRouter for AI-powered anomaly check on high-value entities.                                                                                                                                                                                                                                                                   |
 
 ### 37.3 Connector / OAuth / Webhooks (⏳)
 
-| Item | Where | Notes |
-|------|-------|--------|
-| **Post-connect initial sync (hydration)** | Tenants callback and/or BFF/Loader | After OAuth callback we store tokens and set `sync_enabled: true` but do **not** trigger an initial sync. At least basic details (profile, workspace, first page of entities) should be hydrated so the UI is not empty. Wire: call Loader sync with `phase: 'creamy'` after connect (from tenants, BFF, or frontend), or have connector-sync cron run creamy for newly connected connectors. |
-| **Per-tool webhook signature verification** | Loader (connector) | TODO: verify webhook signature per provider BEFORE parsing body. services/loader/src/index.ts. |
-| **Per-tool polling logic** | Loader / connector-sync | TODO: implement per-tool polling (cron currently placeholder). |
-| **OAuth: authorize + token exchange** | Tenants | Implemented in tenants (AUTH_URLS, TOKEN_ENDPOINTS, callback stores in Supabase `connectors`). Catalog and authReady wired. |
+| Item                                        | Where                              | Notes                                                                                                                                                                                                                                                                                                                                                                                         |
+| ------------------------------------------- | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Post-connect initial sync (hydration)**   | Tenants callback and/or BFF/Loader | After OAuth callback we store tokens and set `sync_enabled: true` but do **not** trigger an initial sync. At least basic details (profile, workspace, first page of entities) should be hydrated so the UI is not empty. Wire: call Loader sync with `phase: 'creamy'` after connect (from tenants, BFF, or frontend), or have connector-sync cron run creamy for newly connected connectors. |
+| **Per-tool webhook signature verification** | Loader (connector)                 | TODO: verify webhook signature per provider BEFORE parsing body. services/loader/src/index.ts.                                                                                                                                                                                                                                                                                                |
+| **Per-tool polling logic**                  | Loader / connector-sync            | TODO: implement per-tool polling (cron currently placeholder).                                                                                                                                                                                                                                                                                                                                |
+| **OAuth: authorize + token exchange**       | Tenants                            | Implemented in tenants (AUTH_URLS, TOKEN_ENDPOINTS, callback stores in Supabase `connectors`). Catalog and authReady wired.                                                                                                                                                                                                                                                                   |
 
 ### 37.4 Data flow into Unified Intelligence Layer: webhooks and sync (not only webhooks)
 
 Data gets into the Unified Intelligence Layer in **two ways** — **webhooks** (push from provider) and **sync** (pull by us). As soon as a user connects a connector, **at least basic details should be hydrated** via an initial sync; ongoing updates can then come from webhooks (when supported) or scheduled sync.
 
-| Path | When | How |
-|------|------|-----|
+| Path                               | When                           | How                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| ---------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | **On connect — initial hydration** | **Right after OAuth callback** | **Intended:** Trigger an initial sync (e.g. **creamy** phase: profile, workspace name, first page of key entities) so the UI shows basic details without waiting for webhooks or cron. **Current gap:** OAuth callback only stores tokens and sets `sync_enabled: true`; it does **not** call the Loader sync endpoint. Manual sync is 501 from Gateway. **To wire:** After tenants callback upsert, either (1) tenants or BFF calls Loader/CONNECTOR `POST .../sync/:provider` with `phase: 'creamy'`, or (2) frontend on `connected=${provider}` calls an API that triggers initial sync, or (3) connector-sync cron picks up new connectors and runs creamy for them. |
-| **Connector → UIL (webhooks)** | When provider pushes | Provider → `/webhooks/:provider` → webhook-ingress → queue → Loader → pipeline → Normalizer → Unified Intelligence Layer (spine). Optional broadcast to BFF → SignalStream so UI gets a signal. |
-| **Connector → UIL (sync)** | On-demand or scheduled | Loader `POST .../sync/:provider` with phase (creamy/needed/delta); Loader fetches from provider, runs 8-stage pipeline, entities → pipeline queue → Normalizer → spine. Today Gateway returns 501 for this route; sync is only invoked internally (e.g. cron) where wired. |
-| **UIL → UI (table changes)** | — | **TODO:** Supabase Realtime not wired to stream. BFF `GET /stream/events` only sends `connected`. |
-| **Signals / HITL to UI** | When events are broadcast | WebSocket `/ws/signals`, SSE `/sse/signals`; webhook-ingress can broadcast `connector.update`. |
-| **Analytics stream** | ~5s poll | BFF `GET /analytics/stream` polls D1 every 5s. |
+| **Connector → UIL (webhooks)**     | When provider pushes           | Provider → `/webhooks/:provider` → webhook-ingress → queue → Loader → pipeline → Normalizer → Unified Intelligence Layer (spine). Optional broadcast to BFF → SignalStream so UI gets a signal.                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| **Connector → UIL (sync)**         | On-demand or scheduled         | Loader `POST .../sync/:provider` with phase (creamy/needed/delta); Loader fetches from provider, runs 8-stage pipeline, entities → pipeline queue → Normalizer → spine. Today Gateway returns 501 for this route; sync is only invoked internally (e.g. cron) where wired.                                                                                                                                                                                                                                                                                                                                                                                               |
+| **UIL → UI (table changes)**       | —                              | **TODO:** Supabase Realtime not wired to stream. BFF `GET /stream/events` only sends `connected`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| **Signals / HITL to UI**           | When events are broadcast      | WebSocket `/ws/signals`, SSE `/sse/signals`; webhook-ingress can broadcast `connector.update`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| **Analytics stream**               | ~5s poll                       | BFF `GET /analytics/stream` polls D1 every 5s.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 
 **Summary:** Data flow is **not only webhooks**. **Sync** (pull) is the other path; the Loader supports creamy/needed/delta. **On connect, basic details should be hydrated** by triggering an initial (creamy) sync — that behavior is intended but not yet wired; callback only persists the connection.
 
 ### 37.5 Knowledge / Context (⏳)
 
-| Item | Where | Notes |
-|------|-------|--------|
-| **Memory extraction pipeline** | Knowledge (iq-hub) | TODO: wire memory extraction pipeline. services/knowledge/src/iq-hub.ts. |
-| **Supabase Realtime → stream** | BFF (workflow) | TODO: connect to Supabase Realtime and forward events to stream. services/workflow/src/index.ts (`streamEvents`). |
-| **MCP tool handler invocation** | Loader (mcp-session DO) | TODO: implement actual tool handler invocation. services/loader/src/durable-objects/mcp-session.ts. |
+| Item                            | Where                   | Notes                                                                                                             |
+| ------------------------------- | ----------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| **Memory extraction pipeline**  | Knowledge (iq-hub)      | TODO: wire memory extraction pipeline. services/knowledge/src/iq-hub.ts.                                          |
+| **Supabase Realtime → stream**  | BFF (workflow)          | TODO: connect to Supabase Realtime and forward events to stream. services/workflow/src/index.ts (`streamEvents`). |
+| **MCP tool handler invocation** | Loader (mcp-session DO) | TODO: implement actual tool handler invocation. services/loader/src/durable-objects/mcp-session.ts.               |
 
 ### 37.6 Observability / DLQ / Guardrails (⏳)
 
-| Item | Where | Notes |
-|------|-------|--------|
-| **DLQ redrive** | Normalizer / runbook | Controlled redrive from DLQ to PIPELINE_QUEUE with rate limiting and observability. EVENT_DRIVEN_QUEUE_CHECKLIST. |
-| **Monitor DLQ depth / alarms** | Cloudflare or external | Alert on DLQ spike; runbook to pause cron/sync. |
-| **Structured error envelopes** | All services | Consistent format: correlation_id, error_code, message, details. SPINE_AS_FOUNDATION “Planned guardrails”. |
-| **Signal dedup window** | Intelligence / signals | Time-based deduplication for signals; configurable window. |
-| **Traceability** | Optional | OpenTelemetry/W3C trace context in headers. |
-| **Circuit-breaker / chaos-test** | Runbooks / CI | On DLQ or error rate threshold, slow or pause consumers; chaos tests for retries/DLQ/replay. |
+| Item                             | Where                  | Notes                                                                                                             |
+| -------------------------------- | ---------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| **DLQ redrive**                  | Normalizer / runbook   | Controlled redrive from DLQ to PIPELINE_QUEUE with rate limiting and observability. EVENT_DRIVEN_QUEUE_CHECKLIST. |
+| **Monitor DLQ depth / alarms**   | Cloudflare or external | Alert on DLQ spike; runbook to pause cron/sync.                                                                   |
+| **Structured error envelopes**   | All services           | Consistent format: correlation_id, error_code, message, details. SPINE_AS_FOUNDATION “Planned guardrails”.        |
+| **Signal dedup window**          | Intelligence / signals | Time-based deduplication for signals; configurable window.                                                        |
+| **Traceability**                 | Optional               | OpenTelemetry/W3C trace context in headers.                                                                       |
+| **Circuit-breaker / chaos-test** | Runbooks / CI          | On DLQ or error rate threshold, slow or pause consumers; chaos tests for retries/DLQ/replay.                      |
 
 ### 37.7 Product / frontend — 12 × 11 (to be wired)
 
 **Target: 12 × 11** — 12 Departments × 11 Industries. Department happy paths (Entry → First value → Ongoing loop → Governance) + industry schema extensions so every department×industry combination is supported. See **§7.1 12 × 11** for both tables and the composition model. **Track coverage here:** **[DESIGN_SOURCES_INTEGRATION.md](DESIGN_SOURCES_INTEGRATION.md)**.
 
-| Item | Where | Notes |
-|------|-------|--------|
-| **12 × 11 coverage** | All 12 departments × 11 industries | **Departments:** Complete end-to-end for Sales, Marketing, RevOps, Customer Success, Support, Engineering, Product, Finance, Legal, HR, Supply Chain, Service Ops (nav, real module, connectors/pipeline, THINK→GOVERN→HITL→ACT + audit). **Industries:** Schema extensions per industry (entities, compliance, Loader/Normalizer mapping) so department views can show industry-specific data. Track in DESIGN_SOURCES_INTEGRATION / DEPARTMENTS_INDUSTRIES_SPINE_MODEL. |
-| **Per-department checklist** | workspace-config, modules.ts, DOMAIN_CONTENT_MAP | For each of the 12: (1) nav exposes department, (2) role-domain modules.ts ≥1 real module with loader, (3) content router → real view, (4) pipeline/connectors for department entity types, (5) approval queue + audit view. |
-| **Per-industry checklist** | UIL schema, migrations, CANONICAL_FIELDS | For each of the 11: industry-specific entities/fields in Unified Intelligence Layer, migrations, Loader CANONICAL_FIELDS and Normalizer entity types; tenant can select industry at onboarding so schema is composed. |
-| **Stripe price IDs** | apps/web product-catalog | Replace placeholder price IDs when Stripe is connected (price_*_placeholder). |
-| **Governance UI** | Approval queues, audit view | Pending/Approved/Rejected; role/domain routing; audit log view (who, what, when, evidence). |
-| **Onboarding → Work** | L0 → first Work view | Who/Why + domain → initial domain, recommended connectors, first Work modules; Getting Started → hydrated Work view. |
+| Item                         | Where                                            | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| ---------------------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **12 × 11 coverage**         | All 12 departments × 11 industries               | **Departments:** Complete end-to-end for Sales, Marketing, RevOps, Customer Success, Support, Engineering, Product, Finance, Legal, HR, Supply Chain, Service Ops (nav, real module, connectors/pipeline, THINK→GOVERN→HITL→ACT + audit). **Industries:** Schema extensions per industry (entities, compliance, Loader/Normalizer mapping) so department views can show industry-specific data. Track in DESIGN_SOURCES_INTEGRATION / DEPARTMENTS_INDUSTRIES_SPINE_MODEL. |
+| **Per-department checklist** | workspace-config, modules.ts, DOMAIN_CONTENT_MAP | For each of the 12: (1) nav exposes department, (2) role-domain modules.ts ≥1 real module with loader, (3) content router → real view, (4) pipeline/connectors for department entity types, (5) approval queue + audit view.                                                                                                                                                                                                                                              |
+| **Per-industry checklist**   | UIL schema, migrations, CANONICAL_FIELDS         | For each of the 11: industry-specific entities/fields in Unified Intelligence Layer, migrations, Loader CANONICAL_FIELDS and Normalizer entity types; tenant can select industry at onboarding so schema is composed.                                                                                                                                                                                                                                                     |
+| **Stripe price IDs**         | apps/web product-catalog                         | Replace placeholder price IDs when Stripe is connected (price\_\*\_placeholder).                                                                                                                                                                                                                                                                                                                                                                                          |
+| **Governance UI**            | Approval queues, audit view                      | Pending/Approved/Rejected; role/domain routing; audit log view (who, what, when, evidence).                                                                                                                                                                                                                                                                                                                                                                               |
+| **Onboarding → Work**        | L0 → first Work view                             | Who/Why + domain → initial domain, recommended connectors, first Work modules; Getting Started → hydrated Work view.                                                                                                                                                                                                                                                                                                                                                      |
 
 ### 37.8 Reference docs for wiring
 
@@ -740,16 +740,16 @@ Data gets into the Unified Intelligence Layer in **two ways** — **webhooks** (
 
 Checks that can be run to verify catalog, auth, pipeline, and webhook wiring. **Code-first:** run tests and scripts; use this section as a checklist.
 
-| What | How | Where |
-|------|-----|--------|
-| **Connector registry** | Accelerator and MCP `required_connector_ids` exist in catalog; catalog size 50; every entry has id, name, domain, category, authType and an instantiable class. | `pnpm --filter @integratewise/connectors test`; `packages/connectors/src/registry.test.ts` |
-| **Serializable catalog** | `getSerializableCatalog()` returns 50 entries with no class references (safe for API JSON). | Same test file. |
-| **OAuth state** | Authorize stores state in KV with `provider`, `origin`, `user_id`, `tenant_id`. Callback reads state, verifies CSRF, then uses `user_id`/`tenant_id` from state or headers for Supabase upsert. | `services/tenants/src/index.ts`: authorize (OAUTH_STATE_KV.put), callback (get/delete state, stateUserId/stateTenantId). |
-| **Redirect URI consistency** | Same `redirect_uri` used in authorize URL and in token exchange body. | Tenants: `redirectUri = ${origin}/oauth/callback/${provider}` in both. |
-| **Auth-ready vs catalog** | Catalog API returns `authReady: true` only for providers in tenants `AUTH_URLS`/`TOKEN_ENDPOINTS`. Frontend uses `authReady` to show Connect vs Coming soon. | Tenants: `OAUTH_READY_PROVIDERS`; catalog response adds `authReady` per connector. |
-| **Gateway auth enrichment** | JWT verified; `x-tenant-id` and `x-user-id` set on request before forwarding to tenants for list/status/disconnect/callback. | `services/gateway/src/index.ts`: auth block, enrichedHeaders, routeRequest(enrichedRequest, …). |
-| **Pipeline validation** | S6 Validator: required fields, type checks; validation_errors/warnings; tenant validation in S3 Filter. | `services/loader/src/pipeline-stages.ts`: stage6_Validator, stage3 Filter. |
-| **Webhook signature** | Per-provider verification before parsing body (Stripe, HubSpot, Slack, etc.). | `services/loader/src/lib/signature.ts`; handler calls before processing. |
-| **Billing webhooks** | Stripe/Razorpay signature verification in billing service. | `services/billing/lib/webhooks.ts`: WebhookVerifier. |
+| What                         | How                                                                                                                                                                                             | Where                                                                                                                    |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| **Connector registry**       | Accelerator and MCP `required_connector_ids` exist in catalog; catalog size 50; every entry has id, name, domain, category, authType and an instantiable class.                                 | `pnpm --filter @integratewise/connectors test`; `packages/connectors/src/registry.test.ts`                               |
+| **Serializable catalog**     | `getSerializableCatalog()` returns 50 entries with no class references (safe for API JSON).                                                                                                     | Same test file.                                                                                                          |
+| **OAuth state**              | Authorize stores state in KV with `provider`, `origin`, `user_id`, `tenant_id`. Callback reads state, verifies CSRF, then uses `user_id`/`tenant_id` from state or headers for Supabase upsert. | `services/tenants/src/index.ts`: authorize (OAUTH_STATE_KV.put), callback (get/delete state, stateUserId/stateTenantId). |
+| **Redirect URI consistency** | Same `redirect_uri` used in authorize URL and in token exchange body.                                                                                                                           | Tenants: `redirectUri = ${origin}/oauth/callback/${provider}` in both.                                                   |
+| **Auth-ready vs catalog**    | Catalog API returns `authReady: true` only for providers in tenants `AUTH_URLS`/`TOKEN_ENDPOINTS`. Frontend uses `authReady` to show Connect vs Coming soon.                                    | Tenants: `OAUTH_READY_PROVIDERS`; catalog response adds `authReady` per connector.                                       |
+| **Gateway auth enrichment**  | JWT verified; `x-tenant-id` and `x-user-id` set on request before forwarding to tenants for list/status/disconnect/callback.                                                                    | `services/gateway/src/index.ts`: auth block, enrichedHeaders, routeRequest(enrichedRequest, …).                          |
+| **Pipeline validation**      | S6 Validator: required fields, type checks; validation_errors/warnings; tenant validation in S3 Filter.                                                                                         | `services/loader/src/pipeline-stages.ts`: stage6_Validator, stage3 Filter.                                               |
+| **Webhook signature**        | Per-provider verification before parsing body (Stripe, HubSpot, Slack, etc.).                                                                                                                   | `services/loader/src/lib/signature.ts`; handler calls before processing.                                                 |
+| **Billing webhooks**         | Stripe/Razorpay signature verification in billing service.                                                                                                                                      | `services/billing/lib/webhooks.ts`: WebhookVerifier.                                                                     |
 
 **Run connector validation:** From repo root, `pnpm --filter @integratewise/connectors test`. All registry tests must pass (catalog size 50, validateRegistry, getSerializableCatalog, instantiable classes).

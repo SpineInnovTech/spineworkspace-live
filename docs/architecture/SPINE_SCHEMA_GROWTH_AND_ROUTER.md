@@ -10,26 +10,26 @@ The spine schema **grows per tenant** over time (connector syncs, new tools, pip
 
 ## 0. Where they are (code paths)
 
-| Component | Location | Purpose |
-|-----------|----------|---------|
-| **Schema Picker** | Onboarding → workspace.initialize → tenant_spine_config | industry + departments |
-| **getSpineConfig** | `services/workflow/src/index.ts` ~line 880 | entity_types, priority_fields per (industry, department) |
-| **DOMAIN_SPINE_CONFIG** | `services/workflow/src/index.ts` ~line 475 | REVOPS, CUSTOMER_SUCCESS, SALES, etc. |
-| **Schema Router** | `services/workflow/src/index.ts` | getAllowedEntityTypesForTenant, getTenantGrownSchema, getAllowedEntityTypesForTenantWithGrowth |
-| **spine_schema_registry** | Supabase | tenant_id, entity_type, field_path, occurrence_count, last_seen_at |
-| **record_spine_field_observation** | Supabase RPC | Called by spine-v2 on every entity write |
-| **initializeAdaptiveSpine** | `services/workflow/src/index.ts` ~line 900 | Seeds baseline via record_spine_field_observation |
+| Component                          | Location                                                | Purpose                                                                                        |
+| ---------------------------------- | ------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| **Schema Picker**                  | Onboarding → workspace.initialize → tenant_spine_config | industry + departments                                                                         |
+| **getSpineConfig**                 | `services/workflow/src/index.ts` ~line 880              | entity_types, priority_fields per (industry, department)                                       |
+| **DOMAIN_SPINE_CONFIG**            | `services/workflow/src/index.ts` ~line 475              | REVOPS, CUSTOMER_SUCCESS, SALES, etc.                                                          |
+| **Schema Router**                  | `services/workflow/src/index.ts`                        | getAllowedEntityTypesForTenant, getTenantGrownSchema, getAllowedEntityTypesForTenantWithGrowth |
+| **spine_schema_registry**          | Supabase                                                | tenant_id, entity_type, field_path, occurrence_count, last_seen_at                             |
+| **record_spine_field_observation** | Supabase RPC                                            | Called by spine-v2 on every entity write                                                       |
+| **initializeAdaptiveSpine**        | `services/workflow/src/index.ts` ~line 900              | Seeds baseline via record_spine_field_observation                                              |
 
 ---
 
 ## 1. How the schema grows
 
-| Source | What grows |
-|--------|------------|
-| **Onboarding** | `initializeAdaptiveSpine` seeds entity types and priority fields from `getSpineConfig(industry, domain)` via `record_spine_field_observation`. |
+| Source                        | What grows                                                                                                                                                |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Onboarding**                | `initializeAdaptiveSpine` seeds entity types and priority fields from `getSpineConfig(industry, domain)` via `record_spine_field_observation`.            |
 | **Pipeline / Connector sync** | Spine-v2 and loader call `record_spine_field_observation` when entities are written; new fields and entity types are recorded in `spine_schema_registry`. |
-| **New connectors** | When a tenant connects another tool, sync runs and more rows go into `spine_schema_registry` for that `tenant_id`. |
-| **depth_matrix_snapshot** | Updated on workspace initialize; reflects connected connectors and which capabilities are unlocked. |
+| **New connectors**            | When a tenant connects another tool, sync runs and more rows go into `spine_schema_registry` for that `tenant_id`.                                        |
+| **depth_matrix_snapshot**     | Updated on workspace initialize; reflects connected connectors and which capabilities are unlocked.                                                       |
 
 So **per-tenant grown state** lives in:
 
@@ -64,12 +64,12 @@ This way, **at least once a week** (or on every sync), when the spine schema gro
 
 ## 3. Where this is implemented
 
-| Place | Responsibility |
-|-------|----------------|
-| **BFF / workflow** | `getAllowedEntityTypesForTenant`, `getTenantGrownSchema`, `getAllowedEntityTypesForTenantWithGrowth`: merge baseline (from `tenant_spine_config` + `getSpineConfig(industry, domain)`) + tenant-grown entity types from `spine_schema_registry`. |
-| **BFF / workflow** | `getReadiness`: use `spine_schema_registry` for observed fields; expected from baseline config (and include tenant-grown entity types in buckets). |
-| **Pipeline / spine-v2** | Continue calling `record_spine_field_observation` so that new data (from any catalog connector sync) grows `spine_schema_registry`. |
-| **Onboarding** | Schema selector (industry + departments) writes `tenant_spine_config`; `initializeAdaptiveSpine` seeds baseline via `record_spine_field_observation`. |
+| Place                   | Responsibility                                                                                                                                                                                                                                   |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **BFF / workflow**      | `getAllowedEntityTypesForTenant`, `getTenantGrownSchema`, `getAllowedEntityTypesForTenantWithGrowth`: merge baseline (from `tenant_spine_config` + `getSpineConfig(industry, domain)`) + tenant-grown entity types from `spine_schema_registry`. |
+| **BFF / workflow**      | `getReadiness`: use `spine_schema_registry` for observed fields; expected from baseline config (and include tenant-grown entity types in buckets).                                                                                               |
+| **Pipeline / spine-v2** | Continue calling `record_spine_field_observation` so that new data (from any catalog connector sync) grows `spine_schema_registry`.                                                                                                              |
+| **Onboarding**          | Schema selector (industry + departments) writes `tenant_spine_config`; `initializeAdaptiveSpine` seeds baseline via `record_spine_field_observation`.                                                                                            |
 
 ---
 

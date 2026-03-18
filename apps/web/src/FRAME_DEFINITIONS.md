@@ -7,6 +7,7 @@
 ## 🎯 What is a "Frame"?
 
 A **Frame** is a reusable layout container that defines:
+
 - **Structure:** Header, sidebar, content area arrangement
 - **Navigation:** How users move between views
 - **Visual Design:** Color scheme, spacing, typography
@@ -54,6 +55,7 @@ Level 5: Settings Frame
 ## 🖼️ Frame 1: Marketing Landing
 
 ### **Visual Structure**
+
 ```
 ┌─────────────────────────────────────────────────────────────┐
 │ Navbar (h: 80px, sticky)                                    │
@@ -77,6 +79,7 @@ Level 5: Settings Frame
 ```
 
 ### **Implementation**
+
 - **File:** `/components/landing/Layout.tsx` (wrapper)
 - **Components:**
   - `Navbar.tsx` - Top navigation
@@ -84,6 +87,7 @@ Level 5: Settings Frame
   - Dynamic page content (Hero, Audience, Pricing, etc.)
 
 ### **Color Scheme**
+
 ```css
 Background:       #FFFFFF (white) or #F8FAFC (light gray)
 Navbar:           rgba(255,255,255,0.95) with backdrop-blur
@@ -94,19 +98,22 @@ CTA Buttons:      #F54476 (Pink)
 ```
 
 ### **Responsive Behavior**
-| Breakpoint | Navbar | Content | Footer |
-|------------|--------|---------|--------|
-| **Desktop** (1280px+) | Full horizontal menu | 3-column layouts | 5-column links |
-| **Tablet** (768px-1279px) | Compact menu | 2-column layouts | 3-column links |
-| **Mobile** (<768px) | Hamburger menu | Stacked sections | Stacked links |
+
+| Breakpoint                | Navbar               | Content          | Footer         |
+| ------------------------- | -------------------- | ---------------- | -------------- |
+| **Desktop** (1280px+)     | Full horizontal menu | 3-column layouts | 5-column links |
+| **Tablet** (768px-1279px) | Compact menu         | 2-column layouts | 3-column links |
+| **Mobile** (<768px)       | Hamburger menu       | Stacked sections | Stacked links  |
 
 ### **Navigation Pattern**
+
 - **Scroll behavior:** Smooth scroll to sections
 - **Sticky navbar:** Always visible at top
 - **Dropdown menus:** Features & Solutions have submenus
 - **CTA prominence:** "Sign Up" button highlighted throughout
 
 ### **Pages Using This Frame**
+
 - `/` (Home)
 - `/audience`
 - `/pricing`
@@ -120,6 +127,7 @@ CTA Buttons:      #F54476 (Pink)
 ## 🔐 Frame 2: Centered Authentication
 
 ### **Visual Structure**
+
 ```
 ┌─────────────────────────────────────────────────────────────┐
 │                  Gradient Background                        │
@@ -149,7 +157,8 @@ CTA Buttons:      #F54476 (Pink)
 ```
 
 ### **Implementation**
-- **Files:** 
+
+- **Files:**
   - `/components/auth/login-page.tsx`
   - `/components/auth/signup-page.tsx`
 - **Layout:** Centered card with max-width constraint
@@ -157,6 +166,7 @@ CTA Buttons:      #F54476 (Pink)
 - **OAuth:** Google & Microsoft SSO buttons
 
 ### **Color Scheme**
+
 ```css
 Background:       Linear gradient from #0C1222 to #0284C7
 Card:             #FFFFFF with shadow
@@ -168,15 +178,17 @@ Links:            #0EA5E9 (Sky Blue)
 ```
 
 ### **Responsive Behavior**
-| Breakpoint | Card Width | Padding | Logo Size |
-|------------|------------|---------|-----------|
-| **Desktop** (1280px+) | 480px | 48px | Large |
-| **Tablet** (768px-1279px) | 400px | 32px | Medium |
-| **Mobile** (<768px) | 90vw | 24px | Small |
+
+| Breakpoint                | Card Width | Padding | Logo Size |
+| ------------------------- | ---------- | ------- | --------- |
+| **Desktop** (1280px+)     | 480px      | 48px    | Large     |
+| **Tablet** (768px-1279px) | 400px      | 32px    | Medium    |
+| **Mobile** (<768px)       | 90vw       | 24px    | Small     |
 
 ### **Form Validation**
+
 - **Email:** Real-time regex validation
-- **Password:** 
+- **Password:**
   - Minimum 8 characters
   - Must include uppercase, lowercase, number
   - Strength indicator (weak/medium/strong)
@@ -184,6 +196,7 @@ Links:            #0EA5E9 (Sky Blue)
 - **Success States:** Green checkmark icon
 
 ### **Pages Using This Frame**
+
 - `/login`
 - `/signup`
 
@@ -192,6 +205,7 @@ Links:            #0EA5E9 (Sky Blue)
 ## 🏢 Frame 3: Workspace Shell
 
 ### **Visual Structure**
+
 ```
 ┌─────────┬───────────────────────────────────────────────────┐
 │         │  Top Bar (h: 64px)                                │
@@ -231,6 +245,7 @@ Links:            #0EA5E9 (Sky Blue)
 ```
 
 ### **Implementation**
+
 - **File:** `/components/DashboardShell.tsx` (main container)
 - **Components:**
   - `sidebar.tsx` - Left navigation (256px fixed)
@@ -239,6 +254,7 @@ Links:            #0EA5E9 (Sky Blue)
   - Context-specific content area
 
 ### **Color Scheme**
+
 ```css
 Sidebar Background:    #0C1222 (Navy Black)
 Sidebar Text:          #FFFFFF (white)
@@ -257,6 +273,7 @@ Secondary Accents:     #14B8A6 (Teal)
 ```
 
 ### **Sidebar Navigation**
+
 ```typescript
 Structure:
 ├── Logo (top)
@@ -284,6 +301,7 @@ Structure:
 ```
 
 ### **Top Bar Elements**
+
 ```typescript
 Left Side:
 ├── Context Name (large heading)
@@ -303,19 +321,22 @@ Right Side:
 ```
 
 ### **Responsive Behavior**
-| Breakpoint | Sidebar | Top Bar | Content | Intelligence |
-|------------|---------|---------|---------|--------------|
-| **Desktop** (1280px+) | Fixed 256px | Full | Flex grow | 400px drawer |
-| **Tablet** (768px-1279px) | Collapsible | Compact | Full width | Full overlay |
-| **Mobile** (<768px) | Hidden (drawer) | Mobile menu | Full | Full screen modal |
+
+| Breakpoint                | Sidebar         | Top Bar     | Content    | Intelligence      |
+| ------------------------- | --------------- | ----------- | ---------- | ----------------- |
+| **Desktop** (1280px+)     | Fixed 256px     | Full        | Flex grow  | 400px drawer      |
+| **Tablet** (768px-1279px) | Collapsible     | Compact     | Full width | Full overlay      |
+| **Mobile** (<768px)       | Hidden (drawer) | Mobile menu | Full       | Full screen modal |
 
 ### **State Management**
+
 - **Active Context:** Stored in URL + localStorage
 - **Sidebar Collapsed:** localStorage toggle
 - **Intelligence Open:** Session state
 - **Search History:** localStorage cache
 
 ### **Pages Using This Frame**
+
 - All `/workspace/*` routes (10 contexts)
 - All context dashboards
 - Cross-workspace analytics
@@ -325,6 +346,7 @@ Right Side:
 ## 🔬 Frame 4: Domain Deep Dive
 
 ### **Visual Structure**
+
 ```
 ┌────────┬────────┬──────────────────────────────────────────┐
 │        │ Domain │  Domain Top Bar (h: 64px)                │
@@ -355,6 +377,7 @@ Right Side:
 ```
 
 ### **Implementation**
+
 - **Files:**
   - `/components/domains/[domain]/shell.tsx` - Domain container
   - `/components/domains/domain-sidebar.tsx` - Domain navigation
@@ -362,6 +385,7 @@ Right Side:
   - `/components/domains/[domain]/intelligence-overlay.tsx` - Domain AI
 
 ### **Dual Sidebar Pattern**
+
 ```
 Left Sidebar (Workspace):
 ├── Width: 256px (fixed)
@@ -378,6 +402,7 @@ Middle Sidebar (Domain):
 ```
 
 ### **Domain Top Bar**
+
 ```typescript
 Left Side:
 ├── Domain Icon
@@ -398,6 +423,7 @@ Right Side:
 ```
 
 ### **Color Scheme**
+
 ```css
 Domain Sidebar:
   Background:        #FFFFFF (white)
@@ -418,6 +444,7 @@ Domain Accents:
 ```
 
 ### **Account Success Views (17 Views)**
+
 ```typescript
 Navigation Hierarchy:
 ├── Overview
@@ -447,13 +474,15 @@ Navigation Hierarchy:
 ```
 
 ### **Responsive Behavior**
-| Breakpoint | Workspace Sidebar | Domain Sidebar | Content | View Selector |
-|------------|-------------------|----------------|---------|---------------|
-| **Desktop** (1280px+) | Fixed 256px | Fixed 240px | Flex | Dropdown |
-| **Tablet** (768px-1279px) | Collapsible | Tabs at top | Full | Tabs |
-| **Mobile** (<768px) | Hidden | Select menu | Full | Select |
+
+| Breakpoint                | Workspace Sidebar | Domain Sidebar | Content | View Selector |
+| ------------------------- | ----------------- | -------------- | ------- | ------------- |
+| **Desktop** (1280px+)     | Fixed 256px       | Fixed 240px    | Flex    | Dropdown      |
+| **Tablet** (768px-1279px) | Collapsible       | Tabs at top    | Full    | Tabs          |
+| **Mobile** (<768px)       | Hidden            | Select menu    | Full    | Select        |
 
 ### **Pages Using This Frame**
+
 - `/workspace/domain/account-success` (+ 17 views)
 - `/workspace/domain/revops` (+ 8 views)
 - `/workspace/domain/salesops` (+ 6 views)
@@ -464,6 +493,7 @@ Navigation Hierarchy:
 ## ⚙️ Frame 5: Settings & Management
 
 ### **Visual Structure**
+
 ```
 ┌─────────────────────────────────────────────────────────────┐
 │  Header (h: 64px)                                           │
@@ -497,6 +527,7 @@ Navigation Hierarchy:
 ```
 
 ### **Implementation**
+
 - **Files:**
   - `/components/profile-page.tsx`
   - `/components/settings-page.tsx`
@@ -506,6 +537,7 @@ Navigation Hierarchy:
   - `/components/admin/user-management.tsx`
 
 ### **Tab Structure**
+
 ```typescript
 Profile Tab:
 ├── Avatar upload
@@ -539,6 +571,7 @@ API Tab (Admin):
 ```
 
 ### **Color Scheme**
+
 ```css
 Header:              #FFFFFF with bottom border #E2E8F0
 Background:          #F8FAFC
@@ -551,6 +584,7 @@ Danger Button:       #FF4757 (delete actions)
 ```
 
 ### **Form Patterns**
+
 - **Input Fields:** Full-width with labels above
 - **Dropdowns:** Custom styled with Shadcn select
 - **Toggles:** Switch component for boolean settings
@@ -558,13 +592,15 @@ Danger Button:       #FF4757 (delete actions)
 - **Validation:** Real-time with error messages below fields
 
 ### **Responsive Behavior**
-| Breakpoint | Tabs | Content | Actions |
-|------------|------|---------|---------|
-| **Desktop** (1280px+) | Horizontal | 2-column forms | Bottom right |
-| **Tablet** (768px-1279px) | Horizontal | 1-column | Bottom right |
-| **Mobile** (<768px) | Dropdown | 1-column | Sticky bottom |
+
+| Breakpoint                | Tabs       | Content        | Actions       |
+| ------------------------- | ---------- | -------------- | ------------- |
+| **Desktop** (1280px+)     | Horizontal | 2-column forms | Bottom right  |
+| **Tablet** (768px-1279px) | Horizontal | 1-column       | Bottom right  |
+| **Mobile** (<768px)       | Dropdown   | 1-column       | Sticky bottom |
 
 ### **Pages Using This Frame**
+
 - `/profile`
 - `/settings`
 - `/subscriptions`
@@ -575,6 +611,7 @@ Danger Button:       #FF4757 (delete actions)
 ## 🎨 Shared Frame Elements
 
 ### **Intelligence Overlay** (Cross-Frame Component)
+
 ```
 ┌────────────────────────┐
 │ Intelligence Overlay   │
@@ -606,6 +643,7 @@ Available in:
 ```
 
 ### **Command Palette** (Global)
+
 ```
 Triggered by: Cmd+K (Mac) or Ctrl+K (Windows)
 Position: Center overlay
@@ -626,6 +664,7 @@ Appearance:
 ```
 
 ### **Notification Center**
+
 ```
 Triggered by: Bell icon in Top Bar
 Position: Dropdown below bell
@@ -651,6 +690,7 @@ Available in:
 ## 🔄 Frame Transitions
 
 ### **Marketing → Auth**
+
 ```
 Animation: Fade out marketing, fade in auth
 Duration: 300ms
@@ -659,6 +699,7 @@ Preserve: None (clean slate)
 ```
 
 ### **Auth → Workspace**
+
 ```
 Animation: Fade in sidebar, slide in content
 Duration: 400ms
@@ -667,6 +708,7 @@ Preserve: User session, redirect path
 ```
 
 ### **Context Switch (Within Workspace)**
+
 ```
 Animation: Cross-fade content area
 Duration: 200ms
@@ -675,6 +717,7 @@ Preserve: Sidebar state, intelligence overlay state
 ```
 
 ### **Domain Entry (Workspace → Domain)**
+
 ```
 Animation: Slide in domain sidebar from left
 Duration: 300ms
@@ -689,18 +732,21 @@ Preserve: Workspace context, intelligence state
 ### **Frame Adaptations**
 
 #### **Frame 1 (Marketing) - Mobile**
+
 - Hamburger menu replaces horizontal nav
 - Hero text scales down (from 4xl to 2xl)
 - Multi-column sections stack vertically
 - CTA buttons full-width
 
 #### **Frame 3 (Workspace) - Mobile**
+
 - Sidebar becomes bottom drawer
 - Top bar shows hamburger + logo + avatar
 - Content area full-screen
 - Intelligence overlay becomes full-screen modal
 
 #### **Frame 4 (Domain) - Mobile**
+
 - Both sidebars hidden
 - View selector as top dropdown
 - Single view at a time
@@ -711,30 +757,35 @@ Preserve: Workspace context, intelligence state
 ## 🎯 Frame Selection Guide
 
 **Use Frame 1 (Marketing)** when:
+
 - Content is public
 - Need SEO optimization
 - Showcasing product features
 - Converting visitors to users
 
 **Use Frame 2 (Auth)** when:
+
 - User authentication required
 - Onboarding flow
 - Password reset
 - Email verification
 
 **Use Frame 3 (Workspace)** when:
+
 - User is authenticated
 - Managing data across multiple contexts
 - Need quick context switching
 - General workspace operations
 
 **Use Frame 4 (Domain)** when:
+
 - Deep analysis required
 - Multiple related views
 - Domain-specific workflows
 - Specialized operations (CSM, RevOps, etc.)
 
 **Use Frame 5 (Settings)** when:
+
 - User/account configuration
 - Administrative tasks
 - Billing/subscription management
@@ -745,6 +796,7 @@ Preserve: Workspace context, intelligence state
 ## 🛠️ Frame Customization
 
 ### **Creating a New Frame**
+
 ```typescript
 1. Define layout structure
 2. Create shell component in /components
@@ -755,6 +807,7 @@ Preserve: Workspace context, intelligence state
 ```
 
 ### **Modifying Existing Frame**
+
 ```typescript
 1. Locate frame file (e.g., DashboardShell.tsx)
 2. Update structure/styles
@@ -766,13 +819,13 @@ Preserve: Workspace context, intelligence state
 
 ## 📊 Frame Usage Statistics
 
-| Frame | Routes | Components | Lines of Code |
-|-------|--------|------------|---------------|
-| **Frame 1** | 7 | 28 | ~3,200 |
-| **Frame 2** | 2 | 2 | ~800 |
-| **Frame 3** | 10 | 40+ | ~5,000 |
-| **Frame 4** | 4 domains | 30+ views | ~7,500 |
-| **Frame 5** | 4 | 8 | ~1,500 |
+| Frame       | Routes    | Components | Lines of Code |
+| ----------- | --------- | ---------- | ------------- |
+| **Frame 1** | 7         | 28         | ~3,200        |
+| **Frame 2** | 2         | 2          | ~800          |
+| **Frame 3** | 10        | 40+        | ~5,000        |
+| **Frame 4** | 4 domains | 30+ views  | ~7,500        |
+| **Frame 5** | 4         | 8          | ~1,500        |
 
 ---
 

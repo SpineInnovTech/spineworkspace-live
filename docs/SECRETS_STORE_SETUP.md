@@ -19,10 +19,10 @@ To run **Wrangler** from your machine (create the store, add secrets, deploy Wor
 **Option A — Environment variables (CI / scripts / headless)**  
 Set these before running `wrangler` (e.g. in `.env` at repo root, or in your shell / CI secrets):
 
-| Variable | Where to get it |
-|----------|------------------|
-| **CLOUDFLARE_ACCOUNT_ID** | [Dashboard](https://dash.cloudflare.com) → **Workers & Pages** → account ID in the right sidebar. Or open any product page; the URL contains the account ID. |
-| **CLOUDFLARE_API_TOKEN** | [My Profile → API Tokens](https://dash.cloudflare.com/profile/api-tokens) → **Create Token**. Use a template such as **“Edit Cloudflare Workers”** (or custom with Workers + Account + Secrets Store permissions). |
+| Variable                  | Where to get it                                                                                                                                                                                                    |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **CLOUDFLARE_ACCOUNT_ID** | [Dashboard](https://dash.cloudflare.com) → **Workers & Pages** → account ID in the right sidebar. Or open any product page; the URL contains the account ID.                                                       |
+| **CLOUDFLARE_API_TOKEN**  | [My Profile → API Tokens](https://dash.cloudflare.com/profile/api-tokens) → **Create Token**. Use a template such as **“Edit Cloudflare Workers”** (or custom with Workers + Account + Secrets Store permissions). |
 
 - **Local:** Copy root **`.env.example`** to **`.env`** and set `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`. Do not commit `.env`.
 - **CI (e.g. Workers Builds):** Cloudflare injects these when the repo is connected; you don’t set them in the repo.
@@ -57,17 +57,17 @@ npx wrangler secrets-store store list
 
 Create each secret **once** in that store. Use **scopes: workers**. Secret **names** must match what your code expects (they become the binding name in Workers).
 
-| Secret name | Used by | Notes |
-|-------------|---------|--------|
-| **SUPABASE_URL** | All Workers that call Supabase | e.g. `https://<project>.supabase.co` |
-| **SUPABASE_SERVICE_ROLE_KEY** | Gateway, Connector, Pipeline, Knowledge, Loader, Workflow, Intelligence, Tenants, Admin, … | Server-only; never in Pages |
-| **SUPABASE_SERVICE_KEY** | Think, cognitive-brain, Govern, Store, Knowledge (memory) | Same value as service role key |
-| **DATABASE_URL** | Govern, Tenants, Admin, Knowledge | Supabase Postgres connection string (e.g. pooler) |
-| **OPENROUTER_API_KEY** | Think, Knowledge | Exact name (no underscore) |
-| **GITHUB_WEBHOOK_SECRET** | MCP-connector, webhook-ingress, loader | Only if you verify GitHub webhooks |
-| **GITHUB_CLIENT_ID** | Tenants | Only if you use GitHub OAuth for tenants |
-| **GITHUB_CLIENT_SECRET** | Tenants | Only if you use GitHub OAuth for tenants |
-| **STRIPE_WEBHOOK_SECRET**, **HUBSPOT_WEBHOOK_SECRET**, **SLACK_SIGNING_SECRET**, **WEBFLOW_WEBHOOK_SECRET**, **AI_RELAY_WEBHOOK_SECRET**, **WEBFLOW_API_KEY** | integratewise-webhooks (or live webhook-ingress/loader) | If you use the **integratewise-webhooks** Worker (see **docs/INTEGRATEWISE_WEBHOOKS_EXPLORATION.md**) or same providers in live. |
+| Secret name                                                                                                                                                   | Used by                                                                                    | Notes                                                                                                                            |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
+| **SUPABASE_URL**                                                                                                                                              | All Workers that call Supabase                                                             | e.g. `https://<project>.supabase.co`                                                                                             |
+| **SUPABASE_SERVICE_ROLE_KEY**                                                                                                                                 | Gateway, Connector, Pipeline, Knowledge, Loader, Workflow, Intelligence, Tenants, Admin, … | Server-only; never in Pages                                                                                                      |
+| **SUPABASE_SERVICE_KEY**                                                                                                                                      | Think, cognitive-brain, Govern, Store, Knowledge (memory)                                  | Same value as service role key                                                                                                   |
+| **DATABASE_URL**                                                                                                                                              | Govern, Tenants, Admin, Knowledge                                                          | Supabase Postgres connection string (e.g. pooler)                                                                                |
+| **OPENROUTER_API_KEY**                                                                                                                                        | Think, Knowledge                                                                           | Exact name (no underscore)                                                                                                       |
+| **GITHUB_WEBHOOK_SECRET**                                                                                                                                     | MCP-connector, webhook-ingress, loader                                                     | Only if you verify GitHub webhooks                                                                                               |
+| **GITHUB_CLIENT_ID**                                                                                                                                          | Tenants                                                                                    | Only if you use GitHub OAuth for tenants                                                                                         |
+| **GITHUB_CLIENT_SECRET**                                                                                                                                      | Tenants                                                                                    | Only if you use GitHub OAuth for tenants                                                                                         |
+| **STRIPE_WEBHOOK_SECRET**, **HUBSPOT_WEBHOOK_SECRET**, **SLACK_SIGNING_SECRET**, **WEBFLOW_WEBHOOK_SECRET**, **AI_RELAY_WEBHOOK_SECRET**, **WEBFLOW_API_KEY** | integratewise-webhooks (or live webhook-ingress/loader)                                    | If you use the **integratewise-webhooks** Worker (see **docs/INTEGRATEWISE_WEBHOOKS_EXPLORATION.md**) or same providers in live. |
 
 **How to generate GITHUB_WEBHOOK_SECRET**
 
@@ -162,18 +162,18 @@ secret_name = "DATABASE_URL"
 
 **Which Worker has which binding (all aligned to Secrets Store)**
 
-| Worker | Bindings (from store) |
-|--------|------------------------|
-| **gateway** | SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, GITHUB_WEBHOOK_SECRET |
-| think | SUPABASE_URL, SUPABASE_SERVICE_KEY, OPENROUTER_API_KEY |
-| knowledge | SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, SUPABASE_SERVICE_KEY, DATABASE_URL, OPENROUTER_API_KEY |
-| connector, pipeline, workflow, loader, normalizer, spine-v2 | SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY |
-| govern | SUPABASE_URL, SUPABASE_SERVICE_KEY, DATABASE_URL |
-| store, billing, act, intelligence | SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY and/or SUPABASE_SERVICE_KEY |
-| tenants | SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, DATABASE_URL, GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET |
-| admin | DATABASE_URL |
-| mcp-connector | SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, GITHUB_WEBHOOK_SECRET |
-| **webhook-ingress** | GITHUB_WEBHOOK_SECRET only — **excluded from full store alignment** (see §3.1) |
+| Worker                                                      | Bindings (from store)                                                                           |
+| ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| **gateway**                                                 | SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, GITHUB_WEBHOOK_SECRET                                  |
+| think                                                       | SUPABASE_URL, SUPABASE_SERVICE_KEY, OPENROUTER_API_KEY                                          |
+| knowledge                                                   | SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, SUPABASE_SERVICE_KEY, DATABASE_URL, OPENROUTER_API_KEY |
+| connector, pipeline, workflow, loader, normalizer, spine-v2 | SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY                                                         |
+| govern                                                      | SUPABASE_URL, SUPABASE_SERVICE_KEY, DATABASE_URL                                                |
+| store, billing, act, intelligence                           | SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY and/or SUPABASE_SERVICE_KEY                             |
+| tenants                                                     | SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, DATABASE_URL, GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET   |
+| admin                                                       | DATABASE_URL                                                                                    |
+| mcp-connector                                               | SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, GITHUB_WEBHOOK_SECRET                                  |
+| **webhook-ingress**                                         | GITHUB_WEBHOOK_SECRET only — **excluded from full store alignment** (see §3.1)                  |
 
 After replacing the store ID and deploying, **remove** the same secrets from each Worker’s **Dashboard** → Variables and Secrets so the store is the only source.
 
@@ -195,7 +195,7 @@ The Cloudflare account may list 50+ Workers. Only the **Workers deployed from th
 To keep things consistent:
 
 1. Use the **same values** you put in the Secrets Store (e.g. copy Supabase URL and anon key).
-2. For **Pages**, set only **VITE_*** variables (e.g. `VITE_API_BASE_URL`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`). Never put service role key or any backend secret in Pages.
+2. For **Pages**, set only **VITE\_\*** variables (e.g. `VITE_API_BASE_URL`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`). Never put service role key or any backend secret in Pages.
 
 Optionally, maintain a single list (e.g. in a secure internal doc or password manager) of “production values” and use it to (a) create/update secrets in the store and (b) set Pages env vars in the Dashboard (or `wrangler pages secret bulk` from a file).
 
@@ -209,10 +209,10 @@ Secrets Store is for **production** (remote). For **local** dev, keep using **`.
 
 ## 6. Summary
 
-| Where | Source of secrets |
-|-------|-------------------|
-| **Workers (production)** | **Cloudflare Secrets Store** — create once, bind in each Worker’s wrangler.toml |
-| **Pages (production)** | **Pages → Environment variables** — set same values as store (only VITE_* and anon key) |
-| **Local dev** | **`.env`** + **`.dev.vars`** per Worker; sync script for web + key Workers |
+| Where                    | Source of secrets                                                                         |
+| ------------------------ | ----------------------------------------------------------------------------------------- |
+| **Workers (production)** | **Cloudflare Secrets Store** — create once, bind in each Worker’s wrangler.toml           |
+| **Pages (production)**   | **Pages → Environment variables** — set same values as store (only VITE\_\* and anon key) |
+| **Local dev**            | **`.env`** + **`.dev.vars`** per Worker; sync script for web + key Workers                |
 
 This gives you a single place (the Secrets Store) for all Worker secrets, and a clear pattern so Workers and Pages both take their config from that one conceptual source (with Pages values set manually or via bulk in the Dashboard).

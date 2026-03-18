@@ -1,18 +1,18 @@
 import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { 
-  Network, 
-  Target, 
-  Brain, 
-  Layers, 
-  Zap, 
-  FileText, 
-  CheckCircle, 
-  ShieldCheck, 
-  RefreshCw, 
-  Search, 
-  History, 
-  Settings, 
+import {
+  Network,
+  Target,
+  Brain,
+  Layers,
+  Zap,
+  FileText,
+  CheckCircle,
+  ShieldCheck,
+  RefreshCw,
+  Search,
+  History,
+  Settings,
   UserCircle,
   X,
   MessageSquare,
@@ -20,7 +20,7 @@ import {
   DollarSign,
   Users,
   Send,
-  Loader2
+  Loader2,
 } from "lucide-react";
 import { Button } from "./ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "./ui/tabs";
@@ -103,7 +103,9 @@ export function IntelligenceOverlay({ isOpen, onClose, activeCtx }: Intelligence
                       {formatCtx(activeCtx)}
                     </span>
                   </h2>
-                  <p className="text-xs text-muted-foreground tracking-tight">"Intelligence is not a dashboard. It's a loop." • ⌘J to close</p>
+                  <p className="text-xs text-muted-foreground tracking-tight">
+                    "Intelligence is not a dashboard. It's a loop." • ⌘J to close
+                  </p>
                 </div>
               </div>
               <Button variant="ghost" size="icon" onClick={onClose} className="rounded-full">
@@ -113,7 +115,11 @@ export function IntelligenceOverlay({ isOpen, onClose, activeCtx }: Intelligence
 
             {/* Navigation Tabs (14 universal components) */}
             <div className="flex-1 flex flex-col min-h-0">
-              <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as L2Component)} className="flex-1 flex flex-col">
+              <Tabs
+                value={activeTab}
+                onValueChange={(v) => setActiveTab(v as L2Component)}
+                className="flex-1 flex flex-col"
+              >
                 <div className="border-b bg-background/50 sticky top-0 z-10">
                   <ScrollArea className="w-full whitespace-nowrap">
                     <TabsList className="h-12 bg-transparent gap-1 px-4">
@@ -151,12 +157,17 @@ export function IntelligenceOverlay({ isOpen, onClose, activeCtx }: Intelligence
                     <DigitalTwinView activeCtx={activeCtx} />
                   </TabsContent>
                   {/* Other tabs placeholders */}
-                  {L2_COMPONENTS.filter(c => !["SpineUI", "HITL", "Think", "Act", "Govern", "Digital Twin"].includes(c.id)).map(comp => (
+                  {L2_COMPONENTS.filter(
+                    (c) =>
+                      !["SpineUI", "HITL", "Think", "Act", "Govern", "Digital Twin"].includes(c.id)
+                  ).map((comp) => (
                     <TabsContent key={comp.id} value={comp.id} className="mt-0 h-full">
                       <div className="flex flex-col items-center justify-center h-full text-center p-12 opacity-50">
                         <comp.icon className="w-12 h-12 mb-4 text-[#3F5185]" />
                         <h3 className="text-xl font-bold">{comp.label} Module</h3>
-                        <p className="max-w-md text-sm">The {comp.label} module is being reconciled with the unified data spine.</p>
+                        <p className="max-w-md text-sm">
+                          The {comp.label} module is being reconciled with the unified data spine.
+                        </p>
                       </div>
                     </TabsContent>
                   ))}
@@ -174,7 +185,10 @@ export function IntelligenceOverlay({ isOpen, onClose, activeCtx }: Intelligence
 
 function ThinkView({ activeCtx }: { activeCtx: string }) {
   const [messages, setMessages] = useState<any[]>([
-    { role: "assistant", content: `I'm analyzing the current ${formatCtx(activeCtx)} context. How can I help you close the loop today?` }
+    {
+      role: "assistant",
+      content: `I'm analyzing the current ${formatCtx(activeCtx)} context. How can I help you close the loop today?`,
+    },
   ]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -187,7 +201,7 @@ function ThinkView({ activeCtx }: { activeCtx: string }) {
   const handleSend = async () => {
     if (!input.trim() || loading) return;
     const userMsg = { role: "user", content: input };
-    setMessages(prev => [...prev, userMsg]);
+    setMessages((prev) => [...prev, userMsg]);
     setInput("");
     setLoading(true);
 
@@ -205,24 +219,36 @@ function ThinkView({ activeCtx }: { activeCtx: string }) {
             },
             onDone: () => {
               const content = chunks.length > 0 ? chunks.join("") : "Analysis complete.";
-              setMessages(prev => [...prev, { role: "assistant", content }]);
+              setMessages((prev) => [...prev, { role: "assistant", content }]);
             },
             onError: (err) => {
-              setMessages(prev => [...prev, { role: "assistant", content: `Error: ${err?.message || "Think Engine failed"}` }]);
+              setMessages((prev) => [
+                ...prev,
+                { role: "assistant", content: `Error: ${err?.message || "Think Engine failed"}` },
+              ]);
             },
           }
         );
         if (chunks.length === 0) {
-          setMessages(prev => [...prev, { role: "assistant", content: "Analysis complete." }]);
+          setMessages((prev) => [...prev, { role: "assistant", content: "Analysis complete." }]);
         }
       } catch (err: any) {
-        setMessages(prev => [...prev, { role: "assistant", content: `Error: ${err?.message || "Think Engine failed"}` }]);
+        setMessages((prev) => [
+          ...prev,
+          { role: "assistant", content: `Error: ${err?.message || "Think Engine failed"}` },
+        ]);
       } finally {
         setLoading(false);
       }
     } else {
-      await new Promise(res => setTimeout(res, 800));
-      setMessages(prev => [...prev, { role: "assistant", content: `You said: "${input}". Set VITE_API_BASE_URL to connect to Think Engine.` }]);
+      await new Promise((res) => setTimeout(res, 800));
+      setMessages((prev) => [
+        ...prev,
+        {
+          role: "assistant",
+          content: `You said: "${input}". Set VITE_API_BASE_URL to connect to Think Engine.`,
+        },
+      ]);
       setLoading(false);
     }
   };
@@ -237,30 +263,39 @@ function ThinkView({ activeCtx }: { activeCtx: string }) {
                 <Brain className="w-4 h-4" />
               </div>
             )}
-            <div className={`p-4 rounded-2xl text-sm leading-relaxed max-w-[80%] ${m.role === "user" ? "bg-[#3F5185] text-white rounded-tr-none" : "bg-muted rounded-tl-none"}`}>
+            <div
+              className={`p-4 rounded-2xl text-sm leading-relaxed max-w-[80%] ${m.role === "user" ? "bg-[#3F5185] text-white rounded-tr-none" : "bg-muted rounded-tl-none"}`}
+            >
               {m.content}
             </div>
           </div>
         ))}
         {loading && (
           <div className="flex gap-3">
-             <div className="w-8 h-8 rounded-lg bg-[#3F5185] flex items-center justify-center text-white shrink-0">
-                <Loader2 className="w-4 h-4 animate-spin" />
-             </div>
-             <div className="p-4 rounded-2xl rounded-tl-none bg-muted text-xs italic">Processing context...</div>
+            <div className="w-8 h-8 rounded-lg bg-[#3F5185] flex items-center justify-center text-white shrink-0">
+              <Loader2 className="w-4 h-4 animate-spin" />
+            </div>
+            <div className="p-4 rounded-2xl rounded-tl-none bg-muted text-xs italic">
+              Processing context...
+            </div>
           </div>
         )}
       </div>
-      
+
       <div className="flex gap-2 p-1 bg-muted rounded-xl border">
-        <input 
+        <input
           value={input}
-          onChange={e => setInput(e.target.value)}
-          onKeyDown={e => e.key === "Enter" && handleSend()}
+          onChange={(e) => setInput(e.target.value)}
+          onKeyDown={(e) => e.key === "Enter" && handleSend()}
           placeholder="Type to reason about the current context..."
           className="flex-1 bg-transparent px-4 py-2 text-sm outline-none"
         />
-        <Button onClick={handleSend} disabled={!input.trim() || loading} size="icon" className="bg-[#3F5185]">
+        <Button
+          onClick={handleSend}
+          disabled={!input.trim() || loading}
+          size="icon"
+          className="bg-[#3F5185]"
+        >
           <Send className="w-4 h-4" />
         </Button>
       </div>
@@ -274,7 +309,9 @@ function DigitalTwinView({ activeCtx }: { activeCtx: string }) {
       <div className="flex items-center justify-between">
         <div>
           <h3 className="text-lg font-bold">Operational Digital Twin</h3>
-          <p className="text-sm text-muted-foreground">Real-time mirroring of business entities & relationships</p>
+          <p className="text-sm text-muted-foreground">
+            Real-time mirroring of business entities & relationships
+          </p>
         </div>
         <div className="flex gap-2">
           <Button variant="outline" size="sm" className="gap-2">
@@ -296,47 +333,126 @@ function DigitalTwinView({ activeCtx }: { activeCtx: string }) {
                 <Building2 className="w-8 h-8 mb-1" />
                 <span className="text-[10px] font-bold">CORE_SSOT</span>
               </div>
-              
+
               {/* Orbits */}
               <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-48 h-48 rounded-full border border-primary/20" />
               <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 rounded-full border border-primary/10" />
-              
+
               {/* Satellite Nodes */}
               {[
-                { label: "Accounts", icon: Building2, pos: "top-[-120px] left-[-120px]", color: "bg-emerald-500" },
-                { label: "Revenue", icon: DollarSign, pos: "top-[-150px] left-[60px]", color: "bg-blue-500" },
-                { label: "Product", icon: Zap, pos: "top-[80px] left-[140px]", color: "bg-indigo-500" },
-                { label: "Contacts", icon: Users, pos: "top-[120px] left-[-160px]", color: "bg-amber-500" },
+                {
+                  label: "Accounts",
+                  icon: Building2,
+                  pos: "top-[-120px] left-[-120px]",
+                  color: "bg-emerald-500",
+                },
+                {
+                  label: "Revenue",
+                  icon: DollarSign,
+                  pos: "top-[-150px] left-[60px]",
+                  color: "bg-blue-500",
+                },
+                {
+                  label: "Product",
+                  icon: Zap,
+                  pos: "top-[80px] left-[140px]",
+                  color: "bg-indigo-500",
+                },
+                {
+                  label: "Contacts",
+                  icon: Users,
+                  pos: "top-[120px] left-[-160px]",
+                  color: "bg-amber-500",
+                },
               ].map((sat, i) => (
-                <div key={i} className={`absolute ${sat.pos} flex flex-col items-center gap-2 group cursor-pointer transition-transform hover:scale-110`}>
-                  <div className={`w-12 h-12 rounded-xl ${sat.color} text-white flex items-center justify-center shadow-lg group-hover:ring-4 group-hover:ring-white`}>
+                <div
+                  key={i}
+                  className={`absolute ${sat.pos} flex flex-col items-center gap-2 group cursor-pointer transition-transform hover:scale-110`}
+                >
+                  <div
+                    className={`w-12 h-12 rounded-xl ${sat.color} text-white flex items-center justify-center shadow-lg group-hover:ring-4 group-hover:ring-white`}
+                  >
                     <sat.icon className="w-6 h-6" />
                   </div>
-                  <span className="text-[10px] font-bold bg-white/80 backdrop-blur-sm px-2 py-0.5 rounded border shadow-sm">{sat.label}</span>
+                  <span className="text-[10px] font-bold bg-white/80 backdrop-blur-sm px-2 py-0.5 rounded border shadow-sm">
+                    {sat.label}
+                  </span>
                 </div>
               ))}
             </div>
-            
+
             <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-20">
-               <svg className="w-full h-full">
-                 <line x1="20%" y1="20%" x2="50%" y2="50%" stroke="currentColor" strokeWidth="2" strokeDasharray="4 4" />
-                 <line x1="80%" y1="30%" x2="50%" y2="50%" stroke="currentColor" strokeWidth="2" strokeDasharray="4 4" />
-                 <line x1="15%" y1="75%" x2="50%" y2="50%" stroke="currentColor" strokeWidth="2" strokeDasharray="4 4" />
-                 <line x1="85%" y1="80%" x2="50%" y2="50%" stroke="currentColor" strokeWidth="2" strokeDasharray="4 4" />
-               </svg>
+              <svg className="w-full h-full">
+                <line
+                  x1="20%"
+                  y1="20%"
+                  x2="50%"
+                  y2="50%"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeDasharray="4 4"
+                />
+                <line
+                  x1="80%"
+                  y1="30%"
+                  x2="50%"
+                  y2="50%"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeDasharray="4 4"
+                />
+                <line
+                  x1="15%"
+                  y1="75%"
+                  x2="50%"
+                  y2="50%"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeDasharray="4 4"
+                />
+                <line
+                  x1="85%"
+                  y1="80%"
+                  x2="50%"
+                  y2="50%"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeDasharray="4 4"
+                />
+              </svg>
             </div>
           </div>
         </div>
 
         <div className="space-y-4 overflow-auto">
-          <h4 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Recent Twin Mutations</h4>
+          <h4 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">
+            Recent Twin Mutations
+          </h4>
           <div className="space-y-2">
             {[
-              { entity: "Account: Acme Corp", change: "RenewalDate updated", source: "Salesforce", time: "2m ago" },
-              { entity: "Contact: John Doe", change: "Sentiment -> Positive", source: "Slack Analysis", time: "14m ago" },
-              { entity: "Project: Q1 Launch", change: "Status -> Completed", source: "Jira Sync", time: "1h ago" },
+              {
+                entity: "Account: Acme Corp",
+                change: "RenewalDate updated",
+                source: "Salesforce",
+                time: "2m ago",
+              },
+              {
+                entity: "Contact: John Doe",
+                change: "Sentiment -> Positive",
+                source: "Slack Analysis",
+                time: "14m ago",
+              },
+              {
+                entity: "Project: Q1 Launch",
+                change: "Status -> Completed",
+                source: "Jira Sync",
+                time: "1h ago",
+              },
             ].map((mut, i) => (
-              <div key={i} className="p-3 rounded-xl border bg-card hover:bg-muted/30 transition-colors cursor-pointer">
+              <div
+                key={i}
+                className="p-3 rounded-xl border bg-card hover:bg-muted/30 transition-colors cursor-pointer"
+              >
                 <div className="flex items-center justify-between mb-1">
                   <span className="text-xs font-bold truncate pr-2">{mut.entity}</span>
                   <span className="text-[10px] text-muted-foreground">{mut.time}</span>
@@ -365,14 +481,25 @@ function SpineView({ activeCtx }: { activeCtx: string }) {
       setLoading(false);
       return;
     }
-    pipeline.entities({ limit: 20 })
-      .then((res: any) => setEntities(Array.isArray(res) ? res : res?.entities ?? []))
+    pipeline
+      .entities({ limit: 20 })
+      .then((res: any) => setEntities(Array.isArray(res) ? res : (res?.entities ?? [])))
       .catch(() => setEntities([]))
       .finally(() => setLoading(false));
   }, [apiConfigured, activeCtx]);
 
-  if (loading) return <div className="flex items-center gap-2 text-muted-foreground"><Loader2 className="w-4 h-4 animate-spin" /> Loading spine...</div>;
-  if (!apiConfigured) return <div className="text-sm text-muted-foreground">Set VITE_API_BASE_URL to connect to Spine.</div>;
+  if (loading)
+    return (
+      <div className="flex items-center gap-2 text-muted-foreground">
+        <Loader2 className="w-4 h-4 animate-spin" /> Loading spine...
+      </div>
+    );
+  if (!apiConfigured)
+    return (
+      <div className="text-sm text-muted-foreground">
+        Set VITE_API_BASE_URL to connect to Spine.
+      </div>
+    );
 
   return (
     <div className="grid grid-cols-3 gap-6 h-full">
@@ -387,15 +514,25 @@ function SpineView({ activeCtx }: { activeCtx: string }) {
               <div className="p-4 text-center text-muted-foreground text-sm">No entities</div>
             ) : (
               entities.slice(0, 8).map((e: any, i: number) => (
-                <div key={e.id ?? i} className="flex items-center justify-between p-3 rounded-lg bg-muted/50 text-sm">
+                <div
+                  key={e.id ?? i}
+                  className="flex items-center justify-between p-3 rounded-lg bg-muted/50 text-sm"
+                >
                   <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded bg-background border flex items-center justify-center font-mono text-xs">{(e.type?.[0] ?? "E")}{i + 1}</div>
+                    <div className="w-8 h-8 rounded bg-background border flex items-center justify-center font-mono text-xs">
+                      {e.type?.[0] ?? "E"}
+                      {i + 1}
+                    </div>
                     <div>
                       <div className="font-medium">{e.name ?? e.title ?? `Entity ${i + 1}`}</div>
-                      <div className="text-xs text-muted-foreground">{e.source ?? "Spine"} • {e.updated_at ? "Updated" : "—"}</div>
+                      <div className="text-xs text-muted-foreground">
+                        {e.source ?? "Spine"} • {e.updated_at ? "Updated" : "—"}
+                      </div>
                     </div>
                   </div>
-                  <div className="text-xs font-mono text-primary bg-primary/5 px-2 py-1 rounded">{e.id ?? `ref_${i}`}</div>
+                  <div className="text-xs font-mono text-primary bg-primary/5 px-2 py-1 rounded">
+                    {e.id ?? `ref_${i}`}
+                  </div>
                 </div>
               ))
             )}
@@ -406,7 +543,7 @@ function SpineView({ activeCtx }: { activeCtx: string }) {
         <div className="p-4 rounded-xl border bg-primary/5 border-primary/20">
           <h3 className="font-medium text-primary mb-1 text-sm">Normalization Health</h3>
           <div className="text-2xl font-bold">{entities.length > 0 ? "98.4%" : "—"}</div>
-          <p className="text-xs text-muted-foreground">Sectorizer active  0 collisions</p>
+          <p className="text-xs text-muted-foreground">Sectorizer active 0 collisions</p>
         </div>
       </div>
     </div>
@@ -424,8 +561,11 @@ function HITLView() {
       setLoading(false);
       return;
     }
-    cognitive.hitlQueue()
-      .then((res: any) => setQueue(Array.isArray(res) ? res : res?.approvals ?? res?.queue ?? res?.items ?? []))
+    cognitive
+      .hitlQueue()
+      .then((res: any) =>
+        setQueue(Array.isArray(res) ? res : (res?.approvals ?? res?.queue ?? res?.items ?? []))
+      )
       .catch(() => setQueue([]))
       .finally(() => setLoading(false));
   }, [apiConfigured]);
@@ -435,7 +575,9 @@ function HITLView() {
     setActing(proposalId);
     try {
       await cognitive.hitlAction(proposalId, action);
-      setQueue(prev => prev.filter((p: any) => (p.id ?? p.action_id ?? p.proposalId) !== proposalId));
+      setQueue((prev) =>
+        prev.filter((p: any) => (p.id ?? p.action_id ?? p.proposalId) !== proposalId)
+      );
     } catch (err) {
       console.error("[HITL]", action, err);
     } finally {
@@ -443,15 +585,27 @@ function HITLView() {
     }
   };
 
-  if (loading) return <div className="flex items-center gap-2 text-muted-foreground"><Loader2 className="w-4 h-4 animate-spin" /> Loading queue...</div>;
-  if (!apiConfigured) return <div className="text-sm text-muted-foreground">Set VITE_API_BASE_URL to connect to HITL queue.</div>;
+  if (loading)
+    return (
+      <div className="flex items-center gap-2 text-muted-foreground">
+        <Loader2 className="w-4 h-4 animate-spin" /> Loading queue...
+      </div>
+    );
+  if (!apiConfigured)
+    return (
+      <div className="text-sm text-muted-foreground">
+        Set VITE_API_BASE_URL to connect to HITL queue.
+      </div>
+    );
 
   return (
     <div className="space-y-6">
       <h3 className="text-lg font-medium">Human-in-the-Loop Approval Queue</h3>
       <div className="space-y-4">
         {queue.length === 0 ? (
-          <div className="p-6 rounded-xl border bg-muted/30 text-center text-muted-foreground">No pending proposals</div>
+          <div className="p-6 rounded-xl border bg-muted/30 text-center text-muted-foreground">
+            No pending proposals
+          </div>
         ) : (
           queue.map((p: any) => {
             const id = p.id ?? p.action_id ?? p.proposalId;
@@ -463,14 +617,33 @@ function HITLView() {
                       <Zap className="w-5 h-5" />
                     </div>
                     <div>
-                      <div className="font-semibold">{p.title ?? p.action_type ?? "Action Proposal"}</div>
-                      <div className="text-sm text-muted-foreground">Confidence: {p.confidence ?? p.score ?? "—"}%</div>
+                      <div className="font-semibold">
+                        {p.title ?? p.action_type ?? "Action Proposal"}
+                      </div>
+                      <div className="text-sm text-muted-foreground">
+                        Confidence: {p.confidence ?? p.score ?? "—"}%
+                      </div>
                     </div>
                   </div>
                   <div className="flex gap-2">
-                    <Button size="sm" variant="ghost" onClick={() => handleAction(id, "deny")} disabled={acting === id}>Deny</Button>
-                    <Button size="sm" onClick={() => handleAction(id, "approve")} disabled={acting === id}>
-                      {acting === id ? <Loader2 className="w-4 h-4 animate-spin" /> : "Approve & Execute"}
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => handleAction(id, "deny")}
+                      disabled={acting === id}
+                    >
+                      Deny
+                    </Button>
+                    <Button
+                      size="sm"
+                      onClick={() => handleAction(id, "approve")}
+                      disabled={acting === id}
+                    >
+                      {acting === id ? (
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                      ) : (
+                        "Approve & Execute"
+                      )}
                     </Button>
                   </div>
                 </div>
@@ -517,14 +690,25 @@ function GovernView() {
       setLoading(false);
       return;
     }
-    cognitive.policies()
-      .then((res: any) => setPolicies(Array.isArray(res) ? res : res?.policies ?? []))
+    cognitive
+      .policies()
+      .then((res: any) => setPolicies(Array.isArray(res) ? res : (res?.policies ?? [])))
       .catch(() => setPolicies([]))
       .finally(() => setLoading(false));
   }, [apiConfigured]);
 
-  if (loading) return <div className="flex items-center gap-2 text-muted-foreground"><Loader2 className="w-4 h-4 animate-spin" /> Loading policies...</div>;
-  if (!apiConfigured) return <div className="text-sm text-muted-foreground">Set VITE_API_BASE_URL to connect to Govern.</div>;
+  if (loading)
+    return (
+      <div className="flex items-center gap-2 text-muted-foreground">
+        <Loader2 className="w-4 h-4 animate-spin" /> Loading policies...
+      </div>
+    );
+  if (!apiConfigured)
+    return (
+      <div className="text-sm text-muted-foreground">
+        Set VITE_API_BASE_URL to connect to Govern.
+      </div>
+    );
 
   return (
     <div className="space-y-6">

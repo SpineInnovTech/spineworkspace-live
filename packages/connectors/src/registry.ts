@@ -36,8 +36,16 @@ export interface AcceleratorCatalogEntry {
 export const ACCELERATOR_CATALOG: AcceleratorCatalogEntry[] = [
   { id: "subscription-metrics", name: "Subscription Metrics", required_connector_ids: ["stripe"] },
   { id: "finance", name: "Finance Accelerator", required_connector_ids: ["quickbooks", "stripe"] },
-  { id: "support-marketing", name: "Support & Marketing", required_connector_ids: ["zendesk", "mailchimp"] },
-  { id: "engineering", name: "Engineering Accelerator", required_connector_ids: ["github", "jira"] },
+  {
+    id: "support-marketing",
+    name: "Support & Marketing",
+    required_connector_ids: ["zendesk", "mailchimp"],
+  },
+  {
+    id: "engineering",
+    name: "Engineering Accelerator",
+    required_connector_ids: ["github", "jira"],
+  },
   { id: "hr", name: "HR Accelerator", required_connector_ids: [] },
 ];
 
@@ -66,11 +74,36 @@ export const MCP_SERVERS: McpServerEntry[] = [
 
 /** MCP tools with required_connector_ids (must exist in CONNECTOR_CATALOG). */
 export const MCP_TOOLS: McpToolEntry[] = [
-  { id: "stripe", name: "Stripe", description: "Payment and subscription webhooks", required_connector_ids: ["stripe"] },
-  { id: "hubspot", name: "HubSpot", description: "CRM webhooks", required_connector_ids: ["hubspot"] },
-  { id: "slack", name: "Slack", description: "Slack workspace events", required_connector_ids: ["slack"] },
-  { id: "discord", name: "Discord", description: "Discord bot interactions", required_connector_ids: ["discord"] },
-  { id: "notion", name: "Notion", description: "Notion workspace webhooks", required_connector_ids: ["notion"] },
+  {
+    id: "stripe",
+    name: "Stripe",
+    description: "Payment and subscription webhooks",
+    required_connector_ids: ["stripe"],
+  },
+  {
+    id: "hubspot",
+    name: "HubSpot",
+    description: "CRM webhooks",
+    required_connector_ids: ["hubspot"],
+  },
+  {
+    id: "slack",
+    name: "Slack",
+    description: "Slack workspace events",
+    required_connector_ids: ["slack"],
+  },
+  {
+    id: "discord",
+    name: "Discord",
+    description: "Discord bot interactions",
+    required_connector_ids: ["discord"],
+  },
+  {
+    id: "notion",
+    name: "Notion",
+    description: "Notion workspace webhooks",
+    required_connector_ids: ["notion"],
+  },
   { id: "github", name: "GitHub", required_connector_ids: ["github"] },
 ];
 
@@ -85,14 +118,18 @@ export function validateRegistry(): void {
   for (const acc of ACCELERATOR_CATALOG) {
     for (const id of acc.required_connector_ids) {
       if (id !== "all" && !CATALOG_IDS.has(id)) {
-        throw new Error(`Accelerator ${acc.id}: required_connector_id "${id}" not in CONNECTOR_CATALOG`);
+        throw new Error(
+          `Accelerator ${acc.id}: required_connector_id "${id}" not in CONNECTOR_CATALOG`
+        );
       }
     }
   }
   for (const tool of MCP_TOOLS) {
     for (const id of tool.required_connector_ids) {
       if (id !== "all" && !CATALOG_IDS.has(id)) {
-        throw new Error(`MCP tool ${tool.id}: required_connector_id "${id}" not in CONNECTOR_CATALOG`);
+        throw new Error(
+          `MCP tool ${tool.id}: required_connector_id "${id}" not in CONNECTOR_CATALOG`
+        );
       }
     }
   }

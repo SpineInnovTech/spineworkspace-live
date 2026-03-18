@@ -73,14 +73,12 @@ export async function apiFetch<T = any>(
   const body = options.body;
   const isFormData = typeof FormData !== "undefined" && body instanceof FormData;
   const isUrlEncoded = typeof URLSearchParams !== "undefined" && body instanceof URLSearchParams;
-  const isBinaryBody = body instanceof Blob || body instanceof ArrayBuffer || ArrayBuffer.isView(body);
+  const isBinaryBody =
+    body instanceof Blob || body instanceof ArrayBuffer || ArrayBuffer.isView(body);
   const shouldJsonEncode =
-    body !== undefined &&
-    !isFormData &&
-    !isUrlEncoded &&
-    !isBinaryBody &&
-    typeof body !== "string";
-  const requestBody = body === undefined ? undefined : (shouldJsonEncode ? JSON.stringify(body) : body);
+    body !== undefined && !isFormData && !isUrlEncoded && !isBinaryBody && typeof body !== "string";
+  const requestBody =
+    body === undefined ? undefined : shouldJsonEncode ? JSON.stringify(body) : body;
 
   const headers: Record<string, string> = { ...options.headers };
   if (shouldJsonEncode && !headers["Content-Type"]) headers["Content-Type"] = "application/json";
@@ -111,7 +109,11 @@ export async function apiFetch<T = any>(
     if (!res.ok) {
       const errorBody = await res.text().catch(() => "Unknown error");
       let parsed: any;
-      try { parsed = JSON.parse(errorBody); } catch { parsed = { message: errorBody }; }
+      try {
+        parsed = JSON.parse(errorBody);
+      } catch {
+        parsed = { message: errorBody };
+      }
       const error: ApiError = {
         message: parsed.message || parsed.error || `${method} ${path} failed`,
         status: res.status,
@@ -170,7 +172,10 @@ export async function apiStream(
       return;
     }
     const reader = res.body?.getReader();
-    if (!reader) { options.onDone?.(); return; }
+    if (!reader) {
+      options.onDone?.();
+      return;
+    }
     const decoder = new TextDecoder();
     let buffer = "";
     while (true) {
@@ -182,15 +187,26 @@ export async function apiStream(
       for (const line of lines) {
         if (line.startsWith("data: ")) {
           const data = line.slice(6).trim();
-          if (data === "[DONE]") { options.onDone?.(); return; }
-          try { options.onChunk(JSON.parse(data)); } catch { options.onChunk(data); }
+          if (data === "[DONE]") {
+            options.onDone?.();
+            return;
+          }
+          try {
+            options.onChunk(JSON.parse(data));
+          } catch {
+            options.onChunk(data);
+          }
         }
       }
     }
     options.onDone?.();
   } catch (err: any) {
     if (err.name === "AbortError") return;
-    options.onError?.({ message: err.message || "Stream failed", status: 0, code: "STREAM_NETWORK_ERROR" });
+    options.onError?.({
+      message: err.message || "Stream failed",
+      status: 0,
+      code: "STREAM_NETWORK_ERROR",
+    });
   }
 }
 
@@ -211,11 +227,18 @@ export const workspace = {
     workspaceType?: string;
     /** "yes" = Entity 360 and Twin can read Knowledge UI; "no" = keep separate */
     linkKnowledgeUIToEntity360?: "yes" | "no";
-  }) =>
-    apiFetch("/api/v1/workspace/initialize", { method: "POST", body: params }, "WorkspaceInit"),
+  }) => apiFetch("/api/v1/workspace/initialize", { method: "POST", body: params }, "WorkspaceInit"),
   /** L3 Adaptive Spine: Seed domain-specific schema observations and expected fields for completeness. Call after initialize. */
-  initializeSpine: (params: { domain?: string; connectors?: Record<string, boolean>; industry?: string }) =>
-    apiFetch("/api/v1/workspace/initialize-spine", { method: "POST", body: params }, "WorkspaceInitSpine"),
+  initializeSpine: (params: {
+    domain?: string;
+    connectors?: Record<string, boolean>;
+    industry?: string;
+  }) =>
+    apiFetch(
+      "/api/v1/workspace/initialize-spine",
+      { method: "POST", body: params },
+      "WorkspaceInitSpine"
+    ),
   /** Resolve tenant_id → tenant's Spine schema + Depth Matrix. All stages use this to drive behavior. */
   getTenantConfig: () =>
     apiFetch<{
@@ -231,9 +254,12 @@ export const workspace = {
       connected_connectors: string[];
       updated_at?: string;
     }>("/api/v1/workspace/tenant-config", {}, "TenantConfig"),
-  dashboard: (domain: string) => apiFetch(`/api/v1/workspace/dashboard?domain=${domain}`, {}, `Dashboard(${domain})`),
-  goals: () => apiFetch<{ goals: unknown[]; metrics: unknown[] }>("/api/v1/workspace/goals", {}, "Goals"),
-  space: (spaceType: string) => apiFetch(`/api/v1/workspace/space/${spaceType}`, {}, `Space(${spaceType})`),
+  dashboard: (domain: string) =>
+    apiFetch(`/api/v1/workspace/dashboard?domain=${domain}`, {}, `Dashboard(${domain})`),
+  goals: () =>
+    apiFetch<{ goals: unknown[]; metrics: unknown[] }>("/api/v1/workspace/goals", {}, "Goals"),
+  space: (spaceType: string) =>
+    apiFetch(`/api/v1/workspace/space/${spaceType}`, {}, `Space(${spaceType})`),
   view: (viewId: string, params?: Record<string, string>) => {
     const qs = params ? "?" + new URLSearchParams(params).toString() : "";
     return apiFetch(`/api/v1/workspace/view/${viewId}${qs}`, {}, `View(${viewId})`);
@@ -275,13 +301,15 @@ export const pipeline = {
     const qs = params ? "?" + new URLSearchParams(params as any).toString() : "";
     return apiFetch(`/api/v1/pipeline/entities${qs}`, {}, "Entities");
   },
-  entity: (entityId: string) => apiFetch(`/api/v1/pipeline/entity/${entityId}`, {}, `Entity(${entityId})`),
+  entity: (entityId: string) =>
+    apiFetch(`/api/v1/pipeline/entity/${entityId}`, {}, `Entity(${entityId})`),
   status: () => apiFetch("/api/v1/pipeline/status", {}, "PipelineStatus"),
   schema: (entityType?: string) => {
     const qs = entityType ? `?entity_type=${entityType}` : "";
     return apiFetch(`/api/v1/pipeline/schema${qs}`, {}, "Schema");
   },
-  completeness: (entityId: string) => apiFetch(`/api/v1/pipeline/completeness/${entityId}`, {}, `Completeness(${entityId})`),
+  completeness: (entityId: string) =>
+    apiFetch(`/api/v1/pipeline/completeness/${entityId}`, {}, `Completeness(${entityId})`),
 };
 
 export const connector = {
@@ -293,17 +321,39 @@ export const connector = {
     if (params?.departments?.length) sp.set("departments", params.departments.join(","));
     if (params?.industries?.length) sp.set("industries", params.industries.join(","));
     const qs = sp.toString() ? `?${sp.toString()}` : "";
-    return apiFetch<{ connectors: Array<{ id: string; name: string; domain: string; category: string; authType: string; authReady?: boolean; departments?: string[]; industries?: string[] }> }>(`/api/v1/connectors/catalog${qs}`, {}, "ConnectorsCatalog");
+    return apiFetch<{
+      connectors: Array<{
+        id: string;
+        name: string;
+        domain: string;
+        category: string;
+        authType: string;
+        authReady?: boolean;
+        departments?: string[];
+        industries?: string[];
+      }>;
+    }>(`/api/v1/connectors/catalog${qs}`, {}, "ConnectorsCatalog");
   },
   authorize: (provider: string) =>
-    apiFetch<{ authUrl: string | null; state: string | null; provider: string; authReady?: boolean; message?: string }>(
+    apiFetch<{
+      authUrl: string | null;
+      state: string | null;
+      provider: string;
+      authReady?: boolean;
+      message?: string;
+    }>(
       `/api/v1/connectors/${provider}/authorize?origin=${encodeURIComponent(window.location.origin)}`,
       { method: "GET" },
       `Authorize(${provider})`
     ),
   disconnect: (provider: string) =>
-    apiFetch(`/api/v1/connectors/${provider}/disconnect`, { method: "POST" }, `Disconnect(${provider})`),
-  status: (provider: string) => apiFetch(`/api/v1/connectors/${provider}/status`, {}, `ConnectorStatus(${provider})`),
+    apiFetch(
+      `/api/v1/connectors/${provider}/disconnect`,
+      { method: "POST" },
+      `Disconnect(${provider})`
+    ),
+  status: (provider: string) =>
+    apiFetch(`/api/v1/connectors/${provider}/status`, {}, `ConnectorStatus(${provider})`),
   callback: (provider: string, code: string, state: string) =>
     apiFetch<{ success: boolean; provider: string }>(
       `/api/v1/connectors/${provider}/callback?code=${encodeURIComponent(code)}&state=${encodeURIComponent(state)}`,
@@ -327,15 +377,27 @@ export const accelerator = {
   },
   churnPrediction: (params?: { entity_id?: string; horizon_days?: number }) => {
     const qs = params ? "?" + new URLSearchParams(params as Record<string, string>).toString() : "";
-    return apiFetch(`/api/v1/intelligence/accelerator/churn-prediction${qs}`, {}, "ChurnPrediction");
+    return apiFetch(
+      `/api/v1/intelligence/accelerator/churn-prediction${qs}`,
+      {},
+      "ChurnPrediction"
+    );
   },
   revenueForecast: (params?: { period?: string; segment?: string }) => {
     const qs = params ? "?" + new URLSearchParams(params as Record<string, string>).toString() : "";
-    return apiFetch(`/api/v1/intelligence/accelerator/revenue-forecast${qs}`, {}, "RevenueForecast");
+    return apiFetch(
+      `/api/v1/intelligence/accelerator/revenue-forecast${qs}`,
+      {},
+      "RevenueForecast"
+    );
   },
   pipelineVelocity: (params?: { pipeline_id?: string }) => {
     const qs = params ? "?" + new URLSearchParams(params as Record<string, string>).toString() : "";
-    return apiFetch(`/api/v1/intelligence/accelerator/pipeline-velocity${qs}`, {}, "PipelineVelocity");
+    return apiFetch(
+      `/api/v1/intelligence/accelerator/pipeline-velocity${qs}`,
+      {},
+      "PipelineVelocity"
+    );
   },
   npsAnalysis: (params?: { segment?: string; period?: string }) => {
     const qs = params ? "?" + new URLSearchParams(params as Record<string, string>).toString() : "";
@@ -349,7 +411,11 @@ export const accelerator = {
 
 export const knowledge = {
   search: (query: string, params?: { limit?: number; type?: string }) =>
-    apiFetch("/api/v1/knowledge/search", { method: "POST", body: { query, ...params } }, "KnowledgeSearch"),
+    apiFetch(
+      "/api/v1/knowledge/search",
+      { method: "POST", body: { query, ...params } },
+      "KnowledgeSearch"
+    ),
   documents: (params?: { limit?: number; offset?: number }) => {
     const qs = params ? "?" + new URLSearchParams(params as any).toString() : "";
     return apiFetch(`/api/v1/knowledge/documents${qs}`, {}, "Documents");
@@ -367,34 +433,62 @@ export const knowledge = {
   /** Triage (Cloudflare AI): status, run consolidation, session triage, list results. See docs/TRIAGE_SERVICE.md. */
   triage: {
     status: () =>
-      apiFetch<{ success: boolean; data: { tenant_id: string; total_sessions: number; total_consolidated_memories: number; recent_promotions_24h: number; triage_pipeline: string[]; schedules: Record<string, string> } }>(
-        "/api/v1/knowledge/triage/status",
-        {},
-        "TriageStatus"
-      ),
+      apiFetch<{
+        success: boolean;
+        data: {
+          tenant_id: string;
+          total_sessions: number;
+          total_consolidated_memories: number;
+          recent_promotions_24h: number;
+          triage_pipeline: string[];
+          schedules: Record<string, string>;
+        };
+      }>("/api/v1/knowledge/triage/status", {}, "TriageStatus"),
     run: (type: "hourly" | "daily" | "weekly") =>
-      apiFetch<{ success: boolean; data: { status: string; type: string; tenant_id: string; message: string } }>(
-        "/api/v1/knowledge/triage/run",
-        { method: "POST", body: { type } },
-        "TriageRun"
-      ),
-    session: (body: { session_id: string; summary: string; memories?: Array<{ text?: string; content?: string }> }) =>
-      apiFetch<{ success: boolean; data: { session_id: string; priority: string; category: string; sentiment: string; reasoning: string } }>(
-        "/api/v1/knowledge/triage/session",
-        { method: "POST", body },
-        "TriageSession"
-      ),
-    results: (params?: { platform?: string; priority?: string; limit?: number; offset?: number }) => {
-      const qs = params ? "?" + new URLSearchParams(params as Record<string, string>).toString() : "";
-      return apiFetch<{ success: boolean; data: { results: TriageResult[]; limit: number; offset: number } }>(
-        `/api/v1/knowledge/triage/results${qs}`,
-        {},
-        "TriageResults"
-      );
+      apiFetch<{
+        success: boolean;
+        data: { status: string; type: string; tenant_id: string; message: string };
+      }>("/api/v1/knowledge/triage/run", { method: "POST", body: { type } }, "TriageRun"),
+    session: (body: {
+      session_id: string;
+      summary: string;
+      memories?: Array<{ text?: string; content?: string }>;
+    }) =>
+      apiFetch<{
+        success: boolean;
+        data: {
+          session_id: string;
+          priority: string;
+          category: string;
+          sentiment: string;
+          reasoning: string;
+        };
+      }>("/api/v1/knowledge/triage/session", { method: "POST", body }, "TriageSession"),
+    results: (params?: {
+      platform?: string;
+      priority?: string;
+      limit?: number;
+      offset?: number;
+    }) => {
+      const qs = params
+        ? "?" + new URLSearchParams(params as Record<string, string>).toString()
+        : "";
+      return apiFetch<{
+        success: boolean;
+        data: { results: TriageResult[]; limit: number; offset: number };
+      }>(`/api/v1/knowledge/triage/results${qs}`, {}, "TriageResults");
     },
     /** Flow C §17.2: Update triage item approval (approve → promote to compounding; discard/defer). */
     update: (id: string, action: "approve" | "discard" | "defer") =>
-      apiFetch<{ success: boolean; data: { id: string; approval_status: string; approved_by: string | null; approved_at: string | null } }>(
+      apiFetch<{
+        success: boolean;
+        data: {
+          id: string;
+          approval_status: string;
+          approved_by: string | null;
+          approved_at: string | null;
+        };
+      }>(
         `/api/v1/knowledge/triage/${id}`,
         { method: "PATCH", body: { action } },
         `TriageUpdate(${action})`
@@ -402,12 +496,16 @@ export const knowledge = {
   },
   /** Flow C: Inbox = triage space only (pending/deferred). GET /api/v1/knowledge/inbox. */
   inbox: (params?: { limit?: number; offset?: number }) => {
-    const qs = params ? "?" + new URLSearchParams(params as Record<string, number>).toString() : "";
-    return apiFetch<{ success: boolean; data: { items: TriageResult[]; limit: number; offset: number } }>(
-      `/api/v1/knowledge/inbox${qs}`,
-      {},
-      "KnowledgeInbox"
-    );
+    const qs = params
+      ? "?" +
+        new URLSearchParams(
+          Object.entries(params).flatMap(([k, v]) => (v == null ? [] : [[k, String(v)]]))
+        ).toString()
+      : "";
+    return apiFetch<{
+      success: boolean;
+      data: { items: TriageResult[]; limit: number; offset: number };
+    }>(`/api/v1/knowledge/inbox${qs}`, {}, "KnowledgeInbox");
   },
 };
 
@@ -434,7 +532,13 @@ export interface HITLApproval {
   action_type?: string;
   target_tool?: string;
   status: string;
-  payload?: { title?: string; description?: string; entity_type?: string; entity_id?: string; analysis?: string };
+  payload?: {
+    title?: string;
+    description?: string;
+    entity_type?: string;
+    entity_id?: string;
+    analysis?: string;
+  };
   created_at?: string;
   approved_at?: string;
   approved_by?: string;
@@ -457,14 +561,19 @@ export const cognitive = {
     const qs = params ? "?" + new URLSearchParams(params as any).toString() : "";
     return apiFetch(`/api/v1/cognitive/spine/entities${qs}`, {}, "SpineEntities");
   },
-  evidence: (entityId: string) => apiFetch(`/api/v1/cognitive/evidence/${entityId}`, {}, `Evidence(${entityId})`),
+  evidence: (entityId: string) =>
+    apiFetch(`/api/v1/cognitive/evidence/${entityId}`, {}, `Evidence(${entityId})`),
   signals: (params?: { severity?: string; agent?: string; entity_id?: string }) => {
     const qs = params ? "?" + new URLSearchParams(params as any).toString() : "";
     return apiFetch(`/api/v1/cognitive/signals${qs}`, {}, "CognitiveSignals");
   },
   think: (
     params: { entityId?: string; goalId?: string; query?: string },
-    callbacks?: { onChunk?: (chunk: any) => void; onDone?: () => void; onError?: (err: any) => void },
+    callbacks?: {
+      onChunk?: (chunk: any) => void;
+      onDone?: () => void;
+      onError?: (err: any) => void;
+    },
     signal?: AbortSignal
   ) =>
     apiStream("/api/v1/cognitive/think/analyze", {
@@ -475,20 +584,29 @@ export const cognitive = {
       onDone: callbacks?.onDone ?? (() => {}),
       onError: callbacks?.onError,
     }),
-  hitlQueue: () => apiFetch<{ approvals: HITLApproval[] }>("/api/v1/cognitive/hitl/queue", {}, "HITLQueue"),
+  hitlQueue: () =>
+    apiFetch<{ approvals: HITLApproval[] }>("/api/v1/cognitive/hitl/queue", {}, "HITLQueue"),
   /** Backend expects { action_id, decision } */
   hitlAction: (actionId: string, decision: "approve" | "deny", reason?: string) =>
-    apiFetch("/api/v1/cognitive/hitl/queue", {
-      method: "POST",
-      body: { action_id: actionId, decision, reason },
-    }, `HITL(${decision})`),
+    apiFetch(
+      "/api/v1/cognitive/hitl/queue",
+      {
+        method: "POST",
+        body: { action_id: actionId, decision, reason },
+      },
+      `HITL(${decision})`
+    ),
   /** Approved/denied actions for Governance UI */
   approvalHistory: (params?: { status?: "approved" | "denied"; limit?: number }) => {
     const sp = new URLSearchParams();
     if (params?.status) sp.set("status", params.status);
     if (params?.limit != null) sp.set("limit", String(params.limit));
     const qs = sp.toString() ? `?${sp.toString()}` : "";
-    return apiFetch<{ items: HITLApproval[] }>(`/api/v1/cognitive/hitl/history${qs}`, {}, "ApprovalHistory");
+    return apiFetch<{ items: HITLApproval[] }>(
+      `/api/v1/cognitive/hitl/history${qs}`,
+      {},
+      "ApprovalHistory"
+    );
   },
   /** Audit log entries (action.approve, action.deny, etc.) */
   auditLog: (params?: { limit?: number }) => {
@@ -496,24 +614,52 @@ export const cognitive = {
     return apiFetch<{ entries: AuditLogEntry[] }>(`/api/v1/cognitive/audit${qs}`, {}, "AuditLog");
   },
   act: (actionId: string, approvalToken: string) =>
-    apiFetch("/api/v1/cognitive/act/execute", {
-      method: "POST",
-      body: { actionId },
-      approvalToken,
-    }, `Act(${actionId})`),
+    apiFetch(
+      "/api/v1/cognitive/act/execute",
+      {
+        method: "POST",
+        body: { actionId },
+        approvalToken,
+      },
+      `Act(${actionId})`
+    ),
   policies: () => apiFetch("/api/v1/cognitive/govern/policies", {}, "Policies"),
-  contextToTruth: (params: { sessionId: string; entities: Array<{ type: string; data: Record<string, any> }>; confidence: number }) =>
-    apiFetch("/api/v1/cognitive/context-to-truth", { method: "POST", body: params }, "ContextToTruth"),
+  contextToTruth: (params: {
+    sessionId: string;
+    entities: Array<{ type: string; data: Record<string, any> }>;
+    confidence: number;
+  }) =>
+    apiFetch(
+      "/api/v1/cognitive/context-to-truth",
+      { method: "POST", body: params },
+      "ContextToTruth"
+    ),
 
   /** Twin: proactive suggestions + persona (Spine + Context). */
-  twinProactive: () => apiFetch<{ tenant_id: string; persona?: { industry: string | null; departments: string[]; user_type: string | null; company_size: string | null }; suggestions: any[]; generated_at: string }>("/api/v1/cognitive/twin/proactive", {}, "TwinProactive"),
+  twinProactive: () =>
+    apiFetch<{
+      tenant_id: string;
+      persona?: {
+        industry: string | null;
+        departments: string[];
+        user_type: string | null;
+        company_size: string | null;
+      };
+      suggestions: any[];
+      generated_at: string;
+    }>("/api/v1/cognitive/twin/proactive", {}, "TwinProactive"),
   twinMemories: (params?: { entity_id?: string; goal_id?: string; limit?: number }) => {
     const qs = params ? "?" + new URLSearchParams(params as any).toString() : "";
     return apiFetch(`/api/v1/cognitive/twin/memories${qs}`, {}, "TwinMemories");
   },
   /** Twin act inside THINK: draft_only returns suggested steps; else GOVERN + ACT. */
-  twinAct: (params: { action_key: string; entity_type?: string; entity_id?: string; parameters?: Record<string, any>; draft_only?: boolean }) =>
-    apiFetch("/api/v1/cognitive/twin/act", { method: "POST", body: params }, "TwinAct"),
+  twinAct: (params: {
+    action_key: string;
+    entity_type?: string;
+    entity_id?: string;
+    parameters?: Record<string, any>;
+    draft_only?: boolean;
+  }) => apiFetch("/api/v1/cognitive/twin/act", { method: "POST", body: params }, "TwinAct"),
 
   /** Insights: general list. */
   insights: (params?: { limit?: number; insight_type?: string }) => {
@@ -521,13 +667,28 @@ export const cognitive = {
     return apiFetch(`/api/v1/cognitive/insights${qs}`, {}, "Insights");
   },
   /** Daily insights by user persona (department, industry). */
-  insightsDaily: () => apiFetch<{ tenant_id: string; persona: any; daily_insights: any[]; generated_at: string }>("/api/v1/cognitive/insights/daily", {}, "InsightsDaily"),
+  insightsDaily: () =>
+    apiFetch<{ tenant_id: string; persona: any; daily_insights: any[]; generated_at: string }>(
+      "/api/v1/cognitive/insights/daily",
+      {},
+      "InsightsDaily"
+    ),
   /** Workflow ideas by user persona (department × industry). */
-  insightsWorkflowIdeas: () => apiFetch<{ tenant_id: string; persona: any; workflow_ideas: any[]; generated_at: string }>("/api/v1/cognitive/insights/workflow-ideas", {}, "InsightsWorkflowIdeas"),
+  insightsWorkflowIdeas: () =>
+    apiFetch<{ tenant_id: string; persona: any; workflow_ideas: any[]; generated_at: string }>(
+      "/api/v1/cognitive/insights/workflow-ideas",
+      {},
+      "InsightsWorkflowIdeas"
+    ),
 };
 
 export const intelligence = {
-  signals: (params?: { severity?: string; agent?: string; entity_id?: string; goal_id?: string }) => {
+  signals: (params?: {
+    severity?: string;
+    agent?: string;
+    entity_id?: string;
+    goal_id?: string;
+  }) => {
     const qs = params ? "?" + new URLSearchParams(params as any).toString() : "";
     return apiFetch(`/api/v1/intelligence/signals${qs}`, {}, "Signals");
   },

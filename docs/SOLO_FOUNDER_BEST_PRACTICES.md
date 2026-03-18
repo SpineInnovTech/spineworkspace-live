@@ -67,15 +67,15 @@
 
 ## 7. Quick reference
 
-| Area | Do | Avoid |
-|------|----|--------|
-| **Infra** | One stack: Supabase + Cloudflare; one DB for app data | Neon as second primary DB; new clouds “just in case” |
-| **Scope** | One flagship journey; Spine basic-to-needed only | Mapping every spine field; building like a migration tool |
-| **Code** | Single source of truth; delete orphans; docs follow code | Duplicate configs; long specs that drift |
-| **Deploy** | GitHub → Cloudflare; secrets in Cloudflare only | Multiple deploy paths; secrets in repo or many systems |
-| **Product** | Onboarding → first value; real analytics; one funnel | Mock analytics; orphan features; no clear CTA path |
-| **Energy** | Batch work; use INFRASTRUCTURE_MAP and rules | Constant context switch; “yes” to every new option |
+| Area        | Do                                                       | Avoid                                                     |
+| ----------- | -------------------------------------------------------- | --------------------------------------------------------- |
+| **Infra**   | One stack: Supabase + Cloudflare; one DB for app data    | Neon as second primary DB; new clouds “just in case”      |
+| **Scope**   | One flagship journey; Spine basic-to-needed only         | Mapping every spine field; building like a migration tool |
+| **Code**    | Single source of truth; delete orphans; docs follow code | Duplicate configs; long specs that drift                  |
+| **Deploy**  | GitHub → Cloudflare; secrets in Cloudflare only          | Multiple deploy paths; secrets in repo or many systems    |
+| **Product** | Onboarding → first value; real analytics; one funnel     | Mock analytics; orphan features; no clear CTA path        |
+| **Energy**  | Batch work; use INFRASTRUCTURE_MAP and rules             | Constant context switch; “yes” to every new option        |
 
 ---
 
-*Last updated: March 2026. Principle: **As a solo founder, reduce surface area (one stack, one journey, one truth) so you ship and stay clear.***
+\*Last updated: March 2026. Principle: **As a solo founder, reduce surface area (one stack, one journey, one truth) so you ship and stay clear.\***

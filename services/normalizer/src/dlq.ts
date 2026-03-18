@@ -1,17 +1,17 @@
 /**
  * IntegrateWise Normalizer Service - Dead Letter Queue (DLQ) Module
- * 
+ *
  * Handles failed normalization attempts by routing them to a DLQ for
  * review, retry, and resolution.
  */
 
-import type { 
-  EntityType, 
-  ValidationError, 
-  ErrorClassification, 
+import type {
+  EntityType,
+  ValidationError,
+  ErrorClassification,
   DLQWriteResult,
-  DLQEntry 
-} from './types';
+  DLQEntry,
+} from "./types";
 
 // =============================================================================
 // DATABASE CONFIG
@@ -31,30 +31,30 @@ export interface DatabaseConfig {
  */
 export function classifyErrors(errors: ValidationError[]): ErrorClassification {
   if (!errors || errors.length === 0) {
-    return 'system';
+    return "system";
   }
 
   // Check for missing field errors first (most actionable)
-  const hasMissingField = errors.some(e => 
-    e.code === 'missing_field' || 
-    e.message.toLowerCase().indexOf('required') !== -1
+  const hasMissingField = errors.some(
+    (e) => e.code === "missing_field" || e.message.toLowerCase().indexOf("required") !== -1
   );
   if (hasMissingField) {
-    return 'missing_field';
+    return "missing_field";
   }
 
   // Check for format errors (dates, UUIDs, emails, etc.)
-  const hasFormatError = errors.some(e => 
-    e.code === 'format_error' ||
-    e.message.toLowerCase().indexOf('format') !== -1 ||
-    e.message.toLowerCase().indexOf('pattern') !== -1
+  const hasFormatError = errors.some(
+    (e) =>
+      e.code === "format_error" ||
+      e.message.toLowerCase().indexOf("format") !== -1 ||
+      e.message.toLowerCase().indexOf("pattern") !== -1
   );
   if (hasFormatError) {
-    return 'format';
+    return "format";
   }
 
   // Default to validation error
-  return 'validation';
+  return "validation";
 }
 
 /**
@@ -62,18 +62,18 @@ export function classifyErrors(errors: ValidationError[]): ErrorClassification {
  */
 export function mapAjvErrorToCode(keyword: string): ErrorClassification {
   const mapping: Record<string, ErrorClassification> = {
-    'required': 'missing_field',
-    'additionalProperties': 'validation',
-    'type': 'validation',
-    'enum': 'validation',
-    'format': 'format',
-    'pattern': 'format',
-    'minimum': 'validation',
-    'maximum': 'validation',
-    'minLength': 'validation',
-    'maxLength': 'validation',
+    required: "missing_field",
+    additionalProperties: "validation",
+    type: "validation",
+    enum: "validation",
+    format: "format",
+    pattern: "format",
+    minimum: "validation",
+    maximum: "validation",
+    minLength: "validation",
+    maxLength: "validation",
   };
-  return mapping[keyword] || 'validation';
+  return mapping[keyword] || "validation";
 }
 
 // =============================================================================
@@ -93,13 +93,12 @@ export async function writeToDLQ(
   const classification = classifyErrors(errors);
   let dlq_id: string;
   try {
-    dlq_id = (typeof globalThis !== 'undefined' && globalThis.crypto?.randomUUID)
-      ? globalThis.crypto.randomUUID()
-      : (typeof crypto !== 'undefined' && crypto?.randomUUID)
+    dlq_id =
+      typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
         ? crypto.randomUUID()
-        : '';
+        : "";
   } catch {
-    dlq_id = '';
+    dlq_id = "";
   }
   if (!dlq_id) dlq_id = `dlq-${Date.now()}-${Math.random().toString(36).slice(2)}`;
   const occurred_at = new Date().toISOString();
@@ -119,7 +118,10 @@ export async function writeToDLQ(
 
   // If no database config, return the entry for external handling
   if (!dbConfig?.supabaseUrl || !dbConfig?.supabaseServiceKey) {
-    console.log('[DLQ] No database config provided, returning entry for external handling');
+    console.log(
+      "[DLQ] No database config provided, returning entry for external handling",
+      createDLQSummary(entry)
+    );
     return {
       success: true,
       dlq_id,
@@ -128,14 +130,14 @@ export async function writeToDLQ(
 
   try {
     // Use fetch to call Supabase REST API
-    const supabaseUrl = dbConfig.supabaseUrl.replace('/rest/v1', '');
+    const supabaseUrl = dbConfig.supabaseUrl.replace("/rest/v1", "");
     const response = await fetch(`${supabaseUrl}/rest/v1/normalization_errors`, {
-      method: 'POST',
+      method: "POST",
       headers: {
-        'Content-Type': 'application/json',
-        'apikey': dbConfig.supabaseServiceKey,
-        'Authorization': `Bearer ${dbConfig.supabaseServiceKey}`,
-        'Prefer': 'return=minimal',
+        "Content-Type": "application/json",
+        apikey: dbConfig.supabaseServiceKey,
+        Authorization: `Bearer ${dbConfig.supabaseServiceKey}`,
+        Prefer: "return=minimal",
       },
       body: JSON.stringify({
         id: dlq_id,
@@ -150,7 +152,7 @@ export async function writeToDLQ(
 
     if (!response.ok) {
       const errorText = await response.text();
-      console.error('[DLQ] Failed to write to database:', errorText);
+      console.error("[DLQ] Failed to write to database:", errorText);
       return {
         success: false,
         dlq_id,
@@ -164,11 +166,11 @@ export async function writeToDLQ(
       dlq_id,
     };
   } catch (error) {
-    console.error('[DLQ] Error writing to DLQ:', error);
+    console.error("[DLQ] Error writing to DLQ:", error);
     return {
       success: false,
       dlq_id,
-      error: error instanceof Error ? error.message : 'Unknown error',
+      error: error instanceof Error ? error.message : "Unknown error",
     };
   }
 }
@@ -181,9 +183,7 @@ export async function writeToDLQ(
  * Format errors for human-readable display
  */
 export function formatErrorsForDisplay(errors: ValidationError[]): string {
-  return errors
-    .map(e => `• ${e.field}: ${e.message}`)
-    .join('\n');
+  return errors.map((e) => `• ${e.field}: ${e.message}`).join("\n");
 }
 
 /**
@@ -205,5 +205,5 @@ export function createDLQSummary(entry: Partial<DLQEntry>): string {
 export function isRetryable(classification: ErrorClassification): boolean {
   // System errors might be retryable (transient failures)
   // Other errors typically require data fixes
-  return classification === 'system';
+  return classification === "system";
 }

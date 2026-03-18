@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState } from "react";
 
 type SignalItem = {
   signal_id: string;
@@ -16,9 +16,9 @@ export function SignalMonitor() {
   useEffect(() => {
     const interval = setInterval(async () => {
       try {
-        const res = await fetch('https://gateway.integratewise.online/metrics/signals');
+        const res = await fetch("https://gateway.integratewise.online/metrics/signals");
         if (!res.ok) return;
-        const data = await res.json() as { recent_signals?: SignalItem[] };
+        const data = (await res.json()) as { recent_signals?: SignalItem[] };
         setSignals(data.recent_signals || []);
       } catch {
         // Intentionally ignore polling failures; next tick retries.
@@ -34,7 +34,7 @@ export function SignalMonitor() {
         <div key={s.signal_id} className="p-4 border rounded">
           <div className="flex justify-between">
             <span>{s.spine_id}</span>
-            <span className={s.confidence > 0.8 ? 'text-green-500' : 'text-yellow-500'}>
+            <span className={s.confidence > 0.8 ? "text-green-500" : "text-yellow-500"}>
               {(s.confidence * 100).toFixed(0)}%
             </span>
           </div>

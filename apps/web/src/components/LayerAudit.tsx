@@ -1,5 +1,15 @@
 import React, { useState } from "react";
-import { AlertTriangle, ArrowRight, CheckCircle2, ShieldAlert, Cpu, Info, XCircle, Shield, RefreshCw } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowRight,
+  CheckCircle2,
+  ShieldAlert,
+  Cpu,
+  Info,
+  XCircle,
+  Shield,
+  RefreshCw,
+} from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 
 interface LayerLeak {
@@ -28,7 +38,7 @@ const initialLeaks: LayerLeak[] = [
     source: "Stripe Webhooks",
     target: "L1 Unified Intelligence Layer",
     timestamp: "2 min ago",
-    resolved: false
+    resolved: false,
   },
   {
     id: "leak-002",
@@ -41,7 +51,7 @@ const initialLeaks: LayerLeak[] = [
     source: "HubSpot API",
     target: "L1 Unified Intelligence Layer",
     timestamp: "8 min ago",
-    resolved: false
+    resolved: false,
   },
   {
     id: "leak-003",
@@ -54,7 +64,7 @@ const initialLeaks: LayerLeak[] = [
     source: "Multi-tool Entity Resolver",
     target: "L2 Intelligence",
     timestamp: "15 min ago",
-    resolved: true
+    resolved: true,
   },
   {
     id: "leak-004",
@@ -63,11 +73,12 @@ const initialLeaks: LayerLeak[] = [
     status: "danger",
     detail: "Schema Drift — ARR Miscalculation",
     leak: "ARR calculation leaking due to deprecated 'amount' field in Stripe API v2024.11. Affects 4 accounts: Prism Cloud, Stellar SaaS, NovaTech, InfraGroup.",
-    prevention: "Edge correction suggested: Map to 'total_amount_minus_tax' field. Requires L2 approval before propagation.",
+    prevention:
+      "Edge correction suggested: Map to 'total_amount_minus_tax' field. Requires L2 approval before propagation.",
     source: "Stripe Schema v2024.11",
     target: "L3 Cognitive / NRR Models",
     timestamp: "24 min ago",
-    resolved: false
+    resolved: false,
   },
   {
     id: "leak-005",
@@ -76,11 +87,12 @@ const initialLeaks: LayerLeak[] = [
     status: "warning",
     detail: "Dual-context mismatch",
     leak: "Vendor CRM marks 'Prism Cloud' as Closed-Won, but Client Ticket system shows 3 critical P1 bugs unresolved. Confidence in renewal probability is inflated.",
-    prevention: "Dual-context reconciliation required. AI suggests adjusting renewal propensity from 92% → 74%.",
+    prevention:
+      "Dual-context reconciliation required. AI suggests adjusting renewal propensity from 92% → 74%.",
     source: "Salesforce + Zendesk Cross-Reference",
     target: "L3 Cognitive / Renewal Model",
     timestamp: "31 min ago",
-    resolved: false
+    resolved: false,
   },
   {
     id: "leak-006",
@@ -93,8 +105,8 @@ const initialLeaks: LayerLeak[] = [
     source: "L2 Intelligence Engine",
     target: "Work Surface (Slack, Salesforce)",
     timestamp: "45 min ago",
-    resolved: false
-  }
+    resolved: false,
+  },
 ];
 
 interface LayerAuditProps {
@@ -105,26 +117,30 @@ export function LayerAudit({ filterLayer }: LayerAuditProps) {
   const [leaks, setLeaks] = useState<LayerLeak[]>(initialLeaks);
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
-  const displayLeaks = filterLayer 
-    ? leaks.filter(l => l.layerId === filterLayer) 
-    : leaks;
+  const displayLeaks = filterLayer ? leaks.filter((l) => l.layerId === filterLayer) : leaks;
 
-  const unresolvedCount = displayLeaks.filter(l => !l.resolved && (l.status === "danger" || l.status === "warning")).length;
-  const criticalCount = displayLeaks.filter(l => !l.resolved && l.status === "danger").length;
+  const unresolvedCount = displayLeaks.filter(
+    (l) => !l.resolved && (l.status === "danger" || l.status === "warning")
+  ).length;
+  const criticalCount = displayLeaks.filter((l) => !l.resolved && l.status === "danger").length;
 
   const handleResolve = (id: string) => {
-    setLeaks(prev => prev.map(l => l.id === id ? { ...l, resolved: true, status: "success" as const } : l));
+    setLeaks((prev) =>
+      prev.map((l) => (l.id === id ? { ...l, resolved: true, status: "success" as const } : l))
+    );
   };
 
   const handleDismiss = (id: string) => {
-    setLeaks(prev => prev.map(l => l.id === id ? { ...l, resolved: true } : l));
+    setLeaks((prev) => prev.map((l) => (l.id === id ? { ...l, resolved: true } : l)));
   };
 
   const handleResolveAll = () => {
-    setLeaks(prev => prev.map(l => {
-      if (filterLayer && l.layerId !== filterLayer) return l;
-      return { ...l, resolved: true, status: "success" as const };
-    }));
+    setLeaks((prev) =>
+      prev.map((l) => {
+        if (filterLayer && l.layerId !== filterLayer) return l;
+        return { ...l, resolved: true, status: "success" as const };
+      })
+    );
   };
 
   const handleReset = () => {
@@ -134,10 +150,14 @@ export function LayerAudit({ filterLayer }: LayerAuditProps) {
 
   const statusIcon = (status: string) => {
     switch (status) {
-      case "danger": return <AlertTriangle size={14} className="text-red-500 animate-pulse" />;
-      case "warning": return <AlertTriangle size={14} className="text-amber-500" />;
-      case "info": return <Info size={14} className="text-blue-500" />;
-      case "success": return <CheckCircle2 size={14} className="text-emerald-500" />;
+      case "danger":
+        return <AlertTriangle size={14} className="text-red-500 animate-pulse" />;
+      case "warning":
+        return <AlertTriangle size={14} className="text-amber-500" />;
+      case "info":
+        return <Info size={14} className="text-blue-500" />;
+      case "success":
+        return <CheckCircle2 size={14} className="text-emerald-500" />;
     }
   };
 
@@ -160,7 +180,7 @@ export function LayerAudit({ filterLayer }: LayerAuditProps) {
               All Clear
             </span>
           )}
-          <button 
+          <button
             onClick={handleReset}
             className="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-100 transition-colors"
             title="Reset demo data"
@@ -174,25 +194,37 @@ export function LayerAudit({ filterLayer }: LayerAuditProps) {
       {!filterLayer && (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           {["L0", "L1", "L2", "L3"].map((layer) => {
-            const layerLeaks = leaks.filter(l => l.layerId === layer);
-            const unresolved = layerLeaks.filter(l => !l.resolved && l.status !== "success");
-            const hasCritical = unresolved.some(l => l.status === "danger");
-            const hasWarning = unresolved.some(l => l.status === "warning");
+            const layerLeaks = leaks.filter((l) => l.layerId === layer);
+            const unresolved = layerLeaks.filter((l) => !l.resolved && l.status !== "success");
+            const hasCritical = unresolved.some((l) => l.status === "danger");
+            const hasWarning = unresolved.some((l) => l.status === "warning");
 
             return (
-              <div 
-                key={layer} 
+              <div
+                key={layer}
                 className={`p-3 rounded-xl border text-center cursor-default transition-all ${
-                  hasCritical ? "bg-red-50 border-red-200" :
-                  hasWarning ? "bg-amber-50 border-amber-200" :
-                  "bg-emerald-50 border-emerald-200"
+                  hasCritical
+                    ? "bg-red-50 border-red-200"
+                    : hasWarning
+                      ? "bg-amber-50 border-amber-200"
+                      : "bg-emerald-50 border-emerald-200"
                 }`}
               >
-                <div className={`text-lg font-black ${
-                  hasCritical ? "text-red-600" : hasWarning ? "text-amber-600" : "text-emerald-600"
-                }`}>{layer}</div>
+                <div
+                  className={`text-lg font-black ${
+                    hasCritical
+                      ? "text-red-600"
+                      : hasWarning
+                        ? "text-amber-600"
+                        : "text-emerald-600"
+                  }`}
+                >
+                  {layer}
+                </div>
                 <div className="text-[10px] font-bold text-slate-400 uppercase">
-                  {unresolved.length > 0 ? `${unresolved.length} leak${unresolved.length > 1 ? "s" : ""}` : "Clean"}
+                  {unresolved.length > 0
+                    ? `${unresolved.length} leak${unresolved.length > 1 ? "s" : ""}`
+                    : "Clean"}
                 </div>
               </div>
             );
@@ -203,13 +235,18 @@ export function LayerAudit({ filterLayer }: LayerAuditProps) {
       {/* Data Flow Arrows (only show when not filtered) */}
       {!filterLayer && (
         <div className="hidden sm:flex items-center justify-center gap-1 py-2">
-          {["L0 Reality", "→", "L1 Truth", "→", "L2 Intelligence", "→", "L3 Cognitive"].map((label, i) => (
-            <span key={i} className={`text-[10px] font-bold uppercase tracking-wider ${
-              label === "→" ? "text-slate-300 text-lg" : "text-slate-400"
-            }`}>
-              {label}
-            </span>
-          ))}
+          {["L0 Reality", "→", "L1 Truth", "→", "L2 Intelligence", "→", "L3 Cognitive"].map(
+            (label, i) => (
+              <span
+                key={i}
+                className={`text-[10px] font-bold uppercase tracking-wider ${
+                  label === "→" ? "text-slate-300 text-lg" : "text-slate-400"
+                }`}
+              >
+                {label}
+              </span>
+            )
+          )}
         </div>
       )}
 
@@ -226,10 +263,13 @@ export function LayerAudit({ filterLayer }: LayerAuditProps) {
               className={`rounded-2xl border overflow-hidden transition-all ${
                 leak.resolved ? "opacity-60" : ""
               } ${
-                leak.status === "danger" ? "bg-red-50 border-red-100" :
-                leak.status === "warning" ? "bg-amber-50 border-amber-100" :
-                leak.status === "info" ? "bg-blue-50 border-blue-100" :
-                "bg-emerald-50 border-emerald-100"
+                leak.status === "danger"
+                  ? "bg-red-50 border-red-100"
+                  : leak.status === "warning"
+                    ? "bg-amber-50 border-amber-100"
+                    : leak.status === "info"
+                      ? "bg-blue-50 border-blue-100"
+                      : "bg-emerald-50 border-emerald-100"
               }`}
             >
               {/* Card Header */}
@@ -238,12 +278,17 @@ export function LayerAudit({ filterLayer }: LayerAuditProps) {
                 onClick={() => setExpandedId(expandedId === leak.id ? null : leak.id)}
               >
                 <div className="flex gap-3">
-                  <div className={`w-9 h-9 rounded-lg flex items-center justify-center font-black text-xs shrink-0 ${
-                    leak.status === "danger" ? "bg-red-500 text-white shadow-lg shadow-red-200" :
-                    leak.status === "warning" ? "bg-amber-500 text-white shadow-lg shadow-amber-200" :
-                    leak.status === "info" ? "bg-blue-500 text-white shadow-lg shadow-blue-200" :
-                    "bg-emerald-500 text-white"
-                  }`}>
+                  <div
+                    className={`w-9 h-9 rounded-lg flex items-center justify-center font-black text-xs shrink-0 ${
+                      leak.status === "danger"
+                        ? "bg-red-500 text-white shadow-lg shadow-red-200"
+                        : leak.status === "warning"
+                          ? "bg-amber-500 text-white shadow-lg shadow-amber-200"
+                          : leak.status === "info"
+                            ? "bg-blue-500 text-white shadow-lg shadow-blue-200"
+                            : "bg-emerald-500 text-white"
+                    }`}
+                  >
                     {leak.layerId}
                   </div>
                   <div>
@@ -251,7 +296,9 @@ export function LayerAudit({ filterLayer }: LayerAuditProps) {
                       <span className="font-bold text-sm text-slate-800">{leak.detail}</span>
                       {statusIcon(leak.status)}
                       {leak.resolved && (
-                        <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-200 text-emerald-700 uppercase">Resolved</span>
+                        <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-200 text-emerald-700 uppercase">
+                          Resolved
+                        </span>
                       )}
                     </div>
                     <div className="text-[11px] text-slate-400 mt-0.5">
@@ -259,7 +306,10 @@ export function LayerAudit({ filterLayer }: LayerAuditProps) {
                     </div>
                   </div>
                 </div>
-                <ArrowRight size={14} className={`text-slate-400 transition-transform mt-1 ${expandedId === leak.id ? "rotate-90" : ""}`} />
+                <ArrowRight
+                  size={14}
+                  className={`text-slate-400 transition-transform mt-1 ${expandedId === leak.id ? "rotate-90" : ""}`}
+                />
               </button>
 
               {/* Expanded Detail */}
@@ -275,24 +325,34 @@ export function LayerAudit({ filterLayer }: LayerAuditProps) {
                     <div className="px-4 pb-4 space-y-3">
                       <div className="p-3 bg-white/60 rounded-xl border border-white space-y-2">
                         <div className="flex items-start gap-2 text-xs">
-                          <span className="font-bold text-slate-400 uppercase tracking-tighter shrink-0 w-12">Leak:</span>
+                          <span className="font-bold text-slate-400 uppercase tracking-tighter shrink-0 w-12">
+                            Leak:
+                          </span>
                           <span className="text-slate-700">{leak.leak}</span>
                         </div>
                         <div className="flex items-start gap-2 text-xs">
-                          <span className="font-bold text-slate-400 uppercase tracking-tighter shrink-0 w-12">Guard:</span>
+                          <span className="font-bold text-slate-400 uppercase tracking-tighter shrink-0 w-12">
+                            Guard:
+                          </span>
                           <span className="text-slate-700 font-medium">{leak.prevention}</span>
                         </div>
                       </div>
                       {!leak.resolved && leak.status !== "success" && (
                         <div className="flex gap-2">
                           <button
-                            onClick={(e) => { e.stopPropagation(); handleResolve(leak.id); }}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleResolve(leak.id);
+                            }}
                             className="flex-1 flex items-center justify-center gap-2 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold rounded-xl transition-colors"
                           >
                             <CheckCircle2 size={14} /> Apply Correction
                           </button>
                           <button
-                            onClick={(e) => { e.stopPropagation(); handleDismiss(leak.id); }}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleDismiss(leak.id);
+                            }}
                             className="flex items-center justify-center gap-2 px-4 py-2.5 bg-card hover:bg-secondary text-muted-foreground text-xs font-bold rounded-xl border border-border transition-colors"
                           >
                             <XCircle size={14} /> Dismiss
@@ -312,7 +372,9 @@ export function LayerAudit({ filterLayer }: LayerAuditProps) {
       {unresolvedCount > 0 && (
         <div className="p-5 bg-[#1E2A4A] rounded-2xl text-white">
           <div className="flex items-center gap-3 mb-3">
-            <div className="p-2 bg-white/10 rounded-lg"><Cpu size={20} /></div>
+            <div className="p-2 bg-white/10 rounded-lg">
+              <Cpu size={20} />
+            </div>
             <div>
               <h4 className="font-bold text-sm">Edge Correction Engine</h4>
               <p className="text-white/60 text-xs">Self-learning from human approvals</p>
@@ -321,8 +383,7 @@ export function LayerAudit({ filterLayer }: LayerAuditProps) {
           <p className="text-xs text-white/80 leading-relaxed mb-4">
             {criticalCount > 0
               ? `${criticalCount} critical leak${criticalCount > 1 ? "s" : ""} detected across the architecture. Each correction you approve trains the system to prevent similar leaks automatically.`
-              : `${unresolvedCount} item${unresolvedCount > 1 ? "s" : ""} pending review. Approvals compound into the Edge Correction Library — your defensible intelligence moat.`
-            }
+              : `${unresolvedCount} item${unresolvedCount > 1 ? "s" : ""} pending review. Approvals compound into the Edge Correction Library — your defensible intelligence moat.`}
           </p>
           <button
             onClick={handleResolveAll}
@@ -338,7 +399,8 @@ export function LayerAudit({ filterLayer }: LayerAuditProps) {
           <Shield size={32} className="text-emerald-500 mx-auto mb-3" />
           <h4 className="font-bold text-emerald-800 mb-1">All Layers Integrity Verified</h4>
           <p className="text-xs text-emerald-600">
-            {leaks.filter(l => l.resolved).length} corrections applied to the Edge Correction Library. The system is now smarter.
+            {leaks.filter((l) => l.resolved).length} corrections applied to the Edge Correction
+            Library. The system is now smarter.
           </p>
         </div>
       )}

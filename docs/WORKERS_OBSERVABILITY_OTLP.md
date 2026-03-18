@@ -6,13 +6,13 @@ Workers can export **telemetry** (traces, logs) to external tools via **OpenTele
 
 ## External destinations supported
 
-| Tool | Best for | OTLP / setup |
-|------|----------|--------------|
-| **Honeycomb** | Distributed tracing, high-cardinality data | `https://api.honeycomb.io/v1/traces`; header `X-Honeycomb-Team: <api_key>` |
-| **Grafana Cloud** | Unified monitoring, dashboards, Prometheus | OTLP endpoint in Grafana Cloud |
-| **Sentry** | Error tracking, stack traces, alerts | OTLP or Sentry DSN |
-| **Axiom** | Log analytics, full-text search | OTLP endpoint |
-| **Datadog / New Relic / Elastic** | Via OTLP-compliant endpoints | Use provider’s OTLP endpoint |
+| Tool                              | Best for                                   | OTLP / setup                                                               |
+| --------------------------------- | ------------------------------------------ | -------------------------------------------------------------------------- |
+| **Honeycomb**                     | Distributed tracing, high-cardinality data | `https://api.honeycomb.io/v1/traces`; header `X-Honeycomb-Team: <api_key>` |
+| **Grafana Cloud**                 | Unified monitoring, dashboards, Prometheus | OTLP endpoint in Grafana Cloud                                             |
+| **Sentry**                        | Error tracking, stack traces, alerts       | OTLP or Sentry DSN                                                         |
+| **Axiom**                         | Log analytics, full-text search            | OTLP endpoint                                                              |
+| **Datadog / New Relic / Elastic** | Via OTLP-compliant endpoints               | Use provider’s OTLP endpoint                                               |
 
 **Dashboard (create destinations):**  
 [Observability → Destinations](https://dash.cloudflare.com/a1bbbb12a32cdbb68dd170b09fe8b5f3/workers-and-pages/observability/destinations) — add OTLP endpoint URL and auth headers, then reference the destination name in wrangler `destinations = ["..."]`.
@@ -44,10 +44,10 @@ Create **destinations** in the Dashboard (OTLP URL + auth headers), then referen
 
 ## Recommended sampling by environment
 
-| Environment | Logs sampling | Traces sampling | Rationale |
-|-------------|----------------|-----------------|-----------|
-| **Staging** | 0.1 (10%) | 0.01 (1%) | Lower cost, enough for debugging |
-| **Production** | 1 (100%) | 0.1–0.2 (10–20%) | Full logs; sampled traces for cost |
+| Environment    | Logs sampling | Traces sampling  | Rationale                          |
+| -------------- | ------------- | ---------------- | ---------------------------------- |
+| **Staging**    | 0.1 (10%)     | 0.01 (1%)        | Lower cost, enough for debugging   |
+| **Production** | 1 (100%)      | 0.1–0.2 (10–20%) | Full logs; sampled traces for cost |
 
 Example for production-only in wrangler.toml:
 
@@ -96,11 +96,11 @@ If you only set top-level `[observability]` (as in gateway, workflow, connector,
 
 ## Telemetry types
 
-| Type | Description | Export via OTLP |
-|------|-------------|-----------------|
-| **Traces** | Request flow, bindings (KV, R2, services), fetch | Yes |
-| **Logs** | `console.log`, invocation logs, errors | Yes |
-| **Metrics** | Request count, CPU time, etc. | Not yet |
+| Type        | Description                                      | Export via OTLP |
+| ----------- | ------------------------------------------------ | --------------- |
+| **Traces**  | Request flow, bindings (KV, R2, services), fetch | Yes             |
+| **Logs**    | `console.log`, invocation logs, errors           | Yes             |
+| **Metrics** | Request count, CPU time, etc.                    | Not yet         |
 
 ---
 
@@ -120,10 +120,10 @@ If you only set top-level `[observability]` (as in gateway, workflow, connector,
 
 For an early-stage startup, use a **minimal stack** that stays free:
 
-| Tool | Cost | Purpose |
-|------|------|---------|
-| **Cloudflare Observability** | Free | Logs, traces, metrics — already enabled on gateway, workflow, connector, pipeline |
-| **Sentry** | Free tier | Error tracking, stack traces, email/Slack alerts |
+| Tool                         | Cost      | Purpose                                                                           |
+| ---------------------------- | --------- | --------------------------------------------------------------------------------- |
+| **Cloudflare Observability** | Free      | Logs, traces, metrics — already enabled on gateway, workflow, connector, pipeline |
+| **Sentry**                   | Free tier | Error tracking, stack traces, email/Slack alerts                                  |
 
 **Skip for now:** Honeycomb, Datadog, full Grafana (add when you need advanced tracing or custom dashboards).
 

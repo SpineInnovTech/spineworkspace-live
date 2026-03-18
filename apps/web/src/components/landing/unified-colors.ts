@@ -68,33 +68,32 @@ export const LANDING_COLORS = {
  */
 export const COLOR_REPLACEMENTS: Record<string, string> = {
   // OLD → NEW text colors
-  'text-[#0ea5e9]': 'text-[#3F5185]',    // Sky → Brand Blue
-  'text-[#0284c7]': 'text-[#1E2A4A]',    // Sky 600 → Navy
-  'text-[#14b8a6]': 'text-[#F54476]',    // Teal → Pink
-  'text-[#1e2a4a]': 'text-[#1E2A4A]',    // Navy stays
-  'text-[#f54476]': 'text-[#F54476]',    // Pink stays
-  'text-[#62748e]': 'text-[#475569]',    // Old muted → slate-600
-  'text-[#90a1b9]': 'text-[#94A3B8]',    // Old subtle → slate-400
+  "text-[#0ea5e9]": "text-[#3F5185]", // Sky → Brand Blue
+  "text-[#0284c7]": "text-[#1E2A4A]", // Sky 600 → Navy
+  "text-[#14b8a6]": "text-[#F54476]", // Teal → Pink
+  "text-[#1e2a4a]": "text-[#1E2A4A]", // Navy stays
+  "text-[#f54476]": "text-[#F54476]", // Pink stays
+  "text-[#62748e]": "text-[#475569]", // Old muted → slate-600
+  "text-[#90a1b9]": "text-[#94A3B8]", // Old subtle → slate-400
 
   // Background colors
-  'bg-sky-500': 'bg-[#3F5185]',           // Sky → Brand Blue
-  'bg-[#0ea5e9]': 'bg-[#3F5185]',
-  'bg-[#f54476]': 'bg-[#F54476]',        // Pink stays
+  "bg-sky-500": "bg-[#3F5185]", // Sky → Brand Blue
+  "bg-[#0ea5e9]": "bg-[#3F5185]",
+  "bg-[#f54476]": "bg-[#F54476]", // Pink stays
 
   // Shadows
-  'shadow-[0px_25px_50px_0px_rgba(14,165,233,0.3)]':
-    'shadow-[0px_25px_50px_0px_rgba(63,81,133,0.3)]',
-  'shadow-[0px_25px_50px_0px_rgba(30,42,74,0.2)]':
-    'shadow-[0px_25px_50px_0px_rgba(63,81,133,0.2)]',
+  "shadow-[0px_25px_50px_0px_rgba(14,165,233,0.3)]":
+    "shadow-[0px_25px_50px_0px_rgba(63,81,133,0.3)]",
+  "shadow-[0px_25px_50px_0px_rgba(30,42,74,0.2)]": "shadow-[0px_25px_50px_0px_rgba(63,81,133,0.2)]",
 };
 
 /**
  * Inline style color replacements for SVGs and complex elements
  */
 export const INLINE_COLOR_REPLACEMENTS: Record<string, string> = {
-  '#0ea5e9': '#3F5185',   // Sky → Brand Blue
-  '#0284c7': '#1E2A4A',   // Sky 600 → Navy
-  '#14b8a6': '#F54476',   // Teal → Pink
+  "#0ea5e9": "#3F5185", // Sky → Brand Blue
+  "#0284c7": "#1E2A4A", // Sky 600 → Navy
+  "#14b8a6": "#F54476", // Teal → Pink
 };
 
 export function getUnifiedColor(figmaColor: string): string {

@@ -1,6 +1,6 @@
 // Billing Service - Core business logic for subscriptions and billing
 
-import { createClient } from '@/lib/supabase/server';
+import { createClient } from "@/lib/supabase/server";
 import type {
   Plan,
   Subscription,
@@ -14,7 +14,7 @@ import type {
   CancelSubscriptionResponse,
   GetSubscriptionResponse,
   InvoiceLineItem,
-} from './types';
+} from "./types";
 
 export class BillingService {
   /**
@@ -22,16 +22,16 @@ export class BillingService {
    */
   static async getPlans(): Promise<Plan[]> {
     const supabase = await createClient();
-    
+
     const { data, error } = await supabase
-      .from('plans')
-      .select('*')
-      .eq('is_active', true)
-      .order('price_cents', { ascending: true });
+      .from("plans")
+      .select("*")
+      .eq("is_active", true)
+      .order("price_cents", { ascending: true });
 
     if (error) {
-      console.error('Error fetching plans:', error);
-      throw new Error('Failed to fetch plans');
+      console.error("Error fetching plans:", error);
+      throw new Error("Failed to fetch plans");
     }
 
     return data as Plan[];
@@ -42,16 +42,16 @@ export class BillingService {
    */
   static async getPlanByCode(code: string): Promise<Plan | null> {
     const supabase = await createClient();
-    
+
     const { data, error } = await supabase
-      .from('plans')
-      .select('*')
-      .eq('code', code)
-      .eq('is_active', true)
+      .from("plans")
+      .select("*")
+      .eq("code", code)
+      .eq("is_active", true)
       .single();
 
     if (error) {
-      console.error('Error fetching plan:', error);
+      console.error("Error fetching plan:", error);
       return null;
     }
 
@@ -73,35 +73,36 @@ export class BillingService {
 
     // Check if org already has a subscription
     const { data: existingSub } = await supabase
-      .from('org_subscriptions')
-      .select('*')
-      .eq('org_id', org_id)
+      .from("org_subscriptions")
+      .select("*")
+      .eq("org_id", org_id)
       .single();
 
     if (existingSub) {
-      throw new Error('Organization already has an active subscription');
+      throw new Error("Organization already has an active subscription");
     }
 
     // Calculate trial end and period dates
     const now = new Date();
     const trialDays = trial_days ?? (plan.metadata?.trial_days as number) ?? 0;
-    const trialEnd = trialDays > 0 ? new Date(now.getTime() + trialDays * 24 * 60 * 60 * 1000) : null;
-    
+    const trialEnd =
+      trialDays > 0 ? new Date(now.getTime() + trialDays * 24 * 60 * 60 * 1000) : null;
+
     // Period end is based on interval
     const periodEnd = new Date(now);
-    if (plan.interval === 'monthly') {
+    if (plan.interval === "monthly") {
       periodEnd.setMonth(periodEnd.getMonth() + 1);
-    } else if (plan.interval === 'yearly') {
+    } else if (plan.interval === "yearly") {
       periodEnd.setFullYear(periodEnd.getFullYear() + 1);
     }
 
     // Create subscription
     const { data: subscription, error: subError } = await supabase
-      .from('org_subscriptions')
+      .from("org_subscriptions")
       .insert({
         org_id,
         plan_id: plan.id,
-        status: trialEnd ? 'trial' : 'active',
+        status: trialEnd ? "trial" : "active",
         trial_end: trialEnd?.toISOString(),
         current_period_start: now.toISOString(),
         current_period_end: periodEnd.toISOString(),
@@ -113,20 +114,20 @@ export class BillingService {
       .single();
 
     if (subError) {
-      console.error('Error creating subscription:', subError);
-      throw new Error('Failed to create subscription');
+      console.error("Error creating subscription:", subError);
+      throw new Error("Failed to create subscription");
     }
 
     // Sync entitlements
-    await supabase.rpc('sync_entitlements_for_subscription', {
+    await supabase.rpc("sync_entitlements_for_subscription", {
       p_org_id: org_id,
       p_plan_code: plan_code,
     });
 
     // Create audit log
-    await supabase.from('billing_audit_log').insert({
+    await supabase.from("billing_audit_log").insert({
       org_id,
-      event_type: 'subscribe',
+      event_type: "subscribe",
       metadata: { plan_code, trial_days: trialDays },
     });
 
@@ -150,9 +151,9 @@ export class BillingService {
     const supabase = await createClient();
 
     const { data: subscription, error } = await supabase
-      .from('org_subscriptions')
-      .select('*, plan:plans(*)')
-      .eq('org_id', org_id)
+      .from("org_subscriptions")
+      .select("*, plan:plans(*)")
+      .eq("org_id", org_id)
       .single();
 
     if (error || !subscription) {
@@ -161,14 +162,17 @@ export class BillingService {
 
     // Get entitlements
     const { data: entitlements } = await supabase
-      .from('entitlements')
-      .select('key, value')
-      .eq('org_id', org_id);
+      .from("entitlements")
+      .select("key, value")
+      .eq("org_id", org_id);
 
-    const entitlementsMap = (entitlements || []).reduce((acc, e) => {
-      acc[e.key] = e.value;
-      return acc;
-    }, {} as Record<string, any>);
+    const entitlementsMap = (entitlements || []).reduce(
+      (acc, e) => {
+        acc[e.key] = e.value;
+        return acc;
+      },
+      {} as Record<string, any>
+    );
 
     return {
       subscription: subscription as unknown as Subscription,
@@ -186,13 +190,13 @@ export class BillingService {
 
     // Get current subscription
     const { data: currentSub, error: subError } = await supabase
-      .from('org_subscriptions')
-      .select('*, plan:plans(*)')
-      .eq('org_id', org_id)
+      .from("org_subscriptions")
+      .select("*, plan:plans(*)")
+      .eq("org_id", org_id)
       .single();
 
     if (subError || !currentSub) {
-      throw new Error('No active subscription found');
+      throw new Error("No active subscription found");
     }
 
     // Get new plan
@@ -215,10 +219,10 @@ export class BillingService {
 
       // Calculate refund for unused time on old plan
       const refundCents = Math.floor(currentPlan.price_cents * remainingRatio);
-      
+
       // Calculate charge for remaining time on new plan
       const chargeCents = Math.floor(newPlan.price_cents * remainingRatio);
-      
+
       const netChargeCents = chargeCents - refundCents;
 
       if (netChargeCents !== 0) {
@@ -235,32 +239,32 @@ export class BillingService {
 
     // Update subscription
     const { data: updatedSub, error: updateError } = await supabase
-      .from('org_subscriptions')
+      .from("org_subscriptions")
       .update({
         plan_id: newPlan.id,
         updated_at: new Date().toISOString(),
       })
-      .eq('org_id', org_id)
+      .eq("org_id", org_id)
       .select()
       .single();
 
     if (updateError) {
-      console.error('Error updating subscription:', updateError);
-      throw new Error('Failed to update subscription');
+      console.error("Error updating subscription:", updateError);
+      throw new Error("Failed to update subscription");
     }
 
     // Sync entitlements
-    await supabase.rpc('sync_entitlements_for_subscription', {
+    await supabase.rpc("sync_entitlements_for_subscription", {
       p_org_id: org_id,
       p_plan_code: new_plan_code,
     });
 
     // Create audit log
-    await supabase.from('billing_audit_log').insert({
+    await supabase.from("billing_audit_log").insert({
       org_id,
-      event_type: 'change_plan',
-      metadata: { 
-        old_plan_code: currentPlan.code, 
+      event_type: "change_plan",
+      metadata: {
+        old_plan_code: currentPlan.code,
         new_plan_code,
         prorated: prorate,
       },
@@ -276,18 +280,20 @@ export class BillingService {
   /**
    * Cancel subscription
    */
-  static async cancelSubscription(request: CancelSubscriptionRequest): Promise<CancelSubscriptionResponse> {
+  static async cancelSubscription(
+    request: CancelSubscriptionRequest
+  ): Promise<CancelSubscriptionResponse> {
     const supabase = await createClient();
     const { org_id, cancel_at_period_end, reason } = request;
 
     const { data: subscription, error: subError } = await supabase
-      .from('org_subscriptions')
-      .select('*')
-      .eq('org_id', org_id)
+      .from("org_subscriptions")
+      .select("*")
+      .eq("org_id", org_id)
       .single();
 
     if (subError || !subscription) {
-      throw new Error('No active subscription found');
+      throw new Error("No active subscription found");
     }
 
     const now = new Date();
@@ -300,26 +306,26 @@ export class BillingService {
       updates.status = subscription.status; // Keep current status
     } else {
       updates.canceled_at = now.toISOString();
-      updates.status = 'canceled';
+      updates.status = "canceled";
     }
 
     const { data: updatedSub, error: updateError } = await supabase
-      .from('org_subscriptions')
+      .from("org_subscriptions")
       .update(updates)
-      .eq('org_id', org_id)
+      .eq("org_id", org_id)
       .select()
       .single();
 
     if (updateError) {
-      console.error('Error canceling subscription:', updateError);
-      throw new Error('Failed to cancel subscription');
+      console.error("Error canceling subscription:", updateError);
+      throw new Error("Failed to cancel subscription");
     }
 
     // Create audit log
-    await supabase.from('billing_audit_log').insert({
+    await supabase.from("billing_audit_log").insert({
       org_id,
-      event_type: 'cancel',
-      metadata: { 
+      event_type: "cancel",
+      metadata: {
         cancel_at_period_end,
         reason: reason || null,
       },
@@ -340,14 +346,14 @@ export class BillingService {
     const supabase = await createClient();
 
     const { data, error } = await supabase
-      .from('invoices')
-      .select('*')
-      .eq('org_id', org_id)
-      .order('created_at', { ascending: false });
+      .from("invoices")
+      .select("*")
+      .eq("org_id", org_id)
+      .order("created_at", { ascending: false });
 
     if (error) {
-      console.error('Error fetching invoices:', error);
-      throw new Error('Failed to fetch invoices');
+      console.error("Error fetching invoices:", error);
+      throw new Error("Failed to fetch invoices");
     }
 
     return data as Invoice[];
@@ -360,19 +366,22 @@ export class BillingService {
     const supabase = await createClient();
 
     const { data, error } = await supabase
-      .from('entitlements')
-      .select('key, value')
-      .eq('org_id', org_id);
+      .from("entitlements")
+      .select("key, value")
+      .eq("org_id", org_id);
 
     if (error) {
-      console.error('Error fetching entitlements:', error);
+      console.error("Error fetching entitlements:", error);
       return {};
     }
 
-    return (data || []).reduce((acc, e) => {
-      acc[e.key] = e.value;
-      return acc;
-    }, {} as Record<string, any>);
+    return (data || []).reduce(
+      (acc, e) => {
+        acc[e.key] = e.value;
+        return acc;
+      },
+      {} as Record<string, any>
+    );
   }
 
   /**
@@ -382,10 +391,10 @@ export class BillingService {
     const supabase = await createClient();
 
     const { data } = await supabase
-      .from('entitlements')
-      .select('id')
-      .eq('org_id', org_id)
-      .eq('key', key)
+      .from("entitlements")
+      .select("id")
+      .eq("org_id", org_id)
+      .eq("key", key)
       .single();
 
     return !!data;
@@ -398,10 +407,10 @@ export class BillingService {
     const supabase = await createClient();
 
     const { data } = await supabase
-      .from('entitlements')
-      .select('value')
-      .eq('org_id', org_id)
-      .eq('key', key)
+      .from("entitlements")
+      .select("value")
+      .eq("org_id", org_id)
+      .eq("key", key)
       .single();
 
     return data?.value;
@@ -428,13 +437,13 @@ export class BillingService {
     ];
 
     const { data: invoice, error } = await supabase
-      .from('invoices')
+      .from("invoices")
       .insert({
         org_id,
         subscription_id,
         amount_cents: plan.price_cents,
         currency: plan.currency,
-        status: 'open',
+        status: "open",
         due_at: period_end.toISOString(),
         line_items: lineItems,
         corr_id: `inv_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
@@ -443,8 +452,8 @@ export class BillingService {
       .single();
 
     if (error) {
-      console.error('Error creating invoice:', error);
-      throw new Error('Failed to create invoice');
+      console.error("Error creating invoice:", error);
+      throw new Error("Failed to create invoice");
     }
 
     return invoice as Invoice;
@@ -475,13 +484,13 @@ export class BillingService {
     ];
 
     const { data: invoice, error } = await supabase
-      .from('invoices')
+      .from("invoices")
       .insert({
         org_id,
         subscription_id,
         amount_cents: netChargeCents,
         currency: newPlan.currency,
-        status: netChargeCents > 0 ? 'open' : 'paid',
+        status: netChargeCents > 0 ? "open" : "paid",
         due_at: date.toISOString(),
         paid_at: netChargeCents <= 0 ? date.toISOString() : null,
         line_items: lineItems,
@@ -491,8 +500,8 @@ export class BillingService {
       .single();
 
     if (error) {
-      console.error('Error creating proration invoice:', error);
-      throw new Error('Failed to create proration invoice');
+      console.error("Error creating proration invoice:", error);
+      throw new Error("Failed to create proration invoice");
     }
 
     return invoice as Invoice;

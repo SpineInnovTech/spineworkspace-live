@@ -12,11 +12,11 @@
 
 ## 1. Current state (from codebase)
 
-| Layer | Documented / intended | In code |
-|-------|------------------------|--------|
-| **Primary DB** | **Supabase** (auth, profiles, spine, cs.\*, audit) — see CLAUDE.md, packages/db | `packages/db` uses Supabase only; `packages/lib/neon.ts` is **deprecated** (points to `@integratewise/db`). |
-| **Workers / services** | Many still use **`@neondatabase/serverless`** and **`DATABASE_URL`** (or `NEON_CONNECTION_STRING` in webhooks). | govern, knowledge, act, tenants, connector-utils, pipeline, spine-v2, gateway, think, loader, admin, billing, webhooks, MCP connector — all call `neon(dbUrl)`. |
-| **Compatibility** | Supabase Postgres is wire‑compatible; `DATABASE_URL` can be a **Supabase connection string** (pooler or direct). | So "Neon" in code often means "Postgres via Neon driver"; the actual backend can be Neon or Supabase. |
+| Layer                  | Documented / intended                                                                                            | In code                                                                                                                                                         |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Primary DB**         | **Supabase** (auth, profiles, spine, cs.\*, audit) — see CLAUDE.md, packages/db                                  | `packages/db` uses Supabase only; `packages/lib/neon.ts` is **deprecated** (points to `@integratewise/db`).                                                     |
+| **Workers / services** | Many still use **`@neondatabase/serverless`** and **`DATABASE_URL`** (or `NEON_CONNECTION_STRING` in webhooks).  | govern, knowledge, act, tenants, connector-utils, pipeline, spine-v2, gateway, think, loader, admin, billing, webhooks, MCP connector — all call `neon(dbUrl)`. |
+| **Compatibility**      | Supabase Postgres is wire‑compatible; `DATABASE_URL` can be a **Supabase connection string** (pooler or direct). | So "Neon" in code often means "Postgres via Neon driver"; the actual backend can be Neon or Supabase.                                                           |
 
 **Conclusion:** The **previous canonical DB** was Neon (Hub + SSOT/Spine). The repo has migrated intent to Supabase, but many services still use the Neon serverless driver with a single `DATABASE_URL` (which may point to Neon or Supabase). Exploring the **actual Neon project(s)** is useful for schema, migrations, and any data to bring over.
 
@@ -55,12 +55,12 @@
 
 ## 4. Env / secrets that point at DBs
 
-| Env / secret | Used by | Likely points to |
-|--------------|--------|-------------------|
-| `DATABASE_URL` | Most Workers (govern, knowledge, act, tenants, admin, etc.) | Neon **or** Supabase Postgres (pooler/direct) |
-| `NEON_CONNECTION_STRING` | `packages/webhooks` | Legacy Neon (event persistence) |
-| `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` | BFF, spine-v2, app, packages/db | Current Supabase project |
-| `NEON_DATABASE_URL` | apps/dev-portal/python-intelligence README | Optional; second/legacy Neon |
+| Env / secret                                 | Used by                                                     | Likely points to                              |
+| -------------------------------------------- | ----------------------------------------------------------- | --------------------------------------------- |
+| `DATABASE_URL`                               | Most Workers (govern, knowledge, act, tenants, admin, etc.) | Neon **or** Supabase Postgres (pooler/direct) |
+| `NEON_CONNECTION_STRING`                     | `packages/webhooks`                                         | Legacy Neon (event persistence)               |
+| `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` | BFF, spine-v2, app, packages/db                             | Current Supabase project                      |
+| `NEON_DATABASE_URL`                          | apps/dev-portal/python-intelligence README                  | Optional; second/legacy Neon                  |
 
 **For exploration:** If you have a **Neon** project (Hub and/or SSOT/Spine), use its connection string as `DATABASE_URL` or a dedicated `NEON_*` var. For a **second Supabase** account, use a second set of `SUPABASE_*` vars (e.g. `SUPABASE_LEGACY_URL` / `SUPABASE_LEGACY_SERVICE_ROLE_KEY`) so it’s explicit.
 
@@ -68,34 +68,34 @@
 
 ## 5. What to do when exploring
 
-1. **Neon (previous canonical)**  
-   - Connect (e.g. `psql` or Neon SQL Editor) to the Hub and/or SSOT/Spine projects if you still have them.  
-   - List schemas and tables; compare with `sql-migrations/phase-5-8-runbook.sql` and current Supabase migrations.  
-   - Export any missing DDL or reference data (e.g. roles, permissions, tenant config).  
+1. **Neon (previous canonical)**
+   - Connect (e.g. `psql` or Neon SQL Editor) to the Hub and/or SSOT/Spine projects if you still have them.
+   - List schemas and tables; compare with `sql-migrations/phase-5-8-runbook.sql` and current Supabase migrations.
+   - Export any missing DDL or reference data (e.g. roles, permissions, tenant config).
    - Note pgvector usage (extensions, tables) for context store / embeddings.
 
-2. **Second Supabase account**  
-   - If “other Supabase account” is a second project (e.g. legacy or staging), document: project ref, URL, which env vars point to it, and what it’s used for (auth, spine, analytics, etc.).  
+2. **Second Supabase account**
+   - If “other Supabase account” is a second project (e.g. legacy or staging), document: project ref, URL, which env vars point to it, and what it’s used for (auth, spine, analytics, etc.).
    - Compare schema with primary Supabase and with Neon runbook tables; list tables/views to migrate or retire.
 
-3. **Repo updates**  
-   - Add any recovered schema to `sql-migrations/` (e.g. as reference or one-off migration).  
-   - Update this doc with: which DBs exist (Neon vs Supabase), which env points where, and a one-line “source of truth” per domain (auth, spine, audit, etc.).  
+3. **Repo updates**
+   - Add any recovered schema to `sql-migrations/` (e.g. as reference or one-off migration).
+   - Update this doc with: which DBs exist (Neon vs Supabase), which env points where, and a one-line “source of truth” per domain (auth, spine, audit, etc.).
    - Optionally add a small “DB inventory” table: DB name, provider, env var, schema(s), purpose.
 
 ---
 
 ## 6. References
 
-| Ref | Content |
-|-----|---------|
-| `sql-migrations/phase-5-8-runbook.sql` | Hub → SSOT migration; 29 tables; Neon connection examples |
+| Ref                                          | Content                                                   |
+| -------------------------------------------- | --------------------------------------------------------- |
+| `sql-migrations/phase-5-8-runbook.sql`       | Hub → SSOT migration; 29 tables; Neon connection examples |
 | `docs/RELATED_REPOS_AUDIT_AND_EXCAVATION.md` | V11_CANONICAL_SPEC, 10 spine entities, Neon as Spine SSOT |
-| `packages/db/src/supabase.ts` | Supabase-only DB client; “Replaces Neon” |
-| `packages/lib/src/neon.ts` | Deprecated; use `@integratewise/db` |
-| `packages/webhooks/src/worker.ts` | `NEON_CONNECTION_STRING` for event persistence |
-| CLAUDE.md | Supabase as actual DB; Cloudflare for ops |
+| `packages/db/src/supabase.ts`                | Supabase-only DB client; “Replaces Neon”                  |
+| `packages/lib/src/neon.ts`                   | Deprecated; use `@integratewise/db`                       |
+| `packages/webhooks/src/worker.ts`            | `NEON_CONNECTION_STRING` for event persistence            |
+| CLAUDE.md                                    | Supabase as actual DB; Cloudflare for ops                 |
 
 ---
 
-*Last updated: March 2026.*
+_Last updated: March 2026._

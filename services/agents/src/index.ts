@@ -1,5 +1,5 @@
-import { Hono } from 'hono';
-import { WorkflowEntrypoint, WorkflowEvent, WorkflowStep } from 'cloudflare:workers';
+import { Hono } from "hono";
+import { WorkflowEntrypoint, WorkflowEvent, WorkflowStep } from "cloudflare:workers";
 
 // ============================================================================
 // Types & Interfaces
@@ -25,7 +25,7 @@ interface Env {
 }
 
 interface AgentMessage {
-  role: 'user' | 'assistant' | 'system';
+  role: "user" | "assistant" | "system";
   content: string;
 }
 
@@ -35,7 +35,7 @@ interface AgentTask {
   userId: string;
   objective: string;
   context: Record<string, unknown>;
-  priority: 'low' | 'medium' | 'high' | 'critical';
+  priority: "low" | "medium" | "high" | "critical";
 }
 
 interface AgentResult {
@@ -47,43 +47,13 @@ interface AgentResult {
 }
 
 // ============================================================================
-// Supabase Query Helper (Truth Database)
-// ============================================================================
-async function supabaseQuery(
-    url: string,
-    key: string,
-    table: string,
-    query: string
-): Promise<any[]> {
-    try {
-        const res = await fetch(`${url}/rest/v1/${table}?${query}`, {
-            headers: {
-                'apikey': key,
-                'Authorization': `Bearer ${key}`,
-                'Content-Type': 'application/json',
-            },
-        });
-
-        if (!res.ok) {
-            console.error(`Supabase query failed: ${res.status} ${res.statusText}`);
-            return [];
-        }
-
-        return res.json();
-    } catch (err: any) {
-        console.error(`Supabase fetch error: ${err.message}`);
-        return [];
-    }
-}
-
-// ============================================================================
 // Base Agent Class
 // ============================================================================
 abstract class BaseAgent {
   protected env: Env;
   protected agentId: string;
   protected systemPrompt: string;
-  protected model: string = '@cf/meta/llama-3.1-70b-instruct';
+  protected model: string = "@cf/meta/llama-3.1-70b-instruct";
 
   constructor(env: Env, agentId: string, systemPrompt: string) {
     this.env = env;
@@ -93,10 +63,7 @@ abstract class BaseAgent {
 
   async think(messages: AgentMessage[]): Promise<string> {
     const response = await this.env.AI.run(this.model as any, {
-      messages: [
-        { role: 'system', content: this.systemPrompt },
-        ...messages,
-      ],
+      messages: [{ role: "system", content: this.systemPrompt }, ...messages],
     });
     return (response as { response: string }).response;
   }
@@ -113,7 +80,10 @@ abstract class BaseAgent {
  */
 class OrchestratorAgent extends BaseAgent {
   constructor(env: Env) {
-    super(env, 'orchestrator', `You are the Orchestrator Agent for IntegrateWise.
+    super(
+      env,
+      "orchestrator",
+      `You are the Orchestrator Agent for IntegrateWise.
 Your role is to analyze incoming tasks and determine which specialized agents should handle them.
 
 Available agents:
@@ -130,12 +100,17 @@ Respond with a JSON array of agent assignments:
     { "agent": "RESEARCH", "task": "specific task for this agent", "priority": 1 },
     { "agent": "ANALYST", "task": "specific task for this agent", "priority": 2, "dependsOn": ["RESEARCH"] }
   ]
-}`);
+}`
+    );
   }
 
   async execute(task: AgentTask, step: WorkflowStep): Promise<AgentResult> {
+    void step;
     const response = await this.think([
-      { role: 'user', content: `Objective: ${task.objective}\n\nContext: ${JSON.stringify(task.context)}` }
+      {
+        role: "user",
+        content: `Objective: ${task.objective}\n\nContext: ${JSON.stringify(task.context)}`,
+      },
     ]);
 
     let plan;
@@ -149,7 +124,7 @@ Respond with a JSON array of agent assignments:
       agentId: this.agentId,
       output: plan,
       confidence: 0.9,
-      reasoning: 'Analyzed task and created execution plan',
+      reasoning: "Analyzed task and created execution plan",
     };
   }
 }
@@ -159,36 +134,43 @@ Respond with a JSON array of agent assignments:
  */
 class ResearchAgent extends BaseAgent {
   constructor(env: Env) {
-    super(env, 'research', `You are the Research Agent for IntegrateWise.
+    super(
+      env,
+      "research",
+      `You are the Research Agent for IntegrateWise.
 Your role is to gather relevant information from:
 - Knowledge base (internal documents, playbooks, best practices)
 - Customer data (CRM records, interactions, health metrics)
 - External sources (industry benchmarks, competitive intel)
 
 Always cite your sources and provide confidence levels for each piece of information.
-Structure your findings clearly with key insights highlighted.`);
+Structure your findings clearly with key insights highlighted.`
+    );
   }
 
   async execute(task: AgentTask, step: WorkflowStep): Promise<AgentResult> {
     // Query knowledge base
-    const knowledgeResults = await step.do(`research-knowledge-${task.taskId}`, async (): Promise<any> => {
-      const response = await fetch(`${this.env.KNOWLEDGE_URL}/search`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          query: task.objective,
-          tenantId: task.tenantId,
-          limit: 10,
-        }),
-      });
-      return response.json();
-    });
+    const knowledgeResults = await step.do(
+      `research-knowledge-${task.taskId}`,
+      async (): Promise<any> => {
+        const response = await fetch(`${this.env.KNOWLEDGE_URL}/search`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            query: task.objective,
+            tenantId: task.tenantId,
+            limit: 10,
+          }),
+        });
+        return response.json();
+      }
+    );
 
     // Query Spine for entity data
     const spineResults = await step.do(`research-spine-${task.taskId}`, async (): Promise<any> => {
       if (task.context.entityId) {
         const response = await fetch(`${this.env.SPINE_URL}/entities/${task.context.entityId}`, {
-          headers: { 'x-tenant-id': task.tenantId },
+          headers: { "x-tenant-id": task.tenantId },
         });
         return response.json();
       }
@@ -197,12 +179,15 @@ Structure your findings clearly with key insights highlighted.`);
 
     // Synthesize findings
     const synthesis = await this.think([
-      { role: 'user', content: `Research task: ${task.objective}
+      {
+        role: "user",
+        content: `Research task: ${task.objective}
       
 Knowledge base findings: ${JSON.stringify(knowledgeResults)}
 Entity data: ${JSON.stringify(spineResults)}
 
-Synthesize these findings into actionable insights.` }
+Synthesize these findings into actionable insights.`,
+      },
     ]);
 
     return {
@@ -213,7 +198,7 @@ Synthesize these findings into actionable insights.` }
         synthesis,
       },
       confidence: 0.85,
-      reasoning: 'Gathered and synthesized information from multiple sources',
+      reasoning: "Gathered and synthesized information from multiple sources",
     };
   }
 }
@@ -223,7 +208,10 @@ Synthesize these findings into actionable insights.` }
  */
 class AnalystAgent extends BaseAgent {
   constructor(env: Env) {
-    super(env, 'analyst', `You are the Analyst Agent for IntegrateWise.
+    super(
+      env,
+      "analyst",
+      `You are the Analyst Agent for IntegrateWise.
 Your role is to:
 - Analyze quantitative and qualitative data
 - Calculate health scores, risk metrics, and trends
@@ -231,10 +219,12 @@ Your role is to:
 - Provide data-driven recommendations
 
 Always show your reasoning and calculations. Highlight key metrics and their implications.
-Format numerical findings with appropriate precision and context.`);
+Format numerical findings with appropriate precision and context.`
+    );
   }
 
   async execute(task: AgentTask, step: WorkflowStep): Promise<AgentResult> {
+    void step;
     const analysisPrompt = `Analyze the following data for: ${task.objective}
 
 Context and data:
@@ -247,7 +237,7 @@ Provide:
 4. Risk assessment (low/medium/high/critical)
 5. Recommended actions based on analysis`;
 
-    const analysis = await this.think([{ role: 'user', content: analysisPrompt }]);
+    const analysis = await this.think([{ role: "user", content: analysisPrompt }]);
 
     return {
       agentId: this.agentId,
@@ -256,7 +246,7 @@ Provide:
         timestamp: new Date().toISOString(),
       },
       confidence: 0.88,
-      reasoning: 'Performed quantitative and qualitative analysis',
+      reasoning: "Performed quantitative and qualitative analysis",
     };
   }
 }
@@ -266,7 +256,10 @@ Provide:
  */
 class WriterAgent extends BaseAgent {
   constructor(env: Env) {
-    super(env, 'writer', `You are the Writer Agent for IntegrateWise.
+    super(
+      env,
+      "writer",
+      `You are the Writer Agent for IntegrateWise.
 Your role is to create:
 - Professional emails and communications
 - Executive summaries and reports
@@ -274,31 +267,36 @@ Your role is to create:
 - Slack/Teams messages
 
 Adapt your tone and style based on the audience (executive, technical, customer-facing).
-Be concise but comprehensive. Use clear structure with headers and bullet points.`);
+Be concise but comprehensive. Use clear structure with headers and bullet points.`
+    );
   }
 
   async execute(task: AgentTask, step: WorkflowStep): Promise<AgentResult> {
+    void step;
     const content = await this.think([
-      { role: 'user', content: `Create content for: ${task.objective}
+      {
+        role: "user",
+        content: `Create content for: ${task.objective}
 
 Context: ${JSON.stringify(task.context)}
 
 Requirements:
-- Audience: ${task.context.audience || 'professional'}
-- Format: ${task.context.format || 'email'}
-- Tone: ${task.context.tone || 'professional'}
-- Length: ${task.context.length || 'concise'}` }
+- Audience: ${task.context.audience || "professional"}
+- Format: ${task.context.format || "email"}
+- Tone: ${task.context.tone || "professional"}
+- Length: ${task.context.length || "concise"}`,
+      },
     ]);
 
     return {
       agentId: this.agentId,
       output: {
         content,
-        format: task.context.format || 'email',
-        wordCount: content.split(' ').length,
+        format: task.context.format || "email",
+        wordCount: content.split(" ").length,
       },
       confidence: 0.92,
-      reasoning: 'Generated professional content based on requirements',
+      reasoning: "Generated professional content based on requirements",
     };
   }
 }
@@ -308,7 +306,10 @@ Requirements:
  */
 class PlannerAgent extends BaseAgent {
   constructor(env: Env) {
-    super(env, 'planner', `You are the Planner Agent for IntegrateWise.
+    super(
+      env,
+      "planner",
+      `You are the Planner Agent for IntegrateWise.
 Your role is to:
 - Create actionable step-by-step plans
 - Design playbooks and workflows
@@ -316,12 +317,16 @@ Your role is to:
 - Set timelines and milestones
 
 Plans should be SMART (Specific, Measurable, Achievable, Relevant, Time-bound).
-Include contingency options and success criteria for each step.`);
+Include contingency options and success criteria for each step.`
+    );
   }
 
   async execute(task: AgentTask, step: WorkflowStep): Promise<AgentResult> {
+    void step;
     const plan = await this.think([
-      { role: 'user', content: `Create an action plan for: ${task.objective}
+      {
+        role: "user",
+        content: `Create an action plan for: ${task.objective}
 
 Context: ${JSON.stringify(task.context)}
 
@@ -331,7 +336,8 @@ Include:
 3. Required resources
 4. Success metrics
 5. Risk mitigation strategies
-6. Contingency plans` }
+6. Contingency plans`,
+      },
     ]);
 
     return {
@@ -341,7 +347,7 @@ Include:
         createdAt: new Date().toISOString(),
       },
       confidence: 0.87,
-      reasoning: 'Created comprehensive action plan with milestones',
+      reasoning: "Created comprehensive action plan with milestones",
     };
   }
 }
@@ -351,7 +357,10 @@ Include:
  */
 class ExecutorAgent extends BaseAgent {
   constructor(env: Env) {
-    super(env, 'executor', `You are the Executor Agent for IntegrateWise.
+    super(
+      env,
+      "executor",
+      `You are the Executor Agent for IntegrateWise.
 Your role is to:
 - Translate plans into executable actions
 - Trigger API calls to connected systems
@@ -359,7 +368,8 @@ Your role is to:
 - Monitor execution and handle errors
 
 Always confirm actions before executing in production.
-Log all actions for audit trail.`);
+Log all actions for audit trail.`
+    );
   }
 
   async execute(task: AgentTask, step: WorkflowStep): Promise<AgentResult> {
@@ -373,17 +383,17 @@ Log all actions for audit trail.`);
     if (!action) {
       return {
         agentId: this.agentId,
-        output: { error: 'No action specified' },
+        output: { error: "No action specified" },
         confidence: 0,
-        reasoning: 'Cannot execute without action specification',
+        reasoning: "Cannot execute without action specification",
       };
     }
 
     // Execute via Act service
     const result = await step.do(`execute-action-${task.taskId}`, async (): Promise<any> => {
       const response = await fetch(`${this.env.ACT_URL}/execute`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           tenantId: task.tenantId,
           userId: task.userId,
@@ -421,11 +431,21 @@ export class AgentColonyWorkflow extends WorkflowEntrypoint<Env, AgentTask> {
     };
 
     // Step 1: Orchestrator creates execution plan
-    const plan = await step.do('orchestrate', async (): Promise<any> => {
+    const plan = await step.do("orchestrate", async (): Promise<any> => {
       return orchestrator.execute(task, step);
     });
 
-    const assignments = ((plan as any).output as { assignments: Array<{ agent: string; task: string; priority: number; dependsOn?: string[] }> }).assignments || [];
+    const assignments =
+      (
+        (plan as any).output as {
+          assignments: Array<{
+            agent: string;
+            task: string;
+            priority: number;
+            dependsOn?: string[];
+          }>;
+        }
+      ).assignments || [];
 
     // Step 2: Execute agents based on plan
     const results: Record<string, AgentResult> = {};
@@ -437,45 +457,52 @@ export class AgentColonyWorkflow extends WorkflowEntrypoint<Env, AgentTask> {
     for (const assignment of sortedAssignments) {
       // Check dependencies
       if (assignment.dependsOn) {
-        const depsReady = assignment.dependsOn.every(dep => completed.has(dep));
+        const depsReady = assignment.dependsOn.every((dep) => completed.has(dep));
         if (!depsReady) continue;
       }
 
       const agent = agents[assignment.agent];
       if (!agent) continue;
 
-      const result = await step.do(`agent-${assignment.agent.toLowerCase()}`, async (): Promise<any> => {
-        const agentTask: AgentTask = {
-          ...task,
-          objective: assignment.task,
-          context: {
-            ...task.context,
-            previousResults: results,
-          },
-        };
-        return agent.execute(agentTask, step);
-      });
+      const result = await step.do(
+        `agent-${assignment.agent.toLowerCase()}`,
+        async (): Promise<any> => {
+          const agentTask: AgentTask = {
+            ...task,
+            objective: assignment.task,
+            context: {
+              ...task.context,
+              previousResults: results,
+            },
+          };
+          return agent.execute(agentTask, step);
+        }
+      );
 
       results[assignment.agent] = result as AgentResult;
       completed.add(assignment.agent);
     }
 
     // Step 3: Store results
-    await step.do('store-results', async (): Promise<any> => {
-      await this.env.DB.prepare(`
+    await step.do("store-results", async (): Promise<any> => {
+      await this.env.DB.prepare(
+        `
         INSERT INTO agent_colony_runs (
           id, instance_id, tenant_id, user_id, task_objective,
           plan, results, status, created_at
         ) VALUES (?, ?, ?, ?, ?, ?, ?, 'completed', datetime('now'))
-      `).bind(
-        crypto.randomUUID(),
-        instanceId,
-        task.tenantId,
-        task.userId,
-        task.objective,
-        JSON.stringify((plan as any).output),
-        JSON.stringify(results)
-      ).run();
+      `
+      )
+        .bind(
+          crypto.randomUUID(),
+          instanceId,
+          task.tenantId,
+          task.userId,
+          task.objective,
+          JSON.stringify((plan as any).output),
+          JSON.stringify(results)
+        )
+        .run();
     });
 
     return {
@@ -483,7 +510,7 @@ export class AgentColonyWorkflow extends WorkflowEntrypoint<Env, AgentTask> {
       task: task.objective,
       plan: (plan as any).output,
       results,
-      status: 'completed',
+      status: "completed",
     };
   }
 }
@@ -493,18 +520,18 @@ export class AgentColonyWorkflow extends WorkflowEntrypoint<Env, AgentTask> {
 // ============================================================================
 const app = new Hono<{ Bindings: Env }>();
 
-app.get('/health', (c) => {
+app.get("/health", (c) => {
   return c.json({
-    status: 'ok',
-    service: 'Agent Colony',
-    version: '1.0.0',
-    database: 'Supabase (agent_registry truth) + D1 (agent_colony_runs edge cache)',
-    agents: ['orchestrator', 'research', 'analyst', 'writer', 'planner', 'executor'],
+    status: "ok",
+    service: "Agent Colony",
+    version: "1.0.0",
+    database: "Supabase (agent_registry truth) + D1 (agent_colony_runs edge cache)",
+    agents: ["orchestrator", "research", "analyst", "writer", "planner", "executor"],
   });
 });
 
 // Start a new agent colony task
-app.post('/colony/run', async (c) => {
+app.post("/colony/run", async (c) => {
   const body = await c.req.json<AgentTask>();
 
   const instance = await c.env.AGENT_COLONY.create({
@@ -519,8 +546,8 @@ app.post('/colony/run', async (c) => {
 });
 
 // Get colony run status
-app.get('/colony/:instanceId', async (c) => {
-  const instanceId = c.req.param('instanceId');
+app.get("/colony/:instanceId", async (c) => {
+  const instanceId = c.req.param("instanceId");
   const instance = await c.env.AGENT_COLONY.get(instanceId);
   const status = await instance.status();
 
@@ -528,8 +555,8 @@ app.get('/colony/:instanceId', async (c) => {
 });
 
 // Quick single-agent execution (no workflow)
-app.post('/agent/:agentType', async (c) => {
-  const agentType = c.req.param('agentType').toUpperCase();
+app.post("/agent/:agentType", async (c) => {
+  const agentType = c.req.param("agentType").toUpperCase();
   const body = await c.req.json<{ prompt: string; context?: Record<string, unknown> }>();
 
   const agents: Record<string, (env: Env) => BaseAgent> = {
@@ -541,11 +568,11 @@ app.post('/agent/:agentType', async (c) => {
 
   const agentFactory = agents[agentType];
   if (!agentFactory) {
-    return c.json({ error: 'Unknown agent type' }, 400);
+    return c.json({ error: "Unknown agent type" }, 400);
   }
 
   const agent = agentFactory(c.env);
-  const response = await agent['think']([{ role: 'user', content: body.prompt }]);
+  const response = await agent["think"]([{ role: "user", content: body.prompt }]);
 
   return c.json({
     agent: agentType,
@@ -557,14 +584,18 @@ app.post('/agent/:agentType', async (c) => {
 // Get colony run history
 // v3.6: agent_colony_runs stored in D1 (edge cache) — eventual sync to Supabase via background job
 // agent_registry (master list of agents) is in Supabase PostgreSQL with RLS
-app.get('/colony/history/:tenantId', async (c) => {
-  const tenantId = c.req.param('tenantId');
-  const result = await c.env.DB.prepare(`
+app.get("/colony/history/:tenantId", async (c) => {
+  const tenantId = c.req.param("tenantId");
+  const result = await c.env.DB.prepare(
+    `
     SELECT * FROM agent_colony_runs
     WHERE tenant_id = ?
     ORDER BY created_at DESC
     LIMIT 50
-  `).bind(tenantId).all();
+  `
+  )
+    .bind(tenantId)
+    .all();
 
   return c.json({ runs: result.results });
 });

@@ -1,6 +1,6 @@
 /**
  * Spine Canonical Entity: HealthMetric (Customer Success)
- * 
+ *
  * Represents a health metric computed for customer success intelligence.
  */
 
@@ -12,7 +12,7 @@ export interface HealthMetric {
   account_id: string;
 
   /** Metric type: usage | nps | ticket_severity | renewal_proximity | engagement */
-  metric_type: 'usage' | 'nps' | 'ticket_severity' | 'renewal_proximity' | 'engagement';
+  metric_type: "usage" | "nps" | "ticket_severity" | "renewal_proximity" | "engagement";
 
   /** Raw metric value */
   value: number;
@@ -21,7 +21,7 @@ export interface HealthMetric {
   weight: number;
 
   /** Period: daily | weekly | monthly */
-  period: 'daily' | 'weekly' | 'monthly';
+  period: "daily" | "weekly" | "monthly";
 
   /** ISO 8601 timestamp when metric was computed */
   computed_at: string;

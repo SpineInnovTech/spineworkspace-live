@@ -25,140 +25,140 @@ Requirements:
 
 1. Preserve existing behavior for current domains
 
- ▫ All current domain shells (Account Success, RevOps, SalesOps, Personal, etc.) should keep:
+▫ All current domain shells (Account Success, RevOps, SalesOps, Personal, etc.) should keep:
 
- ⁃ Their routing.
+⁃ Their routing.
 
- ⁃ Their internal navigation.
+⁃ Their internal navigation.
 
- ⁃ Their existing layouts.
+⁃ Their existing layouts.
 
- ▫ No breaking changes, no large refactors to these files. They can later be optionally migrated, but not in this step.
+▫ No breaking changes, no large refactors to these files. They can later be optionally migrated, but not in this step.
 
 2. Introduce a modules system for new/dynamic domains
 
- ▫ Define a ‎⁠WorkspaceModule⁠ model for pluggable sections:
+▫ Define a ‎⁠WorkspaceModule⁠ model for pluggable sections:
 
- ⁃ ‎⁠id⁠, ‎⁠label⁠, ‎⁠icon⁠, ‎⁠description⁠.
+⁃ ‎⁠id⁠, ‎⁠label⁠, ‎⁠icon⁠, ‎⁠description⁠.
 
- ⁃ ‎⁠sizeHint⁠ (card / panel / full‑width).
+⁃ ‎⁠sizeHint⁠ (card / panel / full‑width).
 
- ⁃ ‎⁠dataKey⁠ / bindings for Spine.
+⁃ ‎⁠dataKey⁠ / bindings for Spine.
 
- ⁃ Optional ‎⁠roleConstraints⁠ and ‎⁠domainTags⁠ (e.g. ‎⁠['cs', 'sales']⁠).
+⁃ Optional ‎⁠roleConstraints⁠ and ‎⁠domainTags⁠ (e.g. ‎⁠['cs', 'sales']⁠).
 
- ▫ Define a ‎⁠ModulePack⁠ model for grouping modules into department or use‑case packs:
+▫ Define a ‎⁠ModulePack⁠ model for grouping modules into department or use‑case packs:
 
- ⁃ e.g. ‎⁠csPack⁠, ‎⁠salesPack⁠, ‎⁠revopsPack⁠, ‎⁠founderPack⁠.
+⁃ e.g. ‎⁠csPack⁠, ‎⁠salesPack⁠, ‎⁠revopsPack⁠, ‎⁠founderPack⁠.
 
- ▫ Define a ‎⁠UserWorkspaceLayout⁠ model describing:
+▫ Define a ‎⁠UserWorkspaceLayout⁠ model describing:
 
- ⁃ Base sections (always present).
+⁃ Base sections (always present).
 
- ⁃ Attached module IDs.
+⁃ Attached module IDs.
 
- ⁃ Layout positions (slots/rows/columns).
+⁃ Layout positions (slots/rows/columns).
 
 3. Scope: new/dynamic domains only
 
- ▫ Introduce a way to mark a domain/context as:
+▫ Introduce a way to mark a domain/context as:
 
- ⁃ ‎⁠legacyShell⁠ (uses existing hard‑coded shell/views), or
+⁃ ‎⁠legacyShell⁠ (uses existing hard‑coded shell/views), or
 
- ⁃ ‎⁠dynamicWorkspace⁠ (uses the new module layout engine).
+⁃ ‎⁠dynamicWorkspace⁠ (uses the new module layout engine).
 
- ▫ For ‎⁠dynamicWorkspace⁠ domains:
+▫ For ‎⁠dynamicWorkspace⁠ domains:
 
- ⁃ The Work view should be composed from:
+⁃ The Work view should be composed from:
 
- ▪ Base Work sections (fixed).
+▪ Base Work sections (fixed).
 
- ▪ Modules from one or more packs (the “hanging garden”).
+▪ Modules from one or more packs (the “hanging garden”).
 
- ▫ For ‎⁠legacyShell⁠ domains:
+▫ For ‎⁠legacyShell⁠ domains:
 
- ⁃ Keep using the existing shell and ignore the new layout engine.
+⁃ Keep using the existing shell and ignore the new layout engine.
 
 4. Integration into WorkspaceShell
 
- ▫ Extend ‎⁠WorkspaceShell⁠ (or a child component) so that:
+▫ Extend ‎⁠WorkspaceShell⁠ (or a child component) so that:
 
- ⁃ It can detect the current domain/context and check ‎⁠legacyShell⁠ vs ‎⁠dynamicWorkspace⁠.
+⁃ It can detect the current domain/context and check ‎⁠legacyShell⁠ vs ‎⁠dynamicWorkspace⁠.
 
- ⁃ If ‎⁠legacyShell⁠ → render as today (no change).
+⁃ If ‎⁠legacyShell⁠ → render as today (no change).
 
- ⁃ If ‎⁠dynamicWorkspace⁠ → render via a new ‎⁠DynamicWorkView⁠ component that:
+⁃ If ‎⁠dynamicWorkspace⁠ → render via a new ‎⁠DynamicWorkView⁠ component that:
 
- ▪ Pulls the user’s ‎⁠UserWorkspaceLayout⁠ from Spine or local state.
+▪ Pulls the user’s ‎⁠UserWorkspaceLayout⁠ from Spine or local state.
 
- ▪ Renders base sections + modules in the correct layout.
+▪ Renders base sections + modules in the correct layout.
 
- ▫ Make sure this is feature‑flag friendly or config‑driven, so we can roll out dynamic domains gradually.
+▫ Make sure this is feature‑flag friendly or config‑driven, so we can roll out dynamic domains gradually.
 
 5. Onboarding and packs (for dynamic domains)
 
- ▫ Onboarding already collects role/department/org type.
+▫ Onboarding already collects role/department/org type.
 
- ▫ For ‎⁠dynamicWorkspace⁠ domains:
+▫ For ‎⁠dynamicWorkspace⁠ domains:
 
- ⁃ Map role + department → default ‎⁠ModulePack⁠ for the Work view.
+⁃ Map role + department → default ‎⁠ModulePack⁠ for the Work view.
 
- ⁃ Initialize a default ‎⁠UserWorkspaceLayout⁠ using that pack.
+⁃ Initialize a default ‎⁠UserWorkspaceLayout⁠ using that pack.
 
- ▫ For legacy domains, keep the current behavior.
+▫ For legacy domains, keep the current behavior.
 
 6. Module catalog for dynamic domains
 
- ▫ Only for ‎⁠dynamicWorkspace⁠ domains, add:
+▫ Only for ‎⁠dynamicWorkspace⁠ domains, add:
 
- ⁃ An “Add section” / “Customize workspace” control in the Work view.
+⁃ An “Add section” / “Customize workspace” control in the Work view.
 
- ⁃ A module catalog UI that lists:
+⁃ A module catalog UI that lists:
 
- ▪ Modules from the user’s primary pack.
+▪ Modules from the user’s primary pack.
 
- ▪ Other allowed modules (cross‑department), filtered by role.
+▪ Other allowed modules (cross‑department), filtered by role.
 
- ▫ When a user adds/removes/reorders modules:
+▫ When a user adds/removes/reorders modules:
 
- ⁃ Update ‎⁠UserWorkspaceLayout⁠ for that dynamic domain only.
+⁃ Update ‎⁠UserWorkspaceLayout⁠ for that dynamic domain only.
 
- ▫ Legacy domains do not get this UI yet.
+▫ Legacy domains do not get this UI yet.
 
 7. Design & tokens
 
- ▫ All new components must use existing design tokens:
+▫ All new components must use existing design tokens:
 
- ⁃ CSS vars from ‎⁠globals.css⁠.
+⁃ CSS vars from ‎⁠globals.css⁠.
 
- ⁃ Color helpers from ‎⁠utils/colors.ts⁠ (‎⁠COLORS⁠, ‎⁠UI_COLORS⁠, ‎⁠TW_COLORS⁠).
+⁃ Color helpers from ‎⁠utils/colors.ts⁠ (‎⁠COLORS⁠, ‎⁠UI_COLORS⁠, ‎⁠TW_COLORS⁠).
 
- ▫ Do not introduce new hard‑coded colors.
+▫ Do not introduce new hard‑coded colors.
 
 What I want from you:
 
 - TypeScript interfaces for:
 
- ▫ ‎⁠WorkspaceModule⁠, ‎⁠ModulePack⁠, ‎⁠UserWorkspaceLayout⁠.
+▫ ‎⁠WorkspaceModule⁠, ‎⁠ModulePack⁠, ‎⁠UserWorkspaceLayout⁠.
 
- ▫ A domain/context config type that distinguishes ‎⁠legacyShell⁠ vs ‎⁠dynamicWorkspace⁠.
+▫ A domain/context config type that distinguishes ‎⁠legacyShell⁠ vs ‎⁠dynamicWorkspace⁠.
 
 - A proposed integration plan for ‎⁠WorkspaceShell⁠:
 
- ▫ How to detect which rendering path to use.
+▫ How to detect which rendering path to use.
 
- ▫ How to keep code paths for legacy vs dynamic clearly separated.
+▫ How to keep code paths for legacy vs dynamic clearly separated.
 
 - React component skeletons for:
 
- ▫ ‎⁠DynamicWorkView⁠ (base sections + modules).
+▫ ‎⁠DynamicWorkView⁠ (base sections + modules).
 
- ▫ ‎⁠ModuleCatalog⁠ / “Add section” flow.
+▫ ‎⁠ModuleCatalog⁠ / “Add section” flow.
 
 - Example code showing:
 
- ▫ How to register a new dynamic domain and its packs.
+▫ How to register a new dynamic domain and its packs.
 
- ▫ How a dynamic domain’s Work view is rendered without affecting legacy domains.
+▫ How a dynamic domain’s Work view is rendered without affecting legacy domains.
 
 Keep changes incremental and backward‑compatible: all existing domains must continue to behave exactly as they do today, while new/dynamic domains use the hanging‑garden system.

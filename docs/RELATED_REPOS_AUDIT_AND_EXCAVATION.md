@@ -7,10 +7,10 @@
 
 ## 1. Executive Summary
 
-| Repo | Role | Key Finding |
-|------|------|-------------|
-| **integratewise-ai-workspace-temp** | Earlier/parallel AI Workspace + planning surface | Next.js + Vercel; 100+ MD docs; Brainstorming Layer, V11 canonical spec, multi-department spec, Atlas Spine, AI loader; merge conflicts in root `package.json`. |
-| **integratewise-brainstroming** | v3.6 architecture & D1→Supabase migration | Same CLAUDE.md structure as live; 6 services migrated to Supabase-as-SSOT; Accounts Intelligence schema; 27 SQL migrations including universal spine; ~19.7k TS/TSX files in apps. |
+| Repo                                | Role                                             | Key Finding                                                                                                                                                                        |
+| ----------------------------------- | ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **integratewise-ai-workspace-temp** | Earlier/parallel AI Workspace + planning surface | Next.js + Vercel; 100+ MD docs; Brainstorming Layer, V11 canonical spec, multi-department spec, Atlas Spine, AI loader; merge conflicts in root `package.json`.                    |
+| **integratewise-brainstroming**     | v3.6 architecture & D1→Supabase migration        | Same CLAUDE.md structure as live; 6 services migrated to Supabase-as-SSOT; Accounts Intelligence schema; 27 SQL migrations including universal spine; ~19.7k TS/TSX files in apps. |
 
 **Excavated value for live:** Brainstorming Layer flow, V11 LOAD→NORMALIZE→THINK→ACT loop, multi-department layers, Accounts Intelligence ↔ MuleSoft/cs spine alignment, D1-as-edge-cache pattern, universal spine schema, integration hardening. **In brainstorming only:** Connectors (MCP + OAuth, `connectors` table), **accelerators** (6 domain: health_score, churn_prediction, revenue_forecast, pipeline_velocity, nps_analysis, data_quality; package accelerators: India Accounting, Subscription, Finance, Support-Marketing, Engineering, HR), **domain-level connectors** (`packages/connectors`: ConnectorRegistry, DomainMasterConnector, 11 domains — CRM, Communication, Support, Finance, Marketing, Analytics, Productivity, Engineering, Compliance, Commerce, AI), **Knowledge-UI** (knowledge-view, knowledge-panel, knowledge-dashboard, knowledge-governance-page; services/knowledge).
 
@@ -29,14 +29,14 @@
 
 ### 2.2 Key Documents Excavated
 
-| Document | Content (excavated) |
-|----------|---------------------|
-| **BRAINSTORMING_LAYER_ARCHITECTURE.md** | “Second Brain”: Human↔AI (Claude/GPT/Gemini) → Slack aggregation → IntegrateWise Slack app → brainstorm_sessions → Brain Agent (/api/brainstorm/analyze) → brainstorm_insights (task, blog_post, pipeline_update, etc.) → bidirectional tool integration (HubSpot, Asana, Notion, Zendesk, GitHub, etc.). Session types: general, meeting, planning, ideation, review. |
-| **V11_CANONICAL_SPEC.md** | LOAD→NORMALIZE→THINK→ACT→LEARN. Loader = control plane (file upload, OAuth, webhooks→tool-shaped JSON). Normalize = SPINE SSOT (Neon Postgres); 10 canonical entities (spine_accounts, spine_contacts, spine_deals, spine_tasks, spine_notes, spine_conversations, spine_events, spine_plans, spine_invoices, spine_documents). “Normalize Once. Render Anywhere.” Zero-friction onboarding; Slack optional; proactive default Suggest→Draft→Confirm. |
-| **integratewise-multi-department.md** | Same account, different departmental views (CS, Sales, Support, Finance, Product). Layers: DEPARTMENTS → USER_DEPARTMENT → ACCOUNT_DEPARTMENT → SCHEMA_FIELD_VISIBILITY → DEPARTMENT_METRICS. Department context flow: user → primary/multi dept → active department in session. |
-| **SPINE_ARCHITECTURE_ANALYSIS.md** | Gaps: no packages/spine, no normalizer pipeline, no normalize-view UI; spine types in integrationwise-os and packages/types; core engine partial. Expected: processor, normalizer, validator, entity factories, field-mapper, schema-builder. |
-| **ATLAS_SPINE_TABLE_RELATIONSHIPS.md** | Airtable-style Master Spine: MASTER_SPINE (Source Entity↔Target Entity, relationship type, workstream). 16 tables: 01_ENTITIES, 02_ACCOUNTS, 04_CONTACTS, 14_CSM_METRICS, 13_CONTRACTS, 09_DEALS, 10_INVOICES, 11_MRR, 16_BOOKINGS, 03_PROJECTS, 05_CLIENTS, 08_MILESTONES, 15_PERSONAL_FINANCE, 06_ARTIFACTS, 07_TASKS, TASKS_SPINE, CONVERSATIONS. |
-| **integration_hardening_spec.md** | Data ownership (PERSONAL / TEAM / WORKSPACE / PUBLIC); user relationships (Assignee, Owner, Reporter, Watcher); connector tiers (OAuth, Webhooks, Polling); event-driven bulk; retry, caching, observability. |
+| Document                                | Content (excavated)                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **BRAINSTORMING_LAYER_ARCHITECTURE.md** | “Second Brain”: Human↔AI (Claude/GPT/Gemini) → Slack aggregation → IntegrateWise Slack app → brainstorm_sessions → Brain Agent (/api/brainstorm/analyze) → brainstorm_insights (task, blog_post, pipeline_update, etc.) → bidirectional tool integration (HubSpot, Asana, Notion, Zendesk, GitHub, etc.). Session types: general, meeting, planning, ideation, review.                                                                                |
+| **V11_CANONICAL_SPEC.md**               | LOAD→NORMALIZE→THINK→ACT→LEARN. Loader = control plane (file upload, OAuth, webhooks→tool-shaped JSON). Normalize = SPINE SSOT (Neon Postgres); 10 canonical entities (spine_accounts, spine_contacts, spine_deals, spine_tasks, spine_notes, spine_conversations, spine_events, spine_plans, spine_invoices, spine_documents). “Normalize Once. Render Anywhere.” Zero-friction onboarding; Slack optional; proactive default Suggest→Draft→Confirm. |
+| **integratewise-multi-department.md**   | Same account, different departmental views (CS, Sales, Support, Finance, Product). Layers: DEPARTMENTS → USER_DEPARTMENT → ACCOUNT_DEPARTMENT → SCHEMA_FIELD_VISIBILITY → DEPARTMENT_METRICS. Department context flow: user → primary/multi dept → active department in session.                                                                                                                                                                      |
+| **SPINE_ARCHITECTURE_ANALYSIS.md**      | Gaps: no packages/spine, no normalizer pipeline, no normalize-view UI; spine types in integrationwise-os and packages/types; core engine partial. Expected: processor, normalizer, validator, entity factories, field-mapper, schema-builder.                                                                                                                                                                                                         |
+| **ATLAS_SPINE_TABLE_RELATIONSHIPS.md**  | Airtable-style Master Spine: MASTER_SPINE (Source Entity↔Target Entity, relationship type, workstream). 16 tables: 01_ENTITIES, 02_ACCOUNTS, 04_CONTACTS, 14_CSM_METRICS, 13_CONTRACTS, 09_DEALS, 10_INVOICES, 11_MRR, 16_BOOKINGS, 03_PROJECTS, 05_CLIENTS, 08_MILESTONES, 15_PERSONAL_FINANCE, 06_ARTIFACTS, 07_TASKS, TASKS_SPINE, CONVERSATIONS.                                                                                                  |
+| **integration_hardening_spec.md**       | Data ownership (PERSONAL / TEAM / WORKSPACE / PUBLIC); user relationships (Assignee, Owner, Reporter, Watcher); connector tiers (OAuth, Webhooks, Polling); event-driven bulk; retry, caching, observability.                                                                                                                                                                                                                                         |
 
 ### 2.3 Code Excavated (integrationwise-os)
 
@@ -65,22 +65,22 @@
 
 ### 3.2 Key Documents Excavated
 
-| Document | Content (excavated) |
-|----------|---------------------|
-| **CLAUDE.md** | Same v3.6 LOCKED narrative as live: L0→L1→L2→L3, Engine Loop, 3 Flows, 8-Stage Pipeline, Govern HARD GATE. Apps: web (Vite), marketing, desktop/mobile placeholders. Services: gateway, mcp-connector, spine-v2, cognitive-brain, knowledge, stream-gateway, govern, act, think. |
-| **MIGRATION_v3.6_D1_TO_SUPABASE.md** | Supabase = SSOT; D1 = edge cache only (idempotency, cursors, cached projections). Six services migrated: billing, store, iq-hub, workflow, memory-consolidator; govern has bindings for Phase 2. Pattern: supabaseQuery/supabaseMutate; Doppler SUPABASE_URL, SUPABASE_SERVICE_KEY. |
-| **IMPLEMENTATION_SUMMARY.md** | Payment gateway (Stripe + Razorpay), SKU/product catalog, product_skus, payment_transactions, tenant_subscriptions; billing routes and webhooks; gateway proxy routes. |
+| Document                                 | Content (excavated)                                                                                                                                                                                                                                                                                                                                                                                       |
+| ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **CLAUDE.md**                            | Same v3.6 LOCKED narrative as live: L0→L1→L2→L3, Engine Loop, 3 Flows, 8-Stage Pipeline, Govern HARD GATE. Apps: web (Vite), marketing, desktop/mobile placeholders. Services: gateway, mcp-connector, spine-v2, cognitive-brain, knowledge, stream-gateway, govern, act, think.                                                                                                                          |
+| **MIGRATION_v3.6_D1_TO_SUPABASE.md**     | Supabase = SSOT; D1 = edge cache only (idempotency, cursors, cached projections). Six services migrated: billing, store, iq-hub, workflow, memory-consolidator; govern has bindings for Phase 2. Pattern: supabaseQuery/supabaseMutate; Doppler SUPABASE_URL, SUPABASE_SERVICE_KEY.                                                                                                                       |
+| **IMPLEMENTATION_SUMMARY.md**            | Payment gateway (Stripe + Razorpay), SKU/product catalog, product_skus, payment_transactions, tenant_subscriptions; billing routes and webhooks; gateway proxy routes.                                                                                                                                                                                                                                    |
 | **docs/ACCOUNTS_INTELLIGENCE_SCHEMA.md** | Account-centric schema: account_master, people_team, account_people_roles; business_context, strategic_objectives; platform_health_metrics, value_streams, api_portfolio; initiatives, risk_register; engagement_log, stakeholder_outcomes, success_plan_tracker, task_manager, generated_insights. “Flow-ready” to Spine + Knowledge. Direct alignment with MuleSoft Account Success / cs spine in live. |
 
 ### 3.3 SQL Migrations Excavated
 
-| Migration | Purpose |
-|-----------|---------|
-| **009_spine_ssot.sql** | events + entity_type, entity_id, normalized_at; normalization_errors (DLQ); vw_sales_accounts, vw_cs_accounts; tenant enabled_modules; tenant_ai_config (BYOM); tenant_limits, tenant_usage_daily; integration_state. |
-| **026_universal_spine_schema.sql** | Universal spine: category (personal \| csm \| business \| team), scope (owner_id, account_id, team_id, visibility), data (JSONB), relationships (JSONB). spine_tasks, spine_accounts (and more); context-optimized indexes. |
-| **002_accounts_intelligence_os.sql** | Accounts Intelligence OS tables (account_master, people_team, business_context, etc.). |
-| **025_brainstorm_sessions.sql** | Brainstorm session storage. |
-| **027_data_migration_to_spine.sql** | Data migration into spine. |
+| Migration                            | Purpose                                                                                                                                                                                                                     |
+| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **009_spine_ssot.sql**               | events + entity_type, entity_id, normalized_at; normalization_errors (DLQ); vw_sales_accounts, vw_cs_accounts; tenant enabled_modules; tenant_ai_config (BYOM); tenant_limits, tenant_usage_daily; integration_state.       |
+| **026_universal_spine_schema.sql**   | Universal spine: category (personal \| csm \| business \| team), scope (owner_id, account_id, team_id, visibility), data (JSONB), relationships (JSONB). spine_tasks, spine_accounts (and more); context-optimized indexes. |
+| **002_accounts_intelligence_os.sql** | Accounts Intelligence OS tables (account_master, people_team, business_context, etc.).                                                                                                                                      |
+| **025_brainstorm_sessions.sql**      | Brainstorm session storage.                                                                                                                                                                                                 |
+| **027_data_migration_to_spine.sql**  | Data migration into spine.                                                                                                                                                                                                  |
 
 ### 3.4 Connectors, Accelerators, Domain Connectors & Knowledge-UI (integratewise-brainstroming)
 
@@ -128,7 +128,7 @@ Verified present in **integratewise-brainstroming**:
 
 - L0→L1→L2→L3, Engine Loop, Govern as HARD GATE (CLAUDE.md, AGENTS.md).
 - Spine as SSOT; industry × department spine router; tenant_spine_config; MuleSoft Account Success / cs spine (docs/architecture/MULESOFT_ACCOUNT_SUCCESS_SPINE.md, supabase migrations).
-- 12 departments happy path, CTX_* context, domain shells (HAPPY_PATH_WIRING_12_DEPARTMENTS.md).
+- 12 departments happy path, CTX\_\* context, domain shells (HAPPY_PATH_WIRING_12_DEPARTMENTS.md).
 - Supabase as primary DB; Cloudflare for edge/ops (live uses Cloudflare connected to GitHub; no Doppler for deploy).
 
 ### 4.2 Ideas to Pull From ai-workspace-temp
@@ -145,7 +145,7 @@ Verified present in **integratewise-brainstroming**:
 - **D1 as edge cache only:** Already stated in brainstorming migration; live uses Supabase as DB and Cloudflare D1 for ops/analytics where applicable; keep pattern explicit in deployment docs.
 - **supabaseQuery / supabaseMutate pattern:** Standardize in Workers that talk to Supabase (live gateway and downstream Workers).
 - **Universal spine schema (026):** category + scope + data + relationships; live spine tables are entity-specific; consider a unified pattern for new entities or a view layer.
-- **Accounts Intelligence schema:** Already mirrored in live as cs.* + spine.account Account_Master detail (see MULESOFT_ACCOUNT_SUCCESS_SPINE.md and supabase migrations 20260313100000, 20260313200000).
+- **Accounts Intelligence schema:** Already mirrored in live as cs.\* + spine.account Account_Master detail (see MULESOFT_ACCOUNT_SUCCESS_SPINE.md and supabase migrations 20260313100000, 20260313200000).
 - **009_spine_ssot:** normalization_errors (DLQ), department views (vw_sales_accounts, vw_cs_accounts), tenant_ai_config (BYOM), tenant_limits/usage_daily — adopt or adapt in live migrations if not already present.
 
 ### 4.4 Doc References to Add in Live
@@ -156,11 +156,11 @@ Verified present in **integratewise-brainstroming**:
 
 ## 5. File and Scale Summary
 
-| Repo | ~MD (root/docs) | ~TS/TSX | Apps | Services | SQL migrations |
-|------|------------------|---------|------|----------|-----------------|
-| integratewise-ai-workspace-temp | 180+ root | ~1,019 | 4 + root Next | 0 (webhooks in apps) | Under apps/integrationwise-os |
-| integratewise-brainstroming | 100+ docs | ~19,701 | 4 | 22 | 27 (sql-migrations) |
-| integratewise-live | — | — | web, dev-portal, etc. | gateway, spine-v2, etc. | supabase/migrations, sql-migrations |
+| Repo                            | ~MD (root/docs) | ~TS/TSX | Apps                  | Services                | SQL migrations                      |
+| ------------------------------- | --------------- | ------- | --------------------- | ----------------------- | ----------------------------------- |
+| integratewise-ai-workspace-temp | 180+ root       | ~1,019  | 4 + root Next         | 0 (webhooks in apps)    | Under apps/integrationwise-os       |
+| integratewise-brainstroming     | 100+ docs       | ~19,701 | 4                     | 22                      | 27 (sql-migrations)                 |
+| integratewise-live              | —               | —       | web, dev-portal, etc. | gateway, spine-v2, etc. | supabase/migrations, sql-migrations |
 
 ---
 
@@ -182,4 +182,4 @@ For a **micro-level treasure excavation** (every file/pattern worth porting or r
 
 ---
 
-*This audit and excavation report is in integratewise-live; it does not modify integratewise-ai-workspace-temp or integratewise-brainstroming.*
+_This audit and excavation report is in integratewise-live; it does not modify integratewise-ai-workspace-temp or integratewise-brainstroming._

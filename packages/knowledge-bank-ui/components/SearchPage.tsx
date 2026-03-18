@@ -1,15 +1,14 @@
-
-import React, { useState, useEffect, useCallback } from 'react';
-import { searchSessions, getTopics } from '../services/api';
-import type { Session, Topic } from '../types';
-import { ProviderIcon } from './icons/ProviderIcons';
-import { PaperclipIcon } from './icons/PaperclipIcon';
-import ReactMarkdown from 'react-markdown';
-import remarkGfm from 'remark-gfm';
+import React, { useState, useEffect, useCallback } from "react";
+import { searchSessions, getTopics } from "../services/api";
+import type { Session, Topic } from "../types";
+import { ProviderIcon } from "./icons/ProviderIcons";
+import { PaperclipIcon } from "./icons/PaperclipIcon";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 
 const SearchResult: React.FC<{ session: Session }> = ({ session }) => {
-  const title = session.summary_md.split('\n')[0] || 'Session Summary';
-  const contentSnippet = session.summary_md.substring(title.length, 300) + '...';
+  const title = session.summary_md.split("\n")[0] || "Session Summary";
+  const contentSnippet = session.summary_md.substring(title.length, 300) + "...";
   const formatDate = (dateString: string) => new Date(dateString).toLocaleDateString();
 
   return (
@@ -31,8 +30,10 @@ const SearchResult: React.FC<{ session: Session }> = ({ session }) => {
           </div>
         )}
         <div className="flex flex-wrap gap-1">
-          {session.topics.map(topic => (
-            <span key={topic} className="px-2 py-0.5 rounded-full bg-slate-700 text-slate-300">{topic}</span>
+          {session.topics.map((topic) => (
+            <span key={topic} className="px-2 py-0.5 rounded-full bg-slate-700 text-slate-300">
+              {topic}
+            </span>
           ))}
         </div>
       </div>
@@ -41,9 +42,9 @@ const SearchResult: React.FC<{ session: Session }> = ({ session }) => {
 };
 
 const SearchPage: React.FC = () => {
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState("");
   const [selectedTopics, setSelectedTopics] = useState<string[]>([]);
-  const [dateRange, setDateRange] = useState<{ start?: string, end?: string }>({});
+  const [dateRange, setDateRange] = useState<{ start?: string; end?: string }>({});
   const [allTopics, setAllTopics] = useState<Topic[]>([]);
   const [results, setResults] = useState<Session[]>([]);
   const [loading, setLoading] = useState(false);
@@ -68,10 +69,8 @@ const SearchPage: React.FC = () => {
   };
 
   const handleTopicToggle = (topicName: string) => {
-    setSelectedTopics(prev =>
-      prev.includes(topicName)
-        ? prev.filter(t => t !== topicName)
-        : [...prev, topicName]
+    setSelectedTopics((prev) =>
+      prev.includes(topicName) ? prev.filter((t) => t !== topicName) : [...prev, topicName]
     );
   };
 
@@ -81,14 +80,22 @@ const SearchPage: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
         {/* Filters */}
         <aside className="lg:col-span-1">
-          <form onSubmit={handleSearch} className="bg-slate-800 p-4 rounded-lg space-y-6 sticky top-24">
+          <form
+            onSubmit={handleSearch}
+            className="bg-slate-800 p-4 rounded-lg space-y-6 sticky top-24"
+          >
             <div>
-              <label htmlFor="search-query" className="block text-sm font-medium text-slate-300 mb-1">Search</label>
+              <label
+                htmlFor="search-query"
+                className="block text-sm font-medium text-slate-300 mb-1"
+              >
+                Search
+              </label>
               <input
                 type="text"
                 id="search-query"
                 value={query}
-                onChange={e => setQuery(e.target.value)}
+                onChange={(e) => setQuery(e.target.value)}
                 placeholder="e.g., 'API integration'"
                 className="w-full bg-slate-900 border border-slate-700 rounded-md px-3 py-2 text-sm focus:ring-sky-500 focus:border-sky-500"
               />
@@ -96,7 +103,7 @@ const SearchPage: React.FC = () => {
             <div>
               <h3 className="text-sm font-medium text-slate-300 mb-2">Topics</h3>
               <div className="space-y-2 max-h-40 overflow-y-auto pr-2">
-                {allTopics.map(topic => (
+                {allTopics.map((topic) => (
                   <label key={topic.id} className="flex items-center space-x-2 cursor-pointer">
                     <input
                       type="checkbox"
@@ -115,21 +122,25 @@ const SearchPage: React.FC = () => {
                 <input
                   type="date"
                   aria-label="Start date"
-                  value={dateRange.start || ''}
-                  onChange={e => setDateRange(prev => ({ ...prev, start: e.target.value }))}
+                  value={dateRange.start || ""}
+                  onChange={(e) => setDateRange((prev) => ({ ...prev, start: e.target.value }))}
                   className="w-full bg-slate-900 border border-slate-700 rounded-md px-3 py-2 text-sm focus:ring-sky-500 focus:border-sky-500"
                 />
                 <input
                   type="date"
                   aria-label="End date"
-                  value={dateRange.end || ''}
-                  onChange={e => setDateRange(prev => ({ ...prev, end: e.target.value }))}
+                  value={dateRange.end || ""}
+                  onChange={(e) => setDateRange((prev) => ({ ...prev, end: e.target.value }))}
                   className="w-full bg-slate-900 border border-slate-700 rounded-md px-3 py-2 text-sm focus:ring-sky-500 focus:border-sky-500"
                 />
               </div>
             </div>
-            <button type="submit" className="w-full bg-sky-600 text-white font-semibold py-2 px-4 rounded-md hover:bg-sky-500 transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-slate-800 focus:ring-sky-500 disabled:bg-slate-600" disabled={loading}>
-              {loading ? 'Searching...' : 'Search'}
+            <button
+              type="submit"
+              className="w-full bg-sky-600 text-white font-semibold py-2 px-4 rounded-md hover:bg-sky-500 transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-slate-800 focus:ring-sky-500 disabled:bg-slate-600"
+              disabled={loading}
+            >
+              {loading ? "Searching..." : "Search"}
             </button>
           </form>
         </aside>
@@ -139,13 +150,19 @@ const SearchPage: React.FC = () => {
           {loading ? (
             <div className="text-center py-10 text-slate-400">Searching...</div>
           ) : !searched ? (
-            <div className="text-center py-10 text-slate-500 bg-slate-800/50 rounded-lg">Enter search criteria and press Search.</div>
+            <div className="text-center py-10 text-slate-500 bg-slate-800/50 rounded-lg">
+              Enter search criteria and press Search.
+            </div>
           ) : results.length === 0 ? (
-            <div className="text-center py-10 text-slate-500 bg-slate-800/50 rounded-lg">No results found. Try broadening your search.</div>
+            <div className="text-center py-10 text-slate-500 bg-slate-800/50 rounded-lg">
+              No results found. Try broadening your search.
+            </div>
           ) : (
             <div className="space-y-4">
-              <p className="text-sm text-slate-400">Found {results.length} result{results.length !== 1 && 's'}.</p>
-              {results.map(session => (
+              <p className="text-sm text-slate-400">
+                Found {results.length} result{results.length !== 1 && "s"}.
+              </p>
+              {results.map((session) => (
                 <SearchResult key={session.id} session={session} />
               ))}
             </div>

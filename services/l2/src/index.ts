@@ -48,7 +48,8 @@ const DEMO_INSIGHT_PERSONAL_TODAY: L2Insight = {
   id: "demo-personal-today-1",
   title: "3 high-priority items can be completed in the next 2 hours",
   body: "Pipeline review, CRM sync, and Cognitive Twin suggestions are blocking 5 downstream tasks for your team.",
-  whyItMatters: "Completing these unlocks capacity for 3 team members and keeps your Spine synchronized.",
+  whyItMatters:
+    "Completing these unlocks capacity for 3 team members and keeps your Spine synchronized.",
   severity: "medium",
   createdAt: new Date().toISOString(),
 };
@@ -57,7 +58,8 @@ const DEMO_RECOMMENDATIONS: L2Recommendation[] = [
   {
     id: "demo-rec-1",
     title: "Schedule executive health check with Acme Corp",
-    description: "NPS dropped 15 points over 60 days. 3 support escalations in the last week suggest growing frustration with API latency.",
+    description:
+      "NPS dropped 15 points over 60 days. 3 support escalations in the last week suggest growing frustration with API latency.",
     evidenceRefs: [
       { type: "signal", id: "sig-nps-drop" },
       { type: "event", id: "evt-support-escalation" },
@@ -71,7 +73,8 @@ const DEMO_RECOMMENDATIONS: L2Recommendation[] = [
   {
     id: "demo-rec-2",
     title: "Auto-approve pipeline sync for Globex integration",
-    description: "Globex connector has been stable for 90 days with zero errors. Policy allows auto-approval for connectors with >30 days clean history.",
+    description:
+      "Globex connector has been stable for 90 days with zero errors. Policy allows auto-approval for connectors with >30 days clean history.",
     evidenceRefs: [
       { type: "connector", id: "globex-hubspot" },
       { type: "policy", id: "pol-auto-approve-stable" },
@@ -99,7 +102,10 @@ function kvDismissedKey(userId: string): string {
 }
 
 /** Decision map format: { recId: { decision, actor, ts, reason? } } — used when KV stores decisions only */
-type DecisionMap = Record<string, { decision: "approve" | "reject"; actor: string; ts?: number; reason?: string }>;
+type DecisionMap = Record<
+  string,
+  { decision: "approve" | "reject"; actor: string; ts?: number; reason?: string }
+>;
 
 function isDecisionMap(val: unknown): val is DecisionMap {
   return val !== null && typeof val === "object" && !Array.isArray(val);
@@ -121,7 +127,10 @@ function mergeDecisionMapWithDemo(decisions: DecisionMap): L2Recommendation[] {
 }
 
 // In-memory fallback when KV not bound (per-worker, lost on cold start)
-const memoryDecisions = new Map<string, { status: "approved" | "rejected"; decidedAt: string; decidedBy: string; reason?: string }>();
+const memoryDecisions = new Map<
+  string,
+  { status: "approved" | "rejected"; decidedAt: string; decidedBy: string; reason?: string }
+>();
 
 const app = new Hono<{ Bindings: Env }>();
 
@@ -160,7 +169,9 @@ app.get("/api/v1/l2/insights", async (c) => {
           try {
             const dismissed = JSON.parse(dismissedRaw) as string[];
             insights = insights.filter((i) => !dismissed.includes(i.id));
-          } catch { /* ignore bad dismissed data */ }
+          } catch {
+            /* ignore bad dismissed data */
+          }
         }
 
         return c.json(insights);
@@ -221,7 +232,13 @@ app.get("/api/v1/l2/recommendations", async (c) => {
   let demoRecs = DEMO_RECOMMENDATIONS.map((r) => {
     const mem = memoryDecisions.get(r.id);
     if (mem) {
-      return { ...r, status: mem.status, decidedAt: mem.decidedAt, decidedBy: mem.decidedBy, reason: mem.reason };
+      return {
+        ...r,
+        status: mem.status,
+        decidedAt: mem.decidedAt,
+        decidedBy: mem.decidedBy,
+        reason: mem.reason,
+      };
     }
     return r;
   });
@@ -259,14 +276,16 @@ app.post("/api/v1/l2/recommendations/:id/decision", async (c) => {
 
     if (targetKey) {
       const raw = await kv.get(targetKey);
-      const decisions: DecisionMap = raw ? (() => {
-        try {
-          const p = JSON.parse(raw) as unknown;
-          return isDecisionMap(p) ? p : {};
-        } catch {
-          return {};
-        }
-      })() : {};
+      const decisions: DecisionMap = raw
+        ? (() => {
+            try {
+              const p = JSON.parse(raw) as unknown;
+              return isDecisionMap(p) ? p : {};
+            } catch {
+              return {};
+            }
+          })()
+        : {};
       decisions[recId] = {
         decision: body.decision,
         actor: userId,
@@ -276,7 +295,9 @@ app.post("/api/v1/l2/recommendations/:id/decision", async (c) => {
       await kv.put(targetKey, JSON.stringify(decisions));
       const merged = mergeDecisionMapWithDemo(decisions);
       const rec = merged.find((r) => r.id === recId);
-      return c.json(rec ?? { id: recId, status: body.decision === "approve" ? "approved" : "rejected" });
+      return c.json(
+        rec ?? { id: recId, status: body.decision === "approve" ? "approved" : "rejected" }
+      );
     }
 
     // Fallback: iterate existing keys
@@ -313,7 +334,9 @@ app.post("/api/v1/l2/recommendations/:id/decision", async (c) => {
           await kv.put(key.name, JSON.stringify(decisions));
           const merged = mergeDecisionMapWithDemo(decisions);
           const rec = merged.find((r) => r.id === recId);
-          return c.json(rec ?? { id: recId, status: body.decision === "approve" ? "approved" : "rejected" });
+          return c.json(
+            rec ?? { id: recId, status: body.decision === "approve" ? "approved" : "rejected" }
+          );
         }
       } catch {
         continue;
@@ -360,7 +383,11 @@ app.post("/api/v1/l2/events", async (c) => {
       const existingRaw = await kv.get(dismissKey);
       let dismissed: string[] = [];
       if (existingRaw) {
-        try { dismissed = JSON.parse(existingRaw); } catch { /* reset */ }
+        try {
+          dismissed = JSON.parse(existingRaw);
+        } catch {
+          /* reset */
+        }
       }
       if (!dismissed.includes(body.payload.insightId)) {
         dismissed.push(body.payload.insightId);

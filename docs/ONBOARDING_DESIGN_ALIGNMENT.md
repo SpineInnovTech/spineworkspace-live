@@ -12,26 +12,26 @@ This doc aligns the **target onboarding design** (Figma + documented L0 flow) wi
 
 The documented L0 onboarding has **four stages** (value before commitment, “wow moments,” then signup and tool connect):
 
-| Stage | Name | What happens (spec) |
-|-------|------|----------------------|
-| **1** | **Entry + AI Insights** | Name + DOB input; AI personality analysis → working style, strengths, growth areas. First “wow moment.” |
-| **2** | **AI Loader Demo** | Natural language input demo; AI transforms unstructured input into structured actions across tools. Second “wow moment.” |
-| **3** | **Context Selection** | Two paths: **Productivity Hub (OS)** for ICs/PMs/Team Leads, or **CS Platform** for CSMs/AMs/CS Leaders. **Signup (Google OAuth / email) here.** |
-| **4** | **Tool Connect + First Hydration** | Connect 1–2 tools via OAuth or upload (CSV/JSON/PDF). Backfill sync through 8-stage pipeline. Onboarding Accelerator bootstraps workspace. |
+| Stage | Name                               | What happens (spec)                                                                                                                              |
+| ----- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **1** | **Entry + AI Insights**            | Name + DOB input; AI personality analysis → working style, strengths, growth areas. First “wow moment.”                                          |
+| **2** | **AI Loader Demo**                 | Natural language input demo; AI transforms unstructured input into structured actions across tools. Second “wow moment.”                         |
+| **3** | **Context Selection**              | Two paths: **Productivity Hub (OS)** for ICs/PMs/Team Leads, or **CS Platform** for CSMs/AMs/CS Leaders. **Signup (Google OAuth / email) here.** |
+| **4** | **Tool Connect + First Hydration** | Connect 1–2 tools via OAuth or upload (CSV/JSON/PDF). Backfill sync through 8-stage pipeline. Onboarding Accelerator bootstraps workspace.       |
 
 ---
 
 ## 2. Current implementation — 7 steps
 
-| Step | Id | Label | What the UI does |
-|------|-----|--------|-------------------|
-| 0 | usage-type | Type | “How will you use IntegrateWise?” — Personal / Work / Business |
-| 1 | industry | Industry | “What industry are you in?” — 11 industries |
-| 2 | department | Department | “What departments do you work in?” — 12 departments (multi-select) |
-| 3 | company-size | Size | Company size (Solo → Enterprise) |
-| 4 | tools | Tools | Connect tools — Structured (Flow A), Unstructured (Flow B), AI (Flow C) |
-| 5 | outcome | Outcome | “What do you want first?” — 6 outcomes (e.g. Pipeline visibility, Customer health) |
-| 6 | workspace | Workspace | First name, Last name, Workspace name + setup summary |
+| Step | Id           | Label      | What the UI does                                                                   |
+| ---- | ------------ | ---------- | ---------------------------------------------------------------------------------- |
+| 0    | usage-type   | Type       | “How will you use IntegrateWise?” — Personal / Work / Business                     |
+| 1    | industry     | Industry   | “What industry are you in?” — 11 industries                                        |
+| 2    | department   | Department | “What departments do you work in?” — 12 departments (multi-select)                 |
+| 3    | company-size | Size       | Company size (Solo → Enterprise)                                                   |
+| 4    | tools        | Tools      | Connect tools — Structured (Flow A), Unstructured (Flow B), AI (Flow C)            |
+| 5    | outcome      | Outcome    | “What do you want first?” — 6 outcomes (e.g. Pipeline visibility, Customer health) |
+| 6    | workspace    | Workspace  | First name, Last name, Workspace name + setup summary                              |
 
 **Routing:** App.tsx → if authenticated and `onboarding_complete` → workspace; else → OnboardingFlow. On complete: workspace.initialize + workspace.initializeSpine + set onboarding_complete → workspace.
 
@@ -44,9 +44,9 @@ The documented L0 onboarding has **four stages** (value before commitment, “wo
 - **Design:** First screen is **Entry + AI Insights**: name (+ DOB), then AI personality analysis → working style, strengths, growth areas (first “wow moment”).
 - **Current:** No dedicated entry step. Name is collected only at step 6 (Workspace). No DOB. No AI personality / working-style step.
 - **Alignment:** Add an **initial step** (before or merged with usage-type) that collects **name** (and optionally DOB), and either:
-  - Calls an AI/personality endpoint and shows a short “working style / strengths” insight, or  
+  - Calls an AI/personality endpoint and shows a short “working style / strengths” insight, or
   - Shows a placeholder “AI Insights” card that can be wired later.  
-  Then keep or merge with “How will you use IntegrateWise?” so the flow starts with a light, value-first moment.
+    Then keep or merge with “How will you use IntegrateWise?” so the flow starts with a light, value-first moment.
 
 ### 3.2 Missing: Stage 2 — AI Loader Demo
 
@@ -56,7 +56,7 @@ The documented L0 onboarding has **four stages** (value before commitment, “wo
   - Lets the user type a short natural-language intent (e.g. “Schedule a follow-up with my top 3 deals”),
   - Shows a mock or real “transformed” view (structured actions / tools),
   - Optionally wires to a backend demo endpoint.  
-  If the Figma design has specific copy or layout for this step, match that.
+    If the Figma design has specific copy or layout for this step, match that.
 
 ### 3.3 Partial: Stage 3 — Context Selection
 
@@ -78,14 +78,14 @@ The documented L0 onboarding has **four stages** (value before commitment, “wo
 
 To align with the Figma/L0 design while keeping backend (Who/Why/Domain, tenant_spine_config) intact:
 
-| Order | Step name | Purpose | Backend / notes |
-|-------|-----------|---------|------------------|
-| 1 | **Entry + AI Insights** | Name (optional DOB); AI personality / working style (first wow) | No backend required for personality if placeholder; name used later in workspace step. |
-| 2 | **AI Loader Demo** | Natural language → structured actions demo (second wow) | Optional demo API or static mock. |
-| 3 | **Context Selection** | Productivity Hub vs CS Platform (then signup if in design) | Maps to userType / initial domains; signup here or before. |
-| 4 | **Who / Why / Domain** | Industry, Departments, Company size, Desired outcome | Same as current steps 1–3, 5; → tenant_spine_config. |
-| 5 | **Tool Connect + First Hydration** | Connect 1–2 tools; OAuth or upload; trigger sync | Same as current step 4; → connected_connectors, initial sync. |
-| 6 | **Workspace** | First/Last name, Workspace name, summary | Same as current step 6; → userName, workspaceName, initialize. |
+| Order | Step name                          | Purpose                                                         | Backend / notes                                                                        |
+| ----- | ---------------------------------- | --------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| 1     | **Entry + AI Insights**            | Name (optional DOB); AI personality / working style (first wow) | No backend required for personality if placeholder; name used later in workspace step. |
+| 2     | **AI Loader Demo**                 | Natural language → structured actions demo (second wow)         | Optional demo API or static mock.                                                      |
+| 3     | **Context Selection**              | Productivity Hub vs CS Platform (then signup if in design)      | Maps to userType / initial domains; signup here or before.                             |
+| 4     | **Who / Why / Domain**             | Industry, Departments, Company size, Desired outcome            | Same as current steps 1–3, 5; → tenant_spine_config.                                   |
+| 5     | **Tool Connect + First Hydration** | Connect 1–2 tools; OAuth or upload; trigger sync                | Same as current step 4; → connected_connectors, initial sync.                          |
+| 6     | **Workspace**                      | First/Last name, Workspace name, summary                        | Same as current step 6; → userName, workspaceName, initialize.                         |
 
 This yields **6 high-level steps** with Entry + AI Insights and AI Loader Demo added and Context Selection reframed. Existing BFF payload (industry, departments, companySize, desiredOutcome, connectedApps, userName, workspaceName, userType, activeCtx) stays the same; only the order and framing of screens change.
 
@@ -113,11 +113,11 @@ Then update this doc and `onboarding-flow.tsx` to match the design (and keep [ON
 
 ## 6. File reference
 
-| File | Role |
-|------|------|
-| `apps/web/src/components/onboarding/onboarding-flow.tsx` | Current 7-step onboarding UI. |
-| `apps/web/src/App.tsx` | Auth state, onboarding_complete, handleOnboardingComplete, handleOnboardingStepComplete. |
-| `docs/ONBOARDING_FLOW.md` | Steps, API, BFF, how onboarding drives Work. |
-| `docs/ONBOARDING_QUESTIONS_CHECK.md` | Questions, payload, backend usage. |
-| `docs/FEATURE_LIST.md` | L0 feature status (Entry + AI Insights, AI Loader Demo, Context Selection, Tool Connect). |
-| `docs/architecture/PRODUCT_ARCHITECTURE_FROM_CODE.md` | L0 four-stage spec. |
+| File                                                     | Role                                                                                      |
+| -------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `apps/web/src/components/onboarding/onboarding-flow.tsx` | Current 7-step onboarding UI.                                                             |
+| `apps/web/src/App.tsx`                                   | Auth state, onboarding_complete, handleOnboardingComplete, handleOnboardingStepComplete.  |
+| `docs/ONBOARDING_FLOW.md`                                | Steps, API, BFF, how onboarding drives Work.                                              |
+| `docs/ONBOARDING_QUESTIONS_CHECK.md`                     | Questions, payload, backend usage.                                                        |
+| `docs/FEATURE_LIST.md`                                   | L0 feature status (Entry + AI Insights, AI Loader Demo, Context Selection, Tool Connect). |
+| `docs/architecture/PRODUCT_ARCHITECTURE_FROM_CODE.md`    | L0 four-stage spec.                                                                       |

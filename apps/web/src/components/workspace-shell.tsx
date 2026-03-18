@@ -4,7 +4,12 @@ import { Sidebar } from "./sidebar";
 import { TopBar } from "./top-bar";
 import { IntelligenceOverlay } from "./intelligence-overlay-new";
 import { CommandPalette } from "./command-palette";
-import { type CTXEnum, type L1Module, type ViewContext, type IntelligenceAlert } from "./spine/types";
+import {
+  type CTXEnum,
+  type L1Module,
+  type ViewContext,
+  type IntelligenceAlert,
+} from "./spine/types";
 import { useSpine } from "./spine/spine-client";
 import { setViewContext, getApiBaseUrl } from "../lib/api-client";
 import { createSignalStream } from "../lib/stream-client";
@@ -43,39 +48,131 @@ export type DeepDiveDomain =
 
 // Module mapping for CTX
 const CTX_MODULES: Record<CTXEnum, L1Module[]> = {
-  CTX_CS:           ["Home", "Accounts", "Contacts", "Meetings", "Docs", "Tasks", "Calendar", "Risks", "Expansion", "Analytics", "Workflows", "Projects"],
-  CTX_SALES:        ["Home", "Pipeline", "Deals", "Accounts", "Contacts", "Forecasting", "Activities", "Quotes", "Meetings", "Tasks", "Calendar", "Docs", "Analytics"],
-  CTX_SUPPORT:      ["Home", "Triage", "Accounts", "Contacts", "Tasks", "Calendar", "Knowledge Space", "Analytics"],
-  CTX_PM:           ["Home", "Projects", "Tasks", "Docs", "Meetings", "Calendar", "Knowledge Space", "Analytics", "Workflows"],
-  CTX_MARKETING:    ["Home", "Campaigns", "Email Studio", "Social", "Attribution", "Forms", "Blog", "SEO", "Pages", "Media Library", "Theme", "Website", "Analytics", "Contacts", "Docs", "Calendar"],
-  CTX_BIZOPS:       ["Home", "Projects", "Accounts", "Contacts", "Meetings", "Docs", "Tasks", "Calendar", "Notes", "Knowledge Space", "Team", "Triage", "Pipeline", "Risks", "Expansion", "Analytics", "Workflows", "Deals", "Forecasting", "Campaigns", "Website", "RBAC", "Approvals", "Admin"],
-  CTX_TECH:         ["Home", "Projects", "Tasks", "Docs", "Knowledge Space", "Analytics", "Workflows"],
-  CTX_HR:           ["Home", "Team", "Tasks", "Docs", "Meetings", "Analytics"],
-  CTX_FINANCE:      ["Home", "AR/AP", "Accounts", "Docs", "Analytics", "Approvals"],
-  CTX_LEGAL:        ["Home", "Docs", "Tasks", "Analytics", "Approvals"],
+  CTX_CS: [
+    "Home",
+    "Accounts",
+    "Contacts",
+    "Meetings",
+    "Docs",
+    "Tasks",
+    "Calendar",
+    "Risks",
+    "Expansion",
+    "Analytics",
+    "Workflows",
+    "Projects",
+  ],
+  CTX_SALES: [
+    "Home",
+    "Pipeline",
+    "Deals",
+    "Accounts",
+    "Contacts",
+    "Forecasting",
+    "Activities",
+    "Quotes",
+    "Meetings",
+    "Tasks",
+    "Calendar",
+    "Docs",
+    "Analytics",
+  ],
+  CTX_SUPPORT: [
+    "Home",
+    "Triage",
+    "Accounts",
+    "Contacts",
+    "Tasks",
+    "Calendar",
+    "Knowledge Space",
+    "Analytics",
+  ],
+  CTX_PM: [
+    "Home",
+    "Projects",
+    "Tasks",
+    "Docs",
+    "Meetings",
+    "Calendar",
+    "Knowledge Space",
+    "Analytics",
+    "Workflows",
+  ],
+  CTX_MARKETING: [
+    "Home",
+    "Campaigns",
+    "Email Studio",
+    "Social",
+    "Attribution",
+    "Forms",
+    "Blog",
+    "SEO",
+    "Pages",
+    "Media Library",
+    "Theme",
+    "Website",
+    "Analytics",
+    "Contacts",
+    "Docs",
+    "Calendar",
+  ],
+  CTX_BIZOPS: [
+    "Home",
+    "Projects",
+    "Accounts",
+    "Contacts",
+    "Meetings",
+    "Docs",
+    "Tasks",
+    "Calendar",
+    "Notes",
+    "Knowledge Space",
+    "Team",
+    "Triage",
+    "Pipeline",
+    "Risks",
+    "Expansion",
+    "Analytics",
+    "Workflows",
+    "Deals",
+    "Forecasting",
+    "Campaigns",
+    "Website",
+    "RBAC",
+    "Approvals",
+    "Admin",
+  ],
+  CTX_TECH: ["Home", "Projects", "Tasks", "Docs", "Knowledge Space", "Analytics", "Workflows"],
+  CTX_HR: ["Home", "Team", "Tasks", "Docs", "Meetings", "Analytics"],
+  CTX_FINANCE: ["Home", "AR/AP", "Accounts", "Docs", "Analytics", "Approvals"],
+  CTX_LEGAL: ["Home", "Docs", "Tasks", "Analytics", "Approvals"],
   // Additional CTX keys to satisfy exhaustive Record<CTXEnum, ...>
-  CTX_REVOPS:       ["Home", "Pipeline", "Deals", "Accounts", "Analytics", "Workflows"],
-  CTX_PRODUCT:      ["Home", "Projects", "Tasks", "Docs", "Analytics", "Knowledge Space"],
+  CTX_REVOPS: ["Home", "Pipeline", "Deals", "Accounts", "Analytics", "Workflows"],
+  CTX_PRODUCT: ["Home", "Projects", "Tasks", "Docs", "Analytics", "Knowledge Space"],
   CTX_SUPPLY_CHAIN: ["Home", "Accounts", "Tasks", "Analytics"],
-  CTX_SERVICE_OPS:  ["Home", "Accounts", "Tasks", "Analytics", "Workflows"],
-  CTX_EXECUTIVE:    ["Home", "Analytics", "Accounts", "Docs"],
+  CTX_SERVICE_OPS: ["Home", "Accounts", "Tasks", "Analytics", "Workflows"],
+  CTX_EXECUTIVE: ["Home", "Analytics", "Accounts", "Docs"],
 };
 
 // Simulated intelligence alerts
 const DEMO_ALERTS: IntelligenceAlert[] = [
   {
-    id: "a1", severity: "critical",
+    id: "a1",
+    severity: "critical",
     title: "Renewal Risk — FinanceFlow Solutions",
     message: "3 P1 tickets, champion silent for 12 days, payment failed twice. Renewal in 29 days.",
     source: "Salesforce + Zendesk + Stripe",
-    timestamp: "2 min ago", actionLabel: "View Account",
+    timestamp: "2 min ago",
+    actionLabel: "View Account",
   },
   {
-    id: "a2", severity: "warning",
+    id: "a2",
+    severity: "warning",
     title: "Schema Drift Detected — Jira Integration",
     message: "2 fields changed upstream. Auto-correction proposed and ready for review.",
     source: "Jira → SSOT",
-    timestamp: "8 min ago", actionLabel: "Review",
+    timestamp: "8 min ago",
+    actionLabel: "Review",
   },
 ];
 
@@ -87,19 +184,38 @@ const MOCK_PROFILES = [
   { role: "tech", ctx: "CTX_TECH", label: "Tech (Personal Only)" },
 ];
 
-function IntelligenceAlertBanner({ alerts, onDismiss, onAction }: {
+function IntelligenceAlertBanner({
+  alerts,
+  onDismiss,
+  onAction,
+}: {
   alerts: IntelligenceAlert[];
   onDismiss: (id: string) => void;
   onAction: (alert: IntelligenceAlert) => void;
 }) {
-  const activeAlerts = alerts.filter(a => !a.dismissed);
+  const activeAlerts = alerts.filter((a) => !a.dismissed);
   if (activeAlerts.length === 0) return null;
 
   const alert = activeAlerts[0];
   const colors = {
-    critical: { bg: "bg-red-500/10 border-red-500/20", text: "text-red-400", icon: "text-red-400", badge: "bg-red-500" },
-    warning: { bg: "bg-amber-500/10 border-amber-500/20", text: "text-amber-400", icon: "text-amber-400", badge: "bg-amber-500" },
-    info: { bg: "bg-primary/10 border-primary/20", text: "text-primary", icon: "text-primary", badge: "bg-primary" },
+    critical: {
+      bg: "bg-red-500/10 border-red-500/20",
+      text: "text-red-400",
+      icon: "text-red-400",
+      badge: "bg-red-500",
+    },
+    warning: {
+      bg: "bg-amber-500/10 border-amber-500/20",
+      text: "text-amber-400",
+      icon: "text-amber-400",
+      badge: "bg-amber-500",
+    },
+    info: {
+      bg: "bg-primary/10 border-primary/20",
+      text: "text-primary",
+      icon: "text-primary",
+      badge: "bg-primary",
+    },
   };
   const c = colors[alert.severity];
 
@@ -132,7 +248,11 @@ function IntelligenceAlertBanner({ alerts, onDismiss, onAction }: {
               {alert.actionLabel} <ChevronRight className="w-2.5 h-2.5" />
             </button>
           )}
-          <button onClick={() => onDismiss(alert.id)} className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded hover:bg-white/40" aria-label="Dismiss alert">
+          <button
+            onClick={() => onDismiss(alert.id)}
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded hover:bg-white/40"
+            aria-label="Dismiss alert"
+          >
             <X className="w-3 h-3" />
           </button>
         </div>
@@ -148,59 +268,90 @@ interface WorkspaceShellProps {
   onLogout?: () => void;
 }
 
-export function WorkspaceShell({ children, initialCtx, onNavigateToOverview, onLogout }: WorkspaceShellProps) {
+export function WorkspaceShell({
+  children,
+  initialCtx,
+  onNavigateToOverview,
+  onLogout,
+}: WorkspaceShellProps) {
   const spine = useSpine();
   const { isDark } = useTheme();
-  
+
   // Mock Profile Override State
   const [mockOverride, setMockOverride] = useState<{ role: string; ctx: CTXEnum } | null>(null);
-  
+
   const currentRole = mockOverride ? mockOverride.role : spine.role;
-  const currentInitialCtx = mockOverride ? mockOverride.ctx : (initialCtx || "CTX_BIZOPS");
+  const currentInitialCtx = mockOverride ? mockOverride.ctx : initialCtx || "CTX_BIZOPS";
 
   const initialDeepDiveMode = useMemo(() => {
     switch (currentInitialCtx) {
-      case "CTX_CS": return "account-success";
-      case "CTX_SALES": return "salesops";
-      case "CTX_MARKETING": return "marketing";
-      case "CTX_SUPPORT": return "support";
-      case "CTX_FINANCE": return "finance";
-      case "CTX_LEGAL": return "legal";
-      case "CTX_HR": return "hr";
-      case "CTX_TECH": return "tech";
-      case "CTX_PM": return "personal";
-      case "CTX_BIZOPS": return "integratewise-apac";
-      case "CTX_REVOPS": return "revops";
+      case "CTX_CS":
+        return "account-success";
+      case "CTX_SALES":
+        return "salesops";
+      case "CTX_MARKETING":
+        return "marketing";
+      case "CTX_SUPPORT":
+        return "support";
+      case "CTX_FINANCE":
+        return "finance";
+      case "CTX_LEGAL":
+        return "legal";
+      case "CTX_HR":
+        return "hr";
+      case "CTX_TECH":
+        return "tech";
+      case "CTX_PM":
+        return "personal";
+      case "CTX_BIZOPS":
+        return "integratewise-apac";
+      case "CTX_REVOPS":
+        return "revops";
       case "CTX_PRODUCT":
       case "CTX_SUPPLY_CHAIN":
-      case "CTX_SERVICE_OPS": return "custom-dynamic";
-      case "CTX_EXECUTIVE": return "integratewise-apac";
-      default: return null;
+      case "CTX_SERVICE_OPS":
+        return "custom-dynamic";
+      case "CTX_EXECUTIVE":
+        return "integratewise-apac";
+      default:
+        return null;
     }
   }, [currentInitialCtx]);
 
   const [activeCtx, setActiveCtx] = useState<CTXEnum>(currentInitialCtx);
-  
+
   // Better default module based on domain (not just "Home")
   const getInitialModuleForCtx = (ctx: CTXEnum): L1Module => {
     switch (ctx) {
-      case "CTX_CS": return "Accounts";  // Customer Success → start with accounts
-      case "CTX_SALES": return "Pipeline";  // Sales → start with pipeline
-      case "CTX_MARKETING": return "Campaigns";  // Marketing → start with campaigns
-      case "CTX_REVOPS": return "Pipeline";  // RevOps → start with pipeline
-      case "CTX_FINANCE": return "AR/AP";  // Finance → start with AR/AP
-      case "CTX_SUPPORT": return "Triage";  // Support → start with triage
-      case "CTX_TECH": return "Projects";  // Engineering → start with projects
-      default: return "Home";  // Default fallback
+      case "CTX_CS":
+        return "Accounts"; // Customer Success → start with accounts
+      case "CTX_SALES":
+        return "Pipeline"; // Sales → start with pipeline
+      case "CTX_MARKETING":
+        return "Campaigns"; // Marketing → start with campaigns
+      case "CTX_REVOPS":
+        return "Pipeline"; // RevOps → start with pipeline
+      case "CTX_FINANCE":
+        return "AR/AP"; // Finance → start with AR/AP
+      case "CTX_SUPPORT":
+        return "Triage"; // Support → start with triage
+      case "CTX_TECH":
+        return "Projects"; // Engineering → start with projects
+      default:
+        return "Home"; // Default fallback
     }
   };
-  
-  const [activeModule, setActiveModule] = useState<L1Module>(getInitialModuleForCtx(currentInitialCtx));
+
+  const [activeModule, setActiveModule] = useState<L1Module>(
+    getInitialModuleForCtx(currentInitialCtx)
+  );
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [intelligenceOpen, setIntelligenceOpen] = useState(false);
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
   const [alerts, setAlerts] = useState(DEMO_ALERTS);
-  const [deepDiveMode, setDeepDiveMode] = useState<DeepDiveDomain>(initialDeepDiveMode as DeepDiveDomain);
+  const [deepDiveMode, setDeepDiveMode] = useState<DeepDiveDomain>(
+    initialDeepDiveMode as DeepDiveDomain
+  );
   const [showMockSwitcher, setShowMockSwitcher] = useState(false);
 
   // When mock override changes, update the activeCtx
@@ -215,7 +366,7 @@ export function WorkspaceShell({ children, initialCtx, onNavigateToOverview, onL
     setViewContext(activeCtx);
   }, [activeCtx]);
 
-  // When initial context changes (e.g. from onboarding), update active module to domain-relevant default  
+  // When initial context changes (e.g. from onboarding), update active module to domain-relevant default
   useEffect(() => {
     setActiveModule(getInitialModuleForCtx(currentInitialCtx));
   }, [currentInitialCtx]);
@@ -240,9 +391,11 @@ export function WorkspaceShell({ children, initialCtx, onNavigateToOverview, onL
     return () => stream.disconnect();
   }, [spine.tenantId, spine.userName]);
 
-
-  const isBusinessUser = currentInitialCtx === "CTX_BIZOPS" || currentRole.toLowerCase().includes("business");
-  const allowedContexts = isBusinessUser ? (Object.keys(CTX_MODULES) as CTXEnum[]) : [currentInitialCtx];
+  const isBusinessUser =
+    currentInitialCtx === "CTX_BIZOPS" || currentRole.toLowerCase().includes("business");
+  const allowedContexts = isBusinessUser
+    ? (Object.keys(CTX_MODULES) as CTXEnum[])
+    : [currentInitialCtx];
 
   // All 12 domains for business users; role-scoped for others
   const allowedDeepDives: string[] = ["personal"];
@@ -291,10 +444,18 @@ export function WorkspaceShell({ children, initialCtx, onNavigateToOverview, onL
   // Keyboard shortcuts
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === "k") { e.preventDefault(); setCommandPaletteOpen(true); }
-      if ((e.metaKey || e.ctrlKey) && e.key === "j") { e.preventDefault(); setIntelligenceOpen(prev => !prev); }
+      if ((e.metaKey || e.ctrlKey) && e.key === "k") {
+        e.preventDefault();
+        setCommandPaletteOpen(true);
+      }
+      if ((e.metaKey || e.ctrlKey) && e.key === "j") {
+        e.preventDefault();
+        setIntelligenceOpen((prev) => !prev);
+      }
       // Escape exits Deep Dive
-      if (e.key === "Escape" && deepDiveMode) { setDeepDiveMode(null); }
+      if (e.key === "Escape" && deepDiveMode) {
+        setDeepDiveMode(null);
+      }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
@@ -306,11 +467,10 @@ export function WorkspaceShell({ children, initialCtx, onNavigateToOverview, onL
     (currentRole || "").toLowerCase() === "owner" ||
     (currentRole || "").toLowerCase() === "super_admin";
   const baseModules = CTX_MODULES[activeCtx] || CTX_MODULES.CTX_BIZOPS;
-  const currentModules = isAdminRole
-    ? baseModules
-    : baseModules.filter((m) => m !== "Analytics");
+  const currentModules = isAdminRole ? baseModules : baseModules.filter((m) => m !== "Analytics");
 
-  const dismissAlert = (id: string) => setAlerts(prev => prev.map(a => a.id === id ? { ...a, dismissed: true } : a));
+  const dismissAlert = (id: string) =>
+    setAlerts((prev) => prev.map((a) => (a.id === id ? { ...a, dismissed: true } : a)));
   const handleAlertAction = (alert: IntelligenceAlert) => {
     if (alert.title.includes("FinanceFlow")) setActiveModule("Accounts");
     else setIntelligenceOpen(true);
@@ -340,10 +500,10 @@ export function WorkspaceShell({ children, initialCtx, onNavigateToOverview, onL
         />
       );
     } else {
-      const shellProps = { 
-      onSwitchDomain: handleExitDeepDive,
-      onOpenIntelligence: () => setIntelligenceOpen(true)
-    };
+      const shellProps = {
+        onSwitchDomain: handleExitDeepDive,
+        onOpenIntelligence: () => setIntelligenceOpen(true),
+      };
       switch (deepDiveMode) {
         case "account-success":
           DeepDiveComponent = <AccountSuccessShell {...shellProps} />;
@@ -372,9 +532,9 @@ export function WorkspaceShell({ children, initialCtx, onNavigateToOverview, onL
     return (
       <div className="relative w-full h-full overflow-hidden flex bg-background">
         {DeepDiveComponent}
-        <IntelligenceOverlay 
-          isOpen={intelligenceOpen} 
-          onClose={() => setIntelligenceOpen(false)} 
+        <IntelligenceOverlay
+          isOpen={intelligenceOpen}
+          onClose={() => setIntelligenceOpen(false)}
           activeCtx={activeCtx}
         />
         <CommandPalette
@@ -404,7 +564,10 @@ export function WorkspaceShell({ children, initialCtx, onNavigateToOverview, onL
         activeModule={activeModule}
         onModuleChange={(m) => setActiveModule(m as L1Module)}
         activeCtx={activeCtx}
-        onCtxChange={(ctx) => { setActiveCtx(ctx); setActiveModule(getInitialModuleForCtx(ctx)); }}
+        onCtxChange={(ctx) => {
+          setActiveCtx(ctx);
+          setActiveModule(getInitialModuleForCtx(ctx));
+        }}
         modules={currentModules}
         collapsed={sidebarCollapsed}
         onToggleCollapse={() => setSidebarCollapsed(!sidebarCollapsed)}
@@ -431,13 +594,21 @@ export function WorkspaceShell({ children, initialCtx, onNavigateToOverview, onL
         />
 
         {/* Intelligence Alert Banner */}
-        <IntelligenceAlertBanner alerts={alerts} onDismiss={dismissAlert} onAction={handleAlertAction} />
-        
-        <main id="main-content" className="flex-1 overflow-hidden overflow-x-auto relative" tabIndex={-1}>
+        <IntelligenceAlertBanner
+          alerts={alerts}
+          onDismiss={dismissAlert}
+          onAction={handleAlertAction}
+        />
+
+        <main
+          id="main-content"
+          className="flex-1 overflow-hidden overflow-x-auto relative"
+          tabIndex={-1}
+        >
           {renderContent()}
-          <IntelligenceOverlay 
-            isOpen={intelligenceOpen} 
-            onClose={() => setIntelligenceOpen(false)} 
+          <IntelligenceOverlay
+            isOpen={intelligenceOpen}
+            onClose={() => setIntelligenceOpen(false)}
             activeCtx={activeCtx}
           />
         </main>
@@ -463,7 +634,11 @@ export function WorkspaceShell({ children, initialCtx, onNavigateToOverview, onL
               >
                 <div className="p-3 border-b border-border bg-muted/50 font-semibold flex justify-between items-center">
                   Test Role Views
-                  <button onClick={() => setShowMockSwitcher(false)} className="min-h-[44px] min-w-[44px] flex items-center justify-center text-muted-foreground hover:text-foreground" aria-label="Close test role views">
+                  <button
+                    onClick={() => setShowMockSwitcher(false)}
+                    className="min-h-[44px] min-w-[44px] flex items-center justify-center text-muted-foreground hover:text-foreground"
+                    aria-label="Close test role views"
+                  >
                     <X className="w-4 h-4" />
                   </button>
                 </div>
@@ -477,7 +652,9 @@ export function WorkspaceShell({ children, initialCtx, onNavigateToOverview, onL
                         setDeepDiveMode(null);
                       }}
                       className={`w-full text-left px-3 py-2 rounded-md hover:bg-secondary transition-colors ${
-                        mockOverride?.role === profile.role ? "bg-primary/10 text-primary font-medium" : ""
+                        mockOverride?.role === profile.role
+                          ? "bg-primary/10 text-primary font-medium"
+                          : ""
                       }`}
                     >
                       {profile.label}

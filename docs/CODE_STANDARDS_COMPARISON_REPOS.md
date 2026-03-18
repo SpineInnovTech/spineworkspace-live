@@ -9,21 +9,21 @@ Purpose: Identify what is missing or lower quality in each repo so live can stay
 
 ## 1. Summary Table
 
-| Dimension | integratewise-live | integratewise-brainstroming | integratewise-ai-workspace-temp |
-|-----------|--------------------|----------------------------|---------------------------------|
-| **Root scripts** | build, dev, lint, test, typecheck, clean | build, dev, lint, test, typecheck, clean | Conflicted (lint/format/typecheck/preflight in merged branches) |
-| **CI (lint/typecheck/test/build)** | ✅ ci.yml: typecheck → lint → test → build → E2E | ⚠️ deploy.yml: no lint/typecheck; build only | ✅ ci.yml (if present): preflight-style |
-| **Pre-commit hooks** | ✅ lefthook (lint + typecheck pre-commit; test pre-push) — run `npx lefthook install` | ❌ None | ✅ lefthook (with format-check) |
-| **TypeScript strict** | ✅ apps/web strict: true | ✅ strict in apps/web and services | ✅ strict in tsconfigs |
-| **noUnusedLocals/Parameters** | apps/web: false (relaxed) | apps/web: false in base; some packages true | tsconfig.base: noUnusedLocals true |
-| **ESLint (root/app)** | ✅ apps/web: flat config, TS + react-hooks, no-explicit-any warn | ⚠️ apps/web: **no ESLint config**; packages have eslint | ✅ eslint.config.mjs (Next + TS + React) |
-| **Prettier** | ✅ .prettierrc, format/format:check, preflight script | ❌ No Prettier config | ✅ format/format:check in scripts; Prettier in deps |
-| **Cursor / agent rules** | ✅ 10 .cursor/rules (hard-rules, spine, event-queue, etc.) | ⚠️ Only .cursor/worktrees.json | ❌ No .cursor/rules |
-| **Documented best practices** | ✅ BEST_PRACTICES_IMPLEMENTATION, ENGINEERING_COPILOT, etc. | ✅ ENGINEERING_CONTRACT, CANONICAL_ARCH_SPEC, etc. | Many “COMPLETE” docs; no single execution standard |
-| **AGENTS.md** | ✅ Full agent instructions, hard rules, next phase | ❌ No AGENTS.md | ❌ No AGENTS.md |
-| **Error boundaries** | ✅ ErrorBoundary in apps/web; wraps App in main.tsx | Not audited | Not audited |
-| **Accessibility (aria)** | Some usage (button, alert, etc.) | Not audited | Not audited |
-| **E2E** | ✅ Playwright in CI (chromium) | deploy references web-unified (path mismatch?) | Not verified |
+| Dimension                          | integratewise-live                                                                    | integratewise-brainstroming                             | integratewise-ai-workspace-temp                                 |
+| ---------------------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------- | --------------------------------------------------------------- |
+| **Root scripts**                   | build, dev, lint, test, typecheck, clean                                              | build, dev, lint, test, typecheck, clean                | Conflicted (lint/format/typecheck/preflight in merged branches) |
+| **CI (lint/typecheck/test/build)** | ✅ ci.yml: typecheck → lint → test → build → E2E                                      | ⚠️ deploy.yml: no lint/typecheck; build only            | ✅ ci.yml (if present): preflight-style                         |
+| **Pre-commit hooks**               | ✅ lefthook (lint + typecheck pre-commit; test pre-push) — run `npx lefthook install` | ❌ None                                                 | ✅ lefthook (with format-check)                                 |
+| **TypeScript strict**              | ✅ apps/web strict: true                                                              | ✅ strict in apps/web and services                      | ✅ strict in tsconfigs                                          |
+| **noUnusedLocals/Parameters**      | apps/web: false (relaxed)                                                             | apps/web: false in base; some packages true             | tsconfig.base: noUnusedLocals true                              |
+| **ESLint (root/app)**              | ✅ apps/web: flat config, TS + react-hooks, no-explicit-any warn                      | ⚠️ apps/web: **no ESLint config**; packages have eslint | ✅ eslint.config.mjs (Next + TS + React)                        |
+| **Prettier**                       | ✅ .prettierrc, format/format:check, preflight script                                 | ❌ No Prettier config                                   | ✅ format/format:check in scripts; Prettier in deps             |
+| **Cursor / agent rules**           | ✅ 10 .cursor/rules (hard-rules, spine, event-queue, etc.)                            | ⚠️ Only .cursor/worktrees.json                          | ❌ No .cursor/rules                                             |
+| **Documented best practices**      | ✅ BEST_PRACTICES_IMPLEMENTATION, ENGINEERING_COPILOT, etc.                           | ✅ ENGINEERING_CONTRACT, CANONICAL_ARCH_SPEC, etc.      | Many “COMPLETE” docs; no single execution standard              |
+| **AGENTS.md**                      | ✅ Full agent instructions, hard rules, next phase                                    | ❌ No AGENTS.md                                         | ❌ No AGENTS.md                                                 |
+| **Error boundaries**               | ✅ ErrorBoundary in apps/web; wraps App in main.tsx                                   | Not audited                                             | Not audited                                                     |
+| **Accessibility (aria)**           | Some usage (button, alert, etc.)                                                      | Not audited                                             | Not audited                                                     |
+| **E2E**                            | ✅ Playwright in CI (chromium)                                                        | deploy references web-unified (path mismatch?)          | Not verified                                                    |
 
 ---
 
@@ -78,7 +78,7 @@ Purpose: Identify what is missing or lower quality in each repo so live can stay
 
 ### Missing / Risk
 
-- **Merge conflicts in root package.json:** HEAD vs origin/this-is-the-full-system, origin/consolidation/*, origin/cursor/*. Scripts and deps are duplicated/conflicted; **preflight and quality gates are not reliably defined** until conflicts are resolved.
+- **Merge conflicts in root package.json:** HEAD vs origin/this-is-the-full-system, origin/consolidation/_, origin/cursor/_. Scripts and deps are duplicated/conflicted; **preflight and quality gates are not reliably defined** until conflicts are resolved.
 - **No AGENTS.md:** No agent instructions or single execution standard.
 - **No .cursor/rules:** No Cursor rules in repo; no link to hard-rules or best practices.
 - **Duplicate/nested structure:** integrationwise-os at root and under apps/; unclear canonical app; increases risk of inconsistent standards.
@@ -117,4 +117,4 @@ Purpose: Identify what is missing or lower quality in each repo so live can stay
 
 ---
 
-*This comparison is in integratewise-live. Update it when CI, hooks, or standards change in any of the three repos.*
+_This comparison is in integratewise-live. Update it when CI, hooks, or standards change in any of the three repos._

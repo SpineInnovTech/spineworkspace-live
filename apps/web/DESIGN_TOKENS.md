@@ -4,14 +4,14 @@ Design tokens live in **`src/index.css`**: Tailwind v4 `@layer theme` (generated
 
 ## Semantic tokens (use these in components)
 
-| Token | Purpose |
-|-------|---------|
-| `--background`, `--foreground` | Page and text |
-| `--primary`, `--primary-foreground` | Primary actions |
-| `--card`, `--muted`, `--accent` | Surfaces and secondary UI |
-| `--border`, `--ring`, `--input` | Borders and focus |
-| `--destructive` | Errors and destructive actions |
-| `--sidebar-*` | Sidebar theme (sidebar, sidebar-foreground, sidebar-primary, etc.) |
+| Token                               | Purpose                                                            |
+| ----------------------------------- | ------------------------------------------------------------------ |
+| `--background`, `--foreground`      | Page and text                                                      |
+| `--primary`, `--primary-foreground` | Primary actions                                                    |
+| `--card`, `--muted`, `--accent`     | Surfaces and secondary UI                                          |
+| `--border`, `--ring`, `--input`     | Borders and focus                                                  |
+| `--destructive`                     | Errors and destructive actions                                     |
+| `--sidebar-*`                       | Sidebar theme (sidebar, sidebar-foreground, sidebar-primary, etc.) |
 
 ## IntegrateWise brand tokens (Product Brand Color Guide only)
 

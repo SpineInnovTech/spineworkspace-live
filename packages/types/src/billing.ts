@@ -9,13 +9,13 @@
 // SKU (Stock Keeping Unit) Types
 // ============================================================================
 
-export type BillingType = 'one_time' | 'recurring';
-export type BillingInterval = 'monthly' | 'yearly';
-export type SkuTier = 'free' | 'starter' | 'professional' | 'enterprise' | 'addon';
-export type SkuStatus = 'active' | 'inactive' | 'archived';
-export type PaymentGateway = 'stripe' | 'razorpay';
-export type TransactionStatus = 'pending' | 'completed' | 'failed' | 'refunded';
-export type SubscriptionStatus = 'active' | 'trial' | 'past_due' | 'cancelled' | 'expired';
+export type BillingType = "one_time" | "recurring";
+export type BillingInterval = "monthly" | "yearly";
+export type SkuTier = "free" | "starter" | "professional" | "enterprise" | "addon";
+export type SkuStatus = "active" | "inactive" | "archived";
+export type PaymentGateway = "stripe" | "razorpay";
+export type TransactionStatus = "pending" | "completed" | "failed" | "refunded";
+export type SubscriptionStatus = "active" | "trial" | "past_due" | "cancelled" | "expired";
 
 export interface SKU {
   id: string;

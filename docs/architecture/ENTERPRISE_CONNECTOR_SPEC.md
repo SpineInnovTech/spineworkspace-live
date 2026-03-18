@@ -139,36 +139,36 @@ Overlaps Support; includes **Salesforce Field Service, ServiceMax**. Objects: Wo
 
 ## 3. Connector profiles (examples)
 
-Sample connectors with key attributes. (State *unspecified* if not public.)
+Sample connectors with key attributes. (State _unspecified_ if not public.)
 
-| Connector (Vendor) | Type/API | Data Objects / Entities | Auth/Permissions | Sync Direction | Latency/Throughput | Security/Compliance | Spine Mapping (Key Fields) |
-|--------------------|----------|--------------------------|------------------|----------------|--------------------|---------------------|-----------------------------|
-| **Salesforce** (SFDC) | REST API (OData) | Account, Contact, Lead, Opportunity, Case | OAuth2 (full API, refresh) | Bi-directional | Real-time (CDC or poll); ~200–2000 rps/org | Enterprise data (PII); SOC2, GDPR | **Account** (id, name, industry), **Contact** (id, email, account_id), **Opportunity** (id, amount, stage, account_id), **Case** (id, status, contact_id) |
-| **HubSpot CRM/Marketing** | REST API | Contact, Company, Deal, Ticket, Email | OAuth2 (contacts, content scopes) | Bi-directional | Webhooks or poll (100 req/s org limit) | Marketing data (GDPR) | **Contact** (id, email, company_id), **Company** (id, name), **Deal** (id, stage, amount, company_id) |
-| **Microsoft Dynamics 365** | OData REST API | Account, Contact, Opportunity | OAuth2 (user_impersonation) | Bi-directional | ~5000/day/user limit; low latency | Enterprise data (SOC2, GDPR) | Same core as Salesforce |
-| **Zendesk** (Support) | REST API | Ticket, User, Organization | OAuth2 (scopes: tickets, users, orgs) | Bi-directional | ~100 req/min (Adaptive rate) | Customer data (PII); SOC2 | **Ticket** (id, subject, status, requester_id), **User** (id, name, email) |
-| **ServiceNow** | REST API | Incident, Problem, Change, CMDB (CI) | OAuth2/API Token (scopes: incident, CMDB) | Bi-directional | Depends on instance; real-time possible | ITSM data (SOC2, FedRAMP for gov) | **Incident** (id, short_description, status) |
-| **QuickBooks Online** | REST API | Account, Customer, Invoice, Bill, Payment, Vendor | OAuth2 (Accounting scope) | Bi-directional | ~500 QPS per realm; 100ms–1s per call | Financial data (PCI, SOC2) | **Invoice** (id, total, due_date, customer_id), **Customer** (id, name) |
-| **Xero** | REST API | Contact, Invoice, Payment, BankTx | OAuth2 | Bi-directional | 60 calls/min limit | Financial data (SOC2, GDPR) | Similar to QuickBooks (Invoice, Contact) |
-| **Stripe** | REST API | Customer, Charge, Subscription, Invoice | API Key | Bi-directional | High throughput; ~100 req/s | PCI Level 1, sensitive payment data | **Invoice** (id, amount_due, paid), **Customer** (id, email) |
-| **Shopify** | REST/GraphQL API | Product, Order, Customer, Inventory | OAuth2 (shopify_scope) | Bi-directional | ~4 calls/sec; webhooks for events | E-commerce (GDPR, PCI) | **Order** (id, total_price, customer_id), **Product** (id, title) |
-| **Google Analytics 4** | REST API | Event, User, Session | OAuth2 (analytics.readonly) | One-way | 50k requests/day limit (default GA4) | Analytics data (GDPR) | **Event** (event_id, user_id, event_name) |
-| **Google Ads** | REST API | Campaign, AdGroup, Keyword | OAuth2 (googleads_scope) | One-way | ~200k calls/day; 50 QPS | Advertising data | **Campaign** (id, name, status, budget) |
-| **Mailchimp** | REST API (v2) | Audience (Contacts), Campaign, Email | OAuth2 or API Key | Bi-directional | ~10 rps (Mailchimp limit) | Marketing lists (GDPR) | **Email** (id, address, status), **Campaign** (id, subject) |
-| **Marketo** | REST API | Lead, Program, Campaign, Activity | OAuth2 (client credentials) | Bi-directional | ~100k calls/day limit; batch pulls | Lead data (GDPR) | **Lead** (id, name, email, score) |
-| **LinkedIn Ads** | REST API | Campaign, Ad, Insight | OAuth2 (r_ads_*) | One-way | ~1000 calls/day | Ad data | **Ad** (id, campaign_id, status) |
-| **Gainsight** | REST API | Account, Contact, HealthScore | OAuth2 (unspecified) | Bi-directional | (See Gainsight docs) | CS data (SOC2) | **Account** (id, name), **HealthScore** (score, date, account_id) |
-| **GitHub** | REST API | Repository, Issue, Commit, PullRequest | OAuth2 (repo scope) | One-way | 5000 calls/hr per token | Code (IP) – enterprise controls | **Issue** (id, title, status, assignee) |
-| **Jira** | REST API | Issue, Project, Epic | OAuth2 or Basic (if cloud) | One-way | ~3500 requests/day per account | Atlassian data (SOC2) | **Issue** (id, summary, status, project_id) |
-| **Slack** | REST API | Workspace, Channel, Message, User | OAuth2 (chat:write, channels:read) | Both ways | Webhooks or polling; ~50 rps | Chat content (GDPR scope); SOC2 | **Message** (timestamp, user_id, text, channel_id) |
-| **Microsoft Teams** | Microsoft Graph API | Team, Channel, Message, User | OAuth2 (Graph scopes: User.Read, Chat.ReadWrite) | Both ways | Moderate (Graph limit ~10k req/10min) | Enterprise data (GDPR) | Similar to Slack: **Message**, **Channel** |
-| **ServiceMax** | REST API (via Salesforce) | WorkOrder, Asset, Technician | OAuth2 (via SFDC) | Bi-directional | Depends on Salesforce limits | Field service data (SOX) | **WorkOrder** (id, status, customer_id) |
-| **Epic (FHIR)** | RESTful API (FHIR standard) | Patient, Encounter, Appointment | OAuth2/OIDC (unspecified scopes) | Bi-directional | Real-time EHR reads; can be high-latency | PHI (HIPAA) | **Patient** (id, name, dob), **Appointment** (id, date, patient_id) |
-| **Canvas LMS** | REST API | Course, User, Enrollment, Submission | API Token (Admin) | One-way | Low to moderate | Student data (FERPA) | **Course** (id, title), **Enrollment** (user_id, course_id) |
-| **FedEx/UPS** | SOAP/REST API | Shipment, Tracking, Rate | API Key and Credentials | Bi-directional | Real-time (&lt;1s responses) | PII (addresses); FedEx/SOC2 | **Shipment** (tracking_number, status, recipient) |
-| **OpenAI (GPT)** | REST API | ChatCompletion, Embedding, File | API Key (scopes: unspecified) | One-way | ~100–500ms per request; 60k rpm limit | Data in/out; consider PII/IP use | (Not stored in spine; used for inference) |
+| Connector (Vendor)         | Type/API                    | Data Objects / Entities                           | Auth/Permissions                                 | Sync Direction | Latency/Throughput                         | Security/Compliance                 | Spine Mapping (Key Fields)                                                                                                                                |
+| -------------------------- | --------------------------- | ------------------------------------------------- | ------------------------------------------------ | -------------- | ------------------------------------------ | ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Salesforce** (SFDC)      | REST API (OData)            | Account, Contact, Lead, Opportunity, Case         | OAuth2 (full API, refresh)                       | Bi-directional | Real-time (CDC or poll); ~200–2000 rps/org | Enterprise data (PII); SOC2, GDPR   | **Account** (id, name, industry), **Contact** (id, email, account_id), **Opportunity** (id, amount, stage, account_id), **Case** (id, status, contact_id) |
+| **HubSpot CRM/Marketing**  | REST API                    | Contact, Company, Deal, Ticket, Email             | OAuth2 (contacts, content scopes)                | Bi-directional | Webhooks or poll (100 req/s org limit)     | Marketing data (GDPR)               | **Contact** (id, email, company_id), **Company** (id, name), **Deal** (id, stage, amount, company_id)                                                     |
+| **Microsoft Dynamics 365** | OData REST API              | Account, Contact, Opportunity                     | OAuth2 (user_impersonation)                      | Bi-directional | ~5000/day/user limit; low latency          | Enterprise data (SOC2, GDPR)        | Same core as Salesforce                                                                                                                                   |
+| **Zendesk** (Support)      | REST API                    | Ticket, User, Organization                        | OAuth2 (scopes: tickets, users, orgs)            | Bi-directional | ~100 req/min (Adaptive rate)               | Customer data (PII); SOC2           | **Ticket** (id, subject, status, requester_id), **User** (id, name, email)                                                                                |
+| **ServiceNow**             | REST API                    | Incident, Problem, Change, CMDB (CI)              | OAuth2/API Token (scopes: incident, CMDB)        | Bi-directional | Depends on instance; real-time possible    | ITSM data (SOC2, FedRAMP for gov)   | **Incident** (id, short_description, status)                                                                                                              |
+| **QuickBooks Online**      | REST API                    | Account, Customer, Invoice, Bill, Payment, Vendor | OAuth2 (Accounting scope)                        | Bi-directional | ~500 QPS per realm; 100ms–1s per call      | Financial data (PCI, SOC2)          | **Invoice** (id, total, due_date, customer_id), **Customer** (id, name)                                                                                   |
+| **Xero**                   | REST API                    | Contact, Invoice, Payment, BankTx                 | OAuth2                                           | Bi-directional | 60 calls/min limit                         | Financial data (SOC2, GDPR)         | Similar to QuickBooks (Invoice, Contact)                                                                                                                  |
+| **Stripe**                 | REST API                    | Customer, Charge, Subscription, Invoice           | API Key                                          | Bi-directional | High throughput; ~100 req/s                | PCI Level 1, sensitive payment data | **Invoice** (id, amount_due, paid), **Customer** (id, email)                                                                                              |
+| **Shopify**                | REST/GraphQL API            | Product, Order, Customer, Inventory               | OAuth2 (shopify_scope)                           | Bi-directional | ~4 calls/sec; webhooks for events          | E-commerce (GDPR, PCI)              | **Order** (id, total_price, customer_id), **Product** (id, title)                                                                                         |
+| **Google Analytics 4**     | REST API                    | Event, User, Session                              | OAuth2 (analytics.readonly)                      | One-way        | 50k requests/day limit (default GA4)       | Analytics data (GDPR)               | **Event** (event_id, user_id, event_name)                                                                                                                 |
+| **Google Ads**             | REST API                    | Campaign, AdGroup, Keyword                        | OAuth2 (googleads_scope)                         | One-way        | ~200k calls/day; 50 QPS                    | Advertising data                    | **Campaign** (id, name, status, budget)                                                                                                                   |
+| **Mailchimp**              | REST API (v2)               | Audience (Contacts), Campaign, Email              | OAuth2 or API Key                                | Bi-directional | ~10 rps (Mailchimp limit)                  | Marketing lists (GDPR)              | **Email** (id, address, status), **Campaign** (id, subject)                                                                                               |
+| **Marketo**                | REST API                    | Lead, Program, Campaign, Activity                 | OAuth2 (client credentials)                      | Bi-directional | ~100k calls/day limit; batch pulls         | Lead data (GDPR)                    | **Lead** (id, name, email, score)                                                                                                                         |
+| **LinkedIn Ads**           | REST API                    | Campaign, Ad, Insight                             | OAuth2 (r*ads*\*)                                | One-way        | ~1000 calls/day                            | Ad data                             | **Ad** (id, campaign_id, status)                                                                                                                          |
+| **Gainsight**              | REST API                    | Account, Contact, HealthScore                     | OAuth2 (unspecified)                             | Bi-directional | (See Gainsight docs)                       | CS data (SOC2)                      | **Account** (id, name), **HealthScore** (score, date, account_id)                                                                                         |
+| **GitHub**                 | REST API                    | Repository, Issue, Commit, PullRequest            | OAuth2 (repo scope)                              | One-way        | 5000 calls/hr per token                    | Code (IP) – enterprise controls     | **Issue** (id, title, status, assignee)                                                                                                                   |
+| **Jira**                   | REST API                    | Issue, Project, Epic                              | OAuth2 or Basic (if cloud)                       | One-way        | ~3500 requests/day per account             | Atlassian data (SOC2)               | **Issue** (id, summary, status, project_id)                                                                                                               |
+| **Slack**                  | REST API                    | Workspace, Channel, Message, User                 | OAuth2 (chat:write, channels:read)               | Both ways      | Webhooks or polling; ~50 rps               | Chat content (GDPR scope); SOC2     | **Message** (timestamp, user_id, text, channel_id)                                                                                                        |
+| **Microsoft Teams**        | Microsoft Graph API         | Team, Channel, Message, User                      | OAuth2 (Graph scopes: User.Read, Chat.ReadWrite) | Both ways      | Moderate (Graph limit ~10k req/10min)      | Enterprise data (GDPR)              | Similar to Slack: **Message**, **Channel**                                                                                                                |
+| **ServiceMax**             | REST API (via Salesforce)   | WorkOrder, Asset, Technician                      | OAuth2 (via SFDC)                                | Bi-directional | Depends on Salesforce limits               | Field service data (SOX)            | **WorkOrder** (id, status, customer_id)                                                                                                                   |
+| **Epic (FHIR)**            | RESTful API (FHIR standard) | Patient, Encounter, Appointment                   | OAuth2/OIDC (unspecified scopes)                 | Bi-directional | Real-time EHR reads; can be high-latency   | PHI (HIPAA)                         | **Patient** (id, name, dob), **Appointment** (id, date, patient_id)                                                                                       |
+| **Canvas LMS**             | REST API                    | Course, User, Enrollment, Submission              | API Token (Admin)                                | One-way        | Low to moderate                            | Student data (FERPA)                | **Course** (id, title), **Enrollment** (user_id, course_id)                                                                                               |
+| **FedEx/UPS**              | SOAP/REST API               | Shipment, Tracking, Rate                          | API Key and Credentials                          | Bi-directional | Real-time (&lt;1s responses)               | PII (addresses); FedEx/SOC2         | **Shipment** (tracking_number, status, recipient)                                                                                                         |
+| **OpenAI (GPT)**           | REST API                    | ChatCompletion, Embedding, File                   | API Key (scopes: unspecified)                    | One-way        | ~100–500ms per request; 60k rpm limit      | Data in/out; consider PII/IP use    | (Not stored in spine; used for inference)                                                                                                                 |
 
-*Note: The above table is illustrative. Each connector’s API may expose additional objects. “Sync” shows recommended flow direction; many allow both fetch and write. “Latency” and “Throughput” depend on API limits. “Security” lists major compliance concerns. All connectors use encrypted transport. “Spine Mapping” lists core entities the connector feeds, with key fields required for joining.*
+_Note: The above table is illustrative. Each connector’s API may expose additional objects. “Sync” shows recommended flow direction; many allow both fetch and write. “Latency” and “Throughput” depend on API limits. “Security” lists major compliance concerns. All connectors use encrypted transport. “Spine Mapping” lists core entities the connector feeds, with key fields required for joining._
 
 ---
 
@@ -177,29 +177,29 @@ Sample connectors with key attributes. (State *unspecified* if not public.)
 IntegrateWise’s **adaptive spine** is the unified data model. Core entities (used in all contexts) include **Organization/Account**, **Person/Contact**, **Project/Case/Ticket**, **Transaction/Invoice**, etc. Departments and industries extend the spine with domain-specific entities.
 
 - **Core entities**
-  - *Account (or Organisation)* — fields: `account_id` (PK), `name`, `industry`, `created_date`.
-  - *Contact (Person/User)* — `contact_id` (PK), `account_id` (FK), `name`, `email`, `role`.
+  - _Account (or Organisation)_ — fields: `account_id` (PK), `name`, `industry`, `created_date`.
+  - _Contact (Person/User)_ — `contact_id` (PK), `account_id` (FK), `name`, `email`, `role`.
 
 - **Sales/CRM**
-  - *Opportunity/Deal* — `opp_id`, `account_id`, `value`, `stage`.
-  - *Product (Catalog)* — `product_id`, `name`, `category`, `price`.
+  - _Opportunity/Deal_ — `opp_id`, `account_id`, `value`, `stage`.
+  - _Product (Catalog)_ — `product_id`, `name`, `category`, `price`.
 
 - **Support/CS**
-  - *Ticket/Case* — `ticket_id`, `contact_id`, `account_id`, `subject`, `status`, `created_date`.
-  - *Activity/Interaction* — `activity_id`, `ticket_id`, `contact_id`, `type`, `timestamp`.
+  - _Ticket/Case_ — `ticket_id`, `contact_id`, `account_id`, `subject`, `status`, `created_date`.
+  - _Activity/Interaction_ — `activity_id`, `ticket_id`, `contact_id`, `type`, `timestamp`.
 
 - **Finance**
-  - *Invoice/Bill* — `invoice_id`, `account_id`, `amount`, `due_date`, `paid_status`.
-  - *Payment* — `payment_id`, `invoice_id`, `amount`, `payment_date`.
+  - _Invoice/Bill_ — `invoice_id`, `account_id`, `amount`, `due_date`, `paid_status`.
+  - _Payment_ — `payment_id`, `invoice_id`, `amount`, `payment_date`.
 
 - **People**
-  - *Employee* — `employee_id`, `person_id`, `department`, `title`, `hire_date`.
-  - *UserCredentials* — (for SSO), storing `user_id` (FK to Contact), `auth_provider`.
+  - _Employee_ — `employee_id`, `person_id`, `department`, `title`, `hire_date`.
+  - _UserCredentials_ — (for SSO), storing `user_id` (FK to Contact), `auth_provider`.
 
 - **Industry-specific (examples)**
-  - *Patient* (Healthcare) — `patient_id`, `contact_id`, `dob`, `insurance_id`.
-  - *Course* (Education) — `course_id`, `title`, `instructor_id`.
-  - *Vehicle* (Automotive) — `vehicle_id`, `vin`, `model`, `owner_account_id`.
+  - _Patient_ (Healthcare) — `patient_id`, `contact_id`, `dob`, `insurance_id`.
+  - _Course_ (Education) — `course_id`, `title`, `instructor_id`.
+  - _Vehicle_ (Automotive) — `vehicle_id`, `vin`, `model`, `owner_account_id`.
 
 **Mapping rules:** Each connector must supply a stable external ID and name for its objects, so they can be upserted as spine records. For instance: Salesforce Contact → spine Contact (use SFDC `Id` as `contact_id`); QuickBooks Customer → spine Account; Zendesk Ticket → spine Ticket. Minimal fields (IDs, names, statuses, foreign keys) are ingested; additional custom fields can be linked.
 
@@ -232,15 +232,15 @@ Onboarding: “Do you have any on-prem systems or custom APIs to connect?” to 
 
 ## 7. Top 30 MVP connectors (prioritized)
 
-| Category | Connectors | Rationale |
-|----------|------------|-----------|
-| **Sales/CRM** | Salesforce, HubSpot CRM, Dynamics 365 | Dominant CRM systems |
-| **Marketing** | Marketo, Mailchimp, Google Analytics | Major automation/analytics |
-| **Support/CS** | Zendesk, ServiceNow, Freshdesk, Gainsight | Ticketing and customer success |
-| **Finance** | QuickBooks, Xero, Stripe, NetSuite | Accounting/billing SMB to enterprise |
-| **Eng/Product** | GitHub, Jira, Slack/Teams, Confluence | Development and collaboration |
-| **HR** | Workday, BambooHR, Okta | HRIS and identity |
-| **Others** | Shopify, SAP ERP, Google Ads, Facebook Ads, DocuSign, Canvas LMS, Epic FHIR, Plaid, FedEx API | Commerce, ERP, ads, e-sign, education, healthcare, finance, logistics |
+| Category        | Connectors                                                                                    | Rationale                                                             |
+| --------------- | --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| **Sales/CRM**   | Salesforce, HubSpot CRM, Dynamics 365                                                         | Dominant CRM systems                                                  |
+| **Marketing**   | Marketo, Mailchimp, Google Analytics                                                          | Major automation/analytics                                            |
+| **Support/CS**  | Zendesk, ServiceNow, Freshdesk, Gainsight                                                     | Ticketing and customer success                                        |
+| **Finance**     | QuickBooks, Xero, Stripe, NetSuite                                                            | Accounting/billing SMB to enterprise                                  |
+| **Eng/Product** | GitHub, Jira, Slack/Teams, Confluence                                                         | Development and collaboration                                         |
+| **HR**          | Workday, BambooHR, Okta                                                                       | HRIS and identity                                                     |
+| **Others**      | Shopify, SAP ERP, Google Ads, Facebook Ads, DocuSign, Canvas LMS, Epic FHIR, Plaid, FedEx API | Commerce, ERP, ads, e-sign, education, healthcare, finance, logistics |
 
 **Rationale:** These 30 cover a large majority of common scenarios; large-market connectors with robust APIs; each maps to critical spine entities. Secondary connectors added once core coverage is in place.
 
@@ -250,37 +250,37 @@ Onboarding: “Do you have any on-prem systems or custom APIs to connect?” to 
 
 Entries with **✓** indicate that connector is commonly used in that department or industry. Rows are connectors; columns mark departments/industries. (E.g. Salesforce is critical for Sales/RevOps and used in SaaS and Public Sector; Workday in HR and Public Sector; FedEx/UPS in Logistics and Manufacturing.)
 
-| Connector / Category | Sales | Mktg | RevOps/Finance | CS/Support | Eng/IT | HR | Ops | SaaS/Tech | ProfServ | Healthcare | Education | Mfg. | Auto | Retail | FinServ | Logistics | Media | Public |
-|----------------------|:-----:|:----:|:--------------:|:----------:|:------:|:--:|:---:|:---------:|:--------:|:----------:|:---------:|:----:|:----:|:------:|:------:|:---------:|:-----:|:------:|
-| Salesforce CRM | ✓ | ✓ | ✓ | ✓ | | | | ✓ | ✓ | | | ✓ | | | ✓ | | | ✓ |
-| HubSpot CRM/Marketing | ✓ | ✓ | ✓ | ✓ | | | | ✓ | ✓ | | | | | | ✓ | | | |
-| Dynamics 365 | ✓ | ✓ | ✓ | | | | | ✓ | ✓ | | | | | | ✓ | | | ✓ |
-| Marketo (Adobe) | | ✓ | ✓ | | | | | ✓ | | | | | | | | | | |
-| Mailchimp | | ✓ | | ✓ | | | | ✓ | ✓ | | | | | | | | ✓ | |
-| Google Analytics | | ✓ | ✓ | | ✓ | | | ✓ | ✓ | | ✓ | | | | | | ✓ | |
-| Facebook/Google Ads | | ✓ | ✓ | | | | | ✓ | | | | | | ✓ | | | ✓ | |
-| QuickBooks Online | | | ✓ | | | | | | ✓ | | | | | ✓ | ✓ | | | ✓ |
-| Xero | | | ✓ | | | | | | ✓ | | | | | ✓ | ✓ | | | |
-| Stripe/Chargebee | | | ✓ | | | | | ✓ | ✓ | | | | | ✓ | ✓ | | ✓ | |
-| Zendesk (Support) | | | | ✓ | | | | ✓ | ✓ | ✓ | | | | | | | | ✓ |
-| ServiceNow (ITSM) | | | | ✓ | ✓ | | | ✓ | ✓ | ✓ | | | | | ✓ | | | ✓ |
-| GitHub/GitLab | | | | | ✓ | | | ✓ | ✓ | | | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | |
-| Jira | | | | | ✓ | | | ✓ | ✓ | | | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | |
-| Slack/Microsoft Teams | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Workday (HCM) | | | ✓ | | | ✓ | | | | | | | | | ✓ | | | ✓ |
-| BambooHR | | | | | | ✓ | | | | | | | | | | | | |
-| Okta/Azure AD | ✓ | ✓ | ✓ | | | ✓ | | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| ServiceMax/FieldSvc | | | | ✓ | | | | ✓ | ✓ | ✓ | | | | | ✓ | | | ✓ |
-| Epic (FHIR) | | | | ✓ | | | | | | ✓ | | | | | ✓ | | | |
-| Canvas LMS | | | | | | ✓ | | | | | ✓ | | | | | | | |
-| Salesforce Field Service | | | | ✓ | | | | ✓ | ✓ | ✓ | | | | | | | | ✓ |
-| DocuSign/PandaDoc | | | | | | | | ✓ | ✓ | ✓ | ✓ | | | ✓ | ✓ | | | ✓ |
-| Shopify/Magento | | ✓ | ✓ | | | | | | ✓ | | | | | ✓ | | | ✓ | |
-| FedEx/UPS | | | ✓ | | | | ✓ | | | | | ✓ | | ✓ | | ✓ | | |
-| Plaid (Finance) | | | ✓ | | | | | | ✓ | | | | | ✓ | ✓ | | | |
-| OpenAI (GPT API) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Context Connectors (Email/Cal) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Webhooks (Generic) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Connector / Category           | Sales | Mktg | RevOps/Finance | CS/Support | Eng/IT | HR  | Ops | SaaS/Tech | ProfServ | Healthcare | Education | Mfg. | Auto | Retail | FinServ | Logistics | Media | Public |
+| ------------------------------ | :---: | :--: | :------------: | :--------: | :----: | :-: | :-: | :-------: | :------: | :--------: | :-------: | :--: | :--: | :----: | :-----: | :-------: | :---: | :----: | --- |
+| Salesforce CRM                 |   ✓   |  ✓   |       ✓        |     ✓      |        |     |     |     ✓     |    ✓     |            |           |  ✓   |      |        |    ✓    |           |       |   ✓    |
+| HubSpot CRM/Marketing          |   ✓   |  ✓   |       ✓        |     ✓      |        |     |     |     ✓     |    ✓     |            |           |      |      |        |    ✓    |           |       |        |
+| Dynamics 365                   |   ✓   |  ✓   |       ✓        |            |        |     |     |     ✓     |    ✓     |            |           |      |      |        |    ✓    |           |       |   ✓    |
+| Marketo (Adobe)                |       |  ✓   |       ✓        |            |        |     |     |     ✓     |          |            |           |      |      |        |         |           |       |        |
+| Mailchimp                      |       |  ✓   |                |     ✓      |        |     |     |     ✓     |    ✓     |            |           |      |      |        |         |           |   ✓   |        |
+| Google Analytics               |       |  ✓   |       ✓        |            |   ✓    |     |     |     ✓     |    ✓     |            |     ✓     |      |      |        |         |           |   ✓   |        |
+| Facebook/Google Ads            |       |  ✓   |       ✓        |            |        |     |     |     ✓     |          |            |           |      |      |   ✓    |         |           |   ✓   |        |
+| QuickBooks Online              |       |      |       ✓        |            |        |     |     |           |    ✓     |            |           |      |      |   ✓    |    ✓    |           |       |   ✓    |
+| Xero                           |       |      |       ✓        |            |        |     |     |           |    ✓     |            |           |      |      |   ✓    |    ✓    |           |       |        |
+| Stripe/Chargebee               |       |      |       ✓        |            |        |     |     |     ✓     |    ✓     |            |           |      |      |   ✓    |    ✓    |           |   ✓   |        |
+| Zendesk (Support)              |       |      |                |     ✓      |        |     |     |     ✓     |    ✓     |     ✓      |           |      |      |        |         |           |       |   ✓    |
+| ServiceNow (ITSM)              |       |      |                |     ✓      |   ✓    |     |     |     ✓     |    ✓     |     ✓      |           |      |      |        |    ✓    |           |       |   ✓    |
+| GitHub/GitLab                  |       |      |                |            |   ✓    |     |     |     ✓     |    ✓     |            |           |  ✓   |  ✓   |   ✓    |    ✓    |     ✓     |   ✓   |   ✓    |     |
+| Jira                           |       |      |                |            |   ✓    |     |     |     ✓     |    ✓     |            |           |  ✓   |  ✓   |   ✓    |    ✓    |     ✓     |   ✓   |   ✓    |     |
+| Slack/Microsoft Teams          |   ✓   |  ✓   |       ✓        |     ✓      |   ✓    |  ✓  |  ✓  |     ✓     |    ✓     |     ✓      |     ✓     |  ✓   |  ✓   |   ✓    |    ✓    |     ✓     |   ✓   |   ✓    |
+| Workday (HCM)                  |       |      |       ✓        |            |        |  ✓  |     |           |          |            |           |      |      |        |    ✓    |           |       |   ✓    |
+| BambooHR                       |       |      |                |            |        |  ✓  |     |           |          |            |           |      |      |        |         |           |       |        |
+| Okta/Azure AD                  |   ✓   |  ✓   |       ✓        |            |        |  ✓  |     |     ✓     |    ✓     |     ✓      |     ✓     |  ✓   |  ✓   |   ✓    |    ✓    |     ✓     |   ✓   |   ✓    | ✓   |
+| ServiceMax/FieldSvc            |       |      |                |     ✓      |        |     |     |     ✓     |    ✓     |     ✓      |           |      |      |        |    ✓    |           |       |   ✓    |
+| Epic (FHIR)                    |       |      |                |     ✓      |        |     |     |           |          |     ✓      |           |      |      |        |    ✓    |           |       |        |
+| Canvas LMS                     |       |      |                |            |        |  ✓  |     |           |          |            |     ✓     |      |      |        |         |           |       |        |
+| Salesforce Field Service       |       |      |                |     ✓      |        |     |     |     ✓     |    ✓     |     ✓      |           |      |      |        |         |           |       |   ✓    |
+| DocuSign/PandaDoc              |       |      |                |            |        |     |     |     ✓     |    ✓     |     ✓      |     ✓     |      |      |   ✓    |    ✓    |           |       |   ✓    |
+| Shopify/Magento                |       |  ✓   |       ✓        |            |        |     |     |           |    ✓     |            |           |      |      |   ✓    |         |           |   ✓   |        |
+| FedEx/UPS                      |       |      |       ✓        |            |        |     |  ✓  |           |          |            |           |  ✓   |      |   ✓    |         |     ✓     |       |        |
+| Plaid (Finance)                |       |      |       ✓        |            |        |     |     |           |    ✓     |            |           |      |      |   ✓    |    ✓    |           |       |        |
+| OpenAI (GPT API)               |   ✓   |  ✓   |       ✓        |     ✓      |   ✓    |  ✓  |  ✓  |     ✓     |    ✓     |     ✓      |     ✓     |  ✓   |  ✓   |   ✓    |    ✓    |     ✓     |   ✓   |   ✓    |
+| Context Connectors (Email/Cal) |   ✓   |  ✓   |       ✓        |     ✓      |   ✓    |  ✓  |  ✓  |     ✓     |    ✓     |     ✓      |     ✓     |  ✓   |  ✓   |   ✓    |    ✓    |     ✓     |   ✓   |   ✓    |
+| Webhooks (Generic)             |   ✓   |  ✓   |       ✓        |     ✓      |   ✓    |  ✓  |  ✓  |     ✓     |    ✓     |     ✓      |     ✓     |  ✓   |  ✓   |   ✓    |    ✓    |     ✓     |   ✓   |   ✓    |
 
 ---
 
@@ -307,7 +307,7 @@ flowchart LR
   style Pipeline fill:#ff9,stroke:#333,stroke-width:1px
 ```
 
-*Figure: IntegrateWise data pipeline – onboarding configures connectors; the Loader ingests raw data; the Normalizer cleans and merges into the Adaptive Spine; AI-driven insights or actions follow.*
+_Figure: IntegrateWise data pipeline – onboarding configures connectors; the Loader ingests raw data; the Normalizer cleans and merges into the Adaptive Spine; AI-driven insights or actions follow._
 
 ---
 
@@ -315,8 +315,8 @@ flowchart LR
 
 Review of the provided whiteboard (“Adaptive Spine Full”) reveals several key errors:
 
-- **Mixing dimensions:** The diagram conflated *departments* and *industries* as if they were the same axis. These should be separate: departments (horizontal functions) and industries (vertical schemas). Corrected by treating industry contexts as schema extensions, not at the same level as team workflows.
-- **Data flow order:** Normalization was drawn *after* the spine in the whiteboard. In reality, incoming data must be normalized *before* merging into the spine (i.e. **Loader → Normalizer → Spine**). Flow adjusted accordingly.
+- **Mixing dimensions:** The diagram conflated _departments_ and _industries_ as if they were the same axis. These should be separate: departments (horizontal functions) and industries (vertical schemas). Corrected by treating industry contexts as schema extensions, not at the same level as team workflows.
+- **Data flow order:** Normalization was drawn _after_ the spine in the whiteboard. In reality, incoming data must be normalized _before_ merging into the spine (i.e. **Loader → Normalizer → Spine**). Flow adjusted accordingly.
 - **Context vs structured:** The whiteboard focused only on structured apps. It omitted **context connectors** (Slack, Email, Calendar) and **AI connectors**, which should feed into the spine. These general connectors (and webhooks) are crucial and should be added to the pipeline inputs.
 - **Spine layering:** The whiteboard labeled the “spine” incorrectly, not distinguishing core entities vs dept-/industry-specific layers. Core spine sits at L1 (common entities) with L2 (department views) and L3 (industry schemas) building on it.
 - **Onboarding & workspaces:** The whiteboard did not clearly handle personal vs business user flows (multiple workspaces). Fixed by adding a branching onboarding step for **Personal vs Business** mode.
@@ -373,7 +373,7 @@ erDiagram
     }
 ```
 
-*Figure: ER diagram (Mermaid syntax) for a SaaS Customer Success model – Accounts have Contacts (users) and Subscriptions (to Plans), and Contacts submit Tickets. This illustrates mapping from connectors like Salesforce/Zendesk into the spine.*
+_Figure: ER diagram (Mermaid syntax) for a SaaS Customer Success model – Accounts have Contacts (users) and Subscriptions (to Plans), and Contacts submit Tickets. This illustrates mapping from connectors like Salesforce/Zendesk into the spine._
 
 ---
 
@@ -383,4 +383,4 @@ We have prioritised official connector and API documentation, as well as integra
 
 ---
 
-*This spec aligns with [SPINE_AS_FOUNDATION_ARCHITECTURE.md](SPINE_AS_FOUNDATION_ARCHITECTURE.md), the connector catalog plan (50 → 60–70 connectors, no stubs), and the single place (connectors + accelerators + MCP).*
+_This spec aligns with [SPINE_AS_FOUNDATION_ARCHITECTURE.md](SPINE_AS_FOUNDATION_ARCHITECTURE.md), the connector catalog plan (50 → 60–70 connectors, no stubs), and the single place (connectors + accelerators + MCP)._

@@ -1,5 +1,5 @@
-import { checkPermission } from './engine';
-import type { PermissionCheck } from './types';
+import { checkPermission } from "./engine";
+import type { PermissionCheck } from "./types";
 
 /**
  * Cloudflare Worker environment interface
@@ -27,8 +27,8 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-
  * format. Returns `null` if either header is missing or malformed.
  */
 export function extractUserContext(request: Request): UserContext | null {
-  const userId = request.headers.get('x-user-id');
-  const tenantId = request.headers.get('x-tenant-id');
+  const userId = request.headers.get("x-user-id");
+  const tenantId = request.headers.get("x-tenant-id");
 
   if (!userId || !tenantId) {
     return null;
@@ -46,11 +46,11 @@ export function extractUserContext(request: Request): UserContext | null {
 
 /**
  * RBAC middleware for Cloudflare Workers
- * 
+ *
  * @example
  * ```typescript
  * import { requirePermission } from '@integratewise/rbac/worker-middleware';
- * 
+ *
  * export default {
  *   async fetch(request: Request, env: Env): Promise<Response> {
  *     // Check permission
@@ -59,14 +59,14 @@ export function extractUserContext(request: Request): UserContext | null {
  *       env.DATABASE_URL,
  *       'action:execute'
  *     );
- *     
+ *
  *     if (!authResult.allowed) {
  *       return new Response(
  *         JSON.stringify({ error: 'Forbidden', message: authResult.reason }),
  *         { status: 403, headers: { 'Content-Type': 'application/json' } }
  *       );
  *     }
- *     
+ *
  *     // Process request...
  *     return new Response('OK');
  *   }
@@ -83,7 +83,7 @@ export async function requirePermission(
   if (!userContext) {
     return {
       allowed: false,
-      reason: 'User or tenant information missing from request headers',
+      reason: "User or tenant information missing from request headers",
     };
   }
 
@@ -95,32 +95,32 @@ export async function requirePermission(
 
   try {
     const result = await checkPermission(dbUrl, check);
-    
+
     return {
       ...result,
       user: userContext,
     };
   } catch (error) {
-    console.error('Permission check error:', error);
+    console.error("Permission check error:", error);
     return {
       allowed: false,
-      reason: 'Permission check failed',
+      reason: "Permission check failed",
     };
   }
 }
 
 /**
  * Create a permission-protected handler wrapper
- * 
+ *
  * @example
  * ```typescript
  * import { withPermission } from '@integratewise/rbac/worker-middleware';
- * 
+ *
  * const handler = withPermission('action:execute', async (request, env, user) => {
  *   // user is guaranteed to have the permission here
  *   return new Response('Action executed');
  * });
- * 
+ *
  * export default {
  *   fetch: handler
  * }
@@ -136,12 +136,12 @@ export function withPermission<Env extends WorkerEnv>(
     if (!result.allowed) {
       return new Response(
         JSON.stringify({
-          error: 'Forbidden',
-          message: result.reason || 'Permission denied',
+          error: "Forbidden",
+          message: result.reason || "Permission denied",
         }),
         {
           status: 403,
-          headers: { 'Content-Type': 'application/json' },
+          headers: { "Content-Type": "application/json" },
         }
       );
     }
@@ -163,12 +163,12 @@ export function withAllPermissions<Env extends WorkerEnv>(
     if (!userContext) {
       return new Response(
         JSON.stringify({
-          error: 'Unauthorized',
-          message: 'User or tenant information missing',
+          error: "Unauthorized",
+          message: "User or tenant information missing",
         }),
         {
           status: 401,
-          headers: { 'Content-Type': 'application/json' },
+          headers: { "Content-Type": "application/json" },
         }
       );
     }
@@ -176,16 +176,16 @@ export function withAllPermissions<Env extends WorkerEnv>(
     // Check all permissions
     for (const permission of permissions) {
       const result = await requirePermission(request, env.DATABASE_URL, permission);
-      
+
       if (!result.allowed) {
         return new Response(
           JSON.stringify({
-            error: 'Forbidden',
+            error: "Forbidden",
             message: result.reason || `Missing permission: ${permission}`,
           }),
           {
             status: 403,
-            headers: { 'Content-Type': 'application/json' },
+            headers: { "Content-Type": "application/json" },
           }
         );
       }
@@ -208,12 +208,12 @@ export function withAnyPermission<Env extends WorkerEnv>(
     if (!userContext) {
       return new Response(
         JSON.stringify({
-          error: 'Unauthorized',
-          message: 'User or tenant information missing',
+          error: "Unauthorized",
+          message: "User or tenant information missing",
         }),
         {
           status: 401,
-          headers: { 'Content-Type': 'application/json' },
+          headers: { "Content-Type": "application/json" },
         }
       );
     }
@@ -222,7 +222,7 @@ export function withAnyPermission<Env extends WorkerEnv>(
     let hasAny = false;
     for (const permission of permissions) {
       const result = await requirePermission(request, env.DATABASE_URL, permission);
-      
+
       if (result.allowed) {
         hasAny = true;
         break;
@@ -232,12 +232,12 @@ export function withAnyPermission<Env extends WorkerEnv>(
     if (!hasAny) {
       return new Response(
         JSON.stringify({
-          error: 'Forbidden',
-          message: `Missing any of required permissions: ${permissions.join(', ')}`,
+          error: "Forbidden",
+          message: `Missing any of required permissions: ${permissions.join(", ")}`,
         }),
         {
           status: 403,
-          headers: { 'Content-Type': 'application/json' },
+          headers: { "Content-Type": "application/json" },
         }
       );
     }

@@ -5,6 +5,15 @@ export interface ErrorContext {
   operation: string;
   userId?: string;
   correlationId?: string;
+  url?: string;
+  method?: string;
+  timeout?: number;
+  attempt?: number;
+  retryAfter?: number;
+  eventId?: string;
+  eventType?: string;
+  webhookId?: string;
+  destinationUrl?: string;
   metadata?: Record<string, any>;
 }
 
@@ -18,39 +27,79 @@ export interface AppError extends Error {
 // Error codes and their corresponding HTTP status codes
 export const ERROR_CODES = {
   // Authentication & Authorization
-  UNAUTHORIZED: { code: 'UNAUTHORIZED', statusCode: 401, message: 'Authentication required' },
-  FORBIDDEN: { code: 'FORBIDDEN', statusCode: 403, message: 'Access denied' },
-  TOKEN_EXPIRED: { code: 'TOKEN_EXPIRED', statusCode: 401, message: 'Authentication token expired' },
+  UNAUTHORIZED: { code: "UNAUTHORIZED", statusCode: 401, message: "Authentication required" },
+  FORBIDDEN: { code: "FORBIDDEN", statusCode: 403, message: "Access denied" },
+  TOKEN_EXPIRED: {
+    code: "TOKEN_EXPIRED",
+    statusCode: 401,
+    message: "Authentication token expired",
+  },
 
   // Validation
-  VALIDATION_ERROR: { code: 'VALIDATION_ERROR', statusCode: 400, message: 'Invalid input data' },
-  MISSING_REQUIRED_FIELD: { code: 'MISSING_REQUIRED_FIELD', statusCode: 400, message: 'Required field is missing' },
+  VALIDATION_ERROR: { code: "VALIDATION_ERROR", statusCode: 400, message: "Invalid input data" },
+  MISSING_REQUIRED_FIELD: {
+    code: "MISSING_REQUIRED_FIELD",
+    statusCode: 400,
+    message: "Required field is missing",
+  },
 
   // Database
-  DATABASE_ERROR: { code: 'DATABASE_ERROR', statusCode: 500, message: 'Database operation failed' },
-  CONNECTION_ERROR: { code: 'CONNECTION_ERROR', statusCode: 503, message: 'Service temporarily unavailable' },
-  DUPLICATE_ENTRY: { code: 'DUPLICATE_ENTRY', statusCode: 409, message: 'Resource already exists' },
+  DATABASE_ERROR: { code: "DATABASE_ERROR", statusCode: 500, message: "Database operation failed" },
+  CONNECTION_ERROR: {
+    code: "CONNECTION_ERROR",
+    statusCode: 503,
+    message: "Service temporarily unavailable",
+  },
+  DUPLICATE_ENTRY: { code: "DUPLICATE_ENTRY", statusCode: 409, message: "Resource already exists" },
 
   // External Services
-  EXTERNAL_SERVICE_ERROR: { code: 'EXTERNAL_SERVICE_ERROR', statusCode: 502, message: 'External service error' },
-  WEBHOOK_DELIVERY_FAILED: { code: 'WEBHOOK_DELIVERY_FAILED', statusCode: 500, message: 'Webhook delivery failed' },
+  EXTERNAL_SERVICE_ERROR: {
+    code: "EXTERNAL_SERVICE_ERROR",
+    statusCode: 502,
+    message: "External service error",
+  },
+  WEBHOOK_DELIVERY_FAILED: {
+    code: "WEBHOOK_DELIVERY_FAILED",
+    statusCode: 500,
+    message: "Webhook delivery failed",
+  },
 
   // Caching
-  CACHE_ERROR: { code: 'CACHE_ERROR', statusCode: 500, message: 'Cache operation failed' },
-  CACHE_CONNECTION_ERROR: { code: 'CACHE_CONNECTION_ERROR', statusCode: 503, message: 'Cache service unavailable' },
+  CACHE_ERROR: { code: "CACHE_ERROR", statusCode: 500, message: "Cache operation failed" },
+  CACHE_CONNECTION_ERROR: {
+    code: "CACHE_CONNECTION_ERROR",
+    statusCode: 503,
+    message: "Cache service unavailable",
+  },
 
   // Business Logic
-  BUSINESS_RULE_VIOLATION: { code: 'BUSINESS_RULE_VIOLATION', statusCode: 422, message: 'Business rule violation' },
-  RESOURCE_NOT_FOUND: { code: 'RESOURCE_NOT_FOUND', statusCode: 404, message: 'Resource not found' },
-  RESOURCE_CONFLICT: { code: 'RESOURCE_CONFLICT', statusCode: 409, message: 'Resource conflict' },
+  BUSINESS_RULE_VIOLATION: {
+    code: "BUSINESS_RULE_VIOLATION",
+    statusCode: 422,
+    message: "Business rule violation",
+  },
+  RESOURCE_NOT_FOUND: {
+    code: "RESOURCE_NOT_FOUND",
+    statusCode: 404,
+    message: "Resource not found",
+  },
+  RESOURCE_CONFLICT: { code: "RESOURCE_CONFLICT", statusCode: 409, message: "Resource conflict" },
 
   // Rate Limiting
-  RATE_LIMIT_EXCEEDED: { code: 'RATE_LIMIT_EXCEEDED', statusCode: 429, message: 'Rate limit exceeded' },
-  GOVERNOR_LIMIT_EXCEEDED: { code: 'GOVERNOR_LIMIT_EXCEEDED', statusCode: 429, message: 'Governor limit exceeded' },
+  RATE_LIMIT_EXCEEDED: {
+    code: "RATE_LIMIT_EXCEEDED",
+    statusCode: 429,
+    message: "Rate limit exceeded",
+  },
+  GOVERNOR_LIMIT_EXCEEDED: {
+    code: "GOVERNOR_LIMIT_EXCEEDED",
+    statusCode: 429,
+    message: "Governor limit exceeded",
+  },
 
   // System
-  INTERNAL_ERROR: { code: 'INTERNAL_ERROR', statusCode: 500, message: 'Internal server error' },
-  NOT_IMPLEMENTED: { code: 'NOT_IMPLEMENTED', statusCode: 501, message: 'Feature not implemented' }
+  INTERNAL_ERROR: { code: "INTERNAL_ERROR", statusCode: 500, message: "Internal server error" },
+  NOT_IMPLEMENTED: { code: "NOT_IMPLEMENTED", statusCode: 501, message: "Feature not implemented" },
 } as const;
 
 /**
@@ -125,7 +174,7 @@ export function withSyncErrorHandling<T>(
  * Normalize any error into an AppError
  */
 export function normalizeError(error: unknown, context?: ErrorContext): AppError {
-  if (error instanceof Error && 'code' in error) {
+  if (error instanceof Error && "code" in error) {
     // Already an AppError
     return error as AppError;
   }
@@ -134,33 +183,33 @@ export function normalizeError(error: unknown, context?: ErrorContext): AppError
     // Standard Error - try to map to known error types
     const message = error.message.toLowerCase();
 
-    if (message.includes('unauthorized') || message.includes('invalid token')) {
-      return createAppError('UNAUTHORIZED', error.message, context, error);
+    if (message.includes("unauthorized") || message.includes("invalid token")) {
+      return createAppError("UNAUTHORIZED", error.message, context, error);
     }
 
-    if (message.includes('forbidden') || message.includes('access denied')) {
-      return createAppError('FORBIDDEN', error.message, context, error);
+    if (message.includes("forbidden") || message.includes("access denied")) {
+      return createAppError("FORBIDDEN", error.message, context, error);
     }
 
-    if (message.includes('not found') || message.includes('does not exist')) {
-      return createAppError('RESOURCE_NOT_FOUND', error.message, context, error);
+    if (message.includes("not found") || message.includes("does not exist")) {
+      return createAppError("RESOURCE_NOT_FOUND", error.message, context, error);
     }
 
-    if (message.includes('duplicate') || message.includes('already exists')) {
-      return createAppError('DUPLICATE_ENTRY', error.message, context, error);
+    if (message.includes("duplicate") || message.includes("already exists")) {
+      return createAppError("DUPLICATE_ENTRY", error.message, context, error);
     }
 
-    if (message.includes('connection') || message.includes('timeout')) {
-      return createAppError('CONNECTION_ERROR', error.message, context, error);
+    if (message.includes("connection") || message.includes("timeout")) {
+      return createAppError("CONNECTION_ERROR", error.message, context, error);
     }
 
     // Default to internal error
-    return createAppError('INTERNAL_ERROR', error.message, context, error);
+    return createAppError("INTERNAL_ERROR", error.message, context, error);
   }
 
   // Unknown error type
-  const message = typeof error === 'string' ? error : 'Unknown error occurred';
-  return createAppError('INTERNAL_ERROR', message, context);
+  const message = typeof error === "string" ? error : "Unknown error occurred";
+  return createAppError("INTERNAL_ERROR", message, context);
 }
 
 /**
@@ -169,27 +218,30 @@ export function normalizeError(error: unknown, context?: ErrorContext): AppError
 export function logError(error: AppError): void {
   const logData = {
     timestamp: new Date().toISOString(),
-    level: 'error',
+    level: "error",
     code: error.code,
     message: error.message,
     statusCode: error.statusCode,
     context: error.context,
     stack: error.stack,
-    cause: error.cause instanceof Error ? {
-      message: error.cause.message,
-      stack: error.cause.stack
-    } : error.cause
+    cause:
+      error.cause instanceof Error
+        ? {
+            message: error.cause.message,
+            stack: error.cause.stack,
+          }
+        : error.cause,
   };
 
   // In production, send to logging service
-  if (process.env.NODE_ENV === 'production') {
+  if (process.env.NODE_ENV === "production") {
     console.error(JSON.stringify(logData));
   } else {
-    console.error('Error:', {
+    console.error("Error:", {
       code: error.code,
       message: error.message,
       context: error.context,
-      stack: error.stack?.split('\n').slice(0, 5).join('\n')
+      stack: error.stack?.split("\n").slice(0, 5).join("\n"),
     });
   }
 }
@@ -208,21 +260,21 @@ export function handleApiError(error: unknown, context: ErrorContext) {
     error: {
       code: appError.code,
       message: appError.message,
-      ...(process.env.NODE_ENV === 'development' && {
+      ...(process.env.NODE_ENV === "development" && {
         stack: appError.stack,
-        context: appError.context
-      })
-    }
+        context: appError.context,
+      }),
+    },
   };
 
   return new Response(JSON.stringify(response), {
     status: appError.statusCode,
     headers: {
-      'Content-Type': 'application/json',
+      "Content-Type": "application/json",
       ...(appError.context?.correlationId && {
-        'X-Correlation-ID': appError.context.correlationId
-      })
-    }
+        "X-Correlation-ID": appError.context.correlationId,
+      }),
+    },
   });
 }
 
@@ -249,14 +301,16 @@ export async function withConnectionRetry<T>(
     jitter = true,
     retryCondition = (error) => {
       const message = error.message.toLowerCase();
-      return message.includes('connection') ||
-             message.includes('timeout') ||
-             message.includes('network') ||
-             message.includes('econnrefused') ||
-             message.includes('enotfound') ||
-             message.includes('etimedout');
+      return (
+        message.includes("connection") ||
+        message.includes("timeout") ||
+        message.includes("network") ||
+        message.includes("econnrefused") ||
+        message.includes("enotfound") ||
+        message.includes("etimedout")
+      );
     },
-    onRetry
+    onRetry,
   } = options;
 
   let lastError: Error;
@@ -282,7 +336,7 @@ export async function withConnectionRetry<T>(
       }
 
       onRetry?.(attempt, lastError, delay);
-      await new Promise(resolve => setTimeout(resolve, delay));
+      await new Promise((resolve) => setTimeout(resolve, delay));
     }
   }
 
@@ -314,15 +368,16 @@ export async function withRateLimitHandling<T>(
 
       // Check for rate limit indicators
       if (statusCode === 429) return { isRateLimit: true };
-      if (message.includes('rate limit')) return { isRateLimit: true };
-      if (message.includes('too many requests')) return { isRateLimit: true };
+      if (message.includes("rate limit")) return { isRateLimit: true };
+      if (message.includes("too many requests")) return { isRateLimit: true };
 
       // Check for retry-after header
-      const retryAfter = (error as any).retryAfter || (error as any).headers?.['retry-after'];
+      const retryAfter = (error as any).retryAfter || (error as any).headers?.["retry-after"];
       if (retryAfter) {
         return {
           isRateLimit: true,
-          retryAfter: typeof retryAfter === 'string' ? parseInt(retryAfter) * 1000 : retryAfter * 1000
+          retryAfter:
+            typeof retryAfter === "string" ? parseInt(retryAfter) * 1000 : retryAfter * 1000,
         };
       }
 
@@ -333,15 +388,15 @@ export async function withRateLimitHandling<T>(
       const statusCode = (error as any).statusCode || (error as any).status;
 
       // Check for governor limit indicators
-      if (message.includes('governor limit')) return { isGovernorLimit: true };
-      if (message.includes('quota exceeded')) return { isGovernorLimit: true };
-      if (message.includes('daily limit')) return { isGovernorLimit: true };
-      if (message.includes('monthly limit')) return { isGovernorLimit: true };
+      if (message.includes("governor limit")) return { isGovernorLimit: true };
+      if (message.includes("quota exceeded")) return { isGovernorLimit: true };
+      if (message.includes("daily limit")) return { isGovernorLimit: true };
+      if (message.includes("monthly limit")) return { isGovernorLimit: true };
 
       return { isGovernorLimit: false };
     },
     onRateLimit,
-    onGovernorLimit
+    onGovernorLimit,
   } = options;
 
   let lastError: Error;
@@ -356,17 +411,23 @@ export async function withRateLimitHandling<T>(
       const rateLimitInfo = detectRateLimit(lastError);
       if (rateLimitInfo.isRateLimit) {
         if (attempt === maxAttempts) {
-          throw createAppError('RATE_LIMIT_EXCEEDED', 'Rate limit exceeded, max retries reached', {
-            operation: 'rate_limited_operation',
-            attempt,
-            retryAfter: rateLimitInfo.retryAfter
-          }, lastError);
+          throw createAppError(
+            "RATE_LIMIT_EXCEEDED",
+            "Rate limit exceeded, max retries reached",
+            {
+              operation: "rate_limited_operation",
+              attempt,
+              retryAfter: rateLimitInfo.retryAfter,
+            },
+            lastError
+          );
         }
 
-        const retryAfter = rateLimitInfo.retryAfter || Math.min(baseDelay * Math.pow(2, attempt), maxDelay);
+        const retryAfter =
+          rateLimitInfo.retryAfter || Math.min(baseDelay * Math.pow(2, attempt), maxDelay);
         onRateLimit?.(retryAfter, attempt);
 
-        await new Promise(resolve => setTimeout(resolve, retryAfter));
+        await new Promise((resolve) => setTimeout(resolve, retryAfter));
         continue;
       }
 
@@ -374,17 +435,22 @@ export async function withRateLimitHandling<T>(
       const governorLimitInfo = detectGovernorLimit(lastError);
       if (governorLimitInfo.isGovernorLimit) {
         if (attempt === maxAttempts) {
-          throw createAppError('GOVERNOR_LIMIT_EXCEEDED', 'Governor limit exceeded, max retries reached', {
-            operation: 'governor_limited_operation',
-            attempt
-          }, lastError);
+          throw createAppError(
+            "GOVERNOR_LIMIT_EXCEEDED",
+            "Governor limit exceeded, max retries reached",
+            {
+              operation: "governor_limited_operation",
+              attempt,
+            },
+            lastError
+          );
         }
 
         // Governor limits often require longer backoff (hours/days)
         const retryAfter = Math.min(baseDelay * Math.pow(4, attempt), maxDelay); // More aggressive backoff
         onGovernorLimit?.(retryAfter, attempt);
 
-        await new Promise(resolve => setTimeout(resolve, retryAfter));
+        await new Promise((resolve) => setTimeout(resolve, retryAfter));
         continue;
       }
 
@@ -441,7 +507,7 @@ export async function withApiResilience<T>(
     onRateLimit,
     onGovernorLimit,
     detectRateLimit,
-    detectGovernorLimit
+    detectGovernorLimit,
   } = options;
 
   // First try with connection retry
@@ -450,19 +516,20 @@ export async function withApiResilience<T>(
       maxAttempts: connectionMaxAttempts,
       baseDelay: connectionBaseDelay,
       maxDelay: connectionMaxDelay,
-      onRetry: onConnectionRetry
+      onRetry: onConnectionRetry,
     });
   } catch (error) {
     const appError = error instanceof Error ? error : new Error(String(error));
 
     // If it's a connection error that failed all retries, try rate limit handling
     const message = appError.message.toLowerCase();
-    const isConnectionError = message.includes('connection') ||
-                             message.includes('timeout') ||
-                             message.includes('network') ||
-                             message.includes('econnrefused') ||
-                             message.includes('enotfound') ||
-                             message.includes('etimedout');
+    const isConnectionError =
+      message.includes("connection") ||
+      message.includes("timeout") ||
+      message.includes("network") ||
+      message.includes("econnrefused") ||
+      message.includes("enotfound") ||
+      message.includes("etimedout");
 
     if (!isConnectionError) {
       throw appError;
@@ -477,7 +544,7 @@ export async function withApiResilience<T>(
         detectRateLimit,
         detectGovernorLimit,
         onRateLimit,
-        onGovernorLimit
+        onGovernorLimit,
       });
     } catch (rateLimitError) {
       // If rate limit also fails, try governor limit handling as last resort
@@ -485,8 +552,8 @@ export async function withApiResilience<T>(
         maxAttempts: governorMaxAttempts,
         baseDelay: governorBaseDelay,
         maxDelay: governorMaxDelay,
-        detectRateLimit: detectGovernorLimit,
-        onRateLimit: onGovernorLimit
+        detectGovernorLimit,
+        onGovernorLimit,
       });
     }
   }
@@ -556,7 +623,7 @@ export class SlidingWindowLimiter {
     const now = Date.now();
 
     // Remove old requests outside the window
-    this.requests = this.requests.filter(time => now - time < this.windowSize);
+    this.requests = this.requests.filter((time) => now - time < this.windowSize);
 
     if (this.requests.length < this.maxRequests) {
       this.requests.push(now);
@@ -568,7 +635,7 @@ export class SlidingWindowLimiter {
 
   getRemainingRequests(): number {
     const now = Date.now();
-    this.requests = this.requests.filter(time => now - time < this.windowSize);
+    this.requests = this.requests.filter((time) => now - time < this.windowSize);
     return Math.max(0, this.maxRequests - this.requests.length);
   }
 
@@ -625,7 +692,10 @@ export class AdaptiveRateLimiter {
       return; // Too soon to adjust
     }
 
-    this.currentRate = Math.max(this.minRate, Math.min(this.maxRate, this.currentRate * multiplier));
+    this.currentRate = Math.max(
+      this.minRate,
+      Math.min(this.maxRate, this.currentRate * multiplier)
+    );
     this.lastAdjustment = now;
   }
 
@@ -639,7 +709,7 @@ export class AdaptiveRateLimiter {
 
   async waitForNextRequest(): Promise<void> {
     const delay = this.getTimeBetweenRequests();
-    await new Promise(resolve => setTimeout(resolve, delay));
+    await new Promise((resolve) => setTimeout(resolve, delay));
   }
 }
 
@@ -649,7 +719,7 @@ export class AdaptiveRateLimiter {
 export class CircuitBreaker {
   private failures = 0;
   private lastFailureTime = 0;
-  private state: 'closed' | 'open' | 'half-open' = 'closed';
+  private state: "closed" | "open" | "half-open" = "closed";
 
   constructor(
     private failureThreshold: number = 5,
@@ -658,11 +728,11 @@ export class CircuitBreaker {
   ) {}
 
   async execute<T>(operation: () => Promise<T>): Promise<T> {
-    if (this.state === 'open') {
+    if (this.state === "open") {
       if (Date.now() - this.lastFailureTime > this.recoveryTimeout) {
-        this.state = 'half-open';
+        this.state = "half-open";
       } else {
-        throw createAppError('EXTERNAL_SERVICE_ERROR', 'Circuit breaker is open');
+        throw createAppError("EXTERNAL_SERVICE_ERROR", "Circuit breaker is open");
       }
     }
 
@@ -678,7 +748,7 @@ export class CircuitBreaker {
 
   private onSuccess(): void {
     this.failures = 0;
-    this.state = 'closed';
+    this.state = "closed";
   }
 
   private onFailure(): void {
@@ -686,7 +756,7 @@ export class CircuitBreaker {
     this.lastFailureTime = Date.now();
 
     if (this.failures >= this.failureThreshold) {
-      this.state = 'open';
+      this.state = "open";
     }
   }
 
@@ -699,59 +769,76 @@ export class CircuitBreaker {
  * Input validation with detailed error messages
  */
 export function validateRequired(value: any, fieldName: string): void {
-  if (value === null || value === undefined || value === '') {
-    throw createAppError('MISSING_REQUIRED_FIELD', `${fieldName} is required`);
+  if (value === null || value === undefined || value === "") {
+    throw createAppError("MISSING_REQUIRED_FIELD", `${fieldName} is required`);
   }
 }
 
-export function validateString(value: any, fieldName: string, options: {
-  minLength?: number;
-  maxLength?: number;
-  pattern?: RegExp;
-} = {}): void {
-  if (typeof value !== 'string') {
-    throw createAppError('VALIDATION_ERROR', `${fieldName} must be a string`);
+export function validateString(
+  value: any,
+  fieldName: string,
+  options: {
+    minLength?: number;
+    maxLength?: number;
+    pattern?: RegExp;
+  } = {}
+): void {
+  if (typeof value !== "string") {
+    throw createAppError("VALIDATION_ERROR", `${fieldName} must be a string`);
   }
 
   if (options.minLength && value.length < options.minLength) {
-    throw createAppError('VALIDATION_ERROR', `${fieldName} must be at least ${options.minLength} characters`);
+    throw createAppError(
+      "VALIDATION_ERROR",
+      `${fieldName} must be at least ${options.minLength} characters`
+    );
   }
 
   if (options.maxLength && value.length > options.maxLength) {
-    throw createAppError('VALIDATION_ERROR', `${fieldName} must be at most ${options.maxLength} characters`);
+    throw createAppError(
+      "VALIDATION_ERROR",
+      `${fieldName} must be at most ${options.maxLength} characters`
+    );
   }
 
   if (options.pattern && !options.pattern.test(value)) {
-    throw createAppError('VALIDATION_ERROR', `${fieldName} format is invalid`);
+    throw createAppError("VALIDATION_ERROR", `${fieldName} format is invalid`);
   }
 }
 
-export function validateNumber(value: any, fieldName: string, options: {
-  min?: number;
-  max?: number;
-  integer?: boolean;
-} = {}): void {
+export function validateNumber(
+  value: any,
+  fieldName: string,
+  options: {
+    min?: number;
+    max?: number;
+    integer?: boolean;
+  } = {}
+): void {
   const num = Number(value);
   if (isNaN(num)) {
-    throw createAppError('VALIDATION_ERROR', `${fieldName} must be a number`);
+    throw createAppError("VALIDATION_ERROR", `${fieldName} must be a number`);
   }
 
   if (options.integer && !Number.isInteger(num)) {
-    throw createAppError('VALIDATION_ERROR', `${fieldName} must be an integer`);
+    throw createAppError("VALIDATION_ERROR", `${fieldName} must be an integer`);
   }
 
   if (options.min !== undefined && num < options.min) {
-    throw createAppError('VALIDATION_ERROR', `${fieldName} must be at least ${options.min}`);
+    throw createAppError("VALIDATION_ERROR", `${fieldName} must be at least ${options.min}`);
   }
 
   if (options.max !== undefined && num > options.max) {
-    throw createAppError('VALIDATION_ERROR', `${fieldName} must be at most ${options.max}`);
+    throw createAppError("VALIDATION_ERROR", `${fieldName} must be at most ${options.max}`);
   }
 }
 
 export function validateEnum<T>(value: any, fieldName: string, allowedValues: T[]): void {
   if (!allowedValues.includes(value)) {
-    throw createAppError('VALIDATION_ERROR', `${fieldName} must be one of: ${allowedValues.join(', ')}`);
+    throw createAppError(
+      "VALIDATION_ERROR",
+      `${fieldName} must be one of: ${allowedValues.join(", ")}`
+    );
   }
 }
 
@@ -760,60 +847,63 @@ export function validateEnum<T>(value: any, fieldName: string, allowedValues: T[
  */
 export interface HealthCheckResult {
   service: string;
-  status: 'healthy' | 'unhealthy' | 'degraded';
+  status: "healthy" | "unhealthy" | "degraded";
   timestamp: string;
-  checks: Record<string, {
-    status: 'pass' | 'fail' | 'warn';
-    message?: string;
-    responseTime?: number;
-  }>;
+  checks: Record<
+    string,
+    {
+      status: "pass" | "fail" | "warn";
+      message?: string;
+      responseTime?: number;
+    }
+  >;
 }
 
 export async function performHealthCheck(serviceName: string): Promise<HealthCheckResult> {
-  const checks: HealthCheckResult['checks'] = {};
+  const checks: HealthCheckResult["checks"] = {};
 
   // Database health check
   try {
     const dbStart = Date.now();
     // Add database connectivity check here
     checks.database = {
-      status: 'pass',
-      responseTime: Date.now() - dbStart
+      status: "pass",
+      responseTime: Date.now() - dbStart,
     };
   } catch (error) {
     checks.database = {
-      status: 'fail',
-      message: error instanceof Error ? error.message : 'Database check failed'
+      status: "fail",
+      message: error instanceof Error ? error.message : "Database check failed",
     };
   }
 
   // Cache health check
   try {
     const cacheStart = Date.now();
-    const { cache } = await import('./cache');
+    const { cache } = await import("./cache");
     const isConnected = cache.isConnected();
     checks.cache = {
-      status: isConnected ? 'pass' : 'fail',
+      status: isConnected ? "pass" : "fail",
       responseTime: Date.now() - cacheStart,
-      message: isConnected ? undefined : 'Cache not connected'
+      message: isConnected ? undefined : "Cache not connected",
     };
   } catch (error) {
     checks.cache = {
-      status: 'fail',
-      message: 'Cache check failed'
+      status: "fail",
+      message: "Cache check failed",
     };
   }
 
   // Determine overall status
-  const hasFailures = Object.values(checks).some(check => check.status === 'fail');
-  const hasWarnings = Object.values(checks).some(check => check.status === 'warn');
+  const hasFailures = Object.values(checks).some((check) => check.status === "fail");
+  const hasWarnings = Object.values(checks).some((check) => check.status === "warn");
 
-  const status = hasFailures ? 'unhealthy' : hasWarnings ? 'degraded' : 'healthy';
+  const status = hasFailures ? "unhealthy" : hasWarnings ? "degraded" : "healthy";
 
   return {
     service: serviceName,
     status,
     timestamp: new Date().toISOString(),
-    checks
+    checks,
   };
 }

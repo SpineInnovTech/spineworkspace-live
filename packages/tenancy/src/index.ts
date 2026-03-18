@@ -1,6 +1,6 @@
 /**
  * @integratewise/tenancy
- * 
+ *
  * Shared tenant resolution and context middleware for:
  * - Next.js middleware
  * - Cloudflare Workers (Hono)

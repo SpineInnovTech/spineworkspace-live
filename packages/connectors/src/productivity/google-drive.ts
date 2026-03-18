@@ -1,5 +1,10 @@
 import axios, { AxiosInstance } from "axios";
-import { BaseConnector, ConnectorConfig, ConnectorError, ConnectorMetadata } from "@integratewise/connector-contracts";
+import {
+  BaseConnector,
+  ConnectorConfig,
+  ConnectorError,
+  ConnectorMetadata,
+} from "@integratewise/connector-contracts";
 
 // ============================================================================
 // Google Drive Connector — Google Drive API v3
@@ -100,16 +105,27 @@ export class GoogleDriveConnector extends BaseConnector {
     this.client.interceptors.response.use(
       (response) => response,
       async (error) => {
-        if (error.response?.status === 401 && config.refreshToken && config.clientId && config.clientSecret) {
+        if (
+          error.response?.status === 401 &&
+          config.refreshToken &&
+          config.clientId &&
+          config.clientSecret
+        ) {
           const newToken = await this.refreshAccessToken();
           this.client.defaults.headers.Authorization = `Bearer ${newToken}`;
           error.config.headers.Authorization = `Bearer ${newToken}`;
           return this.client.request(error.config);
         }
-        if (error.response?.status === 403) throw new ConnectorError("Google Drive permission denied", error);
-        if (error.response?.status === 404) throw new ConnectorError("Google Drive file not found", error);
-        if (error.response?.status === 429) throw new ConnectorError("Google Drive rate limit exceeded", error);
-        throw new ConnectorError(`Google Drive API error: ${error.response?.data?.error?.message || error.message}`, error);
+        if (error.response?.status === 403)
+          throw new ConnectorError("Google Drive permission denied", error);
+        if (error.response?.status === 404)
+          throw new ConnectorError("Google Drive file not found", error);
+        if (error.response?.status === 429)
+          throw new ConnectorError("Google Drive rate limit exceeded", error);
+        throw new ConnectorError(
+          `Google Drive API error: ${error.response?.data?.error?.message || error.message}`,
+          error
+        );
       }
     );
   }
@@ -147,7 +163,10 @@ export class GoogleDriveConnector extends BaseConnector {
   // ---------------------------------------------------------------------------
   // About
   // ---------------------------------------------------------------------------
-  async getAbout(): Promise<{ user: { displayName: string; emailAddress: string }; storageQuota: any }> {
+  async getAbout(): Promise<{
+    user: { displayName: string; emailAddress: string };
+    storageQuota: any;
+  }> {
     try {
       const response = await this.client.get("/about", { params: { fields: "user,storageQuota" } });
       return response.data;
@@ -159,12 +178,16 @@ export class GoogleDriveConnector extends BaseConnector {
   // ---------------------------------------------------------------------------
   // Files
   // ---------------------------------------------------------------------------
-  async listFiles(params?: DriveListParams): Promise<{ files: DriveFile[]; nextPageToken?: string }> {
+  async listFiles(
+    params?: DriveListParams
+  ): Promise<{ files: DriveFile[]; nextPageToken?: string }> {
     try {
       const response = await this.client.get("/files", {
         params: {
           pageSize: params?.pageSize || 100,
-          fields: params?.fields || "nextPageToken,files(id,name,mimeType,createdTime,modifiedTime,size,parents,webViewLink,shared,owners,starred,trashed)",
+          fields:
+            params?.fields ||
+            "nextPageToken,files(id,name,mimeType,createdTime,modifiedTime,size,parents,webViewLink,shared,owners,starred,trashed)",
           supportsAllDrives: params?.supportsAllDrives ?? true,
           includeItemsFromAllDrives: params?.includeItemsFromAllDrives ?? true,
           ...params,
@@ -187,7 +210,12 @@ export class GoogleDriveConnector extends BaseConnector {
     }
   }
 
-  async createFile(metadata: { name: string; mimeType?: string; parents?: string[]; [key: string]: any }): Promise<DriveFile> {
+  async createFile(metadata: {
+    name: string;
+    mimeType?: string;
+    parents?: string[];
+    [key: string]: any;
+  }): Promise<DriveFile> {
     try {
       const response = await this.client.post("/files", metadata, {
         params: { supportsAllDrives: true },
@@ -198,7 +226,10 @@ export class GoogleDriveConnector extends BaseConnector {
     }
   }
 
-  async uploadFile(metadata: { name: string; mimeType: string; parents?: string[] }, content: Buffer | string): Promise<DriveFile> {
+  async uploadFile(
+    metadata: { name: string; mimeType: string; parents?: string[] },
+    content: Buffer | string
+  ): Promise<DriveFile> {
     try {
       const uploadClient = axios.create({
         baseURL: "https://www.googleapis.com/upload/drive/v3",
@@ -230,7 +261,16 @@ export class GoogleDriveConnector extends BaseConnector {
     }
   }
 
-  async updateFile(fileId: string, metadata: Partial<{ name: string; mimeType: string; starred: boolean; trashed: boolean; [key: string]: any }>): Promise<DriveFile> {
+  async updateFile(
+    fileId: string,
+    metadata: Partial<{
+      name: string;
+      mimeType: string;
+      starred: boolean;
+      trashed: boolean;
+      [key: string]: any;
+    }>
+  ): Promise<DriveFile> {
     try {
       const response = await this.client.patch(`/files/${fileId}`, metadata, {
         params: { supportsAllDrives: true },
@@ -249,7 +289,10 @@ export class GoogleDriveConnector extends BaseConnector {
     }
   }
 
-  async copyFile(fileId: string, metadata?: { name?: string; parents?: string[] }): Promise<DriveFile> {
+  async copyFile(
+    fileId: string,
+    metadata?: { name?: string; parents?: string[] }
+  ): Promise<DriveFile> {
     try {
       const response = await this.client.post(`/files/${fileId}/copy`, metadata || {}, {
         params: { supportsAllDrives: true },
@@ -260,12 +303,22 @@ export class GoogleDriveConnector extends BaseConnector {
     }
   }
 
-  async moveFile(fileId: string, newParentId: string, removeFromParentId: string): Promise<DriveFile> {
+  async moveFile(
+    fileId: string,
+    newParentId: string,
+    removeFromParentId: string
+  ): Promise<DriveFile> {
     try {
       const response = await this.client.patch(
         `/files/${fileId}`,
         {},
-        { params: { addParents: newParentId, removeParents: removeFromParentId, supportsAllDrives: true } }
+        {
+          params: {
+            addParents: newParentId,
+            removeParents: removeFromParentId,
+            supportsAllDrives: true,
+          },
+        }
       );
       return response.data;
     } catch (error) {
@@ -303,7 +356,10 @@ export class GoogleDriveConnector extends BaseConnector {
   async listPermissions(fileId: string): Promise<{ permissions: DrivePermission[] }> {
     try {
       const response = await this.client.get(`/files/${fileId}/permissions`, {
-        params: { supportsAllDrives: true, fields: "permissions(id,type,role,emailAddress,displayName)" },
+        params: {
+          supportsAllDrives: true,
+          fields: "permissions(id,type,role,emailAddress,displayName)",
+        },
       });
       return response.data;
     } catch (error) {
@@ -311,12 +367,16 @@ export class GoogleDriveConnector extends BaseConnector {
     }
   }
 
-  async createPermission(fileId: string, permission: {
-    type: "user" | "group" | "domain" | "anyone";
-    role: "owner" | "organizer" | "fileOrganizer" | "writer" | "commenter" | "reader";
-    emailAddress?: string;
-    domain?: string;
-  }, sendNotification = true): Promise<DrivePermission> {
+  async createPermission(
+    fileId: string,
+    permission: {
+      type: "user" | "group" | "domain" | "anyone";
+      role: "owner" | "organizer" | "fileOrganizer" | "writer" | "commenter" | "reader";
+      emailAddress?: string;
+      domain?: string;
+    },
+    sendNotification = true
+  ): Promise<DrivePermission> {
     try {
       const response = await this.client.post(`/files/${fileId}/permissions`, permission, {
         params: { supportsAllDrives: true, sendNotificationEmail: sendNotification },
@@ -340,10 +400,16 @@ export class GoogleDriveConnector extends BaseConnector {
   // ---------------------------------------------------------------------------
   // Comments
   // ---------------------------------------------------------------------------
-  async listComments(fileId: string, params?: { pageSize?: number; pageToken?: string }): Promise<{ comments: DriveComment[]; nextPageToken?: string }> {
+  async listComments(
+    fileId: string,
+    params?: { pageSize?: number; pageToken?: string }
+  ): Promise<{ comments: DriveComment[]; nextPageToken?: string }> {
     try {
       const response = await this.client.get(`/files/${fileId}/comments`, {
-        params: { fields: "nextPageToken,comments(id,content,author,createdTime,modifiedTime,resolved)", ...params },
+        params: {
+          fields: "nextPageToken,comments(id,content,author,createdTime,modifiedTime,resolved)",
+          ...params,
+        },
       });
       return response.data;
     } catch (error) {
@@ -353,7 +419,11 @@ export class GoogleDriveConnector extends BaseConnector {
 
   async createComment(fileId: string, content: string): Promise<DriveComment> {
     try {
-      const response = await this.client.post(`/files/${fileId}/comments`, { content }, { params: { fields: "*" } });
+      const response = await this.client.post(
+        `/files/${fileId}/comments`,
+        { content },
+        { params: { fields: "*" } }
+      );
       return response.data;
     } catch (error) {
       throw new ConnectorError(`Failed to create comment on file ${fileId}`, error);
@@ -365,14 +435,19 @@ export class GoogleDriveConnector extends BaseConnector {
   // ---------------------------------------------------------------------------
   async getStartPageToken(): Promise<string> {
     try {
-      const response = await this.client.get("/changes/startPageToken", { params: { supportsAllDrives: true } });
+      const response = await this.client.get("/changes/startPageToken", {
+        params: { supportsAllDrives: true },
+      });
       return response.data.startPageToken;
     } catch (error) {
       throw new ConnectorError("Failed to get changes start page token", error);
     }
   }
 
-  async listChanges(pageToken: string, params?: { pageSize?: number; spaces?: string }): Promise<{
+  async listChanges(
+    pageToken: string,
+    params?: { pageSize?: number; spaces?: string }
+  ): Promise<{
     changes: DriveChange[];
     newStartPageToken?: string;
     nextPageToken?: string;
@@ -385,7 +460,8 @@ export class GoogleDriveConnector extends BaseConnector {
           spaces: params?.spaces || "drive",
           supportsAllDrives: true,
           includeItemsFromAllDrives: true,
-          fields: "nextPageToken,newStartPageToken,changes(changeType,time,removed,fileId,file(id,name,mimeType,modifiedTime,trashed))",
+          fields:
+            "nextPageToken,newStartPageToken,changes(changeType,time,removed,fileId,file(id,name,mimeType,modifiedTime,trashed))",
         },
       });
       return response.data;
@@ -397,7 +473,10 @@ export class GoogleDriveConnector extends BaseConnector {
   // ---------------------------------------------------------------------------
   // Watch (push notifications)
   // ---------------------------------------------------------------------------
-  async watchChanges(pageToken: string, channel: { id: string; address: string; expiration?: number }): Promise<{ resourceId: string; expiration: string }> {
+  async watchChanges(
+    pageToken: string,
+    channel: { id: string; address: string; expiration?: number }
+  ): Promise<{ resourceId: string; expiration: string }> {
     try {
       const response = await this.client.post("/changes/watch", {
         id: channel.id,
@@ -423,9 +502,14 @@ export class GoogleDriveConnector extends BaseConnector {
   // ---------------------------------------------------------------------------
   // Shared Drives
   // ---------------------------------------------------------------------------
-  async listSharedDrives(params?: { pageSize?: number; pageToken?: string }): Promise<{ drives: Array<{ id: string; name: string; kind: string }>; nextPageToken?: string }> {
+  async listSharedDrives(params?: { pageSize?: number; pageToken?: string }): Promise<{
+    drives: Array<{ id: string; name: string; kind: string }>;
+    nextPageToken?: string;
+  }> {
     try {
-      const response = await this.client.get("/drives", { params: { pageSize: params?.pageSize || 100, ...params } });
+      const response = await this.client.get("/drives", {
+        params: { pageSize: params?.pageSize || 100, ...params },
+      });
       return response.data;
     } catch (error) {
       throw new ConnectorError("Failed to list shared drives", error);

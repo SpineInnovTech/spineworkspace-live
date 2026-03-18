@@ -25,10 +25,16 @@ export function GapsSection() {
             <table className="w-full">
               <thead>
                 <tr className="border-b">
-                  <th className="text-left p-4 font-medium text-muted-foreground text-sm">System</th>
+                  <th className="text-left p-4 font-medium text-muted-foreground text-sm">
+                    System
+                  </th>
                   <th className="text-left p-4 font-medium text-muted-foreground text-sm">Issue</th>
-                  <th className="text-left p-4 font-medium text-muted-foreground text-sm">Severity</th>
-                  <th className="text-left p-4 font-medium text-muted-foreground text-sm">Status</th>
+                  <th className="text-left p-4 font-medium text-muted-foreground text-sm">
+                    Severity
+                  </th>
+                  <th className="text-left p-4 font-medium text-muted-foreground text-sm">
+                    Status
+                  </th>
                 </tr>
               </thead>
               <tbody>

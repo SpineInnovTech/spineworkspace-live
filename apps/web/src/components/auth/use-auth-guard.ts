@@ -20,19 +20,19 @@ export const ADMIN_ONLY_MODULES: L1Module[] = ["RBAC", "Admin"];
 // ─── RBAC: Role-restricted modules ──────────────────────────────────────────
 // Maps module → set of CTX keys that may access it
 const MODULE_ACCESS_MAP: Partial<Record<L1Module, Set<CTXEnum>>> = {
-  "RBAC":      new Set(["CTX_BIZOPS"]),
-  "Admin":     new Set(["CTX_BIZOPS"]),
-  "Approvals": new Set(["CTX_BIZOPS", "CTX_FINANCE", "CTX_LEGAL"]),
-  "Pipeline":  new Set(["CTX_SALES", "CTX_BIZOPS", "CTX_REVOPS" as CTXEnum]),
-  "Deals":     new Set(["CTX_SALES", "CTX_BIZOPS"]),
-  "Forecasting": new Set(["CTX_SALES", "CTX_BIZOPS"]),
-  "Campaigns": new Set(["CTX_MARKETING", "CTX_BIZOPS"]),
+  RBAC: new Set(["CTX_BIZOPS"]),
+  Admin: new Set(["CTX_BIZOPS"]),
+  Approvals: new Set(["CTX_BIZOPS", "CTX_FINANCE", "CTX_LEGAL"]),
+  Pipeline: new Set(["CTX_SALES", "CTX_BIZOPS", "CTX_REVOPS" as CTXEnum]),
+  Deals: new Set(["CTX_SALES", "CTX_BIZOPS"]),
+  Forecasting: new Set(["CTX_SALES", "CTX_BIZOPS"]),
+  Campaigns: new Set(["CTX_MARKETING", "CTX_BIZOPS"]),
   "Email Studio": new Set(["CTX_MARKETING", "CTX_BIZOPS"]),
-  "Social":    new Set(["CTX_MARKETING", "CTX_BIZOPS"]),
-  "Attribution": new Set(["CTX_MARKETING", "CTX_BIZOPS"]),
-  "Risks":     new Set(["CTX_CS", "CTX_BIZOPS"]),
-  "Expansion": new Set(["CTX_CS", "CTX_BIZOPS"]),
-  "Subscriptions": new Set(["CTX_BIZOPS", "CTX_FINANCE"]),
+  Social: new Set(["CTX_MARKETING", "CTX_BIZOPS"]),
+  Attribution: new Set(["CTX_MARKETING", "CTX_BIZOPS"]),
+  Risks: new Set(["CTX_CS", "CTX_BIZOPS"]),
+  Expansion: new Set(["CTX_CS", "CTX_BIZOPS"]),
+  Subscriptions: new Set(["CTX_BIZOPS", "CTX_FINANCE"]),
   "AR/AP": new Set(["CTX_FINANCE", "CTX_BIZOPS"]),
 };
 

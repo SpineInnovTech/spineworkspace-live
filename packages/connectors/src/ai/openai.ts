@@ -1,5 +1,10 @@
 import axios, { AxiosInstance } from "axios";
-import { BaseConnector, ConnectorConfig, ConnectorError, ConnectorMetadata } from "@integratewise/connector-contracts";
+import {
+  BaseConnector,
+  ConnectorConfig,
+  ConnectorError,
+  ConnectorMetadata,
+} from "@integratewise/connector-contracts";
 
 // ============================================================================
 // OpenAI Connector — OpenAI API v1
@@ -22,7 +27,11 @@ export interface OpenAIChatMessage {
   role: "system" | "user" | "assistant" | "tool" | "function";
   content: string | null;
   name?: string;
-  tool_calls?: Array<{ id: string; type: "function"; function: { name: string; arguments: string } }>;
+  tool_calls?: Array<{
+    id: string;
+    type: "function";
+    function: { name: string; arguments: string };
+  }>;
   tool_call_id?: string;
 }
 
@@ -36,9 +45,15 @@ export interface OpenAIChatCompletionParams {
   stop?: string | string[];
   presence_penalty?: number;
   frequency_penalty?: number;
-  tools?: Array<{ type: "function"; function: { name: string; description?: string; parameters?: Record<string, any> } }>;
+  tools?: Array<{
+    type: "function";
+    function: { name: string; description?: string; parameters?: Record<string, any> };
+  }>;
   tool_choice?: "none" | "auto" | "required" | { type: "function"; function: { name: string } };
-  response_format?: { type: "text" | "json_object" | "json_schema"; json_schema?: Record<string, any> };
+  response_format?: {
+    type: "text" | "json_object" | "json_schema";
+    json_schema?: Record<string, any>;
+  };
   seed?: number;
   user?: string;
   stream?: boolean;
@@ -134,7 +149,11 @@ export interface OpenAIThreadMessage {
   created_at: number;
   thread_id: string;
   role: "user" | "assistant";
-  content: Array<{ type: "text" | "image_file"; text?: { value: string; annotations: any[] }; image_file?: { file_id: string } }>;
+  content: Array<{
+    type: "text" | "image_file";
+    text?: { value: string; annotations: any[] };
+    image_file?: { file_id: string };
+  }>;
   assistant_id: string | null;
   run_id: string | null;
   metadata: Record<string, string>;
@@ -146,7 +165,15 @@ export interface OpenAIRun {
   created_at: number;
   thread_id: string;
   assistant_id: string;
-  status: "queued" | "in_progress" | "requires_action" | "cancelling" | "cancelled" | "failed" | "completed" | "expired";
+  status:
+    | "queued"
+    | "in_progress"
+    | "requires_action"
+    | "cancelling"
+    | "cancelled"
+    | "failed"
+    | "completed"
+    | "expired";
   model: string;
   instructions: string | null;
   tools: Array<{ type: string }>;
@@ -182,7 +209,8 @@ export class OpenAIConnector extends BaseConnector {
         if (status === 429) throw new ConnectorError(`OpenAI rate limit exceeded: ${msg}`, error);
         if (status === 400) throw new ConnectorError(`OpenAI bad request: ${msg}`, error);
         if (status === 404) throw new ConnectorError(`OpenAI resource not found: ${msg}`, error);
-        if (status === 500 || status === 503) throw new ConnectorError(`OpenAI server error: ${msg}`, error);
+        if (status === 500 || status === 503)
+          throw new ConnectorError(`OpenAI server error: ${msg}`, error);
         throw new ConnectorError(`OpenAI API error: ${msg}`, error);
       }
     );
@@ -240,9 +268,24 @@ export class OpenAIConnector extends BaseConnector {
     }
   }
 
-  async *streamChatCompletion(params: OpenAIChatCompletionParams): AsyncGenerator<{ id: string; choices: Array<{ delta: Partial<OpenAIChatMessage>; finish_reason: string | null; index: number }> }, void, undefined> {
+  async *streamChatCompletion(params: OpenAIChatCompletionParams): AsyncGenerator<
+    {
+      id: string;
+      choices: Array<{
+        delta: Partial<OpenAIChatMessage>;
+        finish_reason: string | null;
+        index: number;
+      }>;
+    },
+    void,
+    undefined
+  > {
     try {
-      const response = await this.client.post("/chat/completions", { ...params, stream: true }, { responseType: "stream" });
+      const response = await this.client.post(
+        "/chat/completions",
+        { ...params, stream: true },
+        { responseType: "stream" }
+      );
       const stream = response.data;
       let buffer = "";
 
@@ -280,7 +323,11 @@ export class OpenAIConnector extends BaseConnector {
     }
   }
 
-  async createBatchEmbeddings(texts: string[], model: string = "text-embedding-3-small", batchSize: number = 2048): Promise<number[][]> {
+  async createBatchEmbeddings(
+    texts: string[],
+    model: string = "text-embedding-3-small",
+    batchSize: number = 2048
+  ): Promise<number[][]> {
     const allEmbeddings: number[][] = [];
     for (let i = 0; i < texts.length; i += batchSize) {
       const batch = texts.slice(i, i + batchSize);
@@ -319,7 +366,9 @@ export class OpenAIConnector extends BaseConnector {
   // ---------------------------------------------------------------------------
   async listFiles(purpose?: string): Promise<OpenAIFile[]> {
     try {
-      const response = await this.client.get("/files", { params: purpose ? { purpose } : undefined });
+      const response = await this.client.get("/files", {
+        params: purpose ? { purpose } : undefined,
+      });
       return response.data.data;
     } catch (error) {
       throw new ConnectorError("Failed to list OpenAI files", error);
@@ -356,7 +405,12 @@ export class OpenAIConnector extends BaseConnector {
   // ---------------------------------------------------------------------------
   // Assistants API
   // ---------------------------------------------------------------------------
-  async listAssistants(params?: { limit?: number; order?: "asc" | "desc"; after?: string; before?: string }): Promise<{ data: OpenAIAssistant[] }> {
+  async listAssistants(params?: {
+    limit?: number;
+    order?: "asc" | "desc";
+    after?: string;
+    before?: string;
+  }): Promise<{ data: OpenAIAssistant[] }> {
     try {
       const response = await this.client.get("/assistants", {
         params,
@@ -368,7 +422,14 @@ export class OpenAIConnector extends BaseConnector {
     }
   }
 
-  async createAssistant(body: { model: string; name?: string; description?: string; instructions?: string; tools?: Array<{ type: string; [key: string]: any }>; metadata?: Record<string, string> }): Promise<OpenAIAssistant> {
+  async createAssistant(body: {
+    model: string;
+    name?: string;
+    description?: string;
+    instructions?: string;
+    tools?: Array<{ type: string; [key: string]: any }>;
+    metadata?: Record<string, string>;
+  }): Promise<OpenAIAssistant> {
     try {
       const response = await this.client.post("/assistants", body, {
         headers: { "OpenAI-Beta": "assistants=v2" },
@@ -404,11 +465,18 @@ export class OpenAIConnector extends BaseConnector {
   // ---------------------------------------------------------------------------
   // Threads
   // ---------------------------------------------------------------------------
-  async createThread(messages?: Array<{ role: "user"; content: string }>, metadata?: Record<string, string>): Promise<OpenAIThread> {
+  async createThread(
+    messages?: Array<{ role: "user"; content: string }>,
+    metadata?: Record<string, string>
+  ): Promise<OpenAIThread> {
     try {
-      const response = await this.client.post("/threads", { messages, metadata }, {
-        headers: { "OpenAI-Beta": "assistants=v2" },
-      });
+      const response = await this.client.post(
+        "/threads",
+        { messages, metadata },
+        {
+          headers: { "OpenAI-Beta": "assistants=v2" },
+        }
+      );
       return response.data;
     } catch (error) {
       throw new ConnectorError("Failed to create thread", error);
@@ -440,7 +508,10 @@ export class OpenAIConnector extends BaseConnector {
   // ---------------------------------------------------------------------------
   // Thread Messages
   // ---------------------------------------------------------------------------
-  async listThreadMessages(threadId: string, params?: { limit?: number; order?: "asc" | "desc"; after?: string; before?: string }): Promise<{ data: OpenAIThreadMessage[] }> {
+  async listThreadMessages(
+    threadId: string,
+    params?: { limit?: number; order?: "asc" | "desc"; after?: string; before?: string }
+  ): Promise<{ data: OpenAIThreadMessage[] }> {
     try {
       const response = await this.client.get(`/threads/${threadId}/messages`, {
         params,
@@ -452,11 +523,20 @@ export class OpenAIConnector extends BaseConnector {
     }
   }
 
-  async addThreadMessage(threadId: string, content: string, role: "user" = "user", metadata?: Record<string, string>): Promise<OpenAIThreadMessage> {
+  async addThreadMessage(
+    threadId: string,
+    content: string,
+    role: "user" = "user",
+    metadata?: Record<string, string>
+  ): Promise<OpenAIThreadMessage> {
     try {
-      const response = await this.client.post(`/threads/${threadId}/messages`, { role, content, metadata }, {
-        headers: { "OpenAI-Beta": "assistants=v2" },
-      });
+      const response = await this.client.post(
+        `/threads/${threadId}/messages`,
+        { role, content, metadata },
+        {
+          headers: { "OpenAI-Beta": "assistants=v2" },
+        }
+      );
       return response.data;
     } catch (error) {
       throw new ConnectorError(`Failed to add message to thread ${threadId}`, error);
@@ -466,11 +546,19 @@ export class OpenAIConnector extends BaseConnector {
   // ---------------------------------------------------------------------------
   // Runs
   // ---------------------------------------------------------------------------
-  async createRun(threadId: string, assistantId: string, options?: { instructions?: string; model?: string; tools?: any[] }): Promise<OpenAIRun> {
+  async createRun(
+    threadId: string,
+    assistantId: string,
+    options?: { instructions?: string; model?: string; tools?: any[] }
+  ): Promise<OpenAIRun> {
     try {
-      const response = await this.client.post(`/threads/${threadId}/runs`, { assistant_id: assistantId, ...options }, {
-        headers: { "OpenAI-Beta": "assistants=v2" },
-      });
+      const response = await this.client.post(
+        `/threads/${threadId}/runs`,
+        { assistant_id: assistantId, ...options },
+        {
+          headers: { "OpenAI-Beta": "assistants=v2" },
+        }
+      );
       return response.data;
     } catch (error) {
       throw new ConnectorError(`Failed to create run in thread ${threadId}`, error);
@@ -499,11 +587,19 @@ export class OpenAIConnector extends BaseConnector {
     }
   }
 
-  async submitToolOutputs(threadId: string, runId: string, toolOutputs: Array<{ tool_call_id: string; output: string }>): Promise<OpenAIRun> {
+  async submitToolOutputs(
+    threadId: string,
+    runId: string,
+    toolOutputs: Array<{ tool_call_id: string; output: string }>
+  ): Promise<OpenAIRun> {
     try {
-      const response = await this.client.post(`/threads/${threadId}/runs/${runId}/submit_tool_outputs`, { tool_outputs: toolOutputs }, {
-        headers: { "OpenAI-Beta": "assistants=v2" },
-      });
+      const response = await this.client.post(
+        `/threads/${threadId}/runs/${runId}/submit_tool_outputs`,
+        { tool_outputs: toolOutputs },
+        {
+          headers: { "OpenAI-Beta": "assistants=v2" },
+        }
+      );
       return response.data;
     } catch (error) {
       throw new ConnectorError(`Failed to submit tool outputs for run ${runId}`, error);

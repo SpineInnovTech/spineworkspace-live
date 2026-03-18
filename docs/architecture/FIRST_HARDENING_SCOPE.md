@@ -8,12 +8,12 @@ Single reference for the **exact** order of first hardening. **Prerequisite: the
 
 ## Sequence (four milestones — after workspace is robust)
 
-| Order | Milestone | Scope | Outcome |
-|-------|-----------|--------|---------|
-| **1** | **MuleSoft Account Success** | Deepest first. CS domain (CUSTOMER_SUCCESS), Account Success shell (6 sections, 18 views), MuleSoft spine (`cs.*`). One full flow: onboarding → workspace → Account Success → AI recommendation → review → action → audit. | Flagship "MuleSoft Account Success Excellence" complete. |
-| **2** | **IntegrateWise Business Ops** | Run IntegrateWise's own business **completely** on the IntegrateWise platform. Dogfooding tenants (`integratewise-business`, integratewise-ai-workspace-temp); 12 departments × spine; all ops on-platform. | Platform proven by own operations. |
-| **3** | **Automotive industry expansion** | Add Automotive vertical: industry schema (Vehicle, VIN, warranty, parts), canonical fields, connectors; Loader/Normalizer entity types; Spine and Depth Matrix extended for Automotive. | Automotive-ready for next customer. |
-| **4** | **SGA Automobiles, Coimbatore — Business Owners — Complete** | First named customer: **SGA Automobiles, Coimbatore**. Persona: **Business Owners**. Complete experience: onboarding, workspace, Automotive + relevant departments, governance, audit. | First external Automotive customer live. |
+| Order | Milestone                                                    | Scope                                                                                                                                                                                                                      | Outcome                                                  |
+| ----- | ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| **1** | **MuleSoft Account Success**                                 | Deepest first. CS domain (CUSTOMER_SUCCESS), Account Success shell (6 sections, 18 views), MuleSoft spine (`cs.*`). One full flow: onboarding → workspace → Account Success → AI recommendation → review → action → audit. | Flagship "MuleSoft Account Success Excellence" complete. |
+| **2** | **IntegrateWise Business Ops**                               | Run IntegrateWise's own business **completely** on the IntegrateWise platform. Dogfooding tenants (`integratewise-business`, integratewise-ai-workspace-temp); 12 departments × spine; all ops on-platform.                | Platform proven by own operations.                       |
+| **3** | **Automotive industry expansion**                            | Add Automotive vertical: industry schema (Vehicle, VIN, warranty, parts), canonical fields, connectors; Loader/Normalizer entity types; Spine and Depth Matrix extended for Automotive.                                    | Automotive-ready for next customer.                      |
+| **4** | **SGA Automobiles, Coimbatore — Business Owners — Complete** | First named customer: **SGA Automobiles, Coimbatore**. Persona: **Business Owners**. Complete experience: onboarding, workspace, Automotive + relevant departments, governance, audit.                                     | First external Automotive customer live.                 |
 
 ---
 

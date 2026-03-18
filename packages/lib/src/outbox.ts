@@ -8,33 +8,33 @@
  * @integratewise/lib
  */
 
-import { ResilientApiClient, ApiClientFactory } from './api-client';
-import { withApiResilience, createAppError } from './error-handling';
+import { ResilientApiClient, ApiClientFactory } from "./api-client";
+import { withApiResilience, createAppError } from "./error-handling";
 
 export interface OutboxEvent {
-  id: string
-  eventType: string
-  payload: Record<string, unknown>
-  destinationUrl?: string
-  tenantId: string
-  createdAt: Date
-  processedAt?: Date
-  attempts: number
-  maxAttempts: number
-  nextRetryAt?: Date
-  lastError?: string
-  status: "pending" | "processing" | "completed" | "failed" | "dead_letter"
+  id: string;
+  eventType: string;
+  payload: Record<string, unknown>;
+  destinationUrl?: string;
+  tenantId: string;
+  createdAt: Date;
+  processedAt?: Date;
+  attempts: number;
+  maxAttempts: number;
+  nextRetryAt?: Date;
+  lastError?: string;
+  status: "pending" | "processing" | "completed" | "failed" | "dead_letter";
 }
 
 export interface OutboxOptions {
   /** Default max retry attempts */
-  maxAttempts: number
+  maxAttempts: number;
   /** Base delay for exponential backoff (ms) */
-  baseDelayMs: number
+  baseDelayMs: number;
   /** Maximum delay between retries (ms) */
-  maxDelayMs: number
+  maxDelayMs: number;
   /** Batch size for processing */
-  batchSize: number
+  batchSize: number;
 }
 
 const DEFAULT_OPTIONS: OutboxOptions = {
@@ -42,14 +42,14 @@ const DEFAULT_OPTIONS: OutboxOptions = {
   baseDelayMs: 1000,
   maxDelayMs: 300_000, // 5 minutes
   batchSize: 50,
-}
+};
 
-export type EventHandler = (event: OutboxEvent) => Promise<void>
+export type EventHandler = (event: OutboxEvent) => Promise<void>;
 
 export interface OutboxProcessor {
-  handlers: Map<string, EventHandler>
-  registerHandler(eventType: string, handler: EventHandler): void
-  processEvent(event: OutboxEvent): Promise<boolean>
+  handlers: Map<string, EventHandler>;
+  registerHandler(eventType: string, handler: EventHandler): void;
+  processEvent(event: OutboxEvent): Promise<boolean>;
 }
 
 /**
@@ -81,7 +81,7 @@ CREATE INDEX IF NOT EXISTS idx_outbox_type ON outbox_events(event_type);
 -- Dead letter queue view
 CREATE OR REPLACE VIEW outbox_dead_letters AS
 SELECT * FROM outbox_events WHERE status = 'dead_letter';
-`
+`;
 
 /**
  * Calculate next retry time with exponential backoff
@@ -90,13 +90,10 @@ export function calculateNextRetry(
   attempts: number,
   options: OutboxOptions = DEFAULT_OPTIONS
 ): Date {
-  const delay = Math.min(
-    options.baseDelayMs * Math.pow(2, attempts),
-    options.maxDelayMs
-  )
+  const delay = Math.min(options.baseDelayMs * Math.pow(2, attempts), options.maxDelayMs);
   // Add jitter (±10%)
-  const jitter = delay * 0.1 * (Math.random() * 2 - 1)
-  return new Date(Date.now() + delay + jitter)
+  const jitter = delay * 0.1 * (Math.random() * 2 - 1);
+  return new Date(Date.now() + delay + jitter);
 }
 
 /**
@@ -116,7 +113,7 @@ export function createOutboxEvent(
     attempts: 0,
     maxAttempts: options?.maxAttempts ?? DEFAULT_OPTIONS.maxAttempts,
     status: "pending",
-  }
+  };
 }
 
 /**
@@ -198,121 +195,118 @@ export const outboxQueries = {
     FROM outbox_events
     GROUP BY status, event_type
   `,
-}
+};
 
 /**
  * Create an outbox processor with handlers
  */
 export function createOutboxProcessor(): OutboxProcessor {
-  const handlers = new Map<string, EventHandler>()
+  const handlers = new Map<string, EventHandler>();
 
   return {
     handlers,
 
     registerHandler(eventType: string, handler: EventHandler) {
-      handlers.set(eventType, handler)
+      handlers.set(eventType, handler);
     },
 
     async processEvent(event: OutboxEvent): Promise<boolean> {
-      const handler = handlers.get(event.eventType)
+      const handler = handlers.get(event.eventType);
       if (!handler) {
-        console.warn(`No handler for event type: ${event.eventType}`)
-        return false
+        console.warn(`No handler for event type: ${event.eventType}`);
+        return false;
       }
 
       try {
-        await handler(event)
-        return true
+        await handler(event);
+        return true;
       } catch (error) {
-        console.error(`Failed to process event ${event.id}:`, error)
-        throw error
+        console.error(`Failed to process event ${event.id}:`, error);
+        throw error;
       }
     },
-  }
+  };
 }
 
 /**
  * Enhanced webhook delivery handler factory with resilience patterns
  */
-export function createWebhookHandler(
-  options?: {
-    timeoutMs?: number;
-    headers?: Record<string, string>;
-    rateLimitType?: 'token-bucket' | 'sliding-window' | 'adaptive';
-    rateLimitConfig?: {
-      capacity?: number;
-      refillRate?: number;
-      windowSize?: number;
-      maxRequests?: number;
-      baseRate?: number;
-    };
-    retryConfig?: {
-      connectionMaxAttempts?: number;
-      rateLimitMaxAttempts?: number;
-      governorMaxAttempts?: number;
-    };
-  }
-): EventHandler {
-  const timeoutMs = options?.timeoutMs ?? 10_000
-  const defaultHeaders = options?.headers ?? {}
+export function createWebhookHandler(options?: {
+  timeoutMs?: number;
+  headers?: Record<string, string>;
+  rateLimitType?: "token-bucket" | "sliding-window" | "adaptive";
+  rateLimitConfig?: {
+    capacity?: number;
+    refillRate?: number;
+    windowSize?: number;
+    maxRequests?: number;
+    baseRate?: number;
+  };
+  retryConfig?: {
+    connectionMaxAttempts?: number;
+    rateLimitMaxAttempts?: number;
+    governorMaxAttempts?: number;
+  };
+}): EventHandler {
+  const timeoutMs = options?.timeoutMs ?? 10_000;
+  const defaultHeaders = options?.headers ?? {};
 
   // Create a resilient API client for webhook delivery
   const apiClient = new ResilientApiClient({
-    baseURL: '', // Will be set per request
+    baseURL: "", // Will be set per request
     timeout: timeoutMs,
-    rateLimitType: options?.rateLimitType || 'adaptive',
+    rateLimitType: options?.rateLimitType || "adaptive",
     rateLimitConfig: options?.rateLimitConfig || { baseRate: 10 }, // 10 requests per second default
     retryConfig: options?.retryConfig || {
       connectionMaxAttempts: 10,
       rateLimitMaxAttempts: 5,
-      governorMaxAttempts: 3
+      governorMaxAttempts: 3,
     },
-    headers: defaultHeaders
+    headers: defaultHeaders,
   });
 
   return async (event: OutboxEvent) => {
     if (!event.destinationUrl) {
-      throw createAppError('VALIDATION_ERROR', 'No destination URL for webhook delivery');
+      throw createAppError("VALIDATION_ERROR", "No destination URL for webhook delivery");
     }
 
     try {
       // Use the resilient API client for webhook delivery
       await apiClient.request({
-        method: 'POST',
+        method: "POST",
         path: event.destinationUrl, // Use full URL as path since baseURL is empty
         data: event.payload,
         headers: {
-          'X-Event-Type': event.eventType,
-          'X-Event-Id': event.id,
-          'X-Attempt': String(event.attempts),
-          'X-Tenant-Id': event.tenantId,
-          'X-Created-At': event.createdAt.toISOString(),
+          "X-Event-Type": event.eventType,
+          "X-Event-Id": event.id,
+          "X-Attempt": String(event.attempts),
+          "X-Tenant-Id": event.tenantId,
+          "X-Created-At": event.createdAt.toISOString(),
         },
-        correlationId: event.id // Use event ID as correlation ID
+        correlationId: event.id, // Use event ID as correlation ID
       });
 
       // Record success for adaptive rate limiter
       apiClient.recordSuccess();
-
     } catch (error) {
       // Record error for adaptive rate limiter
       apiClient.recordError();
 
       // Re-throw with more context
       throw createAppError(
-        'WEBHOOK_DELIVERY_FAILED',
-        `Webhook delivery failed: ${error instanceof Error ? error.message : 'Unknown error'}`,
+        "WEBHOOK_DELIVERY_FAILED",
+        `Webhook delivery failed: ${error instanceof Error ? error.message : "Unknown error"}`,
         {
-          operation: 'webhook_delivery',
+          operation: "webhook_delivery",
           eventId: event.id,
           eventType: event.eventType,
           destinationUrl: event.destinationUrl,
-          attempt: event.attempts
+          attempt: event.attempts,
         },
         error instanceof Error ? error : undefined
       );
     }
-  }
+  };
 }
 
 /**
@@ -346,6 +340,6 @@ export const EventTypes = {
   INVOICE_CREATED: "billing.invoice.created",
   INVOICE_PAID: "billing.invoice.paid",
   INVOICE_FAILED: "billing.invoice.failed",
-} as const
+} as const;
 
-export type EventType = (typeof EventTypes)[keyof typeof EventTypes]
+export type EventType = (typeof EventTypes)[keyof typeof EventTypes];

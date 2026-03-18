@@ -1,15 +1,14 @@
-
-import React, { useState, useEffect } from 'react';
-import { getTopics, saveTopic, deleteTopic } from '../services/api';
-import type { Topic, Cadence } from '../types';
+import React, { useState, useEffect } from "react";
+import { getTopics, saveTopic, deleteTopic } from "../services/api";
+import type { Topic, Cadence } from "../types";
 
 const TopicForm: React.FC<{
   onSave: () => void;
   editingTopic: Topic | null;
   setEditingTopic: (topic: Topic | null) => void;
 }> = ({ onSave, editingTopic, setEditingTopic }) => {
-  const [name, setName] = useState('');
-  const [cadence, setCadence] = useState<Cadence>('weekly');
+  const [name, setName] = useState("");
+  const [cadence, setCadence] = useState<Cadence>("weekly");
   const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
@@ -17,8 +16,8 @@ const TopicForm: React.FC<{
       setName(editingTopic.name);
       setCadence(editingTopic.cadence);
     } else {
-      setName('');
-      setCadence('weekly');
+      setName("");
+      setCadence("weekly");
     }
   }, [editingTopic]);
 
@@ -39,10 +38,14 @@ const TopicForm: React.FC<{
 
   return (
     <div className="bg-slate-800 p-6 rounded-lg shadow-lg">
-      <h2 className="text-xl font-bold text-white mb-4">{editingTopic ? 'Edit Topic' : 'Create New Topic'}</h2>
+      <h2 className="text-xl font-bold text-white mb-4">
+        {editingTopic ? "Edit Topic" : "Create New Topic"}
+      </h2>
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label htmlFor="topic-name" className="block text-sm font-medium text-slate-300 mb-1">Topic Name</label>
+          <label htmlFor="topic-name" className="block text-sm font-medium text-slate-300 mb-1">
+            Topic Name
+          </label>
           <input
             id="topic-name"
             type="text"
@@ -66,12 +69,20 @@ const TopicForm: React.FC<{
         </div>
         <div className="flex justify-end space-x-3 pt-2">
           {editingTopic && (
-            <button type="button" onClick={() => setEditingTopic(null)} className="px-4 py-2 text-sm font-semibold text-slate-300 bg-slate-700 rounded-md hover:bg-slate-600 transition-colors">
+            <button
+              type="button"
+              onClick={() => setEditingTopic(null)}
+              className="px-4 py-2 text-sm font-semibold text-slate-300 bg-slate-700 rounded-md hover:bg-slate-600 transition-colors"
+            >
               Cancel
             </button>
           )}
-          <button type="submit" disabled={isSaving} className="px-4 py-2 text-sm font-semibold text-white bg-sky-600 rounded-md hover:bg-sky-500 transition-colors disabled:bg-slate-600">
-            {isSaving ? 'Saving...' : (editingTopic ? 'Save Changes' : 'Create Topic')}
+          <button
+            type="submit"
+            disabled={isSaving}
+            className="px-4 py-2 text-sm font-semibold text-white bg-sky-600 rounded-md hover:bg-sky-500 transition-colors disabled:bg-slate-600"
+          >
+            {isSaving ? "Saving..." : editingTopic ? "Save Changes" : "Create Topic"}
           </button>
         </div>
       </form>
@@ -96,7 +107,7 @@ const TopicsPage: React.FC = () => {
   }, []);
 
   const handleDelete = async (topicId: string) => {
-    if (window.confirm('Are you sure you want to delete this topic?')) {
+    if (window.confirm("Are you sure you want to delete this topic?")) {
       await deleteTopic(topicId);
       fetchTopics();
     }
@@ -113,15 +124,25 @@ const TopicsPage: React.FC = () => {
               <div className="p-6 text-center text-slate-400">Loading topics...</div>
             ) : (
               <ul className="divide-y divide-slate-700">
-                {topics.map(topic => (
+                {topics.map((topic) => (
                   <li key={topic.id} className="p-4 flex justify-between items-center">
                     <div>
                       <p className="font-semibold text-slate-200">{topic.name}</p>
                       <p className="text-sm text-slate-400 capitalize">{topic.cadence} Sync</p>
                     </div>
                     <div className="space-x-2">
-                      <button onClick={() => setEditingTopic(topic)} className="text-sky-400 hover:text-sky-300 text-sm font-medium">Edit</button>
-                      <button onClick={() => handleDelete(topic.id)} className="text-red-400 hover:text-red-300 text-sm font-medium">Delete</button>
+                      <button
+                        onClick={() => setEditingTopic(topic)}
+                        className="text-sky-400 hover:text-sky-300 text-sm font-medium"
+                      >
+                        Edit
+                      </button>
+                      <button
+                        onClick={() => handleDelete(topic.id)}
+                        className="text-red-400 hover:text-red-300 text-sm font-medium"
+                      >
+                        Delete
+                      </button>
                     </div>
                   </li>
                 ))}
@@ -130,7 +151,11 @@ const TopicsPage: React.FC = () => {
           </div>
         </div>
         <div>
-          <TopicForm onSave={fetchTopics} editingTopic={editingTopic} setEditingTopic={setEditingTopic} />
+          <TopicForm
+            onSave={fetchTopics}
+            editingTopic={editingTopic}
+            setEditingTopic={setEditingTopic}
+          />
         </div>
       </div>
     </div>

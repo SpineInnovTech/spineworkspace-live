@@ -9,6 +9,26 @@ binding = "GITHUB_WEBHOOK_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "GITHUB_WEBHOOK_SECRET"
 
+[[secrets_store_secrets]]
+binding = "HUBSPOT_WEBHOOK_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "HUBSPOT_WEBHOOK_SECRET"
+
+[[secrets_store_secrets]]
+binding = "SALESFORCE_WEBHOOK_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "SALESFORCE_WEBHOOK_SECRET"
+
+[[secrets_store_secrets]]
+binding = "STRIPE_WEBHOOK_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "STRIPE_WEBHOOK_SECRET"
+
+[[secrets_store_secrets]]
+binding = "SLACK_SIGNING_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "SLACK_SIGNING_SECRET"
+
 # Service bindings
 [[services]]
 binding = "BFF"

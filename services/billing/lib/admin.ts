@@ -65,9 +65,12 @@ export async function isAdminByEmail(db: D1Database, email: string): Promise<boo
     if (email === founderEmail) return true;
 
     // Check D1 admin allowlist (if table exists)
-    const result = await db.prepare(
-      "SELECT 1 FROM tenant_subscriptions ts JOIN product_skus ps ON ts.sku_id = ps.id WHERE ts.tenant_id = (SELECT id FROM tenants WHERE owner_email = ? LIMIT 1) AND ps.tier = 'enterprise' AND ts.status = 'active' LIMIT 1"
-    ).bind(email).first();
+    const result = await db
+      .prepare(
+        "SELECT 1 FROM tenant_subscriptions ts JOIN product_skus ps ON ts.sku_id = ps.id WHERE ts.tenant_id = (SELECT id FROM tenants WHERE owner_email = ? LIMIT 1) AND ps.tier = 'enterprise' AND ts.status = 'active' LIMIT 1"
+      )
+      .bind(email)
+      .first();
 
     // Enterprise tier users get admin access
     return !!result;
@@ -95,25 +98,27 @@ export async function overrideEntitlement(
   }
 
   // Record the override
-  await db.prepare(
-    `INSERT INTO tenant_subscriptions (id, tenant_id, sku_id, status, activated_at, gateway)
+  await db
+    .prepare(
+      `INSERT INTO tenant_subscriptions (id, tenant_id, sku_id, status, activated_at, gateway)
      VALUES (?, ?, ?, 'active', datetime('now'), 'admin_override')`
-  ).bind(
-    `override_${crypto.randomUUID()}`,
-    tenantId,
-    `override_${entitlementKey}`,
-  ).run();
+    )
+    .bind(`override_${crypto.randomUUID()}`, tenantId, `override_${entitlementKey}`)
+    .run();
 
   // Audit log
-  await db.prepare(
-    `INSERT INTO payment_transactions (id, tenant_id, sku_id, gateway, gateway_session_id, amount_cents, currency, status, created_at, updated_at)
+  await db
+    .prepare(
+      `INSERT INTO payment_transactions (id, tenant_id, sku_id, gateway, gateway_session_id, amount_cents, currency, status, created_at, updated_at)
      VALUES (?, ?, ?, 'admin_override', ?, 0, 'usd', 'completed', datetime('now'), datetime('now'))`
-  ).bind(
-    crypto.randomUUID(),
-    tenantId,
-    `override_${entitlementKey}`,
-    JSON.stringify({ actor: options.actorId, reason: options.reason, value }),
-  ).run();
+    )
+    .bind(
+      crypto.randomUUID(),
+      tenantId,
+      `override_${entitlementKey}`,
+      JSON.stringify({ actor: options.actorId, reason: options.reason, value })
+    )
+    .run();
 }
 
 /**
@@ -131,19 +136,25 @@ export async function forceSubscriptionStatus(
     throw new Error("Admin overrides not allowed in production");
   }
 
-  await db.prepare(
-    `UPDATE tenant_subscriptions SET status = ? WHERE tenant_id = ? AND status != 'cancelled'`
-  ).bind(status, tenantId).run();
+  await db
+    .prepare(
+      `UPDATE tenant_subscriptions SET status = ? WHERE tenant_id = ? AND status != 'cancelled'`
+    )
+    .bind(status, tenantId)
+    .run();
 
   // Audit
-  await db.prepare(
-    `INSERT INTO payment_transactions (id, tenant_id, sku_id, gateway, gateway_session_id, amount_cents, currency, status, created_at)
+  await db
+    .prepare(
+      `INSERT INTO payment_transactions (id, tenant_id, sku_id, gateway, gateway_session_id, amount_cents, currency, status, created_at)
      VALUES (?, ?, 'admin_status_change', 'admin_override', ?, 0, 'usd', 'completed', datetime('now'))`
-  ).bind(
-    crypto.randomUUID(),
-    tenantId,
-    JSON.stringify({ actor: options.actorId, reason: options.reason, new_status: status }),
-  ).run();
+    )
+    .bind(
+      crypto.randomUUID(),
+      tenantId,
+      JSON.stringify({ actor: options.actorId, reason: options.reason, new_status: status })
+    )
+    .run();
 }
 
 /**

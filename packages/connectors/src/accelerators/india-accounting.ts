@@ -1,6 +1,9 @@
-import { z } from "zod";
-import { BaseAccelerator, AcceleratorConfig, AcceleratorError } from "@integratewise/connector-contracts";
-import { ZohoBooksConnector, ZohoInvoice, ZohoCustomer } from "../accounting/zoho-books";
+import {
+  BaseAccelerator,
+  AcceleratorConfig,
+  AcceleratorError,
+} from "@integratewise/connector-contracts";
+import { ZohoBooksConnector, ZohoInvoice } from "../accounting/zoho-books";
 import { IndiaFilingsConnector } from "../compliance/indiafilings";
 import { GSTPortalConnector, GSTR3BData } from "../compliance/gst-portal";
 
@@ -225,10 +228,7 @@ export class IndiaAccountingAccelerator extends BaseAccelerator {
     };
   }
 
-  private generateComplianceRecommendations(
-    gstMetrics: any,
-    gstFilingStatus: string
-  ): string[] {
+  private generateComplianceRecommendations(gstMetrics: any, gstFilingStatus: string): string[] {
     const recommendations: string[] = [];
 
     if (gstFilingStatus === "pending") {
@@ -236,11 +236,16 @@ export class IndiaAccountingAccelerator extends BaseAccelerator {
     }
 
     if (gstMetrics.netLiability > 10000) {
-      recommendations.push("High GST liability detected. Consider quarterly payments to manage cash flow.");
+      recommendations.push(
+        "High GST liability detected. Consider quarterly payments to manage cash flow."
+      );
     }
 
-    if (gstMetrics.totalRevenue > 5000000) { // 50 lakhs
-      recommendations.push("Business exceeds GST threshold. Ensure all GST compliances are up to date.");
+    if (gstMetrics.totalRevenue > 5000000) {
+      // 50 lakhs
+      recommendations.push(
+        "Business exceeds GST threshold. Ensure all GST compliances are up to date."
+      );
     }
 
     return recommendations;
@@ -303,15 +308,15 @@ export class IndiaAccountingAccelerator extends BaseAccelerator {
     gstCompliance: GSTFiling[],
     tdsCompliance: TDSFiling[]
   ): "compliant" | "warning" | "non-compliant" {
-    const hasOverdueGST = gstCompliance.some(f => f.status === "overdue");
-    const hasOverdueTDS = tdsCompliance.some(f => f.status === "overdue");
+    const hasOverdueGST = gstCompliance.some((f) => f.status === "overdue");
+    const hasOverdueTDS = tdsCompliance.some((f) => f.status === "overdue");
 
     if (hasOverdueGST || hasOverdueTDS) {
       return "non-compliant";
     }
 
-    const hasPendingGST = gstCompliance.some(f => f.status === "pending");
-    const hasPendingTDS = tdsCompliance.some(f => f.status === "pending");
+    const hasPendingGST = gstCompliance.some((f) => f.status === "pending");
+    const hasPendingTDS = tdsCompliance.some((f) => f.status === "pending");
 
     if (hasPendingGST || hasPendingTDS) {
       return "warning";
@@ -327,25 +332,27 @@ export class IndiaAccountingAccelerator extends BaseAccelerator {
       gstin: this.config.company.gstin,
       period,
       section_3_1_a: 100000, // Outward taxable supplies
-      section_3_1_b: 0,      // Zero rated supplies
-      section_3_1_c: 0,      // Nil rated/exempted
-      section_3_1_d: 0,      // Inward supplies (RCM)
-      section_3_1_e: 0,      // Non-GST outward supplies
+      section_3_1_b: 0, // Zero rated supplies
+      section_3_1_c: 0, // Nil rated/exempted
+      section_3_1_d: 0, // Inward supplies (RCM)
+      section_3_1_e: 0, // Non-GST outward supplies
       section_3_2_a_1: 18000, // IGST
-      section_3_2_a_2: 0,     // CGST
-      section_3_2_a_3: 0,     // SGST/UTGST
-      section_3_2_a_4: 0,     // Cess
-      section_4_a_1: 0,       // ITC from imports
-      section_4_a_2: 5000,    // ITC from inward supplies
-      section_4_a_3: 0,       // ITC under reverse charge
-      section_4_a_4: 0,       // ITC from all other sources
-      section_5_1: 0,         // Interest
-      section_5_2: 0,         // Late fee
+      section_3_2_a_2: 0, // CGST
+      section_3_2_a_3: 0, // SGST/UTGST
+      section_3_2_a_4: 0, // Cess
+      section_4_a_1: 0, // ITC from imports
+      section_4_a_2: 5000, // ITC from inward supplies
+      section_4_a_3: 0, // ITC under reverse charge
+      section_4_a_4: 0, // ITC from all other sources
+      section_5_1: 0, // Interest
+      section_5_2: 0, // Late fee
     };
   }
 }
 
 // Factory function for creating India Accounting Accelerator
-export function createIndiaAccountingAccelerator(config: IndiaAccountingConfig): IndiaAccountingAccelerator {
+export function createIndiaAccountingAccelerator(
+  config: IndiaAccountingConfig
+): IndiaAccountingAccelerator {
   return new IndiaAccountingAccelerator(config);
 }

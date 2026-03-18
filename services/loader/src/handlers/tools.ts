@@ -3,13 +3,9 @@
  * Registry, health checks, and tool management
  */
 
-import type { Context } from 'hono';
-import {
-  TOOL_REGISTRY,
-  getToolConfig,
-  getToolsByCategory,
-} from '../lib/tool-registry';
-import { createHealthCheckHandler } from '../lib/generic-handler';
+import type { Context } from "hono";
+import { TOOL_REGISTRY, getToolConfig, getToolsByCategory } from "../lib/tool-registry";
+import { createHealthCheckHandler } from "../lib/generic-handler";
 
 type Log = {
   info: (message: string, data?: Record<string, unknown>) => void;
@@ -21,9 +17,9 @@ type Log = {
  * Get all tools registry
  */
 export async function toolsRegistryHandler(c: Context) {
-  const log = c.get('log') as Log;
-  const category = c.req.query('category');
-  const enabled = c.req.query('enabled');
+  const log = c.get("log") as Log;
+  const category = c.req.query("category");
+  const enabled = c.req.query("enabled");
 
   let tools = TOOL_REGISTRY;
 
@@ -33,24 +29,24 @@ export async function toolsRegistryHandler(c: Context) {
   }
 
   // Filter by enabled status
-  if (enabled === 'true') {
-    tools = tools.filter(t => t.enabled);
-  } else if (enabled === 'false') {
-    tools = tools.filter(t => !t.enabled);
+  if (enabled === "true") {
+    tools = tools.filter((t) => t.enabled);
+  } else if (enabled === "false") {
+    tools = tools.filter((t) => !t.enabled);
   }
 
-  log.info('Tools registry requested', { category, enabled, count: tools.length });
+  log.info("Tools registry requested", { category, enabled, count: tools.length });
 
   return c.json({
     tools,
     total: tools.length,
-    enabled: tools.filter(t => t.enabled).length,
+    enabled: tools.filter((t) => t.enabled).length,
     categories: {
-      integration: tools.filter(t => t.category === 'integration').length,
-      cron: tools.filter(t => t.category === 'cron').length,
-      loader: tools.filter(t => t.category === 'loader').length,
-      api: tools.filter(t => t.category === 'api').length,
-      system: tools.filter(t => t.category === 'system').length,
+      integration: tools.filter((t) => t.category === "integration").length,
+      cron: tools.filter((t) => t.category === "cron").length,
+      loader: tools.filter((t) => t.category === "loader").length,
+      api: tools.filter((t) => t.category === "api").length,
+      system: tools.filter((t) => t.category === "system").length,
     },
   });
 }
@@ -59,14 +55,14 @@ export async function toolsRegistryHandler(c: Context) {
  * Get specific tool info
  */
 export async function toolInfoHandler(c: Context) {
-  const log = c.get('log') as Log;
-  const toolId = c.req.param('id');
+  const log = c.get("log") as Log;
+  const toolId = c.req.param("id");
 
   const tool = getToolConfig(toolId);
 
   if (!tool) {
-    log.warn('Tool not found', { toolId });
-    return c.json({ error: 'Tool not found' }, 404);
+    log.warn("Tool not found", { toolId });
+    return c.json({ error: "Tool not found" }, 404);
   }
 
   return c.json(tool);
@@ -76,38 +72,37 @@ export async function toolInfoHandler(c: Context) {
  * Health check for all tools
  */
 export async function toolsHealthHandler(c: Context) {
-
   const healthChecks = await Promise.allSettled(
-    TOOL_REGISTRY.map(async tool => {
+    TOOL_REGISTRY.map(async (tool) => {
       try {
         // For now, just check if tool is enabled
         // In production, you might want to ping each tool's health endpoint
         return {
           id: tool.id,
           name: tool.name,
-          status: tool.enabled ? 'enabled' : 'disabled',
+          status: tool.enabled ? "enabled" : "disabled",
           category: tool.category,
         };
       } catch (error) {
         return {
           id: tool.id,
           name: tool.name,
-          status: 'error',
-          error: error instanceof Error ? error.message : 'Unknown error',
+          status: "error",
+          error: error instanceof Error ? error.message : "Unknown error",
         };
       }
-    }),
+    })
   );
 
-  const results = healthChecks.map(result =>
-    result.status === 'fulfilled' ? result.value : { status: 'error' },
+  const results = healthChecks.map((result) =>
+    result.status === "fulfilled" ? result.value : { status: "error" }
   );
 
-  const healthy = results.filter(r => r.status === 'enabled').length;
+  const healthy = results.filter((r) => r.status === "enabled").length;
   const total = results.length;
 
   return c.json({
-    status: healthy === total ? 'healthy' : 'degraded',
+    status: healthy === total ? "healthy" : "degraded",
     healthy,
     total,
     tools: results,
@@ -122,7 +117,7 @@ export function createToolHealthHandler(toolId: string): (c: Context) => Promise
   const tool = getToolConfig(toolId);
   if (!tool) {
     return async (c: Context) => {
-      return c.json({ error: 'Tool not found' }, 404);
+      return c.json({ error: "Tool not found" }, 404);
     };
   }
 

@@ -1,5 +1,10 @@
 import axios, { AxiosInstance } from "axios";
-import { BaseConnector, ConnectorConfig, ConnectorError, ConnectorMetadata } from "@integratewise/connector-contracts";
+import {
+  BaseConnector,
+  ConnectorConfig,
+  ConnectorError,
+  ConnectorMetadata,
+} from "@integratewise/connector-contracts";
 
 // ============================================================================
 // Google Calendar Connector — Google Calendar API v3
@@ -100,16 +105,27 @@ export class GoogleCalendarConnector extends BaseConnector {
     this.client.interceptors.response.use(
       (response) => response,
       async (error) => {
-        if (error.response?.status === 401 && config.refreshToken && config.clientId && config.clientSecret) {
+        if (
+          error.response?.status === 401 &&
+          config.refreshToken &&
+          config.clientId &&
+          config.clientSecret
+        ) {
           const newToken = await this.refreshAccessToken();
           this.client.defaults.headers.Authorization = `Bearer ${newToken}`;
           error.config.headers.Authorization = `Bearer ${newToken}`;
           return this.client.request(error.config);
         }
-        if (error.response?.status === 403) throw new ConnectorError("Google Calendar permission denied", error);
-        if (error.response?.status === 404) throw new ConnectorError("Google Calendar resource not found", error);
-        if (error.response?.status === 429) throw new ConnectorError("Google Calendar rate limit exceeded", error);
-        throw new ConnectorError(`Google Calendar API error: ${error.response?.data?.error?.message || error.message}`, error);
+        if (error.response?.status === 403)
+          throw new ConnectorError("Google Calendar permission denied", error);
+        if (error.response?.status === 404)
+          throw new ConnectorError("Google Calendar resource not found", error);
+        if (error.response?.status === 429)
+          throw new ConnectorError("Google Calendar rate limit exceeded", error);
+        throw new ConnectorError(
+          `Google Calendar API error: ${error.response?.data?.error?.message || error.message}`,
+          error
+        );
       }
     );
   }
@@ -147,7 +163,11 @@ export class GoogleCalendarConnector extends BaseConnector {
   // ---------------------------------------------------------------------------
   // Calendar List
   // ---------------------------------------------------------------------------
-  async listCalendars(params?: { minAccessRole?: string; showHidden?: boolean; pageToken?: string }): Promise<{ items: CalendarInfo[]; nextPageToken?: string }> {
+  async listCalendars(params?: {
+    minAccessRole?: string;
+    showHidden?: boolean;
+    pageToken?: string;
+  }): Promise<{ items: CalendarInfo[]; nextPageToken?: string }> {
     try {
       const response = await this.client.get("/users/me/calendarList", { params });
       return response.data;
@@ -165,7 +185,10 @@ export class GoogleCalendarConnector extends BaseConnector {
     }
   }
 
-  async createCalendar(summary: string, options?: { description?: string; timeZone?: string }): Promise<CalendarInfo> {
+  async createCalendar(
+    summary: string,
+    options?: { description?: string; timeZone?: string }
+  ): Promise<CalendarInfo> {
     try {
       const response = await this.client.post("/calendars", { summary, ...options });
       return response.data;
@@ -185,13 +208,18 @@ export class GoogleCalendarConnector extends BaseConnector {
   // ---------------------------------------------------------------------------
   // Events
   // ---------------------------------------------------------------------------
-  async listEvents(params?: CalendarListParams): Promise<{ items: CalendarEvent[]; nextPageToken?: string; nextSyncToken?: string }> {
+  async listEvents(
+    params?: CalendarListParams
+  ): Promise<{ items: CalendarEvent[]; nextPageToken?: string; nextSyncToken?: string }> {
     try {
       const calendarId = params?.calendarId || "primary";
       const { calendarId: _, ...queryParams } = params || {};
-      const response = await this.client.get(`/calendars/${encodeURIComponent(calendarId)}/events`, {
-        params: { maxResults: 250, singleEvents: true, orderBy: "startTime", ...queryParams },
-      });
+      const response = await this.client.get(
+        `/calendars/${encodeURIComponent(calendarId)}/events`,
+        {
+          params: { maxResults: 250, singleEvents: true, orderBy: "startTime", ...queryParams },
+        }
+      );
       return response.data;
     } catch (error) {
       throw new ConnectorError("Failed to list calendar events", error);
@@ -200,26 +228,32 @@ export class GoogleCalendarConnector extends BaseConnector {
 
   async getEvent(eventId: string, calendarId: string = "primary"): Promise<CalendarEvent> {
     try {
-      const response = await this.client.get(`/calendars/${encodeURIComponent(calendarId)}/events/${eventId}`);
+      const response = await this.client.get(
+        `/calendars/${encodeURIComponent(calendarId)}/events/${eventId}`
+      );
       return response.data;
     } catch (error) {
       throw new ConnectorError(`Failed to get event ${eventId}`, error);
     }
   }
 
-  async createEvent(event: {
-    summary: string;
-    description?: string;
-    location?: string;
-    start: { dateTime?: string; date?: string; timeZone?: string };
-    end: { dateTime?: string; date?: string; timeZone?: string };
-    attendees?: Array<{ email: string; optional?: boolean }>;
-    recurrence?: string[];
-    reminders?: any;
-    conferenceDataVersion?: number;
-    visibility?: string;
-    colorId?: string;
-  }, calendarId: string = "primary", sendUpdates: "all" | "externalOnly" | "none" = "none"): Promise<CalendarEvent> {
+  async createEvent(
+    event: {
+      summary: string;
+      description?: string;
+      location?: string;
+      start: { dateTime?: string; date?: string; timeZone?: string };
+      end: { dateTime?: string; date?: string; timeZone?: string };
+      attendees?: Array<{ email: string; optional?: boolean }>;
+      recurrence?: string[];
+      reminders?: any;
+      conferenceDataVersion?: number;
+      visibility?: string;
+      colorId?: string;
+    },
+    calendarId: string = "primary",
+    sendUpdates: "all" | "externalOnly" | "none" = "none"
+  ): Promise<CalendarEvent> {
     try {
       const response = await this.client.post(
         `/calendars/${encodeURIComponent(calendarId)}/events`,
@@ -232,7 +266,12 @@ export class GoogleCalendarConnector extends BaseConnector {
     }
   }
 
-  async updateEvent(eventId: string, updates: Partial<CalendarEvent>, calendarId: string = "primary", sendUpdates: "all" | "externalOnly" | "none" = "none"): Promise<CalendarEvent> {
+  async updateEvent(
+    eventId: string,
+    updates: Partial<CalendarEvent>,
+    calendarId: string = "primary",
+    sendUpdates: "all" | "externalOnly" | "none" = "none"
+  ): Promise<CalendarEvent> {
     try {
       const response = await this.client.patch(
         `/calendars/${encodeURIComponent(calendarId)}/events/${eventId}`,
@@ -245,7 +284,11 @@ export class GoogleCalendarConnector extends BaseConnector {
     }
   }
 
-  async deleteEvent(eventId: string, calendarId: string = "primary", sendUpdates: "all" | "externalOnly" | "none" = "none"): Promise<void> {
+  async deleteEvent(
+    eventId: string,
+    calendarId: string = "primary",
+    sendUpdates: "all" | "externalOnly" | "none" = "none"
+  ): Promise<void> {
     try {
       await this.client.delete(`/calendars/${encodeURIComponent(calendarId)}/events/${eventId}`, {
         params: { sendUpdates },
@@ -255,7 +298,11 @@ export class GoogleCalendarConnector extends BaseConnector {
     }
   }
 
-  async moveEvent(eventId: string, destinationCalendarId: string, sourceCalendarId: string = "primary"): Promise<CalendarEvent> {
+  async moveEvent(
+    eventId: string,
+    destinationCalendarId: string,
+    sourceCalendarId: string = "primary"
+  ): Promise<CalendarEvent> {
     try {
       const response = await this.client.post(
         `/calendars/${encodeURIComponent(sourceCalendarId)}/events/${eventId}/move`,
@@ -287,7 +334,11 @@ export class GoogleCalendarConnector extends BaseConnector {
   // ---------------------------------------------------------------------------
   // Event Instances (recurring events)
   // ---------------------------------------------------------------------------
-  async listEventInstances(eventId: string, calendarId: string = "primary", params?: { timeMin?: string; timeMax?: string; maxResults?: number }): Promise<{ items: CalendarEvent[] }> {
+  async listEventInstances(
+    eventId: string,
+    calendarId: string = "primary",
+    params?: { timeMin?: string; timeMax?: string; maxResults?: number }
+  ): Promise<{ items: CalendarEvent[] }> {
     try {
       const response = await this.client.get(
         `/calendars/${encodeURIComponent(calendarId)}/events/${eventId}/instances`,
@@ -302,7 +353,9 @@ export class GoogleCalendarConnector extends BaseConnector {
   // ---------------------------------------------------------------------------
   // Free/Busy
   // ---------------------------------------------------------------------------
-  async queryFreeBusy(request: FreeBusyRequest): Promise<Record<string, { busy: Array<{ start: string; end: string }> }>> {
+  async queryFreeBusy(
+    request: FreeBusyRequest
+  ): Promise<Record<string, { busy: Array<{ start: string; end: string }> }>> {
     try {
       const response = await this.client.post("/freeBusy", request);
       return response.data.calendars;
@@ -314,14 +367,20 @@ export class GoogleCalendarConnector extends BaseConnector {
   // ---------------------------------------------------------------------------
   // Watch (push notifications)
   // ---------------------------------------------------------------------------
-  async watchEvents(calendarId: string, channel: { id: string; address: string; expiration?: number }): Promise<{ resourceId: string; expiration: string }> {
+  async watchEvents(
+    calendarId: string,
+    channel: { id: string; address: string; expiration?: number }
+  ): Promise<{ resourceId: string; expiration: string }> {
     try {
-      const response = await this.client.post(`/calendars/${encodeURIComponent(calendarId)}/events/watch`, {
-        id: channel.id,
-        type: "web_hook",
-        address: channel.address,
-        expiration: channel.expiration,
-      });
+      const response = await this.client.post(
+        `/calendars/${encodeURIComponent(calendarId)}/events/watch`,
+        {
+          id: channel.id,
+          type: "web_hook",
+          address: channel.address,
+          expiration: channel.expiration,
+        }
+      );
       return response.data;
     } catch (error) {
       throw new ConnectorError(`Failed to watch calendar ${calendarId}`, error);
@@ -339,15 +398,21 @@ export class GoogleCalendarConnector extends BaseConnector {
   // ---------------------------------------------------------------------------
   // Incremental sync
   // ---------------------------------------------------------------------------
-  async syncEvents(syncToken: string, calendarId: string = "primary"): Promise<{
+  async syncEvents(
+    syncToken: string,
+    calendarId: string = "primary"
+  ): Promise<{
     items: CalendarEvent[];
     nextSyncToken?: string;
     nextPageToken?: string;
   }> {
     try {
-      const response = await this.client.get(`/calendars/${encodeURIComponent(calendarId)}/events`, {
-        params: { syncToken },
-      });
+      const response = await this.client.get(
+        `/calendars/${encodeURIComponent(calendarId)}/events`,
+        {
+          params: { syncToken },
+        }
+      );
       return response.data;
     } catch (error: any) {
       // 410 Gone means sync token expired, need full sync
@@ -361,7 +426,10 @@ export class GoogleCalendarConnector extends BaseConnector {
   // ---------------------------------------------------------------------------
   // Helpers
   // ---------------------------------------------------------------------------
-  async getUpcomingEvents(hours: number = 24, calendarId: string = "primary"): Promise<CalendarEvent[]> {
+  async getUpcomingEvents(
+    hours: number = 24,
+    calendarId: string = "primary"
+  ): Promise<CalendarEvent[]> {
     const now = new Date();
     const future = new Date(now.getTime() + hours * 60 * 60 * 1000);
     const result = await this.listEvents({
@@ -402,7 +470,10 @@ export class GoogleCalendarConnector extends BaseConnector {
 
     for (const busy of allBusy) {
       if (busy.start - cursor >= durationMs) {
-        slots.push({ start: new Date(cursor).toISOString(), end: new Date(busy.start).toISOString() });
+        slots.push({
+          start: new Date(cursor).toISOString(),
+          end: new Date(busy.start).toISOString(),
+        });
       }
       cursor = Math.max(cursor, busy.end);
     }
@@ -413,6 +484,8 @@ export class GoogleCalendarConnector extends BaseConnector {
   }
 }
 
-export function createGoogleCalendarConnector(config: GoogleCalendarConfig): GoogleCalendarConnector {
+export function createGoogleCalendarConnector(
+  config: GoogleCalendarConfig
+): GoogleCalendarConnector {
   return new GoogleCalendarConnector(config);
 }

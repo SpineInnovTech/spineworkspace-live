@@ -6,7 +6,17 @@ import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "../../ui/card";
 import { Badge } from "../../ui/badge";
 import { Button } from "../../ui/button";
-import { Users, Mail, Phone, MapPin, Calendar, Search, Filter, UserPlus } from "lucide-react";
+import {
+  Users,
+  Mail,
+  Phone,
+  MapPin,
+  Calendar,
+  Search,
+  Filter,
+  UserPlus,
+  Target,
+} from "lucide-react";
 
 interface Employee {
   id: string;
@@ -36,11 +46,11 @@ const STUB_EMPLOYEES: Employee[] = [
     status: "active",
     manager: { name: "Sarah Chen", id: "EMP-006" },
     phone: "+91 98765 43210",
-    skills: ["Account Management", "SaaS", "Salesforce", "Customer Health"]
+    skills: ["Account Management", "SaaS", "Salesforce", "Customer Health"],
   },
   {
     id: "EMP-002",
-    name: "Arun Kumar", 
+    name: "Arun Kumar",
     email: "arun.kumar@integratewise.ai",
     role: "Customer Success Manager",
     department: "Customer Success",
@@ -49,30 +59,30 @@ const STUB_EMPLOYEES: Employee[] = [
     status: "active",
     manager: { name: "Sarah Chen", id: "EMP-006" },
     phone: "+91 87654 32109",
-    skills: ["Customer Success", "HubSpot", "Data Analysis"]
+    skills: ["Customer Success", "HubSpot", "Data Analysis"],
   },
   {
     id: "EMP-003",
     name: "Deepak Joshi",
-    email: "deepak.joshi@integratewise.ai", 
+    email: "deepak.joshi@integratewise.ai",
     role: "Marketing Manager",
     department: "Marketing",
     location: "Mumbai, India",
     startDate: "2024-02-10",
     status: "active",
-    skills: ["Digital Marketing", "Content Strategy", "Analytics", "HubSpot"]
+    skills: ["Digital Marketing", "Content Strategy", "Analytics", "HubSpot"],
   },
   {
     id: "EMP-004",
     name: "Vikram Rajan",
     email: "vikram.rajan@integratewise.ai",
     role: "Associate CSM",
-    department: "Customer Success", 
+    department: "Customer Success",
     location: "Kochi, India",
     startDate: "2024-09-01",
     status: "onboarding",
     manager: { name: "Priya Sharma", id: "EMP-001" },
-    skills: ["Customer Success", "CRM", "Communication"]
+    skills: ["Customer Success", "CRM", "Communication"],
   },
   {
     id: "EMP-005",
@@ -83,7 +93,7 @@ const STUB_EMPLOYEES: Employee[] = [
     location: "Pune, India",
     startDate: "2023-11-20",
     status: "active",
-    skills: ["TypeScript", "React", "Node.js", "Cloudflare Workers"]
+    skills: ["TypeScript", "React", "Node.js", "Cloudflare Workers"],
   },
   {
     id: "EMP-006",
@@ -94,23 +104,23 @@ const STUB_EMPLOYEES: Employee[] = [
     location: "Singapore",
     startDate: "2023-03-10",
     status: "active",
-    skills: ["Leadership", "Customer Success", "SaaS", "Strategy"]
-  }
+    skills: ["Leadership", "Customer Success", "SaaS", "Strategy"],
+  },
 ];
 
 const STATUS_CONFIG = {
   active: { color: "bg-green-500/10 text-green-600", label: "Active" },
   onboarding: { color: "bg-blue-500/10 text-blue-600", label: "Onboarding" },
   on_leave: { color: "bg-yellow-500/10 text-yellow-600", label: "On Leave" },
-  terminated: { color: "bg-muted text-muted-foreground", label: "Terminated" }
+  terminated: { color: "bg-muted text-muted-foreground", label: "Terminated" },
 };
 
 function formatDate(iso: string): string {
   try {
-    return new Date(iso).toLocaleDateString(undefined, { 
-      month: "short", 
-      day: "numeric", 
-      year: "numeric" 
+    return new Date(iso).toLocaleDateString(undefined, {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
     });
   } catch {
     return "—";
@@ -137,25 +147,27 @@ export function EmployeeDirectoryView() {
   const [employees] = useState(STUB_EMPLOYEES);
   const [search, setSearch] = useState("");
   const [departmentFilter, setDepartmentFilter] = useState("all");
-  
-  const departments = ["all", ...Array.from(new Set(employees.map(e => e.department)))];
-  
-  const filtered = employees.filter(emp => {
+
+  const departments = ["all", ...Array.from(new Set(employees.map((e) => e.department)))];
+
+  const filtered = employees.filter((emp) => {
     if (departmentFilter !== "all" && emp.department !== departmentFilter) return false;
     if (search) {
       const searchLower = search.toLowerCase();
-      return emp.name.toLowerCase().includes(searchLower) ||
-             emp.email.toLowerCase().includes(searchLower) ||
-             emp.role.toLowerCase().includes(searchLower);
+      return (
+        emp.name.toLowerCase().includes(searchLower) ||
+        emp.email.toLowerCase().includes(searchLower) ||
+        emp.role.toLowerCase().includes(searchLower)
+      );
     }
     return true;
   });
 
   const stats = {
     total: employees.length,
-    active: employees.filter(e => e.status === "active").length,
-    onboarding: employees.filter(e => e.status === "onboarding").length,
-    departments: departments.length - 1 // Exclude "all"
+    active: employees.filter((e) => e.status === "active").length,
+    onboarding: employees.filter((e) => e.status === "onboarding").length,
+    departments: departments.length - 1, // Exclude "all"
   };
 
   return (
@@ -234,7 +246,7 @@ export function EmployeeDirectoryView() {
           className="px-3 py-2 bg-secondary rounded-md text-sm border-none outline-none focus:ring-2 focus:ring-primary/20"
           aria-label="Filter by department"
         >
-          {departments.map(dept => (
+          {departments.map((dept) => (
             <option key={dept} value={dept}>
               {dept === "all" ? "All Departments" : dept}
             </option>
@@ -244,14 +256,17 @@ export function EmployeeDirectoryView() {
 
       {/* Employee Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        {filtered.map(employee => {
+        {filtered.map((employee) => {
           const statusConfig = STATUS_CONFIG[employee.status];
           return (
             <Card key={employee.id} className="hover:border-primary/50 transition-colors">
               <CardContent className="p-4">
                 <div className="flex items-start gap-3">
                   <div className="w-12 h-12 rounded-full bg-primary/10 text-primary flex items-center justify-center font-semibold">
-                    {employee.name.split(" ").map(n => n[0]).join("")}
+                    {employee.name
+                      .split(" ")
+                      .map((n) => n[0])
+                      .join("")}
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-start justify-between gap-2 mb-1">
@@ -261,7 +276,7 @@ export function EmployeeDirectoryView() {
                       </div>
                       <Badge className={statusConfig.color}>{statusConfig.label}</Badge>
                     </div>
-                    
+
                     <div className="space-y-1 mt-2">
                       <div className="flex items-center gap-2 text-xs text-muted-foreground">
                         <Mail className="w-3 h-3" />
@@ -279,19 +294,21 @@ export function EmployeeDirectoryView() {
                       </div>
                       <div className="flex items-center gap-2 text-xs text-muted-foreground">
                         <Calendar className="w-3 h-3" />
-                        <span>Started {formatDate(employee.startDate)} • {getTenure(employee.startDate)}</span>
+                        <span>
+                          Started {formatDate(employee.startDate)} • {getTenure(employee.startDate)}
+                        </span>
                       </div>
                     </div>
-                    
+
                     {employee.manager && (
                       <div className="text-xs text-muted-foreground mt-2">
                         Reports to: {employee.manager.name}
                       </div>
                     )}
-                    
+
                     {employee.skills.length > 0 && (
                       <div className="flex gap-1 mt-3 flex-wrap">
-                        {employee.skills.slice(0, 3).map(skill => (
+                        {employee.skills.slice(0, 3).map((skill) => (
                           <Badge key={skill} variant="outline" className="text-[9px] px-1.5 py-0.5">
                             {skill}
                           </Badge>

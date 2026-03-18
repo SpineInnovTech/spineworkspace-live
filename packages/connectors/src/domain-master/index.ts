@@ -26,17 +26,17 @@ export * from "./domains";
 
 import { ConnectorRegistry } from "./connector-registry";
 import {
-    CRMMasterConnector,
-    CommunicationMasterConnector,
-    SupportMasterConnector,
-    FinanceMasterConnector,
-    MarketingMasterConnector,
-    AnalyticsMasterConnector,
-    ProductivityMasterConnector,
-    EngineeringMasterConnector,
-    ComplianceMasterConnector,
-    CommerceMasterConnector,
-    AIMasterConnector,
+  CRMMasterConnector,
+  CommunicationMasterConnector,
+  SupportMasterConnector,
+  FinanceMasterConnector,
+  MarketingMasterConnector,
+  AnalyticsMasterConnector,
+  ProductivityMasterConnector,
+  EngineeringMasterConnector,
+  ComplianceMasterConnector,
+  CommerceMasterConnector,
+  AIMasterConnector,
 } from "./domains";
 
 /**
@@ -45,19 +45,19 @@ import {
  * anywhere else to access the same registry.
  */
 export function createConnectorRegistry(): ConnectorRegistry {
-    const registry = ConnectorRegistry.getInstance();
+  const registry = ConnectorRegistry.getInstance();
 
-    registry.registerDomain(new CRMMasterConnector());
-    registry.registerDomain(new CommunicationMasterConnector());
-    registry.registerDomain(new SupportMasterConnector());
-    registry.registerDomain(new FinanceMasterConnector());
-    registry.registerDomain(new MarketingMasterConnector());
-    registry.registerDomain(new AnalyticsMasterConnector());
-    registry.registerDomain(new ProductivityMasterConnector());
-    registry.registerDomain(new EngineeringMasterConnector());
-    registry.registerDomain(new ComplianceMasterConnector());
-    registry.registerDomain(new CommerceMasterConnector());
-    registry.registerDomain(new AIMasterConnector());
+  registry.registerDomain(new CRMMasterConnector());
+  registry.registerDomain(new CommunicationMasterConnector());
+  registry.registerDomain(new SupportMasterConnector());
+  registry.registerDomain(new FinanceMasterConnector());
+  registry.registerDomain(new MarketingMasterConnector());
+  registry.registerDomain(new AnalyticsMasterConnector());
+  registry.registerDomain(new ProductivityMasterConnector());
+  registry.registerDomain(new EngineeringMasterConnector());
+  registry.registerDomain(new ComplianceMasterConnector());
+  registry.registerDomain(new CommerceMasterConnector());
+  registry.registerDomain(new AIMasterConnector());
 
-    return registry;
+  return registry;
 }

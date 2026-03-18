@@ -17,7 +17,8 @@ import {
   ChevronRight,
   Sparkles,
 } from "lucide-react";
-import type { ModuleType } from "./sidebar";
+
+type ModuleType = "ops" | "website" | "marketing" | "sales";
 
 interface IntelligenceDrawerProps {
   isOpen: boolean;
@@ -35,25 +36,157 @@ const moduleContext: Record<ModuleType, string> = {
 };
 
 const agents = [
-  { id: "forecast", name: "Revenue Forecasting", icon: "📊", status: "active", lastRun: "5 min ago", successRate: 94, actionsThisWeek: 12, modules: ["ops", "sales"] },
-  { id: "churn", name: "ChurnShield", icon: "🔍", status: "active", lastRun: "15 min ago", successRate: 89, actionsThisWeek: 8, modules: ["ops", "sales", "marketing"] },
-  { id: "quality", name: "Data Quality Auditor", icon: "🔬", status: "learning", lastRun: "1h ago", successRate: 78, actionsThisWeek: 24, modules: ["ops"] },
-  { id: "nba", name: "Next Best Action", icon: "🎯", status: "active", lastRun: "2 min ago", successRate: 91, actionsThisWeek: 18, modules: ["sales", "marketing"] },
-  { id: "sentiment", name: "Email Sentiment", icon: "📧", status: "active", lastRun: "30 min ago", successRate: 86, actionsThisWeek: 45, modules: ["sales", "marketing"] },
-  { id: "anomaly", name: "Anomaly Detector", icon: "🔔", status: "attention", lastRun: "2h ago", successRate: 72, actionsThisWeek: 3, modules: ["ops", "website"] },
-  { id: "architect", name: "ArchitectIQ", icon: "🏗️", status: "active", lastRun: "45 min ago", successRate: 88, actionsThisWeek: 6, modules: ["website"] },
-  { id: "template", name: "TemplateForge", icon: "✨", status: "active", lastRun: "10 min ago", successRate: 93, actionsThisWeek: 15, modules: ["website", "marketing"] },
-  { id: "success", name: "SuccessPilot", icon: "🧭", status: "active", lastRun: "8 min ago", successRate: 90, actionsThisWeek: 22, modules: ["sales"] },
-  { id: "dealdesk", name: "DealDesk AI", icon: "💼", status: "paused", lastRun: "3d ago", successRate: 85, actionsThisWeek: 0, modules: ["sales"] },
+  {
+    id: "forecast",
+    name: "Revenue Forecasting",
+    icon: "📊",
+    status: "active",
+    lastRun: "5 min ago",
+    successRate: 94,
+    actionsThisWeek: 12,
+    modules: ["ops", "sales"],
+  },
+  {
+    id: "churn",
+    name: "ChurnShield",
+    icon: "🔍",
+    status: "active",
+    lastRun: "15 min ago",
+    successRate: 89,
+    actionsThisWeek: 8,
+    modules: ["ops", "sales", "marketing"],
+  },
+  {
+    id: "quality",
+    name: "Data Quality Auditor",
+    icon: "🔬",
+    status: "learning",
+    lastRun: "1h ago",
+    successRate: 78,
+    actionsThisWeek: 24,
+    modules: ["ops"],
+  },
+  {
+    id: "nba",
+    name: "Next Best Action",
+    icon: "🎯",
+    status: "active",
+    lastRun: "2 min ago",
+    successRate: 91,
+    actionsThisWeek: 18,
+    modules: ["sales", "marketing"],
+  },
+  {
+    id: "sentiment",
+    name: "Email Sentiment",
+    icon: "📧",
+    status: "active",
+    lastRun: "30 min ago",
+    successRate: 86,
+    actionsThisWeek: 45,
+    modules: ["sales", "marketing"],
+  },
+  {
+    id: "anomaly",
+    name: "Anomaly Detector",
+    icon: "🔔",
+    status: "attention",
+    lastRun: "2h ago",
+    successRate: 72,
+    actionsThisWeek: 3,
+    modules: ["ops", "website"],
+  },
+  {
+    id: "architect",
+    name: "ArchitectIQ",
+    icon: "🏗️",
+    status: "active",
+    lastRun: "45 min ago",
+    successRate: 88,
+    actionsThisWeek: 6,
+    modules: ["website"],
+  },
+  {
+    id: "template",
+    name: "TemplateForge",
+    icon: "✨",
+    status: "active",
+    lastRun: "10 min ago",
+    successRate: 93,
+    actionsThisWeek: 15,
+    modules: ["website", "marketing"],
+  },
+  {
+    id: "success",
+    name: "SuccessPilot",
+    icon: "🧭",
+    status: "active",
+    lastRun: "8 min ago",
+    successRate: 90,
+    actionsThisWeek: 22,
+    modules: ["sales"],
+  },
+  {
+    id: "dealdesk",
+    name: "DealDesk AI",
+    icon: "💼",
+    status: "paused",
+    lastRun: "3d ago",
+    successRate: 85,
+    actionsThisWeek: 0,
+    modules: ["sales"],
+  },
 ];
 
 const spineNodes = [
-  { id: "n1", type: "account", label: "TechServe India", source: "Salesforce", connections: 12, lastUpdate: "2 min ago" },
-  { id: "n2", type: "contact", label: "Ravi Sharma (CTO)", source: "CRM + Email", connections: 8, lastUpdate: "15 min ago" },
-  { id: "n3", type: "transaction", label: "Invoice #INV-2026-042", source: "Stripe", connections: 3, lastUpdate: "1h ago" },
-  { id: "n4", type: "activity", label: "QBR Meeting Notes", source: "Slack + Zoom", connections: 5, lastUpdate: "30 min ago" },
-  { id: "n5", type: "document", label: "SOW v3.2", source: "Google Drive", connections: 4, lastUpdate: "2h ago" },
-  { id: "n6", type: "task", label: "Renewal Review", source: "Asana", connections: 2, lastUpdate: "45 min ago" },
+  {
+    id: "n1",
+    type: "account",
+    label: "TechServe India",
+    source: "Salesforce",
+    connections: 12,
+    lastUpdate: "2 min ago",
+  },
+  {
+    id: "n2",
+    type: "contact",
+    label: "Ravi Sharma (CTO)",
+    source: "CRM + Email",
+    connections: 8,
+    lastUpdate: "15 min ago",
+  },
+  {
+    id: "n3",
+    type: "transaction",
+    label: "Invoice #INV-2026-042",
+    source: "Stripe",
+    connections: 3,
+    lastUpdate: "1h ago",
+  },
+  {
+    id: "n4",
+    type: "activity",
+    label: "QBR Meeting Notes",
+    source: "Slack + Zoom",
+    connections: 5,
+    lastUpdate: "30 min ago",
+  },
+  {
+    id: "n5",
+    type: "document",
+    label: "SOW v3.2",
+    source: "Google Drive",
+    connections: 4,
+    lastUpdate: "2h ago",
+  },
+  {
+    id: "n6",
+    type: "task",
+    label: "Renewal Review",
+    source: "Asana",
+    connections: 2,
+    lastUpdate: "45 min ago",
+  },
 ];
 
 const nodeColors: Record<string, string> = {
@@ -66,12 +199,36 @@ const nodeColors: Record<string, string> = {
 };
 
 const evidenceChain = [
-  { id: 1, type: "source", label: "Salesforce: Account Record", confidence: 99, time: "Real-time sync" },
+  {
+    id: 1,
+    type: "source",
+    label: "Salesforce: Account Record",
+    confidence: 99,
+    time: "Real-time sync",
+  },
   { id: 2, type: "source", label: "Stripe: Payment History", confidence: 99, time: "Hourly sync" },
   { id: 3, type: "source", label: "Slack: #techserve-support", confidence: 95, time: "Streaming" },
-  { id: 4, type: "transform", label: "Unified Intelligence Layer: Data Normalization", confidence: 97, time: "Processed 2 min ago" },
-  { id: 5, type: "ai", label: "ChurnShield: Risk Assessment", confidence: 82, time: "Model v3.2, Claude 3" },
-  { id: 6, type: "insight", label: "Account Health: 78/100 (At-Risk)", confidence: 82, time: "Generated 1 min ago" },
+  {
+    id: 4,
+    type: "transform",
+    label: "Unified Intelligence Layer: Data Normalization",
+    confidence: 97,
+    time: "Processed 2 min ago",
+  },
+  {
+    id: 5,
+    type: "ai",
+    label: "ChurnShield: Risk Assessment",
+    confidence: 82,
+    time: "Model v3.2, Claude 3",
+  },
+  {
+    id: 6,
+    type: "insight",
+    label: "Account Health: 78/100 (At-Risk)",
+    confidence: 82,
+    time: "Generated 1 min ago",
+  },
 ];
 
 const statusColors: Record<string, { bg: string; text: string }> = {
@@ -89,12 +246,13 @@ export function IntelligenceDrawer({ isOpen, activeModule, onClose }: Intelligen
 
   if (!isOpen) return null;
 
-  const tabs: { id: IntelTab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
-    { id: "spine", label: "Truth", icon: Network },
-    { id: "hub", label: "Hub", icon: Shield },
-    { id: "agents", label: "Agents", icon: Bot },
-    { id: "evidence", label: "Evidence", icon: FileSearch },
-  ];
+  const tabs: { id: IntelTab; label: string; icon: React.ComponentType<{ className?: string }> }[] =
+    [
+      { id: "spine", label: "Truth", icon: Network },
+      { id: "hub", label: "Hub", icon: Shield },
+      { id: "agents", label: "Agents", icon: Bot },
+      { id: "evidence", label: "Evidence", icon: FileSearch },
+    ];
 
   return (
     <>
@@ -129,7 +287,10 @@ export function IntelligenceDrawer({ isOpen, activeModule, onClose }: Intelligen
             <span className="text-sm text-white" style={{ fontWeight: 500 }}>
               Intelligence for: {moduleContext[activeModule]}
             </span>
-            <span className="text-[10px] px-2 py-0.5 rounded-full bg-white/10 text-white/60" style={{ fontWeight: 500 }}>
+            <span
+              className="text-[10px] px-2 py-0.5 rounded-full bg-white/10 text-white/60"
+              style={{ fontWeight: 500 }}
+            >
               L2 Overlay
             </span>
           </div>
@@ -164,9 +325,7 @@ export function IntelligenceDrawer({ isOpen, activeModule, onClose }: Intelligen
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs transition-all ${
-                  activeTab === tab.id
-                    ? "text-white"
-                    : "text-white/40 hover:text-white/70"
+                  activeTab === tab.id ? "text-white" : "text-white/40 hover:text-white/70"
                 }`}
                 style={{
                   backgroundColor: activeTab === tab.id ? `${tabColors[tab.id]}20` : "transparent",
@@ -182,7 +341,10 @@ export function IntelligenceDrawer({ isOpen, activeModule, onClose }: Intelligen
         </div>
 
         {/* Content */}
-        <div className="flex-1 overflow-y-auto px-6 py-4" style={{ maxHeight: expanded ? "calc(90vh - 120px)" : "calc(55vh - 120px)" }}>
+        <div
+          className="flex-1 overflow-y-auto px-6 py-4"
+          style={{ maxHeight: expanded ? "calc(90vh - 120px)" : "calc(55vh - 120px)" }}
+        >
           {activeTab === "spine" && <SpineView />}
           {activeTab === "hub" && <HubView />}
           {activeTab === "agents" && <AgentsView agents={relevantAgents} />}
@@ -196,10 +358,17 @@ export function IntelligenceDrawer({ isOpen, activeModule, onClose }: Intelligen
 function SpineView() {
   return (
     <div className="space-y-4">
-      <div className="text-xs text-white/50 mb-2">Unified Data Graph - Entity relationships across connected systems</div>
+      <div className="text-xs text-white/50 mb-2">
+        Unified Data Graph - Entity relationships across connected systems
+      </div>
 
       {/* Visual Graph Representation */}
-      <div className="relative rounded-lg border border-white/10 p-6 min-h-[200px] overflow-hidden" style={{ background: "radial-gradient(circle at center, rgba(0, 229, 255, 0.05), transparent 70%)" }}>
+      <div
+        className="relative rounded-lg border border-white/10 p-6 min-h-[200px] overflow-hidden"
+        style={{
+          background: "radial-gradient(circle at center, rgba(0, 229, 255, 0.05), transparent 70%)",
+        }}
+      >
         {/* Simulated graph nodes */}
         <div className="flex flex-wrap gap-6 justify-center items-center">
           {spineNodes.map((node, i) => (
@@ -220,7 +389,19 @@ function SpineView() {
                 }}
               >
                 <div className="text-center">
-                  <div className="text-xs">{node.type === "account" ? "🔵" : node.type === "contact" ? "🟢" : node.type === "transaction" ? "🟡" : node.type === "activity" ? "🟣" : node.type === "document" ? "📄" : "📋"}</div>
+                  <div className="text-xs">
+                    {node.type === "account"
+                      ? "🔵"
+                      : node.type === "contact"
+                        ? "🟢"
+                        : node.type === "transaction"
+                          ? "🟡"
+                          : node.type === "activity"
+                            ? "🟣"
+                            : node.type === "document"
+                              ? "📄"
+                              : "📋"}
+                  </div>
                 </div>
               </div>
               <div className="absolute -bottom-5 left-1/2 -translate-x-1/2 whitespace-nowrap text-[9px] text-white/40">
@@ -241,11 +422,21 @@ function SpineView() {
       {/* Node List */}
       <div className="space-y-2">
         {spineNodes.map((node) => (
-          <div key={node.id} className="flex items-center gap-3 p-3 rounded-lg border border-white/10 hover:border-white/20 transition-colors cursor-pointer">
-            <div className="w-3 h-3 rounded-full" style={{ backgroundColor: nodeColors[node.type] }} />
+          <div
+            key={node.id}
+            className="flex items-center gap-3 p-3 rounded-lg border border-white/10 hover:border-white/20 transition-colors cursor-pointer"
+          >
+            <div
+              className="w-3 h-3 rounded-full"
+              style={{ backgroundColor: nodeColors[node.type] }}
+            />
             <div className="flex-1">
-              <div className="text-sm text-white" style={{ fontWeight: 500 }}>{node.label}</div>
-              <div className="text-[10px] text-white/40">{node.type} &middot; {node.source}</div>
+              <div className="text-sm text-white" style={{ fontWeight: 500 }}>
+                {node.label}
+              </div>
+              <div className="text-[10px] text-white/40">
+                {node.type} &middot; {node.source}
+              </div>
             </div>
             <div className="text-right">
               <div className="text-[10px] text-white/40">{node.connections} connections</div>
@@ -261,11 +452,46 @@ function SpineView() {
 
 function HubView() {
   const permissions = [
-    { user: "Arun K.", role: "Admin", accounts: "Full", contacts: "Full", revenue: "Full", docs: "Full" },
-    { user: "Priya S.", role: "Ops Manager", accounts: "Edit", contacts: "Edit", revenue: "View", docs: "Edit" },
-    { user: "Rajesh M.", role: "Analyst", accounts: "View", contacts: "View", revenue: "View", docs: "View" },
-    { user: "Anjali P.", role: "CS Lead", accounts: "Edit", contacts: "Full", revenue: "View", docs: "Edit" },
-    { user: "Vikram R.", role: "Viewer", accounts: "View", contacts: "View", revenue: "None", docs: "View" },
+    {
+      user: "Arun K.",
+      role: "Admin",
+      accounts: "Full",
+      contacts: "Full",
+      revenue: "Full",
+      docs: "Full",
+    },
+    {
+      user: "Priya S.",
+      role: "Ops Manager",
+      accounts: "Edit",
+      contacts: "Edit",
+      revenue: "View",
+      docs: "Edit",
+    },
+    {
+      user: "Rajesh M.",
+      role: "Analyst",
+      accounts: "View",
+      contacts: "View",
+      revenue: "View",
+      docs: "View",
+    },
+    {
+      user: "Anjali P.",
+      role: "CS Lead",
+      accounts: "Edit",
+      contacts: "Full",
+      revenue: "View",
+      docs: "Edit",
+    },
+    {
+      user: "Vikram R.",
+      role: "Viewer",
+      accounts: "View",
+      contacts: "View",
+      revenue: "None",
+      docs: "View",
+    },
   ];
 
   const accessColors: Record<string, string> = {
@@ -284,30 +510,48 @@ function HubView() {
 
   return (
     <div className="space-y-4">
-      <div className="text-xs text-white/50 mb-2">Hub Router - Data routing, RBAC, and governance</div>
+      <div className="text-xs text-white/50 mb-2">
+        Hub Router - Data routing, RBAC, and governance
+      </div>
 
       {/* Permission Matrix */}
       <div className="rounded-lg border border-white/10 overflow-hidden">
         <div className="px-4 py-2 border-b border-white/10 flex items-center gap-2">
           <Shield className="w-3.5 h-3.5" style={{ color: "#F54476" }} />
-          <span className="text-xs text-white" style={{ fontWeight: 500 }}>Permission Matrix</span>
+          <span className="text-xs text-white" style={{ fontWeight: 500 }}>
+            Permission Matrix
+          </span>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-xs">
             <thead>
               <tr className="border-b border-white/10">
-                <th className="text-left px-3 py-2 text-white/40" style={{ fontWeight: 500 }}>User</th>
-                <th className="text-left px-3 py-2 text-white/40" style={{ fontWeight: 500 }}>Role</th>
-                <th className="text-center px-3 py-2 text-white/40" style={{ fontWeight: 500 }}>Accounts</th>
-                <th className="text-center px-3 py-2 text-white/40" style={{ fontWeight: 500 }}>Contacts</th>
-                <th className="text-center px-3 py-2 text-white/40" style={{ fontWeight: 500 }}>Revenue</th>
-                <th className="text-center px-3 py-2 text-white/40" style={{ fontWeight: 500 }}>Docs</th>
+                <th className="text-left px-3 py-2 text-white/40" style={{ fontWeight: 500 }}>
+                  User
+                </th>
+                <th className="text-left px-3 py-2 text-white/40" style={{ fontWeight: 500 }}>
+                  Role
+                </th>
+                <th className="text-center px-3 py-2 text-white/40" style={{ fontWeight: 500 }}>
+                  Accounts
+                </th>
+                <th className="text-center px-3 py-2 text-white/40" style={{ fontWeight: 500 }}>
+                  Contacts
+                </th>
+                <th className="text-center px-3 py-2 text-white/40" style={{ fontWeight: 500 }}>
+                  Revenue
+                </th>
+                <th className="text-center px-3 py-2 text-white/40" style={{ fontWeight: 500 }}>
+                  Docs
+                </th>
               </tr>
             </thead>
             <tbody>
               {permissions.map((p) => (
                 <tr key={p.user} className="border-b border-white/5 hover:bg-white/5">
-                  <td className="px-3 py-2 text-white" style={{ fontWeight: 500 }}>{p.user}</td>
+                  <td className="px-3 py-2 text-white" style={{ fontWeight: 500 }}>
+                    {p.user}
+                  </td>
                   <td className="px-3 py-2 text-white/60">{p.role}</td>
                   {[p.accounts, p.contacts, p.revenue, p.docs].map((level, i) => (
                     <td key={i} className="px-3 py-2 text-center">
@@ -333,14 +577,24 @@ function HubView() {
       {/* Data Residency */}
       <div className="rounded-lg border border-white/10 p-4">
         <div className="flex items-center gap-2 mb-3">
-          <span className="text-[10px] px-2 py-0.5 rounded-full" style={{ backgroundColor: "rgba(245, 68, 118, 0.15)", color: "#F54476", fontWeight: 500 }}>
+          <span
+            className="text-[10px] px-2 py-0.5 rounded-full"
+            style={{
+              backgroundColor: "rgba(245, 68, 118, 0.15)",
+              color: "#F54476",
+              fontWeight: 500,
+            }}
+          >
             APAC Data Residency
           </span>
           <span className="text-[10px] text-white/30">Region: India (Mumbai)</span>
         </div>
         <div className="grid grid-cols-3 gap-2">
           {["GDPR", "SOC 2", "ISO 27001"].map((cert) => (
-            <div key={cert} className="flex items-center gap-1.5 p-2 rounded bg-white/5 text-[10px] text-white/60">
+            <div
+              key={cert}
+              className="flex items-center gap-1.5 p-2 rounded bg-white/5 text-[10px] text-white/60"
+            >
               <CheckCircle className="w-3 h-3 text-[#00C853]" />
               {cert}
             </div>
@@ -350,14 +604,26 @@ function HubView() {
 
       {/* Audit Log */}
       <div className="rounded-lg border border-white/10">
-        <div className="px-4 py-2 border-b border-white/10 text-xs text-white" style={{ fontWeight: 500 }}>
+        <div
+          className="px-4 py-2 border-b border-white/10 text-xs text-white"
+          style={{ fontWeight: 500 }}
+        >
           Recent Audit Trail
         </div>
         <div className="space-y-0">
           {auditLog.map((log, i) => (
-            <div key={i} className="flex items-center gap-3 px-4 py-2 border-b border-white/5 last:border-0">
-              <div className="w-5 h-5 rounded-full bg-white/10 flex items-center justify-center text-[9px] text-white/60" style={{ fontWeight: 600 }}>
-                {log.user.split(" ").map((n) => n[0]).join("")}
+            <div
+              key={i}
+              className="flex items-center gap-3 px-4 py-2 border-b border-white/5 last:border-0"
+            >
+              <div
+                className="w-5 h-5 rounded-full bg-white/10 flex items-center justify-center text-[9px] text-white/60"
+                style={{ fontWeight: 600 }}
+              >
+                {log.user
+                  .split(" ")
+                  .map((n) => n[0])
+                  .join("")}
               </div>
               <div className="flex-1">
                 <span className="text-xs text-white/80">{log.user}</span>
@@ -376,14 +642,25 @@ function HubView() {
 function AgentsView({ agents: relevantAgents }: { agents: typeof agents }) {
   return (
     <div className="space-y-4">
-      <div className="text-xs text-white/50 mb-2">AI Agents - Context-relevant agents for this domain</div>
+      <div className="text-xs text-white/50 mb-2">
+        AI Agents - Context-relevant agents for this domain
+      </div>
 
       {/* BYOM Banner */}
-      <div className="rounded-lg border border-white/10 p-3 flex items-center gap-3" style={{ background: "linear-gradient(135deg, rgba(20, 184, 166, 0.05), rgba(63, 81, 133, 0.05))" }}>
+      <div
+        className="rounded-lg border border-white/10 p-3 flex items-center gap-3"
+        style={{
+          background: "linear-gradient(135deg, rgba(20, 184, 166, 0.05), rgba(63, 81, 133, 0.05))",
+        }}
+      >
         <Bot className="w-5 h-5" style={{ color: "#14B8A6" }} />
         <div className="flex-1">
-          <div className="text-xs text-white" style={{ fontWeight: 500 }}>Bring Your Own Model (BYOM)</div>
-          <div className="text-[10px] text-white/40">Connect OpenAI, Anthropic, or self-hosted models</div>
+          <div className="text-xs text-white" style={{ fontWeight: 500 }}>
+            Bring Your Own Model (BYOM)
+          </div>
+          <div className="text-[10px] text-white/40">
+            Connect OpenAI, Anthropic, or self-hosted models
+          </div>
         </div>
         <button className="text-[10px] px-2 py-1 rounded border border-white/20 text-white/60 hover:text-white hover:border-white/40 transition-colors">
           Configure
@@ -397,14 +674,19 @@ function AgentsView({ agents: relevantAgents }: { agents: typeof agents }) {
             key={agent.id}
             className="rounded-lg border border-white/10 p-3 hover:border-white/20 transition-all cursor-pointer"
             style={{
-              boxShadow: agent.status === "active" ? `0 0 12px ${statusColors[agent.status].text}10` : "none",
+              boxShadow:
+                agent.status === "active"
+                  ? `0 0 12px ${statusColors[agent.status].text}10`
+                  : "none",
             }}
           >
             <div className="flex items-start justify-between mb-2">
               <div className="flex items-center gap-2">
                 <span className="text-lg">{agent.icon}</span>
                 <div>
-                  <div className="text-xs text-white" style={{ fontWeight: 500 }}>{agent.name}</div>
+                  <div className="text-xs text-white" style={{ fontWeight: 500 }}>
+                    {agent.name}
+                  </div>
                   <span
                     className="text-[9px] px-1.5 py-0.5 rounded-full capitalize"
                     style={{
@@ -421,11 +703,15 @@ function AgentsView({ agents: relevantAgents }: { agents: typeof agents }) {
             <div className="grid grid-cols-3 gap-2 mt-2">
               <div>
                 <div className="text-[10px] text-white/30">Success</div>
-                <div className="text-xs text-white" style={{ fontWeight: 500 }}>{agent.successRate}%</div>
+                <div className="text-xs text-white" style={{ fontWeight: 500 }}>
+                  {agent.successRate}%
+                </div>
               </div>
               <div>
                 <div className="text-[10px] text-white/30">Actions</div>
-                <div className="text-xs text-white" style={{ fontWeight: 500 }}>{agent.actionsThisWeek}</div>
+                <div className="text-xs text-white" style={{ fontWeight: 500 }}>
+                  {agent.actionsThisWeek}
+                </div>
               </div>
               <div>
                 <div className="text-[10px] text-white/30">Last Run</div>
@@ -449,11 +735,16 @@ function EvidenceView() {
 
   return (
     <div className="space-y-4">
-      <div className="text-xs text-white/50 mb-2">Evidence & Provenance - Trace any insight back to its source</div>
+      <div className="text-xs text-white/50 mb-2">
+        Evidence & Provenance - Trace any insight back to its source
+      </div>
 
       <div className="rounded-lg border border-white/10 p-4">
         <div className="text-xs text-white/60 mb-3">
-          Provenance chain for: <span className="text-white" style={{ fontWeight: 500 }}>"TechServe Account Health: 78/100"</span>
+          Provenance chain for:{" "}
+          <span className="text-white" style={{ fontWeight: 500 }}>
+            "TechServe Account Health: 78/100"
+          </span>
         </div>
 
         {/* Chain visualization */}
@@ -464,26 +755,44 @@ function EvidenceView() {
               <div key={step.id} className="relative">
                 {/* Connector line */}
                 {i > 0 && (
-                  <div className="absolute left-4 -top-2 w-px h-2" style={{ backgroundColor: `${cfg.color}40` }} />
+                  <div
+                    className="absolute left-4 -top-2 w-px h-2"
+                    style={{ backgroundColor: `${cfg.color}40` }}
+                  />
                 )}
 
                 <div className="flex items-start gap-3 py-2">
                   <div
                     className="w-8 h-8 rounded-lg flex items-center justify-center text-sm flex-shrink-0"
-                    style={{ backgroundColor: `${cfg.color}15`, border: `1px solid ${cfg.color}30` }}
+                    style={{
+                      backgroundColor: `${cfg.color}15`,
+                      border: `1px solid ${cfg.color}30`,
+                    }}
                   >
                     {cfg.icon}
                   </div>
                   <div className="flex-1">
-                    <div className="text-xs text-white" style={{ fontWeight: 500 }}>{step.label}</div>
+                    <div className="text-xs text-white" style={{ fontWeight: 500 }}>
+                      {step.label}
+                    </div>
                     <div className="text-[10px] text-white/40">{step.time}</div>
                   </div>
                   <div className="text-right flex-shrink-0">
                     <div
                       className="text-[10px] px-1.5 py-0.5 rounded"
                       style={{
-                        backgroundColor: step.confidence >= 90 ? "rgba(0, 200, 83, 0.15)" : step.confidence >= 80 ? "rgba(255, 152, 0, 0.15)" : "rgba(244, 67, 54, 0.15)",
-                        color: step.confidence >= 90 ? "#69F0AE" : step.confidence >= 80 ? "#FFAB40" : "#FF5252",
+                        backgroundColor:
+                          step.confidence >= 90
+                            ? "rgba(0, 200, 83, 0.15)"
+                            : step.confidence >= 80
+                              ? "rgba(255, 152, 0, 0.15)"
+                              : "rgba(244, 67, 54, 0.15)",
+                        color:
+                          step.confidence >= 90
+                            ? "#69F0AE"
+                            : step.confidence >= 80
+                              ? "#FFAB40"
+                              : "#FF5252",
                         fontWeight: 500,
                       }}
                     >
@@ -495,7 +804,10 @@ function EvidenceView() {
                 {/* Arrow */}
                 {i < evidenceChain.length - 1 && (
                   <div className="flex items-center justify-center py-0.5">
-                    <div className="w-px h-3" style={{ backgroundColor: `${typeIcons[evidenceChain[i + 1].type].color}30` }} />
+                    <div
+                      className="w-px h-3"
+                      style={{ backgroundColor: `${typeIcons[evidenceChain[i + 1].type].color}30` }}
+                    />
                   </div>
                 )}
               </div>

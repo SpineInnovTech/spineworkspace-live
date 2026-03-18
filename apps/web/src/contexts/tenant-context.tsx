@@ -1,7 +1,7 @@
-import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import { apiFetch } from '@/lib/api-client';
+import { createContext, useContext, useState, useEffect, ReactNode } from "react";
+import { apiFetch } from "@/lib/api-client";
 
-export type TenantPlan = 'personal' | 'free' | 'starter' | 'growth' | 'enterprise';
+export type TenantPlan = "personal" | "free" | "starter" | "growth" | "enterprise";
 
 interface TenantContextType {
   id?: string | null;
@@ -20,7 +20,7 @@ const TenantContext = createContext<TenantContextType>({
   id: null,
   tenantId: null,
   tenantName: null,
-  plan: 'free',
+  plan: "free",
   featureFlags: {},
   limits: {},
   usage: {},
@@ -32,7 +32,7 @@ const TenantContext = createContext<TenantContextType>({
 export function TenantProvider({ children }: { children: ReactNode }) {
   const [tenantId, setTenantId] = useState<string | null>(null);
   const [tenantName, setTenantName] = useState<string | null>(null);
-  const [plan, setPlan] = useState<TenantPlan>('free');
+  const [plan, setPlan] = useState<TenantPlan>("free");
   const [featureFlags, setFeatureFlags] = useState<Record<string, boolean>>({});
   const [limits, setLimits] = useState<Record<string, number | string | undefined>>({});
   const [usage, setUsage] = useState<Record<string, number>>({});
@@ -44,27 +44,31 @@ export function TenantProvider({ children }: { children: ReactNode }) {
     async function fetchBillingContext() {
       try {
         const sub = await apiFetch<any>(
-          '/api/v1/billing/subscription',
+          "/api/v1/billing/subscription",
           {},
-          'TenantSubscription',
+          "TenantSubscription"
         ).catch(() => null);
 
         if (cancelled) return;
 
         if (sub?.subscription?.plan || sub?.plan) {
-          const planSlug = (sub.subscription?.plan || sub.plan || 'free').toLowerCase();
+          const planSlug = (sub.subscription?.plan || sub.plan || "free").toLowerCase();
           const tierMap: Record<string, TenantPlan> = {
-            free: 'free', starter: 'starter', pro: 'starter',
-            growth: 'growth', business: 'growth',
-            enterprise: 'enterprise', personal: 'personal',
+            free: "free",
+            starter: "starter",
+            pro: "starter",
+            growth: "growth",
+            business: "growth",
+            enterprise: "enterprise",
+            personal: "personal",
           };
-          setPlan(tierMap[planSlug] || 'free');
+          setPlan(tierMap[planSlug] || "free");
         }
 
         const ent = await apiFetch<any>(
           `/api/v1/billing/entitlements/${tenantId}`,
           {},
-          'TenantEntitlements',
+          "TenantEntitlements"
         ).catch(() => null);
 
         if (cancelled) return;
@@ -86,7 +90,9 @@ export function TenantProvider({ children }: { children: ReactNode }) {
     }
 
     fetchBillingContext();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [tenantId]);
 
   return (

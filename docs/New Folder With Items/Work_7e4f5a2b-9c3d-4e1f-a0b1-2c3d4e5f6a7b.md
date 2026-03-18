@@ -41,16 +41,16 @@ This file holds **summaries** of what was done and **findings** from the agent w
 
 ### Status at a glance
 
-| Area | Status | Note |
-|------|--------|------|
-| **Next-phase 1–5** | Pending | Execute in order: fallback domains → Flagship Work → Real flows → Governance UI → Onboarding drives Work. |
-| **Phase 0 (workspace robust)** | Wired (0.3 Partial) | Verify content routing (0.3); then mark Phase 0 done in hardening plan. |
-| **First hardening A** | Partial (MuleSoft) / Pending or Stub (rest) | MuleSoft deepest; Business Ops after 5 deps; Automotive/SGA when in scope. |
-| **5 departments (B)** | Partial | Nav checklist and one Flow A path per department pending. |
-| **7 departments (C)** | Stub | Support through Service Ops; same checklist as B when expanding. |
-| **Governance UI / Flow B / Initial Sync / Onboarding → Work** | Pending | D items 29–33; align with next-phase 4 and 5. |
-| **CI/quality** | Pending | Lint, typecheck, tests; fix so commits don’t require `--no-verify`. |
-| **Slack** | Pending | Phases 1–4 (mapping, Workflow endpoints, interactivity, outbound, connector-reduction). |
+| Area                                                          | Status                                      | Note                                                                                                      |
+| ------------------------------------------------------------- | ------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| **Next-phase 1–5**                                            | Pending                                     | Execute in order: fallback domains → Flagship Work → Real flows → Governance UI → Onboarding drives Work. |
+| **Phase 0 (workspace robust)**                                | Wired (0.3 Partial)                         | Verify content routing (0.3); then mark Phase 0 done in hardening plan.                                   |
+| **First hardening A**                                         | Partial (MuleSoft) / Pending or Stub (rest) | MuleSoft deepest; Business Ops after 5 deps; Automotive/SGA when in scope.                                |
+| **5 departments (B)**                                         | Partial                                     | Nav checklist and one Flow A path per department pending.                                                 |
+| **7 departments (C)**                                         | Stub                                        | Support through Service Ops; same checklist as B when expanding.                                          |
+| **Governance UI / Flow B / Initial Sync / Onboarding → Work** | Pending                                     | D items 29–33; align with next-phase 4 and 5.                                                             |
+| **CI/quality**                                                | Pending                                     | Lint, typecheck, tests; fix so commits don’t require `--no-verify`.                                       |
+| **Slack**                                                     | Pending                                     | Phases 1–4 (mapping, Workflow endpoints, interactivity, outbound, connector-reduction).                   |
 
 ### Single source of truth
 
@@ -59,15 +59,15 @@ This file holds **summaries** of what was done and **findings** from the agent w
 
 ### Key docs
 
-| Doc | Purpose |
-|-----|--------|
-| [AGENT_WORK_CONSOLIDATED_TABLE.md](./AGENT_WORK_CONSOLIDATED_TABLE.md) | Single table: todo, status, pending action (50 items); status legend; execution order; source doc list. |
-| [DONE_AND_PENDING_SUMMARY.md](./DONE_AND_PENDING_SUMMARY.md) | Done vs pending summary; quick links. |
-| [AGENTS.md](../AGENTS.md) | Next-phase priorities, invariants, Cursor instructions. |
-| [CONSOLIDATED_HARDENING_PLAN.md](./architecture/CONSOLIDATED_HARDENING_PLAN.md) | 24-item hardening checklist (Phase 0, A–E). |
-| [DESIGN_SOURCES_INTEGRATION.md](./architecture/DESIGN_SOURCES_INTEGRATION.md) | 12×11 department/industry status; nav checklist. |
-| [CONSOLIDATED_WORK_REVIEW.md](./CONSOLIDATED_WORK_REVIEW.md) | Code changes by theme; summary table; next-phase. |
+| Doc                                                                             | Purpose                                                                                                 |
+| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| [AGENT_WORK_CONSOLIDATED_TABLE.md](./AGENT_WORK_CONSOLIDATED_TABLE.md)          | Single table: todo, status, pending action (50 items); status legend; execution order; source doc list. |
+| [DONE_AND_PENDING_SUMMARY.md](./DONE_AND_PENDING_SUMMARY.md)                    | Done vs pending summary; quick links.                                                                   |
+| [AGENTS.md](../AGENTS.md)                                                       | Next-phase priorities, invariants, Cursor instructions.                                                 |
+| [CONSOLIDATED_HARDENING_PLAN.md](./architecture/CONSOLIDATED_HARDENING_PLAN.md) | 24-item hardening checklist (Phase 0, A–E).                                                             |
+| [DESIGN_SOURCES_INTEGRATION.md](./architecture/DESIGN_SOURCES_INTEGRATION.md)   | 12×11 department/industry status; nav checklist.                                                        |
+| [CONSOLIDATED_WORK_REVIEW.md](./CONSOLIDATED_WORK_REVIEW.md)                    | Code changes by theme; summary table; next-phase.                                                       |
 
 ---
 
-*Summaries and findings from agent work; canonical status and todos live in AGENT_WORK_CONSOLIDATED_TABLE.md.*
+_Summaries and findings from agent work; canonical status and todos live in AGENT_WORK_CONSOLIDATED_TABLE.md._

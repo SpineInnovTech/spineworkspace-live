@@ -16,20 +16,17 @@ Flow A is **structured** data from tools: CRM, billing, support, productivity, e
 
 ### 1.1 Path
 
-
 | Step | Component                 | What happens                                                                                                                                                                        |
 | ---- | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1    | **Connector**             | Sync (or webhook) sends data; calls CONNECTOR with `phase` / `since` / `cursor`.                                                                                                    |
 | 2    | **Loader**                | Receives payload; sends to **PIPELINE_QUEUE** (or runs 8-stage pipeline in-process).                                                                                                |
 | 3    | **Pipeline / Normalizer** | **8 stages:** Analyze → Classify → Filter → Refiner → Extractor → Validator → Sanity Scan → Sectorizer. Normalizer applies tenant entity-type filter, canonical mapping, sectorize. |
-| 4    | **Spine**                 | Normalizer writes via SPINE binding to `POST /v1/spine/{entity_type}` (primary path; legacy `/api/write` compatibility exists). Domain tables + tenant_id.                        |
+| 4    | **Spine**                 | Normalizer writes via SPINE binding to `POST /v1/spine/{entity_type}` (primary path; legacy `/api/write` compatibility exists). Domain tables + tenant_id.                          |
 | 5    | **Entity 360**            | Reads from Spine (and Knowledge + Signals). Flow A data is now in truth.                                                                                                            |
-
 
 **Code:** Loader `services/loader/`; Normalizer `services/normalizer/`; pipeline queue → sectorize → Spine. Connectors in `packages/connectors/`; catalog and registry define what syncs. **How this is Spine-based:** See §4 (connectors, loaders, normalizers, extraction, entity linking, context linking).
 
 ### 1.2 Sync phases (no full sync)
-
 
 | Phase      | Goal                | When                                                                                                         |
 | ---------- | ------------------- | ------------------------------------------------------------------------------------------------------------ |
@@ -37,18 +34,15 @@ Flow A is **structured** data from tools: CRM, billing, support, productivity, e
 | **Needed** | Only needed data    | After Phase 1 (~1 day); selective per tenant Spine schema + Depth Matrix; chunked, cursor-based.             |
 | **Delta**  | Incremental         | After initial; cron or on-demand; only records created/updated since `since`.                                |
 
-
 Parameters: `phase: 'creamy' | 'needed'`, `fullSync: false`, `since: <ISO>`, `cursor` where applicable. Sync status and cursors in KV and/or Supabase.
 
 ### 1.3 Flow A summary
-
 
 | Item              | Spec                                                                                   |
 | ----------------- | -------------------------------------------------------------------------------------- |
 | **Connectors**    | Catalog connectors (CRM, billing, support, productivity, etc.); 50+; Spine-based only. |
 | **Link to truth** | Yes. Flow A is structured truth.                                                       |
 | **Landing**       | Connector → Loader (8 stages) → Normalizer → **Spine** → Entity 360.                   |
-
 
 ---
 
@@ -57,7 +51,6 @@ Parameters: `phase: 'creamy' | 'needed'`, `fullSync: false`, `since: <ISO>`, `cu
 Flow B is **unstructured** data: Doc, Mail, PDF, Images, Chats. It **links to truth** via entity linking and lands in **Spine** (context_extractions, files, entity_type/entity_id) with **Knowledge** linked.
 
 ### 2.1 Path
-
 
 | Step | Component             | What happens                                                                                                |
 | ---- | --------------------- | ----------------------------------------------------------------------------------------------------------- |
@@ -68,7 +61,6 @@ Flow B is **unstructured** data: Doc, Mail, PDF, Images, Chats. It **links to tr
 | 5    | **Knowledge**         | Ingest to Knowledge (chunks, embeddings) with tenant_id, entity_type, entity_id. Feeds Context UI / IQ Hub. |
 | 6    | **Entity 360**        | Reads Spine + Knowledge + Signals; Flow B content is in truth and linked context.                           |
 
-
 **Path dependency:** Flow B lands in **Knowledge** when:
 
 - **normalize() path:** Normalizer Accelerator NA5 writes to Spine and to Knowledge ingest.
@@ -78,13 +70,11 @@ Flow B is **unstructured** data: Doc, Mail, PDF, Images, Chats. It **links to tr
 
 ### 2.2 Flow B summary
 
-
 | Item              | Spec                                                                                                                               |
 | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
 | **Connectors**    | Doc, Mail, PDF, Images, Chats.                                                                                                     |
 | **Link to truth** | Yes. Flow B is evidence linking; docs stay intact and connected to Spine.                                                          |
 | **Landing**       | Ingest → entity linking → **Spine** (context_extractions, files) + **Knowledge** linked. Entity 360 = Spine + Knowledge + Signals. |
-
 
 ---
 
@@ -149,14 +139,14 @@ Everything in the ingestion and linking chain is **driven by the Spine**: what i
 
 ### 4.7 Summary (Spine at the center)
 
-| Layer              | How it is Spine-based                                                                 |
-| ------------------ | ------------------------------------------------------------------------------------- |
-| **Connectors**     | Catalog and offering driven by Schema Picker (Spine); extraction bounded by contract. |
-| **Loaders**        | Pipeline is tenant/Spine-aware (allowed domain keys); no write outside Spine path.    |
-| **Normalizers**    | Filter stage drops non–allowed entity types; sectorize writes only to Spine; canonical shape is Spine. |
-| **Extraction**     | Effectively Spine-schema-bound (filter + sectorize); schema grows via spine_schema_registry. |
-| **Entity linking** | All links use Spine entity_type + entity_id; Spine is the single entity identity.     |
-| **Context linking**| All context stored with (entity_type, entity_id) so it attaches to Spine entities.   |
+| Layer               | How it is Spine-based                                                                                  |
+| ------------------- | ------------------------------------------------------------------------------------------------------ |
+| **Connectors**      | Catalog and offering driven by Schema Picker (Spine); extraction bounded by contract.                  |
+| **Loaders**         | Pipeline is tenant/Spine-aware (allowed domain keys); no write outside Spine path.                     |
+| **Normalizers**     | Filter stage drops non–allowed entity types; sectorize writes only to Spine; canonical shape is Spine. |
+| **Extraction**      | Effectively Spine-schema-bound (filter + sectorize); schema grows via spine_schema_registry.           |
+| **Entity linking**  | All links use Spine entity_type + entity_id; Spine is the single entity identity.                      |
+| **Context linking** | All context stored with (entity_type, entity_id) so it attaches to Spine entities.                     |
 
 **Principle:** If it’s not in the Spine (or Spine-linked by entity_type + entity_id), it’s not in the system. Connectors, loaders, normalizers, extraction, entity linking, and context linking all happen **based on the Spine**.
 
@@ -201,14 +191,12 @@ Everything in the ingestion and linking chain is **driven by the Spine**: what i
 
 **Govern** is the **hard gate**: no execution without passing policy and (for ACT) a valid approval token.
 
-
 | Responsibility     | Spec                                                                                                                                                                                                                                                                                                                                        |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Policy check**   | Evaluate policy rules against tenant/role and proposal. Proposals that fail policy are not eligible for execution.                                                                                                                                                                                                                          |
 | **Approval token** | **x-approval-token** is required **when invoking ACT**. The token is issued at **HITL Approve** (or from a prior auth step) and passed by the caller (BFF/frontend) when calling ACT. Govern’s role: ensure ACT is **never** invoked without a valid token and policy pass — e.g. ACT endpoint validates token and policy before executing. |
 | **Inputs**         | Spine (current state) + proposal (action_proposal from Think).                                                                                                                                                                                                                                                                              |
 | **Output**         | Allow or block; audit log entry; correlation_id.                                                                                                                                                                                                                                                                                            |
-
 
 Govern runs **before** ACT executes (policy can be checked when the proposal is created or when ACT is invoked). HITL shows the queue without requiring a token; the user Approves or Denies; on Approve, the system issues or attaches the token and calls ACT. All material steps are logged with correlation_id, tenant_id, user_id, action_id, decision.
 
@@ -220,12 +208,10 @@ Govern runs **before** ACT executes (policy can be checked when the proposal is 
 
 **HITL** is the human review step. Pending actions live in the **actions** table (Supabase) and/or Durable Object (DO). The UI shows an approval queue (Pending / Approved / Rejected).
 
-
 | User action | Result                                                                        |
 | ----------- | ----------------------------------------------------------------------------- |
 | **Approve** | Action proceeds to **ACT** (execute).                                         |
 | **Deny**    | Action goes to **ADJUST** (decision_memory, feedback to Think); no execution. |
-
 
 **Workflow (BFF)** serves the queue: getApprovalQueue; on **Approve**, the frontend calls hitlAction(action_id, decision=approve) and the BFF (or backend) issues/attaches **x-approval-token** and invokes ACT with that token. On **Deny**, hitlAction(action_id, decision=deny) invokes ADJUST. Tenant and user resolved from auth and headers; RBAC applied.
 
@@ -282,7 +268,6 @@ All reads/writes are Spine-shaped and tenant-scoped. **Code:** `services/workflo
 
 The **AI Twin** (cognitive / digital twin) is the agent that operates **within** the cognitive loop when “agents run”:
 
-
 | Responsibility      | Spec                                                                                                                                                                                           |
 | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **ACT**             | Executes approved actions: connector write-back, pipeline re-ingest; Spine updated.                                                                                                            |
@@ -290,19 +275,17 @@ The **AI Twin** (cognitive / digital twin) is the agent that operates **within**
 | **HITL**            | Surfaces approval queue; on user Approve/Deny, calls hitlAction so ACT or ADJUST runs.                                                                                                         |
 | **AI insights**     | Proactive suggestions (twin/proactive), daily insights, workflow ideas, draft summaries and next steps (twin/act with draft_only). Uses Entity 360 + Library + decision_memory + drift_events. |
 
-
 **Flow C and Twin:** For **Library (compounding space)** read access, the Twin reads the No-Hallucination Library (compounding space) **only when** `link_knowledge_ui_to_entity360` is true (from onboarding). When false, Twin does not read Knowledge UI. Twin reads **compounding space only** (not triage). Implement via `getTenantLinkKnowledgeToEntity360(tenantId)`; see §18.1, §18.6. Twin does **not** write to Spine or Entity 360; it executes only approved actions that write via connectors/pipeline.
 
-**Endpoints (cognitive-brain):**  
+**Endpoints (cognitive-brain):**
 
-- `GET /api/v1/cognitive/twin/proactive`  
-- `GET /api/v1/cognitive/twin/memories`  
+- `GET /api/v1/cognitive/twin/proactive`
+- `GET /api/v1/cognitive/twin/memories`
 - `POST /api/v1/cognitive/twin/act` (draft_only: true | false; false runs Govern then ACT)
 
 ---
 
 ## 14. Full loop (one sequence)
-
 
 | #   | Step              | What happens                                                                                                                                                          |
 | --- | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -318,7 +301,6 @@ The **AI Twin** (cognitive / digital twin) is the agent that operates **within**
 | 9   | **ACT or ADJUST** | Approve → ACT (execute; write-back; re-ingest). Deny → ADJUST (decision_memory, feedback).                                                                            |
 | 10  | **REPEAT**        | ACT → pipeline re-ingest → Spine updated; next Think run on next trigger (on-demand / cron / event) → loop continues.                                                 |
 
-
 **Evidence and audit** are logged at every step. **Flow C** is separate as a knowledge-first path: it does not directly create Spine truth rows and feeds Knowledge UI + the No-Hallucination Library first (see §3 and Flow C doc). Truth updates, when needed, route through approved Act + pipeline.
 
 ---
@@ -333,13 +315,11 @@ The **Schema Picker** (schema selector) and **Schema Router** decide which Spine
 
 **What it is:** The Schema Picker selects the **baseline schema** from onboarding. It uses **Trait** (department) × **Resource Type** (industry) — MuleSoft terminology; in IntegrateWise: **Department** × **Industry** from the 12×11 model.
 
-
 | Input             | Source                      | Role                                                                           |
 | ----------------- | --------------------------- | ------------------------------------------------------------------------------ |
 | **Industry**      | Onboarding (Profile screen) | Resource Type; vertical schema extensions (entities, compliance per industry). |
 | **Department(s)** | Onboarding (Profile screen) | Trait; functional layer (Sales, CS, RevOps, etc.).                             |
 | **Output**        | `tenant_spine_config`       | `domains` = departments; `industry`; stored at workspace.initialize.           |
-
 
 **Flow:** Onboarding collects industry + department → `workspace.initialize` → `tenant_spine_config` (domains, industry) → **Schema Router** reads this to resolve baseline via `getSpineConfig(industry, domain)`. For connector list filtering by department/industry (Step 4 Connect, at least 5 connectors), see [CONNECTOR_CATALOG_PLAN.md](architecture/CONNECTOR_CATALOG_PLAN.md) §5a.
 
@@ -349,19 +329,16 @@ The **Schema Picker** (schema selector) and **Schema Router** decide which Spine
 
 **Schema Router** resolves “which spine applies for this tenant” by merging **baseline** (industry × department) with **tenant-grown** state:
 
-
 | Source           | What it provides                                                                                                                  |
 | ---------------- | --------------------------------------------------------------------------------------------------------------------------------- |
 | **Baseline**     | `getSpineConfig(industry, domain)` for each tenant domain → `entity_types`, `priority_fields`. From onboarding (Schema Picker).   |
 | **Tenant-grown** | `spine_schema_registry` (tenant_id, entity_type, field_path) — observed fields and entity types from connector sync and pipeline. |
-
 
 **Rule:** Resolved spine = **baseline ∪ tenant-grown**. Allowed entity types = baseline entity types ∪ entity types in `spine_schema_registry` for that tenant. So when the schema grows (new connector, new sync), the router picks it up without a code deploy.
 
 **Code:** `getAllowedEntityTypesForTenant`, `getTenantGrownSchema`, `getAllowedEntityTypesForTenantWithGrowth` in `services/workflow/`. Dashboard, readiness, Loader, Normalizer, Think use these to scope to tenant’s allowed entity types.
 
 ### 14.3 How the Adaptive Spine grows
-
 
 | Step | What happens                                                                                                                                                             |
 | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -370,13 +347,11 @@ The **Schema Picker** (schema selector) and **Schema Router** decide which Spine
 | 3    | **Schema Router** reads baseline + `spine_schema_registry` → resolved spine includes new types/fields.                                                                   |
 | 4    | **Workspace, Loader, Normalizer, Think** use resolved spine (allowed entity types) so new data is admitted and shown.                                                    |
 
-
 **Growth loop:** More connectors → more syncs → more rows in `spine_schema_registry` → Schema Router merges → Adaptive Spine grows per tenant. No deploy needed.
 
 ### 14.4 SSOT links everything
 
 The **Spine (SSOT)** is the single source of truth. It links:
-
 
 | Link                   | How                                                                                                                   |
 | ---------------------- | --------------------------------------------------------------------------------------------------------------------- |
@@ -386,13 +361,11 @@ The **Spine (SSOT)** is the single source of truth. It links:
 | **Spine → L2**         | Think, Govern, Act, Adjust read/write Spine-shaped data only.                                                         |
 | **Spine → Workspace**  | Nav, modules, dashboard, readiness all driven by tenant_spine_config + Schema Router (allowed domains, entity types). |
 
-
 **Principle:** If it’s not in the Adaptive Spine (or Spine-linked), it’s not in the system. Connectors, onboarding, cognitive layer, flows, load, sync — everything derives from and runs on the Spine.
 
 ---
 
 ## 16. Resolved design choices (summary)
-
 
 | Topic                         | Decision                                                                                                                                                                                                                            |
 | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -407,7 +380,6 @@ The **Spine (SSOT)** is the single source of truth. It links:
 | **decision_memory**           | Stored in Supabase (e.g. decision_memory or audit); Think reads in next cycle.                                                                                                                                                      |
 | **Signals**                   | Normalizer → SIGNAL_QUEUE; Think may produce signals. Consumed when building Entity 360 (fuseSources); optionally persisted to D1/Supabase.                                                                                         |
 
-
 ---
 
 ## 17. Logical and practical gaps (audit)
@@ -416,7 +388,6 @@ Gaps identified between spec, code, and docs. Resolve before flagship Work exper
 
 ### 17.1 Implementation gaps
 
-
 | Gap                                  | Severity | Status     | Resolution applied                                                                                                                                                                                                                                 |
 | ------------------------------------ | -------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **HITL → ACT format mismatch**       | High     | ✓ Resolved | Act service `/execute` now accepts **both** `action_id` (from actions table) and `action_proposal_id` (from action_proposals). Workflow handleApproval → ACT_QUEUE → intelligence-act → Act handles HITL path.                                     |
@@ -424,9 +395,7 @@ Gaps identified between spec, code, and docs. Resolve before flagship Work exper
 | **Think → actions persistence**      | Medium   | doc        | Intelligence signals path writes to `actions` when `requiresApproval`. Think processEvent creates proposals in D1 action_proposals. Bridge: when Think returns proposals with requires_approval, orchestration should persist to Supabase actions. |
 | **Approval token validation in ACT** | Medium   | ✓ Resolved | Act validates `approval_token` against the actions row before executing when `action_id` path is used. Rejects with 403 if invalid or missing.                                                                                                     |
 
-
 ### 16.2 Docs vs code mismatches
-
 
 | Gap                                            | Status     | Resolution applied                                                                    |
 | ---------------------------------------------- | ---------- | ------------------------------------------------------------------------------------- |
@@ -434,9 +403,7 @@ Gaps identified between spec, code, and docs. Resolve before flagship Work exper
 | **Progressive hydration**                      | doc        | Only Profile (step 1) triggers `workspace.initialize`. Documented in ONBOARDING_FLOW. |
 | **initializeSpine vs initializeAdaptiveSpine** | —          | Naming consistent. No change needed.                                                  |
 
-
 ### 17.3 Logical gaps
-
 
 | Gap                     | Status | Resolution applied                                                                                                                           |
 | ----------------------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -445,19 +412,15 @@ Gaps identified between spec, code, and docs. Resolve before flagship Work exper
 | **Flow C Defer**        | doc    | Spec: Approve / Discard / Defer. Defer optional; Memory Consolidator promotes only approved. UI: add Defer when triage UI is built.          |
 | **Think trigger**       | doc    | Loader sends to THINK_QUEUE; intelligence worker consumes intelligence-events. Triggers: on-demand (BFF/workspace), cron, event after Store. |
 
-
 ### 17.4 Schema and data flow
 
-
-| Gap                                | Description                                                                                      | Resolution                          |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------ | ----------------------------------- |
+| Gap                                | Description                                                                                       | Resolution                          |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------- | ----------------------------------- |
 | **record_spine_field_observation** | ✅ Implemented: spine-v2 calls it on write; Normalizer → SPINE (spine-v2) → write + observations. | —                                   |
 | **Schema Router**                  | ✅ Implemented: getAllowedEntityTypesForTenantWithGrowth merges baseline ∪ tenant-grown.          | —                                   |
-| **workspaceType**                  | Added to onboarding and `workspace.initialize`; BFF stores in depth_matrix_snapshot.             | Verify migration/columns if needed. |
-
+| **workspaceType**                  | Added to onboarding and `workspace.initialize`; BFF stores in depth_matrix_snapshot.              | Verify migration/columns if needed. |
 
 ### 17.5 Resolution summary
-
 
 | Priority | Item                   | Status                                                             |
 | -------- | ---------------------- | ------------------------------------------------------------------ |
@@ -467,22 +430,19 @@ Gaps identified between spec, code, and docs. Resolve before flagship Work exper
 | 4        | Flow B Knowledge       | doc (§2 clarified)                                                 |
 | 5        | Think → actions bridge | doc (orchestration to persist when processEvent returns proposals) |
 
-
 ### 17.6 End-to-end completeness (new gaps)
 
 For full audit, see [END_TO_END_COMPLETENESS_AUDIT.md](END_TO_END_COMPLETENESS_AUDIT.md). For implementation resolution plan, see §18.
 
-
 | Gap                                                | Severity | Status     | Action                                                                                                                                                |
 | -------------------------------------------------- | -------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Flow C: Memory Consolidator user-approval gate** | P0       | ✓ Resolved | fetchApprovedTriageItems filters approval_status='approved'; PATCH /v1/triage/:id; migration 058.                                                      |
-| **link_knowledge_ui_to_entity360 consumer**         | P0       | ✓ Resolved | getTenantLinkKnowledgeToEntity360 in tenant-spine-config; Entity 360 (views), Think (engine, fusion), Twin (cognitive-brain) gate by it.              |
-| **Flow C two spaces**                              | P1       | ✓ Resolved | GET /v1/knowledge/inbox (triage); POST /knowledge/search (compounding); gateway rewrites.                                                            |
-| **Strategic Hub / goals trackable**                 | P1       | ✓ Resolved | GET /api/v1/workspace/goals; StrategicHubView; strategic-hub module.                                                                                  |
+| **Flow C: Memory Consolidator user-approval gate** | P0       | ✓ Resolved | fetchApprovedTriageItems filters approval_status='approved'; PATCH /v1/triage/:id; migration 058.                                                     |
+| **link_knowledge_ui_to_entity360 consumer**        | P0       | ✓ Resolved | getTenantLinkKnowledgeToEntity360 in tenant-spine-config; Entity 360 (views), Think (engine, fusion), Twin (cognitive-brain) gate by it.              |
+| **Flow C two spaces**                              | P1       | ✓ Resolved | GET /v1/knowledge/inbox (triage); POST /knowledge/search (compounding); gateway rewrites.                                                             |
+| **Strategic Hub / goals trackable**                | P1       | ✓ Resolved | GET /api/v1/workspace/goals; StrategicHubView; strategic-hub module.                                                                                  |
 | **Twin Library-only**                              | P2       | ✓ Resolved | cognitive-brain twin endpoints call getLinkKnowledgeUI; link_knowledge_ui in response; compounding only.                                              |
-| **Inbox UI wire**                                  | P2       | ✓ Resolved | TriageView: Inbox card uses knowledge.inbox() and knowledge.triage.update(id, action); Approve/Discard/Defer call PATCH /api/v1/knowledge/triage/:id.   |
-| **Migration 058**                                 | P2       | Open       | Apply 058_triage_approval_status.sql if not yet run on target DB.                                                                                     |
-
+| **Inbox UI wire**                                  | P2       | ✓ Resolved | TriageView: Inbox card uses knowledge.inbox() and knowledge.triage.update(id, action); Approve/Discard/Defer call PATCH /api/v1/knowledge/triage/:id. |
+| **Migration 058**                                  | P2       | Open       | Apply 058_triage_approval_status.sql if not yet run on target DB.                                                                                     |
 
 ---
 
@@ -494,14 +454,12 @@ Concrete steps to close the gaps in §17.6. Execute in the order below.
 
 **Chosen approach:** Central config helper + gate at each consumer.
 
-
 | Step | Action                                                                                                                                                                                                                                                     |
 | ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1    | Add `getTenantLinkKnowledgeToEntity360(tenantId)` in `services/workflow/tenant-spine-config.ts` (or equivalent). Reads `tenant_spine_config.depth_matrix_snapshot->>'link_knowledge_ui_to_entity360'`; returns boolean (default true for backward compat). |
 | 2    | **Entity 360:** In `fuseSources` (or caller), when building context: if `getTenantLinkKnowledgeToEntity360(tenantId)` is false, do not include Knowledge UI (compounding) in aggregation.                                                                  |
 | 3    | **Think:** In `cognitive-brain.ts`, context-to-truth, twin endpoints: before including Knowledge UI in context, call the helper; when false, skip Knowledge UI.                                                                                            |
 | 4    | **Twin:** In `twin/proactive`, `twin/memories`, `twin/act`: same gate — include Knowledge UI only when flag is true.                                                                                                                                       |
-
 
 **Code paths:** `services/workflow/src/tenant-spine-config.ts`; `services/think/src/fusion.ts`; `services/think/src/cognitive-brain.ts`; Twin endpoints (cognitive-brain or agents).
 
@@ -511,7 +469,6 @@ Concrete steps to close the gaps in §17.6. Execute in the order below.
 
 **Chosen approach:** Add `approval_status` to triage flow; Consolidator filters by approved only.
 
-
 | Step | Action                                                                                                                                                                                                                                                  |
 | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1    | **Schema:** Add `approval_status` to `triage_results` (or create `session_summaries` table): `'pending'                                                                                                                                                 |
@@ -519,13 +476,11 @@ Concrete steps to close the gaps in §17.6. Execute in the order below.
 | 3    | **Memory Consolidator:** Change input source from IQ_HUB sessions to triage items. Query triage space (e.g. `triage_results` or `session_summaries`) where `approval_status = 'approved'` only. Promote those to `consolidated_memories` (compounding). |
 | 4    | **Triage Center Bot:** When writing from D1 to Supabase, set `approval_status = 'pending'` by default.                                                                                                                                                  |
 
-
 **Alternative:** Extend `triage_actions.action_type` with `'approved'` and `'discarded'`; Consolidator joins and filters by `action_type = 'approved'`. Keeps triage schema; adds join.
 
 ---
 
 ### 18.3 P1 — Flow C two spaces
-
 
 | Step | Action                                                                                                                                                                                                                 |
 | ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -533,13 +488,11 @@ Concrete steps to close the gaps in §17.6. Execute in the order below.
 | 2    | **Inbox UI:** TriageView (or Inbox component) lists triage items; each row has Approve / Discard / Defer buttons. On click, call `PATCH /api/v1/knowledge/triage/{id}` with action.                                    |
 | 3    | **Search:** Ensure search endpoint queries compounding space only; never returns triage working area.                                                                                                                  |
 
-
 ---
 
 ### 18.4 P1 — Think → actions bridge
 
 **Chosen approach:** Bridge in intelligence worker (or BFF) when Think returns proposals with `requires_approval`.
-
 
 | Step | Action                                                                                                                                                                                                       |
 | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -547,11 +500,9 @@ Concrete steps to close the gaps in §17.6. Execute in the order below.
 | 2    | Use the returned `action_id` for Govern/HITL; HITL queue shows the same row.                                                                                                                                 |
 | 3    | **Code path:** `services/intelligence/src/index.ts` (queue consumer) or `services/workflow/` (BFF) — wherever Think is invoked and proposals are processed.                                                  |
 
-
 ---
 
 ### 18.5 P1 — Strategic Hub / goals trackable (Rule 14)
-
 
 | Step | Action                                                                                                                                                                         |
 | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -559,34 +510,28 @@ Concrete steps to close the gaps in §17.6. Execute in the order below.
 | 2    | **UI:** New Strategic Hub module (Work → Strategic Hub) or section in dashboard. Lists goals, metrics, optional ROI mapping. Reuse `goal-schema`, `goal-context`; wire to API. |
 | 3    | **Minimal:** Simple list view of goals and metrics; expand later to full Strategic Hub.                                                                                        |
 
-
 ---
 
 ### 18.6 P2 — Twin Library-only
-
 
 | Step | Action                                                                                                                                                                                                 |
 | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | 1    | Twin endpoints (proactive, memories, act): call `getTenantLinkKnowledgeToEntity360(tenantId)`. If true, read Knowledge UI **compounding space only** (not triage). If false, do not read Knowledge UI. |
 | 2    | Ensure Knowledge search/read API used by Twin returns compounding space only.                                                                                                                          |
 
-
 ---
 
 ### 18.7 P2 — Slack Flow C path
 
-
-| Step | Action                                                                                                                  |
-| ---- | ----------------------------------------------------------------------------------------------------------------------- |
-| 1    | Add Slack app: listens for session summaries (or messages). Posts summary to D1 (or triage space) via Knowledge API.    |
+| Step | Action                                                                                                                    |
+| ---- | ------------------------------------------------------------------------------------------------------------------------- |
+| 1    | Add Slack app: listens for session summaries (or messages). Posts summary to D1 (or triage space) via Knowledge API.      |
 | 2    | Emoji reactions (e.g. ✅ approve, ❌ discard) → webhook → `PATCH /api/v1/knowledge/triage/{id}` to set `approval_status`. |
-| 3    | Reuse Slack webhook infra from Flow A/B.                                                                                |
-
+| 3    | Reuse Slack webhook infra from Flow A/B.                                                                                  |
 
 ---
 
 ### 18.8 P2 — Analytics wiring
-
 
 | Step | Action                                                                                                                     |
 | ---- | -------------------------------------------------------------------------------------------------------------------------- |
@@ -594,11 +539,9 @@ Concrete steps to close the gaps in §17.6. Execute in the order below.
 | 2    | Check `packages/analytics/` — ensure it calls real backend or third-party; no mocks in production.                         |
 | 3    | RUM: add `performance_metrics` collection (e.g. reportWebVitals) and send to workflow analytics.                           |
 
-
 ---
 
 ### 18.9 Execution order
-
 
 | Order | Item                                    | Dependency                       |
 | ----- | --------------------------------------- | -------------------------------- |
@@ -612,4 +555,3 @@ Concrete steps to close the gaps in §17.6. Execute in the order below.
 | 8     | Analytics wiring                        | None                             |
 
 **§18.7 (Slack Flow C) and §18.8 (Analytics wiring)** remain in the resolution plan as open items: steps and execution order above apply when prioritized; no change to their scope or placement.
-

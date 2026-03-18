@@ -29,7 +29,7 @@ The **current implementation** is **4 screens** (optimized from 7): Welcome + Us
    - **Where your data lives:** which apps you connect (e.g. Salesforce, Zendesk, billing tools).
    - The system saves this as your **workspace setup**. Without it, the workspace has no scope: no areas, no allowed data sources, no data flow.
 
-2. **Only data that fits gets in** — The system only pulls and uses data that matches what you declared: the departments (domains) and kinds of records (e.g. contacts, tickets) you said you work with. So the **real data** from your apps enters *after* onboarding; onboarding defines *which* of that data is allowed in.
+2. **Only data that fits gets in** — The system only pulls and uses data that matches what you declared: the departments (domains) and kinds of records (e.g. contacts, tickets) you said you work with. So the **real data** from your apps enters _after_ onboarding; onboarding defines _which_ of that data is allowed in.
 
 3. **Handoff to the workspace** — When you finish onboarding, the app saves your setup and prepares the workspace. From then on, the main workspace and any recommendations or actions only see and use data that fits what you declared.
 
@@ -39,22 +39,22 @@ The **current implementation** is **4 screens** (optimized from 7): Welcome + Us
 
 ## 1. Entry and routing
 
-| Where | What |
-|-------|------|
-| **App.tsx** | After auth: if `user_metadata.onboarding_complete` → workspace; else → onboarding. |
-| **OnboardingFlow** | `apps/web/src/components/onboarding/onboarding-flow.tsx` — 4 screens: Welcome + Usage Type → Profile → Goals + Workspace → Connect. |
-| **On complete** | `handleOnboardingComplete` → spine.initialize (legacy) + workspace.initialize + workspace.initializeSpine → set auth metadata → `setAuthState("workspace")`. |
+| Where              | What                                                                                                                                                         |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **App.tsx**        | After auth: if `user_metadata.onboarding_complete` → workspace; else → onboarding.                                                                           |
+| **OnboardingFlow** | `apps/web/src/components/onboarding/onboarding-flow.tsx` — 4 screens: Welcome + Usage Type → Profile → Goals + Workspace → Connect.                          |
+| **On complete**    | `handleOnboardingComplete` → spine.initialize (legacy) + workspace.initialize + workspace.initializeSpine → set auth metadata → `setAuthState("workspace")`. |
 
 ---
 
 ## 2. Steps and payload (4-screen flow)
 
-| Screen | Step id | Collects | Maps to backend |
-|--------|---------|----------|-----------------|
-| 0 | welcome-usage | userType (personal / work / business) | userType → orgType (business→HYBRID, else PRODUCT) |
-| 1 | profile | industry (11), departments (12), companySize | industry + departments → **Schema Picker**; feeds getSpineConfig(industry, domain) |
-| 2 | goals-workspace | desiredOutcome, workspaceName, workspaceType, userName, **linkKnowledgeUIToEntity360** | depth_matrix_snapshot; link_knowledge_ui_to_entity360 gates Entity 360/Twin access to Knowledge UI |
-| 3 | connect | connectedApps (connector IDs) | connected_connectors |
+| Screen | Step id         | Collects                                                                               | Maps to backend                                                                                    |
+| ------ | --------------- | -------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| 0      | welcome-usage   | userType (personal / work / business)                                                  | userType → orgType (business→HYBRID, else PRODUCT)                                                 |
+| 1      | profile         | industry (11), departments (12), companySize                                           | industry + departments → **Schema Picker**; feeds getSpineConfig(industry, domain)                 |
+| 2      | goals-workspace | desiredOutcome, workspaceName, workspaceType, userName, **linkKnowledgeUIToEntity360** | depth_matrix_snapshot; link_knowledge_ui_to_entity360 gates Entity 360/Twin access to Knowledge UI |
+| 3      | connect         | connectedApps (connector IDs)                                                          | connected_connectors                                                                               |
 
 **Skip Profile:** When user skips Profile, defaults apply: industry=SAAS_TECH, department=SALES, companySize=startup. Schema Picker always has baseline.
 
@@ -70,10 +70,10 @@ The **current implementation** is **4 screens** (optimized from 7): Welcome + Us
 
 ## 3. API and BFF
 
-| Call | Path | Body (key fields) | BFF behaviour |
-|------|------|-------------------|---------------|
-| **workspace.initialize** | `POST /api/v1/workspace/initialize` | userName, activeCtx, orgType, departments, connectedApps, industry, companySize, userType, desiredOutcome, workspaceName, workspaceType, **linkKnowledgeUIToEntity360** | Upsert `tenant_spine_config`: depth_matrix_snapshot includes link_knowledge_ui_to_entity360 (boolean). When true, Entity 360 and Twin can read Knowledge UI (compounding space) for truth + context. Audit log. |
-| **workspace.initializeSpine** | `POST /api/v1/workspace/initialize-spine` | domain (departments[0]), connectors, industry | Seed domain-specific schema observations (expected fields, completeness) for Adaptive Spine. |
+| Call                          | Path                                      | Body (key fields)                                                                                                                                                       | BFF behaviour                                                                                                                                                                                                   |
+| ----------------------------- | ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **workspace.initialize**      | `POST /api/v1/workspace/initialize`       | userName, activeCtx, orgType, departments, connectedApps, industry, companySize, userType, desiredOutcome, workspaceName, workspaceType, **linkKnowledgeUIToEntity360** | Upsert `tenant_spine_config`: depth_matrix_snapshot includes link_knowledge_ui_to_entity360 (boolean). When true, Entity 360 and Twin can read Knowledge UI (compounding space) for truth + context. Audit log. |
+| **workspace.initializeSpine** | `POST /api/v1/workspace/initialize-spine` | domain (departments[0]), connectors, industry                                                                                                                           | Seed domain-specific schema observations (expected fields, completeness) for Adaptive Spine.                                                                                                                    |
 
 Gateway: `/api/v1/workspace` → BFF. Auth: JWT + x-tenant-id (user id as tenant_id).
 
@@ -81,11 +81,11 @@ Gateway: `/api/v1/workspace` → BFF. Auth: JWT + x-tenant-id (user id as tenant
 
 ## 4. What gets stored
 
-| Store | Content |
-|-------|---------|
+| Store                   | Content                                                                                                                                                                                                                                                                                            |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **tenant_spine_config** | tenant_id, domains, active_ctx, org_type, schema_version, depth_matrix_snapshot (domains, connected_connectors, industry, company_size, desired_outcome, workspace_name, workspace_type, **link_knowledge_ui_to_entity360**), connected_connectors, industry, company_size, user_type, updated_at. |
-| **audit_log** | action=workspace.initialize; details: connectedApps, role, userName, activeCtx, departments, industry, companySize, userType, desiredOutcome, workspaceName. |
-| **Spine seed** | initializeSpine: domain-specific observations for primary domain and selected connectors. |
+| **audit_log**           | action=workspace.initialize; details: connectedApps, role, userName, activeCtx, departments, industry, companySize, userType, desiredOutcome, workspaceName.                                                                                                                                       |
+| **Spine seed**          | initializeSpine: domain-specific observations for primary domain and selected connectors.                                                                                                                                                                                                          |
 
 ---
 
@@ -102,10 +102,10 @@ Gateway: `/api/v1/workspace` → BFF. Auth: JWT + x-tenant-id (user id as tenant
 
 ## 6. File reference
 
-| Area | File(s) |
-|------|---------|
+| Area          | File(s)                                                                                     |
+| ------------- | ------------------------------------------------------------------------------------------- |
 | Frontend flow | `apps/web/src/App.tsx` (auth state, handleOnboardingComplete, handleOnboardingStepComplete) |
-| Onboarding UI | `apps/web/src/components/onboarding/onboarding-flow.tsx` |
-| API client | `apps/web/src/lib/api-client.ts` (workspace.initialize, workspace.initializeSpine) |
-| BFF | `services/workflow/src/index.ts` (initializeWorkspace, initializeAdaptiveSpine) |
-| Tenant config | Supabase `tenant_spine_config` (migrations 051, 054) |
+| Onboarding UI | `apps/web/src/components/onboarding/onboarding-flow.tsx`                                    |
+| API client    | `apps/web/src/lib/api-client.ts` (workspace.initialize, workspace.initializeSpine)          |
+| BFF           | `services/workflow/src/index.ts` (initializeWorkspace, initializeAdaptiveSpine)             |
+| Tenant config | Supabase `tenant_spine_config` (migrations 051, 054)                                        |

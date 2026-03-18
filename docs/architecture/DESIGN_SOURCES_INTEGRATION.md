@@ -12,38 +12,38 @@ Single place to track **12 Departments × 11 Industries** wiring status. Update 
 
 ## 1. 12 Departments — wiring status
 
-| # | Department | Nav/CTX | Modules (real/stub) | Connectors | Pipeline entity types | Governance UI | Status |
-|---|------------|----------|----------------------|------------|------------------------|---------------|--------|
-| 1 | Sales | CTX_SALES | Pipeline, Deals, Forecasting, Activities, Quotes (real); Dashboard (real) | CRM (HubSpot, Salesforce, etc.) | deal, account, contact, opportunity, activity, campaign | Approvals (BFF HITL) | Partial |
-| 2 | Marketing | CTX_MARKETING | Campaigns, Email Studio, Social, Attribution, Forms, Blog, SEO, etc. (real) | Mailchimp, SendGrid, etc. | campaign, lead | Approvals | Partial |
-| 3 | RevOps | CTX_REVOPS | Pipeline, Deals, Accounts, Analytics, Workflows (real); RevOpsShell | CRM, billing | pipeline_stage, forecast, quota, account, opportunity | Approvals | Partial |
-| 4 | Customer Success | CTX_CS | Accounts, Contacts, Meetings, Docs, Risks, Expansion, etc.; AccountSuccessShell (real) | CRM, support | account, contact, ticket, engagement, contract, risk_register, success_plan, task | Approvals | **Content routing:** Wired |
-| 5 | Support | CTX_SUPPORT | **TicketQueueView (real), Home, Accounts, Contacts, Tasks, Calendar, Knowledge Space, Analytics | Zendesk, Intercom, etc. | ticket, contact, account | Approvals | **Partial** |
-| 6 | Engineering | CTX_TECH | **SprintBoardView (real)**, Projects, Tasks, Docs, Knowledge Space, Analytics, Workflows | GitHub, Jira, Linear, etc. | sprint, deployment, incident, project | Approvals | **Partial** |
-| 7 | Product | CTX_PRODUCT | **RoadmapView (real)**, Projects, Tasks, Docs, Analytics, Knowledge Space | — | — | Approvals | **Partial** |
-| 8 | Finance | CTX_FINANCE | Approvals (real); Invoice Approvals view (added); AR/AP stub | Stripe, billing connectors | invoice, subscription, payment, customer | Approvals | Partial |
-| 9 | Legal | CTX_LEGAL | **ContractManagementView (real)**, Home, Docs, Tasks, Analytics, Approvals | — | — | Approvals | **Partial** |
-| 10 | HR | CTX_HR | **EmployeeDirectoryView (real)**, Home, Team, Tasks, Docs, Meetings, Analytics | — | — | Approvals | **Partial** |
-| 11 | Supply Chain | CTX_SUPPLY_CHAIN | **VendorManagementView (real)**, Home, Accounts, Tasks, Analytics | — | — | Approvals | **Partial** |
-| 12 | Service Ops | CTX_SERVICE_OPS | Home, Analytics | — | — | Approvals | Stub |
+| #   | Department       | Nav/CTX          | Modules (real/stub)                                                                               | Connectors                      | Pipeline entity types                                                             | Governance UI        | Status                     |
+| --- | ---------------- | ---------------- | ------------------------------------------------------------------------------------------------- | ------------------------------- | --------------------------------------------------------------------------------- | -------------------- | -------------------------- |
+| 1   | Sales            | CTX_SALES        | Pipeline, Deals, Forecasting, Activities, Quotes (real); Dashboard (real)                         | CRM (HubSpot, Salesforce, etc.) | deal, account, contact, opportunity, activity, campaign                           | Approvals (BFF HITL) | Partial                    |
+| 2   | Marketing        | CTX_MARKETING    | Campaigns, Email Studio, Social, Attribution, Forms, Blog, SEO, etc. (real)                       | Mailchimp, SendGrid, etc.       | campaign, lead                                                                    | Approvals            | Partial                    |
+| 3   | RevOps           | CTX_REVOPS       | Pipeline, Deals, Accounts, Analytics, Workflows (real); RevOpsShell                               | CRM, billing                    | pipeline_stage, forecast, quota, account, opportunity                             | Approvals            | Partial                    |
+| 4   | Customer Success | CTX_CS           | Accounts, Contacts, Meetings, Docs, Risks, Expansion, etc.; AccountSuccessShell (real)            | CRM, support                    | account, contact, ticket, engagement, contract, risk_register, success_plan, task | Approvals            | **Content routing:** Wired |
+| 5   | Support          | CTX_SUPPORT      | \*\*TicketQueueView (real), Home, Accounts, Contacts, Tasks, Calendar, Knowledge Space, Analytics | Zendesk, Intercom, etc.         | ticket, contact, account                                                          | Approvals            | **Partial**                |
+| 6   | Engineering      | CTX_TECH         | **SprintBoardView (real)**, Projects, Tasks, Docs, Knowledge Space, Analytics, Workflows          | GitHub, Jira, Linear, etc.      | sprint, deployment, incident, project                                             | Approvals            | **Partial**                |
+| 7   | Product          | CTX_PRODUCT      | **RoadmapView (real)**, Projects, Tasks, Docs, Analytics, Knowledge Space                         | —                               | —                                                                                 | Approvals            | **Partial**                |
+| 8   | Finance          | CTX_FINANCE      | Approvals (real); Invoice Approvals view (added); AR/AP stub                                      | Stripe, billing connectors      | invoice, subscription, payment, customer                                          | Approvals            | Partial                    |
+| 9   | Legal            | CTX_LEGAL        | **ContractManagementView (real)**, Home, Docs, Tasks, Analytics, Approvals                        | —                               | —                                                                                 | Approvals            | **Partial**                |
+| 10  | HR               | CTX_HR           | **EmployeeDirectoryView (real)**, Home, Team, Tasks, Docs, Meetings, Analytics                    | —                               | —                                                                                 | Approvals            | **Partial**                |
+| 11  | Supply Chain     | CTX_SUPPLY_CHAIN | **VendorManagementView (real)**, Home, Accounts, Tasks, Analytics                                 | —                               | —                                                                                 | Approvals            | **Partial**                |
+| 12  | Service Ops      | CTX_SERVICE_OPS  | Home, Analytics                                                                                   | —                               | —                                                                                 | Approvals            | Stub                       |
 
 ---
 
 ## 2. 11 Industries — schema status
 
-| # | Industry | Spine schema / migrations | Loader CANONICAL_FIELDS | Status |
-|---|----------|---------------------------|--------------------------|--------|
-| 1 | SaaS / Technology | Product usage, MRR/ARR, churn (migrations 033, 045–047) | crm, csm, billing | Partial |
-| 2 | Professional Services | Utilisation, billable hours (extensions) | — | Stub |
-| 3 | Healthcare | Patient, Claim, Provider, HIPAA (industry profile) | — | Stub |
-| 4 | Education | Student, Enrolment, Course, LMS | — | Stub |
-| 5 | Manufacturing | BOM, production orders, quality | — | Stub |
-| 6 | Automotive | Vehicle, VIN, service history, warranty | — | Stub |
-| 7 | Retail / Commerce | SKU, inventory, POS, CLV | — | Stub |
-| 8 | Financial Services | Portfolio, KYC, risk scoring | — | Stub |
-| 9 | Logistics | Shipment, route, carrier, customs | — | Stub |
-| 10 | Media | Content, audience, rights | — | Stub |
-| 11 | Public Sector | Citizen, case, compliance, grant, audit | — | Stub |
+| #   | Industry              | Spine schema / migrations                               | Loader CANONICAL_FIELDS | Status  |
+| --- | --------------------- | ------------------------------------------------------- | ----------------------- | ------- |
+| 1   | SaaS / Technology     | Product usage, MRR/ARR, churn (migrations 033, 045–047) | crm, csm, billing       | Partial |
+| 2   | Professional Services | Utilisation, billable hours (extensions)                | —                       | Stub    |
+| 3   | Healthcare            | Patient, Claim, Provider, HIPAA (industry profile)      | —                       | Stub    |
+| 4   | Education             | Student, Enrolment, Course, LMS                         | —                       | Stub    |
+| 5   | Manufacturing         | BOM, production orders, quality                         | —                       | Stub    |
+| 6   | Automotive            | Vehicle, VIN, service history, warranty                 | —                       | Stub    |
+| 7   | Retail / Commerce     | SKU, inventory, POS, CLV                                | —                       | Stub    |
+| 8   | Financial Services    | Portfolio, KYC, risk scoring                            | —                       | Stub    |
+| 9   | Logistics             | Shipment, route, carrier, customs                       | —                       | Stub    |
+| 10  | Media                 | Content, audience, rights                               | —                       | Stub    |
+| 11  | Public Sector         | Citizen, case, compliance, grant, audit                 | —                       | Stub    |
 
 ---
 
@@ -52,19 +52,19 @@ Single place to track **12 Departments × 11 Industries** wiring status. Update 
 Use this table to track which department×industry combinations have schema + modules wired. **W** = Wired, **S** = Schema only, **—** = Not started.
 
 | Department \ Industry | SaaS/Tech | Prof Services | Healthcare | Education | Mfg | Auto | Retail | Fin Services | Logistics | Media | Public |
-|-----------------------|-----------|---------------|------------|-----------|-----|------|--------|--------------|-----------|-------|--------|
-| Sales | Partial | — | — | — | — | — | — | — | — | — | — |
-| Marketing | Partial | — | — | — | — | — | — | — | — | — | — |
-| RevOps | Partial | — | — | — | — | — | — | — | — | — | — |
-| Customer Success | Partial | — | — | — | — | — | — | — | — | — | — |
-| Support | Stub | — | — | — | — | — | — | — | — | — | — |
-| Engineering | Stub | — | — | — | — | — | — | — | — | — | — |
-| Product | Stub | — | — | — | — | — | — | — | — | — | — |
-| Finance | Partial | — | — | — | — | — | — | — | — | — | — |
-| Legal | Stub | — | — | — | — | — | — | — | — | — | — |
-| HR | Stub | — | — | — | — | — | — | — | — | — | — |
-| Supply Chain | Stub | — | — | — | — | — | — | — | — | — | — |
-| Service Ops | Stub | — | — | — | — | — | — | — | — | — | — |
+| --------------------- | --------- | ------------- | ---------- | --------- | --- | ---- | ------ | ------------ | --------- | ----- | ------ |
+| Sales                 | Partial   | —             | —          | —         | —   | —    | —      | —            | —         | —     | —      |
+| Marketing             | Partial   | —             | —          | —         | —   | —    | —      | —            | —         | —     | —      |
+| RevOps                | Partial   | —             | —          | —         | —   | —    | —      | —            | —         | —     | —      |
+| Customer Success      | Partial   | —             | —          | —         | —   | —    | —      | —            | —         | —     | —      |
+| Support               | Stub      | —             | —          | —         | —   | —    | —      | —            | —         | —     | —      |
+| Engineering           | Stub      | —             | —          | —         | —   | —    | —      | —            | —         | —     | —      |
+| Product               | Stub      | —             | —          | —         | —   | —    | —      | —            | —         | —     | —      |
+| Finance               | Partial   | —             | —          | —         | —   | —    | —      | —            | —         | —     | —      |
+| Legal                 | Stub      | —             | —          | —         | —   | —    | —      | —            | —         | —     | —      |
+| HR                    | Stub      | —             | —          | —         | —   | —    | —      | —            | —         | —     | —      |
+| Supply Chain          | Stub      | —             | —          | —         | —   | —    | —      | —            | —         | —     | —      |
+| Service Ops           | Stub      | —             | —          | —         | —   | —    | —      | —            | —         | —     | —      |
 
 ---
 

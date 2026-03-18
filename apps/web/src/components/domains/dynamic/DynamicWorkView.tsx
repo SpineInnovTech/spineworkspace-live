@@ -1,9 +1,31 @@
 import React, { useState, useCallback, useMemo } from "react";
 import {
-  ArrowLeft, LayoutGrid, Plus, GripVertical, X, Package, ChevronDown,
-  CheckSquare, Activity, StickyNote, Calendar, TrendingUp, Handshake,
-  BarChart3, Target, LineChart, HeartPulse, RefreshCw, Ticket,
-  Megaphone, Filter, Plug, Gauge, Users, ClipboardCheck, Sparkles
+  ArrowLeft,
+  LayoutGrid,
+  Plus,
+  GripVertical,
+  X,
+  Package,
+  ChevronDown,
+  CheckSquare,
+  Activity,
+  StickyNote,
+  Calendar,
+  TrendingUp,
+  Handshake,
+  BarChart3,
+  Target,
+  LineChart,
+  HeartPulse,
+  RefreshCw,
+  Ticket,
+  Megaphone,
+  Filter,
+  Plug,
+  Gauge,
+  Users,
+  ClipboardCheck,
+  Sparkles,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -50,7 +72,12 @@ function getModuleIcon(iconName: string): React.ReactNode {
   return ICON_MAP[iconName] || <Package className="w-4 h-4" />;
 }
 
-export function DynamicWorkView({ domainId, onSwitchDomain, userRole, onOpenIntelligence }: DynamicWorkViewProps) {
+export function DynamicWorkView({
+  domainId,
+  onSwitchDomain,
+  userRole,
+  onOpenIntelligence,
+}: DynamicWorkViewProps) {
   const effectiveRole = userRole || "admin";
   // Default to role-appropriate pack
   const [activePack, setActivePack] = useState<string>(() => {
@@ -75,7 +102,7 @@ export function DynamicWorkView({ domainId, onSwitchDomain, userRole, onOpenInte
     }
     return getDefaultLayoutForRole(effectiveRole);
   });
-  
+
   const [catalogOpen, setCatalogOpen] = useState(false);
   const [packSelectorOpen, setPackSelectorOpen] = useState(false);
   const [draggedModuleId, setDraggedModuleId] = useState<string | null>(null);
@@ -103,37 +130,42 @@ export function DynamicWorkView({ domainId, onSwitchDomain, userRole, onOpenInte
   // All modules as a lookup map
   const moduleMap = useMemo(() => {
     const map: Record<string, WorkspaceModule> = {};
-    MODULE_REGISTRY.forEach(m => { map[m.id] = m; });
+    MODULE_REGISTRY.forEach((m) => {
+      map[m.id] = m;
+    });
     return map;
   }, []);
 
   // Active modules resolved from layout
   const activeModules = useMemo(() => {
-    return layout.attachedModules
-      .map(id => moduleMap[id])
-      .filter(Boolean) as WorkspaceModule[];
+    return layout.attachedModules.map((id) => moduleMap[id]).filter(Boolean) as WorkspaceModule[];
   }, [layout.attachedModules, moduleMap]);
 
   // Module counts by sizeHint
   const moduleCounts = useMemo(() => {
     const counts = { card: 0, panel: 0, "full-width": 0 };
-    activeModules.forEach(m => { counts[m.sizeHint]++; });
+    activeModules.forEach((m) => {
+      counts[m.sizeHint]++;
+    });
     return counts;
   }, [activeModules]);
 
-  const handleAddModule = useCallback((moduleId: string) => {
-    if (!layout.attachedModules.includes(moduleId)) {
-      setLayout(prev => ({
-        ...prev,
-        attachedModules: [...prev.attachedModules, moduleId],
-      }));
-    }
-  }, [layout.attachedModules]);
+  const handleAddModule = useCallback(
+    (moduleId: string) => {
+      if (!layout.attachedModules.includes(moduleId)) {
+        setLayout((prev) => ({
+          ...prev,
+          attachedModules: [...prev.attachedModules, moduleId],
+        }));
+      }
+    },
+    [layout.attachedModules]
+  );
 
   const handleRemoveModule = useCallback((moduleId: string) => {
-    setLayout(prev => ({
+    setLayout((prev) => ({
       ...prev,
-      attachedModules: prev.attachedModules.filter(id => id !== moduleId),
+      attachedModules: prev.attachedModules.filter((id) => id !== moduleId),
     }));
   }, []);
 
@@ -154,27 +186,33 @@ export function DynamicWorkView({ domainId, onSwitchDomain, userRole, onOpenInte
     setDraggedModuleId(moduleId);
   }, []);
 
-  const handleDragOver = useCallback((e: React.DragEvent, targetId: string) => {
-    e.preventDefault();
-    if (!draggedModuleId || draggedModuleId === targetId) return;
-  }, [draggedModuleId]);
+  const handleDragOver = useCallback(
+    (e: React.DragEvent, targetId: string) => {
+      e.preventDefault();
+      if (!draggedModuleId || draggedModuleId === targetId) return;
+    },
+    [draggedModuleId]
+  );
 
-  const handleDrop = useCallback((targetId: string) => {
-    if (!draggedModuleId || draggedModuleId === targetId) {
+  const handleDrop = useCallback(
+    (targetId: string) => {
+      if (!draggedModuleId || draggedModuleId === targetId) {
+        setDraggedModuleId(null);
+        return;
+      }
+      setLayout((prev) => {
+        const ids = [...prev.attachedModules];
+        const fromIdx = ids.indexOf(draggedModuleId);
+        const toIdx = ids.indexOf(targetId);
+        if (fromIdx === -1 || toIdx === -1) return prev;
+        ids.splice(fromIdx, 1);
+        ids.splice(toIdx, 0, draggedModuleId);
+        return { ...prev, attachedModules: ids };
+      });
       setDraggedModuleId(null);
-      return;
-    }
-    setLayout(prev => {
-      const ids = [...prev.attachedModules];
-      const fromIdx = ids.indexOf(draggedModuleId);
-      const toIdx = ids.indexOf(targetId);
-      if (fromIdx === -1 || toIdx === -1) return prev;
-      ids.splice(fromIdx, 1);
-      ids.splice(toIdx, 0, draggedModuleId);
-      return { ...prev, attachedModules: ids };
-    });
-    setDraggedModuleId(null);
-  }, [draggedModuleId]);
+    },
+    [draggedModuleId]
+  );
 
   return (
     <div className="flex flex-col h-screen w-full bg-background text-foreground overflow-hidden">
@@ -214,10 +252,12 @@ export function DynamicWorkView({ domainId, onSwitchDomain, userRole, onOpenInte
                 <div className="fixed inset-0 z-40" onClick={() => setPackSelectorOpen(false)} />
                 <div className="absolute right-0 top-full mt-1 w-56 bg-card border border-border rounded-lg shadow-xl z-50 overflow-hidden">
                   <div className="p-2 border-b border-border bg-muted/30">
-                    <span className="text-[10px] text-muted-foreground uppercase tracking-wider">Switch Pack</span>
+                    <span className="text-[10px] text-muted-foreground uppercase tracking-wider">
+                      Switch Pack
+                    </span>
                   </div>
                   <div className="p-1">
-                    {Object.values(MODULE_PACKS).map(pack => (
+                    {Object.values(MODULE_PACKS).map((pack) => (
                       <button
                         key={pack.id}
                         onClick={() => handleSwitchPack(pack.id)}
@@ -226,7 +266,9 @@ export function DynamicWorkView({ domainId, onSwitchDomain, userRole, onOpenInte
                         }`}
                       >
                         <span>{pack.label}</span>
-                        <span className="text-[10px] text-muted-foreground">{pack.modules.length} modules</span>
+                        <span className="text-[10px] text-muted-foreground">
+                          {pack.modules.length} modules
+                        </span>
                       </button>
                     ))}
                   </div>
@@ -235,13 +277,23 @@ export function DynamicWorkView({ domainId, onSwitchDomain, userRole, onOpenInte
             )}
           </div>
 
-          <Button variant="outline" size="sm" onClick={() => setCatalogOpen(true)} className="text-xs">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setCatalogOpen(true)}
+            className="text-xs"
+          >
             <LayoutGrid className="w-3.5 h-3.5 mr-1.5" />
             Customize
           </Button>
 
           {onOpenIntelligence && (
-            <Button variant="default" size="sm" onClick={onOpenIntelligence} className="text-xs flex items-center gap-1.5 ml-2">
+            <Button
+              variant="default"
+              size="sm"
+              onClick={onOpenIntelligence}
+              className="text-xs flex items-center gap-1.5 ml-2"
+            >
               <Sparkles className="w-3.5 h-3.5" />
               Intelligence Drawer
             </Button>
@@ -257,7 +309,8 @@ export function DynamicWorkView({ domainId, onSwitchDomain, userRole, onOpenInte
             <div>
               <h2 className="text-sm mb-0.5">Hanging-Garden Workspace</h2>
               <p className="text-[11px] text-muted-foreground">
-                Modules are data projections from the Unified Intelligence Layer (SSOT). Drag to reorder, or use Customize to add/remove.
+                Modules are data projections from the Unified Intelligence Layer (SSOT). Drag to
+                reorder, or use Customize to add/remove.
               </p>
             </div>
             <div className="flex items-center gap-4 ml-auto text-[10px] text-muted-foreground">
@@ -269,13 +322,13 @@ export function DynamicWorkView({ domainId, onSwitchDomain, userRole, onOpenInte
 
           {/* Module Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {activeModules.map(mod => {
+            {activeModules.map((mod) => {
               const colSpanClass =
                 mod.sizeHint === "full-width"
                   ? "col-span-1 md:col-span-2 lg:col-span-3"
                   : mod.sizeHint === "panel"
-                  ? "col-span-1 md:col-span-2"
-                  : "col-span-1";
+                    ? "col-span-1 md:col-span-2"
+                    : "col-span-1";
 
               const isDragging = draggedModuleId === mod.id;
 
@@ -302,8 +355,11 @@ export function DynamicWorkView({ domainId, onSwitchDomain, userRole, onOpenInte
                         <span className="text-xs truncate block">{mod.label}</span>
                         {mod.domainTags && (
                           <div className="flex gap-1 mt-0.5">
-                            {mod.domainTags.slice(0, 3).map(tag => (
-                              <span key={tag} className="text-[8px] px-1 py-px rounded bg-secondary text-muted-foreground uppercase">
+                            {mod.domainTags.slice(0, 3).map((tag) => (
+                              <span
+                                key={tag}
+                                className="text-[8px] px-1 py-px rounded bg-secondary text-muted-foreground uppercase"
+                              >
                                 {tag}
                               </span>
                             ))}

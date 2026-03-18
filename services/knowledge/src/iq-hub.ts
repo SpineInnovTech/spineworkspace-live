@@ -1,18 +1,18 @@
-import { Hono } from 'hono';
-import { z } from 'zod';
-import { cors } from 'hono/cors';
+import { Hono } from "hono";
+import { z } from "zod";
+import { cors } from "hono/cors";
 
 type Bindings = {
-    SUPABASE_URL: string;
-    SUPABASE_SERVICE_ROLE_KEY: string;
-    DB: D1Database;
-    KNOWLEDGE_SERVICE_URL?: string;
-    ENVIRONMENT?: string;
+  SUPABASE_URL: string;
+  SUPABASE_SERVICE_ROLE_KEY: string;
+  DB: D1Database;
+  KNOWLEDGE_SERVICE_URL?: string;
+  ENVIRONMENT?: string;
 };
 
 type Variables = {
-    correlationId: string;
-    tenantId: string;
+  correlationId: string;
+  tenantId: string;
 };
 
 // ============================================================================
@@ -28,15 +28,15 @@ async function supabaseQuery(
   try {
     const res = await fetch(`${url}/rest/v1/${table}?${query}`, {
       headers: {
-        'apikey': key,
-        'Authorization': `Bearer ${key}`,
-        'Content-Type': 'application/json',
+        apikey: key,
+        Authorization: `Bearer ${key}`,
+        "Content-Type": "application/json",
       },
-    })
-    if (!res.ok) return []
-    return res.json()
+    });
+    if (!res.ok) return [];
+    return res.json();
   } catch {
-    return []
+    return [];
   }
 }
 
@@ -49,37 +49,35 @@ async function supabaseMutate(
   query?: string
 ): Promise<any> {
   try {
-    const endpoint = query
-      ? `${url}/rest/v1/${table}?${query}`
-      : `${url}/rest/v1/${table}`
+    const endpoint = query ? `${url}/rest/v1/${table}?${query}` : `${url}/rest/v1/${table}`;
     const res = await fetch(endpoint, {
       method,
       headers: {
-        'apikey': key,
-        'Authorization': `Bearer ${key}`,
-        'Content-Type': 'application/json',
-        'Prefer': 'return=representation',
+        apikey: key,
+        Authorization: `Bearer ${key}`,
+        "Content-Type": "application/json",
+        Prefer: "return=representation",
       },
       body: body ? JSON.stringify(body) : undefined,
-    })
-    if (!res.ok) return null
-    return res.json()
+    });
+    if (!res.ok) return null;
+    return res.json();
   } catch {
-    return null
+    return null;
   }
 }
 
-const app = new Hono<{ Bindings: Bindings, Variables: Variables }>();
+const app = new Hono<{ Bindings: Bindings; Variables: Variables }>();
 
-app.use('*', cors());
+app.use("*", cors());
 
 // Middleware for Correlation ID and Tenant ID
-app.use('*', async (c, next) => {
-    const correlationId = c.req.header('x-correlation-id') || crypto.randomUUID();
-    const tenantId = c.req.header('x-tenant-id') || '';
-    c.set('correlationId', correlationId);
-    c.set('tenantId', tenantId);
-    await next();
+app.use("*", async (c, next) => {
+  const correlationId = c.req.header("x-correlation-id") || crypto.randomUUID();
+  const tenantId = c.req.header("x-tenant-id") || "";
+  c.set("correlationId", correlationId);
+  c.set("tenantId", tenantId);
+  await next();
 });
 
 // ============================================================================
@@ -87,54 +85,57 @@ app.use('*', async (c, next) => {
 // ============================================================================
 
 const SessionSearchSchema = z.object({
-    query: z.string().min(1),
-    top_k: z.number().optional().default(10),
-    include_memories: z.boolean().optional().default(true),
+  query: z.string().min(1),
+  top_k: z.number().optional().default(10),
+  include_memories: z.boolean().optional().default(true),
 });
 
 const MemoryRetrievalSchema = z.object({
-    session_ids: z.array(z.string()).optional(),
-    entity_type: z.string().optional(),
-    entity_id: z.string().optional(),
-    min_confidence: z.number().optional().default(0.7),
-    limit: z.number().optional().default(20),
+  session_ids: z.array(z.string()).optional(),
+  entity_type: z.string().optional(),
+  entity_id: z.string().optional(),
+  min_confidence: z.number().optional().default(0.7),
+  limit: z.number().optional().default(20),
 });
 
 // AI Conversations Schemas
 const CreateConversationSchema = z.object({
-    title: z.string().optional(),
-    context_type: z.enum(['account', 'contact', 'deal', 'general']).optional(),
-    context_id: z.string().optional(),
-    model: z.string().optional().default('gpt-4o-mini'),
-    metadata: z.record(z.any()).optional(),
+  title: z.string().optional(),
+  context_type: z.enum(["account", "contact", "deal", "general"]).optional(),
+  context_id: z.string().optional(),
+  model: z.string().optional().default("gpt-4o-mini"),
+  metadata: z.record(z.any()).optional(),
 });
 
 const AddMessageSchema = z.object({
-    role: z.enum(['user', 'assistant', 'system', 'tool']),
-    content: z.string(),
-    tool_calls: z.any().optional(),
-    tool_call_id: z.string().optional(),
-    tokens: z.number().optional(),
-    latency_ms: z.number().optional(),
-    metadata: z.record(z.any()).optional(),
+  role: z.enum(["user", "assistant", "system", "tool"]),
+  content: z.string(),
+  tool_calls: z.any().optional(),
+  tool_call_id: z.string().optional(),
+  tokens: z.number().optional(),
+  latency_ms: z.number().optional(),
+  metadata: z.record(z.any()).optional(),
 });
 
 const CreateMemorySchema = z.object({
-    conversation_id: z.string().optional(),
-    memory_type: z.enum(['insight', 'preference', 'fact', 'decision', 'action_item', 'relationship']),
-    content: z.string(),
-    context_type: z.string().optional(),
-    context_id: z.string().optional(),
-    importance: z.number().min(0).max(1).optional().default(0.5),
-    source: z.enum(['auto_extracted', 'user_created', 'user_confirmed', 'system']).optional().default('auto_extracted'),
-    metadata: z.record(z.any()).optional(),
+  conversation_id: z.string().optional(),
+  memory_type: z.enum(["insight", "preference", "fact", "decision", "action_item", "relationship"]),
+  content: z.string(),
+  context_type: z.string().optional(),
+  context_id: z.string().optional(),
+  importance: z.number().min(0).max(1).optional().default(0.5),
+  source: z
+    .enum(["auto_extracted", "user_created", "user_confirmed", "system"])
+    .optional()
+    .default("auto_extracted"),
+  metadata: z.record(z.any()).optional(),
 });
 
 // ============================================================================
 // Endpoints
 // ============================================================================
 
-app.get('/', (c) => c.json({ service: 'IQ Hub (Cognitive Intel)', status: 'operational' }));
+app.get("/", (c) => c.json({ service: "IQ Hub (Cognitive Intel)", status: "operational" }));
 
 /**
  * List sessions for Memory Consolidator (GET).
@@ -142,130 +143,135 @@ app.get('/', (c) => c.json({ service: 'IQ Hub (Cognitive Intel)', status: 'opera
  * Header: x-tenant-id (required).
  * Returns { items: SessionMemory[] } for consolidator fetchRecentSessions().
  */
-app.get('/sessions', async (c) => {
-    const tenantId = c.req.header('x-tenant-id');
-    if (!tenantId) return c.json({ error: 'x-tenant-id required' }, 400);
+app.get("/sessions", async (c) => {
+  const tenantId = c.req.header("x-tenant-id");
+  if (!tenantId) return c.json({ error: "x-tenant-id required" }, 400);
 
-    const startTime = c.req.query('start_time') || '';
-    const endTime = c.req.query('end_time') || '';
-    const limit = Math.min(parseInt(c.req.query('limit') || '100', 10), 500);
+  const startTime = c.req.query("start_time") || "";
+  const endTime = c.req.query("end_time") || "";
+  const limit = Math.min(parseInt(c.req.query("limit") || "100", 10), 500);
 
-    try {
-        let queryStr = `tenant_id=eq.${tenantId}&order=created_at.desc&limit=${limit}`;
-        if (startTime) queryStr += `&created_at=gte.${startTime}`;
-        if (endTime) queryStr += `&created_at=lte.${endTime}`;
+  try {
+    let queryStr = `tenant_id=eq.${tenantId}&order=created_at.desc&limit=${limit}`;
+    if (startTime) queryStr += `&created_at=gte.${startTime}`;
+    if (endTime) queryStr += `&created_at=lte.${endTime}`;
 
-        const rows = await supabaseQuery(
-            c.env.SUPABASE_URL || '',
-            c.env.SUPABASE_SERVICE_ROLE_KEY || '',
-            'ai_sessions',
-            queryStr
-        );
+    const rows = await supabaseQuery(
+      c.env.SUPABASE_URL || "",
+      c.env.SUPABASE_SERVICE_ROLE_KEY || "",
+      "ai_sessions",
+      queryStr
+    );
 
-        const items = (rows || []).map((row: any) => ({
-            id: row.session_id ?? row.id ?? row.tenant_id + '_' + row.session_id,
-            tenant_id: row.tenant_id,
-            user_id: row.user_label ?? row.user_id ?? '',
-            account_id: row.account_id ?? undefined,
-            topic: row.topic ?? 'general',
-            subtopic: row.subtopic ?? undefined,
-            content: row.summary ?? '',
-            insights: row.insights ?? [],
-            entities_mentioned: row.entities_mentioned ?? [],
-            sentiment: typeof row.sentiment === 'number' ? row.sentiment : 0,
-            created_at: row.created_at ?? new Date().toISOString(),
-        }));
+    const items = (rows || []).map((row: any) => ({
+      id: row.session_id ?? row.id ?? row.tenant_id + "_" + row.session_id,
+      tenant_id: row.tenant_id,
+      user_id: row.user_label ?? row.user_id ?? "",
+      account_id: row.account_id ?? undefined,
+      topic: row.topic ?? "general",
+      subtopic: row.subtopic ?? undefined,
+      content: row.summary ?? "",
+      insights: row.insights ?? [],
+      entities_mentioned: row.entities_mentioned ?? [],
+      sentiment: typeof row.sentiment === "number" ? row.sentiment : 0,
+      created_at: row.created_at ?? new Date().toISOString(),
+    }));
 
-        return c.json({ items });
-    } catch (err: any) {
-        return c.json({ error: 'Sessions fetch failed', message: err.message }, 500);
-    }
+    return c.json({ items });
+  } catch (err: any) {
+    return c.json({ error: "Sessions fetch failed", message: err.message }, 500);
+  }
 });
 
 /**
  * Semantic Session Search
  */
-app.post('/iq/sessions/search', async (c) => {
-    const correlationId = c.get('correlationId');
-    const tenantId = c.get('tenantId');
-    if (!tenantId) return c.json({ error: 'x-tenant-id required' }, 400);
+app.post("/iq/sessions/search", async (c) => {
+  const correlationId = c.get("correlationId");
+  const tenantId = c.get("tenantId");
+  if (!tenantId) return c.json({ error: "x-tenant-id required" }, 400);
 
-    const body = await c.req.json();
-    const parsed = SessionSearchSchema.safeParse(body);
-    if (!parsed.success) return c.json({ error: 'Invalid parameters' }, 400);
+  const body = await c.req.json();
+  const parsed = SessionSearchSchema.safeParse(body);
+  if (!parsed.success) return c.json({ error: "Invalid parameters" }, 400);
 
-    const { query, top_k, include_memories } = parsed.data;
+  const { query, top_k, include_memories } = parsed.data;
 
-    try {
-        // Call Knowledge service (Placeholder/Simulation for now)
-        const knowledgeUrl = c.env.KNOWLEDGE_SERVICE_URL || 'http://localhost:8787';
-        // In a real scenario, this would call the vector index
+  try {
+    // Call Knowledge service (Placeholder/Simulation for now)
+    const knowledgeUrl = c.env.KNOWLEDGE_SERVICE_URL || "http://localhost:8787";
+    // In a real scenario, this would call the vector index
+    void knowledgeUrl;
 
-        return c.json({
-            success: true,
-            data: {
-                results: [], // Should return results from Vectorize/Supabase
-                query
-            },
-            correlation_id: correlationId
-        });
-    } catch (err: any) {
-        return c.json({ error: 'Search failed', message: err.message }, 500);
-    }
+    return c.json({
+      success: true,
+      data: {
+        results: [], // Should return results from Vectorize/Supabase
+        query,
+        top_k,
+        include_memories,
+      },
+      correlation_id: correlationId,
+    });
+  } catch (err: any) {
+    return c.json({ error: "Search failed", message: err.message }, 500);
+  }
 });
 
 /**
  * Retrieve Memories from the Spine (D1)
  */
-app.post('/iq/memories/retrieve', async (c) => {
-    const tenantId = c.get('tenantId');
-    if (!tenantId) return c.json({ error: 'x-tenant-id required' }, 400);
+app.post("/iq/memories/retrieve", async (c) => {
+  const tenantId = c.get("tenantId");
+  if (!tenantId) return c.json({ error: "x-tenant-id required" }, 400);
 
-    const body = await c.req.json();
-    const parsed = MemoryRetrievalSchema.safeParse(body);
-    if (!parsed.success) return c.json({ error: 'Invalid parameters' }, 400);
+  const body = await c.req.json();
+  const parsed = MemoryRetrievalSchema.safeParse(body);
+  if (!parsed.success) return c.json({ error: "Invalid parameters" }, 400);
 
-    const { session_ids, entity_type, entity_id, min_confidence, limit } = parsed.data;
+  const { session_ids, entity_type, entity_id, min_confidence, limit } = parsed.data;
 
-    try {
-        // v3.6: Query Supabase (SINGLE SOURCE OF TRUTH)
-        let queryStr = `confidence=gte.${min_confidence}&order=created_at.desc&limit=${limit}`;
+  try {
+    // v3.6: Query Supabase (SINGLE SOURCE OF TRUTH)
+    let queryStr = `confidence=gte.${min_confidence}&order=created_at.desc&limit=${limit}`;
 
-        if (session_ids && session_ids.length > 0) {
-            queryStr += `&session_id=in.(${session_ids.join(',')})`;
-        } else if (entity_type && entity_id) {
-            queryStr += `&entity_type=eq.${entity_type}&entity_id=eq.${entity_id}`;
-        }
-
-        const memories = await supabaseQuery(
-          c.env.SUPABASE_URL || '',
-          c.env.SUPABASE_SERVICE_ROLE_KEY || '',
-          'ai_session_memories',
-          queryStr
-        );
-
-        return c.json({ success: true, data: { memories } });
-    } catch (err: any) {
-        return c.json({ error: 'Retrieval failed', message: err.message }, 500);
+    if (session_ids && session_ids.length > 0) {
+      queryStr += `&session_id=in.(${session_ids.join(",")})`;
+    } else if (entity_type && entity_id) {
+      queryStr += `&entity_type=eq.${entity_type}&entity_id=eq.${entity_id}`;
     }
+
+    const memories = await supabaseQuery(
+      c.env.SUPABASE_URL || "",
+      c.env.SUPABASE_SERVICE_ROLE_KEY || "",
+      "ai_session_memories",
+      queryStr
+    );
+
+    return c.json({ success: true, data: { memories } });
+  } catch (err: any) {
+    return c.json({ error: "Retrieval failed", message: err.message }, 500);
+  }
 });
 
 /**
  * Decision Engine Endpoint
  */
-app.post('/decide', async (c) => {
-    const { target_system, action_type, confidence } = await c.req.json();
+app.post("/decide", async (c) => {
+  const { target_system, action_type, confidence } = await c.req.json();
 
-    // Basic policy logic
-    const requires_approval = confidence < 0.9;
+  // Basic policy logic
+  const requires_approval = confidence < 0.9;
 
-    return c.json({
-        decision: {
-            mode: requires_approval ? 'assisted' : 'autonomous',
-            timestamp: new Date().toISOString()
-        },
-        requires_human_approval: requires_approval
-    });
+  return c.json({
+    decision: {
+      mode: requires_approval ? "assisted" : "autonomous",
+      target_system,
+      action_type,
+      timestamp: new Date().toISOString(),
+    },
+    requires_human_approval: requires_approval,
+  });
 });
 
 // ============================================================================
@@ -275,269 +281,332 @@ app.post('/decide', async (c) => {
 /**
  * List conversations for a user
  */
-app.get('/conversations', async (c) => {
-    const tenantId = c.get('tenantId');
-    const userId = c.req.header('x-user-id');
-    if (!tenantId || !userId) return c.json({ error: 'x-tenant-id and x-user-id required' }, 400);
+app.get("/conversations", async (c) => {
+  const tenantId = c.get("tenantId");
+  const userId = c.req.header("x-user-id");
+  if (!tenantId || !userId) return c.json({ error: "x-tenant-id and x-user-id required" }, 400);
 
-    const status = c.req.query('status') || 'active';
-    const context_type = c.req.query('context_type');
-    const limit = parseInt(c.req.query('limit') || '50');
-    const offset = parseInt(c.req.query('offset') || '0');
+  const status = c.req.query("status") || "active";
+  const context_type = c.req.query("context_type");
+  const limit = parseInt(c.req.query("limit") || "50");
+  const offset = parseInt(c.req.query("offset") || "0");
 
-    try {
-        // v3.6: Query Supabase (SINGLE SOURCE OF TRUTH)
-        let queryStr = `tenant_id=eq.${tenantId}&user_id=eq.${userId}&status=eq.${status}&order=updated_at.desc&limit=${limit}&offset=${offset}`;
+  try {
+    // v3.6: Query Supabase (SINGLE SOURCE OF TRUTH)
+    let queryStr = `tenant_id=eq.${tenantId}&user_id=eq.${userId}&status=eq.${status}&order=updated_at.desc&limit=${limit}&offset=${offset}`;
 
-        if (context_type) {
-            queryStr += `&context_type=eq.${context_type}`;
-        }
-
-        const conversations = await supabaseQuery(
-          c.env.SUPABASE_URL || '',
-          c.env.SUPABASE_SERVICE_ROLE_KEY || '',
-          'ai_conversations',
-          queryStr
-        );
-
-        return c.json({ success: true, data: conversations });
-    } catch (err: any) {
-        return c.json({ error: 'Failed to list conversations', message: err.message }, 500);
+    if (context_type) {
+      queryStr += `&context_type=eq.${context_type}`;
     }
+
+    const conversations = await supabaseQuery(
+      c.env.SUPABASE_URL || "",
+      c.env.SUPABASE_SERVICE_ROLE_KEY || "",
+      "ai_conversations",
+      queryStr
+    );
+
+    return c.json({ success: true, data: conversations });
+  } catch (err: any) {
+    return c.json({ error: "Failed to list conversations", message: err.message }, 500);
+  }
 });
 
 /**
  * Create a new conversation
  */
-app.post('/conversations', async (c) => {
-    const tenantId = c.get('tenantId');
-    const userId = c.req.header('x-user-id');
-    if (!tenantId || !userId) return c.json({ error: 'x-tenant-id and x-user-id required' }, 400);
+app.post("/conversations", async (c) => {
+  const tenantId = c.get("tenantId");
+  const userId = c.req.header("x-user-id");
+  if (!tenantId || !userId) return c.json({ error: "x-tenant-id and x-user-id required" }, 400);
 
-    const body = await c.req.json();
-    const parsed = CreateConversationSchema.safeParse(body);
-    if (!parsed.success) return c.json({ error: 'Invalid parameters', details: parsed.error }, 400);
+  const body = await c.req.json();
+  const parsed = CreateConversationSchema.safeParse(body);
+  if (!parsed.success) return c.json({ error: "Invalid parameters", details: parsed.error }, 400);
 
-    const { title, context_type, context_id, model, metadata } = parsed.data;
-    const id = crypto.randomUUID();
-    const now = new Date().toISOString();
-    const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+  const { title, context_type, context_id, model, metadata } = parsed.data;
+  const id = crypto.randomUUID();
+  const now = new Date().toISOString();
+  const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
 
-    try {
-        // v3.6: Insert to Supabase (SINGLE SOURCE OF TRUTH)
-        await supabaseMutate(
-          c.env.SUPABASE_URL || '',
-          c.env.SUPABASE_SERVICE_ROLE_KEY || '',
-          'ai_conversations',
-          'POST',
-          {
-            id,
-            tenant_id: tenantId,
-            user_id: userId,
-            title: title || null,
-            context_type: context_type || null,
-            context_id: context_id || null,
-            model,
-            metadata: metadata || {},
-            status: 'active',
-            expires_at: expiresAt,
-            created_at: now,
-            updated_at: now,
-          }
-        );
+  try {
+    // v3.6: Insert to Supabase (SINGLE SOURCE OF TRUTH)
+    await supabaseMutate(
+      c.env.SUPABASE_URL || "",
+      c.env.SUPABASE_SERVICE_ROLE_KEY || "",
+      "ai_conversations",
+      "POST",
+      {
+        id,
+        tenant_id: tenantId,
+        user_id: userId,
+        title: title || null,
+        context_type: context_type || null,
+        context_id: context_id || null,
+        model,
+        metadata: metadata || {},
+        status: "active",
+        expires_at: expiresAt,
+        created_at: now,
+        updated_at: now,
+      }
+    );
 
-        return c.json({ success: true, data: { id, tenant_id: tenantId, user_id: userId, title, context_type, context_id, model, status: 'active', message_count: 0, created_at: now } }, 201);
-    } catch (err: any) {
-        return c.json({ error: 'Failed to create conversation', message: err.message }, 500);
-    }
+    return c.json(
+      {
+        success: true,
+        data: {
+          id,
+          tenant_id: tenantId,
+          user_id: userId,
+          title,
+          context_type,
+          context_id,
+          model,
+          status: "active",
+          message_count: 0,
+          created_at: now,
+        },
+      },
+      201
+    );
+  } catch (err: any) {
+    return c.json({ error: "Failed to create conversation", message: err.message }, 500);
+  }
 });
 
 /**
  * Get a single conversation
  */
-app.get('/conversations/:id', async (c) => {
-    const tenantId = c.get('tenantId');
-    const userId = c.req.header('x-user-id');
-    const conversationId = c.req.param('id');
-    if (!tenantId || !userId) return c.json({ error: 'x-tenant-id and x-user-id required' }, 400);
+app.get("/conversations/:id", async (c) => {
+  const tenantId = c.get("tenantId");
+  const userId = c.req.header("x-user-id");
+  const conversationId = c.req.param("id");
+  if (!tenantId || !userId) return c.json({ error: "x-tenant-id and x-user-id required" }, 400);
 
-    try {
-        // v3.6: Query Supabase (SINGLE SOURCE OF TRUTH)
-        const conversations = await supabaseQuery(
-          c.env.SUPABASE_URL || '',
-          c.env.SUPABASE_SERVICE_ROLE_KEY || '',
-          'ai_conversations',
-          `id=eq.${conversationId}&tenant_id=eq.${tenantId}&user_id=eq.${userId}&limit=1`
-        );
+  try {
+    // v3.6: Query Supabase (SINGLE SOURCE OF TRUTH)
+    const conversations = await supabaseQuery(
+      c.env.SUPABASE_URL || "",
+      c.env.SUPABASE_SERVICE_ROLE_KEY || "",
+      "ai_conversations",
+      `id=eq.${conversationId}&tenant_id=eq.${tenantId}&user_id=eq.${userId}&limit=1`
+    );
 
-        if (!conversations || conversations.length === 0) return c.json({ error: 'Conversation not found' }, 404);
+    if (!conversations || conversations.length === 0)
+      return c.json({ error: "Conversation not found" }, 404);
 
-        return c.json({ success: true, data: conversations[0] });
-    } catch (err: any) {
-        return c.json({ error: 'Failed to get conversation', message: err.message }, 500);
-    }
+    return c.json({ success: true, data: conversations[0] });
+  } catch (err: any) {
+    return c.json({ error: "Failed to get conversation", message: err.message }, 500);
+  }
 });
 
 /**
  * Update a conversation
  */
-app.patch('/conversations/:id', async (c) => {
-    const tenantId = c.get('tenantId');
-    const userId = c.req.header('x-user-id');
-    const conversationId = c.req.param('id');
-    if (!tenantId || !userId) return c.json({ error: 'x-tenant-id and x-user-id required' }, 400);
+app.patch("/conversations/:id", async (c) => {
+  const tenantId = c.get("tenantId");
+  const userId = c.req.header("x-user-id");
+  const conversationId = c.req.param("id");
+  if (!tenantId || !userId) return c.json({ error: "x-tenant-id and x-user-id required" }, 400);
 
-    const body = await c.req.json();
-    const { title, status, metadata } = body;
-    const now = new Date().toISOString();
+  const body = await c.req.json();
+  const { title, status, metadata } = body;
+  const now = new Date().toISOString();
 
-    try {
-        // v3.6: Update Supabase (SINGLE SOURCE OF TRUTH)
-        const updateData: Record<string, any> = {};
+  try {
+    // v3.6: Update Supabase (SINGLE SOURCE OF TRUTH)
+    const updateData: Record<string, any> = {};
 
-        if (title !== undefined) updateData.title = title;
-        if (status !== undefined) updateData.status = status;
-        if (metadata !== undefined) updateData.metadata = metadata;
-        updateData.updated_at = now;
+    if (title !== undefined) updateData.title = title;
+    if (status !== undefined) updateData.status = status;
+    if (metadata !== undefined) updateData.metadata = metadata;
+    updateData.updated_at = now;
 
-        await supabaseMutate(
-          c.env.SUPABASE_URL || '',
-          c.env.SUPABASE_SERVICE_ROLE_KEY || '',
-          'ai_conversations',
-          'PATCH',
-          updateData,
-          `id=eq.${conversationId}&tenant_id=eq.${tenantId}&user_id=eq.${userId}`
-        );
+    await supabaseMutate(
+      c.env.SUPABASE_URL || "",
+      c.env.SUPABASE_SERVICE_ROLE_KEY || "",
+      "ai_conversations",
+      "PATCH",
+      updateData,
+      `id=eq.${conversationId}&tenant_id=eq.${tenantId}&user_id=eq.${userId}`
+    );
 
-        return c.json({ success: true });
-    } catch (err: any) {
-        return c.json({ error: 'Failed to update conversation', message: err.message }, 500);
-    }
+    return c.json({ success: true });
+  } catch (err: any) {
+    return c.json({ error: "Failed to update conversation", message: err.message }, 500);
+  }
 });
 
 /**
  * Delete a conversation
  */
-app.delete('/conversations/:id', async (c) => {
-    const tenantId = c.get('tenantId');
-    const userId = c.req.header('x-user-id');
-    const conversationId = c.req.param('id');
-    if (!tenantId || !userId) return c.json({ error: 'x-tenant-id and x-user-id required' }, 400);
+app.delete("/conversations/:id", async (c) => {
+  const tenantId = c.get("tenantId");
+  const userId = c.req.header("x-user-id");
+  const conversationId = c.req.param("id");
+  if (!tenantId || !userId) return c.json({ error: "x-tenant-id and x-user-id required" }, 400);
 
-    try {
-        await c.env.DB.prepare(`
+  try {
+    await c.env.DB.prepare(
+      `
             DELETE FROM ai_conversations WHERE id = ? AND tenant_id = ? AND user_id = ?
-        `).bind(conversationId, tenantId, userId).run();
+        `
+    )
+      .bind(conversationId, tenantId, userId)
+      .run();
 
-        return c.json({ success: true });
-    } catch (err: any) {
-        return c.json({ error: 'Failed to delete conversation', message: err.message }, 500);
-    }
+    return c.json({ success: true });
+  } catch (err: any) {
+    return c.json({ error: "Failed to delete conversation", message: err.message }, 500);
+  }
 });
 
 /**
  * Get messages for a conversation
  */
-app.get('/conversations/:id/messages', async (c) => {
-    const tenantId = c.get('tenantId');
-    const userId = c.req.header('x-user-id');
-    const conversationId = c.req.param('id');
-    if (!tenantId || !userId) return c.json({ error: 'x-tenant-id and x-user-id required' }, 400);
+app.get("/conversations/:id/messages", async (c) => {
+  const tenantId = c.get("tenantId");
+  const userId = c.req.header("x-user-id");
+  const conversationId = c.req.param("id");
+  if (!tenantId || !userId) return c.json({ error: "x-tenant-id and x-user-id required" }, 400);
 
-    try {
-        // Verify conversation ownership
-        const { results: convResults } = await c.env.DB.prepare(`
+  try {
+    // Verify conversation ownership
+    const { results: convResults } = await c.env.DB.prepare(
+      `
             SELECT id FROM ai_conversations WHERE id = ? AND tenant_id = ? AND user_id = ?
-        `).bind(conversationId, tenantId, userId).all();
+        `
+    )
+      .bind(conversationId, tenantId, userId)
+      .all();
 
-        if (convResults.length === 0) return c.json({ error: 'Conversation not found' }, 404);
+    if (convResults.length === 0) return c.json({ error: "Conversation not found" }, 404);
 
-        const { results } = await c.env.DB.prepare(`
+    const { results } = await c.env.DB.prepare(
+      `
             SELECT * FROM ai_messages WHERE conversation_id = ? ORDER BY created_at ASC
-        `).bind(conversationId).all();
+        `
+    )
+      .bind(conversationId)
+      .all();
 
-        return c.json({ success: true, data: results });
-    } catch (err: any) {
-        return c.json({ error: 'Failed to get messages', message: err.message }, 500);
-    }
+    return c.json({ success: true, data: results });
+  } catch (err: any) {
+    return c.json({ error: "Failed to get messages", message: err.message }, 500);
+  }
 });
 
 /**
  * Add a message to a conversation
  */
-app.post('/conversations/:id/messages', async (c) => {
-    const tenantId = c.get('tenantId');
-    const userId = c.req.header('x-user-id');
-    const conversationId = c.req.param('id');
-    if (!tenantId || !userId) return c.json({ error: 'x-tenant-id and x-user-id required' }, 400);
+app.post("/conversations/:id/messages", async (c) => {
+  const tenantId = c.get("tenantId");
+  const userId = c.req.header("x-user-id");
+  const conversationId = c.req.param("id");
+  if (!tenantId || !userId) return c.json({ error: "x-tenant-id and x-user-id required" }, 400);
 
-    const body = await c.req.json();
-    const parsed = AddMessageSchema.safeParse(body);
-    if (!parsed.success) return c.json({ error: 'Invalid parameters', details: parsed.error }, 400);
+  const body = await c.req.json();
+  const parsed = AddMessageSchema.safeParse(body);
+  if (!parsed.success) return c.json({ error: "Invalid parameters", details: parsed.error }, 400);
 
-    const { role, content, tool_calls, tool_call_id, tokens, latency_ms, metadata } = parsed.data;
-    const id = crypto.randomUUID();
-    const now = new Date().toISOString();
+  const { role, content, tool_calls, tool_call_id, tokens, latency_ms, metadata } = parsed.data;
+  const id = crypto.randomUUID();
+  const now = new Date().toISOString();
 
-    try {
-        // Verify conversation ownership
-        const { results: convResults } = await c.env.DB.prepare(`
+  try {
+    // Verify conversation ownership
+    const { results: convResults } = await c.env.DB.prepare(
+      `
             SELECT id FROM ai_conversations WHERE id = ? AND tenant_id = ? AND user_id = ?
-        `).bind(conversationId, tenantId, userId).all();
+        `
+    )
+      .bind(conversationId, tenantId, userId)
+      .all();
 
-        if (convResults.length === 0) return c.json({ error: 'Conversation not found' }, 404);
+    if (convResults.length === 0) return c.json({ error: "Conversation not found" }, 404);
 
-        await c.env.DB.prepare(`
+    await c.env.DB.prepare(
+      `
             INSERT INTO ai_messages (id, conversation_id, role, content, tool_calls, tool_call_id, tokens, latency_ms, metadata, created_at)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        `).bind(id, conversationId, role, content, tool_calls ? JSON.stringify(tool_calls) : null, tool_call_id || null, tokens || 0, latency_ms || null, JSON.stringify(metadata || {}), now).run();
+        `
+    )
+      .bind(
+        id,
+        conversationId,
+        role,
+        content,
+        tool_calls ? JSON.stringify(tool_calls) : null,
+        tool_call_id || null,
+        tokens || 0,
+        latency_ms || null,
+        JSON.stringify(metadata || {}),
+        now
+      )
+      .run();
 
-        // Update conversation message count and tokens
-        await c.env.DB.prepare(`
+    // Update conversation message count and tokens
+    await c.env.DB.prepare(
+      `
             UPDATE ai_conversations SET message_count = message_count + 1, total_tokens = total_tokens + ?, updated_at = ? WHERE id = ?
-        `).bind(tokens || 0, now, conversationId).run();
+        `
+    )
+      .bind(tokens || 0, now, conversationId)
+      .run();
 
-        return c.json({ success: true, data: { id, conversation_id: conversationId, role, content, created_at: now } }, 201);
-    } catch (err: any) {
-        return c.json({ error: 'Failed to add message', message: err.message }, 500);
-    }
+    return c.json(
+      {
+        success: true,
+        data: { id, conversation_id: conversationId, role, content, created_at: now },
+      },
+      201
+    );
+  } catch (err: any) {
+    return c.json({ error: "Failed to add message", message: err.message }, 500);
+  }
 });
 
 /**
  * Archive a conversation (triggers memory extraction)
  */
-app.post('/conversations/:id/archive', async (c) => {
-    const tenantId = c.get('tenantId');
-    const userId = c.req.header('x-user-id');
-    const conversationId = c.req.param('id');
-    const extractMemories = c.req.query('extract_memories') !== 'false'; // Default true
-    if (!tenantId || !userId) return c.json({ error: 'x-tenant-id and x-user-id required' }, 400);
+app.post("/conversations/:id/archive", async (c) => {
+  const tenantId = c.get("tenantId");
+  const userId = c.req.header("x-user-id");
+  const conversationId = c.req.param("id");
+  const extractMemories = c.req.query("extract_memories") !== "false"; // Default true
+  if (!tenantId || !userId) return c.json({ error: "x-tenant-id and x-user-id required" }, 400);
 
-    try {
-        // Archive the conversation
-        await c.env.DB.prepare(`
+  try {
+    // Archive the conversation
+    await c.env.DB.prepare(
+      `
             UPDATE ai_conversations SET status = 'archived', updated_at = ? WHERE id = ? AND tenant_id = ? AND user_id = ?
-        `).bind(new Date().toISOString(), conversationId, tenantId, userId).run();
+        `
+    )
+      .bind(new Date().toISOString(), conversationId, tenantId, userId)
+      .run();
 
-        // Extract memories if enabled
-        let memoryResult = { extracted: 0, saved: [] as string[] };
-        if (extractMemories) {
-            try {
-                // TODO: Wire memory extraction pipeline
-                console.log(`Memory extraction requested for conversation ${conversationId}`);
-            } catch (memErr: any) {
-                console.error('Memory extraction failed (non-blocking):', memErr.message);
-            }
-        }
-
-        return c.json({ 
-            success: true,
-            memories_extracted: memoryResult.extracted,
-            memory_ids: memoryResult.saved
-        });
-    } catch (err: any) {
-        return c.json({ error: 'Failed to archive conversation', message: err.message }, 500);
+    // Extract memories if enabled
+    let memoryResult = { extracted: 0, saved: [] as string[] };
+    if (extractMemories) {
+      try {
+        // TODO: Wire memory extraction pipeline
+        console.log(`Memory extraction requested for conversation ${conversationId}`);
+      } catch (memErr: any) {
+        console.error("Memory extraction failed (non-blocking):", memErr.message);
+      }
     }
+
+    return c.json({
+      success: true,
+      memories_extracted: memoryResult.extracted,
+      memory_ids: memoryResult.saved,
+    });
+  } catch (err: any) {
+    return c.json({ error: "Failed to archive conversation", message: err.message }, 500);
+  }
 });
 
 // ============================================================================
@@ -547,182 +616,254 @@ app.post('/conversations/:id/archive', async (c) => {
 /**
  * List memories for a user
  */
-app.get('/memories', async (c) => {
-    const tenantId = c.get('tenantId');
-    const userId = c.req.header('x-user-id');
-    if (!tenantId || !userId) return c.json({ error: 'x-tenant-id and x-user-id required' }, 400);
+app.get("/memories", async (c) => {
+  const tenantId = c.get("tenantId");
+  const userId = c.req.header("x-user-id");
+  if (!tenantId || !userId) return c.json({ error: "x-tenant-id and x-user-id required" }, 400);
 
-    const memory_type = c.req.query('memory_type');
-    const context_type = c.req.query('context_type');
-    const context_id = c.req.query('context_id');
-    const conversation_id = c.req.query('conversation_id');
-    const limit = parseInt(c.req.query('limit') || '50');
-    const offset = parseInt(c.req.query('offset') || '0');
+  const memory_type = c.req.query("memory_type");
+  const context_type = c.req.query("context_type");
+  const context_id = c.req.query("context_id");
+  const conversation_id = c.req.query("conversation_id");
+  const limit = parseInt(c.req.query("limit") || "50");
+  const offset = parseInt(c.req.query("offset") || "0");
 
-    try {
-        let query = `SELECT * FROM ai_memories WHERE tenant_id = ? AND user_id = ?`;
-        const params: any[] = [tenantId, userId];
+  try {
+    let query = `SELECT * FROM ai_memories WHERE tenant_id = ? AND user_id = ?`;
+    const params: any[] = [tenantId, userId];
 
-        if (memory_type) { query += ` AND memory_type = ?`; params.push(memory_type); }
-        if (context_type) { query += ` AND context_type = ?`; params.push(context_type); }
-        if (context_id) { query += ` AND context_id = ?`; params.push(context_id); }
-        if (conversation_id) { query += ` AND conversation_id = ?`; params.push(conversation_id); }
-
-        query += ` ORDER BY importance DESC, created_at DESC LIMIT ? OFFSET ?`;
-        params.push(limit, offset);
-
-        const { results } = await c.env.DB.prepare(query).bind(...params).all();
-
-        return c.json({ success: true, data: results });
-    } catch (err: any) {
-        return c.json({ error: 'Failed to list memories', message: err.message }, 500);
+    if (memory_type) {
+      query += ` AND memory_type = ?`;
+      params.push(memory_type);
     }
+    if (context_type) {
+      query += ` AND context_type = ?`;
+      params.push(context_type);
+    }
+    if (context_id) {
+      query += ` AND context_id = ?`;
+      params.push(context_id);
+    }
+    if (conversation_id) {
+      query += ` AND conversation_id = ?`;
+      params.push(conversation_id);
+    }
+
+    query += ` ORDER BY importance DESC, created_at DESC LIMIT ? OFFSET ?`;
+    params.push(limit, offset);
+
+    const { results } = await c.env.DB.prepare(query)
+      .bind(...params)
+      .all();
+
+    return c.json({ success: true, data: results });
+  } catch (err: any) {
+    return c.json({ error: "Failed to list memories", message: err.message }, 500);
+  }
 });
 
 /**
  * Create a memory
  */
-app.post('/memories', async (c) => {
-    const tenantId = c.get('tenantId');
-    const userId = c.req.header('x-user-id');
-    if (!tenantId || !userId) return c.json({ error: 'x-tenant-id and x-user-id required' }, 400);
+app.post("/memories", async (c) => {
+  const tenantId = c.get("tenantId");
+  const userId = c.req.header("x-user-id");
+  if (!tenantId || !userId) return c.json({ error: "x-tenant-id and x-user-id required" }, 400);
 
-    const body = await c.req.json();
-    const parsed = CreateMemorySchema.safeParse(body);
-    if (!parsed.success) return c.json({ error: 'Invalid parameters', details: parsed.error }, 400);
+  const body = await c.req.json();
+  const parsed = CreateMemorySchema.safeParse(body);
+  if (!parsed.success) return c.json({ error: "Invalid parameters", details: parsed.error }, 400);
 
-    const { conversation_id, memory_type, content, context_type, context_id, importance, source, metadata } = parsed.data;
-    const id = crypto.randomUUID();
-    const now = new Date().toISOString();
-    const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+  const {
+    conversation_id,
+    memory_type,
+    content,
+    context_type,
+    context_id,
+    importance,
+    source,
+    metadata,
+  } = parsed.data;
+  const id = crypto.randomUUID();
+  const now = new Date().toISOString();
+  const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
 
-    try {
-        await c.env.DB.prepare(`
+  try {
+    await c.env.DB.prepare(
+      `
             INSERT INTO ai_memories (id, tenant_id, user_id, conversation_id, memory_type, content, context_type, context_id, importance, source, metadata, expires_at, created_at, updated_at)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        `).bind(id, tenantId, userId, conversation_id || null, memory_type, content, context_type || null, context_id || null, importance, source, JSON.stringify(metadata || {}), expiresAt, now, now).run();
+        `
+    )
+      .bind(
+        id,
+        tenantId,
+        userId,
+        conversation_id || null,
+        memory_type,
+        content,
+        context_type || null,
+        context_id || null,
+        importance,
+        source,
+        JSON.stringify(metadata || {}),
+        expiresAt,
+        now,
+        now
+      )
+      .run();
 
-        return c.json({ success: true, data: { id, tenant_id: tenantId, user_id: userId, memory_type, content, importance, created_at: now } }, 201);
-    } catch (err: any) {
-        return c.json({ error: 'Failed to create memory', message: err.message }, 500);
-    }
+    return c.json(
+      {
+        success: true,
+        data: {
+          id,
+          tenant_id: tenantId,
+          user_id: userId,
+          memory_type,
+          content,
+          importance,
+          created_at: now,
+        },
+      },
+      201
+    );
+  } catch (err: any) {
+    return c.json({ error: "Failed to create memory", message: err.message }, 500);
+  }
 });
 
 /**
  * Get a single memory
  */
-app.get('/memories/:id', async (c) => {
-    const tenantId = c.get('tenantId');
-    const userId = c.req.header('x-user-id');
-    const memoryId = c.req.param('id');
-    if (!tenantId || !userId) return c.json({ error: 'x-tenant-id and x-user-id required' }, 400);
+app.get("/memories/:id", async (c) => {
+  const tenantId = c.get("tenantId");
+  const userId = c.req.header("x-user-id");
+  const memoryId = c.req.param("id");
+  if (!tenantId || !userId) return c.json({ error: "x-tenant-id and x-user-id required" }, 400);
 
-    try {
-        const { results } = await c.env.DB.prepare(`
+  try {
+    const { results } = await c.env.DB.prepare(
+      `
             SELECT * FROM ai_memories WHERE id = ? AND tenant_id = ? AND user_id = ?
-        `).bind(memoryId, tenantId, userId).all();
+        `
+    )
+      .bind(memoryId, tenantId, userId)
+      .all();
 
-        if (results.length === 0) return c.json({ error: 'Memory not found' }, 404);
+    if (results.length === 0) return c.json({ error: "Memory not found" }, 404);
 
-        return c.json({ success: true, data: results[0] });
-    } catch (err: any) {
-        return c.json({ error: 'Failed to get memory', message: err.message }, 500);
-    }
+    return c.json({ success: true, data: results[0] });
+  } catch (err: any) {
+    return c.json({ error: "Failed to get memory", message: err.message }, 500);
+  }
 });
 
 /**
  * Delete a memory
  */
-app.delete('/memories/:id', async (c) => {
-    const tenantId = c.get('tenantId');
-    const userId = c.req.header('x-user-id');
-    const memoryId = c.req.param('id');
-    if (!tenantId || !userId) return c.json({ error: 'x-tenant-id and x-user-id required' }, 400);
+app.delete("/memories/:id", async (c) => {
+  const tenantId = c.get("tenantId");
+  const userId = c.req.header("x-user-id");
+  const memoryId = c.req.param("id");
+  if (!tenantId || !userId) return c.json({ error: "x-tenant-id and x-user-id required" }, 400);
 
-    try {
-        await c.env.DB.prepare(`
+  try {
+    await c.env.DB.prepare(
+      `
             DELETE FROM ai_memories WHERE id = ? AND tenant_id = ? AND user_id = ?
-        `).bind(memoryId, tenantId, userId).run();
+        `
+    )
+      .bind(memoryId, tenantId, userId)
+      .run();
 
-        return c.json({ success: true });
-    } catch (err: any) {
-        return c.json({ error: 'Failed to delete memory', message: err.message }, 500);
-    }
+    return c.json({ success: true });
+  } catch (err: any) {
+    return c.json({ error: "Failed to delete memory", message: err.message }, 500);
+  }
 });
 
 /**
  * Confirm a memory
  */
-app.post('/memories/:id/confirm', async (c) => {
-    const tenantId = c.get('tenantId');
-    const userId = c.req.header('x-user-id');
-    const memoryId = c.req.param('id');
-    if (!tenantId || !userId) return c.json({ error: 'x-tenant-id and x-user-id required' }, 400);
+app.post("/memories/:id/confirm", async (c) => {
+  const tenantId = c.get("tenantId");
+  const userId = c.req.header("x-user-id");
+  const memoryId = c.req.param("id");
+  if (!tenantId || !userId) return c.json({ error: "x-tenant-id and x-user-id required" }, 400);
 
-    const now = new Date().toISOString();
+  const now = new Date().toISOString();
 
-    try {
-        await c.env.DB.prepare(`
+  try {
+    await c.env.DB.prepare(
+      `
             UPDATE ai_memories SET is_confirmed = 1, confirmed_by = ?, confirmed_at = ?, source = 'user_confirmed', updated_at = ? 
             WHERE id = ? AND tenant_id = ? AND user_id = ?
-        `).bind(userId, now, now, memoryId, tenantId, userId).run();
+        `
+    )
+      .bind(userId, now, now, memoryId, tenantId, userId)
+      .run();
 
-        return c.json({ success: true });
-    } catch (err: any) {
-        return c.json({ error: 'Failed to confirm memory', message: err.message }, 500);
-    }
+    return c.json({ success: true });
+  } catch (err: any) {
+    return c.json({ error: "Failed to confirm memory", message: err.message }, 500);
+  }
 });
 
 /**
  * Cleanup expired records (called by cron)
  */
-app.post('/maintenance/cleanup-expired', async (c) => {
-    try {
-        const now = new Date().toISOString();
+app.post("/maintenance/cleanup-expired", async (c) => {
+  try {
+    const now = new Date().toISOString();
 
-        // Delete expired conversations (cascades to messages)
-        await c.env.DB.prepare(`DELETE FROM ai_conversations WHERE expires_at < ?`).bind(now).run();
-        
-        // Delete expired memories
-        await c.env.DB.prepare(`DELETE FROM ai_memories WHERE expires_at < ?`).bind(now).run();
-        
-        // Delete expired session summaries
-        await c.env.DB.prepare(`DELETE FROM ai_session_summaries WHERE expires_at < ?`).bind(now).run();
+    // Delete expired conversations (cascades to messages)
+    await c.env.DB.prepare(`DELETE FROM ai_conversations WHERE expires_at < ?`).bind(now).run();
 
-        return c.json({ success: true, message: 'Cleanup completed' });
-    } catch (err: any) {
-        return c.json({ error: 'Cleanup failed', message: err.message }, 500);
-    }
+    // Delete expired memories
+    await c.env.DB.prepare(`DELETE FROM ai_memories WHERE expires_at < ?`).bind(now).run();
+
+    // Delete expired session summaries
+    await c.env.DB.prepare(`DELETE FROM ai_session_summaries WHERE expires_at < ?`).bind(now).run();
+
+    return c.json({ success: true, message: "Cleanup completed" });
+  } catch (err: any) {
+    return c.json({ error: "Cleanup failed", message: err.message }, 500);
+  }
 });
 
 /**
  * Extract memories from a conversation (manual trigger)
  */
-app.post('/conversations/:id/extract-memories', async (c) => {
-    const tenantId = c.get('tenantId');
-    const userId = c.req.header('x-user-id');
-    const conversationId = c.req.param('id');
-    if (!tenantId || !userId) return c.json({ error: 'x-tenant-id and x-user-id required' }, 400);
+app.post("/conversations/:id/extract-memories", async (c) => {
+  const tenantId = c.get("tenantId");
+  const userId = c.req.header("x-user-id");
+  const conversationId = c.req.param("id");
+  if (!tenantId || !userId) return c.json({ error: "x-tenant-id and x-user-id required" }, 400);
 
-    try {
-        // Verify conversation ownership
-        const { results: convResults } = await c.env.DB.prepare(`
+  try {
+    // Verify conversation ownership
+    const { results: convResults } = await c.env.DB.prepare(
+      `
             SELECT id FROM ai_conversations WHERE id = ? AND tenant_id = ? AND user_id = ?
-        `).bind(conversationId, tenantId, userId).all();
+        `
+    )
+      .bind(conversationId, tenantId, userId)
+      .all();
 
-        if (convResults.length === 0) return c.json({ error: 'Conversation not found' }, 404);
+    if (convResults.length === 0) return c.json({ error: "Conversation not found" }, 404);
 
-        const result = { extracted: 0, saved: [] as string[] };
-        // TODO: Wire memory extraction pipeline
+    const result = { extracted: 0, saved: [] as string[] };
+    // TODO: Wire memory extraction pipeline
 
-        return c.json({ 
-            success: true,
-            extracted: result.extracted,
-            memory_ids: result.saved
-        });
-    } catch (err: any) {
-        return c.json({ error: 'Failed to extract memories', message: err.message }, 500);
-    }
+    return c.json({
+      success: true,
+      extracted: result.extracted,
+      memory_ids: result.saved,
+    });
+  } catch (err: any) {
+    return c.json({ error: "Failed to extract memories", message: err.message }, 500);
+  }
 });
 
 export default app;

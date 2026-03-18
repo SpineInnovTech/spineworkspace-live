@@ -18,27 +18,27 @@ Single place for **wiring all env vars** so local dev works. Use root **.env** a
 
 4. **Web app (Vite)**  
    Vite loads from **apps/web/.env.local**. Either:
-   - Copy the `VITE_*` lines from `.env` to `apps/web/.env.local`, or  
+   - Copy the `VITE_*` lines from `.env` to `apps/web/.env.local`, or
    - Run the sync script (below) so one `.env` feeds everything.
 
 5. **Workers (wrangler dev)**  
    Wrangler loads **services/<name>/.dev.vars** per service. Either:
-   - Manually copy the vars each service needs into `services/gateway/.dev.vars`, `services/think/.dev.vars`, `services/knowledge/.dev.vars`, etc., or  
+   - Manually copy the vars each service needs into `services/gateway/.dev.vars`, `services/think/.dev.vars`, `services/knowledge/.dev.vars`, etc., or
    - Run the sync script so root `.env` is synced to each service’s `.dev.vars`.
 
 ---
 
 ## 2. What each consumer needs
 
-| Consumer | Required | Optional |
-|----------|----------|----------|
-| **apps/web** (Vite) | `VITE_API_BASE_URL`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` | `VITE_STREAM_URL`, `VITE_DEMO_AUTH`, `VITE_GOOGLE_ANALYTICS_ID`, `VITE_MIXPANEL_TOKEN` |
-| **Gateway** | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | `GITHUB_WEBHOOK_SECRET` |
-| **Think** | `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`, `OPENROUTER_API_KEY` | — |
-| **Knowledge** | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `OPENROUTER_API_KEY` | — |
-| **Loader, Normalizer, Workflow, Billing, Store, MCP-connector** | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` or `SUPABASE_SERVICE_KEY` | `MCP_CONNECTOR_API_KEY`, `MCP_SERVER_URL`, `GITHUB_WEBHOOK_SECRET` |
-| **Govern** | `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`, `DATABASE_URL` | — |
-| **Tenants, Admin, Knowledge** | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (Tenants), `DATABASE_URL` | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` (Tenants) |
+| Consumer                                                        | Required                                                              | Optional                                                                               |
+| --------------------------------------------------------------- | --------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| **apps/web** (Vite)                                             | `VITE_API_BASE_URL`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`    | `VITE_STREAM_URL`, `VITE_DEMO_AUTH`, `VITE_GOOGLE_ANALYTICS_ID`, `VITE_MIXPANEL_TOKEN` |
+| **Gateway**                                                     | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`                           | `GITHUB_WEBHOOK_SECRET`                                                                |
+| **Think**                                                       | `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`, `OPENROUTER_API_KEY`          | —                                                                                      |
+| **Knowledge**                                                   | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `OPENROUTER_API_KEY`     | —                                                                                      |
+| **Loader, Normalizer, Workflow, Billing, Store, MCP-connector** | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` or `SUPABASE_SERVICE_KEY` | `MCP_CONNECTOR_API_KEY`, `MCP_SERVER_URL`, `GITHUB_WEBHOOK_SECRET`                     |
+| **Govern**                                                      | `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`, `DATABASE_URL`                | —                                                                                      |
+| **Tenants, Admin, Knowledge**                                   | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (Tenants), `DATABASE_URL` | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` (Tenants)                                   |
 
 ---
 
@@ -68,7 +68,7 @@ From repo root, run:
 
 This reads **.env** and:
 
-- Writes **VITE_*** to **apps/web/.env.local**
+- Writes **VITE\_\*** to **apps/web/.env.local**
 - Writes the right vars to **services/gateway/.dev.vars**, **services/think/.dev.vars**, **services/knowledge/.dev.vars**
 
 So you maintain one **.env** and sync to web + Workers. Requires a POSIX shell.
@@ -77,10 +77,12 @@ So you maintain one **.env** and sync to web + Workers. Requires a POSIX shell.
 
 ## 5. Verify local dev
 
-1. **Web only (mock)**  
+1. **Web only (mock)**
+
    ```bash
    pnpm --filter @integratewise/web dev
-   ```  
+   ```
+
    Open http://localhost:3000. For auth, set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (in Cursor Secrets or apps/web/.env.local).
 
 2. **Web + Gateway**  

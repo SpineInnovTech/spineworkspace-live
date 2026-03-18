@@ -1,36 +1,45 @@
-export * from './types';
-export * from './registry';
-export * from './packs/saas-vertical';
-export * from './packs/csm-role';
-export * from './packs/exec-role';
-export * from './packs/domain-intelligence';
-export * from './packs/foundation-pack';
-export * from './packs/cs-growth-pack';
-export * from './packs/enterprise-governance-pack';
-export * from './packs/commercial-pack';
-export * from './packs/universal-packs';
-export * from './packs/revenue-pack';
-export * from './runner';
+export * from "./types";
+export * from "./registry";
+export * from "./packs/saas-vertical";
+export * from "./packs/csm-role";
+export * from "./packs/exec-role";
+export * from "./packs/domain-intelligence";
+export * from "./packs/foundation-pack";
+export * from "./packs/cs-growth-pack";
+export * from "./packs/enterprise-governance-pack";
+export * from "./packs/commercial-pack";
+export * from "./packs/universal-packs";
+export * from "./packs/revenue-pack";
+export * from "./runner";
 
-import { registry } from './registry';
-import { SaaSAccountIntelligence } from './packs/saas-vertical';
-import { CSMAccount360 } from './packs/csm-role';
-import { ExecBusinessCockpit } from './packs/exec-role';
+import { registry } from "./registry";
+import { SaaSAccountIntelligence } from "./packs/saas-vertical";
+import { CSMAccount360 } from "./packs/csm-role";
+import { ExecBusinessCockpit } from "./packs/exec-role";
 import {
-    CustomerHealthScore,
-    ChurnPrediction,
-    RevenueForecaster,
-    PipelineVelocity,
-    SupportHealth,
-    MarketingAttribution
-} from './packs/domain-intelligence';
+  CustomerHealthScore,
+  ChurnPrediction,
+  RevenueForecaster,
+  PipelineVelocity,
+  SupportHealth,
+  MarketingAttribution,
+} from "./packs/domain-intelligence";
 
-import { ConnectorCoverage, RelationshipIntegrity, RAGQuality } from './packs/foundation-pack';
-import { RenewalExpansionSignal, PlaybookCompliance, ExecutiveAlignment } from './packs/cs-growth-pack';
-import { AutomationMining, FormulaTranslation, ComplianceReadiness, AgentROI } from './packs/enterprise-governance-pack';
-import { ContractIntelligence, RiskRegisterAutopilot } from './packs/commercial-pack';
-import { UniversalExtractionPack, UniversalNormalizerPack } from './packs/universal-packs';
-import { RevenueAcceleratorPack } from './packs/revenue-pack';
+import { ConnectorCoverage, RelationshipIntegrity, RAGQuality } from "./packs/foundation-pack";
+import {
+  RenewalExpansionSignal,
+  PlaybookCompliance,
+  ExecutiveAlignment,
+} from "./packs/cs-growth-pack";
+import {
+  AutomationMining,
+  FormulaTranslation,
+  ComplianceReadiness,
+  AgentROI,
+} from "./packs/enterprise-governance-pack";
+import { ContractIntelligence, RiskRegisterAutopilot } from "./packs/commercial-pack";
+import { UniversalExtractionPack, UniversalNormalizerPack } from "./packs/universal-packs";
+import { RevenueAcceleratorPack } from "./packs/revenue-pack";
 
 // Register Vertical & Role Accelerators
 registry.register(SaaSAccountIntelligence);
