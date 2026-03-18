@@ -11,10 +11,15 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 // MOCKS
 // =============================================================================
 
-// Mock the neon database client
-const mockSql = vi.fn();
+// Mock the neon database client (template tag function)
+const { mockSql, mockNeon } = vi.hoisted(() => {
+  const mockSql = vi.fn();
+  const mockNeon = vi.fn(() => mockSql);
+  return { mockSql, mockNeon };
+});
+
 vi.mock("@neondatabase/serverless", () => ({
-  neon: vi.fn(() => mockSql),
+  neon: mockNeon,
 }));
 
 // Import after mocking
@@ -64,6 +69,7 @@ const createMockActionCheck = (overrides: Partial<ActionCheck> = {}): ActionChec
 describe("Governance", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockNeon.mockReturnValue(mockSql);
   });
 
   afterEach(() => {
@@ -385,17 +391,6 @@ describe("Governance", () => {
 
   describe("approveAction()", () => {
     it("should update action status to approved", async () => {
-      // Mock the update query
-      mockSql.mockResolvedValueOnce([
-        {
-          id: "action-001",
-          status: "approved",
-          approved_by: "user-001",
-          approved_at: new Date().toISOString(),
-        },
-      ]);
-
-      // Mock audit log write
       mockSql.mockResolvedValueOnce([
         {
           id: "audit-001",

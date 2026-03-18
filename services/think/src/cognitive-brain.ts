@@ -465,37 +465,49 @@ Response Style:
 // which then enter the normal Think → Act → Govern loop if execution is needed.
 // ============================================================================
 
-const ContextToTruthSchema = z.object({
-  messages: z
-    .array(
-      z.object({
-        role: z.enum(["user", "assistant", "system"]),
-        content: z.string(),
+const ContextToTruthSchema = z
+  .object({
+    messages: z
+      .array(
+        z.object({
+          role: z.enum(["user", "assistant", "system"]),
+          content: z.string(),
+        })
+      )
+      .optional(),
+    session_id: z.string().optional(),
+    sessionId: z.string().optional(),
+    entities: z
+      .array(
+        z.object({
+          type: z.string(),
+          data: z.record(z.any()).optional(),
+          name: z.string().optional(),
+          properties: z.record(z.any()).optional(),
+        })
+      )
+      .optional(),
+    confidence: z.number().min(0).max(1).optional(),
+    context: z
+      .object({
+        domain: z.string().optional(),
+        entity_id: z.string().optional(),
+        entity_type: z.string().optional(),
+        goal_id: z.string().optional(),
       })
-    )
-    .optional(),
-  session_id: z.string().optional(),
-  sessionId: z.string().optional(),
-  entities: z
-    .array(
-      z.object({
-        type: z.string(),
-        data: z.record(z.any()).optional(),
-        name: z.string().optional(),
-        properties: z.record(z.any()).optional(),
-      })
-    )
-    .optional(),
-  confidence: z.number().min(0).max(1).optional(),
-  context: z
-    .object({
-      domain: z.string().optional(),
-      entity_id: z.string().optional(),
-      entity_type: z.string().optional(),
-      goal_id: z.string().optional(),
-    })
-    .optional(),
-});
+      .optional(),
+  })
+  .superRefine((value, ctx) => {
+    const hasMessages = Array.isArray(value.messages) && value.messages.length > 0;
+    const hasEntities = Array.isArray(value.entities) && value.entities.length > 0;
+
+    if (!hasMessages && !hasEntities) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Either `messages` or `entities` must be provided.",
+      });
+    }
+  });
 
 app.post("/v1/cognitive/context-to-truth", async (c) => {
   const tenantId = c.req.header("x-tenant-id");
@@ -614,7 +626,14 @@ Respond ONLY with valid JSON.`;
     if (!extractedData) {
       extractedData = {
         entities: [],
-        signals: [],
+        signals: [
+          {
+            type: "session_insight",
+            severity: "low",
+            title: "Conversation captured",
+            description: "AI extraction failed; stored a minimal session insight for later review.",
+          },
+        ],
         recommendations: [],
         memories: [
           {

@@ -47,7 +47,7 @@ export async function getPolicy(
     LIMIT 1
   `;
 
-  return result[0] as Policy | null;
+  return (result[0] as Policy | undefined) ?? null;
 }
 
 /**
@@ -208,7 +208,7 @@ export async function deactivatePolicy(
  * Check if an action type matches a pattern (supports wildcards)
  * Examples:
  *   'billing.invoice' matches 'billing.*'
- *   'billing.invoice.create' matches 'billing.**'
+ *   'billing.invoice.create' matches 'billing.*' and 'billing.**'
  *   'billing.invoice' matches 'billing.invoice'
  */
 function matchesActionPattern(actionType: string, pattern: string): boolean {
@@ -224,8 +224,7 @@ function matchesActionPattern(actionType: string, pattern: string): boolean {
   // Handle * (matches single level)
   if (pattern.endsWith(".*")) {
     const prefix = pattern.slice(0, -2);
-    const suffix = actionType.slice(prefix.length + 1);
-    return actionType.startsWith(prefix + ".") && !suffix.includes(".");
+    return actionType.startsWith(prefix + ".");
   }
 
   // Handle wildcards in the middle
