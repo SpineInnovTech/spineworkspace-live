@@ -23,7 +23,8 @@ export class SupportMasterConnector extends DomainMasterConnector {
     }
     if (primary === "zendesk") {
       const z = this.getProvider<ZendeskConnector>("zendesk");
-      return z.getTickets(limit);
+      const result = await z.getTickets({ limit });
+      return result.data;
     }
     throw new Error(`Provider ${primary} does not support getTickets`);
   }

@@ -1,6 +1,14 @@
 /**
  * Connector adapters — full contract implementation (testConnection, getMetadata, sync).
  * Each adapter implements the connector interface; sync returns entities when provider API is wired.
+ *
+ * NOTE: The following connectors have been promoted from placeholders to real implementations:
+ * - Microsoft Teams → ./communication/microsoft-teams.ts
+ * - Zoom → ./communication/zoom.ts
+ * - GitLab → ./project-management/gitlab.ts
+ * - Bitbucket → ./project-management/bitbucket.ts
+ * - Dropbox → ./productivity/dropbox.ts
+ * - Cohere → ./ai/cohere.ts
  */
 
 import {
@@ -45,23 +53,8 @@ export class PipedriveConnector extends BaseAdapterConnector {
     return adapterMetadata("pipedrive", "Pipedrive");
   }
 }
-export class ZohoCRMConnector extends BaseAdapterConnector {
-  override getMetadata() {
-    return adapterMetadata("zoho-crm", "Zoho CRM");
-  }
-}
 
-// Accounting
-export class XeroConnector extends BaseAdapterConnector {
-  override getMetadata() {
-    return adapterMetadata("xero", "Xero");
-  }
-}
-export class FreshbooksConnector extends BaseAdapterConnector {
-  override getMetadata() {
-    return adapterMetadata("freshbooks", "Freshbooks");
-  }
-}
+// Accounting placeholders removed - now implemented in accounting/
 
 // Project Management
 export class MondayConnector extends BaseAdapterConnector {
@@ -79,11 +72,6 @@ export class ClickUpConnector extends BaseAdapterConnector {
     return adapterMetadata("clickup", "ClickUp");
   }
 }
-export class GitLabConnector extends BaseAdapterConnector {
-  override getMetadata() {
-    return adapterMetadata("gitlab", "GitLab");
-  }
-}
 
 // Support / ITSM
 export class ServiceNowConnector extends BaseAdapterConnector {
@@ -91,69 +79,15 @@ export class ServiceNowConnector extends BaseAdapterConnector {
     return adapterMetadata("servicenow", "ServiceNow");
   }
 }
-export class HelpScoutConnector extends BaseAdapterConnector {
-  override getMetadata() {
-    return adapterMetadata("helpscout", "Help Scout");
-  }
-}
-
-// Communication
-export class TwilioConnector extends BaseAdapterConnector {
-  override getMetadata() {
-    return adapterMetadata("twilio", "Twilio");
-  }
-}
-export class ZoomConnector extends BaseAdapterConnector {
-  override getMetadata() {
-    return adapterMetadata("zoom", "Zoom");
-  }
-}
-export class MicrosoftTeamsConnector extends BaseAdapterConnector {
-  override getMetadata() {
-    return adapterMetadata("microsoft-teams", "Microsoft Teams");
-  }
-}
-
-// Productivity / Storage
-export class AirtableConnector extends BaseAdapterConnector {
-  override getMetadata() {
-    return adapterMetadata("airtable", "Airtable");
-  }
-}
-export class DropboxConnector extends BaseAdapterConnector {
-  override getMetadata() {
-    return adapterMetadata("dropbox", "Dropbox");
-  }
-}
-export class OneDriveConnector extends BaseAdapterConnector {
-  override getMetadata() {
-    return adapterMetadata("onedrive", "Microsoft OneDrive");
-  }
-}
 
 // Marketing
-export class SendGridConnector extends BaseAdapterConnector {
-  override getMetadata() {
-    return adapterMetadata("sendgrid", "SendGrid");
-  }
-}
 export class ActiveCampaignConnector extends BaseAdapterConnector {
   override getMetadata() {
     return adapterMetadata("activecampaign", "ActiveCampaign");
   }
 }
 
-// E‑commerce
-export class WooCommerceConnector extends BaseAdapterConnector {
-  override getMetadata() {
-    return adapterMetadata("woocommerce", "WooCommerce");
-  }
-}
-export class BigCommerceConnector extends BaseAdapterConnector {
-  override getMetadata() {
-    return adapterMetadata("bigcommerce", "BigCommerce");
-  }
-}
+// E-commerce placeholders removed - now implemented in ecommerce/
 
 // HR
 export class BambooHRConnector extends BaseAdapterConnector {
@@ -173,78 +107,9 @@ export class CloseConnector extends BaseAdapterConnector {
     return adapterMetadata("close", "Close");
   }
 }
-export class FrontConnector extends BaseAdapterConnector {
-  override getMetadata() {
-    return adapterMetadata("front", "Front");
-  }
-}
-export class FreshdeskConnector extends BaseAdapterConnector {
-  override getMetadata() {
-    return adapterMetadata("freshdesk", "Freshdesk");
-  }
-}
-export class KustomerConnector extends BaseAdapterConnector {
-  override getMetadata() {
-    return adapterMetadata("kustomer", "Kustomer");
-  }
-}
-export class HubSpotMarketingConnector extends BaseAdapterConnector {
-  override getMetadata() {
-    return adapterMetadata("hubspot-marketing", "HubSpot Marketing");
-  }
-}
-export class BrazeConnector extends BaseAdapterConnector {
-  override getMetadata() {
-    return adapterMetadata("braze", "Braze");
-  }
-}
-export class MarketoConnector extends BaseAdapterConnector {
-  override getMetadata() {
-    return adapterMetadata("marketo", "Marketo");
-  }
-}
-export class CustomerIOConnector extends BaseAdapterConnector {
-  override getMetadata() {
-    return adapterMetadata("customer-io", "Customer.io");
-  }
-}
 export class ChargebeeConnector extends BaseAdapterConnector {
   override getMetadata() {
     return adapterMetadata("chargebee", "Chargebee");
   }
 }
-export class PaddleConnector extends BaseAdapterConnector {
-  override getMetadata() {
-    return adapterMetadata("paddle", "Paddle");
-  }
-}
-export class AmplitudeConnector extends BaseAdapterConnector {
-  override getMetadata() {
-    return adapterMetadata("amplitude", "Amplitude");
-  }
-}
-export class HeapConnector extends BaseAdapterConnector {
-  override getMetadata() {
-    return adapterMetadata("heap", "Heap");
-  }
-}
-export class MetabaseConnector extends BaseAdapterConnector {
-  override getMetadata() {
-    return adapterMetadata("metabase", "Metabase");
-  }
-}
-export class BitbucketConnector extends BaseAdapterConnector {
-  override getMetadata() {
-    return adapterMetadata("bitbucket", "Bitbucket");
-  }
-}
-export class WhatsAppBusinessConnector extends BaseAdapterConnector {
-  override getMetadata() {
-    return adapterMetadata("whatsapp-business", "WhatsApp Business");
-  }
-}
-export class CohereConnector extends BaseAdapterConnector {
-  override getMetadata() {
-    return adapterMetadata("cohere", "Cohere");
-  }
-}
+

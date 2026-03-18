@@ -163,6 +163,12 @@ export interface StripeListParams {
   created?: { gt?: number; gte?: number; lt?: number; lte?: number };
 }
 
+export interface StripeSyncParams {
+  limit?: number;
+  cursor?: string;
+  since?: string;
+}
+
 export class StripeConnector extends BaseConnector {
   private client: AxiosInstance;
   protected override config: StripeConnectorConfig;
@@ -232,6 +238,13 @@ export class StripeConnector extends BaseConnector {
     return params;
   }
 
+  private getCreatedFilter(since?: string): StripeListParams["created"] | undefined {
+    if (!since) return undefined;
+    const parsed = new Date(since);
+    if (Number.isNaN(parsed.getTime())) return undefined;
+    return { gte: Math.floor(parsed.getTime() / 1000) };
+  }
+
   // ---------------------------------------------------------------------------
   // Balance
   // ---------------------------------------------------------------------------
@@ -259,6 +272,24 @@ export class StripeConnector extends BaseConnector {
     } catch (error) {
       throw new ConnectorError("Failed to list Stripe customers", error);
     }
+  }
+
+  /**
+   * Sync-friendly alias used by the universal sync adapters.
+   */
+  async getCustomers(params?: StripeSyncParams): Promise<{
+    data: StripeCustomer[];
+    has_more: boolean;
+    next_cursor?: string;
+  }> {
+    const result = await this.listCustomers({
+      limit: params?.limit,
+      starting_after: params?.cursor,
+      created: this.getCreatedFilter(params?.since),
+    });
+    const nextCursor =
+      result.has_more && result.data.length > 0 ? result.data[result.data.length - 1]?.id : undefined;
+    return { ...result, next_cursor: nextCursor };
   }
 
   async getCustomer(customerId: string): Promise<StripeCustomer> {
@@ -388,6 +419,24 @@ export class StripeConnector extends BaseConnector {
     }
   }
 
+  /**
+   * Sync-friendly alias used by the universal sync adapters.
+   */
+  async getInvoices(params?: StripeSyncParams): Promise<{
+    data: StripeInvoice[];
+    has_more: boolean;
+    next_cursor?: string;
+  }> {
+    const result = await this.listInvoices({
+      limit: params?.limit,
+      starting_after: params?.cursor,
+      created: this.getCreatedFilter(params?.since),
+    });
+    const nextCursor =
+      result.has_more && result.data.length > 0 ? result.data[result.data.length - 1]?.id : undefined;
+    return { ...result, next_cursor: nextCursor };
+  }
+
   async getInvoice(invoiceId: string): Promise<StripeInvoice> {
     try {
       const response = await this.client.get(`/invoices/${invoiceId}`);
@@ -444,6 +493,24 @@ export class StripeConnector extends BaseConnector {
     } catch (error) {
       throw new ConnectorError("Failed to list Stripe subscriptions", error);
     }
+  }
+
+  /**
+   * Sync-friendly alias used by the universal sync adapters.
+   */
+  async getSubscriptions(params?: StripeSyncParams): Promise<{
+    data: StripeSubscription[];
+    has_more: boolean;
+    next_cursor?: string;
+  }> {
+    const result = await this.listSubscriptions({
+      limit: params?.limit,
+      starting_after: params?.cursor,
+      created: this.getCreatedFilter(params?.since),
+    });
+    const nextCursor =
+      result.has_more && result.data.length > 0 ? result.data[result.data.length - 1]?.id : undefined;
+    return { ...result, next_cursor: nextCursor };
   }
 
   async getSubscription(subscriptionId: string): Promise<StripeSubscription> {

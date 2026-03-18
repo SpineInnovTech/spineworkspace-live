@@ -10,10 +10,16 @@ export * from "./accounting/stripe";
 // CRM Connectors
 export * from "./crm/salesforce";
 export * from "./crm/hubspot";
+export * from "./crm/zoho-crm";
 
 // Support Connectors
 export * from "./support/zendesk";
 export * from "./support/freshworks";
+export * from "./support/helpscout";
+export * from "./support/front";
+export * from "./support/freshdesk";
+export * from "./support/kustomer";
+export * from "./support/whatsapp-business";
 
 // E-commerce Connectors
 export * from "./ecommerce/shopify";
@@ -24,15 +30,24 @@ export * from "./communication/intercom";
 export * from "./communication/gmail";
 export * from "./communication/outlook";
 export * from "./communication/discord";
+export * from "./communication/microsoft-teams";
+export * from "./communication/zoom";
 
 // Marketing Connectors
 export * from "./marketing/mailchimp";
 export * from "./marketing/segment";
+export * from "./marketing/hubspot-marketing";
+export * from "./marketing/sendgrid";
+export * from "./marketing/braze";
+export * from "./marketing/marketo";
+export * from "./marketing/customer-io";
 
 // Analytics Connectors
 export * from "./analytics/google-analytics";
 export * from "./analytics/mixpanel";
 export * from "./analytics/tableau";
+export * from "./analytics/heap";
+export * from "./analytics/amplitude";
 
 // Compliance Connectors
 export * from "./compliance/indiafilings";
@@ -43,16 +58,21 @@ export * from "./project-management/jira";
 export * from "./project-management/linear";
 export * from "./project-management/github";
 export * from "./project-management/asana";
+export * from "./project-management/gitlab";
+export * from "./project-management/bitbucket";
 
 // Productivity Connectors
 export * from "./productivity/notion";
 export * from "./productivity/google-drive";
 export * from "./productivity/google-calendar";
 export * from "./productivity/calendly";
+export * from "./productivity/airtable";
+export * from "./productivity/dropbox";
 
 // AI Connectors
 export * from "./ai/openai";
 export * from "./ai/anthropic";
+export * from "./ai/cohere";
 
 // Domain Master Connector Pattern
 export * from "./domain-master";

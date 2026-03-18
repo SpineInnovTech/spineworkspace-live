@@ -84,6 +84,14 @@ export interface GmailSearchParams {
   maxResults?: number;
   pageToken?: string;
   includeSpamTrash?: boolean;
+  since?: string;
+}
+
+export interface GmailSyncParams {
+  limit?: number;
+  cursor?: string;
+  since?: string;
+  startHistoryId?: string;
 }
 
 export class GmailConnector extends BaseConnector {
@@ -194,9 +202,10 @@ export class GmailConnector extends BaseConnector {
     resultSizeEstimate: number;
   }> {
     try {
+      const query = this.combineSearchQuery(params?.query, params?.since);
       const response = await this.client.get("/messages", {
         params: {
-          q: params?.query,
+          q: query,
           labelIds: params?.labelIds?.join(","),
           maxResults: params?.maxResults || 50,
           pageToken: params?.pageToken,
@@ -207,6 +216,49 @@ export class GmailConnector extends BaseConnector {
     } catch (error) {
       throw new ConnectorError("Failed to list Gmail messages", error);
     }
+  }
+
+  /**
+   * Sync helper:
+   * - creamy/full: pulls message ids then hydrates metadata in batch
+   * - delta: when startHistoryId is available, uses Gmail History API first
+   */
+  async getMessagesForSync(params?: GmailSyncParams): Promise<{
+    messages: GmailMessage[];
+    next_cursor?: string;
+    latest_history_id?: string;
+  }> {
+    const safeLimit = Math.max(1, Math.min(params?.limit || 50, 500));
+
+    if (params?.startHistoryId) {
+      const history = await this.getHistory(params.startHistoryId, ["messageAdded", "messageDeleted"]);
+      const changedMessageIds = (history.history || [])
+        .flatMap((h) => h.messagesAdded?.map((entry) => entry.message?.id) || [])
+        .filter((id): id is string => Boolean(id));
+
+      const uniqueIds = Array.from(new Set(changedMessageIds)).slice(0, safeLimit);
+      const changedMessages = uniqueIds.length ? await this.getMessagesBatch(uniqueIds, "metadata") : [];
+      return {
+        messages: changedMessages,
+        latest_history_id: history.historyId,
+        next_cursor: history.nextPageToken,
+      };
+    }
+
+    const listed = await this.listMessages({
+      maxResults: safeLimit,
+      pageToken: params?.cursor,
+      since: params?.since,
+    });
+
+    const messageIds = listed.messages?.map((message) => message.id) || [];
+    const hydrated = messageIds.length ? await this.getMessagesBatch(messageIds, "metadata") : [];
+    const profile = await this.getProfile().catch(() => null);
+    return {
+      messages: hydrated,
+      next_cursor: listed.nextPageToken,
+      latest_history_id: profile?.historyId,
+    };
   }
 
   async getMessage(
@@ -552,6 +604,19 @@ export class GmailConnector extends BaseConnector {
       return Buffer.from(htmlPart.body.data, "base64url").toString("utf-8");
     }
     return "";
+  }
+
+  private combineSearchQuery(query?: string, since?: string): string | undefined {
+    const dateFilter = this.sinceToAfterQuery(since);
+    if (query && dateFilter) return `${query} ${dateFilter}`.trim();
+    return query || dateFilter;
+  }
+
+  private sinceToAfterQuery(since?: string): string | undefined {
+    if (!since) return undefined;
+    const parsed = new Date(since);
+    if (Number.isNaN(parsed.getTime())) return undefined;
+    return `after:${Math.floor(parsed.getTime() / 1000)}`;
   }
 }
 

@@ -80,6 +80,7 @@ export interface MixpanelCohort {
 export class MixpanelConnector extends BaseConnector {
   private ingestionClient: AxiosInstance;
   private dataClient: AxiosInstance;
+  private exportClient: AxiosInstance;
   protected override config: MixpanelConfig;
 
   constructor(config: MixpanelConfig) {
@@ -89,6 +90,9 @@ export class MixpanelConnector extends BaseConnector {
     const isEU = config.dataResidency === "EU";
     const ingestionBase = isEU ? "https://api-eu.mixpanel.com" : "https://api.mixpanel.com";
     const dataBase = isEU ? "https://eu.mixpanel.com/api/2.0" : "https://mixpanel.com/api/2.0";
+    const exportBase = isEU
+      ? "https://data-eu.mixpanel.com/api/2.0"
+      : "https://data.mixpanel.com/api/2.0";
 
     this.ingestionClient = axios.create({
       baseURL: ingestionBase,
@@ -100,6 +104,15 @@ export class MixpanelConnector extends BaseConnector {
       baseURL: dataBase,
       timeout: 60000,
       headers: { "Content-Type": "application/json", Accept: "application/json" },
+      auth:
+        config.serviceAccountUser && config.serviceAccountSecret
+          ? { username: config.serviceAccountUser, password: config.serviceAccountSecret }
+          : undefined,
+    });
+
+    this.exportClient = axios.create({
+      baseURL: exportBase,
+      timeout: 60000,
       auth:
         config.serviceAccountUser && config.serviceAccountSecret
           ? { username: config.serviceAccountUser, password: config.serviceAccountSecret }
@@ -119,6 +132,20 @@ export class MixpanelConnector extends BaseConnector {
         );
       }
     );
+
+    this.exportClient.interceptors.response.use(
+      (response) => response,
+      (error) => {
+        if (error.response?.status === 401)
+          throw new ConnectorError("Invalid Mixpanel export credentials", error);
+        if (error.response?.status === 429)
+          throw new ConnectorError("Mixpanel export rate limit exceeded", error);
+        throw new ConnectorError(
+          `Mixpanel export error: ${error.response?.data?.error || error.message}`,
+          error
+        );
+      }
+    );
   }
 
   getMetadata(): ConnectorMetadata {
@@ -133,14 +160,21 @@ export class MixpanelConnector extends BaseConnector {
 
   async testConnection(): Promise<boolean> {
     try {
-      // Track a minimal event to verify token
+      if (this.config.serviceAccountUser && this.config.serviceAccountSecret) {
+        const today = new Date().toISOString().slice(0, 10);
+        await this.dataClient.get("/events/top", {
+          params: { from_date: today, to_date: today, type: "general", limit: 1 },
+        });
+        return true;
+      }
+      // Fallback when only project token is available: validate ingestion path.
       const response = await this.ingestionClient.post("/track", [
         {
-          event: "$iw_health_check",
+          event: "$iw_auth_check",
           properties: { distinct_id: "__iw__", token: this.config.projectToken },
         },
       ]);
-      return response.status === 200;
+      return response.status === 200 || response.status === 202;
     } catch {
       return false;
     }
@@ -406,6 +440,70 @@ export class MixpanelConnector extends BaseConnector {
     } catch (error) {
       throw new ConnectorError(`Failed to set Mixpanel group ${groupKey}:${groupId}`, error);
     }
+  }
+
+  async exportEvents(params: {
+    from_date: string;
+    to_date: string;
+    event?: string[];
+    where?: string;
+    limit?: number;
+  }): Promise<any[]> {
+    try {
+      const response = await this.exportClient.get("/export", {
+        params: {
+          from_date: params.from_date,
+          to_date: params.to_date,
+          ...(params.event ? { event: JSON.stringify(params.event) } : {}),
+          ...(params.where ? { where: params.where } : {}),
+        },
+        responseType: "text",
+      });
+
+      const lines = String(response.data || "")
+        .split("\n")
+        .map((line) => line.trim())
+        .filter(Boolean);
+      const parsed = lines
+        .map((line) => {
+          try {
+            return JSON.parse(line);
+          } catch {
+            return null;
+          }
+        })
+        .filter((row): row is Record<string, any> => row !== null);
+
+      if (params.limit && params.limit > 0) {
+        return parsed.slice(0, params.limit);
+      }
+      return parsed;
+    } catch (error) {
+      throw new ConnectorError("Failed to export Mixpanel events", error);
+    }
+  }
+
+  async getEventsForSync(params?: {
+    since?: string;
+    cursor?: string;
+    limit?: number;
+  }): Promise<{ events: any[]; next_cursor?: string }> {
+    const limit = Math.max(1, Math.min(params?.limit || 500, 2000));
+    const cursorOffset = Math.max(0, parseInt(params?.cursor || "0", 10) || 0);
+
+    const startDate = params?.since
+      ? new Date(params.since).toISOString().slice(0, 10)
+      : new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    const endDate = new Date().toISOString().slice(0, 10);
+
+    const exported = await this.exportEvents({ from_date: startDate, to_date: endDate });
+    const page = exported.slice(cursorOffset, cursorOffset + limit);
+    const nextCursor = exported.length > cursorOffset + page.length ? String(cursorOffset + page.length) : undefined;
+
+    return {
+      events: page,
+      next_cursor: nextCursor,
+    };
   }
 }
 
