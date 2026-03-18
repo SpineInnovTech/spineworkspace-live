@@ -11,8 +11,14 @@
  *
  * Queue consumers: pipeline.process, accelerator.trigger
  */
+import { createClient } from "@supabase/supabase-js";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import normalizerWorker from "../../normalizer/src/index";
-import spineWorker from "../../spine-v2/src/index";
+import spineWorker, {
+  getSpineTarget,
+  resolveEntityType,
+  type SpineTarget,
+} from "../../spine-v2/src/index";
 
 export interface Env {
   SUPABASE_URL: string;
@@ -38,6 +44,590 @@ export interface Env {
   ENABLE_PYTHON_ANALYSIS?: string;
 }
 
+type AnySupabaseClient = SupabaseClient<any, any, any, any, any>;
+type PrimitiveFilter = string | number | boolean;
+type FilterValue = PrimitiveFilter | PrimitiveFilter[];
+type FilterMap = Record<string, FilterValue>;
+
+interface SchemaFieldRecord {
+  field_key?: string;
+  field_path?: string;
+  data_type?: string;
+  occurrence_count?: number;
+  last_seen_at?: string;
+}
+
+const RESERVED_QUERY_KEYS = new Set(["type", "limit", "offset", "page", "filters"]);
+function json(data: unknown, init: ResponseInit = {}): Response {
+  const headers = new Headers(init.headers);
+  if (!headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/json");
+  }
+
+  return new Response(JSON.stringify(data), { ...init, headers });
+}
+
+function getSupabase(env: Env, tenantId: string, schema = "public"): AnySupabaseClient {
+  return createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, {
+    global: { headers: { "x-tenant-id": tenantId } },
+    db: { schema },
+  });
+}
+
+function parseScalar(raw: string): PrimitiveFilter {
+  const value = raw.trim();
+  if (value === "true") return true;
+  if (value === "false") return false;
+  if (/^-?\d+(\.\d+)?$/.test(value)) return Number(value);
+  return raw;
+}
+
+function toFilterValue(value: unknown): FilterValue | null {
+  if (value == null) return null;
+  if (Array.isArray(value)) {
+    const values = value
+      .map((entry) => toFilterValue(entry))
+      .flatMap((entry) => (Array.isArray(entry) ? entry : entry == null ? [] : [entry]));
+    return values.length > 0 ? values : null;
+  }
+  if (typeof value === "string") return parseScalar(value);
+  if (typeof value === "number" || typeof value === "boolean") return value;
+  return String(value);
+}
+
+function extractFilters(url: URL): FilterMap {
+  const filters: FilterMap = {};
+  const rawFilters = url.searchParams.get("filters");
+  if (rawFilters) {
+    try {
+      const parsed = JSON.parse(rawFilters) as Record<string, unknown>;
+      for (const [key, value] of Object.entries(parsed)) {
+        const normalized = toFilterValue(value);
+        if (normalized != null) filters[key] = normalized;
+      }
+    } catch {
+      // Ignore invalid filter blobs and fall back to direct query params.
+    }
+  }
+
+  for (const [key, value] of url.searchParams.entries()) {
+    if (RESERVED_QUERY_KEYS.has(key) || key in filters) continue;
+    const normalized = toFilterValue(value);
+    if (normalized != null) filters[key] = normalized;
+  }
+
+  return filters;
+}
+
+function getPagination(url: URL): { limit: number; offset: number } {
+  const limit = Math.min(
+    Math.max(parseInt(url.searchParams.get("limit") || "50", 10) || 50, 1),
+    500
+  );
+  const explicitOffset = url.searchParams.get("offset");
+  if (explicitOffset != null) {
+    return {
+      limit,
+      offset: Math.max(parseInt(explicitOffset, 10) || 0, 0),
+    };
+  }
+
+  const page = Math.max(parseInt(url.searchParams.get("page") || "1", 10) || 1, 1);
+  return { limit, offset: (page - 1) * limit };
+}
+
+function rewriteRequest(request: Request, pathname: string, search?: URLSearchParams): Request {
+  const url = new URL(request.url);
+  url.pathname = pathname;
+  url.search = search?.toString() || "";
+  return new Request(url.toString(), request);
+}
+
+function valueMatches(actual: unknown, expected: PrimitiveFilter): boolean {
+  if (actual == null) return false;
+  if (typeof expected === "number") return Number(actual) === expected;
+  if (typeof expected === "boolean") return String(actual).toLowerCase() === String(expected);
+  return String(actual) === expected;
+}
+
+function matchesFilters(
+  row: Record<string, any>,
+  filters: FilterMap,
+  target: SpineTarget | null
+): boolean {
+  const data = row.data && typeof row.data === "object" && !Array.isArray(row.data) ? row.data : {};
+
+  return Object.entries(filters).every(([key, expected]) => {
+    const candidates: unknown[] = [];
+    if (key === "id" && target?.pk && row[target.pk] != null) {
+      candidates.push(row[target.pk]);
+    }
+    if (row[key] != null) {
+      candidates.push(row[key]);
+    }
+    if (data[key] != null) {
+      candidates.push(data[key]);
+    }
+
+    if (candidates.length === 0) {
+      return false;
+    }
+
+    if (Array.isArray(expected)) {
+      return expected.some((entry) =>
+        candidates.some((candidate) => valueMatches(candidate, entry))
+      );
+    }
+
+    return candidates.some((candidate) => valueMatches(candidate, expected));
+  });
+}
+
+function extractEntityData(
+  row: Record<string, any>,
+  target: SpineTarget | null
+): Record<string, any> {
+  const data =
+    row.data && typeof row.data === "object" && !Array.isArray(row.data)
+      ? { ...row.data }
+      : ({} as Record<string, any>);
+
+  const ignoredKeys = new Set([
+    "id",
+    "tenant_id",
+    "created_at",
+    "updated_at",
+    "last_synced_at",
+    "version",
+    "completeness_score",
+    "fields_present",
+    "fields_expected",
+  ]);
+  if (target?.pk) ignoredKeys.add(target.pk);
+
+  for (const [key, value] of Object.entries(row)) {
+    if (ignoredKeys.has(key) || value == null || key in data) continue;
+    data[key] = value;
+  }
+
+  return data;
+}
+
+function buildCompleteness(
+  data: Record<string, any>,
+  schemaFields: SchemaFieldRecord[]
+): {
+  completeness_score: number;
+  fields_present: number;
+  fields_expected: number;
+  missing_fields: string[];
+  missing_expected: string[];
+  missing_required: string[];
+} {
+  const expectedFields = Array.from(
+    new Set(
+      schemaFields
+        .map((field) => field.field_path || field.field_key)
+        .filter((field): field is string => Boolean(field))
+    )
+  );
+  const presentFields = Object.entries(data)
+    .filter(([, value]) => value !== null && value !== undefined && value !== "")
+    .map(([key]) => key);
+
+  const fieldsExpected = expectedFields.length || presentFields.length;
+  const fieldsPresent = expectedFields.length
+    ? expectedFields.filter((field) => presentFields.includes(field)).length
+    : presentFields.length;
+  const missingFields = expectedFields.filter((field) => !presentFields.includes(field));
+  const completeness_score =
+    fieldsExpected > 0 ? Math.round((fieldsPresent / fieldsExpected) * 100) : 0;
+
+  return {
+    completeness_score,
+    fields_present: fieldsPresent,
+    fields_expected: fieldsExpected,
+    missing_fields: missingFields,
+    missing_expected: missingFields,
+    missing_required: [],
+  };
+}
+
+async function fetchSchemaFields(
+  env: Env,
+  tenantId: string,
+  entityType: string
+): Promise<SchemaFieldRecord[]> {
+  try {
+    const supabase = getSupabase(env, tenantId);
+    const { data, error } = await supabase
+      .from("spine_schema_registry")
+      .select("field_key, field_path, data_type, occurrence_count, last_seen_at")
+      .eq("tenant_id", tenantId)
+      .eq("entity_type", entityType)
+      .order("occurrence_count", { ascending: false });
+
+    if (error) return [];
+    return (data || []) as SchemaFieldRecord[];
+  } catch {
+    return [];
+  }
+}
+
+function normalizeSpineEntity(
+  row: Record<string, any>,
+  entityType: string,
+  target: SpineTarget | null,
+  schemaFields: SchemaFieldRecord[] = []
+): Record<string, any> {
+  const data = extractEntityData(row, target);
+  const completeness = buildCompleteness(data, schemaFields);
+  const id = row.id || (target?.pk ? row[target.pk] : null) || row.source_id || null;
+
+  return {
+    id,
+    object_type: entityType,
+    entity_type: entityType,
+    tenant_id: row.tenant_id,
+    data,
+    version: row.version ?? 1,
+    created_at: row.created_at || row.updated_at || new Date().toISOString(),
+    updated_at: row.updated_at || row.created_at || new Date().toISOString(),
+    ...completeness,
+  };
+}
+
+async function fetchTypedSpineRows(
+  env: Env,
+  tenantId: string,
+  entityType: string,
+  filters: FilterMap,
+  pagination: { limit: number; offset: number }
+): Promise<{
+  rows: Record<string, any>[];
+  total: number;
+  source: string;
+  entityType: string;
+  target: SpineTarget | null;
+}> {
+  const resolvedType = resolveEntityType(entityType);
+  const target = getSpineTarget(resolvedType);
+  const hasFilters = Object.keys(filters).length > 0;
+
+  if (target) {
+    const schemaClient = getSupabase(env, tenantId, target.schema);
+
+    if (hasFilters) {
+      try {
+        let query: any = schemaClient
+          .from(target.table)
+          .select("*", { count: "exact" })
+          .eq("tenant_id", tenantId)
+          .order("updated_at", { ascending: false });
+
+        for (const [key, value] of Object.entries(filters)) {
+          const field = key === "id" ? target.pk : key;
+          query = Array.isArray(value) ? query.in(field, value as any[]) : query.eq(field, value);
+        }
+
+        const { data, error, count } = await query.range(
+          pagination.offset,
+          pagination.offset + pagination.limit - 1
+        );
+        if (!error) {
+          return {
+            rows: (data || []) as Record<string, any>[],
+            total: count || 0,
+            source: `${target.schema}.${target.table}`,
+            entityType: resolvedType,
+            target,
+          };
+        }
+      } catch {
+        // Fall through to a broader fetch + in-memory filter.
+      }
+    }
+
+    const windowSize = hasFilters
+      ? Math.max(pagination.offset + pagination.limit, 500)
+      : pagination.limit;
+    const rangeStart = hasFilters ? 0 : pagination.offset;
+    const rangeEnd = hasFilters
+      ? Math.max(windowSize - 1, 0)
+      : pagination.offset + pagination.limit - 1;
+
+    const { data, error, count } = await schemaClient
+      .from(target.table)
+      .select("*", { count: "exact" })
+      .eq("tenant_id", tenantId)
+      .order("updated_at", { ascending: false })
+      .range(rangeStart, rangeEnd);
+
+    if (!error) {
+      const source = `${target.schema}.${target.table}`;
+      const rows = (data || []) as Record<string, any>[];
+      if (!hasFilters) {
+        return {
+          rows,
+          total: count || rows.length,
+          source,
+          entityType: resolvedType,
+          target,
+        };
+      }
+
+      const filtered = rows.filter((row) => matchesFilters(row, filters, target));
+      return {
+        rows: filtered.slice(pagination.offset, pagination.offset + pagination.limit),
+        total: filtered.length,
+        source,
+        entityType: resolvedType,
+        target,
+      };
+    }
+  }
+
+  const publicClient = getSupabase(env, tenantId);
+  const windowSize = hasFilters
+    ? Math.max(pagination.offset + pagination.limit, 500)
+    : pagination.limit;
+  const rangeStart = hasFilters ? 0 : pagination.offset;
+  const rangeEnd = hasFilters
+    ? Math.max(windowSize - 1, 0)
+    : pagination.offset + pagination.limit - 1;
+
+  let query: any = publicClient
+    .from("entities")
+    .select("*", { count: "exact" })
+    .eq("tenant_id", tenantId)
+    .order("updated_at", { ascending: false });
+
+  if (resolvedType) {
+    query = query.eq("entity_type", resolvedType);
+  }
+
+  const { data, error, count } = await query.range(rangeStart, rangeEnd);
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  const rows = (data || []) as Record<string, any>[];
+  if (!hasFilters) {
+    return {
+      rows,
+      total: count || rows.length,
+      source: "public.entities",
+      entityType: resolvedType,
+      target: null,
+    };
+  }
+
+  const filtered = rows.filter((row) => matchesFilters(row, filters, null));
+  return {
+    rows: filtered.slice(pagination.offset, pagination.offset + pagination.limit),
+    total: filtered.length,
+    source: "public.entities",
+    entityType: resolvedType,
+    target: null,
+  };
+}
+
+async function fetchSingleSpineRow(
+  env: Env,
+  tenantId: string,
+  entityType: string,
+  id: string
+): Promise<{ row: Record<string, any>; entityType: string; target: SpineTarget | null }> {
+  const resolvedType = resolveEntityType(entityType);
+  const target = getSpineTarget(resolvedType);
+
+  if (target) {
+    const schemaClient = getSupabase(env, tenantId, target.schema);
+    const { data, error } = await schemaClient
+      .from(target.table)
+      .select("*")
+      .eq("tenant_id", tenantId)
+      .eq(target.pk, id)
+      .limit(1)
+      .maybeSingle();
+
+    if (!error && data) {
+      return {
+        row: data as Record<string, any>,
+        entityType: resolvedType,
+        target,
+      };
+    }
+  }
+
+  const publicClient = getSupabase(env, tenantId);
+  const byId = await publicClient
+    .from("entities")
+    .select("*")
+    .eq("tenant_id", tenantId)
+    .eq("entity_type", resolvedType)
+    .eq("id", id)
+    .limit(1)
+    .maybeSingle();
+
+  if (!byId.error && byId.data) {
+    return {
+      row: byId.data as Record<string, any>,
+      entityType: resolvedType,
+      target: null,
+    };
+  }
+
+  const bySourceId = await publicClient
+    .from("entities")
+    .select("*")
+    .eq("tenant_id", tenantId)
+    .eq("entity_type", resolvedType)
+    .eq("source_id", id)
+    .limit(1)
+    .maybeSingle();
+
+  if (!bySourceId.error && bySourceId.data) {
+    return {
+      row: bySourceId.data as Record<string, any>,
+      entityType: resolvedType,
+      target: null,
+    };
+  }
+
+  throw new Error("Entity not found");
+}
+
+async function handleCompatSpineRoutes(request: Request, env: Env): Promise<Response | null> {
+  if (request.method !== "GET") return null;
+
+  const url = new URL(request.url);
+  const tenantId = request.headers.get("x-tenant-id") || "";
+  if (!tenantId) {
+    return json({ error: "Missing tenant context" }, { status: 400 });
+  }
+
+  if (url.pathname === "/api/v1/cognitive/spine/entities") {
+    const requestedType = url.searchParams.get("type");
+    if (!requestedType) {
+      return spineWorker.fetch(rewriteRequest(request, "/api/entities", url.searchParams), env);
+    }
+
+    const result = await fetchTypedSpineRows(
+      env,
+      tenantId,
+      requestedType,
+      extractFilters(url),
+      getPagination(url)
+    );
+
+    return json({
+      entities: result.rows.map((row) =>
+        normalizeSpineEntity(row, result.entityType, result.target)
+      ),
+      total: result.total,
+      source: result.source,
+    });
+  }
+
+  if (url.pathname === "/v1/spine/entities") {
+    const requestedType = url.searchParams.get("type");
+    if (!requestedType) {
+      const response = await spineWorker.fetch(
+        rewriteRequest(request, "/api/entities", url.searchParams),
+        env
+      );
+      if (!response.ok) return response;
+      const payload = (await response.json()) as any;
+      return json({
+        items: payload.entities || payload.data || [],
+        total: payload.total || 0,
+        source: payload.source || "public.entities",
+      });
+    }
+
+    const result = await fetchTypedSpineRows(
+      env,
+      tenantId,
+      requestedType,
+      extractFilters(url),
+      getPagination(url)
+    );
+
+    return json({
+      items: result.rows,
+      total: result.total,
+      source: result.source,
+    });
+  }
+
+  const compatPrefix = "/api/v1/pipeline/spine/";
+  if (url.pathname.startsWith(compatPrefix)) {
+    const segments = url.pathname.slice(compatPrefix.length).split("/").filter(Boolean);
+
+    if (segments.length === 0) {
+      return json({ error: "Entity type required" }, { status: 400 });
+    }
+
+    const [entityType, second, third] = segments;
+
+    if (segments.length === 1) {
+      const result = await fetchTypedSpineRows(
+        env,
+        tenantId,
+        entityType,
+        extractFilters(url),
+        getPagination(url)
+      );
+
+      return json(
+        result.rows.map((row) => normalizeSpineEntity(row, result.entityType, result.target))
+      );
+    }
+
+    if (segments.length === 2 && second === "schema") {
+      const resolvedType = resolveEntityType(entityType);
+      const fields = await fetchSchemaFields(env, tenantId, resolvedType);
+      return json(
+        fields.map((field) => ({
+          name: field.field_path || field.field_key,
+          field_key: field.field_key || field.field_path,
+          type: field.data_type || "string",
+          data_type: field.data_type || "string",
+          status: "observed",
+          occurrence_count: field.occurrence_count || 0,
+          last_seen_at: field.last_seen_at,
+        }))
+      );
+    }
+
+    if (segments.length === 3 && third === "completeness") {
+      try {
+        const entity = await fetchSingleSpineRow(env, tenantId, entityType, second);
+        const fields = await fetchSchemaFields(env, tenantId, entity.entityType);
+        const data = extractEntityData(entity.row, entity.target);
+        return json(buildCompleteness(data, fields));
+      } catch (error: any) {
+        return json({ error: error.message || "Entity not found" }, { status: 404 });
+      }
+    }
+
+    if (segments.length === 2) {
+      try {
+        const entity = await fetchSingleSpineRow(env, tenantId, entityType, second);
+        const fields = await fetchSchemaFields(env, tenantId, entity.entityType);
+        return json(normalizeSpineEntity(entity.row, entity.entityType, entity.target, fields));
+      } catch (error: any) {
+        return json({ error: error.message || "Entity not found" }, { status: 404 });
+      }
+    }
+
+    return json({ error: "Unsupported Spine compatibility route" }, { status: 404 });
+  }
+
+  return null;
+}
+
 export default {
   async fetch(request: Request, env: Env, _ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
@@ -55,8 +645,15 @@ export default {
       );
     }
 
+    const compatResponse = await handleCompatSpineRoutes(request, env);
+    if (compatResponse) {
+      return compatResponse;
+    }
+
     // Spine routes: entity reads, dashboard, signals
     if (
+      url.pathname === "/api/entities" ||
+      url.pathname.startsWith("/api/entities/") ||
       url.pathname === "/api/write" ||
       url.pathname.startsWith("/api/write/") ||
       url.pathname === "/api/entity" ||
@@ -65,6 +662,8 @@ export default {
       url.pathname.startsWith("/api/signals/") ||
       url.pathname === "/api/dashboard" ||
       url.pathname.startsWith("/api/dashboard/") ||
+      url.pathname === "/v1/spine/entities" ||
+      url.pathname.startsWith("/v1/spine/") ||
       url.pathname === "/spine" ||
       url.pathname.startsWith("/spine/")
     ) {

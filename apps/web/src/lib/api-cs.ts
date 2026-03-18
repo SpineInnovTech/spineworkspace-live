@@ -294,6 +294,12 @@ export const csApi = {
         upcomingRenewals: Renewal[];
         recentInsights: Insight[];
         tasksDue: Task[];
+        proof?: Array<{
+          source: string;
+          spine_entities: number;
+          recommendations: number;
+          role: string;
+        }>;
       }>("/api/v1/workspace/cs/dashboard/executive", {}, "CS.Dashboard.Executive"),
   },
 };

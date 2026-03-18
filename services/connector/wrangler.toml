@@ -26,6 +26,11 @@ binding = "SUPABASE_SERVICE_ROLE_KEY"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "SUPABASE_SERVICE_ROLE_KEY"
 
+[[secrets_store_secrets]]
+binding = "TOKEN_ENCRYPTION_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "TOKEN_ENCRYPTION_KEY"
+
 # --- Queue Producers ---
 
 # From loader: data → pipeline

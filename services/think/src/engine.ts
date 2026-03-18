@@ -44,22 +44,29 @@ export interface ProcessEventOptions {
 
 /** Optional: (tenantId) => allowed entity types from tenant_spine_config. When provided, proposals are only created for allowed entity types. */
 export type GetAllowedEntityTypesFn = (tenantId: string) => Promise<Set<string> | null>;
-/** Optional: (tenantId) => whether to include Knowledge UI (Flow C) in Entity 360. §17.1. Default true when not provided. */
-export type GetLinkKnowledgeUIFn = (tenantId: string) => Promise<boolean>;
+export interface KnowledgeReadPolicy {
+  includeKnowledgeUI: boolean;
+  approvedOnly: boolean;
+}
+/** Optional: (tenantId) => whether Flow C is enabled and whether reads must stay in approved compounding memory. */
+export type GetKnowledgeReadPolicyFn = (tenantId: string) => Promise<KnowledgeReadPolicy>;
 
 export class SignalEngine {
   private db: D1Database;
+  private knowledge?: Fetcher;
   private getAllowedEntityTypes?: GetAllowedEntityTypesFn;
-  private getLinkKnowledgeUI?: GetLinkKnowledgeUIFn;
+  private getKnowledgeReadPolicy?: GetKnowledgeReadPolicyFn;
 
   constructor(
     db: D1Database,
+    knowledge?: Fetcher,
     getAllowedEntityTypes?: GetAllowedEntityTypesFn,
-    getLinkKnowledgeUI?: GetLinkKnowledgeUIFn
+    getKnowledgeReadPolicy?: GetKnowledgeReadPolicyFn
   ) {
     this.db = db;
+    this.knowledge = knowledge;
     this.getAllowedEntityTypes = getAllowedEntityTypes;
-    this.getLinkKnowledgeUI = getLinkKnowledgeUI;
+    this.getKnowledgeReadPolicy = getKnowledgeReadPolicy;
   }
 
   /**
@@ -247,14 +254,22 @@ export class SignalEngine {
         });
 
         // ====== A/B/C FUSION ======
-        const includeKnowledgeUI = this.getLinkKnowledgeUI
-          ? await this.getLinkKnowledgeUI(tenant_id)
-          : true;
-        const sources = await fuseSources(this.db, entity_type, entity_id, tenant_id, {
-          lookbackHours: 72,
-          correlationId,
-          includeKnowledgeUI,
-        });
+        const knowledgePolicy = this.getKnowledgeReadPolicy
+          ? await this.getKnowledgeReadPolicy(tenant_id)
+          : { includeKnowledgeUI: true, approvedOnly: false };
+        const sources = await fuseSources(
+          this.db,
+          this.knowledge,
+          entity_type,
+          entity_id,
+          tenant_id,
+          {
+            lookbackHours: 72,
+            correlationId,
+            includeKnowledgeUI: knowledgePolicy.includeKnowledgeUI,
+            approvedOnlyKnowledgeUI: knowledgePolicy.approvedOnly,
+          }
+        );
 
         const evidenceRefIds = await persistEvidenceRefs(this.db, tenant_id, sources.evidence_refs);
 
@@ -354,12 +369,13 @@ export class SignalEngine {
     entity_type: string,
     entity_id: string
   ): Promise<{ sources: FusedSources; narrative: Narrative }> {
-    const includeKnowledgeUI = this.getLinkKnowledgeUI
-      ? await this.getLinkKnowledgeUI(tenant_id)
-      : true;
-    const sources = await fuseSources(this.db, entity_type, entity_id, tenant_id, {
+    const knowledgePolicy = this.getKnowledgeReadPolicy
+      ? await this.getKnowledgeReadPolicy(tenant_id)
+      : { includeKnowledgeUI: true, approvedOnly: false };
+    const sources = await fuseSources(this.db, this.knowledge, entity_type, entity_id, tenant_id, {
       lookbackHours: 168,
-      includeKnowledgeUI,
+      includeKnowledgeUI: knowledgePolicy.includeKnowledgeUI,
+      approvedOnlyKnowledgeUI: knowledgePolicy.approvedOnly,
     });
 
     const narrative = generateNarrative(

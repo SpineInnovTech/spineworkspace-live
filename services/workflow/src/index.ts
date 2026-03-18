@@ -44,9 +44,11 @@ export default {
       return getTenantSpineConfig(env, tenantId);
     }
 
-    // Link Knowledge UI to Entity 360 (for intelligence/Twin gating; §17.1)
+    // Knowledge UI / Flow C read policy for intelligence and external reads.
     if (
       (url.pathname === "/api/v1/workspace/link-knowledge-ui" ||
+        url.pathname === "/api/v1/workspace/knowledge-read-policy" ||
+        url.pathname === "/internal/tenant-config/knowledge-read-policy" ||
         url.pathname === "/internal/tenant-config/link-knowledge-ui") &&
       request.method === "GET"
     ) {
@@ -226,7 +228,7 @@ export default {
     return new Response("BFF service", { status: 200 });
   },
 
-  async scheduled(event: ScheduledEvent, env: Env, ctx: ExecutionContext): Promise<void> {
+  async scheduled(_event: ScheduledEvent, env: Env, ctx: ExecutionContext): Promise<void> {
     if (env.ANALYTICS_DB) {
       ctx.waitUntil(runDailyAggregation(env.ANALYTICS_DB));
     }
@@ -470,9 +472,8 @@ async function handleApproval(
   // ADJUST: If denied, create a learning signal so Think can adapt
   if (body.decision === "deny" && data) {
     // Write feedback to decision_memory for Think to learn from
-    await supabase
-      .from("decision_memory")
-      .insert({
+    try {
+      await supabase.from("decision_memory").insert({
         tenant_id: tenantId,
         summary: `Rejected: ${data.action_type} — user ${userId} denied this recommendation`,
         context: { action_id: data.id, action_type: data.action_type, payload: data.payload },
@@ -480,13 +481,11 @@ async function handleApproval(
         confidence: 0,
         entity_type: data.payload?.entity_type || null,
         entity_id: data.payload?.entity_id || data.payload?.spine_id || null,
-      })
-      .then(() => {
-        console.log(`[ADJUST] Learning signal created for rejected action ${data.id}`);
-      })
-      .catch(() => {
-        /* non-blocking */
       });
+      console.log(`[ADJUST] Learning signal created for rejected action ${data.id}`);
+    } catch {
+      /* non-blocking */
+    }
 
     // Notify Think service of the rejection (so it can adjust future recommendations)
     if (env.THINK) {
@@ -1850,14 +1849,6 @@ const DOMAIN_SPINE_CONFIG: Record<
 
 // ─── Balanced 5 departments × spine for every industry & department ───────────
 /** Five departments with full Spine coverage for every industry (12 departments total; these 5 are first-class). */
-const BALANCED_5_DEPARTMENTS = [
-  "SALES",
-  "REVOPS",
-  "CUSTOMER_SUCCESS",
-  "FINANCE",
-  "PRODUCT",
-] as const;
-
 /** Map tenant department IDs (12) to DOMAIN_SPINE_CONFIG keys. */
 const DEPARTMENT_TO_CONFIG_KEY: Record<string, string> = {
   SALES: "SALES",
@@ -1962,8 +1953,8 @@ async function initializeAdaptiveSpine(
       const priorityFields = config.priority_fields[entityType] || [];
 
       for (const field of priorityFields) {
-        await supabase
-          .rpc("record_spine_field_observation", {
+        try {
+          await supabase.rpc("record_spine_field_observation", {
             p_tenant_id: tenantId,
             p_entity_type: entityType,
             p_field_key: field,
@@ -1971,22 +1962,34 @@ async function initializeAdaptiveSpine(
             p_data_type: "string",
             p_sample_value: null,
             p_source_system: `onboarding:${domain}`,
-          })
-          .catch(() => {
-            /* ignore if function doesn't exist yet */
           });
+        } catch {
+          /* ignore if function doesn't exist yet */
+        }
       }
     }
 
-    // Record connector sources (connectors = { hubspot: true, slack: true } → ['hubspot', 'slack'])
+    // Record connector sources. Supports both legacy shape
+    // { hubspot: true, slack: true } and selection shape
+    // { crm: "salesforce", collaboration: "slack", email: "gmail" }.
     const connectedApps =
       typeof connectors === "object" && connectors !== null
-        ? Object.keys(connectors).filter((k) => connectors[k])
+        ? Array.from(
+            new Set(
+              Object.entries(connectors)
+                .flatMap(([key, value]) => {
+                  if (value === true) return [key];
+                  if (typeof value === "string" && value.trim().length > 0) return [value.trim()];
+                  return [];
+                })
+                .filter(Boolean)
+            )
+          )
         : [];
     for (const app of connectedApps) {
       for (const entityType of config.entity_types) {
-        await supabase
-          .rpc("record_spine_field_observation", {
+        try {
+          await supabase.rpc("record_spine_field_observation", {
             p_tenant_id: tenantId,
             p_entity_type: entityType,
             p_field_key: "source",
@@ -1994,10 +1997,10 @@ async function initializeAdaptiveSpine(
             p_data_type: "string",
             p_sample_value: app,
             p_source_system: app,
-          })
-          .catch(() => {
-            /* ignore */
           });
+        } catch {
+          /* ignore */
+        }
       }
     }
 
@@ -2153,11 +2156,17 @@ async function getTenantSpineConfig(env: Env, tenantId: string): Promise<Respons
 }
 
 async function getLinkKnowledgeUI(env: Env, tenantId: string): Promise<Response> {
-  const { getTenantLinkKnowledgeToEntity360 } = await import("./tenant-spine-config");
-  const link = await getTenantLinkKnowledgeToEntity360(env, tenantId || "default");
-  return new Response(JSON.stringify({ link }), {
-    headers: { "Content-Type": "application/json" },
-  });
+  const { getTenantKnowledgeReadPolicy } = await import("./tenant-spine-config");
+  const policy = await getTenantKnowledgeReadPolicy(env, tenantId || "default");
+  return new Response(
+    JSON.stringify({
+      link: policy.linkKnowledgeUI,
+      approved_only: policy.approvedOnly,
+    }),
+    {
+      headers: { "Content-Type": "application/json" },
+    }
+  );
 }
 
 /** §17.5 Strategic Hub: Goals and metrics for tenant (Rule 14 — trackable). */
@@ -2553,7 +2562,7 @@ async function getReadiness(env: Env, tenantId: string): Promise<Response> {
   }
 }
 
-async function streamEvents(env: Env, tenantId: string): Promise<Response> {
+async function streamEvents(_env: Env, tenantId: string): Promise<Response> {
   // SSE stream — minimal implementation
   // In production, use Durable Objects for persistent connections
   const encoder = new TextEncoder();

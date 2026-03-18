@@ -1,47 +1,55 @@
 # API Route Map
 
-**Source of truth:** `services/gateway/src/index.ts` — `ROUTES` array and `routeRequest()`.
+**Source of truth:** `services/gateway/src/index.ts` (route table + special-case routing in `fetch()`), plus `services/gateway/wrangler.toml` service bindings.
 
-All requests go through the Gateway. Path prefix → target (service binding or internal app).
+All public API ingress goes through Gateway.
 
-## Route table (from code)
+## Route table (from `ROUTES`)
 
-| Path prefix                                                   | Target           | Worker / handler                                                         |
-| ------------------------------------------------------------- | ---------------- | ------------------------------------------------------------------------ |
-| `/api/v1/billing`                                             | INTERNAL_BILLING | billing (in-process)                                                     |
-| `/api/v1/analytics`                                           | BFF              | integratewise-bff                                                        |
-| `/api/v1/agents`                                              | INTELLIGENCE     | integratewise-intelligence                                               |
-| `/api/v1/connectors`                                          | CONNECTOR        | integratewise-connector                                                  |
-| `/api/v1/connector`                                           | CONNECTOR        | integratewise-connector                                                  |
-| `/api/v1/pipeline`                                            | PIPELINE         | integratewise-pipeline                                                   |
-| `/api/v1/intelligence`                                        | INTELLIGENCE     | integratewise-intelligence                                               |
-| `/api/v1/cognitive/spine`                                     | PIPELINE         | integratewise-pipeline                                                   |
-| `/api/v1/cognitive/evidence`                                  | BFF              | integratewise-bff                                                        |
-| `/api/v1/cognitive/memories`                                  | KNOWLEDGE        | integratewise-knowledge                                                  |
-| `/api/v1/cognitive/signals`                                   | INTELLIGENCE     | integratewise-intelligence                                               |
-| `/api/v1/cognitive/think`                                     | INTELLIGENCE     | integratewise-intelligence                                               |
-| `/api/v1/cognitive/act`                                       | INTELLIGENCE     | integratewise-intelligence                                               |
-| `/api/v1/cognitive/govern`                                    | INTELLIGENCE     | integratewise-intelligence                                               |
-| `/api/v1/cognitive/context-to-truth`                          | INTELLIGENCE     | integratewise-intelligence                                               |
-| `/api/v1/cognitive/hitl`                                      | BFF              | integratewise-bff                                                        |
-| `/api/v1/brainstorm`                                          | INTELLIGENCE     | integratewise-intelligence                                               |
-| `/api/v1/knowledge`                                           | KNOWLEDGE        | integratewise-knowledge                                                  |
-| `/api/v1/workspace`                                           | BFF              | integratewise-bff                                                        |
-| `/api/v1/cognitive/twin`                                      | INTELLIGENCE     | integratewise-intelligence                                               |
-| `/api/v1/cognitive/insights`                                  | INTELLIGENCE     | integratewise-intelligence                                               |
-| `/api/v1/cognitive/audit`                                     | BFF              | integratewise-bff                                                        |
-| `/api/v1/cognitive/agents`                                    | INTELLIGENCE     | integratewise-intelligence                                               |
-| `/api/v1/l2`                                                  | L2               | integratewise-l2                                                         |
-| `/ws`                                                         | BFF              | integratewise-bff                                                        |
-| `/sse`                                                        | BFF              | integratewise-bff                                                        |
-| `/stream`                                                     | BFF              | integratewise-bff                                                        |
-| `/admin`                                                      | INTERNAL_ADMIN   | admin (in-process)                                                       |
-| `/webhooks/billing`, `/webhooks/stripe`, `/webhooks/razorpay` | INTERNAL_BILLING | billing (in-process)                                                     |
-| `/webhooks/*` (all other)                                     | CONNECTOR        | integratewise-connector (Loader: 20+ connectors, signature verification) |
+| Path prefix                          | Target           | Worker / handler              |
+| ------------------------------------ | ---------------- | ----------------------------- |
+| `/api/v1/billing`                    | INTERNAL_BILLING | billing (in-process)          |
+| `/api/v1/tenants`                    | INTERNAL_TENANTS | tenants (in-process)          |
+| `/api/v1/analytics`                  | BFF              | integratewise-bff             |
+| `/api/v1/agents`                     | INTELLIGENCE     | integratewise-intelligence    |
+| `/api/v1/connectors`                 | CONNECTOR        | integratewise-connector       |
+| `/api/v1/connector`                  | CONNECTOR        | integratewise-connector       |
+| `/api/v1/pipeline`                   | PIPELINE         | integratewise-pipeline        |
+| `/api/v1/intelligence`               | INTELLIGENCE     | integratewise-intelligence    |
+| `/api/v1/cognitive/spine`            | PIPELINE         | integratewise-pipeline        |
+| `/api/v1/cognitive/evidence`         | BFF              | integratewise-bff             |
+| `/api/v1/cognitive/memories`         | KNOWLEDGE        | integratewise-knowledge       |
+| `/api/v1/cognitive/signals`          | INTELLIGENCE     | integratewise-intelligence    |
+| `/api/v1/cognitive/think`            | INTELLIGENCE     | integratewise-intelligence    |
+| `/api/v1/cognitive/act`              | INTELLIGENCE     | integratewise-intelligence    |
+| `/api/v1/cognitive/govern`           | INTELLIGENCE     | integratewise-intelligence    |
+| `/api/v1/cognitive/context-to-truth` | INTELLIGENCE     | integratewise-intelligence    |
+| `/api/v1/cognitive/hitl`             | BFF              | integratewise-bff             |
+| `/api/v1/brainstorm`                 | INTELLIGENCE     | integratewise-intelligence    |
+| `/api/v1/knowledge`                  | KNOWLEDGE        | integratewise-knowledge       |
+| `/api/v1/workspace`                  | BFF              | integratewise-bff             |
+| `/api/v1/cognitive/twin`             | INTELLIGENCE     | integratewise-intelligence    |
+| `/api/v1/cognitive/insights`         | INTELLIGENCE     | integratewise-intelligence    |
+| `/api/v1/cognitive/audit`            | BFF              | integratewise-bff             |
+| `/api/v1/cognitive/agents`           | INTELLIGENCE     | integratewise-intelligence    |
+| `/api/v1/l2`                         | L2               | integratewise-l2              |
+| `/ws`                                | BFF              | integratewise-bff             |
+| `/sse`                               | BFF              | integratewise-bff             |
+| `/stream`                            | BFF              | integratewise-bff             |
+| `/admin`                             | INTERNAL_ADMIN   | admin (in-process)            |
+| `/oauth`                             | INTERNAL_TENANTS | tenants (in-process)          |
+| `/webhooks/slack-workflow`           | WEBHOOK_INGRESS  | integratewise-webhook-ingress |
+| `/webhooks/slack/interactivity`      | WEBHOOK_INGRESS  | integratewise-webhook-ingress |
+| `/webhooks/billing`                  | INTERNAL_BILLING | billing (in-process)          |
+| `/webhooks`                          | WEBHOOK_INGRESS  | integratewise-webhook-ingress |
 
-Service bindings are defined in `services/gateway/wrangler.toml`.
+## Special ingress rules (outside `ROUTES`)
 
-## Auth headers (from CLAUDE.md)
+- **MCP public endpoints** (`/tools`, `/invoke`, `/mcp`, `/sessions`, `/config`, `/v1/mcp/*`) bypass Gateway JWT and are routed to `CONNECTOR`, where `mcp-connector` enforces MCP key/JWT.
+- **Webhook verification** is performed in Gateway. Billing/Stripe/Razorpay are routed to billing service; all other verified providers route to `WEBHOOK_INGRESS`.
+- If `WEBHOOK_INGRESS` is unavailable, webhook routing falls back to `CONNECTOR`.
+
+## Auth headers (from `CLAUDE.md`)
 
 | Header            | Required | Purpose                    |
 | ----------------- | -------- | -------------------------- |

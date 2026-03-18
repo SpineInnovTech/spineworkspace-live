@@ -360,7 +360,7 @@ export const connector = {
   authorize: (provider: string) =>
     apiFetch<{ authUrl: string; state: string; provider: string }>(
       `/api/v1/connectors/${provider}/authorize?origin=${encodeURIComponent(window.location.origin)}`,
-      { method: "POST" },
+      {},
       `Authorize(${provider})`
     ),
 

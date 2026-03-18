@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
 // Mock D1 database
 function createMockD1() {
@@ -29,6 +29,10 @@ function createMockEnv(db: any) {
 const originalFetch = globalThis.fetch;
 beforeEach(() => {
   globalThis.fetch = vi.fn().mockResolvedValue(new Response("{}", { status: 200 }));
+});
+
+afterEach(() => {
+  globalThis.fetch = originalFetch;
 });
 
 describe("Analytics Endpoints", () => {

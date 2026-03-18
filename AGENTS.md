@@ -1,7 +1,9 @@
 # IntegrateWise OS — Agent Instructions
 
-> **Architecture v3.7** — March 16, 2026  
+> **Architecture v3.7** — March 18, 2026  
 > **Founder & CEO:** Nirmal Prince J | IntegrateWise LLP | Bengaluru, India
+
+---
 
 ## Project Overview
 
@@ -523,7 +525,7 @@ Full narrative: `docs/INTEGRATEWISE_PORTFOLIO.md` §6.
 
 ## Execution Hard Rules (Non-Negotiable)
 
-**Read and follow `.cursor/rules/hard-rules-execution.mdc`** — 14 rules governing every action:
+**Read and follow `.cursor/rules/hard-rules-execution.mdc`** — 15 rules governing every action:
 
 1. **Marketing Sophistication** (95% product match)
 2. **Mobile-First Absolute** (375px → 768px → 1024px+)
@@ -539,6 +541,7 @@ Full narrative: `docs/INTEGRATEWISE_PORTFOLIO.md` §6.
 12. **Not a Migration Tool** (schema-bound extraction only)
 13. **Strict Schema Adherence** (no deviations from Spine schema)
 14. **Goals and Metrics Must Be Trackable** (measurable outcomes)
+15. **Schema-Bound Fetch** (extract only what schema defines)
 
 **Violation = stop, fix, then proceed.**
 
@@ -574,30 +577,6 @@ When working on specific areas, read the corresponding Cursor rules:
 | `docs/SECRETS_CHECKLIST.md`             | Cloudflare secrets configuration                              |
 | `docs/BEST_PRACTICES_IMPLEMENTATION.md` | Guardrails, integration, security, observability              |
 | `public/NO_HALLUCINATION_LIBRARY.md`    | AI grounding files                                            |
-
----
-
-## Cursor Cloud Specific Instructions
-
-### esbuild Binary Workaround
-
-`apps/landing` uses Vite 7 which requires esbuild 0.27.x. Due to pnpm's strict hoisting, esbuild@0.27.2 resolves the wrong platform binary. To run or build `apps/landing`, set:
-
-```bash
-export ESBUILD_BINARY_PATH=/workspace/node_modules/.pnpm/@esbuild+linux-x64@0.27.2/node_modules/@esbuild/linux-x64/bin/esbuild
-```
-
-Then use `pnpm --filter my-app dev` (port 5173) or `pnpm --filter my-app build`.
-
-This is **not needed** for `apps/web` (uses esbuild 0.21.x via Vite 6 — works without workaround).
-
-### Running Services
-
-| App          | Command                                            | Port | Notes                             |
-| ------------ | -------------------------------------------------- | ---- | --------------------------------- |
-| Web SPA      | `pnpm --filter @integratewise/web dev`             | 3000 | Works without backend (mock mode) |
-| Dev Portal   | `pnpm --filter @integratewise/dev-portal dev`      | 3000 | Internal ops dashboard            |
-| Landing page | `ESBUILD_BINARY_PATH=... pnpm --filter my-app dev` | 5173 | See esbuild workaround above      |
 
 ---
 

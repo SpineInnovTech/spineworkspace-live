@@ -42,6 +42,8 @@ export interface SemanticLookupOptions {
   correlationId?: string;
   /** §17.1: When false, exclude Knowledge UI (Flow C compounding) from session search. Default true. */
   includeKnowledgeUI?: boolean;
+  /** When true, read only approved compounding memory for Flow C session search. */
+  approvedOnly?: boolean;
 }
 
 export interface SemanticLookupResult {
@@ -184,6 +186,7 @@ export async function searchSessions(
           min_score: options.minScore ?? 0.5,
           entity_type: options.sourceTypes?.[0],
           entity_id: options.sourceTypes?.[1],
+          approved_only: options.approvedOnly ?? false,
         }),
       });
 
@@ -207,6 +210,10 @@ export async function searchSessions(
     } catch (error) {
       console.warn("Knowledge service session search failed, falling back to D1", error);
     }
+  }
+
+  if (options.approvedOnly) {
+    return [];
   }
 
   // Fallback: D1 query

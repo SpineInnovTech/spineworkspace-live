@@ -6,6 +6,7 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { createHmac } from "node:crypto";
 
 // =============================================================================
 // MOCKS
@@ -53,6 +54,31 @@ function createMockEnv(overrides: Record<string, unknown> = {}) {
 
 function createMockCtx(): ExecutionContext {
   return { waitUntil: vi.fn(), passThroughOnException: vi.fn() } as any;
+}
+
+function createMockKv(initial: Record<string, string> = {}) {
+  const store = new Map(Object.entries(initial));
+  return {
+    get: vi.fn(async (key: string) => (store.has(key) ? store.get(key)! : null)),
+    put: vi.fn(async (key: string, value: string) => {
+      store.set(key, value);
+    }),
+    delete: vi.fn(async (key: string) => {
+      store.delete(key);
+    }),
+    _store: store,
+  };
+}
+
+function signWebhook(secret: string, body: string, prefix?: string): string {
+  const digest = createHmac("sha256", secret).update(body).digest("hex");
+  return prefix ? `${prefix}${digest}` : digest;
+}
+
+async function fetchViaWebhookIngress(request: Request, ingressEnv: Record<string, unknown>) {
+  const moduleUrl = new URL("../../webhook-ingress/src/index.ts", import.meta.url).href;
+  const { default: ingress } = await import(moduleUrl);
+  return ingress.fetch(request, ingressEnv as any);
 }
 
 // Stub global fetch so Supabase auth verification can be mocked
@@ -333,6 +359,141 @@ describe("Gateway", () => {
 
       // billing webhooks bypass gateway's signature check — delegated to billing service
       expect(res.status).not.toBe(401);
+    });
+
+    it("should route signed GitHub webhooks through gateway to ingress with tenant resolution and idempotency", async () => {
+      const connectorStatus = createMockKv({ "github:installation:99:tenant": "tenant-github" });
+      const webhookLog = createMockKv();
+      const pipelineQueue = { send: vi.fn(async () => undefined) };
+      const bff = {
+        fetch: vi.fn(async () => new Response(JSON.stringify({ delivered: 1 }), { status: 200 })),
+      };
+
+      const ingressEnv = {
+        BFF: bff,
+        CONNECTOR: { fetch: vi.fn(async () => new Response("connector fallback")) },
+        PIPELINE_QUEUE: pipelineQueue,
+        CONNECTOR_STATUS: connectorStatus,
+        WEBHOOK_LOG: webhookLog,
+        GITHUB_WEBHOOK_SECRET: "github-secret",
+        ENVIRONMENT: "production",
+      } as any;
+
+      const env = createMockEnv({
+        GITHUB_WEBHOOK_SECRET: "github-secret",
+        WEBHOOK_INGRESS: {
+          fetch: (request: Request) => fetchViaWebhookIngress(request, ingressEnv),
+        },
+      });
+
+      const payload = JSON.stringify({
+        installation: { id: 99 },
+        action: "opened",
+        pull_request: { id: 123, number: 42 },
+      });
+      const headers = {
+        "x-github-event": "pull_request",
+        "x-github-delivery": "delivery-123",
+        "x-hub-signature-256": signWebhook("github-secret", payload, "sha256="),
+      };
+
+      const res1 = await gateway.fetch(
+        new Request("https://gateway.integratewise.ai/webhooks/github", {
+          method: "POST",
+          headers,
+          body: payload,
+        }),
+        env,
+        createMockCtx()
+      );
+      expect(res1.status).toBe(200);
+      const body1 = (await res1.json()) as any;
+      expect(body1.tenantId).toBe("tenant-github");
+      expect(body1.success).toBe(true);
+      expect(pipelineQueue.send).toHaveBeenCalledTimes(1);
+
+      const res2 = await gateway.fetch(
+        new Request("https://gateway.integratewise.ai/webhooks/github", {
+          method: "POST",
+          headers,
+          body: payload,
+        }),
+        env,
+        createMockCtx()
+      );
+      expect(res2.status).toBe(200);
+      const body2 = (await res2.json()) as any;
+      expect(body2.duplicate).toBe(true);
+      expect(pipelineQueue.send).toHaveBeenCalledTimes(1);
+    });
+
+    it("should route signed Salesforce webhooks through gateway to ingress with tenant resolution", async () => {
+      const connectorStatus = createMockKv({
+        "salesforce:org:sf-org-1:tenant": "tenant-salesforce",
+      });
+      const pipelineQueue = { send: vi.fn(async () => undefined) };
+      const bff = {
+        fetch: vi.fn(async () => new Response(JSON.stringify({ delivered: 1 }), { status: 200 })),
+      };
+
+      const ingressEnv = {
+        BFF: bff,
+        CONNECTOR: { fetch: vi.fn(async () => new Response("connector fallback")) },
+        PIPELINE_QUEUE: pipelineQueue,
+        CONNECTOR_STATUS: connectorStatus,
+        WEBHOOK_LOG: createMockKv(),
+        SALESFORCE_WEBHOOK_SECRET: "salesforce-secret",
+        ENVIRONMENT: "production",
+      } as any;
+
+      const env = createMockEnv({
+        SALESFORCE_WEBHOOK_SECRET: "salesforce-secret",
+        WEBHOOK_INGRESS: {
+          fetch: (request: Request) => fetchViaWebhookIngress(request, ingressEnv),
+        },
+      });
+
+      const payload = JSON.stringify({
+        event: { type: "account_update" },
+        payload: {
+          org_id: "sf-org-1",
+          sobject: {
+            Id: "001xx000003DHP0",
+            attributes: { type: "Account" },
+          },
+        },
+      });
+
+      const res = await gateway.fetch(
+        new Request("https://gateway.integratewise.ai/webhooks/salesforce", {
+          method: "POST",
+          headers: {
+            "x-salesforce-signature": signWebhook("salesforce-secret", payload),
+          },
+          body: payload,
+        }),
+        env,
+        createMockCtx()
+      );
+
+      expect(res.status).toBe(200);
+      const body = (await res.json()) as any;
+      expect(body.tenantId).toBe("tenant-salesforce");
+      expect(body.success).toBe(true);
+      expect(pipelineQueue.send).toHaveBeenCalledTimes(1);
+    });
+
+    it("should route custom connector webhook providers to CONNECTOR", async () => {
+      const env = createMockEnv();
+      const req = new Request("https://gateway.integratewise.ai/webhooks/whatsapp", {
+        method: "POST",
+        body: '{"message":"hi"}',
+      });
+
+      const res = await gateway.fetch(req, env, createMockCtx());
+
+      expect(res.status).toBe(200);
+      expect(env.CONNECTOR.fetch).toHaveBeenCalled();
     });
   });
 });

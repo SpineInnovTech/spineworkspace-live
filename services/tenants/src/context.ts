@@ -30,6 +30,8 @@ export interface Env {
   ASANA_CLIENT_SECRET: string;
   LINEAR_CLIENT_ID: string;
   LINEAR_CLIENT_SECRET: string;
+  TABLEAU_CLIENT_ID?: string;
+  TABLEAU_CLIENT_SECRET?: string;
   OUTLOOK_CLIENT_ID?: string;
   OUTLOOK_CLIENT_SECRET?: string;
   ZENDESK_CLIENT_ID?: string;

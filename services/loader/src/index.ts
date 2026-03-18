@@ -21,6 +21,320 @@ export interface Env {
   HUBSPOT_CLIENT_ID?: string;
   HUBSPOT_CLIENT_SECRET?: string;
   CONNECTOR_OAUTH_REDIRECT_URI?: string;
+  TOKEN_ENCRYPTION_KEY?: string;
+  GOOGLE_CLIENT_ID?: string;
+  GOOGLE_CLIENT_SECRET?: string;
+  OUTLOOK_CLIENT_ID?: string;
+  OUTLOOK_CLIENT_SECRET?: string;
+}
+
+type ConnectorRow = {
+  provider: string;
+  status: string;
+  sync_enabled?: boolean | null;
+  access_token?: string | null;
+  refresh_token?: string | null;
+  provider_workspace_id?: string | null;
+  provider_workspace_name?: string | null;
+  metadata?: Record<string, unknown> | null;
+  tokens_encrypted?: boolean | null;
+  updated_at?: string | null;
+  last_sync_at?: string | null;
+  sync_error?: string | null;
+};
+
+const CONNECTOR_ACTIVE_STATUSES = new Set(["active", "connected"]);
+
+function normalizeRecord(value: unknown): Record<string, unknown> {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+  return value as Record<string, unknown>;
+}
+
+function pickFirstString(...values: unknown[]): string | undefined {
+  for (const value of values) {
+    if (typeof value === "string" && value.trim()) return value;
+  }
+  return undefined;
+}
+
+async function deriveKey(secret: string): Promise<CryptoKey> {
+  return crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(secret.slice(0, 32).padEnd(32, "0")),
+    { name: "AES-GCM" },
+    false,
+    ["decrypt"]
+  );
+}
+
+async function decryptToken(ciphertext: string, encryptionKey?: string): Promise<string> {
+  if (!ciphertext) return "";
+  if (!ciphertext.startsWith("enc:")) return ciphertext;
+  if (!encryptionKey) {
+    throw new Error("Encrypted connector token present but TOKEN_ENCRYPTION_KEY is not configured");
+  }
+
+  const bytes = Uint8Array.from(atob(ciphertext.slice(4)), (char) => char.charCodeAt(0));
+  const iv = bytes.slice(0, 12);
+  const payload = bytes.slice(12);
+  const key = await deriveKey(encryptionKey);
+  const plaintext = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, payload);
+  return new TextDecoder().decode(plaintext);
+}
+
+function getCanonicalEntityType(provider: string, entityType: string): string {
+  const normalizedProvider = provider.toLowerCase();
+  const normalizedEntityType = entityType.toLowerCase();
+
+  const aliases: Record<string, Record<string, string>> = {
+    hubspot: {
+      contacts: "contact",
+      companies: "account",
+      deals: "deal",
+    },
+    salesforce: {
+      accounts: "account",
+      contacts: "contact",
+      opportunities: "opportunity",
+      renewals: "renewal",
+    },
+    stripe: {
+      customers: "account",
+      subscriptions: "subscription",
+      invoices: "invoice",
+    },
+    github: {
+      repositories: "project",
+      issues: "ticket",
+      pull_requests: "ticket",
+    },
+    jira: {
+      issues: "ticket",
+    },
+    linear: {
+      issues: "ticket",
+    },
+    slack: {
+      channels: "audience",
+      messages: "interaction_event",
+    },
+    gmail: {
+      messages: "interaction_event",
+      threads: "interaction_event",
+    },
+    outlook: {
+      messages: "interaction_event",
+      events: "interaction_event",
+    },
+    notion: {
+      pages: "file",
+      databases: "file",
+    },
+    zendesk: {
+      tickets: "ticket",
+    },
+    intercom: {
+      contacts: "contact",
+    },
+    tableau: {
+      views: "platform_health_metric",
+      workbooks: "value_stream",
+    },
+    "google-drive": {
+      files: "file",
+    },
+  };
+
+  return aliases[normalizedProvider]?.[normalizedEntityType] || normalizedEntityType;
+}
+
+async function buildAdapterConfig(
+  provider: string,
+  row: ConnectorRow,
+  env: Env
+): Promise<Record<string, unknown>> {
+  const metadata = normalizeRecord(row.metadata);
+  const oauthContext = normalizeRecord(metadata["oauth_context"]);
+  const accessToken = row.access_token
+    ? await decryptToken(row.access_token, env.TOKEN_ENCRYPTION_KEY)
+    : "";
+  const refreshToken = row.refresh_token
+    ? await decryptToken(row.refresh_token, env.TOKEN_ENCRYPTION_KEY)
+    : undefined;
+
+  if (!accessToken) {
+    throw new Error(`Missing access token for provider ${provider}`);
+  }
+
+  const providerWorkspaceId = row.provider_workspace_id || undefined;
+  const providerWorkspaceName = row.provider_workspace_name || undefined;
+  const baseUrl = pickFirstString(
+    metadata["base_url"],
+    metadata["baseUrl"],
+    oauthContext["base_url"],
+    oauthContext["baseUrl"]
+  );
+  const instanceUrl = pickFirstString(
+    metadata["instance_url"],
+    metadata["instanceUrl"],
+    metadata["salesforce_instance_url"],
+    oauthContext["instance_url"],
+    oauthContext["instanceUrl"]
+  );
+  const commonConfig: Record<string, unknown> = {
+    accessToken,
+    provider_workspace_id: providerWorkspaceId,
+    provider_workspace_name: providerWorkspaceName,
+    metadata,
+  };
+
+  if (refreshToken) {
+    commonConfig.refreshToken = refreshToken;
+  }
+
+  switch (provider.toLowerCase()) {
+    case "hubspot":
+      return commonConfig;
+    case "salesforce":
+      if (!instanceUrl) {
+        throw new Error("Missing Salesforce instance URL in connector metadata");
+      }
+      return {
+        ...commonConfig,
+        instanceUrl,
+        organizationId: providerWorkspaceId,
+        orgId: providerWorkspaceId,
+        ...(pickFirstString(metadata["api_version"], metadata["apiVersion"])
+          ? { apiVersion: pickFirstString(metadata["api_version"], metadata["apiVersion"]) }
+          : {}),
+      };
+    case "slack":
+      return {
+        ...commonConfig,
+        botToken: accessToken,
+      };
+    case "notion":
+      return {
+        ...commonConfig,
+        integrationToken: accessToken,
+        ...(baseUrl ? { baseUrl } : {}),
+      };
+    case "github":
+      return {
+        ...commonConfig,
+        token: accessToken,
+        ...(baseUrl ? { baseUrl } : {}),
+      };
+    case "stripe":
+      return {
+        ...commonConfig,
+        secretKey: accessToken,
+      };
+    case "gmail":
+    case "google-drive":
+      return {
+        ...commonConfig,
+        ...(env.GOOGLE_CLIENT_ID ? { clientId: env.GOOGLE_CLIENT_ID } : {}),
+        ...(env.GOOGLE_CLIENT_SECRET ? { clientSecret: env.GOOGLE_CLIENT_SECRET } : {}),
+        ...(baseUrl ? { baseUrl } : {}),
+      };
+    case "outlook":
+      return {
+        ...commonConfig,
+        ...(env.OUTLOOK_CLIENT_ID ? { clientId: env.OUTLOOK_CLIENT_ID } : {}),
+        ...(env.OUTLOOK_CLIENT_SECRET ? { clientSecret: env.OUTLOOK_CLIENT_SECRET } : {}),
+        ...(baseUrl ? { baseUrl } : {}),
+      };
+    case "intercom":
+      return commonConfig;
+    case "linear":
+      return {
+        ...commonConfig,
+        apiKey: accessToken,
+        ...(baseUrl ? { baseURL: baseUrl } : {}),
+      };
+    case "tableau":
+      return {
+        ...commonConfig,
+        ...(pickFirstString(
+          metadata["server_url"],
+          metadata["serverUrl"],
+          oauthContext["server_url"],
+          oauthContext["serverUrl"]
+        )
+          ? {
+              serverUrl: pickFirstString(
+                metadata["server_url"],
+                metadata["serverUrl"],
+                oauthContext["server_url"],
+                oauthContext["serverUrl"]
+              ),
+            }
+          : {}),
+        ...(pickFirstString(
+          metadata["site_id"],
+          metadata["siteId"],
+          oauthContext["site_id"],
+          oauthContext["siteId"],
+          providerWorkspaceId
+        )
+          ? {
+              siteId: pickFirstString(
+                metadata["site_id"],
+                metadata["siteId"],
+                oauthContext["site_id"],
+                oauthContext["siteId"],
+                providerWorkspaceId
+              ),
+            }
+          : {}),
+      };
+    case "zendesk": {
+      const subdomain = pickFirstString(
+        metadata["subdomain"],
+        oauthContext["subdomain"],
+        metadata["zendesk_subdomain"]
+      );
+      const email = pickFirstString(
+        metadata["email"],
+        oauthContext["email"],
+        metadata["admin_email"]
+      );
+      if (!subdomain || !email) {
+        throw new Error("Missing Zendesk subdomain or email in connector metadata");
+      }
+      return {
+        ...commonConfig,
+        subdomain,
+        email,
+        apiToken: accessToken,
+      };
+    }
+    case "jira": {
+      const jiraBaseUrl = pickFirstString(
+        metadata["base_url"],
+        metadata["site_url"],
+        oauthContext["base_url"],
+        oauthContext["site_url"]
+      );
+      const email = pickFirstString(
+        metadata["email"],
+        oauthContext["email"],
+        metadata["account_email"]
+      );
+      if (!jiraBaseUrl || !email) {
+        throw new Error("Missing Jira base URL or email in connector metadata");
+      }
+      return {
+        ...commonConfig,
+        baseUrl: jiraBaseUrl,
+        email,
+        apiToken: accessToken,
+      };
+    }
+    default:
+      return commonConfig;
+  }
 }
 
 export default {
@@ -95,9 +409,9 @@ export default {
 
     const { data: connectors } = await supabase
       .from("connectors")
-      .select("*")
-      .eq("status", "active")
-      .in("auth_type", ["oauth2", "api_key"]);
+      .select("tenant_id,provider,status,sync_enabled")
+      .in("status", ["active", "connected"])
+      .eq("sync_enabled", true);
 
     if (!connectors) return;
 
@@ -106,9 +420,9 @@ export default {
         // TODO: Implement per-tool polling logic
         // For each connector, fetch new data since last_sync_at
         // Send each record to pipeline queue
-        console.log(`Polling ${connector.tool_name} for tenant ${connector.tenant_id}`);
+        console.log(`Polling ${connector.provider} for tenant ${connector.tenant_id}`);
       } catch (error) {
-        console.error(`Polling failed for ${connector.tool_name}:`, error);
+        console.error(`Polling failed for ${connector.provider}:`, error);
       }
     }
   },
@@ -308,7 +622,13 @@ async function listConnectors(env: Env, tenantId: string): Promise<Response> {
   const { createClient } = await import("@supabase/supabase-js");
   const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
 
-  const { data, error } = await supabase.from("connectors").select("*").eq("tenant_id", tenantId);
+  const { data, error } = await supabase
+    .from("connectors")
+    .select(
+      "provider,status,provider_workspace_id,provider_workspace_name,last_sync_at,sync_enabled,sync_error,metadata,updated_at"
+    )
+    .eq("tenant_id", tenantId)
+    .order("updated_at", { ascending: false });
 
   if (error) {
     console.error("Failed to list connectors", { tenantId, message: error.message });
@@ -403,12 +723,15 @@ async function handleOAuthCallback(request: Request, env: Env): Promise<Response
 async function connectorStatus(env: Env, tenantId: string, provider: string): Promise<Response> {
   const { createClient } = await import("@supabase/supabase-js");
   const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
+  const normalizedProvider = provider.toLowerCase();
 
   const { data } = await supabase
     .from("connectors")
-    .select("tool_name,status,config,updated_at")
+    .select(
+      "provider,status,provider_workspace_id,provider_workspace_name,last_sync_at,sync_enabled,sync_error,metadata,updated_at"
+    )
     .eq("tenant_id", tenantId)
-    .eq("tool_name", provider)
+    .eq("provider", normalizedProvider)
     .order("updated_at", { ascending: false })
     .limit(1);
 
@@ -432,15 +755,20 @@ async function disconnectConnector(
 ): Promise<Response> {
   const { createClient } = await import("@supabase/supabase-js");
   const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
+  const normalizedProvider = provider.toLowerCase();
 
   const { error } = await supabase
     .from("connectors")
     .update({
-      status: "inactive",
-      config: { disconnected_at: new Date().toISOString() },
+      status: "disconnected",
+      access_token: null,
+      refresh_token: null,
+      expires_at: null,
+      sync_enabled: false,
+      metadata: { disconnected_at: new Date().toISOString() },
     })
     .eq("tenant_id", tenantId)
-    .eq("tool_name", provider);
+    .eq("provider", normalizedProvider);
 
   if (error) {
     return new Response(JSON.stringify({ error: "Failed to disconnect connector" }), {
@@ -449,7 +777,7 @@ async function disconnectConnector(
     });
   }
 
-  return new Response(JSON.stringify({ success: true, provider, status: "inactive" }), {
+  return new Response(JSON.stringify({ success: true, provider, status: "disconnected" }), {
     headers: { "Content-Type": "application/json" },
   });
 }
@@ -479,6 +807,8 @@ async function handleSync(
   const since = body.since;
   const cursor = body.cursor;
   const limit = body.limit ?? (phase === "creamy" ? 50 : 500);
+  const normalizedProvider = provider.toLowerCase();
+  const canonicalEntityType = getCanonicalEntityType(normalizedProvider, entityType);
 
   const { createClient } = await import("@supabase/supabase-js");
   const { getConnectorById, universalSync } = await import("@integratewise/connectors");
@@ -486,42 +816,52 @@ async function handleSync(
   const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
   const { data: rows } = await supabase
     .from("connectors")
-    .select("config, status")
+    .select(
+      "provider,status,sync_enabled,access_token,refresh_token,provider_workspace_id,provider_workspace_name,metadata,tokens_encrypted,updated_at"
+    )
     .eq("tenant_id", tenantId)
-    .eq("tool_name", provider)
+    .eq("provider", normalizedProvider)
+    .eq("sync_enabled", true)
+    .in("status", ["active", "connected"])
+    .order("updated_at", { ascending: false })
     .limit(1);
 
-  const row = rows?.[0];
-  const active = row?.status === "active" || row?.status === "connected";
-  if (!row || !active) {
+  const row = (rows?.[0] as ConnectorRow | undefined) ?? null;
+  if (!row || !CONNECTOR_ACTIVE_STATUSES.has(row.status)) {
     return new Response(
-      JSON.stringify({ error: "Connector not found or not active for this tenant", provider }),
+      JSON.stringify({
+        error: "Connector not found or not active for this tenant",
+        provider: normalizedProvider,
+      }),
       { status: 404, headers: { "Content-Type": "application/json" } }
     );
   }
 
-  const catalogEntry = getConnectorById(provider);
+  const catalogEntry = getConnectorById(normalizedProvider);
   if (!catalogEntry) {
-    return new Response(JSON.stringify({ error: "Unknown connector id", provider }), {
-      status: 400,
-      headers: { "Content-Type": "application/json" },
-    });
+    return new Response(
+      JSON.stringify({ error: "Unknown connector id", provider: normalizedProvider }),
+      {
+        status: 400,
+        headers: { "Content-Type": "application/json" },
+      }
+    );
   }
 
-  const config = (row.config as Record<string, unknown>) || {};
   let entities: any[] = [];
   let nextCursor: string | undefined = cursor;
   const traceId = crypto.randomUUID();
 
   try {
+    const config = await buildAdapterConfig(normalizedProvider, row, env);
     const AdapterClass = catalogEntry.class;
     const adapter = new AdapterClass(config);
-    const result = await universalSync(provider, adapter, {
+    const result = await universalSync(normalizedProvider, adapter, {
       phase: phase === "creamy" || phase === "needed" ? phase : undefined,
       since,
       cursor,
       limit,
-      entityType,
+      entityType: canonicalEntityType,
     });
     entities = result?.entities ?? [];
     nextCursor = result?.next_cursor ?? cursor;
@@ -531,7 +871,7 @@ async function handleSync(
         await env.PIPELINE_QUEUE.send({
           stage: "analyze",
           tenant_id: tenantId,
-          source: entity.source || provider,
+          source: entity.source || normalizedProvider,
           source_type: "sync",
           payload: {
             entity_type: entity.entity_type,
@@ -548,10 +888,18 @@ async function handleSync(
       }
     }
   } catch (err: any) {
-    return new Response(JSON.stringify({ error: "Sync failed", message: err?.message, provider }), {
-      status: 500,
-      headers: { "Content-Type": "application/json" },
-    });
+    return new Response(
+      JSON.stringify({
+        error: "Sync failed",
+        message: err?.message,
+        provider: normalizedProvider,
+        entity_type: canonicalEntityType,
+      }),
+      {
+        status: 500,
+        headers: { "Content-Type": "application/json" },
+      }
+    );
   }
 
   return new Response(

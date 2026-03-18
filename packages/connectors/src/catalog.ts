@@ -7,10 +7,12 @@ import { ZendeskConnector } from "./support/zendesk";
 import { IntercomConnector } from "./communication/intercom";
 import { ShopifyConnector } from "./ecommerce/shopify";
 import { SlackConnector } from "./communication/slack";
+import { GmailConnector } from "./communication/gmail";
 import { DiscordConnector } from "./communication/discord";
 import { MailchimpConnector } from "./marketing/mailchimp";
 import { GoogleAnalyticsConnector } from "./analytics/google-analytics";
 import { MixpanelConnector } from "./analytics/mixpanel";
+import { TableauConnector } from "./analytics/tableau";
 import { JiraConnector } from "./project-management/jira";
 import { LinearConnector } from "./project-management/linear";
 import { GitHubConnector } from "./project-management/github";
@@ -239,6 +241,16 @@ export const CONNECTOR_CATALOG: ConnectorCatalogEntry[] = [
     departments: ["Support", "Marketing", "Sales"],
     industries: ["Retail / Commerce", "Logistics"],
   },
+  {
+    id: "gmail",
+    name: "Gmail",
+    category: "communication",
+    domain: "communication",
+    authType: "oauth",
+    class: GmailConnector,
+    departments: ["Customer Success", "Support", "Sales", "RevOps"],
+    industries: ["SaaS / Technology", "Professional Services", "Financial Services"],
+  },
 
   // Marketing (6)
   {
@@ -369,7 +381,7 @@ export const CONNECTOR_CATALOG: ConnectorCatalogEntry[] = [
     industries: ["SaaS / Technology"],
   },
 
-  // Analytics (5)
+  // Analytics (6)
   {
     id: "google-analytics",
     name: "Google Analytics 4",
@@ -419,6 +431,16 @@ export const CONNECTOR_CATALOG: ConnectorCatalogEntry[] = [
     class: MetabaseConnector,
     departments: ["Product", "RevOps", "Finance"],
     industries: ["SaaS / Technology"],
+  },
+  {
+    id: "tableau",
+    name: "Tableau",
+    category: "analytics",
+    domain: "analytics",
+    authType: "oauth",
+    class: TableauConnector,
+    departments: ["Customer Success", "RevOps", "Finance"],
+    industries: ["SaaS / Technology", "Professional Services", "Financial Services"],
   },
 
   // Engineering (5)

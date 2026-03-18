@@ -29,8 +29,119 @@ type Bindings = {
   MCP_CONNECTOR_API_KEY?: string; // When set, Bearer or X-MCP-Key can be used for /tools and /invoke (no JWT needed)
   DB?: D1Database;
   KNOWLEDGE?: Fetcher; // Service binding to integratewise-knowledge for file operations
+  SUPABASE_URL?: string;
+  SUPABASE_SERVICE_ROLE_KEY?: string;
   FIGMA_ACCESS_TOKEN?: string; // Optional: Figma Personal Access Token for figma.* tools
 };
+
+function readBooleanFlag(value: unknown): boolean {
+  if (value === undefined || value === null) return false;
+  if (typeof value === "boolean") return value;
+  const normalized = String(value).trim().toLowerCase();
+  return normalized === "true" || normalized === "yes" || normalized === "1" || normalized === "on";
+}
+
+function mapApprovedMemoryType(type: unknown): string {
+  switch (String(type || "").toLowerCase()) {
+    case "topic":
+      return "kb_article";
+    case "pattern":
+      return "project_rollup";
+    default:
+      return "session_summary";
+  }
+}
+
+function buildApprovedMemoryTitle(memory: any): string {
+  const content = String(memory?.content || "").trim();
+  if (!content) return "Approved memory";
+  return content.length > 96 ? `${content.slice(0, 93)}...` : content;
+}
+
+async function getApprovedOnlyKnowledgePolicy(
+  env: Bindings,
+  tenantId: string,
+  log: Log
+): Promise<boolean> {
+  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
+    return false;
+  }
+
+  try {
+    const url = new URL(`${env.SUPABASE_URL}/rest/v1/tenant_spine_config`);
+    url.searchParams.set("select", "depth_matrix_snapshot");
+    url.searchParams.set("tenant_id", `eq.${tenantId}`);
+    url.searchParams.set("limit", "1");
+
+    const response = await fetch(url.toString(), {
+      headers: {
+        apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+        Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
+        "Content-Type": "application/json",
+      },
+    });
+
+    if (!response.ok) return false;
+    const rows = (await response.json()) as Array<{
+      depth_matrix_snapshot?: Record<string, unknown>;
+    }>;
+    const snapshot = rows[0]?.depth_matrix_snapshot ?? {};
+    const approvedOnly =
+      snapshot.limit_flow_c_to_approved_memory ??
+      snapshot.flow_c_approved_only ??
+      snapshot.approved_compounding_only ??
+      snapshot.compounding_memory_approved_only ??
+      snapshot.knowledge_ui_approved_only;
+    return readBooleanFlag(approvedOnly);
+  } catch (error) {
+    log.warn("Failed to resolve approved-only Flow C policy", {
+      tenant_id: tenantId,
+      error: error instanceof Error ? error.message : String(error),
+    });
+    return false;
+  }
+}
+
+async function fetchApprovedMemories(
+  env: Bindings,
+  tenantId: string,
+  log: Log,
+  query?: string
+): Promise<any[]> {
+  if (!env.KNOWLEDGE) {
+    log.warn("Knowledge binding unavailable for approved-memory read", { tenant_id: tenantId });
+    return [];
+  }
+
+  try {
+    const url = new URL("https://internal/v1/knowledge/memories");
+    if (query) url.searchParams.set("q", query);
+
+    const response = await env.KNOWLEDGE.fetch(
+      new Request(url.toString(), {
+        method: "GET",
+        headers: { "x-tenant-id": tenantId },
+      })
+    );
+
+    if (!response.ok) {
+      log.warn("Approved-memory fetch failed", {
+        tenant_id: tenantId,
+        status: response.status,
+      });
+      return [];
+    }
+
+    const payload = (await response.json()) as any;
+    return Array.isArray(payload?.data) ? payload.data : [];
+  } catch (error) {
+    log.warn("Approved-memory fetch threw", {
+      tenant_id: tenantId,
+      error: error instanceof Error ? error.message : String(error),
+    });
+    return [];
+  }
+}
 
 // ============================================================================
 // TOOL DEFINITIONS (JSON Schema)
@@ -927,6 +1038,31 @@ async function listRecent(
 ): Promise<any> {
   log.info("Listing recent artifacts", { tenant_id: input.tenant_id, limit: input.limit });
 
+  const approvedOnly = await getApprovedOnlyKnowledgePolicy(env, input.tenant_id, log);
+  if (approvedOnly) {
+    const requestedTopic = input.topic;
+    const memories = await fetchApprovedMemories(env, input.tenant_id, log);
+    const items = memories
+      .filter((memory: any) => {
+        const mappedType = mapApprovedMemoryType(memory.type);
+        const topics = Array.isArray(memory.tags) ? memory.tags.map(String) : [];
+        const topicMatch =
+          !requestedTopic || topics.some((topic: string) => topic.includes(requestedTopic));
+        const typeMatch = !input.type || mappedType === input.type;
+        return topicMatch && typeMatch;
+      })
+      .slice(0, input.limit)
+      .map((memory: any) => ({
+        artifact_id: memory.id,
+        type: mapApprovedMemoryType(memory.type),
+        title: buildApprovedMemoryTitle(memory),
+        topics: Array.isArray(memory.tags) ? memory.tags.map(String) : [],
+        created_at: memory.created_at,
+      }));
+
+    return { items };
+  }
+
   // Query D1 for recent artifacts with optional filtering
   if (!env.DB) {
     log.warn("DB binding not available, returning empty list");
@@ -990,6 +1126,35 @@ async function search(
     query: input.q,
     topic: input.topic,
   });
+
+  const approvedOnly = await getApprovedOnlyKnowledgePolicy(env, input.tenant_id, log);
+  if (approvedOnly) {
+    const requestedTopic = input.topic;
+    const memories = await fetchApprovedMemories(env, input.tenant_id, log, input.q);
+    const fromTs = input.from ? Date.parse(input.from) : Number.NEGATIVE_INFINITY;
+    const toTs = input.to ? Date.parse(input.to) : Number.POSITIVE_INFINITY;
+
+    const results = memories
+      .filter((memory: any) => {
+        const topics = Array.isArray(memory.tags) ? memory.tags.map(String) : [];
+        const createdAt = Date.parse(memory.created_at || "");
+        const topicMatch =
+          !requestedTopic || topics.some((topic: string) => topic.includes(requestedTopic));
+        const dateMatch = !Number.isFinite(createdAt) || (createdAt >= fromTs && createdAt <= toTs);
+        return topicMatch && dateMatch;
+      })
+      .slice(0, input.limit)
+      .map((memory: any) => ({
+        artifact_id: memory.id,
+        title: buildApprovedMemoryTitle(memory),
+        snippet: String(memory.content || ""),
+        topics: Array.isArray(memory.tags) ? memory.tags.map(String) : [],
+        created_at: memory.created_at,
+        score: Number(memory.confidence || 0.5),
+      }));
+
+    return { results };
+  }
 
   // Search via D1 with full-text search or simple LIKE query
   if (!env.DB) {

@@ -843,6 +843,16 @@ const TOKEN_ENDPOINTS: Record<
       code,
     }),
   },
+  tableau: {
+    url: "https://auth.tableau.com/oauth2/token",
+    getBody: (code, redirectUri, clientId, clientSecret) => ({
+      grant_type: "authorization_code",
+      client_id: clientId,
+      client_secret: clientSecret,
+      redirect_uri: redirectUri,
+      code,
+    }),
+  },
   // Email connectors (use Google/Microsoft OAuth)
   gmail: {
     url: "https://oauth2.googleapis.com/token",
@@ -921,6 +931,7 @@ function getOAuthCreds(
     salesforce: [env.SALESFORCE_CLIENT_ID, env.SALESFORCE_CLIENT_SECRET],
     asana: [env.ASANA_CLIENT_ID, env.ASANA_CLIENT_SECRET],
     linear: [env.LINEAR_CLIENT_ID, env.LINEAR_CLIENT_SECRET],
+    tableau: [env.TABLEAU_CLIENT_ID, env.TABLEAU_CLIENT_SECRET],
     gmail: [env.GOOGLE_CLIENT_ID, env.GOOGLE_CLIENT_SECRET],
     outlook: [env.OUTLOOK_CLIENT_ID, env.OUTLOOK_CLIENT_SECRET],
     zendesk: [env.ZENDESK_CLIENT_ID, env.ZENDESK_CLIENT_SECRET],
@@ -955,6 +966,8 @@ const AUTH_URLS: Record<string, (clientId: string, redirectUri: string, state: s
       `https://app.asana.com/-/oauth_authorize?client_id=${clientId}&redirect_uri=${encodeURIComponent(redirectUri)}&response_type=code&state=${state}`,
     linear: (clientId, redirectUri, state) =>
       `https://linear.app/oauth/authorize?client_id=${clientId}&redirect_uri=${encodeURIComponent(redirectUri)}&response_type=code&scope=read,write&state=${state}`,
+    tableau: (clientId, redirectUri, state) =>
+      `https://auth.tableau.com/oauth2/authorize?client_id=${clientId}&redirect_uri=${encodeURIComponent(redirectUri)}&response_type=code&scope=${encodeURIComponent("tableau:content:read")}&state=${state}`,
     gmail: (clientId, redirectUri, state) =>
       `https://accounts.google.com/o/oauth2/v2/auth?client_id=${clientId}&redirect_uri=${encodeURIComponent(redirectUri)}&response_type=code&scope=${encodeURIComponent("https://www.googleapis.com/auth/gmail.readonly")}&access_type=offline&prompt=consent&state=${state}`,
     outlook: (clientId, redirectUri, state) =>
@@ -1164,7 +1177,29 @@ app.get("/v1/connectors/:provider/callback", async (c) => {
       providerUserId = tokens.owner?.user?.id;
     } else if (provider === "hubspot") {
       providerUserId = String(tokens.hub_id || tokens.user_id || "");
+    } else if (provider === "salesforce") {
+      try {
+        if (tokens.id && accessToken) {
+          const identityRes = await fetch(tokens.id, {
+            headers: { Authorization: `Bearer ${accessToken}` },
+          });
+          if (identityRes.ok) {
+            const identity: any = await identityRes.json();
+            if (identity.user_id) providerUserId = String(identity.user_id);
+            if (identity.organization_id) providerWorkspaceId = String(identity.organization_id);
+            if (identity.organization_name)
+              providerWorkspaceName = String(identity.organization_name);
+          }
+        }
+      } catch {
+        /* optional */
+      }
     } else if (provider === "github") {
+      const installationId =
+        tokens.installation?.id || tokens.installation_id || c.req.query("installation_id");
+      if (installationId) {
+        providerWorkspaceId = String(installationId);
+      }
       // Fetch user profile to get ID
       try {
         const userRes = await fetch("https://api.github.com/user", {
@@ -1205,6 +1240,27 @@ app.get("/v1/connectors/:provider/callback", async (c) => {
       ? await encryptToken(refreshToken, c.env.TOKEN_ENCRYPTION_KEY)
       : null;
 
+    const providerWorkspaceKey = providerWorkspaceId || "default";
+    const metadata: Record<string, unknown> = {
+      connected_at: new Date().toISOString(),
+      raw_scopes: tokens.scope,
+    };
+    if (provider === "salesforce") {
+      const instanceUrl =
+        typeof tokens.instance_url === "string"
+          ? tokens.instance_url
+          : typeof tokens.instanceUrl === "string"
+            ? tokens.instanceUrl
+            : null;
+      if (instanceUrl) {
+        metadata.instance_url = instanceUrl;
+      }
+    }
+    if (provider === "salesforce" && providerWorkspaceId) {
+      metadata.salesforce_orgs = [{ org_id: providerWorkspaceId, org_name: providerWorkspaceName }];
+      metadata.primary_salesforce_org_id = providerWorkspaceId;
+    }
+
     await sb.upsert(
       "connectors",
       {
@@ -1217,17 +1273,14 @@ app.get("/v1/connectors/:provider/callback", async (c) => {
         token_type: tokenType,
         expires_at: expiresAt,
         provider_user_id: providerUserId,
-        provider_workspace_id: providerWorkspaceId,
+        provider_workspace_id: providerWorkspaceKey,
         provider_workspace_name: providerWorkspaceName,
         scopes,
         sync_enabled: true,
         tokens_encrypted: true,
-        metadata: {
-          connected_at: new Date().toISOString(),
-          raw_scopes: tokens.scope,
-        },
+        metadata,
       },
-      "user_id,provider"
+      "tenant_id,user_id,provider,provider_workspace_id"
     );
 
     // ------------------------------------------------------------------
@@ -1253,6 +1306,20 @@ app.get("/v1/connectors/:provider/callback", async (c) => {
           if (portalId) {
             await c.env.CONNECTOR_STATUS.put(`hubspot:portal:${String(portalId)}:tenant`, tenantId);
           }
+        }
+
+        if (provider === "github" && providerWorkspaceId) {
+          await c.env.CONNECTOR_STATUS.put(
+            `github:installation:${providerWorkspaceId}:tenant`,
+            tenantId
+          );
+        }
+
+        if (provider === "salesforce" && providerWorkspaceId) {
+          await c.env.CONNECTOR_STATUS.put(
+            `salesforce:org:${providerWorkspaceId}:tenant`,
+            tenantId
+          );
         }
       } catch (e) {
         console.warn("[connectors] Failed to write installation→tenant KV mapping", e);

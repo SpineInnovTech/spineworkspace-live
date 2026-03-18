@@ -24,6 +24,7 @@ export interface SearchOptions {
   dateFrom?: Date;
   dateTo?: Date;
   includeMetadata?: boolean;
+  approvedOnly?: boolean;
 }
 
 export interface SearchResult {
@@ -238,6 +239,50 @@ export class SearchService {
     const sql = neon(this.dbUrl);
     const topK = options.topK || 10;
     const minScore = options.minScore || 0.5;
+
+    if (options.approvedOnly) {
+      const normalizedEntityType = (options.entityType || "").toLowerCase();
+      const accountScopedTypes = new Set(["account", "organization", "company", "customer"]);
+      const userScopedTypes = new Set(["user", "owner", "member"]);
+      const accountId = accountScopedTypes.has(normalizedEntityType)
+        ? options.entityId || null
+        : null;
+      const userId = userScopedTypes.has(normalizedEntityType) ? options.entityId || null : null;
+      const likeQuery = `%${query}%`;
+
+      const results = await sql`
+        SELECT
+          id AS session_id,
+          summary AS session_summary,
+          created_at AS session_start,
+          consolidation_type,
+          topic,
+          account_id,
+          user_id
+        FROM consolidated_memories
+        WHERE tenant_id = ${tenantId}::uuid
+          AND (${accountId}::text IS NULL OR account_id = ${accountId})
+          AND (${userId}::text IS NULL OR user_id = ${userId})
+          AND (
+            summary ILIKE ${likeQuery}
+            OR COALESCE(topic, '') ILIKE ${likeQuery}
+            OR ${query} = ''
+          )
+        ORDER BY created_at DESC
+        LIMIT ${topK}
+      `;
+
+      return results.map((r: any) => ({
+        sessionId: r.session_id,
+        summary: r.session_summary,
+        similarityScore: 0.95,
+        embeddingType: "approved_memory",
+        sessionStart: r.session_start,
+        toolNames: r.topic ? [r.topic] : [],
+        entityType: accountId ? "account" : userId ? "user" : undefined,
+        entityId: accountId || userId || undefined,
+      }));
+    }
 
     // Get query embedding
     const embeddingResult = await this.embedder.embed(query);

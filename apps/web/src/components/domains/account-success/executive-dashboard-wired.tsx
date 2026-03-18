@@ -23,7 +23,7 @@ import { Progress } from "../../ui/progress";
 import { Skeleton } from "../../ui/skeleton";
 import { cn } from "../../ui/utils";
 import { HealthGauge, HealthBadge } from "./health-gauge";
-import { useExecutiveDashboard } from "../../../hooks/use-cs-data";
+import { useActOnInsight, useExecutiveDashboard } from "../../../hooks/use-cs-data";
 
 interface MetricCardProps {
   value: string;
@@ -103,15 +103,26 @@ function MetricCard({
 }
 
 interface InsightCardProps {
+  id: string;
   title: string;
   description: string;
   type: "success" | "warning" | "risk" | "opportunity";
   confidence?: number;
   sources?: string[];
   action?: string;
+  onAct?: (id: string, action: string) => void;
 }
 
-function InsightCard({ title, description, type, confidence, sources, action }: InsightCardProps) {
+function InsightCard({
+  id,
+  title,
+  description,
+  type,
+  confidence,
+  sources,
+  action,
+  onAct,
+}: InsightCardProps) {
   const typeConfig = {
     success: { icon: CheckSquare, color: "text-green-500", bg: "bg-green-50 dark:bg-green-950/20" },
     warning: {
@@ -157,7 +168,12 @@ function InsightCard({ title, description, type, confidence, sources, action }: 
             )}
 
             {action && (
-              <Button variant="link" size="sm" className="h-auto p-0 mt-2">
+              <Button
+                variant="link"
+                size="sm"
+                className="h-auto p-0 mt-2"
+                onClick={() => onAct?.(id, action)}
+              >
                 {action}
                 <ArrowRight className="w-3 h-3 ml-1" />
               </Button>
@@ -224,6 +240,7 @@ function TodayItem({ type, title, time, priority, details }: TodayItemProps) {
 
 export function ExecutiveDashboardWired() {
   const { data, isLoading, error } = useExecutiveDashboard();
+  const actOnInsight = useActOnInsight();
 
   if (error) {
     return (
@@ -403,6 +420,37 @@ export function ExecutiveDashboardWired() {
         />
       </div>
 
+      {/* Source -> Spine -> Signal proof */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Source to Spine to Signal Proof</CardTitle>
+        </CardHeader>
+        <CardContent>
+          {isLoading ? (
+            <Skeleton className="h-20 w-full" />
+          ) : data?.proof?.length ? (
+            <div className="space-y-2">
+              {data.proof.map((entry) => (
+                <div
+                  key={`${entry.source}-${entry.role}`}
+                  className="flex items-center justify-between rounded-lg border border-border px-3 py-2"
+                >
+                  <div className="flex items-center gap-2">
+                    <Badge variant="outline">{entry.role}</Badge>
+                    <span className="text-sm font-medium">{entry.source}</span>
+                  </div>
+                  <div className="text-xs text-muted-foreground">
+                    {entry.spine_entities} spine entities · {entry.recommendations} recommendations
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="text-sm text-muted-foreground">No lineage proof available yet.</div>
+          )}
+        </CardContent>
+      </Card>
+
       {/* Two Column Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* AI Insights */}
@@ -421,12 +469,14 @@ export function ExecutiveDashboardWired() {
             data.recentInsights.map((insight) => (
               <InsightCard
                 key={insight.id}
+                id={insight.id}
                 title={insight.title}
                 description={insight.description}
                 type={insight.type as "success" | "warning" | "risk" | "opportunity"}
                 confidence={insight.confidence}
                 sources={insight.sources}
                 action={insight.suggestedAction}
+                onAct={(id, action) => actOnInsight.mutate({ id, action })}
               />
             ))
           ) : (
@@ -461,11 +511,13 @@ export function ExecutiveDashboardWired() {
                       type={task.category === "engagement" ? "meeting" : "task"}
                       title={task.title}
                       time={
-                        task.dueDays !== undefined && task.dueDays < 0
-                          ? `${Math.abs(task.dueDays)}d overdue`
-                          : task.dueDays === 0
-                            ? "Today"
-                            : `${task.dueDays}d left`
+                        task.dueDays === undefined
+                          ? "Scheduled"
+                          : task.dueDays < 0
+                            ? `${Math.abs(task.dueDays)}d overdue`
+                            : task.dueDays === 0
+                              ? "Today"
+                              : `${task.dueDays}d left`
                       }
                       priority={task.priority}
                       details={task.accountName}

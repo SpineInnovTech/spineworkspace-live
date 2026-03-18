@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect, vi, afterEach } from "vitest";
 import app from "./index";
 
 // Mock Firestore utility
@@ -13,6 +13,12 @@ describe("MCP Connector - Session Memory Capture", () => {
     FIRESTORE_PROJECT_ID: "test-project",
     ENVIRONMENT: "test",
   };
+  const originalFetch = globalThis.fetch;
+
+  afterEach(() => {
+    globalThis.fetch = originalFetch;
+    vi.clearAllMocks();
+  });
 
   it("should return 401 if API key is missing", async () => {
     const res = await app.request(
@@ -132,5 +138,177 @@ describe("MCP Connector - Session Memory Capture", () => {
     expect(res.status).toBe(400);
     const body: any = await res.json();
     expect(body.error).toBe("validation_failed");
+  });
+
+  it("should honor approved-only Flow C policy for kb.list_recent via MCP invoke", async () => {
+    globalThis.fetch = vi.fn(async (input: RequestInfo | URL) => {
+      const url =
+        typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
+      if (url.includes("/rest/v1/tenant_spine_config")) {
+        return new Response(
+          JSON.stringify([
+            {
+              depth_matrix_snapshot: { limit_flow_c_to_approved_memory: true },
+            },
+          ]),
+          { status: 200 }
+        );
+      }
+      return new Response("not-found", { status: 404 });
+    }) as any;
+
+    const knowledgeFetch = vi.fn(async (input: RequestInfo | URL) => {
+      const url =
+        typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
+      expect(url).toContain("/v1/knowledge/memories");
+      return new Response(
+        JSON.stringify({
+          data: [
+            {
+              id: "memory-1",
+              type: "decision",
+              summary: "Approved risk decision",
+              content: "Approved risk decision",
+              tags: ["risk", "approved"],
+              created_at: "2026-03-16T00:00:00.000Z",
+            },
+          ],
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } }
+      );
+    });
+
+    const res = await app.request(
+      "/invoke",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-MCP-Key": MCP_KEY,
+          "x-tenant-id": "tenant-123",
+          "x-user-id": "user-123",
+        },
+        body: JSON.stringify({
+          request_id: "req-list-recent",
+          actor: {
+            tenant_id: "tenant-123",
+            user_id: "user-123",
+            roles: ["Admin"],
+          },
+          tool: {
+            name: "kb.list_recent",
+            arguments: {
+              tenant_id: "tenant-123",
+              limit: 5,
+            },
+          },
+        }),
+      },
+      {
+        ...env,
+        SUPABASE_URL: "https://test.supabase.co",
+        SUPABASE_SERVICE_ROLE_KEY: "test-role-key",
+        KNOWLEDGE: { fetch: knowledgeFetch },
+      } as any
+    );
+
+    expect(res.status).toBe(200);
+    const body: any = await res.json();
+    expect(body.status).toBe("ok");
+    expect(body.result.items).toEqual([
+      expect.objectContaining({
+        artifact_id: "memory-1",
+        topics: ["risk", "approved"],
+      }),
+    ]);
+    expect(knowledgeFetch).toHaveBeenCalledTimes(1);
+  });
+
+  it("should honor approved-only Flow C policy for kb.search via MCP invoke", async () => {
+    globalThis.fetch = vi.fn(async (input: RequestInfo | URL) => {
+      const url =
+        typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
+      if (url.includes("/rest/v1/tenant_spine_config")) {
+        return new Response(
+          JSON.stringify([
+            {
+              depth_matrix_snapshot: { flow_c_approved_only: true },
+            },
+          ]),
+          { status: 200 }
+        );
+      }
+      return new Response("not-found", { status: 404 });
+    }) as any;
+
+    const knowledgeFetch = vi.fn(async (input: RequestInfo | URL) => {
+      const url =
+        typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
+      expect(url).toContain("/v1/knowledge/memories");
+      expect(url).toContain("q=risk");
+      return new Response(
+        JSON.stringify({
+          data: [
+            {
+              id: "memory-2",
+              type: "insight",
+              summary: "Risk flagged",
+              content: "Risk flagged for account",
+              tags: ["risk"],
+              created_at: "2026-03-16T01:00:00.000Z",
+              confidence: 0.88,
+            },
+          ],
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } }
+      );
+    });
+
+    const res = await app.request(
+      "/invoke",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${MCP_KEY}`,
+          "x-tenant-id": "tenant-123",
+          "x-user-id": "user-123",
+        },
+        body: JSON.stringify({
+          request_id: "req-search",
+          actor: {
+            tenant_id: "tenant-123",
+            user_id: "user-123",
+            roles: ["Admin"],
+          },
+          tool: {
+            name: "kb.search",
+            arguments: {
+              tenant_id: "tenant-123",
+              q: "risk",
+              limit: 5,
+            },
+          },
+        }),
+      },
+      {
+        ...env,
+        SUPABASE_URL: "https://test.supabase.co",
+        SUPABASE_SERVICE_ROLE_KEY: "test-role-key",
+        KNOWLEDGE: { fetch: knowledgeFetch },
+      } as any
+    );
+
+    expect(res.status).toBe(200);
+    const body: any = await res.json();
+    expect(body.status).toBe("ok");
+    expect(body.result.results).toEqual([
+      expect.objectContaining({
+        artifact_id: "memory-2",
+        snippet: "Risk flagged for account",
+        score: 0.88,
+      }),
+    ]);
+    expect(knowledgeFetch).toHaveBeenCalledTimes(1);
   });
 });

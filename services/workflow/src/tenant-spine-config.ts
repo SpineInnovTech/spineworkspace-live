@@ -19,6 +19,11 @@ export interface TenantSpineConfigJson {
   user_type?: string | null;
 }
 
+export interface TenantKnowledgeReadPolicy {
+  linkKnowledgeUI: boolean;
+  approvedOnly: boolean;
+}
+
 const DEFAULT: TenantSpineConfigJson = {
   domains: [],
   active_ctx: "CTX_BIZOPS",
@@ -26,6 +31,14 @@ const DEFAULT: TenantSpineConfigJson = {
   depth_matrix_snapshot: {},
   connected_connectors: [],
 };
+
+function readBooleanFlag(value: unknown, defaultValue: boolean): boolean {
+  if (value === undefined || value === null) return defaultValue;
+  if (typeof value === "boolean") return value;
+  const normalized = String(value).trim().toLowerCase();
+  if (normalized === "") return defaultValue;
+  return normalized === "true" || normalized === "yes" || normalized === "1" || normalized === "on";
+}
 
 /** Returns tenant Spine config as JSON. When Supabase is not set or tenant missing, returns default (empty domains). */
 export async function getTenantSpineConfigJson(
@@ -65,8 +78,25 @@ export async function getTenantLinkKnowledgeToEntity360(
   env: TenantSpineConfigEnv,
   tenantId: string
 ): Promise<boolean> {
+  const policy = await getTenantKnowledgeReadPolicy(env, tenantId);
+  return policy.linkKnowledgeUI;
+}
+
+export async function getTenantKnowledgeReadPolicy(
+  env: TenantSpineConfigEnv,
+  tenantId: string
+): Promise<TenantKnowledgeReadPolicy> {
   const config = await getTenantSpineConfigJson(env, tenantId);
-  const val = config.depth_matrix_snapshot?.link_knowledge_ui_to_entity360;
-  if (val === undefined || val === null) return true;
-  return val === true || val === "yes" || String(val).toLowerCase() === "true";
+  const snapshot = config.depth_matrix_snapshot ?? {};
+  const approvedOnlyValue =
+    snapshot.limit_flow_c_to_approved_memory ??
+    snapshot.flow_c_approved_only ??
+    snapshot.approved_compounding_only ??
+    snapshot.compounding_memory_approved_only ??
+    snapshot.knowledge_ui_approved_only;
+
+  return {
+    linkKnowledgeUI: readBooleanFlag(snapshot.link_knowledge_ui_to_entity360, true),
+    approvedOnly: readBooleanFlag(approvedOnlyValue, false),
+  };
 }

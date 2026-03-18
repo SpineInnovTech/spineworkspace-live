@@ -77,6 +77,15 @@ const DOMAIN_CTX_MAP: Record<string, string> = {
   BIZOPS: "CTX_BIZOPS",
 };
 
+type ConnectorSelections = {
+  crm?: string;
+  task?: string;
+  workspace?: string;
+  collaboration?: string;
+  email?: string;
+  analytics?: string;
+};
+
 // ─── Error Boundary ──────────────────────────────────────────
 class ErrorBoundary extends React.Component<
   { children: React.ReactNode },
@@ -230,6 +239,9 @@ function WorkspaceApp() {
     crm?: string;
     task?: string;
     workspace?: string;
+    collaboration?: string;
+    email?: string;
+    analytics?: string;
   }>({});
 
   // ── Wire API client with auth accessors (v3.5) ─────────────────────
@@ -363,7 +375,7 @@ function WorkspaceApp() {
     async (data: {
       userName: string;
       domain: Domain;
-      connectors: { crm?: string; task?: string; workspace?: string };
+      connectors: ConnectorSelections;
       uploadedFiles?: File[];
       accelerator?: string;
       organizationName?: string;

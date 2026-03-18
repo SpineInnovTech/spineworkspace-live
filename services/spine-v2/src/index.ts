@@ -11,13 +11,13 @@ export interface Env {
 // Maps every entity_type string to its adaptive spine schema and table.
 // This is the single missing link that connects the pipeline to the real schema.
 
-interface SpineTarget {
+export interface SpineTarget {
   schema: string;
   table: string;
   pk: string; // primary key column name
 }
 
-const ENTITY_TYPE_TO_TABLE: Record<string, SpineTarget> = {
+export const ENTITY_TYPE_TO_TABLE: Record<string, SpineTarget> = {
   // ── Core Spine entities ──
   account: { schema: "spine", table: "account", pk: "account_id" },
   contact: { schema: "spine", table: "contact", pk: "contact_id" },
@@ -48,8 +48,16 @@ const ENTITY_TYPE_TO_TABLE: Record<string, SpineTarget> = {
   // ── Customer Success ──
   account_health: { schema: "cs", table: "account_health", pk: "health_id" },
   renewal: { schema: "cs", table: "renewal", pk: "renewal_id" },
+  renewal_tracker: { schema: "cs", table: "renewal", pk: "renewal_id" },
   outcome: { schema: "cs", table: "outcome", pk: "outcome_id" },
+  stakeholder_outcome: { schema: "cs", table: "stakeholder_outcome", pk: "outcome_id" },
   risk_register: { schema: "cs", table: "risk_register", pk: "risk_id" },
+  risk: { schema: "cs", table: "risk_register", pk: "risk_id" },
+  value_stream: { schema: "cs", table: "value_stream", pk: "stream_id" },
+  platform_health_metric: { schema: "cs", table: "platform_health_metric", pk: "metric_id" },
+  generated_insight: { schema: "cs", table: "generated_insight", pk: "insight_id" },
+  initiative: { schema: "cs", table: "initiative", pk: "initiative_id" },
+  task: { schema: "cs", table: "task", pk: "task_id" },
 
   // ── Support ──
   ticket: { schema: "support", table: "ticket", pk: "ticket_id" },
@@ -140,7 +148,7 @@ const ENTITY_TYPE_TO_TABLE: Record<string, SpineTarget> = {
 };
 
 // Connector entity type aliases (e.g. HubSpot "companies" -> spine "account")
-const ENTITY_TYPE_ALIASES: Record<string, string> = {
+export const ENTITY_TYPE_ALIASES: Record<string, string> = {
   companies: "account",
   contacts: "contact",
   deals: "deal",
@@ -158,14 +166,20 @@ const ENTITY_TYPE_ALIASES: Record<string, string> = {
   pages: "file",
   repositories: "project",
   sprints: "sprint",
+  risks: "risk_register",
+  renewals: "renewal",
+  insights: "generated_insight",
+  health_metrics: "platform_health_metric",
+  tableau_views: "platform_health_metric",
+  tableau_workbooks: "value_stream",
 };
 
-function resolveEntityType(raw: string): string {
+export function resolveEntityType(raw: string): string {
   const lower = raw.toLowerCase().replace(/[-\s]/g, "_");
   return ENTITY_TYPE_ALIASES[lower] || lower;
 }
 
-function getSpineTarget(entityType: string): SpineTarget | null {
+export function getSpineTarget(entityType: string): SpineTarget | null {
   const resolved = resolveEntityType(entityType);
   return ENTITY_TYPE_TO_TABLE[resolved] || null;
 }

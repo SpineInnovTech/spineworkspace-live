@@ -38,11 +38,12 @@
 
 **What it is:** Overall structure of IntegrateWise OS — layers (L0–L3), Spine as SSOT, flows, and wiring.
 
-| Doc                                                                  | Purpose                                                                                                                 |
-| -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| [ARCHITECTURE.md](ARCHITECTURE.md)                                   | **One-pager** — layers, engine loop, schema model (Traits + Resource Types), key paths.                                 |
-| [COMPLETE_PRODUCT_ARCHITECTURE.md](COMPLETE_PRODUCT_ARCHITECTURE.md) | **Complete product architecture** — Adaptive Spine rule, cognitive layer, Flow A/B/C, load/sync, connectors, workspace. |
-| [REPO_STRUCTURE.md](../REPO_STRUCTURE.md)                            | Where code lives (apps, services, packages).                                                                            |
+| Doc                                                                    | Purpose                                                                                                                                  |
+| ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| [ARCHITECTURE.md](ARCHITECTURE.md)                                     | **One-pager** — layers, engine loop, schema model (Traits + Resource Types), key paths.                                                  |
+| [PRODUCTION_SERVICE_RUNTIME_MAP.md](PRODUCTION_SERVICE_RUNTIME_MAP.md) | **Runtime truth map** — what Gateway routes directly in production, what is consolidated, and what runs via queue/cron/external runtime. |
+| [COMPLETE_PRODUCT_ARCHITECTURE.md](COMPLETE_PRODUCT_ARCHITECTURE.md)   | **Complete product architecture** — Adaptive Spine rule, cognitive layer, Flow A/B/C, load/sync, connectors, workspace.                  |
+| [REPO_STRUCTURE.md](../REPO_STRUCTURE.md)                              | Where code lives (apps, services, packages).                                                                                             |
 
 ---
 
@@ -74,12 +75,13 @@
 
 **What it is:** L1 — per-user workspace: nav, modules, dashboards, views. All driven by tenant Spine config (domains, industry) and Schema Router (allowed entity types). No screen or module exists independently of the Adaptive Spine.
 
-| Doc                                                                  | Purpose                                                                |
-| -------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| [ARCHITECTURE.md](ARCHITECTURE.md)                                   | L1 description; layers overview.                                       |
-| [COMPLETE_PRODUCT_ARCHITECTURE.md](COMPLETE_PRODUCT_ARCHITECTURE.md) | Workspace based on adaptive schema only.                               |
-| [DESIGN_SOURCES_INTEGRATION.md](DESIGN_SOURCES_INTEGRATION.md)       | Per-domain and per-industry wiring status; 17+ views; entity-360 read. |
-| [ONBOARDING_FLOW.md](../ONBOARDING_FLOW.md)                          | L0 onboarding → tenant_spine_config → first domain, nav.               |
+| Doc                                                                                        | Purpose                                                                           |
+| ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------- |
+| [ARCHITECTURE.md](ARCHITECTURE.md)                                                         | L1 description; layers overview.                                                  |
+| [INITIAL_HYDRATION_AND_ENTITY360_BOUNDARY.md](INITIAL_HYDRATION_AND_ENTITY360_BOUNDARY.md) | Initial workspace hydration rule and the "no linking during first load" boundary. |
+| [COMPLETE_PRODUCT_ARCHITECTURE.md](COMPLETE_PRODUCT_ARCHITECTURE.md)                       | Workspace based on adaptive schema only.                                          |
+| [DESIGN_SOURCES_INTEGRATION.md](DESIGN_SOURCES_INTEGRATION.md)                             | Per-domain and per-industry wiring status; 17+ views; entity-360 read.            |
+| [ONBOARDING_FLOW.md](../ONBOARDING_FLOW.md)                                                | L0 onboarding → tenant_spine_config → first domain, nav.                          |
 
 ---
 
@@ -87,12 +89,13 @@
 
 **What it is:** L2 — Entity 360, THINK, GOVERN, HITL, ACT, ADJUST. Reads and writes **only** Spine tables/views. Entity 360 = Spine + Knowledge + Signals (Flow A+B only). No parallel “intelligence schema.”
 
-| Doc                                                                  | Purpose                                                   |
-| -------------------------------------------------------------------- | --------------------------------------------------------- |
-| [SPINE_END_TO_END_FLOW_DIAGRAM.md](SPINE_END_TO_END_FLOW_DIAGRAM.md) | Cognitive loop diagram; agents (Twin); governance stages. |
-| [ARCHITECTURE.md](ARCHITECTURE.md)                                   | §1 Cognitive layer (L2).                                  |
-| [INTELLIGENCE_LAYER_SERVICES.md](INTELLIGENCE_LAYER_SERVICES.md)     | If present — Think, Govern, Act, signals, accelerators.   |
-| [HARDENING_AND_WIRING.md](HARDENING_AND_WIRING.md)                   | §2 Cognitive loop wiring.                                 |
+| Doc                                                                                        | Purpose                                                                                   |
+| ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------- |
+| [SPINE_END_TO_END_FLOW_DIAGRAM.md](SPINE_END_TO_END_FLOW_DIAGRAM.md)                       | Cognitive loop diagram; agents (Twin); governance stages.                                 |
+| [INITIAL_HYDRATION_AND_ENTITY360_BOUNDARY.md](INITIAL_HYDRATION_AND_ENTITY360_BOUNDARY.md) | Defines that linking belongs later in Entity 360, not in initial ingestion and hydration. |
+| [ARCHITECTURE.md](ARCHITECTURE.md)                                                         | §1 Cognitive layer (L2).                                                                  |
+| [INTELLIGENCE_LAYER_SERVICES.md](INTELLIGENCE_LAYER_SERVICES.md)                           | If present — Think, Govern, Act, signals, accelerators.                                   |
+| [HARDENING_AND_WIRING.md](HARDENING_AND_WIRING.md)                                         | §2 Cognitive loop wiring.                                                                 |
 
 ---
 
@@ -100,11 +103,12 @@
 
 **What it is:** How data moves: Flow A (structured → Spine), Flow B (context → Spine linking → Truth), Flow C (AI → Knowledge UI only, never Spine). Sequence and data-flow diagrams for onboarding → sync → Schema Router → dashboard.
 
-| Doc                                                                    | Purpose                                                                                                                    |
-| ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| [SEQUENCE_AND_DATA_FLOW_DIAGRAM.md](SEQUENCE_AND_DATA_FLOW_DIAGRAM.md) | **Sequence + data flow** — Mermaid diagrams: onboarding → tenant config → sync → Spine; Schema Router; Flow A/B/C summary. |
-| [HARDENING_AND_WIRING.md](HARDENING_AND_WIRING.md)                     | Flow A/B/C — request path, gateway path, writes, truth boundary.                                                           |
-| [SPINE_END_TO_END_FLOW_DIAGRAM.md](SPINE_END_TO_END_FLOW_DIAGRAM.md)   | Truth boundary rule; three-flow summary.                                                                                   |
+| Doc                                                                                        | Purpose                                                                                                                    |
+| ------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| [INITIAL_HYDRATION_AND_ENTITY360_BOUNDARY.md](INITIAL_HYDRATION_AND_ENTITY360_BOUNDARY.md) | Canonical sequence for onboarding and later connector additions: hydrate first, link later.                                |
+| [SEQUENCE_AND_DATA_FLOW_DIAGRAM.md](SEQUENCE_AND_DATA_FLOW_DIAGRAM.md)                     | **Sequence + data flow** — Mermaid diagrams: onboarding → tenant config → sync → Spine; Schema Router; Flow A/B/C summary. |
+| [HARDENING_AND_WIRING.md](HARDENING_AND_WIRING.md)                                         | Flow A/B/C — request path, gateway path, writes, truth boundary.                                                           |
+| [SPINE_END_TO_END_FLOW_DIAGRAM.md](SPINE_END_TO_END_FLOW_DIAGRAM.md)                       | Truth boundary rule; three-flow summary.                                                                                   |
 
 ---
 
@@ -158,15 +162,15 @@
 
 ## Quick reference
 
-| Topic                      | Canonical doc                                                                                                                                      |
-| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| System Architecture        | [ARCHITECTURE.md](ARCHITECTURE.md), [COMPLETE_PRODUCT_ARCHITECTURE.md](COMPLETE_PRODUCT_ARCHITECTURE.md)                                           |
-| Adaptive Spine             | [SPINE_AS_FOUNDATION_ARCHITECTURE.md](SPINE_AS_FOUNDATION_ARCHITECTURE.md), [SPINE_SCHEMA_GROWTH_AND_ROUTER.md](SPINE_SCHEMA_GROWTH_AND_ROUTER.md) |
-| Core Product Loop          | [SPINE_END_TO_END_FLOW_DIAGRAM.md](SPINE_END_TO_END_FLOW_DIAGRAM.md)                                                                               |
-| Workspace Layer            | [ARCHITECTURE.md](ARCHITECTURE.md), [DESIGN_SOURCES_INTEGRATION.md](DESIGN_SOURCES_INTEGRATION.md)                                                 |
-| Cognitive Layer            | [SPINE_END_TO_END_FLOW_DIAGRAM.md](SPINE_END_TO_END_FLOW_DIAGRAM.md), [HARDENING_AND_WIRING.md](HARDENING_AND_WIRING.md) §2                        |
-| Data Flow                  | [SEQUENCE_AND_DATA_FLOW_DIAGRAM.md](SEQUENCE_AND_DATA_FLOW_DIAGRAM.md), [HARDENING_AND_WIRING.md](HARDENING_AND_WIRING.md)                         |
-| Spine ERD                  | [ENTERPRISE_CONNECTOR_SPEC.md](ENTERPRISE_CONNECTOR_SPEC.md) §11, `sql-migrations/055_adaptive_spine_12x11_full.sql`                               |
-| Agent System               | [AGENT_WORKFLOWS_INDEX.md](../AGENT_WORKFLOWS_INDEX.md)                                                                                            |
-| Connector Architecture     | [CONNECTOR_CATALOG_PLAN.md](CONNECTOR_CATALOG_PLAN.md), [ENTERPRISE_CONNECTOR_SPEC.md](ENTERPRISE_CONNECTOR_SPEC.md)                               |
-| Governance / Approval Flow | [SPINE_END_TO_END_FLOW_DIAGRAM.md](SPINE_END_TO_END_FLOW_DIAGRAM.md) §3, [HARDENING_AND_WIRING.md](HARDENING_AND_WIRING.md)                        |
+| Topic                      | Canonical doc                                                                                                                                                                                                           |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| System Architecture        | [ARCHITECTURE.md](ARCHITECTURE.md), [COMPLETE_PRODUCT_ARCHITECTURE.md](COMPLETE_PRODUCT_ARCHITECTURE.md)                                                                                                                |
+| Adaptive Spine             | [SPINE_AS_FOUNDATION_ARCHITECTURE.md](SPINE_AS_FOUNDATION_ARCHITECTURE.md), [SPINE_SCHEMA_GROWTH_AND_ROUTER.md](SPINE_SCHEMA_GROWTH_AND_ROUTER.md)                                                                      |
+| Core Product Loop          | [SPINE_END_TO_END_FLOW_DIAGRAM.md](SPINE_END_TO_END_FLOW_DIAGRAM.md)                                                                                                                                                    |
+| Workspace Layer            | [ARCHITECTURE.md](ARCHITECTURE.md), [DESIGN_SOURCES_INTEGRATION.md](DESIGN_SOURCES_INTEGRATION.md), [INITIAL_HYDRATION_AND_ENTITY360_BOUNDARY.md](INITIAL_HYDRATION_AND_ENTITY360_BOUNDARY.md)                          |
+| Cognitive Layer            | [SPINE_END_TO_END_FLOW_DIAGRAM.md](SPINE_END_TO_END_FLOW_DIAGRAM.md), [HARDENING_AND_WIRING.md](HARDENING_AND_WIRING.md) §2, [INITIAL_HYDRATION_AND_ENTITY360_BOUNDARY.md](INITIAL_HYDRATION_AND_ENTITY360_BOUNDARY.md) |
+| Data Flow                  | [SEQUENCE_AND_DATA_FLOW_DIAGRAM.md](SEQUENCE_AND_DATA_FLOW_DIAGRAM.md), [HARDENING_AND_WIRING.md](HARDENING_AND_WIRING.md), [INITIAL_HYDRATION_AND_ENTITY360_BOUNDARY.md](INITIAL_HYDRATION_AND_ENTITY360_BOUNDARY.md)  |
+| Spine ERD                  | [ENTERPRISE_CONNECTOR_SPEC.md](ENTERPRISE_CONNECTOR_SPEC.md) §11, `sql-migrations/055_adaptive_spine_12x11_full.sql`                                                                                                    |
+| Agent System               | [AGENT_WORKFLOWS_INDEX.md](../AGENT_WORKFLOWS_INDEX.md)                                                                                                                                                                 |
+| Connector Architecture     | [CONNECTOR_CATALOG_PLAN.md](CONNECTOR_CATALOG_PLAN.md), [ENTERPRISE_CONNECTOR_SPEC.md](ENTERPRISE_CONNECTOR_SPEC.md)                                                                                                    |
+| Governance / Approval Flow | [SPINE_END_TO_END_FLOW_DIAGRAM.md](SPINE_END_TO_END_FLOW_DIAGRAM.md) §3, [HARDENING_AND_WIRING.md](HARDENING_AND_WIRING.md)                                                                                             |

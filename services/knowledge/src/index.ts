@@ -174,6 +174,7 @@ const SearchSchema = z.object({
   entity_id: z.string().optional(),
   source_types: z.array(z.string()).optional(),
   include_metadata: z.boolean().optional().default(true),
+  approved_only: z.boolean().optional().default(false),
 });
 
 const IngestSchema = z.object({
@@ -336,6 +337,7 @@ app.post("/knowledge/search/sessions", async (c) => {
       minScore: parsed.data.min_score,
       entityType: parsed.data.entity_type,
       entityId: parsed.data.entity_id,
+      approvedOnly: parsed.data.approved_only,
     });
 
     return c.json({
