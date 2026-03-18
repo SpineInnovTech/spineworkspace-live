@@ -61,6 +61,10 @@ binding = "CONNECTOR"
 service = "integratewise-connector"
 
 [[services]]
+binding = "CONNECTOR_SYNC"
+service = "integratewise-connector-sync"
+
+[[services]]
 binding = "PIPELINE"
 service = "integratewise-pipeline"
 
@@ -120,6 +124,10 @@ ENABLE_SIGNALS = "true"
 [[env.production.services]]
 binding = "CONNECTOR"
 service = "integratewise-connector"
+
+[[env.production.services]]
+binding = "CONNECTOR_SYNC"
+service = "integratewise-connector-sync"
 
 [[env.production.services]]
 binding = "PIPELINE"

@@ -33,6 +33,10 @@ secret_name = "GITHUB_CLIENT_SECRET"
 binding = "OAUTH_STATE_KV"
 id = "d610b2da55bf437ba90444f93077e1c6"
 
+[[services]]
+binding = "CONNECTOR_SYNC"
+service = "integratewise-connector-sync"
+
 [env.staging]
 name = "integratewise-tenants-staging"
 

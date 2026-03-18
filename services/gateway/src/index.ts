@@ -20,6 +20,7 @@ import tenantsApp from "../../tenants/src/index";
 export interface Env {
   // Consolidated downstream Workers (v3.6: 5 external + L2)
   CONNECTOR: Fetcher;
+  CONNECTOR_SYNC?: Fetcher;
   PIPELINE: Fetcher;
   INTELLIGENCE: Fetcher;
   KNOWLEDGE: Fetcher;

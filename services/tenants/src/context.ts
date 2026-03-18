@@ -10,6 +10,7 @@ import type { TenantContext, PlanLimits, Plan } from "./types";
 export interface Env {
   DATABASE_URL: string;
   ENVIRONMENT: string;
+  CONNECTOR_SYNC?: Fetcher;
   // Supabase (for connectors table — holds OAuth tokens)
   SUPABASE_URL: string;
   SUPABASE_SERVICE_ROLE_KEY: string;

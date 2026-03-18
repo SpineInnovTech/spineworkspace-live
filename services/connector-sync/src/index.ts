@@ -25,6 +25,7 @@ type Bindings = {
   CONNECTOR: Fetcher;
   PIPELINE: Fetcher;
   ENVIRONMENT: string;
+  FULL_SYNC_DELAY_DAYS?: string;
 };
 
 type ProviderType =
@@ -43,7 +44,7 @@ type ProviderType =
   | "tableau"
   | "google-drive";
 
-type SyncPhase = "creamy" | "needed";
+type SyncPhase = "creamy" | "full";
 
 interface SyncJob {
   tenantId: string;
@@ -63,9 +64,26 @@ interface ConnectorStatus {
   lastSyncStarted?: string;
   lastSyncCompleted?: string;
   last_creamy_at?: string;
+  last_full_sync_at?: string;
   entitiesSynced?: number;
   error?: string;
   nextSyncDue?: string;
+}
+
+const DEFAULT_FULL_SYNC_DELAY_DAYS = 3;
+
+function normalizeSyncPhase(value?: string): SyncPhase | undefined {
+  if (!value) return undefined;
+  const normalized = value.toLowerCase();
+  if (normalized === "creamy") return "creamy";
+  if (normalized === "full" || normalized === "needed") return "full";
+  return undefined;
+}
+
+function getFullSyncDelayMs(env: Bindings): number {
+  const days = Number(env.FULL_SYNC_DELAY_DAYS || DEFAULT_FULL_SYNC_DELAY_DAYS);
+  const safeDays = Number.isFinite(days) && days > 0 ? days : DEFAULT_FULL_SYNC_DELAY_DAYS;
+  return safeDays * 24 * 60 * 60 * 1000;
 }
 
 const PROVIDER_ENTITY_MAP: Record<ProviderType, string[]> = {
@@ -111,8 +129,8 @@ app.post("/api/sync/:tenantId", async (c) => {
 
   const provider = (body.provider || "hubspot") as ProviderType;
   const entities = body.entities || PROVIDER_ENTITY_MAP[provider] || [];
-  const fullSync = body.fullSync || false;
-  const phase = body.phase as SyncPhase | undefined; // 'creamy' | 'needed' for initial; omit for delta
+  const phase = normalizeSyncPhase(body.phase); // 'creamy' immediately after connect, 'full' later
+  const fullSync = body.fullSync || phase === "full";
   const cursor = body.cursor as string | undefined;
   const limit = body.limit as number | undefined;
 
@@ -123,7 +141,7 @@ app.post("/api/sync/:tenantId", async (c) => {
   // Delta: use lastSyncCompleted as since when available so we only fetch changes since last run.
   let since: string | undefined;
   if (phase) {
-    since = undefined; // initial load (creamy/needed) does not use since
+    since = undefined; // initial load (creamy/full) does not use since
   } else if (fullSync) {
     since = undefined;
   } else {
@@ -216,9 +234,9 @@ async function processSyncJob(job: SyncJob, env: Bindings): Promise<void> {
             "x-tenant-id": tenantId,
           },
           body: JSON.stringify({
-            phase: job.phase,
+            ...(job.phase === "creamy" ? { phase: "creamy" } : {}),
             since: job.since,
-            full_sync: job.fullSync || false,
+            full_sync: job.fullSync || job.phase === "full",
             cursor: job.cursor,
             limit: job.limit,
           }),
@@ -262,6 +280,7 @@ async function processSyncJob(job: SyncJob, env: Bindings): Promise<void> {
     status: "healthy",
     lastSyncCompleted: now,
     ...(job.phase === "creamy" ? { last_creamy_at: now } : {}),
+    ...(job.phase === "full" || job.fullSync ? { last_full_sync_at: now } : {}),
     entitiesSynced: totalSynced,
     nextSyncDue,
   });
@@ -273,6 +292,7 @@ async function processSyncJob(job: SyncJob, env: Bindings): Promise<void> {
 
 async function handleScheduled(env: Bindings): Promise<void> {
   console.log("[ConnectorSync] Cron triggered — syncing all active connectors");
+  const fullSyncDelayMs = getFullSyncDelayMs(env);
 
   // List all connector status keys to find active tenants/providers
   const list = await env.CONNECTOR_STATUS.list({ prefix: "sync:" });
@@ -290,6 +310,27 @@ async function handleScheduled(env: Bindings): Promise<void> {
 
     const tenantId = parts[1];
     const provider = parts[2] as ProviderType;
+
+    const creamyAt = status.last_creamy_at ? Date.parse(status.last_creamy_at) : Number.NaN;
+    const fullSyncDue =
+      Number.isFinite(creamyAt) &&
+      !status.last_full_sync_at &&
+      Date.now() - creamyAt >= fullSyncDelayMs;
+
+    if (fullSyncDue) {
+      const job: SyncJob = {
+        tenantId,
+        provider,
+        connectorId: `${provider}-${tenantId}`,
+        entities: PROVIDER_ENTITY_MAP[provider],
+        phase: "full",
+        fullSync: true,
+      };
+
+      await env.SYNC_QUEUE.send(job);
+      console.log(`[ConnectorSync] Queued delayed full sync: ${provider} for tenant ${tenantId}`);
+      continue;
+    }
 
     // Delta only: use lastSyncCompleted so we only fetch changes since last run; fallback to 6h ago.
     const since =
