@@ -95,7 +95,7 @@ export function AttributionView() {
         </div>
         <div className="bg-card border border-border rounded-lg p-3">
           <div className="flex items-center gap-2 mb-1">
-            <Target className="w-4 h-4 text-[var(--iw-primary)]" />
+            <Target className="w-4 h-4 text-[var(--iw-purple)]" />
             <span className="text-[10px] text-muted-foreground">Channels Tracked</span>
           </div>
           <div className="text-lg" style={{ fontWeight: 600 }}>

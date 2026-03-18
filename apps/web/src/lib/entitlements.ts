@@ -13,6 +13,7 @@ export interface EntitlementSet {
 
 export type EntitlementTier = "personal" | "free" | "starter" | "growth" | "enterprise";
 
+// ── Tier-based defaults (used as fallback when API is unavailable) ───────────
 const TIER_DEFAULTS: Record<string, EntitlementSet> = {
   free: {
     maxSeats: 1,
@@ -48,10 +49,15 @@ const TIER_DEFAULTS: Record<string, EntitlementSet> = {
   },
 };
 
+// In-memory cache for the last fetched entitlements
 let _cachedEntitlements: EntitlementSet | null = null;
 let _cacheTimestamp = 0;
-const CACHE_TTL = 60_000;
+const CACHE_TTL = 60_000; // 1 minute
 
+/**
+ * Fetch entitlements from the Billing service.
+ * Returns cached result if fresh, otherwise calls API → falls back to tier defaults.
+ */
 export async function fetchEntitlements(tenantId?: string | null): Promise<EntitlementSet> {
   if (_cachedEntitlements && Date.now() - _cacheTimestamp < CACHE_TTL) {
     return _cachedEntitlements;
@@ -81,18 +87,23 @@ export async function fetchEntitlements(tenantId?: string | null): Promise<Entit
     _cachedEntitlements = set;
     _cacheTimestamp = Date.now();
     return set;
-  } catch {
-    return TIER_DEFAULTS.starter;
+  } catch (err) {
+    console.warn("[entitlements] API unavailable, using tier defaults");
+    return TIER_DEFAULTS.starter; // safe default
   }
 }
 
-export function getEntitlements(): EntitlementSet {
+/**
+ * Synchronous getter — returns cached entitlements or tier default.
+ * For async-fresh data use fetchEntitlements() or useEntitlements() hook.
+ */
+export function getEntitlements(tenantId?: string | null): EntitlementSet {
   if (_cachedEntitlements) return _cachedEntitlements;
   return TIER_DEFAULTS.starter;
 }
 
-export function hasEntitlement(feature: string): boolean {
-  return getEntitlements().features.includes(feature);
+export function hasEntitlement(feature: string, tenantId?: string): boolean {
+  return getEntitlements(tenantId).features.includes(feature);
 }
 
 export interface FeatureAccessResult {
@@ -104,15 +115,19 @@ export interface FeatureAccessResult {
 export function featureAccess(
   featureOrOptions:
     | string
-    | { plan?: EntitlementTier; featureFlags?: Record<string, boolean>; featureKey?: string }
+    | { plan?: EntitlementTier; featureFlags?: Record<string, boolean>; featureKey?: string },
+  tenantId?: string
 ): FeatureAccessResult | boolean {
+  // If called with object parameter
   if (typeof featureOrOptions === "object") {
     const { plan = "free", featureFlags = {}, featureKey = "" } = featureOrOptions;
 
+    // Check feature flags first
     if (featureFlags[featureKey]) {
       return { hasAccess: true };
     }
 
+    // Check plan-based access
     const planAccess: Record<string, { requiredPlan: EntitlementTier; plans: EntitlementTier[] }> =
       {
         "worlds.work": { requiredPlan: "starter", plans: ["starter", "growth", "enterprise"] },
@@ -123,10 +138,12 @@ export function featureAccess(
 
     const featureConfig = planAccess[featureKey];
     if (!featureConfig) {
+      // Feature not found in config, assume it's available for free
       return { hasAccess: true };
     }
 
     const hasAccess = featureConfig.plans.includes(plan);
+
     return {
       hasAccess,
       requiredPlan: featureConfig.requiredPlan,
@@ -136,7 +153,8 @@ export function featureAccess(
     };
   }
 
-  return hasEntitlement(featureOrOptions as string);
+  // Legacy mode: feature string
+  return hasEntitlement(featureOrOptions as string, tenantId);
 }
 
 export function planLabel(tier: EntitlementTier): string {
@@ -152,13 +170,14 @@ export function planLabel(tier: EntitlementTier): string {
 
 export function useEntitlements() {
   const { tenantId, setPlan } = useTenant();
-  const [entitlements, setEntitlements] = useState<EntitlementSet>(getEntitlements());
+  const [entitlements, setEntitlements] = useState<EntitlementSet>(getEntitlements(tenantId));
 
   useEffect(() => {
     let cancelled = false;
     fetchEntitlements(tenantId).then((ent) => {
       if (cancelled) return;
       setEntitlements(ent);
+      // Sync tier back into TenantContext so FeatureGate picks it up
       if (setPlan && ent.tier) {
         setPlan(ent.tier as any);
       }

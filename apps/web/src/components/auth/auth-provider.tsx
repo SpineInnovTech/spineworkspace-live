@@ -42,8 +42,6 @@ interface AuthContextValue {
   signOut: () => Promise<void>;
   /** Update user metadata (e.g. onboarding_complete) */
   updateUser: (data: Partial<OnboardingMetadata>) => Promise<boolean>;
-  /** Send password reset email */
-  resetPassword: (email: string) => Promise<boolean>;
   /** Clear any auth error */
   clearError: () => void;
   /** Access token for authorized server requests */
@@ -134,6 +132,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   // ── Email/Password Sign Up (via server) ───────────────────────────────
+  // Signup uses a Supabase Edge Function; if the function is renamed, set
+  // VITE_SUPABASE_SIGNUP_FUNCTION or update the path below.
   const signUp = useCallback(
     async (name: string, email: string, password: string): Promise<boolean> => {
       setError("");
@@ -176,6 +176,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signInWithGoogle = useCallback(async () => {
     setError("");
     try {
+      // Redirect back to /app after Google auth (unified routing)
       const redirectTo = window.location.origin + "/app";
 
       const { error: oauthError } = await supabase.auth.signInWithOAuth({
@@ -193,6 +194,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         console.error("[AuthProvider] Google OAuth error:", oauthError.message);
         setError(oauthError.message);
       }
+      // Browser will redirect — no need to handle response here
     } catch (err: any) {
       const msg = err?.message || "Unexpected error starting Google login";
       console.error("[AuthProvider] Google OAuth exception:", msg);
@@ -204,6 +206,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signInWithGitHub = useCallback(async () => {
     setError("");
     try {
+      // Redirect back to /app after GitHub auth (unified routing)
       const redirectTo = window.location.origin + "/app";
 
       const { error: oauthError } = await supabase.auth.signInWithOAuth({
@@ -218,6 +221,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         console.error("[AuthProvider] GitHub OAuth error:", oauthError.message);
         setError(oauthError.message);
       }
+      // Browser will redirect — no need to handle response here
     } catch (err: any) {
       const msg = err?.message || "Unexpected error starting GitHub login";
       console.error("[AuthProvider] GitHub OAuth exception:", msg);
@@ -236,23 +240,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } catch (err: any) {
       console.error("[AuthProvider] Sign out exception:", err?.message);
       setSession(null);
-    }
-  }, []);
-
-  // ── Reset Password ────────────────────────────────────────────────────
-  const resetPassword = useCallback(async (email: string): Promise<boolean> => {
-    try {
-      const { error: resetError } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: `${window.location.origin}/app`,
-      });
-      if (resetError) {
-        setError(resetError.message);
-        return false;
-      }
-      return true;
-    } catch (err: any) {
-      setError(err.message || "Failed to send reset email");
-      return false;
     }
   }, []);
 
@@ -288,7 +275,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     signInWithGitHub,
     signOut,
     updateUser,
-    resetPassword,
     clearError,
     accessToken: session?.access_token ?? null,
   };

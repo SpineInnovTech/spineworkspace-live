@@ -21,6 +21,7 @@ import {
   Volume2,
   VolumeX,
 } from "lucide-react";
+import { EmptyState } from "../ui/empty-state";
 
 export interface Notification {
   id: string;
@@ -438,11 +439,7 @@ export function NotificationCenter({ isOpen, onClose, onNavigate }: Notification
         {/* Notification List */}
         <div className="flex-1 overflow-y-auto">
           {filtered.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-12 text-muted-foreground">
-              <Bell className="w-8 h-8 mb-2 opacity-30" />
-              <span className="text-sm">No notifications</span>
-              <span className="text-[11px] opacity-70">You're all caught up</span>
-            </div>
+            <EmptyState variant="no-notifications" className="py-8" />
           ) : (
             <div className="divide-y divide-border/50">
               {filtered.map((n) => {
@@ -471,7 +468,7 @@ export function NotificationCenter({ isOpen, onClose, onNavigate }: Notification
                       {/* Icon */}
                       <div
                         className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5"
-                        style={{ backgroundColor: cfg.bg, color: cfg.color }}
+                        style={{ backgroundColor: cfg.bg }}
                       >
                         <TypeIcon className="w-4 h-4" />
                       </div>

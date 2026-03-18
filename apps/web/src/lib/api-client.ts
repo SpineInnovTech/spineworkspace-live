@@ -1,30 +1,40 @@
 /**
  * IntegrateWise Unified API Client
  *
- * Architecture v3.6 — all requests route through Gateway Worker.
- * Auth: JWT + x-tenant-id + x-view-context
+ * Architecture v3.6 compliant — all requests route through Gateway Worker (Service ①)
+ * with proper authentication headers (JWT + tenant + view context).
  *
- * Init: Call initApiClient() from App after auth/workspace mounts.
+ * Auth: Supabase JWT → Authorization: Bearer <token>
+ * Tenant: x-tenant-id (from user metadata or session)
+ * Context: x-view-context (active workspace domain/view)
+ *
+ * Route Map (Section 22.1):
+ *   /api/v1/connector/*     → ② Connector Service
+ *   /api/v1/pipeline/*      → ③ Pipeline Service
+ *   /api/v1/intelligence/*  → ④ Intelligence Engine
+ *   /api/v1/knowledge/*     → ⑤ Knowledge Service
+ *   /api/v1/workspace/*     → ⑥ Workspace BFF
+ *   /api/v1/brainstorm      → ④ Intelligence Engine (SSE)
+ *   /api/v1/cognitive/*     → ④ + ⑤ + ⑥ (L2 surfaces)
+ *   /stream/*               → ⑥ BFF (SSE real-time)
+ *   /admin/*                → ① Gateway (internal)
+ *   /webhooks/*             → ① Gateway (internal)
  */
+
+// ─── Configuration ───────────────────────────────────────────────────────────
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || "";
 const STREAM_BASE = import.meta.env.VITE_STREAM_URL || "";
 
+/** Get auth token from Supabase session (set by AuthProvider) */
 let _getAccessToken: (() => string | null) | null = null;
 let _getTenantId: (() => string) | null = null;
 let _getViewContext: (() => string) | null = null;
 
-/** L1→L2: View context (activeCtx) for x-view-context header. WorkspaceShell updates this. */
-const _viewContextRef = { current: "CTX_BIZOPS" };
-export function setViewContext(ctx: string) {
-  _viewContextRef.current = ctx;
-}
-
-/** L1→L2: Get current view context for API headers */
-export function getViewContextValue(): string {
-  return _viewContextRef.current;
-}
-
+/**
+ * Initialize the API client with auth accessors.
+ * Called once from AppShell after AuthProvider mounts.
+ */
 export function initApiClient(config: {
   getAccessToken: () => string | null;
   getTenantId: () => string;
@@ -35,15 +45,28 @@ export function initApiClient(config: {
   _getViewContext = config.getViewContext;
 }
 
+// ─── Types ───────────────────────────────────────────────────────────────────
+
 export interface ApiRequestOptions {
   method?: "GET" | "POST" | "PUT" | "DELETE" | "PATCH";
   body?: any;
   headers?: Record<string, string>;
+  /** Skip auth header (for public endpoints) */
   skipAuth?: boolean;
+  /** Custom timeout in ms (default: 30000) */
   timeout?: number;
+  /** Idempotency key for write operations */
   idempotencyKey?: string;
+  /** Approval token for Act operations */
   approvalToken?: string;
+  /** AbortSignal for cancellation */
   signal?: AbortSignal;
+}
+
+export interface ApiResponse<T = any> {
+  data: T;
+  status: number;
+  headers: Headers;
 }
 
 export interface ApiError {
@@ -53,6 +76,12 @@ export interface ApiError {
   details?: any;
 }
 
+// ─── Core Fetch ──────────────────────────────────────────────────────────────
+
+/**
+ * Authenticated fetch against the Gateway Worker.
+ * Automatically injects JWT, tenant ID, and view context headers.
+ */
 export async function apiFetch<T = any>(
   path: string,
   options: ApiRequestOptions = {},
@@ -60,11 +89,11 @@ export async function apiFetch<T = any>(
 ): Promise<T> {
   if (!API_BASE) {
     const error: ApiError = {
-      message: `API not configured. Set VITE_API_BASE_URL.`,
+      message: `API not configured. Set VITE_API_BASE_URL environment variable.`,
       status: 0,
       code: "API_NOT_CONFIGURED",
     };
-    console.warn(`[ApiClient] ${label}: ${error.message} — ${path}`);
+    console.error(`[ApiClient] ${label}: ${error.message} — cannot call ${path}`);
     throw error;
   }
 
@@ -80,19 +109,41 @@ export async function apiFetch<T = any>(
   const requestBody =
     body === undefined ? undefined : shouldJsonEncode ? JSON.stringify(body) : body;
 
+  // Build headers per v3.5 Section 22.3
   const headers: Record<string, string> = { ...options.headers };
-  if (shouldJsonEncode && !headers["Content-Type"]) headers["Content-Type"] = "application/json";
+  if (shouldJsonEncode && !headers["Content-Type"]) {
+    headers["Content-Type"] = "application/json";
+  }
 
+  // Auth header (always required unless skipAuth)
   if (!options.skipAuth) {
     const token = _getAccessToken?.();
-    if (token) headers["Authorization"] = `Bearer ${token}`;
+    if (token) {
+      headers["Authorization"] = `Bearer ${token}`;
+    }
   }
-  headers["x-tenant-id"] = _getTenantId?.() || "default";
-  const viewContext = _getViewContext?.() ?? _viewContextRef.current;
-  if (viewContext) headers["x-view-context"] = viewContext;
-  if (options.idempotencyKey) headers["x-idempotency-key"] = options.idempotencyKey;
-  if (options.approvalToken) headers["x-approval-token"] = options.approvalToken;
 
+  // Tenant ID (always required)
+  const tenantId = _getTenantId?.() || "default";
+  headers["x-tenant-id"] = tenantId;
+
+  // View context (for L1/L2 routes)
+  const viewContext = _getViewContext?.();
+  if (viewContext) {
+    headers["x-view-context"] = viewContext;
+  }
+
+  // Idempotency key (for write operations)
+  if (options.idempotencyKey) {
+    headers["x-idempotency-key"] = options.idempotencyKey;
+  }
+
+  // Approval token (for Act operations)
+  if (options.approvalToken) {
+    headers["x-approval-token"] = options.approvalToken;
+  }
+
+  // Timeout
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), options.timeout || 30000);
 
@@ -104,6 +155,7 @@ export async function apiFetch<T = any>(
       signal: options.signal || controller.signal,
       ...(requestBody !== undefined ? { body: requestBody } : {}),
     });
+
     clearTimeout(timeoutId);
 
     if (!res.ok) {
@@ -114,27 +166,43 @@ export async function apiFetch<T = any>(
       } catch {
         parsed = { message: errorBody };
       }
+
       const error: ApiError = {
         message: parsed.message || parsed.error || `${method} ${path} failed`,
         status: res.status,
         code: parsed.code,
         details: parsed.details,
       };
+
       console.error(`[ApiClient] ${label} ${method} ${path} → ${res.status}:`, error.message);
       throw error;
     }
+
+    // Handle 204 No Content
     if (res.status === 204) return {} as T;
+
     return (await res.json()) as T;
   } catch (err: any) {
     clearTimeout(timeoutId);
-    if (err.name === "AbortError")
+
+    if (err.name === "AbortError") {
+      console.error(`[ApiClient] ${label}: Request timed out for ${path}`);
       throw { message: "Request timed out", status: 408, code: "TIMEOUT" } as ApiError;
+    }
+
+    // Re-throw ApiErrors as-is
     if (err.status) throw err;
-    console.error(`[ApiClient] ${label}:`, err.message);
+
+    // Network errors
+    console.error(`[ApiClient] ${label}: Network error for ${path}:`, err.message);
     throw { message: err.message || "Network error", status: 0, code: "NETWORK_ERROR" } as ApiError;
   }
 }
 
+/**
+ * SSE (Server-Sent Events) fetch for streaming responses.
+ * Used by Brainstorm (Cmd+J) and Think analysis.
+ */
 export async function apiStream(
   path: string,
   options: ApiRequestOptions & {
@@ -144,19 +212,28 @@ export async function apiStream(
   }
 ): Promise<void> {
   if (!API_BASE) {
-    options.onError?.({ message: "API not configured.", status: 0, code: "API_NOT_CONFIGURED" });
+    options.onError?.({
+      message: "API not configured. Set VITE_API_BASE_URL environment variable.",
+      status: 0,
+      code: "API_NOT_CONFIGURED",
+    });
     return;
   }
+
   const url = `${API_BASE}${path}`;
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
     Accept: "text/event-stream",
     ...options.headers,
   };
+
   const token = _getAccessToken?.();
   if (token) headers["Authorization"] = `Bearer ${token}`;
-  headers["x-tenant-id"] = _getTenantId?.() || "default";
-  const viewContext = _getViewContext?.() ?? _viewContextRef.current;
+
+  const tenantId = _getTenantId?.() || "default";
+  headers["x-tenant-id"] = tenantId;
+
+  const viewContext = _getViewContext?.();
   if (viewContext) headers["x-view-context"] = viewContext;
 
   try {
@@ -167,23 +244,34 @@ export async function apiStream(
       signal: options.signal,
       ...(options.body ? { body: JSON.stringify(options.body) } : {}),
     });
+
     if (!res.ok) {
-      options.onError?.({ message: await res.text(), status: res.status, code: "STREAM_ERROR" });
+      const errorBody = await res.text().catch(() => "Stream error");
+      options.onError?.({
+        message: errorBody,
+        status: res.status,
+        code: "STREAM_ERROR",
+      });
       return;
     }
+
     const reader = res.body?.getReader();
     if (!reader) {
       options.onDone?.();
       return;
     }
+
     const decoder = new TextDecoder();
     let buffer = "";
+
     while (true) {
       const { done, value } = await reader.read();
       if (done) break;
+
       buffer += decoder.decode(value, { stream: true });
       const lines = buffer.split("\n");
       buffer = lines.pop() || "";
+
       for (const line of lines) {
         if (line.startsWith("data: ")) {
           const data = line.slice(6).trim();
@@ -194,11 +282,13 @@ export async function apiStream(
           try {
             options.onChunk(JSON.parse(data));
           } catch {
+            // Non-JSON chunk — pass as string
             options.onChunk(data);
           }
         }
       }
     }
+
     options.onDone?.();
   } catch (err: any) {
     if (err.name === "AbortError") return;
@@ -210,363 +300,236 @@ export async function apiStream(
   }
 }
 
+// ─── Route Helpers (v3.5 Section 22) ─────────────────────────────────────────
+
+/** Workspace BFF routes — view aggregation, dashboards, spaces */
 export const workspace = {
-  /** L0→L3: Initialize workspace after onboarding. Persists tenant Spine config (domains + schema + industry). */
-  initialize: (params: {
-    connectedApps: string[];
-    userName: string;
-    role?: string;
-    orgType?: string;
-    activeCtx?: string;
-    industry?: string;
-    companySize?: string;
-    userType?: string;
-    departments?: string[];
-    desiredOutcome?: string;
-    workspaceName?: string;
-    workspaceType?: string;
-    /** "yes" = Entity 360 and Twin can read Knowledge UI; "no" = keep separate */
-    linkKnowledgeUIToEntity360?: "yes" | "no";
-  }) => apiFetch("/api/v1/workspace/initialize", { method: "POST", body: params }, "WorkspaceInit"),
-  /** L3 Adaptive Spine: Seed domain-specific schema observations and expected fields for completeness. Call after initialize. */
-  initializeSpine: (params: {
-    domain?: string;
-    connectors?: Record<string, boolean>;
-    industry?: string;
-  }) =>
-    apiFetch(
-      "/api/v1/workspace/initialize-spine",
-      { method: "POST", body: params },
-      "WorkspaceInitSpine"
-    ),
-  /** Resolve tenant_id → tenant's Spine schema + Depth Matrix. All stages use this to drive behavior. */
-  getTenantConfig: () =>
-    apiFetch<{
-      tenant_id: string;
-      domains: string[];
-      active_ctx: string;
-      org_type?: string;
-      industry?: string;
-      company_size?: string;
-      user_type?: string;
-      schema_version: string;
-      depth_matrix_snapshot: Record<string, unknown>;
-      connected_connectors: string[];
-      updated_at?: string;
-    }>("/api/v1/workspace/tenant-config", {}, "TenantConfig"),
+  /** Dashboard data for current domain/space */
   dashboard: (domain: string) =>
     apiFetch(`/api/v1/workspace/dashboard?domain=${domain}`, {}, `Dashboard(${domain})`),
-  goals: () =>
-    apiFetch<{ goals: unknown[]; metrics: unknown[] }>("/api/v1/workspace/goals", {}, "Goals"),
+
+  /** Space data (Personal/Work/Team) */
   space: (spaceType: string) =>
     apiFetch(`/api/v1/workspace/space/${spaceType}`, {}, `Space(${spaceType})`),
+
+  /** View-specific aggregation */
   view: (viewId: string, params?: Record<string, string>) => {
     const qs = params ? "?" + new URLSearchParams(params).toString() : "";
     return apiFetch(`/api/v1/workspace/view/${viewId}${qs}`, {}, `View(${viewId})`);
   },
+
+  /** Navigation tree for sidebar */
   navigation: () => apiFetch("/api/v1/workspace/navigation", {}, "Navigation"),
-
-  /** No-Hallucination Library: discovery and grounding file URLs for AI context. */
-  getAIContextUrls: () =>
-    apiFetch<{
-      discovery_url: string;
-      human_readable_url: string;
-      structured_context_url: string;
-      library_base: string;
-    }>("/api/v1/workspace/ai-context", {}, "AIContextUrls"),
-
-  /** Python Intelligence: on-demand analyze (Spine-shaped payload). Returns recommended_action, confidence, reasoning, requires_approval, auto_execute. */
-  pythonAnalyze: (payload: {
-    signal_id: string;
-    spine_id: string;
-    workspace_id: string;
-    domain_schema: string;
-    hydration_bucket: string;
-    entity_snapshot: Record<string, unknown>;
-    recent_context?: unknown[];
-    recent_knowledge?: unknown[];
-  }) =>
-    apiFetch<{
-      signal_id: string;
-      recommended_action: string;
-      confidence: number;
-      reasoning: string[];
-      requires_approval: boolean;
-      auto_execute: boolean;
-    }>("/api/v1/workspace/python/analyze", { method: "POST", body: payload }, "PythonAnalyze"),
 };
 
+/** Pipeline routes — entity browsing, status (read-only) */
 export const pipeline = {
+  /** List entities with filtering */
   entities: (params?: { type?: string; status?: string; limit?: number; offset?: number }) => {
     const qs = params ? "?" + new URLSearchParams(params as any).toString() : "";
     return apiFetch(`/api/v1/pipeline/entities${qs}`, {}, "Entities");
   },
+
+  /** Single entity with full attributes */
   entity: (entityId: string) =>
     apiFetch(`/api/v1/pipeline/entity/${entityId}`, {}, `Entity(${entityId})`),
+
+  /** Pipeline status and queue health */
   status: () => apiFetch("/api/v1/pipeline/status", {}, "PipelineStatus"),
+
+  /** Schema discovery (adaptive fields) */
   schema: (entityType?: string) => {
     const qs = entityType ? `?entity_type=${entityType}` : "";
     return apiFetch(`/api/v1/pipeline/schema${qs}`, {}, "Schema");
   },
+
+  /** Completeness scoring */
   completeness: (entityId: string) =>
     apiFetch(`/api/v1/pipeline/completeness/${entityId}`, {}, `Completeness(${entityId})`),
 };
 
+/** Connector routes — tool connections, OAuth */
 export const connector = {
+  /** List connected tools */
   list: () => apiFetch("/api/v1/connector/list", {}, "Connectors"),
+
+  /** List all connector statuses (OAuth-based) */
   listOAuth: () => apiFetch("/api/v1/connectors/list", {}, "ConnectorsList"),
-  /** Available connector catalog for discovery (id, name, domain, category, authType). */
-  catalog: (params?: { departments?: string[]; industries?: string[] }) => {
-    const sp = new URLSearchParams();
-    if (params?.departments?.length) sp.set("departments", params.departments.join(","));
-    if (params?.industries?.length) sp.set("industries", params.industries.join(","));
-    const qs = sp.toString() ? `?${sp.toString()}` : "";
-    return apiFetch<{
-      connectors: Array<{
-        id: string;
-        name: string;
-        domain: string;
-        category: string;
-        authType: string;
-        authReady?: boolean;
-        departments?: string[];
-        industries?: string[];
-      }>;
-    }>(`/api/v1/connectors/catalog${qs}`, {}, "ConnectorsCatalog");
-  },
+
+  /** Initiate OAuth flow — returns { authUrl, state, provider } */
   authorize: (provider: string) =>
-    apiFetch<{
-      authUrl: string | null;
-      state: string | null;
-      provider: string;
-      authReady?: boolean;
-      message?: string;
-    }>(
+    apiFetch<{ authUrl: string; state: string; provider: string }>(
       `/api/v1/connectors/${provider}/authorize?origin=${encodeURIComponent(window.location.origin)}`,
-      { method: "GET" },
+      { method: "POST" },
       `Authorize(${provider})`
     ),
+
+  /** Exchange OAuth callback code (called by callback page) */
+  callback: (provider: string, code: string, state: string) =>
+    apiFetch(
+      `/api/v1/connectors/${provider}/callback?code=${encodeURIComponent(code)}&state=${encodeURIComponent(state)}`,
+      {},
+      `OAuthCallback(${provider})`
+    ),
+
+  /** Start OAuth flow for a tool (legacy MCP connector) */
+  connect: (toolId: string, config?: any) =>
+    apiFetch(
+      "/api/v1/connector/connect",
+      { method: "POST", body: { toolId, config } },
+      `Connect(${toolId})`
+    ),
+
+  /** Disconnect a provider */
   disconnect: (provider: string) =>
     apiFetch(
       `/api/v1/connectors/${provider}/disconnect`,
       { method: "POST" },
       `Disconnect(${provider})`
     ),
+
+  /** Get connector health/sync status */
   status: (provider: string) =>
     apiFetch(`/api/v1/connectors/${provider}/status`, {}, `ConnectorStatus(${provider})`),
-  callback: (provider: string, code: string, state: string) =>
-    apiFetch<{ success: boolean; provider: string }>(
-      `/api/v1/connectors/${provider}/callback?code=${encodeURIComponent(code)}&state=${encodeURIComponent(state)}`,
-      { method: "GET" },
-      `Callback(${provider})`
-    ),
-  /** Trigger initial (creamy) sync after connect so basic details are hydrated. Auth wired after final testing. */
-  triggerInitialSync: (provider: string) =>
-    apiFetch<{ synced: number; entities?: unknown[]; next_cursor?: string }>(
-      `/api/v1/connector/sync/${provider}/default`,
-      { method: "POST", body: { phase: "creamy", limit: 50 } },
-      `InitialSync(${provider})`
+
+  /** Webhook endpoint configuration */
+  webhook: (toolId: string) =>
+    apiFetch(`/api/v1/connector/webhook/${toolId}`, {}, `Webhook(${toolId})`),
+};
+
+/** Intelligence routes — signals, situations, agent config */
+export const intelligence = {
+  /** List active signals */
+  signals: (params?: {
+    severity?: string;
+    agent?: string;
+    entity_id?: string;
+    goal_id?: string;
+  }) => {
+    const qs = params ? "?" + new URLSearchParams(params as any).toString() : "";
+    return apiFetch(`/api/v1/intelligence/signals${qs}`, {}, "Signals");
+  },
+
+  /** Situations (grouped signals) */
+  situations: () => apiFetch("/api/v1/intelligence/situations", {}, "Situations"),
+
+  /** Agent registry and config */
+  agents: () => apiFetch("/api/v1/intelligence/agents", {}, "Agents"),
+
+  /** Update agent configuration */
+  updateAgent: (agentId: string, config: any) =>
+    apiFetch(
+      `/api/v1/intelligence/agents/${agentId}`,
+      { method: "POST", body: config },
+      `UpdateAgent(${agentId})`
     ),
 };
 
-/** Domain accelerators — scoring and predictive analytics (Gateway → INTELLIGENCE /v1/accelerator/*). */
+/** Domain Accelerator routes — scoring models & predictive analytics */
 export const accelerator = {
+  /** Account health score (CS domain) */
   healthScore: (params?: { entity_id?: string; domain?: string }) => {
-    const qs = params ? "?" + new URLSearchParams(params as Record<string, string>).toString() : "";
+    const qs = params ? "?" + new URLSearchParams(params as any).toString() : "";
     return apiFetch(`/api/v1/intelligence/accelerator/health-score${qs}`, {}, "HealthScore");
   },
+  /** Churn prediction model */
   churnPrediction: (params?: { entity_id?: string; horizon_days?: number }) => {
-    const qs = params ? "?" + new URLSearchParams(params as Record<string, string>).toString() : "";
+    const qs = params ? "?" + new URLSearchParams(params as any).toString() : "";
     return apiFetch(
       `/api/v1/intelligence/accelerator/churn-prediction${qs}`,
       {},
       "ChurnPrediction"
     );
   },
+  /** Revenue forecast (RevOps domain) */
   revenueForecast: (params?: { period?: string; segment?: string }) => {
-    const qs = params ? "?" + new URLSearchParams(params as Record<string, string>).toString() : "";
+    const qs = params ? "?" + new URLSearchParams(params as any).toString() : "";
     return apiFetch(
       `/api/v1/intelligence/accelerator/revenue-forecast${qs}`,
       {},
       "RevenueForecast"
     );
   },
+  /** Pipeline velocity (Sales domain) */
   pipelineVelocity: (params?: { pipeline_id?: string }) => {
-    const qs = params ? "?" + new URLSearchParams(params as Record<string, string>).toString() : "";
+    const qs = params ? "?" + new URLSearchParams(params as any).toString() : "";
     return apiFetch(
       `/api/v1/intelligence/accelerator/pipeline-velocity${qs}`,
       {},
       "PipelineVelocity"
     );
   },
+  /** NPS analysis */
   npsAnalysis: (params?: { segment?: string; period?: string }) => {
-    const qs = params ? "?" + new URLSearchParams(params as Record<string, string>).toString() : "";
+    const qs = params ? "?" + new URLSearchParams(params as any).toString() : "";
     return apiFetch(`/api/v1/intelligence/accelerator/nps-analysis${qs}`, {}, "NPSAnalysis");
   },
+  /** Data quality score */
   dataQuality: (params?: { domain?: string; entity_type?: string }) => {
-    const qs = params ? "?" + new URLSearchParams(params as Record<string, string>).toString() : "";
+    const qs = params ? "?" + new URLSearchParams(params as any).toString() : "";
     return apiFetch(`/api/v1/intelligence/accelerator/data-quality${qs}`, {}, "DataQuality");
   },
 };
 
+/** Knowledge routes — documents, search, AI sessions */
 export const knowledge = {
+  /** Semantic search across knowledge store */
   search: (query: string, params?: { limit?: number; type?: string }) =>
     apiFetch(
       "/api/v1/knowledge/search",
       { method: "POST", body: { query, ...params } },
       "KnowledgeSearch"
     ),
+
+  /** List documents */
   documents: (params?: { limit?: number; offset?: number }) => {
     const qs = params ? "?" + new URLSearchParams(params as any).toString() : "";
     return apiFetch(`/api/v1/knowledge/documents${qs}`, {}, "Documents");
   },
+
+  /** Upload document */
   upload: (file: File, metadata?: any) => {
+    // File uploads use FormData, not JSON
     const formData = new FormData();
     formData.append("file", file);
     if (metadata) formData.append("metadata", JSON.stringify(metadata));
-    return apiFetch("/api/v1/knowledge/upload", { method: "POST", body: formData }, "Upload");
+
+    return apiFetch(
+      "/api/v1/knowledge/upload",
+      {
+        method: "POST",
+        body: formData,
+      },
+      "Upload"
+    );
   },
+
+  /** AI session history */
   sessions: (params?: { limit?: number }) => {
     const qs = params ? "?" + new URLSearchParams(params as any).toString() : "";
     return apiFetch(`/api/v1/knowledge/sessions${qs}`, {}, "AISessions");
   },
-  /** Triage (Cloudflare AI): status, run consolidation, session triage, list results. See docs/TRIAGE_SERVICE.md. */
-  triage: {
-    status: () =>
-      apiFetch<{
-        success: boolean;
-        data: {
-          tenant_id: string;
-          total_sessions: number;
-          total_consolidated_memories: number;
-          recent_promotions_24h: number;
-          triage_pipeline: string[];
-          schedules: Record<string, string>;
-        };
-      }>("/api/v1/knowledge/triage/status", {}, "TriageStatus"),
-    run: (type: "hourly" | "daily" | "weekly") =>
-      apiFetch<{
-        success: boolean;
-        data: { status: string; type: string; tenant_id: string; message: string };
-      }>("/api/v1/knowledge/triage/run", { method: "POST", body: { type } }, "TriageRun"),
-    session: (body: {
-      session_id: string;
-      summary: string;
-      memories?: Array<{ text?: string; content?: string }>;
-    }) =>
-      apiFetch<{
-        success: boolean;
-        data: {
-          session_id: string;
-          priority: string;
-          category: string;
-          sentiment: string;
-          reasoning: string;
-        };
-      }>("/api/v1/knowledge/triage/session", { method: "POST", body }, "TriageSession"),
-    results: (params?: {
-      platform?: string;
-      priority?: string;
-      limit?: number;
-      offset?: number;
-    }) => {
-      const qs = params
-        ? "?" + new URLSearchParams(params as Record<string, string>).toString()
-        : "";
-      return apiFetch<{
-        success: boolean;
-        data: { results: TriageResult[]; limit: number; offset: number };
-      }>(`/api/v1/knowledge/triage/results${qs}`, {}, "TriageResults");
-    },
-    /** Flow C §17.2: Update triage item approval (approve → promote to compounding; discard/defer). */
-    update: (id: string, action: "approve" | "discard" | "defer") =>
-      apiFetch<{
-        success: boolean;
-        data: {
-          id: string;
-          approval_status: string;
-          approved_by: string | null;
-          approved_at: string | null;
-        };
-      }>(
-        `/api/v1/knowledge/triage/${id}`,
-        { method: "PATCH", body: { action } },
-        `TriageUpdate(${action})`
-      ),
-  },
-  /** Flow C: Inbox = triage space only (pending/deferred). GET /api/v1/knowledge/inbox. */
-  inbox: (params?: { limit?: number; offset?: number }) => {
-    const qs = params
-      ? "?" +
-        new URLSearchParams(
-          Object.entries(params).flatMap(([k, v]) => (v == null ? [] : [[k, String(v)]]))
-        ).toString()
-      : "";
-    return apiFetch<{
-      success: boolean;
-      data: { items: TriageResult[]; limit: number; offset: number };
-    }>(`/api/v1/knowledge/inbox${qs}`, {}, "KnowledgeInbox");
-  },
 };
 
-/** Single triage result row (from GET /v1/triage/results). */
-export interface TriageResult {
-  id: string;
-  message_id: string;
-  platform: string;
-  content: string;
-  priority: string;
-  category: string;
-  confidence: number | null;
-  reasoning: string | null;
-  sentiment: string | null;
-  metadata: Record<string, unknown> | null;
-  created_at: string;
-  updated_at: string;
-}
-
-/** HITL approval item (pending or history). */
-export interface HITLApproval {
-  id: string;
-  tenant_id: string;
-  action_type?: string;
-  target_tool?: string;
-  status: string;
-  payload?: {
-    title?: string;
-    description?: string;
-    entity_type?: string;
-    entity_id?: string;
-    analysis?: string;
-  };
-  created_at?: string;
-  approved_at?: string;
-  approved_by?: string;
-}
-
-/** Audit log entry (from GET /api/v1/cognitive/audit). */
-export interface AuditLogEntry {
-  id?: string;
-  tenant_id: string;
-  user_id?: string;
-  action: string;
-  entity_id?: string;
-  details?: Record<string, unknown>;
-  source?: string;
-  created_at?: string;
-}
-
+/** L2 Cognitive routes (Section 22.2) */
 export const cognitive = {
+  /** Spine entities (L2 view) */
   spineEntities: (params?: { type?: string; limit?: number; offset?: number }) => {
     const qs = params ? "?" + new URLSearchParams(params as any).toString() : "";
     return apiFetch(`/api/v1/cognitive/spine/entities${qs}`, {}, "SpineEntities");
   },
+
+  /** Evidence drawer data for an entity */
   evidence: (entityId: string) =>
     apiFetch(`/api/v1/cognitive/evidence/${entityId}`, {}, `Evidence(${entityId})`),
+
+  /** Signals and situations */
   signals: (params?: { severity?: string; agent?: string; entity_id?: string }) => {
     const qs = params ? "?" + new URLSearchParams(params as any).toString() : "";
     return apiFetch(`/api/v1/cognitive/signals${qs}`, {}, "CognitiveSignals");
   },
+
+  /** Think analysis (SSE stream) */
   think: (
     params: { entityId?: string; goalId?: string; query?: string },
     callbacks?: {
@@ -580,39 +543,30 @@ export const cognitive = {
       method: "POST",
       body: params,
       signal,
-      onChunk: callbacks?.onChunk ?? (() => {}),
-      onDone: callbacks?.onDone ?? (() => {}),
+      onChunk: callbacks?.onChunk || (() => {}),
+      onDone: callbacks?.onDone || (() => {}),
       onError: callbacks?.onError,
     }),
-  hitlQueue: () =>
-    apiFetch<{ approvals: HITLApproval[] }>("/api/v1/cognitive/hitl/queue", {}, "HITLQueue"),
-  /** Backend expects { action_id, decision } */
-  hitlAction: (actionId: string, decision: "approve" | "deny", reason?: string) =>
+
+  /** HITL approval queue */
+  hitlQueue: () => apiFetch("/api/v1/cognitive/hitl/queue", {}, "HITLQueue"),
+
+  /** Approve/deny/request-changes on HITL proposal */
+  hitlAction: (
+    proposalId: string,
+    action: "approve" | "deny" | "request_changes",
+    comment?: string
+  ) =>
     apiFetch(
       "/api/v1/cognitive/hitl/queue",
       {
         method: "POST",
-        body: { action_id: actionId, decision, reason },
+        body: { proposalId, action, comment },
       },
-      `HITL(${decision})`
+      `HITL(${action})`
     ),
-  /** Approved/denied actions for Governance UI */
-  approvalHistory: (params?: { status?: "approved" | "denied"; limit?: number }) => {
-    const sp = new URLSearchParams();
-    if (params?.status) sp.set("status", params.status);
-    if (params?.limit != null) sp.set("limit", String(params.limit));
-    const qs = sp.toString() ? `?${sp.toString()}` : "";
-    return apiFetch<{ items: HITLApproval[] }>(
-      `/api/v1/cognitive/hitl/history${qs}`,
-      {},
-      "ApprovalHistory"
-    );
-  },
-  /** Audit log entries (action.approve, action.deny, etc.) */
-  auditLog: (params?: { limit?: number }) => {
-    const qs = params?.limit != null ? `?limit=${params.limit}` : "";
-    return apiFetch<{ entries: AuditLogEntry[] }>(`/api/v1/cognitive/audit${qs}`, {}, "AuditLog");
-  },
+
+  /** Act — execute approved action */
   act: (actionId: string, approvalToken: string) =>
     apiFetch(
       "/api/v1/cognitive/act/execute",
@@ -623,7 +577,69 @@ export const cognitive = {
       },
       `Act(${actionId})`
     ),
+
+  /** Govern — policy management */
   policies: () => apiFetch("/api/v1/cognitive/govern/policies", {}, "Policies"),
+
+  /** Govern — create/update policy */
+  updatePolicy: (policy: any) =>
+    apiFetch("/api/v1/cognitive/govern/policies", { method: "POST", body: policy }, "UpdatePolicy"),
+
+  /** Agent registry */
+  agents: () => apiFetch("/api/v1/cognitive/agents", {}, "CognitiveAgents"),
+
+  /** Digital Twin — proactive suggestions */
+  twin: () => apiFetch("/api/v1/cognitive/twin/proactive", {}, "DigitalTwin"),
+
+  /** Digital Twin — memory browser */
+  twinMemories: (params?: { entity_id?: string; goal_id?: string }) => {
+    const qs = params ? "?" + new URLSearchParams(params as any).toString() : "";
+    return apiFetch(`/api/v1/cognitive/twin/memories${qs}`, {}, "TwinMemories");
+  },
+
+  /** Audit trail */
+  audit: (params?: { limit?: number; offset?: number; entity_id?: string }) => {
+    const qs = params ? "?" + new URLSearchParams(params as any).toString() : "";
+    return apiFetch(`/api/v1/cognitive/audit${qs}`, {}, "AuditTrail");
+  },
+
+  /** Situations (dedicated L2 endpoint with include_situations flag) */
+  situations: (params?: {
+    severity?: string;
+    agent?: string;
+    entity_id?: string;
+    goal_id?: string;
+  }) => {
+    const qs = params
+      ? "?" + new URLSearchParams({ ...params, include_situations: "true" } as any).toString()
+      : "?include_situations=true";
+    return apiFetch(`/api/v1/cognitive/signals${qs}`, {}, "Situations");
+  },
+
+  /** HITL proposal detail — single proposal in queue */
+  hitlProposal: (proposalId: string) =>
+    apiFetch(`/api/v1/cognitive/hitl/queue/${proposalId}`, {}, `HITL Proposal(${proposalId})`),
+
+  /** Policy detail — single policy configuration */
+  policyDetail: (policyId: string) =>
+    apiFetch(`/api/v1/cognitive/govern/policies/${policyId}`, {}, `Policy Detail(${policyId})`),
+
+  /** Agent config — single agent configuration */
+  agentConfig: (agentId: string) =>
+    apiFetch(`/api/v1/cognitive/agents/${agentId}`, {}, `Agent Config(${agentId})`),
+
+  /** Audit export — export audit logs */
+  auditExport: (params?: {
+    format?: string;
+    entity_id?: string;
+    start_date?: string;
+    end_date?: string;
+  }) => {
+    const qs = params ? "?" + new URLSearchParams(params as any).toString() : "";
+    return apiFetch(`/api/v1/cognitive/audit/export${qs}`, {}, "Audit Export");
+  },
+
+  /** Flow C: Context-to-Truth loop — push AI chat insights back to Spine */
   contextToTruth: (params: {
     sessionId: string;
     entities: Array<{ type: string; data: Record<string, any> }>;
@@ -635,111 +651,286 @@ export const cognitive = {
       "ContextToTruth"
     ),
 
-  /** Twin: proactive suggestions + persona (Spine + Context). */
-  twinProactive: () =>
-    apiFetch<{
-      tenant_id: string;
-      persona?: {
-        industry: string | null;
-        departments: string[];
-        user_type: string | null;
-        company_size: string | null;
-      };
-      suggestions: any[];
-      generated_at: string;
-    }>("/api/v1/cognitive/twin/proactive", {}, "TwinProactive"),
-  twinMemories: (params?: { entity_id?: string; goal_id?: string; limit?: number }) => {
+  /** Memories — decision & organizational memory */
+  memories: (params?: { q?: string; type?: string }) => {
     const qs = params ? "?" + new URLSearchParams(params as any).toString() : "";
-    return apiFetch(`/api/v1/cognitive/twin/memories${qs}`, {}, "TwinMemories");
+    return apiFetch(`/api/v1/cognitive/memories${qs}`, {}, "Memories");
   },
-  /** Twin act inside THINK: draft_only returns suggested steps; else GOVERN + ACT. */
-  twinAct: (params: {
-    action_key: string;
-    entity_type?: string;
-    entity_id?: string;
-    parameters?: Record<string, any>;
-    draft_only?: boolean;
-  }) => apiFetch("/api/v1/cognitive/twin/act", { method: "POST", body: params }, "TwinAct"),
+};
 
-  /** Insights: general list. */
-  insights: (params?: { limit?: number; insight_type?: string }) => {
+/** Agent Colony routes — multi-agent orchestration & single-agent execution */
+export const agentColony = {
+  /** Start a colony run (orchestrator assigns agents) */
+  run: (params: { objective: string; context?: any; constraints?: any }) =>
+    apiFetch("/api/v1/agents/colony/run", { method: "POST", body: params }, "ColonyRun"),
+
+  /** Get colony run status & results */
+  status: (instanceId: string) =>
+    apiFetch(`/api/v1/agents/colony/${instanceId}`, {}, `Colony(${instanceId})`),
+
+  /** Get colony run history for tenant */
+  history: (tenantId: string, params?: { limit?: number; offset?: number }) => {
     const qs = params ? "?" + new URLSearchParams(params as any).toString() : "";
-    return apiFetch(`/api/v1/cognitive/insights${qs}`, {}, "Insights");
+    return apiFetch(`/api/v1/agents/colony/history/${tenantId}${qs}`, {}, "ColonyHistory");
   },
-  /** Daily insights by user persona (department, industry). */
-  insightsDaily: () =>
-    apiFetch<{ tenant_id: string; persona: any; daily_insights: any[]; generated_at: string }>(
-      "/api/v1/cognitive/insights/daily",
-      {},
-      "InsightsDaily"
+
+  /** Quick single-agent execution */
+  runAgent: (agentType: "research" | "analyst" | "writer" | "planner" | "executor", params: any) =>
+    apiFetch(
+      `/api/v1/agents/${agentType}`,
+      { method: "POST", body: params },
+      `Agent(${agentType})`
     ),
-  /** Workflow ideas by user persona (department × industry). */
-  insightsWorkflowIdeas: () =>
-    apiFetch<{ tenant_id: string; persona: any; workflow_ideas: any[]; generated_at: string }>(
-      "/api/v1/cognitive/insights/workflow-ideas",
+
+  /** Agent colony health check */
+  health: () => apiFetch("/api/v1/agents/health", {}, "AgentHealth"),
+};
+
+/** Flow B: Document processing feedback routes */
+export const flowB = {
+  /** Check processing status of uploaded document */
+  status: (documentId: string) =>
+    apiFetch(
+      `/api/v1/knowledge/processing-status/${documentId}`,
       {},
-      "InsightsWorkflowIdeas"
+      `FlowB Status(${documentId})`
+    ),
+
+  /** Submit extraction feedback (closes the feedback loop) */
+  feedback: (params: {
+    documentId: string;
+    extractionId: string;
+    corrections: Array<{ field: string; original: any; corrected: any }>;
+    approved: boolean;
+  }) =>
+    apiFetch(
+      "/api/v1/knowledge/extraction-feedback",
+      { method: "POST", body: params },
+      "FlowB Feedback"
+    ),
+
+  /** Re-process document after corrections */
+  reprocess: (documentId: string) =>
+    apiFetch(
+      `/api/v1/knowledge/reprocess/${documentId}`,
+      { method: "POST" },
+      `FlowB Reprocess(${documentId})`
     ),
 };
 
-export const intelligence = {
-  signals: (params?: {
-    severity?: string;
-    agent?: string;
-    entity_id?: string;
-    goal_id?: string;
-  }) => {
-    const qs = params ? "?" + new URLSearchParams(params as any).toString() : "";
-    return apiFetch(`/api/v1/intelligence/signals${qs}`, {}, "Signals");
-  },
-  situations: () => apiFetch("/api/v1/intelligence/situations", {}, "Situations"),
-  agents: () => apiFetch("/api/v1/intelligence/agents", {}, "Agents"),
+/** Brainstorm (⌘J) — scoped AI chat with SSE streaming */
+export const brainstorm = {
+  /** Start brainstorm session (SSE stream) */
+  start: (
+    params: {
+      query: string;
+      context?: { entityId?: string; goalId?: string; domain?: string };
+      model?: string;
+    },
+    callbacks: {
+      onChunk: (data: any) => void;
+      onDone?: () => void;
+      onError?: (error: ApiError) => void;
+    },
+    signal?: AbortSignal
+  ) =>
+    apiStream("/api/v1/brainstorm", {
+      method: "POST",
+      body: params,
+      signal,
+      ...callbacks,
+    }),
 };
 
-export function getApiBaseUrl(): string {
-  return API_BASE;
-}
+/** MCP server configuration — n8n.integratewise.online (v3.6 Section 16.1) */
+export const mcp = {
+  /** Canonical MCP server URL for AI provider integration */
+  serverUrl: (): string => "https://n8n.integratewise.online/mcp",
 
-/**
- * Auth + tenant headers for direct fetch calls (e.g. analytics conversion/performance).
- * Used by conversion-optimizer and performance-monitor when they bypass apiFetch().
- */
-export function getAnalyticsHeaders(): Record<string, string> {
-  const headers: Record<string, string> = { "Content-Type": "application/json" };
-  const token = _getAccessToken?.();
-  if (token) headers["Authorization"] = `Bearer ${token}`;
-  headers["x-tenant-id"] = _getTenantId?.() || "default";
-  return headers;
-}
+  /** MCP server connection metadata for AI providers */
+  connectionInfo: () => ({
+    url: "https://n8n.integratewise.online/mcp",
+    protocol: "sse" as const,
+    discovery: "standard" as const,
+    providers: ["claude", "chatgpt", "perplexity"] as const,
+    description: "IntegrateWise canonical MCP server — multi-system tool orchestration",
+    features: {
+      multiSystem: true,
+      contextAware: true,
+      rbacGated: true,
+      governApprovalRequired: true,
+      sessionSummarization: true,
+    },
+  }),
 
-/**
- * Track landing/conversion events (POST /api/v1/analytics/events). No auth required; used by landing CTAs.
- * Fire-and-forget; does not throw. FULL_DATA_FLOW_FROM_LANDING §1.3, §18.8.
- */
-export function trackAnalyticsEvent(event: {
-  event_type: string;
-  page_url?: string;
-  funnel_step?: string;
-  metadata?: Record<string, unknown>;
-}): void {
-  const base = getApiBaseUrl();
-  if (!base) return;
-  const url = `${base.replace(/\/$/, "")}/api/v1/analytics/events`;
-  const headers = getAnalyticsHeaders();
-  const body = JSON.stringify({
-    event_type: event.event_type,
-    page_url: event.page_url ?? (typeof window !== "undefined" ? window.location.href : undefined),
-    funnel_step: event.funnel_step,
-    metadata: event.metadata,
-  });
-  fetch(url, { method: "POST", headers, body }).catch(() => {});
-}
+  /** Get full MCP configuration from connector service */
+  getConfig: () => apiFetch("/api/v1/connector/config/mcp-server", {}, "MCPConfig"),
+};
+
+/** Admin routes (internal, admin-only) */
+export const admin = {
+  /** Tenant management */
+  tenants: () => apiFetch("/admin/tenants", {}, "AdminTenants"),
+  tenant: (tenantId: string) =>
+    apiFetch(`/admin/tenants/${tenantId}`, {}, `AdminTenant(${tenantId})`),
+  createTenant: (data: any) =>
+    apiFetch("/admin/tenants", { method: "POST", body: data }, "CreateTenant"),
+  updateTenant: (tenantId: string, data: any) =>
+    apiFetch(
+      `/admin/tenants/${tenantId}`,
+      { method: "PUT", body: data },
+      `UpdateTenant(${tenantId})`
+    ),
+
+  /** Configuration */
+  config: () => apiFetch("/admin/config", {}, "AdminConfig"),
+  updateConfig: (data: any) =>
+    apiFetch("/admin/config", { method: "POST", body: data }, "UpdateConfig"),
+
+  /** Onboarding triggers */
+  triggerOnboarding: (tenantId: string) =>
+    apiFetch(
+      "/admin/onboarding/trigger",
+      { method: "POST", body: { tenantId } },
+      "TriggerOnboarding"
+    ),
+};
+
+/** Billing routes — subscriptions, entitlements, usage, checkout */
+export const billing = {
+  /** Active pricing plans / SKUs */
+  plans: () => apiFetch("/api/v1/billing/plans", {}, "BillingPlans"),
+
+  /** Current tenant subscription */
+  subscription: () => apiFetch("/api/v1/billing/subscription", {}, "Subscription"),
+
+  /** Entitlements + remaining quota for a tenant */
+  entitlements: (tenantId: string) =>
+    apiFetch(`/api/v1/billing/entitlements/${tenantId}`, {}, "Entitlements"),
+
+  /** Usage metrics */
+  usage: (tenantId: string, metric?: string) => {
+    const qs = metric ? `?metric=${metric}` : "";
+    return apiFetch(`/api/v1/billing/usage/${tenantId}${qs}`, {}, "Usage");
+  },
+
+  /** Record a usage event */
+  recordUsage: (metricKey: string, quantity: number) =>
+    apiFetch(
+      "/api/v1/billing/usage",
+      { method: "POST", body: { metricKey, quantity } },
+      "RecordUsage"
+    ),
+
+  /** Invoices */
+  invoices: (tenantId: string, limit = 10) =>
+    apiFetch(`/api/v1/billing/invoices/${tenantId}?limit=${limit}`, {}, "Invoices"),
+
+  /** Create checkout session (Stripe or Razorpay) */
+  checkout: (skuId: string, gateway: "stripe" | "razorpay" = "stripe") =>
+    apiFetch(
+      "/api/v1/billing/checkout",
+      {
+        method: "POST",
+        body: { sku_id: skuId, gateway },
+      },
+      "Checkout"
+    ),
+
+  /** Create subscription */
+  createSubscription: (tenantId: string, skuId: string) =>
+    apiFetch(
+      "/api/v1/billing/subscriptions",
+      {
+        method: "POST",
+        body: { tenantId, skuId },
+      },
+      "CreateSubscription"
+    ),
+
+  /** Update subscription (upgrade/downgrade) */
+  updateSubscription: (tenantId: string, data: any) =>
+    apiFetch(
+      `/api/v1/billing/subscriptions/${tenantId}`,
+      {
+        method: "PUT",
+        body: data,
+      },
+      `UpdateSubscription(${tenantId})`
+    ),
+};
+
+// ─── Stream Gateway (Real-time) ──────────────────────────────────────────────
 
 export function getStreamUrl(): string {
-  if (STREAM_BASE) return STREAM_BASE;
-  if (API_BASE) {
-    const base = API_BASE.replace(/\/$/, "");
-    return base.includes("/stream") ? base : `${base}/stream`;
-  }
-  return "";
+  return STREAM_BASE || API_BASE.replace("gateway", "stream") || "";
 }
+
+// ─── Backward Compatibility (Spine Client routes → v3.5 routes) ──────────────
+
+/** @deprecated Use pipeline.entities() or workspace.dashboard() instead */
+export const legacySpine = {
+  initialize: (params: any) =>
+    apiFetch("/api/v1/workspace/initialize", { method: "POST", body: params }, "SpineInit"),
+
+  projection: (department: string) =>
+    apiFetch(`/api/v1/workspace/projection/${department}`, {}, `Projection(${department})`),
+
+  readiness: () => apiFetch("/api/v1/workspace/readiness", {}, "Readiness"),
+
+  entities: (type: string) =>
+    apiFetch(`/api/v1/pipeline/entities?type=${type}`, {}, `Entities(${type})`),
+
+  metadata: () => apiFetch("/api/v1/pipeline/schema", {}, "Metadata"),
+
+  addConnector: (connectorId: string) =>
+    apiFetch(
+      "/api/v1/connector/connect",
+      { method: "POST", body: { toolId: connectorId } },
+      `AddConnector(${connectorId})`
+    ),
+
+  /** Domain CRUD (maps to pipeline entities) */
+  domainTable: (domain: string, table: string) =>
+    apiFetch(
+      `/api/v1/pipeline/entities?type=${table}&domain=${domain}`,
+      {},
+      `Domain(${domain}/${table})`
+    ),
+
+  domainRecord: (domain: string, table: string, id: string) =>
+    apiFetch(`/api/v1/pipeline/entity/${id}`, {}, `DomainRecord(${id})`),
+
+  createRecord: (domain: string, table: string, record: any) =>
+    apiFetch(
+      `/api/v1/pipeline/entities`,
+      { method: "POST", body: { ...record, entity_type: table, domain } },
+      `Create(${domain}/${table})`
+    ),
+
+  updateRecord: (domain: string, table: string, id: string, fields: any) =>
+    apiFetch(`/api/v1/pipeline/entity/${id}`, { method: "PUT", body: fields }, `Update(${id})`),
+
+  deleteRecord: (domain: string, table: string, id: string) =>
+    apiFetch(`/api/v1/pipeline/entity/${id}`, { method: "DELETE" }, `Delete(${id})`),
+};
+
+const apiClient = {
+  apiFetch,
+  apiStream,
+  workspace,
+  pipeline,
+  connector,
+  intelligence,
+  knowledge,
+  cognitive,
+  brainstorm,
+  mcp,
+  admin,
+  legacySpine,
+  initApiClient,
+  getStreamUrl,
+};
+
+export default apiClient;
+export { apiClient as api };

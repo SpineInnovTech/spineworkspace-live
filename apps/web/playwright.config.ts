@@ -12,7 +12,6 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
   workers: process.env.CI ? 1 : undefined,
-  timeout: 60_000,
   reporter: "list",
   use: {
     baseURL,
@@ -26,16 +25,11 @@ export default defineConfig({
     { name: "webkit", use: { ...devices["Desktop Safari"] } },
   ],
   webServer: process.env.CI
-    ? {
-        command: "pnpm --filter @integratewise/web run preview:ci",
-        url: "http://localhost:3000",
-        reuseExistingServer: false,
-        timeout: 60_000,
-      }
+    ? undefined
     : {
         command: "pnpm run dev",
         url: baseURL,
-        reuseExistingServer: true,
+        reuseExistingServer: !process.env.CI,
         timeout: 60_000,
       },
 });

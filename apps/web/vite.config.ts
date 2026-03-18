@@ -60,19 +60,6 @@ export default defineConfig({
       "@radix-ui/react-aspect-ratio@1.1.2": "@radix-ui/react-aspect-ratio",
       "@radix-ui/react-alert-dialog@1.1.6": "@radix-ui/react-alert-dialog",
       "@radix-ui/react-accordion@1.2.3": "@radix-ui/react-accordion",
-      // Workspace Live figma asset imports
-      "figma:asset/bcaf13c3a18bdb4dbfd3ccee1dd81293eb966a9a.png": path.resolve(
-        __dirname,
-        "./src/assets/bcaf13c3a18bdb4dbfd3ccee1dd81293eb966a9a.png"
-      ),
-      "figma:asset/a76fd4f119a6c6a979f0bd213fd10e1d85edd796.png": path.resolve(
-        __dirname,
-        "./src/assets/a76fd4f119a6c6a979f0bd213fd10e1d85edd796.png"
-      ),
-      "figma:asset/76f4c06e86f5cdbe516fb6447ed45a10730f1cd5.png": path.resolve(
-        __dirname,
-        "./src/assets/76f4c06e86f5cdbe516fb6447ed45a10730f1cd5.png"
-      ),
     },
   },
   build: {
@@ -84,6 +71,5 @@ export default defineConfig({
     open: true,
   },
   // Environment variables: VITE_* and NEXT_PUBLIC_* (public-only)
-  // Production: set in Cloudflare Pages → project → Environment variables (build uses these)
-  // Local: .env.local or shell env
+  // Sourced from Doppler at build time
 });

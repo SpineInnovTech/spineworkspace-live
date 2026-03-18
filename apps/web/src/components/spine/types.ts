@@ -3,46 +3,9 @@
  *
  * Every entity, view, and metric traces to org growth or client outcomes.
  * Org Types: PRODUCT (product-led growth) | SERVICES (service delivery excellence) | HYBRID
- *
- * Two-axis model: 12 Departments (functional) × 11 Industries (vertical schema extensions)
  */
 
 export type OrgType = "PRODUCT" | "SERVICES" | "HYBRID";
-
-/** 12 Departments — functional areas that define workspace modules and metrics */
-export type DepartmentId =
-  | "SALES"
-  | "MARKETING"
-  | "REVOPS"
-  | "CUSTOMER_SUCCESS"
-  | "SUPPORT"
-  | "ENGINEERING"
-  | "PRODUCT"
-  | "FINANCE"
-  | "LEGAL"
-  | "HR"
-  | "SUPPLY_CHAIN"
-  | "SERVICE_OPS";
-
-/** 11 Industries — vertical schema extensions (entities + compliance) */
-export type IndustryId =
-  | "SAAS_TECH"
-  | "PROFESSIONAL_SERVICES"
-  | "HEALTHCARE"
-  | "EDUCATION"
-  | "MANUFACTURING"
-  | "AUTOMOTIVE"
-  | "RETAIL_COMMERCE"
-  | "FINANCIAL_SERVICES"
-  | "LOGISTICS"
-  | "MEDIA"
-  | "PUBLIC_SECTOR";
-
-/** User type — determines workspace model (personal=2, business=multi, executive=multi+visibility) */
-export type UserType = "personal" | "work" | "business";
-
-/** Company size tiers — drives connector suggestions and depth matrix */
-export type CompanySize = "solo" | "startup" | "small" | "medium" | "large" | "enterprise";
 
 export type CTXEnum =
   | "CTX_CS"
@@ -54,24 +17,25 @@ export type CTXEnum =
   | "CTX_TECH"
   | "CTX_HR"
   | "CTX_FINANCE"
-  | "CTX_LEGAL"
-  | "CTX_REVOPS"
-  | "CTX_PRODUCT"
-  | "CTX_SUPPLY_CHAIN"
-  | "CTX_SERVICE_OPS"
-  | "CTX_EXECUTIVE";
+  | "CTX_LEGAL";
 
 export type L1Module =
   | "Home"
+  | "Hub Home"
+  | "Today"
   | "Projects"
   | "Accounts"
+  | "Account Health"
+  | "Account Team"
   | "Contacts"
   | "Meetings"
   | "Docs"
   | "Tasks"
+  | "Tasks & Actions"
   | "Calendar"
   | "Notes"
   | "Knowledge Space"
+  | "Knowledge Hub"
   | "Team"
   | "Pipeline"
   | "Risks"
@@ -100,9 +64,7 @@ export type L1Module =
   | "Website"
   | "RBAC"
   | "Approvals"
-  | "Admin"
-  | "AR/AP"
-  | "Triage";
+  | "Admin";
 
 export type L2Component =
   | "SpineUI"

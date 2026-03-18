@@ -6,26 +6,45 @@
  * - PresenceDO: User presence tracking per room
  * - RoomDO: Collaboration rooms
  *
- * Routes (via Gateway → BFF): /stream/ws/signals, /stream/sse/signals
+ * Routes:
+ *   /ws/signals      → Subscribe to real-time signals
+ *   /ws/presence/:id → Track user presence in a room
+ *   /ws/room/:id     → Join collaboration room
+ *   /sse/signals     → SSE fallback for signals
+ *   /broadcast       → POST signal to connected clients
  */
 
-import { getStreamUrl, getApiBaseUrl } from "./api-client";
+import { getStreamUrl } from "./api-client";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
 export interface StreamMessage {
-  type: "signal" | "presence" | "update" | "notification" | "cursor" | "typing" | "analytics";
+  type: "signal" | "presence" | "update" | "notification" | "cursor" | "typing";
   channel: string;
-  payload: unknown;
+  payload: any;
   sender_id?: string;
   timestamp: number;
 }
 
-export interface AnalyticsStreamEvent {
-  type: "conversion_batch" | "performance_alert" | "funnel_update" | "heartbeat";
-  events?: unknown[];
-  alert?: { metric: string; value: number; threshold: number };
-  ts?: number;
+export interface SignalEvent {
+  id: string;
+  type: string;
+  severity: "info" | "warning" | "critical";
+  entity_id?: string;
+  entity_type?: string;
+  agent?: string;
+  message: string;
+  payload?: any;
+  timestamp: number;
+}
+
+export interface PresenceUser {
+  userId: string;
+  userName: string;
+  avatar?: string;
+  status: "online" | "away" | "busy";
+  cursor?: { x: number; y: number };
+  lastSeen: number;
 }
 
 export type StreamStatus = "connecting" | "connected" | "disconnected" | "error";
@@ -38,7 +57,7 @@ export class SignalStream {
   private maxReconnectAttempts = 10;
   private reconnectDelay = 1000;
   private heartbeatInterval: ReturnType<typeof setInterval> | null = null;
-  private listeners = new Map<string, Set<(data: StreamMessage) => void>>();
+  private listeners = new Map<string, Set<(data: any) => void>>();
   private statusListeners = new Set<(status: StreamStatus) => void>();
   private _status: StreamStatus = "disconnected";
 
@@ -55,15 +74,13 @@ export class SignalStream {
 
   /** Connect to the signal stream WebSocket */
   connect(): void {
-    const baseUrl = getStreamUrl() || getApiBaseUrl();
+    const baseUrl = getStreamUrl();
     if (!baseUrl) {
       console.warn("[SignalStream] No stream URL configured — skipping connection");
       return;
     }
 
-    const wsBase = baseUrl.replace(/^http/, "ws");
-    const path = wsBase.includes("/stream") ? "/ws/signals" : "/stream/ws/signals";
-    const wsUrl = `${wsBase.replace(/\/$/, "")}${path.startsWith("/") ? "" : "/"}${path}`;
+    const wsUrl = baseUrl.replace(/^http/, "ws");
     const params = new URLSearchParams({
       tenantId: this.tenantId,
       userId: this.userId,
@@ -76,7 +93,7 @@ export class SignalStream {
     this.setStatus("connecting");
 
     try {
-      this.ws = new WebSocket(`${wsUrl}?${params}`);
+      this.ws = new WebSocket(`${wsUrl}/ws/signals?${params}`);
 
       this.ws.onopen = () => {
         console.log("[SignalStream] Connected");
@@ -89,7 +106,7 @@ export class SignalStream {
         try {
           const msg: StreamMessage = JSON.parse(event.data);
           this.dispatch(msg.channel, msg);
-          this.dispatch("*", msg);
+          this.dispatch("*", msg); // Wildcard listeners
         } catch (err) {
           console.warn("[SignalStream] Failed to parse message:", event.data);
         }
@@ -102,7 +119,8 @@ export class SignalStream {
         this.attemptReconnect();
       };
 
-      this.ws.onerror = () => {
+      this.ws.onerror = (error) => {
+        console.error("[SignalStream] Error:", error);
         this.setStatus("error");
       };
     } catch (err) {
@@ -112,8 +130,9 @@ export class SignalStream {
     }
   }
 
+  /** Disconnect from the signal stream */
   disconnect(): void {
-    this.reconnectAttempts = this.maxReconnectAttempts;
+    this.reconnectAttempts = this.maxReconnectAttempts; // Prevent reconnect
     this.stopHeartbeat();
     if (this.ws) {
       this.ws.close(1000, "Client disconnect");
@@ -128,15 +147,23 @@ export class SignalStream {
       this.listeners.set(channel, new Set());
     }
     this.listeners.get(channel)!.add(callback);
-    return () => this.listeners.get(channel)?.delete(callback);
+
+    // Return unsubscribe function
+    return () => {
+      this.listeners.get(channel)?.delete(callback);
+    };
   }
 
+  /** Subscribe to status changes */
   onStatus(callback: (status: StreamStatus) => void): () => void {
     this.statusListeners.add(callback);
-    return () => this.statusListeners.delete(callback);
+    return () => {
+      this.statusListeners.delete(callback);
+    };
   }
 
-  send(data: unknown): void {
+  /** Send a message to the stream */
+  send(data: any): void {
     if (this.ws?.readyState === WebSocket.OPEN) {
       this.ws.send(JSON.stringify(data));
     }
@@ -157,9 +184,7 @@ export class SignalStream {
     this.statusListeners.forEach((cb) => {
       try {
         cb(status);
-      } catch {
-        /* noop */
-      }
+      } catch {}
     });
   }
 
@@ -180,15 +205,76 @@ export class SignalStream {
 
   private attemptReconnect(): void {
     if (this.reconnectAttempts >= this.maxReconnectAttempts) return;
+
     const delay = this.reconnectDelay * Math.pow(2, this.reconnectAttempts);
     this.reconnectAttempts++;
+
+    console.log(
+      `[SignalStream] Reconnecting in ${delay}ms (attempt ${this.reconnectAttempts}/${this.maxReconnectAttempts})`
+    );
+
     setTimeout(() => {
-      if (this._status !== "connected") this.connect();
+      if (this._status !== "connected") {
+        this.connect();
+      }
     }, delay);
   }
 }
 
-// ─── React Hook: createSignalStream ───────────────────────────────────────────
+// ─── SSE Fallback ────────────────────────────────────────────────────────────
+
+export class SignalSSE {
+  private eventSource: EventSource | null = null;
+  private listeners = new Map<string, Set<(data: any) => void>>();
+
+  constructor(
+    private tenantId: string,
+    private userId: string,
+    private channels: string[] = ["signal.*"]
+  ) {}
+
+  connect(): void {
+    const baseUrl = getStreamUrl();
+    if (!baseUrl) return;
+
+    const params = new URLSearchParams({
+      tenantId: this.tenantId,
+      userId: this.userId,
+      channels: this.channels.join(","),
+    });
+
+    this.eventSource = new EventSource(`${baseUrl}/sse/signals?${params}`);
+
+    this.eventSource.onmessage = (event) => {
+      try {
+        const msg = JSON.parse(event.data);
+        this.listeners.get(msg.channel)?.forEach((cb) => cb(msg));
+        this.listeners.get("*")?.forEach((cb) => cb(msg));
+      } catch {}
+    };
+
+    this.eventSource.onerror = () => {
+      console.warn("[SignalSSE] Connection error — will auto-reconnect");
+    };
+  }
+
+  disconnect(): void {
+    this.eventSource?.close();
+    this.eventSource = null;
+  }
+
+  on(channel: string, callback: (data: any) => void): () => void {
+    if (!this.listeners.has(channel)) {
+      this.listeners.set(channel, new Set());
+    }
+    this.listeners.get(channel)!.add(callback);
+    return () => {
+      this.listeners.get(channel)?.delete(callback);
+    };
+  }
+}
+
+// ─── React Hook: useSignalStream ─────────────────────────────────────────────
 
 export function createSignalStream(config: {
   tenantId: string;
@@ -202,36 +288,4 @@ export function createSignalStream(config: {
     config.channels || ["signal.*"],
     config.getToken
   );
-}
-
-/**
- * Create a signal stream pre-configured for the analytics channel.
- * Subscribes to real-time conversion events, performance alerts, and funnel updates.
- */
-export function createAnalyticsStream(config: {
-  tenantId: string;
-  userId: string;
-  getToken?: () => string | null;
-  onConversion?: (events: unknown[]) => void;
-  onPerformanceAlert?: (alert: { metric: string; value: number; threshold: number }) => void;
-}): SignalStream {
-  const stream = new SignalStream(
-    config.tenantId,
-    config.userId,
-    ["analytics", "analytics.*", "signal.*"],
-    config.getToken
-  );
-
-  stream.on("analytics", (msg: StreamMessage) => {
-    const payload = msg.payload as { data?: AnalyticsStreamEvent } & AnalyticsStreamEvent;
-    const event = payload?.data || payload;
-    if (event.type === "conversion_batch" && event.events && config.onConversion) {
-      config.onConversion(event.events);
-    }
-    if (event.type === "performance_alert" && event.alert && config.onPerformanceAlert) {
-      config.onPerformanceAlert(event.alert);
-    }
-  });
-
-  return stream;
 }

@@ -21,7 +21,7 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from "recharts";
-import { useSpineProjection } from "../spine/spine-client";
+import { useHydrateProjection } from "../hydration";
 import { ReadinessBar } from "../spine/readiness-bar";
 
 interface MarketingProjection {
@@ -43,11 +43,11 @@ interface MarketingProjection {
 }
 
 const channelColors = [
-  "var(--iw-primary)",
-  "var(--iw-pink)",
+  "var(--iw-marketing)",
+  "var(--iw-success)",
   "var(--iw-blue)",
-  "var(--iw-blue-deep)",
-  "var(--iw-primary-light)",
+  "var(--iw-warning)",
+  "var(--iw-purple)",
 ];
 
 const statusColors: Record<string, string> = {
@@ -59,7 +59,11 @@ const statusColors: Record<string, string> = {
 };
 
 export function MarketingDashboard() {
-  const { data: projection, loading, error } = useSpineProjection<MarketingProjection>("marketing");
+  const {
+    data: projection,
+    loading,
+    error,
+  } = useHydrateProjection<MarketingProjection>("marketing");
 
   if (loading) {
     return (
@@ -120,7 +124,7 @@ export function MarketingDashboard() {
           value={`$${Math.round(summary.revenueInfluenced / 1000)}K`}
           change="This quarter"
           icon={<MousePointerClick className="w-4 h-4" />}
-          color="var(--iw-primary)"
+          color="var(--iw-purple)"
         />
       </div>
 

@@ -14,11 +14,11 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
-import { useSpineProjection } from "../../spine/spine-client";
+import { useHydrateProjection } from "../../hydration/use-hydrate-projection";
 import { ReadinessBar } from "../../spine/readiness-bar";
 
 export function SalesOpsDashboard() {
-  const { data: projection, loading } = useSpineProjection<any>("sales");
+  const { data: projection, loading } = useHydrateProjection<any>("sales");
 
   if (loading) {
     return (
@@ -73,7 +73,7 @@ export function SalesOpsDashboard() {
           label="Win Rate"
           value={`${summary.winRate || 0}%`}
           icon={<TrendingUp className="w-4 h-4" />}
-          color="var(--iw-primary)"
+          color="var(--iw-purple)"
         />
       </div>
 
@@ -161,7 +161,7 @@ export function SalesOpsDashboard() {
                 <Mail className="w-3 h-3 text-[var(--iw-blue)]" /> Emails
               </span>
               <span className="flex items-center gap-1">
-                <Calendar className="w-3 h-3 text-[var(--iw-primary)]" /> Meetings
+                <Calendar className="w-3 h-3 text-[var(--iw-purple)]" /> Meetings
               </span>
             </div>
           </div>
@@ -183,7 +183,7 @@ export function SalesOpsDashboard() {
                 <Bar dataKey="emails" fill="var(--iw-blue)" radius={[3, 3, 0, 0]} barSize={10} />
                 <Bar
                   dataKey="meetings"
-                  fill="var(--iw-primary)"
+                  fill="var(--iw-purple)"
                   radius={[3, 3, 0, 0]}
                   barSize={10}
                 />

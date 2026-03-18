@@ -56,9 +56,17 @@ import { StakeholderOutcomesView } from "./views/stakeholder-outcomes-view";
 import { EngagementLogView } from "./views/engagement-log-view";
 import { SuccessPlansView } from "./views/success-plans-view";
 import { TaskManagerView } from "./views/task-manager-view";
+import { AccountHealthView } from "./views/account-health-view";
+import { AccountTeamView } from "./views/account-team-view";
+import { TasksCardsView } from "./views/tasks-cards-view";
 import { InsightsView } from "./views/insights-view";
 import { ProductClientView } from "./views/product-client-view";
 import { CompanyGrowthView } from "./views/company-growth-view";
+
+// ─── Cherry-picked from Project Task Organizer ─────────────────────────────
+import { ExecutiveDashboard } from "./executive-dashboard";
+import { RenewalsView } from "./renewals-view";
+import { RiskMatrixView } from "./risk-matrix-view";
 
 const domain = domainConfigs["account-success"];
 
@@ -88,6 +96,12 @@ const navItems: NavItem[] = [
   {
     id: "people-team",
     label: "People & Team",
+    icon: <Users className="w-4 h-4" />,
+    section: "Core",
+  },
+  {
+    id: "account-team",
+    label: "Account Team",
     icon: <Users className="w-4 h-4" />,
     section: "Core",
   },
@@ -139,6 +153,12 @@ const navItems: NavItem[] = [
   },
   // Operations
   {
+    id: "account-health",
+    label: "Account Health",
+    icon: <HeartPulse className="w-4 h-4" />,
+    section: "Executive",
+  },
+  {
     id: "platform-health",
     label: "Health Metrics",
     icon: <Activity className="w-4 h-4" />,
@@ -152,10 +172,17 @@ const navItems: NavItem[] = [
   },
   {
     id: "tasks",
-    label: "Tasks",
+    label: "Task Manager",
     icon: <CheckSquare className="w-4 h-4" />,
     section: "Operations",
     badge: "3",
+  },
+  {
+    id: "tasks-cards",
+    label: "Tasks & Actions",
+    icon: <CheckSquare className="w-4 h-4" />,
+    section: "Operations",
+    badge: "7",
   },
   // Risk & Insights
   {
@@ -164,6 +191,12 @@ const navItems: NavItem[] = [
     icon: <ShieldAlert className="w-4 h-4" />,
     section: "Risk & Insights",
     badge: "2",
+  },
+  {
+    id: "risk-matrix",
+    label: "Risk Matrix",
+    icon: <Activity className="w-4 h-4" />,
+    section: "Risk & Insights",
   },
   {
     id: "engagement-log",
@@ -178,23 +211,29 @@ const navItems: NavItem[] = [
     section: "Risk & Insights",
     badge: "3",
   },
+  // Pipeline
+  {
+    id: "renewals",
+    label: "Renewals",
+    icon: <Calendar className="w-4 h-4" />,
+    section: "Pipeline",
+  },
+  {
+    id: "exec-dashboard",
+    label: "Executive View",
+    icon: <LayoutDashboard className="w-4 h-4" />,
+    section: "Pipeline",
+  },
 ];
 
 interface AccountSuccessShellProps {
   onSwitchDomain: () => void;
-  onOpenIntelligence?: () => void;
 }
 
-export function AccountSuccessShell({
-  onSwitchDomain,
-  onOpenIntelligence,
-}: AccountSuccessShellProps) {
+export function AccountSuccessShell({ onSwitchDomain }: AccountSuccessShellProps) {
   const [activeView, setActiveView] = useState("dashboard");
   const [collapsed, setCollapsed] = useState(false);
-  const [internalIntelligenceOpen, setInternalIntelligenceOpen] = useState(false);
-
-  const setIntelligenceOpen = onOpenIntelligence || setInternalIntelligenceOpen;
-  const intelligenceOpen = onOpenIntelligence ? false : internalIntelligenceOpen; // If external, internal is always closed or ignored
+  const [intelligenceOpen, setIntelligenceOpen] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
   const spine = useSpine();
 
@@ -222,6 +261,8 @@ export function AccountSuccessShell({
         return <AccountMasterView />;
       case "people-team":
         return <PeopleTeamView />;
+      case "account-team":
+        return <AccountTeamView />;
       case "business-context":
         return <BusinessContextView />;
       case "strategic-objectives":
@@ -236,12 +277,16 @@ export function AccountSuccessShell({
         return <ValueStreamsView />;
       case "api-portfolio":
         return <ApiPortfolioView />;
+      case "account-health":
+        return <AccountHealthView />;
       case "platform-health":
         return <PlatformHealthView />;
       case "initiatives":
         return <InitiativesView />;
       case "tasks":
         return <TaskManagerView />;
+      case "tasks-cards":
+        return <TasksCardsView />;
       case "risk-register":
         return <RiskRegisterView />;
       case "engagement-log":
@@ -252,6 +297,13 @@ export function AccountSuccessShell({
         return <ProductClientView />;
       case "company-growth":
         return <CompanyGrowthView />;
+      // Cherry-picked views from Project Task Organizer
+      case "exec-dashboard":
+        return <ExecutiveDashboard />;
+      case "renewals":
+        return <RenewalsView />;
+      case "risk-matrix":
+        return <RiskMatrixView />;
       default:
         return (
           <div className="flex items-center justify-center h-full">
@@ -270,6 +322,7 @@ export function AccountSuccessShell({
     dashboard: "Home",
     "account-master": "Account Master",
     "people-team": "People & Team",
+    "account-team": "Account Team",
     "business-context": "Business Context",
     "strategic-objectives": "Strategic Objectives",
     "stakeholder-outcomes": "Stakeholder Outcomes",
@@ -277,18 +330,24 @@ export function AccountSuccessShell({
     capabilities: "MuleSoft Capabilities",
     "value-streams": "Value Streams",
     "api-portfolio": "API Portfolio",
+    "account-health": "Account Health",
     "platform-health": "Platform Health Metrics",
     initiatives: "Initiatives",
     tasks: "Task Manager",
+    "tasks-cards": "Tasks & Actions",
     "risk-register": "Risk Register",
     "engagement-log": "Engagement Log",
     insights: "Generated Insights",
     "product-client": "Product Intelligence",
     "company-growth": "Company Growth",
+    // Cherry-picked views
+    "exec-dashboard": "Executive Dashboard",
+    renewals: "Renewal Pipeline",
+    "risk-matrix": "Risk Matrix",
   };
 
   return (
-    <div className="h-screen w-screen flex overflow-hidden font-sans dark bg-background text-foreground">
+    <div className="h-screen w-screen flex overflow-hidden font-sans">
       <DomainSidebar
         domain={domain}
         navItems={navItems}
@@ -345,21 +404,16 @@ export function AccountSuccessShell({
         <main className="flex-1 overflow-hidden bg-background">{renderView()}</main>
       </div>
 
-      {/* L2 Intelligence Overlay — only if NOT external trigger */}
-      {!onOpenIntelligence && (
-        <IntelligenceOverlay
-          isOpen={internalIntelligenceOpen}
-          onClose={() => setInternalIntelligenceOpen(false)}
-        />
-      )}
+      {/* L2 Intelligence Overlay — cognitive layer, never inline */}
+      <IntelligenceOverlay isOpen={intelligenceOpen} onClose={() => setIntelligenceOpen(false)} />
 
       {/* Floating L2 trigger (Sparkle FAB) */}
       <button
         onClick={() => setIntelligenceOpen(true)}
         className="fixed bottom-5 right-5 z-30 w-11 h-11 rounded-full shadow-lg flex items-center justify-center transition-all hover:scale-110"
         style={{
-          background: "linear-gradient(135deg, var(--iw-primary), var(--iw-blue))",
-          boxShadow: "0 4px 20px rgba(14, 165, 233, 0.3)",
+          background: "linear-gradient(135deg, #00BCD4, #9C27B0)",
+          boxShadow: "0 4px 20px rgba(0, 188, 212, 0.3)",
         }}
         title="Open Intelligence (⌘⇧I)"
       >
@@ -388,6 +442,7 @@ function CSMCommandPalette({
     { id: "dashboard", label: "Home Dashboard", icon: "🏠", category: "Core" },
     { id: "account-master", label: "Account Master", icon: "💚", category: "Core" },
     { id: "people-team", label: "People & Team", icon: "👥", category: "Core" },
+    { id: "account-team", label: "Account Team", icon: "👤", category: "Core" },
     { id: "business-context", label: "Business Context", icon: "🏢", category: "Strategy" },
     { id: "strategic-objectives", label: "Strategic Objectives", icon: "🎯", category: "Strategy" },
     { id: "stakeholder-outcomes", label: "Stakeholder Outcomes", icon: "👤", category: "Strategy" },
@@ -395,9 +450,11 @@ function CSMCommandPalette({
     { id: "capabilities", label: "MuleSoft Capabilities", icon: "🔧", category: "Capabilities" },
     { id: "value-streams", label: "Value Streams", icon: "⚡", category: "Capabilities" },
     { id: "api-portfolio", label: "API Portfolio", icon: "📡", category: "Capabilities" },
+    { id: "account-health", label: "Account Health", icon: "💚", category: "Executive" },
     { id: "platform-health", label: "Platform Health Metrics", icon: "📊", category: "Operations" },
     { id: "initiatives", label: "Initiatives", icon: "🚀", category: "Operations" },
     { id: "tasks", label: "Task Manager", icon: "✅", category: "Operations" },
+    { id: "tasks-cards", label: "Tasks & Actions", icon: "📋", category: "Operations" },
     { id: "risk-register", label: "Risk Register", icon: "🛡️", category: "Risk & Insights" },
     { id: "engagement-log", label: "Engagement Log", icon: "💬", category: "Risk & Insights" },
     { id: "insights", label: "Generated Insights", icon: "💡", category: "Risk & Insights" },

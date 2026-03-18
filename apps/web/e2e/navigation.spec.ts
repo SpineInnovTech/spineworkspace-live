@@ -4,34 +4,34 @@
 import { test, expect } from "@playwright/test";
 
 test.describe("Navigation between marketing pages", () => {
-  test.skip("Landing → Platform → Pricing (no redirects)", async ({ page }) => {
-    // Depends on Header/nav rendering; may fail if app renders blank in test env
-    await page.goto("/", { waitUntil: "load" });
+  test("Landing → Product → Contact (no redirects)", async ({ page }) => {
+    await page.goto("/", { waitUntil: "domcontentloaded" });
     await expect(page).toHaveURL(/\/$/);
 
-    await page.locator('a[href="/platform"]').click();
-    await page.waitForURL(/\/platform/);
-    await expect(page).toHaveURL(/\/platform/);
+    await page.click('a[href="/product"]');
+    await page.waitForURL(/\/product/);
+    await expect(page).toHaveURL(/\/product/);
 
-    await page.locator('a[href="/pricing"]').click();
-    await page.waitForURL(/\/pricing/);
-    await expect(page).toHaveURL(/\/pricing/);
+    await page.click('a[href="/contact"]');
+    await page.waitForURL(/\/contact/);
+    await expect(page).toHaveURL(/\/contact/);
   });
 
-  test.skip("Platform page has link to home or pricing", async ({ page }) => {
-    await page.goto("/platform", { waitUntil: "load" });
-    const homeOrPricing = page.locator('a[href="/"], a[href="/pricing"]').first();
-    await expect(homeOrPricing).toBeVisible({ timeout: 15000 });
+  test("Product page has link to contact or home", async ({ page }) => {
+    await page.goto("/product", { waitUntil: "domcontentloaded" });
+    const homeOrContact = page.locator('a[href="/"], a[href="/contact"]').first();
+    await expect(homeOrContact).toBeVisible();
   });
 });
 
 test.describe("Navigation to app", () => {
-  test.skip("Sign in / Get started links go to /app", async ({ page }) => {
-    await page.goto("/", { waitUntil: "load" });
-    const appLink = page.locator('a[href="/app"]').first();
-    await expect(appLink).toBeVisible({ timeout: 15000 });
+  test("Sign in / Get started links go to /app", async ({ page }) => {
+    await page.goto("/", { waitUntil: "domcontentloaded" });
+    // Nav uses APP_LOGIN_URL (/app) and APP_SIGNUP_URL (/app?signup=1)
+    const appLink = page.locator('a[href="/app"], a[href^="/app?"]').first();
+    await expect(appLink).toBeVisible();
     await appLink.click();
-    await page.waitForURL(/\/app/, { timeout: 15000 });
+    await page.waitForURL(/\/app/);
     await expect(page).toHaveURL(/\/app/);
   });
 });

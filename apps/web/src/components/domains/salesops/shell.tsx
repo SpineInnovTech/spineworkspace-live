@@ -101,7 +101,7 @@ export function SalesOpsShell({ onSwitchDomain }: SalesOpsShellProps) {
   };
 
   return (
-    <div className="h-screen w-screen flex overflow-hidden font-sans dark bg-background text-foreground">
+    <div className="h-screen w-screen flex overflow-hidden font-sans">
       <DomainSidebar
         domain={domain}
         navItems={navItems}

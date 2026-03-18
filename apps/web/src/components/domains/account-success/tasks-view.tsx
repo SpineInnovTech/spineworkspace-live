@@ -20,6 +20,7 @@ import {
   Check,
 } from "lucide-react";
 import { tasks as allTasks, getPriorityColor, type CSMTask } from "./csm-data";
+import { EmptyState } from "../../ui/empty-state";
 
 type GroupBy = "due-date" | "assignee" | "account" | "priority" | "none";
 
@@ -190,35 +191,47 @@ export function TasksView() {
       </div>
 
       <div className="flex-1 overflow-y-auto p-6 space-y-6">
-        {sortedKeys.map((groupName) => (
-          <div key={groupName}>
-            <div className="flex items-center gap-2 mb-3">
-              <GroupIcon groupBy={groupBy} name={groupName} />
-              <h3 className="text-sm capitalize" style={{ fontWeight: 600 }}>
-                {groupName}
-              </h3>
-              <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-secondary text-muted-foreground">
-                {grouped[groupName].length}
-              </span>
+        {sortedKeys.length === 0 ? (
+          <EmptyState
+            variant={
+              search || statusFilter !== "all" || priorityFilter !== "all"
+                ? "no-results"
+                : "no-tasks"
+            }
+            ctaLabel={
+              search || statusFilter !== "all" || priorityFilter !== "all" ? undefined : "New Task"
+            }
+            onAction={
+              search || statusFilter !== "all" || priorityFilter !== "all"
+                ? undefined
+                : () => console.log("Create task")
+            }
+          />
+        ) : (
+          sortedKeys.map((groupName) => (
+            <div key={groupName}>
+              <div className="flex items-center gap-2 mb-3">
+                <GroupIcon groupBy={groupBy} name={groupName} />
+                <h3 className="text-sm capitalize" style={{ fontWeight: 600 }}>
+                  {groupName}
+                </h3>
+                <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-secondary text-muted-foreground">
+                  {grouped[groupName].length}
+                </span>
+              </div>
+              <div className="space-y-1">
+                {grouped[groupName].map((task) => (
+                  <TaskRow
+                    key={task.id}
+                    task={task}
+                    selected={selectedTasks.has(task.id)}
+                    onToggle={() => toggleTask(task.id)}
+                    onSelect={() => toggleSelect(task.id)}
+                  />
+                ))}
+              </div>
             </div>
-            <div className="space-y-1">
-              {grouped[groupName].map((task) => (
-                <TaskRow
-                  key={task.id}
-                  task={task}
-                  selected={selectedTasks.has(task.id)}
-                  onToggle={() => toggleTask(task.id)}
-                  onSelect={() => toggleSelect(task.id)}
-                />
-              ))}
-            </div>
-          </div>
-        ))}
-        {sortedKeys.length === 0 && (
-          <div className="text-center py-12">
-            <CheckCircle className="w-10 h-10 text-[var(--iw-success)] mx-auto mb-3" />
-            <p className="text-sm text-muted-foreground">No tasks match your filters</p>
-          </div>
+          ))
         )}
       </div>
     </div>
