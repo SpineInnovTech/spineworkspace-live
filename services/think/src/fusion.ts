@@ -398,6 +398,7 @@ function buildEvidenceRefs(
 
 export async function fuseSources(
   db: D1Database,
+  knowledge: Fetcher | undefined,
   entity_type: string,
   entity_id: string,
   tenant_id: string,
@@ -410,12 +411,15 @@ export async function fuseSources(
     enableSemanticSearch?: boolean;
     /** §17.1: When false, exclude Knowledge UI (Flow C compounding) from semantic search. Default true. */
     includeKnowledgeUI?: boolean;
+    /** When true, restrict Flow C reads to approved compounding memory only. */
+    approvedOnlyKnowledgeUI?: boolean;
   } = {}
 ): Promise<FusedSources> {
   const lookbackHours = options.lookbackHours || 72;
   const aiApiKey = options.openrouterApiKey || options.openaiApiKey;
   const aiProvider = options.openrouterApiKey ? "openrouter" : "openai";
   const includeKnowledgeUI = options.includeKnowledgeUI !== false;
+  const approvedOnlyKnowledgeUI = options.approvedOnlyKnowledgeUI === true;
 
   const fetchPromises: [
     Promise<{ signals: any[]; metrics: any[]; events: any[] }>,
@@ -429,17 +433,19 @@ export async function fuseSources(
   ] = [
     fetchSpineData(db, tenant_id, entity_type, entity_id, lookbackHours),
     fetchContextData(db, tenant_id, entity_type, entity_id),
-    fetchAiMemoryData(db, tenant_id, entity_type, entity_id),
+    approvedOnlyKnowledgeUI
+      ? Promise.resolve({ sessions: [], insights: [] })
+      : fetchAiMemoryData(db, tenant_id, entity_type, entity_id),
     options.enableSemanticSearch && aiApiKey
       ? performEntitySemanticLookup(
           db,
-          undefined,
+          knowledge,
           { apiKey: aiApiKey, provider: aiProvider },
           tenant_id,
           entity_type,
           entity_id,
           options.semanticQuery,
-          { topK: 10, minScore: 0.5, includeKnowledgeUI }
+          { topK: 10, minScore: 0.5, includeKnowledgeUI, approvedOnly: approvedOnlyKnowledgeUI }
         )
           .then((r) => ({
             chunks: r.chunks,

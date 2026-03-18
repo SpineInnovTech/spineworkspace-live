@@ -159,17 +159,25 @@ app.post("/v1/think/analyze", async (c) => {
     c.env.SUPABASE_URL && c.env.SUPABASE_SERVICE_KEY
       ? (tid: string) => getTenantAllowedEntityTypes(c.env, tid)
       : undefined;
-  const getLinkKnowledgeUI = c.env.WORKFLOW
+  const getKnowledgeReadPolicy = c.env.WORKFLOW
     ? (tid: string) =>
         c.env
           .WORKFLOW!.fetch(
             `https://workflow/internal/tenant-config/link-knowledge-ui?tenant_id=${encodeURIComponent(tid)}`
           )
           .then((r) => r.json())
-          .then((d: any) => d?.link ?? true)
-          .catch(() => true)
+          .then((d: any) => ({
+            includeKnowledgeUI: d?.link ?? true,
+            approvedOnly: d?.approved_only ?? false,
+          }))
+          .catch(() => ({ includeKnowledgeUI: true, approvedOnly: false }))
     : undefined;
-  const engine = new SignalEngine(c.env.DB, getAllowedEntityTypes, getLinkKnowledgeUI);
+  const engine = new SignalEngine(
+    c.env.DB,
+    c.env.KNOWLEDGE,
+    getAllowedEntityTypes,
+    getKnowledgeReadPolicy
+  );
 
   try {
     const result = await engine.analyzeEntity(tenantId, entity_type, entity_id);
@@ -790,17 +798,25 @@ export const queue = {
       env.SUPABASE_URL && supabaseKey
         ? (tid: string) => getTenantAllowedEntityTypes(env, tid)
         : undefined;
-    const getLinkKnowledgeUI = env.WORKFLOW
+    const getKnowledgeReadPolicy = env.WORKFLOW
       ? (tid: string) =>
           env
             .WORKFLOW!.fetch(
               `https://workflow/internal/tenant-config/link-knowledge-ui?tenant_id=${encodeURIComponent(tid)}`
             )
             .then((r) => r.json())
-            .then((d: any) => d?.link ?? true)
-            .catch(() => true)
+            .then((d: any) => ({
+              includeKnowledgeUI: d?.link ?? true,
+              approvedOnly: d?.approved_only ?? false,
+            }))
+            .catch(() => ({ includeKnowledgeUI: true, approvedOnly: false }))
       : undefined;
-    const engine = new SignalEngine(env.DB, getAllowedEntityTypes, getLinkKnowledgeUI);
+    const engine = new SignalEngine(
+      env.DB,
+      env.KNOWLEDGE,
+      getAllowedEntityTypes,
+      getKnowledgeReadPolicy
+    );
 
     for (const message of batch.messages) {
       const body = message.body || {};

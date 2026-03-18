@@ -96,6 +96,35 @@ const ROUTES: [string, RouteTarget][] = [
   ["/webhooks", "WEBHOOK_INGRESS"],
 ];
 
+const WEBHOOK_INGRESS_PROVIDERS = new Set(["hubspot", "salesforce", "github", "slack-workflow"]);
+const CONNECTOR_WEBHOOK_PROVIDERS = new Set([
+  "hubspot",
+  "salesforce",
+  "stripe",
+  "github",
+  "slack",
+  "razorpay",
+  "discord",
+  "notion",
+  "ai-relay",
+  "asana",
+  "webflow",
+  "cron",
+  "loader",
+  "brainstorm",
+  "neutron",
+  "data-sync",
+  "scheduler",
+  "linkedin",
+  "canva",
+  "pipedrive",
+  "google-ads",
+  "meta",
+  "whatsapp",
+  "vercel",
+  "todoist",
+]);
+
 /**
  * Route to either an external Worker (via service binding) or an internal handler
  */
@@ -167,23 +196,26 @@ function routeWebhookIngressRequest(request: Request, env: Env): Promise<Respons
   }
 
   const url = new URL(request.url);
+  const path = url.pathname.toLowerCase();
+
+  if (path.startsWith("/webhooks/slack/")) {
+    return env.WEBHOOK_INGRESS.fetch(request);
+  }
 
   // Route specific provider webhooks
-  const providerMatch = url.pathname.match(/^\/webhooks\/([^/]+)$/);
+  const providerMatch = path.match(/^\/webhooks\/([^/]+)$/);
   if (providerMatch) {
     const provider = providerMatch[1];
-    const allowedProviders = [
-      "hubspot",
-      "salesforce",
-      "stripe",
-      "github",
-      "slack",
-      "slack-workflow",
-    ];
 
-    if (!allowedProviders.includes(provider)) {
-      return Promise.resolve(new Response("Unknown webhook provider", { status: 400 }));
+    if (WEBHOOK_INGRESS_PROVIDERS.has(provider)) {
+      return env.WEBHOOK_INGRESS.fetch(request);
     }
+
+    if (CONNECTOR_WEBHOOK_PROVIDERS.has(provider)) {
+      return routeConnectorRequest(request, env);
+    }
+
+    return Promise.resolve(new Response("Unknown webhook provider", { status: 400 }));
   }
 
   // Route to webhook-ingress service
@@ -907,34 +939,7 @@ async function verifyWebhook(provider: string, request: Request, env: Env): Prom
   }
 
   // Connector webhook providers delegated to Loader (CONNECTOR): verification done there when secret set
-  const CONNECTOR_WEBHOOK_PROVIDERS = [
-    "hubspot",
-    "salesforce",
-    "stripe",
-    "github",
-    "slack",
-    "razorpay", // also verified above when secret set
-    "discord",
-    "notion",
-    "ai-relay",
-    "asana",
-    "webflow",
-    "cron",
-    "loader",
-    "brainstorm",
-    "neutron",
-    "data-sync",
-    "scheduler",
-    "linkedin",
-    "canva",
-    "pipedrive",
-    "google-ads",
-    "meta",
-    "whatsapp",
-    "vercel",
-    "todoist",
-  ];
-  if (CONNECTOR_WEBHOOK_PROVIDERS.includes(provider.toLowerCase())) {
+  if (CONNECTOR_WEBHOOK_PROVIDERS.has(provider.toLowerCase())) {
     return true; // Allow; Loader (CONNECTOR) performs per-tool signature verification
   }
 

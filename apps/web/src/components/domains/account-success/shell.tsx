@@ -37,7 +37,6 @@ import {
 } from "lucide-react";
 import { DomainSidebar, type NavItem } from "../domain-sidebar";
 import { domainConfigs } from "../domain-types";
-import { AccountSuccessDashboard } from "./dashboard";
 import { IntelligenceOverlay } from "./intelligence-overlay";
 import { useSpine } from "../../spine/spine-client";
 
@@ -64,7 +63,7 @@ import { ProductClientView } from "./views/product-client-view";
 import { CompanyGrowthView } from "./views/company-growth-view";
 
 // ─── Cherry-picked from Project Task Organizer ─────────────────────────────
-import { ExecutiveDashboard } from "./executive-dashboard";
+import { ExecutiveDashboardWired } from "./executive-dashboard-wired";
 import { RenewalsView } from "./renewals-view";
 import { RiskMatrixView } from "./risk-matrix-view";
 
@@ -256,7 +255,7 @@ export function AccountSuccessShell({ onSwitchDomain }: AccountSuccessShellProps
   const renderView = () => {
     switch (activeView) {
       case "dashboard":
-        return <AccountSuccessDashboard />;
+        return <ExecutiveDashboardWired />;
       case "account-master":
         return <AccountMasterView />;
       case "people-team":
@@ -299,7 +298,7 @@ export function AccountSuccessShell({ onSwitchDomain }: AccountSuccessShellProps
         return <CompanyGrowthView />;
       // Cherry-picked views from Project Task Organizer
       case "exec-dashboard":
-        return <ExecutiveDashboard />;
+        return <ExecutiveDashboardWired />;
       case "renewals":
         return <RenewalsView />;
       case "risk-matrix":
@@ -381,11 +380,19 @@ export function AccountSuccessShell({ onSwitchDomain }: AccountSuccessShellProps
               </span>
             </button>
             {/* Quick Add */}
-            <button className="p-2 rounded-lg hover:bg-secondary transition-colors">
+            <button
+              className="p-2 rounded-lg hover:bg-secondary transition-colors"
+              title="Quick add"
+              aria-label="Quick add"
+            >
               <Plus className="w-4 h-4 text-muted-foreground" />
             </button>
             {/* Notifications */}
-            <button className="p-2 rounded-lg hover:bg-secondary transition-colors relative">
+            <button
+              className="p-2 rounded-lg hover:bg-secondary transition-colors relative"
+              title="Notifications"
+              aria-label="Notifications"
+            >
               <Bell className="w-4 h-4 text-muted-foreground" />
               <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-[var(--iw-danger)]" />
             </button>

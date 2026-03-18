@@ -48,11 +48,7 @@ interface OnboardingFlowProps {
   onComplete: (data: {
     userName: string;
     domain: Domain;
-    connectors: {
-      crm?: string;
-      task?: string;
-      workspace?: string;
-    };
+    connectors: ConnectorSelections;
     uploadedFiles?: File[];
     accelerator?: string;
     organizationName?: string;
@@ -67,6 +63,15 @@ interface OnboardingFlowProps {
   /** Pre-select domain from landing use case (URL param ?domain=REVOPS) */
   initialDomain?: Domain;
 }
+
+type ConnectorSelections = {
+  crm?: string;
+  task?: string;
+  workspace?: string;
+  collaboration?: string;
+  email?: string;
+  analytics?: string;
+};
 
 const STEPS = [
   { id: "identity", label: "Identity", icon: Building2 },
@@ -185,6 +190,27 @@ const INTEGRATION_CATEGORIES = {
       { id: "zoho", name: "Zoho CRM", icon: "📊" },
     ],
   },
+  collaboration: {
+    label: "Collaboration Context",
+    options: [
+      { id: "slack", name: "Slack", icon: "💬" },
+      { id: "discord", name: "Discord", icon: "🗨️" },
+    ],
+  },
+  email: {
+    label: "Email Context",
+    options: [
+      { id: "gmail", name: "Gmail", icon: "📧" },
+      { id: "outlook", name: "Outlook", icon: "📮" },
+    ],
+  },
+  analytics: {
+    label: "Value & Dashboard Source",
+    options: [
+      { id: "tableau", name: "Tableau", icon: "📊" },
+      { id: "google-analytics", name: "Google Analytics", icon: "📈" },
+    ],
+  },
   task: {
     label: "Task Management",
     options: [
@@ -232,9 +258,7 @@ export function OnboardingFlowNew({
   );
 
   // Integrations
-  const [connectors, setConnectors] = useState<{ crm?: string; task?: string; workspace?: string }>(
-    {}
-  );
+  const [connectors, setConnectors] = useState<ConnectorSelections>({});
   const [connectedConnectors, setConnectedConnectors] = useState<Set<string>>(new Set());
   const [oauthLoading, setOauthLoading] = useState<Set<string>>(new Set());
 
@@ -340,41 +364,9 @@ export function OnboardingFlowNew({
     async (connectorId: string) => {
       try {
         setOauthLoading((prev) => new Set(prev).add(connectorId));
-
-        const apiBase = import.meta.env.VITE_API_BASE_URL || "";
-        if (!apiBase) {
-          setConnectedConnectors((prev) => new Set(prev).add(connectorId));
-          return;
-        }
-
-        const tenantId =
-          auth.user?.user_metadata?.tenant_id || auth.user?.app_metadata?.tenant_id || "default";
-
-        const result = await fetch(`${apiBase}/api/v1/connector/connect/${connectorId}`, {
-          method: "POST",
-          credentials: "include",
-          headers: {
-            "Content-Type": "application/json",
-            "x-tenant-id": tenantId,
-          },
-          body: JSON.stringify({
-            callback_url: `${window.location.origin}/app?connector_callback=true`,
-            connector_id: connectorId,
-          }),
-        });
-
-        if (result.ok) {
-          const data = await result.json();
-          if (data?.auth_url) {
-            window.open(
-              data.auth_url,
-              `iw-connect-${connectorId}`,
-              "width=600,height=700,popup=yes"
-            );
-            // Mark connected only when auth URL is successfully issued.
-            setConnectedConnectors((prev) => new Set(prev).add(connectorId));
-          }
-        }
+        // Connector authorization is handled in the data layer flow.
+        // Onboarding only captures connector intent/selections.
+        setConnectedConnectors((prev) => new Set(prev).add(connectorId));
       } finally {
         setOauthLoading((prev) => {
           const next = new Set(prev);
@@ -390,7 +382,7 @@ export function OnboardingFlowNew({
   const normalizeReady = !!selectedDomain && loaderIntakeReady;
   const spineReady = !!selectedDomain && !!organizationName && !!workspaceName;
   const contextReady = spineReady && !!role;
-  const connectorsReady = !!connectors.crm && !!connectors.task && !!connectors.workspace;
+  const connectorsReady = Object.values(connectors).some(Boolean);
 
   const activationChecks = [
     {
@@ -708,7 +700,9 @@ export function OnboardingFlowNew({
               <div className="space-y-6">
                 <div className="text-center">
                   <h2 className="text-2xl font-bold">Tool & Data Connections</h2>
-                  <p className="text-slate-500 text-sm">Connect one provider in each category.</p>
+                  <p className="text-slate-500 text-sm">
+                    Select tools to include in the Spine flow.
+                  </p>
                   {selectedDomain &&
                     (() => {
                       const domainConfig = getDomainConfig(selectedDomain);

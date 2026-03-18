@@ -47,7 +47,7 @@ describe("Think: Fusion", () => {
   it("fuseSources() returns missing plane markers when DB has no rows", async () => {
     const db = createMockD1();
 
-    const result = await fuseSources(db, "client", "client-001", "tenant-001");
+    const result = await fuseSources(db, undefined, "client", "client-001", "tenant-001");
 
     expect(result.plane_status.A).toBe("empty");
     expect(result.plane_status.B).toBe("empty");

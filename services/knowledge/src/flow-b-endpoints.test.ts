@@ -1,4 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
+import { createSearchService } from "./search";
 
 // Mock neon serverless
 vi.mock("@neondatabase/serverless", () => ({
@@ -167,6 +168,47 @@ describe("Flow B Endpoints", () => {
 
       const res = await app.fetch(req, baseEnv);
       expect(res.status).toBe(400);
+    });
+  });
+
+  describe("POST /knowledge/search/sessions", () => {
+    it("should pass approved_only through to the search service", async () => {
+      const searchSessions = vi.fn().mockResolvedValue([
+        {
+          session_id: "memory-1",
+          summary: "Approved memory",
+          created_at: "2026-03-16T00:00:00.000Z",
+        },
+      ]);
+      (createSearchService as any).mockReturnValue({
+        searchSessions,
+        searchDocuments: vi.fn().mockResolvedValue([]),
+        searchHybrid: vi.fn().mockResolvedValue([]),
+      });
+
+      const mod = await import("./index");
+      const app = mod.default;
+
+      const req = new Request("http://localhost/knowledge/search/sessions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-tenant-id": "tenant-123",
+        },
+        body: JSON.stringify({
+          query: "approved memory",
+          approved_only: true,
+          limit: 5,
+        }),
+      });
+
+      const res = await app.fetch(req, baseEnv);
+      expect(res.status).toBe(200);
+      expect(searchSessions).toHaveBeenCalledWith(
+        "tenant-123",
+        "approved memory",
+        expect.objectContaining({ approvedOnly: true, topK: 10 })
+      );
     });
   });
 });

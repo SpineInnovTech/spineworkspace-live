@@ -7,6 +7,8 @@ Documentation is **derived from the codebase**. When in doubt, treat these as th
 - **Glossary:** [GLOSSARY_INDEX.md](GLOSSARY_INDEX.md) — single index of all terms and abbreviations (A–Z + headers + layer quick ref)
 - **Brand:** [PRODUCT_BRAND_COLOR_GUIDE.md](PRODUCT_BRAND_COLOR_GUIDE.md) — **only** source for product colors and logos; no other palettes or marks
 - **API routes:** `docs/API_ROUTES.md` ← generated from `services/gateway/src/index.ts`
+- **Production runtime map:** [architecture/PRODUCTION_SERVICE_RUNTIME_MAP.md](architecture/PRODUCTION_SERVICE_RUNTIME_MAP.md) — Gateway ingress vs consolidated/background/external services
+- **Initial hydration rule:** [architecture/INITIAL_HYDRATION_AND_ENTITY360_BOUNDARY.md](architecture/INITIAL_HYDRATION_AND_ENTITY360_BOUNDARY.md) — hydrate first, link later; Entity 360 is not part of first load
 - **Getting started:** `docs/GETTING_STARTED.md` ← from `package.json` and repo scripts
 - **Architecture:** `docs/architecture/` — all architecture docs; index: [architecture/SYSTEM_ARCHITECTURE_INDEX.md](architecture/SYSTEM_ARCHITECTURE_INDEX.md); one-pager: [architecture/ARCHITECTURE.md](architecture/ARCHITECTURE.md)
 

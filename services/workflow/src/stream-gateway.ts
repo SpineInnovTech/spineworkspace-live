@@ -189,7 +189,7 @@ export class SignalStreamDO extends DurableObject {
     }
   }
 
-  async webSocketClose(ws: WebSocket, code: number, reason: string): Promise<void> {
+  async webSocketClose(ws: WebSocket, _code: number, _reason: string): Promise<void> {
     this.sessions.delete(ws);
   }
 
@@ -827,6 +827,280 @@ app.get("/room/:roomId/state", async (c) => {
 // These are composite views aggregating from Pipeline + Knowledge stores
 // =============================================================================
 
+async function fetchSpineEntities(
+  c: any,
+  tenantId: string,
+  entityType: string,
+  limit = 100
+): Promise<any[]> {
+  try {
+    const response = await c.env.SPINE.fetch(
+      new Request(
+        `http://spine/api/entities?type=${encodeURIComponent(entityType)}&limit=${limit}`,
+        {
+          headers: { "x-tenant-id": tenantId },
+        }
+      )
+    );
+    if (!response.ok) return [];
+    const payload = (await response.json()) as any;
+    const entities = payload?.entities || payload?.data || [];
+    return Array.isArray(entities) ? entities : [];
+  } catch {
+    return [];
+  }
+}
+
+function readEntityData(entity: any): Record<string, any> {
+  return entity?.data && typeof entity.data === "object" ? entity.data : {};
+}
+
+function sourceOf(entity: any): string {
+  return (
+    entity?.source ||
+    readEntityData(entity).source ||
+    readEntityData(entity).source_system ||
+    "spine"
+  );
+}
+
+function toAccount(entity: any): any {
+  const data = readEntityData(entity);
+  return {
+    id: entity.id || entity.source_id || data.account_id || data.id || crypto.randomUUID(),
+    name: data.account_name || entity.name || data.name || "Unknown Account",
+    industry: data.industry_vertical || data.industry || "Unknown",
+    arr: Number(data.arr || data.estimated_value_usd || data.value || 0),
+    healthScore: Number(data.health_score || data.score || 0),
+    renewalDate: data.renewal_date || data.next_renewal_date || null,
+    renewalConfidence: Number(data.renewal_confidence || 0),
+    growth: data.growth || "stable",
+    assignedCSM: data.assigned_csm || data.owner || "Unassigned",
+    lastInteraction: data.last_interaction_at || data.last_updated_at || entity.updated_at || null,
+    status: data.status || (Number(data.health_score || 0) < 5 ? "atRisk" : "active"),
+    source: sourceOf(entity),
+  };
+}
+
+function toRenewal(entity: any): any {
+  const data = readEntityData(entity);
+  const dateValue = data.renewal_date || data.next_renewal_date;
+  const renewalDate = dateValue ? new Date(dateValue) : null;
+  const days =
+    renewalDate != null
+      ? Math.max(0, Math.ceil((renewalDate.getTime() - Date.now()) / (1000 * 60 * 60 * 24)))
+      : null;
+  return {
+    id: entity.id || entity.source_id || data.renewal_id || crypto.randomUUID(),
+    accountId: data.account_id || data.account_master_id || "unknown",
+    accountName: data.account_name || data.name || "Unknown Account",
+    arr: Number(data.contract_value || data.arr || 0),
+    renewalDate: renewalDate?.toISOString() || null,
+    daysUntilRenewal: days,
+    healthScore: Number(data.health_score || 0),
+    confidence: Number(data.renewal_confidence || 0),
+    status: data.status || "onTrack",
+    expansionPotential: Number(data.expansion_potential || 0),
+    lastInteraction: data.last_interaction_at || entity.updated_at || null,
+    assignedCSM: data.assigned_csm || data.owner || "Unassigned",
+    source: sourceOf(entity),
+  };
+}
+
+function toRisk(entity: any): any {
+  const data = readEntityData(entity);
+  return {
+    id: entity.id || entity.source_id || data.risk_id || crypto.randomUUID(),
+    name: data.risk_name || entity.name || "Risk",
+    description: data.description || data.risk_description || "",
+    likelihood: data.likelihood || "medium",
+    impact: data.impact || "medium",
+    category: data.risk_category || "operational",
+    status: data.status || "active",
+    owner: data.owner || "Unassigned",
+    accountId: data.account_id || data.account_master_id || "unknown",
+    detectedAt: entity.created_at || new Date().toISOString(),
+    source: sourceOf(entity),
+  };
+}
+
+/**
+ * GET /v1/workspace/cs/dashboard/executive
+ * Real projection for CS flagship path (truth + context + signal proof).
+ */
+app.get("/v1/workspace/cs/dashboard/executive", async (c) => {
+  const tenantId = c.req.header("x-tenant-id") || c.req.query("tenantId") || "";
+  const [accountRows, healthRows, riskRows, renewalRows, thinkResult] = await Promise.all([
+    fetchSpineEntities(c, tenantId, "account", 200),
+    fetchSpineEntities(c, tenantId, "account_health", 200),
+    fetchSpineEntities(c, tenantId, "risk_register", 200),
+    fetchSpineEntities(c, tenantId, "renewal", 200),
+    c.env.THINK.fetch(
+      new Request("http://think/v1/signals", { headers: { "x-tenant-id": tenantId } })
+    )
+      .then(async (response) => (response.ok ? response.json() : {}))
+      .catch(() => ({})),
+  ]);
+
+  const healthByAccount = new Map<string, any>();
+  for (const h of healthRows) {
+    const data = readEntityData(h);
+    const accountId = data.account_id || data.account_master_id || h.source_id;
+    if (accountId) healthByAccount.set(String(accountId), h);
+  }
+
+  const accounts = accountRows.map((row) => {
+    const base = toAccount(row);
+    const health = healthByAccount.get(base.id);
+    if (health) {
+      const hData = readEntityData(health);
+      base.healthScore = Number(hData.health_score || hData.score || base.healthScore || 0);
+    }
+    return base;
+  });
+
+  const renewals = renewalRows.map(toRenewal).sort((a, b) => {
+    if (a.daysUntilRenewal == null) return 1;
+    if (b.daysUntilRenewal == null) return -1;
+    return a.daysUntilRenewal - b.daysUntilRenewal;
+  });
+  const risks = riskRows.map(toRisk);
+
+  const signals = Array.isArray((thinkResult as any)?.recent_signals)
+    ? (thinkResult as any).recent_signals
+    : [];
+  const recentInsights = signals.slice(0, 5).map((signal: any) => ({
+    id: signal.id || crypto.randomUUID(),
+    type: signal.severity === "critical" ? "risk" : "warning",
+    title: signal.title || "Signal detected",
+    description: signal.description || "No description available",
+    confidence: Number(signal.confidence || 70),
+    sources: [signal.source || "spine"],
+    accountId: signal.account_id || signal.entity_id || undefined,
+    suggestedAction: signal.action || "Review account context",
+    detectedAt: signal.created_at || new Date().toISOString(),
+  }));
+
+  const sourceCounts = new Map<string, { entities: number; role: string }>();
+  for (const entity of [...accountRows, ...healthRows, ...riskRows, ...renewalRows]) {
+    const src = sourceOf(entity);
+    const data = readEntityData(entity);
+    const role = String(data.source_role || data.integration_role || "unspecified");
+    const existing = sourceCounts.get(src);
+    if (existing) {
+      existing.entities += 1;
+    } else {
+      sourceCounts.set(src, { entities: 1, role });
+    }
+  }
+  const recommendationCounts = new Map<string, number>();
+  for (const signal of signals) {
+    const src = signal?.source || "spine";
+    recommendationCounts.set(src, (recommendationCounts.get(src) || 0) + 1);
+  }
+
+  const proof = Array.from(sourceCounts.entries()).map(([source, details]) => ({
+    source,
+    spine_entities: details.entities,
+    recommendations: recommendationCounts.get(source) || 0,
+    role: details.role,
+  }));
+
+  const totalARR = accounts.reduce((sum, account) => sum + Number(account.arr || 0), 0);
+  const atRiskAccounts = accounts.filter((account) => Number(account.healthScore || 0) < 5);
+  const atRiskARR = atRiskAccounts.reduce((sum, account) => sum + Number(account.arr || 0), 0);
+
+  return c.json({
+    accounts,
+    metrics: {
+      totalARR,
+      atRiskARR,
+      expansionPotential: renewals.reduce(
+        (sum, renewal) => sum + Number(renewal.expansionPotential || 0),
+        0
+      ),
+      avgHealth:
+        accounts.length > 0
+          ? accounts.reduce((sum, account) => sum + Number(account.healthScore || 0), 0) /
+            accounts.length
+          : 0,
+    },
+    upcomingRenewals: renewals.slice(0, 8),
+    recentInsights,
+    tasksDue: risks.slice(0, 5).map((risk) => ({
+      id: risk.id,
+      title: `Mitigate: ${risk.name}`,
+      priority: risk.impact === "high" ? "high" : "medium",
+      dueDate: risk.detectedAt,
+      dueDays: 0,
+      category: "risk",
+      accountName: risk.accountId,
+      source: risk.source,
+    })),
+    proof,
+  });
+});
+
+app.get("/v1/workspace/cs/accounts", async (c) => {
+  const tenantId = c.req.header("x-tenant-id") || c.req.query("tenantId") || "";
+  const rows = await fetchSpineEntities(c, tenantId, "account", 300);
+  return c.json(rows.map(toAccount));
+});
+
+app.get("/v1/workspace/cs/risks", async (c) => {
+  const tenantId = c.req.header("x-tenant-id") || c.req.query("tenantId") || "";
+  const rows = await fetchSpineEntities(c, tenantId, "risk_register", 300);
+  return c.json(rows.map(toRisk));
+});
+
+app.get("/v1/workspace/cs/renewals", async (c) => {
+  const tenantId = c.req.header("x-tenant-id") || c.req.query("tenantId") || "";
+  const rows = await fetchSpineEntities(c, tenantId, "renewal", 300);
+  return c.json(rows.map(toRenewal));
+});
+
+app.get("/v1/workspace/cs/insights", async (c) => {
+  const tenantId = c.req.header("x-tenant-id") || c.req.query("tenantId") || "";
+  const response = await c.env.THINK.fetch(
+    new Request("http://think/v1/signals", { headers: { "x-tenant-id": tenantId } })
+  );
+  const payload = response.ok ? await response.json() : {};
+  const items = Array.isArray((payload as any)?.recent_signals)
+    ? (payload as any).recent_signals
+    : [];
+  return c.json(
+    items.map((signal: any) => ({
+      id: signal.id || crypto.randomUUID(),
+      type: signal.severity === "critical" ? "risk" : "warning",
+      title: signal.title || "Signal detected",
+      description: signal.description || "No description available",
+      confidence: Number(signal.confidence || 70),
+      sources: [signal.source || "spine"],
+      accountId: signal.account_id || signal.entity_id || undefined,
+      suggestedAction: signal.action || "Review account context",
+      detectedAt: signal.created_at || new Date().toISOString(),
+    }))
+  );
+});
+
+app.post("/v1/workspace/cs/insights/:id/act", async (c) => {
+  const insightId = c.req.param("id");
+  const body = await c.req.json().catch(() => ({}));
+  return c.json({
+    success: true,
+    insight_id: insightId,
+    action: body?.action || "review",
+    status: "queued_for_approval",
+    approval_required: true,
+    created_at: new Date().toISOString(),
+  });
+});
+
+app.post("/v1/workspace/cs/insights/:id/dismiss", async (c) => {
+  const insightId = c.req.param("id");
+  return c.json({ success: true, insight_id: insightId, dismissed: true });
+});
+
 /**
  * GET /v1/workspace/dashboard — Composite dashboard for a domain
  * Aggregates: entity counts, signals, readiness, top metrics
@@ -982,7 +1256,7 @@ app.get("/v1/workspace/hydration/manifest", async (c) => {
 /**
  * Helper: Generate domain-specific slots with scope (personal/work/team)
  */
-function generateDomainSlots(ctx: string): any {
+function generateDomainSlots(_ctx: string): any {
   const baseSlots: Record<string, any> = {
     // Personal slots — same for all users
     dashboard: {
@@ -1124,15 +1398,10 @@ app.get("/v1/workspace/view/:viewId", async (c) => {
  */
 app.all("/v1/workspace/csm/*", async (c) => {
   const path = c.req.path.replace("/v1/workspace/csm/", "");
-  const tenantId = c.req.header("x-tenant-id") || "";
-
-  return c.json({
-    domain: "CUSTOMER_SUCCESS",
-    resource: path,
-    tenant_id: tenantId,
-    data: [],
-    last_updated: new Date().toISOString(),
-  });
+  const rewrittenUrl = new URL(c.req.url);
+  rewrittenUrl.pathname = `/v1/workspace/cs/${path}`;
+  const request = new Request(rewrittenUrl.toString(), c.req.raw);
+  return app.fetch(request, c.env, c.executionCtx);
 });
 
 /**

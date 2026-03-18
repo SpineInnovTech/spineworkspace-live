@@ -643,7 +643,7 @@ async function fetchFromStore(
   env: Env,
   context: ViewContext,
   entityType: string,
-  filters?: Record<string, unknown>,
+  _filters?: Record<string, unknown>,
   pagination?: { page: number; limit: number }
 ): Promise<any> {
   try {
@@ -672,7 +672,7 @@ async function fetchFromKnowledge(
   env: Env,
   context: ViewContext,
   entityType: string,
-  filters?: Record<string, unknown>,
+  _filters?: Record<string, unknown>,
   pagination?: { page: number; limit: number }
 ): Promise<any> {
   try {

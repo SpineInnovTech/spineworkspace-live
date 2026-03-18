@@ -30,11 +30,8 @@ type Bindings = {
 type ProviderType =
   | "hubspot"
   | "salesforce"
-  | "pipedrive"
   | "stripe"
-  | "chargebee"
   | "github"
-  | "gitlab"
   | "linear"
   | "jira"
   | "gmail"
@@ -42,7 +39,9 @@ type ProviderType =
   | "intercom"
   | "slack"
   | "notion"
-  | "zendesk";
+  | "zendesk"
+  | "tableau"
+  | "google-drive";
 
 type SyncPhase = "creamy" | "needed";
 
@@ -70,21 +69,20 @@ interface ConnectorStatus {
 }
 
 const PROVIDER_ENTITY_MAP: Record<ProviderType, string[]> = {
-  hubspot: ["contacts", "companies", "deals"],
-  salesforce: ["contacts", "accounts", "opportunities"],
-  pipedrive: ["persons", "organizations", "deals"],
-  stripe: ["customers", "subscriptions", "invoices", "charges"],
-  chargebee: ["customers", "subscriptions", "invoices"],
-  github: ["repositories", "issues", "pull_requests"],
-  gitlab: ["projects", "issues", "merge_requests"],
-  linear: ["issues", "projects", "teams"],
-  jira: ["issues", "projects", "sprints"],
-  gmail: ["messages", "threads"],
-  outlook: ["messages", "events"],
-  intercom: ["contacts", "conversations"],
-  slack: ["channels", "messages"],
-  notion: ["pages", "databases"],
-  zendesk: ["tickets", "users", "organizations"],
+  hubspot: ["contact", "account", "deal"],
+  salesforce: ["contact", "account", "opportunity", "renewal"],
+  stripe: ["account", "subscription", "invoice"],
+  github: ["project", "ticket"],
+  linear: ["ticket"],
+  jira: ["ticket"],
+  gmail: ["interaction_event"],
+  outlook: ["interaction_event"],
+  intercom: ["contact"],
+  slack: ["audience"],
+  notion: ["file"],
+  zendesk: ["ticket"],
+  tableau: ["platform_health_metric", "value_stream"],
+  "google-drive": ["file"],
 };
 
 const app = new Hono<{ Bindings: Bindings }>();

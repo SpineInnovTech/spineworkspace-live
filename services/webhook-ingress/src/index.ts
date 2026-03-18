@@ -100,15 +100,25 @@ app.post("/webhooks/hubspot", async (c) => {
 
   try {
     const events = JSON.parse(body);
-    const first = Array.isArray(events) ? events[0] : events;
+    const normalizedEvents = Array.isArray(events) ? events : [events];
+    const first = normalizedEvents[0];
     const tenantId =
       (await resolveTenantFromHubSpotPortalId(first?.portalId, c.env)) ||
       (await resolveTenantFromAppId(appId, c.env)) ||
       tenantIdFromQuery;
     if (!tenantId) return c.json({ error: "Unknown tenant" }, 401);
+    if (
+      await reserveWebhookDelivery(
+        c.env,
+        "hubspot",
+        extractHubSpotDeliveryId(normalizedEvents, timestampHeader)
+      )
+    ) {
+      return c.json({ success: true, duplicate: true, tenantId });
+    }
     const results = [];
 
-    for (const event of Array.isArray(events) ? events : [events]) {
+    for (const event of normalizedEvents) {
       const result = await processHubSpotEvent(event, tenantId, c.env);
       results.push(result);
 
@@ -170,15 +180,29 @@ app.post("/webhooks/salesforce", async (c) => {
   const body = await c.req.text();
 
   // Salesforce uses certificate-based auth, verify if needed
-  // For now, rely on tenant mapping
-  const tenantId = c.req.query("tenantId");
-
-  if (!tenantId) {
-    return c.json({ error: "Missing tenantId" }, 400);
-  }
+  // Prefer signed organization mapping; allow query fallback only outside production.
+  const tenantIdFromQuery = c.req.query("tenantId") || c.req.query("tenant_id") || null;
+  const signatureHeader = c.req.header("x-salesforce-signature");
 
   try {
     const event = JSON.parse(body);
+    const tenantId =
+      (await resolveTenantFromSalesforceOrgId(event, c.env)) ||
+      (c.env.ENVIRONMENT !== "production" ? tenantIdFromQuery : null);
+
+    if (!tenantId) {
+      return c.json({ error: "Unknown tenant" }, 401);
+    }
+
+    if (
+      await reserveWebhookDelivery(
+        c.env,
+        "salesforce",
+        extractSalesforceDeliveryId(event, signatureHeader)
+      )
+    ) {
+      return c.json({ success: true, duplicate: true, tenantId });
+    }
 
     await processSalesforceEvent(event, tenantId, c.env);
 
@@ -250,6 +274,14 @@ app.post("/webhooks/slack-workflow", async (c) => {
     tenantIdFromKV || (c.env.ENVIRONMENT !== "production" ? tenantIdFromQuery : null);
   if (!tenantId) return c.json({ error: "Unknown tenant" }, 401);
 
+  if (await reserveWebhookDelivery(c.env, "slack-workflow", extractSlackDeliveryId(payload))) {
+    return c.json({
+      outputs: {
+        status: { value: "duplicate" },
+      },
+    });
+  }
+
   await forwardToPipeline(c.env, tenantId, "slack", "workflow_step", payload);
   await broadcastConnectorEvent(
     {
@@ -309,6 +341,10 @@ app.post("/webhooks/slack/interactivity", async (c) => {
     tenantIdFromKV || (c.env.ENVIRONMENT !== "production" ? tenantIdFromQuery : null);
   if (!tenantId) return c.json({ error: "Unknown tenant" }, 401);
 
+  if (await reserveWebhookDelivery(c.env, "slack-interactivity", extractSlackDeliveryId(payload))) {
+    return c.json({ response_type: "ephemeral", text: "Duplicate ignored" });
+  }
+
   await forwardToPipeline(c.env, tenantId, "slack", "interactivity", payload);
   await broadcastConnectorEvent(
     {
@@ -345,6 +381,9 @@ app.post("/webhooks/stripe", async (c) => {
 
   try {
     const event = JSON.parse(body);
+    if (await reserveWebhookDelivery(c.env, "stripe", extractStripeDeliveryId(event))) {
+      return c.json({ received: true, duplicate: true });
+    }
     const tenantId = await resolveTenantFromCustomerId(event.data?.object?.customer, c.env);
 
     if (tenantId) {
@@ -392,25 +431,40 @@ app.post("/webhooks/github", async (c) => {
 
   try {
     const payload = JSON.parse(body);
-    const tenantId = c.req.query("tenantId"); // GitHub apps set this
+    const tenantIdFromQuery = c.req.query("tenantId") || c.req.query("tenant_id") || null;
+    const tenantId =
+      (await resolveTenantFromGitHubInstallation(payload, c.env)) ||
+      (c.env.ENVIRONMENT !== "production" ? tenantIdFromQuery : null);
 
-    if (tenantId) {
-      // Forward to pipeline
-      await forwardToPipeline(c.env, tenantId, "github", eventType || "push", payload);
-
-      await broadcastConnectorEvent(
-        {
-          tenantId,
-          eventType: `github.${eventType}`,
-          entityType: payload.pull_request ? "pull_request" : payload.issue ? "issue" : "push",
-          timestamp: new Date().toISOString(),
-          payload,
-        },
-        c.env
-      );
+    if (!tenantId) {
+      return c.json({ error: "Unknown tenant" }, 401);
     }
 
-    return c.json({ success: true });
+    if (
+      await reserveWebhookDelivery(
+        c.env,
+        "github",
+        extractGitHubDeliveryId(c.req.header("X-GitHub-Delivery"), payload)
+      )
+    ) {
+      return c.json({ success: true, duplicate: true, tenantId });
+    }
+
+    // Forward to pipeline
+    await forwardToPipeline(c.env, tenantId, "github", eventType || "push", payload);
+
+    await broadcastConnectorEvent(
+      {
+        tenantId,
+        eventType: `github.${eventType}`,
+        entityType: payload.pull_request ? "pull_request" : payload.issue ? "issue" : "push",
+        timestamp: new Date().toISOString(),
+        payload,
+      },
+      c.env
+    );
+
+    return c.json({ success: true, tenantId });
   } catch (error) {
     console.error("[GitHub Webhook] Error:", error);
     return c.json({ error: "Processing failed" }, 500);
@@ -482,6 +536,86 @@ async function resolveTenantFromCustomerId(
 
   const mapping = await env.CONNECTOR_STATUS.get(`stripe:${customerId}:tenant`);
   return mapping || null;
+}
+
+async function resolveTenantFromGitHubInstallation(payload: any, env: Env): Promise<string | null> {
+  const installationId = payload?.installation?.id || payload?.installation_id;
+  if (!installationId) return null;
+  return env.CONNECTOR_STATUS.get(`github:installation:${String(installationId)}:tenant`);
+}
+
+async function resolveTenantFromSalesforceOrgId(event: any, env: Env): Promise<string | null> {
+  const changeHeader = event?.payload?.ChangeEventHeader || event?.payload?.changeEventHeader;
+  const orgId =
+    event?.organization_id ||
+    event?.organizationId ||
+    event?.org_id ||
+    event?.orgId ||
+    event?.event?.organization_id ||
+    event?.event?.organizationId ||
+    event?.event?.org_id ||
+    event?.event?.orgId ||
+    event?.payload?.organization_id ||
+    event?.payload?.organizationId ||
+    event?.payload?.org_id ||
+    event?.payload?.orgId ||
+    changeHeader?.organizationId ||
+    changeHeader?.organization_id;
+
+  if (!orgId) return null;
+  return env.CONNECTOR_STATUS.get(`salesforce:org:${String(orgId)}:tenant`);
+}
+
+async function reserveWebhookDelivery(
+  env: Env,
+  provider: string,
+  deliveryId: string | null
+): Promise<boolean> {
+  if (!env.WEBHOOK_LOG || !deliveryId) return false;
+  const key = `delivery:${provider}:${deliveryId}`;
+  const existing = await env.WEBHOOK_LOG.get(key);
+  if (existing) return true;
+  await env.WEBHOOK_LOG.put(key, new Date().toISOString(), { expirationTtl: 86400 * 7 });
+  return false;
+}
+
+function extractHubSpotDeliveryId(events: any[], timestampHeader?: string | null): string | null {
+  const ids = events
+    .map((event) => event?.eventId || event?.id)
+    .filter(Boolean)
+    .map((value) => String(value))
+    .sort();
+  if (ids.length > 0) return ids.join(",");
+  return timestampHeader ? `timestamp:${timestampHeader}` : null;
+}
+
+function extractSalesforceDeliveryId(event: any, signatureHeader?: string | null): string | null {
+  const changeHeader = event?.payload?.ChangeEventHeader || event?.payload?.changeEventHeader;
+  const deliveryId =
+    event?.event?.id ||
+    event?.event?.replayId ||
+    changeHeader?.commitNumber ||
+    changeHeader?.transactionKey ||
+    signatureHeader;
+  return deliveryId ? String(deliveryId) : null;
+}
+
+function extractStripeDeliveryId(event: any): string | null {
+  return event?.id ? String(event.id) : null;
+}
+
+function extractGitHubDeliveryId(headerValue?: string | null, payload?: any): string | null {
+  const deliveryId = headerValue || payload?.delivery || payload?.id;
+  return deliveryId ? String(deliveryId) : null;
+}
+
+function extractSlackDeliveryId(payload: any): string | null {
+  const deliveryId =
+    payload?.workflow_step?.workflow_step_execute_id ||
+    payload?.workflow_step_execute_id ||
+    payload?.trigger_id ||
+    payload?.container?.message_ts;
+  return deliveryId ? String(deliveryId) : null;
 }
 
 async function verifySlackSignature(

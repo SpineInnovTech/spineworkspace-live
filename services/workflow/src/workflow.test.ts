@@ -57,18 +57,10 @@ describe("Workflow Service", () => {
   });
 
   it("should respond to health check", async () => {
-    if (typeof app.request === "function") {
-      const res = await app.request("/health", {}, env());
-      const body = (await res.json()) as any;
-      expect(res.status).toBe(200);
-      expect(body.status).toBe("ok");
-    } else if (app.fetch) {
-      const req = new Request("http://workflow/health");
-      const res = await app.fetch(req, env(), {
-        waitUntil: vi.fn(),
-        passThroughOnException: vi.fn(),
-      });
-      expect(res.status).toBe(200);
-    }
+    const req = new Request("http://workflow/health");
+    const res = await app.fetch(req, env());
+    const body = (await res.json()) as any;
+    expect(res.status).toBe(200);
+    expect(body.status).toBe("ok");
   });
 });

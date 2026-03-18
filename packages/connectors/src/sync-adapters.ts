@@ -110,6 +110,13 @@ export async function syncHubSpot(connector: any, opts: SyncOptions): Promise<Sy
 export async function syncSalesforce(connector: any, opts: SyncOptions): Promise<SyncResult> {
   const limit = opts.phase === "creamy" ? 10 : opts.limit || 100;
   const entities: NormalizedEntity[] = [];
+  const salesforceOrgId =
+    connector?.organizationId ||
+    connector?.orgId ||
+    connector?.config?.organizationId ||
+    connector?.config?.orgId ||
+    connector?.config?.provider_workspace_id ||
+    null;
   const sinceClause = opts.since ? ` WHERE LastModifiedDate > ${opts.since}` : "";
 
   if (!opts.entityType || opts.entityType === "account") {
@@ -127,6 +134,7 @@ export async function syncSalesforce(connector: any, opts: SyncOptions): Promise
           country: r.BillingCountry,
           num_employees: r.NumberOfEmployees,
           website: r.Website,
+          source_org_id: salesforceOrgId,
         },
       }))
     );
@@ -141,27 +149,49 @@ export async function syncSalesforce(connector: any, opts: SyncOptions): Promise
         name: [r.FirstName, r.LastName].filter(Boolean).join(" ") || r.Email || "Unknown",
         source: "salesforce",
         source_id: r.Id,
-        data: { email: r.Email, phone: r.Phone, department: r.Department },
-      }))
-    );
-  }
-  if (!opts.entityType || opts.entityType === "opportunity") {
-    const res = await connector.query(
-      `SELECT Id, Name, Amount, StageName, CloseDate FROM Opportunity${sinceClause} LIMIT ${limit}`
-    );
-    entities.push(
-      ...(res.records || []).map((r: any) => ({
-        entity_type: "opportunity",
-        name: r.Name || "Untitled",
-        source: "salesforce",
-        source_id: r.Id,
         data: {
-          estimated_value_usd: r.Amount,
-          pipeline_stage: r.StageName,
-          expected_close_date: r.CloseDate,
+          email: r.Email,
+          phone: r.Phone,
+          department: r.Department,
+          source_org_id: salesforceOrgId,
         },
       }))
     );
+  }
+  if (!opts.entityType || opts.entityType === "opportunity" || opts.entityType === "renewal") {
+    const res = await connector.query(
+      `SELECT Id, Name, Amount, StageName, CloseDate FROM Opportunity${sinceClause} LIMIT ${limit}`
+    );
+    for (const r of res.records || []) {
+      if (!opts.entityType || opts.entityType === "opportunity") {
+        entities.push({
+          entity_type: "opportunity",
+          name: r.Name || "Untitled",
+          source: "salesforce",
+          source_id: r.Id,
+          data: {
+            estimated_value_usd: r.Amount,
+            pipeline_stage: r.StageName,
+            expected_close_date: r.CloseDate,
+            source_org_id: salesforceOrgId,
+          },
+        });
+      }
+      if (!opts.entityType || opts.entityType === "renewal") {
+        entities.push({
+          entity_type: "renewal",
+          name: r.Name || "Renewal Opportunity",
+          source: "salesforce",
+          source_id: `${r.Id}:renewal`,
+          data: {
+            contract_value: r.Amount,
+            status: r.StageName,
+            renewal_date: r.CloseDate,
+            source_org_id: salesforceOrgId,
+          },
+        });
+      }
+    }
   }
 
   return { entities };
@@ -346,7 +376,7 @@ export async function syncSlack(connector: any, opts: SyncOptions): Promise<Sync
 
 export async function syncGmail(connector: any, opts: SyncOptions): Promise<SyncResult> {
   const limit = opts.phase === "creamy" ? 10 : opts.limit || 50;
-  const messages = (await connector.getMessages?.({ maxResults: limit })) || { messages: [] };
+  const messages = (await connector.listMessages?.({ maxResults: limit })) || { messages: [] };
   return {
     entities: (messages.messages || []).map((m: any) => ({
       entity_type: "interaction_event",
@@ -356,6 +386,48 @@ export async function syncGmail(connector: any, opts: SyncOptions): Promise<Sync
       data: { thread_id: m.threadId, snippet: m.snippet, label_ids: m.labelIds },
     })),
   };
+}
+
+// ── Tableau ───────────────────────────────────────────────────────────────────
+
+export async function syncTableau(connector: any, opts: SyncOptions): Promise<SyncResult> {
+  const limit = opts.phase === "creamy" ? 10 : opts.limit || 50;
+  const entities: NormalizedEntity[] = [];
+
+  const views = (await connector.getViews?.({ pageSize: limit })) || { views: [] };
+  entities.push(
+    ...(views.views || []).map((v: any, idx: number) => ({
+      entity_type: "platform_health_metric",
+      name: v.name || v.id || "Tableau View",
+      source: "tableau",
+      source_id: String(v.id || v.luid || v.name || `tableau-view-${Date.now()}-${idx}`),
+      data: {
+        workbook_name: v.workbook?.name,
+        owner: v.owner?.name,
+        content_url: v.contentUrl,
+        sheet_type: v.sheetType,
+        source_system: "tableau",
+      },
+    }))
+  );
+
+  const workbooks = (await connector.getWorkbooks?.({ pageSize: limit })) || { workbooks: [] };
+  entities.push(
+    ...(workbooks.workbooks || []).map((w: any, idx: number) => ({
+      entity_type: "value_stream",
+      name: w.name || w.id || "Tableau Workbook",
+      source: "tableau",
+      source_id: String(w.id || w.luid || w.name || `tableau-workbook-${Date.now()}-${idx}`),
+      data: {
+        project_name: w.projectName || w.project?.name,
+        owner: w.owner?.name,
+        size: w.size,
+        source_system: "tableau",
+      },
+    }))
+  );
+
+  return { entities };
 }
 
 // ── Outlook ───────────────────────────────────────────────────────────────────
@@ -583,6 +655,7 @@ export const SYNC_REGISTRY: Record<
   mailchimp: syncMailchimp,
   mixpanel: syncMixpanel,
   "google-analytics": syncGoogleAnalytics,
+  tableau: syncTableau,
 };
 
 /**

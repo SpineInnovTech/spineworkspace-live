@@ -7,7 +7,7 @@ import {
   getSerializableCatalog,
 } from "./registry";
 
-const EXPECTED_CATALOG_SIZE = 50;
+const EXPECTED_CATALOG_SIZE = 52;
 
 describe("registry", () => {
   it("validates accelerator and MCP required_connector_ids against catalog", () => {

@@ -32,6 +32,7 @@ export * from "./marketing/segment";
 // Analytics Connectors
 export * from "./analytics/google-analytics";
 export * from "./analytics/mixpanel";
+export * from "./analytics/tableau";
 
 // Compliance Connectors
 export * from "./compliance/indiafilings";
