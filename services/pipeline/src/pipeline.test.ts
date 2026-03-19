@@ -5,21 +5,29 @@
  * normalizer and spine-v2 sub-services.
  */
 
-import { describe, it, expect, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // =============================================================================
 // MOCKS — stub out the sub-services this consolidator imports
 // =============================================================================
 
-vi.mock("../../normalizer/src/index.js", () => ({
+const { normalizerFetch, normalizerQueue, spineFetch } = vi.hoisted(() => ({
+  normalizerFetch: vi.fn(() => new Response("normalizer ok")),
+  normalizerQueue: vi.fn(() => Promise.resolve()),
+  spineFetch: vi.fn(() => new Response("spine ok")),
+}));
+
+vi.mock("../../normalizer/src/index", () => ({
   default: {
-    fetch: vi.fn(() => new Response("normalizer ok")),
-    queue: vi.fn(() => Promise.resolve()),
+    fetch: normalizerFetch,
+    queue: normalizerQueue,
   },
 }));
 
-vi.mock("../../spine-v2/src/index.js", () => ({
-  default: { fetch: vi.fn(() => new Response("spine ok")) },
+vi.mock("../../spine-v2/src/index", () => ({
+  default: { fetch: spineFetch },
+  getSpineTarget: vi.fn(() => null),
+  resolveEntityType: vi.fn((value: string) => value),
 }));
 
 import pipeline from "./index";
@@ -32,6 +40,10 @@ const env = {} as any;
 // =============================================================================
 
 describe("Pipeline (Consolidated Worker)", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
   it("should return health check", async () => {
     const req = new Request("http://pipeline/health");
     const res = await pipeline.fetch(req, env, ctx);
@@ -43,16 +55,14 @@ describe("Pipeline (Consolidated Worker)", () => {
   });
 
   it("should route /normalizer/* to normalizer", async () => {
-    const normalizerWorker = (await import("../../normalizer/src/index.js")).default as any;
     const req = new Request("http://pipeline/normalizer/process");
     await pipeline.fetch(req, env, ctx);
-    expect(normalizerWorker.fetch).toHaveBeenCalled();
+    expect(normalizerFetch).toHaveBeenCalled();
   });
 
   it("should route /spine/* to spine-v2", async () => {
-    const spineWorker = (await import("../../spine-v2/src/index.js")).default as any;
     const req = new Request("http://pipeline/spine/entities");
     await pipeline.fetch(req, env, ctx);
-    expect(spineWorker.fetch).toHaveBeenCalled();
+    expect(spineFetch).toHaveBeenCalled();
   });
 });

@@ -12,6 +12,16 @@
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { DurableObject } from "cloudflare:workers";
+import { resolveTenantAdaptiveSchema } from "../../../packages/types/src/adaptive-schema";
+import {
+  getSuccessEntityAliases,
+  resolveSuccessSchema,
+  type CSCanonicalEntityType,
+  type CSSectionId,
+  type RoleLens,
+  type SectionContract,
+  type SuccessPageProjection,
+} from "../../../packages/types/src/success-schema";
 
 // =============================================================================
 // TYPES
@@ -28,6 +38,8 @@ interface Env {
   KNOWLEDGE: Fetcher;
   THINK: Fetcher;
   ACT?: Fetcher;
+  SUPABASE_URL?: string;
+  SUPABASE_SERVICE_ROLE_KEY?: string;
   ENVIRONMENT?: string;
   MAX_CONNECTIONS_PER_TENANT?: string;
   MAX_CONNECTIONS_PER_USER?: string;
@@ -924,6 +936,618 @@ function toRisk(entity: any): any {
   };
 }
 
+function toContact(entity: any): any {
+  const data = readEntityData(entity);
+  return {
+    id: entity.id || entity.source_id || data.contact_id || crypto.randomUUID(),
+    name: data.full_name || data.contact_name || data.name || entity.name || "Unknown Contact",
+    email: data.email || null,
+    role: data.role_title || data.role || data.stakeholder_type || "Stakeholder",
+    isChampion: Boolean(data.is_champion || data.champion_status),
+    accountId: data.account_id || data.account_master_id || "unknown",
+    lastActivity: data.last_contact_at || data.last_activity || entity.updated_at || null,
+    source: sourceOf(entity),
+  };
+}
+
+function toTeamMember(entity: any) {
+  const data = readEntityData(entity);
+  return {
+    id: entity.id || entity.source_id || data.person_id || crypto.randomUUID(),
+    fullName: data.full_name || data.name || entity.name || "Unknown Team Member",
+    email: data.email || null,
+    role: data.role || data.assignment_role || "Account Team",
+    department: data.department || "Customer Success",
+    region: data.region || null,
+    accountCount: Number(data.account_count || 0),
+    totalArrManaged: Number(data.total_arr_managed || 0),
+    avgHealthScore: Number(data.avg_health_score || 0),
+    atRiskAccountCount: Number(data.at_risk_account_count || 0),
+    source: sourceOf(entity),
+  };
+}
+
+function toTask(entity: any): any {
+  const data = readEntityData(entity);
+  return {
+    id: entity.id || entity.source_id || data.task_id || crypto.randomUUID(),
+    title: data.task_name || data.title || entity.name || "Task",
+    description: data.description || "",
+    priority: data.priority || "medium",
+    status: data.status || "todo",
+    category: data.category || data.source_category || "engagement",
+    owner: data.owner || "Unassigned",
+    accountId: data.account_id || data.account_master_id,
+    accountName: data.account_name || data.account || undefined,
+    dueDate: data.due_date || data.target_completion_date || null,
+    source: sourceOf(entity),
+  };
+}
+
+function toIntegration(entity: any) {
+  const data = readEntityData(entity);
+  return {
+    id: entity.id || entity.source_id || data.integration_id || crypto.randomUUID(),
+    systemName: data.system_name || data.source_system || entity.name || "Integration",
+    integrationType: data.integration_type || "connector",
+    status: data.status || "unknown",
+    lastSyncAt: data.last_sync_at || data.completed_at || entity.updated_at || null,
+    source: sourceOf(entity),
+  };
+}
+
+function toSuccessPlan(entity: any) {
+  const data = readEntityData(entity);
+  return {
+    id: entity.id || entity.source_id || data.success_plan_id || crypto.randomUUID(),
+    accountId: data.account_id || data.account_master_id || "unknown",
+    executiveSummary: data.executive_summary || entity.name || "Success plan",
+    planPeriod: data.plan_period || "Current period",
+    planStatus: data.plan_status || "Active",
+    creationDate: data.creation_date || entity.created_at || null,
+    nextQbrDate: data.next_qbr_date || null,
+    executiveSponsorCustomer: data.executive_sponsor_customer || null,
+    executiveSponsorInternal: data.executive_sponsor_internal || null,
+    source: sourceOf(entity),
+    updatedAt: data.last_updated || entity.updated_at || null,
+  };
+}
+
+function toInsight(entity: any) {
+  const data = readEntityData(entity);
+  return {
+    id: entity.id || entity.source_id || data.insight_id || crypto.randomUUID(),
+    type: data.type || "positive",
+    title: data.title || data.insight_text || entity.name || "Insight",
+    description: data.description || data.recommended_action || "",
+    confidence: Number(data.confidence || 70),
+    sources: [sourceOf(entity)],
+    accountId: data.account_id || data.account_master_id || undefined,
+    suggestedAction: data.recommended_action || "Review",
+    detectedAt: data.date_generated || entity.created_at || new Date().toISOString(),
+  };
+}
+
+function toUsageMetric(entity: any) {
+  const data = readEntityData(entity);
+  return {
+    id: entity.id || entity.source_id || data.metric_id || crypto.randomUUID(),
+    metricName: data.metric_name || data.dimension_name || entity.name || "Metric",
+    currentValue: Number(data.current_value || 0),
+    targetValue: Number(data.target_value || 0),
+    healthStatus: data.health_status || "unknown",
+    trend: data.trend || (Boolean(data.trend_is_good) ? "up" : "stable"),
+    source: sourceOf(entity),
+    updatedAt: data.last_measured || entity.updated_at || null,
+  };
+}
+
+function toTechnicalAsset(entity: any) {
+  const data = readEntityData(entity);
+  return {
+    id: entity.id || entity.source_id || data.asset_id || crypto.randomUUID(),
+    name: data.asset_name || data.service_name || data.api_name || entity.name || "Technical asset",
+    type: data.asset_type || data.service_tier || data.api_type || "asset",
+    healthStatus: data.health_status || "unknown",
+    ownerTeam: data.owner_team || data.technical_owner_customer || "Unknown",
+    source: sourceOf(entity),
+    updatedAt: data.last_sync_from_anypoint || entity.updated_at || null,
+  };
+}
+
+function latestFreshness(rows: any[]): string | null {
+  const timestamps = rows
+    .map(
+      (row) =>
+        readEntityData(row).last_sync_at ||
+        readEntityData(row).last_measured ||
+        row.updated_at ||
+        row.created_at
+    )
+    .filter(Boolean)
+    .map((value) => new Date(value).getTime())
+    .filter((value) => Number.isFinite(value));
+  if (timestamps.length === 0) return null;
+  return new Date(Math.max(...timestamps)).toISOString();
+}
+
+function buildProof(rows: any[], entityType?: string) {
+  const proofMap = new Map<
+    string,
+    { source: string; entityType?: string; updatedAt?: string | null }
+  >();
+  for (const row of rows) {
+    const source = sourceOf(row);
+    const updatedAt = readEntityData(row).last_sync_at || row.updated_at || row.created_at || null;
+    const key = `${source}:${entityType || row.entity_type || ""}`;
+    if (!proofMap.has(key)) {
+      proofMap.set(key, { source, entityType: entityType || row.entity_type, updatedAt });
+    }
+  }
+  return Array.from(proofMap.values());
+}
+
+function buildSectionContract<T>(
+  rows: any[],
+  data: T,
+  actions: Array<{ id: string; label: string; kind: "view" | "act" | "connect" | "review" }>,
+  enabled = true,
+  entityType?: string
+): SectionContract<T> {
+  const count = Array.isArray(data)
+    ? data.length
+    : Object.keys((data as Record<string, unknown>) || {}).length;
+  const status = !enabled ? "empty" : count > 0 ? "ready" : rows.length > 0 ? "partial" : "empty";
+  const coverage = !enabled ? 0 : count > 0 ? 100 : rows.length > 0 ? 50 : 0;
+  return {
+    status,
+    coverage,
+    freshness: latestFreshness(rows),
+    proof: buildProof(rows, entityType),
+    actions,
+    data,
+  };
+}
+
+async function fetchSuccessEntities(
+  c: any,
+  tenantId: string,
+  entityType: CSCanonicalEntityType,
+  limit = 100
+): Promise<any[]> {
+  const aliases = getSuccessEntityAliases(entityType);
+  const responses = await Promise.all(
+    aliases.map((alias) => fetchSpineEntities(c, tenantId, alias, limit))
+  );
+  const deduped = new Map<string, any>();
+  for (const rows of responses) {
+    for (const row of rows) {
+      const key = row.id || row.source_id || `${row.entity_type}:${row.name || row.created_at}`;
+      if (!deduped.has(key)) deduped.set(key, row);
+    }
+  }
+  return Array.from(deduped.values());
+}
+
+async function getSuccessSchemaContext(env: Env, tenantId: string, requestedLens?: RoleLens) {
+  const resolvedAdaptive = await resolveTenantAdaptiveSchema({
+    supabaseUrl: env.SUPABASE_URL,
+    serviceRoleKey: env.SUPABASE_SERVICE_ROLE_KEY,
+    tenantId,
+    requestedLens,
+  });
+  if (!resolvedAdaptive) {
+    return resolveSuccessSchema({
+      domains: ["CUSTOMER_SUCCESS"],
+      connectedConnectors: [],
+      requestedLens,
+      allowedEntityTypes: [],
+      fieldsByEntity: {},
+    });
+  }
+  return resolveSuccessSchema({
+    domains: resolvedAdaptive.domains,
+    industry: resolvedAdaptive.industry,
+    activeCtx: resolvedAdaptive.activeCtx,
+    connectedConnectors: resolvedAdaptive.connectedConnectors,
+    requestedLens,
+    allowedEntityTypes: resolvedAdaptive.allowedEntityTypes,
+    fieldsByEntity: resolvedAdaptive.fieldsByEntity,
+  });
+}
+
+async function buildSuccessPageProjection(
+  c: any,
+  tenantId: string,
+  pageId: CSSectionId,
+  lens?: RoleLens
+): Promise<SuccessPageProjection> {
+  const successSchema = await getSuccessSchemaContext(c.env as Env, tenantId, lens);
+  const activeLens = lens || successSchema.activeRoleLens;
+  const sectionEnabled = successSchema.derivedSectionAvailability[pageId]?.enabled ?? true;
+
+  switch (pageId) {
+    case "accounts_overview": {
+      const [accounts, renewals, risks] = await Promise.all([
+        fetchSuccessEntities(c, tenantId, "account", 300),
+        fetchSuccessEntities(c, tenantId, "success_plan", 100),
+        fetchSuccessEntities(c, tenantId, "risk", 100),
+      ]);
+      const mappedAccounts = accounts.map(toAccount);
+      const summary = {
+        totalAccounts: mappedAccounts.length,
+        totalARR: mappedAccounts.reduce((sum, account) => sum + Number(account.arr || 0), 0),
+        avgHealth:
+          mappedAccounts.length > 0
+            ? mappedAccounts.reduce((sum, account) => sum + Number(account.healthScore || 0), 0) /
+              mappedAccounts.length
+            : 0,
+        atRiskAccounts: mappedAccounts.filter((account) =>
+          String(account.status).toLowerCase().includes("risk")
+        ).length,
+        renewalsTracked: renewals.length,
+        activeRisks: risks.length,
+      };
+      return {
+        pageId,
+        lens: activeLens,
+        productProfile: successSchema.activeProductProfile,
+        generatedAt: new Date().toISOString(),
+        sections: {
+          summary: buildSectionContract(
+            accounts,
+            summary,
+            [{ id: "view-accounts", label: "View Accounts", kind: "view" }],
+            sectionEnabled,
+            "account"
+          ),
+          accounts_table: buildSectionContract(
+            accounts,
+            mappedAccounts,
+            [{ id: "review-health", label: "Review Health", kind: "review" }],
+            sectionEnabled,
+            "account"
+          ),
+        },
+      };
+    }
+    case "account_detail": {
+      const accountId = c.req.query("accountId") || c.req.query("id") || "";
+      const [accounts, contacts, risks, tasks, usage, technicalAssets] = await Promise.all([
+        fetchSuccessEntities(c, tenantId, "account", 100),
+        fetchSuccessEntities(c, tenantId, "account_contact", 200),
+        fetchSuccessEntities(c, tenantId, "risk", 100),
+        fetchSuccessEntities(c, tenantId, "task", 200),
+        fetchSuccessEntities(c, tenantId, "platform_health_metric", 200),
+        fetchSuccessEntities(c, tenantId, "technical_service", 100),
+      ]);
+      const mappedAccounts = accounts.map(toAccount);
+      const selected =
+        mappedAccounts.find((account) => account.id === accountId) ||
+        mappedAccounts.find(
+          (account) => String(account.name).toLowerCase() === accountId.toLowerCase()
+        ) ||
+        mappedAccounts[0] ||
+        null;
+      const scopedContacts = contacts
+        .map(toContact)
+        .filter((contact) => !selected || !contact.accountId || contact.accountId === selected.id);
+      const scopedRisks = risks
+        .map(toRisk)
+        .filter((risk) => !selected || !risk.accountId || risk.accountId === selected.id);
+      const scopedTasks = tasks
+        .map(toTask)
+        .filter((task) => !selected || !task.accountId || task.accountId === selected.id);
+      const mappedUsage = usage.map(toUsageMetric);
+      const mappedAssets = technicalAssets.map(toTechnicalAsset);
+      return {
+        pageId,
+        lens: activeLens,
+        productProfile: successSchema.activeProductProfile,
+        generatedAt: new Date().toISOString(),
+        sections: {
+          hero: buildSectionContract(
+            accounts,
+            selected || {},
+            [{ id: "open-account", label: "Open Account", kind: "view" }],
+            sectionEnabled,
+            "account"
+          ),
+          stakeholders: buildSectionContract(
+            contacts,
+            scopedContacts,
+            [{ id: "view-contacts", label: "View Contacts", kind: "view" }],
+            sectionEnabled,
+            "account_contact"
+          ),
+          risks: buildSectionContract(
+            risks,
+            scopedRisks,
+            [{ id: "review-risks", label: "Review Risks", kind: "review" }],
+            sectionEnabled,
+            "risk"
+          ),
+          actions: buildSectionContract(
+            tasks,
+            scopedTasks,
+            [{ id: "view-tasks", label: "View Tasks", kind: "view" }],
+            sectionEnabled,
+            "task"
+          ),
+          technical_health: buildSectionContract(
+            [...usage, ...technicalAssets],
+            activeLens === "tam"
+              ? { metrics: mappedUsage.slice(0, 8), assets: mappedAssets.slice(0, 8) }
+              : { metrics: mappedUsage.slice(0, 4), assets: mappedAssets.slice(0, 4) },
+            [{ id: "review-health", label: "Review Technical Health", kind: "review" }],
+            sectionEnabled,
+            "platform_health_metric"
+          ),
+        },
+      };
+    }
+    case "contacts_stakeholders": {
+      const [contacts, team] = await Promise.all([
+        fetchSuccessEntities(c, tenantId, "account_contact", 300),
+        fetchSuccessEntities(c, tenantId, "internal_team_member", 200),
+      ]);
+      return {
+        pageId,
+        lens: activeLens,
+        productProfile: successSchema.activeProductProfile,
+        generatedAt: new Date().toISOString(),
+        sections: {
+          stakeholders: buildSectionContract(
+            contacts,
+            contacts.map(toContact),
+            [{ id: "manage-contacts", label: "Manage Stakeholders", kind: "view" }],
+            sectionEnabled,
+            "account_contact"
+          ),
+          internal_team: buildSectionContract(
+            team,
+            team.map(toTeamMember),
+            [{ id: "review-ownership", label: "Review Ownership", kind: "review" }],
+            sectionEnabled,
+            "internal_team_member"
+          ),
+        },
+      };
+    }
+    case "tasks_actions": {
+      const [tasks, initiatives] = await Promise.all([
+        fetchSuccessEntities(c, tenantId, "task", 300),
+        fetchSuccessEntities(c, tenantId, "initiative", 200),
+      ]);
+      return {
+        pageId,
+        lens: activeLens,
+        productProfile: successSchema.activeProductProfile,
+        generatedAt: new Date().toISOString(),
+        sections: {
+          tasks: buildSectionContract(
+            tasks,
+            tasks.map(toTask),
+            [{ id: "view-tasks", label: "View Tasks", kind: "view" }],
+            sectionEnabled,
+            "task"
+          ),
+          initiatives: buildSectionContract(
+            initiatives,
+            initiatives.map(toTask),
+            [{ id: "review-initiatives", label: "Review Initiatives", kind: "review" }],
+            sectionEnabled,
+            "initiative"
+          ),
+        },
+      };
+    }
+    case "risks": {
+      const [risks, assets] = await Promise.all([
+        fetchSuccessEntities(c, tenantId, "risk", 300),
+        fetchSuccessEntities(c, tenantId, "technical_asset", 150),
+      ]);
+      return {
+        pageId,
+        lens: activeLens,
+        productProfile: successSchema.activeProductProfile,
+        generatedAt: new Date().toISOString(),
+        sections: {
+          register: buildSectionContract(
+            risks,
+            risks.map(toRisk),
+            [{ id: "review-risk-plan", label: "Review Risk Plan", kind: "review" }],
+            sectionEnabled,
+            "risk"
+          ),
+          technical_context: buildSectionContract(
+            assets,
+            assets.map(toTechnicalAsset),
+            [{ id: "view-affected-assets", label: "View Affected Assets", kind: "view" }],
+            activeLens === "tam" && sectionEnabled,
+            "technical_asset"
+          ),
+        },
+      };
+    }
+    case "renewals": {
+      const accounts = await fetchSuccessEntities(c, tenantId, "account", 200);
+      const mappedRenewals = accounts.map(toRenewal);
+      return {
+        pageId,
+        lens: activeLens,
+        productProfile: successSchema.activeProductProfile,
+        generatedAt: new Date().toISOString(),
+        sections: {
+          renewals: buildSectionContract(
+            accounts,
+            mappedRenewals,
+            [{ id: "review-renewals", label: "Review Renewals", kind: "review" }],
+            sectionEnabled,
+            "account"
+          ),
+        },
+      };
+    }
+    case "usage_adoption": {
+      const [usage, environment, assets] = await Promise.all([
+        fetchSuccessEntities(c, tenantId, "usage_dimension", 200),
+        fetchSuccessEntities(c, tenantId, "environment_health", 150),
+        fetchSuccessEntities(c, tenantId, "api_portfolio", 150),
+      ]);
+      return {
+        pageId,
+        lens: activeLens,
+        productProfile: successSchema.activeProductProfile,
+        generatedAt: new Date().toISOString(),
+        sections: {
+          metrics: buildSectionContract(
+            [...usage, ...environment],
+            {
+              usage: usage.map(toUsageMetric),
+              environment: environment.map(toUsageMetric),
+              technicalAssets: assets.map(toTechnicalAsset),
+            },
+            [{ id: "review-adoption", label: "Review Adoption", kind: "review" }],
+            sectionEnabled,
+            "usage_dimension"
+          ),
+        },
+      };
+    }
+    case "support_cases": {
+      const [risks, engagements] = await Promise.all([
+        fetchSuccessEntities(c, tenantId, "risk", 200),
+        fetchSuccessEntities(c, tenantId, "engagement", 200),
+      ]);
+      return {
+        pageId,
+        lens: activeLens,
+        productProfile: successSchema.activeProductProfile,
+        generatedAt: new Date().toISOString(),
+        sections: {
+          support: buildSectionContract(
+            [...risks, ...engagements],
+            { risks: risks.map(toRisk), engagements: engagements.map(toTask) },
+            [{ id: "review-support", label: "Review Support", kind: "review" }],
+            sectionEnabled,
+            "risk"
+          ),
+        },
+      };
+    }
+    case "success_plans": {
+      const [plans, objectives, initiatives] = await Promise.all([
+        fetchSuccessEntities(c, tenantId, "success_plan", 200),
+        fetchSuccessEntities(c, tenantId, "strategic_objective", 200),
+        fetchSuccessEntities(c, tenantId, "initiative", 200),
+      ]);
+      return {
+        pageId,
+        lens: activeLens,
+        productProfile: successSchema.activeProductProfile,
+        generatedAt: new Date().toISOString(),
+        sections: {
+          plans: buildSectionContract(
+            [...plans, ...objectives, ...initiatives],
+            {
+              plans: plans.map(toSuccessPlan),
+              objectives: objectives.map((objective) => readEntityData(objective)),
+              initiatives: initiatives.map(toTask),
+            },
+            [{ id: "review-success-plan", label: "Review Success Plan", kind: "review" }],
+            sectionEnabled,
+            "success_plan"
+          ),
+        },
+      };
+    }
+    case "ai_insights": {
+      const intelligenceUrl = new URL("http://think/v1/success/intelligence");
+      intelligenceUrl.searchParams.set("lens", activeLens);
+      intelligenceUrl.searchParams.set("pageId", "ai_insights");
+      intelligenceUrl.searchParams.set("limit", "20");
+      const [insights, thinkResult] = await Promise.all([
+        fetchSuccessEntities(c, tenantId, "generated_insight", 200),
+        c.env.THINK.fetch(new Request(intelligenceUrl.toString(), { headers: { "x-tenant-id": tenantId } }))
+          .then(async (response: Response) => (response.ok ? response.json() : {}))
+          .catch(() => ({})),
+      ]);
+      const signalPayload = Array.isArray((thinkResult as any)?.recentSignals)
+        ? (thinkResult as any).recentSignals
+        : Array.isArray((thinkResult as any)?.recent_signals)
+          ? (thinkResult as any).recent_signals
+          : [];
+      const signalInsights = signalPayload.map((signal: any) => ({
+            id: signal.id || crypto.randomUUID(),
+            type:
+              signal.pageId === "renewals"
+                ? "renewal"
+                : signal.pageId === "risks"
+                  ? "risk"
+                  : signal.pageId === "usage_adoption"
+                    ? "engagement"
+                    : "positive",
+            title: signal.title || "Signal detected",
+            description: signal.description || "",
+            confidence: Number(signal.confidence || 70),
+            sources: [signal.source || "spine"],
+            accountId: signal.entityId || undefined,
+            suggestedAction: signal.suggestedAction || "Review insight",
+            detectedAt: signal.detectedAt || new Date().toISOString(),
+          }));
+      return {
+        pageId,
+        lens: activeLens,
+        productProfile: successSchema.activeProductProfile,
+        generatedAt: new Date().toISOString(),
+        sections: {
+          insights: buildSectionContract(
+            insights,
+            [...insights.map(toInsight), ...signalInsights],
+            [{ id: "review-insights", label: "Review Insights", kind: "review" }],
+            sectionEnabled,
+            "generated_insight"
+          ),
+        },
+      };
+    }
+    case "integrations_sync_health": {
+      const [integrations, syncs] = await Promise.all([
+        fetchSuccessEntities(c, tenantId, "external_integration", 200),
+        fetchSuccessEntities(c, tenantId, "sync_log", 200),
+      ]);
+      return {
+        pageId,
+        lens: activeLens,
+        productProfile: successSchema.activeProductProfile,
+        generatedAt: new Date().toISOString(),
+        sections: {
+          integrations: buildSectionContract(
+            [...integrations, ...syncs],
+            {
+              integrations: integrations.map(toIntegration),
+              syncs: syncs.map(toIntegration),
+              connectorCoverage: successSchema.connectorCapabilityCoverage,
+            },
+            [{ id: "view-integrations", label: "View Integrations", kind: "view" }],
+            sectionEnabled,
+            "external_integration"
+          ),
+        },
+      };
+    }
+  }
+
+  return {
+    pageId,
+    lens: activeLens,
+    productProfile: successSchema.activeProductProfile,
+    generatedAt: new Date().toISOString(),
+    sections: {},
+  };
+}
+
 /**
  * GET /v1/workspace/cs/dashboard/executive
  * Real projection for CS flagship path (truth + context + signal proof).
@@ -936,7 +1560,9 @@ app.get("/v1/workspace/cs/dashboard/executive", async (c) => {
     fetchSpineEntities(c, tenantId, "risk_register", 200),
     fetchSpineEntities(c, tenantId, "renewal", 200),
     c.env.THINK.fetch(
-      new Request("http://think/v1/signals", { headers: { "x-tenant-id": tenantId } })
+      new Request("http://think/v1/success/intelligence?lens=account_success&limit=12", {
+        headers: { "x-tenant-id": tenantId },
+      })
     )
       .then(async (response) => (response.ok ? response.json() : {}))
       .catch(() => ({})),
@@ -966,19 +1592,28 @@ app.get("/v1/workspace/cs/dashboard/executive", async (c) => {
   });
   const risks = riskRows.map(toRisk);
 
-  const signals = Array.isArray((thinkResult as any)?.recent_signals)
-    ? (thinkResult as any).recent_signals
-    : [];
+  const signals = Array.isArray((thinkResult as any)?.recentSignals)
+    ? (thinkResult as any).recentSignals
+    : Array.isArray((thinkResult as any)?.recent_signals)
+      ? (thinkResult as any).recent_signals
+      : [];
   const recentInsights = signals.slice(0, 5).map((signal: any) => ({
     id: signal.id || crypto.randomUUID(),
-    type: signal.severity === "critical" ? "risk" : "warning",
+    type:
+      signal.pageId === "renewals"
+        ? "renewal"
+        : signal.pageId === "risks"
+          ? "risk"
+          : signal.pageId === "usage_adoption"
+            ? "engagement"
+            : "positive",
     title: signal.title || "Signal detected",
     description: signal.description || "No description available",
     confidence: Number(signal.confidence || 70),
     sources: [signal.source || "spine"],
-    accountId: signal.account_id || signal.entity_id || undefined,
-    suggestedAction: signal.action || "Review account context",
-    detectedAt: signal.created_at || new Date().toISOString(),
+    accountId: signal.entityId || signal.entity_id || undefined,
+    suggestedAction: signal.suggestedAction || signal.action || "Review account context",
+    detectedAt: signal.detectedAt || signal.created_at || new Date().toISOString(),
   }));
 
   const sourceCounts = new Map<string, { entities: number; role: string }>();
@@ -1041,6 +1676,34 @@ app.get("/v1/workspace/cs/dashboard/executive", async (c) => {
   });
 });
 
+app.get("/v1/workspace/success/page/:pageId", async (c) => {
+  const tenantId = c.req.header("x-tenant-id") || c.req.query("tenantId") || "";
+  const requestedLens = (c.req.query("lens") || undefined) as RoleLens | undefined;
+  const pageId = c.req.param("pageId") as CSSectionId;
+  const projection = await buildSuccessPageProjection(c, tenantId, pageId, requestedLens);
+  return c.json(projection);
+});
+
+app.get("/v1/workspace/cs/page/:pageId", async (c) => {
+  const rewrittenUrl = new URL(c.req.url);
+  if (!rewrittenUrl.searchParams.has("lens")) {
+    rewrittenUrl.searchParams.set("lens", "account_success");
+  }
+  rewrittenUrl.pathname = `/v1/workspace/success/page/${c.req.param("pageId")}`;
+  const request = new Request(rewrittenUrl.toString(), c.req.raw);
+  return app.fetch(request, c.env, c.executionCtx);
+});
+
+app.get("/v1/workspace/tam/page/:pageId", async (c) => {
+  const rewrittenUrl = new URL(c.req.url);
+  if (!rewrittenUrl.searchParams.has("lens")) {
+    rewrittenUrl.searchParams.set("lens", "tam");
+  }
+  rewrittenUrl.pathname = `/v1/workspace/success/page/${c.req.param("pageId")}`;
+  const request = new Request(rewrittenUrl.toString(), c.req.raw);
+  return app.fetch(request, c.env, c.executionCtx);
+});
+
 app.get("/v1/workspace/cs/accounts", async (c) => {
   const tenantId = c.req.header("x-tenant-id") || c.req.query("tenantId") || "";
   const rows = await fetchSpineEntities(c, tenantId, "account", 300);
@@ -1062,23 +1725,34 @@ app.get("/v1/workspace/cs/renewals", async (c) => {
 app.get("/v1/workspace/cs/insights", async (c) => {
   const tenantId = c.req.header("x-tenant-id") || c.req.query("tenantId") || "";
   const response = await c.env.THINK.fetch(
-    new Request("http://think/v1/signals", { headers: { "x-tenant-id": tenantId } })
+    new Request("http://think/v1/success/intelligence?lens=account_success&pageId=ai_insights", {
+      headers: { "x-tenant-id": tenantId },
+    })
   );
   const payload = response.ok ? await response.json() : {};
-  const items = Array.isArray((payload as any)?.recent_signals)
-    ? (payload as any).recent_signals
-    : [];
+  const items = Array.isArray((payload as any)?.recentSignals)
+    ? (payload as any).recentSignals
+    : Array.isArray((payload as any)?.recent_signals)
+      ? (payload as any).recent_signals
+      : [];
   return c.json(
     items.map((signal: any) => ({
       id: signal.id || crypto.randomUUID(),
-      type: signal.severity === "critical" ? "risk" : "warning",
+      type:
+        signal.pageId === "renewals"
+          ? "renewal"
+          : signal.pageId === "risks"
+            ? "risk"
+            : signal.pageId === "usage_adoption"
+              ? "engagement"
+              : "positive",
       title: signal.title || "Signal detected",
       description: signal.description || "No description available",
       confidence: Number(signal.confidence || 70),
       sources: [signal.source || "spine"],
-      accountId: signal.account_id || signal.entity_id || undefined,
-      suggestedAction: signal.action || "Review account context",
-      detectedAt: signal.created_at || new Date().toISOString(),
+      accountId: signal.entityId || signal.entity_id || undefined,
+      suggestedAction: signal.suggestedAction || signal.action || "Review account context",
+      detectedAt: signal.detectedAt || signal.created_at || new Date().toISOString(),
     }))
   );
 });
@@ -1400,6 +2074,17 @@ app.all("/v1/workspace/csm/*", async (c) => {
   const path = c.req.path.replace("/v1/workspace/csm/", "");
   const rewrittenUrl = new URL(c.req.url);
   rewrittenUrl.pathname = `/v1/workspace/cs/${path}`;
+  const request = new Request(rewrittenUrl.toString(), c.req.raw);
+  return app.fetch(request, c.env, c.executionCtx);
+});
+
+app.all("/v1/workspace/tam/*", async (c) => {
+  const path = c.req.path.replace("/v1/workspace/tam/", "");
+  const rewrittenUrl = new URL(c.req.url);
+  rewrittenUrl.pathname = `/v1/workspace/success/${path}`;
+  if (!rewrittenUrl.searchParams.has("lens")) {
+    rewrittenUrl.searchParams.set("lens", "tam");
+  }
   const request = new Request(rewrittenUrl.toString(), c.req.raw);
   return app.fetch(request, c.env, c.executionCtx);
 });

@@ -6,11 +6,11 @@
  * across different source tools.
  */
 
-export * from "./task";
-export * from "./note";
-export * from "./conversation";
-export * from "./plan";
-export * from "./health-metric";
+export * from "./task.js";
+export * from "./note.js";
+export * from "./conversation.js";
+export * from "./plan.js";
+export * from "./health-metric.js";
 
 /**
  * Reserved fields across all Spine entities:

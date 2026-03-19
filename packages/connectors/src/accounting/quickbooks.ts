@@ -8,7 +8,7 @@ import {
 
 export interface QuickBooksConfig extends ConnectorConfig {
   realmId?: string;
-  accessToken: string;
+  accessToken?: string;
   refreshToken?: string;
   environment?: "sandbox" | "production";
   provider_workspace_id?: string;
@@ -25,10 +25,11 @@ export class QuickBooksConnector extends BaseConnector {
     super(config);
     this.config = config;
     this.realmId =
-      config.realmId || config.companyId || config.provider_workspace_id || config.metadata?.realmId;
-    if (!this.realmId) {
-      throw new ConnectorError("QuickBooks realmId is required (realmId/companyId/provider_workspace_id)");
-    }
+      config.realmId ||
+      config.companyId ||
+      config.provider_workspace_id ||
+      config.metadata?.realmId ||
+      "0";
 
     const baseUrl =
       config.environment === "production"
@@ -39,7 +40,7 @@ export class QuickBooksConnector extends BaseConnector {
       baseURL: `${baseUrl}/${this.realmId}`,
       timeout: 30000,
       headers: {
-        Authorization: `Bearer ${config.accessToken}`,
+        Authorization: `Bearer ${config.accessToken || ""}`,
         Accept: "application/json",
       },
     });
@@ -89,21 +90,31 @@ export class QuickBooksConnector extends BaseConnector {
     }
   }
 
-  async getInvoices(params?: {
-    limit?: number;
-    cursor?: string;
-    since?: string;
-  }): Promise<any> {
-    const list = await this.queryEntity("Invoice", params);
+  async getInvoices(
+    params?:
+      | {
+          limit?: number;
+          cursor?: string;
+          since?: string;
+        }
+      | number
+  ): Promise<any> {
+    const normalized = typeof params === "number" ? { limit: params } : params;
+    const list = await this.queryEntity("Invoice", normalized);
     return list;
   }
 
-  async getCustomers(params?: {
-    limit?: number;
-    cursor?: string;
-    since?: string;
-  }): Promise<any> {
-    const list = await this.queryEntity("Customer", params);
+  async getCustomers(
+    params?:
+      | {
+          limit?: number;
+          cursor?: string;
+          since?: string;
+        }
+      | number
+  ): Promise<any> {
+    const normalized = typeof params === "number" ? { limit: params } : params;
+    const list = await this.queryEntity("Customer", normalized);
     return list;
   }
 

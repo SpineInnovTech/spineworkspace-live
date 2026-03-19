@@ -121,6 +121,7 @@ export interface ZoomPaginatedResponse<T> {
   page_size: number;
   total_records: number;
   next_page_token?: string;
+  items?: T[];
   [key: string]: any;
 }
 

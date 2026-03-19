@@ -6,6 +6,7 @@
 
 import { schemas, entityTypes } from "./schemas";
 import { runNormalizerAccelerator, type NormalizerContext } from "./normalizer-accelerator";
+import { resolveTenantAdaptiveSchema } from "../../../packages/types/src/adaptive-schema";
 import type {
   EntityType,
   NormalizeResponse,
@@ -281,11 +282,20 @@ export async function normalize(
 
   // 1.5. Golden Path: Run Normalizer Accelerator (NA0-NA5)
   const source = (dataToProcess.source_system as string) || "unknown";
+  const resolvedSchema =
+    env?.SUPABASE_URL && env?.SUPABASE_SERVICE_ROLE_KEY
+      ? await resolveTenantAdaptiveSchema({
+          supabaseUrl: env.SUPABASE_URL,
+          serviceRoleKey: env.SUPABASE_SERVICE_ROLE_KEY,
+          tenantId,
+        })
+      : null;
   const acceleratedData = await runNormalizerAccelerator(dataToProcess, {
     tenant_id: tenantId,
     entity_type: entityType,
     source: source,
     env: env, // Pass env for service URLs
+    resolvedSchema,
     ...context,
   });
 

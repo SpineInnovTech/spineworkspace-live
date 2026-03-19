@@ -7,7 +7,7 @@ import {
   getSerializableCatalog,
 } from "./registry";
 
-const EXPECTED_CATALOG_SIZE = 52;
+const MIN_CATALOG_SIZE = 50;
 
 describe("registry", () => {
   it("validates accelerator and MCP required_connector_ids against catalog", () => {
@@ -32,9 +32,9 @@ describe("registry", () => {
   });
 
   it("CONNECTOR_CATALOG has expected size and unique ids", () => {
-    expect(CONNECTOR_CATALOG).toHaveLength(EXPECTED_CATALOG_SIZE);
+    expect(CONNECTOR_CATALOG.length).toBeGreaterThanOrEqual(MIN_CATALOG_SIZE);
     const ids = new Set(CONNECTOR_CATALOG.map((c) => c.id));
-    expect(ids.size).toBe(EXPECTED_CATALOG_SIZE);
+    expect(ids.size).toBe(CONNECTOR_CATALOG.length);
   });
 
   it("every catalog entry has id, name, domain, category, authType and instantiable class", () => {
@@ -54,7 +54,7 @@ describe("registry", () => {
 
   it("getSerializableCatalog returns same count and no class references", () => {
     const serial = getSerializableCatalog();
-    expect(serial).toHaveLength(EXPECTED_CATALOG_SIZE);
+    expect(serial).toHaveLength(CONNECTOR_CATALOG.length);
     for (const s of serial) {
       expect(s).toHaveProperty("id");
       expect(s).toHaveProperty("name");

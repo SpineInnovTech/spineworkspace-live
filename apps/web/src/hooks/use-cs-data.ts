@@ -3,6 +3,7 @@
  * React Query hooks for CS domain data fetching and mutations
  */
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import type { CSSectionId, RoleLens, SuccessPageProjection } from "@integratewise/types";
 import {
   csApi,
   csQueryKeys,
@@ -316,4 +317,49 @@ export function useExecutiveDashboard() {
     queryFn: () => csApi.dashboard.executive(),
     staleTime: 2 * 60 * 1000,
   });
+}
+
+// ─── Success Projection Hooks ───────────────────────────────────────────────
+
+export function useSuccessPage(
+  pageId: CSSectionId,
+  options?: { lens?: RoleLens; accountId?: string }
+) {
+  return useQuery({
+    queryKey: csQueryKeys.successPage(pageId, options?.lens, options?.accountId),
+    queryFn: () => csApi.success.page(pageId, options),
+    staleTime: 2 * 60 * 1000,
+  });
+}
+
+export function useSuccessCSPage(pageId: CSSectionId, accountId?: string) {
+  return useQuery({
+    queryKey: csQueryKeys.successPage(pageId, "account_success", accountId),
+    queryFn: () => csApi.success.csPage(pageId, accountId),
+    staleTime: 2 * 60 * 1000,
+  });
+}
+
+export function useSuccessTAMPage(pageId: CSSectionId, accountId?: string) {
+  return useQuery({
+    queryKey: csQueryKeys.successPage(pageId, "tam", accountId),
+    queryFn: () => csApi.success.tamPage(pageId, accountId),
+    staleTime: 2 * 60 * 1000,
+  });
+}
+
+export function useSuccessPageSection<T>(
+  pageId: CSSectionId,
+  sectionKey: string,
+  options?: { lens?: RoleLens; accountId?: string }
+) {
+  const query = useSuccessPage(pageId, options);
+
+  return {
+    ...query,
+    section:
+      (query.data?.sections?.[sectionKey] as SuccessPageProjection["sections"][string] & {
+        data: T;
+      }) || null,
+  };
 }

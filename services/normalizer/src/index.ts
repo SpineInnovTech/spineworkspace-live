@@ -1,3 +1,10 @@
+import {
+  resolveTenantAdaptiveSchema,
+  getAllowedFieldSetForEntity,
+  pruneRecordToResolvedSchema,
+  type ResolvedAdaptiveSchema,
+} from "../../../packages/types/src/adaptive-schema";
+
 /**
  * Normalizer: consumes pipeline messages, validates, writes to Spine, enqueues signals.
  * Adaptive Spine: All writes to Spine MUST use only entity types and canonical fields
@@ -44,75 +51,6 @@ const STAGES: Stage[] = [
   "sectorize",
 ];
 
-/** Map tenant_spine_config.domains to domain keys; each key maps to allowed entity types (Adaptive Spine). */
-const DOMAIN_TO_ENTITY_TYPES: Record<string, string[]> = {
-  SALES: ["account", "contact", "deal", "opportunity", "activity", "campaign"],
-  REVOPS: [
-    "account",
-    "opportunity",
-    "contact",
-    "activity",
-    "campaign",
-    "pipeline_stage",
-    "forecast",
-    "quota",
-  ],
-  CSM: ["account", "contact", "ticket", "engagement", "contract", "risk_register", "task"],
-  CUSTOMER_SUCCESS: [
-    "account",
-    "contact",
-    "success_plan",
-    "ticket",
-    "engagement",
-    "contract",
-    "risk_register",
-    "stakeholder_outcome",
-    "task",
-  ],
-  FINANCE: ["invoice", "subscription", "payment", "customer"],
-  BIZOPS: ["account", "contact", "deal", "invoice", "task"],
-  PRODUCT_ENGINEERING: ["sprint", "deployment", "incident", "project"],
-  SERVICE: ["ticket", "contact", "account"],
-};
-
-const TENANT_DOMAIN_TO_KEY: Record<string, string> = {
-  CSM: "CUSTOMER_SUCCESS",
-  ENGINEERING: "PRODUCT_ENGINEERING",
-  SUPPORT: "SERVICE",
-  PROJECTS: "BIZOPS",
-};
-
-async function getTenantAllowedEntityTypes(
-  env: Env,
-  tenantId: string
-): Promise<Set<string> | null> {
-  if (!tenantId || !env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) return null;
-  try {
-    const res = await fetch(
-      `${env.SUPABASE_URL}/rest/v1/tenant_spine_config?tenant_id=eq.${encodeURIComponent(tenantId)}&select=domains`,
-      {
-        headers: {
-          apikey: env.SUPABASE_SERVICE_ROLE_KEY,
-          Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
-        },
-      }
-    );
-    if (!res.ok) return null;
-    const rows = (await res.json()) as { domains: string[] }[];
-    const domains = rows?.[0]?.domains;
-    if (!Array.isArray(domains) || domains.length === 0) return null;
-    const keys = domains.map((d) => TENANT_DOMAIN_TO_KEY[d] || d);
-    const allowed = new Set<string>();
-    for (const k of keys) {
-      const types = DOMAIN_TO_ENTITY_TYPES[k];
-      if (types) types.forEach((t) => allowed.add(t));
-    }
-    return allowed.size > 0 ? allowed : null;
-  } catch {
-    return null;
-  }
-}
-
 interface PipelineMessage {
   stage: Stage;
   tenant_id: string;
@@ -120,6 +58,18 @@ interface PipelineMessage {
   source_type: string;
   payload: Record<string, any>;
   metadata: { trace_id: string; attempt: number; received_at: string };
+}
+
+function readResolvedSchema(payload: Record<string, any>): ResolvedAdaptiveSchema | null {
+  const raw = payload?._resolved_schema;
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  return raw as ResolvedAdaptiveSchema;
+}
+
+function stripInternalPayload(payload: Record<string, any>): Record<string, any> {
+  return Object.fromEntries(
+    Object.entries(payload).filter(([key]) => !key.startsWith("_") || key === "_lineage")
+  );
 }
 
 export default {
@@ -212,9 +162,19 @@ async function processStage(msg: PipelineMessage, env: Env): Promise<PipelineMes
     case "analyze": {
       // Stage 1: Detect source, identify object type, extract metadata
       const entityType = detectEntityType(msg.payload);
+      const resolvedSchema = await resolveTenantAdaptiveSchema({
+        supabaseUrl: env.SUPABASE_URL,
+        serviceRoleKey: env.SUPABASE_SERVICE_ROLE_KEY,
+        tenantId: msg.tenant_id,
+      });
       return {
         ...msg,
-        payload: { ...msg.payload, _entity_type: entityType, _analyzed_at: Date.now() },
+        payload: {
+          ...msg.payload,
+          _entity_type: entityType,
+          _analyzed_at: Date.now(),
+          ...(resolvedSchema ? { _resolved_schema: resolvedSchema } : {}),
+        },
       };
     }
     case "classify": {
@@ -227,7 +187,10 @@ async function processStage(msg: PipelineMessage, env: Env): Promise<PipelineMes
     }
     case "filter": {
       // Adaptive Spine: drop if entity_type not in tenant's Spine config
-      const allowedTypes = await getTenantAllowedEntityTypes(env, msg.tenant_id);
+      const resolvedSchema = readResolvedSchema(msg.payload);
+      const allowedTypes = resolvedSchema?.allowedEntityTypes?.length
+        ? new Set<string>(resolvedSchema.allowedEntityTypes)
+        : null;
       if (allowedTypes) {
         const entityType = msg.payload._entity_type || msg.payload.type || "unknown";
         if (!allowedTypes.has(entityType)) {
@@ -279,6 +242,22 @@ async function processStage(msg: PipelineMessage, env: Env): Promise<PipelineMes
           )
         );
       }
+      const resolvedSchema = readResolvedSchema(msg.payload);
+      const allowedFields = getAllowedFieldSetForEntity(
+        resolvedSchema,
+        msg.payload._entity_type || msg.payload.type || ""
+      );
+      if (allowedFields) {
+        const { record, droppedFields } = pruneRecordToResolvedSchema(msg.payload, allowedFields);
+        const nextPayload: Record<string, any> = {
+          ...record,
+          ...(resolvedSchema ? { _resolved_schema: resolvedSchema } : {}),
+        };
+        if (droppedFields.length > 0) {
+          nextPayload._schema_pruned_fields = droppedFields;
+        }
+        return { ...msg, payload: nextPayload };
+      }
       return msg;
     }
     case "validate": {
@@ -302,15 +281,16 @@ async function processStage(msg: PipelineMessage, env: Env): Promise<PipelineMes
 async function sectorize(msg: PipelineMessage, env: Env): Promise<void> {
   const startedAt = Date.now();
   const traceId = msg.metadata.trace_id || crypto.randomUUID();
+  const spinePayload = stripInternalPayload(msg.payload);
 
   // Build entity objects for Spine write
   const entities = [
     {
       entity_type: msg.payload._entity_type || msg.payload.type || "unknown",
-      name: msg.payload.name || msg.payload.title || msg.payload.email || "Unnamed",
+      name: spinePayload.name || spinePayload.title || spinePayload.email || "Unnamed",
       source: msg.source,
-      source_id: msg.payload.id || msg.payload.source_id || crypto.randomUUID(),
-      data: msg.payload,
+      source_id: spinePayload.id || spinePayload.source_id || crypto.randomUUID(),
+      data: spinePayload,
     },
   ];
 
@@ -336,19 +316,20 @@ async function sectorize(msg: PipelineMessage, env: Env): Promise<void> {
     throw new Error(`Spine write failed: ${writeResponse.status} ${await writeResponse.text()}`);
   }
 
-  // Optional: enqueue to Knowledge so queue path supports Context UI (DATA_FLOW_LOADER_NORMALIZER_SPINE_AND_CONTEXT.md)
+  // Enqueue to Knowledge so queue path supports Context UI (Flow B)
   const spineId = String(
-    msg.payload.id || msg.payload.spine_id || msg.payload.source_id || entities[0].source_id
+    spinePayload.id || spinePayload.spine_id || spinePayload.source_id || entities[0].source_id
   );
   if (env.KNOWLEDGE_QUEUE) {
     const content = [
-      msg.payload.name || msg.payload.title || msg.payload.email || "Unnamed",
+      spinePayload.name || spinePayload.title || spinePayload.email || "Unnamed",
       entityType,
       msg.source,
     ]
       .filter(Boolean)
       .join(" · ");
-    await env.KNOWLEDGE_QUEUE.send({
+    
+    const knowledgeMsg = {
       tenant_id: msg.tenant_id,
       entity_type: entityType,
       entity_id: spineId,
@@ -356,14 +337,40 @@ async function sectorize(msg: PipelineMessage, env: Env): Promise<void> {
       source_name: msg.source || "normalizer",
       content: content || JSON.stringify({ entity_type: entityType, source: msg.source }),
       correlation_id: traceId,
-    }).catch((err) => {
-      console.warn(`[Normalizer] Knowledge queue send failed (non-fatal): ${err?.message}`);
-    });
+      // Metadata for retry tracking
+      _knowledge_retry_count: 0,
+      _knowledge_max_retries: 3,
+    };
+    
+    try {
+      await env.KNOWLEDGE_QUEUE.send(knowledgeMsg);
+    } catch (err: any) {
+      console.error(`[Normalizer] Knowledge queue send failed: ${err?.message}`);
+      // Retry once immediately, then let DLQ handle it
+      try {
+        await env.KNOWLEDGE_QUEUE.send({
+          ...knowledgeMsg,
+          _knowledge_retry_count: 1,
+        }, { delaySeconds: 5 });
+      } catch (retryErr: any) {
+        console.error(`[Normalizer] Knowledge queue retry failed: ${retryErr?.message}`);
+        // Send to DLQ for manual inspection
+        if (env.DLQ_QUEUE) {
+          await env.DLQ_QUEUE.send({
+            original_message: knowledgeMsg,
+            error: retryErr.message,
+            failed_at: new Date().toISOString(),
+            queue: "KNOWLEDGE_QUEUE",
+            stage: "sectorize",
+          });
+        }
+      }
+    }
   }
 
   const hydrationBucket = resolveHydrationBucket(msg.payload);
-  const workspaceId = String(msg.payload.workspace_id || msg.tenant_id);
-  const domainSchema = String(msg.payload.domain_schema || msg.payload._entity_type || "general");
+  const workspaceId = String(spinePayload.workspace_id || msg.tenant_id);
+  const domainSchema = String(spinePayload.domain_schema || msg.payload._entity_type || "general");
 
   if (isSignalsEnabled(env) && isSignalReadyBucket(hydrationBucket)) {
     await refreshEntity360Entity(env, spineId);
@@ -400,7 +407,7 @@ async function sectorize(msg: PipelineMessage, env: Env): Promise<void> {
         workspace_id: workspaceId,
         domain_schema: domainSchema,
         hydration_bucket: hydrationBucket,
-        entity_snapshot: msg.payload,
+        entity_snapshot: spinePayload,
         recent_context: entity360?.recent_context || [],
         recent_knowledge: entity360?.recent_knowledge || [],
       },
@@ -417,7 +424,7 @@ async function sectorize(msg: PipelineMessage, env: Env): Promise<void> {
       hydration_bucket: hydrationBucket,
       domain_schema: domainSchema,
       payload: {
-        spine_snapshot: msg.payload,
+        spine_snapshot: spinePayload,
         ai_analysis: analysis,
         auto_execute: analysis.auto_execute,
         requires_approval: analysis.requires_approval,
@@ -446,6 +453,16 @@ async function sectorize(msg: PipelineMessage, env: Env): Promise<void> {
       latency_ms: Date.now() - startedAt,
     });
   }
+
+  // Broadcast real-time update to UI via BFF
+  await broadcastEntityUpdate(env, {
+    tenant_id: msg.tenant_id,
+    entity_type: entityType,
+    entity_id: spineId,
+    change_type: spinePayload.id ? "updated" : "created",
+    source: msg.source,
+    trace_id: msg.metadata.trace_id,
+  });
 
   // Emit intelligence event for backward compatibility with current L2 consumers.
   await env.INTELLIGENCE_QUEUE.send({
@@ -692,4 +709,38 @@ async function logPipelineStep(
   } catch (e) {
     console.error("Failed to log pipeline step:", e);
   }
+}
+
+
+// Helper: Broadcast entity update to BFF for real-time UI updates
+async function broadcastEntityUpdate(
+  _env: Env,
+  params: {
+    tenant_id: string;
+    entity_type: string;
+    entity_id: string;
+    change_type: "created" | "updated" | "deleted";
+    source: string;
+    trace_id: string;
+  }
+): Promise<void> {
+  // Note: BFF binding would need to be added to Env interface
+  // For now, this is a placeholder that logs the broadcast
+  // In production, this should call env.BFF.fetch() to trigger WebSocket broadcast
+  
+  logEvent("broadcast_entity_update", {
+    tenant_id: params.tenant_id,
+    entity_type: params.entity_type,
+    entity_id: params.entity_id,
+    change_type: params.change_type,
+    source: params.source,
+    trace_id: params.trace_id,
+  });
+  
+  // TODO: Implement actual BFF call when BFF binding is available
+  // await env.BFF.fetch(new Request("http://internal/broadcast/entity-update", {
+  //   method: "POST",
+  //   headers: { "Content-Type": "application/json" },
+  //   body: JSON.stringify(params),
+  // }));
 }

@@ -7,8 +7,8 @@ import {
 } from "@integratewise/connector-contracts";
 
 export interface SalesforceConfig extends ConnectorConfig {
-  instanceUrl: string;
-  accessToken: string;
+  instanceUrl?: string;
+  accessToken?: string;
   apiVersion?: string;
   organizationId?: string;
   orgId?: string;
@@ -22,12 +22,15 @@ export class SalesforceConnector extends BaseConnector {
     super(config);
     this.config = config;
     const version = this.config.apiVersion || "v60.0";
-    const instanceUrl = this.config.instanceUrl.replace(/\/$/, "");
+    const instanceUrl = (this.config.instanceUrl || "https://example.my.salesforce.com").replace(
+      /\/$/,
+      ""
+    );
     this.client = axios.create({
       baseURL: `${instanceUrl}/services/data/${version}`,
       timeout: 30000,
       headers: {
-        Authorization: `Bearer ${this.config.accessToken}`,
+        Authorization: `Bearer ${this.config.accessToken || ""}`,
         "Content-Type": "application/json",
       },
     });
@@ -67,7 +70,7 @@ export class SalesforceConnector extends BaseConnector {
     try {
       await this.client.get("/sobjects");
       return true;
-    } catch (error) {
+    } catch {
       return false;
     }
   }

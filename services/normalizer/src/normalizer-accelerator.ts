@@ -1,3 +1,9 @@
+import {
+  getAllowedFieldSetForEntity,
+  pruneRecordToResolvedSchema,
+  type ResolvedAdaptiveSchema,
+} from "../../../packages/types/src/adaptive-schema";
+
 /**
  * Section 6 — NORMALIZER ACCELERATOR (Universal Normalizer Pack)
  * Implementation of Truth + Context Linkage
@@ -13,6 +19,7 @@ export interface NormalizerContext {
   team_id?: string;
   user_role?: string;
   env?: any; // To access service URLs
+  resolvedSchema?: ResolvedAdaptiveSchema | null;
 }
 
 export async function runNormalizerAccelerator(data: any, ctx: NormalizerContext) {
@@ -39,14 +46,26 @@ export async function runNormalizerAccelerator(data: any, ctx: NormalizerContext
   return current;
 }
 
-async function stageNA0_SchemaDetector(data: any, _ctx: NormalizerContext) {
-  // Detect if source 'hubspot.contact' -> 'contact'
-  return data;
+async function stageNA0_SchemaDetector(data: any, ctx: NormalizerContext) {
+  const allowedFields = getAllowedFieldSetForEntity(ctx.resolvedSchema, ctx.entity_type);
+  return {
+    ...data,
+    _adaptive_schema: {
+      entity_type: ctx.entity_type,
+      allowed_fields: allowedFields ? Array.from(allowedFields) : [],
+      schema_bound: Boolean(ctx.resolvedSchema),
+    },
+  };
 }
 
-async function stageNA1_CanonicalTransformer(data: any, _ctx: NormalizerContext) {
-  // Basic trait mapping: tool_specific_field -> canonical_field
-  return data;
+async function stageNA1_CanonicalTransformer(data: any, ctx: NormalizerContext) {
+  const allowedFields = getAllowedFieldSetForEntity(ctx.resolvedSchema, ctx.entity_type);
+  if (!allowedFields) return data;
+  const { record, droppedFields } = pruneRecordToResolvedSchema(data, allowedFields);
+  return {
+    ...record,
+    ...(droppedFields.length > 0 ? { _schema_pruned_fields: droppedFields } : {}),
+  };
 }
 
 async function stageNA2_SSOTBinder(data: any, _ctx: NormalizerContext) {

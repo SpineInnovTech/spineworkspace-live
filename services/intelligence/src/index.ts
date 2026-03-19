@@ -16,12 +16,20 @@ import cognitiveBrain from "../../think/src/cognitive-brain";
 import actApp from "../../act/src/index";
 import governApp from "../../govern/src/index";
 import agentsApp from "../../agents/src/index";
+import { createPythonClient, PythonAnalyzeRequest } from "./python-client";
 
 type SignalQueueMessage = {
   signal_id?: string;
   spine_id?: string;
+  entity_id?: string;
+  entity_type?: string;
   workspace_id?: string;
+  hydration_bucket?: string;
   priority?: string;
+  context?: {
+    signals?: unknown[];
+    activities?: unknown[];
+  };
   payload?: {
     requires_approval?: boolean;
     auto_execute?: boolean;
@@ -29,6 +37,13 @@ type SignalQueueMessage = {
       recommended_action?: string;
       action_proposal_id?: string;
       target_tool?: string;
+      confidence?: number;
+      reasoning?: string;
+      severity?: string;
+      category?: string;
+      key_indicators?: unknown[];
+      requires_approval?: boolean;
+      auto_execute?: boolean;
       [k: string]: unknown;
     };
     [k: string]: unknown;
@@ -46,6 +61,7 @@ export interface Env {
   D1: D1Database;
   ENABLE_SIGNALS?: string;
   SERVICE_SECRET?: string;
+  PYTHON_INTELLIGENCE_URL?: string;
 }
 
 function truthy(value: unknown, fallback = true): boolean {
@@ -167,8 +183,57 @@ export default {
                   .first()
               : null;
 
-          let requiresApproval = Boolean(signal?.payload?.requires_approval);
-          if (!requiresApproval && signal?.payload?.ai_analysis?.recommended_action) {
+          // Call Python Intelligence for B5-B7 signal-ready buckets
+          let aiAnalysis = signal?.payload?.ai_analysis;
+          if (!aiAnalysis && signal.hydration_bucket && ['B5', 'B6', 'B7'].includes(signal.hydration_bucket)) {
+            const pythonClient = createPythonClient(env);
+            const pythonRequest: PythonAnalyzeRequest = {
+              signal_id: correlationId,
+              tenant_id: tenantId,
+              entity_type: signal.entity_type || 'unknown',
+              entity_id: signal.spine_id || signal.entity_id || '',
+              hydration_bucket: signal.hydration_bucket,
+              entity_data: cachedEntity || {},
+              context: {
+                signals: signal.context?.signals || [],
+                activities: signal.context?.activities || [],
+              },
+            };
+            
+            const pythonResult = await pythonClient.analyze(pythonRequest);
+            if (pythonResult) {
+              aiAnalysis = {
+                recommended_action: pythonResult.recommended_action?.type,
+                action_proposal_id: correlationId,
+                target_tool: pythonResult.recommended_action ? 'spine' : undefined,
+                confidence: pythonResult.analysis.confidence,
+                reasoning: pythonResult.analysis.reasoning,
+                severity: pythonResult.analysis.severity,
+                category: pythonResult.analysis.category,
+                key_indicators: pythonResult.analysis.key_indicators,
+                requires_approval: pythonResult.requires_approval,
+                auto_execute: pythonResult.auto_execute,
+              };
+              
+              // Store signal in Supabase for dashboard
+              await storeSignal(env, {
+                id: correlationId,
+                tenant_id: tenantId,
+                signal_type: pythonResult.analysis.category,
+                severity: pythonResult.analysis.severity,
+                title: `${pythonResult.analysis.category}: ${signal.entity_type}`,
+                description: pythonResult.analysis.reasoning,
+                entity_type: signal.entity_type,
+                entity_id: signal.spine_id || signal.entity_id,
+                confidence: pythonResult.analysis.confidence,
+                key_indicators: pythonResult.analysis.key_indicators,
+                generated_by: 'python_intelligence',
+              });
+            }
+          }
+
+          let requiresApproval = Boolean(aiAnalysis?.requires_approval) || Boolean(signal?.payload?.requires_approval);
+          if (!requiresApproval && aiAnalysis?.recommended_action) {
             const checkReq = new Request("http://internal/v1/check", {
               method: "POST",
               headers: {
@@ -179,9 +244,9 @@ export default {
                 "x-service-auth": env.SERVICE_SECRET || "internal-default",
               },
               body: JSON.stringify({
-                action_type: signal.payload.ai_analysis.recommended_action,
+                action_type: aiAnalysis.recommended_action,
                 priority: signal.priority || "medium",
-                parameters: signal.payload.ai_analysis,
+                parameters: aiAnalysis,
               }),
             });
             const checkRes = await governApp.fetch(checkReq, env, {} as ExecutionContext);
@@ -207,13 +272,13 @@ export default {
                   id: actionId,
                   tenant_id: tenantId,
                   action_type:
-                    signal.payload?.ai_analysis?.recommended_action || "ai_recommendation",
+                    aiAnalysis?.recommended_action || "ai_recommendation",
                   target_tool: signal.payload?.ai_analysis?.target_tool || "spine",
                   status: "pending_approval",
                   payload: {
                     signal_id: signal.signal_id,
                     spine_id: signal.spine_id,
-                    analysis: signal.payload?.ai_analysis,
+                    analysis: aiAnalysis,
                     entity360: cachedEntity ? { id: cachedEntity.spine_id } : null,
                   },
                 }),
@@ -234,7 +299,7 @@ export default {
                   signal_id: signal.signal_id,
                   spine_id: signal.spine_id,
                   action_id: actionId,
-                  analysis: signal.payload?.ai_analysis,
+                  analysis: aiAnalysis,
                   workspace_id: signal.workspace_id,
                   entity360: cachedEntity || null,
                 }),
@@ -342,3 +407,50 @@ export default {
     console.warn(`[Intelligence] Unknown queue: ${queueName}`);
   },
 };
+
+// Helper: Store signal in Supabase for dashboard display
+async function storeSignal(
+  env: Env,
+  signal: {
+    id: string;
+    tenant_id: string;
+    signal_type: string;
+    severity: string;
+    title: string;
+    description: string;
+    entity_type?: string;
+    entity_id?: string;
+    confidence?: number;
+    key_indicators?: unknown[];
+    generated_by: string;
+  }
+): Promise<void> {
+  try {
+    await fetch(`${env.SUPABASE_URL}/rest/v1/signals`, {
+      method: 'POST',
+      headers: {
+        apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+        Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
+        'Content-Type': 'application/json',
+        Prefer: 'return=minimal',
+      },
+      body: JSON.stringify({
+        id: signal.id,
+        tenant_id: signal.tenant_id,
+        signal_type: signal.signal_type,
+        severity: signal.severity,
+        title: signal.title,
+        description: signal.description,
+        entity_type: signal.entity_type,
+        entity_id: signal.entity_id,
+        confidence: signal.confidence,
+        key_indicators: signal.key_indicators || [],
+        generated_by: signal.generated_by,
+        created_at: new Date().toISOString(),
+      }),
+    });
+  } catch (err) {
+    // Non-fatal: signal storage failure shouldn't block processing
+    console.warn('[Intelligence] Failed to store signal:', err);
+  }
+}

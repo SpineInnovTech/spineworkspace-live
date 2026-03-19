@@ -1,12 +1,13 @@
 import { run8StagePipeline, setMetricsKV } from "./pipeline-stages";
+import { resolveTenantAdaptiveSchema } from "../../../packages/types/src/adaptive-schema";
 /**
  * Loader Pipeline
  * Wires Loader service to call Normalizer before storing data to Spine.
  *
  * Adaptive Spine: Every step from onboarding to daily sync must use the tenant's
- * Spine schema + Depth Matrix. This pipeline receives tenant_id and passes it through;
- * it MUST (when implemented) resolve tenant_id → tenant config and restrict entity
- * types and canonical fields to the tenant's domains. See SPINE_AS_FOUNDATION_ARCHITECTURE
+ * Spine schema + Depth Matrix. This pipeline resolves tenant_id → tenant schema and
+ * restricts entity types and canonical fields to the tenant's baseline + grown schema
+ * before handing off to Normalizer. See SPINE_AS_FOUNDATION_ARCHITECTURE
  * § Adaptive Spine End-to-End (steps 4–6).
  *
  * Flow:
@@ -28,43 +29,6 @@ export interface PipelineResult {
   version?: number;
   dlq?: boolean;
   errors?: string[];
-}
-
-/** Map tenant_spine_config.domains to pipeline domain keys (same as BFF TENANT_DOMAIN_TO_READINESS_KEY). */
-const TENANT_DOMAIN_TO_PIPELINE_KEY: Record<string, string> = {
-  CSM: "CUSTOMER_SUCCESS",
-  ENGINEERING: "PRODUCT_ENGINEERING",
-  SUPPORT: "SERVICE",
-  PROJECTS: "BIZOPS",
-};
-
-/**
- * Fetch allowed domain keys for this tenant from tenant_spine_config (Adaptive Spine).
- * When SUPABASE_* env is set, returns domain keys to allow; otherwise empty (no filtering).
- */
-async function getTenantAllowedDomainKeys(
-  env: { SUPABASE_URL?: string; SUPABASE_SERVICE_ROLE_KEY?: string },
-  tenantId: string
-): Promise<string[]> {
-  if (!tenantId || !env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) return [];
-  try {
-    const res = await fetch(
-      `${env.SUPABASE_URL}/rest/v1/tenant_spine_config?tenant_id=eq.${encodeURIComponent(tenantId)}&select=domains`,
-      {
-        headers: {
-          apikey: env.SUPABASE_SERVICE_ROLE_KEY,
-          Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
-        },
-      }
-    );
-    if (!res.ok) return [];
-    const rows = (await res.json()) as { domains: string[] }[];
-    const domains = rows?.[0]?.domains;
-    if (!Array.isArray(domains) || domains.length === 0) return [];
-    return domains.map((d) => TENANT_DOMAIN_TO_PIPELINE_KEY[d] || d);
-  } catch {
-    return [];
-  }
 }
 
 export interface PipelineContext {
@@ -172,18 +136,26 @@ export async function processIncoming(
 
   try {
     setMetricsKV((context?.env as any)?.METRICS);
-    // Adaptive Spine: resolve tenant_id → allowed domain keys (skip filtering if no Supabase)
-    const allowedDomainKeys = await getTenantAllowedDomainKeys(context?.env ?? {}, tenant_id);
+    const resolvedSchema = await resolveTenantAdaptiveSchema({
+      supabaseUrl: context?.env?.SUPABASE_URL,
+      serviceRoleKey: context?.env?.SUPABASE_SERVICE_ROLE_KEY,
+      tenantId: tenant_id,
+    });
+    const allowedDomainKeys = resolvedSchema?.domainKeys || [];
     // 0. Golden Path Wiring (Universal Stages)
     if (log?.info)
       log.info("Pipeline: Running 8-Stage Ingestion Pipeline", {
         requestId,
         allowedDomainKeys: allowedDomainKeys.length ? allowedDomainKeys : undefined,
+        allowedEntityTypes: resolvedSchema?.allowedEntityTypes?.length
+          ? resolvedSchema.allowedEntityTypes
+          : undefined,
       });
     const processedData = await run8StagePipeline(raw_data, {
       tenant_id,
       source: source_system,
       requestId,
+      entityTypeHint: entity_type,
       category: context?.category,
       user_id: context?.user_id,
       account_id: context?.account_id,
@@ -193,6 +165,7 @@ export async function processIncoming(
       storeUrl: storeUrl,
       thinkQueue: context?.env?.THINK_QUEUE,
       allowedDomainKeys: allowedDomainKeys.length > 0 ? allowedDomainKeys : undefined,
+      resolvedSchema,
     });
 
     // Check if pipeline detected a duplicate — skip downstream processing

@@ -1,12 +1,17 @@
+import {
+  getAllowedFieldSetForEntity,
+  pruneRecordToResolvedSchema,
+  type ResolvedAdaptiveSchema,
+} from "../../../packages/types/src/adaptive-schema";
+
 /**
  * Section 4 — LOADER: 8-Stage Universal Ingestion Pipeline
  *
  * Adaptive Spine rule: Every action from onboarding to daily sync must be driven by the
- * tenant's Spine schema + Depth Matrix. This pipeline MUST resolve tenant_id → tenant
- * Spine config (GET /api/v1/workspace/tenant-config or Supabase tenant_spine_config)
- * and restrict canonical fields and entity_type to those allowed for that tenant's
- * domains. Until that is wired, pipeline passes tenant_id but does not yet filter by
- * tenant config. See docs/SPINE_AS_FOUNDATION_ARCHITECTURE.md § Adaptive Spine End-to-End.
+ * tenant's Spine schema + Depth Matrix. This pipeline resolves tenant_id → the tenant's
+ * resolved schema (baseline selector + tenant-grown registry) and restricts canonical
+ * fields and entity_type to that schema before write routing. See
+ * docs/SPINE_AS_FOUNDATION_ARCHITECTURE.md § Adaptive Spine End-to-End.
  *
  * Stages:
  *   S1 Analyzer   — SHA-256 fingerprint, envelope with metadata
@@ -36,6 +41,10 @@ export interface IngestionContext {
   thinkQueue?: Queue;
   /** Adaptive Spine: when set, only allow envelope.meta.domain in this list (e.g. REVOPS, CUSTOMER_SUCCESS) */
   allowedDomainKeys?: string[];
+  /** Resolved tenant schema (baseline + tenant-grown) used for field/entity gating. */
+  resolvedSchema?: ResolvedAdaptiveSchema | null;
+  /** Preferred entity type from the upstream source contract. */
+  entityTypeHint?: string;
 }
 
 /** Enriched envelope that accumulates metadata through stages */
@@ -722,7 +731,9 @@ async function stage2_Classifier(
   }
 
   // Derive entity_type from __meta or field inspection
-  if (raw?.__meta?.event_type) {
+  if (ctx.entityTypeHint) {
+    envelope.meta.entity_type = ctx.entityTypeHint;
+  } else if (raw?.__meta?.event_type) {
     envelope.meta.entity_type = raw.__meta.event_type.split(".").pop() || "generic";
   } else if (raw?.type) {
     envelope.meta.entity_type = String(raw.type);
@@ -776,6 +787,22 @@ async function stage3_Filter(
   }
 
   // Adaptive Spine: skip if domain not in tenant's Spine config
+  const allowedEntityTypes = ctx.resolvedSchema?.allowedEntityTypes;
+  if (allowedEntityTypes && allowedEntityTypes.length > 0) {
+    const entityType = envelope.meta.entity_type || "";
+    if (entityType && !allowedEntityTypes.includes(entityType)) {
+      (envelope as any).meta = { ...envelope.meta, skipped: true };
+      (envelope as any).__pipeline = {
+        skip_reason: "entity_type not in tenant resolved schema",
+        skipped: true,
+      };
+      console.log(
+        `[S3:Filter] Skipped — entity_type ${entityType} not in tenant resolved schema [${allowedEntityTypes.join(", ")}]`
+      );
+      return envelope;
+    }
+  }
+
   if (ctx.allowedDomainKeys && ctx.allowedDomainKeys.length > 0) {
     const domain = envelope.meta.domain || "";
     if (!ctx.allowedDomainKeys.includes(domain)) {
@@ -892,7 +919,7 @@ async function stage4_Refiner(
  */
 async function stage5_Extractor(
   envelope: PipelineEnvelope,
-  _ctx: IngestionContext
+  ctx: IngestionContext
 ): Promise<PipelineEnvelope> {
   const domain = envelope.meta.domain;
   const fieldMap = CANONICAL_FIELDS[domain] || {};
@@ -923,6 +950,20 @@ async function stage5_Extractor(
   }
   if (texts.length > 0) {
     (envelope.canonical as any).__text_content = texts.join("\n\n");
+  }
+
+  const allowedFields = getAllowedFieldSetForEntity(ctx.resolvedSchema, envelope.meta.entity_type);
+  if (allowedFields) {
+    const { record, droppedFields } = pruneRecordToResolvedSchema(
+      envelope.canonical,
+      allowedFields
+    );
+    envelope.canonical = record;
+    if (droppedFields.length > 0) {
+      envelope.meta.validation_warnings.push(
+        `Schema-pruned ${droppedFields.length} field(s): ${droppedFields.slice(0, 10).join(", ")}`
+      );
+    }
   }
 
   console.log(
@@ -991,7 +1032,7 @@ async function stage6_Validator(
  */
 async function stage7_SplitRouter(
   envelope: PipelineEnvelope,
-  _ctx: IngestionContext
+  ctx: IngestionContext
 ): Promise<PipelineEnvelope> {
   const targets: string[] = ["audit"]; // Always write audit trace
 
@@ -1008,6 +1049,15 @@ async function stage7_SplitRouter(
     );
     targets.push("dlq");
     envelope.write_plan = { spine: false, context_store: false, audit: true, targets };
+    return envelope;
+  }
+
+  const schemaFieldCount = Object.keys(envelope.canonical).filter(
+    (key) => !key.startsWith("__") && !key.startsWith("xref_")
+  ).length;
+  if (ctx.resolvedSchema && schemaFieldCount === 0) {
+    console.log(`[S7:SplitRouter] No schema-bound fields left after pruning — audit only`);
+    envelope.write_plan = { spine: false, context_store: false, audit: true, targets: ["audit"] };
     return envelope;
   }
 
@@ -1192,6 +1242,7 @@ export async function run8StagePipeline(data: any, ctx: IngestionContext): Promi
       validation_warnings: envelope.meta.validation_warnings,
       write_plan: envelope.write_plan,
       children_count: envelope.children.length,
+      schema_bound: Boolean(ctx.resolvedSchema),
       stage_timings: stageTimings,
       total_ms: totalMs,
     },

@@ -11,11 +11,12 @@ import {
 // ============================================================================
 
 export interface MixpanelConfig extends ConnectorConfig {
-  projectToken: string; // For tracking/ingestion
+  projectToken?: string; // For tracking/ingestion
   serviceAccountUser?: string; // For data export
   serviceAccountSecret?: string;
   projectId?: string;
   dataResidency?: "US" | "EU";
+  accessToken?: string;
 }
 
 export interface MixpanelEvent {
@@ -86,6 +87,32 @@ export class MixpanelConnector extends BaseConnector {
   constructor(config: MixpanelConfig) {
     super(config);
     this.config = config;
+    const projectToken = this.resolveProjectToken(config);
+    if (!this.config.projectToken && projectToken) {
+      this.config.projectToken = projectToken;
+    }
+    const metadata =
+      config.metadata && typeof config.metadata === "object" ? config.metadata : undefined;
+    const serviceAccountUser =
+      config.serviceAccountUser ||
+      this.pickMetadataString(metadata, [
+        "service_account_user",
+        "serviceAccountUser",
+        "username",
+      ]);
+    const serviceAccountSecret =
+      config.serviceAccountSecret ||
+      this.pickMetadataString(metadata, [
+        "service_account_secret",
+        "serviceAccountSecret",
+        "password",
+      ]);
+    if (!this.config.serviceAccountUser && serviceAccountUser) {
+      this.config.serviceAccountUser = serviceAccountUser;
+    }
+    if (!this.config.serviceAccountSecret && serviceAccountSecret) {
+      this.config.serviceAccountSecret = serviceAccountSecret;
+    }
 
     const isEU = config.dataResidency === "EU";
     const ingestionBase = isEU ? "https://api-eu.mixpanel.com" : "https://api.mixpanel.com";
@@ -105,8 +132,8 @@ export class MixpanelConnector extends BaseConnector {
       timeout: 60000,
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       auth:
-        config.serviceAccountUser && config.serviceAccountSecret
-          ? { username: config.serviceAccountUser, password: config.serviceAccountSecret }
+        serviceAccountUser && serviceAccountSecret
+          ? { username: serviceAccountUser, password: serviceAccountSecret }
           : undefined,
     });
 
@@ -114,8 +141,8 @@ export class MixpanelConnector extends BaseConnector {
       baseURL: exportBase,
       timeout: 60000,
       auth:
-        config.serviceAccountUser && config.serviceAccountSecret
-          ? { username: config.serviceAccountUser, password: config.serviceAccountSecret }
+        serviceAccountUser && serviceAccountSecret
+          ? { username: serviceAccountUser, password: serviceAccountSecret }
           : undefined,
     });
 
@@ -168,10 +195,12 @@ export class MixpanelConnector extends BaseConnector {
         return true;
       }
       // Fallback when only project token is available: validate ingestion path.
+      const token = this.resolveProjectToken(this.config);
+      if (!token) return false;
       const response = await this.ingestionClient.post("/track", [
         {
           event: "$iw_auth_check",
-          properties: { distinct_id: "__iw__", token: this.config.projectToken },
+          properties: { distinct_id: "__iw__", token },
         },
       ]);
       return response.status === 200 || response.status === 202;
@@ -192,7 +221,7 @@ export class MixpanelConnector extends BaseConnector {
         event: e.event,
         properties: {
           ...e.properties,
-          token: this.config.projectToken,
+          token: this.resolveProjectToken(this.config),
           time: e.properties.time || Math.floor(Date.now() / 1000),
         },
       }));
@@ -229,7 +258,7 @@ export class MixpanelConnector extends BaseConnector {
     try {
       const response = await this.ingestionClient.post("/engage", [
         {
-          $token: this.config.projectToken,
+          $token: this.resolveProjectToken(this.config),
           $distinct_id: distinctId,
           $set: properties,
         },
@@ -247,7 +276,7 @@ export class MixpanelConnector extends BaseConnector {
     try {
       const response = await this.ingestionClient.post("/engage", [
         {
-          $token: this.config.projectToken,
+          $token: this.resolveProjectToken(this.config),
           $distinct_id: distinctId,
           $set_once: properties,
         },
@@ -265,7 +294,7 @@ export class MixpanelConnector extends BaseConnector {
     try {
       const response = await this.ingestionClient.post("/engage", [
         {
-          $token: this.config.projectToken,
+          $token: this.resolveProjectToken(this.config),
           $distinct_id: distinctId,
           $add: properties,
         },
@@ -283,7 +312,7 @@ export class MixpanelConnector extends BaseConnector {
     try {
       const response = await this.ingestionClient.post("/engage", [
         {
-          $token: this.config.projectToken,
+          $token: this.resolveProjectToken(this.config),
           $distinct_id: distinctId,
           $append: properties,
         },
@@ -298,7 +327,7 @@ export class MixpanelConnector extends BaseConnector {
     try {
       const response = await this.ingestionClient.post("/engage", [
         {
-          $token: this.config.projectToken,
+          $token: this.resolveProjectToken(this.config),
           $distinct_id: distinctId,
           $delete: "",
         },
@@ -430,7 +459,7 @@ export class MixpanelConnector extends BaseConnector {
     try {
       const response = await this.ingestionClient.post("/groups", [
         {
-          $token: this.config.projectToken,
+          $token: this.resolveProjectToken(this.config),
           $group_key: groupKey,
           $group_id: groupId,
           $set: properties,
@@ -504,6 +533,34 @@ export class MixpanelConnector extends BaseConnector {
       events: page,
       next_cursor: nextCursor,
     };
+  }
+
+  private resolveProjectToken(config: MixpanelConfig): string {
+    if (config.projectToken) return config.projectToken;
+    if (config.accessToken) return config.accessToken;
+    if (typeof config.provider_workspace_id === "string" && config.provider_workspace_id) {
+      return config.provider_workspace_id;
+    }
+    const metadata =
+      config.metadata && typeof config.metadata === "object" ? config.metadata : undefined;
+    if (metadata && typeof (metadata as Record<string, unknown>).project_token === "string") {
+      return (metadata as Record<string, unknown>).project_token as string;
+    }
+    return "";
+  }
+
+  private pickMetadataString(
+    metadata: Record<string, unknown> | undefined,
+    keys: string[]
+  ): string | undefined {
+    if (!metadata) return undefined;
+    for (const key of keys) {
+      const value = metadata[key];
+      if (typeof value === "string" && value.trim()) {
+        return value;
+      }
+    }
+    return undefined;
   }
 }
 

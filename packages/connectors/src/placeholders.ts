@@ -9,6 +9,10 @@
  * - Bitbucket → ./project-management/bitbucket.ts
  * - Dropbox → ./productivity/dropbox.ts
  * - Cohere → ./ai/cohere.ts
+ * - Pipedrive → ./crm/pipedrive.ts
+ * - Freshsales → ./crm/freshsales.ts
+ * - Close → ./crm/close.ts
+ * - Chargebee → ./accounting/chargebee.ts
  */
 
 import {
@@ -47,14 +51,7 @@ abstract class BaseAdapterConnector extends BaseConnector {
   }
 }
 
-// CRM & Sales
-export class PipedriveConnector extends BaseAdapterConnector {
-  override getMetadata() {
-    return adapterMetadata("pipedrive", "Pipedrive");
-  }
-}
-
-// Accounting placeholders removed - now implemented in accounting/
+// CRM & Sales placeholders removed - promoted to real connectors
 
 // Project Management
 export class MondayConnector extends BaseAdapterConnector {
@@ -95,21 +92,3 @@ export class BambooHRConnector extends BaseAdapterConnector {
     return adapterMetadata("bamboohr", "BambooHR");
   }
 }
-
-// Additional canonical catalog adapters
-export class FreshsalesConnector extends BaseAdapterConnector {
-  override getMetadata() {
-    return adapterMetadata("freshsales", "Freshsales");
-  }
-}
-export class CloseConnector extends BaseAdapterConnector {
-  override getMetadata() {
-    return adapterMetadata("close", "Close");
-  }
-}
-export class ChargebeeConnector extends BaseAdapterConnector {
-  override getMetadata() {
-    return adapterMetadata("chargebee", "Chargebee");
-  }
-}
-

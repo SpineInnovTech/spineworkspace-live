@@ -16,6 +16,7 @@ import { IntercomConnector } from "./communication/intercom";
 import { ShopifyConnector } from "./ecommerce/shopify";
 import { SlackConnector } from "./communication/slack";
 import { GmailConnector } from "./communication/gmail";
+import { OutlookConnector } from "./communication/outlook";
 import { DiscordConnector } from "./communication/discord";
 import { MailchimpConnector } from "./marketing/mailchimp";
 import { HubSpotMarketingConnector } from "./marketing/hubspot-marketing";
@@ -29,6 +30,9 @@ import { TableauConnector } from "./analytics/tableau";
 import { JiraConnector } from "./project-management/jira";
 import { LinearConnector } from "./project-management/linear";
 import { GitHubConnector } from "./project-management/github";
+import { PipedriveConnector } from "./crm/pipedrive";
+import { FreshsalesConnector } from "./crm/freshsales";
+import { CloseConnector } from "./crm/close";
 import { NotionConnector } from "./productivity/notion";
 import { GoogleDriveConnector } from "./productivity/google-drive";
 import { OneDriveConnector } from "./productivity/onedrive";
@@ -47,14 +51,9 @@ import { AmplitudeConnector } from "./analytics/amplitude";
 import { HeapConnector } from "./analytics/heap";
 import { GitLabConnector } from "./project-management/gitlab";
 import { BitbucketConnector } from "./project-management/bitbucket";
-import {
-  PipedriveConnector,
-  FreshsalesConnector,
-  CloseConnector,
-  ChargebeeConnector,
-} from "./placeholders";
+import { ChargebeeConnector } from "./accounting/chargebee";
 
-/** Canonical 50 connectors — plan-aligned. Departments/industries for filtering. */
+/** Canonical 50+ connector catalog — plan-aligned and safe for incremental growth. */
 export const CONNECTOR_CATALOG: ConnectorCatalogEntry[] = [
   // CRM (6)
   {
@@ -250,6 +249,16 @@ export const CONNECTOR_CATALOG: ConnectorCatalogEntry[] = [
     class: GmailConnector,
     departments: ["Customer Success", "Support", "Sales", "RevOps"],
     industries: ["SaaS / Technology", "Professional Services", "Financial Services"],
+  },
+  {
+    id: "outlook",
+    name: "Microsoft Outlook",
+    category: "communication",
+    domain: "communication",
+    authType: "oauth",
+    class: OutlookConnector,
+    departments: ["Customer Success", "Support", "Sales", "RevOps"],
+    industries: ["SaaS / Technology", "Professional Services", "Financial Services", "Public Sector"],
   },
 
   // Marketing (6)

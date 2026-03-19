@@ -7,11 +7,12 @@ import {
 } from "@integratewise/connector-contracts";
 
 export interface GoogleAnalyticsConfig extends ConnectorConfig {
-  accessToken: string;
+  accessToken?: string;
   propertyId?: string;
   refreshToken?: string;
   clientId?: string;
   clientSecret?: string;
+  provider_workspace_id?: string;
 }
 
 export interface GARunReportParams {
@@ -37,10 +38,11 @@ export class GoogleAnalyticsConnector extends BaseConnector {
   constructor(config: GoogleAnalyticsConfig) {
     super(config);
     this.config = config;
+    const accessToken = this.resolveAccessToken(config);
 
     const headers: Record<string, string> = {
       Accept: "application/json",
-      Authorization: `Bearer ${config.accessToken}`,
+      Authorization: `Bearer ${accessToken || ""}`,
       "Content-Type": "application/json",
     };
 
@@ -141,7 +143,7 @@ export class GoogleAnalyticsConnector extends BaseConnector {
     totals: Record<string, string>;
     rowCount: number;
   }> {
-    const propertyId = params.propertyId || this.config.propertyId;
+    const propertyId = params.propertyId || this.resolvePropertyId(this.config);
     if (!propertyId) {
       throw new ConnectorError("Google Analytics propertyId is required for report queries");
     }
@@ -229,5 +231,24 @@ export class GoogleAnalyticsConnector extends BaseConnector {
       rows: report.rows,
       next_cursor: nextCursor,
     };
+  }
+
+  private resolveAccessToken(config: GoogleAnalyticsConfig): string | undefined {
+    if (config.accessToken) return config.accessToken;
+    if (typeof config.apiKey === "string" && config.apiKey) return config.apiKey;
+    if (typeof config.token === "string" && config.token) return config.token;
+    return undefined;
+  }
+
+  private resolvePropertyId(config: GoogleAnalyticsConfig): string | undefined {
+    if (config.propertyId) return config.propertyId;
+    if (config.provider_workspace_id) return config.provider_workspace_id;
+    const metadata =
+      config.metadata && typeof config.metadata === "object" ? config.metadata : undefined;
+    const propertyFromMetadata =
+      metadata && typeof (metadata as Record<string, unknown>).property_id === "string"
+        ? ((metadata as Record<string, unknown>).property_id as string)
+        : undefined;
+    return propertyFromMetadata;
   }
 }

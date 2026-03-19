@@ -16,4 +16,7 @@ export {
 } from "./types";
 
 export * from "./contracts";
+export * from "./src/adaptive-schema";
+export * from "./src/schema-updater";
+export * from "./src/success-schema";
 export * from "./src/webhooks";

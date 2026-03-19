@@ -21,10 +21,7 @@ export class FreshsalesConnector extends BaseConnector {
     super(config);
     this.config = config;
 
-    const apiKey = config.apiKey || config.accessToken;
-    if (!apiKey) {
-      throw new ConnectorError("Freshsales requires apiKey or accessToken");
-    }
+    const apiKey = config.apiKey || config.accessToken || "";
 
     const baseURL =
       config.baseUrl ||
@@ -38,8 +35,8 @@ export class FreshsalesConnector extends BaseConnector {
       headers: {
         "Content-Type": "application/json",
         Accept: "application/json",
-        Authorization: `Token token=${apiKey}`,
-        "api-token": apiKey,
+        ...(apiKey ? { Authorization: `Token token=${apiKey}` } : {}),
+        ...(apiKey ? { "api-token": apiKey } : {}),
       },
     });
 

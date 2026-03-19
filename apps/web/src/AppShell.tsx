@@ -53,7 +53,8 @@ import { GoalProvider } from "@/components/goal-framework/goal-context";
 // Core App Components
 import { LoginPage } from "@/components/auth/login-page";
 import { SignUpPage } from "@/components/auth/signup-page";
-import { OnboardingFlowNew } from "@/components/onboarding/onboarding-flow-new";
+// Onboarding Flow (Clean Architecture)
+import { OnboardingFlow } from "@/components/onboarding/OnboardingFlow";
 import { LoaderPhase1 } from "@/components/workspace/loader-phase1";
 import { WorkspaceShellNew } from "@/components/workspace/workspace-shell-new";
 import { HydrationFabric } from "@/components/hydration";
@@ -372,62 +373,21 @@ function WorkspaceApp() {
 
   // Onboarding complete → Loader Phase 1
   const handleOnboardingComplete = useCallback(
-    async (data: {
-      userName: string;
-      domain: Domain;
-      connectors: ConnectorSelections;
-      uploadedFiles?: File[];
-      accelerator?: string;
-      organizationName?: string;
-      workspaceName?: string;
-      role?: string;
-      teamSize?: string;
-      department?: string;
-      workspacePreference?: "WORK" | "PERSONAL" | "BOTH";
-    }) => {
-      setUserName(data.userName || "User");
-      setDomain(data.domain);
-      setUserRole(data.role || data.domain);
-      setWorkspacePreference(data.workspacePreference || "BOTH");
-      setDepartment(data.department);
-      setConnectors(data.connectors);
+    async () => {
+      // Get onboarding data from the completed flow
+      // The OnboardingFlow component handles API calls
+      // We just need to transition to workspace here
 
-      // Initialize Spine with selected domain + connectors
-      try {
-        const connectedApps = Object.values(data.connectors).filter(Boolean) as string[];
-        await spine.initialize({
-          connectedApps,
-          userName: data.userName,
-          role: data.role || data.domain,
-          orgType: "PRODUCT",
-          activeCtx: (DOMAIN_CTX_MAP[data.domain] || "CTX_BIZOPS") as any,
-        });
-      } catch (err) {
-        console.error("[AppShell] Spine initialization error:", err);
-      }
-
-      // Persist for returning users (Supabase metadata + localStorage fallback)
-      const payload: OnboardingMetadata = {
-        onboarding_complete: true,
-        domain: data.domain,
-        userName: data.userName || "User",
-        userRole: data.role || data.domain,
-        workspacePreference: data.workspacePreference || "BOTH",
-        department: data.department,
-        connectors: data.connectors,
-      };
-      await auth.updateUser(payload);
-      if (auth.user?.id) {
-        try {
-          localStorage.setItem(`iw_onboarding_${auth.user.id}`, JSON.stringify(payload));
-        } catch {
-          /* ignore */
-        }
-      }
-
-      setStage("loading");
+      // Note: The OnboardingFlow component handles:
+      // - initializeSpine API call
+      // - Creamy layer processing
+      // - Normalizer processing
+      // - completeOnboarding API call
+      
+      // Transition to workspace
+      setStage("workspace");
     },
-    [spine, auth]
+    []
   );
 
   // Loader complete → Workspace
@@ -495,11 +455,8 @@ function WorkspaceApp() {
       );
     case "onboarding":
       return (
-        <OnboardingFlowNew
+        <OnboardingFlow
           onComplete={handleOnboardingComplete}
-          initialUserName={userName !== "User" ? userName : undefined}
-          initialEmail={auth.user?.email}
-          initialDomain={domainFromUrl as Domain | undefined}
         />
       );
     case "loading":

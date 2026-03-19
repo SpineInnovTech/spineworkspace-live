@@ -6,11 +6,17 @@ export * from "./orchestrator";
 export * from "./accounting/zoho-books";
 export * from "./accounting/quickbooks";
 export * from "./accounting/stripe";
+export * from "./accounting/xero";
+export * from "./accounting/freshbooks";
+export * from "./accounting/chargebee";
 
 // CRM Connectors
 export * from "./crm/salesforce";
 export * from "./crm/hubspot";
 export * from "./crm/zoho-crm";
+export * from "./crm/pipedrive";
+export * from "./crm/freshsales";
+export * from "./crm/close";
 
 // Support Connectors
 export * from "./support/zendesk";
@@ -23,6 +29,8 @@ export * from "./support/whatsapp-business";
 
 // E-commerce Connectors
 export * from "./ecommerce/shopify";
+export * from "./ecommerce/woocommerce";
+export * from "./ecommerce/bigcommerce";
 
 // Communication Connectors
 export * from "./communication/slack";
@@ -32,6 +40,7 @@ export * from "./communication/outlook";
 export * from "./communication/discord";
 export * from "./communication/microsoft-teams";
 export * from "./communication/zoom";
+export * from "./communication/twilio";
 
 // Marketing Connectors
 export * from "./marketing/mailchimp";
@@ -48,6 +57,7 @@ export * from "./analytics/mixpanel";
 export * from "./analytics/tableau";
 export * from "./analytics/heap";
 export * from "./analytics/amplitude";
+export * from "./analytics/metabase";
 
 // Compliance Connectors
 export * from "./compliance/indiafilings";
@@ -68,11 +78,15 @@ export * from "./productivity/google-calendar";
 export * from "./productivity/calendly";
 export * from "./productivity/airtable";
 export * from "./productivity/dropbox";
+export * from "./productivity/onedrive";
 
 // AI Connectors
 export * from "./ai/openai";
 export * from "./ai/anthropic";
 export * from "./ai/cohere";
+
+// Billing Connectors
+export * from "./billing/paddle";
 
 // Domain Master Connector Pattern
 export * from "./domain-master";
@@ -83,7 +97,7 @@ export * from "./accelerators";
 // Connector adapters (canonical catalog — full contract: testConnection, getMetadata, sync)
 export * from "./placeholders";
 
-// Sync adapters (universal sync for all 18 real-API connectors)
+// Sync adapters (universal sync for implemented connectors)
 export * from "./sync-adapters";
 
 // Catalog, registry, and types

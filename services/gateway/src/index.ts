@@ -67,6 +67,7 @@ const ROUTES: [string, RouteTarget][] = [
   ["/api/v1/agents", "INTELLIGENCE"],
   ["/api/v1/connectors", "CONNECTOR"],
   ["/api/v1/connector", "CONNECTOR"],
+  ["/api/v1/loader", "CONNECTOR"],
   ["/api/v1/pipeline", "PIPELINE"],
   ["/api/v1/intelligence", "INTELLIGENCE"],
   ["/api/v1/cognitive/spine", "PIPELINE"],
@@ -331,6 +332,92 @@ function routeBillingRequest(request: Request, env: Env): Promise<Response> {
   return Promise.resolve(billingApp.fetch(request, env));
 }
 
+async function fallbackConnectorSyncStatus(
+  env: Env,
+  tenantId: string,
+  provider?: string
+): Promise<Response> {
+  const kv = env.CONNECTOR_STATUS;
+
+  if (!kv) {
+    return new Response(JSON.stringify({ error: "Connector sync status unavailable" }), {
+      status: 503,
+      headers: { "Content-Type": "application/json" },
+    });
+  }
+
+  if (provider) {
+    const raw = await kv.get(`sync:${tenantId}:${provider}`);
+    if (!raw) {
+      return new Response(
+        JSON.stringify({
+          provider,
+          status: "not_configured",
+          message: `${provider} connector not configured for this tenant`,
+        }),
+        {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        }
+      );
+    }
+
+    return new Response(raw, {
+      status: 200,
+      headers: { "Content-Type": "application/json" },
+    });
+  }
+
+  const prefix = `sync:${tenantId}:`;
+  const listed = await kv.list({ prefix });
+  const connectors: Record<string, unknown> = {};
+
+  for (const key of listed.keys) {
+    const raw = await kv.get(key.name);
+    if (!raw) continue;
+    const connectorProvider = key.name.slice(prefix.length);
+    connectors[connectorProvider] = JSON.parse(raw);
+  }
+
+  return new Response(JSON.stringify({ tenantId, connectors }), {
+    status: 200,
+    headers: { "Content-Type": "application/json" },
+  });
+}
+
+function routeConnectorSyncStatusRequest(
+  request: Request,
+  env: Env,
+  provider?: string
+): Promise<Response> {
+  const tenantId = request.headers.get("x-tenant-id") || "";
+
+  if (!tenantId) {
+    return Promise.resolve(
+      new Response(JSON.stringify({ error: "Missing tenant context" }), {
+        status: 400,
+        headers: { "Content-Type": "application/json" },
+      })
+    );
+  }
+
+  if (env.CONNECTOR_SYNC) {
+    const targetPath = provider ? `/api/status/${tenantId}/${provider}` : `/api/status/${tenantId}`;
+    const targetUrl = new URL(targetPath, request.url);
+    const proxiedHeaders = new Headers(request.headers);
+    proxiedHeaders.set("x-tenant-id", tenantId);
+
+    return env.CONNECTOR_SYNC.fetch(
+      new Request(targetUrl.toString(), {
+        method: "GET",
+        headers: proxiedHeaders,
+      })
+    );
+  }
+
+  return fallbackConnectorSyncStatus(env, tenantId, provider);
+}
+
 function routeConnectorRequest(request: Request, env: Env): Promise<Response> {
   const url = new URL(request.url);
   let rewrittenPath = url.pathname;
@@ -354,6 +441,15 @@ function routeConnectorRequest(request: Request, env: Env): Promise<Response> {
         body: request.body,
       })
     );
+  }
+
+  if (rewrittenPath === "/api/v1/connectors/sync-status" && request.method === "GET") {
+    return routeConnectorSyncStatusRequest(request, env);
+  }
+
+  const providerSyncStatusMatch = rewrittenPath.match(/^\/api\/v1\/connectors\/([^/]+)\/sync-status$/);
+  if (providerSyncStatusMatch && request.method === "GET") {
+    return routeConnectorSyncStatusRequest(request, env, providerSyncStatusMatch[1]);
   }
 
   // Connector catalog (available connectors for discovery)

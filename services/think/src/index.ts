@@ -2,6 +2,15 @@ import { Hono } from "hono";
 import { z } from "zod";
 import { cors } from "hono/cors";
 import { secureHeaders } from "hono/secure-headers";
+import {
+  resolveTenantAdaptiveSchema,
+  resolveSuccessSchema,
+  type CSFactFamily,
+  type CSSectionId,
+  type RoleLens,
+  type SuccessIntelligenceItem,
+  type SuccessIntelligenceResponse,
+} from "@integratewise/types";
 
 type Bindings = {
   // Primary data source (truth database)
@@ -80,6 +89,209 @@ const SignalQuerySchema = PaginationSchema.extend({
   band: z.string().optional(),
 });
 
+const SuccessIntelligenceQuerySchema = PaginationSchema.extend({
+  lens: z.enum(["account_success", "tam"]).optional(),
+  pageId: z.string().optional(),
+  sectionId: z.string().optional(),
+  accountId: z.string().optional(),
+});
+
+type SignalRoute = {
+  pageId: CSSectionId;
+  sectionId: string;
+  factFamily: CSFactFamily;
+  preferredLens: "shared" | RoleLens;
+};
+
+const SUCCESS_INTELLIGENCE_ROUTES: SignalRoute[] = [
+  {
+    pageId: "renewals",
+    sectionId: "renewals",
+    factFamily: "renewals_expansion",
+    preferredLens: "account_success",
+  },
+  {
+    pageId: "risks",
+    sectionId: "register",
+    factFamily: "risks",
+    preferredLens: "shared",
+  },
+  {
+    pageId: "support_cases",
+    sectionId: "support",
+    factFamily: "support_service",
+    preferredLens: "account_success",
+  },
+  {
+    pageId: "usage_adoption",
+    sectionId: "metrics",
+    factFamily: "usage_adoption",
+    preferredLens: "tam",
+  },
+  {
+    pageId: "account_detail",
+    sectionId: "technical_health",
+    factFamily: "technical_health",
+    preferredLens: "tam",
+  },
+  {
+    pageId: "tasks_actions",
+    sectionId: "tasks",
+    factFamily: "initiatives_tasks",
+    preferredLens: "shared",
+  },
+  {
+    pageId: "contacts_stakeholders",
+    sectionId: "stakeholders",
+    factFamily: "stakeholders_ownership",
+    preferredLens: "account_success",
+  },
+  {
+    pageId: "integrations_sync_health",
+    sectionId: "integrations",
+    factFamily: "integration_sync_health",
+    preferredLens: "tam",
+  },
+  {
+    pageId: "ai_insights",
+    sectionId: "insights",
+    factFamily: "recommendations_proof",
+    preferredLens: "shared",
+  },
+];
+
+function prettifySignalKey(signalKey: string): string {
+  return signalKey
+    .split(/[._-]+/)
+    .filter(Boolean)
+    .map((token) => token.charAt(0).toUpperCase() + token.slice(1))
+    .join(" ");
+}
+
+function confidenceFromBand(band: string): number {
+  const normalized = String(band || "").toLowerCase();
+  if (normalized === "critical") return 92;
+  if (normalized === "warning") return 78;
+  if (normalized === "good") return 71;
+  return 65;
+}
+
+function resolveSignalRoute(signal: any): SignalRoute {
+  const signalKey = String(signal.signal_key || "").toLowerCase();
+  const entityType = String(signal.entity_type || "").toLowerCase();
+
+  if (/renew|churn|expansion|contract/.test(signalKey)) {
+    return SUCCESS_INTELLIGENCE_ROUTES[0];
+  }
+  if (/support|ticket|sla|case/.test(signalKey) || entityType === "ticket") {
+    return SUCCESS_INTELLIGENCE_ROUTES[2];
+  }
+  if (
+    /usage|adoption|retention|consumption/.test(signalKey) ||
+    ["usage_dimension", "platform_health_metric"].includes(entityType)
+  ) {
+    return SUCCESS_INTELLIGENCE_ROUTES[3];
+  }
+  if (
+    /latency|uptime|integration|service|error|incident|api/.test(signalKey) ||
+    ["technical_asset", "technical_service", "environment_health", "api_portfolio"].includes(
+      entityType
+    )
+  ) {
+    return SUCCESS_INTELLIGENCE_ROUTES[4];
+  }
+  if (/task|initiative|action|follow/.test(signalKey) || ["task", "initiative"].includes(entityType)) {
+    return SUCCESS_INTELLIGENCE_ROUTES[5];
+  }
+  if (
+    /stakeholder|champion|owner|contact|engagement|sentiment/.test(signalKey) ||
+    ["account_contact", "contact", "engagement"].includes(entityType)
+  ) {
+    return SUCCESS_INTELLIGENCE_ROUTES[6];
+  }
+  if (
+    /connector|sync|auth|webhook|mapping/.test(signalKey) ||
+    ["external_integration", "sync_log"].includes(entityType)
+  ) {
+    return SUCCESS_INTELLIGENCE_ROUTES[7];
+  }
+  if (/risk|escalation|critical|warning/.test(signalKey) || ["risk", "risk_register"].includes(entityType)) {
+    return SUCCESS_INTELLIGENCE_ROUTES[1];
+  }
+  return SUCCESS_INTELLIGENCE_ROUTES[8];
+}
+
+function toSuccessIntelligenceItem(
+  signal: any,
+  activeLens: RoleLens
+): SuccessIntelligenceItem | null {
+  const route = resolveSignalRoute(signal);
+  if (route.preferredLens !== "shared" && route.preferredLens !== activeLens) {
+    return null;
+  }
+
+  const signalKey = String(signal.signal_key || "signal.detected");
+  const entityType = signal.entity_type ? String(signal.entity_type) : undefined;
+  const entityId = signal.entity_id ? String(signal.entity_id) : undefined;
+  const band = String(signal.band || "warning");
+  const title = prettifySignalKey(signalKey);
+  const source =
+    String(signal.source_system || signal.source || signal.inputs?.source_system || "spine");
+  const accountHint = signal.account_id ? ` for ${signal.account_id}` : "";
+
+  return {
+    id: String(signal.id || crypto.randomUUID()),
+    signalKey,
+    band,
+    lens: activeLens,
+    pageId: route.pageId,
+    sectionId: route.sectionId,
+    factFamily: route.factFamily,
+    entityType,
+    entityId,
+    title,
+    description:
+      signal.summary ||
+      signal.description ||
+      `${title} detected${accountHint}${entityType ? ` on ${entityType}` : ""}.`,
+    confidence: Number(signal.confidence || confidenceFromBand(band)),
+    source,
+    detectedAt: signal.computed_at || signal.created_at || new Date().toISOString(),
+    suggestedAction:
+      signal.recommended_action ||
+      (route.factFamily === "risks"
+        ? "Review mitigation plan"
+        : route.factFamily === "technical_health"
+          ? "Review technical health"
+          : route.factFamily === "renewals_expansion"
+            ? "Review renewal plan"
+            : "Review signal context"),
+  };
+}
+
+async function getResolvedSuccessSchemaForTenant(
+  env: Bindings,
+  tenantId: string,
+  requestedLens?: RoleLens
+) {
+  const resolved = await resolveTenantAdaptiveSchema({
+    supabaseUrl: env.SUPABASE_URL,
+    serviceRoleKey: env.SUPABASE_SERVICE_KEY,
+    tenantId,
+    requestedLens,
+  });
+  return (
+    resolved?.successSchema ||
+    resolveSuccessSchema({
+      domains: ["CUSTOMER_SUCCESS"],
+      connectedConnectors: [],
+      requestedLens,
+      allowedEntityTypes: [],
+      fieldsByEntity: {},
+    })
+  );
+}
+
 // ============================================================================
 // ROUTES
 // ============================================================================
@@ -111,9 +323,70 @@ app.get("/v1/signals", async (c) => {
       `tenant_id=eq.${tenantId}${bandFilter}&order=computed_at.desc&limit=${limit}`
     );
 
-    return c.json({ data: results });
+    return c.json({
+      data: results,
+      recent_signals: results,
+      signal_count: results.length,
+      unread_count: results.length,
+      active_situations: 0,
+    });
   } catch (err: any) {
     return c.json({ error: "Spine query failed", message: err.message }, 500);
+  }
+});
+
+app.get("/v1/success/intelligence", async (c) => {
+  const tenantId = c.req.header("x-tenant-id");
+  if (!tenantId) return c.json({ error: "x-tenant-id required" }, 400);
+
+  const { limit, lens, pageId, sectionId, accountId } = SuccessIntelligenceQuerySchema.parse(
+    c.req.query()
+  );
+
+  try {
+    const successSchema = await getResolvedSuccessSchemaForTenant(c.env, tenantId, lens);
+    const activeLens = lens || successSchema.activeRoleLens;
+    const rows = await supabaseQuery(
+      c.env.SUPABASE_URL,
+      c.env.SUPABASE_SERVICE_KEY,
+      "signals",
+      `tenant_id=eq.${tenantId}&order=computed_at.desc&limit=${Math.max(limit * 3, 50)}`
+    );
+
+    const items = rows
+      .map((signal) => toSuccessIntelligenceItem(signal, activeLens))
+      .filter((item): item is SuccessIntelligenceItem => Boolean(item))
+      .filter((item) => {
+        if (pageId && item.pageId !== pageId) return false;
+        if (sectionId && item.sectionId !== sectionId) return false;
+        if (accountId && item.entityId !== accountId) return false;
+        return true;
+      })
+      .slice(0, limit);
+
+    const sections = items.reduce<Record<string, SuccessIntelligenceItem[]>>((acc, item) => {
+      const key = `${item.pageId}:${item.sectionId}`;
+      if (!acc[key]) acc[key] = [];
+      acc[key].push(item);
+      return acc;
+    }, {});
+
+    const payload: SuccessIntelligenceResponse & {
+      recent_signals: SuccessIntelligenceItem[];
+      section_items: Record<string, SuccessIntelligenceItem[]>;
+    } = {
+      lens: activeLens,
+      productProfile: successSchema.activeProductProfile,
+      generatedAt: new Date().toISOString(),
+      recentSignals: items,
+      sections,
+      recent_signals: items,
+      section_items: sections,
+    };
+
+    return c.json(payload);
+  } catch (err: any) {
+    return c.json({ error: "Success intelligence failed", message: err.message }, 500);
   }
 });
 

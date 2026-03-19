@@ -11,9 +11,11 @@
 | Item           | Statement                                                                                                                    |
 | -------------- | ---------------------------------------------------------------------------------------------------------------------------- |
 | **Product**    | IntegrateWise OS — Universal Cognitive Operating System                                                                      |
-| **Tagline**    | AI that thinks in context and waits for action.                                                                              |
+| **Tagline**    | AI Thinks in Context — and Waits for Approval                                                                                |
 | **Philosophy** | AI That Thinks in Context, Waits for Approvals                                                                               |
-| **Promise**    | Your tools, your AI, your data, your context, your memory — connected through one spine. No migration; cognitive value only. |
+| **Promise**    | Context-Aware AI. Approval-Controlled Work.                                                                                   |
+
+**Descriptor:** A Knowledge Workspace empowered by AI and the Spine — the unified intelligence layer that connects tools, context, and decisions.
 
 ---
 

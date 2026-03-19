@@ -31,23 +31,25 @@ export function OAuthCallbackPage() {
       if (error) {
         setStatus("error");
         setMessage(`Authorization denied: ${error}`);
-        setTimeout(() => navigate("/app/workspace?tab=integrations&error=" + error), 3000);
+        setTimeout(() => navigate("/app/work/integrations?error=" + error), 3000);
         return;
       }
 
       if (!code || !provider) {
         setStatus("error");
         setMessage("Missing authorization code or provider");
-        setTimeout(() => navigate("/app/workspace?tab=integrations&error=missing_code"), 3000);
+        setTimeout(() => navigate("/app/work/integrations?error=missing_code"), 3000);
         return;
       }
 
-      const storedState = sessionStorage.getItem("oauth_state");
+      const storedState =
+        sessionStorage.getItem(`iw_oauth_state_${provider}`) || sessionStorage.getItem("oauth_state");
+      sessionStorage.removeItem(`iw_oauth_state_${provider}`);
       sessionStorage.removeItem("oauth_state");
       if (!state || state !== storedState) {
         setStatus("error");
         setMessage("Invalid OAuth state — possible CSRF attack");
-        setTimeout(() => navigate("/app/workspace?tab=integrations&error=csrf_mismatch"), 3000);
+        setTimeout(() => navigate("/app/work/integrations?error=csrf_mismatch"), 3000);
         return;
       }
 
@@ -56,12 +58,12 @@ export function OAuthCallbackPage() {
         if (result) {
           setStatus("success");
           setMessage(`${provider} connected successfully!`);
-          setTimeout(() => navigate("/app/workspace?tab=integrations&connected=" + provider), 2000);
+          setTimeout(() => navigate("/app/work/integrations?connected=" + provider), 2000);
         }
       } catch (err: any) {
         setStatus("error");
         setMessage(err?.message || "Failed to complete OAuth exchange");
-        setTimeout(() => navigate("/app/workspace?tab=integrations&error=exchange_failed"), 3000);
+        setTimeout(() => navigate("/app/work/integrations?error=exchange_failed"), 3000);
       }
     }
 
