@@ -11,11 +11,11 @@ import { useState, useEffect } from "react";
 import { Logo } from "../Logo";
 
 const navLinks = [
+  { to: "/product", label: "Product" },
   { to: "/platform", label: "Platform" },
-  { to: "/who-its-for", label: "Who It's For" },
-  { to: "/integrations", label: "Integrations" },
-  { to: "/pricing", label: "Pricing" },
-  { to: "/security", label: "Security" },
+  { to: "/architecture", label: "Architecture" },
+  { to: "/use-cases", label: "Use Cases" },
+  { to: "/demo", label: "Demo" },
 ];
 
 export function HeaderV2() {
@@ -36,9 +36,7 @@ export function HeaderV2() {
   return (
     <motion.header
       className={`sticky top-0 z-50 w-full transition-all duration-300 ${
-        scrolled
-          ? "bg-white/90 backdrop-blur-xl shadow-sm"
-          : "bg-white/70 backdrop-blur-md"
+        scrolled ? "bg-white/90 backdrop-blur-xl shadow-sm" : "bg-white/70 backdrop-blur-md"
       }`}
       style={{ borderBottom: scrolled ? "1px solid #E8ECF2" : "1px solid transparent" }}
       initial={{ y: -20, opacity: 0 }}
@@ -111,8 +109,8 @@ export function HeaderV2() {
               style={{ background: "#4154A3" }}
               asChild
             >
-              <Link to="/signup">
-                Get started
+              <Link to="/demo">
+                Request Demo
                 <ArrowRight className="ml-1 h-3 w-3" />
               </Link>
             </Button>

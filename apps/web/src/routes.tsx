@@ -31,6 +31,18 @@ const HomePage = React.lazy(() =>
 const PlatformPage = React.lazy(() =>
   import("@/components/landing/pages/PlatformPage").then((m) => ({ default: m.PlatformPage }))
 );
+const ProductPage = React.lazy(() =>
+  import("@/components/landing/pages/ProductPage").then((m) => ({ default: m.ProductPage }))
+);
+const UseCasesPage = React.lazy(() =>
+  import("@/components/landing/pages/UseCasesPage").then((m) => ({ default: m.UseCasesPage }))
+);
+const WorkspacePage = React.lazy(() =>
+  import("@/components/landing/pages/WorkspacePage").then((m) => ({ default: m.WorkspacePage }))
+);
+const DemoPage = React.lazy(() =>
+  import("@/components/landing/pages/DemoPage").then((m) => ({ default: m.DemoPage }))
+);
 const WhoItsForPage = React.lazy(() =>
   import("@/components/landing/pages/WhoItsForPage").then((m) => ({ default: m.WhoItsForPage }))
 );
@@ -54,9 +66,9 @@ const ProblemPage = React.lazy(() =>
     default: m.ProblemPage,
   }))
 );
-const TechnicalPage = React.lazy(() =>
-  import("@/components/marketing-site/landing/TechnicalPage").then((m) => ({
-    default: m.TechnicalPage,
+const ArchitecturePage = React.lazy(() =>
+  import("@/components/landing/pages/ArchitecturePage").then((m) => ({
+    default: m.ArchitecturePage,
   }))
 );
 const GenericMarketingPage = React.lazy(
@@ -72,15 +84,19 @@ export const router = createBrowserRouter([
     Component: LandingLayout,
     children: [
       { index: true, Component: HomePage },
+      { path: "product", Component: ProductPage },
       { path: "platform", Component: PlatformPage },
+      { path: "use-cases", Component: UseCasesPage },
+      { path: "workspace", Component: WorkspacePage },
+      { path: "demo", Component: DemoPage },
       { path: "who-its-for", Component: WhoItsForPage },
       { path: "pricing", Component: PricingPage },
       { path: "integrations", Component: IntegrationsPage },
       { path: "security", Component: SecurityPage },
       { path: "story", Component: StoryPage },
       { path: "problem", Component: ProblemPage },
-      { path: "architecture", Component: TechnicalPage },
-      { path: "technical", Component: TechnicalPage },
+      { path: "architecture", Component: ArchitecturePage },
+      { path: "technical", Component: ArchitecturePage },
       { path: "login", element: <Navigate to="/app" replace /> },
       { path: "signup", Component: SignupPage },
       { path: "signin", element: <Navigate to="/app" replace /> },
