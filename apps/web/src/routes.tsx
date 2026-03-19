@@ -26,7 +26,7 @@ import { ErrorBoundary } from "@/AppShell";
 
 // Landing pages (lazy for code splitting)
 const HomePage = React.lazy(() =>
-  import("@/components/landing/pages/HomePage").then((m) => ({ default: m.HomePage }))
+  import("@/components/landing/v2/HomePageV2").then((m) => ({ default: m.HomePageV2 }))
 );
 const PlatformPage = React.lazy(() =>
   import("@/components/landing/pages/PlatformPage").then((m) => ({ default: m.PlatformPage }))
