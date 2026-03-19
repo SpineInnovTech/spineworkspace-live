@@ -1,22 +1,28 @@
 import { Outlet } from "react-router";
 import React from "react";
-import { Header } from "@/components/landing/Header";
+import { HeaderV2 } from "@/components/landing/v2/HeaderV2";
 import { Footer } from "@/components/landing/Footer";
 
 const fallback = (
   <div
     className="min-h-screen flex items-center justify-center"
-    style={{ background: "#ffffff", color: "#0a0a0a" }}
+    style={{ background: "#EDF0F5" }}
   >
-    <div className="w-10 h-10 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin" />
+    <div
+      className="w-10 h-10 border-2 border-t-transparent rounded-full animate-spin"
+      style={{ borderColor: "#4154A3" }}
+    />
   </div>
 );
 
 /** Layout wrapper for landing pages. */
 export function LandingLayout() {
   return (
-    <div className="min-h-screen bg-background font-sans text-foreground antialiased selection:bg-black selection:text-white flex flex-col">
-      <Header />
+    <div
+      className="min-h-screen font-sans antialiased flex flex-col"
+      style={{ background: "#EDF0F5" }}
+    >
+      <HeaderV2 />
       <main className="flex-grow">
         <React.Suspense fallback={fallback}>
           <Outlet />
