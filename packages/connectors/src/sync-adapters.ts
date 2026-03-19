@@ -87,17 +87,17 @@ export async function syncHubSpot(connector: any, opts: SyncOptions): Promise<Sy
   let nextCursor: string | undefined;
 
   if (!opts.entityType || opts.entityType === "contact") {
-    const res = await connector.getContacts(limit, opts.cursor);
+    const res = await connector.getContacts(limit, opts.cursor, opts.since);
     entities.push(...(res.results || []).map(mapHubSpotContact));
     if (res.paging?.next?.after) nextCursor = res.paging.next.after;
   }
   if (!opts.entityType || opts.entityType === "account") {
-    const res = await connector.getCompanies(limit, opts.cursor);
+    const res = await connector.getCompanies(limit, opts.cursor, opts.since);
     entities.push(...(res.results || []).map(mapHubSpotCompany));
     if (res.paging?.next?.after && !nextCursor) nextCursor = res.paging.next.after;
   }
   if (!opts.entityType || opts.entityType === "deal") {
-    const res = await connector.getDeals(limit, opts.cursor);
+    const res = await connector.getDeals(limit, opts.cursor, opts.since);
     entities.push(...(res.results || []).map(mapHubSpotDeal));
     if (res.paging?.next?.after && !nextCursor) nextCursor = res.paging.next.after;
   }
@@ -202,9 +202,12 @@ export async function syncSalesforce(connector: any, opts: SyncOptions): Promise
 export async function syncStripe(connector: any, opts: SyncOptions): Promise<SyncResult> {
   const limit = opts.phase === "creamy" ? 10 : opts.limit || 100;
   const entities: NormalizedEntity[] = [];
+  let nextCursor: string | undefined;
 
   if (!opts.entityType || opts.entityType === "account") {
-    const res = (await connector.getCustomers?.({ limit })) || { data: [] };
+    const res = (await connector.getCustomers?.({ limit, cursor: opts.cursor, since: opts.since })) || {
+      data: [],
+    };
     entities.push(
       ...(res.data || []).map((c: any) => ({
         entity_type: "account",
@@ -214,9 +217,12 @@ export async function syncStripe(connector: any, opts: SyncOptions): Promise<Syn
         data: { email: c.email, currency: c.currency, created: c.created, balance: c.balance },
       }))
     );
+    if (res.next_cursor) nextCursor = res.next_cursor;
   }
   if (!opts.entityType || opts.entityType === "invoice") {
-    const res = (await connector.getInvoices?.({ limit })) || { data: [] };
+    const res = (await connector.getInvoices?.({ limit, cursor: opts.cursor, since: opts.since })) || {
+      data: [],
+    };
     entities.push(
       ...(res.data || []).map((i: any) => ({
         entity_type: "invoice",
@@ -231,9 +237,13 @@ export async function syncStripe(connector: any, opts: SyncOptions): Promise<Syn
         },
       }))
     );
+    if (res.next_cursor && !nextCursor) nextCursor = res.next_cursor;
   }
   if (!opts.entityType || opts.entityType === "subscription") {
-    const res = (await connector.getSubscriptions?.({ limit })) || { data: [] };
+    const res =
+      (await connector.getSubscriptions?.({ limit, cursor: opts.cursor, since: opts.since })) || {
+        data: [],
+      };
     entities.push(
       ...(res.data || []).map((s: any) => ({
         entity_type: "subscription",
@@ -248,9 +258,10 @@ export async function syncStripe(connector: any, opts: SyncOptions): Promise<Syn
         },
       }))
     );
+    if (res.next_cursor && !nextCursor) nextCursor = res.next_cursor;
   }
 
-  return { entities };
+  return { entities, next_cursor: nextCursor };
 }
 
 // ── GitHub ────────────────────────────────────────────────────────────────────
@@ -376,15 +387,36 @@ export async function syncSlack(connector: any, opts: SyncOptions): Promise<Sync
 
 export async function syncGmail(connector: any, opts: SyncOptions): Promise<SyncResult> {
   const limit = opts.phase === "creamy" ? 10 : opts.limit || 50;
-  const messages = (await connector.listMessages?.({ maxResults: limit })) || { messages: [] };
+  const syncResult =
+    (await connector.getMessagesForSync?.({
+      limit,
+      cursor: opts.cursor,
+      since: opts.since,
+    })) || {};
+
+  const hydratedMessages =
+    syncResult.messages ||
+    (await connector.listMessages?.({
+      maxResults: limit,
+      pageToken: opts.cursor,
+      since: opts.since,
+    }))?.messages ||
+    [];
+
   return {
-    entities: (messages.messages || []).map((m: any) => ({
+    entities: hydratedMessages.map((m: any) => ({
       entity_type: "interaction_event",
-      name: m.snippet || `Message ${m.id}`,
+      name: m.snippet || m.subject || `Message ${m.id}`,
       source: "gmail",
       source_id: m.id,
-      data: { thread_id: m.threadId, snippet: m.snippet, label_ids: m.labelIds },
+      data: {
+        thread_id: m.threadId,
+        snippet: m.snippet,
+        label_ids: m.labelIds,
+        history_id: m.historyId,
+      },
     })),
+    next_cursor: syncResult.next_cursor,
   };
 }
 
@@ -653,11 +685,15 @@ export async function syncGoogleDrive(connector: any, opts: SyncOptions): Promis
 
 export async function syncQuickBooks(connector: any, opts: SyncOptions): Promise<SyncResult> {
   const entities: NormalizedEntity[] = [];
+  const limit = opts.phase === "creamy" ? 10 : opts.limit || 100;
+  let nextCursor: string | undefined;
 
   if (!opts.entityType || opts.entityType === "invoice") {
-    const invoices = (await connector.getInvoices?.()) || [];
+    const invoicesResult =
+      (await connector.getInvoices?.({ limit, cursor: opts.cursor, since: opts.since })) || [];
+    const invoices = Array.isArray(invoicesResult) ? invoicesResult : invoicesResult.data || [];
     entities.push(
-      ...(Array.isArray(invoices) ? invoices : []).map((i: any) => ({
+      ...invoices.map((i: any) => ({
         entity_type: "invoice",
         name: `Invoice ${i.DocNumber || i.Id}`,
         source: "quickbooks",
@@ -670,11 +706,16 @@ export async function syncQuickBooks(connector: any, opts: SyncOptions): Promise
         },
       }))
     );
+    if (!Array.isArray(invoicesResult) && invoicesResult.next_cursor) {
+      nextCursor = invoicesResult.next_cursor;
+    }
   }
   if (!opts.entityType || opts.entityType === "account") {
-    const customers = (await connector.getCustomers?.()) || [];
+    const customersResult =
+      (await connector.getCustomers?.({ limit, cursor: opts.cursor, since: opts.since })) || [];
+    const customers = Array.isArray(customersResult) ? customersResult : customersResult.data || [];
     entities.push(
-      ...(Array.isArray(customers) ? customers : []).map((c: any) => ({
+      ...customers.map((c: any) => ({
         entity_type: "account",
         name: c.DisplayName || c.CompanyName || "Unknown",
         source: "quickbooks",
@@ -686,9 +727,12 @@ export async function syncQuickBooks(connector: any, opts: SyncOptions): Promise
         },
       }))
     );
+    if (!Array.isArray(customersResult) && customersResult.next_cursor && !nextCursor) {
+      nextCursor = customersResult.next_cursor;
+    }
   }
 
-  return { entities };
+  return { entities, next_cursor: nextCursor };
 }
 
 // ── Shopify ───────────────────────────────────────────────────────────────────
@@ -902,7 +946,7 @@ export async function syncCustomerIO(connector: any, opts: SyncOptions): Promise
 
 // ── Heap ─────────────────────────────────────────────────────────────────────
 
-export async function syncHeap(connector: any, opts: SyncOptions): Promise<SyncResult> {
+export async function syncHeap(connector: any, _opts: SyncOptions): Promise<SyncResult> {
   const info = await connector.getProjectInfo?.();
   if (!info?.app_id) return { entities: [] };
   return {
@@ -966,17 +1010,394 @@ export async function syncAirtable(connector: any, opts: SyncOptions): Promise<S
 
 // ── Mixpanel ──────────────────────────────────────────────────────────────────
 
-export async function syncMixpanel(_connector: any, _opts: SyncOptions): Promise<SyncResult> {
-  return { entities: [] }; // Mixpanel export API requires date range; sync returns events not entities
+export async function syncMixpanel(connector: any, opts: SyncOptions): Promise<SyncResult> {
+  const limit = opts.phase === "creamy" ? 20 : opts.limit || 500;
+  const result =
+    (await connector.getEventsForSync?.({
+      since: opts.since,
+      cursor: opts.cursor,
+      limit,
+    })) || {};
+  const events = result.events || [];
+
+  return {
+    entities: events.map((event: any, index: number) => ({
+      entity_type: "interaction_event",
+      name: event.event || `Mixpanel Event ${index + 1}`,
+      source: "mixpanel",
+      source_id:
+        event?.properties?.$insert_id ||
+        `${event?.event || "event"}:${event?.properties?.distinct_id || "unknown"}:${event?.properties?.time || index}`,
+      data: {
+        event: event.event,
+        distinct_id: event?.properties?.distinct_id,
+        event_time: event?.properties?.time,
+        properties: event?.properties || {},
+      },
+    })),
+    next_cursor: result.next_cursor,
+  };
 }
 
 // ── Google Analytics ──────────────────────────────────────────────────────────
 
-export async function syncGoogleAnalytics(
-  _connector: any,
-  _opts: SyncOptions
-): Promise<SyncResult> {
-  return { entities: [] }; // GA returns reports/metrics, not entity-shaped data
+export async function syncGoogleAnalytics(connector: any, opts: SyncOptions): Promise<SyncResult> {
+  const limit = opts.phase === "creamy" ? 20 : opts.limit || 500;
+  const offset = opts.cursor ? parseInt(opts.cursor, 10) || 0 : 0;
+  const result =
+    (await connector.getEventsForSync?.({
+      since: opts.since,
+      limit,
+      offset,
+    })) || {};
+  const rows = result.rows || [];
+
+  return {
+    entities: rows.map((row: any, index: number) => {
+      const eventName = row?.dimensionValues?.[0]?.value || "unknown_event";
+      const eventTime = row?.dimensionValues?.[1]?.value;
+      const eventCount = row?.metricValues?.[0]?.value;
+      const activeUsers = row?.metricValues?.[1]?.value;
+      return {
+        entity_type: "interaction_event",
+        name: eventName,
+        source: "google-analytics",
+        source_id: `${eventName}:${eventTime || index}`,
+        data: {
+          event_name: eventName,
+          event_time: eventTime,
+          event_count: eventCount ? Number(eventCount) : undefined,
+          active_users: activeUsers ? Number(activeUsers) : undefined,
+          raw: row,
+        },
+      };
+    }),
+    next_cursor: result.next_cursor,
+  };
+}
+
+// ── Pipedrive ─────────────────────────────────────────────────────────────────
+
+export async function syncPipedrive(connector: any, opts: SyncOptions): Promise<SyncResult> {
+  const limit = opts.phase === "creamy" ? 10 : opts.limit || 100;
+  const entities: NormalizedEntity[] = [];
+  let nextCursor: string | undefined;
+
+  if (!opts.entityType || opts.entityType === "contact") {
+    const res = (await connector.getContacts?.({ limit, cursor: opts.cursor, since: opts.since })) || {
+      data: [],
+    };
+    entities.push(
+      ...(res.data || []).map((person: any) => ({
+        entity_type: "contact",
+        name: person.name || person.email?.[0]?.value || "Unknown",
+        source: "pipedrive",
+        source_id: String(person.id),
+        data: {
+          email: person.email?.[0]?.value,
+          phone: person.phone?.[0]?.value,
+          owner_id: person.owner_id?.id || person.owner_id,
+          org_id: person.org_id?.value || person.org_id,
+          update_time: person.update_time,
+          source_system: "pipedrive",
+        },
+      }))
+    );
+    if (res.next_cursor) nextCursor = res.next_cursor;
+  }
+
+  if (!opts.entityType || opts.entityType === "account") {
+    const res = (await connector.getAccounts?.({ limit, cursor: opts.cursor, since: opts.since })) || {
+      data: [],
+    };
+    entities.push(
+      ...(res.data || []).map((org: any) => ({
+        entity_type: "account",
+        name: org.name || "Unknown",
+        source: "pipedrive",
+        source_id: String(org.id),
+        data: {
+          owner_id: org.owner_id?.id || org.owner_id,
+          address: org.address,
+          people_count: org.people_count,
+          open_deals_count: org.open_deals_count,
+          update_time: org.update_time,
+          source_system: "pipedrive",
+        },
+      }))
+    );
+    if (res.next_cursor && !nextCursor) nextCursor = res.next_cursor;
+  }
+
+  if (!opts.entityType || opts.entityType === "deal") {
+    const res = (await connector.getDeals?.({ limit, cursor: opts.cursor, since: opts.since })) || {
+      data: [],
+    };
+    entities.push(
+      ...(res.data || []).map((deal: any) => ({
+        entity_type: "deal",
+        name: deal.title || "Untitled Deal",
+        source: "pipedrive",
+        source_id: String(deal.id),
+        data: {
+          value: deal.value,
+          currency: deal.currency,
+          stage_id: deal.stage_id,
+          status: deal.status,
+          close_date: deal.close_date,
+          org_id: deal.org_id?.value || deal.org_id,
+          person_id: deal.person_id?.value || deal.person_id,
+          update_time: deal.update_time,
+          source_system: "pipedrive",
+        },
+      }))
+    );
+    if (res.next_cursor && !nextCursor) nextCursor = res.next_cursor;
+  }
+
+  return { entities, next_cursor: nextCursor };
+}
+
+// ── Freshsales ────────────────────────────────────────────────────────────────
+
+export async function syncFreshsales(connector: any, opts: SyncOptions): Promise<SyncResult> {
+  const limit = opts.phase === "creamy" ? 10 : opts.limit || 100;
+  const entities: NormalizedEntity[] = [];
+  let nextCursor: string | undefined;
+
+  if (!opts.entityType || opts.entityType === "contact") {
+    const res = (await connector.getContacts?.({ limit, cursor: opts.cursor, since: opts.since })) || {
+      data: [],
+    };
+    entities.push(
+      ...(res.data || []).map((contact: any) => ({
+        entity_type: "contact",
+        name:
+          `${contact.first_name || contact.firstName || ""} ${contact.last_name || contact.lastName || ""}`.trim() ||
+          contact.email ||
+          "Unknown",
+        source: "freshsales",
+        source_id: String(contact.id),
+        data: {
+          email: contact.email,
+          phone: contact.phone_number || contact.mobile_number,
+          lifecycle_stage: contact.lifecycle_stage,
+          updated_at: contact.updated_at,
+          source_system: "freshsales",
+        },
+      }))
+    );
+    if (res.next_cursor) nextCursor = res.next_cursor;
+  }
+
+  if (!opts.entityType || opts.entityType === "account") {
+    const res = (await connector.getAccounts?.({ limit, cursor: opts.cursor, since: opts.since })) || {
+      data: [],
+    };
+    entities.push(
+      ...(res.data || []).map((account: any) => ({
+        entity_type: "account",
+        name: account.name || account.account_name || "Unknown",
+        source: "freshsales",
+        source_id: String(account.id),
+        data: {
+          website: account.website,
+          industry: account.industry,
+          address: account.address,
+          updated_at: account.updated_at,
+          source_system: "freshsales",
+        },
+      }))
+    );
+    if (res.next_cursor && !nextCursor) nextCursor = res.next_cursor;
+  }
+
+  if (!opts.entityType || opts.entityType === "deal") {
+    const res = (await connector.getDeals?.({ limit, cursor: opts.cursor, since: opts.since })) || {
+      data: [],
+    };
+    entities.push(
+      ...(res.data || []).map((deal: any) => ({
+        entity_type: "deal",
+        name: deal.name || deal.title || "Untitled Deal",
+        source: "freshsales",
+        source_id: String(deal.id),
+        data: {
+          amount: deal.amount,
+          expected_close_date: deal.expected_close_date,
+          stage: deal.stage || deal.sales_stage,
+          probability: deal.probability,
+          updated_at: deal.updated_at,
+          source_system: "freshsales",
+        },
+      }))
+    );
+    if (res.next_cursor && !nextCursor) nextCursor = res.next_cursor;
+  }
+
+  return { entities, next_cursor: nextCursor };
+}
+
+// ── Close ─────────────────────────────────────────────────────────────────────
+
+export async function syncClose(connector: any, opts: SyncOptions): Promise<SyncResult> {
+  const limit = opts.phase === "creamy" ? 10 : opts.limit || 100;
+  const entities: NormalizedEntity[] = [];
+  let nextCursor: string | undefined;
+
+  if (!opts.entityType || opts.entityType === "contact") {
+    const res = (await connector.getContacts?.({ limit, cursor: opts.cursor, since: opts.since })) || {
+      data: [],
+    };
+    entities.push(
+      ...(res.data || []).map((contact: any) => ({
+        entity_type: "contact",
+        name: contact.name || contact.email || "Unknown",
+        source: "close",
+        source_id: String(contact.id),
+        data: {
+          emails: contact.emails,
+          phones: contact.phones,
+          lead_id: contact.lead_id,
+          date_updated: contact.date_updated,
+          source_system: "close",
+        },
+      }))
+    );
+    if (res.next_cursor) nextCursor = res.next_cursor;
+  }
+
+  if (!opts.entityType || opts.entityType === "account") {
+    const res = (await connector.getAccounts?.({ limit, cursor: opts.cursor, since: opts.since })) || {
+      data: [],
+    };
+    entities.push(
+      ...(res.data || []).map((lead: any) => ({
+        entity_type: "account",
+        name: lead.name || "Unknown",
+        source: "close",
+        source_id: String(lead.id),
+        data: {
+          status_id: lead.status_id,
+          display_name: lead.display_name,
+          addresses: lead.addresses,
+          date_updated: lead.date_updated,
+          source_system: "close",
+        },
+      }))
+    );
+    if (res.next_cursor && !nextCursor) nextCursor = res.next_cursor;
+  }
+
+  if (!opts.entityType || opts.entityType === "deal") {
+    const res = (await connector.getDeals?.({ limit, cursor: opts.cursor, since: opts.since })) || {
+      data: [],
+    };
+    entities.push(
+      ...(res.data || []).map((opportunity: any) => ({
+        entity_type: "deal",
+        name: opportunity.note || `Opportunity ${opportunity.id}`,
+        source: "close",
+        source_id: String(opportunity.id),
+        data: {
+          value: opportunity.value,
+          value_currency: opportunity.value_currency,
+          status: opportunity.status,
+          confidence: opportunity.confidence,
+          lead_id: opportunity.lead_id,
+          expected_date: opportunity.expected_date,
+          date_updated: opportunity.date_updated,
+          source_system: "close",
+        },
+      }))
+    );
+    if (res.next_cursor && !nextCursor) nextCursor = res.next_cursor;
+  }
+
+  return { entities, next_cursor: nextCursor };
+}
+
+// ── Chargebee ────────────────────────────────────────────────────────────────
+
+export async function syncChargebee(connector: any, opts: SyncOptions): Promise<SyncResult> {
+  const limit = opts.phase === "creamy" ? 10 : opts.limit || 100;
+  const entities: NormalizedEntity[] = [];
+  let nextCursor: string | undefined;
+
+  if (!opts.entityType || opts.entityType === "account") {
+    const res = (await connector.getCustomers?.({ limit, cursor: opts.cursor, since: opts.since })) || {
+      data: [],
+    };
+    entities.push(
+      ...(res.data || []).map((customer: any) => ({
+        entity_type: "account",
+        name: customer.company || customer.first_name || customer.email || "Unknown",
+        source: "chargebee",
+        source_id: String(customer.id),
+        data: {
+          email: customer.email,
+          currency_code: customer.currency_code,
+          billing_address: customer.billing_address,
+          created_at: customer.created_at,
+          updated_at: customer.updated_at,
+          source_system: "chargebee",
+        },
+      }))
+    );
+    if (res.next_cursor) nextCursor = res.next_cursor;
+  }
+
+  if (!opts.entityType || opts.entityType === "subscription") {
+    const res = (await connector.getSubscriptions?.({ limit, cursor: opts.cursor, since: opts.since })) || {
+      data: [],
+    };
+    entities.push(
+      ...(res.data || []).map((subscription: any) => ({
+        entity_type: "subscription",
+        name: subscription.id || "Unknown Subscription",
+        source: "chargebee",
+        source_id: String(subscription.id),
+        data: {
+          customer_id: subscription.customer_id,
+          status: subscription.status,
+          mrr: subscription.mrr,
+          currency_code: subscription.currency_code,
+          current_term_start: subscription.current_term_start,
+          current_term_end: subscription.current_term_end,
+          updated_at: subscription.updated_at,
+          source_system: "chargebee",
+        },
+      }))
+    );
+    if (res.next_cursor && !nextCursor) nextCursor = res.next_cursor;
+  }
+
+  if (!opts.entityType || opts.entityType === "invoice") {
+    const res = (await connector.getInvoices?.({ limit, cursor: opts.cursor, since: opts.since })) || {
+      data: [],
+    };
+    entities.push(
+      ...(res.data || []).map((invoice: any) => ({
+        entity_type: "invoice",
+        name: invoice.id || "Unknown Invoice",
+        source: "chargebee",
+        source_id: String(invoice.id),
+        data: {
+          customer_id: invoice.customer_id,
+          amount_due: invoice.amount_due,
+          amount_paid: invoice.amount_paid,
+          status: invoice.status,
+          date: invoice.date,
+          paid_at: invoice.paid_at,
+          updated_at: invoice.updated_at,
+          source_system: "chargebee",
+        },
+      }))
+    );
+    if (res.next_cursor && !nextCursor) nextCursor = res.next_cursor;
+  }
+
+  return { entities, next_cursor: nextCursor };
 }
 
 // ── Registry: provider name → sync function ──────────────────────────────────
@@ -1847,6 +2268,415 @@ export async function syncWhatsAppBusiness(connector: any, opts: SyncOptions): P
   return { entities, next_cursor: nextCursor };
 }
 
+// ── Discord ──────────────────────────────────────────────────────────────────
+
+export async function syncDiscord(connector: any, opts: SyncOptions): Promise<SyncResult> {
+  const entities: NormalizedEntity[] = [];
+  const limit = opts.phase === "creamy" ? 10 : opts.limit || 100;
+
+  if (!opts.entityType || opts.entityType === "channel") {
+    const guilds = (await connector.getGuilds?.()) || [];
+    for (const guild of guilds.slice(0, opts.phase === "creamy" ? 3 : guilds.length)) {
+      const channels = (await connector.getChannels?.(guild.id)) || [];
+      entities.push(
+        ...channels.slice(0, limit).map((ch: any) => ({
+          entity_type: "channel" as const,
+          name: ch.name || `Channel ${ch.id}`,
+          source: "discord",
+          source_id: ch.id,
+          data: {
+            guild_id: guild.id,
+            guild_name: guild.name,
+            type: ch.type,
+            topic: ch.topic,
+            position: ch.position,
+            parent_id: ch.parent_id,
+          },
+        }))
+      );
+    }
+  }
+
+  if (!opts.entityType || opts.entityType === "member") {
+    const guilds = (await connector.getGuilds?.()) || [];
+    for (const guild of guilds.slice(0, opts.phase === "creamy" ? 1 : guilds.length)) {
+      const members = (await connector.getMembers?.(guild.id, { limit })) || [];
+      entities.push(
+        ...members.map((m: any) => ({
+          entity_type: "member" as const,
+          name: m.user?.username || m.nick || `Member ${m.user?.id}`,
+          source: "discord",
+          source_id: m.user?.id || m.nick,
+          data: {
+            guild_id: guild.id,
+            nick: m.nick,
+            roles: m.roles,
+            joined_at: m.joined_at,
+            avatar: m.user?.avatar,
+          },
+        }))
+      );
+    }
+  }
+
+  return { entities };
+}
+
+// ── Microsoft Teams ──────────────────────────────────────────────────────────
+
+export async function syncMicrosoftTeams(connector: any, opts: SyncOptions): Promise<SyncResult> {
+  const entities: NormalizedEntity[] = [];
+  const limit = opts.phase === "creamy" ? 10 : opts.limit || 100;
+
+  if (!opts.entityType || opts.entityType === "team") {
+    const teams = (await connector.getJoinedTeams?.()) || [];
+    entities.push(
+      ...teams.slice(0, limit).map((t: any) => ({
+        entity_type: "team" as const,
+        name: t.displayName || `Team ${t.id}`,
+        source: "microsoft-teams",
+        source_id: t.id,
+        data: {
+          description: t.description,
+          visibility: t.visibility,
+          isArchived: t.isArchived,
+          createdDateTime: t.createdDateTime,
+        },
+      }))
+    );
+  }
+
+  if (!opts.entityType || opts.entityType === "channel") {
+    const teams = (await connector.getJoinedTeams?.()) || [];
+    for (const team of teams.slice(0, opts.phase === "creamy" ? 3 : teams.length)) {
+      const channels = (await connector.getChannels?.(team.id)) || [];
+      entities.push(
+        ...channels.slice(0, limit).map((ch: any) => ({
+          entity_type: "channel" as const,
+          name: ch.displayName || `Channel ${ch.id}`,
+          source: "microsoft-teams",
+          source_id: ch.id,
+          data: {
+            team_id: team.id,
+            team_name: team.displayName,
+            membershipType: ch.membershipType,
+            createdDateTime: ch.createdDateTime,
+          },
+        }))
+      );
+    }
+  }
+
+  if (!opts.entityType || opts.entityType === "user") {
+    const usersRes = (await connector.getUsers?.({ $top: limit })) || { value: [] };
+    entities.push(
+      ...usersRes.value.map((u: any) => ({
+        entity_type: "user" as const,
+        name: u.displayName || u.userPrincipalName,
+        source: "microsoft-teams",
+        source_id: u.id,
+        data: {
+          email: u.mail,
+          jobTitle: u.jobTitle,
+          department: u.department,
+          accountEnabled: u.accountEnabled,
+        },
+      }))
+    );
+  }
+
+  return { entities };
+}
+
+// ── Zoom ─────────────────────────────────────────────────────────────────────
+
+export async function syncZoom(connector: any, opts: SyncOptions): Promise<SyncResult> {
+  const entities: NormalizedEntity[] = [];
+  const limit = opts.phase === "creamy" ? 10 : opts.limit || 100;
+
+  if (!opts.entityType || opts.entityType === "user") {
+    const usersRes = (await connector.getUsers?.({ page_size: limit })) || { users: [] };
+    entities.push(
+      ...(usersRes.users || []).map((u: any) => ({
+        entity_type: "user" as const,
+        name: `${u.first_name || ""} ${u.last_name || ""}`.trim() || u.email,
+        source: "zoom",
+        source_id: u.id,
+        data: {
+          email: u.email,
+          type: u.type,
+          status: u.status,
+          role_name: u.role_name,
+          department: u.dept,
+          created_at: u.created_at,
+          last_login_time: u.last_login_time,
+        },
+      }))
+    );
+  }
+
+  if (!opts.entityType || opts.entityType === "meeting") {
+    const meetingsRes = (await connector.getMeetings?.("me", { page_size: limit })) || { meetings: [] };
+    entities.push(
+      ...(meetingsRes.meetings || []).map((m: any) => ({
+        entity_type: "meeting" as const,
+        name: m.topic || `Meeting ${m.id}`,
+        source: "zoom",
+        source_id: String(m.id),
+        data: {
+          type: m.type,
+          start_time: m.start_time,
+          duration: m.duration,
+          timezone: m.timezone,
+          status: m.status,
+          join_url: m.join_url,
+          host_id: m.host_id,
+          created_at: m.created_at,
+        },
+      }))
+    );
+  }
+
+  if (!opts.entityType || opts.entityType === "recording") {
+    const recordingsRes = (await connector.getRecordings?.("me", { page_size: Math.min(limit, 30) })) || { meetings: [] };
+    entities.push(
+      ...(recordingsRes.meetings || []).map((r: any) => ({
+        entity_type: "recording" as const,
+        name: r.topic || `Recording ${r.uuid}`,
+        source: "zoom",
+        source_id: r.uuid,
+        data: {
+          meeting_id: r.meeting_id,
+          start_time: r.start_time,
+          duration: r.duration,
+          total_size: r.total_size,
+          recording_count: r.recording_count,
+          host_email: r.host_email,
+        },
+      }))
+    );
+  }
+
+  return { entities };
+}
+
+// ── GitLab ───────────────────────────────────────────────────────────────────
+
+export async function syncGitLab(connector: any, opts: SyncOptions): Promise<SyncResult> {
+  const entities: NormalizedEntity[] = [];
+  const limit = opts.phase === "creamy" ? 10 : opts.limit || 50;
+
+  if (!opts.entityType || opts.entityType === "repository") {
+    const projects = (await connector.listProjects?.({ per_page: limit, membership: true, updated_after: opts.since })) || [];
+    entities.push(
+      ...projects.map((p: any) => ({
+        entity_type: "repository" as const,
+        name: p.name_with_namespace || p.name,
+        source: "gitlab",
+        source_id: String(p.id),
+        data: {
+          path: p.path_with_namespace,
+          description: p.description,
+          web_url: p.web_url,
+          default_branch: p.default_branch,
+          visibility: p.visibility,
+          star_count: p.star_count,
+          forks_count: p.forks_count,
+          open_issues_count: p.open_issues_count,
+          last_activity_at: p.last_activity_at,
+          created_at: p.created_at,
+          archived: p.archived,
+        },
+      }))
+    );
+  }
+
+  if (!opts.entityType || opts.entityType === "issue") {
+    const projects = (await connector.listProjects?.({ per_page: opts.phase === "creamy" ? 3 : 10, membership: true })) || [];
+    for (const project of projects) {
+      const issues = (await connector.listProjectIssues?.(project.id, { per_page: limit, updated_after: opts.since })) || [];
+      entities.push(
+        ...issues.map((i: any) => ({
+          entity_type: "issue" as const,
+          name: i.title || `Issue #${i.iid}`,
+          source: "gitlab",
+          source_id: `${project.id}-${i.iid}`,
+          data: {
+            project_id: project.id,
+            project_name: project.name,
+            iid: i.iid,
+            state: i.state,
+            author: i.author?.username,
+            assignees: i.assignees?.map((a: any) => a.username),
+            labels: i.labels,
+            milestone: i.milestone?.title,
+            due_date: i.due_date,
+            weight: i.weight,
+            web_url: i.web_url,
+            created_at: i.created_at,
+            updated_at: i.updated_at,
+          },
+        }))
+      );
+    }
+  }
+
+  if (!opts.entityType || opts.entityType === "merge_request") {
+    const projects = (await connector.listProjects?.({ per_page: opts.phase === "creamy" ? 3 : 10, membership: true })) || [];
+    for (const project of projects) {
+      const mrs = (await connector.listProjectMergeRequests?.(project.id, { per_page: limit, updated_after: opts.since })) || [];
+      entities.push(
+        ...mrs.map((mr: any) => ({
+          entity_type: "merge_request" as const,
+          name: mr.title || `MR !${mr.iid}`,
+          source: "gitlab",
+          source_id: `${project.id}-mr-${mr.iid}`,
+          data: {
+            project_id: project.id,
+            project_name: project.name,
+            iid: mr.iid,
+            state: mr.state,
+            source_branch: mr.source_branch,
+            target_branch: mr.target_branch,
+            author: mr.author?.username,
+            draft: mr.draft,
+            has_conflicts: mr.has_conflicts,
+            web_url: mr.web_url,
+            created_at: mr.created_at,
+            updated_at: mr.updated_at,
+            merged_at: mr.merged_at,
+          },
+        }))
+      );
+    }
+  }
+
+  return { entities };
+}
+
+// ── Bitbucket ────────────────────────────────────────────────────────────────
+
+export async function syncBitbucket(connector: any, opts: SyncOptions): Promise<SyncResult> {
+  const entities: NormalizedEntity[] = [];
+  const limit = opts.phase === "creamy" ? 10 : opts.limit || 50;
+
+  if (!opts.entityType || opts.entityType === "repository") {
+    const reposRes = (await connector.listRepositories?.(undefined, { pagelen: limit })) || { values: [] };
+    entities.push(
+      ...(reposRes.values || []).map((r: any) => ({
+        entity_type: "repository" as const,
+        name: r.full_name || r.name,
+        source: "bitbucket",
+        source_id: r.uuid,
+        data: {
+          slug: r.slug,
+          full_name: r.full_name,
+          description: r.description,
+          language: r.language,
+          is_private: r.is_private,
+          mainbranch: r.mainbranch?.name,
+          size: r.size,
+          has_issues: r.has_issues,
+          web_url: r.links?.html?.href,
+          created_on: r.created_on,
+          updated_on: r.updated_on,
+        },
+      }))
+    );
+  }
+
+  if (!opts.entityType || opts.entityType === "pull_request") {
+    const reposRes = (await connector.listRepositories?.(undefined, { pagelen: opts.phase === "creamy" ? 3 : 10 })) || { values: [] };
+    for (const repo of (reposRes.values || [])) {
+      const workspace = repo.full_name?.split("/")[0];
+      if (!workspace) continue;
+      const prsRes = (await connector.listPullRequests?.(workspace, repo.slug, { pagelen: limit })) || { values: [] };
+      entities.push(
+        ...(prsRes.values || []).map((pr: any) => ({
+          entity_type: "pull_request" as const,
+          name: pr.title || `PR #${pr.id}`,
+          source: "bitbucket",
+          source_id: `${repo.uuid}-pr-${pr.id}`,
+          data: {
+            repo_name: repo.full_name,
+            id: pr.id,
+            state: pr.state,
+            author: pr.author?.display_name,
+            source_branch: pr.source?.branch?.name,
+            destination_branch: pr.destination?.branch?.name,
+            comment_count: pr.comment_count,
+            task_count: pr.task_count,
+            web_url: pr.links?.html?.href,
+            created_on: pr.created_on,
+            updated_on: pr.updated_on,
+          },
+        }))
+      );
+    }
+  }
+
+  return { entities };
+}
+
+// ── Dropbox ──────────────────────────────────────────────────────────────────
+
+export async function syncDropbox(connector: any, opts: SyncOptions): Promise<SyncResult> {
+  const entities: NormalizedEntity[] = [];
+  const limit = opts.phase === "creamy" ? 20 : opts.limit || 200;
+
+  // For delta sync, use cursor-based listing
+  if (opts.phase === "delta" && opts.cursor) {
+    const result = (await connector.listFolderContinue?.(opts.cursor)) || { entries: [], has_more: false, cursor: opts.cursor };
+    entities.push(
+      ...result.entries.slice(0, limit).map((entry: any) => ({
+        entity_type: "file" as const,
+        name: entry.name || "Unknown",
+        source: "dropbox",
+        source_id: entry.id || entry.path_lower,
+        data: {
+          tag: entry[".tag"],
+          path_display: entry.path_display,
+          path_lower: entry.path_lower,
+          size: entry.size,
+          server_modified: entry.server_modified,
+          client_modified: entry.client_modified,
+          rev: entry.rev,
+          content_hash: entry.content_hash,
+        },
+      }))
+    );
+    return { entities, next_cursor: result.has_more ? result.cursor : undefined };
+  }
+
+  // For creamy/needed, list root folder
+  const result = (await connector.listFolder?.("" , { recursive: opts.phase !== "creamy", limit })) || { entries: [], has_more: false, cursor: "" };
+  entities.push(
+    ...result.entries.slice(0, limit).map((entry: any) => ({
+      entity_type: "file" as const,
+      name: entry.name || "Unknown",
+      source: "dropbox",
+      source_id: entry.id || entry.path_lower,
+      data: {
+        tag: entry[".tag"],
+        path_display: entry.path_display,
+        path_lower: entry.path_lower,
+        size: entry.size,
+        server_modified: entry.server_modified,
+        client_modified: entry.client_modified,
+        rev: entry.rev,
+        content_hash: entry.content_hash,
+      },
+    }))
+  );
+
+  return {
+    entities,
+    next_cursor: result.has_more ? result.cursor : undefined,
+  };
+}
+
+// ── Registry: provider name → sync function ──────────────────────────────────
+
 export const SYNC_REGISTRY: Record<
   string,
   (connector: any, opts: SyncOptions) => Promise<SyncResult>
@@ -1854,7 +2684,11 @@ export const SYNC_REGISTRY: Record<
   hubspot: syncHubSpot,
   "hubspot-marketing": syncHubSpotMarketing,
   salesforce: syncSalesforce,
+  pipedrive: syncPipedrive,
+  freshsales: syncFreshsales,
+  close: syncClose,
   stripe: syncStripe,
+  chargebee: syncChargebee,
   github: syncGitHub,
   jira: syncJira,
   notion: syncNotion,
@@ -1892,6 +2726,13 @@ export const SYNC_REGISTRY: Record<
   freshdesk: syncFreshdesk,
   kustomer: syncKustomer,
   "whatsapp-business": syncWhatsAppBusiness,
+  // New Product + Engineering connectors
+  discord: syncDiscord,
+  "microsoft-teams": syncMicrosoftTeams,
+  zoom: syncZoom,
+  gitlab: syncGitLab,
+  bitbucket: syncBitbucket,
+  dropbox: syncDropbox,
 };
 
 /**

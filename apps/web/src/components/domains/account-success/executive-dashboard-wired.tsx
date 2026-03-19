@@ -23,7 +23,25 @@ import { Progress } from "../../ui/progress";
 import { Skeleton } from "../../ui/skeleton";
 import { cn } from "../../ui/utils";
 import { HealthGauge, HealthBadge } from "./health-gauge";
-import { useActOnInsight, useExecutiveDashboard } from "../../../hooks/use-cs-data";
+import { useActOnInsight, useSuccessCSPage } from "../../../hooks/use-cs-data";
+import {
+  coverageLabel,
+  daysUntil,
+  formatCurrency,
+  formatDateLabel,
+  formatPercent,
+  formatRelativeLabel,
+  getSection,
+  getSectionArray,
+  ProjectionAccount,
+  ProjectionInsight,
+  ProjectionRenewal,
+  ProjectionTask,
+  sortRenewals,
+  sortTasks,
+  SuccessSummaryData,
+  summarizeProof,
+} from "./success-projection-utils";
 
 interface MetricCardProps {
   value: string;
@@ -239,8 +257,66 @@ function TodayItem({ type, title, time, priority, details }: TodayItemProps) {
 }
 
 export function ExecutiveDashboardWired() {
-  const { data, isLoading, error } = useExecutiveDashboard();
+  const overviewQuery = useSuccessCSPage("accounts_overview");
+  const renewalsQuery = useSuccessCSPage("renewals");
+  const insightsQuery = useSuccessCSPage("ai_insights");
+  const tasksQuery = useSuccessCSPage("tasks_actions");
   const actOnInsight = useActOnInsight();
+  const isLoading = [overviewQuery, renewalsQuery, insightsQuery, tasksQuery].some(
+    (query) => query.isLoading && !query.data
+  );
+  const error =
+    overviewQuery.error || renewalsQuery.error || insightsQuery.error || tasksQuery.error;
+
+  const summarySection = getSection<SuccessSummaryData>(overviewQuery.data, "summary");
+  const accountsSection = getSection<ProjectionAccount[]>(overviewQuery.data, "accounts_table");
+  const renewalsSection = getSection<ProjectionRenewal[]>(renewalsQuery.data, "renewals");
+  const insightsSection = getSection<ProjectionInsight[]>(insightsQuery.data, "insights");
+  const tasksSection = getSection<ProjectionTask[]>(tasksQuery.data, "tasks");
+
+  const accounts = getSectionArray<ProjectionAccount>(overviewQuery.data, "accounts_table");
+  const primaryAccount = accounts[0];
+  const renewals = sortRenewals(getSectionArray<ProjectionRenewal>(renewalsQuery.data, "renewals"));
+  const recentInsights = getSectionArray<ProjectionInsight>(insightsQuery.data, "insights").slice(
+    0,
+    5
+  );
+  const tasksDue = sortTasks(getSectionArray<ProjectionTask>(tasksQuery.data, "tasks")).slice(0, 5);
+
+  const summary = summarySection?.data || {
+    totalAccounts: accounts.length,
+    totalARR: accounts.reduce((sum, account) => sum + Number(account.arr || 0), 0),
+    avgHealth:
+      accounts.length > 0
+        ? accounts.reduce((sum, account) => sum + Number(account.healthScore || 0), 0) /
+          accounts.length
+        : 0,
+    atRiskAccounts: accounts.filter((account) => Number(account.healthScore || 0) < 5).length,
+    renewalsTracked: renewals.length,
+    activeRisks: 0,
+  };
+
+  const atRiskARR = accounts
+    .filter(
+      (account) =>
+        Number(account.healthScore || 0) < 5 ||
+        String(account.status || "")
+          .toLowerCase()
+          .includes("risk")
+    )
+    .reduce((sum, account) => sum + Number(account.arr || 0), 0);
+  const expansionPotential = renewals.reduce(
+    (sum, renewal) => sum + Number(renewal.expansionPotential || 0),
+    0
+  );
+  const proof = summarizeProof(
+    summarySection,
+    accountsSection,
+    renewalsSection,
+    insightsSection,
+    tasksSection
+  );
+  const primaryDaysToRenewal = daysUntil(primaryAccount?.renewalDate);
 
   if (error) {
     return (
@@ -258,17 +334,6 @@ export function ExecutiveDashboardWired() {
       </div>
     );
   }
-
-  const accounts = data?.accounts || [];
-  const primaryAccount = accounts[0];
-  const metrics = data?.metrics;
-
-  const formatCurrency = (val?: number) => {
-    if (!val) return "$0";
-    if (val >= 1000000) return `$${(val / 1000000).toFixed(2)}M`;
-    if (val >= 1000) return `$${(val / 1000).toFixed(0)}k`;
-    return `$${val}`;
-  };
 
   return (
     <div className="space-y-6">
@@ -291,7 +356,7 @@ export function ExecutiveDashboardWired() {
                 <span>•</span>
                 <span>{formatCurrency(primaryAccount.arr)} ARR</span>
                 <span>•</span>
-                <span className="text-green-500">{primaryAccount.growth}</span>
+                <span className="text-green-500">{coverageLabel(accountsSection)}</span>
               </div>
             </>
           ) : (
@@ -308,13 +373,13 @@ export function ExecutiveDashboardWired() {
             <>
               <div className="text-right">
                 <p className="text-sm text-muted-foreground">Renewal</p>
-                <p className="font-semibold">
-                  {new Date(primaryAccount.renewalDate).toLocaleDateString()}
-                </p>
+                <p className="font-semibold">{formatDateLabel(primaryAccount.renewalDate)}</p>
               </div>
               <div className="text-right">
                 <p className="text-sm text-muted-foreground">Confidence</p>
-                <p className="font-semibold text-green-500">{primaryAccount.renewalConfidence}%</p>
+                <p className="font-semibold text-green-500">
+                  {formatPercent(primaryAccount.renewalConfidence)}
+                </p>
               </div>
             </>
           ) : null}
@@ -357,10 +422,7 @@ export function ExecutiveDashboardWired() {
                     {isLoading ? (
                       <Skeleton className="h-4 w-8 inline-block" />
                     ) : (
-                      Math.ceil(
-                        (new Date(primaryAccount?.renewalDate || 0).getTime() - Date.now()) /
-                          (1000 * 60 * 60 * 24)
-                      )
+                      (primaryDaysToRenewal ?? "—")
                     )}
                   </strong>
                 </span>
@@ -383,37 +445,37 @@ export function ExecutiveDashboardWired() {
       {/* Metrics Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <MetricCard
-          value={formatCurrency(metrics?.totalARR)}
+          value={formatCurrency(summary.totalARR)}
           label="Total ARR"
           trend="up"
-          trendLabel="Across all accounts"
+          trendLabel={`${summary.totalAccounts} active accounts`}
           icon={<Target className="w-5 h-5" />}
           color="#22c55e"
           isLoading={isLoading}
         />
         <MetricCard
-          value={formatCurrency(metrics?.atRiskARR)}
+          value={formatCurrency(atRiskARR)}
           label="At Risk ARR"
-          trend="down"
-          trendLabel="Needs attention"
+          trend={summary.atRiskAccounts > 0 ? "down" : "stable"}
+          trendLabel={`${summary.atRiskAccounts} accounts flagged`}
           icon={<AlertTriangle className="w-5 h-5" />}
           color="#ef4444"
           isLoading={isLoading}
         />
         <MetricCard
-          value={formatCurrency(metrics?.expansionPotential)}
+          value={formatCurrency(expansionPotential)}
           label="Expansion Potential"
           trend="up"
-          trendLabel="Identified opportunities"
+          trendLabel={`${renewals.length} renewals tracked`}
           icon={<TrendingUp className="w-5 h-5" />}
           color="#8b5cf6"
           isLoading={isLoading}
         />
         <MetricCard
-          value={`${Math.round(metrics?.avgHealth || 0)}/10`}
+          value={`${Math.round(summary.avgHealth || 0)}/10`}
           label="Avg Health Score"
-          trend={metrics && metrics.avgHealth >= 7 ? "up" : "down"}
-          trendLabel={metrics && metrics.avgHealth >= 7 ? "Healthy" : "Needs improvement"}
+          trend={summary.avgHealth >= 7 ? "up" : "down"}
+          trendLabel={summary.avgHealth >= 7 ? "Healthy" : "Needs improvement"}
           icon={<CheckSquare className="w-5 h-5" />}
           color="#3b82f6"
           isLoading={isLoading}
@@ -428,20 +490,17 @@ export function ExecutiveDashboardWired() {
         <CardContent>
           {isLoading ? (
             <Skeleton className="h-20 w-full" />
-          ) : data?.proof?.length ? (
+          ) : proof.length ? (
             <div className="space-y-2">
-              {data.proof.map((entry) => (
+              {proof.map((entry) => (
                 <div
-                  key={`${entry.source}-${entry.role}`}
+                  key={entry.source}
                   className="flex items-center justify-between rounded-lg border border-border px-3 py-2"
                 >
                   <div className="flex items-center gap-2">
-                    <Badge variant="outline">{entry.role}</Badge>
                     <span className="text-sm font-medium">{entry.source}</span>
                   </div>
-                  <div className="text-xs text-muted-foreground">
-                    {entry.spine_entities} spine entities · {entry.recommendations} recommendations
-                  </div>
+                  <div className="text-xs text-muted-foreground">{entry.count} section signals</div>
                 </div>
               ))}
             </div>
@@ -465,14 +524,22 @@ export function ExecutiveDashboardWired() {
               <Skeleton className="h-24 w-full" />
               <Skeleton className="h-24 w-full" />
             </>
-          ) : data?.recentInsights?.length ? (
-            data.recentInsights.map((insight) => (
+          ) : recentInsights.length ? (
+            recentInsights.map((insight) => (
               <InsightCard
                 key={insight.id}
                 id={insight.id}
                 title={insight.title}
                 description={insight.description}
-                type={insight.type as "success" | "warning" | "risk" | "opportunity"}
+                type={
+                  insight.type === "positive"
+                    ? "success"
+                    : insight.type === "expansion"
+                      ? "opportunity"
+                      : insight.type === "risk"
+                        ? "risk"
+                        : "warning"
+                }
                 confidence={insight.confidence}
                 sources={insight.sources}
                 action={insight.suggestedAction}
@@ -502,27 +569,23 @@ export function ExecutiveDashboardWired() {
                   <Skeleton className="h-16 w-full mb-2" />
                   <Skeleton className="h-16 w-full" />
                 </>
-              ) : data?.tasksDue?.length ? (
-                data.tasksDue
-                  .slice(0, 5)
-                  .map((task) => (
-                    <TodayItem
-                      key={task.id}
-                      type={task.category === "engagement" ? "meeting" : "task"}
-                      title={task.title}
-                      time={
-                        task.dueDays === undefined
-                          ? "Scheduled"
-                          : task.dueDays < 0
-                            ? `${Math.abs(task.dueDays)}d overdue`
-                            : task.dueDays === 0
-                              ? "Today"
-                              : `${task.dueDays}d left`
-                      }
-                      priority={task.priority}
-                      details={task.accountName}
-                    />
-                  ))
+              ) : tasksDue.length ? (
+                tasksDue.map((task) => (
+                  <TodayItem
+                    key={task.id}
+                    type={task.category === "engagement" ? "meeting" : "task"}
+                    title={task.title}
+                    time={formatRelativeLabel(task.dueDate)}
+                    priority={
+                      task.priority === "critical" ||
+                      task.priority === "high" ||
+                      task.priority === "medium"
+                        ? task.priority
+                        : "low"
+                    }
+                    details={task.accountName}
+                  />
+                ))
               ) : (
                 <div className="text-center py-8 text-muted-foreground">No tasks due</div>
               )}

@@ -40,11 +40,12 @@ type Bindings = {
   // Optional: tenant Spine config for context ingestion scoping (HARDENING_AND_WIRING.md §7)
   SUPABASE_URL?: string;
   SUPABASE_SERVICE_ROLE_KEY?: string;
+  TASKS_QUEUE?: Queue;
 };
 
 type KnowledgeBindings = Bindings & {
   // Queue bindings (v3.6 Section 19.7)
-  // No queue producers needed for Knowledge service (terminal in Flow B)
+  TASKS_QUEUE?: Queue; // For immediate consolidation triggers
 };
 
 // ============================================================================
@@ -352,6 +353,167 @@ app.post("/knowledge/search/sessions", async (c) => {
   } catch (error: any) {
     logWithContext(correlationId, "error", "Session search failed", { error: error.message });
     return errorResponse(c, correlationId, "SEARCH_ERROR", error.message, 500);
+  }
+});
+
+// ============================================================================
+// PATCH /v1/knowledge/triage/:id - Approve/Discard/Defer Triage Item (Flow C §17.2)
+// ============================================================================
+
+app.patch("/v1/knowledge/triage/:id", async (c) => {
+  const correlationId = getCorrelationId(c);
+  const tenantId = c.req.header("x-tenant-id");
+  const userId = c.req.header("x-user-id") || "system";
+  
+  if (!tenantId) {
+    return errorResponse(c, correlationId, "MISSING_TENANT", "x-tenant-id header required", 400);
+  }
+  
+  const triageId = c.req.param("id");
+  
+  try {
+    const body = await c.req.json();
+    const { action, reason } = body as { action: "approve" | "discard" | "defer"; reason?: string };
+    
+    if (!["approve", "discard", "defer"].includes(action)) {
+      return errorResponse(c, correlationId, "INVALID_ACTION", "Action must be approve, discard, or defer", 400);
+    }
+    
+    const sql = neon(c.env.DATABASE_URL);
+    
+    // Get current triage item
+    const existing = await sql`
+      SELECT id, approval_status, content, metadata
+      FROM triage_results
+      WHERE id = ${triageId}
+      AND metadata->>'tenant_id' = ${tenantId}
+    `;
+    
+    if (!existing || existing.length === 0) {
+      return errorResponse(c, correlationId, "NOT_FOUND", "Triage item not found", 404);
+    }
+    
+    const triageItem = existing[0];
+    
+    // Update approval status
+    const newStatus = action === "approve" ? "approved" : action === "discard" ? "discarded" : "deferred";
+    const updatedMetadata = {
+      ...triageItem.metadata,
+      approval_action: action,
+      approval_reason: reason,
+      approved_by: userId,
+      approved_at: new Date().toISOString(),
+    };
+    
+    await sql`
+      UPDATE triage_results
+      SET approval_status = ${newStatus},
+          metadata = ${JSON.stringify(updatedMetadata)},
+          updated_at = ${new Date().toISOString()}
+      WHERE id = ${triageId}
+    `;
+    
+    // If approved, trigger memory consolidation immediately (don't wait for cron)
+    if (action === "approve" && c.env.TASKS_QUEUE) {
+      await c.env.TASKS_QUEUE.send({
+        type: "immediate_consolidation",
+        tenant_id: tenantId,
+        triage_id: triageId,
+        priority: "high",
+      });
+    }
+    
+    // Log audit trail
+    logWithContext(correlationId, "info", "Triage item updated", {
+      triage_id: triageId,
+      tenant_id: tenantId,
+      user_id: userId,
+      action,
+      new_status: newStatus,
+    });
+    
+    return c.json({
+      success: true,
+      data: {
+        id: triageId,
+        approval_status: newStatus,
+        action,
+        approved_by: userId,
+        approved_at: updatedMetadata.approved_at,
+      },
+      correlation_id: correlationId,
+    });
+  } catch (error: any) {
+    logWithContext(correlationId, "error", "Triage update failed", { 
+      error: error.message,
+      triage_id: triageId,
+    });
+    return errorResponse(c, correlationId, "UPDATE_ERROR", error.message, 500);
+  }
+});
+
+// ============================================================================
+// GET /v1/triage/approved - Get approved triage items for Memory Consolidator
+// ============================================================================
+
+app.get("/v1/triage/approved", async (c) => {
+  const correlationId = getCorrelationId(c);
+  const tenantId = c.req.header("x-tenant-id");
+  
+  if (!tenantId) {
+    return errorResponse(c, correlationId, "MISSING_TENANT", "x-tenant-id header required", 400);
+  }
+  
+  const startTime = c.req.query("start_time") || "";
+  const endTime = c.req.query("end_time") || "";
+  const limit = Math.min(parseInt(c.req.query("limit") || "100", 10), 500);
+  
+  try {
+    const sql = neon(c.env.DATABASE_URL);
+    
+    let query = sql`
+      SELECT id, message_id, platform, content, priority, category, confidence, 
+             reasoning, sentiment, metadata, created_at
+      FROM triage_results
+      WHERE metadata->>'tenant_id' = ${tenantId}
+      AND approval_status = 'approved'
+    `;
+    
+    if (startTime) {
+      query = sql`${query} AND created_at >= ${startTime}`;
+    }
+    if (endTime) {
+      query = sql`${query} AND created_at <= ${endTime}`;
+    }
+    
+    query = sql`${query} ORDER BY created_at DESC LIMIT ${limit}`;
+    
+    const rows = await query;
+    
+    const items = rows.map((row: any) => ({
+      id: row.id,
+      message_id: row.message_id,
+      platform: row.platform,
+      content: row.content,
+      priority: row.priority,
+      category: row.category,
+      confidence: row.confidence,
+      reasoning: row.reasoning,
+      sentiment: row.sentiment,
+      metadata: row.metadata,
+      created_at: row.created_at,
+    }));
+    
+    return c.json({
+      success: true,
+      data: { items },
+      correlation_id: correlationId,
+    });
+  } catch (error: any) {
+    logWithContext(correlationId, "error", "Failed to fetch approved triage items", { 
+      error: error.message,
+    });
+    return errorResponse(c, correlationId, "QUERY_ERROR", error.message, 500);
   }
 });
 

@@ -502,8 +502,14 @@ async function handleCompatSpineRoutes(request: Request, env: Env): Promise<Resp
   if (request.method !== "GET") return null;
 
   const url = new URL(request.url);
+  const compatPrefix = "/api/v1/pipeline/spine/";
+  const requiresTenantContext =
+    url.pathname === "/api/v1/cognitive/spine/entities" ||
+    url.pathname === "/v1/spine/entities" ||
+    url.pathname.startsWith(compatPrefix);
+
   const tenantId = request.headers.get("x-tenant-id") || "";
-  if (!tenantId) {
+  if (requiresTenantContext && !tenantId) {
     return json({ error: "Missing tenant context" }, { status: 400 });
   }
 
@@ -561,7 +567,6 @@ async function handleCompatSpineRoutes(request: Request, env: Env): Promise<Resp
     });
   }
 
-  const compatPrefix = "/api/v1/pipeline/spine/";
   if (url.pathname.startsWith(compatPrefix)) {
     const segments = url.pathname.slice(compatPrefix.length).split("/").filter(Boolean);
 

@@ -1,8 +1,41 @@
 # IntegrateWise OS — Feature List
 
-**Purpose:** Structured feature list by layer, flow, and domain. Derived from codebase and product blueprint.
+**Purpose:** Structured feature list by layer, flow, and domain, with product-facing framing for how the Spine / SSOT delivers value across different users and teams.
 
-**References:** [PRODUCT_BLUEPRINT.md](PRODUCT_BLUEPRINT.md), [PRODUCT_ARCHITECTURE.md](PRODUCT_ARCHITECTURE.md), [DESIGN_SOURCES_INTEGRATION.md](DESIGN_SOURCES_INTEGRATION.md).
+**References:** [PRODUCT_BLUEPRINT.md](PRODUCT_BLUEPRINT.md), [PRODUCT_ARCHITECTURE.md](PRODUCT_ARCHITECTURE.md), [DESIGN_SOURCES_INTEGRATION.md](DESIGN_SOURCES_INTEGRATION.md), [POSITIONING_AND_GTM.md](POSITIONING_AND_GTM.md).
+
+---
+
+## 0. Product Features Framed the Right Way
+
+IntegrateWise should not be framed as “a set of integrations plus AI.” The product story is:
+
+1. **Adaptive Spine (SSOT)** — one truth-and-context layer across tools.
+2. **Workspace by role** — each department sees a shaped operating surface.
+3. **Governed intelligence** — AI proposes from real context and waits for approval.
+
+### 0.1 Why the Spine fits everyone
+
+| Audience                     | What the Spine gives them                                                      | Why it matters                                                   |
+| ---------------------------- | ------------------------------------------------------------------------------ | ---------------------------------------------------------------- |
+| **Customer Success**         | One account memory across CRM, support, product usage, docs, and conversations | Better churn prevention, renewals, expansion, and prioritization |
+| **Sales / RevOps**           | Unified deal, account, activity, and pipeline context                          | Better forecasting, cleaner execution, fewer blind spots         |
+| **Support**                  | Linked case, customer, and conversation truth                                  | Faster triage and fewer repeated handoffs                        |
+| **Product / Engineering**    | Product usage, incidents, feedback, and customer impact tied together          | Better roadmap and operational decisions                         |
+| **Finance / Ops**            | Billing, contracts, obligations, and approvals in context                      | More control and fewer disconnected workflows                    |
+| **Leadership**               | Cross-functional truth with signals and pending actions                        | Better visibility into what changed and what matters now         |
+| **Individuals / Executives** | One memory layer for commitments, docs, tasks, and conversations               | Less context switching and better continuity                     |
+
+### 0.2 Feature pillars
+
+| Pillar                      | What it means                                                                 |
+| --------------------------- | ----------------------------------------------------------------------------- |
+| **Adaptive Spine**          | Schema grows by industry, department, connected systems, and observed usage   |
+| **Role-shaped workspace**   | L1 changes by department while L2 intelligence stays universal                |
+| **Three trust-aware flows** | Structured, unstructured, and AI content follow different trust boundaries    |
+| **Entity 360**              | Truth + context + signals for a complete decision surface                     |
+| **Governed execution**      | AI proposes, human approves, system acts, outcomes write back                 |
+| **Compounding knowledge**   | Decisions, evidence, and approved learning make the system stronger over time |
 
 ---
 

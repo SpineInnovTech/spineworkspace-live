@@ -18,8 +18,10 @@ export class FreshdeskConnector extends BaseConnector {
   constructor(config: FreshdeskConfig) {
     super(config);
     this.config = config;
-    const domain = config.domain.replace(/^https?:\/\//, "").replace(/\/$/, "");
-    const auth = Buffer.from(`${config.apiKey}:X`).toString("base64");
+    const domain = (config.domain || "example.freshdesk.com")
+      .replace(/^https?:\/\//, "")
+      .replace(/\/$/, "");
+    const auth = Buffer.from(`${config.apiKey || ""}:X`).toString("base64");
     this.client = axios.create({
       baseURL: `https://${domain}/api/v2`,
       timeout: 30000,

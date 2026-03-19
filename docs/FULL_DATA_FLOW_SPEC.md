@@ -1,6 +1,6 @@
 # Full Data Flow — Flow A, Flow B, Flow C, and Agent Execution
 
-> **Architecture v3.7** — March 16, 2026
+> **Architecture v3.7** — March 19, 2026
 
 Single spec for **all data flows** (Flow A, B, C) and **agent execution** (Entity 360 → Think → Govern → HITL → Act → Adjust, plus Evidence, Workflow/BFF). The platform’s single AI agent is the **Twin Agent** (product name: AI Twin); there are no other agents. The **Spine** is the single source of truth — a canonical, tenant-partitioned store of structured entities and relationships whose schema is seeded from onboarding (industry × department) and grows via schema registry observations during writes. Flow A and Flow B directly create truth rows. Flow C contributes governed knowledge and decision context; truth updates from Flow C happen only through approved actions that route back through the pipeline.
 
@@ -53,6 +53,44 @@ The clean architectural order is eight layers. Experience is not the source of t
 **Official sequence:** (1) Experience Layer → (2) Gateway / Edge Layer → (3) Workspace Runtime → (4) External Connectivity → (5) Data Plane → (6) SSOT / Spine → (7) Cognitive Layer → (8) AI Providers. Action completion loops back: Cognitive → External Connectivity → Data Plane → SSOT → Workspace.
 
 **Structural rule (tight):** Intent → Access → Bind → Ingest → Normalize → Persist → Reason → Approve → Act → Reconcile.
+
+---
+
+### Canonical fixed runtime path (all connectors, all flows until Entity 360)
+
+Irrespective of connector, the live runtime path is fixed. Connector choice changes scopes, payload shape, and eligible schema; it does **not** change the platform path.
+
+1. **Landing / Auth / Onboarding** create the **Initial Workspace** and seed `tenant_spine_config`.
+2. **Connector chosen** from the onboarding-filtered list starts a **real connection** flow.
+3. **OAuth or backend auth** runs, provider installation is discovered, and tokens are stored securely.
+4. **Connection result is explicit.**
+   - **Success:** persist connector state, sync `connected_connectors`, and trigger the first `phase: "creamy"` hydration.
+   - **Fail:** persist connector error state and stop before the pipeline.
+5. **Tenant-aware routing** resolves what the connector is allowed to contribute by combining connector class, onboarding department, desired outcome / user interest, and the resolved tenant schema. This is schema-driven, not manual record linking.
+6. **`connector-sync`** creates the sync job, status, cursor state, and per-provider entity plan.
+7. **`connector` / `loader`** run bounded extraction and enqueue one `stage: "analyze"` message per record into `PIPELINE_QUEUE`.
+8. **`normalizer`** executes the 8 stages: Analyze → Classify → Filter → Refine → Extract → Validate → Sanity → Sectorize.
+9. **`spine-v2`** writes canonical truth and records adaptive schema observations. Flow B also emits linked Knowledge payloads; Flow C continues on its knowledge-first path.
+10. **Entity 360** is built at read time from Spine + Knowledge + Signals, with Knowledge UI included only when `link_knowledge_ui_to_entity360` is true.
+
+**Operational rule:** The **Initial Workspace** becomes usable after **Creamy**. **Needed / deeper sync** and **Delta** continue afterward. The **intelligence layer should activate only after Creamy is complete and at least 2-3 meaningful connectors are loaded.**
+
+#### Layer-to-surface mapping
+
+| Layer          | Primary store / runtime                                                 | Product surface before agent execution                |
+| -------------- | ----------------------------------------------------------------------- | ----------------------------------------------------- |
+| **Spine**      | Supabase SSOT, canonical entities, relationships, schema observations   | Spine UI, dashboard truth panels, workspace lists     |
+| **Context**    | Flow B `context_extractions`, `files`, Knowledge chunks                 | Context UI, citations, evidence surfaces              |
+| **Knowledge**  | Flow C triage space + compounding space                                 | AI Chats, Triage Center Bot, No-Hallucination Library |
+| **Entity 360** | Read-time fusion of Spine + Knowledge + Signals (+ optional Library)    | Account / contact / workspace 360 views               |
+
+#### Fixed branch point for Flow A, Flow B, Flow C
+
+| Flow   | Runtime branch                                                                                                        | Landing point before Entity 360                                               |
+| ------ | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| **A**  | Structured connector payloads stay on the canonical queue path and write **directly** to Spine truth.                | Spine → Spine UI / dashboard / Entity 360 truth                               |
+| **B**  | Unstructured content follows the same queue path, then dual-writes to Spine references and Knowledge chunks.         | Spine + Knowledge → Context UI / evidence / Entity 360                        |
+| **C**  | AI chat / MCP / Slack / custom AI content lands in D1, then triage, approval, and compounding space.                | Knowledge UI / Library first; Entity 360 only when explicitly linked by flag  |
 
 ---
 
@@ -142,14 +180,16 @@ Webhook routing must converge to one canonical entry path.
 
 **A. User onboarding + connector connection**
 
-1. Experience collects onboarding + connector choice.
+1. Experience collects onboarding, goals, workspace type, and connector choice.
 2. Gateway authenticates and injects tenant/user context.
-3. Workflow stores onboarding/workspace state.
-4. Connector/loader runs OAuth or backend auth; external account discovered; tenant-installation mapping saved.
-5. Schema/config updated; initial sync job created.
-6. Data goes into queue/pipeline; pipeline normalizes and writes to Spine/SSOT.
-7. Knowledge/intelligence become active for that workspace.
-8. Workspace UI refreshes with fetched data.
+3. Workflow stores onboarding state, seeds the Initial Workspace, and resolves baseline schema.
+4. Real connection runs through OAuth or backend auth; provider installation / workspace binding is persisted.
+5. Connection success or failure is surfaced immediately.
+6. On success, connector lifecycle state is synced into tenant config and the first `phase: "creamy"` job is triggered.
+7. `connector-sync` orchestrates provider/entity sync; `connector` / `loader` fetch bounded records and enqueue them into `PIPELINE_QUEUE`.
+8. `normalizer` runs the 8 stages, writes canonical truth to Spine, and emits linked Knowledge payloads when Flow B applies.
+9. Workspace UI becomes usable from Spine-backed creamy data; Needed / Delta continue in the background.
+10. Entity 360 is available from Spine + Knowledge + Signals. Intelligence should activate only after Creamy is complete and at least 2-3 meaningful connectors are loaded.
 
 **B. Webhook event flow**
 
@@ -170,52 +210,45 @@ Webhook routing must converge to one canonical entry path.
 
 ---
 
-#### Sequence diagram (onboarding, integration, HITL)
+#### Sequence diagram (onboarding, real connection, and initial hydration)
 
 ```mermaid
 sequenceDiagram
   participant UI as Experience Layer
   participant GW as Gateway
   participant WF as Workspace Runtime
-  participant EC as External Connectivity
-  participant Q as Queues/Data Plane
+  participant TEN as Tenants
+  participant SYNC as Connector Sync
+  participant CONN as Connector/Loader
+  participant Q as PIPELINE_QUEUE
   participant N as Normalizer/Pipeline
   participant S as Spine/SSOT
+  participant K as Knowledge
   participant C as Cognitive
-  participant AI as AI Providers
 
   UI->>GW: Authenticated request / onboarding / connector selection
   GW->>WF: Workspace + user-context request
-  WF->>S: Save onboarding/workspace state
+  WF->>S: Save onboarding state / tenant_spine_config
 
   UI->>GW: Connect Salesforce/HubSpot/Gmail/Claude/MCP
-  GW->>EC: Start connector auth/setup
-  EC->>EC: OAuth/API auth + installation binding + schema mapping
-  EC->>Q: Enqueue initial sync/webhook/job
+  GW->>CONN: Start real connector auth/setup
+  CONN->>CONN: OAuth/API auth + installation binding
+  CONN-->>UI: Connection success / fail
+  CONN->>TEN: Sync connected connector state
+  TEN->>SYNC: Trigger phase "creamy"
+  SYNC->>CONN: Run provider/entity sync plan
+  CONN->>Q: Enqueue stage "analyze" records
 
-  Q->>N: Deliver raw connector data
-  N->>N: Verify -> Parse -> Map -> Normalize -> Enrich
+  Q->>N: Deliver queue batch
+  N->>N: Analyze -> Classify -> Filter -> Refine -> Extract -> Validate -> Sanity -> Sectorize
   N->>S: Persist canonical entities via Spine
-  N->>Q: Emit intelligence/signals/knowledge events
+  N->>K: Emit linked context / Knowledge when applicable
 
-  Q->>C: Deliver intelligence/knowledge event
-  C->>S: Read canonical workspace data
-  C->>AI: Inference / retrieval / embeddings
-  C->>S: Write recommendations or pending actions
-  C->>WF: Request HITL if required
+  S-->>WF: Spine-backed workspace data available
+  WF-->>UI: Initial Workspace ready
+  C->>S: Read Entity 360 only after Creamy + connector threshold gate
 
-  WF-->>UI: Show pending approval / stream updates
-  UI->>GW: Approve action
-  GW->>WF: Forward approval
-  WF->>S: Update action status + approval token
-  WF->>Q: Enqueue approved action
-
-  Q->>C: Deliver approved action
-  C->>EC: Execute connector write-back
-  EC->>Q: Enqueue execution result
-  Q->>N: Reconcile result
-  N->>S: Update SSOT
-  WF-->>UI: Workspace data refreshed
+  Note over C,UI: Think / Twin should activate only after Creamy completes and at least 2-3 meaningful connectors are loaded
 ```
 
 ---
@@ -251,22 +284,26 @@ flowchart TB
   end
 
   subgraph phase2 [Phase 2 — Connect and kickoff]
-    OAuth[Connector OAuth]
+    OAuth[Real connection]
     TokenStore[Token storage]
+    ConnectResult[Connection success fail]
     Trigger[ConnectorConnected trigger]
+    ConnectorSync[connector-sync orchestration]
     SyncJob[Sync job and state]
     Phase1Creamy[Phase 1 Creamy sync]
     ConnectorList --> OAuth
     OAuth --> TokenStore
-    TokenStore --> Trigger
+    TokenStore --> ConnectResult
+    ConnectResult --> Trigger
     Trigger --> SyncJob
-    SyncJob --> Phase1Creamy
+    SyncJob --> ConnectorSync
+    ConnectorSync --> Phase1Creamy
   end
 
   subgraph phase3 [Phase 3 — Ingest and Spine]
-    Loader[Loader]
-    Pipeline[Pipeline 8 stages]
-    Normalizer[Normalizer]
+    Loader[Connector or Loader]
+    Pipeline[PIPELINE_QUEUE]
+    Normalizer[Normalizer 8 stages]
     SpineWrite[Spine SSOT write]
     SchemaReg[Schema registry update]
     Phase1Creamy --> Loader
@@ -309,9 +346,9 @@ flowchart TB
 | Phase | Name                 | What flows                                                                               |
 | ----- | -------------------- | ---------------------------------------------------------------------------------------- |
 | 1     | Entry and onboarding | User → Auth → tenant_spine_config, baseline schema, connector list.                      |
-| 2     | Connect and kickoff  | OAuth callback → tokens → trigger → sync job → Phase 1 Creamy.                           |
-| 3     | Ingest and Spine     | Loader → 8-stage pipeline → Normalizer → Spine write → schema registry.                  |
-| 4     | Workspace and sync   | Dashboard/Entity 360 read from Spine; Phase 2 Needed, Phase 3 Delta feed back to Loader. |
+| 2     | Connect and kickoff  | Real connection → success/fail → tenant-aware routing → `connector-sync` → Phase 1 Creamy. |
+| 3     | Ingest and Spine     | Connector/Loader → `PIPELINE_QUEUE` → Normalizer 8 stages → Spine write → schema registry. |
+| 4     | Workspace and sync   | Initial Workspace, dashboard, and Entity 360 read from Spine; Phase 2 Needed, Phase 3 Delta feed back to Loader. |
 | 5     | Cognitive loop       | Entity 360 → Think → Govern → HITL → Act or Adjust; Act writes back via pipeline/Spine.  |
 
 ### How this flows in the workspace and enables compounding space benefit
@@ -367,17 +404,33 @@ flowchart LR
 
 Flow A is **structured** data from tools: CRM, billing, support, productivity, etc. It **links to truth** and lands in the **Spine**.
 
+```mermaid
+flowchart LR
+  A["Connection Success"] --> B["connector-sync"]
+  B --> C["Connector / Loader"]
+  C --> D["PIPELINE_QUEUE"]
+  D --> E["Normalizer 8 Stages"]
+  E --> F["Spine Truth"]
+  F --> G["Initial Workspace"]
+  G --> H["Needed / Delta"]
+  F --> I["Entity 360"]
+  I -.->|"after Creamy + 2-3 connectors"| J["Think / Twin"]
+```
+
 ### 1.1 Path
 
-| Step | Component                 | What happens                                                                                                                                                                        |
-| ---- | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1    | **Connector**             | Sync (or webhook) sends data; calls CONNECTOR with `phase` / `since` / `cursor`.                                                                                                    |
-| 2    | **Loader**                | Receives payload; sends to **PIPELINE_QUEUE** (or runs 8-stage pipeline in-process).                                                                                                |
-| 3    | **Pipeline / Normalizer** | **8 stages:** Analyze → Classify → Filter → Refiner → Extractor → Validator → Sanity Scan → Sectorizer. Normalizer applies tenant entity-type filter, canonical mapping, sectorize. |
-| 4    | **Spine**                 | Normalizer writes via SPINE binding to `POST /v1/spine/{entity_type}` (primary path; legacy `/api/write` compatibility exists). Domain tables + tenant_id.                          |
-| 5    | **Entity 360**            | Reads from Spine (and Knowledge + Signals). Flow A data is now in truth.                                                                                                            |
+| Step | Component                     | What happens                                                                                                                                                                                     |
+| ---- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1    | **Connection success**        | Connector is authenticated, installation is bound to the tenant, `connected_connectors` is synced, and the first `phase: "creamy"` hydration is triggered.                                   |
+| 2    | **Connector Sync**            | `connector-sync` creates sync status / cursor state and calls the connector service per provider + entity.                                                                                      |
+| 3    | **Connector / Loader**        | `handleSync()` runs bounded extraction (`phase`, `since`, `cursor`, `limit`) and enqueues one `stage: "analyze"` record per entity into `PIPELINE_QUEUE`.                                    |
+| 4    | **Pipeline / Normalizer**     | **8 stages:** Analyze → Classify → Filter → Refine → Extract → Validate → Sanity → Sectorize. Normalizer applies tenant entity-type filters, schema pruning, and canonical mapping.         |
+| 5    | **Spine (`spine-v2`)**        | Sectorize writes via SPINE binding to `POST /v1/spine/{entity_type}` (primary path; legacy `/api/write` compatibility exists). Domain tables + tenant_id + adaptive schema observations.     |
+| 6    | **Entity 360**                | Reads from Spine (and Knowledge + Signals). Flow A data is now in truth.                                                                                                                         |
 
-**Code:** Loader `services/loader/`; Normalizer `services/normalizer/`; pipeline queue → sectorize → Spine. Connectors in `packages/connectors/`; catalog and registry define what syncs. **How this is Spine-based:** See §4 (connectors, loaders, normalizers, extraction, entity linking, context linking).
+**Webhook join point:** Webhook traffic does **not** bypass this path. It joins at the same `PIPELINE_QUEUE` boundary with `stage: "analyze"` and then follows the same Normalizer → Spine flow.
+
+**Code:** Tenants `services/tenants/`; connector sync `services/connector-sync/`; loader `services/loader/`; Normalizer `services/normalizer/`; pipeline queue → sectorize → Spine. Connectors in `packages/connectors/`; catalog and registry define what syncs. **How this is Spine-based:** See §4 (connectors, loaders, normalizers, extraction, entity linking, context linking).
 
 ### 1.2 Sync phases (no full sync)
 
@@ -395,7 +448,7 @@ Parameters: `phase: 'creamy' | 'needed'`, `fullSync: false`, `since: <ISO>`, `cu
 | ----------------- | -------------------------------------------------------------------------------------- |
 | **Connectors**    | Catalog connectors (CRM, billing, support, productivity, etc.); 50+; Spine-based only. |
 | **Link to truth** | Yes. Flow A is structured truth.                                                       |
-| **Landing**       | Connector → Loader (8 stages) → Normalizer → **Spine** → Entity 360.                   |
+| **Landing**       | Connection success → `connector-sync` → connector/loader → `PIPELINE_QUEUE` → Normalizer → **Spine** → Entity 360. |
 
 ---
 
@@ -404,6 +457,20 @@ Parameters: `phase: 'creamy' | 'needed'`, `fullSync: false`, `since: <ISO>`, `cu
 Flow B is **unstructured** data: Doc, Mail, PDF, Images, Chats. It **links to truth** via entity linking and lands in **Spine** (context_extractions, files, entity_type/entity_id) with **Knowledge** linked.
 
 For full Flow B detail (ingestion entry points, entity linking strategies, dual write to Spine + Knowledge, schema alignment, governance), see [FLOW_B_UNSTRUCTURED_CONTEXT_INTEGRATION.md](FLOW_B_UNSTRUCTURED_CONTEXT_INTEGRATION.md).
+
+```mermaid
+flowchart LR
+  A["Docs / Mail / PDF / Chat"] --> B["Ingest / Connector"]
+  B --> C["Loader / Pipeline"]
+  C --> D["Text Extraction + Classification"]
+  D --> E["Entity Linking"]
+  E --> F["Spine References"]
+  E --> G["Knowledge Chunks + Embeddings"]
+  F --> H["Context UI"]
+  G --> H
+  F --> I["Entity 360"]
+  G --> I
+```
 
 ### 2.1 Path
 
@@ -439,11 +506,44 @@ Flow C is **AI connectors** and chat: custom connector, MCP, IntegrateWise conne
 
 For full Flow C detail (entry sources, two spaces, triage, user approval, who has access, implementation status), see [FLOW_C_AI_CHATS_KNOWLEDGE_AND_NO_HALLUCINATION_LIBRARY.md](FLOW_C_AI_CHATS_KNOWLEDGE_AND_NO_HALLUCINATION_LIBRARY.md).
 
+```mermaid
+flowchart LR
+  A["MCP / Custom / Twin / Slack"] --> B["D1 Buffer"]
+  B --> C["Triage Center Bot"]
+  C --> D["Triage Space"]
+  D --> E{"User Decision"}
+  E -->|"Approve"| F["Memory Consolidator"]
+  E -->|"Discard"| G["Archive + Feedback"]
+  E -->|"Defer"| D
+  F --> H["Compounding Space"]
+  H --> I["Knowledge UI / Library"]
+  H -.->|"when linked"| J["Entity 360"]
+  D -.->|"action request"| K["Governed Execution"]
+  K --> L["Think -> Govern -> HITL -> Act"]
+  L --> M["Pipeline Re-ingest"]
+  M --> N["Spine"]
+```
+
 ---
 
 ## 4. How connectors, loaders, normalizers, extraction, entity linking, and context linking are Spine-based
 
 Everything in the ingestion and linking chain is **driven by the Spine**: what is allowed, what is written, and how context is tied to truth.
+
+```mermaid
+flowchart LR
+  A["Schema Picker"] --> B["tenant_spine_config"]
+  B --> C["Connector Contract"]
+  C --> D["Loader"]
+  D --> E["Normalizer Filter + Prune"]
+  E --> F["Spine"]
+  F --> G["Schema Observations"]
+  G --> H["Schema Router"]
+  H --> E
+  F --> I["Entity Linking"]
+  I --> J["Context Linking"]
+  J --> K["Knowledge / Entity 360"]
+```
 
 ### 4.1 Connectors
 
@@ -511,6 +611,17 @@ Everything in the ingestion and linking chain is **driven by the Spine**: what i
 
 **Entity 360** is the **single read-only view** that **Think** reads from. It aggregates:
 
+```mermaid
+flowchart LR
+  A["Spine Truth"] --> E["Entity 360 Fusion"]
+  B["Knowledge"] --> E
+  C["Signals"] --> E
+  D["Compounding Space"] -.->|"when link_knowledge_ui_to_entity360"| E
+  E --> F["BFF Views"]
+  E --> G["Think"]
+  E --> H["AI Twin"]
+```
+
 - **Spine** — All Flow A and Flow B truth (domain tables, context_extractions, files).
 - **Knowledge** — Flow B linked content only (chunks, embeddings, entity_type/entity_id). Always included.
 - **Knowledge UI (Flow C)** — When `depth_matrix_snapshot.link_knowledge_ui_to_entity360 = true` (from onboarding), Entity 360 may also include **compounding space** (Knowledge UI) for truth + context. When false, Knowledge UI is excluded. Implement via `getTenantLinkKnowledgeToEntity360(tenantId)` in `fuseSources`; see §18.1.
@@ -530,6 +641,18 @@ For the dedicated agent execution reference covering Think, Govern, HITL, Act, A
 
 **Think** is the reasoning engine. It consumes **Entity 360** and (for grounding) the **No-Hallucination Library** (static: llm.txt, context.json; dynamic: compounding space when `link_knowledge_ui_to_entity360` is true). It may also read **decision_memory** (from Adjust) and, for evidence only, **AI sessions linked by entity**. It produces:
 
+```mermaid
+flowchart LR
+  A["Entity 360"] --> D["Think"]
+  B["No-Hallucination Library"] --> D
+  C["decision_memory + linked AI sessions"] --> D
+  D --> E["action_proposals"]
+  D --> F["AI insights"]
+  D --> G["evidence_refs"]
+  E --> H["actions / workflow"]
+  G --> I["Evidence Drawer"]
+```
+
 - **action_proposals** — Spine-shaped; proposed actions for Govern and HITL.
 - **AI insights** — Proactive suggestions, daily insights, workflow ideas.
 - **evidence_refs** — References to spine_signal, context_artifact, ai_session (when linked), etc.; persisted and shown in Evidence Drawer; used for narratives and traceability.
@@ -547,6 +670,20 @@ For the dedicated agent execution reference covering Think, Govern, HITL, Act, A
 ## 7. Govern
 
 **Govern** is the **hard gate**: no execution without passing policy and (for ACT) a valid approval token.
+
+```mermaid
+flowchart LR
+  A["Think Proposal"] --> B["Govern"]
+  B --> C["HITL Queue"]
+  C -->|"Approve"| D["Act"]
+  C -->|"Deny"| E["Adjust"]
+  D --> F["Connector Write-back"]
+  F --> G["PIPELINE_QUEUE"]
+  G --> H["Normalizer + Spine"]
+  H --> I["Next Think Trigger"]
+  E --> J["decision_memory"]
+  J --> I
+```
 
 | Responsibility     | Spec                                                                                                                                                                                                                                                                                                                                        |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -612,6 +749,21 @@ Govern runs **before** ACT executes (policy can be checked when the proposal is 
 
 The **workflow** service is the **BFF** (backend-for-frontend). It serves:
 
+```mermaid
+flowchart LR
+  A["Web App / WorkspaceShell"] --> B["Gateway"]
+  B --> C["Workflow BFF"]
+  C --> D["Tenant Config + Schema Router"]
+  C --> E["Dashboard + Readiness"]
+  C --> F["Success / Entity 360 Projections"]
+  C --> G["Approval Queue + HITL"]
+  C --> H["Analytics"]
+  D --> I["Spine / Knowledge / Think"]
+  E --> I
+  F --> I
+  G --> I
+```
+
 - **Tenant config** — initializeWorkspace, initializeAdaptiveSpine; tenant_spine_config; Schema Router (getAllowedEntityTypesForTenant, getTenantGrownSchema).
 - **Readiness / dashboard** — getReadiness, projection, dashboard data.
 - **HITL** — Approval queue (getApprovalQueue), hitlAction(action_id, decision).
@@ -624,6 +776,19 @@ All reads/writes are Spine-shaped and tenant-scoped. **Code:** `services/workflo
 ## 13. AI Twin
 
 The **AI Twin** (cognitive / digital twin) is the agent that operates **within** the cognitive loop when “agents run”:
+
+```mermaid
+flowchart LR
+  A["Entity 360"] --> D["AI Twin"]
+  B["Compounding Space"] -.->|"when linked"| D
+  C["decision_memory"] --> D
+  D --> E["Proactive Insights"]
+  D --> F["Draft Actions"]
+  D --> G["Approval Requests"]
+  G --> H["Govern + HITL"]
+  H --> I["Act"]
+  I --> J["Pipeline -> Spine"]
+```
 
 | Responsibility      | Spec                                                                                                                                                                                           |
 | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -643,6 +808,23 @@ The **AI Twin** (cognitive / digital twin) is the agent that operates **within**
 ---
 
 ## 14. Full loop (one sequence)
+
+```mermaid
+flowchart LR
+  A["Onboarding + Schema Picker"] --> B["Connect"]
+  B --> C["Creamy"]
+  C --> D["Needed / Delta"]
+  D --> E["Spine + Knowledge"]
+  E --> F["Entity 360"]
+  F --> G["Think"]
+  G --> H["Govern"]
+  H --> I["HITL"]
+  I -->|"Approve"| J["Act"]
+  I -->|"Deny"| K["Adjust"]
+  J --> L["Pipeline Re-ingest"]
+  L --> E
+  K --> G
+```
 
 | #   | Step              | What happens                                                                                                                                                          |
 | --- | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -667,6 +849,18 @@ The **AI Twin** (cognitive / digital twin) is the agent that operates **within**
 The **Schema Picker** (schema selector) and **Schema Router** decide which Spine schema applies and how it grows. The **Spine (SSOT)** links everything.
 
 **Flow position:** Schema Picker is **Step 0** in the full loop (§14): Onboarding (industry + department) → tenant_spine_config → Schema Router (baseline) → Loader/Normalizer/Think use it. Adaptive Spine grows from onboarding seed + connector sync → spine_schema_registry → Router merges baseline ∪ tenant-grown.
+
+```mermaid
+flowchart LR
+  A["Industry + Department"] --> B["tenant_spine_config"]
+  B --> C["getSpineConfig Baseline"]
+  C --> D["initializeAdaptiveSpine"]
+  D --> E["Resolved Schema"]
+  F["Connector Sync Writes"] --> G["record_spine_field_observation"]
+  G --> H["spine_schema_registry"]
+  H --> E
+  E --> I["Loader / Normalizer / Think"]
+```
 
 ### 14.1 Schema Picker (industry × department)
 
@@ -960,48 +1154,59 @@ For each selected connector, the system runs an OAuth 2.0 authorization sequence
 - **Callback & Token Exchange:** The external service redirects to `/oauth/callback/:provider` with an authorization code. The back-end exchanges the code (with PKCE verifier or client secret) for access + refresh tokens, server-to-server.
 - **Secure Token Storage:** OAuth tokens are encrypted and stored in `connected_connectors` (within `tenant_spine_config`) or a secrets store. Never exposed to the client.
 - **Connector Registration:** The platform marks the connector as "connected" for the tenant; updates `connected_connectors` list.
-- **Trigger Initial Sync:** Immediately after OAuth completion, the system triggers `triggerInitialSync(provider)` — invoking the Loader to start Phase 1 "Creamy" sync (limited, high-value dataset within ~60 seconds). Without this trigger, data would not begin flowing.
+- **Connection Success / Fail:** The result must be explicit. On success, the connector enters active state and the tenant’s connector lifecycle is updated; on fail, the connector remains disconnected and no pipeline activity begins.
+- **Trigger Initial Sync:** Immediately after successful connection, the tenant lifecycle path triggers the first `phase: "creamy"` sync via `connector-sync`. Without this trigger, data would not begin flowing.
 
 **Completeness:** The main addition is explicitly including the initial sync trigger after the OAuth handshake.
 
 ### 19.4A Post-Connect Kickoff: Initial Sync Orchestration (what happens immediately after OAuth)
 
-Once the OAuth callback has completed, tokens are stored, and the connector is marked "connected," the platform runs the following runtime chain. Implementation may be **event-driven** (queue/job) with **synchronous API fallback** when no queue is bound; event-first is preferred for scalability.
+Once the connection has completed successfully, the platform runs the following **actual queue-based runtime chain**. This is the live path used by the current services.
 
-1. **Emit a connector-connected trigger**
-   - **Source:** BFF or backend OAuth callback handler.
-   - **Payload (conceptually):** `tenant_id`, `connector_id` / provider, `connection_id`, scopes, timestamp. This may be an explicit event (e.g. "ConnectorConnected") published to a queue or an internal call that kicks off the sync path.
+1. **Tenant lifecycle update**
+   - The platform syncs connector lifecycle state into tenant config (`connected_connectors`) and treats the provider as active for that tenant.
 
-2. **Create or initialize a sync job and sync state**
-   - **Persist:** Sync cursor/checkpoint per connector (and optionally per entity type). Stored in KV or Supabase so subsequent runs are resumable and idempotent.
-   - **Decide:** Which phase to run first; for a newly connected connector this is Phase 1 "Creamy."
+2. **Initial creamy trigger**
+   - The tenants/runtime layer calls `connector-sync` with `provider` + `phase: "creamy"`.
+   - This is the first post-connect hydration step.
 
-3. **Kick off Initial Sync (Phase 1)**
-   - **Loader** starts a bounded fetch using the stored token.
-   - Calls the connector’s system/API (e.g. connector adapter with `phase: 'creamy'`, `since`/`cursor`, `limit`).
-   - Pulls a minimal "value-fast" dataset (e.g. recent records or top-N). Target: first value within ~60 seconds.
+3. **Sync job + cursor state**
+   - `connector-sync` creates the sync job, stores status in KV, resolves entity list for the provider, and decides whether the run is Creamy, Needed, or Delta.
 
-4. **Pipeline executes (8 stages)**
-   - **Analyze → Classify → Filter** (schema gating using resolved schema from Schema Router) **→ Refiner → Extractor → Validator → Sanity Scan → Sectorize.**
-   - Only records and fields allowed by the tenant’s resolved schema proceed; the rest are dropped.
+4. **Provider/entity fan-out**
+   - For each provider + entity type pair, `connector-sync` calls the connector service sync endpoint.
 
-5. **Normalizer canonicalizes and writes**
-   - Maps source payload to canonical Spine entity shape.
-   - Writes to Spine SSOT tables (tenant-scoped) via `POST /v1/spine/{entity_type}` or legacy write path.
+5. **Loader extraction**
+   - The connector service falls through to `loader.handleSync()`.
+   - `handleSync()` runs bounded extraction via `universalSync()` using `phase`, `since`, `cursor`, and `limit`.
+   - Each extracted record is enqueued into `PIPELINE_QUEUE` with `stage: "analyze"`.
 
-6. **Schema registry updates during write**
-   - New fields discovered at write time are logged via `record_spine_field_observation` to `spine_schema_registry`.
-   - Schema Router will resolve the updated schema for the next sync or pipeline run.
+6. **Canonical queue path**
+   - The pipeline worker receives the batch and hands queue processing to the Normalizer.
+   - The Normalizer advances the message through the **8 stages**:
+     **Analyze → Classify → Filter → Refine → Extract → Validate → Sanity → Sectorize.**
 
-7. **Dashboard becomes "live" from Spine**
-   - UI reads only from Spine via BFF. No direct external API calls for dashboard load.
-   - Optionally the UI shows "Sync in progress" or "Last sync time" for the connector.
+7. **Schema-bound write**
+   - Only entity types and fields allowed by the tenant’s resolved schema survive filter + pruning.
+   - Sectorize writes the canonical entity to `spine-v2` via `POST /v1/spine/{entity_type}`.
 
-8. **Schedule Phase 2 and Phase 3**
-   - **Phase 2 "Needed":** Deeper fill (selective, schema-bound) after Phase 1; typically within ~1 day.
-   - **Phase 3 "Delta":** Ongoing incremental sync (cursor/timestamp or webhooks when supported).
+8. **Schema growth on write**
+   - `spine-v2` records adaptive schema observations during the write so `spine_schema_registry` grows with real tenant data.
 
-**Completeness:** This subsection ties the "connect → data starts flowing" moment to the runtime chain: trigger → sync job/state → Loader (Phase 1) → pipeline → Normalizer → Spine write → schema registry update → dashboard readiness → Phase 2/3 scheduled.
+9. **Flow split after canonicalization**
+   - **Flow A:** structured truth lands in Spine.
+   - **Flow B:** linked context is also emitted to Knowledge using the same `(tenant_id, entity_type, entity_id)` anchor.
+   - **Flow C:** remains knowledge-first and does not write to Spine directly here.
+
+10. **Workspace readiness**
+    - The Initial Workspace becomes usable from Creamy data as soon as Spine-backed reads succeed.
+    - Needed / deeper sync and Delta continue afterward.
+
+11. **Entity 360**
+    - Entity 360 is built at read time from Spine + Knowledge + Signals.
+    - Intelligence should activate only after Creamy completes and at least 2-3 meaningful connectors are loaded.
+
+**Completeness:** This subsection now ties the "connect → data starts flowing" moment to the live runtime chain: tenant lifecycle update → `connector-sync` → connector/loader extraction → `PIPELINE_QUEUE` → Normalizer → `spine-v2` → schema growth → workspace readiness → Entity 360.
 
 ### 19.5 Adaptive Schema Generation (initializeSpine & Schema Router)
 
@@ -1029,8 +1234,9 @@ As the initial sync proceeds, the pipeline classifies and gates incoming records
 The Loader initiates and manages data retrieval and processing.
 
 - **Bounded Data Fetch (Phase "Creamy"):** The Loader invokes connector extraction with parameters: `phase` (creamy), `since`/`cursor`, `limit`. Phase 1 targets recent/high-priority records (e.g., last 7 days or top N records) for fast initial value.
+- **Actual Runtime Path:** In the live connector flow, the Loader is normally entered via `connector-sync` → connector service → `handleSync()`. `handleSync()` does **not** write business data directly; it enqueues one `stage: "analyze"` message per extracted record into `PIPELINE_QUEUE`.
 - **8-Stage Pipeline:** Analyze → Classify → Filter → Refiner → Extractor → Validator → Sanity Scan → Sectorizer. At the start, the Loader passes the tenant's `allowed domain keys` (from `tenant_spine_config`) into the pipeline context — the pipeline is tenant- and Spine-aware from stage 1.
-- **Pipeline Orchestration:** Stages run in-memory or via `PIPELINE_QUEUE` for async processing by the Normalizer service.
+- **Pipeline Orchestration:** The primary connector runtime is queue-based via `PIPELINE_QUEUE` and the Normalizer service. In-process helpers remain as fallback/manual paths, but the queue path is the canonical business write path.
 - **No Parallel Datastores:** Data remains in-memory or in-transit throughout processing. The only target for structured data is the Spine (SSOT).
 - **Sync Phases:** Phase 1 "Creamy" (initial, fast, high-value subset, ~60s), Phase 2 "Needed" (selective expansion, deeper sync), Phase 3 "Delta" (continuous incremental updates via cursor/timestamp or webhook).
 
@@ -1064,7 +1270,7 @@ With the Spine containing initial integrated data, the dashboard is populated.
 After the initial load, the integration keeps data fresh through ongoing synchronization.
 
 - **Incremental Sync Cycles:** Background jobs or event triggers call connector System APIs for updates. Phase 2 "Needed" runs within the first day for deeper sync; Phase 3 "Delta" runs continuously using saved timestamps/cursors. All follow the same Loader → Pipeline → Normalizer → Spine process (Flow A) with `phase=delta`.
-- **Event-Driven Updates (Webhooks):** Where supported, connectors push changes via webhooks to a webhook listener endpoint. The incoming event invokes the pipeline for the changed record(s), leading to near-instant Spine updates without waiting for the next poll cycle.
+- **Event-Driven Updates (Webhooks):** Where supported, connectors push changes via webhooks to a webhook listener endpoint. The incoming event resolves tenant binding, then enqueues `stage: "analyze"` records into the same `PIPELINE_QUEUE`, so webhooks join the exact same Normalizer → Spine boundary as sync traffic.
 - **Schema Registry Updates on the Fly:** Ongoing syncs continue to update `spine_schema_registry` for new fields. The Schema Router incorporates changes, and the Normalizer allows new fields/types on subsequent runs.
 - **Sync State Management:** The integration maintains checkpoints (last synced timestamp, incremental tokens) per connector per tenant.
 - **Continuous User Experience:** The front-end uses WebSocket updates or periodic BFF refresh calls. New/changed records appear on the dashboard after delta sync or webhook-triggered pipeline execution.
@@ -1492,6 +1698,105 @@ Guardrails, integration, security, observability, queues, and DLQ behavior as im
 ### 23.6 Infra and bindings (summary)
 
 Gateway wrangler.toml: service bindings CONNECTOR, PIPELINE, INTELLIGENCE, KNOWLEDGE, BFF, L2, WEBHOOK_INGRESS; KV (RATE_LIMITS, SESSIONS, SIGNAL_CACHE, METRICS). Connector: PIPELINE_QUEUE, KNOWLEDGE_QUEUE; KV; D1; R2; cron. Pipeline: queue consumers pipeline-process, accelerator-trigger; producers PIPELINE_QUEUE, KNOWLEDGE_QUEUE, ACCELERATOR_QUEUE, INTELLIGENCE_QUEUE, DLQ_QUEUE, SIGNAL_QUEUE; self-binding SPINE; D1; KV; Supabase secrets. Supabase: source of truth (Spine, tenant_spine_config, actions, audit, triage, knowledge_library). Migrations: sql-migrations/ and supabase/migrations/ for Postgres; D1 for edge cache and idempotency where used.
+
+---
+
+## 24. The Real Missing Piece — Runtime Control Plane and Activation Contract
+
+The spec now defines the **data plane** and the **cognitive loop** well, but one architectural piece is still missing: a **single durable runtime control plane** that decides **what state the tenant is actually in right now** and **whether the next step is allowed to run**.
+
+Today the state is fragmented across multiple places:
+
+| Current store / signal | What it knows | Why it is not enough by itself |
+| ---------------------- | ------------- | ------------------------------- |
+| `tenant_spine_config` | onboarding choices, domains, connected connector ids, depth flags | configuration and intent, not live runtime truth |
+| `connectors` table | auth/install status and last sync metadata | per-connector auth state, not cross-flow readiness |
+| `CONNECTOR_STATUS` KV | creamy/full/delta sync timestamps, cursors, provider errors | operational cache only; not durable SSOT for product gating |
+| `spine_schema_registry` | observed entity types and fields | schema growth, not activation state |
+| BFF `readiness` | schema coverage score per domain | projection, not workflow orchestration |
+| `actions`, `decision_memory`, audit | approval and learning history | downstream cognitive state, not workspace activation |
+
+Because of that, several key rules in this spec are still **descriptive** instead of **executable**:
+
+1. **When is the Initial Workspace really ready?**
+2. **When is Creamy considered complete for a connector and for a tenant?**
+3. **What counts as a “meaningful connector” for Think/Twin activation?**
+4. **When should Think/Twin be blocked, degraded, or allowed to run?**
+5. **What is the tenant-facing reason when the system is paused or incomplete?**
+6. **How are cross-service disagreements reconciled after failures or retries?**
+
+### 24.1 Missing layer: one runtime truth record
+
+Add a **runtime control plane** in Supabase (durable), with KV or D1 used only as cache/fast-path mirrors.
+
+| Record | Scope | Purpose |
+| ------ | ----- | ------- |
+| `tenant_runtime_state` | one row per tenant | canonical lifecycle and activation state for workspace, Entity 360, Think, Twin, and governed actions |
+| `connector_runtime_state` | one row per tenant + provider | connector auth/install/sync phase truth: creamy, needed, delta, errors, cursors, counts |
+| `runtime_blockers` or JSON `blocking_reasons` | tenant and/or connector | explains why a tenant is paused, degraded, or not yet intelligence-ready |
+
+### 24.2 What this control plane must answer
+
+| Question | Canonical field(s) |
+| -------- | ------------------ |
+| Has onboarding produced a valid baseline schema? | `onboarding_state`, `baseline_schema_ready` |
+| Is the connector authenticated and bound to this tenant? | `auth_state`, `installation_state` |
+| Has Creamy started, succeeded, failed, or stalled? | `creamy_status`, `creamy_started_at`, `creamy_completed_at`, `last_error` |
+| Has Needed / deeper hydration started and finished? | `needed_status`, `needed_started_at`, `needed_completed_at` |
+| Is Delta active? | `delta_status`, `last_delta_at`, `next_delta_due_at` |
+| How many meaningful connectors are live? | `meaningful_connector_count`, `meaningful_connectors` |
+| Is Entity 360 allowed to serve cognitive reads? | `entity360_status`, `entity360_ready_at` |
+| Is Think/Twin allowed to run? | `think_status`, `twin_status`, `activation_reason` |
+| Is the tenant degraded or blocked? | `blocking_reasons`, `degraded_reasons`, `manual_override` |
+
+### 24.3 Required activation rules (make the spec executable)
+
+| Trigger | Control-plane transition |
+| ------- | ------------------------ |
+| `workspace.initialize` succeeds | `tenant_runtime_state.onboarding_state = 'completed'`; baseline schema marked ready |
+| connector OAuth / backend auth succeeds | `connector_runtime_state.auth_state = 'connected'`; `creamy_status = 'queued'` |
+| first sync job enqueued | `creamy_status = 'queued'`; `sync_phase_current = 'creamy'` |
+| first valid Spine write for that connector | `creamy_status = 'writing'` |
+| creamy minimum entity threshold reached | `creamy_status = 'completed'`; connector becomes eligible as meaningful if it passed domain/value rules |
+| tenant has creamy complete + minimum meaningful connectors | `entity360_status = 'ready'`; `think_status = 'eligible'`; `twin_status = 'eligible'` |
+| connector or pipeline failure crosses threshold | connector state becomes `degraded` or `error`; tenant blocker appended |
+| user disables AI or tenant policy blocks actioning | `think_status` or `twin_status = 'paused'` with explicit reason |
+| Flow C approval promotes library memory | Knowledge UI state updates only; no direct change to Spine readiness |
+
+### 24.4 Who writes and who reads it
+
+| Service | Writes | Reads |
+| ------- | ------ | ----- |
+| **workflow** | onboarding completion, manual overrides, workspace activation status | readiness UI, workspace banners, gating surfaces |
+| **tenants** | connector auth/install state, connection success/failure | connector settings and status views |
+| **connector-sync** | queued/started/completed/failed for creamy/needed/delta | next-phase scheduling |
+| **normalizer / spine-v2** | first truth write, counts, canonical success, schema-ready evidence | pipeline branching, signal eligibility |
+| **knowledge / triage** | Flow C triage and compounding promotion status | Knowledge UI state |
+| **think / intelligence** | decision outcome summaries if needed | hard gate before Think/Twin execution |
+
+### 24.5 What is missing in current code
+
+The current codebase has **pieces** of this, but not the unified contract:
+
+- `services/tenants/src/index.ts` updates `connected_connectors` and triggers initial hydration.
+- `services/connector-sync/src/index.ts` tracks `last_creamy_at`, cursors, and provider status in KV.
+- `services/workflow/src/index.ts` computes readiness from schema observations.
+- `services/workflow/src/tenant-spine-config.ts` gates Knowledge UI reads.
+- `services/think/src/cognitive-brain.ts` reads the Knowledge UI gate, but there is no equivalent **tenant activation gate** for Think/Twin based on creamy completion + meaningful connector count.
+
+So the real missing piece is **not another flow diagram**. It is the **runtime state contract that turns the diagrams into enforceable product behavior**.
+
+### 24.6 Official recommendation
+
+Add a **Runtime Control Plane** subsection to the architecture and implement it as:
+
+1. **Supabase as durable runtime truth** for tenant and connector lifecycle state.
+2. **A reconciler job** that periodically merges signals from `connectors`, `tenant_spine_config`, KV sync status, Spine writes, and actions into one canonical runtime state.
+3. **A single activation helper** used by BFF, Think, Twin, and UI surfaces, e.g. `getTenantActivationState(tenantId)`.
+4. **Hard gates** so Think/Twin cannot run unless the control plane says `eligible`.
+5. **User-facing blocker reasons** so the workspace explains why intelligence is waiting, degraded, or paused.
+
+**Bottom line:** the missing piece is the **control plane for state transitions** — the layer that turns **connected** into **hydrated**, **hydrated** into **ready**, and **ready** into **AI-eligible** in a way every service agrees on.
 
 ---
 

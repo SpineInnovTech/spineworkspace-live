@@ -32,6 +32,7 @@ import gateway from "./index";
 function createMockEnv(overrides: Record<string, unknown> = {}) {
   return {
     CONNECTOR: { fetch: vi.fn(() => new Response("connector ok")) },
+    CONNECTOR_SYNC: { fetch: vi.fn(() => new Response("connector-sync ok")) },
     PIPELINE: { fetch: vi.fn(() => new Response("pipeline ok")) },
     INTELLIGENCE: { fetch: vi.fn(() => new Response("intelligence ok")) },
     KNOWLEDGE: { fetch: vi.fn(() => new Response("knowledge ok")) },
@@ -60,6 +61,11 @@ function createMockKv(initial: Record<string, string> = {}) {
   const store = new Map(Object.entries(initial));
   return {
     get: vi.fn(async (key: string) => (store.has(key) ? store.get(key)! : null)),
+    list: vi.fn(async ({ prefix }: { prefix?: string } = {}) => ({
+      keys: Array.from(store.keys())
+        .filter((key) => (prefix ? key.startsWith(prefix) : true))
+        .map((name) => ({ name })),
+    })),
     put: vi.fn(async (key: string, value: string) => {
       store.set(key, value);
     }),
@@ -287,6 +293,91 @@ describe("Gateway", () => {
       testRoute("/api/v1/knowledge/search", "KNOWLEDGE"));
     it("routes /api/v1/workspace/* to BFF", () => testRoute("/api/v1/workspace/state", "BFF"));
     it("routes /stream/* to BFF", () => testRoute("/stream/events", "BFF"));
+
+    it("routes provider sync status through CONNECTOR_SYNC when bound", async () => {
+      mockSupabaseAuth({ id: "user-1" }, { tenant_id: "t1", role: "member" });
+      let forwardedRequest: Request | undefined;
+      const connectorSync = {
+        fetch: vi.fn((request: Request) => {
+          forwardedRequest = request;
+          return Promise.resolve(
+            new Response(JSON.stringify({ provider: "zendesk", status: "healthy" }), {
+              status: 200,
+              headers: { "Content-Type": "application/json" },
+            })
+          );
+        }),
+      };
+      const env = createMockEnv({ CONNECTOR_SYNC: connectorSync });
+      const req = new Request(
+        "https://gateway.integratewise.ai/api/v1/connectors/zendesk/sync-status",
+        {
+          headers: { Authorization: "Bearer valid-token" },
+        }
+      );
+
+      const res = await gateway.fetch(req, env, createMockCtx());
+      const body = (await res.json()) as any;
+
+      expect(res.status).toBe(200);
+      expect(body.status).toBe("healthy");
+      expect(connectorSync.fetch).toHaveBeenCalledTimes(1);
+      expect(forwardedRequest).toBeInstanceOf(Request);
+      if (!(forwardedRequest instanceof Request)) {
+        throw new Error("Expected CONNECTOR_SYNC to receive a Request");
+      }
+      expect(forwardedRequest.url).toContain("/api/status/t1/zendesk");
+    });
+
+    it("falls back to CONNECTOR_STATUS KV for provider sync status when CONNECTOR_SYNC is unavailable", async () => {
+      mockSupabaseAuth({ id: "user-1" }, { tenant_id: "t1", role: "member" });
+      const env = createMockEnv({
+        CONNECTOR_SYNC: undefined,
+        CONNECTOR_STATUS: createMockKv({
+          "sync:t1:zendesk": JSON.stringify({
+            provider: "zendesk",
+            status: "healthy",
+            entitiesSynced: 12,
+          }),
+        }),
+      });
+      const req = new Request(
+        "https://gateway.integratewise.ai/api/v1/connectors/zendesk/sync-status",
+        {
+          headers: { Authorization: "Bearer valid-token" },
+        }
+      );
+
+      const res = await gateway.fetch(req, env, createMockCtx());
+      const body = (await res.json()) as any;
+
+      expect(res.status).toBe(200);
+      expect(body.provider).toBe("zendesk");
+      expect(body.status).toBe("healthy");
+      expect(body.entitiesSynced).toBe(12);
+    });
+
+    it("returns all connector sync statuses for the authenticated tenant", async () => {
+      mockSupabaseAuth({ id: "user-1" }, { tenant_id: "t1", role: "member" });
+      const env = createMockEnv({
+        CONNECTOR_SYNC: undefined,
+        CONNECTOR_STATUS: createMockKv({
+          "sync:t1:zendesk": JSON.stringify({ provider: "zendesk", status: "healthy" }),
+          "sync:t1:hubspot": JSON.stringify({ provider: "hubspot", status: "syncing" }),
+        }),
+      });
+      const req = new Request("https://gateway.integratewise.ai/api/v1/connectors/sync-status", {
+        headers: { Authorization: "Bearer valid-token" },
+      });
+
+      const res = await gateway.fetch(req, env, createMockCtx());
+      const body = (await res.json()) as any;
+
+      expect(res.status).toBe(200);
+      expect(body.tenantId).toBe("t1");
+      expect(body.connectors.zendesk.status).toBe("healthy");
+      expect(body.connectors.hubspot.status).toBe("syncing");
+    });
 
     it("returns 404 for unknown routes", async () => {
       mockSupabaseAuth({ id: "user-1" }, { tenant_id: "t1", role: "member" });

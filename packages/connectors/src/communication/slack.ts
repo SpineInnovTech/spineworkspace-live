@@ -137,7 +137,7 @@ export interface SlackReaction {
   users: string[];
 }
 
-export interface SlackPaginatedResponse<T> {
+export interface SlackPaginatedResponse {
   ok: boolean;
   error?: string;
   response_metadata?: { next_cursor?: string };

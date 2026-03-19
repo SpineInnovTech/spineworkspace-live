@@ -35,6 +35,10 @@ binding = "SPINE"
 service = "integratewise-pipeline"
 
 [[services]]
+binding = "CONNECTOR"
+service = "integratewise-connector"
+
+[[services]]
 binding = "KNOWLEDGE"
 service = "integratewise-knowledge"
 

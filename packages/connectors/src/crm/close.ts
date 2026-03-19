@@ -19,10 +19,7 @@ export class CloseConnector extends BaseConnector {
   constructor(config: CloseConfig) {
     super(config);
     this.config = config;
-    const apiKey = config.apiKey || config.accessToken;
-    if (!apiKey) {
-      throw new ConnectorError("Close requires apiKey or accessToken");
-    }
+    const apiKey = config.apiKey || config.accessToken || "";
     const encoded = Buffer.from(`${apiKey}:`).toString("base64");
 
     this.client = axios.create({

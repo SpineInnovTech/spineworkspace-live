@@ -2,6 +2,7 @@
  * Customer Success API Layer
  * Domain-specific API routes and React Query hooks for CS operations
  */
+import type { CSSectionId, RoleLens, SuccessPageProjection } from "@integratewise/types";
 import { apiFetch } from "./api-client";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
@@ -302,6 +303,36 @@ export const csApi = {
         }>;
       }>("/api/v1/workspace/cs/dashboard/executive", {}, "CS.Dashboard.Executive"),
   },
+
+  success: {
+    page: (pageId: CSSectionId, options?: { lens?: RoleLens; accountId?: string }) => {
+      const params = new URLSearchParams();
+      if (options?.lens) params.append("lens", options.lens);
+      if (options?.accountId) params.append("accountId", options.accountId);
+      const query = params.toString();
+      return apiFetch<SuccessPageProjection>(
+        `/api/v1/workspace/success/page/${pageId}${query ? `?${query}` : ""}`,
+        {},
+        `CS.Success.Page(${pageId})`
+      );
+    },
+    csPage: (pageId: CSSectionId, accountId?: string) =>
+      apiFetch<SuccessPageProjection>(
+        `/api/v1/workspace/cs/page/${pageId}${
+          accountId ? `?accountId=${encodeURIComponent(accountId)}` : ""
+        }`,
+        {},
+        `CS.Success.CSPage(${pageId})`
+      ),
+    tamPage: (pageId: CSSectionId, accountId?: string) =>
+      apiFetch<SuccessPageProjection>(
+        `/api/v1/workspace/tam/page/${pageId}${
+          accountId ? `?accountId=${encodeURIComponent(accountId)}` : ""
+        }`,
+        {},
+        `CS.Success.TAMPage(${pageId})`
+      ),
+  },
 };
 
 // ─── Query Keys ────────────────────────────────────────────────────────────────
@@ -322,4 +353,6 @@ export const csQueryKeys = {
   health: (accountId: string) => ["cs", "health", accountId] as const,
   insights: (accountId?: string) => ["cs", "insights", accountId] as const,
   dashboard: ["cs", "dashboard"] as const,
+  successPage: (pageId: CSSectionId, lens?: RoleLens, accountId?: string) =>
+    ["cs", "success-page", pageId, lens, accountId] as const,
 };

@@ -32,9 +32,16 @@ type ProviderType =
   | "hubspot"
   | "salesforce"
   | "stripe"
+  | "quickbooks"
+  | "chargebee"
   | "github"
+  | "google-analytics"
+  | "mixpanel"
   | "linear"
   | "jira"
+  | "pipedrive"
+  | "freshsales"
+  | "close"
   | "gmail"
   | "outlook"
   | "intercom"
@@ -42,7 +49,14 @@ type ProviderType =
   | "notion"
   | "zendesk"
   | "tableau"
-  | "google-drive";
+  | "google-drive"
+  // CS/Support connectors
+  | "zoho-crm"
+  | "freshdesk"
+  | "front"
+  | "helpscout"
+  | "kustomer"
+  | "whatsapp-business";
 
 type SyncPhase = "creamy" | "full";
 
@@ -68,6 +82,9 @@ interface ConnectorStatus {
   entitiesSynced?: number;
   error?: string;
   nextSyncDue?: string;
+  entity_cursors?: Record<string, string>;
+  last_full_entity?: string;
+  last_full_entity_cursor?: string;
 }
 
 const DEFAULT_FULL_SYNC_DELAY_DAYS = 3;
@@ -90,9 +107,16 @@ const PROVIDER_ENTITY_MAP: Record<ProviderType, string[]> = {
   hubspot: ["contact", "account", "deal"],
   salesforce: ["contact", "account", "opportunity", "renewal"],
   stripe: ["account", "subscription", "invoice"],
+  quickbooks: ["account", "invoice"],
+  chargebee: ["account", "subscription", "invoice"],
   github: ["project", "ticket"],
+  "google-analytics": ["interaction_event"],
+  mixpanel: ["interaction_event"],
   linear: ["ticket"],
   jira: ["ticket"],
+  pipedrive: ["contact", "account", "deal"],
+  freshsales: ["contact", "account", "deal"],
+  close: ["contact", "account", "deal"],
   gmail: ["interaction_event"],
   outlook: ["interaction_event"],
   intercom: ["contact"],
@@ -101,6 +125,13 @@ const PROVIDER_ENTITY_MAP: Record<ProviderType, string[]> = {
   zendesk: ["ticket"],
   tableau: ["platform_health_metric", "value_stream"],
   "google-drive": ["file"],
+  // CS/Support connectors
+  "zoho-crm": ["account", "contact", "deal", "lead"],
+  freshdesk: ["ticket", "contact", "account"],
+  front: ["ticket", "interaction_event"],
+  helpscout: ["ticket", "contact"],
+  kustomer: ["ticket", "contact", "engagement"],
+  "whatsapp-business": ["interaction_event", "contact"],
 };
 
 const app = new Hono<{ Bindings: Bindings }>();
@@ -220,12 +251,21 @@ app.get("/api/status/:tenantId/:provider", async (c) => {
 
 async function processSyncJob(job: SyncJob, env: Bindings): Promise<void> {
   const { tenantId, provider, entities = [] } = job;
+  const existingStatus = await getStatus(env.CONNECTOR_STATUS, tenantId, provider);
+  const entityCursors = { ...(existingStatus?.entity_cursors || {}) };
 
   // Step 1: Fetch data from the connector service (which wraps the provider API)
   let totalSynced = 0;
+  let lastFullEntity = existingStatus?.last_full_entity;
+  let lastFullEntityCursor = existingStatus?.last_full_entity_cursor;
 
   for (const entityType of entities) {
     try {
+      const entityCursor =
+        job.cursor ||
+        (Object.prototype.hasOwnProperty.call(entityCursors, entityType)
+          ? entityCursors[entityType]
+          : undefined);
       const res = await env.CONNECTOR.fetch(
         new Request(`http://connector/api/v1/connector/sync/${provider}/${entityType}`, {
           method: "POST",
@@ -237,16 +277,43 @@ async function processSyncJob(job: SyncJob, env: Bindings): Promise<void> {
             ...(job.phase === "creamy" ? { phase: "creamy" } : {}),
             since: job.since,
             full_sync: job.fullSync || job.phase === "full",
-            cursor: job.cursor,
+            cursor: entityCursor,
             limit: job.limit,
           }),
         })
       );
 
       if (res.ok) {
-        const data = (await res.json()) as { synced?: number; entities?: any[] };
+        const data = (await res.json()) as {
+          synced?: number;
+          entities?: any[];
+          next_cursor?: string;
+        };
         const synced = data.synced || data.entities?.length || 0;
         totalSynced += synced;
+        const nextCursor = data.next_cursor;
+        if (nextCursor) {
+          entityCursors[entityType] = nextCursor;
+          lastFullEntity = entityType;
+          lastFullEntityCursor = nextCursor;
+
+          if (job.phase === "full" || job.fullSync) {
+            await env.SYNC_QUEUE.send({
+              ...job,
+              entities: [entityType],
+              phase: "full",
+              fullSync: true,
+              since: undefined,
+              cursor: nextCursor,
+            });
+          }
+        } else if (job.phase === "full" || job.fullSync) {
+          delete entityCursors[entityType];
+          if (lastFullEntity === entityType) {
+            lastFullEntity = undefined;
+            lastFullEntityCursor = undefined;
+          }
+        }
         // NOTE: The Connector service (/api/v1/connector/sync/*) already enqueues records
         // into PIPELINE_QUEUE as part of the sync contract. This worker is responsible for
         // orchestration + status only, to avoid duplicate writes.
@@ -283,6 +350,9 @@ async function processSyncJob(job: SyncJob, env: Bindings): Promise<void> {
     ...(job.phase === "full" || job.fullSync ? { last_full_sync_at: now } : {}),
     entitiesSynced: totalSynced,
     nextSyncDue,
+    entity_cursors: entityCursors,
+    last_full_entity: lastFullEntity,
+    last_full_entity_cursor: lastFullEntityCursor,
   });
 }
 
@@ -359,9 +429,37 @@ async function updateStatus(
   provider: ProviderType,
   status: ConnectorStatus
 ): Promise<void> {
-  await kv.put(`sync:${tenantId}:${provider}`, JSON.stringify(status), {
+  const existing = await getStatus(kv, tenantId, provider);
+  const merged = {
+    ...(existing || {}),
+    ...status,
+    entity_cursors: status.entity_cursors ?? existing?.entity_cursors,
+    last_full_entity: status.last_full_entity ?? existing?.last_full_entity,
+    last_full_entity_cursor: status.last_full_entity_cursor ?? existing?.last_full_entity_cursor,
+  } as ConnectorStatus;
+
+  if (merged.entity_cursors && Object.keys(merged.entity_cursors).length === 0) {
+    delete merged.entity_cursors;
+  }
+  if (!merged.last_full_entity) {
+    delete merged.last_full_entity;
+  }
+  if (!merged.last_full_entity_cursor) {
+    delete merged.last_full_entity_cursor;
+  }
+
+  await kv.put(`sync:${tenantId}:${provider}`, JSON.stringify(merged), {
     expirationTtl: 86400,
   });
+}
+
+async function getStatus(
+  kv: KVNamespace,
+  tenantId: string,
+  provider: ProviderType
+): Promise<ConnectorStatus | null> {
+  const raw = await kv.get(`sync:${tenantId}:${provider}`);
+  return raw ? (JSON.parse(raw) as ConnectorStatus) : null;
 }
 
 // ---------------------------------------------------------------------------

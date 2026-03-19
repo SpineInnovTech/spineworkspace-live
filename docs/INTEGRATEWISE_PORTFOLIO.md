@@ -13,20 +13,27 @@ Official product and company portfolio: what IntegrateWise is, why it exists, an
 |                     |                                                                                                                                                               |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Company name**    | IntegrateWise LLP                                                                                                                                             |
-| **Category**        | Knowledge Workspace platform                                                                                                                                  |
-| **Core idea**       | **AI that thinks in context and waits for approvals**                                                                                                         |
+| **Category**        | Knowledge Workspace empowered by AI and the Spine                                                                                                             |
+| **Core idea**       | **AI Thinks in Context — and Waits for Approval**                                                                                                             |
 | **Core innovation** | **Spine (SSOT)** — canonical, adaptive data layer whose schema grows with use; the foundation that powers the intelligence layer across your full tech stack. |
 | **Headquarters**    | Bengaluru, India                                                                                                                                              |
 | **Founder**         | Nirmal Prince J                                                                                                                                               |
 
 **What we build**  
-IntegrateWise is built on the **Spine** — the single source of truth, a canonical data layer that connects your full tech stack (CRM, Tally, WhatsApp, machines, emails, bots, product usage, docs in Notion/Drives/Coda, Slack conversations) into **one living nervous system**, so your tools and AI know you and your work. The Spine is the foundation that **powers** the intelligence layer — it is not the intelligence itself. On top of that we deliver a knowledge workspace and cognitive layer that enable AI agents to generate insights and proposed actions while **requiring human approval** before any execution.
+IntegrateWise is **a Knowledge Workspace empowered by AI and the Spine**. The **Spine** is the adaptive single source of truth and the unified intelligence layer that connects your full tech stack (CRM, support, email, chats, docs, product signals, finance, AI sessions) into **one living operational memory**. On top of that foundation, IntegrateWise delivers a role-shaped workspace and a governed cognitive layer that enable AI to think, propose, and learn from real context while **requiring human approval** before execution.
 
 **Why it matters**  
-Companies suffer from tool sprawl and AI that answers without truth. The Spine enables **truth + context + proactive insights** from your complete tech stack; IntegrateWise gives one place where tools, data, and context meet, and where AI operates with governance so your team stays in control.
+Companies suffer from tool sprawl and AI that answers without truth. IntegrateWise enables **truth + context + governed action** from the systems teams already use, so people stop working from fragments and AI stops operating without grounding.
 
 **What problem it solves**  
-Fragmented information across tools, lack of operational context for AI, and customer-success teams working across many systems without a unified intelligence layer. IntegrateWise solves this with the Spine as intelligent plumbing, a spine-centric workspace, governed AI, and cross-tool intelligence.
+Fragmented information across tools, lack of operational context for AI, and teams making decisions without one connected operating picture. IntegrateWise solves this with the Spine as intelligent plumbing, a workspace shaped to the role, and governed AI that proposes from connected truth.
+
+**Positioning summary**
+
+- **Category:** Adaptive truth-and-context workspace with governed AI
+- **Not:** CRM replacement, BI dashboard, migration/ETL tool, or generic copilot
+- **Core promise:** Connect existing systems, unify truth in the Spine, surface decisions in the workspace, and keep humans in control of execution
+- **Best wedge:** Account-centric teams in B2B SaaS and tech-enabled companies, starting with Customer Success and RevOps
 
 ---
 
@@ -57,11 +64,12 @@ The **Spine (SSOT)** is intelligent plumbing that connects: (1) your full tech s
 
 **Key features**
 
-- **Adaptive Spine (SSOT)** — The canonical data layer that connects tech stack, emails, conversations, AI chat, and docs into one living nervous system; the foundation that powers the intelligence layer. Adaptive (Student / Working Professional / Business Person); industry- and department-agnostic; **grows with the user** and becomes stronger.
-- **Knowledge workspace** — Where people work: domain-driven modules, dashboards, readiness, and queues — all driven by the Spine.
+- **Adaptive Spine (SSOT)** — The canonical truth-and-context layer that connects tech stack, emails, conversations, AI chat, and docs into one living operational memory. It adapts by industry, department, connected tools, and observed schema growth.
+- **Knowledge workspace** — Where people work: domain-driven modules, dashboards, readiness, and queues — all driven by the Spine and shaped to the user’s role.
 - **Agent-based intelligence** — THINK, GOVERN, ACT, ADJUST; specialized agents analyze signals and propose actions; execution only after approval.
 - **Governance and approvals** — Pending / Approved / Rejected queues; role- and domain-scoped; full audit trail.
-- **Cross-tool intelligence** — Entity 360 and recommendations use data from CRM, support, productivity, and knowledge — no tool in isolation.
+- **Cross-tool intelligence** — Entity 360 and recommendations use data from CRM, support, product, productivity, finance, and knowledge — no tool in isolation.
+- **Universal fit** — The same Spine serves Customer Success, Sales, RevOps, Support, Product, Finance, leadership, and personal operating workflows through one adaptive core.
 - **Proof point** — This core innovation was **already proved** and **saved attrition of a red account worth $8M** by knowing the real problem. The Spine enabled **information flow from the complete tech stack**, which delivered **Truth + Context + AI proactive insights**.
 
 ---
@@ -71,9 +79,9 @@ The **Spine (SSOT)** is intelligent plumbing that connects: (1) your full tech s
 | Item           | Statement                                                                                                                    |
 | -------------- | ---------------------------------------------------------------------------------------------------------------------------- |
 | **Product**    | IntegrateWise OS — Universal Cognitive Operating System                                                                      |
-| **Tagline**    | AI that thinks in context and waits for action.                                                                              |
+| **Tagline**    | AI Thinks in Context — and Waits for Approval                                                                                |
 | **Philosophy** | AI That Thinks in Context, Waits for Approvals                                                                               |
-| **Promise**    | Your tools, your AI, your data, your context, your memory — connected through one spine. No migration; cognitive value only. |
+| **Promise**    | Context-Aware AI. Approval-Controlled Work.                                                                                   |
 
 **Long-term direction**
 

@@ -3,6 +3,7 @@
  * Resolves tenant_id → allowed entity types from tenant_spine_config (Adaptive Spine).
  * See HARDENING_AND_WIRING.md §7: THINK tenant check.
  */
+import { resolveTenantAdaptiveSchema } from "@integratewise/types";
 
 /** Map tenant_spine_config.domains to allowed entity types (aligned with normalizer). */
 const DOMAIN_TO_ENTITY_TYPES: Record<string, string[]> = {
@@ -57,6 +58,15 @@ export async function getTenantAllowedEntityTypes(
 ): Promise<Set<string> | null> {
   if (!tenantId || !env.SUPABASE_URL || !env.SUPABASE_SERVICE_KEY) return null;
   try {
+    const resolved = await resolveTenantAdaptiveSchema({
+      supabaseUrl: env.SUPABASE_URL,
+      serviceRoleKey: env.SUPABASE_SERVICE_KEY,
+      tenantId,
+    });
+    if (resolved?.allowedEntityTypes?.length) {
+      return new Set(resolved.allowedEntityTypes);
+    }
+
     const res = await fetch(
       `${env.SUPABASE_URL}/rest/v1/tenant_spine_config?tenant_id=eq.${encodeURIComponent(tenantId)}&select=domains`,
       {

@@ -1,10 +1,12 @@
 import { HITLGate } from "./durable-objects/hitl";
 import { analytics, runDailyAggregation, type AnalyticsEnv } from "./analytics";
 import streamGatewayApp, { SignalStreamDO, PresenceDO, RoomDO } from "./stream-gateway";
+import { resolveTenantAdaptiveSchema } from "../../../packages/types/src/adaptive-schema";
 
 export { SignalStreamDO, PresenceDO, RoomDO };
 
 export interface Env extends AnalyticsEnv {
+  CONNECTOR: Fetcher;
   SPINE: Fetcher;
   KNOWLEDGE: Fetcher;
   THINK: Fetcher;
@@ -185,12 +187,46 @@ export default {
       return initializeAdaptiveSpine(env, tenantId, request);
     }
 
+    // Onboarding state - get current onboarding progress
+    if (url.pathname === "/api/v1/workspace/onboarding-state" && request.method === "GET") {
+      return getOnboardingState(env, tenantId);
+    }
+
+    // Complete onboarding - mark onboarding complete and create background jobs
+    if (url.pathname === "/api/v1/workspace/complete-onboarding" && request.method === "POST") {
+      return completeOnboarding(env, tenantId, request);
+    }
+
+    // Sync progress - JSON snapshot by default, SSE when requested explicitly
+    if (url.pathname === "/api/v1/workspace/progress" && request.method === "GET") {
+      const accept = request.headers.get("accept") || "";
+      if (accept.includes("text/event-stream")) {
+        return getSyncProgressSSE(env, tenantId);
+      }
+      return getSyncProgress(env, tenantId);
+    }
+
     // Spine completeness scoring
     if (url.pathname === "/api/v1/workspace/completeness") {
       return getSpineCompleteness(env, tenantId);
     }
 
     // Workspace L1 routes (navigation, space, view, hydration manifest) — handled by stream-gateway Hono app
+    if (
+      url.pathname.startsWith("/api/v1/workspace/cs/") ||
+      url.pathname.startsWith("/api/v1/workspace/csm/") ||
+      url.pathname.startsWith("/api/v1/workspace/tam/") ||
+      url.pathname.startsWith("/api/v1/workspace/success/")
+    ) {
+      const rewrittenPath = url.pathname.replace("/api", "");
+      const rewritten = new Request(`https://bff${rewrittenPath}${url.search ? url.search : ""}`, {
+        method: request.method,
+        headers: request.headers,
+        body: request.method !== "GET" && request.method !== "HEAD" ? request.body : undefined,
+      });
+      return streamGatewayApp.fetch(rewritten, env);
+    }
+
     if (url.pathname === "/api/v1/workspace/navigation" && request.method === "GET") {
       const rewritten = new Request(
         `https://bff/v1/workspace/navigation${url.search ? url.search : ""}`,
@@ -313,6 +349,46 @@ async function getAllowedEntityTypesForTenantWithGrowth(
   const merged = new Set<string>(baseline || []);
   for (const et of grown.entityTypes) merged.add(et);
   return merged.size > 0 ? merged : baseline;
+}
+
+function getBaselineFieldsByEntity(
+  tenantDomains: string[],
+  industry?: string | null
+): Record<string, Set<string>> {
+  const fieldsByEntity: Record<string, Set<string>> = {};
+  for (const domain of tenantDomains) {
+    const config = industry
+      ? getSpineConfig(industry, domain)
+      : (DOMAIN_SPINE_CONFIG as Record<string, SpineConfigShape>)[
+          TENANT_DOMAIN_TO_READINESS_KEY[domain] || domain
+        ];
+    if (!config?.priority_fields) continue;
+    for (const [entityType, fields] of Object.entries(config.priority_fields)) {
+      if (!fieldsByEntity[entityType]) fieldsByEntity[entityType] = new Set();
+      for (const field of fields) fieldsByEntity[entityType].add(field);
+    }
+  }
+  return fieldsByEntity;
+}
+
+async function getResolvedFieldsByEntityForTenant(
+  env: Env,
+  tenantId: string,
+  tenantDomains: string[],
+  industry?: string | null
+): Promise<Record<string, string[]>> {
+  const baselineFields = getBaselineFieldsByEntity(tenantDomains, industry);
+  const grown = await getTenantGrownSchema(env, tenantId);
+  for (const [entityType, fieldSet] of Object.entries(grown.fieldsByEntity)) {
+    if (!baselineFields[entityType]) baselineFields[entityType] = new Set();
+    for (const field of fieldSet) baselineFields[entityType].add(field);
+  }
+  return Object.fromEntries(
+    Object.entries(baselineFields).map(([entityType, fieldSet]) => [
+      entityType,
+      Array.from(fieldSet).sort(),
+    ])
+  );
 }
 
 async function getDashboard(env: Env, tenantId: string, domain = ""): Promise<Response> {
@@ -1939,14 +2015,104 @@ async function initializeAdaptiveSpine(
   }
 
   const domain = body.domain || "BIZOPS";
+  const department = body.department || domain;
   const connectors = body.connectors || {};
   const industry =
     body.industry ?? (tenantId ? (await getTenantSpineConfigJson(env, tenantId)).industry : null);
   const config = getSpineConfig(industry, domain);
+  const correlationId = request.headers.get("x-correlation-id") || crypto.randomUUID();
+
+  const connectorSelections = Array.isArray(connectors)
+    ? connectors
+    : typeof connectors === "object" && connectors !== null
+      ? Object.entries(connectors)
+          .flatMap(([key, value]) => {
+            if (value === true) {
+              return [{ provider: key, entityTypes: config.entity_types, flowType: "A" }];
+            }
+            if (typeof value === "string" && value.trim().length > 0) {
+              return [{ provider: value.trim(), entityTypes: config.entity_types, flowType: "A" }];
+            }
+            return [];
+          })
+      : [];
+
+  const normalizedConnectors = connectorSelections.map((connector: any) => ({
+    provider: connector.provider,
+    entityTypes:
+      Array.isArray(connector.entityTypes) && connector.entityTypes.length > 0
+        ? connector.entityTypes
+        : config.entity_types,
+    flowType: connector.flowType || "A",
+  }));
 
   try {
     const { createClient } = await import("@supabase/supabase-js");
     const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
+
+    const connectorInitResponse = await env.CONNECTOR.fetch(
+      new Request("https://connector/internal/initialize-spine", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-tenant-id": tenantId,
+          "x-correlation-id": correlationId,
+        },
+        body: JSON.stringify({
+          domain,
+          industry,
+          department,
+          connectors: normalizedConnectors,
+        }),
+      })
+    );
+
+    if (!connectorInitResponse.ok) {
+      throw new Error(await connectorInitResponse.text());
+    }
+
+    const connectorInitPayload = (await connectorInitResponse.json().catch(() => null)) as
+      | { config?: { id: string; domain: string; allowedEntityTypes: string[]; connectors: Record<string, unknown> } }
+      | null;
+
+    const syncJobs: Array<{ jobId: string; connector: string; status: string }> = [];
+
+    for (const connector of normalizedConnectors) {
+      if (connector.flowType !== "A") {
+        continue;
+      }
+
+      const creamyResponse = await env.CONNECTOR.fetch(
+        new Request("https://connector/api/v1/loader/creamy", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-tenant-id": tenantId,
+            "x-correlation-id": correlationId,
+          },
+          body: JSON.stringify({
+            connector: connector.provider,
+            entityTypes: connector.entityTypes,
+            options: { limit: 100 },
+          }),
+        })
+      );
+
+      if (!creamyResponse.ok) {
+        throw new Error(await creamyResponse.text());
+      }
+
+      const creamyPayload = (await creamyResponse.json()) as {
+        jobId: string;
+        status: string;
+      };
+
+      syncJobs.push({
+        jobId: creamyPayload.jobId,
+        connector: connector.provider,
+        status: creamyPayload.status,
+      });
+    }
 
     // Seed domain-specific schema observations
     for (const entityType of config.entity_types) {
@@ -1973,7 +2139,9 @@ async function initializeAdaptiveSpine(
     // { hubspot: true, slack: true } and selection shape
     // { crm: "salesforce", collaboration: "slack", email: "gmail" }.
     const connectedApps =
-      typeof connectors === "object" && connectors !== null
+      normalizedConnectors.length > 0
+        ? Array.from(new Set(normalizedConnectors.map((connector) => connector.provider)))
+        : typeof connectors === "object" && connectors !== null
         ? Array.from(
             new Set(
               Object.entries(connectors)
@@ -2021,11 +2189,25 @@ async function initializeAdaptiveSpine(
 
     return new Response(
       JSON.stringify({
+        tenantConfig: {
+          id: connectorInitPayload?.config?.id || tenantId,
+          domain: connectorInitPayload?.config?.domain || domain,
+          allowedEntityTypes: connectorInitPayload?.config?.allowedEntityTypes || config.entity_types,
+          connectors:
+            connectorInitPayload?.config?.connectors ||
+            Object.fromEntries(
+              normalizedConnectors.map((connector) => [
+                connector.provider,
+                {
+                  entityTypes: connector.entityTypes,
+                  flowType: connector.flowType,
+                  enabled: true,
+                },
+              ])
+            ),
+        },
+        syncJobs,
         success: true,
-        domain,
-        entity_types: config.entity_types,
-        priority_fields: Object.keys(config.priority_fields).length,
-        connectors: connectedApps.length,
       }),
       {
         headers: { "Content-Type": "application/json" },
@@ -2034,6 +2216,207 @@ async function initializeAdaptiveSpine(
   } catch (err: any) {
     return new Response(JSON.stringify({ error: err.message }), { status: 500 });
   }
+}
+
+// Onboarding state - get current onboarding progress
+async function getOnboardingState(env: Env, tenantId: string): Promise<Response> {
+  try {
+    const { createClient } = await import("@supabase/supabase-js");
+    const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
+
+    const { data, error } = await supabase
+      .from("tenant_onboarding_state")
+      .select("*")
+      .eq("tenant_id", tenantId)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .single();
+
+    if (error && error.code !== "PGRST116") {
+      return new Response(JSON.stringify({ error: error.message }), { status: 500 });
+    }
+
+    return new Response(
+      JSON.stringify({
+        onboarding: data || {
+          status: "not_started",
+          current_step: "identity",
+          completed_steps: [],
+        },
+      }),
+      { headers: { "Content-Type": "application/json" } }
+    );
+  } catch (err: any) {
+    return new Response(JSON.stringify({ error: err.message }), { status: 500 });
+  }
+}
+
+// Complete onboarding - mark complete and create background jobs
+async function completeOnboarding(
+  env: Env,
+  tenantId: string,
+  request: Request
+): Promise<Response> {
+  try {
+    const body: any = await request.json().catch(() => ({}));
+    const { createClient } = await import("@supabase/supabase-js");
+    const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
+
+    // Update onboarding state
+    const { error: updateError } = await supabase
+      .from("tenant_onboarding_state")
+      .update({
+        status: "completed",
+        completed_at: new Date().toISOString(),
+        preferences: body.preferences || {},
+      })
+      .eq("tenant_id", tenantId);
+
+    if (updateError) {
+      return new Response(JSON.stringify({ error: updateError.message }), { status: 500 });
+    }
+
+    // Update tenant profile
+    await supabase
+      .from("tenant_profiles")
+      .update({ onboarding_completed: true })
+      .eq("id", tenantId);
+
+    // Get connectors from onboarding config
+    const { data: onboardingState } = await supabase
+      .from("tenant_onboarding_state")
+      .select("connectors_config")
+      .eq("tenant_id", tenantId)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .single();
+
+    // Create background sync jobs for Stage 2
+    const backgroundJobs: Array<{ jobId: string; type: string; status: string }> = [];
+
+    if (onboardingState?.connectors_config) {
+      const connectors = onboardingState.connectors_config;
+      for (const connector of connectors) {
+        if (connector.flowType === "A") {
+          // Create Stage 2 sync job
+          const { data: job, error: jobError } = await supabase
+            .from("sync_jobs")
+            .insert({
+              tenant_id: tenantId,
+              connector: connector.provider,
+              flow_type: "A",
+              phase: "needed",
+              status: "pending",
+              progress: {},
+            })
+            .select("id")
+            .single();
+
+          if (!jobError && job) {
+            backgroundJobs.push({
+              jobId: job.id,
+              type: "CONTINUOUS_SYNC",
+              status: "queued",
+            });
+          }
+        }
+      }
+    }
+
+    return new Response(
+      JSON.stringify({
+        success: true,
+        redirectUrl: "/app",
+        backgroundJobs,
+      }),
+      { headers: { "Content-Type": "application/json" } }
+    );
+  } catch (err: any) {
+    return new Response(JSON.stringify({ error: err.message }), { status: 500 });
+  }
+}
+
+async function loadSyncJobs(env: Env, tenantId: string) {
+  const { createClient } = await import("@supabase/supabase-js");
+  const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
+
+  const { data, error } = await supabase
+    .from("sync_jobs")
+    .select("id, connector, phase, status, progress")
+    .eq("tenant_id", tenantId)
+    .order("created_at", { ascending: false })
+    .limit(20);
+
+  if (error) {
+    throw error;
+  }
+
+  return (data || []).map((job: any) => ({
+    jobId: job.id,
+    connector: job.connector,
+    phase: job.phase,
+    status: job.status,
+    progress: job.progress,
+  }));
+}
+
+async function getSyncProgress(env: Env, tenantId: string): Promise<Response> {
+  try {
+    const jobs = await loadSyncJobs(env, tenantId);
+
+    return new Response(
+      JSON.stringify({
+        type: "sync_progress",
+        jobs,
+      }),
+      { headers: { "Content-Type": "application/json" } }
+    );
+  } catch (err: any) {
+    return new Response(JSON.stringify({ error: err.message }), { status: 500 });
+  }
+}
+
+// Real-time sync progress - SSE endpoint
+async function getSyncProgressSSE(env: Env, tenantId: string): Promise<Response> {
+  const encoder = new TextEncoder();
+  let interval: ReturnType<typeof setInterval> | undefined;
+
+  const stream = new ReadableStream({
+    start(controller) {
+      const sendProgress = async () => {
+        try {
+          const jobs = await loadSyncJobs(env, tenantId);
+          const payload = JSON.stringify({
+            type: "sync_progress",
+            jobs,
+          });
+
+          controller.enqueue(encoder.encode(`data: ${payload}\n\n`));
+        } catch (error) {
+          console.error("[Workflow] Progress SSE error:", error);
+        }
+      };
+
+      // Send every 2 seconds
+      interval = setInterval(sendProgress, 2000);
+
+      // Send initial
+      sendProgress();
+    },
+    cancel() {
+      if (interval) {
+        clearInterval(interval);
+      }
+    },
+  });
+
+  return new Response(stream, {
+    headers: {
+      "Content-Type": "text/event-stream",
+      "Cache-Control": "no-cache",
+      Connection: "keep-alive",
+    },
+  });
 }
 
 async function getEvidence(
@@ -2139,6 +2522,29 @@ async function getTenantSpineConfig(env: Env, tenantId: string): Promise<Respons
     return new Response(JSON.stringify({ error: "No tenant context" }), { status: 400 });
   }
   const config = await getTenantSpineConfigJson(env, tenantId);
+  const resolvedSchema = await resolveTenantAdaptiveSchema({
+    supabaseUrl: env.SUPABASE_URL,
+    serviceRoleKey: env.SUPABASE_SERVICE_ROLE_KEY,
+    tenantId,
+  });
+  const allowedEntityTypes =
+    resolvedSchema?.allowedEntityTypes ??
+    Array.from(
+      (await getAllowedEntityTypesForTenantWithGrowth(
+        env,
+        tenantId,
+        config.domains,
+        config.industry ?? null
+      )) || []
+    );
+  const resolvedFieldsByEntity =
+    resolvedSchema?.fieldsByEntity ??
+    (await getResolvedFieldsByEntityForTenant(
+      env,
+      tenantId,
+      config.domains,
+      config.industry ?? null
+    ));
   return new Response(
     JSON.stringify({
       tenant_id: tenantId,
@@ -2150,6 +2556,17 @@ async function getTenantSpineConfig(env: Env, tenantId: string): Promise<Respons
       industry: config.industry ?? null,
       company_size: config.company_size ?? null,
       user_type: config.user_type ?? null,
+      allowed_entity_types: Array.isArray(allowedEntityTypes)
+        ? [...allowedEntityTypes].sort()
+        : Array.from(allowedEntityTypes || []).sort(),
+      resolved_fields_by_entity: resolvedFieldsByEntity,
+      active_role_lens: resolvedSchema?.successSchema.activeRoleLens || "account_success",
+      active_product_profile:
+        resolvedSchema?.successSchema.activeProductProfile || "generic_b2b_saas",
+      derived_section_availability: resolvedSchema?.successSchema.derivedSectionAvailability || {},
+      connector_capability_coverage:
+        resolvedSchema?.successSchema.connectorCapabilityCoverage || {},
+      success_schema: resolvedSchema?.successSchema || null,
     }),
     { headers: { "Content-Type": "application/json" } }
   );

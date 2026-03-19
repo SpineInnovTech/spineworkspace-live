@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { observeAdaptiveSchemaFields } from "@integratewise/types";
 
 export interface Env {
   SUPABASE_URL: string;
@@ -195,44 +196,6 @@ function getSupabase(env: Env, tenantId: string, schema = "public"): AnySupabase
   });
 }
 
-function inferDataType(v: unknown): string {
-  if (v === null || v === undefined) return "string";
-  if (typeof v === "number") return "number";
-  if (typeof v === "boolean") return "boolean";
-  if (typeof v === "object") return "json";
-  return "string";
-}
-
-async function recordFieldObservations(
-  supabase: AnySupabaseClient,
-  tenantId: string,
-  entityType: string,
-  sourceSystem: string,
-  data: Record<string, unknown>
-): Promise<void> {
-  const entries = Object.entries(data).filter(([, v]) => v !== undefined);
-  await Promise.allSettled(
-    entries.map(async ([key, value]) => {
-      const sample = value == null ? null : String(value).slice(0, 200);
-      try {
-        const { error } = await supabase.rpc("record_spine_field_observation", {
-          p_tenant_id: tenantId,
-          p_entity_type: entityType,
-          p_field_key: key,
-          p_field_path: key,
-          p_data_type: inferDataType(value),
-          p_sample_value: sample,
-          p_source_system: sourceSystem,
-        });
-        if (error) return;
-      } catch {
-        // Never block a spine write on field-observation telemetry.
-        return;
-      }
-    })
-  );
-}
-
 // ── Spine-Routed Write ───────────────────────────────────────────────────────
 // Writes to the correct schema.table based on entity_type.
 // Falls back to public.entities for unmapped types.
@@ -372,7 +335,6 @@ export default {
       };
 
       const tid = body.tenant_id || tenantId;
-      const publicClient = getSupabase(env, tid, "public");
       const results: Array<{ target: string; id: string | null; fallback: boolean }> = [];
 
       for (const entity of body.entities) {
@@ -381,17 +343,20 @@ export default {
         results.push(result);
 
         if (e.data && typeof e.data === "object") {
-          await recordFieldObservations(
-            publicClient,
-            tid,
-            resolveEntityType(e.entity_type),
-            e.source,
-            e.data
-          );
+          await observeAdaptiveSchemaFields({
+            supabaseUrl: env.SUPABASE_URL,
+            serviceRoleKey: env.SUPABASE_SERVICE_ROLE_KEY,
+            tenantId: tid,
+            entityType: resolveEntityType(e.entity_type),
+            sourceSystem: e.source,
+            data: e.data,
+          }).catch(() => undefined);
         }
 
         await env.CACHE.delete(`entity:${tid}:${e.source}:${e.source_id}`);
       }
+
+      const publicClient = getSupabase(env, tid, "public");
 
       const { error } = await publicClient.from("audit_log").insert({
         tenant_id: tid,
@@ -421,7 +386,6 @@ export default {
       };
 
       const tid = body.tenant_id || tenantId;
-      const publicClient = getSupabase(env, tid, "public");
       const results: Array<{ target: string; id: string | null; fallback: boolean }> = [];
 
       for (const entity of body.entities) {
@@ -429,17 +393,20 @@ export default {
         results.push(result);
 
         if (entity.data && typeof entity.data === "object") {
-          await recordFieldObservations(
-            publicClient,
-            tid,
-            resolveEntityType(entity.entity_type),
-            entity.source,
-            entity.data
-          );
+          await observeAdaptiveSchemaFields({
+            supabaseUrl: env.SUPABASE_URL,
+            serviceRoleKey: env.SUPABASE_SERVICE_ROLE_KEY,
+            tenantId: tid,
+            entityType: resolveEntityType(entity.entity_type),
+            sourceSystem: entity.source,
+            data: entity.data,
+          }).catch(() => undefined);
         }
 
         await env.CACHE.delete(`entity:${tid}:${entity.source}:${entity.source_id}`);
       }
+
+      const publicClient = getSupabase(env, tid, "public");
 
       const { error } = await publicClient.from("audit_log").insert({
         tenant_id: tid,

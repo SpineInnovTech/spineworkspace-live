@@ -11,6 +11,10 @@
 export type EntityType =
   // ── Shared / Cross-Domain ──
   | "client"
+  | "account"
+  | "account_contact"
+  | "internal_team_member"
+  | "account_team_assignment"
   | "deal"
   | "ticket"
   | "subscription"
@@ -18,6 +22,7 @@ export type EntityType =
   | "task"
   | "insight"
   | "engagement_log"
+  | "engagement"
   // ── Account Success / CSM ──
   | "account_master"
   | "people_team"
@@ -32,6 +37,15 @@ export type EntityType =
   | "platform_health"
   | "stakeholder_outcome"
   | "success_plan"
+  | "generated_insight"
+  | "platform_health_metric"
+  | "metrics_history"
+  | "external_integration"
+  | "sync_log"
+  | "technical_asset"
+  | "technical_service"
+  | "environment_health"
+  | "usage_dimension"
   // ── Sales / RevOps / SalesOps ──
   | "revenue_master"
   | "pipeline_intelligence"
@@ -159,7 +173,7 @@ export type EntityType =
 
 export interface NormalizeRequest {
   tenant_id: string;
-  category?: "personal" | "csm" | "business" | "team";
+  category?: "personal" | "csm" | "business" | "team" | "tam" | "account_success";
   user_id?: string;
   account_id?: string;
   team_id?: string;

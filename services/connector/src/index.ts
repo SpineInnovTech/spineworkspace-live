@@ -12,8 +12,11 @@
 import loaderWorker from "../../loader/src/index";
 import mcpApp from "../../mcp-connector/src/index";
 import storeApp from "../../store/src/index";
+import internalRoutes from "./routes/internal";
 
 export interface Env {
+  [key: string]: unknown;
+  DATABASE_URL: string;
   SUPABASE_URL: string;
   SUPABASE_SERVICE_ROLE_KEY: string;
   PIPELINE_QUEUE: Queue;
@@ -63,6 +66,22 @@ export default {
       return new Response(JSON.stringify({ ...CONNECTOR_INFO, ts: Date.now() }), {
         headers: { "Content-Type": "application/json" },
       });
+    }
+
+    if (pathname.startsWith("/internal/")) {
+      return internalRoutes.fetch(request, env, ctx);
+    }
+
+    if (pathname === "/api/v1/loader" || pathname.startsWith("/api/v1/loader/")) {
+      const loaderPath = pathname.replace(/^\/api\/v1\/loader/, "/internal") || "/internal";
+      const loaderUrl = new URL(request.url);
+      loaderUrl.pathname = loaderPath;
+      const loaderRequest = new Request(loaderUrl.toString(), {
+        method: request.method,
+        headers: request.headers,
+        body: request.method !== "GET" && request.method !== "HEAD" ? request.body : undefined,
+      });
+      return loaderWorker.fetch(loaderRequest, env);
     }
 
     // MCP routes: /mcp/*, /tools/*, /sessions/*, /config/*, /invoke, /v1/mcp/*

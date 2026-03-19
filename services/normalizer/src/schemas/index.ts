@@ -21,6 +21,10 @@ import type { EntityType, SchemaInfo } from "../types";
 // Note: Some domains share a schema or use basic validation during this phase
 export const schemas: Record<string, object> = {
   client: clientSchema,
+  account: accountMasterSchema,
+  account_contact: accountMasterSchema,
+  internal_team_member: accountMasterSchema,
+  account_team_assignment: strategicObjectiveSchema,
   deal: dealSchema,
   ticket: ticketSchema,
   subscription: subscriptionSchema,
@@ -38,9 +42,19 @@ export const schemas: Record<string, object> = {
   initiative: strategicObjectiveSchema,
   risk_register: strategicObjectiveSchema,
   platform_health: strategicObjectiveSchema,
+  platform_health_metric: strategicObjectiveSchema,
+  metrics_history: strategicObjectiveSchema,
   stakeholder_outcome: strategicObjectiveSchema,
   engagement_log: strategicObjectiveSchema,
+  engagement: strategicObjectiveSchema,
   success_plan: strategicObjectiveSchema,
+  generated_insight: insightSchema,
+  external_integration: strategicObjectiveSchema,
+  sync_log: strategicObjectiveSchema,
+  technical_asset: strategicObjectiveSchema,
+  technical_service: strategicObjectiveSchema,
+  environment_health: strategicObjectiveSchema,
+  usage_dimension: strategicObjectiveSchema,
   task: strategicObjectiveSchema,
 };
 

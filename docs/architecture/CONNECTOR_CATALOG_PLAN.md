@@ -162,6 +162,19 @@ To count as live, the connector must use:
 
 with the same hydration-first rule used everywhere else.
 
+### Parallel input-source rule
+
+Connector rollout should not happen in isolation.
+
+The same coordinator pass must keep **webhooks**, **MCP**, and **accelerators** aligned so we do not build conflicting ingestion paths or truth boundaries.
+
+Use `docs/architecture/INPUT_SOURCE_TOUCH_MAP.md` as the touch map for:
+
+- connectors and scheduled sync
+- webhooks and realtime ingress
+- MCP and Flow C knowledge inputs
+- accelerators and post-truth enrichment
+
 ---
 
 ## 7. Execution plan for 50 live connectors
@@ -241,6 +254,14 @@ Cross-department connectors should be assigned to **one primary owner only** so 
 10. freshsales
 11. close
 
+**Latest verification snapshot (March 18, 2026):**
+
+- Package-level implementation for all 11 owned connectors is verified in `@integratewise/connectors`.
+- Verified connectors: `salesforce`, `hubspot`, `stripe`, `gmail`, `quickbooks`, `pipedrive`, `chargebee`, `google-analytics`, `mixpanel`, `freshsales`, `close`.
+- Build passes: `pnpm --filter @integratewise/connectors build`.
+- Tests pass: `pnpm --filter @integratewise/connectors test` (`25` passing).
+- Coordinator follow-through is now focused on shared runtime wiring: catalog/index exports, delayed full cursor persistence in `services/connector-sync`, and live post-connect hydration proof.
+
 #### Kimi — Customer Success + support departments
 
 **Department bundle:** Customer Success + Support + Service Operations
@@ -268,6 +289,15 @@ Cross-department connectors should be assigned to **one primary owner only** so 
 7. freshdesk
 8. kustomer
 9. whatsapp-business
+
+**Latest verification snapshot (March 18, 2026):**
+
+- Package-level implementation for all 9 owned connectors is verified in `@integratewise/connectors`.
+- Verified connectors: `zoho-crm`, `zendesk`, `intercom`, `tableau`, `helpscout`, `front`, `freshdesk`, `kustomer`, `whatsapp-business`.
+- Build passes: `pnpm --filter @integratewise/connectors build`.
+- Tests pass: `pnpm --filter @integratewise/connectors test` (`18` passing).
+- Runtime follow-through still depends on shared coordinator work in `services/tenants` for OAuth configuration and then live post-connect hydration proof.
+- Canonical report: `CONNECTOR_CS_SUPPORT_REPORT.md`.
 
 #### Cursor Composer — Marketing department
 
@@ -302,7 +332,7 @@ Cross-department connectors should be assigned to **one primary owner only** so 
 - Package-level implementation for all 9 owned connectors is verified in `@integratewise/connectors`.
 - Verified connectors: `hubspot-marketing`, `braze`, `sendgrid`, `mailchimp`, `marketo`, `customer-io`, `amplitude`, `heap`, `airtable`.
 - Build passes: `pnpm --filter @integratewise/connectors build`.
-- Tests pass: `pnpm --filter @integratewise/connectors test` (`7` passing).
+- Tests pass: `pnpm --filter @integratewise/connectors test` (`18` passing).
 - Runtime follow-through still depends on shared coordinator work in `services/loader` and `services/tenants` so auth/config mapping and live post-connect hydration are completed end-to-end.
 - Canonical report: `docs/CONNECTOR_MARKETING_IMPLEMENTATION_REPORT.md`.
 
@@ -338,11 +368,13 @@ Cross-department connectors should be assigned to **one primary owner only** so 
 
 **Latest verification snapshot (March 18, 2026):**
 
-- Implementation files are present for all 10 owned connectors: `xero`, `freshbooks`, `metabase`, `google-drive`, `shopify`, `paddle`, `woocommerce`, `bigcommerce`, `onedrive`, `twilio`.
-- Catalog entries and sync-registry wiring are present for the new connectors in `packages/connectors/src/catalog.ts` and `packages/connectors/src/sync-adapters.ts`.
-- Full package verification is **not yet passing**: `pnpm --filter @integratewise/connectors build` currently fails on duplicate implementations in `packages/connectors/src/productivity/dropbox.ts`, and `pnpm --filter @integratewise/connectors test` currently fails while instantiating `SalesforceConnector` from `packages/connectors/src/crm/salesforce.ts`.
-- Top-level exports are still incomplete for this bundle: `packages/connectors/src/index.ts` does not yet export `xero`, `freshbooks`, `metabase`, `paddle`, `woocommerce`, `bigcommerce`, `onedrive`, or `twilio`.
-- Working implementation report from the agent is present at `CONNECTOR_IMPLEMENTATION_REPORT.md`, but this bundle should be treated as **implemented / awaiting clean package verification and export completion**, not fully verified yet.
+- Package-level implementation for all 10 owned connectors is verified in `@integratewise/connectors`.
+- Verified connectors: `xero`, `freshbooks`, `metabase`, `google-drive`, `shopify`, `paddle`, `woocommerce`, `bigcommerce`, `onedrive`, `twilio`.
+- Build passes: `pnpm --filter @integratewise/connectors build`.
+- Tests pass: `pnpm --filter @integratewise/connectors test` (`18` passing).
+- Coordinator fixes are already applied for top-level exports in `packages/connectors/src/index.ts` and safe empty-config test instantiation in `packages/connectors/src/support/freshdesk.ts`.
+- Runtime follow-through still depends on shared coordinator work in `services/tenants` and live post-connect hydration proof.
+- Canonical report: `CONNECTOR_IMPLEMENTATION_REPORT.md`.
 
 #### Antigravity Claude 4.6 — Build departments
 
@@ -381,6 +413,16 @@ Cross-department connectors should be assigned to **one primary owner only** so 
 13. cohere
 
 **Special note:** `openai` and `cohere` are real connectors, but they are capability connectors rather than Flow A workspace-hydration connectors. They still require real connection and live verification, but they do not drive the same creamy/full/delta data hydration contract as structured SaaS data connectors.
+
+**Latest verification snapshot (March 18, 2026):**
+
+- Package-level implementation for all 13 owned connectors is verified in `@integratewise/connectors`.
+- Verified structured connectors: `slack`, `microsoft-teams`, `zoom`, `discord`, `github`, `gitlab`, `bitbucket`, `jira`, `linear`, `notion`, `dropbox`.
+- Verified capability connectors: `openai`, `cohere`.
+- Build passes: `pnpm --filter @integratewise/connectors build`.
+- Tests pass: `pnpm --filter @integratewise/connectors test` (`18` passing).
+- Catalog imports, top-level exports, and sync-registry wiring are present for the promoted connectors in `packages/connectors/src/catalog.ts`, `packages/connectors/src/index.ts`, and `packages/connectors/src/sync-adapters.ts`.
+- No committed summary artifact is present for this bundle yet, so the current package state and this plan section are the source of truth.
 
 ### Department coverage note
 
