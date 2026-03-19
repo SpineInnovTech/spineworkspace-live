@@ -1,28 +1,29 @@
 import { motion, useInView } from "motion/react";
 import { Button } from "./ui/button";
-import { Input } from "./ui/input";
 import { Link } from "react-router";
 import { Logo } from "./Logo";
 import { ArrowRight } from "lucide-react";
 import { useRef } from "react";
 
 const productLinks = [
+  { to: "/product", label: "Product" },
   { to: "/platform", label: "Platform" },
-  { to: "/integrations", label: "Integrations" },
-  { to: "/pricing", label: "Pricing" },
-  { to: "/security", label: "Security & Governance" },
+  { to: "/architecture", label: "Architecture" },
+  { to: "/use-cases", label: "Use Cases" },
+  { to: "/workspace", label: "Workspace" },
+  { to: "/demo", label: "Demo" },
 ];
 const companyLinks = [
-  { to: "/story", label: "Our Story" },
+  { to: "/story", label: "Founder & Proof" },
   { to: "/who-its-for", label: "Who It's For" },
-  { to: "#", label: "Careers" },
-  { to: "#", label: "Contact" },
+  { to: "/integrations", label: "Integrations" },
+  { to: "/security", label: "Security" },
 ];
 const resourceLinks = [
-  { to: "#", label: "Documentation" },
-  { to: "#", label: "Blog" },
-  { to: "#", label: "Changelog" },
-  { to: "#", label: "Support" },
+  { to: "/pricing", label: "Pricing" },
+  { to: "/problem", label: "Problem" },
+  { to: "/app", label: "Log In" },
+  { to: "/signup", label: "Get Started" },
 ];
 
 export function Footer() {
@@ -59,16 +60,21 @@ export function Footer() {
               </span>
             </Link>
             <p className="text-white/60 mb-6 max-w-md">
-              The Cognitive Operating System for Growing Businesses. Where your data thinks,
-              connects, and works for you.
+              The proof system for a governed intelligence layer. Understand the product, inspect
+              the architecture, and see how IntegrateWise fits your environment.
             </p>
             <div className="flex flex-col sm:flex-row gap-2">
-              <Input
-                placeholder="Enter your email"
-                className="max-w-xs bg-white/10 border-white/20 text-white placeholder:text-white/40 focus:border-white/40"
-              />
-              <Button className="bg-white text-black hover:bg-white/90">
-                Get Started <ArrowRight className="ml-1 h-3 w-3" />
+              <Button asChild className="bg-white text-black hover:bg-white/90">
+                <Link to="/demo">
+                  Request Demo <ArrowRight className="ml-1 h-3 w-3" />
+                </Link>
+              </Button>
+              <Button
+                asChild
+                variant="outline"
+                className="border-white/20 bg-white/10 text-white hover:bg-white/15"
+              >
+                <Link to="/product">Explore Product</Link>
               </Button>
             </div>
           </motion.div>
