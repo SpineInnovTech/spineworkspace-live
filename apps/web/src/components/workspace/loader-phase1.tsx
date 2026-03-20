@@ -278,20 +278,20 @@ export function LoaderPhase1({ domain, connectors, onComplete }: LoaderPhase1Pro
     ((elapsedDuration + (progress / 100) * activeStage.duration) / totalDuration) * 100;
 
   return (
-    <div className="min-h-screen bg-[#0C1222] text-white flex flex-col items-center justify-center p-6 font-sans">
+    <div className="min-h-screen bg-[linear-gradient(135deg,#1B2544,#2F3D5E)] text-white flex flex-col items-center justify-center p-6 font-sans">
       {/* Background Glow */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none opacity-20">
-        <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-sky-500 rounded-full blur-[120px] animate-pulse" />
-        <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-teal-500 rounded-full blur-[120px] animate-pulse delay-700" />
+        <div className="absolute top-[-10%] left-[-10%] h-[40%] w-[40%] rounded-full bg-page-primary blur-[120px] animate-pulse" />
+        <div className="absolute bottom-[-10%] right-[-10%] h-[40%] w-[40%] rounded-full bg-page-accent blur-[120px] animate-pulse delay-700" />
       </div>
 
       <div className="w-full max-w-2xl relative z-10">
         {/* Logo */}
         <div className="flex items-center gap-2 justify-center mb-12">
-          <LogoMark size={80} color="#10B981" />
+          <LogoMark size={80} color="#4154A3" />
         </div>
 
-        <div className="bg-[#0F1629] border border-white/10 rounded-2xl p-8 space-y-8">
+        <div className="rounded-2xl border border-white/10 bg-[rgba(27,37,68,0.78)] p-8 space-y-8 backdrop-blur-xl">
           {/* Header */}
           <div className="text-center space-y-2">
             <h2 className="text-2xl font-bold">Setting up your workspace</h2>
@@ -304,11 +304,11 @@ export function LoaderPhase1({ domain, connectors, onComplete }: LoaderPhase1Pro
           <div className="space-y-2">
             <div className="flex items-center justify-between text-sm">
               <span className="text-slate-400">Overall Progress</span>
-              <span className="font-mono text-teal-400">{Math.round(overallProgress)}%</span>
+              <span className="font-mono text-page-accent">{Math.round(overallProgress)}%</span>
             </div>
             <div className="h-2 bg-white/5 rounded-full overflow-hidden">
               <motion.div
-                className="h-full bg-gradient-to-r from-sky-500 to-teal-500"
+                className="h-full bg-[linear-gradient(90deg,#4154A3,#EB4379)]"
                 initial={{ width: 0 }}
                 animate={{ width: `${overallProgress}%` }}
                 transition={{ duration: 0.3 }}
@@ -332,9 +332,9 @@ export function LoaderPhase1({ domain, connectors, onComplete }: LoaderPhase1Pro
                   transition={{ delay: index * 0.1 }}
                   className={`p-4 rounded-xl border transition-all ${
                     isActive
-                      ? "border-sky-500 bg-sky-500/10"
+                      ? "border-page-primary bg-page-primary/10"
                       : isCompleted
-                        ? "border-teal-500/50 bg-teal-500/5"
+                        ? "border-page-accent/50 bg-page-accent/10"
                         : "border-white/5 bg-white/5"
                   }`}
                 >
@@ -342,13 +342,17 @@ export function LoaderPhase1({ domain, connectors, onComplete }: LoaderPhase1Pro
                     {/* Icon */}
                     <div
                       className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 ${
-                        isActive ? "bg-sky-500/20" : isCompleted ? "bg-teal-500/20" : "bg-white/10"
+                        isActive
+                          ? "bg-page-primary/20"
+                          : isCompleted
+                            ? "bg-page-accent/20"
+                            : "bg-white/10"
                       }`}
                     >
                       {isCompleted ? (
-                        <CheckCircle2 className="w-5 h-5 text-teal-400" />
+                        <CheckCircle2 className="w-5 h-5 text-page-accent-light" />
                       ) : isActive ? (
-                        <Loader2 className="w-5 h-5 text-sky-400 animate-spin" />
+                        <Loader2 className="w-5 h-5 animate-spin text-page-primary-light" />
                       ) : (
                         <Icon className="w-5 h-5 text-slate-400" />
                       )}
@@ -358,7 +362,11 @@ export function LoaderPhase1({ domain, connectors, onComplete }: LoaderPhase1Pro
                     <div className="flex-1 min-w-0">
                       <div
                         className={`font-semibold mb-1 ${
-                          isActive ? "text-white" : isCompleted ? "text-teal-400" : "text-slate-400"
+                          isActive
+                            ? "text-white"
+                            : isCompleted
+                              ? "text-page-accent-light"
+                              : "text-slate-400"
                         }`}
                       >
                         {stage.label}
@@ -374,7 +382,7 @@ export function LoaderPhase1({ domain, connectors, onComplete }: LoaderPhase1Pro
                         >
                           {stage.entities.map((entity) => (
                             <div key={entity.type} className="flex items-center gap-1.5">
-                              <div className="w-1.5 h-1.5 rounded-full bg-sky-400 animate-pulse" />
+                              <div className="w-1.5 h-1.5 rounded-full bg-page-primary-light animate-pulse" />
                               <span className="text-slate-400">
                                 {entity.count} {entity.type}
                               </span>
@@ -391,7 +399,7 @@ export function LoaderPhase1({ domain, connectors, onComplete }: LoaderPhase1Pro
                           className="mt-3 h-1 bg-white/5 rounded-full overflow-hidden"
                         >
                           <motion.div
-                            className="h-full bg-sky-500"
+                            className="h-full bg-page-primary"
                             style={{ width: `${progress}%` }}
                           />
                         </motion.div>
@@ -412,9 +420,9 @@ export function LoaderPhase1({ domain, connectors, onComplete }: LoaderPhase1Pro
           </div>
 
           {/* Info Box */}
-          <div className="bg-teal-500/10 border border-teal-500/20 rounded-lg p-4 flex items-start gap-3">
-            <Sparkles className="w-5 h-5 text-teal-400 shrink-0 mt-0.5" />
-            <div className="text-sm text-teal-300">
+          <div className="flex items-start gap-3 rounded-lg border border-page-accent/20 bg-page-accent/10 p-4">
+            <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-page-accent-light" />
+            <div className="text-sm text-white/80">
               <strong>The Creamy Layer:</strong> We're pulling only recent, high-value data (last 90
               days, max 50 entities) so you see value immediately without overwhelming your
               workspace.

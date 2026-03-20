@@ -22,8 +22,8 @@
 ## 3. Secrets
 
 - **Where:** Cloudflare Dashboard → Workers & Pages → [Worker/Pages project] → Settings → Variables and Secrets (or Environment variables for Pages).
-- **Gateway:** SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, ALLOWED_ORIGINS; optional: HUBSPOT_WEBHOOK_SECRET, SALESFORCE_WEBHOOK_SECRET, GITHUB_WEBHOOK_SECRET, STRIPE_WEBHOOK_SECRET, RAZORPAY_WEBHOOK_SECRET, **SLACK_SIGNING_SECRET** (Slack app = connection layer for AIs/tools/connectors), CONTACT_FORM_SCRIPT_URL.
-- **Never:** Commit secrets to the repo or log them. Rotate webhook secrets and service keys periodically; document rotation in runbooks.
+- **Gateway:** SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, ALLOWED_ORIGINS; optional: HUBSPOT_WEBHOOK_SECRET, SALESFORCE_WEBHOOK_SECRET, GITHUB_WEBHOOK_SECRET, STRIPE_WEBHOOK_SECRET, RAZORPAY_WEBHOOK_SECRET, **SLACK_SIGNING_SECRET** (Slack app = connection layer for AIs/tools/connectors), `ZENDESK_SUBDOMAIN`, `ZENDESK_EMAIL`, `ZENDESK_API_TOKEN` for support-ticket mirroring.
+- **Never:** Commit secrets to the repo or log them. Rotate webhook secrets and service keys periodically; document rotation in the operational runbooks.
 
 ## 4. Health checks
 
@@ -46,5 +46,6 @@
 ## References
 
 - **Workers Builds:** `docs/DEPLOYMENT_CLOUDFLARE_WORKERS_BUILDS.md`
+- **Deployment and rollback:** `docs/runbooks/deployment-and-rollback.md`
 - **Guardrails and security:** `docs/BEST_PRACTICES_IMPLEMENTATION.md`
 - **Architecture:** `docs/architecture/SPINE_AS_FOUNDATION_ARCHITECTURE.md`, `CLAUDE.md`

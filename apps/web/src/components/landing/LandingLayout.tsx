@@ -1,7 +1,7 @@
 import { Outlet } from "react-router";
 import React from "react";
-import { HeaderV2 } from "@/components/landing/v2/HeaderV2";
-import { Footer } from "@/components/landing/Footer";
+import { SiteHeader } from "@/components/site/SiteHeader";
+import { SiteFooter } from "@/components/site/SiteFooter";
 
 const fallback = (
   <div
@@ -22,13 +22,13 @@ export function LandingLayout() {
       className="min-h-screen font-sans antialiased flex flex-col"
       style={{ background: "#EDF0F5" }}
     >
-      <HeaderV2 />
+      <SiteHeader />
       <main className="flex-grow">
         <React.Suspense fallback={fallback}>
           <Outlet />
         </React.Suspense>
       </main>
-      <Footer />
+      <SiteFooter />
     </div>
   );
 }

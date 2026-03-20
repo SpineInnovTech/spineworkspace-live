@@ -58,6 +58,7 @@ import { OnboardingFlow } from "@/components/onboarding/OnboardingFlow";
 import { LoaderPhase1 } from "@/components/workspace/loader-phase1";
 import { WorkspaceShellNew } from "@/components/workspace/workspace-shell-new";
 import { HydrationFabric } from "@/components/hydration";
+import { HelpWidget } from "@/components/support/help-widget";
 
 // Types
 import type { Domain } from "@/components/workspace/workspace-config";
@@ -108,11 +109,11 @@ class ErrorBoundary extends React.Component<
 
       if (isSupabaseError) {
         return (
-          <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 text-white flex items-center justify-center p-6">
+          <div className="min-h-screen bg-[linear-gradient(135deg,#1B2544,#2F3D5E)] text-white flex items-center justify-center p-6">
             <div className="max-w-lg text-center space-y-6">
               <div className="text-6xl">🔧</div>
               <div className="space-y-3">
-                <h1 className="text-3xl font-bold bg-gradient-to-r from-emerald-400 to-blue-400 bg-clip-text text-transparent">
+                <h1 className="text-3xl font-bold bg-[linear-gradient(90deg,#6B7DC4,#F26694)] bg-clip-text text-transparent">
                   Configuration Required
                 </h1>
                 <p className="text-slate-300">
@@ -126,7 +127,7 @@ class ErrorBoundary extends React.Component<
                 <div className="text-left space-y-2">
                   <p className="text-sm text-slate-300">
                     Create{" "}
-                    <code className="bg-black/30 px-2 py-1 rounded text-emerald-400">
+                    <code className="bg-black/30 px-2 py-1 rounded text-[#F26694]">
                       apps/web/.env.local
                     </code>
                     :
@@ -149,7 +150,7 @@ VITE_SUPABASE_ANON_KEY=your_supabase_anon_key`}
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
                 <button
                   onClick={() => window.location.reload()}
-                  className="px-6 py-3 bg-gradient-to-r from-emerald-500 to-blue-500 text-white rounded-xl hover:opacity-90 font-medium shadow-lg"
+                  className="px-6 py-3 bg-[linear-gradient(90deg,#4154A3,#EB4379)] text-white rounded-xl hover:opacity-90 font-medium shadow-lg"
                 >
                   Check Again
                 </button>
@@ -172,7 +173,7 @@ VITE_SUPABASE_ANON_KEY=your_supabase_anon_key`}
       }
 
       return (
-        <div className="min-h-screen bg-[#0C1222] text-white flex items-center justify-center p-6">
+        <div className="min-h-screen bg-[linear-gradient(135deg,#1B2544,#2F3D5E)] text-white flex items-center justify-center p-6">
           <div className="max-w-md text-center space-y-5">
             <div className="text-6xl">⚠️</div>
             <h1 className="text-2xl font-bold">Something went wrong</h1>
@@ -192,7 +193,7 @@ VITE_SUPABASE_ANON_KEY=your_supabase_anon_key`}
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <button
                 onClick={() => window.location.reload()}
-                className="px-4 py-2.5 bg-[#059669] text-white rounded-lg hover:opacity-90 min-h-[44px] font-medium"
+                className="px-4 py-2.5 bg-[#4154A3] text-white rounded-lg hover:opacity-90 min-h-[44px] font-medium"
               >
                 Try Again
               </button>
@@ -372,23 +373,20 @@ function WorkspaceApp() {
   }, [auth]);
 
   // Onboarding complete → Loader Phase 1
-  const handleOnboardingComplete = useCallback(
-    async () => {
-      // Get onboarding data from the completed flow
-      // The OnboardingFlow component handles API calls
-      // We just need to transition to workspace here
+  const handleOnboardingComplete = useCallback(async () => {
+    // Get onboarding data from the completed flow
+    // The OnboardingFlow component handles API calls
+    // We just need to transition to workspace here
 
-      // Note: The OnboardingFlow component handles:
-      // - initializeSpine API call
-      // - Creamy layer processing
-      // - Normalizer processing
-      // - completeOnboarding API call
-      
-      // Transition to workspace
-      setStage("workspace");
-    },
-    []
-  );
+    // Note: The OnboardingFlow component handles:
+    // - initializeSpine API call
+    // - Creamy layer processing
+    // - Normalizer processing
+    // - completeOnboarding API call
+
+    // Transition to workspace
+    setStage("workspace");
+  }, []);
 
   // Loader complete → Workspace
   const handleLoaderComplete = useCallback(() => {
@@ -409,9 +407,12 @@ function WorkspaceApp() {
   // Auth loading screen
   if (auth.loading) {
     return (
-      <div className="min-h-screen bg-[#0C1222] flex items-center justify-center">
+      <div className="min-h-screen bg-[linear-gradient(135deg,#1B2544,#2F3D5E)] flex items-center justify-center">
         <div className="text-center space-y-4">
-          <div className="w-10 h-10 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin mx-auto" />
+          <div
+            className="w-10 h-10 border-2 border-t-transparent rounded-full animate-spin mx-auto"
+            style={{ borderColor: "#4154A3" }}
+          />
           <p className="text-white/60 text-sm">Restoring session...</p>
         </div>
       </div>
@@ -454,11 +455,7 @@ function WorkspaceApp() {
         />
       );
     case "onboarding":
-      return (
-        <OnboardingFlow
-          onComplete={handleOnboardingComplete}
-        />
-      );
+      return <OnboardingFlow onComplete={handleOnboardingComplete} />;
     case "loading":
       return (
         <LoaderPhase1 domain={domain} connectors={connectors} onComplete={handleLoaderComplete} />
@@ -496,6 +493,7 @@ function WorkspaceApp() {
               initialPath={initialPath}
               onLogout={handleLogout}
             />
+            <HelpWidget />
           </HydrationFabric>
         </GoalProvider>
       );

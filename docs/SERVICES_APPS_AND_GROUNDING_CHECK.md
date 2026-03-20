@@ -84,7 +84,7 @@ If you want Python intelligence as a **service** in this repo, options are: (1) 
 ### Apps summary
 
 - **web** — The frontend: landing, signup/login, workspace, domain modules. Serves `llm.txt`, `context.json`, `.well-known/ai-context.json` from `apps/web/public/`.
-- **dev-portal** — Ops tooling: MCP wiring, Glowing Pancake, and the **Python Intelligence** FastAPI app in `apps/dev-portal/python-intelligence/` (ChurnShield, SuccessPilot, DataSentinel, ArchitectIQ).
+- **dev-portal** — Optional internal Ops Portal: MCP wiring docs, AI context files, and the **Python Intelligence** FastAPI app in `apps/dev-portal/python-intelligence/` (ChurnShield, SuccessPilot, DataSentinel, ArchitectIQ).
 - **mobile** / **desktop** — Placeholders only.
 
 ---

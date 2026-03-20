@@ -131,11 +131,11 @@ Shared TypeScript (and shared config). Consumed by `apps/` and `services/`.
 | **tenancy**                          | Tenancy utilities                             |
 | **integration-tests**                | Shared integration test setup                 |
 | **integratewise-mcp-tool-connector** | MCP tool connector package                    |
-| **knowledge-bank-ui**                | Knowledge UI components (if used by web)      |
+| **knowledge-bank-ui**                | Canonical standalone Knowledge UI package (former `integratewise-knowledge-bank`) |
 | **hub**                              | Hub/portal shared code (if used)              |
 | **os-ui**                            | OS UI components (if used)                    |
 
-**Where to add:** New shared types → `packages/types`. New shared runtime used by multiple apps/services → `packages/<name>/` with package.json and `workspace:*` deps. Keep single responsibility; avoid duplicate packages for the same concern.
+**Where to add:** New shared types → `packages/types`. New shared runtime used by multiple apps/services → `packages/<name>/` with package.json and `workspace:*` deps. Keep single responsibility; avoid duplicate packages for the same concern. When retiring legacy repos, fold reusable code into an existing in-repo package instead of leaving loose folders behind.
 
 ---
 
@@ -180,6 +180,7 @@ Shared TypeScript (and shared config). Consumed by `apps/` and `services/`.
 | **apps/web/src.bak/**                  | Backup of `src/`. Do not use for new work. Archive or delete once any unique pieces are merged or discarded. See `apps/web/src.bak/README.md`. |
 | **.venv/**                             | Python virtualenv (e.g. for dev-portal/python-intelligence). Should be gitignored; do not commit.                                              |
 | **migrations/** vs **sql-migrations/** | Use `sql-migrations/` for Supabase/D1. If `migrations/` is only for exports, keep it or fold into `sql-migrations` and update any references.  |
+| **Legacy sibling repos**               | Track canonical owner + retirement status in `docs/LEGACY_REPO_RETIREMENT.md`; do not use sibling repos as active sources of truth.           |
 
 ---
 

@@ -34,11 +34,22 @@ export interface NavSection {
   items: NavItem[];
 }
 
+export interface DomainTheme {
+  accent: string;
+  accentGradient: string;
+  accentSoftSurface: string;
+  accentSoftBorder: string;
+  accentGlow: string;
+  accentShadow: string;
+  accentStrongShadow: string;
+}
+
 export interface DomainConfig {
   domain: Domain;
   label: string;
   icon: string;
   color: string;
+  theme: DomainTheme;
 
   workNavigation: NavSection[];
 
@@ -84,6 +95,23 @@ const createStandardConnectors = (specific: Record<string, string[]>) => [
   { category: "OTHER" as const, options: specific.OTHER || ["Zapier", "Make"] },
 ];
 
+const withHexAlpha = (hex: string, alpha: string) => `${hex}${alpha}`;
+
+const createDomainTheme = (accent: string): DomainTheme => ({
+  accent,
+  accentGradient: `linear-gradient(135deg, ${accent} 0%, ${withHexAlpha(accent, "DD")} 100%)`,
+  accentSoftSurface: `linear-gradient(135deg, ${withHexAlpha(accent, "14")}, ${withHexAlpha(accent, "26")})`,
+  accentSoftBorder: withHexAlpha(accent, "3D"),
+  accentGlow: `linear-gradient(135deg, ${withHexAlpha(accent, "14")}, transparent)`,
+  accentShadow: `0 4px 20px -4px ${withHexAlpha(accent, "33")}`,
+  accentStrongShadow: `0 8px 28px -8px ${withHexAlpha(accent, "4D")}`,
+});
+
+const createDomainVisuals = (accent: string) => ({
+  color: accent,
+  theme: createDomainTheme(accent),
+});
+
 const createHappyPathNav = (prefix: string, domain: Domain): NavSection => ({
   label: "AI Assistant",
   items: [
@@ -122,7 +150,7 @@ export const DOMAIN_CONFIGS: Record<Domain, DomainConfig> = {
     domain: "CUSTOMER_SUCCESS",
     label: "Customer Success",
     icon: "💚",
-    color: "#10B981",
+    ...createDomainVisuals("#10B981"),
 
     workNavigation: [
       {
@@ -225,7 +253,7 @@ export const DOMAIN_CONFIGS: Record<Domain, DomainConfig> = {
     domain: "SALES",
     label: "Sales",
     icon: "💰",
-    color: "#3B82F6",
+    ...createDomainVisuals("#4154A3"),
 
     workNavigation: [
       {
@@ -287,7 +315,7 @@ export const DOMAIN_CONFIGS: Record<Domain, DomainConfig> = {
     domain: "MARKETING",
     label: "Marketing",
     icon: "📱",
-    color: "#8B5CF6",
+    ...createDomainVisuals("#EB4379"),
 
     workNavigation: [
       {
@@ -349,7 +377,7 @@ export const DOMAIN_CONFIGS: Record<Domain, DomainConfig> = {
     domain: "REVOPS",
     label: "Revenue Operations",
     icon: "📊",
-    color: "#F59E0B",
+    ...createDomainVisuals("#F59E0B"),
     workNavigation: [
       {
         label: "Core",
@@ -375,7 +403,7 @@ export const DOMAIN_CONFIGS: Record<Domain, DomainConfig> = {
     domain: "PRODUCT_ENGINEERING",
     label: "Product & Engineering",
     icon: "⚙️",
-    color: "#EF4444",
+    ...createDomainVisuals("#475578"),
     workNavigation: [
       {
         label: "Core",
@@ -406,7 +434,7 @@ export const DOMAIN_CONFIGS: Record<Domain, DomainConfig> = {
     domain: "FINANCE",
     label: "Finance",
     icon: "💳",
-    color: "#059669",
+    ...createDomainVisuals("#10B981"),
     workNavigation: [
       {
         label: "Core",
@@ -433,7 +461,7 @@ export const DOMAIN_CONFIGS: Record<Domain, DomainConfig> = {
     domain: "SERVICE",
     label: "Customer Service",
     icon: "🎧",
-    color: "#0EA5E9",
+    ...createDomainVisuals("#6B7DC4"),
     workNavigation: [
       {
         label: "Core",
@@ -464,7 +492,7 @@ export const DOMAIN_CONFIGS: Record<Domain, DomainConfig> = {
     domain: "PROCUREMENT",
     label: "Procurement",
     icon: "📦",
-    color: "#7C3AED",
+    ...createDomainVisuals("#7B8AAD"),
     workNavigation: [
       {
         label: "Core",
@@ -490,7 +518,7 @@ export const DOMAIN_CONFIGS: Record<Domain, DomainConfig> = {
     domain: "IT_ADMIN",
     label: "IT & Admin",
     icon: "🖥️",
-    color: "#DC2626",
+    ...createDomainVisuals("#2F3D5E"),
     workNavigation: [
       {
         label: "Core",
@@ -520,7 +548,7 @@ export const DOMAIN_CONFIGS: Record<Domain, DomainConfig> = {
     domain: "STUDENT_TEACHER",
     label: "Student / Teacher",
     icon: "🎓",
-    color: "#0891B2",
+    ...createDomainVisuals("#6B7DC4"),
     workNavigation: [
       {
         label: "Core",
@@ -551,7 +579,7 @@ export const DOMAIN_CONFIGS: Record<Domain, DomainConfig> = {
     domain: "BIZOPS",
     label: "Business Operations",
     icon: "⚡",
-    color: "#F97316",
+    ...createDomainVisuals("#4154A3"),
     workNavigation: [
       {
         label: "Core",
@@ -582,7 +610,7 @@ export const DOMAIN_CONFIGS: Record<Domain, DomainConfig> = {
     domain: "PERSONAL",
     label: "Personal",
     icon: "👤",
-    color: "#6B7280",
+    ...createDomainVisuals("#4154A3"),
     workNavigation: [
       {
         label: "Personal",

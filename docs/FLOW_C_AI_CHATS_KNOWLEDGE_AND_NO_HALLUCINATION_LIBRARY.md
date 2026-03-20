@@ -163,9 +163,9 @@ Knowledge UI keeps two spaces; they are not mixed.
 
 ---
 
-## 8. Knowledge-bank repo (implementation reference)
+## 8. Knowledge-bank package (implementation reference)
 
-The **integratewise-knowledge-bank** repo provides a UI and types that map to Flow C.
+The former **integratewise-knowledge-bank** repo is now represented in-repo by **`packages/knowledge-bank-ui`**, which provides the UI and types that map to Flow C.
 
 - **Session type** — id, tenant_id, user_id, provider, started_at, ended_at, summary_md, topics[], etc. Use as **unified ingest contract** for all entry sources.
 - **Inbox** — Lists summaries (triage write space). Add approve/discard actions that gate promotion to compounding.
@@ -173,4 +173,4 @@ The **integratewise-knowledge-bank** repo provides a UI and types that map to Fl
 - **Topics** — Topic + cadence (e.g. weekly); map to Memory Consolidator topic/cadence config.
 - **API** — Replace mock with Knowledge/IQ Hub: Inbox ← triage write space; Search ← compounding only; Topics ← consolidation config.
 
-Adopt Session shape in integratewise-live; add approve/discard in Inbox; enforce two-space split in backend (Inbox = triage, Search = compounding).
+Adopt Session shape in integratewise-live; add approve/discard in Inbox; enforce two-space split in backend (Inbox = triage, Search = compounding). Do not treat the old external folder as an active implementation source.

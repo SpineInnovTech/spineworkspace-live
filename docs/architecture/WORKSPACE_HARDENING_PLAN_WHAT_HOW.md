@@ -4,7 +4,7 @@ Complete plan for **Workspace (L1) hardening** with **What** (scope/outcome) and
 
 **References:** [CONSOLIDATED_HARDENING_PLAN.md](CONSOLIDATED_HARDENING_PLAN.md) | [WIRING_ROADMAP.md](WIRING_ROADMAP.md) | [DESIGN_SOURCES_INTEGRATION.md](DESIGN_SOURCES_INTEGRATION.md) | [HARDENING_AND_WIRING.md](HARDENING_AND_WIRING.md).
 
-**Scale:** **50 connectors** (catalog: `packages/connectors`, Tenants catalog API). **30 webhooks** total; **15 webhooks** are live. For which webhooks are live and implementation details, check **integratewise-ai-workspace** (or integratewise-ai-workspace-temp). See [WEBHOOKS_AND_SLACK_APP.md](../WEBHOOKS_AND_SLACK_APP.md).
+**Scale:** **50 connectors** (catalog: `packages/connectors`, Tenants catalog API). **30 webhooks** total; **15 webhooks** are live. For live webhook inventory and implementation details, use the live code/docs only: `services/loader/src/lib/tool-registry.ts`, `services/gateway/src/index.ts`, and [WEBHOOKS_AND_SLACK_APP.md](../WEBHOOKS_AND_SLACK_APP.md).
 
 ---
 

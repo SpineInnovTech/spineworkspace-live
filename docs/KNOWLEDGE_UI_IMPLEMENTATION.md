@@ -45,6 +45,8 @@ So Knowledge UI = **search, documents, topics, sessions (IQ Hub)**, and any gove
 | **API**   | `packages/knowledge-bank-ui/services/api.ts` | Service layer for knowledge API.                                                                              |
 | **Types** | `packages/knowledge-bank-ui/types.ts`        | Shared types.                                                                                                 |
 
+`packages/knowledge-bank-ui` is now the canonical in-repo replacement for the former `integratewise-knowledge-bank` folder. Keep standalone Knowledge Bank UI work here instead of reviving the external copy.
+
 ### 2.4 Backend
 
 | Service              | Path                              | Purpose                                                                                                          |

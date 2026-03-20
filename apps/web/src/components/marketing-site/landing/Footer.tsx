@@ -95,8 +95,8 @@ export function Footer() {
             <ul className="space-y-4">
               <li className="flex items-center gap-3 text-slate-500">
                 <Mail className="w-5 h-5 text-[#EE4B75]" />
-                <a href="mailto:connect@integratewise.ai" className="hover:text-[#4256AB]">
-                  connect@integratewise.ai
+                <a href="/contact" className="hover:text-[#4256AB]">
+                  Open contact and support
                 </a>
               </li>
               <li className="flex items-center gap-3 text-slate-500">

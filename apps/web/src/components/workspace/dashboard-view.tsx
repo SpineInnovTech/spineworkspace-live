@@ -30,10 +30,10 @@ import { type GoalStatus } from "../goal-framework/goal-schema";
 import { type CTXEnum, type ViewMode } from "../spine/types";
 
 const STATUS_DOT: Record<GoalStatus, string> = {
-  ON_TRACK: "bg-emerald-500",
+  ON_TRACK: "bg-[#4154A3]",
   AT_RISK: "bg-amber-500",
   OFF_TRACK: "bg-red-500",
-  EXCEEDED: "bg-blue-500",
+  EXCEEDED: "bg-[#EB4379]",
   NOT_STARTED: "bg-gray-400",
 };
 
@@ -156,14 +156,14 @@ const DEMO_ACCOUNTS = [
 const PRIORITY_DOT: Record<string, string> = {
   critical: "bg-red-500",
   high: "bg-amber-500",
-  medium: "bg-blue-500",
+  medium: "bg-[#4154A3]",
   low: "bg-gray-300",
 };
 
 const FEED_DOT: Record<string, string> = {
-  success: "bg-emerald-500",
+  success: "bg-[#4154A3]",
   warning: "bg-amber-500",
-  info: "bg-blue-500",
+  info: "bg-[#EB4379]",
 };
 
 interface DashboardViewProps {
@@ -270,7 +270,7 @@ function PersonalView({ summary }: { summary: any }) {
         {stats.map((stat, i) => (
           <Card
             key={i}
-            className="border-none shadow-sm hover:shadow-md transition-all cursor-pointer group"
+            className="border-page-border-light shadow-sm hover:shadow-md transition-all cursor-pointer group"
           >
             <CardContent className="p-4">
               <div className="flex items-start justify-between">
@@ -281,8 +281,8 @@ function PersonalView({ summary }: { summary: any }) {
                   </div>
                   <div className="text-[10px] text-muted-foreground">{stat.sub}</div>
                 </div>
-                <div className="p-2 rounded-lg bg-secondary group-hover:bg-[#3F5185]/10 transition-colors">
-                  <stat.icon className="w-4 h-4 text-muted-foreground group-hover:text-[#3F5185]" />
+                <div className="p-2 rounded-lg bg-secondary group-hover:bg-[#4154A3]/10 transition-colors">
+                  <stat.icon className="w-4 h-4 text-muted-foreground group-hover:text-[#4154A3]" />
                 </div>
               </div>
             </CardContent>
@@ -291,7 +291,7 @@ function PersonalView({ summary }: { summary: any }) {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <Card className="border-none shadow-sm lg:col-span-2">
+        <Card className="border-page-border-light shadow-sm lg:col-span-2">
           <CardHeader className="pb-2">
             <CardTitle className="text-sm">Today's Focus</CardTitle>
             <CardDescription className="text-[10px]">
@@ -319,7 +319,7 @@ function PersonalView({ summary }: { summary: any }) {
           </CardContent>
         </Card>
 
-        <Card className="border-none shadow-sm">
+        <Card className="border-page-border-light shadow-sm">
           <CardHeader className="pb-2">
             <div className="flex items-center gap-1.5">
               <Zap className="w-3.5 h-3.5 text-[#F54476]" />
@@ -357,14 +357,14 @@ function WorkView({ displayKPIs, strategicGoals, orgType, readinessScore, summar
         {displayKPIs.map((kpi: any) => {
           const pct = Math.min(100, Math.round((kpi.currentValue / kpi.targetValue) * 100));
           return (
-            <Card key={kpi.id} className="border-none shadow-sm">
+            <Card key={kpi.id} className="border-page-border-light shadow-sm">
               <CardContent className="p-4">
                 <div className="flex items-center justify-between mb-2">
                   <div className="p-1.5 rounded-lg bg-[#3F5185]/10">
                     <Target className="w-3.5 h-3.5 text-[#3F5185]" />
                   </div>
                   <div
-                    className={`flex items-center text-[10px] font-bold ${kpi.trend >= 0 ? "text-emerald-600" : "text-red-600"}`}
+                    className={`flex items-center text-[10px] font-bold ${kpi.trend >= 0 ? "text-[#4154A3]" : "text-red-600"}`}
                   >
                     {kpi.trend >= 0 ? (
                       <ArrowUpRight className="w-3 h-3" />
@@ -408,7 +408,7 @@ function WorkView({ displayKPIs, strategicGoals, orgType, readinessScore, summar
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <Card className="lg:col-span-2 border-none shadow-sm">
+        <Card className="lg:col-span-2 border-page-border-light shadow-sm">
           <CardHeader className="pb-2">
             <CardTitle className="text-sm">Strategic Goal Alignment</CardTitle>
             <CardDescription className="text-[10px]">
@@ -448,7 +448,7 @@ function WorkView({ displayKPIs, strategicGoals, orgType, readinessScore, summar
           </CardContent>
         </Card>
 
-        <Card className="border-none shadow-sm bg-[#1E2A4A] text-white">
+        <Card className="border-[#D5DAE5] shadow-sm bg-[linear-gradient(135deg,#1B2544,#2F3D5E)] text-white">
           <CardContent className="p-5 flex flex-col h-full">
             <div className="flex items-center gap-2 mb-4">
               <Plug className="w-4 h-4 text-[#F54476]" />
@@ -470,7 +470,7 @@ function WorkView({ displayKPIs, strategicGoals, orgType, readinessScore, summar
                   <div className="flex items-center gap-1.5">
                     <span className="text-[11px] font-bold">{item.value}</span>
                     <div
-                      className={`w-1.5 h-1.5 rounded-full ${item.ok ? "bg-emerald-400" : "bg-amber-400"}`}
+                      className={`w-1.5 h-1.5 rounded-full ${item.ok ? "bg-page-accent-light" : "bg-amber-400"}`}
                     />
                   </div>
                 </div>
@@ -498,8 +498,8 @@ function AccountsProjectView({ summary }: { summary: any }) {
         {[
           {
             icon: Building2,
-            color: "bg-emerald-50",
-            iconColor: "text-emerald-600",
+            color: "bg-page-primary/10",
+            iconColor: "text-page-primary",
             value: summary.totalCustomers,
             label: "Total Accounts",
           },
@@ -513,13 +513,13 @@ function AccountsProjectView({ summary }: { summary: any }) {
           },
           {
             icon: DollarSign,
-            color: "bg-blue-50",
-            iconColor: "text-blue-600",
+            color: "bg-page-accent/10",
+            iconColor: "text-page-accent",
             value: `$${(summary.totalARR / 1e6).toFixed(2)}M`,
             label: "Total ARR",
           },
         ].map((stat, i) => (
-          <Card key={i} className="border-none shadow-sm">
+          <Card key={i} className="border-page-border-light shadow-sm">
             <CardContent className="p-3 flex items-center gap-3">
               <div className={`w-9 h-9 rounded-lg ${stat.color} flex items-center justify-center`}>
                 <stat.icon className={`w-4 h-4 ${stat.iconColor}`} />
@@ -539,7 +539,7 @@ function AccountsProjectView({ summary }: { summary: any }) {
         {DEMO_ACCOUNTS.map((acc, i) => (
           <Card
             key={i}
-            className={`border shadow-sm hover:shadow-md transition-all cursor-pointer ${acc.health < 60 ? "border-red-200" : ""}`}
+            className={`border shadow-sm hover:shadow-md transition-all cursor-pointer ${acc.health < 60 ? "border-red-200" : "border-page-border-light"}`}
           >
             <CardContent className="p-4">
               <div className="flex items-start justify-between mb-3">
@@ -551,7 +551,7 @@ function AccountsProjectView({ summary }: { summary: any }) {
                   </div>
                 </div>
                 <Badge
-                  className={`text-[9px] border-0 ${acc.health >= 80 ? "bg-emerald-50 text-emerald-700" : acc.health >= 60 ? "bg-amber-50 text-amber-700" : "bg-red-50 text-red-700"}`}
+                  className={`text-[9px] border-0 ${acc.health >= 80 ? "bg-page-primary/10 text-page-primary" : acc.health >= 60 ? "bg-amber-50 text-amber-700" : "bg-red-50 text-red-700"}`}
                 >
                   {acc.health}%
                 </Badge>

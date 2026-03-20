@@ -10,14 +10,14 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "hono": "^4.6.0",
-    "zod": "^3.24.0",
-    "@neondatabase/serverless": "^0.10.4"
+    "@neondatabase/serverless": "^0.10.4",
+    "hono": "^4.12.4",
+    "zod": "^3.24.0"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^4.20260317.1",
     "typescript": "^5.5.0",
-    "@cloudflare/workers-types": "^4.20241205.0",
     "vitest": "^2.1.0",
-    "wrangler": "^4.0.0"
+    "wrangler": "^4.76.0"
   }
 }

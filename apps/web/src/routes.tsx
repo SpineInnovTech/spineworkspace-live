@@ -26,7 +26,7 @@ import { ErrorBoundary } from "@/AppShell";
 
 // Landing pages (lazy for code splitting)
 const HomePage = React.lazy(() =>
-  import("@/components/landing/v3/LandingPage").then((m) => ({ default: m.LandingPage }))
+  import("@/components/site/pages/HomePage").then((m) => ({ default: m.HomePage }))
 );
 const PlatformPage = React.lazy(() =>
   import("@/components/landing/pages/PlatformPage").then((m) => ({ default: m.PlatformPage }))
@@ -41,7 +41,7 @@ const WorkspacePage = React.lazy(() =>
   import("@/components/landing/pages/WorkspacePage").then((m) => ({ default: m.WorkspacePage }))
 );
 const DemoPage = React.lazy(() =>
-  import("@/components/landing/pages/DemoPage").then((m) => ({ default: m.DemoPage }))
+  import("@/components/site/pages/DemoPage").then((m) => ({ default: m.DemoPage }))
 );
 const WhoItsForPage = React.lazy(() =>
   import("@/components/landing/pages/WhoItsForPage").then((m) => ({ default: m.WhoItsForPage }))
@@ -60,7 +60,23 @@ const SecurityPage = React.lazy(() =>
 const StoryPage = React.lazy(() =>
   import("@/components/landing/pages/StoryPage").then((m) => ({ default: m.StoryPage }))
 );
-const SignupPage = React.lazy(() => import("@/pages/landing/SignupPage"));
+const SignupPage = React.lazy(() =>
+  import("@/components/site/pages/SignupPage").then((m) => ({ default: m.SignupPage }))
+);
+const DocsPage = React.lazy(() =>
+  import("@/components/site/pages/DocsPage").then((m) => ({ default: m.DocsPage }))
+);
+const ImplementationsPage = React.lazy(() =>
+  import("@/components/site/pages/ImplementationsPage").then((m) => ({
+    default: m.ImplementationsPage,
+  }))
+);
+const ContactPage = React.lazy(() =>
+  import("@/components/site/pages/ContactPage").then((m) => ({ default: m.ContactPage }))
+);
+const LegalPage = React.lazy(() =>
+  import("@/components/site/pages/LegalPage").then((m) => ({ default: m.LegalPage }))
+);
 const ProblemPage = React.lazy(() =>
   import("@/components/marketing-site/landing/ProblemPage").then((m) => ({
     default: m.ProblemPage,
@@ -89,6 +105,9 @@ export const router = createBrowserRouter([
       { path: "use-cases", Component: UseCasesPage },
       { path: "workspace", Component: WorkspacePage },
       { path: "demo", Component: DemoPage },
+      { path: "docs", Component: DocsPage },
+      { path: "implementations", Component: ImplementationsPage },
+      { path: "contact", Component: ContactPage },
       { path: "who-its-for", Component: WhoItsForPage },
       { path: "pricing", Component: PricingPage },
       { path: "integrations", Component: IntegrationsPage },
@@ -100,6 +119,7 @@ export const router = createBrowserRouter([
       { path: "login", element: <Navigate to="/app" replace /> },
       { path: "signup", Component: SignupPage },
       { path: "signin", element: <Navigate to="/app" replace /> },
+      { path: "legal/:doc", Component: LegalPage },
       { path: ":pageId", Component: GenericMarketingPage },
     ],
   },
@@ -112,7 +132,10 @@ export const router = createBrowserRouter([
           fallback={
             <div className="min-h-screen bg-[#0C1222] flex items-center justify-center">
               <div className="text-center space-y-4">
-                <div className="w-10 h-10 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin mx-auto" />
+                <div
+                  className="w-10 h-10 border-2 border-t-transparent rounded-full animate-spin mx-auto"
+                  style={{ borderColor: "#4154A3" }}
+                />
                 <p className="text-white/60 text-sm">Loading IntegrateWise...</p>
               </div>
             </div>
@@ -129,11 +152,14 @@ export const router = createBrowserRouter([
     element: (
       <React.Suspense
         fallback={
-          <div className="min-h-screen bg-[#0C1222] flex items-center justify-center">
-            <div className="w-10 h-10 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin" />
-          </div>
-        }
-      >
+            <div className="min-h-screen bg-[#0C1222] flex items-center justify-center">
+              <div
+                className="w-10 h-10 border-2 border-t-transparent rounded-full animate-spin"
+                style={{ borderColor: "#4154A3" }}
+              />
+            </div>
+          }
+        >
         <OAuthCallbackPage />
       </React.Suspense>
     ),
