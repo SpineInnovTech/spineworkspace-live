@@ -1,5 +1,7 @@
 # Code Standards & Quality Comparison: integratewise-live vs Related Repos
 
+> Archive note: this comparison explains why `integratewise-live` became the single active codebase. It should not be read as a request to keep the legacy repos aligned going forward.
+
 **Date:** March 13, 2026  
 **Repos compared:** **integratewise-live** (this repo), **integratewise-ai-workspace-temp**, **integratewise-brainstroming**.
 

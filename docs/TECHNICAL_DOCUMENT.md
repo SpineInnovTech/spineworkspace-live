@@ -66,6 +66,7 @@ Detailed architecture: [architecture/ARCHITECTURE.md](architecture/ARCHITECTURE.
 | **Frontend (SPA)** | `apps/web/src/`                                          | Landing, auth, onboarding, workspace; `AppShell.tsx`, `api-client.ts`, `stream-client.ts`            |
 | **Onboarding**     | `apps/web/src/components/onboarding/onboarding-flow.tsx` | Industry, departments, tools; writes tenant_spine_config via BFF                                     |
 | **Gateway**        | `services/gateway/src/index.ts`                          | Routes all requests; JWT + RBAC; bindings to Workers                                                 |
+| **Support intake** | `services/admin/src/index.ts`                            | Public contact/newsletter, authenticated support/feedback, admin ops lists, and Zendesk linkage      |
 | **BFF / workflow** | `services/workflow/src/index.ts`                         | Tenant config, Schema Router, readiness, dashboard; `getAllowedEntityTypesForTenant`, `getReadiness` |
 | **Loader**         | `services/loader/`                                       | 8-stage pipeline; consumes queue; calls Normalizer                                                   |
 | **Connectors**     | `packages/connectors/src/`                               | `catalog.ts`, `registry.ts`, domain-master; adapters per provider                                    |
@@ -81,6 +82,7 @@ Repo layout and where to put new code: [REPO_STRUCTURE.md](REPO_STRUCTURE.md).
 - **Auth headers:** `Authorization` (Bearer JWT), `x-tenant-id`, `x-view-context`, `x-idempotency-key`, `x-approval-token` (for actions). See [CLAUDE.md](../CLAUDE.md).
 - **Catalog API:** `GET /api/v1/connectors/catalog` → serializable catalog + authReady per tenant.
 - **Sync:** Connector sync → Gateway → CONNECTOR binding; Loader consumes pipeline queue.
+- **Support ingress:** public contact/newsletter and authenticated support/feedback routes are Gateway-first and admin-backed. See [architecture/CUSTOMER_SUPPORT_AND_FEEDBACK_ARCHITECTURE.md](architecture/CUSTOMER_SUPPORT_AND_FEEDBACK_ARCHITECTURE.md).
 
 ---
 

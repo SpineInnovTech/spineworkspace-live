@@ -1,5 +1,7 @@
 # Work from “New Folder With Items” — Ordered for Flow and Wiring
 
+> Archive note: this document organizes historical work-log material. Use it for background only; current architecture guidance lives in the active docs index and architecture folder.
+
 **Purpose:** All work captured in **docs/New Folder With Items/** (session summaries, consolidated reviews, flow specs) is ordered **by the data flow** (Landing → Auth → Onboarding → Workspace → Flow A/B/C → Cognitive loop) and aligned with **wiring and connection** steps so they can be picked up and connected in sequence.
 
 **Sources read:** Work_Pending items, Work_2646f160, Work_7e4f5a2b, Work_glowingpancake-stitch, Work_Cursor_Request_ID, CONSOLIDATED_WORK_REVIEW, CONSOLIDATED_AGENT_TODO, CONSOLIDATED_IMPLEMENTATION_REFERENCE, FULL_DATA_FLOW_SPEC, FULL_DATA_FLOW_FROM_LANDING, FLOW_C_AI_CHATS_KNOWLEDGE_AND_NO_HALLUCINATION_LIBRARY.

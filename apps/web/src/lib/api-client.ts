@@ -767,6 +767,88 @@ export const mcp = {
   getConfig: () => apiFetch("/api/v1/connector/config/mcp-server", {}, "MCPConfig"),
 };
 
+/** Support and customer feedback intake */
+export const support = {
+  /** Public contact form */
+  contact: (data: {
+    name: string;
+    email: string;
+    company?: string;
+    request_kind?: string;
+    message: string;
+    source_surface?: string;
+    priority?: string;
+    severity?: string;
+    metadata?: Record<string, unknown>;
+  }) =>
+    apiFetch(
+      "/api/v1/public/contact",
+      { method: "POST", body: data, skipAuth: true },
+      "PublicContact"
+    ),
+
+  /** Public newsletter subscription */
+  newsletter: (data: {
+    email: string;
+    source_surface?: string;
+    metadata?: Record<string, unknown>;
+  }) =>
+    apiFetch(
+      "/api/v1/public/newsletter",
+      { method: "POST", body: data, skipAuth: true },
+      "Newsletter"
+    ),
+
+  /** Authenticated support ticket */
+  createTicket: (data: {
+    email?: string;
+    subject: string;
+    description: string;
+    category?: string;
+    priority?: string;
+    severity?: string;
+    source_surface?: string;
+    metadata?: Record<string, unknown>;
+  }) => apiFetch("/api/v1/support/tickets", { method: "POST", body: data }, "SupportTicket"),
+
+  /** Authenticated product/support feedback */
+  submitFeedback: (data: {
+    email?: string;
+    name?: string;
+    request_kind?: string;
+    subject?: string;
+    title?: string;
+    message?: string;
+    description?: string;
+    priority?: string;
+    severity?: string;
+    source_surface?: string;
+    create_ticket?: boolean;
+    metadata?: Record<string, unknown>;
+  }) => apiFetch("/api/v1/support/feedback", { method: "POST", body: data }, "SupportFeedback"),
+
+  /** Authenticated CSAT */
+  submitCsat: (data: {
+    score: number;
+    subject?: string;
+    message?: string;
+    source_surface?: string;
+    metadata?: Record<string, unknown>;
+  }) => apiFetch("/api/v1/support/csat", { method: "POST", body: data }, "SupportCsat"),
+
+  /** Authenticated NPS */
+  submitNps: (data: {
+    score: number;
+    subject?: string;
+    message?: string;
+    source_surface?: string;
+    metadata?: Record<string, unknown>;
+  }) => apiFetch("/api/v1/support/nps", { method: "POST", body: data }, "SupportNps"),
+
+  /** Current user support activity */
+  me: () => apiFetch("/api/v1/support/me", {}, "SupportMe"),
+};
+
 /** Admin routes (internal, admin-only) */
 export const admin = {
   /** Tenant management */
@@ -794,6 +876,41 @@ export const admin = {
       { method: "POST", body: { tenantId } },
       "TriggerOnboarding"
     ),
+
+  /** Support operations */
+  contactSubmissions: (params?: Record<string, string | number | undefined>) => {
+    const cleaned = Object.fromEntries(
+      Object.entries(params || {}).filter(([, value]) => value !== undefined && value !== "")
+    );
+    const qs = Object.keys(cleaned).length
+      ? `?${new URLSearchParams(cleaned as any).toString()}`
+      : "";
+    return apiFetch(`/admin/contact-submissions${qs}`, {}, "AdminContactSubmissions");
+  },
+  supportTickets: (params?: Record<string, string | number | undefined>) => {
+    const cleaned = Object.fromEntries(
+      Object.entries(params || {}).filter(([, value]) => value !== undefined && value !== "")
+    );
+    const qs = Object.keys(cleaned).length
+      ? `?${new URLSearchParams(cleaned as any).toString()}`
+      : "";
+    return apiFetch(`/admin/support-tickets${qs}`, {}, "AdminSupportTickets");
+  },
+  updateSupportTicket: (ticketId: string, data: Record<string, unknown>) =>
+    apiFetch(
+      `/admin/support-tickets/${ticketId}`,
+      { method: "PATCH", body: data },
+      "UpdateSupportTicket"
+    ),
+  feedbackSubmissions: (params?: Record<string, string | number | undefined>) => {
+    const cleaned = Object.fromEntries(
+      Object.entries(params || {}).filter(([, value]) => value !== undefined && value !== "")
+    );
+    const qs = Object.keys(cleaned).length
+      ? `?${new URLSearchParams(cleaned as any).toString()}`
+      : "";
+    return apiFetch(`/admin/feedback-submissions${qs}`, {}, "AdminFeedbackSubmissions");
+  },
 };
 
 /** Billing routes — subscriptions, entitlements, usage, checkout */
@@ -926,6 +1043,7 @@ const apiClient = {
   cognitive,
   brainstorm,
   mcp,
+  support,
   admin,
   legacySpine,
   initApiClient,

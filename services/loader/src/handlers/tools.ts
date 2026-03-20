@@ -58,6 +58,10 @@ export async function toolInfoHandler(c: Context) {
   const log = c.get("log") as Log;
   const toolId = c.req.param("id");
 
+  if (!toolId) {
+    return c.json({ error: "Tool ID is required" }, 400);
+  }
+
   const tool = getToolConfig(toolId);
 
   if (!tool) {

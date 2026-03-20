@@ -1,7 +1,7 @@
 # Best Practices Master Checklist
 
-> **Single source of truth** for all platform practices: polling, queues, cache, object store, persistence, logging, observability, reprocessing, DLQ, webhook security, flow control, billing, release control, and more.  
-> Implement these in **integratewise-live**; align **integratewise-brainstroming** and **integratewise-ai-workspace-temp** with this checklist.
+> **Single source of truth** for platform practices: polling, queues, cache, object store, persistence, logging, observability, reprocessing, DLQ, webhook security, flow control, billing, release control, and more.  
+> Track and implement these in **integratewise-live**. Historical repos may inform this checklist, but they are not active implementation targets.
 
 ---
 
@@ -158,7 +158,7 @@
 | ---------------------------------------------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------- |
 | Release batches/changes/approvals schema             | ✅     | sql-migrations/flow-a/034_create_admin_dashboard_tables.sql (release_batches, release_changes, release_approvals, release_impacts) |
 | Release control UI (monitor services, env, rollback) | ✅     | apps/web/src.bak components (release-dashboard, admin-shell); SINGLE_REPO_CONSOLIDATION                                            |
-| Documented for other repos                           | ✅     | docs/SINGLE_REPO_CONSOLIDATION.md; 035_release_control.sql in brainstorming                                                        |
+| Release-control references captured in live docs     | ✅     | docs/SINGLE_REPO_CONSOLIDATION.md; historical SQL references are archived in legacy audit docs                                     |
 
 ---
 

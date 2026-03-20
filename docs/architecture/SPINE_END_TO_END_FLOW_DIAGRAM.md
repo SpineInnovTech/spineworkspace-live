@@ -20,7 +20,7 @@ Flow C  →  KNOWLEDGE UI only  (never Truth, never Entity 360)
 ```
                     ↓
          ┌──────────────────────┐
-         │  PYTHON INTELLIGENCE  │  ← "Glowing Pancake" (dev-portal)
+         │  PYTHON INTELLIGENCE  │  ← `apps/dev-portal` optional ops surface
          │  Normalizer calls     │     Normalizer sends Spine-shaped payload
          │  /analyze endpoint    │     → recommendations flow into pipeline
          └──────────┬────────────┘     (this runs BEFORE Entity 360 — in the
@@ -157,5 +157,5 @@ So the **full sequence** is: **Loop (LOAD → … → REPEAT)** + **Agents run (
 ## References
 
 - **No-Hallucination Library:** `public/NO_HALLUCINATION_LIBRARY.md`; `apps/web/public/llm.txt`, `context.json`, `.well-known/ai-context.json`
-- **Python Intelligence:** dev-portal (Glowing Pancake); Normalizer → `/analyze` with Spine-shaped payload. **Wiring:** only Normalizer, engine services (Think, Act, Intelligence), sometimes workflows — [INTEGRATING_AI_CONTEXT_AND_PYTHON_WITH_SPINE.md](INTEGRATING_AI_CONTEXT_AND_PYTHON_WITH_SPINE.md) §3.
+- **Python Intelligence:** `apps/dev-portal/python-intelligence`; Normalizer → `/analyze` with Spine-shaped payload. **Wiring:** only Normalizer, engine services (Think, Act, Intelligence), and selected workflow surfaces — [INTEGRATING_AI_CONTEXT_AND_PYTHON_WITH_SPINE.md](INTEGRATING_AI_CONTEXT_AND_PYTHON_WITH_SPINE.md) §3.
 - **Wiring (MCP, Accelerators, Library):** [HARDENING_AND_WIRING.md](HARDENING_AND_WIRING.md) §3

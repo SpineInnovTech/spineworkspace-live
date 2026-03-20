@@ -47,8 +47,6 @@ export interface Env {
   /** Slack app signing secret for webhook signature verification (Slack = connection layer for AIs, tools, connectors) */
   SLACK_SIGNING_SECRET?: string;
   ENABLE_SIGNALS?: string;
-  /** Google Apps Script Web App URL for contact form → Sheets (optional) */
-  CONTACT_FORM_SCRIPT_URL?: string;
 }
 
 function corsHeaders(env: Env, request: Request): Record<string, string> {
@@ -58,11 +56,17 @@ function corsHeaders(env: Env, request: Request): Record<string, string> {
   return allowOrigin ? { "Access-Control-Allow-Origin": allowOrigin } : {};
 }
 
-// Route table: path prefix → binding name or 'INTERNAL_ADMIN' | 'INTERNAL_BILLING' | 'INTERNAL_TENANTS'
-type RouteTarget = keyof Env | "INTERNAL_ADMIN" | "INTERNAL_BILLING" | "INTERNAL_TENANTS";
+// Route table: path prefix → binding name or internal handlers
+type RouteTarget =
+  | keyof Env
+  | "INTERNAL_ADMIN"
+  | "INTERNAL_BILLING"
+  | "INTERNAL_TENANTS"
+  | "INTERNAL_SUPPORT";
 const ROUTES: [string, RouteTarget][] = [
   ["/api/v1/billing", "INTERNAL_BILLING"],
   ["/api/v1/tenants", "INTERNAL_TENANTS"],
+  ["/api/v1/support", "INTERNAL_SUPPORT"],
   ["/api/v1/analytics", "BFF"],
   ["/api/v1/agents", "INTELLIGENCE"],
   ["/api/v1/connectors", "CONNECTOR"],
@@ -127,6 +131,24 @@ const CONNECTOR_WEBHOOK_PROVIDERS = new Set([
   "todoist",
 ]);
 
+function createForwardRequest(
+  url: string,
+  request: Request,
+  headers: HeadersInit = request.headers
+) {
+  const init: RequestInit & { duplex?: "half" } = {
+    method: request.method,
+    headers,
+  };
+
+  if (request.method !== "GET" && request.method !== "HEAD") {
+    init.body = request.body;
+    init.duplex = "half";
+  }
+
+  return new Request(url, init);
+}
+
 /**
  * Route to either an external Worker (via service binding) or an internal handler
  */
@@ -136,18 +158,43 @@ function routeAdminRequest(request: Request, env: Env): Promise<Response> {
   const rest = path.startsWith("/admin") ? path.slice("/admin".length) || "/" : path;
   const rewrittenUrl = new URL(request.url);
   rewrittenUrl.pathname = rest;
-  const rewritten = new Request(rewrittenUrl.toString(), {
-    method: request.method,
-    headers: request.headers,
-    body: request.method !== "GET" && request.method !== "HEAD" ? request.body : undefined,
-  });
+  const rewritten = createForwardRequest(rewrittenUrl.toString(), request);
   return Promise.resolve(adminApp.fetch(rewritten, env));
+}
+
+function routeSupportRequest(request: Request, env: Env): Promise<Response> {
+  const url = new URL(request.url);
+  let rewrittenPath = url.pathname;
+
+  if (rewrittenPath === "/api/v1/public/contact") {
+    rewrittenPath = "/v1/public/contact";
+  } else if (rewrittenPath === "/api/v1/public/newsletter") {
+    rewrittenPath = "/v1/public/newsletter";
+  } else if (rewrittenPath === "/api/v1/support/tickets") {
+    rewrittenPath = "/v1/support/tickets";
+  } else if (rewrittenPath === "/api/v1/support/feedback") {
+    rewrittenPath = "/v1/support/feedback";
+  } else if (rewrittenPath === "/api/v1/support/csat") {
+    rewrittenPath = "/v1/support/csat";
+  } else if (rewrittenPath === "/api/v1/support/nps") {
+    rewrittenPath = "/v1/support/nps";
+  } else if (rewrittenPath === "/api/v1/support/me") {
+    rewrittenPath = "/v1/support/me";
+  }
+
+  const rewrittenUrl = new URL(request.url);
+  rewrittenUrl.pathname = rewrittenPath;
+  const rewrittenRequest = createForwardRequest(rewrittenUrl.toString(), request);
+
+  return Promise.resolve(adminApp.fetch(rewrittenRequest, env));
 }
 
 function routeRequest(request: Request, env: Env, target: RouteTarget): Promise<Response> {
   switch (target) {
     case "INTERNAL_ADMIN":
       return routeAdminRequest(request, env);
+    case "INTERNAL_SUPPORT":
+      return routeSupportRequest(request, env);
     case "INTERNAL_BILLING":
       return routeBillingRequest(request, env);
     case "CONNECTOR":
@@ -183,11 +230,7 @@ function routeTenantsRequest(request: Request, env: Env): Promise<Response> {
   }
   const rewrittenUrl = new URL(request.url);
   rewrittenUrl.pathname = path;
-  const rewrittenRequest = new Request(rewrittenUrl.toString(), {
-    method: request.method,
-    headers: request.headers,
-    body: request.method !== "GET" && request.method !== "HEAD" ? request.body : undefined,
-  });
+  const rewrittenRequest = createForwardRequest(rewrittenUrl.toString(), request);
   return Promise.resolve(tenantsApp.fetch(rewrittenRequest, env));
 }
 
@@ -447,7 +490,9 @@ function routeConnectorRequest(request: Request, env: Env): Promise<Response> {
     return routeConnectorSyncStatusRequest(request, env);
   }
 
-  const providerSyncStatusMatch = rewrittenPath.match(/^\/api\/v1\/connectors\/([^/]+)\/sync-status$/);
+  const providerSyncStatusMatch = rewrittenPath.match(
+    /^\/api\/v1\/connectors\/([^/]+)\/sync-status$/
+  );
   if (providerSyncStatusMatch && request.method === "GET") {
     return routeConnectorSyncStatusRequest(request, env, providerSyncStatusMatch[1]);
   }
@@ -741,45 +786,14 @@ export default {
       );
     }
 
-    // Public contact form (no auth) — forwards to Google Apps Script → Sheets
-    if (url.pathname === "/api/v1/public/contact" && request.method === "POST") {
-      const scriptUrl = env.CONTACT_FORM_SCRIPT_URL;
-      if (!scriptUrl) {
-        return new Response(
-          JSON.stringify({ success: false, error: "Contact form not configured" }),
-          {
-            status: 503,
-            headers: { "Content-Type": "application/json", ...corsHeaders(env, request) },
-          }
-        );
-      }
-      try {
-        const body = await request.json();
-        const res = await fetch(scriptUrl, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(body),
-        });
-        const text = await res.text();
-        let data: { success?: boolean; error?: string };
-        try {
-          data = JSON.parse(text);
-        } catch {
-          data = res.ok ? { success: true } : { success: false, error: text || "Unknown error" };
-        }
-        return new Response(JSON.stringify(data), {
-          status: res.ok ? 200 : res.status,
-          headers: { "Content-Type": "application/json", ...corsHeaders(env, request) },
-        });
-      } catch (err: any) {
-        return new Response(
-          JSON.stringify({ success: false, error: err?.message || "Failed to submit" }),
-          {
-            status: 502,
-            headers: { "Content-Type": "application/json", ...corsHeaders(env, request) },
-          }
-        );
-      }
+    if (
+      (url.pathname === "/api/v1/public/contact" || url.pathname === "/api/v1/public/newsletter") &&
+      request.method === "POST"
+    ) {
+      const response = await routeSupportRequest(request, env);
+      const corsResponse = new Response(response.body, response);
+      corsResponse.headers.set("Access-Control-Allow-Origin", corsOrigin);
+      return corsResponse;
     }
 
     // MCP tool server entrypoints bypass JWT (mcp-connector enforces MCP key or JWT itself).
@@ -914,12 +928,11 @@ export default {
     enrichedHeaders.set("x-tenant-id", tenantId);
     enrichedHeaders.set("x-user-id", user.id);
     enrichedHeaders.set("x-user-role", profile?.role || "member");
+    if (user.email) {
+      enrichedHeaders.set("x-user-email", user.email);
+    }
 
-    const enrichedRequest = new Request(request.url, {
-      method: request.method,
-      headers: enrichedHeaders,
-      body: request.body,
-    });
+    const enrichedRequest = createForwardRequest(request.url, request, enrichedHeaders);
 
     // Route to downstream service (consolidated or internal)
     for (const [prefix, target] of ROUTES) {

@@ -1,5 +1,7 @@
 # Deep Audit & Excavation: integratewise-ai-workspace-temp & integratewise-brainstroming
 
+> Archive note: this audit is historical research material. Use it to understand what was extracted from retired repos, not as the contract for current runtime behavior.
+
 **Date:** March 13, 2026  
 **Purpose:** Deep audit of two related repos; excavation of specs, spine/workspace concepts, and migration patterns for use in **integratewise-live** (IntegrateWise OS production monorepo).
 

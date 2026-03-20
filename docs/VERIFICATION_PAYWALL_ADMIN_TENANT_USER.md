@@ -110,7 +110,7 @@
 
 ## 5. Verification in old repos (checklist)
 
-Use this checklist when verifying **integratewise-ai-workspace-temp** and **integratewise-brainstroming** for the same four areas. Code truth remains in **integratewise-live**; old repos are reference only.
+Use this checklist only as a historical cross-check for **integratewise-ai-workspace-temp** and **integratewise-brainstroming**. Code truth remains in **integratewise-live**; old repos are reference only and should not block current implementation decisions.
 
 ### 5.1 integratewise-ai-workspace-temp
 

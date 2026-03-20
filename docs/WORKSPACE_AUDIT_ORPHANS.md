@@ -17,7 +17,8 @@
 | **Orphan package**       | `packages/analytics` — no app/service depends on `@integratewise/analytics`                       | Document; only used in `src.bak` and connectors’ internal analytics        |
 | **Orphan file**          | `packages/integratewise-mcp-tool-connector/src/index-new.ts` — never imported                     | **Removed** (alternate MCP entry; canonical is `index.ts`)                 |
 | **Broken doc ref**       | `apps/web/src.bak/README.md` links to `docs/DUPLICATES_AUDIT.md`                                  | Doc does not exist — add stub or fix link                                  |
-| **Packages not in deps** | `knowledge-bank-ui`, `hub`, `os-ui` in packages/                                                  | Not depended on by apps/web or main services; reference-only or future use |
+| **Packages not in deps** | `hub`, `os-ui` in packages/                                                                        | Not depended on by apps/web or main services; reference-only or future use |
+| **Canonical package**    | `knowledge-bank-ui`                                                                                | Now formalized as the in-repo replacement for the former `integratewise-knowledge-bank` folder |
 
 ---
 
@@ -54,8 +55,8 @@
 
 ### 3.3 `knowledge-bank-ui`, `hub`, `os-ui`
 
-- **Consumers:** Not listed as dependencies in `apps/web` or main services.
-- **Status:** REPO_STRUCTURE mentions “if used by web” — currently reference or future use. Not orphan code; optional packages.
+- **knowledge-bank-ui:** Canonical in-repo package for the former `integratewise-knowledge-bank` UI. It may still be reference/embeddable, but it is no longer an unlabeled loose source folder.
+- **hub / os-ui:** Not listed as dependencies in `apps/web` or main services. Still reference or future-use packages.
 
 ---
 

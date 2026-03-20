@@ -4,6 +4,8 @@
 
 The app in **`apps/dev-portal`** is positioned as an **Ops Portal** (internal operations dashboard), not a required part of the current delivery. It was sourced from the Glowing Pancake “Dev Command Center” and lives in **integratewise-live**. You do **not** need to deploy or run it for the main product (app.integratewise.ai, Spine, Gateway, pipeline) to be complete.
 
+**Canonical owner:** `apps/dev-portal` is now the sole in-repo owner of the former `glowing-pancake-main` code. Retirement status is tracked in `docs/LEGACY_REPO_RETIREMENT.md`.
+
 **At this stage:** Use the main app (apps/web), Gateway, Spine, and backend services. Deploy the Ops Portal only when you want an internal dashboard for architecture visibility, MCP/Python wiring status, approvals, or queue/DLQ monitoring.
 
 ---

@@ -583,7 +583,7 @@ Apps and services depend on these via pnpm workspace. New shared types → packa
 
 **This repo:** `services/webhook-ingress` — Worker that receives provider webhooks (HubSpot, Salesforce, Stripe, GitHub), verifies signature, then enqueues to pipeline and/or broadcasts. Gateway routes `/webhooks` and `/webhooks/:provider` to WEBHOOK_INGRESS when deployed; else CONNECTOR.
 
-**Full flow (receive → verify → enqueue → broadcast):** Detailed design and provider-by-provider flow may live in the **integratewise-brainstorming** or **integratewise-ai-workspace** repo or folder; this doc and `services/webhook-ingress` cover the Worker implementation in this repo.
+**Full flow (receive → verify → enqueue → broadcast):** Historical design work existed in old sibling repos, but the authoritative implementation is now this repo plus `services/webhook-ingress`, `services/gateway`, and `services/loader`.
 
 ---
 

@@ -16,6 +16,7 @@ import {
   MapPin,
   ExternalLink,
 } from "lucide-react";
+import { support } from "@/lib/api-client";
 import { ImageWithFallback } from "../../landing/figma/ImageWithFallback";
 
 /* ─── Animation wrapper ─── */
@@ -813,7 +814,17 @@ interface ContactProps {
 }
 
 export function ContactSection({ title = "Get in Touch", subtitle }: ContactProps) {
-  const [submitted, setSubmitted] = useState(false);
+  const [submittedId, setSubmittedId] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [form, setForm] = useState({
+    firstName: "",
+    lastName: "",
+    email: "",
+    company: "",
+    helpType: "sales_inquiry",
+    message: "",
+  });
   return (
     <section className="py-16 md:py-24 bg-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -829,7 +840,7 @@ export function ContactSection({ title = "Get in Touch", subtitle }: ContactProp
                   icon: Mail,
                   label: "Email",
                   value: "connect@integratewise.ai",
-                  href: "mailto:connect@integratewise.ai",
+                  href: undefined,
                 },
                 { icon: Phone, label: "Phone", value: "+91-7026317111", href: "tel:+917026317111" },
                 {
@@ -863,19 +874,53 @@ export function ContactSection({ title = "Get in Touch", subtitle }: ContactProp
             </div>
           </FadeIn>
           <FadeIn delay={0.15}>
-            {submitted ? (
+            {submittedId ? (
               <div className="bg-emerald-50 rounded-2xl p-8 text-center flex flex-col items-center justify-center h-full">
                 <div className="w-16 h-16 rounded-full bg-emerald-100 flex items-center justify-center mb-4">
                   <Check className="w-8 h-8 text-emerald-600" />
                 </div>
                 <h3 className="text-lg font-bold text-emerald-900 mb-2">Message Sent!</h3>
-                <p className="text-sm text-emerald-700">We'll get back to you within 24 hours.</p>
+                <p className="text-sm text-emerald-700">
+                  We&apos;ve routed your enquiry into our support queue and will follow up within 24
+                  hours.
+                </p>
+                <p className="mt-3 text-xs font-semibold text-emerald-900">
+                  Reference: {submittedId}
+                </p>
               </div>
             ) : (
               <form
-                onSubmit={(e) => {
+                onSubmit={async (e) => {
                   e.preventDefault();
-                  setSubmitted(true);
+                  setSubmitting(true);
+                  setError(null);
+
+                  try {
+                    const response = await support.contact({
+                      name: [form.firstName, form.lastName].filter(Boolean).join(" "),
+                      email: form.email,
+                      company: form.company,
+                      request_kind: form.helpType,
+                      message: form.message,
+                      source_surface: "marketing_contact_section",
+                      priority: form.helpType === "technical_support" ? "high" : "normal",
+                      severity: form.helpType === "technical_support" ? "high" : "medium",
+                    });
+
+                    setSubmittedId(response.id || null);
+                    setForm({
+                      firstName: "",
+                      lastName: "",
+                      email: "",
+                      company: "",
+                      helpType: "sales_inquiry",
+                      message: "",
+                    });
+                  } catch (err: any) {
+                    setError(err.message || "We couldn't send your message. Please try again.");
+                  } finally {
+                    setSubmitting(false);
+                  }
                 }}
                 className="bg-slate-50 rounded-2xl p-6 md:p-8 space-y-4"
               >
@@ -887,6 +932,10 @@ export function ContactSection({ title = "Get in Touch", subtitle }: ContactProp
                     <input
                       type="text"
                       required
+                      value={form.firstName}
+                      onChange={(e) =>
+                        setForm((current) => ({ ...current, firstName: e.target.value }))
+                      }
                       className="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#059669]/20 focus:border-[#059669]"
                     />
                   </div>
@@ -897,6 +946,10 @@ export function ContactSection({ title = "Get in Touch", subtitle }: ContactProp
                     <input
                       type="text"
                       required
+                      value={form.lastName}
+                      onChange={(e) =>
+                        setForm((current) => ({ ...current, lastName: e.target.value }))
+                      }
                       className="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#059669]/20 focus:border-[#059669]"
                     />
                   </div>
@@ -908,6 +961,8 @@ export function ContactSection({ title = "Get in Touch", subtitle }: ContactProp
                   <input
                     type="email"
                     required
+                    value={form.email}
+                    onChange={(e) => setForm((current) => ({ ...current, email: e.target.value }))}
                     className="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#059669]/20 focus:border-[#059669]"
                   />
                 </div>
@@ -915,6 +970,10 @@ export function ContactSection({ title = "Get in Touch", subtitle }: ContactProp
                   <label className="block text-xs font-bold text-slate-600 mb-1.5">Company</label>
                   <input
                     type="text"
+                    value={form.company}
+                    onChange={(e) =>
+                      setForm((current) => ({ ...current, company: e.target.value }))
+                    }
                     className="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#059669]/20 focus:border-[#059669]"
                   />
                 </div>
@@ -922,26 +981,43 @@ export function ContactSection({ title = "Get in Touch", subtitle }: ContactProp
                   <label className="block text-xs font-bold text-slate-600 mb-1.5">
                     How can we help?
                   </label>
-                  <select className="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#059669]/20 focus:border-[#059669]">
-                    <option>Sales Inquiry</option>
-                    <option>Technical Support</option>
-                    <option>Partnership</option>
-                    <option>Careers</option>
-                    <option>Other</option>
+                  <select
+                    value={form.helpType}
+                    onChange={(e) =>
+                      setForm((current) => ({ ...current, helpType: e.target.value }))
+                    }
+                    className="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#059669]/20 focus:border-[#059669]"
+                  >
+                    <option value="sales_inquiry">Sales Inquiry</option>
+                    <option value="technical_support">Technical Support</option>
+                    <option value="partnership">Partnership</option>
+                    <option value="security">Security</option>
+                    <option value="general_contact">General Contact</option>
                   </select>
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-slate-600 mb-1.5">Message</label>
                   <textarea
                     rows={4}
+                    required
+                    value={form.message}
+                    onChange={(e) =>
+                      setForm((current) => ({ ...current, message: e.target.value }))
+                    }
                     className="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-lg text-sm resize-none focus:outline-none focus:ring-2 focus:ring-[#059669]/20 focus:border-[#059669]"
                   />
                 </div>
+                {error ? (
+                  <p className="rounded-lg border border-red-100 bg-red-50 px-3 py-2 text-sm text-red-700">
+                    {error}
+                  </p>
+                ) : null}
                 <button
                   type="submit"
-                  className="w-full py-3 bg-[#059669] hover:bg-[#047857] text-white rounded-lg font-bold text-sm transition-colors"
+                  disabled={submitting}
+                  className="w-full py-3 bg-[#059669] hover:bg-[#047857] text-white rounded-lg font-bold text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  Send Message
+                  {submitting ? "Sending..." : "Send Message"}
                 </button>
               </form>
             )}
@@ -1042,6 +1118,8 @@ interface NewsletterProps {
 export function NewsletterSection({ title = "Stay Updated", description }: NewsletterProps) {
   const [email, setEmail] = useState("");
   const [done, setDone] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   return (
     <section className="py-16 md:py-20 bg-[#059669]">
       <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
@@ -1052,11 +1130,27 @@ export function NewsletterSection({ title = "Stay Updated", description }: Newsl
             <p className="text-white font-bold">You're in! Check your inbox.</p>
           ) : (
             <form
-              onSubmit={(e) => {
+              onSubmit={async (e) => {
                 e.preventDefault();
-                if (email.trim()) setDone(true);
+                if (!email.trim()) return;
+
+                setSubmitting(true);
+                setError(null);
+
+                try {
+                  await support.newsletter({
+                    email,
+                    source_surface: "marketing_newsletter_section",
+                  });
+                  setDone(true);
+                  setEmail("");
+                } catch (err: any) {
+                  setError(err.message || "We couldn't subscribe you right now.");
+                } finally {
+                  setSubmitting(false);
+                }
               }}
-              className="flex gap-3 max-w-md mx-auto"
+              className="flex flex-col gap-3 max-w-md mx-auto sm:flex-row"
             >
               <input
                 type="email"
@@ -1067,10 +1161,12 @@ export function NewsletterSection({ title = "Stay Updated", description }: Newsl
               />
               <button
                 type="submit"
-                className="px-6 py-3 bg-[#10b981] hover:bg-[#047857] text-white rounded-lg font-bold text-sm transition-colors shrink-0"
+                disabled={submitting}
+                className="px-6 py-3 bg-[#10b981] hover:bg-[#047857] text-white rounded-lg font-bold text-sm transition-colors shrink-0 disabled:cursor-not-allowed disabled:opacity-60"
               >
-                Subscribe
+                {submitting ? "Subscribing..." : "Subscribe"}
               </button>
+              {error ? <p className="text-sm text-white/80 sm:basis-full">{error}</p> : null}
             </form>
           )}
         </FadeIn>

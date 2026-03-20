@@ -19,11 +19,11 @@
   "license": "MIT",
   "type": "module",
   "dependencies": {
-    "@cloudflare/workers-types": "^4.20251205.0",
+    "@cloudflare/workers-types": "^4.20260317.1",
     "@integratewise/tenancy": "workspace:*",
     "@supabase/supabase-js": "^2.47.0",
     "itty-router": "^5.0.22",
-    "wrangler": "^4.53.0"
+    "wrangler": "^4.76.0"
   },
   "devDependencies": {
     "typescript": "^5.0.0"

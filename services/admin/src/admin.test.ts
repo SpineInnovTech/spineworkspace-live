@@ -265,6 +265,22 @@ describe("Admin Service", () => {
 
       expect(res.status).toBe(400);
     });
+
+    it("POST /v1/public/newsletter should accept public submissions without admin auth", async () => {
+      mockSql.mockResolvedValueOnce([]);
+
+      const res = await app.request(
+        "/v1/public/newsletter",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: "public@test.com" }),
+        },
+        env()
+      );
+
+      expect(res.status).toBe(201);
+    });
   });
 
   // ─── Contact form ───────────────────────────────────────
@@ -301,6 +317,107 @@ describe("Admin Service", () => {
       );
 
       expect(res.status).toBe(400);
+    });
+
+    it("POST /v1/public/contact should accept public submissions without admin auth", async () => {
+      mockSql.mockResolvedValueOnce([]);
+
+      const res = await app.request(
+        "/v1/public/contact",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: "Jane Doe",
+            email: "jane@example.com",
+            message: "Need a demo",
+          }),
+        },
+        env()
+      );
+
+      expect(res.status).toBe(201);
+    });
+  });
+
+  describe("Support intake", () => {
+    const gatewayHeaders = {
+      "Content-Type": "application/json",
+      "x-tenant-id": "11111111-1111-1111-1111-111111111111",
+      "x-user-id": "22222222-2222-2222-2222-222222222222",
+      "x-user-email": "customer@test.com",
+    };
+
+    it("POST /v1/support/tickets should accept authenticated gateway requests", async () => {
+      mockSql.mockResolvedValueOnce([]);
+
+      const res = await app.request(
+        "/v1/support/tickets",
+        {
+          method: "POST",
+          headers: gatewayHeaders,
+          body: JSON.stringify({
+            subject: "Connector issue",
+            description: "HubSpot sync failed",
+            category: "connector_issue",
+          }),
+        },
+        env()
+      );
+
+      expect(res.status).toBe(201);
+    });
+
+    it("POST /v1/support/feedback should store feedback", async () => {
+      mockSql.mockResolvedValueOnce([]);
+
+      const res = await app.request(
+        "/v1/support/feedback",
+        {
+          method: "POST",
+          headers: gatewayHeaders,
+          body: JSON.stringify({
+            request_kind: "feature_request",
+            subject: "Need saved filters",
+            message: "Saved queue filters would help our support team.",
+          }),
+        },
+        env()
+      );
+
+      expect(res.status).toBe(201);
+    });
+
+    it("GET /v1/support/me should return recent tickets and feedback", async () => {
+      mockSql
+        .mockResolvedValueOnce([
+          {
+            id: "ticket-1",
+            subject: "Connector issue",
+            status: "open",
+          },
+        ])
+        .mockResolvedValueOnce([
+          {
+            id: "feedback-1",
+            request_kind: "nps",
+            score: 8,
+          },
+        ]);
+
+      const res = await app.request(
+        "/v1/support/me",
+        {
+          method: "GET",
+          headers: gatewayHeaders,
+        },
+        env()
+      );
+
+      expect(res.status).toBe(200);
+      const body = (await res.json()) as any;
+      expect(body.tickets).toHaveLength(1);
+      expect(body.feedback).toHaveLength(1);
     });
   });
 });

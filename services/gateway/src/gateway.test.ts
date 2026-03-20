@@ -13,14 +13,20 @@ import { createHmac } from "node:crypto";
 // =============================================================================
 
 // Mock sub-services imported by gateway
+const { mockAdminFetch, mockBillingFetch, mockTenantsFetch } = vi.hoisted(() => ({
+  mockAdminFetch: vi.fn(() => new Response("admin ok")),
+  mockBillingFetch: vi.fn(() => new Response("billing ok")),
+  mockTenantsFetch: vi.fn(() => new Response("tenants ok")),
+}));
+
 vi.mock("../../admin/src/index", () => ({
-  default: { fetch: vi.fn(() => new Response("admin ok")) },
+  default: { fetch: mockAdminFetch },
 }));
 vi.mock("../../billing/src/index", () => ({
-  default: { fetch: vi.fn(() => new Response("billing ok")) },
+  default: { fetch: mockBillingFetch },
 }));
 vi.mock("../../tenants/src/index", () => ({
-  default: { fetch: vi.fn(() => new Response("tenants ok")) },
+  default: { fetch: mockTenantsFetch },
 }));
 
 import gateway from "./index";
@@ -183,6 +189,26 @@ describe("Gateway", () => {
       expect(res.status).toBe(401);
     });
 
+    it("should allow public contact submissions without JWT", async () => {
+      const env = createMockEnv();
+      const req = new Request("https://gateway.integratewise.ai/api/v1/public/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: "Prospect",
+          email: "prospect@test.com",
+          message: "Interested in a demo",
+        }),
+      });
+
+      const res = await gateway.fetch(req, env, createMockCtx());
+
+      expect(res.status).toBe(200);
+      expect(mockAdminFetch).toHaveBeenCalledTimes(1);
+      const forwardedRequest = mockAdminFetch.mock.calls[0]?.[0] as Request;
+      expect(forwardedRequest.url).toContain("/v1/public/contact");
+    });
+
     it("should reject users without tenant context", async () => {
       mockSupabaseAuth({ id: "user-1" }, null);
       const env = createMockEnv();
@@ -293,6 +319,33 @@ describe("Gateway", () => {
       testRoute("/api/v1/knowledge/search", "KNOWLEDGE"));
     it("routes /api/v1/workspace/* to BFF", () => testRoute("/api/v1/workspace/state", "BFF"));
     it("routes /stream/* to BFF", () => testRoute("/stream/events", "BFF"));
+
+    it("routes /api/v1/support/* to internal support via admin service", async () => {
+      mockSupabaseAuth(
+        { id: "user-1", email: "customer@test.com" },
+        { tenant_id: "t1", role: "member" }
+      );
+      const env = createMockEnv();
+      const req = new Request("https://gateway.integratewise.ai/api/v1/support/tickets", {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer valid-token",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          subject: "Help",
+          description: "Need support",
+        }),
+      });
+
+      await gateway.fetch(req, env, createMockCtx());
+
+      expect(mockAdminFetch).toHaveBeenCalledTimes(1);
+      const forwardedRequest = mockAdminFetch.mock.calls[0]?.[0] as Request;
+      expect(forwardedRequest.url).toContain("/v1/support/tickets");
+      expect(forwardedRequest.headers.get("x-user-id")).toBe("user-1");
+      expect(forwardedRequest.headers.get("x-user-email")).toBe("customer@test.com");
+    });
 
     it("routes provider sync status through CONNECTOR_SYNC when bound", async () => {
       mockSupabaseAuth({ id: "user-1" }, { tenant_id: "t1", role: "member" });

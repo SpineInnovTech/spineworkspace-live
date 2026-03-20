@@ -1,5 +1,7 @@
 # What We May Have Missed — Exploration, Excavation & Audit
 
+> Archive note: this document tracks possible gaps in historical repo excavation. It is useful for follow-up research, not for current runtime decisions.
+
 **Date:** March 2026  
 **Purpose:** After the exploration, excavation, and audit of related repos, this doc captures **gaps** — repos not deeply audited, areas under-sampled, verification not done, and follow-ups that could uncover more value.
 

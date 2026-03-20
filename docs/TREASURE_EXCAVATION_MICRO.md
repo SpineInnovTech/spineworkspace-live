@@ -1,5 +1,7 @@
 # Micro-Level Treasure Excavation — Nothing Missed
 
+> Archive note: this is a migration treasure map, not a live architecture spec. Reuse it only when selectively extracting ideas into `integratewise-live`.
+
 **Date:** March 2026  
 **Purpose:** Deep, micro-level audit of **integratewise-ai-workspace-temp** and **integratewise-brainstroming** so no valuable code, pattern, or spec is left behind.  
 **Use:** Cherry-pick or port items into **integratewise-live** as needed; keep this doc as the treasure map.

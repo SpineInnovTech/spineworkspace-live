@@ -14,6 +14,9 @@ type Bindings = {
   ENVIRONMENT: string;
   ADMIN_API_KEY?: string;
   JWT_SECRET?: string;
+  ZENDESK_SUBDOMAIN?: string;
+  ZENDESK_EMAIL?: string;
+  ZENDESK_API_TOKEN?: string;
 };
 
 type Variables = {
@@ -23,15 +26,194 @@ type Variables = {
 
 const app = new Hono<{ Bindings: Bindings; Variables: Variables }>();
 
+const PUBLIC_POST_PATHS = new Set([
+  "/v1/newsletter/subscribe",
+  "/v1/public/newsletter",
+  "/v1/contact-submissions",
+  "/v1/public/contact",
+]);
+
+type ZendeskTicketInput = {
+  email?: string | null;
+  name?: string | null;
+  subject: string;
+  description: string;
+  priority?: string | null;
+  tags?: string[];
+};
+
+function normalizeText(value: unknown): string {
+  return typeof value === "string" ? value.trim() : "";
+}
+
+function optionalText(value: unknown): string | null {
+  const normalized = normalizeText(value);
+  return normalized.length > 0 ? normalized : null;
+}
+
+function normalizeEmail(value: unknown): string {
+  return normalizeText(value).toLowerCase();
+}
+
+function isValidEmail(value: string): boolean {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+}
+
+function normalizeRequestKind(value: unknown, fallback: string): string {
+  const normalized = normalizeText(value)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "_")
+    .replace(/^_+|_+$/g, "");
+  return normalized || fallback;
+}
+
+function toZendeskTag(value: string): string {
+  return value
+    .replace(/[^a-z0-9]+/g, "_")
+    .replace(/^_+|_+$/g, "")
+    .toLowerCase();
+}
+
+function mapZendeskPriority(priority?: string | null): "low" | "normal" | "high" | "urgent" {
+  switch (priority) {
+    case "critical":
+    case "urgent":
+      return "urgent";
+    case "high":
+      return "high";
+    case "low":
+      return "low";
+    default:
+      return "normal";
+  }
+}
+
+function isGatewayUserSupportRoute(method: string, path: string, hasUserContext: boolean): boolean {
+  if (!hasUserContext) return false;
+
+  return (
+    (method === "POST" &&
+      (path === "/v1/support/tickets" ||
+        path === "/v1/support/feedback" ||
+        path === "/v1/support/csat" ||
+        path === "/v1/support/nps" ||
+        path === "/v1/support-tickets")) ||
+    (method === "GET" && path === "/v1/support/me")
+  );
+}
+
+function shouldCreateFeedbackTicket(params: {
+  requestKind: string;
+  score?: number | null;
+  severity?: string | null;
+  createTicket?: boolean;
+}): boolean {
+  if (params.createTicket) return true;
+
+  if (params.requestKind === "bug") {
+    return ["high", "critical", "urgent"].includes(params.severity || "");
+  }
+
+  if (params.requestKind === "nps") {
+    return typeof params.score === "number" && params.score <= 6;
+  }
+
+  if (params.requestKind === "csat") {
+    return typeof params.score === "number" && params.score <= 2;
+  }
+
+  return false;
+}
+
+async function createZendeskTicketIfConfigured(
+  env: Bindings,
+  input: ZendeskTicketInput
+): Promise<{
+  externalSystem: "zendesk";
+  externalTicketId: string | null;
+  externalStatus: string;
+  syncError: string | null;
+}> {
+  const subdomain = optionalText(env.ZENDESK_SUBDOMAIN);
+  const agentEmail = optionalText(env.ZENDESK_EMAIL);
+  const apiToken = optionalText(env.ZENDESK_API_TOKEN);
+
+  if (!subdomain || !agentEmail || !apiToken) {
+    return {
+      externalSystem: "zendesk",
+      externalTicketId: null,
+      externalStatus: "pending_config",
+      syncError: "Zendesk support integration is not configured",
+    };
+  }
+
+  try {
+    const response = await fetch(`https://${subdomain}.zendesk.com/api/v2/tickets.json`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Basic ${btoa(`${agentEmail}/token:${apiToken}`)}`,
+      },
+      body: JSON.stringify({
+        ticket: {
+          subject: input.subject,
+          priority: mapZendeskPriority(input.priority),
+          tags: input.tags || ["integratewise"],
+          requester: input.email
+            ? {
+                name: input.name || input.email,
+                email: input.email,
+              }
+            : undefined,
+          comment: {
+            body: input.description,
+          },
+        },
+      }),
+    });
+
+    if (!response.ok) {
+      const errorText = (await response.text()).slice(0, 500);
+      return {
+        externalSystem: "zendesk",
+        externalTicketId: null,
+        externalStatus: "sync_failed",
+        syncError: errorText || `Zendesk request failed (${response.status})`,
+      };
+    }
+
+    const payload = (await response.json()) as {
+      ticket?: { id?: number | string; status?: string };
+    };
+
+    return {
+      externalSystem: "zendesk",
+      externalTicketId: payload.ticket?.id ? String(payload.ticket.id) : null,
+      externalStatus: payload.ticket?.status || "created",
+      syncError: null,
+    };
+  } catch (err: any) {
+    return {
+      externalSystem: "zendesk",
+      externalTicketId: null,
+      externalStatus: "sync_failed",
+      syncError: err?.message || "Failed to create Zendesk ticket",
+    };
+  }
+}
+
 // CORS middleware
 app.use("*", cors());
 
 // Admin auth middleware (skips public endpoints)
 app.use("/v1/*", async (c, next) => {
   const path = new URL(c.req.url).pathname;
+  const method = c.req.method;
+  const hasGatewayUserContext = Boolean(c.req.header("x-user-id"));
+
   if (
-    c.req.method === "POST" &&
-    (path === "/v1/newsletter/subscribe" || path === "/v1/contact-submissions")
+    (method === "POST" && PUBLIC_POST_PATHS.has(path)) ||
+    isGatewayUserSupportRoute(method, path, hasGatewayUserContext)
   ) {
     await next();
     return;
@@ -690,30 +872,55 @@ app.post("/v1/tenants/:tenantId/workspaces", async (c) => {
 
 /**
  * POST /v1/newsletter/subscribe
+ * POST /v1/public/newsletter
  * Subscribe email to newsletter (public, no auth required)
  */
-app.post("/v1/newsletter/subscribe", async (c) => {
+const newsletterSubscribeHandler = async (c: any) => {
   const sql = neon(c.env.DATABASE_URL);
   const body = await c.req.json();
-  const { email } = body;
+  const email = normalizeEmail(body.email);
+  const source = optionalText(body.source_surface) || optionalText(body.source) || "website";
+  const submittedAt = optionalText(body.subscribed_at) || new Date().toISOString();
+  const metadata = JSON.stringify(
+    body.metadata && typeof body.metadata === "object" ? body.metadata : {}
+  );
 
-  if (!email || !email.includes("@")) {
+  if (!email || !isValidEmail(email)) {
     return c.json({ error: "Valid email required" }, 400);
   }
 
   try {
     const id = crypto.randomUUID();
-    await sql`
-      INSERT INTO newsletter_subscribers (id, email, subscribed_at, source, status)
-      VALUES (${id}, ${email.toLowerCase().trim()}, ${new Date().toISOString()}, 'website', 'active')
-      ON CONFLICT(email) DO UPDATE SET status = 'active', subscribed_at = NOW()
-    `;
-    return c.json({ success: true, message: "Subscribed successfully" }, 201);
+    await sql(
+      `
+        INSERT INTO newsletter_subscribers (
+          id,
+          email,
+          subscribed_at,
+          source,
+          source_surface,
+          status,
+          metadata
+        )
+        VALUES ($1, $2, $3, $4, $5, 'active', $6::jsonb)
+        ON CONFLICT(email)
+        DO UPDATE SET
+          status = 'active',
+          subscribed_at = EXCLUDED.subscribed_at,
+          source = EXCLUDED.source,
+          source_surface = EXCLUDED.source_surface,
+          metadata = EXCLUDED.metadata
+      `,
+      [id, email, submittedAt, source, source, metadata]
+    );
+    return c.json({ success: true, message: "Subscribed successfully", id }, 201);
   } catch (err: any) {
     console.error("Failed to subscribe to newsletter:", err);
     return c.json({ error: "Failed to subscribe", message: err.message }, 500);
   }
-});
+};
+app.post("/v1/newsletter/subscribe", newsletterSubscribeHandler);
+app.post("/v1/public/newsletter", newsletterSubscribeHandler);
 
 /**
  * GET /v1/newsletter/subscribers
@@ -753,38 +960,120 @@ app.get("/v1/newsletter/subscribers", async (c) => {
 
 /**
  * POST /v1/contact-submissions
+ * POST /v1/public/contact
  * Store contact form submission (public, no auth required)
  */
-app.post("/v1/contact-submissions", async (c) => {
+const contactSubmissionHandler = async (c: any) => {
   const sql = neon(c.env.DATABASE_URL);
   const body = await c.req.json();
-  const { name, email, company, type, message, submitted_at } = body;
+  const name = normalizeText(body.name);
+  const email = normalizeEmail(body.email);
+  const company = optionalText(body.company);
+  const requestKind = normalizeRequestKind(body.request_kind || body.type, "general_contact");
+  const message = normalizeText(body.message);
+  const sourceSurface = optionalText(body.source_surface) || "marketing_contact";
+  const priority = optionalText(body.priority) || "normal";
+  const severity = optionalText(body.severity) || "medium";
+  const owner = optionalText(body.owner);
+  const submittedAt = optionalText(body.submitted_at) || new Date().toISOString();
+  const tenantId = optionalText(c.req.header("x-tenant-id"));
+  const userId = optionalText(c.req.header("x-user-id"));
+  const metadata = JSON.stringify(
+    body.metadata && typeof body.metadata === "object" ? body.metadata : {}
+  );
 
-  if (!name || !email || !message) {
-    return c.json({ error: "Name, email, and message are required" }, 400);
+  if (!name || !email || !message || !isValidEmail(email)) {
+    return c.json({ error: "Name, valid email, and message are required" }, 400);
   }
 
   try {
     const id = crypto.randomUUID();
-    await sql`
-      INSERT INTO contact_submissions (id, name, email, company, inquiry_type, message, submitted_at, status)
-      VALUES (
-        ${id},
-        ${name},
-        ${email.toLowerCase().trim()},
-        ${company || null},
-        ${type || "general"},
-        ${message},
-        ${submitted_at || new Date().toISOString()},
-        'new'
-      )
-    `;
-    return c.json({ success: true, id }, 201);
+    const zendesk = await createZendeskTicketIfConfigured(c.env, {
+      email,
+      name,
+      subject: `[${requestKind}] ${company || name}`,
+      description: [
+        `Request kind: ${requestKind}`,
+        `Source: ${sourceSurface}`,
+        company ? `Company: ${company}` : null,
+        "",
+        message,
+      ]
+        .filter(Boolean)
+        .join("\n"),
+      priority,
+      tags: ["integratewise", "contact", toZendeskTag(requestKind), toZendeskTag(sourceSurface)],
+    });
+
+    await sql(
+      `
+        INSERT INTO contact_submissions (
+          id,
+          name,
+          email,
+          company,
+          inquiry_type,
+          request_kind,
+          message,
+          submitted_at,
+          source_surface,
+          tenant_id,
+          user_id,
+          status,
+          priority,
+          severity,
+          owner,
+          external_system,
+          external_ticket_id,
+          external_status,
+          sync_error,
+          metadata
+        )
+        VALUES (
+          $1, $2, $3, $4, $5, $6, $7, $8, $9, $10::uuid, $11::uuid, 'new',
+          $12, $13, $14, $15, $16, $17, $18, $19::jsonb
+        )
+      `,
+      [
+        id,
+        name,
+        email,
+        company,
+        requestKind,
+        requestKind,
+        message,
+        submittedAt,
+        sourceSurface,
+        tenantId,
+        userId,
+        priority,
+        severity,
+        owner,
+        zendesk.externalSystem,
+        zendesk.externalTicketId,
+        zendesk.externalStatus,
+        zendesk.syncError,
+        metadata,
+      ]
+    );
+
+    return c.json(
+      {
+        success: true,
+        id,
+        external_system: zendesk.externalSystem,
+        external_ticket_id: zendesk.externalTicketId,
+        external_status: zendesk.externalStatus,
+      },
+      201
+    );
   } catch (err: any) {
     console.error("Failed to store contact submission:", err);
     return c.json({ error: "Failed to submit contact form", message: err.message }, 500);
   }
-});
+};
+app.post("/v1/contact-submissions", contactSubmissionHandler);
+app.post("/v1/public/contact", contactSubmissionHandler);
 
 /**
  * GET /v1/contact-submissions
@@ -795,6 +1084,9 @@ app.get("/v1/contact-submissions", async (c) => {
   const limit = Math.min(Math.max(1, parseInt(c.req.query("limit") || "100", 10)), 200);
   const offset = Math.max(0, parseInt(c.req.query("offset") || "0", 10));
   const status = c.req.query("status");
+  const requestKind = c.req.query("request_kind");
+  const sourceSurface = c.req.query("source_surface");
+  const externalStatus = c.req.query("external_status");
 
   try {
     let query = `SELECT * FROM contact_submissions WHERE 1=1`;
@@ -803,6 +1095,21 @@ app.get("/v1/contact-submissions", async (c) => {
     if (status) {
       query += ` AND status = $${params.length + 1}`;
       params.push(status);
+    }
+
+    if (requestKind) {
+      query += ` AND request_kind = $${params.length + 1}`;
+      params.push(requestKind);
+    }
+
+    if (sourceSurface) {
+      query += ` AND source_surface = $${params.length + 1}`;
+      params.push(sourceSurface);
+    }
+
+    if (externalStatus) {
+      query += ` AND external_status = $${params.length + 1}`;
+      params.push(externalStatus);
     }
 
     query += ` ORDER BY submitted_at DESC LIMIT $${params.length + 1} OFFSET $${params.length + 2}`;
@@ -827,41 +1134,136 @@ app.get("/v1/contact-submissions", async (c) => {
 // ============================================================================
 
 /**
+ * POST /v1/support/tickets
  * POST /v1/support-tickets
  * Create a new support ticket
  */
-app.post("/v1/support-tickets", async (c) => {
+const supportTicketCreateHandler = async (c: any) => {
   const sql = neon(c.env.DATABASE_URL);
-  const tenantId = c.req.header("x-tenant-id") || "default";
   const body = await c.req.json();
-  const { email, subject, description, category, priority } = body;
+  const tenantId = c.req.header("x-tenant-id");
+  const userId = optionalText(c.req.header("x-user-id"));
+  const userEmail = normalizeEmail(body.email || c.req.header("x-user-email"));
+  const subject = normalizeText(body.subject);
+  const description = normalizeText(body.description);
+  const category = normalizeRequestKind(body.category, "general");
+  const priority = optionalText(body.priority) || "normal";
+  const severity = optionalText(body.severity) || priority;
+  const sourceSurface = optionalText(body.source_surface) || "in_app_help_widget";
+  const owner = optionalText(body.owner);
+  const requestKind = normalizeRequestKind(body.request_kind || body.category, "support_ticket");
+  const metadata = JSON.stringify(
+    body.metadata && typeof body.metadata === "object" ? body.metadata : {}
+  );
 
-  if (!email || !subject || !description) {
+  if (!tenantId) {
+    return c.json({ error: "Tenant context is required" }, 400);
+  }
+
+  if (!userEmail || !subject || !description || !isValidEmail(userEmail)) {
     return c.json({ error: "Email, subject, and description are required" }, 400);
   }
 
   try {
     const id = crypto.randomUUID();
-    await sql`
-      INSERT INTO support_tickets (id, tenant_id, user_email, subject, description, category, priority, status, created_at)
-      VALUES (
-        ${id},
-        ${tenantId},
-        ${email.toLowerCase().trim()},
-        ${subject},
-        ${description},
-        ${category || "general"},
-        ${priority || "normal"},
-        'open',
-        ${new Date().toISOString()}
-      )
-    `;
-    return c.json({ success: true, ticket_id: id }, 201);
+    const zendesk = await createZendeskTicketIfConfigured(c.env, {
+      email: userEmail,
+      subject,
+      description: [
+        `Category: ${category}`,
+        `Source: ${sourceSurface}`,
+        `Tenant: ${tenantId}`,
+        "",
+        description,
+      ].join("\n"),
+      priority,
+      tags: ["integratewise", "support", toZendeskTag(category), toZendeskTag(sourceSurface)],
+    });
+
+    await sql(
+      `
+        INSERT INTO support_tickets (
+          id,
+          tenant_id,
+          user_id,
+          user_email,
+          subject,
+          description,
+          category,
+          request_kind,
+          priority,
+          severity,
+          status,
+          source_surface,
+          owner,
+          external_system,
+          external_ticket_id,
+          external_status,
+          sync_error,
+          metadata,
+          created_at,
+          updated_at
+        )
+        VALUES (
+          $1,
+          $2::uuid,
+          $3::uuid,
+          $4,
+          $5,
+          $6,
+          $7,
+          $8,
+          $9,
+          $10,
+          'open',
+          $11,
+          $12,
+          $13,
+          $14,
+          $15,
+          $16,
+          $17::jsonb,
+          $18,
+          $18
+        )
+      `,
+      [
+        id,
+        tenantId,
+        userId,
+        userEmail,
+        subject,
+        description,
+        category,
+        requestKind,
+        priority,
+        severity,
+        sourceSurface,
+        owner,
+        zendesk.externalSystem,
+        zendesk.externalTicketId,
+        zendesk.externalStatus,
+        zendesk.syncError,
+        metadata,
+        new Date().toISOString(),
+      ]
+    );
+    return c.json(
+      {
+        success: true,
+        ticket_id: id,
+        external_ticket_id: zendesk.externalTicketId,
+        external_status: zendesk.externalStatus,
+      },
+      201
+    );
   } catch (err: any) {
     console.error("Failed to create support ticket:", err);
     return c.json({ error: "Failed to create support ticket", message: err.message }, 500);
   }
-});
+};
+app.post("/v1/support/tickets", supportTicketCreateHandler);
+app.post("/v1/support-tickets", supportTicketCreateHandler);
 
 /**
  * GET /v1/support-tickets
@@ -873,6 +1275,10 @@ app.get("/v1/support-tickets", async (c) => {
   const offset = Math.max(0, parseInt(c.req.query("offset") || "0", 10));
   const status = c.req.query("status");
   const tenantId = c.req.query("tenant_id");
+  const category = c.req.query("category");
+  const priority = c.req.query("priority");
+  const owner = c.req.query("owner");
+  const externalStatus = c.req.query("external_status");
 
   try {
     let query = `SELECT * FROM support_tickets WHERE 1=1`;
@@ -886,6 +1292,26 @@ app.get("/v1/support-tickets", async (c) => {
     if (tenantId) {
       query += ` AND tenant_id = $${params.length + 1}`;
       params.push(tenantId);
+    }
+
+    if (category) {
+      query += ` AND category = $${params.length + 1}`;
+      params.push(category);
+    }
+
+    if (priority) {
+      query += ` AND priority = $${params.length + 1}`;
+      params.push(priority);
+    }
+
+    if (owner) {
+      query += ` AND owner = $${params.length + 1}`;
+      params.push(owner);
+    }
+
+    if (externalStatus) {
+      query += ` AND external_status = $${params.length + 1}`;
+      params.push(externalStatus);
     }
 
     query += ` ORDER BY created_at DESC LIMIT $${params.length + 1} OFFSET $${params.length + 2}`;
@@ -937,7 +1363,8 @@ app.patch("/v1/support-tickets/:ticketId", async (c) => {
   const sql = neon(c.env.DATABASE_URL);
   const ticketId = c.req.param("ticketId");
   const body = await c.req.json();
-  const { status, priority, description } = body;
+  const { status, priority, severity, description, owner, external_status, external_ticket_id } =
+    body;
 
   try {
     const updates: string[] = [];
@@ -953,9 +1380,29 @@ app.patch("/v1/support-tickets/:ticketId", async (c) => {
       values.push(priority);
     }
 
+    if (severity) {
+      updates.push(`severity = $${values.length + 1}`);
+      values.push(severity);
+    }
+
     if (description) {
       updates.push(`description = $${values.length + 1}`);
       values.push(description);
+    }
+
+    if (owner) {
+      updates.push(`owner = $${values.length + 1}`);
+      values.push(owner);
+    }
+
+    if (external_status) {
+      updates.push(`external_status = $${values.length + 1}`);
+      values.push(external_status);
+    }
+
+    if (external_ticket_id) {
+      updates.push(`external_ticket_id = $${values.length + 1}`);
+      values.push(external_ticket_id);
     }
 
     if (updates.length === 0) {
@@ -977,6 +1424,307 @@ app.patch("/v1/support-tickets/:ticketId", async (c) => {
   } catch (err: any) {
     console.error("Failed to update support ticket:", err);
     return c.json({ error: "Failed to update ticket", message: err.message }, 500);
+  }
+});
+
+/**
+ * POST /v1/support/feedback
+ * POST /v1/support/csat
+ * POST /v1/support/nps
+ * Store authenticated feedback and optional Zendesk linkage
+ */
+async function createFeedbackSubmission(c: any, requestKindOverride?: string) {
+  const sql = neon(c.env.DATABASE_URL);
+  const body = await c.req.json();
+  const tenantId = c.req.header("x-tenant-id");
+  const userId = optionalText(c.req.header("x-user-id"));
+  const email = normalizeEmail(body.email || c.req.header("x-user-email"));
+  const name = optionalText(body.name);
+  const requestKind = normalizeRequestKind(
+    requestKindOverride || body.request_kind || body.type,
+    "general_feedback"
+  );
+  const subject =
+    optionalText(body.subject) || optionalText(body.title) || `${requestKind} feedback`;
+  const message = normalizeText(body.message || body.description || body.feedback);
+  const sourceSurface = optionalText(body.source_surface) || "in_app_help_widget";
+  const status = optionalText(body.status) || "new";
+  const priority = optionalText(body.priority) || "normal";
+  const severity = optionalText(body.severity) || "medium";
+  const owner = optionalText(body.owner);
+  const scoreValue =
+    typeof body.score === "number"
+      ? body.score
+      : typeof body.rating === "number"
+        ? body.rating
+        : body.score || body.rating
+          ? Number(body.score || body.rating)
+          : null;
+  const metadata = JSON.stringify(
+    body.metadata && typeof body.metadata === "object" ? body.metadata : {}
+  );
+
+  if (!tenantId) {
+    return c.json({ error: "Tenant context is required" }, 400);
+  }
+
+  if (!message && scoreValue === null) {
+    return c.json({ error: "Feedback message or score is required" }, 400);
+  }
+
+  const createTicket = shouldCreateFeedbackTicket({
+    requestKind,
+    score: Number.isFinite(scoreValue as number) ? Number(scoreValue) : null,
+    severity,
+    createTicket: Boolean(body.create_ticket),
+  });
+
+  const zendesk = createTicket
+    ? await createZendeskTicketIfConfigured(c.env, {
+        email,
+        name,
+        subject,
+        description: [
+          `Feedback type: ${requestKind}`,
+          `Source: ${sourceSurface}`,
+          scoreValue !== null ? `Score: ${scoreValue}` : null,
+          "",
+          message || "No additional feedback provided.",
+        ]
+          .filter(Boolean)
+          .join("\n"),
+        priority,
+        tags: ["integratewise", "feedback", toZendeskTag(requestKind), toZendeskTag(sourceSurface)],
+      })
+    : {
+        externalSystem: "zendesk" as const,
+        externalTicketId: null,
+        externalStatus: "not_required",
+        syncError: null,
+      };
+
+  try {
+    const id = crypto.randomUUID();
+    await sql(
+      `
+        INSERT INTO feedback_submissions (
+          id,
+          tenant_id,
+          user_id,
+          email,
+          name,
+          request_kind,
+          subject,
+          message,
+          score,
+          source_surface,
+          status,
+          priority,
+          severity,
+          owner,
+          external_system,
+          external_ticket_id,
+          external_status,
+          sync_error,
+          metadata,
+          created_at,
+          updated_at
+        )
+        VALUES (
+          $1,
+          $2::uuid,
+          $3::uuid,
+          $4,
+          $5,
+          $6,
+          $7,
+          $8,
+          $9,
+          $10,
+          $11,
+          $12,
+          $13,
+          $14,
+          $15,
+          $16,
+          $17,
+          $18,
+          $19::jsonb,
+          $20,
+          $20
+        )
+      `,
+      [
+        id,
+        tenantId,
+        userId,
+        email || null,
+        name,
+        requestKind,
+        subject,
+        message || null,
+        scoreValue,
+        sourceSurface,
+        status,
+        priority,
+        severity,
+        owner,
+        zendesk.externalSystem,
+        zendesk.externalTicketId,
+        zendesk.externalStatus,
+        zendesk.syncError,
+        metadata,
+        new Date().toISOString(),
+      ]
+    );
+
+    return c.json(
+      {
+        success: true,
+        id,
+        external_ticket_id: zendesk.externalTicketId,
+        external_status: zendesk.externalStatus,
+      },
+      201
+    );
+  } catch (err: any) {
+    console.error("Failed to create feedback submission:", err);
+    return c.json({ error: "Failed to store feedback", message: err.message }, 500);
+  }
+}
+
+app.post("/v1/support/feedback", async (c) => createFeedbackSubmission(c));
+app.post("/v1/support/csat", async (c) => createFeedbackSubmission(c, "csat"));
+app.post("/v1/support/nps", async (c) => createFeedbackSubmission(c, "nps"));
+
+/**
+ * GET /v1/feedback-submissions
+ * List feedback submissions (admin only)
+ */
+app.get("/v1/feedback-submissions", async (c) => {
+  const sql = neon(c.env.DATABASE_URL);
+  const limit = Math.min(Math.max(1, parseInt(c.req.query("limit") || "50", 10)), 200);
+  const offset = Math.max(0, parseInt(c.req.query("offset") || "0", 10));
+  const status = c.req.query("status");
+  const tenantId = c.req.query("tenant_id");
+  const requestKind = c.req.query("request_kind");
+  const externalStatus = c.req.query("external_status");
+
+  try {
+    let query = `SELECT * FROM feedback_submissions WHERE 1=1`;
+    const params: any[] = [];
+
+    if (status) {
+      query += ` AND status = $${params.length + 1}`;
+      params.push(status);
+    }
+
+    if (tenantId) {
+      query += ` AND tenant_id = $${params.length + 1}`;
+      params.push(tenantId);
+    }
+
+    if (requestKind) {
+      query += ` AND request_kind = $${params.length + 1}`;
+      params.push(requestKind);
+    }
+
+    if (externalStatus) {
+      query += ` AND external_status = $${params.length + 1}`;
+      params.push(externalStatus);
+    }
+
+    query += ` ORDER BY created_at DESC LIMIT $${params.length + 1} OFFSET $${params.length + 2}`;
+    params.push(limit, offset);
+
+    const feedback = await sql(query, params);
+    const countResult = await sql`SELECT COUNT(*) as total FROM feedback_submissions`;
+    const total = countResult[0]?.total || 0;
+
+    return c.json({
+      feedback,
+      pagination: { total, limit, offset, hasMore: offset + limit < total },
+    });
+  } catch (err: any) {
+    console.error("Failed to list feedback submissions:", err);
+    return c.json({ error: "Failed to list feedback", message: err.message }, 500);
+  }
+});
+
+/**
+ * GET /v1/support/me
+ * List current user's recent support tickets and feedback
+ */
+app.get("/v1/support/me", async (c) => {
+  const sql = neon(c.env.DATABASE_URL);
+  const tenantId = c.req.header("x-tenant-id");
+  const userId = optionalText(c.req.header("x-user-id"));
+  const userEmail = normalizeEmail(c.req.header("x-user-email"));
+
+  if (!tenantId || (!userId && !userEmail)) {
+    return c.json({ error: "Authenticated support context is required" }, 400);
+  }
+
+  try {
+    const ticketQuery = userId
+      ? sql(
+          `
+            SELECT id, subject, category, priority, status, external_status, created_at
+            FROM support_tickets
+            WHERE tenant_id = $1::uuid AND (user_id = $2::uuid OR user_email = $3)
+            ORDER BY created_at DESC
+            LIMIT 10
+          `,
+          [tenantId, userId, userEmail || null]
+        )
+      : sql(
+          `
+            SELECT id, subject, category, priority, status, external_status, created_at
+            FROM support_tickets
+            WHERE tenant_id = $1::uuid AND user_email = $2
+            ORDER BY created_at DESC
+            LIMIT 10
+          `,
+          [tenantId, userEmail]
+        );
+
+    const feedbackQuery = userId
+      ? sql(
+          `
+            SELECT id, request_kind, subject, score, status, external_status, created_at
+            FROM feedback_submissions
+            WHERE tenant_id = $1::uuid AND (user_id = $2::uuid OR email = $3)
+            ORDER BY created_at DESC
+            LIMIT 10
+          `,
+          [tenantId, userId, userEmail || null]
+        )
+      : sql(
+          `
+            SELECT id, request_kind, subject, score, status, external_status, created_at
+            FROM feedback_submissions
+            WHERE tenant_id = $1::uuid AND email = $2
+            ORDER BY created_at DESC
+            LIMIT 10
+          `,
+          [tenantId, userEmail]
+        );
+
+    const [tickets, feedback] = await Promise.all([ticketQuery, feedbackQuery]);
+
+    return c.json({
+      tickets,
+      feedback,
+      summary: {
+        openTickets: tickets.filter(
+          (ticket: any) => ticket.status !== "resolved" && ticket.status !== "closed"
+        ).length,
+        recentFeedback: feedback.length,
+      },
+    });
+  } catch (err: any) {
+    console.error("Failed to list support requests for user:", err);
+    return c.json({ error: "Failed to load support activity", message: err.message }, 500);
   }
 });
 

@@ -56,7 +56,7 @@ function SuggestedByIntegrateWiseCard({
             <button
               type="button"
               onClick={onApprove}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-white text-[var(--iw-purple)] rounded-lg font-semibold hover:shadow-lg transition-shadow text-sm"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-white text-[var(--brand-primary)] rounded-lg font-semibold hover:shadow-lg transition-shadow text-sm"
             >
               <ThumbsUp className="w-4 h-4" />
               Show me the path
@@ -144,7 +144,7 @@ export function HubTodayView() {
                 </p>
                 <button
                   type="button"
-                  className="px-4 py-2 bg-white text-[var(--iw-purple)] rounded-lg font-semibold hover:shadow-lg transition-shadow text-sm"
+                  className="px-4 py-2 bg-white text-[var(--brand-primary)] rounded-lg font-semibold hover:shadow-lg transition-shadow text-sm"
                 >
                   Show me the path
                 </button>
@@ -211,7 +211,7 @@ export function HubTodayView() {
         {/* Recommended Next Steps */}
         <div className="rounded-xl p-6 border border-white/10 bg-[var(--iw-bg-secondary)]">
           <div className="flex items-center gap-2 mb-6">
-            <TrendingUp className="w-6 h-6 text-[var(--iw-purple)]" />
+            <TrendingUp className="w-6 h-6 text-[var(--brand-primary-light)]" />
             <h2 className="text-xl font-bold text-white">Recommended Next Steps</h2>
           </div>
           <div className="space-y-4">
@@ -239,8 +239,8 @@ export function HubTodayView() {
                 key={step}
                 className="flex items-start gap-4 p-4 rounded-lg hover:bg-white/5 transition-colors cursor-pointer"
               >
-                <div className="w-8 h-8 rounded-full bg-[var(--iw-purple)]/20 flex items-center justify-center flex-shrink-0">
-                  <span className="text-[var(--iw-purple)] font-semibold text-sm">{step}</span>
+                <div className="w-8 h-8 rounded-full bg-[var(--brand-primary)]/20 flex items-center justify-center flex-shrink-0">
+                  <span className="text-[var(--brand-primary-light)] font-semibold text-sm">{step}</span>
                 </div>
                 <div className="flex-1 min-w-0">
                   <h3 className="font-semibold text-white mb-1">{title}</h3>
@@ -248,7 +248,7 @@ export function HubTodayView() {
                 </div>
                 <button
                   type="button"
-                  className="text-sm font-semibold text-[var(--iw-purple)] hover:underline"
+                  className="text-sm font-semibold text-[var(--brand-primary-light)] hover:underline"
                 >
                   {cta}
                 </button>

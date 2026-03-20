@@ -10,9 +10,9 @@
 | -------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Connectors**       | **50** | `packages/connectors`: `CONNECTOR_CATALOG`, `getSerializableCatalog()`; Tenants `GET /api/v1/connectors/catalog`. Registry test: `EXPECTED_CATALOG_SIZE = 50`.                                                                                                                    |
 | **Webhooks (total)** | **30** | Loader `TOOL_REGISTRY` + Gateway `/webhooks/*` routes; integration + cron + loader endpoints. See §2 below.                                                                                                                                                                       |
-| **Webhooks (live)**  | **15** | 15 webhooks are already live in production. For **per-webhook live status** and implementation details, check **integratewise-ai-workspace** (or integratewise-ai-workspace-temp); that repo may have the definitive list of which webhooks are registered and receiving traffic. |
+| **Webhooks (live)**  | **15** | 15 webhooks are already live in production. Treat this repo as the only operational source of truth: use `services/loader/src/lib/tool-registry.ts`, `services/gateway/src/index.ts`, and `docs/LEGACY_REPO_RETIREMENT.md` for live status and retirement context. |
 
-When hardening connector or webhook wiring, assume **50 connectors** and **30 webhooks (15 live)**; align Gateway allowlist and Loader handlers with the live set and use integratewise-ai-workspace as the reference for webhook status where needed.
+When hardening connector or webhook wiring, assume **50 connectors** and **30 webhooks (15 live)**; align Gateway allowlist and Loader handlers with the live set and keep webhook status tracking in live-owned docs/code only.
 
 ---
 
@@ -35,7 +35,7 @@ When hardening connector or webhook wiring, assume **50 connectors** and **30 we
 
 ---
 
-## 2. Webhook endpoints (30 total; 15 live — see integratewise-ai-workspace for live list)
+## 2. Webhook endpoints (30 total; 15 live — tracked in live)
 
 All connector webhooks go through **Gateway → verify → CONNECTOR (Loader)**. The Loader dispatches by path and enforces per-tool signature verification and idempotency.
 

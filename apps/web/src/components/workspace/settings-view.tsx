@@ -41,11 +41,11 @@ export function SettingsView() {
   ];
 
   return (
-    <div className="p-6 h-full overflow-y-auto">
+    <div className="h-full overflow-y-auto bg-page-surface-grey p-6">
       <div className="max-w-2xl mx-auto">
         <div className="mb-8">
-          <h1 className="text-2xl font-bold text-white">Settings</h1>
-          <p className="text-sm text-muted-foreground mt-1">
+          <h1 className="text-2xl font-bold text-page-navy-dark">Settings</h1>
+          <p className="mt-1 text-sm text-page-slate">
             Manage your workspace, profile, and preferences
           </p>
         </div>
@@ -55,21 +55,21 @@ export function SettingsView() {
             return (
               <Card
                 key={s.id}
-                className="cursor-pointer hover:bg-white/5 transition-colors border-white/10"
+                className="cursor-pointer border-page-border-light transition-all hover:-translate-y-0.5 hover:bg-page-surface-hover"
                 onClick={() => navigate(s.path)}
               >
                 <CardHeader className="py-4">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-lg bg-white/5 flex items-center justify-center">
-                        <Icon className="w-5 h-5 text-muted-foreground" />
+                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-page-primary/10">
+                        <Icon className="w-5 h-5 text-page-primary" />
                       </div>
                       <div>
                         <CardTitle className="text-base font-medium">{s.title}</CardTitle>
-                        <p className="text-sm text-muted-foreground mt-0.5">{s.description}</p>
+                        <p className="mt-0.5 text-sm text-page-slate">{s.description}</p>
                       </div>
                     </div>
-                    <ChevronRight className="w-5 h-5 text-muted-foreground" />
+                    <ChevronRight className="w-5 h-5 text-page-slate-light" />
                   </div>
                 </CardHeader>
               </Card>

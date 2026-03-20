@@ -31,7 +31,7 @@ export function HubHomeView() {
             value="5"
             sub="On track"
             icon={<Target className="w-5 h-5" />}
-            colorClass="text-[#0EA5E9] bg-[#0EA5E9]/10"
+            colorClass="text-[var(--brand-primary)] bg-[var(--brand-primary)]/10"
           />
           <MetricCard
             label="Productivity Score"
@@ -54,13 +54,13 @@ export function HubHomeView() {
           className="rounded-xl p-6 mb-8 border"
           style={{
             background:
-              "linear-gradient(135deg, rgba(14, 165, 233, 0.08) 0%, rgba(139, 92, 246, 0.06) 100%)",
-            borderColor: "rgba(14, 165, 233, 0.2)",
+              "linear-gradient(135deg, rgba(65, 84, 163, 0.12) 0%, rgba(235, 67, 121, 0.08) 100%)",
+            borderColor: "rgba(65, 84, 163, 0.22)",
           }}
         >
           <div className="flex items-start gap-4">
-            <div className="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 bg-[#0EA5E9]/20">
-              <Sparkles className="w-6 h-6 text-[#0EA5E9]" />
+            <div className="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 bg-[var(--brand-primary)]/20">
+              <Sparkles className="w-6 h-6 text-[var(--brand-primary-light)]" />
             </div>
             <div className="flex-1 min-w-0">
               <h3 className="text-lg font-semibold text-white mb-2">AI Insight</h3>
@@ -70,7 +70,7 @@ export function HubHomeView() {
               </p>
               <button
                 type="button"
-                className="text-sm font-medium text-[#0EA5E9] hover:text-[#38bdf8] transition-colors flex items-center gap-1"
+                className="text-sm font-medium text-[var(--brand-primary-light)] hover:text-white transition-colors flex items-center gap-1"
               >
                 View all insights
                 <ArrowRight className="w-4 h-4" />
@@ -100,7 +100,7 @@ export function HubHomeView() {
             </div>
             <div className="space-y-4">
               {[
-                { name: "Complete Q1 Strategy Review", progress: 75, color: "#0EA5E9" },
+                { name: "Complete Q1 Strategy Review", progress: 75, color: "var(--brand-primary)" },
                 { name: "Launch New Feature Set", progress: 60, color: "var(--iw-signal-success)" },
                 { name: "Improve Customer Response Time", progress: 90, color: "#f59e0b" },
               ].map((goal, idx) => (
@@ -139,7 +139,7 @@ export function HubHomeView() {
               <h3 className="text-lg font-semibold text-white">Recent Activity</h3>
               <button
                 type="button"
-                className="text-sm font-medium text-[#0EA5E9] hover:text-[#38bdf8]"
+                className="text-sm font-medium text-[var(--brand-primary-light)] hover:text-white"
               >
                 View all
               </button>
@@ -156,7 +156,7 @@ export function HubHomeView() {
                   action: "Updated goal",
                   item: "Q1 Strategy Review",
                   time: "4h ago",
-                  color: "#0EA5E9",
+                  color: "var(--brand-primary)",
                 },
                 {
                   action: "Added note",
