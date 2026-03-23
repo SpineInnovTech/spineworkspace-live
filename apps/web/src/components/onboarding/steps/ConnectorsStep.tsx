@@ -2,12 +2,13 @@
  * Step 4: Connect Data Sources
  * 
  * User selects connectors organized by Flow type (A/B/C).
- * Shows structured data, unstructured data, and AI chats.
+ * Flow type is determined by the classifier function, not hardcoded.
  */
 
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowRight, ChevronLeft, Database, FileText, MessageSquare, Check, Loader2 } from 'lucide-react';
+import { classifyConnector } from '@integratewise/types';
 
 export interface ConnectorSelection {
   provider: string;
@@ -37,60 +38,79 @@ interface ConnectorCategory {
   connectors: Connector[];
 }
 
-export const CONNECTOR_CATEGORIES: ConnectorCategory[] = [
-  {
-    id: 'structured',
-    label: 'Structured Data',
-    flowType: 'A',
-    flowLabel: 'Flow A',
-    flowColor: 'text-blue-600',
-    bgColor: 'bg-blue-50',
-    icon: Database,
-    connectors: [
-      { id: 'hubspot', name: 'HubSpot', popular: true },
-      { id: 'salesforce', name: 'Salesforce' },
-      { id: 'jira', name: 'Jira' },
-      { id: 'airtable', name: 'Airtable' },
-      { id: 'postgresql', name: 'PostgreSQL' },
-      { id: 'mysql', name: 'MySQL' },
-    ],
-  },
-  {
-    id: 'unstructured',
-    label: 'Unstructured Data',
-    flowType: 'B',
-    flowLabel: 'Flow B',
-    flowColor: 'text-purple-600',
-    bgColor: 'bg-purple-50',
-    icon: FileText,
-    connectors: [
-      { id: 'notion', name: 'Notion' },
-      { id: 'google-drive', name: 'Google Drive', popular: true },
-      { id: 'confluence', name: 'Confluence' },
-      { id: 'gmail', name: 'Gmail' },
-      { id: 'slack', name: 'Slack' },
-      { id: 'sharepoint', name: 'SharePoint' },
-    ],
-  },
-  {
-    id: 'ai',
-    label: 'AI Chats',
-    flowType: 'C',
-    flowLabel: 'Flow C',
-    flowColor: 'text-emerald-600',
-    bgColor: 'bg-emerald-50',
-    icon: MessageSquare,
-    connectors: [
-      { id: 'chatgpt', name: 'ChatGPT' },
-      { id: 'claude', name: 'Claude' },
-      { id: 'gemini', name: 'Gemini' },
-    ],
-  },
+// All available connectors - flow type determined by classifier
+const ALL_CONNECTORS: Array<{ id: string; name: string; popular?: boolean }> = [
+  // Structured/CRM (Flow A)
+  { id: 'salesforce', name: 'Salesforce' },
+  { id: 'hubspot', name: 'HubSpot', popular: true },
+  { id: 'zoho-crm', name: 'Zoho CRM' },
+  { id: 'zendesk', name: 'Zendesk' },
+  { id: 'freshdesk', name: 'Freshdesk' },
+  { id: 'stripe', name: 'Stripe' },
+  { id: 'tableau', name: 'Tableau' },
+  // Communication/Productivity (Flow B)
+  { id: 'gmail', name: 'Gmail' },
+  { id: 'outlook', name: 'Outlook' },
+  { id: 'slack', name: 'Slack', popular: true },
+  { id: 'microsoft-teams', name: 'Microsoft Teams' },
+  { id: 'notion', name: 'Notion' },
+  { id: 'google-drive', name: 'Google Drive' },
+  { id: 'dropbox', name: 'Dropbox' },
+  { id: 'airtable', name: 'Airtable' },
+  // AI/Knowledge (Flow C)
+  { id: 'chatgpt', name: 'ChatGPT' },
+  { id: 'claude', name: 'Claude' },
+  { id: 'gemini', name: 'Gemini' },
 ];
+
+// Flow type styling
+const FLOW_STYLES: Record<'A' | 'B' | 'C', { flowColor: string; bgColor: string; icon: React.ComponentType<{ className?: string }> }> = {
+  A: { flowColor: 'text-blue-600', bgColor: 'bg-blue-50', icon: Database },
+  B: { flowColor: 'text-purple-600', bgColor: 'bg-purple-50', icon: FileText },
+  C: { flowColor: 'text-emerald-600', bgColor: 'bg-emerald-50', icon: MessageSquare },
+};
 
 export function ConnectorsStep({ onComplete, onBack }: ConnectorsStepProps) {
   const [selectedConnectors, setSelectedConnectors] = useState<Map<string, 'A' | 'B' | 'C'>>(new Map());
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Group connectors by flow type using the classifier
+  const connectorCategories = useMemo((): ConnectorCategory[] => {
+    const grouped: Record<'A' | 'B' | 'C', Connector[]> = { A: [], B: [], C: [] };
+
+    for (const connector of ALL_CONNECTORS) {
+      const classification = classifyConnector(connector.id);
+      const flowType = classification.flowType;
+      grouped[flowType].push(connector);
+    }
+
+    return [
+      {
+        id: 'structured',
+        label: 'Structured Data',
+        flowType: 'A',
+        flowLabel: 'Flow A',
+        ...FLOW_STYLES.A,
+        connectors: grouped.A,
+      },
+      {
+        id: 'unstructured',
+        label: 'Unstructured Data',
+        flowType: 'B',
+        flowLabel: 'Flow B',
+        ...FLOW_STYLES.B,
+        connectors: grouped.B,
+      },
+      {
+        id: 'ai',
+        label: 'AI Chats',
+        flowType: 'C',
+        flowLabel: 'Flow C',
+        ...FLOW_STYLES.C,
+        connectors: grouped.C,
+      },
+    ];
+  }, []);
 
   const toggleConnector = (connectorId: string, flowType: 'A' | 'B' | 'C') => {
     const newSelected = new Map(selectedConnectors);
@@ -131,7 +151,7 @@ export function ConnectorsStep({ onComplete, onBack }: ConnectorsStepProps) {
 
       {/* Connector Categories */}
       <div className="space-y-6 mb-6">
-        {CONNECTOR_CATEGORIES.map((category) => {
+        {connectorCategories.map((category) => {
           const Icon = category.icon;
           
           return (
