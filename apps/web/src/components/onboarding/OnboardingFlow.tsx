@@ -303,7 +303,7 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
         return (
           <AILoader
             jobId={data.creamyJobId || ''}
-            connector={data.connectors[0] || 'CRM'}
+            connector={data.connectors[0]?.provider || 'CRM'}
             onComplete={handleLoaderComplete}
           />
         );
