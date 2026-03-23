@@ -183,7 +183,7 @@ export function GoalsStep({ onComplete, onBack }: GoalsStepProps) {
         <button
           onClick={handleContinue}
           disabled={!canContinue || isSubmitting}
-          className="flex-1 flex items-center justify-center gap-2 px-6 py-3 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+          className="flex-1 flex items-center justify-center gap-2 px-6 py-3 bg-[#5A7AA0] text-white font-medium rounded-lg hover:bg-[#4A6A8A] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
         >
           {isSubmitting ? (
             <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />

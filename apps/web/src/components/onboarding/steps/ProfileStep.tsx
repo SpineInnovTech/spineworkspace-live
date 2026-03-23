@@ -83,11 +83,11 @@ export function ProfileStep({ onComplete, onBack }: ProfileStepProps) {
         </p>
       </div>
 
-      {/* BFF Info Banner */}
-      <div className="flex items-center gap-2 p-3 bg-purple-50 border border-purple-100 rounded-lg mb-6">
-        <Database className="w-4 h-4 text-purple-600" />
-        <p className="text-sm text-purple-800">
-          <strong>BFF upserts tenant_spine_config</strong> in real-time as you make selections (industry + department + entities + schema)
+      {/* Schema Info Banner */}
+      <div className="flex items-center gap-2 p-3 bg-blue-50 border border-blue-100 rounded-lg mb-6">
+        <Database className="w-4 h-4 text-[#5A7AA0]" />
+        <p className="text-sm text-[#5A7AA0]">
+          <strong>Adaptive schema</strong> configures automatically based on your industry and department
         </p>
       </div>
 
@@ -148,7 +148,7 @@ export function ProfileStep({ onComplete, onBack }: ProfileStepProps) {
       <button
         onClick={handleContinue}
         disabled={!canContinue || isSubmitting}
-        className="w-full flex items-center justify-center gap-2 px-6 py-3 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors mb-4"
+        className="w-full flex items-center justify-center gap-2 px-6 py-3 bg-[#5A7AA0] text-white font-medium rounded-lg hover:bg-[#4A6A8A] disabled:opacity-50 disabled:cursor-not-allowed transition-colors mb-4"
       >
         {isSubmitting ? (
           <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
