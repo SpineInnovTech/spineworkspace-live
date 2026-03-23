@@ -316,30 +316,34 @@ export default {
             continue;
           }
 
-          if (signal?.payload?.auto_execute || signal?.payload?.ai_analysis?.recommended_action) {
-            await actApp.fetch(
-              new Request("http://act/execute", {
-                method: "POST",
-                headers: {
-                  "Content-Type": "application/json",
-                  "x-tenant-id": tenantId,
-                  "x-correlation-id": correlationId,
-                },
-                body: JSON.stringify({
-                  action_proposal_id: signal.payload.ai_analysis?.action_proposal_id,
-                  action: signal.payload.ai_analysis?.recommended_action,
-                  spine_id: signal.spine_id,
-                  params: signal.payload.ai_analysis,
-                  entity360: cachedEntity || null,
-                }),
-              })
-            );
-            logSignalEvent("act_executed", {
+          // KT NOTE: auto_execute removed - "No action executes without approval" (Rule 5)
+          // Signals must go through Govern → HITL approval before execution
+          if (signal?.payload?.ai_analysis?.recommended_action) {
+            // Queue to Govern for approval instead of auto-executing
+            await env.GOVERN?.fetch("http://internal/v1/propose", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "x-tenant-id": tenantId,
+                "x-correlation-id": correlationId,
+              },
+              body: JSON.stringify({
+                action_proposal_id: signal.payload.ai_analysis?.action_proposal_id,
+                action: signal.payload.ai_analysis?.recommended_action,
+                spine_id: signal.spine_id,
+                params: signal.payload.ai_analysis,
+                entity360: cachedEntity || null,
+                source: "intelligence_signal",
+                requires_approval: true, // KT Note: Always require approval
+              }),
+            });
+            logSignalEvent("act_queued_for_approval", {
               correlation_id: correlationId,
               signal_id: signal.signal_id,
               spine_id: signal.spine_id,
               workspace_id: signal.workspace_id,
               recommended_action: signal.payload.ai_analysis?.recommended_action,
+              kt_note: "Auto-execute disabled - requires HITL approval",
             });
           }
 

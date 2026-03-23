@@ -20,6 +20,7 @@ import {
 } from '@/api/workspace';
 import { legacySpine } from '@/lib/api-client';
 import { useAuth } from '@/components/auth/auth-provider';
+import { Logo } from '@/components/landing/Logo';
 
 // Step components - New redesigned UI
 import { WelcomeStep } from './steps/WelcomeStep';
@@ -255,6 +256,7 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
           onboarding_complete: true,
           domain,
           department,
+          useCase: data.useCase as any,
           userName: data.workspaceName || user.user_metadata?.name || user.email?.split('@')[0] || 'User',
         });
       }
@@ -322,91 +324,62 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
   };
 
   return (
-    <div className="min-h-screen bg-[#F7F8FA]">
+    <div className="min-h-screen bg-[#F5F6FA] flex flex-col font-sans">
       {/* Header */}
-      <header className="bg-white border-b border-[#E1E5EB]">
-        <div className="max-w-4xl mx-auto px-6 py-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 bg-gradient-to-br from-[#5A7AA0] to-[#C97A8A] rounded-lg flex items-center justify-center">
-                <span className="text-white font-bold text-sm">IW</span>
-              </div>
-              <span className="font-semibold text-[#2A3442]">IntegrateWise</span>
-            </div>
-            {currentStep < 4 && (
-              <div className="text-sm text-[#7A8595]">
-                Step {currentStep + 1} of 4
-              </div>
-            )}
-          </div>
+      <header className="px-8 py-6 w-full max-w-[1200px] mx-auto flex items-center justify-between">
+        <div className="flex items-center gap-6">
+          <Logo width={140} />
+          {currentStep < 4 && (
+            <span className="font-bold text-[#1E2A4A] text-lg">
+              Step {currentStep + 1} of 4
+            </span>
+          )}
         </div>
+        <div className="text-[#7A8595] font-medium">~15s</div>
       </header>
 
       {/* Progress bar */}
       {currentStep < 4 && (
-        <div className="bg-white border-b border-[#E1E5EB]">
-          <div className="max-w-4xl mx-auto px-6 py-4">
-            <div className="flex items-center">
-              {STEPS.map((step, index) => (
-                <div key={step.id} className="flex items-center flex-1">
-                  <div className={`flex items-center gap-2 ${
-                    index <= currentStep ? 'text-[#5A7AA0]' : 'text-[#C5CCD6]'
-                  }`}>
-                    <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium transition-all ${
-                      index < currentStep
-                        ? 'bg-[#5A7AA0] text-white'
-                        : index === currentStep
-                        ? 'bg-blue-50 text-[#5A7AA0] border-2 border-[#5A7AA0]'
-                        : 'bg-[#F0F2F5] text-[#9AA5B3]'
-                    }`}>
-                      {index < currentStep ? (
-                        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                        </svg>
-                      ) : (
-                        index + 1
-                      )}
-                    </div>
-                    <span className="hidden sm:block text-sm font-medium">
-                      {step.label}
-                    </span>
-                  </div>
-                  {index < STEPS.length - 1 && (
-                    <div className={`flex-1 h-0.5 mx-2 ${
-                      index < currentStep ? 'bg-[#5A7AA0]' : 'bg-[#E1E5EB]'
-                    }`} />
-                  )}
-                </div>
-              ))}
-            </div>
-          </div>
+        <div className="w-full max-w-[1200px] mx-auto flex gap-3 px-8 mb-8">
+          {[0, 1, 2, 3].map((i) => (
+            <div
+              key={i}
+              className={`h-1.5 flex-1 rounded-full ${
+                i <= currentStep ? "bg-[#3B82F6]" : "bg-[#E1E5EB]"
+              }`}
+            />
+          ))}
         </div>
       )}
 
       {/* Main content */}
-      <main className="max-w-4xl mx-auto px-6 py-12">
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={currentStep}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.3 }}
-          >
-            {renderStep()}
-          </motion.div>
-        </AnimatePresence>
+      <main className="flex-1 w-full max-w-[1120px] mx-auto px-8 pb-20">
+        <div className="bg-white rounded-[24px] shadow-sm p-12 min-h-[600px] relative">
+          {/* We only render the big logo inside the step component if it desires, but the user image shows the logo inside the white container explicitly for Step 1. Wait, let's put it in the step component. */}
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={currentStep}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.3 }}
+              className="h-full"
+            >
+              {renderStep()}
+            </motion.div>
+          </AnimatePresence>
 
-        {/* Error message */}
-        {error && (
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="mt-6 p-4 bg-red-50 border border-red-100 rounded-lg text-red-700 text-sm"
-          >
-            {error}
-          </motion.div>
-        )}
+          {/* Error message */}
+          {error && (
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="mt-6 p-4 bg-red-50 border border-red-100 rounded-lg text-red-700 text-sm absolute bottom-12 left-12 right-12"
+            >
+              {error}
+            </motion.div>
+          )}
+        </div>
       </main>
     </div>
   );

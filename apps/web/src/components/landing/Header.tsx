@@ -47,8 +47,8 @@ export function Header() {
             whileHover={{ scale: 1.03 }}
             transition={{ type: "spring", stiffness: 300, damping: 20 }}
           >
-            <Logo className="h-8 w-auto text-[#0EA775]" />
-            <span className="text-[#111827] font-bold tracking-tight text-xl hidden sm:inline">
+            <Logo className="h-8 w-auto text-[var(--iw-mkt-accent)]" />
+            <span className="text-[var(--iw-mkt-text)] font-bold tracking-tight text-xl hidden sm:inline">
               IntegrateWise
             </span>
             <span className="text-gray-400 text-sm font-medium hidden xl:inline ml-2 border-l border-gray-200 pl-3">
@@ -82,7 +82,7 @@ export function Header() {
         <div className="flex items-center space-x-3">
           <Button
             variant="ghost"
-            className="hidden md:inline-flex text-sm font-semibold text-[#111827]"
+            className="hidden md:inline-flex text-sm font-semibold text-[var(--iw-mkt-text)]"
           >
             Log in
           </Button>
@@ -93,7 +93,7 @@ export function Header() {
           >
             <Button
               size="sm"
-              className="rounded-full px-5 bg-[#0EA775] hover:bg-[#0EA775]/90 text-white font-semibold"
+              className="rounded-full px-5 bg-[var(--iw-mkt-accent)] hover:bg-[var(--iw-mkt-accent)]/90 text-white font-semibold"
             >
               Get started
               <ArrowRight className="ml-1 h-3 w-3" />

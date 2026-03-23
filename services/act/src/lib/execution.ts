@@ -1,8 +1,28 @@
 /**
  * Execution Library for Act Service
- *
- * Handles action execution with connector dispatch logic
- * and run history management.
+ * 
+ * ⚠️  DEPRECATED — KT NOTE COMPLIANCE VIOLATION
+ * 
+ * This file contains direct database writes that bypass the mandatory pipeline
+ * re-ingestion path. According to the KT Note:
+ * 
+ *   "The result is re-ingested through the pipeline and updates the Spine"
+ * 
+ * Direct writes to action_runs table (or any truth table) without pipeline
+ * normalization violate the "Normalize Once, Render Anywhere" principle.
+ * 
+ * USE THE MAIN ACT SERVICE PATH INSTEAD:
+ *   services/act/src/index.ts → /execute endpoint
+ * 
+ * That path correctly:
+ * 1. Validates approval tokens
+ * 2. Calls Govern for policy checks  
+ * 3. Executes via connector service
+ * 4. Re-ingests results through PIPELINE service (REPEAT loop)
+ * 
+ * This file is kept for reference only. Do not use in production.
+ * 
+ * @deprecated Use services/act/src/index.ts with pipeline re-ingestion
  */
 
 import { neon } from "@neondatabase/serverless";
@@ -409,6 +429,9 @@ async function executeSlackAction(
 
 /**
  * Execute an action with full lifecycle management
+ * 
+ * @deprecated This function performs direct SQL writes without pipeline re-ingestion.
+ * Use the /execute endpoint in services/act/src/index.ts instead.
  */
 export async function executeAction(
   dbUrl: string,

@@ -128,7 +128,7 @@ export function NumberedFeatureCard({
       transition={{ delay, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
     >
       {/* Number Badge */}
-      <div className="w-9 h-9 rounded-full bg-[#fef3c6] flex items-center justify-center mb-4">
+      <div className="w-9 h-9 rounded-full bg-[var(--iw-mkt-pending-bg)] flex items-center justify-center mb-4">
         <span className="text-[#e17100] font-bold text-base">{number}</span>
       </div>
 
@@ -267,7 +267,7 @@ export function BulletList({ items, variant = "success" }: BulletListProps) {
       icon: <div className="w-1.5 h-1.5 rounded-full bg-[#fb2c36]" />,
     },
     warning: {
-      bg: "bg-[#fef3c6]",
+      bg: "bg-[var(--iw-mkt-pending-bg)]",
       text: "text-[#e17100]",
       icon: <div className="w-1.5 h-1.5 rounded-full bg-[#e17100]" />,
     },

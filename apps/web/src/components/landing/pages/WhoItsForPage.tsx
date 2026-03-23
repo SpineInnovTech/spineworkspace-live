@@ -121,17 +121,17 @@ export function WhoItsForPage() {
   return (
     <>
       {/* Hero */}
-      <section className="py-20 lg:py-28 relative overflow-hidden bg-gradient-to-b from-[#F0FDF6] via-[#F4FCF8] to-white">
+      <section className="py-20 lg:py-28 relative overflow-hidden bg-gradient-to-b from-[var(--iw-mkt-accent-light)] via-[var(--iw-mkt-bg)] to-white">
         {/* Subtle animated orbits */}
         <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-[600px] bg-gradient-radial from-[#E6FBF1] to-transparent opacity-70" />
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-[600px] bg-gradient-radial from-[var(--iw-mkt-accent-light)] to-transparent opacity-70" />
           <motion.div
-            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full border border-[#0EA775]/5"
+            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full border border-[var(--iw-mkt-accent)]/10"
             animate={{ rotate: 360 }}
             transition={{ duration: 60, repeat: Infinity, ease: "linear" }}
           />
           <motion.div
-            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400px] h-[400px] rounded-full border border-[#0EA775]/10"
+            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400px] h-[400px] rounded-full border border-[var(--iw-mkt-accent)]/20"
             animate={{ rotate: -360 }}
             transition={{ duration: 45, repeat: Infinity, ease: "linear" }}
           />
@@ -144,22 +144,22 @@ export function WhoItsForPage() {
           >
             <Badge
               variant="outline"
-              className="text-[#0EA775] bg-white hover:bg-emerald-50 border-emerald-200 px-4 py-1.5 text-sm font-medium rounded-full shadow-sm mb-6"
+              className="text-[var(--iw-mkt-accent)] bg-white hover:bg-[var(--iw-mkt-bg-secondary)] border-[var(--iw-mkt-border)] px-4 py-1.5 text-sm font-medium rounded-full shadow-sm mb-6"
             >
-              <span className="text-[#0EA775] mr-2 text-base leading-none">✨</span>
+              <span className="text-[var(--iw-mkt-accent)] mr-2 text-base leading-none">✨</span>
               Who It's For
             </Badge>
           </motion.div>
           <motion.h1
-            className="text-4xl md:text-6xl font-bold tracking-tight mb-6 text-[#0f1a15]"
+            className="text-4xl md:text-6xl font-bold tracking-tight mb-6 text-[var(--iw-mkt-text)]"
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
           >
-            If You Run a Business, <span className="text-[#0EA775]">This Is for You</span>
+            If You Run a Business, <span className="text-[var(--iw-mkt-accent)]">This Is for You</span>
           </motion.h1>
           <motion.p
-            className="max-w-2xl mx-auto text-gray-500 text-lg md:text-xl font-medium"
+            className="max-w-2xl mx-auto text-[var(--iw-mkt-text-secondary)] text-lg md:text-xl font-medium"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.2 }}
@@ -267,7 +267,7 @@ export function WhoItsForPage() {
       </section>
 
       {/* CTA */}
-      <section className="py-24 bg-[#0EA775] text-white">
+      <section className="py-24 bg-[var(--iw-mkt-accent)] text-white">
         <div className="container mx-auto px-4 text-center">
           <FadeIn>
             <h2 className="text-4xl md:text-5xl font-bold tracking-tight mb-6">
@@ -280,7 +280,7 @@ export function WhoItsForPage() {
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
               <a
                 href="/app"
-                className="inline-flex items-center justify-center px-8 py-4 rounded-full bg-[#111827] hover:bg-black text-white font-bold text-lg transition-all shadow-xl hover:-translate-y-0.5 w-full sm:w-auto"
+                className="inline-flex items-center justify-center px-8 py-4 rounded-full bg-[var(--iw-mkt-text)] hover:bg-[#1A2230] text-white font-bold text-lg transition-all shadow-xl hover:-translate-y-0.5 w-full sm:w-auto"
               >
                 Start Free Today
                 <ArrowRight className="ml-2 h-5 w-5" />

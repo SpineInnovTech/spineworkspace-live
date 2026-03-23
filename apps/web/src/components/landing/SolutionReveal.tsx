@@ -26,7 +26,7 @@ export function SolutionReveal() {
           {/* Floating icon */}
           <Float delay={0} duration={4} y={10}>
             <motion.div
-              className="w-20 h-20 rounded-3xl bg-emerald-500 text-white flex items-center justify-center mx-auto mb-10 shadow-xl shadow-emerald-500/20"
+              className="w-20 h-20 rounded-3xl bg-[var(--iw-mkt-accent)] text-white flex items-center justify-center mx-auto mb-10 shadow-xl shadow-emerald-500/20"
               animate={{ rotate: [0, 3, -3, 0] }}
               transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
             >
@@ -37,7 +37,7 @@ export function SolutionReveal() {
           <FadeIn className="flex justify-center">
             <Badge
               variant="outline"
-              className="mb-6 border-emerald-200 text-emerald-600 bg-emerald-50"
+              className="mb-6 border-[var(--iw-mkt-border)] text-[var(--iw-mkt-accent)] bg-[var(--iw-mkt-bg-secondary)]"
             >
               Not Another App
             </Badge>
@@ -61,7 +61,7 @@ export function SolutionReveal() {
             <p className="mb-4">
               IntegrateWise sits between your tools and connects what they know.
             </p>
-            <p className="mb-4 font-medium text-[#0f1a15]">
+            <p className="mb-4 font-medium text-[var(--iw-mkt-text)]">
               CRM. Finance. Conversations. Product data. Support tickets.
             </p>
             <p>
@@ -76,7 +76,7 @@ export function SolutionReveal() {
               (point, i) => (
                 <Float key={point} delay={i * 0.3} duration={5 + i * 0.4} y={4}>
                   <motion.span
-                    className="text-sm px-5 py-2.5 rounded-full bg-white border border-gray-200 text-muted-foreground hover:text-emerald-600 hover:border-emerald-200 hover:bg-emerald-50 transition-colors shadow-sm cursor-default inline-block font-medium"
+                    className="text-sm px-5 py-2.5 rounded-full bg-white border border-gray-200 text-muted-foreground hover:text-[var(--iw-mkt-accent)] hover:border-[var(--iw-mkt-border)] hover:bg-[var(--iw-mkt-bg-secondary)] transition-colors shadow-sm cursor-default inline-block font-medium"
                     initial={{ opacity: 0, y: 10 }}
                     animate={isInView ? { opacity: 1, y: 0 } : {}}
                     transition={{ delay: 0.5 + i * 0.08 }}
@@ -96,7 +96,7 @@ export function SolutionReveal() {
             <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.97 }}>
               <Button
                 size="lg"
-                className="rounded-full px-8 shadow-lg bg-emerald-500 hover:bg-emerald-600 h-12 text-base"
+                className="rounded-full px-8 shadow-lg bg-[var(--iw-mkt-accent)] hover:bg-[var(--iw-mkt-accent)] h-12 text-base"
               >
                 See It In Action — Free
                 <ArrowRight className="ml-2 h-5 w-5" />

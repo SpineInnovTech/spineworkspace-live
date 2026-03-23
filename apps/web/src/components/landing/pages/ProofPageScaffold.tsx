@@ -70,7 +70,7 @@ export function ProofHero({
     <section className="relative overflow-hidden border-b border-[#D9E0EC] bg-[linear-gradient(180deg,#F8FAFD_0%,#EEF2F8_100%)]">
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute left-1/2 top-0 h-80 w-80 -translate-x-1/2 rounded-full bg-[#4154A3]/10 blur-3xl" />
-        <div className="absolute bottom-0 right-0 h-72 w-72 rounded-full bg-[#0EA775]/10 blur-3xl" />
+        <div className="absolute bottom-0 right-0 h-72 w-72 rounded-full bg-iw-mkt-accent/10 blur-3xl" />
       </div>
 
       <div className="container mx-auto px-4 py-18 md:py-24 relative">
@@ -215,7 +215,7 @@ export function CtaBand({
   return (
     <section className="pb-20 pt-6">
       <div className="container mx-auto px-4">
-        <div className="rounded-[32px] border border-[#CBD5E3] bg-[linear-gradient(135deg,#1B2544_0%,#33438B_55%,#0EA775_140%)] px-6 py-10 text-white shadow-[0_20px_60px_rgba(27,37,68,0.25)] md:px-10">
+        <div className="rounded-[32px] border border-[#CBD5E3] bg-[linear-gradient(135deg,#1B2544_0%,#33438B_55%,var(--iw-mkt-accent)_140%)] px-6 py-10 text-white shadow-[0_20px_60px_rgba(27,37,68,0.25)] md:px-10">
           <Badge variant="outline" className="border-white/20 bg-white/10 text-white">
             {eyebrow}
           </Badge>

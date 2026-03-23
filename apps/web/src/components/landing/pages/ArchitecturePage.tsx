@@ -198,7 +198,7 @@ export function ArchitecturePage() {
 
           <Card className="border-[#D9E0EC] bg-white">
             <CardContent className="space-y-4 p-8">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#E8FFF5] text-[#0EA775]">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--iw-mkt-accent-light)] text-[var(--iw-mkt-accent)]">
                 <Workflow className="h-5 w-5" />
               </div>
               <h3 className="text-2xl font-semibold tracking-tight text-[#1B2544]">

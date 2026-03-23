@@ -6,13 +6,14 @@ import { LogoMark } from "../landing/Logo";
 interface LoginPageProps {
   onLogin?: (email: string, password: string) => void;
   onSignUp?: () => void;
-  onForgotPassword?: () => void;
+  onForgotPassword?: (email: string) => Promise<boolean>;
   onGoogleLogin?: () => void;
   onGitHubLogin?: () => void;
   error?: string;
   loading?: boolean;
   googleLoading?: boolean;
   githubLoading?: boolean;
+  forgotLoading?: boolean;
 }
 
 const INTEGRATION_LOGOS = ["☁️", "🧡", "💬", "🎧", "💳", "🔵", "📊"];
@@ -20,21 +21,181 @@ const INTEGRATION_LOGOS = ["☁️", "🧡", "💬", "🎧", "💳", "🔵", "�
 export function LoginPage({
   onLogin = () => {},
   onSignUp = () => {},
-  onForgotPassword = () => {},
+  onForgotPassword,
   onGoogleLogin,
+  onGitHubLogin,
   error,
   loading,
   googleLoading,
+  githubLoading,
+  forgotLoading,
 }: LoginPageProps) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [forgotMessage, setForgotMessage] = useState(false);
+  const [showForgotForm, setShowForgotForm] = useState(false);
+  const [forgotEmail, setForgotEmail] = useState("");
+  const [forgotSuccess, setForgotSuccess] = useState(false);
+  const [forgotError, setForgotError] = useState("");
+
+  const handleForgotSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setForgotError("");
+    
+    if (!forgotEmail || !forgotEmail.includes("@")) {
+      setForgotError("Please enter a valid email address");
+      return;
+    }
+
+    if (onForgotPassword) {
+      const success = await onForgotPassword(forgotEmail);
+      if (success) {
+        setForgotSuccess(true);
+      }
+    }
+  };
+
+  const handleBackToLogin = () => {
+    setShowForgotForm(false);
+    setForgotSuccess(false);
+    setForgotError("");
+    setForgotEmail("");
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     onLogin(email, password);
   };
+
+  // Forgot Password Form
+  if (showForgotForm) {
+    return (
+      <div className="min-h-screen flex bg-brand-bg font-sans">
+        {/* Left — Brand Panel */}
+        <div className="hidden lg:flex lg:w-[480px] xl:w-[560px] bg-[#5A7AA0] flex-col justify-between p-12 relative overflow-hidden">
+          <div className="absolute inset-0 opacity-[0.03] pointer-events-none flex items-center justify-center">
+            {[...Array(6)].map((_, i) => (
+              <div
+                key={i}
+                className="absolute rounded-full border border-white"
+                style={{
+                  width: `${200 + i * 160}px`,
+                  height: `${200 + i * 160}px`,
+                }}
+              />
+            ))}
+          </div>
+
+          <div className="relative z-10">
+            <div className="flex items-center gap-3 mb-2">
+              <LogoMark size={28} color="#FFFFFF" />
+              <span className="text-xl font-bold text-white tracking-tight">
+                IntegrateWise
+              </span>
+            </div>
+            <p className="text-white/60 text-xs font-medium">AI-Native Integration Intelligence</p>
+          </div>
+
+          <div className="relative z-10 space-y-6 mt-[-40px]">
+            <h2 className="text-[40px] font-bold text-white leading-[1.1] tracking-tight">
+              Reset your
+              <br />
+              <span className="text-[#C97A8A]">password.</span>
+            </h2>
+            <p className="text-white/70 text-sm leading-relaxed max-w-sm">
+              We will send you a link to reset your password. Check your inbox and follow the instructions.
+            </p>
+          </div>
+
+          <div className="relative z-10 text-white/40 text-[10px]">
+            &copy; 2026 IntegrateWise. All rights reserved.
+          </div>
+        </div>
+
+        {/* Right — Forgot Password Form */}
+        <div className="flex-1 flex items-center justify-center p-6 sm:p-12">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="w-full max-w-[400px]"
+          >
+            <button
+              onClick={handleBackToLogin}
+              className="text-xs text-brand-gray-500 hover:text-brand-primary mb-6 flex items-center gap-1"
+            >
+              ← Back to login
+            </button>
+
+            {forgotSuccess ? (
+              <div className="text-center space-y-4">
+                <div className="w-16 h-16 bg-[#10B981]/10 rounded-full flex items-center justify-center mx-auto">
+                  <svg className="w-8 h-8 text-[#10B981]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                  </svg>
+                </div>
+                <h1 className="text-2xl font-bold text-[#1B2544]">Check your email</h1>
+                <p className="text-sm text-brand-gray-500">
+                  We have sent a password reset link to <strong>{forgotEmail}</strong>
+                </p>
+                <button
+                  onClick={handleBackToLogin}
+                  className="text-brand-primary font-semibold text-sm hover:underline"
+                >
+                  Return to login
+                </button>
+              </div>
+            ) : (
+              <>
+                <div className="mb-6">
+                  <h1 className="text-2xl font-bold text-[#1B2544] mb-2 tracking-tight">Forgot password?</h1>
+                  <p className="text-sm text-brand-gray-500">
+                    Enter your email and we will send you a reset link.
+                  </p>
+                </div>
+
+                <form onSubmit={handleForgotSubmit} className="space-y-4">
+                  <div>
+                    <label className="text-xs font-bold text-[#475578] mb-1.5 block">Email</label>
+                    <div className="relative">
+                      <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-brand-gray-400" />
+                      <input
+                        type="email"
+                        value={forgotEmail}
+                        onChange={(e) => setForgotEmail(e.target.value)}
+                        placeholder="you@company.com"
+                        className="w-full bg-white border border-brand-gray-200 rounded-lg pl-10 pr-4 py-3 text-sm outline-none focus:ring-2 focus:ring-brand-primary/20 focus:border-brand-primary transition-all placeholder:text-brand-gray-400 text-brand-gray-900"
+                        required
+                      />
+                    </div>
+                  </div>
+
+                  {forgotError && (
+                    <div className="bg-brand-error/10 border border-brand-error/20 rounded-lg px-3 py-2 text-xs text-brand-error">
+                      {forgotError}
+                    </div>
+                  )}
+
+                  <button
+                    type="submit"
+                    disabled={forgotLoading}
+                    className="w-full bg-[#5A7AA0] hover:bg-[#4A6A90] text-white font-medium py-3 rounded-lg transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+                  >
+                    {forgotLoading ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : (
+                      <>
+                        Send reset link <ArrowRight className="w-4 h-4" />
+                      </>
+                    )}
+                  </button>
+                </form>
+              </>
+            )}
+          </motion.div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen flex bg-brand-bg font-sans">
@@ -70,7 +231,7 @@ export function LoginPage({
           <h2 className="text-[40px] font-bold text-white leading-[1.1] tracking-tight">
             Unify your tools.
             <br />
-            <span className="text-[#F54476]">Amplify your growth.</span>
+            <span className="text-[#C97A8A]">Amplify your growth.</span>
           </h2>
           <p className="text-white/70 text-sm leading-relaxed max-w-sm">
             Connect every tool in your stack. IntegrateWise turns fragmented data into goal-aligned intelligence — from reality to action.
@@ -120,7 +281,7 @@ export function LoginPage({
         >
           {/* Mobile Logo fallback */}
           <div className="lg:hidden mb-12 flex items-center gap-3">
-            <LogoMark size={28} color="#364789" />
+            <LogoMark size={28} color="#5A7AA0" />
             <span className="text-xl font-bold text-[#1B2544] tracking-tight">
               IntegrateWise
             </span>
@@ -175,29 +336,12 @@ export function LoginPage({
             <div className="flex justify-end pt-1">
               <button
                 type="button"
-                onClick={() => {
-                  onForgotPassword();
-                  setForgotMessage(true);
-                }}
-                className="text-[11px] text-[#4154A3] font-semibold hover:underline"
+                onClick={() => setShowForgotForm(true)}
+                className="text-[11px] text-[#5A7AA0] font-semibold hover:underline"
               >
                 Forgot password?
               </button>
             </div>
-
-            {/* Forgot message toast */}
-            {forgotMessage && (
-              <div className="bg-brand-primary-light/10 border border-brand-primary-light/20 rounded-lg px-3 py-2 text-xs text-brand-primary flex items-center justify-between">
-                <span>Password reset link sent to your email.</span>
-                <button
-                  type="button"
-                  onClick={() => setForgotMessage(false)}
-                  className="text-brand-primary hover:text-brand-primary-dark ml-2 font-bold"
-                >
-                  &times;
-                </button>
-              </div>
-            )}
 
             {/* Error Message */}
             {error && (
@@ -210,7 +354,7 @@ export function LoginPage({
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-[#364789] hover:bg-[#2F3D5E] text-white font-medium py-3 rounded-lg transition-all flex items-center justify-center gap-2 disabled:opacity-50 mt-2"
+              className="w-full bg-[#5A7AA0] hover:bg-[#4A6A90] text-white font-medium py-3 rounded-lg transition-all flex items-center justify-center gap-2 disabled:opacity-50 mt-2"
             >
               {loading ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -275,7 +419,7 @@ export function LoginPage({
           {/* Sign Up Link */}
           <p className="text-center text-[13px] text-brand-gray-500 mt-8">
             Don't have an account?{" "}
-            <button onClick={onSignUp} className="text-[#F54476] font-semibold hover:underline">
+            <button onClick={onSignUp} className="text-[#C97A8A] font-semibold hover:underline">
               Start free trial
             </button>
           </p>

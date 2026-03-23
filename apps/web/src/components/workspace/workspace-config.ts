@@ -154,72 +154,27 @@ export const DOMAIN_CONFIGS: Record<Domain, DomainConfig> = {
 
     workNavigation: [
       {
-        label: "Executive",
+        label: "WORKSPACE",
         items: [
-          {
-            id: "account-health",
-            label: "Account Health",
-            icon: "HeartPulse",
-            path: "/work/account-health",
-          },
-        ],
-      },
-      {
-        label: "Core",
-        items: [
-          { id: "dashboard", label: "Dashboard", icon: "LayoutDashboard", path: "/work/dashboard" },
           { id: "accounts", label: "Accounts", icon: "Building2", path: "/work/accounts" },
           { id: "contacts", label: "Contacts", icon: "Users", path: "/work/contacts" },
-          { id: "account-team", label: "Account Team", icon: "Users", path: "/work/account-team" },
-          {
-            id: "health-scores",
-            label: "Health Scores",
-            icon: "Activity",
-            path: "/work/health-scores",
-          },
-        ],
-      },
-      {
-        label: "Engagement",
-        items: [
           { id: "meetings", label: "Meetings", icon: "Calendar", path: "/work/meetings" },
+          { id: "docs", label: "Docs", icon: "FileText", path: "/work/docs" },
           { id: "tasks", label: "Tasks", icon: "CheckSquare", path: "/work/tasks" },
-          {
-            id: "tasks-cards",
-            label: "Tasks & Actions",
-            icon: "CheckSquare",
-            path: "/work/tasks-cards",
-          },
-          {
-            id: "touchpoints",
-            label: "Touchpoints",
-            icon: "MessageSquare",
-            path: "/work/touchpoints",
-          },
+          { id: "calendar", label: "Calendar", icon: "CalendarDays", path: "/personal/calendar" },
+          { id: "risks", label: "Risks", icon: "AlertTriangle", path: "/work/risks" },
+          { id: "expansion", label: "Expansion", icon: "TrendingUp", path: "/work/expansion" },
+          { id: "analytics", label: "Analytics", icon: "BarChart3", path: "/work/analytics" },
+          { id: "workflows", label: "Workflows", icon: "Repeat", path: "/work/workflows" },
         ],
       },
       {
-        label: "Growth",
+        label: "CONNECT",
         items: [
-          { id: "expansion", label: "Expansion", icon: "TrendingUp", path: "/work/expansion" },
-          { id: "renewals", label: "Renewals", icon: "RefreshCw", path: "/work/renewals" },
-          { id: "risks", label: "Risks", icon: "AlertTriangle", path: "/work/risks" },
-          {
-            id: "at-risk",
-            label: "At-risk accounts",
-            icon: "AlertTriangle",
-            path: "/work/at-risk",
-          },
-          {
-            id: "cs-decisions",
-            label: "CS decision log",
-            icon: "FileText",
-            path: "/work/cs-decisions",
-          },
+          { id: "integrations", label: "Integrations", icon: "Plug", path: "/work/integrations" },
+          { id: "ai-chat", label: "AI Chat", icon: "MessageSquare", path: "/work/ai-chat" },
         ],
       },
-      createHappyPathNav("cs", "CUSTOMER_SUCCESS"),
-      createAdminNav(),
     ],
 
     dashboardMetrics: createStandardMetrics([

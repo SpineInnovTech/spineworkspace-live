@@ -141,7 +141,7 @@ export function DemoPage() {
 
           <Card className="border-[#D9E0EC] bg-[linear-gradient(180deg,#FFFFFF_0%,#F7FAFF_100%)]">
             <CardContent className="space-y-4 p-8">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#E8FFF5] text-[#0EA775]">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--iw-mkt-accent-light)] text-[var(--iw-mkt-accent)]">
                 <BadgeCheck className="h-5 w-5" />
               </div>
               <h3 className="text-2xl font-semibold tracking-tight text-[#1B2544]">
@@ -158,7 +158,7 @@ export function DemoPage() {
                   "Leave with a clear picture of signals, recommendations, and control",
                 ].map((item) => (
                   <div key={item} className="flex items-start gap-3">
-                    <CheckCircle2 className="mt-1 h-4 w-4 text-[#0EA775]" />
+                    <CheckCircle2 className="mt-1 h-4 w-4 text-[var(--iw-mkt-accent)]" />
                     <p className="text-sm leading-7 text-[#475569]">{item}</p>
                   </div>
                 ))}

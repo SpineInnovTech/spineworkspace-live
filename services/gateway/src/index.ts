@@ -1,17 +1,36 @@
-// Deploy trigger 2025-03-07
 /**
- * IntegrateWise Gateway (v3.6 Architecture)
- * Consolidated Worker: gateway + admin + billing + tenants
- *
- * Routes all incoming requests to 5 downstream consolidated Workers:
- * - integratewise-connector (loader + mcp-connector + store)
- * - integratewise-pipeline (normalizer + spine-v2)
- * - integratewise-intelligence (think + act + govern + agents)
- * - integratewise-knowledge
- * - integratewise-bff (workflow)
- *
- * Internal services (no service binding needed):
- * - admin, billing, tenants — handled directly
+ * IntegrateWise Gateway - Single Entry Point (KT Note §5.2)
+ * 
+ * The Gateway is the SOLE entry point for ALL requests into the platform.
+ * 
+ * KT NOTE: "The Gateway is the single entry point. It validates JWTs, resolves 
+ * tenant context, injects trusted headers like tenant and user identity, applies 
+ * rate limiting and policy, and routes requests to the correct service."
+ * 
+ * ARCHITECTURE LAYERS (KT Note §3):
+ * 
+ * Experience → Gateway → Workspace Runtime → External Connectivity → Data Plane → SSOT/Spine
+ * 
+ * ROUTING TABLE:
+ * 
+ * - CONNECTOR:     Loader + MCP-connector + Store (External Connectivity)
+ * - PIPELINE:      Normalizer + Spine-v2 (Data Plane / SSOT)
+ * - INTELLIGENCE:  Think + Act + Govern + Agents (Cognitive Layer)
+ * - KNOWLEDGE:     Knowledge Service (Context/Evidence)
+ * - BFF:           Workflow (Workspace Runtime / Backend-for-Frontend)
+ * - L2:            L2 API Layer
+ * 
+ * SECURITY ENFORCEMENTS:
+ * - JWT validation on all routes
+ * - x-tenant-id header injection (resolved from JWT)
+ * - Rate limiting via RATE_LIMITS KV
+ * - CORS policy enforcement
+ * - Webhook signature verification (per-provider)
+ * 
+ * NO BYPASS POLICY:
+ * - No service can be reached directly except through Gateway
+ * - All service bindings are internal to Gateway only
+ * - Webhooks are verified and routed through webhook-ingress
  */
 import adminApp from "../../admin/src/index";
 import billingApp from "../../billing/src/index";

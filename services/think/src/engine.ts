@@ -31,9 +31,8 @@ function logWithContext(
 
 export interface ProcessEventResult {
   status: "success" | "no_match" | "error";
-  signals?: any[];
-  situations?: any[];
-  actions?: ProposedAction[];
+  insights?: any[];  // AI-generated insights (Flow C) - go to Knowledge triage, NOT Spine
+  actions?: ProposedAction[];  // Action proposals - go to Govern/Act
   narrative?: Narrative;
   correlation_id?: string;
 }
@@ -51,6 +50,15 @@ export interface KnowledgeReadPolicy {
 /** Optional: (tenantId) => whether Flow C is enabled and whether reads must stay in approved compounding memory. */
 export type GetKnowledgeReadPolicyFn = (tenantId: string) => Promise<KnowledgeReadPolicy>;
 
+/**
+ * SignalEngine - AI Reasoning Engine
+ * 
+ * KT NOTE COMPLIANCE:
+ * - This engine generates AI insights (Flow C) which must NEVER write directly to Spine
+ * - AI insights are routed to Knowledge triage → approval → Knowledge UI
+ * - Only action proposals are created, which go through Govern → Act → re-ingestion
+ * - Data-derived signals (Flow A) are created by the pipeline/normalizer, not this engine
+ */
 export class SignalEngine {
   private db: D1Database;
   private knowledge?: Fetcher;
@@ -71,6 +79,11 @@ export class SignalEngine {
 
   /**
    * Entry point: Process a single event through the Signal Engine (D1).
+   * 
+   * KT NOTE: This is Flow C (AI reasoning). It does NOT write directly to Spine.
+   * - AI insights are sent to Knowledge triage for review
+   * - Only action proposals are created (go through Govern/Act)
+   * - Data-derived signals (Flow A) are created by pipeline/normalizer
    */
   async processEvent(
     event: {
@@ -84,7 +97,7 @@ export class SignalEngine {
   ): Promise<ProcessEventResult> {
     const correlationId = options.correlationId || generateUUID();
 
-    logWithContext(correlationId, "info", "Processing event (D1)", {
+    logWithContext(correlationId, "info", "Processing event (Flow C - AI reasoning)", {
       event_id: event.id,
       event_type: event.event_type,
       entity_type: event.entity_type,
@@ -111,103 +124,154 @@ export class SignalEngine {
       return { status: "no_match", correlation_id: correlationId };
     }
 
-    const signalsCreated = [];
-    const situationsCreated = [];
+    const insightsCreated: any[] = [];
     let allActions: ProposedAction[] = [];
     let lastNarrative: Narrative | undefined;
 
     for (const rule of rules) {
-      const signalId = crypto.randomUUID();
+      const insightId = crypto.randomUUID();
       const band =
         (rule as any).severity_score > 70
           ? "critical"
           : (rule as any).severity_score > 40
             ? "warning"
             : "good";
-      const evidenceRefs = JSON.stringify([event.id]);
+      
+      // KT NOTE: This is AI-generated insight (Flow C), NOT a data-derived signal
+      // It should go to Knowledge triage, NOT to Spine
+      const insight = {
+        id: insightId,
+        tenant_id: event.tenant_id,
+        insight_key: rule.signal_key,
+        entity_type: event.entity_type,
+        entity_id: event.entity_id,
+        severity_score: rule.severity_score,
+        band,
+        evidence_ref_ids: [event.id],
+        correlation_id: correlationId,
+        created_at: new Date().toISOString(),
+      };
 
-      // 2. Create Signal (Structured Intelligence) - SQLite compatible
-      const signalResult = await this.db
-        .prepare(
-          `
-                INSERT INTO signals (
-                    id, tenant_id, signal_key, entity_type, entity_id, 
-                    metric_value, band, evidence_ref_ids, computed_at, correlation_id
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP, ?)
-                RETURNING id, signal_key
-            `
-        )
-        .bind(
-          signalId,
-          event.tenant_id,
-          rule.signal_key,
-          event.entity_type,
-          event.entity_id,
-          rule.severity_score,
-          band,
-          evidenceRefs,
-          correlationId
-        )
-        .first();
+      insightsCreated.push(insight);
+      logWithContext(correlationId, "info", "AI insight generated (Flow C)", {
+        insight_id: insightId,
+        insight_key: rule.signal_key,
+        kt_note: "Will be sent to Knowledge triage, NOT Spine",
+      });
 
-      if (signalResult) {
-        signalsCreated.push(signalResult);
-        logWithContext(correlationId, "info", "Signal created", {
-          signal_id: signalId,
-          signal_key: rule.signal_key,
-        });
+      // Send to Knowledge triage for Flow C governance
+      if (this.knowledge) {
+        try {
+          await this.sendToKnowledgeTriage(event.tenant_id, insight, correlationId);
+        } catch (triageErr: any) {
+          logWithContext(correlationId, "warn", "Failed to send to Knowledge triage", {
+            error: triageErr.message,
+          });
+          // Non-blocking - continue with action proposals
+        }
+      }
 
-        // 3. Attempt Situation Escalation
-        const escalationResult = await this.checkEscalation(
-          event.tenant_id,
-          event.entity_type,
-          event.entity_id,
-          signalResult,
-          correlationId,
-          this.getAllowedEntityTypes
-        );
+      // 2. Attempt Situation Escalation (creates action proposals only)
+      const escalationResult = await this.checkEscalation(
+        event.tenant_id,
+        event.entity_type,
+        event.entity_id,
+        insight,
+        correlationId,
+        this.getAllowedEntityTypes
+      );
 
-        if (escalationResult) {
-          situationsCreated.push(escalationResult.situation);
-          if (escalationResult.actions) {
-            allActions = allActions.concat(escalationResult.actions);
-          }
-          if (escalationResult.narrative) {
-            lastNarrative = escalationResult.narrative;
-          }
+      if (escalationResult) {
+        if (escalationResult.actions) {
+          allActions = allActions.concat(escalationResult.actions);
+        }
+        if (escalationResult.narrative) {
+          lastNarrative = escalationResult.narrative;
         }
       }
     }
 
     return {
       status: "success",
-      signals: signalsCreated,
-      situations: situationsCreated,
-      actions: allActions,
+      insights: insightsCreated,  // Flow C: AI insights → Knowledge triage
+      actions: allActions,         // Action proposals → Govern/Act
       narrative: lastNarrative,
       correlation_id: correlationId,
     };
   }
 
   /**
-   * Check if a new signal triggers a Situation Escalation.
-   * When getAllowedEntityTypes is provided, proposed actions are only created if entity_type is in the tenant's allowed set.
+   * Send AI insight to Knowledge triage (Flow C governance)
+   * KT NOTE: Flow C never writes directly to Spine. All AI insights go through triage.
+   */
+  private async sendToKnowledgeTriage(
+    tenantId: string,
+    insight: any,
+    correlationId: string
+  ): Promise<void> {
+    if (!this.knowledge) {
+      logWithContext(correlationId, "warn", "Knowledge service not available, skipping triage");
+      return;
+    }
+
+    const triagePayload = {
+      session_id: insight.id,
+      tenant_id: tenantId,
+      platform: "integratewise",
+      content: JSON.stringify({
+        type: "ai_insight",
+        insight_key: insight.insight_key,
+        entity_type: insight.entity_type,
+        entity_id: insight.entity_id,
+        severity_score: insight.severity_score,
+        band: insight.band,
+        evidence_refs: insight.evidence_ref_ids,
+      }),
+      source_type: "think_engine",
+      metadata: {
+        correlation_id: correlationId,
+        created_at: insight.created_at,
+      },
+    };
+
+    const response = await this.knowledge.fetch("http://internal/v1/triage/session", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(triagePayload),
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      throw new Error(`Knowledge triage failed: ${response.status} ${errorText}`);
+    }
+
+    logWithContext(correlationId, "info", "Sent to Knowledge triage", {
+      insight_id: insight.id,
+      triage_status: "pending_review",
+    });
+  }
+
+  /**
+   * Check if a new insight triggers Action Proposal creation.
+   * 
+   * KT NOTE: This is Flow C (AI reasoning). It does NOT create situations in D1/Spine.
+   * It only creates action proposals which go through Govern/Act properly.
+   * Data-derived situations (Flow A) are created by pipeline/normalizer.
    */
   private async checkEscalation(
     tenant_id: string,
     entity_type: string,
     entity_id: string,
-    newSignal: any,
+    newInsight: any,
     correlationId: string,
     getAllowedEntityTypes?: GetAllowedEntityTypesFn
   ): Promise<{
-    situation: any;
+    context: any;  // AI reasoning context (Flow C) - NOT persisted to Spine
     actions: ProposedAction[];
     narrative: Narrative;
     sources: FusedSources;
   } | null> {
-    // Find rules that require this signal
-    // Note: required_signal_keys is a JSON array in SQLite/D1
+    // Find rules that require this insight
     const escalationRulesResult = await this.db
       .prepare(
         `
@@ -216,7 +280,7 @@ export class SignalEngine {
             AND (tenant_id IS NULL OR tenant_id = ?)
         `
       )
-      .bind(newSignal.signal_key, tenant_id)
+      .bind(newInsight.insight_key, tenant_id)
       .all();
 
     const escalationRules = escalationRulesResult.results || [];
@@ -227,30 +291,32 @@ export class SignalEngine {
           ? JSON.parse(rule.required_signal_keys)
           : rule.required_signal_keys;
 
-      // Check if ALL required signals exist for this entity recently (last 48h)
+      // Check if ALL required insights exist for this entity recently (last 48h)
+      // Note: This queries D1 operational state, NOT Spine
       const placeholders = requiredKeys.map(() => "?").join(",");
-      const activeSignalsResult = await this.db
+      const recentInsightsResult = await this.db
         .prepare(
           `
-                SELECT id, signal_key FROM signals
+                SELECT id, insight_key FROM ai_insights_buffer
                 WHERE tenant_id = ?
                 AND entity_type = ?
                 AND entity_id = ?
-                AND signal_key IN (${placeholders})
-                AND computed_at > datetime('now', '-48 hours')
+                AND insight_key IN (${placeholders})
+                AND created_at > datetime('now', '-48 hours')
             `
         )
         .bind(tenant_id, entity_type, entity_id, ...requiredKeys)
         .all();
 
-      const activeSignals = activeSignalsResult.results || [];
-      const foundKeys = new Set(activeSignals.map((s) => s.signal_key));
+      const recentInsights = recentInsightsResult.results || [];
+      const foundKeys = new Set(recentInsights.map((s) => s.insight_key));
       const allFound = requiredKeys.every((key: string) => foundKeys.has(key));
 
       if (allFound) {
-        logWithContext(correlationId, "info", "Escalation triggered", {
+        logWithContext(correlationId, "info", "Action proposal trigger (Flow C)", {
           situation_key: rule.situation_key,
-          required_signals: requiredKeys,
+          required_insights: requiredKeys,
+          kt_note: "Creating action proposals only, NOT persisting to Spine",
         });
 
         // ====== A/B/C FUSION ======
@@ -273,56 +339,46 @@ export class SignalEngine {
 
         const evidenceRefIds = await persistEvidenceRefs(this.db, tenant_id, sources.evidence_refs);
 
-        const signalIds = JSON.stringify(activeSignals.map((s) => s.id));
-        const situationId = crypto.randomUUID();
+        // KT NOTE: Create in-memory context only (Flow C), do NOT persist to D1/Spine
+        const contextId = crypto.randomUUID();
+        const reasoningContext = {
+          id: contextId,
+          tenant_id,
+          context_key: rule.situation_key,
+          title: "Alert: " + (rule as any).situation_key.replace(".", " "),
+          summary: "Detected complex pattern from AI insights",
+          severity: (rule as any).min_severity_threshold > 80 ? "critical" : "high",
+          insight_ids: recentInsights.map((s) => s.id),
+          evidence_ref_ids: evidenceRefIds,
+          entity_type,
+          entity_id,
+          correlation_id: correlationId,
+          plane_status: sources.plane_status,
+          // Flow C marker - indicates this is AI-generated, not data-derived
+          flow_type: "C",
+          kt_note: "AI reasoning context - NOT persisted to Spine",
+        };
 
-        // Escalate to SITUATION
-        const situation = await this.db
-          .prepare(
-            `
-                    INSERT INTO situations (
-                        id, tenant_id, situation_key, title, summary, 
-                        severity, signal_ids, evidence_ref_ids, entity_type, entity_id, 
-                        status, created_at, correlation_id, plane_status
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'open', CURRENT_TIMESTAMP, ?, ?)
-                    RETURNING *
-                `
-          )
-          .bind(
-            situationId,
-            tenant_id,
-            (rule as any).situation_key,
-            "Alert: " + (rule as any).situation_key.replace(".", " "),
-            "Detected complex signal pattern",
-            (rule as any).min_severity_threshold > 80 ? "critical" : "high",
-            signalIds,
-            JSON.stringify(evidenceRefIds),
+        const narrative = generateNarrative(
+          {
+            id: contextId,
+            situation_key: (rule as any).situation_key,
             entity_type,
             entity_id,
-            correlationId,
-            JSON.stringify(sources.plane_status)
-          )
-          .first();
-
-        if (situation) {
-          const narrative = generateNarrative(
-            {
-              id: situation.id as string,
-              situation_key: (rule as any).situation_key,
-              entity_type,
-              entity_id,
-              tenant_id,
-            },
-            sources
-          );
+            tenant_id,
+          },
+          sources
+        );
 
           const allowedEntityTypes = getAllowedEntityTypes
             ? await getAllowedEntityTypes(tenant_id)
             : undefined;
+          
+          // Create action proposals (Flow C) - these go through Govern/Act
           const actions = await createProposedActions(
             this.db,
             {
-              id: situation.id as string,
+              id: contextId,
               situation_key: (rule as any).situation_key,
               entity_type,
               entity_id,
@@ -333,30 +389,16 @@ export class SignalEngine {
             allowedEntityTypes ?? undefined
           );
 
-          await this.db
-            .prepare(
-              `
-                        UPDATE situations 
-                        SET summary = ?,
-                            metadata = ?
-                        WHERE id = ?
-                    `
-            )
-            .bind(
-              narrative.summary,
-              JSON.stringify({
-                why_it_matters: narrative.why_it_matters,
-                recommended_focus: narrative.recommended_focus,
-                urgency_indicator: narrative.urgency_indicator,
-              }),
-              situation.id
-            )
-            .run();
+          logWithContext(correlationId, "info", "Action proposals created (Flow C)", {
+            context_id: contextId,
+            action_count: actions.length,
+            kt_note: "Proposals go through Govern/Act, NOT direct Spine write",
+          });
 
-          return { situation, actions, narrative, sources };
+          // Return context (in-memory only) + actions
+          return { context: reasoningContext, actions, narrative, sources };
         }
       }
-    }
 
     return null;
   }

@@ -110,6 +110,21 @@ export const PLAN_SYNC_ENTITLEMENTS: Record<SkuTier, SyncEntitlements> = {
     supportsFullRefresh: true,
     supportsTwoWaySync: true,
   },
+  
+  addon: {
+    minSyncIntervalMinutes: 60,
+    supportsRealtimeWebhooks: false,
+    supportsScheduledSync: true,
+    maxRecordsPerSync: 5_000,
+    maxRecordsPerMonth: 50_000,
+    maxHistoricalDays: 30,
+    maxConnectors: 1,
+    allowedAccelerators: [],
+    allowedEntityTypes: [],
+    supportsDeltaSync: true,
+    supportsFullRefresh: false,
+    supportsTwoWaySync: false,
+  },
 };
 
 // ============================================================================
@@ -379,6 +394,15 @@ export const RETENTION_POLICIES: Record<SkuTier, DataRetentionPolicy> = {
     raw_data_days: 365,
     backup_retention_days: 365,
     archive_to_cold_storage: true
+  },
+  addon: {
+    spine_entity_days: 30,
+    audit_log_days: 30,
+    events_log_days: 7,
+    signal_history_days: 30,
+    raw_data_days: 7,
+    backup_retention_days: 7,
+    archive_to_cold_storage: false
   }
 };
 

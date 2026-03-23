@@ -63,7 +63,7 @@ export function ContextCrisisHero() {
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.6, delay: 0.35 }}
           >
-            <div className="mx-auto h-16 w-16 bg-neutral-50 border border-neutral-100 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-black group-hover:text-white transition-colors">
+            <div className="mx-auto h-16 w-16 bg-neutral-50 border border-neutral-100 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-[#1A2230] group-hover:text-white transition-colors">
               <Puzzle className="h-8 w-8" />
             </div>
             <h3 className="text-xl mb-2" style={{ fontWeight: 700 }}>
@@ -83,7 +83,7 @@ export function ContextCrisisHero() {
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.6, delay: 0.45 }}
           >
-            <div className="mx-auto h-16 w-16 bg-neutral-50 border border-neutral-100 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-black group-hover:text-white transition-colors">
+            <div className="mx-auto h-16 w-16 bg-neutral-50 border border-neutral-100 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-[#1A2230] group-hover:text-white transition-colors">
               <BrainCircuit className="h-8 w-8" />
             </div>
             <h3 className="text-xl mb-2" style={{ fontWeight: 700 }}>

@@ -53,7 +53,7 @@ export function NarrativeSection() {
         <div className="text-center mb-16">
           <h2 className="text-4xl md:text-5xl font-bold text-foreground mb-6">
             One workspace.{" "}
-            <span className="font-serif italic text-emerald-500">Everything connected.</span>
+            <span className="font-serif italic text-[var(--iw-mkt-accent)]">Everything connected.</span>
           </h2>
           <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto">
             Your dashboard shows what matters. A smart assistant surfaces risks and opportunities —
@@ -76,8 +76,8 @@ export function NarrativeSection() {
           <div className="flex h-[500px]">
             {/* Sidebar */}
             <div className="w-64 bg-gray-50 border-r border-gray-200 p-4 hidden md:flex flex-col">
-              <div className="flex items-center gap-2 mb-8 px-2 text-emerald-500 font-bold">
-                <div className="w-6 h-6 bg-emerald-500 rounded-md"></div>
+              <div className="flex items-center gap-2 mb-8 px-2 text-[var(--iw-mkt-accent)] font-bold">
+                <div className="w-6 h-6 bg-[var(--iw-mkt-accent)] rounded-md"></div>
                 IntegrateWise
               </div>
               <nav className="space-y-1">
@@ -92,14 +92,14 @@ export function NarrativeSection() {
                     key={i}
                     className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium ${
                       item.active
-                        ? "bg-emerald-50 text-emerald-600"
-                        : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+                        ? "bg-[var(--iw-mkt-bg-secondary)] text-[var(--iw-mkt-accent)]"
+                        : "text-[var(--iw-mkt-text-secondary)] hover:bg-gray-100 hover:text-gray-900"
                     }`}
                   >
                     <item.icon className="w-4 h-4" />
                     <span>{item.label}</span>
                     {item.badge && (
-                      <span className="ml-auto bg-emerald-100 text-emerald-500 px-2 py-0.5 rounded-full text-xs">
+                      <span className="ml-auto bg-[var(--iw-mkt-accent-light)] text-[var(--iw-mkt-accent)] px-2 py-0.5 rounded-full text-xs">
                         {item.badge}
                       </span>
                     )}
@@ -107,11 +107,11 @@ export function NarrativeSection() {
                 ))}
               </nav>
               <div className="mt-auto space-y-1">
-                <div className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-100">
+                <div className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-[var(--iw-mkt-text-secondary)] hover:bg-gray-100">
                   <ShieldAlert className="w-4 h-4" />
                   <span>Security</span>
                 </div>
-                <div className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-100">
+                <div className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-[var(--iw-mkt-text-secondary)] hover:bg-gray-100">
                   <Settings className="w-4 h-4" />
                   <span>Settings</span>
                 </div>
@@ -124,10 +124,10 @@ export function NarrativeSection() {
                 <div className="flex justify-between items-center mb-8">
                   <div>
                     <h3 className="text-2xl font-bold text-gray-900 mb-1">Morning Overview</h3>
-                    <p className="text-gray-500 text-sm">Here's what needs your attention today.</p>
+                    <p className="text-[var(--iw-mkt-text-secondary)] text-sm">Here's what needs your attention today.</p>
                   </div>
-                  <div className="bg-emerald-50 text-emerald-600 border border-emerald-100 px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2">
-                    <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></div>
+                  <div className="bg-[var(--iw-mkt-bg-secondary)] text-[var(--iw-mkt-accent)] border border-emerald-100 px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2">
+                    <div className="w-2 h-2 rounded-full bg-[var(--iw-mkt-accent)] animate-pulse"></div>
                     System Healthy
                   </div>
                 </div>
@@ -148,7 +148,7 @@ export function NarrativeSection() {
                       key={i}
                       className="bg-white border border-gray-200 rounded-xl p-5 shadow-sm"
                     >
-                      <h4 className="text-gray-500 text-sm font-medium mb-2">{stat.title}</h4>
+                      <h4 className="text-[var(--iw-mkt-text-secondary)] text-sm font-medium mb-2">{stat.title}</h4>
                       <div className="text-3xl font-bold text-gray-900 mb-1">{stat.value}</div>
                       <div className={`text-sm text-${stat.color}-600`}>{stat.trend}</div>
                     </div>
@@ -183,7 +183,7 @@ export function NarrativeSection() {
                         <div className="mt-1">{activity.icon}</div>
                         <div>
                           <p className="text-gray-900 text-sm font-medium">{activity.action}</p>
-                          <p className="text-gray-500 text-xs">{activity.time}</p>
+                          <p className="text-[var(--iw-mkt-text-secondary)] text-xs">{activity.time}</p>
                         </div>
                       </div>
                     ))}
@@ -212,7 +212,7 @@ export function NarrativeSection() {
                   onClick={() => setDrawerState((prev) => (prev === "open" ? "peeking" : "open"))}
                 >
                   <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-600 shadow-sm shadow-emerald-200">
+                    <div className="w-8 h-8 rounded-full bg-[var(--iw-mkt-accent-light)] flex items-center justify-center text-[var(--iw-mkt-accent)] shadow-sm shadow-emerald-200">
                       <span className="text-sm font-black">L2</span>
                     </div>
                     <div>
@@ -225,10 +225,10 @@ export function NarrativeSection() {
                           </span>
                         )}
                       </h3>
-                      <p className="text-xs text-gray-500 font-medium">1 critical action waiting</p>
+                      <p className="text-xs text-[var(--iw-mkt-text-secondary)] font-medium">1 critical action waiting</p>
                     </div>
                   </div>
-                  <div className="text-emerald-600 bg-white shadow-sm border border-emerald-100 px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1">
+                  <div className="text-[var(--iw-mkt-accent)] bg-white shadow-sm border border-emerald-100 px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1">
                     Press ⌘J
                   </div>
                 </div>
@@ -237,7 +237,7 @@ export function NarrativeSection() {
                 <div className="p-6 flex-1 flex flex-col bg-gray-50/50 overflow-y-auto">
                   <div className="flex items-center justify-between mb-4">
                     <h4 className="text-sm font-bold text-gray-900">Critical Signals</h4>
-                    <span className="text-xs font-semibold text-emerald-600 hover:underline cursor-pointer">
+                    <span className="text-xs font-semibold text-[var(--iw-mkt-accent)] hover:underline cursor-pointer">
                       View all
                     </span>
                   </div>
@@ -259,19 +259,19 @@ export function NarrativeSection() {
                               Just now
                             </span>
                           </div>
-                          <p className="text-xs text-gray-600 mb-3 leading-relaxed">
+                          <p className="text-xs text-[var(--iw-mkt-text-secondary)] mb-3 leading-relaxed">
                             Customer missed payment and has an unresolved support ticket.
                           </p>
                           <div className="bg-gray-50 border border-gray-100 p-3 rounded-lg mb-3">
                             <p className="text-xs font-semibold text-gray-700 mb-1">
                               Suggested Action:
                             </p>
-                            <p className="text-xs text-gray-600">
+                            <p className="text-xs text-[var(--iw-mkt-text-secondary)]">
                               Send follow-up message and alert account manager.
                             </p>
                           </div>
                           <div className="flex gap-2">
-                            <button className="text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-1.5 px-3 rounded-md transition-colors flex items-center gap-1">
+                            <button className="text-xs bg-[var(--iw-mkt-accent)] hover:bg-[var(--iw-mkt-accent-hover)] text-white font-bold py-1.5 px-3 rounded-md transition-colors flex items-center gap-1">
                               Approve Action
                             </button>
                             <button className="text-xs bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold py-1.5 px-3 rounded-md transition-colors">

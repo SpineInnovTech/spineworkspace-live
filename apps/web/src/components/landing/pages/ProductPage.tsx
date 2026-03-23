@@ -153,7 +153,7 @@ export function ProductPage() {
             <CardContent className="space-y-4 p-8">
               {whyItMatters.map((item) => (
                 <div key={item} className="flex items-start gap-3">
-                  <div className="mt-1 flex h-8 w-8 items-center justify-center rounded-full bg-[#E8FFF5] text-[#0EA775]">
+                  <div className="mt-1 flex h-8 w-8 items-center justify-center rounded-full bg-[var(--iw-mkt-accent-light)] text-[var(--iw-mkt-accent)]">
                     <SearchCheck className="h-4 w-4" />
                   </div>
                   <p className="text-base leading-7 text-[#334155]">{item}</p>

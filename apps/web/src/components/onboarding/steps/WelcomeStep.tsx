@@ -61,64 +61,62 @@ export function WelcomeStep({ onComplete }: WelcomeStepProps) {
   };
 
   return (
-    <div className="max-w-2xl mx-auto">
+    <div className="max-w-2xl mx-auto w-full pt-4">
       {/* Header */}
-      <div className="text-center mb-8">
-        <h2 className="text-2xl font-bold text-[#2A3442] mb-2">
+      <div className="text-center mb-10">
+        <h2 className="text-[32px] font-extrabold text-[#1B2544] mb-3 tracking-tight">
           Welcome to IntegrateWise
         </h2>
-        <p className="text-[#7A8595]">
-          Your adaptive knowledge operating system
+        <p className="text-[15px] text-[#5F6E93] font-medium">
+          How do you plan to use IntegrateWise?
         </p>
       </div>
 
       {/* Use Case Selection */}
-      <div className="mb-8">
-        <h3 className="text-center text-[#2A3442] font-medium mb-6">
-          How will you use IntegrateWise?
-        </h3>
-        
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div className="mb-10 w-full max-w-3xl mx-auto">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           {USE_CASES.map((useCase) => {
             const Icon = useCase.icon;
             const isSelected = selected === useCase.id;
             
             return (
-              <motion.button
+              <button
                 key={useCase.id}
                 onClick={() => setSelected(useCase.id)}
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-                className={`flex flex-col items-center p-6 rounded-xl border-2 transition-all ${
+                className={`flex flex-col items-center p-8 rounded-2xl border-2 transition-all duration-200 w-full text-center ${
                   isSelected
-                    ? `${useCase.selectedBorder} ${useCase.selectedBg} shadow-sm`
-                    : `border-[#E1E5EB] bg-white hover:border-[#C5CCD6]`
+                    ? `border-[#0088FF] bg-[#F4F9FF] shadow-sm`
+                    : `border-[#E8ECF2] bg-white hover:border-[#D5DAE5] hover:shadow-sm`
                 }`}
               >
-                <div className={`w-12 h-12 rounded-lg ${useCase.bgColor} flex items-center justify-center mb-3`}>
-                  <Icon className={`w-6 h-6 ${useCase.iconColor}`} />
+                <div className={`w-14 h-14 rounded-full flex items-center justify-center mb-4 transition-colors ${
+                  isSelected ? 'bg-[#0088FF] text-white' : 'bg-[#F8FAFC] text-[#5F6E93]'
+                }`}>
+                  <Icon className="w-6 h-6" strokeWidth={1.5} />
                 </div>
-                <span className={`font-medium ${isSelected ? 'text-[#2A3442]' : 'text-[#2A3442]'}`}>
+                <span className={`text-[15px] font-bold mb-1.5 ${isSelected ? 'text-[#1B2544]' : 'text-[#1B2544]'}`}>
                   {useCase.label}
                 </span>
-                <span className="text-sm text-[#7A8595] mt-1 text-center">
+                <span className="text-[13px] text-[#7B8AAD] font-medium leading-relaxed">
                   {useCase.description}
                 </span>
-              </motion.button>
+              </button>
             );
           })}
         </div>
       </div>
 
       {/* Continue Button */}
-      <button
-        onClick={handleContinue}
-        disabled={!selected}
-        className="w-full flex items-center justify-center gap-2 px-6 py-3 bg-[#5A7AA0] text-white font-medium rounded-lg hover:bg-[#4A6A8A] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-      >
-        Continue
-        <ArrowRight className="w-4 h-4" />
-      </button>
+      <div className="flex justify-center">
+        <button
+          onClick={handleContinue}
+          disabled={!selected}
+          className="w-full max-w-[240px] flex items-center justify-center gap-2 px-6 py-3.5 bg-[#1B2544] text-white font-bold rounded-xl hover:bg-[#2A3B69] hover:-translate-y-0.5 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0 transition-all shadow-md"
+        >
+          Continue
+          <ArrowRight className="w-4 h-4 ml-1" />
+        </button>
+      </div>
     </div>
   );
 }
