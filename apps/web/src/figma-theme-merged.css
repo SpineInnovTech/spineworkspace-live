@@ -11,40 +11,40 @@
 :root {
   --font-size: 16px;
   
-  /* ===== Brand Colors (from globals.css) ===== */
-  /* Primary — Logo Blue */
-  --brand-blue: #4256AB;
-  --brand-blue-deep: #4152A1;
-  --brand-blue-light: #5A6FC0;
-  --brand-blue-dark: #354890;
-  --brand-blue-50: #EDF0FA;
-  --brand-blue-100: #D5DBEF;
-  --brand-blue-600: #3A4A96;
-  --brand-blue-800: #2A3570;
-  --brand-blue-900: #102A43;
+  /* ===== Brand Colors - Soft & Eye-Friendly ===== */
+  /* Primary — Soft Navy Blue (Cool, muted) */
+  --brand-blue: #5A7AA0;
+  --brand-blue-deep: #4A6A8A;
+  --brand-blue-light: #7A9AB8;
+  --brand-blue-dark: #3D4858;
+  --brand-blue-50: #F5F8FB;
+  --brand-blue-100: #E8EEF4;
+  --brand-blue-600: #5A7AA0;
+  --brand-blue-800: #3D4858;
+  --brand-blue-900: #1A2230;
   
-  /* Accent — Logo Pink */
-  --brand-pink: #EE4B75;
-  --brand-pink-dark: #D93D65;
-  --brand-pink-light: #FDE8EE;
+  /* Accent — Warm Coral (Warm, inviting) */
+  --brand-pink: #C97A8A;
+  --brand-pink-dark: #B86A7A;
+  --brand-pink-light: #D99AA8;
   
-  /* Semantic */
-  --brand-success: #3D8B6E;
-  --brand-warning: #D4883E;
-  --brand-danger: #DC4A4A;
-  --brand-purple: #7B5EA7;
+  /* Semantic - Softer for eye comfort */
+  --brand-success: #5BA88A;
+  --brand-warning: #D4A05A;
+  --brand-danger: #C75B5B;
+  --brand-purple: #8A8AB5;
   
-  /* ===== Neutral Palette (from globals.css) ===== */
-  --neutral-50: #F5F6FA;
-  --neutral-100: #EDF0F5;
-  --neutral-200: #D8DEE8;
-  --neutral-300: #B0B8C5;
-  --neutral-400: #8590A5;
-  --neutral-500: #6B7280;
-  --neutral-600: #4B5563;
-  --neutral-700: #374151;
-  --neutral-800: #1F2937;
-  --neutral-900: #111827;
+  /* ===== Neutral Palette - Warm & Soft ===== */
+  --neutral-50: #FAFBFC;
+  --neutral-100: #F0F2F5;
+  --neutral-200: #E1E5EB;
+  --neutral-300: #C5CCD6;
+  --neutral-400: #9AA5B3;
+  --neutral-500: #7A8595;
+  --neutral-600: #5A6575;
+  --neutral-700: #3D4858;
+  --neutral-800: #2A3442;
+  --neutral-900: #1A2230;
   
   /* ===== Theme Colors (from theme.css + globals.css) ===== */
   --background: var(--neutral-50);
@@ -68,10 +68,10 @@
   --accent: var(--neutral-200);
   --accent-foreground: var(--neutral-900);
   
-  --destructive: var(--brand-danger);
+  --destructive: #C75B5B;
   --destructive-foreground: #FFFFFF;
   
-  --border: var(--neutral-200);
+  --border: #E1E5EB;
   --input: transparent;
   --input-background: var(--neutral-100);
   --switch-background: var(--neutral-300);
@@ -134,27 +134,27 @@
   --iw-surface-enablement: #EE4B75;
 }
 
-/* Dark mode variables */
+/* Dark mode variables - Soft & Eye-Friendly */
 .dark {
-  --background: #0F1A26;
-  --foreground: #E8EDF3;
-  --card: #1A2B3D;
-  --card-foreground: #E8EDF3;
-  --popover: #1A2B3D;
-  --popover-foreground: #E8EDF3;
-  --primary: var(--brand-blue-light);
-  --primary-foreground: #0F1A26;
-  --secondary: #1F3349;
-  --secondary-foreground: #E8EDF3;
-  --muted: #1F3349;
-  --muted-foreground: #A3B1C7;
-  --accent: #253A52;
-  --accent-foreground: #E8EDF3;
-  --destructive: #F87171;
-  --destructive-foreground: #0F1A26;
-  --border: #2A4160;
+  --background: #1A2230;
+  --foreground: #E8EEF4;
+  --card: #222A38;
+  --card-foreground: #E8EEF4;
+  --popover: #222A38;
+  --popover-foreground: #E8EEF4;
+  --primary: #7A9AB8;
+  --primary-foreground: #1A2230;
+  --secondary: #2A3442;
+  --secondary-foreground: #E8EEF4;
+  --muted: #2A3442;
+  --muted-foreground: #9AA5B3;
+  --accent: #3D4858;
+  --accent-foreground: #E8EEF4;
+  --destructive: #D98A8A;
+  --destructive-foreground: #1A2230;
+  --border: #3D4858;
   --input: transparent;
-  --input-background: #1F3349;
+  --input-background: #2A3442;
 }
 
 /* Tailwind theme inline variables */

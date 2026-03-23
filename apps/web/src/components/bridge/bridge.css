@@ -6,7 +6,7 @@
   position: relative;
   overflow: hidden;
   padding: 2rem;
-  background: radial-gradient(circle at 50% 50%, #fdfdfd 0%, #ecf0f4 100%);
+  background: radial-gradient(circle at 50% 50%, #FAFBFC 0%, #F0F2F5 100%);
 }
 
 .floating-panel {
@@ -54,23 +54,23 @@
 }
 
 .band-data {
-  background: #38b2ac;
-  color: #38b2ac;
+  background: #6A9A9A;
+  color: #6A9A9A;
 }
 
 .band-memory {
-  background: #4299e1;
-  color: #4299e1;
+  background: #5A7AA0;
+  color: #5A7AA0;
 }
 
 .band-think {
-  background: #9b66ff;
-  color: #9b66ff;
+  background: #8A8AB5;
+  color: #8A8AB5;
 }
 
 .band-act {
-  background: #f64a8a;
-  color: #f64a8a;
+  background: #C97A8A;
+  color: #C97A8A;
 }
 
 .layer-band span {
