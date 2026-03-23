@@ -1,13 +1,13 @@
 /**
- * Onboarding Flow - Clean Architecture Implementation
+ * Onboarding Flow - 4-Step Redesigned UI
  * 
- * 6-Step Onboarding Journey:
- * 1. Identity (brand/domain selection)
- * 2. Domain (department/industry)
- * 3. Connectors (Flow A/B/C selection)
- * 4. Schema (entity type selection)
- * 5. AI Loader (Creamy Layer)
- * 6. Workplace Loading (Normalizer)
+ * 4-Step Onboarding Journey (matching screenshots):
+ * 1. Welcome (use case: Personal/Work/Business)
+ * 2. Profile (industry + department + company size)
+ * 3. Goals & Workspace (goals + workspace creation)
+ * 4. Connectors (data sources with Flow A/B/C)
+ * 
+ * PRINCIPLE: Schema is Backend IP - Frontend NEVER sees entity_type, field names, or schema structure.
  */
 
 import React, { useEffect, useRef, useState, useCallback } from 'react';
@@ -21,63 +21,51 @@ import {
 import { legacySpine } from '@/lib/api-client';
 import { useAuth } from '@/components/auth/auth-provider';
 
-// Step components
-import { IdentityStep } from './steps/IdentityStep';
-import { DomainStep } from './steps/DomainStep';
-import { ConnectorStep } from './steps/ConnectorStep';
-import { SchemaSelector } from './SchemaSelector';
+// Step components - New redesigned UI
+import { WelcomeStep } from './steps/WelcomeStep';
+import { ProfileStep } from './steps/ProfileStep';
+import { GoalsStep } from './steps/GoalsStep';
+import { ConnectorsStep } from './steps/ConnectorsStep';
 import { AILoader } from './AILoader';
 import { WorkplaceLoading } from './WorkplaceLoading';
 
 // Types
-interface ConnectorSelection {
-  provider: string;
-  entityTypes: string[];
-  flowType: 'A' | 'B' | 'C';
-}
-
 interface OnboardingData {
-  name?: string;
-  workspace?: string;
-  domain?: string;
+  useCase?: 'personal' | 'work' | 'business';
   industry?: string;
   department?: string;
-  connectors: ConnectorSelection[];
-  connectorSelectedIds?: string[];
-  connectorConnectedIds?: string[];
+  companySize?: string;
+  goal?: string;
+  workspaceName?: string;
+  workspaceType?: string;
+  connectors: string[];
   creamyJobId?: string;
 }
 
-const DOMAIN_METADATA_MAP: Record<string, string> = {
-  CUSTOMER_SUCCESS: 'CUSTOMER_SUCCESS',
-  SALES: 'SALES',
-  REVOPS: 'REVOPS',
-  MARKETING: 'MARKETING',
-  PRODUCT_ENGINEERING: 'PRODUCT_ENGINEERING',
-  FINANCE: 'FINANCE',
-  SERVICE: 'SERVICE',
-  PROCUREMENT: 'PROCUREMENT',
-  IT_ADMIN: 'IT_ADMIN',
-  STUDENT_TEACHER: 'STUDENT_TEACHER',
-  PERSONAL: 'PERSONAL',
-  BIZOPS: 'BIZOPS',
+// Map use case + department to domain
+const USE_CASE_DOMAINS: Record<string, Record<string, string>> = {
+  personal: { default: 'PERSONAL' },
+  work: { default: 'BIZOPS' },
+  business: {
+    SALES: 'SALES',
+    MARKETING: 'MARKETING',
+    REVOPS: 'REVOPS',
+    CUSTOMER_SUCCESS: 'CUSTOMER_SUCCESS',
+    ENGINEERING: 'PRODUCT_ENGINEERING',
+    PRODUCT: 'PRODUCT_ENGINEERING',
+    IT: 'PRODUCT_ENGINEERING',
+    OPERATIONS: 'BIZOPS',
+    SUPPLY_CHAIN: 'PROCUREMENT',
+    SERVICE_OPS: 'SERVICE',
+    PROJECT_MANAGEMENT: 'BIZOPS',
+    FINANCE: 'FINANCE',
+    LEGAL: 'BIZOPS',
+    HR: 'BIZOPS',
+    default: 'BIZOPS',
+  },
 };
 
-// UI domain → default department (12×11). Used only as a defensive fallback when
-// a legacy draft or older onboarding path didn't capture department explicitly.
-const DOMAIN_TO_DEFAULT_DEPARTMENT: Record<string, string> = {
-  CUSTOMER_SUCCESS: 'CUSTOMER_SUCCESS',
-  SALES: 'SALES',
-  REVOPS: 'REVOPS',
-  MARKETING: 'MARKETING',
-  PRODUCT_ENGINEERING: 'ENGINEERING',
-  FINANCE: 'FINANCE',
-  SERVICE: 'SUPPORT',
-  PROCUREMENT: 'SUPPLY_CHAIN',
-  BIZOPS: 'SALES',
-};
-
-// Department (trait) → activeCtx mapping for tenant_spine_config progressive hydration.
+// Department → activeCtx mapping
 const DEPARTMENT_CTX_MAP: Record<string, string> = {
   SALES: 'CTX_SALES',
   MARKETING: 'CTX_MARKETING',
@@ -86,21 +74,22 @@ const DEPARTMENT_CTX_MAP: Record<string, string> = {
   SUPPORT: 'CTX_SUPPORT',
   ENGINEERING: 'CTX_TECH',
   PRODUCT: 'CTX_PRODUCT',
+  IT: 'CTX_TECH',
+  OPERATIONS: 'CTX_BIZOPS',
+  SUPPLY_CHAIN: 'CTX_SUPPLY_CHAIN',
+  SERVICE_OPS: 'CTX_SERVICE_OPS',
+  PROJECT_MANAGEMENT: 'CTX_BIZOPS',
   FINANCE: 'CTX_FINANCE',
   LEGAL: 'CTX_LEGAL',
   HR: 'CTX_HR',
-  SUPPLY_CHAIN: 'CTX_SUPPLY_CHAIN',
-  SERVICE_OPS: 'CTX_SERVICE_OPS',
-  BIZOPS: 'CTX_BIZOPS',
+  default: 'CTX_BIZOPS',
 };
 
 const STEPS = [
-  { id: 'identity', label: 'Identity' },
-  { id: 'domain', label: 'Domain' },
-  { id: 'connectors', label: 'Connectors' },
-  { id: 'schema', label: 'Schema' },
-  { id: 'loader', label: 'AI Loader' },
-  { id: 'activate', label: 'Activate' },
+  { id: 'welcome', label: 'Welcome' },
+  { id: 'profile', label: 'Profile' },
+  { id: 'goals', label: 'Goals' },
+  { id: 'connectors', label: 'Connect' },
 ];
 
 interface OnboardingFlowProps {
@@ -112,14 +101,13 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
   const { user, updateUser } = useAuth();
   const storageKey = user?.id ? `iw_onboarding_draft_${user.id}` : null;
   const finishingRef = useRef(false);
-  const activationStartedRef = useRef(false);
 
   const [currentStep, setCurrentStep] = useState(0);
   const [data, setData] = useState<OnboardingData>({ connectors: [] });
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Restore onboarding draft (critical for OAuth redirects where /app unmounts).
+  // Restore draft
   useEffect(() => {
     if (!storageKey) return;
     try {
@@ -133,7 +121,7 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
     }
   }, [storageKey]);
 
-  // Persist draft across navigation.
+  // Persist draft
   useEffect(() => {
     if (!storageKey || finishingRef.current) return;
     try {
@@ -151,155 +139,126 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
     }
   }, [currentStep, data, storageKey]);
 
-  // Step 1: Identity - Brand/domain selection
-  const handleIdentityComplete = useCallback((identity: { name: string; workspace: string }) => {
-    setData(prev => ({
-      ...prev,
-      name: identity.name,
-      workspace: identity.workspace,
-    }));
+  // Step 1: Welcome - Use case selection
+  const handleWelcomeComplete = useCallback((welcomeData: { useCase: 'personal' | 'work' | 'business' }) => {
+    setData(prev => ({ ...prev, useCase: welcomeData.useCase }));
     setCurrentStep(1);
   }, []);
 
-  // Step 2: Domain - Department/industry selection
-  const handleDomainComplete = useCallback((domain: { domain: string; industry?: string; department?: string }) => {
+  // Step 2: Profile - Industry, Department, Company Size
+  const handleProfileComplete = useCallback((profileData: { industry: string; department: string; companySize: string }) => {
     setData(prev => ({
       ...prev,
-      domain: domain.domain,
-      industry: domain.industry,
-      department: domain.department,
+      industry: profileData.industry,
+      department: profileData.department,
+      companySize: profileData.companySize,
     }));
     setCurrentStep(2);
   }, []);
 
-  // Step 3: Connectors - OAuth flow for selected connectors
-  const handleConnectorsComplete = useCallback((connectors: ConnectorSelection[]) => {
-    const ids = connectors.map(c => c.provider);
+  // Step 3: Goals & Workspace
+  const handleGoalsComplete = useCallback((goalsData: { goal: string; workspaceName: string; workspaceType: string }) => {
     setData(prev => ({
       ...prev,
-      connectors,
-      connectorSelectedIds: ids,
-      connectorConnectedIds: ids,
+      goal: goalsData.goal,
+      workspaceName: goalsData.workspaceName,
+      workspaceType: goalsData.workspaceType,
     }));
     setCurrentStep(3);
   }, []);
 
-  const handleConnectorStateChange = useCallback(
-    (state: { selected: string[]; connected: string[] }) => {
-      setData(prev => ({
-        ...prev,
-        connectorSelectedIds: state.selected,
-        connectorConnectedIds: state.connected,
-      }));
-    },
-    []
-  );
-
-  // Step 4: Schema - Entity type selection
-  const handleSchemaSubmit = useCallback(async (selectedTypes: string[]) => {
+  // Step 4: Connectors - Launch workspace
+  const handleConnectorsComplete = useCallback(async (connectorsData: { connectors: string[] }) => {
     setIsLoading(true);
     setError(null);
-    
+
     try {
-      // Ensure tenant_spine_config is hydrated before Loader/Normalizer runs.
-      const department =
-        data.department || DOMAIN_TO_DEFAULT_DEPARTMENT[data.domain || ''] || 'SALES';
-      const connectedApps = Array.from(new Set(data.connectors.map(c => c.provider)));
+      // Resolve domain from use case + department
+      const useCase = data.useCase || 'business';
+      const department = data.department || 'OPERATIONS';
+      const domainMap = USE_CASE_DOMAINS[useCase] || USE_CASE_DOMAINS.business;
+      const domain = domainMap[department] || domainMap.default || 'BIZOPS';
+
+      // Initialize spine (backend handles schema internally)
+      const activeCtx = DEPARTMENT_CTX_MAP[department] || DEPARTMENT_CTX_MAP.default;
+      
       await legacySpine.initialize({
-        connectedApps,
+        connectedApps: connectorsData.connectors,
         role: department,
-        userName: data.name || user?.email?.split('@')[0] || 'User',
-        activeCtx: DEPARTMENT_CTX_MAP[department] || 'CTX_BIZOPS',
+        userName: data.workspaceName || user?.email?.split('@')[0] || 'User',
+        activeCtx,
         orgType: 'PRODUCT',
         industry: data.industry || null,
         departments: [department],
-        workspaceName: data.workspace || null,
+        workspaceName: data.workspaceName || null,
         linkKnowledgeUIToEntity360: 'yes',
       });
 
-      // Update connector with selected types (Flow A only)
-      const updatedConnectors = data.connectors.map(c =>
-        c.flowType === 'A'
-          ? {
-              ...c,
-              entityTypes: selectedTypes,
-            }
-          : c
-      );
-      
-      setData(prev => ({ ...prev, connectors: updatedConnectors }));
-      
-      // Initialize spine with schema
+      // Initialize spine via API
       const initData: InitializeSpineRequest = {
-        domain: data.domain as any,
+        domain: domain as any,
         industry: data.industry,
         department,
-        connectors: updatedConnectors,
+        connectors: connectorsData.connectors.map(id => ({ provider: id, flowType: 'A' })),
       };
-      
+
       const result = await initializeSpine(initData);
-      
-      // Store creamy job ID if Flow A connector
+
+      // Check for creamy job
       const creamyJob = result.syncJobs?.find(j => j.status === 'running');
       if (creamyJob) {
-        setData(prev => ({ ...prev, creamyJobId: creamyJob.jobId }));
-        setCurrentStep(4);
+        setData(prev => ({ ...prev, creamyJobId: creamyJob.jobId, connectors: connectorsData.connectors }));
+        setCurrentStep(4); // Show AI Loader
       } else {
-        setCurrentStep(5);
+        setData(prev => ({ ...prev, connectors: connectorsData.connectors }));
+        setCurrentStep(5); // Skip to Workplace Loading
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to initialize workspace');
+      setError(err instanceof Error ? err.message : 'Failed to launch workspace');
     } finally {
       setIsLoading(false);
     }
-  }, [data.connectors, data.department, data.domain, data.industry, data.name, data.workspace, user?.email]);
+  }, [data.department, data.industry, data.useCase, data.workspaceName, user?.email]);
 
-  // Step 5: AI Loader - Creamy Layer progress
+  // AI Loader complete
   const handleLoaderComplete = useCallback(() => {
     setCurrentStep(5);
   }, []);
 
-  const startActivation = useCallback(async () => {
-    if (activationStartedRef.current) return;
-    activationStartedRef.current = true;
+  // Workplace ready - complete onboarding
+  const handleWorkplaceReady = useCallback(async () => {
+    setIsLoading(true);
 
     try {
       await completeOnboarding({
         preferences: {
-          name: data.name,
-          workspace: data.workspace,
-          domain: data.domain,
+          useCase: data.useCase,
           industry: data.industry,
-          department:
-            data.department || DOMAIN_TO_DEFAULT_DEPARTMENT[data.domain || ''] || undefined,
+          department: data.department,
+          companySize: data.companySize,
+          goal: data.goal,
+          workspaceName: data.workspaceName,
+          workspaceType: data.workspaceType,
+          connectors: data.connectors,
         },
       });
-    } catch (err) {
-      activationStartedRef.current = false;
-      setError(err instanceof Error ? err.message : 'Failed to start activation');
-    }
-  }, [data.department, data.domain, data.industry, data.name, data.workspace]);
 
-  // Step 6: Workplace Loading - Normalizer progress
-  const handleWorkplaceReady = useCallback(async () => {
-    setIsLoading(true);
-    
-    try {
+      // Update user metadata
       if (user) {
-        const resolvedDepartment =
-          data.department || DOMAIN_TO_DEFAULT_DEPARTMENT[data.domain || ''] || undefined;
-        const metadata = {
-          onboarding_complete: true,
-          domain: DOMAIN_METADATA_MAP[data.domain || 'BIZOPS'] || 'BIZOPS',
-          userName: data.name || user.user_metadata?.name || user.email?.split('@')[0] || 'User',
-          department: resolvedDepartment,
-        };
+        const useCase = data.useCase || 'business';
+        const department = data.department || 'OPERATIONS';
+        const domainMap = USE_CASE_DOMAINS[useCase] || USE_CASE_DOMAINS.business;
+        const domain = domainMap[department] || domainMap.default || 'BIZOPS';
 
-        await updateUser(metadata);
-        localStorage.setItem(`iw_onboarding_${user.id}`, JSON.stringify(metadata));
+        await updateUser({
+          onboarding_complete: true,
+          domain,
+          department,
+          userName: data.workspaceName || user.user_metadata?.name || user.email?.split('@')[0] || 'User',
+        });
       }
 
-      // Clear the onboarding draft so future sessions don't "resume" onboarding.
+      // Clear draft
       finishingRef.current = true;
       if (storageKey) {
         try {
@@ -308,21 +267,18 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
           /* ignore */
         }
       }
-      
-      // Call parent onComplete
+
       onComplete();
-      
-      // Navigate to workspace
       navigate('/app');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to complete onboarding');
     } finally {
       setIsLoading(false);
     }
-  }, [data, navigate, onComplete, updateUser, user]);
+  }, [data, navigate, onComplete, storageKey, updateUser, user]);
 
   const handleBack = useCallback(() => {
-    if (currentStep > 0) {
+    if (currentStep > 0 && currentStep < 4) {
       setCurrentStep(prev => prev - 1);
     }
   }, [currentStep]);
@@ -331,51 +287,22 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
   const renderStep = () => {
     switch (currentStep) {
       case 0:
-        return (
-          <IdentityStep
-            onComplete={handleIdentityComplete}
-          />
-        );
+        return <WelcomeStep onComplete={handleWelcomeComplete} />;
       
       case 1:
-        return (
-          <DomainStep
-            onComplete={handleDomainComplete}
-            onBack={handleBack}
-          />
-        );
+        return <ProfileStep onComplete={handleProfileComplete} onBack={handleBack} />;
       
       case 2:
-        return (
-          <ConnectorStep
-            domain={data.domain || 'BIZOPS'}
-            initialSelected={data.connectorSelectedIds}
-            initialConnected={data.connectorConnectedIds}
-            onStateChange={handleConnectorStateChange}
-            onComplete={handleConnectorsComplete}
-            onBack={handleBack}
-          />
-        );
+        return <GoalsStep onComplete={handleGoalsComplete} onBack={handleBack} />;
       
       case 3:
-        const flowAConnector = data.connectors.find(c => c.flowType === 'A');
-        return (
-          <SchemaSelector
-            connector={flowAConnector?.provider || 'CRM'}
-            domain={data.domain || 'BIZOPS'}
-            industry={data.industry}
-            department={data.department}
-            onSubmit={handleSchemaSubmit}
-            onBack={handleBack}
-          />
-        );
+        return <ConnectorsStep onComplete={handleConnectorsComplete} onBack={handleBack} />;
       
       case 4:
-        const connector = data.connectors.find(c => c.flowType === 'A');
         return (
           <AILoader
             jobId={data.creamyJobId || ''}
-            connector={connector?.provider || 'CRM'}
+            connector={data.connectors[0] || 'CRM'}
             onComplete={handleLoaderComplete}
           />
         );
@@ -383,7 +310,7 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
       case 5:
         return (
           <WorkplaceLoading
-            onStart={startActivation}
+            onStart={async () => {}}
             onReady={handleWorkplaceReady}
           />
         );
@@ -394,62 +321,66 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-[#F7F8FA]">
       {/* Header */}
-      <header className="bg-white border-b border-gray-200">
+      <header className="bg-white border-b border-[#E1E5EB]">
         <div className="max-w-4xl mx-auto px-6 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center">
+              <div className="w-8 h-8 bg-gradient-to-br from-[#5A7AA0] to-[#C97A8A] rounded-lg flex items-center justify-center">
                 <span className="text-white font-bold text-sm">IW</span>
               </div>
-              <span className="font-semibold text-gray-900">IntegrateWise</span>
+              <span className="font-semibold text-[#2A3442]">IntegrateWise</span>
             </div>
-            <div className="text-sm text-gray-500">
-              {user?.email}
-            </div>
+            {currentStep < 4 && (
+              <div className="text-sm text-[#7A8595]">
+                Step {currentStep + 1} of 4
+              </div>
+            )}
           </div>
         </div>
       </header>
 
       {/* Progress bar */}
-      <div className="bg-white border-b border-gray-200">
-        <div className="max-w-4xl mx-auto px-6 py-4">
-          <div className="flex items-center justify-between">
-            {STEPS.map((step, index) => (
-              <div key={step.id} className="flex items-center">
-                <div className={`flex items-center gap-2 ${
-                  index <= currentStep ? 'text-blue-600' : 'text-gray-400'
-                }`}>
-                  <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium ${
-                    index < currentStep
-                      ? 'bg-blue-600 text-white'
-                      : index === currentStep
-                      ? 'bg-blue-100 text-blue-700 border-2 border-blue-600'
-                      : 'bg-gray-100 text-gray-500'
+      {currentStep < 4 && (
+        <div className="bg-white border-b border-[#E1E5EB]">
+          <div className="max-w-4xl mx-auto px-6 py-4">
+            <div className="flex items-center">
+              {STEPS.map((step, index) => (
+                <div key={step.id} className="flex items-center flex-1">
+                  <div className={`flex items-center gap-2 ${
+                    index <= currentStep ? 'text-[#5A7AA0]' : 'text-[#C5CCD6]'
                   }`}>
-                    {index < currentStep ? (
-                      <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                      </svg>
-                    ) : (
-                      index + 1
-                    )}
+                    <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium transition-all ${
+                      index < currentStep
+                        ? 'bg-[#5A7AA0] text-white'
+                        : index === currentStep
+                        ? 'bg-blue-50 text-[#5A7AA0] border-2 border-[#5A7AA0]'
+                        : 'bg-[#F0F2F5] text-[#9AA5B3]'
+                    }`}>
+                      {index < currentStep ? (
+                        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                        </svg>
+                      ) : (
+                        index + 1
+                      )}
+                    </div>
+                    <span className="hidden sm:block text-sm font-medium">
+                      {step.label}
+                    </span>
                   </div>
-                  <span className="hidden sm:block text-sm font-medium">
-                    {step.label}
-                  </span>
+                  {index < STEPS.length - 1 && (
+                    <div className={`flex-1 h-0.5 mx-2 ${
+                      index < currentStep ? 'bg-[#5A7AA0]' : 'bg-[#E1E5EB]'
+                    }`} />
+                  )}
                 </div>
-                {index < STEPS.length - 1 && (
-                  <div className={`w-8 sm:w-12 h-0.5 mx-2 ${
-                    index < currentStep ? 'bg-blue-600' : 'bg-gray-200'
-                  }`} />
-                )}
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
       {/* Main content */}
       <main className="max-w-4xl mx-auto px-6 py-12">
