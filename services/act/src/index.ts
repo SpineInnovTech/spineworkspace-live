@@ -319,9 +319,50 @@ app.post("/execute", async (c) => {
       console.warn(`[Act] PIPELINE service not bound - cannot re-ingest result (KT Note violation)`);
     }
 
-    // 5. Update action metadata (NOT Spine truth - this is workflow state only)
+    // 5. OUTCOME LEARNING: Send feedback to Think service for cognitive loop completion
+    // This enables the AI to learn from action outcomes and refine rules over time
+    if (c.env.THINK) {
+      try {
+        const outcomeFeedback = {
+          action_id: entityId,
+          proposal_id: actionProposalId,
+          tenant_id: tenantId,
+          entity_type: proposal.entity_type || "unknown",
+          entity_id: proposal.spine_id || proposal.params?.entity_id || "unknown",
+          action_type: proposal.action_type || proposal.action_key || "unknown",
+          success: executionResult.success,
+          outcome_summary: executionResult.success 
+            ? `Action executed successfully via ${executionResult.connector_used || "unknown"}`
+            : `Action failed: ${executionResult.connector_error || "Unknown error"}`,
+          error_details: executionResult.connector_error,
+          execution_time_ms: Date.now() - new Date(executionResult.executed_at).getTime(),
+          correlation_id: correlationId,
+          triggered_by_rules: proposal.triggered_by_rules || [], // Rules that triggered this action
+        };
 
-    // 5. Update Supabase with execution result
+        await c.env.THINK.fetch(
+          new Request("http://think/v1/outcome/feedback", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "x-tenant-id": tenantId,
+              "x-correlation-id": correlationId,
+            },
+            body: JSON.stringify(outcomeFeedback),
+          })
+        );
+        console.log(`[Act] Sent outcome feedback to Think service for learning`);
+      } catch (thinkErr: any) {
+        console.warn(`[Act] Outcome feedback to Think failed: ${thinkErr.message}`);
+        // Non-blocking - don't fail execution if learning fails
+      }
+    } else {
+      console.warn(`[Act] THINK service not bound - cannot send outcome feedback`);
+    }
+
+    // 6. Update action metadata (NOT Spine truth - this is workflow state only)
+
+    // Update Supabase with execution result
     try {
       await fetch(
         `${c.env.SUPABASE_URL}/rest/v1/actions?id=eq.${entityId}&tenant_id=eq.${tenantId}`,
@@ -343,7 +384,7 @@ app.post("/execute", async (c) => {
       /* non-blocking */
     }
 
-    // 6. Audit trail
+    // 7. Audit trail
     try {
       await c.env.DB.prepare(
         `
