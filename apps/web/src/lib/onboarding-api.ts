@@ -135,10 +135,11 @@ export async function initiateConnectorOAuth(
 ): Promise<{ authUrl: string; state: string } | null> {
   try {
     const result = await connector.authorize(provider);
-    if (result.state) {
-      sessionStorage.setItem("oauth_state", result.state);
+    if (!result?.authUrl || !result?.state || result?.authReady === false) {
+      return null;
     }
-    return result;
+    sessionStorage.setItem("oauth_state", result.state);
+    return { authUrl: result.authUrl, state: result.state };
   } catch {
     console.warn(`[Onboarding] OAuth for ${provider} failed — skipping`);
     return null;

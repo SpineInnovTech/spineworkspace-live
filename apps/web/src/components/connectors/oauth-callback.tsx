@@ -8,7 +8,7 @@
  * Route: /oauth/callback/:provider
  */
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { useParams, useSearchParams, useNavigate } from "react-router";
 import { connector } from "@/lib/api-client";
 import { CheckCircle, XCircle, Loader2 } from "lucide-react";
@@ -21,6 +21,21 @@ export function OAuthCallbackPage() {
   const navigate = useNavigate();
   const [status, setStatus] = useState<CallbackStatus>("processing");
   const [message, setMessage] = useState("Connecting your account...");
+  const onboardingResume = sessionStorage.getItem("iw_onboarding_resume") === "1";
+  const onboardingResumeUrl = sessionStorage.getItem("iw_onboarding_resume_url") || "/app";
+
+  const finishRedirect = useCallback(
+    (qs: string) => {
+      if (onboardingResume) {
+        sessionStorage.removeItem("iw_onboarding_resume");
+        sessionStorage.removeItem("iw_onboarding_resume_url");
+        setTimeout(() => navigate(`${onboardingResumeUrl}${qs}`), 1200);
+        return;
+      }
+      setTimeout(() => navigate(`/app/work/integrations${qs}`), 1200);
+    },
+    [navigate, onboardingResume, onboardingResumeUrl]
+  );
 
   useEffect(() => {
     async function exchangeCode() {
@@ -31,14 +46,14 @@ export function OAuthCallbackPage() {
       if (error) {
         setStatus("error");
         setMessage(`Authorization denied: ${error}`);
-        setTimeout(() => navigate("/app/work/integrations?error=" + error), 3000);
+        finishRedirect("?error=" + encodeURIComponent(error));
         return;
       }
 
       if (!code || !provider) {
         setStatus("error");
         setMessage("Missing authorization code or provider");
-        setTimeout(() => navigate("/app/work/integrations?error=missing_code"), 3000);
+        finishRedirect("?error=missing_code");
         return;
       }
 
@@ -49,7 +64,7 @@ export function OAuthCallbackPage() {
       if (!state || state !== storedState) {
         setStatus("error");
         setMessage("Invalid OAuth state — possible CSRF attack");
-        setTimeout(() => navigate("/app/work/integrations?error=csrf_mismatch"), 3000);
+        finishRedirect("?error=csrf_mismatch");
         return;
       }
 
@@ -58,17 +73,20 @@ export function OAuthCallbackPage() {
         if (result) {
           setStatus("success");
           setMessage(`${provider} connected successfully!`);
-          setTimeout(() => navigate("/app/work/integrations?connected=" + provider), 2000);
+          // Hint onboarding flow to mark this provider as connected after redirect.
+          sessionStorage.setItem("iw_onboarding_last_connected_provider", provider);
+          sessionStorage.setItem("iw_onboarding_last_connected_at", String(Date.now()));
+          finishRedirect("?connected=" + encodeURIComponent(provider));
         }
       } catch (err: any) {
         setStatus("error");
         setMessage(err?.message || "Failed to complete OAuth exchange");
-        setTimeout(() => navigate("/app/work/integrations?error=exchange_failed"), 3000);
+        finishRedirect("?error=exchange_failed");
       }
     }
 
     exchangeCode();
-  }, [provider, searchParams, navigate]);
+  }, [finishRedirect, provider, searchParams]);
 
   return (
     <div className="min-h-screen bg-[#0C1222] flex items-center justify-center">

@@ -1,13 +1,52 @@
-# IntegrateWise OS — Agent Instructions
+# IntegrateWise — Agent Instructions
 
-> **Architecture v3.7** — March 18, 2026  
+> **Knowledge Workspace over the Spine, empowered by AI**  
+> **Tagline**: "AI thinks in context — and works for approvals"  
+> **Architecture v4.0** — March 23, 2026  
 > **Founder & CEO:** Nirmal Prince J | IntegrateWise LLP | Bengaluru, India
+
+---
+
+## 🏗️ CRITICAL: Frontend-Backend Separation
+
+**Frontend and Backend are DISCONNECTED worlds.**
+
+```
+┌─────────────────────────────────────┐         ┌─────────────────────────────────────┐
+│           FRONTEND (L1)             │◄───────►│           BACKEND (L1/L2)           │
+│                                     │  HTTPS  │                                     │
+│  • TODAY view, Accounts, Tasks      │  JSON   │  • Schema Resolution (Backend IP)   │
+│  • Health: "85% Healthy"            │  Only   │  • BFF Transformation               │
+│  • Revenue: "$2.4M"                 │         │  • Paywall-Gated Sync               │
+│                                     │         │  • Domain Accelerators              │
+│  **NEVER knows:**                   │         │                                     │
+│  ❌ entity_type                     │         │  **Transforms:**                    │
+│  ❌ health_score, arr               │         │  health_score: 85 → "85% Healthy"   │
+│  ❌ Schema structure                │         │  arr: 2400000 → "$2.4M"             │
+│  ❌ Sync state                      │         │                                     │
+└─────────────────────────────────────┘         └─────────────────────────────────────┘
+```
+
+**Golden Rules:**
+1. **Schema is Backend IP** — Never expose `entity_type`, field names, or schema structure
+2. **BFF Pattern** — Workflow service transforms schema data to organic views
+3. **API Contracts** — Frontend ONLY uses `/api/v1/workspace/*` and `/api/v1/twin/*`
+4. **Sync is Invisible** — Frontend sees data freshness, never sync configuration
+
+**Read:** `docs/FRONTEND_BACKEND_SEPARATION.md` for complete architecture.
 
 ---
 
 ## Project Overview
 
-**IntegrateWise OS** is a **Universal Cognitive Operating System** — a knowledge workspace that connects your full tech stack (CRM, support, productivity, docs, chat) into one living graph. The **Spine (SSOT)** is the single source of truth; AI thinks in context and waits for your approval before acting.
+**IntegrateWise** is a **Knowledge Workspace empowered by AI and the Spine**.
+
+It combines three capabilities into one unified system:
+1. **A Workspace for Daily Work** — Clean environment for entities, tasks, goals, records
+2. **A Contextual Intelligence Layer** — AI reasons over structured truth and evidence
+3. **A Governed Action Model** — Approval-first operating model
+
+The **Spine** is the foundational intelligence layer — structured source of truth connecting entities, relationships, signals, and evidence. The Knowledge Workspace is built **on top of** the Spine.
 
 **Key URLs:**
 
@@ -58,75 +97,77 @@
 
 ```
 integratewise/
-├── apps/                          # Frontend applications
+├── apps/                          # FRONTEND — Schema-free, organic views only
 │   ├── web/                       # Main SPA (Vite + React 18) — THE frontend
-│   │   ├── src/                   # Source code
-│   │   ├── e2e/                   # Playwright E2E tests
-│   │   ├── public/                # Static assets
-│   │   ├── package.json           # App dependencies
-│   │   ├── vite.config.ts         # Vite configuration
-│   │   ├── tsconfig.json          # TypeScript config
-│   │   └── playwright.config.ts   # E2E test config
-│   ├── dev-portal/                # Ops Portal (Next.js) — optional
-│   ├── desktop/                   # Placeholder
-│   └── mobile/                    # Placeholder
+│   │   ├── src/
+│   │   │   ├── api/               # API client (workspace-api.ts) — NO sync APIs
+│   │   │   ├── components/        # UI components — display organic views
+│   │   │   └── hooks/             # React Query hooks — useTodayView(), useAccounts()
+│   │   └── ...
+│   └── ...
 │
-├── services/                      # Cloudflare Workers (21 services)
-│   ├── gateway/                   # Service ① — API Gateway (routes ALL requests)
-│   ├── connector/                 # Service ② — Connector Service (Loader + MCP + Store)
-│   ├── pipeline/                  # Service ③ — Pipeline (Normalizer + spine-v2)
-│   ├── intelligence/              # Service ④ — Intelligence Engine (Think + Act + Govern + Agents)
-│   ├── knowledge/                 # Service ⑤ — Knowledge Service
-│   ├── workflow/                  # Service ⑥ — BFF (Backend-for-Frontend)
-│   ├── l2/                        # Service ⑦ — L2 APIs
-│   ├── webhook-ingress/           # Service ⑧ — Webhook receiver
-│   ├── admin/                     # Internal — Tenant/user CRUD
-│   ├── billing/                   # Internal — Plans, subscriptions
-│   ├── tenants/                   # Internal — Tenant context
-│   └── ... (component services used by consolidated workers)
+├── services/                      # BACKEND — Schema resolution, BFF transformation
+│   ├── gateway/                   # API Gateway — JWT, routing, response filtering
+│   ├── connector/                 # Connector Service — Paywall-gated sync
+│   │   ├── src/
+│   │   │   ├── entitlement-gate.ts    # Plan validation
+│   │   │   ├── sync-producer.ts       # Queue with idempotency
+│   │   │   └── sync-consumer.ts       # DLQ, retry logic
+│   │   └── ...
+│   ├── pipeline/                  # Pipeline — 8-stage normalization, schema enforcement
+│   ├── intelligence/              # L2 Intelligence — Twin, predictions, ⌘J overlay
+│   ├── workflow/                  # L1 BFF — Schema → Organic transformation
+│   │   ├── src/
+│   │   │   └── transformers/
+│   │   │       └── today-transformer.ts   # entity_type/field → display view
+│   │   └── ...
+│   ├── knowledge/                 # Knowledge Service — Flow B (docs, context)
+│   └── ...
 │
-├── packages/                      # Shared TypeScript packages (16 packages)
-│   ├── types/                     # Shared TypeScript types
-│   ├── config/                    # Shared configuration
-│   ├── rbac/                      # Role-based access control
-│   ├── supabase/                  # Supabase client utilities
-│   ├── connectors/                # Connector adapters and catalog
-│   ├── connector-utils/           # Connector helpers
-│   ├── connector-contracts/       # Connector API contracts
-│   ├── db/                        # Database utilities
-│   ├── lib/                       # Shared library code
-│   ├── api/                       # API client code
-│   ├── webhooks/                  # Webhook verification helpers
-│   ├── accelerators/              # Accelerator logic
-│   ├── analytics/                 # Analytics helpers
-│   ├── tenancy/                   # Tenancy utilities
-│   └── integration-tests/         # Shared test setup
+├── packages/                      # Shared packages
+│   ├── types/
+│   │   ├── src/
+│   │   │   ├── sync-entitlements.ts   # Plan-based sync limits
+│   │   │   ├── api-contracts.ts       # Frontend-safe API types
+│   │   │   └── adaptive-schema.ts     # Backend-only schema resolution
+│   │   └── ...
+│   ├── accelerators/
+│   │   └── src/
+│   │       ├── sync-registry.ts       # Domain Accelerator scoping
+│   │       └── ...
+│   └── lib/
+│       └── src/
+│           ├── correlation.ts     # Tracing
+│           └── logging.ts         # Structured logging
 │
-├── docs/                          # Architecture and operational docs (80+ files)
-├── scripts/                       # Deployment and utility scripts
-├── sql-migrations/                # Supabase PostgreSQL migrations
-├── public/                        # Static assets + No-Hallucination Library
-├── configs/                       # Shared build configs
-├── .cursor/rules/                 # Cursor IDE rules (15 rule files)
-├── .vscode/                       # VS Code settings and tasks
-├── package.json                   # Root package with workspace scripts
-├── pnpm-workspace.yaml            # pnpm workspace definition
-├── turbo.json                     # Turborepo pipeline config
-├── lefthook.yml                   # Git hooks (pre-commit, pre-push)
-├── tsconfig.base.json             # Base TypeScript configuration
-└── .prettierrc                    # Code formatting rules
+├── docs/                          # Architecture docs
+│   ├── FRONTEND_BACKEND_SEPARATION.md      # ⭐ CRITICAL: Separation architecture
+│   ├── PAYWALL_SYNC_DOMAIN_ACCELERATORS.md # ⭐ CRITICAL: Sync & paywall
+│   └── ...
+│
+├── sql-migrations/                # Database
+│   └── xxx_sync_entitlements_and_paywall.sql  # Tenant sync config, DLQ, retention
+│
+└── ...
 ```
 
-### Service Architecture
+### Service Architecture (Consolidated Workers)
 
-Services are categorized by runtime model:
+| Type | Services | Purpose | Frontend-Accessible |
+|------|----------|---------|---------------------|
+| **Gateway** | gateway | JWT, routing, response filtering | ✅ All traffic |
+| **L1 Workspace** | workflow (BFF) | Schema → Organic transformation | ✅ `/workspace/*` |
+| **L2 Intelligence** | intelligence | Twin, predictions, insights | ✅ `/twin/*`, `/intelligence/*` |
+| **Sync & Ingest** | connector, pipeline | Paywall-gated sync, 8-stage pipeline | ❌ Internal only |
+| **Knowledge** | knowledge | Flow B docs, context | ⚠️ Read-only via L1 |
+| **Webhook** | webhook-ingress | Provider webhooks | ❌ Internal only |
+| **Internal** | admin, billing, tenants | User/tenant/plan management | ❌ Internal only |
 
-| Type              | Services                                                                          | Description                                               |
-| ----------------- | --------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| **Gateway**       | gateway                                                                           | Single ingress; JWT auth; routes to all downstream        |
-| **Bound Workers** | connector, pipeline, intelligence, knowledge, workflow (BFF), l2, webhook-ingress | Separate Workers; Gateway binds to them                   |
-| **Internal**      | admin, billing, tenants                                                           | Run inside Gateway process                                |
-| **Component**     | loader, mcp-connector, store, normalizer, spine-v2, think, act, govern, agents    | Imported by consolidated Workers; not deployed standalone |
+**Component Services** (imported, not standalone): loader, normalizer, spine-v2, think, act, govern
+
+**Frontend Access Rules:**
+- ✅ Frontend calls: `/api/v1/workspace/*`, `/api/v1/twin/*`
+- ❌ Frontend NEVER calls: `/api/v1/connectors/*`, `/api/v1/pipeline/*`, `/api/v1/sync/*`
 
 ---
 
@@ -382,6 +423,63 @@ npx lefthook install
 
 ---
 
+## Sync Architecture (Paywall-Gated)
+
+**Domain Accelerator-Driven Sync:**
+
+```
+Tenant Onboarding
+       │
+       ▼
+┌──────────────┐    ┌──────────────┐    ┌──────────────┐
+│ Select Plan  │───▶│ Pick Domain  │───▶│ Connect Tools│
+│ (Free→Ent)   │    │ Accelerator  │    │ (OAuth)      │
+└──────────────┘    └──────────────┘    └──────────────┘
+                                               │
+       ┌───────────────────────────────────────┘
+       ▼
+┌──────────────────────────────────────────────────────┐
+│                 SYNC ENTITLEMENT GATE                │
+│  • Validate plan tier allows connector               │
+│  • Check sync frequency (Free=daily, Ent=15min)      │
+│  • Enforce record quotas (Free=10K/mo, Ent=unlim)    │
+│  • Verify accelerator access (CS Growth, Rev Intel)  │
+└──────────────────────────────────────────────────────┘
+       │
+       ▼
+┌──────────────┐    ┌──────────────┐    ┌──────────────┐
+│ Creamy Load  │───▶│   Pipeline   │───▶│   Spine      │
+│ (<2 min)     │    │ (8 stages)   │    │  (SSOT)      │
+│ 90 days core │    │ Schema-bound │    │              │
+└──────────────┘    └──────────────┘    └──────────────┘
+       │
+       ▼
+┌──────────────┐    ┌──────────────┐
+│  Full Load   │    │  Delta Sync  │
+│ (background) │    │ (15min +     │
+│ Historical   │    │  webhooks)   │
+└──────────────┘    └──────────────┘
+```
+
+**Plan Tiers:**
+
+| Plan | Sync Frequency | Historical | Connectors | Records/Mo | Accelerators |
+|------|---------------|------------|------------|------------|--------------|
+| Free | Daily (24h) | 30 days | 1 | 10,000 | Foundation |
+| Starter | 4-hour | 90 days | 3 | 50,000 | +CS Growth |
+| Pro | 1-hour + webhooks | 1 year | 10 | 500,000 | All standard |
+| Enterprise | 15-min + real-time | Unlimited | Unlimited | Unlimited | All + Custom |
+
+**Key Files:**
+- `packages/types/src/sync-entitlements.ts` — Entitlement matrix
+- `packages/accelerators/src/sync-registry.ts` — Accelerator scopes
+- `services/connector/src/entitlement-gate.ts` — Validation logic
+- `sql-migrations/xxx_sync_entitlements_and_paywall.sql` — DB schema
+
+**Read:** `docs/PAYWALL_SYNC_DOMAIN_ACCELERATORS.md`
+
+---
+
 ## Security Considerations
 
 ### Authentication & Authorization
@@ -525,8 +623,9 @@ Full narrative: `docs/INTEGRATEWISE_PORTFOLIO.md` §6.
 
 ## Execution Hard Rules (Non-Negotiable)
 
-**Read and follow `.cursor/rules/hard-rules-execution.mdc`** — 15 rules governing every action:
+**Read and follow `.cursor/rules/hard-rules-execution.mdc`** — 15 rules governing every action, plus **NEW** rules for separation:
 
+### Original 15 Rules
 1. **Marketing Sophistication** (95% product match)
 2. **Mobile-First Absolute** (375px → 768px → 1024px+)
 3. **Conversion Obsession** (clear CTAs, A/B testing)
@@ -543,6 +642,17 @@ Full narrative: `docs/INTEGRATEWISE_PORTFOLIO.md` §6.
 14. **Goals and Metrics Must Be Trackable** (measurable outcomes)
 15. **Schema-Bound Fetch** (extract only what schema defines)
 
+### NEW: Frontend-Backend Separation Rules
+16. **Schema is Backend IP** — NEVER expose `entity_type`, field names, or schema metadata to frontend
+17. **BFF Pattern Mandatory** — All data passes through Workflow transformer (schema → organic)
+18. **API Contract Boundaries** — Frontend ONLY uses `/workspace/*` and `/twin/*` routes
+19. **Sync is Invisible** — Frontend sees data freshness, never sync state or configuration
+
+### NEW: Paywall & Entitlement Rules
+20. **Plan-Gated Everything** — All sync operations validate entitlements first
+21. **Accelerator-Scoped Data** — Domain Accelerators define what entities/fields sync
+22. **Quota Enforcement** — Hard limits on records, connectors, frequency per plan
+
 **Violation = stop, fix, then proceed.**
 
 ---
@@ -551,32 +661,38 @@ Full narrative: `docs/INTEGRATEWISE_PORTFOLIO.md` §6.
 
 When working on specific areas, read the corresponding Cursor rules:
 
-| Area                  | Rule File                                            |
-| --------------------- | ---------------------------------------------------- |
-| Event queues, DLQ     | `.cursor/rules/event-queue-dlq.mdc`                  |
-| AI context, grounding | `.cursor/rules/ai-context-no-hallucination.mdc`      |
-| Execution flows       | `.cursor/rules/execution-flows-and-modules.mdc`      |
-| User journeys         | `.cursor/rules/user-journey-copilot.mdc`             |
-| Spine wiring          | `.cursor/rules/spine-ssot-wiring.mdc`                |
-| Workspace hardening   | `.cursor/rules/workspace-hardening.mdc`              |
-| Workspace view model  | `.cursor/rules/workspace-view-model.mdc`             |
-| Supabase/Postgres     | `.cursor/rules/supabase-postgres-best-practices.mdc` |
+| Area | Rule File | Doc Reference |
+|------|-----------|---------------|
+| **Frontend-Backend Separation** | `.cursor/rules/frontend-backend-separation.mdc` | `docs/FRONTEND_BACKEND_SEPARATION.md` |
+| **Paywall & Sync** | `.cursor/rules/paywall-sync-gating.mdc` | `docs/PAYWALL_SYNC_DOMAIN_ACCELERATORS.md` |
+| **Event queues, DLQ** | `.cursor/rules/event-queue-dlq.mdc` | `docs/EVENT_DRIVEN_QUEUE_CHECKLIST.md` |
+| **AI context, grounding** | `.cursor/rules/ai-context-no-hallucination.mdc` | `public/NO_HALLUCINATION_LIBRARY.md` |
+| **Execution flows** | `.cursor/rules/execution-flows-and-modules.mdc` | — |
+| **User journeys** | `.cursor/rules/user-journey-copilot.mdc` | — |
+| **Spine wiring** | `.cursor/rules/spine-ssot-wiring.mdc` | — |
+| **Workspace hardening** | `.cursor/rules/workspace-hardening.mdc` | — |
+| **Workspace view model** | `.cursor/rules/workspace-view-model.mdc` | — |
+| **Supabase/Postgres** | `.cursor/rules/supabase-postgres-best-practices.mdc` | — |
 
 ---
 
 ## Key Documentation
 
-| Document                                | Purpose                                                       |
-| --------------------------------------- | ------------------------------------------------------------- |
-| `CLAUDE.md`                             | **Agent navigation** — structure, quick start, key files      |
-| `docs/TECHNICAL_DOCUMENT.md`            | Technical reference — terminology, architecture, API pointers |
-| `docs/REPO_STRUCTURE.md`                | Monorepo layout — where to put new code                       |
-| `docs/GETTING_STARTED.md`               | Install, dev, build, deploy instructions                      |
-| `docs/INFRASTRUCTURE_MAP.md`            | Single source of truth for infra (Supabase + Cloudflare)      |
-| `docs/API_ROUTES.md`                    | Route table (Gateway → Workers)                               |
-| `docs/SECRETS_CHECKLIST.md`             | Cloudflare secrets configuration                              |
-| `docs/BEST_PRACTICES_IMPLEMENTATION.md` | Guardrails, integration, security, observability              |
-| `public/NO_HALLUCINATION_LIBRARY.md`    | AI grounding files                                            |
+| Document | Purpose | Priority |
+|----------|---------|----------|
+| `CLAUDE.md` | **Agent navigation** — structure, quick start, key files | ⭐⭐⭐ |
+| `docs/FRONTEND_BACKEND_SEPARATION.md` | **CRITICAL** — Frontend/Backend separation architecture | ⭐⭐⭐ |
+| `docs/PAYWALL_SYNC_DOMAIN_ACCELERATORS.md` | **CRITICAL** — Paywall-gated sync, Domain Accelerators | ⭐⭐⭐ |
+| `docs/THREE_LAYER_ARCHITECTURE.md` | L0 (Onboard) → L1 (Workspace) → L2 (Intelligence) | ⭐⭐⭐ |
+| `docs/TECHNICAL_DOCUMENT.md` | Technical reference — terminology, architecture, API pointers | ⭐⭐ |
+| `docs/REPO_STRUCTURE.md` | Monorepo layout — where to put new code | ⭐⭐ |
+| `docs/GETTING_STARTED.md` | Install, dev, build, deploy instructions | ⭐⭐ |
+| `docs/API_ROUTES.md` | Route table (Gateway → Workers) | ⭐⭐ |
+| `docs/INFRASTRUCTURE_MAP.md` | Single source of truth for infra (Supabase + Cloudflare) | ⭐ |
+| `docs/SECRETS_CHECKLIST.md` | Cloudflare secrets configuration | ⭐ |
+| `docs/BEST_PRACTICES_IMPLEMENTATION.md` | Guardrails, integration, security, observability | ⭐⭐ |
+| `docs/EVENT_DRIVEN_QUEUE_CHECKLIST.md` | Queues, DLQ, retries, event design | ⭐⭐ |
+| `public/NO_HALLUCINATION_LIBRARY.md` | AI grounding files | ⭐⭐ |
 
 ---
 

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { motion } from "motion/react";
-import { Mail, Lock, Eye, EyeOff, ArrowRight, Loader2 } from "lucide-react";
-import { Logo, LogoMark } from "../landing/Logo";
+import { Mail, Lock, Eye, EyeOff, ArrowRight, Loader2, Key } from "lucide-react";
+import { LogoMark } from "../landing/Logo";
 
 interface LoginPageProps {
   onLogin?: (email: string, password: string) => void;
@@ -22,11 +22,9 @@ export function LoginPage({
   onSignUp = () => {},
   onForgotPassword = () => {},
   onGoogleLogin,
-  onGitHubLogin,
   error,
   loading,
   googleLoading,
-  githubLoading,
 }: LoginPageProps) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -39,59 +37,58 @@ export function LoginPage({
   };
 
   return (
-    <div className="min-h-screen flex bg-[#0C1222]">
+    <div className="min-h-screen flex bg-brand-bg font-sans">
       {/* Left — Brand Panel */}
-      <div className="hidden lg:flex lg:w-[480px] xl:w-[520px] bg-gradient-to-br from-[#0C1222] to-[#131B2E] flex-col justify-between p-10 relative overflow-hidden">
-        <div className="absolute inset-0 opacity-5">
+      <div className="hidden lg:flex lg:w-[480px] xl:w-[560px] bg-[#364789] flex-col justify-between p-12 relative overflow-hidden">
+        {/* Subtle background concentric rings overlay */}
+        <div className="absolute inset-0 opacity-[0.03] pointer-events-none flex items-center justify-center">
           {[...Array(6)].map((_, i) => (
             <div
               key={i}
-              className="absolute rounded-full border border-white/20"
+              className="absolute rounded-full border border-white"
               style={{
-                width: `${200 + i * 120}px`,
-                height: `${200 + i * 120}px`,
-                top: "50%",
-                left: "50%",
-                transform: "translate(-50%, -50%)",
+                width: `${200 + i * 160}px`,
+                height: `${200 + i * 160}px`,
               }}
             />
           ))}
         </div>
 
+        {/* Logo and Subheadline */}
         <div className="relative z-10">
           <div className="flex items-center gap-3 mb-2">
-            <LogoMark size={36} color="#10B981" />
-            <span className="text-xl font-bold text-white">
-              Integrate<span className="text-white/70">Wise</span>
+            <LogoMark size={28} color="#FFFFFF" />
+            <span className="text-xl font-bold text-white tracking-tight">
+              IntegrateWise
             </span>
           </div>
-          <p className="text-white/60 text-xs">Integration Intelligence Workspace</p>
+          <p className="text-white/60 text-xs font-medium">AI-Native Integration Intelligence</p>
         </div>
 
-        <div className="relative z-10 space-y-6">
-          <h2 className="text-3xl font-extrabold text-white leading-tight">
+        {/* Main Marketing Copy */}
+        <div className="relative z-10 space-y-6 mt-[-40px]">
+          <h2 className="text-[40px] font-bold text-white leading-[1.1] tracking-tight">
             Unify your tools.
             <br />
-            <span className="text-[#10B981]">Amplify your growth.</span>
+            <span className="text-[#F54476]">Amplify your growth.</span>
           </h2>
           <p className="text-white/70 text-sm leading-relaxed max-w-sm">
-            Connect every tool in your stack. IntegrateWise turns fragmented data into goal-aligned
-            intelligence — from reality to action.
+            Connect every tool in your stack. IntegrateWise turns fragmented data into goal-aligned intelligence — from reality to action.
           </p>
 
-          {/* Integration orbit */}
-          <div className="flex items-center gap-2 mt-8">
-            <span className="text-[10px] text-white/50 uppercase font-bold tracking-wider">
-              Connects with
+          {/* Integration orbit / connect ribbon */}
+          <div className="flex items-center gap-4 mt-12">
+            <span className="text-[10px] text-white/50 uppercase font-bold tracking-widest">
+              CONNECTS WITH
             </span>
-            <div className="flex -space-x-1">
+            <div className="flex -space-x-1.5">
               {INTEGRATION_LOGOS.map((logo, i) => (
                 <motion.div
                   key={i}
                   initial={{ scale: 0, opacity: 0 }}
                   animate={{ scale: 1, opacity: 1 }}
-                  transition={{ delay: 0.5 + i * 0.1 }}
-                  className="w-7 h-7 rounded-lg bg-white/10 flex items-center justify-center text-sm border border-white/10"
+                  transition={{ delay: 0.3 + i * 0.05 }}
+                  className="w-7 h-7 rounded bg-white/10 flex items-center justify-center text-xs border border-white/20 backdrop-blur-sm"
                 >
                   {logo}
                 </motion.div>
@@ -99,8 +96,8 @@ export function LoginPage({
               <motion.div
                 initial={{ scale: 0 }}
                 animate={{ scale: 1 }}
-                transition={{ delay: 1.2 }}
-                className="w-7 h-7 rounded-lg bg-white/5 flex items-center justify-center text-[9px] text-white/40 font-bold border border-white/10"
+                transition={{ delay: 0.8 }}
+                className="w-7 h-7 rounded bg-white/5 flex items-center justify-center text-[9px] text-white/60 font-bold border border-white/20 backdrop-blur-sm shadow-inner"
               >
                 +40
               </motion.div>
@@ -108,108 +105,112 @@ export function LoginPage({
           </div>
         </div>
 
+        {/* Footer info */}
         <div className="relative z-10 text-white/40 text-[10px]">
           &copy; 2026 IntegrateWise. All rights reserved.
         </div>
       </div>
 
-      {/* Right — Login Form */}
-      <div className="flex-1 flex items-center justify-center p-6 sm:p-12 bg-[#131B2E]">
+      {/* Right — Login Form Area */}
+      <div className="flex-1 flex items-center justify-center p-6 sm:p-12 relative">
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="w-full max-w-sm bg-white rounded-3xl p-8 shadow-2xl shadow-black/20"
+          initial={{ opacity: 0, x: 20 }}
+          animate={{ opacity: 1, x: 0 }}
+          className="w-full max-w-[400px]"
         >
-          {/* Mobile Logo */}
-          <div className="lg:hidden mb-8">
-            <Logo width={160} />
+          {/* Mobile Logo fallback */}
+          <div className="lg:hidden mb-12 flex items-center gap-3">
+            <LogoMark size={28} color="#364789" />
+            <span className="text-xl font-bold text-[#1B2544] tracking-tight">
+              IntegrateWise
+            </span>
           </div>
 
           <div className="mb-8">
-            <h1 className="text-2xl font-bold text-[#0F172A] mb-1">Welcome back</h1>
-            <p className="text-sm text-slate-500">Sign in to your workspace</p>
+            <h1 className="text-2xl font-bold text-[#1B2544] mb-2 tracking-tight">Welcome back</h1>
+            <p className="text-sm text-brand-gray-500">Sign in to your workspace</p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
-            {/* Email */}
+            {/* Email Field */}
             <div>
-              <label className="text-xs font-semibold text-slate-600 mb-1.5 block">Email</label>
+              <label className="text-xs font-bold text-[#475578] mb-1.5 block">Email</label>
               <div className="relative">
-                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-brand-gray-400" />
                 <input
                   type="email"
                   value={email}
                   onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEmail(e.target.value)}
                   placeholder="you@company.com"
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all text-slate-900"
+                  className="w-full bg-white border border-brand-gray-200 rounded-lg pl-10 pr-4 py-3 text-sm outline-none focus:ring-2 focus:ring-brand-primary/20 focus:border-brand-primary transition-all text-brand-gray-900 placeholder:text-brand-gray-400"
                   required
                 />
               </div>
             </div>
 
-            {/* Password */}
+            {/* Password Field */}
             <div>
-              <label className="text-xs font-semibold text-slate-600 mb-1.5 block">Password</label>
+              <label className="text-xs font-bold text-[#475578] mb-1.5 block">Password</label>
               <div className="relative">
-                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-brand-gray-400" />
                 <input
                   type={showPassword ? "text" : "password"}
                   value={password}
                   onChange={(e: React.ChangeEvent<HTMLInputElement>) => setPassword(e.target.value)}
                   placeholder="Enter your password"
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-10 py-2.5 text-sm outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all text-slate-900"
+                  className="w-full bg-white border border-brand-gray-200 rounded-lg pl-10 pr-10 py-3 text-sm outline-none focus:ring-2 focus:ring-brand-primary/20 focus:border-brand-primary transition-all text-brand-gray-900 placeholder:text-brand-gray-400"
                   required
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-brand-gray-400 hover:text-brand-gray-600 focus:outline-none"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
             </div>
 
-            {/* Forgot */}
-            <div className="flex justify-end">
+            {/* Forgot Password action */}
+            <div className="flex justify-end pt-1">
               <button
                 type="button"
                 onClick={() => {
                   onForgotPassword();
                   setForgotMessage(true);
                 }}
-                className="text-xs text-[#059669] font-medium hover:underline"
+                className="text-[11px] text-[#4154A3] font-semibold hover:underline"
               >
                 Forgot password?
               </button>
             </div>
 
-            {/* Forgot password message */}
+            {/* Forgot message toast */}
             {forgotMessage && (
-              <div className="bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2 text-xs text-emerald-700 flex items-center justify-between">
-                <span>Password reset link will be sent to your email.</span>
+              <div className="bg-brand-primary-light/10 border border-brand-primary-light/20 rounded-lg px-3 py-2 text-xs text-brand-primary flex items-center justify-between">
+                <span>Password reset link sent to your email.</span>
                 <button
                   type="button"
                   onClick={() => setForgotMessage(false)}
-                  className="text-emerald-500 hover:text-emerald-700 ml-2 font-bold"
+                  className="text-brand-primary hover:text-brand-primary-dark ml-2 font-bold"
                 >
                   &times;
                 </button>
               </div>
             )}
 
-            {/* Error */}
+            {/* Error Message */}
             {error && (
-              <div className="bg-red-50 border border-red-200 rounded-lg px-3 py-2 text-xs text-red-700">
+              <div className="bg-brand-error/10 border border-brand-error/20 rounded-lg px-3 py-2 text-xs text-brand-error">
                 {error}
               </div>
             )}
 
-            {/* Submit */}
+            {/* Submit Button */}
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-[#059669] hover:bg-[#047857] text-white font-semibold py-3 rounded-xl transition-all flex items-center justify-center gap-2 disabled:opacity-50 shadow-lg shadow-emerald-600/20 min-h-[44px]"
+              className="w-full bg-[#364789] hover:bg-[#2F3D5E] text-white font-medium py-3 rounded-lg transition-all flex items-center justify-center gap-2 disabled:opacity-50 mt-2"
             >
               {loading ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -221,23 +222,25 @@ export function LoginPage({
             </button>
           </form>
 
-          {/* Divider */}
-          <div className="flex items-center gap-3 my-6">
-            <div className="flex-1 h-px bg-slate-200" />
-            <span className="text-[10px] text-slate-400 uppercase font-bold">or continue with</span>
-            <div className="flex-1 h-px bg-slate-200" />
+          {/* Social Divider */}
+          <div className="flex items-center gap-3 my-8">
+            <div className="flex-1 h-px bg-brand-gray-200" />
+            <span className="text-[10px] text-brand-gray-400 uppercase font-bold tracking-wider">
+              OR CONTINUE WITH
+            </span>
+            <div className="flex-1 h-px bg-brand-gray-200" />
           </div>
 
-          {/* Social */}
-          <div className="grid grid-cols-2 gap-2">
+          {/* Social Logins */}
+          <div className="grid grid-cols-2 gap-3">
             <button
               type="button"
               onClick={() => onGoogleLogin?.()}
               disabled={googleLoading}
-              className="flex items-center justify-center gap-2.5 bg-white border border-slate-200 rounded-xl py-3 text-sm font-medium hover:bg-slate-50 transition-all disabled:opacity-50 min-h-[44px]"
+              className="flex items-center justify-center gap-2 bg-white border border-brand-gray-200 rounded-lg py-2.5 text-xs font-semibold text-brand-gray-800 hover:bg-brand-gray-50 transition-all disabled:opacity-50"
             >
               {googleLoading ? (
-                <Loader2 className="w-4 h-4 animate-spin text-slate-400" />
+                <Loader2 className="w-4 h-4 animate-spin text-brand-gray-400" />
               ) : (
                 <svg className="w-4 h-4" viewBox="0 0 24 24">
                   <path
@@ -262,25 +265,17 @@ export function LoginPage({
             </button>
             <button
               type="button"
-              onClick={() => onGitHubLogin?.()}
-              disabled={githubLoading}
-              className="flex items-center justify-center gap-2.5 bg-white border border-slate-200 rounded-xl py-3 text-sm font-medium hover:bg-slate-50 transition-all disabled:opacity-50 min-h-[44px]"
+              className="flex items-center justify-center gap-2 bg-white border border-brand-gray-200 rounded-lg py-2.5 text-xs font-semibold text-brand-gray-800 hover:bg-brand-gray-50 transition-all disabled:opacity-50"
             >
-              {githubLoading ? (
-                <Loader2 className="w-4 h-4 animate-spin text-slate-400" />
-              ) : (
-                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.001 12.001 0 0024 12c0-6.63-5.37-12-12-12z" />
-                </svg>
-              )}
-              GitHub
+              <Key className="w-4 h-4 text-[#F5B544]" strokeWidth={2.5} />
+              SSO
             </button>
           </div>
 
-          {/* Sign up */}
-          <p className="text-center text-sm text-slate-500 mt-6">
+          {/* Sign Up Link */}
+          <p className="text-center text-[13px] text-brand-gray-500 mt-8">
             Don't have an account?{" "}
-            <button onClick={onSignUp} className="text-[#059669] font-semibold hover:underline">
+            <button onClick={onSignUp} className="text-[#F54476] font-semibold hover:underline">
               Start free trial
             </button>
           </p>

@@ -187,6 +187,11 @@ export default {
       return initializeAdaptiveSpine(env, tenantId, request);
     }
 
+    // Schema template preview (12×11): entity types + priority fields for (industry, department)
+    if (url.pathname === "/api/v1/workspace/schema-template" && request.method === "GET") {
+      return getSchemaTemplate(env, tenantId, url.searchParams);
+    }
+
     // Onboarding state - get current onboarding progress
     if (url.pathname === "/api/v1/workspace/onboarding-state" && request.method === "GET") {
       return getOnboardingState(env, tenantId);
@@ -1978,6 +1983,39 @@ const INDUSTRY_SPINE_BASE: Record<
 
 type SpineConfigShape = { entity_types: string[]; priority_fields: Record<string, string[]> };
 
+/** Normalize legacy onboarding domain/department ids into the canonical 12-department IDs. */
+function normalizeDepartmentId(raw: string | null | undefined): string {
+  const value = (raw || "").trim();
+  if (!value) return "SALES";
+
+  const aliases: Record<string, string> = {
+    // Legacy onboarding ids
+    CS: "CUSTOMER_SUCCESS",
+    GENERAL: "BIZOPS",
+    OPERATIONS: "BIZOPS",
+    // Common shortcuts
+    CSM: "CUSTOMER_SUCCESS",
+    PM: "PRODUCT",
+    TECH: "ENGINEERING",
+    // Already-canonical keys
+    SALES: "SALES",
+    MARKETING: "MARKETING",
+    REVOPS: "REVOPS",
+    CUSTOMER_SUCCESS: "CUSTOMER_SUCCESS",
+    SUPPORT: "SUPPORT",
+    ENGINEERING: "ENGINEERING",
+    PRODUCT: "PRODUCT",
+    FINANCE: "FINANCE",
+    LEGAL: "LEGAL",
+    HR: "HR",
+    SUPPLY_CHAIN: "SUPPLY_CHAIN",
+    SERVICE_OPS: "SERVICE_OPS",
+    BIZOPS: "BIZOPS",
+  };
+
+  return aliases[value] || value;
+}
+
 /** Composable Spine config for every (industry, department). Industry = resource type; department = trait. */
 function getSpineConfig(industry: string | null | undefined, department: string): SpineConfigShape {
   const configKey = DEPARTMENT_TO_CONFIG_KEY[department] || department;
@@ -2002,6 +2040,46 @@ function getSpineConfig(industry: string | null | undefined, department: string)
   return { entity_types, priority_fields };
 }
 
+async function getSchemaTemplate(
+  env: Env,
+  tenantId: string,
+  params: URLSearchParams
+): Promise<Response> {
+  const rawDepartment = params.get("department") || params.get("dept") || params.get("domain");
+  const rawIndustry = params.get("industry");
+
+  let department = normalizeDepartmentId(rawDepartment);
+  let industry: string | null | undefined = rawIndustry ? rawIndustry.trim() : null;
+
+  // Fallback to tenant config when query params aren't provided.
+  if ((!rawDepartment || !rawDepartment.trim()) || !industry) {
+    try {
+      const tenantConfig = tenantId ? await getTenantSpineConfigJson(env, tenantId) : null;
+      if (!rawDepartment || !rawDepartment.trim()) {
+        const first = tenantConfig?.domains?.[0];
+        if (first) department = normalizeDepartmentId(first);
+      }
+      if (!industry) {
+        industry = tenantConfig?.industry ?? null;
+      }
+    } catch {
+      /* ignore */
+    }
+  }
+
+  const config = getSpineConfig(industry, department);
+  return new Response(
+    JSON.stringify({
+      department,
+      industry: industry ?? null,
+      configKey: DEPARTMENT_TO_CONFIG_KEY[department] || department,
+      entityTypes: config.entity_types,
+      priorityFields: config.priority_fields,
+    }),
+    { headers: { "Content-Type": "application/json" } }
+  );
+}
+
 async function initializeAdaptiveSpine(
   env: Env,
   tenantId: string,
@@ -2015,11 +2093,11 @@ async function initializeAdaptiveSpine(
   }
 
   const domain = body.domain || "BIZOPS";
-  const department = body.department || domain;
+  const department = normalizeDepartmentId(body.department || domain);
   const connectors = body.connectors || {};
   const industry =
     body.industry ?? (tenantId ? (await getTenantSpineConfigJson(env, tenantId)).industry : null);
-  const config = getSpineConfig(industry, domain);
+  const config = getSpineConfig(industry, department);
   const correlationId = request.headers.get("x-correlation-id") || crypto.randomUUID();
 
   const connectorSelections = Array.isArray(connectors)
@@ -2259,6 +2337,7 @@ async function completeOnboarding(
 ): Promise<Response> {
   try {
     const body: any = await request.json().catch(() => ({}));
+    const correlationId = request.headers.get("x-correlation-id") || crypto.randomUUID();
     const { createClient } = await import("@supabase/supabase-js");
     const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
 
@@ -2298,26 +2377,76 @@ async function completeOnboarding(
       const connectors = onboardingState.connectors_config;
       for (const connector of connectors) {
         if (connector.flowType === "A") {
-          // Create Stage 2 sync job
-          const { data: job, error: jobError } = await supabase
+          // Idempotency: reuse the latest Stage 2 job for this connector if it exists.
+          const { data: existing } = await supabase
             .from("sync_jobs")
-            .insert({
-              tenant_id: tenantId,
-              connector: connector.provider,
-              flow_type: "A",
-              phase: "needed",
-              status: "pending",
-              progress: {},
-            })
-            .select("id")
-            .single();
+            .select("id,status")
+            .eq("tenant_id", tenantId)
+            .eq("connector", connector.provider)
+            .eq("phase", "needed")
+            .order("created_at", { ascending: false })
+            .limit(1);
 
-          if (!jobError && job) {
+          const existingJob = Array.isArray(existing) ? existing[0] : null;
+
+          // Create Stage 2 sync job when missing
+          const { data: job, error: jobError } = existingJob
+            ? { data: existingJob, error: null }
+            : await supabase
+                .from("sync_jobs")
+                .insert({
+                  tenant_id: tenantId,
+                  connector: connector.provider,
+                  flow_type: "A",
+                  phase: "needed",
+                  status: "pending",
+                  progress: {},
+                })
+                .select("id,status")
+                .single();
+
+          if (!jobError && job?.id) {
             backgroundJobs.push({
               jobId: job.id,
               type: "CONTINUOUS_SYNC",
-              status: "queued",
+              status:
+                job.status === "completed"
+                  ? "completed"
+                  : job.status === "running"
+                    ? "running"
+                    : "queued",
             });
+
+            // Kick off the worker-side background sync so /progress has something real to show.
+            // This is safe to call multiple times; the loader marks the job as running.
+            if (job.status !== "completed") {
+              try {
+                const res = await env.CONNECTOR.fetch(
+                  new Request("https://connector/api/v1/loader/background-sync", {
+                    method: "POST",
+                    headers: {
+                      "Content-Type": "application/json",
+                      "x-tenant-id": tenantId,
+                      "x-correlation-id": correlationId,
+                    },
+                    body: JSON.stringify({
+                      jobId: job.id,
+                      tenantId,
+                      connector: connector.provider,
+                      phase: "needed",
+                    }),
+                  })
+                );
+                if (!res.ok) {
+                  console.error(
+                    "[Workflow] Failed to start background sync:",
+                    await res.text()
+                  );
+                }
+              } catch (err) {
+                console.error("[Workflow] Background sync dispatch error:", err);
+              }
+            }
           }
         }
       }

@@ -400,39 +400,49 @@ flowchart LR
 
 ---
 
-## 1. Flow A — Structured data (connectors → Spine)
+## Shared Runtime Path (before Flow A / B / C split)
 
-Flow A is **structured** data from tools: CRM, billing, support, productivity, etc. It **links to truth** and lands in the **Spine**.
+Every connector begins on the same **shared runtime path**. The branch into Flow A, Flow B, or Flow C happens only **after** connection, routing, and initial runtime entry are established.
 
 ```mermaid
 flowchart LR
-  A["Connection Success"] --> B["connector-sync"]
-  B --> C["Connector / Loader"]
-  C --> D["PIPELINE_QUEUE"]
-  D --> E["Normalizer 8 Stages"]
-  E --> F["Spine Truth"]
-  F --> G["Initial Workspace"]
-  G --> H["Needed / Delta"]
-  F --> I["Entity 360"]
-  I -.->|"after Creamy + 2-3 connectors"| J["Think / Twin"]
+  A["Landing / Auth / Onboarding"] --> B["Initial Workspace Seed"]
+  B --> C["Connector Chosen"]
+  C --> D["Real Connection"]
+  D --> E{"Connection Result"}
+  E -->|"Success"| F["Tenant-Aware Routing"]
+  E -->|"Fail"| G["Connection Error State"]
+  F --> H["connector-sync"]
+  H --> I["Connector / Loader"]
+  I --> J["PIPELINE_QUEUE"]
+  J --> K["Normalizer 8 Stages"]
+  K --> L{"Branch"}
+  L --> M["Flow A"]
+  L --> N["Flow B"]
+  L --> O["Flow C"]
+  M --> P["Entity 360"]
+  N --> P
+  O -.->|"when linked / governed"| P
 ```
 
-### 1.1 Path
+### Path
 
 | Step | Component                     | What happens                                                                                                                                                                                     |
 | ---- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 1    | **Connection success**        | Connector is authenticated, installation is bound to the tenant, `connected_connectors` is synced, and the first `phase: "creamy"` hydration is triggered.                                   |
-| 2    | **Connector Sync**            | `connector-sync` creates sync status / cursor state and calls the connector service per provider + entity.                                                                                      |
-| 3    | **Connector / Loader**        | `handleSync()` runs bounded extraction (`phase`, `since`, `cursor`, `limit`) and enqueues one `stage: "analyze"` record per entity into `PIPELINE_QUEUE`.                                    |
-| 4    | **Pipeline / Normalizer**     | **8 stages:** Analyze → Classify → Filter → Refine → Extract → Validate → Sanity → Sectorize. Normalizer applies tenant entity-type filters, schema pruning, and canonical mapping.         |
-| 5    | **Spine (`spine-v2`)**        | Sectorize writes via SPINE binding to `POST /v1/spine/{entity_type}` (primary path; legacy `/api/write` compatibility exists). Domain tables + tenant_id + adaptive schema observations.     |
-| 6    | **Entity 360**                | Reads from Spine (and Knowledge + Signals). Flow A data is now in truth.                                                                                                                         |
+| 1    | **Initial Workspace**         | Landing, auth, and onboarding seed `tenant_spine_config` and create the first usable workspace shell.                                                                                           |
+| 2    | **Connector chosen**          | The user selects a connector from the onboarding-filtered list.                                                                                                                                  |
+| 3    | **Real connection**           | OAuth or backend auth runs, installation/workspace binding is discovered, and tokens are stored securely.                                                                                       |
+| 4    | **Connection result**         | Success persists connector state and continues the runtime path; failure stores connector error state and stops before ingestion.                                                                |
+| 5    | **Tenant-aware routing**      | Connector class, department, user intent, and resolved schema decide what the connector is allowed to contribute.                                                                               |
+| 6    | **Connector Sync**            | `connector-sync` creates sync status / cursor state and calls the connector service per provider + entity.                                                                                      |
+| 7    | **Connector / Loader**        | `handleSync()` runs bounded extraction (`phase`, `since`, `cursor`, `limit`) and enqueues one `stage: "analyze"` record per entity into `PIPELINE_QUEUE`.                                    |
+| 8    | **Pipeline / Normalizer**     | **8 stages:** Analyze → Classify → Filter → Refine → Extract → Validate → Sanity → Sectorize. Normalizer applies tenant entity-type filters, schema pruning, and canonical mapping.         |
+| 9    | **Branch**                    | After canonicalization, the runtime lands in Flow A, Flow B, or Flow C based on data type and route.                                                                                            |
+| 10   | **Entity 360**                | Entity 360 is assembled after the branch outputs are available, with intelligence activating only after Creamy + connector-threshold gating.                                                   |
 
-**Webhook join point:** Webhook traffic does **not** bypass this path. It joins at the same `PIPELINE_QUEUE` boundary with `stage: "analyze"` and then follows the same Normalizer → Spine flow.
+**Webhook join point:** Webhook traffic does **not** bypass this path. It joins at the same `PIPELINE_QUEUE` boundary with `stage: "analyze"` and then follows the same Normalizer path before branching.
 
-**Code:** Tenants `services/tenants/`; connector sync `services/connector-sync/`; loader `services/loader/`; Normalizer `services/normalizer/`; pipeline queue → sectorize → Spine. Connectors in `packages/connectors/`; catalog and registry define what syncs. **How this is Spine-based:** See §4 (connectors, loaders, normalizers, extraction, entity linking, context linking).
-
-### 1.2 Sync phases (no full sync)
+### Sync phases (no full sync)
 
 | Phase      | Goal                | When                                                                                                         |
 | ---------- | ------------------- | ------------------------------------------------------------------------------------------------------------ |
@@ -442,13 +452,54 @@ flowchart LR
 
 Parameters: `phase: 'creamy' | 'needed'`, `fullSync: false`, `since: <ISO>`, `cursor` where applicable. Sync status and cursors in KV and/or Supabase.
 
-### 1.3 Flow A summary
+### Shared path summary
+
+| Item                    | Spec                                                                                                                                 |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| **Entry**               | Landing → Initial Workspace → connector choice → real connection → success/fail.                                                    |
+| **Canonical runtime**   | Success → tenant-aware routing → `connector-sync` → connector/loader → `PIPELINE_QUEUE` → Normalizer.                              |
+| **Split point**         | The platform branches into Flow A, Flow B, or Flow C only after the shared runtime path is established.                            |
+| **Landing to Entity360**| Shared runtime path → flow branch → Spine / Knowledge / governed Flow C output → Entity 360.                                       |
+
+---
+
+## 1. Flow A — Structured data (connectors → Spine)
+
+Flow A is **structured** data from tools: CRM, billing, support, productivity, etc. It **links to truth** and lands in the **Spine**.
+
+```mermaid
+flowchart LR
+  A["Shared Runtime Path"] --> B["Structured Connector Payload"]
+  B --> C["PIPELINE_QUEUE"]
+  C --> D["Normalizer 8 Stages"]
+  D --> E["Spine Truth"]
+  E --> F["Initial Workspace"]
+  F --> G["Needed / Delta"]
+  E --> H["Entity 360"]
+  H -.->|"after Creamy + 2-3 connectors"| I["Think / Twin"]
+```
+
+### 1.1 Path
+
+| Step | Component                     | What happens                                                                                                                                                                                     |
+| ---- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1    | **Structured route**          | Structured records from the shared runtime path stay on the canonical queue-based write path.                                                                                                   |
+| 2    | **Connector / Loader**        | `handleSync()` runs bounded extraction (`phase`, `since`, `cursor`, `limit`) and enqueues one `stage: "analyze"` record per entity into `PIPELINE_QUEUE`.                                    |
+| 3    | **Pipeline / Normalizer**     | **8 stages:** Analyze → Classify → Filter → Refine → Extract → Validate → Sanity → Sectorize. Normalizer applies tenant entity-type filters, schema pruning, and canonical mapping.         |
+| 4    | **Spine (`spine-v2`)**        | Sectorize writes via SPINE binding to `POST /v1/spine/{entity_type}` (primary path; legacy `/api/write` compatibility exists). Domain tables + tenant_id + adaptive schema observations.     |
+| 5    | **Entity 360**                | Reads from Spine (and Knowledge + Signals). Flow A data is now in truth.                                                                                                                         |
+
+**Webhook join point:** Webhook traffic does **not** bypass this path. It joins at the same `PIPELINE_QUEUE` boundary with `stage: "analyze"` and then follows the same Normalizer → Spine flow.
+
+**Code:** Tenants `services/tenants/`; connector sync `services/connector-sync/`; loader `services/loader/`; Normalizer `services/normalizer/`; pipeline queue → sectorize → Spine. Connectors in `packages/connectors/`; catalog and registry define what syncs. **How this is Spine-based:** See §4 (connectors, loaders, normalizers, extraction, entity linking, context linking).
+
+### 1.2 Flow A summary
 
 | Item              | Spec                                                                                   |
 | ----------------- | -------------------------------------------------------------------------------------- |
 | **Connectors**    | Catalog connectors (CRM, billing, support, productivity, etc.); 50+; Spine-based only. |
 | **Link to truth** | Yes. Flow A is structured truth.                                                       |
-| **Landing**       | Connection success → `connector-sync` → connector/loader → `PIPELINE_QUEUE` → Normalizer → **Spine** → Entity 360. |
+| **Landing**       | Shared runtime → structured route → `PIPELINE_QUEUE` → Normalizer → **Spine** → Entity 360. |
 
 ---
 

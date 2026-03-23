@@ -40,6 +40,17 @@ binding = "PIPELINE_QUEUE"
 binding = "MCP_IDEMPOTENCY"
 id = "16510bf2287a45d8b24163ddafd3d302"
 
+# Service bindings (required for KB operations - artifiact upload via Knowledge service)
+[[services]]
+binding = "KNOWLEDGE"
+service = "integratewise-knowledge"
+
+# D1 for Flow C sessions / entity linking
+[[d1_databases]]
+binding = "DB"
+database_name = "integratewise-tenant-db"
+database_id = "your-d1-database-id"  # Replace with actual D1 DB ID
+
 [env.staging]
 name = "integratewise-mcp-connector-staging"
 

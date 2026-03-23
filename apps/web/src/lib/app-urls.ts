@@ -12,6 +12,13 @@ export const APP_ENTRY_URL = "/app";
 export const APP_LOGIN_URL = "/app";
 export const APP_SIGNUP_URL = "/app?signup=1";
 
+/**
+ * Demo booking URL used by some landing components.
+ * Override via `VITE_DEMO_CALENDLY_URL` when you want an external Calendly link.
+ */
+export const DEMO_CALENDLY_URL =
+  (import.meta.env?.VITE_DEMO_CALENDLY_URL as string | undefined) || "/demo";
+
 /** Use case IDs from landing → Domain IDs in app */
 export const USE_CASE_TO_DOMAIN: Record<string, string> = {
   "revenue-ops": "REVOPS",

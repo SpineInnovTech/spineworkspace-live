@@ -4,8 +4,9 @@
  * Connector selection with OAuth flow.
  */
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
+import { connector as connectorApi } from '@/lib/api-client';
 import { 
   Database, 
   Cloud, 
@@ -16,11 +17,15 @@ import {
   Plus,
   ChevronLeft,
   ArrowRight,
-  AlertCircle
+  AlertCircle,
+  Loader2
 } from 'lucide-react';
 
 interface ConnectorStepProps {
   domain: string;
+  initialSelected?: string[];
+  initialConnected?: string[];
+  onStateChange?: (state: { selected: string[]; connected: string[] }) => void;
   onComplete: (connectors: Array<{ provider: string; entityTypes: string[]; flowType: 'A' | 'B' | 'C' }>) => void;
   onBack: () => void;
 }
@@ -47,7 +52,7 @@ const CONNECTORS = [
     popular: true,
   },
   {
-    id: 'zoho',
+    id: 'zoho-crm',
     name: 'Zoho CRM',
     category: 'CRM',
     flowType: 'A' as const,
@@ -103,7 +108,7 @@ const CONNECTORS = [
     popular: false,
   },
   {
-    id: 'googledrive',
+    id: 'google-drive',
     name: 'Google Drive',
     category: 'Storage',
     flowType: 'B' as const,
@@ -115,14 +120,27 @@ const CONNECTORS = [
 
 // Domain-specific recommended connectors
 const DOMAIN_RECOMMENDATIONS: Record<string, string[]> = {
-  CS: ['zendesk', 'hubspot', 'freshdesk'],
-  SALES: ['salesforce', 'hubspot', 'zoho'],
+  CUSTOMER_SUCCESS: ['zendesk', 'hubspot', 'freshdesk'],
+  SALES: ['salesforce', 'hubspot', 'zoho-crm'],
   REVOPS: ['salesforce', 'hubspot', 'zendesk'],
-  PRODUCT: ['notion', 'slack', 'googledrive'],
+  PRODUCT_ENGINEERING: ['notion', 'slack', 'google-drive'],
   MARKETING: ['hubspot', 'salesforce', 'slack'],
-  HR: ['slack', 'googledrive', 'notion'],
-  FINANCE: ['googledrive', 'salesforce', 'hubspot'],
-  GENERAL: ['hubspot', 'slack', 'gmail'],
+  FINANCE: ['google-drive', 'salesforce', 'hubspot'],
+  SERVICE: ['zendesk', 'freshdesk', 'hubspot'],
+  PROCUREMENT: ['google-drive', 'slack', 'hubspot'],
+  BIZOPS: ['hubspot', 'slack', 'gmail'],
+};
+
+const DOMAIN_LABELS: Record<string, string> = {
+  CUSTOMER_SUCCESS: 'Customer Success',
+  SALES: 'Sales',
+  REVOPS: 'RevOps',
+  MARKETING: 'Marketing',
+  PRODUCT_ENGINEERING: 'Product & Engineering',
+  FINANCE: 'Finance',
+  SERVICE: 'Support',
+  PROCUREMENT: 'Supply Chain',
+  BIZOPS: 'Business Ops',
 };
 
 // Simple icon component
@@ -134,14 +152,68 @@ function HeadphonesIcon({ className }: { className?: string }) {
   );
 }
 
-export function ConnectorStep({ domain, onComplete, onBack }: ConnectorStepProps) {
-  const [selected, setSelected] = useState<Set<string>>(new Set());
-  const [connected, setConnected] = useState<Set<string>>(new Set());
+export function ConnectorStep({
+  domain,
+  initialSelected,
+  initialConnected,
+  onStateChange,
+  onComplete,
+  onBack,
+}: ConnectorStepProps) {
+  const [selected, setSelected] = useState<Set<string>>(() => new Set(initialSelected || []));
+  const [connected, setConnected] = useState<Set<string>>(() => new Set(initialConnected || []));
+  const [connectingProvider, setConnectingProvider] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   // Get recommended connectors for this domain
-  const recommended = DOMAIN_RECOMMENDATIONS[domain] || DOMAIN_RECOMMENDATIONS.GENERAL;
+  const recommended = DOMAIN_RECOMMENDATIONS[domain] || DOMAIN_RECOMMENDATIONS.BIZOPS;
+  const domainLabel = DOMAIN_LABELS[domain] || domain;
+
+  // Hydrate connected providers from backend + last OAuth callback hint.
+  useEffect(() => {
+    let cancelled = false;
+
+    async function hydrateConnected() {
+      try {
+        const res = (await connectorApi.listOAuth()) as any;
+        const rows = Array.isArray(res?.connectors) ? res.connectors : [];
+        const connectedProviders = rows
+          .filter((c: any) => c?.status === 'connected' && typeof c?.provider === 'string')
+          .map((c: any) => c.provider as string);
+
+        if (!cancelled && connectedProviders.length > 0) {
+          setConnected(prev => new Set([...prev, ...connectedProviders]));
+        }
+      } catch {
+        // Non-blocking: onboarding works even if we can't fetch connector statuses.
+      }
+
+      const lastProvider = sessionStorage.getItem('iw_onboarding_last_connected_provider');
+      const lastAt = Number(sessionStorage.getItem('iw_onboarding_last_connected_at') || '0');
+      sessionStorage.removeItem('iw_onboarding_last_connected_provider');
+      sessionStorage.removeItem('iw_onboarding_last_connected_at');
+
+      if (!cancelled && lastProvider && Date.now() - lastAt < 5 * 60 * 1000) {
+        setConnected(prev => new Set([...prev, lastProvider]));
+        setSelected(prev => new Set([...prev, lastProvider]));
+      }
+    }
+
+    hydrateConnected();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Report state upward for draft persistence across OAuth redirects.
+  useEffect(() => {
+    onStateChange?.({
+      selected: Array.from(selected),
+      connected: Array.from(connected),
+    });
+  }, [connected, onStateChange, selected]);
 
   const toggleConnector = (connectorId: string) => {
     setSelected(prev => {
@@ -158,22 +230,31 @@ export function ConnectorStep({ domain, onComplete, onBack }: ConnectorStepProps
   const handleConnect = async (connectorId: string) => {
     setError(null);
     
-    // In production, this would open OAuth popup
-    // For now, simulate OAuth flow
     const connector = CONNECTORS.find(c => c.id === connectorId);
     if (!connector) return;
 
-    // Simulate OAuth window
-    console.log(`[Onboarding] Opening OAuth for ${connector.name}`);
-    
-    // Simulate successful auth after delay
-    await new Promise(r => setTimeout(r, 1500));
-    
-    setConnected(prev => new Set([...prev, connectorId]));
-    
-    // Auto-select if successfully connected
-    if (!selected.has(connectorId)) {
-      setSelected(prev => new Set([...prev, connectorId]));
+    setConnectingProvider(connectorId);
+
+    try {
+      // Ensure callback returns to /app so AppShell can restore "onboarding" stage.
+      sessionStorage.setItem('iw_onboarding_resume', '1');
+      sessionStorage.setItem('iw_onboarding_resume_url', '/app');
+
+      const result = await connectorApi.authorize(connectorId);
+      if (!result?.authUrl || result?.authReady === false) {
+        setError(result?.message || `OAuth is not ready for ${connector.name} yet.`);
+        setConnectingProvider(null);
+        return;
+      }
+
+      if (result.state) {
+        sessionStorage.setItem(`iw_oauth_state_${connectorId}`, result.state);
+      }
+
+      window.location.href = result.authUrl;
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to start OAuth connection');
+      setConnectingProvider(null);
     }
   };
 
@@ -203,9 +284,6 @@ export function ConnectorStep({ domain, onComplete, onBack }: ConnectorStepProps
           flowType: connector.flowType,
         };
       });
-
-      // Simulate API call
-      await new Promise(r => setTimeout(r, 500));
 
       onComplete(connectors);
     } catch (err) {
@@ -239,7 +317,7 @@ export function ConnectorStep({ domain, onComplete, onBack }: ConnectorStepProps
       <div className="flex items-center gap-2 p-4 bg-blue-50 border border-blue-100 rounded-lg mb-6">
         <AlertCircle className="w-5 h-5 text-blue-500" />
         <p className="text-sm text-blue-700">
-          <strong>Recommended for {domain}:</strong> We've highlighted the most popular integrations for your domain.
+          <strong>Recommended for {domainLabel}:</strong> We've highlighted the most popular integrations for your department.
         </p>
       </div>
 
@@ -305,10 +383,15 @@ export function ConnectorStep({ domain, onComplete, onBack }: ConnectorStepProps
                       {!isConnected ? (
                         <button
                           onClick={() => handleConnect(connector.id)}
-                          className="flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors"
+                          disabled={!!connectingProvider}
+                          className="flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
                         >
-                          <Plus className="w-4 h-4" />
-                          Connect
+                          {connectingProvider === connector.id ? (
+                            <Loader2 className="w-4 h-4 animate-spin" />
+                          ) : (
+                            <Plus className="w-4 h-4" />
+                          )}
+                          {connectingProvider === connector.id ? 'Connecting...' : 'Connect'}
                         </button>
                       ) : (
                         <button

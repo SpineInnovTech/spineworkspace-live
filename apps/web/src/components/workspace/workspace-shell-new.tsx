@@ -362,368 +362,176 @@ export function WorkspaceShellNew({
   return (
     <L2DrawerProvider>
       <div
-        className="h-screen w-screen flex flex-col overflow-hidden bg-page-surface-grey text-page-navy-dark font-sans"
+        className="flex h-screen w-screen overflow-hidden bg-[#F5F6FA] text-[#1B2544] font-sans"
         style={{ fontFamily: "var(--font-sans)" }}
       >
-        {/* ─── HEADER (Enhanced with gradient and modern styling) ───────────────────── */}
-        <header
-          className="h-16 border-b border-[#D5DAE5] bg-white/95 backdrop-blur-xl flex items-center px-4 gap-6 shrink-0 text-page-navy-dark shadow-[0_1px_0_rgba(213,218,229,0.8)]"
-          style={{ minHeight: 64 }}
-        >
-          {/* Logo with enhanced styling */}
-          <div className="flex items-center gap-2 shrink-0">
-            <div className="relative">
-              <LogoMark size={28} color="currentColor" />
-              <div className="absolute inset-0 rounded-lg blur-xl bg-[linear-gradient(90deg,rgba(65,84,163,0.22),rgba(235,67,121,0.22))]" />
-            </div>
-            <span className="hidden bg-[linear-gradient(90deg,#6B7DC4,#F26694)] bg-clip-text text-sm font-bold text-transparent sm:inline">
+        {/* ─── ENHANCED LEFT SIDEBAR ─────────────────────────────────────────────── */}
+        <aside className="w-[260px] border-r border-[#E8ECF2] bg-white flex flex-col shrink-0 z-20">
+          {/* Logo Area */}
+          <div className="h-16 flex items-center px-6 border-b border-[#E8ECF2] shrink-0">
+            <LogoMark size={24} color="#364789" />
+            <span className="ml-2 font-bold text-[#1B2544] tracking-tight text-lg">
               IntegrateWise
             </span>
           </div>
 
-          {/* Enhanced View Tabs with modern styling */}
-          <div className="flex items-center gap-1 rounded-xl border border-[#E8ECF2] bg-[#F0F2F7] p-1">
-            {(["PERSONAL", "WORK"] as const).map((view) => (
-              <motion.button
-                key={view}
-                onClick={() => {
-                  setActiveView(view);
-                  setActivePath(view === "PERSONAL" ? "/personal/dashboard" : "/work/dashboard");
-                  // View switch triggers hydration of appropriate scoped slots:
-                  // PERSONAL loads: personal slots (tasks, calendar, notes)
-                  // WORK loads: work slots (signals, entities, knowledge, goals)
-                }}
-                className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
-                  activeView === view
-                    ? "text-white shadow-lg"
-                    : "text-[#5F6E93] hover:bg-white hover:text-[#1B2544]"
-                }`}
-                style={
-                  activeView === view
-                    ? {
-                        background: domainConfig.theme.accentGradient,
-                        boxShadow: domainConfig.theme.accentStrongShadow,
-                      }
-                    : undefined
-                }
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-                layout
+          {/* Workspace / Domain Selector */}
+          <div className="p-4 border-b border-[#E8ECF2] shrink-0">
+            <div className="flex items-center gap-3">
+              <div
+                className="w-10 h-10 rounded-lg flex items-center justify-center text-xl shrink-0 border border-white/20 shadow-md"
+                style={{ background: domainConfig.theme.accentGradient }}
               >
-                {view === "PERSONAL" ? "Personal" : "Work"}
-              </motion.button>
-            ))}
+                <span className="text-white text-base">
+                  {domainConfig.icon}
+                </span>
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="truncate text-sm font-bold text-[#1B2544]">
+                  {domainConfig.label}
+                </div>
+                <div className="truncate text-[10px] text-[#7B8AAD] uppercase tracking-wider font-bold mt-0.5">
+                  BY PRODUCT ORG
+                </div>
+              </div>
+              <ChevronDown className="w-4 h-4 text-[#7B8AAD]" />
+            </div>
           </div>
 
-          {/* Enhanced Search */}
-          <button
-            onClick={() => setCommandPaletteOpen(true)}
-            className="flex-1 max-w-md h-10 px-4 rounded-xl flex items-center gap-3 text-sm transition-all duration-200 hover:scale-[1.02] group"
-            style={{
-              background: "#F0F2F7",
-              border: "1px solid #E8ECF2",
-              color: "#5F6E93",
-              backdropFilter: "blur(8px)",
-            }}
-          >
-            <div className="relative">
-              <Search className="w-4 h-4" />
-              <div className="absolute inset-0 rounded-full bg-page-primary/20 blur-sm opacity-0 transition-opacity group-hover:opacity-100" />
+          {/* Navigation */}
+          <div className="flex-1 overflow-y-auto py-4 flex flex-col">
+            <div className="px-6 mb-3 text-[10px] font-bold text-[#9BA8C2] uppercase tracking-widest">
+              WORKSPACE
             </div>
-            <span className="hidden sm:inline font-medium">Search across all tools... (⌘K)</span>
-            <span className="sm:hidden font-medium">Search...</span>
-            <div className="ml-auto rounded-md border border-[#D5DAE5] bg-white px-2 py-1 text-xs text-[#5F6E93]">
-              ⌘K
-            </div>
-          </button>
+            <div className="space-y-0.5 px-3 flex-1">
+              {currentNav.flatMap((section) => section.items).map((item) => {
+                const Icon = ICON_MAP[item.icon] || Home;
+                const isActive = activePath === item.path;
 
-          <div className="flex-1" />
-
-          {/* Enhanced Right Actions */}
-          <div className="flex items-center gap-3">
-            {/* Fabric Status Indicator */}
-            <motion.button
-              onClick={() => handleNavigate("/work/fabric-admin")}
-              className="h-10 px-3 rounded-xl border border-[#E8ECF2] bg-white transition-all duration-200 flex items-center gap-2 group shadow-sm hover:border-[#D5DAE5]"
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              title={`Hydration Fabric: ${fabricStatus.initialized ? "Active" : fabricStatus.initializing ? "Loading" : "Idle"} · ${fabricStatus.slotCount} slots · ${fabricStatus.activeProviders.length} providers`}
-            >
-              <div className="relative">
-                <GitBranch className="w-4 h-4 text-[#0EA5E9]" />
-                <div className="absolute inset-0 rounded-full bg-page-primary/20 blur-sm opacity-0 transition-opacity group-hover:opacity-100" />
-              </div>
-              <span
-                className={`w-2 h-2 rounded-full ${
-                  fabricStatus.error
-                    ? "bg-red-400"
-                    : fabricStatus.initialized
-                      ? "bg-page-accent"
-                      : "bg-yellow-400"
-                } animate-pulse`}
-              />
-            </motion.button>
-
-            {/* Enhanced Notifications */}
-            <motion.button
-              onClick={() => setNotificationOpen(true)}
-              aria-label="Open notifications"
-              title="Open notifications"
-              className="w-10 h-10 rounded-xl border border-[#E8ECF2] bg-white transition-all duration-200 flex items-center justify-center relative group shadow-sm hover:border-[#D5DAE5]"
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-            >
-              <div className="relative">
-                <Bell className="w-4 h-4 text-[#5F6E93]" />
-                <div className="absolute inset-0 rounded-full bg-page-primary/10 blur-sm opacity-0 transition-opacity group-hover:opacity-100" />
-              </div>
-              <div className="absolute top-2 right-2 w-2 h-2 rounded-full bg-gradient-to-r from-red-400 to-pink-400 animate-pulse shadow-lg shadow-red-400/50" />
-            </motion.button>
-
-            {/* Enhanced User Menu */}
-            <div className="relative">
-              <motion.button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setUserMenuOpen(!userMenuOpen);
-                }}
-                className="h-10 px-3 rounded-xl border border-[#E8ECF2] bg-white transition-all duration-200 flex items-center gap-2 group shadow-sm hover:border-[#D5DAE5]"
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-              >
-                <div className="relative">
-                  <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[linear-gradient(90deg,#4154A3,#EB4379)] text-xs font-bold text-white shadow-lg">
-                    {userName.charAt(0).toUpperCase()}
-                  </div>
-                  <div className="absolute inset-0 rounded-full bg-[linear-gradient(90deg,rgba(65,84,163,0.32),rgba(235,67,121,0.32))] blur-md opacity-0 transition-opacity group-hover:opacity-100" />
-                </div>
-                <ChevronDown
-                  className={`w-4 h-4 text-[#7B8AAD] transition-transform duration-200 ${userMenuOpen ? "rotate-180" : ""}`}
-                />
-              </motion.button>
-
-              {userMenuOpen && (
-                <motion.div
-                  initial={{ opacity: 0, y: -10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="absolute right-0 top-12 z-50 w-48 rounded-xl border border-[#E8ECF2] bg-white shadow-xl"
-                >
-                  <div className="p-2 space-y-1">
-                    <button
-                      onClick={() => handleNavigate("/personal/dashboard")}
-                      className="w-full px-3 py-2 rounded-md hover:bg-[#F0F2F7] flex items-center gap-2 text-sm text-[#1B2544]"
-                    >
-                      <UserIcon className="w-4 h-4" />
-                      Profile
-                    </button>
-                    <button
-                      onClick={() => handleNavigate("/work/settings")}
-                      className="w-full px-3 py-2 rounded-md hover:bg-[#F0F2F7] flex items-center gap-2 text-sm text-[#1B2544]"
-                    >
-                      <Settings className="w-4 h-4" />
-                      Settings
-                    </button>
-                    <div className="my-1 h-px bg-[#E8ECF2]" />
-                    <button
-                      onClick={onLogout}
-                      className="w-full px-3 py-2 rounded-md hover:bg-[#FFF1F2] flex items-center gap-2 text-sm text-[#D03568]"
-                    >
-                      <LogOut className="w-4 h-4" />
-                      Log Out
-                    </button>
-                  </div>
-                </motion.div>
-              )}
-            </div>
-          </div>
-        </header>
-
-        {/* ─── MAIN CONTENT ───────────────────────────────────────────────────── */}
-        <div className="flex-1 flex overflow-hidden">
-          {/* ─── ENHANCED LEFT NAVIGATION ──────────────────────────────────────────────── */}
-          <nav className="w-64 border-r border-[#E8ECF2] bg-[#F8FAFC] backdrop-blur-xl flex flex-col overflow-hidden shrink-0 text-[#1B2544]">
-            {/* Domain Badge (Work view only) */}
-            {activeView === "WORK" && (
-              <div className="border-b border-[#E8ECF2] bg-white/90 p-4">
-                <div className="flex items-center gap-3 text-sm">
-                  <div className="relative">
-                    <div
-                      className="w-10 h-10 rounded-xl flex items-center justify-center text-lg shrink-0 shadow-lg"
-                      style={{
-                        background: domainConfig.theme.accentSoftSurface,
-                        border: `1px solid ${domainConfig.theme.accentSoftBorder}`,
-                      }}
-                    >
-                      {domainConfig.icon}
-                    </div>
-                    <div
-                      className="absolute inset-0 rounded-xl"
-                      style={{
-                        background: domainConfig.theme.accentGlow,
-                        filter: "blur(8px)",
-                      }}
-                    />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="truncate text-sm font-semibold text-[#1B2544]">
-                      {domainConfig.label}
-                    </div>
-                    <div className="truncate text-xs text-[#7B8AAD]">{department || "Domain"}</div>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* Enhanced Navigation Sections */}
-            <div className="flex-1 overflow-y-auto p-3 space-y-6">
-              {currentNav.map((section) => (
-                <div key={section.label}>
-                  <div className="mb-3 px-3 text-xs font-bold uppercase tracking-wider text-[#7B8AAD]">
-                    {section.label}
-                  </div>
-                  <StaggerChildren stagger={0.03}>
-                    <div className="space-y-1">
-                      {section.items.map((item, idx) => {
-                        const Icon = ICON_MAP[item.icon] || Home;
-                        const isActive = activePath === item.path;
-
-                        return (
-                          <StaggerItem key={item.id}>
-                            <motion.button
-                              onClick={() => handleNavigate(item.path)}
-                              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-all duration-200 group ${
-                                isActive
-                                  ? "font-semibold text-[#1B2544] shadow-sm"
-                                  : "text-[#5F6E93] hover:text-[#1B2544]"
-                              }`}
-                              style={
-                                isActive
-                                  ? {
-                                      background: domainConfig.theme.accentSoftSurface,
-                                      border: `1px solid ${domainConfig.theme.accentSoftBorder}`,
-                                      boxShadow: domainConfig.theme.accentShadow,
-                                    }
-                                  : {
-                                      background: "rgba(255, 255, 255, 0.6)",
-                                      border: "1px solid transparent",
-                                    }
-                              }
-                              whileHover={{
-                                x: 6,
-                                scale: 1.02,
-                                background: isActive ? undefined : "#FFFFFF",
-                              }}
-                              whileTap={{ scale: 0.98 }}
-                            >
-                              <div className="relative">
-                                <Icon className="w-4 h-4 shrink-0" />
-                                {!isActive && (
-                                  <div className="absolute inset-0 rounded-lg bg-page-primary/10 blur-sm opacity-0 transition-opacity group-hover:opacity-100" />
-                                )}
-                              </div>
-                              <span className="flex-1 truncate font-medium">{item.label}</span>
-                              {item.badge && (
-                                <motion.span
-                                  className="px-2 py-1 rounded-md text-xs font-bold bg-gradient-to-r from-red-400 to-pink-400 text-white shadow-lg shadow-red-400/30"
-                                  initial={{ scale: 0 }}
-                                  animate={{ scale: 1 }}
-                                  transition={{ type: "spring", stiffness: 500, damping: 20 }}
-                                >
-                                  {item.badge}
-                                </motion.span>
-                              )}
-                            </motion.button>
-                          </StaggerItem>
-                        );
-                      })}
-                    </div>
-                  </StaggerChildren>
-                </div>
-              ))}
+                return (
+                  <button
+                    key={item.id}
+                    onClick={() => handleNavigate(item.path)}
+                    className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-[13px] transition-all duration-200 group ${
+                      isActive
+                        ? "font-bold text-white bg-[#364789] shadow-sm"
+                        : "font-medium text-[#5F6E93] hover:bg-[#F0F2F7] hover:text-[#1B2544]"
+                    }`}
+                  >
+                    <Icon className={`w-4 h-4 shrink-0 ${isActive ? "opacity-100" : "opacity-70"}`} />
+                    <span className="flex-1 text-left truncate">{item.label}</span>
+                    {item.badge && (
+                      <span className="px-1.5 py-0.5 rounded-md text-[9px] font-bold bg-[#F54476] text-white shadow-sm">
+                        {item.badge}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
             </div>
 
-            {/* Enhanced Bottom Actions */}
-            <div className="space-y-2 border-t border-[#E8ECF2] bg-white/70 p-3">
-              <motion.button
-                onClick={() => handleNavigate("/work/fabric-admin")}
-                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-all duration-200 group ${
-                  moduleId === "fabric-admin"
-                    ? "font-semibold text-[#1B2544] shadow-sm"
-                    : "text-[#5F6E93] hover:text-[#1B2544]"
-                }`}
-                style={
-                  moduleId === "fabric-admin"
-                    ? {
-                        background: domainConfig.theme.accentSoftSurface,
-                        border: `1px solid ${domainConfig.theme.accentSoftBorder}`,
-                        boxShadow: domainConfig.theme.accentShadow,
-                      }
-                    : {
-                        background: "rgba(255, 255, 255, 0.6)",
-                        border: "1px solid transparent",
-                      }
-                }
-                whileHover={{
-                  scale: 1.02,
-                  background: moduleId === "fabric-admin" ? undefined : "#FFFFFF",
-                }}
-                whileTap={{ scale: 0.98 }}
-              >
-                <GitBranch className="w-4 h-4" />
-                <span className="flex-1 text-left font-medium">Fabric Admin</span>
-                <span
-                  className={`w-2 h-2 rounded-full ${
-                    fabricStatus.initialized ? "bg-page-accent" : "bg-slate-500"
-                  } ${fabricStatus.initialized ? "animate-pulse" : ""}`}
-                />
-              </motion.button>
-              <motion.button
-                onClick={() => handleNavigate("/work/settings")}
-                className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-[#5F6E93] hover:text-[#1B2544] transition-all duration-200 group"
-                style={{
-                  background: "rgba(255, 255, 255, 0.6)",
-                  border: "1px solid transparent",
-                }}
-                whileHover={{
-                  scale: 1.02,
-                  background: "#FFFFFF",
-                }}
-                whileTap={{ scale: 0.98 }}
-              >
-                <Settings className="w-4 h-4" />
-                <span className="font-medium">Settings</span>
-              </motion.button>
-              <motion.button
+            {/* Special Intelligence Shortcut */}
+            <div className="mt-6 px-3 pb-2 shrink-0">
+              <button 
                 onClick={() => setCommandPaletteOpen(true)}
-                className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-[#5F6E93] hover:text-[#1B2544] transition-all duration-200 group"
-                style={{
-                  background: "rgba(255, 255, 255, 0.6)",
-                  border: "1px solid transparent",
-                }}
-                whileHover={{
-                  scale: 1.02,
-                  background: "#FFFFFF",
-                }}
-                whileTap={{ scale: 0.98 }}
+                className="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-[13px] font-bold text-[#F54476] hover:bg-[#F54476]/10 transition-colors"
+                style={{ background: "rgba(245, 68, 118, 0.05)" }}
               >
-                <Command className="w-4 h-4" />
-                <span className="flex-1 text-left font-medium">Command</span>
-                <span className="text-xs text-[#9BA8C2]">⌘K</span>
-              </motion.button>
+                <div className="flex items-center gap-2.5">
+                  <Zap className="w-4 h-4" />
+                  <span>Intelligence</span>
+                </div>
+                <span className="text-[10px] bg-[#F54476]/10 px-1.5 py-0.5 rounded text-[#F54476] opacity-80">⌘J</span>
+              </button>
             </div>
-          </nav>
+          </div>
 
-          {/* ─── ENHANCED MAIN CONTENT AREA ────────────────────────────────────────────── */}
-          <main className="flex-1 overflow-hidden bg-page-surface-grey">
-            <div className="h-full overflow-y-auto">
-              <FadeInSection delay={0.1}>
-                <AnimatedContentRouter
-                  domain={contentDomain}
-                  moduleId={moduleId}
-                  forceRender={true}
-                />
-              </FadeInSection>
+          {/* Bottom Profile Block */}
+          <div className="p-4 border-t border-[#E8ECF2] shrink-0 bg-[#F8FAFC]">
+            <div className="flex items-center gap-3 mb-4 cursor-pointer hover:opacity-80 transition-opacity">
+              <div className="w-8 h-8 rounded-full bg-[#1B2544] flex items-center justify-center text-white text-[13px] font-bold shadow-inner">
+                {userName.charAt(0).toUpperCase()}
+              </div>
+              <div className="flex-1">
+                <div className="text-[13px] font-bold text-[#1B2544] truncate">{userName}</div>
+                <div className="text-[9px] font-bold text-[#7B8AAD] uppercase tracking-wider truncate mt-0.5">
+                  {department || "OPERATIONS LEAD"}
+                </div>
+              </div>
             </div>
+            <button
+              onClick={onLogout}
+              className="flex items-center gap-2 text-[11px] font-bold text-[#7B8AAD] hover:text-[#1B2544] transition-colors pl-1 uppercase tracking-wider"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              Back to Site
+            </button>
+          </div>
+        </aside>
+
+        {/* ─── RIGHT MAIN AREA ────────────────────────────────────────────────── */}
+        <div className="flex-1 flex flex-col overflow-hidden relative">
+          {/* Header */}
+          <header className="h-16 flex items-center justify-between px-8 border-b border-[#E8ECF2] bg-white shrink-0 z-10 transition-all">
+            {/* Left: Breadcrumbs */}
+            <div className="flex items-center gap-2.5">
+              <span className="text-[#9BA8C2] font-semibold text-[13px]">Workspace</span>
+              <ChevronRight className="w-3.5 h-3.5 text-[#D5DAE5]" />
+              <span className="text-[#1B2544] font-bold text-[13px]">
+                {moduleId === "dashboard" ? "Home" : moduleId.charAt(0).toUpperCase() + moduleId.slice(1).replace("-", " ")}
+              </span>
+            </div>
+
+            {/* Right: Actions */}
+            <div className="flex items-center gap-5">
+              {/* Search */}
+              <button
+                onClick={() => setCommandPaletteOpen(true)}
+                className="flex items-center gap-2.5 pl-3 pr-1.5 py-1.5 rounded-full border border-[#E8ECF2] bg-[#F8FAFC] text-[#5F6E93] hover:border-[#D5DAE5] transition-colors group"
+              >
+                <Search className="w-3.5 h-3.5 opacity-70 group-hover:opacity-100" />
+                <span className="text-[12.5px] font-medium mr-16">Search everything...</span>
+                <span className="text-[10px] font-bold bg-white text-[#5F6E93] border border-[#D5DAE5] shadow-sm rounded px-1.5 py-0.5">
+                  ⌘K
+                </span>
+              </button>
+              
+              {/* Notifications */}
+              <button 
+                onClick={() => setNotificationOpen(true)}
+                className="relative p-1.5 text-[#5F6E93] hover:text-[#1B2544] transition-colors"
+                title="Notifications"
+              >
+                <Bell className="w-4 h-4" />
+                <div className="absolute top-1 right-1.5 w-1.5 h-1.5 rounded-full bg-[#F54476] border border-white" />
+              </button>
+
+              {/* Pill Profile */}
+              <div className="flex items-center gap-2.5 pl-5 border-l border-[#E8ECF2] cursor-pointer group">
+                <div className="flex flex-col items-end">
+                  <span className="text-[9px] font-bold text-[#7B8AAD] uppercase tracking-wider group-hover:text-[#1B2544] transition-colors">
+                    {department || "OPERATIONS LEAD"}
+                  </span>
+                </div>
+                <div className="flex items-center gap-2 rounded-full py-0.5 pl-0.5 pr-2.5 border border-transparent group-hover:border-[#E8ECF2] transition-colors bg-[#F8FAFC]">
+                   <div className="flex items-center justify-center w-6 h-6 rounded-full bg-[#4154A3] text-white text-[10px] font-bold shadow-sm">
+                      {userName.charAt(0).toUpperCase()}
+                   </div>
+                   <span className="text-[12.5px] font-bold text-[#1B2544]">{userName}</span>
+                </div>
+              </div>
+            </div>
+          </header>
+
+          {/* Main Content Router */}
+          <main className="flex-1 overflow-x-hidden overflow-y-auto">
+            <FadeInSection delay={0.1}>
+              <AnimatedContentRouter
+                domain={contentDomain}
+                moduleId={moduleId}
+                forceRender={true}
+              />
+            </FadeInSection>
           </main>
         </div>
 
@@ -735,6 +543,7 @@ export function WorkspaceShellNew({
           onDeepDive={handleDeepDive}
         />
 
+        {/* Notifications */}
         <NotificationCenter
           isOpen={notificationOpen}
           onClose={() => setNotificationOpen(false)}

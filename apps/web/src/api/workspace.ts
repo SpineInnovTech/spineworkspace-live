@@ -7,7 +7,17 @@ import { apiFetch } from "@/lib/api-client";
 
 // Types
 export interface InitializeSpineRequest {
-  domain: 'CS' | 'SALES' | 'REVOPS' | 'PRODUCT' | 'ENGINEERING' | 'MARKETING' | 'HR' | 'FINANCE' | 'OPERATIONS' | 'GENERAL';
+  // UI domain (workspace context). Department/trait lives in `department`.
+  domain:
+    | "CUSTOMER_SUCCESS"
+    | "SALES"
+    | "REVOPS"
+    | "MARKETING"
+    | "PRODUCT_ENGINEERING"
+    | "FINANCE"
+    | "SERVICE"
+    | "PROCUREMENT"
+    | "BIZOPS";
   industry?: string;
   department?: string;
   connectors: Array<{

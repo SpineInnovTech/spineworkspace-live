@@ -147,6 +147,28 @@ app.get("/tools", toolsHandler);
 // Tool invocation
 app.post("/invoke", invokeHandler);
 
+// Test Figma connectivity
+app.get("/test/figma", async (c) => {
+  const log = c.get("log");
+  
+  if (!c.env.FIGMA_ACCESS_TOKEN) {
+    log.warn("Figma token not configured");
+    return c.json({ success: false, error: "FIGMA_ACCESS_TOKEN not set" }, 503);
+  }
+  
+  try {
+    // Import the test function
+    const { testFigmaConnection } = await import("./lib/figma-auth");
+    const result = await testFigmaConnection(c.env);
+    
+    log.info("Figma connectivity test", { success: result.success });
+    return c.json(result);
+  } catch (error: any) {
+    log.error("Figma test failed", { error: error.message });
+    return c.json({ success: false, error: error.message }, 500);
+  }
+});
+
 // ============================================================================
 // AI SESSION MEMORY CAPTURE (Part 1)
 // ============================================================================

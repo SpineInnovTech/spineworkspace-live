@@ -3,6 +3,10 @@ export * from "./neon";
 export * from "./normalizers";
 export * from "./utils";
 
+// Observability
+export * from "./correlation";
+export * from "./logging";
+
 // AI Providers
 export * from "./openrouter";
 export * from "./openrouter-sdk";

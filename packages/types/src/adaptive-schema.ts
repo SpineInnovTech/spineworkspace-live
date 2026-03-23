@@ -26,18 +26,56 @@ export const ADAPTIVE_TENANT_DOMAIN_ALIASES: Record<string, string> = {
   Product: "PRODUCT_ENGINEERING",
   FINANCE: "FINANCE",
   Finance: "FINANCE",
-  LEGAL: "LEGAL",
-  Legal: "LEGAL",
-  HR: "HR",
-  "Supply Chain": "SUPPLY_CHAIN",
-  SUPPLY_CHAIN: "SUPPLY_CHAIN",
+  // Legal/HR are departments in the 12×11 model, but today they share the BIZOPS baseline schema.
+  LEGAL: "BIZOPS",
+  Legal: "BIZOPS",
+  HR: "BIZOPS",
+  "Human Resources": "BIZOPS",
+  "Supply Chain": "PROCUREMENT",
+  // Supply Chain department maps to PROCUREMENT workspace baseline today.
+  SUPPLY_CHAIN: "PROCUREMENT",
+  PROCUREMENT: "PROCUREMENT",
+  Procurement: "PROCUREMENT",
   PROJECTS: "BIZOPS",
   BIZOPS: "BIZOPS",
 };
 
 export const ADAPTIVE_DOMAIN_TO_ENTITY_TYPES: Record<string, string[]> = {
-  SALES: ["account", "contact", "deal", "opportunity", "activity", "campaign"],
-  MARKETING: ["campaign", "account", "contact", "audience", "lead_attribution", "form_submission"],
+  // NOTE: This mapping is the baseline gate used by Loader + Normalizer when resolving
+  // tenant_spine_config.domains → allowed entity types. Keep it aligned with the
+  // Workflow service's DOMAIN_SPINE_CONFIG (schema-template + initialize-spine).
+  SALES: [
+    "account",
+    "contact",
+    "opportunity",
+    "activity",
+    "engagement",
+    "lead",
+    "pipeline_stage",
+    "quote",
+    "territory",
+    "sales_sequence",
+    "call_log",
+    "email_sequence",
+    "competitor_intel",
+    "generated_insight",
+  ],
+  MARKETING: [
+    "campaign",
+    "contact",
+    "account",
+    "engagement",
+    "lead",
+    "landing_page",
+    "email_campaign",
+    "social_post",
+    "content_asset",
+    "attribution_touchpoint",
+    "ab_test",
+    "audience_segment",
+    "marketing_metric",
+    "generated_insight",
+  ],
   REVOPS: [
     "account",
     "opportunity",
@@ -47,6 +85,12 @@ export const ADAPTIVE_DOMAIN_TO_ENTITY_TYPES: Record<string, string[]> = {
     "pipeline_stage",
     "forecast",
     "quota",
+    "territory",
+    "comp_plan",
+    "revenue_metric",
+    "attribution",
+    "segment_rule",
+    "generated_insight",
   ],
   CUSTOMER_SUCCESS: [
     "account",
@@ -55,26 +99,126 @@ export const ADAPTIVE_DOMAIN_TO_ENTITY_TYPES: Record<string, string[]> = {
     "ticket",
     "engagement",
     "contract",
+    "people_team",
+    "business_context",
+    "strategic_objective",
+    "capability",
+    "value_stream",
+    "api_portfolio",
+    "platform_health_metric",
+    "initiative",
     "risk_register",
     "stakeholder_outcome",
+    "generated_insight",
     "task",
   ],
-  SERVICE: ["ticket", "contact", "account", "engagement", "resolution", "customer_feedback"],
-  PRODUCT_ENGINEERING: [
-    "project",
-    "issue",
+  SERVICE: [
     "ticket",
-    "pull_request",
-    "deployment",
-    "incident",
+    "contact",
+    "account",
+    "engagement",
+    "sla_policy",
+    "knowledge_article",
+    "csat_survey",
+    "escalation",
+    "queue",
+    "agent_performance",
+    "service_metric",
+    "generated_insight",
+  ],
+  PRODUCT_ENGINEERING: [
+    "task",
+    "note",
+    "activity",
+    "user",
+    "feature",
+    "bug",
     "sprint",
     "release",
+    "incident",
+    "repository",
+    "pull_request",
+    "deployment",
+    "feedback",
+    "roadmap_item",
+    "engineering_metric",
+    "generated_insight",
   ],
-  FINANCE: ["invoice", "subscription", "payment", "account", "contract", "budget", "expense"],
-  LEGAL: ["contract", "compliance_check", "legal_entity", "nda", "policy"],
-  HR: ["employee", "candidate", "job_posting", "interview", "onboarding", "team_structure"],
-  SUPPLY_CHAIN: ["order", "inventory", "shipment", "supplier", "warehouse"],
-  BIZOPS: ["account", "contact", "deal", "invoice", "task", "contract"],
+  FINANCE: [
+    "invoice",
+    "contract",
+    "account",
+    "opportunity",
+    "expense",
+    "budget",
+    "revenue_entry",
+    "payment",
+    "tax_filing",
+    "financial_report",
+    "vendor",
+    "cost_center",
+    "forecast_entry",
+    "compliance_item",
+    "generated_insight",
+  ],
+  PROCUREMENT: [
+    "vendor",
+    "contract",
+    "purchase_order",
+    "invoice",
+    "spend_category",
+    "renewal_tracker",
+    "savings_initiative",
+    "approval_request",
+    "compliance_check",
+    "procurement_metric",
+    "generated_insight",
+  ],
+  BIZOPS: [
+    "account",
+    "contact",
+    "opportunity",
+    "task",
+    "campaign",
+    "activity",
+    "project",
+    "workflow",
+    "kpi",
+    "okr",
+    "cross_dept_initiative",
+    "resource_allocation",
+    "ops_metric",
+    "generated_insight",
+  ],
+  PERSONAL: [
+    "task",
+    "note",
+    "activity",
+    "calendar_event",
+    "bookmark",
+    "goal",
+    "daily_reflection",
+  ],
+};
+
+/**
+ * Canonical 11 industries (vertical axis) — minimal entity-type expansions per industry.
+ * These extras are additive on top of Department-derived baselines.
+ *
+ * NOTE: Keep aligned with Workflow's schema-template and InitializeSpine composition logic.
+ */
+export const ADAPTIVE_INDUSTRY_ENTITY_TYPES_EXTRA: Record<string, string[]> = {
+  SAAS_TECH: [],
+  PROFESSIONAL_SERVICES: ["contract", "project", "timesheet"],
+  HEALTHCARE: ["contract", "compliance_item", "patient_encounter"],
+  EDUCATION: ["student", "course", "enrollment"],
+  MANUFACTURING: ["work_order", "supplier", "inventory_snapshot"],
+  AUTOMOTIVE: ["vehicle", "part", "warranty"],
+  RETAIL_COMMERCE: ["order", "inventory", "sku"],
+  FINANCIAL_SERVICES: ["compliance_item", "risk_assessment"],
+  LOGISTICS: ["shipment", "carrier", "warehouse"],
+  MEDIA: ["content_asset", "license", "royalty"],
+  PUBLIC_SECTOR: ["compliance_item", "contract", "grant"],
 };
 
 export const ADAPTIVE_CROSS_DOMAIN_ENTITY_TYPES = [
@@ -172,7 +316,10 @@ export function normalizeAdaptiveSchemaDomains(domains: string[]): string[] {
   );
 }
 
-export function getBaselineAdaptiveEntityTypes(domains: string[]): string[] {
+export function getBaselineAdaptiveEntityTypes(
+  domains: string[],
+  industry?: string | null
+): string[] {
   const allowed = new Set<string>();
   for (const domain of normalizeAdaptiveSchemaDomains(domains)) {
     const entityTypes = ADAPTIVE_DOMAIN_TO_ENTITY_TYPES[domain];
@@ -181,6 +328,10 @@ export function getBaselineAdaptiveEntityTypes(domains: string[]): string[] {
   }
   if (allowed.size > 0) {
     for (const entityType of ADAPTIVE_CROSS_DOMAIN_ENTITY_TYPES) allowed.add(entityType);
+  }
+  if (industry) {
+    const extras = ADAPTIVE_INDUSTRY_ENTITY_TYPES_EXTRA[industry] || [];
+    for (const entityType of extras) allowed.add(entityType);
   }
   return Array.from(allowed);
 }
@@ -241,7 +392,9 @@ export async function resolveTenantAdaptiveSchema(params: {
     ? tenantConfig.connected_connectors.filter(Boolean)
     : [];
 
-  const baselineEntityTypes = new Set<string>(getBaselineAdaptiveEntityTypes(domains));
+  const baselineEntityTypes = new Set<string>(
+    getBaselineAdaptiveEntityTypes(domains, tenantConfig?.industry ?? null)
+  );
   const grownEntityTypes = new Set<string>();
   const fieldsByEntity = new Map<string, Set<string>>();
 

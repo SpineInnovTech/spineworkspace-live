@@ -1,4 +1,5 @@
 import {
+  ADAPTIVE_TENANT_DOMAIN_ALIASES,
   getAllowedFieldSetForEntity,
   pruneRecordToResolvedSchema,
   type ResolvedAdaptiveSchema,
@@ -749,7 +750,7 @@ async function stage2_Classifier(
 
   // Override domain if category is provided
   if (ctx.category) {
-    envelope.meta.domain = ctx.category;
+    envelope.meta.domain = ADAPTIVE_TENANT_DOMAIN_ALIASES[ctx.category] || ctx.category;
   }
 
   // PII scan

@@ -645,6 +645,23 @@ export const BAMBOOHR_OAUTH: OAuthConfig = {
   pkce: true,
 };
 
+// Design Connectors (1)
+export const FIGMA_OAUTH: OAuthConfig = {
+  provider: "figma",
+  flowType: "B", // Context: files, comments, designs
+  category: "design",
+  authType: "oauth2",
+  endpoints: {
+    authorize: "https://www.figma.com/oauth",
+    token: "https://www.figma.com/api/oauth/token",
+  },
+  scopes: ["file_read", "webhooks"], // Extend as needed: file_write, webhooks:write
+  pkce: true,
+  additionalParams: {
+    response_type: "code",
+  },
+};
+
 // ============================================
 // FLOW B - CONTEXT (13 connectors)
 // PATH: OAuth → Loader → Pipeline → Spine + Knowledge
@@ -822,29 +839,20 @@ export const CALENDLY_OAUTH: OAuthConfig = {
 };
 
 // ============================================
-// FLOW C - AI (3 connectors)
-// PATH: OAuth → D1 Buffer → Triage → Knowledge UI
+// FLOW C - AI (4 external connectors)
+// PATH: OAuth → D1 Buffer → Config Check → Triage → Knowledge UI → AI Chat
+// Configuration: flow_c_config D1 table with rules for auto-approve/triage
+// Storage: D1 buffer → Supabase Knowledge UI (NEVER writes to Spine)
+// Access: AI Chat, MCP, OpenAI, Claude, Moonshot ALL read from Knowledge UI
 // ============================================
-
-export const AI_CHAT_OAUTH: OAuthConfig = {
-  provider: "ai-chat",
-  flowType: "C",
-  category: "ai",
-  authType: "apikey",
-  endpoints: {
-    authorize: "",
-    token: "",
-  },
-  scopes: [],
-};
 
 export const MCP_OAUTH: OAuthConfig = {
   provider: "mcp",
-  flowType: "C",
+  flowType: "C",              // Flow C marker: D1 Buffer → Triage → Knowledge UI
   category: "ai",
   authType: "apikey",
   endpoints: {
-    authorize: "",
+    authorize: "",            // Internal MCP service (no OAuth)
     token: "",
   },
   scopes: [],
@@ -852,12 +860,36 @@ export const MCP_OAUTH: OAuthConfig = {
 
 export const OPENAI_OAUTH: OAuthConfig = {
   provider: "openai",
-  flowType: "C",
+  flowType: "C",              // Flow C marker: D1 Buffer → Triage → Knowledge UI
   category: "ai",
   authType: "apikey",
   endpoints: {
-    authorize: "",
-    token: "https://api.openai.com/v1/",
+    authorize: "",            // API key authentication
+    token: "https://api.openai.com/v1/",  // API endpoint
+  },
+  scopes: [],
+};
+
+export const CLAUDE_OAUTH: OAuthConfig = {
+  provider: "claude",
+  flowType: "C",              // Flow C marker: D1 Buffer → Triage → Knowledge UI
+  category: "ai",
+  authType: "apikey",
+  endpoints: {
+    authorize: "",            // API key authentication
+    token: "https://api.anthropic.com/v1/",  // API endpoint
+  },
+  scopes: [],
+};
+
+export const MOONSHOT_OAUTH: OAuthConfig = {
+  provider: "moonshot",
+  flowType: "C",              // Flow C marker: D1 Buffer → Triage → Knowledge UI
+  category: "ai",
+  authType: "apikey",
+  endpoints: {
+    authorize: "",            // API key authentication
+    token: "https://api.moonshot.cn/v1/",  // API endpoint
   },
   scopes: [],
 };
@@ -952,10 +984,14 @@ export const OAUTH_REGISTRY: Record<string, OAuthConfig> = {
   "airtable": AIRTABLE_OAUTH,
   "calendly": CALENDLY_OAUTH,
   
-  // Flow C - AI (3 connectors)
-  "ai-chat": AI_CHAT_OAUTH,
+  // Flow C - AI (4 external AI sources → feed Knowledge UI → AI Chat)
   "mcp": MCP_OAUTH,
   "openai": OPENAI_OAUTH,
+  "claude": CLAUDE_OAUTH,
+  "moonshot": MOONSHOT_OAUTH,
+  
+  // Flow B - Design (1 connector)
+  "figma": FIGMA_OAUTH,
 };
 
 // Helper functions
@@ -974,17 +1010,3 @@ export function getOAuthConfigsByFlow(flowType: "A" | "B" | "C"): OAuthConfig[] 
 export function getOAuthConfigsByCategory(category: string): OAuthConfig[] {
   return Object.values(OAUTH_REGISTRY).filter(config => config.category === category);
 }
-
-// Statistics
-export const OAUTH_STATS = {
-  total: Object.keys(OAUTH_REGISTRY).length,
-  flowA: getOAuthConfigsByFlow("A").length,
-  flowB: getOAuthConfigsByFlow("B").length,
-  flowC: getOAuthConfigsByFlow("C").length,
-  byAuthType: {
-    oauth2: Object.values(OAUTH_REGISTRY).filter(c => c.authType === "oauth2").length,
-    oauth1: Object.values(OAUTH_REGISTRY).filter(c => c.authType === "oauth1").length,
-    apikey: Object.values(OAUTH_REGISTRY).filter(c => c.authType === "apikey").length,
-    token: Object.values(OAUTH_REGISTRY).filter(c => c.authType === "token").length,
-  },
-};

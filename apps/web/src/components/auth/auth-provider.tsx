@@ -132,31 +132,50 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   // ── Email/Password Sign Up (via server) ───────────────────────────────
-  // Signup uses a Supabase Edge Function; if the function is renamed, set
-  // VITE_SUPABASE_SIGNUP_FUNCTION or update the path below.
+  // Signup: by default we use Supabase Auth directly.
+  // If you need tenant provisioning or custom metadata wiring, set
+  // `VITE_SUPABASE_SIGNUP_FUNCTION` to a Supabase Edge Function path (e.g. "signup")
+  // and we'll call that first, then sign the user in.
   const signUp = useCallback(
     async (name: string, email: string, password: string): Promise<boolean> => {
       setError("");
       try {
-        const signupFunction =
-          import.meta.env.VITE_SUPABASE_SIGNUP_FUNCTION ?? "make-server-e3b03387/signup";
-        const serverUrl = `https://${projectId}.supabase.co/functions/v1/${signupFunction}`;
-        const res = await fetch(serverUrl, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${publicAnonKey}`,
-          },
-          body: JSON.stringify({ name, email, password }),
-        });
+        const signupFunction = (import.meta.env.VITE_SUPABASE_SIGNUP_FUNCTION || "").trim();
+        if (signupFunction) {
+          const serverUrl = `https://${projectId}.supabase.co/functions/v1/${signupFunction}`;
+          const res = await fetch(serverUrl, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${publicAnonKey}`,
+            },
+            body: JSON.stringify({ name, email, password }),
+          });
 
-        const result = await res.json();
+          const result = await res.json().catch(() => ({}));
 
-        if (!res.ok) {
-          const errMsg = result.error || `Sign up failed (${res.status})`;
-          console.error("[AuthProvider] Sign up server error:", errMsg);
-          setError(errMsg);
-          return false;
+          if (!res.ok) {
+            const errMsg = (result as any)?.error || `Sign up failed (${res.status})`;
+            console.error("[AuthProvider] Sign up server error:", errMsg);
+            setError(errMsg);
+            return false;
+          }
+        } else {
+          const { error: signUpError } = await supabase.auth.signUp({
+            email,
+            password,
+            options: {
+              data: {
+                name,
+              },
+            },
+          });
+
+          if (signUpError) {
+            console.error("[AuthProvider] Sign up error:", signUpError.message);
+            setError(signUpError.message);
+            return false;
+          }
         }
 
         // After signup, auto sign in

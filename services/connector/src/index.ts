@@ -81,7 +81,7 @@ export default {
         headers: request.headers,
         body: request.method !== "GET" && request.method !== "HEAD" ? request.body : undefined,
       });
-      return loaderWorker.fetch(loaderRequest, env);
+      return loaderWorker.fetch(loaderRequest, env, ctx);
     }
 
     // MCP routes: /mcp/*, /tools/*, /sessions/*, /config/*, /invoke, /v1/mcp/*
