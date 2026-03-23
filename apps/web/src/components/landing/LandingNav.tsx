@@ -1,14 +1,13 @@
 import { Link, useLocation } from "react-router";
 import { Logo } from "./Logo";
 import { Button } from "@/components/ui/button";
-import { DEMO_CALENDLY_URL } from "@/lib/app-urls";
 
 const NAV_LINKS = [
-  { to: "/platform", label: "Platform" },
-  { to: "/how-it-works", label: "How It Works" },
-  { to: "/use-cases", label: "Use Cases" },
+  { to: "/product", label: "Product" },
+  { to: "/architecture", label: "Architecture" },
   { to: "/integrations", label: "Integrations" },
   { to: "/pricing", label: "Pricing" },
+  { to: "/docs", label: "Docs" },
 ];
 
 export function LandingNav() {
@@ -32,10 +31,10 @@ export function LandingNav() {
         </nav>
         <div className="flex items-center gap-2">
           <Button variant="ghost" asChild>
-            <Link to={"/app"}>Sign in</Link>
+            <Link to={"/app"}>Sign In</Link>
           </Button>
           <Button asChild>
-            <a href={DEMO_CALENDLY_URL} target="_blank" rel="noopener noreferrer">Book Demo</a>
+            <Link to="/signup">Start Free</Link>
           </Button>
         </div>
       </div>
