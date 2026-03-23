@@ -12,12 +12,11 @@
       }
     },
     "integratewise-cloud": {
+      "type": "stdio",
       "command": "node",
-      "args": [
-        "scripts/integratewise-mcp-bridge.mjs"
-      ],
+      "args": ["scripts/integratewise-mcp-bridge.mjs"],
       "env": {
-        "INTEGRATEWISE_MCP_URL": "https://gateway.integratewise.ai/api/v1/connector",
+        "INTEGRATEWISE_MCP_URL": "${input:integratewise_mcp_url}",
         "INTEGRATEWISE_MCP_TOKEN": "${input:integratewise_mcp_token}",
         "INTEGRATEWISE_TENANT_ID": "${input:integratewise_tenant_id}"
       }
@@ -60,6 +59,12 @@
       "type": "promptString",
       "description": "GitHub Personal Access Token",
       "password": true
+    },
+    {
+      "id": "integratewise_mcp_url",
+      "type": "promptString",
+      "description": "IntegrateWise MCP base URL (default: https://gateway.integratewise.ai/api/v1/connector)",
+      "default": "https://gateway.integratewise.ai/api/v1/connector"
     },
     {
       "id": "integratewise_mcp_token",
