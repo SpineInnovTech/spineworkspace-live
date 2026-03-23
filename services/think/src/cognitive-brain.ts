@@ -1687,6 +1687,351 @@ app.get("/v1/status", async (c) => {
 });
 
 // ============================================================================
+// Outcome Learning - Cognitive Loop Completion
+// Receives action outcomes from Act service to refine rules and improve AI
+// ============================================================================
+
+/** Action outcome feedback from Act service */
+interface ActionOutcome {
+  action_id: string;
+  proposal_id?: string;
+  tenant_id: string;
+  entity_type: string;
+  entity_id: string;
+  action_type: string;
+  success: boolean;
+  outcome_summary: string;
+  error_details?: string;
+  execution_time_ms: number;
+  correlation_id: string;
+  triggered_by_rules?: string[]; // Rule IDs that triggered this action
+}
+
+/**
+ * POST /v1/outcome/feedback
+ * Receives action execution outcomes from Act service for learning
+ * This completes the cognitive loop: Think → Govern → HITL → Act → Learn → Think
+ */
+app.post("/v1/outcome/feedback", async (c) => {
+  const tenantId = c.req.header("x-tenant-id");
+  if (!tenantId) return c.json({ error: "x-tenant-id required" }, 400);
+
+  let outcome: ActionOutcome;
+  try {
+    outcome = await c.req.json();
+  } catch {
+    return c.json({ error: "Invalid JSON body" }, 400);
+  }
+
+  // Validate required fields
+  if (!outcome.action_id || !outcome.entity_type) {
+    return c.json({ error: "action_id and entity_type required" }, 400);
+  }
+
+  const correlationId = c.get("correlationId" as any) || crypto.randomUUID();
+  const timestamp = new Date().toISOString();
+
+  try {
+    // 1. Store outcome in decision_memory for audit trail
+    const decisionRecord = {
+      tenant_id: tenantId,
+      session_id: outcome.correlation_id,
+      summary: `Action ${outcome.action_id} ${outcome.success ? "succeeded" : "failed"}: ${outcome.outcome_summary}`,
+      tool_calls: [{
+        tool: outcome.action_type,
+        params: { entity_type: outcome.entity_type, entity_id: outcome.entity_id },
+        result: outcome.success ? "success" : "failure",
+        error: outcome.error_details,
+      }],
+      outcome: outcome.success ? "success" : "failure",
+      execution_time_ms: outcome.execution_time_ms,
+      created_at: timestamp,
+    };
+
+    await fetch(`${c.env.SUPABASE_URL}/rest/v1/decision_memory`, {
+      method: "POST",
+      headers: {
+        apikey: c.env.SUPABASE_SERVICE_KEY,
+        Authorization: `Bearer ${c.env.SUPABASE_SERVICE_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(decisionRecord),
+    });
+
+    // 2. Update rule effectiveness scores
+    if (outcome.triggered_by_rules && outcome.triggered_by_rules.length > 0) {
+      for (const ruleId of outcome.triggered_by_rules) {
+        await updateRuleEffectiveness(
+          c.env,
+          tenantId,
+          ruleId,
+          outcome.success,
+          outcome.execution_time_ms
+        );
+      }
+    }
+
+    // 3. Check for patterns that indicate rule refinement needed
+    const refinementSuggestions = await analyzeOutcomePatterns(
+      c.env,
+      tenantId,
+      outcome
+    );
+
+    // 4. If success rate drops below threshold, flag for drift detection
+    if (refinementSuggestions.requiresAttention) {
+      await flagForDriftDetection(c.env, tenantId, outcome, refinementSuggestions);
+    }
+
+    console.log(`[OutcomeLearning] Processed outcome for action ${outcome.action_id}`, {
+      success: outcome.success,
+      entity_type: outcome.entity_type,
+      correlation_id: correlationId,
+    });
+
+    return c.json({
+      success: true,
+      processed_at: timestamp,
+      refinement_suggestions: refinementSuggestions,
+      correlation_id: correlationId,
+    });
+  } catch (err: any) {
+    console.error(`[OutcomeLearning] Error processing outcome: ${err.message}`);
+    return c.json({ error: err.message }, 500);
+  }
+});
+
+/**
+ * Update rule effectiveness based on action outcomes
+ */
+async function updateRuleEffectiveness(
+  env: CognitiveBrainBindings,
+  tenantId: string,
+  ruleId: string,
+  success: boolean,
+  executionTimeMs: number
+): Promise<void> {
+  try {
+    // Fetch current effectiveness record
+    const existing = await supabaseQuery(
+      env.SUPABASE_URL,
+      env.SUPABASE_SERVICE_KEY,
+      "rule_effectiveness",
+      `tenant_id=eq.${tenantId}&rule_id=eq.${ruleId}&limit=1`
+    );
+
+    const now = new Date().toISOString();
+    
+    if (existing?.[0]) {
+      // Update existing record
+      const record = existing[0];
+      const newTotal = record.total_triggered + 1;
+      const newSuccess = record.successful_outcomes + (success ? 1 : 0);
+      const newFailed = record.failed_outcomes + (success ? 0 : 1);
+      const newEffectiveness = Math.round((newSuccess / newTotal) * 100);
+      
+      // Calculate running average for execution time
+      const newAvgTime = Math.round(
+        (record.avg_execution_time_ms * record.total_triggered + executionTimeMs) / newTotal
+      );
+
+      await fetch(`${env.SUPABASE_URL}/rest/v1/rule_effectiveness?id=eq.${record.id}`, {
+        method: "PATCH",
+        headers: {
+          apikey: env.SUPABASE_SERVICE_KEY,
+          Authorization: `Bearer ${env.SUPABASE_SERVICE_KEY}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          total_triggered: newTotal,
+          successful_outcomes: newSuccess,
+          failed_outcomes: newFailed,
+          avg_execution_time_ms: newAvgTime,
+          last_triggered_at: now,
+          effectiveness_score: newEffectiveness,
+          updated_at: now,
+        }),
+      });
+    } else {
+      // Create new record
+      await fetch(`${env.SUPABASE_URL}/rest/v1/rule_effectiveness`, {
+        method: "POST",
+        headers: {
+          apikey: env.SUPABASE_SERVICE_KEY,
+          Authorization: `Bearer ${env.SUPABASE_SERVICE_KEY}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          tenant_id: tenantId,
+          rule_id: ruleId,
+          total_triggered: 1,
+          successful_outcomes: success ? 1 : 0,
+          failed_outcomes: success ? 0 : 1,
+          avg_execution_time_ms: executionTimeMs,
+          last_triggered_at: now,
+          effectiveness_score: success ? 100 : 0,
+          created_at: now,
+        }),
+      });
+    }
+  } catch (err) {
+    console.warn(`[OutcomeLearning] Failed to update rule effectiveness: ${err}`);
+  }
+}
+
+/**
+ * Analyze outcome patterns to detect drift or refinement needs
+ */
+async function analyzeOutcomePatterns(
+  env: CognitiveBrainBindings,
+  tenantId: string,
+  outcome: ActionOutcome
+): Promise<{
+  requiresAttention: boolean;
+  reason?: string;
+  suggestedAction?: string;
+}> {
+  try {
+    // Get recent outcomes for this entity type
+    const recentOutcomes = await supabaseQuery(
+      env.SUPABASE_URL,
+      env.SUPABASE_SERVICE_KEY,
+      "decision_memory",
+      `tenant_id=eq.${tenantId}&created_at=gte.${new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString()}&order=created_at.desc&limit=50`
+    );
+
+    if (!recentOutcomes || recentOutcomes.length < 5) {
+      return { requiresAttention: false };
+    }
+
+    // Calculate success rate for this entity type
+    const relevantOutcomes = recentOutcomes.filter(
+      (o: any) => o.tool_calls?.[0]?.params?.entity_type === outcome.entity_type
+    );
+
+    if (relevantOutcomes.length < 5) {
+      return { requiresAttention: false };
+    }
+
+    const successCount = relevantOutcomes.filter((o: any) => o.outcome === "success").length;
+    const successRate = successCount / relevantOutcomes.length;
+
+    // If success rate drops below 70%, flag for attention
+    if (successRate < 0.7) {
+      return {
+        requiresAttention: true,
+        reason: `Success rate for ${outcome.entity_type} dropped to ${Math.round(successRate * 100)}%`,
+        suggestedAction: "Review and refine situation escalation rules",
+      };
+    }
+
+    // Check for repeated failures
+    const recentFailures = relevantOutcomes
+      .slice(0, 10)
+      .filter((o: any) => o.outcome === "failure").length;
+    
+    if (recentFailures >= 7) {
+      return {
+        requiresAttention: true,
+        reason: `High failure rate detected: ${recentFailures}/10 recent actions failed`,
+        suggestedAction: "Investigate connector configuration or rule logic",
+      };
+    }
+
+    return { requiresAttention: false };
+  } catch (err) {
+    console.warn(`[OutcomeLearning] Pattern analysis failed: ${err}`);
+    return { requiresAttention: false };
+  }
+}
+
+/**
+ * Flag detected patterns for drift detection
+ */
+async function flagForDriftDetection(
+  env: CognitiveBrainBindings,
+  tenantId: string,
+  outcome: ActionOutcome,
+  suggestions: { reason?: string; suggestedAction?: string }
+): Promise<void> {
+  try {
+    await fetch(`${env.SUPABASE_URL}/rest/v1/drift_events`, {
+      method: "POST",
+      headers: {
+        apikey: env.SUPABASE_SERVICE_KEY,
+        Authorization: `Bearer ${env.SUPABASE_SERVICE_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        tenant_id: tenantId,
+        drift_type: "rule_effectiveness_decline",
+        severity: "warning",
+        description: suggestions.reason || "Rule effectiveness declined",
+        source_entity_type: outcome.entity_type,
+        source_entity_id: outcome.entity_id,
+        suggested_action: suggestions.suggestedAction,
+        response_status: "pending",
+        detected_at: new Date().toISOString(),
+      }),
+    });
+
+    console.log(`[OutcomeLearning] Flagged drift detection for ${outcome.entity_type}`);
+  } catch (err) {
+    console.warn(`[OutcomeLearning] Failed to flag drift: ${err}`);
+  }
+}
+
+/**
+ * GET /v1/outcome/effectiveness
+ * Get rule effectiveness statistics for a tenant
+ */
+app.get("/v1/outcome/effectiveness", async (c) => {
+  const tenantId = c.req.header("x-tenant-id");
+  if (!tenantId) return c.json({ error: "x-tenant-id required" }, 400);
+
+  // const entityType = c.req.query("entity_type"); // Reserved for future entity-specific filtering
+  const minEffectiveness = parseInt(c.req.query("min_effectiveness") || "0");
+
+  try {
+    let query = `tenant_id=eq.${tenantId}&effectiveness_score=gte.${minEffectiveness}`;
+    
+    const effectiveness = await supabaseQuery(
+      c.env.SUPABASE_URL,
+      c.env.SUPABASE_SERVICE_KEY,
+      "rule_effectiveness",
+      query
+    );
+
+    // Aggregate by entity type if requested
+    const summary = {
+      total_rules: effectiveness?.length || 0,
+      avg_effectiveness: 0,
+      high_performers: 0,
+      needs_attention: 0,
+      by_entity_type: {} as Record<string, { count: number; avg_effectiveness: number }>,
+    };
+
+    if (effectiveness && effectiveness.length > 0) {
+      const scores = effectiveness.map((r: any) => r.effectiveness_score);
+      summary.avg_effectiveness = Math.round(
+        scores.reduce((a: number, b: number) => a + b, 0) / scores.length
+      );
+      summary.high_performers = effectiveness.filter((r: any) => r.effectiveness_score >= 80).length;
+      summary.needs_attention = effectiveness.filter((r: any) => r.effectiveness_score < 50).length;
+    }
+
+    return c.json({
+      tenant_id: tenantId,
+      summary,
+      rules: effectiveness || [],
+      generated_at: new Date().toISOString(),
+    });
+  } catch (err: any) {
+    return c.json({ error: err.message }, 500);
+  }
+});
+
+// ============================================================================
 // Queue Handler (v3.6 Section 19.7)
 // Consumes: integratewise-ops-dlq (Dead Letter Queue)
 // Logs comprehensive error details and stores failure metadata for monitoring

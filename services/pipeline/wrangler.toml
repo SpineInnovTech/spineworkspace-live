@@ -96,6 +96,7 @@ id = "e80ee409f5be4bf8a9556c0917c113e2"
 PYTHON_INTELLIGENCE_URL = "https://ai.integratewise.online"
 ENABLE_SIGNALS = "true"
 ENABLE_PYTHON_ANALYSIS = "true"
+# OPENROUTER_API_KEY is set via Cloudflare Secrets Store for AI-powered sanity checks in Stage 7
 
 [env.staging]
 name = "integratewise-pipeline-staging"
