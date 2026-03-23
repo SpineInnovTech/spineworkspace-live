@@ -92,7 +92,7 @@ export function ProfileStep({ onComplete, onBack }: ProfileStepProps) {
       </div>
 
       {/* Form Fields */}
-      <div className="grid grid-cols-3 gap-4 mb-6">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
         {/* Industry */}
         <div>
           <label className="block text-sm font-medium text-[#2A3442] mb-2">

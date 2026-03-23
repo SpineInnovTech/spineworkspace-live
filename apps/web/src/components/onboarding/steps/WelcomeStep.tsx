@@ -78,7 +78,7 @@ export function WelcomeStep({ onComplete }: WelcomeStepProps) {
           How will you use IntegrateWise?
         </h3>
         
-        <div className="grid grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           {USE_CASES.map((useCase) => {
             const Icon = useCase.icon;
             const isSelected = selected === useCase.id;

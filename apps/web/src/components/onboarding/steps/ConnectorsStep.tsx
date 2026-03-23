@@ -166,7 +166,7 @@ export function ConnectorsStep({ onComplete, onBack }: ConnectorsStepProps) {
               </div>
               
               {/* Connectors Grid */}
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 {category.connectors.map((connector) => {
                   const isSelected = selectedConnectors.has(connector.id);
                   
