@@ -768,6 +768,119 @@ flowchart LR
 
 ---
 
+# Appendix D — Department Model
+
+## 12 Primary Runtime Department Configs
+
+**Total: 12 primary runtime department configs** are defined in `packages/types/src/schema.ts` under `DOMAIN_SPINE_CONFIG`. Each department defines its own:
+
+* **entity types** — what records are allowed in the Spine path
+* **priority fields** — what fields the pipeline prioritizes during extraction
+* **organic capabilities** — what the BFF/UI exposes instead of raw entity types
+* **workspace emphasis** — what modules and views are emphasized in L1
+* **cognitive relevance** — what signals and reasoning patterns become meaningful in L2
+
+### Active department configs
+
+1. **CUSTOMER_SUCCESS**
+2. **REVOPS**
+3. **SALES**
+4. **MARKETING**
+5. **PRODUCT_ENGINEERING**
+6. **FINANCE**
+7. **SERVICE**
+8. **PROCUREMENT**
+9. **IT_ADMIN**
+10. **STUDENT_TEACHER**
+11. **BIZOPS**
+12. **PERSONAL**
+
+### Important runtime note
+
+Department selection is not cosmetic. It determines:
+
+* which `entity_types` are allowed by schema
+* which fields are prioritized in extraction
+* which organic capabilities appear in the UI
+* which workspace modules are emphasized
+* which signals and reasoning paths become active downstream
+
+### Department label resolution
+
+Some tenant-facing department labels resolve into shared base configs through `DEPARTMENT_TO_CONFIG_KEY`:
+
+| Tenant Label | Resolves To |
+|--------------|-------------|
+| SUPPORT | SERVICE |
+| ENGINEERING | PRODUCT_ENGINEERING |
+| PRODUCT | PRODUCT_ENGINEERING |
+| LEGAL | BIZOPS |
+| HR | BIZOPS |
+| SUPPLY_CHAIN | PROCUREMENT |
+| SERVICE_OPS | SERVICE |
+
+Each department has its own schema-driven runtime behavior: allowed entity types, priority fields, organic capability mapping, workspace emphasis, and downstream cognitive relevance. These are defined in `packages/types/src/schema.ts` through `DOMAIN_SPINE_CONFIG`, `DEPARTMENT_TO_CONFIG_KEY`, and `ORGANIC_CAPABILITY_MAP`.
+
+---
+
+# Appendix E — Industry Override Model
+
+IntegrateWise uses industries as a schema override layer on top of department base configs.
+
+The source of truth is `INDUSTRY_SPINE_BASE` in `packages/types/src/schema.ts`. Each industry can define:
+
+* `entity_types_extra`
+* `priority_fields_override`
+
+## 11 Active Industry Profiles
+
+1. **SAAS_TECH**
+2. **PROFESSIONAL_SERVICES**
+3. **HEALTHCARE**
+4. **EDUCATION**
+5. **MANUFACTURING**
+6. **AUTOMOTIVE**
+7. **RETAIL_COMMERCE**
+8. **FINANCIAL_SERVICES**
+9. **LOGISTICS**
+10. **MEDIA**
+11. **PUBLIC_SECTOR**
+
+## Runtime Rule
+
+Industry selection does not replace the department schema. It extends it.
+
+That means:
+
+* department picks the base runtime family
+* industry adds context-specific entity types
+* industry can override which fields are treated as most important
+* the final resolved schema is produced by `getSpineConfig(industry, department)`
+
+## Example Entity Type Extensions
+
+| Industry | Extra Entity Types |
+|----------|-------------------|
+| PROFESSIONAL_SERVICES | contract, project, timesheet |
+| HEALTHCARE | contract, compliance_item, patient_encounter |
+| EDUCATION | student, course, enrollment |
+| FINANCIAL_SERVICES | compliance_item, risk_assessment |
+| PUBLIC_SECTOR | compliance_item, contract, grant |
+
+## Example Resolution
+
+A tenant in:
+
+* **CUSTOMER_SUCCESS + SAAS_TECH** gets the CS base config with no extra industry extension
+* **CUSTOMER_SUCCESS + HEALTHCARE** gets the CS base config plus healthcare entities and healthcare field priority overrides
+* **FINANCE + FINANCIAL_SERVICES** gets the Finance base plus financial-services-specific compliance/risk additions
+
+## One-line Summary
+
+> **Departments define the base schema family; industries specialize that family through additive runtime overrides.**
+
+---
+
 # Appendix C — Publish Notes
 
 When converting this KT into a final internal handoff artifact:
