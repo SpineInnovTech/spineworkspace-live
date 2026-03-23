@@ -58,6 +58,7 @@ export interface Env {
   CONNECTOR: Fetcher;
   WORKFLOW: Fetcher;
   KNOWLEDGE: Fetcher;
+  GOVERN?: Fetcher;
   D1: D1Database;
   ENABLE_SIGNALS?: string;
   SERVICE_SECRET?: string;
@@ -356,7 +357,7 @@ export default {
       return;
     }
 
-    if (queueName === "intelligence.events") {
+    if (queueName === "intelligence-events" || queueName === "intelligence.events") {
       // Think: process intelligence events from pipeline
       const thinkEnv = {
         ...env,
@@ -389,7 +390,7 @@ export default {
       return;
     }
 
-    if (queueName === "ops.dlq") {
+    if (queueName === "ops-dlq" || queueName === "ops.dlq") {
       // Govern: process dead letter queue for governance review
       for (const message of batch.messages) {
         try {
