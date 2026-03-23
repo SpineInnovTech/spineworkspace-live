@@ -1,13 +1,15 @@
 /**
  * Step 4: Connect Data Sources
  * 
- * User selects connectors organized by Flow type (A/B/C).
- * Flow type is determined by the classifier function, not hardcoded.
+ * User selects connectors organized by Flow type (A/B).
+ * NOTE: Flow C connectors (AI chats) are excluded from onboarding
+ * and can only be added after login from within the workspace.
+ * Flow type is determined by the classifier function.
  */
 
 import React, { useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowRight, ChevronLeft, Database, FileText, MessageSquare, Check, Loader2 } from 'lucide-react';
+import { ArrowRight, ChevronLeft, Database, FileText, Check, Loader2 } from 'lucide-react';
 import { classifyConnector } from '@integratewise/types';
 
 export interface ConnectorSelection {
@@ -38,8 +40,9 @@ interface ConnectorCategory {
   connectors: Connector[];
 }
 
-// All available connectors - flow type determined by classifier
-const ALL_CONNECTORS: Array<{ id: string; name: string; popular?: boolean }> = [
+// Onboarding connectors - Flow A and B only
+// Flow C connectors (AI chats) are excluded and available post-login
+const ONBOARDING_CONNECTORS: Array<{ id: string; name: string; popular?: boolean }> = [
   // Structured/CRM (Flow A)
   { id: 'salesforce', name: 'Salesforce' },
   { id: 'hubspot', name: 'HubSpot', popular: true },
@@ -57,31 +60,29 @@ const ALL_CONNECTORS: Array<{ id: string; name: string; popular?: boolean }> = [
   { id: 'google-drive', name: 'Google Drive' },
   { id: 'dropbox', name: 'Dropbox' },
   { id: 'airtable', name: 'Airtable' },
-  // AI/Knowledge (Flow C)
-  { id: 'chatgpt', name: 'ChatGPT' },
-  { id: 'claude', name: 'Claude' },
-  { id: 'gemini', name: 'Gemini' },
 ];
 
-// Flow type styling
-const FLOW_STYLES: Record<'A' | 'B' | 'C', { flowColor: string; bgColor: string; icon: React.ComponentType<{ className?: string }> }> = {
+// Flow type styling (A and B only for onboarding)
+const FLOW_STYLES: Record<'A' | 'B', { flowColor: string; bgColor: string; icon: React.ComponentType<{ className?: string }> }> = {
   A: { flowColor: 'text-blue-600', bgColor: 'bg-blue-50', icon: Database },
   B: { flowColor: 'text-purple-600', bgColor: 'bg-purple-50', icon: FileText },
-  C: { flowColor: 'text-emerald-600', bgColor: 'bg-emerald-50', icon: MessageSquare },
 };
 
 export function ConnectorsStep({ onComplete, onBack }: ConnectorsStepProps) {
   const [selectedConnectors, setSelectedConnectors] = useState<Map<string, 'A' | 'B' | 'C'>>(new Map());
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Group connectors by flow type using the classifier
+  // Group connectors by flow type using the classifier (A and B only)
   const connectorCategories = useMemo((): ConnectorCategory[] => {
-    const grouped: Record<'A' | 'B' | 'C', Connector[]> = { A: [], B: [], C: [] };
+    const grouped: Record<'A' | 'B', Connector[]> = { A: [], B: [] };
 
-    for (const connector of ALL_CONNECTORS) {
+    for (const connector of ONBOARDING_CONNECTORS) {
       const classification = classifyConnector(connector.id);
       const flowType = classification.flowType;
-      grouped[flowType].push(connector);
+      // Only include Flow A and B connectors
+      if (flowType === 'A' || flowType === 'B') {
+        grouped[flowType].push(connector);
+      }
     }
 
     return [
@@ -100,14 +101,6 @@ export function ConnectorsStep({ onComplete, onBack }: ConnectorsStepProps) {
         flowLabel: 'Flow B',
         ...FLOW_STYLES.B,
         connectors: grouped.B,
-      },
-      {
-        id: 'ai',
-        label: 'AI Chats',
-        flowType: 'C',
-        flowLabel: 'Flow C',
-        ...FLOW_STYLES.C,
-        connectors: grouped.C,
       },
     ];
   }, []);
