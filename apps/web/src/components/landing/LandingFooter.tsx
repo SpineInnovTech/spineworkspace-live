@@ -2,22 +2,22 @@ import { Link } from "react-router";
 import { Logo } from "./Logo";
 
 const PRODUCT = [
-  { to: "/platform", label: "Platform" },
-  { to: "/#features", label: "Features" },
+  { to: "/product", label: "Product" },
+  { to: "/architecture", label: "Architecture" },
   { to: "/integrations", label: "Integrations" },
   { to: "/pricing", label: "Pricing" },
 ];
 
-const COMPANY = [
-  { to: "/story", label: "Story" },
-  { to: "/careers", label: "Careers" },
-  { to: "/contact", label: "Contact" },
+const SYSTEM = [
+  { to: "/docs", label: "Documentation" },
+  { to: "/docs/api", label: "API Reference" },
+  { to: "/docs/schema", label: "Schema" },
 ];
 
-const RESOURCES = [
-  { to: "/docs", label: "Documentation" },
-  { to: "/blog", label: "Blog" },
-  { to: "/support", label: "Support" },
+const LEGAL = [
+  { to: "/legal/privacy", label: "Privacy" },
+  { to: "/legal/terms", label: "Terms" },
+  { to: "/contact", label: "Contact" },
 ];
 
 export function LandingFooter() {
@@ -28,7 +28,7 @@ export function LandingFooter() {
           <div>
             <Logo className="text-lg" />
             <p className="text-sm text-muted-foreground mt-2 max-w-[200px]">
-              Your tools don&apos;t talk. We make them.
+              Knowledge Workspace over the Spine, empowered by AI.
             </p>
           </div>
           <div>
@@ -44,9 +44,9 @@ export function LandingFooter() {
             </ul>
           </div>
           <div>
-            <h4 className="font-semibold text-foreground mb-3">Company</h4>
+            <h4 className="font-semibold text-foreground mb-3">System</h4>
             <ul className="space-y-2">
-              {COMPANY.map(({ to, label }) => (
+              {SYSTEM.map(({ to, label }) => (
                 <li key={to}>
                   <Link to={to} className="text-sm text-muted-foreground hover:text-foreground">
                     {label}
@@ -56,9 +56,9 @@ export function LandingFooter() {
             </ul>
           </div>
           <div>
-            <h4 className="font-semibold text-foreground mb-3">Resources</h4>
+            <h4 className="font-semibold text-foreground mb-3">Legal</h4>
             <ul className="space-y-2">
-              {RESOURCES.map(({ to, label }) => (
+              {LEGAL.map(({ to, label }) => (
                 <li key={to}>
                   <Link to={to} className="text-sm text-muted-foreground hover:text-foreground">
                     {label}
