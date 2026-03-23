@@ -1050,9 +1050,9 @@ async function logPipelineStep(
 }
 
 
-// Helper: Broadcast entity update to BFF for real-time UI updates
+// Helper: Broadcast entity update to BFF for real-time UI updates (Flow C B5/B6/B7)
 async function broadcastEntityUpdate(
-  _env: Env,
+  env: Env,
   params: {
     tenant_id: string;
     entity_type: string;
@@ -1062,10 +1062,6 @@ async function broadcastEntityUpdate(
     trace_id: string;
   }
 ): Promise<void> {
-  // Note: BFF binding would need to be added to Env interface
-  // For now, this is a placeholder that logs the broadcast
-  // In production, this should call env.BFF.fetch() to trigger WebSocket broadcast
-  
   logEvent("broadcast_entity_update", {
     tenant_id: params.tenant_id,
     entity_type: params.entity_type,
@@ -1075,10 +1071,33 @@ async function broadcastEntityUpdate(
     trace_id: params.trace_id,
   });
   
-  // TODO: Implement actual BFF call when BFF binding is available
-  // await env.BFF.fetch(new Request("http://internal/broadcast/entity-update", {
-  //   method: "POST",
-  //   headers: { "Content-Type": "application/json" },
-  //   body: JSON.stringify(params),
-  // }));
+  // Flow C B6: Real-time UI notification via BFF WebSocket broadcast
+  if (env.BFF) {
+    try {
+      await env.BFF.fetch(new Request("http://internal/broadcast/entity-update", {
+        method: "POST",
+        headers: { 
+          "Content-Type": "application/json",
+          "x-tenant-id": params.tenant_id,
+        },
+        body: JSON.stringify({
+          type: "entity_update",
+          tenant_id: params.tenant_id,
+          entity_type: params.entity_type,
+          entity_id: params.entity_id,
+          change_type: params.change_type,
+          source: params.source,
+          trace_id: params.trace_id,
+          timestamp: new Date().toISOString(),
+        }),
+      }));
+    } catch (error) {
+      // Log but don't fail pipeline on broadcast error
+      logEvent("broadcast_error", {
+        error: error instanceof Error ? error.message : String(error),
+        tenant_id: params.tenant_id,
+        entity_id: params.entity_id,
+      });
+    }
+  }
 }

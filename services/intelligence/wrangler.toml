@@ -60,10 +60,20 @@ binding = "WORKFLOW"
 service = "integratewise-bff"
 # Used by Think for link_knowledge_ui_to_entity360 (§17.1)
 
-# Flow C: session embeddings written to Knowledge Bank
+# Flow C: session embeddings written to Knowledge bank
 [[services]]
 binding = "KNOWLEDGE"
 service = "integratewise-knowledge"
+
+# Act service: re-ingestion through pipeline (KT Note §11)
+[[services]]
+binding = "PIPELINE"
+service = "integratewise-pipeline"
+
+# Govern service: internal routing (Think → Govern → HITL)
+[[services]]
+binding = "GOVERN"
+service = "integratewise-intelligence"  # Self-reference: Govern runs in this worker
 
 [[d1_databases]]
 binding = "D1"
