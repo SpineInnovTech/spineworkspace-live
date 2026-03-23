@@ -96,7 +96,7 @@ export function GoalsStep({ onComplete, onBack }: GoalsStepProps) {
           What would you like help with first?
         </h3>
         
-        <div className="grid grid-cols-5 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
           {GOALS.map((goal) => {
             const Icon = goal.icon;
             const isSelected = selectedGoal === goal.id;
@@ -154,7 +154,7 @@ export function GoalsStep({ onComplete, onBack }: GoalsStepProps) {
         </div>
 
         {/* Workspace Type */}
-        <div className="grid grid-cols-4 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           {WORKSPACE_TYPES.map((type) => (
             <button
               key={type.id}
