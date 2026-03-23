@@ -38,7 +38,7 @@ interface OnboardingData {
   goal?: string;
   workspaceName?: string;
   workspaceType?: string;
-  connectors: string[];
+  connectors: Array<{ provider: string; flowType: 'A' | 'B' | 'C' }>;
   creamyJobId?: string;
 }
 
@@ -168,7 +168,7 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
   }, []);
 
   // Step 4: Connectors - Launch workspace
-  const handleConnectorsComplete = useCallback(async (connectorsData: { connectors: string[] }) => {
+  const handleConnectorsComplete = useCallback(async (connectorsData: { connectors: Array<{ provider: string; flowType: 'A' | 'B' | 'C' }> }) => {
     setIsLoading(true);
     setError(null);
 
@@ -183,7 +183,7 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
       const activeCtx = DEPARTMENT_CTX_MAP[department] || DEPARTMENT_CTX_MAP.default;
       
       await legacySpine.initialize({
-        connectedApps: connectorsData.connectors,
+        connectedApps: connectorsData.connectors.map(c => c.provider),
         role: department,
         userName: data.workspaceName || user?.email?.split('@')[0] || 'User',
         activeCtx,
@@ -199,14 +199,15 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
         domain: domain as any,
         industry: data.industry,
         department,
-        connectors: connectorsData.connectors.map(id => ({ provider: id, flowType: 'A' })),
+        connectors: connectorsData.connectors,
       };
 
       const result = await initializeSpine(initData);
 
-      // Check for creamy job
+      // Check for creamy job (only Flow A connectors trigger creamy sync)
+      const flowAConnectors = connectorsData.connectors.filter(c => c.flowType === 'A');
       const creamyJob = result.syncJobs?.find(j => j.status === 'running');
-      if (creamyJob) {
+      if (creamyJob && flowAConnectors.length > 0) {
         setData(prev => ({ ...prev, creamyJobId: creamyJob.jobId, connectors: connectorsData.connectors }));
         setCurrentStep(4); // Show AI Loader
       } else {
@@ -239,7 +240,7 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
           goal: data.goal,
           workspaceName: data.workspaceName,
           workspaceType: data.workspaceType,
-          connectors: data.connectors,
+          connectors: data.connectors.map(c => c.provider),
         },
       });
 

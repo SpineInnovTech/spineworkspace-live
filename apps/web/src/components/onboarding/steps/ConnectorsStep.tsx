@@ -9,8 +9,13 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowRight, ChevronLeft, Database, FileText, MessageSquare, Check, Loader2 } from 'lucide-react';
 
+export interface ConnectorSelection {
+  provider: string;
+  flowType: 'A' | 'B' | 'C';
+}
+
 interface ConnectorsStepProps {
-  onComplete: (data: { connectors: string[] }) => void;
+  onComplete: (data: { connectors: ConnectorSelection[] }) => void;
   onBack: () => void;
 }
 
@@ -32,7 +37,7 @@ interface ConnectorCategory {
   connectors: Connector[];
 }
 
-const CONNECTOR_CATEGORIES: ConnectorCategory[] = [
+export const CONNECTOR_CATEGORIES: ConnectorCategory[] = [
   {
     id: 'structured',
     label: 'Structured Data',
@@ -84,22 +89,25 @@ const CONNECTOR_CATEGORIES: ConnectorCategory[] = [
 ];
 
 export function ConnectorsStep({ onComplete, onBack }: ConnectorsStepProps) {
-  const [selectedConnectors, setSelectedConnectors] = useState<Set<string>>(new Set());
+  const [selectedConnectors, setSelectedConnectors] = useState<Map<string, 'A' | 'B' | 'C'>>(new Map());
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const toggleConnector = (connectorId: string) => {
-    const newSelected = new Set(selectedConnectors);
+  const toggleConnector = (connectorId: string, flowType: 'A' | 'B' | 'C') => {
+    const newSelected = new Map(selectedConnectors);
     if (newSelected.has(connectorId)) {
       newSelected.delete(connectorId);
     } else {
-      newSelected.add(connectorId);
+      newSelected.set(connectorId, flowType);
     }
     setSelectedConnectors(newSelected);
   };
 
   const handleLaunch = async () => {
     setIsSubmitting(true);
-    onComplete({ connectors: Array.from(selectedConnectors) });
+    const connectors: ConnectorSelection[] = Array.from(selectedConnectors.entries()).map(
+      ([provider, flowType]) => ({ provider, flowType })
+    );
+    onComplete({ connectors });
     setIsSubmitting(false);
   };
 
@@ -145,7 +153,7 @@ export function ConnectorsStep({ onComplete, onBack }: ConnectorsStepProps) {
                   return (
                     <motion.button
                       key={connector.id}
-                      onClick={() => toggleConnector(connector.id)}
+                      onClick={() => toggleConnector(connector.id, category.flowType)}
                       whileHover={{ scale: 1.02 }}
                       whileTap={{ scale: 0.98 }}
                       className={`relative flex items-center justify-center gap-2 px-4 py-3 rounded-lg border text-sm font-medium transition-all ${
@@ -196,7 +204,7 @@ export function ConnectorsStep({ onComplete, onBack }: ConnectorsStepProps) {
         <button
           onClick={handleLaunch}
           disabled={isSubmitting}
-          className="flex-1 flex items-center justify-center gap-2 px-6 py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white font-medium rounded-lg hover:from-blue-700 hover:to-purple-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+          className="flex-1 flex items-center justify-center gap-2 px-6 py-3 bg-[#5A7AA0] text-white font-medium rounded-lg hover:bg-[#4A6A8A] disabled:opacity-50 disabled:cursor-not-allowed transition-all"
         >
           {isSubmitting ? (
             <>

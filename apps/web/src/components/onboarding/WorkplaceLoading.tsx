@@ -180,7 +180,7 @@ export function WorkplaceLoading({ onReady, onStart }: WorkplaceLoadingProps) {
           >
             <div className={`w-10 h-10 rounded-lg flex items-center justify-center transition-colors ${
               step.status === 'active'
-                ? 'bg-blue-500 text-white'
+                ? 'bg-[#5A7AA0] text-white'
                 : step.status === 'completed'
                 ? 'bg-green-500 text-white'
                 : 'bg-gray-200 text-gray-400'
@@ -195,7 +195,7 @@ export function WorkplaceLoading({ onReady, onStart }: WorkplaceLoadingProps) {
             <div className="flex-1">
               <p className={`font-medium ${
                 step.status === 'active' 
-                  ? 'text-blue-900' 
+                  ? 'text-[#5A7AA0]' 
                   : step.status === 'completed'
                   ? 'text-green-900'
                   : 'text-gray-500'
@@ -208,7 +208,7 @@ export function WorkplaceLoading({ onReady, onStart }: WorkplaceLoadingProps) {
               <motion.div
                 animate={{ opacity: [0.5, 1, 0.5] }}
                 transition={{ duration: 1.5, repeat: Infinity }}
-                className="w-2 h-2 bg-blue-500 rounded-full"
+                className="w-2 h-2 bg-[#5A7AA0] rounded-full"
               />
             )}
           </motion.div>
@@ -242,7 +242,7 @@ export function WorkplaceLoading({ onReady, onStart }: WorkplaceLoadingProps) {
           >
             <button
               onClick={onReady}
-              className="flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors"
+              className="flex items-center gap-2 px-6 py-3 bg-[#5A7AA0] text-white rounded-lg font-medium hover:bg-[#4A6A8A] transition-colors"
             >
               Enter Workspace
               <ArrowRight className="w-4 h-4" />
