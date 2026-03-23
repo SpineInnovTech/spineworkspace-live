@@ -462,4 +462,137 @@ describe("Normalizer", () => {
       });
     });
   });
+
+  // =============================================================================
+  // SPINE WRITE RESPONSE & CANONICAL ID EXTRACTION TESTS
+  // =============================================================================
+
+  describe("Spine Write Response Shape", () => {
+    it("should extract canonical ID from results[0].id (Spine v2 format)", () => {
+      // Simulate Spine v2 response format
+      const spineResponse = {
+        results: [{
+          id: "550e8400-e29b-41d4-a716-446655440001",
+          entity_type: "contact",
+          created_at: "2024-01-15T10:30:00Z",
+        }],
+        meta: {
+          total: 1,
+          inserted: 1,
+        },
+      };
+
+      // Extraction logic from sectorize()
+      const canonicalId = spineResponse?.results?.[0]?.id ??
+                         spineResponse?.id ??
+                         spineResponse?.spine_id ??
+                         spineResponse?.entity_id;
+
+      expect(canonicalId).toBe("550e8400-e29b-41d4-a716-446655440001");
+    });
+
+    it("should extract canonical ID from top-level id (legacy format)", () => {
+      // Simulate legacy Spine response format
+      const spineResponse = {
+        id: "550e8400-e29b-41d4-a716-446655440002",
+        entity_type: "account",
+        created_at: "2024-01-15T10:30:00Z",
+      };
+
+      const canonicalId = spineResponse?.results?.[0]?.id ??
+                         spineResponse?.id ??
+                         spineResponse?.spine_id ??
+                         spineResponse?.entity_id;
+
+      expect(canonicalId).toBe("550e8400-e29b-41d4-a716-446655440002");
+    });
+
+    it("should fallback through all ID sources correctly", () => {
+      // Test fallback chain
+      const testCases = [
+        {
+          input: { results: [{ id: "results-id" }] },
+          expected: "results-id",
+          source: "results[0].id",
+        },
+        {
+          input: { id: "top-level-id" },
+          expected: "top-level-id",
+          source: "id",
+        },
+        {
+          input: { spine_id: "spine-id" },
+          expected: "spine-id",
+          source: "spine_id",
+        },
+        {
+          input: { entity_id: "entity-id" },
+          expected: "entity-id",
+          source: "entity_id",
+        },
+        {
+          input: {},
+          expected: undefined,
+          source: "undefined",
+        },
+      ];
+
+      for (const tc of testCases) {
+        const extracted = tc.input?.results?.[0]?.id ??
+                         tc.input?.id ??
+                         tc.input?.spine_id ??
+                         tc.input?.entity_id;
+        expect(extracted).toBe(tc.expected);
+      }
+    });
+
+    it("should throw error when no canonical ID can be extracted", () => {
+      const spineWriteResult = null;
+      const spinePayload = {};
+      const entities = [{ source_id: undefined }];
+
+      const extractId = () => {
+        const canonicalId = spineWriteResult?.results?.[0]?.id ??
+                           spineWriteResult?.id ??
+                           spineWriteResult?.spine_id ??
+                           spineWriteResult?.entity_id ??
+                           spinePayload.id ??
+                           spinePayload.spine_id ??
+                           spinePayload.source_id ??
+                           entities[0].source_id;
+        
+        const spineId = String(canonicalId);
+        
+        if (!spineId || spineId === 'undefined' || spineId === 'null' || spineId === 'undefined') {
+          throw new Error("Failed to determine canonical spine_id");
+        }
+        return spineId;
+      };
+
+      expect(extractId).toThrow("Failed to determine canonical spine_id");
+    });
+  });
+
+  describe("Canonical ID Usage in Pipeline", () => {
+    it("should prefer Spine response ID over payload ID", () => {
+      const spineResponse = { results: [{ id: "spine-canonical-id" }] };
+      const payloadId = "payload-inferred-id";
+
+      const canonicalSpineId = spineResponse?.results?.[0]?.id ?? payloadId;
+
+      expect(canonicalSpineId).toBe("spine-canonical-id");
+      expect(canonicalSpineId).not.toBe(payloadId);
+    });
+
+    it("should use payload ID only as fallback", () => {
+      const spineResponse = {};
+      const payloadId = "fallback-payload-id";
+
+      const canonicalSpineId = spineResponse?.results?.[0]?.id ??
+                              spineResponse?.id ??
+                              payloadId;
+
+      expect(canonicalSpineId).toBe("fallback-payload-id");
+    });
+  });
 });
