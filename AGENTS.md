@@ -2,7 +2,7 @@
 
 > **Knowledge Workspace over the Spine, empowered by AI**  
 > **Tagline**: "AI thinks in context — and works for approvals"  
-> **Architecture v4.0** — March 23, 2026  
+> **Architecture v4.1** — March 23, 2026  
 > **Founder & CEO:** Nirmal Prince J | IntegrateWise LLP | Bengaluru, India
 
 ---
@@ -34,6 +34,195 @@
 4. **Sync is Invisible** — Frontend sees data freshness, never sync configuration
 
 **Read:** `docs/FRONTEND_BACKEND_SEPARATION.md` for complete architecture.
+
+---
+
+## 📚 What to Refer (Authoritative Sources)
+
+### ⭐⭐⭐ CRITICAL — Always Check First
+
+| Document | Why | When to Read |
+|----------|-----|--------------|
+| `AGENTS.md` (this file) | Master instruction file | Every session start |
+| `docs/FRONTEND_BACKEND_SEPARATION.md` | Frontend/Backend architecture | Before any frontend OR backend work |
+| `docs/PAYWALL_SYNC_DOMAIN_ACCELERATORS.md` | Sync & paywall architecture | Before any sync/connector work |
+| `docs/SCHEMA_DRIVEN_ARCHITECTURE.md` | Schema → UI data flow | Before any schema, normalizer, or BFF work |
+| `docs/DONE_AND_PENDING_SUMMARY.md` | Current state & priorities | Every session start |
+| `.cursor/rules/hard-rules-execution.mdc` | Non-negotiable rules | Before any implementation |
+
+### ⭐⭐ HIGH PRIORITY — Check for Specific Work
+
+| Document | Why | When to Read |
+|----------|-----|--------------|
+| `docs/THREE_LAYER_ARCHITECTURE.md` | L0/L1/L2 layers | When working on onboarding, workspace, or intelligence |
+| `docs/EVENT_DRIVEN_QUEUE_CHECKLIST.md` | Queues, DLQ, retries | Before any queue consumer work |
+| `docs/AGENT_RUNS_GOVERNED_EXECUTION_LOOP.md` | THINK → GOVERN → ACT | Before intelligence/signals/evidence work |
+| `docs/FULL_DATA_FLOW_SPEC.md` | End-to-end data flow | When connecting multiple services |
+| `packages/types/src/schema.ts` | Schema constants | When working with entity types, priority fields |
+| `CLAUDE.md` | Quick navigation | When exploring unfamiliar code |
+
+### ⭐ REFERENCE — Check When Needed
+
+| Document | Why | When to Read |
+|----------|-----|--------------|
+| `docs/API_ROUTES.md` | Route table | When adding new endpoints |
+| `docs/TECHNICAL_DOCUMENT.md` | Terminology | When confused by terms |
+| `docs/INFRASTRUCTURE_MAP.md` | Infra details | When deploying or debugging |
+| `docs/REPO_STRUCTURE.md` | Where to put code | When creating new files |
+| `public/NO_HALLUCINATION_LIBRARY.md` | AI grounding | When working on AI features |
+
+---
+
+## 🚫 What NOT to Refer (Outdated/Misleading)
+
+### ⚠️ ARCHIVED — Do Not Use
+
+| Document | Status | Why | Use Instead |
+|----------|--------|-----|-------------|
+| `docs/archive/` | ❌ **ARCHIVED** | Legacy docs, outdated | `AGENTS.md`, `docs/FRONTEND_BACKEND_SEPARATION.md` |
+| `docs/EXPLORATION_*` | ⚠️ **HISTORICAL** | Exploration notes, not specs | `docs/DONE_AND_PENDING_SUMMARY.md` |
+| `docs/REPLAN_TODO.md` | ⚠️ **STALE** | Outdated replan items | `docs/DONE_AND_PENDING_SUMMARY.md` |
+| `docs/WORK_*` | ⚠️ **CONSOLIDATED** | Old work summaries | `docs/DONE_AND_PENDING_SUMMARY.md` |
+
+### ⚠️ SUPERSEDED — Check Modern Version First
+
+| Document | Status | Why | Use Instead |
+|----------|--------|-----|-------------|
+| `docs/CLEAN_ARCHITECTURE.md` | ⚠️ **PARTIAL** | Conceptual, not current | `docs/FRONTEND_BACKEND_SEPARATION.md` |
+| `docs/FINAL_ARCHITECTURE_SUMMARY.md` | ⚠️ **OUTDATED** | Pre-separation | `docs/FRONTEND_BACKEND_SEPARATION.md` |
+| `docs/ARCHITECTURE_COMPLETE.md` | ⚠️ **OUTDATED** | Pre-schema-driven | `docs/SCHEMA_DRIVEN_ARCHITECTURE.md` |
+| `docs/DATA_FLOW_ARCHITECTURE.md` | ⚠️ **PARTIAL** | Missing BFF layer | `docs/SCHEMA_DRIVEN_ARCHITECTURE.md` |
+| `docs/BUSINESS_USER_NAV_AND_SCHEMA.md` | ⚠️ **OUTDATED** | Pre-schema IP rules | `docs/SCHEMA_DRIVEN_ARCHITECTURE.md` |
+| `docs/12_DEPARTMENT_UI_TO_SCHEMA_MAPPING.md` | ⚠️ **BACKEND ONLY** | Contains entity_type names | `packages/types/src/schema.ts` (code), `docs/SCHEMA_DRIVEN_ARCHITECTURE.md` (concept) |
+
+### ⚠️ DEPRECATED PATTERNS — Do Not Copy
+
+| Pattern | Status | Why | Use Instead |
+|---------|--------|-----|-------------|
+| Direct frontend → Connector API calls | ❌ **BROKEN** | Violates separation | Frontend → Gateway → Workflow (BFF) |
+| Frontend using `entity_type` names | ❌ **BROKEN** | Schema is Backend IP | Organic section IDs from BFF |
+| Frontend using field names (`health_score`) | ❌ **BROKEN** | Schema is Backend IP | Organic labels from BFF |
+| Sync state in UI | ❌ **BROKEN** | Sync is invisible | Data freshness indicators only |
+| Old Onboarding (4-step) | ⚠️ **PARTIAL** | Current but evolving | Check `docs/DONE_AND_PENDING_SUMMARY.md` for latest |
+
+---
+
+## 🎯 Next Agent Prompt (What to Focus On)
+
+### Current Priority: Intelligence Layer Activation
+
+**Context:** Schema-driven architecture is wired. Next: Activate the full intelligence loop.
+
+**Your Mission:** Implement **1.1 Signals Ingestion** from `docs/DONE_AND_PENDING_SUMMARY.md`
+
+```
+Entity 360 (Spine + Knowledge + Signals) → THINK → GOVERN → HITL → ACT → ADJUST → Audit/Evidence
+```
+
+### Specific Tasks (Pick One)
+
+#### Option A: Signals Ingestion Pipeline
+**File:** `services/normalizer/src/index.ts`  
+**What:** Wire S8 (sectorize) → Signal queue
+
+1. After Spine write in `sectorize()`, emit signal if entity meets criteria:
+   - Health score change > 10 points
+   - Renewal date within 90 days
+   - Risk level elevated
+2. Send to `SIGNAL_QUEUE` with shape:
+   ```typescript
+   {
+     signal_id: string;
+     tenant_id: string;
+     entity_type: string;  // Backend only
+     entity_id: string;
+     signal_type: 'health_change' | 'renewal_approaching' | 'risk_elevated';
+     severity: 'low' | 'medium' | 'high';
+     confidence: number;
+     payload: {
+       old_value: any;
+       new_value: any;
+       delta: number;
+     };
+     created_at: string;
+   }
+   ```
+3. Store signal in Supabase `signals` table
+
+**Test:** Run normalizer, verify signals appear in DB after entity write.
+
+---
+
+#### Option B: Evidence Refs Schema
+**File:** `packages/types/src/schema.ts` (add new file: `evidence.ts`)  
+**What:** Define evidence reference types for THINK → proposals
+
+1. Create `EvidenceRef` union type:
+   ```typescript
+   type EvidenceRef =
+     | { type: 'spine_signal'; signal_id: string; entity_type: string; entity_id: string }
+     | { type: 'context_artifact'; file_id: string; chunk_index?: number }
+     | { type: 'ai_session'; session_id: string; message_index?: number }
+     | { type: 'knowledge_chunk'; chunk_id: string; similarity_score: number };
+   ```
+2. Add to `ActionProposal` type:
+   ```typescript
+   interface ActionProposal {
+     // ... existing fields
+     evidence_refs: EvidenceRef[];
+     reasoning_chain: string[];
+   }
+   ```
+3. Export from `packages/types/src/index.ts`
+
+**Test:** Typecheck passes, imports work in Think service.
+
+---
+
+#### Option C: THINK → Proposal Producer
+**File:** `services/think/src/index.ts`  
+**What:** Consume Entity 360, produce action proposals
+
+1. Add queue consumer for `entity360.updated` events
+2. Call Python Intelligence API for analysis
+3. If action recommended, create `action_proposals` row:
+   ```typescript
+   {
+     id: string;
+     tenant_id: string;
+     entity_type: string;
+     entity_id: string;
+     proposal_type: 'health_alert' | 'renewal_risk' | 'expansion_opportunity';
+     title: string;
+     description: string;
+     recommended_action: string;
+     requires_approval: boolean;
+     confidence: number;
+     evidence_refs: EvidenceRef[];
+     status: 'proposed';
+     created_at: string;
+   }
+   ```
+4. Send to `PROPOSAL_QUEUE` for GOVERN
+
+**Test:** Mock Entity 360 event, verify proposal created.
+
+---
+
+### Before You Start
+
+1. **Read:** `docs/AGENT_RUNS_GOVERNED_EXECUTION_LOOP.md` (THINK → GOVERN → ACT flow)
+2. **Read:** `docs/DONE_AND_PENDING_SUMMARY.md` section "1. Intelligence Layer Activation"
+3. **Check:** `packages/types/src/schema.ts` for existing types to reuse
+4. **Ask:** If unclear on separation rules, check `docs/FRONTEND_BACKEND_SEPARATION.md`
+
+### Success Criteria
+
+- [ ] Backend code follows schema-driven patterns
+- [ ] Frontend NEVER sees entity_type or field names
+- [ ] All queue messages include correlation IDs
+- [ ] Evidence refs are typed and validated
+- [ ] Tests pass (or skipped with TODO if mocks missing)
 
 ---
 
@@ -127,6 +316,9 @@ integratewise/
 ├── packages/                      # Shared packages
 │   ├── types/
 │   │   ├── src/
+│   │   │   ├── schema.ts              # ⭐ NEW: Schema-driven types
+│   │   │   ├── schema-accessor.ts     # ⭐ NEW: Service-side schema resolution
+│   │   │   ├── bff-transform.ts       # ⭐ NEW: BFF transform layer
 │   │   │   ├── sync-entitlements.ts   # Plan-based sync limits
 │   │   │   ├── api-contracts.ts       # Frontend-safe API types
 │   │   │   └── adaptive-schema.ts     # Backend-only schema resolution
@@ -143,6 +335,8 @@ integratewise/
 ├── docs/                          # Architecture docs
 │   ├── FRONTEND_BACKEND_SEPARATION.md      # ⭐ CRITICAL: Separation architecture
 │   ├── PAYWALL_SYNC_DOMAIN_ACCELERATORS.md # ⭐ CRITICAL: Sync & paywall
+│   ├── SCHEMA_DRIVEN_ARCHITECTURE.md       # ⭐ CRITICAL: Schema → UI flow
+│   ├── DONE_AND_PENDING_SUMMARY.md         # ⭐ CRITICAL: Current state
 │   └── ...
 │
 ├── sql-migrations/                # Database
@@ -585,13 +779,15 @@ pnpm preflight
 
 1. Add to `apps/web/src/`
 2. Follow existing component patterns
-3. Update relevant documentation
+3. **CRITICAL:** Use organic view APIs only (`/workspace/*`), never schema APIs
+4. Update relevant documentation
 
 **New API Route:**
 
 1. Implement in correct Worker under `services/`
 2. Add route in `services/gateway/src/index.ts`
-3. Document in `docs/API_ROUTES.md`
+3. **CRITICAL:** If frontend-facing, add BFF transformation layer
+4. Document in `docs/API_ROUTES.md`
 
 **New Shared Package:**
 
@@ -604,6 +800,7 @@ pnpm preflight
 1. Add to `packages/connectors/`
 2. Update catalog in `catalog.ts`
 3. Add loader/webhook handlers in `services/loader/`
+4. Add entitlement checks in `services/connector/src/entitlement-gate.ts`
 
 ---
 
@@ -653,6 +850,11 @@ Full narrative: `docs/INTEGRATEWISE_PORTFOLIO.md` §6.
 21. **Accelerator-Scoped Data** — Domain Accelerators define what entities/fields sync
 22. **Quota Enforcement** — Hard limits on records, connectors, frequency per plan
 
+### NEW: Intelligence Layer Rules
+23. **Signal-Driven** — All intelligence starts with Spine signals (health, renewal, risk)
+24. **Evidence-Backed** — Every AI proposal includes `evidence_refs` to source data
+25. **Governed Execution** — All actions flow through THINK → GOVERN → HITL → ACT
+
 **Violation = stop, fix, then proceed.**
 
 ---
@@ -665,6 +867,7 @@ When working on specific areas, read the corresponding Cursor rules:
 |------|-----------|---------------|
 | **Frontend-Backend Separation** | `.cursor/rules/frontend-backend-separation.mdc` | `docs/FRONTEND_BACKEND_SEPARATION.md` |
 | **Paywall & Sync** | `.cursor/rules/paywall-sync-gating.mdc` | `docs/PAYWALL_SYNC_DOMAIN_ACCELERATORS.md` |
+| **Schema-Driven** | `.cursor/rules/schema-driven-architecture.mdc` | `docs/SCHEMA_DRIVEN_ARCHITECTURE.md` |
 | **Event queues, DLQ** | `.cursor/rules/event-queue-dlq.mdc` | `docs/EVENT_DRIVEN_QUEUE_CHECKLIST.md` |
 | **AI context, grounding** | `.cursor/rules/ai-context-no-hallucination.mdc` | `public/NO_HALLUCINATION_LIBRARY.md` |
 | **Execution flows** | `.cursor/rules/execution-flows-and-modules.mdc` | — |
@@ -676,23 +879,25 @@ When working on specific areas, read the corresponding Cursor rules:
 
 ---
 
-## Key Documentation
+## Key Documentation (Quick Reference)
 
 | Document | Purpose | Priority |
 |----------|---------|----------|
-| `CLAUDE.md` | **Agent navigation** — structure, quick start, key files | ⭐⭐⭐ |
-| `docs/FRONTEND_BACKEND_SEPARATION.md` | **CRITICAL** — Frontend/Backend separation architecture | ⭐⭐⭐ |
-| `docs/PAYWALL_SYNC_DOMAIN_ACCELERATORS.md` | **CRITICAL** — Paywall-gated sync, Domain Accelerators | ⭐⭐⭐ |
-| `docs/THREE_LAYER_ARCHITECTURE.md` | L0 (Onboard) → L1 (Workspace) → L2 (Intelligence) | ⭐⭐⭐ |
-| `docs/TECHNICAL_DOCUMENT.md` | Technical reference — terminology, architecture, API pointers | ⭐⭐ |
-| `docs/REPO_STRUCTURE.md` | Monorepo layout — where to put new code | ⭐⭐ |
-| `docs/GETTING_STARTED.md` | Install, dev, build, deploy instructions | ⭐⭐ |
-| `docs/API_ROUTES.md` | Route table (Gateway → Workers) | ⭐⭐ |
-| `docs/INFRASTRUCTURE_MAP.md` | Single source of truth for infra (Supabase + Cloudflare) | ⭐ |
-| `docs/SECRETS_CHECKLIST.md` | Cloudflare secrets configuration | ⭐ |
-| `docs/BEST_PRACTICES_IMPLEMENTATION.md` | Guardrails, integration, security, observability | ⭐⭐ |
-| `docs/EVENT_DRIVEN_QUEUE_CHECKLIST.md` | Queues, DLQ, retries, event design | ⭐⭐ |
-| `public/NO_HALLUCINATION_LIBRARY.md` | AI grounding files | ⭐⭐ |
+| `AGENTS.md` | **Master instructions** — Start here every session | ⭐⭐⭐ |
+| `docs/DONE_AND_PENDING_SUMMARY.md` | **Current state** — What's done, what's pending | ⭐⭐⭐ |
+| `docs/FRONTEND_BACKEND_SEPARATION.md` | **CRITICAL** — Frontend/Backend architecture | ⭐⭐⭐ |
+| `docs/PAYWALL_SYNC_DOMAIN_ACCELERATORS.md` | **CRITICAL** — Paywall-gated sync | ⭐⭐⭐ |
+| `docs/SCHEMA_DRIVEN_ARCHITECTURE.md` | **CRITICAL** — Schema → UI data flow | ⭐⭐⭐ |
+| `docs/THREE_LAYER_ARCHITECTURE.md` | L0 → L1 → L2 layers | ⭐⭐⭐ |
+| `docs/AGENT_RUNS_GOVERNED_EXECUTION_LOOP.md` | THINK → GOVERN → ACT | ⭐⭐⭐ |
+| `CLAUDE.md` | **Agent navigation** — Quick start | ⭐⭐ |
+| `docs/TECHNICAL_DOCUMENT.md` | Terminology, API pointers | ⭐⭐ |
+| `docs/REPO_STRUCTURE.md` | Where to put new code | ⭐⭐ |
+| `docs/API_ROUTES.md` | Route table | ⭐⭐ |
+| `docs/EVENT_DRIVEN_QUEUE_CHECKLIST.md` | Queues, DLQ, retries | ⭐⭐ |
+| `docs/INFRASTRUCTURE_MAP.md` | Infra details | ⭐ |
+| `docs/SECRETS_CHECKLIST.md` | Cloudflare secrets | ⭐ |
+| `public/NO_HALLUCINATION_LIBRARY.md` | AI grounding | ⭐⭐ |
 
 ---
 
