@@ -81,6 +81,11 @@ id = "e80ee409f5be4bf8a9556c0917c113e2"
 binding = "SPINE"
 service = "integratewise-spine-v2"
 
+# BFF/Workflow service binding — for entity update broadcasts (Flow C B5/B6/B7)
+[[services]]
+binding = "BFF"
+service = "integratewise-bff"
+
 [vars]
 PYTHON_INTELLIGENCE_URL = "https://ai.integratewise.online"
 ENABLE_SIGNALS = "true"

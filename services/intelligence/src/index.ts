@@ -58,7 +58,8 @@ export interface Env {
   CONNECTOR: Fetcher;
   WORKFLOW: Fetcher;
   KNOWLEDGE: Fetcher;
-  GOVERN?: Fetcher;
+  GOVERN?: Fetcher;  // Self-reference for Think → Govern routing
+  PIPELINE?: Fetcher; // Act service: re-ingestion to pipeline (KT Note §11)
   D1: D1Database;
   ENABLE_SIGNALS?: string;
   SERVICE_SECRET?: string;
