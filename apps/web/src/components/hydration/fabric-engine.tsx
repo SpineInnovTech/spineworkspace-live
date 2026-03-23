@@ -1,21 +1,13 @@
 /**
- * Hydration Fabric Engine — Core React Context (UI Layer)
+ * Hydration Fabric Engine — Core React Context
  *
- * WARNING: This is the UI HYDRATION LAYER (L1), NOT the Normalizer 8-stage pipeline.
- * 
- * The Normalizer's 8-stage pipeline runs in the BACKEND (services/normalizer):
- *   analyze → classify → filter → refine → extract → validate → sanity → sectorize
- *
- * This Hydration Fabric manages UI data lifecycle:
- *   idle → config → skeleton → partial → complete → stale
- *
- * Purpose:
+ * The single provider that wraps the entire workspace. On mount:
  *   1. Fetches the FabricManifest from the server
  *   2. Registers all providers dynamically (spine, rest, doppler, static, kv)
  *   3. Resolves slot bindings per role/domain
  *   4. Exposes useHydrate() and friends via context
  *
- * "Normalize Once (Backend), Hydrate Anywhere (UI)" — provider-agnostic, config-driven.
+ * "Normalize Once, Hydrate Anywhere" — provider-agnostic, config-driven.
  */
 
 import React, {
