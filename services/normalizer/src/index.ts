@@ -58,6 +58,7 @@ export interface Env {
   SIGNAL_QUEUE?: Queue;
   DLQ_QUEUE: Queue;
   SPINE: Fetcher;
+  BFF?: Fetcher;  // For real-time UI broadcast via WebSocket
   D1?: D1Database;
   SIGNAL_CACHE?: KVNamespace;
   METRICS?: KVNamespace;
@@ -624,7 +625,7 @@ async function sectorize(msg: PipelineMessage, env: Env): Promise<void> {
   }
 
   // Parse Spine write response to get canonical entity ID
-  // CRITICAL: Use the Spine-returned ID, not inferred from payload
+  // CRITICAL: Use the Spine-returned ID from results[0].id, not inferred from payload
   let spineWriteResult: any;
   try {
     spineWriteResult = await writeResponse.json();
@@ -632,21 +633,31 @@ async function sectorize(msg: PipelineMessage, env: Env): Promise<void> {
     spineWriteResult = null;
   }
   
-  // Enqueue to Knowledge so queue path supports Context UI (Flow B)
-  // Use canonical spine_id from Spine write response, fallback to payload only for backward compat
-  const spineId = String(
-    spineWriteResult?.id || 
-    spineWriteResult?.spine_id || 
-    spineWriteResult?.entity_id ||
-    spinePayload.id || 
-    spinePayload.spine_id || 
-    spinePayload.source_id || 
-    entities[0].source_id
-  );
+  // Spine v2 returns { results: [{ id: "uuid", ... }] } for bulk writes
+  // Use canonical ID from Spine response, fallback to payload only for backward compat
+  const canonicalSpineId = 
+    spineWriteResult?.results?.[0]?.id ??
+    spineWriteResult?.id ?? 
+    spineWriteResult?.spine_id ?? 
+    spineWriteResult?.entity_id ??
+    spinePayload.id ?? 
+    spinePayload.spine_id ?? 
+    spinePayload.source_id ?? 
+    entities[0].source_id;
   
-  if (!spineId || spineId === 'undefined' || spineId === 'null') {
-    throw new Error(`Failed to determine canonical spine_id for entity ${entityType}. Spine response: ${JSON.stringify(spineWriteResult)}`);
+  const spineId = String(canonicalSpineId);
+  
+  if (!spineId || spineId === 'undefined' || spineId === 'null' || spineId === 'undefined') {
+    console.error(`[sectorize] Failed to extract canonical spine_id. Spine response:`, spineWriteResult);
+    throw new Error(`Failed to determine canonical spine_id for entity ${entityType}. Check Spine write response shape.`);
   }
+  
+  logEvent("spine_write_canonical_id_extracted", {
+    trace_id: traceId,
+    spine_id: spineId,
+    entity_type: entityType,
+    source: spineWriteResult?.results?.[0]?.id ? "spine_results_0_id" : "fallback",
+  });
   if (env.KNOWLEDGE_QUEUE) {
     const content = [
       spinePayload.name || spinePayload.title || spinePayload.email || "Unnamed",
