@@ -1,12 +1,25 @@
 # Done and Pending — Summary
 
-Single reference for what's done vs pending. **Last updated:** March 15, 2026 (post-§17 commit).
+Single reference for what's done vs pending. **Last updated:** March 23, 2026 (post-schema-wiring commit).
 
 **Full consolidated table:** [AGENT_WORK_CONSOLIDATED_TABLE.md](AGENT_WORK_CONSOLIDATED_TABLE.md) | **Replan TODO:** [REPLAN_TODO.md](REPLAN_TODO.md)
 
 ---
 
 ## Done (recent / this session)
+
+### Schema-Driven Architecture Wiring (committed 2fdb57c)
+
+| Area | What's done |
+|------|-------------|
+| **DOMAIN_SPINE_CONFIG** | 12 departments with entity_types and priority_fields; 11 industry overrides |
+| **SchemaAccessor** | Service-side schema resolution with caching; stage helpers (S3 Filter, S5 Extract, S6 Validate) |
+| **BFF Transform Layer** | Technical names → organic UI labels; `schemaToUISections()`, `transformEntityForUI()`, `buildDashboardView()` |
+| **Normalizer Integration** | S3 (Filter), S5 (Extract), S6 (Validate) stages use schema; schema-driven entity filtering and field pruning |
+| **Schema-Driven UI** | `SchemaSection`, `SchemaDashboard` components; `useSchemaDashboard` hook |
+| **Architecture Docs** | `SCHEMA_DRIVEN_ARCHITECTURE.md`, `SCHEMA_WIRING_IMPLEMENTATION.md` |
+
+**Principle:** Schema is Backend IP — Frontend NEVER sees entity_type or field names.
 
 ### §17 Flow C and Intelligence (committed cb96deb)
 
@@ -44,14 +57,31 @@ Single reference for what's done vs pending. **Last updated:** March 15, 2026 (p
 
 ## Pending (high level)
 
-### 1. §17 remaining (P2)
+### 1. Intelligence Layer Activation (NEW)
+
+Activate the full intelligence loop: **Entity 360 → THINK → GOVERN → HITL → ACT → ADJUST → Audit/Evidence**
+
+| # | Item | Status | Action |
+|---|------|--------|--------|
+| 1.1 | **Signals ingestion** | Pending | Wire Normalizer S8 (sectorize) → Signal queue; store signals in `signals` table with `entity_type`, `entity_id`, `signal_type`, `severity`, `confidence` |
+| 1.2 | **Evidence refs loading** | Pending | THINK produces `evidence_refs` linking proposals to: spine signals, context artifacts (Flow B), AI sessions; persist to `evidence_refs` table |
+| 1.3 | **Entity 360 fusion** | Pending | `fuseSources()` fetches Spine + Knowledge + Signals; produces unified view for THINK reasoning |
+| 1.4 | **THINK → Proposal** | Pending | THINK consumes Entity 360; produces `action_proposals` with `requires_approval`, `confidence`, `evidence_refs[]` |
+| 1.5 | **GOVERN gate** | Partial | Policy check on proposals; route to HITL if `requires_approval` or policy denies |
+| 1.6 | **HITL queue UI** | Pending | Approval queue UI (Pending/Approved/Rejected); role/domain routing; audit trail |
+| 1.7 | **ACT execution** | Partial | Execute approved actions via connectors; write-back to Spine; emit audit events |
+| 1.8 | **Evidence Drawer** | Pending | UI component showing evidence for any AI recommendation; fetches `evidence_refs` by `proposal_id` |
+| 1.9 | **ADJUST feedback** | Pending | Capture outcome of actions; feed back to THINK for learning |
+| 1.10 | **Audit trail** | Pending | Full audit log: Signal → Proposal → Approval → Action → Outcome |
+
+### 2. §17 remaining (P2)
 
 | Item                        | Action                                                |
 | --------------------------- | ----------------------------------------------------- |
 | **§17.7** Slack Flow C path | Slack app for session summaries; emoji → PATCH triage |
 | **§17.8** Analytics wiring  | Verify frontend → analytics; RUM collection           |
 
-### 2. Immediate (before next deploy)
+### 3. Immediate (before next deploy)
 
 | #   | Todo              | Action                                                       |
 | --- | ----------------- | ------------------------------------------------------------ |
@@ -59,7 +89,7 @@ Single reference for what's done vs pending. **Last updated:** March 15, 2026 (p
 | 2   | Inbox UI          | Wire TriageView Approve/Discard/Defer → PATCH /v1/triage/:id |
 | 3   | Strategic Hub     | Verify spine.goal/spine.metric schema and Accept-Profile     |
 
-### 3. Next-phase priorities (AGENTS.md / ENGINEERING_COPILOT)
+### 4. Next-phase priorities (AGENTS.md / ENGINEERING_COPILOT)
 
 Execute in order of impact:
 
@@ -69,7 +99,7 @@ Execute in order of impact:
 4. **Governance UI** — Approval queues, Pending/Approved/Rejected, role/domain routing, audit log view.
 5. **Onboarding drives Work** — Who/Why + domain → initial domain, recommended connectors, first Work modules; Getting Started → hydrated Work view.
 
-### 4. Consolidated hardening plan (24 items)
+### 5. Consolidated hardening plan (24 items)
 
 **Phase 0 (prerequisite):** Workspace robust first
 
@@ -91,14 +121,14 @@ Execute in order of impact:
 
 _Source:_ `docs/architecture/CONSOLIDATED_HARDENING_PLAN.md`.
 
-### 5. Pre-existing CI / quality (AGENTS.md)
+### 6. Pre-existing CI / quality (AGENTS.md)
 
 - **Lint:** Some packages (e.g. connectors, types, lib) fail: missing `eslint.config.*` or `eslint-config-prettier`.
 - **Typecheck:** Failures in several packages (e.g. lib, db, web tsconfig); not caused by OpenRouter SDK.
 - **Tests:** Several services (govern, normalizer, think) have failures due to missing DB mocks.
 - **Commits:** Recent security fix commit and push used `--no-verify` to bypass hooks until lint/typecheck are fixed.
 
-### 6. Security follow-up
+### 7. Security follow-up
 
 - **Rotate OpenRouter API key** if it was ever committed or shared; use only in local `.env` / `.dev.vars` or Wrangler secrets.
 
@@ -110,6 +140,7 @@ _Source:_ `docs/architecture/CONSOLIDATED_HARDENING_PLAN.md`.
 | ------------------------------ | -------------------------------------------------- |
 | **Replan TODO (flow-aligned)** | **docs/REPLAN_TODO.md**                            |
 | **Full agent work table**      | **docs/AGENT_WORK_CONSOLIDATED_TABLE.md**          |
+| **Schema Architecture**        | **docs/SCHEMA_DRIVEN_ARCHITECTURE.md**             |
 | Flow spec §17                  | `docs/FULL_DATA_FLOW_SPEC.md`                      |
 | Completeness audit             | `docs/END_TO_END_COMPLETENESS_AUDIT.md`            |
 | Architecture, quick start      | `CLAUDE.md`                                        |
