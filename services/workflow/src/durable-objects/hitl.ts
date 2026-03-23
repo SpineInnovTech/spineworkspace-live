@@ -62,12 +62,15 @@ export class HITLGate {
       }
 
       if (decision === "approved") {
+        // KT NOTE: Must include approval_token when calling Act (Rule 5)
+        const approvalToken = pending.approval_token || crypto.randomUUID();
         const executePayload = {
           action: pending.recommended_action,
           signal_id,
           spine_id: pending.spine_id,
           workspace_id: pending.workspace_id,
           analysis: pending,
+          approval_token: approvalToken, // Required by KT Note
         };
 
         let executeResponse: Response | null = null;
@@ -78,6 +81,7 @@ export class HITLGate {
               headers: {
                 "Content-Type": "application/json",
                 "x-tenant-id": String(pending.workspace_id || "default"),
+                "x-approval-token": approvalToken,
               },
               body: JSON.stringify(executePayload),
             })
@@ -85,7 +89,10 @@ export class HITLGate {
         } else {
           executeResponse = await fetch("https://act.integratewise.online/execute", {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: { 
+              "Content-Type": "application/json",
+              "x-approval-token": approvalToken,
+            },
             body: JSON.stringify(executePayload),
           });
         }

@@ -103,7 +103,7 @@ export function ValueDeliveryCTA() {
             >
               <Button
                 size="lg"
-                className="bg-emerald-600 text-white hover:bg-emerald-700 border-0 h-12 px-8 text-base rounded-full"
+                className="bg-[var(--iw-mkt-accent)] text-white hover:bg-[var(--iw-mkt-accent-hover)] border-0 h-12 px-8 text-base rounded-full"
               >
                 Start Free Workspace
                 <ArrowRight className="ml-2 h-4 w-4" />

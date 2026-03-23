@@ -85,7 +85,7 @@ function drawNotifBadge(
   ctx.translate(x, y);
   ctx.scale(pulse, pulse);
   ctx.globalAlpha = 0.6 + 0.4 * Math.abs(Math.sin((t - delay) * 1.5));
-  ctx.fillStyle = "#dc2626";
+  ctx.fillStyle = "var(--iw-signal-critical)";
   ctx.beginPath();
   ctx.arc(0, 0, 7, 0, Math.PI * 2);
   ctx.fill();
@@ -175,7 +175,7 @@ export function DoctorScene() {
     ctx.fill();
     drawScreenLines(ctx, s1x + 8 * s, s1y + 15 * s, 5, 50 * s);
     ctx.globalAlpha = 0.5;
-    ctx.fillStyle = "#dc2626";
+    ctx.fillStyle = "var(--iw-signal-critical)";
     roundRect(ctx, s1x + 8 * s, s1y + 42 * s, 18 * s, 7 * s, 2 * s);
     ctx.fill();
     ctx.fillStyle = "#16a34a";
@@ -287,7 +287,7 @@ export function DoctorScene() {
     roundRect(ctx, timerX, timerY, 50 * s, 20 * s, 4 * s);
     ctx.fill();
     ctx.stroke();
-    ctx.fillStyle = "#dc2626";
+    ctx.fillStyle = "var(--iw-signal-critical)";
     ctx.globalAlpha = 0.5 + 0.5 * Math.abs(Math.sin(t * 3));
     ctx.font = `${9 * s}px monospace`;
     ctx.textAlign = "center";
@@ -344,7 +344,7 @@ export function StudentScene() {
     ctx.save();
     ctx.translate(lx + lw - 18 * s, ly + 10 * s);
     ctx.scale(bp, bp);
-    ctx.fillStyle = "#dc2626";
+    ctx.fillStyle = "var(--iw-signal-critical)";
     roundRect(ctx, -8 * s, -4.5 * s, 16 * s, 9 * s, 3 * s);
     ctx.fill();
     ctx.fillStyle = "#fff";
@@ -412,7 +412,7 @@ export function StudentScene() {
     ctx.fill();
     ctx.stroke();
     drawScreenLines(ctx, -14 * s, -16 * s, 4, 25 * s);
-    ctx.fillStyle = "#dc2626";
+    ctx.fillStyle = "var(--iw-signal-critical)";
     ctx.globalAlpha = 0.6;
     ctx.font = `${6 * s}px system-ui`;
     ctx.textAlign = "left";
@@ -582,7 +582,7 @@ export function FreelancerScene() {
       { n: "A", c: "#4f46e5" },
       { n: "B", c: "#0891b2" },
       { n: "C", c: "#db2777" },
-      { n: "D", c: "#059669" },
+      { n: "D", c: "var(--iw-mkt-accent)" },
       { n: "E", c: "#7c3aed" },
     ];
     const ac = Math.floor(t / 1.8) % 5;
@@ -852,7 +852,7 @@ export function ExecutiveScene() {
     ctx.fill();
 
     const tl = ["Sales", "Ops", "Finance", "HR", "Support"];
-    const tc = ["#4f46e5", "#0891b2", "#059669", "#7c3aed", "#db2777"];
+    const tc = ["#4f46e5", "#0891b2", "var(--iw-mkt-accent)", "#7c3aed", "#db2777"];
     const at = Math.floor(t / 2) % 5;
     tl.forEach((l, i) => {
       const tx = mx + 8 * s + i * 48 * s,
@@ -982,7 +982,7 @@ export function ExecutiveScene() {
 
     ctx.save();
     ctx.globalAlpha = 0.3 + 0.5 * Math.abs(Math.sin(t * 2));
-    ctx.fillStyle = "#dc2626";
+    ctx.fillStyle = "var(--iw-signal-critical)";
     ctx.font = `${5 * s}px system-ui`;
     ctx.textAlign = "center";
     ctx.fillText("⚠ partial data — 3 sources still loading", w / 2, my + mh - 4 * s);

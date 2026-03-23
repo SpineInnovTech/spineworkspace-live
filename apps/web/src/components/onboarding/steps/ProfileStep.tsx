@@ -72,13 +72,13 @@ export function ProfileStep({ onComplete, onBack }: ProfileStepProps) {
   const canContinue = industry && department;
 
   return (
-    <div className="max-w-2xl mx-auto">
+    <div className="max-w-2xl mx-auto w-full pt-4">
       {/* Header */}
-      <div className="text-center mb-6">
-        <h2 className="text-2xl font-bold text-[#2A3442] mb-2">
+      <div className="text-center mb-10">
+        <h2 className="text-[32px] font-extrabold text-[#1B2544] mb-3 tracking-tight">
           Tell us about yourself
         </h2>
-        <p className="text-[#7A8595]">
+        <p className="text-[15px] text-[#5F6E93] font-medium">
           This configures your adaptive Spine schema
         </p>
       </div>
@@ -144,35 +144,37 @@ export function ProfileStep({ onComplete, onBack }: ProfileStepProps) {
         </div>
       </div>
 
-      {/* Continue Button */}
-      <button
-        onClick={handleContinue}
-        disabled={!canContinue || isSubmitting}
-        className="w-full flex items-center justify-center gap-2 px-6 py-3 bg-[#5A7AA0] text-white font-medium rounded-lg hover:bg-[#4A6A8A] disabled:opacity-50 disabled:cursor-not-allowed transition-colors mb-4"
-      >
-        {isSubmitting ? (
-          <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-        ) : (
-          <>
-            Continue
-            <ArrowRight className="w-4 h-4" />
-          </>
-        )}
-      </button>
-
-      {/* Back & Skip */}
-      <div className="flex items-center justify-between">
+      {/* Actions */}
+      <div className="flex items-center justify-between mt-10">
         <button
           onClick={onBack}
-          className="flex items-center gap-1 px-4 py-2 text-[#7A8595] hover:text-[#2A3442] font-medium transition-colors"
+          className="flex items-center gap-2 px-4 py-2.5 text-[#5F6E93] hover:text-[#1B2544] font-bold rounded-lg hover:bg-[#F4F9FF] transition-all"
         >
           <ChevronLeft className="w-4 h-4" />
           Back
         </button>
         
         <button
+          onClick={handleContinue}
+          disabled={!canContinue || isSubmitting}
+          className="w-full max-w-[200px] flex items-center justify-center gap-2 px-6 py-3.5 bg-[#1B2544] text-white font-bold rounded-xl hover:bg-[#2A3B69] hover:-translate-y-0.5 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0 transition-all shadow-md"
+        >
+          {isSubmitting ? (
+            <span className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+          ) : (
+            <>
+              Continue
+              <ArrowRight className="w-4 h-4 ml-1" />
+            </>
+          )}
+        </button>
+      </div>
+
+      {/* Skip */}
+      <div className="text-center mt-6">
+        <button
           onClick={() => onComplete({ industry: 'OTHER', department: 'OPERATIONS', companySize: '51-200' })}
-          className="text-sm text-[#7A8595] hover:text-[#5A7AA0] transition-colors"
+          className="text-[13px] font-medium text-[#7B8AAD] hover:text-[#0088FF] transition-colors"
         >
           Skip for now
         </button>

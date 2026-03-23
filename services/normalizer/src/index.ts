@@ -1,3 +1,39 @@
+/**
+ * Normalizer Service - 8-Stage Pipeline (KT Note §7)
+ * 
+ * This service implements the mandatory 8-stage normalization pipeline that ALL data
+ * must pass through before becoming canonical truth in the Spine.
+ * 
+ * KT NOTE: "Every source, every time, must pass through the same core data plane"
+ * 
+ * THE 8 STAGES:
+ * 
+ * S1. ANALYZE  - Detect entity type, resolve tenant schema, fingerprint data
+ * S2. CLASSIFY - Assign category, priority, sensitivity level
+ * S3. FILTER   - Tenant/schema filtering, idempotency checks, data age validation
+ * S4. REFINE   - Normalize field names, split composites, extract cross-ref IDs
+ * S5. EXTRACT  - Map to canonical schema, prune non-allowed fields
+ * S6. VALIDATE - Required field checks, type validation, integrity rules
+ * S7. SANITY   - Anomaly detection, business rule validation (score ≥ 70 required)
+ * S8. SECTORIZE- Route to correct Spine table, write truth, enqueue downstream
+ * 
+ * ADAPTIVE SPINE COMPLIANCE:
+ * - All writes use only entity types from tenant_spine_config
+ * - Canonical fields restricted by schema + Depth Matrix
+ * - Schema resolution happens at S1 and flows through all stages
+ * 
+ * FAILURE HANDLING:
+ * - Stage failures: 3 retries with exponential backoff
+ * - Max retries: Message sent to DLQ_QUEUE with full context
+ * - DLQ: Structured error logging to normalization_errors table
+ * 
+ * DOWNSTREAM ENQUEUES:
+ * - KNOWLEDGE_QUEUE: Unstructured content for embedding (Flow B)
+ * - ACCELERATOR_QUEUE: Pre-computed metrics and aggregations
+ * - INTELLIGENCE_QUEUE: Signal processing for Think service
+ * - SIGNAL_QUEUE: Real-time signal broadcast (optional)
+ */
+
 import {
   resolveTenantAdaptiveSchema,
   getAllowedFieldSetForEntity,
@@ -14,20 +50,6 @@ import {
   normalizeDepartmentId,
   generateSchemaCacheKey,
 } from "../../../packages/types/src/schema-accessor";
-
-/**
- * Normalizer: consumes pipeline messages, validates, writes to Spine, enqueues signals.
- * Adaptive Spine: All writes to Spine MUST use only entity types and canonical fields
- * allowed for this tenant's Spine schema + Depth Matrix. Resolve tenant_id → tenant
- * config (tenant_spine_config) and restrict behaviour. See SPINE_AS_FOUNDATION_ARCHITECTURE
- * § Adaptive Spine End-to-End (step 6).
- * 
- * SCHEMA-DRIVEN ARCHITECTURE:
- * - S3 (Filter): Uses schema.entity_types to drop irrelevant entities
- * - S5 (Extract): Uses schema.priority_fields to prune to allowed fields only  
- * - S6 (Validate): Validates field values against expected types
- * - S8 (Sectorize): Writes to Spine tables based on entity_type
- */
 export interface Env {
   PIPELINE_QUEUE: Queue;
   KNOWLEDGE_QUEUE: Queue;
@@ -46,6 +68,7 @@ export interface Env {
   PYTHON_INTELLIGENCE_URL?: string;
   ENABLE_SIGNALS?: string;
   ENABLE_PYTHON_ANALYSIS?: string;
+  OPENROUTER_API_KEY?: string;
 }
 
 type Stage =
@@ -201,7 +224,20 @@ export default {
           });
         } else {
           // Final stage complete — write to Spine
-          await sectorize(result, env);
+          // KT NOTE: Enforce sanity check before Spine write
+          if (result.payload._sanity_passed === false) {
+            console.warn(`[Normalizer] Sanity check failed for ${result.payload._entity_type}, sending to DLQ`, {
+              flags: result.payload._sanity_flags,
+              score: result.payload._sanity_score,
+            });
+            await env.DLQ_QUEUE.send({
+              ...result,
+              error: `Sanity check failed: ${result.payload._sanity_flags?.join(", ")}`,
+              failed_at: new Date().toISOString(),
+            });
+          } else {
+            await sectorize(result, env);
+          }
         }
 
         // Log success
@@ -355,7 +391,7 @@ async function processStage(msg: PipelineMessage, env: Env): Promise<PipelineMes
           if (droppedFields.length > 0) {
             extracted._schema_pruned_fields = droppedFields;
             console.log(
-              `[Normalizer:S5] Pruned ${droppedFields.length} fields for ${entity_type}: ${droppedFields.join(", ")}`
+              `[Normalizer:S5] Pruned ${droppedFields.length} fields for ${entityType}: ${droppedFields.join(", ")}`
             );
           }
           
@@ -450,11 +486,92 @@ async function processStage(msg: PipelineMessage, env: Env): Promise<PipelineMes
     }
     
     case "sanity": {
-      // Stage 7: Anomaly detection
-      // TODO: Call OpenRouter for AI-powered anomaly check on high-value entities
+      // Stage 7: Anomaly detection and business sanity checks
+      // KT NOTE: Data quality enforcement before Spine write
+      const sanityFlags: string[] = [];
+      const sanityScore = 100;
+      
+      const entityType = msg.payload._entity_type || "unknown";
+      const data = msg.payload;
+      
+      // Rule-based sanity checks
+      // Check 1: Value range anomalies for financial entities
+      if (entityType === "deal" || entityType === "opportunity") {
+        const amount = data.amount || data.value || data.arr;
+        if (amount !== undefined) {
+          if (amount < 0) sanityFlags.push("negative_amount");
+          if (amount > 10_000_000) sanityFlags.push("unusually_large_amount");
+          if (amount === 0) sanityFlags.push("zero_amount");
+        }
+        
+        // Check probability vs stage consistency
+        const probability = data.probability || data.probability_score;
+        const stage = data.stage || data.pipeline_stage;
+        if (probability !== undefined && stage) {
+          const closedWon = typeof stage === "string" && stage.toLowerCase().includes("closed won");
+          const closedLost = typeof stage === "string" && stage.toLowerCase().includes("closed lost");
+          if (closedWon && probability < 90) sanityFlags.push("won_low_probability");
+          if (closedLost && probability > 10) sanityFlags.push("lost_high_probability");
+        }
+      }
+      
+      // Check 2: Date sanity
+      const dateFields = ["close_date", "renewal_date", "created_at", "updated_at"];
+      const now = new Date();
+      for (const field of dateFields) {
+        const dateVal = data[field] || data[`${field}_at`];
+        if (dateVal) {
+          const date = new Date(dateVal);
+          if (isNaN(date.getTime())) {
+            sanityFlags.push(`invalid_date:${field}`);
+          } else if (date > new Date(now.getTime() + 365 * 24 * 60 * 60 * 1000)) {
+            sanityFlags.push(`future_date_far:${field}`);
+          } else if (date < new Date("2000-01-01")) {
+            sanityFlags.push(`date_too_old:${field}`);
+          }
+        }
+      }
+      
+      // Check 3: Required field combinations
+      if (entityType === "contact") {
+        if (!data.email && !data.phone) {
+          sanityFlags.push("no_contact_method");
+        }
+      }
+      
+      // Check 4: Health score range
+      const healthScore = data.health_score;
+      if (healthScore !== undefined) {
+        if (healthScore < 0 || healthScore > 100) {
+          sanityFlags.push("health_score_out_of_range");
+        }
+      }
+      
+      // Check 5: High-value entity AI-powered sanity check (optional)
+      const isHighValue = (
+        (data.amount || data.value || data.arr || 0) > 100_000 ||
+        (data.priority === "high" || data.priority === "urgent") ||
+        (data.band === "critical" || data.severity === "critical")
+      );
+      
+      if (isHighValue && env.OPENROUTER_API_KEY) {
+        // TODO: Call OpenRouter for AI-powered anomaly detection
+        // This is a placeholder for future AI-powered sanity checks
+        sanityFlags.push("high_value_flagged_for_review");
+      }
+      
+      // Calculate final sanity score
+      const finalScore = Math.max(0, sanityScore - (sanityFlags.length * 10));
+      
       return {
         ...msg,
-        payload: { ...msg.payload, _sanity_checked_at: Date.now() },
+        payload: {
+          ...msg.payload,
+          _sanity_checked_at: Date.now(),
+          _sanity_score: finalScore,
+          _sanity_flags: sanityFlags,
+          _sanity_passed: finalScore >= 70, // Require 70+ score to pass
+        },
       };
     }
     

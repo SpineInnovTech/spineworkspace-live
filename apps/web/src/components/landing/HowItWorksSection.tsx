@@ -10,7 +10,7 @@ export function HowItWorksSection() {
     <section className="py-24 bg-white" ref={ref}>
       <div className="container mx-auto px-4 max-w-5xl">
         <div className="text-center mb-16">
-          <h2 className="text-4xl md:text-5xl font-bold text-[#0f1a15] mb-6">
+          <h2 className="text-4xl md:text-5xl font-bold text-iw-mkt-text mb-6">
             How your tools become one system
           </h2>
         </div>
@@ -41,18 +41,18 @@ export function HowItWorksSection() {
           ].map((item) => (
             <motion.div
               key={item.title}
-              className="bg-[#F4FCF8] rounded-2xl p-8 border border-emerald-100 text-center relative shadow-sm"
+              className="bg-iw-mkt-bg rounded-2xl p-8 border border-iw-mkt-border text-center relative shadow-sm"
               initial={{ opacity: 0, y: 30 }}
               animate={isInView ? { opacity: 1, y: 0 } : {}}
               transition={{ delay: item.delay, duration: 0.6 }}
             >
-              <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-6">
+              <div className="w-16 h-16 rounded-full bg-iw-mkt-accent-light text-iw-mkt-accent flex items-center justify-center mx-auto mb-6">
                 <item.icon className="w-8 h-8" />
               </div>
-              <div className="text-sm font-bold text-emerald-600 mb-2 uppercase tracking-wide">
+              <div className="text-sm font-bold text-iw-mkt-accent mb-2 uppercase tracking-wide">
                 {item.step} — {item.title}
               </div>
-              <p className="text-gray-600 font-medium">{item.desc}</p>
+              <p className="text-iw-mkt-text-secondary font-medium">{item.desc}</p>
             </motion.div>
           ))}
         </div>

@@ -39,11 +39,11 @@ function MissedSignalsCanvas() {
 
     // Signal bubbles — things your tools know but YOU don't
     const signals = [
-      { label: "Overdue invoice", sub: "from 3 weeks ago", x: -80, y: -50, color: "#dc2626" },
+      { label: "Overdue invoice", sub: "from 3 weeks ago", x: -80, y: -50, color: "var(--iw-signal-critical)" },
       { label: "Customer went quiet", sub: "no reply in 12 days", x: 75, y: -45, color: "#d97706" },
       { label: "Stock running low", sub: "reorder by Friday", x: -70, y: 50, color: "#7c3aed" },
       { label: "Team blocked", sub: "waiting on approval", x: 85, y: 55, color: "#0891b2" },
-      { label: "Deal about to close", sub: "follow up today", x: 0, y: -72, color: "#059669" },
+      { label: "Deal about to close", sub: "follow up today", x: 0, y: -72, color: "var(--iw-mkt-accent)" },
       { label: "Payment received", sub: "but not matched", x: -5, y: 72, color: "#db2777" },
     ];
 
@@ -144,7 +144,7 @@ function MissedSignalsCanvas() {
       const pulse = 0.3 + 0.15 * Math.sin(t * 3);
       ctx.save();
       ctx.globalAlpha = pulse;
-      ctx.fillStyle = "#dc2626";
+      ctx.fillStyle = "var(--iw-signal-critical)";
       ctx.beginPath();
       ctx.arc(cx, cy, 20 * s, 0, Math.PI * 2);
       ctx.fill();
@@ -161,7 +161,7 @@ function MissedSignalsCanvas() {
       // Green "all clear"
       ctx.save();
       ctx.globalAlpha = foundAlpha;
-      ctx.fillStyle = "#059669";
+      ctx.fillStyle = "var(--iw-mkt-accent)";
       ctx.beginPath();
       ctx.arc(cx, cy, 18 * s, 0, Math.PI * 2);
       ctx.fill();
@@ -179,11 +179,11 @@ function MissedSignalsCanvas() {
     ctx.font = `500 ${7 * s}px system-ui`;
     if (isMissed) {
       ctx.globalAlpha = 0.35;
-      ctx.fillStyle = "#dc2626";
+      ctx.fillStyle = "var(--iw-signal-critical)";
       ctx.fillText("Right now — signals your tools are hiding from you", cx, h - 10 * s);
     } else if (isFound) {
       ctx.globalAlpha = 0.4;
-      ctx.fillStyle = "#059669";
+      ctx.fillStyle = "var(--iw-mkt-accent)";
       ctx.fillText("With IntegrateWise — nothing hides anymore", cx, h - 10 * s);
     }
     ctx.restore();

@@ -183,7 +183,7 @@ export function SecurityIllustration() {
           animate={{ scale: 1, opacity: 1 }}
           transition={{ delay: check.delay, type: "spring" }}
         >
-          <circle cx={check.x} cy={check.y} r="12" fill="#10b981" />
+          <circle cx={check.x} cy={check.y} r="12" fill="var(--iw-signal-success)" />
           <path
             d={`M ${check.x - 4} ${check.y} L ${check.x - 1} ${check.y + 3} L ${check.x + 4} ${check.y - 4}`}
             stroke="white"
@@ -373,7 +373,7 @@ export function DashboardIllustration() {
       {/* Window chrome */}
       <rect x="20" y="20" width="360" height="260" rx="8" fill="#18181b" />
       <rect x="20" y="20" width="360" height="30" rx="8" fill="#27272a" />
-      <circle cx="35" cy="35" r="4" fill="#ef4444" />
+      <circle cx="35" cy="35" r="4" fill="var(--iw-signal-critical)" />
       <circle cx="48" cy="35" r="4" fill="#eab308" />
       <circle cx="61" cy="35" r="4" fill="#22c55e" />
 

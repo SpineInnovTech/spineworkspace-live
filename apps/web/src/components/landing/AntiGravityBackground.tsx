@@ -26,7 +26,7 @@ const COLORS = [
   "#db2777", // pink
   "#0891b2", // cyan
   "#d97706", // amber
-  "#059669", // emerald
+  "var(--iw-mkt-accent)", // emerald
   "#e11d48", // rose
 ];
 

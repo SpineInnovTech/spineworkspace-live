@@ -147,7 +147,7 @@ class ErrorBoundary extends React.Component<
                 </p>
               </div>
 
-              <div className="bg-gradient-to-r from-slate-800/50 to-slate-700/50 backdrop-blur-sm border border-white/[0.08] rounded-xl p-6 space-y-4">
+              <div className="bg-linear-to-r from-slate-800/50 to-slate-700/50 backdrop-blur-sm border border-white/8 rounded-xl p-6 space-y-4">
                 <h2 className="text-lg font-semibold text-white">For Development:</h2>
                 <div className="text-left space-y-2">
                   <p className="text-sm text-slate-300">
@@ -254,8 +254,10 @@ function WorkspaceApp() {
   const [signUpLoading, setSignUpLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [githubLoading, setGithubLoading] = useState(false);
+  const [forgotLoading, setForgotLoading] = useState(false);
 
   const [userName, setUserName] = useState("User");
+  const [useCase, setUseCase] = useState<"personal" | "work" | "business">("work");
   const [domain, setDomain] = useState<Domain>("CUSTOMER_SUCCESS");
   const [userRole, setUserRole] = useState<string>("CUSTOMER_SUCCESS");
   const [workspacePreference, setWorkspacePreference] = useState<"WORK" | "PERSONAL" | "BOTH">(
@@ -343,6 +345,7 @@ function WorkspaceApp() {
           auth.user.email?.split("@")[0] ||
           "User"
       );
+      setUseCase(source?.useCase || "work");
       setDomain(restoredDomain);
       setUserRole(source?.userRole || source?.domain || "CUSTOMER_SUCCESS");
       setWorkspacePreference(source?.workspacePreference || "BOTH");
@@ -406,6 +409,18 @@ function WorkspaceApp() {
     await auth.signInWithGitHub();
   }, [auth]);
 
+  // Forgot Password
+  const handleForgotPassword = useCallback(
+    async (email: string): Promise<boolean> => {
+      setForgotLoading(true);
+      auth.clearError();
+      const success = await auth.resetPassword(email);
+      setForgotLoading(false);
+      return success;
+    },
+    [auth]
+  );
+
   // Onboarding complete → Loader Phase 1
   const handleOnboardingComplete = useCallback(async () => {
     // Re-hydrate local state from persisted onboarding metadata so Workspace launches
@@ -441,6 +456,7 @@ function WorkspaceApp() {
       ) as Domain;
 
       setUserName(source?.userName || auth.user.user_metadata?.name || "User");
+      setUseCase(source?.useCase || "work");
       setDomain(restoredDomain);
       setUserRole(source?.userRole || source?.domain || restoredDomain);
       setWorkspacePreference(source?.workspacePreference || "BOTH");
@@ -503,13 +519,14 @@ function WorkspaceApp() {
             auth.clearError();
             setStage("signup");
           }}
-          onForgotPassword={() => {}}
+          onForgotPassword={handleForgotPassword}
           onGoogleLogin={handleGoogleAuth}
           onGitHubLogin={handleGitHubAuth}
           error={auth.error}
           loading={loginLoading}
           googleLoading={googleLoading}
           githubLoading={githubLoading}
+          forgotLoading={forgotLoading}
         />
       );
     case "signup":
@@ -566,6 +583,7 @@ function WorkspaceApp() {
               initialView={workspacePreference === "PERSONAL" ? "PERSONAL" : "WORK"}
               initialPath={initialPath}
               onLogout={handleLogout}
+              useCase={useCase}
             />
             <HelpWidget />
           </HydrationFabric>
@@ -579,6 +597,7 @@ function WorkspaceApp() {
 function MockWorkspaceApp() {
   const [stage, setStage] = useState<"workspace">("workspace");
   const [userName] = useState("Test User");
+  const [useCase] = useState<"personal" | "work" | "business">("work");
   const [domain] = useState<Domain>("CUSTOMER_SUCCESS");
   const [userRole] = useState("CUSTOMER_SUCCESS");
   const [workspacePreference] = useState<"WORK" | "PERSONAL" | "BOTH">("BOTH");
@@ -610,6 +629,7 @@ function MockWorkspaceApp() {
             initialView={workspacePreference === "PERSONAL" ? "PERSONAL" : "WORK"}
             initialPath={undefined}
             onLogout={handleLogout}
+            useCase={useCase}
           />
         </HydrationFabric>
       </GoalProvider>

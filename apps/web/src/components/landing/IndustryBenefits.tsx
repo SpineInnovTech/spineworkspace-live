@@ -90,7 +90,7 @@ export function IndustryBenefits() {
           <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight mb-4">
             The Chaos Is the Same Everywhere.
             <br className="hidden md:block" />
-            <span className="text-emerald-500 font-serif italic font-normal">
+            <span className="text-[var(--iw-mkt-accent)] font-serif italic font-normal">
               The Healing Adapts to You.
             </span>
           </h2>
@@ -107,13 +107,13 @@ export function IndustryBenefits() {
                 whileHover={{ y: -3 }}
               >
                 <div className="flex items-start gap-5">
-                  <div className="w-12 h-12 rounded-xl bg-gray-50 flex items-center justify-center shrink-0 group-hover:bg-emerald-500 group-hover:text-white transition-colors duration-300 text-gray-500">
+                  <div className="w-12 h-12 rounded-xl bg-gray-50 flex items-center justify-center shrink-0 group-hover:bg-[var(--iw-mkt-accent)] group-hover:text-white transition-colors duration-300 text-[var(--iw-mkt-text-secondary)]">
                     <v.icon className="h-6 w-6" />
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between mb-3">
                       <h3 className="text-base font-bold text-foreground">{v.label}</h3>
-                      <span className="text-[11px] font-medium text-emerald-600 bg-emerald-50 border border-emerald-100 px-2.5 py-1 rounded-full shrink-0 ml-2">
+                      <span className="text-[11px] font-medium text-[var(--iw-mkt-accent)] bg-[var(--iw-mkt-bg-secondary)] border border-emerald-100 px-2.5 py-1 rounded-full shrink-0 ml-2">
                         {v.result}
                       </span>
                     </div>
@@ -125,7 +125,7 @@ export function IndustryBenefits() {
                         {v.before}
                       </p>
                       <p className="text-sm text-foreground font-medium leading-relaxed">
-                        <span className="text-emerald-500 font-bold text-xs uppercase tracking-wider mr-2">
+                        <span className="text-[var(--iw-mkt-accent)] font-bold text-xs uppercase tracking-wider mr-2">
                           After:
                         </span>
                         {v.after}

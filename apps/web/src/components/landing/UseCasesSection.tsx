@@ -136,13 +136,13 @@ export function UseCasesSection() {
       <div className="container mx-auto px-4 max-w-6xl">
         {/* Header */}
         <div className="text-center mb-16">
-          <p className="text-emerald-500 text-sm font-semibold tracking-wide uppercase mb-4">
+          <p className="text-[var(--iw-mkt-accent)] text-sm font-semibold tracking-wide uppercase mb-4">
             Use Cases
           </p>
           <h2 className="text-4xl md:text-5xl font-bold tracking-tight text-foreground mb-6">
             One platform.
             <br />
-            <span className="text-emerald-500">Every department.</span>
+            <span className="text-[var(--iw-mkt-accent)]">Every department.</span>
           </h2>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
             IntegrateWise adapts to how each team works — same data spine, different views, tailored
@@ -158,8 +158,8 @@ export function UseCasesSection() {
               onClick={() => setActiveTab(tab.id)}
               className={`px-4 py-2.5 rounded-xl text-sm font-medium transition-all ${
                 activeTab === tab.id
-                  ? "bg-emerald-500 text-white shadow-lg shadow-emerald-500/20"
-                  : "bg-white border border-border text-muted-foreground hover:border-emerald-500/50 hover:text-foreground"
+                  ? "bg-[var(--iw-mkt-accent)] text-white shadow-lg shadow-emerald-500/20"
+                  : "bg-white border border-border text-muted-foreground hover:border-[var(--iw-mkt-accent)]/50 hover:text-foreground"
               }`}
             >
               {tab.label}
@@ -168,7 +168,7 @@ export function UseCasesSection() {
         </div>
 
         {/* Content Area */}
-        <div className="bg-emerald-50/50 rounded-3xl border border-emerald-100 p-8 md:p-12">
+        <div className="bg-[var(--iw-mkt-bg-secondary)]/50 rounded-3xl border border-emerald-100 p-8 md:p-12">
           <AnimatePresence mode="wait">
             <motion.div
               key={activeTab}
@@ -181,8 +181,8 @@ export function UseCasesSection() {
               {/* Left Content */}
               <div>
                 <div className="flex items-center gap-3 mb-6">
-                  <div className="h-10 w-10 bg-emerald-100 rounded-xl flex items-center justify-center">
-                    <div className="h-5 w-5 rounded-full border-2 border-emerald-500" />
+                  <div className="h-10 w-10 bg-[var(--iw-mkt-accent-light)] rounded-xl flex items-center justify-center">
+                    <div className="h-5 w-5 rounded-full border-2 border-[var(--iw-mkt-accent)]" />
                   </div>
                   <h3 className="text-2xl font-bold text-foreground">{currentData.title}</h3>
                 </div>
@@ -197,7 +197,7 @@ export function UseCasesSection() {
                       key={i}
                       className="bg-white rounded-xl p-4 border border-emerald-100 shadow-sm"
                     >
-                      <div className="text-2xl font-bold text-emerald-500 mb-1">{stat.value}</div>
+                      <div className="text-2xl font-bold text-[var(--iw-mkt-accent)] mb-1">{stat.value}</div>
                       <div className="text-xs text-muted-foreground">{stat.label}</div>
                     </div>
                   ))}
@@ -209,13 +209,13 @@ export function UseCasesSection() {
                       key={i}
                       className="flex items-center gap-3 text-sm font-medium text-foreground"
                     >
-                      <CheckCircle2 className="h-5 w-5 text-emerald-500 shrink-0" />
+                      <CheckCircle2 className="h-5 w-5 text-[var(--iw-mkt-accent)] shrink-0" />
                       {bullet}
                     </li>
                   ))}
                 </ul>
 
-                <Button className="bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl px-6 h-12">
+                <Button className="bg-[var(--iw-mkt-accent)] hover:bg-[var(--iw-mkt-accent)] text-white rounded-xl px-6 h-12">
                   Get started
                   <ArrowRight className="ml-2 h-4 w-4" />
                 </Button>

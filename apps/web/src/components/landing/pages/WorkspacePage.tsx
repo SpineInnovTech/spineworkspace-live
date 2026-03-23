@@ -157,7 +157,7 @@ export function WorkspacePage() {
                   key={item}
                   className="flex items-start gap-3 rounded-2xl border border-[#D9E0EC] bg-[#F8FAFD] p-4"
                 >
-                  <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#E8FFF5] text-[#0EA775]">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--iw-mkt-accent-light)] text-[var(--iw-mkt-accent)]">
                     <CheckCheck className="h-4 w-4" />
                   </div>
                   <p className="text-sm leading-7 text-[#475569]">{item}</p>

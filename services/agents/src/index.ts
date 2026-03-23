@@ -389,14 +389,67 @@ Log all actions for audit trail.`
       };
     }
 
-    // Execute via Act service
+    // KT NOTE: Agents must go through Govern → HITL approval before Act execution
+    // Step 1: Create action proposal via Think service
+    const proposalResult = await step.do(`create-proposal-${task.taskId}`, async (): Promise<any> => {
+      const response = await fetch(`${this.env.THINK_URL}/propose`, {
+        method: "POST",
+        headers: { 
+          "Content-Type": "application/json",
+          "x-tenant-id": task.tenantId,
+        },
+        body: JSON.stringify({
+          tenant_id: task.tenantId,
+          entity_type: action.target,
+          action_type: action.type,
+          parameters: action.params,
+          source: "agent_execution",
+          requires_approval: true, // Agents always require approval (KT Note Rule 5)
+        }),
+      });
+      return response.json();
+    });
+
+    if (!proposalResult.proposal_id) {
+      return {
+        agentId: this.agentId,
+        output: { error: "Failed to create action proposal" },
+        confidence: 0,
+        reasoning: "Could not create proposal for governance review",
+      };
+    }
+
+    // Step 2: Request approval via Govern service
+    const approvalResult = await step.do(`request-approval-${task.taskId}`, async (): Promise<any> => {
+      const response = await fetch(`${this.env.GOVERN_URL}/request-approval`, {
+        method: "POST",
+        headers: { 
+          "Content-Type": "application/json",
+          "x-tenant-id": task.tenantId,
+        },
+        body: JSON.stringify({
+          proposal_id: proposalResult.proposal_id,
+          tenant_id: task.tenantId,
+          action_type: action.type,
+          priority: "medium",
+        }),
+      });
+      return response.json();
+    });
+
+    // Step 3: Execute via Act service WITH approval token
     const result = await step.do(`execute-action-${task.taskId}`, async (): Promise<any> => {
       const response = await fetch(`${this.env.ACT_URL}/execute`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { 
+          "Content-Type": "application/json",
+          "x-tenant-id": task.tenantId,
+        },
         body: JSON.stringify({
-          tenantId: task.tenantId,
-          userId: task.userId,
+          action_proposal_id: proposalResult.proposal_id,
+          approval_token: approvalResult.approval_token, // Required by KT Note
+          tenant_id: task.tenantId,
+          user_id: task.userId,
           action,
         }),
       });
@@ -407,7 +460,7 @@ Log all actions for audit trail.`
       agentId: this.agentId,
       output: result,
       confidence: 0.95,
-      reasoning: `Executed action: ${action.type} on ${action.target}`,
+      reasoning: `Executed action: ${action.type} on ${action.target} (with governance approval)`,
     };
   }
 }

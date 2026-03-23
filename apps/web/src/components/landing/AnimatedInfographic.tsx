@@ -163,7 +163,7 @@ export function VideoPlayer({ title, duration = "3:00", thumbnail }: VideoPlayer
         {thumbnail}
 
         {/* Dark Overlay */}
-        <div className="absolute inset-0 bg-black/40 group-hover:bg-black/30 transition-colors duration-300" />
+        <div className="absolute inset-0 bg-black/40 group-hover:bg-[#1A2230]/30 transition-colors duration-300" />
 
         {/* Play Button */}
         <motion.div

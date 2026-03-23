@@ -82,16 +82,15 @@ import { AnimatedContentRouter, FadeInSection } from "./animated-content-router"
 import { L2DrawerProvider } from "../cognitive/l2-drawer-animated";
 import { useFabricStatus, useScopedSlots } from "../hydration";
 
-export type WorkspaceView = "PERSONAL" | "WORK";
+export type WorkspaceView = "PERSONAL" | "WORK" | Domain;
 
 interface WorkspaceShellNewProps {
   domain: Domain;
   userName: string;
-  /** Department from onboarding (e.g. Customer Success, Sales) */
   department?: string;
   initialView?: WorkspaceView;
-  /** Deep link path e.g. /work/dashboard or /personal/calendar */
   initialPath?: string;
+  useCase?: "personal" | "work" | "business";
   onLogout?: () => void;
 }
 
@@ -225,6 +224,7 @@ export function WorkspaceShellNew({
   department,
   initialView = "WORK",
   initialPath,
+  useCase = "work",
   onLogout,
 }: WorkspaceShellNewProps) {
   const navigate = useNavigate();
@@ -242,6 +242,10 @@ export function WorkspaceShellNew({
   const defaultPath = initialView === "PERSONAL" ? DEFAULT_PERSONAL_PATH : DEFAULT_WORK_PATH;
   const [activeView, setActiveView] = useState<WorkspaceView>(initialView);
   const [activePath, setActivePath] = useState(pathFromUrl || initialPath || defaultPath);
+  
+  // Custom domains if business user
+  const [activeDomain, setActiveDomain] = useState<Domain>(domain);
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
   // Sync URL when activePath changes (e.g. nav click)
   useEffect(() => {
@@ -272,14 +276,15 @@ export function WorkspaceShellNew({
   const workSlots = useScopedSlots("work");
   const teamSlots = useScopedSlots("team");
 
-  const domainConfig = getDomainConfig(domain);
+  // For display logic
+  const domainConfig = getDomainConfig(activeDomain);
   const currentNav =
-    activeView === "PERSONAL" ? getPersonalNavigation() : getWorkNavigation(domain);
+    activeView === "PERSONAL" ? getPersonalNavigation() : getWorkNavigation(activeDomain);
 
   // Extract moduleId from activePath: "/work/dashboard" → "dashboard"
   const moduleId = activePath.split("/").pop() || "dashboard";
   // For content routing, personal view uses PERSONAL domain
-  const contentDomain = activeView === "PERSONAL" ? ("PERSONAL" as Domain) : domain;
+  const contentDomain = activeView === "PERSONAL" ? ("PERSONAL" as Domain) : activeDomain;
 
   // ─── View Scope Documentation ──────────────────────────────────────────────
   // The workspace uses view-scoped slot loading for data optimization:
@@ -369,66 +374,148 @@ export function WorkspaceShellNew({
         <aside className="w-[260px] border-r border-[#E8ECF2] bg-white flex flex-col shrink-0 z-20">
           {/* Logo Area */}
           <div className="h-16 flex items-center px-6 border-b border-[#E8ECF2] shrink-0">
-            <LogoMark size={24} color="#364789" />
+            <LogoMark size={24} />
             <span className="ml-2 font-bold text-[#1B2544] tracking-tight text-lg">
               IntegrateWise
             </span>
           </div>
 
           {/* Workspace / Domain Selector */}
-          <div className="p-4 border-b border-[#E8ECF2] shrink-0">
-            <div className="flex items-center gap-3">
-              <div
-                className="w-10 h-10 rounded-lg flex items-center justify-center text-xl shrink-0 border border-white/20 shadow-md"
-                style={{ background: domainConfig.theme.accentGradient }}
-              >
-                <span className="text-white text-base">
-                  {domainConfig.icon}
-                </span>
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="truncate text-sm font-bold text-[#1B2544]">
-                  {domainConfig.label}
+          <div className="p-4 border-b border-[#E8ECF2] shrink-0 relative">
+            <button 
+              onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+              className="w-full flex items-center justify-between group hover:bg-[#F0F2F7] p-1.5 -m-1.5 rounded-lg transition-colors text-left"
+            >
+              <div className="flex items-center gap-3">
+                <div
+                  className="w-10 h-10 rounded-lg flex items-center justify-center text-xl shrink-0 border border-white/20 shadow-md"
+                  style={{ background: activeView === 'PERSONAL' ? 'linear-gradient(135deg, #A855F7, #D946EF)' : domainConfig.theme.accentGradient }}
+                >
+                  <span className="text-white text-base">
+                    {activeView === 'PERSONAL' ? '🧑‍💻' : domainConfig.icon}
+                  </span>
                 </div>
-                <div className="truncate text-[10px] text-[#7B8AAD] uppercase tracking-wider font-bold mt-0.5">
-                  BY PRODUCT ORG
+                <div className="flex-1 min-w-0">
+                  <div className="truncate text-[13px] font-bold text-[#1B2544]">
+                    {activeView === 'PERSONAL' ? 'Personal' : domainConfig.label}
+                  </div>
+                  <div className="truncate text-[9px] text-[#7B8AAD] uppercase tracking-wider font-bold mt-0.5">
+                    {activeView === 'PERSONAL' ? 'PRIVATE HUB' : 'BY PRODUCT ORG'}
+                  </div>
                 </div>
               </div>
-              <ChevronDown className="w-4 h-4 text-[#7B8AAD]" />
-            </div>
+              <ChevronDown className="w-4 h-4 text-[#7B8AAD] group-hover:text-[#1B2544] transition-colors" />
+            </button>
+            
+            {/* Dropdown Menu */}
+            {isDropdownOpen && (
+              <div className="absolute top-[calc(100%+4px)] left-4 right-4 bg-white border border-[#E8ECF2] shadow-lg rounded-xl overflow-hidden z-50 py-1">
+                {/* Personal View (Available to everyone) */}
+                <button
+                  onClick={() => {
+                    setActiveView('PERSONAL');
+                    setActiveDomain(domain); // reset domain back to original just in case
+                    setActivePath(DEFAULT_PERSONAL_PATH);
+                    setIsDropdownOpen(false);
+                  }}
+                  className={`w-full flex items-center gap-3 px-4 py-2 text-left hover:bg-[#F8FAFC] min-h-[44px] ${activeView === 'PERSONAL' ? 'bg-[#F0F2F7]' : ''}`}
+                >
+                  <div className="w-6 h-6 rounded bg-linear-to-br from-purple-500 to-fuchsia-400 flex items-center justify-center text-xs shadow-sm">🧑‍💻</div>
+                  <div>
+                    <div className="text-[12px] font-bold text-[#1B2544]">Personal</div>
+                    <div className="text-[9px] text-[#7B8AAD] uppercase font-bold tracking-wider">Private Hub</div>
+                  </div>
+                </button>
+                
+                {useCase !== 'business' ? (
+                  // Normal User: Only Personal and their primary Work Domain
+                  <button
+                    onClick={() => {
+                      setActiveView('WORK');
+                      setActiveDomain(domain);
+                      setActivePath(DEFAULT_WORK_PATH);
+                      setIsDropdownOpen(false);
+                    }}
+                    className={`w-full flex items-center gap-3 px-4 py-2 text-left hover:bg-[#F8FAFC] min-h-[44px] ${activeView === 'WORK' ? 'bg-[#F0F2F7]' : ''}`}
+                  >
+                    <div className="w-6 h-6 rounded flex items-center justify-center text-xs shadow-sm" style={{ background: getDomainConfig(domain).theme.accentGradient }}>{getDomainConfig(domain).icon}</div>
+                    <div>
+                      <div className="text-[12px] font-bold text-[#1B2544]">{getDomainConfig(domain).label}</div>
+                      <div className="text-[9px] text-[#7B8AAD] uppercase font-bold tracking-wider">Primary Work</div>
+                    </div>
+                  </button>
+                ) : (
+                  // Business User: Multiple Views
+                  <>
+                    <div className="px-4 py-1.5 mt-1 text-[9px] font-bold text-[#9BA8C2] uppercase tracking-widest border-t border-[#E8ECF2]">
+                      Business Views
+                    </div>
+                    {['SALES', 'MARKETING', 'CUSTOMER_SUCCESS', 'REVOPS', 'BIZOPS'].map((d) => {
+                      const cfg = getDomainConfig(d as Domain);
+                      return (
+                        <button
+                          key={d}
+                          onClick={() => {
+                            setActiveView('WORK');
+                            setActiveDomain(d as Domain);
+                            setActivePath(DEFAULT_WORK_PATH);
+                            setIsDropdownOpen(false);
+                          }}
+                          className={`w-full flex items-center gap-3 px-4 py-2 text-left hover:bg-[#F8FAFC] min-h-[44px] ${activeView === 'WORK' && activeDomain === d ? 'bg-[#F0F2F7]' : ''}`}
+                        >
+                          <div className="w-6 h-6 rounded flex items-center justify-center text-xs shadow-sm" style={{ background: cfg.theme.accentGradient }}>{cfg.icon}</div>
+                          <div>
+                            <div className="text-[12px] font-bold text-[#1B2544]">{cfg.label}</div>
+                            <div className="text-[9px] text-[#7B8AAD] uppercase font-bold tracking-wider">{d}</div>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </>
+                )}
+              </div>
+            )}
+            {/* Overlay to close dropdown */}
+            {isDropdownOpen && (
+              <div className="fixed inset-0 z-40" onClick={() => setIsDropdownOpen(false)} />
+            )}
           </div>
 
           {/* Navigation */}
           <div className="flex-1 overflow-y-auto py-4 flex flex-col">
-            <div className="px-6 mb-3 text-[10px] font-bold text-[#9BA8C2] uppercase tracking-widest">
-              WORKSPACE
-            </div>
-            <div className="space-y-0.5 px-3 flex-1">
-              {currentNav.flatMap((section) => section.items).map((item) => {
-                const Icon = ICON_MAP[item.icon] || Home;
-                const isActive = activePath === item.path;
+            {currentNav.map((section, idx) => (
+              <div key={section.label || idx} className="mb-6 last:mb-0">
+                <div className="px-6 mb-2 text-[10px] font-bold text-[#9BA8C2] uppercase tracking-widest">
+                  {section.label}
+                </div>
+                <div className="space-y-0.5 px-3">
+                  {section.items.map((item) => {
+                    const Icon = ICON_MAP[item.icon] || Home;
+                    const isActive = activePath === item.path;
 
-                return (
-                  <button
-                    key={item.id}
-                    onClick={() => handleNavigate(item.path)}
-                    className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-[13px] transition-all duration-200 group ${
-                      isActive
-                        ? "font-bold text-white bg-[#364789] shadow-sm"
-                        : "font-medium text-[#5F6E93] hover:bg-[#F0F2F7] hover:text-[#1B2544]"
-                    }`}
-                  >
-                    <Icon className={`w-4 h-4 shrink-0 ${isActive ? "opacity-100" : "opacity-70"}`} />
-                    <span className="flex-1 text-left truncate">{item.label}</span>
-                    {item.badge && (
-                      <span className="px-1.5 py-0.5 rounded-md text-[9px] font-bold bg-[#F54476] text-white shadow-sm">
-                        {item.badge}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
+                    return (
+                      <button
+                        key={item.id}
+                        onClick={() => handleNavigate(item.path)}
+                        className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-[13px] transition-all duration-200 group ${
+                          isActive
+                            ? "font-bold text-white bg-[#364789] shadow-sm"
+                            : "font-medium text-[#5F6E93] hover:bg-[#F0F2F7] hover:text-[#1B2544]"
+                        }`}
+                      >
+                        <Icon className={`w-4 h-4 shrink-0 ${isActive ? "opacity-100" : "opacity-70"}`} />
+                        <span className="flex-1 text-left truncate">{item.label}</span>
+                        {item.badge && (
+                          <span className="px-1.5 py-0.5 rounded-md text-[9px] font-bold bg-[#F54476] text-white shadow-sm">
+                            {item.badge}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
 
             {/* Special Intelligence Shortcut */}
             <div className="mt-6 px-3 pb-2 shrink-0">

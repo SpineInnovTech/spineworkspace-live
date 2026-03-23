@@ -1,21 +1,38 @@
+/**
+ * Loader Pipeline - Entry Point for ALL Data Ingestion (KT Note §6, §7)
+ * 
+ * This is the FIRST STAGE of the mandatory pipeline. ALL data, regardless of source,
+ * enters IntegrateWise through this path.
+ * 
+ * KT NOTE: "No raw source bypasses the pipeline" (Rule 2)
+ * 
+ * DATA FLOWS:
+ * 
+ * Flow A (Structured):
+ *   Webhook/Poll → Loader (this file) → 8-Stage Pipeline → Normalizer → Spine
+ *   
+ * Flow B (Unstructured):
+ *   File Upload → Loader → Extraction → Chunking → Knowledge (NOT Spine truth)
+ *   
+ * Flow C (AI Sessions):
+ *   AI Chat → Triage → Approval → Knowledge UI (NEVER direct to Spine)
+ * 
+ * THE 8 STAGES (KT Note §7):
+ * See services/normalizer/src/index.ts for full stage documentation
+ * 
+ * ADAPTIVE SPINE:
+ * - Resolves tenant_id → tenant_spine_config
+ * - Restricts entity types and canonical fields to tenant's schema
+ * - Schema is Backend IP - Frontend never sees entity_type or field names
+ * 
+ * NO BYPASSES:
+ * - No connector writes directly to Spine
+ * - No raw source updates truth tables directly
+ * - All changes go through pipeline → normalizer → sectorize
+ */
+
 import { run8StagePipeline, setMetricsKV } from "./pipeline-stages";
 import { resolveTenantAdaptiveSchema } from "../../../packages/types/src/adaptive-schema";
-/**
- * Loader Pipeline
- * Wires Loader service to call Normalizer before storing data to Spine.
- *
- * Adaptive Spine: Every step from onboarding to daily sync must use the tenant's
- * Spine schema + Depth Matrix. This pipeline resolves tenant_id → tenant schema and
- * restricts entity types and canonical fields to the tenant's baseline + grown schema
- * before handing off to Normalizer. See SPINE_AS_FOUNDATION_ARCHITECTURE
- * § Adaptive Spine End-to-End (steps 4–6).
- *
- * Flow:
- * 1. Receive raw data from webhook/source (with tenant_id)
- * 2. Run 8-stage pipeline, then call Normalizer /v1/normalize
- * 3. If success, store canonical record to appropriate Spine table
- * 4. If failure, Normalizer handles DLQ; we log and return failure result
- */
 
 // Default URLs - will be overridden by env vars passed via context
 const DEFAULT_NORMALIZER_URL = "http://localhost:8786";

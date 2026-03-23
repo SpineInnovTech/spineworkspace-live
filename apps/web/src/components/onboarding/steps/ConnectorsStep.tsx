@@ -78,7 +78,7 @@ export function ConnectorsStep({ onComplete, onBack }: ConnectorsStepProps) {
 
     for (const connector of ONBOARDING_CONNECTORS) {
       const classification = classifyConnector(connector.id);
-      const flowType = classification.flowType;
+      const flowType = classification as 'A' | 'B' | 'C';
       // Only include Flow A and B connectors
       if (flowType === 'A' || flowType === 'B') {
         grouped[flowType].push(connector);
@@ -131,13 +131,13 @@ export function ConnectorsStep({ onComplete, onBack }: ConnectorsStepProps) {
   const selectedCount = selectedConnectors.size;
 
   return (
-    <div className="max-w-2xl mx-auto">
+    <div className="max-w-2xl mx-auto w-full pt-4">
       {/* Header */}
-      <div className="text-center mb-6">
-        <h2 className="text-2xl font-bold text-[#2A3442] mb-2">
+      <div className="text-center mb-10">
+        <h2 className="text-[32px] font-extrabold text-[#1B2544] mb-3 tracking-tight">
           Connect your data sources
         </h2>
-        <p className="text-[#7A8595]">
+        <p className="text-[15px] text-[#5F6E93] font-medium">
           Select tools to integrate (you can add more later)
         </p>
       </div>
@@ -169,21 +169,21 @@ export function ConnectorsStep({ onComplete, onBack }: ConnectorsStepProps) {
                       onClick={() => toggleConnector(connector.id, category.flowType)}
                       whileHover={{ scale: 1.02 }}
                       whileTap={{ scale: 0.98 }}
-                      className={`relative flex items-center justify-center gap-2 px-4 py-3 rounded-lg border text-sm font-medium transition-all ${
+                      className={`relative flex items-center justify-center gap-2 px-4 py-3 rounded-xl border-2 text-[13px] font-bold transition-all duration-200 ${
                         isSelected
-                          ? 'border-[#5A7AA0] bg-blue-50 text-[#5A7AA0]'
+                          ? 'border-[#0088FF] bg-[#F4F9FF] text-[#1B2544] shadow-sm'
                           : connector.popular
-                          ? 'border-[#5A7AA0] bg-white text-[#2A3442]'
-                          : 'border-[#E1E5EB] bg-white text-[#2A3442] hover:border-[#C5CCD6]'
+                          ? 'border-[#D5DAE5] bg-white text-[#1B2544] shadow-sm'
+                          : 'border-[#E8ECF2] bg-white text-[#5F6E93] hover:border-[#D5DAE5]'
                       }`}
                     >
                       {connector.popular && !isSelected && (
-                        <span className="absolute -top-1.5 -right-1.5 w-4 h-4 bg-blue-100 rounded-full flex items-center justify-center">
-                          <Check className="w-2.5 h-2.5 text-blue-600" />
+                        <span className="absolute -top-1.5 -right-1.5 w-4 h-4 bg-[#E5F3FF] rounded-full flex items-center justify-center">
+                          <Check className="w-2.5 h-2.5 text-[#0088FF]" strokeWidth={3} />
                         </span>
                       )}
                       {isSelected && (
-                        <Check className="w-4 h-4" />
+                        <Check className="w-4 h-4 text-[#0088FF]" strokeWidth={3} />
                       )}
                       {connector.name}
                     </motion.button>
@@ -206,38 +206,38 @@ export function ConnectorsStep({ onComplete, onBack }: ConnectorsStepProps) {
       )}
 
       {/* Actions */}
-      <div className="flex items-center gap-4">
+      <div className="flex items-center justify-between mt-10">
         <button
           onClick={onBack}
-          className="px-6 py-3 border border-[#E1E5EB] text-[#5A6575] font-medium rounded-lg hover:border-[#C5CCD6] transition-colors"
+          className="flex items-center gap-2 px-4 py-2.5 text-[#5F6E93] hover:text-[#1B2544] font-bold rounded-lg hover:bg-[#F4F9FF] transition-all"
         >
+          <ChevronLeft className="w-4 h-4" />
           Back
         </button>
         
         <button
           onClick={handleLaunch}
           disabled={isSubmitting}
-          className="flex-1 flex items-center justify-center gap-2 px-6 py-3 bg-[#5A7AA0] text-white font-medium rounded-lg hover:bg-[#4A6A8A] disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+          className="w-full max-w-[200px] flex items-center justify-center gap-2 px-6 py-3.5 bg-[#1B2544] text-white font-bold rounded-xl hover:bg-[#2A3B69] hover:-translate-y-0.5 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0 transition-all shadow-md"
         >
           {isSubmitting ? (
             <>
-              <Loader2 className="w-4 h-4 animate-spin" />
-              Launching...
+              <Loader2 className="w-5 h-5 animate-spin mx-auto" />
             </>
           ) : (
             <>
-              Launch Workspace
-              <ArrowRight className="w-4 h-4" />
+              Launch Focus
+              <ArrowRight className="w-4 h-4 ml-1" />
             </>
           )}
         </button>
       </div>
 
       {/* Skip */}
-      <div className="text-center mt-4">
+      <div className="text-center mt-6">
         <button
           onClick={handleSkip}
-          className="text-sm text-[#7A8595] hover:text-[#5A7AA0] transition-colors"
+          className="text-[13px] font-medium text-[#7B8AAD] hover:text-[#0088FF] transition-colors"
         >
           Skip — I'll connect tools later
         </button>

@@ -47,6 +47,182 @@ type Bindings = {
   OPENROUTER_API_KEY?: string;
 };
 
+// ============================================================================
+// OpenRouter Model Configuration
+// ============================================================================
+
+/** Available OpenRouter models with metadata */
+export const OPENROUTER_MODELS = {
+  // Anthropic Models
+  "anthropic/claude-3.5-sonnet": {
+    name: "Claude 3.5 Sonnet",
+    provider: "anthropic",
+    context_length: 200000,
+    cost_tier: "standard",
+    best_for: ["general", "analysis", "coding"],
+  },
+  "anthropic/claude-3.5-haiku": {
+    name: "Claude 3.5 Haiku",
+    provider: "anthropic",
+    context_length: 200000,
+    cost_tier: "economy",
+    best_for: ["fast", "simple", "summarization"],
+  },
+  "anthropic/claude-3-opus": {
+    name: "Claude 3 Opus",
+    provider: "anthropic",
+    context_length: 200000,
+    cost_tier: "premium",
+    best_for: ["complex", "reasoning", "research"],
+  },
+  // OpenAI Models
+  "openai/gpt-4o": {
+    name: "GPT-4o",
+    provider: "openai",
+    context_length: 128000,
+    cost_tier: "standard",
+    best_for: ["general", "multimodal", "analysis"],
+  },
+  "openai/gpt-4o-mini": {
+    name: "GPT-4o Mini",
+    provider: "openai",
+    context_length: 128000,
+    cost_tier: "economy",
+    best_for: ["fast", "simple", "cost-effective"],
+  },
+  // Google Models
+  "google/gemini-1.5-pro": {
+    name: "Gemini 1.5 Pro",
+    provider: "google",
+    context_length: 2000000,
+    cost_tier: "standard",
+    best_for: ["long-context", "analysis", "multimodal"],
+  },
+  "google/gemini-1.5-flash": {
+    name: "Gemini 1.5 Flash",
+    provider: "google",
+    context_length: 1000000,
+    cost_tier: "economy",
+    best_for: ["fast", "long-context"],
+  },
+  // Meta Models
+  "meta-llama/llama-3.1-70b-instruct": {
+    name: "Llama 3.1 70B",
+    provider: "meta",
+    context_length: 128000,
+    cost_tier: "economy",
+    best_for: ["general", "open-source"],
+  },
+  // Mistral Models
+  "mistralai/mistral-large": {
+    name: "Mistral Large",
+    provider: "mistral",
+    context_length: 128000,
+    cost_tier: "standard",
+    best_for: ["general", "european"],
+  },
+} as const;
+
+export type OpenRouterModelId = keyof typeof OPENROUTER_MODELS;
+
+/** AI Configuration per tenant/user */
+export interface AIConfig {
+  tenant_id: string;
+  user_id?: string; // null = tenant default
+  default_model: OpenRouterModelId;
+  twin_model: OpenRouterModelId;
+  brainstorm_model: OpenRouterModelId;
+  extraction_model: OpenRouterModelId;
+  temperature: number;
+  max_tokens: number;
+  cost_optimization: "speed" | "balanced" | "quality";
+  updated_at: string;
+}
+
+/** Default AI configuration */
+const DEFAULT_AI_CONFIG: Omit<AIConfig, "tenant_id" | "user_id" | "updated_at"> = {
+  default_model: "anthropic/claude-3.5-sonnet",
+  twin_model: "anthropic/claude-3.5-sonnet",
+  brainstorm_model: "anthropic/claude-3.5-sonnet",
+  extraction_model: "anthropic/claude-3.5-haiku", // Faster for extraction
+  temperature: 0.7,
+  max_tokens: 4096,
+  cost_optimization: "balanced",
+};
+
+/** Get AI config for tenant/user (fallback to defaults) */
+async function getAIConfig(
+  env: Bindings,
+  tenantId: string,
+  userId?: string
+): Promise<AIConfig> {
+  try {
+    // Try to get user-specific config first
+    if (userId) {
+      const userConfig = await supabaseQuery(
+        env.SUPABASE_URL,
+        env.SUPABASE_SERVICE_KEY,
+        "ai_config",
+        `tenant_id=eq.${tenantId}&user_id=eq.${userId}&limit=1`
+      );
+      if (userConfig?.[0]) return { ...DEFAULT_AI_CONFIG, ...userConfig[0] };
+    }
+
+    // Fall back to tenant default
+    const tenantConfig = await supabaseQuery(
+      env.SUPABASE_URL,
+      env.SUPABASE_SERVICE_KEY,
+      "ai_config",
+      `tenant_id=eq.${tenantId}&user_id=is.null&limit=1`
+    );
+    if (tenantConfig?.[0]) return { ...DEFAULT_AI_CONFIG, ...tenantConfig[0] };
+  } catch (err) {
+    console.warn("[AIConfig] Failed to fetch config, using defaults:", err);
+  }
+
+  // Return defaults
+  return {
+    ...DEFAULT_AI_CONFIG,
+    tenant_id: tenantId,
+    user_id: userId,
+    updated_at: new Date().toISOString(),
+  };
+}
+
+/** Select model based on task type and config */
+function selectModelForTask(config: AIConfig, task: "twin" | "brainstorm" | "extraction" | "general"): OpenRouterModelId {
+  switch (task) {
+    case "twin":
+      return config.twin_model;
+    case "brainstorm":
+      return config.brainstorm_model;
+    case "extraction":
+      return config.extraction_model;
+    default:
+      return config.default_model;
+  }
+}
+
+/** Get model params based on cost optimization */
+function getModelParams(config: AIConfig) {
+  const temps = {
+    speed: 0.5,      // Lower temp = faster, more focused
+    balanced: 0.7,   // Default
+    quality: 0.9,    // Higher temp = more creative/exploratory
+  };
+
+  const maxTokens = {
+    speed: 2048,
+    balanced: config.max_tokens,
+    quality: Math.min(config.max_tokens * 1.5, 8192),
+  };
+
+  return {
+    temperature: temps[config.cost_optimization],
+    max_tokens: maxTokens[config.cost_optimization],
+  };
+}
+
 /** §17.6: Get link_knowledge_ui_to_entity360 for Twin. When false, do not read Knowledge UI. */
 async function getLinkKnowledgeUI(env: Bindings, tenantId: string): Promise<boolean> {
   if (!env.WORKFLOW) return true;
@@ -192,6 +368,7 @@ app.route("/v1/drift", driftDetectionRoutes);
 // ============================================================================
 app.post("/v1/brainstorm", async (c) => {
   const tenantId = c.req.header("x-tenant-id");
+  const userId = c.req.header("x-user-id");
   if (!tenantId) return c.json({ error: "x-tenant-id required" }, 400);
 
   const correlationId = c.get("correlationId" as any) || crypto.randomUUID();
@@ -203,8 +380,13 @@ app.post("/v1/brainstorm", async (c) => {
     return c.json({ error: "Invalid JSON body" }, 400);
   }
 
-  const { query, context, model } = body;
+  const { query, context, model: requestedModel } = body;
   if (!query) return c.json({ error: "query is required" }, 400);
+
+  // Get AI configuration for tenant/user
+  const aiConfig = await getAIConfig(c.env, tenantId, userId);
+  const modelToUse = requestedModel || selectModelForTask(aiConfig, "brainstorm");
+  const modelParams = getModelParams(aiConfig);
 
   // SSE response for streaming
   const encoder = new TextEncoder();
@@ -312,8 +494,9 @@ Response Style:
                   "X-Title": "IntegrateWise",
                 },
                 body: JSON.stringify({
-                  model: model ? `anthropic/${model}` : "anthropic/claude-sonnet-4-20250514",
-                  max_tokens: 2048,
+                  model: modelToUse,
+                  max_tokens: modelParams.max_tokens,
+                  temperature: modelParams.temperature,
                   stream: true,
                   messages: [
                     { role: "system", content: systemPrompt },
@@ -511,9 +694,15 @@ const ContextToTruthSchema = z
 
 app.post("/v1/cognitive/context-to-truth", async (c) => {
   const tenantId = c.req.header("x-tenant-id");
+  const userId = c.req.header("x-user-id");
   if (!tenantId) return c.json({ error: "x-tenant-id required" }, 400);
 
   const correlationId = c.get("correlationId" as any) || crypto.randomUUID();
+
+  // Get AI configuration for extraction task
+  const aiConfig = await getAIConfig(c.env, tenantId, userId);
+  const extractionModel = selectModelForTask(aiConfig, "extraction");
+  const modelParams = getModelParams(aiConfig);
 
   let body: any;
   try {
@@ -590,8 +779,9 @@ Respond ONLY with valid JSON.`;
               "X-Title": "IntegrateWise",
             },
             body: JSON.stringify({
-              model: "anthropic/claude-sonnet-4-20250514",
-              max_tokens: 4096,
+              model: extractionModel,
+              max_tokens: modelParams.max_tokens,
+              temperature: 0.3, // Lower temp for structured extraction
               messages: [
                 {
                   role: "system",
@@ -827,12 +1017,13 @@ app.get("/v1/cognitive/context-to-truth/:sessionId", async (c) => {
 // ============================================================================
 app.get("/v1/twin/proactive", async (c) => {
   const tenantId = c.req.header("x-tenant-id");
+  const userId = c.req.header("x-user-id");
   if (!tenantId) return c.json({ error: "x-tenant-id required" }, 400);
 
   const linkKnowledgeUI = await getLinkKnowledgeUI(c.env, tenantId);
 
   try {
-    const [recentDecisions, activeDrifts, persona] = await Promise.all([
+    const [recentDecisions, activeDrifts, persona, aiConfig] = await Promise.all([
       supabaseQuery(
         c.env.SUPABASE_URL,
         c.env.SUPABASE_SERVICE_KEY,
@@ -846,6 +1037,7 @@ app.get("/v1/twin/proactive", async (c) => {
         `tenant_id=eq.${tenantId}&response_status=eq.pending&order=detected_at.desc&limit=5`
       ),
       getTenantPersona(c.env.SUPABASE_URL, c.env.SUPABASE_SERVICE_KEY, tenantId),
+      getAIConfig(c.env, tenantId, userId),
     ]);
 
     return c.json({
@@ -865,6 +1057,10 @@ app.get("/v1/twin/proactive", async (c) => {
           decision_id: d.id,
         })),
       ],
+      twin_config: {
+        model: aiConfig.twin_model,
+        model_info: OPENROUTER_MODELS[aiConfig.twin_model],
+      },
       link_knowledge_ui: linkKnowledgeUI,
       generated_at: new Date().toISOString(),
     });
@@ -1203,6 +1399,244 @@ app.post("/v1/twin/act", async (c) => {
   } catch (err: any) {
     return c.json({ error: err.message }, 500);
   }
+});
+
+// ============================================================================
+// AI Configuration Management (OpenRouter Model Selection)
+// ============================================================================
+
+/** Get available OpenRouter models */
+app.get("/v1/ai/models", async (c) => {
+  return c.json({
+    models: OPENROUTER_MODELS,
+    default_config: DEFAULT_AI_CONFIG,
+    timestamp: new Date().toISOString(),
+  });
+});
+
+/** Get current AI configuration for tenant/user */
+app.get("/v1/ai/config", async (c) => {
+  const tenantId = c.req.header("x-tenant-id");
+  const userId = c.req.header("x-user-id");
+  if (!tenantId) return c.json({ error: "x-tenant-id required" }, 400);
+
+  try {
+    const config = await getAIConfig(c.env, tenantId, userId);
+    return c.json({
+      config,
+      models_info: {
+        default: OPENROUTER_MODELS[config.default_model],
+        twin: OPENROUTER_MODELS[config.twin_model],
+        brainstorm: OPENROUTER_MODELS[config.brainstorm_model],
+        extraction: OPENROUTER_MODELS[config.extraction_model],
+      },
+      timestamp: new Date().toISOString(),
+    });
+  } catch (err: any) {
+    return c.json({ error: err.message }, 500);
+  }
+});
+
+/** Update AI configuration */
+app.post("/v1/ai/config", async (c) => {
+  const tenantId = c.req.header("x-tenant-id");
+  const userId = c.req.header("x-user-id");
+  if (!tenantId) return c.json({ error: "x-tenant-id required" }, 400);
+
+  let body: any;
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json({ error: "Invalid JSON body" }, 400);
+  }
+
+  // Validate model IDs
+  const validModels = Object.keys(OPENROUTER_MODELS);
+  if (body.default_model && !validModels.includes(body.default_model)) {
+    return c.json({ error: `Invalid default_model: ${body.default_model}` }, 400);
+  }
+  if (body.twin_model && !validModels.includes(body.twin_model)) {
+    return c.json({ error: `Invalid twin_model: ${body.twin_model}` }, 400);
+  }
+  if (body.brainstorm_model && !validModels.includes(body.brainstorm_model)) {
+    return c.json({ error: `Invalid brainstorm_model: ${body.brainstorm_model}` }, 400);
+  }
+  if (body.extraction_model && !validModels.includes(body.extraction_model)) {
+    return c.json({ error: `Invalid extraction_model: ${body.extraction_model}` }, 400);
+  }
+
+  try {
+    const config: Partial<AIConfig> = {
+      ...(body.default_model && { default_model: body.default_model }),
+      ...(body.twin_model && { twin_model: body.twin_model }),
+      ...(body.brainstorm_model && { brainstorm_model: body.brainstorm_model }),
+      ...(body.extraction_model && { extraction_model: body.extraction_model }),
+      ...(body.temperature !== undefined && { 
+        temperature: Math.max(0, Math.min(2, body.temperature)) 
+      }),
+      ...(body.max_tokens && { 
+        max_tokens: Math.max(256, Math.min(8192, body.max_tokens)) 
+      }),
+      ...(body.cost_optimization && { 
+        cost_optimization: ["speed", "balanced", "quality"].includes(body.cost_optimization) 
+          ? body.cost_optimization 
+          : "balanced" 
+      }),
+      updated_at: new Date().toISOString(),
+    };
+
+    // Upsert config to Supabase
+    const { data: _data, error } = await fetch(
+      `${c.env.SUPABASE_URL}/rest/v1/ai_config`,
+      {
+        method: "POST",
+        headers: {
+          apikey: c.env.SUPABASE_SERVICE_KEY,
+          Authorization: `Bearer ${c.env.SUPABASE_SERVICE_KEY}`,
+          "Content-Type": "application/json",
+          Prefer: "resolution=merge-duplicates",
+        },
+        body: JSON.stringify({
+          tenant_id: tenantId,
+          user_id: userId || null,
+          ...config,
+        }),
+      }
+    ).then(async (r) => ({ 
+      data: r.ok ? await r.json() : null, 
+      error: r.ok ? null : await r.text() 
+    }));
+
+    if (error) throw new Error(error);
+
+    return c.json({
+      success: true,
+      config: await getAIConfig(c.env, tenantId, userId),
+      timestamp: new Date().toISOString(),
+    });
+  } catch (err: any) {
+    return c.json({ error: err.message }, 500);
+  }
+});
+
+/** Reset AI configuration to defaults */
+app.delete("/v1/ai/config", async (c) => {
+  const tenantId = c.req.header("x-tenant-id");
+  const userId = c.req.header("x-user-id");
+  if (!tenantId) return c.json({ error: "x-tenant-id required" }, 400);
+
+  try {
+    // Delete user-specific or tenant config
+    const query = userId 
+      ? `tenant_id=eq.${tenantId}&user_id=eq.${userId}`
+      : `tenant_id=eq.${tenantId}&user_id=is.null`;
+
+    await fetch(
+      `${c.env.SUPABASE_URL}/rest/v1/ai_config?${query}`,
+      {
+        method: "DELETE",
+        headers: {
+          apikey: c.env.SUPABASE_SERVICE_KEY,
+          Authorization: `Bearer ${c.env.SUPABASE_SERVICE_KEY}`,
+        },
+      }
+    );
+
+    return c.json({
+      success: true,
+      message: "AI configuration reset to defaults",
+      default_config: DEFAULT_AI_CONFIG,
+      timestamp: new Date().toISOString(),
+    });
+  } catch (err: any) {
+    return c.json({ error: err.message }, 500);
+  }
+});
+
+/** Get Twin-specific configuration */
+app.get("/v1/twin/config", async (c) => {
+  const tenantId = c.req.header("x-tenant-id");
+  const userId = c.req.header("x-user-id");
+  if (!tenantId) return c.json({ error: "x-tenant-id required" }, 400);
+
+  try {
+    const config = await getAIConfig(c.env, tenantId, userId);
+    return c.json({
+      twin_config: {
+        model: config.twin_model,
+        model_info: OPENROUTER_MODELS[config.twin_model],
+        temperature: config.temperature,
+        max_tokens: config.max_tokens,
+        cost_optimization: config.cost_optimization,
+      },
+      available_models: Object.entries(OPENROUTER_MODELS).map(([id, info]) => ({
+        id,
+        ...info,
+        recommended_for_twin: ["anthropic/claude-3.5-sonnet", "openai/gpt-4o"].includes(id),
+      })),
+      timestamp: new Date().toISOString(),
+    });
+  } catch (err: any) {
+    return c.json({ error: err.message }, 500);
+  }
+});
+
+/** Update Twin-specific model */
+app.post("/v1/twin/config", async (c) => {
+  const tenantId = c.req.header("x-tenant-id");
+  const userId = c.req.header("x-user-id");
+  if (!tenantId) return c.json({ error: "x-tenant-id required" }, 400);
+
+  let body: any;
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json({ error: "Invalid JSON body" }, 400);
+  }
+
+  const { model } = body;
+  if (!model || !OPENROUTER_MODELS[model as OpenRouterModelId]) {
+    return c.json({ 
+      error: "Invalid model", 
+      valid_models: Object.keys(OPENROUTER_MODELS) 
+    }, 400);
+  }
+
+  // Update Twin model in ai_config
+  const upsertBody = {
+    tenant_id: tenantId,
+    user_id: userId || null,
+    twin_model: model,
+    updated_at: new Date().toISOString(),
+  };
+
+  const upsertRes = await fetch(
+    `${c.env.SUPABASE_URL}/rest/v1/ai_config`,
+    {
+      method: "POST",
+      headers: {
+        apikey: c.env.SUPABASE_SERVICE_KEY,
+        Authorization: `Bearer ${c.env.SUPABASE_SERVICE_KEY}`,
+        "Content-Type": "application/json",
+        Prefer: "resolution=merge-duplicates",
+      },
+      body: JSON.stringify(upsertBody),
+    }
+  );
+
+  if (!upsertRes.ok) {
+    const errorText = await upsertRes.text();
+    return c.json({ error: `Failed to update config: ${errorText}` }, 500);
+  }
+
+  return c.json({
+    success: true,
+    twin_config: {
+      model: model as OpenRouterModelId,
+      model_info: OPENROUTER_MODELS[model as OpenRouterModelId],
+    },
+    timestamp: new Date().toISOString(),
+  });
 });
 
 // ============================================================================

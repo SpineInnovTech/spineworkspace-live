@@ -23,6 +23,7 @@ export interface OnboardingMetadata {
   workspacePreference?: "WORK" | "PERSONAL" | "BOTH";
   department?: string;
   connectors?: { crm?: string; task?: string; workspace?: string };
+  useCase?: "personal" | "work" | "business";
 }
 
 interface AuthContextValue {
@@ -42,6 +43,8 @@ interface AuthContextValue {
   signOut: () => Promise<void>;
   /** Update user metadata (e.g. onboarding_complete) */
   updateUser: (data: Partial<OnboardingMetadata>) => Promise<boolean>;
+  /** Reset password - send reset link to email */
+  resetPassword: (email: string) => Promise<boolean>;
   /** Clear any auth error */
   clearError: () => void;
   /** Access token for authorized server requests */
@@ -262,6 +265,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  // ── Reset Password ────────────────────────────────────────────────────
+  const resetPassword = useCallback(async (email: string): Promise<boolean> => {
+    setError("");
+    try {
+      const { error: resetError } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: window.location.origin + "/app?reset=1",
+      });
+
+      if (resetError) {
+        console.error("[AuthProvider] Reset password error:", resetError.message);
+        setError(resetError.message);
+        return false;
+      }
+
+      return true;
+    } catch (err: any) {
+      const msg = err?.message || "Unexpected error sending reset link";
+      console.error("[AuthProvider] Reset password exception:", msg);
+      setError(msg);
+      return false;
+    }
+  }, []);
+
   // ── Clear Error ───────────────────────────────────────────────────────
   const clearError = useCallback(() => setError(""), []);
 
@@ -293,6 +319,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     signInWithGoogle,
     signInWithGitHub,
     signOut,
+    resetPassword,
     updateUser,
     clearError,
     accessToken: session?.access_token ?? null,

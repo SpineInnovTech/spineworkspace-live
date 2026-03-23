@@ -127,10 +127,10 @@ export function PricingPage() {
   return (
     <>
       {/* Hero */}
-      <section className="py-20 lg:py-28 relative overflow-hidden bg-gradient-to-b from-[#F0FDF6] via-[#F4FCF8] to-white">
+      <section className="py-20 lg:py-28 relative overflow-hidden bg-gradient-to-b from-[var(--iw-mkt-accent-light)] via-[var(--iw-mkt-bg)] to-white">
         {/* Animated background grid */}
         <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-[600px] bg-gradient-radial from-[#E6FBF1] to-transparent opacity-70" />
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-[600px] bg-gradient-radial from-[var(--iw-mkt-accent-light)] to-transparent opacity-70" />
         </div>
         <div className="container mx-auto px-4 text-center relative z-10">
           <motion.div
@@ -140,22 +140,22 @@ export function PricingPage() {
           >
             <Badge
               variant="outline"
-              className="text-[#0EA775] bg-white hover:bg-emerald-50 border-emerald-200 px-4 py-1.5 text-sm font-medium rounded-full shadow-sm mb-6"
+              className="text-[var(--iw-mkt-accent)] bg-white hover:bg-[var(--iw-mkt-bg-secondary)] border-[var(--iw-mkt-border)] px-4 py-1.5 text-sm font-medium rounded-full shadow-sm mb-6"
             >
-              <span className="text-[#0EA775] mr-2 text-base leading-none">✨</span>
+              <span className="text-[var(--iw-mkt-accent)] mr-2 text-base leading-none">✨</span>
               Simple Pricing
             </Badge>
           </motion.div>
           <motion.h1
-            className="text-4xl md:text-6xl font-bold tracking-tight mb-6 text-[#0f1a15]"
+            className="text-4xl md:text-6xl font-bold tracking-tight mb-6 text-[var(--iw-mkt-text)]"
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
           >
-            Start Free. <span className="text-[#0EA775]">Scale When Ready.</span>
+            Start Free. <span className="text-[var(--iw-mkt-accent)]">Scale When Ready.</span>
           </motion.h1>
           <motion.p
-            className="max-w-2xl mx-auto text-gray-500 text-lg md:text-xl font-medium mb-8"
+            className="max-w-2xl mx-auto text-[var(--iw-mkt-text-secondary)] text-lg md:text-xl font-medium mb-8"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.2 }}
@@ -165,7 +165,7 @@ export function PricingPage() {
           </motion.p>
           {/* Animated savings badge */}
           <motion.div
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white border border-gray-100 shadow-sm text-sm text-gray-600 font-medium"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white border border-gray-100 shadow-sm text-sm text-[var(--iw-mkt-text-secondary)] font-medium"
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: 0.4, type: "spring", stiffness: 300, damping: 20 }}
