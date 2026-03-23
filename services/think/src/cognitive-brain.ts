@@ -2032,10 +2032,78 @@ app.get("/v1/outcome/effectiveness", async (c) => {
 });
 
 // ============================================================================
+// UNIFIED ENTITY 360 SERVICE
+// Consolidates entity data from Spine, Knowledge UI, and Cognitive context
+// Replaces distributed fetching across L2, BFF, and Think
+// ============================================================================
+
+/**
+ * GET /v1/entity360/:entity_type/:entity_id
+ * Unified Entity 360 view - single source of truth for entity data
+ */
+app.get("/v1/entity360/:entity_type/:entity_id", async (c) => {
+  const tenantId = c.req.header("x-tenant-id");
+  if (!tenantId) return c.json({ error: "x-tenant-id required" }, 400);
+
+  const entityType = c.req.param("entity_type");
+  const entityId = c.req.param("entity_id");
+  const depth = (c.req.query("depth") || 'standard') as string;
+
+  try {
+    // Fetch from multiple sources in parallel
+    const [spineData, cognitiveContext] = await Promise.all([
+      fetchSpineEntity(c.env, tenantId, entityType, entityId, depth),
+      fetchCognitiveContext(c.env, tenantId, entityType, entityId, depth),
+    ]);
+
+    const entity360 = {
+      meta: {
+        tenant_id: tenantId,
+        entity_type: entityType,
+        entity_id: entityId,
+        depth,
+        generated_at: new Date().toISOString(),
+      },
+      spine: spineData,
+      cognitive: cognitiveContext,
+      unified: {
+        ...spineData?.attributes,
+        memories: cognitiveContext?.memories || [],
+        situations: cognitiveContext?.situations || [],
+      },
+    };
+
+    return c.json(entity360);
+  } catch (err: any) {
+    return c.json({ error: err.message }, 500);
+  }
+});
+
+async function fetchSpineEntity(env: any, tenantId: string, entityType: string, entityId: string, _depth: string): Promise<any> {
+  try {
+    const entity = await supabaseQuery(env.SUPABASE_URL, env.SUPABASE_SERVICE_KEY, entityType, `id=eq.${entityId}&tenant_id=eq.${tenantId}&limit=1`);
+    if (!entity?.[0]) return null;
+    return { id: entity[0].id, type: entityType, attributes: entity[0] };
+  } catch {
+    return null;
+  }
+}
+
+async function fetchCognitiveContext(env: any, tenantId: string, entityType: string, entityId: string, depth: string): Promise<any> {
+  try {
+    const limit = depth === 'deep' ? 20 : 10;
+    const [memories, situations] = await Promise.all([
+      supabaseQuery(env.SUPABASE_URL, env.SUPABASE_SERVICE_KEY, 'decision_memory', `tenant_id=eq.${tenantId}&order=created_at.desc&limit=${limit}`).catch(() => []),
+      supabaseQuery(env.SUPABASE_URL, env.SUPABASE_SERVICE_KEY, 'situations', `tenant_id=eq.${tenantId}&entity_type=eq.${entityType}&entity_id=eq.${entityId}&status=eq.active`).catch(() => []),
+    ]);
+    return { memories: memories || [], situations: situations || [] };
+  } catch {
+    return null;
+  }
+}
+
+// ============================================================================
 // Queue Handler (v3.6 Section 19.7)
-// Consumes: integratewise-ops-dlq (Dead Letter Queue)
-// Logs comprehensive error details and stores failure metadata for monitoring
-// DLQ is a terminal queue — all messages are ack'd (no retries from DLQ)
 // ============================================================================
 export const queue = {
   async queue(batch: MessageBatch<any>, env: CognitiveBrainBindings): Promise<void> {
