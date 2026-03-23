@@ -28,18 +28,18 @@ export function HomePage() {
           <div className="grid items-center gap-12 lg:grid-cols-[1.05fr_0.95fr]">
             <div>
               <p className="inline-flex rounded-full border border-page-primary/15 bg-page-primary/5 px-4 py-2 text-sm font-semibold text-page-primary">
-                The Knowledge Workspace empowered by AI and the Spine
+                Knowledge Workspace over the Spine, empowered by AI
               </p>
               <h1 className="mt-6 text-4xl font-bold tracking-tight text-page-navy-dark sm:text-5xl lg:text-7xl">
-                The universal workspace that adapts to everyone.
+                Your tools connected. Your truth unified. Your decisions governed.
               </h1>
               <p className="mt-6 max-w-2xl text-lg leading-8 text-page-slate-dark">
-                IntegrateWise connects your tools, shapes the Spine into your single source of
-                truth, and lets AI think in context while every external action waits for approval.
+                IntegrateWise builds the <strong>Spine</strong> — your single source of truth — across all your tools. 
+                On top of that foundation, AI thinks in context and proposes actions. 
+                Nothing executes without your approval.
               </p>
               <p className="mt-5 max-w-2xl text-base leading-7 text-page-slate">
-                Proactive signals, department-specific workspaces, governed AI briefs, and one
-                unified intelligence layer across Customer Success, Sales, RevOps, and beyond.
+                One workspace. One intelligence layer. Governed execution from Customer Success to Sales to RevOps.
               </p>
 
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
@@ -94,8 +94,8 @@ export function HomePage() {
         <SiteContainer>
           <SectionHeading
             eyebrow="Why this exists"
-            title="Teams still act as the human integration layer between fragmented tools."
-            description="People bounce between CRM, support, email, docs, and AI chats just to understand what happened. IntegrateWise turns that fragmented activity into one Spine, one workspace, and one governed intelligence loop."
+            title="Your tools don't talk. Your data lives in fragments. Your team pays the price."
+            description="People bounce between CRM, support, email, docs, and AI chats just to understand what happened. IntegrateWise builds one Spine — a single source of truth — then layers AI that reasons across it, with every action gated by your approval."
             align="center"
           />
 
@@ -125,26 +125,26 @@ export function HomePage() {
         <SiteContainer>
           <SectionHeading
             eyebrow="Core system"
-            title="The Spine is the SSOT and unified intelligence layer."
-            description="It does not replace your tools. It connects them, shapes their truth into usable context, and becomes the operating layer AI can safely reason on top of."
+            title="The Spine comes first. AI follows."
+            description="The Spine is your single source of truth — normalized, structured, and trustworthy. On that foundation, AI reasons safely. Proposals, signals, and actions all trace back to the Spine. Nothing executes without approval."
           />
 
           <div className="mt-14 grid gap-6 lg:grid-cols-3">
             <FeatureCard
               icon={Layers}
-              title="Truth from structured systems"
-              description="CRM, support, billing, and operational systems are normalized into trusted entities and shared language."
+              title="The Spine — SSOT"
+              description="CRM, support, billing, and operational systems are normalized into one structured source of truth. No duplicates. No confusion."
             />
             <FeatureCard
               icon={BrainCircuit}
-              title="Context from documents and conversations"
-              description="Files, email, chat, and notes enrich the Spine so signals and decisions are grounded in real evidence."
+              title="Context enrichment"
+              description="Files, email, chat, and notes enrich the Spine so AI has real evidence to reason from — not just data, but understanding."
               tone="accent"
             />
             <FeatureCard
               icon={ShieldCheck}
-              title="Governed action on top"
-              description="AI briefs, recommendations, and execution proposals live above the Spine and move only through approval gates."
+              title="Governed AI layer"
+              description="AI proposes. You approve. Nothing executes without human judgment. The Spine keeps AI grounded; the approval gate keeps you in control."
               tone="success"
             />
           </div>
@@ -193,20 +193,20 @@ export function HomePage() {
           <div className="mt-14 grid gap-6 lg:grid-cols-4">
             {[
               [
-                "1. Connect tools",
-                "Email, CRM, support, docs, chat, and AI sessions enter through the right flow path.",
+                "1. Connect your tools",
+                "CRM, support, billing, docs, and chat all feed into the Spine through schema-bound pipelines.",
               ],
               [
                 "2. Build the Spine",
-                "Loader and normalizer create a living SSOT for accounts, contacts, activities, files, and context.",
+                "One normalized, structured source of truth emerges. Accounts, contacts, activities — all unified.",
               ],
               [
-                "3. Generate signals",
-                "AI sees the full operating context and proposes a brief, risk, next-best action, or workflow.",
+                "3. AI reasons on the Spine",
+                "With trustworthy context, AI generates signals, briefs, and proposals — all grounded in evidence.",
               ],
               [
-                "4. Approve before action",
-                "Nothing pushes into external systems until a human reviews and approves the proposed action.",
+                "4. You approve every action",
+                "THINK → GOVERN → ACT. Nothing executes without your approval. Full audit trail, always.",
               ],
             ].map(([title, copy]) => (
               <div key={title} className="rounded-3xl border border-page-border-light bg-page-surface-hover p-6">
@@ -224,14 +224,14 @@ export function HomePage() {
             <div className="grid gap-8 lg:grid-cols-[1fr_auto] lg:items-center">
               <div>
                 <p className="text-sm font-semibold uppercase tracking-[0.18em] text-white/60">
-                  Ready to see it live
+                  Ready to build your Spine
                 </p>
                 <h2 className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl">
-                  Create a workspace, connect the first tool, and see your Spine take shape.
+                  Connect your first tool. Watch the Spine form. Govern every AI action.
                 </h2>
                 <p className="mt-4 max-w-2xl text-base leading-7 text-white/75">
-                  Start with one workspace, one connected tool, and one approval-controlled AI
-                  brief. Then grow into role-shaped workspaces, richer context, and governed action.
+                  Start with one tool. See it normalize into the Spine. Then let AI propose — 
+                  while you approve. That's the IntegrateWise way.
                 </p>
               </div>
               <div className="flex flex-col gap-3 sm:flex-row lg:flex-col">
