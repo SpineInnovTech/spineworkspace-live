@@ -2040,6 +2040,72 @@ function getSpineConfig(industry: string | null | undefined, department: string)
   return { entity_types, priority_fields };
 }
 
+/**
+ * Organic capability descriptions - NO entity_type names exposed to frontend.
+ * Maps internal entity types to user-friendly capability descriptions.
+ */
+const ORGANIC_CAPABILITY_MAP: Record<string, Array<{ id: string; title: string; description: string }>> = {
+  CUSTOMER_SUCCESS: [
+    { id: 'accounts', title: 'Account Management', description: 'Track customer health, renewal dates, and expansion opportunities' },
+    { id: 'support', title: 'Support Operations', description: 'Manage tickets, SLAs, and customer conversations' },
+    { id: 'engagement', title: 'Engagement Tracking', description: 'Monitor customer interactions and success plans' },
+    { id: 'risks', title: 'Risk & Renewal Management', description: 'Identify at-risk accounts and renewal opportunities' },
+  ],
+  SALES: [
+    { id: 'pipeline', title: 'Pipeline Management', description: 'Track deals, stages, and forecast accuracy' },
+    { id: 'accounts', title: 'Account Intelligence', description: 'Manage prospects, contacts, and account hierarchies' },
+    { id: 'activities', title: 'Activity & Outreach', description: 'Log calls, emails, and sales sequences' },
+    { id: 'territory', title: 'Territory & Quota', description: 'Manage territories, quotas, and compensation' },
+  ],
+  REVOPS: [
+    { id: 'forecast', title: 'Revenue Forecasting', description: 'Predict revenue with pipeline and historical data' },
+    { id: 'attribution', title: 'Attribution & Analytics', description: 'Track what drives revenue across channels' },
+    { id: 'process', title: 'Process Optimization', description: 'Identify bottlenecks and optimize workflows' },
+    { id: 'planning', title: 'Strategic Planning', description: 'Align teams with quotas, territories, and goals' },
+  ],
+  MARKETING: [
+    { id: 'campaigns', title: 'Campaign Management', description: 'Plan, execute, and measure marketing campaigns' },
+    { id: 'leads', title: 'Lead Generation', description: 'Capture and nurture leads through the funnel' },
+    { id: 'content', title: 'Content & Assets', description: 'Manage content performance and asset library' },
+    { id: 'analytics', title: 'Marketing Analytics', description: 'Track attribution, ROI, and channel performance' },
+  ],
+  PRODUCT_ENGINEERING: [
+    { id: 'delivery', title: 'Delivery Management', description: 'Track sprints, releases, and roadmaps' },
+    { id: 'quality', title: 'Quality & Bugs', description: 'Manage incidents, bugs, and quality metrics' },
+    { id: 'engineering', title: 'Engineering Operations', description: 'Monitor repos, deployments, and performance' },
+    { id: 'feedback', title: 'Feedback Loop', description: 'Collect and act on customer feedback' },
+  ],
+  FINANCE: [
+    { id: 'revenue', title: 'Revenue Operations', description: 'Track invoices, payments, and revenue recognition' },
+    { id: 'expenses', title: 'Expense Management', description: 'Manage budgets, expenses, and cost centers' },
+    { id: 'reporting', title: 'Financial Reporting', description: 'Generate reports and compliance documentation' },
+    { id: 'vendors', title: 'Vendor Management', description: 'Track vendor contracts and spend' },
+  ],
+  SERVICE: [
+    { id: 'tickets', title: 'Ticket Management', description: 'Handle support tickets and case resolution' },
+    { id: 'knowledge', title: 'Knowledge Base', description: 'Build and maintain self-service resources' },
+    { id: 'quality', title: 'Service Quality', description: 'Monitor SLAs, CSAT, and team performance' },
+    { id: 'operations', title: 'Service Operations', description: 'Optimize queues, escalations, and workflows' },
+  ],
+  PROCUREMENT: [
+    { id: 'vendors', title: 'Vendor Management', description: 'Manage supplier relationships and contracts' },
+    { id: 'purchasing', title: 'Purchasing & POs', description: 'Track purchase orders and approvals' },
+    { id: 'spend', title: 'Spend Analysis', description: 'Monitor spend categories and savings' },
+    { id: 'renewals', title: 'Renewal Tracking', description: 'Manage contract renewals and negotiations' },
+  ],
+  BIZOPS: [
+    { id: 'strategy', title: 'Strategic Planning', description: 'Align initiatives, OKRs, and resources' },
+    { id: 'projects', title: 'Project Management', description: 'Track cross-functional projects and deliverables' },
+    { id: 'reporting', title: 'Operations Reporting', description: 'Build dashboards and operational metrics' },
+    { id: 'coordination', title: 'Cross-Functional Coordination', description: 'Align teams and remove blockers' },
+  ],
+};
+
+/**
+ * Get schema template for onboarding preview.
+ * Returns ORGANIC capabilities (user-friendly descriptions), NOT entity_type names.
+ * PRINCIPLE: Schema is Backend IP - Frontend NEVER sees entity_type or field names.
+ */
 async function getSchemaTemplate(
   env: Env,
   tenantId: string,
@@ -2067,14 +2133,22 @@ async function getSchemaTemplate(
     }
   }
 
+  // Get internal config (entity_types) - Backend IP, NOT exposed to frontend
+  const configKey = DEPARTMENT_TO_CONFIG_KEY[department] || department;
   const config = getSpineConfig(industry, department);
+  
+  // Return ORGANIC capabilities - user-friendly descriptions
+  // Frontend sees: "Account Management", "Pipeline Management"
+  // Backend knows: entity_types = ["account", "opportunity", ...]
+  const capabilities = ORGANIC_CAPABILITY_MAP[configKey] || ORGANIC_CAPABILITY_MAP.BIZOPS;
+  
   return new Response(
     JSON.stringify({
       department,
       industry: industry ?? null,
-      configKey: DEPARTMENT_TO_CONFIG_KEY[department] || department,
-      entityTypes: config.entity_types,
-      priorityFields: config.priority_fields,
+      configKey,
+      capabilities, // ORGANIC - NO entity_type names
+      // NOTE: entity_types and priority_fields are Backend IP - NOT exposed
     }),
     { headers: { "Content-Type": "application/json" } }
   );
@@ -2270,16 +2344,16 @@ async function initializeAdaptiveSpine(
         tenantConfig: {
           id: connectorInitPayload?.config?.id || tenantId,
           domain: connectorInitPayload?.config?.domain || domain,
-          allowedEntityTypes: connectorInitPayload?.config?.allowedEntityTypes || config.entity_types,
+          // NOTE: allowedEntityTypes removed - Schema is Backend IP, never exposed to frontend
           connectors:
             connectorInitPayload?.config?.connectors ||
             Object.fromEntries(
               normalizedConnectors.map((connector) => [
                 connector.provider,
                 {
-                  entityTypes: connector.entityTypes,
                   flowType: connector.flowType,
                   enabled: true,
+                  // NOTE: entityTypes removed - Schema is Backend IP
                 },
               ])
             ),

@@ -22,8 +22,8 @@ export interface InitializeSpineRequest {
   department?: string;
   connectors: Array<{
     provider: string;
-    entityTypes: string[];
     flowType: 'A' | 'B' | 'C';
+    // NOTE: entityTypes is Backend IP - handled internally, never exposed to frontend
   }>;
 }
 
@@ -31,7 +31,7 @@ export interface InitializeSpineResponse {
   tenantConfig: {
     id: string;
     domain: string;
-    allowedEntityTypes: string[];
+    // NOTE: allowedEntityTypes removed - Schema is Backend IP
     connectors: Record<string, any>;
   };
   syncJobs: Array<{
@@ -47,8 +47,8 @@ export interface OnboardingState {
   completedSteps: string[];
   connectorsConfig?: Array<{
     provider: string;
-    entityTypes: string[];
     flowType: 'A' | 'B' | 'C';
+    // NOTE: entityTypes removed - Schema is Backend IP
   }>;
   creamyJobId?: string;
   normalizerJobId?: string;
