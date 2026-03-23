@@ -392,7 +392,7 @@ Log all actions for audit trail.`
     // KT NOTE: Agents must go through Govern → HITL approval before Act execution
     // Step 1: Create action proposal via Think service
     const proposalResult = await step.do(`create-proposal-${task.taskId}`, async (): Promise<any> => {
-      const response = await fetch(`${this.env.THINK_URL}/propose`, {
+      const response = await this.env.THINK.fetch(`http://think/v1/propose`, {
         method: "POST",
         headers: { 
           "Content-Type": "application/json",
@@ -421,7 +421,7 @@ Log all actions for audit trail.`
 
     // Step 2: Request approval via Govern service
     const approvalResult = await step.do(`request-approval-${task.taskId}`, async (): Promise<any> => {
-      const response = await fetch(`${this.env.GOVERN_URL}/request-approval`, {
+      const response = await this.env.GOVERN.fetch(`http://govern/v1/request-approval`, {
         method: "POST",
         headers: { 
           "Content-Type": "application/json",

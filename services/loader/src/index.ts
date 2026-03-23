@@ -247,19 +247,33 @@ async function processCreamyLayer(
   }
   
   // Send extracted data to Pipeline queue
+  // CRITICAL: Messages must conform to PipelineMessage schema for 8-stage processing
   if (env.PIPELINE_QUEUE) {
-    await env.PIPELINE_QUEUE.send({
-      job_id: job.jobId,
-      tenant_id: job.tenantId,
-      connector,
-      entity_types: entityTypes,
-      phase: 'creamy',
-      records: extracted,
-      metadata: {
-        extracted_at: new Date().toISOString(),
-        count: extracted.length,
-      },
-    });
+    for (const record of extracted) {
+      const pipelineMsg = {
+        stage: 'analyze', // Start at Stage 1 (S1)
+        source: connector,
+        source_type: 'loader_creamy',
+        tenant_id: job.tenantId,
+        payload: {
+          ...record,
+          _entity_type: record.entity_type || entityTypes[0] || 'unknown',
+          _source_id: record.id || record.source_id || crypto.randomUUID(),
+          _tenant_id: job.tenantId,
+        },
+        metadata: {
+          trace_id: `loader-${job.jobId}-${crypto.randomUUID()}`,
+          attempt: 0,
+          received_at: new Date().toISOString(),
+          extracted_at: new Date().toISOString(),
+          loader_job_id: job.jobId,
+        },
+      };
+      
+      await env.PIPELINE_QUEUE.send(pipelineMsg);
+    }
+    
+    console.log(`[Loader] Sent ${extracted.length} records to pipeline for processing`);
   }
   
   // Mark job complete
