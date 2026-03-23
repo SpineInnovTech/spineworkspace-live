@@ -25,7 +25,10 @@ export * from './sync-entitlements';
 // Spine Entities
 // ============================================================================
 
-export * from './spine-entities';
+// Schema-driven architecture (new)
+export * from './schema';
+export * from './schema-accessor';
+export * from './bff-transform';
 
 // ============================================================================
 // Utility Types
