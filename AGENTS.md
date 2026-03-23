@@ -7,6 +7,42 @@
 
 ---
 
+## 🔄 AGENT SESSION PROTOCOL (MANDATORY)
+
+### At Session START → READ This File
+
+**You MUST read `AGENTS.md` at the beginning of every session.**
+
+This file contains:
+- Current architecture state
+- What to refer / what NOT to refer
+- Execution rules and constraints
+- Next priority tasks
+
+**Failure to read this file = working with outdated context.**
+
+### At Session END (Compacting) → UPDATE This File
+
+**Before context compaction, you MUST update `AGENTS.md` with:**
+
+1. **What was completed** — Mark done items in "Next Agent Prompt" section
+2. **What was learned** — Add new patterns, gotchas, or discoveries
+3. **What changed** — Update rules, constraints, or architecture decisions
+4. **Next priority** — Update the "Next Agent Prompt" section for the next session
+
+**Format for updates:**
+```markdown
+<!-- Session Update: March 23, 2026 -->
+- Completed: [task description]
+- Learned: [new insight]
+- Changed: [architecture/rule update]
+- Next: [updated priority]
+```
+
+**This file is the source of truth for agent context continuity.**
+
+---
+
 ## 🏗️ CRITICAL: Frontend-Backend Separation
 
 **Frontend and Backend are DISCONNECTED worlds.**
@@ -908,6 +944,42 @@ The repo includes pre-configured VS Code settings:
 - **`.vscode/settings.json`** — Prettier default formatter, ESLint flat config, format-on-save
 - **`.vscode/extensions.json`** — Recommended: Prettier, ESLint, Tailwind, Error Lens, Vitest, Playwright
 - **`.vscode/tasks.json`** — Run from Command Palette: format, lint, typecheck, dev, test e2e, preflight
+
+---
+
+## 📝 SESSION UPDATE TEMPLATE
+
+**Use this template when compacting context at session end:**
+
+```markdown
+<!-- SESSION UPDATE: [Date] -->
+
+### Completed
+- [Task completed with brief description]
+- [Files modified]
+
+### Learned
+- [New pattern discovered]
+- [Gotcha or edge case found]
+- [Architecture insight]
+
+### Changed
+- [Rule added/modified]
+- [Architecture decision updated]
+- [New constraint identified]
+
+### Next Priority (Updated)
+[Updated next agent prompt - what should be done next]
+
+### Notes for Next Session
+- [Context that next agent needs to know]
+- [Unfinished items to continue]
+```
+
+**REMEMBER:**
+- ✅ Session START → READ this file
+- ✅ Session END → UPDATE this file
+- ✅ This file is the source of truth for agent context continuity
 
 ---
 
