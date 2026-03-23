@@ -1,8 +1,21 @@
 {
   "mcpServers": {
+    "openclaw": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "openclaw-mcp"
+      ],
+      "env": {
+        "OPENCLAW_GATEWAY_URL": "${input:openclaw_gateway_url}",
+        "OPENCLAW_AUTH_TOKEN": "${input:openclaw_auth_token}"
+      }
+    },
     "integratewise-cloud": {
       "command": "node",
-      "args": ["scripts/integratewise-mcp-bridge.mjs"],
+      "args": [
+        "scripts/integratewise-mcp-bridge.mjs"
+      ],
       "env": {
         "INTEGRATEWISE_MCP_URL": "https://gateway.integratewise.ai/api/v1/connector",
         "INTEGRATEWISE_MCP_TOKEN": "${input:integratewise_mcp_token}",
@@ -11,21 +24,37 @@
     },
     "cloudflare": {
       "command": "npx",
-      "args": ["-y", "@cloudflare/mcp-server-cloudflare", "run", "${input:cloudflare_account_id}"]
+      "args": [
+        "-y",
+        "@cloudflare/mcp-server-cloudflare",
+        "run",
+        "${input:cloudflare_account_id}"
+      ]
     },
     "github": {
       "command": "npx",
-      "args": ["-y", "@modelcontextprotocol/server-github"],
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-github"
+      ],
       "env": {
         "GITHUB_PERSONAL_ACCESS_TOKEN": "${input:github_token}"
       }
-    },
-    "supabase": {
-      "type": "streamableHttp",
-      "url": "https://mcp.supabase.com/mcp?project_ref=hrrbciljsqxnmuwwnrnt"
     }
   },
   "inputs": [
+    {
+      "id": "openclaw_gateway_url",
+      "type": "promptString",
+      "description": "OpenClaw Gateway URL (e.g., ws://127.0.0.1:18789 or wss://your-domain.com)",
+      "default": "ws://127.0.0.1:18789"
+    },
+    {
+      "id": "openclaw_auth_token",
+      "type": "promptString",
+      "description": "OpenClaw Auth Token (from ~/.openclaw/openclaw.json)",
+      "password": true
+    },
     {
       "id": "github_token",
       "type": "promptString",

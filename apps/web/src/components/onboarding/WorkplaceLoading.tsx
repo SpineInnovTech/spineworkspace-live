@@ -19,6 +19,7 @@ import { subscribeToProgress, type SyncJob } from '@/api/workspace';
 
 interface WorkplaceLoadingProps {
   onReady: () => void;
+  onStart?: () => Promise<void> | void;
 }
 
 interface LoadingStep {
@@ -35,63 +36,83 @@ const INITIAL_STEPS: LoadingStep[] = [
   { id: 'insights', label: 'Generating insights...', icon: <FileText className="w-5 h-5" />, status: 'pending' },
 ];
 
-export function WorkplaceLoading({ onReady }: WorkplaceLoadingProps) {
+export function WorkplaceLoading({ onReady, onStart }: WorkplaceLoadingProps) {
   const [steps, setSteps] = useState<LoadingStep[]>(INITIAL_STEPS);
   const [progress, setProgress] = useState(0);
   const [isComplete, setIsComplete] = useState(false);
+  const finishedRef = React.useRef(false);
 
   useEffect(() => {
+    let cancelled = false;
     let fallbackTimer: number | undefined;
+    let unsubscribe: (() => void) | undefined;
 
     const finish = () => {
+      if (finishedRef.current) return;
+      finishedRef.current = true;
       setIsComplete(true);
       window.setTimeout(onReady, 1500);
     };
 
-    // Subscribe to sync progress
-    const unsubscribe = subscribeToProgress(
-      (jobs) => {
-        if (jobs.length === 0) {
-          setProgress(100);
-          updateSteps(100);
-          if (!isComplete) {
-            fallbackTimer = window.setTimeout(finish, 1200);
-          }
-          return;
-        }
-
-        if (fallbackTimer) {
-          window.clearTimeout(fallbackTimer);
-          fallbackTimer = undefined;
-        }
-
-        // Calculate overall progress
-        const totalJobs = jobs.length;
-        const completedJobs = jobs.filter(j => j.status === 'completed').length;
-        const percent = totalJobs > 0 ? Math.round((completedJobs / totalJobs) * 100) : 0;
-        
-        setProgress(percent);
-        
-        // Update steps based on progress
-        updateSteps(percent);
-        
-        // Check if all jobs are complete
-        if (jobs.length > 0 && jobs.every(j => j.status === 'completed')) {
-          finish();
-        }
-      },
-      (error) => {
-        console.error('[WorkplaceLoading] Progress error:', error);
+    const start = async () => {
+      try {
+        await onStart?.();
+      } catch (err) {
+        console.error('[WorkplaceLoading] Failed to start activation:', err);
       }
-    );
+
+      if (cancelled) return;
+
+      // Subscribe to sync progress
+      unsubscribe = subscribeToProgress(
+        (jobs) => {
+          if (jobs.length === 0) {
+            // Don't insta-complete on empty jobs; activation jobs may be inserting.
+            setProgress((p) => (p > 0 ? p : 5));
+            updateSteps(5);
+            if (!fallbackTimer) {
+              // Safety valve: never block the user forever if jobs don't show up.
+              fallbackTimer = window.setTimeout(finish, 12_000);
+            }
+            return;
+          }
+
+          if (fallbackTimer) {
+            window.clearTimeout(fallbackTimer);
+            fallbackTimer = undefined;
+          }
+
+          // Calculate overall progress
+          const totalJobs = jobs.length;
+          const completedJobs = jobs.filter(j => j.status === 'completed').length;
+          const percent = totalJobs > 0 ? Math.round((completedJobs / totalJobs) * 100) : 0;
+          
+          setProgress(percent);
+          
+          // Update steps based on progress
+          updateSteps(percent);
+          
+          // Check if all jobs are complete
+          if (jobs.length > 0 && jobs.every(j => j.status === 'completed')) {
+            finish();
+          }
+        },
+        (error) => {
+          console.error('[WorkplaceLoading] Progress error:', error);
+        }
+      );
+    };
+
+    start();
 
     return () => {
+      cancelled = true;
       if (fallbackTimer) {
         window.clearTimeout(fallbackTimer);
       }
-      unsubscribe();
+      unsubscribe?.();
     };
-  }, [isComplete, onReady]);
+  }, [onReady, onStart]);
 
   const updateSteps = (percent: number) => {
     setSteps(current => {

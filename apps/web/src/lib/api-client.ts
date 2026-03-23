@@ -6,6 +6,7 @@
  *
  * Auth: Supabase JWT → Authorization: Bearer <token>
  * Tenant: x-tenant-id (from user metadata or session)
+ * User: x-user-id (Supabase user id for OAuth state binding)
  * Context: x-view-context (active workspace domain/view)
  *
  * Route Map (Section 22.1):
@@ -30,6 +31,7 @@ const STREAM_BASE = import.meta.env.VITE_STREAM_URL || "";
 let _getAccessToken: (() => string | null) | null = null;
 let _getTenantId: (() => string) | null = null;
 let _getViewContext: (() => string) | null = null;
+let _getUserId: (() => string | null) | null = null;
 
 /**
  * Initialize the API client with auth accessors.
@@ -39,10 +41,12 @@ export function initApiClient(config: {
   getAccessToken: () => string | null;
   getTenantId: () => string;
   getViewContext: () => string;
+  getUserId?: () => string | null;
 }) {
   _getAccessToken = config.getAccessToken;
   _getTenantId = config.getTenantId;
   _getViewContext = config.getViewContext;
+  _getUserId = config.getUserId || null;
 }
 
 // ─── Types ───────────────────────────────────────────────────────────────────
@@ -126,6 +130,14 @@ export async function apiFetch<T = any>(
   // Tenant ID (always required)
   const tenantId = _getTenantId?.() || "default";
   headers["x-tenant-id"] = tenantId;
+
+  // User id (needed for OAuth state binding + connector callback)
+  if (!options.skipAuth) {
+    const userId = _getUserId?.();
+    if (userId) {
+      headers["x-user-id"] = userId;
+    }
+  }
 
   // View context (for L1/L2 routes)
   const viewContext = _getViewContext?.();
@@ -358,7 +370,13 @@ export const connector = {
 
   /** Initiate OAuth flow — returns { authUrl, state, provider } */
   authorize: (provider: string) =>
-    apiFetch<{ authUrl: string; state: string; provider: string }>(
+    apiFetch<{
+      authUrl: string | null;
+      state: string | null;
+      provider: string;
+      authReady?: boolean;
+      message?: string;
+    }>(
       `/api/v1/connectors/${provider}/authorize?origin=${encodeURIComponent(window.location.origin)}`,
       {},
       `Authorize(${provider})`

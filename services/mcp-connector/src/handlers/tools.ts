@@ -663,20 +663,21 @@ async function verifyAuth(
     };
   }
 
-  // JWT: decode payload (tenant_id, user_id, roles)
+  // JWT: verify signature and extract claims (tenant_id, user_id, roles)
   try {
-    const parts = token.split(".");
-    if (parts.length !== 3) {
-      log.warn("Invalid JWT format");
+    const jwtVerify = await import("../lib/jwt-verify");
+    const result = await jwtVerify.verifySupabaseJWT(
+      token,
+      process.env.SUPABASE_URL,
+      process.env.SUPABASE_SERVICE_ROLE_KEY
+    );
+    
+    if (!result) {
+      log.warn("JWT verification failed: invalid signature or missing Supabase config");
       return null;
     }
-
-    const decoded = JSON.parse(atob(parts[1]));
-    return {
-      tenant_id: decoded.tenant_id || "default-tenant",
-      user_id: decoded.user_id || "default-user",
-      roles: decoded.roles || ["Member"],
-    };
+    
+    return result;
   } catch (error) {
     log.warn("Token verification failed", {
       error: error instanceof Error ? error.message : String(error),

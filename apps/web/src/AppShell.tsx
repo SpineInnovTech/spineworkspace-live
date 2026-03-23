@@ -63,21 +63,46 @@ import { HelpWidget } from "@/components/support/help-widget";
 // Types
 import type { Domain } from "@/components/workspace/workspace-config";
 
-// ─── Domain → Context Map (shared constant) ──────────────────
-const DOMAIN_CTX_MAP: Record<string, string> = {
+// ─── Domain/Department → View Context (CTX) ────────────────────────────────
+// In IntegrateWise's 12×11 model, Department (trait) drives the CTX. Domain is the
+// workspace shell key and can collapse multiple departments (e.g. SUPPORT + SERVICE_OPS → SERVICE).
+const DEFAULT_DOMAIN_CTX_MAP: Record<string, string> = {
   CUSTOMER_SUCCESS: "CTX_CS",
   SALES: "CTX_SALES",
   REVOPS: "CTX_REVOPS",
   MARKETING: "CTX_MARKETING",
-  PRODUCT_ENGINEERING: "CTX_PRODUCT",
+  PRODUCT_ENGINEERING: "CTX_TECH",
   FINANCE: "CTX_FINANCE",
-  SERVICE: "CTX_SERVICE",
-  PROCUREMENT: "CTX_PROCUREMENT",
-  IT_ADMIN: "CTX_IT",
-  STUDENT_TEACHER: "CTX_EDUCATION",
+  SERVICE: "CTX_SUPPORT",
+  PROCUREMENT: "CTX_SUPPLY_CHAIN",
   PERSONAL: "CTX_PERSONAL",
   BIZOPS: "CTX_BIZOPS",
+  IT_ADMIN: "CTX_BIZOPS",
+  STUDENT_TEACHER: "CTX_PERSONAL",
 };
+
+const DEPARTMENT_CTX_MAP: Record<string, string> = {
+  SALES: "CTX_SALES",
+  MARKETING: "CTX_MARKETING",
+  REVOPS: "CTX_REVOPS",
+  CUSTOMER_SUCCESS: "CTX_CS",
+  SUPPORT: "CTX_SUPPORT",
+  ENGINEERING: "CTX_TECH",
+  PRODUCT: "CTX_PRODUCT",
+  FINANCE: "CTX_FINANCE",
+  LEGAL: "CTX_LEGAL",
+  HR: "CTX_HR",
+  SUPPLY_CHAIN: "CTX_SUPPLY_CHAIN",
+  SERVICE_OPS: "CTX_SERVICE_OPS",
+  BIZOPS: "CTX_BIZOPS",
+};
+
+function resolveViewContext(domain: string, department?: string): string {
+  if (department && DEPARTMENT_CTX_MAP[department]) {
+    return DEPARTMENT_CTX_MAP[department];
+  }
+  return DEFAULT_DOMAIN_CTX_MAP[domain] || "CTX_BIZOPS";
+}
 
 type ConnectorSelections = {
   crm?: string;
@@ -249,6 +274,8 @@ function WorkspaceApp() {
   // ── Wire API client with auth accessors (v3.5) ─────────────────────
   const domainRef = useRef(domain);
   domainRef.current = domain;
+  const departmentRef = useRef(department);
+  departmentRef.current = department;
 
   const authRef = useRef(auth);
   authRef.current = auth;
@@ -258,10 +285,17 @@ function WorkspaceApp() {
       getAccessToken: () => authRef.current.accessToken,
       getTenantId: () => {
         const user = authRef.current.user;
-        return user?.user_metadata?.tenant_id || user?.app_metadata?.tenant_id || "default";
+        return (
+          user?.user_metadata?.tenant_id ||
+          user?.app_metadata?.tenant_id ||
+          // Safe fallback for local/dev: treat user as tenant when metadata isn't wired yet.
+          user?.id ||
+          "default"
+        );
       },
+      getUserId: () => authRef.current.user?.id || null,
       getViewContext: () => {
-        return DOMAIN_CTX_MAP[domainRef.current] || "CTX_BIZOPS";
+        return resolveViewContext(domainRef.current, departmentRef.current);
       },
     });
   }, []);
@@ -321,7 +355,7 @@ function WorkspaceApp() {
           userName: source?.userName || "User",
           role: source?.userRole || source?.domain || "CUSTOMER_SUCCESS",
           orgType: "PRODUCT",
-          activeCtx: (DOMAIN_CTX_MAP[restoredDomain] || "CTX_BIZOPS") as any,
+          activeCtx: resolveViewContext(restoredDomain, source?.department) as any,
         })
         .catch((err) => console.error("[AppShell] Spine init for returning user:", err));
       setStage("workspace");
@@ -374,19 +408,59 @@ function WorkspaceApp() {
 
   // Onboarding complete → Loader Phase 1
   const handleOnboardingComplete = useCallback(async () => {
-    // Get onboarding data from the completed flow
-    // The OnboardingFlow component handles API calls
-    // We just need to transition to workspace here
+    // Re-hydrate local state from persisted onboarding metadata so Workspace launches
+    // with the right domain/department (important for correct CTX + schema gating).
+    if (auth.user) {
+      const meta = auth.user.user_metadata as Partial<OnboardingMetadata> | undefined;
+      const storageKey = `iw_onboarding_${auth.user.id}`;
+      let stored: Partial<OnboardingMetadata> | null = null;
+      try {
+        const raw = localStorage.getItem(storageKey);
+        stored = raw ? JSON.parse(raw) : null;
+      } catch {
+        /* ignore */
+      }
 
-    // Note: The OnboardingFlow component handles:
-    // - initializeSpine API call
-    // - Creamy layer processing
-    // - Normalizer processing
-    // - completeOnboarding API call
+      const source = stored?.onboarding_complete ? stored : meta;
+      const validDomains = [
+        "CUSTOMER_SUCCESS",
+        "SALES",
+        "REVOPS",
+        "MARKETING",
+        "PRODUCT_ENGINEERING",
+        "FINANCE",
+        "SERVICE",
+        "PROCUREMENT",
+        "IT_ADMIN",
+        "STUDENT_TEACHER",
+        "PERSONAL",
+        "BIZOPS",
+      ] as const;
+      const restoredDomain = (
+        validDomains.includes(source?.domain as any) ? source?.domain : "CUSTOMER_SUCCESS"
+      ) as Domain;
 
-    // Transition to workspace
+      setUserName(source?.userName || auth.user.user_metadata?.name || "User");
+      setDomain(restoredDomain);
+      setUserRole(source?.userRole || source?.domain || restoredDomain);
+      setWorkspacePreference(source?.workspacePreference || "BOTH");
+      setDepartment(source?.department);
+      setConnectors(source?.connectors || {});
+
+      const connectedApps = Object.values(source?.connectors || {}).filter(Boolean) as string[];
+      spine
+        .initialize({
+          connectedApps,
+          userName: source?.userName || "User",
+          role: source?.userRole || source?.domain || restoredDomain,
+          orgType: "PRODUCT",
+          activeCtx: resolveViewContext(restoredDomain, source?.department) as any,
+        })
+        .catch((err) => console.error("[AppShell] Spine init after onboarding:", err));
+    }
+
     setStage("workspace");
-  }, []);
+  }, [auth.user, spine]);
 
   // Loader complete → Workspace
   const handleLoaderComplete = useCallback(() => {

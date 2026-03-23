@@ -49,9 +49,13 @@ export function ConnectButton({
       const result = await connector.authorize(provider);
       if (result?.authUrl) {
         // Store state for CSRF verification on return
-        sessionStorage.setItem(`iw_oauth_state_${provider}`, result.state);
+        if (result.state) {
+          sessionStorage.setItem(`iw_oauth_state_${provider}`, result.state);
+        }
         // Redirect to provider's OAuth consent page
         window.location.href = result.authUrl;
+      } else if (result && result.authReady === false) {
+        console.warn(`[ConnectButton] OAuth not ready for ${provider}: ${result.message || "coming soon"}`);
       }
     } catch (err: any) {
       console.error(`[ConnectButton] Failed to initiate OAuth for ${provider}:`, err);

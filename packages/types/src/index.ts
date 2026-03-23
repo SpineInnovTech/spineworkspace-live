@@ -1,34 +1,48 @@
-// @integratewise/types - Shared Zod schemas and TypeScript types
+/**
+ * IntegrateWise Types Package
+ * 
+ * Shared TypeScript types for all services and applications.
+ */
 
-// UUID types and utilities (import first as other modules depend on these)
-export * from "./uuid.js";
+// ============================================================================
+// Core Types
+// ============================================================================
 
-// Core schemas
-export * from "./spine.js";
-export * from "./spine_contracts.js";
-export * from "./webhooks.js";
-export * from "./common.js";
-export * from "./adaptive-schema.js";
-export * from "./schema-updater.js";
-export * from "./success-schema.js";
+export * from './billing';
+export * from './adaptive-schema';
+export * from './spine_contracts';
+export * from './unified-connector-registry';
+export * from './flow-classifier';
+export * from './success-schema';
 
-// Flow classification system (A/B/C routing)
-export * from "./flow-classifier.js";
+// ============================================================================
+// Sync & Entitlements (NEW)
+// ============================================================================
 
-// Event bus with idempotency, DLQ, circuit breaker
-export * from "./event-bus.js";
+export * from './sync-entitlements';
 
-// Workspace real-time updates
-export * from "./workspace-updater.js";
+// ============================================================================
+// Spine Entities
+// ============================================================================
 
-// Billing and payment types
-export * from "./billing.js";
+export * from './spine-entities';
 
-// Spine entity canonical types (task, note, conversation, plan, health-metric), exposed under a namespace
-export * as SpineEntities from "./spine-entities/index.js";
+// ============================================================================
+// Utility Types
+// ============================================================================
 
-// Re-export renamed types explicitly so consumers can import by new name
-export type { WebhookEvent } from "./spine.js";
-export { WebhookEventSchema } from "./spine.js";
-export type { SpineTask, SpineNote } from "./spine_contracts.js";
-export { SpineTaskSchema, SpineNoteSchema } from "./spine_contracts.js";
+export * from './wiring-constants';
+export * from './schema-updater';
+
+// ============================================================================
+// Re-exports for convenience
+// ============================================================================
+
+export type { 
+  AcceleratorManifest,
+  AcceleratorType,
+  EntityField,
+  EntityModel,
+  SignalDefinition,
+  ViewProjection
+} from '@integratewise/accelerators';

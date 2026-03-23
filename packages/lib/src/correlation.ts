@@ -1,121 +1,79 @@
 /**
- * Correlation ID Utility
- *
- * Best Practice Guardrail #1: Every request gets a correlation_id that flows
- * through the entire system for end-to-end debugging.
- *
- * Usage:
- * - Generate at Loader/Gateway ingress
- * - Persist in: events, signals, situations, actions, action_runs, audit_log
- * - Include in all logs
+ * Correlation ID Utilities
+ * 
+ * Provides correlation ID generation and propagation for distributed tracing.
  */
 
-// Header name for correlation ID (standard across services)
-export const CORRELATION_ID_HEADER = "x-correlation-id";
-
 /**
- * Generate a UUID v4 (works in both Node.js and Edge/Workers environments)
- */
-function generateUUID(): string {
-  // Use Web Crypto API if available (works in Edge/Workers)
-  if (typeof crypto !== "undefined" && crypto.randomUUID) {
-    return crypto.randomUUID();
-  }
-
-  // Fallback for environments without crypto.randomUUID
-  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
-    const r = (Math.random() * 16) | 0;
-    const v = c === "x" ? r : (r & 0x3) | 0x8;
-    return v.toString(16);
-  });
-}
-
-/**
- * Generate a new correlation ID (UUID v4)
+ * Generate a unique correlation ID
+ * Format: corr_<timestamp>_<random>
  */
 export function generateCorrelationId(): string {
-  return generateUUID();
+  const timestamp = Date.now().toString(36);
+  const random = Math.random().toString(36).substring(2, 8);
+  return `corr_${timestamp}_${random}`;
 }
 
 /**
- * Extract correlation ID from headers, or generate a new one
+ * Generate a unique message ID
+ * Format: msg_<timestamp>_<random>
  */
-export function getOrCreateCorrelationId(headers: Record<string, string | undefined>): string {
-  const existing =
-    headers[CORRELATION_ID_HEADER] || headers["x-request-id"] || headers["X-Correlation-ID"];
-
-  if (existing && isValidUUID(existing)) {
-    return existing;
-  }
-
-  return generateCorrelationId();
+export function generateMessageId(): string {
+  const timestamp = Date.now().toString(36);
+  const random = Math.random().toString(36).substring(2, 10);
+  return `msg_${timestamp}_${random}`;
 }
 
 /**
- * Check if a string is a valid UUID
+ * Generate a unique operation ID
+ * Format: op_<timestamp>_<random>
  */
-function isValidUUID(str: string): boolean {
-  const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-  return uuidRegex.test(str);
+export function generateOperationId(): string {
+  const timestamp = Date.now().toString(36);
+  const random = Math.random().toString(36).substring(2, 8);
+  return `op_${timestamp}_${random}`;
 }
 
 /**
- * Context object that should be passed through all service calls
+ * Extract correlation ID from request headers
+ */
+export function getCorrelationIdFromHeaders(
+  headers: Headers
+): string | undefined {
+  return headers.get('x-correlation-id') || undefined;
+}
+
+/**
+ * Create correlation context for propagation
  */
 export interface CorrelationContext {
-  correlationId: string;
-  tenantId: string;
-  sourceSystem?: string;
-  userId?: string;
-  timestamp: string;
+  correlation_id: string;
+  parent_id?: string;
+  trace_path: string[];
 }
 
 /**
- * Create a correlation context from request headers
+ * Create a child correlation context
  */
-export function createCorrelationContext(
-  headers: Record<string, string | undefined>,
-  tenantId: string
+export function createChildContext(
+  parentContext: CorrelationContext,
+  stage: string
 ): CorrelationContext {
   return {
-    correlationId: getOrCreateCorrelationId(headers),
-    tenantId,
-    sourceSystem: headers["x-source-system"],
-    userId: headers["x-user-id"],
-    timestamp: new Date().toISOString(),
+    correlation_id: parentContext.correlation_id,
+    parent_id: generateOperationId(),
+    trace_path: [...parentContext.trace_path, stage],
   };
 }
 
 /**
- * Structured log helper with correlation context
+ * Initialize root correlation context
  */
-export function logWithCorrelation(
-  ctx: CorrelationContext,
-  level: "info" | "warn" | "error" | "debug",
-  message: string,
-  data?: Record<string, unknown>
-): void {
-  const logEntry = {
-    timestamp: new Date().toISOString(),
-    level,
-    correlation_id: ctx.correlationId,
-    tenant_id: ctx.tenantId,
-    source_system: ctx.sourceSystem,
-    message,
-    ...data,
+export function createRootContext(
+  correlationId?: string
+): CorrelationContext {
+  return {
+    correlation_id: correlationId || generateCorrelationId(),
+    trace_path: ['root'],
   };
-
-  switch (level) {
-    case "error":
-      console.error(JSON.stringify(logEntry));
-      break;
-    case "warn":
-      console.warn(JSON.stringify(logEntry));
-      break;
-    case "debug":
-      console.debug(JSON.stringify(logEntry));
-      break;
-    default:
-      console.log(JSON.stringify(logEntry));
-  }
 }

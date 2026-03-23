@@ -1,0 +1,174 @@
+---
+description: Frontend-Backend Separation — Schema is Backend IP
+globs:
+  - "apps/web/**/*.ts"
+  - "apps/web/**/*.tsx"
+  - "services/workflow/**/*.ts"
+  - "packages/types/src/api-contracts.ts"
+alwaysApply: false
+---
+
+# Frontend-Backend Separation
+
+**CRITICAL RULE**: Frontend and Backend are DISCONNECTED worlds. They communicate ONLY through well-defined API contracts.
+
+## Golden Rules
+
+### 1. Schema is Backend IP
+
+| Backend Knows | Frontend Knows |
+|---------------|----------------|
+| ✅ `entity_type` (account, risk, task) | ❌ Display names only ("Account", "Risk") |
+| ✅ Field names (`health_score`, `arr`) | ❌ Formatted values ("85%", "$2.4M") |
+| ✅ Schema structure | ❌ Organic views only |
+| ✅ Sync configuration | ❌ Data freshness indicators |
+
+**FORBIDDEN in Frontend:**
+```typescript
+// ❌ NEVER
+interface BadResponse {
+  entity_type: 'account';      // Schema leak
+  data: {
+    health_score: number;      // Field name leak
+    arr: number;               // Field name leak
+  };
+}
+
+// ❌ NEVER
+type EntityType = 'account' | 'contact' | 'risk';  // Schema knowledge
+```
+
+**REQUIRED in Frontend:**
+```typescript
+// ✅ CORRECT
+interface GoodResponse {
+  name: string;
+  health: {
+    score: string;    // "85%" not 85
+    label: string;    // "Healthy"
+    trend: 'up' | 'down' | 'stable';
+  };
+  revenue: {
+    amount: string;   // "$2.4M"
+    trend: 'up' | 'down' | 'stable';
+  };
+}
+```
+
+### 2. API Boundaries
+
+**Frontend Can Call:**
+```
+GET  /api/v1/workspace/today
+POST /api/v1/workspace/accounts
+GET  /api/v1/workspace/accounts/:id
+GET  /api/v1/workspace/tasks
+GET  /api/v1/workspace/signals
+POST /api/v1/twin/ask
+POST /api/v1/twin/predict
+```
+
+**Frontend CANNOT Call:**
+```
+❌ /api/v1/connectors/*       # Internal only
+❌ /api/v1/pipeline/*         # Internal only
+❌ /api/v1/sync/*             # Internal only
+❌ /api/v1/schema/*           # Never expose
+```
+
+### 3. BFF Transformation (Workflow Service)
+
+**Backend Schema → Frontend View:**
+```typescript
+// services/workflow/src/transformers/today-transformer.ts
+
+// Backend knows schema
+const accounts = entities.filter(e => e.entity_type === 'account');
+const avgHealth = computeAverage(accounts, 'health_score');
+
+// Transform to organic view
+return {
+  health: {
+    score: `${Math.round(avgHealth)}%`,  // "85%"
+    label: healthLabel(avgHealth),        // "Healthy"
+    trend: computeTrend(accounts, 'health_score'),
+  }
+};
+```
+
+### 4. Frontend API Client
+
+```typescript
+// apps/web/src/api/workspace-api.ts
+
+// ✅ CORRECT
+export async function getTodayView(): Promise<TodayViewResponse> {
+  const response = await fetch('/api/v1/workspace/today');
+  return response.json();
+  // Returns: { summary: {health, pipeline, tasks}, actions, alerts }
+}
+
+// ❌ NEVER
+export async function getSyncStatus() { }     // Frontend doesn't know sync
+export async function getSchema() { }         // Schema is backend IP
+export async function triggerSync() { }       # Sync happens automatically
+```
+
+### 5. Response Validation
+
+All API responses MUST pass this test:
+```typescript
+function validateNoSchemaExposure(response: unknown): void {
+  const json = JSON.stringify(response);
+  const forbidden = [
+    'entity_type',
+    'health_score',
+    'arr',
+    'mrr',
+    'external_id',
+    'spine_',
+    'schema_',
+    'field_mapping',
+  ];
+  
+  for (const term of forbidden) {
+    if (json.includes(term)) {
+      throw new Error(`Schema exposure detected: ${term}`);
+    }
+  }
+}
+```
+
+## File Organization
+
+| Location | Purpose |
+|----------|---------|
+| `apps/web/src/api/` | Frontend API client (organic views only) |
+| `apps/web/src/components/` | Display organic views |
+| `services/workflow/src/transformers/` | BFF transformation layer |
+| `packages/types/src/api-contracts.ts` | Shared API types (frontend-safe) |
+
+## When Working on Frontend
+
+1. **Check**: Am I importing anything with `entity_type` or field names?
+2. **Check**: Am I calling any `/connectors/`, `/pipeline/`, `/sync/` routes?
+3. **Check**: Are my components receiving formatted strings ("85%") or raw numbers (85)?
+4. **Check**: Does my code know about schema structure?
+
+**If YES to any → STOP and refactor through BFF.**
+
+## When Working on Backend (Workflow)
+
+1. **Check**: Am I transforming schema data to organic views?
+2. **Check**: Am I removing `entity_type` from responses?
+3. **Check**: Am I formatting values (`85` → `"85%"`)?
+4. **Check**: Are responses using natural language labels?
+
+**Violation = immediately fix before proceeding.**
+
+## References
+
+- Full architecture: `docs/FRONTEND_BACKEND_SEPARATION.md`
+- API contracts: `packages/types/src/api-contracts.ts`
+- BFF transformer: `services/workflow/src/transformers/today-transformer.ts`
+- Frontend API: `apps/web/src/api/workspace-api.ts`

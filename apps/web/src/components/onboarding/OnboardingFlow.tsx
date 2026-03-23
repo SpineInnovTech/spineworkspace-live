@@ -10,7 +10,7 @@
  * 6. Workplace Loading (Normalizer)
  */
 
-import React, { useState, useCallback } from 'react';
+import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router';
 import { 
@@ -18,6 +18,7 @@ import {
   completeOnboarding,
   type InitializeSpineRequest,
 } from '@/api/workspace';
+import { legacySpine } from '@/lib/api-client';
 import { useAuth } from '@/components/auth/auth-provider';
 
 // Step components
@@ -42,20 +43,55 @@ interface OnboardingData {
   industry?: string;
   department?: string;
   connectors: ConnectorSelection[];
+  connectorSelectedIds?: string[];
+  connectorConnectedIds?: string[];
   creamyJobId?: string;
 }
 
 const DOMAIN_METADATA_MAP: Record<string, string> = {
-  CS: 'CUSTOMER_SUCCESS',
+  CUSTOMER_SUCCESS: 'CUSTOMER_SUCCESS',
   SALES: 'SALES',
   REVOPS: 'REVOPS',
-  PRODUCT: 'PRODUCT_ENGINEERING',
-  ENGINEERING: 'PRODUCT_ENGINEERING',
   MARKETING: 'MARKETING',
+  PRODUCT_ENGINEERING: 'PRODUCT_ENGINEERING',
   FINANCE: 'FINANCE',
-  HR: 'BIZOPS',
-  OPERATIONS: 'BIZOPS',
-  GENERAL: 'BIZOPS',
+  SERVICE: 'SERVICE',
+  PROCUREMENT: 'PROCUREMENT',
+  IT_ADMIN: 'IT_ADMIN',
+  STUDENT_TEACHER: 'STUDENT_TEACHER',
+  PERSONAL: 'PERSONAL',
+  BIZOPS: 'BIZOPS',
+};
+
+// UI domain → default department (12×11). Used only as a defensive fallback when
+// a legacy draft or older onboarding path didn't capture department explicitly.
+const DOMAIN_TO_DEFAULT_DEPARTMENT: Record<string, string> = {
+  CUSTOMER_SUCCESS: 'CUSTOMER_SUCCESS',
+  SALES: 'SALES',
+  REVOPS: 'REVOPS',
+  MARKETING: 'MARKETING',
+  PRODUCT_ENGINEERING: 'ENGINEERING',
+  FINANCE: 'FINANCE',
+  SERVICE: 'SUPPORT',
+  PROCUREMENT: 'SUPPLY_CHAIN',
+  BIZOPS: 'SALES',
+};
+
+// Department (trait) → activeCtx mapping for tenant_spine_config progressive hydration.
+const DEPARTMENT_CTX_MAP: Record<string, string> = {
+  SALES: 'CTX_SALES',
+  MARKETING: 'CTX_MARKETING',
+  REVOPS: 'CTX_REVOPS',
+  CUSTOMER_SUCCESS: 'CTX_CS',
+  SUPPORT: 'CTX_SUPPORT',
+  ENGINEERING: 'CTX_TECH',
+  PRODUCT: 'CTX_PRODUCT',
+  FINANCE: 'CTX_FINANCE',
+  LEGAL: 'CTX_LEGAL',
+  HR: 'CTX_HR',
+  SUPPLY_CHAIN: 'CTX_SUPPLY_CHAIN',
+  SERVICE_OPS: 'CTX_SERVICE_OPS',
+  BIZOPS: 'CTX_BIZOPS',
 };
 
 const STEPS = [
@@ -74,10 +110,46 @@ interface OnboardingFlowProps {
 export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
   const navigate = useNavigate();
   const { user, updateUser } = useAuth();
+  const storageKey = user?.id ? `iw_onboarding_draft_${user.id}` : null;
+  const finishingRef = useRef(false);
+  const activationStartedRef = useRef(false);
+
   const [currentStep, setCurrentStep] = useState(0);
   const [data, setData] = useState<OnboardingData>({ connectors: [] });
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // Restore onboarding draft (critical for OAuth redirects where /app unmounts).
+  useEffect(() => {
+    if (!storageKey) return;
+    try {
+      const raw = sessionStorage.getItem(storageKey);
+      if (!raw) return;
+      const parsed = JSON.parse(raw) as { currentStep?: number; data?: OnboardingData };
+      if (typeof parsed?.currentStep === 'number') setCurrentStep(parsed.currentStep);
+      if (parsed?.data && typeof parsed.data === 'object') setData(parsed.data);
+    } catch {
+      /* ignore */
+    }
+  }, [storageKey]);
+
+  // Persist draft across navigation.
+  useEffect(() => {
+    if (!storageKey || finishingRef.current) return;
+    try {
+      sessionStorage.setItem(
+        storageKey,
+        JSON.stringify({
+          version: 1,
+          currentStep,
+          data,
+          updatedAt: Date.now(),
+        })
+      );
+    } catch {
+      /* ignore */
+    }
+  }, [currentStep, data, storageKey]);
 
   // Step 1: Identity - Brand/domain selection
   const handleIdentityComplete = useCallback((identity: { name: string; workspace: string }) => {
@@ -102,9 +174,26 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
 
   // Step 3: Connectors - OAuth flow for selected connectors
   const handleConnectorsComplete = useCallback((connectors: ConnectorSelection[]) => {
-    setData(prev => ({ ...prev, connectors }));
+    const ids = connectors.map(c => c.provider);
+    setData(prev => ({
+      ...prev,
+      connectors,
+      connectorSelectedIds: ids,
+      connectorConnectedIds: ids,
+    }));
     setCurrentStep(3);
   }, []);
+
+  const handleConnectorStateChange = useCallback(
+    (state: { selected: string[]; connected: string[] }) => {
+      setData(prev => ({
+        ...prev,
+        connectorSelectedIds: state.selected,
+        connectorConnectedIds: state.connected,
+      }));
+    },
+    []
+  );
 
   // Step 4: Schema - Entity type selection
   const handleSchemaSubmit = useCallback(async (selectedTypes: string[]) => {
@@ -112,11 +201,31 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
     setError(null);
     
     try {
-      // Update connector with selected types
-      const updatedConnectors = data.connectors.map(c => ({
-        ...c,
-        entityTypes: selectedTypes,
-      }));
+      // Ensure tenant_spine_config is hydrated before Loader/Normalizer runs.
+      const department =
+        data.department || DOMAIN_TO_DEFAULT_DEPARTMENT[data.domain || ''] || 'SALES';
+      const connectedApps = Array.from(new Set(data.connectors.map(c => c.provider)));
+      await legacySpine.initialize({
+        connectedApps,
+        role: department,
+        userName: data.name || user?.email?.split('@')[0] || 'User',
+        activeCtx: DEPARTMENT_CTX_MAP[department] || 'CTX_BIZOPS',
+        orgType: 'PRODUCT',
+        industry: data.industry || null,
+        departments: [department],
+        workspaceName: data.workspace || null,
+        linkKnowledgeUIToEntity360: 'yes',
+      });
+
+      // Update connector with selected types (Flow A only)
+      const updatedConnectors = data.connectors.map(c =>
+        c.flowType === 'A'
+          ? {
+              ...c,
+              entityTypes: selectedTypes,
+            }
+          : c
+      );
       
       setData(prev => ({ ...prev, connectors: updatedConnectors }));
       
@@ -124,7 +233,7 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
       const initData: InitializeSpineRequest = {
         domain: data.domain as any,
         industry: data.industry,
-        department: data.department,
+        department,
         connectors: updatedConnectors,
       };
       
@@ -143,39 +252,61 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
     } finally {
       setIsLoading(false);
     }
-  }, [data.domain, data.industry, data.department, data.connectors]);
+  }, [data.connectors, data.department, data.domain, data.industry, data.name, data.workspace, user?.email]);
 
   // Step 5: AI Loader - Creamy Layer progress
   const handleLoaderComplete = useCallback(() => {
     setCurrentStep(5);
   }, []);
 
-  // Step 6: Workplace Loading - Normalizer progress
-  const handleWorkplaceReady = useCallback(async () => {
-    setIsLoading(true);
-    
+  const startActivation = useCallback(async () => {
+    if (activationStartedRef.current) return;
+    activationStartedRef.current = true;
+
     try {
-      // Complete onboarding
       await completeOnboarding({
         preferences: {
           name: data.name,
           workspace: data.workspace,
           domain: data.domain,
           industry: data.industry,
-          department: data.department,
+          department:
+            data.department || DOMAIN_TO_DEFAULT_DEPARTMENT[data.domain || ''] || undefined,
         },
       });
+    } catch (err) {
+      activationStartedRef.current = false;
+      setError(err instanceof Error ? err.message : 'Failed to start activation');
+    }
+  }, [data.department, data.domain, data.industry, data.name, data.workspace]);
 
+  // Step 6: Workplace Loading - Normalizer progress
+  const handleWorkplaceReady = useCallback(async () => {
+    setIsLoading(true);
+    
+    try {
       if (user) {
+        const resolvedDepartment =
+          data.department || DOMAIN_TO_DEFAULT_DEPARTMENT[data.domain || ''] || undefined;
         const metadata = {
           onboarding_complete: true,
-          domain: DOMAIN_METADATA_MAP[data.domain || 'GENERAL'] || 'BIZOPS',
+          domain: DOMAIN_METADATA_MAP[data.domain || 'BIZOPS'] || 'BIZOPS',
           userName: data.name || user.user_metadata?.name || user.email?.split('@')[0] || 'User',
-          department: data.department,
+          department: resolvedDepartment,
         };
 
         await updateUser(metadata);
         localStorage.setItem(`iw_onboarding_${user.id}`, JSON.stringify(metadata));
+      }
+
+      // Clear the onboarding draft so future sessions don't "resume" onboarding.
+      finishingRef.current = true;
+      if (storageKey) {
+        try {
+          sessionStorage.removeItem(storageKey);
+        } catch {
+          /* ignore */
+        }
       }
       
       // Call parent onComplete
@@ -217,7 +348,10 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
       case 2:
         return (
           <ConnectorStep
-            domain={data.domain || 'GENERAL'}
+            domain={data.domain || 'BIZOPS'}
+            initialSelected={data.connectorSelectedIds}
+            initialConnected={data.connectorConnectedIds}
+            onStateChange={handleConnectorStateChange}
             onComplete={handleConnectorsComplete}
             onBack={handleBack}
           />
@@ -228,7 +362,9 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
         return (
           <SchemaSelector
             connector={flowAConnector?.provider || 'CRM'}
-            domain={data.domain || 'GENERAL'}
+            domain={data.domain || 'BIZOPS'}
+            industry={data.industry}
+            department={data.department}
             onSubmit={handleSchemaSubmit}
             onBack={handleBack}
           />
@@ -247,6 +383,7 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
       case 5:
         return (
           <WorkplaceLoading
+            onStart={startActivation}
             onReady={handleWorkplaceReady}
           />
         );

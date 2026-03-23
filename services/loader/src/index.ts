@@ -100,11 +100,14 @@ app.post('/internal/creamy', async (c) => {
     `;
     
     // Start async processing
-    processCreamyLayer(c.env, job, data).catch(err => {
+    const creamyTask = processCreamyLayer(c.env, job, data).catch(err => {
       console.error(`[Loader] Creamy job ${jobId} failed:`, err);
       job.status = 'failed';
       jobStore.set(jobId, job);
     });
+    // Cloudflare Workers require waitUntil for background work; when embedded in another worker,
+    // the ExecutionContext is forwarded by the parent.
+    c.executionCtx?.waitUntil?.(creamyTask);
     
     return c.json({
       jobId,
@@ -173,10 +176,15 @@ app.post('/internal/background-sync', async (c) => {
     `;
     
     // Start async processing
-    processBackgroundSync(c.env, data).catch(err => {
+    const bgTask = processBackgroundSync(c.env, data).catch(async (err) => {
       console.error(`[Loader] Background sync ${data.jobId} failed:`, err);
-      sql`UPDATE sync_jobs SET status = 'failed' WHERE id = ${data.jobId}`;
+      try {
+        await sql`UPDATE sync_jobs SET status = 'failed' WHERE id = ${data.jobId}`;
+      } catch {
+        /* ignore */
+      }
     });
+    c.executionCtx?.waitUntil?.(bgTask);
     
     return c.json({
       jobId: data.jobId,
@@ -319,8 +327,8 @@ async function processBackgroundSync(
 }
 
 const worker = {
-  async fetch(request: Request, env: LoaderEnv, _ctx?: ExecutionContext): Promise<Response> {
-    return await app.fetch(request, env);
+  async fetch(request: Request, env: LoaderEnv, ctx?: ExecutionContext): Promise<Response> {
+    return await app.fetch(request, env, ctx);
   },
   async scheduled(_event: ScheduledEvent, _env: LoaderEnv, _ctx: ExecutionContext): Promise<void> {
     // Cron wiring for the embedded loader is not implemented in this slice yet.
