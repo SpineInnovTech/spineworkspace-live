@@ -651,7 +651,9 @@ export interface SimpleFlowClassification {
  * Simple classifier - just takes provider name and returns flow type
  * Used in OAuth callback for quick classification
  */
-export function classifyConnector(provider: string): SimpleFlowClassification {
+// NOTE: classifyConnector is exported from unified-connector-registry.ts to avoid conflicts
+// This local implementation is kept for internal use only
+function classifyConnectorLocal(provider: string): SimpleFlowClassification {
   const classification = CONNECTOR_CLASSIFICATION_REGISTRY[provider.toLowerCase()];
   
   if (!classification) {
