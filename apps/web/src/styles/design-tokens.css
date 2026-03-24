@@ -1,0 +1,36 @@
+/**
+ * IntegrateWise Design Tokens
+ * Shared across marketing site and app
+ * Source: Figma Design System
+ */
+
+:root {
+  /* Page Colors */
+  --color-page-primary: #4154A3;
+  --color-page-accent: #EB4379;
+  --color-page-navy-dark: #1B2544;
+  --color-page-slate-dark: #475578;
+  --color-page-slate: #5F6E93;
+  --color-page-slate-light: #7B8AAD;
+  --color-page-gray-blue: #9BA8C2;
+  --color-page-gray-light: #BCC3D4;
+  --color-page-border-primary: #D5DAE5;
+  --color-page-border-light: #E8ECF2;
+  --color-page-surface-hover: #F0F2F7;
+  --color-page-surface-sidebar: #F8FAFC;
+  --color-page-surface-grey: #EDF0F5;
+
+  /* Brand Colors */
+  --color-brand-primary: #4356A9;
+  --color-brand-primary-dark: #232D42;
+  --color-brand-primary-light: #55608C;
+  --color-brand-accent: #EB4F72;
+  --color-brand-accent-dark: #D9637F;
+  --color-brand-accent-light: #F5DFEC;
+
+  /* Semantic Colors */
+  --color-semantic-success: #10B981;
+  --color-semantic-error: #EF4444;
+  --color-semantic-warning: #F59E0B;
+  --color-semantic-info: #3B82F6;
+}
