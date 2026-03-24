@@ -655,10 +655,11 @@ export const FIGMA_OAUTH: OAuthConfig = {
     authorize: "https://www.figma.com/oauth",
     token: "https://www.figma.com/api/oauth/token",
   },
-  scopes: ["file_read", "webhooks"], // Extend as needed: file_write, webhooks:write
+  scopes: ["file_read", "webhooks"],
   pkce: true,
   additionalParams: {
     response_type: "code",
+    client_id: process.env.FIGMA_CLIENT_ID || "",
   },
 };
 
