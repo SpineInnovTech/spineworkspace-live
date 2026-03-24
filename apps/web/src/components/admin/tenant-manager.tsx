@@ -73,27 +73,19 @@ export function TenantManager() {
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="bg-card border border-border rounded-lg p-3">
           <div className="text-[10px] text-muted-foreground mb-1">Total Workspaces</div>
-          <div className="text-xl" style={{ fontWeight: 600 }}>
-            {tenants.length}
-          </div>
+          <div className="text-xl" style={{ fontWeight: 600 }}>{tenants.length}</div>
         </div>
         <div className="bg-card border border-border rounded-lg p-3">
           <div className="text-[10px] text-muted-foreground mb-1">Total Users</div>
-          <div className="text-xl" style={{ fontWeight: 600 }}>
-            {users.length}
-          </div>
+          <div className="text-xl" style={{ fontWeight: 600 }}>{users.length}</div>
         </div>
         <div className="bg-card border border-border rounded-lg p-3">
           <div className="text-[10px] text-muted-foreground mb-1">APAC Regions</div>
-          <div className="text-xl" style={{ fontWeight: 600 }}>
-            3
-          </div>
+          <div className="text-xl" style={{ fontWeight: 600 }}>3</div>
         </div>
         <div className="bg-card border border-border rounded-lg p-3">
           <div className="text-[10px] text-muted-foreground mb-1">Compliance Certs</div>
-          <div className="text-xl" style={{ fontWeight: 600 }}>
-            6
-          </div>
+          <div className="text-xl" style={{ fontWeight: 600 }}>6</div>
         </div>
       </div>
 
@@ -104,43 +96,25 @@ export function TenantManager() {
             <Shield className="w-4 h-4 text-[var(--iw-purple)]" />
           </div>
           <div>
-            <div className="text-sm" style={{ fontWeight: 600 }}>
-              Data Isolation Architecture
-            </div>
-            <div className="text-[11px] text-muted-foreground">
-              Each tenant has complete data isolation with dedicated encryption keys
-            </div>
+            <div className="text-sm" style={{ fontWeight: 600 }}>Data Isolation Architecture</div>
+            <div className="text-[11px] text-muted-foreground">Each tenant has complete data isolation with dedicated encryption keys</div>
           </div>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
           {["Personal", "Work", "Business", "CS Intelligence"].map((mode, i) => (
-            <div
-              key={mode}
-              className="p-2 rounded-md bg-secondary/50 border border-border text-center"
-            >
+            <div key={mode} className="p-2 rounded-md bg-secondary/50 border border-border text-center">
               <div className="text-[10px] text-muted-foreground mb-1">{mode}</div>
               <div className="flex items-center justify-center gap-1">
                 <Lock className="w-3 h-3 text-[var(--iw-purple)]" />
-                <span className="text-[10px]" style={{ fontWeight: 500 }}>
-                  Isolated
-                </span>
+                <span className="text-[10px]" style={{ fontWeight: 500 }}>Isolated</span>
               </div>
             </div>
           ))}
         </div>
         <div className="mt-3 flex items-center gap-4 text-[10px] text-muted-foreground">
-          <span className="flex items-center gap-1">
-            <CheckCircle className="w-3 h-3 text-[var(--iw-success)]" /> No cross-tenant data
-            leakage
-          </span>
-          <span className="flex items-center gap-1">
-            <CheckCircle className="w-3 h-3 text-[var(--iw-success)]" /> Per-tenant encryption at
-            rest
-          </span>
-          <span className="flex items-center gap-1">
-            <CheckCircle className="w-3 h-3 text-[var(--iw-success)]" /> View mode boundaries
-            enforced
-          </span>
+          <span className="flex items-center gap-1"><CheckCircle className="w-3 h-3 text-[var(--iw-success)]" /> No cross-tenant data leakage</span>
+          <span className="flex items-center gap-1"><CheckCircle className="w-3 h-3 text-[var(--iw-success)]" /> Per-tenant encryption at rest</span>
+          <span className="flex items-center gap-1"><CheckCircle className="w-3 h-3 text-[var(--iw-success)]" /> View mode boundaries enforced</span>
         </div>
       </div>
 
@@ -162,20 +136,14 @@ export function TenantManager() {
       )}
 
       {/* Create Modal */}
-      {showCreateModal && <CreateTenantModal onClose={() => setShowCreateModal(false)} />}
+      {showCreateModal && (
+        <CreateTenantModal onClose={() => setShowCreateModal(false)} />
+      )}
     </div>
   );
 }
 
-function TenantCard({
-  tenant,
-  isSelected,
-  onClick,
-}: {
-  tenant: Tenant;
-  isSelected: boolean;
-  onClick: () => void;
-}) {
+function TenantCard({ tenant, isSelected, onClick }: { tenant: Tenant; isSelected: boolean; onClick: () => void }) {
   const tenantUsers = users.filter((u) => u.tenants.includes(tenant.id));
   const planCfg = planColors[tenant.plan];
   const statusCfg = statusColors[tenant.status];
@@ -192,9 +160,7 @@ function TenantCard({
         <div className="flex items-center gap-3">
           <span className="text-2xl">{tenant.logo}</span>
           <div>
-            <div className="text-sm" style={{ fontWeight: 600 }}>
-              {tenant.name}
-            </div>
+            <div className="text-sm" style={{ fontWeight: 600 }}>{tenant.name}</div>
             <div className="text-[11px] text-muted-foreground font-mono">{tenant.slug}</div>
           </div>
         </div>
@@ -214,25 +180,19 @@ function TenantCard({
           <div className="flex items-center gap-1 text-[10px] text-muted-foreground mb-0.5">
             <Users className="w-3 h-3" /> Members
           </div>
-          <div className="text-sm" style={{ fontWeight: 600 }}>
-            {tenant.memberCount}
-          </div>
+          <div className="text-sm" style={{ fontWeight: 600 }}>{tenant.memberCount}</div>
         </div>
         <div className="p-2 rounded-md bg-secondary/50">
           <div className="flex items-center gap-1 text-[10px] text-muted-foreground mb-0.5">
             <Plug className="w-3 h-3" /> Integrations
           </div>
-          <div className="text-sm" style={{ fontWeight: 600 }}>
-            {tenant.integrationCount}
-          </div>
+          <div className="text-sm" style={{ fontWeight: 600 }}>{tenant.integrationCount}</div>
         </div>
         <div className="p-2 rounded-md bg-secondary/50">
           <div className="flex items-center gap-1 text-[10px] text-muted-foreground mb-0.5">
             <Layers className="w-3 h-3" /> Maturity
           </div>
-          <div className="text-sm" style={{ fontWeight: 600 }}>
-            Level {tenant.maturityLevel}
-          </div>
+          <div className="text-sm" style={{ fontWeight: 600 }}>Level {tenant.maturityLevel}</div>
         </div>
       </div>
 
@@ -240,9 +200,7 @@ function TenantCard({
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <span className="text-xs">{regionFlags[tenant.region]}</span>
-          <span className="text-[11px] text-muted-foreground capitalize">
-            {tenant.region.replace("-", " ")}
-          </span>
+          <span className="text-[11px] text-muted-foreground capitalize">{tenant.region.replace("-", " ")}</span>
         </div>
         <span
           className="text-[10px] px-2 py-0.5 rounded-full capitalize"
@@ -256,11 +214,7 @@ function TenantCard({
       {tenant.compliance.length > 0 && (
         <div className="flex gap-1 mt-3 flex-wrap">
           {tenant.compliance.map((cert) => (
-            <span
-              key={cert}
-              className="text-[9px] px-1.5 py-0.5 rounded bg-secondary text-muted-foreground"
-              style={{ fontWeight: 500 }}
-            >
+            <span key={cert} className="text-[9px] px-1.5 py-0.5 rounded bg-secondary text-muted-foreground" style={{ fontWeight: 500 }}>
               {cert}
             </span>
           ))}
@@ -281,15 +235,14 @@ function TenantCard({
             </div>
           ))}
           {tenantUsers.length > 4 && (
-            <div
-              className="w-6 h-6 rounded-full border-2 border-card bg-secondary flex items-center justify-center text-[8px] text-muted-foreground"
-              style={{ fontWeight: 600 }}
-            >
+            <div className="w-6 h-6 rounded-full border-2 border-card bg-secondary flex items-center justify-center text-[8px] text-muted-foreground" style={{ fontWeight: 600 }}>
               +{tenantUsers.length - 4}
             </div>
           )}
         </div>
-        <span className="ml-auto text-[10px] text-muted-foreground">Owner: {tenant.owner}</span>
+        <span className="ml-auto text-[10px] text-muted-foreground">
+          Owner: {tenant.owner}
+        </span>
       </div>
     </div>
   );
@@ -305,9 +258,7 @@ function TenantDetailPanel({ tenant, onClose }: { tenant: Tenant; onClose: () =>
           <span className="text-xl">{tenant.logo}</span>
           <div>
             <div style={{ fontWeight: 600 }}>{tenant.name}</div>
-            <div className="text-[11px] text-muted-foreground">
-              Workspace Details & Configuration
-            </div>
+            <div className="text-[11px] text-muted-foreground">Workspace Details & Configuration</div>
           </div>
         </div>
         <button onClick={onClose} className="p-1.5 rounded-md hover:bg-secondary transition-colors">
@@ -318,20 +269,11 @@ function TenantDetailPanel({ tenant, onClose }: { tenant: Tenant; onClose: () =>
       <div className="p-4 grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Column 1: Details */}
         <div className="space-y-4">
-          <div
-            className="text-xs text-muted-foreground uppercase tracking-wider"
-            style={{ fontWeight: 600 }}
-          >
-            Workspace Info
-          </div>
+          <div className="text-xs text-muted-foreground uppercase tracking-wider" style={{ fontWeight: 600 }}>Workspace Info</div>
           <div className="space-y-2">
             <InfoRow label="Slug" value={tenant.slug} mono />
             <InfoRow label="Plan" value={tenant.plan} capitalize />
-            <InfoRow
-              label="Region"
-              value={`${regionFlags[tenant.region]} ${tenant.region}`}
-              capitalize
-            />
+            <InfoRow label="Region" value={`${regionFlags[tenant.region]} ${tenant.region}`} capitalize />
             <InfoRow label="Data Residency" value={tenant.dataResidency} />
             <InfoRow label="Created" value={tenant.createdAt} />
             <InfoRow label="Owner" value={tenant.owner} />
@@ -341,64 +283,38 @@ function TenantDetailPanel({ tenant, onClose }: { tenant: Tenant; onClose: () =>
 
         {/* Column 2: Compliance & Security */}
         <div className="space-y-4">
-          <div
-            className="text-xs text-muted-foreground uppercase tracking-wider"
-            style={{ fontWeight: 600 }}
-          >
-            Compliance & Security
-          </div>
+          <div className="text-xs text-muted-foreground uppercase tracking-wider" style={{ fontWeight: 600 }}>Compliance & Security</div>
 
           <div className="space-y-2">
             {tenant.compliance.length > 0 ? (
               tenant.compliance.map((cert) => (
-                <div
-                  key={cert}
-                  className="flex items-center gap-2 p-2 rounded-md bg-[var(--iw-success)]/5 border border-[var(--iw-success)]/20"
-                >
+                <div key={cert} className="flex items-center gap-2 p-2 rounded-md bg-[var(--iw-success)]/5 border border-[var(--iw-success)]/20">
                   <CheckCircle className="w-4 h-4 text-[var(--iw-success)]" />
-                  <span className="text-xs" style={{ fontWeight: 500 }}>
-                    {cert}
-                  </span>
+                  <span className="text-xs" style={{ fontWeight: 500 }}>{cert}</span>
                   <span className="text-[10px] text-muted-foreground ml-auto">Active</span>
                 </div>
               ))
             ) : (
               <div className="flex items-center gap-2 p-3 rounded-md bg-secondary/50 border border-border">
                 <AlertTriangle className="w-4 h-4 text-[var(--iw-warning)]" />
-                <span className="text-xs text-muted-foreground">
-                  No compliance certifications configured
-                </span>
+                <span className="text-xs text-muted-foreground">No compliance certifications configured</span>
               </div>
             )}
           </div>
 
           <div className="space-y-2 pt-2">
-            <div
-              className="text-[10px] text-muted-foreground uppercase tracking-wider"
-              style={{ fontWeight: 600 }}
-            >
-              Data Residency
-            </div>
+            <div className="text-[10px] text-muted-foreground uppercase tracking-wider" style={{ fontWeight: 600 }}>Data Residency</div>
             <div className="p-3 rounded-md bg-secondary/50 border border-border">
               <div className="flex items-center gap-2 mb-1">
                 <Server className="w-3 h-3 text-muted-foreground" />
-                <span className="text-xs" style={{ fontWeight: 500 }}>
-                  {tenant.dataResidency}
-                </span>
+                <span className="text-xs" style={{ fontWeight: 500 }}>{tenant.dataResidency}</span>
               </div>
-              <div className="text-[10px] text-muted-foreground">
-                All data stored within this region. APAC data never leaves designated zone.
-              </div>
+              <div className="text-[10px] text-muted-foreground">All data stored within this region. APAC data never leaves designated zone.</div>
             </div>
           </div>
 
           <div className="space-y-1.5 pt-2">
-            <div
-              className="text-[10px] text-muted-foreground uppercase tracking-wider"
-              style={{ fontWeight: 600 }}
-            >
-              Security Settings
-            </div>
+            <div className="text-[10px] text-muted-foreground uppercase tracking-wider" style={{ fontWeight: 600 }}>Security Settings</div>
             {[
               { label: "Encryption at Rest", enabled: true },
               { label: "Encryption in Transit (TLS 1.3)", enabled: true },
@@ -407,10 +323,7 @@ function TenantDetailPanel({ tenant, onClose }: { tenant: Tenant; onClose: () =>
               { label: "IP Allowlisting", enabled: false },
               { label: "Session Timeout (30 min)", enabled: true },
             ].map((setting) => (
-              <div
-                key={setting.label}
-                className="flex items-center justify-between px-2 py-1.5 rounded bg-secondary/50"
-              >
+              <div key={setting.label} className="flex items-center justify-between px-2 py-1.5 rounded bg-secondary/50">
                 <span className="text-[11px]">{setting.label}</span>
                 {setting.enabled ? (
                   <CheckCircle className="w-3 h-3 text-[var(--iw-success)]" />
@@ -425,20 +338,12 @@ function TenantDetailPanel({ tenant, onClose }: { tenant: Tenant; onClose: () =>
         {/* Column 3: Members */}
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <div
-              className="text-xs text-muted-foreground uppercase tracking-wider"
-              style={{ fontWeight: 600 }}
-            >
-              Members ({tenantUsers.length})
-            </div>
+            <div className="text-xs text-muted-foreground uppercase tracking-wider" style={{ fontWeight: 600 }}>Members ({tenantUsers.length})</div>
             <button className="text-[10px] text-primary hover:underline">Manage</button>
           </div>
           <div className="space-y-1.5">
             {tenantUsers.map((u) => (
-              <div
-                key={u.id}
-                className="flex items-center gap-2 p-2 rounded-md hover:bg-secondary transition-colors"
-              >
+              <div key={u.id} className="flex items-center gap-2 p-2 rounded-md hover:bg-secondary transition-colors">
                 <div
                   className="w-6 h-6 rounded-full flex items-center justify-center text-white text-[9px] flex-shrink-0"
                   style={{ backgroundColor: "var(--iw-blue)", fontWeight: 600 }}
@@ -446,15 +351,10 @@ function TenantDetailPanel({ tenant, onClose }: { tenant: Tenant; onClose: () =>
                   {u.initials}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <div className="text-xs truncate" style={{ fontWeight: 500 }}>
-                    {u.name}
-                  </div>
+                  <div className="text-xs truncate" style={{ fontWeight: 500 }}>{u.name}</div>
                   <div className="text-[10px] text-muted-foreground truncate">{u.email}</div>
                 </div>
-                <span
-                  className="text-[9px] px-1.5 py-0.5 rounded-full bg-secondary text-muted-foreground capitalize"
-                  style={{ fontWeight: 500 }}
-                >
+                <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-secondary text-muted-foreground capitalize" style={{ fontWeight: 500 }}>
                   {u.role.replace(/_/g, " ")}
                 </span>
               </div>
@@ -463,18 +363,12 @@ function TenantDetailPanel({ tenant, onClose }: { tenant: Tenant; onClose: () =>
 
           {/* Quick Actions */}
           <div className="pt-2 border-t border-border space-y-1.5">
-            <div
-              className="text-[10px] text-muted-foreground uppercase tracking-wider"
-              style={{ fontWeight: 600 }}
-            >
-              Quick Actions
-            </div>
+            <div className="text-[10px] text-muted-foreground uppercase tracking-wider" style={{ fontWeight: 600 }}>Quick Actions</div>
             <button className="w-full flex items-center gap-2 p-2 rounded-md bg-secondary text-xs hover:bg-accent transition-colors">
               <Settings className="w-3.5 h-3.5 text-muted-foreground" /> Workspace Settings
             </button>
             <button className="w-full flex items-center gap-2 p-2 rounded-md bg-secondary text-xs hover:bg-accent transition-colors">
-              <Database className="w-3.5 h-3.5 text-muted-foreground" /> Data Export (Right to
-              Erasure)
+              <Database className="w-3.5 h-3.5 text-muted-foreground" /> Data Export (Right to Erasure)
             </button>
             <button className="w-full flex items-center gap-2 p-2 rounded-md bg-secondary text-xs hover:bg-accent transition-colors">
               <Copy className="w-3.5 h-3.5 text-muted-foreground" /> Clone Workspace
@@ -491,24 +385,11 @@ function TenantDetailPanel({ tenant, onClose }: { tenant: Tenant; onClose: () =>
   );
 }
 
-function InfoRow({
-  label,
-  value,
-  mono,
-  capitalize: cap,
-}: {
-  label: string;
-  value: string;
-  mono?: boolean;
-  capitalize?: boolean;
-}) {
+function InfoRow({ label, value, mono, capitalize: cap }: { label: string; value: string; mono?: boolean; capitalize?: boolean }) {
   return (
     <div className="flex items-center justify-between px-2 py-1.5 rounded bg-secondary/50">
       <span className="text-[11px] text-muted-foreground">{label}</span>
-      <span
-        className={`text-[11px] ${mono ? "font-mono" : ""} ${cap ? "capitalize" : ""}`}
-        style={{ fontWeight: 500 }}
-      >
+      <span className={`text-[11px] ${mono ? "font-mono" : ""} ${cap ? "capitalize" : ""}`} style={{ fontWeight: 500 }}>
         {value}
       </span>
     </div>
@@ -522,10 +403,7 @@ function CreateTenantModal({ onClose }: { onClose: () => void }) {
       <div className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50 w-[90%] max-w-[520px] bg-card border border-border rounded-xl shadow-2xl overflow-hidden">
         <div className="flex items-center justify-between p-4 border-b border-border">
           <h3>Create New Workspace</h3>
-          <button
-            onClick={onClose}
-            className="p-1.5 rounded-md hover:bg-secondary transition-colors"
-          >
+          <button onClick={onClose} className="p-1.5 rounded-md hover:bg-secondary transition-colors">
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -547,9 +425,7 @@ function CreateTenantModal({ onClose }: { onClose: () => void }) {
             />
           </div>
           <div>
-            <label className="text-xs text-muted-foreground mb-1 block">
-              Data Residency Region
-            </label>
+            <label className="text-xs text-muted-foreground mb-1 block">Data Residency Region</label>
             <select className="w-full px-3 py-2 bg-secondary rounded-md text-sm border-none outline-none cursor-pointer">
               <option value="india">🇮🇳 India (Mumbai, ap-south-1)</option>
               <option value="singapore">🇸🇬 Singapore (ap-southeast-1)</option>
@@ -564,14 +440,10 @@ function CreateTenantModal({ onClose }: { onClose: () => void }) {
                 <button
                   key={plan}
                   className={`p-3 rounded-md border text-center transition-colors ${
-                    plan === "Professional"
-                      ? "border-primary bg-primary/5"
-                      : "border-border hover:bg-secondary"
+                    plan === "Professional" ? "border-primary bg-primary/5" : "border-border hover:bg-secondary"
                   }`}
                 >
-                  <div className="text-xs" style={{ fontWeight: 500 }}>
-                    {plan}
-                  </div>
+                  <div className="text-xs" style={{ fontWeight: 500 }}>{plan}</div>
                   <div className="text-[10px] text-muted-foreground mt-0.5">
                     {plan === "Starter" ? "Free" : plan === "Professional" ? "$99/mo" : "Custom"}
                   </div>
@@ -583,22 +455,15 @@ function CreateTenantModal({ onClose }: { onClose: () => void }) {
           <div className="flex items-start gap-2 p-3 rounded-md bg-[var(--iw-blue)]/10 border border-[var(--iw-blue)]/20">
             <Shield className="w-4 h-4 text-[var(--iw-blue)] flex-shrink-0 mt-0.5" />
             <div className="text-[11px] text-muted-foreground">
-              All data will be stored exclusively in the selected region. Workspace will start at
-              Integration Maturity Level 0 with full data isolation from other workspaces.
+              All data will be stored exclusively in the selected region. Workspace will start at Integration Maturity Level 0 with full data isolation from other workspaces.
             </div>
           </div>
         </div>
         <div className="flex gap-2 p-4 border-t border-border">
-          <button
-            onClick={onClose}
-            className="flex-1 py-2 rounded-md bg-secondary text-sm hover:bg-accent transition-colors"
-          >
+          <button onClick={onClose} className="flex-1 py-2 rounded-md bg-secondary text-sm hover:bg-accent transition-colors">
             Cancel
           </button>
-          <button
-            onClick={onClose}
-            className="flex-1 py-2 rounded-md bg-primary text-primary-foreground text-sm hover:opacity-90 transition-opacity"
-          >
+          <button onClick={onClose} className="flex-1 py-2 rounded-md bg-primary text-primary-foreground text-sm hover:opacity-90 transition-opacity">
             Create Workspace
           </button>
         </div>

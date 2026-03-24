@@ -23,7 +23,7 @@ import {
   AlertCircle,
 } from "lucide-react";
 import { useAuth } from "@/components/auth/auth-provider";
-import { LogoMark } from "../landing/Logo";
+import { LogoMark } from "../landing/logo";
 import type { Domain } from "./workspace-config";
 
 interface LoaderPhase1Props {

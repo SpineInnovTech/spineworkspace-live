@@ -1,94 +1,37 @@
 /**
  * IntegrateWise Unified Router
  *
- * Single app: marketing (landing) + workspace. No separate apps/landing.
- *
- * ┌──────────────────────────┬──────────────────────────────────────┐
- * │ MARKETING (Public)       │ LandingLayout (Navigation + Footer)   │
- * │ /, /features, /contact   │ Pages from src/pages/landing/         │
- * │ /login, /signin, /signup │ Navigate → /app                        │
- * ├──────────────────────────┼──────────────────────────────────────┤
- * │ APP (Authenticated)      │ Lazy-loaded AppShell                  │
- * │ /app/*                   │ Login → Onboarding → Workspace        │
- * ├──────────────────────────┼──────────────────────────────────────┤
- * │ OAUTH                    │ /oauth/callback/:provider            │
- * └──────────────────────────┴──────────────────────────────────────┘
+ * Single app: marketing (landing) + workspace.
  */
 
 import { createBrowserRouter, Navigate } from "react-router";
 import React from "react";
 
 import { LandingLayout } from "@/components/landing/LandingLayout";
-import { NotFound } from "@/components/landing/pages/NotFound";
 
 // Import ErrorBoundary from AppShell
 import { ErrorBoundary } from "@/AppShell";
 
-// Landing pages (lazy for code splitting)
+// Landing pages (lazy for code splitting) - From swapped UI components
 const HomePage = React.lazy(() =>
-  import("@/components/site/pages/HomePage").then((m) => ({ default: m.HomePage }))
-);
-const PlatformPage = React.lazy(() =>
-  import("@/components/landing/pages/PlatformPage").then((m) => ({ default: m.PlatformPage }))
-);
-const ProductPage = React.lazy(() =>
-  import("@/components/landing/pages/ProductPage").then((m) => ({ default: m.ProductPage }))
-);
-const UseCasesPage = React.lazy(() =>
-  import("@/components/landing/pages/UseCasesPage").then((m) => ({ default: m.UseCasesPage }))
-);
-const WorkspacePage = React.lazy(() =>
-  import("@/components/landing/pages/WorkspacePage").then((m) => ({ default: m.WorkspacePage }))
-);
-const DemoPage = React.lazy(() =>
-  import("@/components/site/pages/DemoPage").then((m) => ({ default: m.DemoPage }))
+  import("@/components/landing/pages/HomePage").then((m) => ({ default: m.HomePage }))
 );
 const WhoItsForPage = React.lazy(() =>
-  import("@/components/landing/pages/WhoItsForPage").then((m) => ({ default: m.WhoItsForPage }))
+  import("@/components/landing/pages/AudiencePage").then((m) => ({ default: m.AudiencePage }))
 );
 const PricingPage = React.lazy(() =>
   import("@/components/landing/pages/PricingPage").then((m) => ({ default: m.PricingPage }))
 );
-const IntegrationsPage = React.lazy(() =>
-  import("@/components/landing/pages/IntegrationsPage").then((m) => ({
-    default: m.IntegrationsPage,
-  }))
-);
-const SecurityPage = React.lazy(() =>
-  import("@/components/landing/pages/SecurityPage").then((m) => ({ default: m.SecurityPage }))
-);
-const StoryPage = React.lazy(() =>
-  import("@/components/landing/pages/StoryPage").then((m) => ({ default: m.StoryPage }))
-);
-const SignupPage = React.lazy(() =>
-  import("@/components/site/pages/SignupPage").then((m) => ({ default: m.SignupPage }))
-);
-const DocsPage = React.lazy(() =>
-  import("@/components/site/pages/DocsPage").then((m) => ({ default: m.DocsPage }))
-);
-const ImplementationsPage = React.lazy(() =>
-  import("@/components/site/pages/ImplementationsPage").then((m) => ({
-    default: m.ImplementationsPage,
-  }))
-);
-const ContactPage = React.lazy(() =>
-  import("@/components/site/pages/ContactPage").then((m) => ({ default: m.ContactPage }))
-);
-const LegalPage = React.lazy(() =>
-  import("@/components/site/pages/LegalPage").then((m) => ({ default: m.LegalPage }))
-);
 const ProblemPage = React.lazy(() =>
-  import("@/components/marketing-site/landing/ProblemPage").then((m) => ({
-    default: m.ProblemPage,
-  }))
+  import("@/components/landing/pages/ProblemPage").then((m) => ({ default: m.ProblemPage }))
 );
-const ArchitecturePage = React.lazy(() =>
-  import("@/components/landing/pages/ArchitecturePage").then((m) => ({
-    default: m.ArchitecturePage,
-  }))
+const TechnicalPage = React.lazy(() =>
+  import("@/components/landing/pages/TechnicalPage").then((m) => ({ default: m.TechnicalPage }))
 );
-const GenericMarketingPage = React.lazy(
-  () => import("@/components/marketing-site/landing/GenericMarketingPage")
+
+// Placeholder - uses HomePage for now
+const NotFound = React.lazy(() =>
+  import("@/components/landing/pages/HomePage").then((m) => ({ default: m.HomePage }))
 );
 
 const AppShell = React.lazy(() => import("@/AppShell"));
@@ -100,27 +43,12 @@ export const router = createBrowserRouter([
     Component: LandingLayout,
     children: [
       { index: true, Component: HomePage },
-      { path: "product", Component: ProductPage },
-      { path: "platform", Component: PlatformPage },
-      { path: "use-cases", Component: UseCasesPage },
-      { path: "workspace", Component: WorkspacePage },
-      { path: "demo", Component: DemoPage },
-      { path: "docs", Component: DocsPage },
-      { path: "implementations", Component: ImplementationsPage },
-      { path: "contact", Component: ContactPage },
       { path: "who-its-for", Component: WhoItsForPage },
       { path: "pricing", Component: PricingPage },
-      { path: "integrations", Component: IntegrationsPage },
-      { path: "security", Component: SecurityPage },
-      { path: "story", Component: StoryPage },
       { path: "problem", Component: ProblemPage },
-      { path: "architecture", Component: ArchitecturePage },
-      { path: "technical", Component: ArchitecturePage },
+      { path: "technical", Component: TechnicalPage },
       { path: "login", element: <Navigate to="/app" replace /> },
-      { path: "signup", Component: SignupPage },
       { path: "signin", element: <Navigate to="/app" replace /> },
-      { path: "legal/:doc", Component: LegalPage },
-      { path: ":pageId", Component: GenericMarketingPage },
     ],
   },
 

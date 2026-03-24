@@ -72,7 +72,7 @@ import {
   HeartPulse,
   ChevronDown,
 } from "lucide-react";
-import { LogoMark } from "../landing/Logo";
+import { LogoMark } from "../landing/logo";
 import { CommandPalette } from "../navigation/command-palette";
 import { NotificationCenter } from "../notifications/notification-center";
 import type { Domain } from "./workspace-config";
