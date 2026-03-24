@@ -15,7 +15,7 @@ import {
   Brain,
   Key
 } from "lucide-react";
-import { LogoMark } from "../landing/Logo";
+import { LogoMark } from "../landing/logo";
 
 interface SignUpPageProps {
   onSignUp?: (name: string, email: string, password: string) => void;

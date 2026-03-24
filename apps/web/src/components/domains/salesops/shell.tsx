@@ -4,28 +4,15 @@
  */
 import { useState } from "react";
 import {
-  LayoutDashboard,
-  DollarSign,
-  Users,
-  Phone,
-  Mail,
-  FileText,
-  Zap,
-  BarChart3,
-  Search,
-  Bell,
-  Plus,
+  LayoutDashboard, DollarSign, Users, Phone, Mail, FileText,
+  Zap, BarChart3, Search, Bell, Plus,
 } from "lucide-react";
 import { DomainSidebar, type NavItem } from "../domain-sidebar";
 import { domainConfigs } from "../domain-types";
 import { SalesOpsDashboard } from "./dashboard";
 import {
-  PipelineKanban,
-  DealsView,
-  ContactsView,
-  ActivitiesView,
-  SequencesView,
-  SalesAnalyticsView,
+  PipelineKanban, DealsView, ContactsView,
+  ActivitiesView, SequencesView, SalesAnalyticsView,
 } from "./salesops-views";
 import { useSpine } from "../../spine/spine-client";
 
@@ -36,20 +23,10 @@ const navItems: NavItem[] = [
   { id: "pipeline", label: "Pipeline", icon: <DollarSign className="w-4 h-4" /> },
   { id: "deals", label: "Deals", icon: <FileText className="w-4 h-4" />, badge: "7" },
   { id: "contacts", label: "Contacts", icon: <Users className="w-4 h-4" /> },
-  {
-    id: "activities",
-    label: "Activities",
-    icon: <Phone className="w-4 h-4" />,
-    section: "Execution",
-  },
+  { id: "activities", label: "Activities", icon: <Phone className="w-4 h-4" />, section: "Execution" },
   { id: "sequences", label: "Sequences", icon: <Mail className="w-4 h-4" />, section: "Execution" },
   { id: "automation", label: "Automation", icon: <Zap className="w-4 h-4" />, section: "Tools" },
-  {
-    id: "analytics",
-    label: "Sales Analytics",
-    icon: <BarChart3 className="w-4 h-4" />,
-    section: "Tools",
-  },
+  { id: "analytics", label: "Sales Analytics", icon: <BarChart3 className="w-4 h-4" />, section: "Tools" },
 ];
 
 interface SalesOpsShellProps {
@@ -62,32 +39,20 @@ export function SalesOpsShell({ onSwitchDomain }: SalesOpsShellProps) {
   const spine = useSpine();
 
   const viewTitles: Record<string, string> = {
-    dashboard: "Sales Dashboard",
-    pipeline: "Pipeline",
-    deals: "Deals",
-    contacts: "Contacts",
-    activities: "Activities",
-    sequences: "Sequences",
-    automation: "Automation",
-    analytics: "Sales Analytics",
+    dashboard: "Sales Dashboard", pipeline: "Pipeline", deals: "Deals",
+    contacts: "Contacts", activities: "Activities", sequences: "Sequences",
+    automation: "Automation", analytics: "Sales Analytics",
   };
 
   const renderView = () => {
     switch (activeView) {
-      case "dashboard":
-        return <SalesOpsDashboard />;
-      case "pipeline":
-        return <PipelineKanban />;
-      case "deals":
-        return <DealsView />;
-      case "contacts":
-        return <ContactsView />;
-      case "activities":
-        return <ActivitiesView />;
-      case "sequences":
-        return <SequencesView />;
-      case "analytics":
-        return <SalesAnalyticsView />;
+      case "dashboard": return <SalesOpsDashboard />;
+      case "pipeline": return <PipelineKanban />;
+      case "deals": return <DealsView />;
+      case "contacts": return <ContactsView />;
+      case "activities": return <ActivitiesView />;
+      case "sequences": return <SequencesView />;
+      case "analytics": return <SalesAnalyticsView />;
       default:
         return (
           <div className="flex items-center justify-center h-full">
@@ -122,9 +87,7 @@ export function SalesOpsShell({ onSwitchDomain }: SalesOpsShellProps) {
             </span>
           </div>
           <div className="flex items-center gap-1.5">
-            <button className="p-2 rounded-lg hover:bg-secondary transition-colors">
-              <Search className="w-4 h-4 text-muted-foreground" />
-            </button>
+            <button className="p-2 rounded-lg hover:bg-secondary transition-colors"><Search className="w-4 h-4 text-muted-foreground" /></button>
             <button className="p-2 rounded-lg hover:bg-secondary transition-colors relative">
               <Bell className="w-4 h-4 text-muted-foreground" />
               <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-[var(--iw-danger)]" />

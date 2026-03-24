@@ -1,25 +1,15 @@
 /**
  * GoalAlignmentBar — Persistent bar shown at the top of every L1 module.
  * Shows: North Star progress, department goal alignment, active lens, and drilldown trigger.
- *
+ * 
  * This is the visual embodiment of: "Every view traces to org growth."
  */
 
 import { useState } from "react";
 import {
-  Target,
-  TrendingUp,
-  TrendingDown,
-  ChevronDown,
-  ChevronRight,
-  ArrowUpRight,
-  ArrowDownRight,
-  Eye,
-  Building2,
-  Zap,
-  Users,
-  Factory,
-  Briefcase,
+  Target, TrendingUp, TrendingDown, ChevronDown, ChevronRight,
+  ArrowUpRight, ArrowDownRight, Eye, Building2, Zap, Users,
+  Factory, Briefcase
 } from "lucide-react";
 import { Badge } from "../ui/badge";
 import { Progress } from "../ui/progress";
@@ -59,12 +49,8 @@ export function GoalAlignmentBar({ activeCtx, moduleName }: GoalAlignmentBarProp
   const deptGoals = goals.getDeptGoals(activeCtx);
   const northStar = goals.northStar;
 
-  const overallStatus: GoalStatus =
-    deptAlignment.overallScore >= 80
-      ? "ON_TRACK"
-      : deptAlignment.overallScore >= 60
-        ? "AT_RISK"
-        : "OFF_TRACK";
+  const overallStatus: GoalStatus = deptAlignment.overallScore >= 80 ? "ON_TRACK" 
+    : deptAlignment.overallScore >= 60 ? "AT_RISK" : "OFF_TRACK";
 
   return (
     <div className="border-b border-border bg-card">
@@ -76,9 +62,7 @@ export function GoalAlignmentBar({ activeCtx, moduleName }: GoalAlignmentBarProp
             <Target className="w-4 h-4 text-primary" />
           </div>
           <div className="hidden sm:block">
-            <div className="text-[9px] text-muted-foreground uppercase font-bold tracking-wider">
-              North Star
-            </div>
+            <div className="text-[9px] text-muted-foreground uppercase font-bold tracking-wider">North Star</div>
             <div className="text-xs font-semibold truncate max-w-[160px]">{northStar.name}</div>
           </div>
         </div>
@@ -103,9 +87,7 @@ export function GoalAlignmentBar({ activeCtx, moduleName }: GoalAlignmentBarProp
           <button
             onClick={() => goals.setActiveLens("PROVIDER")}
             className={`px-2 py-0.5 rounded text-[9px] font-bold transition-all flex items-center gap-1 ${
-              goals.activeLens === "PROVIDER"
-                ? "bg-card shadow-sm text-foreground"
-                : "text-muted-foreground"
+              goals.activeLens === "PROVIDER" ? "bg-card shadow-sm text-foreground" : "text-muted-foreground"
             }`}
           >
             <Building2 className="w-3 h-3" /> Our Growth
@@ -113,9 +95,7 @@ export function GoalAlignmentBar({ activeCtx, moduleName }: GoalAlignmentBarProp
           <button
             onClick={() => goals.setActiveLens("CLIENT")}
             className={`px-2 py-0.5 rounded text-[9px] font-bold transition-all flex items-center gap-1 ${
-              goals.activeLens === "CLIENT"
-                ? "bg-card shadow-sm text-foreground"
-                : "text-muted-foreground"
+              goals.activeLens === "CLIENT" ? "bg-card shadow-sm text-foreground" : "text-muted-foreground"
             }`}
           >
             <Users className="w-3 h-3" /> Client Value
@@ -129,33 +109,24 @@ export function GoalAlignmentBar({ activeCtx, moduleName }: GoalAlignmentBarProp
           <div className="flex items-center gap-2 shrink-0">
             <div className={`w-2 h-2 rounded-full ${STATUS_DOT[overallStatus]}`} />
             <span className="text-xs font-bold">{deptAlignment.overallScore}%</span>
-            <span className="text-[10px] text-muted-foreground hidden lg:inline">
-              Goal Alignment
-            </span>
+            <span className="text-[10px] text-muted-foreground hidden lg:inline">Goal Alignment</span>
           </div>
 
           {/* Mini goal chips */}
-          <div
-            className="flex items-center gap-1.5 overflow-x-auto"
-            style={{ scrollbarWidth: "none" }}
-          >
-            {deptAlignment.goalBreakdown.slice(0, 4).map((g) => (
+          <div className="flex items-center gap-1.5 overflow-x-auto" style={{ scrollbarWidth: "none" }}>
+            {deptAlignment.goalBreakdown.slice(0, 4).map(g => (
               <button
                 key={g.goalId}
-                onClick={() => {
-                  setSelectedGoalId(g.goalId);
-                  setExpanded(true);
-                }}
+                onClick={() => { setSelectedGoalId(g.goalId); setExpanded(true); }}
                 className={`flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-medium shrink-0 transition-all hover:ring-1 hover:ring-primary/30 ${STATUS_COLORS[g.status]}`}
               >
                 <span className={`w-1.5 h-1.5 rounded-full ${STATUS_DOT[g.status]}`} />
                 <span className="truncate max-w-[100px]">{g.name}</span>
-                {g.trend !== 0 &&
-                  (g.trend > 0 ? (
-                    <ArrowUpRight className="w-2.5 h-2.5" />
-                  ) : (
-                    <ArrowDownRight className="w-2.5 h-2.5" />
-                  ))}
+                {g.trend !== 0 && (
+                  g.trend > 0
+                    ? <ArrowUpRight className="w-2.5 h-2.5" />
+                    : <ArrowDownRight className="w-2.5 h-2.5" />
+                )}
               </button>
             ))}
           </div>
@@ -187,10 +158,7 @@ export function GoalAlignmentBar({ activeCtx, moduleName }: GoalAlignmentBarProp
                   <div className="flex items-center gap-2 mb-3">
                     <Target className="w-4 h-4 text-primary" />
                     <span className="text-xs font-bold">North Star</span>
-                    <Badge
-                      variant="outline"
-                      className={`text-[8px] ml-auto ${STATUS_COLORS[northStar.status]}`}
-                    >
+                    <Badge variant="outline" className={`text-[8px] ml-auto ${STATUS_COLORS[northStar.status]}`}>
                       {northStar.status.replace("_", " ")}
                     </Badge>
                   </div>
@@ -203,31 +171,21 @@ export function GoalAlignmentBar({ activeCtx, moduleName }: GoalAlignmentBarProp
                     </div>
                     <Progress value={northStar.progress} className="h-1.5" />
                     <div className="flex items-center justify-between text-[10px]">
-                      <span className="text-muted-foreground">
-                        Current:{" "}
-                        <span className="text-foreground font-medium">{northStar.current}</span>
-                      </span>
-                      <span className="text-muted-foreground">
-                        Target:{" "}
-                        <span className="text-foreground font-medium">{northStar.target}</span>
-                      </span>
+                      <span className="text-muted-foreground">Current: <span className="text-foreground font-medium">{northStar.current}</span></span>
+                      <span className="text-muted-foreground">Target: <span className="text-foreground font-medium">{northStar.target}</span></span>
                     </div>
                   </div>
                 </div>
 
                 {/* Strategic Goals */}
                 <div className="space-y-2">
-                  <div className="text-[9px] font-bold text-muted-foreground uppercase tracking-wider">
-                    Strategic Goals
-                  </div>
-                  {goals.strategicGoals.map((sg) => (
+                  <div className="text-[9px] font-bold text-muted-foreground uppercase tracking-wider">Strategic Goals</div>
+                  {goals.strategicGoals.map(sg => (
                     <button
                       key={sg.id}
                       onClick={() => setSelectedGoalId(sg.id === selectedGoalId ? null : sg.id)}
                       className={`w-full text-left p-2.5 rounded-lg border transition-all ${
-                        selectedGoalId === sg.id
-                          ? "border-primary bg-primary/5"
-                          : "border-border hover:border-primary/30"
+                        selectedGoalId === sg.id ? "border-primary bg-primary/5" : "border-border hover:border-primary/30"
                       }`}
                     >
                       <div className="flex items-center justify-between mb-1">
@@ -245,27 +203,11 @@ export function GoalAlignmentBar({ activeCtx, moduleName }: GoalAlignmentBarProp
                       </div>
                       <div className="flex items-center justify-between mt-1.5 text-[9px] text-muted-foreground">
                         <span className="flex items-center gap-0.5">
-                          {sg.lens === "PROVIDER" ? (
-                            <Building2 className="w-2.5 h-2.5" />
-                          ) : sg.lens === "CLIENT" ? (
-                            <Users className="w-2.5 h-2.5" />
-                          ) : (
-                            <Eye className="w-2.5 h-2.5" />
-                          )}
-                          {sg.lens === "BOTH"
-                            ? "Both Lenses"
-                            : sg.lens === "PROVIDER"
-                              ? "Our Growth"
-                              : "Client Value"}
+                          {sg.lens === "PROVIDER" ? <Building2 className="w-2.5 h-2.5" /> : sg.lens === "CLIENT" ? <Users className="w-2.5 h-2.5" /> : <Eye className="w-2.5 h-2.5" />}
+                          {sg.lens === "BOTH" ? "Both Lenses" : sg.lens === "PROVIDER" ? "Our Growth" : "Client Value"}
                         </span>
-                        <span
-                          className={`flex items-center gap-0.5 font-medium ${sg.trend >= 0 ? "text-emerald-600" : "text-red-500"}`}
-                        >
-                          {sg.trend >= 0 ? (
-                            <TrendingUp className="w-2.5 h-2.5" />
-                          ) : (
-                            <TrendingDown className="w-2.5 h-2.5" />
-                          )}
+                        <span className={`flex items-center gap-0.5 font-medium ${sg.trend >= 0 ? "text-emerald-600" : "text-red-500"}`}>
+                          {sg.trend >= 0 ? <TrendingUp className="w-2.5 h-2.5" /> : <TrendingDown className="w-2.5 h-2.5" />}
                           {Math.abs(sg.trend)}%
                         </span>
                       </div>
@@ -275,26 +217,28 @@ export function GoalAlignmentBar({ activeCtx, moduleName }: GoalAlignmentBarProp
 
                 {/* Department KPIs (for this CTX) */}
                 <div className="space-y-2">
-                  <div className="text-[9px] font-bold text-muted-foreground uppercase tracking-wider">
-                    Department KPIs
-                  </div>
+                  <div className="text-[9px] font-bold text-muted-foreground uppercase tracking-wider">Department KPIs</div>
                   <ScrollArea className="max-h-[220px]">
                     <div className="space-y-2 pr-2">
-                      {goals.getDeptKPIs(activeCtx).length > 0
-                        ? goals
-                            .getDeptKPIs(activeCtx)
-                            .map((kpi) => <KPICard key={kpi.id} kpi={kpi} />)
-                        : // Show all KPIs if no department-specific ones
-                          goals.allKPIs
-                            .slice(0, 6)
-                            .map((kpi) => <KPICard key={kpi.id} kpi={kpi} />)}
+                      {goals.getDeptKPIs(activeCtx).length > 0 ? (
+                        goals.getDeptKPIs(activeCtx).map(kpi => (
+                          <KPICard key={kpi.id} kpi={kpi} />
+                        ))
+                      ) : (
+                        // Show all KPIs if no department-specific ones
+                        goals.allKPIs.slice(0, 6).map(kpi => (
+                          <KPICard key={kpi.id} kpi={kpi} />
+                        ))
+                      )}
                     </div>
                   </ScrollArea>
                 </div>
               </div>
 
               {/* Goal Trace Path */}
-              {selectedGoalId && <GoalTracePath orgType={goals.orgType} goalId={selectedGoalId} />}
+              {selectedGoalId && (
+                <GoalTracePath orgType={goals.orgType} goalId={selectedGoalId} />
+              )}
             </div>
           </motion.div>
         )}
@@ -316,32 +260,19 @@ function KPICard({ kpi }: { kpi: KPI }) {
       </div>
       <div className="flex items-baseline gap-1.5 mb-1.5">
         <span className="text-lg font-bold tracking-tight">
-          {kpi.unit === "$"
-            ? `$${kpi.currentValue >= 1000000 ? (kpi.currentValue / 1000000).toFixed(1) + "M" : kpi.currentValue >= 1000 ? (kpi.currentValue / 1000).toFixed(0) + "K" : kpi.currentValue}`
-            : kpi.unit === "%"
-              ? `${kpi.currentValue}%`
-              : kpi.unit === "x"
-                ? `${kpi.currentValue}x`
-                : `${kpi.currentValue}${kpi.unit === "score" ? "" : ` ${kpi.unit}`}`}
+          {kpi.unit === "$" ? `$${(kpi.currentValue >= 1000000 ? (kpi.currentValue / 1000000).toFixed(1) + "M" : kpi.currentValue >= 1000 ? (kpi.currentValue / 1000).toFixed(0) + "K" : kpi.currentValue)}` :
+           kpi.unit === "%" ? `${kpi.currentValue}%` :
+           kpi.unit === "x" ? `${kpi.currentValue}x` :
+           `${kpi.currentValue}${kpi.unit === "score" ? "" : ` ${kpi.unit}`}`}
         </span>
         <span className="text-[9px] text-muted-foreground">
-          /{" "}
-          {kpi.unit === "$"
-            ? `$${kpi.targetValue >= 1000000 ? (kpi.targetValue / 1000000).toFixed(1) + "M" : kpi.targetValue >= 1000 ? (kpi.targetValue / 1000).toFixed(0) + "K" : kpi.targetValue}`
-            : kpi.unit === "%"
-              ? `${kpi.targetValue}%`
-              : kpi.unit === "x"
-                ? `${kpi.targetValue}x`
-                : `${kpi.targetValue}`}
+          / {kpi.unit === "$" ? `$${(kpi.targetValue >= 1000000 ? (kpi.targetValue / 1000000).toFixed(1) + "M" : kpi.targetValue >= 1000 ? (kpi.targetValue / 1000).toFixed(0) + "K" : kpi.targetValue)}` :
+              kpi.unit === "%" ? `${kpi.targetValue}%` :
+              kpi.unit === "x" ? `${kpi.targetValue}x` :
+              `${kpi.targetValue}`}
         </span>
-        <span
-          className={`text-[9px] font-bold flex items-center gap-0.5 ml-auto ${kpi.trend >= 0 ? "text-emerald-600" : "text-red-500"}`}
-        >
-          {kpi.trend >= 0 ? (
-            <ArrowUpRight className="w-2.5 h-2.5" />
-          ) : (
-            <ArrowDownRight className="w-2.5 h-2.5" />
-          )}
+        <span className={`text-[9px] font-bold flex items-center gap-0.5 ml-auto ${kpi.trend >= 0 ? "text-emerald-600" : "text-red-500"}`}>
+          {kpi.trend >= 0 ? <ArrowUpRight className="w-2.5 h-2.5" /> : <ArrowDownRight className="w-2.5 h-2.5" />}
           {Math.abs(kpi.trend)}%
         </span>
       </div>
@@ -372,7 +303,7 @@ function KPICard({ kpi }: { kpi: KPI }) {
 function GoalTracePath({ orgType, goalId }: { orgType: string; goalId: string }) {
   const goals = useGoals();
   const tracePath = goals.traceToNorthStar(goalId);
-
+  
   return (
     <motion.div
       initial={{ opacity: 0, y: 8 }}
@@ -384,20 +315,16 @@ function GoalTracePath({ orgType, goalId }: { orgType: string; goalId: string })
       </div>
       <div className="flex items-center gap-1 flex-wrap">
         {tracePath.map((id, i) => {
-          const goal = goals.allGoals.find((g) => g.id === id);
+          const goal = goals.allGoals.find(g => g.id === id);
           if (!goal) return null;
           return (
             <div key={id} className="flex items-center gap-1">
               {i > 0 && <ChevronRight className="w-3 h-3 text-muted-foreground" />}
-              <div
-                className={`flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-medium ${
-                  goal.tier === "NORTH_STAR"
-                    ? "bg-primary/10 text-primary border border-primary/20"
-                    : goal.tier === "STRATEGIC"
-                      ? "bg-indigo-50 text-indigo-700 dark:bg-indigo-950/30 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800"
-                      : "bg-card border border-border"
-                }`}
-              >
+              <div className={`flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-medium ${
+                goal.tier === "NORTH_STAR" ? "bg-primary/10 text-primary border border-primary/20" :
+                goal.tier === "STRATEGIC" ? "bg-indigo-50 text-indigo-700 dark:bg-indigo-950/30 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800" :
+                "bg-card border border-border"
+              }`}>
                 <span className={`w-1.5 h-1.5 rounded-full ${STATUS_DOT[goal.status]}`} />
                 {goal.name}
                 <span className="text-[8px] opacity-60">({goal.progress}%)</span>

@@ -3,7 +3,14 @@
  * Each domain passes its own nav items, accent color, and branding.
  */
 import { useState } from "react";
-import { ChevronLeft, ChevronRight, Settings, HelpCircle, ArrowLeft, Database } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Settings,
+  HelpCircle,
+  ArrowLeft,
+  Database,
+} from "lucide-react";
 import { useSpine } from "../spine/spine-client";
 import type { DomainConfig } from "./domain-types";
 
@@ -65,7 +72,9 @@ export function DomainSidebar({
               <div className="text-sm truncate" style={{ fontWeight: 600 }}>
                 {domain.shortLabel}
               </div>
-              <div className="text-[10px] text-muted-foreground truncate">{spine.userName}</div>
+              <div className="text-[10px] text-muted-foreground truncate">
+                {spine.userName}
+              </div>
             </div>
           )}
         </div>
@@ -76,10 +85,7 @@ export function DomainSidebar({
         {Object.entries(sections).map(([sectionName, items]) => (
           <div key={sectionName}>
             {sectionName !== "main" && !collapsed && (
-              <div
-                className="text-[10px] uppercase tracking-wider text-muted-foreground px-2 pt-3 pb-1"
-                style={{ fontWeight: 500 }}
-              >
+              <div className="text-[10px] uppercase tracking-wider text-muted-foreground px-2 pt-3 pb-1" style={{ fontWeight: 500 }}>
                 {sectionName}
               </div>
             )}
