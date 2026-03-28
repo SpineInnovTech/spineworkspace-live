@@ -1,39 +1,160 @@
-# IntegrateWise — Agent Instructions
+# IntegrateWise Live - Agent Guidelines
 
-> **Knowledge Workspace over the Spine, empowered by AI**  
-> **Tagline**: "AI thinks in context — and works for approvals"  
-> **Architecture v4.1** — March 23, 2026  
-> **Founder & CEO:** Nirmal Prince J | IntegrateWise LLP | Bengaluru, India
+**Repository:** integratewise-live  
+**Environment:** PRODUCTION  
+**Last Updated:** March 29, 2026
 
 ---
 
-## 🔄 AGENT SESSION PROTOCOL (MANDATORY)
+## ⚠️ CRITICAL: LIVE ENVIRONMENT
 
-### At Session START → READ This File
+**This repository is LIVE. All changes affect production.**
 
-**You MUST read `AGENTS.md` at the beginning of every session.**
+### Deployment Rules
 
-This file contains:
-- Current architecture state
-- What to refer / what NOT to refer
-- Execution rules and constraints
-- Next priority tasks
+| Rule | Status | Enforcement |
+|------|--------|-------------|
+| NO direct push to main | ✅ Required | GitHub branch protection |
+| ALL changes via PR | ✅ Required | CI/CD pipeline |
+| Multi-model review | ✅ Required | OpenClaw + Agent triage |
+| Automated tests pass | ✅ Required | GitHub Actions |
+| Manual approval | ✅ Required | For production deploys |
 
-**Failure to read this file = working with outdated context.**
+---
 
-### At Session END (Compacting) → UPDATE This File
+## CI/CD Pipeline (OpenClaw Triage)
 
-**Before context compaction, you MUST update `AGENTS.md` with:**
+```
+Developer push → PR created
+       ↓
+  OpenClaw Triage (Multi-model review)
+       ↓
+   ┌──────────┬──────────┬──────────┐
+   │  Kimi    │  Claude  │  Review  │
+   │  (Code)  │  (Arch)  │  (Human) │
+   └──────────┴──────────┴──────────┘
+       ↓
+  Conflict Check
+       ↓
+   ┌──────────┬──────────┐
+   │  Tests   │  Build   │
+   │  Pass    │  Pass    │
+   └──────────┴──────────┘
+       ↓
+  Audit Log
+       ↓
+  Merge to Main
+       ↓
+  Auto-deploy to Cloudflare
+```
 
-1. **What was completed** — Mark done items in "Next Agent Prompt" section
-2. **What was learned** — Add new patterns, gotchas, or discoveries
-3. **What changed** — Update rules, constraints, or architecture decisions
-4. **Next priority** — Update the "Next Agent Prompt" section for the next session
+### Triage Levels
 
-**Format for updates:**
-```markdown
-<!-- Session Update: March 24, 2026 -->
-- Completed: Polished App UI: Updated WorkspaceShellNew to conditionally render Personal vs Business context switcher based on onboarding `useCase` metadata. Refined `WelcomeStep` in OnboardingFlow to match visual guidelines. Restructured Customer Success workspace-config mapping to precisely match sidebar designs, rendering actual section headers like "WORKSPACE" and "CONNECT" directly in WorkspaceShellNew instead of flattening.
-- Learned: Tailwind v4 handles variables gracefully without `[var(--...)]` escaping. `OnboardingMetadata` correctly bridges L0 OnboardingFlow to L1 WorkspaceShell via `AppShell`. 
-- Changed: Enhanced WelcomeStep component styling, refactored WorkspaceShellNew drop-down context switcher and section mappings, introduced `useCase` property into native user metadata, and resolved scattered tailwind gradient lints.
-- Next: Focus on 1.1 Signals Ingestion Pipeline, wiring sectorize() to send event updates to SIGNAL_QUEUE.
+| Level | Trigger | Reviewers | Action |
+|-------|---------|-----------|--------|
+| **L0** | Docs only | Auto-approve | Merge if no conflicts |
+| **L1** | UI changes | Kimi + Human | Review + Approve |
+| **L2** | API changes | Kimi + Claude + Human | Full review + Tests |
+| **L3** | Core/Auth | All + Nirmal | Mandatory human approval |
+
+---
+
+## Repository Structure
+
+```
+integratewise-live/
+├── services/           # Cloudflare Workers (LIVE)
+│   ├── mcp-connector/     # ✅ DEPLOYED
+│   ├── gateway/           # ✅ DEPLOYED
+│   ├── knowledge/         # ✅ DEPLOYED
+│   ├── workflow/          # ✅ DEPLOYED
+│   ├── think/             # ✅ DEPLOYED
+│   └── normalizer/        # ✅ DEPLOYED
+├── apps/
+│   └── web/            # Main app (starts from LOGIN, no landing)
+├── packages/           # Shared packages
+└── AGENTS.md          # This file
+```
+
+---
+
+## MCP Integration
+
+**Live Endpoint:** https://integratewise-mcp-connector.connect-a1b.workers.dev
+
+### Available Tools
+- kb.write_session_summary
+- kb.write_article
+- kb.get_artifact
+- kb.list_recent
+- kb.search
+- kb.topic_upsert
+- figma.get_file
+- figma.export_image
+- figma.get_components
+- figma.get_comments
+- figma.get_node
+
+---
+
+## Working Guidelines
+
+### Before Starting Work
+1. Read this AGENTS.md
+2. Check ACTIVITY_LOG.md in .logs/
+3. Verify which services are affected
+4. Create feature branch (never work on main)
+
+### During Development
+1. Test locally first
+2. Run typecheck: `pnpm typecheck`
+3. Run tests: `pnpm test`
+4. Document changes
+
+### Before PR
+1. Update ACTIVITY_LOG.md
+2. Ensure no conflicts with main
+3. Add meaningful commit messages
+4. Tag appropriate reviewers
+
+### After Merge
+1. Verify deployment succeeded
+2. Check service health endpoints
+3. Update feature status tracker
+
+---
+
+## Service Health Endpoints
+
+| Service | Endpoint | Status |
+|---------|----------|--------|
+| MCP | /health | ✅ Live |
+| Gateway | /health | ✅ Live |
+| Knowledge | / | ✅ Live |
+| Workflow | / | ✅ Live |
+| Think | / | ⚠️ Check config |
+| Normalizer | / | ✅ Live |
+
+---
+
+## Emergency Contacts
+
+| Issue | Contact | Escalation |
+|-------|---------|------------|
+| Service down | OpenClaw triage | Nirmal |
+| Security issue | Immediate lock | Nirmal + Team |
+| Data loss | Stop all deploys | Nirmal |
+
+---
+
+## Audit Trail
+
+All changes logged to:
+- GitHub Actions logs
+- OpenClaw decision logs
+- ACTIVITY_LOG.md (manual)
+- Feature Status Tracker (BrandDocumentations)
+
+---
+
+**Remember: This is LIVE. Be careful. Verify everything.**
