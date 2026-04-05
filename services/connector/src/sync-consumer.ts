@@ -1,6 +1,6 @@
 /**
  * Sync Queue Consumer
- * 
+ *
  * Processes sync messages from SYNC_QUEUE.
  * Applies field scoping, validates quotas, handles retries, and routes to Pipeline.
  */
@@ -11,8 +11,8 @@ import type {
   DLQMessage,
   PipelineMessage,
   FieldScope,
-} from '@integratewise/types';
-import { logWithContext } from '@integratewise/lib';
+} from "@integratewise/types";
+import { logWithContext } from "@integratewise/lib";
 
 // Custom error types for retry classification
 export class ValidationError extends Error {}
@@ -29,7 +29,7 @@ export interface ConsumerMetrics {
     sync_type: string;
     duration_ms: number;
   }): Promise<void>;
-  
+
   recordDLQ(metric: {
     tenant_id: string;
     accelerator: string;
@@ -48,19 +48,16 @@ export class SyncQueueConsumer {
   /**
    * Main queue consumer handler
    */
-  async consume(
-    batch: MessageBatch<SyncMessageEnvelope>,
-    env: Env
-  ): Promise<void> {
+  async consume(batch: MessageBatch<SyncMessageEnvelope>, env: any): Promise<void> {
     for (const message of batch.messages) {
       const startTime = Date.now();
       const envelope = message.body;
 
       try {
         // Log receipt
-        logWithContext(envelope.correlation_id, 'info', 'Sync message received', {
+        logWithContext(envelope.correlation_id, "info", "Sync message received", {
           tenant_id: envelope.tenant_id,
-          queue: 'SYNC_QUEUE',
+          queue: "SYNC_QUEUE",
           message_id: envelope.message_id,
           attempt: envelope.metadata.attempt,
           sync_type: envelope.sync_type,
@@ -80,7 +77,6 @@ export class SyncQueueConsumer {
 
         // Acknowledge success
         message.ack();
-
       } catch (error) {
         await this.handleError(error, message, startTime);
       }
@@ -90,10 +86,7 @@ export class SyncQueueConsumer {
   /**
    * Process a single sync message
    */
-  private async processMessage(
-    envelope: SyncMessageEnvelope,
-    env: Env
-  ): Promise<void> {
+  private async processMessage(envelope: SyncMessageEnvelope, env: any): Promise<void> {
     // 1. Validate tenant exists (defense in depth)
     await this.validateTenant(envelope.tenant_id, env);
 
@@ -107,10 +100,10 @@ export class SyncQueueConsumer {
     await this.checkRecordQuota(envelope);
 
     // 4. Transform to pipeline message
-    const pipelineMessage: PipelineMessage = {
+    const pipelineMessage = {
       tenant_id: envelope.tenant_id,
       correlation_id: envelope.correlation_id,
-      stage: 'analyze',
+      stage: "analyze",
       payload: scopedPayload,
       metadata: {
         attempt: 0,
@@ -119,14 +112,14 @@ export class SyncQueueConsumer {
         connector_id: envelope.connector_id,
         sync_type: envelope.sync_type,
       },
-    };
+    } as any;
 
     // 5. Send to pipeline queue
     await this.pipelineQueue.send(pipelineMessage);
 
-    logWithContext(envelope.correlation_id, 'info', 'Message routed to PIPELINE_QUEUE', {
+    logWithContext(envelope.correlation_id, "info", "Message routed to PIPELINE_QUEUE", {
       tenant_id: envelope.tenant_id,
-      pipeline_stage: 'analyze',
+      pipeline_stage: "analyze",
     });
   }
 
@@ -141,11 +134,11 @@ export class SyncQueueConsumer {
     const envelope = message.body;
     const attempt = envelope.metadata.attempt;
     const maxAttempts = envelope.metadata.max_attempts;
-    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-    const errorType = error instanceof Error ? error.constructor.name : 'Unknown';
+    const errorMessage = error instanceof Error ? error.message : "Unknown error";
+    const errorType = error instanceof Error ? error.constructor.name : "Unknown";
 
     // Log error
-    logWithContext(envelope.correlation_id, 'error', 'Sync processing failed', {
+    logWithContext(envelope.correlation_id, "error", "Sync processing failed", {
       tenant_id: envelope.tenant_id,
       message_id: envelope.message_id,
       attempt,
@@ -172,12 +165,11 @@ export class SyncQueueConsumer {
 
       await message.retry({ delaySeconds });
 
-      logWithContext(envelope.correlation_id, 'warn', 'Sync message retry scheduled', {
+      logWithContext(envelope.correlation_id, "warn", "Sync message retry scheduled", {
         tenant_id: envelope.tenant_id,
         attempt: attempt + 1,
         delay_seconds: Math.round(delaySeconds),
       });
-
     } else {
       // Send to DLQ
       await this.sendToDLQ(envelope, error, attempt);
@@ -185,7 +177,7 @@ export class SyncQueueConsumer {
       // Ack original message (DLQ is terminal)
       message.ack();
 
-      logWithContext(envelope.correlation_id, 'error', 'Sync message sent to DLQ', {
+      logWithContext(envelope.correlation_id, "error", "Sync message sent to DLQ", {
         tenant_id: envelope.tenant_id,
         message_id: envelope.message_id,
         dlq_sent: true,
@@ -206,8 +198,8 @@ export class SyncQueueConsumer {
     const dlqMessage: DLQMessage = {
       original_message: envelope,
       error: {
-        message: error instanceof Error ? error.message : 'Unknown error',
-        type: error instanceof Error ? error.constructor.name : 'Unknown',
+        message: error instanceof Error ? error.message : "Unknown error",
+        type: error instanceof Error ? error.constructor.name : "Unknown",
         stack: error instanceof Error ? error.stack : undefined,
         is_retryable: this.isRetryableError(error),
       },
@@ -215,7 +207,7 @@ export class SyncQueueConsumer {
       tenant_id: envelope.tenant_id,
       correlation_id: envelope.correlation_id,
       attempt,
-      stage: 'SYNC_QUEUE',
+      stage: "SYNC_QUEUE",
     };
 
     await this.dlqQueue.send(dlqMessage);
@@ -224,8 +216,8 @@ export class SyncQueueConsumer {
     await this.metrics.recordDLQ({
       tenant_id: envelope.tenant_id,
       accelerator: envelope.accelerator_id,
-      stage: 'SYNC_QUEUE',
-      error_type: error instanceof Error ? error.constructor.name : 'Unknown',
+      stage: "SYNC_QUEUE",
+      error_type: error instanceof Error ? error.constructor.name : "Unknown",
     });
   }
 
@@ -250,27 +242,23 @@ export class SyncQueueConsumer {
   /**
    * Validate tenant exists
    */
-  private async validateTenant(tenantId: string, env: Env): Promise<void> {
+  private async validateTenant(tenantId: string, env: any): Promise<void> {
     // Check tenant cache in KV
     const tenantKey = `tenant:${tenantId}`;
     const cached = await env.TENANT_CACHE?.get(tenantKey);
-    
+
     if (cached) return;
 
     // Verify in database
     const supabase = createSupabaseClient(env);
-    const { data, error } = await supabase
-      .from('tenants')
-      .select('id')
-      .eq('id', tenantId)
-      .single();
+    const { data, error } = await supabase.from("tenants").select("id").eq("id", tenantId).single();
 
     if (error || !data) {
       throw new TenantNotFoundError(`Tenant not found: ${tenantId}`);
     }
 
     // Cache tenant existence
-    await env.TENANT_CACHE?.put(tenantKey, '1', { expirationTtl: 3600 });
+    await env.TENANT_CACHE?.put(tenantKey, "1", { expirationTtl: 3600 });
   }
 
   /**
@@ -278,7 +266,7 @@ export class SyncQueueConsumer {
    */
   private async checkRecordQuota(envelope: SyncMessageEnvelope): Promise<void> {
     const entitlements = envelope.entitlements_snapshot;
-    
+
     // Skip check for unlimited plans
     if (entitlements.maxRecordsPerMonth === Number.POSITIVE_INFINITY) {
       return;
@@ -301,7 +289,7 @@ export class SyncQueueConsumer {
 
     if (!fieldScope) {
       // Entity type not in accelerator scope - keep only ID
-      logWithContext('unknown', 'warn', 'Entity type not in accelerator scope', {
+      logWithContext("unknown", "warn", "Entity type not in accelerator scope", {
         entity_type: entityType,
       });
 
@@ -313,7 +301,7 @@ export class SyncQueueConsumer {
 
     // Filter to allowed fields only
     const scopedData: Record<string, unknown> = {};
-    
+
     for (const field of fieldScope.included) {
       if (field in payload.data) {
         scopedData[field] = payload.data[field];
@@ -322,7 +310,7 @@ export class SyncQueueConsumer {
 
     // Apply masking to sensitive fields
     for (const field of fieldScope.masked) {
-      if (field in scopedData && typeof scopedData[field] === 'string') {
+      if (field in scopedData && typeof scopedData[field] === "string") {
         scopedData[field] = this.maskValue(scopedData[field] as string);
       }
     }
@@ -337,13 +325,13 @@ export class SyncQueueConsumer {
    * Mask sensitive value
    */
   private maskValue(value: string): string {
-    if (value.length <= 4) return '****';
-    return value.slice(0, 2) + '****' + value.slice(-2);
+    if (value.length <= 4) return "****";
+    return value.slice(0, 2) + "****" + value.slice(-2);
   }
 }
 
 // Helper function for creating Supabase client
-function createSupabaseClient(env: Env) {
+function createSupabaseClient(_env: Record<string, any>): any {
   // Implementation would use actual Supabase client
-  throw new Error('Not implemented');
+  throw new Error("Not implemented");
 }

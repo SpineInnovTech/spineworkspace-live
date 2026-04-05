@@ -170,7 +170,7 @@ export const AGGRESSIVE_FLOW_C_CONFIG: FlowCConfig = {
     {
       name: "High Confidence Auto-Approve",
       source: "*",
-      min_confidence: 0.90,
+      min_confidence: 0.9,
       action: "auto_approve",
       priority: 100,
       active: true,
@@ -178,8 +178,8 @@ export const AGGRESSIVE_FLOW_C_CONFIG: FlowCConfig = {
     {
       name: "Medium Confidence Triage",
       source: "*",
-      min_confidence: 0.70,
-      max_confidence: 0.90,
+      min_confidence: 0.7,
+      max_confidence: 0.9,
       action: "triage",
       priority: 50,
       active: true,
@@ -187,7 +187,7 @@ export const AGGRESSIVE_FLOW_C_CONFIG: FlowCConfig = {
     {
       name: "Low Confidence Discard",
       source: "*",
-      max_confidence: 0.70,
+      max_confidence: 0.7,
       action: "discard",
       priority: 10,
       active: true,
@@ -210,10 +210,7 @@ export const AGGRESSIVE_FLOW_C_CONFIG: FlowCConfig = {
 /**
  * Get Flow C configuration for a tenant
  */
-export async function getFlowCConfig(
-  db: D1Database,
-  tenantId: string
-): Promise<FlowCConfig> {
+export async function getFlowCConfig(db: D1Database, tenantId: string): Promise<FlowCConfig> {
   const query = `
     SELECT config FROM flow_c_config
     WHERE tenant_id = ?
@@ -507,25 +504,8 @@ export async function exampleUsage(db: D1Database, tenantId: string) {
     keywords: ["customer", "insight"],
   };
 
-  const evaluation = await evaluateFlowCConfig(
-    await getFlowCConfig(db, tenantId),
-    triageResult
-  );
+  const evaluation = await evaluateFlowCConfig(await getFlowCConfig(db, tenantId), triageResult);
 
   console.log("Evaluation:", evaluation);
   // Output: { action: "auto_approve", reason: "Auto-approve source 'claude' with confidence 0.92" }
 }
-
-export {
-  FlowCAction,
-  FlowCActionSchema,
-  FlowCRule,
-  FlowCRuleSchema,
-  FlowCConfig,
-  FlowCConfigSchema,
-  FlowCConfigRow,
-  FlowCNotifications,
-  FlowCNotificationsSchema,
-  DEFAULT_FLOW_C_CONFIG,
-  AGGRESSIVE_FLOW_C_CONFIG,
-};

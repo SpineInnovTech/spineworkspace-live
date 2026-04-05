@@ -9,7 +9,11 @@ import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { neon } from "@neondatabase/serverless";
 import { getSerializableCatalog } from "@integratewise/connectors";
-import { syncTenantConnectedConnector, classifyConnector, getFlowTypeDescription } from "@integratewise/types";
+import {
+  syncTenantConnectedConnector,
+  classifyConnector,
+  getFlowTypeDescription,
+} from "@integratewise/types";
 import { resolveTenantContext, getPlanLimits, getTenantBySlug } from "./context";
 import type { Env } from "./context";
 import type { Plan, WorkspaceType } from "./types";
@@ -64,7 +68,9 @@ async function triggerInitialConnectorHydration(
 
   if (!response.ok) {
     const message = await response.text().catch(() => "Unknown error");
-    throw new Error(`Initial creamy sync trigger failed for ${provider}: ${response.status} ${message}`);
+    throw new Error(
+      `Initial creamy sync trigger failed for ${provider}: ${response.status} ${message}`
+    );
   }
 }
 
@@ -72,23 +78,19 @@ async function triggerInitialConnectorHydration(
  * Initialize D1 buffer for Flow C connectors (AI/Knowledge)
  * Flow C NEVER writes directly to Spine - only via D1 buffer → Triage → Knowledge UI
  */
-async function initializeD1Buffer(
-  tenantId: string,
-  provider: string,
-  _env: Env
-): Promise<void> {
+async function initializeD1Buffer(tenantId: string, provider: string, _env: Env): Promise<void> {
   console.log(`[connectors] Initializing D1 buffer for ${provider} (tenant: ${tenantId})`);
-  
+
   // Flow C connectors don't trigger immediate sync
   // They buffer data in D1 and go through Triage → Knowledge UI
   // The actual data flow happens via MCP/AI interactions
-  
+
   // TODO: Implement D1 buffer initialization
   // This would:
   // 1. Create D1 table for buffering AI interactions
   // 2. Set up triage rules for this provider
   // 3. Initialize Knowledge UI context
-  
+
   console.log(`[connectors] D1 buffer initialized for ${provider} (Flow C - no immediate sync)`);
 }
 
@@ -821,7 +823,12 @@ function buildTokenEndpoint(provider: string, config: any) {
     // Provider-specific overrides
     switch (provider) {
       case "slack":
-        return { client_id: clientId, client_secret: clientSecret, redirect_uri: redirectUri, code };
+        return {
+          client_id: clientId,
+          client_secret: clientSecret,
+          redirect_uri: redirectUri,
+          code,
+        };
       case "notion":
         return { grant_type: "authorization_code", redirect_uri: redirectUri, code };
       case "intercom":
@@ -878,13 +885,13 @@ const TOKEN_ENDPOINTS: Record<
   }
 > = (() => {
   const endpoints: Record<string, any> = {};
-  
+
   for (const [provider, config] of Object.entries(OAUTH_REGISTRY)) {
     if (config.authType === "oauth2") {
       endpoints[provider] = buildTokenEndpoint(provider, config);
     }
   }
-  
+
   return endpoints;
 })();
 
@@ -896,93 +903,93 @@ const TOKEN_ENDPOINTS: Record<
 const OAUTH_ENV_MAP: Record<string, [string, string]> = {
   // Flow A - Structured (35 connectors)
   // CRM
-  "salesforce": ["SALESFORCE_CLIENT_ID", "SALESFORCE_CLIENT_SECRET"],
-  "hubspot": ["HUBSPOT_CLIENT_ID", "HUBSPOT_CLIENT_SECRET"],
-  "pipedrive": ["PIPEDRIVE_CLIENT_ID", "PIPEDRIVE_CLIENT_SECRET"],
+  salesforce: ["SALESFORCE_CLIENT_ID", "SALESFORCE_CLIENT_SECRET"],
+  hubspot: ["HUBSPOT_CLIENT_ID", "HUBSPOT_CLIENT_SECRET"],
+  pipedrive: ["PIPEDRIVE_CLIENT_ID", "PIPEDRIVE_CLIENT_SECRET"],
   "zoho-crm": ["ZOHO_CLIENT_ID", "ZOHO_CLIENT_SECRET"],
-  "freshsales": ["FRESHSALES_CLIENT_ID", "FRESHSALES_CLIENT_SECRET"],
-  "close": ["CLOSE_API_KEY", ""],
-  
+  freshsales: ["FRESHSALES_CLIENT_ID", "FRESHSALES_CLIENT_SECRET"],
+  close: ["CLOSE_API_KEY", ""],
+
   // Support
-  "zendesk": ["ZENDESK_CLIENT_ID", "ZENDESK_CLIENT_SECRET"],
-  "freshdesk": ["FRESHDESK_CLIENT_ID", "FRESHDESK_CLIENT_SECRET"],
-  "front": ["FRONT_CLIENT_ID", "FRONT_CLIENT_SECRET"],
-  "helpscout": ["HELPSCOUT_CLIENT_ID", "HELPSCOUT_CLIENT_SECRET"],
-  "intercom": ["INTERCOM_CLIENT_ID", "INTERCOM_CLIENT_SECRET"],
-  "kustomer": ["KUSTOMER_CLIENT_ID", "KUSTOMER_CLIENT_SECRET"],
+  zendesk: ["ZENDESK_CLIENT_ID", "ZENDESK_CLIENT_SECRET"],
+  freshdesk: ["FRESHDESK_CLIENT_ID", "FRESHDESK_CLIENT_SECRET"],
+  front: ["FRONT_CLIENT_ID", "FRONT_CLIENT_SECRET"],
+  helpscout: ["HELPSCOUT_CLIENT_ID", "HELPSCOUT_CLIENT_SECRET"],
+  intercom: ["INTERCOM_CLIENT_ID", "INTERCOM_CLIENT_SECRET"],
+  kustomer: ["KUSTOMER_CLIENT_ID", "KUSTOMER_CLIENT_SECRET"],
   "whatsapp-business": ["WHATSAPP_BUSINESS_CLIENT_ID", "WHATSAPP_BUSINESS_CLIENT_SECRET"],
-  "crisp": ["CRISP_CLIENT_ID", "CRISP_CLIENT_SECRET"],
-  "drift": ["DRIFT_CLIENT_ID", "DRIFT_CLIENT_SECRET"],
-  
+  crisp: ["CRISP_CLIENT_ID", "CRISP_CLIENT_SECRET"],
+  drift: ["DRIFT_CLIENT_ID", "DRIFT_CLIENT_SECRET"],
+
   // Billing
-  "stripe": ["STRIPE_CLIENT_ID", "STRIPE_CLIENT_SECRET"],
-  "chargebee": ["CHARGEBEE_API_KEY", "CHARGEBEE_SITE"],
-  "paddle": ["PADDLE_API_KEY", "PADDLE_VENDOR_ID"],
-  "quickbooks": ["QUICKBOOKS_CLIENT_ID", "QUICKBOOKS_CLIENT_SECRET"],
-  "xero": ["XERO_CLIENT_ID", "XERO_CLIENT_SECRET"],
-  "freshbooks": ["FRESHBOOKS_CLIENT_ID", "FRESHBOOKS_CLIENT_SECRET"],
-  
+  stripe: ["STRIPE_CLIENT_ID", "STRIPE_CLIENT_SECRET"],
+  chargebee: ["CHARGEBEE_API_KEY", "CHARGEBEE_SITE"],
+  paddle: ["PADDLE_API_KEY", "PADDLE_VENDOR_ID"],
+  quickbooks: ["QUICKBOOKS_CLIENT_ID", "QUICKBOOKS_CLIENT_SECRET"],
+  xero: ["XERO_CLIENT_ID", "XERO_CLIENT_SECRET"],
+  freshbooks: ["FRESHBOOKS_CLIENT_ID", "FRESHBOOKS_CLIENT_SECRET"],
+
   // Marketing
   "hubspot-marketing": ["HUBSPOT_CLIENT_ID", "HUBSPOT_CLIENT_SECRET"],
-  "mailchimp": ["MAILCHIMP_CLIENT_ID", "MAILCHIMP_CLIENT_SECRET"],
-  "marketo": ["MARKETO_CLIENT_ID", "MARKETO_CLIENT_SECRET"],
-  "braze": ["BRAZE_API_KEY", "BRAZE_REST_ENDPOINT"],
-  "segment": ["SEGMENT_WRITE_KEY", ""],
-  "sendgrid": ["SENDGRID_API_KEY", ""],
+  mailchimp: ["MAILCHIMP_CLIENT_ID", "MAILCHIMP_CLIENT_SECRET"],
+  marketo: ["MARKETO_CLIENT_ID", "MARKETO_CLIENT_SECRET"],
+  braze: ["BRAZE_API_KEY", "BRAZE_REST_ENDPOINT"],
+  segment: ["SEGMENT_WRITE_KEY", ""],
+  sendgrid: ["SENDGRID_API_KEY", ""],
   "customer-io": ["CUSTOMERIO_SITE_ID", "CUSTOMERIO_API_KEY"],
-  "klaviyo": ["KLAVIYO_CLIENT_ID", "KLAVIYO_CLIENT_SECRET"],
-  
+  klaviyo: ["KLAVIYO_CLIENT_ID", "KLAVIYO_CLIENT_SECRET"],
+
   // Analytics
   "google-analytics": ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"],
-  "mixpanel": ["MIXPANEL_API_KEY", "MIXPANEL_API_SECRET"],
-  "amplitude": ["AMPLITUDE_API_KEY", "AMPLITUDE_SECRET_KEY"],
-  "heap": ["HEAP_APP_ID", "HEAP_API_KEY"],
-  "tableau": ["TABLEAU_CLIENT_ID", "TABLEAU_CLIENT_SECRET"],
-  "metabase": ["METABASE_API_KEY", "METABASE_INSTANCE_URL"],
-  
+  mixpanel: ["MIXPANEL_API_KEY", "MIXPANEL_API_SECRET"],
+  amplitude: ["AMPLITUDE_API_KEY", "AMPLITUDE_SECRET_KEY"],
+  heap: ["HEAP_APP_ID", "HEAP_API_KEY"],
+  tableau: ["TABLEAU_CLIENT_ID", "TABLEAU_CLIENT_SECRET"],
+  metabase: ["METABASE_API_KEY", "METABASE_INSTANCE_URL"],
+
   // Project
-  "jira": ["JIRA_CLIENT_ID", "JIRA_CLIENT_SECRET"],
-  "asana": ["ASANA_CLIENT_ID", "ASANA_CLIENT_SECRET"],
-  "linear": ["LINEAR_CLIENT_ID", "LINEAR_CLIENT_SECRET"],
-  "monday": ["MONDAY_CLIENT_ID", "MONDAY_CLIENT_SECRET"],
-  "clickup": ["CLICKUP_CLIENT_ID", "CLICKUP_CLIENT_SECRET"],
-  "trello": ["TRELLO_API_KEY", "TRELLO_API_TOKEN"],
-  
+  jira: ["JIRA_CLIENT_ID", "JIRA_CLIENT_SECRET"],
+  asana: ["ASANA_CLIENT_ID", "ASANA_CLIENT_SECRET"],
+  linear: ["LINEAR_CLIENT_ID", "LINEAR_CLIENT_SECRET"],
+  monday: ["MONDAY_CLIENT_ID", "MONDAY_CLIENT_SECRET"],
+  clickup: ["CLICKUP_CLIENT_ID", "CLICKUP_CLIENT_SECRET"],
+  trello: ["TRELLO_API_KEY", "TRELLO_API_TOKEN"],
+
   // Engineering
-  "github": ["GITHUB_CLIENT_ID", "GITHUB_CLIENT_SECRET"],
-  "gitlab": ["GITLAB_CLIENT_ID", "GITLAB_CLIENT_SECRET"],
-  "bitbucket": ["BITBUCKET_CLIENT_ID", "BITBUCKET_CLIENT_SECRET"],
-  
+  github: ["GITHUB_CLIENT_ID", "GITHUB_CLIENT_SECRET"],
+  gitlab: ["GITLAB_CLIENT_ID", "GITLAB_CLIENT_SECRET"],
+  bitbucket: ["BITBUCKET_CLIENT_ID", "BITBUCKET_CLIENT_SECRET"],
+
   // Commerce
-  "shopify": ["SHOPIFY_CLIENT_ID", "SHOPIFY_CLIENT_SECRET"],
-  "woocommerce": ["WOOCOMMERCE_CONSUMER_KEY", "WOOCOMMERCE_CONSUMER_SECRET"],
-  "bigcommerce": ["BIGCOMMERCE_CLIENT_ID", "BIGCOMMERCE_CLIENT_SECRET"],
-  
+  shopify: ["SHOPIFY_CLIENT_ID", "SHOPIFY_CLIENT_SECRET"],
+  woocommerce: ["WOOCOMMERCE_CONSUMER_KEY", "WOOCOMMERCE_CONSUMER_SECRET"],
+  bigcommerce: ["BIGCOMMERCE_CLIENT_ID", "BIGCOMMERCE_CLIENT_SECRET"],
+
   // HR
-  "bamboohr": ["BAMBOOHR_CLIENT_ID", "BAMBOOHR_CLIENT_SECRET"],
-  
+  bamboohr: ["BAMBOOHR_CLIENT_ID", "BAMBOOHR_CLIENT_SECRET"],
+
   // Flow B - Context (13 connectors)
   // Communication
-  "gmail": ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"],
-  "outlook": ["OUTLOOK_CLIENT_ID", "OUTLOOK_CLIENT_SECRET"],
-  "slack": ["SLACK_CLIENT_ID", "SLACK_CLIENT_SECRET"],
-  "teams": ["TEAMS_CLIENT_ID", "TEAMS_CLIENT_SECRET"],
-  "discord": ["DISCORD_CLIENT_ID", "DISCORD_CLIENT_SECRET"],
-  "zoom": ["ZOOM_CLIENT_ID", "ZOOM_CLIENT_SECRET"],
+  gmail: ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"],
+  outlook: ["OUTLOOK_CLIENT_ID", "OUTLOOK_CLIENT_SECRET"],
+  slack: ["SLACK_CLIENT_ID", "SLACK_CLIENT_SECRET"],
+  teams: ["TEAMS_CLIENT_ID", "TEAMS_CLIENT_SECRET"],
+  discord: ["DISCORD_CLIENT_ID", "DISCORD_CLIENT_SECRET"],
+  zoom: ["ZOOM_CLIENT_ID", "ZOOM_CLIENT_SECRET"],
   "google-calendar": ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"],
-  
+
   // Productivity
-  "notion": ["NOTION_CLIENT_ID", "NOTION_CLIENT_SECRET"],
+  notion: ["NOTION_CLIENT_ID", "NOTION_CLIENT_SECRET"],
   "google-drive": ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"],
-  "dropbox": ["DROPBOX_CLIENT_ID", "DROPBOX_CLIENT_SECRET"],
-  "onedrive": ["ONEDRIVE_CLIENT_ID", "ONEDRIVE_CLIENT_SECRET"],
-  "airtable": ["AIRTABLE_CLIENT_ID", "AIRTABLE_CLIENT_SECRET"],
-  "calendly": ["CALENDLY_CLIENT_ID", "CALENDLY_CLIENT_SECRET"],
-  
+  dropbox: ["DROPBOX_CLIENT_ID", "DROPBOX_CLIENT_SECRET"],
+  onedrive: ["ONEDRIVE_CLIENT_ID", "ONEDRIVE_CLIENT_SECRET"],
+  airtable: ["AIRTABLE_CLIENT_ID", "AIRTABLE_CLIENT_SECRET"],
+  calendly: ["CALENDLY_CLIENT_ID", "CALENDLY_CLIENT_SECRET"],
+
   // Flow C - AI (3 connectors)
   "ai-chat": ["AI_CHAT_API_KEY", ""],
-  "mcp": ["MCP_API_KEY", ""],
-  "openai": ["OPENAI_API_KEY", ""],
+  mcp: ["MCP_API_KEY", ""],
+  openai: ["OPENAI_API_KEY", ""],
 };
 
 /**
@@ -1008,9 +1015,9 @@ function getOAuthCreds(
     return null;
   }
 
-  return { 
-    clientId: clientId || "", 
-    clientSecret: clientSecret || "" 
+  return {
+    clientId: clientId || "",
+    clientSecret: clientSecret || "",
   };
 }
 
@@ -1048,9 +1055,16 @@ function buildAuthUrlBuilder(provider: string, config: any) {
       if (config.pkce) {
         params.set("code_challenge_method", "S256");
       }
-      
+
       // Provider-specific additional params
-      const googleProviders = ["google", "gmail", "outlook", "google-calendar", "google-drive", "google-analytics"];
+      const googleProviders = [
+        "google",
+        "gmail",
+        "outlook",
+        "google-calendar",
+        "google-drive",
+        "google-analytics",
+      ];
       if (googleProviders.includes(provider)) {
         params.set("access_type", "offline");
         params.set("prompt", "consent");
@@ -1075,13 +1089,13 @@ function buildAuthUrlBuilder(provider: string, config: any) {
 const AUTH_URLS: Record<string, (clientId: string, redirectUri: string, state: string) => string> =
   (() => {
     const urls: Record<string, any> = {};
-    
+
     for (const [provider, config] of Object.entries(OAUTH_REGISTRY)) {
       if (config.authType === "oauth2" && config.endpoints.authorize) {
         urls[provider] = buildAuthUrlBuilder(provider, config);
       }
     }
-    
+
     return urls;
   })();
 
@@ -1090,8 +1104,8 @@ const AUTH_URLS: Record<string, (clientId: string, redirectUri: string, state: s
  * Generates OAuth authorization URL and returns it (frontend redirects).
  * Generates a CSRF state token stored ephemerally.
  */
-/** 
- * Provider ids that have OAuth authorize + token exchange wired 
+/**
+ * Provider ids that have OAuth authorize + token exchange wired
  * All 51 connectors classified into Flows A/B/C
  */
 const OAUTH_READY_PROVIDERS = new Set(Object.keys(AUTH_URLS));
@@ -1448,14 +1462,14 @@ app.get("/v1/connectors/:provider/callback", async (c) => {
 
     // --- FLOW CLASSIFICATION ---
     // Classify connector into Flow A/B/C for routing
-    const flowClassification = classifyConnector(provider);
-    const flowDescription = getFlowTypeDescription(flowClassification.flowType);
-    
+    const flowType = classifyConnector(provider);
+    const flowDescription = getFlowTypeDescription(flowType);
+
     // Add flow classification to metadata
-    metadata.flow_type = flowClassification.flowType;
+    metadata.flow_type = flowType;
     metadata.flow_description = flowDescription;
-    metadata.routing = flowClassification.routing;
-    
+    metadata.routing = flowType === "A" ? "pipeline" : flowType === "B" ? "knowledge" : "d1-buffer";
+
     if (tenantId) {
       try {
         await syncTenantConnectedConnector({
@@ -1464,21 +1478,24 @@ app.get("/v1/connectors/:provider/callback", async (c) => {
           tenantId,
           connectorId: provider,
           connected: true,
-          flowType: flowClassification.flowType,
+          flowType,
         });
       } catch (error) {
         console.warn(`[connectors] Failed to update tenant schema config for ${provider}:`, error);
       }
 
       // Trigger initial hydration based on flow type
-      if (flowClassification.flowType === "A" || flowClassification.flowType === "B") {
+      if (flowType === "A" || flowType === "B") {
         // Flow A/B: Trigger creamy sync → Pipeline → Spine
         c.executionCtx.waitUntil(
           triggerInitialConnectorHydration(c.env, tenantId, provider).catch((error) => {
-            console.error(`[connectors] Failed to queue initial creamy sync for ${provider}:`, error);
+            console.error(
+              `[connectors] Failed to queue initial creamy sync for ${provider}:`,
+              error
+            );
           })
         );
-      } else if (flowClassification.flowType === "C") {
+      } else if (flowType === "C") {
         // Flow C: Initialize D1 buffer (never direct to Spine)
         c.executionCtx.waitUntil(
           initializeD1Buffer(tenantId, provider, c.env).catch((error) => {
@@ -1488,18 +1505,22 @@ app.get("/v1/connectors/:provider/callback", async (c) => {
       }
     }
 
-    console.log(`[connectors] ✅ ${provider} connected for user ${userId} (Flow ${flowClassification.flowType})`);
+    console.log(`[connectors] ✅ ${provider} connected for user ${userId} (Flow ${flowType})`);
 
     // Redirect back to integrations page with success and flow info
     return c.json(
-      { 
-        success: true, 
+      {
+        success: true,
         provider,
-        flowType: flowClassification.flowType,
+        flowType,
         flowDescription,
-        routing: flowClassification.routing,
+        routing: flowType === "A" ? "pipeline" : flowType === "B" ? "knowledge" : "d1-buffer",
       },
-      { headers: { "X-Redirect-URL": `${origin}/integrations?connected=${provider}&flow=${flowClassification.flowType}` } }
+      {
+        headers: {
+          "X-Redirect-URL": `${origin}/integrations?connected=${provider}&flow=${flowType}`,
+        },
+      }
     );
   } catch (err: any) {
     console.error(`[connectors] callback error for ${provider}:`, err);

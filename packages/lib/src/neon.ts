@@ -3,8 +3,10 @@
  * Use @integratewise/db or direct Supabase client instead.
  */
 
-import type { SpineEvent } from "@integratewise/types";
 import { createClient, SupabaseClient } from "@supabase/supabase-js";
+
+// Deprecated type - kept for backward compatibility
+type SpineEvent = Record<string, any>;
 
 // Re-export for backward compatibility
 export interface DatabaseConfig {

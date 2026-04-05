@@ -1,9 +1,9 @@
 /**
  * BFF Transform Layer
- * 
+ *
  * Converts technical schema names to organic UI labels.
  * PRINCIPLE: Schema is Backend IP - Frontend NEVER sees entity_type or field names.
- * 
+ *
  * Backend sees: entity_type = "account", field = "health_score"
  * Frontend sees: section = "Accounts", label = "Health Score"
  */
@@ -16,7 +16,7 @@ import {
   entityToOrganicSection,
   type OrganicCapability,
   type ResolvedSchema,
-} from './schema';
+} from "./schema.js";
 
 // ═══════════════════════════════════════════════════════════════════════════════
 // TYPES
@@ -49,7 +49,7 @@ export interface UIField {
   /** Field value (transformed) */
   value: unknown;
   /** Display type */
-  type: 'text' | 'number' | 'date' | 'score' | 'currency' | 'status' | 'badge';
+  type: "text" | "number" | "date" | "score" | "currency" | "status" | "badge";
   /** Format options */
   format?: {
     currency?: string;
@@ -100,7 +100,7 @@ export function schemaToUISections(
 ): UISection[] {
   const configKey = DEPARTMENT_TO_CONFIG_KEY[schema.department] || schema.department;
   const capabilities = ORGANIC_CAPABILITY_MAP[configKey] || ORGANIC_CAPABILITY_MAP.BIZOPS;
-  
+
   return capabilities.map((cap, index) => ({
     id: cap.id,
     title: cap.title,
@@ -121,38 +121,37 @@ export function transformEntityForUI(
   schema: ResolvedSchema,
   entity: Record<string, unknown>
 ): UITransformedEntity {
-  const entityType = String(entity.entity_type || entity._entity_type || 'unknown');
+  const entityType = String(entity.entity_type || entity._entity_type || "unknown");
   const priorityFields = schema.priority_fields[entityType] || [];
-  
+
   // Get display name
   const displayName = String(
-    entity.name || entity.title || entity.company || entity.email || 'Unnamed'
+    entity.name || entity.title || entity.company || entity.email || "Unnamed"
   );
-  
+
   // Find which section this entity belongs to
   const configKey = DEPARTMENT_TO_CONFIG_KEY[schema.department] || schema.department;
   const capabilities = ORGANIC_CAPABILITY_MAP[configKey] || ORGANIC_CAPABILITY_MAP.BIZOPS;
-  const section = capabilities.find(cap => 
-    cap._entity_types?.includes(entityType)
-  ) || capabilities[0];
-  
+  const section =
+    capabilities.find((cap) => cap._entity_types?.includes(entityType)) || capabilities[0];
+
   // Transform fields
   const fields: UIField[] = priorityFields
-    .filter(field => entity[field] !== undefined)
-    .map(field => ({
+    .filter((field) => entity[field] !== undefined)
+    .map((field) => ({
       label: fieldToOrganicLabel(field),
       _field_name: field,
       value: transformFieldValue(field, entity[field]),
       type: inferFieldType(field, entity[field]),
       format: getFieldFormat(field),
     }));
-  
+
   return {
     display_name: displayName,
     _entity_type: entityType,
-    section_id: section?.id || 'general',
+    section_id: section?.id || "general",
     fields,
-    _raw: process.env.NODE_ENV === 'development' ? entity : undefined,
+    _raw: process.env.NODE_ENV === "development" ? entity : undefined,
   };
 }
 
@@ -163,7 +162,7 @@ export function transformEntitiesForUI(
   schema: ResolvedSchema,
   entities: Record<string, unknown>[]
 ): UITransformedEntity[] {
-  return entities.map(entity => transformEntityForUI(schema, entity));
+  return entities.map((entity) => transformEntityForUI(schema, entity));
 }
 
 /**
@@ -175,7 +174,7 @@ export function buildDashboardView(
 ): UIDashboardView {
   const sections = schemaToUISections(schema);
   const transformedEntities = transformEntitiesForUI(schema, entities);
-  
+
   // Group entities by section
   const entitiesBySection = new Map<string, UITransformedEntity[]>();
   for (const entity of transformedEntities) {
@@ -183,13 +182,13 @@ export function buildDashboardView(
     list.push(entity);
     entitiesBySection.set(entity.section_id, list);
   }
-  
+
   // Add entity counts to sections
-  const sectionsWithCounts = sections.map(section => ({
+  const sectionsWithCounts = sections.map((section) => ({
     ...section,
     entity_count: entitiesBySection.get(section.id)?.length || 0,
   }));
-  
+
   return {
     department: schema.department,
     industry: schema.industry,
@@ -197,7 +196,9 @@ export function buildDashboardView(
     entities: transformedEntities,
     summary: {
       total_entities: entities.length,
-      entity_types: Array.from(new Set(entities.map(e => String(e.entity_type || e._entity_type)))),
+      entity_types: Array.from(
+        new Set(entities.map((e) => String(e.entity_type || e._entity_type)))
+      ),
       last_updated: new Date().toISOString(),
     },
   };
@@ -209,122 +210,136 @@ export function buildDashboardView(
 
 function transformFieldValue(field: string, value: unknown): unknown {
   if (value === null || value === undefined) return null;
-  
+
   // Date formatting
-  if (field.includes('_date') || field.includes('_at')) {
-    if (typeof value === 'string') {
+  if (field.includes("_date") || field.includes("_at")) {
+    if (typeof value === "string") {
       const date = new Date(value);
       if (!isNaN(date.getTime())) {
-        return date.toLocaleDateString('en-US', {
-          month: 'short',
-          day: 'numeric',
-          year: 'numeric',
+        return date.toLocaleDateString("en-US", {
+          month: "short",
+          day: "numeric",
+          year: "numeric",
         });
       }
     }
   }
-  
+
   // Currency formatting
-  if (field === 'arr' || field === 'mrr' || field === 'acv' || field.includes('_amount') || field === 'value') {
-    const num = typeof value === 'string' ? parseFloat(value) : Number(value);
+  if (
+    field === "arr" ||
+    field === "mrr" ||
+    field === "acv" ||
+    field.includes("_amount") ||
+    field === "value"
+  ) {
+    const num = typeof value === "string" ? parseFloat(value) : Number(value);
     if (!isNaN(num)) {
-      return new Intl.NumberFormat('en-US', {
-        style: 'currency',
-        currency: 'USD',
-        notation: num >= 1000000 ? 'compact' : 'standard',
+      return new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: "USD",
+        notation: num >= 1000000 ? "compact" : "standard",
       }).format(num);
     }
   }
-  
+
   // Score formatting (0-100)
-  if (field.includes('_score') || field === 'health_score') {
-    const num = typeof value === 'string' ? parseFloat(value) : Number(value);
+  if (field.includes("_score") || field === "health_score") {
+    const num = typeof value === "string" ? parseFloat(value) : Number(value);
     if (!isNaN(num)) {
       return Math.round(num);
     }
   }
-  
+
   // Percentage formatting
-  if (field.includes('_rate') || field.includes('_percent') || field.endsWith('%')) {
-    const num = typeof value === 'string' ? parseFloat(value) : Number(value);
+  if (field.includes("_rate") || field.includes("_percent") || field.endsWith("%")) {
+    const num = typeof value === "string" ? parseFloat(value) : Number(value);
     if (!isNaN(num)) {
       return `${Math.round(num)}%`;
     }
   }
-  
+
   return value;
 }
 
-function inferFieldType(field: string, value: unknown): UIField['type'] {
-  if (field.includes('_score')) return 'score';
-  if (field === 'arr' || field === 'mrr' || field === 'acv' || field.includes('_amount') || field === 'value') return 'currency';
-  if (field.includes('_date') || field.includes('_at')) return 'date';
-  if (field === 'status' || field.includes('_status')) return 'status';
-  if (field.includes('_count') || field === 'amount' || typeof value === 'number') return 'number';
-  if (field.includes('_level') || field.includes('_tier') || field.includes('_risk')) return 'badge';
-  return 'text';
+function inferFieldType(field: string, value: unknown): UIField["type"] {
+  if (field.includes("_score")) return "score";
+  if (
+    field === "arr" ||
+    field === "mrr" ||
+    field === "acv" ||
+    field.includes("_amount") ||
+    field === "value"
+  )
+    return "currency";
+  if (field.includes("_date") || field.includes("_at")) return "date";
+  if (field === "status" || field.includes("_status")) return "status";
+  if (field.includes("_count") || field === "amount" || typeof value === "number") return "number";
+  if (field.includes("_level") || field.includes("_tier") || field.includes("_risk"))
+    return "badge";
+  return "text";
 }
 
-function getFieldFormat(field: string): UIField['format'] | undefined {
-  if (field === 'arr' || field === 'acv') {
-    return { currency: 'USD', decimals: 0 };
+function getFieldFormat(field: string): UIField["format"] | undefined {
+  if (field === "arr" || field === "acv") {
+    return { currency: "USD", decimals: 0 };
   }
-  if (field === 'mrr') {
-    return { currency: 'USD', decimals: 0 };
+  if (field === "mrr") {
+    return { currency: "USD", decimals: 0 };
   }
-  if (field.includes('_date')) {
-    return { dateFormat: 'MMM d, yyyy' };
+  if (field.includes("_date")) {
+    return { dateFormat: "MMM d, yyyy" };
   }
   return undefined;
 }
 
 function getIconForCapability(capabilityId: string): string {
   const icons: Record<string, string> = {
-    accounts: 'Users',
-    pipeline: 'TrendingUp',
-    activities: 'Activity',
-    territory: 'MapPin',
-    intel: 'Target',
-    campaigns: 'Megaphone',
-    leads: 'UserPlus',
-    content: 'FileText',
-    analytics: 'BarChart3',
-    delivery: 'Truck',
-    quality: 'ShieldCheck',
-    engineering: 'Code',
-    feedback: 'MessageSquare',
-    revenue: 'DollarSign',
-    expenses: 'CreditCard',
-    reporting: 'FileBarChart',
-    vendors: 'Building',
-    tickets: 'Ticket',
-    knowledge: 'BookOpen',
-    operations: 'Settings',
-    purchasing: 'ShoppingCart',
-    spend: 'PieChart',
-    renewals: 'RefreshCw',
-    strategy: 'Compass',
-    projects: 'FolderKanban',
-    coordination: 'UsersRound',
-    infrastructure: 'Server',
-    security: 'Lock',
-    insights: 'Lightbulb',
-    students: 'GraduationCap',
-    courses: 'BookMarked',
-    tasks: 'CheckSquare',
-    goals: 'Target',
-    calendar: 'Calendar',
-    reflection: 'PenTool',
-    forecast: 'TrendingUp',
-    attribution: 'Share2',
-    process: 'Workflow',
-    planning: 'CalendarDays',
-    support: 'LifeBuoy',
-    engagement: 'Handshake',
-    risks: 'AlertTriangle',
-    initiatives: 'Rocket',
+    accounts: "Users",
+    pipeline: "TrendingUp",
+    activities: "Activity",
+    territory: "MapPin",
+    intel: "Target",
+    campaigns: "Megaphone",
+    leads: "UserPlus",
+    content: "FileText",
+    analytics: "BarChart3",
+    delivery: "Truck",
+    quality: "ShieldCheck",
+    engineering: "Code",
+    feedback: "MessageSquare",
+    revenue: "DollarSign",
+    expenses: "CreditCard",
+    reporting: "FileBarChart",
+    vendors: "Building",
+    tickets: "Ticket",
+    knowledge: "BookOpen",
+    operations: "Settings",
+    purchasing: "ShoppingCart",
+    spend: "PieChart",
+    renewals: "RefreshCw",
+    strategy: "Compass",
+    projects: "FolderKanban",
+    coordination: "UsersRound",
+    infrastructure: "Server",
+    security: "Lock",
+    insights: "Lightbulb",
+    students: "GraduationCap",
+    courses: "BookMarked",
+    tasks: "CheckSquare",
+    goals: "Target",
+    calendar: "Calendar",
+    reflection: "PenTool",
+    forecast: "TrendingUp",
+    attribution: "Share2",
+    process: "Workflow",
+    planning: "CalendarDays",
+    support: "LifeBuoy",
+    engagement: "Handshake",
+    risks: "AlertTriangle",
+    initiatives: "Rocket",
   };
-  return icons[capabilityId] || 'Box';
+  return icons[capabilityId] || "Box";
 }
 
 // ═══════════════════════════════════════════════════════════════════════════════
@@ -354,15 +369,13 @@ export function buildBFFResponse(
   _debug?: unknown;
 } {
   const view = buildDashboardView(schema, spineData);
-  
+
   // Apply section filter if provided
   if (options?.sectionFilter) {
-    view.sections = view.sections.filter(s => options.sectionFilter!.includes(s.id));
-    view.entities = view.entities.filter(e => 
-      view.sections.some(s => s.id === e.section_id)
-    );
+    view.sections = view.sections.filter((s) => options.sectionFilter!.includes(s.id));
+    view.entities = view.entities.filter((e) => view.sections.some((s) => s.id === e.section_id));
   }
-  
+
   const response: {
     view: UIDashboardView;
     meta: {
@@ -379,14 +392,14 @@ export function buildBFFResponse(
       entity_count: spineData.length,
     },
   };
-  
-  if (options?.debug && process.env.NODE_ENV === 'development') {
+
+  if (options?.debug && process.env.NODE_ENV === "development") {
     response._debug = {
       entity_types: schema.entity_types,
       priority_fields: schema.priority_fields,
     };
   }
-  
+
   return response;
 }
 
@@ -410,18 +423,18 @@ export function buildConnectorFetchConfig(
   filters?: Record<string, string>;
 } {
   const priorityFields = schema.priority_fields[entityType] || [];
-  
+
   // Group fields by common patterns for connector optimization
-  const standardFields = priorityFields.filter(f => 
-    !f.includes('_') || ['name', 'title', 'email', 'status'].includes(f)
+  const standardFields = priorityFields.filter(
+    (f) => !f.includes("_") || ["name", "title", "email", "status"].includes(f)
   );
-  const customFields = priorityFields.filter(f => 
-    f.includes('_') && !['name', 'title', 'email', 'status'].includes(f)
+  const customFields = priorityFields.filter(
+    (f) => f.includes("_") && !["name", "title", "email", "status"].includes(f)
   );
-  
+
   return {
     fields: [...standardFields, ...customFields],
-    expands: entityType === 'account' ? ['contacts', 'opportunities'] : undefined,
+    expands: entityType === "account" ? ["contacts", "opportunities"] : undefined,
   };
 }
 
@@ -430,23 +443,23 @@ export function buildConnectorFetchConfig(
  */
 export function getRequiredConnectors(schema: ResolvedSchema): string[] {
   const connectors = new Set<string>();
-  
+
   for (const entityType of schema.entity_types) {
     // Map entity types to connector capabilities
-    if (['account', 'contact', 'opportunity', 'lead'].includes(entityType)) {
-      connectors.add('crm'); // Salesforce, HubSpot
+    if (["account", "contact", "opportunity", "lead"].includes(entityType)) {
+      connectors.add("crm"); // Salesforce, HubSpot
     }
-    if (['ticket', 'engagement'].includes(entityType)) {
-      connectors.add('support'); // Zendesk, Intercom
+    if (["ticket", "engagement"].includes(entityType)) {
+      connectors.add("support"); // Zendesk, Intercom
     }
-    if (['task', 'note', 'activity'].includes(entityType)) {
-      connectors.add('productivity'); // Asana, Monday
+    if (["task", "note", "activity"].includes(entityType)) {
+      connectors.add("productivity"); // Asana, Monday
     }
-    if (['invoice', 'payment', 'contract'].includes(entityType)) {
-      connectors.add('finance'); // Stripe, NetSuite
+    if (["invoice", "payment", "contract"].includes(entityType)) {
+      connectors.add("finance"); // Stripe, NetSuite
     }
   }
-  
+
   return Array.from(connectors);
 }
 
@@ -458,7 +471,4 @@ export {
   entityToOrganicSection,
 };
 
-export type {
-  OrganicCapability,
-  ResolvedSchema,
-};
+export type { OrganicCapability, ResolvedSchema };

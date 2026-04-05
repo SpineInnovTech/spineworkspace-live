@@ -1,6 +1,6 @@
 /**
  * IntegrateWise Types Package
- * 
+ *
  * Shared TypeScript types for all services and applications.
  */
 
@@ -8,11 +8,11 @@
 // Core Types
 // ============================================================================
 
-export * from './billing';
-export * from './adaptive-schema';
-export * from './spine_contracts';
-export * from './unified-connector-registry';
-export * from './success-schema';
+export * from "./billing.js";
+export * from "./adaptive-schema.js";
+export * from "./spine_contracts.js";
+export * from "./unified-connector-registry.js";
+export * from "./success-schema.js";
 
 export {
   FLOW_CHARACTERISTICS,
@@ -21,7 +21,7 @@ export {
   createStoredClassification,
   getFlowRouting,
   getFlowTypeDescription,
-} from './flow-classifier';
+} from "./flow-classifier.js";
 
 export type {
   ClassifyConnectorInput,
@@ -31,26 +31,26 @@ export type {
   FlowRoutingDecision,
   SimpleFlowClassification,
   StoredFlowClassification,
-} from './flow-classifier';
+} from "./flow-classifier.js";
 
 // ============================================================================
 // Sync & Entitlements (NEW)
 // ============================================================================
 
-export * from './sync-entitlements';
+export * from "./sync-entitlements.js";
 
 // ============================================================================
 // Spine Entities
 // ============================================================================
 
 // Schema-driven architecture (new)
-export * from './schema';
-export * from './schema-accessor';
-export * from './bff-transform';
+export * from "./schema.js";
+export * from "./schema-accessor.js";
+export * from "./bff-transform.js";
 
 // ============================================================================
 // Utility Types
 // ============================================================================
 
-export * from './wiring-constants';
-export * from './schema-updater';
+export * from "./wiring-constants.js";
+export * from "./schema-updater.js";

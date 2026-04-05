@@ -11,6 +11,9 @@
     "test:watch": "vitest"
   },
   "dependencies": {
+    "@integratewise/accelerators": "workspace:*",
+    "@integratewise/lib": "workspace:*",
+    "@integratewise/types": "workspace:*",
     "@neondatabase/serverless": "^0.10.4",
     "@supabase/supabase-js": "^2.48.0",
     "hono": "^4.12.4",

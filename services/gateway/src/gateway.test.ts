@@ -14,9 +14,9 @@ import { createHmac } from "node:crypto";
 
 // Mock sub-services imported by gateway
 const { mockAdminFetch, mockBillingFetch, mockTenantsFetch } = vi.hoisted(() => ({
-  mockAdminFetch: vi.fn(() => new Response("admin ok")),
-  mockBillingFetch: vi.fn(() => new Response("billing ok")),
-  mockTenantsFetch: vi.fn(() => new Response("tenants ok")),
+  mockAdminFetch: vi.fn((_req?: Request) => new Response("admin ok")),
+  mockBillingFetch: vi.fn((_req?: Request) => new Response("billing ok")),
+  mockTenantsFetch: vi.fn((_req?: Request) => new Response("tenants ok")),
 }));
 
 vi.mock("../../admin/src/index", () => ({

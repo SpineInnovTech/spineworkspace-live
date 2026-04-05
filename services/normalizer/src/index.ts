@@ -39,7 +39,7 @@ import {
   getAllowedFieldSetForEntity,
   pruneRecordToResolvedSchema,
   type ResolvedAdaptiveSchema,
-} from "../../../packages/types/src/adaptive-schema";
+} from "@integratewise/types";
 
 // NEW: Schema Accessor for S3, S5, S6 stages
 import {
@@ -47,9 +47,7 @@ import {
   createSchemaAccessor,
   type ResolvedSchema,
   type ValidationError,
-  normalizeDepartmentId,
-  generateSchemaCacheKey,
-} from "../../../packages/types/src/schema-accessor";
+} from "@integratewise/types";
 export interface Env {
   PIPELINE_QUEUE: Queue;
   KNOWLEDGE_QUEUE: Queue;

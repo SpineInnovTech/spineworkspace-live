@@ -1,6 +1,6 @@
 /**
  * Sync Queue Producer
- * 
+ *
  * Enqueues sync requests after entitlement validation.
  * Handles idempotency, correlation tracking, and field scoping.
  */
@@ -12,10 +12,10 @@ import type {
   SyncMetadata,
   SchemaContext,
   FieldScope,
-} from '@integratewise/types';
-import { ACCELERATOR_SYNC_REGISTRY } from '@integratewise/accelerators';
-import { SyncEntitlementGate } from './entitlement-gate';
-import { generateCorrelationId, generateMessageId, logWithContext } from '@integratewise/lib';
+} from "@integratewise/types";
+import { ACCELERATOR_SYNC_REGISTRY } from "@integratewise/accelerators";
+import { SyncEntitlementGate } from "./entitlement-gate";
+import { generateCorrelationId, generateMessageId, logWithContext } from "@integratewise/lib";
 
 export interface QueueProducerConfig {
   idempotencyTtlSeconds: number;
@@ -32,21 +32,15 @@ export class SyncQueueProducer {
   /**
    * Enqueue a sync request after validation
    */
-  async enqueueSync(
-    tenantId: string,
-    request: SyncRequest
-  ): Promise<EnqueueResult> {
+  async enqueueSync(tenantId: string, request: SyncRequest): Promise<EnqueueResult> {
     const correlationId = generateCorrelationId();
 
     try {
       // 1. Validate entitlements
-      const entitlementCheck = await this.entitlementGate.validateSyncRequest(
-        tenantId,
-        request
-      );
+      const entitlementCheck = await this.entitlementGate.validateSyncRequest(tenantId, request);
 
       if (!entitlementCheck.allowed) {
-        logWithContext(correlationId, 'warn', 'Sync request blocked by entitlement', {
+        logWithContext(correlationId, "warn", "Sync request blocked by entitlement", {
           tenant_id: tenantId,
           reason: entitlementCheck.reason,
           upgrade_required: entitlementCheck.upgradeRequired,
@@ -64,7 +58,7 @@ export class SyncQueueProducer {
       // 2. Resolve accelerator
       const accelerator = ACCELERATOR_SYNC_REGISTRY[request.acceleratorId];
       if (!accelerator) {
-        logWithContext(correlationId, 'error', 'Unknown accelerator', {
+        logWithContext(correlationId, "error", "Unknown accelerator", {
           tenant_id: tenantId,
           accelerator_id: request.acceleratorId,
         });
@@ -85,9 +79,9 @@ export class SyncQueueProducer {
       // 4. Check idempotency
       const idempotencyKey = this.buildIdempotencyKey(tenantId, request);
       const existing = await this.kv.get(idempotencyKey);
-      
+
       if (existing) {
-        logWithContext(correlationId, 'info', 'Duplicate sync request deduplicated', {
+        logWithContext(correlationId, "info", "Duplicate sync request deduplicated", {
           tenant_id: tenantId,
           idempotency_key: idempotencyKey,
         });
@@ -96,7 +90,7 @@ export class SyncQueueProducer {
           success: true,
           deduplicated: true,
           correlation_id: correlationId,
-          error: 'Duplicate sync request detected',
+          error: "Duplicate sync request detected",
         };
       }
 
@@ -126,7 +120,7 @@ export class SyncQueueProducer {
 
       // 6. Enqueue to SYNC_QUEUE
       await this.queue.send(envelope, {
-        contentType: 'application/json',
+        contentType: "json",
       });
 
       // 7. Set idempotency key
@@ -137,9 +131,9 @@ export class SyncQueueProducer {
       await this.kv.put(idempotencyKey, messageId, { expirationTtl: ttl });
 
       // 8. Log success
-      logWithContext(correlationId, 'info', 'Sync enqueued successfully', {
+      logWithContext(correlationId, "info", "Sync enqueued successfully", {
         tenant_id: tenantId,
-        queue: 'SYNC_QUEUE',
+        queue: "SYNC_QUEUE",
         message_id: messageId,
         accelerator: request.acceleratorId,
         sync_type: request.syncType,
@@ -151,16 +145,15 @@ export class SyncQueueProducer {
         correlation_id: correlationId,
         message_id: messageId,
       };
-
     } catch (error) {
-      logWithContext(correlationId, 'error', 'Failed to enqueue sync', {
+      logWithContext(correlationId, "error", "Failed to enqueue sync", {
         tenant_id: tenantId,
-        error: error instanceof Error ? error.message : 'Unknown error',
+        error: error instanceof Error ? error.message : "Unknown error",
       });
 
       return {
         success: false,
-        error: 'Internal error enqueueing sync',
+        error: "Internal error enqueueing sync",
         correlation_id: correlationId,
       };
     }
@@ -169,13 +162,10 @@ export class SyncQueueProducer {
   /**
    * Enqueue multiple syncs (batch operation)
    */
-  async enqueueBatch(
-    tenantId: string,
-    requests: SyncRequest[]
-  ): Promise<EnqueueResult[]> {
+  async enqueueBatch(tenantId: string, requests: SyncRequest[]): Promise<EnqueueResult[]> {
     // Validate all requests first
     const results: EnqueueResult[] = [];
-    
+
     for (const request of requests) {
       const result = await this.enqueueSync(tenantId, request);
       results.push(result);
@@ -188,16 +178,14 @@ export class SyncQueueProducer {
    * Build schema context from accelerator scope
    */
   private buildSchemaContext(
-    scope: import('@integratewise/types').AcceleratorSyncScope,
-    entitlements: import('@integratewise/types').SyncEntitlements
+    scope: import("@integratewise/types").AcceleratorSyncScope,
+    entitlements: import("@integratewise/types").SyncEntitlements
   ): SchemaContext {
     // Filter entity types by entitlements
-    const allowedEntityTypes = [
-      ...scope.primaryEntities,
-      ...scope.secondaryEntities,
-    ].filter((et) =>
-      entitlements.allowedEntityTypes.includes('*') ||
-      entitlements.allowedEntityTypes.includes(et)
+    const allowedEntityTypes = [...scope.primaryEntities, ...scope.secondaryEntities].filter(
+      (et) =>
+        entitlements.allowedEntityTypes.includes("*") ||
+        entitlements.allowedEntityTypes.includes(et)
     );
 
     // Build field scopes for allowed entities only
@@ -218,19 +206,16 @@ export class SyncQueueProducer {
   /**
    * Build idempotency key for deduplication
    */
-  private buildIdempotencyKey(
-    tenantId: string,
-    request: SyncRequest
-  ): string {
+  private buildIdempotencyKey(tenantId: string, request: SyncRequest): string {
     // Include key fields that make a sync unique
     const keyParts = [
-      'sync',
+      "sync",
       tenantId,
       request.connectorId,
       request.acceleratorId,
       request.syncType,
       request.payload.checksum,
     ];
-    return keyParts.join(':');
+    return keyParts.join(":");
   }
 }

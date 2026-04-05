@@ -2,7 +2,7 @@ import {
   getAllowedFieldSetForEntity,
   pruneRecordToResolvedSchema,
   type ResolvedAdaptiveSchema,
-} from "../../../packages/types/src/adaptive-schema";
+} from "@integratewise/types";
 
 /**
  * Section 6 — NORMALIZER ACCELERATOR (Universal Normalizer Pack)

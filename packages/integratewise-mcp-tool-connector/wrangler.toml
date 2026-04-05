@@ -12,3 +12,7 @@ ENVIRONMENT = "production"
 
 [ai]
 binding = "AI"
+
+[dev]
+port = 8801
+inspector_port = 9262
