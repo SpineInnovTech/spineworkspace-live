@@ -592,8 +592,21 @@ app.post("/conversations/:id/archive", async (c) => {
     let memoryResult = { extracted: 0, saved: [] as string[] };
     if (extractMemories) {
       try {
-        // TODO: Wire memory extraction pipeline
-        console.log(`Memory extraction requested for conversation ${conversationId}`);
+        const { triageConversation } = await import("./triage-bot");
+        const triageResult = await triageConversation(conversationId, tenantId, userId, {
+          DB: c.env.DB,
+          DATABASE_URL: c.env.SUPABASE_URL
+            ? `postgresql://postgres:${c.env.SUPABASE_SERVICE_ROLE_KEY}@${new URL(c.env.SUPABASE_URL).hostname}:5432/postgres`
+            : "",
+          AI: (c.env as any).AI,
+          OPENROUTER_API_KEY: (c.env as any).OPENROUTER_API_KEY,
+          SLACK_BOT_TOKEN: (c.env as any).SLACK_BOT_TOKEN,
+          SLACK_TRIAGE_CHANNEL: (c.env as any).SLACK_TRIAGE_CHANNEL,
+        });
+        memoryResult = { extracted: triageResult.extracted, saved: triageResult.triageIds };
+        console.log(
+          `[TriageBot] Extracted ${triageResult.extracted} items from conversation ${conversationId}`
+        );
       } catch (memErr: any) {
         console.error("Memory extraction failed (non-blocking):", memErr.message);
       }
@@ -853,13 +866,22 @@ app.post("/conversations/:id/extract-memories", async (c) => {
 
     if (convResults.length === 0) return c.json({ error: "Conversation not found" }, 404);
 
-    const result = { extracted: 0, saved: [] as string[] };
-    // TODO: Wire memory extraction pipeline
+    const { triageConversation } = await import("./triage-bot");
+    const triageResult = await triageConversation(conversationId, tenantId, userId, {
+      DB: c.env.DB,
+      DATABASE_URL: c.env.SUPABASE_URL
+        ? `postgresql://postgres:${c.env.SUPABASE_SERVICE_ROLE_KEY}@${new URL(c.env.SUPABASE_URL).hostname}:5432/postgres`
+        : "",
+      AI: (c.env as any).AI,
+      OPENROUTER_API_KEY: (c.env as any).OPENROUTER_API_KEY,
+      SLACK_BOT_TOKEN: (c.env as any).SLACK_BOT_TOKEN,
+      SLACK_TRIAGE_CHANNEL: (c.env as any).SLACK_TRIAGE_CHANNEL,
+    });
 
     return c.json({
       success: true,
-      extracted: result.extracted,
-      memory_ids: result.saved,
+      extracted: triageResult.extracted,
+      memory_ids: triageResult.triageIds,
     });
   } catch (err: any) {
     return c.json({ error: "Failed to extract memories", message: err.message }, 500);

@@ -1,5 +1,5 @@
 /**
- * IntegrateWise — Universal Cognitive Operating System
+ * IntegrateWise — Knowledge Workspace empowered by AI and the Spine
  *
  * Unified entry point merging:
  *   - Marketing site (Anti-Gravity design, Dir 1)

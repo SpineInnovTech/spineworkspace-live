@@ -41,27 +41,27 @@ const queryClient = new QueryClient({
 // ─── Mock Workspace App (for local development testing) ──────
 
 // Auth
-import { AuthProvider, useAuth, type OnboardingMetadata } from "@/components/auth/auth-provider";
+import { AuthProvider, useAuth, type OnboardingMetadata } from "@/components/core/auth/auth-provider";
 
 // API Client (v3.5 wiring)
 import { initApiClient } from "@/lib/api-client";
 
 // Spine + Goal Framework
-import { SpineProvider, useSpine } from "@/components/spine/spine-client";
-import { GoalProvider } from "@/components/goal-framework/goal-context";
+import { SpineProvider, useSpine } from "@/components/l2/spine/spine-client";
+import { GoalProvider } from "@/components/l2/goal-framework/goal-context";
 
 // Core App Components
-import { LoginPage } from "@/components/auth/login-page";
-import { SignUpPage } from "@/components/auth/signup-page";
+import { LoginPage } from "@/components/core/auth/login-page";
+import { SignUpPage } from "@/components/core/auth/signup-page";
 // Onboarding Flow (Clean Architecture)
-import { OnboardingFlow } from "@/components/onboarding/OnboardingFlow";
-import { LoaderPhase1 } from "@/components/workspace/loader-phase1";
-import { WorkspaceShellNew } from "@/components/workspace/workspace-shell-new";
-import { HydrationFabric } from "@/components/hydration";
-import { HelpWidget } from "@/components/support/help-widget";
+import { OnboardingFlow } from "@/components/activation/onboarding/OnboardingFlow";
+import { LoaderPhase1 } from "@/components/l1/workspace/loader-phase1";
+import { WorkspaceShellNew } from "@/components/l1/workspace/workspace-shell-new";
+import { HydrationFabric } from "@/components/core/hydration";
+import { HelpWidget } from "@/components/common/support/help-widget";
 
 // Types
-import type { Domain } from "@/components/workspace/workspace-config";
+import type { Domain } from "@/components/l1/workspace/workspace-config";
 
 // ─── Domain/Department → View Context (CTX) ────────────────────────────────
 // In IntegrateWise's 12×11 model, Department (trait) drives the CTX. Domain is the
@@ -290,9 +290,7 @@ function WorkspaceApp() {
         return (
           user?.user_metadata?.tenant_id ||
           user?.app_metadata?.tenant_id ||
-          // Safe fallback for local/dev: treat user as tenant when metadata isn't wired yet.
-          user?.id ||
-          "default"
+          ""
         );
       },
       getUserId: () => authRef.current.user?.id || null,
@@ -357,8 +355,6 @@ function WorkspaceApp() {
           connectedApps,
           userName: source?.userName || "User",
           role: source?.userRole || source?.domain || "CUSTOMER_SUCCESS",
-          orgType: "PRODUCT",
-          activeCtx: resolveViewContext(restoredDomain, source?.department) as any,
         })
         .catch((err) => console.error("[AppShell] Spine init for returning user:", err));
       setStage("workspace");
@@ -469,8 +465,6 @@ function WorkspaceApp() {
           connectedApps,
           userName: source?.userName || "User",
           role: source?.userRole || source?.domain || restoredDomain,
-          orgType: "PRODUCT",
-          activeCtx: resolveViewContext(restoredDomain, source?.department) as any,
         })
         .catch((err) => console.error("[AppShell] Spine init after onboarding:", err));
     }

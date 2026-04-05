@@ -1,4 +1,4 @@
-import { DOMAIN_CONFIGS, type Domain } from "@/components/workspace/workspace-config";
+import { DOMAIN_CONFIGS, type Domain } from "@/components/l1/workspace/workspace-config";
 
 export type UiAuditStatus = "keep" | "restyle" | "replace" | "retire";
 
@@ -269,8 +269,8 @@ export const APP_STAGE_AUDIT_ENTRIES: UiRouteAuditEntry[] = [
     label: "App Login",
     scope: "auth",
     domain: "GLOBAL",
-    currentSource: "@/components/auth/login-page",
-    targetSource: "@/components/auth/login-page + enterprise form primitives",
+    currentSource: "@/components/core/auth/login-page",
+    targetSource: "@/components/core/auth/login-page + enterprise form primitives",
     status: "restyle",
   },
   {
@@ -279,8 +279,8 @@ export const APP_STAGE_AUDIT_ENTRIES: UiRouteAuditEntry[] = [
     label: "App Signup",
     scope: "auth",
     domain: "GLOBAL",
-    currentSource: "@/components/auth/signup-page",
-    targetSource: "@/components/auth/signup-page + enterprise form primitives",
+    currentSource: "@/components/core/auth/signup-page",
+    targetSource: "@/components/core/auth/signup-page + enterprise form primitives",
     status: "restyle",
   },
   {
@@ -289,8 +289,8 @@ export const APP_STAGE_AUDIT_ENTRIES: UiRouteAuditEntry[] = [
     label: "Onboarding Flow",
     scope: "auth",
     domain: "GLOBAL",
-    currentSource: "@/components/onboarding/OnboardingFlow",
-    targetSource: "@/components/onboarding/* + enterprise shell",
+    currentSource: "@/components/activation/onboarding/OnboardingFlow",
+    targetSource: "@/components/activation/onboarding/* + enterprise shell",
     status: "restyle",
   },
   {
@@ -299,8 +299,8 @@ export const APP_STAGE_AUDIT_ENTRIES: UiRouteAuditEntry[] = [
     label: "Loader Phase 1",
     scope: "auth",
     domain: "GLOBAL",
-    currentSource: "@/components/workspace/loader-phase1",
-    targetSource: "@/components/workspace/loader-phase1 + enterprise loading states",
+    currentSource: "@/components/l1/workspace/loader-phase1",
+    targetSource: "@/components/l1/workspace/loader-phase1 + enterprise loading states",
     status: "restyle",
   },
   {
@@ -309,7 +309,7 @@ export const APP_STAGE_AUDIT_ENTRIES: UiRouteAuditEntry[] = [
     label: "Authenticated Workspace",
     scope: "auth",
     domain: "GLOBAL",
-    currentSource: "@/AppShell -> @/components/workspace/workspace-shell-new",
+    currentSource: "@/AppShell -> @/components/l1/workspace/workspace-shell-new",
     targetSource: "@/AppShell -> enterprise shell + canonical content router",
     status: "restyle",
   },
@@ -322,8 +322,8 @@ export const SPECIAL_ROUTE_AUDIT_ENTRIES: UiRouteAuditEntry[] = [
     label: "Workspace Settings Alias",
     scope: "workspace",
     domain: "GLOBAL",
-    currentSource: "@/components/workspace/workspace-shell-new",
-    targetSource: "@/components/workspace/workspace-shell-new",
+    currentSource: "@/components/l1/workspace/workspace-shell-new",
+    targetSource: "@/components/l1/workspace/workspace-shell-new",
     status: "keep",
     notes: "Alias resolves to /app/work/settings inside the shell.",
   },
@@ -333,26 +333,26 @@ export const SPECIAL_ROUTE_AUDIT_ENTRIES: UiRouteAuditEntry[] = [
     label: "OAuth Callback",
     scope: "integration",
     domain: "GLOBAL",
-    currentSource: "@/components/connectors/oauth-callback",
-    targetSource: "@/components/connectors/oauth-callback + enterprise feedback states",
+    currentSource: "@/components/connectivity/connectors/oauth-callback",
+    targetSource: "@/components/connectivity/connectors/oauth-callback + enterprise feedback states",
     status: "restyle",
   },
 ];
 
 const WORKSPACE_DOMAIN_SOURCES: Record<Domain, string> = {
-  CUSTOMER_SUCCESS: "@/components/onboarding/role-domain/account-success/modules",
-  SALES: "@/components/onboarding/role-domain/salesops/modules",
-  REVOPS: "@/components/onboarding/role-domain/revops/modules",
-  MARKETING: "@/components/onboarding/role-domain/marketing/modules",
-  PRODUCT_ENGINEERING: "@/components/onboarding/role-domain/product-engineering/modules",
-  FINANCE: "@/components/onboarding/role-domain/finance/modules",
-  SERVICE: "@/components/onboarding/role-domain/service/modules",
-  PROCUREMENT: "@/components/onboarding/role-domain/procurement/modules",
-  IT_ADMIN: "@/components/onboarding/role-domain/it-admin/modules",
-  STUDENT_TEACHER: "@/components/onboarding/role-domain/student-teacher/modules",
+  CUSTOMER_SUCCESS: "@/components/activation/onboarding/role-domain/account-success/modules",
+  SALES: "@/components/activation/onboarding/role-domain/salesops/modules",
+  REVOPS: "@/components/activation/onboarding/role-domain/revops/modules",
+  MARKETING: "@/components/activation/onboarding/role-domain/marketing/modules",
+  PRODUCT_ENGINEERING: "@/components/activation/onboarding/role-domain/product-engineering/modules",
+  FINANCE: "@/components/activation/onboarding/role-domain/finance/modules",
+  SERVICE: "@/components/activation/onboarding/role-domain/service/modules",
+  PROCUREMENT: "@/components/activation/onboarding/role-domain/procurement/modules",
+  IT_ADMIN: "@/components/activation/onboarding/role-domain/it-admin/modules",
+  STUDENT_TEACHER: "@/components/activation/onboarding/role-domain/student-teacher/modules",
   BIZOPS:
-    "@/components/onboarding/role-domain/business-ops/modules + @/components/onboarding/role-domain/bizops/modules",
-  PERSONAL: "@/components/onboarding/role-domain/business-ops/modules",
+    "@/components/activation/onboarding/role-domain/business-ops/modules + @/components/activation/onboarding/role-domain/bizops/modules",
+  PERSONAL: "@/components/activation/onboarding/role-domain/business-ops/modules",
 };
 
 function buildWorkspaceRouteAuditEntries(): UiRouteAuditEntry[] {
@@ -375,7 +375,7 @@ function buildWorkspaceRouteAuditEntries(): UiRouteAuditEntry[] {
         scope: "workspace" as const,
         domain: config.domain,
         currentSource: WORKSPACE_DOMAIN_SOURCES[config.domain],
-        targetSource: "@/components/workspace/workspace-shell-new + canonical ui primitives",
+        targetSource: "@/components/l1/workspace/workspace-shell-new + canonical ui primitives",
         status: "restyle" as const,
         notes:
           config.domain === "PERSONAL"
@@ -967,17 +967,17 @@ export const LEGACY_UI_ENTRYPOINTS: UiComponentAuditEntry[] = [
   },
   {
     id: "legacy-onboarding-flow",
-    entrypoint: "@/components/onboarding/onboarding-flow-new",
+    entrypoint: "@/components/activation/onboarding/onboarding-flow-new",
     category: "legacy-route",
-    currentSource: "@/components/onboarding/onboarding-flow-new",
-    targetSource: "@/components/onboarding/OnboardingFlow",
+    currentSource: "@/components/activation/onboarding/onboarding-flow-new",
+    targetSource: "@/components/activation/onboarding/OnboardingFlow",
     status: "retire",
   },
   {
     id: "legacy-engine-branch",
-    entrypoint: "@/components/legacy-engine/*",
+    entrypoint: "@/components/legacy/legacy-engine/*",
     category: "legacy-branch",
-    currentSource: "@/components/legacy-engine/*",
+    currentSource: "@/components/legacy/legacy-engine/*",
     targetSource: "retire",
     status: "retire",
   },

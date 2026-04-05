@@ -48,6 +48,7 @@ export const ENTITY_TYPE_TO_TABLE: Record<string, SpineTarget> = {
 
   // ── Customer Success ──
   account_health: { schema: "cs", table: "account_health", pk: "health_id" },
+  account_master: { schema: "cs", table: "account_master", pk: "account_id" },
   renewal: { schema: "cs", table: "renewal", pk: "renewal_id" },
   renewal_tracker: { schema: "cs", table: "renewal", pk: "renewal_id" },
   outcome: { schema: "cs", table: "outcome", pk: "outcome_id" },
@@ -59,6 +60,15 @@ export const ENTITY_TYPE_TO_TABLE: Record<string, SpineTarget> = {
   generated_insight: { schema: "cs", table: "generated_insight", pk: "insight_id" },
   initiative: { schema: "cs", table: "initiative", pk: "initiative_id" },
   task: { schema: "cs", table: "task", pk: "task_id" },
+  task_item: { schema: "cs", table: "task", pk: "task_id" },
+  engagement: { schema: "cs", table: "engagement", pk: "engagement_id" },
+  engagement_log: { schema: "cs", table: "engagement_log", pk: "engagement_id" },
+  success_plan: { schema: "cs", table: "success_plan", pk: "plan_id" },
+  business_context: { schema: "cs", table: "business_context", pk: "context_id" },
+  strategic_objective: { schema: "cs", table: "strategic_objective", pk: "objective_id" },
+  capability: { schema: "cs", table: "capability", pk: "capability_id" },
+  api_portfolio: { schema: "cs", table: "api_portfolio", pk: "api_id" },
+  people_team: { schema: "cs", table: "people_team", pk: "person_id" },
 
   // ── Support ──
   ticket: { schema: "support", table: "ticket", pk: "ticket_id" },
@@ -100,6 +110,109 @@ export const ENTITY_TYPE_TO_TABLE: Record<string, SpineTarget> = {
   work_order: { schema: "svc", table: "work_order", pk: "work_order_id" },
   asset: { schema: "svc", table: "asset", pk: "asset_id" },
   field_technician: { schema: "svc", table: "field_technician", pk: "tech_id" },
+
+  // ── BizOps ──
+  activity: { schema: "bizops", table: "activity", pk: "activity_id" },
+  workflow: { schema: "bizops", table: "workflow", pk: "workflow_id" },
+  okr: { schema: "bizops", table: "okr", pk: "okr_id" },
+  cross_dept_initiative: { schema: "bizops", table: "cross_dept_initiative", pk: "initiative_id" },
+  ops_metric: { schema: "bizops", table: "ops_metric", pk: "metric_id" },
+
+  // ── Sales (extended) ──
+  lead: { schema: "sales", table: "lead", pk: "lead_id" },
+  pipeline_stage: { schema: "sales", table: "pipeline_stage", pk: "stage_id" },
+  quote: { schema: "sales", table: "quote", pk: "quote_id" },
+  sales_sequence: { schema: "sales", table: "sales_sequence", pk: "sequence_id" },
+  call_log: { schema: "sales", table: "call_log", pk: "call_id" },
+  email_sequence: { schema: "sales", table: "email_sequence", pk: "sequence_id" },
+  competitor_intel: { schema: "sales", table: "competitor_intel", pk: "intel_id" },
+
+  // ── RevOps (extended) ──
+  territory: { schema: "revops", table: "territory", pk: "territory_id" },
+  comp_plan: { schema: "revops", table: "comp_plan", pk: "plan_id" },
+  revenue_metric: { schema: "revops", table: "revenue_metric", pk: "metric_id" },
+  attribution: { schema: "revops", table: "attribution", pk: "attribution_id" },
+  segment_rule: { schema: "revops", table: "segment_rule", pk: "rule_id" },
+
+  // ── Marketing (extended) ──
+  landing_page: { schema: "marketing", table: "landing_page", pk: "page_id" },
+  email_campaign: { schema: "marketing", table: "email_campaign", pk: "campaign_id" },
+  social_post: { schema: "marketing", table: "social_post", pk: "post_id" },
+  content_asset_marketing: { schema: "marketing", table: "content_asset", pk: "asset_id" },
+  attribution_touchpoint: {
+    schema: "marketing",
+    table: "attribution_touchpoint",
+    pk: "touchpoint_id",
+  },
+  ab_test: { schema: "marketing", table: "ab_test", pk: "test_id" },
+  audience_segment: { schema: "marketing", table: "audience_segment", pk: "segment_id" },
+  marketing_metric: { schema: "marketing", table: "marketing_metric", pk: "metric_id" },
+
+  // ── Support (extended) ──
+  sla_policy: { schema: "support", table: "sla_policy", pk: "policy_id" },
+  csat_survey: { schema: "support", table: "csat_survey", pk: "survey_id" },
+  escalation: { schema: "support", table: "escalation", pk: "escalation_id" },
+  queue: { schema: "support", table: "queue", pk: "queue_id" },
+  agent_performance: { schema: "support", table: "agent_performance", pk: "performance_id" },
+  service_metric: { schema: "support", table: "service_metric", pk: "metric_id" },
+  knowledge_article: { schema: "support", table: "knowledge_article", pk: "article_id" },
+
+  // ── Finance (extended) ──
+  expense: { schema: "finance", table: "expense", pk: "expense_id" },
+  budget: { schema: "finance", table: "budget", pk: "budget_id" },
+  revenue_entry: { schema: "finance", table: "revenue_entry", pk: "entry_id" },
+  tax_filing: { schema: "finance", table: "tax_filing", pk: "filing_id" },
+  financial_report: { schema: "finance", table: "financial_report", pk: "report_id" },
+  vendor: { schema: "finance", table: "vendor", pk: "vendor_id" },
+  cost_center: { schema: "finance", table: "cost_center", pk: "center_id" },
+  forecast_entry: { schema: "finance", table: "forecast_entry", pk: "entry_id" },
+  compliance_item: { schema: "finance", table: "compliance_item", pk: "item_id" },
+
+  // ── IT Admin ──
+  system: { schema: "it", table: "system", pk: "system_id" },
+  device: { schema: "it", table: "device", pk: "device_id" },
+  user: { schema: "it", table: "user", pk: "user_id" },
+  change_request: { schema: "it", table: "change_request", pk: "request_id" },
+  vulnerability: { schema: "it", table: "vulnerability", pk: "vuln_id" },
+  backup: { schema: "it", table: "backup", pk: "backup_id" },
+  certificate: { schema: "it", table: "certificate", pk: "cert_id" },
+  network_device: { schema: "it", table: "network_device", pk: "device_id" },
+  license: { schema: "it", table: "license", pk: "license_id" },
+  it_metric: { schema: "it", table: "it_metric", pk: "metric_id" },
+
+  // ── Procurement (extended) ──
+  purchase_order: { schema: "procurement", table: "purchase_order", pk: "po_id" },
+  spend_category: { schema: "procurement", table: "spend_category", pk: "category_id" },
+  savings_initiative: { schema: "procurement", table: "savings_initiative", pk: "initiative_id" },
+  approval_request: { schema: "procurement", table: "approval_request", pk: "request_id" },
+  compliance_check: { schema: "procurement", table: "compliance_check", pk: "check_id" },
+  procurement_metric: { schema: "procurement", table: "procurement_metric", pk: "metric_id" },
+
+  // ── Education (extended) ──
+  course: { schema: "industry_edu", table: "course", pk: "course_id" },
+  assignment: { schema: "industry_edu", table: "assignment", pk: "assignment_id" },
+  grade: { schema: "industry_edu", table: "grade", pk: "grade_id" },
+  attendance: { schema: "industry_edu", table: "attendance", pk: "attendance_id" },
+  discussion: { schema: "industry_edu", table: "discussion", pk: "discussion_id" },
+  learning_objective: { schema: "industry_edu", table: "learning_objective", pk: "objective_id" },
+  intervention: { schema: "industry_edu", table: "intervention", pk: "intervention_id" },
+  student_metric: { schema: "industry_edu", table: "student_metric", pk: "metric_id" },
+
+  // ── Product Engineering (extended) ──
+  bug: { schema: "eng", table: "bug", pk: "bug_id" },
+  release: { schema: "eng", table: "release", pk: "release_id" },
+  repository: { schema: "eng", table: "repository", pk: "repo_id" },
+  pull_request: { schema: "eng", table: "pull_request", pk: "pr_id" },
+  deployment: { schema: "eng", table: "deployment", pk: "deploy_id" },
+  feedback: { schema: "product", table: "feedback", pk: "feedback_id" },
+  roadmap_item: { schema: "product", table: "roadmap_item", pk: "item_id" },
+  engineering_metric: { schema: "eng", table: "engineering_metric", pk: "metric_id" },
+  note: { schema: "spine", table: "note", pk: "note_id" },
+
+  // ── Personal ──
+  calendar_event: { schema: "spine", table: "calendar_event", pk: "event_id" },
+  bookmark: { schema: "spine", table: "bookmark", pk: "bookmark_id" },
+  daily_reflection: { schema: "spine", table: "daily_reflection", pk: "reflection_id" },
 
   // ── Industry: SaaS ──
   product_usage: { schema: "industry_saas", table: "product_usage", pk: "usage_id" },
@@ -157,7 +270,7 @@ export const ENTITY_TYPE_ALIASES: Record<string, string> = {
   accounts: "account",
   customers: "account",
   issues: "ticket",
-  pull_requests: "deal",
+  pull_requests: "pull_request",
   messages: "interaction_event",
   tickets: "ticket",
   invoices: "invoice",
@@ -165,7 +278,7 @@ export const ENTITY_TYPE_ALIASES: Record<string, string> = {
   orders: "order",
   channels: "audience",
   pages: "file",
-  repositories: "project",
+  repositories: "repository",
   sprints: "sprint",
   risks: "risk_register",
   renewals: "renewal",
@@ -173,6 +286,44 @@ export const ENTITY_TYPE_ALIASES: Record<string, string> = {
   health_metrics: "platform_health_metric",
   tableau_views: "platform_health_metric",
   tableau_workbooks: "value_stream",
+  // Connector-specific aliases
+  leads: "lead",
+  tasks: "task",
+  task_items: "task_item",
+  notes: "note",
+  events: "calendar_event",
+  meetings: "activity",
+  calls: "call_log",
+  emails: "email_sequence",
+  campaigns: "campaign",
+  workflows: "workflow",
+  projects: "project",
+  bugs: "bug",
+  features: "feature",
+  incidents: "incident",
+  deployments: "deployment",
+  releases: "release",
+  vendors: "vendor",
+  expenses: "expense",
+  payments: "payment",
+  budgets: "budget",
+  devices: "device",
+  systems: "system",
+  certificates: "certificate",
+  vulnerabilities: "vulnerability",
+  students: "student",
+  courses: "course",
+  assignments: "assignment",
+  grades: "grade",
+  // CSM-specific aliases
+  account_masters: "account_master",
+  engagement_logs: "engagement_log",
+  success_plans: "success_plan",
+  risk_registers: "risk_register",
+  strategic_objectives: "strategic_objective",
+  capabilities: "capability",
+  initiatives: "initiative",
+  people_teams: "people_team",
 };
 
 export function resolveEntityType(raw: string): string {

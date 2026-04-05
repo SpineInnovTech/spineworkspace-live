@@ -29,7 +29,7 @@ function createWindow() {
   });
 
   // Load the web app (dev: local web; prod: deployed app)
-  const appUrl = process.env.MAIN_VITE_APP_URL || "https://main.integratewise.pages.dev";
+  const appUrl = process.env.MAIN_VITE_APP_URL || "https://app.integratewise.ai";
   if (process.env.NODE_ENV === "development") {
     mainWindow.loadURL("http://localhost:3000");
     mainWindow.webContents.openDevTools();

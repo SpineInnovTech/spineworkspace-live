@@ -1,3 +1,8 @@
+
+IntegrateWise is an Intelligent Workspace where data from your CRM, messaging and communication tools, email, billing, inventory, finance, and ticketing/support systems flows through an Intelligent Spine. This gives you a single place to see the real context and shared truth behind all of your systems.
+Instead of AI chats disappearing across different tools, IntegrateWise brings them into one governed space, with strict control over what AI (and users) can read and write. You get a 360° view of your company or work, while AI understands your context, tools, and objectives—but always waits for your approval before acting.
+Every action taken by AI is backed by clear evidence, so you can see exactly what was done, why it was done, and how it connects back to your underlying systems.
+
 # Product Architecture - IntegrateWise
 
 IntegrateWise is the knowledge workspace empowered by AI and the Spine.

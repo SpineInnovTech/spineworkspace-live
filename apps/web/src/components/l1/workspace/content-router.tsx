@@ -1,0 +1,515 @@
+/**
+ * Optimized Content Router
+ *
+ * Eliminates duplicates, standardizes patterns, and improves maintainability.
+ * Uses helper functions to reduce repetitive mappings.
+ */
+
+import React, { Suspense, Component, type ReactNode } from "react";
+import type { Domain } from "./workspace-config";
+import { shouldRenderModule, getEmptyStateMessage, type ModuleData } from "./data-density-scorer";
+
+// ─── ERROR BOUNDARY ─────────────────────────────────────────────────────────
+class ModuleErrorBoundary extends Component<
+  { children: ReactNode; moduleId: string },
+  { hasError: boolean }
+> {
+  constructor(props: { children: ReactNode; moduleId: string }) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
+    console.error(`[ContentRouter] Error loading module ${this.props.moduleId}:`, error, errorInfo);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="flex items-center justify-center h-full p-12">
+          <div className="text-center space-y-4 max-w-md">
+            <div className="w-14 h-14 rounded-full bg-red-50 flex items-center justify-center mx-auto">
+              <span className="text-3xl">⚠️</span>
+            </div>
+            <div className="font-medium text-[#5F6E93]">Failed to load module</div>
+            <div className="text-xs text-[#7B8AAD]">{this.props.moduleId}</div>
+            <button
+              onClick={() => this.setState({ hasError: false })}
+              className="px-4 py-2 bg-[#4154A3] text-white rounded-lg text-sm hover:opacity-90"
+            >
+              Retry
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+    return this.props.children;
+  }
+}
+
+// ─── Role-Domain Module Registries ──────────────────────────────────────────
+import * as csModules from "@/components/activation/onboarding/role-domain/account-success/modules";
+import * as salesModules from "@/components/activation/onboarding/role-domain/salesops/modules";
+import * as revopsModules from "@/components/activation/onboarding/role-domain/revops/modules";
+import * as genericModules from "@/components/activation/onboarding/role-domain/business-ops/modules";
+import * as bizopsDomainModules from "@/components/activation/onboarding/role-domain/bizops/modules";
+import * as itAdminModules from "@/components/activation/onboarding/role-domain/it-admin/modules";
+import * as serviceModules from "@/components/activation/onboarding/role-domain/service/modules";
+import * as procurementModules from "@/components/activation/onboarding/role-domain/procurement/modules";
+import * as studentTeacherModules from "@/components/activation/onboarding/role-domain/student-teacher/modules";
+import * as financeModules from "@/components/activation/onboarding/role-domain/finance/modules";
+import * as productEngineeringModules from "@/components/activation/onboarding/role-domain/product-engineering/modules";
+import * as marketingModules from "@/components/activation/onboarding/role-domain/marketing/modules";
+
+// ─── SHARED HELPERS ────────────────────────────────────────────────────────
+const lazyCache = new Map<string, React.LazyExoticComponent<React.ComponentType<any>>>();
+
+function wrapNamedExport(loader: () => Promise<any>): () => Promise<{ default: any }> {
+  return async () => {
+    const module = await loader();
+    return { default: module.default || module };
+  };
+}
+
+function getLazyComponent(
+  cacheKey: string,
+  loader: () => Promise<any>
+): React.LazyExoticComponent<React.ComponentType<any>> {
+  if (!lazyCache.has(cacheKey)) {
+    lazyCache.set(cacheKey, React.lazy(wrapNamedExport(loader)));
+  }
+  return lazyCache.get(cacheKey)!;
+}
+
+// Standard domain modules pattern
+const createDomainWithStandardModules = (
+  baseModules: Record<string, () => Promise<any>>,
+  happyPathModules?: Record<string, () => Promise<any>>
+) => ({
+  ...baseModules,
+  ...happyPathModules,
+  "fabric-admin": baseModules.fabricAdmin,
+  settings: baseModules.settings,
+});
+
+// Standard happy path modules
+const createHappyPathModules = (prefix: string, modules: any) => ({
+  [`${prefix}-today`]: modules[`${prefix}Today`],
+  [`${prefix}-queue`]: modules[`${prefix}Queue`],
+  [`${prefix}-decisions`]: modules[`${prefix}Decisions`],
+});
+
+// ─── PATH VALIDATION ────────────────────────────────────────────────────────
+function validateModulePaths() {
+  const missingModules: string[] = [];
+
+  // Check that all MODULE_PATH_MAP paths have corresponding modules
+  const WORK_PATHS = [
+    "/work/dashboard",
+    "/work/projects",
+    "/work/accounts",
+    "/work/contacts",
+    "/work/meetings",
+    "/work/docs",
+    "/work/tasks",
+    "/work/calendar",
+    "/work/notes",
+    // Add more paths as needed
+  ];
+
+  const PERSONAL_PATHS = [
+    "/personal/dashboard",
+    "/personal/calendar",
+    "/personal/notes",
+    // Add more paths as needed
+  ];
+
+  // This validation would be expanded to check all paths
+  // For now, it's a placeholder for future validation
+
+  return missingModules;
+}
+
+// ─── DOMAIN CONTENT MAPS ─────────────────────────────────────────────────
+// Each domain maps moduleId → lazy loader. No duplicates. Every view reachable.
+
+const CS_MAP: Record<string, () => Promise<any>> = {
+  dashboard: csModules.dashboard,
+  "cs-today": csModules.csToday,
+  accounts: csModules.accounts,
+  contacts: csModules.contacts,
+  "health-scores": csModules.healthScores,
+  meetings: csModules.meetings,
+  tasks: csModules.tasks,
+  touchpoints: csModules.engagementLog,
+  expansion: csModules.valueStreams,
+  renewals: csModules.successPlans,
+  risks: csModules.riskRegister,
+  "at-risk": csModules.atRisk,
+  "cs-decisions": csModules.decisionLog,
+  docs: csModules.documents,
+  analytics: genericModules.analyticsView,
+  workflows: genericModules.workflows,
+  integrations: genericModules.integrations,
+  "account-master": csModules.accountMaster,
+  "api-portfolio": csModules.apiPortfolio,
+  "business-context": csModules.businessContext,
+  capabilities: csModules.capabilities,
+  "company-growth": csModules.companyGrowth,
+  initiatives: csModules.initiatives,
+  insights: csModules.insights,
+  "people-team": csModules.peopleTeam,
+  "product-client": csModules.productClient,
+  "stakeholder-outcomes": csModules.stakeholderOutcomes,
+  "strategic-objectives": csModules.strategicObjectives,
+  "task-manager": csModules.taskManager,
+  "account-health": csModules.accountHealth,
+  "account-team": csModules.accountTeam,
+  "tasks-cards": csModules.tasksCards,
+  calendar: genericModules.calendarView,
+  "ai-chat": genericModules.aiChat,
+  "fabric-admin": csModules.fabricAdmin,
+  settings: csModules.settings,
+};
+
+const SALES_MAP: Record<string, () => Promise<any>> = {
+  dashboard: salesModules.dashboard,
+  pipeline: salesModules.pipeline,
+  "pipeline-kanban": salesModules.pipelineKanban,
+  deals: salesModules.deals,
+  contacts: salesModules.contacts,
+  activities: salesModules.activities,
+  forecasting: salesModules.forecasting,
+  quotes: salesModules.quotes,
+  sequences: salesModules.sequences,
+  "sales-analytics": salesModules.salesAnalytics,
+  ...createHappyPathModules("sales", salesModules),
+  "fabric-admin": salesModules.fabricAdmin,
+  settings: salesModules.settings,
+};
+
+const MARKETING_MAP: Record<string, () => Promise<any>> = {
+  dashboard: marketingModules.dashboard,
+  campaigns: marketingModules.campaigns,
+  leads: marketingModules.forms,
+  analytics: marketingModules.attribution,
+  email: marketingModules.emailStudio,
+  social: marketingModules.social,
+  blog: marketingModules.blog,
+  website: marketingModules.websiteDashboard,
+  attribution: marketingModules.attribution,
+  forms: marketingModules.forms,
+  seo: marketingModules.seo,
+  media: marketingModules.media,
+  pages: marketingModules.pages,
+  theme: marketingModules.theme,
+  ...createHappyPathModules("marketing", marketingModules),
+  "fabric-admin": marketingModules.fabricAdmin,
+  settings: marketingModules.settings,
+};
+
+const REVOPS_MAP: Record<string, () => Promise<any>> = {
+  dashboard: revopsModules.dashboard,
+  pipeline: revopsModules.pipelineView,
+  forecasting: revopsModules.forecastView,
+  quotas: revopsModules.quotaView,
+  analytics: revopsModules.analyticsView,
+  cohorts: revopsModules.cohortView,
+  team: revopsModules.teamView,
+  metrics: revopsModules.metricsView,
+  "pending-review": revopsModules.pendingReview,
+  "decision-log": revopsModules.decisionLog,
+  ...createHappyPathModules("revops", revopsModules),
+  "fabric-admin": revopsModules.fabricAdmin,
+  settings: revopsModules.settings,
+};
+
+const PE_MAP: Record<string, () => Promise<any>> = {
+  dashboard: productEngineeringModules.dashboard,
+  "incident-queue": productEngineeringModules.incidentQueue,
+  roadmap: productEngineeringModules.roadmap,
+  features: productEngineeringModules.features,
+  bugs: productEngineeringModules.bugs,
+  sprints: productEngineeringModules.sprints,
+  tasks: productEngineeringModules.tasks,
+  releases: productEngineeringModules.releases,
+  analytics: productEngineeringModules.analytics,
+  feedback: productEngineeringModules.feedback,
+  ...createHappyPathModules("pe", productEngineeringModules),
+  "fabric-admin": productEngineeringModules.fabricAdmin,
+  settings: productEngineeringModules.settings,
+};
+
+const FINANCE_MAP: Record<string, () => Promise<any>> = {
+  dashboard: financeModules.dashboard,
+  revenue: financeModules.revenue,
+  expenses: financeModules.expenses,
+  invoices: financeModules.invoices,
+  "invoice-approvals": financeModules.invoiceApprovals,
+  reports: financeModules.reports,
+  forecasting: financeModules.forecasting,
+  budget: financeModules.budget,
+  billing: financeModules.billing,
+  accounting: financeModules.accounting,
+  tax: financeModules.tax,
+  payroll: financeModules.payroll,
+  collections: financeModules.collections,
+  "payment-portal": financeModules.paymentPortal,
+  compliance: financeModules.compliance,
+  "data-governance": financeModules.dataGovernance,
+  "finance-today": financeModules.financeToday,
+  "finance-queue": financeModules.financeStrategy,
+  "finance-decisions": financeModules.financeDecisions,
+  "fabric-admin": financeModules.fabricAdmin,
+  settings: financeModules.settings,
+};
+
+const SERVICE_MAP: Record<string, () => Promise<any>> = {
+  dashboard: serviceModules.dashboard,
+  "sla-dashboard": serviceModules.slaDashboard,
+  tickets: serviceModules.tickets,
+  customers: serviceModules.customers,
+  knowledge: serviceModules.knowledge,
+  analytics: serviceModules.analytics,
+  satisfaction: serviceModules.satisfaction,
+  ...createHappyPathModules("service", serviceModules),
+  "fabric-admin": serviceModules.fabricAdmin,
+  settings: serviceModules.settings,
+};
+
+const PROCUREMENT_MAP: Record<string, () => Promise<any>> = {
+  dashboard: procurementModules.dashboard,
+  renewals: procurementModules.renewals,
+  vendors: procurementModules.vendors,
+  orders: procurementModules.orders,
+  contracts: procurementModules.contracts,
+  spend: procurementModules.spend,
+  savings: procurementModules.savings,
+  ...createHappyPathModules("procurement", procurementModules),
+  "fabric-admin": procurementModules.fabricAdmin,
+  settings: procurementModules.settings,
+};
+
+const IT_ADMIN_MAP: Record<string, () => Promise<any>> = {
+  dashboard: itAdminModules.dashboard,
+  infrastructure: itAdminModules.infrastructure,
+  systems: itAdminModules.systems,
+  security: itAdminModules.security,
+  networks: itAdminModules.networks,
+  users: itAdminModules.users,
+  devices: itAdminModules.devices,
+  backups: itAdminModules.backups,
+  monitoring: itAdminModules.monitoring,
+  incidents: itAdminModules.incidents,
+  maintenance: itAdminModules.maintenance,
+  compliance: itAdminModules.compliance,
+  audits: itAdminModules.audits,
+  performance: itAdminModules.performance,
+  capacity: itAdminModules.capacity,
+  automation: itAdminModules.automation,
+  integrations: itAdminModules.integrations,
+  "it-insights": itAdminModules.itInsights,
+  "security-alerts": itAdminModules.securityAlerts,
+  "system-health": itAdminModules.systemHealth,
+  "resource-utilization": itAdminModules.resourceUtilization,
+  "compliance-reports": itAdminModules.complianceReports,
+  "audit-logs": itAdminModules.auditLogs,
+  "incident-response": itAdminModules.incidentResponse,
+  "change-management": itAdminModules.changeManagement,
+  "it-admin-today": itAdminModules.itAdminToday,
+  "it-admin-queue": itAdminModules.itAdminQueue,
+  "it-admin-decisions": itAdminModules.itAdminDecisions,
+  "fabric-admin": itAdminModules.fabricAdmin,
+  settings: itAdminModules.settings,
+};
+
+const STUDENT_TEACHER_MAP: Record<string, () => Promise<any>> = {
+  dashboard: studentTeacherModules.dashboard,
+  "at-risk": studentTeacherModules.atRisk,
+  courses: studentTeacherModules.courses,
+  assignments: studentTeacherModules.assignments,
+  grades: studentTeacherModules.grades,
+  discussions: studentTeacherModules.discussions,
+  projects: studentTeacherModules.projects,
+  ...createHappyPathModules("student", studentTeacherModules),
+  "fabric-admin": studentTeacherModules.fabricAdmin,
+  settings: studentTeacherModules.settings,
+};
+
+const PERSONAL_MAP: Record<string, () => Promise<any>> = {
+  dashboard: genericModules.personalDashboard,
+  "hub-home": genericModules.hubHome,
+  "hub-today": genericModules.hubToday,
+  "founder-today": genericModules.founderToday,
+  "founder-projects": genericModules.founderProjects,
+  "founder-decisions": genericModules.founderDecisions,
+  "knowledge-hub": genericModules.knowledgeHub,
+  tasks: genericModules.tasks,
+  calendar: genericModules.calendarView,
+  notes: genericModules.documents,
+  projects: genericModules.workflows,
+  docs: genericModules.documentStorage,
+  bookmarks: genericModules.bookmarks,
+  "fabric-admin": genericModules.fabricAdmin,
+  settings: genericModules.settings,
+};
+
+// ─── BIZOPS: Super-domain with cross-department access ──────────────────────
+// BizOps users get their own domain-specific views PLUS access to every
+// other department's views via prefixed moduleIds (e.g. "sales--pipeline").
+function buildBizOpsMap(): Record<string, () => Promise<any>> {
+  const crossDomainMaps: Record<string, Record<string, () => Promise<any>>> = {
+    sales: SALES_MAP,
+    cs: CS_MAP,
+    revops: REVOPS_MAP,
+    marketing: MARKETING_MAP,
+    pe: PE_MAP,
+    finance: FINANCE_MAP,
+    service: SERVICE_MAP,
+    procurement: PROCUREMENT_MAP,
+    "it-admin": IT_ADMIN_MAP,
+    "student-teacher": STUDENT_TEACHER_MAP,
+  };
+
+  const crossDomain: Record<string, () => Promise<any>> = {};
+  for (const [prefix, map] of Object.entries(crossDomainMaps)) {
+    for (const [key, loader] of Object.entries(map)) {
+      if (key !== "fabric-admin" && key !== "settings") {
+        crossDomain[`${prefix}--${key}`] = loader;
+      }
+    }
+  }
+
+  return {
+    // BizOps domain-specific views (Spine + Recharts dashboard, domain views)
+    dashboard: bizopsDomainModules.dashboard,
+    "ops-command-center": bizopsDomainModules.opsCommandCenter,
+    "strategic-hub": bizopsDomainModules.strategicHub,
+    metrics: bizopsDomainModules.metricsView,
+    crm: bizopsDomainModules.crmView,
+    "sales-hub": bizopsDomainModules.salesHub,
+    clients: bizopsDomainModules.clientsView,
+    projects: bizopsDomainModules.bizopsProjects,
+    workflows: bizopsDomainModules.bizopsWorkflows,
+    analytics: bizopsDomainModules.bizopsAnalytics,
+    accounts: bizopsDomainModules.bizopsAccounts,
+    tasks: bizopsDomainModules.bizopsTasks,
+    docs: bizopsDomainModules.bizopsDocs,
+    // Generic utilities (no BizOps-specific version)
+    calendar: genericModules.calendarView,
+    integrations: genericModules.integrations,
+    "workflow-canvas": genericModules.workflowCanvas,
+    // Happy path
+    "bizops-today": bizopsDomainModules.bizopsToday,
+    "bizops-queue": bizopsDomainModules.bizopsQueue,
+    "bizops-decisions": bizopsDomainModules.bizopsDecisions,
+    // Cross-department access
+    ...crossDomain,
+    // System
+    "fabric-admin": genericModules.fabricAdmin,
+    settings: genericModules.settings,
+  };
+}
+
+const DOMAIN_CONTENT_MAP: Record<Domain, Record<string, () => Promise<any>>> = {
+  CUSTOMER_SUCCESS: CS_MAP,
+  SALES: SALES_MAP,
+  MARKETING: MARKETING_MAP,
+  REVOPS: REVOPS_MAP,
+  PRODUCT_ENGINEERING: PE_MAP,
+  FINANCE: FINANCE_MAP,
+  SERVICE: SERVICE_MAP,
+  PROCUREMENT: PROCUREMENT_MAP,
+  IT_ADMIN: IT_ADMIN_MAP,
+  STUDENT_TEACHER: STUDENT_TEACHER_MAP,
+  BIZOPS: buildBizOpsMap(),
+  PERSONAL: PERSONAL_MAP,
+};
+
+// ─── UI COMPONENTS ────────────────────────────────────────────────────────
+function LoadingSkeleton() {
+  return (
+    <div className="p-6 space-y-4 animate-pulse">
+      <div className="h-8 w-1/3 rounded bg-[#D5DAE5]" />
+      <div className="h-32 rounded bg-white shadow-sm ring-1 ring-[#E8ECF2]" />
+      <div className="grid grid-cols-3 gap-4">
+        {[1, 2, 3].map((i) => (
+          <div key={i} className="h-24 rounded bg-white shadow-sm ring-1 ring-[#E8ECF2]" />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function EmptyState({ message }: { message: string }) {
+  return (
+    <div className="flex items-center justify-center h-full p-12">
+      <div className="text-center space-y-4 max-w-md">
+        <div className="w-14 h-14 rounded-full bg-white shadow-sm ring-1 ring-[#E8ECF2] flex items-center justify-center mx-auto">
+          <span className="text-3xl opacity-60">📊</span>
+        </div>
+        <div className="font-medium text-[#5F6E93]">{message}</div>
+      </div>
+    </div>
+  );
+}
+
+// ─── OPTIMIZED CONTENT ROUTER COMPONENT ───────────────────────────────────────
+export interface ContentRouterProps {
+  domain: Domain;
+  moduleId: string;
+  dataContext?: ModuleData;
+  forceRender?: boolean;
+}
+
+export function ContentRouter({
+  domain,
+  moduleId,
+  dataContext,
+  forceRender = false,
+}: ContentRouterProps) {
+  const componentLoader = DOMAIN_CONTENT_MAP[domain]?.[moduleId];
+
+  if (!componentLoader) {
+    return (
+      <div className="flex items-center justify-center h-full p-12">
+        <div className="text-center space-y-4 max-w-md">
+          <div className="w-14 h-14 rounded-full bg-white shadow-sm ring-1 ring-[#E8ECF2] flex items-center justify-center mx-auto">
+            <span className="text-3xl opacity-60">🔍</span>
+          </div>
+          <div className="font-medium text-[#5F6E93]">Module not found</div>
+          <div className="rounded bg-white px-3 py-2 font-mono text-xs text-[#7B8AAD] ring-1 ring-[#E8ECF2]">
+            {domain} / {moduleId}
+          </div>
+          <div className="text-xs text-[#7B8AAD]">
+            Use the sidebar or ⌘K to navigate to an available module
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (dataContext && !forceRender) {
+    const render = shouldRenderModule(dataContext, domain, "default");
+    if (!render) {
+      const message = getEmptyStateMessage(dataContext);
+      return <EmptyState message={message} />;
+    }
+  }
+
+  const cacheKey = `${domain}::${moduleId}`;
+  const LazyComponent = getLazyComponent(cacheKey, componentLoader);
+
+  return (
+    <ModuleErrorBoundary moduleId={moduleId}>
+      <Suspense fallback={<LoadingSkeleton />}>
+        <LazyComponent />
+      </Suspense>
+    </ModuleErrorBoundary>
+  );
+}

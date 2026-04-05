@@ -651,38 +651,6 @@ export interface SimpleFlowClassification {
  * Simple classifier - just takes provider name and returns flow type
  * Used in OAuth callback for quick classification
  */
-// NOTE: classifyConnector is exported from unified-connector-registry.ts to avoid conflicts
-// This local implementation is kept for internal use only
-function classifyConnectorLocal(provider: string): SimpleFlowClassification {
-  const classification = CONNECTOR_CLASSIFICATION_REGISTRY[provider.toLowerCase()];
-  
-  if (!classification) {
-    // Default to Flow A for unknown connectors
-    return {
-      provider,
-      flowType: "A",
-      category: "unknown",
-      routing: {
-        entryService: "loader",
-        usesPipeline: true,
-        usesTriage: false,
-      },
-    };
-  }
-
-  const routing = getRoutingForFlow(classification.defaultFlow);
-  
-  return {
-    provider,
-    flowType: classification.defaultFlow,
-    category: classification.category,
-    routing: {
-      entryService: routing.entryService as "loader" | "d1_buffer" | "knowledge",
-      usesPipeline: routing.usesPipeline,
-      usesTriage: routing.usesTriage,
-    },
-  };
-}
 
 /**
  * Get human-readable description for flow type

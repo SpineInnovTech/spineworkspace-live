@@ -12,8 +12,26 @@ export * from './billing';
 export * from './adaptive-schema';
 export * from './spine_contracts';
 export * from './unified-connector-registry';
-export * from './flow-classifier';
 export * from './success-schema';
+
+export {
+  FLOW_CHARACTERISTICS,
+  FLOW_CLASSIFIER_REGISTRY,
+  classifyConnectorFull,
+  createStoredClassification,
+  getFlowRouting,
+  getFlowTypeDescription,
+} from './flow-classifier';
+
+export type {
+  ClassifyConnectorInput,
+  ClassifyConnectorResult,
+  ConnectorClassification,
+  FlowCharacteristics,
+  FlowRoutingDecision,
+  SimpleFlowClassification,
+  StoredFlowClassification,
+} from './flow-classifier';
 
 // ============================================================================
 // Sync & Entitlements (NEW)
@@ -36,16 +54,3 @@ export * from './bff-transform';
 
 export * from './wiring-constants';
 export * from './schema-updater';
-
-// ============================================================================
-// Re-exports for convenience
-// ============================================================================
-
-export type { 
-  AcceleratorManifest,
-  AcceleratorType,
-  EntityField,
-  EntityModel,
-  SignalDefinition,
-  ViewProjection
-} from '@integratewise/accelerators';

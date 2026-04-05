@@ -1,14 +1,19 @@
 {
   "mcpServers": {
+    "figma": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["mcp/figma/server.js"],
+      "env": {
+        "FIGMA_TOKEN": "figd_IcrBtB-5h4CAzb79F7pLytAQl9xe6zgUYf1jC3Th"
+      }
+    },
     "openclaw": {
       "command": "npx",
-      "args": [
-        "-y",
-        "openclaw-mcp"
-      ],
+      "args": ["-y", "openclaw-mcp"],
       "env": {
-        "OPENCLAW_GATEWAY_URL": "${input:openclaw_gateway_url}",
-        "OPENCLAW_AUTH_TOKEN": "${input:openclaw_auth_token}"
+        "OPENCLAW_GATEWAY_URL": "ws://127.0.0.1:18789",
+        "OPENCLAW_AUTH_TOKEN": "b2dc401a73ce9ffffa36a8f3804a5c8fc859d1050f528934"
       }
     },
     "integratewise-cloud": {
@@ -16,72 +21,17 @@
       "command": "node",
       "args": ["scripts/integratewise-mcp-bridge.mjs"],
       "env": {
-        "INTEGRATEWISE_MCP_URL": "${input:integratewise_mcp_url}",
-        "INTEGRATEWISE_MCP_TOKEN": "${input:integratewise_mcp_token}",
-        "INTEGRATEWISE_TENANT_ID": "${input:integratewise_tenant_id}"
+        "INTEGRATEWISE_MCP_URL": "https://integratewise-mcp-connector.connect-a1b.workers.dev",
+        "INTEGRATEWISE_MCP_TOKEN": "test-token",
+        "INTEGRATEWISE_TENANT_ID": "integratewise-live"
       }
-    },
-    "cloudflare": {
-      "command": "npx",
-      "args": [
-        "-y",
-        "@cloudflare/mcp-server-cloudflare",
-        "run",
-        "${input:cloudflare_account_id}"
-      ]
     },
     "github": {
       "command": "npx",
-      "args": [
-        "-y",
-        "@modelcontextprotocol/server-github"
-      ],
+      "args": ["-y", "@modelcontextprotocol/server-github"],
       "env": {
-        "GITHUB_PERSONAL_ACCESS_TOKEN": "${input:github_token}"
+        "GITHUB_PERSONAL_ACCESS_TOKEN": "ghp_your_token_here"
       }
     }
-  },
-  "inputs": [
-    {
-      "id": "openclaw_gateway_url",
-      "type": "promptString",
-      "description": "OpenClaw Gateway URL (e.g., ws://127.0.0.1:18789 or wss://your-domain.com)",
-      "default": "ws://127.0.0.1:18789"
-    },
-    {
-      "id": "openclaw_auth_token",
-      "type": "promptString",
-      "description": "OpenClaw Auth Token (from ~/.openclaw/openclaw.json)",
-      "password": true
-    },
-    {
-      "id": "github_token",
-      "type": "promptString",
-      "description": "GitHub Personal Access Token",
-      "password": true
-    },
-    {
-      "id": "integratewise_mcp_url",
-      "type": "promptString",
-      "description": "IntegrateWise MCP base URL (default: https://gateway.integratewise.ai/api/v1/connector)",
-      "default": "https://gateway.integratewise.ai/api/v1/connector"
-    },
-    {
-      "id": "integratewise_mcp_token",
-      "type": "promptString",
-      "description": "IntegrateWise JWT or MCP key",
-      "password": true
-    },
-    {
-      "id": "integratewise_tenant_id",
-      "type": "promptString",
-      "description": "IntegrateWise tenant ID"
-    },
-    {
-      "id": "cloudflare_account_id",
-      "type": "promptString",
-      "description": "Cloudflare account ID",
-      "default": "a1bbbb12a32cdbb68dd170b09fe8b5f3"
-    }
-  ]
+  }
 }

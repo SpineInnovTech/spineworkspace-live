@@ -183,14 +183,17 @@ export async function processCommand(env: Env, input: string): Promise<CommandRe
   }
 }
 
-// Advanced AI processing with Claude (optional)
+// Advanced AI processing via OpenRouter (centralized API key management)
 export async function processWithClaude(
   env: Env,
   input: string,
   context?: { entities?: Entity[]; metrics?: Record<string, number> }
 ): Promise<CommandResult> {
-  // If no API key, fall back to simple parser
-  if (!env.ANTHROPIC_API_KEY) {
+  // Use OpenRouter as the centralized AI provider (key from master.env)
+  const apiKey = env.OPENROUTER_API_KEY;
+  
+  if (!apiKey) {
+    console.warn("OPENROUTER_API_KEY not configured, falling back to simple parser");
     return processCommand(env, input);
   }
 
@@ -217,27 +220,33 @@ Respond with a JSON object:
   "message": "Human-readable response"
 }`;
 
-    const response = await fetch("https://api.anthropic.com/v1/messages", {
+    const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "x-api-key": env.ANTHROPIC_API_KEY,
-        "anthropic-version": "2023-06-01",
+        "Authorization": `Bearer ${apiKey}`,
+        "HTTP-Referer": "https://integratewise.ai",
+        "X-Title": "IntegrateWise",
       },
       body: JSON.stringify({
-        model: "claude-3-haiku-20240307",
+        model: "anthropic/claude-3.5-haiku",
         max_tokens: 1024,
-        system: systemPrompt,
-        messages: [{ role: "user", content: input }],
+        messages: [
+          { role: "system", content: systemPrompt },
+          { role: "user", content: input },
+        ],
       }),
     });
 
     if (!response.ok) {
-      throw new Error(`Claude API error: ${response.status}`);
+      const errorText = await response.text();
+      throw new Error(`OpenRouter API error: ${response.status} ${errorText}`);
     }
 
-    const result = (await response.json()) as { content: { text: string }[] };
-    const text = result.content[0]?.text || "";
+    const result = await response.json() as { 
+      choices?: { message?: { content?: string } }[] 
+    };
+    const text = result.choices?.[0]?.message?.content || "";
 
     // Try to parse JSON from response
     const jsonMatch = text.match(/\{[\s\S]*\}/);
@@ -255,7 +264,7 @@ Respond with a JSON object:
       message: text,
     };
   } catch (error) {
-    console.error("Claude processing error:", error);
+    console.error("AI processing error:", error);
     // Fall back to simple parser
     return processCommand(env, input);
   }
