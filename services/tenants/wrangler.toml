@@ -42,3 +42,6 @@ name = "integratewise-tenants-staging"
 
 [env.production]
 name = "integratewise-tenants"
+
+[dev]
+port = 8797

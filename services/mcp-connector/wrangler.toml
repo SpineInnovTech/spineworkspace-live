@@ -68,3 +68,6 @@ binding = "KNOWLEDGE_QUEUE"
 [[env.production.queues.producers]]
 queue = "pipeline-process"
 binding = "PIPELINE_QUEUE"
+
+[dev]
+port = 8792

@@ -97,7 +97,7 @@ export const ENTITY_TYPE_TO_TABLE: Record<string, SpineTarget> = {
   // ── HR ──
   employee: { schema: "hr", table: "employee", pk: "employee_id" },
   comp_band: { schema: "hr", table: "comp_band", pk: "band_id" },
-  engagement: { schema: "hr", table: "engagement", pk: "survey_id" },
+  employee_engagement: { schema: "hr", table: "engagement", pk: "survey_id" },
   attrition_risk: { schema: "hr", table: "attrition_risk", pk: "risk_id" },
 
   // ── Supply Chain ──

@@ -49,3 +49,6 @@ name = "integratewise-loader-staging"
 
 [env.production]
 name = "integratewise-loader"
+
+[dev]
+port = 8791

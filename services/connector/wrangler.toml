@@ -97,3 +97,6 @@ bucket_name = "integratewise-files-staging"
 
 [env.production]
 name = "integratewise-connector"
+
+[dev]
+port = 8785

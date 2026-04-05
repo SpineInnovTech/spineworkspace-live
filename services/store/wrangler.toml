@@ -24,3 +24,6 @@ name = "integratewise-store-staging"
 
 [env.production]
 name = "integratewise-store"
+
+[dev]
+port = 8796

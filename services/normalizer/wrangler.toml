@@ -96,3 +96,6 @@ name = "integratewise-normalizer-staging"
 
 [env.production]
 name = "integratewise-normalizer"
+
+[dev]
+port = 8793

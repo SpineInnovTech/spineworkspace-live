@@ -14,3 +14,6 @@ name = "integratewise-admin-staging"
 
 [env.production]
 name = "integratewise-admin"
+
+[dev]
+port = 8781

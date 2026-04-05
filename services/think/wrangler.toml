@@ -57,3 +57,6 @@ name = "integratewise-think-staging"
 
 [env.production]
 name = "integratewise-think"
+
+[dev]
+port = 8798

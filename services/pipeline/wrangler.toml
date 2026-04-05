@@ -103,3 +103,6 @@ name = "integratewise-pipeline-staging"
 
 [env.production]
 name = "integratewise-pipeline"
+
+[dev]
+port = 8794
