@@ -16,8 +16,13 @@ database_id = "b8aca43f-82dc-4f7d-a92c-bed84a78f30b"
 # binding = "VECTORIZE"
 # index_name = "hub-embeddings"
 
-[ai]
-binding = "AI"
+# AI binding requires Cloudflare auth — commented out for local dev
+# Uncomment after running: wrangler login
+# [ai]
+# binding = "AI"
+
+[dev]
+port = 8686
 
 # ============ Webhook Secrets ============
 # Add these secrets using: wrangler secret put SECRET_NAME
