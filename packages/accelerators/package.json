@@ -12,6 +12,7 @@
     "dev": "tsc -p tsconfig.json --watch"
   },
   "devDependencies": {
+    "@types/node": "^25.5.2",
     "typescript": "^5.0.0"
   }
 }

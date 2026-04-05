@@ -177,7 +177,7 @@ export class ResilientApiClient {
           if (contentType && contentType.includes("application/json")) {
             return await response.json();
           } else {
-            return await response.text();
+            return (await response.text()) as T;
           }
         } catch (error) {
           if (error instanceof Error && error.name === "AbortError") {

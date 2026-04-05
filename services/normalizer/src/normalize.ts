@@ -6,7 +6,7 @@
 
 import { schemas, entityTypes } from "./schemas";
 import { runNormalizerAccelerator, type NormalizerContext } from "./normalizer-accelerator";
-import { resolveTenantAdaptiveSchema } from "../../../packages/types/src/adaptive-schema";
+import { resolveTenantAdaptiveSchema } from "@integratewise/types";
 import type {
   EntityType,
   NormalizeResponse,

@@ -1,11 +1,11 @@
 /**
  * Sync Entitlements & Paywall Types
- * 
+ *
  * Defines plan-based sync limitations and accelerator scoping
  * for the Three-Layer Architecture.
  */
 
-import type { SkuTier } from './billing';
+import type { SkuTier } from "./billing.js";
 
 // ============================================================================
 // Entitlement Configuration
@@ -14,37 +14,37 @@ import type { SkuTier } from './billing';
 export interface SyncEntitlements {
   /** Minimum minutes between syncs */
   minSyncIntervalMinutes: number;
-  
+
   /** Supports real-time webhooks */
   supportsRealtimeWebhooks: boolean;
-  
+
   /** Supports scheduled/cron syncs */
   supportsScheduledSync: boolean;
-  
+
   /** Maximum records per single sync operation */
   maxRecordsPerSync: number;
-  
+
   /** Monthly record quota */
   maxRecordsPerMonth: number;
-  
+
   /** How many days of historical data to fetch */
   maxHistoricalDays: number;
-  
+
   /** Maximum number of active connectors */
   maxConnectors: number;
-  
+
   /** Allowed accelerator IDs ('*' = all) */
   allowedAccelerators: string[];
-  
+
   /** Allowed entity types ('*' = all schema-defined) */
   allowedEntityTypes: string[];
-  
+
   /** Supports incremental delta sync */
   supportsDeltaSync: boolean;
-  
+
   /** Supports full refresh/rebuild */
   supportsFullRefresh: boolean;
-  
+
   /** Supports bi-directional sync */
   supportsTwoWaySync: boolean;
 }
@@ -59,13 +59,13 @@ export const PLAN_SYNC_ENTITLEMENTS: Record<SkuTier, SyncEntitlements> = {
     maxRecordsPerMonth: 10_000,
     maxHistoricalDays: 30,
     maxConnectors: 1,
-    allowedAccelerators: ['foundation'],
-    allowedEntityTypes: ['account', 'contact', 'task'],
+    allowedAccelerators: ["foundation"],
+    allowedEntityTypes: ["account", "contact", "task"],
     supportsDeltaSync: true,
     supportsFullRefresh: false,
     supportsTwoWaySync: false,
   },
-  
+
   starter: {
     minSyncIntervalMinutes: 4 * 60, // 4 hours
     supportsRealtimeWebhooks: false,
@@ -74,13 +74,13 @@ export const PLAN_SYNC_ENTITLEMENTS: Record<SkuTier, SyncEntitlements> = {
     maxRecordsPerMonth: 50_000,
     maxHistoricalDays: 90,
     maxConnectors: 3,
-    allowedAccelerators: ['foundation', 'saas_vertical', 'cs_growth'],
-    allowedEntityTypes: ['account', 'contact', 'task', 'risk', 'opportunity', 'ticket'],
+    allowedAccelerators: ["foundation", "saas_vertical", "cs_growth"],
+    allowedEntityTypes: ["account", "contact", "task", "risk", "opportunity", "ticket"],
     supportsDeltaSync: true,
     supportsFullRefresh: true,
     supportsTwoWaySync: false,
   },
-  
+
   professional: {
     minSyncIntervalMinutes: 60, // 1 hour
     supportsRealtimeWebhooks: true,
@@ -89,13 +89,13 @@ export const PLAN_SYNC_ENTITLEMENTS: Record<SkuTier, SyncEntitlements> = {
     maxRecordsPerMonth: 500_000,
     maxHistoricalDays: 365,
     maxConnectors: 10,
-    allowedAccelerators: ['*'], // All standard accelerators
-    allowedEntityTypes: ['*'], // All schema-defined entities
+    allowedAccelerators: ["*"], // All standard accelerators
+    allowedEntityTypes: ["*"], // All schema-defined entities
     supportsDeltaSync: true,
     supportsFullRefresh: true,
     supportsTwoWaySync: true,
   },
-  
+
   enterprise: {
     minSyncIntervalMinutes: 15, // 15 minutes
     supportsRealtimeWebhooks: true,
@@ -104,13 +104,13 @@ export const PLAN_SYNC_ENTITLEMENTS: Record<SkuTier, SyncEntitlements> = {
     maxRecordsPerMonth: Number.POSITIVE_INFINITY,
     maxHistoricalDays: Number.POSITIVE_INFINITY,
     maxConnectors: Number.POSITIVE_INFINITY,
-    allowedAccelerators: ['*', 'custom'],
-    allowedEntityTypes: ['*'],
+    allowedAccelerators: ["*", "custom"],
+    allowedEntityTypes: ["*"],
     supportsDeltaSync: true,
     supportsFullRefresh: true,
     supportsTwoWaySync: true,
   },
-  
+
   addon: {
     minSyncIntervalMinutes: 60,
     supportsRealtimeWebhooks: false,
@@ -143,17 +143,17 @@ export interface EntitlementResult {
 export interface SyncRequest {
   connectorId: string;
   acceleratorId: string;
-  syncType: 'creamy' | 'full' | 'delta' | 'webhook';
+  syncType: "creamy" | "full" | "delta" | "webhook";
   planTier: SkuTier;
   entityTypes?: string[];
   payload: SyncPayload;
-  source: 'cron' | 'webhook' | 'manual' | 'retry';
+  source: "cron" | "webhook" | "manual" | "retry";
 }
 
 export interface SyncPayload {
   entity_type: string;
   external_id: string;
-  action: 'create' | 'update' | 'delete';
+  action: "create" | "update" | "delete";
   data: Record<string, unknown>;
   raw_source_data?: Record<string, unknown>;
   checksum: string;
@@ -167,25 +167,25 @@ export interface SyncPayload {
 export interface AcceleratorSyncScope {
   acceleratorId: string;
   version: string;
-  
+
   /** Core entities that must be synced */
   primaryEntities: string[];
-  
+
   /** Secondary entities synced if available */
   secondaryEntities: string[];
-  
+
   /** Derived/computed entities */
   computedEntities: string[];
-  
+
   /** Field scoping per entity type */
   fieldScopes: Record<string, FieldScope>;
-  
+
   /** Sync behavior configuration */
   syncBehavior: SyncBehavior;
-  
+
   /** Intelligence signals enabled */
   signals: string[];
-  
+
   /** Data governance policies */
   policies: SyncPolicies;
 }
@@ -193,13 +193,13 @@ export interface AcceleratorSyncScope {
 export interface FieldScope {
   /** Fields to include in sync */
   included: string[];
-  
+
   /** Fields to explicitly exclude */
   excluded: string[];
-  
+
   /** Fields to mask/anonymize */
   masked: string[];
-  
+
   /** Fields computed post-sync */
   computed: string[];
 }
@@ -207,13 +207,13 @@ export interface FieldScope {
 export interface SyncBehavior {
   /** Days of data for creamy/quick load */
   creamyLoadDays: number;
-  
+
   /** Months of historical data for full load */
   fullLoadMonths: number;
-  
+
   /** Sync priority for queue ordering */
-  priority: 'critical' | 'high' | 'normal' | 'low';
-  
+  priority: "critical" | "high" | "normal" | "low";
+
   /** Fields that trigger real-time sync */
   realTimeFields: string[];
 }
@@ -221,10 +221,10 @@ export interface SyncBehavior {
 export interface SyncPolicies {
   /** Data retention period in days */
   dataRetentionDays: number;
-  
+
   /** Whether actions require approval */
   requiresApproval: boolean;
-  
+
   /** PII field paths for masking */
   piiFields: string[];
 }
@@ -237,7 +237,7 @@ export interface SyncMessageEnvelope {
   tenant_id: string;
   correlation_id: string;
   message_id: string;
-  sync_type: 'creamy' | 'full' | 'delta' | 'webhook' | 'retry';
+  sync_type: "creamy" | "full" | "delta" | "webhook" | "retry";
   accelerator_id: string;
   connector_id: string;
   plan_tier: SkuTier;
@@ -252,8 +252,8 @@ export interface SyncMetadata {
   max_attempts: number;
   received_at: string;
   scheduled_at?: string;
-  priority: 'critical' | 'high' | 'normal' | 'low';
-  source: 'cron' | 'webhook' | 'manual' | 'retry' | 'reprocess';
+  priority: "critical" | "high" | "normal" | "low";
+  source: "cron" | "webhook" | "manual" | "retry" | "reprocess";
   last_error?: string;
   reprocess_reason?: string;
 }
@@ -293,7 +293,7 @@ export interface DLQEntry {
   error_stack?: string;
   stage: string;
   attempt_count: number;
-  status: 'pending_reprocess' | 'reprocessing' | 'archived' | 'discarded';
+  status: "pending_reprocess" | "reprocessing" | "archived" | "discarded";
   failed_at: string;
   reprocessed_at?: string;
 }
@@ -307,6 +307,7 @@ export interface EnqueueResult {
   error?: string;
   upgradeRequired?: boolean;
   deduplicated?: boolean;
+  retryAfterMinutes?: number;
   correlation_id: string;
   message_id?: string;
 }
@@ -366,7 +367,7 @@ export const RETENTION_POLICIES: Record<SkuTier, DataRetentionPolicy> = {
     signal_history_days: 30,
     raw_data_days: 7,
     backup_retention_days: 7,
-    archive_to_cold_storage: false
+    archive_to_cold_storage: false,
   },
   starter: {
     spine_entity_days: 365,
@@ -375,25 +376,25 @@ export const RETENTION_POLICIES: Record<SkuTier, DataRetentionPolicy> = {
     signal_history_days: 90,
     raw_data_days: 30,
     backup_retention_days: 30,
-    archive_to_cold_storage: false
+    archive_to_cold_storage: false,
   },
   professional: {
-    spine_entity_days: 1095,  // 3 years
+    spine_entity_days: 1095, // 3 years
     audit_log_days: 365,
     events_log_days: 90,
     signal_history_days: 365,
     raw_data_days: 90,
     backup_retention_days: 90,
-    archive_to_cold_storage: true
+    archive_to_cold_storage: true,
   },
   enterprise: {
-    spine_entity_days: 2555,  // 7 years
+    spine_entity_days: 2555, // 7 years
     audit_log_days: 2555,
     events_log_days: 365,
     signal_history_days: 1095,
     raw_data_days: 365,
     backup_retention_days: 365,
-    archive_to_cold_storage: true
+    archive_to_cold_storage: true,
   },
   addon: {
     spine_entity_days: 30,
@@ -402,8 +403,8 @@ export const RETENTION_POLICIES: Record<SkuTier, DataRetentionPolicy> = {
     signal_history_days: 30,
     raw_data_days: 7,
     backup_retention_days: 7,
-    archive_to_cold_storage: false
-  }
+    archive_to_cold_storage: false,
+  },
 };
 
 // ============================================================================

@@ -50,3 +50,7 @@ enabled = true
 head_sampling_rate = 1
 
 # Note: CPU limits require paid plan
+
+[dev]
+port = 8802
+inspector_port = 9263

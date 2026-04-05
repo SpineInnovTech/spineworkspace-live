@@ -9,6 +9,26 @@ export const OAUTH_STATS = {
   activeConnections: 0,
   failedConnections: 0,
   lastSync: null as string | null,
+  get total() {
+    return Object.keys(OAUTH_REGISTRY).length;
+  },
+  get flowA() {
+    return Object.values(OAUTH_REGISTRY).filter((c) => c.flowType === "A").length;
+  },
+  get flowB() {
+    return Object.values(OAUTH_REGISTRY).filter((c) => c.flowType === "B").length;
+  },
+  get flowC() {
+    return Object.values(OAUTH_REGISTRY).filter((c) => c.flowType === "C").length;
+  },
+  get byAuthType() {
+    return {
+      oauth2: Object.values(OAUTH_REGISTRY).filter((c) => c.authType === "oauth2").length,
+      oauth1: Object.values(OAUTH_REGISTRY).filter((c) => c.authType === "oauth1").length,
+      apikey: Object.values(OAUTH_REGISTRY).filter((c) => c.authType === "apikey").length,
+      token: Object.values(OAUTH_REGISTRY).filter((c) => c.authType === "token").length,
+    };
+  },
 };
 
 export interface OAuthConfig {
@@ -55,7 +75,15 @@ export const HUBSPOT_OAUTH: OAuthConfig = {
     authorize: "https://app.hubspot.com/oauth/authorize",
     token: "https://api.hubapi.com/oauth/v1/token",
   },
-  scopes: ["oauth", "crm.objects.contacts.read", "crm.objects.contacts.write", "crm.objects.companies.read", "crm.objects.companies.write", "crm.objects.deals.read", "crm.objects.deals.write"],
+  scopes: [
+    "oauth",
+    "crm.objects.contacts.read",
+    "crm.objects.contacts.write",
+    "crm.objects.companies.read",
+    "crm.objects.companies.write",
+    "crm.objects.deals.read",
+    "crm.objects.deals.write",
+  ],
   pkce: false,
 };
 
@@ -186,7 +214,14 @@ export const KUSTOMER_OAUTH: OAuthConfig = {
     authorize: "https://{subdomain}.kustomerapp.com/oauth/authorize",
     token: "https://{subdomain}.kustomerapp.com/oauth/token",
   },
-  scopes: ["org.read", "org.admin", "org.permission.customer", "org.permission.company", "org.permission.conversation", "org.permission.user"],
+  scopes: [
+    "org.read",
+    "org.admin",
+    "org.permission.customer",
+    "org.permission.company",
+    "org.permission.conversation",
+    "org.permission.user",
+  ],
   pkce: true,
 };
 
@@ -289,7 +324,14 @@ export const XERO_OAUTH: OAuthConfig = {
     authorize: "https://login.xero.com/identity/connect/authorize",
     token: "https://identity.xero.com/connect/token",
   },
-  scopes: ["openid", "profile", "email", "accounting.transactions", "accounting.contacts", "accounting.settings"],
+  scopes: [
+    "openid",
+    "profile",
+    "email",
+    "accounting.transactions",
+    "accounting.contacts",
+    "accounting.settings",
+  ],
   pkce: true,
 };
 
@@ -417,7 +459,10 @@ export const GOOGLE_ANALYTICS_OAUTH: OAuthConfig = {
     authorize: "https://accounts.google.com/o/oauth2/v2/auth",
     token: "https://oauth2.googleapis.com/token",
   },
-  scopes: ["https://www.googleapis.com/auth/analytics.readonly", "https://www.googleapis.com/auth/analytics"],
+  scopes: [
+    "https://www.googleapis.com/auth/analytics.readonly",
+    "https://www.googleapis.com/auth/analytics",
+  ],
   pkce: true,
 };
 
@@ -635,7 +680,12 @@ export const BIGCOMMERCE_OAUTH: OAuthConfig = {
     authorize: "https://login.bigcommerce.com/oauth2/authorize",
     token: "https://login.bigcommerce.com/oauth2/token",
   },
-  scopes: ["store_v2_information_read", "store_v2_customers_read", "store_v2_orders_read", "store_v2_products_read"],
+  scopes: [
+    "store_v2_information_read",
+    "store_v2_customers_read",
+    "store_v2_orders_read",
+    "store_v2_products_read",
+  ],
   pkce: true,
 };
 
@@ -686,7 +736,10 @@ export const GMAIL_OAUTH: OAuthConfig = {
     authorize: "https://accounts.google.com/o/oauth2/v2/auth",
     token: "https://oauth2.googleapis.com/token",
   },
-  scopes: ["https://www.googleapis.com/auth/gmail.readonly", "https://www.googleapis.com/auth/gmail.metadata"],
+  scopes: [
+    "https://www.googleapis.com/auth/gmail.readonly",
+    "https://www.googleapis.com/auth/gmail.metadata",
+  ],
   pkce: true,
 };
 
@@ -725,7 +778,10 @@ export const TEAMS_OAUTH: OAuthConfig = {
     authorize: "https://login.microsoftonline.com/common/oauth2/v2.0/authorize",
     token: "https://login.microsoftonline.com/common/oauth2/v2.0/token",
   },
-  scopes: ["https://graph.microsoft.com/ChannelMessage.Read.All", "https://graph.microsoft.com/Team.ReadBasic.All"],
+  scopes: [
+    "https://graph.microsoft.com/ChannelMessage.Read.All",
+    "https://graph.microsoft.com/Team.ReadBasic.All",
+  ],
   pkce: true,
 };
 
@@ -764,7 +820,10 @@ export const GOOGLE_CALENDAR_OAUTH: OAuthConfig = {
     authorize: "https://accounts.google.com/o/oauth2/v2/auth",
     token: "https://oauth2.googleapis.com/token",
   },
-  scopes: ["https://www.googleapis.com/auth/calendar.readonly", "https://www.googleapis.com/auth/calendar.events.readonly"],
+  scopes: [
+    "https://www.googleapis.com/auth/calendar.readonly",
+    "https://www.googleapis.com/auth/calendar.events.readonly",
+  ],
   pkce: true,
 };
 
@@ -791,7 +850,10 @@ export const GOOGLE_DRIVE_OAUTH: OAuthConfig = {
     authorize: "https://accounts.google.com/o/oauth2/v2/auth",
     token: "https://oauth2.googleapis.com/token",
   },
-  scopes: ["https://www.googleapis.com/auth/drive.readonly", "https://www.googleapis.com/auth/drive.metadata.readonly"],
+  scopes: [
+    "https://www.googleapis.com/auth/drive.readonly",
+    "https://www.googleapis.com/auth/drive.metadata.readonly",
+  ],
   pkce: true,
 };
 
@@ -857,11 +919,11 @@ export const CALENDLY_OAUTH: OAuthConfig = {
 
 export const MCP_OAUTH: OAuthConfig = {
   provider: "mcp",
-  flowType: "C",              // Flow C marker: D1 Buffer → Triage → Knowledge UI
+  flowType: "C", // Flow C marker: D1 Buffer → Triage → Knowledge UI
   category: "ai",
   authType: "apikey",
   endpoints: {
-    authorize: "",            // Internal MCP service (no OAuth)
+    authorize: "", // Internal MCP service (no OAuth)
     token: "",
   },
   scopes: [],
@@ -869,36 +931,36 @@ export const MCP_OAUTH: OAuthConfig = {
 
 export const OPENAI_OAUTH: OAuthConfig = {
   provider: "openai",
-  flowType: "C",              // Flow C marker: D1 Buffer → Triage → Knowledge UI
+  flowType: "C", // Flow C marker: D1 Buffer → Triage → Knowledge UI
   category: "ai",
   authType: "apikey",
   endpoints: {
-    authorize: "",            // API key authentication
-    token: "https://api.openai.com/v1/",  // API endpoint
+    authorize: "", // API key authentication
+    token: "https://api.openai.com/v1/", // API endpoint
   },
   scopes: [],
 };
 
 export const CLAUDE_OAUTH: OAuthConfig = {
   provider: "claude",
-  flowType: "C",              // Flow C marker: D1 Buffer → Triage → Knowledge UI
+  flowType: "C", // Flow C marker: D1 Buffer → Triage → Knowledge UI
   category: "ai",
   authType: "apikey",
   endpoints: {
-    authorize: "",            // API key authentication
-    token: "https://api.anthropic.com/v1/",  // API endpoint
+    authorize: "", // API key authentication
+    token: "https://api.anthropic.com/v1/", // API endpoint
   },
   scopes: [],
 };
 
 export const MOONSHOT_OAUTH: OAuthConfig = {
   provider: "moonshot",
-  flowType: "C",              // Flow C marker: D1 Buffer → Triage → Knowledge UI
+  flowType: "C", // Flow C marker: D1 Buffer → Triage → Knowledge UI
   category: "ai",
   authType: "apikey",
   endpoints: {
-    authorize: "",            // API key authentication
-    token: "https://api.moonshot.cn/v1/",  // API endpoint
+    authorize: "", // API key authentication
+    token: "https://api.moonshot.cn/v1/", // API endpoint
   },
   scopes: [],
 };
@@ -910,97 +972,97 @@ export const MOONSHOT_OAUTH: OAuthConfig = {
 export const OAUTH_REGISTRY: Record<string, OAuthConfig> = {
   // Flow A - Structured (35 connectors)
   // CRM
-  "salesforce": SALESFORCE_OAUTH,
-  "hubspot": HUBSPOT_OAUTH,
-  "pipedrive": PIPEDRIVE_OAUTH,
+  salesforce: SALESFORCE_OAUTH,
+  hubspot: HUBSPOT_OAUTH,
+  pipedrive: PIPEDRIVE_OAUTH,
   "zoho-crm": ZOHO_CRM_OAUTH,
-  "freshsales": FRESHSALES_OAUTH,
-  "close": CLOSE_OAUTH,
-  
+  freshsales: FRESHSALES_OAUTH,
+  close: CLOSE_OAUTH,
+
   // Support
-  "zendesk": ZENDESK_OAUTH,
-  "freshdesk": FRESHDESK_OAUTH,
-  "front": FRONT_OAUTH,
-  "helpscout": HELPSCOUT_OAUTH,
-  "intercom": INTERCOM_OAUTH,
-  "kustomer": KUSTOMER_OAUTH,
+  zendesk: ZENDESK_OAUTH,
+  freshdesk: FRESHDESK_OAUTH,
+  front: FRONT_OAUTH,
+  helpscout: HELPSCOUT_OAUTH,
+  intercom: INTERCOM_OAUTH,
+  kustomer: KUSTOMER_OAUTH,
   "whatsapp-business": WHATSAPP_BUSINESS_OAUTH,
-  "crisp": CRISP_OAUTH,
-  "drift": DRIFT_OAUTH,
-  
+  crisp: CRISP_OAUTH,
+  drift: DRIFT_OAUTH,
+
   // Billing
-  "stripe": STRIPE_OAUTH,
-  "chargebee": CHARGEBEE_OAUTH,
-  "paddle": PADDLE_OAUTH,
-  "quickbooks": QUICKBOOKS_OAUTH,
-  "xero": XERO_OAUTH,
-  "freshbooks": FRESHBOOKS_OAUTH,
-  
+  stripe: STRIPE_OAUTH,
+  chargebee: CHARGEBEE_OAUTH,
+  paddle: PADDLE_OAUTH,
+  quickbooks: QUICKBOOKS_OAUTH,
+  xero: XERO_OAUTH,
+  freshbooks: FRESHBOOKS_OAUTH,
+
   // Marketing
   "hubspot-marketing": HUBSPOT_MARKETING_OAUTH,
-  "mailchimp": MAILCHIMP_OAUTH,
-  "marketo": MARKETO_OAUTH,
-  "braze": BRAZE_OAUTH,
-  "segment": SEGMENT_OAUTH,
-  "sendgrid": SENDGRID_OAUTH,
+  mailchimp: MAILCHIMP_OAUTH,
+  marketo: MARKETO_OAUTH,
+  braze: BRAZE_OAUTH,
+  segment: SEGMENT_OAUTH,
+  sendgrid: SENDGRID_OAUTH,
   "customer-io": CUSTOMER_IO_OAUTH,
-  "klaviyo": KLAVIYO_OAUTH,
-  
+  klaviyo: KLAVIYO_OAUTH,
+
   // Analytics
   "google-analytics": GOOGLE_ANALYTICS_OAUTH,
-  "mixpanel": MIXPANEL_OAUTH,
-  "amplitude": AMPLITUDE_OAUTH,
-  "heap": HEAP_OAUTH,
-  "tableau": TABLEAU_OAUTH,
-  "metabase": METABASE_OAUTH,
-  
+  mixpanel: MIXPANEL_OAUTH,
+  amplitude: AMPLITUDE_OAUTH,
+  heap: HEAP_OAUTH,
+  tableau: TABLEAU_OAUTH,
+  metabase: METABASE_OAUTH,
+
   // Project
-  "jira": JIRA_OAUTH,
-  "asana": ASANA_OAUTH,
-  "linear": LINEAR_OAUTH,
-  "monday": MONDAY_OAUTH,
-  "clickup": CLICKUP_OAUTH,
-  "trello": TRELLO_OAUTH,
-  
+  jira: JIRA_OAUTH,
+  asana: ASANA_OAUTH,
+  linear: LINEAR_OAUTH,
+  monday: MONDAY_OAUTH,
+  clickup: CLICKUP_OAUTH,
+  trello: TRELLO_OAUTH,
+
   // Engineering
-  "github": GITHUB_OAUTH,
-  "gitlab": GITLAB_OAUTH,
-  "bitbucket": BITBUCKET_OAUTH,
-  
+  github: GITHUB_OAUTH,
+  gitlab: GITLAB_OAUTH,
+  bitbucket: BITBUCKET_OAUTH,
+
   // Commerce
-  "shopify": SHOPIFY_OAUTH,
-  "woocommerce": WOOCOMMERCE_OAUTH,
-  "bigcommerce": BIGCOMMERCE_OAUTH,
-  
+  shopify: SHOPIFY_OAUTH,
+  woocommerce: WOOCOMMERCE_OAUTH,
+  bigcommerce: BIGCOMMERCE_OAUTH,
+
   // HR
-  "bamboohr": BAMBOOHR_OAUTH,
-  
+  bamboohr: BAMBOOHR_OAUTH,
+
   // Flow B - Context (13 connectors)
   // Communication
-  "gmail": GMAIL_OAUTH,
-  "outlook": OUTLOOK_OAUTH,
-  "slack": SLACK_OAUTH,
-  "teams": TEAMS_OAUTH,
-  "discord": DISCORD_OAUTH,
-  "zoom": ZOOM_OAUTH,
+  gmail: GMAIL_OAUTH,
+  outlook: OUTLOOK_OAUTH,
+  slack: SLACK_OAUTH,
+  teams: TEAMS_OAUTH,
+  discord: DISCORD_OAUTH,
+  zoom: ZOOM_OAUTH,
   "google-calendar": GOOGLE_CALENDAR_OAUTH,
-  
+
   // Productivity
-  "notion": NOTION_OAUTH,
+  notion: NOTION_OAUTH,
   "google-drive": GOOGLE_DRIVE_OAUTH,
-  "dropbox": DROPBOX_OAUTH,
-  "onedrive": ONEDRIVE_OAUTH,
-  "airtable": AIRTABLE_OAUTH,
-  "calendly": CALENDLY_OAUTH,
-  
+  dropbox: DROPBOX_OAUTH,
+  onedrive: ONEDRIVE_OAUTH,
+  airtable: AIRTABLE_OAUTH,
+  calendly: CALENDLY_OAUTH,
+
   // Flow C - AI (4 external AI sources → feed Knowledge UI → AI Chat)
-  "mcp": MCP_OAUTH,
-  "openai": OPENAI_OAUTH,
-  "claude": CLAUDE_OAUTH,
-  "moonshot": MOONSHOT_OAUTH,
-  
+  mcp: MCP_OAUTH,
+  openai: OPENAI_OAUTH,
+  claude: CLAUDE_OAUTH,
+  moonshot: MOONSHOT_OAUTH,
+
   // Flow B - Design (1 connector)
-  "figma": FIGMA_OAUTH,
+  figma: FIGMA_OAUTH,
 };
 
 // Helper functions
@@ -1013,9 +1075,9 @@ export function getAllOAuthConfigs(): OAuthConfig[] {
 }
 
 export function getOAuthConfigsByFlow(flowType: "A" | "B" | "C"): OAuthConfig[] {
-  return Object.values(OAUTH_REGISTRY).filter(config => config.flowType === flowType);
+  return Object.values(OAUTH_REGISTRY).filter((config) => config.flowType === flowType);
 }
 
 export function getOAuthConfigsByCategory(category: string): OAuthConfig[] {
-  return Object.values(OAUTH_REGISTRY).filter(config => config.category === category);
+  return Object.values(OAUTH_REGISTRY).filter((config) => config.category === category);
 }

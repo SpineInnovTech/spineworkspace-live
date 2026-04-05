@@ -1,11 +1,26 @@
 import { v4 as uuidv4 } from "uuid";
 import { z } from "zod";
-import type {
-  StripeWebhook,
-  SlackWebhook,
-  DiscordInteraction,
-  NotionWebhook,
-} from "@integratewise/types";
+
+// Webhook payload types - defined locally to avoid coupling
+type StripeWebhook = { type: string; data: { object: Record<string, any> }; [key: string]: any };
+type SlackWebhook = {
+  type: string;
+  event?: Record<string, any>;
+  team_id?: string;
+  [key: string]: any;
+};
+type DiscordInteraction = {
+  type: number;
+  data?: Record<string, any>;
+  guild_id?: string;
+  [key: string]: any;
+};
+type NotionWebhook = {
+  type: string;
+  data?: Record<string, any>;
+  workspace_id?: string;
+  [key: string]: any;
+};
 
 // Local contract (kept in @integratewise/lib to avoid coupling this package to
 // any specific pipeline message schema).

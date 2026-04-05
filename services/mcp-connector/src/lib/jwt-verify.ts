@@ -30,7 +30,7 @@ class JWTVerifier {
   private jwksCacheTtl = 60 * 60 * 1000; // 1 hour
 
   constructor(supabaseUrl: string) {
-    this.supabaseUrl = supabaseUrl.replace(/\/$/, '');
+    this.supabaseUrl = supabaseUrl.replace(/\/$/, "");
   }
 
   /**
@@ -38,7 +38,7 @@ class JWTVerifier {
    */
   private async fetchJWKs(): Promise<JWKSet> {
     const now = Date.now();
-    
+
     // Return cached keys if valid
     if (this.jwks && now < this.jwksCacheExpiry) {
       return this.jwks;
@@ -46,17 +46,19 @@ class JWTVerifier {
 
     try {
       const response = await fetch(`${this.supabaseUrl}/auth/v1/jwks`);
-      
+
       if (!response.ok) {
         throw new Error(`Failed to fetch JWKs: ${response.status}`);
       }
 
-      this.jwks = await response.json() as JWKSet;
+      this.jwks = (await response.json()) as JWKSet;
       this.jwksCacheExpiry = now + this.jwksCacheTtl;
-      
+
       return this.jwks;
     } catch (error) {
-      throw new Error(`JWK fetch failed: ${error.message}`);
+      throw new Error(
+        `JWK fetch failed: ${error instanceof Error ? error.message : String(error)}`
+      );
     }
   }
 
@@ -71,14 +73,14 @@ class JWTVerifier {
     };
 
     return crypto.subtle.importKey(
-      'jwk',
+      "jwk",
       keyData,
       {
-        name: 'RSA-PSS',
-        hash: 'SHA-256',
+        name: "RSA-PSS",
+        hash: "SHA-256",
       },
       false,
-      ['verify']
+      ["verify"]
     );
   }
 
@@ -87,13 +89,13 @@ class JWTVerifier {
    */
   private base64UrlDecode(str: string): string {
     // Add padding if needed
-    const padding = '='.repeat((4 - (str.length % 4)) % 4);
-    const base64 = (str + padding).replace(/-/g, '+').replace(/_/g, '/');
-    
+    const padding = "=".repeat((4 - (str.length % 4)) % 4);
+    const base64 = (str + padding).replace(/-/g, "+").replace(/_/g, "/");
+
     try {
       return atob(base64);
     } catch {
-      throw new Error('Invalid base64url encoding');
+      throw new Error("Invalid base64url encoding");
     }
   }
 
@@ -102,22 +104,22 @@ class JWTVerifier {
    */
   private async verifySignature(token: string, jwk: JWK): Promise<boolean> {
     try {
-      const [header, payload, signature] = token.split('.');
-      
+      const [header, payload, signature] = token.split(".");
+
       if (!header || !payload || !signature) {
         return false;
       }
 
       const message = `${header}.${payload}`;
       const messageData = new TextEncoder().encode(message);
-      
+
       const cryptoKey = await this.jwkToCryptoKey(jwk);
-      
+
       // Convert base64url signature to ArrayBuffer
       const sigData = this.base64UrlDecode(signature);
       const sigBuffer = new ArrayBuffer(sigData.length);
       const sigView = new Uint8Array(sigBuffer);
-      
+
       for (let i = 0; i < sigData.length; i++) {
         sigView[i] = sigData.charCodeAt(i);
       }
@@ -125,7 +127,7 @@ class JWTVerifier {
       // Verify using RSA-PSS
       return await crypto.subtle.verify(
         {
-          name: 'RSA-PSS',
+          name: "RSA-PSS",
           saltLength: 32,
         },
         cryptoKey,
@@ -133,7 +135,7 @@ class JWTVerifier {
         messageData
       );
     } catch (error) {
-      console.error('Signature verification failed:', error);
+      console.error("Signature verification failed:", error);
       return false;
     }
   }
@@ -144,19 +146,19 @@ class JWTVerifier {
   async verify(token: string): Promise<{ valid: boolean; payload?: JWTPayload; error?: string }> {
     try {
       // Basic format check
-      const parts = token.split('.');
+      const parts = token.split(".");
       if (parts.length !== 3) {
-        return { valid: false, error: 'Invalid JWT format' };
+        return { valid: false, error: "Invalid JWT format" };
       }
 
       const [header, payload] = parts;
-      
+
       // Decode header
       let decodedHeader: any;
       try {
         decodedHeader = JSON.parse(this.base64UrlDecode(header));
       } catch {
-        return { valid: false, error: 'Invalid JWT header' };
+        return { valid: false, error: "Invalid JWT header" };
       }
 
       // Decode payload
@@ -164,28 +166,28 @@ class JWTVerifier {
       try {
         decodedPayload = JSON.parse(this.base64UrlDecode(payload));
       } catch {
-        return { valid: false, error: 'Invalid JWT payload' };
+        return { valid: false, error: "Invalid JWT payload" };
       }
 
       // Check expiration
       if (decodedPayload.exp && decodedPayload.exp * 1000 < Date.now()) {
-        return { valid: false, error: 'Token expired' };
+        return { valid: false, error: "Token expired" };
       }
 
       // Fetch and match JWK
       const jwks = await this.fetchJWKs();
       const kid = decodedHeader.kid;
-      const jwk = jwks.keys.find(k => k.kid === kid);
+      const jwk = jwks.keys.find((k) => k.kid === kid);
 
       if (!jwk) {
-        return { valid: false, error: 'Unknown key ID' };
+        return { valid: false, error: "Unknown key ID" };
       }
 
       // Verify signature
       const isValid = await this.verifySignature(token, jwk);
-      
+
       if (!isValid) {
-        return { valid: false, error: 'Invalid signature' };
+        return { valid: false, error: "Invalid signature" };
       }
 
       return { valid: true, payload: decodedPayload };
@@ -213,17 +215,17 @@ export async function verifySupabaseJWT(
     const result = await verifier.verify(token);
 
     if (!result.valid || !result.payload) {
-      console.warn('JWT verification failed:', result.error);
+      console.warn("JWT verification failed:", result.error);
       return null;
     }
 
     // Extract IntegrateWise tenant from JWT
     const tenant_id = result.payload.tenant_id || result.payload.app_metadata?.tenant_id;
     const user_id = result.payload.sub || result.payload.user_id;
-    const role = result.payload.role || result.payload.app_metadata?.role || 'Member';
+    const role = result.payload.role || result.payload.app_metadata?.role || "Member";
 
     if (!tenant_id || !user_id) {
-      console.warn('Missing tenant_id or user_id in token');
+      console.warn("Missing tenant_id or user_id in token");
       return null;
     }
 
@@ -233,7 +235,7 @@ export async function verifySupabaseJWT(
       roles: Array.isArray(role) ? role : [role],
     };
   } catch (error: any) {
-    console.error('JWT verification error:', error.message);
+    console.error("JWT verification error:", error.message);
     return null;
   }
 }

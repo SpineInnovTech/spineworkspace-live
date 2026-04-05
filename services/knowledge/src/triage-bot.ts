@@ -160,7 +160,7 @@ async function callWorkersAI(
   // Cloudflare Workers AI — edge-native, no external API calls
   if (env.AI) {
     try {
-      const response = await env.AI.run("@cf/meta/llama-3.1-8b-instruct", {
+      const response = await env.AI.run("@cf/meta/llama-3.1-8b-instruct" as any, {
         messages: [
           { role: "system", content: EXTRACTION_PROMPT },
           { role: "user", content: userMessage },

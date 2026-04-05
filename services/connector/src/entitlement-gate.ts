@@ -1,6 +1,6 @@
 /**
  * Sync Entitlement Gate
- * 
+ *
  * Validates sync requests against plan-based entitlements.
  * Enforces quotas, frequency limits, and accelerator access.
  */
@@ -10,13 +10,13 @@ import type {
   SyncEntitlements,
   SyncRequest,
   EntitlementResult,
-  PLAN_SYNC_ENTITLEMENTS,
-} from '@integratewise/types';
-import { ACCELERATOR_SYNC_REGISTRY } from '@integratewise/accelerators';
+} from "@integratewise/types";
+import { PLAN_SYNC_ENTITLEMENTS } from "@integratewise/types";
+import { ACCELERATOR_SYNC_REGISTRY } from "@integratewise/accelerators";
 
 export interface SubscriptionInfo {
   tier: SkuTier;
-  status: 'active' | 'trial' | 'past_due';
+  status: "active" | "trial" | "past_due";
   expiresAt?: string;
 }
 
@@ -36,17 +36,14 @@ export class SyncEntitlementGate {
   /**
    * Validate a sync request against entitlements
    */
-  async validateSyncRequest(
-    tenantId: string,
-    request: SyncRequest
-  ): Promise<EntitlementResult> {
+  async validateSyncRequest(tenantId: string, request: SyncRequest): Promise<EntitlementResult> {
     // 1. Check subscription status
     const subscription = await this.getSubscription(tenantId);
-    
-    if (subscription.status === 'past_due') {
+
+    if (subscription.status === "past_due") {
       return {
         allowed: false,
-        reason: 'Subscription payment past due. Please update billing.',
+        reason: "Subscription payment past due. Please update billing.",
         upgradeRequired: true,
       };
     }
@@ -54,7 +51,7 @@ export class SyncEntitlementGate {
     if (subscription.expiresAt && new Date(subscription.expiresAt) < new Date()) {
       return {
         allowed: false,
-        reason: 'Subscription expired. Please renew to continue syncing.',
+        reason: "Subscription expired. Please renew to continue syncing.",
         upgradeRequired: true,
       };
     }
@@ -62,11 +59,7 @@ export class SyncEntitlementGate {
     const entitlements = PLAN_SYNC_ENTITLEMENTS[subscription.tier];
 
     // 2. Check sync frequency (rate limit by connector)
-    const frequencyCheck = await this.checkFrequency(
-      tenantId,
-      request.connectorId,
-      entitlements
-    );
+    const frequencyCheck = await this.checkFrequency(tenantId, request.connectorId, entitlements);
     if (!frequencyCheck.allowed) return frequencyCheck;
 
     // 3. Check connector limit
@@ -82,17 +75,11 @@ export class SyncEntitlementGate {
     if (!quotaCheck.allowed) return quotaCheck;
 
     // 5. Validate accelerator access
-    const acceleratorCheck = this.checkAcceleratorAccess(
-      request.acceleratorId,
-      entitlements
-    );
+    const acceleratorCheck = this.checkAcceleratorAccess(request.acceleratorId, entitlements);
     if (!acceleratorCheck.allowed) return acceleratorCheck;
 
     // 6. Validate entity types
-    const entityCheck = this.checkEntityTypes(
-      request.entityTypes,
-      entitlements
-    );
+    const entityCheck = this.checkEntityTypes(request.entityTypes, entitlements);
     if (!entityCheck.allowed) return entityCheck;
 
     // 7. Check sync type permissions
@@ -112,16 +99,14 @@ export class SyncEntitlementGate {
   ): Promise<EntitlementResult> {
     const lastSyncKey = `last_sync:${tenantId}:${connectorId}`;
     const lastSync = await this.kv.get(lastSyncKey);
-    
+
     if (lastSync) {
       const lastSyncTime = parseInt(lastSync, 10);
       const minutesSinceLastSync = (Date.now() - lastSyncTime) / 60000;
-      
+
       if (minutesSinceLastSync < entitlements.minSyncIntervalMinutes) {
-        const retryAfter = Math.ceil(
-          entitlements.minSyncIntervalMinutes - minutesSinceLastSync
-        );
-        
+        const retryAfter = Math.ceil(entitlements.minSyncIntervalMinutes - minutesSinceLastSync);
+
         return {
           allowed: false,
           reason: `Sync too frequent. ${entitlements.minSyncIntervalMinutes} minutes required between syncs.`,
@@ -144,7 +129,7 @@ export class SyncEntitlementGate {
     // Check if this connector is already active
     const connectorKey = `connector:${tenantId}:${connectorId}`;
     const isActive = await this.kv.get(connectorKey);
-    
+
     if (isActive) {
       // Already active, no need to count
       return { allowed: true };
@@ -152,7 +137,7 @@ export class SyncEntitlementGate {
 
     // New connector - check limit
     const { activeConnectors } = await this.getUsage(tenantId);
-    
+
     if (activeConnectors >= entitlements.maxConnectors) {
       return {
         allowed: false,
@@ -172,7 +157,7 @@ export class SyncEntitlementGate {
     entitlements: SyncEntitlements
   ): Promise<EntitlementResult> {
     const { recordsThisMonth } = await this.getUsage(tenantId);
-    
+
     if (recordsThisMonth >= entitlements.maxRecordsPerMonth) {
       return {
         allowed: false,
@@ -191,7 +176,7 @@ export class SyncEntitlementGate {
     acceleratorId: string,
     entitlements: SyncEntitlements
   ): EntitlementResult {
-    if (entitlements.allowedAccelerators.includes('*')) {
+    if (entitlements.allowedAccelerators.includes("*")) {
       return { allowed: true };
     }
 
@@ -226,18 +211,16 @@ export class SyncEntitlementGate {
       return { allowed: true };
     }
 
-    if (entitlements.allowedEntityTypes.includes('*')) {
+    if (entitlements.allowedEntityTypes.includes("*")) {
       return { allowed: true };
     }
 
-    const disallowed = entityTypes.filter(
-      et => !entitlements.allowedEntityTypes.includes(et)
-    );
+    const disallowed = entityTypes.filter((et) => !entitlements.allowedEntityTypes.includes(et));
 
     if (disallowed.length > 0) {
       return {
         allowed: false,
-        reason: `Entity types not allowed on current plan: ${disallowed.join(', ')}`,
+        reason: `Entity types not allowed on current plan: ${disallowed.join(", ")}`,
         allowedEntities: entitlements.allowedEntityTypes,
       };
     }
@@ -248,26 +231,23 @@ export class SyncEntitlementGate {
   /**
    * Check sync type permissions
    */
-  private checkSyncType(
-    syncType: string,
-    entitlements: SyncEntitlements
-  ): EntitlementResult {
+  private checkSyncType(syncType: string, entitlements: SyncEntitlements): EntitlementResult {
     switch (syncType) {
-      case 'webhook':
+      case "webhook":
         if (!entitlements.supportsRealtimeWebhooks) {
           return {
             allowed: false,
-            reason: 'Real-time webhooks require Professional plan or higher.',
+            reason: "Real-time webhooks require Professional plan or higher.",
             upgradeRequired: true,
           };
         }
         break;
-      
-      case 'full':
+
+      case "full":
         if (!entitlements.supportsFullRefresh) {
           return {
             allowed: false,
-            reason: 'Full refresh sync requires Starter plan or higher.',
+            reason: "Full refresh sync requires Starter plan or higher.",
             upgradeRequired: true,
           };
         }
@@ -289,11 +269,11 @@ export class SyncEntitlementGate {
     await this.kv.put(lastSyncKey, Date.now().toString());
 
     const connectorKey = `connector:${tenantId}:${connectorId}`;
-    await this.kv.put(connectorKey, 'active');
+    await this.kv.put(connectorKey, "active");
 
     // Update monthly usage
     const usageKey = `usage:${tenantId}:${this.getCurrentMonth()}`;
-    const current = parseInt(await this.kv.get(usageKey) || '0', 10);
+    const current = parseInt((await this.kv.get(usageKey)) || "0", 10);
     await this.kv.put(usageKey, (current + recordCount).toString());
   }
 

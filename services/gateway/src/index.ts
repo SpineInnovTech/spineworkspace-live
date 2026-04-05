@@ -1,32 +1,32 @@
 /**
  * IntegrateWise Gateway - Single Entry Point (KT Note §5.2)
- * 
+ *
  * The Gateway is the SOLE entry point for ALL requests into the platform.
- * 
- * KT NOTE: "The Gateway is the single entry point. It validates JWTs, resolves 
- * tenant context, injects trusted headers like tenant and user identity, applies 
+ *
+ * KT NOTE: "The Gateway is the single entry point. It validates JWTs, resolves
+ * tenant context, injects trusted headers like tenant and user identity, applies
  * rate limiting and policy, and routes requests to the correct service."
- * 
+ *
  * ARCHITECTURE LAYERS (KT Note §3):
- * 
+ *
  * Experience → Gateway → Workspace Runtime → External Connectivity → Data Plane → SSOT/Spine
- * 
+ *
  * ROUTING TABLE:
- * 
+ *
  * - CONNECTOR:     Loader + MCP-connector + Store (External Connectivity)
  * - PIPELINE:      Normalizer + Spine-v2 (Data Plane / SSOT)
  * - INTELLIGENCE:  Think + Act + Govern + Agents (Cognitive Layer)
  * - KNOWLEDGE:     Knowledge Service (Context/Evidence)
  * - BFF:           Workflow (Workspace Runtime / Backend-for-Frontend)
  * - L2:            L2 API Layer
- * 
+ *
  * SECURITY ENFORCEMENTS:
  * - JWT validation on all routes
  * - x-tenant-id header injection (resolved from JWT)
  * - Rate limiting via RATE_LIMITS KV
  * - CORS policy enforcement
  * - Webhook signature verification (per-provider)
- * 
+ *
  * NO BYPASS POLICY:
  * - No service can be reached directly except through Gateway
  * - All service bindings are internal to Gateway only
@@ -68,6 +68,7 @@ export interface Env {
   ENABLE_SIGNALS?: string;
 }
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 function corsHeaders(env: Env, request: Request): Record<string, string> {
   const allowed = env.ALLOWED_ORIGINS ? env.ALLOWED_ORIGINS.split(",").map((o) => o.trim()) : [];
   const origin = request.headers.get("Origin") || "";
@@ -670,8 +671,14 @@ export default {
     ];
     const isApiRoute = API_PREFIXES.some((prefix) => path.startsWith(prefix));
     if (!isApiRoute && path !== "/pricing" && path !== "/pricing/") {
-      // Pass through to origin
-      return fetch(request);
+      // Root path health check
+      if (path === "/" || path === "") {
+        return new Response(JSON.stringify({ status: "ok", service: "integratewise-gateway" }), {
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+      // Non-API routes return 404 in local dev (no origin to pass through to)
+      return new Response("Not Found", { status: 404 });
     }
 
     // 🟢 PRICING → redirect to app
