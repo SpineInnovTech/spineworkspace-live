@@ -44,4 +44,5 @@ name = "integratewise-tenants-staging"
 name = "integratewise-tenants"
 
 [dev]
+inspector_port = 9257
 port = 8797

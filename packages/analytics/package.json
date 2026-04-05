@@ -8,14 +8,14 @@
   "types": "./src/index.ts",
   "exports": {
     ".": {
+      "types": "./dist/index.d.ts",
       "import": "./dist/index.mjs",
-      "require": "./dist/index.js",
-      "types": "./dist/index.d.ts"
+      "require": "./dist/index.js"
     },
     "./providers/*": {
+      "types": "./dist/providers/*.d.ts",
       "import": "./dist/providers/*.mjs",
-      "require": "./dist/providers/*.js",
-      "types": "./dist/providers/*.d.ts"
+      "require": "./dist/providers/*.js"
     }
   },
   "scripts": {

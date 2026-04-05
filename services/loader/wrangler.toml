@@ -51,4 +51,5 @@ name = "integratewise-loader-staging"
 name = "integratewise-loader"
 
 [dev]
+inspector_port = 9251
 port = 8791

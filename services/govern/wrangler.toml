@@ -32,4 +32,5 @@ name = "integratewise-govern-staging"
 name = "integratewise-govern"
 
 [dev]
+inspector_port = 9247
 port = 8787

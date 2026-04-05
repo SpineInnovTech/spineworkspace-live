@@ -23,6 +23,7 @@ database_id = "b8aca43f-82dc-4f7d-a92c-bed84a78f30b"
 
 [dev]
 port = 8686
+inspector_port = 9261
 
 # ============ Webhook Secrets ============
 # Add these secrets using: wrangler secret put SECRET_NAME

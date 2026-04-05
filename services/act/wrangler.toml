@@ -47,4 +47,5 @@ name = "integratewise-act-staging"
 name = "integratewise-act"
 
 [dev]
+inspector_port = 9240
 port = 8780

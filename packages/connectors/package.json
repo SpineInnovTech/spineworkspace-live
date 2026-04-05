@@ -14,11 +14,11 @@
     "@integratewise/connector-contracts": "workspace:*",
     "@integratewise/connector-utils": "workspace:*",
     "@integratewise/types": "workspace:*",
-    "zod": "^3.22.4",
-    "axios": "^1.6.0"
+    "axios": "^1.6.0",
+    "zod": "^3.22.4"
   },
   "devDependencies": {
-    "@types/node": "^20.0.0",
+    "@types/node": "^20.19.37",
     "typescript": "^5.0.0",
     "vitest": "^1.0.0"
   }
