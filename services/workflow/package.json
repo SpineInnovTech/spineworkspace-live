@@ -9,6 +9,7 @@
     "test:watch": "vitest"
   },
   "dependencies": {
+    "@integratewise/connectors": "workspace:*",
     "@supabase/supabase-js": "^2.38.4",
     "hono": "^4.12.4",
     "zod": "^4.3.6"
