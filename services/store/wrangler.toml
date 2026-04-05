@@ -26,4 +26,5 @@ name = "integratewise-store-staging"
 name = "integratewise-store"
 
 [dev]
+inspector_port = 9256
 port = 8796

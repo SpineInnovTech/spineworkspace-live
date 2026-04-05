@@ -16,4 +16,5 @@ name = "integratewise-admin-staging"
 name = "integratewise-admin"
 
 [dev]
+inspector_port = 9241
 port = 8781

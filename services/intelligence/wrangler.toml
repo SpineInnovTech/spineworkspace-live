@@ -92,4 +92,5 @@ name = "integratewise-intelligence-staging"
 name = "integratewise-intelligence"
 
 [dev]
+inspector_port = 9248
 port = 8788

@@ -53,4 +53,5 @@ FULL_SYNC_DELAY_DAYS = "3"
 name = "integratewise-connector-sync"
 
 [dev]
+inspector_port = 9244
 port = 8784

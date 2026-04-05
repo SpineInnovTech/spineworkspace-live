@@ -174,4 +174,5 @@ binding = "METRICS"
 id = "e80ee409f5be4bf8a9556c0917c113e2"
 
 [dev]
+inspector_port = 9246
 port = 8786

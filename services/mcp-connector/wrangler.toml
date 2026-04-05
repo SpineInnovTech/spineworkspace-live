@@ -70,4 +70,5 @@ queue = "pipeline-process"
 binding = "PIPELINE_QUEUE"
 
 [dev]
+inspector_port = 9252
 port = 8792

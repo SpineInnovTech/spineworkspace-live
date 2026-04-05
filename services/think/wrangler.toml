@@ -59,4 +59,5 @@ name = "integratewise-think-staging"
 name = "integratewise-think"
 
 [dev]
+inspector_port = 9258
 port = 8798

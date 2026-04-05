@@ -98,4 +98,5 @@ name = "integratewise-normalizer-staging"
 name = "integratewise-normalizer"
 
 [dev]
+inspector_port = 9253
 port = 8793

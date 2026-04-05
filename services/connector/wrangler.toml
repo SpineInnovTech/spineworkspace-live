@@ -99,4 +99,5 @@ bucket_name = "integratewise-files-staging"
 name = "integratewise-connector"
 
 [dev]
+inspector_port = 9245
 port = 8785

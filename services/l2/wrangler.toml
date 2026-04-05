@@ -15,4 +15,5 @@ name = "integratewise-l2-staging"
 name = "integratewise-l2"
 
 [dev]
+inspector_port = 9250
 port = 8790

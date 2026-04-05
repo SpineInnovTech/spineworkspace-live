@@ -105,4 +105,5 @@ name = "integratewise-pipeline-staging"
 name = "integratewise-pipeline"
 
 [dev]
+inspector_port = 9254
 port = 8794

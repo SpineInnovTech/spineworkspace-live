@@ -98,4 +98,5 @@ name = "integratewise-bff-staging"
 name = "integratewise-bff"
 
 [dev]
+inspector_port = 9260
 port = 8800

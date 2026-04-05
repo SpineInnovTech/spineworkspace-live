@@ -42,4 +42,5 @@ binding = "CACHE"
 id = "18aa20dfeb304f0ba592d9070964dd31"
 
 [dev]
+inspector_port = 9255
 port = 8795
