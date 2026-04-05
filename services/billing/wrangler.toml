@@ -26,3 +26,6 @@ name = "integratewise-billing-staging"
 
 [env.production]
 name = "integratewise-billing"
+
+[dev]
+port = 8783

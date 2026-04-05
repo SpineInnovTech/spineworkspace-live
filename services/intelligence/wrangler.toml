@@ -90,3 +90,6 @@ name = "integratewise-intelligence-staging"
 
 [env.production]
 name = "integratewise-intelligence"
+
+[dev]
+port = 8788

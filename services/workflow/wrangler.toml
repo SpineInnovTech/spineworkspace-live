@@ -96,3 +96,6 @@ name = "integratewise-bff-staging"
 
 [env.production]
 name = "integratewise-bff"
+
+[dev]
+port = 8800

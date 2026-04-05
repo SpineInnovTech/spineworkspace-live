@@ -172,3 +172,6 @@ id = "747166a3165444d1a9c9c8c54abbd93a"
 [[env.production.kv_namespaces]]
 binding = "METRICS"
 id = "e80ee409f5be4bf8a9556c0917c113e2"
+
+[dev]
+port = 8786

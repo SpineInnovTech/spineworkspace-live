@@ -51,3 +51,6 @@ FULL_SYNC_DELAY_DAYS = "3"
 
 [env.production]
 name = "integratewise-connector-sync"
+
+[dev]
+port = 8784

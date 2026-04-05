@@ -13,3 +13,6 @@ name = "integratewise-l2-staging"
 
 [env.production]
 name = "integratewise-l2"
+
+[dev]
+port = 8790

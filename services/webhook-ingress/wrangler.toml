@@ -79,3 +79,6 @@ binding = "CONNECTOR_STATUS"
 id = "f7a3d773ff2841f7954d3cfeae82594f"
 [env.production.vars]
 ENVIRONMENT = "production"
+
+[dev]
+port = 8799

@@ -30,3 +30,6 @@ name = "integratewise-govern-staging"
 
 [env.production]
 name = "integratewise-govern"
+
+[dev]
+port = 8787

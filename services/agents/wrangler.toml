@@ -24,3 +24,6 @@ name = "integratewise-agents-staging"
 
 [env.production]
 name = "integratewise-agents"
+
+[dev]
+port = 8782

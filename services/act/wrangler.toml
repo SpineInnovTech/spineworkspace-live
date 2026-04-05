@@ -45,3 +45,6 @@ name = "integratewise-act-staging"
 
 [env.production]
 name = "integratewise-act"
+
+[dev]
+port = 8780
