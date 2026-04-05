@@ -1,0 +1,677 @@
+/**
+ * Workspace Shell (NEW ARCHITECTURE)
+ *
+ * 2 Views: Personal | Work
+ * - Personal: Same for everyone (tasks, calendar, notes)
+ * - Work: Domain-specific content (role-based)
+ * - Team: IGNORED FOR NOW (appears only when org adopts)
+ *
+ * Navigation: Header tabs (not sidebar context switcher)
+ * AI Layer: Hidden by default (Cmd+K only)
+ *
+ * Content: Rendered via ContentRouter (lazy-loaded, density-gated)
+ */
+
+import { useState, useEffect, useCallback } from "react";
+import { useNavigate, useLocation } from "react-router";
+import { motion, AnimatePresence } from "motion/react";
+import { FadeIn, StaggerChildren, StaggerItem, SlideUp, ScaleIn } from "@/components/common/motion";
+import {
+  LayoutDashboard,
+  Search,
+  Bell,
+  User as UserIcon,
+  Command,
+  CheckSquare,
+  CheckCircle,
+  Calendar,
+  CalendarDays,
+  StickyNote,
+  FileText,
+  Briefcase,
+  Bookmark,
+  Home,
+  Building2,
+  Users,
+  Target,
+  TrendingUp,
+  DollarSign,
+  Code,
+  Mail,
+  ShoppingCart,
+  Wrench,
+  GraduationCap,
+  BarChart3,
+  Settings,
+  LogOut,
+  ChevronRight,
+  Activity,
+  MessageSquare,
+  Phone,
+  RefreshCw,
+  AlertTriangle,
+  Map,
+  Shield,
+  Plug,
+  BookOpen,
+  Heart,
+  Zap,
+  Repeat,
+  Package,
+  GitBranch,
+  CreditCard,
+  PieChart,
+  Share2,
+  Globe,
+  Award,
+  ShieldCheck,
+  Ticket,
+  TrendingDown,
+  FormInput,
+  FilePen,
+  HeartPulse,
+  ChevronDown,
+} from "lucide-react";
+import { LogoMark } from "@/components/common/brand/logo";
+import { CommandPalette } from "../navigation/command-palette";
+import { NotificationCenter } from "../notifications/notification-center";
+import type { Domain } from "./workspace-config";
+import { getDomainConfig, getWorkNavigation, getPersonalNavigation } from "./workspace-config";
+import { ContentRouter } from "./content-router";
+import { AnimatedContentRouter, FadeInSection } from "./animated-content-router";
+import { useModuleDataContext } from "@/hooks/use-module-data-context";
+import { L2DrawerProvider } from "@/components/l2/cognitive/l2-drawer-animated";
+import { useFabricStatus, useScopedSlots } from "@/components/core/hydration";
+
+export type WorkspaceView = "PERSONAL" | "WORK" | Domain;
+
+interface WorkspaceShellNewProps {
+  domain: Domain;
+  userName: string;
+  department?: string;
+  initialView?: WorkspaceView;
+  initialPath?: string;
+  useCase?: "personal" | "work" | "business";
+  onLogout?: () => void;
+}
+
+// ─── ICON MAP ───────────────────────────────────────────────────────────────
+
+const ICON_MAP: Record<string, any> = {
+  LayoutDashboard,
+  CheckSquare,
+  CheckCircle,
+  Calendar,
+  CalendarDays,
+  StickyNote,
+  FileText,
+  Briefcase,
+  Bookmark,
+  Building2,
+  Users,
+  Target,
+  TrendingUp,
+  DollarSign,
+  Code,
+  Mail,
+  ShoppingCart,
+  Wrench,
+  GraduationCap,
+  BarChart3,
+  Home,
+  Activity,
+  MessageSquare,
+  Phone,
+  RefreshCw,
+  AlertTriangle,
+  Map,
+  Shield,
+  Plug,
+  BookOpen,
+  Heart,
+  Zap,
+  Repeat,
+  Package,
+  GitBranch,
+  CreditCard,
+  PieChart,
+  Share2,
+  Globe,
+  Award,
+  ShieldCheck,
+  Ticket,
+  TrendingDown,
+  FormInput,
+  FileEdit: FilePen,
+  HeartPulse,
+};
+
+const MODULE_PATH_MAP: Record<string, string> = {
+  Home: "/work/dashboard",
+  Projects: "/work/projects",
+  Accounts: "/work/accounts",
+  Contacts: "/work/contacts",
+  Meetings: "/work/meetings",
+  Docs: "/work/docs",
+  Tasks: "/work/tasks",
+  Calendar: "/personal/calendar",
+  Notes: "/personal/notes",
+  "Knowledge Space": "/work/docs",
+  Team: "/work/team",
+  Pipeline: "/work/pipeline",
+  Risks: "/work/risks",
+  Expansion: "/work/expansion",
+  Analytics: "/work/analytics",
+  Integrations: "/work/integrations",
+  "AI Chat": "/work/dashboard",
+  Settings: "/work/settings",
+  Subscriptions: "/work/subscriptions",
+  Profile: "/personal/dashboard",
+  Campaigns: "/work/campaigns",
+  Workflows: "/work/workflows",
+  Deals: "/work/deals",
+  Forecasting: "/work/forecasting",
+  Activities: "/work/activities",
+  Quotes: "/work/quotes",
+  Attribution: "/work/attribution",
+  Forms: "/work/forms",
+  Social: "/work/social",
+  "Email Studio": "/work/email",
+  Blog: "/work/blog",
+  SEO: "/work/seo",
+  "Media Library": "/work/media",
+  Pages: "/work/pages",
+  Theme: "/work/theme",
+  Website: "/work/website",
+  RBAC: "/work/permissions",
+  Approvals: "/work/compliance",
+  Admin: "/work/users",
+  "Account Health": "/work/account-health",
+  "Account Team": "/work/account-team",
+  "Tasks & Actions": "/work/tasks-cards",
+  "Hub Home": "/personal/hub-home",
+  Today: "/personal/hub-today",
+  "Knowledge Hub": "/personal/knowledge-hub",
+  "Pending review": "/work/pending-review",
+  "Decision log": "/work/decision-log",
+  "Revenue Command Center": "/work/revenue-command",
+  "Pipeline Forecasting": "/work/pipeline-forecasting",
+  Collections: "/work/collections",
+  "Payment Portal": "/work/payment-portal",
+  Compliance: "/work/compliance",
+  "Data Governance": "/work/data-governance",
+  "Invoice Approvals": "/work/invoice-approvals",
+  Billing: "/work/billing",
+  Accounting: "/work/accounting",
+  "Tax Compliance": "/work/tax",
+  Payroll: "/work/payroll",
+  "Pipeline View": "/work/pipeline-view",
+  Inventory: "/work/inventory",
+  "Incident Queue": "/work/incident-queue",
+  "Ops Command Center": "/work/ops-command-center",
+  "SLA Dashboard": "/work/sla-dashboard",
+  Renewals: "/work/renewals",
+  "At-risk students": "/work/at-risk",
+};
+
+// ─── MAIN COMPONENT ─────────────────────────────────────────────────────────
+
+const DEFAULT_WORK_PATH = "/work/dashboard";
+const DEFAULT_PERSONAL_PATH = "/personal/dashboard";
+
+export function WorkspaceShellNew({
+  domain,
+  userName,
+  department,
+  initialView = "WORK",
+  initialPath,
+  useCase = "work",
+  onLogout,
+}: WorkspaceShellNewProps) {
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  const pathFromUrl = (() => {
+    const p = location.pathname;
+    if (p === "/app/settings") return "/work/settings";
+    if (p.startsWith("/app/work/") || p.startsWith("/app/personal/")) {
+      return p.replace(/^\/app/, ""); // "/app/work/dashboard" -> "/work/dashboard"
+    }
+    return null;
+  })();
+
+  const defaultPath = initialView === "PERSONAL" ? DEFAULT_PERSONAL_PATH : DEFAULT_WORK_PATH;
+  const [activeView, setActiveView] = useState<WorkspaceView>(initialView);
+  const [activePath, setActivePath] = useState(pathFromUrl || initialPath || defaultPath);
+
+  // Custom domains if business user
+  const [activeDomain, setActiveDomain] = useState<Domain>(domain);
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+
+  // Sync URL when activePath changes (e.g. nav click)
+  useEffect(() => {
+    const targetPath = `/app${activePath}`;
+    if (location.pathname !== targetPath) {
+      navigate(targetPath, { replace: true });
+    }
+  }, [activePath, navigate, location.pathname]);
+
+  // Sync activePath when URL changes externally (e.g. browser back, deep link)
+  useEffect(() => {
+    if (pathFromUrl && pathFromUrl !== activePath) {
+      setActivePath(pathFromUrl);
+      if (pathFromUrl.startsWith("/personal")) setActiveView("PERSONAL");
+      else if (pathFromUrl.startsWith("/work")) setActiveView("WORK");
+    }
+  }, [pathFromUrl, activePath]);
+  const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
+  const [notificationOpen, setNotificationOpen] = useState(false);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
+
+  // Hydration Fabric status — live indicator in header
+  const fabricStatus = useFabricStatus();
+
+  // Scoped slots for view-based data routing
+  // Each view loads only its relevant slots (personal, work, or team)
+  const personalSlots = useScopedSlots("personal");
+  const workSlots = useScopedSlots("work");
+  const teamSlots = useScopedSlots("team");
+
+  // For display logic
+  const domainConfig = getDomainConfig(activeDomain);
+  const currentNav =
+    activeView === "PERSONAL" ? getPersonalNavigation() : getWorkNavigation(activeDomain);
+
+  // Extract moduleId from activePath: "/work/dashboard" → "dashboard"
+  const moduleId = activePath.split("/").pop() || "dashboard";
+  // For content routing, personal view uses PERSONAL domain
+  const contentDomain = activeView === "PERSONAL" ? ("PERSONAL" as Domain) : activeDomain;
+
+  // Density-gated rendering: compute data context for the active module
+  const moduleDataContext = useModuleDataContext(contentDomain, moduleId);
+
+  // ─── View Scope Documentation ──────────────────────────────────────────────
+  // The workspace uses view-scoped slot loading for data optimization:
+  //
+  // PERSONAL view: Loads only personal slots (tasks, calendar, notes)
+  //   - Same for all users regardless of domain
+  //   - Typical slots: {tasks, calendar, notes, dashboard}
+  //
+  // WORK view: Loads domain-specific work slots
+  //   - Content varies by domain (SALES, CS, REVOPS, etc.)
+  //   - Typical slots: {signals, entities, knowledge, goals, connectors}
+  //
+  // TEAM view: Loads organization-level collaboration data
+  //   - Presence and activity feeds shared across org
+  //   - Typical slots: {team.presence, team.activity}
+  // ─────────────────────────────────────────────────────────────────────────
+
+  // Keyboard shortcuts
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === "k") {
+        e.preventDefault();
+        setCommandPaletteOpen(true);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
+
+  // Close user menu on outside click
+  useEffect(() => {
+    if (!userMenuOpen) return;
+    const handleClick = () => setUserMenuOpen(false);
+    const timer = setTimeout(() => document.addEventListener("click", handleClick), 0);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("click", handleClick);
+    };
+  }, [userMenuOpen]);
+
+  const resolveNavigationTarget = useCallback((value: string) => {
+    if (value.startsWith("/")) return value;
+    return MODULE_PATH_MAP[value] || "/work/dashboard";
+  }, []);
+
+  const handleNavigate = useCallback(
+    (pathOrModule: string) => {
+      const path = resolveNavigationTarget(pathOrModule);
+      setActivePath(path);
+      // Determine view from path
+      if (path.startsWith("/personal")) {
+        setActiveView("PERSONAL");
+      } else if (path.startsWith("/work")) {
+        setActiveView("WORK");
+      }
+    },
+    [resolveNavigationTarget]
+  );
+
+  const handleDeepDive = useCallback(
+    (target: string) => {
+      // Maps landing use cases + command palette deep dives to workspace paths
+      const deepDivePathMap: Record<string, string> = {
+        "account-success": "/work/accounts",
+        "customer-success": "/work/accounts",
+        personal: "/personal/dashboard",
+        revops: "/work/revenue",
+        salesops: "/work/pipeline",
+        sales: "/work/pipeline",
+        marketing: "/work/campaigns",
+        product: "/work/roadmap",
+        bizops: "/work/projects",
+        finance: "/work/revenue",
+      };
+      handleNavigate(deepDivePathMap[target] || "/work/dashboard");
+    },
+    [handleNavigate]
+  );
+
+  return (
+    <L2DrawerProvider>
+      <div
+        className="flex h-screen w-screen overflow-hidden bg-[#F5F6FA] text-[#1B2544] font-sans"
+        style={{ fontFamily: "var(--font-sans)" }}
+      >
+        {/* ─── ENHANCED LEFT SIDEBAR ─────────────────────────────────────────────── */}
+        <aside className="w-[260px] border-r border-[#E8ECF2] bg-white flex flex-col shrink-0 z-20">
+          {/* Logo Area */}
+          <div className="h-16 flex items-center px-6 border-b border-[#E8ECF2] shrink-0">
+            <LogoMark size={24} />
+            <span className="ml-2 font-bold text-[#1B2544] tracking-tight text-lg">
+              IntegrateWise
+            </span>
+          </div>
+
+          {/* Workspace / Domain Selector */}
+          <div className="p-4 border-b border-[#E8ECF2] shrink-0 relative">
+            <button
+              onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+              className="w-full flex items-center justify-between group hover:bg-[#F0F2F7] p-1.5 -m-1.5 rounded-lg transition-colors text-left"
+            >
+              <div className="flex items-center gap-3">
+                <div
+                  className="w-10 h-10 rounded-lg flex items-center justify-center text-xl shrink-0 border border-white/20 shadow-md"
+                  style={{
+                    background:
+                      activeView === "PERSONAL"
+                        ? "linear-gradient(135deg, #A855F7, #D946EF)"
+                        : domainConfig.theme.accentGradient,
+                  }}
+                >
+                  <span className="text-white text-base">
+                    {activeView === "PERSONAL" ? "🧑‍💻" : domainConfig.icon}
+                  </span>
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="truncate text-[13px] font-bold text-[#1B2544]">
+                    {activeView === "PERSONAL" ? "Personal" : domainConfig.label}
+                  </div>
+                  <div className="truncate text-[9px] text-[#7B8AAD] uppercase tracking-wider font-bold mt-0.5">
+                    {activeView === "PERSONAL" ? "PRIVATE HUB" : "BY PRODUCT ORG"}
+                  </div>
+                </div>
+              </div>
+              <ChevronDown className="w-4 h-4 text-[#7B8AAD] group-hover:text-[#1B2544] transition-colors" />
+            </button>
+
+            {/* Dropdown Menu */}
+            {isDropdownOpen && (
+              <div className="absolute top-[calc(100%+4px)] left-4 right-4 bg-white border border-[#E8ECF2] shadow-lg rounded-xl overflow-hidden z-50 py-1">
+                {/* Personal View (Available to everyone) */}
+                <button
+                  onClick={() => {
+                    setActiveView("PERSONAL");
+                    setActiveDomain(domain); // reset domain back to original just in case
+                    setActivePath(DEFAULT_PERSONAL_PATH);
+                    setIsDropdownOpen(false);
+                  }}
+                  className={`w-full flex items-center gap-3 px-4 py-2 text-left hover:bg-[#F8FAFC] min-h-[44px] ${activeView === "PERSONAL" ? "bg-[#F0F2F7]" : ""}`}
+                >
+                  <div className="w-6 h-6 rounded bg-linear-to-br from-purple-500 to-fuchsia-400 flex items-center justify-center text-xs shadow-sm">
+                    🧑‍💻
+                  </div>
+                  <div>
+                    <div className="text-[12px] font-bold text-[#1B2544]">Personal</div>
+                    <div className="text-[9px] text-[#7B8AAD] uppercase font-bold tracking-wider">
+                      Private Hub
+                    </div>
+                  </div>
+                </button>
+
+                {useCase !== "business" ? (
+                  // Normal User: Only Personal and their primary Work Domain
+                  <button
+                    onClick={() => {
+                      setActiveView("WORK");
+                      setActiveDomain(domain);
+                      setActivePath(DEFAULT_WORK_PATH);
+                      setIsDropdownOpen(false);
+                    }}
+                    className={`w-full flex items-center gap-3 px-4 py-2 text-left hover:bg-[#F8FAFC] min-h-[44px] ${activeView === "WORK" ? "bg-[#F0F2F7]" : ""}`}
+                  >
+                    <div
+                      className="w-6 h-6 rounded flex items-center justify-center text-xs shadow-sm"
+                      style={{ background: getDomainConfig(domain).theme.accentGradient }}
+                    >
+                      {getDomainConfig(domain).icon}
+                    </div>
+                    <div>
+                      <div className="text-[12px] font-bold text-[#1B2544]">
+                        {getDomainConfig(domain).label}
+                      </div>
+                      <div className="text-[9px] text-[#7B8AAD] uppercase font-bold tracking-wider">
+                        Primary Work
+                      </div>
+                    </div>
+                  </button>
+                ) : (
+                  // Business User: Multiple Views
+                  <>
+                    <div className="px-4 py-1.5 mt-1 text-[9px] font-bold text-[#9BA8C2] uppercase tracking-widest border-t border-[#E8ECF2]">
+                      Business Views
+                    </div>
+                    {["SALES", "MARKETING", "CUSTOMER_SUCCESS", "REVOPS", "BIZOPS"].map((d) => {
+                      const cfg = getDomainConfig(d as Domain);
+                      return (
+                        <button
+                          key={d}
+                          onClick={() => {
+                            setActiveView("WORK");
+                            setActiveDomain(d as Domain);
+                            setActivePath(DEFAULT_WORK_PATH);
+                            setIsDropdownOpen(false);
+                          }}
+                          className={`w-full flex items-center gap-3 px-4 py-2 text-left hover:bg-[#F8FAFC] min-h-[44px] ${activeView === "WORK" && activeDomain === d ? "bg-[#F0F2F7]" : ""}`}
+                        >
+                          <div
+                            className="w-6 h-6 rounded flex items-center justify-center text-xs shadow-sm"
+                            style={{ background: cfg.theme.accentGradient }}
+                          >
+                            {cfg.icon}
+                          </div>
+                          <div>
+                            <div className="text-[12px] font-bold text-[#1B2544]">{cfg.label}</div>
+                            <div className="text-[9px] text-[#7B8AAD] uppercase font-bold tracking-wider">
+                              {d}
+                            </div>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </>
+                )}
+              </div>
+            )}
+            {/* Overlay to close dropdown */}
+            {isDropdownOpen && (
+              <div className="fixed inset-0 z-40" onClick={() => setIsDropdownOpen(false)} />
+            )}
+          </div>
+
+          {/* Navigation */}
+          <div className="flex-1 overflow-y-auto py-4 flex flex-col">
+            {currentNav.map((section, idx) => (
+              <div key={section.label || idx} className="mb-6 last:mb-0">
+                <div className="px-6 mb-2 text-[10px] font-bold text-[#9BA8C2] uppercase tracking-widest">
+                  {section.label}
+                </div>
+                <div className="space-y-0.5 px-3">
+                  {section.items.map((item) => {
+                    const Icon = ICON_MAP[item.icon] || Home;
+                    const isActive = activePath === item.path;
+
+                    return (
+                      <button
+                        key={item.id}
+                        onClick={() => handleNavigate(item.path)}
+                        className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-[13px] transition-all duration-200 group ${
+                          isActive
+                            ? "font-bold text-white bg-[#364789] shadow-sm"
+                            : "font-medium text-[#5F6E93] hover:bg-[#F0F2F7] hover:text-[#1B2544]"
+                        }`}
+                      >
+                        <Icon
+                          className={`w-4 h-4 shrink-0 ${isActive ? "opacity-100" : "opacity-70"}`}
+                        />
+                        <span className="flex-1 text-left truncate">{item.label}</span>
+                        {item.badge && (
+                          <span className="px-1.5 py-0.5 rounded-md text-[9px] font-bold bg-[#F54476] text-white shadow-sm">
+                            {item.badge}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+
+            {/* Special Intelligence Shortcut */}
+            <div className="mt-6 px-3 pb-2 shrink-0">
+              <button
+                onClick={() => setCommandPaletteOpen(true)}
+                className="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-[13px] font-bold text-[#F54476] hover:bg-[#F54476]/10 transition-colors"
+                style={{ background: "rgba(245, 68, 118, 0.05)" }}
+              >
+                <div className="flex items-center gap-2.5">
+                  <Zap className="w-4 h-4" />
+                  <span>Intelligence</span>
+                </div>
+                <span className="text-[10px] bg-[#F54476]/10 px-1.5 py-0.5 rounded text-[#F54476] opacity-80">
+                  ⌘J
+                </span>
+              </button>
+            </div>
+          </div>
+
+          {/* Bottom Profile Block */}
+          <div className="p-4 border-t border-[#E8ECF2] shrink-0 bg-[#F8FAFC]">
+            <div className="flex items-center gap-3 mb-4 cursor-pointer hover:opacity-80 transition-opacity">
+              <div className="w-8 h-8 rounded-full bg-[#1B2544] flex items-center justify-center text-white text-[13px] font-bold shadow-inner">
+                {userName.charAt(0).toUpperCase()}
+              </div>
+              <div className="flex-1">
+                <div className="text-[13px] font-bold text-[#1B2544] truncate">{userName}</div>
+                <div className="text-[9px] font-bold text-[#7B8AAD] uppercase tracking-wider truncate mt-0.5">
+                  {department || "OPERATIONS LEAD"}
+                </div>
+              </div>
+            </div>
+            <button
+              onClick={onLogout}
+              className="flex items-center gap-2 text-[11px] font-bold text-[#7B8AAD] hover:text-[#1B2544] transition-colors pl-1 uppercase tracking-wider"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              Back to Site
+            </button>
+          </div>
+        </aside>
+
+        {/* ─── RIGHT MAIN AREA ────────────────────────────────────────────────── */}
+        <div className="flex-1 flex flex-col overflow-hidden relative">
+          {/* Header */}
+          <header className="h-16 flex items-center justify-between px-8 border-b border-[#E8ECF2] bg-white shrink-0 z-10 transition-all">
+            {/* Left: Breadcrumbs */}
+            <div className="flex items-center gap-2.5">
+              <span className="text-[#9BA8C2] font-semibold text-[13px]">Workspace</span>
+              <ChevronRight className="w-3.5 h-3.5 text-[#D5DAE5]" />
+              <span className="text-[#1B2544] font-bold text-[13px]">
+                {moduleId === "dashboard"
+                  ? "Home"
+                  : moduleId.charAt(0).toUpperCase() + moduleId.slice(1).replace("-", " ")}
+              </span>
+            </div>
+
+            {/* Right: Actions */}
+            <div className="flex items-center gap-5">
+              {/* Search */}
+              <button
+                onClick={() => setCommandPaletteOpen(true)}
+                className="flex items-center gap-2.5 pl-3 pr-1.5 py-1.5 rounded-full border border-[#E8ECF2] bg-[#F8FAFC] text-[#5F6E93] hover:border-[#D5DAE5] transition-colors group"
+              >
+                <Search className="w-3.5 h-3.5 opacity-70 group-hover:opacity-100" />
+                <span className="text-[12.5px] font-medium mr-16">Search everything...</span>
+                <span className="text-[10px] font-bold bg-white text-[#5F6E93] border border-[#D5DAE5] shadow-sm rounded px-1.5 py-0.5">
+                  ⌘K
+                </span>
+              </button>
+
+              {/* Notifications */}
+              <button
+                onClick={() => setNotificationOpen(true)}
+                className="relative p-1.5 text-[#5F6E93] hover:text-[#1B2544] transition-colors"
+                title="Notifications"
+              >
+                <Bell className="w-4 h-4" />
+                <div className="absolute top-1 right-1.5 w-1.5 h-1.5 rounded-full bg-[#F54476] border border-white" />
+              </button>
+
+              {/* Pill Profile */}
+              <div className="flex items-center gap-2.5 pl-5 border-l border-[#E8ECF2] cursor-pointer group">
+                <div className="flex flex-col items-end">
+                  <span className="text-[9px] font-bold text-[#7B8AAD] uppercase tracking-wider group-hover:text-[#1B2544] transition-colors">
+                    {department || "OPERATIONS LEAD"}
+                  </span>
+                </div>
+                <div className="flex items-center gap-2 rounded-full py-0.5 pl-0.5 pr-2.5 border border-transparent group-hover:border-[#E8ECF2] transition-colors bg-[#F8FAFC]">
+                  <div className="flex items-center justify-center w-6 h-6 rounded-full bg-[#4154A3] text-white text-[10px] font-bold shadow-sm">
+                    {userName.charAt(0).toUpperCase()}
+                  </div>
+                  <span className="text-[12.5px] font-bold text-[#1B2544]">{userName}</span>
+                </div>
+              </div>
+            </div>
+          </header>
+
+          {/* Main Content Router */}
+          <main className="flex-1 overflow-x-hidden overflow-y-auto">
+            <FadeInSection delay={0.1}>
+              <AnimatedContentRouter
+                domain={contentDomain}
+                moduleId={moduleId}
+                dataContext={moduleDataContext}
+              />
+            </FadeInSection>
+          </main>
+        </div>
+
+        {/* Command Palette */}
+        <CommandPalette
+          isOpen={commandPaletteOpen}
+          onClose={() => setCommandPaletteOpen(false)}
+          onNavigate={handleNavigate}
+          onDeepDive={handleDeepDive}
+        />
+
+        {/* Notifications */}
+        <NotificationCenter
+          isOpen={notificationOpen}
+          onClose={() => setNotificationOpen(false)}
+          onNavigate={(module) => handleNavigate(module)}
+        />
+      </div>
+    </L2DrawerProvider>
+  );
+}

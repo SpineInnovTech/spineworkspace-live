@@ -1,0 +1,464 @@
+import React, { useState, useCallback, useEffect } from "react";
+import { motion } from "framer-motion";
+import {
+  ArrowRight,
+  ChevronLeft,
+  Database,
+  FileText,
+  Check,
+  Loader2,
+  Sparkles,
+  AlertCircle,
+} from "lucide-react";
+import { connector, apiFetch } from "@/lib/api-client";
+
+export interface ConnectorSelection {
+  provider: string;
+  flowType: "A" | "B" | "C";
+}
+
+interface ConnectorsStepProps {
+  onComplete: (data: { connectors: ConnectorSelection[] }) => void;
+  onBack: () => void;
+}
+
+interface ConnectorCapabilities {
+  auth: boolean;
+  webhook: boolean;
+  mcp: string[];
+  supportedEntities: string[];
+}
+
+interface CatalogConnector {
+  id: string;
+  name: string;
+  status?: string;
+  authType?: string;
+  webhookSupport?: boolean;
+  mcpTools?: string[];
+  supportedEntities?: string[];
+  category?: string;
+  connectedAt?: string | null;
+  supportedCapabilities?: ConnectorCapabilities;
+  capabilities?: ConnectorCapabilities;
+}
+
+const CATEGORY_TO_FLOW: Record<string, "A" | "B" | "C"> = {
+  crm: "A",
+  accounting: "A",
+  billing: "A",
+  payments: "A",
+  ecommerce: "A",
+  analytics: "A",
+  docs: "B",
+  storage: "B",
+  communication: "B",
+  support: "B",
+  productivity: "B",
+  project_management: "B",
+  source_control: "B",
+  marketing: "B",
+  llm: "C",
+};
+
+function getFlowForConnector(c: CatalogConnector): "A" | "B" | "C" {
+  return CATEGORY_TO_FLOW[c.category || ""] || "A";
+}
+
+interface FlowCategory {
+  id: string;
+  label: string;
+  flowType: "A" | "B" | "C";
+  flowLabel: string;
+  flowColor: string;
+  flowPillClass: string;
+  selectedClass: string;
+  icon: React.ComponentType<{ className?: string }>;
+  matchFlowType: string;
+}
+
+const FLOW_CATEGORIES: FlowCategory[] = [
+  {
+    id: "structured",
+    label: "Structured Data",
+    flowType: "A",
+    flowLabel: "Flow A",
+    flowColor: "text-[#2563EB]",
+    flowPillClass: "bg-[#E8F0FF] text-[#2563EB]",
+    selectedClass:
+      "border-[#2563EB] bg-[#EEF4FF] text-[#1E2A4A] shadow-[0_12px_26px_-24px_rgba(37,99,235,0.45)]",
+    icon: Database,
+    matchFlowType: "A",
+  },
+  {
+    id: "unstructured",
+    label: "Unstructured Data",
+    flowType: "B",
+    flowLabel: "Flow B",
+    flowColor: "text-[#7C3AED]",
+    flowPillClass: "bg-[#F2E9FF] text-[#7C3AED]",
+    selectedClass:
+      "border-[#8B5CF6] bg-[#F5F0FF] text-[#1E2A4A] shadow-[0_12px_26px_-24px_rgba(124,58,237,0.45)]",
+    icon: FileText,
+    matchFlowType: "B",
+  },
+  {
+    id: "ai-chats",
+    label: "AI Chats",
+    flowType: "C",
+    flowLabel: "Flow C",
+    flowColor: "text-[#16A34A]",
+    flowPillClass: "bg-[#E9F9EF] text-[#16A34A]",
+    selectedClass:
+      "border-[#22C55E] bg-[#F1FAF4] text-[#1E2A4A] shadow-[0_12px_26px_-24px_rgba(34,197,94,0.45)]",
+    icon: Sparkles,
+    matchFlowType: "C",
+  },
+];
+
+export function ConnectorsStep({ onComplete, onBack }: ConnectorsStepProps) {
+  const [catalog, setCatalog] = useState<CatalogConnector[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [selectedConnectors, setSelectedConnectors] = useState<Map<string, "A" | "B" | "C">>(
+    new Map()
+  );
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [oauthStatus, setOauthStatus] = useState<
+    Record<string, "pending" | "connecting" | "connected" | "failed">
+  >({});
+
+  useEffect(() => {
+    let cancelled = false;
+    async function loadCatalog() {
+      setLoading(true);
+      setError(null);
+      try {
+        const data = await apiFetch<{ connectors: CatalogConnector[] }>(
+          "/api/v1/workspace/connectors",
+          {},
+          "ConnectorsStep"
+        );
+        if (!cancelled) {
+          setCatalog(data.connectors || []);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setError(err instanceof Error ? err.message : "Failed to load connectors");
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+    loadCatalog();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const connectorsByFlow = FLOW_CATEGORIES.map((cat) => ({
+    ...cat,
+    connectors: catalog.filter((c) => getFlowForConnector(c) === cat.matchFlowType),
+  }));
+
+  const toggleConnector = useCallback(
+    (provider: string, flowType: "A" | "B" | "C") => {
+      const next = new Map(selectedConnectors);
+      if (next.has(provider)) {
+        next.delete(provider);
+        setOauthStatus((prev) => {
+          const copy = { ...prev };
+          delete copy[provider];
+          return copy;
+        });
+      } else {
+        next.set(provider, flowType);
+      }
+      setSelectedConnectors(next);
+    },
+    [selectedConnectors]
+  );
+
+  // ── Detect OAuth return from redirect ──────────────────────────────────
+  useEffect(() => {
+    const lastConnected = sessionStorage.getItem("iw_onboarding_last_connected_provider");
+    if (lastConnected) {
+      setOauthStatus((prev) => ({ ...prev, [lastConnected]: "connected" }));
+      // Re-select the connector if it was selected before redirect
+      const lastFlow = sessionStorage.getItem("iw_onboarding_last_connected_flow") as
+        | "A"
+        | "B"
+        | "C"
+        | null;
+      if (lastFlow) {
+        setSelectedConnectors((prev) => {
+          const next = new Map(prev);
+          next.set(lastConnected, lastFlow);
+          return next;
+        });
+      }
+      sessionStorage.removeItem("iw_onboarding_last_connected_provider");
+      sessionStorage.removeItem("iw_onboarding_last_connected_flow");
+      sessionStorage.removeItem("iw_onboarding_last_connected_at");
+    }
+  }, []);
+
+  const initiateOAuth = useCallback(
+    async (provider: string, flowType: "A" | "B" | "C"): Promise<boolean> => {
+      try {
+        setOauthStatus((prev) => ({ ...prev, [provider]: "connecting" }));
+
+        const result = await connector.authorize(provider);
+
+        if (result.authUrl) {
+          // Store state for CSRF verification
+          if (result.state) {
+            sessionStorage.setItem(`iw_oauth_state_${provider}`, result.state);
+          }
+          // Store resume context so OAuthCallbackPage redirects back here
+          sessionStorage.setItem("iw_onboarding_resume", "1");
+          sessionStorage.setItem("iw_onboarding_resume_url", window.location.href);
+          // Store which flow type this connector was so we can re-select on return
+          sessionStorage.setItem("iw_onboarding_last_connected_flow", flowType);
+          // Full redirect (not popup) — OAuthCallbackPage handles the return
+          window.location.href = result.authUrl;
+          return true; // Won't reach here — page navigates away
+        }
+
+        // Provider doesn't need OAuth (e.g., already connected or API key)
+        if (result.authReady) {
+          setOauthStatus((prev) => ({ ...prev, [provider]: "connected" }));
+          return true;
+        }
+
+        setOauthStatus((prev) => ({ ...prev, [provider]: "pending" }));
+        return true;
+      } catch (err) {
+        console.warn(`[ConnectorsStep] OAuth init failed for ${provider}:`, err);
+        setOauthStatus((prev) => ({ ...prev, [provider]: "failed" }));
+        return false;
+      }
+    },
+    []
+  );
+
+  const handleLaunch = async () => {
+    setIsSubmitting(true);
+
+    const dbProviders = catalog.filter((c) => c.authType === "database").map((c) => c.id);
+
+    // First pass: mark database connectors as connected, identify OAuth-needed ones
+    const oauthNeeded: Array<{ provider: string; flowType: "A" | "B" | "C" }> = [];
+
+    for (const [provider, flowType] of selectedConnectors.entries()) {
+      if (dbProviders.includes(provider)) {
+        setOauthStatus((prev) => ({ ...prev, [provider]: "connected" }));
+      } else if (oauthStatus[provider] !== "connected") {
+        oauthNeeded.push({ provider, flowType });
+      }
+    }
+
+    // If any connector needs OAuth, redirect to the first one
+    // After OAuth completes, user returns here and we check again on next Launch click
+    if (oauthNeeded.length > 0) {
+      const first = oauthNeeded[0];
+      await initiateOAuth(first.provider, first.flowType);
+      // Page will redirect — execution stops here
+      return;
+    }
+
+    // All connectors are connected or failed — build payload with only connected ones
+    const connectors: ConnectorSelection[] = Array.from(selectedConnectors.entries())
+      .filter(([provider]) => oauthStatus[provider] === "connected")
+      .map(([provider, flowType]) => ({ provider, flowType }));
+
+    onComplete({ connectors });
+    setIsSubmitting(false);
+  };
+
+  const handleSkip = () => {
+    onComplete({ connectors: [] });
+  };
+
+  const selectedCount = selectedConnectors.size;
+
+  if (loading) {
+    return (
+      <div className="max-w-5xl mx-auto w-full pt-2 flex flex-col items-center justify-center py-20">
+        <Loader2 className="w-8 h-8 animate-spin text-[#2563EB] mb-4" />
+        <p className="text-[#3F4F67] text-sm">Loading available connectors...</p>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="max-w-5xl mx-auto w-full pt-2 flex flex-col items-center justify-center py-20">
+        <AlertCircle className="w-8 h-8 text-red-500 mb-4" />
+        <p className="text-red-600 text-sm mb-4">{error}</p>
+        <button
+          onClick={() => window.location.reload()}
+          className="text-sm text-[#2563EB] underline"
+        >
+          Retry
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="max-w-5xl mx-auto w-full pt-2">
+      <div className="text-center mb-8">
+        <h2 className="text-[28px] md:text-[36px] leading-[1.08] font-extrabold text-[#19233B] mb-3 tracking-[-0.02em]">
+          Connect your data sources
+        </h2>
+        <p className="text-[16px] md:text-[18px] leading-[1.12] text-[#3F4F67] font-medium">
+          Select tools to integrate (you can add more later)
+        </p>
+      </div>
+
+      <div className="space-y-6 mb-6">
+        {connectorsByFlow.map((category) => {
+          if (category.connectors.length === 0) return null;
+          const Icon = category.icon;
+
+          return (
+            <div key={category.id}>
+              <div className="flex items-center gap-2 mb-3">
+                <Icon className={`w-4 h-4 ${category.flowColor}`} />
+                <span className="font-semibold text-[#2A3442] text-sm">{category.label}</span>
+                <span
+                  className={`text-xs px-2 py-0.5 rounded-full font-semibold ${category.flowPillClass}`}
+                >
+                  {category.flowLabel}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                {category.connectors.map((c) => {
+                  const isSelected = selectedConnectors.has(c.id);
+                  const status = oauthStatus[c.id];
+                  const isAlreadyConnected = c.status === "connected";
+                  const caps = c.capabilities;
+
+                  return (
+                    <motion.button
+                      key={c.id}
+                      onClick={() => toggleConnector(c.id, category.flowType)}
+                      whileHover={{ scale: 1.01 }}
+                      whileTap={{ scale: 0.99 }}
+                      className={`min-h-[48px] px-4 py-2 rounded-xl border-2 text-[14px] font-semibold transition-all duration-200 flex flex-col items-center justify-center gap-1 ${
+                        isSelected
+                          ? category.selectedClass
+                          : isAlreadyConnected
+                            ? "border-green-300 bg-green-50 text-[#1E2A4A]"
+                            : "border-[#D6DEE9] bg-white text-[#4E5E77] hover:border-[#BFCBDE]"
+                      }`}
+                    >
+                      <span className="flex items-center gap-2">
+                        {isSelected && status === "connecting" && (
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        )}
+                        {isSelected && status !== "connecting" && (
+                          <Check className="w-4 h-4" strokeWidth={3} />
+                        )}
+                        {isAlreadyConnected && !isSelected && (
+                          <Check className="w-3.5 h-3.5 text-green-600" strokeWidth={3} />
+                        )}
+                        {c.name}
+                      </span>
+                      {(() => {
+                        const displayCaps = isAlreadyConnected ? caps : c.supportedCapabilities;
+                        if (!displayCaps) return null;
+                        const hasBadges = displayCaps.webhook || displayCaps.mcp.length > 0;
+                        if (!hasBadges) return null;
+                        return (
+                          <span className="flex gap-1 flex-wrap justify-center">
+                            {displayCaps.webhook && (
+                              <span
+                                className={`text-[10px] px-1.5 py-0.5 rounded-full ${
+                                  isAlreadyConnected
+                                    ? "bg-blue-100 text-blue-700"
+                                    : "bg-gray-100 text-gray-500"
+                                }`}
+                              >
+                                Webhooks
+                              </span>
+                            )}
+                            {displayCaps.mcp.length > 0 && (
+                              <span
+                                className={`text-[10px] px-1.5 py-0.5 rounded-full ${
+                                  isAlreadyConnected
+                                    ? "bg-purple-100 text-purple-700"
+                                    : "bg-gray-100 text-gray-500"
+                                }`}
+                              >
+                                MCP
+                              </span>
+                            )}
+                          </span>
+                        );
+                      })()}
+                    </motion.button>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {selectedCount > 0 && (
+        <div className="flex items-center gap-2 p-3 bg-[#EEF4FF] border border-[#CDE0FF] rounded-xl mb-6">
+          <div className="w-2 h-2 bg-[#2563EB] rounded-full" />
+          <p className="text-sm text-[#1D4ED8]">
+            <strong>
+              {selectedCount} connector{selectedCount !== 1 ? "s" : ""} selected
+            </strong>{" "}
+            — OAuth authentication and initial sync will begin after setup
+          </p>
+        </div>
+      )}
+
+      <div className="flex items-center gap-3 mt-8">
+        <button
+          onClick={onBack}
+          className="h-[48px] min-w-[100px] flex items-center justify-center gap-2 px-5 text-[#4C5D78] border border-[#D3DCEA] hover:border-[#BFC9DA] font-semibold rounded-xl bg-white transition-all text-sm"
+        >
+          <ChevronLeft className="w-4 h-4" />
+          Back
+        </button>
+
+        <button
+          onClick={handleLaunch}
+          disabled={isSubmitting}
+          className={`h-[48px] flex-1 rounded-xl text-[15px] font-bold transition-all flex items-center justify-center gap-2 ${
+            isSubmitting
+              ? "bg-[#A8B7F2] text-white/90 cursor-not-allowed"
+              : "bg-gradient-to-r from-[#1E56E5] to-[#7C3AED] text-white hover:brightness-95"
+          }`}
+        >
+          {isSubmitting ? (
+            <Loader2 className="w-5 h-5 animate-spin" />
+          ) : (
+            <>
+              Launch Workspace
+              <ArrowRight className="w-5 h-5" />
+            </>
+          )}
+        </button>
+      </div>
+
+      <div className="text-center mt-6">
+        <button
+          onClick={handleSkip}
+          className="text-sm font-semibold text-[#93A0B4] hover:text-[#4A67D8] transition-colors"
+        >
+          Skip — I'll connect tools later
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export default ConnectorsStep;

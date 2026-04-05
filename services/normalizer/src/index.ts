@@ -1,13 +1,13 @@
 /**
  * Normalizer Service - 8-Stage Pipeline (KT Note §7)
- * 
+ *
  * This service implements the mandatory 8-stage normalization pipeline that ALL data
  * must pass through before becoming canonical truth in the Spine.
- * 
+ *
  * KT NOTE: "Every source, every time, must pass through the same core data plane"
- * 
+ *
  * THE 8 STAGES:
- * 
+ *
  * S1. ANALYZE  - Detect entity type, resolve tenant schema, fingerprint data
  * S2. CLASSIFY - Assign category, priority, sensitivity level
  * S3. FILTER   - Tenant/schema filtering, idempotency checks, data age validation
@@ -16,17 +16,17 @@
  * S6. VALIDATE - Required field checks, type validation, integrity rules
  * S7. SANITY   - Anomaly detection, business rule validation (score ≥ 70 required)
  * S8. SECTORIZE- Route to correct Spine table, write truth, enqueue downstream
- * 
+ *
  * ADAPTIVE SPINE COMPLIANCE:
  * - All writes use only entity types from tenant_spine_config
  * - Canonical fields restricted by schema + Depth Matrix
  * - Schema resolution happens at S1 and flows through all stages
- * 
+ *
  * FAILURE HANDLING:
  * - Stage failures: 3 retries with exponential backoff
  * - Max retries: Message sent to DLQ_QUEUE with full context
  * - DLQ: Structured error logging to normalization_errors table
- * 
+ *
  * DOWNSTREAM ENQUEUES:
  * - KNOWLEDGE_QUEUE: Unstructured content for embedding (Flow B)
  * - ACCELERATOR_QUEUE: Pre-computed metrics and aggregations
@@ -58,7 +58,7 @@ export interface Env {
   SIGNAL_QUEUE?: Queue;
   DLQ_QUEUE: Queue;
   SPINE: Fetcher;
-  BFF?: Fetcher;  // For real-time UI broadcast via WebSocket
+  BFF?: Fetcher; // For real-time UI broadcast via WebSocket
   D1?: D1Database;
   SIGNAL_CACHE?: KVNamespace;
   METRICS?: KVNamespace;
@@ -138,30 +138,30 @@ async function resolveSchemaForTenant(
   department?: string,
   industry?: string | null
 ): Promise<ResolvedSchema | null> {
-  const cacheKey = `${tenantId}:${department || 'unknown'}:${industry || 'default'}`;
+  const cacheKey = `${tenantId}:${department || "unknown"}:${industry || "default"}`;
   const cached = schemaCache.get(cacheKey);
-  
+
   if (cached && cached.expires > Date.now()) {
     return cached.schema;
   }
-  
+
   const accessor = getSchemaAccessor(env);
-  
+
   try {
     // First try to get from KV cache
     let schema: ResolvedSchema | null = null;
     if (env.SCHEMA_CACHE) {
-      schema = await accessor.getCachedSchema(tenantId, department || 'BIZOPS', industry);
+      schema = await accessor.getCachedSchema(tenantId, department || "BIZOPS", industry);
     }
-    
+
     // If not in cache, resolve from config
     if (!schema) {
-      schema = await accessor.resolveSchema(tenantId, department || 'BIZOPS', industry);
+      schema = await accessor.resolveSchema(tenantId, department || "BIZOPS", industry);
     }
-    
+
     // Cache in memory
     schemaCache.set(cacheKey, { schema, expires: Date.now() + 300000 }); // 5 min TTL
-    
+
     return schema;
   } catch (error) {
     console.error(`[Normalizer] Failed to resolve schema for ${tenantId}:`, error);
@@ -227,16 +227,21 @@ export default {
           // Final stage complete — write to Spine
           // KT NOTE: Enforce sanity check before Spine write
           if (result.payload._sanity_passed === false) {
-            console.warn(`[Normalizer] Sanity check failed for ${result.payload._entity_type}, sending to DLQ`, {
-              flags: result.payload._sanity_flags,
-              score: result.payload._sanity_score,
-            });
+            console.warn(
+              `[Normalizer] Sanity check failed for ${result.payload._entity_type}, sending to DLQ`,
+              {
+                flags: result.payload._sanity_flags,
+                score: result.payload._sanity_score,
+              }
+            );
             await env.DLQ_QUEUE.send({
               ...result,
               error: `Sanity check failed: ${result.payload._sanity_flags?.join(", ")}`,
               failed_at: new Date().toISOString(),
             });
           } else {
+            // S7.5 IDENTITY RESOLUTION — detect potential duplicates (never auto-merge)
+            await detectPotentialDuplicates(result, env);
             await sectorize(result, env);
           }
         }
@@ -272,14 +277,14 @@ async function processStage(msg: PipelineMessage, env: Env): Promise<PipelineMes
     case "analyze": {
       // Stage 1: Detect source, identify object type, extract metadata
       const entityType = detectEntityType(msg.payload);
-      
+
       // Resolve both old and new schema formats for compatibility
       const resolvedSchema = await resolveTenantAdaptiveSchema({
         supabaseUrl: env.SUPABASE_URL,
         serviceRoleKey: env.SUPABASE_SERVICE_ROLE_KEY,
         tenantId: msg.tenant_id,
       });
-      
+
       // NEW: Resolve schema-driven schema
       const schema = await resolveSchemaForTenant(
         env,
@@ -287,7 +292,7 @@ async function processStage(msg: PipelineMessage, env: Env): Promise<PipelineMes
         msg.payload._department,
         msg.payload._industry
       );
-      
+
       return {
         ...msg,
         payload: {
@@ -299,7 +304,7 @@ async function processStage(msg: PipelineMessage, env: Env): Promise<PipelineMes
         },
       };
     }
-    
+
     case "classify": {
       // Stage 2: Assign category, priority
       const priority = msg.payload._entity_type === "deal" ? "high" : "normal";
@@ -308,11 +313,11 @@ async function processStage(msg: PipelineMessage, env: Env): Promise<PipelineMes
         payload: { ...msg.payload, _priority: priority, _classified_at: Date.now() },
       };
     }
-    
+
     case "filter": {
       // S3 FILTER: Drop if entity_type not in tenant's schema
       const entityType = msg.payload._entity_type || msg.payload.type || "unknown";
-      
+
       // Try NEW schema first (schema-driven architecture)
       const schema = readSchema(msg.payload);
       if (schema) {
@@ -324,7 +329,7 @@ async function processStage(msg: PipelineMessage, env: Env): Promise<PipelineMes
           );
           return null;
         }
-      } 
+      }
       // Fall back to legacy adaptive schema
       else {
         const resolvedSchema = readResolvedSchema(msg.payload);
@@ -338,7 +343,7 @@ async function processStage(msg: PipelineMessage, env: Env): Promise<PipelineMes
           return null;
         }
       }
-      
+
       // Scope enforcement, freshness check
       const dataAge = msg.payload.updated_at
         ? Date.now() - new Date(msg.payload.updated_at).getTime()
@@ -347,37 +352,39 @@ async function processStage(msg: PipelineMessage, env: Env): Promise<PipelineMes
         dataAge > 90 * 24 * 60 * 60 * 1000 &&
         !["account", "contact"].includes(msg.payload._entity_type)
       ) {
-        console.log(`[Normalizer:S3] Filtered — data too old (${Math.round(dataAge / 86400000)} days)`);
+        console.log(
+          `[Normalizer:S3] Filtered — data too old (${Math.round(dataAge / 86400000)} days)`
+        );
         return null;
       }
-      
+
       return {
         ...msg,
         payload: { ...msg.payload, _filtered_at: Date.now() },
       };
     }
-    
+
     case "refine": {
       // Stage 4: Normalize field names, currency conversion, field mapping
       const normalized = normalizeFields(msg.payload, msg.source);
       return { ...msg, payload: normalized };
     }
-    
+
     case "extract": {
       // S5 EXTRACT: Extract only priority fields defined in schema
       const entityType = msg.payload._entity_type || msg.payload.type || "";
-      
+
       // Try NEW schema first
       const schema = readSchema(msg.payload);
       if (schema && entityType) {
         const accessor = getSchemaAccessor(env);
         const priorityFields = accessor.extractFields(schema, entityType);
-        
+
         if (priorityFields.length > 0) {
           // Extract only priority fields
           const extracted: Record<string, any> = {};
           const droppedFields: string[] = [];
-          
+
           for (const [key, value] of Object.entries(msg.payload)) {
             if (key.startsWith("_")) {
               // Keep internal fields
@@ -388,18 +395,18 @@ async function processStage(msg: PipelineMessage, env: Env): Promise<PipelineMes
               droppedFields.push(key);
             }
           }
-          
+
           if (droppedFields.length > 0) {
             extracted._schema_pruned_fields = droppedFields;
             console.log(
               `[Normalizer:S5] Pruned ${droppedFields.length} fields for ${entityType}: ${droppedFields.join(", ")}`
             );
           }
-          
+
           return { ...msg, payload: extracted };
         }
       }
-      
+
       // Fall back to legacy adaptive schema
       const resolvedSchema = readResolvedSchema(msg.payload);
       const allowedFields = getAllowedFieldSetForEntity(resolvedSchema, entityType);
@@ -415,7 +422,7 @@ async function processStage(msg: PipelineMessage, env: Env): Promise<PipelineMes
         }
         return { ...msg, payload: nextPayload };
       }
-      
+
       // Send to Knowledge for embeddings
       if (env.KNOWLEDGE_QUEUE) {
         const textParts = [
@@ -435,24 +442,22 @@ async function processStage(msg: PipelineMessage, env: Env): Promise<PipelineMes
           content,
           correlation_id: msg.metadata.trace_id || crypto.randomUUID(),
         }).catch((err) =>
-          console.warn(
-            `[Normalizer:S5] Knowledge queue send failed (non-fatal): ${err?.message}`
-          )
+          console.warn(`[Normalizer:S5] Knowledge queue send failed (non-fatal): ${err?.message}`)
         );
       }
-      
+
       return msg;
     }
-    
+
     case "validate": {
       // S6 VALIDATE: Validate field values against expected types
       const entityType = msg.payload._entity_type || msg.payload.type || "unknown";
       const schema = readSchema(msg.payload);
-      
+
       if (schema) {
         const accessor = getSchemaAccessor(env);
         const validationErrors: ValidationError[] = [];
-        
+
         // Validate each priority field
         const priorityFields = accessor.extractFields(schema, entityType);
         for (const field of priorityFields) {
@@ -462,39 +467,39 @@ async function processStage(msg: PipelineMessage, env: Env): Promise<PipelineMes
             validationErrors.push({ ...error, entity_type: entityType });
           }
         }
-        
+
         if (validationErrors.length > 0) {
           console.log(
             `[Normalizer:S6] Validation warnings for ${entityType}:`,
-            validationErrors.map(e => `${e.field}: ${e.error}`)
+            validationErrors.map((e) => `${e.field}: ${e.error}`)
           );
-          
+
           return {
             ...msg,
             payload: {
               ...msg.payload,
               _validation_errors: validationErrors,
-              _validation_passed: validationErrors.every(e => e.severity === "warning"),
+              _validation_passed: validationErrors.every((e) => e.severity === "warning"),
             },
           };
         }
       }
-      
+
       return {
         ...msg,
         payload: { ...msg.payload, _validated_at: Date.now(), _validation_passed: true },
       };
     }
-    
+
     case "sanity": {
       // Stage 7: Anomaly detection and business sanity checks
       // KT NOTE: Data quality enforcement before Spine write
       const sanityFlags: string[] = [];
       const sanityScore = 100;
-      
+
       const entityType = msg.payload._entity_type || "unknown";
       const data = msg.payload;
-      
+
       // Rule-based sanity checks
       // Check 1: Value range anomalies for financial entities
       if (entityType === "deal" || entityType === "opportunity") {
@@ -504,18 +509,19 @@ async function processStage(msg: PipelineMessage, env: Env): Promise<PipelineMes
           if (amount > 10_000_000) sanityFlags.push("unusually_large_amount");
           if (amount === 0) sanityFlags.push("zero_amount");
         }
-        
+
         // Check probability vs stage consistency
         const probability = data.probability || data.probability_score;
         const stage = data.stage || data.pipeline_stage;
         if (probability !== undefined && stage) {
           const closedWon = typeof stage === "string" && stage.toLowerCase().includes("closed won");
-          const closedLost = typeof stage === "string" && stage.toLowerCase().includes("closed lost");
+          const closedLost =
+            typeof stage === "string" && stage.toLowerCase().includes("closed lost");
           if (closedWon && probability < 90) sanityFlags.push("won_low_probability");
           if (closedLost && probability > 10) sanityFlags.push("lost_high_probability");
         }
       }
-      
+
       // Check 2: Date sanity
       const dateFields = ["close_date", "renewal_date", "created_at", "updated_at"];
       const now = new Date();
@@ -532,14 +538,14 @@ async function processStage(msg: PipelineMessage, env: Env): Promise<PipelineMes
           }
         }
       }
-      
+
       // Check 3: Required field combinations
       if (entityType === "contact") {
         if (!data.email && !data.phone) {
           sanityFlags.push("no_contact_method");
         }
       }
-      
+
       // Check 4: Health score range
       const healthScore = data.health_score;
       if (healthScore !== undefined) {
@@ -547,23 +553,44 @@ async function processStage(msg: PipelineMessage, env: Env): Promise<PipelineMes
           sanityFlags.push("health_score_out_of_range");
         }
       }
-      
-      // Check 5: High-value entity AI-powered sanity check (optional)
-      const isHighValue = (
+
+      // Check 5: High-value entity AI-powered sanity check via OpenRouter
+      const isHighValue =
         (data.amount || data.value || data.arr || 0) > 100_000 ||
-        (data.priority === "high" || data.priority === "urgent") ||
-        (data.band === "critical" || data.severity === "critical")
-      );
-      
+        data.priority === "high" ||
+        data.priority === "urgent" ||
+        data.band === "critical" ||
+        data.severity === "critical";
+
+      let aiConfidence: number | null = null;
       if (isHighValue && env.OPENROUTER_API_KEY) {
-        // TODO: Call OpenRouter for AI-powered anomaly detection
-        // This is a placeholder for future AI-powered sanity checks
-        sanityFlags.push("high_value_flagged_for_review");
+        try {
+          const aiResult = await callOpenRouterSanityCheck(
+            env.OPENROUTER_API_KEY,
+            entityType,
+            data
+          );
+          aiConfidence = aiResult.confidence;
+          if (aiResult.anomalies && aiResult.anomalies.length > 0) {
+            for (const anomaly of aiResult.anomalies) {
+              sanityFlags.push(`ai:${anomaly}`);
+            }
+          }
+          if (aiResult.confidence < 70) {
+            sanityFlags.push("ai_low_confidence");
+          }
+        } catch (aiErr) {
+          console.warn(`[Normalizer:S7] OpenRouter AI sanity check failed (non-fatal):`, aiErr);
+          sanityFlags.push("ai_check_unavailable");
+        }
       }
-      
+
       // Calculate final sanity score
-      const finalScore = Math.max(0, sanityScore - (sanityFlags.length * 10));
-      
+      let finalScore = Math.max(0, sanityScore - sanityFlags.length * 10);
+      if (aiConfidence !== null && aiConfidence < 50) {
+        finalScore = Math.min(finalScore, aiConfidence);
+      }
+
       return {
         ...msg,
         payload: {
@@ -575,15 +602,178 @@ async function processStage(msg: PipelineMessage, env: Env): Promise<PipelineMes
         },
       };
     }
-    
+
     case "sectorize": {
       // Stage 8: Handled by sectorize() function after this returns
       return msg;
     }
-    
+
     default:
       throw new Error(`Unknown stage: ${msg.stage}`);
   }
+}
+
+// ── S7.5 Identity Resolution — Detect potential duplicates (never auto-merge) ──
+// Generates a signature from the entity's identifying fields, queries for matches
+// in the same tenant + entity type. If matches found, creates a merge_candidate
+// record for HITL review. The entity is ALWAYS written to Spine as a separate record.
+async function detectPotentialDuplicates(msg: PipelineMessage, env: Env): Promise<void> {
+  const payload = msg.payload;
+  const tenantId = msg.tenant_id;
+  const entityType = payload._entity_type || payload.entity_type;
+
+  if (!entityType || !tenantId) return;
+
+  // Only run identity resolution for entity types that can have cross-source duplicates
+  const IDENTITY_ENTITY_TYPES = new Set([
+    "account",
+    "contact",
+    "lead",
+    "opportunity",
+    "vendor",
+    "student",
+    "account_master",
+    "people_team",
+  ]);
+  if (!IDENTITY_ENTITY_TYPES.has(entityType)) return;
+
+  try {
+    // Generate signature from identifying fields
+    const email = normalizeForMatch(payload.email || payload.primary_contact_email);
+    const name = normalizeForMatch(payload.name || payload.account_name || payload.full_name);
+    const domain = extractDomainFromEmail(email);
+    const phone = normalizePhone(payload.phone || payload.primary_phone);
+    const sourceSystem = payload._source_system || payload.source_system || "unknown";
+    const externalId = payload._external_id || payload.external_id || payload.id;
+
+    // Build signature parts
+    const sigParts: string[] = [entityType];
+    if (email) sigParts.push(`e:${email}`);
+    if (domain) sigParts.push(`d:${domain}`);
+    if (phone) sigParts.push(`p:${phone}`);
+    if (name) sigParts.push(`n:${name}`);
+
+    if (sigParts.length <= 1) return; // No identifying fields — skip
+
+    const signature = sigParts.sort().join("|");
+
+    // Check D1 for existing entities with matching signature
+    if (!env.D1) return;
+
+    // Register this entity's signature
+    try {
+      await (env.D1 as D1Database)
+        .prepare(
+          `INSERT OR IGNORE INTO entity_signatures (tenant_id, entity_type, source_system, external_id, signature, email, domain, name, phone, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))`
+        )
+        .bind(
+          tenantId,
+          entityType,
+          sourceSystem,
+          externalId || "",
+          signature,
+          email || "",
+          domain || "",
+          name || "",
+          phone || ""
+        )
+        .run();
+    } catch {
+      // Table may not exist yet — skip silently
+      return;
+    }
+
+    // Query for potential matches (different source, same signature components)
+    const matches = await (env.D1 as D1Database)
+      .prepare(
+        `SELECT source_system, external_id, email, domain, name, phone, signature
+       FROM entity_signatures
+       WHERE tenant_id = ? AND entity_type = ? AND source_system != ?
+         AND (
+           (email != '' AND email = ?)
+           OR (domain != '' AND domain = ?)
+           OR (signature = ?)
+         )
+       LIMIT 5`
+      )
+      .bind(tenantId, entityType, sourceSystem, email || "", domain || "", signature)
+      .all();
+
+    if (!matches.results || matches.results.length === 0) return;
+
+    // Calculate confidence for each match
+    for (const match of matches.results) {
+      let confidence = 0;
+      const matchedFields: string[] = [];
+
+      if (email && match.email === email) {
+        confidence += 0.4;
+        matchedFields.push("email");
+      }
+      if (domain && match.domain === domain) {
+        confidence += 0.3;
+        matchedFields.push("domain");
+      }
+      if (phone && match.phone === phone) {
+        confidence += 0.2;
+        matchedFields.push("phone");
+      }
+      if (name && match.name === name) {
+        confidence += 0.1;
+        matchedFields.push("name");
+      }
+
+      if (confidence < 0.7) continue; // Below threshold
+
+      // Create merge candidate — queue for HITL review
+      try {
+        await (env.D1 as D1Database)
+          .prepare(
+            `INSERT OR IGNORE INTO merge_candidates
+           (tenant_id, entity_type, source_a, external_id_a, source_b, external_id_b, confidence, matched_fields, status, created_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending', datetime('now'))`
+          )
+          .bind(
+            tenantId,
+            entityType,
+            sourceSystem,
+            externalId || "",
+            match.source_system as string,
+            match.external_id as string,
+            confidence,
+            matchedFields.join(",")
+          )
+          .run();
+      } catch {
+        // Ignore duplicate candidates
+      }
+    }
+  } catch (err) {
+    // Identity resolution is non-blocking — log and continue
+    console.warn(
+      `[S7.5 Identity] Error for ${entityType}:`,
+      err instanceof Error ? err.message : err
+    );
+  }
+}
+
+function normalizeForMatch(value: any): string {
+  if (!value || typeof value !== "string") return "";
+  return value.toLowerCase().trim();
+}
+
+function extractDomainFromEmail(email: string): string {
+  if (!email || !email.includes("@")) return "";
+  const domain = email.split("@")[1];
+  const generic = new Set(["gmail.com", "yahoo.com", "hotmail.com", "outlook.com", "icloud.com"]);
+  return generic.has(domain) ? "" : domain;
+}
+
+function normalizePhone(value: any): string {
+  if (!value || typeof value !== "string") return "";
+  const digits = value.replace(/\D/g, "");
+  return digits.length >= 7 ? digits.slice(-10) : "";
 }
 
 async function sectorize(msg: PipelineMessage, env: Env): Promise<void> {
@@ -632,26 +822,31 @@ async function sectorize(msg: PipelineMessage, env: Env): Promise<void> {
   } catch {
     spineWriteResult = null;
   }
-  
+
   // Spine v2 returns { results: [{ id: "uuid", ... }] } for bulk writes
   // Use canonical ID from Spine response, fallback to payload only for backward compat
-  const canonicalSpineId = 
+  const canonicalSpineId =
     spineWriteResult?.results?.[0]?.id ??
-    spineWriteResult?.id ?? 
-    spineWriteResult?.spine_id ?? 
+    spineWriteResult?.id ??
+    spineWriteResult?.spine_id ??
     spineWriteResult?.entity_id ??
-    spinePayload.id ?? 
-    spinePayload.spine_id ?? 
-    spinePayload.source_id ?? 
+    spinePayload.id ??
+    spinePayload.spine_id ??
+    spinePayload.source_id ??
     entities[0].source_id;
-  
+
   const spineId = String(canonicalSpineId);
-  
-  if (!spineId || spineId === 'undefined' || spineId === 'null' || spineId === 'undefined') {
-    console.error(`[sectorize] Failed to extract canonical spine_id. Spine response:`, spineWriteResult);
-    throw new Error(`Failed to determine canonical spine_id for entity ${entityType}. Check Spine write response shape.`);
+
+  if (!spineId || spineId === "undefined" || spineId === "null" || spineId === "undefined") {
+    console.error(
+      `[sectorize] Failed to extract canonical spine_id. Spine response:`,
+      spineWriteResult
+    );
+    throw new Error(
+      `Failed to determine canonical spine_id for entity ${entityType}. Check Spine write response shape.`
+    );
   }
-  
+
   logEvent("spine_write_canonical_id_extracted", {
     trace_id: traceId,
     spine_id: spineId,
@@ -666,7 +861,7 @@ async function sectorize(msg: PipelineMessage, env: Env): Promise<void> {
     ]
       .filter(Boolean)
       .join(" · ");
-    
+
     const knowledgeMsg = {
       tenant_id: msg.tenant_id,
       entity_type: entityType,
@@ -679,17 +874,20 @@ async function sectorize(msg: PipelineMessage, env: Env): Promise<void> {
       _knowledge_retry_count: 0,
       _knowledge_max_retries: 3,
     };
-    
+
     try {
       await env.KNOWLEDGE_QUEUE.send(knowledgeMsg);
     } catch (err: any) {
       console.error(`[Normalizer] Knowledge queue send failed: ${err?.message}`);
       // Retry once immediately, then let DLQ handle it
       try {
-        await env.KNOWLEDGE_QUEUE.send({
-          ...knowledgeMsg,
-          _knowledge_retry_count: 1,
-        }, { delaySeconds: 5 });
+        await env.KNOWLEDGE_QUEUE.send(
+          {
+            ...knowledgeMsg,
+            _knowledge_retry_count: 1,
+          },
+          { delaySeconds: 5 }
+        );
       } catch (retryErr: any) {
         console.error(`[Normalizer] Knowledge queue retry failed: ${retryErr?.message}`);
         // Send to DLQ for manual inspection
@@ -1000,6 +1198,87 @@ function detectEntityType(payload: Record<string, any>): string {
   return "entity";
 }
 
+async function callOpenRouterSanityCheck(
+  apiKey: string,
+  entityType: string,
+  data: Record<string, any>
+): Promise<{ confidence: number; anomalies: string[] }> {
+  const safeData: Record<string, any> = {};
+  const allowedKeys = [
+    "name",
+    "amount",
+    "value",
+    "arr",
+    "stage",
+    "probability",
+    "health_score",
+    "priority",
+    "status",
+    "close_date",
+    "renewal_date",
+    "created_at",
+    "updated_at",
+    "band",
+    "severity",
+    "email",
+    "phone",
+    "type",
+  ];
+  for (const key of allowedKeys) {
+    if (data[key] !== undefined) safeData[key] = data[key];
+  }
+
+  const prompt = `You are a data quality analyst. Analyze this ${entityType} entity for anomalies.
+Data: ${JSON.stringify(safeData)}
+
+Return ONLY valid JSON (no markdown, no explanation):
+{"confidence": <0-100 integer>, "anomalies": ["<short_anomaly_id>", ...]}
+
+Confidence = how confident you are the data is legitimate (100 = definitely real, 0 = definitely anomalous).
+Anomalies = list of short snake_case anomaly identifiers (e.g. "suspicious_amount", "impossible_date_combo"). Empty array if none found.`;
+
+  const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${apiKey}`,
+      "HTTP-Referer": "https://integratewise.ai",
+      "X-Title": "IntegrateWise Normalizer S7",
+    },
+    body: JSON.stringify({
+      model: "meta-llama/llama-3.1-8b-instruct:free",
+      messages: [{ role: "user", content: prompt }],
+      max_tokens: 200,
+      temperature: 0.1,
+    }),
+  });
+
+  if (!response.ok) {
+    const errText = await response.text().catch(() => "unknown");
+    throw new Error(`OpenRouter API error ${response.status}: ${errText}`);
+  }
+
+  const result = (await response.json()) as any;
+  const content = result?.choices?.[0]?.message?.content || "";
+
+  try {
+    const jsonMatch = content.match(/\{[\s\S]*\}/);
+    if (!jsonMatch) {
+      return { confidence: 80, anomalies: [] };
+    }
+    const parsed = JSON.parse(jsonMatch[0]);
+    return {
+      confidence:
+        typeof parsed.confidence === "number" ? Math.min(100, Math.max(0, parsed.confidence)) : 80,
+      anomalies: Array.isArray(parsed.anomalies)
+        ? parsed.anomalies.filter((a: any) => typeof a === "string").slice(0, 10)
+        : [],
+    };
+  } catch {
+    return { confidence: 80, anomalies: [] };
+  }
+}
+
 function normalizeFields(payload: Record<string, any>, source: string): Record<string, any> {
   // Normalize common fields across tools
   const normalized = { ...payload };
@@ -1049,7 +1328,6 @@ async function logPipelineStep(
   }
 }
 
-
 // Helper: Broadcast entity update to BFF for real-time UI updates (Flow C B5/B6/B7)
 async function broadcastEntityUpdate(
   env: Env,
@@ -1070,27 +1348,29 @@ async function broadcastEntityUpdate(
     source: params.source,
     trace_id: params.trace_id,
   });
-  
+
   // Flow C B6: Real-time UI notification via BFF WebSocket broadcast
   if (env.BFF) {
     try {
-      await env.BFF.fetch(new Request("http://internal/broadcast/entity-update", {
-        method: "POST",
-        headers: { 
-          "Content-Type": "application/json",
-          "x-tenant-id": params.tenant_id,
-        },
-        body: JSON.stringify({
-          type: "entity_update",
-          tenant_id: params.tenant_id,
-          entity_type: params.entity_type,
-          entity_id: params.entity_id,
-          change_type: params.change_type,
-          source: params.source,
-          trace_id: params.trace_id,
-          timestamp: new Date().toISOString(),
-        }),
-      }));
+      await env.BFF.fetch(
+        new Request("http://internal/broadcast/entity-update", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-tenant-id": params.tenant_id,
+          },
+          body: JSON.stringify({
+            type: "entity_update",
+            tenant_id: params.tenant_id,
+            entity_type: params.entity_type,
+            entity_id: params.entity_id,
+            change_type: params.change_type,
+            source: params.source,
+            trace_id: params.trace_id,
+            timestamp: new Date().toISOString(),
+          }),
+        })
+      );
     } catch (error) {
       // Log but don't fail pipeline on broadcast error
       logEvent("broadcast_error", {

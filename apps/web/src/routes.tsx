@@ -1,57 +1,41 @@
 /**
- * IntegrateWise Unified Router
+ * IntegrateWise App Router
  *
- * Single app: marketing (landing) + workspace.
+ * Clean separation: App only (no marketing landing).
+ * Marketing lives at integratewise.ai (separate codebase).
+ * This app lives at app.integratewise.ai
  */
 
 import { createBrowserRouter, Navigate } from "react-router";
 import React from "react";
 
-import { LandingLayout } from "@/components/landing/LandingLayout";
-
 // Import ErrorBoundary from AppShell
 import { ErrorBoundary } from "@/AppShell";
 
-// Landing pages (lazy for code splitting) - From swapped UI components
-const HomePage = React.lazy(() =>
-  import("@/components/landing/pages/HomePage").then((m) => ({ default: m.HomePage }))
-);
-const WhoItsForPage = React.lazy(() =>
-  import("@/components/landing/pages/AudiencePage").then((m) => ({ default: m.AudiencePage }))
-);
-const PricingPage = React.lazy(() =>
-  import("@/components/landing/pages/PricingPage").then((m) => ({ default: m.PricingPage }))
-);
-const ProblemPage = React.lazy(() =>
-  import("@/components/landing/pages/ProblemPage").then((m) => ({ default: m.ProblemPage }))
-);
-const TechnicalPage = React.lazy(() =>
-  import("@/components/landing/pages/TechnicalPage").then((m) => ({ default: m.TechnicalPage }))
-);
-
-// Placeholder - uses HomePage for now
-const NotFound = React.lazy(() =>
-  import("@/components/landing/pages/HomePage").then((m) => ({ default: m.HomePage }))
-);
-
 const AppShell = React.lazy(() => import("@/AppShell"));
-const OAuthCallbackPage = React.lazy(() => import("@/components/connectors/oauth-callback"));
+const OAuthCallbackPage = React.lazy(() => import("@/components/connectivity/connectors/oauth-callback"));
+
+// Simple 404 for app domain
+const NotFound = () => (
+  <div className="min-h-screen bg-[#0C1222] flex items-center justify-center">
+    <div className="text-center space-y-4">
+      <h1 className="text-4xl font-bold text-white">404</h1>
+      <p className="text-white/60">Page not found</p>
+      <a href="/app" className="text-[#4154A3] hover:underline">
+        Go to app
+      </a>
+    </div>
+  </div>
+);
 
 export const router = createBrowserRouter([
+  // Root redirects to /app (app entry point)
   {
     path: "/",
-    Component: LandingLayout,
-    children: [
-      { index: true, Component: HomePage },
-      { path: "who-its-for", Component: WhoItsForPage },
-      { path: "pricing", Component: PricingPage },
-      { path: "problem", Component: ProblemPage },
-      { path: "technical", Component: TechnicalPage },
-      { path: "login", element: <Navigate to="/app" replace /> },
-      { path: "signin", element: <Navigate to="/app" replace /> },
-    ],
+    element: <Navigate to="/app" replace />,
   },
 
+  // Main app shell - all routes handled internally
   {
     path: "/app/*",
     element: (
@@ -75,6 +59,7 @@ export const router = createBrowserRouter([
     ),
   },
 
+  // OAuth callbacks
   {
     path: "/oauth/callback/:provider",
     element: (
@@ -93,5 +78,6 @@ export const router = createBrowserRouter([
     ),
   },
 
+  // 404 - app only
   { path: "*", Component: NotFound },
 ]);

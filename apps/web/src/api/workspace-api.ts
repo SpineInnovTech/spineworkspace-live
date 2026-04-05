@@ -5,17 +5,109 @@
  * All data comes through BFF transformation.
  */
 
-import type {
-  TodayViewResponse,
-  AccountsListResponse,
-  AccountDetailResponse,
-  TasksResponse,
-  SignalsResponse,
-  GetTodayRequest,
-  GetAccountsRequest,
-  ViewFilter,
-  ApiErrorResponse,
-} from '@integratewise/types';
+// ============================================================================
+// Local Type Definitions (Workspace API specific)
+// ============================================================================
+
+export interface ApiErrorResponse {
+  code: string;
+  message: string;
+  action?: string;
+  retryAfter?: number;
+}
+
+export interface GetTodayRequest {
+  date?: string;
+}
+
+export interface GetAccountsRequest {
+  filters?: ViewFilter[];
+  search?: string;
+  limit?: number;
+  offset?: number;
+}
+
+export interface ViewFilter {
+  field: string;
+  operator: 'eq' | 'neq' | 'gt' | 'gte' | 'lt' | 'lte' | 'contains' | 'in';
+  value: unknown;
+}
+
+// Organic response types (NO entity types, NO field names)
+export interface TodayViewResponse {
+  summary: {
+    health: { score: string; label: string; trend: 'up' | 'down' | 'stable' };
+    pipeline: { count: number; value: string; trend: 'up' | 'down' | 'stable' };
+    tasks: { completed: number; total: number; urgent: number };
+    activity: { level: string; description: string };
+  };
+  actions: Array<{
+    id: string;
+    title: string;
+    priority: 'high' | 'medium' | 'low';
+    due?: string;
+  }>;
+  alerts: Array<{
+    id: string;
+    message: string;
+    severity: 'critical' | 'warning' | 'info';
+    timestamp: string;
+  }>;
+  stats: {
+    accounts: number;
+    engagements: number;
+    signals: number;
+  };
+}
+
+export interface AccountsListResponse {
+  accounts: Array<{
+    id: string;
+    name: string;
+    health: { score: string; label: string; trend: 'up' | 'down' | 'stable' };
+    revenue: { amount: string; trend: 'up' | 'down' | 'stable' };
+    lastActivity: string;
+    status: string;
+  }>;
+  total: number;
+  hasMore: boolean;
+}
+
+export interface AccountDetailResponse {
+  id: string;
+  name: string;
+  health: { score: string; label: string; trend: 'up' | 'down' | 'stable' };
+  revenue: { amount: string; trend: 'up' | 'down' | 'stable' };
+  contacts: Array<{ name: string; role: string }>;
+  recentActivity: Array<{ type: string; description: string; date: string }>;
+  upcoming: Array<{ type: string; title: string; date: string }>;
+}
+
+export interface TasksResponse {
+  tasks: Array<{
+    id: string;
+    title: string;
+    status: 'pending' | 'in_progress' | 'completed';
+    priority: 'high' | 'medium' | 'low';
+    dueDate?: string;
+    account?: string;
+  }>;
+  total: number;
+  overdue: number;
+}
+
+export interface SignalsResponse {
+  signals: Array<{
+    id: string;
+    title: string;
+    message: string;
+    type: 'opportunity' | 'risk' | 'alert' | 'insight';
+    severity: 'critical' | 'high' | 'medium' | 'low';
+    timestamp: string;
+    account?: string;
+  }>;
+  unread: number;
+}
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || '/api/v1';
 

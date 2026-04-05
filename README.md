@@ -1,8 +1,12 @@
-# IntegrateWise OS
+# IntegrateWise
 
-IntegrateWise is the knowledge workspace empowered by AI and the Spine.
-The **Spine** is the single source of truth and unified intelligence layer across tools, conversations, docs, and signals.
-AI thinks in context, works through approvals, and waits for human approval before execution.
+**IntegrateWise is the connected intelligence layer for your existing tools — so AI finally has the full picture, and you stop being the integration between your own systems.**
+
+IntegrateWise connects the tools your team already uses — CRM, support, finance, messaging, documents, and AI assistants — into one live, intelligent workspace. The moment you connect your first app, your real data flows in. Your workspace arrives pre-filled, not empty. AI reads across every connected system simultaneously, surfaces what matters — risks, opportunities, patterns — with the evidence behind every insight. And it never acts alone. Every recommendation waits for your approval. You don't replace your tools. You finally make them work together.
+
+*Work is hard. It shouldn't be because your tools don't talk to each other.*
+
+---
 
 **Company:** IntegrateWise LLP  
 **Founder & CEO:** Nirmal Prince J  
@@ -10,53 +14,52 @@ AI thinks in context, works through approvals, and waits for human approval befo
 
 ## Live Surfaces
 
-| Surface   | URL                                                          | Purpose                                        |
-| --------- | ------------------------------------------------------------ | ---------------------------------------------- |
-| App       | [app.integratewise.ai](https://app.integratewise.ai)         | Authenticated workspace and product experience |
-| Marketing | [integratewise.ai](https://integratewise.ai)                 | Public site, product story, signup funnel      |
-| Gateway   | [gateway.integratewise.ai](https://gateway.integratewise.ai) | Single ingress for API traffic                 |
+| Surface              | URL                                                          | Purpose                                                                 |
+| -------------------- | ------------------------------------------------------------ | ----------------------------------------------------------------------- |
+| App                  | [app.integratewise.ai](https://app.integratewise.ai)         | Authenticated workspace and product experience                          |
+| Marketing (public)   | [integratewise.ai](https://integratewise.ai)                 | Public site, product story, signup funnel (separate repo)               |
+| Technical marketing  | In-repo: `apps/technical_marketing`                          | Figma/Relume landings and previews; deploy as its own Pages project if needed |
+| Gateway              | [gateway.integratewise.ai](https://gateway.integratewise.ai) | Single ingress for API traffic                                          |
 
 ## What This Repo Contains
 
 This repository is the active IntegrateWise monorepo.
 
-- **One public web surface:** `apps/web` contains the marketing site, auth, onboarding, docs entry points, and workspace UI.
+- **Main product SPA:** `apps/web` contains auth, onboarding, docs entry points, and workspace UI.
+- **Technical marketing:** `apps/technical_marketing` is a separate Vite app for engineering-facing landings (not the public integratewise.ai site).
 - **Gateway-first backend:** `services/gateway` routes requests to the rest of the Cloudflare Worker stack.
 - **Spine-centered architecture:** structured tools, unstructured knowledge, and AI interactions all feed the same system of context.
 - **Governed AI execution:** the system can think, propose, and prepare actions, but execution stays approval-gated.
 - **Customer support intake:** enquiries, newsletter, support, and feedback are handled through the live Gateway + admin-backed support model.
 
-## Core Promise
+## How the System Works — One Way
 
-- **The knowledge workspace empowered by AI and the Spine**
-- **The Spine is the single source of truth and unified intelligence layer**
-- **AI thinks in context and humans stay in control**
-- **Every action waits for approval**
+From the user's perspective, IntegrateWise is one system experienced three ways:
 
-## Product Model
+### The Workspace — where real work happens
+Users work here. Not a reporting dashboard. Not another tool to check. The place where decisions get made, tasks get done, accounts get managed — with everything they need already in front of them. Pre-filled from connected tools, shaped to their role, showing the real picture across systems.
 
-### 1. The Spine: SSOT and unified intelligence layer
+### The Intelligence Layer — proactive, not passive
+AI and automated workflows work alongside the user without being asked. They watch what's happening across all connected tools, detect what matters — a renewal at risk, a deal stalling, a support escalation pattern — and surface it with the evidence behind it. They generate recommendations. They prepare actions. But they wait. Every suggestion sits in the approval queue until the user says yes.
 
-The Spine is the canonical, tenant-partitioned truth layer for business entities, relationships, evidence, and signals.
-It is not just storage and it is not a migration tool; it is the context system that powers the product.
+### The Backend Engine — invisible, essential
+The full engine runs behind everything the user sees. Connectors pull live data from every tool. An 8-stage pipeline normalises it into canonical form. The Spine stores it as a single source of truth — structured data (Flow A), documents and context (Flow B), and AI interactions (Flow C) — all governed, all tenant-safe. Signals fire. Intelligence is computed. The workspace stays alive.
 
-### 2. Role-shaped workspaces
+The user never sees this layer. They just experience a workspace that already knows what's going on.
 
-The workspace experience is built on one shared truth, but can be viewed through role-specific workflows for operations, revenue, support, leadership, and other teams.
+---
 
-### 3. Intelligence loop
+## Core Loop
 
-The core operating loop is:
+`Connect tools → Data flows in → Engine normalises → Spine stores truth → Intelligence surfaces what matters → User reviews and approves → Action executes → System learns`
 
-`LOAD -> NORMALIZE -> STORE -> THINK -> GOVERN -> ACT -> LEARN`
+Every cycle makes the next one smarter. AI learns from human decisions. The Spine grows with the business.
 
-AI proposes. Policies and humans approve. The system acts only after approval and keeps auditability in place.
+## Data Flows
 
-### 4. Flow A / B / C
-
-- **Flow A:** structured SaaS tools such as CRM, billing, support, and productivity systems
-- **Flow B:** unstructured knowledge such as docs, notes, email, and files
-- **Flow C:** AI sessions and agents that read from grounded context and write only through governed paths
+- **Flow A** — structured truth: CRM, billing, support, finance, project systems
+- **Flow B** — unstructured context: documents, emails, notes, files
+- **Flow C** — AI interactions: sessions and agents that read grounded context and write only through governed paths
 
 ## Architecture At A Glance
 

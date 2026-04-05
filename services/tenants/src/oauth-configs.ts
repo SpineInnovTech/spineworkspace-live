@@ -3,6 +3,14 @@
  * Classified by Flow A/B/C
  */
 
+// OAuth Stats Tracking
+export const OAUTH_STATS = {
+  totalConnections: 0,
+  activeConnections: 0,
+  failedConnections: 0,
+  lastSync: null as string | null,
+};
+
 export interface OAuthConfig {
   provider: string;
   flowType: "A" | "B" | "C";

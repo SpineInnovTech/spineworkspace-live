@@ -59,31 +59,21 @@ export interface ActivateWorkspaceResult {
 // ─── Step 1: Create Tenant ──────────────────────────────────────────────────
 
 export async function createTenant(params: CreateTenantParams): Promise<CreateTenantResult> {
-  try {
-    return await apiFetch<CreateTenantResult>(
-      "/api/v1/workspace/initialize",
-      {
-        method: "POST",
-        body: {
-          name: params.organizationName || `${params.userName}'s Workspace`,
-          workspace_name: params.workspaceName || "Default Workspace",
-          owner_name: params.userName,
-          owner_email: params.email,
-          team_size: params.teamSize,
-          department: params.department,
-        },
+  return await apiFetch<CreateTenantResult>(
+    "/api/v1/workspace/initialize",
+    {
+      method: "POST",
+      body: {
+        name: params.organizationName || `${params.userName}'s Workspace`,
+        workspace_name: params.workspaceName || "Default Workspace",
+        owner_name: params.userName,
+        owner_email: params.email,
+        team_size: params.teamSize,
+        department: params.department,
       },
-      "CreateTenant"
-    );
-  } catch {
-    // Graceful fallback — let onboarding continue even if backend isn't ready
-    console.warn("[Onboarding] Tenant creation failed — using local-only mode");
-    return {
-      tenantId: `local-${Date.now()}`,
-      workspaceId: `ws-${Date.now()}`,
-      slug: params.userName.toLowerCase().replace(/\s+/g, "-"),
-    };
-  }
+    },
+    "CreateTenant"
+  );
 }
 
 // ─── Step 2: Configure Domain ───────────────────────────────────────────────
@@ -93,39 +83,27 @@ export async function configureDomain(
   domain: string,
   modules?: string[]
 ): Promise<void> {
-  try {
-    await apiFetch(
-      "/api/v1/workspace/configure-domain",
-      {
-        method: "POST",
-        body: { tenantId, domain, modules },
-      },
-      "ConfigureDomain"
-    );
-  } catch {
-    console.warn(
-      "[Onboarding] Domain configuration skipped — backend may not support this endpoint yet"
-    );
-  }
+  await apiFetch(
+    "/api/v1/workspace/configure-domain",
+    {
+      method: "POST",
+      body: { tenantId, domain, modules },
+    },
+    "ConfigureDomain"
+  );
 }
 
 // ─── Step 3: Configure RBAC ─────────────────────────────────────────────────
 
 export async function configureRBAC(tenantId: string, params: ConfigureRBACParams): Promise<void> {
-  try {
-    await apiFetch(
-      "/api/v1/workspace/configure-rbac",
-      {
-        method: "POST",
-        body: { tenantId, ...params },
-      },
-      "ConfigureRBAC"
-    );
-  } catch {
-    console.warn(
-      "[Onboarding] RBAC configuration skipped — backend may not support this endpoint yet"
-    );
-  }
+  await apiFetch(
+    "/api/v1/workspace/configure-rbac",
+    {
+      method: "POST",
+      body: { tenantId, ...params },
+    },
+    "ConfigureRBAC"
+  );
 }
 
 // ─── Step 4: Initiate Connector OAuth ───────────────────────────────────────
@@ -133,23 +111,19 @@ export async function configureRBAC(tenantId: string, params: ConfigureRBACParam
 export async function initiateConnectorOAuth(
   provider: string
 ): Promise<{ authUrl: string; state: string } | null> {
-  try {
-    const result = await connector.authorize(provider);
-    if (!result?.authUrl || !result?.state || result?.authReady === false) {
-      return null;
-    }
-    sessionStorage.setItem("oauth_state", result.state);
-    return { authUrl: result.authUrl, state: result.state };
-  } catch {
-    console.warn(`[Onboarding] OAuth for ${provider} failed — skipping`);
+  const result = await connector.authorize(provider);
+  if (!result?.authUrl || !result?.state || result?.authReady === false) {
     return null;
   }
+  sessionStorage.setItem("oauth_state", result.state);
+  return { authUrl: result.authUrl, state: result.state };
 }
 
 // ─── Step 5: Upload Files for Ingestion ─────────────────────────────────────
 
 export async function uploadForIngestion(files: File[], tenantId: string): Promise<string[]> {
   const uploadedIds: string[] = [];
+  const errors: string[] = [];
 
   for (const file of files) {
     try {
@@ -161,8 +135,12 @@ export async function uploadForIngestion(files: File[], tenantId: string): Promi
         uploadedIds.push(result.id);
       }
     } catch {
-      console.warn(`[Onboarding] File upload failed for ${file.name} — skipping`);
+      errors.push(file.name);
     }
+  }
+
+  if (errors.length > 0 && uploadedIds.length === 0) {
+    throw new Error(`Failed to upload files: ${errors.join(", ")}`);
   }
 
   return uploadedIds;
@@ -174,26 +152,85 @@ export async function activateWorkspace(
   tenantId: string,
   params: ActivateWorkspaceParams
 ): Promise<ActivateWorkspaceResult> {
-  try {
-    return await apiFetch<ActivateWorkspaceResult>(
-      "/api/v1/workspace/activate",
-      {
-        method: "POST",
-        body: {
-          tenantId,
-          ...params,
-        },
+  return await apiFetch<ActivateWorkspaceResult>(
+    "/api/v1/workspace/activate",
+    {
+      method: "POST",
+      body: {
+        tenantId,
+        ...params,
       },
-      "ActivateWorkspace"
+    },
+    "ActivateWorkspace"
+  );
+}
+
+// ─── Workspace Readiness Check ──────────────────────────────────────────────
+
+export async function checkWorkspaceReady(tenantId: string): Promise<boolean> {
+  try {
+    const result = await apiFetch<{ ready: boolean; status?: string }>(
+      `/api/v1/workspace/ready?tenantId=${encodeURIComponent(tenantId)}`,
+      {},
+      "CheckWorkspaceReady"
     );
+    return result?.ready === true;
   } catch {
-    console.warn("[Onboarding] Workspace activation failed — using default paths");
-    return {
-      workspaceUrl: "/app",
-      initialPath: "/work/dashboard",
-      hydrationStatus: "pending",
-    };
+    return false;
   }
+}
+
+export function pollWorkspaceReady(
+  tenantId: string,
+  onReady: () => void,
+  onError: (error: Error) => void,
+  intervalMs = 2000,
+  timeoutMs = 60000
+): () => void {
+  let active = true;
+  const startTime = Date.now();
+
+  const check = async () => {
+    if (!active) return;
+
+    if (Date.now() - startTime > timeoutMs) {
+      onError(new Error("Workspace readiness check timed out. Please refresh and try again."));
+      return;
+    }
+
+    try {
+      const ready = await checkWorkspaceReady(tenantId);
+      if (ready && active) {
+        onReady();
+        return;
+      }
+    } catch (err) {
+      if (active) {
+        onError(err instanceof Error ? err : new Error("Failed to check workspace readiness"));
+        return;
+      }
+    }
+
+    if (active) {
+      setTimeout(check, intervalMs);
+    }
+  };
+
+  check();
+
+  return () => {
+    active = false;
+  };
+}
+
+// ─── KV Connector State Hydration ───────────────────────────────────────────
+
+export async function triggerConnectorHydration(): Promise<void> {
+  await apiFetch(
+    "/api/v1/workspace/hydrate-connectors",
+    { method: "POST" },
+    "HydrateConnectors"
+  );
 }
 
 // ─── Convenience: Full Onboarding Sequence ──────────────────────────────────
@@ -211,7 +248,6 @@ export async function runOnboardingSequence(data: {
   connectors: { crm?: string; task?: string; workspace?: string };
   uploadedFiles?: File[];
 }): Promise<{ tenantId: string; activation: ActivateWorkspaceResult }> {
-  // Step 1
   const tenant = await createTenant({
     userName: data.userName,
     email: data.email,
@@ -221,7 +257,6 @@ export async function runOnboardingSequence(data: {
     department: data.department,
   });
 
-  // Steps 2-3 (parallel)
   await Promise.all([
     configureDomain(tenant.tenantId, data.domain),
     configureRBAC(tenant.tenantId, {
@@ -231,13 +266,11 @@ export async function runOnboardingSequence(data: {
     }),
   ]);
 
-  // Step 5 (if files provided)
   let uploadedFileIds: string[] = [];
   if (data.uploadedFiles?.length) {
     uploadedFileIds = await uploadForIngestion(data.uploadedFiles, tenant.tenantId);
   }
 
-  // Step 6
   const activation = await activateWorkspace(tenant.tenantId, {
     userName: data.userName,
     domain: data.domain,
@@ -247,6 +280,12 @@ export async function runOnboardingSequence(data: {
     connectors: data.connectors,
     uploadedFileIds,
   });
+
+  try {
+    await triggerConnectorHydration();
+  } catch {
+    // non-blocking: hydration will retry on next app load
+  }
 
   return { tenantId: tenant.tenantId, activation };
 }

@@ -13,7 +13,7 @@ This is the **IntegrateWise OS** unified monorepo — the world's first Universa
 
 **Infrastructure (no confusion):** Use **one canonical stack**: Supabase (data) + Cloudflare (run + ops). Neon appears in code and env for legacy/exploration only — **do not** use it as a second primary DB. Single source of truth: **`docs/INFRASTRUCTURE_MAP.md`**.
 
-**App domain:** **https://app.integratewise.ai** — SPA with landing pages (architecture details), signup/auth/login, and workspace. API traffic goes through the Gateway; configure `VITE_API_BASE_URL` (e.g. `https://gateway.integratewise.ai`) for production. Marketing site is at **https://integratewise.ai** (separate repo: integratewise-marketing).
+**App domain:** **https://app.integratewise.ai** — SPA with signup/auth/login, workspace, and in-app entry points. API traffic goes through the Gateway; configure `VITE_API_BASE_URL` (e.g. `https://gateway.integratewise.ai`) for production. **Public consumer marketing** is **https://integratewise.ai** (separate repo: integratewise-marketing). **Technical marketing** (Figma/Relume landings, engineering-facing previews) lives in this repo at **`apps/technical_marketing`** (own Vite app; not the public site).
 
 **Layer flows:** L0 → L1 (onboarding/connectors feed workspace); L0 → L3 → L0 (auth/webhooks round-trip through platform); L1 → L2 → L3 (workspace → cognitive overlay → backend). See `docs/architecture/ARCHITECTURE.md`.
 
@@ -24,7 +24,8 @@ This is the **IntegrateWise OS** unified monorepo — the world's first Universa
 ```
 integratewise/
 ├── apps/
-│   ├── web/                 # Vite + React 18 SPA (THE frontend — landing + workspace)
+│   ├── web/                 # Vite + React 18 SPA (THE frontend — workspace + app shell)
+│   ├── technical_marketing/ # Vite app — technical marketing / Figma landings (not integratewise.ai)
 │   ├── dev-portal/          # Ops Portal (optional) — internal ops dashboard; MCP/Python code; see docs/DEV_PORTAL_AND_GLOWING_PANCAKE.md
 │   │   ├── src/             # Next.js app (components, auth, domains, workspace, etc.)
 │   │   ├── python-intelligence/  # Python Intelligence API (ChurnShield, SuccessPilot, etc.)

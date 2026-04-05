@@ -127,9 +127,10 @@ export async function apiFetch<T = any>(
     }
   }
 
-  // Tenant ID (always required)
-  const tenantId = _getTenantId?.() || "default";
-  headers["x-tenant-id"] = tenantId;
+  const tenantId = _getTenantId?.();
+  if (tenantId) {
+    headers["x-tenant-id"] = tenantId;
+  }
 
   // User id (needed for OAuth state binding + connector callback)
   if (!options.skipAuth) {
@@ -242,8 +243,8 @@ export async function apiStream(
   const token = _getAccessToken?.();
   if (token) headers["Authorization"] = `Bearer ${token}`;
 
-  const tenantId = _getTenantId?.() || "default";
-  headers["x-tenant-id"] = tenantId;
+  const tenantId = _getTenantId?.();
+  if (tenantId) headers["x-tenant-id"] = tenantId;
 
   const viewContext = _getViewContext?.();
   if (viewContext) headers["x-view-context"] = viewContext;

@@ -2,6 +2,7 @@ export interface Env {
   DB: D1Database;
   AI: Ai;
   ANTHROPIC_API_KEY?: string;
+  OPENROUTER_API_KEY?: string;
   ENVIRONMENT: string;
   // Webhook secrets
   HUBSPOT_CLIENT_SECRET?: string;

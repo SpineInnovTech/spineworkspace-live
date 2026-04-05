@@ -1,33 +1,51 @@
-# Product Architecture (One-Pager)
+# Product Architecture (One-Pager) — Workspace First
 
-**Purpose:** Single-page product architecture: layers, flows, spine, and integrations. For code-derived detail see [PRODUCT_ARCHITECTURE_FROM_CODE.md](PRODUCT_ARCHITECTURE_FROM_CODE.md).
+**Purpose:** Single-page product architecture: layers, flows, spine, and integrations. For code-derived detail see [PRODUCT_ARCHITECTURE_FROM_CODE.md](PRODUCT_ARCHITECTURE_FROM_CODE.md). For the full Workspace First architecture, see [PRODUCT_ARCHITECTURE_WORKSPACE_FIRST.md](PRODUCT_ARCHITECTURE_WORKSPACE_FIRST.md).
 
 **References:** [SPINE_AS_FOUNDATION_ARCHITECTURE.md](SPINE_AS_FOUNDATION_ARCHITECTURE.md), [HARDENING_AND_WIRING.md](HARDENING_AND_WIRING.md), [PRODUCT_BLUEPRINT.md](PRODUCT_BLUEPRINT.md), [INTEGRATIONS_SUPPORT.md](INTEGRATIONS_SUPPORT.md).
 
 ---
 
-## 1. Four layers
+## 1. Five Layers (Workspace First)
 
 ```
-┌─────────────────────────────────────────────────────────────────┐
-│  L0  Onboarding          Entry, Who/Why, domain, first connectors │
-├─────────────────────────────────────────────────────────────────┤
-│  L1  Context-Aware        Personal + Work (12 departments);       │
-│      Workspace           modules, nav, domain shells              │
-├─────────────────────────────────────────────────────────────────┤
-│  L2  Cognitive Layer     Truth UI, Knowledge, Signals, Think,    │
-│                          Govern, HITL, Act, Evidence, Audit      │
-├─────────────────────────────────────────────────────────────────┤
-│  L3  Backend Engine      Gateway, BFF, Connector, Pipeline,      │
-│                          Normalizer, Spine, Knowledge, Think/Act │
-└─────────────────────────────────────────────────────────────────┘
+┌─────────────────────────────────────────────────────────────────────────┐
+│  L0  Workspace Shell     Entry point; renders immediately; guides users │
+│                          to connect tools and see value                 │
+├─────────────────────────────────────────────────────────────────────────┤
+│  L1  WorkShell           Daily work surface: Accounts, Pipeline, Docs, │
+│                          Tasks, Calendar, Risks, domain modules         │
+├─────────────────────────────────────────────────────────────────────────┤
+│  L2  Cognitive Drawer    Truth UI, Knowledge, Signals, Think, Govern,  │
+│                          HITL, Act, Evidence, Audit (rises from L1)     │
+├─────────────────────────────────────────────────────────────────────────┤
+│  L3  Onboarding (in-     Embedded in workspace: connector prompts,     │
+│      workspace)          empty states, progressive hydration            │
+├─────────────────────────────────────────────────────────────────────────┤
+│  L4  Backend Engine      Gateway, BFF, Connector, Pipeline,             │
+│                          Normalizer, Spine, Knowledge, Think/Act        │
+└─────────────────────────────────────────────────────────────────────────┘
 ```
 
-**Rule:** Every piece of data flows through L3 before reaching L1/L2. No shortcuts.
+**Rule 1:** Every user lands in L0/L1 first. No pre-workscreen onboarding.
+
+**Rule 2:** Every piece of data flows through L4 before reaching L1/L2. No shortcuts.
 
 ---
 
-## 2. Spine at center
+## 2. Workspace First Activation Flow
+
+```
+Landing → Auth → WORKSPACE SHELL (L0) → [Empty State with Guidance]
+   → Connect FROM Workspace → OAuth/API → Pipeline → Spine
+   → Workspace Updates IN PLACE with Data (L1)
+```
+
+**Principle:** Users never leave the workspace during activation. Connection and hydration happen progressively within the workspace experience.
+
+---
+
+## 3. Spine at Center
 
 - **Spine** = Single source of truth (Supabase PostgreSQL). Schema: 12 department schemas + 11 industry schemas + universal `spine.*`.
 - **Schema model:** Resource Types + Traits only (1:Many). Industry = base schema; Department = functional layer. See [SCHEMA_DISCOVERY.md](SCHEMA_DISCOVERY.md).
@@ -36,10 +54,12 @@
 
 ---
 
-## 3. Engine loop
+## 4. Engine Loop
 
 ```
 LOAD → NORMALIZE → STORE → THINK → REVIEW & APPROVE (GOVERN) → ACT → REPEAT
+     ↑                                                                    │
+     └────────────── WEBHOOK/SYNC RETURN ← EXTERNAL SYSTEM ←──────────────┘
 ```
 
 - **LOAD:** Connectors (Flow A) + document ingest (Flow B). Flow C (AI/MCP) does not write to Spine.
@@ -47,26 +67,30 @@ LOAD → NORMALIZE → STORE → THINK → REVIEW & APPROVE (GOVERN) → ACT →
 - **STORE:** Spine (Supabase) + Knowledge (embeddings, sessions).
 - **THINK → GOVERN → HITL → ACT:** Entity 360 → proposals → hard gate → approve/reject → execute or ADJUST.
 
+**All loop stages serve the workspace experience.**
+
 ---
 
-## 4. Three data flows
+## 5. Three Data Flows (Serving the Workspace)
 
-| Flow  | Name                                     | Writes to Spine?    | Entry                      |
-| ----- | ---------------------------------------- | ------------------- | -------------------------- |
-| **A** | Structured tool data (CRM, ERP, billing) | Yes                 | Connector sync, webhooks   |
-| **B** | Unstructured docs (PDF, email, Notion)   | Yes (entity-linked) | Ingest API, Knowledge      |
-| **C** | AI chat / MCP                            | No (Knowledge only) | MCP tools, session capture |
+| Flow  | Name                                     | Writes to Spine?    | User Experience                     |
+| ----- | ---------------------------------------- | ------------------- | ----------------------------------- |
+| **A** | Structured tool data (CRM, ERP, billing) | Yes                 | Data appears in workspace modules   |
+| **B** | Unstructured docs (PDF, email, Notion)   | Yes (entity-linked) | Knowledge panel in workspace        |
+| **C** | AI chat / MCP                            | No (Knowledge only) | Knowledge UI, triage, approval      |
 
 **Truth boundary:** Only A and B update Spine. Entity 360 = Spine + Knowledge + Signals (A+B only).
 
 ---
 
-## 5. Request path (simplified)
+## 6. Request Path (simplified)
 
 ```
 Frontend (api-client) → Gateway (JWT, x-tenant-id) → Worker (BFF | CONNECTOR | PIPELINE | INTELLIGENCE | KNOWLEDGE)
                                                                         ↓
                                                             Spine (Supabase) | Knowledge | D1/KV/R2/Queues
+                                                                        ↓
+                                                            WORKSPACE UPDATE (in place)
 ```
 
 - **BFF:** workspace, tenant-config, dashboard, HITL, evidence, audit, analytics, stream.
@@ -79,7 +103,7 @@ Full route table: [HARDENING_AND_WIRING.md](HARDENING_AND_WIRING.md) §2; [API_R
 
 ---
 
-## 6. 12 × 11
+## 7. 12 × 11 (Shaping the Workspace)
 
 | Axis               | Role                                                                                                                                                                                           |
 | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -91,15 +115,17 @@ Status per department/industry: [DESIGN_SOURCES_INTEGRATION.md](DESIGN_SOURCES_I
 
 ---
 
-## 7. Integrations (summary)
+## 8. Integrations (summary)
 
 - **Connectors:** CRM (HubSpot, Salesforce, etc.), billing (Stripe, Chargebee), support (Zendesk, Intercom), productivity, engineering (GitHub, Jira). Catalog: [INTEGRATIONS_SUPPORT.md](INTEGRATIONS_SUPPORT.md); spec: [ENTERPRISE_CONNECTOR_SPEC.md](ENTERPRISE_CONNECTOR_SPEC.md).
 - **Sync:** Creamy (fast first value) → Needed (chunked) → Delta (incremental). No full migration.
 - **Webhooks:** 20+ providers; signature verification; Gateway → CONNECTOR / Loader.
 
+**Connector discovery and activation happen FROM the workspace.**
+
 ---
 
-## 8. Data stores
+## 9. Data Stores
 
 | Store              | Type                          | Purpose                                           |
 | ------------------ | ----------------------------- | ------------------------------------------------- |
@@ -110,4 +136,15 @@ Status per department/industry: [DESIGN_SOURCES_INTEGRATION.md](DESIGN_SOURCES_I
 
 ---
 
-_For implementation details, gateway routes, and code locations use PRODUCT_ARCHITECTURE_FROM_CODE.md and HARDENING_AND_WIRING.md._
+## 10. Key Principles (Workspace First)
+
+1. **Workspace is the entry point** — No pre-workspace onboarding funnel
+2. **Workspace shell renders immediately** — Empty states guide to value
+3. **Connect FROM the workspace** — Connector discovery embedded in work surface
+4. **Hydrate in place** — Data appears where the user already is
+5. **Spine-grounded truth** — Everything displayed derives from Spine
+6. **Approval-first actions** — No execution without governance
+
+---
+
+_For full Workspace First architecture details, see [PRODUCT_ARCHITECTURE_WORKSPACE_FIRST.md](PRODUCT_ARCHITECTURE_WORKSPACE_FIRST.md). For implementation details, gateway routes, and code locations use PRODUCT_ARCHITECTURE_FROM_CODE.md and HARDENING_AND_WIRING.md._

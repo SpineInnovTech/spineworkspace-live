@@ -1,0 +1,71 @@
+/**
+ * Business Operations — Role-Domain Module Registry (BIZOPS domain)
+ *
+ * BIZOPS is the super-domain: it has its own domain-specific views AND
+ * cross-department access to all other domains' views.
+ *
+ * All views live in: /components/l1/domains/bizops/
+ */
+
+// ─── BizOps Domain-Specific Views ───────────────────────────────────────────
+export const dashboard = () => import("@/components/l1/domains/bizops/dashboard");
+export const opsCommandCenter = () =>
+  import("@/components/l1/domains/bizops/ops-command-center-view");
+
+// Core workspace views (now using rich implementations from domains/bizops/)
+export const bizopsProjects = () =>
+  import("@/components/l1/domains/bizops/workflows-view").then((m) => ({
+    default: m.WorkflowsView,
+  }));
+export const bizopsWorkflows = () =>
+  import("@/components/l1/domains/bizops/workflow-canvas-view").then((m) => ({
+    default: m.WorkflowCanvas,
+  }));
+export const bizopsAnalytics = () =>
+  import("@/components/l1/domains/bizops/analytics-view").then((m) => ({
+    default: m.OpsAnalyticsView,
+  }));
+export const bizopsAccounts = () =>
+  import("@/components/l1/domains/bizops/accounts-view").then((m) => ({ default: m.AccountsView }));
+export const bizopsTasks = () =>
+  import("@/components/l1/domains/bizops/tasks-view").then((m) => ({ default: m.TasksView }));
+export const bizopsDocs = () =>
+  import("@/components/l1/domains/bizops/documents-view").then((m) => ({
+    default: m.DocumentsView,
+  }));
+
+// 14-module schema views
+export const strategicHub = () =>
+  import("@/components/l1/domains/bizops/strategic-hub-view").then((m) => ({
+    default: m.StrategicHubView,
+  }));
+export const metricsView = () =>
+  import("@/components/l1/domains/bizops/metrics-view").then((m) => ({
+    default: m.MetricsView,
+  }));
+export const crmView = () =>
+  import("@/components/l1/domains/bizops/crm-view").then((m) => ({
+    default: m.CRMView,
+  }));
+export const salesHub = () =>
+  import("@/components/l1/domains/bizops/sales-hub-view").then((m) => ({
+    default: m.SalesHubView,
+  }));
+export const clientsView = () =>
+  import("@/components/l1/domains/bizops/clients-view").then((m) => ({
+    default: m.ClientsView,
+  }));
+
+// ─── Happy Path (L2) ───────────────────────────────────────────────────────
+export const bizopsToday = () =>
+  import("@/components/l2/cognitive/domain-happy-path/domain-happy-path-views").then((m) => ({
+    default: m.BizopsTodayView,
+  }));
+export const bizopsQueue = () =>
+  import("@/components/l2/cognitive/domain-happy-path/domain-happy-path-views").then((m) => ({
+    default: m.BizopsQueueView,
+  }));
+export const bizopsDecisions = () =>
+  import("@/components/l2/cognitive/domain-happy-path/domain-happy-path-views").then((m) => ({
+    default: m.BizopsDecisionsView,
+  }));

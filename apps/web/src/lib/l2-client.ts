@@ -219,18 +219,101 @@ export async function decideOnRecommendation(
   }
 }
 
-// ─── API: Entities + context (stub until spine adapter is ready) ────────────
+// ─── API: Entities + context ─────────────────────────────────────────────────
 
 export async function getEntities(
-  _domain: string,
-  _entityType: string,
-  _filters?: Record<string, string>
+  domain: string,
+  entityType: string,
+  filters?: Record<string, string>
 ): Promise<L2Entity[]> {
-  return [];
+  try {
+    const q = new URLSearchParams({ domain, entity_type: entityType, ...filters });
+    const data = await apiFetch<{ entities?: any[] }>(
+      `/api/v1/workspace/entities?${q}`,
+      {},
+      "L2:Entities"
+    );
+    const raw = data?.entities || (Array.isArray(data) ? data : []);
+    return raw.map((e: any) => ({
+      ref: { type: e.entity_type || entityType, id: e.id || e.spine_id },
+      attributes: e.fields || e.attributes || e,
+      updatedAt: e.updated_at || e.updatedAt || new Date().toISOString(),
+    }));
+  } catch (error) {
+    handleApiError(error, "getEntities");
+  }
 }
 
-export async function getContextFor(_entityRef: L2EntityRef): Promise<L2Context | null> {
-  return null;
+export async function getContextFor(entityRef: L2EntityRef): Promise<L2Context | null> {
+  try {
+    const data = await apiFetch<any>(
+      `/api/v1/cognitive/evidence/${encodeURIComponent(entityRef.id)}`,
+      {},
+      "L2:Context"
+    );
+    if (!data) return null;
+    return {
+      entity: {
+        ref: entityRef,
+        attributes: data.entity?.fields || data.entity?.attributes || {},
+        updatedAt: data.entity?.updated_at || new Date().toISOString(),
+      },
+      related: (data.related || []).map((r: any) => ({ type: r.entity_type || r.type, id: r.id })),
+      timeline: (data.timeline || data.evidence_trail || []).map((t: any) => ({
+        at: t.created_at || t.at || t.timestamp,
+        type: t.type || t.action || "event",
+        summary: t.summary || t.description || t.details || "",
+      })),
+      docs: (data.docs || data.documents || []).map((d: any) => ({
+        id: d.id,
+        title: d.title || d.name,
+        type: d.type || "document",
+      })),
+      aiSummary: data.ai_summary || data.aiSummary || undefined,
+    };
+  } catch {
+    return null;
+  }
+}
+
+export async function getHITLQueue(): Promise<any[]> {
+  try {
+    const data = await apiFetch<{ approvals?: any[] }>(
+      "/api/v1/cognitive/hitl/queue",
+      {},
+      "L2:HITLQueue"
+    );
+    return data?.approvals || [];
+  } catch {
+    return [];
+  }
+}
+
+export async function approveHITLAction(
+  actionId: string,
+  decision: "approve" | "deny"
+): Promise<void> {
+  await apiFetch(
+    "/api/v1/cognitive/hitl/queue",
+    {
+      method: "POST",
+      body: { action_id: actionId, decision },
+    },
+    "L2:HITLAction"
+  );
+}
+
+export async function getAuditTrail(limit = 50): Promise<any[]> {
+  try {
+    const data = await apiFetch<{ entries?: any[] }>(
+      `/api/v1/cognitive/audit?limit=${limit}`,
+      {},
+      "L2:Audit"
+    );
+    return data?.entries || [];
+  } catch {
+    return [];
+  }
 }
 
 // ─── API: Event ingestion ────────────────────────────────────────────────────

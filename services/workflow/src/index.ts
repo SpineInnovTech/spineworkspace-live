@@ -2,6 +2,7 @@ import { HITLGate } from "./durable-objects/hitl";
 import { analytics, runDailyAggregation, type AnalyticsEnv } from "./analytics";
 import streamGatewayApp, { SignalStreamDO, PresenceDO, RoomDO } from "./stream-gateway";
 import { resolveTenantAdaptiveSchema } from "../../../packages/types/src/adaptive-schema";
+import { getSerializableCatalog } from "@integratewise/connectors";
 
 export { SignalStreamDO, PresenceDO, RoomDO };
 
@@ -18,9 +19,8 @@ export interface Env extends AnalyticsEnv {
   ROOM?: DurableObjectNamespace;
   CONNECTION_META?: KVNamespace;
   RATE_LIMIT?: KVNamespace;
-  /** No-Hallucination Library base URL (e.g. https://integratewise.ai or app origin). */
+  CONNECTOR_STATUS?: KVNamespace;
   LIBRARY_BASE_URL?: string;
-  /** Python Intelligence API base URL for on-demand analyze (e.g. https://ai.integratewise.online). */
   PYTHON_INTELLIGENCE_URL?: string;
 }
 
@@ -77,6 +77,11 @@ export default {
     // Readiness buckets across all departments
     if (url.pathname === "/api/v1/workspace/readiness") {
       return getReadiness(env, tenantId);
+    }
+
+    // Register a new connector — expands schema + provisions tables for new entity types
+    if (url.pathname === "/api/v1/workspace/register-connector" && request.method === "POST") {
+      return registerConnector(env, tenantId, request);
     }
 
     // Dashboard — aggregated view for Home
@@ -266,7 +271,18 @@ export default {
       return streamGatewayApp.fetch(rewritten, env);
     }
 
-    return new Response("BFF service", { status: 200 });
+    if (url.pathname === "/api/v1/workspace/connectors" && request.method === "GET") {
+      return getWorkspaceConnectors(env, tenantId);
+    }
+
+    return new Response(
+      JSON.stringify({
+        error: "Not found",
+        message: `No route matches ${url.pathname}`,
+        code: "ROUTE_NOT_FOUND",
+      }),
+      { status: 404, headers: { "Content-Type": "application/json" } }
+    );
   },
 
   async scheduled(_event: ScheduledEvent, env: Env, ctx: ExecutionContext): Promise<void> {
@@ -394,6 +410,233 @@ async function getResolvedFieldsByEntityForTenant(
       Array.from(fieldSet).sort(),
     ])
   );
+}
+
+interface TenantCapabilityRecord {
+  status: string;
+  connectedAt?: string;
+  provider: string;
+  providerWorkspaceId?: string | null;
+  capabilities?: {
+    auth: boolean;
+    webhook: boolean;
+    mcp: string[];
+    supportedEntities: string[];
+  };
+}
+
+async function getTenantActiveCapabilities(
+  env: Env,
+  tenantId: string
+): Promise<Record<string, TenantCapabilityRecord>> {
+  const capMap: Record<string, TenantCapabilityRecord> = {};
+
+  if (env.CONNECTOR_STATUS) {
+    try {
+      const prefix = `tenant:${tenantId}:connector:`;
+      const listed = await env.CONNECTOR_STATUS.list({ prefix });
+      for (const key of listed.keys) {
+        const provider = key.name.slice(prefix.length);
+        if (!provider) continue;
+        const raw = await env.CONNECTOR_STATUS.get(key.name);
+        if (!raw) continue;
+        try {
+          capMap[provider] = JSON.parse(raw) as TenantCapabilityRecord;
+        } catch {
+          capMap[provider] = { status: "connected", provider };
+        }
+      }
+    } catch {}
+  }
+
+  if (Object.keys(capMap).length === 0 && env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY) {
+    try {
+      const { createClient } = await import("@supabase/supabase-js");
+      const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
+      const { data } = await supabase
+        .from("connectors")
+        .select("provider, status, updated_at")
+        .eq("tenant_id", tenantId)
+        .eq("status", "connected");
+
+      for (const row of data || []) {
+        capMap[row.provider] = {
+          status: "connected",
+          connectedAt: row.updated_at,
+          provider: row.provider,
+        };
+      }
+    } catch {}
+  }
+
+  return capMap;
+}
+
+async function getWorkspaceConnectors(env: Env, tenantId: string): Promise<Response> {
+  try {
+    const catalog = getSerializableCatalog();
+    const kvCapabilities = await getTenantActiveCapabilities(env, tenantId);
+
+    // Domain-based relevance: read tenant config to score connectors
+    const tenantConfig = await getTenantSpineConfigJson(env, tenantId);
+    const domains = tenantConfig.domains ?? [];
+    const primaryDomain = domains[0] || "";
+
+    const enrichedConnectors = catalog.map((entry) => {
+      const kvState = kvCapabilities[entry.id];
+      const isConnected = kvState?.status === "connected";
+      const relevance = scoreConnectorRelevance(entry, primaryDomain);
+      return {
+        ...entry,
+        status: isConnected ? "connected" : "available",
+        connectedAt: kvState?.connectedAt || null,
+        relevance,
+        supportedCapabilities: {
+          auth: true,
+          webhook: entry.webhookSupport ?? false,
+          mcp: entry.mcpTools ?? [],
+          supportedEntities: entry.supportedEntities ?? [],
+        },
+        capabilities: {
+          auth: isConnected,
+          webhook: isConnected && (kvState?.capabilities?.webhook ?? entry.webhookSupport ?? false),
+          mcp: isConnected ? (kvState?.capabilities?.mcp ?? entry.mcpTools ?? []) : [],
+          supportedEntities: entry.supportedEntities ?? [],
+        },
+      };
+    });
+
+    // Sort: connected first, then by relevance (high → low), then alphabetical
+    enrichedConnectors.sort((a, b) => {
+      if (a.status === "connected" && b.status !== "connected") return -1;
+      if (b.status === "connected" && a.status !== "connected") return 1;
+      if (a.relevance !== b.relevance) return b.relevance - a.relevance;
+      return (a.name || "").localeCompare(b.name || "");
+    });
+
+    const connected = enrichedConnectors.filter((c) => c.status === "connected");
+
+    return new Response(
+      JSON.stringify({
+        connectors: enrichedConnectors,
+        summary: {
+          total: enrichedConnectors.length,
+          connected: connected.length,
+          available: enrichedConnectors.length - connected.length,
+          totalEntitiesSynced: 0,
+        },
+      }),
+      { headers: { "Content-Type": "application/json" } }
+    );
+  } catch (error) {
+    console.error("[BFF] getWorkspaceConnectors error:", error);
+    return new Response(JSON.stringify({ error: "Failed to load connectors" }), {
+      status: 500,
+      headers: { "Content-Type": "application/json" },
+    });
+  }
+}
+
+// Domain → connector relevance scoring
+// Returns 0-100: how relevant a connector is for the tenant's primary domain
+const DOMAIN_CONNECTOR_RELEVANCE: Record<string, Record<string, number>> = {
+  CUSTOMER_SUCCESS: {
+    hubspot: 95,
+    salesforce: 95,
+    zendesk: 90,
+    intercom: 90,
+    freshdesk: 85,
+    slack: 80,
+    gmail: 80,
+    google_calendar: 75,
+    jira: 60,
+    stripe: 70,
+    notion: 60,
+  },
+  SALES: {
+    hubspot: 95,
+    salesforce: 95,
+    pipedrive: 90,
+    gmail: 85,
+    google_calendar: 85,
+    slack: 75,
+    linkedin: 80,
+    stripe: 70,
+    zoom: 75,
+    calendly: 80,
+  },
+  REVOPS: {
+    hubspot: 95,
+    salesforce: 95,
+    stripe: 90,
+    razorpay: 85,
+    google_analytics: 80,
+    gmail: 70,
+    slack: 65,
+  },
+  MARKETING: {
+    hubspot: 90,
+    google_analytics: 95,
+    mailchimp: 90,
+    linkedin: 85,
+    meta: 85,
+    google_ads: 90,
+    webflow: 80,
+    notion: 70,
+    slack: 65,
+  },
+  BIZOPS: {
+    hubspot: 85,
+    salesforce: 85,
+    slack: 90,
+    notion: 85,
+    jira: 80,
+    asana: 80,
+    google_calendar: 80,
+    gmail: 80,
+    stripe: 75,
+    google_analytics: 70,
+    monday: 75,
+  },
+  FINANCE: {
+    stripe: 95,
+    razorpay: 95,
+    quickbooks: 95,
+    xero: 90,
+    hubspot: 60,
+    gmail: 65,
+    slack: 60,
+  },
+  SERVICE: {
+    zendesk: 95,
+    freshdesk: 95,
+    intercom: 90,
+    hubspot: 75,
+    slack: 80,
+    jira: 70,
+    gmail: 75,
+  },
+  PRODUCT_ENGINEERING: {
+    jira: 95,
+    github: 95,
+    gitlab: 90,
+    linear: 90,
+    slack: 80,
+    notion: 75,
+    figma: 80,
+    sentry: 85,
+  },
+  IT_ADMIN: { jira: 80, github: 75, slack: 80, pagerduty: 90, datadog: 85, notion: 60 },
+  PROCUREMENT: { hubspot: 60, quickbooks: 80, xero: 75, slack: 65, gmail: 65, notion: 60 },
+  STUDENT_TEACHER: { google_calendar: 85, notion: 90, slack: 80, gmail: 80, zoom: 85 },
+  PERSONAL: { google_calendar: 90, gmail: 85, notion: 85, todoist: 90, slack: 75 },
+};
+
+function scoreConnectorRelevance(connector: any, domain: string): number {
+  const domainScores = DOMAIN_CONNECTOR_RELEVANCE[domain];
+  if (!domainScores) return 50; // default mid-relevance
+  const connectorId = (connector.id || "").toLowerCase();
+  return domainScores[connectorId] ?? 40; // unknown connectors get low relevance
 }
 
 async function getDashboard(env: Env, tenantId: string, domain = ""): Promise<Response> {
@@ -2044,60 +2287,195 @@ function getSpineConfig(industry: string | null | undefined, department: string)
  * Organic capability descriptions - NO entity_type names exposed to frontend.
  * Maps internal entity types to user-friendly capability descriptions.
  */
-const ORGANIC_CAPABILITY_MAP: Record<string, Array<{ id: string; title: string; description: string }>> = {
+const ORGANIC_CAPABILITY_MAP: Record<
+  string,
+  Array<{ id: string; title: string; description: string }>
+> = {
   CUSTOMER_SUCCESS: [
-    { id: 'accounts', title: 'Account Management', description: 'Track customer health, renewal dates, and expansion opportunities' },
-    { id: 'support', title: 'Support Operations', description: 'Manage tickets, SLAs, and customer conversations' },
-    { id: 'engagement', title: 'Engagement Tracking', description: 'Monitor customer interactions and success plans' },
-    { id: 'risks', title: 'Risk & Renewal Management', description: 'Identify at-risk accounts and renewal opportunities' },
+    {
+      id: "accounts",
+      title: "Account Management",
+      description: "Track customer health, renewal dates, and expansion opportunities",
+    },
+    {
+      id: "support",
+      title: "Support Operations",
+      description: "Manage tickets, SLAs, and customer conversations",
+    },
+    {
+      id: "engagement",
+      title: "Engagement Tracking",
+      description: "Monitor customer interactions and success plans",
+    },
+    {
+      id: "risks",
+      title: "Risk & Renewal Management",
+      description: "Identify at-risk accounts and renewal opportunities",
+    },
   ],
   SALES: [
-    { id: 'pipeline', title: 'Pipeline Management', description: 'Track deals, stages, and forecast accuracy' },
-    { id: 'accounts', title: 'Account Intelligence', description: 'Manage prospects, contacts, and account hierarchies' },
-    { id: 'activities', title: 'Activity & Outreach', description: 'Log calls, emails, and sales sequences' },
-    { id: 'territory', title: 'Territory & Quota', description: 'Manage territories, quotas, and compensation' },
+    {
+      id: "pipeline",
+      title: "Pipeline Management",
+      description: "Track deals, stages, and forecast accuracy",
+    },
+    {
+      id: "accounts",
+      title: "Account Intelligence",
+      description: "Manage prospects, contacts, and account hierarchies",
+    },
+    {
+      id: "activities",
+      title: "Activity & Outreach",
+      description: "Log calls, emails, and sales sequences",
+    },
+    {
+      id: "territory",
+      title: "Territory & Quota",
+      description: "Manage territories, quotas, and compensation",
+    },
   ],
   REVOPS: [
-    { id: 'forecast', title: 'Revenue Forecasting', description: 'Predict revenue with pipeline and historical data' },
-    { id: 'attribution', title: 'Attribution & Analytics', description: 'Track what drives revenue across channels' },
-    { id: 'process', title: 'Process Optimization', description: 'Identify bottlenecks and optimize workflows' },
-    { id: 'planning', title: 'Strategic Planning', description: 'Align teams with quotas, territories, and goals' },
+    {
+      id: "forecast",
+      title: "Revenue Forecasting",
+      description: "Predict revenue with pipeline and historical data",
+    },
+    {
+      id: "attribution",
+      title: "Attribution & Analytics",
+      description: "Track what drives revenue across channels",
+    },
+    {
+      id: "process",
+      title: "Process Optimization",
+      description: "Identify bottlenecks and optimize workflows",
+    },
+    {
+      id: "planning",
+      title: "Strategic Planning",
+      description: "Align teams with quotas, territories, and goals",
+    },
   ],
   MARKETING: [
-    { id: 'campaigns', title: 'Campaign Management', description: 'Plan, execute, and measure marketing campaigns' },
-    { id: 'leads', title: 'Lead Generation', description: 'Capture and nurture leads through the funnel' },
-    { id: 'content', title: 'Content & Assets', description: 'Manage content performance and asset library' },
-    { id: 'analytics', title: 'Marketing Analytics', description: 'Track attribution, ROI, and channel performance' },
+    {
+      id: "campaigns",
+      title: "Campaign Management",
+      description: "Plan, execute, and measure marketing campaigns",
+    },
+    {
+      id: "leads",
+      title: "Lead Generation",
+      description: "Capture and nurture leads through the funnel",
+    },
+    {
+      id: "content",
+      title: "Content & Assets",
+      description: "Manage content performance and asset library",
+    },
+    {
+      id: "analytics",
+      title: "Marketing Analytics",
+      description: "Track attribution, ROI, and channel performance",
+    },
   ],
   PRODUCT_ENGINEERING: [
-    { id: 'delivery', title: 'Delivery Management', description: 'Track sprints, releases, and roadmaps' },
-    { id: 'quality', title: 'Quality & Bugs', description: 'Manage incidents, bugs, and quality metrics' },
-    { id: 'engineering', title: 'Engineering Operations', description: 'Monitor repos, deployments, and performance' },
-    { id: 'feedback', title: 'Feedback Loop', description: 'Collect and act on customer feedback' },
+    {
+      id: "delivery",
+      title: "Delivery Management",
+      description: "Track sprints, releases, and roadmaps",
+    },
+    {
+      id: "quality",
+      title: "Quality & Bugs",
+      description: "Manage incidents, bugs, and quality metrics",
+    },
+    {
+      id: "engineering",
+      title: "Engineering Operations",
+      description: "Monitor repos, deployments, and performance",
+    },
+    { id: "feedback", title: "Feedback Loop", description: "Collect and act on customer feedback" },
   ],
   FINANCE: [
-    { id: 'revenue', title: 'Revenue Operations', description: 'Track invoices, payments, and revenue recognition' },
-    { id: 'expenses', title: 'Expense Management', description: 'Manage budgets, expenses, and cost centers' },
-    { id: 'reporting', title: 'Financial Reporting', description: 'Generate reports and compliance documentation' },
-    { id: 'vendors', title: 'Vendor Management', description: 'Track vendor contracts and spend' },
+    {
+      id: "revenue",
+      title: "Revenue Operations",
+      description: "Track invoices, payments, and revenue recognition",
+    },
+    {
+      id: "expenses",
+      title: "Expense Management",
+      description: "Manage budgets, expenses, and cost centers",
+    },
+    {
+      id: "reporting",
+      title: "Financial Reporting",
+      description: "Generate reports and compliance documentation",
+    },
+    { id: "vendors", title: "Vendor Management", description: "Track vendor contracts and spend" },
   ],
   SERVICE: [
-    { id: 'tickets', title: 'Ticket Management', description: 'Handle support tickets and case resolution' },
-    { id: 'knowledge', title: 'Knowledge Base', description: 'Build and maintain self-service resources' },
-    { id: 'quality', title: 'Service Quality', description: 'Monitor SLAs, CSAT, and team performance' },
-    { id: 'operations', title: 'Service Operations', description: 'Optimize queues, escalations, and workflows' },
+    {
+      id: "tickets",
+      title: "Ticket Management",
+      description: "Handle support tickets and case resolution",
+    },
+    {
+      id: "knowledge",
+      title: "Knowledge Base",
+      description: "Build and maintain self-service resources",
+    },
+    {
+      id: "quality",
+      title: "Service Quality",
+      description: "Monitor SLAs, CSAT, and team performance",
+    },
+    {
+      id: "operations",
+      title: "Service Operations",
+      description: "Optimize queues, escalations, and workflows",
+    },
   ],
   PROCUREMENT: [
-    { id: 'vendors', title: 'Vendor Management', description: 'Manage supplier relationships and contracts' },
-    { id: 'purchasing', title: 'Purchasing & POs', description: 'Track purchase orders and approvals' },
-    { id: 'spend', title: 'Spend Analysis', description: 'Monitor spend categories and savings' },
-    { id: 'renewals', title: 'Renewal Tracking', description: 'Manage contract renewals and negotiations' },
+    {
+      id: "vendors",
+      title: "Vendor Management",
+      description: "Manage supplier relationships and contracts",
+    },
+    {
+      id: "purchasing",
+      title: "Purchasing & POs",
+      description: "Track purchase orders and approvals",
+    },
+    { id: "spend", title: "Spend Analysis", description: "Monitor spend categories and savings" },
+    {
+      id: "renewals",
+      title: "Renewal Tracking",
+      description: "Manage contract renewals and negotiations",
+    },
   ],
   BIZOPS: [
-    { id: 'strategy', title: 'Strategic Planning', description: 'Align initiatives, OKRs, and resources' },
-    { id: 'projects', title: 'Project Management', description: 'Track cross-functional projects and deliverables' },
-    { id: 'reporting', title: 'Operations Reporting', description: 'Build dashboards and operational metrics' },
-    { id: 'coordination', title: 'Cross-Functional Coordination', description: 'Align teams and remove blockers' },
+    {
+      id: "strategy",
+      title: "Strategic Planning",
+      description: "Align initiatives, OKRs, and resources",
+    },
+    {
+      id: "projects",
+      title: "Project Management",
+      description: "Track cross-functional projects and deliverables",
+    },
+    {
+      id: "reporting",
+      title: "Operations Reporting",
+      description: "Build dashboards and operational metrics",
+    },
+    {
+      id: "coordination",
+      title: "Cross-Functional Coordination",
+      description: "Align teams and remove blockers",
+    },
   ],
 };
 
@@ -2118,7 +2496,7 @@ async function getSchemaTemplate(
   let industry: string | null | undefined = rawIndustry ? rawIndustry.trim() : null;
 
   // Fallback to tenant config when query params aren't provided.
-  if ((!rawDepartment || !rawDepartment.trim()) || !industry) {
+  if (!rawDepartment || !rawDepartment.trim() || !industry) {
     try {
       const tenantConfig = tenantId ? await getTenantSpineConfigJson(env, tenantId) : null;
       if (!rawDepartment || !rawDepartment.trim()) {
@@ -2136,12 +2514,12 @@ async function getSchemaTemplate(
   // Get internal config (entity_types) - Backend IP, NOT exposed to frontend
   const configKey = DEPARTMENT_TO_CONFIG_KEY[department] || department;
   const config = getSpineConfig(industry, department);
-  
+
   // Return ORGANIC capabilities - user-friendly descriptions
   // Frontend sees: "Account Management", "Pipeline Management"
   // Backend knows: entity_types = ["account", "opportunity", ...]
   const capabilities = ORGANIC_CAPABILITY_MAP[configKey] || ORGANIC_CAPABILITY_MAP.BIZOPS;
-  
+
   return new Response(
     JSON.stringify({
       department,
@@ -2177,16 +2555,15 @@ async function initializeAdaptiveSpine(
   const connectorSelections = Array.isArray(connectors)
     ? connectors
     : typeof connectors === "object" && connectors !== null
-      ? Object.entries(connectors)
-          .flatMap(([key, value]) => {
-            if (value === true) {
-              return [{ provider: key, entityTypes: config.entity_types, flowType: "A" }];
-            }
-            if (typeof value === "string" && value.trim().length > 0) {
-              return [{ provider: value.trim(), entityTypes: config.entity_types, flowType: "A" }];
-            }
-            return [];
-          })
+      ? Object.entries(connectors).flatMap(([key, value]) => {
+          if (value === true) {
+            return [{ provider: key, entityTypes: config.entity_types, flowType: "A" }];
+          }
+          if (typeof value === "string" && value.trim().length > 0) {
+            return [{ provider: value.trim(), entityTypes: config.entity_types, flowType: "A" }];
+          }
+          return [];
+        })
       : [];
 
   const normalizedConnectors = connectorSelections.map((connector: any) => ({
@@ -2201,6 +2578,23 @@ async function initializeAdaptiveSpine(
   try {
     const { createClient } = await import("@supabase/supabase-js");
     const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
+
+    // ── Provision Supabase tables for this tenant's resolved entity types ──
+    // Creates schemas + tables + RLS dynamically based on industry × department.
+    // Idempotent: skips tables that already exist.
+    try {
+      await supabase.rpc("provision_tenant_spine", {
+        p_tenant_id: tenantId,
+        p_entity_types: config.entity_types,
+        p_priority_fields: config.priority_fields,
+      });
+      console.log(
+        `[AdaptiveSpine] Provisioned ${config.entity_types.length} tables for tenant ${tenantId}`
+      );
+    } catch (provisionErr: any) {
+      // Non-blocking: tables may already exist or function not deployed yet
+      console.warn(`[AdaptiveSpine] Schema provisioning skipped:`, provisionErr.message);
+    }
 
     const connectorInitResponse = await env.CONNECTOR.fetch(
       new Request("https://connector/internal/initialize-spine", {
@@ -2223,9 +2617,14 @@ async function initializeAdaptiveSpine(
       throw new Error(await connectorInitResponse.text());
     }
 
-    const connectorInitPayload = (await connectorInitResponse.json().catch(() => null)) as
-      | { config?: { id: string; domain: string; allowedEntityTypes: string[]; connectors: Record<string, unknown> } }
-      | null;
+    const connectorInitPayload = (await connectorInitResponse.json().catch(() => null)) as {
+      config?: {
+        id: string;
+        domain: string;
+        allowedEntityTypes: string[];
+        connectors: Record<string, unknown>;
+      };
+    } | null;
 
     const syncJobs: Array<{ jobId: string; connector: string; status: string }> = [];
 
@@ -2294,18 +2693,18 @@ async function initializeAdaptiveSpine(
       normalizedConnectors.length > 0
         ? Array.from(new Set(normalizedConnectors.map((connector) => connector.provider)))
         : typeof connectors === "object" && connectors !== null
-        ? Array.from(
-            new Set(
-              Object.entries(connectors)
-                .flatMap(([key, value]) => {
-                  if (value === true) return [key];
-                  if (typeof value === "string" && value.trim().length > 0) return [value.trim()];
-                  return [];
-                })
-                .filter(Boolean)
+          ? Array.from(
+              new Set(
+                Object.entries(connectors)
+                  .flatMap(([key, value]) => {
+                    if (value === true) return [key];
+                    if (typeof value === "string" && value.trim().length > 0) return [value.trim()];
+                    return [];
+                  })
+                  .filter(Boolean)
+              )
             )
-          )
-        : [];
+          : [];
     for (const app of connectedApps) {
       for (const entityType of config.entity_types) {
         try {
@@ -2370,6 +2769,127 @@ async function initializeAdaptiveSpine(
   }
 }
 
+// ── Register Connector (post-onboarding) ─────────────────────────────────────
+// Called when a user adds a new connector after initial onboarding.
+// 1. Records the connector in tenant_spine_config.connected_connectors
+// 2. Resolves which new entity types the connector brings
+// 3. Expands spine_schema_registry with new entity types (schema grows)
+// 4. Provisions tables for any new entity types (idempotent)
+// 5. Triggers initial sync for the connector
+async function registerConnector(env: Env, tenantId: string, request: Request): Promise<Response> {
+  let body: any;
+  try {
+    body = await request.json();
+  } catch {
+    return new Response(JSON.stringify({ error: "Invalid JSON" }), { status: 400 });
+  }
+
+  const provider = body.provider;
+  const flowType = body.flowType || "A";
+  if (!provider) {
+    return new Response(JSON.stringify({ error: "provider is required" }), { status: 400 });
+  }
+
+  const { createClient } = await import("@supabase/supabase-js");
+  const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
+
+  try {
+    // 1. Read current tenant config
+    const tenantConfig = await getTenantSpineConfigJson(env, tenantId);
+    const industry = tenantConfig.industry ?? null;
+    const departments = tenantConfig.domains ?? [];
+    const primaryDept = departments[0] || "BIZOPS";
+
+    // 2. Resolve current schema + connector's entity types
+    const config = getSpineConfig(industry, primaryDept);
+    // Connector may bring entity types already in the schema — that's fine.
+    // The schema grows when the connector brings types not yet in the tenant's config.
+    // For now, we use the full resolved config. In future, connector metadata
+    // could declare its own supportedEntities for intersection.
+
+    // 3. Record connector in tenant_spine_config
+    const existingConnectors = tenantConfig.connected_connectors ?? [];
+    const updatedConnectors = Array.isArray(existingConnectors)
+      ? [...new Set([...existingConnectors, provider])]
+      : [...new Set([...Object.keys(existingConnectors), provider])];
+
+    await supabase
+      .from("tenant_spine_config")
+      .update({
+        connected_connectors: updatedConnectors,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("tenant_id", tenantId);
+
+    // 4. Seed schema observations for the connector's entity types
+    for (const entityType of config.entity_types) {
+      try {
+        await supabase.rpc("record_spine_field_observation", {
+          p_tenant_id: tenantId,
+          p_entity_type: entityType,
+          p_field_key: "source",
+          p_field_path: "source",
+          p_data_type: "string",
+          p_sample_value: provider,
+          p_source_system: provider,
+        });
+      } catch {
+        /* ignore if function doesn't exist */
+      }
+    }
+
+    // 5. Provision tables for any new entity types (idempotent)
+    try {
+      await supabase.rpc("provision_tenant_spine", {
+        p_tenant_id: tenantId,
+        p_entity_types: config.entity_types,
+        p_priority_fields: config.priority_fields,
+      });
+    } catch {
+      /* non-blocking */
+    }
+
+    // 6. Trigger initial sync if Flow A
+    let syncJob = null;
+    if (flowType === "A") {
+      try {
+        const creamyResponse = await env.CONNECTOR.fetch(
+          new Request("https://connector/api/v1/loader/creamy", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "x-tenant-id": tenantId,
+            },
+            body: JSON.stringify({
+              connector: provider,
+              entityTypes: config.entity_types,
+              options: { limit: 100 },
+            }),
+          })
+        );
+        if (creamyResponse.ok) {
+          syncJob = await creamyResponse.json();
+        }
+      } catch {
+        /* non-blocking — sync can be retried */
+      }
+    }
+
+    return new Response(
+      JSON.stringify({
+        success: true,
+        provider,
+        flowType,
+        connectedConnectors: updatedConnectors,
+        syncJob,
+      }),
+      { headers: { "Content-Type": "application/json" } }
+    );
+  } catch (err: any) {
+    return new Response(JSON.stringify({ error: err.message }), { status: 500 });
+  }
+}
+
 // Onboarding state - get current onboarding progress
 async function getOnboardingState(env: Env, tenantId: string): Promise<Response> {
   try {
@@ -2404,11 +2924,7 @@ async function getOnboardingState(env: Env, tenantId: string): Promise<Response>
 }
 
 // Complete onboarding - mark complete and create background jobs
-async function completeOnboarding(
-  env: Env,
-  tenantId: string,
-  request: Request
-): Promise<Response> {
+async function completeOnboarding(env: Env, tenantId: string, request: Request): Promise<Response> {
   try {
     const body: any = await request.json().catch(() => ({}));
     const correlationId = request.headers.get("x-correlation-id") || crypto.randomUUID();
@@ -2512,10 +3028,7 @@ async function completeOnboarding(
                   })
                 );
                 if (!res.ok) {
-                  console.error(
-                    "[Workflow] Failed to start background sync:",
-                    await res.text()
-                  );
+                  console.error("[Workflow] Failed to start background sync:", await res.text());
                 }
               } catch (err) {
                 console.error("[Workflow] Background sync dispatch error:", err);
@@ -3174,12 +3687,112 @@ async function getReadiness(env: Env, tenantId: string): Promise<Response> {
       };
     }
 
-    return new Response(JSON.stringify({ ...domainReadiness, tenant_domains: tenantDomains }), {
-      headers: { "Content-Type": "application/json" },
-    });
+    // ── Tenant-level hydration bucket (B0→B7) ──────────────────────────────
+    const tenantBucket = computeTenantBucket(tenantConfig, observedRows || [], domainReadiness);
+
+    return new Response(
+      JSON.stringify({
+        ...domainReadiness,
+        tenant_domains: tenantDomains,
+        tenant_bucket: tenantBucket.bucket,
+        tenant_bucket_label: tenantBucket.label,
+        next_bucket_action: tenantBucket.nextAction,
+      }),
+      {
+        headers: { "Content-Type": "application/json" },
+      }
+    );
   } catch (err: any) {
     return new Response(JSON.stringify({ error: err.message }), { status: 500 });
   }
+}
+
+/**
+ * Compute tenant-level hydration bucket (B0→B7).
+ * B0: Account created
+ * B1: Domain selected (tenant_spine_config exists with domains)
+ * B2: First connector linked
+ * B3: First sync complete (entities in spine_schema_registry)
+ * B4: Multi-tool (2+ connectors)
+ * B5: AI connected (MCP/Flow C active)
+ * B6: Team activated (2+ users — approximated by config)
+ * B7: All flows active (A + B + C)
+ */
+function computeTenantBucket(
+  tenantConfig: any,
+  observedRows: any[],
+  domainReadiness: Record<string, any>
+): { bucket: string; label: string; nextAction: string } {
+  const domains = tenantConfig?.domains ?? [];
+  const connectors = tenantConfig?.connected_connectors ?? tenantConfig?.connectors ?? {};
+  const connectorList = Array.isArray(connectors)
+    ? connectors
+    : Object.keys(connectors).filter((k) => connectors[k]?.status === "connected" || connectors[k]);
+  const hasEntities = observedRows.length > 0;
+  const hasAI = connectorList.some((c: string) =>
+    ["claude", "chatgpt", "perplexity", "openai", "mcp"].includes(c.toLowerCase())
+  );
+  const hasFlowB = connectorList.some((c: string) =>
+    ["notion", "google_drive", "dropbox", "confluence"].includes(c.toLowerCase())
+  );
+  const liveCount = Object.values(domainReadiness).filter(
+    (d: any) => d?.overallState === "live" || d?.overallState === "seeded"
+  ).length;
+
+  if (hasEntities && connectorList.length >= 2 && hasAI && hasFlowB) {
+    return {
+      bucket: "B7",
+      label: "Full Intelligence",
+      nextAction: "All flows active. System is at full intelligence.",
+    };
+  }
+  if (hasEntities && connectorList.length >= 2 && hasAI) {
+    return {
+      bucket: "B6",
+      label: "AI-Powered",
+      nextAction: "Connect a document source (Notion, Google Drive) to reach B7.",
+    };
+  }
+  if (hasEntities && hasAI) {
+    return {
+      bucket: "B5",
+      label: "AI Connected",
+      nextAction: "Connect a second data tool to reach B6.",
+    };
+  }
+  if (hasEntities && connectorList.length >= 2) {
+    return {
+      bucket: "B4",
+      label: "Multi-Tool",
+      nextAction: "Connect an AI assistant (Claude, ChatGPT) to reach B5.",
+    };
+  }
+  if (hasEntities) {
+    return {
+      bucket: "B3",
+      label: "First Hydration",
+      nextAction: "Connect a second tool to reach B4.",
+    };
+  }
+  if (connectorList.length >= 1) {
+    return {
+      bucket: "B2",
+      label: "First Tool",
+      nextAction: "Wait for first sync to complete, or trigger a manual sync.",
+    };
+  }
+  if (domains.length > 0) {
+    return {
+      bucket: "B1",
+      label: "Context Set",
+      nextAction: "Connect your first tool (CRM, email, or project management).",
+    };
+  }
+  return {
+    bucket: "B0",
+    label: "Identity",
+    nextAction: "Complete onboarding to set your industry and department.",
+  };
 }
 
 async function streamEvents(_env: Env, tenantId: string): Promise<Response> {

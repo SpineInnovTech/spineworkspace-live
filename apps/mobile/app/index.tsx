@@ -12,7 +12,7 @@ import Constants from "expo-constants";
 const APP_URL =
   Constants.expoConfig?.extra?.appUrl ||
   process.env.EXPO_PUBLIC_APP_URL ||
-  "https://main.integratewise.pages.dev/app";
+  "https://app.integratewise.ai/app";
 
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();

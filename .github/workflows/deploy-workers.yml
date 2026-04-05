@@ -102,8 +102,8 @@ jobs:
           SERVICES=(
             "https://gateway.integratewise.ai/health"
             "https://gateway.integratewise.ai/api/v1/l2/health"
-            "https://think.integratewise.ai/health"
-            "https://govern.integratewise.ai/health"
+            "https://gateway.integratewise.ai/api/v1/cognitive/think/health"
+            "https://gateway.integratewise.ai/api/v1/cognitive/govern/health"
           )
 
           ALL_HEALTHY=true
