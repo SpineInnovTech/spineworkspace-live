@@ -54,3 +54,4 @@ export * from "./bff-transform.js";
 
 export * from "./wiring-constants.js";
 export * from "./schema-updater.js";
+export * from "./entity360.js";

@@ -95,6 +95,8 @@ const ROUTES: [string, RouteTarget][] = [
   ["/api/v1/pipeline", "PIPELINE"],
   ["/api/v1/intelligence", "INTELLIGENCE"],
   ["/api/v1/cognitive/spine", "PIPELINE"],
+  ["/api/v1/cognitive/entity360", "PIPELINE"],
+  ["/api/v1/entity360", "PIPELINE"],
   ["/api/v1/cognitive/evidence", "BFF"],
   ["/api/v1/cognitive/memories", "KNOWLEDGE"],
   ["/api/v1/cognitive/signals", "INTELLIGENCE"],

@@ -1,6 +1,8 @@
 import { createClient } from "@supabase/supabase-js";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { observeAdaptiveSchemaFields } from "@integratewise/types";
+import { assembleEntity360, assembleEntity360Batch } from "./entity360-assembler.js";
+import type { Entity360Request, Entity360BatchRequest } from "@integratewise/types";
 
 export interface Env {
   SUPABASE_URL: string;
@@ -690,6 +692,45 @@ export default {
         pending_approvals: actions.count || 0,
         connectors: connectors.data || [],
       });
+    }
+
+    // ── Entity 360: Single entity ──
+    if (url.pathname === "/api/entity360" && request.method === "POST") {
+      const body = (await request.json()) as Entity360Request;
+      body.tenant_id = body.tenant_id || tenantId;
+      const result = await assembleEntity360(body, {
+        SUPABASE_URL: env.SUPABASE_URL,
+        SUPABASE_SERVICE_ROLE_KEY: env.SUPABASE_SERVICE_ROLE_KEY,
+        CACHE: env.CACHE,
+      });
+      return json(result);
+    }
+
+    // ── Entity 360: GET shorthand ──
+    if (url.pathname.startsWith("/api/entity360/") && request.method === "GET") {
+      const spineId = url.pathname.replace("/api/entity360/", "");
+      const layers = url.searchParams.get("layers")?.split(",") as any;
+      const result = await assembleEntity360(
+        { tenant_id: tenantId, spine_id: spineId, layers },
+        {
+          SUPABASE_URL: env.SUPABASE_URL,
+          SUPABASE_SERVICE_ROLE_KEY: env.SUPABASE_SERVICE_ROLE_KEY,
+          CACHE: env.CACHE,
+        }
+      );
+      return json(result);
+    }
+
+    // ── Entity 360: Batch ──
+    if (url.pathname === "/api/entity360/batch" && request.method === "POST") {
+      const body = (await request.json()) as Entity360BatchRequest;
+      body.tenant_id = body.tenant_id || tenantId;
+      const result = await assembleEntity360Batch(body, {
+        SUPABASE_URL: env.SUPABASE_URL,
+        SUPABASE_SERVICE_ROLE_KEY: env.SUPABASE_SERVICE_ROLE_KEY,
+        CACHE: env.CACHE,
+      });
+      return json(result);
     }
 
     return new Response("Not found", { status: 404 });
