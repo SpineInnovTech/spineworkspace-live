@@ -733,6 +733,111 @@ export default {
       return json(result);
     }
 
+    // ── Identity Resolution: List merge candidates ──
+    if (url.pathname === "/api/identity/candidates" && request.method === "GET") {
+      const db = (env as any).CACHE_DB as D1Database;
+      if (!db) return json({ error: "D1 not available" });
+      const status = url.searchParams.get("status") || "pending";
+      const entityType = url.searchParams.get("entity_type");
+      const limit = parseInt(url.searchParams.get("limit") || "50");
+      const offset = parseInt(url.searchParams.get("offset") || "0");
+
+      let q = `SELECT mc.*, sa.email as email_a, sa.name as name_a, sb.email as email_b, sb.name as name_b
+        FROM merge_candidates mc
+        LEFT JOIN entity_signatures sa ON sa.tenant_id = mc.tenant_id AND sa.entity_type = mc.entity_type AND sa.source_system = mc.source_a AND sa.external_id = mc.external_id_a
+        LEFT JOIN entity_signatures sb ON sb.tenant_id = mc.tenant_id AND sb.entity_type = mc.entity_type AND sb.source_system = mc.source_b AND sb.external_id = mc.external_id_b
+        WHERE mc.tenant_id = ? AND mc.status = ?`;
+      const params: any[] = [tenantId, status];
+      if (entityType) {
+        q += " AND mc.entity_type = ?";
+        params.push(entityType);
+      }
+      q += " ORDER BY mc.confidence DESC LIMIT ? OFFSET ?";
+      params.push(limit, offset);
+
+      const result = await db
+        .prepare(q)
+        .bind(...params)
+        .all();
+      const count = await db
+        .prepare(
+          "SELECT COUNT(*) as total FROM merge_candidates WHERE tenant_id = ? AND status = ?"
+        )
+        .bind(tenantId, status)
+        .first<{ total: number }>();
+      return json({ candidates: result.results || [], total: count?.total || 0 });
+    }
+
+    // ── Identity Resolution: Resolve candidate (merge/keep-separate/defer) ──
+    if (
+      url.pathname.match(/^\/api\/identity\/candidates\/\d+\/(merge|keep-separate|defer)$/) &&
+      request.method === "POST"
+    ) {
+      const db = (env as any).CACHE_DB as D1Database;
+      if (!db) return json({ error: "D1 not available" });
+      const parts = url.pathname.split("/");
+      const candidateId = parts[4];
+      const action = parts[5];
+      const userId = request.headers.get("x-user-id") || "system";
+
+      const candidate = await db
+        .prepare("SELECT * FROM merge_candidates WHERE id = ? AND tenant_id = ?")
+        .bind(candidateId, tenantId)
+        .first();
+      if (!candidate)
+        return new Response(JSON.stringify({ error: "Not found" }), {
+          status: 404,
+          headers: { "Content-Type": "application/json" },
+        });
+
+      const statusMap: Record<string, string> = {
+        merge: "merged",
+        "keep-separate": "rejected",
+        defer: "deferred",
+      };
+      await db
+        .prepare(
+          "UPDATE merge_candidates SET status = ?, resolved_by = ?, resolved_at = datetime('now') WHERE id = ?"
+        )
+        .bind(statusMap[action] || "pending", userId, candidateId)
+        .run();
+
+      // If merge, record in Supabase audit
+      if (action === "merge") {
+        const body = (await request.json().catch(() => ({}))) as any;
+        const supabase = getSupabase(env, tenantId);
+        const { error: _auditErr } = await supabase.from("audit_log").insert({
+          tenant_id: tenantId,
+          action: "identity.merge",
+          details: {
+            candidate_id: candidateId,
+            primary_source: body.primary_source,
+            entity_type: candidate.entity_type,
+          },
+          source: "identity_resolution",
+        });
+      }
+
+      return json({ success: true, action: statusMap[action] });
+    }
+
+    // ── Identity Resolution: Stats ──
+    if (url.pathname === "/api/identity/stats" && request.method === "GET") {
+      const db = (env as any).CACHE_DB as D1Database;
+      if (!db) return json({ error: "D1 not available" });
+      const stats = await db
+        .prepare(
+          "SELECT status, COUNT(*) as count, AVG(confidence) as avg_confidence FROM merge_candidates WHERE tenant_id = ? GROUP BY status"
+        )
+        .bind(tenantId)
+        .all();
+      const sigs = await db
+        .prepare("SELECT COUNT(*) as total FROM entity_signatures WHERE tenant_id = ?")
+        .bind(tenantId)
+        .first<{ total: number }>();
+      return json({ merge_candidates: stats.results || [], total_signatures: sigs?.total || 0 });
+    }
+
     return new Response("Not found", { status: 404 });
   },
 };

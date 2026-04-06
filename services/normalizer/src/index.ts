@@ -167,8 +167,10 @@ async function resolveSchemaForTenant(
   }
 }
 
+import { identity } from "./identity-resolution-api";
+
 export default {
-  // HTTP handler for status/monitoring
+  // HTTP handler for status/monitoring + identity resolution API
   async fetch(request: Request, _env: Env): Promise<Response> {
     const url = new URL(request.url);
 
@@ -182,6 +184,11 @@ export default {
       return new Response(JSON.stringify({ status: "operational", stages: STAGES }), {
         headers: { "Content-Type": "application/json" },
       });
+    }
+
+    // Identity Resolution API routes
+    if (url.pathname.startsWith("/v1/identity/")) {
+      return identity.fetch(request, _env);
     }
 
     return new Response(
