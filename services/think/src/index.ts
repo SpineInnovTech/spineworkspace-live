@@ -200,7 +200,10 @@ function resolveSignalRoute(signal: any): SignalRoute {
   ) {
     return SUCCESS_INTELLIGENCE_ROUTES[4];
   }
-  if (/task|initiative|action|follow/.test(signalKey) || ["task", "initiative"].includes(entityType)) {
+  if (
+    /task|initiative|action|follow/.test(signalKey) ||
+    ["task", "initiative"].includes(entityType)
+  ) {
     return SUCCESS_INTELLIGENCE_ROUTES[5];
   }
   if (
@@ -215,7 +218,10 @@ function resolveSignalRoute(signal: any): SignalRoute {
   ) {
     return SUCCESS_INTELLIGENCE_ROUTES[7];
   }
-  if (/risk|escalation|critical|warning/.test(signalKey) || ["risk", "risk_register"].includes(entityType)) {
+  if (
+    /risk|escalation|critical|warning/.test(signalKey) ||
+    ["risk", "risk_register"].includes(entityType)
+  ) {
     return SUCCESS_INTELLIGENCE_ROUTES[1];
   }
   return SUCCESS_INTELLIGENCE_ROUTES[8];
@@ -235,8 +241,9 @@ function toSuccessIntelligenceItem(
   const entityId = signal.entity_id ? String(signal.entity_id) : undefined;
   const band = String(signal.band || "warning");
   const title = prettifySignalKey(signalKey);
-  const source =
-    String(signal.source_system || signal.source || signal.inputs?.source_system || "spine");
+  const source = String(
+    signal.source_system || signal.source || signal.inputs?.source_system || "spine"
+  );
   const accountHint = signal.account_id ? ` for ${signal.account_id}` : "";
 
   return {
@@ -1166,6 +1173,84 @@ export const queue = {
     }
   },
 };
+
+// ============================================================================
+// TWIN 360: Entity 360 + Trigger Engine
+// ============================================================================
+
+import { Entity360Client } from "./entity360-client";
+import { evaluateTriggers, getTriggerIds } from "./twin-triggers";
+
+/**
+ * GET /v1/twin/360/:entityId
+ * Fetches Entity 360 and evaluates all triggers.
+ * This is the primary endpoint Twin UI calls.
+ */
+app.get("/v1/twin/360/:entityId", async (c) => {
+  const tenantId = c.req.header("x-tenant-id");
+  if (!tenantId) return c.json({ error: "x-tenant-id required" }, 400);
+
+  const entityId = c.req.param("entityId");
+  const client = new Entity360Client({
+    supabaseUrl: c.env.SUPABASE_URL,
+    supabaseKey: c.env.SUPABASE_SERVICE_KEY,
+  });
+
+  const entity = await client.get(tenantId, entityId);
+  if (!entity) {
+    return c.json({ error: "Entity not found", entity_id: entityId }, 404);
+  }
+
+  const insights = evaluateTriggers(entity);
+
+  return c.json({
+    entity,
+    insights,
+    trigger_count: insights.length,
+    triggers_evaluated: getTriggerIds().length,
+  });
+});
+
+/**
+ * POST /v1/twin/evaluate
+ * Evaluate triggers for a batch of entities.
+ */
+app.post("/v1/twin/evaluate", async (c) => {
+  const tenantId = c.req.header("x-tenant-id");
+  if (!tenantId) return c.json({ error: "x-tenant-id required" }, 400);
+
+  const { entity_ids } = (await c.req.json()) as { entity_ids: string[] };
+  if (!entity_ids?.length) return c.json({ error: "entity_ids required" }, 400);
+
+  const client = new Entity360Client({
+    supabaseUrl: c.env.SUPABASE_URL,
+    supabaseKey: c.env.SUPABASE_SERVICE_KEY,
+  });
+
+  const results: Array<{ entity_id: string; insights: any[]; error?: string }> = [];
+
+  for (const id of entity_ids.slice(0, 20)) {
+    const entity = await client.get(tenantId, id);
+    if (!entity) {
+      results.push({ entity_id: id, insights: [], error: "not_found" });
+      continue;
+    }
+    results.push({ entity_id: id, insights: evaluateTriggers(entity) });
+  }
+
+  return c.json({
+    results,
+    total_insights: results.reduce((sum, r) => sum + r.insights.length, 0),
+  });
+});
+
+/**
+ * GET /v1/twin/triggers
+ * List all registered triggers.
+ */
+app.get("/v1/twin/triggers", (c) => {
+  return c.json({ triggers: getTriggerIds() });
+});
 
 export default {
   fetch: app.fetch,
