@@ -364,23 +364,29 @@ app.patch("/v1/knowledge/triage/:id", async (c) => {
   const correlationId = getCorrelationId(c);
   const tenantId = c.req.header("x-tenant-id");
   const userId = c.req.header("x-user-id") || "system";
-  
+
   if (!tenantId) {
     return errorResponse(c, correlationId, "MISSING_TENANT", "x-tenant-id header required", 400);
   }
-  
+
   const triageId = c.req.param("id");
-  
+
   try {
     const body = await c.req.json();
     const { action, reason } = body as { action: "approve" | "discard" | "defer"; reason?: string };
-    
+
     if (!["approve", "discard", "defer"].includes(action)) {
-      return errorResponse(c, correlationId, "INVALID_ACTION", "Action must be approve, discard, or defer", 400);
+      return errorResponse(
+        c,
+        correlationId,
+        "INVALID_ACTION",
+        "Action must be approve, discard, or defer",
+        400
+      );
     }
-    
+
     const sql = neon(c.env.DATABASE_URL);
-    
+
     // Get current triage item
     const existing = await sql`
       SELECT id, approval_status, content, metadata
@@ -388,15 +394,16 @@ app.patch("/v1/knowledge/triage/:id", async (c) => {
       WHERE id = ${triageId}
       AND metadata->>'tenant_id' = ${tenantId}
     `;
-    
+
     if (!existing || existing.length === 0) {
       return errorResponse(c, correlationId, "NOT_FOUND", "Triage item not found", 404);
     }
-    
+
     const triageItem = existing[0];
-    
+
     // Update approval status
-    const newStatus = action === "approve" ? "approved" : action === "discard" ? "discarded" : "deferred";
+    const newStatus =
+      action === "approve" ? "approved" : action === "discard" ? "discarded" : "deferred";
     const updatedMetadata = {
       ...triageItem.metadata,
       approval_action: action,
@@ -404,7 +411,7 @@ app.patch("/v1/knowledge/triage/:id", async (c) => {
       approved_by: userId,
       approved_at: new Date().toISOString(),
     };
-    
+
     await sql`
       UPDATE triage_results
       SET approval_status = ${newStatus},
@@ -412,7 +419,7 @@ app.patch("/v1/knowledge/triage/:id", async (c) => {
           updated_at = ${new Date().toISOString()}
       WHERE id = ${triageId}
     `;
-    
+
     // If approved, trigger memory consolidation immediately (don't wait for cron)
     if (action === "approve" && c.env.TASKS_QUEUE) {
       await c.env.TASKS_QUEUE.send({
@@ -422,7 +429,7 @@ app.patch("/v1/knowledge/triage/:id", async (c) => {
         priority: "high",
       });
     }
-    
+
     // Log audit trail
     logWithContext(correlationId, "info", "Triage item updated", {
       triage_id: triageId,
@@ -431,7 +438,7 @@ app.patch("/v1/knowledge/triage/:id", async (c) => {
       action,
       new_status: newStatus,
     });
-    
+
     return c.json({
       success: true,
       data: {
@@ -444,7 +451,7 @@ app.patch("/v1/knowledge/triage/:id", async (c) => {
       correlation_id: correlationId,
     });
   } catch (error: any) {
-    logWithContext(correlationId, "error", "Triage update failed", { 
+    logWithContext(correlationId, "error", "Triage update failed", {
       error: error.message,
       triage_id: triageId,
     });
@@ -459,18 +466,18 @@ app.patch("/v1/knowledge/triage/:id", async (c) => {
 app.get("/v1/triage/approved", async (c) => {
   const correlationId = getCorrelationId(c);
   const tenantId = c.req.header("x-tenant-id");
-  
+
   if (!tenantId) {
     return errorResponse(c, correlationId, "MISSING_TENANT", "x-tenant-id header required", 400);
   }
-  
+
   const startTime = c.req.query("start_time") || "";
   const endTime = c.req.query("end_time") || "";
   const limit = Math.min(parseInt(c.req.query("limit") || "100", 10), 500);
-  
+
   try {
     const sql = neon(c.env.DATABASE_URL);
-    
+
     let query = sql`
       SELECT id, message_id, platform, content, priority, category, confidence, 
              reasoning, sentiment, metadata, created_at
@@ -478,18 +485,18 @@ app.get("/v1/triage/approved", async (c) => {
       WHERE metadata->>'tenant_id' = ${tenantId}
       AND approval_status = 'approved'
     `;
-    
+
     if (startTime) {
       query = sql`${query} AND created_at >= ${startTime}`;
     }
     if (endTime) {
       query = sql`${query} AND created_at <= ${endTime}`;
     }
-    
+
     query = sql`${query} ORDER BY created_at DESC LIMIT ${limit}`;
-    
+
     const rows = await query;
-    
+
     const items = rows.map((row: any) => ({
       id: row.id,
       message_id: row.message_id,
@@ -503,14 +510,14 @@ app.get("/v1/triage/approved", async (c) => {
       metadata: row.metadata,
       created_at: row.created_at,
     }));
-    
+
     return c.json({
       success: true,
       data: { items },
       correlation_id: correlationId,
     });
   } catch (error: any) {
-    logWithContext(correlationId, "error", "Failed to fetch approved triage items", { 
+    logWithContext(correlationId, "error", "Failed to fetch approved triage items", {
       error: error.message,
     });
     return errorResponse(c, correlationId, "QUERY_ERROR", error.message, 500);
@@ -913,6 +920,94 @@ app.get("/v1/knowledge/memories", async (c) => {
 // ============================================================================
 // Knowledge Topics — CRUD (POST, PUT, DELETE)
 // ============================================================================
+
+// ============================================================================
+// Entity 360: Context for entity (called by Entity360 assembler)
+// ============================================================================
+
+app.get("/v1/context/:entityId", async (c) => {
+  const correlationId = getCorrelationId(c);
+  const tenantId = c.req.header("x-tenant-id");
+  if (!tenantId)
+    return errorResponse(c, correlationId, "MISSING_TENANT", "x-tenant-id required", 400);
+
+  const entityId = c.req.param("entityId");
+  const limit = parseInt(c.req.query("limit") || "10");
+  const sql = neon(c.env.DATABASE_URL);
+
+  try {
+    const items = await sql`
+      SELECT id, content_type as type, title, summary, source, created_at, relevance_score as relevance
+      FROM knowledge_extractions
+      WHERE tenant_id = ${tenantId}
+        AND (entity_id = ${entityId} OR metadata->>'entity_id' = ${entityId})
+      ORDER BY created_at DESC
+      LIMIT ${limit}
+    `;
+
+    return c.json({
+      items: items.map((item: any) => ({
+        id: item.id,
+        type: item.type || "document",
+        title: item.title || "Untitled",
+        summary: item.summary,
+        source: item.source || "knowledge",
+        created_at: item.created_at,
+        relevance: item.relevance,
+      })),
+      total: items.length,
+      correlation_id: correlationId,
+    });
+  } catch (error: any) {
+    logWithContext(correlationId, "error", "Context query failed", { error: error.message });
+    return errorResponse(c, correlationId, "QUERY_ERROR", error.message, 500);
+  }
+});
+
+// ============================================================================
+// Entity 360: Memories for entity (called by Entity360 assembler)
+// ============================================================================
+
+app.get("/v1/memories", async (c) => {
+  const correlationId = getCorrelationId(c);
+  const tenantId = c.req.header("x-tenant-id") || c.req.query("tenant_id");
+  if (!tenantId)
+    return errorResponse(c, correlationId, "MISSING_TENANT", "tenant_id required", 400);
+
+  const entityId = c.req.query("entity_id");
+  const limit = parseInt(c.req.query("limit") || "15");
+  const sql = neon(c.env.DATABASE_URL);
+
+  try {
+    const memories = await sql`
+      SELECT id, consolidation_type as memory_type, summary as content,
+             session_count as confidence_raw, created_at, topic as source
+      FROM consolidated_memories
+      WHERE tenant_id = ${tenantId}
+        AND (entity_id = ${entityId} OR metadata->>'entity_id' = ${entityId} OR ${!entityId})
+      ORDER BY created_at DESC
+      LIMIT ${limit}
+    `;
+
+    return c.json({
+      memories: memories.map((m: any) => ({
+        id: m.id,
+        memory_type: m.memory_type || "insight",
+        content: m.content || "",
+        confidence: m.confidence_raw ? Math.min(1, m.confidence_raw / 10) : 0.5,
+        source: m.source || "ai_extracted",
+        created_at: m.created_at,
+      })),
+      total: memories.length,
+      correlation_id: correlationId,
+    });
+  } catch (error: any) {
+    logWithContext(correlationId, "error", "Entity memories query failed", {
+      error: error.message,
+    });
+    return errorResponse(c, correlationId, "QUERY_ERROR", error.message, 500);
+  }
+});
 
 app.post("/v1/knowledge/topics", async (c) => {
   const correlationId = getCorrelationId(c);

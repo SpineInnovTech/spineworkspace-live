@@ -1,9 +1,26 @@
 import { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import {
-  Plug, Check, AlertCircle, RefreshCw, ArrowRight,
-  Search, Settings, Clock, Zap, ExternalLink, Plus, X, ChevronRight,
-  Database, Brain, Bot, Layers, Activity, Shield, Loader2
+  Plug,
+  Check,
+  AlertCircle,
+  RefreshCw,
+  ArrowRight,
+  Search,
+  Settings,
+  Clock,
+  Zap,
+  ExternalLink,
+  Plus,
+  X,
+  ChevronRight,
+  Database,
+  Brain,
+  Bot,
+  Layers,
+  Activity,
+  Shield,
+  Loader2,
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -42,10 +59,25 @@ interface ConnectorResponse {
 }
 
 const STATUS_CONFIG = {
-  connected: { label: "Connected", color: "bg-emerald-500", textColor: "text-emerald-700", bgColor: "bg-emerald-50" },
-  syncing: { label: "Syncing", color: "bg-amber-500", textColor: "text-amber-700", bgColor: "bg-amber-50" },
+  connected: {
+    label: "Connected",
+    color: "bg-emerald-500",
+    textColor: "text-emerald-700",
+    bgColor: "bg-emerald-50",
+  },
+  syncing: {
+    label: "Syncing",
+    color: "bg-amber-500",
+    textColor: "text-amber-700",
+    bgColor: "bg-amber-50",
+  },
   error: { label: "Error", color: "bg-red-500", textColor: "text-red-700", bgColor: "bg-red-50" },
-  available: { label: "Available", color: "bg-gray-300", textColor: "text-gray-600", bgColor: "bg-gray-50" },
+  available: {
+    label: "Available",
+    color: "bg-gray-300",
+    textColor: "text-gray-600",
+    bgColor: "bg-gray-50",
+  },
 };
 
 const DOMAIN_COLORS: Record<string, string> = {
@@ -73,16 +105,26 @@ function getConnectorColor(entry: ConnectorEntry): string {
 export function IntegrationsHub() {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<"all" | "connected" | "available">("all");
+  const [domainFilter, setDomainFilter] = useState<string>("all");
   const [selectedIntegration, setSelectedIntegration] = useState<ConnectorEntry | null>(null);
   const [connectors, setConnectors] = useState<ConnectorEntry[]>([]);
-  const [summary, setSummary] = useState({ total: 0, connected: 0, available: 0, totalEntitiesSynced: 0 });
+  const [summary, setSummary] = useState({
+    total: 0,
+    connected: 0,
+    available: 0,
+    totalEntitiesSynced: 0,
+  });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   const fetchConnectors = useCallback(async () => {
     try {
       setError(null);
-      const data = await apiFetch<ConnectorResponse>("/api/v1/workspace/connectors", {}, "WorkspaceConnectors");
+      const data = await apiFetch<ConnectorResponse>(
+        "/api/v1/workspace/connectors",
+        {},
+        "WorkspaceConnectors"
+      );
       setConnectors(data.connectors || []);
       setSummary(data.summary || { total: 0, connected: 0, available: 0, totalEntitiesSynced: 0 });
     } catch (err: any) {
@@ -97,13 +139,27 @@ export function IntegrationsHub() {
     fetchConnectors();
   }, [fetchConnectors]);
 
-  const filtered = connectors.filter(i => {
-    const matchSearch = i.name.toLowerCase().includes(search.toLowerCase()) ||
+  const filtered = connectors.filter((i) => {
+    const matchSearch =
+      i.name.toLowerCase().includes(search.toLowerCase()) ||
       (i.category || "").toLowerCase().includes(search.toLowerCase()) ||
       (i.domain || "").toLowerCase().includes(search.toLowerCase());
-    const matchFilter = filter === "all" || (filter === "connected" ? ["connected", "syncing", "error"].includes(i.status) : i.status === "available");
-    return matchSearch && matchFilter;
+    const matchFilter =
+      filter === "all" ||
+      (filter === "connected"
+        ? ["connected", "syncing", "error"].includes(i.status)
+        : i.status === "available");
+    const matchDomain =
+      domainFilter === "all" ||
+      (i.category || "").toLowerCase() === domainFilter ||
+      (i.domain || "").toLowerCase() === domainFilter;
+    return matchSearch && matchFilter && matchDomain;
   });
+
+  // Extract unique categories for domain filter
+  const domains = Array.from(
+    new Set(connectors.map((c) => c.category || c.domain || "other").filter(Boolean))
+  ).sort();
 
   const handleConnect = (entry: ConnectorEntry) => {
     const baseUrl = import.meta.env.VITE_API_BASE_URL || "";
@@ -137,7 +193,14 @@ export function IntegrationsHub() {
           <AlertCircle className="w-8 h-8 text-red-500" />
           <p className="text-sm font-medium">Failed to load integrations</p>
           <p className="text-xs text-muted-foreground">{error}</p>
-          <Button variant="outline" size="sm" onClick={() => { setLoading(true); fetchConnectors(); }}>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              setLoading(true);
+              fetchConnectors();
+            }}
+          >
             <RefreshCw className="w-3.5 h-3.5 mr-1" /> Retry
           </Button>
         </div>
@@ -150,7 +213,10 @@ export function IntegrationsHub() {
       <div className="p-6 md:p-8 max-w-6xl mx-auto space-y-6">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Integrations & Data Sync</h1>
-          <p className="text-sm text-muted-foreground mt-1">Connect your tools. IntegrateWise unifies them into a single intelligent operating system.</p>
+          <p className="text-sm text-muted-foreground mt-1">
+            Connect your tools. IntegrateWise unifies them into a single intelligent operating
+            system.
+          </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -161,13 +227,20 @@ export function IntegrationsHub() {
                 <Database className="w-4 h-4 text-white/80" />
                 <h3 className="text-sm font-bold">Data Spine</h3>
               </div>
-              <p className="text-[10px] text-white/60 mb-3">Your single source of truth. All tools unify into canonical entities with full provenance tracking.</p>
+              <p className="text-[10px] text-white/60 mb-3">
+                Your single source of truth. All tools unify into canonical entities with full
+                provenance tracking.
+              </p>
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-1.5">
                   <div className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
                   <span className="text-[10px] font-bold">Healthy</span>
                 </div>
-                <span className="text-[10px] text-white/40">{summary.totalEntitiesSynced > 0 ? `${(summary.totalEntitiesSynced / 1000).toFixed(1)}K entities` : "No data yet"}</span>
+                <span className="text-[10px] text-white/40">
+                  {summary.totalEntitiesSynced > 0
+                    ? `${(summary.totalEntitiesSynced / 1000).toFixed(1)}K entities`
+                    : "No data yet"}
+                </span>
               </div>
             </CardContent>
           </Card>
@@ -178,7 +251,10 @@ export function IntegrationsHub() {
                 <Layers className="w-4 h-4 text-white/80" />
                 <h3 className="text-sm font-bold">Context Engine</h3>
               </div>
-              <p className="text-[10px] text-white/60 mb-3">Maps every data point to your goals, department context, and dual-lens (vendor + client) alignment.</p>
+              <p className="text-[10px] text-white/60 mb-3">
+                Maps every data point to your goals, department context, and dual-lens (vendor +
+                client) alignment.
+              </p>
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-1.5">
                   <div className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
@@ -195,13 +271,18 @@ export function IntegrationsHub() {
                 <Bot className="w-4 h-4 text-white/80" />
                 <h3 className="text-sm font-bold">AI Intelligence</h3>
               </div>
-              <p className="text-[10px] text-white/60 mb-3">Edge corrections, anomaly detection, goal-aligned insights, and human-in-the-loop approvals.</p>
+              <p className="text-[10px] text-white/60 mb-3">
+                Edge corrections, anomaly detection, goal-aligned insights, and human-in-the-loop
+                approvals.
+              </p>
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-1.5">
                   <div className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                   <span className="text-[10px] font-bold">HITL Gated</span>
                 </div>
-                <span className="text-[10px] text-white/40">{connectors.filter(c => c.capabilities?.mcp?.length > 0).length} MCP-enabled</span>
+                <span className="text-[10px] text-white/40">
+                  {connectors.filter((c) => c.capabilities?.mcp?.length > 0).length} MCP-enabled
+                </span>
               </div>
             </CardContent>
           </Card>
@@ -209,12 +290,21 @@ export function IntegrationsHub() {
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
           {[
-            { label: "Sync All", icon: RefreshCw, desc: "Force re-sync all sources", action: fetchConnectors },
+            {
+              label: "Sync All",
+              icon: RefreshCw,
+              desc: "Force re-sync all sources",
+              action: fetchConnectors,
+            },
             { label: "Schema Audit", icon: Shield, desc: "Check for drift" },
             { label: "Data Health", icon: Activity, desc: "Full diagnostics" },
             { label: "Add Source", icon: Plus, desc: "Connect new tool" },
           ].map((accel, i) => (
-            <button key={i} onClick={accel.action} className="flex items-center gap-2.5 p-3 rounded-xl bg-secondary/50 hover:bg-secondary border border-transparent hover:border-border transition-all text-left group">
+            <button
+              key={i}
+              onClick={accel.action}
+              className="flex items-center gap-2.5 p-3 rounded-xl bg-secondary/50 hover:bg-secondary border border-transparent hover:border-border transition-all text-left group"
+            >
               <div className="w-8 h-8 rounded-lg bg-[#3F5185]/10 flex items-center justify-center group-hover:bg-[#3F5185]/20 transition-colors">
                 <accel.icon className="w-4 h-4 text-[#3F5185]" />
               </div>
@@ -229,20 +319,45 @@ export function IntegrationsHub() {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <Card className="border-none shadow-sm">
             <CardContent className="p-4 flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center"><Plug className="w-5 h-5 text-emerald-600" /></div>
-              <div><div className="text-2xl font-bold">{summary.connected}</div><div className="text-[10px] text-muted-foreground uppercase font-bold">Connected</div></div>
+              <div className="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center">
+                <Plug className="w-5 h-5 text-emerald-600" />
+              </div>
+              <div>
+                <div className="text-2xl font-bold">{summary.connected}</div>
+                <div className="text-[10px] text-muted-foreground uppercase font-bold">
+                  Connected
+                </div>
+              </div>
             </CardContent>
           </Card>
           <Card className="border-none shadow-sm">
             <CardContent className="p-4 flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center"><RefreshCw className="w-5 h-5 text-blue-600" /></div>
-              <div><div className="text-2xl font-bold">{summary.totalEntitiesSynced > 0 ? `${(summary.totalEntitiesSynced / 1000).toFixed(1)}K` : "0"}</div><div className="text-[10px] text-muted-foreground uppercase font-bold">Entities Synced</div></div>
+              <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center">
+                <RefreshCw className="w-5 h-5 text-blue-600" />
+              </div>
+              <div>
+                <div className="text-2xl font-bold">
+                  {summary.totalEntitiesSynced > 0
+                    ? `${(summary.totalEntitiesSynced / 1000).toFixed(1)}K`
+                    : "0"}
+                </div>
+                <div className="text-[10px] text-muted-foreground uppercase font-bold">
+                  Entities Synced
+                </div>
+              </div>
             </CardContent>
           </Card>
           <Card className="border-none shadow-sm">
             <CardContent className="p-4 flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-amber-50 flex items-center justify-center"><Clock className="w-5 h-5 text-amber-600" /></div>
-              <div><div className="text-2xl font-bold">{summary.total}</div><div className="text-[10px] text-muted-foreground uppercase font-bold">Total Connectors</div></div>
+              <div className="w-10 h-10 rounded-xl bg-amber-50 flex items-center justify-center">
+                <Clock className="w-5 h-5 text-amber-600" />
+              </div>
+              <div>
+                <div className="text-2xl font-bold">{summary.total}</div>
+                <div className="text-[10px] text-muted-foreground uppercase font-bold">
+                  Total Connectors
+                </div>
+              </div>
             </CardContent>
           </Card>
         </div>
@@ -250,15 +365,48 @@ export function IntegrationsHub() {
         <div className="flex items-center gap-3 flex-wrap">
           <div className="relative flex-1 max-w-sm">
             <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-            <Input placeholder="Search integrations..." className="pl-8 h-9" value={search} onChange={e => setSearch(e.target.value)} />
+            <Input
+              placeholder="Search integrations..."
+              className="pl-8 h-9"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
           </div>
           <div className="flex gap-1">
-            {(["all", "connected", "available"] as const).map(f => (
-              <button key={f} onClick={() => setFilter(f)} className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all ${filter === f ? "bg-[#3F5185] text-white" : "bg-secondary text-muted-foreground hover:text-foreground"}`}>
-                {f === "all" ? `All (${summary.total})` : f === "connected" ? `Connected (${summary.connected})` : `Available (${summary.available})`}
+            {(["all", "connected", "available"] as const).map((f) => (
+              <button
+                key={f}
+                onClick={() => setFilter(f)}
+                className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all ${filter === f ? "bg-[#3F5185] text-white" : "bg-secondary text-muted-foreground hover:text-foreground"}`}
+              >
+                {f === "all"
+                  ? `All (${summary.total})`
+                  : f === "connected"
+                    ? `Connected (${summary.connected})`
+                    : `Available (${summary.available})`}
               </button>
             ))}
           </div>
+          {/* Domain filter */}
+          {domains.length > 1 && (
+            <div className="flex gap-1 flex-wrap">
+              <button
+                onClick={() => setDomainFilter("all")}
+                className={`px-2.5 py-1 text-xs rounded-lg transition-all ${domainFilter === "all" ? "bg-[#3F5185] text-white" : "bg-secondary text-muted-foreground hover:text-foreground"}`}
+              >
+                All domains
+              </button>
+              {domains.map((d) => (
+                <button
+                  key={d}
+                  onClick={() => setDomainFilter(d.toLowerCase())}
+                  className={`px-2.5 py-1 text-xs rounded-lg capitalize transition-all ${domainFilter === d.toLowerCase() ? "bg-[#3F5185] text-white" : "bg-secondary text-muted-foreground hover:text-foreground"}`}
+                >
+                  {d}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         {filtered.length === 0 ? (
@@ -268,11 +416,16 @@ export function IntegrationsHub() {
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            {filtered.map(connector => {
+            {filtered.map((connector) => {
               const statusCfg = STATUS_CONFIG[connector.status] || STATUS_CONFIG.available;
               const color = getConnectorColor(connector);
               return (
-                <motion.div key={connector.id} layout initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
+                <motion.div
+                  key={connector.id}
+                  layout
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                >
                   <Card
                     className={`border shadow-sm hover:shadow-md transition-all cursor-pointer group ${connector.status === "error" ? "border-red-200" : ""}`}
                     onClick={() => setSelectedIntegration(connector)}
@@ -280,16 +433,24 @@ export function IntegrationsHub() {
                     <CardContent className="p-4">
                       <div className="flex items-start justify-between mb-3">
                         <div className="flex items-center gap-3">
-                          <div className={`w-10 h-10 rounded-xl ${color} flex items-center justify-center text-white text-lg`}>
+                          <div
+                            className={`w-10 h-10 rounded-xl ${color} flex items-center justify-center text-white text-lg`}
+                          >
                             {connector.icon || connector.name.charAt(0)}
                           </div>
                           <div>
                             <h3 className="font-semibold text-sm">{connector.name}</h3>
-                            <span className="text-[10px] text-muted-foreground uppercase font-bold">{connector.category || connector.domain}</span>
+                            <span className="text-[10px] text-muted-foreground uppercase font-bold">
+                              {connector.category || connector.domain}
+                            </span>
                           </div>
                         </div>
-                        <div className={`flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${statusCfg.bgColor} ${statusCfg.textColor}`}>
-                          <div className={`w-1.5 h-1.5 rounded-full ${statusCfg.color} ${connector.status === "syncing" ? "animate-pulse" : ""}`} />
+                        <div
+                          className={`flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${statusCfg.bgColor} ${statusCfg.textColor}`}
+                        >
+                          <div
+                            className={`w-1.5 h-1.5 rounded-full ${statusCfg.color} ${connector.status === "syncing" ? "animate-pulse" : ""}`}
+                          />
                           {statusCfg.label}
                         </div>
                       </div>
@@ -300,11 +461,24 @@ export function IntegrationsHub() {
                       </p>
                       {connector.status !== "available" ? (
                         <div className="flex items-center justify-between text-[10px]">
-                          <span className="text-muted-foreground flex items-center gap-1"><Clock className="w-3 h-3" />{formatLastSync(connector.lastSync)}</span>
-                          <span className="font-bold text-foreground">{(connector.entitiesSynced || 0).toLocaleString()} entities</span>
+                          <span className="text-muted-foreground flex items-center gap-1">
+                            <Clock className="w-3 h-3" />
+                            {formatLastSync(connector.lastSync)}
+                          </span>
+                          <span className="font-bold text-foreground">
+                            {(connector.entitiesSynced || 0).toLocaleString()} entities
+                          </span>
                         </div>
                       ) : (
-                        <Button size="sm" variant="outline" className="w-full text-xs h-7 gap-1" onClick={(e) => { e.stopPropagation(); handleConnect(connector); }}>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="w-full text-xs h-7 gap-1"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleConnect(connector);
+                          }}
+                        >
                           <Plus className="w-3 h-3" /> Connect
                         </Button>
                       )}
@@ -318,28 +492,59 @@ export function IntegrationsHub() {
 
         <AnimatePresence>
           {selectedIntegration && (
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-50 flex items-center justify-center bg-black/40" onClick={() => setSelectedIntegration(null)}>
-              <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="bg-card rounded-2xl shadow-2xl border w-full max-w-lg mx-4 p-6" onClick={e => e.stopPropagation()}>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 z-50 flex items-center justify-center bg-black/40"
+              onClick={() => setSelectedIntegration(null)}
+            >
+              <motion.div
+                initial={{ scale: 0.95, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                exit={{ scale: 0.95, opacity: 0 }}
+                className="bg-card rounded-2xl shadow-2xl border w-full max-w-lg mx-4 p-6"
+                onClick={(e) => e.stopPropagation()}
+              >
                 <div className="flex items-center justify-between mb-4">
                   <div className="flex items-center gap-3">
-                    <div className={`w-12 h-12 rounded-xl ${getConnectorColor(selectedIntegration)} flex items-center justify-center text-white text-xl`}>{selectedIntegration.icon || selectedIntegration.name.charAt(0)}</div>
+                    <div
+                      className={`w-12 h-12 rounded-xl ${getConnectorColor(selectedIntegration)} flex items-center justify-center text-white text-xl`}
+                    >
+                      {selectedIntegration.icon || selectedIntegration.name.charAt(0)}
+                    </div>
                     <div>
                       <h2 className="text-lg font-bold">{selectedIntegration.name}</h2>
-                      <span className="text-xs text-muted-foreground">{selectedIntegration.category || selectedIntegration.domain}</span>
+                      <span className="text-xs text-muted-foreground">
+                        {selectedIntegration.category || selectedIntegration.domain}
+                      </span>
                     </div>
                   </div>
-                  <button onClick={() => setSelectedIntegration(null)} className="p-1 rounded-md hover:bg-secondary"><X className="w-4 h-4" /></button>
+                  <button
+                    onClick={() => setSelectedIntegration(null)}
+                    className="p-1 rounded-md hover:bg-secondary"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
                 </div>
 
                 {selectedIntegration.status !== "available" && (
                   <div className="grid grid-cols-2 gap-3 mb-4">
                     <div className="bg-secondary/50 rounded-lg p-3">
-                      <div className="text-[10px] text-muted-foreground uppercase font-bold">Entities</div>
-                      <div className="text-lg font-bold">{(selectedIntegration.entitiesSynced || 0).toLocaleString()}</div>
+                      <div className="text-[10px] text-muted-foreground uppercase font-bold">
+                        Entities
+                      </div>
+                      <div className="text-lg font-bold">
+                        {(selectedIntegration.entitiesSynced || 0).toLocaleString()}
+                      </div>
                     </div>
                     <div className="bg-secondary/50 rounded-lg p-3">
-                      <div className="text-[10px] text-muted-foreground uppercase font-bold">Last Sync</div>
-                      <div className="text-lg font-bold">{formatLastSync(selectedIntegration.lastSync)}</div>
+                      <div className="text-[10px] text-muted-foreground uppercase font-bold">
+                        Last Sync
+                      </div>
+                      <div className="text-lg font-bold">
+                        {formatLastSync(selectedIntegration.lastSync)}
+                      </div>
                     </div>
                   </div>
                 )}
@@ -347,7 +552,9 @@ export function IntegrationsHub() {
                 <div className="space-y-3 mb-4">
                   {selectedIntegration.capabilities?.supportedEntities?.length > 0 && (
                     <div>
-                      <h4 className="text-xs font-bold uppercase text-muted-foreground mb-2">Supported Entities</h4>
+                      <h4 className="text-xs font-bold uppercase text-muted-foreground mb-2">
+                        Supported Entities
+                      </h4>
                       {selectedIntegration.capabilities.supportedEntities.map((entity, i) => (
                         <div key={i} className="flex items-center gap-2 text-sm py-0.5">
                           <Check className="w-3.5 h-3.5 text-emerald-500" />
@@ -364,27 +571,40 @@ export function IntegrationsHub() {
                     )}
                     {selectedIntegration.capabilities?.mcp?.length > 0 && (
                       <Badge variant="outline" className="text-[10px]">
-                        <Bot className="w-3 h-3 mr-1" /> MCP Tools ({selectedIntegration.capabilities.mcp.length})
+                        <Bot className="w-3 h-3 mr-1" /> MCP Tools (
+                        {selectedIntegration.capabilities.mcp.length})
                       </Badge>
                     )}
                     <Badge variant="outline" className="text-[10px]">
-                      {selectedIntegration.authType === "oauth2" ? "OAuth 2.0" : selectedIntegration.authType || "API Key"}
+                      {selectedIntegration.authType === "oauth2"
+                        ? "OAuth 2.0"
+                        : selectedIntegration.authType || "API Key"}
                     </Badge>
                   </div>
                 </div>
 
                 <div className="flex gap-2">
                   {selectedIntegration.status === "available" ? (
-                    <Button className="flex-1 bg-[#3F5185] hover:bg-[#354775]" onClick={() => handleConnect(selectedIntegration)}>
-                      <Plus className="w-4 h-4 mr-1" />Connect {selectedIntegration.name}
+                    <Button
+                      className="flex-1 bg-[#3F5185] hover:bg-[#354775]"
+                      onClick={() => handleConnect(selectedIntegration)}
+                    >
+                      <Plus className="w-4 h-4 mr-1" />
+                      Connect {selectedIntegration.name}
                     </Button>
                   ) : (
                     <>
-                      <Button variant="outline" className="flex-1" onClick={() => fetchConnectors()}>
-                        <RefreshCw className="w-4 h-4 mr-1" />Re-sync
+                      <Button
+                        variant="outline"
+                        className="flex-1"
+                        onClick={() => fetchConnectors()}
+                      >
+                        <RefreshCw className="w-4 h-4 mr-1" />
+                        Re-sync
                       </Button>
                       <Button variant="outline" className="flex-1">
-                        <Settings className="w-4 h-4 mr-1" />Configure
+                        <Settings className="w-4 h-4 mr-1" />
+                        Configure
                       </Button>
                     </>
                   )}
