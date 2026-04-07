@@ -175,6 +175,10 @@ const CS_MAP: Record<string, () => Promise<any>> = {
   "ai-chat": genericModules.aiChat,
   "fabric-admin": csModules.fabricAdmin,
   settings: csModules.settings,
+  // Product Views (MuleSoft Account Success Family)
+  "csm-hub": csModules.csmAccountsHub,
+  "intelligence-center": csModules.intelligenceCenter,
+  "strategic-success": csModules.strategicAccountSuccess,
 };
 
 const SALES_MAP: Record<string, () => Promise<any>> = {
@@ -408,6 +412,11 @@ function buildBizOpsMap(): Record<string, () => Promise<any>> {
     "bizops-today": bizopsDomainModules.bizopsToday,
     "bizops-queue": bizopsDomainModules.bizopsQueue,
     "bizops-decisions": bizopsDomainModules.bizopsDecisions,
+    // Executive Product Views
+    "founder-ops": bizopsDomainModules.founderOps,
+    "ceo-dashboard": bizopsDomainModules.ceoView,
+    "coo-dashboard": bizopsDomainModules.cooView,
+    "cio-cto-dashboard": bizopsDomainModules.cioCtoView,
     // Cross-department access
     ...crossDomain,
     // System

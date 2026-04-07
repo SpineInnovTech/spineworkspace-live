@@ -42,24 +42,38 @@ export const capabilities = () =>
   import("@/components/l1/domains/account-success/views/capabilities-view");
 export const companyGrowth = () =>
   import("@/components/l1/domains/account-success/views/company-growth-view");
-export const initiatives = () => import("@/components/l1/domains/account-success/views/initiatives-view");
+export const initiatives = () =>
+  import("@/components/l1/domains/account-success/views/initiatives-view");
 export const insights = () => import("@/components/l1/domains/account-success/views/insights-view");
-export const peopleTeam = () => import("@/components/l1/domains/account-success/views/people-team-view");
+export const peopleTeam = () =>
+  import("@/components/l1/domains/account-success/views/people-team-view");
 export const productClient = () =>
   import("@/components/l1/domains/account-success/views/product-client-view");
 export const stakeholderOutcomes = () =>
   import("@/components/l1/domains/account-success/views/stakeholder-outcomes-view");
 export const strategicObjectives = () =>
   import("@/components/l1/domains/account-success/views/strategic-objectives-view");
-export const taskManager = () => import("@/components/l1/domains/account-success/views/task-manager-view");
+export const taskManager = () =>
+  import("@/components/l1/domains/account-success/views/task-manager-view");
 export const accountHealth = () =>
   import("@/components/l1/domains/account-success/views/account-health-view");
-export const accountTeam = () => import("@/components/l1/domains/account-success/views/account-team-view");
-export const tasksCards = () => import("@/components/l1/domains/account-success/views/tasks-cards-view");
+export const accountTeam = () =>
+  import("@/components/l1/domains/account-success/views/account-team-view");
+export const tasksCards = () =>
+  import("@/components/l1/domains/account-success/views/tasks-cards-view");
 
 // ─── Shell & Support ────────────────────────────────────────────────────────
 export const shell = () => import("@/components/l1/domains/account-success/shell");
 export const intelligenceOverlay = () =>
   import("@/components/l1/domains/account-success/intelligence-overlay");
-export const fabricAdmin = () => import("@/components/l1/domains/account-success/fabric-admin-view");
+export const fabricAdmin = () =>
+  import("@/components/l1/domains/account-success/fabric-admin-view");
 export const settings = () => import("@/components/l1/domains/account-success/settings-view");
+
+// ─── Product Views (MuleSoft Account Success Family) ────────────────────────
+export const csmAccountsHub = () =>
+  import("@/components/l1/domains/account-success/views/csm-accounts-hub");
+export const intelligenceCenter = () =>
+  import("@/components/l1/domains/account-success/views/intelligence-center");
+export const strategicAccountSuccess = () =>
+  import("@/components/l1/domains/account-success/views/strategic-account-success");
