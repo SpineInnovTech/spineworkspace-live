@@ -21,20 +21,20 @@ The Spine is the canonical data layer. Every entity from every connected tool la
 
 ### Entity types by department
 
-| Department | Entity Types | Examples |
-|-----------|-------------|----------|
-| Customer Success | 16 | account_master, success_plan, risk_register, engagement_log, renewal, stakeholder_outcome, initiative, capability |
-| Sales | 12 | deal, opportunity, lead, pipeline_stage, quote, sales_sequence, call_log, competitor_intel |
-| Marketing | 12 | campaign, audience, landing_page, email_campaign, social_post, ab_test, attribution_touchpoint |
-| RevOps | 8 | quota, forecast, territory, comp_plan, revenue_metric, attribution, segment_rule |
-| Product Engineering | 10 | feature, bug, sprint, release, repository, pull_request, deployment, roadmap_item, feedback |
-| Finance | 12 | invoice, payment, expense, budget, revenue_entry, tax_filing, financial_report, vendor, cost_center |
-| Support | 8 | ticket, csat, sla_policy, escalation, queue, agent_performance, knowledge_article |
-| IT Admin | 12 | system, device, user, change_request, vulnerability, backup, certificate, network_device, license |
-| BizOps | 6 | activity, workflow, okr, cross_dept_initiative, ops_metric |
-| Procurement | 6 | purchase_order, spend_category, savings_initiative, approval_request, compliance_check |
-| Education | 8 | student, course, assignment, grade, attendance, discussion, learning_objective, intervention |
-| Personal | 4 | calendar_event, bookmark, daily_reflection, note |
+| Department          | Entity Types | Examples                                                                                                          |
+| ------------------- | ------------ | ----------------------------------------------------------------------------------------------------------------- |
+| Customer Success    | 16           | account_master, success_plan, risk_register, engagement_log, renewal, stakeholder_outcome, initiative, capability |
+| Sales               | 12           | deal, opportunity, lead, pipeline_stage, quote, sales_sequence, call_log, competitor_intel                        |
+| Marketing           | 12           | campaign, audience, landing_page, email_campaign, social_post, ab_test, attribution_touchpoint                    |
+| RevOps              | 8            | quota, forecast, territory, comp_plan, revenue_metric, attribution, segment_rule                                  |
+| Product Engineering | 10           | feature, bug, sprint, release, repository, pull_request, deployment, roadmap_item, feedback                       |
+| Finance             | 12           | invoice, payment, expense, budget, revenue_entry, tax_filing, financial_report, vendor, cost_center               |
+| Support             | 8            | ticket, csat, sla_policy, escalation, queue, agent_performance, knowledge_article                                 |
+| IT Admin            | 12           | system, device, user, change_request, vulnerability, backup, certificate, network_device, license                 |
+| BizOps              | 6            | activity, workflow, okr, cross_dept_initiative, ops_metric                                                        |
+| Procurement         | 6            | purchase_order, spend_category, savings_initiative, approval_request, compliance_check                            |
+| Education           | 8            | student, course, assignment, grade, attendance, discussion, learning_objective, intervention                      |
+| Personal            | 4            | calendar_event, bookmark, daily_reflection, note                                                                  |
 
 ---
 
@@ -44,17 +44,17 @@ Every record from every source passes through the same 8 stages. No shortcuts. N
 
 ### The 8 stages
 
-| Stage | Name | What it does |
-|-------|------|-------------|
-| S1 | Analyze | Detect entity type, resolve tenant schema, fingerprint data |
-| S2 | Classify | Assign category, priority, sensitivity level |
-| S3 | Filter | Check entity type against tenant schema — reject if not allowed |
-| S4 | Refine | Normalize field names, split composite fields, extract cross-reference IDs |
-| S5 | Extract | Map to canonical schema, keep only priority fields (schema-driven) |
-| S6 | Validate | Required field checks, type validation, integrity rules |
-| S7 | Sanity | Anomaly detection, business rule validation (score must be ≥ 70 to pass) |
-| S7.5 | Identity Resolution | Detect potential cross-source duplicates (never auto-merge) |
-| S8 | Sectorize | Route to correct Spine table, write canonical record, enqueue downstream |
+| Stage | Name                | What it does                                                               |
+| ----- | ------------------- | -------------------------------------------------------------------------- |
+| S1    | Analyze             | Detect entity type, resolve tenant schema, fingerprint data                |
+| S2    | Classify            | Assign category, priority, sensitivity level                               |
+| S3    | Filter              | Check entity type against tenant schema — reject if not allowed            |
+| S4    | Refine              | Normalize field names, split composite fields, extract cross-reference IDs |
+| S5    | Extract             | Map to canonical schema, keep only priority fields (schema-driven)         |
+| S6    | Validate            | Required field checks, type validation, integrity rules                    |
+| S7    | Sanity              | Anomaly detection, business rule validation (score must be ≥ 70 to pass)   |
+| S7.5  | Identity Resolution | Detect potential cross-source duplicates (never auto-merge)                |
+| S8    | Sectorize           | Route to correct Spine table, write canonical record, enqueue downstream   |
 
 ### Pipeline features
 
@@ -73,14 +73,14 @@ Entity 360 is the single API that assembles the complete picture of any entity. 
 
 ### 6 layers assembled in parallel
 
-| Layer | Source | What it contains |
-|-------|--------|-----------------|
-| Truth | Spine (Supabase) | Canonical entity data with freshness indicator (live/recent/stale) |
-| Context | Knowledge service | Emails, documents, meeting notes, conversation summaries (Flow B) |
-| Signals | Signals table | Active alerts with severity, evidence chain, confidence score |
-| Memory | Knowledge consolidated_memories | AI-extracted knowledge: decisions, preferences, insights, rules (Flow C) |
-| Goals | Goals table | Linked goals with progress, status, target dates, health scoring |
-| Relationships | Entities table | Parent/child/related entity graph (account → contacts, etc.) |
+| Layer         | Source                          | What it contains                                                         |
+| ------------- | ------------------------------- | ------------------------------------------------------------------------ |
+| Truth         | Spine (Supabase)                | Canonical entity data with freshness indicator (live/recent/stale)       |
+| Context       | Knowledge service               | Emails, documents, meeting notes, conversation summaries (Flow B)        |
+| Signals       | Signals table                   | Active alerts with severity, evidence chain, confidence score            |
+| Memory        | Knowledge consolidated_memories | AI-extracted knowledge: decisions, preferences, insights, rules (Flow C) |
+| Goals         | Goals table                     | Linked goals with progress, status, target dates, health scoring         |
+| Relationships | Entities table                  | Parent/child/related entity graph (account → contacts, etc.)             |
 
 ### API
 
@@ -108,18 +108,18 @@ The Twin evaluates Entity 360 data against a set of triggers to produce constrai
 
 ### 10 triggers
 
-| Trigger | Fires when | Severity | Example output |
-|---------|-----------|----------|---------------|
-| health_drop | Health score drops 15+ points | Critical | "Acme health fell from 82 to 48" |
-| renewal_approaching | Renewal within 90/60/30 days | Critical/High/Medium | "Renewal in 32 days, health 48" |
-| engagement_drop | No activity for 30+ days | High/Medium | "No activity since March 2" |
-| arr_change | ARR changes 10%+ | High/Info | "ARR dropped 22% ($125K → $97K)" |
-| goal_at_risk | Linked goal status = at_risk | High | "Goal 'API adoption' at 23% progress" |
-| support_escalation | 5+ open support tickets | Critical/High | "8 open tickets, 3 are P1" |
-| stale_data | Entity data older than 24h | Medium | "Last sync: 3 days ago" |
-| memory_conflict | 2+ low-confidence AI decisions | Medium | "Conflicting memories about budget" |
-| context_gap | High-value account, 0 context items | Medium | "$125K ARR, no emails or docs linked" |
-| signal_cluster | 3+ critical/high signals active | Critical | "5 signals firing simultaneously" |
+| Trigger             | Fires when                          | Severity             | Example output                        |
+| ------------------- | ----------------------------------- | -------------------- | ------------------------------------- |
+| health_drop         | Health score drops 15+ points       | Critical             | "Acme health fell from 82 to 48"      |
+| renewal_approaching | Renewal within 90/60/30 days        | Critical/High/Medium | "Renewal in 32 days, health 48"       |
+| engagement_drop     | No activity for 30+ days            | High/Medium          | "No activity since March 2"           |
+| arr_change          | ARR changes 10%+                    | High/Info            | "ARR dropped 22% ($125K → $97K)"      |
+| goal_at_risk        | Linked goal status = at_risk        | High                 | "Goal 'API adoption' at 23% progress" |
+| support_escalation  | 5+ open support tickets             | Critical/High        | "8 open tickets, 3 are P1"            |
+| stale_data          | Entity data older than 24h          | Medium               | "Last sync: 3 days ago"               |
+| memory_conflict     | 2+ low-confidence AI decisions      | Medium               | "Conflicting memories about budget"   |
+| context_gap         | High-value account, 0 context items | Medium               | "$125K ARR, no emails or docs linked" |
+| signal_cluster      | 3+ critical/high signals active     | Critical             | "5 signals firing simultaneously"     |
 
 ### Guardrails
 
@@ -132,9 +132,9 @@ The Twin evaluates Entity 360 data against a set of triggers to produce constrai
 
 ---
 
-## 5. THREE DATA FLOWS
+## 5. THREE DATA PATHS
 
-### Flow A — Structured (CRM, billing, support → Spine)
+### Structured — Truth (CRM, billing, support → Spine)
 
 ```
 Connector OAuth → Loader (creamy/full/delta) → Pipeline Queue → 8-Stage Normalizer → Spine
@@ -144,7 +144,7 @@ Connector OAuth → Loader (creamy/full/delta) → Pipeline Queue → 8-Stage No
 - Sync modes: creamy (30 days), full (all history), delta (changes only), webhook (real-time)
 - All data becomes canonical truth in the Spine
 
-### Flow B — Context (emails, docs, meetings → Spine + Knowledge)
+### Unstructured — Context (emails, docs, meetings → Spine + Knowledge)
 
 ```
 Connector OAuth → Loader → Pipeline → Spine (metadata) + Knowledge (embeddings)
@@ -154,17 +154,87 @@ Connector OAuth → Loader → Pipeline → Spine (metadata) + Knowledge (embedd
 - Structured metadata goes to Spine, unstructured content goes to Knowledge for embedding
 - Feeds Entity 360 Context layer
 
-### Flow C — AI (reasoning → Knowledge only, NEVER Spine)
+### AI Sessions — Approval-Based Personal Memory (reasoning → Knowledge only, NEVER Spine)
 
 ```
-AI Source → D1 Buffer → Triage Bot → Approval → Knowledge UI → Entity 360 Memory
+AI Source → D1 Buffer → Triage Bot → Confidence Scoring → Human Approval → Knowledge → Entity 360 Memory
 ```
 
-- Handles: MCP, OpenAI, Claude, Moonshot, internal AI reasoning
+- Handles: MCP, OpenAI, Claude, Moonshot, Grok, Gemini, any AI source
 - AI-generated content NEVER writes to Spine directly
 - Triage bot (Workers AI) extracts entities, sentiment, key facts
 - Auto-approve or HITL review based on flow_c_config rules
+- Only approved, verified knowledge enters the system
+- Rejected content is logged but never stored as fact
 - Approved content feeds Entity 360 Memory layer
+
+---
+
+## 5.1 APPROVAL-BASED PERSONAL MEMORY (No-Hallucination Memory)
+
+The single most unique capability in IntegrateWise. No other platform has this.
+
+### The Problem
+
+Teams use multiple AIs (Claude, GPT, Grok, Gemini). Each AI:
+
+- Gives different answers to the same question
+- Doesn't remember what you told it last week
+- Hallucinates facts with no way to verify
+- Has no shared context with other AIs on your team
+
+### The Solution
+
+One verified knowledge base. Every AI reads from it. No AI writes without approval.
+
+### How It Works
+
+```
+ANY AI (Claude, GPT, Grok, Gemini, MCP, your own models)
+    │
+    ├── READ: Yes — all AIs read from Entity 360 Memory
+    │         (approved, verified knowledge only)
+    │
+    └── WRITE: Only through the approval gate
+              │
+              ├── AI generates insight/fact/decision
+              ├── Triage Bot extracts entities + scores confidence
+              ├── High confidence + trusted source → auto-approve (configurable)
+              ├── Low confidence or new source → human review queue
+              ├── Approved → enters Knowledge → feeds Entity 360 Memory
+              └── Rejected → logged but never stored as fact
+```
+
+### What Makes It Different
+
+| Approach                           | What it does                                                                            | Problem                                  |
+| ---------------------------------- | --------------------------------------------------------------------------------------- | ---------------------------------------- |
+| RAG (retrieval)                    | Fetches docs before generating                                                          | Still hallucinates — just with context   |
+| Grounding                          | Checks AI output against sources                                                        | Catches hallucinations after they happen |
+| **Approval-Based Personal Memory** | AI output goes through triage → scoring → human approval BEFORE entering knowledge base | Hallucinations never enter the system    |
+
+### Configuration (per tenant)
+
+```typescript
+{
+  auto_approve_sources: ["claude", "system"],  // trusted sources
+  min_confidence: 0.8,                         // threshold for auto-approve
+  max_auto_approve_per_day: 50,                // rate limit
+  require_entity_link: true,                   // must link to an entity
+  notifications: {
+    notify_on_auto_approve: true,
+    notify_on_triage: true
+  }
+}
+```
+
+### Results
+
+- Every AI on the team has the same verified context
+- Knowledge compounds over time — verified, not hallucinated
+- Switch AI providers anytime — the knowledge stays
+- Full audit trail on every piece of knowledge (who approved, when, from which AI)
+- Memory types: decision, preference, insight, action, rule, fact
 
 ---
 
@@ -182,12 +252,12 @@ Cross-source duplicate detection with human-in-the-loop resolution.
 
 ### Matching confidence
 
-| Match type | Confidence | Example |
-|-----------|-----------|---------|
-| Email exact | 0.95 | john@acme.com from Salesforce = john@acme.com from Zendesk |
-| Domain + name | 0.80 | acme.com + "Acme Corp" from HubSpot = acme.com + "Acme Corporation" from Stripe |
-| Name + phone | 0.75 | "John Smith" + +1-555-0123 |
-| Domain only | 0.50 | acme.com (low confidence, goes to HITL) |
+| Match type    | Confidence | Example                                                                         |
+| ------------- | ---------- | ------------------------------------------------------------------------------- |
+| Email exact   | 0.95       | john@acme.com from Salesforce = john@acme.com from Zendesk                      |
+| Domain + name | 0.80       | acme.com + "Acme Corp" from HubSpot = acme.com + "Acme Corporation" from Stripe |
+| Name + phone  | 0.75       | "John Smith" + +1-555-0123                                                      |
+| Domain only   | 0.50       | acme.com (low confidence, goes to HITL)                                         |
 
 ### Resolution (human, via API or UI)
 
@@ -248,21 +318,21 @@ Every data point in the system carries provenance.
 
 ### By category
 
-| Category | Count | Connectors |
-|----------|-------|-----------|
-| CRM | 6 | Salesforce, HubSpot, Pipedrive, Zoho CRM, Freshsales, Close |
-| Support | 9 | Zendesk, Freshdesk, Front, Help Scout, Intercom, Kustomer, WhatsApp Business, Crisp, Drift |
-| Billing | 6 | Stripe, Chargebee, Paddle, QuickBooks, Xero, FreshBooks |
-| Marketing | 8 | HubSpot Marketing, Mailchimp, Marketo, Braze, Segment, SendGrid, Customer.io, Klaviyo |
-| Analytics | 6 | Google Analytics, Mixpanel, Amplitude, Heap, Tableau, Metabase |
-| Project | 6 | Jira, Asana, Linear, Monday, ClickUp, Trello |
-| Engineering | 3 | GitHub, GitLab, Bitbucket |
-| Commerce | 3 | Shopify, WooCommerce, BigCommerce |
-| HR | 1 | BambooHR |
-| Communication | 7 | Gmail, Outlook, Slack, Teams, Discord, Zoom, Google Calendar |
-| Productivity | 6 | Notion, Google Drive, Dropbox, OneDrive, Airtable, Calendly |
-| AI | 4 | MCP, OpenAI, Claude, Moonshot |
-| Design | 1 | Figma |
+| Category      | Count | Connectors                                                                                 |
+| ------------- | ----- | ------------------------------------------------------------------------------------------ |
+| CRM           | 6     | Salesforce, HubSpot, Pipedrive, Zoho CRM, Freshsales, Close                                |
+| Support       | 9     | Zendesk, Freshdesk, Front, Help Scout, Intercom, Kustomer, WhatsApp Business, Crisp, Drift |
+| Billing       | 6     | Stripe, Chargebee, Paddle, QuickBooks, Xero, FreshBooks                                    |
+| Marketing     | 8     | HubSpot Marketing, Mailchimp, Marketo, Braze, Segment, SendGrid, Customer.io, Klaviyo      |
+| Analytics     | 6     | Google Analytics, Mixpanel, Amplitude, Heap, Tableau, Metabase                             |
+| Project       | 6     | Jira, Asana, Linear, Monday, ClickUp, Trello                                               |
+| Engineering   | 3     | GitHub, GitLab, Bitbucket                                                                  |
+| Commerce      | 3     | Shopify, WooCommerce, BigCommerce                                                          |
+| HR            | 1     | BambooHR                                                                                   |
+| Communication | 7     | Gmail, Outlook, Slack, Teams, Discord, Zoom, Google Calendar                               |
+| Productivity  | 6     | Notion, Google Drive, Dropbox, OneDrive, Airtable, Calendly                                |
+| AI            | 4     | MCP, OpenAI, Claude, Moonshot                                                              |
+| Design        | 1     | Figma                                                                                      |
 
 ### Connector features
 
@@ -280,6 +350,7 @@ Every data point in the system carries provenance.
 ### Account Success Family (CS Wedge)
 
 **CSM Accounts Hub** — Daily operating view for individual CSMs
+
 - My Day cards: engagements today, tasks due, open risks, renewals in 30 days
 - My KPIs: average health score, total ARR, account count
 - Health filter: all / healthy / at-risk / critical
@@ -287,12 +358,14 @@ Every data point in the system carries provenance.
 - AI signals section with Twin insights
 
 **Intelligence Center** — Portfolio management for CS leaders
+
 - 6 KPIs: avg health, total ARR, at-risk ARR, renewals 30d, open risks, AI signals
 - Health distribution bar (healthy / at-risk / critical with percentages)
 - Team performance table: CSM name, accounts, avg health, ARR managed, at-risk count
 - Accounts needing attention (sorted by worst health)
 
 **Strategic Account Success** — Executive view for VP CS / CCO
+
 - Big 4: total ARR, logo retention %, avg health, ARR renewing 90d
 - ARR by industry horizontal bar chart
 - Initiative portfolio: active / blocked / total
@@ -301,22 +374,26 @@ Every data point in the system carries provenance.
 ### BizOps Executive Suite
 
 **Founder Ops** — Founder's daily cockpit
+
 - 6 mini KPIs: MRR, pipeline, clients, open deals, tasks (with overdue count), AI signals
 - AI signals: "What needs your attention" section
 - Active deals sorted by value
 - Client health sorted by worst first
 
 **CEO View** — Company-wide dashboard
+
 - Big 4: ARR, pipeline, customers, OKR progress
 - Critical signals section
 - Strategic objectives with progress bars
 
 **COO View** — Operations command center
+
 - 6 ops KPIs: active workflows, initiatives, KPIs tracked, ops metrics, tasks done, ops signals
 - Cross-department initiatives with status badges
 - KPI tracker with progress bars
 
 **CIO/CTO View** — Technology dashboard
+
 - 4 tech KPIs: integrations, active incidents, tech metrics, tech signals
 - Integration landscape table: workflow name, status, execution count
 - Technology signals and metrics
@@ -358,16 +435,16 @@ Every data point in the system carries provenance.
 
 The system progressively activates capabilities as data flows in.
 
-| Bucket | State | What's available |
-|--------|-------|-----------------|
-| B0 | No data | Empty workspace, onboarding prompts |
-| B1 | Schema resolved | Entity types known, empty views with structure |
-| B2 | Creamy load done | 30 days of data, basic truth in Spine |
-| B3 | Full load done | Complete historical data, all entity types populated |
-| B4 | Context linked | Flow B active — emails, docs, meetings in Entity 360 |
-| B5 | Signals active | Twin triggers start firing, insights appear |
-| B6 | Memory active | Flow C feeding Entity 360, AI knowledge accumulating |
-| B7 | Full cognitive | All 6 Entity 360 layers operational, full Twin reasoning |
+| Bucket | State            | What's available                                         |
+| ------ | ---------------- | -------------------------------------------------------- |
+| B0     | No data          | Empty workspace, onboarding prompts                      |
+| B1     | Schema resolved  | Entity types known, empty views with structure           |
+| B2     | Creamy load done | 30 days of data, basic truth in Spine                    |
+| B3     | Full load done   | Complete historical data, all entity types populated     |
+| B4     | Context linked   | Flow B active — emails, docs, meetings in Entity 360     |
+| B5     | Signals active   | Twin triggers start firing, insights appear              |
+| B6     | Memory active    | Flow C feeding Entity 360, AI knowledge accumulating     |
+| B7     | Full cognitive   | All 6 Entity 360 layers operational, full Twin reasoning |
 
 ---
 
@@ -375,29 +452,29 @@ The system progressively activates capabilities as data flows in.
 
 ### Services (21 Cloudflare Workers)
 
-| Service | Port | Purpose |
-|---------|------|---------|
-| Gateway | 8786 | API routing, auth, CORS, rate limiting |
-| Spine-v2 | 8795 | Entity storage, Entity 360 API, Identity Resolution API |
-| Pipeline | 8794 | Pipeline orchestration |
-| Normalizer | 8793 | 8-stage processing + S7.5 identity detection |
-| Knowledge | 8789 | Context storage, memory consolidation, triage bot |
-| Think | 8798 | Twin triggers, SignalEngine, AI reasoning |
-| Act | 8780 | Action execution |
-| Govern | 8787 | Approval workflows, policy enforcement |
-| Intelligence | 8788 | Signal processing, Python AI client |
-| Workflow | 8800 | Real-time signals, Durable Objects, presence |
-| Connector | 8785 | Connector management, sync scheduling |
-| Tenants | 8797 | Tenant management, OAuth flows |
-| Billing | 8783 | Subscription management, webhook replay |
-| Admin | 8781 | Admin operations |
-| Agents | 8782 | Agent orchestration |
-| L2 | 8790 | L2 cognitive insights |
-| Loader | 8791 | Data extraction from connectors |
-| Store | 8796 | File storage (R2) |
-| MCP Connector | 8792 | MCP tool server |
-| Webhook Ingress | 8799 | Inbound webhook processing |
-| HubSpot Sync | 8784 | HubSpot-specific sync logic |
+| Service         | Port | Purpose                                                 |
+| --------------- | ---- | ------------------------------------------------------- |
+| Gateway         | 8786 | API routing, auth, CORS, rate limiting                  |
+| Spine-v2        | 8795 | Entity storage, Entity 360 API, Identity Resolution API |
+| Pipeline        | 8794 | Pipeline orchestration                                  |
+| Normalizer      | 8793 | 8-stage processing + S7.5 identity detection            |
+| Knowledge       | 8789 | Context storage, memory consolidation, triage bot       |
+| Think           | 8798 | Twin triggers, SignalEngine, AI reasoning               |
+| Act             | 8780 | Action execution                                        |
+| Govern          | 8787 | Approval workflows, policy enforcement                  |
+| Intelligence    | 8788 | Signal processing, Python AI client                     |
+| Workflow        | 8800 | Real-time signals, Durable Objects, presence            |
+| Connector       | 8785 | Connector management, sync scheduling                   |
+| Tenants         | 8797 | Tenant management, OAuth flows                          |
+| Billing         | 8783 | Subscription management, webhook replay                 |
+| Admin           | 8781 | Admin operations                                        |
+| Agents          | 8782 | Agent orchestration                                     |
+| L2              | 8790 | L2 cognitive insights                                   |
+| Loader          | 8791 | Data extraction from connectors                         |
+| Store           | 8796 | File storage (R2)                                       |
+| MCP Connector   | 8792 | MCP tool server                                         |
+| Webhook Ingress | 8799 | Inbound webhook processing                              |
+| HubSpot Sync    | 8784 | HubSpot-specific sync logic                             |
 
 ### Storage
 
@@ -420,31 +497,32 @@ The system progressively activates capabilities as data flows in.
 
 ## 14. SYNC ENTITLEMENTS (Plan-Based)
 
-| Capability | Free | Starter | Professional | Enterprise |
-|-----------|------|---------|-------------|-----------|
-| Sync interval | 24h | 4h | 1h | 15min |
-| Records per sync | 1,000 | 5,000 | 25,000 | 100,000 |
-| Records per month | 10,000 | 50,000 | 500,000 | Unlimited |
-| Historical days | 30 | 90 | 365 | Unlimited |
-| Max connectors | 1 | 3 | 10 | Unlimited |
-| Delta sync | Yes | Yes | Yes | Yes |
-| Full refresh | No | Yes | Yes | Yes |
-| Two-way sync | No | No | Yes | Yes |
-| Webhooks | No | No | Yes | Yes |
+| Capability        | Free   | Starter | Professional | Enterprise |
+| ----------------- | ------ | ------- | ------------ | ---------- |
+| Sync interval     | 24h    | 4h      | 1h           | 15min      |
+| Records per sync  | 1,000  | 5,000   | 25,000       | 100,000    |
+| Records per month | 10,000 | 50,000  | 500,000      | Unlimited  |
+| Historical days   | 30     | 90      | 365          | Unlimited  |
+| Max connectors    | 1      | 3       | 10           | Unlimited  |
+| Delta sync        | Yes    | Yes     | Yes          | Yes        |
+| Full refresh      | No     | Yes     | Yes          | Yes        |
+| Two-way sync      | No     | No      | Yes          | Yes        |
+| Webhooks          | No     | No      | Yes          | Yes        |
 
 ---
 
 ## 15. WHAT MAKES IT DIFFERENT
 
-| Capability | IntegrateWise | Gainsight | Totango | CDPs | Internal dashboards |
-|-----------|--------------|-----------|---------|------|-------------------|
-| Unified entity across all sources | Yes (Entity 360) | Partial | Partial | Marketing only | No |
-| Identity resolution | S7.5 + HITL | Manual | Manual | Yes but marketing-focused | No |
-| AI with evidence | Twin + trust layer | Rules only | Rules only | No | No |
-| Governed actions | Govern gate | No | No | No | No |
-| Schema-driven (no manual config) | 150+ types auto-routed | Manual setup | Manual setup | Manual | Manual |
-| Edge deployment | 300+ Cloudflare PoPs | Cloud only | Cloud only | Cloud only | Depends |
-| Context (emails, docs) | Flow B | No | No | No | No |
-| AI memory with triage | Flow C | No | No | No | No |
-| Progressive hydration | B0→B7 | No | No | No | No |
-| 51 connectors out of box | Yes | ~30 | ~20 | Varies | 0 |
+| Capability                        | IntegrateWise                                                                              | Gainsight    | Totango      | CDPs                      | Internal dashboards |
+| --------------------------------- | ------------------------------------------------------------------------------------------ | ------------ | ------------ | ------------------------- | ------------------- |
+| Unified entity across all sources | Yes (Entity 360)                                                                           | Partial      | Partial      | Marketing only            | No                  |
+| Identity resolution               | S7.5 + HITL                                                                                | Manual       | Manual       | Yes but marketing-focused | No                  |
+| AI with evidence                  | Twin + trust layer                                                                         | Rules only   | Rules only   | No                        | No                  |
+| Approval-Based Personal Memory    | Yes — triage + approval gate, any AI reads verified knowledge, none write without approval | No           | No           | No                        | No                  |
+| Governed actions                  | Govern gate                                                                                | No           | No           | No                        | No                  |
+| Schema-driven (no manual config)  | 150+ types auto-routed                                                                     | Manual setup | Manual setup | Manual                    | Manual              |
+| Edge deployment                   | 300+ Cloudflare PoPs                                                                       | Cloud only   | Cloud only   | Cloud only                | Depends             |
+| Context (emails, docs)            | Unstructured path                                                                          | No           | No           | No                        | No                  |
+| Multi-AI support                  | Any AI reads from same verified knowledge                                                  | No           | No           | Single vendor             | No                  |
+| Progressive hydration             | B0→B7                                                                                      | No           | No           | No                        | No                  |
+| 51 connectors out of box          | Yes                                                                                        | ~30          | ~20          | Varies                    | 0                   |
