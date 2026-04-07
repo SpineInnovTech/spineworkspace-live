@@ -69,3 +69,21 @@ export const bizopsDecisions = () =>
   import("@/components/l2/cognitive/domain-happy-path/domain-happy-path-views").then((m) => ({
     default: m.BizopsDecisionsView,
   }));
+
+// ─── Executive Product Views ────────────────────────────────────────────────
+export const founderOps = () =>
+  import("@/components/l1/domains/bizops/views/founder-ops-view").then((m) => ({
+    default: m.FounderOpsView,
+  }));
+export const ceoView = () =>
+  import("@/components/l1/domains/bizops/views/ceo-view").then((m) => ({
+    default: m.CEOView,
+  }));
+export const cooView = () =>
+  import("@/components/l1/domains/bizops/views/coo-view").then((m) => ({
+    default: m.COOView,
+  }));
+export const cioCtoView = () =>
+  import("@/components/l1/domains/bizops/views/cio-cto-view").then((m) => ({
+    default: m.CIOCTOView,
+  }));
