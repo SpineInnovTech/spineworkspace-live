@@ -14,6 +14,7 @@
 This session focused on fixing critical workspace navigation and content routing issues that were causing blank screens and broken navigation paths across multiple domains.
 
 **Key Achievements:**
+
 - ✅ Fixed 6 import path issues across multiple domain components
 - ✅ Fixed 5 broken navigation items in Customer Success domain that had no module mappings
 - ✅ Fixed 3 components with incorrect export patterns (default vs named exports)
@@ -38,13 +39,13 @@ This session focused on fixing critical workspace navigation and content routing
 
 ### Key Fixes Implemented
 
-| Fix | File(s) | Description |
-|-----|---------|-------------|
-| Path parsing | `workspace-shell-new.tsx` | `slice(4)` → `replace(/^\/app/, "")` |
-| Module mappings | `content-router.tsx` | Added `docs`, `analytics`, `workflows`, `integrations`, `ai-chat` to CUSTOMER_SUCCESS domain |
-| Export wrappers | `business-ops/modules.ts` | Added `.then((m) => ({ default: m.X }))` for DocumentsView, IntegrationHub, OpsAnalyticsView |
-| Import paths | `login-page.tsx`, `documents.tsx`, `integrations.tsx`, `analytics-view.tsx` | Fixed relative import paths |
-| Dead code | `_archived/` directory | Deleted obsolete archived components |
+| Fix             | File(s)                                                                     | Description                                                                                  |
+| --------------- | --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Path parsing    | `workspace-shell-new.tsx`                                                   | `slice(4)` → `replace(/^\/app/, "")`                                                         |
+| Module mappings | `content-router.tsx`                                                        | Added `docs`, `analytics`, `workflows`, `integrations`, `ai-chat` to CUSTOMER_SUCCESS domain |
+| Export wrappers | `business-ops/modules.ts`                                                   | Added `.then((m) => ({ default: m.X }))` for DocumentsView, IntegrationHub, OpsAnalyticsView |
+| Import paths    | `login-page.tsx`, `documents.tsx`, `integrations.tsx`, `analytics-view.tsx` | Fixed relative import paths                                                                  |
+| Dead code       | `_archived/` directory                                                      | Deleted obsolete archived components                                                         |
 
 ---
 
@@ -55,6 +56,7 @@ This session focused on fixing critical workspace navigation and content routing
 **Pattern:** Import paths using incorrect relative depths or mixing `@/` aliases with relative paths in ways that broke resolution.
 
 **Fixed Files:**
+
 1. `apps/web/src/components/auth/login-page.tsx` — Fixed `../../ui/button` → `@/components/ui/button`
 2. `apps/web/src/components/business-ops/documents.tsx` — Fixed icon import path
 3. `apps/web/src/components/business-ops/integrations.tsx` — Fixed component import paths
@@ -66,13 +68,13 @@ This session focused on fixing critical workspace navigation and content routing
 
 **The Problem:** `workspace-config.ts` defined these navigation items for CUSTOMER_SUCCESS domain, but `content-router.tsx` had no module mappings:
 
-| Nav Item ID | Path | Module Mapping Added |
-|-------------|------|---------------------|
-| `docs` | `/work/docs` | `docs: csModules.documents` |
-| `analytics` | `/work/analytics` | `analytics: bizopsModules.analyticsView` |
-| `workflows` | `/work/workflows` | `workflows: bizopsModules.workflows` |
-| `integrations` | `/work/integrations` | `integrations: bizopsModules.integrations` |
-| `ai-chat` | `/work/ai-chat` | `ai-chat: bizopsModules.dashboard` (placeholder) |
+| Nav Item ID    | Path                 | Module Mapping Added                             |
+| -------------- | -------------------- | ------------------------------------------------ |
+| `docs`         | `/work/docs`         | `docs: csModules.documents`                      |
+| `analytics`    | `/work/analytics`    | `analytics: bizopsModules.analyticsView`         |
+| `workflows`    | `/work/workflows`    | `workflows: bizopsModules.workflows`             |
+| `integrations` | `/work/integrations` | `integrations: bizopsModules.integrations`       |
+| `ai-chat`      | `/work/ai-chat`      | `ai-chat: bizopsModules.dashboard` (placeholder) |
 
 **Impact:** Clicking these nav items resulted in "Module not found" empty state.
 
@@ -87,11 +89,12 @@ This session focused on fixing critical workspace navigation and content routing
 export const documents = () => import("../../../business-ops/documents");
 
 // CORRECT - extracts named export and wraps as default
-export const documents = () => 
+export const documents = () =>
   import("../../../business-ops/documents").then((m) => ({ default: m.DocumentsView }));
 ```
 
 **Fixed Components:**
+
 1. `DocumentsView` in `business-ops/documents.tsx`
 2. `IntegrationHub` in `business-ops/integrations.tsx`
 3. `OpsAnalyticsView` in `business-ops/analytics-view.tsx`
@@ -101,6 +104,7 @@ export const documents = () =>
 **Location:** `workspace-shell-new.tsx`, line ~236
 
 **Before (Broken):**
+
 ```typescript
 if (p.startsWith("/app/work/") || p.startsWith("/app/personal/")) {
   return p.slice(4); // "/app/work/dashboard" -> "/work/dashboard"
@@ -110,6 +114,7 @@ if (p.startsWith("/app/work/") || p.startsWith("/app/personal/")) {
 **Problem:** `.slice(4)` assumes `/app` is always 4 characters from the start. It works for `/app/work/...` but fails for edge cases like `/app/settings` (becomes `ettings`).
 
 **After (Fixed):**
+
 ```typescript
 if (p.startsWith("/app/work/") || p.startsWith("/app/personal/")) {
   return p.replace(/^\/app/, ""); // "/app/work/dashboard" -> "/work/dashboard"
@@ -153,6 +158,7 @@ IntegrateWise uses a layered architecture for progressive data disclosure:
 ```
 
 **Data Flow:**
+
 1. **L0** captures user intent (role, domain, use case) during onboarding
 2. **L1** reads user metadata to configure the workspace shell (Personal vs Work view, domain-specific navigation)
 3. **L2** provides AI-driven happy path views accessible via command palette
@@ -171,6 +177,7 @@ const teamSlots = useScopedSlots("team");
 ```
 
 **Key Concepts:**
+
 - **Scoped Slots:** Different data scopes for personal (user), work (domain), and team (org) views
 - **Fabric Status:** Live indicator showing hydration state (loading, ready, error)
 - **Signals:** Real-time data updates flow through the Hydration Fabric
@@ -193,7 +200,7 @@ const DOMAIN_CONTENT_MAP: Record<Domain, Record<string, () => Promise<any>>> = {
 export function ContentRouter({ domain, moduleId }: ContentRouterProps) {
   const componentLoader = DOMAIN_CONTENT_MAP[domain]?.[moduleId];
   const LazyComponent = getLazyComponent(cacheKey, componentLoader);
-  
+
   return (
     <ModuleErrorBoundary moduleId={moduleId}>
       <Suspense fallback={<LoadingSkeleton />}>
@@ -205,6 +212,7 @@ export function ContentRouter({ domain, moduleId }: ContentRouterProps) {
 ```
 
 **Features:**
+
 - ✅ Lazy loading with React.lazy() for code splitting
 - ✅ Error boundaries for graceful failure handling
 - ✅ Loading skeletons for perceived performance
@@ -221,11 +229,11 @@ Each domain has a `modules.ts` file that acts as a registry:
 export const dashboard = () => import("../../../domains/account-success/dashboard");
 
 // Pattern for named exports (note the wrapper!)
-export const documents = () => 
+export const documents = () =>
   import("../../../business-ops/documents").then((m) => ({ default: m.DocumentsView }));
 
 // Can also export from other domains for reuse
-export const analyticsView = () => 
+export const analyticsView = () =>
   import("../../../business-ops/analytics-view").then((m) => ({ default: m.OpsAnalyticsView }));
 ```
 
@@ -237,22 +245,22 @@ export const analyticsView = () =>
 
 ### Critical Files
 
-| File | Purpose | Key Exports |
-|------|---------|-------------|
-| `apps/web/src/components/workspace/content-router.tsx` | Maps module IDs to lazy-loaded components | `ContentRouter`, `DOMAIN_CONTENT_MAP` |
-| `apps/web/src/components/workspace/workspace-shell-new.tsx` | Main workspace shell component | `WorkspaceShellNew`, `MODULE_PATH_MAP` |
-| `apps/web/src/components/workspace/workspace-config.ts` | Domain configurations and navigation | `DOMAIN_CONFIGS`, `getDomainConfig`, `getWorkNavigation` |
-| `apps/web/src/components/onboarding/role-domain/account-success/modules.ts` | Customer Success module registry | All CS domain module loaders |
-| `apps/web/src/components/onboarding/role-domain/business-ops/modules.ts` | Business Ops module registry (fallback for many domains) | Shared modules like `analyticsView`, `integrations` |
+| File                                                                        | Purpose                                                  | Key Exports                                              |
+| --------------------------------------------------------------------------- | -------------------------------------------------------- | -------------------------------------------------------- |
+| `apps/web/src/components/workspace/content-router.tsx`                      | Maps module IDs to lazy-loaded components                | `ContentRouter`, `DOMAIN_CONTENT_MAP`                    |
+| `apps/web/src/components/workspace/workspace-shell-new.tsx`                 | Main workspace shell component                           | `WorkspaceShellNew`, `MODULE_PATH_MAP`                   |
+| `apps/web/src/components/workspace/workspace-config.ts`                     | Domain configurations and navigation                     | `DOMAIN_CONFIGS`, `getDomainConfig`, `getWorkNavigation` |
+| `apps/web/src/components/onboarding/role-domain/account-success/modules.ts` | Customer Success module registry                         | All CS domain module loaders                             |
+| `apps/web/src/components/onboarding/role-domain/business-ops/modules.ts`    | Business Ops module registry (fallback for many domains) | Shared modules like `analyticsView`, `integrations`      |
 
 ### Fixed Files (Reference for Patterns)
 
-| File | What Was Fixed | Pattern to Remember |
-|------|----------------|---------------------|
-| `apps/web/src/components/auth/login-page.tsx` | Import path | Use `@/components/ui/...` for UI components |
-| `apps/web/src/components/business-ops/documents.tsx` | Named export | Use `.then((m) => ({ default: m.DocumentsView }))` |
-| `apps/web/src/components/business-ops/integrations.tsx` | Named export | Use `.then((m) => ({ default: m.IntegrationHub }))` |
-| `apps/web/src/components/business-ops/analytics-view.tsx` | Named export | Use `.then((m) => ({ default: m.OpsAnalyticsView }))` |
+| File                                                      | What Was Fixed | Pattern to Remember                                   |
+| --------------------------------------------------------- | -------------- | ----------------------------------------------------- |
+| `apps/web/src/components/auth/login-page.tsx`             | Import path    | Use `@/components/ui/...` for UI components           |
+| `apps/web/src/components/business-ops/documents.tsx`      | Named export   | Use `.then((m) => ({ default: m.DocumentsView }))`    |
+| `apps/web/src/components/business-ops/integrations.tsx`   | Named export   | Use `.then((m) => ({ default: m.IntegrationHub }))`   |
+| `apps/web/src/components/business-ops/analytics-view.tsx` | Named export   | Use `.then((m) => ({ default: m.OpsAnalyticsView }))` |
 
 ### Module Registry Files (All Domains)
 
@@ -289,7 +297,7 @@ export const documents = () => import("../../../business-ops/documents");
 // Result: undefined default export, component won't render
 
 // modules.ts - CORRECT ✅
-export const documents = () => 
+export const documents = () =>
   import("../../../business-ops/documents").then((m) => ({ default: m.DocumentsView }));
 ```
 
@@ -357,6 +365,7 @@ function getLazyComponent(cacheKey, loader) {
 ```
 
 This means:
+
 - ✅ Components load only once per session
 - ⚠️ Changes to component code require full page refresh to see
 - ⚠️ Cache key is `${domain}::${moduleId}` — must be unique
@@ -382,17 +391,18 @@ The project uses Tailwind v4 with CSS variables. Don't use bracket notation:
 
 ### Key Requirements
 
-| Requirement | Implementation | Status |
-|-------------|----------------|--------|
-| Workspace loads from Spine-backed projections | Uses `useScopedSlots()` from Hydration Fabric | ✅ 95% |
-| All nav items must have module mappings | `DOMAIN_CONTENT_MAP` in content-router.tsx | ✅ Fixed |
-| Error boundaries protect lazy loading | `ModuleErrorBoundary` in content-router.tsx | ✅ Active |
-| Domain configurations centralized | `workspace-config.ts` with `DOMAIN_CONFIGS` | ✅ Complete |
-| Lazy loading for performance | React.lazy() with Suspense | ✅ Active |
+| Requirement                                   | Implementation                                | Status      |
+| --------------------------------------------- | --------------------------------------------- | ----------- |
+| Workspace loads from Spine-backed projections | Uses `useScopedSlots()` from Hydration Fabric | ✅ 95%      |
+| All nav items must have module mappings       | `DOMAIN_CONTENT_MAP` in content-router.tsx    | ✅ Fixed    |
+| Error boundaries protect lazy loading         | `ModuleErrorBoundary` in content-router.tsx   | ✅ Active   |
+| Domain configurations centralized             | `workspace-config.ts` with `DOMAIN_CONFIGS`   | ✅ Complete |
+| Lazy loading for performance                  | React.lazy() with Suspense                    | ✅ Active   |
 
 ### Current Compliance: 95%
 
 **Compliant:**
+
 - ✅ Workspace shell architecture
 - ✅ Content Router pattern
 - ✅ Module registry pattern
@@ -400,6 +410,7 @@ The project uses Tailwind v4 with CSS variables. Don't use bracket notation:
 - ✅ Hydration Fabric integration
 
 **Remaining 5%:**
+
 - ⏳ Some placeholder modules (ai-chat routes to dashboard)
 - ⏳ Analytics module uses generic OpsAnalyticsView instead of domain-specific
 - ⏳ Need to verify all error boundaries have proper fallback UI
@@ -413,12 +424,12 @@ import { useFabricStatus, useScopedSlots } from "../hydration";
 function WorkspaceShellNew() {
   // Live connection status
   const fabricStatus = useFabricStatus();
-  
+
   // Data loading per scope
   const personalSlots = useScopedSlots("personal");
   const workSlots = useScopedSlots("work");
   const teamSlots = useScopedSlots("team");
-  
+
   // Status can be: "connecting" | "ready" | "error" | "reconnecting"
 }
 ```
@@ -432,6 +443,7 @@ function WorkspaceShellNew() {
 **Priority:** HIGH  
 **Effort:** 2-3 hours  
 **Steps:**
+
 1. Deploy current build to staging
 2. Test every navigation item in every domain
 3. Document any remaining "Module not found" errors
@@ -442,6 +454,7 @@ function WorkspaceShellNew() {
 **Priority:** HIGH  
 **Effort:** 1 hour  
 **Steps:**
+
 1. Temporarily add `throw new Error("Test")` to a component
 2. Verify `ModuleErrorBoundary` catches and displays fallback UI
 3. Test the "Retry" button functionality
@@ -453,6 +466,7 @@ function WorkspaceShellNew() {
 **Effort:** 2-4 hours  
 **Current State:** Analytics routes to generic `OpsAnalyticsView`  
 **Options:**
+
 - Create domain-specific analytics views
 - Enhance generic view with domain-aware metrics
 - Add chart components from a library like Recharts
@@ -463,6 +477,7 @@ function WorkspaceShellNew() {
 **Effort:** 3-6 hours  
 **Current State:** `ai-chat` routes to dashboard as placeholder  
 **Options:**
+
 - Create dedicated AI Chat interface component
 - Integrate with existing chat/AI infrastructure
 - Design UI for contextual AI assistance
@@ -472,6 +487,7 @@ function WorkspaceShellNew() {
 **Priority:** MEDIUM  
 **Effort:** 3-4 hours  
 **Steps:**
+
 1. Check each domain's `workNavigation` in `workspace-config.ts`
 2. Verify all items exist in `DOMAIN_CONTENT_MAP`
 3. Look for missing module loaders in domain `modules.ts`
@@ -482,6 +498,7 @@ function WorkspaceShellNew() {
 **Priority:** LOW  
 **Effort:** 4-6 hours  
 **Idea:** Write a test that:
+
 1. Reads all navigation items from `workspace-config.ts`
 2. Verifies each has a mapping in `DOMAIN_CONTENT_MAP`
 3. Fails the build if any nav item is unmapped
@@ -506,6 +523,7 @@ pnpm --filter @integratewise/web build
 ```
 
 **Expected Output:**
+
 ```
 vite v6.x.x building for production...
 ✓ X modules transformed.
@@ -553,11 +571,13 @@ pnpm --filter @integratewise/web dev
 **Symptoms:** Empty state with 🔍 icon, shows `{domain} / {moduleId}`
 
 **Causes:**
+
 1. Missing mapping in `DOMAIN_CONTENT_MAP`
 2. Wrong module ID (check `workspace-config.ts` vs `content-router.tsx`)
 3. Module loader returns undefined
 
 **Fix:**
+
 1. Check `workspace-config.ts` for the nav item's `id`
 2. Add mapping to `DOMAIN_CONTENT_MAP` in `content-router.tsx`
 3. Ensure module loader exists in domain's `modules.ts`
@@ -567,11 +587,13 @@ pnpm --filter @integratewise/web dev
 **Symptoms:** White/empty content area, no error shown
 
 **Causes:**
+
 1. Component threw error during render
 2. Module loader returned undefined
 3. Named export not wrapped properly
 
 **Fix:**
+
 1. Check browser console for errors
 2. Verify module loader uses `.then((m) => ({ default: m.ComponentName }))` for named exports
 3. Add error logging to `ModuleErrorBoundary`
@@ -581,6 +603,7 @@ pnpm --filter @integratewise/web dev
 **Symptoms:** Build fails with "Cannot find module" or "Module not found"
 
 **Fix:**
+
 - For UI components: Use `@/components/ui/...`
 - For domain components: Use relative paths `../../../domains/...`
 - For utilities: Use `@/lib/...` or relative paths
@@ -643,10 +666,11 @@ Check `workspace-shell-new.tsx` path parsing logic. Ensure using `replace()` not
 
 ---
 
-*Last Updated: March 27, 2026*  
-*Next Review: Before next major workspace feature*
+_Last Updated: March 27, 2026_  
+_Next Review: Before next major workspace feature_
 
 ---
+
 ---
 
 # Agent Session Notes — March 29, 2026
@@ -667,22 +691,24 @@ This session was a full code-first exploration of the entire system — back to 
 ## 2. WHAT WAS UNDERSTOOD (System Map)
 
 ### Backend Stack
+
 All services run on **Cloudflare Workers**. No Node.js, no traditional server.
 
-| Service | Framework | Role |
-|---|---|---|
-| `gateway` | Raw fetch handler | JWT auth, rate limiting, webhook verification, routing |
-| `think` | Hono | AI reasoning engine, Signal Engine, accelerators |
-| `workflow` | Raw fetch handler | BFF, HITL queue, analytics, SSE/WebSocket via Durable Objects |
-| `tenants` | Hono | OAuth flows, tenant CRUD, connector auth, token storage |
-| `connector` | Raw fetch handler | Merged: loader + mcp-connector + store |
-| `normalizer` | Raw queue handler | 8-stage pipeline (S1→S8) + creamy accelerator (NA0→NA5) |
-| `knowledge` | Hono | Semantic search, chunking, embeddings, triage, IQ hub |
-| `spine-v2` | Raw fetch handler | Entity routing to Supabase schema tables |
-| `billing` | Hono | Stripe + Razorpay, subscriptions, usage, webhook dedup |
-| `agents` | Hono + CF Workflows | Multi-agent colony: Orchestrator, Research, Analyst, Writer, Planner, Executor |
+| Service      | Framework           | Role                                                                           |
+| ------------ | ------------------- | ------------------------------------------------------------------------------ |
+| `gateway`    | Raw fetch handler   | JWT auth, rate limiting, webhook verification, routing                         |
+| `think`      | Hono                | AI reasoning engine, Signal Engine, accelerators                               |
+| `workflow`   | Raw fetch handler   | BFF, HITL queue, analytics, SSE/WebSocket via Durable Objects                  |
+| `tenants`    | Hono                | OAuth flows, tenant CRUD, connector auth, token storage                        |
+| `connector`  | Raw fetch handler   | Merged: loader + mcp-connector + store                                         |
+| `normalizer` | Raw queue handler   | 8-stage pipeline (S1→S8) + creamy accelerator (NA0→NA5)                        |
+| `knowledge`  | Hono                | Semantic search, chunking, embeddings, triage, IQ hub                          |
+| `spine-v2`   | Raw fetch handler   | Entity routing to Supabase schema tables                                       |
+| `billing`    | Hono                | Stripe + Razorpay, subscriptions, usage, webhook dedup                         |
+| `agents`     | Hono + CF Workflows | Multi-agent colony: Orchestrator, Research, Analyst, Writer, Planner, Executor |
 
 ### Data Layer
+
 - **Supabase PostgreSQL** — SSOT for most services
 - **Neon PostgreSQL** — Knowledge service + Tenants service (via `@neondatabase/serverless`)
 - **Cloudflare D1** — Edge cache: Think, Billing, Connector (signal rules, decisions, audit logs)
@@ -691,6 +717,7 @@ All services run on **Cloudflare Workers**. No Node.js, no traditional server.
 - **Cloudflare R2** — File storage (FILES bucket)
 
 ### Frontend Stack
+
 - **React 18** + **Vite 6** (SWC compiler)
 - **React Router v7** — `/app/*` → AppShell, lazy-loaded
 - **TanStack Query v5** — Server state
@@ -701,6 +728,7 @@ All services run on **Cloudflare Workers**. No Node.js, no traditional server.
 - **Recharts** — Data visualisation
 
 ### Auth Flow (OAuth Connectors)
+
 1. `connector.authorize(provider)` → `GET /api/v1/connectors/:provider/authorize`
 2. Gateway validates Supabase JWT → injects `x-user-id`, `x-tenant-id`
 3. Tenants service generates `state` UUID → stores in KV (10min TTL) → returns `authUrl`
@@ -716,7 +744,9 @@ All services run on **Cloudflare Workers**. No Node.js, no traditional server.
 13. Trigger creamy hydration via CONNECTOR_SYNC
 
 ### Creamy Sync (60s Value)
+
 When a connector is first connected, `triggerInitialConnectorHydration()` fires `phase: "creamy"` to CONNECTOR_SYNC. This runs the **Normalizer Accelerator** (NA0→NA5) instead of the full 8-stage pipeline:
+
 - NA0: Schema detector + allowed field resolution
 - NA1: Canonical transformer + field pruning
 - NA2: SSOT binder (stable UUID assignment)
@@ -731,17 +761,20 @@ When a connector is first connected, `triggerInitialConnectorHydration()` fires 
 ### 🔴 HIGH — Fix Before Production Incidents
 
 **FIX-001: Implement OAuth token refresh**
+
 - **File:** `services/connector/src/sync-consumer.ts` + loader
 - **Problem:** `expires_at` is stored but never checked before API calls. HubSpot tokens expire in 30 min, Salesforce in 2h. Silent 401s will break connector syncs.
 - **Fix:** Before every connector API call in the loader, check if `expires_at` is within 5 minutes. If so, POST to the provider's token endpoint using `refresh_token`, update Supabase `connectors` row, then proceed.
 - **Providers needing refresh:** HubSpot, Salesforce, Google (all services), Zoom, Linear, Asana
 
 **FIX-002: Audit Neon vs Supabase — resolve split data source**
+
 - **Files:** `services/knowledge/src/index.ts`, `services/tenants/src/index.ts`
 - **Problem:** Knowledge and Tenants use `@neondatabase/serverless` with `DATABASE_URL`. All other services use Supabase with `SUPABASE_URL`. Two separate PostgreSQL instances OR the same DB with two different clients — both are wrong.
 - **Fix:** Check Doppler — are `DATABASE_URL` and `SUPABASE_URL` pointing to the same database? If yes, consolidate to one client. If no, define which is SSOT and migrate.
 
 **FIX-003: Fix `pull_requests → deal` entity alias**
+
 - **File:** `services/spine-v2/src/index.ts` line 161
 - **Problem:** GitHub PRs are routed to `sales.deal` table. Any tenant with GitHub connected has PR data in their sales pipeline.
 - **Fix:** Change alias to `pull_requests: "task"` or `pull_requests: "project"` depending on context.
@@ -749,46 +782,54 @@ When a connector is first connected, `triggerInitialConnectorHydration()` fires 
 ### 🟠 MEDIUM — Fix Before Scaling
 
 **FIX-004: Remove D1 buffer TODO from production path**
+
 - **File:** `services/tenants/src/index.ts` — `initializeD1Buffer()` function
 - **Problem:** Called on every Flow C connector connection (OpenAI, Anthropic, Cohere). Body is only `console.log` + a TODO comment. Silent no-op in production.
 - **Fix:** Either implement the D1 buffer initialization (create table entry, set triage rules) or remove the function call entirely and document it as planned work.
 
 **FIX-005: Consolidate AI providers — Agents service to OpenRouter**
+
 - **File:** `services/agents/src/index.ts`
 - **Problem:** Agents service uses `@cf/meta/llama-3.1-70b-instruct` via `env.AI` (Cloudflare Workers AI). Think service uses `anthropic/claude-sonnet-4-20250514` via OpenRouter. Two different model providers, different capability levels, different API surfaces — both supposed to be the same "intelligence" layer.
 - **Fix:** Replace `env.AI.run()` in BaseAgent with the `AIProvider` class from `services/think/src/ai-provider.ts`. Use OpenRouter for all agents. Add `OPENROUTER_API_KEY` to agents service bindings.
 
 **FIX-006: Billing webhook — KV check before processing**
+
 - **File:** `services/billing/src/index.ts`
 - **Problem:** In-memory `localWebhookReplayCache` (Map, 5000 keys) is per-Worker-instance. Cloudflare can spin multiple instances. Two instances can process the same Stripe webhook simultaneously before KV dedup catches up.
 - **Fix:** Move KV `acquireWebhookReplayLock()` to be the FIRST operation before any processing. Do not rely on the in-memory Map as a primary guard — it only works within a single instance.
 
 **FIX-007: NA5 — switch from HTTP URLs to service bindings**
+
 - **File:** `services/normalizer/src/normalizer-accelerator.ts` lines 100-101
 - **Problem:** Creamy sync (the 60s value path) makes real HTTP calls to `SPINE_SERVICE_URL` and `KNOWLEDGE_SERVICE_URL`. Every other service uses zero-latency Cloudflare service bindings. This adds DNS + network overhead on the most time-critical write path.
 - **Fix:** Pass `env.SPINE` and `env.KNOWLEDGE` (Fetcher bindings) into `NormalizerContext` and use them in NA5 instead of `fetch(url, ...)`.
 
 **FIX-008: NA4 RelationBinder — implement core relations**
+
 - **File:** `services/normalizer/src/normalizer-accelerator.ts` — `stageNA4_RelationBinder()`
 - **Problem:** Returns data unchanged. Relations between entities are not resolved during creamy sync. The first signals the user sees won't have relationship context (e.g. contact→account, deal→contact, ticket→account).
 - **Fix:** Implement the top 3 relation mappings:
   1. `contact.account_id` → resolve to spine `account` UUID
   2. `deal.contact_id` → resolve to spine `contact` UUID
   3. `ticket.account_id` → resolve to spine `account` UUID
-  These three cover 80% of the relationship graph that drives signal quality.
+     These three cover 80% of the relationship graph that drives signal quality.
 
 ### 🟡 LOW — Housekeeping
 
 **FIX-009: Clean root directory — move .md files to /docs**
+
 - **Problem:** 40+ `.md` files at repo root (ARCHITECTURE_FINAL.md, ARCHITECTURE_CLEAN_FINAL.md, ARCHITECTURE_OVERVIEW_CORRECTED.md, etc.). Agents reading these for context get contradictory information from different iteration snapshots.
 - **Fix:** Move all architecture/summary .md files to `/docs`. Keep only `README.md`, `AGENTS.md`, `CLAUDE.md`, `AGENT_SESSION_NOTES.md` at root.
 
 **FIX-010: Fix relative path import in Workflow BFF**
+
 - **File:** `services/workflow/src/index.ts` line 4
 - **Problem:** `import { resolveTenantAdaptiveSchema } from "../../../packages/types/src/adaptive-schema"` — direct relative path instead of workspace import.
 - **Fix:** Change to `import { resolveTenantAdaptiveSchema } from "@integratewise/types"`
 
 **FIX-011: Standardise path casing — resolve /Users/Nirmal vs /Users/nirmal**
+
 - **Problem:** Indexed codebase path is `/Users/nirmal/Github/integratewise-live` (lowercase) but shell `pwd` resolves to `/Users/Nirmal/Github/integratewise-live` (uppercase N). Confuses agents, semantic search, and any tool that path-matches.
 - **Fix:** Add to `~/.zshrc`: `export IW_REPO="$HOME/Github/integratewise-live"`. Always navigate with `cd $IW_REPO`. Check `ls /Users/ | grep -i nirmal` to confirm canonical casing. Update `AGENTS.md` with canonical repo path.
 
@@ -797,9 +838,11 @@ When a connector is first connected, `triggerInitialConnectorHydration()` fires 
 ## 4. STRATEGIC CONTEXT
 
 ### What IntegrateWise Is
-A **Cognitive Operating System for businesses** — not a dashboard, not a chatbot, not a data warehouse. Connects to every tool a company uses, normalises everything through an 8-stage pipeline into the Spine (single source of truth), runs AI reasoning on top to surface signals and propose actions — but **never acts without human approval**.
+
+A **Knowledge Workspace built on the Spine, powered by governed AI** — not a dashboard, not a chatbot, not a data warehouse. Connects to every tool a company uses, normalises everything through an 8-stage pipeline into the Spine (single source of truth), runs AI reasoning on top to surface signals and propose actions — but **never acts without human approval**.
 
 ### Core Philosophy (visible in the code)
+
 - **"AI That Thinks in Context, Waits for Approvals"** — HITL gate is a Durable Object (stateful, persistent, first-class)
 - **Flow A/B/C separation** — data-derived signals never get mixed with AI-generated insights
 - **One truth, many views** — `x-view-context` header propagates through every layer so CS, Sales, RevOps see the same Spine through their own lens
@@ -807,6 +850,7 @@ A **Cognitive Operating System for businesses** — not a dashboard, not a chatb
 - **Trust at every layer** — tenant ID from DB not JWT, double CSRF check, timing-safe webhook comparison, tokens encrypted at rest
 
 ### Competitive Position
+
 - **Differentiated in enterprise B2B** — governed intelligence is a moat, not a feature
 - **Regulation-ready** — EU AI Act, SOC 2, compliance requirements trend toward what's already built here
 - **Switching cost is structural** — once Spine has 6 months of normalised data, migration cost is enormous
@@ -818,14 +862,14 @@ A **Cognitive Operating System for businesses** — not a dashboard, not a chatb
 
 From March 27 session — still pending:
 
-| # | Task | Priority | Effort |
-|---|---|---|---|
-| K-1 | Test all navigation items in staging | HIGH | 2-3h |
-| K-2 | Verify error boundaries work correctly | HIGH | 1h |
-| K-3 | Add domain-specific analytics placeholder | MEDIUM | 2-4h |
-| K-4 | Add AI Chat dedicated interface (currently routes to dashboard) | MEDIUM | 3-6h |
-| K-5 | Review all other domains for DOMAIN_CONTENT_MAP gaps | MEDIUM | 3-4h |
-| K-6 | Automated nav coverage test (CI gate) | LOW | 4-6h |
+| #   | Task                                                            | Priority | Effort |
+| --- | --------------------------------------------------------------- | -------- | ------ |
+| K-1 | Test all navigation items in staging                            | HIGH     | 2-3h   |
+| K-2 | Verify error boundaries work correctly                          | HIGH     | 1h     |
+| K-3 | Add domain-specific analytics placeholder                       | MEDIUM   | 2-4h   |
+| K-4 | Add AI Chat dedicated interface (currently routes to dashboard) | MEDIUM   | 3-6h   |
+| K-5 | Review all other domains for DOMAIN_CONTENT_MAP gaps            | MEDIUM   | 3-4h   |
+| K-6 | Automated nav coverage test (CI gate)                           | LOW      | 4-6h   |
 
 ---
 
@@ -840,20 +884,22 @@ From March 27 session — still pending:
 5. After those three: FIX-007 + FIX-008 (creamy layer) — these directly improve the 60s value promise
 
 **Read before touching backend services:**
+
 - `services/gateway/src/index.ts` — understand routing table and auth flow
 - `services/think/src/engine.ts` — understand Flow C rules
 - `services/normalizer/src/index.ts` — understand 8-stage pipeline contract
 
 **Do NOT:**
+
 - Push directly to main
 - Touch the Spine write path without reading `services/spine-v2/src/index.ts` first
 - Add new entity type aliases without checking the ENTITY_TYPE_TO_TABLE map for semantic correctness
 
 ---
 
-*Last Updated: March 29, 2026*
-*Session Agent: Oz (Warp)*
-*Continues from: Kimi — March 27, 2026*
+_Last Updated: March 29, 2026_
+_Session Agent: Oz (Warp)_
+_Continues from: Kimi — March 27, 2026_
 
 ---
 
@@ -862,6 +908,7 @@ From March 27 session — still pending:
 See: `/Users/nirmal/Github/AGENT_SESSION_2026-03-30.md`
 
 **New Work:**
+
 - Built IntegrateWise Integration Brandstore Hub (webhooks, APIs, workflows)
 - Created standalone login page in FrontEnd/login-page/
 - Configured Claude Desktop MCP connectors

@@ -8,7 +8,7 @@ Bengaluru, India
 Founded by Nirmal Prince J (CEO)
 
 ## Product Definition
-IntegrateWise is the world's first Universal Cognitive Operating System — an AI-powered Knowledge Workspace that acts as a context-aware layer connecting everything a person already uses into one intelligent system.
+IntegrateWise is the world's first Knowledge Workspace built on the Spine, powered by AI — a context-aware layer connecting everything a person already uses into one intelligent system.
 
 Not just SaaS tools — the entire technology stack:
 - Tools (Notion, HubSpot, Jira, Salesforce, Zendesk)

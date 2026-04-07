@@ -1,6 +1,6 @@
 # Architecture Decisions — IntegrateWise
 
-> Key decisions behind the Universal Cognitive Operating System.
+> Key decisions behind the Knowledge Workspace built on the Spine, powered by AI.
 
 ---
 

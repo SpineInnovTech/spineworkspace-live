@@ -1,7 +1,7 @@
 -- ============================================================================
 -- D1 SSOT MAXIMAL INTELLIGENCE SCHEMA (Structured Plane / Layer 1)
 -- Version: v11.6 (Max Depth)
--- Purpose: Enterprise Cognitive Operating System - Full Digital Twin
+-- Purpose: Enterprise Knowledge Workspace - Full Digital Twin
 -- ============================================================================
 -- 1. ACCOUNT MASTER (Redined Foundation)
 CREATE TABLE IF NOT EXISTS account_master (

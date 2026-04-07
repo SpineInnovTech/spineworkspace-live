@@ -2,7 +2,7 @@
 
 ## What IntegrateWise Is
 
-IntegrateWise is a Universal Cognitive Operating System. It connects every tool a business uses into one intelligent system that thinks, acts, and learns — with full human oversight.
+IntegrateWise is a Knowledge Workspace built on the Spine, powered by governed AI. It connects every tool a business uses into one intelligent system that thinks, acts, and learns — with full human oversight.
 
 ## Core Architecture
 

@@ -40,7 +40,7 @@
 
 ### Positioning Statement
 
-For founders and operators of 10–200 person companies who are drowning in SaaS tabs, IntegrateWise BizOps is a cognitive operating system that connects your tools, resolves your data into unified entities, and surfaces the insights that matter — so you can run your business from one screen instead of twelve.
+For founders and operators of 10–200 person companies who are drowning in SaaS tabs, IntegrateWise BizOps is a Knowledge Workspace that connects your tools, resolves your data into unified entities, and surfaces the insights that matter — so you can run your business from one screen instead of twelve.
 
 ### Key Differentiators vs. Alternatives
 

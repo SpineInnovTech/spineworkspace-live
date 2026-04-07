@@ -6,8 +6,8 @@
 
 ## Slide 1: Title
 
-- **IntegrateWise** — The Universal Cognitive Operating System
-- Tagline: "Every system connected. Every entity understood. Every insight earned."
+- **IntegrateWise** — A Knowledge Workspace over the Spine, powered by AI
+- Tagline: "A Knowledge Workspace over the Spine, powered by AI."
 - Logo, founding year, website
 
 ## Slide 2: The Problem
