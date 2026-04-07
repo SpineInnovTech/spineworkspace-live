@@ -467,40 +467,32 @@ export function WorkspaceShellNew({
                     </div>
                   </button>
                 ) : (
-                  // Business User: Multiple Views
-                  <>
-                    <div className="px-4 py-1.5 mt-1 text-[9px] font-bold text-[#9BA8C2] uppercase tracking-widest border-t border-[#E8ECF2]">
-                      Business Views
+                  // Business User: Same as normal — Personal + primary domain only
+                  // BizOps users get cross-department access via BizOps modules (prefixed views)
+                  <button
+                    onClick={() => {
+                      setActiveView("WORK");
+                      setActiveDomain(domain);
+                      setActivePath(DEFAULT_WORK_PATH);
+                      setIsDropdownOpen(false);
+                    }}
+                    className={`w-full flex items-center gap-3 px-4 py-2 text-left hover:bg-[#F8FAFC] min-h-[44px] ${activeView === "WORK" ? "bg-[#F0F2F7]" : ""}`}
+                  >
+                    <div
+                      className="w-6 h-6 rounded flex items-center justify-center text-xs shadow-sm"
+                      style={{ background: getDomainConfig(domain).theme.accentGradient }}
+                    >
+                      {getDomainConfig(domain).icon}
                     </div>
-                    {["SALES", "MARKETING", "CUSTOMER_SUCCESS", "REVOPS", "BIZOPS"].map((d) => {
-                      const cfg = getDomainConfig(d as Domain);
-                      return (
-                        <button
-                          key={d}
-                          onClick={() => {
-                            setActiveView("WORK");
-                            setActiveDomain(d as Domain);
-                            setActivePath(DEFAULT_WORK_PATH);
-                            setIsDropdownOpen(false);
-                          }}
-                          className={`w-full flex items-center gap-3 px-4 py-2 text-left hover:bg-[#F8FAFC] min-h-[44px] ${activeView === "WORK" && activeDomain === d ? "bg-[#F0F2F7]" : ""}`}
-                        >
-                          <div
-                            className="w-6 h-6 rounded flex items-center justify-center text-xs shadow-sm"
-                            style={{ background: cfg.theme.accentGradient }}
-                          >
-                            {cfg.icon}
-                          </div>
-                          <div>
-                            <div className="text-[12px] font-bold text-[#1B2544]">{cfg.label}</div>
-                            <div className="text-[9px] text-[#7B8AAD] uppercase font-bold tracking-wider">
-                              {d}
-                            </div>
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </>
+                    <div>
+                      <div className="text-[12px] font-bold text-[#1B2544]">
+                        {getDomainConfig(domain).label}
+                      </div>
+                      <div className="text-[9px] text-[#7B8AAD] uppercase font-bold tracking-wider">
+                        Work
+                      </div>
+                    </div>
+                  </button>
                 )}
               </div>
             )}

@@ -179,6 +179,10 @@ const CS_MAP: Record<string, () => Promise<any>> = {
   "csm-hub": csModules.csmAccountsHub,
   "intelligence-center": csModules.intelligenceCenter,
   "strategic-success": csModules.strategicAccountSuccess,
+  // Shared views
+  "entity-browser": genericModules.entityBrowser,
+  "entity-360": genericModules.entity360,
+  "duplicate-resolution": genericModules.duplicateResolution,
 };
 
 const SALES_MAP: Record<string, () => Promise<any>> = {
@@ -417,6 +421,10 @@ function buildBizOpsMap(): Record<string, () => Promise<any>> {
     "ceo-dashboard": bizopsDomainModules.ceoView,
     "coo-dashboard": bizopsDomainModules.cooView,
     "cio-cto-dashboard": bizopsDomainModules.cioCtoView,
+    // Shared views
+    "entity-browser": genericModules.entityBrowser,
+    "entity-360": genericModules.entity360,
+    "duplicate-resolution": genericModules.duplicateResolution,
     // Cross-department access
     ...crossDomain,
     // System

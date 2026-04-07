@@ -81,3 +81,12 @@ export const fabricAdmin = () => import("@/components/core/hydration/fabric-admi
 // ─── Workspace Settings (system-wide) ───────────────────────────────────────
 export const settings = () =>
   import("@/components/l1/workspace/settings-view").then((m) => ({ default: m.SettingsView }));
+
+// ─── Entity Browser & Entity 360 (shared across all domains) ────────────────
+export const entityBrowser = () =>
+  import("@/components/l1/views/entity-browser").then((m) => ({ default: m.EntityBrowser }));
+export const entity360 = () => import("@/components/l1/views/Entity360View");
+export const duplicateResolution = () =>
+  import("@/components/l1/views/duplicate-resolution-view").then((m) => ({
+    default: m.DuplicateResolutionView,
+  }));

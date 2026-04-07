@@ -1,390 +1,612 @@
-import React, { useState } from "react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+/**
+ * Entity 360 View — Real API version
+ * Fetches from /api/v1/cognitive/twin/360/:entityId
+ * Shows 6 layers: Truth, Context, Signals, Memory, Goals, Relationships
+ * Plus Twin Insights with trust panel
+ */
+import React, { useState, useEffect, useCallback } from "react";
 import {
-  Eye,
-  Activity,
-  AlertTriangle,
   Database,
-  Brain,
-  Zap,
-  TrendingUp,
-  Users,
-  Calendar,
-  MessageSquare,
   FileText,
+  Zap,
+  Brain,
+  Target,
+  Users,
+  AlertTriangle,
+  CheckCircle2,
+  XCircle,
   Clock,
+  RefreshCw,
+  ChevronDown,
+  ChevronUp,
+  Shield,
+  ArrowLeft,
+  ExternalLink,
 } from "lucide-react";
+import { apiFetch } from "@/lib/api-client";
 
 interface Entity360ViewProps {
   entityId: string;
+  onBack?: () => void;
 }
 
-export default function Entity360View({ entityId }: Entity360ViewProps) {
-  const [activeTab, setActiveTab] = useState("timeline");
-
-  // Mock data - in real app, this would come from API
-  const entity = {
-    id: entityId,
-    name: "Acme Corp",
-    type: "Company",
-    healthScore: 85,
-    status: "active",
-    lastActivity: "2024-01-29T14:30:00Z",
-    description: "Leading technology solutions provider",
+interface Entity360Data {
+  entity?: {
+    spine_id: string;
+    tenant_id: string;
+    entity_type: string;
+    display_name: string;
+    truth: {
+      data: Record<string, any>;
+      source_table: string;
+      updated_at: string;
+      freshness: string;
+      sources: string[];
+    };
+    context: { recent: any[]; total_count: number };
+    signals: { active: any[]; summary: Record<string, number> };
+    memory: { recent: any[]; total_count: number };
+    goals: { active: any[]; health: string };
+    relationships: { parent?: any; children: any[]; related: any[] };
+    meta: {
+      assembled_at: string;
+      hydration_bucket: string;
+      department: string;
+      cache_hit: boolean;
+      assembly_ms?: number;
+    };
   };
+  insights?: any[];
+  trigger_count?: number;
+}
 
-  const timeline = [
-    {
-      id: "1",
-      type: "signal",
-      title: "Deal velocity increased",
-      description: "Pipeline movement up 25% this week",
-      timestamp: "2024-01-29T14:30:00Z",
-      source: "CRM",
-    },
-    {
-      id: "2",
-      type: "situation",
-      title: "Expansion opportunity detected",
-      description: "AI identified potential for additional services",
-      timestamp: "2024-01-29T12:15:00Z",
-      source: "Think Engine",
-    },
-    {
-      id: "3",
-      type: "action",
-      title: "Follow-up call scheduled",
-      description: "Automated scheduling for Q1 review",
-      timestamp: "2024-01-29T10:45:00Z",
-      source: "Act Engine",
-    },
-    {
-      id: "4",
-      type: "context",
-      title: "New contact added",
-      description: "CTO joined LinkedIn network",
-      timestamp: "2024-01-29T09:20:00Z",
-      source: "LinkedIn",
-    },
-    {
-      id: "5",
-      type: "memory",
-      title: "AI Session Summary",
-      description: "Discussed Q1 roadmap and expansion plans",
-      timestamp: "2024-01-28T16:00:00Z",
-      source: "IQ Hub",
-    },
-  ];
+const LAYER_CONFIG = {
+  truth: { icon: Database, label: "Truth", color: "text-blue-600", bg: "bg-blue-50" },
+  context: { icon: FileText, label: "Context", color: "text-purple-600", bg: "bg-purple-50" },
+  signals: { icon: Zap, label: "Signals", color: "text-amber-600", bg: "bg-amber-50" },
+  memory: { icon: Brain, label: "Memory", color: "text-emerald-600", bg: "bg-emerald-50" },
+  goals: { icon: Target, label: "Goals", color: "text-indigo-600", bg: "bg-indigo-50" },
+  relationships: { icon: Users, label: "Relationships", color: "text-rose-600", bg: "bg-rose-50" },
+};
 
-  const signals = [
-    { id: "1", name: "Revenue Growth", value: "+15%", trend: "up", source: "Finance" },
-    { id: "2", name: "Deal Velocity", value: "+25%", trend: "up", source: "CRM" },
-    { id: "3", name: "Support Tickets", value: "-10%", trend: "down", source: "Support" },
-    { id: "4", name: "Email Engagement", value: "+8%", trend: "up", source: "Marketing" },
-  ];
+export default function Entity360View({ entityId, onBack }: Entity360ViewProps) {
+  const [data, setData] = useState<Entity360Data | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<string>("truth");
+  const [expandedInsight, setExpandedInsight] = useState<string | null>(null);
 
-  const situations = [
-    {
-      id: "1",
-      title: "Expansion Opportunity",
-      severity: "medium",
-      status: "active",
-      description: "AI detected potential for additional service lines",
-      created: "2024-01-29T12:15:00Z",
-    },
-    {
-      id: "2",
-      title: "Contract Renewal Due",
-      severity: "high",
-      status: "pending",
-      description: "Current contract expires in 30 days",
-      created: "2024-01-25T09:00:00Z",
-    },
-  ];
-
-  const getTimelineIcon = (type: string) => {
-    switch (type) {
-      case "signal":
-        return <TrendingUp className="h-4 w-4" />;
-      case "situation":
-        return <AlertTriangle className="h-4 w-4" />;
-      case "action":
-        return <Zap className="h-4 w-4" />;
-      case "context":
-        return <Database className="h-4 w-4" />;
-      case "memory":
-        return <Brain className="h-4 w-4" />;
-      default:
-        return <Activity className="h-4 w-4" />;
+  const fetchData = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const result = await apiFetch<Entity360Data>(
+        `/api/v1/cognitive/twin/360/${entityId}`,
+        {},
+        `Entity360(${entityId})`
+      );
+      setData(result);
+    } catch (err: any) {
+      setError(err?.message || "Failed to load entity");
+    } finally {
+      setLoading(false);
     }
-  };
+  }, [entityId]);
 
-  const getTimelineColor = (type: string) => {
-    switch (type) {
-      case "signal":
-        return "text-blue-500";
-      case "situation":
-        return "text-orange-500";
-      case "action":
-        return "text-green-500";
-      case "context":
-        return "text-purple-500";
-      case "memory":
-        return "text-indigo-500";
-      default:
-        return "text-gray-500";
-    }
-  };
+  useEffect(() => {
+    fetchData();
+  }, [fetchData]);
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <RefreshCw className="w-6 h-6 animate-spin text-muted-foreground" />
+      </div>
+    );
+  }
+
+  if (error || !data?.entity) {
+    return (
+      <div className="flex flex-col items-center justify-center h-64 text-muted-foreground">
+        <AlertTriangle className="w-8 h-8 mb-3 opacity-50" />
+        <p className="text-sm">{error || "Entity not found"}</p>
+        <button onClick={fetchData} className="mt-3 text-xs text-primary hover:underline">
+          Retry
+        </button>
+      </div>
+    );
+  }
+
+  const e = data.entity;
+  const insights = data.insights || [];
+  const healthScore = e.truth.data.health_score || e.truth.data.healthScore;
+  const healthColor =
+    healthScore >= 70 ? "text-emerald-600" : healthScore >= 40 ? "text-amber-500" : "text-red-500";
+
+  const tabs = [
+    { id: "truth", count: Object.keys(e.truth.data).length },
+    { id: "context", count: e.context.total_count },
+    { id: "signals", count: e.signals.active.length },
+    { id: "memory", count: e.memory.total_count },
+    { id: "goals", count: e.goals.active.length },
+    {
+      id: "relationships",
+      count:
+        e.relationships.children.length +
+        e.relationships.related.length +
+        (e.relationships.parent ? 1 : 0),
+    },
+  ];
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold flex items-center gap-2">
-            <Eye className="h-8 w-8" />
-            {entity.name}
-          </h1>
-          <p className="text-muted-foreground">{entity.description}</p>
-        </div>
-        <div className="flex items-center gap-4">
-          <div className="text-right">
-            <div className="text-2xl font-bold">{entity.healthScore}/100</div>
-            <div className="text-sm text-muted-foreground">Health Score</div>
+    <div className="h-full overflow-y-auto">
+      <div className="max-w-5xl mx-auto p-6 space-y-6">
+        {/* Header */}
+        <div className="flex items-start justify-between">
+          <div className="flex items-start gap-4">
+            {onBack && (
+              <button
+                onClick={onBack}
+                className="mt-1 p-1.5 rounded-lg hover:bg-muted transition-colors"
+              >
+                <ArrowLeft className="w-4 h-4" />
+              </button>
+            )}
+            <div>
+              <div className="flex items-center gap-3">
+                <h1 className="text-2xl font-bold">{e.display_name}</h1>
+                <span className="text-xs px-2.5 py-1 rounded-full bg-muted text-muted-foreground capitalize">
+                  {e.entity_type}
+                </span>
+                <span
+                  className={`text-xs px-2.5 py-1 rounded-full ${e.truth.freshness === "live" ? "bg-emerald-100 text-emerald-700" : e.truth.freshness === "recent" ? "bg-amber-100 text-amber-700" : "bg-red-100 text-red-700"}`}
+                >
+                  {e.truth.freshness}
+                </span>
+              </div>
+              <p className="text-sm text-muted-foreground mt-1">
+                {e.meta.department} · Bucket {e.meta.hydration_bucket} · Assembled{" "}
+                {e.meta.assembly_ms}ms
+                {e.truth.sources.length > 0 && ` · Sources: ${e.truth.sources.join(", ")}`}
+              </p>
+            </div>
           </div>
-          <Badge variant={entity.status === "active" ? "default" : "secondary"}>
-            {entity.status}
-          </Badge>
+          <div className="text-right">
+            {healthScore != null && (
+              <div>
+                <span className={`text-3xl font-bold ${healthColor}`}>{healthScore}</span>
+                <p className="text-xs text-muted-foreground">Health Score</p>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Twin Insights */}
+        {insights.length > 0 && (
+          <div className="space-y-3">
+            <h3 className="text-sm font-semibold flex items-center gap-2">
+              <Brain className="w-4 h-4 text-purple-500" /> Twin Insights ({insights.length})
+            </h3>
+            {insights.map((insight: any) => {
+              const isExpanded = expandedInsight === insight.id;
+              const sevColors: Record<string, string> = {
+                critical: "bg-red-50 border-red-200 text-red-800",
+                high: "bg-orange-50 border-orange-200 text-orange-800",
+                medium: "bg-yellow-50 border-yellow-200 text-yellow-800",
+                low: "bg-blue-50 border-blue-200 text-blue-800",
+                info: "bg-gray-50 border-gray-200 text-gray-800",
+              };
+              return (
+                <div
+                  key={insight.id}
+                  className={`border rounded-xl overflow-hidden ${sevColors[insight.severity] || sevColors.info}`}
+                >
+                  <button
+                    onClick={() => setExpandedInsight(isExpanded ? null : insight.id)}
+                    className="w-full p-4 flex items-start justify-between text-left"
+                  >
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2 mb-1">
+                        <span className="text-xs font-bold uppercase px-2 py-0.5 rounded-full bg-white/60">
+                          {insight.severity}
+                        </span>
+                        <span className="text-xs opacity-60">
+                          {Math.round(insight.confidence * 100)}% confidence
+                        </span>
+                      </div>
+                      <p className="text-sm font-medium">{insight.title}</p>
+                      {!isExpanded && <p className="text-xs opacity-70 mt-1">{insight.what}</p>}
+                    </div>
+                    {isExpanded ? (
+                      <ChevronUp className="w-4 h-4 shrink-0" />
+                    ) : (
+                      <ChevronDown className="w-4 h-4 shrink-0" />
+                    )}
+                  </button>
+                  {isExpanded && (
+                    <div className="px-4 pb-4 space-y-3 bg-white/40">
+                      <div>
+                        <p className="text-xs font-semibold opacity-60 uppercase">What happened</p>
+                        <p className="text-sm">{insight.what}</p>
+                      </div>
+                      <div>
+                        <p className="text-xs font-semibold opacity-60 uppercase">Why it matters</p>
+                        <p className="text-sm">{insight.why}</p>
+                      </div>
+                      <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200">
+                        <p className="text-xs font-semibold text-emerald-700">Recommended action</p>
+                        <p className="text-xs text-emerald-600 mt-0.5">{insight.action}</p>
+                      </div>
+                      <div className="p-3 rounded-lg bg-red-50 border border-red-200">
+                        <p className="text-xs font-semibold text-red-700">Risk if ignored</p>
+                        <p className="text-xs text-red-600 mt-0.5">{insight.risk_if_ignored}</p>
+                      </div>
+                      {insight.evidence?.length > 0 && (
+                        <div>
+                          <p className="text-xs font-semibold opacity-60 uppercase mb-1.5">
+                            Evidence
+                          </p>
+                          <div className="space-y-1">
+                            {insight.evidence.map((ev: any, i: number) => {
+                              const cfg =
+                                LAYER_CONFIG[ev.layer as keyof typeof LAYER_CONFIG] ||
+                                LAYER_CONFIG.truth;
+                              const Icon = cfg.icon;
+                              return (
+                                <div
+                                  key={i}
+                                  className="flex items-start gap-2 text-xs p-2 rounded bg-white/60 border"
+                                >
+                                  <Icon className={`w-3.5 h-3.5 mt-0.5 shrink-0 ${cfg.color}`} />
+                                  <span>{ev.description}</span>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      )}
+                      <div className="flex items-center gap-2">
+                        <div className="flex-1 h-1.5 bg-black/10 rounded-full overflow-hidden">
+                          <div
+                            className={`h-full rounded-full ${insight.confidence >= 0.8 ? "bg-emerald-500" : insight.confidence >= 0.6 ? "bg-amber-500" : "bg-red-500"}`}
+                            style={{ width: `${insight.confidence * 100}%` }}
+                          />
+                        </div>
+                        <span className="text-xs font-medium">
+                          {Math.round(insight.confidence * 100)}%
+                        </span>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {/* Layer Tabs */}
+        <div className="flex gap-1 border-b overflow-x-auto">
+          {tabs.map((tab) => {
+            const cfg = LAYER_CONFIG[tab.id as keyof typeof LAYER_CONFIG];
+            const Icon = cfg.icon;
+            return (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id)}
+                className={`flex items-center gap-1.5 px-4 py-2.5 text-xs font-medium border-b-2 transition-colors whitespace-nowrap ${
+                  activeTab === tab.id
+                    ? `border-current ${cfg.color}`
+                    : "border-transparent text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                <Icon className="w-3.5 h-3.5" />
+                {cfg.label}
+                {tab.count > 0 && (
+                  <span className="ml-1 text-[10px] px-1.5 py-0.5 rounded-full bg-muted">
+                    {tab.count}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Tab Content */}
+        <div className="min-h-[300px]">
+          {activeTab === "truth" && (
+            <TruthTab
+              data={e.truth.data}
+              updatedAt={e.truth.updated_at}
+              sourceTable={e.truth.source_table}
+            />
+          )}
+          {activeTab === "context" && (
+            <ContextTab items={e.context.recent} total={e.context.total_count} />
+          )}
+          {activeTab === "signals" && (
+            <SignalsTab signals={e.signals.active} summary={e.signals.summary} />
+          )}
+          {activeTab === "memory" && (
+            <MemoryTab items={e.memory.recent} total={e.memory.total_count} />
+          )}
+          {activeTab === "goals" && <GoalsTab goals={e.goals.active} health={e.goals.health} />}
+          {activeTab === "relationships" && <RelationshipsTab rel={e.relationships} />}
         </div>
       </div>
+    </div>
+  );
+}
 
-      {/* Tabs */}
-      <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList className="grid w-full grid-cols-6">
-          <TabsTrigger value="timeline">Timeline</TabsTrigger>
-          <TabsTrigger value="signals">Signals</TabsTrigger>
-          <TabsTrigger value="situations">Situations</TabsTrigger>
-          <TabsTrigger value="context">Context</TabsTrigger>
-          <TabsTrigger value="memory">AI Memory</TabsTrigger>
-          <TabsTrigger value="actions">Actions</TabsTrigger>
-        </TabsList>
+/* ── Tab Components ── */
 
-        {/* Timeline Tab */}
-        <TabsContent value="timeline" className="space-y-4">
-          <Card>
-            <CardHeader>
-              <CardTitle>Activity Timeline</CardTitle>
-              <CardDescription>
-                Chronological view of all entity-related activities across all data planes
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                {timeline.map((item, index) => (
-                  <div key={item.id} className="flex gap-4">
-                    <div
-                      className={`flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center ${getTimelineColor(item.type)} bg-muted`}
-                    >
-                      {getTimelineIcon(item.type)}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 mb-1">
-                        <h3 className="font-semibold">{item.title}</h3>
-                        <Badge variant="outline" className="text-xs">
-                          {item.source}
-                        </Badge>
-                      </div>
-                      <p className="text-sm text-muted-foreground mb-2">{item.description}</p>
-                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                        <Clock className="h-3 w-3" />
-                        {new Date(item.timestamp).toLocaleString()}
-                      </div>
-                    </div>
-                  </div>
-                ))}
+function TruthTab({
+  data,
+  updatedAt,
+  sourceTable,
+}: {
+  data: Record<string, any>;
+  updatedAt: string;
+  sourceTable: string;
+}) {
+  const skipFields = new Set([
+    "id",
+    "tenant_id",
+    "created_at",
+    "updated_at",
+    "source",
+    "source_id",
+    "entity_type",
+  ]);
+  const fields = Object.entries(data).filter(([k]) => !skipFields.has(k) && data[k] != null);
+  return (
+    <div className="space-y-4">
+      <p className="text-xs text-muted-foreground">
+        Source: {sourceTable} · Updated: {new Date(updatedAt).toLocaleString()}
+      </p>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        {fields.map(([key, value]) => (
+          <div key={key} className="p-3 border rounded-lg bg-card">
+            <p className="text-[10px] text-muted-foreground uppercase tracking-wider">
+              {key.replace(/_/g, " ")}
+            </p>
+            <p className="text-sm font-medium mt-0.5 truncate">
+              {typeof value === "object" ? JSON.stringify(value) : String(value)}
+            </p>
+          </div>
+        ))}
+      </div>
+      {fields.length === 0 && <EmptyLayer message="No truth data available" />}
+    </div>
+  );
+}
+
+function ContextTab({ items, total }: { items: any[]; total: number }) {
+  const typeIcons: Record<string, string> = {
+    email: "📧",
+    document: "📄",
+    meeting: "📅",
+    note: "📝",
+    conversation: "💬",
+    file: "📎",
+  };
+  return (
+    <div className="space-y-3">
+      <p className="text-xs text-muted-foreground">{total} context items linked</p>
+      {items.map((item: any, i: number) => (
+        <div key={item.id || i} className="p-3 border rounded-lg bg-card flex items-start gap-3">
+          <span className="text-lg">{typeIcons[item.type] || "📄"}</span>
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-medium truncate">{item.title || "Untitled"}</p>
+            {item.summary && (
+              <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">{item.summary}</p>
+            )}
+            <p className="text-[10px] text-muted-foreground mt-1">
+              {item.source} ·{" "}
+              {item.created_at ? new Date(item.created_at).toLocaleDateString() : ""}
+            </p>
+          </div>
+        </div>
+      ))}
+      {items.length === 0 && (
+        <EmptyLayer message="No context linked. Connect email or document tools to see context here." />
+      )}
+    </div>
+  );
+}
+
+function SignalsTab({ signals, summary }: { signals: any[]; summary: Record<string, number> }) {
+  const sevColors: Record<string, string> = {
+    critical: "text-red-600 bg-red-50",
+    high: "text-orange-600 bg-orange-50",
+    medium: "text-amber-600 bg-amber-50",
+    low: "text-blue-600 bg-blue-50",
+    info: "text-gray-600 bg-gray-50",
+  };
+  return (
+    <div className="space-y-3">
+      <div className="flex gap-2 flex-wrap">
+        {Object.entries(summary)
+          .filter(([, v]) => v > 0)
+          .map(([sev, count]) => (
+            <span
+              key={sev}
+              className={`text-xs px-2.5 py-1 rounded-full font-medium ${sevColors[sev] || ""}`}
+            >
+              {sev}: {count}
+            </span>
+          ))}
+      </div>
+      {signals.map((s: any, i: number) => (
+        <div
+          key={s.id || i}
+          className={`p-3 border rounded-lg ${sevColors[s.severity]?.split(" ")[1] || "bg-card"}`}
+        >
+          <div className="flex items-center justify-between mb-1">
+            <span
+              className={`text-xs font-bold uppercase ${sevColors[s.severity]?.split(" ")[0] || ""}`}
+            >
+              {s.severity}
+            </span>
+            <span className="text-[10px] text-muted-foreground">
+              {s.confidence ? `${Math.round(s.confidence * 100)}%` : ""}
+            </span>
+          </div>
+          <p className="text-sm font-medium">{s.title}</p>
+          {s.description && <p className="text-xs text-muted-foreground mt-0.5">{s.description}</p>}
+        </div>
+      ))}
+      {signals.length === 0 && (
+        <EmptyLayer message="No active signals. Signals appear when Twin triggers detect patterns." />
+      )}
+    </div>
+  );
+}
+
+function MemoryTab({ items, total }: { items: any[]; total: number }) {
+  const typeIcons: Record<string, string> = {
+    decision: "⚖️",
+    preference: "💡",
+    insight: "🔍",
+    action: "⚡",
+    rule: "📏",
+    fact: "📌",
+  };
+  return (
+    <div className="space-y-3">
+      <p className="text-xs text-muted-foreground">{total} verified memories</p>
+      {items.map((m: any, i: number) => (
+        <div key={m.id || i} className="p-3 border rounded-lg bg-card">
+          <div className="flex items-center gap-2 mb-1">
+            <span>{typeIcons[m.type || m.memory_type] || "🧠"}</span>
+            <span className="text-xs font-medium capitalize">
+              {m.type || m.memory_type || "insight"}
+            </span>
+            <span className="text-[10px] text-muted-foreground ml-auto">
+              {m.confidence
+                ? `${Math.round(m.confidence > 1 ? m.confidence : m.confidence * 100)}% confidence`
+                : ""}
+            </span>
+          </div>
+          <p className="text-sm">{m.content}</p>
+          <p className="text-[10px] text-muted-foreground mt-1">
+            {m.source || "ai_extracted"} ·{" "}
+            {m.created_at ? new Date(m.created_at).toLocaleDateString() : ""}
+          </p>
+        </div>
+      ))}
+      {items.length === 0 && (
+        <EmptyLayer message="No memories yet. AI memories appear after AI Sessions are approved through triage." />
+      )}
+    </div>
+  );
+}
+
+function GoalsTab({ goals, health }: { goals: any[]; health: string }) {
+  const healthColors: Record<string, string> = {
+    on_track: "text-emerald-600",
+    at_risk: "text-amber-500",
+    off_track: "text-red-500",
+    no_goals: "text-gray-400",
+  };
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center gap-2">
+        <span className="text-xs text-muted-foreground">Goal health:</span>
+        <span className={`text-xs font-bold capitalize ${healthColors[health] || ""}`}>
+          {health.replace(/_/g, " ")}
+        </span>
+      </div>
+      {goals.map((g: any, i: number) => (
+        <div key={g.id || i} className="p-3 border rounded-lg bg-card">
+          <div className="flex items-center justify-between mb-2">
+            <p className="text-sm font-medium">{g.title}</p>
+            <span
+              className={`text-xs px-2 py-0.5 rounded-full capitalize ${g.status === "active" ? "bg-emerald-100 text-emerald-700" : g.status === "at_risk" ? "bg-amber-100 text-amber-700" : "bg-gray-100 text-gray-700"}`}
+            >
+              {g.status}
+            </span>
+          </div>
+          <div className="h-1.5 bg-muted rounded-full overflow-hidden">
+            <div
+              className={`h-full rounded-full ${g.progress >= 70 ? "bg-emerald-500" : g.progress >= 40 ? "bg-amber-500" : "bg-red-500"}`}
+              style={{ width: `${g.progress || 0}%` }}
+            />
+          </div>
+          <p className="text-[10px] text-muted-foreground mt-1">
+            {g.progress || 0}% complete
+            {g.target_date ? ` · Due ${new Date(g.target_date).toLocaleDateString()}` : ""}
+          </p>
+        </div>
+      ))}
+      {goals.length === 0 && <EmptyLayer message="No goals linked to this entity." />}
+    </div>
+  );
+}
+
+function RelationshipsTab({ rel }: { rel: { parent?: any; children: any[]; related: any[] } }) {
+  return (
+    <div className="space-y-4">
+      {rel.parent && (
+        <div>
+          <p className="text-xs font-semibold text-muted-foreground uppercase mb-2">Parent</p>
+          <div className="p-3 border rounded-lg bg-card flex items-center gap-3">
+            <Users className="w-4 h-4 text-muted-foreground" />
+            <div>
+              <p className="text-sm font-medium">{rel.parent.display_name}</p>
+              <p className="text-[10px] text-muted-foreground capitalize">
+                {rel.parent.entity_type}
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+      {rel.children.length > 0 && (
+        <div>
+          <p className="text-xs font-semibold text-muted-foreground uppercase mb-2">
+            Children ({rel.children.length})
+          </p>
+          <div className="space-y-1.5">
+            {rel.children.map((c: any, i: number) => (
+              <div key={i} className="p-2.5 border rounded-lg bg-card flex items-center gap-3">
+                <Users className="w-3.5 h-3.5 text-muted-foreground" />
+                <p className="text-sm">{c.display_name}</p>
+                <span className="text-[10px] text-muted-foreground capitalize ml-auto">
+                  {c.entity_type}
+                </span>
               </div>
-            </CardContent>
-          </Card>
-        </TabsContent>
-
-        {/* Signals Tab */}
-        <TabsContent value="signals" className="space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            {signals.map((signal) => (
-              <Card key={signal.id}>
-                <CardContent className="p-4">
-                  <div className="flex items-center justify-between mb-2">
-                    <h3 className="font-semibold text-sm">{signal.name}</h3>
-                    <Badge variant="outline" className="text-xs">
-                      {signal.source}
-                    </Badge>
-                  </div>
-                  <div className="text-2xl font-bold mb-1">{signal.value}</div>
-                  <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                    <TrendingUp
-                      className={`h-3 w-3 ${signal.trend === "up" ? "text-green-500" : "text-red-500"}`}
-                    />
-                    {signal.trend === "up" ? "Increasing" : "Decreasing"}
-                  </div>
-                </CardContent>
-              </Card>
             ))}
           </div>
-        </TabsContent>
-
-        {/* Situations Tab */}
-        <TabsContent value="situations" className="space-y-4">
-          <div className="space-y-4">
-            {situations.map((situation) => (
-              <Card key={situation.id}>
-                <CardContent className="p-4">
-                  <div className="flex items-center justify-between mb-2">
-                    <h3 className="font-semibold">{situation.title}</h3>
-                    <div className="flex gap-2">
-                      <Badge variant={situation.severity === "high" ? "destructive" : "secondary"}>
-                        {situation.severity}
-                      </Badge>
-                      <Badge variant="outline">{situation.status}</Badge>
-                    </div>
-                  </div>
-                  <p className="text-sm text-muted-foreground mb-2">{situation.description}</p>
-                  <div className="text-xs text-muted-foreground">
-                    Created {new Date(situation.created).toLocaleDateString()}
-                  </div>
-                </CardContent>
-              </Card>
+        </div>
+      )}
+      {rel.related.length > 0 && (
+        <div>
+          <p className="text-xs font-semibold text-muted-foreground uppercase mb-2">
+            Related ({rel.related.length})
+          </p>
+          <div className="space-y-1.5">
+            {rel.related.map((r: any, i: number) => (
+              <div key={i} className="p-2.5 border rounded-lg bg-card flex items-center gap-3">
+                <p className="text-sm">{r.display_name}</p>
+                <span className="text-[10px] text-muted-foreground capitalize ml-auto">
+                  {r.relation} · {r.entity_type}
+                </span>
+              </div>
             ))}
           </div>
-        </TabsContent>
+        </div>
+      )}
+      {!rel.parent && rel.children.length === 0 && rel.related.length === 0 && (
+        <EmptyLayer message="No relationships found for this entity." />
+      )}
+    </div>
+  );
+}
 
-        {/* Context Tab */}
-        <TabsContent value="context" className="space-y-4">
-          <Card>
-            <CardHeader>
-              <CardTitle>Linked Artifacts</CardTitle>
-              <CardDescription>
-                Documents, emails, and other context related to this entity
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-3">
-                <div className="flex items-center gap-3 p-3 border rounded">
-                  <FileText className="h-5 w-5 text-blue-500" />
-                  <div className="flex-1">
-                    <p className="font-medium">Q1 Roadmap.pdf</p>
-                    <p className="text-sm text-muted-foreground">Last modified 2 days ago</p>
-                  </div>
-                  <Button variant="outline" size="sm">
-                    View
-                  </Button>
-                </div>
-                <div className="flex items-center gap-3 p-3 border rounded">
-                  <MessageSquare className="h-5 w-5 text-green-500" />
-                  <div className="flex-1">
-                    <p className="font-medium">Email: Contract Discussion</p>
-                    <p className="text-sm text-muted-foreground">From CTO, 1 week ago</p>
-                  </div>
-                  <Button variant="outline" size="sm">
-                    View
-                  </Button>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </TabsContent>
-
-        {/* AI Memory Tab */}
-        <TabsContent value="memory" className="space-y-4">
-          <Card>
-            <CardHeader>
-              <CardTitle>AI Session Memory</CardTitle>
-              <CardDescription>
-                Relevant AI conversations and insights about this entity
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-3">
-                <div className="p-4 border rounded">
-                  <div className="flex items-center gap-2 mb-2">
-                    <Brain className="h-4 w-4" />
-                    <span className="font-medium">Strategy Discussion</span>
-                    <Badge variant="outline" className="text-xs">
-                      High Relevance
-                    </Badge>
-                  </div>
-                  <p className="text-sm text-muted-foreground mb-2">
-                    "Discussed expansion into AI services, CTO expressed interest in ML
-                    consulting..."
-                  </p>
-                  <div className="text-xs text-muted-foreground">
-                    January 28, 2024 • IQ Hub Session #1234
-                  </div>
-                </div>
-                <div className="p-4 border rounded">
-                  <div className="flex items-center gap-2 mb-2">
-                    <Brain className="h-4 w-4" />
-                    <span className="font-medium">Contract Review</span>
-                    <Badge variant="outline" className="text-xs">
-                      Medium Relevance
-                    </Badge>
-                  </div>
-                  <p className="text-sm text-muted-foreground mb-2">
-                    "Reviewed current SLA terms, identified opportunities for premium support..."
-                  </p>
-                  <div className="text-xs text-muted-foreground">
-                    January 25, 2024 • IQ Hub Session #1198
-                  </div>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </TabsContent>
-
-        {/* Actions Tab */}
-        <TabsContent value="actions" className="space-y-4">
-          <Card>
-            <CardHeader>
-              <CardTitle>Executed Actions</CardTitle>
-              <CardDescription>
-                Actions taken by the system on behalf of this entity
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-3">
-                <div className="flex items-center gap-3 p-3 border rounded">
-                  <Zap className="h-5 w-5 text-green-500" />
-                  <div className="flex-1">
-                    <p className="font-medium">Scheduled follow-up call</p>
-                    <p className="text-sm text-muted-foreground">
-                      Automated based on deal velocity signal
-                    </p>
-                  </div>
-                  <div className="text-right text-sm text-muted-foreground">
-                    <div>2 hours ago</div>
-                    <div className="text-xs">Approved</div>
-                  </div>
-                </div>
-                <div className="flex items-center gap-3 p-3 border rounded">
-                  <Users className="h-5 w-5 text-blue-500" />
-                  <div className="flex-1">
-                    <p className="font-medium">Updated contact information</p>
-                    <p className="text-sm text-muted-foreground">
-                      Synced from LinkedIn profile changes
-                    </p>
-                  </div>
-                  <div className="text-right text-sm text-muted-foreground">
-                    <div>1 day ago</div>
-                    <div className="text-xs">Auto-executed</div>
-                  </div>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </TabsContent>
-      </Tabs>
+function EmptyLayer({ message }: { message: string }) {
+  return (
+    <div className="flex flex-col items-center justify-center py-12 text-muted-foreground">
+      <Database className="w-8 h-8 mb-3 opacity-30" />
+      <p className="text-sm">{message}</p>
     </div>
   );
 }
