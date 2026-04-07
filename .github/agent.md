@@ -8,7 +8,7 @@ name:
 description:
 ---
 
-# IntegrateWise - Universal Cognitive Operating System
+# IntegrateWise - A Knowledge Workspace over the Spine, powered by AI
 
 ## Agent Context Document
 
@@ -20,7 +20,7 @@ description:
 
 ## 1. Executive Summary
 
-IntegrateWise is a **Universal Cognitive Operating System** — an AI-powered Knowledge Workspace that fundamentally changes how organizations work with their tools, data, and AI.
+IntegrateWise is a **Knowledge Workspace built on the Spine, powered by governed AI** — a platform that fundamentally changes how organizations work with their tools, data, and AI.
 
 **Core Philosophy**: _"AI That Thinks in Context, Waits for Approvals"_
 

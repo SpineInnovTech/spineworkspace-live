@@ -19,7 +19,7 @@ This document is **derived from the codebase** — config files, gateway routes,
 | **Subtitle**        | Your tools, your AI, your data, your context, your memory — none of them know each other. |
 | **Philosophy**      | AI That Thinks in Context, Waits for Approvals                                            |
 | **Organization**    | IntegrateWise LLP, Bengaluru, India                                                       |
-| **Category**        | Universal Cognitive Operating System                                                      |
+| **Category**        | Knowledge Workspace                                                                       |
 | **Context version** | 3.7                                                                                       |
 
 ---

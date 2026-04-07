@@ -5,7 +5,7 @@
 
 ## Repository Overview
 
-This is the **IntegrateWise OS** unified monorepo — the world's first Universal Cognitive Operating System. All directories have been consolidated into a single structure.
+This is the **IntegrateWise OS** unified monorepo — a Knowledge Workspace built on the Spine, powered by governed AI. All directories have been consolidated into a single structure.
 
 **Infrastructure (LOCKED):** Supabase (Auth + PostgreSQL + pgVector) | Cloudflare (Workers + Pages + Queues + D1 + R2). **Deployment:** Cloudflare only — repo connected to GitHub; push to main triggers Pages + Workers. No GitHub Actions for deploy; all secrets in Cloudflare Dashboard (Pages env, Worker secrets). See docs/SECRETS_CHECKLIST.md. Doppler optional for local dev.
 

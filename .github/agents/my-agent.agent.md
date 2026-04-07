@@ -11,7 +11,7 @@ description:
 # My Agent
 
 INTEGRATEWISE
-Universal Cognitive Operating System
+A Knowledge Workspace over the Spine, powered by AI
 PROPOSED SYSTEM — COMPLETE TECHNICAL SPECIFICATION
 
 AI-Powered Knowledge Workspace
@@ -22,7 +22,7 @@ Version 1.0 | February 2026
 Confidential
 
 1. Executive Summary
-   IntegrateWise is a Universal Cognitive Operating System — an AI-powered Knowledge Workspace that fundamentally changes how organizations work with their tools, data, and AI. It is the first application since 1945 to complete the full loop of human approval and post-approval agent execution with audit rails and evidence backing.
+   IntegrateWise is a Knowledge Workspace built on the Spine, powered by governed AI — an AI-powered platform that fundamentally changes how organizations work with their tools, data, and AI. It is the first application since 1945 to complete the full loop of human approval and post-approval agent execution with audit rails and evidence backing.
 
 CORE PHILOSOPHY
 “AI That Thinks in Context, Waits for Approvals”

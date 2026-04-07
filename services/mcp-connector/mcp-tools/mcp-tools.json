@@ -3,7 +3,7 @@
   "server": {
     "name": "integratewise-mcp",
     "version": "1.0.0",
-    "description": "IntegrateWise Universal Cognitive Operating System — MCP Server. Provides Spine-driven tool discovery, context queries, and governed action execution."
+    "description": "IntegrateWise Universal Knowledge Workspace — MCP Server. Provides Spine-driven tool discovery, context queries, and governed action execution."
   },
   "tools": [
     {

@@ -103,7 +103,7 @@
 
 ### Press Release Structure
 
-**Headline:** IntegrateWise Launches Universal Cognitive Operating System for Customer Success Teams
+**Headline:** IntegrateWise Launches Knowledge Workspace for Customer Success Teams
 
 **Subhead:** New platform connects 51 SaaS tools, resolves customer identities, and surfaces actionable insights — reducing CSM data gathering by 70%.
 
