@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import {
   Bell,
   X,
@@ -20,8 +20,10 @@ import {
   ChevronRight,
   Volume2,
   VolumeX,
+  Brain,
 } from "lucide-react";
 import { EmptyState } from "@/components/ui/empty-state";
+import { apiFetch } from "@/lib/api-client";
 
 export interface Notification {
   id: string;
@@ -227,51 +229,49 @@ interface NotificationCenterProps {
 }
 
 export function NotificationCenter({ isOpen, onClose, onNavigate }: NotificationCenterProps) {
-  const [notifications, setNotifications] = useState<Notification[]>(initialNotifications);
+  const [notifications, setNotifications] = useState<Notification[]>([]);
   const [filter, setFilter] = useState<"all" | "unread" | "critical">("all");
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [liveNotifications, setLiveNotifications] = useState<Notification[]>([]);
   const panelRef = useRef<HTMLDivElement>(null);
 
-  // Simulate real-time notifications
+  // Fetch real signals from Twin/Intelligence API
+  const fetchSignals = useCallback(async () => {
+    try {
+      const res = await apiFetch<{ signals?: any[] }>(
+        "/api/v1/intelligence/signals",
+        {},
+        "NotificationSignals"
+      );
+      const signals = res.signals || [];
+      const mapped: Notification[] = signals.map((s: any) => ({
+        id: s.id || `signal-${Date.now()}-${Math.random()}`,
+        type:
+          s.severity === "critical"
+            ? ("critical" as const)
+            : s.severity === "high"
+              ? ("warning" as const)
+              : ("info" as const),
+        category: "system" as const,
+        title: s.title || s.signal_type || "Signal",
+        message: s.description || `${s.entity_type || "Entity"} signal detected`,
+        timestamp: s.created_at ? new Date(s.created_at).toLocaleString() : "Just now",
+        read: false,
+        actionLabel: "View",
+        actor: s.generated_by || "Twin",
+        actorInitials: "TW",
+      }));
+      setNotifications(mapped.length > 0 ? mapped : initialNotifications);
+    } catch {
+      // Fallback to demo notifications if API fails
+      setNotifications(initialNotifications);
+    }
+  }, []);
+
   useEffect(() => {
-    if (!isOpen) return;
-
-    const liveMessages: Notification[] = [
-      {
-        id: `live-${Date.now()}-1`,
-        type: "success",
-        category: "workflow",
-        title: "New Lead Routing (APAC) executed",
-        message: "3 new leads routed to regional sales reps",
-        timestamp: "Just now",
-        read: false,
-        actor: "System",
-        actorInitials: "SY",
-      },
-      {
-        id: `live-${Date.now()}-2`,
-        type: "info",
-        category: "sales",
-        title: "New activity: Vikram Rao logged a call",
-        message: "Call with TechFlow Solutions — 15 min duration",
-        timestamp: "Just now",
-        read: false,
-        actor: "Vikram Rao",
-        actorInitials: "VR",
-      },
-    ];
-
-    const timer = setTimeout(() => {
-      const newNotif = liveMessages[Math.floor(Math.random() * liveMessages.length)];
-      newNotif.id = `live-${Date.now()}`;
-      setLiveNotifications((prev) => [newNotif, ...prev]);
-      setNotifications((prev) => [newNotif, ...prev]);
-    }, 8000);
-
-    return () => clearTimeout(timer);
-  }, [isOpen, notifications.length]);
+    if (isOpen) fetchSignals();
+  }, [isOpen, fetchSignals]);
 
   // Close on click outside
   useEffect(() => {

@@ -93,5 +93,6 @@
   "editor.suggest.preview": true,
   "markdown.preview.linkify": false,
   "rest-client.previewResponseInUntitledDocument": true,
-  "markdown.preview.breaks": true
+  "markdown.preview.breaks": true,
+  "kiroAgent.notifications.agent.success": true
 }
