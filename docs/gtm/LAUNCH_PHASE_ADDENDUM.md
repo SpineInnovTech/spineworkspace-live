@@ -281,3 +281,159 @@ These are sold through sales conversations, not self-serve. Pricing and details 
 ---
 
 _This addendum is the bridge between strategy and execution. The positioning framework is the what. This addendum is the when and the how. Both are required to ship correctly._
+
+---
+
+## DAY 1 WEBSITE SHIP CHECKLIST
+
+Use this as the QA punch list before pushing to Cloudflare Pages. Every item must be verified.
+
+### Hero Section
+
+- [ ] Primary CTA: "Book a Demo" (NOT "Start Free")
+- [ ] Secondary CTA: "Join Early Access" (email capture form)
+- [ ] No "No credit card" copy anywhere on the page
+- [ ] No "Connect your first tool in 2 minutes" copy anywhere
+- [ ] Headline: "Every AI remembers. Only IntegrateWise remembers the truth."
+- [ ] Sub-headline references $67B hallucination problem
+
+### Entity 360 Demo Section
+
+- [ ] Static JSON component (Option A) rendering Acme Corporation with 6 layers
+- [ ] Truth, Context, Signals, Memory, Goals, Relationships all visible
+- [ ] Twin Insight card with evidence chain and confidence score
+- [ ] No live API calls — all data from static JSON file
+
+### Three Doors Section
+
+- [ ] Account Success door → links to /account-success (full page)
+- [ ] Business Ops door → links to /business-ops (full page)
+- [ ] Personal Space door → links to /personal (waitlist page, NOT live product)
+
+### Surface Pages
+
+- [ ] /account-success: 3 tier sections (No Twin → Basic Twin → Full Twin + TruthLayer), CTA = "Book a Demo"
+- [ ] /business-ops: 3 tier sections, CTA = "Book a Demo"
+- [ ] /personal: Full content (5 products, 3 tiers) but CTA = "Join the Waitlist"
+
+### Pricing Page
+
+- [ ] 3 tiers shown: Starter / Growth / Command
+- [ ] Geo-pricing toggle: India (INR) / UAE (USD) / Enterprise (USD)
+- [ ] Starter tier: "Join Early Access" button (not "Start Free")
+- [ ] Growth tier: "Talk to Sales" button
+- [ ] Command tier: "Talk to Sales" button
+- [ ] Sync entitlements visible (sync interval, connectors, records, history)
+- [ ] TruthLayer access row: Read-only / Limited write / Full TruthLayer
+- [ ] FAQ section with 8+ questions
+
+### Connector Count
+
+- [ ] Number on homepage matches actual production-tested count from 4-point audit
+- [ ] Connectors page (if built): Live connectors = green badge, Coming Soon = gray badge
+
+### TruthLayer Section
+
+- [ ] Visual flow diagram: AI proposes → Triage Bot → Human Approves → Spine Truth
+- [ ] No live demo of TruthLayer (visual/diagram only until 4-step verification passes)
+- [ ] Competitive comparison table showing "Auto" vs "Triage → Approval → Truth"
+
+### Footer
+
+- [ ] 4-column layout: Brand, Platform, Company, Resources
+- [ ] Social links: Twitter/X, LinkedIn, GitHub
+- [ ] Legal links: Privacy, Terms, Cookies
+- [ ] Copyright: 2026 IntegrateWise
+
+### Technical
+
+- [ ] All pages render on mobile (< 640px)
+- [ ] Open Graph meta tags on every page
+- [ ] Page title and description set for SEO
+- [ ] No console errors in browser dev tools
+- [ ] Loads under 3 seconds on 4G connection
+
+### What Must NOT Be On The Site At Launch
+
+- [ ] No "Start Free" buttons
+- [ ] No "No credit card" messaging
+- [ ] No "Connect your first tool in 2 minutes"
+- [ ] No live product signup flow
+- [ ] No Personal Space as a live product (waitlist only)
+- [ ] No interactive Entity 360 with live API calls (static JSON only)
+
+---
+
+## FIRST 3 PILOT TARGET PROFILES
+
+Book these within 7 days of site going live. These are the highest-probability first conversations based on your network, expertise, and product readiness.
+
+### Pilot 1: Mid-Market SaaS CS Team
+
+| Attribute           | Target                                                                                     |
+| ------------------- | ------------------------------------------------------------------------------------------ |
+| Company             | B2B SaaS, 50-200 employees, $5M-$30M ARR                                                   |
+| Buyer               | VP Customer Success or Head of CS Ops                                                      |
+| Team size           | 3-10 CSMs managing 30-80 accounts each                                                     |
+| Pain                | CSMs check 5-8 tools daily, no unified account view, reactive churn detection              |
+| Stack               | Salesforce or HubSpot + Zendesk or Intercom + Stripe + Slack                               |
+| Entry product       | SuccessPilot (Basic Twin) — health scoring, risk flags, next-best-action                   |
+| Upgrade path        | SuccessPilot → ChurnShield → SuccessCommand                                                |
+| Why first           | They feel the pain daily. Fastest path to champion-led adoption. You speak their language. |
+| Demo focus          | Connect their CRM, show Entity 360 for one of their accounts, show a Twin trigger firing   |
+| Qualifying question | "How much time does your team spend gathering data before a QBR?"                          |
+
+### Pilot 2: Founder / Operator You Know Personally
+
+| Attribute           | Target                                                                                                                                  |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Company             | 10-50 person company, any industry                                                                                                      |
+| Buyer               | Founder, CEO, or COO (direct purchase, no procurement)                                                                                  |
+| Pain                | Checks 8-12 tabs every morning, no single view of the business                                                                          |
+| Stack               | Stripe + HubSpot/Pipedrive + Slack + Google Sheets + 3-5 other tools                                                                    |
+| Entry product       | OpsCore (Full Twin) — unified business Entity 360, weekly briefs                                                                        |
+| Upgrade path        | Already at top tier. Expand to team seats.                                                                                              |
+| Why second          | You are the proof point. Show them YOUR dashboard running YOUR business on IntegrateWise. Founder-to-founder credibility is unbeatable. |
+| Demo focus          | Show your own OpsCore dashboard. "This is how I run IntegrateWise. Same platform, your business."                                       |
+| Qualifying question | "How many tabs do you have open right now?"                                                                                             |
+
+### Pilot 3: MuleSoft / Salesforce Network Contact
+
+| Attribute           | Target                                                                                                                                                                                 |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Company             | MuleSoft partner or Salesforce ecosystem company                                                                                                                                       |
+| Buyer               | Solution Architect, Technical CSM, or Partner Manager                                                                                                                                  |
+| Pain                | Managing complex integration accounts across Salesforce + Anypoint + Zendesk + multiple client systems                                                                                 |
+| Stack               | Salesforce + MuleSoft Anypoint + Zendesk + Amplitude + Slack                                                                                                                           |
+| Entry product       | ArchitectIQ (No Twin) → SuccessPilot (Basic Twin)                                                                                                                                      |
+| Upgrade path        | ArchitectIQ → SuccessPilot → ChurnShield                                                                                                                                               |
+| Why third           | Your credibility is highest here. You built the Spine to save an $8M red account. This is your origin story. MuleSoft accounts are complex enough to showcase Entity 360's full power. |
+| Demo focus          | Show ArchitectIQ integration landscape mapping, then Entity 360 with all 6 layers for a complex account                                                                                |
+| Qualifying question | "How do you track the technical health of your customer's integration landscape?"                                                                                                      |
+
+### Outreach Sequence (Same for All 3)
+
+**Day 1 (LinkedIn DM or email):**
+"[Name], I built something that solves a problem I think you deal with daily. [One sentence about their specific pain]. Would a 15-minute walkthrough be worth your time this week?"
+
+**Day 3 (Follow-up if no response):**
+"Quick follow-up — I can show you [specific thing relevant to their role] in under 15 minutes. [Calendar link]"
+
+**Day 7 (Final follow-up):**
+"Last note — we're opening early access to [X] people this month. If the timing isn't right now, happy to keep you in the loop. [Waitlist link]"
+
+### Success Criteria for Pilots
+
+A pilot is successful if:
+
+1. They connect at least 1 tool during the demo or within 48 hours
+2. They see their own data in Entity 360 (not demo data)
+3. They say "this would save me [X] hours per week" or equivalent
+4. They agree to a 30-day trial or paid Starter subscription
+5. They provide a testimonial quote or agree to be a reference
+
+If 2 out of 3 pilots meet criteria 1-3, the product-market fit signal is strong enough to proceed to Phase 2 outreach at scale.
+
+---
+
+_This addendum + the positioning framework + the product catalog + the platform features doc = the complete GTM system. Freeze these documents. Build to them. Ship._
