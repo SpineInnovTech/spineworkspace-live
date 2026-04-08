@@ -1,6 +1,6 @@
 # BizOps Go-to-Market Strategy
 
-> GTM plan for IntegrateWise BizOps Suite — the second wedge after MuleSoft Account Success.
+> GTM plan for IntegrateWise Business Ops — universal operational visibility for anyone running a business.
 
 ---
 

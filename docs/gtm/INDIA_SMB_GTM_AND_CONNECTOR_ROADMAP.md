@@ -9,11 +9,11 @@
 
 1. **Daily money** — ₹999/mo × 1000 users = ₹10L/mo recurring. No 6-month sales cycle.
 2. **Massive TAM** — 63M+ MSMEs in India. Every one of them juggles 5-6 apps.
-3. **Word of mouth** — One shopkeeper tells 10 others. CA tells 50 clients.
+3. **Word of mouth** — One business owner tells 10 others. CA tells 50 clients.
 4. **Self-serve** — No demo needed. Connect WhatsApp + Tally, see value in 5 minutes.
 5. **Enterprise starts here** — CTO tries Personal workspace → rolls out to team → enterprise deal.
 
-## THE PAIN (every Indian businessman)
+## THE PAIN (every Indian business owner)
 
 ```
 Morning routine:
@@ -21,7 +21,7 @@ Morning routine:
 2. Open Tally to check yesterday's sales
 3. Open PhonePe/GPay to verify payments
 4. Open Google Sheets to update credit ledger
-5. Call delivery boy to confirm route
+5. Call logistics partner to confirm route
 6. Check Amazon Seller Central for online orders
 7. Reply to JustDial leads
 
@@ -60,13 +60,13 @@ One view shows:
 
 ### Wave 2 — Growth (Week 3-4) — India payments + accounting
 
-| #   | Connector          | Effort | Why                               |
-| --- | ------------------ | ------ | --------------------------------- |
-| 6   | Tally Prime API    | 3 days | #1 accounting in India, 7M+ users |
-| 7   | Telegram Bot API   | 1 day  | Business groups, channels         |
-| 8   | Google My Business | 2 days | Reviews, messages, local SEO      |
-| 9   | PhonePe Business   | 2 days | UPI payment data                  |
-| 10  | Vyapar / Khatabook | 2 days | Credit tracking for small shops   |
+| #   | Connector          | Effort | Why                                   |
+| --- | ------------------ | ------ | ------------------------------------- |
+| 6   | Tally Prime API    | 3 days | #1 accounting in India, 7M+ users     |
+| 7   | Telegram Bot API   | 1 day  | Business groups, channels             |
+| 8   | Google My Business | 2 days | Reviews, messages, local SEO          |
+| 9   | PhonePe Business   | 2 days | UPI payment data                      |
+| 10  | Vyapar / Khatabook | 2 days | Credit tracking for retail businesses |
 
 ### Wave 3 — Scale (Month 2) — E-commerce + leads
 
@@ -95,7 +95,7 @@ One view shows:
 ```
 Step 1: "What do you do?"
 
-├── 🛒 "I run a shop / retail business"
+├── 🛒 "I run a retail / trading business"
 ├── 📦 "I sell online"
 ├── ✂️ "I run a service business" (salon, repair, clinic, CA)
 ├── 🚚 "I'm a distributor / wholesaler"
@@ -108,7 +108,7 @@ Step 1: "What do you do?"
 
 Step 2: "Connect your tools" (shows relevant connectors only)
 
-Shop owner sees: WhatsApp, Tally, Razorpay, Google Sheets, PhonePe
+Retail business sees: WhatsApp, Tally, Razorpay, Google Sheets, PhonePe
 Online seller sees: Shopify/Amazon, Razorpay, Shiprocket, WhatsApp
 Service business sees: WhatsApp, Calendar, Razorpay, Google My Business
 Professional sees: WhatsApp, Tally, Google Drive, Calendar, Razorpay
@@ -122,7 +122,7 @@ Step 4: Dashboard with real data
 
 ## SCHEMA PER BUSINESS TYPE
 
-### Shop / Retail
+### Retail / Trading Business
 
 ```
 Entity types: customer, order, payment, product, credit_entry, supplier
@@ -177,12 +177,12 @@ Priority fields:
 
 ## PRICING (India SMB)
 
-| Plan     | Price           | For whom               | Includes                                               |
-| -------- | --------------- | ---------------------- | ------------------------------------------------------ |
-| Free     | ₹0              | Try it                 | 10 entities, 1 connector, daily sync                   |
-| Starter  | ₹999/mo ($12)   | Small shop, freelancer | 100 entities, 3 connectors, 4h sync                    |
-| Growth   | ₹2,999/mo ($36) | Growing business       | 500 entities, 5 connectors, 1h sync, Twin triggers     |
-| Business | ₹7,999/mo ($96) | Multi-location, team   | 2000 entities, 10 connectors, 15min sync, all features |
+| Plan     | Price           | For whom             | Includes                                               |
+| -------- | --------------- | -------------------- | ------------------------------------------------------ |
+| Free     | ₹0              | Try it               | 10 entities, 1 connector, daily sync                   |
+| Starter  | ₹999/mo ($12)   | Retail, freelancer   | 100 entities, 3 connectors, 4h sync                    |
+| Growth   | ₹2,999/mo ($36) | Growing business     | 500 entities, 5 connectors, 1h sync, Twin triggers     |
+| Business | ₹7,999/mo ($96) | Multi-location, team | 2000 entities, 10 connectors, 15min sync, all features |
 
 Annual: 20% off (2 months free)
 
@@ -197,9 +197,9 @@ Annual: 20% off (2 months free)
 | WhatsApp groups         | Business owner groups, CA groups, trader groups  | Free          |
 | CA / Accountant network | CAs recommend to 50+ clients each                | Revenue share |
 | JustDial / IndiaMART    | Advertise as "business management tool"          | ₹5-10K/mo     |
-| YouTube (Hindi)         | "How I run my shop from one app" tutorials       | Free          |
+| YouTube (Hindi)         | "How I run my business from one app" tutorials   | Free          |
 | Instagram Reels         | Quick demos showing WhatsApp → Tally → Dashboard | Free          |
-| Google Ads (Hindi)      | "dukaan management app", "business app"          | ₹10-20K/mo    |
+| Google Ads (Hindi)      | "business management app", "business app"        | ₹10-20K/mo    |
 | Referral program        | ₹500 credit per referral                         | Variable      |
 | Local business events   | Chamber of Commerce, trade associations          | Free          |
 
@@ -213,7 +213,7 @@ Same 10 triggers, different context:
 | ------------------- | -------------------------------- | -------------------------------------------- |
 | health_drop         | Account health dropped 15 points | Customer hasn't ordered in 30 days           |
 | renewal_approaching | Contract renewal in 45 days      | Credit payment due in 7 days                 |
-| engagement_drop     | No activity for 30 days          | Regular customer stopped ordering            |
+| engagement_drop     | No activity for 30 days          | Regular customer stopped placing orders      |
 | arr_change          | ARR dropped 22%                  | Monthly sales down 20%                       |
 | support_escalation  | 5+ open tickets                  | 3+ complaints on WhatsApp                    |
 | signal_cluster      | Multiple signals firing          | Payment failed + order cancelled + complaint |
@@ -247,4 +247,4 @@ Enterprise pays $999/mo for Salesforce + Zendesk integration.
 Indian SMB pays ₹999/mo for WhatsApp + Tally + Razorpay integration.
 
 Both get the same architecture. Both get Entity 360. Both get governed AI.
-One pays in dollars. One pays in rupees. Both pay every month.
+One pays in dollars. One pays in rupees. Both generate recurring revenue.

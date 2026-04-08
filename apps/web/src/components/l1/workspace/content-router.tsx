@@ -175,7 +175,7 @@ const CS_MAP: Record<string, () => Promise<any>> = {
   "ai-chat": genericModules.aiChat,
   "fabric-admin": csModules.fabricAdmin,
   settings: csModules.settings,
-  // Product Views (MuleSoft Account Success Family)
+  // Product Views (Account Success Family)
   "csm-hub": csModules.csmAccountsHub,
   "intelligence-center": csModules.intelligenceCenter,
   "strategic-success": csModules.strategicAccountSuccess,

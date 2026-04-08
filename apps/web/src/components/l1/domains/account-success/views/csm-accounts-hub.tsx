@@ -1,6 +1,6 @@
 /**
- * CSM Accounts Hub — Daily operating view for CSMs
- * MuleSoft Account Success Product Family
+ * CSM Accounts Hub — Daily operating view
+ * Account Success Product Family
  */
 import React from "react";
 import { useWorkspaceEntities } from "@/hooks/use-workspace-entities";
@@ -71,7 +71,7 @@ export function CSMAccountsHub() {
   if (isLoading)
     return (
       <div className="flex items-center justify-center h-64 text-muted-foreground">
-        Loading CSM Hub...
+        Loading Accounts Hub...
       </div>
     );
 

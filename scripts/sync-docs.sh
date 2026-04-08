@@ -4,10 +4,12 @@
 # Usage:
 #   ./scripts/sync-docs.sh /path/to/integratewise-docs
 #
-# This:
-# 1. Copies MD content to the VitePress content directory
-# 2. Adds VitePress frontmatter to each file
-# 3. Generates the sidebar config for the internal section
+# Features:
+# 1. Copies MD content with VitePress frontmatter injection
+# 2. Auto-generates sidebar config from actual files (no hardcoding)
+# 3. Cleans stale files (removed from source → removed from target)
+# 4. Generates internal landing page (index.md)
+# 5. Idempotent — safe to run repeatedly
 #
 # The VitePress site handles rendering, navigation, and auth.
 
@@ -24,194 +26,310 @@ if [ ! -d "$DOCS_REPO" ]; then
   exit 1
 fi
 
-echo "Syncing to VitePress docs site..."
+echo "╔══════════════════════════════════════════════╗"
+echo "║  IntegrateWise Docs Sync → VitePress        ║"
+echo "╚══════════════════════════════════════════════╝"
+echo ""
 echo "  Source: $SOURCE/"
 echo "  Target: $INTERNAL/"
 echo ""
 
-# Create VitePress-compatible directory structure
-mkdir -p "$INTERNAL/architecture"
-mkdir -p "$INTERNAL/product"
-mkdir -p "$INTERNAL/gtm"
-mkdir -p "$INTERNAL/operations"
-mkdir -p "$INTERNAL/design"
-mkdir -p "$INTERNAL/playbooks"
-mkdir -p "$INTERNAL/runbooks"
+# ─── Category mapping: source folder → target folder + display name ──────────
+declare -A CATEGORY_MAP
+CATEGORY_MAP=(
+  ["tech"]="architecture|Architecture"
+  ["product"]="product|Product"
+  ["gtm"]="gtm|Go-To-Market"
+  ["operations"]="operations|Operations"
+  ["design"]="design|Design"
+  ["playbooks"]="playbooks|Playbooks"
+  ["runbooks"]="runbooks|Runbooks"
+)
 
-# Function: copy MD file with VitePress frontmatter
+# ─── Create target directories ───────────────────────────────────────────────
+for key in "${!CATEGORY_MAP[@]}"; do
+  IFS='|' read -r target_dir display_name <<< "${CATEGORY_MAP[$key]}"
+  mkdir -p "$INTERNAL/$target_dir"
+done
+
+# ─── Sync function: copy MD with VitePress frontmatter ───────────────────────
 sync_file() {
   local src="$1"
   local dest="$2"
   local title
-  
-  # Extract title from first # heading or filename
-  title=$(grep -m1 "^# " "$src" 2>/dev/null | sed 's/^# //' || basename "$src" .md)
-  
-  # Write file with frontmatter if it doesn't already have it
+
+  # Extract title from first # heading, fallback to filename
+  title=$(grep -m1 "^# " "$src" 2>/dev/null | sed 's/^# //' || echo "")
+  if [ -z "$title" ]; then
+    title=$(basename "$src" .md | sed 's/_/ /g; s/-/ /g')
+  fi
+  # Escape quotes in title
+  title=$(echo "$title" | sed 's/"/\\"/g')
+
+  # Skip if source hasn't changed (compare content hash)
+  if [ -f "$dest" ]; then
+    local src_hash dest_hash
+    src_hash=$(md5 -q "$src" 2>/dev/null || md5sum "$src" | cut -d' ' -f1)
+    # Strip frontmatter from dest before comparing
+    dest_hash=$(sed '1{/^---$/!q;};1,/^---$/d' "$dest" | md5 -q 2>/dev/null || sed '1{/^---$/!q;};1,/^---$/d' "$dest" | md5sum | cut -d' ' -f1)
+    if [ "$src_hash" = "$dest_hash" ]; then
+      return 1  # no change
+    fi
+  fi
+
+  # Write file with frontmatter
   if head -1 "$src" | grep -q "^---"; then
-    # Already has frontmatter, copy as-is
     cp "$src" "$dest"
   else
-    # Add VitePress frontmatter
     {
       echo "---"
       echo "title: \"$title\""
       echo "editLink: false"
+      echo "lastUpdated: true"
       echo "---"
       echo ""
       cat "$src"
     } > "$dest"
   fi
+  return 0
 }
 
-# Sync each category
-echo "Syncing tech/ → internal/architecture/"
-for f in "$SOURCE/tech/"*.md; do
-  [ -f "$f" ] && sync_file "$f" "$INTERNAL/architecture/$(basename "$f")" && echo "  ✓ $(basename "$f")"
+# ─── Sync each category ─────────────────────────────────────────────────────
+SYNCED=0
+SKIPPED=0
+DELETED=0
+
+for source_dir in "${!CATEGORY_MAP[@]}"; do
+  IFS='|' read -r target_dir display_name <<< "${CATEGORY_MAP[$source_dir]}"
+  
+  echo "── $display_name ($source_dir/ → internal/$target_dir/)"
+  
+  if [ ! -d "$SOURCE/$source_dir" ]; then
+    echo "   ⚠ Source directory not found, skipping"
+    continue
+  fi
+
+  # Track which files exist in source
+  declare -A SOURCE_FILES
+  SOURCE_FILES=()
+
+  for f in "$SOURCE/$source_dir/"*.md; do
+    [ -f "$f" ] || continue
+    local_name=$(basename "$f")
+    
+    # Skip README.md files (they're index pages, not content)
+    if [ "$local_name" = "README.md" ]; then
+      continue
+    fi
+
+    SOURCE_FILES["$local_name"]=1
+
+    if sync_file "$f" "$INTERNAL/$target_dir/$local_name"; then
+      echo "   ✓ $local_name (updated)"
+      SYNCED=$((SYNCED + 1))
+    else
+      SKIPPED=$((SKIPPED + 1))
+    fi
+  done
+
+  # Clean stale files in target that no longer exist in source
+  for f in "$INTERNAL/$target_dir/"*.md; do
+    [ -f "$f" ] || continue
+    local_name=$(basename "$f")
+    if [ -z "${SOURCE_FILES[$local_name]+x}" ]; then
+      rm "$f"
+      echo "   ✗ $local_name (removed — no longer in source)"
+      DELETED=$((DELETED + 1))
+    fi
+  done
+
+  unset SOURCE_FILES
+  echo ""
 done
 
-echo ""
-echo "Syncing product/"
-for f in "$SOURCE/product/"*.md; do
-  [ -f "$f" ] && sync_file "$f" "$INTERNAL/product/$(basename "$f")" && echo "  ✓ $(basename "$f")"
-done
+# ─── Auto-generate sidebar config from actual files ──────────────────────────
+echo "── Generating sidebar config..."
 
-echo ""
-echo "Syncing gtm/"
-for f in "$SOURCE/gtm/"*.md; do
-  [ -f "$f" ] && sync_file "$f" "$INTERNAL/gtm/$(basename "$f")" && echo "  ✓ $(basename "$f")"
-done
+generate_sidebar_items() {
+  local dir="$1"
+  local vitepress_path="$2"
+  local first=true
 
-echo ""
-echo "Syncing operations/"
-for f in "$SOURCE/operations/"*.md; do
-  [ -f "$f" ] && sync_file "$f" "$INTERNAL/operations/$(basename "$f")" && echo "  ✓ $(basename "$f")"
-done
+  for f in "$dir/"*.md; do
+    [ -f "$f" ] || continue
+    local name=$(basename "$f" .md)
+    local title=$(grep -m1 "^title:" "$f" 2>/dev/null | sed 's/^title: *"//; s/"$//' || echo "")
+    if [ -z "$title" ]; then
+      title=$(grep -m1 "^# " "$f" 2>/dev/null | sed 's/^# //' || echo "$name")
+    fi
+    # Truncate long titles for sidebar
+    if [ ${#title} -gt 50 ]; then
+      title="${title:0:47}..."
+    fi
+    # Escape for JSON
+    title=$(echo "$title" | sed 's/"/\\"/g')
 
-echo ""
-echo "Syncing design/"
-for f in "$SOURCE/design/"*.md; do
-  [ -f "$f" ] && sync_file "$f" "$INTERNAL/design/$(basename "$f")" && echo "  ✓ $(basename "$f")"
-done
+    if [ "$first" = true ]; then
+      first=false
+    else
+      echo ","
+    fi
+    printf "      { text: '%s', link: '%s/%s' }" "$title" "$vitepress_path" "$name"
+  done
+}
 
-echo ""
-echo "Syncing playbooks/"
-for f in "$SOURCE/playbooks/"*.md; do
-  [ -f "$f" ] && sync_file "$f" "$INTERNAL/playbooks/$(basename "$f")" && echo "  ✓ $(basename "$f")"
-done
-
-echo ""
-echo "Syncing runbooks/"
-for f in "$SOURCE/runbooks/"*.md; do
-  [ -f "$f" ] && sync_file "$f" "$INTERNAL/runbooks/$(basename "$f")" && echo "  ✓ $(basename "$f")"
-done
-
-# Generate VitePress sidebar config snippet for internal section
-echo ""
-echo "Generating sidebar config..."
-
-cat > "$INTERNAL/_sidebar.ts" << 'SIDEBAR'
+{
+  cat << 'HEADER'
 // Auto-generated by sync-docs.sh — do not edit manually
 // Import this in .vitepress/config.ts → sidebar → '/internal/'
+// Last synced: SYNC_TIMESTAMP
 
 export const internalSidebar = [
-  {
-    text: 'Architecture',
-    collapsed: false,
-    items: [
-      { text: 'Architecture Decisions', link: '/internal/architecture/ARCHITECTURE_DECISIONS' },
-      { text: 'System Data Flow', link: '/internal/architecture/SYSTEM_DATA_FLOW_AND_TWIN_ACTIVATION' },
-      { text: 'Entity 360 + Twin Scoring', link: '/internal/architecture/ENTITY_360_TWIN_TRIGGER_SCORING_GUARDRAILS' },
-      { text: 'Identity Resolution', link: '/internal/architecture/ENTITY_DEDUP_AND_IDENTITY_RESOLUTION' },
-      { text: 'AI Memory & Triage', link: '/internal/architecture/FLOW_C_AI_MEMORY_AND_TRIAGE' },
-      { text: 'Spine → Twin Boundary', link: '/internal/architecture/SPINE_TO_TWIN_BOUNDARY' },
-      { text: 'Firebase Spec', link: '/internal/architecture/FIREBASE_ARCHITECTURE_SPEC' },
-      { text: 'Account Success Flow', link: '/internal/architecture/ACCOUNT_SUCCESS_FLOW_TRACE' },
-      { text: 'BizOps Flow Trace', link: '/internal/architecture/FLOW_TRACE_AND_BIZOPS_STEPS' },
-    ]
-  },
-  {
-    text: 'Product',
-    collapsed: true,
-    items: [
-      { text: 'Platform Features', link: '/internal/product/PLATFORM_FEATURES_COMPLETE' },
-      { text: 'Solutions & Product', link: '/internal/product/SOLUTIONS_AND_PRODUCT' },
-      { text: 'Product Family', link: '/internal/product/MULESOFT_PRODUCT_FAMILY' },
-      { text: 'Slide Deck', link: '/internal/product/PRODUCT_SLIDE_DECK' },
-      { text: 'CS + BizOps Wedge', link: '/internal/product/PRODUCT_DECK_CS_AND_BIZOPS_WEDGE' },
-      { text: 'Feature Deck', link: '/internal/product/FEATURE_DECK_MULESOFT_ACCOUNT_SUCCESS' },
-    ]
-  },
-  {
-    text: 'Go-To-Market',
-    collapsed: true,
-    items: [
-      { text: 'Account Success GTM', link: '/internal/gtm/MULESOFT_ACCOUNT_SUCCESS_GTM' },
-      { text: 'BizOps GTM', link: '/internal/gtm/BIZOPS_GTM' },
-      { text: 'India SMB GTM', link: '/internal/gtm/INDIA_SMB_GTM_AND_CONNECTOR_ROADMAP' },
-      { text: 'UAE FZE GTM', link: '/internal/gtm/UAE_SMB_FZE_GTM' },
-      { text: 'Selling Deck', link: '/internal/gtm/SELLING_DECK_MULESOFT_ACCOUNT_SUCCESS' },
-      { text: 'Sales Content', link: '/internal/gtm/SALES_AND_MARKETING_CONTENT' },
-      { text: 'Website Playbook', link: '/internal/gtm/WEBSITE_AND_MARKETING_PLAYBOOK' },
-    ]
-  },
-  {
-    text: 'Operations',
-    collapsed: true,
-    items: [
-      { text: 'API Reference', link: '/internal/operations/API_REFERENCE' },
-      { text: 'Deployment Guide', link: '/internal/operations/DEPLOYMENT_GUIDE' },
-      { text: 'Developer Onboarding', link: '/internal/operations/DEVELOPER_ONBOARDING' },
-      { text: 'Onboarding Spec', link: '/internal/operations/ONBOARDING_TO_SYNC_SPECIFICATION' },
-      { text: 'Verification Checklist', link: '/internal/operations/VERIFICATION_ACCOUNT_SUCCESS_AND_BIZOPS' },
-      { text: 'UI Defect Plan', link: '/internal/operations/UI_DEFECT_AND_REORG_PLAN' },
-      { text: 'Change Manifest', link: '/internal/operations/CHANGE_MANIFEST_FOR_LIVE_REPO' },
-    ]
-  },
-  {
-    text: 'Design',
-    collapsed: true,
-    items: [
-      { text: 'Figma Context', link: '/internal/design/FIGMA_DESIGN_CONTEXT' },
-      { text: 'Marketing Deck', link: '/internal/design/MASTER_MARKETING_DECK' },
-    ]
-  },
-  {
-    text: 'Playbooks',
-    collapsed: true,
-    items: [
-      { text: 'Connector Go-Live', link: '/internal/playbooks/connector-go-live' },
-      { text: 'Release Readiness', link: '/internal/playbooks/release-readiness' },
-      { text: 'Tenant Onboarding', link: '/internal/playbooks/tenant-onboarding-and-initial-hydration' },
-    ]
-  },
-  {
-    text: 'Runbooks',
-    collapsed: true,
-    items: [
-      { text: 'OAuth Troubleshooting', link: '/internal/runbooks/connector-oauth-troubleshooting' },
-      { text: 'Data Recovery', link: '/internal/runbooks/data-recovery' },
-      { text: 'Deployment & Rollback', link: '/internal/runbooks/deployment-and-rollback' },
-      { text: 'Incident Response', link: '/internal/runbooks/incident-response' },
-      { text: 'Sync Failure & DLQ', link: '/internal/runbooks/sync-failure-and-dlq-redrive' },
-    ]
-  },
-]
-SIDEBAR
+HEADER
 
-# Count
+  FIRST_SECTION=true
+  # Ordered sections for sidebar
+  for section_key in tech product gtm operations design playbooks runbooks; do
+    IFS='|' read -r target_dir display_name <<< "${CATEGORY_MAP[$section_key]}"
+    target_path="$INTERNAL/$target_dir"
+    
+    # Skip empty directories
+    file_count=$(find "$target_path" -name "*.md" 2>/dev/null | wc -l | tr -d ' ')
+    if [ "$file_count" = "0" ]; then
+      continue
+    fi
+
+    if [ "$FIRST_SECTION" = true ]; then
+      FIRST_SECTION=false
+    else
+      echo ","
+    fi
+
+    # Determine collapsed state (first section open, rest collapsed)
+    collapsed="true"
+    if [ "$section_key" = "tech" ]; then
+      collapsed="false"
+    fi
+
+    printf "  {\n"
+    printf "    text: '%s',\n" "$display_name"
+    printf "    collapsed: %s,\n" "$collapsed"
+    printf "    items: [\n"
+    generate_sidebar_items "$target_path" "/internal/$target_dir"
+    printf "\n    ]\n"
+    printf "  }"
+  done
+
+  echo ""
+  echo "]"
+} > "$INTERNAL/_sidebar.ts"
+
+# Replace timestamp placeholder
+TIMESTAMP=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+sed -i.bak "s/SYNC_TIMESTAMP/$TIMESTAMP/" "$INTERNAL/_sidebar.ts" && rm -f "$INTERNAL/_sidebar.ts.bak"
+
+echo "   ✓ _sidebar.ts generated"
+
+# ─── Generate internal landing page ──────────────────────────────────────────
+echo ""
+echo "── Generating internal docs landing page..."
+
+cat > "$INTERNAL/index.md" << 'LANDING'
+---
+title: Internal Documentation
+editLink: false
+layout: doc
+---
+
+# IntegrateWise Internal Documentation
+
+> Product docs for the System of Context, governed AI, and connected operations.
+
+---
+
+## 🕸️ Architecture
+
+Learn how IntegrateWise links accounts, people, documents, signals, and actions into one operating model. The Spine, Entity 360, Twin Trigger Engine, and 8-stage pipeline.
+
+→ [Architecture Decisions](/internal/architecture/ARCHITECTURE_DECISIONS)
+→ [System Data Flow](/internal/architecture/SYSTEM_DATA_FLOW_AND_TWIN_ACTIVATION)
+→ [Entity 360 + Twin Scoring](/internal/architecture/ENTITY_360_TWIN_TRIGGER_SCORING_GUARDRAILS)
+
+## 📦 Product
+
+What we sell. Features, solutions, product family, and the complete platform spec.
+
+→ [Platform Features (Complete)](/internal/product/PLATFORM_FEATURES_COMPLETE)
+→ [Solutions & Product](/internal/product/SOLUTIONS_AND_PRODUCT)
+
+## 🛡️ Governed AI
+
+See how proposals stay evidence-backed, approval-gated, and traceable before any action reaches a system or customer.
+
+→ [AI Memory & Triage](/internal/architecture/FLOW_C_AI_MEMORY_AND_TRIAGE)
+→ [Spine → Twin Boundary](/internal/architecture/SPINE_TO_TWIN_BOUNDARY)
+
+## 🔌 Connectors & GTM
+
+Understand how CRM, support, billing, collaboration, and internal knowledge systems come together. Plus go-to-market strategy for India SMB, UAE FZE, and Enterprise.
+
+→ [India SMB GTM](/internal/gtm/INDIA_SMB_GTM_AND_CONNECTOR_ROADMAP)
+→ [UAE FZE GTM](/internal/gtm/UAE_SMB_FZE_GTM)
+
+## 🧪 Operations & Rollout
+
+Use onboarding, implementation, and governance docs to roll IntegrateWise into revenue and operations teams.
+
+→ [Deployment Guide](/internal/operations/DEPLOYMENT_GUIDE)
+→ [Developer Onboarding](/internal/operations/DEVELOPER_ONBOARDING)
+→ [API Reference](/internal/operations/API_REFERENCE)
+
+## 📋 Playbooks & Runbooks
+
+Step-by-step guides for common operations and incident response.
+
+→ [Connector Go-Live](/internal/playbooks/connector-go-live)
+→ [Incident Response](/internal/runbooks/incident-response)
+
+---
+
+::: info Core Principles
+- **Product first**: the workspace and outcomes should be easy to understand on first read.
+- **Context before intelligence**: AI only becomes useful when the underlying context is linked and stable.
+- **Govern before act**: recommendations stay reviewable, explainable, and auditable.
+- **Connectors inform, but do not define truth**: source systems contribute signals while IntegrateWise maintains the operating model.
+:::
+
+---
+
+*Need help? Email: connect@integratewise.ai*
+LANDING
+
+echo "   ✓ index.md generated"
+
+# ─── Summary ─────────────────────────────────────────────────────────────────
 TOTAL=$(find "$INTERNAL" -name "*.md" | wc -l | tr -d ' ')
 echo ""
-echo "✅ Done. $TOTAL pages synced to VitePress."
-echo ""
-echo "Sidebar config generated at: $INTERNAL/_sidebar.ts"
+echo "╔══════════════════════════════════════════════╗"
+echo "║  Sync Complete                               ║"
+echo "╠══════════════════════════════════════════════╣"
+printf "║  Updated:  %-4s pages                        ║\n" "$SYNCED"
+printf "║  Unchanged:%-4s pages                        ║\n" "$SKIPPED"
+printf "║  Removed:  %-4s stale pages                  ║\n" "$DELETED"
+printf "║  Total:    %-4s pages in VitePress            ║\n" "$TOTAL"
+echo "╚══════════════════════════════════════════════╝"
 echo ""
 echo "To use in VitePress config.ts:"
-echo "  import { internalSidebar } from '../docs/internal/_sidebar'"
-echo "  sidebar: { '/internal/': internalSidebar }"
 echo ""
-echo "Next steps:"
-echo "  cd $DOCS_REPO"
-echo "  git add docs/internal/"
-echo "  git commit -m 'sync: internal docs from integratewise-live'"
-echo "  git push"
+echo "  import { internalSidebar } from '../docs/internal/_sidebar'"
+echo ""
+echo "  export default defineConfig({"
+echo "    themeConfig: {"
+echo "      sidebar: {"
+echo "        '/internal/': internalSidebar"
+echo "      }"
+echo "    }"
+echo "  })"
+echo ""
+echo "Next:"
+echo "  cd $DOCS_REPO && git add docs/internal/ && git commit -m 'sync: internal docs' && git push"

@@ -17,17 +17,20 @@ IntegrateWise connects all the tools a business uses (Salesforce, Zendesk, Strip
 
 ### Who it's for
 
-**Primary (CS Wedge):**
+**Account Success (universal — MuleSoft is a focus vertical):**
 
-- Customer Success Managers who check 8 tools every morning to understand one account
-- CS Leaders who need portfolio-level visibility across 200+ accounts
-- VP CS / CCO who need retention forecasting for board reporting
+- MuleSoft partners and integration account managers (deep domain expertise)
+- Anyone managing accounts, clients, customers, patients, students, tenants
+- CSMs at SaaS companies, CAs managing client portfolios, hotel managers, freelancers
+- Managers who need portfolio visibility across all accounts
+- Executives who need retention forecasting and revenue-at-risk visibility
 
-**Secondary (BizOps Wedge):**
+**Business Ops (universal — any business):**
 
 - Founders who open 12 tabs every morning to understand their business
 - COOs who need cross-functional operational visibility
 - CIOs/CTOs who need integration health and data quality metrics
+- Agency owners, freelancers, retail business owners — anyone running a business
 
 ### The core philosophy
 
@@ -120,9 +123,9 @@ IntegrateWise connects all the tools a business uses (Salesforce, Zendesk, Strip
 
 **Section 2 — Pain Cards (3 columns)**
 
-- Card 1: "I check 8 tools every morning to understand one account." — Every CSM
-- Card 2: "Our AI said Acme was healthy. They churned 30 days later." — VP of CS
-- Card 3: "By the time I spot a risk, the customer is already gone." — Founder, 40 accounts
+- Card 1: "I check 8 tools every morning to understand one account." — Every CSM, every CA, every account manager
+- Card 2: "Our AI said Acme was healthy. They churned 30 days later." — VP of CS, agency owner, hotel chain manager
+- Card 3: "By the time I spot a risk, the customer is already gone." — Founder, freelancer, retail business owner
 - Style: Quote marks, italic text, attribution below. Cards with subtle border.
 
 **Section 3 — Live Entity 360 Demo**
@@ -230,16 +233,17 @@ Same pricing table as Section 6 but with:
 
 These are the screens that will appear as product previews on the website once you have real data. Design them now so they're ready.
 
-### Screen 1: CSM Accounts Hub
+### Screen 1: Accounts Hub (Universal)
 
 Layout:
 
 - Top: "My Day" header with date
-- Row 1: 4 stat cards (Engagements Today, Tasks Due, Open Risks, Renewals 30d)
-- Row 2: 3 KPI cards (Avg Health Score, Total ARR, Account Count)
+- Row 1: 4 stat cards (Engagements Today, Tasks Due, Open Risks, Renewals/Due Dates)
+- Row 2: 3 KPI cards (Avg Health Score, Total Value, Account Count)
 - Row 3: Health filter pills (All / Healthy / At-Risk / Critical)
-- Main: Account list — each row shows: account name, industry, CSM name, ARR, health score badge
+- Main: Account list — each row shows: account name, industry/type, owner, key metric, health score badge
 - Right sidebar or bottom: AI Signals section with purple accent
+- Note: This same layout works for SaaS accounts, CA clients, hotel properties, or freelance projects
 
 ### Screen 2: Entity 360 View
 
@@ -280,23 +284,23 @@ Layout:
   - Matched fields as green pills (email, domain, name)
   - Action buttons: [Merge] [Keep Separate] [Defer]
 
-### Screen 5: Intelligence Center (CS Leader)
+### Screen 5: Intelligence Center (Portfolio Manager)
 
 Layout:
 
 - Top: 6 KPI cards in a row
 - Middle left: Health distribution bar (green/orange/red segments with legend)
-- Middle right: Team performance table (CSM name, accounts, avg health, ARR, at-risk count)
+- Middle right: Team performance table (owner name, accounts, avg health, value, at-risk count)
 - Bottom: "Accounts Needing Attention" list sorted by worst health
 
-### Screen 6: Founder Cockpit (BizOps)
+### Screen 6: Ops Cockpit (Business Ops)
 
 Layout:
 
-- Top: 6 mini KPI cards (MRR, Pipeline, Clients, Open Deals, Tasks, AI Signals)
+- Top: 6 mini KPI cards (key metrics customized to business type)
 - Middle left: "What needs your attention" — AI signals with purple accent
-- Middle right: Active deals sorted by value
-- Bottom: Client health sorted by worst first
+- Middle right: Active deals/clients/projects sorted by value
+- Bottom: Account/client health sorted by worst first
 
 ---
 

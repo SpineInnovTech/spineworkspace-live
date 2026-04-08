@@ -170,7 +170,7 @@ function AccountRow({ account: a, expanded, onToggle }: { account: AccountMaster
                   { l: "Account Executive", v: a.accountExecutive },
                   { l: "Solutions Architect", v: a.solutionsArchitect },
                   { l: "Exec Sponsor (Customer)", v: a.executiveSponsorCustomer },
-                  { l: "Exec Sponsor (MuleSoft)", v: a.executiveSponsorMuleSoft },
+                  { l: "Exec Sponsor (Platform)", v: a.executiveSponsorMuleSoft },
                   { l: "Engagement Cadence", v: a.engagementCadence },
                   { l: "Last Engagement", v: a.lastEngagementDate },
                   { l: "Next Engagement", v: a.nextEngagementDue },

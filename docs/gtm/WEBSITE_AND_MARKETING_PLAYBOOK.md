@@ -10,52 +10,55 @@
 
 | Page                      | URL                        | Purpose                                      | CTA                            |
 | ------------------------- | -------------------------- | -------------------------------------------- | ------------------------------ |
-| Homepage                  | `/`                        | Hero + value prop + social proof             | "Start Free Trial"             |
-| Product — Account Success | `/product/account-success` | CSM Hub, Intelligence Center, Strategic      | "Book a Demo"                  |
-| Product — BizOps          | `/product/bizops`          | Founder Cockpit, CEO/COO/CIO views           | "Start Free Trial"             |
+| Homepage                  | `/`                        | Hero + value prop + social proof             | "Start Free"                   |
+| Product — Account Success | `/product/account-success` | Accounts Hub, Intelligence Center, Strategic | "Book a Demo"                  |
+| Product — Business Ops    | `/product/bizops`          | Ops Cockpit, Executive Suite                 | "Start Free"                   |
 | Platform                  | `/platform`                | Entity 360, Twin, Identity Resolution, Trust | "See Architecture"             |
-| Connectors                | `/connectors`              | Searchable grid of 51 connectors             | "Connect Your Stack"           |
-| Pricing                   | `/pricing`                 | Tier comparison table                        | "Start Free" / "Talk to Sales" |
+| Solutions                 | `/solutions`               | Industry use cases (SaaS, Finance, SMB, etc) | "See Your Industry"            |
+| Connectors                | `/connectors`              | Searchable grid of 51+ connectors            | "Connect Your Stack"           |
+| Pricing                   | `/pricing`                 | Tier comparison (India, UAE, Enterprise)     | "Start Free" / "Talk to Sales" |
 | Blog                      | `/blog`                    | Thought leadership, tutorials, case studies  | "Subscribe"                    |
 | Docs                      | `/docs`                    | API reference, setup guides, connector docs  | —                              |
-| About                     | `/about`                   | Team, mission, investors                     | "Join Us"                      |
+| About                     | `/about`                   | Team, mission, story                         | "Join Us"                      |
 | Security                  | `/security`                | SOC 2, RLS, encryption, compliance           | "Download Whitepaper"          |
 
 ### Homepage Sections (scroll order)
 
-1. **Hero** — "Every system connected. Every entity understood." + demo video thumbnail
-2. **Pain strip** — "Your CSMs check 8 tools to understand 1 account."
-3. **How it works** — 3-step: Connect → Resolve → Act (animated)
-4. **Product surfaces** — CSM Hub / Intelligence Center / Strategic (tabbed preview)
-5. **Entity 360 demo** — interactive assembled profile with source badges
-6. **Connector grid** — logo wall of 51 connectors with "See all" link
-7. **Social proof** — design partner logos + quote carousel
-8. **Pricing teaser** — "Starts at $499/mo" with link to full pricing
-9. **CTA** — "Start your free trial in 2 minutes"
+1. **Hero** — "Your tools don't talk to each other. Your AI doesn't know context. You are the bridge. The Human API." + email signup
+2. **Pain strip** — 3 pain cards (CSM, founder, retail business owner — universal)
+3. **Entity 360 demo** — interactive assembled profile (the conversion weapon)
+4. **How it works** — 3-step: Connect → Resolve → Reason (animated)
+5. **Two products** — Account Success / Business Ops (tabbed preview)
+6. **Industry applications** — SaaS, Finance, Hospitality, SMB, Freelancer (show universality)
+7. **Numbers** — 51 connectors, 150+ entity types, 10 triggers, 6 layers
+8. **Pricing** — Multi-market (India ₹999, UAE $49, Enterprise $299)
+9. **Founder close** — Personal letter + email signup
 
 ---
 
 ## SEO Strategy
 
-### Primary Keywords (Account Success wedge)
+### Primary Keywords (Account Success — universal)
 
-| Keyword                        | Volume   | Difficulty | Intent        |
-| ------------------------------ | -------- | ---------- | ------------- |
-| customer success platform      | 2,400/mo | High       | Commercial    |
-| customer health score software | 880/mo   | Medium     | Commercial    |
-| CSM tools                      | 1,200/mo | Medium     | Informational |
-| account health monitoring      | 590/mo   | Low        | Commercial    |
-| QBR preparation tool           | 320/mo   | Low        | Commercial    |
-| churn prediction software      | 1,100/mo | Medium     | Commercial    |
+| Keyword                        | Volume   | Difficulty | Intent     |
+| ------------------------------ | -------- | ---------- | ---------- |
+| account management software    | 3,200/mo | Medium     | Commercial |
+| client management tool         | 2,800/mo | Medium     | Commercial |
+| customer health score software | 880/mo   | Medium     | Commercial |
+| account health monitoring      | 590/mo   | Low        | Commercial |
+| business intelligence tool     | 4,100/mo | High       | Commercial |
+| client relationship management | 1,900/mo | Medium     | Commercial |
 
-### Secondary Keywords (BizOps wedge)
+### Secondary Keywords (Business Ops + India/UAE)
 
-| Keyword                   | Volume   | Difficulty | Intent        |
-| ------------------------- | -------- | ---------- | ------------- |
-| founder dashboard         | 720/mo   | Low        | Commercial    |
-| business operating system | 1,600/mo | Medium     | Informational |
-| SaaS metrics dashboard    | 1,400/mo | Medium     | Commercial    |
-| startup KPI tracker       | 480/mo   | Low        | Commercial    |
+| Keyword                       | Volume   | Difficulty | Intent        |
+| ----------------------------- | -------- | ---------- | ------------- |
+| founder dashboard             | 720/mo   | Low        | Commercial    |
+| business operating system     | 1,600/mo | Medium     | Informational |
+| SaaS metrics dashboard        | 1,400/mo | Medium     | Commercial    |
+| business management app       | 5,200/mo | Medium     | Commercial    |
+| business management app India | 1,100/mo | Low        | Commercial    |
+| client management India       | 480/mo   | Low        | Commercial    |
 
 ### Technical SEO Checklist
 
@@ -103,18 +106,18 @@
 
 ### Press Release Structure
 
-**Headline:** IntegrateWise Launches Knowledge Workspace for Customer Success Teams
+**Headline:** IntegrateWise Launches Universal Knowledge Workspace for Account Success and Business Ops
 
-**Subhead:** New platform connects 51 SaaS tools, resolves customer identities, and surfaces actionable insights — reducing CSM data gathering by 70%.
+**Subhead:** New platform connects 51+ tools, resolves entity identities, and surfaces evidence-backed insights — for any industry, any size, any domain.
 
 **Body paragraphs:**
 
-1. Problem statement (data fragmentation in CS)
+1. Problem statement (data fragmentation is universal — SaaS, SMB, freelancers, everyone)
 2. Solution overview (Entity 360, Twin Trigger Engine, 51 connectors)
-3. Key differentiators (identity resolution, trust layer, edge deployment)
-4. Design partner quote
-5. Availability and pricing
+3. Two products: Account Success + Business Ops (universal application)
+4. Key differentiators (identity resolution, trust layer, approval-based memory)
+5. Multi-market pricing (India ₹999, UAE $49, Enterprise $299)
 6. Founder quote on mission
 7. Company boilerplate
 
-**Distribution:** TechCrunch, SaaStr blog, Product Hunt, Hacker News, CS-specific newsletters (TheSuccessLeague, Vitally blog, Gain Grow Retain).
+**Distribution:** TechCrunch, SaaStr blog, Product Hunt, Hacker News, YourStory (India), Gulf News (UAE), industry-specific newsletters.

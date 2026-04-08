@@ -94,21 +94,22 @@ IntegrateWise connects every tool you use into one workspace. It normalizes your
 ### Slide 8: Who It's For
 
 ```
-EVERYDAY BUSINESS
-├── Shopkeeper (WhatsApp + Tally + UPI)
+ACCOUNT SUCCESS (any industry — MuleSoft is a focus vertical)
+├── MuleSoft Partner (Salesforce + Anypoint + Zendesk)
+├── SaaS CSM (Salesforce + Zendesk + Stripe)
+├── CA / Accountant (Tally + WhatsApp + Razorpay)
+├── Hotel Manager (PMS + Booking.com + WhatsApp)
+├── Freelancer (Gmail + Sheets + Razorpay)
+├── Agency Owner (HubSpot + Slack + Stripe)
+├── School Principal (ClassPlus + WhatsApp + Sheets)
+├── Clinic Owner (Practo + WhatsApp + Calendar)
+├── Real Estate Manager (NoBroker + WhatsApp + Razorpay)
+
+BUSINESS OPS (any business)
+├── SaaS Founder (Stripe + HubSpot + Slack + GitHub)
+├── Retail Business Owner (WhatsApp + Tally + UPI)
 ├── Distributor (routes + credit + inventory)
-├── Service business (appointments + payments + reviews)
-├── Online seller (Amazon + Shopify + shipping)
-
-PROFESSIONAL
-├── CA / Accountant (clients + invoices + documents)
-├── IT Professional (Jira + GitHub + Slack + monitoring)
-├── Student (assignments + notes + deadlines)
-
-ENTERPRISE
-├── CSM (Salesforce + Zendesk + Stripe + Gmail)
-├── Founder / CEO (HubSpot + Stripe + Slack + GitHub)
-├── COO / CIO / RevOps / Finance
+├── CEO / COO / CIO (cross-functional visibility)
 ```
 
 "Same Spine. Same Entity 360. Same Twin. Different connectors. Different price."
@@ -205,11 +206,11 @@ Revenue target: $13.5K MRR by week 16 (India + UAE combined)
 
 ### Product Surfaces
 
-- **CSM Hub**: Daily operating view for Customer Success Managers
-- **Intelligence Center**: Portfolio management for CS leaders
-- **Strategic View**: Executive dashboard for VP CS / CCO
-- **Founder Cockpit**: Daily cockpit for founders
-- **CEO / COO / CIO Views**: Executive suite
+- **Accounts Hub**: Daily operating view — works for CSMs, CAs, hotel managers, freelancers, anyone managing accounts
+- **Intelligence Center**: Portfolio management for managers and leaders in any industry
+- **Strategic View**: Executive dashboard for VP, C-suite, board
+- **Ops Cockpit**: Daily cockpit for founders and operators
+- **Executive Suite**: CEO / COO / CIO views
 - **Entity Browser**: Universal search across all entity types
 - **Knowledge Hub**: Memories, Triage Inbox, Sessions, Topics, Search
 - **Duplicate Resolution**: Side-by-side merge review
@@ -264,8 +265,8 @@ No credit card. Connect your first tool in 2 minutes.
 ### India SMB
 
 - "WhatsApp + Tally + Razorpay — one screen."
-- "Aapke saare tools ek jagah." (All your tools in one place)
-- "₹999/month mein poora business ek dashboard pe."
+- "All your tools in one place — connected and intelligent."
+- "₹999/month — your entire business on one dashboard."
 
 ### UAE FZE
 
