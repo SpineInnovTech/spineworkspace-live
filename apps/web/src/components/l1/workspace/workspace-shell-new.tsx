@@ -16,6 +16,7 @@ import { useState, useEffect, useCallback } from "react";
 import { useNavigate, useLocation } from "react-router";
 import { motion, AnimatePresence } from "motion/react";
 import { FadeIn, StaggerChildren, StaggerItem, SlideUp, ScaleIn } from "@/components/common/motion";
+import { apiFetch } from "@/lib/api-client";
 import {
   LayoutDashboard,
   Search,
@@ -266,7 +267,27 @@ export function WorkspaceShellNew({
   }, [pathFromUrl, activePath]);
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
   const [notificationOpen, setNotificationOpen] = useState(false);
+  const [signalCount, setSignalCount] = useState(0);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+
+  // Fetch signal count for notification badge
+  useEffect(() => {
+    const fetchCount = async () => {
+      try {
+        const res = await apiFetch<{ signals?: any[] }>(
+          "/api/v1/intelligence/signals",
+          {},
+          "SignalCount"
+        );
+        setSignalCount(res.signals?.length || 0);
+      } catch {
+        /* silent */
+      }
+    };
+    fetchCount();
+    const interval = setInterval(fetchCount, 60000); // refresh every 60s
+    return () => clearInterval(interval);
+  }, []);
 
   // Hydration Fabric status — live indicator in header
   const fabricStatus = useFabricStatus();
@@ -617,7 +638,13 @@ export function WorkspaceShellNew({
                 title="Notifications"
               >
                 <Bell className="w-4 h-4" />
-                <div className="absolute top-1 right-1.5 w-1.5 h-1.5 rounded-full bg-[#F54476] border border-white" />
+                {signalCount > 0 && (
+                  <div className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-[#F54476] border border-white flex items-center justify-center">
+                    <span className="text-[9px] font-bold text-white">
+                      {signalCount > 99 ? "99+" : signalCount}
+                    </span>
+                  </div>
+                )}
               </button>
 
               {/* Pill Profile */}
