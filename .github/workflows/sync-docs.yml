@@ -1,0 +1,34 @@
+name: Sync Internal Docs to VitePress Site
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/**"
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout live repo
+        uses: actions/checkout@v4
+
+      - name: Checkout docs repo
+        uses: actions/checkout@v4
+        with:
+          repository: NirmalPrinceJ/integratewise-docs
+          token: ${{ secrets.DOCS_REPO_TOKEN }}
+          path: integratewise-docs
+
+      - name: Run sync script
+        run: ./scripts/sync-docs.sh integratewise-docs
+
+      - name: Push to docs repo
+        working-directory: integratewise-docs
+        run: |
+          git config user.name "IntegrateWise Bot"
+          git config user.email "bot@integratewise.ai"
+          git add docs/internal/
+          git diff --staged --quiet && echo "No changes to sync" && exit 0
+          git commit -m "sync: internal docs from integratewise-live (auto)"
+          git push
