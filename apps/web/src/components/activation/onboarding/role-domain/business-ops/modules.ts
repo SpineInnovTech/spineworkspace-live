@@ -90,3 +90,6 @@ export const duplicateResolution = () =>
   import("@/components/l1/views/duplicate-resolution-view").then((m) => ({
     default: m.DuplicateResolutionView,
   }));
+
+export const knowledgeHubView = () =>
+  import("@/components/l1/views/knowledge-hub").then((m) => ({ default: m.KnowledgeHub }));
