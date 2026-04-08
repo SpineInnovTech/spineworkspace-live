@@ -24,6 +24,7 @@ How we sell. Three markets, universal products, multi-market pricing.
 - [Account Success GTM](gtm/MULESOFT_ACCOUNT_SUCCESS_GTM.md)
 - [Business Ops GTM](gtm/BIZOPS_GTM.md)
 - [Positioning Framework](gtm/POSITIONING_FRAMEWORK.md)
+- [Launch Phase Addendum (6 Gap Fixes)](gtm/LAUNCH_PHASE_ADDENDUM.md)
 - [India SMB GTM + Connector Roadmap](gtm/INDIA_SMB_GTM_AND_CONNECTOR_ROADMAP.md)
 - [UAE SMB/FZE GTM](gtm/UAE_SMB_FZE_GTM.md)
 - [Selling Deck — Account Success](gtm/SELLING_DECK_MULESOFT_ACCOUNT_SUCCESS.md)

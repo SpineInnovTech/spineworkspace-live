@@ -90,12 +90,14 @@
    - Inter/Regular/18px, #94A3B8, line-height 1.7
 
 4. CTA row (horizontal, 16px gap, centered):
-   - Primary: [Start Free — No Credit Card] — solid Trust Green bg, white text, 12px radius
-   - Secondary: [See How TruthLayer Works] — ghost/outline, 1px Trust Green border, Trust Green text
+   - Primary: [Book a Demo] — solid Trust Green bg, white text, 12px radius
+   - Secondary: [Join Early Access] — ghost/outline, 1px Trust Green border, Trust Green text
 
 5. Trust line below CTAs:
-   "No credit card. Connect your first tool in 2 minutes."
+   "Connect your tools. See the truth. Trust the AI."
    - Inter/Medium/14px, #64748B
+
+**LAUNCH PHASE NOTE:** CTAs change by phase. M1-3: "Book a Demo" + "Join Early Access". M3-6: "Start Free Trial" + "Book a Demo". M6+: "Start Free" + "See How TruthLayer Works". See LAUNCH_PHASE_ADDENDUM.md for details.
 
 **Background visual:**
 
@@ -322,7 +324,8 @@ Layout: Two-column (image left, text right) or single column centered.
 
 - Email input + CTA (centered, same as hero):
   - Input: "Work email" placeholder, dark bg, subtle border
-  - Button: [Enter the Workspace] — solid Trust Green, large, prominent
+  - Button: [Book a Demo] — solid Trust Green, large, prominent
+  - Secondary: [Join Early Access →] — ghost style below
 
 - Trust badges below CTA (horizontal row, centered):
   - SOC-2 Type II (badge icon)
