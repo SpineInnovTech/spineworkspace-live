@@ -86,6 +86,19 @@ function getLazyComponent(
   return lazyCache.get(cacheKey)!;
 }
 
+// Shared views available in ALL domains
+const SHARED_VIEWS: Record<string, () => Promise<any>> = {
+  "entity-browser": () =>
+    import("@/components/l1/views/entity-browser").then((m) => ({ default: m.EntityBrowser })),
+  "entity-360": () => import("@/components/l1/views/Entity360View"),
+  "duplicate-resolution": () =>
+    import("@/components/l1/views/duplicate-resolution-view").then((m) => ({
+      default: m.DuplicateResolutionView,
+    })),
+  "knowledge-hub": () =>
+    import("@/components/l1/views/knowledge-hub").then((m) => ({ default: m.KnowledgeHub })),
+};
+
 // Standard domain modules pattern
 const createDomainWithStandardModules = (
   baseModules: Record<string, () => Promise<any>>,
@@ -93,6 +106,7 @@ const createDomainWithStandardModules = (
 ) => ({
   ...baseModules,
   ...happyPathModules,
+  ...SHARED_VIEWS,
   "fabric-admin": baseModules.fabricAdmin,
   settings: baseModules.settings,
 });
@@ -179,10 +193,7 @@ const CS_MAP: Record<string, () => Promise<any>> = {
   "csm-hub": csModules.csmAccountsHub,
   "intelligence-center": csModules.intelligenceCenter,
   "strategic-success": csModules.strategicAccountSuccess,
-  // Shared views
-  "entity-browser": genericModules.entityBrowser,
-  "entity-360": genericModules.entity360,
-  "duplicate-resolution": genericModules.duplicateResolution,
+  ...SHARED_VIEWS,
 };
 
 const SALES_MAP: Record<string, () => Promise<any>> = {
@@ -199,6 +210,7 @@ const SALES_MAP: Record<string, () => Promise<any>> = {
   ...createHappyPathModules("sales", salesModules),
   "fabric-admin": salesModules.fabricAdmin,
   settings: salesModules.settings,
+  ...SHARED_VIEWS,
 };
 
 const MARKETING_MAP: Record<string, () => Promise<any>> = {
@@ -219,6 +231,7 @@ const MARKETING_MAP: Record<string, () => Promise<any>> = {
   ...createHappyPathModules("marketing", marketingModules),
   "fabric-admin": marketingModules.fabricAdmin,
   settings: marketingModules.settings,
+  ...SHARED_VIEWS,
 };
 
 const REVOPS_MAP: Record<string, () => Promise<any>> = {
@@ -235,6 +248,7 @@ const REVOPS_MAP: Record<string, () => Promise<any>> = {
   ...createHappyPathModules("revops", revopsModules),
   "fabric-admin": revopsModules.fabricAdmin,
   settings: revopsModules.settings,
+  ...SHARED_VIEWS,
 };
 
 const PE_MAP: Record<string, () => Promise<any>> = {
@@ -251,6 +265,7 @@ const PE_MAP: Record<string, () => Promise<any>> = {
   ...createHappyPathModules("pe", productEngineeringModules),
   "fabric-admin": productEngineeringModules.fabricAdmin,
   settings: productEngineeringModules.settings,
+  ...SHARED_VIEWS,
 };
 
 const FINANCE_MAP: Record<string, () => Promise<any>> = {
@@ -275,6 +290,7 @@ const FINANCE_MAP: Record<string, () => Promise<any>> = {
   "finance-decisions": financeModules.financeDecisions,
   "fabric-admin": financeModules.fabricAdmin,
   settings: financeModules.settings,
+  ...SHARED_VIEWS,
 };
 
 const SERVICE_MAP: Record<string, () => Promise<any>> = {
@@ -288,6 +304,7 @@ const SERVICE_MAP: Record<string, () => Promise<any>> = {
   ...createHappyPathModules("service", serviceModules),
   "fabric-admin": serviceModules.fabricAdmin,
   settings: serviceModules.settings,
+  ...SHARED_VIEWS,
 };
 
 const PROCUREMENT_MAP: Record<string, () => Promise<any>> = {
@@ -301,6 +318,7 @@ const PROCUREMENT_MAP: Record<string, () => Promise<any>> = {
   ...createHappyPathModules("procurement", procurementModules),
   "fabric-admin": procurementModules.fabricAdmin,
   settings: procurementModules.settings,
+  ...SHARED_VIEWS,
 };
 
 const IT_ADMIN_MAP: Record<string, () => Promise<any>> = {
@@ -334,6 +352,7 @@ const IT_ADMIN_MAP: Record<string, () => Promise<any>> = {
   "it-admin-decisions": itAdminModules.itAdminDecisions,
   "fabric-admin": itAdminModules.fabricAdmin,
   settings: itAdminModules.settings,
+  ...SHARED_VIEWS,
 };
 
 const STUDENT_TEACHER_MAP: Record<string, () => Promise<any>> = {
@@ -347,6 +366,7 @@ const STUDENT_TEACHER_MAP: Record<string, () => Promise<any>> = {
   ...createHappyPathModules("student", studentTeacherModules),
   "fabric-admin": studentTeacherModules.fabricAdmin,
   settings: studentTeacherModules.settings,
+  ...SHARED_VIEWS,
 };
 
 const PERSONAL_MAP: Record<string, () => Promise<any>> = {
@@ -365,6 +385,7 @@ const PERSONAL_MAP: Record<string, () => Promise<any>> = {
   bookmarks: genericModules.bookmarks,
   "fabric-admin": genericModules.fabricAdmin,
   settings: genericModules.settings,
+  ...SHARED_VIEWS,
 };
 
 // ─── BIZOPS: Super-domain with cross-department access ──────────────────────
@@ -421,10 +442,7 @@ function buildBizOpsMap(): Record<string, () => Promise<any>> {
     "ceo-dashboard": bizopsDomainModules.ceoView,
     "coo-dashboard": bizopsDomainModules.cooView,
     "cio-cto-dashboard": bizopsDomainModules.cioCtoView,
-    // Shared views
-    "entity-browser": genericModules.entityBrowser,
-    "entity-360": genericModules.entity360,
-    "duplicate-resolution": genericModules.duplicateResolution,
+    ...SHARED_VIEWS,
     // Cross-department access
     ...crossDomain,
     // System

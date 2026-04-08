@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import {
   Search,
   Plus,
@@ -38,8 +38,11 @@ import {
   Calendar,
   Brain,
   FileSignature,
+  Database,
+  Ticket,
 } from "lucide-react";
 import type { L1Module } from "@/components/l2/spine/types";
+import { apiFetch } from "@/lib/api-client";
 
 interface CommandPaletteProps {
   isOpen: boolean;
@@ -60,7 +63,50 @@ interface CommandItem {
 export function CommandPalette({ isOpen, onClose, onNavigate, onDeepDive }: CommandPaletteProps) {
   const [query, setQuery] = useState("");
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const [entityResults, setEntityResults] = useState<CommandItem[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  // Live entity search when query is 3+ chars
+  useEffect(() => {
+    if (query.length < 3) {
+      setEntityResults([]);
+      return;
+    }
+    const timer = setTimeout(async () => {
+      try {
+        const qs = new URLSearchParams({ search: query, limit: "8" }).toString();
+        const res = await apiFetch<{ entities?: any[] }>(
+          `/api/v1/workspace/entities?${qs}`,
+          {},
+          "CommandSearch"
+        );
+        const entities = res.entities || [];
+        const typeIcons: Record<string, React.ComponentType<{ className?: string }>> = {
+          account: Building2,
+          contact: Users,
+          deal: DollarSign,
+          opportunity: DollarSign,
+          ticket: Ticket,
+        };
+        setEntityResults(
+          entities.map((e: any) => ({
+            id: `entity-${e.id}`,
+            label: e.name || e.title || e.company || e.email || e.id,
+            description: `${e.entity_type}${e.source ? ` · ${e.source}` : ""}${e.health_score ? ` · Health: ${e.health_score}` : ""}`,
+            icon: typeIcons[e.entity_type] || Database,
+            category: "Entities",
+            action: () => {
+              onNavigate(`/work/entity-360?id=${e.id}`);
+              onClose();
+            },
+          }))
+        );
+      } catch {
+        setEntityResults([]);
+      }
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [query, onNavigate, onClose]);
 
   const nav = (module: L1Module) => {
     onNavigate(module);
@@ -584,12 +630,15 @@ export function CommandPalette({ isOpen, onClose, onNavigate, onDeepDive }: Comm
   ];
 
   const filtered = query
-    ? commands.filter(
-        (c) =>
-          c.label.toLowerCase().includes(query.toLowerCase()) ||
-          c.description?.toLowerCase().includes(query.toLowerCase()) ||
-          c.category.toLowerCase().includes(query.toLowerCase())
-      )
+    ? [
+        ...entityResults,
+        ...commands.filter(
+          (c) =>
+            c.label.toLowerCase().includes(query.toLowerCase()) ||
+            c.description?.toLowerCase().includes(query.toLowerCase()) ||
+            c.category.toLowerCase().includes(query.toLowerCase())
+        ),
+      ]
     : commands;
 
   const grouped = filtered.reduce<Record<string, CommandItem[]>>((acc, item) => {
