@@ -1,6 +1,6 @@
 /**
- * Intelligence Center — Portfolio management for CS leaders
- * MuleSoft Account Success Product Family
+ * Intelligence Center — Portfolio management for managers and leaders
+ * Account Success Product Family
  */
 import React from "react";
 import { useWorkspaceEntities } from "@/hooks/use-workspace-entities";

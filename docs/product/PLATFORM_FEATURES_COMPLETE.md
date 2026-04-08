@@ -347,42 +347,46 @@ Every data point in the system carries provenance.
 
 ## 10. PRODUCT SURFACES
 
-### Account Success Family (CS Wedge)
+### Account Success (Universal Product)
 
-**CSM Accounts Hub** — Daily operating view for individual CSMs
+**Accounts Hub** — Daily operating view for anyone managing accounts
 
-- My Day cards: engagements today, tasks due, open risks, renewals in 30 days
-- My KPIs: average health score, total ARR, account count
+- Works for CSMs, CAs, hotel managers, freelancers, agency owners — anyone with accounts/clients
+- My Day cards: engagements today, tasks due, open risks, upcoming renewals/due dates
+- My KPIs: average health score, total value, account count
 - Health filter: all / healthy / at-risk / critical
 - Account list sorted by health score
 - AI signals section with Twin insights
+- Industry-adaptive: shows ARR for SaaS, invoice status for CAs, booking frequency for hospitality
 
-**Intelligence Center** — Portfolio management for CS leaders
+**Intelligence Center** — Portfolio management for managers and leaders
 
-- 6 KPIs: avg health, total ARR, at-risk ARR, renewals 30d, open risks, AI signals
+- 6 KPIs: avg health, total value, at-risk value, upcoming renewals, open risks, AI signals
 - Health distribution bar (healthy / at-risk / critical with percentages)
-- Team performance table: CSM name, accounts, avg health, ARR managed, at-risk count
+- Team performance table: owner name, accounts, avg health, value managed, at-risk count
 - Accounts needing attention (sorted by worst health)
+- Works for CS Directors, CA firm partners, hotel chain managers, school principals
 
-**Strategic Account Success** — Executive view for VP CS / CCO
+**Strategic View** — Executive dashboard for VP, C-suite, board
 
-- Big 4: total ARR, logo retention %, avg health, ARR renewing 90d
-- ARR by industry horizontal bar chart
+- Big 4: total value, retention %, avg health, value renewing in 90d
+- Value by segment/industry horizontal bar chart
 - Initiative portfolio: active / blocked / total
-- Renewals at risk: accounts with health < 70 renewing in 90 days
+- At-risk accounts: health < 70 with upcoming renewals/due dates
 
-### BizOps Executive Suite
+### Business Ops (Universal Product)
 
-**Founder Ops** — Founder's daily cockpit
+**Ops Cockpit** — Daily operating view for founders and operators
 
-- 6 mini KPIs: MRR, pipeline, clients, open deals, tasks (with overdue count), AI signals
+- 6 mini KPIs customized to business type (MRR/sales/revenue, pipeline, clients, deals, tasks, AI signals)
 - AI signals: "What needs your attention" section
-- Active deals sorted by value
-- Client health sorted by worst first
+- Active deals/clients/projects sorted by value
+- Account/client health sorted by worst first
+- Works for SaaS founders, retail business owners, agency owners, freelancers
 
 **CEO View** — Company-wide dashboard
 
-- Big 4: ARR, pipeline, customers, OKR progress
+- Big 4: revenue, pipeline, customers, OKR progress
 - Critical signals section
 - Strategic objectives with progress bars
 
@@ -515,6 +519,7 @@ The system progressively activates capabilities as data flows in.
 
 | Capability                        | IntegrateWise                                                                              | Gainsight    | Totango      | CDPs                      | Internal dashboards |
 | --------------------------------- | ------------------------------------------------------------------------------------------ | ------------ | ------------ | ------------------------- | ------------------- |
+| Universal (any industry)          | Yes — SaaS, finance, hospitality, SMB, freelancers                                         | CS-only      | CS-only      | Marketing only            | Custom per team     |
 | Unified entity across all sources | Yes (Entity 360)                                                                           | Partial      | Partial      | Marketing only            | No                  |
 | Identity resolution               | S7.5 + HITL                                                                                | Manual       | Manual       | Yes but marketing-focused | No                  |
 | AI with evidence                  | Twin + trust layer                                                                         | Rules only   | Rules only   | No                        | No                  |
@@ -524,5 +529,5 @@ The system progressively activates capabilities as data flows in.
 | Edge deployment                   | 300+ Cloudflare PoPs                                                                       | Cloud only   | Cloud only   | Cloud only                | Depends             |
 | Context (emails, docs)            | Unstructured path                                                                          | No           | No           | No                        | No                  |
 | Multi-AI support                  | Any AI reads from same verified knowledge                                                  | No           | No           | Single vendor             | No                  |
-| Progressive hydration             | B0→B7                                                                                      | No           | No           | No                        | No                  |
+| Multi-market pricing              | ₹999 to $999/mo                                                                            | $2,500/mo+   | $1,200/mo+   | $1,000/mo+                | Engineering cost    |
 | 51 connectors out of box          | Yes                                                                                        | ~30          | ~20          | Varies                    | 0                   |

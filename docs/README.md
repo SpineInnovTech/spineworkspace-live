@@ -6,24 +6,27 @@
 
 ## Product
 
-What we sell. Features, solutions, product family.
+What we sell. 3 surfaces, 20 products, 1 TruthLayer.
 
+- [Product Catalog — 20 Products](product/PRODUCT_CATALOG_20.md)
+- [TruthLayer Spec (Approval-Gated Memory)](product/SPINEVAULT_PRODUCT_SPEC.md)
 - [Platform Features (Complete)](product/PLATFORM_FEATURES_COMPLETE.md)
 - [Solutions & Product Overview](product/SOLUTIONS_AND_PRODUCT.md)
 - [Product Family](product/MULESOFT_PRODUCT_FAMILY.md)
 - [Product Slide Deck](product/PRODUCT_SLIDE_DECK.md)
-- [CS + BizOps Wedge Deck](product/PRODUCT_DECK_CS_AND_BIZOPS_WEDGE.md)
+- [Account Success + Business Ops](product/PRODUCT_DECK_CS_AND_BIZOPS_WEDGE.md)
 - [Feature Deck — Account Success](product/FEATURE_DECK_MULESOFT_ACCOUNT_SUCCESS.md)
 
 ## Go-To-Market
 
-How we sell. Strategy, pricing, sales content.
+How we sell. Three markets, universal products, multi-market pricing.
 
 - [Account Success GTM](gtm/MULESOFT_ACCOUNT_SUCCESS_GTM.md)
-- [BizOps GTM](gtm/BIZOPS_GTM.md)
+- [Business Ops GTM](gtm/BIZOPS_GTM.md)
+- [Positioning Framework](gtm/POSITIONING_FRAMEWORK.md)
 - [India SMB GTM + Connector Roadmap](gtm/INDIA_SMB_GTM_AND_CONNECTOR_ROADMAP.md)
 - [UAE SMB/FZE GTM](gtm/UAE_SMB_FZE_GTM.md)
-- [Selling Deck](gtm/SELLING_DECK_MULESOFT_ACCOUNT_SUCCESS.md)
+- [Selling Deck — Account Success](gtm/SELLING_DECK_MULESOFT_ACCOUNT_SUCCESS.md)
 - [Sales & Marketing Content](gtm/SALES_AND_MARKETING_CONTENT.md)
 - [Website & Marketing Playbook](gtm/WEBSITE_AND_MARKETING_PLAYBOOK.md)
 
@@ -55,8 +58,9 @@ How we run. Deployment, onboarding, API reference, verification.
 
 ## Design
 
-How it looks. Figma context, marketing deck, design tokens.
+How it looks. Figma context, marketing deck, website build spec.
 
+- [Website Figma Build Spec (Complete)](design/WEBSITE_FIGMA_BUILD_SPEC.md)
 - [Figma Design Context](design/FIGMA_DESIGN_CONTEXT.md)
 - [Master Marketing Deck](design/MASTER_MARKETING_DECK.md)
 

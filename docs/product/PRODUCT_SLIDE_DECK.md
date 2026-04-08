@@ -1,122 +1,152 @@
-# IntegrateWise — 15-Slide Product Deck Outline
+# IntegrateWise — 15-Slide Product Deck
 
-> Target audience: Series A investors, enterprise buyers, strategic partners.
+> Target audience: Investors, enterprise buyers, SMB buyers, strategic partners.
+> Universal positioning — not industry-specific.
 
 ---
 
 ## Slide 1: Title
 
 - **IntegrateWise** — A Knowledge Workspace over the Spine, powered by AI
-- Tagline: "A Knowledge Workspace over the Spine, powered by AI."
-- Logo, founding year, website
+- "Your tools don't talk to each other. Your AI doesn't know context. You are the bridge. The Human API."
+- Logo, website
 
-## Slide 2: The Problem
+## Slide 2: The Problem (Universal)
 
-- Enterprises run 50–200 SaaS tools. Data is fragmented across CRM, support, billing, product analytics.
-- CSMs spend 3+ hours/day copy-pasting between tabs to understand a single account.
-- No single system knows who a customer _is_ across all touchpoints.
-- Result: churn surprises, missed expansion, reactive firefighting.
+- Every business runs 5–200 tools. Data is fragmented.
+- A SaaS CSM checks 8 tools to understand one account.
+- An Indian retail business owner checks WhatsApp + Tally + Razorpay + Sheets every morning.
+- A freelancer juggles Gmail + Calendar + Sheets + invoicing.
+- Nobody has a single view of their accounts, clients, or customers.
+- Result: missed signals, reactive firefighting, you are the Human API.
 
-## Slide 3: The Cost of Fragmentation
+## Slide 3: The Cost
 
-| Metric                    | Industry Average | With IntegrateWise |
-| ------------------------- | ---------------- | ------------------ |
-| Time to prep for QBR      | 4.2 hours        | 12 minutes         |
-| Churn prediction accuracy | 38%              | 74%                |
-| Expansion signals caught  | 22%              | 81%                |
-| CSM accounts managed      | 25–40            | 60–80              |
+| Persona               | Time wasted/day | Money lost                        |
+| --------------------- | --------------- | --------------------------------- |
+| SaaS CSM              | 3.2 hours       | Churn surprises, missed expansion |
+| CA / Accountant       | 2.5 hours       | Missed deadlines, compliance risk |
+| Founder (10-person)   | 2 hours         | Blind spots, slow decisions       |
+| Retail business owner | 2-3 hours       | Missed orders, forgotten credits  |
+| Freelancer            | 1.5 hours       | Overdue invoices, dropped clients |
 
 ## Slide 4: Our Solution
 
-- IntegrateWise is a cognitive layer that sits _above_ your stack.
-- 51 connectors pull data from every system. 8-stage pipeline normalizes and resolves entities.
-- Entity 360 assembles a single profile. Twin Trigger Engine reasons over it.
-- Insights surface in role-specific views — CSM Hub, Intelligence Center, Strategic, BizOps.
+- IntegrateWise connects every tool into one workspace.
+- 51 connectors. 8-stage pipeline normalizes and resolves entities.
+- Entity 360 assembles a complete profile. Twin Trigger Engine reasons over it.
+- Two universal products: Account Success + Business Ops.
+- Same platform. Different connectors. Different schemas. Same value.
 
-## Slide 5: Architecture Overview
+## Slide 5: Two Products, One Platform
 
 ```
-[51 Connectors] → [8-Stage Pipeline] → [Spine] → [Entity 360] → [Twin] → [Views]
-     OAuth          Cloudflare Workers   Supabase   Assembly API   Triggers   React
+Account Success                    Business Ops
+───────────────                    ────────────
+"How are my accounts doing?"       "How is my business doing?"
+
+Accounts Hub                       Ops Cockpit
+Intelligence Center                Executive Suite
+Strategic View                     Cross-Functional Hub
+
+        ┌──────────────────────────────┐
+        │     Shared Platform          │
+        │  Entity 360 · Twin Engine    │
+        │  51 Connectors · Trust Layer │
+        │  Identity Resolution · Govern│
+        └──────────────────────────────┘
 ```
 
-- 21 Cloudflare Workers — zero cold starts, 300+ edge locations.
-- Supabase for persistence with RLS tenant isolation.
-- Schema-as-backend-IP: business logic lives in the database.
+## Slide 6: Entity 360
 
-## Slide 6: Demo Flow — Account Sync
+- One API call. Six layers. Complete understanding.
+- Truth + Context + Signals + Memory + Goals + Relationships
+- Works for a SaaS account, a CA's client, a hotel guest, or a freelancer's project
+- < 200ms assembly. Edge-cached. Source-attributed.
 
-1. Salesforce OAuth connected → Loader fetches accounts
-2. Normalizer maps fields → Resolver matches identities
-3. Router determines entity type → Writer persists to Spine
-4. Assembler builds Entity 360 → Twin evaluates 14 trigger types
-5. CSM sees "Acme Corp health dropped — usage down 40%, support tickets up 3x"
+## Slide 7: Approval-Based Personal Memory
 
-## Slide 7: Entity 360
-
-- Single API: `GET /api/entity-360/:entityId`
-- Returns: profile, timeline, health score, related entities, active insights, trust metadata
-- Progressive hydration — fast first paint, deep data loads async
-- Every field traced to source system with confidence score
+- "Your AI doesn't remember. Ours does — but only what you approve."
+- Any AI (Claude, GPT, Grok, Gemini) reads from verified knowledge
+- None can write without going through triage → scoring → human approval
+- Knowledge compounds. Hallucinations don't.
 
 ## Slide 8: Twin Trigger Engine
 
-- 14 trigger types: health drop, usage spike, contract approaching, champion left, etc.
-- Triggers evaluate against Entity 360 snapshots — never raw data
-- Each trigger produces an Insight with: severity, evidence, recommended action
-- Insights route to the right role via workspace configuration
+- 10 triggers. Evidence on every insight.
+- Every insight answers: What happened. Why it matters. What to do. What if you ignore it.
+- Max 3 per entity per day. Governed by default.
+- Same triggers, different context per industry.
 
-## Slide 9: Trust Layer
+## Slide 9: Universal Application
 
-- Every data point carries: source system, sync timestamp, confidence score (0–1)
-- Conflict resolution: latest-write-wins, highest-confidence-wins, or manual HITL
-- Govern module gates destructive actions (merges, deletes) behind approval workflows
-- Full audit trail — who changed what, when, from which source
+```
+INDUSTRY          "ACCOUNT" MEANS        CONNECTORS
+─────────         ───────────────        ──────────
+MuleSoft / iPaaS  Integration account    Salesforce + Anypoint + Zendesk
+SaaS B2B          Customer account       Salesforce + Zendesk + Stripe
+Financial         Client portfolio       Zoho CRM + Tally + Razorpay
+Hospitality       Property / guest       PMS + Booking.com + WhatsApp
+Healthcare        Patient                Practo + WhatsApp + Calendar
+Education         Student / parent       ClassPlus + WhatsApp + Sheets
+Retail SMB        Customer               WhatsApp + Tally + Razorpay
+Real Estate       Tenant / buyer         NoBroker + WhatsApp + Razorpay
+Freelancer        Client                 Gmail + Sheets + Razorpay
+Manufacturing     Distributor / dealer   IndiaMART + Tally + WhatsApp
+Agency            Client account         HubSpot + Slack + Stripe
+```
 
-## Slide 10: Identity Resolution
+Same product. Different connectors. Different schemas. Same value.
 
-- Deterministic matching: email, domain, external IDs
-- Probabilistic matching: name similarity, firmographic signals
-- Human-in-the-loop: ambiguous matches surface for manual review
-- Duplicate Resolution UI: side-by-side comparison, one-click merge with undo
+## Slide 10: Three Markets, One Platform
 
-## Slide 11: Connector Ecosystem
+| Market     | TAM         | Price       | First connectors                | Distribution                 |
+| ---------- | ----------- | ----------- | ------------------------------- | ---------------------------- |
+| India SMB  | 63M MSMEs   | ₹999/mo     | WhatsApp + Tally + Razorpay     | CA networks, WhatsApp groups |
+| UAE FZE    | 200K FZEs   | $49-199/mo  | WhatsApp + Zoho Books + PayTabs | Free zones, LinkedIn         |
+| Enterprise | Global SaaS | $299-999/mo | Salesforce + Zendesk + Stripe   | Founder-led demos, content   |
 
-| Category      | Count | Examples                                 |
-| ------------- | ----- | ---------------------------------------- |
-| CRM           | 8     | Salesforce, HubSpot, Pipedrive, Dynamics |
-| Support       | 7     | Zendesk, Intercom, Freshdesk, ServiceNow |
-| Billing       | 6     | Stripe, Chargebee, Recurly, Zuora        |
-| Product       | 9     | Amplitude, Mixpanel, Pendo, Heap         |
-| Communication | 8     | Slack, Teams, Gmail, Gong                |
-| Dev/Ops       | 7     | Jira, GitHub, PagerDuty, Datadog         |
-| Custom        | 6     | Webhook, CSV, REST API, GraphQL          |
+Revenue target: $13.5K MRR by week 16
+
+## Slide 11: Architecture
+
+- 8-stage pipeline. Three data paths: Structured→Truth, Unstructured→Context, AI Sessions→Memory
+- Entity 360 (6 layers, parallel assembly, 60s cache)
+- Twin Trigger Engine (10 triggers, evidence-backed)
+- Approval-Based Personal Memory (triage → approval → knowledge)
+- 6 services deployed to Cloudflare. Supabase for persistence. Edge-first.
 
 ## Slide 12: Pricing
 
-| Tier       | Accounts    | Price     | Includes                                          |
-| ---------- | ----------- | --------- | ------------------------------------------------- |
-| Starter    | Up to 500   | $499/mo   | 10 connectors, CSM Hub, Entity 360                |
-| Growth     | Up to 2,000 | $1,499/mo | 25 connectors, Twin triggers, Intelligence Center |
-| Enterprise | Unlimited   | Custom    | All connectors, Strategic view, SSO, SLA          |
+|            | Free | Starter | Growth    | Business  | Enterprise |
+| ---------- | ---- | ------- | --------- | --------- | ---------- |
+| India      | ₹0   | ₹999/mo | ₹2,999/mo | ₹7,999/mo | Custom     |
+| UAE        | $0   | $49/mo  | $99/mo    | $199/mo   | Custom     |
+| Enterprise | $0   | $299/mo | $999/mo   | —         | Custom     |
+| Entities   | 10   | 50-100  | 500       | 2000      | Unlimited  |
+| Connectors | 1    | 3       | 5-10      | 10        | All 51+    |
 
-## Slide 13: Team
+## Slide 13: What's Built
 
-- Founder/CEO — [Name], ex-MuleSoft, 12 years in integration
-- CTO — [Name], ex-Cloudflare, distributed systems
-- Head of Product — [Name], ex-Gainsight, customer success domain
-- Advisory: former CRO of [Company], VP Eng at [Company]
+- 51 connectors. 150+ entity types. 10 Twin triggers. 8-stage pipeline.
+- Entity 360 API live. Approval-Based Personal Memory live.
+- Identity Resolution with HITL live. 12 department schemas.
+- 6 services deployed to Cloudflare. Typecheck: 31/31.
 
-## Slide 14: Traction
+## Slide 14: Competitive Position
 
-- 12 design partners in pipeline (3 signed LOI)
-- MuleSoft Account Success wedge validated with 5 CS teams
-- 51 connectors built, 21 Workers deployed to production
-- Entity 360 API live, Twin Trigger Engine processing events
+| Capability                    | IntegrateWise          | Gainsight / Totango | CDPs          | Internal dashboards |
+| ----------------------------- | ---------------------- | ------------------- | ------------- | ------------------- |
+| Universal (any industry)      | Yes                    | CS-only             | Marketing     | Custom per team     |
+| Unified entity across sources | Entity 360 (6 layers)  | Partial             | Partial       | No                  |
+| AI with evidence + approval   | Twin + Govern + Memory | Rules only          | No            | No                  |
+| Identity resolution           | S7.5 + HITL            | Manual              | Yes (limited) | No                  |
+| 51 connectors out of box      | Yes                    | ~30                 | Varies        | 0                   |
+| Multi-market pricing          | ₹999 to $999/mo        | $2,500/mo+          | $1,000/mo+    | Engineering cost    |
 
 ## Slide 15: The Ask
 
-- Raising $X at $Y valuation
-- Use of funds: 60% engineering (scale to 100 connectors), 25% GTM, 15% ops
-- 18-month runway to $1M ARR
-- Next milestone: 50 paying customers, SOC 2 Type II
+- "Stop being the Human API."
+- "Enter the workspace to break your chaos."
+- [Start Free] — no credit card, 2 minutes to connect first tool
+- Contact: integratewise.ai

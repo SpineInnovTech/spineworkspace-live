@@ -1,6 +1,6 @@
 /**
- * Strategic Account Success — Executive/board view for VP CS / CCO
- * MuleSoft Account Success Product Family
+ * Strategic Account Success — Executive/board view
+ * Account Success Product Family
  */
 import React from "react";
 import { useWorkspaceEntities } from "@/hooks/use-workspace-entities";

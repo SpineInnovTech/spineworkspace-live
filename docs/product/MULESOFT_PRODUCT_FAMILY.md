@@ -1,6 +1,15 @@
 # IntegrateWise Product Family
 
-> Complete product family overview: Account Success, BizOps Suite, and Platform capabilities.
+> Three productized surfaces. Platform supports 12 domains.
+> We market and sell three. The rest are ready if someone asks.
+
+---
+
+## Product Philosophy
+
+We sell three things: Account Success, Business Ops, and Personal. These are universal — they work for any industry, any size, any domain.
+
+The platform has 12 department domains built in (Sales, Marketing, Finance, RevOps, etc.). They all work. They all have dashboards, views, and Spine-connected data. But we don't market them. They're platform capability — available when needed, not pushed.
 
 ---
 
@@ -8,129 +17,193 @@
 
 ```
 IntegrateWise Platform
-├── Account Success (Wedge 1 — MuleSoft CS)
-│   ├── CSM Hub
-│   ├── Intelligence Center
-│   └── Strategic View
-├── BizOps Suite (Wedge 2 — Founder/Ops)
-│   ├── Founder Cockpit
-│   ├── CEO View
-│   ├── COO View
-│   └── CIO/CTO View
-└── Platform
+│
+├── PRODUCTIZED (marketed, priced, sold)
+│   ├── Account Success (Universal)
+│   │   ├── Accounts Hub          — Daily operating view
+│   │   ├── Intelligence Center   — Portfolio analytics
+│   │   └── Strategic View        — Executive dashboard
+│   │
+│   ├── Business Ops (Universal)
+│   │   ├── Ops Cockpit           — Daily operating view
+│   │   ├── Executive Suite       — CEO / COO / CIO views
+│   │   └── Cross-Functional Hub  — Multi-department visibility
+│   │
+│   └── Personal (Everyone)
+│       ├── Dashboard             — Personal home
+│       ├── Knowledge Hub         — Memories, Triage, Sessions, Topics, Search
+│       ├── Tasks / Calendar / Notes / Docs / Bookmarks
+│       └── Founder Today / Projects / Decisions
+│
+├── PLATFORM DOMAINS (functional, not marketed)
+│   ├── Sales          — Pipeline, Deals, Contacts, Activities, Forecasting
+│   ├── Marketing      — Campaigns, Attribution, Email Studio, Social, Blog, SEO
+│   ├── RevOps         — Pipeline, Forecast, Quota, Cohort, Metrics
+│   ├── Finance        — Revenue, Expenses, Invoices, Budget, Billing, Tax
+│   ├── Product Eng    — Roadmap, Features, Bugs, Sprints, Releases
+│   ├── Service        — SLA, Tickets, Customers, Knowledge, Satisfaction
+│   ├── Procurement    — Renewals, Vendors, Orders, Contracts, Spend
+│   ├── IT Admin       — Infrastructure, Security, Monitoring, Compliance
+│   └── Education      — Courses, Assignments, Grades, At-Risk, Discussions
+│
+└── Shared Engine
     ├── Entity 360 API
     ├── Twin Trigger Engine
     ├── Identity Resolution
     ├── Govern Module
-    ├── Connector Framework
-    └── Trust Layer
+    ├── Connector Framework (51+ connectors)
+    ├── Trust Layer
+    └── Approval-Based Personal Memory
 ```
 
 ---
 
-## Account Success — Wedge 1
+## Account Success — Universal Product
 
-Target: CS teams at B2B SaaS companies (50–5,000 accounts).
+Account Success works for anyone who manages accounts, clients, customers, patients, students, tenants, or any entity they have a relationship with.
 
-### CSM Hub
+### Who uses it
 
-- **User:** Individual CSM
-- **Job:** Manage 40–80 accounts without drowning in tabs
-- **Key features:** Account cards, morning briefing, unified timeline, QBR prep, escalation flow
-- **Value metric:** Hours saved per day on data gathering (target: 2.5+ hours)
+| Industry         | "Account" means      | Connectors used                          | Twin trigger example                          |
+| ---------------- | -------------------- | ---------------------------------------- | --------------------------------------------- |
+| MuleSoft / iPaaS | Integration account  | Salesforce, Anypoint, Zendesk, Amplitude | "API usage dropped 42%, renewal in 45 days"   |
+| SaaS B2B         | Customer account     | Salesforce, Zendesk, Stripe, Amplitude   | "Usage dropped 42%, renewal in 45 days"       |
+| Financial        | Client portfolio     | Zoho CRM, Tally, Razorpay, WhatsApp      | "Client hasn't filed GST in 3 months"         |
+| Hospitality      | Property / guest     | PMS, Booking.com, WhatsApp, Stripe       | "Guest satisfaction dropped, 3 complaints"    |
+| Healthcare       | Patient relationship | Practo, WhatsApp, Google Calendar        | "Patient missed 2 follow-ups"                 |
+| Education        | Student / parent     | ClassPlus, WhatsApp, Google Sheets       | "Student attendance dropped below 60%"        |
+| Real Estate      | Tenant / buyer       | NoBroker, WhatsApp, Razorpay             | "Lease renewal in 30 days, 2 complaints open" |
+| Retail / SMB     | Customer             | WhatsApp, Tally, Razorpay, Google Sheets | "Regular customer hasn't ordered in 30 days"  |
+| Freelancer       | Client               | Gmail, Google Sheets, Razorpay, Calendar | "Invoice overdue 15 days, no response"        |
+| Manufacturing    | Distributor / dealer | IndiaMART, Tally, WhatsApp, Sheets       | "Dealer order volume down 40% this month"     |
+| Agency           | Client account       | HubSpot, Slack, Google Drive, Stripe     | "Campaign deliverable overdue, client silent" |
 
-### Intelligence Center
+### Product surfaces
 
-- **User:** CS Manager / Director
-- **Job:** Understand portfolio health and direct team effort
-- **Key features:** Health heatmap, trigger feed, segment analysis, CSM performance, renewal calendar
-- **Value metric:** Churn prediction accuracy improvement (target: 2x)
+**Accounts Hub** — Daily operating view
 
-### Strategic View
+- Works for a CSM managing 80 SaaS accounts, a CA managing 50 clients, or a retail business owner managing 200 customers
+- Account cards with health score, last activity, key metrics, open issues
+- Morning briefing: "3 accounts need attention today" — auto-generated from Twin triggers
+- Unified timeline across all connected tools
+- One-click deep dive into Entity 360
 
-- **User:** VP CS / CRO
-- **Job:** Forecast retention, report to board, intervene on critical accounts
-- **Key features:** NRR forecast, revenue at risk, board export, executive escalations
-- **Value metric:** NRR improvement (target: 3–5 points)
+**Intelligence Center** — Portfolio analytics
 
----
+- Works for a CS Director, a CA firm partner, a hotel chain manager, or a school principal
+- Health heatmap across all accounts
+- Segment analysis (by industry, tier, geography, or custom)
+- Team performance (if multi-user)
+- Trigger feed: real-time stream of fired insights
 
-## BizOps Suite — Wedge 2
+**Strategic View** — Executive dashboard
 
-Target: Founders and operators at 10–200 person companies.
+- Works for VP CS, CEO, CFO, or any executive who needs portfolio-level visibility
+- Revenue/value at risk
+- Retention forecasting
+- Board-ready metrics export
+- Executive escalation pipeline
 
-### Founder Cockpit
+### Value by role
 
-- **User:** Founder / CEO of early-stage company
-- **Job:** Single dashboard for the entire business — no more 12-tab morning routine
-- **Key features:** ARR tracker, burn/runway calculator, pipeline summary, team pulse, morning brief
-- **Connectors used:** Stripe, Salesforce/HubSpot, QuickBooks, Slack, GitHub, Linear
-
-### CEO View
-
-- **User:** CEO of scaling company (50–200 people)
-- **Job:** Revenue trajectory, key account health, board readiness
-- **Key features:** Revenue waterfall, account health summary, hiring pipeline, cash position
-- **Twin insight example:** "Top 3 accounts by ARR show declining engagement — schedule exec check-ins"
-
-### COO View
-
-- **User:** COO / Head of Operations
-- **Job:** Operational efficiency across CS, support, onboarding
-- **Key features:** Process cycle times, bottleneck detection, team utilization, SLA tracking
-- **Twin insight example:** "Onboarding time increased 22% — bottleneck is technical setup stage"
-
-### CIO/CTO View
-
-- **User:** CIO / CTO / Head of Engineering
-- **Job:** Integration health, data quality, system reliability
-- **Key features:** Connector sync status, pipeline throughput, error rates, confidence distributions
-- **Twin insight example:** "Salesforce connector has 12% field mapping failures — review normalizer"
+| Role                | Value delivered                                                  |
+| ------------------- | ---------------------------------------------------------------- |
+| Individual operator | 2.5+ hours/day saved on data gathering across tools              |
+| Manager / leader    | Portfolio visibility without manual reporting                    |
+| Executive           | Retention forecasting, revenue-at-risk visibility, board metrics |
 
 ---
 
-## Platform Capabilities
+## Business Ops — Universal Product
+
+Business Ops works for anyone who runs a business or a function within a business — and needs cross-tool visibility without building dashboards.
+
+### Who uses it
+
+| Role / Industry     | What they see                                        | Connectors used                          |
+| ------------------- | ---------------------------------------------------- | ---------------------------------------- |
+| Founder (SaaS)      | MRR, pipeline, clients, burn, team health            | Stripe, HubSpot, Slack, GitHub, Linear   |
+| Founder (SMB India) | Daily sales, payments, credit, deliveries            | WhatsApp, Tally, Razorpay, Google Sheets |
+| CEO (scaling)       | ARR trajectory, key accounts, OKR progress           | Salesforce, Stripe, Notion, Slack        |
+| COO                 | Process cycle times, bottlenecks, team utilization   | Jira, Slack, HubSpot, Zendesk            |
+| CIO / CTO           | Integration health, data quality, system reliability | GitHub, PagerDuty, Datadog, Jira         |
+| Freelancer          | Clients, invoices, deadlines, project status         | Gmail, Google Sheets, Razorpay, Calendar |
+| Agency owner        | Client projects, team capacity, revenue per client   | Asana, Slack, Stripe, Google Drive       |
+
+### Product surfaces
+
+**Ops Cockpit** — Daily operating view
+
+- 6 KPI cards customized to your business type
+- "What needs your attention" — AI signals section
+- Active deals / clients / projects sorted by priority
+- Works for a SaaS founder, a retail business owner, or a freelance consultant
+
+**Executive Suite** — CEO / COO / CIO views
+
+- Company-wide performance metrics
+- Cross-functional signals (sales × product × support × ops)
+- Strategic objectives with progress tracking
+- Technology landscape and integration health
+
+**Cross-Functional Hub** — Multi-department visibility
+
+- BizOps users get cross-department access via prefixed views
+- Sales pipeline + CS health + Support load + Product usage in one place
+- No department switching needed — everything visible from one seat
+
+---
+
+## Platform Capabilities (Shared by both products)
 
 ### Entity 360 API
 
-The single read surface for all entity data. Assembles profile, timeline, relationships, insights, and trust metadata from Spine into one API response. Progressive hydration ensures fast first paint.
-
-| Aspect        | Detail                                   |
-| ------------- | ---------------------------------------- |
-| Endpoint      | `GET /api/entity-360/:entityId`          |
-| Response time | < 200ms (p95)                            |
-| Hydration     | Profile first, timeline + insights async |
-| Caching       | Edge-cached at Cloudflare, 60s TTL       |
+Single read surface assembling 6 layers in parallel: Truth + Context + Signals + Memory + Goals + Relationships. < 200ms assembly time. 60s edge cache.
 
 ### Twin Trigger Engine
 
-Reasoning layer that evaluates 14 trigger types against Entity 360 snapshots. Produces insights with severity, evidence, and recommended actions. Never writes to Spine — reads Entity 360, writes to insight store.
-
-| Aspect        | Detail                                          |
-| ------------- | ----------------------------------------------- |
-| Trigger types | 14 built-in, custom triggers on Enterprise tier |
-| Evaluation    | On entity change event (not polling)            |
-| Latency       | < 500ms from entity write to insight            |
-| Output        | Insight object with severity, evidence, action  |
+10 triggers that evaluate Entity 360 data. Every insight answers: what happened, why it matters, what to do, what happens if you ignore it. Max 3 per entity per day. Evidence-backed. Governed.
 
 ### Identity Resolution
 
-Cross-system entity matching combining deterministic rules, probabilistic scoring, and human-in-the-loop review. Produces a unified entity graph with confidence scores.
+S7.5 cross-source duplicate detection + HITL merge/keep-separate/defer. Deterministic + probabilistic matching. Full audit trail.
 
-| Method                             | Match Rate     | Confidence      |
-| ---------------------------------- | -------------- | --------------- |
-| Deterministic (email, ID)          | 72% of matches | 0.95–1.0        |
-| Probabilistic (name, firmographic) | 23% of matches | 0.6–0.94        |
-| HITL (manual review)               | 5% of matches  | Set by reviewer |
+### Approval-Based Personal Memory
 
-### Govern Module
-
-Approval workflows for destructive or high-impact actions. Gates entity merges, bulk deletes, schema changes, and connector disconnects behind configurable approval chains.
+Any AI reads verified knowledge. None write without approval. Triage → scoring → human gate → knowledge base. Hallucinations never enter the system.
 
 ### Connector Framework
 
-Standardized connector interface: OAuth setup, field mapping, sync scheduling, error handling, and DLQ. Each connector implements `fetch()`, `normalize()`, and `mapFields()`. New connectors can be built in < 1 day using the framework.
+51 connectors built. 20+ India/UAE connectors planned. OAuth setup, automatic field mapping, creamy/full/delta sync modes. New connectors in < 1 day using the framework.
 
 ### Trust Layer
 
-Every data point carries source attribution, sync timestamp, and confidence score. Conflict resolution is configurable per field. Full audit trail with before/after snapshots for every change.
+Source attribution on every field. Confidence scoring (0-1). Evidence chains on every insight. Full audit trail. Govern gate on destructive actions.
+
+---
+
+## How the two products relate
+
+```
+                    Account Success              Business Ops
+                    ───────────────              ────────────
+Focus:              Relationship management      Operational visibility
+Primary user:       Anyone managing accounts     Anyone running a business
+View orientation:   Account-centric              Function-centric
+Key metric:         Account health score         Business KPIs
+AI focus:           Relationship risk signals    Operational bottleneck signals
+
+                              ┌─────────────┐
+                              │  Platform    │
+                              │  Entity 360  │
+                              │  Twin Engine │
+                              │  Connectors  │
+                              │  Trust Layer │
+                              └─────────────┘
+                              Shared by both
+```
+
+Account Success answers: "How are my accounts/clients/customers doing?"
+Business Ops answers: "How is my business/function/team doing?"
+
+Same Spine. Same Entity 360. Same Twin. Same connectors. Different lens.

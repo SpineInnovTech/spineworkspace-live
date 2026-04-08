@@ -78,7 +78,7 @@ Thanks for your interest in IntegrateWise. I've set up a personalized demo showi
 
 ### Post 2: Product Insight
 
-> We built Entity 360 because no single system knows who your customer really is. Salesforce knows the deal. Zendesk knows the tickets. Amplitude knows the usage. Entity 360 knows all of it — assembled, scored, and ready for your CSM in one API call. #ProductBuilding
+> We built Entity 360 because no single system knows who your customer really is. Your CRM knows the deal. Your support tool knows the tickets. Your analytics knows the usage. Entity 360 knows all of it — assembled, scored, and ready in one API call. Works for SaaS accounts, CA clients, hotel guests, or freelance projects. #ProductBuilding
 
 ### Post 3: Architecture Thought Leadership
 

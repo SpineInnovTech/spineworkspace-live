@@ -1,133 +1,125 @@
-# Selling Deck — MuleSoft Account Success
+# Selling Deck — Account Success
 
-> Sales deck for the primary wedge: MuleSoft Account Success.
-
----
-
-## Slide 1: The MuleSoft Customer Success Problem
-
-MuleSoft customers are complex. They run 50+ integrations, have multi-year contracts, and their success depends on adoption across multiple business units. CSMs managing MuleSoft accounts face:
-
-- **Data fragmentation** — account data lives in Salesforce, Anypoint Platform, Zendesk, Slack, and billing systems.
-- **No unified health signal** — is the customer healthy? Nobody knows until renewal is 30 days out.
-- **Manual QBR prep** — 4+ hours assembling data from 6 systems for a single account review.
-- **Reactive churn detection** — by the time usage drops are noticed, the customer is already evaluating alternatives.
+> Universal sales deck. Works for SaaS, financial services, hospitality, SMB, freelancers — any industry.
 
 ---
 
-## Slide 2: What CSMs Do Today vs. What They Should Do
+## Slide 1: The Universal Problem
 
-| Activity               | Today (Manual)                | With IntegrateWise                    |
-| ---------------------- | ----------------------------- | ------------------------------------- |
-| Account health check   | 45 min across 4 tools         | 10 seconds in CSM Hub                 |
-| QBR preparation        | 4.2 hours                     | 12 minutes (Entity 360 auto-assembly) |
-| At-risk identification | Gut feel + spreadsheet        | Twin trigger with evidence chain      |
-| Expansion opportunity  | Missed 78% of the time        | Proactive alert at 90% utilization    |
-| Stakeholder tracking   | Manual LinkedIn checks        | Auto-detected champion changes        |
-| Escalation to manager  | Slack message with no context | Structured escalation with data       |
+Every person who manages accounts, clients, or customers faces the same problem:
+
+- **Data fragmentation** — account data lives across 5-20 different tools
+- **No unified health signal** — is the account healthy? Nobody knows until it's too late
+- **Manual prep** — hours assembling data from multiple systems for a single meeting
+- **Reactive detection** — by the time you spot a risk, the relationship is already damaged
+
+This is the same pain whether you're a CSM at a SaaS company, a CA managing 50 clients, a hotel manager tracking guest satisfaction, or a freelancer juggling 10 projects.
 
 ---
 
-## Slide 3: IntegrateWise Account Success — Solution Overview
+## Slide 2: What People Do Today vs. What They Should Do
+
+| Activity               | Today (Manual)               | With IntegrateWise                    |
+| ---------------------- | ---------------------------- | ------------------------------------- |
+| Account health check   | 45 min across 4 tools        | 10 seconds in Accounts Hub            |
+| Meeting preparation    | 2-4 hours                    | 12 minutes (Entity 360 auto-assembly) |
+| At-risk identification | Gut feel + spreadsheet       | Twin trigger with evidence chain      |
+| Opportunity detection  | Missed most of the time      | Proactive alert from signals          |
+| Stakeholder tracking   | Manual checks                | Auto-detected changes                 |
+| Escalation to manager  | Chat message with no context | Structured escalation with data       |
+
+---
+
+## Slide 3: Account Success — Solution Overview
 
 Three product surfaces, one unified platform:
 
-1. **CSM Hub** — Daily operating view for individual contributors
-2. **Intelligence Center** — Portfolio analytics for CS managers
-3. **Strategic View** — Retention forecasting for VP CS / CRO
+1. **Accounts Hub** — Daily operating view for anyone managing accounts
+2. **Intelligence Center** — Portfolio analytics for managers and leaders
+3. **Strategic View** — Retention forecasting for executives
 
 Powered by:
 
-- **Entity 360 API** — assembled account profile from all connected systems
-- **Twin Trigger Engine** — 14 trigger types that reason over entity data
-- **Identity Resolution** — deterministic + probabilistic matching across systems
-- **Trust Layer** — confidence scores, source attribution, conflict resolution
+- **Entity 360 API** — assembled profile from all connected systems
+- **Twin Trigger Engine** — 10 triggers that reason over entity data
+- **Identity Resolution** — cross-system matching with HITL review
+- **Trust Layer** — confidence scores, source attribution, evidence chains
 
 ---
 
-## Slide 4: Feature Walkthrough — CSM Hub
+## Slide 4: Industry Applications
 
-- **Account Cards** — health score, ARR, renewal date, last touch, open tickets at a glance.
-- **Morning Briefing** — "3 accounts need attention" with severity ranking and recommended actions.
-- **Timeline** — unified activity stream: calls, tickets, usage events, billing changes.
-- **Quick Actions** — log a note, schedule a call, escalate, prep QBR — all without leaving the Hub.
-
-## Slide 5: Feature Walkthrough — Intelligence Center
-
-- **Health Heatmap** — all accounts on a grid, colored by health, sized by ARR.
-- **Trigger Feed** — real-time stream of fired triggers across the portfolio.
-- **Segment Analysis** — compare health trends across Enterprise / Mid-Market / SMB.
-- **CSM Leaderboard** — response time, save rate, expansion influence.
-
-## Slide 6: Feature Walkthrough — Strategic View
-
-- **NRR Forecast** — predicted net revenue retention for next 1/2/4 quarters.
-- **Revenue at Risk** — dollar-weighted list of accounts with active risk triggers.
-- **Board Metrics** — GRR, NRR, TTV, health distribution — updated daily.
-- **Executive Escalations** — accounts flagged by CSMs for VP-level intervention.
+| Industry         | Accounts Hub shows                                   | Twin trigger example                         |
+| ---------------- | ---------------------------------------------------- | -------------------------------------------- |
+| MuleSoft / iPaaS | API usage, integration health, tickets, renewal date | "API usage dropped 42%, renewal in 45 days"  |
+| SaaS B2B         | Health, ARR, usage, tickets, renewal date            | "Usage dropped 42%, renewal in 45 days"      |
+| CA / Accounting  | Filings pending, invoices, compliance, last meeting  | "Client GST filing overdue, no response"     |
+| Hospitality      | Guest satisfaction, bookings, complaints, revenue    | "Guest satisfaction dropped, 3 complaints"   |
+| Education        | Attendance, grades, parent engagement, interventions | "Student attendance below 60%"               |
+| Retail / SMB     | Orders, credit, last purchase, WhatsApp activity     | "Regular customer hasn't ordered in 30 days" |
+| Freelancer       | Project status, invoices, hours, communication       | "Invoice overdue 15 days, no response"       |
+| Manufacturing    | Dealer orders, inventory, payments, delivery status  | "Dealer order volume down 40%"               |
+| Real Estate      | Lease status, complaints, payments, renewal dates    | "Lease renewal in 30 days, 2 complaints"     |
 
 ---
 
-## Slide 7: ROI Calculator Framework
+## Slide 5: Feature Walkthrough — Accounts Hub
 
-| Input                       | Example Value |
-| --------------------------- | ------------- |
-| Number of CSMs              | 10            |
-| Fully loaded cost per CSM   | $120,000/year |
-| Hours/day on data gathering | 3.2           |
-| Accounts per CSM            | 35            |
-| Average ARR per account     | $85,000       |
-| Current churn rate          | 12%           |
+- **Account Cards** — health score, key metric, last touch, open issues at a glance
+- **Morning Briefing** — "3 accounts need attention" with severity ranking and actions
+- **Timeline** — unified activity stream across all connected tools
+- **Quick Actions** — log a note, schedule a call, escalate, deep dive — without leaving the Hub
 
-| Output                           | Calculation              | Result         |
-| -------------------------------- | ------------------------ | -------------- |
-| Data gathering cost/year         | 10 × $120K × (3.2/8)     | $480,000       |
-| Time saved (70% reduction)       | $480K × 0.70             | $336,000       |
-| Churn prevented (2% improvement) | 350 accounts × $85K × 2% | $595,000       |
-| Expansion captured               | 350 × $85K × 3% uplift   | $892,500       |
-| **Total annual value**           |                          | **$1,823,500** |
-| IntegrateWise cost (Growth tier) | $1,499/mo × 12           | $17,988        |
-| **ROI**                          |                          | **101x**       |
+## Slide 6: Feature Walkthrough — Intelligence Center
 
----
+- **Health Heatmap** — all accounts on a grid, colored by health, sized by value
+- **Trigger Feed** — real-time stream of fired triggers across the portfolio
+- **Segment Analysis** — compare health trends across any dimension
+- **Team Performance** — response time, save rate, expansion influence
 
-## Slide 8: Competitive Comparison
+## Slide 7: Feature Walkthrough — Strategic View
 
-| Capability              | IntegrateWise  | Gainsight        | Totango          | ChurnZero        |
-| ----------------------- | -------------- | ---------------- | ---------------- | ---------------- |
-| Identity resolution     | ✅ Built-in    | ❌ Manual        | ❌ Manual        | ❌ Manual        |
-| Connectors (out of box) | 51             | 30               | 20               | 25               |
-| AI-powered triggers     | ✅ Twin Engine | ⚠️ Rules only    | ⚠️ Rules only    | ⚠️ Rules only    |
-| Entity 360 assembly     | ✅ Automatic   | ❌ Manual config | ❌ Manual config | ❌ Manual config |
-| Trust/confidence scores | ✅ Per field   | ❌               | ❌               | ❌               |
-| Edge deployment         | ✅ 300+ PoPs   | ❌ Cloud only    | ❌ Cloud only    | ❌ Cloud only    |
-| Time to value           | Days           | Months           | Weeks            | Weeks            |
-| Starting price          | $499/mo        | $2,500/mo+       | $1,200/mo+       | $1,500/mo+       |
+- **Retention Forecast** — predicted retention for next 1/2/4 quarters
+- **Revenue at Risk** — value-weighted list of accounts with active risk triggers
+- **Board Metrics** — retention, health distribution — updated daily
+- **Executive Escalations** — accounts flagged for senior intervention
 
 ---
 
-## Slide 9: Pricing
+## Slide 8: ROI Framework (scales to any industry)
 
-| Tier                | Starter | Growth    | Enterprise      |
-| ------------------- | ------- | --------- | --------------- |
-| Price               | $499/mo | $1,499/mo | Custom          |
-| Accounts            | 500     | 2,000     | Unlimited       |
-| Connectors          | 10      | 25        | All 51+         |
-| CSM Hub             | ✅      | ✅        | ✅              |
-| Intelligence Center | —       | ✅        | ✅              |
-| Strategic View      | —       | —         | ✅              |
-| Twin Triggers       | 5 types | All 14    | All + custom    |
-| Identity Resolution | Basic   | Advanced  | Advanced + HITL |
-| Support             | Email   | Priority  | Dedicated CSM   |
+| Input                       | SaaS example       | CA firm example   | SMB example           |
+| --------------------------- | ------------------ | ----------------- | --------------------- |
+| People managing accounts    | 10 CSMs            | 5 CAs             | 1 owner               |
+| Hours/day on data gathering | 3.2                | 2.5               | 2.0                   |
+| Accounts managed            | 350                | 250               | 200                   |
+| Average account value       | $85,000/yr         | ₹50,000/yr        | ₹5,000/mo             |
+| Time saved (70% reduction)  | $336,000/yr        | ₹37L/yr           | 1.4 hrs/day           |
+| Risk caught earlier         | 2% churn prevented | 5 deadlines saved | 10 customers retained |
+| IntegrateWise cost          | $12,000/yr         | ₹36,000/yr        | ₹12,000/yr            |
+
+---
+
+## Slide 9: Competitive Comparison
+
+| Capability              | IntegrateWise   | Gainsight / Totango | Zoho CRM    | Spreadsheets |
+| ----------------------- | --------------- | ------------------- | ----------- | ------------ |
+| Works for any industry  | ✅              | ❌ CS-only          | ❌ CRM-only | ✅ (manual)  |
+| Identity resolution     | ✅ Built-in     | ❌ Manual           | ❌          | ❌           |
+| Connectors (out of box) | 51              | 30                  | 10          | 0            |
+| AI-powered triggers     | ✅ Twin Engine  | ⚠️ Rules only       | ⚠️ Basic    | ❌           |
+| Entity 360 assembly     | ✅ Automatic    | ❌ Manual config    | ❌          | ❌           |
+| Trust/confidence scores | ✅ Per field    | ❌                  | ❌          | ❌           |
+| Multi-market pricing    | ₹999 to $999/mo | $2,500/mo+          | $14/user    | Free         |
 
 ---
 
 ## Slide 10: Next Steps
 
-1. **Today** — 15-minute personalized demo with your account data
-2. **This week** — Connect 3 systems in a sandbox environment (30 min setup)
-3. **Week 2** — Pilot with 2 CSMs on 50 accounts
-4. **Week 4** — Review pilot metrics, expand to full team
-5. **Month 2** — Production rollout with full connector suite
+1. **Today** — 15-minute personalized demo with your data
+2. **This week** — Connect 3 systems (30 min setup)
+3. **Week 2** — Pilot with a subset of accounts
+4. **Week 4** — Review metrics, expand
+5. **Month 2** — Full rollout
 
-**Contact:** [sales@integratewise.com] | **Demo:** [calendly.com/integratewise]
+**Contact:** connect@integratewise.ai | **Website:** integratewise.ai
