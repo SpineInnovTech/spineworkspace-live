@@ -1,68 +1,79 @@
-# IntegrateWise OS Documentation
+# IntegrateWise Documentation
 
-This folder contains both active product documentation and historical consolidation records.
-To avoid confusion, use this precedence order when documents overlap:
+> A Knowledge Workspace over the Spine, powered by AI.
 
-1. Code in this repo
-2. `CLAUDE.md` and `AGENTS.md`
-3. Current architecture and runtime docs listed below
-4. Historical audit, excavation, and work-log docs only as background
+---
 
-## Start Here
+## Product
 
-- [GETTING_STARTED.md](GETTING_STARTED.md): install, run, build, and deploy basics
-- [REPO_STRUCTURE.md](REPO_STRUCTURE.md): where code belongs in the monorepo
-- [TECHNICAL_DOCUMENT.md](TECHNICAL_DOCUMENT.md): terminology, architecture summary, and key code paths
-- [API_ROUTES.md](API_ROUTES.md): Gateway route map derived from live code
-- [INFRASTRUCTURE_MAP.md](INFRASTRUCTURE_MAP.md): current production stack and ownership
-- [architecture/SYSTEM_ARCHITECTURE_INDEX.md](architecture/SYSTEM_ARCHITECTURE_INDEX.md): entry point for architecture docs
+What we sell. Features, solutions, product family.
 
-## Current Product Architecture
+- [Platform Features (Complete)](product/PLATFORM_FEATURES_COMPLETE.md)
+- [Solutions & Product Overview](product/SOLUTIONS_AND_PRODUCT.md)
+- [Product Family](product/MULESOFT_PRODUCT_FAMILY.md)
+- [Product Slide Deck](product/PRODUCT_SLIDE_DECK.md)
+- [CS + BizOps Wedge Deck](product/PRODUCT_DECK_CS_AND_BIZOPS_WEDGE.md)
+- [Feature Deck — Account Success](product/FEATURE_DECK_MULESOFT_ACCOUNT_SUCCESS.md)
 
-- [architecture/ARCHITECTURE.md](architecture/ARCHITECTURE.md): architecture one-pager
-- [architecture/PRODUCTION_SERVICE_RUNTIME_MAP.md](architecture/PRODUCTION_SERVICE_RUNTIME_MAP.md): Gateway, bound Workers, internal services, and external dependencies
-- [architecture/INITIAL_HYDRATION_AND_ENTITY360_BOUNDARY.md](architecture/INITIAL_HYDRATION_AND_ENTITY360_BOUNDARY.md): hydration boundary and Entity 360 rules
-- [architecture/SPINE_AS_FOUNDATION_ARCHITECTURE.md](architecture/SPINE_AS_FOUNDATION_ARCHITECTURE.md): Spine as SSOT and system boundary
-- [architecture/SEQUENCE_AND_DATA_FLOW_DIAGRAM.md](architecture/SEQUENCE_AND_DATA_FLOW_DIAGRAM.md): request and data flow sequencing
-- [architecture/SPINE_END_TO_END_FLOW_DIAGRAM.md](architecture/SPINE_END_TO_END_FLOW_DIAGRAM.md): Flow A / B / C and cognitive loop reference
-- [architecture/PRODUCT_ARCHITECTURE_FROM_CODE.md](architecture/PRODUCT_ARCHITECTURE_FROM_CODE.md): product architecture grounded in the current repo
-- [architecture/CUSTOMER_SUPPORT_AND_FEEDBACK_ARCHITECTURE.md](architecture/CUSTOMER_SUPPORT_AND_FEEDBACK_ARCHITECTURE.md): current support, enquiries, feedback, and Zendesk-backed intake model
+## Go-To-Market
 
-## Current Product And Operations Docs
+How we sell. Strategy, pricing, sales content.
 
-- [WEBHOOKS_AND_SLACK_APP.md](WEBHOOKS_AND_SLACK_APP.md): live webhook entry points, Slack app flow, and signature verification
-- [BEST_PRACTICES_MASTER_CHECKLIST.md](BEST_PRACTICES_MASTER_CHECKLIST.md): platform engineering checklist for queues, DLQ, observability, billing, and governance
-- [BEST_PRACTICES_IMPLEMENTATION.md](BEST_PRACTICES_IMPLEMENTATION.md): deeper guardrails and implementation detail
-- [runbooks/README.md](runbooks/README.md): incident, rollback, OAuth, sync/DLQ, and recovery procedures
-- [playbooks/README.md](playbooks/README.md): release, connector rollout, and tenant onboarding procedures
-- [KNOWLEDGE_UI_IMPLEMENTATION.md](KNOWLEDGE_UI_IMPLEMENTATION.md): live Knowledge UI scope and package ownership
-- [INTEGRATEWISE_OS_IMPLEMENTATION.md](INTEGRATEWISE_OS_IMPLEMENTATION.md): what is implemented in the live product
-- [LEGACY_REPO_RETIREMENT.md](LEGACY_REPO_RETIREMENT.md): canonical ownership and retirement matrix for legacy repos
-- [SINGLE_REPO_CONSOLIDATION.md](SINGLE_REPO_CONSOLIDATION.md): single-repo policy and migration rules
-- [SERVICES_APPS_AND_GROUNDING_CHECK.md](SERVICES_APPS_AND_GROUNDING_CHECK.md): live apps, services, grounding files, and Python Intelligence placement
+- [Account Success GTM](gtm/MULESOFT_ACCOUNT_SUCCESS_GTM.md)
+- [BizOps GTM](gtm/BIZOPS_GTM.md)
+- [India SMB GTM + Connector Roadmap](gtm/INDIA_SMB_GTM_AND_CONNECTOR_ROADMAP.md)
+- [UAE SMB/FZE GTM](gtm/UAE_SMB_FZE_GTM.md)
+- [Selling Deck](gtm/SELLING_DECK_MULESOFT_ACCOUNT_SUCCESS.md)
+- [Sales & Marketing Content](gtm/SALES_AND_MARKETING_CONTENT.md)
+- [Website & Marketing Playbook](gtm/WEBSITE_AND_MARKETING_PLAYBOOK.md)
 
-## Ops Portal
+## Technical Architecture
 
-- [DEV_PORTAL_AND_GLOWING_PANCAKE.md](DEV_PORTAL_AND_GLOWING_PANCAKE.md): transition record for the former Glowing Pancake portal
-- [../apps/dev-portal/README.md](../apps/dev-portal/README.md): current `apps/dev-portal` usage
-- [../apps/dev-portal/ARCHITECTURE_SUMMARY.md](../apps/dev-portal/ARCHITECTURE_SUMMARY.md): current ops-portal architecture summary
-- [../apps/dev-portal/MCP_WIRING.md](../apps/dev-portal/MCP_WIRING.md): current MCP and Python wiring guide
+How it works. Architecture decisions, data flows, boundaries.
 
-## Historical Consolidation And Archive Docs
+- [Architecture Decisions](tech/ARCHITECTURE_DECISIONS.md)
+- [System Data Flow & Twin Activation](tech/SYSTEM_DATA_FLOW_AND_TWIN_ACTIVATION.md)
+- [Entity 360 + Twin Trigger Scoring](tech/ENTITY_360_TWIN_TRIGGER_SCORING_GUARDRAILS.md)
+- [Entity Dedup & Identity Resolution](tech/ENTITY_DEDUP_AND_IDENTITY_RESOLUTION.md)
+- [AI Memory & Triage (Flow C)](tech/FLOW_C_AI_MEMORY_AND_TRIAGE.md)
+- [Spine → Twin Boundary](tech/SPINE_TO_TWIN_BOUNDARY.md)
+- [Firebase Architecture Spec](tech/FIREBASE_ARCHITECTURE_SPEC.md)
+- [Account Success Flow Trace](tech/ACCOUNT_SUCCESS_FLOW_TRACE.md)
+- [Flow Trace & BizOps Steps](tech/FLOW_TRACE_AND_BIZOPS_STEPS.md)
 
-These docs are useful background, but they are not the architecture contract for current engineering work:
+## Operations
 
-- [CONSOLIDATED_IMPLEMENTATION_REFERENCE.md](CONSOLIDATED_IMPLEMENTATION_REFERENCE.md): historical implementation and verification log
-- [RELATED_REPOS_AUDIT_AND_EXCAVATION.md](RELATED_REPOS_AUDIT_AND_EXCAVATION.md): legacy repo audit
-- [TREASURE_EXCAVATION_MICRO.md](TREASURE_EXCAVATION_MICRO.md): extracted assets and ideas from legacy repos
-- [EXPLORATION_EXCAVATION_AUDIT_GAPS.md](EXPLORATION_EXCAVATION_AUDIT_GAPS.md): what the legacy audits may have missed
-- [CODE_STANDARDS_COMPARISON_REPOS.md](CODE_STANDARDS_COMPARISON_REPOS.md): historical standards comparison
-- [archive/legacy-workspace/README.md](archive/legacy-workspace/README.md): archived workspace material from retired repos
-- [New Folder With Items/README.md](New%20Folder%20With%20Items/README.md): archived work logs and intermediate notes
+How we run. Deployment, onboarding, API reference, verification.
 
-## Repo Root References
+- [API Reference](operations/API_REFERENCE.md)
+- [Deployment Guide](operations/DEPLOYMENT_GUIDE.md)
+- [Developer Onboarding](operations/DEVELOPER_ONBOARDING.md)
+- [Onboarding to Sync Specification](operations/ONBOARDING_TO_SYNC_SPECIFICATION.md)
+- [Verification Checklist (94 checks)](operations/VERIFICATION_ACCOUNT_SUCCESS_AND_BIZOPS.md)
+- [UI Defect & Reorg Plan](operations/UI_DEFECT_AND_REORG_PLAN.md)
+- [Change Manifest](operations/CHANGE_MANIFEST_FOR_LIVE_REPO.md)
 
-- `CLAUDE.md`: repo navigation, codebase structure, auth headers, and active guidance
-- `AGENTS.md`: agent rules, workflow, runtime commands, and coding constraints
+## Design
 
-Keep docs in sync with code. If a current doc and an archive doc disagree, treat the archive doc as background and update the current doc or code-based source instead.
+How it looks. Figma context, marketing deck, design tokens.
+
+- [Figma Design Context](design/FIGMA_DESIGN_CONTEXT.md)
+- [Master Marketing Deck](design/MASTER_MARKETING_DECK.md)
+
+## Playbooks
+
+- [Connector Go-Live](playbooks/connector-go-live.md)
+- [Release Readiness](playbooks/release-readiness.md)
+- [Tenant Onboarding](playbooks/tenant-onboarding-and-initial-hydration.md)
+
+## Runbooks
+
+- [Connector OAuth Troubleshooting](runbooks/connector-oauth-troubleshooting.md)
+- [Data Recovery](runbooks/data-recovery.md)
+- [Deployment & Rollback](runbooks/deployment-and-rollback.md)
+- [Incident Response](runbooks/incident-response.md)
+- [Sync Failure & DLQ Redrive](runbooks/sync-failure-and-dlq-redrive.md)
+
+## Archive
+
+Old docs preserved in `_archive/`. Not deleted, just organized.
