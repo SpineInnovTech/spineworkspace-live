@@ -72,6 +72,7 @@ export const founderProjects = () =>
 export const founderDecisions = () =>
   import("@/components/l1/domains/personal/founder-decisions-view");
 export const knowledgeHub = () => import("@/components/l1/domains/personal/knowledge-hub-view");
+export const whatsNew = () => import("@/components/l1/domains/personal/whats-new-view");
 export const documentStorage = () => import("@/components/l2/document-storage/document-storage");
 export const bookmarks = () => import("@/components/l1/domains/personal/bookmarks-view");
 
