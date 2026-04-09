@@ -1,529 +1,472 @@
 # IntegrateWise — Definitive System Flow
 
-> Every step. Every method. Every DB call. Every queue.
-> Written logically first. Verified against code second.
+> Based on the founder's design spec (Sections 1-20).
+> This is the canonical flow. All code and docs must conform to this.
 
 ---
 
-## THE COMPLETE DATA LIFECYCLE
+## THE CORE LOOP
 
 ```
-USER CONNECTS A TOOL
+Load → Store → Think → Act → Adjust → Repeat
+```
+
+All three data families pass through classification and 8-stage normalization before entering the Spine. Once cleansed and normalized, Spine-shaped data is routed into each user's workspace.
+
+---
+
+## THREE DATA FAMILIES
+
+### Flow A: Structured Data → Truth (Spine)
+
+**Sources:** CRMs (Salesforce, HubSpot), databases (PostgreSQL), billing (Stripe, NetSuite), product tools (Jira, Amplitude)
+
+**Path:**
+
+```
+Source System API
+    │
+    ▼
+CONNECTOR (OAuth flow, token storage)
+    │  Method: OAuth 2.0 authorization code flow
+    │  Writes: Supabase `connectors` table (encrypted tokens, status)
+    │  Caches: Cloudflare KV `CONNECTOR_STATUS` (installation mapping)
+    │
+    ▼
+LOADER (Data extraction)
+    │  Method: POST /internal/creamy (bounded first load, 30 days)
+    │  Method: POST /internal/background-sync (delta/full sync)
+    │  Reads: Source system API using stored OAuth tokens
+    │  Writes: Supabase `tenant_onboarding_state` (job progress)
+    │  Sends: Each record as PipelineMessage to Cloudflare PIPELINE_QUEUE
+    │         { stage: "analyze", source, tenant_id, payload, metadata: { trace_id, attempt: 0 } }
+    │
+    ▼
+PIPELINE_QUEUE (Cloudflare Queue — async, durable)
+    │
+    ▼
+NORMALIZER (8-stage processing — Queue consumer)
+    │
+    ├── S1. ANALYZE
+    │   │  Detects entity type from payload field patterns
+    │   │  Reads: Supabase `tenant_spine_config` (schema resolution)
+    │   │  Caches: Cloudflare KV `SCHEMA_CACHE` (5-min TTL) + in-memory (5-min TTL)
+    │   │  Attaches: _entity_type, _resolved_schema to payload
+    │   │
+    ├── S2. CLASSIFY
+    │   │  Assigns priority (deals = high, contacts = normal)
+    │   │  Pure logic — no DB call
+    │   │
+    ├── S3. FILTER
+    │   │  Drops entity types not in tenant's allowed schema
+    │   │  Drops data older than 90 days (except accounts/contacts)
+    │   │  Idempotency check: Cloudflare D1 `entity_signatures` (content hash)
+    │   │  If filtered → message ack'd, processing stops
+    │   │
+    ├── S4. REFINE
+    │   │  Normalizes source field names to canonical names
+    │   │  Company → name, AnnualRevenue → arr, OwnerId → owner_id
+    │   │  Splits composites (full name → first + last)
+    │   │  Extracts cross-reference IDs
+    │   │  Pure transformation — no DB call
+    │   │
+    ├── S5. EXTRACT
+    │   │  Keeps only fields defined in tenant schema (from S1)
+    │   │  Drops all unknown fields — no data leakage
+    │   │  Logs dropped fields as _schema_pruned_fields
+    │   │  Pure logic using schema resolved in S1 — no DB call
+    │   │
+    ├── S6. VALIDATE
+    │   │  Type checks: emails match pattern, dates parse, numbers are numeric
+    │   │  Required field checks per entity type
+    │   │  Attaches _validation_errors or _validation_passed
+    │   │  Pure logic — no DB call
+    │   │
+    ├── S7. SANITY
+    │   │  Business rule validation:
+    │   │    Deal amount < 0 → flag
+    │   │    Health score outside 0-100 → flag
+    │   │    Contact with no email AND no phone → flag
+    │   │    Date in far future or before 2000 → flag
+    │   │  Sanity score: starts 100, minus 10 per flag
+    │   │  Score < 70 → _sanity_passed: false → goes to DLQ
+    │   │  Optional: AI sanity check via OpenRouter for high-value entities
+    │   │
+    ├── S7.5. IDENTITY RESOLUTION (between S7 and S8)
+    │   │  Only for: account, contact, lead, opportunity, vendor, student
+    │   │  Generates signature: SHA of (email + domain + name + phone)
+    │   │  Writes: Cloudflare D1 `entity_signatures` (INSERT OR IGNORE)
+    │   │  Reads: Cloudflare D1 `entity_signatures` (match from different source)
+    │   │  If match confidence >= 0.7:
+    │   │    Writes: Cloudflare D1 `merge_candidates` (status: pending)
+    │   │  NEVER auto-merges. Always pending for HITL review.
+    │   │  Entity ALWAYS proceeds to S8 regardless of duplicates.
+    │   │
+    └── S8. SECTORIZE
+        │  Writes to Spine via Spine-v2 Worker (Service Binding):
+        │    POST https://spine/v1/spine/{entity_type}
+        │    Body: { tenant_id, entities: [{ entity_type, name, source, source_id, data }], trace_id }
         │
-        ▼
-   ┌─────────┐
-   │ GATEWAY  │  (Cloudflare Worker — edge router)
-   └────┬─────┘
+        │  Spine-v2 Worker writes to Supabase:
+        │    INSERT INTO spine.entities (...) ON CONFLICT (tenant_id, source, source_id) DO UPDATE
+        │    Also: INSERT INTO {department}.{table} (schema-routed write, e.g. cs.account_master)
+        │    Version incremented on every upsert
         │
-        ▼
-   ┌─────────┐
-   │ CONNECTOR│  (OAuth flow, token storage)
-   └────┬─────┘
-        │
-        ▼
-   ┌─────────┐
-   │ LOADER   │  (Data extraction from source)
-   └────┬─────┘
-        │
-        ▼
-   ┌──────────────┐
-   │ PIPELINE     │  (Cloudflare Queue)
-   │ QUEUE        │
-   └────┬─────────┘
-        │
-        ▼
-   ┌──────────────┐
-   │ NORMALIZER   │  (8-stage processing)
-   │ S1 → S8      │
-   └────┬─────────┘
-        │
-        ├──── S7.5 Identity Resolution (D1 edge DB)
-        │
-        ▼
-   ┌──────────────┐
-   │ SPINE        │  (Supabase PostgreSQL — SSOT)
-   └────┬─────────┘
-        │
-        ├──── KNOWLEDGE_QUEUE → Knowledge Service (embeddings, context)
-        ├──── INTELLIGENCE_QUEUE → Think Service (Twin triggers)
-        ├──── SIGNAL_QUEUE → Workflow Service (real-time broadcast)
-        │
-        ▼
-   ┌──────────────┐
-   │ WORKSPACE    │  (Frontend reads from Supabase direct via RLS)
-   │ VIEWS        │
-   └──────────────┘
+        │  Enqueues downstream:
+        │    → INTELLIGENCE_QUEUE: { tenant_id, entity_type, entity_id } (for Twin trigger evaluation)
+        │    → SIGNAL_QUEUE: (optional, for real-time broadcast)
+```
+
+**Failure handling at every stage:**
+
+- Stage error → retry with backoff: 30s, 60s, 90s (3 attempts)
+- Max retries exceeded → DLQ_QUEUE with full context (stage, error, payload, trace_id)
+- DLQ consumer writes to Supabase `normalization_errors` for dashboard visibility
+
+---
+
+### Flow B: Unstructured Data → Context (Spine + Knowledge)
+
+**Sources:** Notion, Google Drive, Confluence, Gmail, Slack, SharePoint, Dropbox
+
+**Path:**
+
+```
+Source System API
+    │
+    ▼
+CONNECTOR → LOADER (same as Flow A)
+    │
+    ▼
+PIPELINE_QUEUE → NORMALIZER (same 8 stages as Flow A)
+    │
+    │  At S5 (EXTRACT) and S8 (SECTORIZE):
+    │  Sends content to KNOWLEDGE_QUEUE:
+    │    { tenant_id, entity_type, entity_id, content, source_type: "spine_write", correlation_id }
+    │
+    │  S8 writes metadata to Spine (same as Flow A):
+    │    Supabase spine.entities (document metadata, email metadata, meeting metadata)
+    │
+    ▼
+KNOWLEDGE_QUEUE (Cloudflare Queue)
+    │
+    ▼
+KNOWLEDGE SERVICE
+    │  Receives content from queue
+    │  Generates embeddings (Workers AI or external provider)
+    │  Writes to Supabase:
+    │    INSERT INTO context_extractions
+    │      (tenant_id, entity_type, entity_id, content, embedding, source)
+    │    This links the unstructured content to the entity in Spine
+    │
+    │  Documents, emails, PDFs stay intact and are connected to entities
+    │  via context_extractions.entity_type + context_extractions.entity_id
+```
+
+**What goes where:**
+
+- Document/email metadata → Supabase `spine.entities` (via Normalizer S8)
+- Document/email content + embeddings → Supabase `context_extractions` (via Knowledge Service)
+- File blobs (PDFs, images) → Cloudflare R2 (via Store Service), metadata in Supabase
+
+---
+
+### Flow C: AI Sessions → Knowledge (NEVER Spine, NEVER Entity 360)
+
+**Sources:** ChatGPT, Claude, Gemini, Perplexity, Grok, MCP-based tools
+
+**Path:**
+
+```
+AI conversation ends or user triggers save
+    │
+    ▼
+FRONTEND calls: POST /api/v1/knowledge/sessions (via Gateway)
+    │
+    ▼
+GATEWAY → KNOWLEDGE SERVICE
+    │
+    │  Writes session to Cloudflare D1 (edge buffer):
+    │    INSERT INTO ai_sessions (tenant_id, session_id, messages, source_ai, created_at)
+    │
+    │  Triage Bot (Workers AI) processes the session:
+    │    - Entity extraction (who/what is mentioned)
+    │    - Sentiment analysis
+    │    - Key fact extraction
+    │    - Confidence scoring (0.0 — 1.0)
+    │
+    │  Writes triage result to Supabase:
+    │    INSERT INTO ai_memories
+    │      (tenant_id, conversation_id, memory_type, content, entity_type, entity_id,
+    │       confidence, source, status)
+    │    memory_type: decision | preference | insight | action | rule | fact
+    │    status: 'pending' (awaiting human review) or 'approved' (if auto-approve rules match)
+    │
+    ▼
+KNOWLEDGE HUB UI (Frontend — reads from Supabase direct)
+    │  User sees pending items in Triage Inbox tab
+    │  Reads: supabase.from("ai_memories").select("*").eq("status", "pending")
+    │
+    │  User actions:
+    │    Approve → POST /api/v1/triage/approve (via Gateway)
+    │    Reject → POST /api/v1/triage/reject (via Gateway)
+    │    Edit → modify content, then approve
+    │    Defer → leave as pending
+    │
+    ▼
+ON APPROVE:
+    │  Gateway → Knowledge Service:
+    │    UPDATE ai_memories SET status = 'approved', approved_by = $user, approved_at = NOW()
+    │
+    │  Memory Consolidator (scheduled Cloudflare Worker, runs hourly/daily):
+    │    Reads approved ai_memories
+    │    Writes to Supabase:
+    │      INSERT INTO consolidated_memories
+    │        (tenant_id, entity_id, memory_type, content, confidence, source, approved_by)
+    │
+    │  consolidated_memories is the verified knowledge store.
+    │  External AIs read from it via MCP connector (read-only).
+    │  It does NOT feed into Entity 360.
+    │  It does NOT write to Spine.
+```
+
+**The hard boundary:**
+
+- AI sessions write to: D1 (buffer) → ai_memories (Supabase) → consolidated_memories (Supabase)
+- consolidated_memories is a SEPARATE governed knowledge space
+- Entity 360 does NOT read from consolidated_memories
+- Spine tables are NEVER updated by Flow C
+- External AIs get read-only access to consolidated_memories for grounding
+- This keeps the Spine and Entity 360 clean, auditable, and free of AI-generated content
+
+---
+
+## ENTITY 360
+
+Entity 360 is a read-only aggregate view. It assembles data from Flows A and B only.
+
+```
+Entity 360 = Truth (Spine — Flow A)
+           + Context (context_extractions — Flow B)
+           + Signals (signals table — generated by Think Service from Flows A + B)
+
+Flow C does NOT feed Entity 360.
+```
+
+**How it assembles:**
+
+- Spine-v2 Worker: `assembleEntity360(request)`
+- Reads in parallel:
+  1. Truth: `SELECT * FROM spine.entities WHERE spine_id = $id` (Supabase)
+  2. Context: `SELECT * FROM context_extractions WHERE entity_id = $id` (Supabase)
+  3. Signals: `SELECT * FROM signals WHERE entity_id = $id AND status = 'active'` (Supabase)
+- Assembly time: < 200ms (parallel fetch)
+- Cache: Cloudflare KV, 60-second TTL
+- Every field carries source attribution (which connector, when synced)
+
+**API:**
+
+```
+GET  /api/entity360/:id              — single entity, all layers
+POST /api/entity360                  — single with layer selection
+POST /api/entity360/batch            — multiple entities
+GET  /api/v1/cognitive/twin/360/:id  — entity + Twin trigger insights
 ```
 
 ---
 
-## STEP 1: USER CONNECTS A TOOL
+## COGNITIVE LOOP: THINK → ACT → GOVERN → REPEAT → ADJUST
 
-### What happens
+### THINK
 
-User clicks "Connect Salesforce" in the Integrations Hub UI.
-
-### Method
-
-- Frontend calls: `POST /api/v1/connectors/connect`
-- Goes through: Gateway Worker → Connector Worker
-
-### Gateway (Cloudflare Worker)
-
-- Receives the request
-- Validates JWT from Supabase Auth (Authorization header)
-- Extracts tenant_id from JWT claims
-- Routes to Connector Worker via Service Binding
-
-### Connector Worker
-
-- Initiates OAuth 2.0 flow with the source system (Salesforce, HubSpot, etc.)
-- Redirects user to source's OAuth consent screen
-- On callback, receives authorization code
-- Exchanges code for access_token + refresh_token
-- Encrypts tokens
-
-### DB Write (Supabase — direct from Connector Worker via service role key)
-
-```sql
-INSERT INTO connectors (tenant_id, provider, status, tokens_encrypted, created_at)
-VALUES ($tenant_id, 'salesforce', 'connected', $encrypted_tokens, NOW())
-```
-
-### What is stored where
-
-| Data                     | Where                            | Why                           |
-| ------------------------ | -------------------------------- | ----------------------------- |
-| OAuth tokens (encrypted) | Supabase `connectors` table      | Persistent, needs RLS         |
-| Connector status         | Supabase `connectors` table      | Frontend reads this directly  |
-| Installation mapping     | Cloudflare KV `CONNECTOR_STATUS` | Fast edge lookup for webhooks |
-
----
-
-## STEP 2: LOADER EXTRACTS DATA
-
-### What triggers it
-
-After connector is saved, Connector Worker calls Loader Worker internally.
-
-### Method
-
-- Connector Worker calls: `POST /internal/creamy` on Loader Worker (Service Binding)
-- Passes: tenant_id, connector name, entity types to extract, limit
-
-### Loader Worker — Creamy Load (first 30 days, bounded)
-
-1. Creates a job record in memory (job_id, status: running)
-2. Updates Supabase: `UPDATE tenant_onboarding_state SET creamy_job_id = $job_id WHERE tenant_id = $tenant_id`
-3. Calls the source system API using stored OAuth tokens:
-   - Salesforce: `GET /services/data/v58.0/query?q=SELECT+Id,Name,Industry+FROM+Account+WHERE+LastModifiedDate>LAST_N_DAYS:30`
-   - HubSpot: `GET /crm/v3/objects/companies?limit=100&properties=name,domain,industry`
-   - Stripe: `GET /v1/customers?created[gte]=<30_days_ago>&limit=100`
-4. Receives raw JSON records from source API
-5. For EACH extracted record, constructs a PipelineMessage:
-
-```json
-{
-  "stage": "analyze",
-  "source": "salesforce",
-  "source_type": "loader_creamy",
-  "tenant_id": "tenant-abc",
-  "payload": {
-    "id": "001ABC123",
-    "name": "Acme Corporation",
-    "industry": "Technology",
-    "_entity_type": "account",
-    "_source_id": "001ABC123",
-    "_tenant_id": "tenant-abc"
-  },
-  "metadata": {
-    "trace_id": "loader-job123-uuid",
-    "attempt": 0,
-    "received_at": "2026-04-09T10:00:00Z",
-    "loader_job_id": "job123"
-  }
-}
-```
-
-6. Sends each message to PIPELINE_QUEUE:
-   - `env.PIPELINE_QUEUE.send(pipelineMessage)`
-   - This is a Cloudflare Queue — async, durable, retryable
-
-### What is stored where
-
-| Data              | Where                                 | Why                             |
-| ----------------- | ------------------------------------- | ------------------------------- |
-| Job progress      | In-memory Map (Loader Worker)         | Ephemeral, for progress polling |
-| Onboarding state  | Supabase `tenant_onboarding_state`    | Persistent, frontend reads      |
-| Raw records       | NOT stored — passed directly to Queue | No raw data persistence needed  |
-| Pipeline messages | Cloudflare PIPELINE_QUEUE             | Durable async processing        |
-
----
-
-## STEP 3: NORMALIZER PROCESSES (8 Stages)
-
-### What triggers it
-
-Cloudflare Queue delivers messages to the Normalizer Worker's `queue()` handler in batches (up to 10 messages per batch).
-
-### The 8 Stages — What Each One Does
-
-**S1. ANALYZE** — Detect entity type, resolve tenant schema
-
-- Reads: `payload._entity_type` or infers from field patterns
-- Calls Supabase: `SELECT * FROM tenant_spine_config WHERE tenant_id = $tenant_id`
-- Resolves which department schema applies (cs, sales, finance, etc.)
-- Resolves which fields are allowed for this entity type
-- Caches schema in memory (5-minute TTL) and optionally in KV (`SCHEMA_CACHE`)
-- Attaches `_resolved_schema` and `_entity_type` to payload
-
-**S2. CLASSIFY** — Assign priority
-
-- Pure logic, no DB call
-- Assigns priority based on entity type (deals = high, contacts = normal)
-- Attaches `_priority` and `_classified_at` to payload
-
-**S3. FILTER** — Drop if not allowed
-
-- Reads `_resolved_schema.allowedEntityTypes` from payload (set in S1)
-- If entity type is NOT in the tenant's allowed types → message is dropped (ack'd, not processed)
-- Checks data age: if older than 90 days and not account/contact → dropped
-- Idempotency check: if D1 has a fingerprint for this exact content hash → skip
-- No DB write. This is a gate.
-
-**S4. REFINE** — Normalize field names
-
-- Pure transformation, no DB call
-- Maps source-specific field names to canonical names:
-  - `Company` → `name`
-  - `AnnualRevenue` → `arr`
-  - `BillingCountry` → `country`
-  - `OwnerId` → `owner_id`
-- Splits composite fields (full name → first_name + last_name)
-- Extracts cross-reference IDs (Salesforce Account ID → external_id)
-
-**S5. EXTRACT** — Keep only schema-allowed fields
-
-- Reads `_resolved_schema` from payload
-- Gets the priority field list for this entity type from the schema
-- Drops ALL fields not in the priority list (schema-driven extraction)
-- Logs dropped fields as `_schema_pruned_fields`
-- Sends content to KNOWLEDGE_QUEUE for embedding (Flow B — unstructured context):
-  - `env.KNOWLEDGE_QUEUE.send({ tenant_id, entity_type, content, correlation_id })`
-- No Supabase call. Schema was resolved in S1.
-
-**S6. VALIDATE** — Type checking
-
-- Validates field values against expected types from schema
-- Email fields must match email pattern
-- Date fields must parse as valid dates
-- Number fields must be numeric
-- Attaches `_validation_errors` (warnings) or `_validation_passed: true`
-- No DB call. Pure validation logic.
-
-**S7. SANITY** — Anomaly detection
-
-- Business rule validation:
-  - Deal amount < 0 → flag `negative_amount`
-  - Deal amount > $10M → flag `unusually_large_amount`
-  - Health score outside 0-100 → flag `health_score_out_of_range`
-  - Contact with no email AND no phone → flag `no_contact_method`
-  - Closed-won deal with probability < 90% → flag `won_low_probability`
-  - Date in far future or before year 2000 → flag
-- Calculates sanity score: starts at 100, minus 10 per flag
-- If score < 70 → `_sanity_passed: false` → message goes to DLQ after S8 check
-- For high-value entities (>$100K): optional AI sanity check via OpenRouter
-- No Supabase call. Pure logic + optional AI API call.
-
-**S7.5. IDENTITY RESOLUTION** — Detect duplicates (runs between S7 and S8)
-
-- Only for: account, contact, lead, opportunity, vendor, student, account_master, people_team
-- Generates a signature from identifying fields: email, domain, name, phone
-- Writes signature to D1 (Cloudflare edge DB):
-  ```sql
-  INSERT OR IGNORE INTO entity_signatures
-  (tenant_id, entity_type, source_system, external_id, signature, email, domain, name, phone)
-  VALUES (...)
-  ```
-- Queries D1 for matches from DIFFERENT source systems:
-  ```sql
-  SELECT * FROM entity_signatures
-  WHERE tenant_id = ? AND entity_type = ? AND source_system != ?
-    AND (email = ? OR domain = ? OR signature = ?)
-  ```
-- If match found with confidence >= 0.7, creates merge candidate in D1:
-  ```sql
-  INSERT OR IGNORE INTO merge_candidates
-  (tenant_id, entity_type, source_a, external_id_a, source_b, external_id_b, confidence, matched_fields, status)
-  VALUES (..., 'pending', ...)
-  ```
-- NEVER auto-merges. Always creates a "pending" candidate for HITL review.
-- Entity is ALWAYS written to Spine regardless of duplicate detection.
-
-**S8. SECTORIZE** — Write to Spine + enqueue downstream
-
-- This is where data becomes truth.
-- Calls Spine-v2 Worker via Service Binding:
-  ```
-  POST https://spine/v1/spine/{entity_type}
-  Headers: x-tenant-id, Content-Type: application/json
-  Body: { tenant_id, entities: [{ entity_type, name, source, source_id, data }], trace_id }
-  ```
-- Spine-v2 Worker receives this and writes to Supabase:
-  ```sql
-  INSERT INTO spine.entities (tenant_id, entity_type, name, source, source_id, data, version)
-  VALUES ($tenant_id, $entity_type, $name, $source, $source_id, $data, 1)
-  ON CONFLICT (tenant_id, source, source_id)
-  DO UPDATE SET data = $data, version = entities.version + 1, updated_at = NOW()
-  ```
-- Also attempts schema-routed write (entity type determines table):
-  ```sql
-  INSERT INTO cs.account_master (tenant_id, account_name, industry, arr, ...)
-  VALUES (...)
-  ON CONFLICT DO UPDATE ...
-  ```
-- Returns the canonical spine_id (UUID) from the write response.
-- Enqueues downstream:
-  - `env.KNOWLEDGE_QUEUE.send({ tenant_id, entity_type, entity_id: spine_id, content })` — for embedding
-  - `env.INTELLIGENCE_QUEUE.send({ tenant_id, entity_type, entity_id: spine_id })` — for Twin trigger evaluation
-  - `env.SIGNAL_QUEUE.send(...)` — optional, for real-time broadcast
-
-### Failure handling at every stage
-
-| Failure                    | Action                                         |
-| -------------------------- | ---------------------------------------------- |
-| Stage processing error     | Retry with backoff: 30s, 60s, 90s (3 attempts) |
-| Max retries exceeded       | Send to DLQ_QUEUE with full context            |
-| Sanity score < 70          | Send to DLQ_QUEUE (data quality issue)         |
-| Knowledge queue send fails | Retry once at 5s delay, then DLQ               |
-| Spine write fails          | Throw error → triggers retry at queue level    |
-
-### What is stored where after S8
-
-| Data                 | Where                                                  | Why                                |
-| -------------------- | ------------------------------------------------------ | ---------------------------------- |
-| Canonical entity     | Supabase `spine.entities`                              | SSOT — all reads come from here    |
-| Schema-routed entity | Supabase `cs.account_master` (or sales.deal, etc.)     | Department-specific table          |
-| Entity signature     | Cloudflare D1 `entity_signatures`                      | Edge dedup for identity resolution |
-| Merge candidates     | Cloudflare D1 `merge_candidates`                       | HITL review queue                  |
-| Pipeline metrics     | Cloudflare KV `METRICS`                                | Monitoring (ephemeral)             |
-| Failed messages      | Cloudflare DLQ_QUEUE → Supabase `normalization_errors` | Audit + manual replay              |
-
----
-
-## STEP 4: DOWNSTREAM PROCESSING
-
-### Knowledge Service (triggered by KNOWLEDGE_QUEUE)
-
-- Receives: tenant_id, entity_type, entity_id, content
-- Generates embeddings for the content (Workers AI or external)
-- Writes to Supabase:
-  ```sql
-  INSERT INTO context_extractions (tenant_id, entity_type, entity_id, content, embedding, source)
-  VALUES (...)
-  ```
-- This feeds the Context layer of Entity 360.
-
-### Think Service (triggered by INTELLIGENCE_QUEUE)
-
-- Receives: tenant_id, entity_type, entity_id
-- Calls Entity 360 assembler to get the full picture of this entity
+- Triggered by: INTELLIGENCE_QUEUE (after Normalizer S8 writes to Spine)
+- Think Service calls Entity 360 assembler to get full picture
 - Runs 10 Twin triggers against the assembled data
-- For each triggered insight, writes to Supabase:
+- Each trigger evaluates conditions and produces insights with:
+  - What happened
+  - Why it matters
+  - What to do
+  - What happens if ignored
+  - Evidence chain (which data points, from which sources)
+  - Confidence score (0.60 — 0.95)
+- Writes insights to Supabase:
   ```sql
-  INSERT INTO signals (tenant_id, entity_type, entity_id, signal_key, severity, title, evidence_ref_ids, confidence)
-  VALUES (...)
+  INSERT INTO signals (tenant_id, entity_type, entity_id, signal_key, severity, title,
+    what, why, action, risk_if_ignored, evidence_ref_ids, confidence)
   ```
-- Max 3 insights per entity per day (checked before insert)
+- Max 3 insights per entity per day
+- Signals feed back into Entity 360 (Signals layer) on next read
 
-### Workflow Service (triggered by SIGNAL_QUEUE)
+### ACT
 
-- Receives new signal notification
-- Broadcasts via SignalStreamDO (Durable Object) to connected WebSocket clients
-- Updates KV signal cache: `env.SIGNAL_CACHE.put("signal:{id}", JSON.stringify(signal), { expirationTtl: 60 })`
+- Twin Agent and connected tools execute approved workflows
+- Agents live ONLY in ACT — not in truth formation, not in Spine writes
+- Every action goes through Govern first
+
+### GOVERN
+
+- Hard HITL gate before any execution
+- Policy engine: Supabase `policies` table defines rules per action type
+- Approval workflow: pending → approved/rejected with reason
+- Audit trail: every decision logged to Supabase `governance_audit_log`
+- Evidence required before approval
+
+### REPEAT
+
+- Data refinement loop runs on Flows A and B ONLY
+- Actions taken via ACT are re-ingested into the Spine
+- Entity 360 stays current as new data flows in
+- Twin re-evaluates triggers on updated data
+
+### ADJUST
+
+- Denied or edited actions update decision memory
+- Twin learns from approval/rejection patterns
+- Future proposals improve based on past decisions
 
 ---
 
-## STEP 5: WORKSPACE READS DATA
+## WORKSPACE READS
 
-### How the frontend gets data
+The frontend reads from Supabase directly. NOT through Gateway.
 
-The frontend does NOT call Gateway for reads. It queries Supabase directly.
+| View               | Supabase query                                                              | Table                 |
+| ------------------ | --------------------------------------------------------------------------- | --------------------- |
+| Accounts           | `supabase.from("entities").select("*").eq("entity_type", "account")`        | spine.entities        |
+| Tasks              | `supabase.from("entities").select("*").eq("entity_type", "task_item")`      | spine.entities        |
+| Contacts           | `supabase.from("entities").select("*").eq("entity_type", "contact")`        | spine.entities        |
+| Calendar           | `supabase.from("entities").select("*").eq("entity_type", "calendar_event")` | spine.entities        |
+| Signals            | `supabase.from("signals").select("*").eq("status", "active")`               | spine.signals         |
+| Documents          | `supabase.from("context_extractions").select("*")`                          | context_extractions   |
+| AI Memories        | `supabase.from("ai_memories").select("*")`                                  | ai_memories           |
+| Verified Knowledge | `supabase.from("consolidated_memories").select("*")`                        | consolidated_memories |
+| Audit trail        | `supabase.from("governance_audit_log").select("*")`                         | governance_audit_log  |
+| Dashboard KPIs     | `supabase.rpc("get_department_projection", { dept })`                       | Stored function       |
 
-**Supabase client** is already initialized in `utils/supabase/client.ts` with:
+RLS enforces tenant isolation. JWT carries tenant_id. No Worker needed for reads.
 
-- Anon key (public, safe for frontend)
-- PKCE auth flow
-- RLS enforces tenant isolation automatically via JWT
+Realtime updates via Supabase Realtime subscriptions (postgres_changes).
 
-### What each view queries
+---
 
-| View           | Supabase query                                                              | Table           |
-| -------------- | --------------------------------------------------------------------------- | --------------- |
-| Accounts list  | `supabase.from("entities").select("*").eq("entity_type", "account")`        | spine.entities  |
-| Tasks          | `supabase.from("entities").select("*").eq("entity_type", "task_item")`      | spine.entities  |
-| Contacts       | `supabase.from("entities").select("*").eq("entity_type", "contact")`        | spine.entities  |
-| Calendar       | `supabase.from("entities").select("*").eq("entity_type", "calendar_event")` | spine.entities  |
-| Signals/Alerts | `supabase.from("signals").select("*").eq("status", "active")`               | spine.signals   |
-| Goals          | `supabase.from("goals").select("*")`                                        | spine.goals     |
-| Memories       | `supabase.from("consolidated_memories").select("*")`                        | knowledge       |
-| Documents      | `supabase.from("context_extractions").select("*")`                          | knowledge       |
-| Audit trail    | `supabase.from("governance_audit_log").select("*")`                         | governance      |
-| Dashboard KPIs | `supabase.rpc("get_department_projection", { dept })`                       | Stored function |
+## WORKSPACE WRITES
 
-### Realtime updates
+All writes go through Gateway. Never direct to Supabase from frontend.
 
-```typescript
-supabase
-  .channel("workspace")
-  .on("postgres_changes", { event: "INSERT", schema: "spine", table: "signals" }, handleNewSignal)
-  .on("postgres_changes", { event: "*", schema: "spine", table: "entities" }, handleEntityChange)
-  .subscribe();
+| User action      | API call                        | Why Gateway                               |
+| ---------------- | ------------------------------- | ----------------------------------------- |
+| Create task      | POST /api/v1/workspace/entities | Validation + Spine write + audit          |
+| Log note         | POST /api/v1/workspace/entities | Entity linking + audit                    |
+| Approve triage   | POST /api/v1/triage/approve     | Govern check + memory write + audit       |
+| Merge duplicates | POST /api/v1/identity/merge     | Govern approval + multi-table + audit     |
+| Connect tool     | POST /api/v1/connectors/connect | OAuth flow + connector service            |
+| Execute action   | POST /api/v1/act/execute        | Govern gate + multi-service orchestration |
+
+---
+
+## USER JOURNEY
+
+```
+Landing → Signup (Supabase Auth) → Onboarding
+    │
+    │  Choose department + industry
+    │  → Supabase: INSERT INTO tenant_spine_config (department, industry, entity_types, priority_fields)
+    │  → Schema activates
+    │
+    │  Connect first tool (OAuth)
+    │  → Connector Worker → Supabase connectors table
+    │  → Loader starts creamy load
+    │  → PIPELINE_QUEUE → Normalizer S1-S8 → Spine
+    │
+    ▼
+WORKSPACE RENDERS
+    │  Frontend queries Supabase direct (RLS scoped)
+    │  Progressive Hydration:
+    │    B0: Empty workspace, onboarding prompts
+    │    B1: Schema resolved, empty views with structure
+    │    B2: Creamy load done (minutes), 30 days of data in Spine
+    │    B3: Full load done, all history
+    │    B4: Context linked (Flow B active)
+    │    B5: Signals active (Twin triggers firing)
+    │
+    │  Cognitive AI layer works proactively:
+    │    Twin evaluates triggers → signals appear
+    │    User approves/dismisses → Twin learns
+    │
+    ▼
+KNOWLEDGE HUB (separate from Entity 360)
+    │  AI sessions stored in governed knowledge space
+    │  Triage Inbox: pending AI memories for review
+    │  Memories: approved verified knowledge
+    │  Sessions: AI conversation history
+    │  Topics: organized by subject
+    │  Search: across all knowledge
+    │
+    │  This is Flow C territory. Separate from Spine and Entity 360.
 ```
 
-No WebSocket through Workers needed for most UI updates. Supabase Realtime handles it.
-
 ---
 
-## STEP 6: USER CREATES DATA (WRITES)
-
-### Writes always go through Gateway
-
-User creates a task, logs a note, approves a triage item — these go through Gateway because writes have side effects.
-
-| User action      | API call                          | What Gateway does                                      |
-| ---------------- | --------------------------------- | ------------------------------------------------------ |
-| Create task      | `POST /api/v1/workspace/entities` | Validates → writes to Spine → audit log                |
-| Approve triage   | `POST /api/v1/triage/approve`     | Govern check → writes to consolidated_memories → audit |
-| Merge duplicates | `POST /api/v1/identity/merge`     | Govern approval → multi-table merge → audit            |
-| Execute action   | `POST /api/v1/act/execute`        | Govern gate → Act Worker → downstream writes → audit   |
-
-### Why not write directly to Supabase from frontend?
-
-- Writes need validation (field types, required fields, business rules)
-- Writes need audit trail (who changed what, when, from where)
-- Writes may trigger downstream effects (Twin re-evaluation, signal broadcast)
-- Writes may need Govern approval (merges, bulk changes, destructive actions)
-- The Gateway orchestrates all of this. The frontend just sends the intent.
-
----
-
-## STEP 7: FLOW C — AI SESSIONS (Knowledge Path)
-
-### How AI session data enters the system
-
-AI conversations (from Claude, GPT, Gemini, MCP tools) are captured and stored separately from Spine truth.
-
-1. AI session ends or user triggers save
-2. Frontend calls: `POST /api/v1/knowledge/sessions` via Gateway
-3. Knowledge Worker receives the session data
-4. Writes to D1 (edge buffer): `INSERT INTO ai_sessions (...)`
-5. Triage Bot (Workers AI) processes:
-   - Entity extraction
-   - Sentiment analysis
-   - Key fact extraction
-   - Confidence scoring (0.0 — 1.0)
-6. Writes triage result to Supabase:
-   ```sql
-   INSERT INTO ai_memories (tenant_id, conversation_id, memory_type, content, entity_type, entity_id, confidence, source)
-   VALUES (...)
-   ```
-7. If confidence >= threshold AND source is trusted → auto-approve
-8. If not → stays as pending in triage queue
-
-### Approval flow (TruthLayer)
-
-- User opens Knowledge Hub → Triage Inbox tab
-- Frontend reads: `supabase.from("ai_memories").select("*").eq("status", "pending")`
-- User clicks Approve
-- Frontend calls: `POST /api/v1/triage/approve` via Gateway
-- Gateway → Knowledge Worker:
-  ```sql
-  UPDATE ai_memories SET status = 'approved', approved_by = $user_id, approved_at = NOW() WHERE id = $id
-  ```
-- Memory Consolidator (scheduled worker) picks up approved memories and writes to:
-  ```sql
-  INSERT INTO consolidated_memories (tenant_id, entity_id, memory_type, content, confidence, source, approved_by)
-  VALUES (...)
-  ```
-- consolidated_memories feeds Entity 360 Memory layer
-
-### The boundary
-
-- AI sessions write to: D1 (buffer) → ai_memories (Supabase)
-- Approved memories write to: consolidated_memories (Supabase)
-- Entity 360 Memory layer reads from: consolidated_memories ONLY
-- AI sessions NEVER write to spine.entities
-- AI sessions NEVER update Spine truth
-- External AIs read from consolidated_memories via MCP (read-only)
-
----
-
-## SUMMARY: EVERY DB CALL IN THE SYSTEM
+## COMPLETE DB CALL INVENTORY
 
 ### Supabase (PostgreSQL — SSOT)
 
-| Operation             | Table                               | Who writes                       | Who reads                                  |
-| --------------------- | ----------------------------------- | -------------------------------- | ------------------------------------------ |
-| Entity storage        | spine.entities                      | Normalizer S8 (via Spine Worker) | Frontend (direct), Entity 360 assembler    |
-| Department entities   | cs.account_master, sales.deal, etc. | Normalizer S8 (via Spine Worker) | Frontend (direct)                          |
-| Signals               | spine.signals                       | Think Service                    | Frontend (direct), Twin                    |
-| Goals                 | spine.goals                         | Gateway (user creates)           | Frontend (direct), Entity 360              |
-| Context extractions   | context_extractions                 | Knowledge Service                | Frontend (direct), Entity 360              |
-| AI memories           | ai_memories                         | Knowledge Service (triage)       | Frontend (direct, triage inbox)            |
-| Consolidated memories | consolidated_memories               | Memory Consolidator              | Frontend (direct), Entity 360 Memory layer |
-| Connectors            | connectors                          | Connector Worker                 | Frontend (direct)                          |
-| Governance audit      | governance_audit_log                | Govern Worker                    | Frontend (direct)                          |
-| Tenant config         | tenant_spine_config                 | Admin/onboarding                 | Normalizer S1 (schema resolution)          |
-| Onboarding state      | tenant_onboarding_state             | Loader, onboarding flow          | Frontend (direct)                          |
-| Normalization errors  | normalization_errors                | DLQ consumer                     | Admin dashboard                            |
-| Users/auth            | auth.users                          | Supabase Auth                    | Supabase Auth                              |
+| Table                                     | Who writes                       | Who reads                                      | Flow               |
+| ----------------------------------------- | -------------------------------- | ---------------------------------------------- | ------------------ |
+| spine.entities                            | Normalizer S8 (via Spine Worker) | Frontend direct, Entity 360 assembler          | A, B               |
+| cs.account_master (and other dept tables) | Normalizer S8 (via Spine Worker) | Frontend direct                                | A                  |
+| context_extractions                       | Knowledge Service                | Frontend direct, Entity 360 assembler          | B                  |
+| signals                                   | Think Service                    | Frontend direct, Entity 360 assembler          | Generated from A+B |
+| ai_memories                               | Knowledge Service (triage)       | Frontend direct (Knowledge Hub)                | C                  |
+| consolidated_memories                     | Memory Consolidator              | Frontend direct (Knowledge Hub), MCP read-only | C (approved)       |
+| connectors                                | Connector Worker                 | Frontend direct                                | Setup              |
+| governance_audit_log                      | Govern Worker                    | Frontend direct                                | All writes         |
+| tenant_spine_config                       | Onboarding / Admin               | Normalizer S1                                  | Setup              |
+| tenant_onboarding_state                   | Loader                           | Frontend direct                                | Setup              |
+| normalization_errors                      | DLQ consumer                     | Admin dashboard                                | Failures           |
+| policies                                  | Admin                            | Govern Worker                                  | Governance         |
 
-### Cloudflare D1 (Edge operational DB)
+### Cloudflare D1 (Edge operational)
 
-| Operation           | Table             | Who writes        | Who reads                         |
-| ------------------- | ----------------- | ----------------- | --------------------------------- |
-| Entity fingerprints | entity_signatures | Normalizer S7.5   | Normalizer S7.5 (dedup check)     |
-| Merge candidates    | merge_candidates  | Normalizer S7.5   | Identity Resolution API, Frontend |
-| AI session buffer   | ai_sessions       | Knowledge Service | Triage Bot                        |
+| Table             | Who writes        | Who reads               |
+| ----------------- | ----------------- | ----------------------- |
+| entity_signatures | Normalizer S7.5   | Normalizer S7.5         |
+| merge_candidates  | Normalizer S7.5   | Identity Resolution API |
+| ai_sessions       | Knowledge Service | Triage Bot              |
 
 ### Cloudflare KV (Edge cache)
 
-| Namespace        | What             | TTL  | Who writes       | Who reads                 |
-| ---------------- | ---------------- | ---- | ---------------- | ------------------------- |
-| RATE_LIMITS      | IP rate counters | 60s  | Gateway          | Gateway                   |
-| SESSIONS         | Session tokens   | 24h  | Gateway          | Gateway                   |
-| CONNECTOR_STATUS | Install mappings | 5min | Connector Worker | Gateway (webhook routing) |
-| SIGNAL_CACHE     | Recent signals   | 60s  | Workflow Service | Gateway (fast read)       |
-| SCHEMA_CACHE     | Resolved schemas | 5min | Normalizer S1    | Normalizer S1             |
-| METRICS          | Service health   | 30s  | All services     | Monitoring                |
+| Namespace        | Who writes       | Who reads     | TTL  |
+| ---------------- | ---------------- | ------------- | ---- |
+| SCHEMA_CACHE     | Normalizer S1    | Normalizer S1 | 5min |
+| CONNECTOR_STATUS | Connector Worker | Gateway       | 5min |
+| SIGNAL_CACHE     | Workflow Service | Gateway       | 60s  |
+| RATE_LIMITS      | Gateway          | Gateway       | 60s  |
+| SESSIONS         | Gateway          | Gateway       | 24h  |
 
-### Cloudflare Queues (Async processing)
+### Cloudflare Queues
 
-| Queue              | Producer                | Consumer                | Message type                               |
-| ------------------ | ----------------------- | ----------------------- | ------------------------------------------ |
-| PIPELINE_QUEUE     | Loader, Webhook Ingress | Normalizer              | PipelineMessage (stage, payload, metadata) |
-| KNOWLEDGE_QUEUE    | Normalizer S5/S8        | Knowledge Service       | Content for embedding                      |
-| INTELLIGENCE_QUEUE | Normalizer S8           | Think Service           | Entity for Twin evaluation                 |
-| SIGNAL_QUEUE       | Think Service           | Workflow Service        | Signal for broadcast                       |
-| ACCELERATOR_QUEUE  | Normalizer S8           | Accelerator             | Pre-computed metrics                       |
-| DLQ_QUEUE          | Any stage on max retry  | DLQ consumer → Supabase | Failed messages                            |
+| Queue              | Producer                | Consumer                |
+| ------------------ | ----------------------- | ----------------------- |
+| PIPELINE_QUEUE     | Loader, Webhook Ingress | Normalizer              |
+| KNOWLEDGE_QUEUE    | Normalizer S5/S8        | Knowledge Service       |
+| INTELLIGENCE_QUEUE | Normalizer S8           | Think Service           |
+| SIGNAL_QUEUE       | Think Service           | Workflow Service        |
+| DLQ_QUEUE          | Any stage on max retry  | DLQ consumer → Supabase |
 
-### Cloudflare R2 (File storage)
+### Cloudflare R2
 
-| Usage            | Who writes      | Who reads                |
-| ---------------- | --------------- | ------------------------ |
-| Document uploads | Store Service   | Frontend (presigned URL) |
-| Export files     | Admin/reporting | Frontend (presigned URL) |
+| Usage      | Who writes    | Who reads                |
+| ---------- | ------------- | ------------------------ |
+| File blobs | Store Service | Frontend (presigned URL) |
 
-### Cloudflare Durable Objects (Real-time coordination)
+### Cloudflare Durable Objects
 
-| DO             | Purpose                        | State                                     |
-| -------------- | ------------------------------ | ----------------------------------------- |
-| SignalStreamDO | WebSocket broadcast per tenant | Ephemeral connections                     |
-| PresenceDO     | User online/away status        | Ephemeral                                 |
-| RoomDO         | Collaborative editing          | Ephemeral                                 |
-| HITLGateDO     | Approval workflow state        | Ephemeral (decisions written to Supabase) |
+| DO             | Purpose             | Writes to Supabase?        |
+| -------------- | ------------------- | -------------------------- |
+| SignalStreamDO | WebSocket broadcast | No (ephemeral)             |
+| PresenceDO     | User status         | No (ephemeral)             |
+| HITLGateDO     | Approval state      | Yes (governance_audit_log) |
 
 ---
 
@@ -531,47 +474,33 @@ AI conversations (from Claude, GPT, Gemini, MCP tools) are captured and stored s
 
 ### Idempotency
 
-- Every pipeline message has a content-hash: SHA-256(tenant_id + entity_type + source + normalized_content)
-- D1 stores fingerprints in entity_signatures
-- Before processing: check if fingerprint exists AND version is not newer
-- If duplicate → ack and skip
-- If newer version → process (upsert)
+- Content hash: SHA-256(tenant_id + entity_type + source + normalized_content)
+- Stored in D1 entity_signatures
+- Check before processing: if exists and version not newer → skip
 
-### Retry with backoff
+### Retry
 
-- Queue-level retry: `msg.retry({ delaySeconds: 30 * (attempt + 1) })`
-- Attempt 1: 30s delay
-- Attempt 2: 60s delay
-- Attempt 3: 90s delay
-- After attempt 3: send to DLQ_QUEUE, ack original message
+- 3 attempts with exponential backoff: 30s → 60s → 90s
+- After 3 → DLQ_QUEUE
 
 ### Dead Letter Queue
 
-- DLQ message contains: original payload, stage name, error message, trace_id, timestamp, attempt count
-- DLQ consumer writes to Supabase `normalization_errors` table for dashboard visibility
-- DLQ messages can be replayed via admin API: `POST /api/v1/admin/dlq/replay`
+- Full context: stage, error, payload, trace_id, timestamp, attempt count
+- Written to Supabase normalization_errors
+- Replayable via admin API
 
 ### Version tracking
 
-- Every entity in spine.entities has a `version` column (integer, starts at 1)
-- On upsert: `version = entities.version + 1`
-- Conflict resolution: highest version wins (last-write-wins with monotonic versioning)
+- Monotonic version on spine.entities
+- Upsert increments: version = version + 1
+- Conflict resolution: highest version wins
 
 ### Trace correlation
 
-- Every message carries `metadata.trace_id` (UUID)
-- Same trace_id flows: Loader → Queue → Normalizer S1-S8 → Spine write → Knowledge → Intelligence → Signal
-- All logs, errors, audit entries reference trace_id
-- Enables: "show me everything that happened to this record from ingestion to workspace"
-
-### Schema-driven extraction
-
-- S1 resolves schema from tenant_spine_config (Supabase)
-- S3 filters entity types not in schema
-- S5 extracts only priority fields defined in schema
-- S6 validates field types against schema
-- Unknown fields are dropped — no data leakage between tenants
+- Every message carries trace_id (UUID)
+- Flows through: Loader → Queue → Normalizer S1-S8 → Spine → Knowledge → Intelligence → Signal
+- All logs and audit entries reference trace_id
 
 ---
 
-_This is the definitive flow. Every step has a method. Every method has a DB call or queue send. Every DB call identifies which database (Supabase, D1, KV). No ambiguity._
+_This is the founder's design. Entity 360 = Flows A + B + Signals. Flow C is separate governed knowledge. The Spine is clean of AI content. All code and docs must conform to this._
