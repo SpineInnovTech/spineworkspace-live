@@ -374,17 +374,84 @@ All writes go through Gateway. Never direct to Supabase from frontend.
 ```
 Landing → Signup (Supabase Auth) → Onboarding
     │
-    │  Choose department + industry → tenant_spine_config activates
-    │  Connect first tool → Loader starts → Pipeline processes → Spine populates
+    │  Choose department + industry
+    │  → tenant_spine_config activates (schema, entity types, priority fields)
     │
     ▼
-WORKSPACE RENDERS (Frontend reads Supabase direct)
-    │  B0: Empty workspace, onboarding prompts
-    │  B1: Schema resolved, views have structure
-    │  B2: Creamy load done (minutes), 30 days of data
-    │  B3: Full load done, all history
-    │  B4: Context linked (Flow B active, documents/emails connected)
-    │  B5: Twin active (proactive insights start appearing)
+CONNECT FIRST TOOL
+    │  User connects Gmail
+    │  → Loader extracts emails/tasks from Gmail
+    │  → Pipeline processes → Spine populates
+    │
+    ▼
+L1 WORKSPACE — DOMAIN-SPECIFIC LANDING WORKSPACE
+    │
+    │  L1 is the operational workspace. It shows domain-specific views:
+    │  dashboards, accounts, tasks, contacts, calendar, documents, etc.
+    │
+    │  L1 hydrates SECTION BY SECTION based on which connectors are connected.
+    │  Only sections with data are populated. Empty sections stay empty
+    │  until the user connects the system that feeds them.
+    │
+    │  Example: User connects Gmail only
+    │  ┌──────────────────────────────────────────────────┐
+    │  │ Tasks section     → ✅ Hydrated (emails as tasks) │
+    │  │ Accounts section  → ❌ Empty (no CRM connected)   │
+    │  │ Contacts section  → ❌ Empty (no CRM connected)   │
+    │  │ Calendar section  → ❌ Empty (no calendar tool)    │
+    │  │ Revenue section   → ❌ Empty (no billing tool)     │
+    │  │ Tickets section   → ❌ Empty (no support tool)     │
+    │  └──────────────────────────────────────────────────┘
+    │
+    │  User connects Salesforce
+    │  ┌──────────────────────────────────────────────────┐
+    │  │ Tasks section     → ✅ Hydrated (Gmail)           │
+    │  │ Accounts section  → ✅ Hydrated (Salesforce)      │
+    │  │ Contacts section  → ✅ Hydrated (Salesforce)      │
+    │  │ Calendar section  → ❌ Empty                      │
+    │  │ Revenue section   → ❌ Empty                      │
+    │  │ Tickets section   → ❌ Empty                      │
+    │  └──────────────────────────────────────────────────┘
+    │
+    │  User connects Stripe + Zendesk + Google Calendar
+    │  ┌──────────────────────────────────────────────────┐
+    │  │ Tasks section     → ✅ Hydrated (Gmail)           │
+    │  │ Accounts section  → ✅ Hydrated (Salesforce)      │
+    │  │ Contacts section  → ✅ Hydrated (Salesforce)      │
+    │  │ Calendar section  → ✅ Hydrated (Google Calendar)  │
+    │  │ Revenue section   → ✅ Hydrated (Stripe)          │
+    │  │ Tickets section   → ✅ Hydrated (Zendesk)         │
+    │  └──────────────────────────────────────────────────┘
+    │
+    │  Each connector hydrates specific L1 sections.
+    │  The workspace grows as the user connects more tools.
+    │
+    ▼
+L2 INTELLIGENCE OVERLAY — ACTIVATES AS DATA ACCUMULATES
+    │
+    │  L2 is the cognitive layer. It sits on top of L1.
+    │  It only activates when there is ENOUGH data across ENOUGH sources
+    │  for the Twin to reason meaningfully.
+    │
+    │  Initially: L2 is empty. No insights. No signals. No AI suggestions.
+    │
+    │  As data accumulates across multiple connectors:
+    │  → Entity 360 assembles richer profiles (Truth + Context from multiple sources)
+    │  → Twin starts seeing patterns across systems
+    │  → Proactive insights begin appearing
+    │  → Knowledge Hub becomes useful (AI sessions have context to ground against)
+    │  → HITL approvals start flowing
+    │
+    │  L2 components:
+    │  - Twin proactive insights (signals panel)
+    │  - Evidence panels (source attribution, confidence)
+    │  - AI Chat (grounded in Entity 360 context)
+    │  - Knowledge Hub (Triage Inbox, Memories, Sessions, Topics, Search)
+    │  - HITL approval workflows
+    │  - Decision memory
+    │
+    │  L2 is the reward for connecting enough systems.
+    │  The more tools connected, the smarter L2 becomes.
     │
     ▼
 ENTITY 360 (all three flows meet here)
@@ -401,6 +468,33 @@ HUMAN DECIDES
 ACT (if approved) → execution → re-ingest into Spine → Entity 360 updates
 ADJUST → Twin learns from human decisions → future proposals improve
 ```
+
+### Which connectors hydrate which L1 sections
+
+| Connector                        | L1 sections it hydrates                            |
+| -------------------------------- | -------------------------------------------------- |
+| Gmail / Outlook                  | Tasks (emails as tasks), Documents (email content) |
+| Salesforce / HubSpot / Pipedrive | Accounts, Contacts, Deals, Pipeline                |
+| Stripe / Chargebee / QuickBooks  | Revenue, Invoices, Billing, Subscriptions          |
+| Zendesk / Freshdesk / Intercom   | Tickets, Support, SLA                              |
+| Google Calendar / Calendly       | Calendar, Meetings                                 |
+| Slack / Teams                    | Activities, Messages (context)                     |
+| Jira / Linear / Asana            | Projects, Tasks, Sprints, Bugs                     |
+| Notion / Google Drive / Dropbox  | Documents, Knowledge (context)                     |
+| Amplitude / Mixpanel             | Analytics, Usage metrics                           |
+| WhatsApp Business                | Messages, Orders (for SMB)                         |
+| Tally / Razorpay                 | Invoices, Payments (for India SMB)                 |
+
+### When L2 activates
+
+L2 does not have a fixed activation point. It progressively lights up:
+
+| Data state                           | L2 capability                                                                                            |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------------- |
+| 1 connector, few records             | L2 mostly empty. AI Chat available but limited context.                                                  |
+| 2-3 connectors, 30 days of data      | Entity 360 starts assembling meaningful profiles. Twin may fire basic insights.                          |
+| 4+ connectors, cross-system data     | Twin sees patterns across systems. Proactive insights become valuable. Knowledge Hub useful.             |
+| Full stack connected, months of data | Full L2 active. Twin reasons across complete history. HITL flows are rich. AI Chat is deeply contextual. |
 
 ---
 
