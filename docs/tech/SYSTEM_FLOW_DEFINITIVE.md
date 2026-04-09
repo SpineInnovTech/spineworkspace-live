@@ -95,6 +95,35 @@ NORMALIZER (8-stage processing)
         │    Supabase: INSERT INTO {department}.{table} (schema-routed)
         │    Version incremented on every upsert
         │  Enqueues: INTELLIGENCE_QUEUE (for Twin activation)
+
+**Schema routing — Spine v2 routes entity types to department-specific tables:**
+
+| Schema | Department | Entity types |
+|--------|-----------|-------------|
+| `spine` | Core | account, contact, goal, metric, signal, context_extraction, file, evidence_ref, action, note, calendar_event, bookmark, daily_reflection |
+| `cs` | Customer Success | account_master, account_health, renewal, stakeholder_outcome, risk_register, value_stream, platform_health_metric, generated_insight, initiative, task/task_item, engagement/engagement_log, success_plan, business_context, strategic_objective, capability, api_portfolio, people_team |
+| `sales` | Sales | deal, opportunity, lead, pipeline_stage, quote, sales_sequence, call_log, email_sequence, competitor_intel |
+| `marketing` | Marketing | campaign, campaign_block, audience, interaction_event, delivery, landing_page, email_campaign, social_post, content_asset, attribution_touchpoint, ab_test, audience_segment, marketing_metric |
+| `revops` | RevOps | quota, forecast, kpi, territory, comp_plan, revenue_metric, attribution, segment_rule |
+| `eng` | Engineering | sprint, incident, deploy, bug, release, repository, pull_request, deployment, engineering_metric |
+| `product` | Product | feature, usage_metric, feedback, roadmap_item |
+| `support` | Support | ticket, csat, sla_policy, csat_survey, escalation, queue, agent_performance, service_metric, knowledge_article |
+| `finance` | Finance | invoice, payment, rev_rec_schedule, cash_flow, expense, budget, revenue_entry, tax_filing, financial_report, vendor, cost_center, forecast_entry, compliance_item |
+| `it` | IT Admin | system, device, user, change_request, vulnerability, backup, certificate, network_device, license, it_metric |
+| `hr` | HR | employee, comp_band, employee_engagement, attrition_risk |
+| `legal` | Legal | contract, clause, obligation |
+| `sc` | Supply Chain | order, inventory, supplier, fulfilment |
+| `svc` | Service Ops | work_order, asset, field_technician |
+| `bizops` | BizOps | activity, workflow, okr, cross_dept_initiative, ops_metric |
+| `procurement` | Procurement | purchase_order, spend_category, savings_initiative, approval_request, compliance_check, procurement_metric |
+| `industry_edu` | Education | course, assignment, grade, attendance, discussion, learning_objective, intervention, student_metric |
+| `industry_saas` | SaaS (industry overlay) | product_usage, subscription |
+| `industry_ps` | Professional Services (industry overlay) | project, resource_allocation |
+| `industry_hc` | Healthcare (industry overlay) | patient, claim, provider |
+
+Entity types not in this map fall back to `spine.entities` (the universal table).
+
+This is Spine v2. It has 18 schemas covering 12 departments + 3 industry overlays + core spine + legal + supply chain + service ops. Every entity type is routed to its correct department table at S8.
 ```
 
 **Failure handling:** 3 retries with backoff (30s, 60s, 90s). After 3 → DLQ_QUEUE → Supabase `normalization_errors`.
