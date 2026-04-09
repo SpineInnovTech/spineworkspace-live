@@ -9,6 +9,8 @@ export * from "./accounting/stripe";
 export * from "./accounting/xero";
 export * from "./accounting/freshbooks";
 export * from "./accounting/chargebee";
+export * from "./accounting/tally";
+export * from "./accounting/vyapar-khatabook";
 
 // CRM Connectors
 export * from "./crm/salesforce";
@@ -31,6 +33,7 @@ export * from "./support/whatsapp-business";
 export * from "./ecommerce/shopify";
 export * from "./ecommerce/woocommerce";
 export * from "./ecommerce/bigcommerce";
+export * from "./ecommerce/shiprocket";
 
 // Communication Connectors
 export * from "./communication/slack";
@@ -74,6 +77,7 @@ export * from "./project-management/bitbucket";
 // Productivity Connectors
 export * from "./productivity/notion";
 export * from "./productivity/google-drive";
+export * from "./productivity/google-sheets";
 export * from "./productivity/google-calendar";
 export * from "./productivity/calendly";
 export * from "./productivity/airtable";
@@ -87,6 +91,9 @@ export * from "./ai/cohere";
 
 // Billing Connectors
 export * from "./billing/paddle";
+
+// Payments Connectors (Customer-facing)
+export * from "./payments/razorpay";
 
 // Domain Master Connector Pattern
 export * from "./domain-master";
