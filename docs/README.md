@@ -35,6 +35,7 @@ How we sell. Three markets, universal products, multi-market pricing.
 
 How it works. Architecture decisions, data flows, boundaries.
 
+- [Data Access Patterns (Supabase vs Gateway vs Cloudflare)](tech/DATA_ACCESS_PATTERNS.md)
 - [Architecture Decisions](tech/ARCHITECTURE_DECISIONS.md)
 - [System Data Flow & Twin Activation](tech/SYSTEM_DATA_FLOW_AND_TWIN_ACTIVATION.md)
 - [Entity 360 + Twin Trigger Scoring](tech/ENTITY_360_TWIN_TRIGGER_SCORING_GUARDRAILS.md)
