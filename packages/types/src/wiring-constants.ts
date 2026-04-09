@@ -1,9 +1,9 @@
 /**
- * IntegrateWise OS - Wiring Constants
- * 
+ * IntegrateWise - Wiring Constants
+ *
  * Constant: The flow sequence (never changes)
  * Variable: The schema (differs by dept/industry)
- * 
+ *
  * Principle: Same wiring, different schemas
  */
 
@@ -12,15 +12,15 @@
 // =============================================================================
 
 export const FLOW_STAGES = [
-  "oauth",        // 0. OAuth / Auth binding
-  "loader",       // 1. Load from connector
-  "pipeline",     // 2. 8-stage pipeline
-  "spine",        // 3. Write to Spine
-  "entity360",    // 4. Build Entity 360 view
-  "think",        // 5. AI reasoning
-  "govern",       // 6. Policy check
-  "hitl",         // 7. Human approval
-  "act",          // 8. Execute action
+  "oauth", // 0. OAuth / Auth binding
+  "loader", // 1. Load from connector
+  "pipeline", // 2. 8-stage pipeline
+  "spine", // 3. Write to Spine
+  "entity360", // 4. Build Entity 360 view
+  "think", // 5. AI reasoning
+  "govern", // 6. Policy check
+  "hitl", // 7. Human approval
+  "act", // 8. Execute action
 ] as const;
 
 export type FlowStage = (typeof FLOW_STAGES)[number];
@@ -29,16 +29,19 @@ export type FlowStage = (typeof FLOW_STAGES)[number];
 // CONSTANT: Service Routing Table (where each stage routes to)
 // =============================================================================
 
-export const STAGE_ROUTING: Record<FlowStage, { service: string; endpoint: string; method: string }> = {
-  oauth:    { service: "tenants",      endpoint: "/v1/connectors/:provider/callback", method: "GET" },
-  loader:   { service: "loader",       endpoint: "/api/v1/sync/trigger",             method: "POST" },
-  pipeline: { service: "normalizer",   endpoint: "/queue/pipeline",                  method: "POST" },
-  spine:    { service: "spine-v2",     endpoint: "/v1/spine/:entity_type",           method: "POST" },
-  entity360:{ service: "workflow",     endpoint: "/v1/views/account-360",            method: "GET" },
-  think:    { service: "intelligence", endpoint: "/v1/think/analyze",                method: "POST" },
-  govern:   { service: "intelligence", endpoint: "/v1/govern/evaluate",              method: "POST" },
-  hitl:     { service: "workflow",     endpoint: "/v1/hitl/queue",                   method: "GET" },
-  act:      { service: "intelligence", endpoint: "/v1/act/execute",                  method: "POST" },
+export const STAGE_ROUTING: Record<
+  FlowStage,
+  { service: string; endpoint: string; method: string }
+> = {
+  oauth: { service: "tenants", endpoint: "/v1/connectors/:provider/callback", method: "GET" },
+  loader: { service: "loader", endpoint: "/api/v1/sync/trigger", method: "POST" },
+  pipeline: { service: "normalizer", endpoint: "/queue/pipeline", method: "POST" },
+  spine: { service: "spine-v2", endpoint: "/v1/spine/:entity_type", method: "POST" },
+  entity360: { service: "workflow", endpoint: "/v1/views/account-360", method: "GET" },
+  think: { service: "intelligence", endpoint: "/v1/think/analyze", method: "POST" },
+  govern: { service: "intelligence", endpoint: "/v1/govern/evaluate", method: "POST" },
+  hitl: { service: "workflow", endpoint: "/v1/hitl/queue", method: "GET" },
+  act: { service: "intelligence", endpoint: "/v1/act/execute", method: "POST" },
 };
 
 // =============================================================================
@@ -69,8 +72,8 @@ export const FLOW_TYPE_ROUTING = {
 
 export interface TenantSchemaConfig {
   tenantId: string;
-  domains: string[];           // ["SALES", "SERVICE", "CUSTOMER_SUCCESS"]
-  industry?: string;           // "SaaS", "Retail", etc.
+  domains: string[]; // ["SALES", "SERVICE", "CUSTOMER_SUCCESS"]
+  industry?: string; // "SaaS", "Retail", etc.
   allowedEntityTypes: string[]; // Derived from domains
   fieldBindings: FieldBinding[];
 }
@@ -89,25 +92,25 @@ export interface FieldBinding {
 export const CONNECTOR_FACT_FAMILY_MAP: Record<string, string[]> = {
   // CS/Support Connectors
   "zoho-crm": ["account_commercial", "stakeholders_ownership"],
-  "zendesk": ["support_service", "risks", "integration_sync_health"],
-  "freshdesk": ["support_service", "risks"],
-  "front": ["support_service", "engagements", "integration_sync_health"],
-  "helpscout": ["support_service", "engagements"],
-  "kustomer": ["support_service", "engagements", "risks"],
-  "intercom": ["support_service", "engagements"],
+  zendesk: ["support_service", "risks", "integration_sync_health"],
+  freshdesk: ["support_service", "risks"],
+  front: ["support_service", "engagements", "integration_sync_health"],
+  helpscout: ["support_service", "engagements"],
+  kustomer: ["support_service", "engagements", "risks"],
+  intercom: ["support_service", "engagements"],
   "whatsapp-business": ["engagements", "support_service"],
-  "tableau": ["usage_adoption", "product_capabilities"],
-  
+  tableau: ["usage_adoption", "product_capabilities"],
+
   // Mail/Context Connectors (Flow B)
-  "gmail": ["engagements", "stakeholders_ownership"],
-  "outlook": ["engagements", "stakeholders_ownership"],
-  "slack": ["engagements", "recommendations_proof"],
+  gmail: ["engagements", "stakeholders_ownership"],
+  outlook: ["engagements", "stakeholders_ownership"],
+  slack: ["engagements", "recommendations_proof"],
   "microsoft-teams": ["engagements", "recommendations_proof"],
-  "notion": ["initiatives_tasks", "recommendations_proof"],
-  
+  notion: ["initiatives_tasks", "recommendations_proof"],
+
   // CRM Connectors
-  "salesforce": ["account_commercial", "stakeholders_ownership", "renewals_expansion"],
-  "hubspot": ["account_commercial", "stakeholders_ownership", "engagements"],
+  salesforce: ["account_commercial", "stakeholders_ownership", "renewals_expansion"],
+  hubspot: ["account_commercial", "stakeholders_ownership", "engagements"],
 };
 
 // =============================================================================
@@ -142,17 +145,15 @@ export interface FlowExecutionInput {
   provider: string;
 }
 
-export function getFlowSequence(
-  input: FlowExecutionInput
-): { 
-  stage: FlowStage; 
-  routing: typeof STAGE_ROUTING[FlowStage]; 
+export function getFlowSequence(input: FlowExecutionInput): {
+  stage: FlowStage;
+  routing: (typeof STAGE_ROUTING)[FlowStage];
   schema: TenantSchemaConfig;
   classification: FlowClassification;
 }[] {
   const { flowType, schemaConfig, classification } = input;
   const flowRouting = FLOW_TYPE_ROUTING[flowType];
-  
+
   return flowRouting.stages
     .filter((stage): stage is FlowStage => stage in STAGE_ROUTING)
     .map((stage) => ({
@@ -169,31 +170,31 @@ export function getFlowSequence(
 
 export const CONNECTOR_TO_FLOW_MAP: Record<string, "A" | "B" | "C"> = {
   // FLOW A: Structured (CRM, Support, Billing)
-  "salesforce": "A",
-  "hubspot": "A",
+  salesforce: "A",
+  hubspot: "A",
   "zoho-crm": "A",
-  "zendesk": "A",
-  "freshdesk": "A",
-  "front": "A",
-  "helpscout": "A",
-  "kustomer": "A",
-  "intercom": "A",
-  "stripe": "A",
-  "tableau": "A",
-  
+  zendesk: "A",
+  freshdesk: "A",
+  front: "A",
+  helpscout: "A",
+  kustomer: "A",
+  intercom: "A",
+  stripe: "A",
+  tableau: "A",
+
   // FLOW B: Unstructured (Communication, Productivity)
-  "gmail": "B",
-  "outlook": "B",
-  "slack": "B",
+  gmail: "B",
+  outlook: "B",
+  slack: "B",
   "microsoft-teams": "B",
-  "notion": "B",
+  notion: "B",
   "google-drive": "B",
-  "dropbox": "B",
-  "airtable": "B",
-  
+  dropbox: "B",
+  airtable: "B",
+
   // FLOW C: AI/Knowledge
   "ai-chat": "C",
-  "mcp": "C",
+  mcp: "C",
   "custom-ai": "C",
   "knowledge-connector": "C",
 };

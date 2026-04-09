@@ -1,4 +1,4 @@
-// apps/integratewise-os/src/components/views/n8n-dashboard.tsx
+// apps/web/src/components/l1/views/n8n-dashboard.tsx
 "use client";
 
 import { useState, useEffect } from "react";

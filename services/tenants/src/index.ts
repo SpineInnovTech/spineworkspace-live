@@ -2,7 +2,7 @@
  * Tenants Service
  *
  * Multi-tenant context resolution, tenant CRUD, invitation system,
- * SSO configuration, and tenant management API for IntegrateWise OS.
+ * SSO configuration, and tenant management API for IntegrateWise.
  */
 
 import { Hono } from "hono";

@@ -2,7 +2,7 @@
  * Store Service (D1 + R2 Implementation)
  *
  * Handles file uploads, R2 storage, processing pipeline, and version management.
- * Part of the "Ingestion" Layer of IntegrateWise OS.
+ * Part of the "Ingestion" Layer of IntegrateWise.
  */
 
 import { Hono } from "hono";

@@ -45,7 +45,7 @@ export interface ProviderState {
 }
 
 /**
- * Domain identifiers — matches IntegrateWise OS domain model.
+ * Domain identifiers — matches IntegrateWise domain model.
  */
 export type DomainId =
   | "crm"

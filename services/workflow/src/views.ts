@@ -1,5 +1,5 @@
 /**
- * IntegrateWise OS - View Projection API
+ * IntegrateWise - View Projection API
  *
  * Unified read layer that composes hydrated snapshots from:
  * - Spine (Truth)

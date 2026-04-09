@@ -2,7 +2,7 @@
   "name": "@integratewise/supabase",
   "version": "0.1.0",
   "private": true,
-  "description": "Cross-platform Supabase integration for IntegrateWise OS",
+  "description": "Cross-platform Supabase integration for IntegrateWise",
   "main": "./src/index.ts",
   "module": "./dist/index.mjs",
   "types": "./src/index.ts",

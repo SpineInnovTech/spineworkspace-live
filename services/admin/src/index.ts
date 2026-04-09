@@ -2,7 +2,7 @@
  * Admin Service
  *
  * Full CRUD API for tenant management, user management, system health,
- * and administrative operations for IntegrateWise OS.
+ * and administrative operations for IntegrateWise.
  */
 
 import { Hono } from "hono";

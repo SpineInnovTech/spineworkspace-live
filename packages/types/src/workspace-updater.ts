@@ -1,11 +1,11 @@
 /**
- * IntegrateWise OS - Workspace Updater
- * 
+ * IntegrateWise - Workspace Updater
+ *
  * PRIMARY PRINCIPLE: Workspace updates happen DURING and BETWEEN data flow stages.
- * 
+ *
  * The workspace is the user's view into the system. As data flows through:
  * OAuth → Loader → Pipeline → Spine → Entity 360
- * 
+ *
  * We update the workspace at EACH STAGE so users see progress in real-time.
  */
 
@@ -14,20 +14,20 @@
 // =============================================================================
 
 export type WorkspaceUpdateType =
-  | "connector.connecting"      // OAuth started
-  | "connector.connected"       // OAuth succeeded
-  | "connector.failed"          // OAuth failed
-  | "sync.started"              // Creamy sync started
-  | "sync.progress"             // Progress update (e.g., "5 of 10 records")
-  | "sync.completed"            // Sync done
-  | "sync.failed"               // Sync error
-  | "entity.created"            // New entity in Spine
-  | "entity.updated"            // Entity changed
-  | "entity360.ready"           // Entity 360 view available
-  | "insight.generated"         // AI insight created
-  | "action.proposed"           // Action needs approval
-  | "action.approved"           // Action approved
-  | "action.executed";          // Action completed
+  | "connector.connecting" // OAuth started
+  | "connector.connected" // OAuth succeeded
+  | "connector.failed" // OAuth failed
+  | "sync.started" // Creamy sync started
+  | "sync.progress" // Progress update (e.g., "5 of 10 records")
+  | "sync.completed" // Sync done
+  | "sync.failed" // Sync error
+  | "entity.created" // New entity in Spine
+  | "entity.updated" // Entity changed
+  | "entity360.ready" // Entity 360 view available
+  | "insight.generated" // AI insight created
+  | "action.proposed" // Action needs approval
+  | "action.approved" // Action approved
+  | "action.executed"; // Action completed
 
 export interface WorkspaceUpdate {
   // Identification
@@ -35,17 +35,17 @@ export interface WorkspaceUpdate {
   tenantId: string;
   workspaceId: string;
   userId: string;
-  
+
   // What happened
   type: WorkspaceUpdateType;
   timestamp: string;
-  
+
   // Context
   connectorId?: string;
   provider?: string;
   entityType?: string;
   entityId?: string;
-  
+
   // Progress info
   progress?: {
     current: number;
@@ -53,16 +53,16 @@ export interface WorkspaceUpdate {
     percentage: number;
     message: string;
   };
-  
+
   // Data payload
   data?: Record<string, unknown>;
-  
+
   // UI hints
   ui: {
-    toast?: boolean;           // Show toast notification
-    badge?: boolean;           // Update badge count
-    refresh?: string[];        // Refresh these views
-    highlight?: string;        // Highlight this element
+    toast?: boolean; // Show toast notification
+    badge?: boolean; // Update badge count
+    refresh?: string[]; // Refresh these views
+    highlight?: string; // Highlight this element
   };
 }
 
@@ -91,7 +91,7 @@ export function createOAuthUpdate(
     timestamp: new Date().toISOString(),
     provider,
   };
-  
+
   switch (status) {
     case "connecting":
       return {
@@ -142,7 +142,7 @@ export function createSyncProgressUpdate(
   entityType: string
 ): WorkspaceUpdate {
   const percentage = Math.round((current / total) * 100);
-  
+
   return {
     updateId: crypto.randomUUID(),
     tenantId,
@@ -232,10 +232,10 @@ export function createEntity360ReadyUpdate(
 export interface WorkspaceChannel {
   // Send update to all connected clients for a workspace
   broadcast(update: WorkspaceUpdate): Promise<void>;
-  
+
   // Send update to specific user
   sendToUser(userId: string, update: WorkspaceUpdate): Promise<void>;
-  
+
   // Subscribe to updates (client-side)
   subscribe(workspaceId: string, callback: (update: WorkspaceUpdate) => void): () => void;
 }
@@ -246,23 +246,23 @@ export interface WorkspaceChannel {
 
 /**
  * Data Flow with Workspace Updates:
- * 
+ *
  * Stage 1: OAuth
  *   → workspace: "Connecting..."
  *   → workspace: "Connected! Starting sync..."
- * 
+ *
  * Stage 2: Loader (Creamy Sync)
  *   → workspace: "Importing 1 of 10 records..."
  *   → workspace: "Importing 5 of 10 records..."
  *   → workspace: "Import complete! 10 records added"
- * 
+ *
  * Stage 3: Pipeline (per record)
  *   → workspace: "New account: Acme Corp"
  *   → workspace: "New contact: John Doe"
- * 
+ *
  * Stage 4: Entity 360
  *   → workspace: "Acme Corp 360 view is ready"
- * 
+ *
  * Stage 5: Think (AI)
  *   → workspace: "New insight: Churn risk detected"
  *   → workspace: "Action proposed: Schedule check-in"
@@ -273,21 +273,21 @@ export const WORKSPACE_INTEGRATION_POINTS = {
   "oauth.start": (provider: string) => {
     return createOAuthUpdate("connecting", "t_xxx", "u_xxx", provider);
   },
-  
+
   "oauth.success": (provider: string) => {
     return createOAuthUpdate("connected", "t_xxx", "u_xxx", provider);
   },
-  
+
   // Sync progress
   "sync.record": (provider: string, current: number, total: number, entityType: string) => {
     return createSyncProgressUpdate("t_xxx", "conn_xxx", provider, current, total, entityType);
   },
-  
+
   // Entity updates
   "entity.new": (entityType: string, entityId: string, data: any) => {
     return createEntityUpdate("created", "t_xxx", entityType, entityId, data);
   },
-  
+
   "entity360.ready": (entityType: string, entityId: string, name: string) => {
     return createEntity360ReadyUpdate("t_xxx", entityType, entityId, name);
   },
@@ -300,7 +300,7 @@ export const WORKSPACE_INTEGRATION_POINTS = {
 export interface WorkspaceState {
   tenantId: string;
   workspaceId: string;
-  
+
   // Connection status
   connectors: Array<{
     id: string;
@@ -309,7 +309,7 @@ export interface WorkspaceState {
     lastSyncAt?: string;
     recordCount: number;
   }>;
-  
+
   // Sync status
   activeSyncs: Array<{
     connectorId: string;
@@ -318,7 +318,7 @@ export interface WorkspaceState {
     progress: number;
     startedAt: string;
   }>;
-  
+
   // Recent activity
   recentEntities: Array<{
     entityType: string;
@@ -327,11 +327,11 @@ export interface WorkspaceState {
     action: "created" | "updated";
     timestamp: string;
   }>;
-  
+
   // Notifications
   unreadCount: number;
   notifications: WorkspaceUpdate[];
-  
+
   // Readiness
   isReady: boolean;
   readyPercentage: number;
@@ -343,7 +343,7 @@ export function calculateWorkspaceReadiness(
   connectedConnectors: string[],
   requiredConnectors: string[]
 ): { percentage: number; isReady: boolean; missing: string[] } {
-  const missing = requiredConnectors.filter(c => !connectedConnectors.includes(c));
+  const missing = requiredConnectors.filter((c) => !connectedConnectors.includes(c));
   const percentage = Math.round(
     ((requiredConnectors.length - missing.length) / requiredConnectors.length) * 100
   );

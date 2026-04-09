@@ -7,7 +7,7 @@ set -e
 VERSION=${1:-"$(date +%Y.%m.%d)"}
 RELEASE_DIR="releases/integratewise-v$VERSION"
 
-echo "📦 Packaging IntegrateWise OS v$VERSION"
+echo "📦 Packaging IntegrateWise v$VERSION"
 echo "=========================================="
 echo ""
 

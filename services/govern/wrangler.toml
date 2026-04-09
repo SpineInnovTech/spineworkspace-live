@@ -1,3 +1,7 @@
+# ⚠️  DEPRECATED — Standalone Govern worker.
+# v3.6 consolidated this into integratewise-intelligence (see services/intelligence/).
+# If you must deploy this standalone worker for local dev, these bindings now
+# point to the consolidated workers so they don't create split-brain.
 name = "integratewise-govern"
 main = "src/index.ts"
 compatibility_date = "2024-12-01"
@@ -19,11 +23,8 @@ binding = "DATABASE_URL"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "DATABASE_URL"
 
-# Consumes DLQ for governance review
-[[queues.consumers]]
-queue = "ops-dlq"
-max_batch_size = 10
-max_batch_timeout = 30
+# REMOVED: queue consumer for "ops-dlq" — consolidated worker
+# (integratewise-intelligence) is the sole consumer. See: services/intelligence/wrangler.toml
 
 [env.staging]
 name = "integratewise-govern-staging"

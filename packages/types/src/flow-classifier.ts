@@ -1,9 +1,9 @@
 /**
- * IntegrateWise OS - Flow Classifier
- * 
+ * IntegrateWise - Flow Classifier
+ *
  * Determines WHICH flow (A, B, or C) a connector should follow
  * based on connector type, data characteristics, and tenant schema.
- * 
+ *
  * Classification happens at INITIAL CONNECTION (OAuth callback)
  * and is stored in connector metadata for the lifetime of the connection.
  */
@@ -74,13 +74,13 @@ const FLOW_CHARACTERISTICS: Record<FlowType, FlowCharacteristics> = {
 // CONNECTOR CLASSIFICATION REGISTRY
 // =============================================================================
 
-export type ConnectorCategory = 
-  | "crm" 
-  | "support" 
-  | "billing" 
+export type ConnectorCategory =
+  | "crm"
+  | "support"
+  | "billing"
   | "analytics"
-  | "communication" 
-  | "productivity" 
+  | "communication"
+  | "productivity"
   | "project_management"
   | "ai"
   | "custom";
@@ -103,7 +103,7 @@ export interface ConnectorClassification {
 
 export const CONNECTOR_CLASSIFICATION_REGISTRY: Record<string, ConnectorClassification> = {
   // FLOW A: Structured (CRM, Support, Billing)
-  "salesforce": {
+  salesforce: {
     provider: "salesforce",
     category: "crm",
     defaultFlow: "A",
@@ -113,7 +113,7 @@ export const CONNECTOR_CLASSIFICATION_REGISTRY: Record<string, ConnectorClassifi
     supportsWebhooks: true,
     dataVelocity: "mixed",
   },
-  "hubspot": {
+  hubspot: {
     provider: "hubspot",
     category: "crm",
     defaultFlow: "A",
@@ -133,7 +133,7 @@ export const CONNECTOR_CLASSIFICATION_REGISTRY: Record<string, ConnectorClassifi
     supportsWebhooks: true,
     dataVelocity: "batch",
   },
-  "zendesk": {
+  zendesk: {
     provider: "zendesk",
     category: "support",
     defaultFlow: "A",
@@ -143,7 +143,7 @@ export const CONNECTOR_CLASSIFICATION_REGISTRY: Record<string, ConnectorClassifi
     supportsWebhooks: true,
     dataVelocity: "realtime",
   },
-  "freshdesk": {
+  freshdesk: {
     provider: "freshdesk",
     category: "support",
     defaultFlow: "A",
@@ -153,7 +153,7 @@ export const CONNECTOR_CLASSIFICATION_REGISTRY: Record<string, ConnectorClassifi
     supportsWebhooks: true,
     dataVelocity: "realtime",
   },
-  "front": {
+  front: {
     provider: "front",
     category: "support",
     defaultFlow: "A",
@@ -163,7 +163,7 @@ export const CONNECTOR_CLASSIFICATION_REGISTRY: Record<string, ConnectorClassifi
     supportsWebhooks: true,
     dataVelocity: "realtime",
   },
-  "helpscout": {
+  helpscout: {
     provider: "helpscout",
     category: "support",
     defaultFlow: "A",
@@ -173,7 +173,7 @@ export const CONNECTOR_CLASSIFICATION_REGISTRY: Record<string, ConnectorClassifi
     supportsWebhooks: true,
     dataVelocity: "realtime",
   },
-  "kustomer": {
+  kustomer: {
     provider: "kustomer",
     category: "support",
     defaultFlow: "A",
@@ -183,7 +183,7 @@ export const CONNECTOR_CLASSIFICATION_REGISTRY: Record<string, ConnectorClassifi
     supportsWebhooks: true,
     dataVelocity: "realtime",
   },
-  "intercom": {
+  intercom: {
     provider: "intercom",
     category: "support",
     defaultFlow: "A",
@@ -193,7 +193,7 @@ export const CONNECTOR_CLASSIFICATION_REGISTRY: Record<string, ConnectorClassifi
     supportsWebhooks: true,
     dataVelocity: "realtime",
   },
-  "stripe": {
+  stripe: {
     provider: "stripe",
     category: "billing",
     defaultFlow: "A",
@@ -203,7 +203,7 @@ export const CONNECTOR_CLASSIFICATION_REGISTRY: Record<string, ConnectorClassifi
     supportsWebhooks: true,
     dataVelocity: "realtime",
   },
-  "tableau": {
+  tableau: {
     provider: "tableau",
     category: "analytics",
     defaultFlow: "A",
@@ -215,7 +215,7 @@ export const CONNECTOR_CLASSIFICATION_REGISTRY: Record<string, ConnectorClassifi
   },
 
   // FLOW B: Unstructured (Communication, Productivity)
-  "gmail": {
+  gmail: {
     provider: "gmail",
     category: "communication",
     defaultFlow: "B",
@@ -225,7 +225,7 @@ export const CONNECTOR_CLASSIFICATION_REGISTRY: Record<string, ConnectorClassifi
     supportsWebhooks: true,
     dataVelocity: "realtime",
   },
-  "outlook": {
+  outlook: {
     provider: "outlook",
     category: "communication",
     defaultFlow: "B",
@@ -235,7 +235,7 @@ export const CONNECTOR_CLASSIFICATION_REGISTRY: Record<string, ConnectorClassifi
     supportsWebhooks: true,
     dataVelocity: "realtime",
   },
-  "slack": {
+  slack: {
     provider: "slack",
     category: "communication",
     defaultFlow: "B",
@@ -255,7 +255,7 @@ export const CONNECTOR_CLASSIFICATION_REGISTRY: Record<string, ConnectorClassifi
     supportsWebhooks: true,
     dataVelocity: "realtime",
   },
-  "notion": {
+  notion: {
     provider: "notion",
     category: "productivity",
     defaultFlow: "B",
@@ -275,7 +275,7 @@ export const CONNECTOR_CLASSIFICATION_REGISTRY: Record<string, ConnectorClassifi
     supportsWebhooks: true,
     dataVelocity: "realtime",
   },
-  "dropbox": {
+  dropbox: {
     provider: "dropbox",
     category: "productivity",
     defaultFlow: "B",
@@ -285,7 +285,7 @@ export const CONNECTOR_CLASSIFICATION_REGISTRY: Record<string, ConnectorClassifi
     supportsWebhooks: true,
     dataVelocity: "realtime",
   },
-  "airtable": {
+  airtable: {
     provider: "airtable",
     category: "productivity",
     defaultFlow: "B",
@@ -307,7 +307,7 @@ export const CONNECTOR_CLASSIFICATION_REGISTRY: Record<string, ConnectorClassifi
     supportsWebhooks: false,
     dataVelocity: "realtime",
   },
-  "mcp": {
+  mcp: {
     provider: "mcp",
     category: "ai",
     defaultFlow: "C",
@@ -378,15 +378,15 @@ export interface ClassifyConnectorResult {
 /**
  * Classify a connector to determine its Flow (A, B, or C)
  * Called at OAuth callback time - determines routing for the lifetime of the connection
- * 
+ *
  * This is the FULL classification function with detailed input/output
  */
 function classifyConnectorFull(input: ClassifyConnectorInput): ClassifyConnectorResult {
   const { provider, tenantDomains, requestedFlow } = input;
-  
+
   // 1. Lookup connector classification
   const classification = CONNECTOR_CLASSIFICATION_REGISTRY[provider.toLowerCase()];
-  
+
   if (!classification) {
     return {
       provider,
@@ -415,12 +415,12 @@ function classifyConnectorFull(input: ClassifyConnectorInput): ClassifyConnector
 
   // 2. Determine flow type
   let flowType: FlowType = classification.defaultFlow;
-  
+
   // Check for override request (if allowed)
   if (requestedFlow && classification.allowsFlowOverride) {
     flowType = requestedFlow;
   }
-  
+
   // Special case: Some connectors may behave differently based on tenant domain
   // Example: Slack for Support team → Flow A (tickets), for CS team → Flow B (context)
   if (provider === "slack") {
@@ -493,17 +493,17 @@ function buildSchemaMapping(
   flowType: FlowType
 ): ClassifyConnectorResult["schemaMapping"] {
   const sourceEntityTypes = classification.entityTypes;
-  
+
   // Map source entity types to Spine entity types
   const targetSpineEntityTypes = sourceEntityTypes.map((entity) => {
     // Normalization mapping
     const mapping: Record<string, string> = {
-      "customer": "contact",
-      "company": "account",
-      "organization": "account",
-      "case": "ticket",
-      "conversation": "engagement",
-      "lead": "contact",
+      customer: "contact",
+      company: "account",
+      organization: "account",
+      case: "ticket",
+      conversation: "engagement",
+      lead: "contact",
     };
     return mapping[entity] || entity;
   });
@@ -527,19 +527,19 @@ export interface StoredFlowClassification {
   flowType: FlowType;
   classifiedAt: string;
   classifiedBy: string; // system or user
-  
+
   // Routing config (derived from classification)
   entryService: string;
   entryEndpoint: string;
   queueName: string;
   usesPipeline: boolean;
   usesTriage: boolean;
-  
+
   // Schema mapping
   sourceEntityTypes: string[];
   targetSpineEntityTypes: string[];
   knowledgeEnabled: boolean;
-  
+
   // Can be changed later (rare)
   reclassifiable: boolean;
 }
@@ -609,7 +609,7 @@ function getFlowRouting(
   storedClassification: StoredFlowClassification
 ): FlowRoutingDecision {
   const { flowType, entryService, entryEndpoint } = storedClassification;
-  
+
   return {
     connectorId,
     flowType,
@@ -666,14 +666,14 @@ export function getFlowTypeDescription(flowType: FlowType): string {
 export {
   // Classification registry
   CONNECTOR_CLASSIFICATION_REGISTRY as FLOW_CLASSIFIER_REGISTRY,
-  
+
   // Full classification function (with detailed input/output)
   classifyConnectorFull,
-  
+
   // Stored classification helpers
   createStoredClassification,
   getFlowRouting,
-  
+
   // Flow characteristics
   FLOW_CHARACTERISTICS,
 };

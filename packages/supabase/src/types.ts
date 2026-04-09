@@ -8,7 +8,7 @@
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
 
 /**
- * IntegrateWise OS Database Schema
+ * IntegrateWise Database Schema
  *
  * Organized by layer:
  * - P0: Governance Plane (tenants, profiles, audit)

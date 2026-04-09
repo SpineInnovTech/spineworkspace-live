@@ -52,6 +52,9 @@ import { HeapConnector } from "./analytics/heap";
 import { GitLabConnector } from "./project-management/gitlab";
 import { BitbucketConnector } from "./project-management/bitbucket";
 import { ChargebeeConnector } from "./accounting/chargebee";
+import { GoogleCalendarConnector } from "./productivity/google-calendar";
+import { CalendlyConnector } from "./productivity/calendly";
+import { SegmentConnector } from "./marketing/segment";
 
 /** Canonical 50+ connector catalog — plan-aligned and safe for incremental growth. */
 export const CONNECTOR_CATALOG: ConnectorCatalogEntry[] = [
@@ -258,7 +261,22 @@ export const CONNECTOR_CATALOG: ConnectorCatalogEntry[] = [
     authType: "oauth",
     class: OutlookConnector,
     departments: ["Customer Success", "Support", "Sales", "RevOps"],
-    industries: ["SaaS / Technology", "Professional Services", "Financial Services", "Public Sector"],
+    industries: [
+      "SaaS / Technology",
+      "Professional Services",
+      "Financial Services",
+      "Public Sector",
+    ],
+  },
+  {
+    id: "google-calendar",
+    name: "Google Calendar",
+    category: "communication",
+    domain: "communication",
+    authType: "oauth",
+    class: GoogleCalendarConnector,
+    departments: ["Sales", "Customer Success", "RevOps"],
+    industries: ["SaaS / Technology", "Professional Services"],
   },
 
   // Marketing (6)
@@ -320,6 +338,16 @@ export const CONNECTOR_CATALOG: ConnectorCatalogEntry[] = [
     authType: "api_key",
     class: CustomerIOConnector,
     departments: ["Marketing"],
+    industries: ["SaaS / Technology"],
+  },
+  {
+    id: "segment",
+    name: "Segment",
+    category: "marketing",
+    domain: "marketing",
+    authType: "api_key",
+    class: SegmentConnector,
+    departments: ["Marketing", "Engineering", "Product"],
     industries: ["SaaS / Technology"],
   },
 
@@ -554,6 +582,16 @@ export const CONNECTOR_CATALOG: ConnectorCatalogEntry[] = [
     class: AirtableConnector,
     departments: ["Product", "Marketing"],
     industries: ["SaaS / Technology"],
+  },
+  {
+    id: "calendly",
+    name: "Calendly",
+    category: "productivity",
+    domain: "productivity",
+    authType: "oauth",
+    class: CalendlyConnector,
+    departments: ["Sales", "Customer Success", "RevOps"],
+    industries: ["SaaS / Technology", "Professional Services"],
   },
 
   // Commerce (3)

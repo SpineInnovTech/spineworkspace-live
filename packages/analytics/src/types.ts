@@ -101,7 +101,7 @@ export interface AnalyticsConfig {
 }
 
 /**
- * Standard IntegrateWise OS events
+ * Standard IntegrateWise events
  *
  * Organized by OS layer for consistency.
  */

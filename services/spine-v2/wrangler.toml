@@ -1,3 +1,6 @@
+# ⚠️  DEPRECATED — Standalone Spine-v2 worker.
+# v3.6 consolidated this into integratewise-pipeline (see services/pipeline/).
+# No queue consumers here — no split-brain risk. Left for local dev compatibility.
 name = "integratewise-spine-v2"
 main = "src/index.ts"
 compatibility_date = "2024-12-01"

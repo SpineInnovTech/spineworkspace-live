@@ -20,7 +20,7 @@ export interface OpenRouterSDKEnv {
 }
 
 const DEFAULT_SITE_URL = "https://app.integratewise.ai";
-const DEFAULT_SITE_NAME = "IntegrateWise OS";
+const DEFAULT_SITE_NAME = "IntegrateWise";
 
 /**
  * Create a configured OpenRouter SDK instance from environment.

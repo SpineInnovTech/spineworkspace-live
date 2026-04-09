@@ -3,6 +3,7 @@
 ## Project Context
 - **Name**: IntegrateWise
 - **Tagline**: "Knowledge Workspace over the Spine, empowered by AI"
+- **Identity**: NOT an OS, NOT a platform, NOT a tool. Never say "IntegrateWise OS" or "Cognitive OS" in code, comments, or docs.
 - **Architecture**: Flow C (L0 → L1 → L2 → L3)
 - **Stack**: React 19, Tailwind v4, shadcn/ui, Supabase, Cloudflare
 
@@ -42,7 +43,7 @@
 ### @devops — Infrastructure
 **When to use**: Cloudflare, CI/CD, environments
 - Cloudflare Pages (apps), Workers (services)
-- Bitbucket Pipelines (CI/CD)
+- GitHub Actions (CI/CD)
 - Doppler for secrets (never commit to repo)
 - Test staging before production
 

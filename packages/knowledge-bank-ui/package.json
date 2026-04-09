@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Canonical in-repo Knowledge Bank UI package for IntegrateWise OS",
+  "description": "Canonical in-repo Knowledge Bank UI package for IntegrateWise",
   "main": "./index.tsx",
   "types": "./types.ts",
   "exports": {

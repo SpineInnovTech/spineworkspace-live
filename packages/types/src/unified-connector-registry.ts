@@ -1,9 +1,9 @@
 /**
- * IntegrateWise OS - Unified Connector Registry (ALL 50+ Connectors)
- * 
+ * IntegrateWise - Unified Connector Registry (ALL 50+ Connectors)
+ *
  * Generic, department-agnostic connector classification.
  * NO CS-specific assumptions. Works for Sales, Marketing, BizOps, Engineering, etc.
- * 
+ *
  * Flow Classification:
  * - Flow A: Structured (CRM, Support, Billing, Analytics) → Pipeline → Spine
  * - Flow B: Unstructured (Communication, Productivity, Documents) → Pipeline → Spine + Knowledge
@@ -73,21 +73,21 @@ export const FLOWS: Record<FlowType, FlowDefinition> = {
 // =============================================================================
 
 export type ConnectorCategory =
-  | "crm"           // Customer Relationship Management
-  | "support"       // Customer Support
-  | "billing"       // Billing & Invoicing
-  | "marketing"     // Marketing Automation
-  | "analytics"     // Analytics & BI
+  | "crm" // Customer Relationship Management
+  | "support" // Customer Support
+  | "billing" // Billing & Invoicing
+  | "marketing" // Marketing Automation
+  | "analytics" // Analytics & BI
   | "communication" // Email, Chat, Video
-  | "productivity"  // Documents, Calendar, Storage
-  | "project"       // Project Management
-  | "engineering"   // DevTools, Git, CI/CD
-  | "hr"            // HR & People
-  | "finance"       // Accounting & Finance
-  | "commerce"      // E-commerce
-  | "ai"            // AI & ML
-  | "security"      // Security & Compliance
-  | "custom";       // Custom connectors
+  | "productivity" // Documents, Calendar, Storage
+  | "project" // Project Management
+  | "engineering" // DevTools, Git, CI/CD
+  | "hr" // HR & People
+  | "finance" // Accounting & Finance
+  | "commerce" // E-commerce
+  | "ai" // AI & ML
+  | "security" // Security & Compliance
+  | "custom"; // Custom connectors
 
 // =============================================================================
 // UNIFIED CONNECTOR REGISTRY (50+ Connectors)
@@ -98,21 +98,21 @@ export interface ConnectorDefinition {
   name: string;
   category: ConnectorCategory;
   flow: FlowType;
-  
+
   // Entity types this connector produces
   // These map to generic spine entity types (not CS-specific)
   entityTypes: string[];
-  
+
   // Capabilities
   supportsOAuth: boolean;
   supportsAPIKey: boolean;
   supportsWebhooks: boolean;
   supportsSync: boolean;
   supportsFiles: boolean;
-  
+
   // Sync behavior
   syncMode: "realtime" | "batch" | "mixed";
-  
+
   // Auth configuration
   auth: {
     type: "oauth2" | "api_key" | "basic" | "custom";
@@ -122,11 +122,11 @@ export interface ConnectorDefinition {
       scopes: string[];
     };
   };
-  
+
   // Documentation
   docsUrl?: string;
   iconUrl?: string;
-  
+
   // Status
   status: "production" | "beta" | "alpha" | "coming_soon";
 }
@@ -139,7 +139,7 @@ export const UNIFIED_CONNECTOR_REGISTRY: Record<string, ConnectorDefinition> = {
   // ═══════════════════════════════════════════════════════════════════════════
   // CRM (Flow A) - 6 connectors
   // ═══════════════════════════════════════════════════════════════════════════
-  "salesforce": {
+  salesforce: {
     id: "salesforce",
     name: "Salesforce",
     category: "crm",
@@ -154,7 +154,7 @@ export const UNIFIED_CONNECTOR_REGISTRY: Record<string, ConnectorDefinition> = {
     auth: { type: "oauth2" },
     status: "production",
   },
-  "hubspot": {
+  hubspot: {
     id: "hubspot",
     name: "HubSpot CRM",
     category: "crm",
@@ -169,7 +169,7 @@ export const UNIFIED_CONNECTOR_REGISTRY: Record<string, ConnectorDefinition> = {
     auth: { type: "oauth2" },
     status: "production",
   },
-  "pipedrive": {
+  pipedrive: {
     id: "pipedrive",
     name: "Pipedrive",
     category: "crm",
@@ -199,7 +199,7 @@ export const UNIFIED_CONNECTOR_REGISTRY: Record<string, ConnectorDefinition> = {
     auth: { type: "oauth2" },
     status: "production",
   },
-  "freshsales": {
+  freshsales: {
     id: "freshsales",
     name: "Freshsales",
     category: "crm",
@@ -214,7 +214,7 @@ export const UNIFIED_CONNECTOR_REGISTRY: Record<string, ConnectorDefinition> = {
     auth: { type: "oauth2" },
     status: "production",
   },
-  "close": {
+  close: {
     id: "close",
     name: "Close",
     category: "crm",
@@ -233,7 +233,7 @@ export const UNIFIED_CONNECTOR_REGISTRY: Record<string, ConnectorDefinition> = {
   // ═══════════════════════════════════════════════════════════════════════════
   // SUPPORT (Flow A) - 9 connectors
   // ═══════════════════════════════════════════════════════════════════════════
-  "zendesk": {
+  zendesk: {
     id: "zendesk",
     name: "Zendesk",
     category: "support",
@@ -248,7 +248,7 @@ export const UNIFIED_CONNECTOR_REGISTRY: Record<string, ConnectorDefinition> = {
     auth: { type: "oauth2" },
     status: "production",
   },
-  "freshdesk": {
+  freshdesk: {
     id: "freshdesk",
     name: "Freshdesk",
     category: "support",
@@ -263,7 +263,7 @@ export const UNIFIED_CONNECTOR_REGISTRY: Record<string, ConnectorDefinition> = {
     auth: { type: "oauth2" },
     status: "production",
   },
-  "intercom": {
+  intercom: {
     id: "intercom",
     name: "Intercom",
     category: "support",
@@ -278,7 +278,7 @@ export const UNIFIED_CONNECTOR_REGISTRY: Record<string, ConnectorDefinition> = {
     auth: { type: "oauth2" },
     status: "production",
   },
-  "front": {
+  front: {
     id: "front",
     name: "Front",
     category: "support",
@@ -293,7 +293,7 @@ export const UNIFIED_CONNECTOR_REGISTRY: Record<string, ConnectorDefinition> = {
     auth: { type: "oauth2" },
     status: "production",
   },
-  "helpscout": {
+  helpscout: {
     id: "helpscout",
     name: "Help Scout",
     category: "support",
@@ -308,7 +308,7 @@ export const UNIFIED_CONNECTOR_REGISTRY: Record<string, ConnectorDefinition> = {
     auth: { type: "oauth2" },
     status: "production",
   },
-  "kustomer": {
+  kustomer: {
     id: "kustomer",
     name: "Kustomer",
     category: "support",
@@ -323,7 +323,7 @@ export const UNIFIED_CONNECTOR_REGISTRY: Record<string, ConnectorDefinition> = {
     auth: { type: "oauth2" },
     status: "production",
   },
-  "freshworks": {
+  freshworks: {
     id: "freshworks",
     name: "Freshworks CRM",
     category: "support",
@@ -353,7 +353,7 @@ export const UNIFIED_CONNECTOR_REGISTRY: Record<string, ConnectorDefinition> = {
     auth: { type: "oauth2" },
     status: "production",
   },
-  "twilio": {
+  twilio: {
     id: "twilio",
     name: "Twilio",
     category: "support",
@@ -372,7 +372,7 @@ export const UNIFIED_CONNECTOR_REGISTRY: Record<string, ConnectorDefinition> = {
   // ═══════════════════════════════════════════════════════════════════════════
   // BILLING (Flow A) - 6 connectors
   // ═══════════════════════════════════════════════════════════════════════════
-  "stripe": {
+  stripe: {
     id: "stripe",
     name: "Stripe",
     category: "billing",
@@ -387,7 +387,7 @@ export const UNIFIED_CONNECTOR_REGISTRY: Record<string, ConnectorDefinition> = {
     auth: { type: "oauth2" },
     status: "production",
   },
-  "chargebee": {
+  chargebee: {
     id: "chargebee",
     name: "Chargebee",
     category: "billing",
@@ -402,7 +402,7 @@ export const UNIFIED_CONNECTOR_REGISTRY: Record<string, ConnectorDefinition> = {
     auth: { type: "api_key" },
     status: "production",
   },
-  "paddle": {
+  paddle: {
     id: "paddle",
     name: "Paddle",
     category: "billing",
@@ -417,7 +417,7 @@ export const UNIFIED_CONNECTOR_REGISTRY: Record<string, ConnectorDefinition> = {
     auth: { type: "api_key" },
     status: "production",
   },
-  "quickbooks": {
+  quickbooks: {
     id: "quickbooks",
     name: "QuickBooks",
     category: "billing",
@@ -432,7 +432,7 @@ export const UNIFIED_CONNECTOR_REGISTRY: Record<string, ConnectorDefinition> = {
     auth: { type: "oauth2" },
     status: "production",
   },
-  "xero": {
+  xero: {
     id: "xero",
     name: "Xero",
     category: "billing",
@@ -447,7 +447,7 @@ export const UNIFIED_CONNECTOR_REGISTRY: Record<string, ConnectorDefinition> = {
     auth: { type: "oauth2" },
     status: "production",
   },
-  "freshbooks": {
+  freshbooks: {
     id: "freshbooks",
     name: "FreshBooks",
     category: "billing",
@@ -481,7 +481,7 @@ export const UNIFIED_CONNECTOR_REGISTRY: Record<string, ConnectorDefinition> = {
     auth: { type: "oauth2" },
     status: "production",
   },
-  "mailchimp": {
+  mailchimp: {
     id: "mailchimp",
     name: "Mailchimp",
     category: "marketing",
@@ -496,7 +496,7 @@ export const UNIFIED_CONNECTOR_REGISTRY: Record<string, ConnectorDefinition> = {
     auth: { type: "oauth2" },
     status: "production",
   },
-  "marketo": {
+  marketo: {
     id: "marketo",
     name: "Marketo",
     category: "marketing",
@@ -511,7 +511,7 @@ export const UNIFIED_CONNECTOR_REGISTRY: Record<string, ConnectorDefinition> = {
     auth: { type: "oauth2" },
     status: "production",
   },
-  "braze": {
+  braze: {
     id: "braze",
     name: "Braze",
     category: "marketing",
@@ -526,7 +526,7 @@ export const UNIFIED_CONNECTOR_REGISTRY: Record<string, ConnectorDefinition> = {
     auth: { type: "api_key" },
     status: "production",
   },
-  "segment": {
+  segment: {
     id: "segment",
     name: "Segment",
     category: "marketing",
@@ -541,7 +541,7 @@ export const UNIFIED_CONNECTOR_REGISTRY: Record<string, ConnectorDefinition> = {
     auth: { type: "api_key" },
     status: "production",
   },
-  "sendgrid": {
+  sendgrid: {
     id: "sendgrid",
     name: "SendGrid",
     category: "marketing",
@@ -571,7 +571,7 @@ export const UNIFIED_CONNECTOR_REGISTRY: Record<string, ConnectorDefinition> = {
     auth: { type: "api_key" },
     status: "production",
   },
-  "activecampaign": {
+  activecampaign: {
     id: "activecampaign",
     name: "ActiveCampaign",
     category: "marketing",
@@ -605,7 +605,7 @@ export const UNIFIED_CONNECTOR_REGISTRY: Record<string, ConnectorDefinition> = {
     auth: { type: "oauth2" },
     status: "production",
   },
-  "mixpanel": {
+  mixpanel: {
     id: "mixpanel",
     name: "Mixpanel",
     category: "analytics",
@@ -620,7 +620,7 @@ export const UNIFIED_CONNECTOR_REGISTRY: Record<string, ConnectorDefinition> = {
     auth: { type: "api_key" },
     status: "production",
   },
-  "amplitude": {
+  amplitude: {
     id: "amplitude",
     name: "Amplitude",
     category: "analytics",
@@ -635,7 +635,7 @@ export const UNIFIED_CONNECTOR_REGISTRY: Record<string, ConnectorDefinition> = {
     auth: { type: "api_key" },
     status: "production",
   },
-  "heap": {
+  heap: {
     id: "heap",
     name: "Heap",
     category: "analytics",
@@ -650,7 +650,7 @@ export const UNIFIED_CONNECTOR_REGISTRY: Record<string, ConnectorDefinition> = {
     auth: { type: "api_key" },
     status: "production",
   },
-  "tableau": {
+  tableau: {
     id: "tableau",
     name: "Tableau",
     category: "analytics",
@@ -665,7 +665,7 @@ export const UNIFIED_CONNECTOR_REGISTRY: Record<string, ConnectorDefinition> = {
     auth: { type: "oauth2" },
     status: "production",
   },
-  "metabase": {
+  metabase: {
     id: "metabase",
     name: "Metabase",
     category: "analytics",
@@ -684,7 +684,7 @@ export const UNIFIED_CONNECTOR_REGISTRY: Record<string, ConnectorDefinition> = {
   // ═══════════════════════════════════════════════════════════════════════════
   // COMMUNICATION (Flow B) - 7 connectors
   // ═══════════════════════════════════════════════════════════════════════════
-  "gmail": {
+  gmail: {
     id: "gmail",
     name: "Gmail",
     category: "communication",
@@ -699,7 +699,7 @@ export const UNIFIED_CONNECTOR_REGISTRY: Record<string, ConnectorDefinition> = {
     auth: { type: "oauth2" },
     status: "production",
   },
-  "outlook": {
+  outlook: {
     id: "outlook",
     name: "Microsoft Outlook",
     category: "communication",
@@ -714,7 +714,7 @@ export const UNIFIED_CONNECTOR_REGISTRY: Record<string, ConnectorDefinition> = {
     auth: { type: "oauth2" },
     status: "production",
   },
-  "slack": {
+  slack: {
     id: "slack",
     name: "Slack",
     category: "communication",
@@ -744,7 +744,7 @@ export const UNIFIED_CONNECTOR_REGISTRY: Record<string, ConnectorDefinition> = {
     auth: { type: "oauth2" },
     status: "production",
   },
-  "discord": {
+  discord: {
     id: "discord",
     name: "Discord",
     category: "communication",
@@ -759,7 +759,7 @@ export const UNIFIED_CONNECTOR_REGISTRY: Record<string, ConnectorDefinition> = {
     auth: { type: "oauth2" },
     status: "beta",
   },
-  "zoom": {
+  zoom: {
     id: "zoom",
     name: "Zoom",
     category: "communication",
@@ -793,7 +793,7 @@ export const UNIFIED_CONNECTOR_REGISTRY: Record<string, ConnectorDefinition> = {
   // ═══════════════════════════════════════════════════════════════════════════
   // PRODUCTIVITY (Flow B) - 7 connectors
   // ═══════════════════════════════════════════════════════════════════════════
-  "notion": {
+  notion: {
     id: "notion",
     name: "Notion",
     category: "productivity",
@@ -823,7 +823,7 @@ export const UNIFIED_CONNECTOR_REGISTRY: Record<string, ConnectorDefinition> = {
     auth: { type: "oauth2" },
     status: "production",
   },
-  "dropbox": {
+  dropbox: {
     id: "dropbox",
     name: "Dropbox",
     category: "productivity",
@@ -838,7 +838,7 @@ export const UNIFIED_CONNECTOR_REGISTRY: Record<string, ConnectorDefinition> = {
     auth: { type: "oauth2" },
     status: "production",
   },
-  "onedrive": {
+  onedrive: {
     id: "onedrive",
     name: "OneDrive",
     category: "productivity",
@@ -853,7 +853,7 @@ export const UNIFIED_CONNECTOR_REGISTRY: Record<string, ConnectorDefinition> = {
     auth: { type: "oauth2" },
     status: "production",
   },
-  "airtable": {
+  airtable: {
     id: "airtable",
     name: "Airtable",
     category: "productivity",
@@ -868,7 +868,7 @@ export const UNIFIED_CONNECTOR_REGISTRY: Record<string, ConnectorDefinition> = {
     auth: { type: "oauth2" },
     status: "production",
   },
-  "calendly": {
+  calendly: {
     id: "calendly",
     name: "Calendly",
     category: "productivity",
@@ -883,7 +883,7 @@ export const UNIFIED_CONNECTOR_REGISTRY: Record<string, ConnectorDefinition> = {
     auth: { type: "oauth2" },
     status: "production",
   },
-  "confluence": {
+  confluence: {
     id: "confluence",
     name: "Confluence",
     category: "productivity",
@@ -902,7 +902,7 @@ export const UNIFIED_CONNECTOR_REGISTRY: Record<string, ConnectorDefinition> = {
   // ═══════════════════════════════════════════════════════════════════════════
   // PROJECT MANAGEMENT (Flow A or B depending on usage)
   // ═══════════════════════════════════════════════════════════════════════════
-  "jira": {
+  jira: {
     id: "jira",
     name: "Jira",
     category: "project",
@@ -917,7 +917,7 @@ export const UNIFIED_CONNECTOR_REGISTRY: Record<string, ConnectorDefinition> = {
     auth: { type: "oauth2" },
     status: "production",
   },
-  "asana": {
+  asana: {
     id: "asana",
     name: "Asana",
     category: "project",
@@ -932,7 +932,7 @@ export const UNIFIED_CONNECTOR_REGISTRY: Record<string, ConnectorDefinition> = {
     auth: { type: "oauth2" },
     status: "production",
   },
-  "linear": {
+  linear: {
     id: "linear",
     name: "Linear",
     category: "project",
@@ -947,7 +947,7 @@ export const UNIFIED_CONNECTOR_REGISTRY: Record<string, ConnectorDefinition> = {
     auth: { type: "oauth2" },
     status: "production",
   },
-  "monday": {
+  monday: {
     id: "monday",
     name: "Monday.com",
     category: "project",
@@ -962,7 +962,7 @@ export const UNIFIED_CONNECTOR_REGISTRY: Record<string, ConnectorDefinition> = {
     auth: { type: "oauth2" },
     status: "production",
   },
-  "clickup": {
+  clickup: {
     id: "clickup",
     name: "ClickUp",
     category: "project",
@@ -977,7 +977,7 @@ export const UNIFIED_CONNECTOR_REGISTRY: Record<string, ConnectorDefinition> = {
     auth: { type: "oauth2" },
     status: "beta",
   },
-  "trello": {
+  trello: {
     id: "trello",
     name: "Trello",
     category: "project",
@@ -996,7 +996,7 @@ export const UNIFIED_CONNECTOR_REGISTRY: Record<string, ConnectorDefinition> = {
   // ═══════════════════════════════════════════════════════════════════════════
   // ENGINEERING (Flow A)
   // ═══════════════════════════════════════════════════════════════════════════
-  "github": {
+  github: {
     id: "github",
     name: "GitHub",
     category: "engineering",
@@ -1011,7 +1011,7 @@ export const UNIFIED_CONNECTOR_REGISTRY: Record<string, ConnectorDefinition> = {
     auth: { type: "oauth2" },
     status: "production",
   },
-  "gitlab": {
+  gitlab: {
     id: "gitlab",
     name: "GitLab",
     category: "engineering",
@@ -1026,7 +1026,7 @@ export const UNIFIED_CONNECTOR_REGISTRY: Record<string, ConnectorDefinition> = {
     auth: { type: "oauth2" },
     status: "production",
   },
-  "bitbucket": {
+  bitbucket: {
     id: "bitbucket",
     name: "Bitbucket",
     category: "engineering",
@@ -1045,7 +1045,7 @@ export const UNIFIED_CONNECTOR_REGISTRY: Record<string, ConnectorDefinition> = {
   // ═══════════════════════════════════════════════════════════════════════════
   // E-COMMERCE (Flow A)
   // ═══════════════════════════════════════════════════════════════════════════
-  "shopify": {
+  shopify: {
     id: "shopify",
     name: "Shopify",
     category: "commerce",
@@ -1060,7 +1060,7 @@ export const UNIFIED_CONNECTOR_REGISTRY: Record<string, ConnectorDefinition> = {
     auth: { type: "oauth2" },
     status: "production",
   },
-  "woocommerce": {
+  woocommerce: {
     id: "woocommerce",
     name: "WooCommerce",
     category: "commerce",
@@ -1075,7 +1075,7 @@ export const UNIFIED_CONNECTOR_REGISTRY: Record<string, ConnectorDefinition> = {
     auth: { type: "api_key" },
     status: "production",
   },
-  "bigcommerce": {
+  bigcommerce: {
     id: "bigcommerce",
     name: "BigCommerce",
     category: "commerce",
@@ -1109,7 +1109,7 @@ export const UNIFIED_CONNECTOR_REGISTRY: Record<string, ConnectorDefinition> = {
     auth: { type: "api_key" },
     status: "beta",
   },
-  "mcp": {
+  mcp: {
     id: "mcp",
     name: "MCP (Model Context Protocol)",
     category: "ai",
@@ -1124,7 +1124,7 @@ export const UNIFIED_CONNECTOR_REGISTRY: Record<string, ConnectorDefinition> = {
     auth: { type: "api_key" },
     status: "alpha",
   },
-  "openai": {
+  openai: {
     id: "openai",
     name: "OpenAI",
     category: "ai",
@@ -1143,7 +1143,7 @@ export const UNIFIED_CONNECTOR_REGISTRY: Record<string, ConnectorDefinition> = {
   // ═══════════════════════════════════════════════════════════════════════════
   // HR (Flow A)
   // ═══════════════════════════════════════════════════════════════════════════
-  "bamboohr": {
+  bamboohr: {
     id: "bamboohr",
     name: "BambooHR",
     category: "hr",
@@ -1169,15 +1169,15 @@ export function getConnectorById(id: string): ConnectorDefinition | undefined {
 }
 
 export function getConnectorsByCategory(category: ConnectorCategory): ConnectorDefinition[] {
-  return Object.values(UNIFIED_CONNECTOR_REGISTRY).filter(c => c.category === category);
+  return Object.values(UNIFIED_CONNECTOR_REGISTRY).filter((c) => c.category === category);
 }
 
 export function getConnectorsByFlow(flow: FlowType): ConnectorDefinition[] {
-  return Object.values(UNIFIED_CONNECTOR_REGISTRY).filter(c => c.flow === flow);
+  return Object.values(UNIFIED_CONNECTOR_REGISTRY).filter((c) => c.flow === flow);
 }
 
 export function getProductionConnectors(): ConnectorDefinition[] {
-  return Object.values(UNIFIED_CONNECTOR_REGISTRY).filter(c => c.status === "production");
+  return Object.values(UNIFIED_CONNECTOR_REGISTRY).filter((c) => c.status === "production");
 }
 
 export function classifyConnector(provider: string): FlowType {
@@ -1188,7 +1188,7 @@ export function classifyConnector(provider: string): FlowType {
 // Get all available categories with counts
 export function getCategoryCounts(): Record<ConnectorCategory, number> {
   const counts = {} as Record<ConnectorCategory, number>;
-  Object.values(UNIFIED_CONNECTOR_REGISTRY).forEach(connector => {
+  Object.values(UNIFIED_CONNECTOR_REGISTRY).forEach((connector) => {
     counts[connector.category] = (counts[connector.category] || 0) + 1;
   });
   return counts;
@@ -1199,9 +1199,9 @@ export const TOTAL_CONNECTORS = Object.keys(UNIFIED_CONNECTOR_REGISTRY).length;
 
 // Flow counts
 export const FLOW_COUNTS = {
-  A: Object.values(UNIFIED_CONNECTOR_REGISTRY).filter(c => c.flow === "A").length,
-  B: Object.values(UNIFIED_CONNECTOR_REGISTRY).filter(c => c.flow === "B").length,
-  C: Object.values(UNIFIED_CONNECTOR_REGISTRY).filter(c => c.flow === "C").length,
+  A: Object.values(UNIFIED_CONNECTOR_REGISTRY).filter((c) => c.flow === "A").length,
+  B: Object.values(UNIFIED_CONNECTOR_REGISTRY).filter((c) => c.flow === "B").length,
+  C: Object.values(UNIFIED_CONNECTOR_REGISTRY).filter((c) => c.flow === "C").length,
 };
 
 // Export summary

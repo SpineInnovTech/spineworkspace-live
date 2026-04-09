@@ -1,4 +1,4 @@
-// apps/integratewise-os/src/components/workflow-builder/workflow-canvas.tsx
+// apps/web/src/components/l2/workflow-builder/workflow-canvas.tsx
 "use client";
 
 import { useState, useRef, useCallback } from "react";

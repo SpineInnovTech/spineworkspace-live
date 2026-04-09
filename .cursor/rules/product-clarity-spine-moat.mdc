@@ -5,18 +5,18 @@ alwaysApply: true
 
 # Product clarity: Spine as the core moat
 
-**This clarity keeps the product finishable.** IntegrateWise is **the intelligence layer across SaaS tools**, not another SaaS tool. The **Spine (SSOT)** is the core product and strategic moat.
+**This clarity keeps the product finishable.** IntegrateWise is a **Knowledge Workspace over the Spine, empowered by AI** — not an OS, not a platform, not another SaaS tool. The **Spine (SSOT)** is the core product and strategic moat.
 
 ## What we are building
 
 - **Spine** = **Universal Intelligence Layer** — intelligent plumbing that connects the full tech stack (CRM, Tally, WhatsApp, email, docs, Slack, product usage) into **one living nervous system** so tools and AI know you and your work.
-- **Positioning:** Not another dashboard/automation/AI-assistant product. **The intelligence layer across SaaS tools** — closer to Snowflake (data layer), Palantir (operational intelligence), Segment (data infrastructure), adapted for AI-era knowledge work.
+- **Positioning:** Not another dashboard/automation/AI-assistant product. A **Knowledge Workspace** where the Spine acts as the intelligence layer across SaaS tools — closer to Snowflake (data layer), Palantir (operational intelligence), Segment (data infrastructure), adapted for AI-era knowledge work.
 - **Principle to protect:** **Truth + Context + Intelligence** — The Spine holds truth. Context explains the situation. AI generates intelligence. That separation keeps the system trustworthy.
 
 ## What must be true for the Spine to become a real moat
 
-1. **System of context** — Not just data storage. The Spine must hold relationships, signals, events, evidence, goals, decisions (operational memory). Once the platform holds this, replacing it becomes difficult.
-2. **Powers the intelligence layer** — The Spine must feed signals, insights, recommendations, agent reasoning. If AI features depend on the Spine’s context model, the platform is hard to replicate quickly.
+1. **System of context** — Not just data storage. The Spine must hold relationships, signals, events, evidence, goals, decisions (operational memory). Once the workspace holds this, replacing it becomes difficult.
+2. **Powers the intelligence layer** — The Spine must feed signals, insights, recommendations, agent reasoning. If AI features depend on the Spine’s context model, the workspace is hard to replicate quickly.
 3. **Improves over time** — The Spine must learn from usage, decisions, workflows, corrections. Each organization’s instance becomes unique to them; the moat compounds.
 
 ## Pitfalls (do not do)

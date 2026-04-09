@@ -1,6 +1,6 @@
 # @integratewise/analytics
 
-Cross-platform analytics for IntegrateWise OS (Amplitude, Mixpanel, PostHog, console provider).
+Cross-platform analytics for IntegrateWise (Amplitude, Mixpanel, PostHog, console provider).
 
 **Status:** No app or service in the workspace currently depends on this package. The main web app (`apps/web`) does not list it; references exist only in `apps/web/src.bak/`. To wire it, add `"@integratewise/analytics": "workspace:*"` to the consuming app and use the exported providers and hooks.
 

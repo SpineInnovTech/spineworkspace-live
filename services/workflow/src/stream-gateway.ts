@@ -1,5 +1,5 @@
 /**
- * IntegrateWise OS - Stream Gateway
+ * IntegrateWise - Stream Gateway
  *
  * Real-time WebSocket/SSE service using Cloudflare Durable Objects.
  *
@@ -1469,7 +1469,9 @@ async function buildSuccessPageProjection(
       intelligenceUrl.searchParams.set("limit", "20");
       const [insights, thinkResult] = await Promise.all([
         fetchSuccessEntities(c, tenantId, "generated_insight", 200),
-        c.env.THINK.fetch(new Request(intelligenceUrl.toString(), { headers: { "x-tenant-id": tenantId } }))
+        c.env.THINK.fetch(
+          new Request(intelligenceUrl.toString(), { headers: { "x-tenant-id": tenantId } })
+        )
           .then(async (response: Response) => (response.ok ? response.json() : {}))
           .catch(() => ({})),
       ]);
@@ -1479,23 +1481,23 @@ async function buildSuccessPageProjection(
           ? (thinkResult as any).recent_signals
           : [];
       const signalInsights = signalPayload.map((signal: any) => ({
-            id: signal.id || crypto.randomUUID(),
-            type:
-              signal.pageId === "renewals"
-                ? "renewal"
-                : signal.pageId === "risks"
-                  ? "risk"
-                  : signal.pageId === "usage_adoption"
-                    ? "engagement"
-                    : "positive",
-            title: signal.title || "Signal detected",
-            description: signal.description || "",
-            confidence: Number(signal.confidence || 70),
-            sources: [signal.source || "spine"],
-            accountId: signal.entityId || undefined,
-            suggestedAction: signal.suggestedAction || "Review insight",
-            detectedAt: signal.detectedAt || new Date().toISOString(),
-          }));
+        id: signal.id || crypto.randomUUID(),
+        type:
+          signal.pageId === "renewals"
+            ? "renewal"
+            : signal.pageId === "risks"
+              ? "risk"
+              : signal.pageId === "usage_adoption"
+                ? "engagement"
+                : "positive",
+        title: signal.title || "Signal detected",
+        description: signal.description || "",
+        confidence: Number(signal.confidence || 70),
+        sources: [signal.source || "spine"],
+        accountId: signal.entityId || undefined,
+        suggestedAction: signal.suggestedAction || "Review insight",
+        detectedAt: signal.detectedAt || new Date().toISOString(),
+      }));
       return {
         pageId,
         lens: activeLens,
