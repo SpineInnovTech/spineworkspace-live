@@ -103,7 +103,8 @@ export const domainConfigs: Record<DomainId, DomainConfig> = {
     id: "bizops",
     label: "Business Operations",
     shortLabel: "BizOps",
-    description: "Cross-functional business operations — project management, workflows, and team coordination",
+    description:
+      "Cross-functional business operations — project management, workflows, and team coordination",
     icon: "⚙️",
     gradient: "from-blue-500 to-indigo-600",
     accentColor: "var(--iw-blue)",
@@ -115,7 +116,8 @@ export const domainConfigs: Record<DomainId, DomainConfig> = {
     id: "finance",
     label: "Finance",
     shortLabel: "Finance",
-    description: "Financial operations — budgeting, forecasting, expense management, and financial reporting",
+    description:
+      "Financial operations — budgeting, forecasting, expense management, and financial reporting",
     icon: "💰",
     gradient: "from-emerald-500 to-green-600",
     accentColor: "var(--iw-success)",
@@ -127,7 +129,8 @@ export const domainConfigs: Record<DomainId, DomainConfig> = {
     id: "procurement",
     label: "Procurement",
     shortLabel: "Procurement",
-    description: "Procurement operations — vendor management, purchase orders, contracts, and sourcing",
+    description:
+      "Procurement operations — vendor management, purchase orders, contracts, and sourcing",
     icon: "📦",
     gradient: "from-orange-500 to-amber-600",
     accentColor: "var(--iw-warning)",
@@ -139,7 +142,8 @@ export const domainConfigs: Record<DomainId, DomainConfig> = {
     id: "it-admin",
     label: "IT Administration",
     shortLabel: "IT Admin",
-    description: "IT operations — asset management, access control, security, and system administration",
+    description:
+      "IT operations — asset management, access control, security, and system administration",
     icon: "🔧",
     gradient: "from-slate-500 to-gray-600",
     accentColor: "var(--iw-gray)",
@@ -151,7 +155,8 @@ export const domainConfigs: Record<DomainId, DomainConfig> = {
     id: "marketing",
     label: "Marketing",
     shortLabel: "Marketing",
-    description: "Marketing operations — campaign management, lead generation, and marketing analytics",
+    description:
+      "Marketing operations — campaign management, lead generation, and marketing analytics",
     icon: "📢",
     gradient: "from-pink-500 to-rose-600",
     accentColor: "var(--iw-pink)",
@@ -163,7 +168,8 @@ export const domainConfigs: Record<DomainId, DomainConfig> = {
     id: "product-engineering",
     label: "Product & Engineering",
     shortLabel: "Product/Eng",
-    description: "Product and engineering operations — roadmap planning, sprint management, and development workflows",
+    description:
+      "Product and engineering operations — roadmap planning, sprint management, and development workflows",
     icon: "💻",
     gradient: "from-violet-500 to-purple-600",
     accentColor: "var(--iw-purple)",
@@ -187,7 +193,8 @@ export const domainConfigs: Record<DomainId, DomainConfig> = {
     id: "service",
     label: "Customer Service",
     shortLabel: "Service",
-    description: "Customer service operations — ticket management, support workflows, and customer satisfaction",
+    description:
+      "Customer service operations — ticket management, support workflows, and customer satisfaction",
     icon: "🎧",
     gradient: "from-teal-500 to-cyan-600",
     accentColor: "var(--iw-teal)",
