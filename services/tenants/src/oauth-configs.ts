@@ -857,6 +857,22 @@ export const GOOGLE_DRIVE_OAUTH: OAuthConfig = {
   pkce: true,
 };
 
+export const GOOGLE_SHEETS_OAUTH: OAuthConfig = {
+  provider: "google-sheets",
+  flowType: "B",
+  category: "productivity",
+  authType: "oauth2",
+  endpoints: {
+    authorize: "https://accounts.google.com/o/oauth2/v2/auth",
+    token: "https://oauth2.googleapis.com/token",
+  },
+  scopes: [
+    "https://www.googleapis.com/auth/spreadsheets.readonly",
+    "https://www.googleapis.com/auth/drive.readonly",
+  ],
+  pkce: true,
+};
+
 export const DROPBOX_OAUTH: OAuthConfig = {
   provider: "dropbox",
   flowType: "B",
@@ -1050,6 +1066,7 @@ export const OAUTH_REGISTRY: Record<string, OAuthConfig> = {
   // Productivity
   notion: NOTION_OAUTH,
   "google-drive": GOOGLE_DRIVE_OAUTH,
+  "google-sheets": GOOGLE_SHEETS_OAUTH,
   dropbox: DROPBOX_OAUTH,
   onedrive: ONEDRIVE_OAUTH,
   airtable: AIRTABLE_OAUTH,

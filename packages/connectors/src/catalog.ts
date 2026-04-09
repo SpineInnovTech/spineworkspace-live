@@ -35,13 +35,16 @@ import { FreshsalesConnector } from "./crm/freshsales";
 import { CloseConnector } from "./crm/close";
 import { NotionConnector } from "./productivity/notion";
 import { GoogleDriveConnector } from "./productivity/google-drive";
+import { GoogleSheetsConnector } from "./productivity/google-sheets";
 import { OneDriveConnector } from "./productivity/onedrive";
 import { OpenAIConnector } from "./ai/openai";
 import { CohereConnector } from "./ai/cohere";
 import { MetabaseConnector } from "./analytics/metabase";
 import { PaddleConnector } from "./billing/paddle";
+import { RazorpayConnector } from "./payments/razorpay";
 import { WooCommerceConnector } from "./ecommerce/woocommerce";
 import { BigCommerceConnector } from "./ecommerce/bigcommerce";
+import { ShiprocketConnector } from "./ecommerce/shiprocket";
 import { MicrosoftTeamsConnector } from "./communication/microsoft-teams";
 import { ZoomConnector } from "./communication/zoom";
 import { TwilioConnector } from "./communication/twilio";
@@ -52,6 +55,8 @@ import { HeapConnector } from "./analytics/heap";
 import { GitLabConnector } from "./project-management/gitlab";
 import { BitbucketConnector } from "./project-management/bitbucket";
 import { ChargebeeConnector } from "./accounting/chargebee";
+import { TallyConnector } from "./accounting/tally";
+import { VyaparConnector, KhatabookConnector } from "./accounting/vyapar-khatabook";
 import { GoogleCalendarConnector } from "./productivity/google-calendar";
 import { CalendlyConnector } from "./productivity/calendly";
 import { SegmentConnector } from "./marketing/segment";
@@ -417,6 +422,46 @@ export const CONNECTOR_CATALOG: ConnectorCatalogEntry[] = [
     departments: ["Finance"],
     industries: ["SaaS / Technology"],
   },
+  {
+    id: "tally",
+    name: "Tally ERP / Tally Prime",
+    category: "accounting",
+    domain: "finance",
+    authType: "api_key",
+    class: TallyConnector,
+    departments: ["Finance", "RevOps"],
+    industries: ["Retail / Commerce", "Professional Services", "Manufacturing"],
+  },
+  {
+    id: "razorpay",
+    name: "Razorpay",
+    category: "payments",
+    domain: "finance",
+    authType: "api_key",
+    class: RazorpayConnector,
+    departments: ["Finance", "RevOps", "Sales"],
+    industries: ["SaaS / Technology", "Retail / Commerce", "Financial Services"],
+  },
+  {
+    id: "vyapar",
+    name: "Vyapar",
+    category: "accounting",
+    domain: "finance",
+    authType: "oauth",
+    class: VyaparConnector,
+    departments: ["Finance"],
+    industries: ["Retail / Commerce", "Professional Services"],
+  },
+  {
+    id: "khatabook",
+    name: "Khatabook",
+    category: "accounting",
+    domain: "finance",
+    authType: "api_key",
+    class: KhatabookConnector,
+    departments: ["Finance"],
+    industries: ["Retail / Commerce"],
+  },
 
   // Analytics (6)
   {
@@ -554,6 +599,16 @@ export const CONNECTOR_CATALOG: ConnectorCatalogEntry[] = [
     industries: ["SaaS / Technology", "Education"],
   },
   {
+    id: "google-sheets",
+    name: "Google Sheets",
+    category: "spreadsheet",
+    domain: "productivity",
+    authType: "oauth",
+    class: GoogleSheetsConnector,
+    departments: ["Finance", "RevOps", "Sales", "Customer Success"],
+    industries: ["SaaS / Technology", "Retail / Commerce", "Professional Services"],
+  },
+  {
     id: "dropbox",
     name: "Dropbox",
     category: "storage",
@@ -624,6 +679,16 @@ export const CONNECTOR_CATALOG: ConnectorCatalogEntry[] = [
     class: BigCommerceConnector,
     departments: ["Finance"],
     industries: ["Retail / Commerce"],
+  },
+  {
+    id: "shiprocket",
+    name: "Shiprocket",
+    category: "logistics",
+    domain: "commerce",
+    authType: "api_key",
+    class: ShiprocketConnector,
+    departments: ["Finance", "RevOps"],
+    industries: ["Retail / Commerce", "Logistics"],
   },
 
   // AI (2)
