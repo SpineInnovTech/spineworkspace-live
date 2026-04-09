@@ -323,7 +323,7 @@ export function createOpenRouterClient(env: {
   return new OpenRouterClient({
     apiKey: env.OPENROUTER_API_KEY,
     siteUrl: env.OPENROUTER_SITE_URL || "https://app.integratewise.ai",
-    siteName: env.OPENROUTER_SITE_NAME || "IntegrateWise OS",
+    siteName: env.OPENROUTER_SITE_NAME || "IntegrateWise",
     defaultModel: env.OPENROUTER_DEFAULT_MODEL,
   });
 }

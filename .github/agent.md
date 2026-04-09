@@ -20,7 +20,7 @@ description:
 
 ## 1. Executive Summary
 
-IntegrateWise is a **Knowledge Workspace built on the Spine, powered by governed AI** — a platform that fundamentally changes how organizations work with their tools, data, and AI.
+IntegrateWise is a **Knowledge Workspace built on the Spine, powered by governed AI** — a workspace that fundamentally changes how organizations work with their tools, data, and AI.
 
 **Core Philosophy**: _"AI That Thinks in Context, Waits for Approvals"_
 
@@ -42,7 +42,7 @@ The **REVIEW & APPROVE** (Govern) stage is a **hard gate**. Nothing executes wit
 - Audit trail
 - Evidence backing
 
-This is what makes IntegrateWise fundamentally different from every AI-native tool on the market.
+This is what makes IntegrateWise fundamentally different from every AI-native product on the market.
 
 ---
 

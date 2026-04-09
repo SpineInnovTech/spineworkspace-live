@@ -1,7 +1,7 @@
 {
   "name": "integratewise-mcp-tool-connector",
   "version": "1.0.0",
-  "description": "MCP server for direct AI access to IntegrateWise OS D1 database",
+  "description": "MCP server for direct AI access to IntegrateWise D1 database",
   "main": "src/index.ts",
   "type": "module",
   "scripts": {

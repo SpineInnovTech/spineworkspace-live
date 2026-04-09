@@ -1,6 +1,6 @@
 
 #!/bin/bash
-# IntegrateWise OS - Cloudflare Worker Secrets Setup
+# IntegrateWise - Cloudflare Worker Secrets Setup
 # Usage: ./scripts/setup-secrets.sh [staging|production]
 #
 # Prerequisites:
@@ -19,7 +19,7 @@ BLUE='\033[0;34m'
 NC='\033[0m'
 
 echo -e "${BLUE}═══════════════════════════════════════════════════════════${NC}"
-echo -e "${BLUE}  IntegrateWise OS - Secrets Setup${NC}"
+echo -e "${BLUE}  IntegrateWise - Secrets Setup${NC}"
 echo -e "${BLUE}  Environment: ${YELLOW}$ENVIRONMENT${NC}"
 echo -e "${BLUE}═══════════════════════════════════════════════════════════${NC}"
 

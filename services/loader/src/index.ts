@@ -10,6 +10,7 @@
 import { Hono } from "hono";
 import { z } from "zod";
 import type { Env as LoaderEnv } from "./types";
+import { getValidAccessToken, TokenExpiredError } from "../../connector/src/token-refresh";
 
 // Types
 interface CreamyJob {
@@ -220,8 +221,38 @@ async function processCreamyLayer(
 
   console.log(`[Loader] Starting Creamy layer for ${connector}, job ${job.jobId}`);
 
+  // --- Token Refresh (FIX-001) ---
+  // Obtain a valid (non-expired) access token before making any provider API calls.
+  // If the token is expired, this will use the stored refresh_token to get a new one.
+  let accessToken: string | null = null;
+  try {
+    accessToken = await getValidAccessToken(
+      {
+        SUPABASE_URL: env.SUPABASE_URL ?? (env as any).SUPABASE_URL,
+        SUPABASE_SERVICE_ROLE_KEY:
+          env.SUPABASE_SERVICE_ROLE_KEY ?? (env as any).SUPABASE_SERVICE_ROLE_KEY,
+        TOKEN_ENCRYPTION_KEY: (env as any).TOKEN_ENCRYPTION_KEY,
+      },
+      job.tenantId,
+      connector
+    );
+    console.log(`[Loader] Obtained valid access token for ${connector} (tenant ${job.tenantId})`);
+  } catch (err) {
+    if (err instanceof TokenExpiredError) {
+      console.error(
+        `[Loader] Token refresh failed for ${connector} — user must re-authenticate:`,
+        err.message
+      );
+      job.status = "failed";
+      jobStore.set(job.jobId, job);
+      return;
+    }
+    // Non-token errors (e.g., no connector row for apikey providers) are non-fatal
+    console.warn(`[Loader] Token resolution skipped for ${connector}:`, (err as Error).message);
+  }
+
   // Simulate extraction with progress updates
-  // In production, this would call the actual connector adapter
+  // In production, this would call the actual connector adapter with `accessToken`
   const batchSize = 10;
   let processed = 0;
   const extracted: Array<Record<string, any>> = [];
@@ -303,6 +334,36 @@ async function processBackgroundSync(
   const { jobId, tenantId, connector, phase } = data;
 
   console.log(`[Loader] Starting background sync ${phase} for ${connector}, job ${jobId}`);
+
+  // --- Token Refresh (FIX-001) ---
+  try {
+    const accessToken = await getValidAccessToken(
+      {
+        SUPABASE_URL: env.SUPABASE_URL ?? (env as any).SUPABASE_URL,
+        SUPABASE_SERVICE_ROLE_KEY:
+          env.SUPABASE_SERVICE_ROLE_KEY ?? (env as any).SUPABASE_SERVICE_ROLE_KEY,
+        TOKEN_ENCRYPTION_KEY: (env as any).TOKEN_ENCRYPTION_KEY,
+      },
+      tenantId,
+      connector
+    );
+    console.log(
+      `[Loader] Background sync: valid token obtained for ${connector} (tenant ${tenantId})`
+    );
+    // `accessToken` would be passed to the actual connector adapter below
+  } catch (err) {
+    if (err instanceof TokenExpiredError) {
+      console.error(
+        `[Loader] Background sync aborted — token expired for ${connector}:`,
+        err.message
+      );
+      const { neon: neonImport } = await import("@neondatabase/serverless");
+      const sqlErr = neonImport(env.DATABASE_URL);
+      await sqlErr`UPDATE sync_jobs SET status = 'failed' WHERE id = ${jobId}`;
+      return;
+    }
+    console.warn(`[Loader] Token resolution skipped for ${connector}:`, (err as Error).message);
+  }
 
   // Get connector adapter
   // In production, this would use the actual adapter

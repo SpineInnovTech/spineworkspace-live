@@ -1,3 +1,7 @@
+# ⚠️  DEPRECATED — Standalone Act worker.
+# v3.6 consolidated this into integratewise-intelligence (see services/intelligence/).
+# If you must deploy this standalone worker for local dev, these bindings now
+# point to the consolidated workers so they don't create split-brain.
 name = "integratewise-act"
 main = "src/index.ts"
 compatibility_date = "2024-12-01"
@@ -14,28 +18,25 @@ binding = "SUPABASE_SERVICE_KEY"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "SUPABASE_SERVICE_KEY"
 
-# Consumes approved actions
-[[queues.consumers]]
-queue = "intelligence-act"
-max_batch_size = 10
-max_batch_timeout = 30
+# REMOVED: queue consumer for "intelligence-act" — consolidated worker
+# (integratewise-intelligence) is the sole consumer. See: services/intelligence/wrangler.toml
 
 # Connector for tool write-back (OAuth'd providers)
 [[services]]
 binding = "CONNECTOR"
 service = "integratewise-connector"
 
-# Governance hard gate
+# Governance hard gate (v3.6: points to consolidated intelligence worker)
 [[services]]
 binding = "GOVERN"
-service = "integratewise-govern"
+service = "integratewise-intelligence"
 
 # Pipeline for re-ingestion (closes the REPEAT loop)
 [[services]]
 binding = "PIPELINE"
 service = "integratewise-pipeline"
 
-# Queue producer for pipeline re-ingestion
+# Queue producer for pipeline re-ingestion (producers are safe — no split-brain risk)
 [[queues.producers]]
 queue = "pipeline-process"
 binding = "PIPELINE_QUEUE"

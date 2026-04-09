@@ -5,7 +5,7 @@ globs: apps/web/src/components/workspace/**/*, apps/web/src/components/onboardin
 
 # View model & next phase
 
-**Full spec:** `docs/ENGINEERING_COPILOT.md`. **Current phase:** Turning the cognitive OS into **working, data-backed Work experiences**. All invariants below remain.
+**Full spec:** `docs/ENGINEERING_COPILOT.md`. **Current phase:** Turning the Knowledge Workspace into **working, data-backed Work experiences**. All invariants below remain.
 
 ## Invariants (hard constraints)
 

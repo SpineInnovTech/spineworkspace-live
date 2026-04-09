@@ -1,10 +1,10 @@
 # IntegrateWise
 
-**IntegrateWise is the connected intelligence layer for your existing tools — so AI finally has the full picture, and you stop being the integration between your own systems.**
+**IntegrateWise is a Knowledge Workspace over the Spine, empowered by AI — so your tools finally talk to each other, AI has the full picture, and you stop being the integration between your own systems.**
 
 IntegrateWise connects the tools your team already uses — CRM, support, finance, messaging, documents, and AI assistants — into one live, intelligent workspace. The moment you connect your first app, your real data flows in. Your workspace arrives pre-filled, not empty. AI reads across every connected system simultaneously, surfaces what matters — risks, opportunities, patterns — with the evidence behind every insight. And it never acts alone. Every recommendation waits for your approval. You don't replace your tools. You finally make them work together.
 
-*Work is hard. It shouldn't be because your tools don't talk to each other.*
+_Work is hard. It shouldn't be because your tools don't talk to each other._
 
 ---
 
@@ -14,12 +14,12 @@ IntegrateWise connects the tools your team already uses — CRM, support, financ
 
 ## Live Surfaces
 
-| Surface              | URL                                                          | Purpose                                                                 |
-| -------------------- | ------------------------------------------------------------ | ----------------------------------------------------------------------- |
-| App                  | [app.integratewise.ai](https://app.integratewise.ai)         | Authenticated workspace and product experience                          |
-| Marketing (public)   | [integratewise.ai](https://integratewise.ai)                 | Public site, product story, signup funnel (separate repo)               |
-| Technical marketing  | In-repo: `apps/technical_marketing`                          | Figma/Relume landings and previews; deploy as its own Pages project if needed |
-| Gateway              | [gateway.integratewise.ai](https://gateway.integratewise.ai) | Single ingress for API traffic                                          |
+| Surface             | URL                                                          | Purpose                                                                       |
+| ------------------- | ------------------------------------------------------------ | ----------------------------------------------------------------------------- |
+| App                 | [app.integratewise.ai](https://app.integratewise.ai)         | Authenticated workspace and product experience                                |
+| Marketing (public)  | [integratewise.ai](https://integratewise.ai)                 | Public site, product story, signup funnel (separate repo)                     |
+| Technical marketing | In-repo: `apps/technical_marketing`                          | Figma/Relume landings and previews; deploy as its own Pages project if needed |
+| Gateway             | [gateway.integratewise.ai](https://gateway.integratewise.ai) | Single ingress for API traffic                                                |
 
 ## What This Repo Contains
 
@@ -37,12 +37,15 @@ This repository is the active IntegrateWise monorepo.
 From the user's perspective, IntegrateWise is one system experienced three ways:
 
 ### The Workspace — where real work happens
+
 Users work here. Not a reporting dashboard. Not another tool to check. The place where decisions get made, tasks get done, accounts get managed — with everything they need already in front of them. Pre-filled from connected tools, shaped to their role, showing the real picture across systems.
 
 ### The Intelligence Layer — proactive, not passive
+
 AI and automated workflows work alongside the user without being asked. They watch what's happening across all connected tools, detect what matters — a renewal at risk, a deal stalling, a support escalation pattern — and surface it with the evidence behind it. They generate recommendations. They prepare actions. But they wait. Every suggestion sits in the approval queue until the user says yes.
 
 ### The Backend Engine — invisible, essential
+
 The full engine runs behind everything the user sees. Connectors pull live data from every tool. An 8-stage pipeline normalises it into canonical form. The Spine stores it as a single source of truth — structured data (Flow A), documents and context (Flow B), and AI interactions (Flow C) — all governed, all tenant-safe. Signals fire. Intelligence is computed. The workspace stays alive.
 
 The user never sees this layer. They just experience a workspace that already knows what's going on.
@@ -106,21 +109,22 @@ Every cycle makes the next one smarter. AI learns from human decisions. The Spin
 
 ### Core Services
 
-| Service | Layer | Purpose | Frontend-Accessible |
-|---------|-------|---------|---------------------|
-| **`services/gateway`** | Ingress | JWT, routing, response filtering | ✅ All traffic |
-| **`services/workflow`** | L1 BFF | Schema → Organic transformation | ✅ `/workspace/*` |
-| **`services/intelligence`** | L2 | Twin, predictions, insights | ✅ `/twin/*` |
-| **`services/connector`** | Backend | Paywall-gated sync | ❌ Internal only |
-| **`services/pipeline`** | Backend | 8-stage normalization | ❌ Internal only |
-| **`services/knowledge`** | Backend | Flow B (docs, context) | ⚠️ Via L1 only |
-| **`services/admin`** | Internal | Tenant/plan management | ❌ Internal only |
+| Service                     | Layer    | Purpose                          | Frontend-Accessible |
+| --------------------------- | -------- | -------------------------------- | ------------------- |
+| **`services/gateway`**      | Ingress  | JWT, routing, response filtering | ✅ All traffic      |
+| **`services/workflow`**     | L1 BFF   | Schema → Organic transformation  | ✅ `/workspace/*`   |
+| **`services/intelligence`** | L2       | Twin, predictions, insights      | ✅ `/twin/*`        |
+| **`services/connector`**    | Backend  | Paywall-gated sync               | ❌ Internal only    |
+| **`services/pipeline`**     | Backend  | 8-stage normalization            | ❌ Internal only    |
+| **`services/knowledge`**    | Backend  | Flow B (docs, context)           | ⚠️ Via L1 only      |
+| **`services/admin`**        | Internal | Tenant/plan management           | ❌ Internal only    |
 
 ### Shared packages
 
 `packages/` contains shared types, connector contracts, database helpers, tenancy utilities, analytics, RBAC, UI packages, and supporting libraries.
 
 **Key packages:**
+
 - `packages/types/src/sync-entitlements.ts` — Plan-based sync limits
 - `packages/types/src/api-contracts.ts` — Frontend-safe API types
 - `packages/accelerators/src/sync-registry.ts` — Domain Accelerator scoping
@@ -141,12 +145,12 @@ Every cycle makes the next one smarter. AI learns from human decisions. The Spin
 
 ### Schema is Backend IP
 
-| Backend Knows | Frontend Knows |
-|---------------|----------------|
+| Backend Knows                       | Frontend Knows                    |
+| ----------------------------------- | --------------------------------- |
 | `entity_type` (account, risk, task) | Display names ("Account", "Risk") |
 | Field names (`health_score`, `arr`) | Formatted values ("85%", "$2.4M") |
-| Schema structure | Organic views only |
-| Sync configuration | Data freshness indicators |
+| Schema structure                    | Organic views only                |
+| Sync configuration                  | Data freshness indicators         |
 
 ### Example Transformation
 
@@ -187,21 +191,21 @@ All data synchronization is gated by subscription plan and scoped by Domain Acce
 
 ### Plan Tiers
 
-| Plan | Sync Frequency | Historical | Connectors | Records/Mo | Accelerators |
-|------|---------------|------------|------------|------------|--------------|
-| **Free** | Daily (24h) | 30 days | 1 | 10,000 | Foundation |
-| **Starter** | 4-hour | 90 days | 3 | 50,000 | +CS Growth |
-| **Pro** | 1-hour + webhooks | 1 year | 10 | 500,000 | All standard |
-| **Enterprise** | 15-min + real-time | Unlimited | Unlimited | Unlimited | All + Custom |
+| Plan           | Sync Frequency     | Historical | Connectors | Records/Mo | Accelerators |
+| -------------- | ------------------ | ---------- | ---------- | ---------- | ------------ |
+| **Free**       | Daily (24h)        | 30 days    | 1          | 10,000     | Foundation   |
+| **Starter**    | 4-hour             | 90 days    | 3          | 50,000     | +CS Growth   |
+| **Pro**        | 1-hour + webhooks  | 1 year     | 10         | 500,000    | All standard |
+| **Enterprise** | 15-min + real-time | Unlimited  | Unlimited  | Unlimited  | All + Custom |
 
 ### Domain Accelerators
 
-| Accelerator | Min Plan | Primary Entities | Key Signals |
-|-------------|----------|------------------|-------------|
-| **Foundation** | Free | account, contact | — |
-| **CS Growth** | Starter | +risk, task, engagement | health_drop, renewal_risk, churn |
-| **SaaS Vertical** | Starter | +subscription, usage | trial_conversion, expansion |
-| **Revenue Intel** | Pro | +opportunities, forecast | deal_at_risk, forecast_change |
+| Accelerator       | Min Plan | Primary Entities         | Key Signals                      |
+| ----------------- | -------- | ------------------------ | -------------------------------- |
+| **Foundation**    | Free     | account, contact         | —                                |
+| **CS Growth**     | Starter  | +risk, task, engagement  | health_drop, renewal_risk, churn |
+| **SaaS Vertical** | Starter  | +subscription, usage     | trial_conversion, expansion      |
+| **Revenue Intel** | Pro      | +opportunities, forecast | deal_at_risk, forecast_change    |
 
 **Read:** `docs/PAYWALL_SYNC_DOMAIN_ACCELERATORS.md`
 

@@ -1,6 +1,6 @@
 # @integratewise/tenancy
 
-Shared tenant resolution and context middleware for IntegrateWise OS.
+Shared tenant resolution and context middleware for IntegrateWise.
 
 ## Features
 

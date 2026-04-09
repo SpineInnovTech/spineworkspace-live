@@ -151,11 +151,7 @@ const DEFAULT_AI_CONFIG: Omit<AIConfig, "tenant_id" | "user_id" | "updated_at"> 
 };
 
 /** Get AI config for tenant/user (fallback to defaults) */
-async function getAIConfig(
-  env: Bindings,
-  tenantId: string,
-  userId?: string
-): Promise<AIConfig> {
+async function getAIConfig(env: Bindings, tenantId: string, userId?: string): Promise<AIConfig> {
   try {
     // Try to get user-specific config first
     if (userId) {
@@ -190,7 +186,10 @@ async function getAIConfig(
 }
 
 /** Select model based on task type and config */
-function selectModelForTask(config: AIConfig, task: "twin" | "brainstorm" | "extraction" | "general"): OpenRouterModelId {
+function selectModelForTask(
+  config: AIConfig,
+  task: "twin" | "brainstorm" | "extraction" | "general"
+): OpenRouterModelId {
   switch (task) {
     case "twin":
       return config.twin_model;
@@ -206,9 +205,9 @@ function selectModelForTask(config: AIConfig, task: "twin" | "brainstorm" | "ext
 /** Get model params based on cost optimization */
 function getModelParams(config: AIConfig) {
   const temps = {
-    speed: 0.5,      // Lower temp = faster, more focused
-    balanced: 0.7,   // Default
-    quality: 0.9,    // Higher temp = more creative/exploratory
+    speed: 0.5, // Lower temp = faster, more focused
+    balanced: 0.7, // Default
+    quality: 0.9, // Higher temp = more creative/exploratory
   };
 
   const maxTokens = {
@@ -460,7 +459,7 @@ app.post("/v1/brainstorm", async (c) => {
           const libraryBase = (c.env as any).LIBRARY_BASE_URL || "https://integratewise.ai";
 
           // Build system prompt with organizational context and Library grounding
-          const systemPrompt = `You are the IntegrateWise Intelligence Engine — a cognitive assistant embedded in a B2B SaaS operating system. You help users make data-driven decisions by analyzing their organizational context, signals, and patterns.
+          const systemPrompt = `You are the IntegrateWise Intelligence Engine — a cognitive assistant embedded in a B2B Knowledge Workspace. You help users make data-driven decisions by analyzing their organizational context, signals, and patterns.
 
 No-Hallucination rule: For any claim about IntegrateWise product, architecture, or process, use only the canonical source: ${libraryBase}/llm.txt (human-readable) and ${libraryBase}/context.json (structured). Do not describe IntegrateWise from memory alone; cite or rely on these grounding files.
 
@@ -1471,40 +1470,37 @@ app.post("/v1/ai/config", async (c) => {
       ...(body.twin_model && { twin_model: body.twin_model }),
       ...(body.brainstorm_model && { brainstorm_model: body.brainstorm_model }),
       ...(body.extraction_model && { extraction_model: body.extraction_model }),
-      ...(body.temperature !== undefined && { 
-        temperature: Math.max(0, Math.min(2, body.temperature)) 
+      ...(body.temperature !== undefined && {
+        temperature: Math.max(0, Math.min(2, body.temperature)),
       }),
-      ...(body.max_tokens && { 
-        max_tokens: Math.max(256, Math.min(8192, body.max_tokens)) 
+      ...(body.max_tokens && {
+        max_tokens: Math.max(256, Math.min(8192, body.max_tokens)),
       }),
-      ...(body.cost_optimization && { 
-        cost_optimization: ["speed", "balanced", "quality"].includes(body.cost_optimization) 
-          ? body.cost_optimization 
-          : "balanced" 
+      ...(body.cost_optimization && {
+        cost_optimization: ["speed", "balanced", "quality"].includes(body.cost_optimization)
+          ? body.cost_optimization
+          : "balanced",
       }),
       updated_at: new Date().toISOString(),
     };
 
     // Upsert config to Supabase
-    const { data: _data, error } = await fetch(
-      `${c.env.SUPABASE_URL}/rest/v1/ai_config`,
-      {
-        method: "POST",
-        headers: {
-          apikey: c.env.SUPABASE_SERVICE_KEY,
-          Authorization: `Bearer ${c.env.SUPABASE_SERVICE_KEY}`,
-          "Content-Type": "application/json",
-          Prefer: "resolution=merge-duplicates",
-        },
-        body: JSON.stringify({
-          tenant_id: tenantId,
-          user_id: userId || null,
-          ...config,
-        }),
-      }
-    ).then(async (r) => ({ 
-      data: r.ok ? await r.json() : null, 
-      error: r.ok ? null : await r.text() 
+    const { data: _data, error } = await fetch(`${c.env.SUPABASE_URL}/rest/v1/ai_config`, {
+      method: "POST",
+      headers: {
+        apikey: c.env.SUPABASE_SERVICE_KEY,
+        Authorization: `Bearer ${c.env.SUPABASE_SERVICE_KEY}`,
+        "Content-Type": "application/json",
+        Prefer: "resolution=merge-duplicates",
+      },
+      body: JSON.stringify({
+        tenant_id: tenantId,
+        user_id: userId || null,
+        ...config,
+      }),
+    }).then(async (r) => ({
+      data: r.ok ? await r.json() : null,
+      error: r.ok ? null : await r.text(),
     }));
 
     if (error) throw new Error(error);
@@ -1527,20 +1523,17 @@ app.delete("/v1/ai/config", async (c) => {
 
   try {
     // Delete user-specific or tenant config
-    const query = userId 
+    const query = userId
       ? `tenant_id=eq.${tenantId}&user_id=eq.${userId}`
       : `tenant_id=eq.${tenantId}&user_id=is.null`;
 
-    await fetch(
-      `${c.env.SUPABASE_URL}/rest/v1/ai_config?${query}`,
-      {
-        method: "DELETE",
-        headers: {
-          apikey: c.env.SUPABASE_SERVICE_KEY,
-          Authorization: `Bearer ${c.env.SUPABASE_SERVICE_KEY}`,
-        },
-      }
-    );
+    await fetch(`${c.env.SUPABASE_URL}/rest/v1/ai_config?${query}`, {
+      method: "DELETE",
+      headers: {
+        apikey: c.env.SUPABASE_SERVICE_KEY,
+        Authorization: `Bearer ${c.env.SUPABASE_SERVICE_KEY}`,
+      },
+    });
 
     return c.json({
       success: true,
@@ -1596,10 +1589,13 @@ app.post("/v1/twin/config", async (c) => {
 
   const { model } = body;
   if (!model || !OPENROUTER_MODELS[model as OpenRouterModelId]) {
-    return c.json({ 
-      error: "Invalid model", 
-      valid_models: Object.keys(OPENROUTER_MODELS) 
-    }, 400);
+    return c.json(
+      {
+        error: "Invalid model",
+        valid_models: Object.keys(OPENROUTER_MODELS),
+      },
+      400
+    );
   }
 
   // Update Twin model in ai_config
@@ -1610,19 +1606,16 @@ app.post("/v1/twin/config", async (c) => {
     updated_at: new Date().toISOString(),
   };
 
-  const upsertRes = await fetch(
-    `${c.env.SUPABASE_URL}/rest/v1/ai_config`,
-    {
-      method: "POST",
-      headers: {
-        apikey: c.env.SUPABASE_SERVICE_KEY,
-        Authorization: `Bearer ${c.env.SUPABASE_SERVICE_KEY}`,
-        "Content-Type": "application/json",
-        Prefer: "resolution=merge-duplicates",
-      },
-      body: JSON.stringify(upsertBody),
-    }
-  );
+  const upsertRes = await fetch(`${c.env.SUPABASE_URL}/rest/v1/ai_config`, {
+    method: "POST",
+    headers: {
+      apikey: c.env.SUPABASE_SERVICE_KEY,
+      Authorization: `Bearer ${c.env.SUPABASE_SERVICE_KEY}`,
+      "Content-Type": "application/json",
+      Prefer: "resolution=merge-duplicates",
+    },
+    body: JSON.stringify(upsertBody),
+  });
 
   if (!upsertRes.ok) {
     const errorText = await upsertRes.text();
@@ -1737,12 +1730,14 @@ app.post("/v1/outcome/feedback", async (c) => {
       tenant_id: tenantId,
       session_id: outcome.correlation_id,
       summary: `Action ${outcome.action_id} ${outcome.success ? "succeeded" : "failed"}: ${outcome.outcome_summary}`,
-      tool_calls: [{
-        tool: outcome.action_type,
-        params: { entity_type: outcome.entity_type, entity_id: outcome.entity_id },
-        result: outcome.success ? "success" : "failure",
-        error: outcome.error_details,
-      }],
+      tool_calls: [
+        {
+          tool: outcome.action_type,
+          params: { entity_type: outcome.entity_type, entity_id: outcome.entity_id },
+          result: outcome.success ? "success" : "failure",
+          error: outcome.error_details,
+        },
+      ],
       outcome: outcome.success ? "success" : "failure",
       execution_time_ms: outcome.execution_time_ms,
       created_at: timestamp,
@@ -1772,11 +1767,7 @@ app.post("/v1/outcome/feedback", async (c) => {
     }
 
     // 3. Check for patterns that indicate rule refinement needed
-    const refinementSuggestions = await analyzeOutcomePatterns(
-      c.env,
-      tenantId,
-      outcome
-    );
+    const refinementSuggestions = await analyzeOutcomePatterns(c.env, tenantId, outcome);
 
     // 4. If success rate drops below threshold, flag for drift detection
     if (refinementSuggestions.requiresAttention) {
@@ -1821,7 +1812,7 @@ async function updateRuleEffectiveness(
     );
 
     const now = new Date().toISOString();
-    
+
     if (existing?.[0]) {
       // Update existing record
       const record = existing[0];
@@ -1829,7 +1820,7 @@ async function updateRuleEffectiveness(
       const newSuccess = record.successful_outcomes + (success ? 1 : 0);
       const newFailed = record.failed_outcomes + (success ? 0 : 1);
       const newEffectiveness = Math.round((newSuccess / newTotal) * 100);
-      
+
       // Calculate running average for execution time
       const newAvgTime = Math.round(
         (record.avg_execution_time_ms * record.total_triggered + executionTimeMs) / newTotal
@@ -1929,7 +1920,7 @@ async function analyzeOutcomePatterns(
     const recentFailures = relevantOutcomes
       .slice(0, 10)
       .filter((o: any) => o.outcome === "failure").length;
-    
+
     if (recentFailures >= 7) {
       return {
         requiresAttention: true,
@@ -1994,7 +1985,7 @@ app.get("/v1/outcome/effectiveness", async (c) => {
 
   try {
     let query = `tenant_id=eq.${tenantId}&effectiveness_score=gte.${minEffectiveness}`;
-    
+
     const effectiveness = await supabaseQuery(
       c.env.SUPABASE_URL,
       c.env.SUPABASE_SERVICE_KEY,
@@ -2016,7 +2007,9 @@ app.get("/v1/outcome/effectiveness", async (c) => {
       summary.avg_effectiveness = Math.round(
         scores.reduce((a: number, b: number) => a + b, 0) / scores.length
       );
-      summary.high_performers = effectiveness.filter((r: any) => r.effectiveness_score >= 80).length;
+      summary.high_performers = effectiveness.filter(
+        (r: any) => r.effectiveness_score >= 80
+      ).length;
       summary.needs_attention = effectiveness.filter((r: any) => r.effectiveness_score < 50).length;
     }
 
@@ -2047,7 +2040,7 @@ app.get("/v1/entity360/:entity_type/:entity_id", async (c) => {
 
   const entityType = c.req.param("entity_type");
   const entityId = c.req.param("entity_id");
-  const depth = (c.req.query("depth") || 'standard') as string;
+  const depth = (c.req.query("depth") || "standard") as string;
 
   try {
     // Fetch from multiple sources in parallel
@@ -2079,9 +2072,20 @@ app.get("/v1/entity360/:entity_type/:entity_id", async (c) => {
   }
 });
 
-async function fetchSpineEntity(env: any, tenantId: string, entityType: string, entityId: string, _depth: string): Promise<any> {
+async function fetchSpineEntity(
+  env: any,
+  tenantId: string,
+  entityType: string,
+  entityId: string,
+  _depth: string
+): Promise<any> {
   try {
-    const entity = await supabaseQuery(env.SUPABASE_URL, env.SUPABASE_SERVICE_KEY, entityType, `id=eq.${entityId}&tenant_id=eq.${tenantId}&limit=1`);
+    const entity = await supabaseQuery(
+      env.SUPABASE_URL,
+      env.SUPABASE_SERVICE_KEY,
+      entityType,
+      `id=eq.${entityId}&tenant_id=eq.${tenantId}&limit=1`
+    );
     if (!entity?.[0]) return null;
     return { id: entity[0].id, type: entityType, attributes: entity[0] };
   } catch {
@@ -2089,12 +2093,28 @@ async function fetchSpineEntity(env: any, tenantId: string, entityType: string, 
   }
 }
 
-async function fetchCognitiveContext(env: any, tenantId: string, entityType: string, entityId: string, depth: string): Promise<any> {
+async function fetchCognitiveContext(
+  env: any,
+  tenantId: string,
+  entityType: string,
+  entityId: string,
+  depth: string
+): Promise<any> {
   try {
-    const limit = depth === 'deep' ? 20 : 10;
+    const limit = depth === "deep" ? 20 : 10;
     const [memories, situations] = await Promise.all([
-      supabaseQuery(env.SUPABASE_URL, env.SUPABASE_SERVICE_KEY, 'decision_memory', `tenant_id=eq.${tenantId}&order=created_at.desc&limit=${limit}`).catch(() => []),
-      supabaseQuery(env.SUPABASE_URL, env.SUPABASE_SERVICE_KEY, 'situations', `tenant_id=eq.${tenantId}&entity_type=eq.${entityType}&entity_id=eq.${entityId}&status=eq.active`).catch(() => []),
+      supabaseQuery(
+        env.SUPABASE_URL,
+        env.SUPABASE_SERVICE_KEY,
+        "decision_memory",
+        `tenant_id=eq.${tenantId}&order=created_at.desc&limit=${limit}`
+      ).catch(() => []),
+      supabaseQuery(
+        env.SUPABASE_URL,
+        env.SUPABASE_SERVICE_KEY,
+        "situations",
+        `tenant_id=eq.${tenantId}&entity_type=eq.${entityType}&entity_id=eq.${entityId}&status=eq.active`
+      ).catch(() => []),
     ]);
     return { memories: memories || [], situations: situations || [] };
   } catch {

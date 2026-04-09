@@ -1,11 +1,13 @@
-# IntegrateWise OS — Agent Navigation Guide
+# IntegrateWise — Knowledge Workspace Agent Guide
 
 > **Architecture v3.7** — March 16, 2026
 > **Founder & CEO:** Nirmal Prince J | IntegrateWise LLP | Bengaluru, India
 
 ## Repository Overview
 
-This is the **IntegrateWise OS** unified monorepo — a Knowledge Workspace built on the Spine, powered by governed AI. All directories have been consolidated into a single structure.
+This is the **IntegrateWise** unified monorepo — a **Knowledge Workspace** built on the Spine, powered by governed AI. All directories have been consolidated into a single structure.
+
+> **Identity rule:** IntegrateWise is a Knowledge Workspace — NOT an OS, NOT a platform, NOT a tool. The Spine is the adaptive intelligence layer (synonyms: Adaptive Spine, Unified Intelligence Layer). Never say "IntegrateWise OS", "Cognitive OS", or "we are a platform" in code, comments, or docs.
 
 **Infrastructure (LOCKED):** Supabase (Auth + PostgreSQL + pgVector) | Cloudflare (Workers + Pages + Queues + D1 + R2). **Deployment:** Cloudflare only — repo connected to GitHub; push to main triggers Pages + Workers. No GitHub Actions for deploy; all secrets in Cloudflare Dashboard (Pages env, Worker secrets). See docs/SECRETS_CHECKLIST.md. Doppler optional for local dev.
 
@@ -15,7 +17,7 @@ This is the **IntegrateWise OS** unified monorepo — a Knowledge Workspace buil
 
 **App domain:** **https://app.integratewise.ai** — SPA with signup/auth/login, workspace, and in-app entry points. API traffic goes through the Gateway; configure `VITE_API_BASE_URL` (e.g. `https://gateway.integratewise.ai`) for production. **Public consumer marketing** is **https://integratewise.ai** (separate repo: integratewise-marketing). **Technical marketing** (Figma/Relume landings, engineering-facing previews) lives in this repo at **`apps/technical_marketing`** (own Vite app; not the public site).
 
-**Layer flows:** L0 → L1 (onboarding/connectors feed workspace); L0 → L3 → L0 (auth/webhooks round-trip through platform); L1 → L2 → L3 (workspace → cognitive overlay → backend). See `docs/architecture/ARCHITECTURE.md`.
+**Layer flows:** L0 → L1 (onboarding/connectors feed workspace); L0 → L3 → L0 (auth/webhooks round-trip through backend); L1 → L2 → L3 (workspace → cognitive overlay → backend). See `docs/architecture/ARCHITECTURE.md`.
 
 ## Codebase Structure
 

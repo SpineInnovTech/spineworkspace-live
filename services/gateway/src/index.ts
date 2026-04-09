@@ -1,7 +1,7 @@
 /**
  * IntegrateWise Gateway - Single Entry Point (KT Note §5.2)
  *
- * The Gateway is the SOLE entry point for ALL requests into the platform.
+ * The Gateway is the SOLE entry point for ALL requests into the workspace.
  *
  * KT NOTE: "The Gateway is the single entry point. It validates JWTs, resolves
  * tenant context, injects trusted headers like tenant and user identity, applies

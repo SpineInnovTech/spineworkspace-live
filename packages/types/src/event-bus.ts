@@ -1,6 +1,6 @@
 /**
- * IntegrateWise OS - Enterprise Event Bus
- * 
+ * IntegrateWise - Enterprise Event Bus
+ *
  * Best Practices Implemented:
  * - UUID-based correlation tracking (x-request-id, x-correlation-id)
  * - Message persistence and durability
@@ -181,12 +181,12 @@ export interface DLQMessage {
   originalMessage: PersistedMessage;
   // Why it failed
   failureReason: string;
-  failureCategory: 
-    | "validation_error" 
-    | "processing_error" 
-    | "timeout" 
-    | "circuit_breaker" 
-    | "external_service_error" 
+  failureCategory:
+    | "validation_error"
+    | "processing_error"
+    | "timeout"
+    | "circuit_breaker"
+    | "external_service_error"
     | "schema_mismatch";
   // Retry history
   retryHistory: Array<{
@@ -205,7 +205,11 @@ export interface DLQMessage {
 }
 
 // Exponential backoff calculation
-export function calculateBackoff(attempt: number, baseMs: number = 1000, maxMs: number = 300000): number {
+export function calculateBackoff(
+  attempt: number,
+  baseMs: number = 1000,
+  maxMs: number = 300000
+): number {
   const backoff = Math.min(baseMs * Math.pow(2, attempt), maxMs);
   // Add jitter to prevent thundering herd
   const jitter = Math.random() * 0.3 * backoff;
@@ -424,8 +428,10 @@ export interface EncryptedPayload {
 
 export interface EventBus {
   // Publishing
-  publish<T>(event: Omit<IntegrateWiseEvent<T>, "metadata"> & { metadata: Partial<EventMetadata> }): Promise<void>;
-  
+  publish<T>(
+    event: Omit<IntegrateWiseEvent<T>, "metadata"> & { metadata: Partial<EventMetadata> }
+  ): Promise<void>;
+
   // Subscribing with auto-retry and DLQ
   subscribe<T>(
     eventType: string,
@@ -437,13 +443,13 @@ export interface EventBus {
       concurrency: number;
     }
   ): Promise<void>;
-  
+
   // Replay from DLQ
   replayDlq(messageId: string, options?: { withModifications?: boolean }): Promise<void>;
-  
+
   // Stream processing
   createStream<T>(config: StreamConfig): StreamProcessor<T>;
-  
+
   // Health
   health(): Promise<{ status: "healthy" | "degraded" | "unhealthy"; lag: number }>;
 }
@@ -534,12 +540,12 @@ export function generateIdempotencyKey(
   if (strategy === "auto_uuid") {
     return `${correlationContext.tenantId}:${correlationContext.requestId}`;
   }
-  
+
   // Payload hash strategy
   const payloadStr = JSON.stringify(payload);
   const encoder = new TextEncoder();
   const data = encoder.encode(payloadStr + correlationContext.tenantId);
-  
+
   // Simple hash for example (use crypto.subtle in production)
   let hash = 0;
   for (let i = 0; i < data.length; i++) {
@@ -602,24 +608,24 @@ export interface VerifiedWebhook {
 export class WebhookVerifier {
   private config: WebhookConfig;
   private processedWebhooks: Set<string>; // For replay protection
-  
+
   constructor(config: WebhookConfig) {
     this.config = config;
     this.processedWebhooks = new Set();
   }
-  
+
   async verify(payload: string, headers: Record<string, string>): Promise<VerifiedWebhook> {
     const signature = headers[this.config.signatureHeader.toLowerCase()];
-    const timestamp = this.config.timestampHeader 
+    const timestamp = this.config.timestampHeader
       ? headers[this.config.timestampHeader.toLowerCase()]
       : undefined;
-    
+
     const now = Math.floor(Date.now() / 1000);
     const webhookTimestamp = timestamp ? parseInt(timestamp, 10) : now;
     const ageSeconds = now - webhookTimestamp;
-    
+
     let verified = false;
-    
+
     switch (this.config.signatureAlgorithm) {
       case "hmac-sha256":
         verified = await this.verifyHmacSha256(payload, signature);
@@ -634,27 +640,27 @@ export class WebhookVerifier {
         verified = await this.verifyRsaSha256(payload, signature);
         break;
     }
-    
+
     // Replay protection: check if we've seen this signature before
     const webhookId = `${this.config.provider}:${signature}`;
     if (this.processedWebhooks.has(webhookId)) {
       verified = false;
     }
-    
+
     // Timestamp validation (prevent replay attacks)
     const timestampValid = ageSeconds <= this.config.maxAgeSeconds;
-    
+
     if (verified && timestampValid) {
       this.processedWebhooks.add(webhookId);
     }
-    
+
     let parsedPayload: unknown;
     try {
       parsedPayload = JSON.parse(payload);
     } catch {
       parsedPayload = null;
     }
-    
+
     return {
       payload,
       parsedPayload,
@@ -668,10 +674,10 @@ export class WebhookVerifier {
       verificationTime: new Date().toISOString(),
     };
   }
-  
+
   private async verifyHmacSha256(payload: string, signature: string): Promise<boolean> {
     if (!this.config.secret) return false;
-    
+
     const encoder = new TextEncoder();
     const key = await crypto.subtle.importKey(
       "raw",
@@ -680,24 +686,20 @@ export class WebhookVerifier {
       false,
       ["sign"]
     );
-    
-    const signatureBuffer = await crypto.subtle.sign(
-      "HMAC",
-      key,
-      encoder.encode(payload)
-    );
-    
+
+    const signatureBuffer = await crypto.subtle.sign("HMAC", key, encoder.encode(payload));
+
     const computedSignature = Array.from(new Uint8Array(signatureBuffer))
-      .map(b => b.toString(16).padStart(2, '0'))
-      .join('');
-    
+      .map((b) => b.toString(16).padStart(2, "0"))
+      .join("");
+
     // Constant-time comparison to prevent timing attacks
-    return this.constantTimeCompare(computedSignature, signature.replace(/^v0=/, ''));
+    return this.constantTimeCompare(computedSignature, signature.replace(/^v0=/, ""));
   }
-  
+
   private async verifyHmacSha512(payload: string, signature: string): Promise<boolean> {
     if (!this.config.secret) return false;
-    
+
     const encoder = new TextEncoder();
     const key = await crypto.subtle.importKey(
       "raw",
@@ -706,20 +708,16 @@ export class WebhookVerifier {
       false,
       ["sign"]
     );
-    
-    const signatureBuffer = await crypto.subtle.sign(
-      "HMAC",
-      key,
-      encoder.encode(payload)
-    );
-    
+
+    const signatureBuffer = await crypto.subtle.sign("HMAC", key, encoder.encode(payload));
+
     const computedSignature = Array.from(new Uint8Array(signatureBuffer))
-      .map(b => b.toString(16).padStart(2, '0'))
-      .join('');
-    
+      .map((b) => b.toString(16).padStart(2, "0"))
+      .join("");
+
     return this.constantTimeCompare(computedSignature, signature);
   }
-  
+
   private async verifyEd25519(_payload: string, _signature: string): Promise<boolean> {
     // Ed25519 verification using Web Crypto (if available) or external library
     // This is a placeholder - implement based on your crypto library
@@ -727,12 +725,12 @@ export class WebhookVerifier {
     // Implementation depends on Web Crypto support or libsodium
     return false; // Placeholder
   }
-  
+
   private async verifyRsaSha256(payload: string, signature: string): Promise<boolean> {
     if (!this.config.publicKey) return false;
-    
+
     const encoder = new TextEncoder();
-    
+
     try {
       const publicKey = await crypto.subtle.importKey(
         "spki",
@@ -741,9 +739,9 @@ export class WebhookVerifier {
         false,
         ["verify"]
       );
-      
+
       const signatureBuffer = this.base64ToArrayBuffer(signature);
-      
+
       return await crypto.subtle.verify(
         { name: "RSA-PSS", saltLength: 32 },
         publicKey,
@@ -754,7 +752,7 @@ export class WebhookVerifier {
       return false;
     }
   }
-  
+
   private constantTimeCompare(a: string, b: string): boolean {
     if (a.length !== b.length) return false;
     let result = 0;
@@ -763,15 +761,15 @@ export class WebhookVerifier {
     }
     return result === 0;
   }
-  
+
   private pemToArrayBuffer(pem: string): ArrayBuffer {
     const base64 = pem
-      .replace(/-----BEGIN PUBLIC KEY-----/, '')
-      .replace(/-----END PUBLIC KEY-----/, '')
-      .replace(/\n/g, '');
+      .replace(/-----BEGIN PUBLIC KEY-----/, "")
+      .replace(/-----END PUBLIC KEY-----/, "")
+      .replace(/\n/g, "");
     return this.base64ToArrayBuffer(base64);
   }
-  
+
   private base64ToArrayBuffer(base64: string): ArrayBuffer {
     const binary = atob(base64);
     const bytes = new Uint8Array(binary.length);
@@ -877,10 +875,10 @@ export interface WebhookIngestionResult {
   eventId?: string;
   correlationId: string;
   // If rejected
-  rejectedReason?: 
-    | "invalid_signature" 
-    | "timestamp_expired" 
-    | "replay_detected" 
+  rejectedReason?:
+    | "invalid_signature"
+    | "timestamp_expired"
+    | "replay_detected"
     | "invalid_payload"
     | "tenant_not_found"
     | "idempotency_conflict";
@@ -893,13 +891,18 @@ export interface WebhookIngestionResult {
 export interface WebhookHandler {
   // Verify and ingest
   ingest(request: WebhookIngestionRequest): Promise<WebhookIngestionResult>;
-  
+
   // Get provider config
   getProviderConfig(provider: string): WebhookConfig;
-  
+
   // Register webhook endpoint for a tenant
-  registerEndpoint(tenantId: string, provider: string, endpointUrl: string, secret: string): Promise<void>;
-  
+  registerEndpoint(
+    tenantId: string,
+    provider: string,
+    endpointUrl: string,
+    secret: string
+  ): Promise<void>;
+
   // Rotate webhook secret
   rotateSecret(tenantId: string, provider: string): Promise<{ newSecret: string }>;
 }

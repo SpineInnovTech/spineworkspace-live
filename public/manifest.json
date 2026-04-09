@@ -1,7 +1,7 @@
 {
   "name": "IntegrateWise",
   "short_name": "IntegrateWise",
-  "description": "AI-powered operating system for your business",
+  "description": "AI-powered knowledge workspace for your business",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#FFFFFF",

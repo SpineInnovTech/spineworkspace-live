@@ -1,3 +1,7 @@
+# ⚠️  DEPRECATED — Standalone Think worker.
+# v3.6 consolidated this into integratewise-intelligence (see services/intelligence/).
+# If you must deploy this standalone worker for local dev, these bindings now
+# point to the consolidated workers so they don't create split-brain.
 name = "integratewise-think"
 main = "src/index.ts"
 compatibility_date = "2024-12-01"
@@ -33,24 +37,23 @@ secret_name = "OPENROUTER_API_KEY"
 # Set via: wrangler secret put PYTHON_INTELLIGENCE_URL
 # Value: https://integratewise-intelligence.fly.dev (or your deployment URL)
 
-# Consumes intelligence events from pipeline
-[[queues.consumers]]
-queue = "intelligence-events"
-max_batch_size = 10
-max_batch_timeout = 30
+# REMOVED: queue consumer for "intelligence-events" — consolidated worker
+# (integratewise-intelligence) is the sole consumer. Deploying this standalone
+# worker with the consumer caused competing consumers (split-brain).
+# See: services/intelligence/wrangler.toml
 
-# Cross-bindings to intelligence peers
+# Cross-bindings to intelligence peers (v3.6: all point to consolidated worker)
 [[services]]
 binding = "ACT"
-service = "integratewise-act"
+service = "integratewise-intelligence"
 
 [[services]]
 binding = "GOVERN"
-service = "integratewise-govern"
+service = "integratewise-intelligence"
 
 [[services]]
 binding = "AGENTS"
-service = "integratewise-agents"
+service = "integratewise-intelligence"
 
 [env.staging]
 name = "integratewise-think-staging"

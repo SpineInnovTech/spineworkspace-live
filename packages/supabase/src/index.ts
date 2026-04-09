@@ -1,7 +1,7 @@
 /**
  * @integratewise/supabase
  *
- * Cross-platform Supabase integration for IntegrateWise OS.
+ * Cross-platform Supabase integration for IntegrateWise.
  * Works on Web, Mobile (React Native), and Desktop (Electron).
  *
  * @example Web (Next.js)

@@ -1,7 +1,7 @@
 /**
  * @integratewise/analytics
  *
- * Cross-platform analytics for IntegrateWise OS.
+ * Cross-platform analytics for IntegrateWise.
  * Supports multiple providers with a unified API.
  *
  * @example Basic usage

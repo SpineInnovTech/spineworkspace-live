@@ -1,6 +1,6 @@
 # IntegrateWise Connectors & Accelerators
 
-This package contains the core integration logic for IntegrateWise OS.
+This package contains the core integration logic for IntegrateWise.
 
 ## Rule: never implement a stub
 

@@ -12,7 +12,6 @@
  * and adds new seed data for domains that didn't have KV-backed data.
  */
 
-
 const tenants: any[] = [];
 const users: any[] = [];
 const roles: any[] = [];
@@ -1571,7 +1570,7 @@ const webMediaLibrary = [
     type: "image",
     size: 245000,
     dimensions: "1920x1080",
-    alt: "IntegrateWise platform dashboard",
+    alt: "IntegrateWise workspace dashboard",
     uploadedBy: "Deepak Joshi",
     uploadedAt: "2026-01-15",
     usedOn: ["/"],

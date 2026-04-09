@@ -1,5 +1,5 @@
 /**
- * IntegrateWise OS - UUID Type System
+ * IntegrateWise - UUID Type System
  *
  * This module provides branded UUID types for compile-time type safety.
  * All entity IDs in the system should use these branded types to ensure

@@ -1,5 +1,5 @@
 /**
- * IntegrateWise OS - Memory Consolidator Workflow
+ * IntegrateWise - Memory Consolidator Workflow
  *
  * Scheduled worker that aggregates session memories by:
  * - Topic/subtopic clustering
