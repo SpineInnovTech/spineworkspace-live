@@ -1,7 +1,7 @@
 # IntegrateWise — Definitive System Flow
 
-> Based on the founder's design spec (Sections 1-20).
-> This is the canonical flow. All code and docs must conform to this.
+> Based on the founder's design. This is the canonical flow.
+> All code and docs must conform to this.
 
 ---
 
@@ -11,15 +11,15 @@
 Load → Store → Think → Act → Adjust → Repeat
 ```
 
-All three data families pass through classification and 8-stage normalization before entering the Spine. Once cleansed and normalized, Spine-shaped data is routed into each user's workspace.
-
 ---
 
-## THREE DATA FAMILIES
+## THREE DATA FLOWS
 
-### Flow A: Structured Data → Truth (Spine)
+All three data families pass through classification and 8-stage normalization before entering the Spine. Once cleansed and normalized, Spine-shaped data is routed into each user's workspace.
 
-**Sources:** CRMs (Salesforce, HubSpot), databases (PostgreSQL), billing (Stripe, NetSuite), product tools (Jira, Amplitude)
+### Flow A: Structured Data → Truth
+
+**Sources:** CRMs (Salesforce, HubSpot), databases, billing (Stripe, NetSuite), product tools (Jira, Amplitude)
 
 **Path:**
 
@@ -27,15 +27,15 @@ All three data families pass through classification and 8-stage normalization be
 Source System API
     │
     ▼
-CONNECTOR (OAuth flow, token storage)
-    │  Method: OAuth 2.0 authorization code flow
+CONNECTOR
+    │  OAuth 2.0 authorization code flow
     │  Writes: Supabase `connectors` table (encrypted tokens, status)
     │  Caches: Cloudflare KV `CONNECTOR_STATUS` (installation mapping)
     │
     ▼
-LOADER (Data extraction)
-    │  Method: POST /internal/creamy (bounded first load, 30 days)
-    │  Method: POST /internal/background-sync (delta/full sync)
+LOADER
+    │  POST /internal/creamy (bounded first load, 30 days)
+    │  POST /internal/background-sync (delta/full sync)
     │  Reads: Source system API using stored OAuth tokens
     │  Writes: Supabase `tenant_onboarding_state` (job progress)
     │  Sends: Each record as PipelineMessage to Cloudflare PIPELINE_QUEUE
@@ -45,133 +45,88 @@ LOADER (Data extraction)
 PIPELINE_QUEUE (Cloudflare Queue — async, durable)
     │
     ▼
-NORMALIZER (8-stage processing — Queue consumer)
+NORMALIZER (8-stage processing)
     │
     ├── S1. ANALYZE
-    │   │  Detects entity type from payload field patterns
+    │   │  Detects entity type from payload
     │   │  Reads: Supabase `tenant_spine_config` (schema resolution)
-    │   │  Caches: Cloudflare KV `SCHEMA_CACHE` (5-min TTL) + in-memory (5-min TTL)
-    │   │  Attaches: _entity_type, _resolved_schema to payload
-    │   │
+    │   │  Caches: KV `SCHEMA_CACHE` (5-min TTL) + in-memory
+    │   │  Attaches: _entity_type, _resolved_schema
+    │
     ├── S2. CLASSIFY
     │   │  Assigns priority (deals = high, contacts = normal)
     │   │  Pure logic — no DB call
-    │   │
+    │
     ├── S3. FILTER
     │   │  Drops entity types not in tenant's allowed schema
     │   │  Drops data older than 90 days (except accounts/contacts)
-    │   │  Idempotency check: Cloudflare D1 `entity_signatures` (content hash)
-    │   │  If filtered → message ack'd, processing stops
-    │   │
+    │   │  Idempotency check: D1 `entity_signatures` (content hash)
+    │
     ├── S4. REFINE
     │   │  Normalizes source field names to canonical names
-    │   │  Company → name, AnnualRevenue → arr, OwnerId → owner_id
-    │   │  Splits composites (full name → first + last)
-    │   │  Extracts cross-reference IDs
+    │   │  Splits composites, extracts cross-reference IDs
     │   │  Pure transformation — no DB call
-    │   │
+    │
     ├── S5. EXTRACT
-    │   │  Keeps only fields defined in tenant schema (from S1)
-    │   │  Drops all unknown fields — no data leakage
-    │   │  Logs dropped fields as _schema_pruned_fields
-    │   │  Pure logic using schema resolved in S1 — no DB call
-    │   │
+    │   │  Keeps only fields defined in tenant schema
+    │   │  Drops unknown fields — no data leakage
+    │   │  Pure logic using schema from S1
+    │
     ├── S6. VALIDATE
-    │   │  Type checks: emails match pattern, dates parse, numbers are numeric
+    │   │  Type checks: emails, dates, numbers
     │   │  Required field checks per entity type
-    │   │  Attaches _validation_errors or _validation_passed
     │   │  Pure logic — no DB call
-    │   │
+    │
     ├── S7. SANITY
-    │   │  Business rule validation:
-    │   │    Deal amount < 0 → flag
-    │   │    Health score outside 0-100 → flag
-    │   │    Contact with no email AND no phone → flag
-    │   │    Date in far future or before 2000 → flag
-    │   │  Sanity score: starts 100, minus 10 per flag
-    │   │  Score < 70 → _sanity_passed: false → goes to DLQ
+    │   │  Business rule validation (amount ranges, date sanity, health score bounds)
+    │   │  Sanity score: starts 100, minus 10 per flag. Score < 70 → DLQ
     │   │  Optional: AI sanity check via OpenRouter for high-value entities
-    │   │
-    ├── S7.5. IDENTITY RESOLUTION (between S7 and S8)
+    │
+    ├── S7.5. IDENTITY RESOLUTION
     │   │  Only for: account, contact, lead, opportunity, vendor, student
-    │   │  Generates signature: SHA of (email + domain + name + phone)
-    │   │  Writes: Cloudflare D1 `entity_signatures` (INSERT OR IGNORE)
-    │   │  Reads: Cloudflare D1 `entity_signatures` (match from different source)
-    │   │  If match confidence >= 0.7:
-    │   │    Writes: Cloudflare D1 `merge_candidates` (status: pending)
-    │   │  NEVER auto-merges. Always pending for HITL review.
-    │   │  Entity ALWAYS proceeds to S8 regardless of duplicates.
-    │   │
+    │   │  Writes signature to D1 `entity_signatures`
+    │   │  Queries D1 for matches from different source systems
+    │   │  If match >= 0.7 confidence → D1 `merge_candidates` (status: pending)
+    │   │  NEVER auto-merges. Entity ALWAYS proceeds to S8.
+    │
     └── S8. SECTORIZE
-        │  Writes to Spine via Spine-v2 Worker (Service Binding):
-        │    POST https://spine/v1/spine/{entity_type}
-        │    Body: { tenant_id, entities: [{ entity_type, name, source, source_id, data }], trace_id }
-        │
-        │  Spine-v2 Worker writes to Supabase:
-        │    INSERT INTO spine.entities (...) ON CONFLICT (tenant_id, source, source_id) DO UPDATE
-        │    Also: INSERT INTO {department}.{table} (schema-routed write, e.g. cs.account_master)
+        │  Writes to Spine via Spine-v2 Worker:
+        │    Supabase: INSERT INTO spine.entities (...) ON CONFLICT DO UPDATE
+        │    Supabase: INSERT INTO {department}.{table} (schema-routed)
         │    Version incremented on every upsert
-        │
-        │  Enqueues downstream:
-        │    → INTELLIGENCE_QUEUE: { tenant_id, entity_type, entity_id } (for Twin trigger evaluation)
-        │    → SIGNAL_QUEUE: (optional, for real-time broadcast)
+        │  Enqueues: INTELLIGENCE_QUEUE (for Twin activation)
 ```
 
-**Failure handling at every stage:**
-
-- Stage error → retry with backoff: 30s, 60s, 90s (3 attempts)
-- Max retries exceeded → DLQ_QUEUE with full context (stage, error, payload, trace_id)
-- DLQ consumer writes to Supabase `normalization_errors` for dashboard visibility
+**Failure handling:** 3 retries with backoff (30s, 60s, 90s). After 3 → DLQ_QUEUE → Supabase `normalization_errors`.
 
 ---
 
-### Flow B: Unstructured Data → Context (Spine + Knowledge)
+### Flow B: Unstructured Data → Context
 
 **Sources:** Notion, Google Drive, Confluence, Gmail, Slack, SharePoint, Dropbox
 
 **Path:**
 
 ```
-Source System API
+Source System API → CONNECTOR → LOADER → PIPELINE_QUEUE → NORMALIZER (same 8 stages)
     │
-    ▼
-CONNECTOR → LOADER (same as Flow A)
-    │
-    ▼
-PIPELINE_QUEUE → NORMALIZER (same 8 stages as Flow A)
-    │
-    │  At S5 (EXTRACT) and S8 (SECTORIZE):
-    │  Sends content to KNOWLEDGE_QUEUE:
-    │    { tenant_id, entity_type, entity_id, content, source_type: "spine_write", correlation_id }
-    │
-    │  S8 writes metadata to Spine (same as Flow A):
-    │    Supabase spine.entities (document metadata, email metadata, meeting metadata)
-    │
-    ▼
-KNOWLEDGE_QUEUE (Cloudflare Queue)
+    │  At S8 (SECTORIZE):
+    │    Writes metadata to Supabase spine.entities (document/email metadata)
+    │    Sends content to KNOWLEDGE_QUEUE
     │
     ▼
 KNOWLEDGE SERVICE
-    │  Receives content from queue
-    │  Generates embeddings (Workers AI or external provider)
+    │  Generates embeddings (Workers AI or external)
     │  Writes to Supabase:
-    │    INSERT INTO context_extractions
-    │      (tenant_id, entity_type, entity_id, content, embedding, source)
-    │    This links the unstructured content to the entity in Spine
-    │
-    │  Documents, emails, PDFs stay intact and are connected to entities
-    │  via context_extractions.entity_type + context_extractions.entity_id
+    │    INSERT INTO context_extractions (tenant_id, entity_type, entity_id, content, embedding, source)
+    │  Links unstructured content to entities via entity_type + entity_id
 ```
 
-**What goes where:**
-
-- Document/email metadata → Supabase `spine.entities` (via Normalizer S8)
-- Document/email content + embeddings → Supabase `context_extractions` (via Knowledge Service)
-- File blobs (PDFs, images) → Cloudflare R2 (via Store Service), metadata in Supabase
+Documents, emails, PDFs stay intact and are connected to entities for Entity 360.
 
 ---
 
-### Flow C: AI Sessions → Knowledge (NEVER Spine, NEVER Entity 360)
+### Flow C: AI Sessions → Knowledge
 
 **Sources:** ChatGPT, Claude, Gemini, Perplexity, Grok, MCP-based tools
 
@@ -181,154 +136,208 @@ KNOWLEDGE SERVICE
 AI conversation ends or user triggers save
     │
     ▼
-FRONTEND calls: POST /api/v1/knowledge/sessions (via Gateway)
-    │
-    ▼
 GATEWAY → KNOWLEDGE SERVICE
-    │
-    │  Writes session to Cloudflare D1 (edge buffer):
-    │    INSERT INTO ai_sessions (tenant_id, session_id, messages, source_ai, created_at)
-    │
-    │  Triage Bot (Workers AI) processes the session:
-    │    - Entity extraction (who/what is mentioned)
-    │    - Sentiment analysis
-    │    - Key fact extraction
-    │    - Confidence scoring (0.0 — 1.0)
-    │
-    │  Writes triage result to Supabase:
-    │    INSERT INTO ai_memories
-    │      (tenant_id, conversation_id, memory_type, content, entity_type, entity_id,
-    │       confidence, source, status)
-    │    memory_type: decision | preference | insight | action | rule | fact
-    │    status: 'pending' (awaiting human review) or 'approved' (if auto-approve rules match)
+    │  Writes session to D1 (edge buffer): ai_sessions
+    │  Triage Bot processes: entity extraction, sentiment, key facts, confidence scoring
+    │  Writes to Supabase: ai_memories (status: pending or auto-approved)
     │
     ▼
-KNOWLEDGE HUB UI (Frontend — reads from Supabase direct)
-    │  User sees pending items in Triage Inbox tab
-    │  Reads: supabase.from("ai_memories").select("*").eq("status", "pending")
-    │
-    │  User actions:
-    │    Approve → POST /api/v1/triage/approve (via Gateway)
-    │    Reject → POST /api/v1/triage/reject (via Gateway)
-    │    Edit → modify content, then approve
-    │    Defer → leave as pending
-    │
-    ▼
-ON APPROVE:
-    │  Gateway → Knowledge Service:
-    │    UPDATE ai_memories SET status = 'approved', approved_by = $user, approved_at = NOW()
-    │
-    │  Memory Consolidator (scheduled Cloudflare Worker, runs hourly/daily):
-    │    Reads approved ai_memories
-    │    Writes to Supabase:
-    │      INSERT INTO consolidated_memories
-    │        (tenant_id, entity_id, memory_type, content, confidence, source, approved_by)
-    │
-    │  consolidated_memories is the verified knowledge store.
-    │  External AIs read from it via MCP connector (read-only).
-    │  It does NOT feed into Entity 360.
-    │  It does NOT write to Spine.
+MEMORY CONSOLIDATOR (scheduled worker)
+    │  Reads approved ai_memories
+    │  Writes to Supabase: consolidated_memories
+    │  Session, daily, and weekly summaries
 ```
 
-**The hard boundary:**
+**The boundary:**
 
-- AI sessions write to: D1 (buffer) → ai_memories (Supabase) → consolidated_memories (Supabase)
-- consolidated_memories is a SEPARATE governed knowledge space
-- Entity 360 does NOT read from consolidated_memories
-- Spine tables are NEVER updated by Flow C
-- External AIs get read-only access to consolidated_memories for grounding
-- This keeps the Spine and Entity 360 clean, auditable, and free of AI-generated content
+- AI sessions NEVER write to Spine tables (spine.entities, cs.account_master, etc.)
+- AI knowledge lives in its own governed space: ai_memories → consolidated_memories
+- But AI knowledge IS visible at Entity 360 (see below)
 
 ---
 
-## ENTITY 360
+## ENTITY 360 — WHERE ALL THREE FLOWS MEET
 
-Entity 360 is a read-only aggregate view. It assembles data from Flows A and B only.
+Entity 360 is the place where Truth, Context, and AI session summaries converge around a real entity. It is a read-only aggregate view. All three flows contribute to it, but only Flows A and B write to the Spine. Flow C contributes its governed knowledge without touching the Spine.
 
 ```
-Entity 360 = Truth (Spine — Flow A)
-           + Context (context_extractions — Flow B)
-           + Signals (signals table — generated by Think Service from Flows A + B)
-
-Flow C does NOT feed Entity 360.
+Entity 360
+    │
+    ├── Truth (from Spine — Flow A)
+    │     Supabase: spine.entities, {department}.{table}
+    │     Canonical structured data: accounts, contacts, deals, invoices
+    │
+    ├── Context (from Knowledge — Flow B)
+    │     Supabase: context_extractions
+    │     Emails, documents, meeting notes, conversation summaries
+    │
+    ├── AI Session Summaries (from Knowledge — Flow C, governed)
+    │     Supabase: consolidated_memories
+    │     Approved AI knowledge: decisions, preferences, insights, rules, facts
+    │     Read-only contribution — Flow C never writes to Spine
+    │
+    └── Signals (generated by Twin from Truth + Context)
+          Supabase: signals
+          Proactive insights produced by the Twin after activation
 ```
 
 **How it assembles:**
 
-- Spine-v2 Worker: `assembleEntity360(request)`
-- Reads in parallel:
-  1. Truth: `SELECT * FROM spine.entities WHERE spine_id = $id` (Supabase)
-  2. Context: `SELECT * FROM context_extractions WHERE entity_id = $id` (Supabase)
-  3. Signals: `SELECT * FROM signals WHERE entity_id = $id AND status = 'active'` (Supabase)
+- Spine-v2 Worker reads in parallel from Supabase:
+  1. Truth: `SELECT * FROM spine.entities WHERE spine_id = $id`
+  2. Context: `SELECT * FROM context_extractions WHERE entity_id = $id`
+  3. AI Knowledge: `SELECT * FROM consolidated_memories WHERE entity_id = $id`
+  4. Signals: `SELECT * FROM signals WHERE entity_id = $id AND status = 'active'`
 - Assembly time: < 200ms (parallel fetch)
 - Cache: Cloudflare KV, 60-second TTL
-- Every field carries source attribution (which connector, when synced)
+- Every field carries source attribution
 
-**API:**
+**The critical distinction:**
 
-```
-GET  /api/entity360/:id              — single entity, all layers
-POST /api/entity360                  — single with layer selection
-POST /api/entity360/batch            — multiple entities
-GET  /api/v1/cognitive/twin/360/:id  — entity + Twin trigger insights
-```
+- Entity 360 READS from consolidated_memories (Flow C) — AI knowledge is visible here
+- But Flow C NEVER WRITES to spine.entities — the Spine stays clean
+- The Spine is the source of truth. AI knowledge is governed context that enriches the view.
 
 ---
 
-## COGNITIVE LOOP: THINK → ACT → GOVERN → REPEAT → ADJUST
+## TWIN ACTIVATION — THINK
 
-### THINK
+Once Entity 360 is assembled with Truth + Context + AI Knowledge, the Twin activates.
 
-- Triggered by: INTELLIGENCE_QUEUE (after Normalizer S8 writes to Spine)
-- Think Service calls Entity 360 assembler to get full picture
-- Runs 10 Twin triggers against the assembled data
-- Each trigger evaluates conditions and produces insights with:
-  - What happened
-  - Why it matters
-  - What to do
-  - What happens if ignored
-  - Evidence chain (which data points, from which sources)
-  - Confidence score (0.60 — 0.95)
-- Writes insights to Supabase:
-  ```sql
-  INSERT INTO signals (tenant_id, entity_type, entity_id, signal_key, severity, title,
-    what, why, action, risk_if_ignored, evidence_ref_ids, confidence)
-  ```
-- Max 3 insights per entity per day
-- Signals feed back into Entity 360 (Signals layer) on next read
+The Twin gets the full picture — the memory and insights from Truth and Context, plus the governed AI knowledge. With this complete understanding, the Twin starts working.
 
-### ACT
+### What the Twin does
 
-- Twin Agent and connected tools execute approved workflows
-- Agents live ONLY in ACT — not in truth formation, not in Spine writes
-- Every action goes through Govern first
+The Twin looks at the assembled Entity 360 and generates proactive insights and suggestions. These are not machine alerts — they are human-readable observations:
 
-### GOVERN
+- "This customer's usage has been declining for 3 weeks while their renewal is 45 days away. The last QBR notes mention a budget freeze. This combination suggests disengagement before renewal."
+- "Your top 3 accounts by value all show declining engagement this month. Consider scheduling executive check-ins."
+- "Vendor Y's invoice is 22% above the contracted rate. The last communication mentioned renegotiation was possible."
 
-- Hard HITL gate before any execution
-- Policy engine: Supabase `policies` table defines rules per action type
-- Approval workflow: pending → approved/rejected with reason
-- Audit trail: every decision logged to Supabase `governance_audit_log`
-- Evidence required before approval
+Each insight comes with:
 
-### REPEAT
+- What is happening (the observation)
+- Why it matters (the reasoning, connecting multiple data points)
+- What you could do about it (a suggested action)
+- What happens if you ignore it (the risk)
+- The evidence behind it (which data points, from which sources)
+- A confidence level (how strong the evidence is)
 
-- Data refinement loop runs on Flows A and B ONLY
-- Actions taken via ACT are re-ingested into the Spine
-- Entity 360 stays current as new data flows in
-- Twin re-evaluates triggers on updated data
+### How the Twin produces insights
 
-### ADJUST
+- Triggered by: INTELLIGENCE_QUEUE (after new data enters Spine via S8)
+- Think Service calls Entity 360 assembler to get the full picture
+- Evaluates 10 trigger conditions against the assembled data
+- Each trigger that fires produces a proactive insight
+- Writes insights to Supabase: `INSERT INTO signals (...)`
+- Max 3 insights per entity per day (prevents noise)
+- Insights feed back into Entity 360 (Signals layer) on next read
 
-- Denied or edited actions update decision memory
-- Twin learns from approval/rejection patterns
-- Future proposals improve based on past decisions
+---
+
+## HUMAN DECIDES — GOVERN / HITL
+
+Based on the Twin's proactive insights and suggestions, the human decides.
+
+The human sees the insight with its evidence. They evaluate:
+
+- Is this accurate? (check the evidence)
+- Is this actionable? (does it make sense to act on this now?)
+- Should we proceed? (approve, modify, or dismiss)
+
+### What happens next
+
+**If the human approves:**
+
+- The action moves to ACT
+- ACT executes the approved workflow (send email, update CRM, schedule meeting, etc.)
+- The execution result is re-ingested into the Spine (REPEAT)
+- Entity 360 updates with the new data
+- Twin learns from the approval (ADJUST)
+
+**If the human modifies:**
+
+- The human adjusts the proposed action
+- Modified action goes to ACT
+- Twin learns from the modification (ADJUST)
+
+**If the human dismisses:**
+
+- The insight is logged as dismissed
+- Twin learns from the dismissal — future proposals improve
+- No action is taken
+
+### Governance is built-in
+
+- Every approval/dismissal is logged to Supabase `governance_audit_log`
+- Policy engine checks rules before execution (Supabase `policies` table)
+- Evidence is attached to every decision
+- Full audit trail: who decided, when, what evidence they saw, what action was taken
+
+---
+
+## ACT — EXECUTION
+
+Agents and the Twin live ONLY in ACT. They do not participate in truth formation or Spine writes directly.
+
+ACT executes approved workflows:
+
+- Update a field in the connected CRM
+- Send an email or Slack message
+- Schedule a meeting
+- Create a task
+- Trigger a connector sync
+
+Every action goes through Govern first. No exceptions.
+
+Actions taken are re-ingested into the Spine via the normal pipeline (REPEAT). This keeps Entity 360 current.
+
+---
+
+## ADJUST — LEARNING
+
+- Denied or edited actions update decision memory in consolidated_memories
+- Twin learns from patterns: what gets approved, what gets dismissed, what gets modified
+- Future proposals improve based on past human decisions
+- This is how the system gets smarter over time — through governed human feedback, not unsupervised AI learning
+
+---
+
+## AI CHAT
+
+AI Chat also works within this architecture:
+
+- AI Chat reads from Entity 360 (Truth + Context + AI Knowledge + Signals)
+- It has the full picture before the user even asks a question
+- When the user asks something, the AI responds with grounded context
+- If the AI generates new knowledge during the chat (a decision, an insight, a fact):
+  - It goes through Flow C: session → triage → ai_memories → approval → consolidated_memories
+  - It does NOT write to Spine
+  - It becomes visible in Entity 360 only after approval
+
+---
+
+## KNOWLEDGE HUB (L2 Layer)
+
+The Knowledge Hub is where Flow C lives in the UI. It is part of the L2 cognitive layer.
+
+**Tabs:**
+
+- **Triage Inbox:** Pending AI memories awaiting human review
+  - Reads: `supabase.from("ai_memories").select("*").eq("status", "pending")`
+- **Memories:** Approved verified knowledge
+  - Reads: `supabase.from("consolidated_memories").select("*")`
+- **Sessions:** AI conversation history
+- **Topics:** Knowledge organized by subject
+- **Search:** Across all knowledge
+
+The Knowledge Hub is separate from the workspace views (which show Spine data). But both are visible to the user — workspace views show operational truth, Knowledge Hub shows governed AI knowledge.
 
 ---
 
 ## WORKSPACE READS
 
-The frontend reads from Supabase directly. NOT through Gateway.
+Frontend reads from Supabase directly. NOT through Gateway.
 
 | View               | Supabase query                                                              | Table                 |
 | ------------------ | --------------------------------------------------------------------------- | --------------------- |
@@ -341,11 +350,8 @@ The frontend reads from Supabase directly. NOT through Gateway.
 | AI Memories        | `supabase.from("ai_memories").select("*")`                                  | ai_memories           |
 | Verified Knowledge | `supabase.from("consolidated_memories").select("*")`                        | consolidated_memories |
 | Audit trail        | `supabase.from("governance_audit_log").select("*")`                         | governance_audit_log  |
-| Dashboard KPIs     | `supabase.rpc("get_department_projection", { dept })`                       | Stored function       |
 
 RLS enforces tenant isolation. JWT carries tenant_id. No Worker needed for reads.
-
-Realtime updates via Supabase Realtime subscriptions (postgres_changes).
 
 ---
 
@@ -356,7 +362,6 @@ All writes go through Gateway. Never direct to Supabase from frontend.
 | User action      | API call                        | Why Gateway                               |
 | ---------------- | ------------------------------- | ----------------------------------------- |
 | Create task      | POST /api/v1/workspace/entities | Validation + Spine write + audit          |
-| Log note         | POST /api/v1/workspace/entities | Entity linking + audit                    |
 | Approve triage   | POST /api/v1/triage/approve     | Govern check + memory write + audit       |
 | Merge duplicates | POST /api/v1/identity/merge     | Govern approval + multi-table + audit     |
 | Connect tool     | POST /api/v1/connectors/connect | OAuth flow + connector service            |
@@ -369,40 +374,32 @@ All writes go through Gateway. Never direct to Supabase from frontend.
 ```
 Landing → Signup (Supabase Auth) → Onboarding
     │
-    │  Choose department + industry
-    │  → Supabase: INSERT INTO tenant_spine_config (department, industry, entity_types, priority_fields)
-    │  → Schema activates
-    │
-    │  Connect first tool (OAuth)
-    │  → Connector Worker → Supabase connectors table
-    │  → Loader starts creamy load
-    │  → PIPELINE_QUEUE → Normalizer S1-S8 → Spine
+    │  Choose department + industry → tenant_spine_config activates
+    │  Connect first tool → Loader starts → Pipeline processes → Spine populates
     │
     ▼
-WORKSPACE RENDERS
-    │  Frontend queries Supabase direct (RLS scoped)
-    │  Progressive Hydration:
-    │    B0: Empty workspace, onboarding prompts
-    │    B1: Schema resolved, empty views with structure
-    │    B2: Creamy load done (minutes), 30 days of data in Spine
-    │    B3: Full load done, all history
-    │    B4: Context linked (Flow B active)
-    │    B5: Signals active (Twin triggers firing)
-    │
-    │  Cognitive AI layer works proactively:
-    │    Twin evaluates triggers → signals appear
-    │    User approves/dismisses → Twin learns
+WORKSPACE RENDERS (Frontend reads Supabase direct)
+    │  B0: Empty workspace, onboarding prompts
+    │  B1: Schema resolved, views have structure
+    │  B2: Creamy load done (minutes), 30 days of data
+    │  B3: Full load done, all history
+    │  B4: Context linked (Flow B active, documents/emails connected)
+    │  B5: Twin active (proactive insights start appearing)
     │
     ▼
-KNOWLEDGE HUB (separate from Entity 360)
-    │  AI sessions stored in governed knowledge space
-    │  Triage Inbox: pending AI memories for review
-    │  Memories: approved verified knowledge
-    │  Sessions: AI conversation history
-    │  Topics: organized by subject
-    │  Search: across all knowledge
+ENTITY 360 (all three flows meet here)
+    │  Truth (Flow A) + Context (Flow B) + AI Knowledge (Flow C, governed)
+    │  Twin activates, reads the full picture
+    │  Generates proactive insights and suggestions
     │
-    │  This is Flow C territory. Separate from Spine and Entity 360.
+    ▼
+HUMAN DECIDES
+    │  Sees insights with evidence
+    │  Approves, modifies, or dismisses
+    │
+    ▼
+ACT (if approved) → execution → re-ingest into Spine → Entity 360 updates
+ADJUST → Twin learns from human decisions → future proposals improve
 ```
 
 ---
@@ -411,20 +408,19 @@ KNOWLEDGE HUB (separate from Entity 360)
 
 ### Supabase (PostgreSQL — SSOT)
 
-| Table                                     | Who writes                       | Who reads                                      | Flow               |
-| ----------------------------------------- | -------------------------------- | ---------------------------------------------- | ------------------ |
-| spine.entities                            | Normalizer S8 (via Spine Worker) | Frontend direct, Entity 360 assembler          | A, B               |
-| cs.account_master (and other dept tables) | Normalizer S8 (via Spine Worker) | Frontend direct                                | A                  |
-| context_extractions                       | Knowledge Service                | Frontend direct, Entity 360 assembler          | B                  |
-| signals                                   | Think Service                    | Frontend direct, Entity 360 assembler          | Generated from A+B |
-| ai_memories                               | Knowledge Service (triage)       | Frontend direct (Knowledge Hub)                | C                  |
-| consolidated_memories                     | Memory Consolidator              | Frontend direct (Knowledge Hub), MCP read-only | C (approved)       |
-| connectors                                | Connector Worker                 | Frontend direct                                | Setup              |
-| governance_audit_log                      | Govern Worker                    | Frontend direct                                | All writes         |
-| tenant_spine_config                       | Onboarding / Admin               | Normalizer S1                                  | Setup              |
-| tenant_onboarding_state                   | Loader                           | Frontend direct                                | Setup              |
-| normalization_errors                      | DLQ consumer                     | Admin dashboard                                | Failures           |
-| policies                                  | Admin                            | Govern Worker                                  | Governance         |
+| Table                                   | Who writes                       | Who reads                                      | Flow              |
+| --------------------------------------- | -------------------------------- | ---------------------------------------------- | ----------------- |
+| spine.entities                          | Normalizer S8 (via Spine Worker) | Frontend, Entity 360                           | A, B              |
+| {dept}.{table} (cs.account_master etc.) | Normalizer S8                    | Frontend                                       | A                 |
+| context_extractions                     | Knowledge Service                | Frontend, Entity 360                           | B                 |
+| signals                                 | Think Service                    | Frontend, Entity 360                           | Generated by Twin |
+| ai_memories                             | Knowledge Service (triage)       | Frontend (Knowledge Hub)                       | C                 |
+| consolidated_memories                   | Memory Consolidator              | Frontend (Knowledge Hub), Entity 360, MCP read | C (approved)      |
+| connectors                              | Connector Worker                 | Frontend                                       | Setup             |
+| governance_audit_log                    | Govern Worker                    | Frontend                                       | All decisions     |
+| tenant_spine_config                     | Onboarding / Admin               | Normalizer S1                                  | Setup             |
+| normalization_errors                    | DLQ consumer                     | Admin                                          | Failures          |
+| policies                                | Admin                            | Govern Worker                                  | Governance        |
 
 ### Cloudflare D1 (Edge operational)
 
@@ -442,7 +438,6 @@ KNOWLEDGE HUB (separate from Entity 360)
 | CONNECTOR_STATUS | Connector Worker | Gateway       | 5min |
 | SIGNAL_CACHE     | Workflow Service | Gateway       | 60s  |
 | RATE_LIMITS      | Gateway          | Gateway       | 60s  |
-| SESSIONS         | Gateway          | Gateway       | 24h  |
 
 ### Cloudflare Queues
 
@@ -454,53 +449,36 @@ KNOWLEDGE HUB (separate from Entity 360)
 | SIGNAL_QUEUE       | Think Service           | Workflow Service        |
 | DLQ_QUEUE          | Any stage on max retry  | DLQ consumer → Supabase |
 
-### Cloudflare R2
+### Integration Best Practices
 
-| Usage      | Who writes    | Who reads                |
-| ---------- | ------------- | ------------------------ |
-| File blobs | Store Service | Frontend (presigned URL) |
+**Idempotency:** Content hash SHA-256(tenant_id + entity_type + source + content). Stored in D1. Check before processing.
 
-### Cloudflare Durable Objects
+**Retry:** 3 attempts, exponential backoff (30s → 60s → 90s). After 3 → DLQ.
 
-| DO             | Purpose             | Writes to Supabase?        |
-| -------------- | ------------------- | -------------------------- |
-| SignalStreamDO | WebSocket broadcast | No (ephemeral)             |
-| PresenceDO     | User status         | No (ephemeral)             |
-| HITLGateDO     | Approval state      | Yes (governance_audit_log) |
+**DLQ:** Full context preserved. Written to Supabase normalization_errors. Replayable via admin API.
+
+**Version tracking:** Monotonic version on spine.entities. Upsert increments. Highest version wins.
+
+**Trace correlation:** Every message carries trace_id (UUID). Flows through entire pipeline. All logs reference it.
 
 ---
 
-## INTEGRATION BEST PRACTICES
+## THE KEY BOUNDARIES
 
-### Idempotency
+1. **Spine is clean.** Only Flows A and B write to Spine tables. Flow C never touches Spine.
 
-- Content hash: SHA-256(tenant_id + entity_type + source + normalized_content)
-- Stored in D1 entity_signatures
-- Check before processing: if exists and version not newer → skip
+2. **Entity 360 shows everything.** Truth (A) + Context (B) + AI Knowledge (C, governed) + Signals (Twin). All three flows are visible here. But only A and B wrote to Spine to get there.
 
-### Retry
+3. **Twin reads from Entity 360.** It gets the full picture — truth, context, AI knowledge, existing signals. Then it reasons and proposes.
 
-- 3 attempts with exponential backoff: 30s → 60s → 90s
-- After 3 → DLQ_QUEUE
+4. **Human decides.** Twin gives proactive insights with evidence. Human approves, modifies, or dismisses. Nothing executes without approval.
 
-### Dead Letter Queue
+5. **AI Chat reads from Entity 360.** It has full context before the user asks. New knowledge from chat goes through Flow C (triage → approval), never to Spine.
 
-- Full context: stage, error, payload, trace_id, timestamp, attempt count
-- Written to Supabase normalization_errors
-- Replayable via admin API
+6. **Knowledge Hub is the L2 layer for Flow C.** Triage Inbox, Memories, Sessions, Topics, Search. Separate from workspace views but visible to the user.
 
-### Version tracking
-
-- Monotonic version on spine.entities
-- Upsert increments: version = version + 1
-- Conflict resolution: highest version wins
-
-### Trace correlation
-
-- Every message carries trace_id (UUID)
-- Flows through: Loader → Queue → Normalizer S1-S8 → Spine → Knowledge → Intelligence → Signal
-- All logs and audit entries reference trace_id
+7. **Actions re-ingest.** Approved actions execute via ACT, results flow back through the pipeline into Spine, Entity 360 updates, Twin re-evaluates. The loop continues.
 
 ---
 
-_This is the founder's design. Entity 360 = Flows A + B + Signals. Flow C is separate governed knowledge. The Spine is clean of AI content. All code and docs must conform to this._
+_This is the founder's design. Entity 360 is where all three flows meet. The Twin activates there. The human decides. The Spine stays clean. All code must conform to this._
