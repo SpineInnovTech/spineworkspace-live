@@ -663,19 +663,37 @@ app.get("/v1/entitlements/:tenantId", async (c) => {
   const tenantId = c.req.param("tenantId");
 
   try {
-    // v3.6: Get current subscription from Supabase (SINGLE SOURCE OF TRUTH)
-    const subscriptions = await supabaseQuery(
+    // Try Schema A first (subscriptions table)
+    let subscriptions = await supabaseQuery(
       c.env.SUPABASE_URL,
       c.env.SUPABASE_SERVICE_KEY,
       "subscriptions",
       `tenant_id=eq.${encodeURIComponent(tenantId)}&status=eq.active&limit=1`
     );
 
-    const subscription = subscriptions?.[0];
+    let subscription = subscriptions?.[0];
+
+    // Fallback to Schema B (tenant_subscriptions — written by webhooks)
+    if (!subscription) {
+      const tenantSubs = await supabaseQuery(
+        c.env.SUPABASE_URL,
+        c.env.SUPABASE_SERVICE_KEY,
+        "tenant_subscriptions",
+        `tenant_id=eq.${encodeURIComponent(tenantId)}&status=eq.active&limit=1`
+      );
+      if (tenantSubs?.[0]) {
+        // Normalize Schema B fields to Schema A shape
+        subscription = {
+          plan_id: tenantSubs[0].sku_id || tenantSubs[0].plan_id || "free",
+          status: tenantSubs[0].status,
+        };
+      }
+    }
+
     const planId = subscription?.plan_id || "free";
     const plan = PLANS.find((p) => p.id === planId) || PLANS[0];
 
-    // v3.6: Get current usage from Supabase (SINGLE SOURCE OF TRUTH)
+    // Get current usage from Supabase
     const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
     const usageRecords = await supabaseQuery(
       c.env.SUPABASE_URL,

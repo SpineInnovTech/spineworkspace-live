@@ -1,42 +1,67 @@
-import { useState } from "react";
-import { Check, Zap, Crown, Building2, ArrowRight, CreditCard, Clock, BarChart3, Users, Plug } from "lucide-react";
+/**
+ * SubscriptionsPage — Billing & Plan Management
+ *
+ * Wired to:
+ *  - BillingClient for checkout (Stripe / Razorpay)
+ *  - TenantContext for current plan, limits, usage
+ *  - Entitlements API for real-time plan data
+ *
+ * Prices aligned with plan-tiers.ts: Starter $29/mo, Growth $79/mo
+ */
+
+import { useState, useEffect, useCallback } from "react";
+import {
+  Check,
+  Zap,
+  Crown,
+  Building2,
+  ArrowRight,
+  CreditCard,
+  BarChart3,
+  Users,
+  Plug,
+  Loader2,
+} from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Progress } from "@/components/ui/progress";
+import { useTenant } from "@/contexts/tenant-context";
+import { getBillingClient } from "@/lib/billing-client";
 
+// ─── Plan Definitions (aligned with plan-tiers.ts + billing-service.ts) ─────
 const PLANS = [
   {
     id: "starter",
     name: "Starter",
-    price: "$49",
+    price: "$29",
     period: "/mo",
     description: "For small teams getting started with integration intelligence.",
     icon: Zap,
     color: "bg-[#3F5185]",
     features: [
-      "Up to 5 integrations",
-      "3 team members",
+      "Up to 3 integrations",
+      "5 team members",
       "Basic intelligence insights",
       "5,000 entities synced",
       "Email support",
       "Personal & Work views",
     ],
-    limits: { integrations: 5, members: 3, entities: 5000 },
+    limits: { integrations: 3, members: 5, entities: 5000 },
   },
   {
     id: "growth",
     name: "Growth",
-    price: "$99",
+    price: "$79",
     period: "/mo",
     popular: true,
     description: "For growing teams that need full intelligence across their stack.",
     icon: Crown,
     color: "bg-[#F54476]",
     features: [
-      "Up to 15 integrations",
-      "10 team members",
+      "Up to 10 integrations",
+      "20 team members",
       "Full AI intelligence + Chat",
       "50,000 entities synced",
       "Cross-team sync rules",
@@ -44,7 +69,7 @@ const PLANS = [
       "Custom dashboard sections",
       "Goal framework & tracking",
     ],
-    limits: { integrations: 15, members: 10, entities: 50000 },
+    limits: { integrations: 10, members: 20, entities: 50000 },
   },
   {
     id: "enterprise",
@@ -70,23 +95,103 @@ const PLANS = [
   },
 ];
 
-export function SubscriptionsPage() {
-  const [currentPlan] = useState("growth");
-  const currentPlanData = PLANS.find(p => p.id === currentPlan)!;
+interface Invoice {
+  date: string;
+  amount: string;
+  status: string;
+}
 
-  const usage = {
-    integrations: { used: 7, limit: currentPlanData.limits.integrations },
-    members: { used: 5, limit: currentPlanData.limits.members },
-    entities: { used: 34287, limit: currentPlanData.limits.entities },
+export function SubscriptionsPage() {
+  const { plan: tenantPlan, limits, usage: tenantUsage } = useTenant();
+  const currentPlan = tenantPlan || "free";
+  const currentPlanData = PLANS.find((p) => p.id === currentPlan) || PLANS[0];
+
+  const [invoices, setInvoices] = useState<Invoice[]>([]);
+  const [checkoutLoading, setCheckoutLoading] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  // Fetch invoices on mount
+  useEffect(() => {
+    let cancelled = false;
+    const client = getBillingClient();
+    client
+      .getInvoices(5)
+      .then((data) => {
+        if (cancelled) return;
+        if (data?.invoices?.length) {
+          setInvoices(
+            data.invoices.map((inv: any) => ({
+              date: inv.date || inv.created_at || "—",
+              amount: inv.amount ? `$${(inv.amount / 100).toFixed(2)}` : inv.total || "—",
+              status: inv.status || "Paid",
+            }))
+          );
+        }
+      })
+      .catch(() => {
+        // Non-blocking — invoices section will show empty
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Derive usage from TenantContext (real data from billing API)
+  const usageData = {
+    integrations: {
+      used: Number(tenantUsage?.integrations ?? 0),
+      limit: Number(limits?.integrations ?? currentPlanData.limits.integrations),
+    },
+    members: {
+      used: Number(tenantUsage?.users ?? 0),
+      limit: Number(limits?.users ?? currentPlanData.limits.members),
+    },
+    entities: {
+      used: Number(tenantUsage?.entities ?? 0),
+      limit: Number(limits?.entities ?? currentPlanData.limits.entities),
+    },
   };
+
+  // Handle plan upgrade — initiate Stripe checkout (Razorpay for INR users in future)
+  const handleUpgrade = useCallback(async (planId: string) => {
+    if (planId === "enterprise") {
+      // Enterprise = contact sales
+      window.open("https://integratewise.ai/contact", "_blank");
+      return;
+    }
+
+    setCheckoutLoading(planId);
+    setError(null);
+
+    try {
+      const client = getBillingClient();
+      await client.startStripeCheckout(
+        planId,
+        `${window.location.origin}/app/work/billing?success=1`,
+        `${window.location.origin}/app/work/billing?cancelled=1`
+      );
+      // startStripeCheckout redirects to Stripe — if we reach here, something unexpected happened
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to start checkout");
+      setCheckoutLoading(null);
+    }
+  }, []);
 
   return (
     <ScrollArea className="h-full">
       <div className="p-6 md:p-8 max-w-6xl mx-auto space-y-6">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Subscription & Billing</h1>
-          <p className="text-sm text-muted-foreground mt-1">Manage your plan, usage, and billing details.</p>
+          <p className="text-sm text-muted-foreground mt-1">
+            Manage your plan, usage, and billing details.
+          </p>
         </div>
+
+        {error && (
+          <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm">
+            {error}
+          </div>
+        )}
 
         {/* Current Plan */}
         <Card className="border shadow-sm overflow-hidden">
@@ -94,31 +199,47 @@ export function SubscriptionsPage() {
           <CardContent className="p-5">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-3">
-                <div className={`w-10 h-10 rounded-xl ${currentPlanData.color} flex items-center justify-center text-white`}>
+                <div
+                  className={`w-10 h-10 rounded-xl ${currentPlanData.color} flex items-center justify-center text-white`}
+                >
                   <currentPlanData.icon className="w-5 h-5" />
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
                     <h3 className="text-lg font-bold">{currentPlanData.name} Plan</h3>
-                    <Badge className="bg-emerald-50 text-emerald-700 border-0 text-[9px]">Active</Badge>
+                    <Badge className="bg-emerald-50 text-emerald-700 border-0 text-[9px]">
+                      Active
+                    </Badge>
                   </div>
                   <p className="text-xs text-muted-foreground">{currentPlanData.description}</p>
                 </div>
               </div>
               <div className="text-right">
-                <div className="text-2xl font-bold">{currentPlanData.price}<span className="text-sm font-normal text-muted-foreground">{currentPlanData.period}</span></div>
-                <div className="text-[10px] text-muted-foreground">Next billing: March 1, 2026</div>
+                <div className="text-2xl font-bold">
+                  {currentPlanData.price}
+                  <span className="text-sm font-normal text-muted-foreground">
+                    {currentPlanData.period}
+                  </span>
+                </div>
               </div>
             </div>
 
             {/* Usage */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               {[
-                { label: "Integrations", icon: Plug, ...usage.integrations },
-                { label: "Team Members", icon: Users, ...usage.members },
-                { label: "Entities Synced", icon: BarChart3, used: usage.entities.used, limit: usage.entities.limit },
+                { label: "Integrations", icon: Plug, ...usageData.integrations },
+                { label: "Team Members", icon: Users, ...usageData.members },
+                {
+                  label: "Entities Synced",
+                  icon: BarChart3,
+                  used: usageData.entities.used,
+                  limit: usageData.entities.limit,
+                },
               ].map((item, i) => {
-                const pct = Math.min(100, Math.round((item.used / item.limit) * 100));
+                const pct =
+                  item.limit === Infinity || item.limit === 0
+                    ? 0
+                    : Math.min(100, Math.round((item.used / item.limit) * 100));
                 const isHigh = pct > 80;
                 return (
                   <div key={i} className="bg-secondary/50 rounded-lg p-3">
@@ -127,11 +248,18 @@ export function SubscriptionsPage() {
                         <item.icon className="w-3.5 h-3.5 text-muted-foreground" />
                         {item.label}
                       </div>
-                      <span className={`text-xs font-bold ${isHigh ? "text-amber-600" : "text-emerald-600"}`}>
-                        {item.limit === Infinity ? item.used.toLocaleString() : `${item.used.toLocaleString()} / ${item.limit.toLocaleString()}`}
+                      <span
+                        className={`text-xs font-bold ${isHigh ? "text-amber-600" : "text-emerald-600"}`}
+                      >
+                        {item.limit === Infinity
+                          ? item.used.toLocaleString()
+                          : `${item.used.toLocaleString()} / ${item.limit.toLocaleString()}`}
                       </span>
                     </div>
-                    <Progress value={pct} className={`h-1.5 ${isHigh ? "[&>div]:bg-amber-500" : ""}`} />
+                    <Progress
+                      value={pct}
+                      className={`h-1.5 ${isHigh ? "[&>div]:bg-amber-500" : ""}`}
+                    />
                   </div>
                 );
               })}
@@ -143,18 +271,26 @@ export function SubscriptionsPage() {
         <div>
           <h2 className="text-lg font-bold mb-4">Compare Plans</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {PLANS.map(plan => {
+            {PLANS.map((plan) => {
               const isCurrent = plan.id === currentPlan;
+              const isLoading = checkoutLoading === plan.id;
               return (
-                <Card key={plan.id} className={`border shadow-sm relative ${plan.popular ? "ring-2 ring-[#F54476]" : ""} ${isCurrent ? "bg-secondary/30" : ""}`}>
+                <Card
+                  key={plan.id}
+                  className={`border shadow-sm relative ${plan.popular ? "ring-2 ring-[#F54476]" : ""} ${isCurrent ? "bg-secondary/30" : ""}`}
+                >
                   {plan.popular && (
                     <div className="absolute -top-2.5 left-1/2 -translate-x-1/2">
-                      <Badge className="bg-[#F54476] text-white border-0 text-[9px]">Most Popular</Badge>
+                      <Badge className="bg-[#F54476] text-white border-0 text-[9px]">
+                        Most Popular
+                      </Badge>
                     </div>
                   )}
                   <CardContent className="p-5">
                     <div className="flex items-center gap-2 mb-3">
-                      <div className={`w-8 h-8 rounded-lg ${plan.color} flex items-center justify-center text-white`}>
+                      <div
+                        className={`w-8 h-8 rounded-lg ${plan.color} flex items-center justify-center text-white`}
+                      >
                         <plan.icon className="w-4 h-4" />
                       </div>
                       <h3 className="text-lg font-bold">{plan.name}</h3>
@@ -173,11 +309,18 @@ export function SubscriptionsPage() {
                       ))}
                     </div>
                     {isCurrent ? (
-                      <Button variant="outline" className="w-full text-xs" disabled>Current Plan</Button>
+                      <Button variant="outline" className="w-full text-xs" disabled>
+                        Current Plan
+                      </Button>
                     ) : (
-                      <Button className={`w-full text-xs ${plan.popular ? "bg-[#F54476] hover:bg-[#E03A66]" : "bg-[#3F5185] hover:bg-[#354775]"}`}>
+                      <Button
+                        className={`w-full text-xs ${plan.popular ? "bg-[#F54476] hover:bg-[#E03A66]" : "bg-[#3F5185] hover:bg-[#354775]"}`}
+                        disabled={isLoading}
+                        onClick={() => handleUpgrade(plan.id)}
+                      >
+                        {isLoading ? <Loader2 className="w-3 h-3 mr-1 animate-spin" /> : null}
                         {plan.id === "enterprise" ? "Contact Sales" : "Upgrade"}
-                        <ArrowRight className="w-3 h-3 ml-1" />
+                        {!isLoading && <ArrowRight className="w-3 h-3 ml-1" />}
                       </Button>
                     )}
                   </CardContent>
@@ -191,27 +334,34 @@ export function SubscriptionsPage() {
         <Card className="border shadow-sm">
           <CardContent className="p-5">
             <h3 className="text-sm font-bold mb-3">Recent Invoices</h3>
-            <div className="space-y-2">
-              {[
-                { date: "Feb 1, 2026", amount: "$99.00", status: "Paid" },
-                { date: "Jan 1, 2026", amount: "$99.00", status: "Paid" },
-                { date: "Dec 1, 2025", amount: "$49.00", status: "Paid" },
-              ].map((inv, i) => (
-                <div key={i} className="flex items-center justify-between py-2 border-b border-border last:border-0">
-                  <div className="flex items-center gap-3">
-                    <CreditCard className="w-4 h-4 text-muted-foreground" />
-                    <div>
-                      <div className="text-sm font-medium">{inv.date}</div>
-                      <div className="text-[10px] text-muted-foreground">IntegrateWise {currentPlanData.name}</div>
+            {invoices.length > 0 ? (
+              <div className="space-y-2">
+                {invoices.map((inv, i) => (
+                  <div
+                    key={i}
+                    className="flex items-center justify-between py-2 border-b border-border last:border-0"
+                  >
+                    <div className="flex items-center gap-3">
+                      <CreditCard className="w-4 h-4 text-muted-foreground" />
+                      <div>
+                        <div className="text-sm font-medium">{inv.date}</div>
+                        <div className="text-[10px] text-muted-foreground">
+                          IntegrateWise {currentPlanData.name}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <span className="text-sm font-bold">{inv.amount}</span>
+                      <Badge className="bg-emerald-50 text-emerald-700 border-0 text-[9px]">
+                        {inv.status}
+                      </Badge>
                     </div>
                   </div>
-                  <div className="flex items-center gap-3">
-                    <span className="text-sm font-bold">{inv.amount}</span>
-                    <Badge className="bg-emerald-50 text-emerald-700 border-0 text-[9px]">{inv.status}</Badge>
-                  </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-xs text-muted-foreground">No invoices yet.</p>
+            )}
           </CardContent>
         </Card>
       </div>

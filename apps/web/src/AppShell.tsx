@@ -41,7 +41,11 @@ const queryClient = new QueryClient({
 // ─── Mock Workspace App (for local development testing) ──────
 
 // Auth
-import { AuthProvider, useAuth, type OnboardingMetadata } from "@/components/core/auth/auth-provider";
+import {
+  AuthProvider,
+  useAuth,
+  type OnboardingMetadata,
+} from "@/components/core/auth/auth-provider";
 
 // API Client (v3.5 wiring)
 import { initApiClient } from "@/lib/api-client";
@@ -59,6 +63,7 @@ import { LoaderPhase1 } from "@/components/l1/workspace/loader-phase1";
 import { WorkspaceShellNew } from "@/components/l1/workspace/workspace-shell-new";
 import { HydrationFabric } from "@/components/core/hydration";
 import { HelpWidget } from "@/components/common/support/help-widget";
+import { TenantProvider } from "@/contexts/tenant-context";
 
 // Types
 import type { Domain } from "@/components/l1/workspace/workspace-config";
@@ -287,11 +292,7 @@ function WorkspaceApp() {
       getAccessToken: () => authRef.current.accessToken,
       getTenantId: () => {
         const user = authRef.current.user;
-        return (
-          user?.user_metadata?.tenant_id ||
-          user?.app_metadata?.tenant_id ||
-          ""
-        );
+        return user?.user_metadata?.tenant_id || user?.app_metadata?.tenant_id || "";
       },
       getUserId: () => authRef.current.user?.id || null,
       getViewContext: () => {
@@ -557,30 +558,36 @@ function WorkspaceApp() {
       }
       return (
         <GoalProvider initialOrgType="PRODUCT">
-          <HydrationFabric
-            initialContext={{
-              domain,
-              role: userRole,
-              department,
-              userName,
-              connectedApps: Object.values(connectors).filter(Boolean) as string[],
-              tenantId:
-                auth.user?.user_metadata?.tenant_id ||
-                auth.user?.app_metadata?.tenant_id ||
-                "default",
-            }}
+          <TenantProvider
+            initialTenantId={
+              auth.user?.user_metadata?.tenant_id || auth.user?.app_metadata?.tenant_id || undefined
+            }
           >
-            <WorkspaceShellNew
-              domain={domain}
-              userName={userName}
-              department={department}
-              initialView={workspacePreference === "PERSONAL" ? "PERSONAL" : "WORK"}
-              initialPath={initialPath}
-              onLogout={handleLogout}
-              useCase={useCase}
-            />
-            <HelpWidget />
-          </HydrationFabric>
+            <HydrationFabric
+              initialContext={{
+                domain,
+                role: userRole,
+                department,
+                userName,
+                connectedApps: Object.values(connectors).filter(Boolean) as string[],
+                tenantId:
+                  auth.user?.user_metadata?.tenant_id ||
+                  auth.user?.app_metadata?.tenant_id ||
+                  "default",
+              }}
+            >
+              <WorkspaceShellNew
+                domain={domain}
+                userName={userName}
+                department={department}
+                initialView={workspacePreference === "PERSONAL" ? "PERSONAL" : "WORK"}
+                initialPath={initialPath}
+                onLogout={handleLogout}
+                useCase={useCase}
+              />
+              <HelpWidget />
+            </HydrationFabric>
+          </TenantProvider>
         </GoalProvider>
       );
     }
@@ -606,26 +613,28 @@ function MockWorkspaceApp() {
   if (stage === "workspace") {
     return (
       <GoalProvider initialOrgType="PRODUCT">
-        <HydrationFabric
-          initialContext={{
-            domain,
-            role: userRole,
-            department,
-            userName,
-            connectedApps: Object.values(connectors).filter(Boolean) as string[],
-            tenantId: "mock-tenant",
-          }}
-        >
-          <WorkspaceShellNew
-            domain={domain}
-            userName={userName}
-            department={department}
-            initialView={workspacePreference === "PERSONAL" ? "PERSONAL" : "WORK"}
-            initialPath={undefined}
-            onLogout={handleLogout}
-            useCase={useCase}
-          />
-        </HydrationFabric>
+        <TenantProvider initialTenantId="mock-tenant">
+          <HydrationFabric
+            initialContext={{
+              domain,
+              role: userRole,
+              department,
+              userName,
+              connectedApps: Object.values(connectors).filter(Boolean) as string[],
+              tenantId: "mock-tenant",
+            }}
+          >
+            <WorkspaceShellNew
+              domain={domain}
+              userName={userName}
+              department={department}
+              initialView={workspacePreference === "PERSONAL" ? "PERSONAL" : "WORK"}
+              initialPath={undefined}
+              onLogout={handleLogout}
+              useCase={useCase}
+            />
+          </HydrationFabric>
+        </TenantProvider>
       </GoalProvider>
     );
   }
