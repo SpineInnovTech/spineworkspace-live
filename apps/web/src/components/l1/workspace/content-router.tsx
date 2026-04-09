@@ -175,6 +175,7 @@ const CS_MAP: Record<string, () => Promise<any>> = {
   "ai-chat": genericModules.aiChat,
   "fabric-admin": csModules.fabricAdmin,
   settings: csModules.settings,
+  billing: genericModules.billing,
   // Product Views (Account Success Family)
   "csm-hub": csModules.csmAccountsHub,
   "intelligence-center": csModules.intelligenceCenter,
@@ -199,6 +200,7 @@ const SALES_MAP: Record<string, () => Promise<any>> = {
   ...createHappyPathModules("sales", salesModules),
   "fabric-admin": salesModules.fabricAdmin,
   settings: salesModules.settings,
+  billing: genericModules.billing,
 };
 
 const MARKETING_MAP: Record<string, () => Promise<any>> = {
@@ -219,6 +221,7 @@ const MARKETING_MAP: Record<string, () => Promise<any>> = {
   ...createHappyPathModules("marketing", marketingModules),
   "fabric-admin": marketingModules.fabricAdmin,
   settings: marketingModules.settings,
+  billing: genericModules.billing,
 };
 
 const REVOPS_MAP: Record<string, () => Promise<any>> = {
@@ -235,6 +238,7 @@ const REVOPS_MAP: Record<string, () => Promise<any>> = {
   ...createHappyPathModules("revops", revopsModules),
   "fabric-admin": revopsModules.fabricAdmin,
   settings: revopsModules.settings,
+  billing: genericModules.billing,
 };
 
 const PE_MAP: Record<string, () => Promise<any>> = {
@@ -251,6 +255,7 @@ const PE_MAP: Record<string, () => Promise<any>> = {
   ...createHappyPathModules("pe", productEngineeringModules),
   "fabric-admin": productEngineeringModules.fabricAdmin,
   settings: productEngineeringModules.settings,
+  billing: genericModules.billing,
 };
 
 const FINANCE_MAP: Record<string, () => Promise<any>> = {
@@ -275,6 +280,7 @@ const FINANCE_MAP: Record<string, () => Promise<any>> = {
   "finance-decisions": financeModules.financeDecisions,
   "fabric-admin": financeModules.fabricAdmin,
   settings: financeModules.settings,
+  subscriptions: genericModules.billing,
 };
 
 const SERVICE_MAP: Record<string, () => Promise<any>> = {
@@ -288,6 +294,7 @@ const SERVICE_MAP: Record<string, () => Promise<any>> = {
   ...createHappyPathModules("service", serviceModules),
   "fabric-admin": serviceModules.fabricAdmin,
   settings: serviceModules.settings,
+  billing: genericModules.billing,
 };
 
 const PROCUREMENT_MAP: Record<string, () => Promise<any>> = {
@@ -301,6 +308,7 @@ const PROCUREMENT_MAP: Record<string, () => Promise<any>> = {
   ...createHappyPathModules("procurement", procurementModules),
   "fabric-admin": procurementModules.fabricAdmin,
   settings: procurementModules.settings,
+  billing: genericModules.billing,
 };
 
 const IT_ADMIN_MAP: Record<string, () => Promise<any>> = {
@@ -334,6 +342,7 @@ const IT_ADMIN_MAP: Record<string, () => Promise<any>> = {
   "it-admin-decisions": itAdminModules.itAdminDecisions,
   "fabric-admin": itAdminModules.fabricAdmin,
   settings: itAdminModules.settings,
+  billing: genericModules.billing,
 };
 
 const STUDENT_TEACHER_MAP: Record<string, () => Promise<any>> = {
@@ -347,6 +356,7 @@ const STUDENT_TEACHER_MAP: Record<string, () => Promise<any>> = {
   ...createHappyPathModules("student", studentTeacherModules),
   "fabric-admin": studentTeacherModules.fabricAdmin,
   settings: studentTeacherModules.settings,
+  billing: genericModules.billing,
 };
 
 const PERSONAL_MAP: Record<string, () => Promise<any>> = {
@@ -365,6 +375,7 @@ const PERSONAL_MAP: Record<string, () => Promise<any>> = {
   bookmarks: genericModules.bookmarks,
   "fabric-admin": genericModules.fabricAdmin,
   settings: genericModules.settings,
+  billing: genericModules.billing,
 };
 
 // ─── BIZOPS: Super-domain with cross-department access ──────────────────────
@@ -430,6 +441,7 @@ function buildBizOpsMap(): Record<string, () => Promise<any>> {
     // System
     "fabric-admin": genericModules.fabricAdmin,
     settings: genericModules.settings,
+    billing: genericModules.billing,
   };
 }
 

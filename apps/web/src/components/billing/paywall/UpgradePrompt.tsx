@@ -1,6 +1,15 @@
+/**
+ * UpgradePrompt — Paywall Component
+ *
+ * Shows when a user hits a feature they don't have access to.
+ * Navigates to the billing page (/app/work/billing) where they can
+ * select a plan and trigger checkout via Stripe/Razorpay.
+ */
+
 "use client";
 
 import * as React from "react";
+import { useNavigate } from "react-router";
 import { Crown, Lock, ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -25,9 +34,15 @@ export function UpgradePrompt({
   className,
   onDismiss,
 }: UpgradePromptProps) {
-  const upgradeUrl = `/upgrade?feature=${encodeURIComponent(featureName)}&required=${requiredPlan}`;
+  const navigate = useNavigate();
   const requiredPlanLabel = planLabel(requiredPlan);
   const currentPlanLabel = planLabel(currentPlan);
+
+  const goToBilling = React.useCallback(() => {
+    navigate(
+      `/app/work/billing?upgrade=${requiredPlan}&feature=${encodeURIComponent(featureName)}`
+    );
+  }, [navigate, requiredPlan, featureName]);
 
   if (variant === "inline") {
     return (
@@ -46,11 +61,9 @@ export function UpgradePrompt({
             <span className="text-muted-foreground"> requires {requiredPlanLabel} plan</span>
           </div>
         </div>
-        <Button asChild size="sm" variant="default">
-          <a href={upgradeUrl}>
-            Upgrade
-            <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
-          </a>
+        <Button size="sm" variant="default" onClick={goToBilling}>
+          Upgrade
+          <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
         </Button>
       </div>
     );
@@ -78,11 +91,9 @@ export function UpgradePrompt({
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <Button asChild>
-            <a href={upgradeUrl}>
-              <Crown className="mr-2 h-4 w-4" />
-              Upgrade to {requiredPlanLabel}
-            </a>
+          <Button onClick={goToBilling}>
+            <Crown className="mr-2 h-4 w-4" />
+            Upgrade to {requiredPlanLabel}
           </Button>
           {onDismiss && (
             <Button variant="ghost" size="sm" onClick={onDismiss}>
@@ -109,11 +120,9 @@ export function UpgradePrompt({
           </CardDescription>
         </CardHeader>
         <CardContent className="text-center">
-          <Button asChild className="w-full">
-            <a href={upgradeUrl}>
-              <Crown className="mr-2 h-4 w-4" />
-              Upgrade to {requiredPlanLabel}
-            </a>
+          <Button className="w-full" onClick={goToBilling}>
+            <Crown className="mr-2 h-4 w-4" />
+            Upgrade to {requiredPlanLabel}
           </Button>
         </CardContent>
       </Card>

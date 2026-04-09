@@ -15,6 +15,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router";
 import { initializeSpine, completeOnboarding, type InitializeSpineRequest } from "@/api/workspace";
 import { legacySpine } from "@/lib/api-client";
+import { apiFetch } from "@/lib/api-client";
 import { triggerConnectorHydration } from "@/lib/onboarding-api";
 import { useAuth } from "@/components/core/auth/auth-provider";
 import { Logo } from "@/components/common/brand/logo";
@@ -275,6 +276,25 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
           connectors: data.connectors.map((c) => c.provider),
         },
       });
+
+      // Auto-create free subscription for this tenant
+      try {
+        const tenantId =
+          user?.user_metadata?.tenant_id || user?.app_metadata?.tenant_id || undefined;
+        if (tenantId) {
+          await apiFetch(
+            "/api/v1/subscriptions",
+            {
+              method: "POST",
+              body: JSON.stringify({ tenantId, planId: "free" }),
+            },
+            "CreateFreeSubscription"
+          );
+        }
+      } catch {
+        // Non-blocking: subscription will be created on first billing check
+        console.warn("[Onboarding] Free subscription creation failed, will retry on app load");
+      }
 
       try {
         await triggerConnectorHydration();

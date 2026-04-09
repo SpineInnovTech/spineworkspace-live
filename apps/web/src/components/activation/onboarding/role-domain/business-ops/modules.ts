@@ -82,6 +82,12 @@ export const fabricAdmin = () => import("@/components/core/hydration/fabric-admi
 export const settings = () =>
   import("@/components/l1/workspace/settings-view").then((m) => ({ default: m.SettingsView }));
 
+// ─── Billing / Subscription (system-wide) ───────────────────────────────────
+export const billing = () =>
+  import("@/components/billing/subscriptions-page").then((m) => ({
+    default: m.SubscriptionsPage,
+  }));
+
 // ─── Entity Browser & Entity 360 (shared across all domains) ────────────────
 export const entityBrowser = () =>
   import("@/components/l1/views/entity-browser").then((m) => ({ default: m.EntityBrowser }));

@@ -29,13 +29,26 @@ const TenantContext = createContext<TenantContextType>({
   setPlan: () => {},
 });
 
-export function TenantProvider({ children }: { children: ReactNode }) {
-  const [tenantId, setTenantId] = useState<string | null>(null);
+export function TenantProvider({
+  children,
+  initialTenantId,
+}: {
+  children: ReactNode;
+  initialTenantId?: string | null;
+}) {
+  const [tenantId, setTenantId] = useState<string | null>(initialTenantId ?? null);
   const [tenantName, setTenantName] = useState<string | null>(null);
   const [plan, setPlan] = useState<TenantPlan>("free");
   const [featureFlags, setFeatureFlags] = useState<Record<string, boolean>>({});
   const [limits, setLimits] = useState<Record<string, number | string | undefined>>({});
   const [usage, setUsage] = useState<Record<string, number>>({});
+
+  // Sync initialTenantId prop into state when it changes
+  useEffect(() => {
+    if (initialTenantId && initialTenantId !== tenantId) {
+      setTenantId(initialTenantId);
+    }
+  }, [initialTenantId]);
 
   // Fetch billing subscription when tenantId is set → sync plan/limits/usage
   useEffect(() => {
