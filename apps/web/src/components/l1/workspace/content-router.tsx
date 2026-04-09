@@ -367,6 +367,7 @@ const PERSONAL_MAP: Record<string, () => Promise<any>> = {
   "founder-projects": genericModules.founderProjects,
   "founder-decisions": genericModules.founderDecisions,
   "knowledge-hub": genericModules.knowledgeHub,
+  "whats-new": genericModules.whatsNew,
   tasks: genericModules.tasks,
   calendar: genericModules.calendarView,
   notes: genericModules.documents,
