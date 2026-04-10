@@ -77,3 +77,25 @@ export const intelligenceCenter = () =>
   import("@/components/l1/domains/account-success/views/intelligence-center");
 export const strategicAccountSuccess = () =>
   import("@/components/l1/domains/account-success/views/strategic-account-success");
+
+// ─── Adaptive Product Views (generic renderer) ─────────────────────────────
+export const dataSentinel = () =>
+  import("@/components/l1/domains/account-success/views/product-views").then((m) => ({
+    default: m.DataSentinelView,
+  }));
+export const vaultGuard = () =>
+  import("@/components/l1/domains/account-success/views/product-views").then((m) => ({
+    default: m.VaultGuardView,
+  }));
+export const architectIq = () =>
+  import("@/components/l1/domains/account-success/views/product-views").then((m) => ({
+    default: m.ArchitectIQView,
+  }));
+export const templateForge = () =>
+  import("@/components/l1/domains/account-success/views/product-views").then((m) => ({
+    default: m.TemplateForgeView,
+  }));
+export const dealDesk = () =>
+  import("@/components/l1/domains/account-success/views/product-views").then((m) => ({
+    default: m.DealDeskView,
+  }));
