@@ -44,114 +44,19 @@ const VIEW_TABS: { id: ViewMode; label: string; icon: any }[] = [
 ];
 
 const DEFAULT_SUMMARY = {
-  totalARR: 1420000,
-  arrGrowth: 12.5,
-  operationalHealth: 84,
-  activeIntegrations: 14,
-  totalIntegrations: 15,
-  totalCustomers: 127,
-  atRiskAccounts: 4,
-  pendingApprovals: 3,
-  teamUtilization: 78,
+  totalARR: 0,
+  arrGrowth: 0,
+  operationalHealth: 0,
+  activeIntegrations: 0,
+  totalIntegrations: 0,
+  totalCustomers: 0,
+  atRiskAccounts: 0,
+  pendingApprovals: 0,
+  teamUtilization: 0,
 };
 
-const DEMO_TASKS = [
-  {
-    task: "Review FinanceFlow renewal strategy",
-    priority: "critical",
-    due: "Today",
-    project: "CS",
-  },
-  {
-    task: "Approve AI-suggested upsell for DataVault",
-    priority: "high",
-    due: "Today",
-    project: "Sales",
-  },
-  { task: "Prepare Q1 board deck data", priority: "medium", due: "Tomorrow", project: "BizOps" },
-  {
-    task: "Update Jira integration field mapping",
-    priority: "low",
-    due: "This week",
-    project: "Tech",
-  },
-];
-
-const DEMO_FEED = [
-  {
-    text: "Expansion signal detected for TechServe India — usage up 34%",
-    type: "success",
-    time: "12m",
-  },
-  {
-    text: "FinanceFlow champion went silent — last engagement 12 days ago",
-    type: "warning",
-    time: "1h",
-  },
-  { text: "Stripe schema drift auto-corrected — 2 fields updated", type: "info", time: "2h" },
-  {
-    text: "DataVault Australia NPS jumped to 9.2 — upsell opportunity",
-    type: "success",
-    time: "3h",
-  },
-];
-
-const DEMO_ACCOUNTS = [
-  {
-    name: "TechServe India",
-    logo: "🏢",
-    arr: 420000,
-    health: 92,
-    tier: "Enterprise",
-    renewal: "126 days",
-    signals: ["Expansion signal", "High usage"],
-  },
-  {
-    name: "CloudBridge APAC",
-    logo: "☁️",
-    arr: 280000,
-    health: 78,
-    tier: "Enterprise",
-    renewal: "72 days",
-    signals: ["CSAT drop"],
-  },
-  {
-    name: "FinanceFlow Solutions",
-    logo: "💰",
-    arr: 180000,
-    health: 42,
-    tier: "Mid-Market",
-    renewal: "29 days",
-    signals: ["Champion silent", "Payment failed"],
-  },
-  {
-    name: "DataVault Australia",
-    logo: "🔒",
-    arr: 350000,
-    health: 88,
-    tier: "Enterprise",
-    renewal: "204 days",
-    signals: ["NPS 9.2"],
-  },
-  {
-    name: "RetailNest Pte Ltd",
-    logo: "🛍️",
-    arr: 95000,
-    health: 71,
-    tier: "SMB",
-    renewal: "98 days",
-    signals: [],
-  },
-  {
-    name: "HealthTech Innovations",
-    logo: "🏥",
-    arr: 210000,
-    health: 95,
-    tier: "Mid-Market",
-    renewal: "202 days",
-    signals: ["Usage surge", "Expansion"],
-  },
-];
+// Task and feed data comes from projection (BFF → Spine → KV).
+// No hardcoded mock — new tenants see empty state until data flows in.
 
 const PRIORITY_DOT: Record<string, string> = {
   critical: "bg-red-500",
@@ -222,7 +127,7 @@ export function DashboardView({ activeCtx, projection, readiness }: DashboardVie
         </div>
 
         {/* ─── Personal View ─── */}
-        {viewMode === "personal" && <PersonalView summary={summary} />}
+        {viewMode === "personal" && <PersonalView summary={summary} projection={projection} />}
 
         {/* ─── Work View ─── */}
         {viewMode === "work" && (
@@ -236,7 +141,9 @@ export function DashboardView({ activeCtx, projection, readiness }: DashboardVie
         )}
 
         {/* ─── Project / Account View ─── */}
-        {viewMode === "project" && <AccountsProjectView summary={summary} />}
+        {viewMode === "project" && (
+          <AccountsProjectView summary={summary} projection={projection} />
+        )}
       </div>
     </ScrollArea>
   );
@@ -244,24 +151,69 @@ export function DashboardView({ activeCtx, projection, readiness }: DashboardVie
 
 // ── Sub-views (split for readability) ────────────────────────────────────────
 
-function PersonalView({ summary }: { summary: any }) {
+function PersonalView({ summary, projection }: { summary: any; projection: any }) {
+  // Extract tasks and signals from projection (BFF hydration)
+  const tasks: Array<{ task: string; priority: string; due: string; project: string }> = (
+    projection?.tasks ||
+    projection?.activities ||
+    []
+  )
+    .slice(0, 6)
+    .map((t: any) => ({
+      task: t.task || t.title || t.name || t.description || "Task",
+      priority: t.priority || "medium",
+      due: t.due || t.due_date || "",
+      project: t.project || t.domain || t.category || "",
+    }));
+
+  const feed: Array<{ text: string; type: string; time: string }> = (
+    projection?.signals ||
+    projection?.insights ||
+    projection?.intelligence_feed ||
+    []
+  )
+    .slice(0, 6)
+    .map((s: any) => ({
+      text: s.text || s.title || s.description || s.message || "Signal",
+      type: s.type || s.severity || "info",
+      time: s.time || s.timestamp || "",
+    }));
+
+  const taskCount = tasks.length || (projection?.task_count ?? 0);
+  const signalCount = feed.length || (projection?.signal_count ?? 0);
+
   const stats = [
-    { label: "My Tasks", value: "12", sub: "4 due today", color: "text-[#3F5185]", icon: Activity },
+    {
+      label: "My Tasks",
+      value: String(taskCount || 0),
+      sub:
+        tasks.length > 0
+          ? `${tasks.filter((t) => t.due === "Today" || t.priority === "critical").length} due today`
+          : "No tasks yet",
+      color: "text-[#3F5185]",
+      icon: Activity,
+    },
     {
       label: "Meetings Today",
-      value: "3",
-      sub: "Next: 11:30am",
+      value: String(projection?.meetings_today ?? 0),
+      sub: projection?.next_meeting || "No meetings",
       color: "text-[#7B5EA7]",
       icon: CalendarIcon,
     },
     {
       label: "Approvals",
       value: String(summary.pendingApprovals),
-      sub: "Waiting for you",
+      sub: summary.pendingApprovals > 0 ? "Waiting for you" : "All clear",
       color: "text-[#F54476]",
       icon: CheckCircle2,
     },
-    { label: "Intelligence", value: "5", sub: "New insights", color: "text-[#D4883E]", icon: Zap },
+    {
+      label: "Intelligence",
+      value: String(signalCount || 0),
+      sub: signalCount > 0 ? "New insights" : "No signals yet",
+      color: "text-[#D4883E]",
+      icon: Zap,
+    },
   ];
 
   return (
@@ -299,23 +251,32 @@ function PersonalView({ summary }: { summary: any }) {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-2">
-            {DEMO_TASKS.map((t, i) => (
-              <div
-                key={i}
-                className="flex items-center gap-3 p-2.5 rounded-lg hover:bg-secondary/50 transition-all cursor-pointer group"
-              >
-                <div
-                  className={`w-2 h-2 rounded-full shrink-0 ${PRIORITY_DOT[t.priority] || "bg-gray-300"}`}
-                />
-                <div className="flex-1 min-w-0">
-                  <div className="text-sm font-medium truncate">{t.task}</div>
-                  <div className="text-[10px] text-muted-foreground">
-                    {t.due} · {t.project}
-                  </div>
-                </div>
-                <ChevronRight className="w-3.5 h-3.5 text-muted-foreground opacity-0 group-hover:opacity-100" />
+            {tasks.length === 0 ? (
+              <div className="py-6 text-center">
+                <CheckCircle2 className="w-8 h-8 text-muted-foreground/30 mx-auto mb-2" />
+                <p className="text-xs text-muted-foreground">
+                  No tasks yet. Connect your tools to see action items here.
+                </p>
               </div>
-            ))}
+            ) : (
+              tasks.map((t, i) => (
+                <div
+                  key={i}
+                  className="flex items-center gap-3 p-2.5 rounded-lg hover:bg-secondary/50 transition-all cursor-pointer group"
+                >
+                  <div
+                    className={`w-2 h-2 rounded-full shrink-0 ${PRIORITY_DOT[t.priority] || "bg-gray-300"}`}
+                  />
+                  <div className="flex-1 min-w-0">
+                    <div className="text-sm font-medium truncate">{t.task}</div>
+                    <div className="text-[10px] text-muted-foreground">
+                      {t.due} · {t.project}
+                    </div>
+                  </div>
+                  <ChevronRight className="w-3.5 h-3.5 text-muted-foreground opacity-0 group-hover:opacity-100" />
+                </div>
+              ))
+            )}
           </CardContent>
         </Card>
 
@@ -327,22 +288,33 @@ function PersonalView({ summary }: { summary: any }) {
             </div>
           </CardHeader>
           <CardContent className="space-y-2">
-            {DEMO_FEED.map((item, i) => (
-              <div
-                key={i}
-                className="p-2.5 rounded-lg bg-secondary/50 hover:bg-secondary transition-all cursor-pointer"
-              >
-                <div className="flex items-start gap-2">
-                  <div
-                    className={`w-1.5 h-1.5 rounded-full mt-1.5 shrink-0 ${FEED_DOT[item.type] || "bg-blue-500"}`}
-                  />
-                  <div className="flex-1">
-                    <p className="text-[11px] leading-relaxed">{item.text}</p>
-                    <span className="text-[9px] text-muted-foreground">{item.time} ago</span>
+            {feed.length === 0 ? (
+              <div className="py-6 text-center">
+                <Zap className="w-8 h-8 text-muted-foreground/30 mx-auto mb-2" />
+                <p className="text-xs text-muted-foreground">
+                  Intelligence signals will appear here as your data flows in.
+                </p>
+              </div>
+            ) : (
+              feed.map((item, i) => (
+                <div
+                  key={i}
+                  className="p-2.5 rounded-lg bg-secondary/50 hover:bg-secondary transition-all cursor-pointer"
+                >
+                  <div className="flex items-start gap-2">
+                    <div
+                      className={`w-1.5 h-1.5 rounded-full mt-1.5 shrink-0 ${FEED_DOT[item.type] || "bg-blue-500"}`}
+                    />
+                    <div className="flex-1">
+                      <p className="text-[11px] leading-relaxed">{item.text}</p>
+                      {item.time && (
+                        <span className="text-[9px] text-muted-foreground">{item.time} ago</span>
+                      )}
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
+              ))
+            )}
           </CardContent>
         </Card>
       </div>
@@ -491,7 +463,30 @@ function WorkView({ displayKPIs, strategicGoals, orgType, readinessScore, summar
   );
 }
 
-function AccountsProjectView({ summary }: { summary: any }) {
+function AccountsProjectView({ summary, projection }: { summary: any; projection: any }) {
+  // Extract accounts from projection (BFF hydration)
+  const accounts: Array<{
+    name: string;
+    logo: string;
+    arr: number;
+    health: number;
+    tier: string;
+    renewal: string;
+    signals: string[];
+  }> = (projection?.accounts || []).map((a: any) => ({
+    name: a.name || a.account_name || a.title || "Account",
+    logo: a.logo || "🏢",
+    arr: a.arr || a.annual_revenue || a.contract_value || 0,
+    health: a.health || a.health_score || 0,
+    tier: a.tier || a.segment || a.account_tier || "",
+    renewal:
+      a.renewal ||
+      (a.renewal_date
+        ? `${Math.ceil((new Date(a.renewal_date).getTime() - Date.now()) / 86400000)} days`
+        : ""),
+    signals: a.signals || [],
+  }));
+
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-3 gap-3 mb-2">
@@ -536,52 +531,64 @@ function AccountsProjectView({ summary }: { summary: any }) {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-        {DEMO_ACCOUNTS.map((acc, i) => (
-          <Card
-            key={i}
-            className={`border shadow-sm hover:shadow-md transition-all cursor-pointer ${acc.health < 60 ? "border-red-200" : "border-page-border-light"}`}
-          >
-            <CardContent className="p-4">
-              <div className="flex items-start justify-between mb-3">
-                <div className="flex items-center gap-2.5">
-                  <span className="text-xl">{acc.logo}</span>
-                  <div>
-                    <h3 className="text-sm font-semibold">{acc.name}</h3>
-                    <span className="text-[10px] text-muted-foreground">{acc.tier}</span>
-                  </div>
-                </div>
-                <Badge
-                  className={`text-[9px] border-0 ${acc.health >= 80 ? "bg-page-primary/10 text-page-primary" : acc.health >= 60 ? "bg-amber-50 text-amber-700" : "bg-red-50 text-red-700"}`}
-                >
-                  {acc.health}%
-                </Badge>
-              </div>
-              <div className="space-y-2 mb-3">
-                <div className="flex justify-between text-xs">
-                  <span className="text-muted-foreground">ARR</span>
-                  <span className="font-bold">${(acc.arr / 1000).toFixed(0)}K</span>
-                </div>
-                <div className="flex justify-between text-xs">
-                  <span className="text-muted-foreground">Renewal</span>
-                  <span className="font-medium">{acc.renewal}</span>
-                </div>
-                <Progress
-                  value={acc.health}
-                  className={`h-1 ${acc.health < 60 ? "[&>div]:bg-red-500" : acc.health < 80 ? "[&>div]:bg-amber-500" : ""}`}
-                />
-              </div>
-              {acc.signals.length > 0 && (
-                <div className="flex flex-wrap gap-1">
-                  {acc.signals.map((s, j) => (
-                    <Badge key={j} variant="outline" className="text-[8px]">
-                      {s}
-                    </Badge>
-                  ))}
-                </div>
-              )}
+        {accounts.length === 0 ? (
+          <Card className="col-span-full border-page-border-light shadow-sm">
+            <CardContent className="p-8 text-center">
+              <Building2 className="w-10 h-10 text-muted-foreground/30 mx-auto mb-3" />
+              <h3 className="text-sm font-semibold text-muted-foreground mb-1">No accounts yet</h3>
+              <p className="text-xs text-muted-foreground">
+                Connect your CRM to see account health, ARR, and renewal timelines here.
+              </p>
             </CardContent>
           </Card>
-        ))}
+        ) : (
+          accounts.map((acc, i) => (
+            <Card
+              key={i}
+              className={`border shadow-sm hover:shadow-md transition-all cursor-pointer ${acc.health < 60 ? "border-red-200" : "border-page-border-light"}`}
+            >
+              <CardContent className="p-4">
+                <div className="flex items-start justify-between mb-3">
+                  <div className="flex items-center gap-2.5">
+                    <span className="text-xl">{acc.logo}</span>
+                    <div>
+                      <h3 className="text-sm font-semibold">{acc.name}</h3>
+                      <span className="text-[10px] text-muted-foreground">{acc.tier}</span>
+                    </div>
+                  </div>
+                  <Badge
+                    className={`text-[9px] border-0 ${acc.health >= 80 ? "bg-page-primary/10 text-page-primary" : acc.health >= 60 ? "bg-amber-50 text-amber-700" : "bg-red-50 text-red-700"}`}
+                  >
+                    {acc.health}%
+                  </Badge>
+                </div>
+                <div className="space-y-2 mb-3">
+                  <div className="flex justify-between text-xs">
+                    <span className="text-muted-foreground">ARR</span>
+                    <span className="font-bold">${(acc.arr / 1000).toFixed(0)}K</span>
+                  </div>
+                  <div className="flex justify-between text-xs">
+                    <span className="text-muted-foreground">Renewal</span>
+                    <span className="font-medium">{acc.renewal}</span>
+                  </div>
+                  <Progress
+                    value={acc.health}
+                    className={`h-1 ${acc.health < 60 ? "[&>div]:bg-red-500" : acc.health < 80 ? "[&>div]:bg-amber-500" : ""}`}
+                  />
+                </div>
+                {acc.signals.length > 0 && (
+                  <div className="flex flex-wrap gap-1">
+                    {acc.signals.map((s, j) => (
+                      <Badge key={j} variant="outline" className="text-[8px]">
+                        {s}
+                      </Badge>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          ))
+        )}
       </div>
     </div>
   );
