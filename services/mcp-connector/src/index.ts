@@ -150,17 +150,17 @@ app.post("/invoke", invokeHandler);
 // Test Figma connectivity
 app.get("/test/figma", async (c) => {
   const log = c.get("log");
-  
+
   if (!c.env.FIGMA_ACCESS_TOKEN) {
     log.warn("Figma token not configured");
     return c.json({ success: false, error: "FIGMA_ACCESS_TOKEN not set" }, 503);
   }
-  
+
   try {
     // Import the test function
     const { testFigmaConnection } = await import("./lib/figma-auth");
     const result = await testFigmaConnection(c.env);
-    
+
     log.info("Figma connectivity test", { success: result.success });
     return c.json(result);
   } catch (error: any) {
@@ -637,6 +637,36 @@ app.post("/v1/mcp/capture_session", async (c) => {
       }
     }
 
+    // 5. Trigger triage bot (Flow C routing: auto-approve / HITL / discard)
+    // Mirrors save_session_memory behavior — capture_session now also enters the triage pipeline
+    let triageResult = null;
+    if (c.env.KNOWLEDGE) {
+      try {
+        const triageResponse = await c.env.KNOWLEDGE.fetch("http://internal/v1/triage/session", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-tenant-id": tenant_id,
+            "x-correlation-id": correlationId,
+          },
+          body: JSON.stringify({
+            session_id,
+            summary,
+            memories:
+              memories?.map((m: any) => ({
+                text: m.memory_value || m.memory_key,
+                content: m.memory_value || JSON.stringify(m),
+              })) || [],
+          }),
+        });
+        if (triageResponse.ok) {
+          triageResult = (await triageResponse.json()) as any;
+        }
+      } catch (triageErr: any) {
+        log.warn("Triage session call failed (non-blocking)", { error: triageErr.message });
+      }
+    }
+
     return c.json({
       status: "success",
       session_id,
@@ -646,6 +676,7 @@ app.post("/v1/mcp/capture_session", async (c) => {
       memories_stored: memories?.length || 0,
       embedding_status: embeddingResult ? "completed" : auto_embed ? "skipped" : "disabled",
       chunks_created: embeddingResult?.chunks_created || 0,
+      triage_status: triageResult?.data?.approval_status || "skipped",
       correlation_id: correlationId,
       timestamp: now.toISOString(),
     });
