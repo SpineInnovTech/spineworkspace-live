@@ -83,6 +83,7 @@ import { AnimatedContentRouter, FadeInSection } from "./animated-content-router"
 import { useModuleDataContext } from "@/hooks/use-module-data-context";
 import { L2DrawerProvider } from "@/components/l2/cognitive/l2-drawer-animated";
 import { useFabricStatus, useScopedSlots } from "@/components/core/hydration";
+import { useTenantProducts, useProductNav } from "@/hooks/use-tenant-products";
 
 export type WorkspaceView = "PERSONAL" | "WORK" | Domain;
 
@@ -298,10 +299,27 @@ export function WorkspaceShellNew({
   const workSlots = useScopedSlots("work");
   const teamSlots = useScopedSlots("team");
 
+  // ─── Product-based navigation ──────────────────────────────────────────
+  // Load the tenant's assigned products and their nav items from DB.
+  // Falls back to domain-based nav if migration 072 hasn't been run yet.
+  const { workProduct, personalProduct } = useTenantProducts();
+  const { navSections: workProductNav } = useProductNav(workProduct?.product_id ?? null);
+  const { navSections: personalProductNav } = useProductNav(personalProduct?.product_id ?? null);
+
   // For display logic
   const domainConfig = getDomainConfig(activeDomain);
+
+  // Navigation: use product-based nav if available, otherwise fall back to domain nav
+  const domainWorkNav = getWorkNavigation(activeDomain);
+  const domainPersonalNav = getPersonalNavigation();
   const currentNav =
-    activeView === "PERSONAL" ? getPersonalNavigation() : getWorkNavigation(activeDomain);
+    activeView === "PERSONAL"
+      ? personalProductNav.length > 0
+        ? personalProductNav
+        : domainPersonalNav
+      : workProductNav.length > 0
+        ? workProductNav
+        : domainWorkNav;
 
   // Extract moduleId from activePath: "/work/dashboard" → "dashboard"
   const moduleId = activePath.split("/").pop() || "dashboard";
@@ -430,7 +448,7 @@ export function WorkspaceShellNew({
                     {activeView === "PERSONAL" ? "Personal" : domainConfig.label}
                   </div>
                   <div className="truncate text-[9px] text-[#7B8AAD] uppercase tracking-wider font-bold mt-0.5">
-                    {activeView === "PERSONAL" ? "PRIVATE HUB" : "BY PRODUCT ORG"}
+                    {activeView === "PERSONAL" ? "PRIVATE SPACE" : "WORKSPACE"}
                   </div>
                 </div>
               </div>
@@ -454,15 +472,17 @@ export function WorkspaceShellNew({
                     🧑‍💻
                   </div>
                   <div>
-                    <div className="text-[12px] font-bold text-[#1B2544]">Personal</div>
+                    <div className="text-[12px] font-bold text-[#1B2544]">
+                      {personalProduct?.display_name ?? "Personal"}
+                    </div>
                     <div className="text-[9px] text-[#7B8AAD] uppercase font-bold tracking-wider">
-                      Private Hub
+                      Personal Space
                     </div>
                   </div>
                 </button>
 
                 {useCase !== "business" ? (
-                  // Normal User: Only Personal and their primary Work Domain
+                  // Normal User: Only Personal and their primary Work Product
                   <button
                     onClick={() => {
                       setActiveView("WORK");
@@ -480,7 +500,7 @@ export function WorkspaceShellNew({
                     </div>
                     <div>
                       <div className="text-[12px] font-bold text-[#1B2544]">
-                        {getDomainConfig(domain).label}
+                        {workProduct?.display_name ?? getDomainConfig(domain).label}
                       </div>
                       <div className="text-[9px] text-[#7B8AAD] uppercase font-bold tracking-wider">
                         Primary Work
@@ -488,8 +508,8 @@ export function WorkspaceShellNew({
                     </div>
                   </button>
                 ) : (
-                  // Business User: Same as normal — Personal + primary domain only
-                  // BizOps users get cross-department access via BizOps modules (prefixed views)
+                  // Business User: Same as normal — Personal + primary product
+                  // BizOps users get cross-department access via product nav items
                   <button
                     onClick={() => {
                       setActiveView("WORK");
@@ -507,7 +527,7 @@ export function WorkspaceShellNew({
                     </div>
                     <div>
                       <div className="text-[12px] font-bold text-[#1B2544]">
-                        {getDomainConfig(domain).label}
+                        {workProduct?.display_name ?? getDomainConfig(domain).label}
                       </div>
                       <div className="text-[9px] text-[#7B8AAD] uppercase font-bold tracking-wider">
                         Work
