@@ -28,15 +28,6 @@ export const social = () =>
   import("@/components/l1/domains/marketing/social-view").then((m) => ({ default: m.SocialView }));
 export const shell = () => import("@/components/l1/domains/marketing/shell");
 
-// ─── Website/CMS Views ───────────────────────────────────────────────────────
-export const blog = () => import("@/components/l1/domains/marketing/blog-view");
-export const websiteDashboard = () =>
-  import("@/components/l1/domains/marketing/website-dashboard-view");
-export const media = () => import("@/components/l1/domains/marketing/media-view");
-export const pages = () => import("@/components/l1/domains/marketing/pages-view");
-export const seo = () => import("@/components/l1/domains/marketing/seo-view");
-export const theme = () => import("@/components/l1/domains/marketing/theme-view");
-
 // ─── Happy Path (L2) ───────────────────────────────────────────────────────
 export const marketingToday = () =>
   import("@/components/l2/cognitive/domain-happy-path/domain-happy-path-views").then((m) => ({
@@ -50,7 +41,3 @@ export const marketingDecisions = () =>
   import("@/components/l2/cognitive/domain-happy-path/domain-happy-path-views").then((m) => ({
     default: m.MarketingDecisionsView,
   }));
-
-// ─── Shell & Support ────────────────────────────────────────────────────────
-export const fabricAdmin = () => import("@/components/l1/domains/marketing/fabric-admin-view");
-export const settings = () => import("@/components/l1/domains/marketing/settings-view");

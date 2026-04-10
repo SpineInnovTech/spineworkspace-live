@@ -58,7 +58,3 @@ export const salesDecisions = () =>
   import("@/components/l2/cognitive/domain-happy-path/domain-happy-path-views").then((m) => ({
     default: m.SalesDecisionsView,
   }));
-
-// ─── Shell & Support ────────────────────────────────────────────────────────
-export const fabricAdmin = () => import("@/components/l1/domains/salesops/fabric-admin-view");
-export const settings = () => import("@/components/l1/domains/salesops/settings-view");

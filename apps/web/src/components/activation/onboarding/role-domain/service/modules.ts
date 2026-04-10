@@ -36,4 +36,3 @@ export const serviceDecisions = () =>
 
 // ─── Shell & Support ────────────────────────────────────────────────────────
 export const fabricAdmin = () => import("@/components/l1/domains/service/fabric-admin-view");
-export const settings = () => import("@/components/l1/domains/service/settings-view");

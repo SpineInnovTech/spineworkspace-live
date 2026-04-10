@@ -54,7 +54,3 @@ export const revopsDecisions = () =>
   import("@/components/l2/cognitive/domain-happy-path/domain-happy-path-views").then((m) => ({
     default: m.RevopsDecisionsView,
   }));
-
-// ─── Shell & Support ────────────────────────────────────────────────────────
-export const fabricAdmin = () => import("@/components/l1/domains/revops/fabric-admin-view");
-export const settings = () => import("@/components/l1/domains/revops/settings-view");
