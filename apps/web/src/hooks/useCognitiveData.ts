@@ -213,8 +213,10 @@ export function useKnowledgeTopics() {
 export function useSignals(filters?: Record<string, any>) {
   const qs = filters ? "?" + new URLSearchParams(filters as any).toString() : "";
   const result = useCognitiveData(`/api/v1/intelligence/signals${qs}`);
+  // API returns envelope { data: Signal[], signal_count, ... } — unwrap .data
+  const envelope = result.data as { data?: Signal[]; recent_signals?: Signal[] } | null;
   return {
-    signals: (result.data as Signal[] | null) || [],
+    signals: envelope?.data || envelope?.recent_signals || [],
     isLoading: result.isLoading,
     error: result.error,
     refresh: result.refetch,
