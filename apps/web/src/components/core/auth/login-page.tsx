@@ -18,11 +18,11 @@ interface LoginPageProps {
 
 const INTEGRATION_LOGOS = ["☁️", "🧡", "💬", "🎧", "💳", "🔵", "📊"];
 
-export function LoginPage({ 
-  onLogin, 
-  onSignUp, 
-  onForgotPassword, 
-  error, 
+export function LoginPage({
+  onLogin,
+  onSignUp,
+  onForgotPassword,
+  error,
   loading,
   googleLoading,
   githubLoading,
@@ -45,10 +45,17 @@ export function LoginPage({
       <div className="hidden lg:flex lg:w-[480px] xl:w-[520px] bg-gradient-to-br from-[#1E2A4A] to-[#3F5185] flex-col justify-between p-10 relative overflow-hidden">
         <div className="absolute inset-0 opacity-5">
           {[...Array(6)].map((_, i) => (
-            <div key={i} className="absolute rounded-full border border-white/20" style={{
-              width: `${200 + i * 120}px`, height: `${200 + i * 120}px`,
-              top: "50%", left: "50%", transform: "translate(-50%, -50%)",
-            }} />
+            <div
+              key={i}
+              className="absolute rounded-full border border-white/20"
+              style={{
+                width: `${200 + i * 120}px`,
+                height: `${200 + i * 120}px`,
+                top: "50%",
+                left: "50%",
+                transform: "translate(-50%, -50%)",
+              }}
+            />
           ))}
         </div>
 
@@ -64,16 +71,20 @@ export function LoginPage({
 
         <div className="relative z-10 space-y-6">
           <h2 className="text-3xl font-bold text-white leading-tight">
-            Unify your tools.<br />
+            Unify your tools.
+            <br />
             <span className="text-[#F54476]">Amplify your growth.</span>
           </h2>
           <p className="text-white/60 text-sm leading-relaxed max-w-sm">
-            Connect every tool in your stack. IntegrateWise turns fragmented data into goal-aligned intelligence — from reality to action.
+            Connect every tool in your stack. IntegrateWise turns fragmented data into goal-aligned
+            intelligence — from reality to action.
           </p>
 
           {/* Integration orbit */}
           <div className="flex items-center gap-2 mt-8">
-            <span className="text-[10px] text-white/40 uppercase font-bold tracking-wider">Connects with</span>
+            <span className="text-[10px] text-white/40 uppercase font-bold tracking-wider">
+              Connects with
+            </span>
             <div className="flex -space-x-1">
               {INTEGRATION_LOGOS.map((logo, i) => (
                 <motion.div
@@ -132,7 +143,7 @@ export function LoginPage({
                 <input
                   type="email"
                   value={email}
-                  onChange={e => setEmail(e.target.value)}
+                  onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@company.com"
                   autoComplete="email"
                   className="w-full bg-white border border-slate-200 rounded-xl pl-10 pr-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-[#3F5185]/20 focus:border-[#3F5185] transition-all"
@@ -149,7 +160,7 @@ export function LoginPage({
                 <input
                   type={showPassword ? "text" : "password"}
                   value={password}
-                  onChange={e => setPassword(e.target.value)}
+                  onChange={(e) => setPassword(e.target.value)}
                   placeholder="Enter your password"
                   autoComplete="current-password"
                   className="w-full bg-white border border-slate-200 rounded-xl pl-10 pr-10 py-2.5 text-sm outline-none focus:ring-2 focus:ring-[#3F5185]/20 focus:border-[#3F5185] transition-all"
@@ -167,13 +178,13 @@ export function LoginPage({
 
             {/* Forgot */}
             <div className="flex justify-end">
-              <button 
-                type="button" 
+              <button
+                type="button"
                 onClick={() => onForgotPassword(email)}
                 disabled={!email || forgotLoading}
                 className="text-xs text-[#3F5185] font-medium hover:underline disabled:opacity-50"
               >
-                {forgotLoading ? 'Sending...' : 'Forgot password?'}
+                {forgotLoading ? "Sending..." : "Forgot password?"}
               </button>
             </div>
 
@@ -190,7 +201,13 @@ export function LoginPage({
               disabled={loading}
               className="w-full bg-[#4A5FAF] hover:bg-[#3E529D] text-white font-semibold py-2.5 rounded-xl transition-all flex items-center justify-center gap-2 disabled:opacity-50"
             >
-              {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <>Sign In <ArrowRight className="w-4 h-4" /></>}
+              {loading ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <>
+                  Sign In <ArrowRight className="w-4 h-4" />
+                </>
+              )}
             </button>
           </form>
 
@@ -203,15 +220,21 @@ export function LoginPage({
 
           {/* Social */}
           <div className="grid grid-cols-2 gap-2">
-            <button 
+            <button
               type="button"
               onClick={onGoogleLogin}
               disabled={googleLoading}
               className="flex items-center justify-center gap-2 bg-white border border-slate-200 rounded-xl py-2 text-sm font-medium hover:bg-slate-50 transition-all disabled:opacity-50"
             >
-              {googleLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <><span className="text-lg">G</span> Google</>}
+              {googleLoading ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <>
+                  <span className="text-lg">G</span> Google
+                </>
+              )}
             </button>
-            <button 
+            <button
               type="button"
               onClick={onGitHubLogin}
               disabled={githubLoading}
@@ -225,7 +248,7 @@ export function LoginPage({
           <p className="text-center text-sm text-slate-500 mt-6">
             Don't have an account?{" "}
             <button onClick={onSignUp} className="text-[#F54476] font-semibold hover:underline">
-              Start free trial
+              Request Early Access
             </button>
           </p>
         </motion.div>
