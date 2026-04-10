@@ -18,5 +18,6 @@ export const ExplainButton = () => null;
 export const CognitiveToolbar = () => null;
 export const CommandPaletteTrigger = () => null;
 
-// Main L2 Layer (event-driven)
-export { CognitiveLayer, openCognitiveLayer, openEvidence } from "./CognitiveLayer";
+// Main L2 Layer — CognitiveLayer.tsx moved to _deprecated/l2-components/
+// export { CognitiveLayer, openCognitiveLayer, openEvidence } from "./CognitiveLayer";
+// Active L2 drawer: l2-drawer-animated.tsx (imported directly by workspace-shell-new)

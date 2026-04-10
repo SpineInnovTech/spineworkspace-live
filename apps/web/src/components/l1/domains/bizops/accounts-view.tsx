@@ -18,7 +18,7 @@ import {
   CheckCircle,
   Loader2,
 } from "lucide-react";
-import { useSpineEntities } from "@/components/l2/spine/spine-client";
+import { useWorkspaceEntities } from "@/hooks/use-workspace-entities";
 import { ProvenanceBadge } from "@/components/l2/spine/readiness-bar";
 
 interface Account {
@@ -57,7 +57,7 @@ export function AccountsView() {
   const [searchQuery, setSearchQuery] = useState("");
   const [tierFilter, setTierFilter] = useState("all");
 
-  const { data: spineAccounts, loading: spineLoading } = useSpineEntities<Account>("accounts");
+  const { data: spineAccounts, isLoading: spineLoading } = useWorkspaceEntities<Account>("account");
   const accounts: Account[] = spineAccounts || [];
 
   const filtered = accounts.filter((a) => {

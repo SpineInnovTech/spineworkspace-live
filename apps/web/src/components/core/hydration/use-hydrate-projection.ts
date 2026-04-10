@@ -1,66 +1,60 @@
 /**
- * useHydrateProjection — Migration Bridge Hook
+ * useHydrateProjection — Simplified Projection Hook
  *
- * Drop-in replacement for useSpineProjection() that routes through
- * the Hydration Fabric. Returns the same { data, loading, error } shape
- * so components can migrate one at a time without API changes.
+ * ARCHITECTURE CHANGE: Removed Hydration Fabric dependency.
+ * Now calls the Workflow BFF projection endpoint directly via apiFetch.
  *
- * Migration:
- *   BEFORE:  const { data: projection, loading, error } = useSpineProjection<T>("sales");
- *   AFTER:   const { data: projection, loading, error } = useHydrateProjection<T>("sales");
+ * Projection data = aggregated summary stats (MRR, entity counts, avg health, etc.)
+ * Entity data = raw rows — use useWorkspaceEntities / useWorkspaceEntitiesBatch for that.
  *
- * The bridge automatically maps department names to Fabric slot IDs:
- *   "sales"     → "sales.dashboard"
- *   "ops"       → "bizops.dashboard"
- *   "marketing" → "marketing.dashboard"
- *   "website"   → "website.dashboard"
- *   etc.
+ * DATA_ACCESS_PATTERNS:
+ *   - Entity reads → Supabase RPC (useWorkspaceEntities)
+ *   - Projection reads → Workflow BFF (this hook)
+ *   - Admin reads → Gateway (useAdminData)
+ *
+ * @see apps/web/src/hooks/use-workspace-entities.ts  (entity reads)
+ * @see sql-migrations/070_workspace_direct_reads.sql (entity RPC)
  */
 
-import { useHydrate } from "./hooks";
+import { useState, useEffect, useCallback } from "react";
+import { apiFetch } from "@/lib/api-client";
 
-// ─── Department → Slot ID Mapping ────────────────────────────────────────────
+// ─── Department → Projection Endpoint Mapping ────────────────────────────────
 
-const DEPARTMENT_SLOT_MAP: Record<string, string> = {
-  // Direct mappings (useSpineProjection department → Fabric slot)
-  ops: "bizops.dashboard",
-  "business-ops": "bizops.dashboard",
-  bizops: "bizops.dashboard",
-  sales: "sales.dashboard",
-  salesops: "sales.dashboard", // salesops reads from sales projection
-  "sales-ops": "sales.dashboard",
-  marketing: "marketing.dashboard",
-  website: "website.dashboard", // website has its own projection endpoint
-  cs: "customer_success.dashboard",
-  "customer-success": "customer_success.dashboard",
-  customer_success: "customer_success.dashboard",
-  revops: "revops.dashboard",
-  "rev-ops": "revops.dashboard",
-  finance: "finance.dashboard",
-  service: "service.dashboard",
-  procurement: "procurement.dashboard",
-  it: "it_admin.dashboard",
-  "it-admin": "it_admin.dashboard",
-  it_admin: "it_admin.dashboard",
-  education: "student_teacher.dashboard",
-  "student-teacher": "student_teacher.dashboard",
-  student_teacher: "student_teacher.dashboard",
-  personal: "personal.dashboard",
-  product: "product_engineering.dashboard",
-  "product-engineering": "product_engineering.dashboard",
-  product_engineering: "product_engineering.dashboard",
+const DEPARTMENT_ALIAS: Record<string, string> = {
+  ops: "BIZOPS",
+  "business-ops": "BIZOPS",
+  bizops: "BIZOPS",
+  sales: "SALES",
+  salesops: "SALES",
+  "sales-ops": "SALES",
+  marketing: "MARKETING",
+  cs: "CUSTOMER_SUCCESS",
+  "customer-success": "CUSTOMER_SUCCESS",
+  customer_success: "CUSTOMER_SUCCESS",
+  revops: "REVOPS",
+  "rev-ops": "REVOPS",
+  finance: "FINANCE",
+  service: "SERVICE",
+  procurement: "PROCUREMENT",
+  it: "IT_ADMIN",
+  "it-admin": "IT_ADMIN",
+  it_admin: "IT_ADMIN",
+  education: "STUDENT_TEACHER",
+  "student-teacher": "STUDENT_TEACHER",
+  student_teacher: "STUDENT_TEACHER",
+  personal: "PERSONAL",
+  product: "PRODUCT_ENGINEERING",
+  "product-engineering": "PRODUCT_ENGINEERING",
+  product_engineering: "PRODUCT_ENGINEERING",
 };
 
-/**
- * Resolves a department string to a Fabric slot ID.
- * Falls back to `{department}.dashboard` if no explicit mapping exists.
- */
-function resolveSlotId(department: string): string {
+function normalizeDept(department: string): string {
   const normalized = department.toLowerCase().trim();
-  return DEPARTMENT_SLOT_MAP[normalized] || `${normalized}.dashboard`;
+  return DEPARTMENT_ALIAS[normalized] || normalized.toUpperCase();
 }
 
-// ─── Bridge Hook ─────────────────────────────────────────────────────────────
+// ─── Types ───────────────────────────────────────────────────────────────────
 
 export interface HydrateProjectionResult<T> {
   /** The projection data (null while loading) */
@@ -75,28 +69,54 @@ export interface HydrateProjectionResult<T> {
   source: string | null;
 }
 
+// ─── Hook ────────────────────────────────────────────────────────────────────
+
 /**
- * Drop-in replacement for useSpineProjection().
+ * Fetch projection (aggregated summary) for a department.
+ * Calls Workflow BFF: GET /api/v1/workspace/projection/{department}
  *
- * @param department  The department/domain name (e.g. "sales", "ops", "marketing")
+ * @param department  The department/domain name (e.g. "sales", "bizops", "marketing")
  * @returns           { data, loading, error, refetch, source }
  */
 export function useHydrateProjection<T = any>(department: string): HydrateProjectionResult<T> {
-  const slotId = resolveSlotId(department);
+  const dept = normalizeDept(department);
+  const [data, setData] = useState<T | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [reloadToken, setReloadToken] = useState(0);
 
-  const { data, phase, error, refetch, provenance, isLoading } = useHydrate<T>(slotId);
+  const refetch = useCallback(() => setReloadToken((v) => v + 1), []);
 
-  return {
-    data: data ?? null,
-    loading: isLoading || phase === "idle",
-    error,
-    refetch,
-    source: provenance?.provider ?? null,
-  };
+  useEffect(() => {
+    let cancelled = false;
+    const fetchProjection = async () => {
+      setLoading(true);
+      setError(null);
+      try {
+        const result = await apiFetch<T>(
+          `/api/v1/workspace/projection/${dept}`,
+          {},
+          `Projection(${dept})`
+        );
+        if (!cancelled) setData(result);
+      } catch (e: any) {
+        if (!cancelled) setError(e?.message || `Failed to load ${dept} projection`);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    };
+    fetchProjection();
+    return () => {
+      cancelled = true;
+    };
+  }, [dept, reloadToken]);
+
+  return { data, loading, error, refetch, source: "workflow-bff" };
 }
 
 /**
  * Bridge for entity-level data (replaces useDomainTable).
+ * DEPRECATED: Use useWorkspaceEntities instead.
  *
  * @param domain  Domain name (e.g. "sales", "customer_success")
  * @param table   Entity table (e.g. "accounts", "contacts", "deals")
@@ -106,15 +126,37 @@ export function useHydrateDomainTable<T = any>(
   domain: string,
   table: string
 ): HydrateProjectionResult<T> {
-  const slotId = `${domain.toLowerCase()}.${table.toLowerCase()}`;
+  const dept = normalizeDept(domain);
+  const [data, setData] = useState<T | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [reloadToken, setReloadToken] = useState(0);
 
-  const { data, phase, error, refetch, provenance, isLoading } = useHydrate<T>(slotId);
+  const refetch = useCallback(() => setReloadToken((v) => v + 1), []);
 
-  return {
-    data: data ?? null,
-    loading: isLoading || phase === "idle",
-    error,
-    refetch,
-    source: provenance?.provider ?? null,
-  };
+  useEffect(() => {
+    let cancelled = false;
+    const load = async () => {
+      setLoading(true);
+      setError(null);
+      try {
+        const result = await apiFetch<T>(
+          `/api/v1/workspace/projection/${dept}?table=${table}`,
+          {},
+          `DomainTable(${dept}.${table})`
+        );
+        if (!cancelled) setData(result);
+      } catch (e: any) {
+        if (!cancelled) setError(e?.message || `Failed to load ${dept}.${table}`);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    };
+    load();
+    return () => {
+      cancelled = true;
+    };
+  }, [dept, table, reloadToken]);
+
+  return { data, loading, error, refetch, source: "workflow-bff" };
 }

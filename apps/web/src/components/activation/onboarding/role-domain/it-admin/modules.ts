@@ -26,4 +26,5 @@ export const itAdminDecisions = () =>
   }));
 
 // ─── Shell & Support ────────────────────────────────────────────────────────
-export const shell = () => import("@/components/l1/domains/it-admin/shell");
+// shell moved to _deprecated/domain-shells/ — no content-router key maps to shell
+// export const shell = () => import("@/components/l1/domains/it-admin/shell");

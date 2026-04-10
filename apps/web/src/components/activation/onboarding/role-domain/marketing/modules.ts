@@ -26,7 +26,8 @@ export const forms = () =>
   import("@/components/l1/domains/marketing/forms-view").then((m) => ({ default: m.FormsView }));
 export const social = () =>
   import("@/components/l1/domains/marketing/social-view").then((m) => ({ default: m.SocialView }));
-export const shell = () => import("@/components/l1/domains/marketing/shell");
+// shell moved to _deprecated/domain-shells/ — no content-router key maps to shell
+// export const shell = () => import("@/components/l1/domains/marketing/shell");
 
 // ─── Happy Path (L2) ───────────────────────────────────────────────────────
 export const marketingToday = () =>
