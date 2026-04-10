@@ -53,7 +53,7 @@ export async function getSituations(tenantId?: string): Promise<Situation[]> {
     }
 
     const data = await response.json();
-    return data.situations || [];
+    return data.data || data.situations || [];
   } catch (error) {
     console.error("Error fetching situations:", error);
     return [];
@@ -98,8 +98,8 @@ export async function triggerAnalysis(tenantId: string): Promise<boolean> {
         "x-tenant-id": tenantId,
       },
       body: JSON.stringify({
-        intent: "Analyze all domains",
-        domains: ["sales", "marketing", "cs", "ops", "product"],
+        entity_type: "workspace",
+        entity_id: tenantId,
       }),
     });
 

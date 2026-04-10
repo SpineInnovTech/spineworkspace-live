@@ -227,8 +227,10 @@ export function useSignals(filters?: Record<string, any>) {
 export function useSituations(filters?: Record<string, any>) {
   const qs = filters ? "?" + new URLSearchParams(filters as any).toString() : "";
   const result = useCognitiveData(`/api/v1/intelligence/situations${qs}`);
+  // API returns envelope { data: Situation[] } — unwrap .data
+  const envelope = result.data as { data?: Situation[] } | null;
   return {
-    situations: (result.data as Situation[] | null) || [],
+    situations: envelope?.data || [],
     isLoading: result.isLoading,
     error: result.error,
     refresh: result.refetch,
@@ -255,8 +257,10 @@ export function useEvidence(entityType?: string, entityId?: string) {
 export function useAuditLog(resourceId?: string) {
   const qs = resourceId ? `?entity_id=${resourceId}` : "";
   const result = useCognitiveData(`/api/v1/cognitive/audit${qs}`);
+  // API returns envelope { entries: AuditEntry[] } — unwrap .entries
+  const envelope = result.data as { entries?: AuditEntry[] } | null;
   return {
-    logs: (result.data as AuditEntry[] | null) || [],
+    logs: envelope?.entries || [],
     isLoading: result.isLoading,
     error: result.error,
     refresh: result.refetch,
@@ -266,8 +270,10 @@ export function useAuditLog(resourceId?: string) {
 // ─── IQ Sessions (v3.6 §22.1 → ⑤ Knowledge) ───────────────────────────────
 export function useIQSessions() {
   const result = useCognitiveData("/api/v1/knowledge/sessions");
+  // API may return { data: IQSession[] } or { items: IQSession[] } — try both
+  const envelope = result.data as { data?: IQSession[]; items?: IQSession[] } | null;
   return {
-    sessions: (result.data as IQSession[] | null) || [],
+    sessions: envelope?.data || envelope?.items || [],
     isLoading: result.isLoading,
     error: result.error,
     refresh: result.refetch,
@@ -278,8 +284,10 @@ export function useIQSessions() {
 export function useMemories(query?: string) {
   const qs = query ? `?q=${encodeURIComponent(query)}` : "";
   const result = useCognitiveData(`/api/v1/cognitive/memories${qs}`);
+  // Knowledge API returns { success, data: MemoryObject[], correlation_id } — unwrap .data
+  const envelope = result.data as { data?: MemoryObject[]; memories?: MemoryObject[] } | null;
   return {
-    memories: (result.data as MemoryObject[] | null) || [],
+    memories: envelope?.data || envelope?.memories || [],
     isLoading: result.isLoading,
     error: result.error,
     refresh: result.refetch,

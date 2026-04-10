@@ -160,6 +160,109 @@ const FALLBACK_DATA: Record<AcceleratorType, any> = {
   } as DataQualityData,
 };
 
+// ── API → Frontend transform adapters ────────────────────────────────────────
+// The Think service returns different field names/structures than the frontend
+// interfaces. These adapters centralize the mapping so components don't break.
+
+function transformHealthScore(raw: any): HealthScoreData {
+  return {
+    score: raw.score ?? 0,
+    trend: raw.trend ?? "stable",
+    factors: (raw.factors || []).map((f: any) => ({
+      name: f.name,
+      impact: f.weight ?? f.impact ?? 0,
+      direction: (f.value ?? 0) >= 50 ? ("positive" as const) : ("negative" as const),
+    })),
+    entityId: raw.entityId,
+  };
+}
+
+function transformChurnPrediction(raw: any): ChurnPredictionData {
+  return {
+    riskScore: raw.riskScore ?? 0,
+    riskLevel: raw.riskBand ?? raw.riskLevel ?? "low",
+    predictedChurnDate: raw.predictedChurnDate,
+    topFactors: (raw.factors || raw.topFactors || []).map((f: any) => ({
+      name: f.name,
+      weight: f.weight ?? 0,
+    })),
+    confidence: raw.confidence ?? 0,
+  };
+}
+
+function transformRevenueForecast(raw: any): RevenueForecastData {
+  return {
+    forecastedMrr: raw.weightedForecast ?? raw.forecastedMrr ?? 0,
+    forecastedArr: (raw.weightedForecast ?? 0) * 12 || raw.forecastedArr || 0,
+    nrr: raw.nrr ?? 100,
+    grr: raw.grr ?? 95,
+    growthRate: raw.growthRate ?? 0,
+    period: raw.period ?? "current",
+    confidence: raw.confidence ?? 0,
+  };
+}
+
+function transformPipelineVelocity(raw: any): PipelineVelocityData {
+  // API returns stageConversions as Record<string,number>, frontend expects Array<{stage,rate}>
+  const conversions = raw.stageConversions || {};
+  const stageConversion = Object.entries(conversions).map(([stage, rate]) => ({
+    stage,
+    rate: rate as number,
+  }));
+  return {
+    avgDealCycle: raw.avgDaysToClose ?? raw.avgDealCycle ?? 0,
+    winRate: raw.winRate ?? (conversions.closed_won || 0),
+    avgDealSize: raw.avgDealSize ?? 0,
+    velocity: raw.velocity ?? 0,
+    trend: raw.trend ?? "stable",
+    stageConversion,
+  };
+}
+
+function transformNpsAnalysis(raw: any): NpsAnalysisData {
+  // API nests promoters/passives/detractors inside distribution{}
+  const dist = raw.distribution || {};
+  return {
+    score: raw.npsScore ?? raw.score ?? 0,
+    promoters: dist.promoters ?? raw.promoters ?? 0,
+    passives: dist.passives ?? raw.passives ?? 0,
+    detractors: dist.detractors ?? raw.detractors ?? 0,
+    trend: raw.trend ?? "stable",
+    themes: (raw.topDrivers || raw.themes || []).map((d: any) => ({
+      topic: d.factor ?? d.topic ?? "",
+      sentiment: (d.impact ?? 0) > 0 ? ("positive" as const) : ("negative" as const),
+      count: d.count ?? Math.round((d.impact ?? 0) * 100),
+    })),
+  };
+}
+
+function transformDataQuality(raw: any): DataQualityData {
+  // API nests scores inside dimensions{}
+  const dims = raw.dimensions || {};
+  return {
+    overallScore: raw.overallScore ?? 0,
+    completeness: dims.completeness ?? raw.completeness ?? 0,
+    accuracy: dims.accuracy ?? raw.accuracy ?? 0,
+    freshness: dims.freshness ?? raw.freshness ?? 0,
+    consistency: dims.consistency ?? raw.consistency ?? 0,
+    issues: (raw.topIssues || raw.issues || []).map((i: any) => ({
+      field: i.field ?? "",
+      type: i.issue ?? i.type ?? "",
+      count: i.count ?? 1,
+      severity: i.severity ?? "low",
+    })),
+  };
+}
+
+const TRANSFORM_MAP: Record<AcceleratorType, (raw: any) => any> = {
+  health_score: transformHealthScore,
+  churn_prediction: transformChurnPrediction,
+  revenue_forecast: transformRevenueForecast,
+  pipeline_velocity: transformPipelineVelocity,
+  nps_analysis: transformNpsAnalysis,
+  data_quality: transformDataQuality,
+};
+
 // ── Hook ─────────────────────────────────────────────────────────────────────
 
 export function useAccelerator<T = any>(
@@ -187,7 +290,10 @@ export function useAccelerator<T = any>(
       const result = await apiFn(params);
 
       if (!controller.signal.aborted) {
-        setData((result as T) ?? (FALLBACK_DATA[type] as T));
+        // Transform API response shape → frontend interface shape
+        const transform = TRANSFORM_MAP[type];
+        const transformed = result ? transform(result) : FALLBACK_DATA[type];
+        setData((transformed as T) ?? (FALLBACK_DATA[type] as T));
         setLastUpdated(Date.now());
       }
     } catch (err: any) {
