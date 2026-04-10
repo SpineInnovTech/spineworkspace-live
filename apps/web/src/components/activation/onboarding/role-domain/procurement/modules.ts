@@ -11,8 +11,28 @@
 // ─── Core Views ─────────────────────────────────────────────────────
 export const dashboard = () => import("@/components/l1/domains/procurement/dashboard");
 export const renewals = () => import("@/components/l1/domains/procurement/renewals-view");
-// shell moved to _deprecated/domain-shells/ — no content-router key maps to shell
-// export const shell = () => import("@/components/l1/domains/procurement/shell");
+
+// ─── Individual Procurement Views (from procurement-views.tsx) ──────
+export const vendors = () =>
+  import("@/components/l1/domains/procurement/procurement-views").then((m) => ({
+    default: m.VendorsView,
+  }));
+export const orders = () =>
+  import("@/components/l1/domains/procurement/procurement-views").then((m) => ({
+    default: m.OrdersView,
+  }));
+export const contracts = () =>
+  import("@/components/l1/domains/procurement/procurement-views").then((m) => ({
+    default: m.ContractsView,
+  }));
+export const spend = () =>
+  import("@/components/l1/domains/procurement/procurement-views").then((m) => ({
+    default: m.SpendView,
+  }));
+export const savings = () =>
+  import("@/components/l1/domains/procurement/procurement-views").then((m) => ({
+    default: m.SavingsView,
+  }));
 
 // ─── Happy Path (L2) ───────────────────────────────────────────────────────
 export const procurementToday = () =>
