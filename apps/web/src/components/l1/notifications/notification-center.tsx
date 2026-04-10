@@ -47,159 +47,105 @@ export interface Notification {
   actorInitials?: string;
 }
 
-const initialNotifications: Notification[] = [
-  {
-    id: "n1",
-    type: "critical",
-    category: "workflow",
-    title: "Workflow Error: Marketing Attribution Sync",
-    message:
-      "Failed after 3 retries — Salesforce API rate limit exceeded. Last attempt: 5 min ago.",
-    timestamp: "5 min ago",
-    read: false,
-    actionLabel: "View Workflow",
-    actionTarget: { module: "Workflows", view: "" },
-    actor: "System",
-    actorInitials: "SY",
-  },
-  {
-    id: "n2",
-    type: "warning",
-    category: "approval",
-    title: "Approval Pending: Role Change Request",
-    message: "Priya Sharma requested Admin role for Vikram Rao — requires your approval.",
-    timestamp: "12 min ago",
-    read: false,
-    actionLabel: "Review",
-    actionTarget: { module: "RBAC", view: "" },
-    actor: "Priya Sharma",
-    actorInitials: "PS",
-  },
-  {
-    id: "n3",
-    type: "success",
-    category: "integration",
-    title: "Salesforce → HubSpot Sync Complete",
-    message: "156 records synced successfully in the last 24 hours. No conflicts detected.",
-    timestamp: "28 min ago",
-    read: false,
-    actionLabel: "View Details",
-    actionTarget: { module: "Integrations", view: "" },
-    actor: "System",
-    actorInitials: "SY",
-  },
-  {
-    id: "n4",
-    type: "warning",
-    category: "rbac",
-    title: "MFA Not Enabled: Rajesh Menon",
-    message: "User has not enabled MFA after 7 days. Security policy requires enforcement.",
-    timestamp: "1h ago",
-    read: false,
-    actionLabel: "Manage User",
-    actionTarget: { module: "Team", view: "" },
-    actor: "System",
-    actorInitials: "SY",
-  },
-  {
-    id: "n5",
-    type: "info",
-    category: "sales",
-    title: "Deal Stage Changed: Acme Corp Enterprise",
-    message: "Moved from 'Proposal' to 'Negotiation' by Vikram Rao — $240K deal value.",
-    timestamp: "2h ago",
-    read: false,
-    actionLabel: "View Deal",
-    actionTarget: { module: "Deals", view: "" },
-    actor: "Vikram Rao",
-    actorInitials: "VR",
-  },
-  {
-    id: "n6",
-    type: "success",
-    category: "workflow",
-    title: "Churn Prediction Pipeline Completed",
-    message: "Daily churn scoring complete — 3 accounts flagged at high risk (>70% probability).",
-    timestamp: "3h ago",
-    read: true,
-    actionLabel: "View Pipeline",
-    actionTarget: { module: "Workflows", view: "" },
-    actor: "AI Engine",
-    actorInitials: "AI",
-  },
-  {
-    id: "n7",
-    type: "info",
-    category: "marketing",
-    title: "Campaign Published: Q1 APAC Webinar Series",
-    message: "Email campaign sent to 2,450 contacts. Open tracking enabled.",
-    timestamp: "4h ago",
-    read: true,
-    actionLabel: "View Campaign",
-    actionTarget: { module: "Campaigns", view: "" },
-    actor: "Deepak Joshi",
-    actorInitials: "DJ",
-  },
-  {
-    id: "n8",
-    type: "warning",
-    category: "system",
-    title: "Renewal Risk: TechFlow Solutions",
-    message: "Health score dropped to 52 — renewal in 28 days. Recommended: schedule QBR.",
-    timestamp: "5h ago",
-    read: true,
-    actionLabel: "View Account",
-    actionTarget: { module: "Accounts", view: "" },
-    actor: "AI Engine",
-    actorInitials: "AI",
-  },
-  {
-    id: "n9",
-    type: "info",
-    category: "approval",
-    title: "Permission Change Approved",
-    message: "Your request to enable export_data for the Analyst role was approved by Arun Kumar.",
-    timestamp: "6h ago",
-    read: true,
-    actor: "Arun Kumar",
-    actorInitials: "AK",
-  },
-  {
-    id: "n10",
-    type: "info",
-    category: "website",
-    title: "SEO Score Updated",
-    message: "Overall site health improved to 87/100. 3 new issues detected on blog pages.",
-    timestamp: "8h ago",
-    read: true,
-    actionLabel: "View SEO",
-    actionTarget: { module: "SEO", view: "" },
-    actor: "System",
-    actorInitials: "SY",
-  },
-  {
-    id: "n11",
-    type: "success",
-    category: "approval",
-    title: "Field Access Change Approved",
-    message: "Revenue field masking for CS Lead role has been approved and applied.",
-    timestamp: "1d ago",
-    read: true,
-    actor: "Arun Kumar",
-    actorInitials: "AK",
-  },
-  {
-    id: "n12",
-    type: "info",
-    category: "system",
-    title: "Workspace Backup Completed",
-    message: "Daily backup for APAC India workspace completed successfully. 12.4GB total.",
-    timestamp: "1d ago",
-    read: true,
-    actor: "System",
-    actorInitials: "SY",
-  },
-];
+/** Response shape from Think service GET /v1/signals */
+interface SignalsResponse {
+  data?: Array<{
+    id: string;
+    tenant_id?: string;
+    signal_type?: string;
+    severity?: "info" | "warning" | "critical";
+    source?: string;
+    entity_type?: string | null;
+    entity_id?: string | null;
+    title?: string;
+    description?: string | null;
+    metadata?: any;
+    acknowledged_by?: string | null;
+    acknowledged_at?: string | null;
+    resolved_at?: string | null;
+    created_at?: string;
+    expires_at?: string | null;
+  }>;
+  recent_signals?: any[];
+  signal_count?: number;
+  unread_count?: number;
+  active_situations?: number;
+}
+
+/** Map entity_type from signal to notification category */
+function entityTypeToCategory(
+  entityType: string | null | undefined,
+  signalType: string | undefined
+): Notification["category"] {
+  if (!entityType && signalType) {
+    // Infer from signal_type keywords
+    if (/workflow|pipeline|sync/i.test(signalType)) return "workflow";
+    if (/approval|role|permission/i.test(signalType)) return "approval";
+    if (/churn|health|risk|renewal/i.test(signalType)) return "sales";
+    if (/campaign|email|marketing/i.test(signalType)) return "marketing";
+    if (/security|mfa|auth/i.test(signalType)) return "rbac";
+    if (/seo|website/i.test(signalType)) return "website";
+  }
+  switch (entityType) {
+    case "account":
+    case "contact":
+    case "deal":
+    case "opportunity":
+    case "lead":
+      return "sales";
+    case "campaign":
+    case "email_campaign":
+      return "marketing";
+    case "ticket":
+    case "case":
+    case "connector":
+      return "integration";
+    case "workflow":
+    case "pipeline":
+      return "workflow";
+    case "role":
+    case "permission":
+    case "user":
+      return "rbac";
+    case "approval":
+      return "approval";
+    case "website":
+    case "page":
+      return "website";
+    default:
+      return "system";
+  }
+}
+
+/** Format a timestamp as relative time (e.g. "5 min ago", "2h ago") */
+function relativeTime(dateStr: string | undefined): string {
+  if (!dateStr) return "Just now";
+  const now = Date.now();
+  const then = new Date(dateStr).getTime();
+  if (isNaN(then)) return "Just now";
+  const diffMs = now - then;
+  const diffMin = Math.floor(diffMs / 60000);
+  if (diffMin < 1) return "Just now";
+  if (diffMin < 60) return `${diffMin} min ago`;
+  const diffHr = Math.floor(diffMin / 60);
+  if (diffHr < 24) return `${diffHr}h ago`;
+  const diffDay = Math.floor(diffHr / 24);
+  return `${diffDay}d ago`;
+}
+
+/** Extract initials from a source/actor string */
+function toInitials(source: string | undefined): string {
+  if (!source) return "SY";
+  if (source === "pipeline" || source === "system") return "SY";
+  if (source === "ai" || source === "python_intelligence") return "AI";
+  return (
+    source
+      .split(/[\s_-]+/)
+      .map((w) => w[0]?.toUpperCase() || "")
+      .join("")
+      .slice(0, 2) || "SY"
+  );
+}
 
 const typeConfig: Record<
   string,
@@ -236,36 +182,41 @@ export function NotificationCenter({ isOpen, onClose, onNavigate }: Notification
   const [liveNotifications, setLiveNotifications] = useState<Notification[]>([]);
   const panelRef = useRef<HTMLDivElement>(null);
 
-  // Fetch real signals from Twin/Intelligence API
+  // Fetch real signals from Think service via Gateway
   const fetchSignals = useCallback(async () => {
     try {
-      const res = await apiFetch<{ signals?: any[] }>(
-        "/api/v1/intelligence/signals",
+      const res = await apiFetch<SignalsResponse>(
+        "/api/v1/intelligence/signals?limit=50",
         {},
         "NotificationSignals"
       );
-      const signals = res.signals || [];
-      const mapped: Notification[] = signals.map((s: any) => ({
+      const signals = res.data || res.recent_signals || [];
+      const mapped: Notification[] = signals.map((s) => ({
         id: s.id || `signal-${Date.now()}-${Math.random()}`,
         type:
           s.severity === "critical"
             ? ("critical" as const)
-            : s.severity === "high"
+            : s.severity === "warning"
               ? ("warning" as const)
-              : ("info" as const),
-        category: "system" as const,
+              : s.resolved_at
+                ? ("success" as const)
+                : ("info" as const),
+        category: entityTypeToCategory(s.entity_type, s.signal_type),
         title: s.title || s.signal_type || "Signal",
         message: s.description || `${s.entity_type || "Entity"} signal detected`,
-        timestamp: s.created_at ? new Date(s.created_at).toLocaleString() : "Just now",
-        read: false,
-        actionLabel: "View",
-        actor: s.generated_by || "Twin",
-        actorInitials: "TW",
+        timestamp: relativeTime(s.created_at),
+        read: !!s.acknowledged_at,
+        actionLabel: s.entity_id ? "View" : undefined,
+        actionTarget: s.entity_type
+          ? { module: s.entity_type, view: s.entity_id || "" }
+          : undefined,
+        actor: s.source || "System",
+        actorInitials: toInitials(s.source),
       }));
-      setNotifications(mapped.length > 0 ? mapped : initialNotifications);
+      setNotifications(mapped);
     } catch {
-      // Fallback to demo notifications if API fails
-      setNotifications(initialNotifications);
+      // API unavailable — show empty state (no mock data in production)
+      setNotifications([]);
     }
   }, []);
 

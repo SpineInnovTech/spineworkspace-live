@@ -275,12 +275,12 @@ export function WorkspaceShellNew({
   useEffect(() => {
     const fetchCount = async () => {
       try {
-        const res = await apiFetch<{ signals?: any[] }>(
-          "/api/v1/intelligence/signals",
+        const res = await apiFetch<{ signal_count?: number; unread_count?: number; data?: any[] }>(
+          "/api/v1/intelligence/signals?limit=1",
           {},
           "SignalCount"
         );
-        setSignalCount(res.signals?.length || 0);
+        setSignalCount(res.unread_count ?? res.signal_count ?? res.data?.length ?? 0);
       } catch {
         /* silent */
       }

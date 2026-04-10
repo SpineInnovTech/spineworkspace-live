@@ -25,6 +25,15 @@ export interface UseSignalsResult {
   refetch: () => Promise<void>;
 }
 
+/** Response envelope from Think service GET /v1/signals */
+interface SignalsEnvelope {
+  data?: Signal[];
+  recent_signals?: Signal[];
+  signal_count?: number;
+  unread_count?: number;
+  active_situations?: number;
+}
+
 export function useSignals(filters?: string | Record<string, any>): UseSignalsResult {
   const [signals, setSignals] = useState<Signal[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -48,13 +57,15 @@ export function useSignals(filters?: string | Record<string, any>): UseSignalsRe
         qs = "?" + new URLSearchParams(filters as any).toString();
       }
 
-      const data = await apiFetch<Signal[]>(
+      const envelope = await apiFetch<SignalsEnvelope>(
         `/api/v1/intelligence/signals${qs}`,
         { signal: controller.signal },
         "Signals"
       );
       if (!controller.signal.aborted) {
-        setSignals(Array.isArray(data) ? data : []);
+        // Unwrap envelope — API returns { data: Signal[], ... }
+        const rows = envelope.data || envelope.recent_signals || [];
+        setSignals(Array.isArray(rows) ? rows : []);
       }
     } catch (err: any) {
       if (err?.name === "AbortError") return;
