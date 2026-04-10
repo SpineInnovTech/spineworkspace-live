@@ -42,7 +42,7 @@ The data was there — in the CRM, in the support tool, in the billing system. B
 
 You've used ChatGPT or Copilot. It sounds confident. But half the time it's wrong. It invents data, forgets what you told it, and gives different answers to the same question. You can't run a business on guesses.
 
-**What IntegrateWise does:** Every insight comes with evidence — which data, from which tool, how recent. And when AI learns something new about your business, it doesn't just write it down automatically. It asks you first. You approve what's true. You reject what's not. Only verified facts enter the system. Every AI you use (Claude, GPT, Gemini — any of them) reads from the same verified knowledge. No hallucinations. No guesses.
+**What IntegrateWise does:** Every insight comes with evidence — which data, from which tool, how recent. And when AI learns something new about your business, it doesn't just write it down automatically. It asks you first. You approve what's true. You reject what's not. Only verified facts enter the system. As multi-AI support rolls out, any AI you use — Claude, GPT, Gemini — will read from the same verified knowledge. No hallucinations. No guesses.
 
 **Use cases:**
 
@@ -57,13 +57,13 @@ You've used ChatGPT or Copilot. It sounds confident. But half the time it's wron
 
 One person uses Claude. Another uses ChatGPT. A third uses Gemini. Each AI has its own memory. None of them share context. Your team's knowledge is scattered across AI conversations that nobody else can see.
 
-**What IntegrateWise does:** One shared knowledge base that every AI reads from. When someone discovers something important in a Claude conversation, it gets verified and added to the shared knowledge. Now every AI — and every team member — has the same context. Knowledge compounds over time instead of getting lost in chat histories.
+**What IntegrateWise does:** One shared knowledge base that every AI reads from. When someone discovers something important in an AI conversation, it gets verified and added to the shared knowledge. Now every team member has the same context. As multi-AI integration rolls out, any AI tool will read from this same verified base. Knowledge compounds over time instead of getting lost in chat histories.
 
 **Use cases:**
 
-- CSM discovers in a ChatGPT session that the client is considering a competitor → verified, added to account knowledge → every team member and every AI now knows this
-- Founder makes a strategic decision in a Claude conversation → verified, becomes organizational memory → new hires and new AI tools inherit this context
-- CA learns a client's tax preference during a Gemini session → verified, linked to client profile → next year's filing already knows this
+- CSM discovers in an AI session that the client is considering a competitor → verified, added to account knowledge → every team member now knows this
+- Founder makes a strategic decision during an AI conversation → verified, becomes organizational memory → new hires inherit this context
+- CA learns a client's tax preference during an AI session → verified, linked to client profile → next year's filing already knows this
 
 ---
 
@@ -73,7 +73,7 @@ One person uses Claude. Another uses ChatGPT. A third uses Gemini. Each AI has i
 
 _Technical: 51+ connectors, OAuth 2.0, 8-stage pipeline, Spine_
 
-You connect Salesforce, Slack, Stripe, Jira — whatever you use. IntegrateWise pulls in your data, cleans it up, removes duplicates, and organizes it. You don't configure anything. It just works. New data syncs automatically — every hour, every 15 minutes, or in real-time depending on your plan.
+You connect Salesforce, Slack, Stripe, Jira — whatever you use. IntegrateWise pulls in your data, cleans it up, removes duplicates, and organizes it. You don't configure anything. It just works. New data syncs automatically — every 4 hours, every hour, or every 15 minutes depending on your plan.
 
 ---
 
@@ -104,7 +104,7 @@ Every alert comes with evidence. Not a guess. Not a rule you configured. The sys
 
 _Technical: TruthLayer, Triage Bot, approval-gated memory, Flow C_
 
-Every other AI writes to its memory automatically. It guesses, infers, and sometimes invents. IntegrateWise is different: when AI discovers something about your business, it proposes it to you first. You see what it found, where it came from, and how confident it is. You approve, reject, or edit. Only what you confirm becomes part of your business knowledge.
+Most AI tools that save memory do it automatically — without asking if it's right. They guess, infer, and sometimes invent. IntegrateWise is different: when AI discovers something about your business, it proposes it to you first. You see what it found, where it came from, and how confident it is. You approve, reject, or edit. Only what you confirm becomes part of your business knowledge.
 
 This means:
 
@@ -131,7 +131,7 @@ _Technical: HITL, Govern, Act, approval workflows_
 
 The AI doesn't just observe — it suggests what to do. "Draft a renewal reminder." "Schedule a check-in call." "Flag this for the team." But it never acts on its own. You see the proposal, the evidence, and the reasoning. You approve, modify, or dismiss. Only then does the action happen.
 
-When an action executes (like creating a task in Jira or sending an email), the result flows back into the system. The AI sees what happened and learns from it. Next time, its suggestions are better.
+When an action executes (like creating a task or sending a reminder), the result flows back into the system. The AI sees what happened and learns from it. Next time, its suggestions are better.
 
 ---
 
@@ -145,7 +145,7 @@ _Technical: Identity Resolution, S7.5, HITL merge_
 
 ### "Works for your industry, not just SaaS"
 
-_Technical: 12 domain schemas, 11 industry overlays, adaptive schema_
+_Technical: 12 domain schemas, adaptive schema_
 
 During setup, you tell us your department and industry. The workspace adapts. A SaaS CSM sees accounts, health scores, and renewals. A CA sees clients, filings, and invoices. A hotel manager sees guests, bookings, and satisfaction scores. A retail business owner sees orders, payments, and credit. Same system, different lens — shaped by what matters to you.
 
@@ -169,70 +169,81 @@ Your workspace is completely separate from every other workspace. Database-level
 
 ## USE CASE STORIES (For Website / Sales)
 
-### The Founder Who Stopped Tab-Switching
+Stories are organized by the 3 doors. No product names exposed — sales attaches the right product during the conversation.
+
+### Door 1: Business Ops
+
+**The Founder Who Stopped Tab-Switching**
 
 "I used to open Stripe, then HubSpot, then Slack, then Jira, then Google Sheets — every single morning. By the time I had context on my business, an hour was gone. Now I open IntegrateWise and everything is there. Revenue, pipeline, tasks, messages, client health. One screen. The AI even tells me what needs my attention first."
 
-**Products:** OpsCore, GrowthDesk
-**Connectors:** Stripe, HubSpot, Slack, Jira, Google Workspace
+_Tools connected: Stripe, HubSpot, Slack, Jira, Google Workspace_
 
 ---
 
-### The CSM Who Caught Churn Before It Happened
-
-"We had a $125K account that looked healthy on paper. But IntegrateWise connected the dots: usage was down 42%, they had 3 open support tickets, and their champion had gone quiet. The system flagged it 6 weeks before the renewal. We intervened, saved the account, and expanded it. Without IntegrateWise, we would have found out at renewal time — too late."
-
-**Products:** SuccessPilot, ChurnShield
-**Connectors:** Salesforce, Zendesk, Amplitude, Slack
-
----
-
-### The CA Who Never Missed a Filing
-
-"I manage 50 clients. Each one has different filing deadlines, different compliance requirements, different communication preferences. I used to track everything in spreadsheets. Now IntegrateWise pulls from Tally, Google Sheets, and WhatsApp — and tells me 'Client X's GST filing is due in 7 days and they haven't responded to your last message.' I haven't missed a deadline since."
-
-**Products:** ComplianceVault, SuccessPilot
-**Connectors:** Tally, Google Sheets, WhatsApp Business, Google Calendar
-
----
-
-### The Retail Business Owner Who Sees Everything
+**The Retail Business Owner Who Sees Everything**
 
 "I run 3 shops. Orders come from WhatsApp, walk-ins, and my website. Payments come through Razorpay and UPI. Credit tracking is in Khatabook. Delivery is through Shiprocket. I used to spend 2 hours every morning just figuring out what happened yesterday. Now it's all in one dashboard. And when a regular customer stops ordering, the system tells me before I even notice."
 
-**Products:** OpsCore
-**Connectors:** WhatsApp Business, Razorpay, Google Sheets, Shiprocket
+_Tools connected: WhatsApp Business, Razorpay, Google Sheets, Shiprocket_
 
 ---
 
-### The Team That Stopped Losing AI Knowledge
+**The CA Who Never Missed a Filing**
+
+"I manage 50 clients. Each one has different filing deadlines, different compliance requirements, different communication preferences. I used to track everything in spreadsheets. Now IntegrateWise pulls from Tally, Google Sheets, and WhatsApp — and tells me 'Client X's GST filing is due in 7 days and they haven't responded to your last message.' I haven't missed a deadline since."
+
+_Tools connected: Tally, Google Sheets, WhatsApp Business, Google Calendar_
+
+---
+
+### Door 2: Account Success
+
+**The CSM Who Caught Churn Before It Happened**
+
+"We had a $125K account that looked healthy on paper. But IntegrateWise connected the dots: usage was down 42%, they had 3 open support tickets, and their champion had gone quiet. The system flagged it 6 weeks before the renewal. We intervened, saved the account, and expanded it. Without IntegrateWise, we would have found out at renewal time — too late."
+
+_Tools connected: Salesforce, Zendesk, Amplitude, Slack_
+
+---
+
+**The Team That Stopped Losing AI Knowledge**
 
 "Our team uses Claude, ChatGPT, and Gemini — different people prefer different tools. The problem was, insights from one AI conversation were invisible to everyone else. Someone would discover something important about a client in ChatGPT, and nobody else knew. Now, when anyone discovers something valuable, it goes through IntegrateWise's verification. Once approved, every AI and every team member has the same context. We stopped losing knowledge."
 
-**Products:** LifeOps (personal), SuccessCommand (team)
-**Connectors:** MCP (Claude, GPT, Gemini integration)
+_Tools connected: Salesforce, Slack, Google Workspace_
+
+---
+
+### Door 3: Personal Ops
+
+**The Freelancer Who Stopped Losing Context**
+
+"I juggle 8 clients, 3 invoicing tools, and a personal budget. Every AI I used forgot what I told it yesterday. I'd explain the same client situation to ChatGPT three times in a week. Now my verified knowledge grows every week. When I switch from Claude to Gemini, my context follows. I know which clients owe me, which deadlines are coming, and what I discussed with each one — without digging through chat histories."
+
+_Tools connected: Google Calendar, Notion, Razorpay, WhatsApp Business_
 
 ---
 
 ## FEATURE-TO-BENEFIT TRANSLATION TABLE
 
-| Technical Feature      | What the User Gets                                                            |
-| ---------------------- | ----------------------------------------------------------------------------- |
-| 51+ connectors         | Connect all your tools in minutes — no coding, no IT team needed              |
-| 8-stage pipeline       | Your data is automatically cleaned, deduplicated, and organized               |
-| Entity 360             | One complete view of any account, client, or customer                         |
-| Twin Trigger Engine    | AI watches your business and tells you what needs attention — with evidence   |
-| TruthLayer             | AI only remembers what you've confirmed — no hallucinations, no guesses       |
-| Knowledge Memory       | Your business gets smarter every day without retraining anything              |
-| HITL / Govern          | AI proposes, you decide — nothing happens without your approval               |
-| Identity Resolution    | No more duplicate records across your tools                                   |
-| 12 domain schemas      | Works for your industry — SaaS, finance, retail, education, any business      |
-| Trust Layer            | See where every data point came from and how fresh it is                      |
-| Supabase RLS           | Your data is completely isolated — no other company can see it                |
-| Progressive Hydration  | See value in minutes — connect one tool and watch your data appear            |
-| Cloudflare Workers     | Fast everywhere — your workspace loads instantly, globally                    |
-| Realtime subscriptions | Live updates — new signals and data appear without refreshing                 |
-| MCP integration        | Use any AI (Claude, GPT, Gemini) — they all read from your verified knowledge |
+| Technical Feature      | What the User Gets                                                                          |
+| ---------------------- | ------------------------------------------------------------------------------------------- |
+| 51+ connectors         | Connect all your tools in minutes — no coding, no IT team needed                            |
+| 8-stage pipeline       | Your data is automatically cleaned, deduplicated, and organized                             |
+| Entity 360             | One complete view of any account, client, or customer                                       |
+| Twin Trigger Engine    | AI watches your business and tells you what needs attention — with evidence                 |
+| TruthLayer             | AI only remembers what you've confirmed — no hallucinations, no guesses                     |
+| Knowledge Memory       | Your business gets smarter every day without retraining anything                            |
+| HITL / Govern          | AI proposes, you decide — nothing happens without your approval                             |
+| Identity Resolution    | No more duplicate records across your tools                                                 |
+| 12 domain schemas      | Works for your industry — SaaS, finance, retail, education, any business                    |
+| Trust Layer            | See where every data point came from and how fresh it is                                    |
+| Supabase RLS           | Your data is completely isolated — no other company can see it                              |
+| Progressive Hydration  | See value in minutes — connect one tool and watch your data appear                          |
+| Cloudflare Workers     | Fast everywhere — your workspace loads instantly, globally                                  |
+| Realtime subscriptions | Live updates — new signals and data appear without refreshing                               |
+| MCP integration        | Use any AI (Claude, GPT, Gemini) — they all read from your verified knowledge (coming soon) |
 
 ---
 
