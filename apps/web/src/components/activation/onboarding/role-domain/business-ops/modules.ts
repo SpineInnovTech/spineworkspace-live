@@ -45,7 +45,7 @@ export const approvalWorkflows = () => import("@/components/l1/admin/approval-wo
 export const integrationsHub = () => import("@/components/connectivity/integrations-hub");
 export const auditLogs = () =>
   import("@/components/l1/domains/it-admin/it-admin-views").then((m) => ({
-    default: m.ITAuditLogsView,
+    default: m.IncidentsView,
   }));
 
 // ─── IT Admin Happy Path (L2) ──────────────────────────────────────────────

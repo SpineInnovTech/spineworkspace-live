@@ -279,12 +279,22 @@ const SERVICE_MAP: Record<string, () => Promise<any>> = {
 const PROCUREMENT_MAP: Record<string, () => Promise<any>> = {
   dashboard: procurementModules.dashboard,
   renewals: procurementModules.renewals,
+  vendors: procurementModules.vendors,
+  orders: procurementModules.orders,
+  contracts: procurementModules.contracts,
+  spend: procurementModules.spend,
+  savings: procurementModules.savings,
   ...createHappyPathModules("procurement", procurementModules),
   billing: genericModules.billing,
 };
 
 const IT_ADMIN_MAP: Record<string, () => Promise<any>> = {
   dashboard: itAdminModules.dashboard,
+  systems: itAdminModules.systems,
+  incidents: itAdminModules.incidents,
+  vulnerabilities: itAdminModules.vulnerabilities,
+  certificates: itAdminModules.certificates,
+  licenses: itAdminModules.licenses,
   "it-admin-today": itAdminModules.itAdminToday,
   "it-admin-queue": itAdminModules.itAdminQueue,
   "it-admin-decisions": itAdminModules.itAdminDecisions,
@@ -294,6 +304,10 @@ const IT_ADMIN_MAP: Record<string, () => Promise<any>> = {
 const STUDENT_TEACHER_MAP: Record<string, () => Promise<any>> = {
   dashboard: studentTeacherModules.dashboard,
   "at-risk": studentTeacherModules.atRisk,
+  students: studentTeacherModules.students,
+  courses: studentTeacherModules.courses,
+  assignments: studentTeacherModules.assignments,
+  gradebook: studentTeacherModules.gradebook,
   ...createHappyPathModules("student", studentTeacherModules),
   billing: genericModules.billing,
 };
