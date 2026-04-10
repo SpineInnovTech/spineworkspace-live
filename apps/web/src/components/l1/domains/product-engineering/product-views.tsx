@@ -1,5 +1,5 @@
 /**
- * Product Engineering Inner Views — Roadmap, Features, Bugs, Sprints, Tasks, Releases
+ * Product Engineering Inner Views — Roadmap, Features, Bugs, Sprints, Tasks, Releases, Analytics, Feedback
  * All data from Spine SSOT product_engineering projection.
  */
 import { useState, useMemo } from "react";
@@ -21,6 +21,11 @@ import {
   Filter,
   GitPullRequest,
   BarChart3,
+  Activity,
+  Users,
+  MessageSquare,
+  Star,
+  ThumbsUp,
 } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
@@ -605,6 +610,336 @@ export function ProductReleasesView() {
             </p>
           )}
         </div>
+      </div>
+    </div>
+  );
+}
+
+/* ═══════════ Engineering Analytics ═══════════ */
+export function ProductAnalyticsView() {
+  const { data: proj } = useHydrateProjection<any>("product_engineering");
+  const metrics = proj?.pe_metrics || proj?.metrics || [];
+  const releases = proj?.releases || [];
+  const bugs = proj?.bugs || [];
+  const sprints = proj?.sprints || [];
+  const pullRequests = proj?.pull_requests || proj?.pullRequests || [];
+
+  // Derive analytics from available projection data
+  const deploymentCount = releases.filter(
+    (r: any) => r.status === "released" || r.status === "deployed"
+  ).length;
+  const activeSprints = sprints.filter((s: any) => s.status === "active").length;
+  const openBugs = bugs.filter(
+    (b: any) => b.status === "open" || b.status === "in_progress"
+  ).length;
+  const mergedPRs = pullRequests.filter((pr: any) => pr.status === "merged").length;
+
+  // Build sparkline-style data from metrics if available
+  const trendData = useMemo(() => {
+    if (metrics.length > 0) {
+      return metrics.slice(-8).map((m: any, i: number) => ({
+        name: m.period || `W${i + 1}`,
+        deployments: m.deployments || 0,
+        velocity: m.velocity || 0,
+        bugs: m.bugs_opened || 0,
+      }));
+    }
+    return [];
+  }, [metrics]);
+
+  const summaryCards = [
+    {
+      label: "Deployments",
+      value: deploymentCount > 0 ? String(deploymentCount) : "—",
+      color: "var(--iw-success)",
+      icon: Rocket,
+      sub: "Releases shipped",
+    },
+    {
+      label: "Active Sprints",
+      value: activeSprints > 0 ? String(activeSprints) : "—",
+      color: "var(--iw-blue)",
+      icon: Zap,
+      sub: "In progress",
+    },
+    {
+      label: "Open Bugs",
+      value: openBugs > 0 ? String(openBugs) : "—",
+      color: openBugs > 10 ? "var(--iw-error)" : "var(--iw-warning)",
+      icon: Bug,
+      sub: "Needs attention",
+    },
+    {
+      label: "Merged PRs",
+      value: mergedPRs > 0 ? String(mergedPRs) : "—",
+      color: "var(--iw-purple)",
+      icon: GitPullRequest,
+      sub: "Code reviews completed",
+    },
+  ];
+
+  return (
+    <div className="p-6 space-y-6 overflow-y-auto h-full">
+      <div>
+        <h2 className="text-lg" style={{ fontWeight: 600 }}>
+          Engineering Analytics
+        </h2>
+        <p className="text-sm text-muted-foreground mt-1">
+          Development metrics and performance data
+        </p>
+      </div>
+
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        {summaryCards.map((card) => (
+          <div key={card.label} className="bg-card border border-border rounded-xl p-4">
+            <div className="flex items-center gap-2 mb-2">
+              <card.icon className="w-4 h-4" style={{ color: card.color }} />
+              <p className="text-xs text-muted-foreground">{card.label}</p>
+            </div>
+            <p className="text-xl" style={{ fontWeight: 700, color: card.color }}>
+              {card.value}
+            </p>
+            {card.sub && <p className="text-[10px] text-muted-foreground mt-0.5">{card.sub}</p>}
+          </div>
+        ))}
+      </div>
+
+      {trendData.length > 0 && (
+        <div className="bg-card border border-border rounded-xl p-4">
+          <h3 className="text-sm mb-3" style={{ fontWeight: 600 }}>
+            Velocity Trend
+          </h3>
+          <div style={{ width: "100%", height: 220 }}>
+            <ResponsiveContainer>
+              <BarChart data={trendData}>
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
+                <XAxis dataKey="name" tick={{ fill: "var(--muted-foreground)", fontSize: 10 }} />
+                <YAxis tick={{ fill: "var(--muted-foreground)", fontSize: 10 }} />
+                <Tooltip
+                  contentStyle={{
+                    background: "var(--card)",
+                    border: "1px solid var(--border)",
+                    borderRadius: 8,
+                    fontSize: 11,
+                  }}
+                />
+                <Bar dataKey="velocity" fill="var(--iw-blue)" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="deployments" fill="var(--iw-success)" radius={[4, 4, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+      )}
+
+      {/* Derived performance insights */}
+      <div className="bg-card border border-border rounded-xl p-4">
+        <h3 className="text-sm mb-3" style={{ fontWeight: 600 }}>
+          Performance Summary
+        </h3>
+        {releases.length > 0 || bugs.length > 0 || pullRequests.length > 0 ? (
+          <div className="space-y-3">
+            {[
+              {
+                label: "Deployment Frequency",
+                value: deploymentCount > 0 ? `${deploymentCount} releases` : "—",
+                icon: Rocket,
+              },
+              {
+                label: "Bug Resolution",
+                value:
+                  bugs.length > 0
+                    ? `${bugs.filter((b: any) => b.status === "resolved" || b.status === "closed").length} / ${bugs.length} resolved`
+                    : "—",
+                icon: Bug,
+              },
+              {
+                label: "PR Throughput",
+                value:
+                  pullRequests.length > 0 ? `${mergedPRs} / ${pullRequests.length} merged` : "—",
+                icon: GitPullRequest,
+              },
+            ].map((row) => (
+              <div
+                key={row.label}
+                className="flex items-center justify-between py-2 border-b border-border last:border-0"
+              >
+                <div className="flex items-center gap-2">
+                  <row.icon className="w-4 h-4 text-muted-foreground" />
+                  <span className="text-sm text-muted-foreground">{row.label}</span>
+                </div>
+                <span className="text-sm" style={{ fontWeight: 600 }}>
+                  {row.value}
+                </span>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="text-sm text-muted-foreground text-center py-8">
+            Connect your engineering tools to see performance analytics.
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ═══════════ User Feedback ═══════════ */
+export function ProductFeedbackView() {
+  const { data: proj } = useHydrateProjection<any>("product_engineering");
+  const feedback = proj?.feedback || [];
+  const [searchQuery, setSearchQuery] = useState("");
+  const [filterType, setFilterType] = useState<string>("all");
+
+  const filtered = useMemo(() => {
+    let items = feedback;
+    if (searchQuery) {
+      const q = searchQuery.toLowerCase();
+      items = items.filter(
+        (f: any) =>
+          (f.title || f.summary || "").toLowerCase().includes(q) ||
+          (f.description || f.body || "").toLowerCase().includes(q)
+      );
+    }
+    if (filterType !== "all") {
+      items = items.filter((f: any) => (f.type || f.category || "general") === filterType);
+    }
+    return items;
+  }, [feedback, searchQuery, filterType]);
+
+  const typeDistribution = useMemo(() => {
+    const dist: Record<string, number> = {};
+    feedback.forEach((f: any) => {
+      const t = f.type || f.category || "general";
+      dist[t] = (dist[t] || 0) + 1;
+    });
+    return dist;
+  }, [feedback]);
+
+  const ratingIcon = (rating: number | undefined) => {
+    if (!rating) return null;
+    if (rating >= 4) return <Star className="w-3.5 h-3.5" style={{ color: "var(--iw-warning)" }} />;
+    if (rating >= 3)
+      return <ThumbsUp className="w-3.5 h-3.5" style={{ color: "var(--iw-blue)" }} />;
+    return <AlertTriangle className="w-3.5 h-3.5" style={{ color: "var(--iw-error)" }} />;
+  };
+
+  return (
+    <div className="p-6 space-y-6 overflow-y-auto h-full">
+      <div>
+        <h2 className="text-lg" style={{ fontWeight: 600 }}>
+          User Feedback
+        </h2>
+        <p className="text-sm text-muted-foreground mt-1">
+          Collect and analyze user feedback from connected tools
+        </p>
+      </div>
+
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <MetricCard
+          label="Total Feedback"
+          value={feedback.length > 0 ? String(feedback.length) : "—"}
+          color="var(--foreground)"
+        />
+        <MetricCard
+          label="Feature Requests"
+          value={String(
+            typeDistribution["feature_request"] || typeDistribution["feature-request"] || 0
+          )}
+          color="var(--iw-blue)"
+        />
+        <MetricCard
+          label="Bug Reports"
+          value={String(typeDistribution["bug"] || typeDistribution["bug_report"] || 0)}
+          color="var(--iw-error)"
+        />
+        <MetricCard
+          label="Praise"
+          value={String(typeDistribution["praise"] || typeDistribution["positive"] || 0)}
+          color="var(--iw-success)"
+        />
+      </div>
+
+      <div className="flex items-center gap-3">
+        <div className="relative flex-1">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+          <input
+            type="text"
+            placeholder="Search feedback..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-full pl-9 pr-3 py-2 bg-secondary rounded-md text-sm border-none outline-none focus:ring-2 focus:ring-primary/20"
+          />
+        </div>
+        <select
+          value={filterType}
+          onChange={(e) => setFilterType(e.target.value)}
+          className="px-3 py-2 bg-secondary rounded-md text-sm border-none outline-none"
+        >
+          <option value="all">All Types</option>
+          {Object.keys(typeDistribution).map((t) => (
+            <option key={t} value={t}>
+              {t.replace(/[_-]/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())} (
+              {typeDistribution[t]})
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <div className="space-y-3">
+        {filtered.map((item: any) => {
+          const rating = item.rating || item.score;
+          const author = item.author || item.user || item.submitted_by || "Anonymous";
+          const itemType = item.type || item.category || "general";
+          return (
+            <div
+              key={item.id || item.feedback_id}
+              className="bg-card border border-border rounded-lg p-4 hover:shadow-md transition-all"
+            >
+              <div className="flex items-start gap-3">
+                <div className="mt-1">{ratingIcon(rating)}</div>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="text-sm truncate" style={{ fontWeight: 600 }}>
+                      {item.title || item.summary || "Untitled feedback"}
+                    </span>
+                    <span
+                      className="text-[10px] px-1.5 py-0.5 rounded capitalize ml-2 shrink-0"
+                      style={{
+                        backgroundColor: "rgba(var(--primary-rgb), 0.1)",
+                        color: "var(--primary)",
+                        fontWeight: 500,
+                      }}
+                    >
+                      {itemType.replace(/[_-]/g, " ")}
+                    </span>
+                  </div>
+                  {(item.description || item.body) && (
+                    <p className="text-xs text-muted-foreground line-clamp-2 mb-2">
+                      {item.description || item.body}
+                    </p>
+                  )}
+                  <div className="flex items-center gap-3 text-[10px] text-muted-foreground">
+                    <span>{typeof author === "string" ? author : author.name || "User"}</span>
+                    {item.created_at && (
+                      <span>{new Date(item.created_at).toLocaleDateString()}</span>
+                    )}
+                    {rating && <span>Rating: {rating}/5</span>}
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+        {filtered.length === 0 && (
+          <div className="text-center py-12">
+            <MessageSquare className="w-10 h-10 mx-auto mb-3 text-muted-foreground opacity-40" />
+            <p className="text-sm text-muted-foreground">
+              {feedback.length === 0
+                ? "No feedback yet. Connect your product tools to collect user feedback."
+                : "No feedback matches your filters."}
+            </p>
+          </div>
+        )}
       </div>
     </div>
   );
