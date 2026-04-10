@@ -6,6 +6,23 @@ Track changes, decisions, and session handoffs here.
 
 ## April 10, 2026
 
+### Phase 4 Task 3 — Product-Scoped Navigation (OpenCode session)
+
+- **SQL migration 072** (~350 lines):
+  - `tenant_products` table: tenant_id, product_id, surface, is_default (RLS tenant-scoped)
+  - `product_nav_items` table: product_id, view_id, label, icon, section, sort_order, path (public read)
+  - Backfill: every existing tenant gets `ops_core` (work) + `life_ops` (personal)
+  - Seed: nav items for all 20 products (~170 rows), grouped by section
+  - RPCs: `get_tenant_products()`, `get_product_nav_items(product_id)`
+- **Frontend hook** (`use-tenant-products.ts`): `useTenantProducts` + `useProductNav` with graceful fallback
+- **Workspace shell updated** (`workspace-shell-new.tsx`):
+  - Product-based nav with domain fallback (if migration not yet run)
+  - Dropdown shows "Personal" / "Workspace" (NOT product names — progressive sale and reveal model)
+- **Orphaned file deleted**: `bizops/views/bizops-queue-view.tsx` (not routed anywhere)
+- **Full stub audit**: all 12 domains audited — ~45 stubs, ~10 partials, ~80 wired files identified
+- **Navigation chain verification**: content-router 20/20, module registry 20/20, sidebar nav now DB-driven
+- Typecheck: 31/31 clean
+
 ### Phase 4 Task 2 — Adaptive Product Schema & 20-Product Catalog (OpenCode session)
 
 - **SQL migration 071** (~490 lines):
