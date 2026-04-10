@@ -2,17 +2,24 @@
  * Founder Ops View — Founder's daily cockpit
  */
 import React from "react";
-import { useWorkspaceEntities } from "@/hooks/use-workspace-entities";
+import { useWorkspaceEntitiesBatch } from "@/hooks/use-workspace-entities";
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import { DollarSign, TrendingUp, Users, Briefcase, CheckCircle2, Zap } from "lucide-react";
 
 export function FounderOpsView() {
   const { data: projection } = useHydrateProjection("bizops");
-  const { data: accounts } = useWorkspaceEntities("account");
-  const { data: opportunities } = useWorkspaceEntities("opportunity");
-  const { data: metrics } = useWorkspaceEntities("ops_metric");
-  const { data: insights } = useWorkspaceEntities("generated_insight");
-  const { data: tasks } = useWorkspaceEntities("task");
+  const { data: batch } = useWorkspaceEntitiesBatch([
+    "account",
+    "opportunity",
+    "ops_metric",
+    "generated_insight",
+    "task",
+  ]);
+  const accounts = batch.account ?? [];
+  const opportunities = batch.opportunity ?? [];
+  const metrics = batch.ops_metric ?? [];
+  const insights = batch.generated_insight ?? [];
+  const tasks = batch.task ?? [];
 
   const mrr = accounts.reduce((s: number, a: any) => s + (a.mrr || a.arr / 12 || 0), 0);
   const pipeline = opportunities.reduce((s: number, o: any) => s + (o.amount || o.value || 0), 0);

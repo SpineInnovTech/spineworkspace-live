@@ -2,14 +2,20 @@
  * CIO/CTO View — Technology dashboard
  */
 import React from "react";
-import { useWorkspaceEntities } from "@/hooks/use-workspace-entities";
+import { useWorkspaceEntitiesBatch } from "@/hooks/use-workspace-entities";
 import { Cpu, GitBranch, Shield, Zap, Activity, Server } from "lucide-react";
 
 export function CIOCTOView() {
-  const { data: workflows } = useWorkspaceEntities("workflow");
-  const { data: metrics } = useWorkspaceEntities("ops_metric");
-  const { data: insights } = useWorkspaceEntities("generated_insight");
-  const { data: incidents } = useWorkspaceEntities("incident");
+  const { data: batch } = useWorkspaceEntitiesBatch([
+    "workflow",
+    "ops_metric",
+    "generated_insight",
+    "incident",
+  ]);
+  const workflows = batch.workflow ?? [];
+  const metrics = batch.ops_metric ?? [];
+  const insights = batch.generated_insight ?? [];
+  const incidents = batch.incident ?? [];
 
   const techKeywords = [
     "api",

@@ -2,16 +2,24 @@
  * COO View — Operations command center
  */
 import React from "react";
-import { useWorkspaceEntities } from "@/hooks/use-workspace-entities";
+import { useWorkspaceEntitiesBatch } from "@/hooks/use-workspace-entities";
 import { Settings2, GitBranch, BarChart3, Zap, CheckCircle2, AlertTriangle } from "lucide-react";
 
 export function COOView() {
-  const { data: workflows } = useWorkspaceEntities("workflow");
-  const { data: initiatives } = useWorkspaceEntities("cross_dept_initiative");
-  const { data: kpis } = useWorkspaceEntities("kpi");
-  const { data: metrics } = useWorkspaceEntities("ops_metric");
-  const { data: insights } = useWorkspaceEntities("generated_insight");
-  const { data: tasks } = useWorkspaceEntities("task");
+  const { data: batch } = useWorkspaceEntitiesBatch([
+    "workflow",
+    "cross_dept_initiative",
+    "kpi",
+    "ops_metric",
+    "generated_insight",
+    "task",
+  ]);
+  const workflows = batch.workflow ?? [];
+  const initiatives = batch.cross_dept_initiative ?? [];
+  const kpis = batch.kpi ?? [];
+  const metrics = batch.ops_metric ?? [];
+  const insights = batch.generated_insight ?? [];
+  const tasks = batch.task ?? [];
 
   const activeWorkflows = workflows.filter(
     (w: any) => w.status === "active" || w.status === "running"

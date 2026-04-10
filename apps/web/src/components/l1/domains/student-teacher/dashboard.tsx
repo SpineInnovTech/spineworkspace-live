@@ -16,15 +16,21 @@ import {
 } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
-import { useWorkspaceEntities } from "@/hooks/use-workspace-entities";
+import { useWorkspaceEntitiesBatch } from "@/hooks/use-workspace-entities";
 import { ReadinessBar } from "@/components/l2/spine/readiness-bar";
 
 export function StudentTeacherDashboard() {
   const { data: projection, loading } = useHydrateProjection<any>("student_teacher");
-  const { data: students } = useWorkspaceEntities<any>("student");
-  const { data: courses } = useWorkspaceEntities<any>("course");
-  const { data: assignments } = useWorkspaceEntities<any>("assignment");
-  const { data: insights } = useWorkspaceEntities<any>("generated_insight");
+  const { data: batch } = useWorkspaceEntitiesBatch([
+    "student",
+    "course",
+    "assignment",
+    "generated_insight",
+  ]);
+  const students = batch.student ?? [];
+  const courses = batch.course ?? [];
+  const assignments = batch.assignment ?? [];
+  const insights = batch.generated_insight ?? [];
 
   if (loading) {
     return (

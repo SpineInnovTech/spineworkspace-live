@@ -2,14 +2,20 @@
  * CEO View — Company-wide dashboard
  */
 import React from "react";
-import { useWorkspaceEntities } from "@/hooks/use-workspace-entities";
+import { useWorkspaceEntitiesBatch } from "@/hooks/use-workspace-entities";
 import { DollarSign, TrendingUp, Users, Target, Zap, AlertTriangle } from "lucide-react";
 
 export function CEOView() {
-  const { data: accounts } = useWorkspaceEntities("account");
-  const { data: opportunities } = useWorkspaceEntities("opportunity");
-  const { data: okrs } = useWorkspaceEntities("okr");
-  const { data: insights } = useWorkspaceEntities("generated_insight");
+  const { data: batch } = useWorkspaceEntitiesBatch([
+    "account",
+    "opportunity",
+    "okr",
+    "generated_insight",
+  ]);
+  const accounts = batch.account ?? [];
+  const opportunities = batch.opportunity ?? [];
+  const okrs = batch.okr ?? [];
+  const insights = batch.generated_insight ?? [];
 
   const totalArr = accounts.reduce((s: number, a: any) => s + (a.arr || a.mrr * 12 || 0), 0);
   const pipeline = opportunities.reduce((s: number, o: any) => s + (o.amount || 0), 0);

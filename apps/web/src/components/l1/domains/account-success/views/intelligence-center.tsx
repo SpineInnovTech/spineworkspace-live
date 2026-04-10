@@ -3,15 +3,21 @@
  * Account Success Product Family
  */
 import React from "react";
-import { useWorkspaceEntities } from "@/hooks/use-workspace-entities";
+import { useWorkspaceEntitiesBatch } from "@/hooks/use-workspace-entities";
 import { BarChart3, Heart, DollarSign, AlertTriangle, Users, Zap, TrendingUp } from "lucide-react";
 import type { AccountMaster, PeopleTeam } from "../csm-intelligence-data";
 
 export function IntelligenceCenter() {
-  const { data: accounts, isLoading } = useWorkspaceEntities<AccountMaster>("account_master");
-  const { data: team } = useWorkspaceEntities<PeopleTeam>("people_team");
-  const { data: risks } = useWorkspaceEntities("risk");
-  const { data: insights } = useWorkspaceEntities("generated_insight");
+  const { data: batch, isLoading } = useWorkspaceEntitiesBatch([
+    "account_master",
+    "people_team",
+    "risk",
+    "generated_insight",
+  ]);
+  const accounts = (batch.account_master ?? []) as AccountMaster[];
+  const team = (batch.people_team ?? []) as PeopleTeam[];
+  const risks = batch.risk ?? [];
+  const insights = batch.generated_insight ?? [];
 
   const avgHealth = accounts.length
     ? Math.round(accounts.reduce((s, a) => s + (a.healthScore || 0), 0) / accounts.length)
