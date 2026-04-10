@@ -180,6 +180,12 @@ const CS_MAP: Record<string, () => Promise<any>> = {
   "csm-hub": csModules.csmAccountsHub,
   "intelligence-center": csModules.intelligenceCenter,
   "strategic-success": csModules.strategicAccountSuccess,
+  // Adaptive Product Views
+  "data-sentinel": csModules.dataSentinel,
+  "vault-guard": csModules.vaultGuard,
+  "architect-iq": csModules.architectIq,
+  "template-forge": csModules.templateForge,
+  "deal-desk": csModules.dealDesk,
   // Shared views
   "entity-browser": genericModules.entityBrowser,
   "entity-360": genericModules.entity360,
@@ -374,6 +380,11 @@ const PERSONAL_MAP: Record<string, () => Promise<any>> = {
   projects: genericModules.workflows,
   docs: genericModules.documentStorage,
   bookmarks: genericModules.bookmarks,
+  // Adaptive Product Views (Personal Space Surface)
+  "wealth-pilot": genericModules.wealthPilot,
+  "wellness-core": genericModules.wellnessCore,
+  "learning-desk": genericModules.learningDesk,
+  "relationship-map": genericModules.relationshipMap,
   "fabric-admin": genericModules.fabricAdmin,
   settings: genericModules.settings,
   billing: genericModules.billing,
@@ -433,6 +444,13 @@ function buildBizOpsMap(): Record<string, () => Promise<any>> {
     "ceo-dashboard": bizopsDomainModules.ceoView,
     "coo-dashboard": bizopsDomainModules.cooView,
     "cio-cto-dashboard": bizopsDomainModules.cioCtoView,
+    // Adaptive Product Views (Business Ops Surface)
+    "compliance-vault": bizopsDomainModules.complianceVault,
+    "vendor-guard": bizopsDomainModules.vendorGuard,
+    "partner-bridge": bizopsDomainModules.partnerBridge,
+    "growth-desk": bizopsDomainModules.growthDesk,
+    "hire-pilot": bizopsDomainModules.hirePilot,
+    "fin-pulse": bizopsDomainModules.finPulse,
     // Shared views
     "entity-browser": genericModules.entityBrowser,
     "entity-360": genericModules.entity360,

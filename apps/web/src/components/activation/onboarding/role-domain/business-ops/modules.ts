@@ -100,3 +100,21 @@ export const duplicateResolution = () =>
 
 export const knowledgeHubView = () =>
   import("@/components/l1/views/knowledge-hub").then((m) => ({ default: m.KnowledgeHub }));
+
+// ─── Adaptive Product Views (Personal Space — generic renderer) ─────────────
+export const wealthPilot = () =>
+  import("@/components/l1/domains/personal/product-views").then((m) => ({
+    default: m.WealthPilotView,
+  }));
+export const wellnessCore = () =>
+  import("@/components/l1/domains/personal/product-views").then((m) => ({
+    default: m.WellnessCoreView,
+  }));
+export const learningDesk = () =>
+  import("@/components/l1/domains/personal/product-views").then((m) => ({
+    default: m.LearningDeskView,
+  }));
+export const relationshipMap = () =>
+  import("@/components/l1/domains/personal/product-views").then((m) => ({
+    default: m.RelationshipMapView,
+  }));

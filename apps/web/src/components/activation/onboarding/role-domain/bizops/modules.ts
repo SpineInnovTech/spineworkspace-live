@@ -87,3 +87,29 @@ export const cioCtoView = () =>
   import("@/components/l1/domains/bizops/views/cio-cto-view").then((m) => ({
     default: m.CIOCTOView,
   }));
+
+// ─── Adaptive Product Views (generic renderer) ─────────────────────────────
+export const complianceVault = () =>
+  import("@/components/l1/domains/bizops/views/product-views").then((m) => ({
+    default: m.ComplianceVaultView,
+  }));
+export const vendorGuard = () =>
+  import("@/components/l1/domains/bizops/views/product-views").then((m) => ({
+    default: m.VendorGuardView,
+  }));
+export const partnerBridge = () =>
+  import("@/components/l1/domains/bizops/views/product-views").then((m) => ({
+    default: m.PartnerBridgeView,
+  }));
+export const growthDesk = () =>
+  import("@/components/l1/domains/bizops/views/product-views").then((m) => ({
+    default: m.GrowthDeskView,
+  }));
+export const hirePilot = () =>
+  import("@/components/l1/domains/bizops/views/product-views").then((m) => ({
+    default: m.HirePilotView,
+  }));
+export const finPulse = () =>
+  import("@/components/l1/domains/bizops/views/product-views").then((m) => ({
+    default: m.FinPulseView,
+  }));
