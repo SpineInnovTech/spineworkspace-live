@@ -9,7 +9,8 @@
 export const dashboard = () => import("@/components/l1/domains/revops/dashboard");
 export const pendingReview = () => import("@/components/l1/domains/revops/pending-review-view");
 export const decisionLog = () => import("@/components/l1/domains/revops/decision-log-view");
-export const shell = () => import("@/components/l1/domains/revops/shell");
+// shell moved to _deprecated/domain-shells/ — no content-router key maps to shell
+// export const shell = () => import("@/components/l1/domains/revops/shell");
 
 // ─── Individual RevOps Views (from revops-views.tsx) ─────────────────────────
 export const pipelineView = () =>

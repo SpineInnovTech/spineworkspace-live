@@ -11,7 +11,8 @@
 // ─── Core Views ─────────────────────────────────────────────────────
 export const dashboard = () => import("@/components/l1/domains/service/dashboard");
 export const slaDashboard = () => import("@/components/l1/domains/service/sla-dashboard-view");
-export const shell = () => import("@/components/l1/domains/service/shell");
+// shell moved to _deprecated/domain-shells/ — no content-router key maps to shell
+// export const shell = () => import("@/components/l1/domains/service/shell");
 
 // ─── Service Views ───────────────────────────────────────────────────
 export const tickets = () => import("@/components/l1/domains/service/tickets-view");

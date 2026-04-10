@@ -10,7 +10,7 @@
  */
 
 import { useEffect, useCallback } from "react";
-import { useL2Drawer } from "./l2-drawer";
+import { useL2Drawer } from "./l2-drawer-animated";
 import { useToast } from "@/hooks/use-toast";
 import { mutate } from "swr";
 

@@ -1,13 +1,19 @@
 /**
  * Approvals API Handlers
- * Approve/Reject handlers with API integration + feedback capture
+ * Approve/Reject handlers routed through Workflow HITL queue.
+ * Workflow orchestrates all approval decisions; Act executes approved actions.
  *
- * Routes (v3.6 gateway):
- *   POST /api/v1/cognitive/act/approve    → ACT Worker
- *   POST /api/v1/cognitive/act/reject     → ACT Worker
- *   POST /api/v1/cognitive/act/retry      → ACT Worker
- *   GET  /api/v1/cognitive/act/executions → ACT Worker
- *   GET  /api/v1/cognitive/govern/pending → GOVERN Worker
+ * Routes (v4.0 — Workflow orchestrates, Act executes):
+ *   POST /api/v1/cognitive/hitl/queue     → WORKFLOW (approve/deny decisions)
+ *   GET  /api/v1/cognitive/hitl/queue     → WORKFLOW (pending approvals)
+ *   GET  /api/v1/cognitive/hitl/history   → WORKFLOW (approval history)
+ *   POST /api/v1/cognitive/act/retry      → ACT Worker (execution retry — not an approval decision)
+ *   GET  /api/v1/cognitive/act/executions → ACT Worker (execution status)
+ *
+ * @deprecated Direct Act/Govern approval endpoints — frontend should NOT call these directly:
+ *   POST /api/v1/cognitive/act/approve  → use POST /api/v1/cognitive/hitl/queue { decision: "approve" }
+ *   POST /api/v1/cognitive/act/reject   → use POST /api/v1/cognitive/hitl/queue { decision: "deny" }
+ *   GET  /api/v1/cognitive/govern/pending → use GET /api/v1/cognitive/hitl/queue
  */
 
 import { apiFetch } from "@/lib/api-client";
@@ -38,7 +44,9 @@ function generateIdempotencyKey(approvalId: string, action: "approve" | "reject"
 }
 
 /**
- * Approve a pending action
+ * Approve a pending action (routed through Workflow HITL queue).
+ * Workflow updates the action status, sends to ACT_QUEUE for execution, and writes audit log.
+ *
  * @param approval - The approval to approve
  * @param feedback - Optional feedback from the user
  * @returns Promise<ApprovalResponse>
@@ -49,30 +57,25 @@ export async function approveAction(
 ): Promise<ApprovalResponse> {
   try {
     const data = await apiFetch<any>(
-      "/api/v1/cognitive/act/approve",
+      "/api/v1/cognitive/hitl/queue",
       {
         method: "POST",
         body: {
-          approval_id: approval.id,
-          entity_id: approval.entity.id,
-          entity_type: approval.entity.type,
-          action_type: approval.type,
-          suggested_action: approval.suggestedAction,
-          feedback: feedback || null,
-          approved_at: new Date().toISOString(),
-          evidence_ids: approval.evidence.map((_, idx) => `ev-${approval.id}-${idx}`),
+          action_id: approval.id,
+          decision: "approve" as const,
+          reason: feedback || undefined,
         },
         headers: {
           "x-idempotency-key": generateIdempotencyKey(approval.id, "approve"),
         },
       },
-      "ActApprove"
+      "WorkflowHITLApprove"
     );
 
     return {
       success: true,
-      executionId: data?.execution_id,
-      message: data?.message || "Action approved and queued for execution",
+      executionId: data?.action?.id || data?.execution_id,
+      message: data?.message || "Action approved — queued for execution via Workflow",
     };
   } catch (error) {
     console.error("[approvals-api] Approval failed:", error);
@@ -86,7 +89,9 @@ export async function approveAction(
 }
 
 /**
- * Reject a pending action
+ * Reject a pending action (routed through Workflow HITL queue).
+ * Workflow updates the action status, writes a learning signal for Think, and creates audit log.
+ *
  * @param approval - The approval to reject
  * @param reason - Required reason for rejection
  * @returns Promise<RejectionResponse>
@@ -97,27 +102,24 @@ export async function rejectAction(
 ): Promise<RejectionResponse> {
   try {
     const data = await apiFetch<any>(
-      "/api/v1/cognitive/act/reject",
+      "/api/v1/cognitive/hitl/queue",
       {
         method: "POST",
         body: {
-          approval_id: approval.id,
-          entity_id: approval.entity.id,
-          entity_type: approval.entity.type,
-          action_type: approval.type,
-          rejection_reason: reason,
-          rejected_at: new Date().toISOString(),
+          action_id: approval.id,
+          decision: "deny" as const,
+          reason,
         },
         headers: {
           "x-idempotency-key": generateIdempotencyKey(approval.id, "reject"),
         },
       },
-      "ActReject"
+      "WorkflowHITLReject"
     );
 
     return {
       success: true,
-      message: data?.message || "Action rejected",
+      message: data?.message || "Action rejected via Workflow",
     };
   } catch (error) {
     console.error("[approvals-api] Rejection failed:", error);
@@ -131,7 +133,7 @@ export async function rejectAction(
 }
 
 /**
- * Retry a failed execution
+ * Retry a failed execution (stays at Act — this is execution, not an approval decision).
  * @param executionId - The execution to retry
  * @returns Promise<ApprovalResponse>
  */
@@ -187,7 +189,9 @@ export async function getExecutionStatus(
 }
 
 /**
- * List pending approvals (from GOVERN Worker)
+ * List pending approvals (from Workflow HITL queue).
+ * Workflow queries the `actions` table for status = 'pending_approval'.
+ *
  * @param filters - Optional filters
  * @returns Promise<PendingApproval[]>
  */
@@ -203,7 +207,7 @@ export async function listPendingApprovals(filters?: {
     if (filters?.entityType) params.set("entity_type", filters.entityType);
 
     const qs = params.toString() ? `?${params.toString()}` : "";
-    const data = await apiFetch<any>(`/api/v1/cognitive/govern/pending${qs}`, {}, "GovernPending");
+    const data = await apiFetch<any>(`/api/v1/cognitive/hitl/queue${qs}`, {}, "WorkflowHITLQueue");
     return data?.approvals || data?.items || [];
   } catch (error) {
     console.error("[approvals-api] Failed to list pending approvals:", error);

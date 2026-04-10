@@ -650,6 +650,17 @@ export default {
       );
     }
 
+    // Entity 360: rewrite Gateway paths to spine-v2 internal paths
+    if (
+      url.pathname.startsWith("/api/v1/entity360") ||
+      url.pathname.startsWith("/api/v1/cognitive/entity360")
+    ) {
+      const rewrittenPath = url.pathname
+        .replace("/api/v1/cognitive/entity360", "/api/entity360")
+        .replace("/api/v1/entity360", "/api/entity360");
+      return spineWorker.fetch(rewriteRequest(request, rewrittenPath, url.searchParams), env);
+    }
+
     const compatResponse = await handleCompatSpineRoutes(request, env);
     if (compatResponse) {
       return compatResponse;

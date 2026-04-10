@@ -12,7 +12,8 @@
 export const dashboard = () => import("@/components/l1/domains/product-engineering/dashboard");
 export const incidentQueue = () =>
   import("@/components/l1/domains/product-engineering/incident-queue-view");
-export const shell = () => import("@/components/l1/domains/product-engineering/shell");
+// shell moved to _deprecated/domain-shells/ — no content-router key maps to shell
+// export const shell = () => import("@/components/l1/domains/product-engineering/shell");
 
 // ─── Development Views ─────────────────────────────────────────────
 export const roadmap = () => import("@/components/l1/domains/product-engineering/roadmap-view");
@@ -39,5 +40,6 @@ export const peDecisions = () =>
   }));
 
 // ─── Shell & Support ────────────────────────────────────────────────────────
-export const fabricAdmin = () => import("@/components/l1/domains/product-engineering/fabric-admin-view");
+export const fabricAdmin = () =>
+  import("@/components/l1/domains/product-engineering/fabric-admin-view");
 export const settings = () => import("@/components/l1/domains/product-engineering/settings-view");

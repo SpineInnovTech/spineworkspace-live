@@ -8,8 +8,10 @@ export type { PendingApproval } from "./pending-approvals-card";
 
 export { ApprovalModal } from "./approval-modal";
 
-export { EvidenceDrawer, mockEvidence } from "./evidence-drawer";
-export type { EvidenceItem } from "./evidence-drawer";
+// evidence-drawer.tsx moved to _deprecated/other/
+// export { EvidenceDrawer, mockEvidence } from "./evidence-drawer";
+// export type { EvidenceItem } from "./evidence-drawer";
+// Active evidence: l2/approvals/approvals-api.ts has the API layer
 
 export { ExecutionStatusCard, mockExecutions } from "./execution-status-card";
 export type { ExecutionRun } from "./execution-status-card";

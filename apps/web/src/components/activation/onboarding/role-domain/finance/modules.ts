@@ -12,7 +12,8 @@
 export const dashboard = () => import("@/components/l1/domains/finance/dashboard");
 export const invoiceApprovals = () =>
   import("@/components/l1/domains/finance/invoice-approvals-view");
-export const shell = () => import("@/components/l1/domains/finance/shell");
+// shell moved to _deprecated/domain-shells/ — no content-router key maps to shell
+// export const shell = () => import("@/components/l1/domains/finance/shell");
 
 // ─── Financial Views ───────────────────────────────────────────────
 export const revenue = () => import("@/components/l1/domains/finance/revenue-view");

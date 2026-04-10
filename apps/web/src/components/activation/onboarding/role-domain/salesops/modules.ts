@@ -11,7 +11,8 @@
 
 // ─── SalesOps Domain Views (from /components/domains/salesops/) ─────────────
 export const dashboard = () => import("@/components/l1/domains/salesops/dashboard");
-export const salesopsShell = () => import("@/components/l1/domains/salesops/shell");
+// shell moved to _deprecated/domain-shells/ — no content-router key maps to shell
+// export const salesopsShell = () => import("@/components/l1/domains/salesops/shell");
 
 // ─── Individual SalesOps Views (from salesops-views.tsx) ────────────────────
 export const pipelineKanban = () =>

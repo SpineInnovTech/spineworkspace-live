@@ -10,6 +10,7 @@
  * via auth.uid(), queries across domain schemas, returns tenant-scoped data.
  *
  * @see sql-migrations/070_workspace_direct_reads.sql
+ * @see sql-migrations/073_explicit_architecture_fallback.sql (A/B fallback)
  */
 import { useState, useEffect, useCallback, useRef } from "react";
 import { supabase } from "@/utils/supabase/client";
@@ -91,8 +92,10 @@ export function useSupabaseEntities<T = any>(
           return;
         }
 
-        // result is { "entityType": [...] } — extract the array
-        const rows = result?.[entityType] ?? ([] as T[]);
+        // result is { "entityType": { rows: [...], _architecture: "A"|"B" } }
+        // or legacy { "entityType": [...] } — handle both shapes for backward compat
+        const entry = result?.[entityType];
+        const rows = Array.isArray(entry) ? entry : (entry?.rows ?? ([] as T[]));
         setData(Array.isArray(rows) ? rows : []);
       } catch (e: any) {
         if (!cancelRef.current) {
@@ -173,9 +176,11 @@ export function useSupabaseEntitiesBatch<T = any>(
         }
 
         // Ensure every requested key has an array
+        // Handles new shape { rows: [...], _architecture } and legacy [...] shape
         const normalized: Record<string, T[]> = {};
         for (const et of entityTypes) {
-          const rows = result?.[et];
+          const entry = result?.[et];
+          const rows = Array.isArray(entry) ? entry : (entry?.rows ?? []);
           normalized[et] = Array.isArray(rows) ? rows : [];
         }
         setData(normalized);
@@ -242,9 +247,12 @@ export function useSupabaseEntityCounts(
           return;
         }
 
+        // Handles new shape { count: N, _architecture } and legacy N shape
         const normalized: Record<string, number> = {};
         for (const et of entityTypes) {
-          normalized[et] = typeof result?.[et] === "number" ? result[et] : 0;
+          const entry = result?.[et];
+          const count = typeof entry === "number" ? entry : (entry?.count ?? 0);
+          normalized[et] = typeof count === "number" ? count : 0;
         }
         setCounts(normalized);
       } catch (e: any) {

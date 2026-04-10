@@ -192,7 +192,13 @@ export async function listDecisions(
 }
 
 /**
- * Record approve/reject; writes to audit and may trigger downstream actions.
+ * Record approve/reject decision — routed through Workflow HITL queue.
+ * Workflow updates the action in the `actions` table, sends approved actions to ACT_QUEUE,
+ * writes learning signals for denials, and creates audit log entries.
+ *
+ * @deprecated Do NOT call L2 Worker directly for decisions. Use Workflow HITL.
+ * Old path: POST /api/v1/l2/recommendations/:id/decision → L2 Worker
+ * New path: POST /api/v1/cognitive/hitl/queue → Workflow
  */
 export async function decideOnRecommendation(
   ctx: L2ViewContext,
@@ -201,18 +207,19 @@ export async function decideOnRecommendation(
 ): Promise<void> {
   try {
     await apiFetch(
-      `/api/v1/l2/recommendations/${encodeURIComponent(recommendationId)}/decision`,
+      "/api/v1/cognitive/hitl/queue",
       {
         method: "POST",
         body: {
-          decision: decision.decision,
+          action_id: recommendationId,
+          decision: decision.decision === "approve" ? "approve" : "deny",
           reason: decision.reason,
           actor: ctx.userId,
           domain: ctx.domain,
           viewId: ctx.viewId,
         },
       },
-      "L2"
+      "WorkflowHITL"
     );
   } catch (error) {
     handleApiError(error, "decideOnRecommendation");

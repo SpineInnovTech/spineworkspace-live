@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@integratewise/connectors": "workspace:*",
+    "@integratewise/types": "workspace:*",
     "@supabase/supabase-js": "^2.38.4",
     "hono": "^4.12.4",
     "zod": "^4.3.6"

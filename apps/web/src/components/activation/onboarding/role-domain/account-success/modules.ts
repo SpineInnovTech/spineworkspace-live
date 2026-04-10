@@ -63,7 +63,8 @@ export const tasksCards = () =>
   import("@/components/l1/domains/account-success/views/tasks-cards-view");
 
 // ─── Shell & Support ────────────────────────────────────────────────────────
-export const shell = () => import("@/components/l1/domains/account-success/shell");
+// shell moved to _deprecated/domain-shells/ — no content-router key maps to shell
+// export const shell = () => import("@/components/l1/domains/account-success/shell");
 export const intelligenceOverlay = () =>
   import("@/components/l1/domains/account-success/intelligence-overlay");
 export const fabricAdmin = () =>

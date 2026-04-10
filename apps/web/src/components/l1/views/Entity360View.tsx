@@ -1,6 +1,6 @@
 /**
  * Entity 360 View — Real API version
- * Fetches from /api/v1/cognitive/twin/360/:entityId
+ * Fetches from /api/v1/entity360/:entityId (spine-v2 assembler via Gateway)
  * Shows 6 layers: Truth, Context, Signals, Memory, Goals, Relationships
  * Plus Twin Insights with trust panel
  */
@@ -81,7 +81,7 @@ export default function Entity360View({ entityId, onBack }: Entity360ViewProps) 
     setError(null);
     try {
       const result = await apiFetch<Entity360Data>(
-        `/api/v1/cognitive/twin/360/${entityId}`,
+        `/api/v1/entity360/${entityId}`,
         {},
         `Entity360(${entityId})`
       );

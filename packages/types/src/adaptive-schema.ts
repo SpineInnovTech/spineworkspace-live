@@ -42,8 +42,8 @@ export const ADAPTIVE_TENANT_DOMAIN_ALIASES: Record<string, string> = {
 
 export const ADAPTIVE_DOMAIN_TO_ENTITY_TYPES: Record<string, string[]> = {
   // NOTE: This mapping is the baseline gate used by Loader + Normalizer when resolving
-  // tenant_spine_config.domains → allowed entity types. Keep it aligned with the
-  // Workflow service's DOMAIN_SPINE_CONFIG (schema-template + initialize-spine).
+  // tenant_spine_config.domains → allowed entity types. Aligned with DOMAIN_SPINE_CONFIG
+  // in packages/types/src/schema.ts (the single source of truth).
   SALES: [
     "account",
     "contact",
@@ -190,14 +190,33 @@ export const ADAPTIVE_DOMAIN_TO_ENTITY_TYPES: Record<string, string[]> = {
     "ops_metric",
     "generated_insight",
   ],
-  PERSONAL: [
-    "task",
-    "note",
-    "activity",
-    "calendar_event",
-    "bookmark",
-    "goal",
-    "daily_reflection",
+  PERSONAL: ["task", "note", "activity", "calendar_event", "bookmark", "goal", "daily_reflection"],
+  IT_ADMIN: [
+    "system",
+    "device",
+    "user",
+    "incident",
+    "change_request",
+    "vulnerability",
+    "backup",
+    "certificate",
+    "network_device",
+    "license",
+    "it_metric",
+    "generated_insight",
+  ],
+  STUDENT_TEACHER: [
+    "student",
+    "course",
+    "assignment",
+    "grade",
+    "attendance",
+    "discussion",
+    "project",
+    "learning_objective",
+    "intervention",
+    "student_metric",
+    "generated_insight",
   ],
 };
 

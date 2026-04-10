@@ -11,7 +11,8 @@
 // ─── Core Views ─────────────────────────────────────────────────────
 export const dashboard = () => import("@/components/l1/domains/procurement/dashboard");
 export const renewals = () => import("@/components/l1/domains/procurement/renewals-view");
-export const shell = () => import("@/components/l1/domains/procurement/shell");
+// shell moved to _deprecated/domain-shells/ — no content-router key maps to shell
+// export const shell = () => import("@/components/l1/domains/procurement/shell");
 
 // ─── Happy Path (L2) ───────────────────────────────────────────────────────
 export const procurementToday = () =>

@@ -37,7 +37,6 @@ import {
   ArrowRight,
 } from "lucide-react";
 import {
-  useSpineEntities,
   useKnowledgeSearch,
   useKnowledgeTopics,
   useSignals,
@@ -56,6 +55,7 @@ import {
   type KnowledgeSearchResult,
   type KnowledgeTopic,
 } from "@/hooks/useCognitiveData";
+import { useSupabaseEntitiesBatch } from "@/hooks/use-supabase-entities";
 
 interface PanelProps {
   entityId?: string;
@@ -81,7 +81,18 @@ export function SpinePanelEnhanced({
 }: PanelProps): React.ReactElement {
   const [selectedType, setSelectedType] = useState(initialType || "account");
   const [selectedEntity, setSelectedEntity] = useState<SpineEntity | null>(null);
-  const { entities, isLoading, refresh } = useSpineEntities({});
+  const batchResult = useSupabaseEntitiesBatch([
+    "account",
+    "contact",
+    "project",
+    "task",
+    "meeting",
+    "document",
+  ]);
+  const allEntities = Object.values(batchResult.data).flat() as SpineEntity[];
+  const entities = allEntities;
+  const isLoading = batchResult.isLoading;
+  const refresh = batchResult.refetch;
 
   return (
     <div className="p-4 space-y-4">
