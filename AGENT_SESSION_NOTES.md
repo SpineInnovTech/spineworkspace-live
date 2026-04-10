@@ -959,12 +959,26 @@ See: `/Users/nirmal/Github/AGENT_SESSION_2026-03-30.md`
 - Cleaned 8 module registries + content-router (removed dead imports)
 - Typecheck: 31/31 clean
 
+### Phase 4 Task 3 — Product-Scoped Navigation (commit `cf0798f`)
+
+- SQL 072: `tenant_products`, `product_nav_items`, seed data for all 20 products (~170 nav items)
+- RPCs: `get_tenant_products()`, `get_product_nav_items(product_id)`
+- Frontend: `use-tenant-products.ts` hooks (useTenantProducts + useProductNav)
+- Workspace shell: product-based nav with domain fallback, "Personal"/"Workspace" dropdown
+- Deleted orphaned `bizops-queue-view.tsx`
+- Full stub audit: ~45 stubs, ~10 partials, ~80 wired across 12 domains
+- Nav chain verification: content-router 20/20, module registry 20/20, sidebar now DB-driven
+- Typecheck: 31/31 clean
+
 ### Outstanding Work
 
-1. **Gateway update** — `services/gateway/src/index.ts` needs to also read `org_id, team_id` from profiles (currently only reads `tenant_id, role`)
-2. **Future: product_sections** — custom UI layout configs per product (deferred)
-3. **Future: product_access** — billing gate for which products a team can access
-4. **Future: team-level data isolation** — adding org_id/team_id to domain tables
+1. **Run migrations 070 + 071 + 072** against Supabase production (requires credentials/user action)
+2. **Domain-to-default-product mapping** — backfill currently gives everyone `ops_core`; should map by tenant domain
+3. **Legacy shell cleanup** — domain-specific `shell.tsx` files + barrel `*-views.tsx` still in codebase
+4. **~45 stub files** — identified but not yet upgraded (options: wire to real data, convert to ProductView, or defer)
+5. **Future: product_sections** — custom UI layout configs per product (deferred)
+6. **Future: product_access** — billing gate for which products a team can access
+7. **Future: team-level data isolation** — adding org_id/team_id to domain tables
 
 ### Key Architectural Decisions
 
