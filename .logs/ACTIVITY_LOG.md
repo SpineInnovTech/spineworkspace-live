@@ -6,24 +6,51 @@ Track changes, decisions, and session handoffs here.
 
 ## April 10, 2026
 
-### Phase 2 — India/Dubai Market Connectors (OpenCode session)
+### Phase 4 Task 2 — Adaptive Product Schema & 20-Product Catalog (OpenCode session)
 
-- Added 6 new connectors for India/Dubai SMB market:
-  - **Google Sheets** — full Sheets API v4 + Drive API v3, OAuth
-  - **Tally ERP/Prime** — XML HTTP API (port 9000), Indian accounting standard
-  - **Razorpay** — REST API with Basic auth, payments/settlements/customers
-  - **Vyapar** — REST API connector for Indian SMB invoicing
-  - **Khatabook** — REST API connector for Indian SMB bookkeeping
-  - **Shiprocket** — Token-based auth with auto-reauthentication, logistics
-- All 6 registered in catalog.ts, sync-adapters.ts (now 52 total), index.ts
-- Google Sheets OAuth config added to tenants oauth-configs registry
+- **SQL migration 071** (~490 lines):
+  - `organizations` + `teams` tables with `tenant_id → org_id → team_id` hierarchy
+  - Auto-backfill: default org/team created per existing tenant
+  - `profiles` extended with `org_id` + `team_id` (NOT NULL, FK, backfilled)
+  - `product_catalog` table: 20 products, 3 surfaces, 3 twin tiers, l2_components JSONB
+  - `product_schema` table: product → entity types with cascade scope (NULL global → tenant → org → team)
+  - RPCs: `get_user_context()`, `get_product_catalog()`, `get_product_schema()`, `get_product_entities()`
+- **Frontend hook** (`use-product-entities.ts`): `useProductCatalog`, `useProductSchema`, `useProductEntities`
+- **Generic ProductView** (`product-view.tsx`): auto-renders any product from DB schema — KPI strip, entity tables, insights panel
+- **15 new product view wrappers**: DataSentinel, VaultGuard, ArchitectIQ, TemplateForge, DealDesk (account-success); ComplianceVault, VendorGuard, PartnerBridge, GrowthDesk, HirePilot, FinPulse (bizops); WealthPilot, WellnessCore, LearningDesk, RelationshipMap (personal)
+- **Module registries + content-router** wired for all 15 new products
+- Typecheck: 31/31 clean
 
-### Phase 2 — Loader Wiring (OpenCode session)
+### Codebase Cleanup — Empty File Deletion (OpenCode session)
 
-- Replaced mock data generation in `services/loader/src/index.ts`
-- `processCreamyLayer()` and `processBackgroundSync()` now call real `universalSync()`
-- Graceful fallback: if provider not in SYNC_REGISTRY, returns placeholder records
-- Added token-refresh.ts to loader tsconfig includes
+- Deleted 71 zero-byte placeholder files across 9 domain directories (salesops, marketing, revops, finance, service, it-admin, procurement, student-teacher, bizops)
+- Cleaned module registries: removed dead lazy imports from 8 modules.ts files
+- Cleaned content-router: removed route entries pointing to deleted files
+- Typecheck: 31/31 clean
+
+### Phase 4 Task 1 — Direct Supabase Reads (OpenCode session)
+
+- **SQL migration 070** (509 lines):
+  - `entity_type_map` table seeded with 125 entity types (schema, table, pk)
+  - `entity_type_aliases` table seeded with 70+ aliases
+  - `get_workspace_entities()` SECURITY DEFINER RPC — tenant-scoped, paginated
+  - `get_entity_count()` SECURITY DEFINER RPC
+- **Frontend hooks** (`use-supabase-entities.ts`): `useSupabaseEntities`, `useSupabaseEntitiesBatch`, `useSupabaseEntityCounts`
+- Rewrote `use-workspace-entities.ts` to delegate to Supabase RPC (all 49 consumers work unchanged)
+- Eliminated 10 HTTP hops per view → 1 DB call per view
+
+### Flow C Activation — Knowledge Triage + MCP (OpenCode session)
+
+- Knowledge service: confidence-based triage routing + real consolidation
+- MCP connector: `capture_session` triggers triage pipeline
+
+### Phase 3 — Docs, Changelog & Dogfooding Surface (OpenCode session)
+
+- Updated ACTIVITY_LOG.md with Phase 1 + Phase 2 changes
+- Created CHANGELOG.md with structured release notes
+- Rewired ReleasesView (Product Engineering domain) to fetch real data from Knowledge service
+- Rewired Personal KnowledgeHubView to use full functional KnowledgeHub component
+- Goal: Nirmal can live inside IntegrateWise as customer #0
 
 ### Phase 2 — Billing System End-to-End Wiring (OpenCode session)
 
@@ -37,13 +64,24 @@ Discovered 7 disconnected points in the billing system and fixed all of them:
 6. **Free subscription on onboarding** — POST to `/v1/subscriptions` after `completeOnboarding()`
 7. **UpgradePrompt fixed** — Replaced dead `/upgrade` link with `useNavigate()` to `/app/work/billing`
 
-### Phase 3 — Docs, Changelog & Dogfooding Surface (OpenCode session)
+### Phase 2 — Loader Wiring (OpenCode session)
 
-- Updated ACTIVITY_LOG.md with Phase 1 + Phase 2 changes (this file)
-- Created CHANGELOG.md with structured release notes
-- Rewired ReleasesView (Product Engineering domain) to fetch real data from Knowledge service
-- Rewired Personal KnowledgeHubView to use full functional KnowledgeHub component
-- Goal: Nirmal can live inside IntegrateWise as customer #0
+- Replaced mock data generation in `services/loader/src/index.ts`
+- `processCreamyLayer()` and `processBackgroundSync()` now call real `universalSync()`
+- Graceful fallback: if provider not in SYNC_REGISTRY, returns placeholder records
+- Added token-refresh.ts to loader tsconfig includes
+
+### Phase 2 — India/Dubai Market Connectors (OpenCode session)
+
+- Added 6 new connectors for India/Dubai SMB market:
+  - **Google Sheets** — full Sheets API v4 + Drive API v3, OAuth
+  - **Tally ERP/Prime** — XML HTTP API (port 9000), Indian accounting standard
+  - **Razorpay** — REST API with Basic auth, payments/settlements/customers
+  - **Vyapar** — REST API connector for Indian SMB invoicing
+  - **Khatabook** — REST API connector for Indian SMB bookkeeping
+  - **Shiprocket** — Token-based auth with auto-reauthentication, logistics
+- All 6 registered in catalog.ts, sync-adapters.ts (now 52 total), index.ts
+- Google Sheets OAuth config added to tenants oauth-configs registry
 
 ---
 

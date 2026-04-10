@@ -903,7 +903,7 @@ export default {
     // Authoritative tenant context comes from SSOT, not user-editable JWT user_metadata.
     // `profiles` is linked to auth.users(id) (see sql-migrations/001_supabase_schema.sql).
     const profileRes = await fetch(
-      `${env.SUPABASE_URL}/rest/v1/profiles?id=eq.${encodeURIComponent(user.id)}&select=tenant_id,role&limit=1`,
+      `${env.SUPABASE_URL}/rest/v1/profiles?id=eq.${encodeURIComponent(user.id)}&select=tenant_id,org_id,team_id,role&limit=1`,
       {
         headers: {
           apikey: env.SUPABASE_SERVICE_ROLE_KEY,
@@ -920,9 +920,16 @@ export default {
       });
     }
 
-    const profiles = (await profileRes.json()) as Array<{ tenant_id?: string; role?: string }>;
+    const profiles = (await profileRes.json()) as Array<{
+      tenant_id?: string;
+      org_id?: string;
+      team_id?: string;
+      role?: string;
+    }>;
     const profile = profiles[0];
     const profileTenantId = profile?.tenant_id || null;
+    const profileOrgId = profile?.org_id || null;
+    const profileTeamId = profile?.team_id || null;
 
     // Validate tenant isolation: if both header and JWT have tenant_id, they must match
     if (headerTenantId && profileTenantId && headerTenantId !== profileTenantId) {
@@ -957,6 +964,12 @@ export default {
     enrichedHeaders.set("x-tenant-id", tenantId);
     enrichedHeaders.set("x-user-id", user.id);
     enrichedHeaders.set("x-user-role", profile?.role || "member");
+    if (profileOrgId) {
+      enrichedHeaders.set("x-org-id", profileOrgId);
+    }
+    if (profileTeamId) {
+      enrichedHeaders.set("x-team-id", profileTeamId);
+    }
     if (user.email) {
       enrichedHeaders.set("x-user-email", user.email);
     }

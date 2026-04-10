@@ -916,3 +916,61 @@ See: `/Users/nirmal/Github/AGENT_SESSION_2026-03-30.md`
 - Deployment preparation for 3 sites
 
 **Status:** Integration Hub v2.0 complete, ready for deployment
+
+---
+
+## SESSION: April 9–10, 2026 (OpenCode — claude-opus-4.6)
+
+### Phase 1 — Code Audit (commit `0f1b924`)
+
+- Secrets removal, OAuth token refresh, split-brain resolution, terminology cleanup
+
+### Phase 2 — India/Dubai Market Pivot (commits `8c846ee`, `8cd472a`, `11c5b3a`)
+
+- 6 new connectors (Google Sheets, Tally, Razorpay, Vyapar, Khatabook, Shiprocket)
+- Real `universalSync()` wiring (52 sync adapters)
+- Billing end-to-end (7 disconnections fixed)
+
+### Phase 3 — Docs & Dogfooding (commit `2248184`)
+
+- CHANGELOG.md, ACTIVITY_LOG.md, ReleasesView, KnowledgeHubView
+
+### Flow C Activation (commit `9d32234`)
+
+- Knowledge service confidence-based triage + MCP connector triggers
+
+### Phase 4 Task 1 — Direct Supabase Reads (commit `c311699`)
+
+- SQL 070: `entity_type_map` (125 types), `entity_type_aliases` (70+), `get_workspace_entities()` RPC
+- Frontend: `use-supabase-entities.ts` hooks, rewrote `use-workspace-entities.ts` to delegate
+- 10 HTTP hops → 1 DB call per view
+
+### Phase 4 Task 2 — Adaptive Product Schema (commit `f314fa5`)
+
+- SQL 071: `organizations`, `teams`, `product_catalog` (20 products), `product_schema`, 4 RPCs
+- `tenant_id → org_id → team_id` hierarchy with default org/team per tenant
+- Frontend: `use-product-entities.ts`, generic `ProductView` renderer
+- 15 product view wrappers, module registries + content-router wired
+- Typecheck: 31/31 clean
+
+### Codebase Cleanup (commit `365e99d`)
+
+- Deleted 71 empty zero-byte files across 9 domain directories
+- Cleaned 8 module registries + content-router (removed dead imports)
+- Typecheck: 31/31 clean
+
+### Outstanding Work
+
+1. **Gateway update** — `services/gateway/src/index.ts` needs to also read `org_id, team_id` from profiles (currently only reads `tenant_id, role`)
+2. **Future: product_sections** — custom UI layout configs per product (deferred)
+3. **Future: product_access** — billing gate for which products a team can access
+4. **Future: team-level data isolation** — adding org_id/team_id to domain tables
+
+### Key Architectural Decisions
+
+- **Data reads**: Direct Supabase from frontend (Option A). Never route reads through Gateway.
+- **Scoping**: `tenant_id → org_id → team_id`, always present (NOT NULL), no COALESCE
+- **20 products organize the UX**, 12 domains are internal infrastructure
+- **Progressive tenancy**: self-serve users get default org/team, migrate when they create their own
+- **`tenant_id` NOT in JWT** — resolved via `get_tenant_id()` (profiles lookup via `auth.uid()`)
+- **SECURITY DEFINER** functions bypass schema grants for cross-schema reads
