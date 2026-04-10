@@ -1,5 +1,5 @@
 /**
- * Marketing Inner Views — Campaigns, Leads, Analytics, Email, Social, Blog, Website
+ * Marketing Inner Views — Campaigns, Leads, Analytics, Forms, Email, Social, Blog, Website
  * All data from Spine SSOT marketing projection.
  */
 import { useState, useMemo } from "react";
@@ -19,6 +19,9 @@ import {
   DollarSign,
   MousePointerClick,
   Eye,
+  FormInput,
+  CheckCircle,
+  MoreHorizontal,
 } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
@@ -438,6 +441,192 @@ export function MarketingWebsiteView() {
       icon={Globe}
       accentColor="var(--iw-warning)"
     />
+  );
+}
+
+/* ═══════════ Forms & Landing Pages ═══════════ */
+export function MarketingFormsView() {
+  const { data: proj } = useHydrateProjection<any>("marketing");
+  const forms = proj?.forms || [];
+  const [searchQuery, setSearchQuery] = useState("");
+
+  const filtered = useMemo(() => {
+    if (!searchQuery) return forms;
+    const q = searchQuery.toLowerCase();
+    return forms.filter((f: any) => (f.name || f.title || "").toLowerCase().includes(q));
+  }, [forms, searchQuery]);
+
+  const totalSubmissions = forms.reduce((s: number, f: any) => s + (f.submissions || 0), 0);
+  const activeForms = forms.filter((f: any) => f.status === "active");
+  const withConversion = forms.filter((f: any) => (f.conversion_rate || f.conversionRate || 0) > 0);
+  const avgConversion = withConversion.length
+    ? Math.round(
+        (withConversion.reduce(
+          (s: number, f: any) => s + (f.conversion_rate || f.conversionRate || 0),
+          0
+        ) /
+          withConversion.length) *
+          10
+      ) / 10
+    : 0;
+  const crmConnected = forms.filter((f: any) => f.crm_connected || f.crmConnected).length;
+
+  const typeColors: Record<string, string> = {
+    "lead-gen": "var(--iw-success)",
+    contact: "var(--iw-blue)",
+    feedback: "var(--iw-purple)",
+    registration: "var(--iw-pink)",
+    "landing-page": "var(--iw-warning)",
+  };
+
+  return (
+    <div className="p-6 space-y-6 overflow-y-auto h-full">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 className="text-lg" style={{ fontWeight: 600 }}>
+            Forms & Landing Pages
+          </h2>
+          <p className="text-sm text-muted-foreground mt-1">
+            Lead capture forms and landing pages with conversion tracking
+          </p>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <MetricCard
+          label="Total Submissions"
+          value={totalSubmissions.toLocaleString()}
+          color="var(--foreground)"
+        />
+        <MetricCard
+          label="Active Forms"
+          value={String(activeForms.length)}
+          color="var(--iw-blue)"
+        />
+        <MetricCard
+          label="Avg Conversion"
+          value={avgConversion > 0 ? `${avgConversion}%` : "—"}
+          color="var(--iw-success)"
+        />
+        <MetricCard
+          label="CRM Connected"
+          value={forms.length > 0 ? `${crmConnected}/${forms.length}` : "—"}
+          color="var(--foreground)"
+        />
+      </div>
+
+      <div className="relative">
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+        <input
+          type="text"
+          placeholder="Search forms..."
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          className="w-full pl-9 pr-3 py-2 bg-secondary rounded-md text-sm border-none outline-none focus:ring-2 focus:ring-primary/20"
+        />
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        {filtered.map((form: any) => {
+          const formType = form.type || "contact";
+          const typeColor = typeColors[formType] || "var(--muted-foreground)";
+          const convRate = form.conversion_rate || form.conversionRate || 0;
+          const formStatus = form.status || "active";
+          return (
+            <div
+              key={form.id || form.form_id}
+              className="bg-card border border-border rounded-lg p-4 hover:shadow-md transition-all"
+            >
+              <div className="flex items-start justify-between mb-3">
+                <div className="flex items-center gap-3">
+                  <div
+                    className="w-9 h-9 rounded-lg flex items-center justify-center"
+                    style={{ backgroundColor: `${typeColor}15` }}
+                  >
+                    <FormInput className="w-4 h-4" style={{ color: typeColor }} />
+                  </div>
+                  <div>
+                    <div className="text-sm" style={{ fontWeight: 600 }}>
+                      {form.name || form.title || "Untitled Form"}
+                    </div>
+                    <div className="flex items-center gap-2 mt-0.5">
+                      <span
+                        className="text-[10px] px-1.5 py-0.5 rounded capitalize"
+                        style={{
+                          backgroundColor: `${typeColor}15`,
+                          color: typeColor,
+                          fontWeight: 500,
+                        }}
+                      >
+                        {formType.replace("-", " ")}
+                      </span>
+                      <span
+                        className="text-[10px] px-1.5 py-0.5 rounded-full capitalize"
+                        style={{
+                          backgroundColor:
+                            formStatus === "active"
+                              ? "rgba(0,200,83,0.1)"
+                              : "rgba(158,158,158,0.1)",
+                          color:
+                            formStatus === "active"
+                              ? "var(--iw-success)"
+                              : "var(--muted-foreground)",
+                          fontWeight: 500,
+                        }}
+                      >
+                        {formStatus}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+                <button className="p-1.5 rounded hover:bg-secondary">
+                  <MoreHorizontal className="w-4 h-4 text-muted-foreground" />
+                </button>
+              </div>
+
+              <div className="grid grid-cols-4 gap-2 mb-3">
+                {[
+                  { label: "Submissions", value: (form.submissions || 0).toLocaleString() },
+                  {
+                    label: "Conversion",
+                    value: convRate > 0 ? `${convRate}%` : "—",
+                    color: convRate >= 20 ? "var(--iw-success)" : undefined,
+                  },
+                  { label: "Views", value: (form.views || 0).toLocaleString() },
+                  { label: "Fields", value: form.fields || "—" },
+                ].map(({ label, value, color }) => (
+                  <div key={label} className="p-1.5 rounded bg-secondary/50 text-center">
+                    <div className="text-[9px] text-muted-foreground">{label}</div>
+                    <div className="text-xs" style={{ fontWeight: 600, color }}>
+                      {value}
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="flex items-center justify-between pt-2 border-t border-border text-[10px] text-muted-foreground">
+                <span>Last submission: {form.last_submission || form.lastSubmission || "—"}</span>
+                {(form.crm_connected || form.crmConnected) && (
+                  <span className="flex items-center gap-1" style={{ color: "var(--iw-success)" }}>
+                    <CheckCircle className="w-3 h-3" /> CRM
+                  </span>
+                )}
+              </div>
+            </div>
+          );
+        })}
+        {filtered.length === 0 && (
+          <div className="col-span-2 text-center py-12">
+            <FormInput className="w-10 h-10 mx-auto mb-3 text-muted-foreground opacity-40" />
+            <p className="text-sm text-muted-foreground">
+              {forms.length === 0
+                ? "No forms yet. Connect your marketing tools to populate."
+                : "No forms match your search."}
+            </p>
+          </div>
+        )}
+      </div>
+    </div>
   );
 }
 
