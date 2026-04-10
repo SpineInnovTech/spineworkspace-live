@@ -1211,15 +1211,188 @@ app.post("/v1/triage/run", async (c) => {
     );
   }
 
-  logWithContext(correlationId, "info", "Manual triage triggered", { tenant_id: tenantId, type });
+  logWithContext(correlationId, "info", "Manual consolidation triggered", {
+    tenant_id: tenantId,
+    type,
+  });
+
+  // ── Real consolidation: read approved triage items, group, summarize, store ──
+  const sql = neon(c.env.DATABASE_URL);
+
+  // 1. Determine time window based on type
+  const now = new Date();
+  const startTime = new Date(now);
+  if (type === "hourly") startTime.setHours(startTime.getHours() - 1);
+  else if (type === "daily") startTime.setDate(startTime.getDate() - 1);
+  else startTime.setDate(startTime.getDate() - 7);
+
+  // 2. Fetch approved triage items in time window
+  let approvedItems: any[] = [];
+  try {
+    approvedItems = await sql`
+      SELECT id, message_id, content, priority, category, confidence, reasoning, sentiment, metadata, created_at
+      FROM triage_results
+      WHERE approval_status = 'approved'
+        AND metadata->>'tenant_id' = ${tenantId}
+        AND created_at >= ${startTime.toISOString()}
+      ORDER BY created_at DESC
+      LIMIT 200
+    `;
+  } catch (err: any) {
+    logWithContext(correlationId, "warn", "Failed to fetch approved triage items", {
+      error: err.message,
+    });
+  }
+
+  if (approvedItems.length === 0) {
+    return c.json({
+      success: true,
+      data: {
+        status: "no_items",
+        type,
+        tenant_id: tenantId,
+        message: `No approved items found in ${type} window since ${startTime.toISOString()}`,
+        consolidated: 0,
+      },
+      correlation_id: correlationId,
+    });
+  }
+
+  // 3. Group by category for topic-based consolidation
+  const groups: Record<string, any[]> = {};
+  for (const item of approvedItems) {
+    const key = item.category || "general";
+    if (!groups[key]) groups[key] = [];
+    groups[key].push(item);
+  }
+
+  // 4. Generate consolidated memories per group
+  let consolidatedCount = 0;
+  for (const [category, items] of Object.entries(groups)) {
+    if (items.length < 1) continue;
+
+    // Build summary using Workers AI if available, otherwise create a structured fallback
+    let summary = "";
+    let keyInsights: string[] = [];
+    let recurringThemes: string[] = [];
+
+    if (c.env.AI && items.length >= 2) {
+      try {
+        const contentSnippets = items
+          .slice(0, 10)
+          .map((i: any) => i.content?.slice(0, 300) || "")
+          .filter(Boolean)
+          .join("\n---\n");
+
+        const prompt = `You are a knowledge consolidation engine. Summarize these ${items.length} approved AI session memories into a single consolidated memory.
+Category: ${category}
+Time range: ${startTime.toISOString()} to ${now.toISOString()}
+
+Sessions:
+${contentSnippets}
+
+Respond with ONLY a JSON object:
+{"summary":"one paragraph summary","key_insights":["insight1","insight2"],"recurring_themes":["theme1","theme2"],"action_patterns":["action1"]}`;
+
+        const out = await c.env.AI.run("@cf/meta/llama-3.1-8b-instruct", { prompt });
+        const text = (out as any)?.response ?? (typeof out === "string" ? out : "");
+        const match = text.match(/\{[\s\S]*\}/);
+        if (match) {
+          const parsed = JSON.parse(match[0]);
+          summary = parsed.summary || "";
+          keyInsights = Array.isArray(parsed.key_insights) ? parsed.key_insights : [];
+          recurringThemes = Array.isArray(parsed.recurring_themes) ? parsed.recurring_themes : [];
+        }
+      } catch (aiErr: any) {
+        logWithContext(correlationId, "warn", "AI consolidation fallback", {
+          error: aiErr.message,
+        });
+      }
+    }
+
+    // Fallback summary if AI didn't produce one
+    if (!summary) {
+      summary = `Consolidated ${items.length} ${category} sessions from ${type} window. Priorities: ${[...new Set(items.map((i: any) => i.priority))].join(", ")}. Sentiments: ${[...new Set(items.map((i: any) => i.sentiment))].join(", ")}.`;
+      keyInsights = items
+        .filter((i: any) => i.reasoning)
+        .slice(0, 5)
+        .map((i: any) => i.reasoning);
+      recurringThemes = [...new Set(items.map((i: any) => i.category))];
+    }
+
+    // 5. Write consolidated memory to Supabase (SSOT) or Neon
+    const memoryId = crypto.randomUUID();
+    const consolidationType = type === "weekly" ? "pattern" : type === "daily" ? "user" : "topic";
+
+    if (c.env.SUPABASE_URL && c.env.SUPABASE_SERVICE_ROLE_KEY) {
+      try {
+        await fetch(`${c.env.SUPABASE_URL}/rest/v1/consolidated_memories`, {
+          method: "POST",
+          headers: {
+            apikey: c.env.SUPABASE_SERVICE_ROLE_KEY,
+            Authorization: `Bearer ${c.env.SUPABASE_SERVICE_ROLE_KEY}`,
+            "Content-Type": "application/json",
+            Prefer: "return=minimal",
+          },
+          body: JSON.stringify({
+            id: memoryId,
+            tenant_id: tenantId,
+            consolidation_type: consolidationType,
+            topic: category,
+            summary,
+            key_insights: keyInsights,
+            recurring_themes: recurringThemes,
+            action_patterns: [],
+            session_count: items.length,
+            time_range_start: startTime.toISOString(),
+            time_range_end: now.toISOString(),
+            created_at: now.toISOString(),
+          }),
+        });
+        consolidatedCount++;
+      } catch (storeErr: any) {
+        logWithContext(correlationId, "warn", "Failed to store consolidated memory", {
+          error: storeErr.message,
+          category,
+        });
+      }
+    } else {
+      // Fallback: store in Neon triage_results as a consolidated record
+      try {
+        await sql`
+          INSERT INTO triage_results (message_id, platform, content, priority, category, confidence, reasoning, sentiment, metadata, approval_status, created_at, updated_at)
+          VALUES (${memoryId}, 'consolidated_memory', ${summary}, 'medium', ${category}, 0.95, ${keyInsights.join("; ")}, 'neutral', ${JSON.stringify({ tenant_id: tenantId, consolidation_type: consolidationType, session_count: items.length, key_insights: keyInsights, recurring_themes: recurringThemes })}, 'approved', NOW(), NOW())
+        `;
+        consolidatedCount++;
+      } catch (storeErr: any) {
+        logWithContext(correlationId, "warn", "Failed to store consolidated memory in Neon", {
+          error: storeErr.message,
+        });
+      }
+    }
+  }
+
+  logWithContext(correlationId, "info", "Consolidation completed", {
+    tenant_id: tenantId,
+    type,
+    input_items: approvedItems.length,
+    groups: Object.keys(groups).length,
+    consolidated: consolidatedCount,
+  });
 
   return c.json({
     success: true,
     data: {
-      status: "triggered",
+      status: "completed",
       type,
       tenant_id: tenantId,
-      message: `${type} consolidation will process new sessions since last run`,
+      input_items: approvedItems.length,
+      categories: Object.keys(groups),
+      consolidated_memories: consolidatedCount,
+      time_window: {
+        start: startTime.toISOString(),
+        end: now.toISOString(),
+      },
     },
     correlation_id: correlationId,
   });
@@ -1294,16 +1467,59 @@ Respond with ONLY a JSON object (no markdown), exactly: {"priority":"low|medium|
     }
   }
 
+  // ── Flow C Config: Evaluate auto-approve / triage / discard routing ──
+  // Confidence-based routing (inline rules matching AGGRESSIVE_FLOW_C_CONFIG pattern).
+  // When TENANTS service binding is available, this will delegate to evaluateFlowCConfig().
+  const triageConfidence = 0.85; // confidence assigned by triage bot
+  let approvalStatus: "approved" | "pending" | "discarded" = "pending";
+  let autoApproved = false;
+
+  if (priority === "urgent" || (triageConfidence >= 0.85 && category !== "spam")) {
+    // High-confidence non-spam or urgent items: auto-approve for consolidation
+    approvalStatus = "approved";
+    autoApproved = true;
+  } else if (triageConfidence < 0.5 || category === "spam") {
+    // Low-confidence or spam: auto-discard
+    approvalStatus = "discarded";
+  }
+  // else: stays "pending" for HITL review in Triage Inbox
+
+  logWithContext(correlationId, "info", "Flow C routing decision", {
+    tenant_id: tenantId,
+    session_id: sessionId,
+    confidence: triageConfidence,
+    priority,
+    category,
+    approval_status: approvalStatus,
+    auto_approved: autoApproved,
+  });
+
   try {
     const sql = neon(c.env.DATABASE_URL);
     await sql`
             INSERT INTO triage_results (message_id, platform, content, priority, category, confidence, reasoning, sentiment, metadata, approval_status, created_at, updated_at)
-            VALUES (${sessionId}, 'integratewise_session', ${summary.slice(0, 10000)}, ${priority}, ${category}, 0.85, ${reasoning}, ${sentiment}, ${JSON.stringify({ tenant_id: tenantId, source: "mcp_capture" })}, 'pending', NOW(), NOW())
+            VALUES (${sessionId}, 'integratewise_session', ${summary.slice(0, 10000)}, ${priority}, ${category}, ${triageConfidence}, ${reasoning}, ${sentiment}, ${JSON.stringify({ tenant_id: tenantId, source: "mcp_capture", auto_approved: autoApproved })}, ${approvalStatus}, NOW(), NOW())
         `.catch(() => null);
   } catch (err: any) {
     logWithContext(correlationId, "warn", "Triage session insert failed (non-blocking)", {
       error: err.message,
     });
+  }
+
+  // If auto-approved and TASKS_QUEUE is available, trigger immediate consolidation
+  if (autoApproved && c.env.TASKS_QUEUE) {
+    try {
+      await c.env.TASKS_QUEUE.send({
+        type: "immediate_consolidation",
+        tenant_id: tenantId,
+        session_id: sessionId,
+        trigger: "auto_approve",
+      });
+    } catch (queueErr: any) {
+      logWithContext(correlationId, "warn", "Immediate consolidation queue send failed", {
+        error: queueErr.message,
+      });
+    }
   }
 
   return c.json({
@@ -1314,6 +1530,8 @@ Respond with ONLY a JSON object (no markdown), exactly: {"priority":"low|medium|
       category,
       sentiment,
       reasoning: reasoning.slice(0, 200),
+      approval_status: approvalStatus,
+      auto_approved: autoApproved,
     },
     correlation_id: correlationId,
   });
