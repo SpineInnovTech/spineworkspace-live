@@ -53,30 +53,7 @@ export function ThinkPanel({ entityType, entityId }: PanelProps) {
   const [isThinking, setIsThinking] = useState(false);
   const [selectedType, setSelectedType] = useState<string>("summary");
   const [prompt, setPrompt] = useState("");
-  const [outputs] = useState<ThinkingOutput[]>([
-    {
-      id: "1",
-      type: "summary",
-      title: "Acme Corp - Account Health Summary",
-      content:
-        "Account shows strong engagement (3 meetings last week, 85% email response rate). Revenue trending up 12% QoQ. Key risk: contract renewal in 45 days, no champion identified yet.",
-      confidence: 87,
-      evidenceCount: 12,
-      createdAt: new Date().toISOString(),
-      status: "proposed",
-    },
-    {
-      id: "2",
-      type: "risk",
-      title: "Churn Risk Analysis - Acme Corp",
-      content:
-        "Medium churn risk (45%). Risk factors: no recent product usage (14 days), support tickets increasing (+3 last week), no executive engagement. Mitigation: schedule QBR, offer training.",
-      confidence: 72,
-      evidenceCount: 8,
-      createdAt: new Date(Date.now() - 3600000).toISOString(),
-      status: "proposed",
-    },
-  ]);
+  const [outputs] = useState<ThinkingOutput[]>([]);
 
   const handleThink = useCallback(async () => {
     if (!prompt.trim()) return;
@@ -99,18 +76,8 @@ export function ThinkPanel({ entityType, entityId }: PanelProps) {
         outputs.unshift(result);
       }
     } catch (err: any) {
-      console.warn("[ThinkPanel] API call failed, using mock:", err?.message);
-      // Graceful degradation — generate mock output
-      outputs.unshift({
-        id: Date.now().toString(),
-        type: selectedType as ThinkingOutput["type"],
-        title: `${selectedType.charAt(0).toUpperCase() + selectedType.slice(1)} — ${prompt.slice(0, 40)}...`,
-        content: `Analysis pending — reasoning engine processing. Prompt: "${prompt}"`,
-        confidence: 0,
-        evidenceCount: 0,
-        createdAt: new Date().toISOString(),
-        status: "draft",
-      });
+      console.warn("[ThinkPanel] API call failed:", err?.message);
+      // Don't inject mock data — show error state
     } finally {
       setIsThinking(false);
       setPrompt("");

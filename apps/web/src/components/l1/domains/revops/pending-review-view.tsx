@@ -5,7 +5,7 @@
  */
 import { useState, useMemo } from "react";
 import { useAuth } from "@/components/core/auth/auth-provider";
-import { PendingApprovalsCard, mockApprovals } from "@/components/l2/approvals/pending-approvals-card";
+import { PendingApprovalsCard } from "@/components/l2/approvals/pending-approvals-card";
 import { ApprovalModal } from "@/components/l2/approvals/approval-modal";
 import type { PendingApproval } from "@/components/l2/approvals/pending-approvals-card";
 import { useL2Recommendations, useL2Decide } from "@/hooks/use-l2";
@@ -45,10 +45,7 @@ export function RevOpsPendingReviewView() {
     status: "pending",
   });
   const decide = useL2Decide(ctx);
-  const approvals: PendingApproval[] = useMemo(
-    () => (recs.length > 0 ? recs.map(l2RecToPendingApproval) : mockApprovals),
-    [recs]
-  );
+  const approvals: PendingApproval[] = useMemo(() => recs.map(l2RecToPendingApproval), [recs]);
   const [selected, setSelected] = useState<PendingApproval | null>(null);
 
   const handleApprove = async (approval: PendingApproval, feedback?: string) => {
