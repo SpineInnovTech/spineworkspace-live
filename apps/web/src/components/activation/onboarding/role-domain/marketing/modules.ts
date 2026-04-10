@@ -26,6 +26,22 @@ export const forms = () =>
   import("@/components/l1/domains/marketing/forms-view").then((m) => ({ default: m.FormsView }));
 export const social = () =>
   import("@/components/l1/domains/marketing/social-view").then((m) => ({ default: m.SocialView }));
+export const leads = () =>
+  import("@/components/l1/domains/marketing/marketing-views").then((m) => ({
+    default: m.MarketingLeadsView,
+  }));
+export const marketingAnalytics = () =>
+  import("@/components/l1/domains/marketing/marketing-views").then((m) => ({
+    default: m.MarketingAnalyticsView,
+  }));
+export const blog = () =>
+  import("@/components/l1/domains/marketing/marketing-views").then((m) => ({
+    default: m.MarketingBlogView,
+  }));
+export const website = () =>
+  import("@/components/l1/domains/marketing/marketing-views").then((m) => ({
+    default: m.MarketingWebsiteView,
+  }));
 // shell moved to _deprecated/domain-shells/ — no content-router key maps to shell
 // export const shell = () => import("@/components/l1/domains/marketing/shell");
 

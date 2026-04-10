@@ -1,157 +1,634 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Progress } from "@/components/ui/progress";
+/**
+ * Product Engineering Inner Views — Roadmap, Features, Bugs, Sprints, Tasks, Releases
+ * All data from Spine SSOT product_engineering projection.
+ */
+import { useState, useMemo } from "react";
+import {
+  Map,
+  Layers,
+  Bug,
+  Zap,
+  CheckSquare,
+  Rocket,
+  Search,
+  Plus,
+  Clock,
+  CheckCircle,
+  AlertTriangle,
+  TrendingUp,
+  TrendingDown,
+  X,
+  Filter,
+  GitPullRequest,
+  BarChart3,
+} from "lucide-react";
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
+import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 
-const roadmap = [
-  { quarter: "Q2", item: "Unified Domain APIs", status: "in-progress" },
-  { quarter: "Q2", item: "Cognitive Briefing Assistant", status: "planned" },
-  { quarter: "Q3", item: "Signal Explainability Layer", status: "planned" },
-];
-
-const features = [
-  { title: "Cross-domain command palette", owner: "Platform", progress: 82 },
-  { title: "Workflow approvals redesign", owner: "Experience", progress: 61 },
-  { title: "Entity360 timeline", owner: "Data", progress: 47 },
-];
-
-const bugs = [
-  { title: "SSE reconnect edge-case", severity: "high" },
-  { title: "Dashboard flicker on hydration", severity: "medium" },
-  { title: "Token refresh race", severity: "critical" },
-];
-
-const sprints = [
-  { name: "Sprint 38", velocity: 52 },
-  { name: "Sprint 39", velocity: 49 },
-  { name: "Sprint 40", velocity: 55 },
-];
-
+/* ═══════════ Roadmap ═══════════ */
 export function ProductRoadmapView() {
+  const { data: proj } = useHydrateProjection<any>("product_engineering");
+  const roadmapItems = proj?.roadmapItems || proj?.roadmap_items || [];
+  const [statusFilter, setStatusFilter] = useState("all");
+
+  const filtered = useMemo(() => {
+    if (statusFilter === "all") return roadmapItems;
+    return roadmapItems.filter((r: any) => r.status === statusFilter);
+  }, [roadmapItems, statusFilter]);
+
+  const statuses = ["all", "planned", "in_progress", "shipped", "deferred"];
+  const statusColor: Record<string, string> = {
+    planned: "var(--iw-blue)",
+    in_progress: "var(--iw-warning)",
+    shipped: "var(--iw-success)",
+    deferred: "var(--muted-foreground)",
+  };
+
   return (
-    <div className="p-6">
-      <Card>
-        <CardHeader>
-          <CardTitle>Roadmap</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          {roadmap.map((item) => (
+    <div className="h-full flex flex-col overflow-hidden">
+      <div className="flex-shrink-0 border-b border-border px-6 py-3">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <h2 className="text-lg" style={{ fontWeight: 600 }}>
+              Roadmap
+            </h2>
+            {statuses.map((s) => (
+              <button
+                key={s}
+                onClick={() => setStatusFilter(s)}
+                className={`px-2.5 py-1 text-xs rounded-full capitalize ${statusFilter === s ? "bg-[var(--iw-blue)]/15 text-[var(--iw-blue)]" : "bg-secondary text-muted-foreground"}`}
+                style={{ fontWeight: statusFilter === s ? 600 : 400 }}
+              >
+                {s === "all" ? `All (${roadmapItems.length})` : s.replace("_", " ")}
+              </button>
+            ))}
+          </div>
+          <button className="flex items-center gap-1.5 px-3 py-2 text-sm rounded-lg bg-[var(--iw-blue)] text-white hover:opacity-90">
+            <Plus className="w-3.5 h-3.5" /> Add Item
+          </button>
+        </div>
+      </div>
+      <div className="flex-1 overflow-y-auto p-6">
+        <div className="space-y-3">
+          {filtered.map((item: any) => (
             <div
-              key={item.item}
-              className="flex items-center justify-between rounded-md border p-3"
+              key={item.roadmap_item_id || item.id}
+              className="bg-card border border-border rounded-xl p-4 hover:shadow-md transition-all cursor-pointer"
             >
-              <div>
-                <p className="text-sm font-medium">{item.item}</p>
-                <p className="text-xs text-muted-foreground">{item.quarter}</p>
+              <div className="flex items-start justify-between mb-2">
+                <div>
+                  <h4 className="text-sm" style={{ fontWeight: 600 }}>
+                    {item.title || item.name}
+                  </h4>
+                  <p className="text-[11px] text-muted-foreground mt-0.5">
+                    {item.quarter || item.target_date || "—"} · {item.theme || item.category || "—"}
+                  </p>
+                </div>
+                <span
+                  className="text-[10px] px-2 py-0.5 rounded-full capitalize"
+                  style={{
+                    backgroundColor: `${statusColor[item.status] || "var(--muted-foreground)"}15`,
+                    color: statusColor[item.status] || "var(--muted-foreground)",
+                    fontWeight: 600,
+                  }}
+                >
+                  {item.status?.replace("_", " ")}
+                </span>
               </div>
-              <Badge variant={item.status === "in-progress" ? "secondary" : "outline"}>
-                {item.status}
-              </Badge>
+              {item.description && (
+                <p className="text-[11px] text-muted-foreground line-clamp-2 mb-2">
+                  {item.description}
+                </p>
+              )}
+              <div className="flex items-center gap-3 text-[10px] text-muted-foreground">
+                {item.owner && <span>Owner: {item.owner}</span>}
+                {item.priority && (
+                  <>
+                    <span>·</span>
+                    <span className="capitalize">Priority: {item.priority}</span>
+                  </>
+                )}
+                {item.effort && (
+                  <>
+                    <span>·</span>
+                    <span>Effort: {item.effort}</span>
+                  </>
+                )}
+              </div>
             </div>
           ))}
-        </CardContent>
-      </Card>
+          {filtered.length === 0 && (
+            <p className="text-sm text-muted-foreground text-center py-12">
+              {roadmapItems.length === 0
+                ? "No roadmap items yet. Connect your product tools to populate."
+                : "No items match this filter"}
+            </p>
+          )}
+        </div>
+      </div>
     </div>
   );
 }
 
+/* ═══════════ Features ═══════════ */
 export function ProductFeaturesView() {
-  return (
-    <div className="p-6 grid gap-4">
-      {features.map((feature) => (
-        <Card key={feature.title}>
-          <CardHeader>
-            <CardTitle className="text-base">{feature.title}</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-2">
-            <p className="text-xs text-muted-foreground">Owner: {feature.owner}</p>
-            <Progress value={feature.progress} />
-          </CardContent>
-        </Card>
-      ))}
-    </div>
-  );
-}
+  const { data: proj } = useHydrateProjection<any>("product_engineering");
+  const features = proj?.features || [];
+  const [search, setSearch] = useState("");
 
-export function ProductBugsView() {
+  const filtered = features.filter(
+    (f: any) =>
+      !search ||
+      f.title?.toLowerCase().includes(search.toLowerCase()) ||
+      f.owner?.toLowerCase().includes(search.toLowerCase())
+  );
+
   return (
-    <div className="p-6">
-      <Card>
-        <CardHeader>
-          <CardTitle>Bug Queue</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-2">
-          {bugs.map((bug) => (
-            <div
-              key={bug.title}
-              className="flex items-center justify-between rounded-md border p-3"
-            >
-              <span className="text-sm">{bug.title}</span>
-              <Badge variant={bug.severity === "critical" ? "destructive" : "secondary"}>
-                {bug.severity}
-              </Badge>
+    <div className="h-full flex flex-col overflow-hidden">
+      <div className="flex-shrink-0 border-b border-border px-6 py-3">
+        <div className="flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3 flex-1">
+            <h2 className="text-lg" style={{ fontWeight: 600 }}>
+              Features
+            </h2>
+            <div className="relative flex-1 max-w-sm">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+              <input
+                type="text"
+                placeholder="Search features..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="w-full pl-9 pr-3 py-2 text-sm rounded-lg bg-secondary border-none outline-none placeholder:text-muted-foreground"
+              />
             </div>
-          ))}
-        </CardContent>
-      </Card>
-    </div>
-  );
-}
-
-export function ProductSprintsView() {
-  return (
-    <div className="p-6">
-      <Card>
-        <CardHeader>
-          <CardTitle>Sprint Velocity</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-2">
-          {sprints.map((sprint) => (
-            <div key={sprint.name} className="space-y-1">
-              <div className="flex items-center justify-between text-sm">
-                <span>{sprint.name}</span>
-                <span>{sprint.velocity} points</span>
+          </div>
+          <button className="flex items-center gap-1.5 px-3 py-2 text-sm rounded-lg bg-[var(--iw-blue)] text-white hover:opacity-90">
+            <Plus className="w-3.5 h-3.5" /> New Feature
+          </button>
+        </div>
+      </div>
+      <div className="flex-1 overflow-y-auto p-6">
+        <div className="space-y-3">
+          {filtered.map((f: any) => {
+            const progress = f.progress ?? 0;
+            return (
+              <div
+                key={f.feature_id || f.id}
+                className="bg-card border border-border rounded-xl p-4 hover:shadow-md transition-all cursor-pointer"
+              >
+                <div className="flex items-start justify-between mb-2">
+                  <div>
+                    <h4 className="text-sm" style={{ fontWeight: 600 }}>
+                      {f.title || f.name}
+                    </h4>
+                    <p className="text-[11px] text-muted-foreground">
+                      Owner: {f.owner || f.team || "—"}
+                    </p>
+                  </div>
+                  <span
+                    className="text-[10px] px-2 py-0.5 rounded-full capitalize"
+                    style={{
+                      backgroundColor:
+                        progress >= 80
+                          ? "rgba(0,200,83,0.1)"
+                          : progress >= 40
+                            ? "rgba(255,152,0,0.1)"
+                            : "rgba(0,102,255,0.1)",
+                      color:
+                        progress >= 80
+                          ? "var(--iw-success)"
+                          : progress >= 40
+                            ? "var(--iw-warning)"
+                            : "var(--iw-blue)",
+                      fontWeight: 600,
+                    }}
+                  >
+                    {progress}%
+                  </span>
+                </div>
+                <div className="w-full h-1.5 bg-secondary rounded-full overflow-hidden">
+                  <div
+                    className="h-full rounded-full"
+                    style={{
+                      width: `${Math.min(progress, 100)}%`,
+                      backgroundColor:
+                        progress >= 80
+                          ? "var(--iw-success)"
+                          : progress >= 40
+                            ? "var(--iw-warning)"
+                            : "var(--iw-blue)",
+                    }}
+                  />
+                </div>
               </div>
-              <Progress value={Math.min(100, sprint.velocity)} />
+            );
+          })}
+          {filtered.length === 0 && (
+            <p className="text-sm text-muted-foreground text-center py-12">
+              {features.length === 0
+                ? "No features tracked yet. Connect your product tools to populate."
+                : "No features match your search"}
+            </p>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ═══════════ Bug Queue ═══════════ */
+export function ProductBugsView() {
+  const { data: proj } = useHydrateProjection<any>("product_engineering");
+  const bugs = proj?.bugs || [];
+  const [severityFilter, setSeverityFilter] = useState("all");
+
+  const filtered = useMemo(() => {
+    if (severityFilter === "all") return bugs;
+    return bugs.filter((b: any) => b.severity === severityFilter);
+  }, [bugs, severityFilter]);
+
+  const severities = ["all", "critical", "high", "medium", "low"];
+  const severityColor: Record<string, string> = {
+    critical: "var(--iw-danger)",
+    high: "var(--iw-danger)",
+    medium: "var(--iw-warning)",
+    low: "var(--iw-blue)",
+  };
+
+  return (
+    <div className="h-full flex flex-col overflow-hidden">
+      <div className="flex-shrink-0 border-b border-border px-6 py-3">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <h2 className="text-lg" style={{ fontWeight: 600 }}>
+              Bug Queue
+            </h2>
+            {severities.map((s) => (
+              <button
+                key={s}
+                onClick={() => setSeverityFilter(s)}
+                className={`px-2.5 py-1 text-xs rounded-full capitalize ${severityFilter === s ? "bg-[var(--iw-danger)]/15 text-[var(--iw-danger)]" : "bg-secondary text-muted-foreground"}`}
+                style={{ fontWeight: severityFilter === s ? 600 : 400 }}
+              >
+                {s === "all" ? `All (${bugs.length})` : s}
+              </button>
+            ))}
+          </div>
+          <button className="flex items-center gap-1.5 px-3 py-2 text-sm rounded-lg bg-[var(--iw-danger)] text-white hover:opacity-90">
+            <Plus className="w-3.5 h-3.5" /> Report Bug
+          </button>
+        </div>
+      </div>
+      <div className="flex-1 overflow-y-auto p-6">
+        <div className="bg-card border border-border rounded-xl overflow-hidden">
+          <div
+            className="grid grid-cols-[2fr_1fr_1fr_1fr_1fr] gap-3 px-4 py-2.5 border-b border-border text-[10px] text-muted-foreground uppercase tracking-wider"
+            style={{ fontWeight: 600 }}
+          >
+            <span>Bug</span>
+            <span>Severity</span>
+            <span>Status</span>
+            <span>Assignee</span>
+            <span>Reported</span>
+          </div>
+          {filtered.length === 0 && (
+            <p className="text-sm text-muted-foreground text-center py-8">
+              {bugs.length === 0
+                ? "No bugs tracked yet. Connect your product tools to populate."
+                : "No bugs match this filter"}
+            </p>
+          )}
+          {filtered.map((b: any) => (
+            <div
+              key={b.bug_id || b.id}
+              className="grid grid-cols-[2fr_1fr_1fr_1fr_1fr] gap-3 px-4 py-3 border-b border-border last:border-0 hover:bg-secondary/50 cursor-pointer items-center"
+            >
+              <div className="min-w-0">
+                <p className="text-sm truncate" style={{ fontWeight: 500 }}>
+                  {b.title || b.name}
+                </p>
+                <p className="text-[10px] text-muted-foreground">{b.component || "—"}</p>
+              </div>
+              <span
+                className="text-[10px] px-2 py-0.5 rounded-full capitalize w-fit"
+                style={{
+                  backgroundColor: `${severityColor[b.severity] || "var(--muted-foreground)"}15`,
+                  color: severityColor[b.severity] || "var(--muted-foreground)",
+                  fontWeight: 600,
+                }}
+              >
+                {b.severity}
+              </span>
+              <span className="text-xs text-muted-foreground capitalize">
+                {b.status?.replace("_", " ") || "open"}
+              </span>
+              <span className="text-xs text-muted-foreground truncate">
+                {b.assignee || "Unassigned"}
+              </span>
+              <span className="text-xs text-muted-foreground">{b.reported_at || "—"}</span>
             </div>
           ))}
-        </CardContent>
-      </Card>
+        </div>
+      </div>
     </div>
   );
 }
 
+/* ═══════════ Sprint Velocity ═══════════ */
+export function ProductSprintsView() {
+  const { data: proj } = useHydrateProjection<any>("product_engineering");
+  const sprints = proj?.sprints || [];
+
+  const chartData = sprints.map((s: any) => ({
+    name: s.name || s.sprint_name,
+    velocity: s.velocity ?? s.completed_points ?? 0,
+    committed: s.committed_points ?? 0,
+  }));
+
+  const avgVelocity =
+    sprints.length > 0
+      ? Math.round(
+          sprints.reduce((s: number, sp: any) => s + (sp.velocity ?? sp.completed_points ?? 0), 0) /
+            sprints.length
+        )
+      : 0;
+
+  return (
+    <div className="p-6 space-y-6 overflow-y-auto h-full">
+      <div className="flex items-center justify-between">
+        <h2 className="text-lg" style={{ fontWeight: 600 }}>
+          Sprint Velocity
+        </h2>
+      </div>
+
+      <div className="grid grid-cols-3 gap-4">
+        <MetricCard
+          label="Avg Velocity"
+          value={avgVelocity > 0 ? `${avgVelocity} pts` : "—"}
+          color="var(--iw-blue)"
+        />
+        <MetricCard
+          label="Sprints Tracked"
+          value={sprints.length > 0 ? `${sprints.length}` : "—"}
+          color="var(--iw-purple)"
+        />
+        <MetricCard
+          label="Current Sprint"
+          value={
+            sprints.length > 0
+              ? sprints[sprints.length - 1]?.name || sprints[sprints.length - 1]?.sprint_name || "—"
+              : "—"
+          }
+          color="var(--iw-success)"
+        />
+      </div>
+
+      {chartData.length > 0 ? (
+        <div className="bg-card border border-border rounded-xl p-5">
+          <h3 className="text-sm mb-4" style={{ fontWeight: 600 }}>
+            Velocity Trend
+          </h3>
+          <div className="h-[240px]">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={chartData}>
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+                <XAxis dataKey="name" tick={{ fontSize: 10, fill: "var(--muted-foreground)" }} />
+                <YAxis tick={{ fontSize: 10, fill: "var(--muted-foreground)" }} />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: "var(--card)",
+                    border: "1px solid var(--border)",
+                    borderRadius: 8,
+                    fontSize: 12,
+                  }}
+                />
+                <Bar
+                  dataKey="committed"
+                  fill="var(--iw-blue)"
+                  radius={[3, 3, 0, 0]}
+                  barSize={14}
+                  name="Committed"
+                />
+                <Bar
+                  dataKey="velocity"
+                  fill="var(--iw-success)"
+                  radius={[3, 3, 0, 0]}
+                  barSize={14}
+                  name="Completed"
+                />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+          <div className="flex justify-center gap-4 mt-2">
+            {[
+              { l: "Committed", c: "var(--iw-blue)" },
+              { l: "Completed", c: "var(--iw-success)" },
+            ].map((i) => (
+              <span
+                key={i.l}
+                className="flex items-center gap-1.5 text-[10px] text-muted-foreground"
+              >
+                <span className="w-2 h-2 rounded-full" style={{ backgroundColor: i.c }} />
+                {i.l}
+              </span>
+            ))}
+          </div>
+        </div>
+      ) : (
+        <div className="bg-card border border-border rounded-xl p-12 text-center text-sm text-muted-foreground">
+          No sprint data yet. Connect your product tools to populate.
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ═══════════ Engineering Tasks ═══════════ */
 export function ProductTasksView() {
+  const { data: proj } = useHydrateProjection<any>("product_engineering");
+  const feedback = proj?.feedback || [];
+  const pullRequests = proj?.pullRequests || proj?.pull_requests || [];
+
+  // Use feedback as "tasks" or merge with PRs for a task-like view
+  const tasks = [
+    ...feedback.map((f: any) => ({
+      id: f.feedback_id || f.id,
+      title: f.title || f.summary || "Untitled feedback",
+      type: "feedback",
+      status: f.status || "open",
+      assignee: f.assignee || "—",
+      date: f.created_at || "—",
+    })),
+    ...pullRequests.map((pr: any) => ({
+      id: pr.pr_id || pr.id,
+      title: pr.title || "Untitled PR",
+      type: "pull_request",
+      status: pr.status || "open",
+      assignee: pr.author || "—",
+      date: pr.created_at || "—",
+    })),
+  ];
+
   return (
-    <div className="p-6">
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
-          <CardTitle>Engineering Tasks</CardTitle>
-          <Button size="sm">Create Task</Button>
-        </CardHeader>
-        <CardContent className="space-y-2 text-sm">
-          <div className="rounded-md border p-3">Finalize signal queue retry policy</div>
-          <div className="rounded-md border p-3">Harden tenant context validation</div>
-          <div className="rounded-md border p-3">Optimize drawer hydration payload</div>
-        </CardContent>
-      </Card>
+    <div className="h-full flex flex-col overflow-hidden">
+      <div className="flex-shrink-0 border-b border-border px-6 py-3">
+        <div className="flex items-center justify-between">
+          <h2 className="text-lg" style={{ fontWeight: 600 }}>
+            Engineering Tasks
+          </h2>
+          <button className="flex items-center gap-1.5 px-3 py-2 text-sm rounded-lg bg-[var(--iw-blue)] text-white hover:opacity-90">
+            <Plus className="w-3.5 h-3.5" /> Create Task
+          </button>
+        </div>
+      </div>
+      <div className="flex-1 overflow-y-auto p-6">
+        <div className="bg-card border border-border rounded-xl overflow-hidden">
+          <div
+            className="grid grid-cols-[2fr_1fr_1fr_1fr_1fr] gap-3 px-4 py-2.5 border-b border-border text-[10px] text-muted-foreground uppercase tracking-wider"
+            style={{ fontWeight: 600 }}
+          >
+            <span>Task</span>
+            <span>Type</span>
+            <span>Status</span>
+            <span>Assignee</span>
+            <span>Date</span>
+          </div>
+          {tasks.length === 0 && (
+            <p className="text-sm text-muted-foreground text-center py-8">
+              No engineering tasks or PRs yet. Connect your product tools to populate.
+            </p>
+          )}
+          {tasks.map((t) => (
+            <div
+              key={t.id}
+              className="grid grid-cols-[2fr_1fr_1fr_1fr_1fr] gap-3 px-4 py-3 border-b border-border last:border-0 hover:bg-secondary/50 cursor-pointer items-center"
+            >
+              <div className="min-w-0 flex items-center gap-2">
+                {t.type === "pull_request" ? (
+                  <GitPullRequest className="w-3.5 h-3.5 text-[var(--iw-purple)] flex-shrink-0" />
+                ) : (
+                  <CheckSquare className="w-3.5 h-3.5 text-[var(--iw-blue)] flex-shrink-0" />
+                )}
+                <span className="text-sm truncate" style={{ fontWeight: 500 }}>
+                  {t.title}
+                </span>
+              </div>
+              <span className="text-[10px] text-muted-foreground capitalize">
+                {t.type.replace("_", " ")}
+              </span>
+              <span className="text-xs text-muted-foreground capitalize">
+                {t.status.replace("_", " ")}
+              </span>
+              <span className="text-xs text-muted-foreground truncate">{t.assignee}</span>
+              <span className="text-xs text-muted-foreground">{t.date}</span>
+            </div>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }
 
+/* ═══════════ Release Train ═══════════ */
 export function ProductReleasesView() {
+  const { data: proj } = useHydrateProjection<any>("product_engineering");
+  const releases = proj?.releases || [];
+
+  const statusColor: Record<string, string> = {
+    deployed: "var(--iw-success)",
+    staging: "var(--iw-blue)",
+    planned: "var(--muted-foreground)",
+    beta: "var(--iw-purple)",
+    rollback: "var(--iw-danger)",
+  };
+
   return (
-    <div className="p-6">
-      <Card>
-        <CardHeader>
-          <CardTitle>Release Train</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-3 text-sm">
-          <div className="rounded-md border p-3">v3.6.4 — queued for staging validation</div>
-          <div className="rounded-md border p-3">v3.6.3 — deployed to production</div>
-          <div className="rounded-md border p-3">v3.7.0-beta — internal preview</div>
-        </CardContent>
-      </Card>
+    <div className="h-full flex flex-col overflow-hidden">
+      <div className="flex-shrink-0 border-b border-border px-6 py-3">
+        <div className="flex items-center justify-between">
+          <h2 className="text-lg" style={{ fontWeight: 600 }}>
+            Release Train
+          </h2>
+          <button className="flex items-center gap-1.5 px-3 py-2 text-sm rounded-lg bg-[var(--iw-success)] text-white hover:opacity-90">
+            <Plus className="w-3.5 h-3.5" /> New Release
+          </button>
+        </div>
+      </div>
+      <div className="flex-1 overflow-y-auto p-6">
+        <div className="space-y-3">
+          {releases.map((r: any) => (
+            <div
+              key={r.release_id || r.id}
+              className="bg-card border border-border rounded-xl p-4 hover:shadow-md transition-all cursor-pointer"
+            >
+              <div className="flex items-start justify-between mb-2">
+                <div className="flex items-center gap-2">
+                  <Rocket className="w-4 h-4 text-[var(--iw-success)]" />
+                  <h4 className="text-sm" style={{ fontWeight: 600 }}>
+                    {r.version || r.name || "Untitled Release"}
+                  </h4>
+                </div>
+                <span
+                  className="text-[10px] px-2 py-0.5 rounded-full capitalize"
+                  style={{
+                    backgroundColor: `${statusColor[r.status] || "var(--muted-foreground)"}15`,
+                    color: statusColor[r.status] || "var(--muted-foreground)",
+                    fontWeight: 600,
+                  }}
+                >
+                  {r.status || "planned"}
+                </span>
+              </div>
+              {r.description && (
+                <p className="text-[11px] text-muted-foreground mb-2">{r.description}</p>
+              )}
+              <div className="flex items-center gap-3 text-[10px] text-muted-foreground">
+                <span>{r.release_date || "—"}</span>
+                {r.features_count != null && (
+                  <>
+                    <span>·</span>
+                    <span>{r.features_count} features</span>
+                  </>
+                )}
+                {r.bugs_fixed != null && (
+                  <>
+                    <span>·</span>
+                    <span>{r.bugs_fixed} fixes</span>
+                  </>
+                )}
+              </div>
+            </div>
+          ))}
+          {releases.length === 0 && (
+            <p className="text-sm text-muted-foreground text-center py-12">
+              No releases tracked yet. Connect your product tools to populate.
+            </p>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ─── Shared Helpers ─── */
+function MetricCard({
+  label,
+  value,
+  color,
+  sub,
+}: {
+  label: string;
+  value: string;
+  color: string;
+  sub?: string;
+}) {
+  return (
+    <div className="bg-card border border-border rounded-xl p-4">
+      <p className="text-xs text-muted-foreground mb-1">{label}</p>
+      <p className="text-xl" style={{ fontWeight: 700, color }}>
+        {value}
+      </p>
+      {sub && <p className="text-[10px] text-muted-foreground mt-0.5">{sub}</p>}
     </div>
   );
 }

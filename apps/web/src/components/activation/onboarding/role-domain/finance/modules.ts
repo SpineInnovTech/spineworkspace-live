@@ -18,6 +18,18 @@ export const invoiceApprovals = () =>
 // ─── Financial Views ───────────────────────────────────────────────
 export const revenue = () => import("@/components/l1/domains/finance/revenue-view");
 export const expenses = () => import("@/components/l1/domains/finance/expenses-view");
+export const reports = () =>
+  import("@/components/l1/domains/finance/finance-views").then((m) => ({
+    default: m.FinanceReportsView,
+  }));
+export const forecasting = () =>
+  import("@/components/l1/domains/finance/finance-views").then((m) => ({
+    default: m.FinanceForecastingView,
+  }));
+export const budget = () =>
+  import("@/components/l1/domains/finance/finance-views").then((m) => ({
+    default: m.FinanceBudgetView,
+  }));
 
 // ─── Happy Path (L2) ───────────────────────────────────────────────────────
 export const financeToday = () =>
