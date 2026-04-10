@@ -13,13 +13,14 @@ import {
   Coffee,
 } from "lucide-react";
 import { useSpine } from "@/components/l2/spine/spine-client";
-import { useWorkspaceEntities } from "@/hooks/use-workspace-entities";
+import { useWorkspaceEntitiesBatch } from "@/hooks/use-workspace-entities";
 import { ReadinessBar } from "@/components/l2/spine/readiness-bar";
 
 export function PersonalDashboard() {
   const spine = useSpine();
-  const { data: taskEntities } = useWorkspaceEntities<any>("task");
-  const { data: calendarEntities } = useWorkspaceEntities<any>("calendar_event");
+  const { data: batch } = useWorkspaceEntitiesBatch(["task", "calendar_event"]);
+  const taskEntities = batch.task ?? [];
+  const calendarEntities = batch.calendar_event ?? [];
   const hour = new Date().getHours();
   const greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
 

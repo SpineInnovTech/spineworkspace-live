@@ -3,7 +3,7 @@
  * Account Success Product Family
  */
 import React from "react";
-import { useWorkspaceEntities } from "@/hooks/use-workspace-entities";
+import { useWorkspaceEntitiesBatch } from "@/hooks/use-workspace-entities";
 import {
   Activity,
   AlertTriangle,
@@ -39,11 +39,18 @@ function StatCard({
 }
 
 export function CSMAccountsHub() {
-  const { data: accounts, isLoading } = useWorkspaceEntities<AccountMaster>("account_master");
-  const { data: tasks } = useWorkspaceEntities("task_item");
-  const { data: engagements } = useWorkspaceEntities("engagement_log");
-  const { data: risks } = useWorkspaceEntities("risk");
-  const { data: insights } = useWorkspaceEntities("generated_insight");
+  const { data: batch, isLoading } = useWorkspaceEntitiesBatch([
+    "account_master",
+    "task_item",
+    "engagement_log",
+    "risk",
+    "generated_insight",
+  ]);
+  const accounts = (batch.account_master ?? []) as AccountMaster[];
+  const tasks = batch.task_item ?? [];
+  const engagements = batch.engagement_log ?? [];
+  const risks = batch.risk ?? [];
+  const insights = batch.generated_insight ?? [];
 
   const healthyAccounts = accounts.filter((a) => a.healthScore >= 70);
   const atRiskAccounts = accounts.filter((a) => a.healthScore >= 40 && a.healthScore < 70);

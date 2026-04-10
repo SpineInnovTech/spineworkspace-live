@@ -3,7 +3,7 @@
  * Account Success Product Family
  */
 import React from "react";
-import { useWorkspaceEntities } from "@/hooks/use-workspace-entities";
+import { useWorkspaceEntitiesBatch } from "@/hooks/use-workspace-entities";
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import {
   DollarSign,
@@ -18,10 +18,16 @@ import type { AccountMaster } from "../csm-intelligence-data";
 
 export function StrategicAccountSuccess() {
   const { data: projection } = useHydrateProjection("ops");
-  const { data: accounts, isLoading } = useWorkspaceEntities<AccountMaster>("account_master");
-  const { data: objectives } = useWorkspaceEntities("strategic_objective");
-  const { data: initiatives } = useWorkspaceEntities("initiative");
-  const { data: outcomes } = useWorkspaceEntities("stakeholder_outcome");
+  const { data: batch, isLoading } = useWorkspaceEntitiesBatch([
+    "account_master",
+    "strategic_objective",
+    "initiative",
+    "stakeholder_outcome",
+  ]);
+  const accounts = (batch.account_master ?? []) as AccountMaster[];
+  const objectives = batch.strategic_objective ?? [];
+  const initiatives = batch.initiative ?? [];
+  const outcomes = batch.stakeholder_outcome ?? [];
 
   const totalArr = accounts.reduce((s, a) => s + (a.arr || 0), 0);
   const avgHealth = accounts.length

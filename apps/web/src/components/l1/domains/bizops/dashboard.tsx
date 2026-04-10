@@ -44,7 +44,7 @@ import {
   Cell,
 } from "recharts";
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
-import { useWorkspaceEntities } from "@/hooks/use-workspace-entities";
+import { useWorkspaceEntitiesBatch } from "@/hooks/use-workspace-entities";
 import { ReadinessBar } from "@/components/l2/spine/readiness-bar";
 import {
   formatCurrency,
@@ -92,10 +92,16 @@ interface BizOpsProjection {
 
 export function BizOpsDashboard() {
   const { data: projection, loading } = useHydrateProjection<BizOpsProjection>("bizops");
-  const { data: clients } = useWorkspaceEntities<Client>("account");
-  const { data: deals } = useWorkspaceEntities<Deal>("opportunity");
-  const { data: metrics } = useWorkspaceEntities<BizMetric>("ops_metric");
-  const { data: insights } = useWorkspaceEntities<AIBusinessInsight>("generated_insight");
+  const { data: batch } = useWorkspaceEntitiesBatch([
+    "account",
+    "opportunity",
+    "ops_metric",
+    "generated_insight",
+  ]);
+  const clients = (batch.account ?? []) as Client[];
+  const deals = (batch.opportunity ?? []) as Deal[];
+  const metrics = (batch.ops_metric ?? []) as BizMetric[];
+  const insights = (batch.generated_insight ?? []) as AIBusinessInsight[];
 
   const today = new Date().toLocaleDateString("en-US", {
     weekday: "long",
