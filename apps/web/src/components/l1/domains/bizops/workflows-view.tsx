@@ -1,4 +1,10 @@
-import { useState } from "react";
+/**
+ * BizOps — Workflows view
+ *
+ * Wired to real entity data via direct Supabase RPC.
+ * Entity type: "workflow" (bizops.workflow schema)
+ */
+import { useState, useMemo } from "react";
 import {
   GitBranch,
   Plus,
@@ -22,6 +28,7 @@ import {
   X,
   PenTool,
 } from "lucide-react";
+import { useWorkspaceEntities } from "@/hooks/use-workspace-entities";
 
 interface Workflow {
   id: string;
@@ -39,143 +46,47 @@ interface Workflow {
   hasApproval: boolean;
 }
 
-const workflows: Workflow[] = [
-  {
-    id: "wf1",
-    name: "Renewal Risk Alert",
-    description: "Triggers when account health drops below 60 or renewal within 30 days",
-    status: "active",
-    trigger: "Health Score Change",
-    lastRun: "5 min ago",
-    runs24h: 12,
-    successRate: 100,
-    category: "Revenue",
-    nodes: 6,
-    createdBy: "Arun K.",
-    hasAI: true,
-    hasApproval: true,
-  },
-  {
-    id: "wf2",
-    name: "New Lead Routing (APAC)",
-    description: "Routes inbound leads to regional sales reps based on territory mapping",
-    status: "active",
-    trigger: "New Lead Created",
-    lastRun: "15 min ago",
-    runs24h: 34,
-    successRate: 97,
-    category: "Sales",
-    nodes: 8,
-    createdBy: "Priya S.",
-    hasAI: false,
-    hasApproval: false,
-  },
-  {
-    id: "wf3",
-    name: "Salesforce → HubSpot Sync",
-    description: "Bi-directional sync of contacts, deals, and activity between CRM platforms",
-    status: "active",
-    trigger: "Record Changed",
-    lastRun: "2 min ago",
-    runs24h: 156,
-    successRate: 99.4,
-    category: "Integration",
-    nodes: 4,
-    createdBy: "Arun K.",
-    hasAI: false,
-    hasApproval: false,
-  },
-  {
-    id: "wf4",
-    name: "Customer Onboarding Flow",
-    description: "Multi-step onboarding with welcome email, Slack intro, and training scheduler",
-    status: "active",
-    trigger: "Deal Closed Won",
-    lastRun: "2h ago",
-    runs24h: 3,
-    successRate: 100,
-    category: "CS",
-    nodes: 12,
-    createdBy: "Anjali P.",
-    hasAI: true,
-    hasApproval: true,
-  },
-  {
-    id: "wf5",
-    name: "Invoice Generation (Stripe)",
-    description: "Auto-generates and sends invoices via Stripe when milestones are hit",
-    status: "paused",
-    trigger: "Milestone Reached",
-    lastRun: "3d ago",
-    runs24h: 0,
-    successRate: 95,
-    category: "Revenue",
-    nodes: 5,
-    createdBy: "Rajesh M.",
-    hasAI: false,
-    hasApproval: true,
-  },
-  {
-    id: "wf6",
-    name: "Churn Prediction Pipeline",
-    description: "AI-powered churn scoring based on engagement, support tickets, and NPS",
-    status: "active",
-    trigger: "Scheduled (Daily 9AM IST)",
-    lastRun: "6h ago",
-    runs24h: 1,
-    successRate: 100,
-    category: "CS",
-    nodes: 9,
-    createdBy: "Arun K.",
-    hasAI: true,
-    hasApproval: false,
-  },
-  {
-    id: "wf7",
-    name: "Marketing Attribution Sync",
-    description: "Syncs UTM data from website to CRM and maps to revenue touchpoints",
-    status: "error",
-    trigger: "Page Visit Tracked",
-    lastRun: "1h ago (Failed)",
-    runs24h: 0,
-    successRate: 78,
-    category: "Marketing",
-    nodes: 7,
-    createdBy: "Deepak J.",
-    hasAI: false,
-    hasApproval: false,
-  },
-  {
-    id: "wf8",
-    name: "Weekly Ops Report",
-    description: "Generates and distributes weekly operational metrics to leadership",
-    status: "active",
-    trigger: "Scheduled (Mon 8AM IST)",
-    lastRun: "2d ago",
-    runs24h: 0,
-    successRate: 100,
-    category: "Ops",
-    nodes: 5,
-    createdBy: "Priya S.",
-    hasAI: true,
-    hasApproval: false,
-  },
-  {
-    id: "wf9",
-    name: "Slack Alert: Critical Ticket",
-    description: "Posts to #ops-alerts when P1 support ticket created",
-    status: "draft",
-    trigger: "Support Ticket Created",
-    lastRun: "Never",
-    runs24h: 0,
-    successRate: 0,
-    category: "Support",
-    nodes: 3,
-    createdBy: "Vikram R.",
-    hasAI: false,
-    hasApproval: false,
-  },
-];
+/** Map raw entity data from Supabase to the Workflow UI interface */
+function normalizeWorkflow(raw: any): Workflow {
+  const status = normalizeWfStatus(raw.status);
+  const lastRun = raw.last_run_at || raw.last_execution;
+  return {
+    id: raw.id || raw.workflow_id || crypto.randomUUID(),
+    name: raw.name || raw.workflow_name || raw.title || "Untitled Workflow",
+    description: raw.description || raw.summary || "",
+    status,
+    trigger: raw.trigger || raw.trigger_type || "Manual",
+    lastRun: lastRun ? formatRelativeTime(lastRun) : "Never",
+    runs24h: raw.executions_24h || raw.runs_24h || raw.executions || 0,
+    successRate: raw.success_rate != null ? Number(raw.success_rate) : 0,
+    category: raw.category || raw.department || "Ops",
+    nodes: raw.steps_count || raw.node_count || raw.nodes || 0,
+    createdBy: raw.created_by || raw.owner || "",
+    hasAI: raw.has_ai === true || raw.ai_enabled === true,
+    hasApproval: raw.has_approval === true || raw.approval_required === true,
+  };
+}
+
+function normalizeWfStatus(s: string | undefined): Workflow["status"] {
+  if (!s) return "draft";
+  const lower = s.toLowerCase();
+  if (lower === "active" || lower === "running" || lower === "enabled") return "active";
+  if (lower === "paused" || lower === "disabled" || lower === "suspended") return "paused";
+  if (lower === "error" || lower === "failed" || lower === "broken") return "error";
+  return "draft";
+}
+
+function formatRelativeTime(dateStr: string): string {
+  const date = new Date(dateStr);
+  const diff = Date.now() - date.getTime();
+  const mins = Math.floor(diff / 60000);
+  if (mins < 1) return "Just now";
+  if (mins < 60) return `${mins} min ago`;
+  const hours = Math.floor(mins / 60);
+  if (hours < 24) return `${hours}h ago`;
+  const days = Math.floor(hours / 24);
+  return `${days}d ago`;
+}
 
 const statusConfig: Record<
   string,
@@ -188,6 +99,9 @@ const statusConfig: Record<
 };
 
 export function WorkflowsView() {
+  const { data: rawWorkflows, isLoading, refetch } = useWorkspaceEntities("workflow");
+  const workflows = useMemo(() => rawWorkflows.map(normalizeWorkflow), [rawWorkflows]);
+
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [categoryFilter, setCategoryFilter] = useState("all");
@@ -224,12 +138,22 @@ export function WorkflowsView() {
             Build, manage, and monitor automated workflows across your integration stack
           </p>
         </div>
-        <button
-          onClick={() => setShowCreate(true)}
-          className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:opacity-90 transition-opacity text-sm"
-        >
-          <Plus className="w-4 h-4" /> Create Workflow
-        </button>
+        <div className="flex gap-2">
+          <button
+            type="button"
+            onClick={() => refetch()}
+            className="p-2 rounded-lg border hover:bg-accent text-muted-foreground"
+            title="Refresh"
+          >
+            <RefreshCw className={`w-4 h-4 ${isLoading ? "animate-spin" : ""}`} />
+          </button>
+          <button
+            onClick={() => setShowCreate(true)}
+            className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:opacity-90 transition-opacity text-sm"
+          >
+            <Plus className="w-4 h-4" /> Create Workflow
+          </button>
+        </div>
       </div>
 
       {/* Stats */}

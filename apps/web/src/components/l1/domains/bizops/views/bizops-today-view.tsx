@@ -1,6 +1,8 @@
 /**
- * BizOps — Today view with L2 insights
+ * BizOps — Today view with L2 insights + live entity metrics
+ *
  * Cross-functional daily overview for BizOps operators.
+ * Metrics are pulled from real entity counts (not hardcoded).
  */
 import { useState } from "react";
 import {
@@ -19,6 +21,8 @@ import { useAuth } from "@/components/core/auth/auth-provider";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useL2Insights, useL2DismissInsight } from "@/hooks/use-l2";
+import { useSupabaseEntityCounts } from "@/hooks/use-supabase-entities";
+import { useWorkspaceEntitiesBatch } from "@/hooks/use-workspace-entities";
 import type { L2Insight } from "@/lib/l2-client";
 
 function BizOpsInsightCard({
@@ -95,20 +99,89 @@ export function BizOpsTodayView() {
   const { data: insights = [], isLoading } = useL2Insights(l2Ctx);
   const dismissMutation = useL2DismissInsight(l2Ctx);
 
+  // Live entity counts — replaces hardcoded metrics
+  const { counts } = useSupabaseEntityCounts(["project", "workflow", "task", "ops_metric"]);
+
+  // Fetch tasks and projects for priority actions computation
+  const { data: batch } = useWorkspaceEntitiesBatch(["task", "project", "generated_insight"], {
+    limit: 100,
+  });
+  const tasks = batch.task ?? [];
+  const projects = batch.project ?? [];
+  const entityInsights = batch.generated_insight ?? [];
+
+  // Compute live metrics
+  const openTasks = tasks.filter((t: any) => t.status !== "completed" && t.status !== "done");
+  const tasksDueToday = openTasks.filter((t: any) => {
+    if (!t.due_date) return false;
+    const due = new Date(t.due_date);
+    const now = new Date();
+    return (
+      due.getFullYear() === now.getFullYear() &&
+      due.getMonth() === now.getMonth() &&
+      due.getDate() === now.getDate()
+    );
+  });
+  const activeProjects = projects.filter(
+    (p: any) => p.status === "active" || p.status === "in_progress" || p.status === "on_track"
+  );
+  const atRiskProjects = projects.filter(
+    (p: any) =>
+      p.status === "at_risk" ||
+      (p.progress_percent != null &&
+        p.progress_percent < 40 &&
+        p.end_date &&
+        new Date(p.end_date).getTime() - Date.now() < 7 * 24 * 60 * 60 * 1000)
+  );
+  const criticalInsights = entityInsights.filter(
+    (i: any) => i.severity === "critical" || i.severity === "high"
+  );
+  const activeWorkflows = counts.workflow || 0;
+
   const today = new Date().toLocaleDateString("en-US", {
     weekday: "long",
     month: "long",
     day: "numeric",
   });
 
-  const metrics = {
-    activeProjects: 24,
-    openIncidents: 3,
-    workflowsRunning: 18,
-    tasksDueToday: 11,
-    teamUtilization: 82,
-    costVsPlan: "+2%",
-  };
+  const metricsData = [
+    {
+      icon: Briefcase,
+      value: activeProjects.length || counts.project || 0,
+      label: "Active Projects",
+      color: "text-blue-500",
+    },
+    {
+      icon: AlertTriangle,
+      value: criticalInsights.length,
+      label: "Critical Signals",
+      color: "text-red-500",
+    },
+    {
+      icon: GitBranch,
+      value: activeWorkflows,
+      label: "Workflows",
+      color: "text-purple-500",
+    },
+    {
+      icon: CheckCircle,
+      value: tasksDueToday.length,
+      label: "Tasks Due Today",
+      color: "text-amber-500",
+    },
+    {
+      icon: Activity,
+      value: counts.ops_metric || 0,
+      label: "Tracked Metrics",
+      color: "text-green-500",
+    },
+    {
+      icon: TrendingUp,
+      value: `${openTasks.length} open`,
+      label: "Total Tasks",
+      color: "text-cyan-500",
+    },
+  ];
 
   return (
     <div className="p-6 min-h-full overflow-y-auto">
@@ -119,7 +192,7 @@ export function BizOpsTodayView() {
         </div>
         <h1 className="text-2xl font-bold text-gray-900 mb-2">Business Operations Today</h1>
         <p className="text-sm text-gray-600">
-          Cross-functional overview of projects, workflows, incidents, and team performance.
+          Cross-functional overview of projects, workflows, tasks, and signals.
         </p>
       </div>
 
@@ -145,44 +218,7 @@ export function BizOpsTodayView() {
       <div className="mb-8">
         <h2 className="text-lg font-semibold text-gray-900 mb-4">Operations Overview</h2>
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-          {[
-            {
-              icon: Briefcase,
-              value: metrics.activeProjects,
-              label: "Active Projects",
-              color: "text-blue-500",
-            },
-            {
-              icon: AlertTriangle,
-              value: metrics.openIncidents,
-              label: "Open Incidents",
-              color: "text-red-500",
-            },
-            {
-              icon: GitBranch,
-              value: metrics.workflowsRunning,
-              label: "Workflows Running",
-              color: "text-purple-500",
-            },
-            {
-              icon: CheckCircle,
-              value: metrics.tasksDueToday,
-              label: "Tasks Due Today",
-              color: "text-amber-500",
-            },
-            {
-              icon: Activity,
-              value: `${metrics.teamUtilization}%`,
-              label: "Team Utilization",
-              color: "text-green-500",
-            },
-            {
-              icon: TrendingUp,
-              value: metrics.costVsPlan,
-              label: "Cost vs Plan",
-              color: "text-cyan-500",
-            },
-          ].map(({ icon: Icon, value, label, color }) => (
+          {metricsData.map(({ icon: Icon, value, label, color }) => (
             <Card key={label}>
               <CardContent className="p-4 text-center">
                 <Icon className={`w-8 h-8 ${color} mx-auto mb-2`} />
@@ -197,38 +233,58 @@ export function BizOpsTodayView() {
       <div>
         <h2 className="text-lg font-semibold text-gray-900 mb-4">Priority Actions</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <Card className="border-l-4 border-l-red-500">
-            <CardContent className="p-4">
-              <div className="flex items-center gap-2 mb-2">
-                <AlertTriangle className="w-5 h-5 text-red-500" />
-                <span className="text-sm font-semibold text-red-700">
-                  3 incidents need immediate triage
-                </span>
-              </div>
-              <p className="text-sm text-gray-600 mb-3">
-                Open incidents across product and infrastructure with no assigned owner.
-              </p>
-              <button className="text-sm font-medium text-red-600 hover:text-red-700">
-                Review Incidents →
-              </button>
-            </CardContent>
-          </Card>
-          <Card className="border-l-4 border-l-amber-500">
-            <CardContent className="p-4">
-              <div className="flex items-center gap-2 mb-2">
-                <Briefcase className="w-5 h-5 text-amber-500" />
-                <span className="text-sm font-semibold text-amber-700">
-                  5 projects at risk of missing deadline
-                </span>
-              </div>
-              <p className="text-sm text-gray-600 mb-3">
-                Projects with completion below 40% and deadlines within 7 days.
-              </p>
-              <button className="text-sm font-medium text-amber-600 hover:text-amber-700">
-                View Projects →
-              </button>
-            </CardContent>
-          </Card>
+          {criticalInsights.length > 0 && (
+            <Card className="border-l-4 border-l-red-500">
+              <CardContent className="p-4">
+                <div className="flex items-center gap-2 mb-2">
+                  <AlertTriangle className="w-5 h-5 text-red-500" />
+                  <span className="text-sm font-semibold text-red-700">
+                    {criticalInsights.length} critical signal
+                    {criticalInsights.length !== 1 ? "s" : ""} need attention
+                  </span>
+                </div>
+                <div className="space-y-1">
+                  {criticalInsights.slice(0, 3).map((i: any, idx: number) => (
+                    <p key={idx} className="text-sm text-gray-600">
+                      {i.title || i.content || i.insight_text || "Signal"}
+                    </p>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          )}
+          {atRiskProjects.length > 0 && (
+            <Card className="border-l-4 border-l-amber-500">
+              <CardContent className="p-4">
+                <div className="flex items-center gap-2 mb-2">
+                  <Briefcase className="w-5 h-5 text-amber-500" />
+                  <span className="text-sm font-semibold text-amber-700">
+                    {atRiskProjects.length} project{atRiskProjects.length !== 1 ? "s" : ""} at risk
+                  </span>
+                </div>
+                <div className="space-y-1">
+                  {atRiskProjects.slice(0, 3).map((p: any, idx: number) => (
+                    <p key={idx} className="text-sm text-gray-600">
+                      {p.name || p.project_name || p.title || "Project"}{" "}
+                      {p.progress_percent != null ? `(${p.progress_percent}% done)` : ""}
+                    </p>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          )}
+          {criticalInsights.length === 0 && atRiskProjects.length === 0 && (
+            <Card className="border-l-4 border-l-green-500 col-span-full">
+              <CardContent className="p-4">
+                <div className="flex items-center gap-2">
+                  <CheckCircle className="w-5 h-5 text-green-500" />
+                  <span className="text-sm font-semibold text-green-700">
+                    All clear — no critical actions needed right now
+                  </span>
+                </div>
+              </CardContent>
+            </Card>
+          )}
         </div>
       </div>
     </div>

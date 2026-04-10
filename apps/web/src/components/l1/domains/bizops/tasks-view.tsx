@@ -1,8 +1,10 @@
 /**
  * BizOps — Tasks view
- * Migrated from l1/business-ops/tasks.tsx
+ *
+ * Wired to real entity data via direct Supabase RPC.
+ * Entity type: "task" (cs.task schema)
  */
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import {
   CheckSquare,
   Plus,
@@ -13,7 +15,9 @@ import {
   CheckCircle,
   Circle,
   Flag,
+  RefreshCw,
 } from "lucide-react";
+import { useWorkspaceEntities } from "@/hooks/use-workspace-entities";
 
 interface Task {
   id: string;
@@ -28,123 +32,54 @@ interface Task {
   account?: string;
 }
 
-const tasks: Task[] = [
-  {
-    id: "t1",
-    title: "Review Q4 revenue reconciliation",
-    status: "in-progress",
-    priority: "urgent",
-    assignee: { name: "Arun K.", initials: "AK" },
-    dueDate: "Today",
-    overdue: false,
-    source: "Manual",
-    tags: ["Finance", "QBR"],
-    account: "TechServe India",
-  },
-  {
-    id: "t2",
-    title: "Fix Salesforce sync error - 3 accounts",
-    status: "todo",
-    priority: "high",
-    assignee: { name: "Priya S.", initials: "PS" },
-    dueDate: "Today",
-    overdue: false,
-    source: "Jira",
-    tags: ["Integration", "Bug"],
-  },
-  {
-    id: "t3",
-    title: "Onboard TechServe integration stack",
-    status: "in-progress",
-    priority: "medium",
-    assignee: { name: "Rajesh M.", initials: "RM" },
-    dueDate: "Tomorrow",
-    overdue: false,
-    source: "Asana",
-    tags: ["Onboarding"],
-    account: "TechServe India",
-  },
-  {
-    id: "t4",
-    title: "Update SLA compliance report",
-    status: "todo",
-    priority: "medium",
-    assignee: { name: "Anjali P.", initials: "AP" },
-    dueDate: "Wed",
-    overdue: false,
-    source: "Manual",
-    tags: ["Compliance"],
-  },
-  {
-    id: "t5",
-    title: "Approve renewal risk workflow",
-    status: "review",
-    priority: "low",
-    assignee: { name: "Arun K.", initials: "AK" },
-    dueDate: "Thu",
-    overdue: false,
-    source: "Workflow",
-    tags: ["Automation"],
-  },
-  {
-    id: "t6",
-    title: "CloudBridge QBR preparation",
-    status: "todo",
-    priority: "high",
-    assignee: { name: "Vikram R.", initials: "VR" },
-    dueDate: "Mon",
-    overdue: false,
-    source: "Calendar",
-    tags: ["QBR", "CS"],
-    account: "CloudBridge APAC",
-  },
-  {
-    id: "t7",
-    title: "Configure Razorpay webhook retry",
-    status: "done",
-    priority: "high",
-    assignee: { name: "Priya S.", initials: "PS" },
-    dueDate: "Yesterday",
-    overdue: false,
-    source: "Jira",
-    tags: ["Integration"],
-  },
-  {
-    id: "t8",
-    title: "FinanceFlow health check follow-up",
-    status: "todo",
-    priority: "urgent",
-    assignee: { name: "Anjali P.", initials: "AP" },
-    dueDate: "Yesterday",
-    overdue: true,
-    source: "ChurnShield",
-    tags: ["CS", "At-Risk"],
-    account: "FinanceFlow Solutions",
-  },
-  {
-    id: "t9",
-    title: "LogiPrime renewal outreach",
-    status: "in-progress",
-    priority: "urgent",
-    assignee: { name: "Vikram R.", initials: "VR" },
-    dueDate: "Today",
-    overdue: false,
-    source: "Workflow",
-    tags: ["Renewal"],
-    account: "LogiPrime Corp",
-  },
-  {
-    id: "t10",
-    title: "Marketing attribution data audit",
-    status: "done",
-    priority: "medium",
-    assignee: { name: "Deepak J.", initials: "DJ" },
-    dueDate: "Last Fri",
-    overdue: false,
-    source: "Manual",
-    tags: ["Marketing"],
-  },
-];
+/** Map raw entity data from Supabase to the Task UI interface */
+function normalizeTask(raw: any): Task {
+  const status = normalizeStatus(raw.status);
+  const priority = normalizePriority(raw.priority);
+  const assigneeName = raw.assignee_name || raw.assignee || raw.owner || "";
+  const initials = assigneeName
+    .split(" ")
+    .map((w: string) => w[0] || "")
+    .join("")
+    .toUpperCase()
+    .slice(0, 2);
+  const dueDate = raw.due_date ? new Date(raw.due_date) : null;
+  const now = new Date();
+  const overdue = dueDate ? dueDate < now && status !== "done" : false;
+
+  return {
+    id: raw.id || raw.task_id || crypto.randomUUID(),
+    title: raw.title || raw.name || raw.subject || "Untitled Task",
+    status,
+    priority,
+    assignee: { name: assigneeName || "Unassigned", initials: initials || "?" },
+    dueDate: dueDate
+      ? dueDate.toLocaleDateString("en-US", { month: "short", day: "numeric" })
+      : "No date",
+    overdue,
+    source: raw.source || raw.origin || raw.integration || "Manual",
+    tags: Array.isArray(raw.tags) ? raw.tags : raw.category ? [raw.category] : [],
+    account: raw.account_name || raw.account || undefined,
+  };
+}
+
+function normalizeStatus(s: string | undefined): Task["status"] {
+  if (!s) return "todo";
+  const lower = s.toLowerCase().replace(/[\s_-]+/g, "");
+  if (lower === "done" || lower === "completed" || lower === "closed") return "done";
+  if (lower === "inprogress" || lower === "active" || lower === "working") return "in-progress";
+  if (lower === "review" || lower === "pending" || lower === "waiting") return "review";
+  return "todo";
+}
+
+function normalizePriority(p: string | undefined): Task["priority"] {
+  if (!p) return "medium";
+  const lower = p.toLowerCase();
+  if (lower === "urgent" || lower === "critical" || lower === "p0") return "urgent";
+  if (lower === "high" || lower === "p1") return "high";
+  if (lower === "low" || lower === "p3" || lower === "p4") return "low";
+  return "medium";
+}
 
 const priorityConfig: Record<
   string,
@@ -164,6 +99,9 @@ const statusColumns = [
 ];
 
 export function TasksView() {
+  const { data: rawTasks, isLoading, refetch } = useWorkspaceEntities("task");
+  const tasks = useMemo(() => rawTasks.map(normalizeTask), [rawTasks]);
+
   const [viewMode, setViewMode] = useState<"list" | "kanban">("list");
   const [searchQuery, setSearchQuery] = useState("");
   const [priorityFilter, setPriorityFilter] = useState("all");
@@ -191,6 +129,14 @@ export function TasksView() {
           </p>
         </div>
         <div className="flex gap-2">
+          <button
+            type="button"
+            onClick={() => refetch()}
+            className="p-2 rounded-lg border hover:bg-accent text-muted-foreground"
+            title="Refresh"
+          >
+            <RefreshCw className={`w-4 h-4 ${isLoading ? "animate-spin" : ""}`} />
+          </button>
           <div className="flex p-0.5 bg-secondary rounded-md">
             <button
               onClick={() => setViewMode("list")}
