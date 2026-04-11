@@ -211,6 +211,7 @@ const SALES_MAP: Record<string, () => Promise<any>> = {
   "sales-analytics": salesModules.salesAnalytics,
   ...createHappyPathModules("sales", salesModules),
   billing: genericModules.billing,
+  "ai-chat": genericModules.aiChat,
 };
 
 const MARKETING_MAP: Record<string, () => Promise<any>> = {
@@ -346,6 +347,7 @@ const PERSONAL_MAP: Record<string, () => Promise<any>> = {
   "fabric-admin": genericModules.fabricAdmin,
   settings: genericModules.settings,
   billing: genericModules.billing,
+  "ai-chat": genericModules.aiChat,
 };
 
 // ─── BIZOPS: Super-domain with cross-department access ──────────────────────
@@ -419,6 +421,8 @@ function buildBizOpsMap(): Record<string, () => Promise<any>> {
     "fabric-admin": genericModules.fabricAdmin,
     settings: genericModules.settings,
     billing: genericModules.billing,
+    // AI Chat (direct access — not just via cs--ai-chat cross-domain)
+    "ai-chat": genericModules.aiChat,
   };
 }
 
@@ -464,6 +468,24 @@ function EmptyState({ message }: { message: string }) {
     </div>
   );
 }
+
+// ─── DOMAIN → CTXEnum MAPPING ─────────────────────────────────────────────────
+// Maps Domain (workspace config) to CTXEnum (L2 spine types) for modules that
+// need domain context as a prop (e.g. AIChat).
+const DOMAIN_TO_CTX: Record<string, string> = {
+  CUSTOMER_SUCCESS: "CTX_CS",
+  SALES: "CTX_SALES",
+  MARKETING: "CTX_MARKETING",
+  REVOPS: "CTX_BIZOPS",
+  PRODUCT_ENGINEERING: "CTX_TECH",
+  FINANCE: "CTX_FINANCE",
+  SERVICE: "CTX_SUPPORT",
+  PROCUREMENT: "CTX_BIZOPS",
+  IT_ADMIN: "CTX_TECH",
+  STUDENT_TEACHER: "CTX_CS",
+  BIZOPS: "CTX_BIZOPS",
+  PERSONAL: "CTX_BIZOPS",
+};
 
 // ─── OPTIMIZED CONTENT ROUTER COMPONENT ───────────────────────────────────────
 export interface ContentRouterProps {
@@ -511,10 +533,16 @@ export function ContentRouter({
   const cacheKey = `${domain}::${moduleId}`;
   const LazyComponent = getLazyComponent(cacheKey, componentLoader);
 
+  // Modules that need domain context as props (e.g. AIChat needs activeCtx)
+  const moduleProps: Record<string, any> =
+    moduleId === "ai-chat" || moduleId.endsWith("--ai-chat")
+      ? { activeCtx: DOMAIN_TO_CTX[domain] || "CTX_CS" }
+      : {};
+
   return (
     <ModuleErrorBoundary moduleId={moduleId}>
       <Suspense fallback={<LoadingSkeleton />}>
-        <LazyComponent />
+        <LazyComponent {...moduleProps} />
       </Suspense>
     </ModuleErrorBoundary>
   );
