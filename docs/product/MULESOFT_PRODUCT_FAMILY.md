@@ -51,7 +51,7 @@ IntegrateWise Platform
     ├── Twin Trigger Engine
     ├── Identity Resolution
     ├── Govern Module
-    ├── Connector Framework (51+ connectors)
+    ├── Connector Framework (70+ connectors)
     ├── Trust Layer
     └── Approval-Based Personal Memory
 ```
@@ -174,7 +174,7 @@ Any AI reads verified knowledge. None write without approval. Triage → scoring
 
 ### Connector Framework
 
-51 connectors built. 20+ India/UAE connectors planned. OAuth setup, automatic field mapping, creamy/full/delta sync modes. New connectors in < 1 day using the framework.
+70+ connectors built. India/UAE connectors included. OAuth setup, automatic field mapping, creamy/full/delta sync modes. New connectors in < 1 day using the framework.
 
 ### Trust Layer
 

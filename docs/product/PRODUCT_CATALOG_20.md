@@ -32,7 +32,7 @@
 ├─────────────────────────────────────────────────────────────────┤
 │                    PLATFORM ENGINE                              │
 │                                                                 │
-│  Spine · Entity 360 · 8-Stage Pipeline · 51 Connectors         │
+│  Spine · Entity 360 · 8-Stage Pipeline · 70+ Connectors        │
 │  Twin Trigger Engine · Identity Resolution · Govern · Trust     │
 │                                                                 │
 └─────────────────────────────────────────────────────────────────┘

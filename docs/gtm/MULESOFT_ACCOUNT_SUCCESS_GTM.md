@@ -81,7 +81,7 @@ This works whether "accounts" means SaaS customers, CA clients, hotel guests, or
 | Feature                  | Gainsight / Totango | Zoho CRM      | Spreadsheets | IntegrateWise          |
 | ------------------------ | ------------------- | ------------- | ------------ | ---------------------- |
 | Universal (any industry) | CS-only             | CRM-only      | Manual       | Yes — any account type |
-| Unified data             | Partial             | Single source | Manual       | Full (51 connectors)   |
+| Unified data             | Partial             | Single source | Manual       | Full (70+ connectors)  |
 | AI insights              | Rules only          | Basic         | None         | Evidence-backed Twin   |
 | Identity resolution      | No                  | No            | No           | S7.5 with HITL         |
 | Context (emails/docs)    | No                  | Partial       | No           | Unstructured path      |

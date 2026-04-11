@@ -39,16 +39,16 @@ Switch to "Start Free" only when ALL of these are true:
 
 ---
 
-## GAP 2: Connector Count — 51 vs Actual Production-Ready
+## GAP 2: Connector Count — 70+ vs Actual Production-Ready
 
 ### The Problem
 
-The framework states "51 connectors" as fact. The architecture defines 51 connector specs. But production-ready (OAuth tested, field mapping verified, sync modes working) may be a subset.
+The registry defines 70+ connector specs (65 in the unified registry plus India/Dubai connectors and accelerators). Production-ready (OAuth tested, field mapping verified, sync modes working) may be a subset.
 
 ### The Fix
 
 - On the website: State the **tested and verified** count only
-- If all 51 are production-tested: say "51 connectors"
+- If all 70+ are production-tested: say "70+ connectors"
 - If a subset is tested: say "25+ connectors" (or whatever the real number is) and list the rest as "coming soon" on the connectors page
 - The connectors page should show: Live (green badge), Coming Soon (gray badge)
 

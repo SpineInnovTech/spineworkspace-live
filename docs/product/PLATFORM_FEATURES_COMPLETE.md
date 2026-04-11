@@ -314,7 +314,7 @@ Every data point in the system carries provenance.
 
 ---
 
-## 9. CONNECTORS (51 integrations)
+## 9. CONNECTORS (70+ integrations)
 
 ### By category
 
@@ -530,4 +530,4 @@ The system progressively activates capabilities as data flows in.
 | Context (emails, docs)            | Unstructured path                                                                          | No           | No           | No                        | No                  |
 | Multi-AI support                  | Any AI reads from same verified knowledge                                                  | No           | No           | Single vendor             | No                  |
 | Multi-market pricing              | ₹999 to $999/mo                                                                            | $2,500/mo+   | $1,200/mo+   | $1,000/mo+                | Engineering cost    |
-| 51 connectors out of box          | Yes                                                                                        | ~30          | ~20          | Varies                    | 0                   |
+| 70+ connectors out of box         | Yes                                                                                        | ~30          | ~20          | Varies                    | 0                   |

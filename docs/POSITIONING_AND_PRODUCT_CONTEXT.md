@@ -61,7 +61,7 @@ This is universal. A SaaS CSM checking 8 tools to understand one account has the
 
 **What we fix:**
 
-- Connect tools (51 connectors, OAuth, 2 minutes)
+- Connect tools (70+ connectors, OAuth, 2 minutes)
 - Resolve entities (8-stage pipeline, identity resolution, one record per entity)
 - Reason with evidence (Twin triggers, 4-question standard: what/why/do/risk)
 - Remember only truth (TruthLayer — AI proposes, you approve, nothing hallucinated)

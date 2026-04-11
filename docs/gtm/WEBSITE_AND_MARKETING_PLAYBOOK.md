@@ -15,7 +15,7 @@
 | Product — Business Ops    | `/product/bizops`          | Ops Cockpit, Executive Suite                 | "Start Free"                   |
 | Platform                  | `/platform`                | Entity 360, Twin, Identity Resolution, Trust | "See Architecture"             |
 | Solutions                 | `/solutions`               | Industry use cases (SaaS, Finance, SMB, etc) | "See Your Industry"            |
-| Connectors                | `/connectors`              | Searchable grid of 51+ connectors            | "Connect Your Stack"           |
+| Connectors                | `/connectors`              | Searchable grid of 70+ connectors            | "Connect Your Stack"           |
 | Pricing                   | `/pricing`                 | Tier comparison (India, UAE, Enterprise)     | "Start Free" / "Talk to Sales" |
 | Blog                      | `/blog`                    | Thought leadership, tutorials, case studies  | "Subscribe"                    |
 | Docs                      | `/docs`                    | API reference, setup guides, connector docs  | —                              |
@@ -30,7 +30,7 @@
 4. **How it works** — 3-step: Connect → Resolve → Reason (animated)
 5. **Two products** — Account Success / Business Ops (tabbed preview)
 6. **Industry applications** — SaaS, Finance, Hospitality, SMB, Freelancer (show universality)
-7. **Numbers** — 51 connectors, 150+ entity types, 10 triggers, 6 layers
+7. **Numbers** — 70+ connectors, 150+ entity types, 10 triggers, 6 layers
 8. **Pricing** — Multi-market (India ₹999, UAE $49, Enterprise $299)
 9. **Founder close** — Personal letter + email signup
 
@@ -108,12 +108,12 @@
 
 **Headline:** IntegrateWise Launches Universal Knowledge Workspace for Account Success and Business Ops
 
-**Subhead:** New platform connects 51+ tools, resolves entity identities, and surfaces evidence-backed insights — for any industry, any size, any domain.
+**Subhead:** New Knowledge Workspace connects 70+ tools, resolves entity identities, and surfaces evidence-backed insights — for any industry, any size, any domain.
 
 **Body paragraphs:**
 
 1. Problem statement (data fragmentation is universal — SaaS, SMB, freelancers, everyone)
-2. Solution overview (Entity 360, Twin Trigger Engine, 51 connectors)
+2. Solution overview (Entity 360, Twin Trigger Engine, 70+ connectors)
 3. Two products: Account Success + Business Ops (universal application)
 4. Key differentiators (identity resolution, trust layer, approval-based memory)
 5. Multi-market pricing (India ₹999, UAE $49, Enterprise $299)

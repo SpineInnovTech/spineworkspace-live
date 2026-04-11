@@ -170,7 +170,7 @@ CTA: [Start Free — see your own accounts like this]
 
 ```
 1. Connect          →    2. Resolve         →    3. Reason
-   51 tools.                One record.             Evidence-backed
+   70+ tools.                One record.             Evidence-backed
    2 minutes.               Per customer.           AI insights.
    OAuth.                   Automatic.              Governed.
 ```
@@ -180,7 +180,7 @@ Minimal. Three columns. Icon above each step (plug, merge, brain).
 **Section 5 — Numbers**
 
 ```
-51 connectors    150+ entity types    10 AI triggers    8-stage pipeline
+70+ connectors    150+ entity types    10 AI triggers    8-stage pipeline
 21 services      12 departments       6 Entity 360      Governed by
 deployed         supported            layers            default
 ```
@@ -194,7 +194,7 @@ Free         Starter        Pro             Enterprise
 $0           $299/mo        $999/mo         Let's talk
 
 10 accounts  50 accounts    500 accounts    Unlimited
-1 connector  3 connectors   10 connectors   All 51+
+1 connector  3 connectors   10 connectors   All 70+
 Daily sync   4h sync        1h sync         15min sync
 3 triggers   5 triggers     All 10          Custom
 
