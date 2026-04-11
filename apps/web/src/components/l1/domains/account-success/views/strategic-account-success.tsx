@@ -17,7 +17,7 @@ import {
 import type { AccountMaster } from "../csm-intelligence-data";
 
 export function StrategicAccountSuccess() {
-  const { data: projection } = useHydrateProjection("ops");
+  const { data: projection } = useHydrateProjection("customer_success");
   const { data: batch, isLoading } = useWorkspaceEntitiesBatch([
     "account_master",
     "strategic_objective",

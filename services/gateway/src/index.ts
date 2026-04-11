@@ -778,6 +778,18 @@ export default {
     }
 
     if (url.pathname === "/metrics/signals") {
+      // Require authentication — this endpoint exposes operational data
+      const metricsAuth = request.headers.get("Authorization");
+      if (!metricsAuth?.startsWith("Bearer ")) {
+        return new Response(JSON.stringify({ error: "Unauthorized" }), {
+          status: 401,
+          headers: {
+            "Content-Type": "application/json",
+            "Access-Control-Allow-Origin": corsOrigin,
+          },
+        });
+      }
+
       if (!isSignalsEnabled(env)) {
         return new Response(
           JSON.stringify({

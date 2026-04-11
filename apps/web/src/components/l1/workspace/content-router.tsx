@@ -72,7 +72,13 @@ const lazyCache = new Map<string, React.LazyExoticComponent<React.ComponentType<
 function wrapNamedExport(loader: () => Promise<any>): () => Promise<{ default: any }> {
   return async () => {
     const module = await loader();
-    return { default: module.default || module };
+    // Prefer explicit default export
+    if (module.default) return { default: module.default };
+    // No default export — find the first named export that's a React component (function)
+    const namedExport = Object.values(module).find((v) => typeof v === "function");
+    if (namedExport) return { default: namedExport };
+    // Last resort: pass module itself (error boundary will catch)
+    return { default: module };
   };
 }
 

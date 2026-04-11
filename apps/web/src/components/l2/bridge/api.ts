@@ -5,10 +5,11 @@
  */
 
 const THINK_SERVICE_URL =
-  process.env.NEXT_PUBLIC_THINK_SERVICE_URL ||
+  (import.meta as any).env?.VITE_THINK_SERVICE_URL ||
   "https://integratewise-think.connect-a1b.workers.dev";
 const ACT_SERVICE_URL =
-  process.env.NEXT_PUBLIC_ACT_SERVICE_URL || "https://integratewise-act.connect-a1b.workers.dev";
+  (import.meta as any).env?.VITE_ACT_SERVICE_URL ||
+  "https://integratewise-act.connect-a1b.workers.dev";
 
 export interface Situation {
   id: string;

@@ -45,58 +45,8 @@ export interface PendingApproval {
   impact: string;
 }
 
-const mockApprovals: PendingApproval[] = [
-  {
-    id: "apr-001",
-    type: "outreach",
-    title: "Reach out to Acme Corp",
-    description: "Champion Sarah Chen hasn't engaged in 14 days. Risk of deal stalling.",
-    entity: { id: "acc-001", name: "Acme Corp", type: "account" },
-    urgency: "high",
-    confidence: 87,
-    proposedAt: "2026-01-29T08:00:00Z",
-    expiresAt: "2026-01-30T08:00:00Z",
-    evidence: [
-      { type: "signal", summary: "No email opens in 14 days" },
-      { type: "pattern", summary: "Similar deals stalled at this stage" },
-      { type: "rule", summary: "Engagement drop detected" },
-    ],
-    suggestedAction: "Send personalized check-in email",
-    impact: "Prevent $45K deal from stalling",
-  },
-  {
-    id: "apr-002",
-    type: "discount",
-    title: "Offer 15% discount to TechStart",
-    description: "Competitor pricing detected. Discount may accelerate close.",
-    entity: { id: "deal-002", name: "TechStart Enterprise", type: "deal" },
-    urgency: "critical",
-    confidence: 92,
-    proposedAt: "2026-01-29T07:30:00Z",
-    evidence: [
-      { type: "signal", summary: "Competitor mentioned in call transcript" },
-      { type: "pattern", summary: "Win rate 3x higher with competitive discount" },
-    ],
-    suggestedAction: "Approve 15% discount ($4,500 off)",
-    impact: "Close $30K deal this week",
-  },
-  {
-    id: "apr-003",
-    type: "escalation",
-    title: "Escalate GlobalTrade support ticket",
-    description: "P1 ticket unresolved for 4 hours. Customer health at risk.",
-    entity: { id: "acc-003", name: "GlobalTrade Inc", type: "account" },
-    urgency: "critical",
-    confidence: 95,
-    proposedAt: "2026-01-29T09:15:00Z",
-    evidence: [
-      { type: "signal", summary: "Ticket open 4+ hours (SLA: 2h)" },
-      { type: "pattern", summary: "Enterprise customer, $120K ARR" },
-    ],
-    suggestedAction: "Escalate to Tier 2 support",
-    impact: "Protect $120K customer relationship",
-  },
-];
+const mockApprovals: PendingApproval[] = [];
+// Hardcoded demo data removed — wired to HITL queue via workflow BFF
 
 const urgencyConfig = {
   critical: {

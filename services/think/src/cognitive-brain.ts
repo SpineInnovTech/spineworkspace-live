@@ -920,17 +920,17 @@ Respond ONLY with valid JSON.`;
         },
         body: JSON.stringify({
           tenant_id: tenantId,
-          user_id: c.req.header("x-user-id") || "system",
+          user_id: c.req.header("x-user-id") || null,
           action: "flow_c.session_to_knowledge",
-          entity_id: sessionId,
-          details: {
+          resource_type: "session",
+          resource_id: sessionId,
+          metadata: {
             memories_written: memories.length,
             entities_discovered: entities.length,
             mcp_write: mcpWriteSuccess,
             domain: context?.domain,
             correlation_id: correlationId,
           },
-          source: "flow_c",
         }),
       });
     } catch {
@@ -991,7 +991,7 @@ app.get("/v1/cognitive/context-to-truth/:sessionId", async (c) => {
       c.env.SUPABASE_URL,
       c.env.SUPABASE_SERVICE_KEY,
       "audit_log",
-      `tenant_id=eq.${tenantId}&entity_id=eq.${sessionId}&action=eq.flow_c.session_to_knowledge&order=created_at.desc&limit=1`
+      `tenant_id=eq.${tenantId}&resource_id=eq.${sessionId}&action=eq.flow_c.session_to_knowledge&order=created_at.desc&limit=1`
     );
 
     const auditEntry = auditEntries[0];
@@ -1001,9 +1001,9 @@ app.get("/v1/cognitive/context-to-truth/:sessionId", async (c) => {
       session_id: sessionId,
       status,
       entities: sessionData?.entities || [],
-      memories_written: auditEntry?.details?.memories_written || 0,
-      entities_discovered: auditEntry?.details?.entities_discovered || 0,
-      knowledge_write: auditEntry?.details?.mcp_write || false,
+      memories_written: auditEntry?.metadata?.memories_written || 0,
+      entities_discovered: auditEntry?.metadata?.entities_discovered || 0,
+      knowledge_write: auditEntry?.metadata?.mcp_write || false,
       created_at: auditEntry?.created_at || null,
     });
   } catch (err: any) {

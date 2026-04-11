@@ -51,66 +51,9 @@ export interface ColonyHealth {
   version?: string;
 }
 
-// ── Fallback agent list ──────────────────────────────────────────────────────
+// ── Fallback agent list removed — agents load from Intelligence service ──────
 
-const FALLBACK_AGENTS: AgentInfo[] = [
-  {
-    id: "churn",
-    name: "ChurnShield",
-    status: "active",
-    lastRun: "15 min ago",
-    successRate: 89,
-    actionsThisWeek: 8,
-  },
-  {
-    id: "success",
-    name: "SuccessPilot",
-    status: "active",
-    lastRun: "8 min ago",
-    successRate: 90,
-    actionsThisWeek: 22,
-  },
-  {
-    id: "architect",
-    name: "ArchitectIQ",
-    status: "active",
-    lastRun: "45 min ago",
-    successRate: 88,
-    actionsThisWeek: 6,
-  },
-  {
-    id: "template",
-    name: "TemplateForge",
-    status: "active",
-    lastRun: "10 min ago",
-    successRate: 93,
-    actionsThisWeek: 15,
-  },
-  {
-    id: "dealdesk",
-    name: "DealDesk AI",
-    status: "paused",
-    lastRun: "3d ago",
-    successRate: 85,
-    actionsThisWeek: 0,
-  },
-  {
-    id: "vault",
-    name: "VaultGuard",
-    status: "active",
-    lastRun: "2h ago",
-    successRate: 97,
-    actionsThisWeek: 4,
-  },
-  {
-    id: "data",
-    name: "DataSentinel",
-    status: "active",
-    lastRun: "30 min ago",
-    successRate: 95,
-    actionsThisWeek: 12,
-  },
-];
+const FALLBACK_AGENTS: AgentInfo[] = [];
 
 // ── Hook: useAgents (registry) ───────────────────────────────────────────────
 

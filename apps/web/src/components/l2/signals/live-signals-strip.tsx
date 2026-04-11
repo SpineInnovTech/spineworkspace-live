@@ -33,50 +33,8 @@ export function LiveSignalsStrip({ signals, onSignalClick }: LiveSignalsStripPro
     critical: "bg-red-500",
   };
 
-  // Sample signals if none provided
-  const displaySignals =
-    signals.length > 0
-      ? signals
-      : [
-          {
-            id: "1",
-            source: "Stripe",
-            sourceIcon: "💳",
-            event: "Payment failed",
-            entity: "Acme Corp",
-            entityLink: "/entities/acme-corp",
-            timestamp: "2m ago",
-            severity: "critical" as const,
-          },
-          {
-            id: "2",
-            source: "HubSpot",
-            sourceIcon: "🎯",
-            event: "Deal stage changed",
-            entity: "Acme Q1 Expansion",
-            entityLink: "/deals/acme-q1",
-            timestamp: "5m ago",
-            severity: "info" as const,
-          },
-          {
-            id: "3",
-            source: "Calendar",
-            sourceIcon: "📅",
-            event: "Meeting completed",
-            entity: "Weekly Sync - Engineering",
-            timestamp: "12m ago",
-            severity: "info" as const,
-          },
-          {
-            id: "4",
-            source: "Slack",
-            sourceIcon: "💬",
-            event: "Urgent message",
-            entity: "#customer-success",
-            timestamp: "18m ago",
-            severity: "warning" as const,
-          },
-        ];
+  // Show actual signals only — no hardcoded fallback data
+  const displaySignals = signals;
 
   return (
     <div className="bg-white border-b border-gray-200 px-4 py-3">
