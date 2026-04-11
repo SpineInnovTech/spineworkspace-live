@@ -8,6 +8,7 @@
  * - Integration with existing APIs (HITL, triage, etc.)
  */
 import { Context } from "hono";
+import { resolveEntityTypeAlias } from "@integratewise/types";
 
 export interface SlackWorkflowPayload {
   workflow_step: {
@@ -138,7 +139,7 @@ export async function handleSlackWorkflow(c: Context) {
 
       case "trigger_sync": {
         const connector = inputs.connector?.value || "salesforce";
-        const entityType = inputs.entity_type?.value || "account";
+        const entityType = resolveEntityTypeAlias(inputs.entity_type?.value || "account");
 
         // Trigger connector sync (reuse existing API)
         const response = await fetch(

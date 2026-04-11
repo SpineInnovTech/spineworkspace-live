@@ -3,6 +3,7 @@ import {
   type ResolvedSuccessSchema,
   type RoleLens,
 } from "./success-schema.js";
+import { DOMAIN_SPINE_CONFIG, INDUSTRY_SPINE_BASE, CROSS_DOMAIN_ENTITY_TYPES } from "./schema.js";
 
 export const ADAPTIVE_TENANT_DOMAIN_ALIASES: Record<string, string> = {
   SALES: "SALES",
@@ -38,216 +39,37 @@ export const ADAPTIVE_TENANT_DOMAIN_ALIASES: Record<string, string> = {
   Procurement: "PROCUREMENT",
   PROJECTS: "BIZOPS",
   BIZOPS: "BIZOPS",
+  IT_ADMIN: "IT_ADMIN",
+  STUDENT_TEACHER: "STUDENT_TEACHER",
+  PERSONAL: "PERSONAL",
 };
 
-export const ADAPTIVE_DOMAIN_TO_ENTITY_TYPES: Record<string, string[]> = {
-  // NOTE: This mapping is the baseline gate used by Loader + Normalizer when resolving
-  // tenant_spine_config.domains → allowed entity types. Aligned with DOMAIN_SPINE_CONFIG
-  // in packages/types/src/schema.ts (the single source of truth).
-  SALES: [
-    "account",
-    "contact",
-    "opportunity",
-    "activity",
-    "engagement",
-    "lead",
-    "pipeline_stage",
-    "quote",
-    "territory",
-    "sales_sequence",
-    "call_log",
-    "email_sequence",
-    "competitor_intel",
-    "generated_insight",
-  ],
-  MARKETING: [
-    "campaign",
-    "contact",
-    "account",
-    "engagement",
-    "lead",
-    "landing_page",
-    "email_campaign",
-    "social_post",
-    "content_asset",
-    "attribution_touchpoint",
-    "ab_test",
-    "audience_segment",
-    "marketing_metric",
-    "generated_insight",
-  ],
-  REVOPS: [
-    "account",
-    "opportunity",
-    "contact",
-    "activity",
-    "campaign",
-    "pipeline_stage",
-    "forecast",
-    "quota",
-    "territory",
-    "comp_plan",
-    "revenue_metric",
-    "attribution",
-    "segment_rule",
-    "generated_insight",
-  ],
-  CUSTOMER_SUCCESS: [
-    "account",
-    "contact",
-    "success_plan",
-    "ticket",
-    "engagement",
-    "contract",
-    "people_team",
-    "business_context",
-    "strategic_objective",
-    "capability",
-    "value_stream",
-    "api_portfolio",
-    "platform_health_metric",
-    "initiative",
-    "risk_register",
-    "stakeholder_outcome",
-    "generated_insight",
-    "task",
-  ],
-  SERVICE: [
-    "ticket",
-    "contact",
-    "account",
-    "engagement",
-    "sla_policy",
-    "knowledge_article",
-    "csat_survey",
-    "escalation",
-    "queue",
-    "agent_performance",
-    "service_metric",
-    "generated_insight",
-  ],
-  PRODUCT_ENGINEERING: [
-    "task",
-    "note",
-    "activity",
-    "user",
-    "feature",
-    "bug",
-    "sprint",
-    "release",
-    "incident",
-    "repository",
-    "pull_request",
-    "deployment",
-    "feedback",
-    "roadmap_item",
-    "engineering_metric",
-    "generated_insight",
-  ],
-  FINANCE: [
-    "invoice",
-    "contract",
-    "account",
-    "opportunity",
-    "expense",
-    "budget",
-    "revenue_entry",
-    "payment",
-    "tax_filing",
-    "financial_report",
-    "vendor",
-    "cost_center",
-    "forecast_entry",
-    "compliance_item",
-    "generated_insight",
-  ],
-  PROCUREMENT: [
-    "vendor",
-    "contract",
-    "purchase_order",
-    "invoice",
-    "spend_category",
-    "renewal_tracker",
-    "savings_initiative",
-    "approval_request",
-    "compliance_check",
-    "procurement_metric",
-    "generated_insight",
-  ],
-  BIZOPS: [
-    "account",
-    "contact",
-    "opportunity",
-    "task",
-    "campaign",
-    "activity",
-    "project",
-    "workflow",
-    "kpi",
-    "okr",
-    "cross_dept_initiative",
-    "resource_allocation",
-    "ops_metric",
-    "generated_insight",
-  ],
-  PERSONAL: ["task", "note", "activity", "calendar_event", "bookmark", "goal", "daily_reflection"],
-  IT_ADMIN: [
-    "system",
-    "device",
-    "user",
-    "incident",
-    "change_request",
-    "vulnerability",
-    "backup",
-    "certificate",
-    "network_device",
-    "license",
-    "it_metric",
-    "generated_insight",
-  ],
-  STUDENT_TEACHER: [
-    "student",
-    "course",
-    "assignment",
-    "grade",
-    "attendance",
-    "discussion",
-    "project",
-    "learning_objective",
-    "intervention",
-    "student_metric",
-    "generated_insight",
-  ],
-};
+/**
+ * Domain → entity types mapping.
+ * DERIVED from DOMAIN_SPINE_CONFIG — the SINGLE SOURCE OF TRUTH.
+ * Do NOT maintain a separate copy. This is computed at module load from schema.ts.
+ */
+export const ADAPTIVE_DOMAIN_TO_ENTITY_TYPES: Record<string, string[]> = Object.fromEntries(
+  Object.entries(DOMAIN_SPINE_CONFIG).map(([key, config]) => [key, [...config.entity_types]])
+);
 
 /**
  * Canonical 11 industries (vertical axis) — minimal entity-type expansions per industry.
  * These extras are additive on top of Department-derived baselines.
  *
- * NOTE: Keep aligned with Workflow's schema-template and InitializeSpine composition logic.
+ * DERIVED from INDUSTRY_SPINE_BASE in schema.ts — the SINGLE SOURCE OF TRUTH.
  */
-export const ADAPTIVE_INDUSTRY_ENTITY_TYPES_EXTRA: Record<string, string[]> = {
-  SAAS_TECH: [],
-  PROFESSIONAL_SERVICES: ["contract", "project", "timesheet"],
-  HEALTHCARE: ["contract", "compliance_item", "patient_encounter"],
-  EDUCATION: ["student", "course", "enrollment"],
-  MANUFACTURING: ["work_order", "supplier", "inventory_snapshot"],
-  AUTOMOTIVE: ["vehicle", "part", "warranty"],
-  RETAIL_COMMERCE: ["order", "inventory", "sku"],
-  FINANCIAL_SERVICES: ["compliance_item", "risk_assessment"],
-  LOGISTICS: ["shipment", "carrier", "warehouse"],
-  MEDIA: ["content_asset", "license", "royalty"],
-  PUBLIC_SECTOR: ["compliance_item", "contract", "grant"],
-};
+export const ADAPTIVE_INDUSTRY_ENTITY_TYPES_EXTRA: Record<string, string[]> = Object.fromEntries(
+  Object.entries(INDUSTRY_SPINE_BASE).map(([key, profile]) => [
+    key,
+    profile.entity_types_extra ? [...profile.entity_types_extra] : [],
+  ])
+);
 
-export const ADAPTIVE_CROSS_DOMAIN_ENTITY_TYPES = [
-  "interaction_event",
-  "file",
-  "audience",
-  "platform_health_metric",
-  "value_stream",
-  "dashboard",
-] as const;
+/**
+ * Re-export from canonical source. Kept for backward compatibility.
+ */
+export const ADAPTIVE_CROSS_DOMAIN_ENTITY_TYPES = CROSS_DOMAIN_ENTITY_TYPES;
 
 export const ADAPTIVE_SCHEMA_PRESERVED_FIELDS = [
   "id",

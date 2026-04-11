@@ -2044,6 +2044,201 @@ export function generateSchemaCacheKey(
 }
 
 // ═══════════════════════════════════════════════════════════════════════════════
+// CANONICAL ENTITY TYPE VALIDATION
+// ═══════════════════════════════════════════════════════════════════════════════
+// Every entity extraction, creation, and write path MUST validate entity_type
+// against this canonical set. See packages/types/src/schema.ts:DOMAIN_SPINE_CONFIG.
+
+/**
+ * Cross-domain entity types that are valid but not tied to a single domain.
+ * E.g. interaction_event, file, audience, etc.
+ */
+export const CROSS_DOMAIN_ENTITY_TYPES = [
+  "interaction_event",
+  "file",
+  "audience",
+  "platform_health_metric",
+  "value_stream",
+  "dashboard",
+] as const;
+
+/**
+ * Standard entity type alias map — connector-level names → canonical Spine names.
+ * This is the SINGLE SOURCE for alias resolution across all services.
+ * spine-v2 may extend with additional connector-specific aliases.
+ */
+export const CANONICAL_ENTITY_TYPE_ALIASES: Record<string, string> = {
+  // Plurals → singulars
+  companies: "account",
+  contacts: "contact",
+  deals: "opportunity",
+  deal: "opportunity",
+  opportunities: "opportunity",
+  accounts: "account",
+  customers: "account",
+  issues: "ticket",
+  issue: "ticket",
+  pull_requests: "pull_request",
+  messages: "interaction_event",
+  tickets: "ticket",
+  invoices: "invoice",
+  subscriptions: "contract",
+  orders: "invoice",
+  channels: "audience",
+  pages: "file",
+  repositories: "repository",
+  sprints: "sprint",
+  risks: "risk_register",
+  risk: "risk_register",
+  renewals: "contract",
+  insights: "generated_insight",
+  health_metrics: "platform_health_metric",
+  leads: "lead",
+  tasks: "task",
+  notes: "note",
+  events: "calendar_event",
+  meetings: "activity",
+  meeting: "activity",
+  calls: "call_log",
+  emails: "email_sequence",
+  campaigns: "campaign",
+  workflows: "workflow",
+  projects: "project",
+  bugs: "bug",
+  features: "feature",
+  incidents: "incident",
+  deployments: "deployment",
+  releases: "release",
+  vendors: "vendor",
+  expenses: "expense",
+  payments: "payment",
+  budgets: "budget",
+  devices: "device",
+  systems: "system",
+  certificates: "certificate",
+  vulnerabilities: "vulnerability",
+  students: "student",
+  courses: "course",
+  assignments: "assignment",
+  grades: "grade",
+  success_plans: "success_plan",
+  risk_registers: "risk_register",
+  strategic_objectives: "strategic_objective",
+  capabilities: "capability",
+  initiatives: "initiative",
+  people_teams: "people_team",
+  // Provider-native type names (HubSpot, Salesforce, etc.)
+  company: "account",
+  // Salesforce native names (PascalCase → snake_case canonical)
+  account: "account",
+  contact: "contact",
+  opportunity: "opportunity",
+  lead: "lead",
+  case: "ticket",
+  // GitHub native names
+  push: "activity",
+  // Heuristic fallbacks that should be mapped
+  entity: "activity",
+  unknown: "activity",
+  // Legacy CS aliases
+  account_masters: "account",
+  account_master: "account",
+  engagement_logs: "engagement",
+  engagement_log: "engagement",
+  task_items: "task",
+  task_item: "task",
+};
+
+/** Computed: ALL canonical entity types across all domains + industry + cross-domain. */
+const _allCanonical = new Set<string>();
+
+// Add all DOMAIN_SPINE_CONFIG entity types
+for (const config of Object.values(DOMAIN_SPINE_CONFIG)) {
+  for (const et of config.entity_types) _allCanonical.add(et);
+}
+// Add all industry extra entity types
+for (const profile of Object.values(INDUSTRY_SPINE_BASE)) {
+  if (profile.entity_types_extra) {
+    for (const et of profile.entity_types_extra) _allCanonical.add(et);
+  }
+}
+// Add cross-domain entity types
+for (const et of CROSS_DOMAIN_ENTITY_TYPES) _allCanonical.add(et);
+
+/**
+ * Frozen set of ALL canonical entity types.
+ * This is the complete universe of valid entity_type values.
+ */
+export const ALL_CANONICAL_ENTITY_TYPES: ReadonlySet<string> = _allCanonical;
+
+/**
+ * Check if an entity type is a known canonical type.
+ */
+export function isCanonicalEntityType(entityType: string): boolean {
+  return ALL_CANONICAL_ENTITY_TYPES.has(entityType.toLowerCase().replace(/[-\s]/g, "_"));
+}
+
+/**
+ * Resolve an entity type alias to its canonical form.
+ * Returns the lowercase/normalized form if already canonical, or the alias target.
+ */
+export function resolveEntityTypeAlias(raw: string): string {
+  const lower = raw.toLowerCase().replace(/[-\s]/g, "_");
+  return CANONICAL_ENTITY_TYPE_ALIASES[lower] || lower;
+}
+
+/**
+ * Resolve + validate an entity type.
+ * Returns { resolved, isCanonical }.
+ * - resolved: The alias-resolved entity type name (always lowercase/snake_case)
+ * - isCanonical: Whether the resolved type is in the canonical set
+ */
+export function validateEntityType(raw: string): { resolved: string; isCanonical: boolean } {
+  const resolved = resolveEntityTypeAlias(raw);
+  return { resolved, isCanonical: ALL_CANONICAL_ENTITY_TYPES.has(resolved) };
+}
+
+/**
+ * Get the canonical entity types for a specific domain key.
+ * Returns from DOMAIN_SPINE_CONFIG directly. Use DEPARTMENT_TO_CONFIG_KEY to resolve aliases.
+ */
+export function getEntityTypesForDomain(domainKey: string): readonly string[] {
+  const config = DOMAIN_SPINE_CONFIG[domainKey];
+  return config ? config.entity_types : [];
+}
+
+/**
+ * Get ALL entity types for a tenant based on their domains + industry.
+ * Derives from DOMAIN_SPINE_CONFIG + INDUSTRY_SPINE_BASE + cross-domain.
+ * This is the AUTHORITATIVE function for "what entity types can this tenant have?"
+ */
+export function getTenantCanonicalEntityTypes(
+  domains: string[],
+  industry?: string | null
+): Set<string> {
+  const allowed = new Set<string>();
+  for (const d of domains) {
+    const key = DEPARTMENT_TO_CONFIG_KEY[d] || d;
+    const config = DOMAIN_SPINE_CONFIG[key];
+    if (config) {
+      for (const et of config.entity_types) allowed.add(et);
+    }
+  }
+  // Add cross-domain types if any domain matched
+  if (allowed.size > 0) {
+    for (const et of CROSS_DOMAIN_ENTITY_TYPES) allowed.add(et);
+  }
+  // Add industry extras
+  if (industry) {
+    const profile = INDUSTRY_SPINE_BASE[industry];
+    if (profile?.entity_types_extra) {
+      for (const et of profile.entity_types_extra) allowed.add(et);
+    }
+  }
+  return allowed;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
 // UI TRANSFORM HELPERS - BFF Layer
 // ═══════════════════════════════════════════════════════════════════════════════
 

@@ -1,6 +1,11 @@
 import { createClient } from "@supabase/supabase-js";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { observeAdaptiveSchemaFields } from "@integratewise/types";
+import {
+  observeAdaptiveSchemaFields,
+  validateEntityType,
+  CANONICAL_ENTITY_TYPE_ALIASES,
+  ALL_CANONICAL_ENTITY_TYPES,
+} from "@integratewise/types";
 import { assembleEntity360, assembleEntity360Batch } from "./entity360-assembler.js";
 import type { Entity360Request, Entity360BatchRequest } from "@integratewise/types";
 
@@ -264,62 +269,24 @@ export const ENTITY_TYPE_TO_TABLE: Record<string, SpineTarget> = {
 };
 
 // Connector entity type aliases (e.g. HubSpot "companies" -> spine "account")
+// Extends CANONICAL_ENTITY_TYPE_ALIASES from schema.ts with spine-routing-specific extras.
 export const ENTITY_TYPE_ALIASES: Record<string, string> = {
-  companies: "account",
-  contacts: "contact",
-  deals: "deal",
-  opportunities: "opportunity",
-  accounts: "account",
-  customers: "account",
-  issues: "ticket",
-  pull_requests: "pull_request",
-  messages: "interaction_event",
-  tickets: "ticket",
-  invoices: "invoice",
+  // Start with canonical aliases (single source of truth)
+  ...CANONICAL_ENTITY_TYPE_ALIASES,
+  // Spine-routing-specific overrides and extras (connector-level names)
+  deals: "opportunity",
   subscriptions: "subscription",
   orders: "order",
-  channels: "audience",
-  pages: "file",
-  repositories: "repository",
-  sprints: "sprint",
-  risks: "risk_register",
   renewals: "renewal",
-  insights: "generated_insight",
-  health_metrics: "platform_health_metric",
   tableau_views: "platform_health_metric",
   tableau_workbooks: "value_stream",
-  // Connector-specific aliases
-  leads: "lead",
-  tasks: "task",
-  task_items: "task_item",
-  notes: "note",
-  events: "calendar_event",
-  meetings: "activity",
-  calls: "call_log",
+  task_items: "task",
   emails: "email_sequence",
-  campaigns: "campaign",
-  workflows: "workflow",
-  projects: "project",
-  bugs: "bug",
-  features: "feature",
-  incidents: "incident",
-  deployments: "deployment",
-  releases: "release",
-  vendors: "vendor",
-  expenses: "expense",
-  payments: "payment",
-  budgets: "budget",
-  devices: "device",
-  systems: "system",
-  certificates: "certificate",
-  vulnerabilities: "vulnerability",
-  students: "student",
-  courses: "course",
-  assignments: "assignment",
-  grades: "grade",
-  // CSM-specific aliases
-  account_masters: "account_master",
-  engagement_logs: "engagement_log",
+  // CSM-specific aliases (routing to spine tables)
+  account_masters: "account",
+  account_master: "account",
+  engagement_logs: "engagement",
+  engagement_log: "engagement",
   success_plans: "success_plan",
   risk_registers: "risk_register",
   strategic_objectives: "strategic_objective",
@@ -328,9 +295,20 @@ export const ENTITY_TYPE_ALIASES: Record<string, string> = {
   people_teams: "people_team",
 };
 
+/**
+ * Resolve an entity type string to its canonical form.
+ * Uses spine-local ENTITY_TYPE_ALIASES (which extends CANONICAL_ENTITY_TYPE_ALIASES).
+ * Logs a warning if the resolved type is not in ALL_CANONICAL_ENTITY_TYPES.
+ */
 export function resolveEntityType(raw: string): string {
   const lower = raw.toLowerCase().replace(/[-\s]/g, "_");
-  return ENTITY_TYPE_ALIASES[lower] || lower;
+  const resolved = ENTITY_TYPE_ALIASES[lower] || lower;
+  if (!ALL_CANONICAL_ENTITY_TYPES.has(resolved) && !ENTITY_TYPE_TO_TABLE[resolved]) {
+    console.warn(
+      `[spine-v2] Non-canonical entity_type "${raw}" → "${resolved}". Will fall back to public.entities.`
+    );
+  }
+  return resolved;
 }
 
 export function getSpineTarget(entityType: string): SpineTarget | null {
@@ -369,6 +347,14 @@ async function writeToSpine(
   const resolved = resolveEntityType(entity.entity_type);
   const target = getSpineTarget(resolved);
   const now = new Date().toISOString();
+
+  // Schema-dependent validation: warn if entity_type is not canonical
+  const { isCanonical } = validateEntityType(entity.entity_type);
+  if (!isCanonical && !target) {
+    console.warn(
+      `[spine-v2] writeToSpine: entity_type "${entity.entity_type}" → "${resolved}" is not canonical and has no table routing. Writing to public.entities fallback.`
+    );
+  }
 
   if (target) {
     const schemaClient = getSupabase(env, tenantId, target.schema);
@@ -481,6 +467,16 @@ export default {
     // Called by normalizer sectorize: POST /v1/spine/{entity_type}
     if (url.pathname.startsWith("/v1/spine/") && request.method === "POST") {
       const entityType = url.pathname.replace("/v1/spine/", "");
+
+      // Schema-dependent validation at the API boundary
+      const { resolved: resolvedUrlType, isCanonical: urlTypeCanonical } =
+        validateEntityType(entityType);
+      if (!urlTypeCanonical) {
+        console.warn(
+          `[spine-v2] POST /v1/spine/${entityType}: URL entity_type "${entityType}" → "${resolvedUrlType}" is not canonical.`
+        );
+      }
+
       const body = (await request.json()) as {
         tenant_id: string;
         entities: InboundEntity[];

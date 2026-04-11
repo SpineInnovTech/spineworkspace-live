@@ -16,6 +16,7 @@
 
 import { Hono } from "hono";
 import { cors } from "hono/cors";
+import { resolveEntityTypeAlias } from "@integratewise/types";
 
 interface Env {
   // Service bindings
@@ -130,7 +131,7 @@ app.post("/webhooks/hubspot", async (c) => {
         {
           tenantId,
           eventType: `hubspot.${event.eventType}`,
-          entityType: event.objectType,
+          entityType: resolveEntityTypeAlias(event.objectType || "activity"),
           entityId: event.objectId,
           timestamp: event.occurredAt || new Date().toISOString(),
           payload: event,
@@ -220,7 +221,7 @@ app.post("/webhooks/salesforce", async (c) => {
       {
         tenantId,
         eventType: `salesforce.${event.event?.type}`,
-        entityType: event.payload?.sobject?.attributes?.type,
+        entityType: resolveEntityTypeAlias(event.payload?.sobject?.attributes?.type || "activity"),
         entityId: event.payload?.sobject?.Id,
         timestamp: event.event?.createdDate || new Date().toISOString(),
         payload: event.payload?.sobject,
@@ -457,7 +458,9 @@ app.post("/webhooks/github", async (c) => {
       {
         tenantId,
         eventType: `github.${eventType}`,
-        entityType: payload.pull_request ? "pull_request" : payload.issue ? "issue" : "push",
+        entityType: resolveEntityTypeAlias(
+          payload.pull_request ? "pull_request" : payload.issue ? "issue" : "push"
+        ),
         timestamp: new Date().toISOString(),
         payload,
       },

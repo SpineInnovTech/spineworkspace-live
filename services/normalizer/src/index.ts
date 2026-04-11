@@ -39,6 +39,8 @@ import {
   getAllowedFieldSetForEntity,
   pruneRecordToResolvedSchema,
   type ResolvedAdaptiveSchema,
+  validateEntityType,
+  resolveEntityTypeAlias,
 } from "@integratewise/types";
 
 // NEW: Schema Accessor for S3, S5, S6 stages
@@ -312,7 +314,8 @@ async function processStage(msg: PipelineMessage, env: Env): Promise<PipelineMes
 
     case "classify": {
       // Stage 2: Assign category, priority
-      const priority = msg.payload._entity_type === "deal" ? "high" : "normal";
+      const classifiedType = resolveEntityTypeAlias(msg.payload._entity_type || "");
+      const priority = classifiedType === "opportunity" ? "high" : "normal";
       return {
         ...msg,
         payload: { ...msg.payload, _priority: priority, _classified_at: Date.now() },
@@ -786,10 +789,19 @@ async function sectorize(msg: PipelineMessage, env: Env): Promise<void> {
   const traceId = msg.metadata.trace_id || crypto.randomUUID();
   const spinePayload = stripInternalPayload(msg.payload);
 
-  // Build entity objects for Spine write
+  // Resolve entity_type through canonical alias map before Spine write
+  const rawEntityType = msg.payload._entity_type || msg.payload.type || "unknown";
+  const { resolved: canonicalType, isCanonical } = validateEntityType(rawEntityType);
+  if (!isCanonical) {
+    console.warn(
+      `[Normalizer:S8] Non-canonical entity_type "${rawEntityType}" → "${canonicalType}" for tenant ${msg.tenant_id}. Writing anyway for backward compat.`
+    );
+  }
+
+  // Build entity objects for Spine write — using CANONICAL entity_type
   const entities = [
     {
-      entity_type: msg.payload._entity_type || msg.payload.type || "unknown",
+      entity_type: canonicalType,
       name: spinePayload.name || spinePayload.title || spinePayload.email || "Unnamed",
       source: msg.source,
       source_id: spinePayload.id || spinePayload.source_id || crypto.randomUUID(),
@@ -798,7 +810,7 @@ async function sectorize(msg: PipelineMessage, env: Env): Promise<void> {
   ];
 
   // Write to Spine via the routed endpoint — entity_type determines schema.table
-  const entityType = entities[0]?.entity_type || "unknown";
+  const entityType = entities[0]?.entity_type || "activity";
   const spineUrl = `https://spine/v1/spine/${encodeURIComponent(entityType)}`;
   const writeResponse = await env.SPINE.fetch(
     new Request(spineUrl, {
@@ -1184,6 +1196,11 @@ function logEvent(event: string, details: Record<string, unknown>): void {
   );
 }
 
+/**
+ * Detect entity_type from payload fields.
+ * ALWAYS resolves through canonical alias map (DOMAIN_SPINE_CONFIG is the source of truth).
+ * Heuristic fallbacks produce canonical types, never raw strings like "meeting" or "entity".
+ */
 function detectEntityType(payload: Record<string, any>): string {
   // Prefer explicit entity typing when upstream already knows it (e.g., connector sync).
   const explicit =
@@ -1192,15 +1209,18 @@ function detectEntityType(payload: Record<string, any>): string {
     payload.entityType ??
     payload.object_type ??
     payload.objectType;
-  if (typeof explicit === "string" && explicit.trim().length > 0) return explicit.trim();
+  if (typeof explicit === "string" && explicit.trim().length > 0) {
+    // Resolve through canonical aliases — e.g. "deal" → "opportunity", "COMPANY" → "account"
+    return resolveEntityTypeAlias(explicit.trim());
+  }
 
-  // Simple heuristic — improve later with ML
+  // Simple heuristic — returns CANONICAL types only
   if (payload.email && payload.firstname) return "contact";
-  if (payload.dealname || payload.amount) return "deal";
+  if (payload.dealname || payload.amount) return "opportunity"; // was "deal" — now canonical
   if (payload.company || payload.domain) return "account";
   if (payload.subject && payload.due_date) return "task";
-  if (payload.title && payload.start_time) return "meeting";
-  return "entity";
+  if (payload.title && payload.start_time) return "activity"; // was "meeting" — now canonical
+  return "activity"; // was "entity" — now canonical fallback
 }
 
 async function callOpenRouterSanityCheck(

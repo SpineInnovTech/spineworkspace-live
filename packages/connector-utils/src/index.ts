@@ -1,4 +1,5 @@
 import { neon } from "@neondatabase/serverless";
+import { getTenantCanonicalEntityTypes } from "@integratewise/types";
 
 export type ErrorClassification = "RETRY" | "MANUAL_REVIEW" | "PERMANENT_FAILURE";
 
@@ -287,45 +288,11 @@ export async function enforceTenantLimits(
  * Resolve tenant_id → allowed entity types from tenant_spine_config (Adaptive Spine).
  * Used for context ingestion tenant scoping: only link/store context for entities allowed for the tenant.
  * Returns null when no config or missing Supabase (allow-all behaviour).
+ *
+ * IMPORTANT: Entity type lists derive from DOMAIN_SPINE_CONFIG in packages/types/src/schema.ts
+ * — the SINGLE SOURCE OF TRUTH. Do NOT maintain a separate entity type list here.
  * See HARDENING_AND_WIRING.md §7: Context ingestion tenant scoping.
  */
-const DOMAIN_TO_ENTITY_TYPES: Record<string, string[]> = {
-  SALES: ["account", "contact", "deal", "opportunity", "activity", "campaign"],
-  REVOPS: [
-    "account",
-    "opportunity",
-    "contact",
-    "activity",
-    "campaign",
-    "pipeline_stage",
-    "forecast",
-    "quota",
-  ],
-  CSM: ["account", "contact", "ticket", "engagement", "contract", "risk_register", "task"],
-  CUSTOMER_SUCCESS: [
-    "account",
-    "contact",
-    "success_plan",
-    "ticket",
-    "engagement",
-    "contract",
-    "risk_register",
-    "stakeholder_outcome",
-    "task",
-  ],
-  FINANCE: ["invoice", "subscription", "payment", "customer"],
-  BIZOPS: ["account", "contact", "deal", "invoice", "task"],
-  PRODUCT_ENGINEERING: ["sprint", "deployment", "incident", "project"],
-  SERVICE: ["ticket", "contact", "account"],
-};
-
-const TENANT_DOMAIN_TO_KEY: Record<string, string> = {
-  CSM: "CUSTOMER_SUCCESS",
-  ENGINEERING: "PRODUCT_ENGINEERING",
-  SUPPORT: "SERVICE",
-  PROJECTS: "BIZOPS",
-};
-
 export async function getTenantAllowedEntityTypes(
   supabaseUrl: string,
   serviceRoleKey: string,
@@ -334,7 +301,7 @@ export async function getTenantAllowedEntityTypes(
   if (!tenantId || !supabaseUrl || !serviceRoleKey) return null;
   try {
     const res = await fetch(
-      `${supabaseUrl}/rest/v1/tenant_spine_config?tenant_id=eq.${encodeURIComponent(tenantId)}&select=domains`,
+      `${supabaseUrl}/rest/v1/tenant_spine_config?tenant_id=eq.${encodeURIComponent(tenantId)}&select=domains,industry`,
       {
         headers: {
           apikey: serviceRoleKey,
@@ -343,15 +310,12 @@ export async function getTenantAllowedEntityTypes(
       }
     );
     if (!res.ok) return null;
-    const rows = (await res.json()) as { domains: string[] }[];
-    const domains = rows?.[0]?.domains;
+    const rows = (await res.json()) as { domains: string[]; industry?: string | null }[];
+    const row = rows?.[0];
+    const domains = row?.domains;
     if (!Array.isArray(domains) || domains.length === 0) return null;
-    const keys = domains.map((d) => TENANT_DOMAIN_TO_KEY[d] || d);
-    const allowed = new Set<string>();
-    for (const k of keys) {
-      const types = DOMAIN_TO_ENTITY_TYPES[k];
-      if (types) types.forEach((t) => allowed.add(t));
-    }
+    // Derive from canonical DOMAIN_SPINE_CONFIG — single source of truth
+    const allowed = getTenantCanonicalEntityTypes(domains, row?.industry ?? null);
     return allowed.size > 0 ? allowed : null;
   } catch {
     return null;

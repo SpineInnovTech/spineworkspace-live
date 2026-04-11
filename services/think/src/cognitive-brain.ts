@@ -19,6 +19,7 @@ import { Hono } from "hono";
 import { z } from "zod";
 import { cors } from "hono/cors";
 import { secureHeaders } from "hono/secure-headers";
+import { resolveEntityTypeAlias } from "@integratewise/types";
 
 // Route modules
 import { decisionMemoryRoutes } from "./cognitive-routes/decision-memory";
@@ -725,7 +726,8 @@ app.post("/v1/cognitive/context-to-truth", async (c) => {
     if (preExtracted && preExtracted.length > 0) {
       extractedData = {
         entities: preExtracted.map((e) => ({
-          type: e.type,
+          // Resolve entity type through canonical aliases (DOMAIN_SPINE_CONFIG is source of truth)
+          type: resolveEntityTypeAlias(e.type),
           name: e.name || e.data?.name || "Unnamed",
           properties: e.properties || e.data || {},
           confidence: confidence || 0.7,
@@ -753,7 +755,7 @@ app.post("/v1/cognitive/context-to-truth", async (c) => {
 
 Extract:
 1. "memories" — array of {memory_type: 'insight'|'preference'|'fact'|'decision'|'action_item', memory_key, memory_value, confidence_score: 0.0-1.0}
-2. "entities" — array of {type, name, properties: {}, confidence: 0.0-1.0} for any mentioned people/companies/deals
+2. "entities" — array of {type, name, properties: {}, confidence: 0.0-1.0} for any mentioned people/companies/deals. Use ONLY these canonical entity types: account, contact, opportunity, task, ticket, engagement, lead, campaign, activity, contract, invoice, project, vendor, incident, generated_insight. If unsure, use "activity".
 3. "signals" — array of {type, severity, title, description} for risks/opportunities/decisions
 4. "recommendations" — array of {action, reasoning, priority, entity_ref} for suggested next steps
 5. "summary" — 2-3 sentence summary of the conversation outcomes
@@ -801,6 +803,13 @@ Respond ONLY with valid JSON.`;
               .trim();
             try {
               extractedData = JSON.parse(jsonStr);
+              // Post-extraction: resolve AI entity types through canonical aliases
+              if (extractedData?.entities && Array.isArray(extractedData.entities)) {
+                extractedData.entities = extractedData.entities.map((e: any) => ({
+                  ...e,
+                  type: resolveEntityTypeAlias(e.type || "activity"),
+                }));
+              }
             } catch {
               console.warn("[FlowC] Failed to parse AI JSON response");
             }
@@ -1308,8 +1317,16 @@ app.post("/v1/twin/act", async (c) => {
     return c.json({ error: "Invalid JSON body" }, 400);
   }
 
-  const { action_key, entity_type, entity_id, parameters = {}, draft_only = true } = body;
+  const {
+    action_key,
+    entity_type: rawEntityType,
+    entity_id,
+    parameters = {},
+    draft_only = true,
+  } = body;
   if (!action_key) return c.json({ error: "action_key is required" }, 400);
+  // Resolve entity_type through canonical aliases
+  const entity_type = rawEntityType ? resolveEntityTypeAlias(rawEntityType) : undefined;
 
   const correlationId = c.get("correlationId" as any) || crypto.randomUUID();
 

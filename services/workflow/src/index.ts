@@ -9,6 +9,8 @@ import {
   INDUSTRY_SPINE_BASE,
   ORGANIC_CAPABILITY_MAP,
   normalizeDepartmentId,
+  resolveEntityTypeAlias,
+  validateEntityType,
   type SpineConfigShape,
 } from "@integratewise/types";
 import { getSerializableCatalog } from "@integratewise/connectors";
@@ -689,13 +691,17 @@ async function getDashboard(env: Env, tenantId: string, domain = ""): Promise<Re
 
     const accounts = entities.filter((e: any) => e.entity_type === "account");
     const opportunities = entities.filter(
-      (e: any) => e.entity_type === "opportunity" || e.entity_type === "deal"
+      (e: any) =>
+        e.entity_type === "opportunity" ||
+        resolveEntityTypeAlias(e.entity_type || "") === "opportunity"
     );
     const tasks = entities.filter((e: any) => e.entity_type === "task");
     const tickets = entities.filter((e: any) => e.entity_type === "ticket");
     const engagements = entities.filter((e: any) => e.entity_type === "engagement");
     const risks = entities.filter(
-      (e: any) => e.entity_type === "risk_register" || e.entity_type === "risk"
+      (e: any) =>
+        e.entity_type === "risk_register" ||
+        resolveEntityTypeAlias(e.entity_type || "") === "risk_register"
     );
     const insights = entities.filter((e: any) => e.entity_type === "generated_insight");
     const contacts = entities.filter((e: any) => e.entity_type === "contact");
@@ -848,7 +854,7 @@ async function handleApproval(
         decision_domain: data.action_type || "general",
         decision_title: `Rejected: ${data.action_type}`,
         decision_summary: `User denied this recommendation`,
-        entity_type: data.payload?.entity_type || "action",
+        entity_type: resolveEntityTypeAlias(data.payload?.entity_type || "activity"),
         entity_id: data.payload?.entity_id || data.payload?.spine_id || data.id,
         evidence_snapshot: evidenceData,
         evidence_hash: evidenceHash,
