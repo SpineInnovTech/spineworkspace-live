@@ -214,74 +214,10 @@ const categoryLabels: Record<string, string> = {
 };
 
 // ========================================
-// Initial workflow for demo
+// Empty canvas — user builds their own workflow
 // ========================================
-const initialNodes: CanvasNode[] = [
-  {
-    id: "n1",
-    type: "trigger",
-    label: "New Lead Created",
-    x: 100,
-    y: 100,
-    config: { event: "lead.created", source: "Salesforce" },
-    status: "success",
-  },
-  {
-    id: "n2",
-    type: "condition",
-    label: "APAC Region?",
-    x: 400,
-    y: 100,
-    config: { field: "region", operator: "equals", value: "APAC" },
-    status: "success",
-  },
-  {
-    id: "n3",
-    type: "ai_agent",
-    label: "Score Lead",
-    x: 700,
-    y: 40,
-    config: { model: "gpt-4", prompt: "Score lead based on firmographics" },
-    status: "success",
-  },
-  {
-    id: "n4",
-    type: "slack",
-    label: "Notify Non-APAC Team",
-    x: 700,
-    y: 220,
-    config: { channel: "#sales-global", message: "New non-APAC lead assigned" },
-    status: "idle",
-  },
-  {
-    id: "n5",
-    type: "action",
-    label: "Assign to APAC Rep",
-    x: 1000,
-    y: 40,
-    config: { action: "assign_owner", team: "APAC Sales" },
-    status: "running",
-  },
-  {
-    id: "n6",
-    type: "email",
-    label: "Welcome Email",
-    x: 1300,
-    y: 40,
-    config: { template: "welcome_lead", subject: "Welcome to IntegrateWise" },
-    status: "idle",
-  },
-  { id: "n7", type: "end", label: "Done", x: 1550, y: 40, config: {}, status: "idle" },
-];
-
-const initialConnections: Connection[] = [
-  { id: "c1", from: "n1", to: "n2", fromPort: "output" },
-  { id: "c2", from: "n2", to: "n3", fromPort: "true", label: "Yes" },
-  { id: "c3", from: "n2", to: "n4", fromPort: "false", label: "No" },
-  { id: "c4", from: "n3", to: "n5", fromPort: "output" },
-  { id: "c5", from: "n5", to: "n6", fromPort: "output" },
-  { id: "c6", from: "n6", to: "n7", fromPort: "output" },
-];
+const initialNodes: CanvasNode[] = [];
+const initialConnections: Connection[] = [];
 
 // ========================================
 // Canvas Component
@@ -305,7 +241,7 @@ export function WorkflowCanvas() {
   const [panStart, setPanStart] = useState({ x: 0, y: 0 });
   const [showNodePanel, setShowNodePanel] = useState(true);
   const [showConfigPanel, setShowConfigPanel] = useState(false);
-  const [workflowName, setWorkflowName] = useState("New Lead Routing (APAC)");
+  const [workflowName, setWorkflowName] = useState("Untitled Workflow");
   const [isRunning, setIsRunning] = useState(false);
   const canvasRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
@@ -667,6 +603,22 @@ export function WorkflowCanvas() {
             >
               <Plus className="w-4 h-4 text-muted-foreground" />
             </button>
+          )}
+
+          {/* Empty state when no nodes */}
+          {nodes.length === 0 && (
+            <div className="absolute inset-0 flex items-center justify-center z-[5] pointer-events-none">
+              <div className="text-center pointer-events-auto">
+                <GitBranch className="w-10 h-10 text-muted-foreground/50 mx-auto mb-3" />
+                <h3 className="text-sm font-semibold text-muted-foreground mb-1">
+                  Start building your workflow
+                </h3>
+                <p className="text-xs text-muted-foreground/70 max-w-[280px]">
+                  Drag nodes from the palette on the left to create automated workflows across your
+                  integration stack.
+                </p>
+              </div>
+            </div>
           )}
 
           {/* Connection Mode Indicator */}
@@ -1249,8 +1201,8 @@ export function WorkflowCanvas() {
                       Approvers
                     </label>
                     <select className="w-full px-2.5 py-1.5 bg-secondary rounded-md text-xs border-none outline-none cursor-pointer">
-                      <option>Admin (Arun Kumar)</option>
-                      <option>Ops Manager (Priya Sharma)</option>
+                      <option>Admin</option>
+                      <option>Ops Manager</option>
                       <option>Auto-approve if policy passes</option>
                     </select>
                   </div>

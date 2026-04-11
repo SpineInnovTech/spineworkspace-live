@@ -1,25 +1,27 @@
-import { useState } from "react";
+/**
+ * BizOps — Integration Hub
+ *
+ * Shows the connector catalog with REAL connection status from Spine SSOT.
+ * Connected connectors are derived from useSpine().connectedApps — no fake data.
+ */
+import { useState, useMemo } from "react";
 import {
   Search,
-  Filter,
   Plus,
   Settings,
   RefreshCw,
-  Pause,
-  Play,
   ExternalLink,
-  AlertCircle,
   CheckCircle,
   Clock,
-  Loader2,
   Eye,
   ArrowUpDown,
-  Sparkles,
   Database,
+  Loader2,
+  Unplug,
 } from "lucide-react";
 import { useSpine } from "@/components/l2/spine/spine-client";
 
-type ConnectorStatus = "connected" | "syncing" | "error" | "paused" | "read-only";
+type ConnectorStatus = "connected" | "available";
 
 interface Connector {
   id: string;
@@ -27,225 +29,156 @@ interface Connector {
   category: string;
   emoji: string;
   status: ConnectorStatus;
-  lastSync: string;
-  records: number;
-  apiCalls: number;
-  mode: "full" | "read-only" | "streaming" | "disconnected";
-  permission: "Full Access" | "Read-Write" | "Read-Only";
+  description: string;
 }
 
-const connectors: Connector[] = [
+/**
+ * Connector catalog — these are the providers IntegrateWise supports.
+ * This is product capability (static), not tenant data (dynamic).
+ * Status is overridden at render time based on Spine's connectedApps.
+ */
+const CONNECTOR_CATALOG: Omit<Connector, "status">[] = [
   {
-    id: "sf",
+    id: "salesforce",
     name: "Salesforce",
     category: "CRM",
-    emoji: "☁️",
-    status: "connected",
-    lastSync: "2 min ago",
-    records: 14520,
-    apiCalls: 1247,
-    mode: "full",
-    permission: "Full Access",
+    emoji: "\u2601\uFE0F",
+    description: "Accounts, contacts, opportunities, activities",
   },
   {
-    id: "hs",
+    id: "hubspot",
     name: "HubSpot",
     category: "CRM",
-    emoji: "🟠",
-    status: "connected",
-    lastSync: "5 min ago",
-    records: 8340,
-    apiCalls: 892,
-    mode: "read-only",
-    permission: "Read-Only",
+    emoji: "\uD83D\uDFE0",
+    description: "Contacts, deals, companies, tickets",
   },
   {
     id: "slack",
     name: "Slack",
     category: "Communication",
-    emoji: "💬",
-    status: "connected",
-    lastSync: "1 min ago",
-    records: 0,
-    apiCalls: 456,
-    mode: "streaming",
-    permission: "Read-Write",
+    emoji: "\uD83D\uDCAC",
+    description: "Messages, channels, workflows",
   },
   {
     id: "gmail",
     name: "Gmail",
     category: "Communication",
-    emoji: "📧",
-    status: "connected",
-    lastSync: "10 min ago",
-    records: 3200,
-    apiCalls: 234,
-    mode: "read-only",
-    permission: "Read-Only",
+    emoji: "\uD83D\uDCE7",
+    description: "Emails, threads, contacts",
   },
   {
-    id: "gcal",
+    id: "calendly",
     name: "Google Calendar",
     category: "Productivity",
-    emoji: "📅",
-    status: "connected",
-    lastSync: "3 min ago",
-    records: 890,
-    apiCalls: 123,
-    mode: "full",
-    permission: "Read-Write",
+    emoji: "\uD83D\uDCC5",
+    description: "Events, meetings, availability",
   },
   {
     id: "stripe",
     name: "Stripe",
     category: "Billing",
-    emoji: "💳",
-    status: "syncing",
-    lastSync: "Syncing...",
-    records: 5672,
-    apiCalls: 567,
-    mode: "full",
-    permission: "Read-Only",
+    emoji: "\uD83D\uDCB3",
+    description: "Invoices, subscriptions, payments",
   },
   {
     id: "notion",
     name: "Notion",
     category: "Productivity",
-    emoji: "📝",
-    status: "connected",
-    lastSync: "15 min ago",
-    records: 1230,
-    apiCalls: 89,
-    mode: "full",
-    permission: "Read-Write",
+    emoji: "\uD83D\uDCDD",
+    description: "Pages, databases, documents",
   },
   {
     id: "zoom",
     name: "Zoom",
     category: "Communication",
-    emoji: "📹",
-    status: "connected",
-    lastSync: "30 min ago",
-    records: 456,
-    apiCalls: 34,
-    mode: "read-only",
-    permission: "Read-Only",
+    emoji: "\uD83D\uDCF9",
+    description: "Meetings, recordings, participants",
   },
   {
     id: "jira",
     name: "Jira",
     category: "Productivity",
-    emoji: "🐛",
-    status: "error",
-    lastSync: "Failed 1h ago",
-    records: 2340,
-    apiCalls: 0,
-    mode: "full",
-    permission: "Full Access",
+    emoji: "\uD83D\uDC1B",
+    description: "Issues, sprints, projects",
   },
   {
-    id: "gdrive",
+    id: "google-workspace",
     name: "Google Drive",
     category: "Productivity",
-    emoji: "📁",
-    status: "connected",
-    lastSync: "20 min ago",
-    records: 780,
-    apiCalls: 56,
-    mode: "read-only",
-    permission: "Read-Only",
+    emoji: "\uD83D\uDCC1",
+    description: "Files, folders, shared drives",
   },
   {
     id: "razorpay",
     name: "Razorpay",
     category: "Billing",
-    emoji: "💰",
-    status: "syncing",
-    lastSync: "Syncing...",
-    records: 1890,
-    apiCalls: 234,
-    mode: "full",
-    permission: "Read-Write",
+    emoji: "\uD83D\uDCB0",
+    description: "Orders, payments, settlements",
   },
   {
     id: "asana",
     name: "Asana",
     category: "Productivity",
-    emoji: "✅",
-    status: "connected",
-    lastSync: "8 min ago",
-    records: 567,
-    apiCalls: 78,
-    mode: "full",
-    permission: "Read-Write",
+    emoji: "\u2705",
+    description: "Tasks, projects, timelines",
   },
   {
     id: "confluence",
     name: "Confluence",
     category: "Productivity",
-    emoji: "📚",
-    status: "paused",
-    lastSync: "Paused 2d ago",
-    records: 340,
-    apiCalls: 0,
-    mode: "disconnected",
-    permission: "Read-Only",
+    emoji: "\uD83D\uDCDA",
+    description: "Pages, spaces, knowledge base",
   },
   {
     id: "pipedrive",
     name: "Pipedrive",
     category: "CRM",
-    emoji: "🔵",
-    status: "read-only",
-    lastSync: "1h ago",
-    records: 2100,
-    apiCalls: 145,
-    mode: "read-only",
-    permission: "Read-Only",
+    emoji: "\uD83D\uDD35",
+    description: "Deals, contacts, activities",
   },
   {
     id: "zoho",
     name: "Zoho CRM",
     category: "CRM",
-    emoji: "🟡",
-    status: "connected",
-    lastSync: "45 min ago",
-    records: 3400,
-    apiCalls: 267,
-    mode: "full",
-    permission: "Full Access",
+    emoji: "\uD83D\uDFE1",
+    description: "Leads, accounts, deals",
   },
   {
-    id: "chatgpt",
-    name: "ChatGPT",
-    category: "AI Tools",
-    emoji: "🤖",
-    status: "connected",
-    lastSync: "Streaming",
-    records: 0,
-    apiCalls: 12,
-    mode: "streaming",
-    permission: "Read-Only",
+    id: "linear",
+    name: "Linear",
+    category: "Productivity",
+    emoji: "\u26A1",
+    description: "Issues, projects, cycles",
+  },
+  {
+    id: "github",
+    name: "GitHub",
+    category: "Development",
+    emoji: "\uD83D\uDC19",
+    description: "Repos, PRs, issues, deployments",
+  },
+  {
+    id: "freshdesk",
+    name: "Freshdesk",
+    category: "Service",
+    emoji: "\uD83C\uDFE2",
+    description: "Tickets, contacts, agents",
+  },
+  {
+    id: "zendesk",
+    name: "Zendesk",
+    category: "Service",
+    emoji: "\uD83C\uDF1F",
+    description: "Tickets, users, organizations",
+  },
+  {
+    id: "intercom",
+    name: "Intercom",
+    category: "Service",
+    emoji: "\uD83D\uDDE8\uFE0F",
+    description: "Conversations, contacts, companies",
   },
 ];
-
-const statusConfig: Record<
-  ConnectorStatus,
-  { color: string; label: string; icon: React.ComponentType<{ className?: string }> }
-> = {
-  connected: { color: "var(--iw-success)", label: "Connected", icon: CheckCircle },
-  syncing: { color: "var(--iw-warning)", label: "Syncing", icon: Loader2 },
-  error: { color: "var(--iw-danger)", label: "Error", icon: AlertCircle },
-  paused: { color: "var(--muted-foreground)", label: "Paused", icon: Pause },
-  "read-only": { color: "var(--iw-blue)", label: "Read-Only", icon: Eye },
-};
-
-const modeConfig: Record<string, { color: string; label: string }> = {
-  full: { color: "var(--iw-success)", label: "Full Integration" },
-  "read-only": { color: "var(--iw-warning)", label: "Read-Only" },
-  streaming: { color: "var(--iw-blue)", label: "Streaming" },
-  disconnected: { color: "var(--muted-foreground)", label: "Disconnected" },
-};
 
 export function IntegrationHub() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -253,48 +186,29 @@ export function IntegrationHub() {
   const [statusFilter, setStatusFilter] = useState("all");
   const spine = useSpine();
 
-  // Mark connectors that are in the Spine SSOT as connected
-  const mergedConnectors = connectors.map((c) => {
-    const spineIds: Record<string, string> = {
-      sf: "salesforce",
-      hs: "hubspot",
-      slack: "slack",
-      gmail: "gmail",
-      gcal: "calendly",
-      stripe: "stripe",
-      notion: "notion",
-      zoom: "zoom",
-      jira: "jira",
-      gdrive: "google-workspace",
-      razorpay: "razorpay",
-      asana: "asana",
-      confluence: "confluence",
-      pipedrive: "pipedrive",
-      zoho: "zoho",
-      chatgpt: "chatgpt",
-    };
-    const spineId = spineIds[c.id];
-    if (spineId && spine.connectedApps.includes(spineId)) {
-      return { ...c, status: "connected" as ConnectorStatus, lastSync: "SSOT synced" };
-    }
-    return c;
-  });
+  // Merge catalog with real Spine connection status
+  const connectors: Connector[] = useMemo(
+    () =>
+      CONNECTOR_CATALOG.map((c) => ({
+        ...c,
+        status: spine.connectedApps.includes(c.id)
+          ? ("connected" as const)
+          : ("available" as const),
+      })),
+    [spine.connectedApps]
+  );
 
-  const categories = ["all", ...new Set(mergedConnectors.map((c) => c.category))];
+  const categories = ["all", ...new Set(connectors.map((c) => c.category))];
 
-  const filtered = mergedConnectors.filter((c) => {
+  const filtered = connectors.filter((c) => {
     if (searchQuery && !c.name.toLowerCase().includes(searchQuery.toLowerCase())) return false;
     if (categoryFilter !== "all" && c.category !== categoryFilter) return false;
     if (statusFilter !== "all" && c.status !== statusFilter) return false;
     return true;
   });
 
-  const statusCounts = {
-    connected: mergedConnectors.filter((c) => c.status === "connected").length,
-    syncing: mergedConnectors.filter((c) => c.status === "syncing").length,
-    error: mergedConnectors.filter((c) => c.status === "error").length,
-    paused: mergedConnectors.filter((c) => c.status === "paused").length,
-  };
+  const connectedCount = connectors.filter((c) => c.status === "connected").length;
+  const availableCount = connectors.filter((c) => c.status === "available").length;
 
   return (
     <div className="p-6 space-y-6 overflow-y-auto h-full">
@@ -303,11 +217,11 @@ export function IntegrationHub() {
         <div>
           <h2>Integration Hub</h2>
           <p className="text-sm text-muted-foreground mt-1">
-            Connectors feed into the Spine SSOT — normalized once, rendered everywhere
-            {spine.connectedApps.length > 0 && (
+            Connectors feed into the Spine — normalized once, rendered everywhere
+            {connectedCount > 0 && (
               <span className="ml-2 inline-flex items-center gap-1 text-xs text-primary">
                 <Database className="w-3 h-3" />
-                {spine.connectedApps.length} in SSOT
+                {connectedCount} connected
               </span>
             )}
           </p>
@@ -319,34 +233,49 @@ export function IntegrationHub() {
       </div>
 
       {/* Status Summary */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        {Object.entries(statusCounts).map(([status, count]) => {
-          const config = statusConfig[status as ConnectorStatus];
-          return (
-            <button
-              key={status}
-              onClick={() => setStatusFilter(statusFilter === status ? "all" : status)}
-              className={`flex items-center gap-3 p-3 rounded-lg border transition-all ${
-                statusFilter === status
-                  ? "border-primary bg-primary/5"
-                  : "border-border bg-card hover:bg-secondary"
-              }`}
-            >
-              <div
-                className="w-8 h-8 rounded-md flex items-center justify-center"
-                style={{ backgroundColor: `${config.color}15`, color: config.color }}
-              >
-                <config.icon className={`w-4 h-4 ${status === "syncing" ? "animate-spin" : ""}`} />
-              </div>
-              <div className="text-left">
-                <div className="text-lg" style={{ fontWeight: 600 }}>
-                  {count}
-                </div>
-                <div className="text-[11px] text-muted-foreground capitalize">{config.label}</div>
-              </div>
-            </button>
-          );
-        })}
+      <div className="grid grid-cols-2 gap-3">
+        <button
+          onClick={() => setStatusFilter(statusFilter === "connected" ? "all" : "connected")}
+          className={`flex items-center gap-3 p-3 rounded-lg border transition-all ${
+            statusFilter === "connected"
+              ? "border-primary bg-primary/5"
+              : "border-border bg-card hover:bg-secondary"
+          }`}
+        >
+          <div
+            className="w-8 h-8 rounded-md flex items-center justify-center"
+            style={{ backgroundColor: "rgba(0,200,83,0.15)", color: "var(--iw-success)" }}
+          >
+            <CheckCircle className="w-4 h-4" />
+          </div>
+          <div className="text-left">
+            <div className="text-lg" style={{ fontWeight: 600 }}>
+              {connectedCount}
+            </div>
+            <div className="text-[11px] text-muted-foreground">Connected</div>
+          </div>
+        </button>
+        <button
+          onClick={() => setStatusFilter(statusFilter === "available" ? "all" : "available")}
+          className={`flex items-center gap-3 p-3 rounded-lg border transition-all ${
+            statusFilter === "available"
+              ? "border-primary bg-primary/5"
+              : "border-border bg-card hover:bg-secondary"
+          }`}
+        >
+          <div
+            className="w-8 h-8 rounded-md flex items-center justify-center"
+            style={{ backgroundColor: "rgba(158,158,158,0.15)", color: "var(--muted-foreground)" }}
+          >
+            <Unplug className="w-4 h-4" />
+          </div>
+          <div className="text-left">
+            <div className="text-lg" style={{ fontWeight: 600 }}>
+              {availableCount}
+            </div>
+            <div className="text-[11px] text-muted-foreground">Available</div>
+          </div>
+        </button>
       </div>
 
       {/* Filters */}
@@ -373,10 +302,6 @@ export function IntegrationHub() {
               </option>
             ))}
           </select>
-          <button className="flex items-center gap-1 px-3 py-2 bg-secondary rounded-md text-sm text-muted-foreground hover:bg-accent transition-colors">
-            <ArrowUpDown className="w-3 h-3" />
-            Sort
-          </button>
         </div>
       </div>
 
@@ -386,13 +311,19 @@ export function IntegrationHub() {
           <ConnectorCard key={connector.id} connector={connector} />
         ))}
       </div>
+
+      {filtered.length === 0 && (
+        <div className="bg-card border border-border rounded-lg p-8 text-center">
+          <Search className="w-8 h-8 text-muted-foreground mx-auto mb-2" />
+          <p className="text-sm text-muted-foreground">No integrations match your search.</p>
+        </div>
+      )}
     </div>
   );
 }
 
 function ConnectorCard({ connector }: { connector: Connector }) {
-  const statusCfg = statusConfig[connector.status];
-  const modeCfg = modeConfig[connector.mode];
+  const isConnected = connector.status === "connected";
 
   return (
     <div className="bg-card border border-border rounded-lg p-4 hover:shadow-md transition-all group">
@@ -410,80 +341,35 @@ function ConnectorCard({ connector }: { connector: Connector }) {
         <div
           className="flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px]"
           style={{
-            backgroundColor: `${statusCfg.color}15`,
-            color: statusCfg.color,
+            backgroundColor: isConnected ? "rgba(0,200,83,0.15)" : "rgba(158,158,158,0.15)",
+            color: isConnected ? "var(--iw-success)" : "var(--muted-foreground)",
             fontWeight: 500,
           }}
         >
-          <statusCfg.icon
-            className={`w-3 h-3 ${connector.status === "syncing" ? "animate-spin" : ""}`}
-          />
-          {statusCfg.label}
+          <CheckCircle className="w-3 h-3" />
+          {isConnected ? "Connected" : "Available"}
         </div>
       </div>
 
-      {/* Stats */}
-      <div className="grid grid-cols-2 gap-2 mb-3">
-        <div className="p-2 bg-secondary/50 rounded-md">
-          <div className="text-[10px] text-muted-foreground">Records</div>
-          <div className="text-sm font-mono" style={{ fontWeight: 500 }}>
-            {connector.records.toLocaleString()}
-          </div>
-        </div>
-        <div className="p-2 bg-secondary/50 rounded-md">
-          <div className="text-[10px] text-muted-foreground">API Calls</div>
-          <div className="text-sm font-mono" style={{ fontWeight: 500 }}>
-            {connector.apiCalls.toLocaleString()}
-          </div>
-        </div>
-      </div>
+      {/* Description */}
+      <p className="text-[11px] text-muted-foreground mb-3 line-clamp-2">{connector.description}</p>
 
-      {/* Mode & Permission */}
-      <div className="flex items-center gap-2 mb-3">
-        <span
-          className="text-[10px] px-1.5 py-0.5 rounded-full"
-          style={{
-            backgroundColor: `${modeCfg.color}15`,
-            color: modeCfg.color,
-            fontWeight: 500,
-          }}
-        >
-          {modeCfg.label}
-        </span>
-        <span
-          className="text-[10px] px-1.5 py-0.5 rounded-full bg-secondary text-muted-foreground"
-          style={{ fontWeight: 500 }}
-        >
-          {connector.permission}
-        </span>
-      </div>
-
-      {/* Last Sync */}
-      <div className="flex items-center gap-1 text-[11px] text-muted-foreground mb-3">
-        <Clock className="w-3 h-3" />
-        Last sync: {connector.lastSync}
-      </div>
-
-      {/* Actions */}
+      {/* Action */}
       <div className="flex gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
-        <button className="flex-1 flex items-center justify-center gap-1 py-1.5 rounded-md bg-secondary text-xs hover:bg-accent transition-colors">
-          <Settings className="w-3 h-3" /> Configure
-        </button>
-        <button className="flex items-center justify-center p-1.5 rounded-md bg-secondary hover:bg-accent transition-colors">
-          <RefreshCw className="w-3 h-3" />
-        </button>
-        {connector.status === "paused" ? (
-          <button className="flex items-center justify-center p-1.5 rounded-md bg-secondary hover:bg-accent transition-colors">
-            <Play className="w-3 h-3" />
-          </button>
+        {isConnected ? (
+          <>
+            <button className="flex-1 flex items-center justify-center gap-1 py-1.5 rounded-md bg-secondary text-xs hover:bg-accent transition-colors">
+              <Settings className="w-3 h-3" /> Configure
+            </button>
+            <button className="flex items-center justify-center p-1.5 rounded-md bg-secondary hover:bg-accent transition-colors">
+              <RefreshCw className="w-3 h-3" />
+            </button>
+          </>
         ) : (
-          <button className="flex items-center justify-center p-1.5 rounded-md bg-secondary hover:bg-accent transition-colors">
-            <Pause className="w-3 h-3" />
+          <button className="flex-1 flex items-center justify-center gap-1 py-1.5 rounded-md bg-primary/10 text-primary text-xs hover:bg-primary/20 transition-colors">
+            <Plus className="w-3 h-3" /> Connect
           </button>
         )}
-        <button className="flex items-center justify-center p-1.5 rounded-md bg-secondary hover:bg-accent transition-colors">
-          <ExternalLink className="w-3 h-3" />
-        </button>
       </div>
     </div>
   );
