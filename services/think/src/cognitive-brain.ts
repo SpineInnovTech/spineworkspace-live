@@ -21,6 +21,7 @@ import { cors } from "hono/cors";
 import { secureHeaders } from "hono/secure-headers";
 import { resolveEntityTypeAlias } from "@integratewise/types";
 import { Entity360Client } from "./entity360-client";
+import { getActionMetadata } from "./actions";
 
 // Route modules
 import { decisionMemoryRoutes } from "./cognitive-routes/decision-memory";
@@ -1333,10 +1334,22 @@ app.post("/v1/twin/act", async (c) => {
 
   if (draft_only) {
     try {
+      const meta = getActionMetadata(action_key);
+      const summary = meta
+        ? meta.suggested_summary_template
+            .replace("{entity_type}", entity_type || "entity")
+            .replace("{entity_id}", entity_id || "(unspecified)")
+        : `Suggested action: ${action_key} for ${entity_type || "entity"} ${entity_id || ""}`;
+      const nextSteps = meta
+        ? meta.suggested_next_steps
+        : ["Review in HITL queue", "Approve to execute via ACT"];
       const draft = {
         action_key,
-        suggested_summary: `Suggested action: ${action_key} for ${entity_type || "entity"} ${entity_id || ""}`,
-        suggested_next_steps: ["Review in HITL queue", "Approve to execute via ACT"],
+        title: meta?.title || action_key,
+        description: meta?.description || "",
+        suggested_summary: summary,
+        suggested_next_steps: nextSteps,
+        requires_approval: meta?.requires_approval ?? true,
         parameters,
       };
       return c.json({

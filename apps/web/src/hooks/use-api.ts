@@ -442,3 +442,91 @@ export function useGatewayHealth() {
     retry: 1,
   });
 }
+
+// ─── Execution Status (direct Supabase read from actions table) ─────────────
+
+import { supabase } from "@/utils/supabase/client";
+import type { ExecutionRun } from "@/components/l2/approvals/execution-status-card";
+
+/**
+ * Fetches recent action executions from the `actions` table.
+ * Reads directly from Supabase (Option A data access pattern).
+ * Returns data shaped as ExecutionRun[] for the ExecutionStatusCard component.
+ */
+async function fetchExecutionRuns(limit = 20): Promise<ExecutionRun[]> {
+  const { data, error } = await supabase
+    .from("actions")
+    .select(
+      "id, title, description, action_type, type, status, payload, parameters, priority, created_at, executed_at, approved_by, situation_id"
+    )
+    .in("status", ["approved", "executed", "execution_failed"])
+    .order("created_at", { ascending: false })
+    .limit(limit);
+
+  if (error || !data) return [];
+
+  return data.map((row: any) => {
+    const params = row.parameters || row.payload || {};
+    const actionType = row.action_type || row.type || "follow_up";
+    // Map DB status to ExecutionRun status
+    const statusMap: Record<string, ExecutionRun["status"]> = {
+      approved: "queued",
+      executed: "completed",
+      execution_failed: "failed",
+    };
+
+    return {
+      id: row.id,
+      actionType: mapActionType(actionType),
+      title: row.title || `${actionType} action`,
+      entity: {
+        id: params.entity_id || row.situation_id || "",
+        name: params.entity_name || params.entity_id?.slice(0, 8) || "Unknown",
+        type: (params.entity_type as "account" | "contact" | "deal" | "ticket") || "account",
+      },
+      status: statusMap[row.status] || "queued",
+      startedAt: row.created_at,
+      completedAt: row.executed_at || undefined,
+      duration: row.executed_at
+        ? Math.round(
+            (new Date(row.executed_at).getTime() - new Date(row.created_at).getTime()) / 1000
+          )
+        : undefined,
+      result:
+        row.status === "executed"
+          ? { success: true, message: "Action executed successfully" }
+          : row.status === "execution_failed"
+            ? { success: false, message: params.error_message || "Execution failed" }
+            : undefined,
+      approvedBy: row.approved_by || "system",
+      retryCount: 0,
+    };
+  });
+}
+
+function mapActionType(raw: string): ExecutionRun["actionType"] {
+  const map: Record<string, ExecutionRun["actionType"]> = {
+    schedule_health_call: "outreach",
+    draft_retention_email: "outreach",
+    escalate_to_leadership: "escalation",
+    send_payment_reminder: "follow_up",
+    create_task: "follow_up",
+    trigger_workflow: "follow_up",
+    outreach: "outreach",
+    discount: "discount",
+    escalation: "escalation",
+    renewal: "renewal",
+    upsell: "upsell",
+    follow_up: "follow_up",
+  };
+  return map[raw] || "follow_up";
+}
+
+export function useExecutionStatus(limit = 20) {
+  return useQuery({
+    queryKey: ["execution-status", limit],
+    queryFn: () => fetchExecutionRuns(limit),
+    staleTime: 10_000,
+    refetchInterval: 15_000, // Poll every 15s for live status updates
+  });
+}

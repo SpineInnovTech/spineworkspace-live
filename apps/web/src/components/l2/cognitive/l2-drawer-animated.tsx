@@ -33,6 +33,8 @@ import {
   ThinkPanel,
   WorkflowsPanel,
 } from "@/components/l2/cognitive/panels";
+import { AIChat } from "@/components/l2/ai-chat";
+import type { CTXEnum } from "@/components/l2/spine/types";
 
 type L2Surface =
   | "spine"
@@ -63,6 +65,8 @@ interface OpenDrawerParams {
   title?: string;
   confidence?: number;
   relatedContext?: string;
+  entityName?: string;
+  domain?: CTXEnum;
 }
 
 interface L2Intent {
@@ -78,6 +82,8 @@ interface DrawerContextValue {
   height: DrawerHeight;
   contextId: string | null;
   contextType: string | null;
+  entityName: string | null;
+  domain: CTXEnum | null;
   intent: L2Intent;
   openDrawer: (params: OpenDrawerParams) => void;
   closeDrawer: () => void;
@@ -133,6 +139,8 @@ export function L2DrawerProvider({ children }: { children: ReactNode }) {
   const [height, setHeight] = useState<DrawerHeight>("standard");
   const [contextId, setContextId] = useState<string | null>(null);
   const [contextType, setContextType] = useState<string | null>(null);
+  const [entityName, setEntityName] = useState<string | null>(null);
+  const [domain, setDomain] = useState<CTXEnum | null>(null);
   const [intent, setIntent] = useState<L2Intent>(DEFAULT_INTENT);
   const [touchStartY, setTouchStartY] = useState<number | null>(null);
 
@@ -142,6 +150,8 @@ export function L2DrawerProvider({ children }: { children: ReactNode }) {
     if (params.requestedSurface) setSurface(params.requestedSurface);
     setContextId(params.contextId || "current");
     setContextType(params.contextType || "entity");
+    setEntityName(params.entityName || null);
+    setDomain(params.domain || null);
     setIntent({
       title: params.title || "Signal requires review",
       confidence: params.confidence ?? 82,
@@ -191,6 +201,8 @@ export function L2DrawerProvider({ children }: { children: ReactNode }) {
           : "signals",
         contextId: String(detail.entityId || detail.contextId || "current"),
         contextType: String(detail.entityType || "entity"),
+        entityName: detail.entityName ? String(detail.entityName) : undefined,
+        domain: detail.domain ? (String(detail.domain) as CTXEnum) : undefined,
         title: String(detail.title || "Cognitive review requested"),
         confidence: Number(detail.confidence || 78),
         relatedContext: String(detail.relatedContext || "Live workspace signal"),
@@ -223,6 +235,8 @@ export function L2DrawerProvider({ children }: { children: ReactNode }) {
     height,
     contextId,
     contextType,
+    entityName,
+    domain,
     intent,
     openDrawer,
     closeDrawer,
@@ -410,6 +424,8 @@ export function L2DrawerProvider({ children }: { children: ReactNode }) {
                       surface={surface}
                       entityType={contextType || undefined}
                       entityId={contextId || undefined}
+                      entityName={entityName || undefined}
+                      domain={domain || undefined}
                       onCloseAfterApproval={closeDrawer}
                     />
                   </div>
@@ -427,11 +443,15 @@ function SurfaceContent({
   surface,
   entityType,
   entityId,
+  entityName,
+  domain,
   onCloseAfterApproval,
 }: {
   surface: L2Surface;
   entityType?: string;
   entityId?: string;
+  entityName?: string;
+  domain?: CTXEnum;
   onCloseAfterApproval: () => void;
 }) {
   switch (surface) {
@@ -471,6 +491,15 @@ function SurfaceContent({
         </div>
       );
     case "twin":
+      if (entityId && entityId !== "current") {
+        return (
+          <AIChat
+            activeCtx={domain || ("CTX_CS" as CTXEnum)}
+            entityId={entityId}
+            entityName={entityName}
+          />
+        );
+      }
       return <TwinAgentSurface entityType={entityType} entityId={entityId} />;
     default:
       return null;
@@ -510,24 +539,37 @@ function Entity360Surface({ entityType, entityId }: { entityType?: string; entit
         <div className="space-y-3">
           <div className="p-2 border rounded bg-muted/30">
             <p className="text-xs text-muted-foreground">
-              Viewing: <code className="bg-muted px-1 rounded">{entityType}/{entityId}</code>
+              Viewing:{" "}
+              <code className="bg-muted px-1 rounded">
+                {entityType}/{entityId}
+              </code>
             </p>
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div className="p-4 border rounded-lg">
-              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">Flow A — Structured</p>
-              <p className="text-sm text-muted-foreground">CRM fields, sync data, webhook events, and normalized records from connectors.</p>
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">
+                Flow A — Structured
+              </p>
+              <p className="text-sm text-muted-foreground">
+                CRM fields, sync data, webhook events, and normalized records from connectors.
+              </p>
             </div>
             <div className="p-4 border rounded-lg">
-              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">Flow B — Unstructured</p>
-              <p className="text-sm text-muted-foreground">Extracted insights, linked knowledge, documents, and enriched context.</p>
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">
+                Flow B — Unstructured
+              </p>
+              <p className="text-sm text-muted-foreground">
+                Extracted insights, linked knowledge, documents, and enriched context.
+              </p>
             </div>
           </div>
         </div>
       ) : (
         <div className="p-8 text-center text-muted-foreground">
           <Crosshair className="h-10 w-10 mx-auto mb-3 opacity-30" />
-          <p className="text-sm">Select an entity from Spine or click an entity in L1 to see its 360 view.</p>
+          <p className="text-sm">
+            Select an entity from Spine or click an entity in L1 to see its 360 view.
+          </p>
         </div>
       )}
 
@@ -564,7 +606,9 @@ function ActSurface({ onCloseAfterApproval }: { onCloseAfterApproval: () => void
       }
     }
     fetchQueue();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const handleDecision = async (id: string, decision: "approved" | "rejected") => {
@@ -626,15 +670,25 @@ function ActSurface({ onCloseAfterApproval }: { onCloseAfterApproval: () => void
         return (
           <div key={proposal.id} className="iw-intelligence-card p-4">
             <p className="font-medium">{title}</p>
-            {outcome && <p className="text-sm text-muted-foreground mt-1">Expected outcome: {outcome}</p>}
+            {outcome && (
+              <p className="text-sm text-muted-foreground mt-1">Expected outcome: {outcome}</p>
+            )}
             <div className="mt-3 flex items-center gap-2 text-xs">
               {tools && <Badge variant="outline">Tools: {tools}</Badge>}
               <Badge variant="outline">Status: {proposal.status || "pending"}</Badge>
             </div>
             {s === "idle" ? (
               <div className="mt-3 flex items-center gap-2">
-                <Button size="sm" onClick={() => handleDecision(proposal.id, "approved")}>Approve</Button>
-                <Button size="sm" variant="destructive" onClick={() => handleDecision(proposal.id, "rejected")}>Reject</Button>
+                <Button size="sm" onClick={() => handleDecision(proposal.id, "approved")}>
+                  Approve
+                </Button>
+                <Button
+                  size="sm"
+                  variant="destructive"
+                  onClick={() => handleDecision(proposal.id, "rejected")}
+                >
+                  Reject
+                </Button>
               </div>
             ) : (
               <Badge className="mt-3" variant={s === "approved" ? "default" : "destructive"}>
@@ -657,7 +711,8 @@ function TwinAgentSurface({ entityType, entityId }: { entityType?: string; entit
           Twin Agent &amp; Workflows
         </h3>
         <p className="text-sm text-muted-foreground mt-1">
-          Your proactive digital twin. Monitors patterns, surfaces insights, and runs configured workflows.
+          Your proactive digital twin. Monitors patterns, surfaces insights, and runs configured
+          workflows.
         </p>
       </div>
 
