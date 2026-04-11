@@ -245,7 +245,7 @@ VITE_SUPABASE_ANON_KEY=your_supabase_anon_key`}
 }
 
 // ─── Workspace App (Core authenticated experience) ───────────
-type WorkspaceStage = "login" | "signup" | "onboarding" | "loading" | "workspace";
+type WorkspaceStage = "login" | "signup" | "provisioning" | "onboarding" | "loading" | "workspace";
 
 function WorkspaceApp() {
   const spine = useSpine();
@@ -360,15 +360,46 @@ function WorkspaceApp() {
         .catch((err) => console.error("[AppShell] Spine init for returning user:", err));
       setStage("workspace");
     } else {
+      // New user — go through provisioning to ensure tenant_id is resolved
+      // before entering onboarding. This handles both email/password signup
+      // (where signUp already does a refresh loop) and OAuth signup (where
+      // the user returns via redirect and tenant_id may not be in the JWT yet).
       setUserName(
         auth.user.user_metadata?.name ||
           auth.user.user_metadata?.full_name ||
           auth.user.email?.split("@")[0] ||
           "User"
       );
-      setStage("onboarding");
+      setStage("provisioning");
     }
   }, [auth.loading, auth.user, stage]);
+
+  // ── Tenant provisioning (new users) ───────────────────────────────────
+  // Resolves tenant_id by refreshing the session until the DB trigger's
+  // raw_app_meta_data write is visible in the JWT. Covers both email/password
+  // signup (where signUp already refreshed) and OAuth signup (redirect-based).
+  useEffect(() => {
+    if (stage !== "provisioning") return;
+    let cancelled = false;
+
+    (async () => {
+      for (let attempt = 0; attempt < 6 && !cancelled; attempt++) {
+        const refreshed = await authRef.current.refreshSession();
+        if (refreshed?.user?.app_metadata?.tenant_id) {
+          console.log("[AppShell] tenant_id resolved during provisioning, attempt", attempt + 1);
+          break;
+        }
+        await new Promise((r) => setTimeout(r, 500));
+      }
+      if (!cancelled) {
+        setStage("onboarding");
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [stage]);
 
   // Email/Password Login — session-restore effect handles stage (onboarding vs workspace)
   const handleLogin = useCallback(
@@ -539,6 +570,18 @@ function WorkspaceApp() {
           googleLoading={googleLoading}
           githubLoading={githubLoading}
         />
+      );
+    case "provisioning":
+      return (
+        <div className="min-h-screen bg-[linear-gradient(135deg,#1B2544,#2F3D5E)] flex items-center justify-center">
+          <div className="text-center space-y-4">
+            <div
+              className="w-10 h-10 border-2 border-t-transparent rounded-full animate-spin mx-auto"
+              style={{ borderColor: "#4154A3" }}
+            />
+            <p className="text-white/60 text-sm">Setting up your workspace...</p>
+          </div>
+        </div>
       );
     case "onboarding":
       return <OnboardingFlow onComplete={handleOnboardingComplete} />;

@@ -45,6 +45,8 @@ interface AuthContextValue {
   updateUser: (data: Partial<OnboardingMetadata>) => Promise<boolean>;
   /** Reset password - send reset link to email */
   resetPassword: (email: string) => Promise<boolean>;
+  /** Force session refresh — picks up server-side metadata written by DB triggers (e.g. tenant_id) */
+  refreshSession: () => Promise<Session | null>;
   /** Clear any auth error */
   clearError: () => void;
   /** Access token for authorized server requests */
@@ -134,6 +136,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  // ── Force Session Refresh ───────────────────────────────────────────
+  // Re-fetches the JWT from Supabase to pick up server-side metadata changes
+  // (e.g. tenant_id written by the handle_new_user DB trigger).
+  const refreshSession = useCallback(async (): Promise<Session | null> => {
+    try {
+      const { data, error: refreshError } = await supabase.auth.refreshSession();
+      if (refreshError) {
+        console.error("[AuthProvider] Session refresh error:", refreshError.message);
+        return null;
+      }
+      if (data?.session) {
+        setSession(data.session);
+      }
+      return data?.session ?? null;
+    } catch (err: any) {
+      console.error("[AuthProvider] Session refresh exception:", err?.message);
+      return null;
+    }
+  }, []);
+
   // ── Email/Password Sign Up (via server) ───────────────────────────────
   // Signup: by default we use Supabase Auth directly.
   // If you need tenant provisioning or custom metadata wiring, set
@@ -183,6 +205,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
         // After signup, auto sign in
         const signedIn = await signIn(email, password);
+
+        if (signedIn) {
+          // RACE CONDITION FIX: The DB trigger (handle_new_user) writes tenant_id
+          // to auth.users.raw_app_meta_data AFTER the user row is created. The JWT
+          // from signIn() was minted before that write landed, so app_metadata in
+          // the session is stale. Refresh until tenant_id appears (max 3s).
+          for (let attempt = 0; attempt < 6; attempt++) {
+            const refreshed = await refreshSession();
+            if (refreshed?.user?.app_metadata?.tenant_id) {
+              console.log("[AuthProvider] tenant_id resolved after", attempt + 1, "refresh(es)");
+              break;
+            }
+            await new Promise((resolve) => setTimeout(resolve, 500));
+          }
+        }
+
         return signedIn;
       } catch (err: any) {
         const msg = err?.message || "Network error during sign up";
@@ -191,7 +229,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return false;
       }
     },
-    [signIn]
+    [signIn, refreshSession]
   );
 
   // ── Google OAuth Sign In ──────────────────────────────────────────────
@@ -321,6 +359,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     signOut,
     resetPassword,
     updateUser,
+    refreshSession,
     clearError,
     accessToken: session?.access_token ?? null,
   };
