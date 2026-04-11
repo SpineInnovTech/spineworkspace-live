@@ -165,7 +165,7 @@ const MODULE_PATH_MAP: Record<string, string> = {
   Expansion: "/work/expansion",
   Analytics: "/work/analytics",
   Integrations: "/work/integrations",
-  "AI Chat": "/work/dashboard",
+  "AI Chat": "/work/ai-chat",
   Settings: "/work/settings",
   Subscriptions: "/work/subscriptions",
   Profile: "/personal/dashboard",
