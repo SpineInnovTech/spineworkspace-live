@@ -610,6 +610,28 @@ export const cognitive = {
   /** Digital Twin — proactive suggestions */
   twin: () => apiFetch("/api/v1/cognitive/twin/proactive", {}, "DigitalTwin"),
 
+  /** Digital Twin — conversational chat with Entity 360 context (SSE stream) */
+  twinChat: (
+    params: {
+      message: string;
+      entity_id?: string;
+      history?: Array<{ role: "user" | "assistant"; content: string }>;
+      model?: string;
+    },
+    callbacks: {
+      onChunk: (data: any) => void;
+      onDone?: () => void;
+      onError?: (error: ApiError) => void;
+    },
+    signal?: AbortSignal
+  ) =>
+    apiStream("/api/v1/cognitive/twin/chat", {
+      method: "POST",
+      body: params,
+      signal,
+      ...callbacks,
+    }),
+
   /** Digital Twin — memory browser */
   twinMemories: (params?: { entity_id?: string; goal_id?: string }) => {
     const qs = params ? "?" + new URLSearchParams(params as any).toString() : "";
