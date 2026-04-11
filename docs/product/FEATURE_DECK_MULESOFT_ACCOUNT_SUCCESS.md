@@ -125,7 +125,7 @@ Cross-system entity matching and deduplication.
 
 ## 8. Connector Ecosystem
 
-51 connectors across 7 categories + 20 India/UAE connectors planned.
+70+ connectors across 13 categories.
 
 | Category      | Connectors                                                                   |
 | ------------- | ---------------------------------------------------------------------------- |

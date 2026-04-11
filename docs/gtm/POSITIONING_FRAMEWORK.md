@@ -52,7 +52,7 @@ PLATFORM ENGINE (infrastructure, not marketed)
   Spine (single source of truth, 150+ entity types, 12 departments)
   Entity 360 (6 layers assembled in parallel)
   8-Stage Pipeline (normalizer)
-  51 Connectors (OAuth, field mapping, sync)
+  70+ Connectors (OAuth, field mapping, sync)
   Twin Trigger Engine (10 triggers, evidence-backed)
   Identity Resolution (S7.5, HITL merge)
   Govern (approval gate on all destructive actions)
@@ -350,7 +350,7 @@ Guru charges $25/user/month just for approval-gated knowledge articles. Integrat
 | Capability               | IntegrateWise                 | Gainsight  | Totango    | ChurnZero  |
 | ------------------------ | ----------------------------- | ---------- | ---------- | ---------- |
 | Universal (any industry) | Yes                           | CS-only    | CS-only    | CS-only    |
-| Connectors out of box    | 51                            | ~30        | ~20        | ~25        |
+| Connectors out of box    | 70+                           | ~30        | ~20        | ~25        |
 | AI insights              | Twin Engine (evidence-backed) | Rules only | Rules only | Rules only |
 | Approval-gated memory    | TruthLayer                    | No         | No         | No         |
 | Identity resolution      | S7.5 + HITL                   | Manual     | Manual     | Manual     |
@@ -361,14 +361,14 @@ Guru charges $25/user/month just for approval-gated knowledge articles. Integrat
 
 ### Direct Competitors (Business Ops)
 
-| Capability            | IntegrateWise | Databox      | Notion       | Internal dashboards  |
-| --------------------- | ------------- | ------------ | ------------ | -------------------- |
-| Cross-tool data       | 51 connectors | Display-only | Manual entry | Engineering required |
-| AI reasoning          | Twin Engine   | No           | No           | No                   |
-| Approval-gated memory | TruthLayer    | No           | No           | No                   |
-| Identity resolution   | Yes           | No           | No           | No                   |
-| Real-time signals     | Yes           | Partial      | No           | Depends              |
-| Price                 | Rs999-$999/mo | $72-$231/mo  | $8-15/user   | Engineering cost     |
+| Capability            | IntegrateWise  | Databox      | Notion       | Internal dashboards  |
+| --------------------- | -------------- | ------------ | ------------ | -------------------- |
+| Cross-tool data       | 70+ connectors | Display-only | Manual entry | Engineering required |
+| AI reasoning          | Twin Engine    | No           | No           | No                   |
+| Approval-gated memory | TruthLayer     | No           | No           | No                   |
+| Identity resolution   | Yes            | No           | No           | No                   |
+| Real-time signals     | Yes            | Partial      | No           | Depends              |
+| Price                 | Rs999-$999/mo  | $72-$231/mo  | $8-15/user   | Engineering cost     |
 
 ### AI Memory Competitors
 
@@ -379,7 +379,7 @@ Guru charges $25/user/month just for approval-gated knowledge articles. Integrat
 | Triage bot scoring       | No             | No             | No             | No      | No                  | Yes                             |
 | Multi-AI read            | No             | No             | No             | Yes     | No                  | Yes (any AI via MCP)            |
 | Entity-linked memory     | No             | No             | No             | Partial | No                  | Yes (Spine entities)            |
-| Cross-system context     | No             | No             | Partial        | Partial | No                  | Yes (51 connectors)             |
+| Cross-system context     | No             | No             | Partial        | Partial | No                  | Yes (70+ connectors)            |
 | Confidence scoring       | No             | No             | No             | No      | No                  | Yes (0.0-1.0)                   |
 | Hallucination prevention | After the fact | After the fact | After the fact | None    | N/A                 | At point of creation            |
 
@@ -450,7 +450,7 @@ THREE DOORS
   PERSONAL SPACE                -->  Personal Space page
 
 HOW IT WORKS (3 steps)
-  1. Connect (51 tools, 2 minutes, OAuth)
+  1. Connect (70+ tools, 2 minutes, OAuth)
   2. Resolve (8-stage pipeline, one record per entity)
   3. Reason (Twin triggers, evidence-backed, governed)
 
@@ -460,7 +460,7 @@ TRUTHLAYER SECTION
   "Nothing hallucinated. Nothing assumed. Nothing written without your say."
 
 NUMBERS
-  51 connectors | 150+ entity types | 10 AI triggers | 20 products
+  70+ connectors | 150+ entity types | 10 AI triggers | 20 products
   3 surfaces | 6 Entity 360 layers | 1 TruthLayer
 
 PRICING TEASER

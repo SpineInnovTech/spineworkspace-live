@@ -10,7 +10,7 @@ integratewise-live/
 ├── packages/          # Shared packages
 │   ├── types/         # TypeScript types (schema, entity360, sync)
 │   ├── lib/           # Shared utilities
-│   ├── connectors/    # 51 connector implementations
+│   ├── connectors/    # 70+ connector implementations
 │   ├── accelerators/  # Domain accelerator sync scopes
 │   ├── config/        # Shared config
 │   ├── rbac/          # Role-based access control

@@ -71,7 +71,7 @@ One person uses Claude. Another uses ChatGPT. A third uses Gemini. Each AI has i
 
 ### "Connect your tools once, see everything in one place"
 
-_Technical: 51+ connectors, OAuth 2.0, 8-stage pipeline, Spine_
+_Technical: 70+ connectors, OAuth 2.0, 8-stage pipeline, Spine_
 
 You connect Salesforce, Slack, Stripe, Jira — whatever you use. IntegrateWise pulls in your data, cleans it up, removes duplicates, and organizes it. You don't configure anything. It just works. New data syncs automatically — every 4 hours, every hour, or every 15 minutes depending on your plan.
 
@@ -229,7 +229,7 @@ _Tools connected: Google Calendar, Notion, Razorpay, WhatsApp Business_
 
 | Technical Feature      | What the User Gets                                                                          |
 | ---------------------- | ------------------------------------------------------------------------------------------- |
-| 51+ connectors         | Connect all your tools in minutes — no coding, no IT team needed                            |
+| 70+ connectors         | Connect all your tools in minutes — no coding, no IT team needed                            |
 | 8-stage pipeline       | Your data is automatically cleaned, deduplicated, and organized                             |
 | Entity 360             | One complete view of any account, client, or customer                                       |
 | Twin Trigger Engine    | AI watches your business and tells you what needs attention — with evidence                 |
@@ -281,7 +281,7 @@ _Tools connected: Google Calendar, Notion, Razorpay, WhatsApp Business_
 | Retail Business Owner   | "Orders, payments, credit, deliveries — one dashboard, every morning."                 |
 | Agency Owner            | "Every client, every project, every invoice — connected and visible."                  |
 | COO / Operator          | "Cross-functional visibility without building another dashboard."                      |
-| CTO / Technical Buyer   | "51 connectors, edge-deployed, schema-driven, tenant-isolated."                        |
+| CTO / Technical Buyer   | "70+ connectors, edge-deployed, schema-driven, tenant-isolated."                       |
 | Individual / Freelancer | "Your personal AI that actually remembers what you told it — because you verified it." |
 
 ---

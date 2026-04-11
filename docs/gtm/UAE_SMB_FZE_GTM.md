@@ -37,7 +37,7 @@ Pain: No single view of clients, payments, projects, and compliance
 
 ## UAE CONNECTOR STACK
 
-### Already Built (from existing 51)
+### Already Built (from existing 70+)
 
 | Connector         | UAE relevance                       |
 | ----------------- | ----------------------------------- |

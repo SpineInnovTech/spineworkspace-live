@@ -4,6 +4,7 @@
  * Now powered by the 16-table CSM Intelligence data model.
  */
 import { useState } from "react";
+import { useNavigate } from "react-router";
 import {
   HeartPulse,
   RefreshCw,
@@ -54,6 +55,7 @@ import {
 import { useWorkspaceEntitiesBatch } from "@/hooks/use-workspace-entities";
 
 export function AccountSuccessDashboard() {
+  const navigate = useNavigate();
   const { loading } = useSpineProjection<any>("ops");
   const { data: batch, isLoading: loadingAccounts } = useWorkspaceEntitiesBatch([
     "account_master",
@@ -122,11 +124,12 @@ export function AccountSuccessDashboard() {
   const now = new Date();
   const healthTrend = Array.from({ length: 6 }, (_, i) => {
     const d = new Date(now.getFullYear(), now.getMonth() - (5 - i), 1);
-    return { month: d.toLocaleString("en", { month: "short" }), score: i === 5 ? avgHealth : 0 };
-  }).map((m, _i, arr) => ({
-    ...m,
-    score: m.score || (avgHealth > 0 ? avgHealth : 0),
-  }));
+    // Only current month has real data; historical snapshots populate over time
+    return {
+      month: d.toLocaleString("en", { month: "short" }),
+      score: i === 5 ? avgHealth : null,
+    };
+  });
 
   const pieData = [
     { name: "Healthy", value: healthy.length, color: "var(--iw-success)" },
@@ -184,14 +187,19 @@ export function AccountSuccessDashboard() {
       {/* Quick Actions */}
       <div className="flex items-center gap-2 overflow-x-auto pb-1">
         {[
-          { label: "Log Activity", icon: <Plus className="w-3.5 h-3.5" /> },
-          { label: "Schedule Meeting", icon: <Calendar className="w-3.5 h-3.5" /> },
-          { label: "Create Task", icon: <CheckCircle className="w-3.5 h-3.5" /> },
-          { label: "Add Account", icon: <Users className="w-3.5 h-3.5" /> },
-          { label: "View Reports", icon: <Target className="w-3.5 h-3.5" /> },
+          { label: "Log Activity", icon: <Plus className="w-3.5 h-3.5" />, path: "touchpoints" },
+          {
+            label: "Schedule Meeting",
+            icon: <Calendar className="w-3.5 h-3.5" />,
+            path: "meetings",
+          },
+          { label: "Create Task", icon: <CheckCircle className="w-3.5 h-3.5" />, path: "tasks" },
+          { label: "Add Account", icon: <Users className="w-3.5 h-3.5" />, path: "accounts" },
+          { label: "View Reports", icon: <Target className="w-3.5 h-3.5" />, path: "analytics" },
         ].map((a) => (
           <button
             key={a.label}
+            onClick={() => navigate(`/app/work/${a.path}`, { replace: true })}
             className="flex items-center gap-1.5 px-3 py-2 text-xs rounded-lg bg-secondary text-muted-foreground hover:text-foreground hover:bg-secondary/80 transition-colors whitespace-nowrap"
             style={{ fontWeight: 500 }}
           >
@@ -264,9 +272,12 @@ export function AccountSuccessDashboard() {
 
         {/* Health Trend */}
         <div className="bg-card border border-border rounded-xl p-5">
-          <h3 className="text-sm mb-4" style={{ fontWeight: 600 }}>
-            Health Trend (6 Months)
+          <h3 className="text-sm mb-1" style={{ fontWeight: 600 }}>
+            Health Trend
           </h3>
+          <p className="text-[10px] text-muted-foreground mb-3">
+            Historical data populates over time
+          </p>
           <div className="h-[180px]">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={healthTrend}>

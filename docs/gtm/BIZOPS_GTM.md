@@ -47,7 +47,7 @@ For founders and operators of 10–200 person companies who are drowning in SaaS
 | Alternative           | Limitation                            | IntegrateWise Advantage                             |
 | --------------------- | ------------------------------------- | --------------------------------------------------- |
 | Databox / Geckoboard  | Display-only dashboards, no reasoning | Twin triggers surface _why_ metrics changed         |
-| Notion / spreadsheets | Manual data entry, stale by noon      | Auto-sync from 51 sources, always current           |
+| Notion / spreadsheets | Manual data entry, stale by noon      | Auto-sync from 70+ sources, always current          |
 | Internal dashboards   | Engineering time, maintenance burden  | Zero-code setup, managed connectors                 |
 | Causal / Baremetrics  | Billing metrics only                  | Cross-functional: revenue + product + support + ops |
 
@@ -69,7 +69,7 @@ For founders and operators of 10–200 person companies who are drowning in SaaS
 
 ### For CIOs/CTOs
 
-1. "51 connectors, zero custom integration code. OAuth setup, automatic field mapping."
+1. "70+ connectors, zero custom integration code. OAuth setup, automatic field mapping."
 2. "Identity resolution across systems — no more 'which Acme Corp is this?'"
 3. "Every data point carries a confidence score. You always know how much to trust what you see."
 

@@ -33,7 +33,7 @@
 ## Slide 4: Our Solution
 
 - IntegrateWise connects every tool into one workspace.
-- 51 connectors. 8-stage pipeline normalizes and resolves entities.
+- 70+ connectors. 8-stage pipeline normalizes and resolves entities.
 - Entity 360 assembles a complete profile. Twin Trigger Engine reasons over it.
 - Two universal products: Account Success + Business Ops.
 - Same platform. Different connectors. Different schemas. Same value.
@@ -52,7 +52,7 @@ Strategic View                     Cross-Functional Hub
         ┌──────────────────────────────┐
         │     Shared Platform          │
         │  Entity 360 · Twin Engine    │
-        │  51 Connectors · Trust Layer │
+        │  70+ Connectors · Trust Layer │
         │  Identity Resolution · Govern│
         └──────────────────────────────┘
 ```
@@ -124,11 +124,11 @@ Revenue target: $13.5K MRR by week 16
 | UAE        | $0   | $49/mo  | $99/mo    | $199/mo   | Custom     |
 | Enterprise | $0   | $299/mo | $999/mo   | —         | Custom     |
 | Entities   | 10   | 50-100  | 500       | 2000      | Unlimited  |
-| Connectors | 1    | 3       | 5-10      | 10        | All 51+    |
+| Connectors | 1    | 3       | 5-10      | 10        | All 70+    |
 
 ## Slide 13: What's Built
 
-- 51 connectors. 150+ entity types. 10 Twin triggers. 8-stage pipeline.
+- 70+ connectors. 150+ entity types. 10 Twin triggers. 8-stage pipeline.
 - Entity 360 API live. Approval-Based Personal Memory live.
 - Identity Resolution with HITL live. 12 department schemas.
 - 6 services deployed to Cloudflare. Typecheck: 31/31.
@@ -141,7 +141,7 @@ Revenue target: $13.5K MRR by week 16
 | Unified entity across sources | Entity 360 (6 layers)  | Partial             | Partial       | No                  |
 | AI with evidence + approval   | Twin + Govern + Memory | Rules only          | No            | No                  |
 | Identity resolution           | S7.5 + HITL            | Manual              | Yes (limited) | No                  |
-| 51 connectors out of box      | Yes                    | ~30                 | Varies        | 0                   |
+| 70+ connectors out of box     | Yes                    | ~30                 | Varies        | 0                   |
 | Multi-market pricing          | ₹999 to $999/mo        | $2,500/mo+          | $1,000/mo+    | Engineering cost    |
 
 ## Slide 15: The Ask

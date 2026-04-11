@@ -106,7 +106,7 @@ Powered by:
 | ----------------------- | --------------- | ------------------- | ----------- | ------------ |
 | Works for any industry  | ✅              | ❌ CS-only          | ❌ CRM-only | ✅ (manual)  |
 | Identity resolution     | ✅ Built-in     | ❌ Manual           | ❌          | ❌           |
-| Connectors (out of box) | 51              | 30                  | 10          | 0            |
+| Connectors (out of box) | 70+             | 30                  | 10          | 0            |
 | AI-powered triggers     | ✅ Twin Engine  | ⚠️ Rules only       | ⚠️ Basic    | ❌           |
 | Entity 360 assembly     | ✅ Automatic    | ❌ Manual config    | ❌          | ❌           |
 | Trust/confidence scores | ✅ Per field    | ❌                  | ❌          | ❌           |

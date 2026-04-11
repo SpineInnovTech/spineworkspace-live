@@ -532,7 +532,7 @@ Same structure but with Personal Space products:
 
 5. **TruthLayer** — The approval-gated memory architecture. Triage bot, confidence scoring, human approval, open read layer.
 
-6. **Connectors** — 51 connectors across 13 categories. Searchable grid with logos. Filter by category.
+6. **Connectors** — 70+ connectors across 13 categories. Searchable grid with logos. Filter by category.
 
 7. **Infrastructure** — Cloudflare Workers (edge deployment, 300+ PoPs). Supabase (PostgreSQL + RLS). D1, KV, R2, Queues.
 
@@ -650,7 +650,7 @@ Product app: Optimize for desktop-first (product is used on desktop).
 - Founder photo (Nirmal)
 - 3D renders for hero (chaos + spine) — generate via Leonardo.ai
 - TruthLayer workflow illustration — generate or design in Figma
-- Connector logos (51 logos — most available as SVGs from brand resources)
+- Connector logos (70+ logos — most available as SVGs from brand resources)
 - Trust badges (SOC-2, GDPR, Zero Hallucination Architecture)
 - Product icons for each of the 20 products
 

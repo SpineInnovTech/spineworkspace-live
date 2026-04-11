@@ -230,7 +230,7 @@ Products that use SpineVault memory:
 | Triage bot scoring       | No             | No               | No                | No      | No                     | **Yes**                       |
 | Multi-AI read            | No (GPT only)  | No (Gemini only) | No (Copilot only) | Yes     | No                     | **Yes (any AI via MCP)**      |
 | Entity-linked memory     | No             | No               | No                | Partial | No                     | **Yes (Spine entities)**      |
-| Cross-system context     | No             | No               | Partial           | Partial | No                     | **Yes (51 connectors)**       |
+| Cross-system context     | No             | No               | Partial           | Partial | No                     | **Yes (70+ connectors)**      |
 | Confidence scoring       | No             | No               | No                | No      | No                     | **Yes (0.0–1.0)**             |
 | Conflict detection       | No             | No               | No                | No      | No                     | **Yes**                       |
 | Audit trail              | No             | No               | Partial           | No      | Yes                    | **Full**                      |

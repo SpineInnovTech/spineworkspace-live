@@ -34,7 +34,7 @@ IntegrateWise connects every tool you use into one workspace. It normalizes your
 
 | Problem                      | How we fix it                                                          |
 | ---------------------------- | ---------------------------------------------------------------------- |
-| Your tools don't talk        | 51 connectors. One Spine. One record per entity.                       |
+| Your tools don't talk        | 70+ connectors. One Spine. One record per entity.                      |
 | Your AI doesn't know context | Entity 360 assembles truth + context + signals + memory + goals        |
 | You are the Human API        | Twin triggers do the reasoning. Govern gates the actions. You approve. |
 
@@ -59,7 +59,7 @@ IntegrateWise connects every tool you use into one workspace. It normalizes your
 
 - "A Knowledge Workspace over the Spine, powered by AI."
 - Three pillars:
-  1. Connect (51 tools, 2 minutes, OAuth)
+  1. Connect (70+ tools, 2 minutes, OAuth)
   2. Resolve (8-stage pipeline, identity resolution, one record per entity)
   3. Reason (Twin triggers, evidence-backed, governed)
 
@@ -155,11 +155,11 @@ BUSINESS OPS (any business)
 | UAE        | $0   | $49/mo  | $99/mo    | $199/mo   | Custom     |
 | Enterprise | $0   | $299/mo | $999/mo   | —         | Custom     |
 | Entities   | 10   | 50-100  | 500       | 2000      | Unlimited  |
-| Connectors | 1    | 3       | 5-10      | 10        | All 51+    |
+| Connectors | 1    | 3       | 5-10      | 10        | All 70+    |
 
 ### Slide 14: Traction & What's Built
 
-- 51 connectors built
+- 70+ connectors built
 - 150+ entity types
 - 10 Twin triggers
 - 8-stage pipeline
@@ -215,7 +215,7 @@ Revenue target: $13.5K MRR by week 16 (India + UAE combined)
 - **Knowledge Hub**: Memories, Triage Inbox, Sessions, Topics, Search
 - **Duplicate Resolution**: Side-by-side merge review
 
-### Connectors (51 built + 20 India/UAE planned)
+### Connectors (70+ built, including India/UAE)
 
 - CRM: Salesforce, HubSpot, Pipedrive, Zoho CRM, Freshsales, Close
 - Support: Zendesk, Freshdesk, Intercom, Front, Help Scout + 4 more
