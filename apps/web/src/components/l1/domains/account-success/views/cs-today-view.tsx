@@ -34,6 +34,7 @@ import { useWorkspaceEntitiesBatch } from "@/hooks/use-workspace-entities";
 import { PendingApprovalsCard } from "@/components/l2/approvals/pending-approvals-card";
 import { ApprovalModal } from "@/components/l2/approvals/approval-modal";
 import { ExecutionStatusCard } from "@/components/l2/approvals/execution-status-card";
+import { useExecutionStatus } from "@/hooks/use-api";
 import type { PendingApproval } from "@/components/l2/approvals/pending-approvals-card";
 import type { L2Insight, L2Recommendation } from "@/lib/l2-client";
 import type {
@@ -148,6 +149,9 @@ export function CSTodayView() {
   const approvals: PendingApproval[] = useMemo(() => recs.map(recToApproval), [recs]);
   const [selectedApproval, setSelectedApproval] = useState<PendingApproval | null>(null);
 
+  // Execution status — live polling from actions table
+  const { data: executions = [] } = useExecutionStatus(10);
+
   const handleApprove = async (approval: PendingApproval, feedback?: string) => {
     const rec = recs.find((r) => r.id === approval.id);
     if (rec) {
@@ -256,7 +260,7 @@ export function CSTodayView() {
         </h2>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <PendingApprovalsCard approvals={approvals} onApprovalClick={setSelectedApproval} />
-          <ExecutionStatusCard />
+          <ExecutionStatusCard executions={executions} />
         </div>
       </div>
 

@@ -225,6 +225,8 @@ export function AIChat({ activeCtx, entityId, entityName }: AIChatProps) {
   const [statusMessage, setStatusMessage] = useState("");
   const scrollRef = useRef<HTMLDivElement>(null);
   const abortRef = useRef<AbortController | null>(null);
+  // Flow C write-back: track when we last synced to Knowledge Base
+  const lastWritebackCountRef = useRef(0);
 
   // Action draft state — one draft at a time
   const [activeDraft, setActiveDraft] = useState<{
@@ -246,6 +248,53 @@ export function AIChat({ activeCtx, entityId, entityName }: AIChatProps) {
   const getHistory = useCallback((): Array<{ role: "user" | "assistant"; content: string }> => {
     return messages.filter((m) => !m.streaming).map((m) => ({ role: m.role, content: m.content }));
   }, [messages]);
+
+  /**
+   * Flow C write-back: push AI session insights to Knowledge Base.
+   * Fires after every 2nd completed exchange (4+ messages) when entity-scoped.
+   * Non-blocking — fire and forget. Failures are silently logged.
+   */
+  const maybeWriteBack = useCallback(
+    (currentMessages: ChatMessage[]) => {
+      if (!entityId) return; // Only write back when entity-scoped
+      const completedMessages = currentMessages.filter((m) => !m.streaming);
+      const msgCount = completedMessages.length;
+      // Trigger every 4 messages (2 exchanges) since last write-back
+      if (msgCount - lastWritebackCountRef.current < 4) return;
+      lastWritebackCountRef.current = msgCount;
+
+      // Summarize the recent conversation as entities for the Knowledge Base
+      const sessionId = `twin-chat-${entityId}-${Date.now()}`;
+      const recentMsgs = completedMessages.slice(-6); // Last 3 exchanges
+      const summary = recentMsgs
+        .map((m) => `${m.role === "user" ? "User" : "Twin"}: ${m.content.slice(0, 200)}`)
+        .join("\n");
+
+      cognitive
+        .contextToTruth({
+          sessionId,
+          entities: [
+            {
+              type: "ai_session_summary",
+              data: {
+                entity_id: entityId,
+                entity_name: entityName,
+                domain: activeCtx,
+                summary,
+                message_count: msgCount,
+                timestamp: new Date().toISOString(),
+              },
+            },
+          ],
+          confidence: 0.8,
+        })
+        .catch((err) => {
+          // Non-blocking — log but don't disrupt the chat
+          console.warn("[Flow C] context-to-truth write-back failed:", err);
+        });
+    },
+    [entityId, entityName, activeCtx]
+  );
 
   // Trigger a quick action — first as draft, then confirm to execute
   const handleQuickAction = useCallback(
@@ -422,9 +471,14 @@ export function AIChat({ activeCtx, entityId, entityName }: AIChatProps) {
           onDone: () => {
             setIsTyping(false);
             setStatusMessage("");
-            setMessages((prev) =>
-              prev.map((m) => (m.id === assistantId ? { ...m, streaming: false } : m))
-            );
+            setMessages((prev) => {
+              const updated = prev.map((m) =>
+                m.id === assistantId ? { ...m, streaming: false } : m
+              );
+              // Flow C: write back insights to Knowledge Base
+              maybeWriteBack(updated);
+              return updated;
+            });
           },
           onError: (err) => {
             setIsTyping(false);
@@ -447,7 +501,7 @@ export function AIChat({ activeCtx, entityId, entityName }: AIChatProps) {
         controller.signal
       );
     },
-    [isTyping, getHistory, entityId]
+    [isTyping, getHistory, entityId, maybeWriteBack]
   );
 
   // Check if any assistant message has finished streaming (show actions after latest)
@@ -473,6 +527,20 @@ export function AIChat({ activeCtx, entityId, entityName }: AIChatProps) {
             </p>
           </div>
           <div className="ml-auto flex items-center gap-2">
+            {entityId && messages.length >= 2 && (
+              <button
+                onClick={() => {
+                  lastWritebackCountRef.current = 0; // Force write-back
+                  maybeWriteBack(messages);
+                  lastWritebackCountRef.current = messages.filter((m) => !m.streaming).length;
+                }}
+                className="flex items-center gap-1 px-2 py-1 text-[9px] font-medium rounded-md border border-border hover:bg-muted transition-colors text-muted-foreground"
+                title="Save session insights to Knowledge Base"
+              >
+                <Database className="w-2.5 h-2.5" />
+                Save to KB
+              </button>
+            )}
             {entityId && (
               <Badge variant="secondary" className="text-[9px] font-bold gap-1">
                 <Building2 className="w-2.5 h-2.5" />
