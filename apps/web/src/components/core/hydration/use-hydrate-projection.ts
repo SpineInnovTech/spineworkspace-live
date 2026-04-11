@@ -47,6 +47,8 @@ const DEPARTMENT_ALIAS: Record<string, string> = {
   product: "PRODUCT_ENGINEERING",
   "product-engineering": "PRODUCT_ENGINEERING",
   product_engineering: "PRODUCT_ENGINEERING",
+  account_success: "CUSTOMER_SUCCESS",
+  "account-success": "CUSTOMER_SUCCESS",
 };
 
 function normalizeDept(department: string): string {

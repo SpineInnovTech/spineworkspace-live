@@ -48,54 +48,8 @@ export interface ExecutionRun {
   retryCount: number;
 }
 
-const mockExecutions: ExecutionRun[] = [
-  {
-    id: "exec-001",
-    actionType: "outreach",
-    title: "Send check-in email to Sarah Chen",
-    entity: { id: "acc-001", name: "Acme Corp", type: "account" },
-    status: "running",
-    startedAt: "2026-01-29T09:30:00Z",
-    approvedBy: "John Smith",
-    retryCount: 0,
-  },
-  {
-    id: "exec-002",
-    actionType: "discount",
-    title: "Apply 15% discount to TechStart deal",
-    entity: { id: "deal-002", name: "TechStart Enterprise", type: "deal" },
-    status: "completed",
-    startedAt: "2026-01-29T09:15:00Z",
-    completedAt: "2026-01-29T09:16:00Z",
-    duration: 45,
-    result: { success: true, message: "Discount applied and email sent" },
-    approvedBy: "Jane Doe",
-    retryCount: 0,
-  },
-  {
-    id: "exec-003",
-    actionType: "escalation",
-    title: "Escalate GlobalTrade ticket to Tier 2",
-    entity: { id: "acc-003", name: "GlobalTrade Inc", type: "account" },
-    status: "failed",
-    startedAt: "2026-01-29T09:00:00Z",
-    completedAt: "2026-01-29T09:01:00Z",
-    duration: 62,
-    result: { success: false, message: "Zendesk API rate limit exceeded" },
-    approvedBy: "Mike Johnson",
-    retryCount: 2,
-  },
-  {
-    id: "exec-004",
-    actionType: "follow_up",
-    title: "Schedule follow-up call with StartupXYZ",
-    entity: { id: "acc-004", name: "StartupXYZ", type: "account" },
-    status: "queued",
-    startedAt: "2026-01-29T09:45:00Z",
-    approvedBy: "Sarah Chen",
-    retryCount: 0,
-  },
-];
+const mockExecutions: ExecutionRun[] = [];
+// Hardcoded demo data removed — wired to Act service execution stream
 
 const statusConfig = {
   queued: {

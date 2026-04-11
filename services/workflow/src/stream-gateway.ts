@@ -594,9 +594,28 @@ export class RoomDO extends DurableObject {
 // HONO APP - HTTP API
 // =============================================================================
 
+const ALLOWED_SSE_ORIGINS = [
+  "https://app.integratewise.com",
+  "https://integratewise.com",
+  "http://localhost:5173",
+  "http://localhost:3000",
+];
+
+function resolveSSEOrigin(request: Request): string {
+  const origin = request.headers.get("Origin") || "";
+  return ALLOWED_SSE_ORIGINS.includes(origin) ? origin : ALLOWED_SSE_ORIGINS[0];
+}
+
 const app = new Hono<{ Bindings: Env }>();
 
-app.use("*", cors());
+app.use(
+  "*",
+  cors({
+    origin: ALLOWED_SSE_ORIGINS,
+    allowMethods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allowHeaders: ["Content-Type", "Authorization", "x-tenant-id", "x-user-id"],
+  })
+);
 
 // Health check
 app.get("/", (c) => {
@@ -741,7 +760,7 @@ app.get("/sse/signals", async (c) => {
       "Content-Type": "text/event-stream",
       "Cache-Control": "no-cache",
       Connection: "keep-alive",
-      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Allow-Origin": resolveSSEOrigin(c.req.raw),
     },
   });
 });

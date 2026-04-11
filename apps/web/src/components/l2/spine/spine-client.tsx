@@ -465,7 +465,8 @@ export function SpineProvider({ children }: { children: ReactNode }) {
         setRole(params.role);
         setReadiness(result.readiness);
         setInitialized(true);
-        console.log("[SpineProvider] SSOT initialized successfully", result.entityCounts);
+        if (import.meta.env.DEV)
+          console.log("[SpineProvider] SSOT initialized successfully", result.entityCounts);
       } catch (err) {
         console.error("[SpineProvider] Initialization failed:", err);
         // Still mark as initialized so the app doesn't hang — data just won't be there
@@ -485,7 +486,8 @@ export function SpineProvider({ children }: { children: ReactNode }) {
       const result = await addConnector(connectorId);
       setConnectedApps((prev) => [...prev, connectorId]);
       setReadiness(result.readiness);
-      console.log(`[SpineProvider] Connector ${connectorId} added, SSOT re-normalized`);
+      if (import.meta.env.DEV)
+        console.log(`[SpineProvider] Connector ${connectorId} added, SSOT re-normalized`);
     } catch (err) {
       console.error(`[SpineProvider] Failed to add connector ${connectorId}:`, err);
     }

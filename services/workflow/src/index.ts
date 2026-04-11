@@ -831,14 +831,33 @@ async function handleApproval(
   if (body.decision === "deny" && data) {
     // Write feedback to decision_memory for Think to learn from
     try {
+      const evidenceData = {
+        action_id: data.id,
+        action_type: data.action_type,
+        payload: data.payload,
+      };
+      const evidenceStr = JSON.stringify(evidenceData);
+      const hashBuf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(evidenceStr));
+      const evidenceHash = Array.from(new Uint8Array(hashBuf))
+        .map((b) => b.toString(16).padStart(2, "0"))
+        .join("");
+
       await supabase.from("decision_memory").insert({
         tenant_id: tenantId,
-        summary: `Rejected: ${data.action_type} — user ${userId} denied this recommendation`,
-        context: { action_id: data.id, action_type: data.action_type, payload: data.payload },
-        outcome: "rejected",
-        confidence: 0,
-        entity_type: data.payload?.entity_type || null,
-        entity_id: data.payload?.entity_id || data.payload?.spine_id || null,
+        decision_type: "reactive",
+        decision_domain: data.action_type || "general",
+        decision_title: `Rejected: ${data.action_type}`,
+        decision_summary: `User denied this recommendation`,
+        entity_type: data.payload?.entity_type || "action",
+        entity_id: data.payload?.entity_id || data.payload?.spine_id || data.id,
+        evidence_snapshot: evidenceData,
+        evidence_hash: evidenceHash,
+        decided_by: userId,
+        approval_mode: "manual",
+        confidence_at_decision: 0,
+        was_correct: "pending",
+        action_id: data.id,
+        action_type: data.action_type,
       });
       console.log(`[ADJUST] Learning signal created for rejected action ${data.id}`);
     } catch {
@@ -1188,7 +1207,7 @@ async function initializeAdaptiveSpine(
     try {
       await supabase.from("audit_log").insert({
         tenant_id: tenantId,
-        user_id: "system",
+        user_id: null,
         action: "spine.adaptive_init",
         resource_type: "workspace",
         resource_id: tenantId,
@@ -1962,7 +1981,7 @@ async function initializeWorkspace(
     try {
       await supabase.from("audit_log").insert({
         tenant_id: tenantId,
-        user_id: "system",
+        user_id: null,
         action: "workspace.initialize",
         resource_type: "workspace",
         resource_id: tenantId,
@@ -2027,12 +2046,19 @@ async function getProjection(env: Env, tenantId: string, dept: string): Promise<
     const entitiesData = (await entitiesRes.json()) as { entities?: any[] };
     const entities = entitiesData.entities || [];
 
-    const accounts = entities.filter((e: any) => e.entity_type === "account");
-    const opportunities = entities.filter(
-      (e: any) => e.entity_type === "opportunity" || e.entity_type === "deal"
-    );
-    const tasks = entities.filter((e: any) => e.entity_type === "task");
-    const contacts = entities.filter((e: any) => e.entity_type === "contact");
+    // ── Group entities by entity_type ──
+    const byType: Record<string, any[]> = {};
+    for (const e of entities) {
+      const t = e.entity_type || "unknown";
+      if (!byType[t]) byType[t] = [];
+      byType[t].push(e);
+    }
+
+    // ── Common accessors (backward compat) ──
+    const accounts = byType["account"] || [];
+    const opportunities = [...(byType["opportunity"] || []), ...(byType["deal"] || [])];
+    const tasks = byType["task"] || [];
+    const contacts = byType["contact"] || [];
 
     const totalArr = accounts.reduce((s: number, a: any) => s + (a.arr || a.fields?.arr || 0), 0);
     const avgHealth =
@@ -2042,6 +2068,20 @@ async function getProjection(env: Env, tenantId: string, dept: string): Promise<
             0
           ) / accounts.length
         : 0;
+
+    // ── Build domain-specific entity arrays (all types, sliced to 20) ──
+    const entityArrays: Record<string, any[]> = {};
+    for (const [type, items] of Object.entries(byType)) {
+      // Pluralize key for the response (entity_type → entity_types)
+      const key = type.endsWith("s") ? type : `${type}s`;
+      entityArrays[key] = items.slice(0, 20);
+    }
+
+    // ── Ensure canonical keys are always present ──
+    entityArrays.accounts = accounts.slice(0, 20);
+    entityArrays.deals = opportunities.slice(0, 20);
+    entityArrays.tasks = tasks.slice(0, 20);
+    entityArrays.contacts = contacts.slice(0, 20);
 
     return new Response(
       JSON.stringify({
@@ -2059,10 +2099,8 @@ async function getProjection(env: Env, tenantId: string, dept: string): Promise<
           totalArr: totalArr,
           avgHealthScore: Math.round(avgHealth),
         },
-        accounts: accounts.slice(0, 20),
-        deals: opportunities.slice(0, 20),
-        tasks: tasks.slice(0, 20),
-        contacts: contacts.slice(0, 20),
+        // Spread all domain-specific entity arrays at top level
+        ...entityArrays,
       }),
       { headers: { "Content-Type": "application/json" } }
     );

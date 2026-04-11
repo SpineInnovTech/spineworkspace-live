@@ -4,20 +4,7 @@
  * Data: Spine projection via useHydrateProjection("bizops") — calendar_event entities.
  */
 import { useState, useMemo } from "react";
-import {
-  Calendar,
-  ChevronLeft,
-  ChevronRight,
-  Plus,
-  Clock,
-  Video,
-  Phone,
-  Users,
-  MapPin,
-  ExternalLink,
-  Filter,
-  Loader2,
-} from "lucide-react";
+import { ChevronLeft, ChevronRight, Plus, Clock, Video, Users, Loader2 } from "lucide-react";
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 
 interface CalendarEvent {

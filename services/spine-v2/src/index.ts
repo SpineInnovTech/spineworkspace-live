@@ -514,13 +514,14 @@ export default {
       const { error } = await publicClient.from("audit_log").insert({
         tenant_id: tid,
         action: "spine.routed_write",
-        details: {
+        resource_type: "pipeline",
+        resource_id: body.trace_id || null,
+        metadata: {
           count: body.entities.length,
           trace_id: body.trace_id,
           targets: results.map((r) => r.target),
           fallbacks: results.filter((r) => r.fallback).length,
         },
-        source: "pipeline",
       });
       if (error) {
         // Audit log should never block the write-path.
@@ -564,12 +565,13 @@ export default {
       const { error } = await publicClient.from("audit_log").insert({
         tenant_id: tid,
         action: "entities.upserted",
-        details: {
+        resource_type: "pipeline",
+        resource_id: body.trace_id || null,
+        metadata: {
           count: body.entities.length,
           trace_id: body.trace_id,
           source: body.entities[0]?.source,
         },
-        source: "pipeline",
       });
       if (error) {
         // Audit log should never block the write-path.
@@ -809,12 +811,13 @@ export default {
         const { error: _auditErr } = await supabase.from("audit_log").insert({
           tenant_id: tenantId,
           action: "identity.merge",
-          details: {
+          resource_type: "identity_resolution",
+          resource_id: candidateId,
+          metadata: {
             candidate_id: candidateId,
             primary_source: body.primary_source,
             entity_type: candidate.entity_type,
           },
-          source: "identity_resolution",
         });
       }
 
