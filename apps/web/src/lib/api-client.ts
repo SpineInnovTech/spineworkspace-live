@@ -632,6 +632,31 @@ export const cognitive = {
       ...callbacks,
     }),
 
+  /**
+   * Digital Twin — propose or execute an action.
+   * draft_only=true (default): returns suggested_summary + suggested_next_steps.
+   * draft_only=false: goes through Govern check → Act execution.
+   */
+  twinAct: (params: {
+    action_key: string;
+    entity_type?: string;
+    entity_id?: string;
+    parameters?: Record<string, unknown>;
+    draft_only?: boolean;
+  }) =>
+    apiFetch<{
+      action_key: string;
+      status: string;
+      suggested_summary?: string;
+      suggested_next_steps?: string[];
+      execution_id?: string;
+      reason?: string;
+    }>(
+      "/api/v1/cognitive/twin/act",
+      { method: "POST", body: params },
+      `TwinAct(${params.action_key})`
+    ),
+
   /** Digital Twin — memory browser */
   twinMemories: (params?: { entity_id?: string; goal_id?: string }) => {
     const qs = params ? "?" + new URLSearchParams(params as any).toString() : "";

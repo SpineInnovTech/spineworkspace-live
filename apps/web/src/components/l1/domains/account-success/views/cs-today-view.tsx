@@ -1,9 +1,9 @@
 /**
- * Customer Success — Today view with L2 insights
- * CS happy path: Today's overview with AI insights for CS managers.
- * L2: useL2Insights(CUSTOMER_SUCCESS, cs-today) + dismiss functionality.
+ * Customer Success — Today view with L2 insights + HITL action queue
+ * CS happy path: Today's overview with AI insights, pending approvals, and execution status.
+ * L2: useL2Insights(CUSTOMER_SUCCESS, cs-today) + useL2Recommendations + dismiss functionality.
  */
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useNavigate } from "react-router";
 import {
   Users,
@@ -19,19 +19,53 @@ import {
   Loader2,
   RefreshCw,
   ClipboardList,
+  Sparkles,
 } from "lucide-react";
 import { useAuth } from "@/components/core/auth/auth-provider";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { useL2Insights, useL2DismissInsight } from "@/hooks/use-l2";
+import {
+  useL2Insights,
+  useL2DismissInsight,
+  useL2Recommendations,
+  useL2Decide,
+} from "@/hooks/use-l2";
 import { useWorkspaceEntitiesBatch } from "@/hooks/use-workspace-entities";
-import type { L2Insight } from "@/lib/l2-client";
+import { PendingApprovalsCard } from "@/components/l2/approvals/pending-approvals-card";
+import { ApprovalModal } from "@/components/l2/approvals/approval-modal";
+import { ExecutionStatusCard } from "@/components/l2/approvals/execution-status-card";
+import type { PendingApproval } from "@/components/l2/approvals/pending-approvals-card";
+import type { L2Insight, L2Recommendation } from "@/lib/l2-client";
 import type {
   AccountMaster,
   TaskItem,
   TechnicalRisk,
   EngagementLog,
 } from "../csm-intelligence-data";
+
+/** Map L2 recommendation to PendingApproval shape for the card/modal. */
+function recToApproval(rec: L2Recommendation): PendingApproval {
+  const entity = rec.entity ?? { id: "", name: "Unknown", type: "account" };
+  return {
+    id: rec.id,
+    type: "follow_up",
+    title: rec.title,
+    description: rec.description,
+    entity: {
+      id: entity.id,
+      name: entity.name,
+      type: (entity.type as "account" | "contact" | "deal" | "ticket") || "account",
+    },
+    urgency: "medium",
+    confidence: 80,
+    proposedAt: rec.createdAt,
+    evidence: rec.evidenceSummary
+      ? [{ type: "signal" as const, summary: rec.evidenceSummary }]
+      : [],
+    suggestedAction: rec.suggestedAction ?? rec.title,
+    impact: rec.description,
+  };
+}
 
 function CSInsightCard({
   insight,
@@ -107,6 +141,34 @@ export function CSTodayView() {
     : null;
   const { data: insights = [], isLoading } = useL2Insights(l2Ctx);
   const dismissMutation = useL2DismissInsight(l2Ctx);
+
+  // HITL approval queue — pending recommendations from the Cognitive Layer
+  const { data: recs = [] } = useL2Recommendations(l2Ctx, { status: "pending" });
+  const decide = useL2Decide(l2Ctx);
+  const approvals: PendingApproval[] = useMemo(() => recs.map(recToApproval), [recs]);
+  const [selectedApproval, setSelectedApproval] = useState<PendingApproval | null>(null);
+
+  const handleApprove = async (approval: PendingApproval, feedback?: string) => {
+    const rec = recs.find((r) => r.id === approval.id);
+    if (rec) {
+      await decide.mutateAsync({
+        recommendationId: rec.id,
+        decision: { decision: "approve", reason: feedback },
+      });
+    }
+    setSelectedApproval(null);
+  };
+  const handleReject = async (approval: PendingApproval, reason: string) => {
+    const rec = recs.find((r) => r.id === approval.id);
+    if (rec) {
+      await decide.mutateAsync({
+        recommendationId: rec.id,
+        decision: { decision: "reject", reason },
+      });
+    }
+    setSelectedApproval(null);
+  };
+
   const { data: batch, isLoading: loadingEntities } = useWorkspaceEntitiesBatch([
     "account_master",
     "task_item",
@@ -184,6 +246,29 @@ export function CSTodayView() {
             ))}
           </div>
         </div>
+      )}
+
+      {/* HITL Approval Queue — actions awaiting your decision */}
+      <div className="mb-8">
+        <h2 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
+          <Sparkles className="w-5 h-5 text-amber-500" />
+          Pending Actions
+        </h2>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <PendingApprovalsCard approvals={approvals} onApprovalClick={setSelectedApproval} />
+          <ExecutionStatusCard />
+        </div>
+      </div>
+
+      {/* Approval Modal */}
+      {selectedApproval && (
+        <ApprovalModal
+          approval={selectedApproval}
+          isOpen={!!selectedApproval}
+          onClose={() => setSelectedApproval(null)}
+          onApprove={handleApprove}
+          onReject={handleReject}
+        />
       )}
 
       {/* CS Metrics Dashboard */}

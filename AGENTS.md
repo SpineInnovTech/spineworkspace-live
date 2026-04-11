@@ -2,7 +2,7 @@
 
 **Repository:** integratewise-live  
 **Environment:** PRODUCTION  
-**Last Updated:** March 29, 2026
+**Last Updated:** April 12, 2026
 
 ---
 
@@ -123,6 +123,35 @@ integratewise-live/
 - figma.get_components
 - figma.get_comments
 - figma.get_node
+
+---
+
+## Current Implementation Status (April 2026)
+
+### GTM Surfaces — ALL WIRED
+
+| Surface         | Domain           | Data Source                                                    | Action Surface                                                                          |
+| --------------- | ---------------- | -------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| Account Success | CUSTOMER_SUCCESS | `useWorkspaceEntitiesBatch` (Supabase direct)                  | PendingApprovalsCard + ExecutionStatusCard in Today view, ApprovalModal in At-Risk view |
+| Business Ops    | BIZOPS           | `useHydrateProjection("bizops")` + `useWorkspaceEntitiesBatch` | PendingApprovalsCard in Dashboard, ApprovalModal                                        |
+| Personal Space  | PERSONAL         | Waitlisted until M6+                                           | N/A                                                                                     |
+
+### Action Completion Pipeline — WIRED
+
+The full Think -> Govern -> HITL -> Act -> Learn loop is implemented end-to-end.
+
+- **Backend**: Think (`twin/act`, signal engine, outcome feedback), Govern (policy check, approve/reject), Act (mandatory approval token, governance double-check, connector execution), Workflow (HITL queue, Durable Object)
+- **Frontend**: PendingApprovalsCard, ApprovalModal, ExecutionStatusCard, ActionBar components in `l2/approvals/`
+- **Twin Chat**: Inline quick action buttons (domain-contextual), entity scoping via `entityId` prop, draft preview + confirm flow via `cognitive.twinAct()`
+- **Docs**: `docs/tech/ACTION_COMPLETION_ARCHITECTURE.md` — canonical reference
+
+### Key Fixes Applied
+
+- **Signup race condition** — 3-layer fix (auth-provider refresh, AppShell provisioning stage, Gateway 503+Retry-After)
+- **Digital Twin Chat** — real SSE streaming from Entity 360 context (not mocked)
+- **Hardcoded data removal** — Account Success and BizOps views wired to real entities
+- **Schema dedup** — single source in `packages/types/src/schema.ts`
+- **Typecheck**: 31/31 packages clean. eslint: not installed.
 
 ---
 
