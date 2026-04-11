@@ -252,14 +252,19 @@ export function CSTodayView() {
         </div>
       )}
 
-      {/* HITL Approval Queue — actions awaiting your decision */}
+      {/* HITL Action Queue — actions awaiting your decision */}
       <div className="mb-8">
         <h2 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
-          <Sparkles className="w-5 h-5 text-amber-500" />
-          Pending Actions
+          <ClipboardList className="w-5 h-5 text-amber-600" />
+          Action Queue
         </h2>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <PendingApprovalsCard approvals={approvals} onApprovalClick={setSelectedApproval} />
+          <PendingApprovalsCard
+            approvals={approvals}
+            onApprovalClick={setSelectedApproval}
+            onQuickApprove={(a) => handleApprove(a)}
+            onQuickReject={(a) => handleReject(a, "Quick rejected from queue")}
+          />
           <ExecutionStatusCard executions={executions} />
         </div>
       </div>
