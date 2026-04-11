@@ -954,6 +954,22 @@ export default {
     const tenantId = profileTenantId;
 
     if (!tenantId) {
+      if (!profile) {
+        // Profile row not yet created — DB trigger (handle_new_user) may still be running.
+        // Return 503 so the frontend can retry after a short delay.
+        return new Response(
+          JSON.stringify({ error: "Profile not yet provisioned", retryable: true }),
+          {
+            status: 503,
+            headers: {
+              "Content-Type": "application/json",
+              "Retry-After": "2",
+              "Access-Control-Allow-Origin": corsOrigin,
+            },
+          }
+        );
+      }
+      // Profile exists but tenant_id is null — data integrity issue
       return new Response(JSON.stringify({ error: "No tenant context" }), {
         status: 400,
         headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": corsOrigin },
