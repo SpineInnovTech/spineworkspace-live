@@ -1,9 +1,9 @@
 /**
  * BizOps Home Dashboard — 14-Module Overview
- * Today's focus, cross-module KPIs, AI signals, quick nav.
+ * Today's focus, cross-module KPIs, AI signals, HITL approval queue, quick nav.
  * Data: useHydrateProjection("bizops") + useWorkspaceEntities per entity type.
  */
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useNavigate } from "react-router";
 import {
   Briefcase,
@@ -29,6 +29,7 @@ import {
   Headphones,
   Brain,
   Megaphone,
+  Sparkles,
 } from "lucide-react";
 import {
   AreaChart,
@@ -48,6 +49,12 @@ import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-pr
 import { useWorkspaceEntitiesBatch } from "@/hooks/use-workspace-entities";
 import { ReadinessBar } from "@/components/l2/spine/readiness-bar";
 import { useSpine } from "@/components/l2/spine/spine-client";
+import { useAuth } from "@/components/core/auth/auth-provider";
+import { useL2Recommendations, useL2Decide } from "@/hooks/use-l2";
+import { PendingApprovalsCard } from "@/components/l2/approvals/pending-approvals-card";
+import { ApprovalModal } from "@/components/l2/approvals/approval-modal";
+import type { PendingApproval } from "@/components/l2/approvals/pending-approvals-card";
+import type { L2Recommendation } from "@/lib/l2-client";
 import {
   formatCurrency,
   healthColor,
@@ -56,6 +63,30 @@ import {
   type BizMetric,
   type AIBusinessInsight,
 } from "./bizops-data";
+
+/** Map L2 recommendation to PendingApproval shape. */
+function recToApproval(rec: L2Recommendation): PendingApproval {
+  const entity = rec.entity ?? { id: "", name: "Unknown", type: "account" };
+  return {
+    id: rec.id,
+    type: "follow_up",
+    title: rec.title,
+    description: rec.description,
+    entity: {
+      id: entity.id,
+      name: entity.name,
+      type: (entity.type as "account" | "contact" | "deal" | "ticket") || "account",
+    },
+    urgency: "medium",
+    confidence: 80,
+    proposedAt: rec.createdAt,
+    evidence: rec.evidenceSummary
+      ? [{ type: "signal" as const, summary: rec.evidenceSummary }]
+      : [],
+    suggestedAction: rec.suggestedAction ?? rec.title,
+    impact: rec.description,
+  };
+}
 
 // ─── Module nav cards ────────────────────────────────────────────────────────
 const MODULES = [
@@ -94,6 +125,7 @@ interface BizOpsProjection {
 
 export function BizOpsDashboard() {
   const navigate = useNavigate();
+  const auth = useAuth();
   const { data: projection, loading } = useHydrateProjection<BizOpsProjection>("bizops");
   const { data: batch } = useWorkspaceEntitiesBatch([
     "account",
@@ -106,6 +138,36 @@ export function BizOpsDashboard() {
   const deals = (batch.opportunity ?? []) as Deal[];
   const metrics = (batch.ops_metric ?? []) as BizMetric[];
   const insights = (batch.generated_insight ?? []) as AIBusinessInsight[];
+
+  // HITL approval queue
+  const l2Ctx = auth.user?.id
+    ? { userId: auth.user.id, domain: "BIZOPS", viewId: "bizops-dashboard" }
+    : null;
+  const { data: recs = [] } = useL2Recommendations(l2Ctx, { status: "pending" });
+  const decide = useL2Decide(l2Ctx);
+  const approvals: PendingApproval[] = useMemo(() => recs.map(recToApproval), [recs]);
+  const [selectedApproval, setSelectedApproval] = useState<PendingApproval | null>(null);
+
+  const handleApprove = async (approval: PendingApproval, feedback?: string) => {
+    const rec = recs.find((r) => r.id === approval.id);
+    if (rec) {
+      await decide.mutateAsync({
+        recommendationId: rec.id,
+        decision: { decision: "approve", reason: feedback },
+      });
+    }
+    setSelectedApproval(null);
+  };
+  const handleReject = async (approval: PendingApproval, reason: string) => {
+    const rec = recs.find((r) => r.id === approval.id);
+    if (rec) {
+      await decide.mutateAsync({
+        recommendationId: rec.id,
+        decision: { decision: "reject", reason },
+      });
+    }
+    setSelectedApproval(null);
+  };
 
   const today = new Date().toLocaleDateString("en-US", {
     weekday: "long",
@@ -378,8 +440,8 @@ export function BizOpsDashboard() {
         </div>
       </div>
 
-      {/* AI Signals + At-risk clients */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      {/* AI Signals + At-risk clients + Pending Actions */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* AI Signals */}
         <div className="bg-card border border-border rounded-lg p-4">
           <div className="flex items-center justify-between mb-3">
@@ -477,7 +539,21 @@ export function BizOpsDashboard() {
             </p>
           )}
         </div>
+
+        {/* Pending Approvals — HITL queue */}
+        <PendingApprovalsCard approvals={approvals} onApprovalClick={setSelectedApproval} />
       </div>
+
+      {/* Approval Modal */}
+      {selectedApproval && (
+        <ApprovalModal
+          approval={selectedApproval}
+          isOpen={!!selectedApproval}
+          onClose={() => setSelectedApproval(null)}
+          onApprove={handleApprove}
+          onReject={handleReject}
+        />
+      )}
 
       {/* Module quick nav */}
       <div>

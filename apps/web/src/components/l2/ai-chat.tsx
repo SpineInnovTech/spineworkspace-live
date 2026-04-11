@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from "react";
-import { motion, AnimatePresence } from "motion/react";
+import { motion } from "motion/react";
 import {
   Send,
   Bot,
@@ -21,6 +21,10 @@ import {
   ThumbsUp,
   ThumbsDown,
   Loader2,
+  Phone,
+  Mail,
+  Shield,
+  Play,
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -44,6 +48,146 @@ interface ChatMessage {
   streaming?: boolean;
 }
 
+/** An action the user can trigger from the Twin Chat. */
+interface QuickAction {
+  key: string;
+  label: string;
+  icon: typeof Phone;
+  description: string;
+  entity_type?: string;
+}
+
+/** Draft response from twin/act (draft_only=true). */
+interface ActionDraft {
+  action_key: string;
+  status: string;
+  suggested_summary?: string;
+  suggested_next_steps?: string[];
+}
+
+// ─── Domain-contextual quick actions ────────────────────────────────────────
+// These surface after every Twin response when entity context is present.
+// They map to ACTION_TEMPLATES in the Think service (actions.ts).
+
+const CS_ACTIONS: QuickAction[] = [
+  {
+    key: "schedule_health_call",
+    label: "Schedule Health Call",
+    icon: Phone,
+    description: "Book a check-in call with the primary stakeholder",
+    entity_type: "account",
+  },
+  {
+    key: "draft_retention_email",
+    label: "Draft Retention Email",
+    icon: Mail,
+    description: "AI-drafted email tailored to this account's risk signals",
+    entity_type: "account",
+  },
+  {
+    key: "escalate_to_leadership",
+    label: "Escalate to Leadership",
+    icon: Shield,
+    description: "Flag for executive attention with evidence summary",
+    entity_type: "account",
+  },
+];
+
+const BIZOPS_ACTIONS: QuickAction[] = [
+  {
+    key: "create_task",
+    label: "Create Task",
+    icon: CheckCircle2,
+    description: "Turn this insight into an actionable task",
+  },
+  {
+    key: "trigger_workflow",
+    label: "Trigger Workflow",
+    icon: Play,
+    description: "Start an automated workflow based on this analysis",
+  },
+  {
+    key: "send_payment_reminder",
+    label: "Send Payment Reminder",
+    icon: Mail,
+    description: "Draft and queue a payment follow-up",
+    entity_type: "account",
+  },
+];
+
+function getActionsForDomain(domain: CTXEnum): QuickAction[] {
+  switch (domain) {
+    case "CTX_CS":
+      return CS_ACTIONS;
+    case "CTX_BIZOPS":
+      return BIZOPS_ACTIONS;
+    default:
+      return CS_ACTIONS; // Default to CS for demo
+  }
+}
+
+// ─── Action Draft Card ──────────────────────────────────────────────────────
+
+function ActionDraftCard({
+  draft,
+  action,
+  onConfirm,
+  onCancel,
+  isExecuting,
+}: {
+  draft: ActionDraft;
+  action: QuickAction;
+  onConfirm: () => void;
+  onCancel: () => void;
+  isExecuting: boolean;
+}) {
+  const Icon = action.icon;
+  return (
+    <div className="mt-2 p-3 bg-gradient-to-r from-[#2D7A3E]/5 to-[#2D7A3E]/10 rounded-xl border border-[#2D7A3E]/20">
+      <div className="flex items-center gap-2 mb-2">
+        <Icon className="w-4 h-4 text-[#2D7A3E]" />
+        <span className="text-xs font-semibold text-[#2D7A3E] uppercase tracking-wide">
+          Proposed Action
+        </span>
+      </div>
+      {draft.suggested_summary && (
+        <p className="text-sm text-gray-800 mb-2">{draft.suggested_summary}</p>
+      )}
+      {draft.suggested_next_steps && draft.suggested_next_steps.length > 0 && (
+        <ul className="text-xs text-gray-600 mb-3 space-y-1">
+          {draft.suggested_next_steps.map((step, i) => (
+            <li key={i} className="flex items-start gap-1.5">
+              <ChevronRight className="w-3 h-3 mt-0.5 text-[#2D7A3E] shrink-0" />
+              {step}
+            </li>
+          ))}
+        </ul>
+      )}
+      <div className="flex items-center gap-2">
+        <button
+          onClick={onConfirm}
+          disabled={isExecuting}
+          className="px-3 py-1.5 bg-[#2D7A3E] text-white rounded-lg text-xs font-medium hover:bg-[#245c30] disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5 transition-colors"
+        >
+          {isExecuting ? (
+            <Loader2 className="w-3 h-3 animate-spin" />
+          ) : (
+            <CheckCircle2 className="w-3 h-3" />
+          )}
+          Approve & Execute
+        </button>
+        <button
+          onClick={onCancel}
+          disabled={isExecuting}
+          className="px-3 py-1.5 border border-gray-200 text-gray-600 rounded-lg text-xs font-medium hover:bg-gray-50 transition-colors"
+        >
+          Cancel
+        </button>
+      </div>
+    </div>
+  );
+}
+
 // ─── Suggested Prompts ──────────────────────────────────────────────────────
 
 const SUGGESTED_PROMPTS = [
@@ -65,7 +209,15 @@ const SUGGESTED_PROMPTS = [
 
 // ─── AI Chat Component ──────────────────────────────────────────────────────
 
-export function AIChat({ activeCtx }: { activeCtx: CTXEnum }) {
+interface AIChatProps {
+  activeCtx: CTXEnum;
+  /** When scoped to a specific entity (e.g., viewing an account), pass its ID. */
+  entityId?: string;
+  /** Entity name for display in the header. */
+  entityName?: string;
+}
+
+export function AIChat({ activeCtx, entityId, entityName }: AIChatProps) {
   const spine = useSpine();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
@@ -74,16 +226,97 @@ export function AIChat({ activeCtx }: { activeCtx: CTXEnum }) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const abortRef = useRef<AbortController | null>(null);
 
+  // Action draft state — one draft at a time
+  const [activeDraft, setActiveDraft] = useState<{
+    draft: ActionDraft;
+    action: QuickAction;
+  } | null>(null);
+  const [isDrafting, setIsDrafting] = useState(false);
+  const [isExecuting, setIsExecuting] = useState(false);
+
+  const domainActions = getActionsForDomain(activeCtx);
+
   useEffect(() => {
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
-  }, [messages, isTyping]);
+  }, [messages, isTyping, activeDraft]);
 
   // Build conversation history for the Twin (excludes the current message)
   const getHistory = useCallback((): Array<{ role: "user" | "assistant"; content: string }> => {
     return messages.filter((m) => !m.streaming).map((m) => ({ role: m.role, content: m.content }));
   }, [messages]);
+
+  // Trigger a quick action — first as draft, then confirm to execute
+  const handleQuickAction = useCallback(
+    async (action: QuickAction) => {
+      setIsDrafting(true);
+      setActiveDraft(null);
+      try {
+        const result = await cognitive.twinAct({
+          action_key: action.key,
+          entity_type: action.entity_type,
+          entity_id: entityId,
+          draft_only: true,
+        });
+        setActiveDraft({ draft: result, action });
+      } catch (err) {
+        // Show error as a chat message
+        const errId = `err${Date.now()}`;
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: errId,
+            role: "assistant",
+            content: `Could not draft "${action.label}": ${err instanceof Error ? err.message : "Unknown error"}. The action service may not be configured yet.`,
+            timestamp: new Date(),
+          },
+        ]);
+      } finally {
+        setIsDrafting(false);
+      }
+    },
+    [entityId]
+  );
+
+  // Execute the confirmed action (draft_only=false)
+  const handleConfirmAction = useCallback(async () => {
+    if (!activeDraft) return;
+    setIsExecuting(true);
+    try {
+      const result = await cognitive.twinAct({
+        action_key: activeDraft.action.key,
+        entity_type: activeDraft.action.entity_type,
+        entity_id: entityId,
+        draft_only: false,
+      });
+      // Show success as a chat message
+      const successId = `act${Date.now()}`;
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: successId,
+          role: "assistant",
+          content: `Action "${activeDraft.action.label}" ${result.status === "executed" || result.status === "queued" ? "has been submitted for execution" : `status: ${result.status}`}. ${result.reason || "It will be processed through the governance and execution pipeline."}`,
+          timestamp: new Date(),
+        },
+      ]);
+      setActiveDraft(null);
+    } catch (err) {
+      const errId = `err${Date.now()}`;
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: errId,
+          role: "assistant",
+          content: `Execution failed: ${err instanceof Error ? err.message : "Unknown error"}`,
+          timestamp: new Date(),
+        },
+      ]);
+    } finally {
+      setIsExecuting(false);
+    }
+  }, [activeDraft, entityId]);
 
   const sendMessage = useCallback(
     (text: string) => {
@@ -93,6 +326,9 @@ export function AIChat({ activeCtx }: { activeCtx: CTXEnum }) {
       abortRef.current?.abort();
       const controller = new AbortController();
       abortRef.current = controller;
+
+      // Clear any active draft when sending a new message
+      setActiveDraft(null);
 
       const userMsg: ChatMessage = {
         id: `u${Date.now()}`,
@@ -125,7 +361,7 @@ export function AIChat({ activeCtx }: { activeCtx: CTXEnum }) {
         {
           message: text,
           history,
-          // entity_id can be passed here when scoped to a specific entity
+          entity_id: entityId,
         },
         {
           onChunk: (data) => {
@@ -211,8 +447,14 @@ export function AIChat({ activeCtx }: { activeCtx: CTXEnum }) {
         controller.signal
       );
     },
-    [isTyping, getHistory]
+    [isTyping, getHistory, entityId]
   );
+
+  // Check if any assistant message has finished streaming (show actions after latest)
+  const lastAssistantDone =
+    [...messages]
+      .reverse()
+      .find((m: ChatMessage) => m.role === "assistant" && !m.streaming && m.content) ?? null;
 
   return (
     <div className="h-full flex flex-col">
@@ -225,13 +467,23 @@ export function AIChat({ activeCtx }: { activeCtx: CTXEnum }) {
           <div>
             <h2 className="text-lg font-bold">Digital Twin</h2>
             <p className="text-[10px] text-muted-foreground">
-              AI that thinks in context — powered by Entity 360
+              {entityName
+                ? `Scoped to ${entityName} — Entity 360 context`
+                : "AI that thinks in context — powered by Entity 360"}
             </p>
           </div>
-          <Badge variant="outline" className="ml-auto text-[9px] font-bold gap-1">
-            <div className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-            Connected to {spine.connectedApps?.length || 0} sources
-          </Badge>
+          <div className="ml-auto flex items-center gap-2">
+            {entityId && (
+              <Badge variant="secondary" className="text-[9px] font-bold gap-1">
+                <Building2 className="w-2.5 h-2.5" />
+                {entityName || entityId.slice(0, 8)}
+              </Badge>
+            )}
+            <Badge variant="outline" className="text-[9px] font-bold gap-1">
+              <div className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+              {spine.connectedApps?.length || 0} sources
+            </Badge>
+          </div>
         </div>
       </div>
 
@@ -244,8 +496,9 @@ export function AIChat({ activeCtx }: { activeCtx: CTXEnum }) {
             </div>
             <h3 className="text-lg font-bold mb-1">Your Digital Twin</h3>
             <p className="text-sm text-muted-foreground mb-6 max-w-sm">
-              Ask me anything about your accounts, signals, goals, or team. I reason over your
-              Entity 360 data — truth, context, and memory — to give you grounded answers.
+              {entityName
+                ? `I have full context on ${entityName}. Ask me anything, or take action directly.`
+                : "Ask me anything about your accounts, signals, goals, or team. I reason over your Entity 360 data — truth, context, and memory — to give you grounded answers."}
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-w-lg w-full">
               {SUGGESTED_PROMPTS.map((prompt, i) => (
@@ -299,8 +552,61 @@ export function AIChat({ activeCtx }: { activeCtx: CTXEnum }) {
                       </Badge>
                     </div>
                   )}
-                  {/* Action buttons (only when done streaming) */}
-                  {!msg.streaming && msg.content && (
+
+                  {/* Quick Action Buttons — shown after the latest completed assistant response */}
+                  {msg === lastAssistantDone && !isTyping && (
+                    <div className="pt-2 space-y-2">
+                      {/* Action draft preview (if active) */}
+                      {activeDraft && (
+                        <ActionDraftCard
+                          draft={activeDraft.draft}
+                          action={activeDraft.action}
+                          onConfirm={handleConfirmAction}
+                          onCancel={() => setActiveDraft(null)}
+                          isExecuting={isExecuting}
+                        />
+                      )}
+
+                      {/* Quick action buttons (hidden when draft is open) */}
+                      {!activeDraft && (
+                        <div className="flex flex-wrap gap-1.5">
+                          {domainActions.map((action) => {
+                            const Icon = action.icon;
+                            return (
+                              <button
+                                key={action.key}
+                                onClick={() => handleQuickAction(action)}
+                                disabled={isDrafting || isExecuting}
+                                title={action.description}
+                                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-secondary/60 hover:bg-secondary border border-transparent hover:border-[#2D7A3E]/30 rounded-lg text-xs font-medium text-gray-700 hover:text-[#2D7A3E] transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                              >
+                                {isDrafting ? (
+                                  <Loader2 className="w-3 h-3 animate-spin" />
+                                ) : (
+                                  <Icon className="w-3 h-3" />
+                                )}
+                                {action.label}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Copy / Feedback buttons (only when done streaming) */}
+                  {!msg.streaming && msg.content && msg !== lastAssistantDone && (
+                    <div className="flex items-center gap-2 pt-1">
+                      <button
+                        onClick={() => navigator.clipboard?.writeText(msg.content)}
+                        className="p-1 rounded hover:bg-secondary text-muted-foreground"
+                        title="Copy"
+                      >
+                        <Copy className="w-3 h-3" />
+                      </button>
+                    </div>
+                  )}
+                  {!msg.streaming && msg.content && msg === lastAssistantDone && (
                     <div className="flex items-center gap-2 pt-1">
                       <button
                         onClick={() => navigator.clipboard?.writeText(msg.content)}
@@ -342,7 +648,11 @@ export function AIChat({ activeCtx }: { activeCtx: CTXEnum }) {
           <input
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="Ask the Twin about accounts, goals, data health, or anything..."
+            placeholder={
+              entityName
+                ? `Ask about ${entityName}, or type a question...`
+                : "Ask the Twin about accounts, goals, data health, or anything..."
+            }
             className="flex-1 bg-secondary/50 rounded-xl px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-[#3F5185]/20 border border-border"
             disabled={isTyping}
           />
