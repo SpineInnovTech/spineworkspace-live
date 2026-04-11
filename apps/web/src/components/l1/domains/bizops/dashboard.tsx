@@ -4,6 +4,7 @@
  * Data: useHydrateProjection("bizops") + useWorkspaceEntities per entity type.
  */
 import { useState } from "react";
+import { useNavigate } from "react-router";
 import {
   Briefcase,
   CheckCircle,
@@ -46,6 +47,7 @@ import {
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import { useWorkspaceEntitiesBatch } from "@/hooks/use-workspace-entities";
 import { ReadinessBar } from "@/components/l2/spine/readiness-bar";
+import { useSpine } from "@/components/l2/spine/spine-client";
 import {
   formatCurrency,
   healthColor,
@@ -91,6 +93,7 @@ interface BizOpsProjection {
 }
 
 export function BizOpsDashboard() {
+  const navigate = useNavigate();
   const { data: projection, loading } = useHydrateProjection<BizOpsProjection>("bizops");
   const { data: batch } = useWorkspaceEntitiesBatch([
     "account",
@@ -98,6 +101,7 @@ export function BizOpsDashboard() {
     "ops_metric",
     "generated_insight",
   ]);
+  const spine = useSpine();
   const clients = (batch.account ?? []) as Client[];
   const deals = (batch.opportunity ?? []) as Deal[];
   const metrics = (batch.ops_metric ?? []) as BizMetric[];
@@ -213,9 +217,9 @@ export function BizOpsDashboard() {
           },
           {
             label: "Integrations",
-            value: "14",
+            value: String(spine.connectedApps.length),
             sub: "connected",
-            positive: true,
+            positive: spine.connectedApps.length > 0,
             color: "var(--iw-success)",
             icon: Database,
           },
@@ -482,6 +486,7 @@ export function BizOpsDashboard() {
           {MODULES.map(({ id, label, icon: Icon, color }) => (
             <button
               key={id}
+              onClick={() => navigate(`/app/work/${id}`, { replace: true })}
               className="flex flex-col items-center gap-2 p-3 bg-card border border-border rounded-lg hover:shadow-sm hover:border-primary/30 transition-all group"
             >
               <div

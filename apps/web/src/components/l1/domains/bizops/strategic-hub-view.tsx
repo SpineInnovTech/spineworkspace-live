@@ -1,8 +1,9 @@
 /**
  * BizOps — Strategic Hub
  * Goals, values, tools registry, marketing strategy, ROI mapping.
+ * All tabs wired to real entity data or show proper empty states.
  */
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import {
   Target,
   Plus,
@@ -12,29 +13,58 @@ import {
   Clock,
   DollarSign,
   Zap,
+  Heart,
+  Compass,
+  Loader2,
 } from "lucide-react";
 import { useWorkspaceEntities } from "@/hooks/use-workspace-entities";
 import { formatCurrency, type StrategicGoal, type ROIMapping } from "./bizops-data";
 
-const COMPANY_VALUES = [
-  { title: "Customer First", desc: "Every decision starts with customer impact", icon: "💚" },
-  { title: "Move Fast", desc: "Bias for action, iterate quickly", icon: "⚡" },
-  { title: "Own It", desc: "Full accountability, no excuses", icon: "🎯" },
-  { title: "Build Trust", desc: "Transparent, honest, reliable", icon: "🤝" },
-];
+interface CompanyValue {
+  id: string;
+  title: string;
+  description: string;
+  icon?: string;
+}
 
-const MARKETING_STRATEGY = {
-  icp: "B2B SaaS companies (50-500 employees) with fragmented tool stacks and RevOps/BizOps teams",
-  positioning:
-    "The only AI-native integration intelligence platform that turns fragmented data into goal-aligned action",
-  messaging: "Connect every tool. Unify every signal. Act with confidence.",
-  channels: ["LinkedIn", "Content Marketing", "Webinars", "Referrals", "Outbound"],
-};
+interface StrategyItem {
+  id: string;
+  label: string;
+  value: string;
+  category?: string;
+}
+
+/** Normalize raw entity into CompanyValue */
+function normalizeValue(raw: any): CompanyValue {
+  const data = raw.data || {};
+  return {
+    id: raw.id || crypto.randomUUID(),
+    title: raw.name || data.title || data.name || "Untitled Value",
+    description: data.description || data.desc || "",
+    icon: data.icon || data.emoji || "",
+  };
+}
+
+/** Normalize raw entity into StrategyItem */
+function normalizeStrategy(raw: any): StrategyItem {
+  const data = raw.data || {};
+  return {
+    id: raw.id || crypto.randomUUID(),
+    label: raw.name || data.label || data.name || data.title || "Untitled",
+    value: data.value || data.description || data.content || "",
+    category: data.category || data.type || "",
+  };
+}
 
 export function StrategicHubView() {
   const { data: goals, isLoading } = useWorkspaceEntities<StrategicGoal>("okr");
   const { data: roiItems } = useWorkspaceEntities<ROIMapping>("kpi");
+  const { data: rawValues } = useWorkspaceEntities("business_context");
+  const { data: rawStrategy } = useWorkspaceEntities("strategic_objective");
   const [activeTab, setActiveTab] = useState<"goals" | "values" | "strategy" | "roi">("goals");
+
+  const values = useMemo(() => rawValues.map(normalizeValue), [rawValues]);
+  const strategyItems = useMemo(() => rawStrategy.map(normalizeStrategy), [rawStrategy]);
 
   const statusIcon = (s: StrategicGoal["status"]) => {
     if (s === "on-track") return <CheckCircle className="w-4 h-4 text-[var(--iw-success)]" />;
@@ -75,7 +105,9 @@ export function StrategicHubView() {
       {activeTab === "goals" && (
         <div className="space-y-3">
           {isLoading ? (
-            <div className="text-sm text-muted-foreground py-8 text-center">Loading goals...</div>
+            <div className="flex items-center justify-center py-8">
+              <Loader2 className="w-6 h-6 animate-spin text-primary" />
+            </div>
           ) : goals.length > 0 ? (
             goals.map((goal) => (
               <div key={goal.id} className="bg-card border border-border rounded-lg p-4">
@@ -138,43 +170,53 @@ export function StrategicHubView() {
       )}
 
       {activeTab === "values" && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {COMPANY_VALUES.map((v) => (
-            <div key={v.title} className="bg-card border border-border rounded-lg p-5">
-              <div className="text-3xl mb-3">{v.icon}</div>
-              <h3 className="font-semibold mb-1">{v.title}</h3>
-              <p className="text-sm text-muted-foreground">{v.desc}</p>
+        <div>
+          {values.length > 0 ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {values.map((v) => (
+                <div key={v.id} className="bg-card border border-border rounded-lg p-5">
+                  {v.icon && <div className="text-3xl mb-3">{v.icon}</div>}
+                  <h3 className="font-semibold mb-1">{v.title}</h3>
+                  <p className="text-sm text-muted-foreground">{v.description}</p>
+                </div>
+              ))}
             </div>
-          ))}
+          ) : (
+            <div className="bg-card border border-border rounded-lg p-8 text-center">
+              <Heart className="w-8 h-8 text-muted-foreground mx-auto mb-2" />
+              <h3 className="text-sm font-semibold mb-1">No company values defined</h3>
+              <p className="text-sm text-muted-foreground max-w-md mx-auto">
+                Define your company values to align team decisions. Values will appear here once
+                added to your workspace.
+              </p>
+            </div>
+          )}
         </div>
       )}
 
       {activeTab === "strategy" && (
-        <div className="space-y-4">
-          {[
-            { label: "Ideal Customer Profile (ICP)", value: MARKETING_STRATEGY.icp },
-            { label: "Positioning", value: MARKETING_STRATEGY.positioning },
-            { label: "Core Messaging", value: MARKETING_STRATEGY.messaging },
-          ].map(({ label, value }) => (
-            <div key={label} className="bg-card border border-border rounded-lg p-4">
-              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">
-                {label}
-              </p>
-              <p className="text-sm">{value}</p>
-            </div>
-          ))}
-          <div className="bg-card border border-border rounded-lg p-4">
-            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-3">
-              Go-to-Market Channels
-            </p>
-            <div className="flex flex-wrap gap-2">
-              {MARKETING_STRATEGY.channels.map((ch) => (
-                <span key={ch} className="px-3 py-1 bg-secondary rounded-full text-sm font-medium">
-                  {ch}
-                </span>
+        <div>
+          {strategyItems.length > 0 ? (
+            <div className="space-y-4">
+              {strategyItems.map((item) => (
+                <div key={item.id} className="bg-card border border-border rounded-lg p-4">
+                  <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">
+                    {item.category || item.label}
+                  </p>
+                  <p className="text-sm">{item.value || item.label}</p>
+                </div>
               ))}
             </div>
-          </div>
+          ) : (
+            <div className="bg-card border border-border rounded-lg p-8 text-center">
+              <Compass className="w-8 h-8 text-muted-foreground mx-auto mb-2" />
+              <h3 className="text-sm font-semibold mb-1">No strategy defined</h3>
+              <p className="text-sm text-muted-foreground max-w-md mx-auto">
+                Define your ICP, positioning, and go-to-market channels. Strategy items will appear
+                here once added to your workspace.
+              </p>
+            </div>
+          )}
         </div>
       )}
 
