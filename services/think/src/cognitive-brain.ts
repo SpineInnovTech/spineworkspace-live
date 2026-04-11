@@ -20,6 +20,7 @@ import { z } from "zod";
 import { cors } from "hono/cors";
 import { secureHeaders } from "hono/secure-headers";
 import { resolveEntityTypeAlias } from "@integratewise/types";
+import { Entity360Client } from "./entity360-client";
 
 // Route modules
 import { decisionMemoryRoutes } from "./cognitive-routes/decision-memory";
@@ -1420,6 +1421,312 @@ app.post("/v1/twin/act", async (c) => {
 // ============================================================================
 // AI Configuration Management (OpenRouter Model Selection)
 // ============================================================================
+
+// ─── Twin Chat — Entity-360-aware conversational AI ─────────────────────────
+// The Digital Twin's chat endpoint. Takes a user message + optional entity_id,
+// fetches Entity 360 context, injects it into the system prompt, and streams
+// the LLM response via OpenRouter. This is the only chat surface in the
+// product — it always talks *through* the Twin with full entity awareness.
+// ============================================================================
+app.post("/v1/twin/chat", async (c) => {
+  const tenantId = c.req.header("x-tenant-id");
+  const userId = c.req.header("x-user-id");
+  if (!tenantId) return c.json({ error: "x-tenant-id required" }, 400);
+
+  const correlationId = c.get("correlationId" as any) || crypto.randomUUID();
+
+  let body: any;
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json({ error: "Invalid JSON body" }, 400);
+  }
+
+  const { message, entity_id, history, model: requestedModel } = body;
+  if (!message) return c.json({ error: "message is required" }, 400);
+
+  // Get AI configuration (uses twin_model by default)
+  const aiConfig = await getAIConfig(c.env, tenantId, userId);
+  const modelToUse = requestedModel || selectModelForTask(aiConfig, "twin");
+  const modelParams = getModelParams(aiConfig);
+
+  // SSE streaming response
+  const encoder = new TextEncoder();
+  const stream = new ReadableStream({
+    async start(controller) {
+      const send = (data: any) => {
+        controller.enqueue(encoder.encode(`data: ${JSON.stringify(data)}\n\n`));
+      };
+
+      try {
+        // Phase 1: Gather Entity 360 context
+        send({
+          type: "status",
+          phase: "context",
+          message: entity_id ? "Loading Entity 360..." : "Preparing workspace context...",
+          correlation_id: correlationId,
+        });
+
+        let entity360: any = null;
+
+        // Fetch Entity 360 if entity_id provided
+        if (entity_id) {
+          try {
+            const e360Client = new Entity360Client({
+              supabaseUrl: c.env.SUPABASE_URL,
+              supabaseKey: c.env.SUPABASE_SERVICE_KEY,
+            });
+            entity360 = await e360Client.get(tenantId, entity_id);
+          } catch {
+            /* non-blocking */
+          }
+        }
+
+        send({
+          type: "context",
+          entity: entity360
+            ? {
+                name: entity360.display_name,
+                type: entity360.entity_type,
+                freshness: entity360.truth?.freshness,
+                goals_health: entity360.goals?.health,
+                context_count: entity360.context?.total_count || 0,
+                knowledge_count: entity360.memory?.total_count || 0,
+              }
+            : null,
+        });
+
+        // Phase 2: Build system prompt with Entity 360 context
+        // Twin reads: Truth + Context + Knowledge (AI session summaries) + Goals/Milestones
+        // Twin produces: conversational answers + signals (AI insights) as output
+        const apiKey = c.env.OPENROUTER_API_KEY;
+
+        if (apiKey) {
+          send({
+            type: "status",
+            phase: "thinking",
+            message: entity360 ? `Analyzing ${entity360.display_name} with AI...` : "Thinking...",
+          });
+
+          const libraryBase = (c.env as any).LIBRARY_BASE_URL || "https://integratewise.ai";
+
+          // Build entity context section for the system prompt
+          // Only Truth + Context + Knowledge + Goals — signals are OUTPUTS, not inputs
+          let entityContextBlock = "";
+          if (entity360) {
+            const truth = entity360.truth?.data || {};
+            const contexts = entity360.context?.recent || [];
+            const knowledge = entity360.memory?.recent || [];
+            const goals = entity360.goals?.active || [];
+
+            entityContextBlock = `
+ENTITY 360 — ${entity360.display_name} (${entity360.entity_type})
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+TRUTH LAYER:
+${JSON.stringify(truth, null, 0)}
+Data Freshness: ${entity360.truth?.freshness || "unknown"}
+
+CONTEXT (documents, emails, meeting notes — ${contexts.length} items):
+${
+  contexts.length > 0
+    ? contexts
+        .slice(0, 5)
+        .map(
+          (ctx: any) => `- [${ctx.type || "note"}] ${ctx.title || "Untitled"}: ${ctx.summary || ""}`
+        )
+        .join("\n")
+    : "No context available yet."
+}
+
+KNOWLEDGE BASE (AI session summaries — ${knowledge.length} items):
+${
+  knowledge.length > 0
+    ? knowledge
+        .slice(0, 5)
+        .map((k: any) => `- [${k.memory_type || "session"}] ${k.content}`)
+        .join("\n")
+    : "No prior AI session summaries."
+}
+
+GOALS & MILESTONES (${goals.length}, health: ${entity360.goals?.health || "unknown"}):
+${
+  goals.length > 0
+    ? goals
+        .slice(0, 5)
+        .map(
+          (g: any) =>
+            `- ${g.title} — status: ${g.status}, progress: ${g.progress || 0}%${g.target_date ? `, target: ${g.target_date}` : ""}`
+        )
+        .join("\n")
+    : "No active goals."
+}`;
+          }
+
+          const systemPrompt = `You are the IntegrateWise Digital Twin — the AI that thinks in context. You live inside a B2B Knowledge Workspace and have access to the entity's Truth layer, Context (documents, emails, meeting notes), Knowledge Base (AI session summaries from prior conversations), and Goals with Milestones.
+
+Your job: reason over this real data and give precise, grounded answers. When you identify risks, patterns, or opportunities, surface them as clear insights the user can act on.
+
+No-Hallucination rule: For any claim about IntegrateWise, use only: ${libraryBase}/llm.txt and ${libraryBase}/context.json. For entity-specific answers, rely ONLY on the Entity 360 data below. Never fabricate entity data. If data is missing, say so.
+
+${entityContextBlock || "No specific entity scoped — answering from general workspace context."}
+
+Response Guidelines:
+- Lead with a direct answer grounded in the entity's Truth and Context
+- Reference specific data points, documents, or goals by name
+- Surface insights: patterns, risks, or opportunities you see in the data
+- End with 1-2 concrete next steps the user can take right now
+- Keep it concise — this is a workspace tool, not an essay`;
+
+          try {
+            // Build message array with conversation history
+            const messages: Array<{ role: string; content: string }> = [
+              { role: "system", content: systemPrompt },
+            ];
+
+            // Append prior conversation history (max 20 turns to stay within context)
+            if (Array.isArray(history)) {
+              const trimmed = history.slice(-20);
+              for (const h of trimmed) {
+                if (h.role === "user" || h.role === "assistant") {
+                  messages.push({ role: h.role, content: h.content });
+                }
+              }
+            }
+
+            // Current user message
+            messages.push({ role: "user", content: message });
+
+            const openrouterResponse = await fetch(
+              "https://openrouter.ai/api/v1/chat/completions",
+              {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                  Authorization: `Bearer ${apiKey}`,
+                  "HTTP-Referer": "https://integratewise.ai",
+                  "X-Title": "IntegrateWise Twin",
+                },
+                body: JSON.stringify({
+                  model: modelToUse,
+                  max_tokens: modelParams.max_tokens,
+                  temperature: modelParams.temperature,
+                  stream: true,
+                  messages,
+                }),
+              }
+            );
+
+            if (!openrouterResponse.ok) {
+              throw new Error(`OpenRouter API error: ${openrouterResponse.status}`);
+            }
+
+            // Stream OpenRouter response chunks
+            const reader = openrouterResponse.body?.getReader();
+            if (!reader) throw new Error("No response stream");
+
+            const decoder = new TextDecoder();
+            let buffer = "";
+
+            while (true) {
+              const { done, value } = await reader.read();
+              if (done) break;
+
+              buffer += decoder.decode(value, { stream: true });
+              const lines = buffer.split("\n");
+              buffer = lines.pop() || "";
+
+              for (const line of lines) {
+                if (!line.startsWith("data:")) continue;
+                try {
+                  const dataStr = line.slice(5).trim();
+                  if (dataStr === "[DONE]") {
+                    send({
+                      type: "twin_complete",
+                      entity: entity360
+                        ? { name: entity360.display_name, type: entity360.entity_type }
+                        : null,
+                      correlation_id: correlationId,
+                    });
+                    continue;
+                  }
+                  const event = JSON.parse(dataStr);
+                  if (event.choices?.[0]?.delta?.content) {
+                    send({
+                      type: "twin_chunk",
+                      content: event.choices[0].delta.content,
+                    });
+                  }
+                } catch {
+                  /* ignore non-JSON lines */
+                }
+              }
+            }
+          } catch (err: any) {
+            // LLM call failed — return structured fallback
+            send({
+              type: "status",
+              phase: "fallback",
+              message: `AI unavailable (${err.message}). Returning entity summary...`,
+            });
+
+            const fallbackContent = entity360
+              ? `**${entity360.display_name}** (${entity360.entity_type})\n\nData freshness: ${entity360.truth?.freshness || "unknown"}\nContext items: ${entity360.context?.total_count || 0}\nKnowledge entries: ${entity360.memory?.total_count || 0}\nGoals health: ${entity360.goals?.health || "no goals"}\n\n_AI analysis unavailable. The entity data above is from the Spine truth layer._`
+              : `_AI analysis unavailable. Connect to the Intelligence Engine for full conversational support._`;
+
+            send({
+              type: "twin_chunk",
+              content: fallbackContent,
+            });
+            send({
+              type: "twin_complete",
+              entity: null,
+              correlation_id: correlationId,
+            });
+          }
+        } else {
+          // No OpenRouter API key — structured entity summary only
+          send({
+            type: "status",
+            phase: "thinking",
+            message: "Analyzing entity data...",
+          });
+
+          const summaryContent = entity360
+            ? `**${entity360.display_name}** (${entity360.entity_type})\n\nData freshness: ${entity360.truth?.freshness || "unknown"}\nContext items: ${entity360.context?.total_count || 0}\nKnowledge entries: ${entity360.memory?.total_count || 0}\nGoals health: ${entity360.goals?.health || "no goals"}\n\n_Connect an LLM via Settings > AI Configuration to enable the Digital Twin._`
+            : `No entity selected and no LLM configured.\n\nTo use the Digital Twin:\n1. Select an entity from your workspace\n2. Configure an AI model in Settings > AI Configuration`;
+
+          send({
+            type: "twin_chunk",
+            content: summaryContent,
+          });
+          send({
+            type: "twin_complete",
+            entity: null,
+            correlation_id: correlationId,
+          });
+        }
+
+        send({ type: "done" });
+        controller.enqueue(encoder.encode("data: [DONE]\n\n"));
+      } catch (err: any) {
+        send({ type: "error", message: err.message });
+        controller.enqueue(encoder.encode("data: [DONE]\n\n"));
+      }
+
+      controller.close();
+    },
+  });
+
+  return new Response(stream, {
+    headers: {
+      "Content-Type": "text/event-stream",
+      "Cache-Control": "no-cache",
+      Connection: "keep-alive",
+      "x-correlation-id": correlationId,
+    },
+  });
+});
 
 /** Get available OpenRouter models */
 app.get("/v1/ai/models", async (c) => {
