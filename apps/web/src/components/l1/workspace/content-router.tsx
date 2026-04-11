@@ -227,6 +227,7 @@ const MARKETING_MAP: Record<string, () => Promise<any>> = {
   website: marketingModules.website,
   ...createHappyPathModules("marketing", marketingModules),
   billing: genericModules.billing,
+  "ai-chat": genericModules.aiChat,
 };
 
 const REVOPS_MAP: Record<string, () => Promise<any>> = {
@@ -242,6 +243,7 @@ const REVOPS_MAP: Record<string, () => Promise<any>> = {
   "decision-log": revopsModules.decisionLog,
   ...createHappyPathModules("revops", revopsModules),
   billing: genericModules.billing,
+  "ai-chat": genericModules.aiChat,
 };
 
 const PE_MAP: Record<string, () => Promise<any>> = {
@@ -259,6 +261,7 @@ const PE_MAP: Record<string, () => Promise<any>> = {
   "fabric-admin": productEngineeringModules.fabricAdmin,
   settings: productEngineeringModules.settings,
   billing: genericModules.billing,
+  "ai-chat": genericModules.aiChat,
 };
 
 const FINANCE_MAP: Record<string, () => Promise<any>> = {
@@ -273,6 +276,7 @@ const FINANCE_MAP: Record<string, () => Promise<any>> = {
   "finance-queue": financeModules.financeStrategy,
   "finance-decisions": financeModules.financeDecisions,
   subscriptions: genericModules.billing,
+  "ai-chat": genericModules.aiChat,
 };
 
 const SERVICE_MAP: Record<string, () => Promise<any>> = {
@@ -286,6 +290,7 @@ const SERVICE_MAP: Record<string, () => Promise<any>> = {
   ...createHappyPathModules("service", serviceModules),
   "fabric-admin": serviceModules.fabricAdmin,
   billing: genericModules.billing,
+  "ai-chat": genericModules.aiChat,
 };
 
 const PROCUREMENT_MAP: Record<string, () => Promise<any>> = {
@@ -298,6 +303,7 @@ const PROCUREMENT_MAP: Record<string, () => Promise<any>> = {
   savings: procurementModules.savings,
   ...createHappyPathModules("procurement", procurementModules),
   billing: genericModules.billing,
+  "ai-chat": genericModules.aiChat,
 };
 
 const IT_ADMIN_MAP: Record<string, () => Promise<any>> = {
@@ -311,6 +317,7 @@ const IT_ADMIN_MAP: Record<string, () => Promise<any>> = {
   "it-admin-queue": itAdminModules.itAdminQueue,
   "it-admin-decisions": itAdminModules.itAdminDecisions,
   billing: genericModules.billing,
+  "ai-chat": genericModules.aiChat,
 };
 
 const STUDENT_TEACHER_MAP: Record<string, () => Promise<any>> = {
@@ -322,6 +329,7 @@ const STUDENT_TEACHER_MAP: Record<string, () => Promise<any>> = {
   gradebook: studentTeacherModules.gradebook,
   ...createHappyPathModules("student", studentTeacherModules),
   billing: genericModules.billing,
+  "ai-chat": genericModules.aiChat,
 };
 
 const PERSONAL_MAP: Record<string, () => Promise<any>> = {
