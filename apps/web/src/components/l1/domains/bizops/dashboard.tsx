@@ -540,8 +540,13 @@ export function BizOpsDashboard() {
           )}
         </div>
 
-        {/* Pending Approvals — HITL queue */}
-        <PendingApprovalsCard approvals={approvals} onApprovalClick={setSelectedApproval} />
+        {/* Action Queue — HITL queue */}
+        <PendingApprovalsCard
+          approvals={approvals}
+          onApprovalClick={setSelectedApproval}
+          onQuickApprove={(a) => handleApprove(a)}
+          onQuickReject={(a) => handleReject(a, "Quick rejected from queue")}
+        />
       </div>
 
       {/* Approval Modal */}

@@ -30,6 +30,7 @@
 import React, { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { useLocation, useSearchParams } from "react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { Toaster } from "sonner";
 
 // ─── Query Client ──────────────────────────────────────────────────────────
 const queryClient = new QueryClient({
@@ -49,6 +50,9 @@ import {
 
 // API Client (v3.5 wiring)
 import { initApiClient } from "@/lib/api-client";
+
+// Realtime action status watcher
+import { useActionRealtime } from "@/hooks/use-action-realtime";
 
 // Spine + Goal Framework
 import { SpineProvider, useSpine } from "@/components/l2/spine/spine-client";
@@ -629,12 +633,19 @@ function WorkspaceApp() {
                 useCase={useCase}
               />
               <HelpWidget />
+              <ActionRealtimeWatcher />
             </HydrationFabric>
           </TenantProvider>
         </GoalProvider>
       );
     }
   }
+}
+
+/** Mounts Supabase Realtime subscription for action status changes (toast + cache invalidation). */
+function ActionRealtimeWatcher() {
+  useActionRealtime();
+  return null;
 }
 
 // ─── Mock Workspace App (for local development testing) ──────
@@ -699,6 +710,18 @@ export default function AppShell() {
           </SpineProvider>
         </AuthProvider>
       </QueryClientProvider>
+      <Toaster
+        position="top-right"
+        richColors
+        closeButton
+        toastOptions={{
+          style: {
+            background: "var(--iw-bg-secondary, #fff)",
+            border: "1px solid var(--iw-border, #e5e7eb)",
+            color: "var(--iw-text-primary, #111)",
+          },
+        }}
+      />
     </ErrorBoundary>
   );
 }

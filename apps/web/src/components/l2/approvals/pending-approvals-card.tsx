@@ -1,7 +1,8 @@
 /**
- * Pending Approvals Card
- * Shows proposed actions needing user decision on Today view
- * Day 4: UI Polish + Integration
+ * Pending Approvals Card — Action Queue
+ * Shows proposed actions as a work queue on Today view.
+ * Users can quick-approve/reject inline, or click to open full detail modal.
+ * Designed to feel like a task list that modifies account state, not a notification center.
  */
 
 "use client";
@@ -21,6 +22,9 @@ import {
   Phone,
   AlertTriangle,
   Zap,
+  Check,
+  X,
+  Inbox,
 } from "lucide-react";
 
 export interface PendingApproval {
@@ -76,12 +80,16 @@ const typeConfig = {
 
 interface PendingApprovalsCardProps {
   onApprovalClick: (approval: PendingApproval) => void;
+  onQuickApprove?: (approval: PendingApproval) => void;
+  onQuickReject?: (approval: PendingApproval) => void;
   approvals?: PendingApproval[];
   className?: string;
 }
 
 export function PendingApprovalsCard({
   onApprovalClick,
+  onQuickApprove,
+  onQuickReject,
   approvals = mockApprovals,
   className = "",
 }: PendingApprovalsCardProps) {
@@ -94,12 +102,14 @@ export function PendingApprovalsCard({
       <div className="px-4 py-3 border-b border-gray-100 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <div className="p-1.5 bg-amber-50 rounded-lg">
-            <Sparkles className="w-4 h-4 text-amber-600" />
+            <Inbox className="w-4 h-4 text-amber-600" />
           </div>
-          <h3 className="text-sm font-semibold text-gray-900">Pending Approvals</h3>
-          <span className="px-2 py-0.5 bg-amber-100 text-amber-700 rounded-full text-xs font-medium">
-            {approvals.length}
-          </span>
+          <h3 className="text-sm font-semibold text-gray-900">Action Queue</h3>
+          {approvals.length > 0 && (
+            <span className="px-2 py-0.5 bg-amber-100 text-amber-700 rounded-full text-xs font-medium">
+              {approvals.length} pending
+            </span>
+          )}
         </div>
         <div className="flex items-center gap-2 text-xs">
           {criticalCount > 0 && (
@@ -109,19 +119,21 @@ export function PendingApprovalsCard({
           )}
           {highCount > 0 && (
             <span className="px-2 py-0.5 bg-orange-100 text-orange-700 rounded-full font-medium">
-              {highCount} high
+              {highCount} urgent
             </span>
           )}
         </div>
       </div>
 
-      {/* Approvals List */}
+      {/* Action Queue */}
       <div className="divide-y divide-gray-100 max-h-[400px] overflow-y-auto">
         {approvals.length === 0 ? (
           <div className="p-8 text-center">
             <CheckCircle2 className="w-12 h-12 text-green-300 mx-auto mb-3" />
-            <p className="text-sm font-medium text-gray-900">All caught up!</p>
-            <p className="text-xs text-gray-500 mt-1">No pending approvals at this time</p>
+            <p className="text-sm font-medium text-gray-900">Queue empty</p>
+            <p className="text-xs text-gray-500 mt-1">
+              No actions waiting for your decision. New proposals will appear here.
+            </p>
           </div>
         ) : (
           approvals.map((approval) => {
@@ -131,11 +143,7 @@ export function PendingApprovalsCard({
             const TypeIcon = type.icon;
 
             return (
-              <div
-                key={approval.id}
-                onClick={() => onApprovalClick(approval)}
-                className="p-4 hover:bg-gray-50 cursor-pointer transition-colors group"
-              >
+              <div key={approval.id} className="p-4 hover:bg-gray-50 transition-colors group">
                 <div className="flex items-start gap-3">
                   {/* Type Icon */}
                   <div className={`p-2 rounded-lg ${urgency.bg}`}>
@@ -143,7 +151,10 @@ export function PendingApprovalsCard({
                   </div>
 
                   {/* Content */}
-                  <div className="flex-1 min-w-0">
+                  <div
+                    className="flex-1 min-w-0 cursor-pointer"
+                    onClick={() => onApprovalClick(approval)}
+                  >
                     <div className="flex items-center gap-2 mb-1">
                       <span
                         className={`px-1.5 py-0.5 rounded text-xs font-medium ${urgency.bg} ${urgency.text}`}
@@ -151,7 +162,7 @@ export function PendingApprovalsCard({
                         {approval.urgency}
                       </span>
                       <span className="text-xs text-gray-500">{type.label}</span>
-                      <span className="text-xs text-gray-400">•</span>
+                      <span className="text-xs text-gray-400">·</span>
                       <span className="text-xs text-gray-500">
                         {approval.confidence}% confidence
                       </span>
@@ -161,11 +172,12 @@ export function PendingApprovalsCard({
                       {approval.title}
                     </h4>
 
-                    <p className="text-xs text-gray-600 line-clamp-2 mb-2">
-                      {approval.description}
+                    {/* Suggested action — what will happen if approved */}
+                    <p className="text-xs text-gray-700 bg-gray-50 rounded px-2 py-1 mb-2 line-clamp-1">
+                      {approval.suggestedAction}
                     </p>
 
-                    {/* Entity Badge */}
+                    {/* Entity + time */}
                     <div className="flex items-center gap-2">
                       <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-gray-100 rounded text-xs text-gray-600">
                         <Building2 className="w-3 h-3" />
@@ -177,19 +189,59 @@ export function PendingApprovalsCard({
                           minute: "2-digit",
                         })}
                       </span>
+                      {approval.expiresAt && (
+                        <span className="text-xs text-red-500 font-medium">
+                          Expires{" "}
+                          {new Date(approval.expiresAt).toLocaleTimeString([], {
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })}
+                        </span>
+                      )}
                     </div>
                   </div>
 
-                  {/* Arrow */}
-                  <ChevronRight className="w-5 h-5 text-gray-300 group-hover:text-gray-500 transition-colors" />
+                  {/* Inline quick actions */}
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    {onQuickApprove && (
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onQuickApprove(approval);
+                        }}
+                        className="p-1.5 rounded-lg text-green-600 hover:bg-green-50 transition-colors"
+                        title="Quick approve"
+                      >
+                        <Check className="w-4 h-4" />
+                      </button>
+                    )}
+                    {onQuickReject && (
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onQuickReject(approval);
+                        }}
+                        className="p-1.5 rounded-lg text-red-500 hover:bg-red-50 transition-colors"
+                        title="Quick reject"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    )}
+                    <ChevronRight
+                      className="w-5 h-5 text-gray-300 group-hover:text-gray-500 transition-colors cursor-pointer"
+                      onClick={() => onApprovalClick(approval)}
+                    />
+                  </div>
                 </div>
 
                 {/* Impact Preview */}
-                <div className="mt-3 ml-11 p-2 bg-green-50 rounded-lg border border-green-100">
-                  <p className="text-xs text-green-700">
-                    <span className="font-medium">Impact:</span> {approval.impact}
-                  </p>
-                </div>
+                {approval.impact && (
+                  <div className="mt-2 ml-11 p-2 bg-green-50 rounded-lg border border-green-100">
+                    <p className="text-xs text-green-700">
+                      <span className="font-medium">Expected outcome:</span> {approval.impact}
+                    </p>
+                  </div>
+                )}
               </div>
             );
           })
@@ -200,7 +252,7 @@ export function PendingApprovalsCard({
       {approvals.length > 0 && (
         <div className="px-4 py-3 border-t border-gray-100 bg-gray-50">
           <button className="text-sm text-[#2D7A3E] hover:underline font-medium">
-            View all {approvals.length} pending approvals →
+            View all {approvals.length} queued actions →
           </button>
         </div>
       )}
