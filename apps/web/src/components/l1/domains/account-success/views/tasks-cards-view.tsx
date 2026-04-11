@@ -1,8 +1,10 @@
 /**
  * Tasks & Actions View — From Project Task Organizer
  * Card-based task layout with status counts, filters, and linked entities.
+ * Data: Spine projection via useHydrateProjection("account_success") — task entities.
  */
-import { useState } from "react";
+import { useState, useMemo } from "react";
+import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import {
   CheckSquare,
   Plus,
@@ -16,6 +18,7 @@ import {
   DollarSign,
   Settings,
   CalendarClock,
+  Loader2,
 } from "lucide-react";
 
 interface Task {
@@ -31,96 +34,6 @@ interface Task {
   effort: string;
   impact: string;
 }
-
-const initialTasks: Task[] = [
-  {
-    id: "1",
-    title: "Send Monthly Usage Report",
-    priority: "medium",
-    owner: "Mike Chen",
-    dueDate: "Feb 10, 2026",
-    status: "todo",
-    category: "engagement",
-    description: "Compile and send monthly API usage metrics and adoption statistics",
-    effort: "2 hours",
-    impact: "Maintain engagement",
-  },
-  {
-    id: "2",
-    title: "Advanced Features Training Session",
-    priority: "high",
-    owner: "Ana Rodriguez",
-    dueDate: "Feb 12, 2026",
-    status: "todo",
-    category: "engagement",
-    description: "Conduct training on Analytics and Security modules to boost feature adoption",
-    linkedEntity: "Feature Adoption Metric",
-    effort: "4 hours",
-    impact: "Increase adoption from 5/8 to 7/8",
-  },
-  {
-    id: "3",
-    title: "Prepare Q1 QBR Materials",
-    priority: "high",
-    owner: "Sarah Kim",
-    dueDate: "Feb 11, 2026",
-    status: "inProgress",
-    category: "engagement",
-    description: "Quarterly Business Review prep — present value delivered and roadmap alignment",
-    effort: "6 hours",
-    impact: "Strengthen executive relationships",
-  },
-  {
-    id: "4",
-    title: "Mobile API Expansion Proposal",
-    priority: "critical",
-    owner: "Mike Chen",
-    dueDate: "Feb 14, 2026",
-    status: "inProgress",
-    category: "expansion",
-    description: "Draft comprehensive proposal for mobile API integration — $80K ARR opportunity",
-    linkedEntity: "Mobile App Expansion Signal",
-    effort: "8 hours",
-    impact: "$80K ARR (33% growth)",
-  },
-  {
-    id: "5",
-    title: "Technical Deep-Dive with Jane Smith",
-    priority: "critical",
-    owner: "Ana Rodriguez",
-    dueDate: "Feb 10, 2026",
-    status: "todo",
-    category: "risk",
-    description: "Schedule technical session with new champion to establish relationship",
-    linkedEntity: "Champion Departure Risk",
-    effort: "2 hours",
-    impact: "Mitigate champion transition risk",
-  },
-  {
-    id: "6",
-    title: "API Performance Review",
-    priority: "medium",
-    owner: "Tom Wilson",
-    dueDate: "Feb 9, 2026",
-    status: "review",
-    category: "technical",
-    description: "Technical health check and performance optimization recommendations",
-    effort: "3 hours",
-    impact: "Maintain technical excellence",
-  },
-  {
-    id: "7",
-    title: "Renewal Documentation Prep",
-    priority: "high",
-    owner: "Sarah Kim",
-    dueDate: "Feb 15, 2026",
-    status: "todo",
-    category: "renewal",
-    description: "Prepare renewal proposal and ROI documentation for Feb 2026 renewal",
-    effort: "12 hours",
-    impact: "Secure $240K renewal + expansion",
-  },
-];
 
 const statusConfig = {
   todo: { label: "To Do", color: "var(--iw-signal-info)", bg: "rgba(59, 130, 246, 0.15)" },
@@ -153,7 +66,26 @@ const categoryIcons: Record<string, React.ReactNode> = {
 };
 
 export function TasksCardsView() {
-  const [tasks] = useState<Task[]>(initialTasks);
+  const { data: proj, loading } = useHydrateProjection<any>("account_success");
+
+  const tasks: Task[] = useMemo(() => {
+    if (!proj) return [];
+    const raw = proj.tasks || proj.task || proj.actions || [];
+    return (Array.isArray(raw) ? raw : []).map((r: any) => ({
+      id: r.id || String(Math.random()),
+      title: r.title || r.name || "Untitled task",
+      priority: r.priority || "medium",
+      owner: r.owner || r.assignee || "",
+      dueDate: r.dueDate || r.due_date || "",
+      status: r.status === "in_progress" ? "inProgress" : r.status || "todo",
+      category: r.category || "engagement",
+      description: r.description || "",
+      linkedEntity: r.linkedEntity || r.linked_entity || undefined,
+      effort: r.effort || "",
+      impact: r.impact || "",
+    }));
+  }, [proj]);
+
   const [filterStatus, setFilterStatus] = useState<string>("all");
   const [filterPriority, setFilterPriority] = useState<string>("all");
 
@@ -166,6 +98,14 @@ export function TasksCardsView() {
     if (filterPriority !== "all" && task.priority !== filterPriority) return false;
     return true;
   });
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-64 text-muted-foreground">
+        <Loader2 className="w-5 h-5 animate-spin mr-2" /> Loading tasks...
+      </div>
+    );
+  }
 
   return (
     <div className="h-full overflow-auto p-4 space-y-6">
@@ -305,30 +245,32 @@ export function TasksCardsView() {
                 <div className="grid grid-cols-3 gap-3 text-xs mb-3">
                   <div className="flex items-center gap-1.5 text-muted-foreground">
                     <Clock size={12} />
-                    <span>{task.effort}</span>
+                    <span>{task.effort || "—"}</span>
                   </div>
                   <div className="flex items-center gap-1.5 text-muted-foreground">
                     <User size={12} />
-                    <span>{task.owner}</span>
+                    <span>{task.owner || "Unassigned"}</span>
                   </div>
                   <div className="flex items-center gap-1.5 text-muted-foreground">
                     <CalendarClock size={12} />
-                    <span>{task.dueDate}</span>
+                    <span>{task.dueDate || "—"}</span>
                   </div>
                 </div>
 
-                <div
-                  className="flex items-center gap-1.5 rounded-lg px-3 py-2"
-                  style={{ backgroundColor: "rgba(16, 185, 129, 0.1)" }}
-                >
-                  <Target size={12} style={{ color: "var(--iw-signal-success)" }} />
-                  <span
-                    className="text-[10px] font-semibold"
-                    style={{ color: "var(--iw-signal-success)" }}
+                {task.impact && (
+                  <div
+                    className="flex items-center gap-1.5 rounded-lg px-3 py-2"
+                    style={{ backgroundColor: "rgba(16, 185, 129, 0.1)" }}
                   >
-                    {task.impact}
-                  </span>
-                </div>
+                    <Target size={12} style={{ color: "var(--iw-signal-success)" }} />
+                    <span
+                      className="text-[10px] font-semibold"
+                      style={{ color: "var(--iw-signal-success)" }}
+                    >
+                      {task.impact}
+                    </span>
+                  </div>
+                )}
               </div>
             </div>
           );
@@ -343,7 +285,9 @@ export function TasksCardsView() {
           <CheckSquare size={40} className="text-muted-foreground mx-auto mb-3" />
           <h3 className="text-sm font-semibold text-muted-foreground mb-1">No Tasks Found</h3>
           <p className="text-xs text-muted-foreground">
-            Try adjusting your filters or create a new task
+            {tasks.length === 0
+              ? "Connect your tools to see tasks here."
+              : "Try adjusting your filters or create a new task"}
           </p>
         </div>
       )}

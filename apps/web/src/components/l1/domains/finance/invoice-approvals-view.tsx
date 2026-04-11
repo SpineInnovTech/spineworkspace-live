@@ -1,62 +1,26 @@
 /**
  * Finance — Invoice Approvals
  * Queue of invoices pending approval. L2-wired: insights + recommendations (govern audit when ready).
+ * Data: Spine projection via useHydrateProjection("finance") — invoice entities.
  */
 import { useState, useMemo } from "react";
 import { useAuth } from "@/components/core/auth/auth-provider";
 import { useL2Insights, useL2Recommendations } from "@/hooks/use-l2";
+import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CheckCircle, XCircle, FileText, Loader2 } from "lucide-react";
 
-// Stub data — replace with loader from spine/billing when connector is wired
-const STUB_ITEMS: Array<{
+type InvoiceItem = {
   id: string;
-  invoiceId: string;
-  vendor: string;
-  amount: number;
-  dueDate: string;
-  submittedBy: string;
-  status: "pending" | "approved" | "rejected";
-}> = [
-  {
-    id: "1",
-    invoiceId: "INV-3011",
-    vendor: "Acme Corp",
-    amount: 12500,
-    dueDate: "2026-03-15",
-    submittedBy: "J. Smith",
-    status: "pending",
-  },
-  {
-    id: "2",
-    invoiceId: "INV-3012",
-    vendor: "CloudServe",
-    amount: 8400,
-    dueDate: "2026-03-18",
-    submittedBy: "M. Lee",
-    status: "pending",
-  },
-  {
-    id: "3",
-    invoiceId: "INV-3010",
-    vendor: "Office Supplies Co",
-    amount: 1200,
-    dueDate: "2026-03-10",
-    submittedBy: "A. Jones",
-    status: "approved",
-  },
-  {
-    id: "4",
-    invoiceId: "INV-3009",
-    vendor: "Consulting LLC",
-    amount: 18500,
-    dueDate: "2026-03-08",
-    submittedBy: "K. Park",
-    status: "rejected",
-  },
-];
+  invoiceId?: string;
+  vendor?: string;
+  amount?: number;
+  dueDate?: string;
+  submittedBy?: string;
+  status?: "pending" | "approved" | "rejected";
+};
 
 const formatCurrency = (n: number) => (n >= 1000 ? `$${(n / 1000).toFixed(1)}K` : `$${n}`);
 
@@ -70,8 +34,31 @@ export function InvoiceApprovalsView() {
   useL2Insights(ctx);
   useL2Recommendations(ctx);
 
-  const [items, setItems] = useState(STUB_ITEMS);
+  const { data: proj, loading } = useHydrateProjection<any>("finance");
+  const spineInvoices: InvoiceItem[] = useMemo(() => {
+    if (!proj) return [];
+    const raw = proj.invoices || proj.invoice || [];
+    return (Array.isArray(raw) ? raw : []).map((r: any) => ({
+      id: r.id || r.invoiceId || String(Math.random()),
+      invoiceId: r.invoiceId || r.invoice_id || r.id,
+      vendor: r.vendor || r.vendor_name || r.name || "Unknown",
+      amount: typeof r.amount === "number" ? r.amount : 0,
+      dueDate: r.dueDate || r.due_date || "",
+      submittedBy: r.submittedBy || r.submitted_by || r.owner || "",
+      status: r.status || "pending",
+    }));
+  }, [proj]);
+
+  const [localOverrides, setLocalOverrides] = useState<
+    Partial<Record<string, "approved" | "rejected">>
+  >({});
   const [acting, setActing] = useState<string | null>(null);
+
+  const items = useMemo(
+    () =>
+      spineInvoices.map((i) => ({ ...i, status: localOverrides[i.id] || i.status || "pending" })),
+    [spineInvoices, localOverrides]
+  );
 
   const pending = items.filter((i) => i.status === "pending");
   const approved = items.filter((i) => i.status === "approved");
@@ -80,10 +67,18 @@ export function InvoiceApprovalsView() {
   const setStatus = (id: string, status: "approved" | "rejected") => {
     setActing(id);
     setTimeout(() => {
-      setItems((prev) => prev.map((i) => (i.id === id ? { ...i, status } : i)));
+      setLocalOverrides((prev) => ({ ...prev, [id]: status }));
       setActing(null);
     }, 300);
   };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-64 text-muted-foreground">
+        <Loader2 className="w-5 h-5 animate-spin mr-2" /> Loading invoices...
+      </div>
+    );
+  }
 
   return (
     <div className="p-6 space-y-6 overflow-y-auto h-full">
@@ -115,7 +110,7 @@ export function InvoiceApprovalsView() {
                     {row.invoiceId} · {row.vendor}
                   </p>
                   <p className="text-xs text-muted-foreground">
-                    {formatCurrency(row.amount)} · Due {row.dueDate} · {row.submittedBy}
+                    {formatCurrency(row.amount || 0)} · Due {row.dueDate} · {row.submittedBy}
                   </p>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">

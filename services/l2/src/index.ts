@@ -54,39 +54,6 @@ const DEMO_INSIGHT_PERSONAL_TODAY: L2Insight = {
   createdAt: new Date().toISOString(),
 };
 
-const DEMO_RECOMMENDATIONS: L2Recommendation[] = [
-  {
-    id: "demo-rec-1",
-    title: "Schedule executive health check with Acme Corp",
-    description:
-      "NPS dropped 15 points over 60 days. 3 support escalations in the last week suggest growing frustration with API latency.",
-    evidenceRefs: [
-      { type: "signal", id: "sig-nps-drop" },
-      { type: "event", id: "evt-support-escalation" },
-    ],
-    evidenceSummary: "NPS trend + support ticket volume indicate churn risk",
-    status: "pending",
-    createdAt: new Date().toISOString(),
-    suggestedAction: "Schedule 30-min exec sync within 48 hours",
-    entity: { id: "acme-001", name: "Acme Corp", type: "account" },
-  },
-  {
-    id: "demo-rec-2",
-    title: "Auto-approve pipeline sync for Globex integration",
-    description:
-      "Globex connector has been stable for 90 days with zero errors. Policy allows auto-approval for connectors with >30 days clean history.",
-    evidenceRefs: [
-      { type: "connector", id: "globex-hubspot" },
-      { type: "policy", id: "pol-auto-approve-stable" },
-    ],
-    evidenceSummary: "Connector stability metrics exceed auto-approval threshold",
-    status: "pending",
-    createdAt: new Date().toISOString(),
-    suggestedAction: "Enable automatic sync approval for this connector",
-    entity: { id: "globex-001", name: "Globex Inc", type: "account" },
-  },
-];
-
 // ─── KV key helpers ──────────────────────────────────────────────────────────
 
 function kvInsightsKey(userId: string, viewId: string): string {
@@ -110,27 +77,6 @@ type DecisionMap = Record<
 function isDecisionMap(val: unknown): val is DecisionMap {
   return val !== null && typeof val === "object" && !Array.isArray(val);
 }
-
-/** Merge decision map from KV with demo recommendations */
-function mergeDecisionMapWithDemo(decisions: DecisionMap): L2Recommendation[] {
-  return DEMO_RECOMMENDATIONS.map((r) => {
-    const d = decisions[r.id];
-    if (!d) return r;
-    return {
-      ...r,
-      status: d.decision === "approve" ? "approved" : "rejected",
-      decidedAt: d.ts ? new Date(d.ts).toISOString() : new Date().toISOString(),
-      decidedBy: d.actor,
-      reason: d.reason,
-    };
-  });
-}
-
-// In-memory fallback when KV not bound (per-worker, lost on cold start)
-const memoryDecisions = new Map<
-  string,
-  { status: "approved" | "rejected"; decidedAt: string; decidedBy: string; reason?: string }
->();
 
 const app = new Hono<{ Bindings: Env }>();
 
@@ -210,7 +156,8 @@ app.get("/api/v1/l2/recommendations", async (c) => {
         if (Array.isArray(parsed)) {
           recs = parsed as L2Recommendation[];
         } else if (isDecisionMap(parsed)) {
-          recs = mergeDecisionMapWithDemo(parsed);
+          // Decision map without demo data — return decisions as empty
+          recs = [];
         } else {
           throw new Error("Unknown recs format");
         }
@@ -223,31 +170,13 @@ app.get("/api/v1/l2/recommendations", async (c) => {
 
         return c.json(recs.slice(0, limit));
       } catch {
-        /* fall through to demo */
+        /* fall through to empty */
       }
     }
   }
 
-  // 2. Demo data + in-memory decision overrides (when no KV)
-  let demoRecs = DEMO_RECOMMENDATIONS.map((r) => {
-    const mem = memoryDecisions.get(r.id);
-    if (mem) {
-      return {
-        ...r,
-        status: mem.status,
-        decidedAt: mem.decidedAt,
-        decidedBy: mem.decidedBy,
-        reason: mem.reason,
-      };
-    }
-    return r;
-  });
-  if (statusFilter) {
-    const statuses = statusFilter.split(",").map((s) => s.trim());
-    demoRecs = demoRecs.filter((r) => statuses.includes(r.status));
-  }
-
-  return c.json(demoRecs.slice(0, limit));
+  // 2. No KV data — return empty recommendations (real data comes from Spine)
+  return c.json([]);
 });
 
 // ─── POST /api/v1/l2/recommendations/:id/decision ───────────────────────────
@@ -293,11 +222,7 @@ app.post("/api/v1/l2/recommendations/:id/decision", async (c) => {
         reason: body.reason,
       };
       await kv.put(targetKey, JSON.stringify(decisions));
-      const merged = mergeDecisionMapWithDemo(decisions);
-      const rec = merged.find((r) => r.id === recId);
-      return c.json(
-        rec ?? { id: recId, status: body.decision === "approve" ? "approved" : "rejected" }
-      );
+      return c.json({ id: recId, status: body.decision === "approve" ? "approved" : "rejected" });
     }
 
     // Fallback: iterate existing keys
@@ -332,11 +257,10 @@ app.post("/api/v1/l2/recommendations/:id/decision", async (c) => {
             reason: body.reason,
           };
           await kv.put(key.name, JSON.stringify(decisions));
-          const merged = mergeDecisionMapWithDemo(decisions);
-          const rec = merged.find((r) => r.id === recId);
-          return c.json(
-            rec ?? { id: recId, status: body.decision === "approve" ? "approved" : "rejected" }
-          );
+          return c.json({
+            id: recId,
+            status: body.decision === "approve" ? "approved" : "rejected",
+          });
         }
       } catch {
         continue;
@@ -344,16 +268,7 @@ app.post("/api/v1/l2/recommendations/:id/decision", async (c) => {
     }
   }
 
-  // Not in KV — update in-memory for demo recs (persists until cold start)
-  if (DEMO_RECOMMENDATIONS.some((r) => r.id === recId)) {
-    memoryDecisions.set(recId, {
-      status: body.decision === "approve" ? "approved" : "rejected",
-      decidedAt: new Date().toISOString(),
-      decidedBy: userId,
-      reason: body.reason,
-    });
-  }
-
+  // Not in KV — nothing to update
   return c.body(null, 204);
 });
 
