@@ -11,7 +11,7 @@
 
 import { useEffect, useCallback } from "react";
 import { useL2Drawer } from "./l2-drawer-animated";
-import { useToast } from "@/hooks/use-toast";
+import { toast } from "sonner";
 import { mutate } from "swr";
 
 interface IngestionCompleteEvent {
@@ -35,7 +35,6 @@ interface SchemaDiscoveredEvent {
 
 export function useCognitiveTriggers() {
   const { openDrawer, isOpen } = useL2Drawer();
-  const { toast } = useToast();
 
   const triggerOnIngestion = useCallback(
     (event: IngestionCompleteEvent) => {
@@ -47,15 +46,18 @@ export function useCognitiveTriggers() {
       const completenessPercent = Math.round(event.completeness * 100);
       const isLowCompleteness = completenessPercent < 80;
 
-      // Show toast notification using local ToastOptions
-      toast({
-        title: `Data Ingested: ${completenessPercent}% Complete`,
-        description:
-          event.missingFields.length > 0
-            ? `${event.missingFields.length} fields need attention`
-            : "All fields mapped successfully",
-        variant: isLowCompleteness ? "destructive" : "default",
-      });
+      if (isLowCompleteness) {
+        toast.warning(`Data Ingested: ${completenessPercent}% Complete`, {
+          description:
+            event.missingFields.length > 0
+              ? `${event.missingFields.length} fields need attention`
+              : "All fields mapped successfully",
+        });
+      } else {
+        toast.success(`Data Ingested: ${completenessPercent}% Complete`, {
+          description: "All fields mapped successfully",
+        });
+      }
 
       // Auto-open drawer for incomplete data (>20% missing)
       if (isLowCompleteness) {
@@ -69,40 +71,39 @@ export function useCognitiveTriggers() {
         }, 500);
       }
     },
-    [isOpen, openDrawer, toast]
+    [isOpen, openDrawer]
   );
 
   const triggerOnSchemaDiscovery = useCallback(
     (event: SchemaDiscoveredEvent) => {
       if (isOpen) return;
 
-      toast({
-        title: "Schema Discovered",
+      toast(`Schema Discovered`, {
         description: `${event.fields.length} fields found in ${event.entityType}`,
-        variant: "default",
       });
     },
-    [isOpen, toast] // Added isOpen to deps
+    [isOpen]
   );
 
-  const triggerOnGeneralEvent = useCallback(
-    (event: any) => {
-      toast({
-        title: event.title || "System Update",
+  const triggerOnGeneralEvent = useCallback((event: any) => {
+    if (event.severity === "critical") {
+      toast.error(event.title || "System Update", {
         description: event.message,
-        variant: event.severity === "critical" ? "destructive" : "default",
       });
+    } else {
+      toast(event.title || "System Update", {
+        description: event.message,
+      });
+    }
 
-      // Refresh specific sub-systems based on event type
-      if (event.type === "user_invited") {
-        mutate("/api/admin/users");
-      }
-      if (event.type === "billing_alert") {
-        mutate("/api/admin/billing");
-      }
-    },
-    [toast]
-  );
+    // Refresh specific sub-systems based on event type
+    if (event.type === "user_invited") {
+      mutate("/api/admin/users");
+    }
+    if (event.type === "billing_alert") {
+      mutate("/api/admin/billing");
+    }
+  }, []);
 
   return {
     triggerOnIngestion,

@@ -26,7 +26,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { useToast } from "@/hooks/use-toast";
+import { toast } from "sonner";
 
 type AdminUser = {
   id: string;
@@ -54,7 +54,6 @@ function initials(name: string) {
 }
 
 export function UsersAdminPage() {
-  const { toast } = useToast();
   const { data: usersRes, loading, error, reload } = useAdminApi<UsersResponse>("/api/admin/users");
   const { data: rolesRes } = useAdminApi<RolesResponse>("/api/admin/roles");
 
@@ -287,8 +286,7 @@ export function UsersAdminPage() {
                       }),
                     });
                     if (!res.ok) throw new Error(`Invite failed (${res.status})`);
-                    toast({
-                      title: "Invite sent",
+                    toast.success("Invite sent", {
                       description: `Invitation sent to ${inviteEmail.trim()}.`,
                     });
                     setInviteOpen(false);
@@ -296,10 +294,8 @@ export function UsersAdminPage() {
                     setInviteEmail("");
                     reload();
                   } catch (e: any) {
-                    toast({
-                      title: "Invite failed",
+                    toast.error("Invite failed", {
                       description: e?.message ?? "Failed",
-                      type: "error",
                     });
                   } finally {
                     setInviteLoading(false);
