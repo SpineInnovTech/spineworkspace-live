@@ -5,7 +5,7 @@
  */
 import { useState, useMemo } from "react";
 import { ChevronLeft, ChevronRight, Plus, Clock, Video, Users, Loader2 } from "lucide-react";
-import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
+import { useWorkspaceEntities } from "@/hooks/use-workspace-entities";
 
 interface CalendarEvent {
   id: string;
@@ -68,12 +68,11 @@ export function CalendarView() {
   const [selectedDate, setSelectedDate] = useState(todayStr);
   const [typeFilter, setTypeFilter] = useState("all");
 
-  const { data: proj, loading } = useHydrateProjection<any>("bizops");
+  const { data: raw, isLoading: loading } = useWorkspaceEntities("calendar_event");
 
   const events: CalendarEvent[] = useMemo(() => {
-    if (!proj) return [];
-    const raw = proj.calendar_events || proj.calendar_event || proj.events || [];
-    return (Array.isArray(raw) ? raw : []).map((r: any) => ({
+    if (!raw || raw.length === 0) return [];
+    return raw.map((r: any) => ({
       id: r.id || String(Math.random()),
       title: r.title || r.name || "Untitled event",
       date: (r.date || r.start_date || "").slice(0, 10),
@@ -85,7 +84,7 @@ export function CalendarView() {
       account: r.account || r.account_name || undefined,
       location: r.location || undefined,
     }));
-  }, [proj]);
+  }, [raw]);
 
   const week = useMemo(() => getWeekForDate(new Date(selectedDate)), [selectedDate]);
 
