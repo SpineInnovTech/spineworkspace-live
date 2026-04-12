@@ -1,48 +1,50 @@
-name: Deploy to Cloudflare (Best Practices)
+name: Deploy Frontend to Cloudflare (Best Practices)
+
+# NOTE: Worker deployment is now handled by deploy-workers.yml (selective).
+# This workflow handles FRONTEND (Cloudflare Pages) deployment only.
+# The workers job below only runs on manual workflow_dispatch with target=workers.
 
 on:
   push:
     branches: [main, staging]
     paths:
-      - 'apps/web/**'
-      - 'services/**'
-      - 'packages/**'
-      - 'pnpm-lock.yaml'
-      - '.github/workflows/deploy-cloudflare.yml'
+      - "apps/web/**"
+      - "packages/**"
+      - ".github/workflows/deploy-cloudflare.yml"
   workflow_dispatch:
     inputs:
       target:
-        description: 'Deployment target'
+        description: "Deployment target"
         required: true
-        default: 'frontend'
+        default: "frontend"
         type: choice
         options:
           - frontend
           - workers
           - all
       deploy_method:
-        description: 'Frontend: direct_upload (GHA builds) or cloudflare_git (Cloudflare builds, secrets in dashboard)'
+        description: "Frontend: direct_upload (GHA builds) or cloudflare_git (Cloudflare builds, secrets in dashboard)"
         required: false
-        default: 'direct_upload'
+        default: "direct_upload"
         type: choice
         options:
           - direct_upload
           - cloudflare_git
       environment:
-        description: 'Environment'
+        description: "Environment"
         required: true
-        default: 'production'
+        default: "production"
         type: choice
         options:
           - production
           - staging
       skip_tests:
-        description: 'Skip tests (emergency only)'
+        description: "Skip tests (emergency only)"
         required: false
         default: false
         type: boolean
       dry_run:
-        description: 'Dry run (validate only)'
+        description: "Dry run (validate only)"
         required: false
         default: false
         type: boolean
@@ -56,7 +58,7 @@ permissions:
   actions: write
 
 env:
-  NODE_VERSION: '20'
+  NODE_VERSION: "20"
 
 jobs:
   # ============================================================================
@@ -79,7 +81,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
-          cache: 'pnpm'
+          cache: "pnpm"
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -94,7 +96,7 @@ jobs:
         env:
           VITE_SUPABASE_URL: https://placeholder.supabase.co
           VITE_SUPABASE_ANON_KEY: placeholder
-          VITE_API_BASE_URL: ''
+          VITE_API_BASE_URL: ""
 
       - name: Build summary
         run: |
@@ -130,7 +132,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
-          cache: 'pnpm'
+          cache: "pnpm"
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -202,7 +204,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
-          cache: 'pnpm'
+          cache: "pnpm"
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -294,7 +296,7 @@ jobs:
       - name: Health Check
         run: |
           ENV="${{ github.event.inputs.environment || (github.ref == 'refs/heads/main' && 'production' || 'staging') }}"
-          
+
           if [[ "$ENV" == "production" ]]; then
             ENDPOINTS=(
               "https://app.integratewise.ai/deployment.json"

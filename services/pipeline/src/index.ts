@@ -13,6 +13,7 @@
  */
 import { createClient } from "@supabase/supabase-js";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import type { PipelineQueueMessage } from "@integratewise/types";
 import normalizerWorker from "../../normalizer/src/index";
 import spineWorker, {
   getSpineTarget,
@@ -690,7 +691,18 @@ export default {
     return normalizerWorker.fetch(request, env);
   },
 
-  async queue(batch: MessageBatch<any>, env: Env): Promise<void> {
+  /**
+   * Queue consumer handles two queue bindings:
+   *  - "pipeline-process": PipelineQueueMessage records for the 8-stage normalizer
+   *  - "accelerator-trigger": lightweight spine_write events for metric computation
+   *
+   * Both are routed through the same handler — the queue name discriminator
+   * determines which path executes.
+   */
+  async queue(
+    batch: MessageBatch<PipelineQueueMessage | Record<string, unknown>>,
+    env: Env
+  ): Promise<void> {
     const queueName = (batch as any).queue;
 
     // Accelerator triggers: compute domain metrics from spine data
@@ -736,10 +748,14 @@ export default {
     }
 
     // Standard pipeline processing (normalizer)
+    // Env cast needed: pipeline Env binds D1 as CACHE_DB, normalizer expects D1
     const normalizerEnv: Env = {
       ...env,
       D1: env.CACHE_DB,
     };
-    return normalizerWorker.queue(batch, normalizerEnv as any);
+    return normalizerWorker.queue(
+      batch as MessageBatch<PipelineQueueMessage>,
+      normalizerEnv as any
+    );
   },
 };

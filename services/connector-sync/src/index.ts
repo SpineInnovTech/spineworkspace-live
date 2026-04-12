@@ -20,6 +20,111 @@ import { Hono } from "hono";
 import { cors } from "hono/cors";
 import type { SyncQueueMessage } from "@integratewise/types";
 
+// ───────────────────────────────────────────────────────────────────────
+// Sync Checkpoints — Durable cursor tracking in Supabase
+// ───────────────────────────────────────────────────────────────────────
+
+/**
+ * Write a new sync checkpoint to the sync_checkpoints table.
+ * Non-blocking — failures are logged but don't interrupt the sync.
+ * Returns the checkpoint ID for later updates.
+ */
+async function writeSyncCheckpoint(
+  env: Bindings,
+  params: {
+    tenantId: string;
+    provider: string;
+    entityType: string;
+    phase: string;
+    jobId: string;
+    cursor?: string;
+  }
+): Promise<string | null> {
+  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) return null;
+
+  const id = crypto.randomUUID();
+  const now = new Date().toISOString();
+
+  try {
+    const res = await fetch(`${env.SUPABASE_URL}/rest/v1/sync_checkpoints`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+        Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
+        Prefer: "return=minimal",
+      },
+      body: JSON.stringify({
+        id,
+        tenant_id: params.tenantId,
+        provider: params.provider,
+        entity_type: params.entityType,
+        phase: params.phase,
+        cursor_value: params.cursor || null,
+        records_processed: 0,
+        records_written: 0,
+        records_quarantined: 0,
+        job_id: params.jobId,
+        started_at: now,
+        status: "in_progress",
+        created_at: now,
+        updated_at: now,
+      }),
+    });
+    if (!res.ok) {
+      console.warn(`[ConnectorSync] Checkpoint write failed: ${res.status}`);
+      return null;
+    }
+    return id;
+  } catch (err) {
+    console.warn(
+      `[ConnectorSync] Checkpoint write failed (non-fatal):`,
+      err instanceof Error ? err.message : err
+    );
+    return null;
+  }
+}
+
+/**
+ * Update an existing sync checkpoint with progress or completion.
+ * Non-blocking — failures are logged but don't interrupt the sync.
+ */
+async function updateSyncCheckpoint(
+  env: Bindings,
+  checkpointId: string,
+  updates: {
+    records_processed?: number;
+    records_written?: number;
+    cursor_value?: string | null;
+    status?: "in_progress" | "completed" | "failed" | "partial";
+    error?: string;
+    completed_at?: string;
+  }
+): Promise<void> {
+  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) return;
+
+  try {
+    await fetch(`${env.SUPABASE_URL}/rest/v1/sync_checkpoints?id=eq.${checkpointId}`, {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+        Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
+        Prefer: "return=minimal",
+      },
+      body: JSON.stringify({
+        ...updates,
+        updated_at: new Date().toISOString(),
+      }),
+    });
+  } catch (err) {
+    console.warn(
+      `[ConnectorSync] Checkpoint update failed (non-fatal):`,
+      err instanceof Error ? err.message : err
+    );
+  }
+}
+
 type Bindings = {
   SYNC_QUEUE: Queue;
   PIPELINE_QUEUE: Queue;
@@ -397,6 +502,16 @@ async function processSyncJob(job: SyncQueueMessage, env: Bindings): Promise<voi
   let lastFullEntityCursor = existingStatus?.last_full_entity_cursor;
 
   for (const entityType of entities) {
+    // Write a durable sync checkpoint before starting this entity type
+    const checkpointId = await writeSyncCheckpoint(env, {
+      tenantId,
+      provider,
+      entityType,
+      phase: job.phase || "delta",
+      jobId: job.job_id,
+      cursor: job.cursor,
+    });
+
     try {
       const entityCursor =
         job.cursor ||
@@ -460,9 +575,29 @@ async function processSyncJob(job: SyncQueueMessage, env: Bindings): Promise<voi
         console.log(
           `[ConnectorSync] ${provider}/${entityType}: ${synced} entities for tenant ${tenantId}`
         );
+
+        // Update durable checkpoint with progress
+        if (checkpointId) {
+          await updateSyncCheckpoint(env, checkpointId, {
+            records_processed: synced,
+            records_written: synced,
+            cursor_value: nextCursor || null,
+            status: nextCursor ? "partial" : "completed",
+            ...(nextCursor ? {} : { completed_at: new Date().toISOString() }),
+          });
+        }
       } else {
         const errText = await res.text().catch(() => "Unknown error");
         console.error(`[ConnectorSync] ${provider}/${entityType} failed: ${res.status} ${errText}`);
+
+        // Mark checkpoint as failed
+        if (checkpointId) {
+          await updateSyncCheckpoint(env, checkpointId, {
+            status: "failed",
+            error: `HTTP ${res.status}: ${errText.slice(0, 200)}`,
+            completed_at: new Date().toISOString(),
+          });
+        }
 
         if (res.status === 401 || res.status === 403) {
           await updateStatus(env.CONNECTOR_STATUS, tenantId, provider, {
@@ -476,6 +611,15 @@ async function processSyncJob(job: SyncQueueMessage, env: Bindings): Promise<voi
       }
     } catch (err: any) {
       console.error(`[ConnectorSync] ${provider}/${entityType} error: ${err.message}`);
+
+      // Mark checkpoint as failed on exception
+      if (checkpointId) {
+        await updateSyncCheckpoint(env, checkpointId, {
+          status: "failed",
+          error: err.message?.slice(0, 200),
+          completed_at: new Date().toISOString(),
+        });
+      }
     }
   }
 
