@@ -70,12 +70,26 @@ export const FLOW_TYPE_ROUTING = {
 // VARIABLE: Schema Configuration (per Department/Industry)
 // =============================================================================
 
+/**
+ * TenantSchemaConfig — TypeScript projection of `tenant_spine_config` table (SSOT).
+ *
+ * Post-migration 079: `tenant_spine_config` is the single source of truth for
+ * tenant schema. The old `tenant_schema_configs` table was never created in
+ * production and all references are converged here.
+ */
 export interface TenantSchemaConfig {
   tenantId: string;
   domains: string[]; // ["SALES", "SERVICE", "CUSTOMER_SUCCESS"]
   industry?: string; // "SaaS", "Retail", etc.
-  allowedEntityTypes: string[]; // Derived from domains
+  allowedEntityTypes: string[]; // Materialized from domains + industry
+  connectorConfigs: Record<string, ConnectorProviderConfig>; // Per-connector settings
   fieldBindings: FieldBinding[];
+}
+
+export interface ConnectorProviderConfig {
+  entityTypes: string[];
+  flowType: "A" | "B" | "C";
+  enabled: boolean;
 }
 
 export interface FieldBinding {

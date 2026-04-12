@@ -2,7 +2,7 @@
  * Universal Connector Sync Service
  *
  * Scheduled + on-demand sync for ALL connector providers.
- * SCHEMA-DRIVEN: Entity types are resolved from tenant_schema_configs.
+ * SCHEMA-DRIVEN: Entity types are resolved from tenant_spine_config.
  * The schema is the SSOT — if it doesn't define the entity type, we don't sync it.
  *
  * Data Flow: Schema Config → Provider API → Pipeline Queue → 8-stage pipeline → Spine
@@ -27,7 +27,7 @@ type Bindings = {
   PIPELINE: Fetcher;
   ENVIRONMENT: string;
   FULL_SYNC_DELAY_DAYS?: string;
-  // Supabase access — for reading tenant_schema_configs (schema-driven sync)
+  // Supabase access — for reading tenant_spine_config (schema-driven sync)
   DATABASE_URL?: string;
   SUPABASE_URL?: string;
   SUPABASE_SERVICE_ROLE_KEY?: string;
@@ -118,7 +118,7 @@ function getFullSyncDelayMs(env: Bindings): number {
 /**
  * PROVIDER_ENTITY_MAP — defines what entity types each provider CAN provide.
  * This is the CAPABILITY map, not the extraction list.
- * Actual extraction is the intersection of this map with tenant_schema_configs.
+ * Actual extraction is the intersection of this map with tenant_spine_config.
  */
 const PROVIDER_ENTITY_MAP: Record<ProviderType, string[]> = {
   hubspot: ["contact", "account", "deal"],
@@ -155,10 +155,10 @@ const PROVIDER_ENTITY_MAP: Record<ProviderType, string[]> = {
 // ───────────────────────────────────────────────────────────────────────
 
 /**
- * Resolve entity types for a tenant+provider by reading tenant_schema_configs.
+ * Resolve entity types for a tenant+provider by reading tenant_spine_config.
  * Returns the intersection of what the schema allows and what the provider can supply.
  *
- * If no schema config exists (or no DB access), falls back to PROVIDER_ENTITY_MAP.
+ * If no spine config exists (or no DB access), falls back to PROVIDER_ENTITY_MAP.
  * This fallback ensures the service works even before schema is configured,
  * but the schema is the authoritative source once configured.
  */
@@ -181,13 +181,13 @@ async function resolveSchemaEntityTypes(
 
     const rows = await sql`
       SELECT connector_configs, allowed_entity_types
-      FROM tenant_schema_configs
+      FROM tenant_spine_config
       WHERE tenant_id = ${tenantId}
       LIMIT 1
     `;
 
     if (!rows || rows.length === 0) {
-      // No schema config yet — fall back to provider capabilities
+      // No spine config yet — fall back to provider capabilities
       return providerCapabilities;
     }
 
@@ -214,7 +214,7 @@ async function resolveSchemaEntityTypes(
     // Schema exists but has no entity types configured
     return providerCapabilities;
   } catch (err) {
-    console.error(`[ConnectorSync] Failed to read schema for tenant ${tenantId}:`, err);
+    console.error(`[ConnectorSync] Failed to read spine config for tenant ${tenantId}:`, err);
     // On error, fall back to provider capabilities
     return providerCapabilities;
   }
@@ -265,7 +265,7 @@ app.post("/api/sync/:tenantId", async (c) => {
 
   // Schema-driven entity resolution:
   // 1. If caller provides explicit entities, use those (they should be pre-filtered by schema)
-  // 2. Otherwise, resolve from tenant_schema_configs
+  // 2. Otherwise, resolve from tenant_spine_config
   const entities =
     body.entities && body.entities.length > 0
       ? body.entities
@@ -365,7 +365,7 @@ async function processSyncJob(job: SyncJob, env: Bindings): Promise<void> {
   if (entities.length === 0) {
     console.warn(
       `[ConnectorSync] No entity types for ${provider} (tenant ${tenantId}). ` +
-        `Check tenant_schema_configs.`
+        `Check tenant_spine_config.`
     );
     return;
   }
