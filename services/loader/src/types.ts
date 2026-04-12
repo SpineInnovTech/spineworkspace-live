@@ -65,14 +65,25 @@ export interface ServiceBinding {
 }
 
 /**
- * Schema config row from `tenant_schema_configs` table.
- * Stores allowed entity types and connector configs per tenant.
+ * Schema config row from `tenant_spine_config` table (SSOT).
+ *
+ * Post-migration 079: tenant_spine_config is the single source of truth
+ * for tenant schema. The old `tenant_schema_configs` table was never created
+ * in production and all references are now converged here.
+ *
+ * - `domains` + `industry` define the tenant's shape
+ * - `allowed_entity_types` is materialized at onboarding time
+ * - `connector_configs` stores per-connector settings
  */
-export interface TenantSchemaConfig {
+export interface TenantSpineConfig {
   tenant_id: string;
-  domain: string;
+  domains: string[];
   industry?: string;
-  department?: string;
+  company_size?: string;
+  user_type?: string;
+  org_type?: string;
+  schema_version: string;
+  active_ctx?: string;
   allowed_entity_types: string[];
   connector_configs: Record<
     string,
@@ -82,6 +93,7 @@ export interface TenantSchemaConfig {
       enabled: boolean;
     }
   >;
-  depth_matrix: Record<string, any>;
-  updated_at: string;
+  connected_connectors?: string[];
+  depth_matrix_snapshot?: Record<string, any>;
+  updated_at?: string;
 }

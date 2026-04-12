@@ -22,6 +22,30 @@
 export interface SpineConfigShape {
   entity_types: string[];
   priority_fields: Record<string, string[]>;
+  /** Field-level policy per entity type (optional — extends priority_fields) */
+  field_policies?: Record<string, EntityFieldPolicy>;
+}
+
+/**
+ * Field-level schema policy for an entity type.
+ *
+ * This formalizes what "schema decides what survives" means at the field level:
+ * - required_fields: Must be present after extraction. Pipeline quarantines if missing.
+ * - allowed_fields: Only these fields survive S5 Extract. Everything else is pruned.
+ *   (Derived from priority_fields if not explicitly set.)
+ * - canonical_mapping: Maps provider field names to canonical field names.
+ *   e.g., { "properties.firstname": "first_name", "properties.hs_object_id": "external_id" }
+ * - sensitivity: Fields marked 'pii' get special handling (masking, audit, etc.)
+ * - searchable: Fields indexed for workspace search.
+ * - ai_readable: Fields the Twin can reference. Storage-only fields are excluded.
+ */
+export interface EntityFieldPolicy {
+  required_fields: string[];
+  allowed_fields: string[];
+  canonical_mapping?: Record<string, string>;
+  sensitivity?: Record<string, "public" | "internal" | "pii">;
+  searchable?: string[];
+  ai_readable?: string[];
 }
 
 /** Industry-specific overrides */
@@ -38,6 +62,8 @@ export interface ResolvedSchema {
   version: string;
   entity_types: string[];
   priority_fields: Record<string, string[]>;
+  /** Field-level policies per entity type (extends priority_fields) */
+  field_policies?: Record<string, EntityFieldPolicy>;
   /** When the schema was resolved */
   resolved_at: string;
 }
@@ -1902,6 +1928,284 @@ export const ORGANIC_CAPABILITY_MAP: Record<string, OrganicCapability[]> = {
     },
   ],
 };
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// DEFAULT FIELD POLICIES — Core entity types from connector providers
+// ═══════════════════════════════════════════════════════════════════════════════
+//
+// These define the field-level contract for entities that enter via Flow A
+// (external connectors). They govern:
+//   - What fields MUST exist (required_fields) → quarantine if missing
+//   - What fields MAY exist (allowed_fields) → everything else pruned at S5
+//   - How provider fields map to canonical names (canonical_mapping)
+//   - Sensitivity classification for compliance
+//   - Which fields are searchable in the workspace
+//   - Which fields the Digital Twin can read
+//
+// The priority_fields in DOMAIN_SPINE_CONFIG are a subset — they define what
+// the BFF exposes to the UI. Field policies are the superset used by the
+// 8-stage pipeline for extraction, validation, and storage.
+//
+
+export const DEFAULT_FIELD_POLICIES: Record<string, EntityFieldPolicy> = {
+  account: {
+    required_fields: ["external_id", "name"],
+    allowed_fields: [
+      "external_id",
+      "name",
+      "owner_id",
+      "owner_name",
+      "segment",
+      "industry_vertical",
+      "industry_sub_sector",
+      "health_score",
+      "health_score_trend",
+      "renewal_risk_level",
+      "arr",
+      "acv",
+      "mrr",
+      "contract_type",
+      "contract_start_date",
+      "contract_end_date",
+      "renewal_date",
+      "days_to_renewal",
+      "employee_count",
+      "geography",
+      "website",
+      "customer_annual_revenue",
+      "engagement_cadence",
+      "last_engagement_date",
+      "next_engagement_due",
+      "executive_sponsor_customer",
+      "executive_sponsor_internal",
+      "status",
+      "lifecycle_stage",
+      "created_at",
+      "updated_at",
+    ],
+    canonical_mapping: {
+      // HubSpot
+      "properties.name": "name",
+      "properties.hs_object_id": "external_id",
+      "properties.industry": "industry_vertical",
+      "properties.annualrevenue": "customer_annual_revenue",
+      "properties.numberofemployees": "employee_count",
+      "properties.website": "website",
+      "properties.lifecyclestage": "lifecycle_stage",
+      // Salesforce
+      Name: "name",
+      Id: "external_id",
+      Industry: "industry_vertical",
+      AnnualRevenue: "customer_annual_revenue",
+      NumberOfEmployees: "employee_count",
+      Website: "website",
+    },
+    sensitivity: {
+      name: "internal",
+      customer_annual_revenue: "internal",
+      arr: "internal",
+      acv: "internal",
+    },
+    searchable: ["name", "industry_vertical", "geography", "segment", "owner_name"],
+    ai_readable: [
+      "name",
+      "health_score",
+      "renewal_risk_level",
+      "arr",
+      "days_to_renewal",
+      "segment",
+      "industry_vertical",
+      "engagement_cadence",
+      "last_engagement_date",
+    ],
+  },
+
+  contact: {
+    required_fields: ["external_id", "full_name"],
+    allowed_fields: [
+      "external_id",
+      "full_name",
+      "first_name",
+      "last_name",
+      "email",
+      "phone",
+      "title",
+      "role",
+      "account_id",
+      "account_name",
+      "owner_id",
+      "owner_name",
+      "lifecycle_stage",
+      "lead_status",
+      "last_contacted_at",
+      "last_activity_at",
+      "created_at",
+      "updated_at",
+    ],
+    canonical_mapping: {
+      // HubSpot
+      "properties.firstname": "first_name",
+      "properties.lastname": "last_name",
+      "properties.email": "email",
+      "properties.phone": "phone",
+      "properties.jobtitle": "title",
+      "properties.hs_object_id": "external_id",
+      "properties.lifecyclestage": "lifecycle_stage",
+      // Salesforce
+      FirstName: "first_name",
+      LastName: "last_name",
+      Email: "email",
+      Phone: "phone",
+      Title: "title",
+      Id: "external_id",
+    },
+    sensitivity: {
+      email: "pii",
+      phone: "pii",
+      full_name: "pii",
+      first_name: "pii",
+      last_name: "pii",
+    },
+    searchable: ["full_name", "email", "title", "account_name"],
+    ai_readable: ["full_name", "title", "role", "account_name", "lifecycle_stage"],
+  },
+
+  deal: {
+    required_fields: ["external_id", "name"],
+    allowed_fields: [
+      "external_id",
+      "name",
+      "amount",
+      "currency",
+      "stage",
+      "pipeline",
+      "probability",
+      "close_date",
+      "expected_close_date",
+      "account_id",
+      "account_name",
+      "owner_id",
+      "owner_name",
+      "deal_type",
+      "source",
+      "created_at",
+      "updated_at",
+    ],
+    canonical_mapping: {
+      "properties.dealname": "name",
+      "properties.amount": "amount",
+      "properties.dealstage": "stage",
+      "properties.pipeline": "pipeline",
+      "properties.closedate": "close_date",
+      "properties.hs_object_id": "external_id",
+      Name: "name",
+      Amount: "amount",
+      StageName: "stage",
+      CloseDate: "close_date",
+      Id: "external_id",
+    },
+    sensitivity: {
+      amount: "internal",
+    },
+    searchable: ["name", "account_name", "stage", "owner_name"],
+    ai_readable: ["name", "amount", "stage", "probability", "close_date", "account_name"],
+  },
+
+  ticket: {
+    required_fields: ["external_id", "subject"],
+    allowed_fields: [
+      "external_id",
+      "subject",
+      "description",
+      "status",
+      "priority",
+      "category",
+      "type",
+      "account_id",
+      "account_name",
+      "contact_id",
+      "contact_name",
+      "assignee_id",
+      "assignee_name",
+      "source_channel",
+      "created_at",
+      "updated_at",
+      "resolved_at",
+      "first_response_at",
+      "sla_status",
+    ],
+    canonical_mapping: {
+      "properties.subject": "subject",
+      "properties.content": "description",
+      "properties.hs_pipeline_stage": "status",
+      "properties.hs_ticket_priority": "priority",
+      "properties.hs_object_id": "external_id",
+      Subject: "subject",
+      Description: "description",
+      Status: "status",
+      Priority: "priority",
+      Id: "external_id",
+    },
+    sensitivity: {
+      description: "internal",
+    },
+    searchable: ["subject", "account_name", "status", "priority", "assignee_name"],
+    ai_readable: ["subject", "status", "priority", "sla_status", "account_name"],
+  },
+
+  engagement: {
+    required_fields: ["external_id", "type"],
+    allowed_fields: [
+      "external_id",
+      "type",
+      "subject",
+      "body_preview",
+      "direction",
+      "channel",
+      "account_id",
+      "account_name",
+      "contact_id",
+      "contact_name",
+      "owner_id",
+      "owner_name",
+      "sentiment_score",
+      "outcome",
+      "occurred_at",
+      "duration_minutes",
+      "created_at",
+      "updated_at",
+    ],
+    canonical_mapping: {
+      "properties.hs_engagement_type": "type",
+      "properties.hs_timestamp": "occurred_at",
+      "properties.hs_object_id": "external_id",
+    },
+    sensitivity: {
+      body_preview: "internal",
+    },
+    searchable: ["subject", "account_name", "contact_name", "type"],
+    ai_readable: ["type", "subject", "sentiment_score", "outcome", "account_name", "occurred_at"],
+  },
+};
+
+/**
+ * Get field policy for an entity type.
+ * Returns the default policy if one exists, or a permissive fallback.
+ * Used by pipeline S5 (Extract) and S6 (Validate) stages.
+ */
+export function getFieldPolicy(entityType: string): EntityFieldPolicy {
+  const policy = DEFAULT_FIELD_POLICIES[entityType.toLowerCase()];
+  if (policy) return policy;
+
+  // Permissive fallback for entity types without explicit policy:
+  // Allow any fields, require only external_id and name.
+  return {
+    required_fields: ["external_id", "name"],
+    allowed_fields: [], // Empty = no pruning (all fields pass through)
+    searchable: ["name"],
+    ai_readable: ["name"],
+  };
+}
 
 // ═══════════════════════════════════════════════════════════════════════════════
 // SCHEMA RESOLVER FUNCTIONS

@@ -14,16 +14,17 @@ export interface ServiceBinding {
 
 export interface ConnectorConfig {
   entityTypes: string[];
-  flowType: 'A' | 'B' | 'C';
+  flowType: "A" | "B" | "C";
   enabled: boolean;
 }
 
-export interface TenantSchemaConfig {
+export interface TenantSpineConfig {
   tenantId: string;
-  domain: string;
+  domains: string[];
   industry?: string;
-  department?: string;
+  schemaVersion: string;
   allowedEntityTypes: string[];
   connectorConfigs: Record<string, ConnectorConfig>;
-  depthMatrix: Record<string, any>;
+  connectedConnectors?: string[];
+  depthMatrixSnapshot?: Record<string, any>;
 }

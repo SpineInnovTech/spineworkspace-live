@@ -7,7 +7,7 @@
  * - Scheduled polling (cron safety net — discovers unsynced connectors)
  *
  * ARCHITECTURAL PRINCIPLE:
- *   The SCHEMA drives everything. Only entity types defined in tenant_schema_configs
+ *   The SCHEMA drives everything. Only entity types defined in tenant_spine_config
  *   get extracted. No placeholders, no guessing. The schema is the SSOT for what
  *   the user needs — this is what makes IntegrateWise a Knowledge Workspace,
  *   not an ETL tool.
@@ -15,7 +15,7 @@
 
 import { Hono } from "hono";
 import { z } from "zod";
-import type { Env as LoaderEnv, TenantSchemaConfig } from "./types";
+import type { Env as LoaderEnv, TenantSpineConfig } from "./types";
 import { getValidAccessToken, TokenExpiredError } from "../../connector/src/token-refresh";
 import { universalSync } from "@integratewise/connectors";
 import type { SyncOptions } from "@integratewise/connectors";
@@ -88,6 +88,8 @@ async function saveJob(env: LoaderEnv, job: CreamyJob): Promise<void> {
  * Read the tenant's schema config to determine which entity types are allowed
  * for a given connector. The schema is the SSOT — if it doesn't define the
  * entity type, we don't extract it.
+ *
+ * Reads from `tenant_spine_config` (the unified table, post-migration 079).
  */
 async function getSchemaEntityTypes(
   env: LoaderEnv,
@@ -100,19 +102,19 @@ async function getSchemaEntityTypes(
 
     const rows = await sql`
       SELECT connector_configs, allowed_entity_types
-      FROM tenant_schema_configs
+      FROM tenant_spine_config
       WHERE tenant_id = ${tenantId}
       LIMIT 1
     `;
 
     if (!rows || rows.length === 0) {
       console.warn(
-        `[Loader] No schema config for tenant ${tenantId} — cannot determine entity types`
+        `[Loader] No spine config for tenant ${tenantId} — cannot determine entity types`
       );
       return [];
     }
 
-    const config = rows[0] as TenantSchemaConfig;
+    const config = rows[0] as TenantSpineConfig;
 
     // Check connector-specific config first
     const connectorConfig = config.connector_configs?.[connector];
@@ -126,11 +128,11 @@ async function getSchemaEntityTypes(
     }
 
     console.warn(
-      `[Loader] Schema config for tenant ${tenantId} has no entity types for ${connector}`
+      `[Loader] Spine config for tenant ${tenantId} has no entity types for ${connector}`
     );
     return [];
   } catch (err) {
-    console.error(`[Loader] Failed to read schema config for tenant ${tenantId}:`, err);
+    console.error(`[Loader] Failed to read spine config for tenant ${tenantId}:`, err);
     return [];
   }
 }
@@ -471,7 +473,7 @@ async function processCreamyLayer(
 
 /**
  * Process background sync — Stage 2 (Needed/Delta).
- * Schema-driven: reads tenant_schema_configs to determine entity types.
+ * Schema-driven: reads tenant_spine_config to determine entity types.
  */
 async function processBackgroundSync(
   env: LoaderEnv,
