@@ -18,6 +18,7 @@ import { z } from "zod";
 import type { Env as LoaderEnv, TenantSpineConfig } from "./types";
 import { getValidAccessToken, TokenExpiredError } from "../../connector/src/token-refresh";
 import { universalSync } from "@integratewise/connectors";
+import type { PipelineQueueMessage } from "@integratewise/types";
 import type { SyncOptions } from "@integratewise/connectors";
 
 // ───────────────────────────────────────────────────────────────────────
@@ -432,7 +433,8 @@ async function processCreamyLayer(
   // Send extracted data to Pipeline queue for 8-stage processing
   if (env.PIPELINE_QUEUE && extracted.length > 0) {
     for (const record of extracted) {
-      const pipelineMsg = {
+      const pipelineMsg: PipelineQueueMessage = {
+        message_version: 1,
         stage: "analyze", // Start at Stage 1 (S1)
         source: connector,
         source_type: "loader_creamy",
@@ -449,10 +451,11 @@ async function processCreamyLayer(
           received_at: new Date().toISOString(),
           extracted_at: new Date().toISOString(),
           loader_job_id: job.jobId,
+          phase: "creamy",
         },
       };
 
-      await env.PIPELINE_QUEUE.send(pipelineMsg as any);
+      await env.PIPELINE_QUEUE.send(pipelineMsg);
     }
 
     console.log(`[Loader] Sent ${extracted.length} records to pipeline for processing`);
@@ -557,11 +560,18 @@ async function processBackgroundSync(
 
   // Send to pipeline
   if (env.PIPELINE_QUEUE && records.length > 0) {
+    // Normalize phase for contract: "needed" → "full" (they're semantically equivalent)
+    const normalizedPhase: "creamy" | "delta" | "full" =
+      phase === "needed" ? "full" : phase === "delta" ? "delta" : "full";
+    const sourceType: PipelineQueueMessage["source_type"] =
+      normalizedPhase === "delta" ? "loader_delta" : "loader_full";
+
     for (const record of records) {
-      await env.PIPELINE_QUEUE.send({
+      const pipelineMsg: PipelineQueueMessage = {
+        message_version: 1,
         stage: "analyze",
         source: connector,
-        source_type: `loader_${phase}`,
+        source_type: sourceType,
         tenant_id: tenantId,
         payload: {
           ...record,
@@ -575,10 +585,11 @@ async function processBackgroundSync(
           received_at: new Date().toISOString(),
           extracted_at: new Date().toISOString(),
           loader_job_id: jobId,
-          phase,
+          phase: normalizedPhase,
           synced_at: new Date().toISOString(),
         },
-      } as any);
+      };
+      await env.PIPELINE_QUEUE.send(pipelineMsg);
     }
     console.log(`[Loader] Sent ${records.length} records to pipeline from background sync`);
   }

@@ -12,6 +12,7 @@
   "dependencies": {
     "@integratewise/connector-contracts": "workspace:*",
     "@integratewise/connectors": "workspace:*",
+    "@integratewise/types": "workspace:*",
     "axios": "^1.6.0",
     "hono": "^4.12.4"
   },

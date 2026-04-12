@@ -822,6 +822,9 @@ importers:
       '@integratewise/connectors':
         specifier: workspace:*
         version: link:../../packages/connectors
+      '@integratewise/types':
+        specifier: workspace:*
+        version: link:../../packages/types
       axios:
         specifier: ^1.6.0
         version: 1.13.6
@@ -1164,6 +1167,9 @@ importers:
       '@integratewise/connectors':
         specifier: workspace:*
         version: link:../../packages/connectors
+      '@integratewise/lib':
+        specifier: workspace:*
+        version: link:../../packages/lib
       '@integratewise/types':
         specifier: workspace:*
         version: link:../../packages/types

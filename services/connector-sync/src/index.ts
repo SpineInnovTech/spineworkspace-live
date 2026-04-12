@@ -18,6 +18,7 @@
 
 import { Hono } from "hono";
 import { cors } from "hono/cors";
+import type { SyncQueueMessage } from "@integratewise/types";
 
 type Bindings = {
   SYNC_QUEUE: Queue;
@@ -65,16 +66,37 @@ type ProviderType =
 
 type SyncPhase = "creamy" | "full";
 
-interface SyncJob {
+/**
+ * Build a SyncQueueMessage conforming to the versioned contract.
+ * All SYNC_QUEUE.send() calls must use this builder.
+ */
+function buildSyncMessage(params: {
   tenantId: string;
   provider: ProviderType;
-  connectorId: string;
-  entities?: string[];
+  entityTypes: string[];
   phase?: SyncPhase;
   since?: string;
-  fullSync?: boolean;
   cursor?: string;
   limit?: number;
+  jobId?: string;
+  attempt?: number;
+}): SyncQueueMessage {
+  return {
+    message_version: 1,
+    message_id: crypto.randomUUID(),
+    tenant_id: params.tenantId,
+    provider: params.provider,
+    connector_instance_id: `${params.provider}-${params.tenantId}`,
+    entity_types: params.entityTypes,
+    phase: params.phase || "delta",
+    since: params.since,
+    cursor: params.cursor,
+    limit: params.limit,
+    job_id: params.jobId || crypto.randomUUID(),
+    attempt: params.attempt || 0,
+    enqueued_at: new Date().toISOString(),
+    trace_id: `sync-${params.tenantId}-${crypto.randomUUID()}`,
+  };
 }
 
 interface ConnectorStatus {
@@ -283,19 +305,17 @@ app.post("/api/sync/:tenantId", async (c) => {
     since = status?.lastSyncCompleted ?? new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
   }
 
-  const syncJob: SyncJob = {
+  const syncMsg = buildSyncMessage({
     tenantId,
     provider,
-    connectorId: `${provider}-${tenantId}`,
-    entities,
-    phase,
+    entityTypes: entities,
+    phase: phase || (fullSync ? "full" : undefined),
     since,
-    fullSync,
     cursor,
     limit,
-  };
+  });
 
-  await c.env.SYNC_QUEUE.send(syncJob);
+  await c.env.SYNC_QUEUE.send(syncMsg);
 
   await updateStatus(c.env.CONNECTOR_STATUS, tenantId, provider, {
     provider,
@@ -311,7 +331,7 @@ app.post("/api/sync/:tenantId", async (c) => {
     phase: phase ?? "delta",
     since,
     fullSync,
-    jobId: crypto.randomUUID(),
+    jobId: syncMsg.job_id,
   });
 });
 
@@ -351,15 +371,16 @@ app.get("/api/status/:tenantId/:provider", async (c) => {
 // Queue consumer — processes sync jobs for any provider
 // ───────────────────────────────────────────────────────────────────────
 
-async function processSyncJob(job: SyncJob, env: Bindings): Promise<void> {
-  const { tenantId, provider } = job;
+async function processSyncJob(job: SyncQueueMessage, env: Bindings): Promise<void> {
+  const tenantId = job.tenant_id;
+  const provider = job.provider as ProviderType;
   const existingStatus = await getStatus(env.CONNECTOR_STATUS, tenantId, provider);
   const entityCursors = { ...(existingStatus?.entity_cursors || {}) };
 
   // Schema-driven: resolve entity types if not already provided in the job
   const entities =
-    job.entities && job.entities.length > 0
-      ? job.entities
+    job.entity_types && job.entity_types.length > 0
+      ? job.entity_types
       : await resolveSchemaEntityTypes(env, tenantId, provider);
 
   if (entities.length === 0) {
@@ -370,6 +391,7 @@ async function processSyncJob(job: SyncJob, env: Bindings): Promise<void> {
     return;
   }
 
+  const isFullSync = job.phase === "full";
   let totalSynced = 0;
   let lastFullEntity = existingStatus?.last_full_entity;
   let lastFullEntityCursor = existingStatus?.last_full_entity_cursor;
@@ -391,7 +413,7 @@ async function processSyncJob(job: SyncJob, env: Bindings): Promise<void> {
           body: JSON.stringify({
             ...(job.phase === "creamy" ? { phase: "creamy" } : {}),
             since: job.since,
-            full_sync: job.fullSync || job.phase === "full",
+            full_sync: isFullSync,
             cursor: entityCursor,
             limit: job.limit,
           }),
@@ -412,17 +434,20 @@ async function processSyncJob(job: SyncJob, env: Bindings): Promise<void> {
           lastFullEntity = entityType;
           lastFullEntityCursor = nextCursor;
 
-          if (job.phase === "full" || job.fullSync) {
-            await env.SYNC_QUEUE.send({
-              ...job,
-              entities: [entityType],
-              phase: "full",
-              fullSync: true,
-              since: undefined,
-              cursor: nextCursor,
-            });
+          if (isFullSync) {
+            await env.SYNC_QUEUE.send(
+              buildSyncMessage({
+                tenantId,
+                provider,
+                entityTypes: [entityType],
+                phase: "full",
+                cursor: nextCursor,
+                jobId: job.job_id,
+                attempt: job.attempt,
+              })
+            );
           }
-        } else if (job.phase === "full" || job.fullSync) {
+        } else if (isFullSync) {
           delete entityCursors[entityType];
           if (lastFullEntity === entityType) {
             lastFullEntity = undefined;
@@ -461,7 +486,7 @@ async function processSyncJob(job: SyncJob, env: Bindings): Promise<void> {
     status: "healthy",
     lastSyncCompleted: now,
     ...(job.phase === "creamy" ? { last_creamy_at: now } : {}),
-    ...(job.phase === "full" || job.fullSync ? { last_full_sync_at: now } : {}),
+    ...(isFullSync ? { last_full_sync_at: now } : {}),
     entitiesSynced: totalSynced,
     nextSyncDue,
     entity_cursors: entityCursors,
@@ -511,16 +536,14 @@ async function handleScheduled(env: Bindings): Promise<void> {
       Date.now() - creamyAt >= fullSyncDelayMs;
 
     if (fullSyncDue) {
-      const job: SyncJob = {
+      const syncMsg = buildSyncMessage({
         tenantId,
         provider,
-        connectorId: `${provider}-${tenantId}`,
-        entities,
+        entityTypes: entities,
         phase: "full",
-        fullSync: true,
-      };
+      });
 
-      await env.SYNC_QUEUE.send(job);
+      await env.SYNC_QUEUE.send(syncMsg);
       console.log(`[ConnectorSync] Queued delayed full sync: ${provider} for tenant ${tenantId}`);
       continue;
     }
@@ -529,15 +552,14 @@ async function handleScheduled(env: Bindings): Promise<void> {
     const since =
       status.lastSyncCompleted ?? new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString();
 
-    const job: SyncJob = {
+    const syncMsg = buildSyncMessage({
       tenantId,
       provider,
-      connectorId: `${provider}-${tenantId}`,
-      entities,
+      entityTypes: entities,
       since,
-    };
+    });
 
-    await env.SYNC_QUEUE.send(job);
+    await env.SYNC_QUEUE.send(syncMsg);
     console.log(`[ConnectorSync] Queued delta sync: ${provider} for tenant ${tenantId}`);
   }
 }
@@ -596,7 +618,7 @@ export default {
     await handleScheduled(env);
   },
 
-  async queue(batch: MessageBatch<SyncJob>, env: Bindings): Promise<void> {
+  async queue(batch: MessageBatch<SyncQueueMessage>, env: Bindings): Promise<void> {
     for (const message of batch.messages) {
       try {
         await processSyncJob(message.body, env);
@@ -604,8 +626,8 @@ export default {
       } catch (error: any) {
         console.error(`[ConnectorSync] Job failed:`, error.message);
         const job = message.body;
-        await updateStatus(env.CONNECTOR_STATUS, job.tenantId, job.provider, {
-          provider: job.provider,
+        await updateStatus(env.CONNECTOR_STATUS, job.tenant_id, job.provider as ProviderType, {
+          provider: job.provider as ProviderType,
           status: "error",
           lastSyncCompleted: new Date().toISOString(),
           error: error.message,
