@@ -34,7 +34,7 @@ import {
 } from "@/components/ui/dialog";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
-import { useToast } from "@/hooks/use-toast";
+import { toast } from "sonner";
 import {
   Loader2,
   RefreshCw,
@@ -102,7 +102,6 @@ export default function WebhookEventsView() {
   const [pagination, setPagination] = useState<PaginationInfo | null>(null);
   const [metadata, setMetadata] = useState<Metadata | null>(null);
   const [selectedEvent, setSelectedEvent] = useState<WebhookEvent | null>(null);
-  const { toast } = useToast();
 
   const fetchEvents = useCallback(
     async (page = 1) => {
@@ -131,10 +130,8 @@ export default function WebhookEventsView() {
         }
       } catch (error) {
         console.error("Error fetching webhook events:", error);
-        toast({
-          title: "Error",
+        toast.error("Error", {
           description: "Failed to fetch webhook events",
-          variant: "destructive",
         });
       } finally {
         setLoading(false);
@@ -187,8 +184,7 @@ export default function WebhookEventsView() {
       const data = await response.json();
 
       if (data.success) {
-        toast({
-          title: "Success",
+        toast.success("Success", {
           description: `${action === "retry" ? "Retried" : "Cancelled"} ${data.updatedCount} webhook events`,
         });
         setSelectedEvents(new Set());
@@ -198,10 +194,8 @@ export default function WebhookEventsView() {
       }
     } catch (error) {
       console.error("Bulk action error:", error);
-      toast({
-        title: "Error",
+      toast.error("Error", {
         description: `Failed to ${action} events`,
-        variant: "destructive",
       });
     }
   };

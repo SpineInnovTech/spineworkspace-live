@@ -9,7 +9,7 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useToast } from "@/hooks/use-toast";
+import { toast } from "sonner";
 
 type ProvisioningState = {
   ssoEnabled: boolean;
@@ -37,16 +37,15 @@ const initialState: ProvisioningState = {
 };
 
 export function ProvisioningPage() {
-  const { toast } = useToast();
   const [state, setState] = React.useState<ProvisioningState>(initialState);
   const [newDomain, setNewDomain] = React.useState("");
 
   const copy = async (value: string, label: string) => {
     try {
       await navigator.clipboard.writeText(value);
-      toast({ title: "Copied", description: `${label} copied to clipboard.` });
+      toast.success("Copied", { description: `${label} copied to clipboard.` });
     } catch {
-      toast({ title: "Copy failed", description: "Clipboard not available.", type: "error" });
+      toast.error("Copy failed", { description: "Clipboard not available." });
     }
   };
 
@@ -211,7 +210,7 @@ export function ProvisioningPage() {
                     onClick={() => {
                       const next = `scim_${Math.random().toString(16).slice(2)}_rotated`;
                       setState((s) => ({ ...s, scimToken: next }));
-                      toast({ title: "Rotated", description: "SCIM token rotated (mock)." });
+                      toast.success("Rotated", { description: "SCIM token rotated (mock)." });
                     }}
                   >
                     <KeyRound className="h-4 w-4 mr-2" />
@@ -313,7 +312,7 @@ export function ProvisioningPage() {
                       domains: [{ domain, verified: false }, ...s.domains],
                     }));
                     setNewDomain("");
-                    toast({ title: "Domain added", description: "Verification pending (mock)." });
+                    toast.success("Domain added", { description: "Verification pending (mock)." });
                   }}
                 >
                   Add
@@ -365,7 +364,7 @@ export function ProvisioningPage() {
                   onClick={() => {
                     const next = `https://integratewise.local/invite/acme/${Math.random().toString(16).slice(2)}`;
                     setState((s) => ({ ...s, inviteLink: next }));
-                    toast({ title: "Rotated", description: "Invite link rotated (mock)." });
+                    toast.success("Rotated", { description: "Invite link rotated (mock)." });
                   }}
                 >
                   Rotate
