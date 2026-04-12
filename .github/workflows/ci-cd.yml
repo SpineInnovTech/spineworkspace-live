@@ -1,14 +1,20 @@
 # CI/CD Pipeline - Build, Test, Deploy
-# Runs after OpenClaw Triage approval
+# DISABLED: Superseded by deploy-workers.yml (selective) + deploy-frontend.yml
+# This workflow used outdated pnpm/action-setup@v2 and deployed all workers
+# unconditionally. The new deploy-workers.yml handles selective deployment
+# with the v3.6 consolidated worker dependency map.
+#
+# Keeping file for reference — remove when confident in new pipeline.
 
-name: CI/CD Pipeline
+name: "CI/CD Pipeline (DISABLED)"
 
 on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
-    types: [closed]
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: "This workflow is disabled. Use deploy-workers.yml instead."
+        required: true
+        default: "I understand"
 
 jobs:
   # Build and Test Job
@@ -16,7 +22,7 @@ jobs:
     name: Build & Test
     runs-on: ubuntu-latest
     if: github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.pull_request.merged == true)
-    
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -24,8 +30,8 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
-          cache: 'pnpm'
+          node-version: "20"
+          cache: "pnpm"
 
       - name: Install pnpm
         uses: pnpm/action-setup@v2
@@ -63,7 +69,7 @@ jobs:
     runs-on: ubuntu-latest
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     environment: production
-    
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -71,8 +77,8 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
-          cache: 'pnpm'
+          node-version: "20"
+          cache: "pnpm"
 
       - name: Install pnpm
         uses: pnpm/action-setup@v2
@@ -163,7 +169,7 @@ jobs:
     needs: deploy
     runs-on: ubuntu-latest
     if: github.ref == 'refs/heads/main'
-    
+
     steps:
       - name: Log deployment
         run: |

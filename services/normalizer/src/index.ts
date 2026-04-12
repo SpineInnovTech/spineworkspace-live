@@ -45,7 +45,7 @@ import {
   type EntityFieldPolicy,
 } from "@integratewise/types";
 
-import type { QuarantineReasonCode } from "@integratewise/types";
+import type { QuarantineReasonCode, RecordIdentity } from "@integratewise/types";
 
 // NEW: Schema Accessor for S3, S5, S6 stages
 import {
@@ -97,13 +97,40 @@ const STAGES: Stage[] = [
   "sectorize",
 ];
 
+/**
+ * Internal pipeline message used across all 8 stages.
+ *
+ * Structurally compatible with `PipelineQueueMessage` from the versioned
+ * contract (`@integratewise/types/pipeline-contracts`), but with looser
+ * payload/metadata types to accommodate the internal `_` prefixed fields
+ * that stages attach as the record moves through the pipeline.
+ *
+ * `message_version` flows through from the original queue message so it
+ * is preserved when re-enqueuing between stages.
+ */
 interface PipelineMessage {
+  /** Message schema version — preserved from incoming PipelineQueueMessage */
+  message_version?: number;
   stage: Stage;
   tenant_id: string;
   source: string;
   source_type: string;
   payload: Record<string, any>;
-  metadata: { trace_id: string; attempt: number; received_at: string };
+  metadata: {
+    trace_id: string;
+    attempt: number;
+    received_at: string;
+    /** When the record was extracted from the provider (from PipelineQueueMessage) */
+    extracted_at?: string;
+    /** Loader job ID */
+    loader_job_id?: string;
+    /** Sync phase (creamy/delta/full) */
+    phase?: string;
+    /** When the sync happened */
+    synced_at?: string;
+    /** Record identity for dedup (from PipelineQueueMessage) */
+    identity?: RecordIdentity;
+  };
 }
 
 /** Resolved schema cache keyed by tenant */
