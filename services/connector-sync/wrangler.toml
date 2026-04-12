@@ -18,10 +18,7 @@ binding = "SUPABASE_SERVICE_ROLE_KEY"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "SUPABASE_SERVICE_ROLE_KEY"
 
-[[secrets_store_secrets]]
-binding = "DATABASE_URL"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "DATABASE_URL"
+# DATABASE_URL removed — using PostgREST (SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY) instead
 
 # Queue for sync jobs (all providers)
 [[queues.consumers]]

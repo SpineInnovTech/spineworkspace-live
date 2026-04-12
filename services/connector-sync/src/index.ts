@@ -134,7 +134,7 @@ type Bindings = {
   ENVIRONMENT: string;
   FULL_SYNC_DELAY_DAYS?: string;
   // Supabase access — for reading tenant_spine_config (schema-driven sync)
-  DATABASE_URL?: string;
+  // DATABASE_URL removed — using PostgREST (SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY) instead
   SUPABASE_URL?: string;
   SUPABASE_SERVICE_ROLE_KEY?: string;
 };
@@ -296,35 +296,43 @@ async function resolveSchemaEntityTypes(
 ): Promise<string[]> {
   const providerCapabilities = PROVIDER_ENTITY_MAP[provider] || [];
 
-  if (!env.DATABASE_URL) {
+  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
     // No DB access — fall back to provider capabilities (best effort)
-    console.warn(`[ConnectorSync] No DATABASE_URL — using provider capability map for ${provider}`);
+    console.warn(
+      `[ConnectorSync] No SUPABASE_URL/KEY — using provider capability map for ${provider}`
+    );
     return providerCapabilities;
   }
 
   try {
-    const { neon } = await import("@neondatabase/serverless");
-    const sql = neon(env.DATABASE_URL);
+    const url = `${env.SUPABASE_URL}/rest/v1/tenant_spine_config?tenant_id=eq.${tenantId}&select=connector_configs,allowed_entity_types&limit=1`;
+    const resp = await fetch(url, {
+      headers: {
+        apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+        Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
+        Accept: "application/json",
+      },
+    });
 
-    const rows = await sql`
-      SELECT connector_configs, allowed_entity_types
-      FROM tenant_spine_config
-      WHERE tenant_id = ${tenantId}
-      LIMIT 1
-    `;
+    if (!resp.ok) {
+      console.error(`[ConnectorSync] PostgREST error ${resp.status} reading spine config`);
+      return providerCapabilities;
+    }
+
+    const rows = (await resp.json()) as Array<{
+      connector_configs: Record<
+        string,
+        { entityTypes: string[]; flowType: string; enabled: boolean }
+      > | null;
+      allowed_entity_types: string[] | null;
+    }>;
 
     if (!rows || rows.length === 0) {
       // No spine config yet — fall back to provider capabilities
       return providerCapabilities;
     }
 
-    const config = rows[0] as {
-      connector_configs: Record<
-        string,
-        { entityTypes: string[]; flowType: string; enabled: boolean }
-      >;
-      allowed_entity_types: string[];
-    };
+    const config = rows[0];
 
     // Check connector-specific config first
     const connectorConfig = config.connector_configs?.[provider];
