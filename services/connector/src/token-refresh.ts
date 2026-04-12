@@ -5,12 +5,18 @@
  * during OAuth callback (tenants service) but NEVER refreshed before
  * connector API calls.
  *
+ * v2 improvements:
+ * - Uses shared crypto from @integratewise/lib/crypto (no duplicated AES code)
+ * - Includes client_id + client_secret in refresh grant (reads from connector metadata)
+ * - KV-based token caching (50-min TTL) to avoid hitting Supabase on every call
+ *
  * Usage:
  *   const token = await getValidAccessToken(env, tenantId, provider);
  *   // token is guaranteed non-expired (or throws if refresh fails)
  */
 
 import { createClient } from "@supabase/supabase-js";
+import { encryptToken, decryptToken } from "@integratewise/lib/crypto";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -35,6 +41,8 @@ export interface TokenRefreshEnv {
   SUPABASE_URL: string;
   SUPABASE_SERVICE_ROLE_KEY: string;
   TOKEN_ENCRYPTION_KEY?: string;
+  /** KV namespace for caching decrypted tokens (uses CONNECTOR_STATUS binding) */
+  CONNECTOR_STATUS?: KVNamespace;
 }
 
 export class TokenExpiredError extends Error {
@@ -46,6 +54,64 @@ export class TokenExpiredError extends Error {
 
 // Buffer in ms — refresh if token expires within this window
 const EXPIRY_BUFFER_MS = 5 * 60 * 1000; // 5 minutes
+
+// KV cache TTL — 50 minutes (tokens typically expire in 60, buffer is 5)
+const TOKEN_CACHE_TTL_SECONDS = 50 * 60; // 50 minutes
+
+// ---------------------------------------------------------------------------
+// KV Token Cache
+// ---------------------------------------------------------------------------
+
+function tokenCacheKey(tenantId: string, provider: string, workspaceId?: string): string {
+  const base = `token:${tenantId}:${provider}`;
+  return workspaceId ? `${base}:${workspaceId}` : base;
+}
+
+async function getCachedToken(
+  kv: KVNamespace | undefined,
+  tenantId: string,
+  provider: string,
+  workspaceId?: string
+): Promise<string | null> {
+  if (!kv) return null;
+  try {
+    return await kv.get(tokenCacheKey(tenantId, provider, workspaceId));
+  } catch {
+    return null; // KV failure is non-fatal — fall through to Supabase
+  }
+}
+
+async function setCachedToken(
+  kv: KVNamespace | undefined,
+  tenantId: string,
+  provider: string,
+  plaintext: string,
+  workspaceId?: string,
+  ttlSeconds: number = TOKEN_CACHE_TTL_SECONDS
+): Promise<void> {
+  if (!kv) return;
+  try {
+    await kv.put(tokenCacheKey(tenantId, provider, workspaceId), plaintext, {
+      expirationTtl: ttlSeconds,
+    });
+  } catch {
+    // KV write failure is non-fatal
+  }
+}
+
+async function invalidateCachedToken(
+  kv: KVNamespace | undefined,
+  tenantId: string,
+  provider: string,
+  workspaceId?: string
+): Promise<void> {
+  if (!kv) return;
+  try {
+    await kv.delete(tokenCacheKey(tenantId, provider, workspaceId));
+  } catch {
+    // KV delete failure is non-fatal
+  }
+}
 
 // ---------------------------------------------------------------------------
 // Provider token endpoint registry (self-contained — mirrors oauth-configs.ts)
@@ -100,45 +166,6 @@ const TOKEN_ENDPOINTS: Record<string, string> = {
 };
 
 // ---------------------------------------------------------------------------
-// AES-256-GCM helpers (mirrors tenants/src/index.ts encryptToken)
-// ---------------------------------------------------------------------------
-
-async function deriveKey(secret: string): Promise<CryptoKey> {
-  return crypto.subtle.importKey(
-    "raw",
-    new TextEncoder().encode(secret.slice(0, 32).padEnd(32, "0")),
-    { name: "AES-GCM" },
-    false,
-    ["encrypt", "decrypt"]
-  );
-}
-
-async function encryptToken(plaintext: string, encryptionKey: string): Promise<string> {
-  if (!encryptionKey || !plaintext) return plaintext;
-  const key = await deriveKey(encryptionKey);
-  const iv = crypto.getRandomValues(new Uint8Array(12));
-  const encoded = new TextEncoder().encode(plaintext);
-  const ciphertext = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, encoded);
-  const combined = new Uint8Array(iv.length + new Uint8Array(ciphertext).length);
-  combined.set(iv);
-  combined.set(new Uint8Array(ciphertext), iv.length);
-  return `enc:${btoa(String.fromCharCode(...combined))}`;
-}
-
-async function decryptToken(ciphertext: string, encryptionKey: string): Promise<string> {
-  if (!encryptionKey || !ciphertext) return ciphertext;
-  if (!ciphertext.startsWith("enc:")) return ciphertext; // not encrypted
-  const key = await deriveKey(encryptionKey);
-  const raw = atob(ciphertext.slice(4));
-  const bytes = new Uint8Array(raw.length);
-  for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
-  const iv = bytes.slice(0, 12);
-  const data = bytes.slice(12);
-  const decrypted = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, data);
-  return new TextDecoder().decode(decrypted);
-}
-
-// ---------------------------------------------------------------------------
 // Core: getValidAccessToken
 // ---------------------------------------------------------------------------
 
@@ -146,10 +173,11 @@ async function decryptToken(ciphertext: string, encryptionKey: string): Promise<
  * Returns a valid (non-expired) access token for the given tenant + provider.
  *
  * Flow:
- * 1. Fetch connector row from Supabase `connectors` table.
- * 2. If no `expires_at` or token is still fresh -> decrypt and return access_token.
- * 3. If expired or within EXPIRY_BUFFER_MS -> use refresh_token to get new tokens.
- * 4. Persist refreshed tokens and return new access_token.
+ * 1. Check KV cache for a previously decrypted, still-valid token.
+ * 2. If miss, fetch connector row from Supabase `connectors` table.
+ * 3. If no `expires_at` or token is still fresh -> decrypt, cache, return.
+ * 4. If expired or within EXPIRY_BUFFER_MS -> use refresh_token to get new tokens.
+ * 5. Persist refreshed tokens to Supabase and KV cache.
  *
  * Throws `TokenExpiredError` if refresh is impossible (no refresh_token, provider
  * error, etc.) -- caller should mark connector as disconnected and notify user.
@@ -160,6 +188,17 @@ export async function getValidAccessToken(
   provider: string,
   providerWorkspaceId?: string
 ): Promise<string> {
+  // 0. Check KV cache first (avoids Supabase hit entirely)
+  const cached = await getCachedToken(
+    env.CONNECTOR_STATUS,
+    tenantId,
+    provider,
+    providerWorkspaceId
+  );
+  if (cached) {
+    return cached;
+  }
+
   const sb = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
 
   // 1. Fetch connector record
@@ -190,8 +229,24 @@ export async function getValidAccessToken(
     const nowMs = Date.now();
 
     if (expiresAtMs - nowMs > EXPIRY_BUFFER_MS) {
-      // Token still fresh -- decrypt and return
-      return encKey ? decryptToken(connector.access_token, encKey) : connector.access_token;
+      // Token still fresh -- decrypt, cache, and return
+      const plaintext = encKey
+        ? await decryptToken(connector.access_token, encKey)
+        : connector.access_token;
+
+      // Cache with TTL = min(50min, time-until-expiry - buffer)
+      const remainingSeconds = Math.floor((expiresAtMs - nowMs - EXPIRY_BUFFER_MS) / 1000);
+      const ttl = Math.min(TOKEN_CACHE_TTL_SECONDS, Math.max(60, remainingSeconds));
+      await setCachedToken(
+        env.CONNECTOR_STATUS,
+        tenantId,
+        provider,
+        plaintext,
+        providerWorkspaceId,
+        ttl
+      );
+
+      return plaintext;
     }
 
     // Token is expired or about to expire -- need refresh
@@ -200,7 +255,14 @@ export async function getValidAccessToken(
     );
   } else {
     // No expires_at recorded -- assume token is valid (e.g., API key connectors)
-    return encKey ? decryptToken(connector.access_token, encKey) : connector.access_token;
+    const plaintext = encKey
+      ? await decryptToken(connector.access_token, encKey)
+      : connector.access_token;
+
+    // Cache non-expiring tokens with default TTL
+    await setCachedToken(env.CONNECTOR_STATUS, tenantId, provider, plaintext, providerWorkspaceId);
+
+    return plaintext;
   }
 
   // 3. Refresh the token
@@ -211,11 +273,33 @@ export async function getValidAccessToken(
     );
   }
 
+  // Invalidate stale cache entry before refreshing
+  await invalidateCachedToken(env.CONNECTOR_STATUS, tenantId, provider, providerWorkspaceId);
+
   const refreshToken = encKey
     ? await decryptToken(connector.refresh_token, encKey)
     : connector.refresh_token;
 
-  const newTokens = await executeTokenRefresh(provider, refreshToken, connector.metadata);
+  // Extract client credentials from connector metadata (stored at OAuth callback time)
+  const metadata = connector.metadata ?? {};
+  const clientId = (metadata.client_id as string) || "";
+  const encClientSecret = (metadata.enc_client_secret as string) || "";
+  const clientSecret = encClientSecret && encKey ? await decryptToken(encClientSecret, encKey) : "";
+
+  if (!clientId || !clientSecret) {
+    console.warn(
+      `[token-refresh] Missing client credentials in metadata for ${provider} (tenant ${tenantId}). ` +
+        `Refresh may fail. Re-connect the connector to store credentials.`
+    );
+  }
+
+  const newTokens = await executeTokenRefresh(
+    provider,
+    refreshToken,
+    clientId,
+    clientSecret,
+    metadata
+  );
 
   // 4. Persist new tokens
   const encryptedAccess = encKey
@@ -239,11 +323,24 @@ export async function getValidAccessToken(
       expires_at: newExpiresAt,
       tokens_encrypted: !!encKey,
       metadata: {
-        ...(connector.metadata ?? {}),
+        ...metadata,
         last_token_refresh: new Date().toISOString(),
       },
     })
     .eq("id", connector.id);
+
+  // Cache the new plaintext token
+  const cacheTtl = newTokens.expires_in
+    ? Math.min(TOKEN_CACHE_TTL_SECONDS, Math.max(60, newTokens.expires_in - 300))
+    : TOKEN_CACHE_TTL_SECONDS;
+  await setCachedToken(
+    env.CONNECTOR_STATUS,
+    tenantId,
+    provider,
+    newTokens.access_token,
+    providerWorkspaceId,
+    cacheTtl
+  );
 
   console.log(
     `[token-refresh] Successfully refreshed token for ${provider} (tenant ${tenantId}), new expiry: ${newExpiresAt}`
@@ -265,10 +362,13 @@ interface RefreshResult {
 
 /**
  * POST to the provider's token endpoint with grant_type=refresh_token.
+ * Now includes client_id + client_secret in the body (required by most OAuth providers).
  */
 async function executeTokenRefresh(
   provider: string,
   refreshToken: string,
+  clientId: string,
+  clientSecret: string,
   metadata?: Record<string, unknown> | null
 ): Promise<RefreshResult> {
   let tokenUrl = TOKEN_ENDPOINTS[provider];
@@ -285,26 +385,49 @@ async function executeTokenRefresh(
     tokenUrl = `${metadata.instance_url}/services/oauth2/token`;
   }
 
-  // Standard OAuth2 refresh_token grant
-  const body = new URLSearchParams({
+  // Standard OAuth2 refresh_token grant — including client credentials
+  const bodyParams: Record<string, string> = {
     grant_type: "refresh_token",
     refresh_token: refreshToken,
-  });
+  };
 
-  // Note: client_id and client_secret are typically required but are stored as
-  // Cloudflare secrets (e.g., SALESFORCE_CLIENT_ID, HUBSPOT_CLIENT_SECRET).
-  // For now, they must be set as env vars following the naming convention:
-  //   {PROVIDER_UPPER}_CLIENT_ID / {PROVIDER_UPPER}_CLIENT_SECRET
-  // This is a known limitation -- a future iteration should pull these from
-  // a centralized secrets store keyed by provider name.
+  // Most providers require client_id + client_secret in the body
+  if (clientId) {
+    bodyParams.client_id = clientId;
+  }
+  if (clientSecret) {
+    bodyParams.client_secret = clientSecret;
+  }
+
+  const body = new URLSearchParams(bodyParams);
+
+  // Some providers use Basic auth instead of body credentials
+  const headers: Record<string, string> = {
+    "Content-Type": "application/x-www-form-urlencoded",
+    Accept: "application/json",
+  };
+
+  // Notion uses Basic auth for token refresh
+  if (provider === "notion" && clientId && clientSecret) {
+    headers["Authorization"] = `Basic ${btoa(`${clientId}:${clientSecret}`)}`;
+    headers["Content-Type"] = "application/json";
+  }
+
+  // GitHub uses JSON
+  if (provider === "github") {
+    headers["Content-Type"] = "application/json";
+    headers["Accept"] = "application/json";
+  }
+
+  const requestBody =
+    provider === "github" || provider === "notion"
+      ? JSON.stringify(Object.fromEntries(body))
+      : body.toString();
 
   const response = await fetch(tokenUrl, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/x-www-form-urlencoded",
-      Accept: "application/json",
-    },
-    body,
+    headers,
+    body: requestBody,
   });
 
   if (!response.ok) {

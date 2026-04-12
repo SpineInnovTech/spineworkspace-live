@@ -41,7 +41,11 @@ import {
   type ResolvedAdaptiveSchema,
   validateEntityType,
   resolveEntityTypeAlias,
+  getFieldPolicy,
+  type EntityFieldPolicy,
 } from "@integratewise/types";
+
+import type { QuarantineReasonCode } from "@integratewise/types";
 
 // NEW: Schema Accessor for S3, S5, S6 stages
 import {
@@ -122,6 +126,46 @@ function stripInternalPayload(payload: Record<string, any>): Record<string, any>
   return Object.fromEntries(
     Object.entries(payload).filter(([key]) => !key.startsWith("_") || key === "_lineage")
   );
+}
+
+/**
+ * Write a record to the pipeline_quarantine table instead of silently dropping.
+ * Non-blocking — failures are logged but don't interrupt the pipeline.
+ */
+async function writeQuarantine(
+  env: Env,
+  msg: PipelineMessage,
+  stage: "S3_filter" | "S5_extract" | "S6_validate" | "S7_sanity" | "S8_sectorize",
+  reasonCode: QuarantineReasonCode,
+  reasonDetail?: string
+): Promise<void> {
+  try {
+    const { createClient } = await import("@supabase/supabase-js");
+    const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
+    await supabase.from("pipeline_quarantine").insert({
+      id: crypto.randomUUID(),
+      tenant_id: msg.tenant_id,
+      provider: msg.source || "unknown",
+      entity_type: msg.payload._entity_type || msg.payload.type || null,
+      source_id: msg.payload.id || msg.payload.source_id || msg.payload.external_id || null,
+      stage,
+      reason_code: reasonCode,
+      reason_detail: reasonDetail || null,
+      payload: stripInternalPayload(msg.payload),
+      metadata: {
+        trace_id: msg.metadata.trace_id,
+        attempt: msg.metadata.attempt,
+        source_type: msg.source_type,
+      },
+      created_at: new Date().toISOString(),
+    });
+  } catch (err) {
+    // Quarantine write failure must never block the pipeline
+    console.warn(
+      `[Normalizer] Quarantine write failed for ${stage}/${reasonCode}:`,
+      err instanceof Error ? err.message : err
+    );
+  }
 }
 
 /** Get or create schema accessor for environment */
@@ -241,6 +285,15 @@ export default {
                 score: result.payload._sanity_score,
               }
             );
+            await writeQuarantine(
+              env,
+              result,
+              "S7_sanity",
+              result.payload._sanity_score < 50
+                ? "sanity_anomaly_detected"
+                : "sanity_low_confidence",
+              `Sanity score ${result.payload._sanity_score}/100, flags: ${(result.payload._sanity_flags || []).join(", ")}`
+            );
             await env.DLQ_QUEUE.send({
               ...result,
               error: `Sanity check failed: ${result.payload._sanity_flags?.join(", ")}`,
@@ -335,6 +388,13 @@ async function processStage(msg: PipelineMessage, env: Env): Promise<PipelineMes
           console.log(
             `[Normalizer:S3] Filtered — entity_type "${entityType}" not in schema for tenant ${msg.tenant_id}`
           );
+          await writeQuarantine(
+            env,
+            msg,
+            "S3_filter",
+            "schema_entity_type_not_allowed",
+            `Entity type "${entityType}" not in tenant schema`
+          );
           return null;
         }
       }
@@ -347,6 +407,13 @@ async function processStage(msg: PipelineMessage, env: Env): Promise<PipelineMes
         if (allowedTypes && !allowedTypes.has(entityType)) {
           console.log(
             `[Normalizer:S3] Filtered (legacy) — entity_type "${entityType}" not in allowed types`
+          );
+          await writeQuarantine(
+            env,
+            msg,
+            "S3_filter",
+            "schema_entity_type_not_allowed",
+            `Entity type "${entityType}" not in legacy allowed types`
           );
           return null;
         }
@@ -363,6 +430,13 @@ async function processStage(msg: PipelineMessage, env: Env): Promise<PipelineMes
         console.log(
           `[Normalizer:S3] Filtered — data too old (${Math.round(dataAge / 86400000)} days)`
         );
+        await writeQuarantine(
+          env,
+          msg,
+          "S3_filter",
+          "stale_record",
+          `Data age ${Math.round(dataAge / 86400000)} days exceeds 90-day limit`
+        );
         return null;
       }
 
@@ -375,7 +449,13 @@ async function processStage(msg: PipelineMessage, env: Env): Promise<PipelineMes
     case "refine": {
       // Stage 4: Normalize field names, currency conversion, field mapping
       const normalized = normalizeFields(msg.payload, msg.source);
-      return { ...msg, payload: normalized };
+
+      // Apply canonical field mapping from EntityFieldPolicy
+      const entityTypeForRefine = normalized._entity_type || normalized.type || "";
+      const fieldPolicy = getFieldPolicy(entityTypeForRefine);
+      const canonicallyMapped = applyCanonicalMapping(normalized, fieldPolicy, msg.source);
+
+      return { ...msg, payload: canonicallyMapped };
     }
 
     case "extract": {
@@ -389,7 +469,13 @@ async function processStage(msg: PipelineMessage, env: Env): Promise<PipelineMes
         const priorityFields = accessor.extractFields(schema, entityType);
 
         if (priorityFields.length > 0) {
-          // Extract only priority fields
+          // Merge with field policy allowed_fields for completeness
+          const policy = getFieldPolicy(entityType);
+          const allAllowed = new Set([
+            ...priorityFields,
+            ...(policy.allowed_fields.length > 0 ? policy.allowed_fields : []),
+          ]);
+
           const extracted: Record<string, any> = {};
           const droppedFields: string[] = [];
 
@@ -397,7 +483,7 @@ async function processStage(msg: PipelineMessage, env: Env): Promise<PipelineMes
             if (key.startsWith("_")) {
               // Keep internal fields
               extracted[key] = value;
-            } else if (priorityFields.includes(key)) {
+            } else if (allAllowed.has(key)) {
               extracted[key] = value;
             } else {
               droppedFields.push(key);
@@ -431,6 +517,35 @@ async function processStage(msg: PipelineMessage, env: Env): Promise<PipelineMes
         return { ...msg, payload: nextPayload };
       }
 
+      // Final fallback: use EntityFieldPolicy for pruning (no schema resolved)
+      if (entityType) {
+        const policy = getFieldPolicy(entityType);
+        if (policy.allowed_fields.length > 0) {
+          const allowedSet = new Set(policy.allowed_fields);
+          const extracted: Record<string, any> = {};
+          const droppedFields: string[] = [];
+
+          for (const [key, value] of Object.entries(msg.payload)) {
+            if (key.startsWith("_")) {
+              extracted[key] = value;
+            } else if (allowedSet.has(key)) {
+              extracted[key] = value;
+            } else {
+              droppedFields.push(key);
+            }
+          }
+
+          if (droppedFields.length > 0) {
+            extracted._schema_pruned_fields = droppedFields;
+            console.log(
+              `[Normalizer:S5] Field policy pruned ${droppedFields.length} fields for ${entityType}: ${droppedFields.join(", ")}`
+            );
+          }
+
+          return { ...msg, payload: extracted };
+        }
+      }
+
       // Send to Knowledge for embeddings
       if (env.KNOWLEDGE_QUEUE) {
         const textParts = [
@@ -458,39 +573,73 @@ async function processStage(msg: PipelineMessage, env: Env): Promise<PipelineMes
     }
 
     case "validate": {
-      // S6 VALIDATE: Validate field values against expected types
+      // S6 VALIDATE: Validate field values against expected types + field policies
       const entityType = msg.payload._entity_type || msg.payload.type || "unknown";
       const schema = readSchema(msg.payload);
+      const allValidationErrors: ValidationError[] = [];
 
+      // Path 1: Schema-driven validation
       if (schema) {
         const accessor = getSchemaAccessor(env);
-        const validationErrors: ValidationError[] = [];
-
-        // Validate each priority field
         const priorityFields = accessor.extractFields(schema, entityType);
         for (const field of priorityFields) {
           const value = msg.payload[field];
           const error = accessor.validateField(field, value);
           if (error) {
-            validationErrors.push({ ...error, entity_type: entityType });
+            allValidationErrors.push({ ...error, entity_type: entityType });
           }
         }
+      }
 
-        if (validationErrors.length > 0) {
-          console.log(
-            `[Normalizer:S6] Validation warnings for ${entityType}:`,
-            validationErrors.map((e) => `${e.field}: ${e.error}`)
-          );
-
-          return {
-            ...msg,
-            payload: {
-              ...msg.payload,
-              _validation_errors: validationErrors,
-              _validation_passed: validationErrors.every((e) => e.severity === "warning"),
-            },
-          };
+      // Path 2: Field policy required-field validation (always runs)
+      const policy = getFieldPolicy(entityType);
+      const missingRequired: string[] = [];
+      for (const field of policy.required_fields) {
+        const value = msg.payload[field];
+        if (value === undefined || value === null || value === "") {
+          missingRequired.push(field);
         }
+      }
+
+      if (missingRequired.length > 0) {
+        for (const field of missingRequired) {
+          allValidationErrors.push({
+            field,
+            error: `Required field "${field}" is missing or empty`,
+            severity: "error" as const,
+            entity_type: entityType,
+          });
+        }
+        console.log(
+          `[Normalizer:S6] Missing required fields for ${entityType}: ${missingRequired.join(", ")}`
+        );
+      }
+
+      if (allValidationErrors.length > 0) {
+        const hasErrors = allValidationErrors.some((e) => e.severity === "error");
+
+        // Quarantine records with hard validation errors
+        if (hasErrors) {
+          await writeQuarantine(
+            env,
+            msg,
+            "S6_validate",
+            "schema_field_missing_required",
+            `Validation errors: ${allValidationErrors
+              .filter((e) => e.severity === "error")
+              .map((e) => `${e.field}: ${e.error}`)
+              .join("; ")}`
+          );
+        }
+
+        return {
+          ...msg,
+          payload: {
+            ...msg.payload,
+            _validation_errors: allValidationErrors,
+            _validation_passed: !hasErrors,
+          },
+        };
       }
 
       return {
@@ -1302,6 +1451,45 @@ Anomalies = list of short snake_case anomaly identifiers (e.g. "suspicious_amoun
   } catch {
     return { confidence: 80, anomalies: [] };
   }
+}
+
+/**
+ * Apply canonical field mapping from EntityFieldPolicy.
+ * Maps provider-specific field paths to canonical field names.
+ * e.g., "properties.hs_object_id" → "external_id" (HubSpot)
+ *       "Id" → "external_id" (Salesforce)
+ */
+function applyCanonicalMapping(
+  payload: Record<string, any>,
+  policy: EntityFieldPolicy,
+  _source: string
+): Record<string, any> {
+  if (!policy.canonical_mapping || Object.keys(policy.canonical_mapping).length === 0) {
+    return payload;
+  }
+
+  const result = { ...payload };
+
+  for (const [sourceField, canonicalField] of Object.entries(policy.canonical_mapping)) {
+    // Handle dot-notation paths (e.g., "properties.hs_object_id")
+    const parts = sourceField.split(".");
+    let value: any = payload;
+    for (const part of parts) {
+      if (value && typeof value === "object") {
+        value = value[part];
+      } else {
+        value = undefined;
+        break;
+      }
+    }
+
+    // Only map if the source field has a value and the canonical field isn't already set
+    if (value !== undefined && value !== null && result[canonicalField] === undefined) {
+      result[canonicalField] = value;
+    }
+  }
+
+  return result;
 }
 
 function normalizeFields(payload: Record<string, any>, source: string): Record<string, any> {

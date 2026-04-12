@@ -11,6 +11,9 @@ export * from "./logging";
 export * from "./openrouter";
 export * from "./openrouter-sdk";
 
+// Cryptography
+export * from "./crypto";
+
 // Resilience patterns
 export * from "./circuit-breaker";
 export * from "./db-gate";

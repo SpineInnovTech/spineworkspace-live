@@ -14,34 +14,12 @@ import {
   classifyConnector,
   getFlowTypeDescription,
 } from "@integratewise/types";
+import { encryptToken } from "@integratewise/lib/crypto";
+import type { ConnectorStatus as ConnectorFormalStatus } from "@integratewise/types";
 import { resolveTenantContext, getPlanLimits, getTenantBySlug } from "./context";
 import type { Env } from "./context";
 import type { Plan, WorkspaceType } from "./types";
 import { OAUTH_REGISTRY, OAUTH_STATS } from "./oauth-configs";
-
-// AES-256-GCM token encryption helpers
-async function deriveKey(secret: string): Promise<CryptoKey> {
-  const keyMaterial = await crypto.subtle.importKey(
-    "raw",
-    new TextEncoder().encode(secret.slice(0, 32).padEnd(32, "0")),
-    { name: "AES-GCM" },
-    false,
-    ["encrypt", "decrypt"]
-  );
-  return keyMaterial;
-}
-
-async function encryptToken(plaintext: string, encryptionKey?: string): Promise<string> {
-  if (!encryptionKey || !plaintext) return plaintext;
-  const key = await deriveKey(encryptionKey);
-  const iv = crypto.getRandomValues(new Uint8Array(12));
-  const encoded = new TextEncoder().encode(plaintext);
-  const ciphertext = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, encoded);
-  const combined = new Uint8Array(iv.length + new Uint8Array(ciphertext).length);
-  combined.set(iv);
-  combined.set(new Uint8Array(ciphertext), iv.length);
-  return `enc:${btoa(String.fromCharCode(...combined))}`;
-}
 
 const app = new Hono<{ Bindings: Env }>();
 
@@ -1378,6 +1356,11 @@ app.get("/v1/connectors/:provider/callback", async (c) => {
     const metadata: Record<string, unknown> = {
       connected_at: new Date().toISOString(),
       raw_scopes: tokens.scope,
+      // Store client credentials for token refresh (client_id is public, client_secret encrypted)
+      client_id: creds.clientId,
+      enc_client_secret: creds.clientSecret
+        ? await encryptToken(creds.clientSecret, c.env.TOKEN_ENCRYPTION_KEY)
+        : "",
     };
     if (provider === "salesforce") {
       const instanceUrl =
@@ -1546,16 +1529,18 @@ app.post("/v1/connectors/:provider/disconnect", async (c) => {
 
   try {
     const sb = supabaseAdmin(c.env);
+    // Use formal connector state machine: "paused" for user-initiated disconnect
+    const targetStatus: ConnectorFormalStatus = "paused";
     await sb.update(
       "connectors",
       { user_id: userId, provider },
       {
-        status: "disconnected",
+        status: targetStatus,
         access_token: null,
         refresh_token: null,
         expires_at: null,
         sync_enabled: false,
-        metadata: { disconnected_at: new Date().toISOString() },
+        metadata: { disconnected_at: new Date().toISOString(), previous_status: "connected" },
       }
     );
 
@@ -1576,7 +1561,7 @@ app.post("/v1/connectors/:provider/disconnect", async (c) => {
       }
     }
 
-    return c.json({ success: true, provider, status: "disconnected" });
+    return c.json({ success: true, provider, status: targetStatus });
   } catch (err: any) {
     console.error(`[connectors] disconnect error for ${provider}:`, err);
     return c.json({ error: err.message }, 500);
