@@ -46,10 +46,12 @@ binding = "KNOWLEDGE"
 service = "integratewise-knowledge"
 
 # D1 for Flow C sessions / entity linking
+# NOTE: MCP-Connector is embedded in the Connector worker (v3.6). The Connector passes
+# env.EDGE_DB as env.DB at runtime. This standalone D1 binding is for dev/testing only.
 [[d1_databases]]
 binding = "DB"
-database_name = "integratewise-tenant-db"
-database_id = "your-d1-database-id"  # Replace with actual D1 DB ID
+database_name = "integratewise-spine-cache"
+database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 
 [env.staging]
 name = "integratewise-mcp-connector-staging"

@@ -6,6 +6,23 @@ main = "src/index.ts"
 compatibility_date = "2024-12-10"
 compatibility_flags = ["nodejs_compat"]
 
+# ─── Secrets from Cloudflare Secrets Store ───
+# Required for reading tenant_schema_configs (schema-driven entity type resolution)
+[[secrets_store_secrets]]
+binding = "SUPABASE_URL"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "SUPABASE_URL"
+
+[[secrets_store_secrets]]
+binding = "SUPABASE_SERVICE_ROLE_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "SUPABASE_SERVICE_ROLE_KEY"
+
+[[secrets_store_secrets]]
+binding = "DATABASE_URL"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "DATABASE_URL"
+
 # Queue for sync jobs (all providers)
 [[queues.consumers]]
 queue = "connector-sync"
