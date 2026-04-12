@@ -1,10 +1,11 @@
 /**
  * Universal Connector Sync Service
  *
- * Scheduled + on-demand sync for ALL connector providers:
- *   HubSpot, Salesforce, Stripe, GitHub, Gmail, Outlook, Intercom, etc.
+ * Scheduled + on-demand sync for ALL connector providers.
+ * SCHEMA-DRIVEN: Entity types are resolved from tenant_schema_configs.
+ * The schema is the SSOT — if it doesn't define the entity type, we don't sync it.
  *
- * Data Flow: Provider API → Normalize → Pipeline Queue → 8-stage pipeline → Spine
+ * Data Flow: Schema Config → Provider API → Pipeline Queue → 8-stage pipeline → Spine
  *
  * Routes:
  *   GET  /health                     — Health check
@@ -26,6 +27,10 @@ type Bindings = {
   PIPELINE: Fetcher;
   ENVIRONMENT: string;
   FULL_SYNC_DELAY_DAYS?: string;
+  // Supabase access — for reading tenant_schema_configs (schema-driven sync)
+  DATABASE_URL?: string;
+  SUPABASE_URL?: string;
+  SUPABASE_SERVICE_ROLE_KEY?: string;
 };
 
 type ProviderType =
@@ -89,6 +94,13 @@ interface ConnectorStatus {
 
 const DEFAULT_FULL_SYNC_DELAY_DAYS = 3;
 
+/**
+ * KV TTL for connector status entries.
+ * Set to 30 days — entries must persist between 6-hour cron runs.
+ * Previous value of 24h caused connectors to "disappear" from the cron's radar.
+ */
+const STATUS_KV_TTL_SECONDS = 30 * 24 * 60 * 60; // 30 days
+
 function normalizeSyncPhase(value?: string): SyncPhase | undefined {
   if (!value) return undefined;
   const normalized = value.toLowerCase();
@@ -103,6 +115,11 @@ function getFullSyncDelayMs(env: Bindings): number {
   return safeDays * 24 * 60 * 60 * 1000;
 }
 
+/**
+ * PROVIDER_ENTITY_MAP — defines what entity types each provider CAN provide.
+ * This is the CAPABILITY map, not the extraction list.
+ * Actual extraction is the intersection of this map with tenant_schema_configs.
+ */
 const PROVIDER_ENTITY_MAP: Record<ProviderType, string[]> = {
   hubspot: ["contact", "account", "deal"],
   salesforce: ["contact", "account", "opportunity", "renewal"],
@@ -125,7 +142,6 @@ const PROVIDER_ENTITY_MAP: Record<ProviderType, string[]> = {
   zendesk: ["ticket"],
   tableau: ["platform_health_metric", "value_stream"],
   "google-drive": ["file"],
-  // CS/Support connectors
   "zoho-crm": ["account", "contact", "deal", "lead"],
   freshdesk: ["ticket", "contact", "account"],
   front: ["ticket", "interaction_event"],
@@ -133,6 +149,80 @@ const PROVIDER_ENTITY_MAP: Record<ProviderType, string[]> = {
   kustomer: ["ticket", "contact", "engagement"],
   "whatsapp-business": ["interaction_event", "contact"],
 };
+
+// ───────────────────────────────────────────────────────────────────────
+// Schema-Driven Entity Resolution
+// ───────────────────────────────────────────────────────────────────────
+
+/**
+ * Resolve entity types for a tenant+provider by reading tenant_schema_configs.
+ * Returns the intersection of what the schema allows and what the provider can supply.
+ *
+ * If no schema config exists (or no DB access), falls back to PROVIDER_ENTITY_MAP.
+ * This fallback ensures the service works even before schema is configured,
+ * but the schema is the authoritative source once configured.
+ */
+async function resolveSchemaEntityTypes(
+  env: Bindings,
+  tenantId: string,
+  provider: ProviderType
+): Promise<string[]> {
+  const providerCapabilities = PROVIDER_ENTITY_MAP[provider] || [];
+
+  if (!env.DATABASE_URL) {
+    // No DB access — fall back to provider capabilities (best effort)
+    console.warn(`[ConnectorSync] No DATABASE_URL — using provider capability map for ${provider}`);
+    return providerCapabilities;
+  }
+
+  try {
+    const { neon } = await import("@neondatabase/serverless");
+    const sql = neon(env.DATABASE_URL);
+
+    const rows = await sql`
+      SELECT connector_configs, allowed_entity_types
+      FROM tenant_schema_configs
+      WHERE tenant_id = ${tenantId}
+      LIMIT 1
+    `;
+
+    if (!rows || rows.length === 0) {
+      // No schema config yet — fall back to provider capabilities
+      return providerCapabilities;
+    }
+
+    const config = rows[0] as {
+      connector_configs: Record<
+        string,
+        { entityTypes: string[]; flowType: string; enabled: boolean }
+      >;
+      allowed_entity_types: string[];
+    };
+
+    // Check connector-specific config first
+    const connectorConfig = config.connector_configs?.[provider];
+    if (connectorConfig?.entityTypes && connectorConfig.entityTypes.length > 0) {
+      // Intersect with provider capabilities
+      return connectorConfig.entityTypes.filter((t: string) => providerCapabilities.includes(t));
+    }
+
+    // Fallback to tenant-level allowed types, intersected with provider capabilities
+    if (config.allowed_entity_types && config.allowed_entity_types.length > 0) {
+      return config.allowed_entity_types.filter((t: string) => providerCapabilities.includes(t));
+    }
+
+    // Schema exists but has no entity types configured
+    return providerCapabilities;
+  } catch (err) {
+    console.error(`[ConnectorSync] Failed to read schema for tenant ${tenantId}:`, err);
+    // On error, fall back to provider capabilities
+    return providerCapabilities;
+  }
+}
+
+// ───────────────────────────────────────────────────────────────────────
+// Routes
+// ───────────────────────────────────────────────────────────────────────
 
 const app = new Hono<{ Bindings: Bindings }>();
 
@@ -142,12 +232,17 @@ app.get("/health", (c) => {
   return c.json({
     status: "ok",
     service: "connector-sync",
+    schema_driven: true,
     supported_providers: Object.keys(PROVIDER_ENTITY_MAP),
     timestamp: new Date().toISOString(),
   });
 });
 
-// Trigger sync for a specific tenant/provider. Initial load: phase 'creamy' then 'needed'. Delta: no phase, since = lastSyncCompleted.
+/**
+ * POST /api/sync/:tenantId
+ * Trigger sync for a specific tenant/provider.
+ * Entity types are resolved from schema config (intersected with provider capabilities).
+ */
 app.post("/api/sync/:tenantId", async (c) => {
   const tenantId = c.req.param("tenantId");
 
@@ -159,8 +254,7 @@ app.post("/api/sync/:tenantId", async (c) => {
   }
 
   const provider = (body.provider || "hubspot") as ProviderType;
-  const entities = body.entities || PROVIDER_ENTITY_MAP[provider] || [];
-  const phase = normalizeSyncPhase(body.phase); // 'creamy' immediately after connect, 'full' later
+  const phase = normalizeSyncPhase(body.phase);
   const fullSync = body.fullSync || phase === "full";
   const cursor = body.cursor as string | undefined;
   const limit = body.limit as number | undefined;
@@ -169,7 +263,15 @@ app.post("/api/sync/:tenantId", async (c) => {
     return c.json({ error: `Unsupported provider: ${provider}` }, 400);
   }
 
-  // Delta: use lastSyncCompleted as since when available so we only fetch changes since last run.
+  // Schema-driven entity resolution:
+  // 1. If caller provides explicit entities, use those (they should be pre-filtered by schema)
+  // 2. Otherwise, resolve from tenant_schema_configs
+  const entities =
+    body.entities && body.entities.length > 0
+      ? body.entities
+      : await resolveSchemaEntityTypes(c.env, tenantId, provider);
+
+  // Delta: use lastSyncCompleted as since when available
   let since: string | undefined;
   if (phase) {
     since = undefined; // initial load (creamy/full) does not use since
@@ -245,16 +347,29 @@ app.get("/api/status/:tenantId/:provider", async (c) => {
   return c.json(JSON.parse(raw));
 });
 
-// ---------------------------------------------------------------------------
+// ───────────────────────────────────────────────────────────────────────
 // Queue consumer — processes sync jobs for any provider
-// ---------------------------------------------------------------------------
+// ───────────────────────────────────────────────────────────────────────
 
 async function processSyncJob(job: SyncJob, env: Bindings): Promise<void> {
-  const { tenantId, provider, entities = [] } = job;
+  const { tenantId, provider } = job;
   const existingStatus = await getStatus(env.CONNECTOR_STATUS, tenantId, provider);
   const entityCursors = { ...(existingStatus?.entity_cursors || {}) };
 
-  // Step 1: Fetch data from the connector service (which wraps the provider API)
+  // Schema-driven: resolve entity types if not already provided in the job
+  const entities =
+    job.entities && job.entities.length > 0
+      ? job.entities
+      : await resolveSchemaEntityTypes(env, tenantId, provider);
+
+  if (entities.length === 0) {
+    console.warn(
+      `[ConnectorSync] No entity types for ${provider} (tenant ${tenantId}). ` +
+        `Check tenant_schema_configs.`
+    );
+    return;
+  }
+
   let totalSynced = 0;
   let lastFullEntity = existingStatus?.last_full_entity;
   let lastFullEntityCursor = existingStatus?.last_full_entity_cursor;
@@ -314,9 +429,8 @@ async function processSyncJob(job: SyncJob, env: Bindings): Promise<void> {
             lastFullEntityCursor = undefined;
           }
         }
-        // NOTE: The Connector service (/api/v1/connector/sync/*) already enqueues records
-        // into PIPELINE_QUEUE as part of the sync contract. This worker is responsible for
-        // orchestration + status only, to avoid duplicate writes.
+        // NOTE: The Connector service already enqueues records into PIPELINE_QUEUE
+        // as part of the sync contract. This worker handles orchestration + status only.
 
         console.log(
           `[ConnectorSync] ${provider}/${entityType}: ${synced} entities for tenant ${tenantId}`
@@ -356,9 +470,9 @@ async function processSyncJob(job: SyncJob, env: Bindings): Promise<void> {
   });
 }
 
-// ---------------------------------------------------------------------------
-// Scheduled handler — sync all active connectors
-// ---------------------------------------------------------------------------
+// ───────────────────────────────────────────────────────────────────────
+// Scheduled handler — sync all active connectors (every 6 hours)
+// ───────────────────────────────────────────────────────────────────────
 
 async function handleScheduled(env: Bindings): Promise<void> {
   console.log("[ConnectorSync] Cron triggered — syncing all active connectors");
@@ -381,6 +495,15 @@ async function handleScheduled(env: Bindings): Promise<void> {
     const tenantId = parts[1];
     const provider = parts[2] as ProviderType;
 
+    // Schema-driven: resolve entity types from schema config
+    const entities = await resolveSchemaEntityTypes(env, tenantId, provider);
+    if (entities.length === 0) {
+      console.log(
+        `[ConnectorSync] Skipping ${provider} for tenant ${tenantId} — no schema-defined entity types`
+      );
+      continue;
+    }
+
     const creamyAt = status.last_creamy_at ? Date.parse(status.last_creamy_at) : Number.NaN;
     const fullSyncDue =
       Number.isFinite(creamyAt) &&
@@ -392,7 +515,7 @@ async function handleScheduled(env: Bindings): Promise<void> {
         tenantId,
         provider,
         connectorId: `${provider}-${tenantId}`,
-        entities: PROVIDER_ENTITY_MAP[provider],
+        entities,
         phase: "full",
         fullSync: true,
       };
@@ -402,7 +525,7 @@ async function handleScheduled(env: Bindings): Promise<void> {
       continue;
     }
 
-    // Delta only: use lastSyncCompleted so we only fetch changes since last run; fallback to 6h ago.
+    // Delta only: use lastSyncCompleted so we only fetch changes since last run
     const since =
       status.lastSyncCompleted ?? new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString();
 
@@ -410,18 +533,18 @@ async function handleScheduled(env: Bindings): Promise<void> {
       tenantId,
       provider,
       connectorId: `${provider}-${tenantId}`,
-      entities: PROVIDER_ENTITY_MAP[provider],
+      entities,
       since,
     };
 
     await env.SYNC_QUEUE.send(job);
-    console.log(`[ConnectorSync] Queued sync: ${provider} for tenant ${tenantId}`);
+    console.log(`[ConnectorSync] Queued delta sync: ${provider} for tenant ${tenantId}`);
   }
 }
 
-// ---------------------------------------------------------------------------
+// ───────────────────────────────────────────────────────────────────────
 // Helpers
-// ---------------------------------------------------------------------------
+// ───────────────────────────────────────────────────────────────────────
 
 async function updateStatus(
   kv: KVNamespace,
@@ -449,7 +572,7 @@ async function updateStatus(
   }
 
   await kv.put(`sync:${tenantId}:${provider}`, JSON.stringify(merged), {
-    expirationTtl: 86400,
+    expirationTtl: STATUS_KV_TTL_SECONDS,
   });
 }
 
@@ -462,9 +585,9 @@ async function getStatus(
   return raw ? (JSON.parse(raw) as ConnectorStatus) : null;
 }
 
-// ---------------------------------------------------------------------------
+// ───────────────────────────────────────────────────────────────────────
 // Export
-// ---------------------------------------------------------------------------
+// ───────────────────────────────────────────────────────────────────────
 
 export default {
   fetch: app.fetch,

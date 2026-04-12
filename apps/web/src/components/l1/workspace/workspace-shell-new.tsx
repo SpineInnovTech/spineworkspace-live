@@ -84,6 +84,8 @@ import { useModuleDataContext } from "@/hooks/use-module-data-context";
 import { L2DrawerProvider } from "@/components/l2/cognitive/l2-drawer-animated";
 import { useFabricStatus, useScopedSlots } from "@/components/core/hydration";
 import { useTenantProducts, useProductNav } from "@/hooks/use-tenant-products";
+import { useDemoData } from "@/hooks/use-demo-data";
+import { DemoDataBanner } from "./demo-data-banner";
 
 export type WorkspaceView = "PERSONAL" | "WORK" | Domain;
 
@@ -292,6 +294,9 @@ export function WorkspaceShellNew({
 
   // Hydration Fabric status — live indicator in header
   const fabricStatus = useFabricStatus();
+
+  // Demo data banner — shown when tenant has seed data
+  const { hasDemoData, isCleaning, cleanup: cleanupDemoData } = useDemoData();
 
   // Scoped slots for view-based data routing
   // Each view loads only its relevant slots (personal, work, or team)
@@ -683,6 +688,9 @@ export function WorkspaceShellNew({
               </div>
             </div>
           </header>
+
+          {/* Demo Data Banner — shown when tenant has sample data */}
+          {hasDemoData && <DemoDataBanner onCleanup={cleanupDemoData} isCleaning={isCleaning} />}
 
           {/* Main Content Router */}
           <main className="flex-1 overflow-x-hidden overflow-y-auto">

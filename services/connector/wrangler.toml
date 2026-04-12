@@ -88,6 +88,11 @@ crons = ["*/5 * * * *"]
 binding = "KNOWLEDGE"
 service = "integratewise-knowledge"
 
+# Connector-Sync: used by Loader scheduled() to trigger creamy sync for unsynced connectors
+[[services]]
+binding = "CONNECTOR_SYNC"
+service = "integratewise-connector-sync"
+
 [env.staging]
 name = "integratewise-connector-staging"
 

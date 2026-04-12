@@ -13,7 +13,10 @@ head_sampling_rate = 1
 enabled = true
 head_sampling_rate = 0.1
 
-# Secrets from Cloudflare Secrets Store — replace 1fd83fc5881e4cd296ae3c2fbe80693c (see docs/SECRETS_STORE_SETUP.md)
+# ─── Secrets from Cloudflare Secrets Store ───
+# Store ID: 1fd83fc5881e4cd296ae3c2fbe80693c (see docs/SECRETS_STORE_SETUP.md)
+
+# --- Core infrastructure ---
 [[secrets_store_secrets]]
 binding = "SUPABASE_URL"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
@@ -24,6 +27,19 @@ binding = "SUPABASE_SERVICE_ROLE_KEY"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "SUPABASE_SERVICE_ROLE_KEY"
 
+# Neon Postgres (required by embedded Tenants service for DB queries)
+[[secrets_store_secrets]]
+binding = "DATABASE_URL"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "DATABASE_URL"
+
+# AES-256-GCM key for encrypting/decrypting OAuth tokens (required by embedded Tenants)
+[[secrets_store_secrets]]
+binding = "TOKEN_ENCRYPTION_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "TOKEN_ENCRYPTION_KEY"
+
+# --- Webhook verification secrets ---
 [[secrets_store_secrets]]
 binding = "GITHUB_WEBHOOK_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
@@ -54,8 +70,145 @@ binding = "SLACK_SIGNING_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "SLACK_SIGNING_SECRET"
 
-# Service bindings — v3.6 consolidated model (5 external Workers)
-# Admin, billing, tenants are now internal to this Gateway Worker
+# --- OAuth Provider Credentials (required by embedded Tenants service) ---
+# CRM
+[[secrets_store_secrets]]
+binding = "HUBSPOT_CLIENT_ID"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "HUBSPOT_CLIENT_ID"
+
+[[secrets_store_secrets]]
+binding = "HUBSPOT_CLIENT_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "HUBSPOT_CLIENT_SECRET"
+
+[[secrets_store_secrets]]
+binding = "SALESFORCE_CLIENT_ID"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "SALESFORCE_CLIENT_ID"
+
+[[secrets_store_secrets]]
+binding = "SALESFORCE_CLIENT_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "SALESFORCE_CLIENT_SECRET"
+
+# Google (covers Gmail, Drive, Sheets, Calendar)
+[[secrets_store_secrets]]
+binding = "GOOGLE_CLIENT_ID"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "GOOGLE_CLIENT_ID"
+
+[[secrets_store_secrets]]
+binding = "GOOGLE_CLIENT_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "GOOGLE_CLIENT_SECRET"
+
+# Communication
+[[secrets_store_secrets]]
+binding = "SLACK_CLIENT_ID"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "SLACK_CLIENT_ID"
+
+[[secrets_store_secrets]]
+binding = "SLACK_CLIENT_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "SLACK_CLIENT_SECRET"
+
+# Dev Tools
+[[secrets_store_secrets]]
+binding = "GITHUB_CLIENT_ID"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "GITHUB_CLIENT_ID"
+
+[[secrets_store_secrets]]
+binding = "GITHUB_CLIENT_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "GITHUB_CLIENT_SECRET"
+
+# Productivity
+[[secrets_store_secrets]]
+binding = "NOTION_CLIENT_ID"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "NOTION_CLIENT_ID"
+
+[[secrets_store_secrets]]
+binding = "NOTION_CLIENT_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "NOTION_CLIENT_SECRET"
+
+# Tier 2 providers
+[[secrets_store_secrets]]
+binding = "ASANA_CLIENT_ID"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "ASANA_CLIENT_ID"
+
+[[secrets_store_secrets]]
+binding = "ASANA_CLIENT_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "ASANA_CLIENT_SECRET"
+
+[[secrets_store_secrets]]
+binding = "LINEAR_CLIENT_ID"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "LINEAR_CLIENT_ID"
+
+[[secrets_store_secrets]]
+binding = "LINEAR_CLIENT_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "LINEAR_CLIENT_SECRET"
+
+[[secrets_store_secrets]]
+binding = "JIRA_CLIENT_ID"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "JIRA_CLIENT_ID"
+
+[[secrets_store_secrets]]
+binding = "JIRA_CLIENT_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "JIRA_CLIENT_SECRET"
+
+[[secrets_store_secrets]]
+binding = "STRIPE_CLIENT_ID"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "STRIPE_CLIENT_ID"
+
+[[secrets_store_secrets]]
+binding = "STRIPE_CLIENT_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "STRIPE_CLIENT_SECRET"
+
+[[secrets_store_secrets]]
+binding = "ZENDESK_CLIENT_ID"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "ZENDESK_CLIENT_ID"
+
+[[secrets_store_secrets]]
+binding = "ZENDESK_CLIENT_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "ZENDESK_CLIENT_SECRET"
+
+[[secrets_store_secrets]]
+binding = "INTERCOM_CLIENT_ID"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "INTERCOM_CLIENT_ID"
+
+[[secrets_store_secrets]]
+binding = "INTERCOM_CLIENT_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "INTERCOM_CLIENT_SECRET"
+
+[[secrets_store_secrets]]
+binding = "ZOHO_CRM_CLIENT_ID"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "ZOHO_CRM_CLIENT_ID"
+
+[[secrets_store_secrets]]
+binding = "ZOHO_CRM_CLIENT_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "ZOHO_CRM_CLIENT_SECRET"
+
+# Service bindings — v3.6 consolidated model
+# Tenants is embedded (imported directly), all others are external Workers
 [[services]]
 binding = "CONNECTOR"
 service = "integratewise-connector"
@@ -109,6 +262,11 @@ id = "747166a3165444d1a9c9c8c54abbd93a"
 [[kv_namespaces]]
 binding = "METRICS"
 id = "e80ee409f5be4bf8a9556c0917c113e2"
+
+# OAuth state KV (required by embedded Tenants service, 10-min TTL entries)
+[[kv_namespaces]]
+binding = "OAUTH_STATE_KV"
+id = "d610b2da55bf437ba90444f93077e1c6"
 
 [vars]
 ENABLE_SIGNALS = "true"
@@ -172,6 +330,10 @@ id = "747166a3165444d1a9c9c8c54abbd93a"
 [[env.production.kv_namespaces]]
 binding = "METRICS"
 id = "e80ee409f5be4bf8a9556c0917c113e2"
+
+[[env.production.kv_namespaces]]
+binding = "OAUTH_STATE_KV"
+id = "d610b2da55bf437ba90444f93077e1c6"
 
 [dev]
 inspector_port = 9246
