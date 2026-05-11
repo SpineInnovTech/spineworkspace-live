@@ -43,6 +43,8 @@ export interface Env {
   PYTHON_INTELLIGENCE_URL?: string;
   ENABLE_SIGNALS?: string;
   ENABLE_PYTHON_ANALYSIS?: string;
+  SYNC_SECRET?: string;
+  SPINE_STORAGE?: R2Bucket;
 }
 
 type AnySupabaseClient = SupabaseClient<any, any, any, any, any>;
@@ -682,7 +684,9 @@ export default {
       url.pathname === "/v1/spine/entities" ||
       url.pathname.startsWith("/v1/spine/") ||
       url.pathname === "/spine" ||
-      url.pathname.startsWith("/spine/")
+      url.pathname.startsWith("/spine/") ||
+      url.pathname === "/api/v1/memory" ||
+      url.pathname.startsWith("/api/v1/memory/")
     ) {
       return spineWorker.fetch(request, env);
     }

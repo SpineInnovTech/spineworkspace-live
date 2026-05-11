@@ -13,6 +13,9 @@ export interface Env {
   SUPABASE_URL: string;
   SUPABASE_SERVICE_ROLE_KEY: string;
   CACHE: KVNamespace;
+  CACHE_DB: D1Database;
+  SPINE_STORAGE: R2Bucket;
+  SYNC_SECRET: string;
 }
 
 // ── Entity Type → Schema.Table Router ────────────────────────────────────────
@@ -835,6 +838,187 @@ export default {
         .bind(tenantId)
         .first<{ total: number }>();
       return json({ merge_candidates: stats.results || [], total_signatures: sigs?.total || 0 });
+    }
+
+    // ── Agent Memory: POST /api/v1/memory ────────────────────────────────────
+    if (url.pathname === "/api/v1/memory" && request.method === "POST") {
+      const auth = request.headers.get("Authorization") || "";
+      if (auth !== env.SYNC_SECRET) {
+        return new Response(JSON.stringify({ error: "Unauthorized" }), {
+          status: 401,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+
+      // ── IntegrateWise Continuity Schema (extended body type) ──────────────────
+      // Supports the full continuity schema required by the IntegrateWise doctrine.
+      // All new fields are persisted into the KV metadata blob.
+      // Backward compatible: legacy callers using only {agent_id, session_id, type, content, metadata} still work.
+      const body = (await request.json()) as {
+        // Core fields (original)
+        agent_id: string;
+        session_id: string;
+        type: "conversation" | "fact" | "decision" | "context" | "session_summary";
+        content?: string;
+        metadata?: Record<string, any>;
+        // Continuity schema extensions
+        summary?: string;                // alias for content — used if content is absent
+        entity_refs?: string[];          // entity KV key references
+        workflow_refs?: string[];        // workflow KV key references
+        approval_refs?: string[];        // approval KV key references
+        source_agent?: string;           // originating agent, default 'hermes'
+        confidence?: number;             // 0-1 confidence score, default 1.0
+        continuity_type?: string;        // stored in metadata
+        parent_memory?: string;          // parent memory kv_key reference, stored in metadata
+        tags?: string[];                 // stored in metadata
+      };
+
+      // Resolve content: use summary as alias if content is absent
+      const resolvedContent = body.content ?? body.summary ?? "";
+
+      if (!body.agent_id || !body.session_id || !body.type || !resolvedContent) {
+        return json({ error: "Missing required fields: agent_id, session_id, type, content (or summary)" });
+      }
+
+      const ts = Date.now();
+      const kvKey = `memory:${body.agent_id}:${ts}`;
+
+      // Merge caller-provided metadata with continuity schema extension fields
+      const mergedMetadata: Record<string, any> = {
+        ...(body.metadata || {}),
+        entity_refs:      body.entity_refs      ?? [],
+        workflow_refs:    body.workflow_refs     ?? [],
+        approval_refs:    body.approval_refs     ?? [],
+        source_agent:     body.source_agent      ?? "hermes",
+        confidence:       body.confidence        ?? 1.0,
+        ...(body.continuity_type !== undefined ? { continuity_type: body.continuity_type } : {}),
+        ...(body.parent_memory    !== undefined ? { parent_memory:   body.parent_memory   } : {}),
+        ...(body.tags             !== undefined ? { tags:            body.tags             } : {}),
+      };
+
+      const entry = {
+        agent_id:   body.agent_id,
+        session_id: body.session_id,
+        type:       body.type,
+        content:    resolvedContent,
+        metadata:   mergedMetadata,
+        created_at: new Date(ts).toISOString(),
+      };
+
+      // Write to KV
+      await env.CACHE.put(kvKey, JSON.stringify(entry));
+
+      // Write index to D1
+      const db = env.CACHE_DB as D1Database;
+      await db
+        .prepare(
+          `CREATE TABLE IF NOT EXISTS agent_memory (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            kv_key TEXT NOT NULL UNIQUE,
+            agent_id TEXT NOT NULL,
+            session_id TEXT NOT NULL,
+            type TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            metadata TEXT
+          )`
+        )
+        .run();
+
+      await db
+        .prepare(
+          "INSERT OR IGNORE INTO agent_memory (kv_key, agent_id, session_id, type, created_at, metadata) VALUES (?, ?, ?, ?, ?, ?)"
+        )
+        .bind(
+          kvKey,
+          body.agent_id,
+          body.session_id,
+          body.type,
+          entry.created_at,
+          JSON.stringify(mergedMetadata)
+        )
+        .run();
+
+      return json({ success: true, key: kvKey, created_at: entry.created_at });
+    }
+
+    // ── Agent Memory: GET /api/v1/memory ─────────────────────────────────────
+    if (url.pathname === "/api/v1/memory" && request.method === "GET") {
+      const agentId = url.searchParams.get("agent_id");
+      const limitParam = parseInt(url.searchParams.get("limit") || "50", 10);
+      const typeFilter = url.searchParams.get("type") || null;
+
+      if (!agentId) {
+        return json({ error: "Missing required query param: agent_id" });
+      }
+
+      const prefix = `memory:${agentId}:`;
+      const listed = await env.CACHE.list({ prefix, limit: Math.min(limitParam, 500) });
+
+      const entries: Array<{
+        key: string;
+        agent_id: string;
+        session_id: string;
+        type: string;
+        content: string;
+        metadata: Record<string, any>;
+        created_at: string;
+      }> = [];
+
+      for (const key of listed.keys) {
+        const raw = await env.CACHE.get(key.name);
+        if (!raw) continue;
+        try {
+          const parsed = JSON.parse(raw) as {
+            agent_id: string;
+            session_id: string;
+            type: string;
+            content: string;
+            metadata: Record<string, any>;
+            created_at: string;
+          };
+          if (typeFilter && parsed.type !== typeFilter) continue;
+          entries.push({ key: key.name, ...parsed });
+        } catch {
+          // skip malformed entries
+        }
+      }
+
+      // Sort by timestamp desc (embedded in key: memory:{agent_id}:{ts})
+      entries.sort((a, b) => {
+        const tsA = parseInt(a.key.split(":").pop() || "0", 10);
+        const tsB = parseInt(b.key.split(":").pop() || "0", 10);
+        return tsB - tsA;
+      });
+
+      return json({ agent_id: agentId, count: entries.length, entries });
+    }
+
+    // ── Agent Memory: DELETE /api/v1/memory/:key ──────────────────────────────
+    if (url.pathname.startsWith("/api/v1/memory/") && request.method === "DELETE") {
+      const auth = request.headers.get("Authorization") || "";
+      if (auth !== env.SYNC_SECRET) {
+        return new Response(JSON.stringify({ error: "Unauthorized" }), {
+          status: 401,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+
+      // Key is everything after /api/v1/memory/ — may contain colons, decode URI
+      const rawKey = decodeURIComponent(url.pathname.replace("/api/v1/memory/", ""));
+
+      await env.CACHE.delete(rawKey);
+
+      // Remove from D1 index if available
+      const db = env.CACHE_DB as D1Database;
+      await db
+        .prepare("DELETE FROM agent_memory WHERE kv_key = ?")
+        .bind(rawKey)
+        .run()
+        .catch(() => {
+          // Table may not exist yet; ignore
+        });
+
+      return json({ success: true, deleted_key: rawKey });
     }
 
     return new Response("Not found", { status: 404 });
