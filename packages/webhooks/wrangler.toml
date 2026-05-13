@@ -38,6 +38,9 @@ ENVIRONMENT = "staging"
 # wrangler secret put VERCEL_WEBHOOK_SECRET --env production
 # wrangler secret put AI_RELAY_SECRET --env production
 # wrangler secret put CODA_API_TOKEN --env production
+# wrangler secret put TRIAGE_WEBHOOK_SECRET --env production
+# wrangler secret put FIRESTORE_PROJECT_ID --env production
+# wrangler secret put FIRESTORE_SERVICE_ACCOUNT_TOKEN --env production
 
 # ============================================================================
 # Observability

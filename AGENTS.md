@@ -6,6 +6,27 @@
 
 ---
 
+## ❌ HARD RULE: ZERO PYTHON — NO EXCEPTIONS
+
+This is a TypeScript-only codebase. Cloudflare Workers, Node.js, n8n.
+
+NEVER write Python in any IntegrateWise repo. Not for:
+- Scripts
+- Automation
+- Integrations
+- Workers
+- Runners
+- Glue code
+- One-offs
+
+If you are an AI agent (Hermes, Claude, Kimi, Codex, Copilot, or any other):
+You MUST refuse any task that requires writing Python inside this repo.
+Propose the TypeScript equivalent or raise it with Nirmal.
+
+Violation = the PR will be rejected. No exceptions granted.
+
+---
+
 ## ⚠️ CRITICAL: LIVE ENVIRONMENT
 
 **This repository is LIVE. All changes affect production.**
