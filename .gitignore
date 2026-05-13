@@ -60,3 +60,8 @@ scripts/neon-schema-export.sql
 
 # Cursor IDE config (may contain secrets in MCP env blocks)
 .cursor/mcp.json
+
+# direnv (cross-repo isolation)
+.direnv/
+.envrc.local
+.iw/

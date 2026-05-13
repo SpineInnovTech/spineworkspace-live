@@ -10,6 +10,7 @@ import { cors } from "hono/cors";
 import { getTenantAllowedEntityTypes } from "@integratewise/connector-utils";
 import { structuredLog, getRequestId } from "./lib/logging";
 import { toolsHandler, invokeHandler } from "./handlers/tools";
+import { codaPageHandler } from "./handlers/coda-proxy";
 
 type Bindings = {
   KB_BUCKET?: string;
@@ -694,8 +695,11 @@ app.post("/v1/mcp/capture_session", async (c) => {
 });
 
 // ============================================================================
-// ERROR HANDLING
+// CODA PROXY — ops dashboard reads Coda page content (read-only)
 // ============================================================================
+
+// POST /coda/page — { doc_id, page_id } → proxies to Coda API
+app.post('/coda/page', (c) => codaPageHandler(c as any))
 
 // Catch-all for unknown routes
 app.all("*", (c) => {

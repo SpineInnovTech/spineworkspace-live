@@ -1,0 +1,9 @@
+[iw_twin_agent]
+# Run locally for dev
+# adk web -- opens ADK dev UI at localhost:8000
+# adk run agent.py -- single query mode
+
+[env]
+GOOGLE_CLOUD_PROJECT = "integratewise-4a649"
+GOOGLE_CLOUD_LOCATION = "us-central1"
+GOOGLE_GENAI_USE_VERTEXAI = "true"

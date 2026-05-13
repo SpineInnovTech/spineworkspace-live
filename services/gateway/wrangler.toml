@@ -276,6 +276,11 @@ name = "integratewise-gateway-staging"
 
 [env.production]
 name = "integratewise-gateway"
+
+[[env.production.routes]]
+pattern = "gateway.integratewise.ai"
+custom_domain = true
+
 [env.production.vars]
 ENABLE_SIGNALS = "true"
 
