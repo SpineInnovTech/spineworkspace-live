@@ -69,6 +69,15 @@ export default defineConfig({
   server: {
     port: 3000,
     open: true,
+    proxy: {
+      // Dev proxy to CouchDB memory substrate on Hostinger VPS
+      // In production, this is routed through the Cloudflare Worker gateway.
+      "/couchdb": {
+        target: "http://187.127.166.105:5984",
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/couchdb/, ""),
+      },
+    },
   },
   // Environment variables: VITE_* and NEXT_PUBLIC_* (public-only)
   // Sourced from Doppler at build time
