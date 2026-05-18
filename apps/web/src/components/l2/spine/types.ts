@@ -17,7 +17,8 @@ export type CTXEnum =
   | "CTX_TECH"
   | "CTX_HR"
   | "CTX_FINANCE"
-  | "CTX_LEGAL";
+  | "CTX_LEGAL"
+  | "CTX_PERSONAL"; 
 
 export type L1Module =
   | "Home"
