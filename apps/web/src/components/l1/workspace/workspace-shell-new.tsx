@@ -12,7 +12,7 @@
  * Content: Rendered via ContentRouter (lazy-loaded, density-gated)
  */
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import { useNavigate, useLocation } from "react-router";
 import { motion, AnimatePresence } from "motion/react";
 import { FadeIn, StaggerChildren, StaggerItem, SlideUp, ScaleIn } from "@/components/common/motion";
@@ -87,6 +87,13 @@ import { useTenantProducts, useProductNav } from "@/hooks/use-tenant-products";
 import { useDemoData } from "@/hooks/use-demo-data";
 import { useProjection, buildNavFromProjection } from "@/lib/projection";
 import { DemoDataBanner } from "./demo-data-banner";
+
+// ─── Stream C: Surface Shells ───────────────────────────────────────────────
+import { PersonalShell } from "@/components/shells/PersonalShell";
+import { WorkShell } from "@/components/shells/WorkShell";
+import { TwinSidebar } from "@/components/shells/shared/TwinSidebar";
+import { GovernanceOverlay } from "@/components/shells/shared/GovernanceOverlay";
+import type { DepartmentWorkbenchMetric } from "@/components/workbench/department-workbench";
 
 export type WorkspaceView = "PERSONAL" | "WORK" | Domain;
 
@@ -273,6 +280,8 @@ export function WorkspaceShellNew({
   }, [pathFromUrl, activePath]);
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
   const [notificationOpen, setNotificationOpen] = useState(false);
+  const [governanceOverlayOpen, setGovernanceOverlayOpen] = useState(false);
+  const [governanceScope, setGovernanceScope] = useState<"all" | "personal" | "org">("all");
   const [signalCount, setSignalCount] = useState(0);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
 
@@ -428,6 +437,117 @@ export function WorkspaceShellNew({
     },
     [handleNavigate]
   );
+
+  // ─── Workbench config mapping (domain → DepartmentWorkbench props) ─────────
+  const workbenchConfig = useMemo(() => {
+    const defaults: Record<
+      string,
+      { department: string; title: string; entityTypes: string[]; metrics: DepartmentWorkbenchMetric[] }
+    > = {
+      CUSTOMER_SUCCESS: {
+        department: "CUSTOMER_SUCCESS",
+        title: "Account Success",
+        entityTypes: ["account", "contact", "success_plan", "risk", "generated_insight", "task", "engagement"],
+        metrics: [
+          { id: "total-arr", label: "Total ARR", entityType: "account", field: "arr", type: "currency", icon: <TrendingUp className="w-4 h-4" /> },
+          { id: "active-accounts", label: "Active Accounts", entityType: "account", field: "id", type: "number", icon: <Users className="w-4 h-4" /> },
+          { id: "at-risk", label: "At Risk", entityType: "risk", field: "id", type: "number", icon: <AlertTriangle className="w-4 h-4" /> },
+          { id: "avg-health", label: "Avg Health", entityType: "account", field: "health_score", type: "percentage", icon: <HeartPulse className="w-4 h-4" /> },
+        ],
+      },
+      BIZOPS: {
+        department: "BIZOPS",
+        title: "Business Operations",
+        entityTypes: ["account", "contact", "project", "task", "opportunity"],
+        metrics: [
+          { id: "accounts", label: "Accounts", entityType: "account", field: "id", type: "number", icon: <Building2 className="w-4 h-4" /> },
+          { id: "contacts", label: "Contacts", entityType: "contact", field: "id", type: "number", icon: <Users className="w-4 h-4" /> },
+          { id: "projects", label: "Projects", entityType: "project", field: "id", type: "number", icon: <Target className="w-4 h-4" /> },
+          { id: "tasks", label: "Tasks", entityType: "task", field: "id", type: "number", icon: <CheckSquare className="w-4 h-4" /> },
+        ],
+      },
+      SALES: {
+        department: "SALES",
+        title: "Sales",
+        entityTypes: ["account", "contact", "opportunity", "task"],
+        metrics: [
+          { id: "pipeline", label: "Pipeline", entityType: "opportunity", field: "amount", type: "currency", icon: <TrendingUp className="w-4 h-4" /> },
+          { id: "deals", label: "Deals", entityType: "opportunity", field: "id", type: "number", icon: <DollarSign className="w-4 h-4" /> },
+          { id: "accounts", label: "Accounts", entityType: "account", field: "id", type: "number", icon: <Building2 className="w-4 h-4" /> },
+          { id: "activities", label: "Activities", entityType: "task", field: "id", type: "number", icon: <Activity className="w-4 h-4" /> },
+        ],
+      },
+      MARKETING: {
+        department: "MARKETING",
+        title: "Marketing",
+        entityTypes: ["campaign", "lead", "contact", "task"],
+        metrics: [
+          { id: "campaigns", label: "Campaigns", entityType: "campaign", field: "id", type: "number", icon: <Target className="w-4 h-4" /> },
+          { id: "leads", label: "Leads", entityType: "lead", field: "id", type: "number", icon: <Users className="w-4 h-4" /> },
+          { id: "mqls", label: "MQLs", entityType: "lead", field: "mql_count", type: "number", icon: <TrendingUp className="w-4 h-4" /> },
+          { id: "spend", label: "Spend", entityType: "campaign", field: "budget", type: "currency", icon: <DollarSign className="w-4 h-4" /> },
+        ],
+      },
+      REVOPS: {
+        department: "REVOPS",
+        title: "Revenue Operations",
+        entityTypes: ["account", "opportunity", "forecast", "task"],
+        metrics: [
+          { id: "arr", label: "ARR", entityType: "account", field: "arr", type: "currency", icon: <DollarSign className="w-4 h-4" /> },
+          { id: "pipeline", label: "Pipeline", entityType: "opportunity", field: "amount", type: "currency", icon: <TrendingUp className="w-4 h-4" /> },
+          { id: "forecast", label: "Forecast", entityType: "forecast", field: "value", type: "currency", icon: <BarChart3 className="w-4 h-4" /> },
+          { id: "quota", label: "Quota Attainment", entityType: "opportunity", field: "quota", type: "percentage", icon: <Target className="w-4 h-4" /> },
+        ],
+      },
+      FINANCE: {
+        department: "FINANCE",
+        title: "Finance",
+        entityTypes: ["account", "invoice", "payment", "task"],
+        metrics: [
+          { id: "revenue", label: "Revenue", entityType: "account", field: "arr", type: "currency", icon: <DollarSign className="w-4 h-4" /> },
+          { id: "invoices", label: "Invoices", entityType: "invoice", field: "id", type: "number", icon: <FileText className="w-4 h-4" /> },
+          { id: "collections", label: "Collections", entityType: "payment", field: "amount", type: "currency", icon: <CreditCard className="w-4 h-4" /> },
+          { id: "renewals", label: "Renewals", entityType: "account", field: "renewal_date", type: "number", icon: <RefreshCw className="w-4 h-4" /> },
+        ],
+      },
+      PRODUCT_ENGINEERING: {
+        department: "PRODUCT_ENGINEERING",
+        title: "Product & Engineering",
+        entityTypes: ["project", "task", "bug", "feature"],
+        metrics: [
+          { id: "sprints", label: "Sprints", entityType: "project", field: "id", type: "number", icon: <GitBranch className="w-4 h-4" /> },
+          { id: "bugs", label: "Bugs", entityType: "bug", field: "id", type: "number", icon: <AlertTriangle className="w-4 h-4" /> },
+          { id: "features", label: "Features", entityType: "feature", field: "id", type: "number", icon: <Zap className="w-4 h-4" /> },
+          { id: "velocity", label: "Velocity", entityType: "project", field: "velocity", type: "number", icon: <TrendingUp className="w-4 h-4" /> },
+        ],
+      },
+      SERVICE: {
+        department: "SERVICE",
+        title: "Service & Support",
+        entityTypes: ["ticket", "contact", "account", "task"],
+        metrics: [
+          { id: "tickets", label: "Tickets", entityType: "ticket", field: "id", type: "number", icon: <Ticket className="w-4 h-4" /> },
+          { id: "csat", label: "CSAT", entityType: "ticket", field: "csat", type: "percentage", icon: <Heart className="w-4 h-4" /> },
+          { id: "response", label: "Response Time", entityType: "ticket", field: "response_time", type: "number", icon: <Activity className="w-4 h-4" /> },
+          { id: "accounts", label: "Accounts", entityType: "account", field: "id", type: "number", icon: <Building2 className="w-4 h-4" /> },
+        ],
+      },
+    };
+
+    return (
+      defaults[activeDomain] || {
+        department: activeDomain,
+        title: activeDomain.replace(/_/g, " "),
+        entityTypes: ["account", "contact", "task", "opportunity"],
+        metrics: [
+          { id: "accounts", label: "Accounts", entityType: "account", field: "id", type: "number", icon: <Building2 className="w-4 h-4" /> },
+          { id: "contacts", label: "Contacts", entityType: "contact", field: "id", type: "number", icon: <Users className="w-4 h-4" /> },
+          { id: "tasks", label: "Tasks", entityType: "task", field: "id", type: "number", icon: <CheckSquare className="w-4 h-4" /> },
+          { id: "opportunities", label: "Opportunities", entityType: "opportunity", field: "id", type: "number", icon: <TrendingUp className="w-4 h-4" /> },
+        ],
+      }
+    );
+  }, [activeDomain]);
 
   return (
     <L2DrawerProvider>
@@ -673,6 +793,15 @@ export function WorkspaceShellNew({
                 </span>
               </button>
 
+              {/* Governance */}
+              <button
+                onClick={() => setGovernanceOverlayOpen(true)}
+                className="relative p-1.5 text-[#5F6E93] hover:text-[#1B2544] transition-colors"
+                title="Governance"
+              >
+                <Shield className="w-4 h-4" />
+              </button>
+
               {/* Notifications */}
               <button
                 onClick={() => setNotificationOpen(true)}
@@ -709,17 +838,33 @@ export function WorkspaceShellNew({
           {/* Demo Data Banner — shown when tenant has sample data */}
           {hasDemoData && <DemoDataBanner onCleanup={cleanupDemoData} isCleaning={isCleaning} />}
 
-          {/* Main Content Router */}
-          <main className="flex-1 overflow-x-hidden overflow-y-auto">
-            <FadeInSection delay={0.1}>
-              <AnimatedContentRouter
-                domain={contentDomain}
-                moduleId={moduleId}
-                dataContext={moduleDataContext}
-                userRole={userRole}
-              />
-            </FadeInSection>
-          </main>
+          {/* Main Content Area */}
+          <div className="flex-1 flex overflow-hidden">
+            <main className="flex-1 overflow-hidden">
+              {activeView === "PERSONAL" ? (
+                <PersonalShell
+                  moduleId={moduleId}
+                  domain={contentDomain}
+                  dataContext={moduleDataContext}
+                  userRole={userRole}
+                />
+              ) : (
+                <WorkShell
+                  {...workbenchConfig}
+                  moduleId={moduleId}
+                  domain={contentDomain}
+                  dataContext={moduleDataContext}
+                  userRole={userRole}
+                />
+              )}
+            </main>
+
+            {/* Twin Sidebar — persistent, context-aware */}
+            <TwinSidebar
+              viewScope={activeView === "PERSONAL" ? "personal" : "work"}
+              department={department}
+            />
+          </div>
         </div>
 
         {/* Command Palette */}
@@ -735,6 +880,14 @@ export function WorkspaceShellNew({
           isOpen={notificationOpen}
           onClose={() => setNotificationOpen(false)}
           onNavigate={(module) => handleNavigate(module)}
+        />
+
+        {/* Governance Overlay — unified approvals & execution stream */}
+        <GovernanceOverlay
+          isOpen={governanceOverlayOpen}
+          onClose={() => setGovernanceOverlayOpen(false)}
+          scope={governanceScope}
+          onScopeChange={setGovernanceScope}
         />
       </div>
     </L2DrawerProvider>
