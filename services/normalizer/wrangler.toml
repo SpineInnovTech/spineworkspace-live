@@ -3,6 +3,7 @@
 # If you must deploy this standalone worker for local dev, these bindings now
 # point to the consolidated workers so they don't create split-brain.
 name = "integratewise-normalizer"
+account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 main = "src/index.ts"
 compatibility_date = "2024-12-01"
 compatibility_flags = ["nodejs_compat"]
@@ -90,9 +91,11 @@ ENABLE_PYTHON_ANALYSIS = "true"
 
 [env.staging]
 name = "integratewise-normalizer-staging"
+account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 
 [env.production]
 name = "integratewise-normalizer"
+account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 
 [dev]
 inspector_port = 9253

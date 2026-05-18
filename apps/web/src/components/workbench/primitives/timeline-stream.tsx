@@ -1,0 +1,105 @@
+"use client";
+
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { cn } from "@/components/ui/utils";
+
+export interface TimelineEvent {
+  id: string;
+  timestamp: string;
+  type: "ingest" | "curate" | "govern" | "approve" | "live" | "writeback" | "archive";
+  title: string;
+  description: string;
+  entityType?: string;
+  entityName?: string;
+  actor?: string;
+  source?: string;
+}
+
+export interface TimelineStreamProps {
+  events: TimelineEvent[];
+  maxItems?: number;
+  className?: string;
+}
+
+const eventTypeConfig: Record<string, { label: string; color: string; dot: string }> = {
+  ingest: { label: "Ingested", color: "bg-blue-500", dot: "#0066FF" },
+  curate: { label: "Curated", color: "bg-violet-500", dot: "#7C4DFF" },
+  govern: { label: "Governed", color: "bg-amber-500", dot: "#FF9800" },
+  approve: { label: "Approved", color: "bg-emerald-500", dot: "#00C853" },
+  live: { label: "Live", color: "bg-emerald-600", dot: "#00C853" },
+  writeback: { label: "Write-back", color: "bg-cyan-500", dot: "#00BCD4" },
+  archive: { label: "Archived", color: "bg-slate-400", dot: "#9E9E9E" },
+};
+
+function formatTimeAgo(timestamp: string): string {
+  const date = new Date(timestamp);
+  const now = new Date();
+  const diffMs = now.getTime() - date.getTime();
+  const diffMins = Math.floor(diffMs / 60000);
+  const diffHours = Math.floor(diffMs / 3600000);
+  const diffDays = Math.floor(diffMs / 86400000);
+
+  if (diffMins < 1) return "now";
+  if (diffMins < 60) return `${diffMins}m ago`;
+  if (diffHours < 24) return `${diffHours}h ago`;
+  return `${diffDays}d ago`;
+}
+
+export function TimelineStream({ events, maxItems = 10, className }: TimelineStreamProps) {
+  const displayEvents = events.slice(0, maxItems);
+
+  return (
+    <Card className={cn("p-0 gap-0 overflow-hidden", className)}>
+      <CardHeader className="px-4 py-3 border-b border-[#D5DAE5]">
+        <CardTitle className="text-sm font-semibold">Continuity Timeline</CardTitle>
+      </CardHeader>
+      <CardContent className="p-0">
+        <div className="flex flex-col">
+          {displayEvents.map((event, index) => {
+            const config = eventTypeConfig[event.type] || eventTypeConfig.ingest;
+            const isLast = index === displayEvents.length - 1;
+
+            return (
+              <div
+                key={event.id}
+                className={cn(
+                  "flex gap-3 px-4 py-3 hover:bg-muted/30 transition-colors",
+                  !isLast && "border-b border-[#D5DAE5]"
+                )}
+              >
+                <div className="flex flex-col items-center pt-1">
+                  <div
+                    className="w-2 h-2 rounded-full"
+                    style={{ backgroundColor: config.dot }}
+                  />
+                  {!isLast && <div className="w-px flex-1 bg-[#E8ECF2] mt-1" />}
+                </div>
+                <div className="flex-1 flex flex-col gap-1 pb-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-medium">{event.title}</span>
+                    <span className="text-[10px] text-muted-foreground">{formatTimeAgo(event.timestamp)}</span>
+                  </div>
+                  <p className="text-xs text-muted-foreground leading-relaxed">{event.description}</p>
+                  <div className="flex items-center gap-2 mt-0.5">
+                    <Badge variant="outline" className="text-[10px] h-5 px-1.5">
+                      {config.label}
+                    </Badge>
+                    {event.entityName && (
+                      <span className="text-[10px] text-muted-foreground">
+                        {event.entityType} · {event.entityName}
+                      </span>
+                    )}
+                    {event.actor && (
+                      <span className="text-[10px] text-muted-foreground">by {event.actor}</span>
+                    )}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </CardContent>
+    </Card>
+  );
+}

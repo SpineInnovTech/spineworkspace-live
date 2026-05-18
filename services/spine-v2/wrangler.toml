@@ -2,6 +2,7 @@
 # v3.6 consolidated this into integratewise-pipeline (see services/pipeline/).
 # No queue consumers here — no split-brain risk. Left for local dev compatibility.
 name = "integratewise-spine-v2"
+account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 main = "src/index.ts"
 compatibility_date = "2024-12-01"
 compatibility_flags = ["nodejs_compat"]
@@ -30,9 +31,11 @@ id = "18aa20dfeb304f0ba592d9070964dd31"
 
 [env.staging]
 name = "integratewise-spine-v2-staging"
+account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 
 [env.production]
 name = "integratewise-spine-v2"
+account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 
 # Inherit D1 and KV bindings for production
 [[env.production.d1_databases]]

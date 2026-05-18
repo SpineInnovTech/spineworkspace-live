@@ -1,6 +1,7 @@
 # Consolidated Intelligence Worker (v3.6 Architecture)
 # Merges: think + act + govern + agents
 name = "integratewise-intelligence"
+account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 main = "src/index.ts"
 compatibility_date = "2024-12-01"
 compatibility_flags = ["nodejs_compat"]
@@ -87,9 +88,11 @@ LIBRARY_BASE_URL = "https://integratewise.ai"
 
 [env.staging]
 name = "integratewise-intelligence-staging"
+account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 
 [env.production]
 name = "integratewise-intelligence"
+account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 
 [dev]
 inspector_port = 9248

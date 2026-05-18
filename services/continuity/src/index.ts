@@ -1,0 +1,770 @@
+/**
+ * Continuity Service — CouchDB Memory Layer
+ *
+ * HTTP service (Cloudflare Worker) providing:
+ * - Session event write (append-only)
+ * - Session read (events + checkpoints)
+ * - Session listing (by user, status, tags)
+ * - Triage integration (promote to canonical layer)
+ * - TTL cleanup (scheduled)
+ *
+ * Design rule: Nothing in this service writes to Postgres.
+ * Promotion is async via Queue → Knowledge Service → Triage.
+ */
+
+import { Hono } from "hono";
+import { cors } from "hono/cors";
+import { z } from "zod";
+import type {
+  SessionEvent,
+  SessionContainer,
+  ContinuityCheckpoint,
+  WriteEventRequest,
+  WriteEventResponse,
+  SessionQuery,
+  SessionListResult,
+  SessionEventsResult,
+  TriageDecision,
+} from "./types";
+import {
+  setupTenantDb,
+  putDoc,
+  getDoc,
+  findDocs,
+  queryView,
+  bulkDocs,
+  findExpiredDocs,
+  generateEventId,
+  generateSessionId,
+  databaseExists,
+  deleteDoc,
+} from "./couchdb";
+import type { ContinuityConfig } from "./types";
+
+// ============================================================================
+// Environment
+// ============================================================================
+
+interface Env {
+  COUCHDB_URL: string;
+  COUCHDB_USER: string;
+  COUCHDB_PASSWORD: string;
+  DEFAULT_TTL_DAYS: string;
+  MAX_EVENTS_PER_SESSION: string;
+  CHECKPOINT_INTERVAL: string;
+  KNOWLEDGE: Fetcher; // Service binding → knowledge service
+  TASKS_QUEUE?: Queue; // For async promotion
+}
+
+function getConfig(env: Env): ContinuityConfig {
+  return {
+    couchDbUrl: env.COUCHDB_URL,
+    couchDbUser: env.COUCHDB_USER,
+    couchDbPassword: env.COUCHDB_PASSWORD,
+    defaultTtlDays: parseInt(env.DEFAULT_TTL_DAYS || "7"),
+    maxEventsPerSession: parseInt(env.MAX_EVENTS_PER_SESSION || "1000"),
+    checkpointInterval: parseInt(env.CHECKPOINT_INTERVAL || "50"),
+  };
+}
+
+function dbName(tenantId: string): string {
+  return `session_memory_${tenantId}`;
+}
+
+function nowIso(): string {
+  return new Date().toISOString();
+}
+
+function computeExp(config: ContinuityConfig): number {
+  return Math.floor(Date.now() / 1000) + config.defaultTtlDays * 24 * 60 * 60;
+}
+
+// ============================================================================
+// App Setup
+// ============================================================================
+
+const app = new Hono<{ Bindings: Env }>();
+app.use("*", cors());
+
+// Middleware: correlation ID + tenant extraction
+app.use("*", async (c, next) => {
+  const requestId = c.req.header("x-request-id") || crypto.randomUUID();
+  const tenantId = c.req.header("x-tenant-id");
+  c.res.headers.set("x-correlation-id", requestId);
+  c.set("requestId", requestId);
+  if (tenantId) c.set("tenantId", tenantId);
+  await next();
+});
+
+// ============================================================================
+// Health
+// ============================================================================
+
+app.get("/health", (c) =>
+  c.json({
+    status: "ok",
+    service: "continuity",
+    store: "couchdb",
+    version: "1.0.0",
+  })
+);
+
+// ============================================================================
+// POST /v1/continuity/events — Write Event (Core)
+// ============================================================================
+
+const WriteEventSchema = z.object({
+  session_id: z.string().optional(),
+  type: z.enum([
+    "cognition.event",
+    "entity.event",
+    "governance.event",
+    "workflow.event",
+    "communication.event",
+    "continuity.event",
+    "system.event",
+    "decision.event",
+  ]),
+  user_id: z.string().min(1),
+  account_id: z.string().optional(),
+  content: z.unknown(),
+  source: z.string().min(1),
+  metadata: z.record(z.unknown()).optional(),
+  parent_event_id: z.string().optional(),
+});
+
+app.post("/v1/continuity/events", async (c) => {
+  const tenantId = c.req.header("x-tenant-id");
+  if (!tenantId) return c.json({ error: "x-tenant-id required" }, 400);
+
+  const body = await c.req.json().catch(() => ({}));
+  const parsed = WriteEventSchema.safeParse(body);
+  if (!parsed.success) {
+    return c.json({ error: "Invalid event", details: parsed.error.flatten() }, 400);
+  }
+
+  const config = getConfig(c.env);
+  const req: WriteEventRequest = parsed.data;
+
+  // Lazy-init tenant DB
+  try {
+    await setupTenantDb(config, tenantId);
+  } catch (err: any) {
+    return c.json({ error: "Database setup failed", message: err.message }, 500);
+  }
+
+  const db = dbName(tenantId);
+  const sessionId = req.session_id || generateSessionId();
+  const eventId = generateEventId(req.type);
+  const timestamp = nowIso();
+
+  // 1. Fetch or create session container
+  let session: SessionContainer | null = null;
+  if (req.session_id) {
+    session = await getDoc<SessionContainer>(config, db, req.session_id);
+  }
+
+  const isNewSession = !session;
+  if (isNewSession) {
+    session = {
+      _id: sessionId,
+      type: "session.container",
+      tenant_id: tenantId,
+      user_id: req.user_id,
+      account_id: req.account_id,
+      started_at: timestamp,
+      last_event_at: timestamp,
+      event_count: 1,
+      status: "active",
+      tags: [],
+      created_at: timestamp,
+      _exp: computeExp(config),
+    };
+  } else {
+    session.last_event_at = timestamp;
+    session.event_count += 1;
+  }
+
+  // 2. Build event document (append-only)
+  const event: SessionEvent = {
+    _id: eventId,
+    type: req.type,
+    session_id: sessionId,
+    user_id: req.user_id,
+    account_id: req.account_id,
+    timestamp,
+    source: req.source,
+    content: req.content,
+    metadata: req.metadata || {},
+    tenant_id: tenantId,
+    created_at: timestamp,
+    _exp: computeExp(config),
+    lineage: req.parent_event_id
+      ? { parent_event_id: req.parent_event_id, root_session_id: sessionId }
+      : { root_session_id: sessionId },
+  };
+
+  // 3. Persist container + event
+  try {
+    const [containerRes, eventRes] = await Promise.all([
+      putDoc(config, db, session),
+      putDoc(config, db, event),
+    ]);
+
+    // 4. Checkpoint if threshold reached
+    let checkpointCreated: string | undefined;
+    if (!isNewSession && session.event_count % config.checkpointInterval === 0) {
+      checkpointCreated = await createCheckpoint(config, db, session);
+    }
+
+    // 5. Auto-close session if max events reached
+    if (session.event_count >= config.maxEventsPerSession) {
+      session.status = "closed";
+      session.triage_status = "pending";
+      await putDoc(config, db, session);
+
+      // Trigger async triage promotion
+      if (c.env.TASKS_QUEUE) {
+        c.executionCtx.waitUntil(
+          c.env.TASKS_QUEUE.send({
+            type: "session_ready_for_triage",
+            tenant_id: tenantId,
+            session_id: sessionId,
+            event_count: session.event_count,
+          })
+        );
+      }
+    }
+
+    const response: WriteEventResponse = {
+      event_id: eventId,
+      session_id: sessionId,
+      rev: eventRes.rev,
+      checkpoint_created: checkpointCreated,
+    };
+
+    return c.json({ success: true, data: response }, 201);
+  } catch (err: any) {
+    return c.json({ error: "Write failed", message: err.message }, 500);
+  }
+});
+
+// ============================================================================
+// GET /v1/continuity/sessions — List Sessions
+// ============================================================================
+
+app.get("/v1/continuity/sessions", async (c) => {
+  const tenantId = c.req.header("x-tenant-id");
+  if (!tenantId) return c.json({ error: "x-tenant-id required" }, 400);
+
+  const config = getConfig(c.env);
+  const db = dbName(tenantId);
+
+  // Lazy check — don't fail if DB doesn't exist, just return empty
+  const exists = await databaseExists(config, db);
+  if (!exists) {
+    return c.json({ success: true, data: { sessions: [], total: 0, limit: 20, offset: 0 } });
+  }
+
+  const userId = c.req.query("user_id");
+  const accountId = c.req.query("account_id");
+  const status = c.req.query("status") as SessionContainer["status"] | undefined;
+  const tags = c.req.query("tags")?.split(",").filter(Boolean);
+  const since = c.req.query("since");
+  const until = c.req.query("until");
+  const limit = Math.min(parseInt(c.req.query("limit") || "20"), 100);
+  const offset = parseInt(c.req.query("offset") || "0");
+
+  try {
+    // Build Mango selector for session containers
+    const selector: Record<string, unknown> = { type: "session.container" };
+    if (userId) selector.user_id = userId;
+    if (accountId) selector.account_id = accountId;
+    if (status) selector.status = status;
+    if (tags && tags.length > 0) selector.tags = { $all: tags };
+    if (since || until) {
+      selector.last_event_at = {};
+      if (since) (selector.last_event_at as Record<string, string>).$gte = since;
+      if (until) (selector.last_event_at as Record<string, string>).$lte = until;
+    }
+
+    const result = await findDocs<SessionContainer>(config, db, selector, {
+      sort: [{ last_event_at: "desc" }],
+      limit,
+      skip: offset,
+    });
+
+    const response: SessionListResult = {
+      sessions: result.docs,
+      total: result.docs.length + (result.bookmark ? -1 : 0), // Approximate without count
+      limit,
+      offset,
+    };
+
+    return c.json({ success: true, data: response });
+  } catch (err: any) {
+    return c.json({ error: "Query failed", message: err.message }, 500);
+  }
+});
+
+// ============================================================================
+// GET /v1/continuity/sessions/:id — Read Session + Events
+// ============================================================================
+
+app.get("/v1/continuity/sessions/:id", async (c) => {
+  const tenantId = c.req.header("x-tenant-id");
+  if (!tenantId) return c.json({ error: "x-tenant-id required" }, 400);
+
+  const sessionId = c.req.param("id");
+  const config = getConfig(c.env);
+  const db = dbName(tenantId);
+
+  try {
+    // 1. Get session container
+    const session = await getDoc<SessionContainer>(config, db, sessionId);
+    if (!session) return c.json({ error: "Session not found" }, 404);
+
+    // 2. Get events via view (ordered by session + timestamp)
+    const eventView = await queryView<SessionEvent>(config, db, "events", "by_session", {
+      startkey: [sessionId, {}],
+      endkey: [sessionId],
+      descending: true,
+      include_docs: true,
+      limit: 500,
+    });
+
+    const events = eventView.rows.map((r) => r.doc!).filter(Boolean);
+
+    // 3. Get latest checkpoint
+    const checkpointResult = await findDocs<ContinuityCheckpoint>(config, db, {
+      type: "continuity.checkpoint",
+      session_id: sessionId,
+    }, {
+      sort: [{ checkpoint_at: "desc" }],
+      limit: 1,
+    });
+
+    const result: SessionEventsResult = {
+      session,
+      events,
+      checkpoints: checkpointResult.docs,
+      event_count: events.length,
+    };
+
+    return c.json({ success: true, data: result });
+  } catch (err: any) {
+    return c.json({ error: "Read failed", message: err.message }, 500);
+  }
+});
+
+// ============================================================================
+// POST /v1/continuity/sessions/:id/resume — Resume Session (AI context)
+// ============================================================================
+
+app.post("/v1/continuity/sessions/:id/resume", async (c) => {
+  const tenantId = c.req.header("x-tenant-id");
+  if (!tenantId) return c.json({ error: "x-tenant-id required" }, 400);
+
+  const sessionId = c.req.param("id");
+  const config = getConfig(c.env);
+  const db = dbName(tenantId);
+
+  try {
+    const session = await getDoc<SessionContainer>(config, db, sessionId);
+    if (!session) return c.json({ error: "Session not found" }, 404);
+
+    if (session.status === "closed") {
+      return c.json({ error: "Session is closed, create a new one" }, 409);
+    }
+
+    // Update status to active
+    session.status = "active";
+    session.last_event_at = nowIso();
+    await putDoc(config, db, session);
+
+    // Get latest checkpoint for fast resume, or recent events
+    const checkpointResult = await findDocs<ContinuityCheckpoint>(config, db, {
+      type: "continuity.checkpoint",
+      session_id: sessionId,
+    }, {
+      sort: [{ checkpoint_at: "desc" }],
+      limit: 1,
+    });
+
+    const checkpoint = checkpointResult.docs[0];
+
+    // Get events since checkpoint (or all if no checkpoint)
+    const sinceKey = checkpoint ? checkpoint.event_range.to : "";
+    const eventView = await queryView<SessionEvent>(config, db, "events", "by_session", {
+      startkey: [sessionId, {}],
+      endkey: sinceKey ? [sessionId, sinceKey] : [sessionId],
+      descending: true,
+      include_docs: true,
+      limit: 100,
+    });
+
+    const recentEvents = eventView.rows.map((r) => r.doc!).filter(Boolean);
+
+    return c.json({
+      success: true,
+      data: {
+        session,
+        checkpoint: checkpoint
+          ? {
+              id: checkpoint._id,
+              at: checkpoint.checkpoint_at,
+              compressed_state: checkpoint.compressed_state,
+            }
+          : null,
+        recent_events: recentEvents.map((e) => ({
+          id: e._id,
+          type: e.type,
+          timestamp: e.timestamp,
+          source: e.source,
+          content: e.content,
+        })),
+        event_count: recentEvents.length,
+      },
+    });
+  } catch (err: any) {
+    return c.json({ error: "Resume failed", message: err.message }, 500);
+  }
+});
+
+// ============================================================================
+// POST /v1/continuity/sessions/:id/close — Close Session
+// ============================================================================
+
+app.post("/v1/continuity/sessions/:id/close", async (c) => {
+  const tenantId = c.req.header("x-tenant-id");
+  if (!tenantId) return c.json({ error: "x-tenant-id required" }, 400);
+
+  const sessionId = c.req.param("id");
+  const config = getConfig(c.env);
+  const db = dbName(tenantId);
+
+  try {
+    const session = await getDoc<SessionContainer>(config, db, sessionId);
+    if (!session) return c.json({ error: "Session not found" }, 404);
+
+    session.status = "closed";
+    session.triage_status = "pending";
+    session.last_event_at = nowIso();
+    await putDoc(config, db, session);
+
+    // Queue for triage
+    if (c.env.TASKS_QUEUE) {
+      c.executionCtx.waitUntil(
+        c.env.TASKS_QUEUE.send({
+          type: "session_ready_for_triage",
+          tenant_id: tenantId,
+          session_id: sessionId,
+          event_count: session.event_count,
+        })
+      );
+    }
+
+    return c.json({ success: true, data: { session_id: sessionId, status: "closed" } });
+  } catch (err: any) {
+    return c.json({ error: "Close failed", message: err.message }, 500);
+  }
+});
+
+// ============================================================================
+// POST /v1/continuity/sessions/:id/triage — Triage Decision (Governance)
+// ============================================================================
+
+const TriageDecisionSchema = z.object({
+  outcome: z.enum([
+    "retain_ephemeral",
+    "summarize",
+    "promote_to_knowledge",
+    "attach_artifact",
+    "update_doctrine",
+    "generate_projection",
+    "archive",
+  ]),
+  reason: z.string().optional(),
+  approved_by: z.string().optional(),
+  promoted_entities: z.array(z.object({ type: z.string(), id: z.string() })).optional(),
+});
+
+app.post("/v1/continuity/sessions/:id/triage", async (c) => {
+  const tenantId = c.req.header("x-tenant-id");
+  if (!tenantId) return c.json({ error: "x-tenant-id required" }, 400);
+
+  const sessionId = c.req.param("id");
+  const body = await c.req.json().catch(() => ({}));
+  const parsed = TriageDecisionSchema.safeParse(body);
+  if (!parsed.success) {
+    return c.json({ error: "Invalid triage decision", details: parsed.error.flatten() }, 400);
+  }
+
+  const config = getConfig(c.env);
+  const db = dbName(tenantId);
+
+  try {
+    const session = await getDoc<SessionContainer>(config, db, sessionId);
+    if (!session) return c.json({ error: "Session not found" }, 404);
+
+    const decision: TriageDecision = {
+      session_id: sessionId,
+      outcome: parsed.data.outcome,
+      reason: parsed.data.reason,
+      approved_by: parsed.data.approved_by,
+      promoted_entities: parsed.data.promoted_entities,
+    };
+
+    // Update session with triage outcome
+    session.triage_status = parsed.data.outcome === "promote_to_knowledge" ? "approved" : "rejected";
+    session.triage_outcome = parsed.data.outcome;
+    await putDoc(config, db, session);
+
+    // If promoting, send to Knowledge service for canonical persistence
+    if (parsed.data.outcome === "promote_to_knowledge" && c.env.KNOWLEDGE) {
+      c.executionCtx.waitUntil(promoteSessionToKnowledge(c.env, tenantId, sessionId, decision));
+    }
+
+    return c.json({ success: true, data: decision });
+  } catch (err: any) {
+    return c.json({ error: "Triage failed", message: err.message }, 500);
+  }
+});
+
+// ============================================================================
+// POST /v1/continuity/search — Search Events by Content
+// ============================================================================
+
+app.post("/v1/continuity/search", async (c) => {
+  const tenantId = c.req.header("x-tenant-id");
+  if (!tenantId) return c.json({ error: "x-tenant-id required" }, 400);
+
+  const body = await c.req.json().catch(() => ({}));
+  const { q, type, user_id, limit = 20 } = body as {
+    q?: string;
+    type?: string;
+    user_id?: string;
+    limit?: number;
+  };
+
+  if (!q) return c.json({ error: "Query 'q' required" }, 400);
+
+  const config = getConfig(c.env);
+  const db = dbName(tenantId);
+
+  try {
+    // Mango $regex search on event content (CouchDB supports regex in Mango)
+    const selector: Record<string, unknown> = {
+      type: { $ne: "session.container" },
+    };
+
+    // Simple text search on stringified content
+    selector["content"] = { $regex: `(?i)${q}` };
+
+    if (type) selector.type = type;
+    if (user_id) selector.user_id = user_id;
+
+    const result = await findDocs<SessionEvent>(config, db, selector, {
+      sort: [{ timestamp: "desc" }],
+      limit: Math.min(limit, 100),
+      fields: ["_id", "type", "session_id", "timestamp", "source", "user_id", "content"],
+    });
+
+    return c.json({
+      success: true,
+      data: {
+        query: q,
+        results: result.docs,
+        count: result.docs.length,
+      },
+    });
+  } catch (err: any) {
+    return c.json({ error: "Search failed", message: err.message }, 500);
+  }
+});
+
+// ============================================================================
+// DELETE /v1/continuity/sessions/:id — Purge Session (GDPR / cleanup)
+// ============================================================================
+
+app.delete("/v1/continuity/sessions/:id", async (c) => {
+  const tenantId = c.req.header("x-tenant-id");
+  if (!tenantId) return c.json({ error: "x-tenant-id required" }, 400);
+
+  const sessionId = c.req.param("id");
+  const config = getConfig(c.env);
+  const db = dbName(tenantId);
+
+  try {
+    // Get all events for this session
+    const eventView = await queryView<SessionEvent>(config, db, "events", "by_session", {
+      startkey: [sessionId],
+      endkey: [sessionId, {}],
+      include_docs: true,
+    });
+
+    const docsToDelete = eventView.rows.map((r) => ({
+      _id: r.id,
+      _rev: (r.doc as any)._rev,
+      _deleted: true,
+    }));
+
+    // Also delete container
+    const container = await getDoc<SessionContainer>(config, db, sessionId);
+    if (container) {
+      docsToDelete.push({
+        _id: container._id,
+        _rev: (container as any)._rev,
+        _deleted: true,
+      });
+    }
+
+    if (docsToDelete.length > 0) {
+      await bulkDocs(config, db, docsToDelete);
+    }
+
+    return c.json({
+      success: true,
+      data: { session_id: sessionId, deleted_docs: docsToDelete.length },
+    });
+  } catch (err: any) {
+    return c.json({ error: "Purge failed", message: err.message }, 500);
+  }
+});
+
+// ============================================================================
+// Scheduled: TTL Cleanup (Cron trigger)
+// ============================================================================
+
+export async function handleScheduled(event: ScheduledEvent, env: Env): Promise<void> {
+  void event;
+  const config = getConfig(env);
+  const cutoffDate = new Date();
+  cutoffDate.setDate(cutoffDate.getDate() - config.defaultTtlDays);
+  const cutoffIso = cutoffDate.toISOString();
+
+  console.log(`[Continuity Cleanup] Starting. Cutoff: ${cutoffIso}`);
+
+  // In production, you'd list tenant DBs from a registry.
+  // For now, this is a placeholder — the actual cleanup would be:
+  // 1. List all DBs matching session_memory_*
+  // 2. For each, find expired docs and bulk-delete
+
+  // CouchDB doesn't have a native "list all DBs" over HTTP without _all_dbs,
+  // which we'd call here. For Cloudflare Workers talking to external CouchDB:
+  // const res = await fetch(`${config.couchDbUrl}/_all_dbs`, ...);
+}
+
+// ============================================================================
+// Internal Helpers
+// ============================================================================
+
+async function createCheckpoint(
+  config: ContinuityConfig,
+  db: string,
+  session: SessionContainer
+): Promise<string> {
+  const checkpointId = `checkpoint:${session._id}:${Date.now()}`;
+  const timestamp = nowIso();
+
+  // Get first and last event IDs for range
+  const firstEvent = await queryView<SessionEvent>(config, db, "events", "by_session", {
+    startkey: [session._id],
+    endkey: [session._id, {}],
+    limit: 1,
+    include_docs: false,
+  });
+
+  const lastEvent = await queryView<SessionEvent>(config, db, "events", "by_session", {
+    startkey: [session._id, {}],
+    endkey: [session._id],
+    descending: true,
+    limit: 1,
+    include_docs: false,
+  });
+
+  const checkpoint: ContinuityCheckpoint = {
+    _id: checkpointId,
+    type: "continuity.checkpoint",
+    tenant_id: session.tenant_id,
+    session_id: session._id,
+    user_id: session.user_id,
+    checkpoint_at: timestamp,
+    event_range: {
+      from: firstEvent.rows[0]?.id || session._id,
+      to: lastEvent.rows[0]?.id || session._id,
+    },
+    compressed_state: JSON.stringify({
+      event_count: session.event_count,
+      summary: session.summary,
+      tags: session.tags,
+      last_event_at: session.last_event_at,
+    }),
+    created_at: timestamp,
+    _exp: computeExp(config),
+  };
+
+  const res = await putDoc(config, db, checkpoint);
+  return res.id;
+}
+
+async function promoteSessionToKnowledge(
+  env: Env,
+  tenantId: string,
+  sessionId: string,
+  decision: TriageDecision
+): Promise<void> {
+  const config = getConfig(env);
+  const db = dbName(tenantId);
+
+  try {
+    // Fetch all session events
+    const eventView = await queryView<SessionEvent>(config, db, "events", "by_session", {
+      startkey: [sessionId],
+      endkey: [sessionId, {}],
+      include_docs: true,
+    });
+
+    const events = eventView.rows.map((r) => r.doc!).filter(Boolean);
+    const session = await getDoc<SessionContainer>(config, db, sessionId);
+
+    // Build promotion payload
+    const payload = {
+      source: "continuity",
+      session_id: sessionId,
+      tenant_id: tenantId,
+      summary: session?.summary || `Session ${sessionId}`,
+      events: events.map((e) => ({
+        type: e.type,
+        timestamp: e.timestamp,
+        source: e.source,
+        content: typeof e.content === "string" ? e.content : JSON.stringify(e.content),
+      })),
+      metadata: {
+        event_count: events.length,
+        triage_outcome: decision.outcome,
+        approved_by: decision.approved_by,
+        reason: decision.reason,
+        promoted_entities: decision.promoted_entities,
+      },
+    };
+
+    await env.KNOWLEDGE.fetch(new Request("http://internal/knowledge/ingest", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-tenant-id": tenantId },
+      body: JSON.stringify(payload),
+    }));
+
+    // Mark session as promoted
+    if (session) {
+      session.triage_status = "approved";
+      await putDoc(config, db, session);
+    }
+
+    console.log(`[Continuity] Promoted session ${sessionId} to knowledge`);
+  } catch (err) {
+    console.error(`[Continuity] Promotion failed for ${sessionId}:`, err);
+  }
+}
+
+export default app;

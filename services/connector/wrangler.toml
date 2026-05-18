@@ -1,6 +1,7 @@
 # Consolidated Connector Worker (v3.6 Architecture)
 # Merges: loader + mcp-connector + store
 name = "integratewise-connector"
+account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 main = "src/index.ts"
 compatibility_date = "2024-12-01"
 compatibility_flags = ["nodejs_compat"]
@@ -95,6 +96,7 @@ service = "integratewise-connector-sync"
 
 [env.staging]
 name = "integratewise-connector-staging"
+account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 
 [[env.staging.r2_buckets]]
 binding = "FILES"
@@ -102,6 +104,7 @@ bucket_name = "integratewise-files-staging"
 
 [env.production]
 name = "integratewise-connector"
+account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 
 [dev]
 inspector_port = 9245

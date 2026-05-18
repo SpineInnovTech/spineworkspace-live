@@ -627,6 +627,7 @@ function WorkspaceApp() {
                 domain={domain}
                 userName={userName}
                 department={department}
+                userRole={userRole}
                 initialView={workspacePreference === "PERSONAL" ? "PERSONAL" : "WORK"}
                 initialPath={initialPath}
                 onLogout={handleLogout}
@@ -682,6 +683,7 @@ function MockWorkspaceApp() {
               domain={domain}
               userName={userName}
               department={department}
+              userRole={userRole}
               initialView={workspacePreference === "PERSONAL" ? "PERSONAL" : "WORK"}
               initialPath={undefined}
               onLogout={handleLogout}

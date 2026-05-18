@@ -355,7 +355,9 @@ This is what the user sees and works in. Schema-driven from the Spine.
 - Connect Stripe → revenue section hydrates
 - Empty sections stay empty until the feeding connector is connected
 
-### L2 — The Cognitive Overlay (14 components)
+### L2 — The Cognitive Overlay
+
+> **Canonical enumeration:** see `docs/tech/L2_TWIN_SURFACE_CONTRACT.md` for the full L2 surface contract (Cognitive Domains, Interaction Surfaces, Runtime Primitives, Automation/Workflow Fabric). The list below is a partial summary of Categories 1+2 only; counts are not part of the contract.
 
 Sits alongside L1. Non-intrusive. Extends into work only when needed.
 

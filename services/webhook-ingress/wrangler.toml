@@ -1,4 +1,5 @@
 name = "integratewise-webhook-ingress"
+account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 main = "src/index.ts"
 compatibility_date = "2024-12-01"
 compatibility_flags = ["nodejs_compat"]
@@ -54,6 +55,7 @@ ENVIRONMENT = "production"
 
 [env.staging]
 name = "integratewise-webhook-ingress-staging"
+account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 [[env.staging.services]]
 binding = "BFF"
 service = "integratewise-bff-staging"
@@ -68,6 +70,7 @@ ENVIRONMENT = "staging"
 
 [env.production]
 name = "integratewise-webhook-ingress"
+account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 [[env.production.services]]
 binding = "BFF"
 service = "integratewise-bff"
