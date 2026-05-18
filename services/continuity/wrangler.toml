@@ -1,0 +1,29 @@
+name = "integratewise-continuity"
+main = "src/index.ts"
+compatibility_date = "2024-12-30"
+compatibility_flags = ["nodejs_compat"]
+
+# Service bindings (must match gateway routing)
+[vars]
+DEFAULT_TTL_DAYS = "7"
+MAX_EVENTS_PER_SESSION = "1000"
+CHECKPOINT_INTERVAL = "50"
+
+# Secrets (set via wrangler secret put):
+# COUCHDB_URL = "https://couchdb.integratewise.internal:5984"
+# COUCHDB_USER = "continuity"
+# COUCHDB_PASSWORD = "..."
+
+# Service bindings
+[[services]]
+binding = "KNOWLEDGE"
+service = "integratewise-knowledge"
+
+# Queue for async triage promotion
+[[queues.producers]]
+binding = "TASKS_QUEUE"
+queue = "continuity-triage"
+
+# Cron trigger for TTL cleanup
+[[triggers]]
+crons = ["0 */6 * * *"]

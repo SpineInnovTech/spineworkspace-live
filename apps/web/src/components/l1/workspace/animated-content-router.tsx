@@ -42,6 +42,8 @@ interface AnimatedContentRouterProps {
   moduleId: string;
   forceRender?: boolean;
   dataContext?: ModuleData;
+  userRole?: string;
+  projectedModules?: Array<{ id: string; path: string }>;
 }
 
 export function AnimatedContentRouter({
@@ -49,6 +51,8 @@ export function AnimatedContentRouter({
   moduleId,
   forceRender,
   dataContext,
+  userRole,
+  projectedModules,
 }: AnimatedContentRouterProps) {
   return (
     <AnimatePresence mode="wait">
@@ -66,6 +70,8 @@ export function AnimatedContentRouter({
           moduleId={moduleId}
           forceRender={forceRender}
           dataContext={dataContext}
+          userRole={userRole}
+          projectedModules={projectedModules}
         />
       </motion.div>
     </AnimatePresence>

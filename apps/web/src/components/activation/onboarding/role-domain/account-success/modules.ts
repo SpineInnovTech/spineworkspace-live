@@ -10,6 +10,12 @@
 
 // ─── Core Views ─────────────────────────────────────────────────────────────
 export const dashboard = () => import("@/components/l1/domains/account-success/dashboard");
+
+// Canonical workbench (projection + 8 primitives)
+export const csWorkbench = () =>
+  import("@/components/workbench/cs-workbench").then((m) => ({
+    default: m.CSWorkbench,
+  }));
 export const accounts = () => import("@/components/l1/domains/account-success/accounts-view");
 export const contacts = () => import("@/components/l1/domains/account-success/contacts-view");
 export const meetings = () => import("@/components/l1/domains/account-success/meetings-view");

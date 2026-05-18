@@ -1,4 +1,5 @@
 name = "integratewise-billing"
+account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 main = "src/index.ts"
 compatibility_date = "2024-12-01"
 compatibility_flags = ["nodejs_compat"]
@@ -23,9 +24,11 @@ WEBHOOK_REPLAY_TTL_SECONDS = "86400"
 
 [env.staging]
 name = "integratewise-billing-staging"
+account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 
 [env.production]
 name = "integratewise-billing"
+account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 
 [dev]
 inspector_port = 9243

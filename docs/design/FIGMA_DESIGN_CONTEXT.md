@@ -401,7 +401,9 @@ Sidebar modules change based on domain:
 
 ### L2 Cognitive Overlay
 
-The L2 layer is a slide-out drawer from the right side. It contains:
+> **Canonical enumeration:** see `docs/tech/L2_TWIN_SURFACE_CONTRACT.md` for the full L2 surface contract. The drawer panels listed below are the design-time visual representation of a subset of the contract's Interaction Surfaces and drawer-rendered Cognitive Domains.
+
+The L2 layer is a slide-out drawer from the right side. It contains (visual reference, non-exhaustive):
 
 - Twin insights panel
 - Evidence trail

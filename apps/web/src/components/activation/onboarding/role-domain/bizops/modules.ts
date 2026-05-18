@@ -8,7 +8,14 @@
  */
 
 // ─── BizOps Domain-Specific Views ───────────────────────────────────────────
-export const dashboard = () => import("@/components/l1/domains/bizops/dashboard");
+// Canonical workbench (projection + 8 primitives)
+export const dashboard = () =>
+  import("@/components/workbench/bizops-workbench").then((m) => ({
+    default: m.BizOpsWorkbench,
+  }));
+
+// Legacy dashboard (preserved for reference)
+export const legacyDashboard = () => import("@/components/l1/domains/bizops/dashboard");
 export const opsCommandCenter = () =>
   import("@/components/l1/domains/bizops/ops-command-center-view");
 

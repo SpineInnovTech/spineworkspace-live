@@ -2,6 +2,7 @@
 # Merges: normalizer + spine-v2
 # SECURITY: This is the ONLY service with Spine write credentials
 name = "integratewise-pipeline"
+account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 main = "src/index.ts"
 compatibility_date = "2024-12-01"
 compatibility_flags = ["nodejs_compat"]
@@ -115,9 +116,11 @@ ENABLE_PYTHON_ANALYSIS = "true"
 
 [env.staging]
 name = "integratewise-pipeline-staging"
+account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 
 [env.production]
 name = "integratewise-pipeline"
+account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 
 [dev]
 inspector_port = 9254

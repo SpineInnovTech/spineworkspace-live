@@ -85,6 +85,7 @@ import { L2DrawerProvider } from "@/components/l2/cognitive/l2-drawer-animated";
 import { useFabricStatus, useScopedSlots } from "@/components/core/hydration";
 import { useTenantProducts, useProductNav } from "@/hooks/use-tenant-products";
 import { useDemoData } from "@/hooks/use-demo-data";
+import { useProjection, buildNavFromProjection } from "@/lib/projection";
 import { DemoDataBanner } from "./demo-data-banner";
 
 export type WorkspaceView = "PERSONAL" | "WORK" | Domain;
@@ -93,6 +94,7 @@ interface WorkspaceShellNewProps {
   domain: Domain;
   userName: string;
   department?: string;
+  userRole?: string;
   initialView?: WorkspaceView;
   initialPath?: string;
   useCase?: "personal" | "work" | "business";
@@ -227,6 +229,7 @@ export function WorkspaceShellNew({
   domain,
   userName,
   department,
+  userRole,
   initialView = "WORK",
   initialPath,
   useCase = "work",
@@ -304,9 +307,19 @@ export function WorkspaceShellNew({
   const workSlots = useScopedSlots("work");
   const teamSlots = useScopedSlots("team");
 
-  // ─── Product-based navigation ──────────────────────────────────────────
+  // ─── Projection-based navigation ───────────────────────────────────────
+  // Doctrine: Sidebar must consume projected modules, not raw product nav.
+  const projection = useProjection();
+
+  // Build projection-native nav sections (Three Doors: Dept / Org / Personal)
+  const projectionNativeNav = buildNavFromProjection(
+    projection,
+    activeView === "PERSONAL" ? "PERSONAL" : "WORK",
+    { includeCrossDept: true, maxCrossDepth: 3 }
+  );
+
+  // ─── Product-based navigation (legacy fallback) ──────────────────────────
   // Load the tenant's assigned products and their nav items from DB.
-  // Falls back to domain-based nav if migration 072 hasn't been run yet.
   const { workProduct, personalProduct } = useTenantProducts();
   const { navSections: workProductNav } = useProductNav(workProduct?.product_id ?? null);
   const { navSections: personalProductNav } = useProductNav(personalProduct?.product_id ?? null);
@@ -314,17 +327,21 @@ export function WorkspaceShellNew({
   // For display logic
   const domainConfig = getDomainConfig(activeDomain);
 
-  // Navigation: use product-based nav if available, otherwise fall back to domain nav
+  // Navigation priority: projection-native > product > domain
   const domainWorkNav = getWorkNavigation(activeDomain);
   const domainPersonalNav = getPersonalNavigation();
   const currentNav =
     activeView === "PERSONAL"
-      ? personalProductNav.length > 0
-        ? personalProductNav
-        : domainPersonalNav
-      : workProductNav.length > 0
-        ? workProductNav
-        : domainWorkNav;
+      ? projectionNativeNav.length > 0
+        ? projectionNativeNav
+        : personalProductNav.length > 0
+          ? personalProductNav
+          : domainPersonalNav
+      : projectionNativeNav.length > 0
+        ? projectionNativeNav
+        : workProductNav.length > 0
+          ? workProductNav
+          : domainWorkNav;
 
   // Extract moduleId from activePath: "/work/dashboard" → "dashboard"
   const moduleId = activePath.split("/").pop() || "dashboard";
@@ -699,6 +716,7 @@ export function WorkspaceShellNew({
                 domain={contentDomain}
                 moduleId={moduleId}
                 dataContext={moduleDataContext}
+                userRole={userRole}
               />
             </FadeInSection>
           </main>

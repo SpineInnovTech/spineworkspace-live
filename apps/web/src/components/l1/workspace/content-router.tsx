@@ -146,6 +146,7 @@ function validateModulePaths() {
 
 const CS_MAP: Record<string, () => Promise<any>> = {
   dashboard: csModules.dashboard,
+  workbench: csModules.csWorkbench,
   "cs-today": csModules.csToday,
   accounts: csModules.accounts,
   contacts: csModules.contacts,
@@ -501,6 +502,8 @@ export interface ContentRouterProps {
   moduleId: string;
   dataContext?: ModuleData;
   forceRender?: boolean;
+  userRole?: string;
+  projectedModules?: Array<{ id: string; path: string }>;
 }
 
 export function ContentRouter({
@@ -508,6 +511,8 @@ export function ContentRouter({
   moduleId,
   dataContext,
   forceRender = false,
+  userRole,
+  projectedModules,
 }: ContentRouterProps) {
   const componentLoader = DOMAIN_CONTENT_MAP[domain]?.[moduleId];
 
@@ -528,6 +533,33 @@ export function ContentRouter({
         </div>
       </div>
     );
+  }
+
+  // Projection-based entitlement guard
+  // Falls back to allowing all if projection data is not provided
+  if (userRole && projectedModules && projectedModules.length > 0) {
+    const canAccess =
+      userRole === "owner" ||
+      userRole === "admin" ||
+      projectedModules.some(
+        (m) => m.id === moduleId || m.path.includes(moduleId)
+      );
+
+    if (!canAccess) {
+      return (
+        <div className="flex items-center justify-center h-full p-12">
+          <div className="text-center space-y-4 max-w-md">
+            <div className="w-14 h-14 rounded-full bg-white shadow-sm ring-1 ring-[#E8ECF2] flex items-center justify-center mx-auto">
+              <span className="text-3xl opacity-60">🔒</span>
+            </div>
+            <div className="font-medium text-[#5F6E93]">Not entitled</div>
+            <div className="text-xs text-[#7B8AAD]">
+              This module is not available in your current plan or role.
+            </div>
+          </div>
+        </div>
+      );
+    }
   }
 
   if (dataContext && !forceRender) {

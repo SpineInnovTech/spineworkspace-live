@@ -3,6 +3,7 @@
 # If you must deploy this standalone worker for local dev, these bindings now
 # point to the consolidated workers so they don't create split-brain.
 name = "integratewise-act"
+account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 main = "src/index.ts"
 compatibility_date = "2024-12-01"
 compatibility_flags = ["nodejs_compat"]
@@ -43,9 +44,11 @@ binding = "PIPELINE_QUEUE"
 
 [env.staging]
 name = "integratewise-act-staging"
+account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 
 [env.production]
 name = "integratewise-act"
+account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 
 [dev]
 inspector_port = 9240
