@@ -5,6 +5,8 @@
  * At runtime, `env` is the Connector worker's Env, which provides all bindings below.
  */
 
+import type { PipelineQueueMessage } from "@integratewise/types";
+
 export interface Env {
   [key: string]: unknown;
 
@@ -21,7 +23,7 @@ export interface Env {
   TOKEN_ENCRYPTION_KEY?: string;
 
   /** Pipeline queue — normalized records go here for 8-stage processing */
-  PIPELINE_QUEUE: Queue<PipelineMessage>;
+  PIPELINE_QUEUE: Queue<PipelineQueueMessage>;
 
   /** Legacy loader queue (unused in v3.6) */
   LOADER_QUEUE?: Queue<LoaderMessage>;
@@ -39,6 +41,7 @@ export interface Env {
   EDGE_DB?: D1Database;
 }
 
+/** @deprecated Use PipelineQueueMessage from @integratewise/types instead */
 export interface PipelineMessage {
   job_id: string;
   tenant_id: string;

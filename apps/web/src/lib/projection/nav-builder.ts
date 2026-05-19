@@ -89,7 +89,7 @@ function buildNavItem(mod: ProjectedModule, userDept: string): {
 
 // ─── Section Builder ─────────────────────────────────────────────────────────
 
-interface BuildNavOptions {
+export interface BuildNavOptions {
   /** If true, include system modules (settings, admin, etc.) */
   includeSystem?: boolean;
   /** If true, include intelligence modules (AI chat, signals) */

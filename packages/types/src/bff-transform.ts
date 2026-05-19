@@ -151,7 +151,7 @@ export function transformEntityForUI(
     _entity_type: entityType,
     section_id: section?.id || "general",
     fields,
-    _raw: process.env.NODE_ENV === "development" ? entity : undefined,
+    _raw: (typeof (globalThis as any).process !== "undefined" && (globalThis as any).process.env?.NODE_ENV === "development") ? entity : undefined,
   };
 }
 
@@ -393,7 +393,7 @@ export function buildBFFResponse(
     },
   };
 
-  if (options?.debug && process.env.NODE_ENV === "development") {
+  if (options?.debug && (typeof (globalThis as any).process !== "undefined" && (globalThis as any).process.env?.NODE_ENV === "development")) {
     response._debug = {
       entity_types: schema.entity_types,
       priority_fields: schema.priority_fields,

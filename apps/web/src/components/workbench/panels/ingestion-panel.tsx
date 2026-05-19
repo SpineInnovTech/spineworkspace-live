@@ -43,7 +43,7 @@ export function IngestionPanel() {
     .map((c) => ({
       id: `sync-${c.id}`,
       timestamp: c.last_sync_at!,
-      type: c.status === "failed" || c.status === "error" ? ("alert" as const) : ("ingest" as const),
+      type: c.status === "failed" || c.status === "error" ? ("govern" as const) : ("ingest" as const),
       title: `${c.provider} ${c.status.replace("_", " ")}`,
       description: c.sync_error || `Connector ${c.status}`,
       source: c.provider,

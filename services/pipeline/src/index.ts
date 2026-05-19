@@ -44,7 +44,7 @@ export interface Env {
   ENABLE_SIGNALS?: string;
   ENABLE_PYTHON_ANALYSIS?: string;
   SYNC_SECRET?: string;
-  SPINE_STORAGE?: R2Bucket;
+  SPINE_STORAGE: R2Bucket;
 }
 
 type AnySupabaseClient = SupabaseClient<any, any, any, any, any>;

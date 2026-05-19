@@ -468,6 +468,19 @@ importers:
         specifier: ^5.0.0
         version: 5.9.3
 
+  packages/hermes-spine-memory:
+    dependencies:
+      zod:
+        specifier: ^3.24.0
+        version: 3.25.76
+    devDependencies:
+      '@types/node':
+        specifier: ^20.0.0
+        version: 20.19.37
+      typescript:
+        specifier: ^5.0.0
+        version: 5.9.3
+
   packages/integratewise-mcp-tool-connector:
     dependencies:
       '@modelcontextprotocol/sdk':
@@ -863,6 +876,9 @@ importers:
       typescript:
         specifier: ^5.7.0
         version: 5.9.3
+      vitest:
+        specifier: ^2.1.0
+        version: 2.1.9(@types/node@20.19.37)(lightningcss@1.31.1)(terser@5.46.0)
       wrangler:
         specifier: ^3.99.0
         version: 3.114.17(@cloudflare/workers-types@4.20260317.1)
@@ -932,6 +948,31 @@ importers:
         specifier: ^4.76.0
         version: 4.76.0(@cloudflare/workers-types@4.20260317.1)
 
+  services/hermes:
+    dependencies:
+      '@integratewise/types':
+        specifier: workspace:*
+        version: link:../../packages/types
+      hono:
+        specifier: ^4.12.4
+        version: 4.12.8
+      zod:
+        specifier: ^3.24.0
+        version: 3.25.76
+    devDependencies:
+      '@cloudflare/workers-types':
+        specifier: ^4.20260317.1
+        version: 4.20260317.1
+      typescript:
+        specifier: ^5.5.0
+        version: 5.9.3
+      vitest:
+        specifier: ^2.1.0
+        version: 2.1.9(@types/node@20.19.37)(lightningcss@1.31.1)(terser@5.46.0)
+      wrangler:
+        specifier: ^4.76.0
+        version: 4.76.0(@cloudflare/workers-types@4.20260317.1)
+
   services/intelligence:
     dependencies:
       '@neondatabase/serverless':
@@ -962,6 +1003,9 @@ importers:
       '@integratewise/connector-utils':
         specifier: workspace:*
         version: link:../../packages/connector-utils
+      '@integratewise/continuity':
+        specifier: workspace:*
+        version: link:../continuity
       '@integratewise/types':
         specifier: workspace:*
         version: link:../../packages/types
