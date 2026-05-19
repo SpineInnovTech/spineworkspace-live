@@ -17,11 +17,11 @@ import type {
 
 // ─── Connection ─────────────────────────────────────────────────────────────
 
-function dbUrl(base: string, dbName: string): string {
+export function dbUrl(base: string, dbName: string): string {
   return `${base.replace(/\/$/, "")}/${dbName}`;
 }
 
-function authHeader(user: string, pass: string): string {
+export function authHeader(user: string, pass: string): string {
   return "Basic " + btoa(`${user}:${pass}`);
 }
 

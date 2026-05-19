@@ -26,6 +26,21 @@ import type {
   SessionEventsResult,
   TriageDecision,
 } from "./types";
+export type {
+  SessionEvent,
+  SessionContainer,
+  ContinuityCheckpoint,
+  WriteEventRequest,
+  WriteEventResponse,
+  SessionQuery,
+  SessionListResult,
+  SessionEventsResult,
+  TriageDecision,
+  EventType,
+  SessionStatus,
+  TriageOutcome,
+} from "./types";
+
 import {
   setupTenantDb,
   putDoc,
@@ -83,7 +98,7 @@ function computeExp(config: ContinuityConfig): number {
 // App Setup
 // ============================================================================
 
-const app = new Hono<{ Bindings: Env }>();
+const app = new Hono<{ Bindings: Env; Variables: { requestId: string; tenantId?: string } }>();
 app.use("*", cors());
 
 // Middleware: correlation ID + tenant extraction
@@ -144,7 +159,7 @@ app.post("/v1/continuity/events", async (c) => {
   }
 
   const config = getConfig(c.env);
-  const req: WriteEventRequest = parsed.data;
+  const req = parsed.data as WriteEventRequest;
 
   // Lazy-init tenant DB
   try {
@@ -159,13 +174,30 @@ app.post("/v1/continuity/events", async (c) => {
   const timestamp = nowIso();
 
   // 1. Fetch or create session container
-  let session: SessionContainer | null = null;
+  let session: SessionContainer;
   if (req.session_id) {
-    session = await getDoc<SessionContainer>(config, db, req.session_id);
-  }
-
-  const isNewSession = !session;
-  if (isNewSession) {
+    const existing = await getDoc<SessionContainer>(config, db, req.session_id);
+    if (existing) {
+      session = existing;
+      session.last_event_at = timestamp;
+      session.event_count += 1;
+    } else {
+      session = {
+        _id: sessionId,
+        type: "session.container",
+        tenant_id: tenantId,
+        user_id: req.user_id,
+        account_id: req.account_id,
+        started_at: timestamp,
+        last_event_at: timestamp,
+        event_count: 1,
+        status: "active",
+        tags: [],
+        created_at: timestamp,
+        _exp: computeExp(config),
+      };
+    }
+  } else {
     session = {
       _id: sessionId,
       type: "session.container",
@@ -180,10 +212,9 @@ app.post("/v1/continuity/events", async (c) => {
       created_at: timestamp,
       _exp: computeExp(config),
     };
-  } else {
-    session.last_event_at = timestamp;
-    session.event_count += 1;
   }
+
+  const isNewSession = req.session_id ? false : true;
 
   // 2. Build event document (append-only)
   const event: SessionEvent = {

@@ -15,7 +15,7 @@ export interface Env {
   CACHE: KVNamespace;
   CACHE_DB: D1Database;
   SPINE_STORAGE: R2Bucket;
-  SYNC_SECRET: string;
+  SYNC_SECRET?: string;
 }
 
 // ── Entity Type → Schema.Table Router ────────────────────────────────────────

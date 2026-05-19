@@ -303,5 +303,4 @@ export function projectDepartment(canonicalDept: string): DepartmentProjection {
 }
 
 // ─── Export Barrel ───────────────────────────────────────────────────────────
-
-export { ROLE_PROJECTION, REVERSE_ROLE_PROJECTION };
+// ROLE_PROJECTION and REVERSE_ROLE_PROJECTION are already exported above

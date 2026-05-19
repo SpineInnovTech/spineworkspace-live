@@ -272,7 +272,7 @@ export function useProjection(): ProjectionResult {
   }, [reloadToken]);
 
   return {
-    user: result?.user || { userId: "", role: "viewer", department: "bizops" },
+    user: result?.user || { userId: "", role: "viewer", department: "bizops", capabilities: { canRead: true, canWrite: false, canApprove: false, canAdmin: false, canDelete: false, canExport: false, canInvite: false, canConfigure: false }, entitlements: { maxModules: 3, maxEntities: 50, canUseTwin: false, canUseWorkflows: false, canUseAdvancedAnalytics: false, canExportData: false, canManageConnectors: false } },
     tenant: result?.tenant || { tenantId: "", industryVertical: "saas", industrySubsector: null, depthMatrix: {}, twinTier: "no_twin" },
     modules: result?.modules || [],
     entityTypes: result?.entityTypes || [],
