@@ -67,32 +67,24 @@ export function MarketingDashboard() {
         <KPI
           title="MQLs (Month)"
           value={String(mqls)}
-          change="+14 vs last month"
-          positive
           icon={<Target className="w-4 h-4" />}
           color="var(--iw-pink)"
         />
         <KPI
           title="MQL → SQL Rate"
           value={`${sqlConversionRate}%`}
-          change="+2% improvement"
-          positive
           icon={<Users className="w-4 h-4" />}
           color="var(--iw-blue)"
         />
         <KPI
           title="Campaign ROI"
           value={`${campaignRoi}%`}
-          change="Avg across all"
-          positive
           icon={<BarChart3 className="w-4 h-4" />}
           color="var(--iw-success)"
         />
         <KPI
           title="Pipeline Generated"
           value={`$${(pipelineGenerated / 1000000).toFixed(2)}M`}
-          change="YTD contribution"
-          positive
           icon={<TrendingUp className="w-4 h-4" />}
           color="var(--iw-warning)"
         />
@@ -207,7 +199,7 @@ function KPI({
 }: {
   title: string;
   value: string;
-  change: string;
+  change?: string;
   positive?: boolean;
   icon: React.ReactNode;
   color: string;
@@ -220,14 +212,16 @@ function KPI({
           <p className="text-xl" style={{ fontWeight: 700, color }}>
             {value}
           </p>
-          <div className="flex items-center gap-1 mt-2">
-            {positive ? (
-              <ArrowUpRight className="w-3 h-3 text-[var(--iw-success)]" />
-            ) : (
-              <ArrowDownRight className="w-3 h-3 text-[var(--iw-danger)]" />
-            )}
-            <p className="text-xs text-muted-foreground">{change}</p>
-          </div>
+          {change && (
+            <div className="flex items-center gap-1 mt-2">
+              {positive ? (
+                <ArrowUpRight className="w-3 h-3 text-[var(--iw-success)]" />
+              ) : (
+                <ArrowDownRight className="w-3 h-3 text-[var(--iw-danger)]" />
+              )}
+              <p className="text-xs text-muted-foreground">{change}</p>
+            </div>
+          )}
         </div>
         <div className="p-2 rounded-lg bg-secondary" style={{ color }}>
           {icon}

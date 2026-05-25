@@ -63,31 +63,24 @@ export function FinanceDashboard() {
         <KPI
           title="Total Revenue"
           value={`$${(totalRevenue / 1000000).toFixed(2)}M`}
-          change="+6.2% vs last month"
-          positive
           icon={<DollarSign className="w-4 h-4" />}
           color="var(--iw-success)"
         />
         <KPI
           title="Total Expenses"
           value={`$${(totalExpenses / 1000000).toFixed(2)}M`}
-          change="+4.1% vs last month"
-          positive={false}
           icon={<CreditCard className="w-4 h-4" />}
           color="var(--iw-danger)"
         />
         <KPI
           title="Profit Margin"
           value={`${profitMargin}%`}
-          change="+2% improvement"
-          positive
           icon={<TrendingUp className="w-4 h-4" />}
           color="var(--iw-teal)"
         />
         <KPI
           title="Cash Flow"
           value={`$${(cashFlow / 1000000).toFixed(2)}M`}
-          change="Feb performance"
           positive={cashFlow > 0}
           icon={<TrendingUp className="w-4 h-4" />}
           color="var(--iw-blue)"
@@ -208,7 +201,7 @@ function KPI({
 }: {
   title: string;
   value: string;
-  change: string;
+  change?: string;
   positive?: boolean;
   icon: React.ReactNode;
   color: string;
@@ -221,14 +214,16 @@ function KPI({
           <p className="text-xl" style={{ fontWeight: 700, color }}>
             {value}
           </p>
-          <div className="flex items-center gap-1 mt-2">
-            {positive ? (
-              <ArrowUpRight className="w-3 h-3 text-[var(--iw-success)]" />
-            ) : (
-              <ArrowDownRight className="w-3 h-3 text-[var(--iw-danger)]" />
-            )}
-            <p className="text-xs text-muted-foreground">{change}</p>
-          </div>
+          {change && (
+            <div className="flex items-center gap-1 mt-2">
+              {positive ? (
+                <ArrowUpRight className="w-3 h-3 text-[var(--iw-success)]" />
+              ) : (
+                <ArrowDownRight className="w-3 h-3 text-[var(--iw-danger)]" />
+              )}
+              <p className="text-xs text-muted-foreground">{change}</p>
+            </div>
+          )}
         </div>
         <div className="p-2 rounded-lg bg-secondary" style={{ color }}>
           {icon}
