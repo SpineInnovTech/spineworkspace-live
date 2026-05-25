@@ -19,9 +19,10 @@ import { z } from "zod";
 import { executeTask, buildTask } from "./executor";
 import { orchestrate, deployWorkflow, setWorkflowActive } from "./orchestrator";
 import { createSSEResponse, emitStatus, emitOutcome, StreamHubDO } from "./stream";
+import { ExecutionEngineDO } from "./execution-engine";
 import type { ExecutionPayload, OrchestrationRequest } from "./types";
 
-export { StreamHubDO };
+export { StreamHubDO, ExecutionEngineDO };
 
 // ============================================================================
 // Environment
