@@ -146,7 +146,7 @@ Legacy docs:
 | 9 | Personal View placeholder | **RESOLVED** — `components/workbench/views/personal-view.tsx` |
 | 10 | Generic Department Workbench | **RESOLVED** — `components/workbench/department-workbench.tsx` (configuration-driven)
 | 5 | Marketing/Sales/Finance deep views are placeholder | **RESOLVED** — All use useHydrateProjection with real data, empty-array fallbacks |
-| 6 | Python intelligence service exists (policy violation) | Open |
+| 6 | Python intelligence service exists (policy violation) | **RESOLVED** — signal-analyzer.ts replaces python-client.ts, zero Python dependencies |
 | 7 | Vector DB not provisioned | Open |
 | 11 | Account Success views had hardcoded/mock data | **RESOLVED** — at-risk, account-health, api-portfolio, tasks-cards-view all use real data |
 | 12 | Personal Hub had hardcoded metrics | **RESOLVED** — uses useWorkspaceEntitiesBatch. founder-projects-view no longer uses mockApprovals |

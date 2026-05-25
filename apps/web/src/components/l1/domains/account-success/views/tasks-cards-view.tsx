@@ -4,7 +4,7 @@
  * Data: Spine projection via useHydrateProjection("account_success") — task entities.
  */
 import { useState, useMemo } from "react";
-import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
+import { useWorkspaceEntities } from "@/hooks/use-workspace-entities";
 import {
   CheckSquare,
   Plus,
@@ -33,6 +33,30 @@ interface Task {
   linkedEntity?: string;
   effort: string;
   impact: string;
+}
+
+function normalizeStatus(s: string | undefined): Task["status"] {
+  if (!s) return "todo";
+  const lower = s.toLowerCase().replace(/[\s_-]+/g, "");
+  if (lower === "done" || lower === "completed" || lower === "closed") return "done";
+  if (
+    lower === "inprogress" ||
+    lower === "active" ||
+    lower === "working" ||
+    lower === "in_progress"
+  )
+    return "inProgress";
+  if (lower === "review" || lower === "pending" || lower === "waiting") return "review";
+  return "todo";
+}
+
+function normalizePriority(p: string | undefined): Task["priority"] {
+  if (!p) return "medium";
+  const lower = p.toLowerCase();
+  if (lower === "critical" || lower === "urgent" || lower === "p0") return "critical";
+  if (lower === "high" || lower === "p1") return "high";
+  if (lower === "low" || lower === "p3" || lower === "p4") return "low";
+  return "medium";
 }
 
 const statusConfig = {
@@ -66,25 +90,23 @@ const categoryIcons: Record<string, React.ReactNode> = {
 };
 
 export function TasksCardsView() {
-  const { data: proj, loading } = useHydrateProjection<any>("account_success");
+  const { data: rawTasks, isLoading: loading } = useWorkspaceEntities<any>("task");
 
   const tasks: Task[] = useMemo(() => {
-    if (!proj) return [];
-    const raw = proj.tasks || proj.task || proj.actions || [];
-    return (Array.isArray(raw) ? raw : []).map((r: any) => ({
-      id: r.id || crypto.randomUUID(),
-      title: r.title || r.name || "Untitled task",
-      priority: r.priority || "medium",
-      owner: r.owner || r.assignee || "",
+    return rawTasks.map((r: any) => ({
+      id: r.id || r.task_id || crypto.randomUUID(),
+      title: r.title || r.name || r.subject || "Untitled task",
+      priority: normalizePriority(r.priority),
+      owner: r.owner || r.assignee || r.assignee_name || "",
       dueDate: r.dueDate || r.due_date || "",
-      status: r.status === "in_progress" ? "inProgress" : r.status || "todo",
+      status: normalizeStatus(r.status),
       category: r.category || "engagement",
       description: r.description || "",
-      linkedEntity: r.linkedEntity || r.linked_entity || undefined,
+      linkedEntity: r.linkedEntity || r.linked_entity || r.account_name || undefined,
       effort: r.effort || "",
       impact: r.impact || "",
     }));
-  }, [proj]);
+  }, [rawTasks]);
 
   const [filterStatus, setFilterStatus] = useState<string>("all");
   const [filterPriority, setFilterPriority] = useState<string>("all");
