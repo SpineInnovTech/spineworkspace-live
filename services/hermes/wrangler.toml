@@ -48,12 +48,12 @@ bindings = [
 
 [[migrations]]
 tag = "v1-execution-engine"
-new_classes = ["ExecutionEngineDO", "StreamHubDO"]
+new_sqlite_classes = ["ExecutionEngineDO", "StreamHubDO"]
 
 # KV for execution metadata and rate limiting
 [[kv_namespaces]]
 binding = "EXECUTION_META"
-id = "hermes-exec-meta-placeholder"
+id = "194227e14a9844b896cebe6564af3ec1"
 
 [[kv_namespaces]]
 binding = "RATE_LIMIT"
