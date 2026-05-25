@@ -64,6 +64,9 @@ id = "8f61d841d2574061ac1d547187d72a58"
 queue = "execution-outcomes"
 binding = "OUTCOMES_QUEUE"
 
+[[queues.consumers]]
+queue = "execution-outcomes"
+
 # n8n configuration (Hostinger VPS — see docs/n8n-integration.md)
 [vars]
 N8N_BASE_URL = "http://187.127.166.105:5678"
