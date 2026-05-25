@@ -423,6 +423,158 @@ const TOOL_DEFINITIONS = [
       },
     },
   },
+  // Memory layer tools (Supabase conversational_memory + org_memory)
+  {
+    name: "memory.write_conversational",
+    description:
+      "Write a conversational memory event to the Supabase memory layer. Stores session context for long-term retrieval and continuity.",
+    permissions: ["Admin", "Member"],
+    input_schema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["tenant_id", "session_id", "user_id", "role", "content"],
+      properties: {
+        tenant_id: { type: "string", minLength: 1 },
+        session_id: { type: "string", minLength: 1 },
+        user_id: { type: "string", minLength: 1 },
+        role: { type: "string", enum: ["user", "assistant", "system"] },
+        content: { type: "string", minLength: 1 },
+        model: { type: "string" },
+        metadata: { type: "object", additionalProperties: true, default: {} },
+      },
+    },
+    output_schema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["id", "created_at"],
+      properties: {
+        id: { type: "string", format: "uuid" },
+        created_at: { type: "string", format: "date-time" },
+      },
+    },
+  },
+  {
+    name: "memory.read_conversational",
+    description:
+      "Read conversational memory events from the Supabase memory layer by session_id or tenant_id. Returns chronologically ordered events.",
+    permissions: ["Admin", "Member", "Viewer"],
+    input_schema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["tenant_id"],
+      properties: {
+        tenant_id: { type: "string", minLength: 1 },
+        session_id: { type: "string" },
+        user_id: { type: "string" },
+        limit: { type: "integer", default: 50, maximum: 200 },
+        offset: { type: "integer", default: 0 },
+      },
+    },
+    output_schema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["items", "count"],
+      properties: {
+        items: {
+          type: "array",
+          items: {
+            type: "object",
+            additionalProperties: false,
+            required: ["id", "session_id", "role", "content", "created_at"],
+            properties: {
+              id: { type: "string", format: "uuid" },
+              session_id: { type: "string" },
+              user_id: { type: "string" },
+              role: { type: "string" },
+              content: { type: "string" },
+              model: { type: "string" },
+              metadata: { type: "object" },
+              created_at: { type: "string", format: "date-time" },
+            },
+          },
+        },
+        count: { type: "integer" },
+      },
+    },
+  },
+  {
+    name: "memory.upsert_org",
+    description:
+      "Upsert an organizational memory entry into the Supabase org_memory table. Used for compounding knowledge, decisions, and patterns.",
+    permissions: ["Admin", "Member"],
+    input_schema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["tenant_id", "category", "key", "content"],
+      properties: {
+        tenant_id: { type: "string", minLength: 1 },
+        category: { type: "string", minLength: 1 },
+        key: { type: "string", minLength: 1 },
+        content: { type: "string", minLength: 1 },
+        source: { type: "string" },
+        confidence: { type: "number", minimum: 0, maximum: 1 },
+        governance_state: { type: "string", enum: ["draft", "pending", "approved", "rejected"], default: "draft" },
+        metadata: { type: "object", additionalProperties: true, default: {} },
+      },
+    },
+    output_schema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["id", "updated_at"],
+      properties: {
+        id: { type: "string", format: "uuid" },
+        updated_at: { type: "string", format: "date-time" },
+      },
+    },
+  },
+  {
+    name: "memory.search_org",
+    description:
+      "Search organizational memory entries by category, key, or content. Supports partial text matching on key and content fields.",
+    permissions: ["Admin", "Member", "Viewer"],
+    input_schema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["tenant_id"],
+      properties: {
+        tenant_id: { type: "string", minLength: 1 },
+        category: { type: "string" },
+        key: { type: "string" },
+        content: { type: "string" },
+        governance_state: { type: "string", enum: ["draft", "pending", "approved", "rejected"] },
+        limit: { type: "integer", default: 20, maximum: 100 },
+        offset: { type: "integer", default: 0 },
+      },
+    },
+    output_schema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["items", "count"],
+      properties: {
+        items: {
+          type: "array",
+          items: {
+            type: "object",
+            additionalProperties: false,
+            required: ["id", "category", "key", "content", "created_at"],
+            properties: {
+              id: { type: "string", format: "uuid" },
+              category: { type: "string" },
+              key: { type: "string" },
+              content: { type: "string" },
+              source: { type: "string" },
+              confidence: { type: "number" },
+              governance_state: { type: "string" },
+              metadata: { type: "object" },
+              created_at: { type: "string", format: "date-time" },
+              updated_at: { type: "string", format: "date-time" },
+            },
+          },
+        },
+        count: { type: "integer" },
+      },
+    },
+  },
   // Figma API tools (require FIGMA_ACCESS_TOKEN)
   {
     name: "figma.get_file",
@@ -605,6 +757,45 @@ const InvokeRequestSchema = z.object({
     name: z.string(),
     arguments: z.record(z.unknown()),
   }),
+});
+
+const WriteConversationalInputSchema = z.object({
+  tenant_id: z.string().min(1),
+  session_id: z.string().min(1),
+  user_id: z.string().min(1),
+  role: z.enum(["user", "assistant", "system"]),
+  content: z.string().min(1),
+  model: z.string().optional(),
+  metadata: z.record(z.unknown()).optional(),
+});
+
+const ReadConversationalInputSchema = z.object({
+  tenant_id: z.string().min(1),
+  session_id: z.string().optional(),
+  user_id: z.string().optional(),
+  limit: z.number().int().min(1).max(200).default(50),
+  offset: z.number().int().min(0).default(0),
+});
+
+const UpsertOrgInputSchema = z.object({
+  tenant_id: z.string().min(1),
+  category: z.string().min(1),
+  key: z.string().min(1),
+  content: z.string().min(1),
+  source: z.string().optional(),
+  confidence: z.number().min(0).max(1).optional(),
+  governance_state: z.enum(["draft", "pending", "approved", "rejected"]).default("draft"),
+  metadata: z.record(z.unknown()).optional(),
+});
+
+const SearchOrgInputSchema = z.object({
+  tenant_id: z.string().min(1),
+  category: z.string().optional(),
+  key: z.string().optional(),
+  content: z.string().optional(),
+  governance_state: z.enum(["draft", "pending", "approved", "rejected"]).optional(),
+  limit: z.number().int().min(1).max(100).default(20),
+  offset: z.number().int().min(0).default(0),
 });
 
 type ErrorCode =
@@ -1402,6 +1593,215 @@ async function handleFigmaInvoke(
 }
 
 // ============================================================================
+// MEMORY LAYER HANDLERS
+// ============================================================================
+
+/**
+ * Tool: memory.write_conversational
+ */
+async function writeConversational(
+  input: z.infer<typeof WriteConversationalInputSchema>,
+  env: Bindings,
+  log: Log
+): Promise<{ id: string; created_at: string }> {
+  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
+    throw new Error("Supabase not configured");
+  }
+
+  const url = `${env.SUPABASE_URL}/rest/v1/conversational_memory`;
+  const body = {
+    tenant_id: input.tenant_id,
+    session_id: input.session_id,
+    user_id: input.user_id,
+    role: input.role,
+    content: input.content,
+    model: input.model || null,
+    metadata: input.metadata || {},
+  };
+
+  const response = await fetch(url, {
+    method: "POST",
+    headers: {
+      apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+      Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
+      "Content-Type": "application/json",
+      Prefer: "return=representation",
+    },
+    body: JSON.stringify(body),
+  });
+
+  if (!response.ok) {
+    const errText = await response.text();
+    log.error("memory.write_conversational failed", { status: response.status, error: errText });
+    throw new Error(`Supabase error ${response.status}: ${errText}`);
+  }
+
+  const rows = (await response.json()) as Array<{ id: string; created_at: string }>;
+  return rows[0];
+}
+
+/**
+ * Tool: memory.read_conversational
+ */
+async function readConversational(
+  input: z.infer<typeof ReadConversationalInputSchema>,
+  env: Bindings,
+  log: Log
+): Promise<{ items: unknown[]; count: number }> {
+  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
+    throw new Error("Supabase not configured");
+  }
+
+  const url = new URL(`${env.SUPABASE_URL}/rest/v1/conversational_memory`);
+  url.searchParams.set("select", "*");
+  url.searchParams.set("tenant_id", `eq.${input.tenant_id}`);
+  if (input.session_id) url.searchParams.set("session_id", `eq.${input.session_id}`);
+  if (input.user_id) url.searchParams.set("user_id", `eq.${input.user_id}`);
+  url.searchParams.set("order", "created_at.asc");
+  url.searchParams.set("limit", String(input.limit));
+  url.searchParams.set("offset", String(input.offset));
+
+  const response = await fetch(url.toString(), {
+    headers: {
+      apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+      Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
+    },
+  });
+
+  if (!response.ok) {
+    const errText = await response.text();
+    log.error("memory.read_conversational failed", { status: response.status, error: errText });
+    throw new Error(`Supabase error ${response.status}: ${errText}`);
+  }
+
+  const items = (await response.json()) as unknown[];
+
+  // Get count
+  const countUrl = new URL(`${env.SUPABASE_URL}/rest/v1/conversational_memory`);
+  countUrl.searchParams.set("select", "id");
+  countUrl.searchParams.set("tenant_id", `eq.${input.tenant_id}`);
+  if (input.session_id) countUrl.searchParams.set("session_id", `eq.${input.session_id}`);
+  const countRes = await fetch(countUrl.toString(), {
+    headers: {
+      apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+      Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
+      Accept: "application/vnd.pgrst.array+json",
+      Prefer: "count=exact",
+    },
+  });
+  const countHeader = countRes.headers.get("content-range");
+  const count = countHeader ? parseInt(countHeader.split("/")[1] || "0", 10) : items.length;
+
+  return { items, count };
+}
+
+/**
+ * Tool: memory.upsert_org
+ */
+async function upsertOrg(
+  input: z.infer<typeof UpsertOrgInputSchema>,
+  env: Bindings,
+  log: Log
+): Promise<{ id: string; updated_at: string }> {
+  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
+    throw new Error("Supabase not configured");
+  }
+
+  const url = `${env.SUPABASE_URL}/rest/v1/org_memory`;
+  const body = {
+    tenant_id: input.tenant_id,
+    category: input.category,
+    key: input.key,
+    content: input.content,
+    source: input.source || "mcp-connector",
+    confidence: input.confidence ?? 0.8,
+    governance_state: input.governance_state,
+    metadata: input.metadata || {},
+    updated_at: new Date().toISOString(),
+  };
+
+  const response = await fetch(url, {
+    method: "POST",
+    headers: {
+      apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+      Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
+      "Content-Type": "application/json",
+      Prefer: "resolution=merge-duplicates,return=representation",
+    },
+    body: JSON.stringify(body),
+  });
+
+  if (!response.ok) {
+    const errText = await response.text();
+    log.error("memory.upsert_org failed", { status: response.status, error: errText });
+    throw new Error(`Supabase error ${response.status}: ${errText}`);
+  }
+
+  const rows = (await response.json()) as Array<{ id: string; updated_at: string }>;
+  return rows[0];
+}
+
+/**
+ * Tool: memory.search_org
+ */
+async function searchOrg(
+  input: z.infer<typeof SearchOrgInputSchema>,
+  env: Bindings,
+  log: Log
+): Promise<{ items: unknown[]; count: number }> {
+  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
+    throw new Error("Supabase not configured");
+  }
+
+  const url = new URL(`${env.SUPABASE_URL}/rest/v1/org_memory`);
+  url.searchParams.set("select", "*");
+  url.searchParams.set("tenant_id", `eq.${input.tenant_id}`);
+  if (input.category) url.searchParams.set("category", `eq.${input.category}`);
+  if (input.key) url.searchParams.set("key", `ilike.*${input.key}*`);
+  if (input.content) url.searchParams.set("content", `ilike.*${input.content}*`);
+  if (input.governance_state) url.searchParams.set("governance_state", `eq.${input.governance_state}`);
+  url.searchParams.set("order", "updated_at.desc");
+  url.searchParams.set("limit", String(input.limit));
+  url.searchParams.set("offset", String(input.offset));
+
+  const response = await fetch(url.toString(), {
+    headers: {
+      apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+      Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
+    },
+  });
+
+  if (!response.ok) {
+    const errText = await response.text();
+    log.error("memory.search_org failed", { status: response.status, error: errText });
+    throw new Error(`Supabase error ${response.status}: ${errText}`);
+  }
+
+  const items = (await response.json()) as unknown[];
+
+  // Get count
+  const countUrl = new URL(`${env.SUPABASE_URL}/rest/v1/org_memory`);
+  countUrl.searchParams.set("select", "id");
+  countUrl.searchParams.set("tenant_id", `eq.${input.tenant_id}`);
+  if (input.category) countUrl.searchParams.set("category", `eq.${input.category}`);
+  if (input.key) countUrl.searchParams.set("key", `ilike.*${input.key}*`);
+  if (input.content) countUrl.searchParams.set("content", `ilike.*${input.content}*`);
+  if (input.governance_state) countUrl.searchParams.set("governance_state", `eq.${input.governance_state}`);
+  const countRes = await fetch(countUrl.toString(), {
+    headers: {
+      apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+      Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
+      Accept: "application/vnd.pgrst.array+json",
+      Prefer: "count=exact",
+    },
+  });
+  const countHeader = countRes.headers.get("content-range");
+  const count = countHeader ? parseInt(countHeader.split("/")[1] || "0", 10) : items.length;
+
+  return { items, count };
+}
+
+// ============================================================================
 // HANDLERS
 // ============================================================================
 
@@ -1594,6 +1994,26 @@ export async function invokeHandler(c: Context) {
       case "kb.topic_list": {
         const input = TopicListInputSchema.parse(request.tool.arguments);
         result = await topicList(input, c.env as Bindings, log);
+        break;
+      }
+      case "memory.write_conversational": {
+        const input = WriteConversationalInputSchema.parse(request.tool.arguments);
+        result = await writeConversational(input, c.env as Bindings, log);
+        break;
+      }
+      case "memory.read_conversational": {
+        const input = ReadConversationalInputSchema.parse(request.tool.arguments);
+        result = await readConversational(input, c.env as Bindings, log);
+        break;
+      }
+      case "memory.upsert_org": {
+        const input = UpsertOrgInputSchema.parse(request.tool.arguments);
+        result = await upsertOrg(input, c.env as Bindings, log);
+        break;
+      }
+      case "memory.search_org": {
+        const input = SearchOrgInputSchema.parse(request.tool.arguments);
+        result = await searchOrg(input, c.env as Bindings, log);
         break;
       }
       case "figma.get_file":
