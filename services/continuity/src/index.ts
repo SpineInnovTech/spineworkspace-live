@@ -69,6 +69,9 @@ interface Env {
   CHECKPOINT_INTERVAL: string;
   KNOWLEDGE: Fetcher; // Service binding → knowledge service
   TASKS_QUEUE?: Queue; // For async promotion
+  // Supabase (new canonical substrate — CouchDB is legacy)
+  SUPABASE_URL?: string;
+  SUPABASE_SERVICE_ROLE_KEY?: string;
 }
 
 function getConfig(env: Env): ContinuityConfig {
@@ -95,6 +98,40 @@ function computeExp(config: ContinuityConfig): number {
 }
 
 // ============================================================================
+// Supabase Mirror (new canonical substrate)
+// ============================================================================
+
+interface SupabaseMirrorPayload {
+  tenant_id: string;
+  session_id: string;
+  model: string;
+  role: string;
+  content: string;
+  metadata: Record<string, unknown>;
+}
+
+async function mirrorToSupabase(env: Env, payload: SupabaseMirrorPayload): Promise<void> {
+  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) return;
+
+  const url = `${env.SUPABASE_URL}/rest/v1/conversational_memory`;
+  const res = await fetch(url, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+      Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
+      Prefer: "return=minimal",
+    },
+    body: JSON.stringify(payload),
+  });
+
+  if (!res.ok) {
+    const body = await res.text().catch(() => "");
+    throw new Error(`Supabase returned ${res.status}: ${body}`);
+  }
+}
+
+// ============================================================================
 // App Setup
 // ============================================================================
 
@@ -115,14 +152,16 @@ app.use("*", async (c, next) => {
 // Health
 // ============================================================================
 
-app.get("/health", (c) =>
-  c.json({
+app.get("/health", (c) => {
+  const hasSupabase = Boolean(c.env.SUPABASE_URL && c.env.SUPABASE_SERVICE_ROLE_KEY);
+  return c.json({
     status: "ok",
     service: "continuity",
     store: "couchdb",
-    version: "1.0.0",
-  })
-);
+    supabase_connected: hasSupabase,
+    version: "1.1.0",
+  });
+});
 
 // ============================================================================
 // POST /v1/continuity/events — Write Event (Core)
@@ -265,6 +304,28 @@ app.post("/v1/continuity/events", async (c) => {
           })
         );
       }
+    }
+
+    // 6. Mirror to Supabase (new canonical substrate — non-blocking)
+    if (c.env.SUPABASE_URL && c.env.SUPABASE_SERVICE_ROLE_KEY) {
+      c.executionCtx.waitUntil(
+        mirrorToSupabase(c.env, {
+          tenant_id: tenantId,
+          session_id: sessionId,
+          model: req.source,
+          role: "user",
+          content: JSON.stringify(req.content),
+          metadata: {
+            event_type: req.type,
+            event_id: eventId,
+            source: req.source,
+            parent_event_id: req.parent_event_id,
+            checkpoint_created: checkpointCreated,
+          },
+        }).catch((err: any) => {
+          console.warn("[Continuity] Supabase mirror failed:", err.message);
+        })
+      );
     }
 
     const response: WriteEventResponse = {
