@@ -22,6 +22,7 @@ type Bindings = {
   DB?: D1Database; // Day 2: D1 Database (required when run in connector; optional for standalone)
   KNOWLEDGE_SERVICE_URL?: string; // Day 2: Knowledge service for embedding
   KNOWLEDGE: Fetcher; // Service binding to integratewise-knowledge
+  CONTINUITY?: Fetcher; // Service binding to integratewise-continuity
   ENVIRONMENT: string;
   MCP_CONNECTOR_API_KEY?: string;
   MCP_IDEMPOTENCY?: KVNamespace;
