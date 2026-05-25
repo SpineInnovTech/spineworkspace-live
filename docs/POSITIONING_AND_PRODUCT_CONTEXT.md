@@ -6,11 +6,24 @@
 
 ---
 
+
+## Canonical Internal Doctrine Guardrail
+
+- User Workbench = the projection-native customer/product shell.
+- Twin Workbench = OpenWebUI as the primary Twin surface.
+- Governance Workbench = the separate governed approval/control surface.
+- OpenWebUI is not the customer-facing product shell.
+- When this doc uses public-facing language like "Workbench", interpret that internally as the User Workbench unless stated otherwise.
+- Twin / OpenWebUI runtime surfaces use the canonical Forest + Paper system language.
+- Midnight Executive is investor-deck / fundraising language only.
+
+---
+
 ## TABLE OF CONTENTS
 
 1. What IntegrateWise Is
 2. The Core Problem We Solve
-3. The Three Surfaces (What We Sell)
+3. The Three Product Families (Sold Through the User Workbench)
 4. The 20 Products (Complete Definitions)
 5. TruthLayer — The Platform Capability That Makes Everything Trustworthy
 6. The Three Twin Tiers (Pricing Architecture)
@@ -68,7 +81,7 @@ This is universal. A SaaS CSM checking 8 tools to understand one account has the
 
 ---
 
-## 3. THE THREE SURFACES (What We Sell)
+## 3. THE THREE PRODUCT FAMILIES (Sold Through the User Workbench)
 
 We sell three things. These are the products. Everything else is platform capability.
 
@@ -354,4 +367,4 @@ Full Entity 360 of the business. Twin operates across all operational data as a 
   - Executive Suite views: CEO dashboard, COO command center, CIO/CTO technology view
 - **Data source:** Full Entity 360 across all business entities, all Twin products' outputs, TruthLayer
 - **UI:** Ops Cockpit + Executive Suite (CEO/COO/CIO views) + Founder Ops view
-- **Why it matters:** This is the "one dashboard to run your business" product. The founder's operating system.
+- **Why it matters:** This is the "one dashboard to run your business" product. The founder's governed workspace.

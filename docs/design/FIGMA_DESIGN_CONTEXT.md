@@ -44,6 +44,12 @@ IntegrateWise connects all the tools a business uses (Salesforce, Zendesk, Strip
 
 ## PART 2: BRAND IDENTITY
 
+### Canonical surface doctrine
+- User Workbench = projection-native customer/product shell.
+- Twin Workbench = OpenWebUI as the primary Twin surface.
+- Governance Workbench = the separate governed approval/control surface.
+- OpenWebUI is not the customer-facing product shell.
+
 ### Tagline
 
 "A Knowledge Workspace over the Spine, powered by AI."
@@ -56,52 +62,33 @@ IntegrateWise connects all the tools a business uses (Salesforce, Zendesk, Strip
 - Shows, doesn't tell
 - Numbers over adjectives
 
-### Color System
+### Canonical color system
+- Ink: `#0C0C0C`
+- Paper: `#F4F0E8`
+- Paper Warm: `#EBE5D8`
+- Paper Deep: `#E0D9C8`
+- Rule: `#C4BAA8`
+- Rule Light: `#D8D0C0`
+- Forest: `#1A3A2A`
+- Forest Mid: `#2D5A3D`
+- Forest Bright: `#3D7A50`
+- Gold: `#B8943F`
+- Gold Light: `#D4AC5A`
+- Gold Pale: `#F0E0B0`
+- Red: `#8B2020`
+- Slate: `#1A2E4A`
+- Slate Mid: `#2A4A6A`
 
-**Primary palette (from existing codebase):**
+### Canonical typography
+- Primary UI / body: Instrument Sans
+- Editorial / hero serif: DM Serif Display
+- Technical / code / IDs: IBM Plex Mono
+- Selective display emphasis: Bebas Neue
 
-- Deep Navy: `#0C1222` (backgrounds, dark mode base)
-- Indigo: `#4154A3` / `#4256AB` (primary actions, links, active states)
-- Slate Blue: `#3F5185` (secondary actions, selected states)
-- Dark Gradient: `linear-gradient(135deg, #1B2544, #2F3D5E)` (auth screens)
-
-**Semantic colors:**
-
-- Emerald/Green: `#10B981` / `#22C55E` (healthy, success, positive)
-- Orange: `#F59E0B` / `#FB923C` (at-risk, warning, medium severity)
-- Red: `#EF4444` / `#DC2626` (critical, error, high severity)
-- Purple: `#8B5CF6` / `#A855F7` (AI signals, Twin insights, cognitive layer)
-- Blue: `#3B82F6` (info, links, neutral actions)
-
-**Health score colors:**
-
-- ≥ 70: Green (`#22C55E`)
-- 40-69: Orange (`#FB923C`)
-- < 40: Red (`#EF4444`)
-
-**Severity colors:**
-
-- Critical: Red background `#FEE2E2`, text `#991B1B`
-- High: Orange background `#FFF7ED`, text `#9A3412`
-- Medium: Yellow background `#FEFCE8`, text `#854D0E`
-- Low: Blue background `#EFF6FF`, text `#1E40AF`
-- Info: Gray background `#F3F4F6`, text `#374151`
-
-### Typography
-
-- Primary: Inter (system font stack fallback)
-- Monospace: JetBrains Mono or system monospace (for code, IDs, technical data)
-- Headings: Inter Semibold/Bold
-- Body: Inter Regular
-- Small/Labels: Inter Medium, 12px
-
-### Spacing & Layout
-
-- Border radius: `8px` (cards), `12px` (panels), `9999px` (pills/badges)
-- Card padding: `16px` (compact), `20px` (standard), `24px` (spacious)
-- Grid: 12-column, max-width `1280px` for content areas
-- Sidebar: `256px` fixed width
-- Top bar: `56px` height
+### Application rule
+- Forest + Paper governs website, product, doctrine, and Twin / OpenWebUI runtime surfaces.
+- Midnight Executive is investor-deck / fundraising language only.
+- If any older dark runtime palette appears elsewhere in this file, treat it as superseded by the canonical product/system language above.
 
 ---
 

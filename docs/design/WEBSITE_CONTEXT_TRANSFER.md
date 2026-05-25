@@ -60,7 +60,7 @@ All three meet in one complete view per entity. The AI reasons across all of the
 | 14  | Connector count on homepage          | The hero area or "connect your tools" section should say 70+, not imply a smaller number                                                |
 | 15  | Three-layer explanation              | Homepage "Three foundations" section is good but needs to be reinforced on /platform and /ai pages                                      |
 
-**IMPORTANT: 20 products exist internally (8 Account Success + 7 Business Ops + 5 Personal Space) but product names are NOT shown on the website. They are for internal alignment and sales conversations only. The website sells the three surfaces and the three tiers — not individual product names.**
+**IMPORTANT: 20 products exist internally (8 Account Success + 7 Business Ops + 5 Personal Space) but product names are NOT shown on the website. They are for internal alignment and sales conversations only. The website sells the three product families and the three tiers — not individual product names.**
 
 **IMPORTANT: The Twin is the AI. There is one AI — the Twin. It does everything: watches patterns, surfaces insights, proposes actions, learns from decisions. Do NOT invent multiple AI assistants, agents, or bots on the website. The Twin reads Truth + Context + Knowledge Memory, reasons across all three, and proposes. You approve. That's it.**
 

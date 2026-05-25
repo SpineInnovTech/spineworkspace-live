@@ -1,6 +1,6 @@
 # IntegrateWise — The Adaptive System
 
-> Adaptive Spine → Adaptive Workspace → Adaptive Twin
+> Adaptive Spine → User Workbench / Twin Workbench / Governance Workbench
 > Three layers. Correct order. Each depends on the one below it.
 
 ---
@@ -8,11 +8,10 @@
 ## The Order
 
 ```
-ADAPTIVE TWIN        Reads the Spine. Reasons. Gives weighted instructions.
-       ↑
-ADAPTIVE WORKSPACE   Renders what the Spine holds. Shapes to the user.
-       ↑
-ADAPTIVE SPINE       The store. Holds Truth + Context + Knowledge Memory. Grows daily.
+TWIN WORKBENCH (OpenWebUI)    Reads the Spine. Reasons. Gives weighted instructions.
+GOVERNANCE WORKBENCH          Controls approvals, HITL, and controlled mutation.
+USER WORKBENCH                Renders projection-native customer/product views.
+ADAPTIVE SPINE                The store. Holds Truth + Context + Knowledge Memory. Grows daily.
 ```
 
 ---
@@ -59,12 +58,13 @@ As the Spine grows, the Workspace fills. Sections light up as connectors activat
 
 **Density-aware rendering.** Sections with rich data get prominent placement. Sections with sparse data get smaller treatment. Sections with no data stay hidden. The Workspace never shows empty views — it only renders what the Spine feeds it.
 
-**Two spaces.** Every user gets Personal (tasks, calendar, notes, knowledge hub) and Work (domain-specific, schema-driven). Both read from the Spine. Both adapt as the Spine grows.
+**User Workbench projections.** Every user gets Work and Personal projections inside the User Workbench. Governance and Twin remain separate surfaces over the same Spine.
 
-**L1 and L2.** The Workspace has two layers:
+**Surface separation.** The system now has three distinct workbenches over one Spine:
 
-- **L1** — the working surface. Accounts, tasks, dashboards, views. Hydrates section-by-section per connector.
-- **L2** — the intelligence overlay (Cmd+J). Twin insights, evidence panels, approval queue, knowledge hub. Activates as data accumulates — 1 connector means L2 is mostly empty. 4+ connectors means the Twin sees cross-system patterns and L2 comes alive.
+- **User Workbench** — the customer/product shell. Accounts, tasks, dashboards, projections, and role-aware operating views.
+- **Twin Workbench** — OpenWebUI as the primary Twin surface for reasoning, evidence, prompts, knowledge, and tool use.
+- **Governance Workbench** — approval queue, HITL review, controlled mutation, and audit.
 
 ---
 
@@ -145,4 +145,4 @@ The Spine grows → the Workspace renders more → the Twin reasons deeper. That
 
 ---
 
-_Adaptive Spine. Adaptive Workspace. Adaptive Twin. The Spine holds. The Workspace renders. The Twin reasons. Everything adapts. Nothing is static._
+_Adaptive Spine. User Workbench. Twin Workbench. Governance Workbench. The Spine holds. The user shell renders. The Twin reasons. Governance controls consequence._

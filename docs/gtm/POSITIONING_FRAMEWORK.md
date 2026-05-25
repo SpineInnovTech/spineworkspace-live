@@ -7,6 +7,19 @@
 
 ---
 
+
+## Canonical Internal Doctrine Guardrail
+
+- User Workbench = the projection-native customer/product shell.
+- Twin Workbench = OpenWebUI as the primary Twin surface.
+- Governance Workbench = the separate governed approval/control surface.
+- OpenWebUI is not the customer-facing product shell.
+- When this doc uses public-facing language like "Workbench", interpret that internally as the User Workbench unless stated otherwise.
+- Twin / OpenWebUI runtime surfaces use the canonical Forest + Paper system language.
+- Midnight Executive is investor-deck / fundraising language only.
+
+---
+
 ## PART 1: WHAT INTEGRATEWISE IS
 
 ### The 30-Second Pitch
@@ -32,7 +45,7 @@ YOUR TOOLS DON'T TALK TO EACH OTHER. YOUR AI DOESN'T KNOW CONTEXT. You are the b
 ## PART 2: THE ARCHITECTURE (for whoever builds this)
 
 ```
-3 SURFACES (what we market and sell)
+3 PRODUCT FAMILIES (marketed and sold through the User Workbench)
   Account Success — relationship management, any industry
   Business Ops — operational visibility, any business
   Personal Space — private workspace, everyone
@@ -207,7 +220,7 @@ Business Ops is universal operational visibility. It works for anyone who runs a
 - Features: Unified business Entity 360 showing every operational dimension in one view. Twin-generated weekly briefs ("3 things that need your attention this week" with evidence). Operational rhythm automation (Monday brief, Friday review, monthly board prep). Cross-function pattern detection (e.g., "Support load increased 40% while hiring pipeline is empty — this will break in 3 weeks"). Decision proposals with HITL approval. Full learning memory across all interactions — Twin gets smarter over time.
 - TruthLayer integration: Full verified memory across all business operations. Twin proposes weekly priorities, drafts decision briefs — all through approval gate. Nothing reaches the CEO or board without human verification.
 - UI: Ops Cockpit daily view + Executive Suite (CEO View, COO View, CIO/CTO View). BizOps domain has cross-department access to all other domains via prefixed routes.
-- Why it matters: This is the product that replaces the founder's 12-tab morning routine. It is the reason IntegrateWise becomes the operating system for the business, not just a dashboard.
+- Why it matters: This is the product that replaces the founder's 12-tab morning routine. It is the reason IntegrateWise becomes the governed workspace for the business, not just a dashboard.
 
 ### PERSONAL SPACE (5 products)
 
@@ -251,11 +264,11 @@ Personal Space is the private workspace for individual productivity, growth, and
 
 **20. LifeOps**
 
-- What: Full personal Entity 360. Twin operates across goals, finances, health, learning, relationships as a unified life operating system.
+- What: Full personal Entity 360. Twin operates across goals, finances, health, learning, relationships as a unified personal workspace.
 - Buyer: Individuals, Founders managing life + business, Solopreneurs
 - Features: Unified life Entity 360 showing every personal dimension in one view. Twin-generated weekly life brief ("3 things that need your attention this week" — across health, finances, learning, relationships, goals). Cross-domain pattern detection (e.g., "Your sleep quality dropped 30% the same week your work hours increased 40% — these are connected"). Auto-drafted weekly plans with priorities. Full personal learning memory — Twin gets smarter about YOUR patterns over time.
 - TruthLayer integration: Triage bot watches goals, health data, learning progress, relationship interactions, financial changes. Proposes memory entries ("You completed Module 7 of AWS certification — update learning path?"). You approve. Your personal memory is yours — verified, portable, accessible to any AI you choose to use. Switch from Claude to GPT to Gemini — your verified memory stays.
-- Knowledge Hub UI: This is where TruthLayer lives in Personal Space. Tabs: Memories (verified knowledge), Triage Inbox (pending proposals), Sessions (AI conversation history), Topics (organized by subject), Search (across all personal knowledge).
+- Governance Workbench: This is where TruthLayer lives in Personal Space. Tabs: Memories (verified knowledge), Triage Inbox (pending proposals), Sessions (AI conversation history), Topics (organized by subject), Search (across all personal knowledge).
 - HITL on all life actions — Twin never changes your goals, adjusts your budget, or modifies your plans without your approval.
 - Why it matters: This is the product that makes IntegrateWise personal. It is the reason someone uses IntegrateWise even if they do not manage accounts or run a business. Everyone has a life to manage.
 
@@ -295,8 +308,8 @@ ANY AI (Claude, GPT, Grok, Gemini, MCP, your own models)
               |     New/unknown source = human review queue
               |     Conflicts with existing memory = human review queue
               |
-              +-- Human review (Knowledge Hub UI):
-              |     Approve = enters Spine as verified truth
+              +-- Human review (Governance Workbench):
+              |     Approve = becomes approved knowledge with audit lineage
               |     Reject = logged but never stored as fact
               |     Edit = modify before approving
               |     Defer = revisit later
@@ -339,7 +352,7 @@ Market validation numbers:
 
 The Twin without verified memory is just another chatbot guessing. The Twin WITH TruthLayer is an advisor you can actually trust. That trust delta is the entire pricing gap between Basic Twin and Full Twin.
 
-Guru charges $25/user/month just for approval-gated knowledge articles. IntegrateWise offers approval-gated memory across an entire life/business operating system. The value is 10x.
+Guru charges $25/user/month just for approval-gated knowledge articles. IntegrateWise offers approval-gated memory across an entire life/business workspace. The value is 10x.
 
 ---
 
@@ -395,7 +408,7 @@ The pricing maps directly to Twin tiers. TruthLayer is the upgrade trigger from 
 | --------------- | ---------------------------------------------------- | -------------------------------------------- | -------------------------------- |
 | Account Success | DataSentinel, VaultGuard, ArchitectIQ, TemplateForge | + SuccessPilot, DealDesk                     | + ChurnShield, SuccessCommand    |
 | Business Ops    | ComplianceVault, VendorGuard, PartnerBridge          | + GrowthDesk, HirePilot                      | + FinPulse, OpsCore              |
-| Personal Space  | WealthPilot, WellnessCore                            | + LearningDesk, RelationshipMap              | + LifeOps + Knowledge Hub        |
+| Personal Space  | WealthPilot, WellnessCore                            | + LearningDesk, RelationshipMap              | + LifeOps + personal knowledge workspace |
 | TruthLayer      | Read-only                                            | Limited write (auto-approve high confidence) | Full TruthLayer                  |
 
 ### Price Points
@@ -432,8 +445,8 @@ The homepage does NOT show 20 products. It shows the pain, the solution, and thr
 HERO
   "Your tools don't talk to each other. Your AI doesn't know context.
    You are the bridge. The Human API."
-  [Email input]  [Start Free]
-  No credit card. Connect your first tool in 2 minutes.
+  [Email input]  [Book a Demo]
+  Founder-led onboarding in the current phase.
 
 PAIN CARDS (3 columns)
   "I check 8 tools every morning to understand one account."
@@ -584,7 +597,7 @@ That is TruthLayer. It is included in every Full Twin product. It is the reason 
 - "Same platform. Any industry. Any size."
 - "Every AI remembers. Only IntegrateWise remembers the truth."
 - "The first AI platform where nothing becomes truth without your approval."
-- "3 surfaces. Pick the one that matches your pain. Start free."
+- "3 product families. Pick the one that matches your pain. Book a demo."
 
 ---
 

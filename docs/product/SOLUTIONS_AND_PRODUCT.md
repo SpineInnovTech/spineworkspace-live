@@ -1,6 +1,18 @@
+## Canonical Internal Doctrine Guardrail
+
+- User Workbench = the projection-native customer/product shell.
+- Twin Workbench = OpenWebUI as the primary Twin surface.
+- Governance Workbench = the separate governed approval/control surface.
+- OpenWebUI is not the customer-facing product shell.
+- When this doc uses public-facing language like "Workbench", interpret that internally as the User Workbench unless stated otherwise.
+- Twin / OpenWebUI runtime surfaces use the canonical Forest + Paper system language.
+- Midnight Executive is investor-deck / fundraising language only.
+
+---
+
 # IntegrateWise — Solutions & Product Overview
 
-> Three productized surfaces. One platform. Any industry. Any size.
+> Three product families. One governed platform. Any industry. Any size.
 
 ## What IntegrateWise Is
 
@@ -14,7 +26,7 @@ IntegrateWise is a Knowledge Workspace built on the Spine, powered by governed A
 | **Business Ops**    | Operational visibility across the business                  | Anyone running a business — founders, CEOs, COOs, CIOs, operators               |
 | **Personal**        | Private workspace for individual productivity               | Everyone — tasks, calendar, notes, knowledge hub, bookmarks                     |
 
-These three are the product. They are what we market, demo, price, and sell.
+These three are the product families we market, demo, price, and sell through the User Workbench.
 
 ## Platform Domains (Available, Not Marketed)
 
@@ -46,7 +58,7 @@ Experience Layer → Gateway → Workspace Runtime → External Connectivity →
 | ---------------------- | --------------------------------------------- | ----------------------------------- |
 | Structured → Truth     | OAuth → Loader → Pipeline (8-stage) → Spine   | CRM, billing, support data          |
 | Unstructured → Context | OAuth → Loader → Pipeline → Spine + Knowledge | Emails, docs, meetings              |
-| AI Sessions → Memory   | D1 Buffer → Triage → Knowledge UI → AI Chat   | AI reasoning, never writes to Spine |
+| AI Sessions → Governed Memory   | D1 Buffer → Triage → Governance Workbench review → approved knowledge → Twin Workbench   | AI reasoning remains governed and never writes directly to Spine |
 
 ### Cognitive Layer (Think → Act → Govern)
 

@@ -1,13 +1,26 @@
 # IntegrateWise — Product Layers by Role
 
-> Three productized surfaces. Each has role-based views targeting different buyers.
+> Three product families. Each is expressed through User Workbench projections targeting different buyers.
 > Same platform. Same Entity 360. Same Twin. Different lens per role.
+
+---
+
+
+## Canonical Internal Doctrine Guardrail
+
+- User Workbench = the projection-native customer/product shell.
+- Twin Workbench = OpenWebUI as the primary Twin surface.
+- Governance Workbench = the separate governed approval/control surface.
+- OpenWebUI is not the customer-facing product shell.
+- When this doc uses public-facing language like "Workbench", interpret that internally as the User Workbench unless stated otherwise.
+- Twin / OpenWebUI runtime surfaces use the canonical Forest + Paper system language.
+- Midnight Executive is investor-deck / fundraising language only.
 
 ---
 
 ## How Product Layers Work
 
-Each productized surface (Account Success, Business Ops, Personal) has multiple views designed for specific roles. When you sell to an organization, you're not selling one screen — you're selling a layered product where every role gets their own view of the same underlying data.
+Each product family (Account Success, Business Ops, Personal) is expressed through multiple User Workbench projections designed for specific roles. When you sell to an organization, you're not selling one screen — you're selling a layered product where every role gets their own view of the same underlying data.
 
 A CA firm buys Account Success. The senior CA gets the Accounts Hub. The managing partner gets the Intelligence Center. The firm's founder gets the Strategic View. Same data, different lens, different value proposition per role.
 

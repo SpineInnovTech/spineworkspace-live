@@ -107,7 +107,7 @@ IntegrateWise occupies the "High Intelligence + High Integration" quadrant at an
 
 ### Phase 2: Product Hunt Launch (Week 8)
 
-- Position as "The operating system for founders who hate tab-switching"
+- Position as "The governed workspace for founders who hate tab-switching"
 - Demo video: 90-second walkthrough of morning briefing flow
 - Launch day support: founder available for comments, live demo link
 - Goal: 500 signups, 50 activated (connected 3+ tools)
@@ -115,13 +115,13 @@ IntegrateWise occupies the "High Intelligence + High Integration" quadrant at an
 ### Phase 3: Content-Led Growth (Weeks 8–16)
 
 - Weekly blog: "How I run my $2M company from one dashboard"
-- SEO targets: "founder dashboard," "business operating system," "SaaS metrics dashboard"
+- SEO targets: "founder dashboard," "business workspace," "SaaS metrics dashboard"
 - Guest posts on First Round Review, SaaStr, Lenny's Newsletter
 - Goal: 200 organic signups/month
 
 ### Phase 4: Paid Acquisition (Week 12+)
 
-- Google Ads: "founder dashboard," "business metrics tool," "SaaS operating system"
+- Google Ads: "founder dashboard," "business metrics tool," "SaaS business workspace"
 - LinkedIn Ads: targeting founders and COOs at 10–200 person companies
 - Retargeting: website visitors who viewed pricing but didn't sign up
 - Target CAC: < $150 for Starter tier
