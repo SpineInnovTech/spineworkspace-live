@@ -61,6 +61,28 @@ app.use("*", async (c, next) => {
 });
 
 // ============================================================================
+// Root — Service Info
+// ============================================================================
+
+app.get("/", async (c) => {
+  return c.json({
+    service: "hermes",
+    version: "1.0.0",
+    description: "Orchestration Intelligence Worker — Execution Layer",
+    endpoints: [
+      { method: "GET", path: "/health", description: "Health check" },
+      { method: "POST", path: "/execute", description: "Execute approved action" },
+      { method: "GET", path: "/stream/:taskId", description: "SSE stream of execution status" },
+      { method: "POST", path: "/orchestrate", description: "Orchestrate workflow" },
+      { method: "POST", path: "/workflows", description: "Deploy n8n workflow" },
+      { method: "PATCH", path: "/workflows/:id/active", description: "Toggle workflow active state" },
+      { method: "GET", path: "/tasks/:taskId", description: "Lookup task by ID" },
+    ],
+    timestamp: new Date().toISOString(),
+  });
+});
+
+// ============================================================================
 // Health Check
 // ============================================================================
 
