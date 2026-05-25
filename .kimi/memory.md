@@ -145,13 +145,15 @@ Legacy docs:
 | 8 | Org View placeholder | **RESOLVED** — `components/workbench/views/org-view.tsx` |
 | 9 | Personal View placeholder | **RESOLVED** — `components/workbench/views/personal-view.tsx` |
 | 10 | Generic Department Workbench | **RESOLVED** — `components/workbench/department-workbench.tsx` (configuration-driven)
-| 5 | Marketing/Sales/Finance deep views are placeholder | Open |
+| 5 | Marketing/Sales/Finance deep views are placeholder | **RESOLVED** — All use useHydrateProjection with real data, empty-array fallbacks |
 | 6 | Python intelligence service exists (policy violation) | Open |
 | 7 | Vector DB not provisioned | Open |
-| 11 | Account Success views had hardcoded/mock data | **RESOLVED** — at-risk, account-health, api-portfolio all use real data |
-| 12 | Personal Hub had hardcoded metrics | **RESOLVED** — uses useWorkspaceEntitiesBatch |
+| 11 | Account Success views had hardcoded/mock data | **RESOLVED** — at-risk, account-health, api-portfolio, tasks-cards-view all use real data |
+| 12 | Personal Hub had hardcoded metrics | **RESOLVED** — uses useWorkspaceEntitiesBatch. founder-projects-view no longer uses mockApprovals |
 | 13 | RevOps had fake retention metrics | **RESOLVED** — removed Math.random() and hardcoded values |
 | 14 | AI Insights needed L1 popup layer | **RESOLVED** — ai-insight-popup.tsx + provider + hook built |
+| 15 | Math.random() used for fallback IDs across 4 domains | **RESOLVED** — replaced with crypto.randomUUID() |
+| 16 | Hermes worker not deployed | **RESOLVED** — ExecutionEngineDO built, KV namespace created, deployed to production |
 
 ---
 
@@ -166,4 +168,4 @@ Legacy docs:
 ---
 
 *This file is a pointer layer. All truth lives in the Spine.*
-*Last updated: 2026-05-26 — Phase 2.5 complete. All Account Success critical views use real data. AI Insight popup system built. Personal Hub and RevOps cleaned of hardcoded metrics. Sidebar nav locked to 3-section projection-native pattern.*
+*Last updated: 2026-05-26 — Phase 2.5 complete. Hermes DEPLOYED. 5 more views cleaned of mock/random data. Twin Memory populated with policies, architecture, Company OS (21 files, ~9,500 lines). Memory repo 3,470 changes committed. Sidebar nav locked. AI Insight popup system built.*

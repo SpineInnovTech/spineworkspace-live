@@ -16,7 +16,7 @@ import cognitiveBrain from "../../think/src/cognitive-brain";
 import actApp from "../../act/src/index";
 import governApp from "../../govern/src/index";
 import agentsApp from "../../agents/src/index";
-import { createPythonClient, PythonAnalyzeRequest } from "./python-client";
+import { createSignalAnalyzer, SignalAnalyzeRequest } from "./signal-analyzer";
 
 type SignalQueueMessage = {
   signal_id?: string;
@@ -188,8 +188,8 @@ export default {
           // Call Python Intelligence for B5-B7 signal-ready buckets
           let aiAnalysis = signal?.payload?.ai_analysis;
           if (!aiAnalysis && signal.hydration_bucket && ['B5', 'B6', 'B7'].includes(signal.hydration_bucket)) {
-            const pythonClient = createPythonClient(env);
-            const pythonRequest: PythonAnalyzeRequest = {
+            const signalAnalyzer = createSignalAnalyzer();
+            const analyzeRequest: SignalAnalyzeRequest = {
               signal_id: correlationId,
               tenant_id: tenantId,
               entity_type: signal.entity_type || 'unknown',
@@ -202,34 +202,34 @@ export default {
               },
             };
             
-            const pythonResult = await pythonClient.analyze(pythonRequest);
-            if (pythonResult) {
+            const analysisResult = signalAnalyzer.analyze(analyzeRequest);
+            if (analysisResult) {
               aiAnalysis = {
-                recommended_action: pythonResult.recommended_action?.type,
+                recommended_action: analysisResult.recommended_action?.type,
                 action_proposal_id: correlationId,
-                target_tool: pythonResult.recommended_action ? 'spine' : undefined,
-                confidence: pythonResult.analysis.confidence,
-                reasoning: pythonResult.analysis.reasoning,
-                severity: pythonResult.analysis.severity,
-                category: pythonResult.analysis.category,
-                key_indicators: pythonResult.analysis.key_indicators,
-                requires_approval: pythonResult.requires_approval,
-                auto_execute: pythonResult.auto_execute,
+                target_tool: analysisResult.recommended_action ? 'spine' : undefined,
+                confidence: analysisResult.analysis.confidence,
+                reasoning: analysisResult.analysis.reasoning,
+                severity: analysisResult.analysis.severity,
+                category: analysisResult.analysis.category,
+                key_indicators: analysisResult.analysis.key_indicators,
+                requires_approval: analysisResult.requires_approval,
+                auto_execute: analysisResult.auto_execute,
               };
-              
+
               // Store signal in Supabase for dashboard
               await storeSignal(env, {
                 id: correlationId,
                 tenant_id: tenantId,
-                signal_type: pythonResult.analysis.category,
-                severity: pythonResult.analysis.severity,
-                title: `${pythonResult.analysis.category}: ${signal.entity_type}`,
-                description: pythonResult.analysis.reasoning,
+                signal_type: analysisResult.analysis.category,
+                severity: analysisResult.analysis.severity,
+                title: `${analysisResult.analysis.category}: ${signal.entity_type}`,
+                description: analysisResult.analysis.reasoning,
                 entity_type: signal.entity_type,
                 entity_id: signal.spine_id || signal.entity_id,
-                confidence: pythonResult.analysis.confidence,
-                key_indicators: pythonResult.analysis.key_indicators,
-                generated_by: 'python_intelligence',
+                confidence: analysisResult.analysis.confidence,
+                key_indicators: analysisResult.analysis.key_indicators,
+                generated_by: 'typescript_intelligence',
               });
             }
           }
