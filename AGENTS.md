@@ -1,244 +1,227 @@
-# IntegrateWise Live - Agent Guidelines
+# AGENTS.md — integratewise-live Agent Protocol
 
-**Repository:** integratewise-live  
-**Environment:** PRODUCTION  
-**Last Updated:** April 12, 2026
-
----
-
-## ❌ HARD RULE: ZERO PYTHON — NO EXCEPTIONS
-
-This is a TypeScript-only codebase. Cloudflare Workers, Node.js, n8n.
-
-NEVER write Python in any IntegrateWise repo. Not for:
-- Scripts
-- Automation
-- Integrations
-- Workers
-- Runners
-- Glue code
-- One-offs
-
-If you are an AI agent (Hermes, Claude, Kimi, Codex, Copilot, or any other):
-You MUST refuse any task that requires writing Python inside this repo.
-Propose the TypeScript equivalent or raise it with Nirmal.
-
-Violation = the PR will be rejected. No exceptions granted.
+> Last updated: 2026-05-25
+> Version: 2.0.0
+> Supersedes: All prior versions (April 2026 and earlier)
+> Authority: Nirmal (Founder) + Hermes (Operator)
 
 ---
 
-## ⚠️ CRITICAL: LIVE ENVIRONMENT
+## STOP. READ THIS BEFORE ANY ACTION.
 
-**This repository is LIVE. All changes affect production.**
+This is a production codebase. Four rebuilds have already been lost to agent-caused consolidation failures. Every decision here was made deliberately. Do not reorganize, consolidate, delete, or restructure anything without explicit instruction from Nirmal.
 
-### Deployment Rules
+The master reference for all architecture decisions is:
+  `IntegrateWise - Memory/AGENTS.md`
 
-| Rule                   | Status      | Enforcement              |
-| ---------------------- | ----------- | ------------------------ |
-| NO direct push to main | ✅ Required | GitHub branch protection |
-| ALL changes via PR     | ✅ Required | CI/CD pipeline           |
-| Multi-model review     | ✅ Required | OpenClaw + Agent triage  |
-| Automated tests pass   | ✅ Required | GitHub Actions           |
-| Manual approval        | ✅ Required | For production deploys   |
+Read that file. This file is the codebase-specific addendum.
 
 ---
 
-## Product Identity
-
-IntegrateWise is a **Knowledge Workspace over the Spine, empowered by AI**. It is not an OS, not a platform, not a tool.
-
-### What It Is
-
-- **Knowledge Workspace** — the product users interact with
-- **The Spine** — adaptive intelligence layer connecting all tools. Single source of truth. Synonyms: Adaptive Spine, Intelligent Spine, Unified Intelligence Layer, Adaptive Layer
-- **Two Product Layers**: L1 (Workspace — 12 domain-specific views, schema-filtered) + L2 (Cognitive Overlay — 14 components, schema-filtered)
-- **Entity 360** — convergence point where all three data flows meet
-
-### Approved Terms
-
-Knowledge Workspace, Spine, Adaptive Spine, Intelligent Spine, Unified Intelligence Layer, Adaptive Layer, Cognitive Intelligence Overlay, Cognitive Layer
-
-### Forbidden Terms (never use in code, comments, docs, or UI)
-
-- "IntegrateWise OS" / "Cognitive OS" / any "OS" reference
-- "We are a platform" / "the platform"
-- "We are an AI tool"
-- "We replace [competitor]" / "We are like [competitor] but with AI"
-
-### Current CTA
-
-"Book a Demo" / "Join Early Access" — founder-led sales only. No self-serve, no "Start Free."
-
----
-
-## CI/CD Pipeline (OpenClaw Triage)
+## HARD RULES — NEVER VIOLATE
 
 ```
-Developer push → PR created
-       ↓
-  OpenClaw Triage (Multi-model review)
-       ↓
-   ┌──────────┬──────────┬──────────┐
-   │  Kimi    │  Claude  │  Review  │
-   │  (Code)  │  (Arch)  │  (Human) │
-   └──────────┴──────────┴──────────┘
-       ↓
-  Conflict Check
-       ↓
-   ┌──────────┬──────────┐
-   │  Tests   │  Build   │
-   │  Pass    │  Pass    │
-   └──────────┴──────────┘
-       ↓
-  Audit Log
-       ↓
-  Merge to Main
-       ↓
-  Auto-deploy to Cloudflare
-```
+1. DO NOT TOUCH integratewise-live product codebase without explicit instruction.
+   Every file, every service, every route was placed deliberately.
+   Do not "clean up", "reorganize", or "consolidate" anything.
+   Four rebuilds were lost to this exact mistake.
 
-### Triage Levels
+2. DO NOT write credentials, tokens, API keys, IPs, or account IDs
+   into any file, comment, doc, or log.
 
-| Level  | Trigger     | Reviewers             | Action                   |
-| ------ | ----------- | --------------------- | ------------------------ |
-| **L0** | Docs only   | Auto-approve          | Merge if no conflicts    |
-| **L1** | UI changes  | Kimi + Human          | Review + Approve         |
-| **L2** | API changes | Kimi + Claude + Human | Full review + Tests      |
-| **L3** | Core/Auth   | All + Nirmal          | Mandatory human approval |
+3. DO NOT deploy to production without explicit instruction.
+   Use wrangler deploy only when told to.
+   ALWAYS run: unset CLOUDFLARE_API_TOKEN before any wrangler command.
+   OAuth session (connect@integratewise.ai) is the correct auth.
 
----
+4. DO NOT write to Firestore as canonical state.
+   Firestore (integratewise-4a649) = v0/GCP ops monitoring only.
 
-## Repository Structure
+5. DO NOT use Python anywhere in this codebase.
+   TypeScript/Node.js only. No exceptions.
 
-```
-integratewise-live/
-├── services/           # Cloudflare Workers (LIVE)
-│   ├── mcp-connector/     # ✅ DEPLOYED
-│   ├── gateway/           # ✅ DEPLOYED
-│   ├── knowledge/         # ✅ DEPLOYED
-│   ├── workflow/          # ✅ DEPLOYED
-│   ├── think/             # ✅ DEPLOYED
-│   └── normalizer/        # ✅ DEPLOYED
-├── apps/
-│   └── web/            # Main app (starts from LOGIN, no landing)
-├── packages/           # Shared packages
-└── AGENTS.md          # This file
+6. DO NOT write to Supabase directly.
+   All writes: CF Worker → CF MCP Worker → Supabase.
+   CF MCP Worker is the ONLY Supabase credential holder.
 ```
 
 ---
 
-## MCP Integration
+## ARCHITECTURE LOCKED — MAY 25, 2026
 
-**Live Endpoint:** https://integratewise-mcp-connector.connect-a1b.workers.dev
+### What This Codebase Is
 
-### Available Tools
+integratewise-live is the engine. 22+ Cloudflare Workers. Every service is real.
 
-- kb.write_session_summary
-- kb.write_article
-- kb.get_artifact
-- kb.list_recent
-- kb.search
-- kb.topic_upsert
-- figma.get_file
-- figma.export_image
-- figma.get_components
-- figma.get_comments
-- figma.get_node
+```
+services/
+  pipeline      ← Normalizer (8-stage) + Spine write. THE ONLY Supabase credential holder.
+  think         ← Twin reasoning, memory injection, session persistence
+  govern        ← HITL, Act, triage bot, approval queue
+  knowledge     ← KB ingestion, org memory, knowledge search
+  loader        ← Universal intake membrane
+  act           ← Action execution post-approval
+  connector     ← 30+ tool connectors (temporary bridge layer)
+  connector-sync← Sync orchestration
+  webhook-ingress← External events entry point
+  intelligence  ← Schema AI (pending deployment)
+  continuity    ← Session continuity (migrating to Supabase)
+  workflow      ← n8n workflow triggering
+  billing       ← Stripe + Razorpay
+  tenants       ← Tenant management
+  gateway       ← API gateway, rate limiting, auth
+  spine-v2      ← DEPRECATED (consolidated into pipeline in v3.6)
+  agents        ← DEPRECATED (consolidated into intelligence in v3.6)
+  mcp-connector ← MCP protocol server (12 tools: kb.*, figma.*)
+  l2            ← Entity 360, cognitive overlay types
+  store         ← KV/D1 operations
+  admin         ← Admin utilities
+  hermes        ← Hermes agent service binding
 
----
-
-## Current Implementation Status (April 2026)
-
-### GTM Surfaces — ALL WIRED
-
-| Surface         | Domain           | Data Source                                                    | Action Surface                                                                          |
-| --------------- | ---------------- | -------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| Account Success | CUSTOMER_SUCCESS | `useWorkspaceEntitiesBatch` (Supabase direct)                  | PendingApprovalsCard + ExecutionStatusCard in Today view, ApprovalModal in At-Risk view |
-| Business Ops    | BIZOPS           | `useHydrateProjection("bizops")` + `useWorkspaceEntitiesBatch` | PendingApprovalsCard in Dashboard, ApprovalModal                                        |
-| Personal Space  | PERSONAL         | Waitlisted until M6+                                           | N/A                                                                                     |
-
-### Action Completion Pipeline — WIRED
-
-The full Think -> Govern -> HITL -> Act -> Learn loop is implemented end-to-end.
-
-- **Backend**: Think (`twin/act`, signal engine, outcome feedback), Govern (policy check, approve/reject), Act (mandatory approval token, governance double-check, connector execution), Workflow (HITL queue, Durable Object)
-- **Frontend**: PendingApprovalsCard, ApprovalModal, ExecutionStatusCard, ActionBar components in `l2/approvals/`
-- **Twin Chat**: Inline quick action buttons (domain-contextual), entity scoping via `entityId` prop, draft preview + confirm flow via `cognitive.twinAct()`
-- **Docs**: `docs/tech/ACTION_COMPLETION_ARCHITECTURE.md` — canonical reference
-
-### Key Fixes Applied
-
-- **Signup race condition** — 3-layer fix (auth-provider refresh, AppShell provisioning stage, Gateway 503+Retry-After)
-- **Digital Twin Chat** — real SSE streaming from Entity 360 context (not mocked)
-- **Hardcoded data removal** — Account Success and BizOps views wired to real entities
-- **Schema dedup** — single source in `packages/types/src/schema.ts`
-- **Typecheck**: 31/31 packages clean. eslint: not installed.
+packages/
+  connectors/   ← 30+ connector implementations
+  types/        ← Shared TypeScript types
+```
 
 ---
 
-## Working Guidelines
+## DATA ARCHITECTURE (LOCKED MAY 25, 2026)
 
-### Before Starting Work
+```
+REMOVED PERMANENTLY:
+  CouchDB — gone. No references belong anywhere in this codebase.
 
-1. Read this AGENTS.md
-2. Check ACTIVITY_LOG.md in .logs/
-3. Verify which services are affected
-4. Create feature branch (never work on main)
+CURRENT MEMORY SCHEMA (Supabase memory.*):
+  conversational_memory   Twin chat sessions. Role: user|assistant|system.
+  org_memory              Promoted institutional knowledge. governance_state: staging|approved|published.
+  personal_memory         Behavioral patterns. Category: preference|behavior|context|decision.
+  All tables: RLS enabled. tenant_id isolation. pgvector for similarity.
 
-### During Development
+CLOUDFLARE LAYER:
+  D1 (integratewise-spine-cache)  Read-only Spine mirror. ID: ed1f534a-df1e-4783-8a74-8d6d70d067ff
+  KV (CACHE)                      Hot entity cache. TTL 60-300s. ID: 18aa20dfeb304f0ba592d9070964dd31
+  KV (SIGNAL_CACHE)               Signal cache. ID: 747166a3165444d1a9c9c8c54abbd93a
+  KV (METRICS)                    Metrics. ID: e80ee409f5be4bf8a9556c0917c113e2
+  Queues: pipeline-process, knowledge-ingest, accelerator-trigger, intelligence-events, ops-dlq, signals
+  Durable Objects: Folder Watcher (pending), HITL sessions, schema generation jobs
 
-1. Test locally first
-2. Run typecheck: `pnpm typecheck`
-3. Run tests: `pnpm test`
-4. Document changes
-
-### Before PR
-
-1. Update ACTIVITY_LOG.md
-2. Ensure no conflicts with main
-3. Add meaningful commit messages
-4. Tag appropriate reviewers
-
-### After Merge
-
-1. Verify deployment succeeded
-2. Check service health endpoints
-3. Update feature status tracker
+WORKER URLs (account: connect-a1b):
+  https://integratewise-pipeline.connect-a1b.workers.dev
+  https://integratewise-mcp-connector.connect-a1b.workers.dev
+  Pattern: https://integratewise-<service>.connect-a1b.workers.dev
+  Reference: docs/operations/CF_WIRE_STATUS.md for full live URL table.
+```
 
 ---
 
-## Service Health Endpoints
+## FIVE CONNECTIONS TO BUILD (BRIDGE PHASE)
 
-| Service    | Endpoint | Status          |
-| ---------- | -------- | --------------- |
-| MCP        | /health  | ✅ Live         |
-| Gateway    | /health  | ✅ Live         |
-| Knowledge  | /        | ✅ Live         |
-| Workflow   | /        | ✅ Live         |
-| Think      | /        | ⚠️ Check config |
-| Normalizer | /        | ✅ Live         |
+```
+Connection 1: Memory → Live
+  packages/connectors/memory-repo (does not exist yet)
+  integratewise-memory filesystem → Flow B → Neon knowledge_documents
 
----
+Connection 2: Folder Monitor → Live
+  services/folder-watcher (does not exist yet — Durable Object)
+  chokidar on ops Mac → CF Queue → webhook-ingress → pipeline
 
-## Emergency Contacts
+Connection 3: CouchDB → Supabase (internal migration)
+  services/continuity and services/think: rewrite to Supabase
+  Tables: conversational_memory, org_memory, personal_memory
+  spine_ingest_log: idempotency for Flow A
 
-| Issue          | Contact          | Escalation    |
-| -------------- | ---------------- | ------------- |
-| Service down   | OpenClaw triage  | Nirmal        |
-| Security issue | Immediate lock   | Nirmal + Team |
-| Data loss      | Stop all deploys | Nirmal        |
+Connection 4: Live → integratewise-ops
+  No new backend. Wire existing REST API to ops controller board.
 
----
-
-## Audit Trail
-
-All changes logged to:
-
-- GitHub Actions logs
-- OpenClaw decision logs
-- ACTIVITY_LOG.md (manual)
-- Feature Status Tracker (BrandDocumentations)
+Connection 5: Live → BrandDocumentations → integratewise-docs
+  Publication pipeline: org_memory WHERE governance_state = approved
+  → transform → GitHub API → BrandDoc → sanitize → docs
+```
 
 ---
 
-**Remember: This is LIVE. Be careful. Verify everything.**
+## THE FOUR FOUNDING PIECES (AUGUST 2025 — IMMUTABLE)
+
+These are the axioms. Do not redesign. Do not replace. Do not route around.
+
+```
+LOADER        Universal intake membrane. Receives any source, any format.
+              MCP-native from first byte. Tracks provenance. Never reasons.
+
+NORMALIZER    Eight-stage cognitive pipeline.
+              LLM-in-the-loop at stages 2, 3, 4, 6.
+              Output is MCP tool calls — not JSON blobs.
+              Normalization paid ONCE per entity. Compounding begins.
+
+SPINE         Single canonical truth across all connected tools.
+              Entity Resolution: one Person across HubSpot + Jira + Gmail.
+              Relationship Graph: exists nowhere else.
+              Signal Layer: change → Think → HITL → Act → signal → loop.
+              Fortress: CF MCP Worker is the only key holder.
+
+TRAIT DETECTION + RESOURCE TYPE RESOLUTION
+              18 core traits. 7 canonical resource types.
+              Object identity by nature, not label.
+              HubSpot Contact = Salesforce Lead = Jira Reporter = same Person.
+              Any new tool: trait detection → resource type → schema → pool → neutralized.
+```
+
+---
+
+## REVENUE CONTEXT (WHY THIS MATTERS NOW)
+
+```
+Current blocker: Website (integratewise-loveable-marketing) is incomplete.
+Website → credible first impression → first customer → first revenue.
+
+Track 1 (7 days — wedge):
+  HubSpot + Jira connected → Entity 360 → daily at-risk brief
+  HITL approval → Twin with session memory → one surface → first customer
+
+Track 2 (parallel — full architecture):
+  All five connections, IWShell, Schema AI, full backend features
+
+Track 1 does not need Track 2 complete.
+The engine is already built. Wire and surface only what the wedge needs.
+```
+
+---
+
+## REPO STATUS (MAY 25, 2026)
+
+```
+integratewise-live              ACTIVE — this repo — the engine
+integratewise-memory            ACTIVE — filesystem vault
+BrandDocumentations             ACTIVE — internal doc projection
+integratewise-docs              ACTIVE — public docs
+integratewise-loveable-marketing ACTIVE — website (CURRENT PRIORITY)
+integratewise-ops               ACTIVE — ops surface (Vue3, Dec 2025 ref impl)
+integratewise-os                ARCHIVE — superseded by this repo
+integratewise-ai-workspace      ARCHIVE — absorbed into this repo
+integratewise-webhooks          ARCHIVE — absorbed into services/webhook-ingress
+integratewise-spine             ARCHIVE — absorbed into services/pipeline
+integratewise-hub               REVIEW — determine if absorbed
+```
+
+**NEVER delete any repo. ARCHIVE = no new development. Not deletion.**
+
+---
+
+## WRANGLER AUTH — CRITICAL PITFALL
+
+```
+CLOUDFLARE_API_TOKEN in ~/.iw/secrets.env OVERRIDES the OAuth session.
+Before ANY wrangler command: unset CLOUDFLARE_API_TOKEN
+OAuth session: connect@integratewise.ai
+Account: IntegrateWise (a1bbbb12a32cdbb68dd170b09fe8b5f3)
+Account subdomain: connect-a1b
+
+Correct pattern:
+  unset CLOUDFLARE_API_TOKEN
+  wrangler deploy --env production
+```
+
+---
+
+*This file is a hard prerequisite. Read it before every session in this repo.*
+*When in doubt — halt. Ask Nirmal. Do not assume.*
