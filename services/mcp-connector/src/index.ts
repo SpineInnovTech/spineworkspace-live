@@ -24,6 +24,7 @@ type Bindings = {
   KNOWLEDGE: Fetcher; // Service binding to integratewise-knowledge
   CONTINUITY?: Fetcher; // Service binding to integratewise-continuity
   ENVIRONMENT: string;
+  TRIAGE_BOT_API_KEY?: string; // Write-protected tools require this key
   MCP_CONNECTOR_API_KEY?: string;
   MCP_IDEMPOTENCY?: KVNamespace;
   MCP_SERVER_URL?: string; // n8n MCP server endpoint (v3.6 Section 16.1)

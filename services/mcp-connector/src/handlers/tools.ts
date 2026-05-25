@@ -27,6 +27,7 @@ type Bindings = {
   ENVIRONMENT: string;
   MCP_IDEMPOTENCY?: KVNamespace;
   MCP_CONNECTOR_API_KEY?: string; // When set, Bearer or X-MCP-Key can be used for /tools and /invoke (no JWT needed)
+  TRIAGE_BOT_API_KEY?: string; // Write-protected tools require this key (memory writes, KB writes)
   DB?: D1Database;
   KNOWLEDGE?: Fetcher; // Service binding to integratewise-knowledge for file operations
   SUPABASE_URL?: string;
@@ -153,6 +154,7 @@ const TOOL_DEFINITIONS = [
     description:
       "Write a session-end summary artifact into the Knowledge Bank (GCS content + Firestore metadata) and return the artifact reference. Idempotent by session_id.",
     permissions: ["Admin", "Member"],
+    triage_bot_only: true,
     input_schema: {
       type: "object",
       additionalProperties: false,
@@ -202,6 +204,7 @@ const TOOL_DEFINITIONS = [
     description:
       "Create or update a Knowledge Bank article (promoted artifact) and return references.",
     permissions: ["Admin", "Member"],
+    triage_bot_only: true,
     input_schema: {
       type: "object",
       additionalProperties: false,
@@ -429,6 +432,7 @@ const TOOL_DEFINITIONS = [
     description:
       "Write a conversational memory event to the Supabase memory layer. Stores session context for long-term retrieval and continuity.",
     permissions: ["Admin", "Member"],
+    triage_bot_only: true,
     input_schema: {
       type: "object",
       additionalProperties: false,
@@ -502,6 +506,7 @@ const TOOL_DEFINITIONS = [
     description:
       "Upsert an organizational memory entry into the Supabase org_memory table. Used for compounding knowledge, decisions, and patterns.",
     permissions: ["Admin", "Member"],
+    triage_bot_only: true,
     input_schema: {
       type: "object",
       additionalProperties: false,
@@ -820,7 +825,7 @@ async function verifyAuth(
   mcpKeyHeader: string | null,
   isServiceBinding: boolean,
   log: Log,
-  env: { MCP_CONNECTOR_API_KEY?: string },
+  env: { MCP_CONNECTOR_API_KEY?: string; TRIAGE_BOT_API_KEY?: string },
   tenantHeader: string | null,
   userHeader: string | null
 ): Promise<{ tenant_id: string; user_id: string; roles: string[] } | null> {
@@ -838,6 +843,20 @@ async function verifyAuth(
 
   if (!token) {
     return null;
+  }
+
+  // Triage bot API key: grants TriageBot role + write access to protected tools
+  if (env.TRIAGE_BOT_API_KEY && token === env.TRIAGE_BOT_API_KEY) {
+    const tenant_id = (tenantHeader || "").trim();
+    if (!tenant_id) {
+      log.warn("Triage bot auth requires x-tenant-id header");
+      return null;
+    }
+    return {
+      tenant_id,
+      user_id: (userHeader || "").trim() || "triage-bot",
+      roles: ["TriageBot", "Admin", "Member"],
+    };
   }
 
   // MCP API key: same secret as set in MCP_CONNECTOR_API_KEY; requires x-tenant-id
@@ -878,14 +897,26 @@ async function verifyAuth(
 }
 
 /**
- * Check if user has required permission for tool
+ * Check if user has required permission for tool.
+ * Write-protected tools (triage_bot_only) require TriageBot role.
+ * All agents have read access to non-protected tools.
  */
 function checkPermission(toolName: string, userRoles: string[]): boolean {
-  const tool = TOOL_DEFINITIONS.find((t) => t.name === toolName);
+  const tool = TOOL_DEFINITIONS.find((t) => t.name === toolName) as {
+    name: string;
+    permissions: string[];
+    triage_bot_only?: boolean;
+  } | undefined;
   if (!tool) {
     return false;
   }
 
+  // Write-protected tools: only triage bot can execute
+  if (tool.triage_bot_only) {
+    return userRoles.includes("TriageBot");
+  }
+
+  // Read/default tools: any permitted role
   return tool.permissions.some((perm) => userRoles.includes(perm));
 }
 
