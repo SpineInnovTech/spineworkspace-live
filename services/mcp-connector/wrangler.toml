@@ -30,6 +30,7 @@ store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "CODA_API_TOKEN"
 
 # Optional: Figma tools — add FIGMA_ACCESS_TOKEN via Dashboard or: wrangler secret put FIGMA_ACCESS_TOKEN
+# Triage bot write access — add TRIAGE_BOT_API_KEY via: wrangler secret put TRIAGE_BOT_API_KEY
 
 # MCP sessions -> knowledge queue
 [[queues.producers]]
