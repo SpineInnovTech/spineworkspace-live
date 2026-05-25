@@ -662,12 +662,12 @@ export function CohortView() {
       <div className="grid grid-cols-3 gap-4">
         <MetricCard
           label="Net Revenue Retention"
-          value="108%"
+          value={cohorts.length > 0 ? `${cohorts[0].m3 ?? cohorts[0].m0}%` : "—"}
           color="var(--iw-success)"
           sub="Above 100% = expansion"
         />
-        <MetricCard label="Gross Retention" value="94%" color="var(--iw-blue)" />
-        <MetricCard label="Logo Retention" value="96%" color="var(--iw-purple)" />
+        <MetricCard label="Gross Retention" value={cohorts.length > 0 ? `${cohorts[0].m2 ?? cohorts[0].m0}%` : "—"} color="var(--iw-blue)" />
+        <MetricCard label="Logo Retention" value={cohorts.length > 0 ? `${cohorts[0].m1 ?? cohorts[0].m0}%` : "—"} color="var(--iw-purple)" />
       </div>
     </div>
   );
@@ -679,13 +679,13 @@ export function TeamView() {
   const leaderboard = proj?.leaderboard || [];
   const activityByDay = proj?.activityByDay || [];
 
-  const teamMetrics = leaderboard.map((rep: any, i: number) => ({
+  const teamMetrics = leaderboard.map((rep: any) => ({
     ...rep,
-    callsPerDay: Math.round(8 + Math.random() * 10),
-    emailsSent: Math.round(15 + Math.random() * 20),
-    meetingsHeld: Math.round(3 + Math.random() * 5),
-    responseTime: `${(1 + Math.random() * 3).toFixed(1)}h`,
-    pipeline: rep.revenue * (1.5 + Math.random()),
+    callsPerDay: rep.callsPerDay ?? rep.calls_per_day ?? "—",
+    emailsSent: rep.emailsSent ?? rep.emails_sent ?? "—",
+    meetingsHeld: rep.meetingsHeld ?? rep.meetings_held ?? "—",
+    responseTime: rep.responseTime ?? rep.response_time ?? "—",
+    pipeline: rep.pipeline ?? rep.revenue ?? 0,
   }));
 
   return (
