@@ -148,31 +148,45 @@ const createAdminNav = (): NavSection => ({
 export const DOMAIN_CONFIGS: Record<Domain, DomainConfig> = {
   CUSTOMER_SUCCESS: {
     domain: "CUSTOMER_SUCCESS",
-    label: "Customer Success",
+    label: "Account Success",
     icon: "💚",
     ...createDomainVisuals("#10B981"),
 
     workNavigation: [
+      // ─── L1: Primary day-to-day surfaces ───────────────────────────────────
+      // Type 1 (AS only) + Type 2 (AS + TAM) share this base.
+      // Type 2 adds: API Portfolio, Platform Health (TAM-specific).
+      // Projection rule: CTX_AS only — no BizOps modules ever projected here.
       {
-        label: "WORKSPACE",
+        label: "L1",
         items: [
+          { id: "dashboard", label: "Dashboard", icon: "LayoutDashboard", path: "/work/dashboard" },
           { id: "accounts", label: "Accounts", icon: "Building2", path: "/work/accounts" },
-          { id: "contacts", label: "Contacts", icon: "Users", path: "/work/contacts" },
-          { id: "meetings", label: "Meetings", icon: "Calendar", path: "/work/meetings" },
-          { id: "docs", label: "Docs", icon: "FileText", path: "/work/docs" },
+          { id: "cs-today", label: "Today", icon: "Sun", path: "/work/cs-today" },
           { id: "tasks", label: "Tasks", icon: "CheckSquare", path: "/work/tasks" },
-          { id: "calendar", label: "Calendar", icon: "CalendarDays", path: "/personal/calendar" },
-          { id: "risks", label: "Risks", icon: "AlertTriangle", path: "/work/risks" },
-          { id: "expansion", label: "Expansion", icon: "TrendingUp", path: "/work/expansion" },
-          { id: "analytics", label: "Analytics", icon: "BarChart3", path: "/work/analytics" },
-          { id: "workflows", label: "Workflows", icon: "Repeat", path: "/work/workflows" },
+          { id: "meetings", label: "Meetings", icon: "Calendar", path: "/work/meetings" },
+          { id: "renewals", label: "Renewals", icon: "RefreshCw", path: "/work/renewals" },
+          { id: "risk-matrix", label: "Risk Matrix", icon: "AlertTriangle", path: "/work/risk-matrix" },
+          { id: "engagement-log", label: "Engagement Log", icon: "Activity", path: "/work/engagement-log" },
         ],
       },
+      // ─── Intelligence: signals, queue, decisions ────────────────────────────
       {
-        label: "CONNECT",
+        label: "Intelligence",
         items: [
-          { id: "integrations", label: "Integrations", icon: "Plug", path: "/work/integrations" },
-          { id: "ai-chat", label: "AI Chat", icon: "MessageSquare", path: "/work/ai-chat" },
+          { id: "insights", label: "Insights", icon: "Zap", path: "/work/insights" },
+          { id: "cs-queue", label: "Queue", icon: "List", path: "/work/cs-queue" },
+          { id: "cs-decisions", label: "Decisions", icon: "Brain", path: "/work/cs-decisions" },
+        ],
+      },
+      // ─── Tools: Twin, Knowledge, Workflows, Settings ────────────────────────
+      {
+        label: "Tools",
+        items: [
+          { id: "twin", label: "Twin", icon: "MessageSquare", path: "/work/twin" },
+          { id: "knowledge", label: "Knowledge", icon: "BookOpen", path: "/work/knowledge" },
+          { id: "workflows", label: "Workflows", icon: "Repeat", path: "/work/workflows" },
+          { id: "settings", label: "Settings", icon: "Settings", path: "/work/settings" },
         ],
       },
     ],
@@ -743,238 +757,58 @@ export const DOMAIN_CONFIGS: Record<Domain, DomainConfig> = {
     icon: "⚡",
     ...createDomainVisuals("#4154A3"),
     workNavigation: [
+      // ─── L1: Command ────────────────────────────────────────────────────────
+      // Dashboard + Strategy & Leadership. First things an exec sees.
       {
-        label: "Ops Core",
+        label: "L1",
         items: [
           { id: "dashboard", label: "Dashboard", icon: "LayoutDashboard", path: "/work/dashboard" },
-          {
-            id: "ops-command-center",
-            label: "Command Center",
-            icon: "Radar",
-            path: "/work/ops-command-center",
-          },
-          { id: "projects", label: "Projects", icon: "Folder", path: "/work/projects" },
+          { id: "strategic-hub", label: "Strategic Hub", icon: "Target", path: "/work/strategic-hub" },
+          { id: "founder-ops", label: "Founder Ops", icon: "Rocket", path: "/work/founder-ops" },
+          { id: "ceo-view", label: "CEO View", icon: "Crown", path: "/work/ceo-view" },
+          { id: "coo-view", label: "COO View", icon: "Settings", path: "/work/coo-view" },
+          { id: "cio-cto-view", label: "CIO / CTO View", icon: "Code", path: "/work/cio-cto-view" },
+        ],
+      },
+      // ─── Departments: 12 departments — CTX_BIZOPS only ──────────────────────
+      // Customer Success here = executive lens over AS workbench.
+      // Projection rule: never visible to CTX_AS users.
+      {
+        label: "Departments",
+        items: [
+          { id: "dept--marketing", label: "Marketing", icon: "Mail", path: "/work/marketing--dashboard" },
+          { id: "dept--sales", label: "Sales", icon: "DollarSign", path: "/work/sales-hub" },
+          { id: "dept--cs", label: "Customer Success", icon: "Heart", path: "/work/cs--dashboard" },
+          { id: "dept--product-eng", label: "Product & Eng", icon: "Code", path: "/work/pe--dashboard" },
+          { id: "dept--operations", label: "Operations", icon: "Settings", path: "/work/ops-command-center" },
+          { id: "dept--finance", label: "Finance", icon: "CreditCard", path: "/work/finance--dashboard" },
+          { id: "dept--hr", label: "Human Resources", icon: "Users", path: "/work/human-resources" },
+          { id: "dept--legal", label: "Legal & Compliance", icon: "Shield", path: "/work/legal-compliance" },
+          { id: "dept--bi", label: "Business Intelligence", icon: "BarChart3", path: "/work/business-intelligence" },
+          { id: "dept--it", label: "IT & Infrastructure", icon: "Activity", path: "/work/it-admin--dashboard" },
+          { id: "dept--partnerships", label: "Partnerships", icon: "Share2", path: "/work/partnerships" },
+          { id: "dept--knowledge", label: "Knowledge", icon: "BookOpen", path: "/work/knowledge-management" },
+        ],
+      },
+      // ─── Intelligence: BizOps Today, Queue, Decisions ───────────────────────
+      {
+        label: "Intelligence",
+        items: [
+          { id: "bizops-today", label: "BizOps Today", icon: "Sun", path: "/work/bizops-today" },
+          { id: "bizops-queue", label: "Queue", icon: "List", path: "/work/bizops-queue" },
+          { id: "bizops-decisions", label: "Decisions", icon: "Brain", path: "/work/bizops-decisions" },
+        ],
+      },
+      // ─── Tools: universal — same as every other domain ───────────────────────
+      {
+        label: "Tools",
+        items: [
+          { id: "twin", label: "Twin", icon: "MessageSquare", path: "/work/twin" },
+          { id: "knowledge", label: "Knowledge", icon: "BookOpen", path: "/work/knowledge" },
           { id: "workflows", label: "Workflows", icon: "GitBranch", path: "/work/workflows" },
-          { id: "analytics", label: "Analytics", icon: "BarChart3", path: "/work/analytics" },
-          { id: "accounts", label: "Accounts", icon: "Building2", path: "/work/accounts" },
-          { id: "tasks", label: "Tasks", icon: "CheckSquare", path: "/work/tasks" },
-          { id: "docs", label: "Documents", icon: "FileText", path: "/work/docs" },
+          { id: "settings", label: "Settings", icon: "Settings", path: "/work/settings" },
         ],
       },
-      {
-        label: "Utilities",
-        items: [
-          { id: "calendar", label: "Calendar", icon: "Calendar", path: "/work/calendar" },
-          { id: "integrations", label: "Integrations", icon: "Plug", path: "/work/integrations" },
-          {
-            id: "workflow-canvas",
-            label: "Workflow Canvas",
-            icon: "PenTool",
-            path: "/work/workflow-canvas",
-          },
-        ],
-      },
-      {
-        label: "Sales",
-        items: [
-          {
-            id: "sales--dashboard",
-            label: "Sales Dashboard",
-            icon: "DollarSign",
-            path: "/work/sales--dashboard",
-          },
-          {
-            id: "sales--pipeline",
-            label: "Pipeline",
-            icon: "Funnel",
-            path: "/work/sales--pipeline",
-          },
-          { id: "sales--deals", label: "Deals", icon: "Handshake", path: "/work/sales--deals" },
-          {
-            id: "sales--forecasting",
-            label: "Forecasting",
-            icon: "TrendingUp",
-            path: "/work/sales--forecasting",
-          },
-        ],
-      },
-      {
-        label: "Customer Success",
-        items: [
-          {
-            id: "cs--dashboard",
-            label: "CS Dashboard",
-            icon: "Heart",
-            path: "/work/cs--dashboard",
-          },
-          {
-            id: "cs--accounts",
-            label: "CS Accounts",
-            icon: "Building2",
-            path: "/work/cs--accounts",
-          },
-          {
-            id: "cs--health-scores",
-            label: "Health Scores",
-            icon: "Activity",
-            path: "/work/cs--health-scores",
-          },
-          { id: "cs--risks", label: "Risks", icon: "AlertTriangle", path: "/work/cs--risks" },
-        ],
-      },
-      {
-        label: "Revenue Ops",
-        items: [
-          {
-            id: "revops--dashboard",
-            label: "RevOps Dashboard",
-            icon: "DollarSign",
-            path: "/work/revops--dashboard",
-          },
-          {
-            id: "revops--pipeline",
-            label: "Rev Pipeline",
-            icon: "Funnel",
-            path: "/work/revops--pipeline",
-          },
-          {
-            id: "revops--metrics",
-            label: "Rev Metrics",
-            icon: "Activity",
-            path: "/work/revops--metrics",
-          },
-        ],
-      },
-      {
-        label: "Marketing",
-        items: [
-          {
-            id: "marketing--dashboard",
-            label: "Mktg Dashboard",
-            icon: "Megaphone",
-            path: "/work/marketing--dashboard",
-          },
-          {
-            id: "marketing--campaigns",
-            label: "Campaigns",
-            icon: "Mail",
-            path: "/work/marketing--campaigns",
-          },
-          {
-            id: "marketing--analytics",
-            label: "Mktg Analytics",
-            icon: "BarChart3",
-            path: "/work/marketing--analytics",
-          },
-        ],
-      },
-      {
-        label: "Finance",
-        items: [
-          {
-            id: "finance--dashboard",
-            label: "Finance Dashboard",
-            icon: "DollarSign",
-            path: "/work/finance--dashboard",
-          },
-          {
-            id: "finance--revenue",
-            label: "Revenue",
-            icon: "TrendingUp",
-            path: "/work/finance--revenue",
-          },
-          {
-            id: "finance--invoices",
-            label: "Invoices",
-            icon: "FileText",
-            path: "/work/finance--invoices",
-          },
-        ],
-      },
-      {
-        label: "Product & Eng",
-        items: [
-          { id: "pe--dashboard", label: "P&E Dashboard", icon: "Cog", path: "/work/pe--dashboard" },
-          {
-            id: "pe--incident-queue",
-            label: "Incidents",
-            icon: "AlertTriangle",
-            path: "/work/pe--incident-queue",
-          },
-          { id: "pe--roadmap", label: "Roadmap", icon: "Map", path: "/work/pe--roadmap" },
-        ],
-      },
-      {
-        label: "Service",
-        items: [
-          {
-            id: "service--dashboard",
-            label: "Service Dashboard",
-            icon: "Headphones",
-            path: "/work/service--dashboard",
-          },
-          {
-            id: "service--tickets",
-            label: "Tickets",
-            icon: "HelpCircle",
-            path: "/work/service--tickets",
-          },
-          {
-            id: "service--sla-dashboard",
-            label: "SLA",
-            icon: "Gauge",
-            path: "/work/service--sla-dashboard",
-          },
-        ],
-      },
-      {
-        label: "IT Admin",
-        items: [
-          {
-            id: "it-admin--dashboard",
-            label: "IT Dashboard",
-            icon: "Monitor",
-            path: "/work/it-admin--dashboard",
-          },
-          {
-            id: "it-admin--security",
-            label: "Security",
-            icon: "Shield",
-            path: "/work/it-admin--security",
-          },
-          {
-            id: "it-admin--monitoring",
-            label: "Monitoring",
-            icon: "Activity",
-            path: "/work/it-admin--monitoring",
-          },
-        ],
-      },
-      {
-        label: "Procurement",
-        items: [
-          {
-            id: "procurement--dashboard",
-            label: "Proc Dashboard",
-            icon: "Package",
-            path: "/work/procurement--dashboard",
-          },
-          {
-            id: "procurement--vendors",
-            label: "Vendors",
-            icon: "Building",
-            path: "/work/procurement--vendors",
-          },
-          {
-            id: "procurement--spend",
-            label: "Spend",
-            icon: "DollarSign",
-            path: "/work/procurement--spend",
-          },
-        ],
-      },
-      createHappyPathNav("bizops", "BIZOPS"),
-      createAdminNav(),
     ],
     dashboardMetrics: createStandardMetrics([
       { id: "active_projects", label: "Active Projects", type: "number" as const, priority: 1 },
