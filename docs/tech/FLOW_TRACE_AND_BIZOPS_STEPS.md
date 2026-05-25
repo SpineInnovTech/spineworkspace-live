@@ -1,3 +1,16 @@
+## Current Surface-Binding Doctrine
+
+- User Workbench = the projection-native customer/product shell.
+- Twin Workbench = OpenWebUI as the primary Twin surface.
+- Governance Workbench = the separate governed approval/control surface.
+- OpenWebUI is not the customer-facing product shell.
+- Twin / OpenWebUI runtime surfaces use the canonical Forest + Paper system language.
+- Midnight Executive is investor-deck / fundraising language only.
+
+Use older L1/L2 / workspace / knowledge-UI language in this file through that boundary if any historical phrasing remains.
+
+---
+
 # Flow Trace & BizOps Steps
 
 ## Flow A Trace (Structured Data)
@@ -44,7 +57,7 @@
 4. Content arrives → flow_c_config evaluated
 5. Triage bot extracts entities/facts
 6. Auto-approve or HITL review
-7. Approved → Knowledge UI
+7. Approved → Governance Workbench review → approved knowledge
 8. Entity 360 Memory layer populated
 9. Twin memory_conflict trigger evaluates
 ```

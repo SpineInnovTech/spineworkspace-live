@@ -35,19 +35,19 @@
 - IntegrateWise connects every tool into one workspace.
 - 70+ connectors. 8-stage pipeline normalizes and resolves entities.
 - Entity 360 assembles a complete profile. Twin Trigger Engine reasons over it.
-- Two universal products: Account Success + Business Ops.
+- Three product families: Account Success + Business Ops + Personal Space.
 - Same platform. Different connectors. Different schemas. Same value.
 
-## Slide 5: Two Products, One Platform
+## Slide 5: Three Product Families, One Platform
 
 ```
-Account Success                    Business Ops
-───────────────                    ────────────
-"How are my accounts doing?"       "How is my business doing?"
+Account Success                    Business Ops                    Personal Space
+───────────────                    ────────────                    ─────────────
+"How are my accounts doing?"       "How is my business doing?"       "How is my personal world organized?"
 
-Accounts Hub                       Ops Cockpit
-Intelligence Center                Executive Suite
-Strategic View                     Cross-Functional Hub
+Accounts Hub                       Ops Cockpit                      Personal Dashboard
+Intelligence Center                Executive Suite                  Knowledge / Memory View
+Strategic View                     Cross-Functional Hub             Personal Command View
 
         ┌──────────────────────────────┐
         │     Shared Platform          │
@@ -148,5 +148,5 @@ Revenue target: $13.5K MRR by week 16
 
 - "Stop being the Human API."
 - "Enter the workspace to break your chaos."
-- [Start Free] — no credit card, 2 minutes to connect first tool
+- [Book a Demo] — founder-led onboarding in the current phase
 - Contact: integratewise.ai

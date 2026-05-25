@@ -4,6 +4,19 @@
 
 ---
 
+
+## Canonical Internal Doctrine Guardrail
+
+- User Workbench = the projection-native customer/product shell.
+- Twin Workbench = OpenWebUI as the primary Twin surface.
+- Governance Workbench = the separate governed approval/control surface.
+- OpenWebUI is not the customer-facing product shell.
+- When this doc uses public-facing language like "Workbench", interpret that internally as the User Workbench unless stated otherwise.
+- Twin / OpenWebUI runtime surfaces use the canonical Forest + Paper system language.
+- Midnight Executive is investor-deck / fundraising language only.
+
+---
+
 ## Slide 1: The Universal Problem
 
 Every person who manages accounts, clients, or customers faces the same problem:
@@ -32,7 +45,7 @@ This is the same pain whether you're a CSM at a SaaS company, a CA managing 50 c
 
 ## Slide 3: Account Success — Solution Overview
 
-Three product surfaces, one unified platform:
+Three User Workbench projections, one unified platform:
 
 1. **Accounts Hub** — Daily operating view for anyone managing accounts
 2. **Intelligence Center** — Portfolio analytics for managers and leaders

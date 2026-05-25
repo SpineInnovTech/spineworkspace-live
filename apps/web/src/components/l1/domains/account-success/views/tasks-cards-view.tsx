@@ -72,7 +72,7 @@ export function TasksCardsView() {
     if (!proj) return [];
     const raw = proj.tasks || proj.task || proj.actions || [];
     return (Array.isArray(raw) ? raw : []).map((r: any) => ({
-      id: r.id || String(Math.random()),
+      id: r.id || crypto.randomUUID(),
       title: r.title || r.name || "Untitled task",
       priority: r.priority || "medium",
       owner: r.owner || r.assignee || "",

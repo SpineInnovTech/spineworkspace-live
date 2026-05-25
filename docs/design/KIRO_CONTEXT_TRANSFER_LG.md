@@ -27,13 +27,13 @@ It connects every tool a business uses into one workspace. The Twin — the AI �
 
 All three meet in one complete view per entity. The Twin reasons across all of them. Nothing happens without the user's approval.
 
-**Three surfaces (sold on the website):**
+**Three product families (sold on the website):**
 
 - Account Success — for anyone managing accounts, clients, customers in any industry
 - Business Ops — for founders, CEOs, COOs, operators running a business
 - Personal Space — private workspace for everyone (waitlist only, not live until M6)
 
-**20 products exist internally but are NOT shown on the website.** The site sells three surfaces × three tiers. No product names (DataSentinel, SuccessPilot, etc.) on the site.
+**20 products exist internally but are NOT shown on the website.** The site sells three product families × three tiers. No product names (DataSentinel, SuccessPilot, etc.) on the site.
 
 **The Twin is the AI.** One AI. It does everything — watches, reasons, proposes, learns. Do NOT invent multiple AI assistants or agents.
 

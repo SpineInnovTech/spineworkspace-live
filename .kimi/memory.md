@@ -148,6 +148,10 @@ Legacy docs:
 | 5 | Marketing/Sales/Finance deep views are placeholder | Open |
 | 6 | Python intelligence service exists (policy violation) | Open |
 | 7 | Vector DB not provisioned | Open |
+| 11 | Account Success views had hardcoded/mock data | **RESOLVED** — at-risk, account-health, api-portfolio all use real data |
+| 12 | Personal Hub had hardcoded metrics | **RESOLVED** — uses useWorkspaceEntitiesBatch |
+| 13 | RevOps had fake retention metrics | **RESOLVED** — removed Math.random() and hardcoded values |
+| 14 | AI Insights needed L1 popup layer | **RESOLVED** — ai-insight-popup.tsx + provider + hook built |
 
 ---
 
@@ -162,4 +166,4 @@ Legacy docs:
 ---
 
 *This file is a pointer layer. All truth lives in the Spine.*
-*Last updated: 2026-05-17 — Phase 2 complete. Navigation is projection-native. Sidebar uses `buildNavFromProjection()` with Three Doors grouping (My Department / Organization / System). BookStack doctrine browser in Org View. Master plan updated.*
+*Last updated: 2026-05-26 — Phase 2.5 complete. All Account Success critical views use real data. AI Insight popup system built. Personal Hub and RevOps cleaned of hardcoded metrics. Sidebar nav locked to 3-section projection-native pattern.*

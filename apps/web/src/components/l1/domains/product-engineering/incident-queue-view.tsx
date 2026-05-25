@@ -49,7 +49,7 @@ export function IncidentQueueView() {
     if (!proj) return [];
     const raw = proj.incidents || proj.incident || proj.bugs || proj.bug || [];
     return (Array.isArray(raw) ? raw : []).map((r: any) => ({
-      id: r.id || String(Math.random()),
+      id: r.id || crypto.randomUUID(),
       title: r.title || r.name || r.summary || "Untitled incident",
       severity: r.severity || r.priority || "medium",
       status: r.status || "open",

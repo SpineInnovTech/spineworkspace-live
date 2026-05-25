@@ -5,7 +5,7 @@
  */
 import { useState, useMemo } from "react";
 import { useAuth } from "@/components/core/auth/auth-provider";
-import { PendingApprovalsCard, mockApprovals } from "@/components/l2/approvals/pending-approvals-card";
+import { PendingApprovalsCard } from "@/components/l2/approvals/pending-approvals-card";
 import { ApprovalModal } from "@/components/l2/approvals/approval-modal";
 import type { PendingApproval } from "@/components/l2/approvals/pending-approvals-card";
 import { useL2Recommendations, useL2Decide } from "@/hooks/use-l2";
@@ -44,7 +44,7 @@ export function FounderProjectsView() {
   const { data: recs = [], isLoading } = useL2Recommendations(ctx, { status: "pending" });
   const decide = useL2Decide(ctx);
   const approvals: PendingApproval[] = useMemo(
-    () => (recs.length > 0 ? recs.map(l2RecToPendingApproval) : mockApprovals),
+    () => recs.map(l2RecToPendingApproval),
     [recs]
   );
   const [selected, setSelected] = useState<PendingApproval | null>(null);
@@ -84,12 +84,17 @@ export function FounderProjectsView() {
           <div className="rounded-lg border border-border bg-card p-6 text-muted-foreground text-sm">
             Loading…
           </div>
-        ) : (
+        ) : approvals.length > 0 ? (
           <PendingApprovalsCard
             approvals={approvals}
             onApprovalClick={setSelected}
             className="rounded-lg border border-border bg-card"
           />
+        ) : (
+          <div className="rounded-lg border border-border bg-card p-6 text-muted-foreground text-sm">
+            No pending project recommendations. The twin will surface suggestions here when signals
+            warrant action.
+          </div>
         )}
       </div>
       {selected && (

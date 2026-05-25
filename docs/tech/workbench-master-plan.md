@@ -14,6 +14,20 @@
 
 ---
 
+## Workbench Surface Boundary Decision
+
+| Workbench | Canonical Surface | Open WebUI Role | Boundary Rule |
+|-----------|-------------------|-----------------|---------------|
+| User Workbench | Projection-native customer/product shell | No shell role | The customer-facing workbench remains the IntegrateWise product shell. It may launch or hand off context into Twin, but is not replaced by Open WebUI. |
+| Twin Workbench | Open WebUI primary Twin surface | Direct runtime | Open WebUI is the primary cognition surface for Twin: chat, models, prompts, knowledge, tools, automations, and memory. |
+| Governance Workbench | Separate governed approval/control surface over Spine | Governance-adjacent only | Open WebUI may show evidence, trust, and approval initiation, but the authoritative governance shell remains separate from the Twin surface. |
+
+Canonical styling rule:
+- Twin / Open WebUI runtime surfaces use Forest + Paper.
+- Midnight Executive remains investor-deck language only.
+
+---
+
 ## Execution Sequence
 
 ### Phase 1: Stabilize Projection Architecture
@@ -98,7 +112,7 @@
 
 **Tool Absorption (Phase 4):**
 - **n8n** — workflow trace in Timeline Stream, execution in Action Tiles (native-assisted stage)
-- **Open WebUI** — contextual chat panels linked to entities (native-assisted stage)
+- **Open WebUI** — contextual Twin handoff panels linked to entities (Twin-primary, not customer shell)
 
 ---
 
@@ -110,7 +124,7 @@
 |------|---------------------|---------------------|-------|
 | **Affine** | Block-based operational canvases, freeform drafting | Operational Canvas (enhanced) | Native-assisted |
 | **BookStack** | Hierarchical doctrine navigation, canon browsing | Org View canon panels | Integrated reference |
-| **Open WebUI** | Conversational side panels, entity-linked chat | Twin side panel, Insight Blocks | Native-assisted |
+| **Open WebUI** | Twin entrypoint, entity-linked chat, contextual handoff into Open WebUI | Twin launch surfaces, Insight Blocks | Twin-primary / product-non-shell |
 | **n8n** | Workflow trace visibility, execution provenance | Timeline Stream, Action Tiles | Native-assisted |
 | **Beszel** | Runtime health cards, system anomalies | Health Ring, Health Canvas | Integrated reference |
 | **LiteLLM** | Model provenance, routing transparency | Governance Panel metadata | Integrated reference |
@@ -119,7 +133,7 @@
 | **CouchDB** | Continuity timelines, memory-linked entities | Timeline Stream, memory attachments | Native-primary |
 
 **New Components to Build:**
-- `components/workbench/panels/twin-chat-panel.tsx` (Open WebUI absorption)
+- `components/workbench/panels/twin-chat-panel.tsx` (Open WebUI handoff, not shell replacement)
 - `components/workbench/panels/doctrine-browser.tsx` (BookStack absorption)
 - `components/workbench/panels/workflow-trace-panel.tsx` (n8n absorption)
 - `components/workbench/panels/execution-summary-card.tsx` (Agent Zero absorption)
@@ -181,7 +195,7 @@ No custom pages. No custom CSS. No custom data fetching.
 |------|---------------|--------------|-------|
 | PostgreSQL | Native-primary | Native-primary | 1 (complete) |
 | CouchDB | Integrated reference | Native-primary | 3-4 |
-| Open WebUI | External only | Native-primary | 4-5 |
+| Open WebUI | External Twin surface | Twin-primary / product-non-shell | 4-5 |
 | n8n | External only | Native-assisted | 4-5 |
 | Affine | External only | Native-assisted | 5 |
 | BookStack | External only | Integrated reference | 2-5 |
@@ -203,6 +217,7 @@ No custom pages. No custom CSS. No custom data fetching.
 | 2026-05-17 | v0 remains polish benchmark, v1 remains substrate |
 | 2026-05-17 | Tool absorption is staged, not immediate replacement |
 | 2026-05-17 | Department expansion is configuration-only after Phase 7 |
+| 2026-05-21 | Open WebUI reaffirmed as the primary Twin surface, not the customer-facing product shell |
 
 ---
 

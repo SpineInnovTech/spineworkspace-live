@@ -5,6 +5,20 @@
 
 ---
 
+
+## Current Surface-Binding Doctrine
+
+- User Workbench = the projection-native customer/product shell.
+- Twin Workbench = OpenWebUI as the primary Twin surface.
+- Governance Workbench = the separate governed approval/control surface.
+- OpenWebUI is not the customer-facing product shell.
+- Twin / OpenWebUI runtime surfaces use the canonical Forest + Paper system language.
+- Midnight Executive is investor-deck / fundraising language only.
+
+Use older L1/L2 / workspace / knowledge-UI language in this file through that boundary if any historical phrasing remains.
+
+---
+
 ## The Four Layers
 
 ```

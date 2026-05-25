@@ -55,6 +55,20 @@ L2 Cognitive Surface Contract
 
 **Counts deliberately omitted.** The number of entries per category will evolve. The topology, the categories, and the relationships are the architecture.
 
+## 2.5 Workbench Boundary Binding
+
+This contract governs the **Twin Workbench** only. It must not be read as the contract for the User Workbench or the Governance Workbench.
+
+| Workbench | Canonical Runtime | Open WebUI Status | Boundary Rule |
+|-----------|-------------------|-------------------|---------------|
+| User Workbench | Projection-native customer/product shell in the IntegrateWise app | Not Open WebUI | The customer-facing workbench lives in the product shell. Open WebUI may receive context handoff from it, but does not replace it. |
+| Twin Workbench | Open WebUI primary Twin surface | Direct mapping | Chat, folders, custom models, prompts, knowledge, tools/functions/MCP, automations, and memories map here. |
+| Governance Workbench | Separate governed approval/control surface over Spine | Governance-adjacent only | Open WebUI may expose evidence, trust, policy checks, and approval initiation, but it is not the authoritative governance shell. |
+
+Styling rule:
+- Twin / Open WebUI runtime surfaces must use the canonical Forest + Paper system language.
+- Midnight Executive is investor-deck language only and must not be treated as the runtime or product shell language.
+
 ---
 
 ## 3. Mapping Schema
@@ -162,6 +176,8 @@ These distinctions are load-bearing. Do not collapse them in future refactors.
 | **prompts** vs **accelerators** | Versioned instruction substrate vs UX-shipped templates. (`accelerators` may collapse into `prompts` in v2; for now treat as alias.) |
 | **memory** (Runtime Primitive) vs **knowledge** (Cognitive Domain) | Substrate that stores vs domain that reasons over what is stored. |
 | **chat** (Cognitive Domain) vs **ai-chat** (Interaction Surface) | The conversational territory vs the UI surface that exposes it. |
+| **User Workbench** vs **Twin Workbench** | Projection-native customer/product shell vs Open WebUI primary cognitive surface. Context may pass between them, but they must never collapse into one shell. |
+| **Twin Workbench** vs **Governance Workbench** | Twin reasons and surfaces proposals; Governance owns approval, policy, and controlled mutation. Open WebUI may expose governance-adjacent panels, but is not the authoritative governance shell. |
 | **agent** vs **twin** | Background proactive reasoner vs trust/identity surface of the unified Twin. |
 
 ---
@@ -174,6 +190,8 @@ These distinctions are load-bearing. Do not collapse them in future refactors.
 | `docs/design/FIGMA_DESIGN_CONTEXT.md` §L2 Cognitive Overlay (lists 6 panels) | Update to point to this doc; FIGMA list is a *subset* of Interaction Surfaces |
 | `apps/web/src/components/l2/cognitive/cognitive-panel-provider.tsx` `CognitiveSurface` enum | Code-side enumeration of *drawer-rendered* Cognitive Domains; expand or rename only via this contract |
 | `apps/web/src/components/l2/*` directory layout | Folder structure should converge to mirror Categories 1+2 over time |
+
+This contract governs the Twin surface only. It does not define the customer-facing User Workbench shell or the authoritative Governance Workbench shell.
 
 ---
 

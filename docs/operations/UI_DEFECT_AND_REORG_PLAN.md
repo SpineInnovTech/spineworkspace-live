@@ -150,7 +150,7 @@ Action: Verify none are imported. If not imported, delete.
 **Problem:** After connecting first tool, creamy load runs in background. Dashboard is empty until data arrives.
 **Fix:** Loader needs "priority fetch" mode — grab first 5 records immediately (sorted by last_modified desc), then continue full sync. Dashboard shows real data within 15 seconds.
 
-### 2.8 Knowledge UI Uses Dark Theme
+### 2.8 Twin Knowledge Surfaces Use Dark Theme
 
 **Problem:** `l2/knowledge/inbox-view.tsx`, `search-view.tsx`, `topics-view.tsx` use dark slate theme (bg-slate-800). Rest of app is light.
 **Fix:** Retheme to match app's light theme (bg-white, text-[#072145], borders-[#E8ECF2]).
@@ -239,7 +239,7 @@ This is a rename/move operation. Use `smartRelocate` to update imports automatic
 | 9    | Add Entity 360 click-through (Phase 2.6)               | Low — add buttons          | 1 hour  |
 | 10   | Build Triage Inbox (Phase 3.1)                         | Medium — new component     | 2 hours |
 | 11   | Build Memory Browser (Phase 3.2)                       | Medium — new component     | 2 hours |
-| 12   | Retheme Knowledge UI (Phase 2.8)                       | Low — CSS only             | 1 hour  |
+| 12   | Retheme Twin knowledge surfaces (Phase 2.8)           | Low — CSS only             | 1 hour  |
 | 13   | Build Knowledge Hub (Phase 3.4)                        | Medium — combines existing | 1 hour  |
 | 14   | Folder reorganization (Phase 4)                        | High — many file moves     | 3 hours |
 

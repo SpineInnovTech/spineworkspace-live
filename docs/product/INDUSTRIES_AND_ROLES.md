@@ -1,6 +1,6 @@
 # IntegrateWise — Industries & Roles
 
-> Where the Adaptive System applies. Same Spine, same Workspace, same Twin.
+> Where the Adaptive System applies. Same Spine, with distinct User Workbench, Twin Workbench, and Governance Workbench surfaces.
 > Different schema, different connectors, different lens.
 
 ---
@@ -89,7 +89,7 @@ Each overlay adds industry-specific entity types on top of the department schema
 
 ## Industry × Connector Examples
 
-Same Spine, different connectors. The schema + connectors determine what the workspace looks like.
+Same Spine, different connectors. The schema + connectors determine what User Workbench projections look like.
 
 | Industry              | Typical Connectors                                     | What the Workspace Shows                                                          |
 | --------------------- | ------------------------------------------------------ | --------------------------------------------------------------------------------- |
@@ -119,7 +119,7 @@ The system doesn't have 12 different products for 12 departments. It has one pro
 
 A SaaS CSM and a CA and a hotel manager all use the same system. They see different things because their Spine holds different data, shaped by different schemas, fed by different connectors. The Twin reasons over whatever is there.
 
-Same Adaptive Spine. Same Adaptive Workspace. Same Adaptive Twin. Different lens.
+Same Adaptive Spine. Same User Workbench substrate. Same Twin Workbench. Different projection and lens.
 
 ---
 

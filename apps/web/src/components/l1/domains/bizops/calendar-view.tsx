@@ -73,7 +73,7 @@ export function CalendarView() {
   const events: CalendarEvent[] = useMemo(() => {
     if (!raw || raw.length === 0) return [];
     return raw.map((r: any) => ({
-      id: r.id || String(Math.random()),
+      id: r.id || crypto.randomUUID(),
       title: r.title || r.name || "Untitled event",
       date: (r.date || r.start_date || "").slice(0, 10),
       time: r.time || r.start_time || "",

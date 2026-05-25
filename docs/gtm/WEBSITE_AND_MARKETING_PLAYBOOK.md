@@ -4,6 +4,19 @@
 
 ---
 
+
+## Canonical Internal Doctrine Guardrail
+
+- User Workbench = the projection-native customer/product shell.
+- Twin Workbench = OpenWebUI as the primary Twin surface.
+- Governance Workbench = the separate governed approval/control surface.
+- OpenWebUI is not the customer-facing product shell.
+- When this doc uses public-facing language like "Workbench", interpret that internally as the User Workbench unless stated otherwise.
+- Twin / OpenWebUI runtime surfaces use the canonical Forest + Paper system language.
+- Midnight Executive is investor-deck / fundraising language only.
+
+---
+
 ## Website Structure
 
 ### Sitemap
@@ -11,8 +24,8 @@
 | Page                      | URL                        | Purpose                                      | CTA                            |
 | ------------------------- | -------------------------- | -------------------------------------------- | ------------------------------ |
 | Homepage                  | `/`                        | Hero + value prop + social proof             | "Start Free"                   |
-| Product — Account Success | `/product/account-success` | Accounts Hub, Intelligence Center, Strategic | "Book a Demo"                  |
-| Product — Business Ops    | `/product/bizops`          | Ops Cockpit, Executive Suite                 | "Start Free"                   |
+| Product — Account Success | `/product/account-success` | User Workbench projections for Accounts Hub, Intelligence Center, Strategic | "Book a Demo"                  |
+| Product — Business Ops    | `/product/bizops`          | User Workbench projections for Ops Cockpit and executive views | "Start Free"                   |
 | Platform                  | `/platform`                | Entity 360, Twin, Identity Resolution, Trust | "See Architecture"             |
 | Solutions                 | `/solutions`               | Industry use cases (SaaS, Finance, SMB, etc) | "See Your Industry"            |
 | Connectors                | `/connectors`              | Searchable grid of 70+ connectors            | "Connect Your Stack"           |

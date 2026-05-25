@@ -39,7 +39,7 @@ export function InvoiceApprovalsView() {
     if (!proj) return [];
     const raw = proj.invoices || proj.invoice || [];
     return (Array.isArray(raw) ? raw : []).map((r: any) => ({
-      id: r.id || r.invoiceId || String(Math.random()),
+      id: r.id || r.invoiceId || crypto.randomUUID(),
       invoiceId: r.invoiceId || r.invoice_id || r.id,
       vendor: r.vendor || r.vendor_name || r.name || "Unknown",
       amount: typeof r.amount === "number" ? r.amount : 0,

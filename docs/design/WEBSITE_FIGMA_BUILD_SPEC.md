@@ -8,63 +8,41 @@
 
 ## DESIGN SYSTEM FOUNDATION
 
-### Color Palette
+This document follows the canonical IntegrateWise system language.
 
-| Token            | Hex                    | Usage                                                        |
-| ---------------- | ---------------------- | ------------------------------------------------------------ |
-| Deep Slate (BG)  | #0A0E27                | Primary dark background, hero, footer                        |
-| Surface Dark     | #111631                | Card backgrounds on dark sections                            |
-| Surface Light    | #F8FAFC                | Light section backgrounds                                    |
-| Trust Green      | #10B981                | Primary CTA, TruthLayer, positive states, "truth" highlights |
-| Trust Green Glow | #10B981 at 20% opacity | Glow effects, hover states, card borders                     |
-| Danger Red       | #EF4444                | Competitor column, hallucination warnings, negative states   |
-| Signal Purple    | #8B5CF6                | Twin/AI indicators, cognitive layer accents                  |
-| Spine Blue       | #3B82F6                | Links, info states, secondary actions                        |
-| Text Primary     | #FFFFFF                | Headings on dark backgrounds                                 |
-| Text Secondary   | #94A3B8                | Body text on dark backgrounds                                |
-| Text Dark        | #0F172A                | Headings on light backgrounds                                |
-| Text Muted       | #64748B                | Body text on light backgrounds                               |
-| Border Dark      | #1E293B                | Card borders on dark backgrounds                             |
-| Border Light     | #E2E8F0                | Card borders on light backgrounds                            |
+### Surface boundary doctrine
+- User Workbench = projection-native customer/product shell.
+- Twin Workbench = OpenWebUI as the primary Twin surface.
+- Governance Workbench = the separate governed approval/control surface.
+- OpenWebUI is not the customer-facing product shell.
 
-### Typography
+### Canonical product / system palette
+- Ink: `#0C0C0C`
+- Paper: `#F4F0E8`
+- Paper Warm: `#EBE5D8`
+- Paper Deep: `#E0D9C8`
+- Rule: `#C4BAA8`
+- Rule Light: `#D8D0C0`
+- Forest: `#1A3A2A`
+- Forest Mid: `#2D5A3D`
+- Forest Bright: `#3D7A50`
+- Gold: `#B8943F`
+- Gold Light: `#D4AC5A`
+- Gold Pale: `#F0E0B0`
+- Red: `#8B2020`
+- Slate: `#1A2E4A`
+- Slate Mid: `#2A4A6A`
 
-| Element         | Font           | Weight         | Size                       | Tracking      |
-| --------------- | -------------- | -------------- | -------------------------- | ------------- |
-| Eyebrow         | Inter          | Bold           | 14px                       | 0.15em (wide) |
-| H1 (Hero)       | Inter          | Black (900)    | 64px desktop / 40px mobile | -0.02em       |
-| H2 (Section)    | Inter          | Bold (700)     | 44px desktop / 32px mobile | -0.02em       |
-| H3 (Card title) | Inter          | Semibold (600) | 24px                       | -0.01em       |
-| Body Large      | Inter          | Regular (400)  | 20px                       | 0             |
-| Body            | Inter          | Regular (400)  | 16px                       | 0             |
-| Body Small      | Inter          | Medium (500)   | 14px                       | 0             |
-| Caption         | Inter          | Medium (500)   | 12px                       | 0.05em        |
-| Button          | Inter          | Semibold (600) | 16px                       | 0.02em        |
-| Mono/Code       | JetBrains Mono | Regular        | 14px                       | 0             |
+### Canonical typography
+- Instrument Sans — primary UI / body
+- DM Serif Display — editorial headers / hero emphasis
+- IBM Plex Mono — code, IDs, technical metadata
+- Bebas Neue — selective display / campaign emphasis
 
-### Spacing Scale
-
-| Token           | Value            | Usage                        |
-| --------------- | ---------------- | ---------------------------- |
-| section-padding | 120px top/bottom | Between major page sections  |
-| container-max   | 1200px           | Max content width            |
-| card-padding    | 32px             | Inside cards                 |
-| card-gap        | 24px             | Between cards in grids       |
-| stack-sm        | 8px              | Tight vertical spacing       |
-| stack-md        | 16px             | Standard vertical spacing    |
-| stack-lg        | 24px             | Comfortable vertical spacing |
-| stack-xl        | 48px             | Section internal spacing     |
-
-### Component Tokens
-
-| Component      | Border Radius | Shadow                                  |
-| -------------- | ------------- | --------------------------------------- |
-| Button Primary | 12px          | 0 4px 14px rgba(16,185,129,0.3)         |
-| Button Ghost   | 12px          | none, 1px border                        |
-| Card (dark)    | 16px          | 0 0 40px rgba(16,185,129,0.05) on hover |
-| Card (light)   | 12px          | 0 1px 3px rgba(0,0,0,0.1)               |
-| Badge/Pill     | 9999px        | none                                    |
-| Input          | 12px          | inset 0 1px 2px rgba(0,0,0,0.1)         |
+### Application rule
+- Forest + Paper governs website, product, doctrine, and Twin / OpenWebUI runtime surfaces.
+- Midnight Executive is reserved for investor / fundraising decks only.
+- Do not treat legacy dark runtime palettes as canonical product language.
 
 ---
 

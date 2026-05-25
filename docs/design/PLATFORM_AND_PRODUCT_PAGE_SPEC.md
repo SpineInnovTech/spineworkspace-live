@@ -1,7 +1,19 @@
 # Platform Page & Product Page — Content Spec
 
 > Two pages. Platform = the backend engine (technical language for CTOs/architects).
-> Product = the frontend workspace (feature language for buyers/users).
+> Product = the User Workbench shell (feature language for buyers/users).
+
+---
+
+
+## Canonical Surface-Binding Guardrail
+
+- User Workbench = the projection-native customer/product shell.
+- Twin Workbench = OpenWebUI as the primary Twin surface.
+- Governance Workbench = the separate governed approval/control surface.
+- OpenWebUI is not the customer-facing product shell.
+- Twin / OpenWebUI runtime surfaces use the canonical Forest + Paper system language.
+- Midnight Executive is investor-deck / fundraising language only.
 
 ---
 
@@ -245,15 +257,15 @@ AI conversation or Twin reasoning
 
 ---
 
-## Section 1: The Workbench
+## Section 1: The User Workbench
 
-**Headline:** "One workspace. Everything you need."
+**Headline:** "One product shell. Everything you need."
 
 **Body:**
 When you log in, you see your workspace — not a dashboard, not a report, not a feed. A workspace shaped by your department and industry. Accounts, contacts, tasks, calendar, documents, workflows — all in one place. The sidebar shows what matters to you. The views hydrate as you connect tools. Empty sections stay empty until the feeding connector is connected — no fake data, no placeholders.
 
 **What to show:**
-- The workspace shell — sidebar navigation, header with breadcrumbs, main content area
+- The User Workbench shell — sidebar navigation, header with breadcrumbs, main content area
 - Domain-specific views: a CSM sees accounts and health scores, a founder sees revenue and pipeline, a CA sees clients and filings
 - Progressive hydration: connect Gmail → tasks section appears. Connect Salesforce → accounts appear. Connect Stripe → revenue appears.
 - Personal vs Work toggle — everyone gets a private Personal space plus their Work workspace
@@ -290,7 +302,7 @@ The Twin proposes. You decide. Every action — draft a renewal email, escalate 
 
 **What to show:**
 - The approval flow: Twin proposes → you see evidence + confidence + reasoning → you approve/modify/dismiss
-- The L2 intelligence overlay (Cmd+J) — where you review proposals, see evidence, make decisions
+- The Governance Workbench handoff — where approvals, evidence review, and controlled decisions happen
 - Approved actions execute and the result flows back into the system
 - Dismissed actions teach the Twin — future proposals improve
 - Full audit trail on every decision

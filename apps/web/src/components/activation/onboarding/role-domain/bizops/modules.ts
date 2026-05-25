@@ -95,6 +95,36 @@ export const cioCtoView = () =>
     default: m.CIOCTOView,
   }));
 
+// ─── 14-Department Unified Views ────────────────────────────────────────────
+export const strategyLeadership = () =>
+  import("@/components/l1/domains/bizops/views").then((m) => ({
+    default: m.StrategyLeadershipView,
+  }));
+export const operationsCenter = () =>
+  import("@/components/l1/domains/bizops/views").then((m) => ({
+    default: m.OperationsCenterView,
+  }));
+export const humanResources = () =>
+  import("@/components/l1/domains/bizops/views").then((m) => ({
+    default: m.HumanResourcesView,
+  }));
+export const legalCompliance = () =>
+  import("@/components/l1/domains/bizops/views").then((m) => ({
+    default: m.LegalComplianceView,
+  }));
+export const businessIntelligence = () =>
+  import("@/components/l1/domains/bizops/views").then((m) => ({
+    default: m.BusinessIntelligenceView,
+  }));
+export const partnerships = () =>
+  import("@/components/l1/domains/bizops/views").then((m) => ({
+    default: m.PartnershipsView,
+  }));
+export const knowledgeManagement = () =>
+  import("@/components/l1/domains/bizops/views").then((m) => ({
+    default: m.KnowledgeManagementView,
+  }));
+
 // ─── Adaptive Product Views (generic renderer) ─────────────────────────────
 export const complianceVault = () =>
   import("@/components/l1/domains/bizops/views/product-views").then((m) => ({

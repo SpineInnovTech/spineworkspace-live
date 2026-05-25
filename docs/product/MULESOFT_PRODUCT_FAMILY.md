@@ -1,13 +1,26 @@
 # IntegrateWise Product Family
 
-> Three productized surfaces. Platform supports 12 domains.
+> Three product families expressed through the User Workbench. Platform supports 12 domains.
 > We market and sell three. The rest are ready if someone asks.
+
+---
+
+
+## Canonical Internal Doctrine Guardrail
+
+- User Workbench = the projection-native customer/product shell.
+- Twin Workbench = OpenWebUI as the primary Twin surface.
+- Governance Workbench = the separate governed approval/control surface.
+- OpenWebUI is not the customer-facing product shell.
+- When this doc uses public-facing language like "Workbench", interpret that internally as the User Workbench unless stated otherwise.
+- Twin / OpenWebUI runtime surfaces use the canonical Forest + Paper system language.
+- Midnight Executive is investor-deck / fundraising language only.
 
 ---
 
 ## Product Philosophy
 
-We sell three things: Account Success, Business Ops, and Personal. These are universal — they work for any industry, any size, any domain.
+We sell three product families through the User Workbench: Account Success, Business Ops, and Personal. These are universal — they work for any industry, any size, any domain.
 
 The platform has 12 department domains built in (Sales, Marketing, Finance, RevOps, etc.). They all work. They all have dashboards, views, and Spine-connected data. But we don't market them. They're platform capability — available when needed, not pushed.
 
@@ -78,7 +91,7 @@ Account Success works for anyone who manages accounts, clients, customers, patie
 | Manufacturing    | Distributor / dealer | IndiaMART, Tally, WhatsApp, Sheets       | "Dealer order volume down 40% this month"     |
 | Agency           | Client account       | HubSpot, Slack, Google Drive, Stripe     | "Campaign deliverable overdue, client silent" |
 
-### Product surfaces
+### User Workbench projections
 
 **Accounts Hub** — Daily operating view
 
@@ -130,7 +143,7 @@ Business Ops works for anyone who runs a business or a function within a busines
 | Freelancer          | Clients, invoices, deadlines, project status         | Gmail, Google Sheets, Razorpay, Calendar |
 | Agency owner        | Client projects, team capacity, revenue per client   | Asana, Slack, Stripe, Google Drive       |
 
-### Product surfaces
+### User Workbench projections
 
 **Ops Cockpit** — Daily operating view
 

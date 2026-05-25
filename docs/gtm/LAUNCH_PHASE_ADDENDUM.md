@@ -6,6 +6,19 @@
 
 ---
 
+
+## Canonical Internal Doctrine Guardrail
+
+- User Workbench = the projection-native customer/product shell.
+- Twin Workbench = OpenWebUI as the primary Twin surface.
+- Governance Workbench = the separate governed approval/control surface.
+- OpenWebUI is not the customer-facing product shell.
+- When this doc uses public-facing language like "Workbench", interpret that internally as the User Workbench unless stated otherwise.
+- Twin / OpenWebUI runtime surfaces use the canonical Forest + Paper system language.
+- Midnight Executive is investor-deck / fundraising language only.
+
+---
+
 ## GAP 1: CTA — "Start Free" vs "Book a Demo"
 
 ### The Problem
@@ -117,7 +130,7 @@ TruthLayer is the central sales pitch for Command tier. But Memory Accumulator w
 
 **Step 2: Triage Inbox → Human Approval**
 
-- Open Knowledge Hub UI → Triage Inbox tab
+- Open Governance Workbench → Triage / review queue
 - Verify the triage result from Step 1 appears as a pending item
 - Click Approve
 - Pass/Fail: Does the approval action succeed?

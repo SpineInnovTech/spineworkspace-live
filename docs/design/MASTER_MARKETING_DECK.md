@@ -1,7 +1,16 @@
 # IntegrateWise — Master Marketing Deck
 
 > Updated with: Human API hook, dual-market (India SMB + UAE + Enterprise),
-> Approval-Based Personal Memory, Emerald Green + Dark Base theme.
+> Human API hook, dual-market framing, and canonical Forest + Paper product/system language.
+
+---
+
+
+## Deck usage note
+
+- Use Forest + Paper for product/system/runtime-facing deck material.
+- Midnight Executive is reserved for investor / fundraising decks only.
+- Do not present OpenWebUI as the customer-facing product shell.
 
 ---
 

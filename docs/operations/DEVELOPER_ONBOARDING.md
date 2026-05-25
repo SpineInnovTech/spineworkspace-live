@@ -39,6 +39,14 @@ integratewise-live/
 4. **8-Stage Pipeline**: Every record passes through all 8 stages. No shortcuts.
 5. **Govern Gate**: Every autonomous action requires approval.
 
+## Surface Boundaries
+
+- User Workbench = projection-native customer/product shell.
+- Twin Workbench = OpenWebUI as the primary Twin runtime.
+- Governance Workbench = separate governed approval/control surface.
+- OpenWebUI is not the customer-facing product shell.
+- Twin / OpenWebUI runtime surfaces use Forest + Paper.
+
 ## First Steps
 
 ```bash

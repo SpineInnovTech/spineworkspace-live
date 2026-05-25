@@ -1,6 +1,6 @@
 # IntegrateWise — Account Success + Business Ops
 
-> Two universal products. One platform. Any industry. Any size.
+> Two leading wedges from a three-product-family system. One platform. Any industry. Any size.
 
 ---
 
@@ -71,7 +71,7 @@ The Intelligence Center aggregates signals across the entire book of business:
 
 ### For founders and operators of any size business
 
-The Business Ops suite turns IntegrateWise into an operating system:
+The Business Ops suite gives operators one governed business workspace:
 
 - **Ops Cockpit** — single dashboard: key metrics, pipeline, clients, team health
 - **Morning Brief** — "3 things that need your attention today" powered by Twin

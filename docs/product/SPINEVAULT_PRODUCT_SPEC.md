@@ -62,8 +62,8 @@ ANY AI (Claude, GPT, Grok, Gemini, MCP, your own models)
               │   ├── New/unknown source → human review queue
               │   └── Conflicting with existing memory → human review queue
               │
-              ├── Human review (Knowledge Hub UI):
-              │   ├── Approve → enters Spine as verified truth
+              ├── Human review (Governance Workbench):
+              │   ├── Approve → becomes approved knowledge with audit lineage
               │   ├── Reject → logged but never stored as fact
               │   ├── Edit → modify before approving
               │   └── Defer → revisit later
@@ -152,7 +152,7 @@ Products that use SpineVault memory:
   - Minimum confidence threshold (e.g., 0.8)
   - Rate limit (max auto-approves per day)
   - Entity link required (must reference a known entity)
-- Human review queue (Knowledge Hub UI):
+- Human review queue (Governance Workbench):
   - Approve / Reject / Edit / Defer
   - Bulk approve for high-confidence batches
   - Filter by source AI, confidence level, entity
@@ -265,7 +265,7 @@ That trust delta is worth the entire pricing gap between Basic Twin and Full Twi
 
 ## Where SpineVault Lives in the UI
 
-- **Knowledge Hub** (Personal Space) — Triage Inbox tab shows pending proposals, Memories tab shows verified truth
+- **Governance Workbench** — Triage / approval queue for pending proposals and controlled memory review
 - **Entity 360 Memory layer** — Every entity's verified memory visible with source attribution and confidence
 - **Twin Insight panels** — Every Twin insight shows which verified memories it used as evidence
 - **Notification Center** — Pending SpineVault reviews surface as notifications with badge count

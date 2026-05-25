@@ -1,7 +1,20 @@
 # IntegrateWise — Complete Product Catalog
 
-> 3 Surfaces. 20 Products. 1 TruthLayer.
+> 3 product families. 20 products. 1 TruthLayer.
 > AI proposes. You approve. Truth is written once. Every AI reads from it.
+
+---
+
+
+## Canonical Internal Doctrine Guardrail
+
+- User Workbench = the projection-native customer/product shell.
+- Twin Workbench = OpenWebUI as the primary Twin surface.
+- Governance Workbench = the separate governed approval/control surface.
+- OpenWebUI is not the customer-facing product shell.
+- When this doc uses public-facing language like "Workbench", interpret that internally as the User Workbench unless stated otherwise.
+- Twin / OpenWebUI runtime surfaces use the canonical Forest + Paper system language.
+- Midnight Executive is investor-deck / fundraising language only.
 
 ---
 
@@ -9,7 +22,7 @@
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
-│                    3 SURFACES (Marketed & Sold)                  │
+│                    3 PRODUCT FAMILIES (Sold via User Workbench)                  │
 │                                                                 │
 │  Account Success (8)    Business Ops (7)    Personal Space (5)  │
 │                                                                 │
@@ -227,13 +240,13 @@ Personal CRM, network management with Twin that flags follow-up gaps and suggest
 ### Full Twin + TruthLayer (Twin proposes, drafts, learns — HITL governs)
 
 **20. LifeOps**
-Full personal Entity 360. Twin operates across goals, finances, health, learning, relationships as a unified life operating system.
+Full personal Entity 360. Twin operates across goals, finances, health, learning, and relationships as a unified life workspace.
 
 - Roles: Individuals, Founders managing life + business, Solopreneurs
 - Features: Unified life Entity 360, Twin-generated weekly life brief, cross-domain pattern detection (health affecting work, finances affecting goals), auto-drafted plans, full personal learning memory
 - TruthLayer: Triage bot watches goals, health data, learning progress, relationship interactions. Proposes memory entries ("Completed Module 7 of AWS certification"). You approve. Your personal memory is yours — verified, portable, accessible to any AI.
 - HITL on all life actions
-- UI: Knowledge Hub (Memories, Triage Inbox, Sessions, Topics, Search) — this is where TruthLayer lives in the Personal Space UI
+- UI: Personal knowledge workspace (Memories, Triage Inbox, Sessions, Topics, Search) — LifeOps surfaces personal knowledge here, while approvals remain governed.
 
 ---
 
@@ -245,7 +258,7 @@ Full personal Entity 360. Twin operates across goals, finances, health, learning
 | **Basic Twin**             | SuccessPilot, DealDesk                               | GrowthDesk, HirePilot                       | LearningDesk, RelationshipMap |
 | **Full Twin + TruthLayer** | ChurnShield, SuccessCommand                          | FinPulse, OpsCore                           | LifeOps                       |
 
-**Total: 20 products. 3 surfaces. 3 tiers. 1 TruthLayer.**
+**Total: 20 products. 3 product families. 3 tiers. 1 TruthLayer.**
 
 ---
 
@@ -279,7 +292,7 @@ That trust delta is the entire pricing gap between Basic Twin and Full Twin.
 | ------------------------------ | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
 | Approval-Based Personal Memory | Named as **TruthLayer** — platform capability in every Full Twin product                              | ChurnShield, SuccessCommand, FinPulse, OpsCore, LifeOps |
 | Identity Resolution HITL       | Expanded in **DataSentinel** — full merge/keep-separate/defer workflow, not just "duplicate flagging" | DataSentinel                                            |
-| Knowledge Hub UI               | Mapped to **LifeOps** — Memories, Triage Inbox, Sessions, Topics, Search                              | LifeOps                                                 |
+| Personal knowledge workspace   | Mapped to **LifeOps** — Memories, Triage Inbox, Sessions, Topics, Search                              | LifeOps                                                 |
 | Connector Management           | Expanded in **ArchitectIQ** — includes OAuth setup, sync scheduling, field mapping, error diagnostics | ArchitectIQ                                             |
 | Real-time Presence             | Left as infrastructure — makes Twin signals feel live, not a sellable product yet                     | Platform                                                |
 | Govern (Approval Gate)         | Embedded in Full Twin tier + ComplianceVault                                                          | All Full Twin + ComplianceVault                         |
@@ -295,4 +308,4 @@ That trust delta is the entire pricing gap between Basic Twin and Full Twin.
 
 > "Every AI on the market writes to memory automatically. We're the only platform where nothing becomes truth without your approval."
 
-> "20 products. 3 surfaces. 1 truth layer. The first AI platform people can actually trust."
+> "20 products. 3 product families. 1 truth layer. The first AI workspace people can actually trust."

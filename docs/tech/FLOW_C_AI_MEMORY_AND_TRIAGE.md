@@ -1,8 +1,21 @@
+## Current Surface-Binding Doctrine
+
+- User Workbench = the projection-native customer/product shell.
+- Twin Workbench = OpenWebUI as the primary Twin surface.
+- Governance Workbench = the separate governed approval/control surface.
+- OpenWebUI is not the customer-facing product shell.
+- Twin / OpenWebUI runtime surfaces use the canonical Forest + Paper system language.
+- Midnight Executive is investor-deck / fundraising language only.
+
+Use older L1/L2 / workspace / knowledge-UI language in this file through that boundary if any historical phrasing remains.
+
+---
+
 # Flow C: AI Memory & Triage
 
 ## Principle
 
-Flow C (AI reasoning) NEVER writes directly to Spine. All AI-generated content goes through triage → approval → Knowledge UI. Only approved content feeds Entity 360.
+Flow C (AI reasoning) NEVER writes directly to Spine. All AI-generated content goes through triage → Governance Workbench approval → approved knowledge. Only approved content feeds Entity 360.
 
 ## Architecture
 
@@ -19,7 +32,7 @@ Triage Bot (Workers AI extraction)
   │ Reject       │ ← Below threshold
   └─────────────┘
     ↓
-Knowledge UI (approved content)
+Governance Workbench review → approved knowledge
     ↓
 Entity 360 Memory Layer → Twin Triggers
 ```
