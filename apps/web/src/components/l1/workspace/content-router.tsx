@@ -413,6 +413,14 @@ function buildBizOpsMap(): Record<string, () => Promise<any>> {
     "ceo-dashboard": bizopsDomainModules.ceoView,
     "coo-dashboard": bizopsDomainModules.cooView,
     "cio-cto-dashboard": bizopsDomainModules.cioCtoView,
+    // 14-Department Unified Views
+    "strategy-leadership": bizopsDomainModules.strategyLeadership,
+    "operations-center": bizopsDomainModules.operationsCenter,
+    "human-resources": bizopsDomainModules.humanResources,
+    "legal-compliance": bizopsDomainModules.legalCompliance,
+    "business-intelligence": bizopsDomainModules.businessIntelligence,
+    partnerships: bizopsDomainModules.partnerships,
+    "knowledge-management": bizopsDomainModules.knowledgeManagement,
     // Adaptive Product Views (Business Ops Surface)
     "compliance-vault": bizopsDomainModules.complianceVault,
     "vendor-guard": bizopsDomainModules.vendorGuard,

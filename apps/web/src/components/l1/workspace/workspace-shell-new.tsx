@@ -93,6 +93,8 @@ import { PersonalShell } from "@/components/shells/PersonalShell";
 import { WorkShell } from "@/components/shells/WorkShell";
 import { TwinSidebar } from "@/components/shells/shared/TwinSidebar";
 import { GovernanceOverlay } from "@/components/shells/shared/GovernanceOverlay";
+import { InsightPopupProvider } from "@/components/l2/insights/insight-popup-provider";
+import type { InsightPopup } from "@/components/l2/insights/types";
 import type { DepartmentWorkbenchMetric } from "@/components/workbench/department-workbench";
 
 export type WorkspaceView = "PERSONAL" | "WORK" | Domain;
@@ -285,6 +287,9 @@ export function WorkspaceShellNew({
   const [signalCount, setSignalCount] = useState(0);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
 
+  // Insight popup → Twin Sidebar entity focus
+  const [twinEntityFocus, setTwinEntityFocus] = useState<{ entityId?: string; entityName?: string }>({});
+
   // Fetch signal count for notification badge
   useEffect(() => {
     const fetchCount = async () => {
@@ -437,6 +442,19 @@ export function WorkspaceShellNew({
     },
     [handleNavigate]
   );
+
+  // Insight popup action handlers
+  const handleInsightAct = useCallback((popup: InsightPopup) => {
+    // Open governance overlay for approval
+    setGovernanceOverlayOpen(true);
+  }, []);
+
+  const handleInsightAskTwin = useCallback((popup: InsightPopup) => {
+    // Focus Twin on the entity from the insight
+    if (popup.entityId) {
+      setTwinEntityFocus({ entityId: popup.entityId, entityName: popup.entityName });
+    }
+  }, []);
 
   // ─── Workbench config mapping (domain → DepartmentWorkbench props) ─────────
   const workbenchConfig = useMemo(() => {
@@ -840,29 +858,38 @@ export function WorkspaceShellNew({
 
           {/* Main Content Area */}
           <div className="flex-1 flex overflow-hidden">
-            <main className="flex-1 overflow-hidden">
-              {activeView === "PERSONAL" ? (
-                <PersonalShell
-                  moduleId={moduleId}
-                  domain={contentDomain}
-                  dataContext={moduleDataContext}
-                  userRole={userRole}
-                />
-              ) : (
-                <WorkShell
-                  {...workbenchConfig}
-                  moduleId={moduleId}
-                  domain={contentDomain}
-                  dataContext={moduleDataContext}
-                  userRole={userRole}
-                />
-              )}
-            </main>
+            <InsightPopupProvider
+              domain={contentDomain}
+              moduleId={moduleId}
+              onAct={handleInsightAct}
+              onAskTwin={handleInsightAskTwin}
+            >
+              <main className="flex-1 overflow-hidden">
+                {activeView === "PERSONAL" ? (
+                  <PersonalShell
+                    moduleId={moduleId}
+                    domain={contentDomain}
+                    dataContext={moduleDataContext}
+                    userRole={userRole}
+                  />
+                ) : (
+                  <WorkShell
+                    {...workbenchConfig}
+                    moduleId={moduleId}
+                    domain={contentDomain}
+                    dataContext={moduleDataContext}
+                    userRole={userRole}
+                  />
+                )}
+              </main>
+            </InsightPopupProvider>
 
             {/* Twin Sidebar — persistent, context-aware */}
             <TwinSidebar
               viewScope={activeView === "PERSONAL" ? "personal" : "work"}
               department={department}
+              entityId={twinEntityFocus.entityId}
+              entityName={twinEntityFocus.entityName}
             />
           </div>
         </div>

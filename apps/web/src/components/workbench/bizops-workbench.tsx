@@ -1,8 +1,8 @@
 /**
  * Business Ops Workbench — Canonical Reference Implementation
  *
- * Doctrine: Once the adaptive Business Ops Workbench exists on top of
- * the Projection Layer, every other workbench is a configuration, not a new product.
+ * Doctrine: BizOps is the connective tissue that binds all 14 departments
+ * through Goals, Metrics, Tools/Services, and Product.
  *
  * Built from 8 primitives + Projection Engine.
  * Demonstrates the three views: Work, Org, Personal.
@@ -20,6 +20,11 @@ import {
   Brain,
   Zap,
   Loader2,
+  Flag,
+  BarChart3,
+  Plug,
+  Box,
+  ChevronRight,
 } from "lucide-react";
 
 // Projection Engine
@@ -27,7 +32,11 @@ import { useProjection } from "@/lib/projection";
 import type { ProjectedModule, ProjectedMetric } from "@/lib/projection";
 
 // Entity hooks (separate from projection — projection decides WHAT to fetch)
-import { useSupabaseEntitiesBatch, useSupabaseEntityCounts } from "@/hooks/use-workspace-entities";
+import {
+  useSupabaseEntitiesBatch,
+  useSupabaseEntityCounts,
+  useWorkspaceEntitiesBatch,
+} from "@/hooks/use-workspace-entities";
 
 // Governance
 import { useGovernanceQueue } from "@/hooks/use-governance-queue";
@@ -62,6 +71,19 @@ function formatINR(value: number): string {
   return `₹${value.toLocaleString()}`;
 }
 
+// ─── Cross-Department Connector Types ──────────────────────────────────────────
+const BIZOPS_CONNECTOR_TYPES = [
+  "okr",
+  "kpi",
+  "integration",
+  "connector",
+  "product",
+  "feature",
+  "roadmap_item",
+  "data_source",
+  "tool",
+] as const;
+
 // ─── View Components ───────────────────────────────────────────────────────────
 
 function WorkView({
@@ -83,6 +105,12 @@ function WorkView({
   // Entity data from Supabase
   const { data: batchData, isLoading: entitiesLoading } = useSupabaseEntitiesBatch(entityTypeNames.slice(0, 4));
   const { counts } = useSupabaseEntityCounts(entityTypeNames.slice(0, 4));
+
+  // Cross-department connector data (Goals, Metrics, Tools, Product)
+  const { data: connectorBatch, isLoading: connectorsLoading } = useWorkspaceEntitiesBatch(
+    [...BIZOPS_CONNECTOR_TYPES],
+    { limit: 100 }
+  );
 
   // Build metric tiles from projection + counts
   const metricTiles = useMemo(() => {
@@ -115,6 +143,34 @@ function WorkView({
     }
     return cards;
   }, [batchData, entityTypes]);
+
+  // ─── Goals & OKRs ────────────────────────────────────────────────────────────
+  const okrs = connectorBatch.okr ?? [];
+  const avgOkrProgress = okrs.length
+    ? Math.round(
+        okrs.reduce((s: number, o: any) => s + (o.progress || o.progress_percent || 0), 0) / okrs.length
+      )
+    : 0;
+
+  // ─── Metrics & KPIs ──────────────────────────────────────────────────────────
+  const kpis = connectorBatch.kpi ?? [];
+  const opsMetrics = connectorBatch.ops_metric ?? [];
+  const allMetrics = [...kpis, ...opsMetrics];
+
+  // ─── Tools & Services ────────────────────────────────────────────────────────
+  const integrations = connectorBatch.integration ?? [];
+  const connectors = connectorBatch.connector ?? [];
+  const dataSources = connectorBatch.data_source ?? [];
+  const tools = connectorBatch.tool ?? [];
+  const allTools = [...integrations, ...connectors, ...dataSources, ...tools];
+  const activeTools = allTools.filter(
+    (t: any) => t.status === "active" || t.status === "connected" || t.status === "healthy"
+  );
+
+  // ─── Product ─────────────────────────────────────────────────────────────────
+  const products = connectorBatch.product ?? [];
+  const features = connectorBatch.feature ?? [];
+  const roadmapItems = connectorBatch.roadmap_item ?? [];
 
   // Simulated insights (will come from L2 in production)
   const insights = useMemo(
@@ -202,7 +258,7 @@ function WorkView({
     console.log("[Governance] Defer:", id);
   }, []);
 
-  if (entitiesLoading) {
+  if (entitiesLoading || connectorsLoading) {
     return (
       <div className="flex items-center justify-center h-96">
         <Loader2 className="w-8 h-8 animate-spin text-primary" />
@@ -212,7 +268,7 @@ function WorkView({
 
   return (
     <div className="space-y-6 p-6">
-      {/* Metric Row */}
+      {/* ─── TOP STRIP: Department Projection Metrics ─────────────────────────── */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {metricTiles.map((m) => (
           <MetricTile
@@ -225,10 +281,169 @@ function WorkView({
         ))}
       </div>
 
-      {/* Main Canvas */}
+      {/* ─── CONNECTOR LAYER: Goals · Metrics · Tools · Product ───────────────── */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        {/* Goals & OKRs */}
+        <div className="border rounded-lg bg-card p-4">
+          <div className="flex items-center justify-between mb-3">
+            <h3 className="text-sm font-semibold flex items-center gap-2">
+              <Flag className="h-4 w-4 text-[var(--iw-purple)]" />
+              Goals & OKRs
+            </h3>
+            <button
+              onClick={() => navigate("/work/strategy-leadership")}
+              className="text-xs text-muted-foreground hover:text-foreground flex items-center gap-1"
+            >
+              View all <ChevronRight className="h-3 w-3" />
+            </button>
+          </div>
+          {okrs.length > 0 ? (
+            <div className="space-y-2">
+              {okrs.slice(0, 3).map((okr: any) => (
+                <div key={okr.id}>
+                  <div className="flex justify-between text-sm mb-1">
+                    <span className="truncate mr-2">{okr.title || okr.objective || "OKR"}</span>
+                    <span className="text-xs text-muted-foreground">{okr.progress || 0}%</span>
+                  </div>
+                  <div className="h-1.5 bg-muted rounded-full overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-[var(--iw-purple)]"
+                      style={{ width: `${Math.min(okr.progress || 0, 100)}%` }}
+                    />
+                  </div>
+                </div>
+              ))}
+              <div className="pt-2 text-xs text-muted-foreground">
+                Avg progress: {avgOkrProgress}% across {okrs.length} OKRs
+              </div>
+            </div>
+          ) : (
+            <p className="text-xs text-muted-foreground py-4 text-center">
+              No OKRs yet. Connect a source or add goals in Strategy & Leadership.
+            </p>
+          )}
+        </div>
+
+        {/* Metrics & KPIs */}
+        <div className="border rounded-lg bg-card p-4">
+          <div className="flex items-center justify-between mb-3">
+            <h3 className="text-sm font-semibold flex items-center gap-2">
+              <BarChart3 className="h-4 w-4 text-[var(--iw-blue)]" />
+              Metrics & KPIs
+            </h3>
+            <button
+              onClick={() => navigate("/work/business-intelligence")}
+              className="text-xs text-muted-foreground hover:text-foreground flex items-center gap-1"
+            >
+              View all <ChevronRight className="h-3 w-3" />
+            </button>
+          </div>
+          {allMetrics.length > 0 ? (
+            <div className="grid grid-cols-2 gap-3">
+              {allMetrics.slice(0, 4).map((m: any) => (
+                <div key={m.id} className="p-2 bg-secondary/50 rounded-lg">
+                  <p className="text-[10px] text-muted-foreground uppercase">{m.department || m.category}</p>
+                  <p className="text-lg font-bold">{m.current_value ?? m.value ?? "—"}</p>
+                  <p className="text-[10px] text-muted-foreground">{m.name || m.metric_name || m.title}</p>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="text-xs text-muted-foreground py-4 text-center">
+              No metrics yet. KPIs will appear here once tracked across departments.
+            </p>
+          )}
+        </div>
+
+        {/* Tools & Services Stack */}
+        <div className="border rounded-lg bg-card p-4">
+          <div className="flex items-center justify-between mb-3">
+            <h3 className="text-sm font-semibold flex items-center gap-2">
+              <Plug className="h-4 w-4 text-[var(--iw-success)]" />
+              Tools & Services
+            </h3>
+            <button
+              onClick={() => navigate("/work/integrations")}
+              className="text-xs text-muted-foreground hover:text-foreground flex items-center gap-1"
+            >
+              Manage <ChevronRight className="h-3 w-3" />
+            </button>
+          </div>
+          {allTools.length > 0 ? (
+            <div className="space-y-2">
+              {allTools.slice(0, 5).map((t: any) => (
+                <div
+                  key={t.id}
+                  className="flex items-center justify-between text-sm"
+                >
+                  <div className="flex items-center gap-2">
+                    <div
+                      className={`w-2 h-2 rounded-full ${
+                        t.status === "active" || t.status === "connected" || t.status === "healthy"
+                          ? "bg-green-500"
+                          : "bg-red-500"
+                      }`}
+                    />
+                    <span className="truncate">{t.name || t.tool_name || t.source_name || "Tool"}</span>
+                  </div>
+                  <span className="text-xs text-muted-foreground">{t.department || t.category || "—"}</span>
+                </div>
+              ))}
+              <div className="pt-1 text-xs text-muted-foreground">
+                {activeTools.length}/{allTools.length} active
+              </div>
+            </div>
+          ) : (
+            <p className="text-xs text-muted-foreground py-4 text-center">
+              No tools connected. Add integrations to see your software stack.
+            </p>
+          )}
+        </div>
+
+        {/* Product */}
+        <div className="border rounded-lg bg-card p-4">
+          <div className="flex items-center justify-between mb-3">
+            <h3 className="text-sm font-semibold flex items-center gap-2">
+              <Box className="h-4 w-4 text-[var(--iw-warning)]" />
+              Product
+            </h3>
+            <button
+              onClick={() => navigate("/work/pe--roadmap")}
+              className="text-xs text-muted-foreground hover:text-foreground flex items-center gap-1"
+            >
+              Roadmap <ChevronRight className="h-3 w-3" />
+            </button>
+          </div>
+          {products.length > 0 || features.length > 0 || roadmapItems.length > 0 ? (
+            <div className="space-y-2">
+              {products.slice(0, 2).map((p: any) => (
+                <div key={p.id} className="text-sm">
+                  <span className="font-medium">{p.name || p.product_name || "Product"}</span>
+                  <p className="text-xs text-muted-foreground">{p.status || "—"}</p>
+                </div>
+              ))}
+              {features.slice(0, 2).map((f: any) => (
+                <div key={f.id} className="text-sm flex items-center justify-between">
+                  <span className="truncate">{f.name || f.feature_name || f.title || "Feature"}</span>
+                  <StatusBadge status={f.status} />
+                </div>
+              ))}
+              <div className="pt-1 text-xs text-muted-foreground">
+                {products.length} products · {features.length} features · {roadmapItems.length} roadmap items
+              </div>
+            </div>
+          ) : (
+            <p className="text-xs text-muted-foreground py-4 text-center">
+              No product data. Connect your product management tools to see roadmap and features.
+            </p>
+          )}
+        </div>
+      </div>
+
+      {/* ─── MAIN CANVAS: Operational Reality ─────────────────────────────────── */}
       <OperationalCanvas
-        title="Business Operations"
-        subtitle="Live projection of your operational reality"
+        title="Operational Reality"
+        subtitle="Live projection across all departments"
         sections={[
           {
             id: "entities",
@@ -306,19 +521,39 @@ function WorkView({
         ]}
       />
 
-      {/* Quick Nav */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
-        {modules.slice(0, 7).map((mod) => (
-          <Button
-            key={mod.id}
-            variant="outline"
-            className="h-auto py-3 px-4 flex flex-col items-center gap-2 text-xs"
-            onClick={() => navigate(mod.path)}
-          >
-            <Target className="w-4 h-4" />
-            <span className="text-center leading-tight">{mod.label}</span>
-          </Button>
-        ))}
+      {/* ─── QUICK NAV: All 14 Departments ────────────────────────────────────── */}
+      <div>
+        <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
+          Department Quick Access
+        </h3>
+        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
+          {[
+            { id: "strategy-leadership", label: "Strategy", icon: Flag, path: "/work/strategy-leadership" },
+            { id: "marketing--dashboard", label: "Marketing", icon: Zap, path: "/work/marketing--dashboard" },
+            { id: "sales--dashboard", label: "Sales", icon: Briefcase, path: "/work/sales--dashboard" },
+            { id: "cs--dashboard", label: "CS", icon: Users, path: "/work/cs--dashboard" },
+            { id: "pe--dashboard", label: "Product & Eng", icon: Box, path: "/work/pe--dashboard" },
+            { id: "operations-center", label: "Operations", icon: Target, path: "/work/operations-center" },
+            { id: "finance--dashboard", label: "Finance", icon: TrendingUp, path: "/work/finance--dashboard" },
+            { id: "human-resources", label: "HR", icon: Users, path: "/work/human-resources" },
+            { id: "legal-compliance", label: "Legal", icon: CheckCircle, path: "/work/legal-compliance" },
+            { id: "business-intelligence", label: "BI", icon: BarChart3, path: "/work/business-intelligence" },
+            { id: "it-admin--dashboard", label: "IT", icon: Plug, path: "/work/it-admin--dashboard" },
+            { id: "partnerships", label: "Partnerships", icon: Briefcase, path: "/work/partnerships" },
+            { id: "knowledge-management", label: "Knowledge", icon: Brain, path: "/work/knowledge-management" },
+            { id: "procurement--dashboard", label: "Procurement", icon: Target, path: "/work/procurement--dashboard" },
+          ].map((dept) => (
+            <Button
+              key={dept.id}
+              variant="outline"
+              className="h-auto py-3 px-4 flex flex-col items-center gap-2 text-xs"
+              onClick={() => navigate(dept.path)}
+            >
+              <dept.icon className="w-4 h-4" />
+              <span className="text-center leading-tight">{dept.label}</span>
+            </Button>
+          ))}
+        </div>
       </div>
     </div>
   );
@@ -402,4 +637,23 @@ export function BizOpsWorkbench() {
       </Tabs>
     </div>
   );
+}
+
+// ─── Shared helpers ────────────────────────────────────────────────────────────
+
+function StatusBadge({ status }: { status?: string }) {
+  if (!status) return null;
+  const s = status.toLowerCase();
+  const color =
+    s === "active" || s === "running" || s === "live" || s === "enabled" || s === "on_track" || s === "shipped"
+      ? "bg-green-100 text-green-700 dark:bg-green-900/20 dark:text-green-400"
+      : s === "paused" || s === "pending" || s === "draft" || s === "in_progress" || s === "planned"
+        ? "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/20 dark:text-yellow-400"
+        : s === "completed" || s === "done" || s === "won" || s === "released"
+          ? "bg-blue-100 text-blue-700 dark:bg-blue-900/20 dark:text-blue-400"
+          : s === "failed" || s === "lost" || s === "blocked" || s === "at_risk"
+            ? "bg-red-100 text-red-700 dark:bg-red-900/20 dark:text-red-400"
+            : "bg-muted text-muted-foreground";
+
+  return <span className={`text-xs px-1.5 py-0.5 rounded ${color}`}>{status}</span>;
 }
