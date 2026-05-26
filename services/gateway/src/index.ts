@@ -35,6 +35,7 @@
 import adminApp from "../../admin/src/index";
 import billingApp from "../../billing/src/index";
 import tenantsApp from "../../tenants/src/index";
+import { resilientFetch, probeService, modelSwitchFetch, DEFAULT_MODEL_CHAIN } from "./lib/resilience";
 
 export interface Env {
   // Consolidated downstream Workers (v3.6: 5 external + L2)
@@ -212,7 +213,27 @@ function routeSupportRequest(request: Request, env: Env): Promise<Response> {
   return Promise.resolve(adminApp.fetch(rewrittenRequest, env));
 }
 
+/**
+ * Map route targets to service names for circuit breaker tracking.
+ */
+const TARGET_TO_SERVICE: Record<string, string> = {
+  CONNECTOR: "integratewise-connector",
+  CONNECTOR_SYNC: "integratewise-connector-sync",
+  PIPELINE: "integratewise-pipeline",
+  INTELLIGENCE: "integratewise-intelligence",
+  KNOWLEDGE: "integratewise-knowledge",
+  BFF: "integratewise-bff",
+  L2: "integratewise-l2",
+  WEBHOOK_INGRESS: "integratewise-webhook-ingress",
+};
+
+function getTenantId(request: Request): string | undefined {
+  return request.headers.get("x-tenant-id") || undefined;
+}
+
 function routeRequest(request: Request, env: Env, target: RouteTarget): Promise<Response> {
+  const tenantId = getTenantId(request);
+
   switch (target) {
     case "INTERNAL_ADMIN":
       return routeAdminRequest(request, env);
@@ -230,8 +251,11 @@ function routeRequest(request: Request, env: Env, target: RouteTarget): Promise<
       return routeTenantsRequest(request, env);
     case "WEBHOOK_INGRESS":
       return routeWebhookIngressRequest(request, env);
-    default:
-      return Promise.resolve((env[target] as Fetcher).fetch(request));
+    default: {
+      const fetcher = env[target] as Fetcher;
+      const serviceName = TARGET_TO_SERVICE[target] || String(target);
+      return resilientFetch(serviceName, fetcher, request, tenantId);
+    }
   }
 }
 
@@ -267,7 +291,7 @@ function routeWebhookIngressRequest(request: Request, env: Env): Promise<Respons
   const path = url.pathname.toLowerCase();
 
   if (path.startsWith("/webhooks/slack/")) {
-    return env.WEBHOOK_INGRESS.fetch(request);
+    return resilientFetch("integratewise-webhook-ingress", env.WEBHOOK_INGRESS, request);
   }
 
   // Route specific provider webhooks
@@ -276,7 +300,7 @@ function routeWebhookIngressRequest(request: Request, env: Env): Promise<Respons
     const provider = providerMatch[1];
 
     if (WEBHOOK_INGRESS_PROVIDERS.has(provider)) {
-      return env.WEBHOOK_INGRESS.fetch(request);
+      return resilientFetch("integratewise-webhook-ingress", env.WEBHOOK_INGRESS, request);
     }
 
     if (CONNECTOR_WEBHOOK_PROVIDERS.has(provider)) {
@@ -287,7 +311,7 @@ function routeWebhookIngressRequest(request: Request, env: Env): Promise<Respons
   }
 
   // Route to webhook-ingress service
-  return env.WEBHOOK_INGRESS.fetch(request);
+  return resilientFetch("integratewise-webhook-ingress", env.WEBHOOK_INGRESS, request);
 }
 
 function routeIntelligenceRequest(request: Request, env: Env): Promise<Response> {
@@ -355,10 +379,29 @@ function routeIntelligenceRequest(request: Request, env: Env): Promise<Response>
     const rewrittenUrl = new URL(request.url);
     rewrittenUrl.pathname = rewrittenPath;
     const rewrittenRequest = new Request(rewrittenUrl.toString(), request);
-    return env.INTELLIGENCE.fetch(rewrittenRequest);
+
+    // AI routes: use model fallback chain
+    const isAiRoute =
+      rewrittenPath === "/v1/brainstorm" ||
+      rewrittenPath.startsWith("/v1/cognitive/") ||
+      rewrittenPath.startsWith("/v1/twin") ||
+      rewrittenPath.startsWith("/v1/insights");
+    if (isAiRoute) {
+      return modelSwitchFetch(env.INTELLIGENCE, rewrittenRequest);
+    }
+    return resilientFetch("integratewise-intelligence", env.INTELLIGENCE, rewrittenRequest, getTenantId(request));
   }
 
-  return env.INTELLIGENCE.fetch(request);
+  // AI routes: use model fallback chain
+  const isAiRoute =
+    url.pathname === "/api/v1/brainstorm" ||
+    url.pathname.startsWith("/api/v1/cognitive/") ||
+    url.pathname.startsWith("/api/v1/cognitive/twin") ||
+    url.pathname.startsWith("/api/v1/cognitive/insights");
+  if (isAiRoute) {
+    return modelSwitchFetch(env.INTELLIGENCE, request);
+  }
+  return resilientFetch("integratewise-intelligence", env.INTELLIGENCE, request, getTenantId(request));
 }
 
 function routeBillingRequest(request: Request, env: Env): Promise<Response> {
@@ -500,12 +543,15 @@ function routeConnectorRequest(request: Request, env: Env): Promise<Response> {
   // Auth: same as other API routes (JWT → x-tenant-id); wire strict auth after final testing.
   const syncMatch = rewrittenPath.match(/^\/api\/v1\/connector\/sync\/([^/]+)\/([^/]+)$/);
   if (syncMatch && request.method === "POST") {
-    return env.CONNECTOR.fetch(
+    return resilientFetch(
+      "integratewise-connector",
+      env.CONNECTOR,
       new Request(request.url, {
         method: "POST",
         headers: request.headers,
         body: request.body,
-      })
+      }),
+      getTenantId(request)
     );
   }
 
@@ -597,10 +643,10 @@ function routeConnectorRequest(request: Request, env: Env): Promise<Response> {
       headers: request.headers,
       body: rewrittenMethod === "GET" || rewrittenMethod === "HEAD" ? undefined : request.body,
     });
-    return env.CONNECTOR.fetch(rewrittenRequest);
+    return resilientFetch("integratewise-connector", env.CONNECTOR, rewrittenRequest, getTenantId(request));
   }
 
-  return env.CONNECTOR.fetch(request);
+  return resilientFetch("integratewise-connector", env.CONNECTOR, request, getTenantId(request));
 }
 
 function routeKnowledgeRequest(request: Request, env: Env): Promise<Response> {
@@ -642,10 +688,10 @@ function routeKnowledgeRequest(request: Request, env: Env): Promise<Response> {
     const rewrittenUrl = new URL(request.url);
     rewrittenUrl.pathname = rewrittenPath;
     const rewrittenRequest = new Request(rewrittenUrl.toString(), request);
-    return env.KNOWLEDGE.fetch(rewrittenRequest);
+    return resilientFetch("integratewise-knowledge", env.KNOWLEDGE, rewrittenRequest, getTenantId(request));
   }
 
-  return env.KNOWLEDGE.fetch(request);
+  return resilientFetch("integratewise-knowledge", env.KNOWLEDGE, request, getTenantId(request));
 }
 
 export default {
@@ -775,6 +821,50 @@ export default {
       return new Response(JSON.stringify({ status: "ok", service: "gateway", ts: Date.now() }), {
         headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": corsOrigin },
       });
+    }
+
+    // Readiness check — probes all downstream services
+    if (url.pathname === "/health/ready") {
+      const services: Array<{ name: string; binding: string; fetcher?: Fetcher }> = [
+        { name: "connector", binding: "CONNECTOR", fetcher: env.CONNECTOR },
+        { name: "pipeline", binding: "PIPELINE", fetcher: env.PIPELINE },
+        { name: "intelligence", binding: "INTELLIGENCE", fetcher: env.INTELLIGENCE },
+        { name: "knowledge", binding: "KNOWLEDGE", fetcher: env.KNOWLEDGE },
+        { name: "bff", binding: "BFF", fetcher: env.BFF },
+        { name: "l2", binding: "L2", fetcher: env.L2 },
+        { name: "webhook-ingress", binding: "WEBHOOK_INGRESS", fetcher: env.WEBHOOK_INGRESS },
+      ];
+
+      const results = await Promise.all(
+        services.map(async (svc) => {
+          if (!svc.fetcher) return { name: svc.name, healthy: false, error: "binding_not_configured" };
+          const probe = await probeService(svc.name, svc.fetcher, 3000);
+          return {
+            name: svc.name,
+            healthy: probe.healthy,
+            latency_ms: probe.latencyMs,
+            status: probe.status,
+            error: probe.error,
+          };
+        })
+      );
+
+      const allHealthy = results.every((r) => r.healthy);
+      return new Response(
+        JSON.stringify({
+          status: allHealthy ? "ready" : "degraded",
+          service: "gateway",
+          ts: Date.now(),
+          services: results,
+        }),
+        {
+          status: allHealthy ? 200 : 503,
+          headers: {
+            "Content-Type": "application/json",
+            "Access-Control-Allow-Origin": corsOrigin,
+          },
+        }
+      );
     }
 
     if (url.pathname === "/metrics/signals") {
