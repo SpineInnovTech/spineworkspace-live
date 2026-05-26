@@ -16,6 +16,7 @@ export interface Env {
   CACHE_DB: D1Database;
   SPINE_STORAGE: R2Bucket;
   SYNC_SECRET?: string;
+  TRIAGE_BOT_API_KEY?: string; // Triage Bot is the sole writer to memory
 }
 
 // ── Entity Type → Schema.Table Router ────────────────────────────────────────
@@ -843,7 +844,9 @@ export default {
     // ── Agent Memory: POST /api/v1/memory ────────────────────────────────────
     if (url.pathname === "/api/v1/memory" && request.method === "POST") {
       const auth = request.headers.get("Authorization") || "";
-      if (auth !== env.SYNC_SECRET) {
+      const isTriageBot = env.TRIAGE_BOT_API_KEY && auth === env.TRIAGE_BOT_API_KEY;
+      const isSyncSecret = env.SYNC_SECRET && auth === env.SYNC_SECRET;
+      if (!isTriageBot && !isSyncSecret) {
         return new Response(JSON.stringify({ error: "Unauthorized" }), {
           status: 401,
           headers: { "Content-Type": "application/json" },
@@ -996,7 +999,9 @@ export default {
     // ── Agent Memory: DELETE /api/v1/memory/:key ──────────────────────────────
     if (url.pathname.startsWith("/api/v1/memory/") && request.method === "DELETE") {
       const auth = request.headers.get("Authorization") || "";
-      if (auth !== env.SYNC_SECRET) {
+      const isTriageBot = env.TRIAGE_BOT_API_KEY && auth === env.TRIAGE_BOT_API_KEY;
+      const isSyncSecret = env.SYNC_SECRET && auth === env.SYNC_SECRET;
+      if (!isTriageBot && !isSyncSecret) {
         return new Response(JSON.stringify({ error: "Unauthorized" }), {
           status: 401,
           headers: { "Content-Type": "application/json" },

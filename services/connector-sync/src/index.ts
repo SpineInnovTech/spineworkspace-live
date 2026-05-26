@@ -127,10 +127,8 @@ async function updateSyncCheckpoint(
 
 type Bindings = {
   SYNC_QUEUE: Queue;
-  PIPELINE_QUEUE: Queue;
   CONNECTOR_STATUS: KVNamespace;
   CONNECTOR: Fetcher;
-  PIPELINE: Fetcher;
   ENVIRONMENT: string;
   FULL_SYNC_DELAY_DAYS?: string;
   // Supabase access — for reading tenant_spine_config (schema-driven sync)
@@ -577,7 +575,7 @@ async function processSyncJob(job: SyncQueueMessage, env: Bindings): Promise<voi
             lastFullEntityCursor = undefined;
           }
         }
-        // NOTE: The Connector service already enqueues records into PIPELINE_QUEUE
+        // NOTE: The Connector service enqueues records into pipeline-process queue
         // as part of the sync contract. This worker handles orchestration + status only.
 
         console.log(
@@ -763,11 +761,46 @@ async function getStatus(
 // Export
 // ───────────────────────────────────────────────────────────────────────
 
+/**
+ * Clean up sync checkpoints older than 90 days.
+ * Fires alongside the scheduled sync trigger.
+ */
+async function cleanupOldCheckpoints(env: Bindings): Promise<void> {
+  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) return;
+
+  const cutoff = new Date();
+  cutoff.setDate(cutoff.getDate() - 90);
+  const cutoffIso = cutoff.toISOString();
+
+  try {
+    const res = await fetch(
+      `${env.SUPABASE_URL}/rest/v1/sync_checkpoints?created_at=lt.${encodeURIComponent(cutoffIso)}`,
+      {
+        method: "DELETE",
+        headers: {
+          apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+          Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
+          Prefer: "return=minimal",
+        },
+      }
+    );
+
+    if (res.ok) {
+      console.log(`[ConnectorSync] Cleaned checkpoints older than ${cutoffIso}`);
+    } else {
+      console.warn("[ConnectorSync] Checkpoint cleanup failed:", res.status);
+    }
+  } catch (err) {
+    console.error("[ConnectorSync] Checkpoint cleanup error:", err);
+  }
+}
+
 export default {
   fetch: app.fetch,
 
   async scheduled(event: ScheduledEvent, env: Bindings): Promise<void> {
     await handleScheduled(env);
+    await cleanupOldCheckpoints(env);
   },
 
   async queue(batch: MessageBatch<SyncQueueMessage>, env: Bindings): Promise<void> {

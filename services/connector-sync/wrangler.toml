@@ -31,11 +31,6 @@ max_batch_timeout = 30
 queue = "connector-sync"
 binding = "SYNC_QUEUE"
 
-# Pipeline queue — normalized entities go here for 8-stage processing
-[[queues.producers]]
-queue = "pipeline-process"
-binding = "PIPELINE_QUEUE"
-
 # KV for connector status (shared across all providers)
 [[kv_namespaces]]
 binding = "CONNECTOR_STATUS"
@@ -46,13 +41,11 @@ id = "f7a3d773ff2841f7954d3cfeae82594f"
 binding = "CONNECTOR"
 service = "integratewise-connector"
 
-[[services]]
-binding = "PIPELINE"
-service = "integratewise-pipeline"
-
 # Cron: sync all active connectors every 6 hours
-[triggers]
-crons = ["0 */6 * * *"]
+# NOTE: Removed from this worker due to free plan limit (5 cron triggers max).
+# Cleanup runs via the scheduled handler when triggered externally.
+# [triggers]
+# crons = ["0 */6 * * *"]
 
 [vars]
 ENVIRONMENT = "production"

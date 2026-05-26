@@ -11,6 +11,8 @@ import { getTenantAllowedEntityTypes } from "@integratewise/connector-utils";
 import { structuredLog, getRequestId } from "./lib/logging";
 import { toolsHandler, invokeHandler } from "./handlers/tools";
 import { codaPageHandler } from "./handlers/coda-proxy";
+import { createMcpServer, type McpActor } from "./mcp-server";
+import { handleMcpRequest } from "./mcp-transport";
 
 type Bindings = {
   KB_BUCKET?: string;
@@ -81,7 +83,8 @@ app.get("/", (c) => {
     name: "IntegrateWise MCP Tool Server",
     version: "1.0.0",
     status: "ok",
-    protocol: "mcp-like",
+    protocol: "mcp-2025-03-26",
+    mcp: "/mcp",
     endpoints: {
       tools: "/tools",
       invoke: "/invoke",
@@ -103,7 +106,7 @@ app.get("/health", (c) => {
     timestamp: new Date().toISOString(),
     features: ["session-capture", "auto-embedding", "entity-linking", "correlation-tracing"],
     tools: {
-      count: 12,
+      count: 16,
       names: [
         "kb.write_session_summary",
         "kb.write_article",
@@ -117,6 +120,10 @@ app.get("/health", (c) => {
         "figma.get_node",
         "figma.export_image",
         "figma.get_comments",
+        "memory.write_conversational",
+        "memory.read_conversational",
+        "memory.upsert_org",
+        "memory.search_org",
       ],
     },
   });
@@ -702,6 +709,47 @@ app.post("/v1/mcp/capture_session", async (c) => {
 
 // POST /coda/page — { doc_id, page_id } → proxies to Coda API
 app.post('/coda/page', (c) => codaPageHandler(c as any))
+
+// ============================================================================
+// STANDARD MCP PROTOCOL ENDPOINT
+// ============================================================================
+
+app.all("/mcp", async (c) => {
+  const log = c.get("log");
+
+  // Auth for MCP transport: same mechanisms as /invoke
+  const authHeader = c.req.header("Authorization");
+  const mcpKeyHeader = c.req.header("X-MCP-Key");
+  const isServiceBinding = c.req.header("cf-worker") !== undefined;
+
+  // Import verifyAuth from tools handler (inline to avoid circular deps)
+  const { verifyAuth } = await import("./handlers/tools");
+  const auth = await verifyAuth(
+    authHeader || null,
+    mcpKeyHeader || null,
+    isServiceBinding,
+    log,
+    {
+      MCP_CONNECTOR_API_KEY: c.env.MCP_CONNECTOR_API_KEY,
+      TRIAGE_BOT_API_KEY: c.env.TRIAGE_BOT_API_KEY,
+    },
+    c.req.header("x-tenant-id") || null,
+    c.req.header("x-user-id") || null
+  );
+
+  if (!auth) {
+    return c.json({ error: "Unauthorized" }, 401);
+  }
+
+  const actor: McpActor = {
+    tenant_id: auth.tenant_id,
+    user_id: auth.user_id,
+    roles: auth.roles,
+  };
+
+  const server = createMcpServer(actor, c.env as any, log);
+  return handleMcpRequest(c.req.raw, server);
+});
 
 // Catch-all for unknown routes
 app.all("*", (c) => {
