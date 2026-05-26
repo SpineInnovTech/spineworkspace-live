@@ -12,13 +12,13 @@ import type { Context } from "hono";
 import { z } from "zod";
 import { getTraceId } from "../lib/logging";
 
-type Log = {
+export type Log = {
   info: (message: string, data?: Record<string, unknown>) => void;
   warn: (message: string, data?: Record<string, unknown>) => void;
   error: (message: string, data?: Record<string, unknown>) => void;
 };
 
-type Bindings = {
+export type Bindings = {
   KB_BUCKET?: string;
   GCS_PROJECT_ID?: string;
   FIRESTORE_PROJECT_ID?: string;
@@ -658,17 +658,17 @@ const TOOL_DEFINITIONS = [
 // ZOD SCHEMAS FOR VALIDATION
 // ============================================================================
 
-const ProviderSchema = z.enum(["chatgpt", "claude", "grok", "gemini", "other"]);
-const CadenceSchema = z.enum(["weekly", "biweekly"]);
-const VisibilitySchema = z.enum(["private", "team", "org"]);
-const ArtifactTypeSchema = z.enum([
+export const ProviderSchema = z.enum(["chatgpt", "claude", "grok", "gemini", "other"]);
+export const CadenceSchema = z.enum(["weekly", "biweekly"]);
+export const VisibilitySchema = z.enum(["private", "team", "org"]);
+export const ArtifactTypeSchema = z.enum([
   "session_summary",
   "kb_article",
   "thread_rollup",
   "project_rollup",
 ]);
 
-const WriteSessionSummaryInputSchema = z.object({
+export const WriteSessionSummaryInputSchema = z.object({
   tenant_id: z.string().min(1),
   user_id: z.string().min(1),
   provider: ProviderSchema,
@@ -680,7 +680,7 @@ const WriteSessionSummaryInputSchema = z.object({
   project: z.string().optional(),
 });
 
-const WriteArticleInputSchema = z.object({
+export const WriteArticleInputSchema = z.object({
   tenant_id: z.string().min(1),
   article_id: z.string().optional(),
   title: z.string().min(1).max(200),
@@ -690,19 +690,19 @@ const WriteArticleInputSchema = z.object({
   tags: z.array(z.string().min(1)).default([]),
 });
 
-const GetArtifactInputSchema = z.object({
+export const GetArtifactInputSchema = z.object({
   tenant_id: z.string().min(1),
   artifact_id: z.string().min(1),
 });
 
-const ListRecentInputSchema = z.object({
+export const ListRecentInputSchema = z.object({
   tenant_id: z.string().min(1),
   limit: z.number().int().min(1).max(100).default(20),
   topic: z.string().optional(),
   type: ArtifactTypeSchema.optional(),
 });
 
-const SearchInputSchema = z.object({
+export const SearchInputSchema = z.object({
   tenant_id: z.string().min(1),
   q: z.string().min(1),
   topic: z.string().optional(),
@@ -711,39 +711,39 @@ const SearchInputSchema = z.object({
   limit: z.number().int().min(1).max(50).default(10),
 });
 
-const TopicUpsertInputSchema = z.object({
+export const TopicUpsertInputSchema = z.object({
   tenant_id: z.string().min(1),
   topic_name: z.string().min(1).max(120),
   cadence: CadenceSchema,
   hourly_opt_in: z.boolean().default(false),
 });
 
-const TopicListInputSchema = z.object({
+export const TopicListInputSchema = z.object({
   tenant_id: z.string().min(1),
 });
 
-const FigmaGetFileInputSchema = z.object({
+export const FigmaGetFileInputSchema = z.object({
   file_key: z.string().min(1),
   depth: z.number().int().min(0).max(4).default(2),
 });
 
-const FigmaGetComponentsInputSchema = z.object({
+export const FigmaGetComponentsInputSchema = z.object({
   file_key: z.string().min(1),
 });
 
-const FigmaGetNodeInputSchema = z.object({
+export const FigmaGetNodeInputSchema = z.object({
   file_key: z.string().min(1),
   node_id: z.string().min(1),
 });
 
-const FigmaExportImageInputSchema = z.object({
+export const FigmaExportImageInputSchema = z.object({
   file_key: z.string().min(1),
   node_id: z.string().min(1),
   format: z.enum(["png", "svg", "pdf", "jpg"]).default("png"),
   scale: z.number().min(0.01).max(4).default(1),
 });
 
-const FigmaGetCommentsInputSchema = z.object({
+export const FigmaGetCommentsInputSchema = z.object({
   file_key: z.string().min(1),
 });
 
@@ -764,7 +764,7 @@ const InvokeRequestSchema = z.object({
   }),
 });
 
-const WriteConversationalInputSchema = z.object({
+export const WriteConversationalInputSchema = z.object({
   tenant_id: z.string().min(1),
   session_id: z.string().min(1),
   user_id: z.string().min(1),
@@ -774,7 +774,7 @@ const WriteConversationalInputSchema = z.object({
   metadata: z.record(z.unknown()).optional(),
 });
 
-const ReadConversationalInputSchema = z.object({
+export const ReadConversationalInputSchema = z.object({
   tenant_id: z.string().min(1),
   session_id: z.string().optional(),
   user_id: z.string().optional(),
@@ -782,7 +782,7 @@ const ReadConversationalInputSchema = z.object({
   offset: z.number().int().min(0).default(0),
 });
 
-const UpsertOrgInputSchema = z.object({
+export const UpsertOrgInputSchema = z.object({
   tenant_id: z.string().min(1),
   category: z.string().min(1),
   key: z.string().min(1),
@@ -793,7 +793,7 @@ const UpsertOrgInputSchema = z.object({
   metadata: z.record(z.unknown()).optional(),
 });
 
-const SearchOrgInputSchema = z.object({
+export const SearchOrgInputSchema = z.object({
   tenant_id: z.string().min(1),
   category: z.string().optional(),
   key: z.string().optional(),
@@ -820,12 +820,12 @@ type ErrorCode =
  * Verify Bearer token and extract tenant/user info.
  * Supports: (1) service-to-service binding, (2) MCP API key (Bearer or X-MCP-Key + x-tenant-id), (3) JWT.
  */
-async function verifyAuth(
+export async function verifyAuth(
   authHeader: string | null,
   mcpKeyHeader: string | null,
   isServiceBinding: boolean,
   log: Log,
-  env: { MCP_CONNECTOR_API_KEY?: string; TRIAGE_BOT_API_KEY?: string },
+  env: { MCP_CONNECTOR_API_KEY?: string; TRIAGE_BOT_API_KEY?: string; SUPABASE_URL?: string; SUPABASE_SERVICE_ROLE_KEY?: string },
   tenantHeader: string | null,
   userHeader: string | null
 ): Promise<{ tenant_id: string; user_id: string; roles: string[] } | null> {
@@ -878,8 +878,8 @@ async function verifyAuth(
     const jwtVerify = await import("../lib/jwt-verify");
     const result = await jwtVerify.verifySupabaseJWT(
       token,
-      process.env.SUPABASE_URL,
-      process.env.SUPABASE_SERVICE_ROLE_KEY
+      env.SUPABASE_URL,
+      env.SUPABASE_SERVICE_ROLE_KEY
     );
     
     if (!result) {
@@ -901,7 +901,7 @@ async function verifyAuth(
  * Write-protected tools (triage_bot_only) require TriageBot role.
  * All agents have read access to non-protected tools.
  */
-function checkPermission(toolName: string, userRoles: string[]): boolean {
+export function checkPermission(toolName: string, userRoles: string[]): boolean {
   const tool = TOOL_DEFINITIONS.find((t) => t.name === toolName) as {
     name: string;
     permissions: string[];
@@ -1070,7 +1070,7 @@ async function fetchFileFromStore(
 /**
  * Tool: kb.write_session_summary
  */
-async function writeSessionSummary(
+export async function writeSessionSummary(
   input: z.infer<typeof WriteSessionSummaryInputSchema>,
   env: Bindings,
   log: Log,
@@ -1165,7 +1165,7 @@ async function writeSessionSummary(
 /**
  * Tool: kb.write_article
  */
-async function writeArticle(
+export async function writeArticle(
   input: z.infer<typeof WriteArticleInputSchema>,
   env: Bindings,
   log: Log
@@ -1225,7 +1225,7 @@ async function writeArticle(
 /**
  * Tool: kb.get_artifact
  */
-async function getArtifact(
+export async function getArtifact(
   input: z.infer<typeof GetArtifactInputSchema>,
   env: Bindings,
   log: Log
@@ -1254,7 +1254,7 @@ async function getArtifact(
 /**
  * Tool: kb.list_recent
  */
-async function listRecent(
+export async function listRecent(
   input: z.infer<typeof ListRecentInputSchema>,
   env: Bindings,
   log: Log
@@ -1339,7 +1339,7 @@ async function listRecent(
 /**
  * Tool: kb.search
  */
-async function search(
+export async function search(
   input: z.infer<typeof SearchInputSchema>,
   env: Bindings,
   log: Log
@@ -1438,7 +1438,7 @@ async function search(
 /**
  * Tool: kb.topic_upsert
  */
-async function topicUpsert(
+export async function topicUpsert(
   input: z.infer<typeof TopicUpsertInputSchema>,
   env: Bindings,
   log: Log
@@ -1493,7 +1493,7 @@ async function topicUpsert(
 /**
  * Tool: kb.topic_list
  */
-async function topicList(
+export async function topicList(
   input: z.infer<typeof TopicListInputSchema>,
   env: Bindings,
   log: Log
@@ -1541,7 +1541,7 @@ async function topicList(
 
 const FIGMA_API_BASE = "https://api.figma.com/v1";
 
-async function handleFigmaInvoke(
+export async function handleFigmaInvoke(
   toolName: string,
   args: Record<string, unknown>,
   figmaToken: string,
@@ -1630,7 +1630,7 @@ async function handleFigmaInvoke(
 /**
  * Tool: memory.write_conversational
  */
-async function writeConversational(
+export async function writeConversational(
   input: z.infer<typeof WriteConversationalInputSchema>,
   env: Bindings,
   log: Log
@@ -1674,7 +1674,7 @@ async function writeConversational(
 /**
  * Tool: memory.read_conversational
  */
-async function readConversational(
+export async function readConversational(
   input: z.infer<typeof ReadConversationalInputSchema>,
   env: Bindings,
   log: Log
@@ -1729,7 +1729,7 @@ async function readConversational(
 /**
  * Tool: memory.upsert_org
  */
-async function upsertOrg(
+export async function upsertOrg(
   input: z.infer<typeof UpsertOrgInputSchema>,
   env: Bindings,
   log: Log
@@ -1775,7 +1775,7 @@ async function upsertOrg(
 /**
  * Tool: memory.search_org
  */
-async function searchOrg(
+export async function searchOrg(
   input: z.infer<typeof SearchOrgInputSchema>,
   env: Bindings,
   log: Log

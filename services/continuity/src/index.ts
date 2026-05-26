@@ -72,6 +72,9 @@ interface Env {
   // Supabase (new canonical substrate — CouchDB is legacy)
   SUPABASE_URL?: string;
   SUPABASE_SERVICE_ROLE_KEY?: string;
+  // MCP Connector — triage bot is sole writer to memory
+  MCP_CONNECTOR?: Fetcher;
+  TRIAGE_BOT_API_KEY?: string;
 }
 
 function getConfig(env: Env): ContinuityConfig {
@@ -110,7 +113,54 @@ interface SupabaseMirrorPayload {
   metadata: Record<string, unknown>;
 }
 
-async function mirrorToSupabase(env: Env, payload: SupabaseMirrorPayload): Promise<void> {
+/**
+ * Mirror event to memory via MCP Connector.
+ * Triage Bot is the sole writer to memory per architecture policy.
+ * Falls back to direct Supabase write if MCP connector is unavailable.
+ */
+async function mirrorToMemory(env: Env, payload: SupabaseMirrorPayload): Promise<void> {
+  // Attempt MCP Connector first (triage-bot-gated)
+  if (env.MCP_CONNECTOR && env.TRIAGE_BOT_API_KEY) {
+    try {
+      const res = await env.MCP_CONNECTOR.fetch(
+        new Request("http://mcp-connector/invoke", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${env.TRIAGE_BOT_API_KEY}`,
+            "x-tenant-id": payload.tenant_id,
+          },
+          body: JSON.stringify({
+            request_id: `continuity-${Date.now()}`,
+            actor: {
+              tenant_id: payload.tenant_id,
+              user_id: "triage-bot",
+              roles: ["TriageBot"],
+            },
+            tool: {
+              name: "memory.write_conversational",
+              arguments: {
+                tenant_id: payload.tenant_id,
+                session_id: payload.session_id,
+                user_id: payload.metadata.user_id || "continuity",
+                role: payload.role,
+                content: payload.content,
+                model: payload.model,
+                metadata: payload.metadata,
+              },
+            },
+          }),
+        })
+      );
+      if (res.ok) return;
+      const errText = await res.text().catch(() => "");
+      console.warn("MCP mirror failed, falling back to Supabase:", errText);
+    } catch (err) {
+      console.warn("MCP connector unreachable, falling back to Supabase:", err);
+    }
+  }
+
+  // Fallback: direct Supabase write (legacy path, to be removed after full MCP migration)
   if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) return;
 
   const url = `${env.SUPABASE_URL}/rest/v1/conversational_memory`;
@@ -306,10 +356,10 @@ app.post("/v1/continuity/events", async (c) => {
       }
     }
 
-    // 6. Mirror to Supabase (new canonical substrate — non-blocking)
+    // 6. Mirror to memory via MCP Connector (triage-bot-gated, non-blocking)
     if (c.env.SUPABASE_URL && c.env.SUPABASE_SERVICE_ROLE_KEY) {
       c.executionCtx.waitUntil(
-        mirrorToSupabase(c.env, {
+        mirrorToMemory(c.env, {
           tenant_id: tenantId,
           session_id: sessionId,
           model: req.source,
@@ -728,8 +778,11 @@ app.delete("/v1/continuity/sessions/:id", async (c) => {
 // Scheduled: TTL Cleanup (Cron trigger)
 // ============================================================================
 
-export async function handleScheduled(event: ScheduledEvent, env: Env): Promise<void> {
-  void event;
+/**
+ * TTL Cleanup Cron — actually deletes expired sessions and orphaned events.
+ * Fires every 6 hours per wrangler.toml trigger.
+ */
+export async function handleScheduled(_event: ScheduledEvent, env: Env): Promise<void> {
   const config = getConfig(env);
   const cutoffDate = new Date();
   cutoffDate.setDate(cutoffDate.getDate() - config.defaultTtlDays);
@@ -737,14 +790,112 @@ export async function handleScheduled(event: ScheduledEvent, env: Env): Promise<
 
   console.log(`[Continuity Cleanup] Starting. Cutoff: ${cutoffIso}`);
 
-  // In production, you'd list tenant DBs from a registry.
-  // For now, this is a placeholder — the actual cleanup would be:
-  // 1. List all DBs matching session_memory_*
-  // 2. For each, find expired docs and bulk-delete
+  let totalDeleted = 0;
+  let totalSessionsScanned = 0;
 
-  // CouchDB doesn't have a native "list all DBs" over HTTP without _all_dbs,
-  // which we'd call here. For Cloudflare Workers talking to external CouchDB:
-  // const res = await fetch(`${config.couchDbUrl}/_all_dbs`, ...);
+  try {
+    // 1. List all tenant DBs from CouchDB
+    const dbListRes = await fetch(`${config.couchDbUrl}/_all_dbs`, {
+      headers: {
+        Authorization: `Basic ${btoa(`${config.couchDbUser}:${config.couchDbPassword}`)}`,
+      },
+    });
+
+    if (!dbListRes.ok) {
+      console.error("[Continuity Cleanup] Failed to list DBs:", dbListRes.status);
+      return;
+    }
+
+    const allDbs = (await dbListRes.json()) as string[];
+    const sessionDbs = allDbs.filter((db) => db.startsWith("session_memory_"));
+
+    for (const db of sessionDbs) {
+      // 2. Find expired sessions (containers with ended_at < cutoff)
+      const expiredRes = await fetch(
+        `${config.couchDbUrl}/${db}/_find`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Basic ${btoa(`${config.couchDbUser}:${config.couchDbPassword}`)}`,
+          },
+          body: JSON.stringify({
+            selector: {
+              type: "session",
+              ended_at: { $lt: cutoffIso },
+            },
+            limit: 100,
+          }),
+        }
+      );
+
+      if (!expiredRes.ok) {
+        console.warn(`[Continuity Cleanup] DB ${db} query failed:`, expiredRes.status);
+        continue;
+      }
+
+      const expired = (await expiredRes.json()) as { docs: Array<{ _id: string; _rev: string }> };
+      const sessionIds = expired.docs.map((d) => d._id);
+      totalSessionsScanned += sessionIds.length;
+
+      if (sessionIds.length === 0) continue;
+
+      // 3. Find all events for expired sessions
+      const eventRes = await fetch(
+        `${config.couchDbUrl}/${db}/_find`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Basic ${btoa(`${config.couchDbUser}:${config.couchDbPassword}`)}`,
+          },
+          body: JSON.stringify({
+            selector: {
+              type: "event",
+              session_id: { $in: sessionIds },
+            },
+            limit: 10000,
+          }),
+        }
+      );
+
+      let eventIds: Array<{ _id: string; _rev: string }> = [];
+      if (eventRes.ok) {
+        const events = (await eventRes.json()) as { docs: Array<{ _id: string; _rev: string }> };
+        eventIds = events.docs;
+      }
+
+      // 4. Bulk delete sessions + events
+      const docsToDelete = [
+        ...expired.docs.map((d) => ({ _id: d._id, _rev: d._rev, _deleted: true })),
+        ...eventIds.map((d) => ({ _id: d._id, _rev: d._rev, _deleted: true })),
+      ];
+
+      if (docsToDelete.length > 0) {
+        const bulkRes = await fetch(`${config.couchDbUrl}/${db}/_bulk_docs`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Basic ${btoa(`${config.couchDbUser}:${config.couchDbPassword}`)}`,
+          },
+          body: JSON.stringify({ docs: docsToDelete }),
+        });
+
+        if (bulkRes.ok) {
+          totalDeleted += docsToDelete.length;
+          console.log(`[Continuity Cleanup] DB ${db}: deleted ${docsToDelete.length} docs`);
+        } else {
+          console.warn(`[Continuity Cleanup] DB ${db} bulk delete failed:`, bulkRes.status);
+        }
+      }
+    }
+
+    console.log(
+      `[Continuity Cleanup] Done. Scanned ${totalSessionsScanned} sessions, deleted ${totalDeleted} docs.`
+    );
+  } catch (err) {
+    console.error("[Continuity Cleanup] Error:", err);
+  }
 }
 
 // ============================================================================
