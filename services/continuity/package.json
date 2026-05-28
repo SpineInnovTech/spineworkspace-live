@@ -1,8 +1,8 @@
 {
   "name": "@integratewise/continuity",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "CouchDB conversational continuity layer for IntegrateWise",
+  "description": "Supabase-backed conversational continuity layer for IntegrateWise",
   "type": "module",
   "scripts": {
     "dev": "wrangler dev",

@@ -85,9 +85,7 @@ binding = "BFF"
 service = "integratewise-bff"
 
 [vars]
-PYTHON_INTELLIGENCE_URL = "https://ai.integratewise.online"
 ENABLE_SIGNALS = "true"
-ENABLE_PYTHON_ANALYSIS = "true"
 
 [env.staging]
 name = "integratewise-normalizer-staging"

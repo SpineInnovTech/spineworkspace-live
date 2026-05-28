@@ -1,8 +1,11 @@
-import { neon } from "@neondatabase/serverless";
+import type { Env } from "./types";
 import type { AuditEntry, AuditFilters } from "./types";
 
 // ============================================================================
-// Audit Logging
+// Audit Logging — D1 Edge-Local
+//
+// Fast edge writes to D1 audit_log. Canonical long-term storage remains
+// in Supabase governance_audit_log (synced separately via pipeline).
 // ============================================================================
 
 /**
@@ -27,17 +30,19 @@ async function signData(data: any, secret: string): Promise<string> {
 }
 
 /**
- * Log a governance decision to the audit log
+ * Log a governance decision to the D1 audit log
  *
  * Best Practice: Includes correlation_id for full request tracing
  * Trust Layer: Digitally signs every entry for tamper-proofing
  */
 export async function logDecision(
-  dbUrl: string,
+  env: Env,
   entry: Omit<AuditEntry, "id" | "created_at" | "signature"> & { correlation_id?: string },
   signatureKey: string
 ): Promise<AuditEntry> {
-  const sql = neon(dbUrl);
+  const db = env.D1;
+  const id = crypto.randomUUID();
+  const createdAt = new Date().toISOString();
 
   // 1. Generate Signature for the trust layer
   const signature = await signData(
@@ -51,165 +56,114 @@ export async function logDecision(
     signatureKey
   );
 
-  const result = await sql`
-    INSERT INTO governance_audit_log (
-      tenant_id,
-      action_id,
-      policy_id,
-      user_id,
-      decision,
-      reason,
-      action_type,
-      metadata,
-      correlation_id,
-      signature
-    ) VALUES (
-      ${entry.tenant_id},
-      ${entry.action_id || null},
-      ${entry.policy_id || null},
-      ${entry.user_id},
-      ${entry.decision},
-      ${entry.reason || null},
-      ${entry.action_type || null},
-      ${entry.metadata ? JSON.stringify(entry.metadata) : null},
-      ${entry.correlation_id || null},
-      ${signature}
+  // 2. Insert into D1 governance_audit_log
+  await db
+    .prepare(
+      `INSERT INTO governance_audit_log (
+        id, tenant_id, action_id, policy_id, user_id,
+        decision, reason, action_type, metadata,
+        correlation_id, signature, created_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     )
-    RETURNING 
-      id, tenant_id, action_id, policy_id, user_id,
-      decision, reason, action_type, metadata, created_at, correlation_id, signature
-  `;
+    .bind(
+      id,
+      entry.tenant_id,
+      entry.action_id || null,
+      entry.policy_id || null,
+      entry.user_id,
+      entry.decision,
+      entry.reason || null,
+      entry.action_type || null,
+      entry.metadata ? JSON.stringify(entry.metadata) : "{}",
+      entry.correlation_id || null,
+      signature,
+      createdAt
+    )
+    .run();
 
-  return result[0] as AuditEntry;
+  return {
+    id,
+    tenant_id: entry.tenant_id,
+    action_id: entry.action_id,
+    policy_id: entry.policy_id,
+    user_id: entry.user_id,
+    decision: entry.decision,
+    reason: entry.reason,
+    action_type: entry.action_type,
+    metadata: entry.metadata,
+    correlation_id: entry.correlation_id,
+    signature,
+    created_at: createdAt,
+  } as AuditEntry;
 }
 
 /**
  * Get audit log entries with filtering
  */
 export async function getAuditLog(
-  dbUrl: string,
+  env: Env,
   tenant_id: string,
   filters: AuditFilters = { limit: 100, offset: 0 }
 ): Promise<AuditEntry[]> {
-  const sql = neon(dbUrl);
+  const db = env.D1;
   const limit = filters.limit || 100;
   const offset = filters.offset || 0;
 
-  // Build the query with optional filters
-  // For complex dynamic queries, you might want to use a query builder
-  // This is a simplified implementation
+  // Build dynamic WHERE clause
+  const conditions: string[] = ["tenant_id = ?"];
+  const params: (string | number)[] = [tenant_id];
 
   if (filters.action_id) {
-    const result = await sql`
-      SELECT 
-        id, tenant_id, action_id, policy_id, user_id,
-        decision, reason, action_type, metadata, created_at
-      FROM governance_audit_log
-      WHERE tenant_id = ${tenant_id}
-        AND action_id = ${filters.action_id}
-      ORDER BY created_at DESC
-      LIMIT ${limit}
-      OFFSET ${offset}
-    `;
-    return result as AuditEntry[];
+    conditions.push("action_id = ?");
+    params.push(filters.action_id);
   }
-
   if (filters.policy_id) {
-    const result = await sql`
-      SELECT 
-        id, tenant_id, action_id, policy_id, user_id,
-        decision, reason, action_type, metadata, created_at
-      FROM governance_audit_log
-      WHERE tenant_id = ${tenant_id}
-        AND policy_id = ${filters.policy_id}
-      ORDER BY created_at DESC
-      LIMIT ${limit}
-      OFFSET ${offset}
-    `;
-    return result as AuditEntry[];
+    conditions.push("policy_id = ?");
+    params.push(filters.policy_id);
   }
-
   if (filters.user_id) {
-    const result = await sql`
-      SELECT 
-        id, tenant_id, action_id, policy_id, user_id,
-        decision, reason, action_type, metadata, created_at
-      FROM governance_audit_log
-      WHERE tenant_id = ${tenant_id}
-        AND user_id = ${filters.user_id}
-      ORDER BY created_at DESC
-      LIMIT ${limit}
-      OFFSET ${offset}
-    `;
-    return result as AuditEntry[];
+    conditions.push("user_id = ?");
+    params.push(filters.user_id);
   }
-
   if (filters.decision) {
-    const result = await sql`
-      SELECT 
-        id, tenant_id, action_id, policy_id, user_id,
-        decision, reason, action_type, metadata, created_at
-      FROM governance_audit_log
-      WHERE tenant_id = ${tenant_id}
-        AND decision = ${filters.decision}
-      ORDER BY created_at DESC
-      LIMIT ${limit}
-      OFFSET ${offset}
-    `;
-    return result as AuditEntry[];
+    conditions.push("decision = ?");
+    params.push(filters.decision);
   }
-
   if (filters.action_type) {
-    const result = await sql`
-      SELECT 
-        id, tenant_id, action_id, policy_id, user_id,
-        decision, reason, action_type, metadata, created_at
-      FROM governance_audit_log
-      WHERE tenant_id = ${tenant_id}
-        AND action_type LIKE ${filters.action_type + "%"}
-      ORDER BY created_at DESC
-      LIMIT ${limit}
-      OFFSET ${offset}
-    `;
-    return result as AuditEntry[];
+    conditions.push("action_type LIKE ?");
+    params.push(filters.action_type + "%");
+  }
+  if (filters.from_date) {
+    conditions.push("created_at >= ?");
+    params.push(filters.from_date);
+  }
+  if (filters.to_date) {
+    conditions.push("created_at <= ?");
+    params.push(filters.to_date);
   }
 
-  if (filters.from_date && filters.to_date) {
-    const result = await sql`
-      SELECT 
-        id, tenant_id, action_id, policy_id, user_id,
-        decision, reason, action_type, metadata, created_at
-      FROM governance_audit_log
-      WHERE tenant_id = ${tenant_id}
-        AND created_at >= ${filters.from_date}::timestamptz
-        AND created_at <= ${filters.to_date}::timestamptz
-      ORDER BY created_at DESC
-      LIMIT ${limit}
-      OFFSET ${offset}
-    `;
-    return result as AuditEntry[];
-  }
-
-  // Default: return all entries for tenant
-  const result = await sql`
-    SELECT 
-      id, tenant_id, action_id, policy_id, user_id,
-      decision, reason, action_type, metadata, created_at
+  const whereClause = conditions.join(" AND ");
+  const sql = `SELECT id, tenant_id, action_id, policy_id, user_id,
+    decision, reason, action_type, metadata, created_at, correlation_id, signature
     FROM governance_audit_log
-    WHERE tenant_id = ${tenant_id}
+    WHERE ${whereClause}
     ORDER BY created_at DESC
-    LIMIT ${limit}
-    OFFSET ${offset}
-  `;
+    LIMIT ? OFFSET ?`;
 
-  return result as AuditEntry[];
+  params.push(limit, offset);
+
+  const result = await db.prepare(sql).bind(...params).all();
+  return (result.results || []).map((row: any) => ({
+    ...row,
+    metadata: row.metadata ? JSON.parse(row.metadata) : undefined,
+  })) as AuditEntry[];
 }
 
 /**
  * Get audit summary statistics for a tenant
  */
 export async function getAuditSummary(
-  dbUrl: string,
+  env: Env,
   tenant_id: string,
   days: number = 30
 ): Promise<{
@@ -217,48 +171,53 @@ export async function getAuditSummary(
   by_decision: Record<string, number>;
   by_action_type: Record<string, number>;
 }> {
-  const sql = neon(dbUrl);
+  const db = env.D1;
 
-  const totalResult = await sql`
-    SELECT COUNT(*) as count
-    FROM governance_audit_log
-    WHERE tenant_id = ${tenant_id}
-      AND created_at >= NOW() - INTERVAL '1 day' * ${days}
-  `;
+  // Calculate cutoff date in Worker (avoid SQLite date math differences)
+  const cutoff = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
 
-  const byDecisionResult = await sql`
-    SELECT decision, COUNT(*) as count
-    FROM governance_audit_log
-    WHERE tenant_id = ${tenant_id}
-      AND created_at >= NOW() - INTERVAL '1 day' * ${days}
-    GROUP BY decision
-  `;
+  const totalResult = await db
+    .prepare("SELECT COUNT(*) as count FROM governance_audit_log WHERE tenant_id = ? AND created_at >= ?")
+    .bind(tenant_id, cutoff)
+    .first<{ count: number }>();
 
-  const byActionTypeResult = await sql`
-    SELECT action_type, COUNT(*) as count
-    FROM governance_audit_log
-    WHERE tenant_id = ${tenant_id}
-      AND created_at >= NOW() - INTERVAL '1 day' * ${days}
-      AND action_type IS NOT NULL
-    GROUP BY action_type
-    ORDER BY count DESC
-    LIMIT 20
-  `;
+  const byDecisionResult = await db
+    .prepare(
+      `SELECT decision, COUNT(*) as count
+       FROM governance_audit_log
+       WHERE tenant_id = ? AND created_at >= ?
+       GROUP BY decision`
+    )
+    .bind(tenant_id, cutoff)
+    .all();
+
+  const byActionTypeResult = await db
+    .prepare(
+      `SELECT action_type, COUNT(*) as count
+       FROM governance_audit_log
+       WHERE tenant_id = ? AND created_at >= ? AND action_type IS NOT NULL
+       GROUP BY action_type
+       ORDER BY count DESC
+       LIMIT 20`
+    )
+    .bind(tenant_id, cutoff)
+    .all();
 
   const byDecision: Record<string, number> = {};
-  for (const row of byDecisionResult) {
-    byDecision[row.decision] = Number(row.count);
+  for (const row of byDecisionResult.results || []) {
+    byDecision[(row as any).decision] = Number((row as any).count);
   }
 
   const byActionType: Record<string, number> = {};
-  for (const row of byActionTypeResult) {
-    if (row.action_type) {
-      byActionType[row.action_type] = Number(row.count);
+  for (const row of byActionTypeResult.results || []) {
+    const actionType = (row as any).action_type;
+    if (actionType) {
+      byActionType[actionType] = Number((row as any).count);
     }
   }
 
   return {
-    total: Number(totalResult[0]?.count || 0),
+    total: Number(totalResult?.count || 0),
     by_decision: byDecision,
     by_action_type: byActionType,
   };

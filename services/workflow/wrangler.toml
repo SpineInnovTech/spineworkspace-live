@@ -88,7 +88,7 @@ new_classes = ["SignalStreamDO", "PresenceDO", "RoomDO"]
 [triggers]
 crons = ["0 0 * * *"]
 
-# No-Hallucination Library base URL. Set PYTHON_INTELLIGENCE_URL in Cloudflare env for on-demand python/analyze.
+# No-Hallucination Library base URL for AI grounding (llm.txt, context.json).
 [vars]
 LIBRARY_BASE_URL = "https://integratewise.ai"
 

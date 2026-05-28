@@ -11,7 +11,7 @@ const mockSessions: Session[] = Array.from({ length: 25 }, (_, i) => {
     ["react", "typescript"],
     ["gcp", "vertex-ai"],
     ["llms"],
-    ["python", "fastapi"],
+    ["typescript", "cloudflare-workers"],
     [],
   ];
   const provider = providers[i % providers.length];
@@ -79,7 +79,7 @@ let mockTopics: Topic[] = [
   },
   { id: "topic_3", name: "vertex-ai", cadence: "weekly" },
   { id: "topic_4", name: "llms", cadence: "biweekly" },
-  { id: "topic_5", name: "python", cadence: "weekly" },
+  { id: "topic_5", name: "cloudflare-workers", cadence: "weekly" },
 ];
 
 // --- MOCK API FUNCTIONS ---

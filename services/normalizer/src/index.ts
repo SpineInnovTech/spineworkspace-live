@@ -70,9 +70,7 @@ export interface Env {
   SCHEMA_CACHE?: KVNamespace;
   SUPABASE_URL: string;
   SUPABASE_SERVICE_ROLE_KEY: string;
-  PYTHON_INTELLIGENCE_URL?: string;
   ENABLE_SIGNALS?: string;
-  ENABLE_PYTHON_ANALYSIS?: string;
   OPENROUTER_API_KEY?: string;
 }
 
@@ -241,6 +239,7 @@ async function resolveSchemaForTenant(
 }
 
 import { identity } from "./identity-resolution-api";
+import { SignalAnalyzer } from "@integratewise/types";
 
 export default {
   // HTTP handler for status/monitoring + identity resolution API
@@ -1128,20 +1127,29 @@ async function sectorize(msg: PipelineMessage, env: Env): Promise<void> {
     }
 
     const signalId = crypto.randomUUID();
-    const analysis = await callPythonIntelligence(
-      env,
-      {
-        signal_id: signalId,
-        spine_id: spineId,
-        workspace_id: workspaceId,
-        domain_schema: domainSchema,
-        hydration_bucket: hydrationBucket,
-        entity_snapshot: spinePayload,
-        recent_context: entity360?.recent_context || [],
-        recent_knowledge: entity360?.recent_knowledge || [],
+    const analyzer = new SignalAnalyzer();
+    const analysisResult = analyzer.analyze({
+      signal_id: signalId,
+      tenant_id: msg.tenant_id,
+      entity_type: entityType,
+      entity_id: spineId,
+      hydration_bucket: hydrationBucket,
+      entity_data: spinePayload,
+      context: {
+        signals: entity360?.recent_context || [],
+        activities: entity360?.recent_knowledge || [],
       },
-      traceId
-    );
+    });
+
+    // Normalise to the shape the rest of sectorize() expects
+    const analysis = {
+      signal_id: analysisResult.signal_id,
+      recommended_action: analysisResult.recommended_action?.type ?? "notify_user",
+      confidence: analysisResult.analysis.confidence,
+      reasoning: [analysisResult.analysis.reasoning],
+      requires_approval: analysisResult.requires_approval,
+      auto_execute: analysisResult.auto_execute,
+    };
 
     const signal = {
       signal_id: signalId,
@@ -1154,7 +1162,7 @@ async function sectorize(msg: PipelineMessage, env: Env): Promise<void> {
       domain_schema: domainSchema,
       payload: {
         spine_snapshot: spinePayload,
-        ai_analysis: analysis,
+        ai_analysis: analysisResult,
         auto_execute: analysis.auto_execute,
         requires_approval: analysis.requires_approval,
       },
@@ -1292,72 +1300,6 @@ async function readEntity360Projection(
       recent_knowledge: [],
       payload: snapshot,
     };
-  }
-}
-
-async function callPythonIntelligence(
-  env: Env,
-  payload: {
-    signal_id: string;
-    spine_id: string;
-    workspace_id: string;
-    domain_schema: string;
-    hydration_bucket: string;
-    entity_snapshot: Record<string, any>;
-    recent_context: any[];
-    recent_knowledge: any[];
-  },
-  traceId: string
-): Promise<{
-  signal_id: string;
-  recommended_action: string;
-  confidence: number;
-  reasoning: string[];
-  requires_approval: boolean;
-  auto_execute: boolean;
-}> {
-  const fallback = {
-    signal_id: payload.signal_id,
-    recommended_action: payload.domain_schema === "sales" ? "update_crm" : "notify_user",
-    confidence: payload.hydration_bucket === "B7" ? 0.9 : 0.7,
-    reasoning: ["Fallback analysis: Python Intelligence unavailable"],
-    requires_approval: payload.hydration_bucket !== "B7",
-    auto_execute: false,
-  };
-
-  const pythonEnabled = String(env.ENABLE_PYTHON_ANALYSIS ?? "true").toLowerCase() === "true";
-  if (!pythonEnabled || !env.PYTHON_INTELLIGENCE_URL) return fallback;
-
-  try {
-    const controller = new AbortController();
-    const timeoutMs = 800;
-    const timeout = setTimeout(() => controller.abort("python_timeout"), timeoutMs);
-    let res: Response;
-    try {
-      res = await fetch(`${env.PYTHON_INTELLIGENCE_URL}/analyze`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-correlation-id": traceId,
-        },
-        signal: controller.signal,
-        body: JSON.stringify(payload),
-      });
-    } finally {
-      clearTimeout(timeout);
-    }
-    if (!res.ok) return fallback;
-    const analysis = (await res.json()) as typeof fallback;
-    return {
-      ...fallback,
-      ...analysis,
-      confidence: Number(analysis.confidence ?? fallback.confidence),
-      reasoning: Array.isArray(analysis.reasoning) ? analysis.reasoning : fallback.reasoning,
-      requires_approval: Boolean(analysis.requires_approval),
-      auto_execute: Boolean(analysis.auto_execute),
-    };
-  } catch {
-    return fallback;
   }
 }
 

@@ -110,9 +110,7 @@ store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "OPENROUTER_API_KEY"
 
 [vars]
-PYTHON_INTELLIGENCE_URL = "https://ai.integratewise.online"
 ENABLE_SIGNALS = "true"
-ENABLE_PYTHON_ANALYSIS = "true"
 
 [env.staging]
 name = "integratewise-pipeline-staging"

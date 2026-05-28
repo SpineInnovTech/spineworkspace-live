@@ -40,9 +40,7 @@ export interface Env {
   CACHE: KVNamespace;
   SIGNAL_CACHE: KVNamespace;
   METRICS: KVNamespace;
-  PYTHON_INTELLIGENCE_URL?: string;
   ENABLE_SIGNALS?: string;
-  ENABLE_PYTHON_ANALYSIS?: string;
   SYNC_SECRET?: string;
   TRIAGE_BOT_API_KEY?: string; // Triage Bot is the sole writer to memory
   SPINE_STORAGE: R2Bucket;

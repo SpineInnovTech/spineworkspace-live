@@ -12,6 +12,7 @@ import {
   resolveEntityTypeAlias,
   validateEntityType,
   type SpineConfigShape,
+  SignalAnalyzer,
 } from "@integratewise/types";
 import { getSerializableCatalog } from "@integratewise/connectors";
 
@@ -32,7 +33,6 @@ export interface Env extends AnalyticsEnv {
   RATE_LIMIT?: KVNamespace;
   CONNECTOR_STATUS?: KVNamespace;
   LIBRARY_BASE_URL?: string;
-  PYTHON_INTELLIGENCE_URL?: string;
 }
 
 export default {
@@ -74,9 +74,9 @@ export default {
       return getAIContextUrls(env);
     }
 
-    // Python Intelligence: on-demand analyze (Spine-shaped payload → recommended_action, confidence, etc.)
+    // Intelligence analyze: TypeScript-native signal analysis (Spine-shaped payload → recommended_action, confidence, etc.)
     if (url.pathname === "/api/v1/workspace/python/analyze" && request.method === "POST") {
-      return proxyPythonAnalyze(env, request);
+      return nativeAnalyze(tenantId, request);
     }
 
     // Spine projection for a department
@@ -1857,41 +1857,31 @@ function getAIContextUrls(env: Env): Response {
   return new Response(JSON.stringify(body), { headers: { "Content-Type": "application/json" } });
 }
 
-/** Python Intelligence: proxy POST to PYTHON_INTELLIGENCE_URL/analyze (Spine-shaped payload). */
-async function proxyPythonAnalyze(env: Env, request: Request): Promise<Response> {
-  const pythonUrl = env.PYTHON_INTELLIGENCE_URL;
-  if (!pythonUrl) {
-    return new Response(
-      JSON.stringify({
-        error: "Python Intelligence not configured",
-        message: "Set PYTHON_INTELLIGENCE_URL in BFF environment",
-      }),
-      { status: 503, headers: { "Content-Type": "application/json" } }
-    );
-  }
+/** TypeScript-native signal analysis — replaces Python Intelligence proxy. */
+async function nativeAnalyze(tenantId: string, request: Request): Promise<Response> {
   try {
-    const body = await request.text();
-    const res = await fetch(`${pythonUrl.replace(/\/$/, "")}/analyze`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-correlation-id": request.headers.get("x-correlation-id") || "",
+    const body = (await request.json()) as Record<string, any>;
+    const analyzer = new SignalAnalyzer();
+    const result = analyzer.analyze({
+      signal_id: body.signal_id || crypto.randomUUID(),
+      tenant_id: tenantId || body.tenant_id || "default",
+      entity_type: body.entity_type || body.domain_schema || "account",
+      entity_id: body.spine_id || body.entity_id || "",
+      hydration_bucket: body.hydration_bucket || "B7",
+      entity_data: body.entity_snapshot || body.entity_data || body,
+      context: {
+        signals: body.recent_context || [],
+        activities: body.recent_knowledge || [],
       },
-      body,
     });
-    const text = await res.text();
-    return new Response(text, {
-      status: res.status,
-      headers: { "Content-Type": res.headers.get("Content-Type") || "application/json" },
+    return new Response(JSON.stringify(result), {
+      headers: { "Content-Type": "application/json" },
     });
   } catch (err: any) {
-    return new Response(
-      JSON.stringify({ error: "Python Intelligence unavailable", message: err.message }),
-      {
-        status: 502,
-        headers: { "Content-Type": "application/json" },
-      }
-    );
+    return new Response(JSON.stringify({ error: "Analysis failed", message: err.message }), {
+      status: 500,
+      headers: { "Content-Type": "application/json" },
+    });
   }
 }
 

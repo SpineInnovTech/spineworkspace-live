@@ -22,6 +22,17 @@ import {
 } from "./policies";
 import { approveAction, rejectAction, getPendingActions } from "./workflow";
 import { logDecision, getAuditLog, getAuditSummary } from "./audit";
+import {
+  createProposal,
+  getProposal,
+  listProposalsForOps,
+  approveProposal,
+  rejectProposal,
+  markProposalExecuting,
+  completeProposal,
+  failProposal,
+  getProposalLineage,
+} from "./proposal";
 
 // ============================================================================
 // Best Practice: Correlation ID for Request Tracing
@@ -147,7 +158,7 @@ function getUserRoles(c: any): string[] {
 app.get("/v1/policies", async (c) => {
   try {
     const tenantId = getTenantId(c);
-    const policies = await listPolicies(c.env.DATABASE_URL, tenantId);
+    const policies = await listPolicies(c.env.DATABASE_URL!, tenantId);
 
     return c.json({
       success: true,
@@ -172,7 +183,7 @@ app.get("/v1/policies/:id", async (c) => {
     const tenantId = getTenantId(c);
     const policyId = c.req.param("id");
 
-    const policy = await getPolicy(c.env.DATABASE_URL, tenantId, policyId);
+    const policy = await getPolicy(c.env.DATABASE_URL!, tenantId, policyId);
 
     if (!policy) {
       return c.json(
@@ -213,7 +224,7 @@ app.post("/v1/policies", async (c) => {
       tenant_id: tenantId,
     });
 
-    const policy = await createPolicy(c.env.DATABASE_URL, validated, c.env.CACHE);
+    const policy = await createPolicy(c.env.DATABASE_URL!, validated, c.env.CACHE);
 
     return c.json(
       {
@@ -256,7 +267,7 @@ app.put("/v1/policies/:id", async (c) => {
     const validated = UpdatePolicySchema.parse(body);
 
     const policy = await updatePolicy(
-      c.env.DATABASE_URL,
+      c.env.DATABASE_URL!,
       tenantId,
       policyId,
       validated,
@@ -306,7 +317,7 @@ app.delete("/v1/policies/:id", async (c) => {
     const tenantId = getTenantId(c);
     const policyId = c.req.param("id");
 
-    const success = await deactivatePolicy(c.env.DATABASE_URL, tenantId, policyId, c.env.CACHE);
+    const success = await deactivatePolicy(c.env.DATABASE_URL!, tenantId, policyId, c.env.CACHE);
 
     if (!success) {
       return c.json(
@@ -361,7 +372,7 @@ app.post("/v1/check", async (c) => {
     const action = ActionCheckSchema.parse(body);
 
     const result = await canExecute(
-      c.env.DATABASE_URL,
+      c.env.DATABASE_URL!,
       tenantId,
       userId,
       userRoles,
@@ -371,7 +382,7 @@ app.post("/v1/check", async (c) => {
 
     // Log the check decision with correlation_id
     await logDecision(
-      c.env.DATABASE_URL,
+      c.env,
       {
         tenant_id: tenantId,
         policy_id: result.policy_id,
@@ -445,7 +456,7 @@ app.post("/v1/approve", async (c) => {
     const { action_id, reason } = ApproveActionSchema.parse(body);
 
     await approveAction(
-      c.env.DATABASE_URL,
+      c.env,
       action_id,
       userId,
       c.env.SIGNATURE_KEY || "dev-secret",
@@ -490,7 +501,7 @@ app.post("/v1/reject", async (c) => {
     const { action_id, reason } = RejectActionSchema.parse(body);
 
     await rejectAction(
-      c.env.DATABASE_URL,
+      c.env,
       action_id,
       userId,
       c.env.SIGNATURE_KEY || "dev-secret",
@@ -531,7 +542,7 @@ app.get("/v1/pending", async (c) => {
     const tenantId = getTenantId(c);
     const limit = parseInt(c.req.query("limit") || "50");
 
-    const actions = await getPendingActions(c.env.DATABASE_URL, tenantId, limit);
+    const actions = await getPendingActions(c.env, tenantId, limit);
 
     return c.json({
       success: true,
@@ -572,7 +583,7 @@ app.get("/v1/audit", async (c) => {
       offset: c.req.query("offset") ? parseInt(c.req.query("offset")!) : undefined,
     });
 
-    const entries = await getAuditLog(c.env.DATABASE_URL, tenantId, filters);
+    const entries = await getAuditLog(c.env, tenantId, filters);
 
     return c.json({
       success: true,
@@ -607,7 +618,7 @@ app.get("/v1/audit/summary", async (c) => {
     const tenantId = getTenantId(c);
     const days = parseInt(c.req.query("days") || "30");
 
-    const summary = await getAuditSummary(c.env.DATABASE_URL, tenantId, days);
+    const summary = await getAuditSummary(c.env, tenantId, days);
 
     return c.json({
       success: true,
@@ -621,6 +632,197 @@ app.get("/v1/audit/summary", async (c) => {
       },
       400
     );
+  }
+});
+
+// ============================================================================
+// Governed Cognition Proposal Routes
+// Twin → Proposal → Triage → Approval Queue → Ops → Execution → Spine
+// ============================================================================
+
+/**
+ * POST /v1/proposals — Create a new governed proposal (called by Triage Bot / Twin)
+ */
+app.post("/v1/proposals", async (c) => {
+  const correlationId = getCorrelationId(c);
+  try {
+    const tenantId = getTenantId(c);
+    const body = await c.req.json();
+    const proposal = await createProposal(c.env, {
+      ...body,
+      tenant_id: tenantId,
+    });
+    logWithContext(correlationId, "info", "Proposal created", {
+      proposal_id: proposal.id,
+      status: proposal.status,
+      governance_level: proposal.governance_level,
+      action_type: proposal.action_type,
+    });
+    return c.json({ success: true, data: proposal }, 201);
+  } catch (err: any) {
+    logWithContext(correlationId, "error", "Proposal creation failed", { error: err.message });
+    return c.json({ success: false, error: err.message }, 400);
+  }
+});
+
+/**
+ * GET /v1/proposals — List proposals for Ops queue (pending_review + approved by default)
+ */
+app.get("/v1/proposals", async (c) => {
+  try {
+    const tenantId = getTenantId(c);
+    const status = c.req.query("status");
+    const ops_surface = c.req.query("ops_surface") as any;
+    const entity_type = c.req.query("entity_type");
+    const limit = parseInt(c.req.query("limit") || "50");
+    const offset = parseInt(c.req.query("offset") || "0");
+
+    const proposals = await listProposalsForOps(c.env, tenantId, {
+      status: status as any,
+      ops_surface,
+      entity_type,
+      limit,
+      offset,
+    });
+
+    return c.json({ success: true, data: proposals, count: proposals.length });
+  } catch (err: any) {
+    return c.json({ success: false, error: err.message }, 400);
+  }
+});
+
+/**
+ * GET /v1/proposals/:id — Get a single proposal
+ */
+app.get("/v1/proposals/:id", async (c) => {
+  try {
+    const tenantId = getTenantId(c);
+    const proposal = await getProposal(c.env, tenantId, c.req.param("id"));
+    if (!proposal) return c.json({ success: false, error: "Proposal not found" }, 404);
+    return c.json({ success: true, data: proposal });
+  } catch (err: any) {
+    return c.json({ success: false, error: err.message }, 400);
+  }
+});
+
+/**
+ * POST /v1/proposals/:id/approve — Human approves a proposal
+ */
+app.post("/v1/proposals/:id/approve", async (c) => {
+  const correlationId = getCorrelationId(c);
+  try {
+    const tenantId = getTenantId(c);
+    const userId = getUserId(c);
+    const body = await c.req.json().catch(() => ({}));
+    const proposal = await approveProposal(
+      c.env,
+      tenantId,
+      c.req.param("id"),
+      userId,
+      body.review_notes,
+      c.env.SIGNATURE_KEY || "dev-secret"
+    );
+    logWithContext(correlationId, "info", "Proposal approved", {
+      proposal_id: proposal.id,
+      reviewed_by: userId,
+    });
+    return c.json({ success: true, data: proposal });
+  } catch (err: any) {
+    logWithContext(correlationId, "error", "Proposal approval failed", { error: err.message });
+    return c.json({ success: false, error: err.message }, 400);
+  }
+});
+
+/**
+ * POST /v1/proposals/:id/reject — Human rejects a proposal
+ */
+app.post("/v1/proposals/:id/reject", async (c) => {
+  const correlationId = getCorrelationId(c);
+  try {
+    const tenantId = getTenantId(c);
+    const userId = getUserId(c);
+    const body = await c.req.json();
+    if (!body.review_notes) {
+      return c.json({ success: false, error: "review_notes required for rejection" }, 400);
+    }
+    const proposal = await rejectProposal(
+      c.env,
+      tenantId,
+      c.req.param("id"),
+      userId,
+      body.review_notes,
+      c.env.SIGNATURE_KEY || "dev-secret"
+    );
+    logWithContext(correlationId, "info", "Proposal rejected", {
+      proposal_id: proposal.id,
+      reviewed_by: userId,
+    });
+    return c.json({ success: true, data: proposal });
+  } catch (err: any) {
+    logWithContext(correlationId, "error", "Proposal rejection failed", { error: err.message });
+    return c.json({ success: false, error: err.message }, 400);
+  }
+});
+
+/**
+ * POST /v1/proposals/:id/execute — Mark proposal as executing (Operator starts action)
+ */
+app.post("/v1/proposals/:id/execute", async (c) => {
+  try {
+    const tenantId = getTenantId(c);
+    const userId = getUserId(c);
+    await markProposalExecuting(c.env, tenantId, c.req.param("id"), userId);
+    return c.json({ success: true, message: "Proposal marked as executing" });
+  } catch (err: any) {
+    return c.json({ success: false, error: err.message }, 400);
+  }
+});
+
+/**
+ * POST /v1/proposals/:id/complete — Mark proposal as completed with execution result
+ */
+app.post("/v1/proposals/:id/complete", async (c) => {
+  try {
+    const tenantId = getTenantId(c);
+    const userId = getUserId(c);
+    const body = await c.req.json();
+    await completeProposal(c.env, tenantId, c.req.param("id"), {
+      executed_by: userId,
+      target_tool: body.target_tool,
+      external_result_id: body.external_result_id,
+      outcome_summary: body.outcome_summary,
+    });
+    return c.json({ success: true, message: "Proposal completed" });
+  } catch (err: any) {
+    return c.json({ success: false, error: err.message }, 400);
+  }
+});
+
+/**
+ * POST /v1/proposals/:id/fail — Mark proposal as failed
+ */
+app.post("/v1/proposals/:id/fail", async (c) => {
+  try {
+    const tenantId = getTenantId(c);
+    const userId = getUserId(c);
+    const body = await c.req.json();
+    await failProposal(c.env, tenantId, c.req.param("id"), body.error || "Unknown error", userId);
+    return c.json({ success: true, message: "Proposal marked as failed" });
+  } catch (err: any) {
+    return c.json({ success: false, error: err.message }, 400);
+  }
+});
+
+/**
+ * GET /v1/proposals/lineage/:lineage_id — Get full reasoning chain for a lineage
+ */
+app.get("/v1/proposals/lineage/:lineage_id", async (c) => {
+  try {
+    const tenantId = getTenantId(c);
+    const chain = await getProposalLineage(c.env, tenantId, c.req.param("lineage_id"));
+    return c.json({ success: true, data: chain, count: chain.length });
+  } catch (err: any) {
+    return c.json({ success: false, error: err.message }, 400);
   }
 });
 

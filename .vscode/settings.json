@@ -94,5 +94,9 @@
   "markdown.preview.linkify": false,
   "rest-client.previewResponseInUntitledDocument": true,
   "markdown.preview.breaks": true,
-  "kiroAgent.notifications.agent.success": true
+  "kiroAgent.notifications.agent.success": true,
+  "kiroAgent.agentAutonomy": "Autopilot",
+  "kiroAgent.enableCodebaseIndexing": true,
+  "kiroAgent.enableDebugLogs": true,
+  "kiroAgent.enableTabAutocomplete": true
 }

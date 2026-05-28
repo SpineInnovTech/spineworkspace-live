@@ -34,10 +34,6 @@ binding = "OPENROUTER_API_KEY"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "OPENROUTER_API_KEY"
 
-# Python Intelligence Runtime (Section 27 of v3.6 spec)
-# Set via: wrangler secret put PYTHON_INTELLIGENCE_URL
-# Value: https://integratewise-intelligence.fly.dev (or your deployment URL)
-
 # REMOVED: queue consumer for "intelligence-events" — consolidated worker
 # (integratewise-intelligence) is the sole consumer. Deploying this standalone
 # worker with the consumer caused competing consumers (split-brain).
