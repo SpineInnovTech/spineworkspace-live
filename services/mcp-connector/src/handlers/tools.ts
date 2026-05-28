@@ -28,11 +28,15 @@ export type Bindings = {
   MCP_IDEMPOTENCY?: KVNamespace;
   MCP_CONNECTOR_API_KEY?: string; // When set, Bearer or X-MCP-Key can be used for /tools and /invoke (no JWT needed)
   TRIAGE_BOT_API_KEY?: string; // Write-protected tools require this key (memory writes, KB writes)
-  DB?: D1Database;
-  KNOWLEDGE?: Fetcher; // Service binding to integratewise-knowledge for file operations
+  DB?: D1Database; // Spine read cache
+  KNOWLEDGE?: Fetcher; // Service binding to integratewise-knowledge
   SUPABASE_URL?: string;
   SUPABASE_SERVICE_ROLE_KEY?: string;
-  FIGMA_ACCESS_TOKEN?: string; // Optional: Figma Personal Access Token for figma.* tools
+  // LEGACY: Figma tools removed from MCP. Figma is a connector, not a Spine tool.
+  FIGMA_ACCESS_TOKEN?: string;
+  // Spine-native routing
+  INTELLIGENCE_URL?: string; // Fallback URL for intelligence worker (signals, proposals)
+  SERVICE_SECRET?: string; // Internal service auth
 };
 
 function readBooleanFlag(value: unknown): boolean {

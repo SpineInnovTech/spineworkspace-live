@@ -25,8 +25,11 @@ import {
 } from "lucide-react";
 import { useNavigate } from "react-router";
 import { useWorkspaceEntities } from "@/hooks/use-workspace-entities";
+import { useProposals } from "@/hooks/use-proposals";
+import { useSignals } from "@/hooks/use-signals";
 import type { AccountMaster } from "../csm-intelligence-data";
 import { formatCurrency, healthColor, riskColor, getHealthLabel } from "../csm-intelligence-data";
+import type { ProposalOpsProjection } from "@integratewise/types";
 
 type RiskFilter = "all" | "critical" | "high" | "medium" | "low";
 type SortBy = "health" | "arr" | "renewal" | "last-engagement";
@@ -70,16 +73,50 @@ function riskReasons(account: AccountMaster): string[] {
   return reasons.length > 0 ? reasons : ["Monitored for risk factors"];
 }
 
+function proposalRiskColor(severity: string): string {
+  switch (severity) {
+    case "critical": return "#ef4444";
+    case "high": return "#f97316";
+    case "medium": return "#eab308";
+    default: return "#6b7280";
+  }
+}
+
 export function CSAtRiskView() {
   const navigate = useNavigate();
-  const { data: accounts, isLoading, error } = useWorkspaceEntities<AccountMaster>("account_master");
+  const { data: accounts, isLoading: accountsLoading, error: accountsError } = useWorkspaceEntities<AccountMaster>("account_master");
+  const { proposals, isLoading: proposalsLoading, approve, reject, isApproving, isRejecting } = useProposals({
+    status: ["pending_review", "approved"],
+    entity_type: "account",
+  });
+  const { signals, isLoading: signalsLoading } = useSignals("account-success");
   const [search, setSearch] = useState("");
   const [riskFilter, setRiskFilter] = useState<RiskFilter>("all");
   const [sortBy, setSortBy] = useState<SortBy>("health");
+  const [activeProposalId, setActiveProposalId] = useState<string | null>(null);
+  const [rejectReason, setRejectReason] = useState("");
+
+  const isLoading = accountsLoading || proposalsLoading || signalsLoading;
+  const error = accountsError ? String(accountsError) : null;
 
   const atRiskAccounts = useMemo(() => {
     return accounts.filter(isAtRisk);
   }, [accounts]);
+
+  // Map proposals to accounts
+  const proposalsByAccount = useMemo(() => {
+    const map = new Map<string, ProposalOpsProjection[]>();
+    for (const p of proposals) {
+      const list = map.get(p.entity_id) || [];
+      list.push(p);
+      map.set(p.entity_id, list);
+    }
+    return map;
+  }, [proposals]);
+
+  const pendingProposalCount = useMemo(() => {
+    return proposals.filter((p) => p.status === "pending_review").length;
+  }, [proposals]);
 
   const filtered = useMemo(() => {
     let result = atRiskAccounts;
@@ -125,8 +162,8 @@ export function CSAtRiskView() {
     const avgHealth = atRiskAccounts.length > 0
       ? Math.round(atRiskAccounts.reduce((s, a) => s + a.healthScore, 0) / atRiskAccounts.length)
       : 0;
-    return { critical, high, medium, low, totalArr, avgHealth, total: atRiskAccounts.length };
-  }, [atRiskAccounts]);
+    return { critical, high, medium, low, totalArr, avgHealth, total: atRiskAccounts.length, pendingProposals: pendingProposalCount };
+  }, [atRiskAccounts, pendingProposalCount]);
 
   if (isLoading) {
     return (
@@ -347,6 +384,116 @@ export function CSAtRiskView() {
                     </div>
                   </div>
                 </div>
+
+                {/* Card Footer Actions */}
+                {/* Proposals for this account */}
+                {(() => {
+                  const accountProposals = proposalsByAccount.get(account.accountId) || [];
+                  if (accountProposals.length === 0) return null;
+                  return (
+                    <div className="px-5 py-3 border-t border-border/50 bg-muted/10">
+                      <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-2 font-semibold">
+                        Twin Proposals
+                      </p>
+                      <div className="space-y-2">
+                        {accountProposals.map((proposal) => (
+                          <div
+                            key={proposal.id}
+                            className="rounded-lg border border-border/60 bg-card p-3"
+                          >
+                            <div className="flex items-start justify-between gap-2">
+                              <div className="flex-1 min-w-0">
+                                <p className="text-xs font-medium truncate">{proposal.action_description}</p>
+                                <div className="flex items-center gap-2 mt-1">
+                                  <span
+                                    className="px-1.5 py-0.5 rounded text-[9px] font-semibold"
+                                    style={{
+                                      backgroundColor: `${proposalRiskColor(proposal.signal_severity)}15`,
+                                      color: proposalRiskColor(proposal.signal_severity),
+                                    }}
+                                  >
+                                    {proposal.signal_severity}
+                                  </span>
+                                  <span className="text-[10px] text-muted-foreground">
+                                    {Math.round(proposal.confidence * 100)}% confidence
+                                  </span>
+                                  <span className="text-[10px] text-muted-foreground">
+                                    {proposal.action_type}
+                                  </span>
+                                </div>
+                                <p className="text-[10px] text-muted-foreground mt-1 line-clamp-2">
+                                  {proposal.reasoning_summary}
+                                </p>
+                              </div>
+                            </div>
+                            {proposal.status === "pending_review" && (
+                              <div className="flex items-center gap-2 mt-2">
+                                {activeProposalId === proposal.id ? (
+                                  <div className="flex items-center gap-2 w-full">
+                                    <input
+                                      type="text"
+                                      placeholder="Reason for rejection (required)"
+                                      value={rejectReason}
+                                      onChange={(e) => setRejectReason(e.target.value)}
+                                      className="flex-1 text-[11px] px-2 py-1 rounded border border-border bg-background focus:outline-none"
+                                    />
+                                    <button
+                                      onClick={async () => {
+                                        if (!rejectReason.trim()) return;
+                                        await reject(proposal.id, rejectReason);
+                                        setActiveProposalId(null);
+                                        setRejectReason("");
+                                      }}
+                                      disabled={isRejecting || !rejectReason.trim()}
+                                      className="text-[11px] px-2 py-1 rounded bg-red-500 text-white hover:bg-red-600 disabled:opacity-50"
+                                    >
+                                      {isRejecting ? "..." : "Confirm Reject"}
+                                    </button>
+                                    <button
+                                      onClick={() => {
+                                        setActiveProposalId(null);
+                                        setRejectReason("");
+                                      }}
+                                      className="text-[11px] px-2 py-1 rounded border border-border hover:bg-muted"
+                                    >
+                                      Cancel
+                                    </button>
+                                  </div>
+                                ) : (
+                                  <>
+                                    <button
+                                      onClick={async () => {
+                                        await approve(proposal.id);
+                                      }}
+                                      disabled={isApproving}
+                                      className="text-[11px] px-2.5 py-1 rounded bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+                                    >
+                                      {isApproving ? "..." : "Approve"}
+                                    </button>
+                                    <button
+                                      onClick={() => {
+                                        setActiveProposalId(proposal.id);
+                                        setRejectReason("");
+                                      }}
+                                      className="text-[11px] px-2.5 py-1 rounded border border-border hover:bg-muted"
+                                    >
+                                      Reject
+                                    </button>
+                                  </>
+                                )}
+                              </div>
+                            )}
+                            {proposal.status === "approved" && (
+                              <span className="inline-block mt-2 text-[10px] font-medium text-green-600 bg-green-50 px-2 py-0.5 rounded">
+                                Approved — awaiting execution
+                              </span>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })()}
 
                 {/* Card Footer Actions */}
                 <div className="px-5 py-3 border-t border-border/50 bg-muted/20 flex items-center gap-2">
