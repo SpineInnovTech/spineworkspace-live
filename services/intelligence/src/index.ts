@@ -16,7 +16,7 @@ import cognitiveBrain from "../../think/src/cognitive-brain";
 import actApp from "../../act/src/index";
 import governApp from "../../govern/src/index";
 import agentsApp from "../../agents/src/index";
-import { createSignalAnalyzer, SignalAnalyzeRequest } from "./signal-analyzer";
+import { createSignalAnalyzer, SignalAnalyzeRequest } from "@integratewise/types";
 
 type SignalQueueMessage = {
   signal_id?: string;
@@ -58,12 +58,11 @@ export interface Env {
   CONNECTOR: Fetcher;
   WORKFLOW: Fetcher;
   KNOWLEDGE: Fetcher;
-  GOVERN?: Fetcher;  // Self-reference for Think → Govern routing
+  GOVERN?: Fetcher; // Self-reference for Think → Govern routing
   PIPELINE?: Fetcher; // Act service: re-ingestion to pipeline (KT Note §11)
   D1: D1Database;
   ENABLE_SIGNALS?: string;
   SERVICE_SECRET?: string;
-  PYTHON_INTELLIGENCE_URL?: string;
 }
 
 function truthy(value: unknown, fallback = true): boolean {
@@ -100,17 +99,15 @@ export default {
     }
 
     // Route to sub-service based on URL path
-    // Act routes: /act/*, /proposals/*
+    // Act routes: /act/*
     if (
       url.pathname === "/act" ||
-      url.pathname.startsWith("/act/") ||
-      url.pathname === "/proposals" ||
-      url.pathname.startsWith("/proposals/")
+      url.pathname.startsWith("/act/")
     ) {
       return actApp.fetch(request, env, ctx);
     }
 
-    // Govern routes: /policies/*, /approve/*, /audit/*, /govern/*
+    // Govern routes: /policies/*, /approve/*, /audit/*, /govern/*, /v1/proposals/*
     if (
       url.pathname === "/policies" ||
       url.pathname.startsWith("/policies/") ||
@@ -119,9 +116,19 @@ export default {
       url.pathname === "/audit" ||
       url.pathname.startsWith("/audit/") ||
       url.pathname === "/govern" ||
-      url.pathname.startsWith("/govern/")
+      url.pathname.startsWith("/govern/") ||
+      url.pathname === "/v1/proposals" ||
+      url.pathname.startsWith("/v1/proposals/")
     ) {
       return governApp.fetch(request, env, ctx);
+    }
+
+    // Knowledge routes: /v1/knowledge/* — edge-fast reads from D1 org_memory
+    if (
+      url.pathname === "/v1/knowledge" ||
+      url.pathname.startsWith("/v1/knowledge/")
+    ) {
+      return handleKnowledge(request, env);
     }
 
     // Agent routes: /colony/*, /agents/*
@@ -185,15 +192,19 @@ export default {
                   .first()
               : null;
 
-          // Call Python Intelligence for B5-B7 signal-ready buckets
+          // Run TypeScript-native SignalAnalyzer for B5-B7 signal-ready buckets
           let aiAnalysis = signal?.payload?.ai_analysis;
-          if (!aiAnalysis && signal.hydration_bucket && ['B5', 'B6', 'B7'].includes(signal.hydration_bucket)) {
+          if (
+            !aiAnalysis &&
+            signal.hydration_bucket &&
+            ["B5", "B6", "B7"].includes(signal.hydration_bucket)
+          ) {
             const signalAnalyzer = createSignalAnalyzer();
             const analyzeRequest: SignalAnalyzeRequest = {
               signal_id: correlationId,
               tenant_id: tenantId,
-              entity_type: signal.entity_type || 'unknown',
-              entity_id: signal.spine_id || signal.entity_id || '',
+              entity_type: signal.entity_type || "unknown",
+              entity_id: signal.spine_id || signal.entity_id || "",
               hydration_bucket: signal.hydration_bucket,
               entity_data: cachedEntity || {},
               context: {
@@ -201,13 +212,13 @@ export default {
                 activities: signal.context?.activities || [],
               },
             };
-            
+
             const analysisResult = signalAnalyzer.analyze(analyzeRequest);
             if (analysisResult) {
               aiAnalysis = {
                 recommended_action: analysisResult.recommended_action?.type,
                 action_proposal_id: correlationId,
-                target_tool: analysisResult.recommended_action ? 'spine' : undefined,
+                target_tool: analysisResult.recommended_action ? "spine" : undefined,
                 confidence: analysisResult.analysis.confidence,
                 reasoning: analysisResult.analysis.reasoning,
                 severity: analysisResult.analysis.severity,
@@ -229,12 +240,13 @@ export default {
                 entity_id: signal.spine_id || signal.entity_id,
                 confidence: analysisResult.analysis.confidence,
                 key_indicators: analysisResult.analysis.key_indicators,
-                generated_by: 'typescript_intelligence',
+                generated_by: "typescript_intelligence",
               });
             }
           }
 
-          let requiresApproval = Boolean(aiAnalysis?.requires_approval) || Boolean(signal?.payload?.requires_approval);
+          let requiresApproval =
+            Boolean(aiAnalysis?.requires_approval) || Boolean(signal?.payload?.requires_approval);
           if (!requiresApproval && aiAnalysis?.recommended_action) {
             const checkReq = new Request("http://internal/v1/check", {
               method: "POST",
@@ -259,60 +271,91 @@ export default {
           }
 
           if (requiresApproval) {
-            // Write to Supabase actions table (HITL queue source of truth)
-            const actionId = crypto.randomUUID();
+            // Create a governed proposal — the canonical cognition → ops bridge
+            // Twin proposes. Triage governs. Human approves. Operator executes. Spine records.
             try {
-              await fetch(`${env.SUPABASE_URL}/rest/v1/actions`, {
+              const proposalReq = new Request("http://internal/v1/proposals", {
                 method: "POST",
                 headers: {
-                  apikey: env.SUPABASE_SERVICE_ROLE_KEY,
-                  Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
                   "Content-Type": "application/json",
-                  Prefer: "return=minimal",
+                  "x-tenant-id": tenantId,
+                  "x-user-id": "system-twin",
+                  "x-correlation-id": correlationId,
+                  "x-service-auth": env.SERVICE_SECRET || "internal-default",
                 },
                 body: JSON.stringify({
-                  id: actionId,
                   tenant_id: tenantId,
-                  action_type:
-                    aiAnalysis?.recommended_action || "ai_recommendation",
-                  target_tool: signal.payload?.ai_analysis?.target_tool || "spine",
-                  status: "pending_approval",
-                  payload: {
+                  originating_entity_id: signal.spine_id || signal.entity_id || correlationId,
+                  originating_entity_type: signal.entity_type || "unknown",
+                  originating_signal: {
+                    signal_id: signal.signal_id || correlationId,
+                    signal_category: aiAnalysis?.category || "other",
+                    signal_confidence: aiAnalysis?.confidence || 0,
+                    signal_severity: aiAnalysis?.severity || "medium",
+                    key_indicators: aiAnalysis?.key_indicators || [],
+                    reasoning: aiAnalysis?.reasoning || "",
+                  },
+                  action_type: aiAnalysis?.recommended_action || "notify",
+                  action_target: {
+                    entity_id: signal.spine_id || signal.entity_id,
+                    entity_type: signal.entity_type,
+                    tool: signal.payload?.ai_analysis?.target_tool || "spine",
+                  },
+                  action_parameters: {
                     signal_id: signal.signal_id,
                     spine_id: signal.spine_id,
                     analysis: aiAnalysis,
                     entity360: cachedEntity ? { id: cachedEntity.spine_id } : null,
                   },
+                  action_description:
+                    aiAnalysis?.reasoning || "AI-generated recommendation requires review",
+                  confidence: aiAnalysis?.confidence || 0,
+                  reasoning_summary: aiAnalysis?.reasoning || "",
+                  evidence_count: (aiAnalysis?.key_indicators || []).length,
                 }),
               });
-            } catch (dbErr: any) {
+
+              const proposalRes = await governApp.fetch(proposalReq, env, {} as ExecutionContext);
+              const proposalData = proposalRes.ok ? ((await proposalRes.json()) as any) : null;
+              const proposalId = proposalData?.data?.id;
+
+              logSignalEvent("proposal_created", {
+                correlation_id: correlationId,
+                proposal_id: proposalId,
+                signal_id: signal.signal_id,
+                spine_id: signal.spine_id,
+                workspace_id: signal.workspace_id,
+                action_type: aiAnalysis?.recommended_action,
+                governance_level: proposalData?.data?.governance_level,
+              });
+
+              // Also register in HITL Durable Object for real-time tracking
+              await env.WORKFLOW.fetch(
+                new Request("http://workflow/hitl/create", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({
+                    signal_id: signal.signal_id,
+                    spine_id: signal.spine_id,
+                    proposal_id: proposalId,
+                    analysis: aiAnalysis,
+                    workspace_id: signal.workspace_id,
+                    entity360: cachedEntity || null,
+                  }),
+                })
+              );
+            } catch (proposalErr: any) {
               console.warn(
-                "[Intelligence] Failed to write HITL action to Supabase:",
-                dbErr.message
+                "[Intelligence] Failed to create governed proposal:",
+                proposalErr.message
               );
             }
 
-            // Also create in HITL Durable Object for real-time tracking
-            await env.WORKFLOW.fetch(
-              new Request("http://workflow/hitl/create", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                  signal_id: signal.signal_id,
-                  spine_id: signal.spine_id,
-                  action_id: actionId,
-                  analysis: aiAnalysis,
-                  workspace_id: signal.workspace_id,
-                  entity360: cachedEntity || null,
-                }),
-              })
-            );
             logSignalEvent("hitl_created", {
               correlation_id: correlationId,
               signal_id: signal.signal_id,
               spine_id: signal.spine_id,
               workspace_id: signal.workspace_id,
-              action_id: actionId,
             });
             msg.ack();
             continue;
@@ -433,12 +476,12 @@ async function storeSignal(
 ): Promise<void> {
   try {
     await fetch(`${env.SUPABASE_URL}/rest/v1/signals`, {
-      method: 'POST',
+      method: "POST",
       headers: {
         apikey: env.SUPABASE_SERVICE_ROLE_KEY,
         Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
-        'Content-Type': 'application/json',
-        Prefer: 'return=minimal',
+        "Content-Type": "application/json",
+        Prefer: "return=minimal",
       },
       body: JSON.stringify({
         id: signal.id,
@@ -457,6 +500,115 @@ async function storeSignal(
     });
   } catch (err) {
     // Non-fatal: signal storage failure shouldn't block processing
-    console.warn('[Intelligence] Failed to store signal:', err);
+    console.warn("[Intelligence] Failed to store signal:", err);
   }
+}
+
+// ============================================================================
+// Knowledge Handler — Edge-fast reads from D1 org_memory
+// ============================================================================
+
+async function handleKnowledge(request: Request, env: Env): Promise<Response> {
+  const url = new URL(request.url);
+  const tenantId = request.headers.get("x-tenant-id");
+
+  if (!tenantId) {
+    return new Response(JSON.stringify({ error: "x-tenant-id required" }), {
+      status: 400,
+      headers: { "Content-Type": "application/json" },
+    });
+  }
+
+  // GET /v1/knowledge/org-memory — list org memory items
+  if (url.pathname === "/v1/knowledge/org-memory" && request.method === "GET") {
+    const category = url.searchParams.get("category");
+    const governanceState = url.searchParams.get("governance_state");
+    const limit = Math.min(parseInt(url.searchParams.get("limit") || "50"), 200);
+    const offset = parseInt(url.searchParams.get("offset") || "0");
+
+    let query = "SELECT * FROM org_memory WHERE tenant_id = ?";
+    const params: string[] = [tenantId];
+
+    if (category) {
+      query += " AND category = ?";
+      params.push(category);
+    }
+    if (governanceState) {
+      query += " AND governance_state = ?";
+      params.push(governanceState);
+    }
+
+    query += " ORDER BY updated_at DESC LIMIT ? OFFSET ?";
+    params.push(String(limit), String(offset));
+
+    try {
+      const result = await env.D1.prepare(query).bind(...params).all();
+      return new Response(JSON.stringify({ success: true, data: result.results, count: result.results.length }), {
+        headers: { "Content-Type": "application/json" },
+      });
+    } catch (err: any) {
+      return new Response(JSON.stringify({ error: "Query failed", message: err.message }), {
+        status: 500,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+  }
+
+  // GET /v1/knowledge/org-memory/stats — board stats
+  if (url.pathname === "/v1/knowledge/org-memory/stats" && request.method === "GET") {
+    try {
+      const result = await env.D1.prepare(
+        `SELECT
+           category,
+           governance_state,
+           COUNT(*) as count
+         FROM org_memory
+         WHERE tenant_id = ?
+         GROUP BY category, governance_state`
+      ).bind(tenantId).all();
+
+      return new Response(JSON.stringify({ success: true, data: result.results }), {
+        headers: { "Content-Type": "application/json" },
+      });
+    } catch (err: any) {
+      return new Response(JSON.stringify({ error: "Stats query failed", message: err.message }), {
+        status: 500,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+  }
+
+  // GET /v1/knowledge/signals — active signals
+  if (url.pathname === "/v1/knowledge/signals" && request.method === "GET") {
+    const severity = url.searchParams.get("severity");
+    const limit = Math.min(parseInt(url.searchParams.get("limit") || "50"), 200);
+
+    let query = "SELECT * FROM signals WHERE tenant_id = ?";
+    const params: string[] = [tenantId];
+
+    if (severity) {
+      query += " AND severity = ?";
+      params.push(severity);
+    }
+
+    query += " AND processed = 0 ORDER BY created_at DESC LIMIT ?";
+    params.push(String(limit));
+
+    try {
+      const result = await env.D1.prepare(query).bind(...params).all();
+      return new Response(JSON.stringify({ success: true, data: result.results, count: result.results.length }), {
+        headers: { "Content-Type": "application/json" },
+      });
+    } catch (err: any) {
+      return new Response(JSON.stringify({ error: "Signals query failed", message: err.message }), {
+        status: 500,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+  }
+
+  return new Response(JSON.stringify({ error: "Not found" }), {
+    status: 404,
+    headers: { "Content-Type": "application/json" },
+  });
 }

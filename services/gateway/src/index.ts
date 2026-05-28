@@ -325,6 +325,14 @@ function routeIntelligenceRequest(request: Request, env: Env): Promise<Response>
     rewrittenPath = "/v1/situations";
   } else if (rewrittenPath === "/api/v1/intelligence/agents") {
     rewrittenPath = "/health";
+  } else if (rewrittenPath === "/api/v1/intelligence/proposals") {
+    rewrittenPath = "/v1/proposals";
+  } else if (rewrittenPath.startsWith("/api/v1/intelligence/proposals/")) {
+    rewrittenPath = rewrittenPath.replace("/api/v1/intelligence/proposals/", "/v1/proposals/");
+  } else if (rewrittenPath.startsWith("/api/v1/intelligence/knowledge/")) {
+    rewrittenPath = rewrittenPath.replace("/api/v1/intelligence/knowledge/", "/v1/knowledge/");
+  } else if (rewrittenPath === "/api/v1/intelligence/knowledge") {
+    rewrittenPath = "/v1/knowledge";
   } else if (rewrittenPath.startsWith("/api/v1/intelligence/accelerator/")) {
     rewrittenPath = rewrittenPath.replace("/api/v1/intelligence/accelerator/", "/v1/accelerator/");
   }

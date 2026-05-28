@@ -94,6 +94,69 @@ account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 name = "integratewise-intelligence"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 
+[[env.production.d1_databases]]
+binding = "D1"
+database_name = "integratewise-spine-cache"
+database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
+
+[[env.production.queues.consumers]]
+queue = "intelligence-events"
+max_batch_size = 10
+max_batch_timeout = 30
+
+[[env.production.queues.consumers]]
+queue = "intelligence-act"
+max_batch_size = 10
+max_batch_timeout = 30
+
+[[env.production.queues.consumers]]
+queue = "ops-dlq"
+max_batch_size = 10
+max_batch_timeout = 30
+
+[[env.production.queues.consumers]]
+queue = "signals"
+max_batch_size = 10
+max_batch_timeout = 30
+
+[[env.production.queues.producers]]
+queue = "pipeline-process"
+binding = "PIPELINE_QUEUE"
+
+[[env.production.services]]
+binding = "CONNECTOR"
+service = "integratewise-connector"
+
+[[env.production.services]]
+binding = "WORKFLOW"
+service = "integratewise-bff"
+
+[[env.production.services]]
+binding = "KNOWLEDGE"
+service = "integratewise-knowledge"
+
+[[env.production.services]]
+binding = "PIPELINE"
+service = "integratewise-pipeline"
+
+[[env.production.services]]
+binding = "GOVERN"
+service = "integratewise-intelligence"
+
+[[env.production.secrets_store_secrets]]
+binding = "SUPABASE_URL"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "SUPABASE_URL"
+
+[[env.production.secrets_store_secrets]]
+binding = "SUPABASE_SERVICE_ROLE_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "SUPABASE_SERVICE_ROLE_KEY"
+
+[env.production.vars]
+ENABLE_SIGNALS = "true"
+LIBRARY_BASE_URL = "https://integratewise.ai"
+
 [dev]
 inspector_port = 9248
 port = 8788

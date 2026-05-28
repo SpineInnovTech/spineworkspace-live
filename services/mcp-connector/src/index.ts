@@ -10,7 +10,7 @@ import { cors } from "hono/cors";
 import { getTenantAllowedEntityTypes } from "@integratewise/connector-utils";
 import { structuredLog, getRequestId } from "./lib/logging";
 import { toolsHandler, invokeHandler } from "./handlers/tools";
-import { codaPageHandler } from "./handlers/coda-proxy";
+// Coda proxy removed — Coda is a connector, not an MCP tool. See D2026-05-27-001.
 import { createMcpServer, type McpActor } from "./mcp-server";
 import { handleMcpRequest } from "./mcp-transport";
 
@@ -33,8 +33,11 @@ type Bindings = {
   // Optional: tenant Spine config for context ingestion scoping (HARDENING_AND_WIRING.md §7)
   SUPABASE_URL?: string;
   SUPABASE_SERVICE_ROLE_KEY?: string;
-  // Optional: Figma Personal Access Token for figma.* tools (set via wrangler secret put FIGMA_ACCESS_TOKEN)
+  // LEGACY: figma.* tools removed from MCP. Figma is a connector, not a Spine tool.
   FIGMA_ACCESS_TOKEN?: string;
+  // Spine-native routing
+  INTELLIGENCE_URL?: string;
+  SERVICE_SECRET?: string;
 };
 
 type Variables = {
@@ -707,8 +710,7 @@ app.post("/v1/mcp/capture_session", async (c) => {
 // CODA PROXY — ops dashboard reads Coda page content (read-only)
 // ============================================================================
 
-// POST /coda/page — { doc_id, page_id } → proxies to Coda API
-app.post('/coda/page', (c) => codaPageHandler(c as any))
+// Coda proxy removed per D2026-05-27-001. Coda is a connector, not an MCP tool.
 
 // ============================================================================
 // STANDARD MCP PROTOCOL ENDPOINT

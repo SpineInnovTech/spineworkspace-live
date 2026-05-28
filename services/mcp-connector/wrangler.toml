@@ -84,6 +84,32 @@ binding = "KNOWLEDGE_QUEUE"
 queue = "pipeline-process"
 binding = "PIPELINE_QUEUE"
 
+[[env.production.secrets_store_secrets]]
+binding = "SUPABASE_URL"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "SUPABASE_URL"
+
+[[env.production.secrets_store_secrets]]
+binding = "SUPABASE_SERVICE_ROLE_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "SUPABASE_SERVICE_ROLE_KEY"
+
+[[env.production.d1_databases]]
+binding = "DB"
+database_name = "integratewise-spine-cache"
+database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
+
+[[env.production.services]]
+binding = "KNOWLEDGE"
+service = "integratewise-knowledge"
+
+[[env.production.services]]
+binding = "CONTINUITY"
+service = "integratewise-continuity"
+
+[env.production.vars]
+ENVIRONMENT = "production"
+
 [dev]
 inspector_port = 9252
 port = 8792
