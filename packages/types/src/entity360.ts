@@ -107,8 +107,8 @@ export interface Entity360Signal {
   evidence: Entity360Evidence[];
   confidence: number;
   created_at: string;
-  /** Source: "pipeline" (Flow A) or "ai" (Flow C) */
-  generated_by: "pipeline" | "ai" | "python_intelligence";
+  /** Source: "pipeline" (Flow A), "ai" (Flow C), or "typescript_intelligence" (SignalAnalyzer) */
+  generated_by: "pipeline" | "ai" | "typescript_intelligence";
 }
 
 export interface Entity360Evidence {

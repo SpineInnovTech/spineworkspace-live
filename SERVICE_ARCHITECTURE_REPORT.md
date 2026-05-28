@@ -285,14 +285,14 @@
 
 ## 11. INTELLIGENCE SERVICE (services/intelligence/)
 
-**Files:** src/index.ts, src/python-client.ts, src/intelligence.test.ts
-**What it does:** Consolidated Intelligence Worker that merges think + act + govern + agents + cognitive-brain. Routes requests to appropriate sub-service. Processes signal queue messages with AI analysis (via Python Intelligence service), manages HITL approval workflows, and handles intelligence event processing.
+**Files:** src/index.ts, src/signal-analyzer.ts, src/intelligence.test.ts
+**What it does:** Consolidated Intelligence Worker that merges think + act + govern + agents + cognitive-brain. Routes requests to appropriate sub-service. Processes signal queue messages with TypeScript-native signal analysis (via SignalAnalyzer from @integratewise/types), manages HITL approval workflows, and handles intelligence event processing.
 
-**Imports:** Imports think/act/govern/agents sub-services directly, ./python-client
+**Imports:** Imports think/act/govern/agents sub-services directly, SignalAnalyzer from @integratewise/types
 **Database:** Supabase (REST API for actions, signals) + D1 (entity360_cache)
 **Tables READ:** entity360_cache (D1), actions, signals (Supabase)
 **Tables WRITE:** actions (Supabase), signals (Supabase)
-**External APIs:** Python Intelligence service (via PYTHON_INTELLIGENCE_URL)
+**External APIs:** OpenRouter (optional, via OPENROUTER_API_KEY for S7 sanity checks)
 **Routes:** (Delegates to sub-services based on path)
 - /health
 - /act/* → actApp
@@ -420,7 +420,7 @@
 **Database:** Supabase (REST API + @supabase/supabase-js for quarantine, identity resolution) + KV (SCHEMA_CACHE)
 **Tables READ:** pipeline_quarantine, spine_schema_registry, identity resolution tables
 **Tables WRITE:** pipeline_quarantine (Supabase)
-**External APIs:** Python Intelligence service (optional, via PYTHON_INTELLIGENCE_URL)
+**External APIs:** OpenRouter (optional, via OPENROUTER_API_KEY for S7 sanity checks)
 **Routes:**
 - GET /health
 - GET /api/v1/pipeline/status — Pipeline status
@@ -551,7 +551,7 @@
 **Database:** Supabase (REST API for signals, situations, action_proposals) + D1 (edge cache)
 **Tables READ:** signals, situations, action_proposals, entity360_cache (D1)
 **Tables WRITE:** action_proposals (via Supabase)
-**External APIs:** Python Intelligence service (via PYTHON_INTELLIGENCE_URL), OpenAI/OpenRouter (via OPENAI_API_KEY/OPENROUTER_API_KEY)
+**External APIs:** OpenRouter (optional, via OPENROUTER_API_KEY for S7 sanity checks), OpenAI/OpenRouter (via OPENAI_API_KEY/OPENROUTER_API_KEY)
 **Routes:**
 - GET /health
 - GET /v1/signals — Signals feed
@@ -607,7 +607,7 @@
 **Database:** Supabase (REST API + createClient for spine queries, schema registry) + D1 (ANALYTICS_DB for analytics) + KV (CONNECTION_META, RATE_LIMIT, CONNECTOR_STATUS)
 **Tables READ:** spine_schema_registry, connectors, tenant_spine_config, tenant_onboarding_state, entities (public + schema-specific)
 **Tables WRITE:** tenant_spine_config, tenant_onboarding_state, spine_schema_registry
-**External APIs:** Python Intelligence service (via PYTHON_INTELLIGENCE_URL)
+**External APIs:** OpenRouter (optional, via OPENROUTER_API_KEY for S7 sanity checks)
 **Routes:**
 - GET /health
 - POST /api/v1/workspace/initialize — Initialize workspace

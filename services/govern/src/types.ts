@@ -4,14 +4,19 @@ import { z } from "zod";
 // Environment Bindings
 // ============================================================================
 export interface Env {
-  DATABASE_URL: string;
-  // v3.6: D1 is edge cache only. Supabase PostgreSQL is SINGLE SOURCE OF TRUTH
+  // v3.6: D1 is the edge-local governance queue (proposals, audit log).
+  // Supabase PostgreSQL remains SINGLE SOURCE OF TRUTH for canonical memory.
+  D1: D1Database;
   SUPABASE_URL: string;
   SUPABASE_SERVICE_KEY: string;
   CACHE: KVNamespace;
   ENVIRONMENT: string;
   SIGNATURE_KEY: string; // Trust Layer Secret
   SERVICE_SECRET?: string; // Best Practice: Service-to-service auth
+
+  // DEPRECATED: Only policies.ts and workflow.ts still use DATABASE_URL.
+  // These will migrate to D1 in a follow-up. Do not use for new code.
+  DATABASE_URL?: string;
 
   // Service bindings (v3.6 Section 19.3-19.4)
   ACT?: Fetcher;

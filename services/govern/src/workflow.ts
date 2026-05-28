@@ -1,5 +1,6 @@
 import { neon } from "@neondatabase/serverless";
 import { logDecision } from "./audit";
+import type { Env } from "./types";
 
 // ============================================================================
 // Action Status Types
@@ -14,13 +15,13 @@ export type ActionStatus = "pending" | "approved" | "rejected" | "executed" | "f
  * Approve an action and update its status
  */
 export async function approveAction(
-  dbUrl: string,
+  env: Env,
   action_id: string,
   user_id: string,
   signatureKey: string,
   reason?: string
 ): Promise<void> {
-  const sql = neon(dbUrl);
+  const sql = neon(env.DATABASE_URL!);
 
   // Get the action details first
   const actionResult = await sql`
@@ -54,7 +55,7 @@ export async function approveAction(
 
   // Log to governance audit log
   await logDecision(
-    dbUrl,
+    env,
     {
       tenant_id: action.tenant_id,
       action_id: action_id,
@@ -75,13 +76,13 @@ export async function approveAction(
  * Reject an action and update its status
  */
 export async function rejectAction(
-  dbUrl: string,
+  env: Env,
   action_id: string,
   user_id: string,
   signatureKey: string,
   reason: string
 ): Promise<void> {
-  const sql = neon(dbUrl);
+  const sql = neon(env.DATABASE_URL!);
 
   // Get the action details first
   const actionResult = await sql`
@@ -115,7 +116,7 @@ export async function rejectAction(
 
   // Log to governance audit log
   await logDecision(
-    dbUrl,
+    env,
     {
       tenant_id: action.tenant_id,
       action_id: action_id,
@@ -136,11 +137,11 @@ export async function rejectAction(
  * Get pending actions for a tenant that require approval
  */
 export async function getPendingActions(
-  dbUrl: string,
+  env: Env,
   tenant_id: string,
   limit: number = 50
 ): Promise<any[]> {
-  const sql = neon(dbUrl);
+  const sql = neon(env.DATABASE_URL!);
 
   const result = await sql`
     SELECT 
@@ -178,7 +179,7 @@ export async function getPendingActions(
  * Get action history for a tenant
  */
 export async function getActionHistory(
-  dbUrl: string,
+  env: Env,
   tenant_id: string,
   filters: {
     status?: ActionStatus;
@@ -189,7 +190,7 @@ export async function getActionHistory(
     offset?: number;
   } = {}
 ): Promise<any[]> {
-  const sql = neon(dbUrl);
+  const sql = neon(env.DATABASE_URL!);
   const limit = filters.limit || 100;
   const offset = filters.offset || 0;
 

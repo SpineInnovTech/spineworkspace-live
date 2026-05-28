@@ -1,4 +1,5 @@
 # IntegrateWise — 4-Day Consolidation Report
+
 > Period: May 8–12, 2026  
 > Author: Hermes Agent (Operator)  
 > Status: LIVE ENVIRONMENT — all changes require PR + approval
@@ -9,15 +10,17 @@
 
 **131 MCP tools available** after reload (May 12 07:45 AM session)
 
-| Server | Transport | Status | Notes |
-|--------|-----------|--------|-------|
-| `integratewise-mcp-connector` | HTTP (CF Worker) | ✅ Connected | 12 tools: kb.*, figma.* |
-| `google-workspace` | Stdio (npx) | 🔄 Reconnected | Needs `@dguido/google-workspace-mcp` — verify env vars |
-| `supabase` | Stdio (npx) | 🔄 Reconnected | `@supabase/mcp-server-supabase@latest` |
-| `coda` | **NEW — Stdio (npx)** | ✅ Added | `coda-mcp` npm package (fix for HTTP 401) |
+| Server                        | Transport             | Status         | Notes                                                  |
+| ----------------------------- | --------------------- | -------------- | ------------------------------------------------------ |
+| `integratewise-mcp-connector` | HTTP (CF Worker)      | ✅ Connected   | 12 tools: kb._, figma._                                |
+| `google-workspace`            | Stdio (npx)           | 🔄 Reconnected | Needs `@dguido/google-workspace-mcp` — verify env vars |
+| `supabase`                    | Stdio (npx)           | 🔄 Reconnected | `@supabase/mcp-server-supabase@latest`                 |
+| `coda`                        | **NEW — Stdio (npx)** | ✅ Added       | `coda-mcp` npm package (fix for HTTP 401)              |
 
 ### Coda Fix Applied
+
 Previous config used `url: https://coda.io/apis/mcp` with Bearer token → always 401 (OAuth2 required). Switched to stdio transport via `coda-mcp` npm package:
+
 ```yaml
 mcp_servers:
   coda:
@@ -34,23 +37,25 @@ mcp_servers:
 
 **All 12 workers healthy** (as of CF Wire Status, May 9):
 
-| Service | Worker Name | Health Status | Notes |
-|---------|------------|---------------|-------|
-| mcp-connector | integratewise-mcp-connector | ✅ 200 | v2.0.0-semantic, 12 tools |
-| act | integratewise-act | ✅ 200 | |
-| connector | integratewise-connector | ✅ 200 | |
-| gateway | integratewise-gateway | ✅ 200 | |
-| think | integratewise-think | ✅ 200 | ⚠️ Check config (per AGENTS.md) |
-| knowledge | integratewise-knowledge | ✅ 200 | |
-| normalizer | integratewise-normalizer | ✅ 200 | |
-| billing | integratewise-billing | ✅ 200 | |
-| loader | integratewise-loader | ⚠️ 404 | /health not found; uses / |
-| workflow | integratewise-bff | ✅ 200 | |
-| govern | integratewise-govern | ✅ 200 | |
-| pipeline | integratewise-pipeline | ✅ 200 | |
+| Service       | Worker Name                 | Health Status | Notes                           |
+| ------------- | --------------------------- | ------------- | ------------------------------- |
+| mcp-connector | integratewise-mcp-connector | ✅ 200        | v2.0.0-semantic, 12 tools       |
+| act           | integratewise-act           | ✅ 200        |                                 |
+| connector     | integratewise-connector     | ✅ 200        |                                 |
+| gateway       | integratewise-gateway       | ✅ 200        |                                 |
+| think         | integratewise-think         | ✅ 200        | ⚠️ Check config (per AGENTS.md) |
+| knowledge     | integratewise-knowledge     | ✅ 200        |                                 |
+| normalizer    | integratewise-normalizer    | ✅ 200        |                                 |
+| billing       | integratewise-billing       | ✅ 200        |                                 |
+| loader        | integratewise-loader        | ⚠️ 404        | /health not found; uses /       |
+| workflow      | integratewise-bff           | ✅ 200        |                                 |
+| govern        | integratewise-govern        | ✅ 200        |                                 |
+| pipeline      | integratewise-pipeline      | ✅ 200        |                                 |
 
 ### ⛔ CF Access — 403 BLOCKED
+
 Direct HTTP to pipeline worker returns 403. Service token in `~/.iw/secrets.env` exists but is NOT whitelisted in CF Access Application Policy. This blocks:
+
 - Continuity scripts (session read/write to Spine)
 - Any external Spine read/write from Hermes
 - Token helper works but HTTP calls fail at CF Access layer
@@ -58,6 +63,7 @@ Direct HTTP to pipeline worker returns 403. Service token in `~/.iw/secrets.env`
 **Fix required:** CF Dashboard → Zero Trust → Access → Applications → `connect-a1b.workers.dev` → Add Service Auth rule.
 
 ### ⛔ Wrangler — NOT AUTHENTICATED
+
 - No OAuth session (`wrangler whoami` fails)
 - No `CLOUDFLARE_API_TOKEN` set
 - Can't deploy, can't inspect secrets store
@@ -69,16 +75,17 @@ Direct HTTP to pipeline worker returns 403. Service token in `~/.iw/secrets.env`
 
 ### What's Built (all in `services/govern/`)
 
-| Component | File | Lines | Status |
-|-----------|------|-------|--------|
-| API Routes | `index.ts` | 630 | ✅ Complete |
-| Types & Schemas | `types.ts` | 136 | ✅ Complete |
-| Policy CRUD + Engine | `policies.ts` | 370 | ✅ Complete |
-| Workflow (approve/reject/pending) | `workflow.ts` | 239 | ✅ Complete |
-| Governance Rules Engine | `governance-engine.ts` | 483 | ✅ Complete |
-| Audit + HMAC Signatures | `audit.ts` | 265 | ✅ Complete |
+| Component                         | File                   | Lines | Status      |
+| --------------------------------- | ---------------------- | ----- | ----------- |
+| API Routes                        | `index.ts`             | 630   | ✅ Complete |
+| Types & Schemas                   | `types.ts`             | 136   | ✅ Complete |
+| Policy CRUD + Engine              | `policies.ts`          | 370   | ✅ Complete |
+| Workflow (approve/reject/pending) | `workflow.ts`          | 239   | ✅ Complete |
+| Governance Rules Engine           | `governance-engine.ts` | 483   | ✅ Complete |
+| Audit + HMAC Signatures           | `audit.ts`             | 265   | ✅ Complete |
 
 ### Architecture (verified from code)
+
 ```
 Signal (Think) → persist action_proposal → actions table (pending_approval)
      ↓
@@ -101,7 +108,9 @@ Learn: Think receives outcome feedback → pattern extraction → decision_memor
 4. **`SIGNATURE_KEY` unknown** — audit entries use HMAC-SHA256 signing; secret must be in CF secrets store (can't verify without wrangler auth).
 
 ### Act Service (`services/act/`) — FULLY IMPLEMENTED ✅
+
 476 lines, complete implementation with:
+
 - Dual path: HITL (`action_id`) + Think (`action_proposal_id`)
 - Mandatory approval token validation
 - Governance double-check via service binding
@@ -115,6 +124,7 @@ Learn: Think receives outcome feedback → pattern extraction → decision_memor
 ## 4. Think Service (`services/think/`) — 1258 lines
 
 ### Capabilities
+
 - **Signals API** — `/v1/signals` — query spine signals by tenant + band
 - **Success Intelligence** — `/v1/success/intelligence` — domain-specific signal routing across 9 routes (renewals, risks, support, usage, technical health, tasks, stakeholders, integrations, AI insights)
 - **Analyze** — `/v1/think/analyze` — on-demand entity analysis via SignalEngine
@@ -125,15 +135,17 @@ Learn: Think receives outcome feedback → pattern extraction → decision_memor
 - **Twin 360** — `/v1/twin/360/:entityId` — entity 360 + trigger evaluation
 - **Queue Handler** — processes async events, persists HITL actions to Supabase
 
-### Python Intelligence (LEGACY — DO NOT USE)
-- Code references `PYTHON_INTELLIGENCE_URL` env var for `/api/v1/analyze/health` and `/api/v1/analyze/churn`
-- **ZERO PYTHON rule applies** — these fallbacks must be replaced with TS equivalents
+### Python Intelligence (REMOVED — May 27, 2026)
+
+- All `PYTHON_INTELLIGENCE_URL` references removed. `SignalAnalyzer` (TypeScript-native) is the canonical replacement, exported from `@integratewise/types`.
+- **ZERO PYTHON rule fully enforced** — `services/intelligence/src/python-client.ts` deleted. All workers import from `@integratewise/types`.
 
 ---
 
 ## 5. Workflow Service (`services/workflow/`)
 
 ### Live Endpoints Verified
+
 - Workspace initialization, tenant config, knowledge-read-policy, AI context URLs
 - Connector registration, dashboard, projections, readiness
 - HITL queue (Durable Object), signal stream, presence, rooms
@@ -150,6 +162,7 @@ Learn: Think receives outcome feedback → pattern extraction → decision_memor
 ## 7. Git Status — Uncommitted Changes
 
 ### Modified (must commit or stash before deploy)
+
 ```
 M  .gitignore
 M  AGENTS.md
@@ -163,6 +176,7 @@ M  services/spine-v2/src/index.ts
 ```
 
 ### Untracked (new files)
+
 ```
 ?? .envrc
 ?? .hermes/
@@ -197,9 +211,9 @@ M  services/spine-v2/src/index.ts
 
 ## 8. Cron Jobs
 
-| Job | Schedule | Status | Notes |
-|-----|----------|--------|-------|
-| `iw-memory-triage` (85b6b37d) | 9:00 AM IST daily (`0 9 * * *`) | ✅ Running | Script mode, no agent. Last run OK (May 12 06:10) |
+| Job                                | Schedule                           | Status     | Notes                                                                                         |
+| ---------------------------------- | ---------------------------------- | ---------- | --------------------------------------------------------------------------------------------- |
+| `iw-memory-triage` (85b6b37d)      | 9:00 AM IST daily (`0 9 * * *`)    | ✅ Running | Script mode, no agent. Last run OK (May 12 06:10)                                             |
 | `IW Daily Ops Briefing` (e78cb491) | 10:30 AM IST daily (`30 10 * * *`) | ✅ Running | Claude Sonnet 4.6 via Copilot. Delivers to Telegram `@IWHermesOpsBot` (`telegram:5753113905`) |
 
 ---
@@ -207,36 +221,40 @@ M  services/spine-v2/src/index.ts
 ## 9. Prioritized Action List
 
 ### 🟢 RESOLVED (May 12)
-| # | Action | Owner | Status |
-|---|--------|-------|--------|
-| 1 | CF Access: whitelist service token for `connect-a1b.workers.dev` | Nirmal (CF dashboard) | ✅ Fixed |
-| 2 | Wrangler auth: `wrangler login` or API token | Nirmal | ✅ Fixed |
+
+| #   | Action                                                           | Owner                 | Status   |
+| --- | ---------------------------------------------------------------- | --------------------- | -------- |
+| 1   | CF Access: whitelist service token for `connect-a1b.workers.dev` | Nirmal (CF dashboard) | ✅ Fixed |
+| 2   | Wrangler auth: `wrangler login` or API token                     | Nirmal                | ✅ Fixed |
 
 ### 🟡 HIGH
-| # | Action | Owner | Blocker |
-|---|--------|-------|---------|
-| 3 | Coda MCP config — verify `coda-mcp` npm package works | Hermes | Already added to config, needs validation |
-| 4 | Deploy updated services (mcp-connector, spine-v2, webhooks) | Needs wrangler auth first | Uncommitted changes |
-| 5 | Seed governance policies in production DB | Needs wrangler auth first | Zero policies configured |
-| 6 | Fix `gateway.integratewise.ai` DNS CNAME | Nirmal / DNS | Custom domain not resolving |
-| 7 | **Add GitHub Copilot provider** — run `hermes auth add copilot` OAuth flow | Nirmal | OAuth device code needed |
-| 8 | **Add OpenCode provider** — signup at opencode.ai, set `OPENCODE_ZEN_API_KEY` or `OPENCODE_GO_API_KEY` | Nirmal | Account + API key needed |
+
+| #   | Action                                                                                                 | Owner                     | Blocker                                   |
+| --- | ------------------------------------------------------------------------------------------------------ | ------------------------- | ----------------------------------------- |
+| 3   | Coda MCP config — verify `coda-mcp` npm package works                                                  | Hermes                    | Already added to config, needs validation |
+| 4   | Deploy updated services (mcp-connector, spine-v2, webhooks)                                            | Needs wrangler auth first | Uncommitted changes                       |
+| 5   | Seed governance policies in production DB                                                              | Needs wrangler auth first | Zero policies configured                  |
+| 6   | Fix `gateway.integratewise.ai` DNS CNAME                                                               | Nirmal / DNS              | Custom domain not resolving               |
+| 7   | **Add GitHub Copilot provider** — run `hermes auth add copilot` OAuth flow                             | Nirmal                    | OAuth device code needed                  |
+| 8   | **Add OpenCode provider** — signup at opencode.ai, set `OPENCODE_ZEN_API_KEY` or `OPENCODE_GO_API_KEY` | Nirmal                    | Account + API key needed                  |
 
 ### 🟠 MEDIUM
-| # | Action | Owner | Blocker |
-|---|--------|-------|---------|
-| 7 | Update daily briefing cron → deliver to Telegram `@IWHermesOpsBot` chat | Hermes | Cron working but target wrong |
-| 8 | Verify `services/iw-adk-agent/` — intent and implementation | Dev team | Empty/unfinished |
-| 9 | Replace `PYTHON_INTELLIGENCE_URL` fallbacks with TS | Dev team | Violates ZERO PYTHON rule |
-| 10 | Verify HITL UI components (PendingApprovalsCard, ApprovalModal) implemented | Frontend team | Architecture docs say wired, code unverified |
-| 11 | Commit/stash git changes before any deploy | Dev | Dirty working tree |
+
+| #   | Action                                                                      | Owner         | Blocker                                                           |
+| --- | --------------------------------------------------------------------------- | ------------- | ----------------------------------------------------------------- |
+| 7   | Update daily briefing cron → deliver to Telegram `@IWHermesOpsBot` chat     | Hermes        | Cron working but target wrong                                     |
+| 8   | Verify `services/iw-adk-agent/` — intent and implementation                 | Dev team      | Empty/unfinished                                                  |
+| 9   | Replace `PYTHON_INTELLIGENCE_URL` fallbacks with TS                         | Dev team      | ✅ DONE — `SignalAnalyzer` in `@integratewise/types`, zero Python |
+| 10  | Verify HITL UI components (PendingApprovalsCard, ApprovalModal) implemented | Frontend team | Architecture docs say wired, code unverified                      |
+| 11  | Commit/stash git changes before any deploy                                  | Dev           | Dirty working tree                                                |
 
 ### 🔵 LOW
-| # | Action | Owner |
-|---|--------|-------|
-| 12 | Add `elias` MCP server (if needed) | Hermes |
-| 13 | Review `loader` service 404 on /health | Dev |
-| 14 | Document continuity scripts usage in ACTIVITY_LOG.md | Hermes |
+
+| #   | Action                                               | Owner  |
+| --- | ---------------------------------------------------- | ------ |
+| 12  | Add `elias` MCP server (if needed)                   | Hermes |
+| 13  | Review `loader` service 404 on /health               | Dev    |
+| 14  | Document continuity scripts usage in ACTIVITY_LOG.md | Hermes |
 
 ---
 
@@ -250,4 +268,4 @@ M  services/spine-v2/src/index.ts
 
 ---
 
-*Generated: May 12, 2026 — next update on action completion*
+_Generated: May 12, 2026 — next update on action completion_

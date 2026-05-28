@@ -6,7 +6,11 @@
     "lib": ["ES2022"],
     "moduleResolution": "bundler",
     "outDir": "./dist",
-    "rootDir": "..",
+    "rootDir": "../..",
+    "baseUrl": "../..",
+    "paths": {
+      "@integratewise/*": ["packages/*/dist"]
+    },
     "types": ["@cloudflare/workers-types"]
   },
   "include": [

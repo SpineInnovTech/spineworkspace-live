@@ -10,6 +10,7 @@ import {
   type RoleLens,
   type SuccessIntelligenceItem,
   type SuccessIntelligenceResponse,
+  SignalAnalyzer,
 } from "@integratewise/types";
 
 type Bindings = {
@@ -492,31 +493,28 @@ app.get("/v1/accelerator/health-score", async (c) => {
 
     let score = 78;
     let trend = "neutral";
-    const pythonUrl = (c.env as any).PYTHON_INTELLIGENCE_URL;
 
-    if (pythonUrl) {
-      try {
-        const aiRes = await fetch(`${pythonUrl}/api/v1/analyze/health`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            account_id: entityId || tenantId,
-            metrics: { signals: results.length },
-          }),
-        });
-        if (aiRes.ok) {
-          const ai = (await aiRes.json()) as any;
-          score = ai.overall_score ?? score;
-          trend =
-            ai.health_status === "healthy"
-              ? "improving"
-              : ai.health_status === "critical"
-                ? "declining"
-                : "stable";
-        }
-      } catch {
-        /* fall back to heuristic */
-      }
+    // TypeScript-native signal analysis — zero Python dependency
+    const analyzer = new SignalAnalyzer();
+    const analysisResult = analyzer.analyze({
+      signal_id: crypto.randomUUID(),
+      tenant_id: tenantId,
+      entity_type: "account",
+      entity_id: entityId || tenantId,
+      hydration_bucket: "B7",
+      entity_data: {
+        health_score: results.length > 0 ? Math.min(100, 60 + results.length * 3) : 78,
+      },
+    });
+
+    if (analysisResult.analysis.confidence > 0) {
+      score = Math.round(analysisResult.analysis.confidence * 100);
+      trend =
+        analysisResult.analysis.category === "health_decline"
+          ? "declining"
+          : analysisResult.analysis.category === "expansion_opportunity"
+            ? "improving"
+            : "stable";
     } else if (results.length > 0) {
       score = Math.min(100, 60 + results.length * 3);
       trend = "stable";
@@ -552,27 +550,22 @@ app.get("/v1/accelerator/churn-prediction", async (c) => {
     );
 
     let riskScore = 22;
-    const pythonUrl = (c.env as any).PYTHON_INTELLIGENCE_URL;
 
-    if (pythonUrl) {
-      try {
-        const aiRes = await fetch(`${pythonUrl}/api/v1/analyze/churn`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            customer_id: entityId || tenantId,
-            usage_data: {},
-            support_tickets: results.length,
-            feature_adoption_score: 50,
-          }),
-        });
-        if (aiRes.ok) {
-          const ai = (await aiRes.json()) as any;
-          riskScore = Math.round((ai.churn_probability ?? 0.22) * 100);
-        }
-      } catch {
-        /* fall back to heuristic */
-      }
+    // TypeScript-native churn risk via SignalAnalyzer
+    const churnAnalyzer = new SignalAnalyzer();
+    const churnResult = churnAnalyzer.analyze({
+      signal_id: crypto.randomUUID(),
+      tenant_id: tenantId,
+      entity_type: "account",
+      entity_id: entityId || tenantId,
+      hydration_bucket: "B7",
+      entity_data: {
+        health_score: results.length > 0 ? Math.max(20, 80 - results.length * 8) : 78,
+      },
+    });
+
+    if (churnResult.analysis.category === "churn_risk" && churnResult.analysis.confidence > 0) {
+      riskScore = Math.round(churnResult.analysis.confidence * 100);
     } else if (results.length > 0) {
       riskScore = Math.min(85, 20 + results.length * 8);
     }

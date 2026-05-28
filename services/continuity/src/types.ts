@@ -1,21 +1,21 @@
 /**
  * Continuity Service — Types
  *
- * CouchDB conversational memory layer for IntegrateWise.
- * Stores ephemeral session events before governance promotion.
+ * Supabase-backed conversational memory layer.
+ * Session events, containers, and checkpoints.
  */
 
 // ─── Core Event Types ───────────────────────────────────────────────────────
 
 export type EventType =
-  | "cognition.event"      // AI reasoning / twin output
-  | "entity.event"         // Entity mutation observation
-  | "governance.event"     // Approval / rejection / decision
-  | "workflow.event"       // Automation execution trace
-  | "communication.event"  // Messages / emails / chats
-  | "continuity.event"     // Long-term memory reference
-  | "system.event"         // Deployments / errors / runtime
-  | "decision.event";      // Durable organizational decision
+  | "cognition.event"
+  | "entity.event"
+  | "governance.event"
+  | "workflow.event"
+  | "communication.event"
+  | "continuity.event"
+  | "system.event"
+  | "decision.event";
 
 export type SessionStatus = "active" | "paused" | "closed" | "promoting";
 
@@ -28,44 +28,15 @@ export type TriageOutcome =
   | "generate_projection"
   | "archive";
 
-// ─── CouchDB Documents ──────────────────────────────────────────────────────
+// ─── Database Row Types ─────────────────────────────────────────────────────
 
-export interface CouchDocument {
-  _id: string;
-  _rev?: string;
-  _deleted?: boolean;
-  _exp?: number; // TTL timestamp (seconds since epoch)
-  type: string;
+/**
+ * Session container — lifecycle index for a conversation.
+ * Maps to memory.session_containers.
+ */
+export interface SessionContainer {
+  id: string;
   tenant_id: string;
-  created_at: string;
-}
-
-/**
- * Individual event within a session.
- * Append-only. Never mutated.
- */
-export interface SessionEvent extends CouchDocument {
-  type: EventType;
-  session_id: string;
-  user_id: string;
-  account_id?: string;
-  timestamp: string;
-  source: string; // e.g., "twin:claude", "user:web", "integration:hubspot"
-  content: unknown; // Event-specific payload
-  metadata?: Record<string, unknown>;
-  lineage?: {
-    parent_event_id?: string;
-    root_session_id?: string;
-    promoted_to?: string; // ID in Postgres if promoted
-  };
-}
-
-/**
- * Session container — lightweight index of a conversation.
- * Updated on each new event (not append-only, but small).
- */
-export interface SessionContainer extends CouchDocument {
-  type: "session.container";
   user_id: string;
   account_id?: string;
   started_at: string;
@@ -76,35 +47,58 @@ export interface SessionContainer extends CouchDocument {
   summary?: string;
   triage_status?: "pending" | "in_review" | "approved" | "rejected";
   triage_outcome?: TriageOutcome;
+  metadata: Record<string, unknown>;
+  created_at: string;
+  updated_at: string;
 }
 
 /**
- * Continuity checkpoint — periodic snapshot of session state
- * for fast resumption without replaying all events.
+ * Individual event within a session.
+ * Append-only. Maps to memory.session_events.
  */
-export interface ContinuityCheckpoint extends CouchDocument {
-  type: "continuity.checkpoint";
+export interface SessionEvent {
+  id: string;
+  tenant_id: string;
+  session_id: string;
+  user_id: string;
+  account_id?: string;
+  event_type: EventType;
+  source: string;
+  content: Record<string, unknown>;
+  metadata: Record<string, unknown>;
+  lineage: Record<string, unknown>;
+  seq?: number;
+  created_at: string;
+}
+
+/**
+ * Continuity checkpoint — periodic snapshot for fast resumption.
+ * Maps to memory.continuity_checkpoints.
+ */
+export interface ContinuityCheckpoint {
+  id: string;
+  tenant_id: string;
   session_id: string;
   user_id: string;
   checkpoint_at: string;
-  event_range: { from: string; to: string }; // event _id range
-  compressed_state: string; // JSON-stringified state summary
-  model_context_window?: string; // For AI session resumption
+  event_range: { from: string; to: string };
+  compressed_state?: string;
+  model_context_window?: string;
+  created_at: string;
 }
 
 // ─── Service Types ──────────────────────────────────────────────────────────
 
 export interface ContinuityConfig {
-  couchDbUrl: string;
-  couchDbUser: string;
-  couchDbPassword: string;
+  supabaseUrl: string;
+  supabaseServiceKey: string;
   defaultTtlDays: number;
   maxEventsPerSession: number;
-  checkpointInterval: number; // events between checkpoints
+  checkpointInterval: number;
 }
 
 export interface WriteEventRequest {
-  session_id?: string; // Omit to auto-create
+  session_id?: string;
   type: EventType;
   user_id: string;
   account_id?: string;
@@ -117,7 +111,6 @@ export interface WriteEventRequest {
 export interface WriteEventResponse {
   event_id: string;
   session_id: string;
-  rev: string;
   checkpoint_created?: string;
 }
 
@@ -126,7 +119,7 @@ export interface SessionQuery {
   account_id?: string;
   status?: SessionStatus;
   tags?: string[];
-  since?: string; // ISO timestamp
+  since?: string;
   until?: string;
   limit?: number;
   offset?: number;

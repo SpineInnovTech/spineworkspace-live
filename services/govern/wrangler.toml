@@ -24,6 +24,13 @@ binding = "DATABASE_URL"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "DATABASE_URL"
 
+# D1: Edge-local governance queue (proposals, audit log)
+# Canonical memory remains in Supabase. D1 is for fast edge reads/writes.
+[[d1_databases]]
+binding = "D1"
+database_name = "integratewise-spine-cache"
+database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
+
 # REMOVED: queue consumer for "ops-dlq" — consolidated worker
 # (integratewise-intelligence) is the sole consumer. See: services/intelligence/wrangler.toml
 

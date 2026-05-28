@@ -53,7 +53,7 @@ integratewise/
 │   └── ...
 ├── docs/                    # Code-derived docs (README, API_ROUTES, GETTING_STARTED, ARCHITECTURE)
 ├── scripts/                 # Deployment & utility scripts
-├── sql-migrations/          # Supabase PostgreSQL migrations
+├── _archived/sql-migrations/ # ARCHIVED — legacy migration iterations (v1–v2). Not part of live schema.
 ├── public/                  # Static assets + No-Hallucination Library (llm.txt, context.json, .well-known/ai-context.json; see public/NO_HALLUCINATION_LIBRARY.md)
 ├── configs/                 # Build configs (turbo, pnpm)
 ├── doppler.yaml             # Secret management config

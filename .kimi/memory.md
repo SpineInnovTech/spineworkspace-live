@@ -85,6 +85,54 @@ Legacy docs:
 
 ---
 
+## NEW — At-Risk Brief (Track 1)
+
+- `apps/web/src/hooks/use-proposals.ts` — React Query hook for D1 governance queue
+- `apps/web/src/lib/proposals-api.ts` — API client for /api/v1/intelligence/proposals
+- `apps/web/src/components/l1/domains/account-success/views/at-risk-view.tsx` — Wired to real signals + proposals
+- Backend: Gateway rewrite + Intelligence Worker routing + Govern D1 binding (all deployed)
+
+---
+
+## MCP Doctrine (D2026-05-27-001)
+
+**MCP is the universal protocol layer. Any tool. Any source. Same protocol.**
+
+```
+External tool (any) speaks MCP
+     │
+     ▼
+MCP Server (universal bridge — services/mcp-connector)
+     │
+     ▼
+Loader (fetches, source-agnostic — services/connector)
+     │
+     ▼
+Normalizer (8 stages, identity erased — services/pipeline)
+     │
+     ▼
+Spine (canonical entities, no tool identity)
+```
+
+**What MCP is NOT:**
+- NOT a HubSpot connector
+- NOT a Jira connector
+- NOT a Figma connector
+- NOT tied to any specific tool
+
+**Current violation in codebase:**
+- `services/mcp-connector/src/mcp-server.ts` hardcodes `kb.*` and `figma.*` tools
+- `packages/connectors/src/registry.ts` has `MCP_TOOLS` with tool-specific entries
+- The 30+ connectors in `packages/connectors/` are NOT exposed through MCP
+
+**Correct model:**
+- MCP server exposes tools dynamically from connector catalog
+- Each connector registers its capabilities as MCP tool schemas
+- The protocol is universal; the tool surface is generated, not hardcoded
+- Source identity dies at Normalizer. Spine never knows which tool produced the data.
+
+---
+
 ## Legacy Code Reference
 
 | Component | Path |
@@ -131,6 +179,14 @@ Legacy docs:
 - Business Ops Workbench = canonical exemplar
 - No Python policy active
 - OpenClaw triage required for all PRs
+- **MCP is universal protocol, NOT tool-specific connector** (D2026-05-27-001)
+  - Tool identity is erased at the Normalizer. Spine is canonical and tool-agnostic.
+  - Correct loop: Any tool speaks MCP → MCP Server → Loader → Normalizer → Spine.
+  - NOT "MCP re-reads HubSpot." It is "MCP re-reads. Period."
+  - Tagline: **Normalize Once, Render Anywhere.**
+- **At-Risk Brief deployed** (D2026-05-27-002)
+  - Gateway + Intelligence Worker routing /api/v1/intelligence/proposals → D1 governance queue
+  - Frontend CSAtRiskView wired to real proposals with approve/reject
 
 ---
 
@@ -154,6 +210,8 @@ Legacy docs:
 | 14 | AI Insights needed L1 popup layer | **RESOLVED** — ai-insight-popup.tsx + provider + hook built |
 | 15 | Math.random() used for fallback IDs across 4 domains | **RESOLVED** — replaced with crypto.randomUUID() |
 | 16 | Hermes worker not deployed | **RESOLVED** — ExecutionEngineDO built, KV namespace created, deployed to production |
+| 17 | MCP connector hardcodes kb.* / figma.* tools | **OPEN** — Violates universal protocol doctrine. Needs dynamic tool registration from connector catalog. |
+| 18 | At-Risk Brief not wired to live proposals | **RESOLVED** — useProposals hook + proposals-api.ts + CSAtRiskView wired. Deployed. |
 
 ---
 

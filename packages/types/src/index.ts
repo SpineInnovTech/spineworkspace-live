@@ -56,3 +56,15 @@ export * from "./wiring-constants.js";
 export * from "./schema-updater.js";
 export * from "./entity360.js";
 export * from "./pipeline-contracts.js";
+
+// ============================================================================
+// Signal Analyzer (TypeScript-native, replaces Python intelligence client)
+// ============================================================================
+
+export * from "./signal-analyzer.js";
+
+// ============================================================================
+// Governed Cognition Proposal — Twin → Ops continuity primitive
+// ============================================================================
+
+export * from "./proposal.js";

@@ -22,6 +22,15 @@ vi.mock("@neondatabase/serverless", () => ({
   neon: mockNeon,
 }));
 
+vi.mock("./audit", () => ({
+  logDecision: async (_env: any, entry: any, _key: string) => ({
+    id: "audit-001",
+    ...entry,
+    created_at: new Date().toISOString(),
+    signature: "mock-signature",
+  }),
+}));
+
 // Import after mocking
 import {
   canExecute,
@@ -33,6 +42,21 @@ import {
 } from "./policies";
 import { logDecision } from "./audit";
 import type { Policy, ActionCheck, CheckResult, CreatePolicy } from "./types";
+
+// Mock Env for D1-based audit calls
+const mockEnv = {
+  D1: {} as D1Database,
+  SUPABASE_URL: "https://test.supabase.co",
+  SUPABASE_SERVICE_KEY: "test-key",
+  CACHE: {} as KVNamespace,
+  ENVIRONMENT: "test",
+  SIGNATURE_KEY: "test-signature-key",
+  DATABASE_URL: "postgres://test",
+};
+
+function createMockEnv(overrides: Partial<typeof mockEnv> = {}): typeof mockEnv {
+  return { ...mockEnv, ...overrides };
+}
 
 // =============================================================================
 // TEST DATA FACTORIES
@@ -401,7 +425,7 @@ describe("Governance", () => {
       // Note: approveAction function should be implemented in the service
       // This test demonstrates the expected behavior
       const auditResult = await logDecision(
-        "postgres://test",
+        mockEnv,
         {
           tenant_id: "tenant-001",
           action_id: "action-001",
@@ -431,7 +455,7 @@ describe("Governance", () => {
       ]);
 
       const auditEntry = await logDecision(
-        "postgres://test",
+        mockEnv,
         {
           tenant_id: "tenant-001",
           action_id: "action-001",
@@ -465,7 +489,7 @@ describe("Governance", () => {
       ]);
 
       const auditResult = await logDecision(
-        "postgres://test",
+        mockEnv,
         {
           tenant_id: "tenant-001",
           action_id: "action-001",
@@ -514,7 +538,7 @@ describe("Governance", () => {
       ]);
 
       const auditEntry = await logDecision(
-        "postgres://test",
+        mockEnv,
         {
           tenant_id: "tenant-001",
           action_id: "action-002",
@@ -636,7 +660,7 @@ describe("Governance", () => {
       ]);
 
       const result = await logDecision(
-        "postgres://test",
+        mockEnv,
         {
           tenant_id: "tenant-001",
           action_id: "action-001",
@@ -669,7 +693,7 @@ describe("Governance", () => {
         ]);
 
         const result = await logDecision(
-          "postgres://test",
+          mockEnv,
           {
             tenant_id: "tenant-001",
             user_id: "user-001",

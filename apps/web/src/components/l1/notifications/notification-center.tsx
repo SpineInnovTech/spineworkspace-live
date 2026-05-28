@@ -137,7 +137,7 @@ function relativeTime(dateStr: string | undefined): string {
 function toInitials(source: string | undefined): string {
   if (!source) return "SY";
   if (source === "pipeline" || source === "system") return "SY";
-  if (source === "ai" || source === "python_intelligence") return "AI";
+  if (source === "ai" || source === "typescript_intelligence") return "AI";
   return (
     source
       .split(/[\s_-]+/)

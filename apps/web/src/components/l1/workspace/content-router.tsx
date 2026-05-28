@@ -421,6 +421,10 @@ function buildBizOpsMap(): Record<string, () => Promise<any>> {
     "business-intelligence": bizopsDomainModules.businessIntelligence,
     partnerships: bizopsDomainModules.partnerships,
     "knowledge-management": bizopsDomainModules.knowledgeManagement,
+    knowledge: () =>
+      import("@/components/l1/knowledge/KnowledgeWorkbench").then((m) => ({
+        default: m.KnowledgeWorkbench,
+      })),
     // Adaptive Product Views (Business Ops Surface)
     "compliance-vault": bizopsDomainModules.complianceVault,
     "vendor-guard": bizopsDomainModules.vendorGuard,
