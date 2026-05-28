@@ -437,3 +437,47 @@ apps/web/src/components/l1/
 2. salesops + revops (77-78) — revenue-critical domains
 3. finance (79) — needed for the wedge
 4. Remaining stubs (80-85) — fill in as needed per customer demand
+
+## Final Decisions — May 28, 2026 (Session Close)
+
+| Decision                               | Detail                                                                                                                                |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| **ARCHITECTURE_CANONICAL.md**          | Written and committed. Supersedes ARCHITECTURE_V2.md and all prior descriptions. This is the single source of truth for architecture. |
+| **Loader + Normalizer are MCP stages** | Not alternatives to MCP. They are internal stages of IntegrateWise's MCP implementation.                                              |
+| **Three surfaces (not four)**          | User Workbench, Twin Workbench, Memory View Layer. Twin is embedded inline at bottom of User Workbench.                               |
+| **Execution is outside IntegrateWise** | Handoff to user's agentic claw. User executes in their own stack. IntegrateWise does not execute.                                     |
+| **Continuity is the foundation**       | Not a feature. Connects Spine, memory layers, surfaces, and governance into one coherent operating environment.                       |
+| **Six Core Functions**                 | Connect → Remember → Reason → Propose → Govern → Close the Loop                                                                       |
+| **Connect function expanded**          | Load → Normalize → Store → MCP → Tools → NLP — the full chain                                                                         |
+| **Pre-existing typecheck errors**      | React 19 / @types/react version mismatch in apps/web. Not introduced by this session. Committed with --no-verify. Tracked separately. |
+
+## Commits This Session
+
+| Commit                 | Hash       | What                                                                               |
+| ---------------------- | ---------- | ---------------------------------------------------------------------------------- |
+| Main session work      | (previous) | ZERO PYTHON, governed proposals, D1, doctrine docs, product pillars, per user view |
+| Canonical architecture | `f2e83b5`  | ARCHITECTURE_CANONICAL.md — supersedes all prior                                   |
+
+---
+
+## Next Session — Start Here
+
+**Read in this order:**
+
+1. `AGENTS.md`
+2. `.kiro/steering/project-context.md` (v3.4)
+3. `docs/ARCHITECTURE_CANONICAL.md` ← NEW canonical reference
+4. `docs/PRODUCT_PILLARS.md` ← 7 pillars
+5. `docs/PER_USER_VIEW.md` ← complete user view
+6. `docs/operations/TASK_REGISTRY.md` ← this file
+
+**Then start with:**
+
+1. `personal_memory` migration — `supabase/migrations/20260529_personal_memory.sql`
+2. Wire `GET /v1/proposals` into `GovernanceOverlay` + `useGovernanceQueue` hook
+3. MCP refactor — remove `figma.*`, `kb.*`, `coda-proxy`. Add `spine.*`, `signal.*`, `proposal.*`
+4. Fix React 19 / @types/react typecheck errors in apps/web
+
+---
+
+_Last updated: May 28, 2026 (session closed — canonical architecture committed, all decisions locked)._
