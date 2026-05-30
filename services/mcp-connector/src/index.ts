@@ -29,7 +29,6 @@ type Bindings = {
   TRIAGE_BOT_API_KEY?: string; // Write-protected tools require this key
   MCP_CONNECTOR_API_KEY?: string;
   MCP_IDEMPOTENCY?: KVNamespace;
-  MCP_SERVER_URL?: string; // n8n MCP server endpoint (v3.6 Section 16.1)
   // Optional: tenant Spine config for context ingestion scoping (HARDENING_AND_WIRING.md §7)
   SUPABASE_URL?: string;
   SUPABASE_SERVICE_ROLE_KEY?: string;
