@@ -76,6 +76,40 @@ app.use("*", async (c, next) => {
   c.res.headers.set("x-request-id", requestId);
 });
 
+// Rate limiting middleware for /invoke endpoint
+app.use("/invoke", async (c, next) => {
+  const ip = c.req.header("cf-connecting-ip") || "unknown";
+  const rateLimitKey = `rate_limit:${ip}`;
+  
+  // Simple rate limiting using KV (if available)
+  if (c.env.MCP_IDEMPOTENCY) {
+    const current = await c.env.MCP_IDEMPOTENCY.get(rateLimitKey);
+    const count = current ? parseInt(current) : 0;
+    
+    if (count >= 100) { // 100 requests per minute
+      return c.json(
+        {
+          status: "error",
+          error: {
+            code: "RATE_LIMITED",
+            message: "Rate limit exceeded. Try again later.",
+          },
+        },
+        429
+      );
+    }
+    
+    // Increment counter
+    await c.env.MCP_IDEMPOTENCY.put(
+      rateLimitKey,
+      String(count + 1),
+      { expirationTtl: 60 } // 1 minute TTL
+    );
+  }
+  
+  await next();
+});
+
 // ============================================================================
 // ROOT & HEALTH ENDPOINTS
 // ============================================================================
@@ -92,9 +126,7 @@ app.get("/", (c) => {
       tools: "/tools",
       invoke: "/invoke",
       health: "/health",
-      mcpConfig: "/config/mcp-server",
     },
-    mcp_server: c.env.MCP_SERVER_URL || "https://n8n.integratewise.online/mcp",
     timestamp: new Date().toISOString(),
   });
 });
@@ -132,18 +164,14 @@ app.get("/health", (c) => {
   });
 });
 
-// MCP server configuration endpoint (v3.6 Section 16.1)
+// MCP server configuration endpoint
 app.get("/config/mcp-server", (c) => {
-  const mcpServerUrl = c.env.MCP_SERVER_URL || "https://n8n.integratewise.online/mcp";
   return c.json({
     mcp_server: {
-      url: mcpServerUrl,
-      protocol: "sse",
+      protocol: "mcp-2025-03-26",
       discovery: "standard",
       providers: ["claude", "chatgpt", "perplexity"],
-      description: "IntegrateWise canonical MCP server endpoint for AI provider integration",
-      hosted: "n8n.integratewise.online",
-      tunneled_by: "Cloudflare",
+      description: "IntegrateWise MCP server endpoint for AI provider integration",
       purpose: "Multi-system tool orchestration and connector discovery",
     },
     timestamp: new Date().toISOString(),

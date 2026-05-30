@@ -584,6 +584,50 @@ const TOOL_DEFINITIONS = [
       },
     },
   },
+  {
+    name: "memory.propose",
+    description:
+      "Submit a memory proposal to the Triage Bot queue. Nothing writes to org memory directly. All proposals require Triage Bot scoring and human approval.",
+    permissions: ["Admin", "Member"],
+    triage_bot_only: true,
+    input_schema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["tenant_id", "content_type", "title", "body"],
+      properties: {
+        tenant_id: { type: "string", minLength: 1 },
+        content_type: {
+          type: "string",
+          enum: ["decision", "commitment", "insight", "risk", "solution",
+            "preference", "relationship", "context", "pattern",
+            "error_resolution", "skill_update", "external_signal"],
+        },
+        title: { type: "string", minLength: 1 },
+        body: { type: "string", minLength: 1 },
+        target_layer: {
+          type: "string",
+          enum: ["personal", "organisational", "entity"],
+          default: "organisational",
+        },
+        target_entity_type: { type: "string" },
+        target_entity_id: { type: "string" },
+        confidence: { type: "number", minimum: 0, maximum: 1, default: 0.5 },
+        source_context: { type: "string" },
+        evidence_chain: { type: "array", items: { type: "string" } },
+        tags: { type: "array", items: { type: "string" } },
+      },
+    },
+    output_schema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["id", "status", "created_at"],
+      properties: {
+        id: { type: "string" },
+        status: { type: "string" },
+        created_at: { type: "string", format: "date-time" },
+      },
+    },
+  },
   // Figma API tools (require FIGMA_ACCESS_TOKEN)
   {
     name: "figma.get_file",
@@ -656,6 +700,427 @@ const TOOL_DEFINITIONS = [
     },
     output_schema: { type: "object", additionalProperties: true },
   },
+
+  // ════════════════════════════════════════════════════════════════════════════
+  // CONNECTOR TOOLS — External tool integrations via MCP
+  // ════════════════════════════════════════════════════════════════════════════
+
+  // ── CRM Connectors ──────────────────────────────────────────────────────
+  {
+    name: "crm.salesforce.get_contacts",
+    description: "Get contacts from Salesforce CRM.",
+    permissions: ["Admin", "Member"],
+    input_schema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["tenant_id"],
+      properties: {
+        tenant_id: { type: "string", minLength: 1 },
+        limit: { type: "integer", minimum: 1, maximum: 100, default: 50 },
+        offset: { type: "integer", minimum: 0, default: 0 },
+      },
+    },
+    output_schema: { type: "object", additionalProperties: true },
+  },
+  {
+    name: "crm.salesforce.get_accounts",
+    description: "Get accounts from Salesforce CRM.",
+    permissions: ["Admin", "Member"],
+    input_schema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["tenant_id"],
+      properties: {
+        tenant_id: { type: "string", minLength: 1 },
+        limit: { type: "integer", minimum: 1, maximum: 100, default: 50 },
+      },
+    },
+    output_schema: { type: "object", additionalProperties: true },
+  },
+  {
+    name: "crm.salesforce.get_deals",
+    description: "Get deals/opportunities from Salesforce CRM.",
+    permissions: ["Admin", "Member"],
+    input_schema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["tenant_id"],
+      properties: {
+        tenant_id: { type: "string", minLength: 1 },
+        stage: { type: "string" },
+        limit: { type: "integer", minimum: 1, maximum: 100, default: 50 },
+      },
+    },
+    output_schema: { type: "object", additionalProperties: true },
+  },
+  {
+    name: "crm.hubspot.get_contacts",
+    description: "Get contacts from HubSpot CRM.",
+    permissions: ["Admin", "Member"],
+    input_schema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["tenant_id"],
+      properties: {
+        tenant_id: { type: "string", minLength: 1 },
+        limit: { type: "integer", minimum: 1, maximum: 100, default: 50 },
+      },
+    },
+    output_schema: { type: "object", additionalProperties: true },
+  },
+  {
+    name: "crm.hubspot.get_deals",
+    description: "Get deals from HubSpot CRM.",
+    permissions: ["Admin", "Member"],
+    input_schema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["tenant_id"],
+      properties: {
+        tenant_id: { type: "string", minLength: 1 },
+        stage: { type: "string" },
+        limit: { type: "integer", minimum: 1, maximum: 100, default: 50 },
+      },
+    },
+    output_schema: { type: "object", additionalProperties: true },
+  },
+
+  // ── Email Connectors ────────────────────────────────────────────────────
+  {
+    name: "email.gmail.get_threads",
+    description: "Get email threads from Gmail.",
+    permissions: ["Admin", "Member"],
+    input_schema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["tenant_id"],
+      properties: {
+        tenant_id: { type: "string", minLength: 1 },
+        label: { type: "string", default: "INBOX" },
+        limit: { type: "integer", minimum: 1, maximum: 100, default: 20 },
+      },
+    },
+    output_schema: { type: "object", additionalProperties: true },
+  },
+  {
+    name: "email.gmail.get_messages",
+    description: "Get messages from a Gmail thread.",
+    permissions: ["Admin", "Member"],
+    input_schema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["tenant_id", "thread_id"],
+      properties: {
+        tenant_id: { type: "string", minLength: 1 },
+        thread_id: { type: "string", minLength: 1 },
+      },
+    },
+    output_schema: { type: "object", additionalProperties: true },
+  },
+  {
+    name: "email.outlook.get_messages",
+    description: "Get messages from Outlook.",
+    permissions: ["Admin", "Member"],
+    input_schema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["tenant_id"],
+      properties: {
+        tenant_id: { type: "string", minLength: 1 },
+        folder: { type: "string", default: "inbox" },
+        limit: { type: "integer", minimum: 1, maximum: 100, default: 20 },
+      },
+    },
+    output_schema: { type: "object", additionalProperties: true },
+  },
+
+  // ── Chat Connectors ─────────────────────────────────────────────────────
+  {
+    name: "chat.slack.get_channels",
+    description: "Get channels from Slack.",
+    permissions: ["Admin", "Member"],
+    input_schema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["tenant_id"],
+      properties: {
+        tenant_id: { type: "string", minLength: 1 },
+        limit: { type: "integer", minimum: 1, maximum: 100, default: 50 },
+      },
+    },
+    output_schema: { type: "object", additionalProperties: true },
+  },
+  {
+    name: "chat.slack.get_messages",
+    description: "Get messages from a Slack channel.",
+    permissions: ["Admin", "Member"],
+    input_schema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["tenant_id", "channel_id"],
+      properties: {
+        tenant_id: { type: "string", minLength: 1 },
+        channel_id: { type: "string", minLength: 1 },
+        limit: { type: "integer", minimum: 1, maximum: 100, default: 50 },
+      },
+    },
+    output_schema: { type: "object", additionalProperties: true },
+  },
+  {
+    name: "chat.teams.get_channels",
+    description: "Get channels from Microsoft Teams.",
+    permissions: ["Admin", "Member"],
+    input_schema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["tenant_id"],
+      properties: {
+        tenant_id: { type: "string", minLength: 1 },
+        limit: { type: "integer", minimum: 1, maximum: 100, default: 50 },
+      },
+    },
+    output_schema: { type: "object", additionalProperties: true },
+  },
+
+  // ── Docs Connectors ─────────────────────────────────────────────────────
+  {
+    name: "docs.notion.get_pages",
+    description: "Get pages from Notion.",
+    permissions: ["Admin", "Member"],
+    input_schema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["tenant_id"],
+      properties: {
+        tenant_id: { type: "string", minLength: 1 },
+        database_id: { type: "string" },
+        limit: { type: "integer", minimum: 1, maximum: 100, default: 50 },
+      },
+    },
+    output_schema: { type: "object", additionalProperties: true },
+  },
+  {
+    name: "docs.notion.get_databases",
+    description: "Get databases from Notion.",
+    permissions: ["Admin", "Member"],
+    input_schema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["tenant_id"],
+      properties: {
+        tenant_id: { type: "string", minLength: 1 },
+        limit: { type: "integer", minimum: 1, maximum: 100, default: 50 },
+      },
+    },
+    output_schema: { type: "object", additionalProperties: true },
+  },
+  {
+    name: "docs.googledrive.get_files",
+    description: "Get files from Google Drive.",
+    permissions: ["Admin", "Member"],
+    input_schema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["tenant_id"],
+      properties: {
+        tenant_id: { type: "string", minLength: 1 },
+        folder_id: { type: "string" },
+        limit: { type: "integer", minimum: 1, maximum: 100, default: 50 },
+      },
+    },
+    output_schema: { type: "object", additionalProperties: true },
+  },
+
+  // ── Support Connectors ──────────────────────────────────────────────────
+  {
+    name: "support.zendesk.get_tickets",
+    description: "Get tickets from Zendesk.",
+    permissions: ["Admin", "Member"],
+    input_schema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["tenant_id"],
+      properties: {
+        tenant_id: { type: "string", minLength: 1 },
+        status: { type: "string", enum: ["open", "pending", "solved", "closed"] },
+        limit: { type: "integer", minimum: 1, maximum: 100, default: 50 },
+      },
+    },
+    output_schema: { type: "object", additionalProperties: true },
+  },
+  {
+    name: "support.intercom.get_conversations",
+    description: "Get conversations from Intercom.",
+    permissions: ["Admin", "Member"],
+    input_schema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["tenant_id"],
+      properties: {
+        tenant_id: { type: "string", minLength: 1 },
+        state: { type: "string", enum: ["open", "closed"] },
+        limit: { type: "integer", minimum: 1, maximum: 100, default: 50 },
+      },
+    },
+    output_schema: { type: "object", additionalProperties: true },
+  },
+
+  // ── Finance Connectors ──────────────────────────────────────────────────
+  {
+    name: "finance.quickbooks.get_invoices",
+    description: "Get invoices from QuickBooks.",
+    permissions: ["Admin", "Member"],
+    input_schema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["tenant_id"],
+      properties: {
+        tenant_id: { type: "string", minLength: 1 },
+        status: { type: "string", enum: ["paid", "unpaid", "overdue"] },
+        limit: { type: "integer", minimum: 1, maximum: 100, default: 50 },
+      },
+    },
+    output_schema: { type: "object", additionalProperties: true },
+  },
+  {
+    name: "finance.xero.get_invoices",
+    description: "Get invoices from Xero.",
+    permissions: ["Admin", "Member"],
+    input_schema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["tenant_id"],
+      properties: {
+        tenant_id: { type: "string", minLength: 1 },
+        status: { type: "string" },
+        limit: { type: "integer", minimum: 1, maximum: 100, default: 50 },
+      },
+    },
+    output_schema: { type: "object", additionalProperties: true },
+  },
+
+  // ── GitHub Connector ────────────────────────────────────────────────────
+  {
+    name: "github.get_repos",
+    description: "Get repositories from GitHub.",
+    permissions: ["Admin", "Member"],
+    input_schema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["tenant_id"],
+      properties: {
+        tenant_id: { type: "string", minLength: 1 },
+        limit: { type: "integer", minimum: 1, maximum: 100, default: 50 },
+      },
+    },
+    output_schema: { type: "object", additionalProperties: true },
+  },
+  {
+    name: "github.get_issues",
+    description: "Get issues from a GitHub repository.",
+    permissions: ["Admin", "Member"],
+    input_schema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["tenant_id", "repo"],
+      properties: {
+        tenant_id: { type: "string", minLength: 1 },
+        repo: { type: "string", minLength: 1 },
+        state: { type: "string", enum: ["open", "closed", "all"] },
+        limit: { type: "integer", minimum: 1, maximum: 100, default: 50 },
+      },
+    },
+    output_schema: { type: "object", additionalProperties: true },
+  },
+  {
+    name: "github.get_prs",
+    description: "Get pull requests from a GitHub repository.",
+    permissions: ["Admin", "Member"],
+    input_schema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["tenant_id", "repo"],
+      properties: {
+        tenant_id: { type: "string", minLength: 1 },
+        repo: { type: "string", minLength: 1 },
+        state: { type: "string", enum: ["open", "closed", "all"] },
+        limit: { type: "integer", minimum: 1, maximum: 100, default: 50 },
+      },
+    },
+    output_schema: { type: "object", additionalProperties: true },
+  },
+
+  // ── Calendar Connectors ─────────────────────────────────────────────────
+  {
+    name: "calendar.google.get_events",
+    description: "Get events from Google Calendar.",
+    permissions: ["Admin", "Member"],
+    input_schema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["tenant_id"],
+      properties: {
+        tenant_id: { type: "string", minLength: 1 },
+        calendar_id: { type: "string", default: "primary" },
+        time_min: { type: "string", format: "date-time" },
+        time_max: { type: "string", format: "date-time" },
+        limit: { type: "integer", minimum: 1, maximum: 100, default: 50 },
+      },
+    },
+    output_schema: { type: "object", additionalProperties: true },
+  },
+  {
+    name: "calendar.outlook.get_events",
+    description: "Get events from Outlook Calendar.",
+    permissions: ["Admin", "Member"],
+    input_schema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["tenant_id"],
+      properties: {
+        tenant_id: { type: "string", minLength: 1 },
+        limit: { type: "integer", minimum: 1, maximum: 100, default: 50 },
+      },
+    },
+    output_schema: { type: "object", additionalProperties: true },
+  },
+
+  // ── Task/Project Connectors ─────────────────────────────────────────────
+  {
+    name: "project.jira.get_issues",
+    description: "Get issues from Jira.",
+    permissions: ["Admin", "Member"],
+    input_schema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["tenant_id"],
+      properties: {
+        tenant_id: { type: "string", minLength: 1 },
+        project: { type: "string" },
+        status: { type: "string" },
+        limit: { type: "integer", minimum: 1, maximum: 100, default: 50 },
+      },
+    },
+    output_schema: { type: "object", additionalProperties: true },
+  },
+  {
+    name: "project.linear.get_issues",
+    description: "Get issues from Linear.",
+    permissions: ["Admin", "Member"],
+    input_schema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["tenant_id"],
+      properties: {
+        tenant_id: { type: "string", minLength: 1 },
+        team: { type: "string" },
+        state: { type: "string" },
+        limit: { type: "integer", minimum: 1, maximum: 100, default: 50 },
+      },
+    },
+    output_schema: { type: "object", additionalProperties: true },
+  },
+
 ] as const;
 
 // ============================================================================
@@ -1836,6 +2301,67 @@ export async function searchOrg(
   return { items, count };
 }
 
+/**
+ * Tool: memory.propose
+ * Writes to D1 proposals table (Triage Bot queue). Does NOT write to org_memory directly.
+ */
+const ProposeMemoryInputSchema = z.object({
+  tenant_id: z.string().min(1),
+  content_type: z.enum([
+    "decision", "commitment", "insight", "risk", "solution",
+    "preference", "relationship", "context", "pattern",
+    "error_resolution", "skill_update", "external_signal",
+  ]),
+  title: z.string().min(1),
+  body: z.string().min(1),
+  target_layer: z.enum(["personal", "organisational", "entity"]).default("organisational"),
+  target_entity_type: z.string().optional(),
+  target_entity_id: z.string().optional(),
+  confidence: z.number().min(0).max(1).default(0.5),
+  source_context: z.string().optional(),
+  evidence_chain: z.array(z.string()).optional(),
+  tags: z.array(z.string()).optional(),
+});
+
+export async function proposeMemory(
+  input: z.infer<typeof ProposeMemoryInputSchema>,
+  env: Bindings,
+  log: Log
+): Promise<{ id: string; status: string; created_at: string }> {
+  if (!env.DB) {
+    throw new Error("D1 not configured");
+  }
+
+  const id = `prop:${Date.now().toString(36)}-${Math.random().toString(36).substring(2, 8)}`;
+  const now = new Date().toISOString();
+
+  await env.DB.prepare(
+    `INSERT INTO proposals (id, tenant_id, status, governance_level,
+     originating_entity_id, originating_entity_type, originating_signal,
+     lineage_id, action_type, action_target, action_parameters, action_description,
+     confidence, reasoning_summary, evidence_count,
+     ops_priority, ops_surface, created_at, updated_at)
+     VALUES (?, ?, 'pending_review', 'manual', ?, ?, ?, ?, 'custom', '{}', '{}', ?, ?, ?, 0, 'medium', 'queue', ?, ?)`
+  ).bind(
+    id,
+    input.tenant_id,
+    input.target_entity_id || "manual",
+    input.target_entity_type || "memory",
+    JSON.stringify({ source: "memory.propose", source_context: input.source_context, tags: input.tags }),
+    id,
+    input.title,
+    input.confidence,
+    input.body,
+    input.evidence_chain?.length || 0,
+    now,
+    now
+  ).run();
+
+  log.info("memory.propose submitted", { id, content_type: input.content_type, title: input.title });
+
+  return { id, status: "pending_review", created_at: now };
+}
+
 // ============================================================================
 // HANDLERS
 // ============================================================================
@@ -2049,6 +2575,11 @@ export async function invokeHandler(c: Context) {
       case "memory.search_org": {
         const input = SearchOrgInputSchema.parse(request.tool.arguments);
         result = await searchOrg(input, c.env as Bindings, log);
+        break;
+      }
+      case "memory.propose": {
+        const input = ProposeMemoryInputSchema.parse(request.tool.arguments);
+        result = await proposeMemory(input, c.env as Bindings, log);
         break;
       }
       case "figma.get_file":
