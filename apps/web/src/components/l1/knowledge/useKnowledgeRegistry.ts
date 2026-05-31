@@ -69,12 +69,16 @@ export function useKnowledgeRegistry(boardId: BoardId) {
         const params = new URLSearchParams({ category, limit: "100" });
         if (govFilter) params.set("governance_state", govFilter);
 
-        const { data, error } = await apiFetch<{ success: boolean; data: OrgMemoryItem[]; count: number }>(
-          `/api/v1/intelligence/knowledge/org-memory?${params.toString()}`
-        );
+        try {
+          const result = await apiFetch<{ success: boolean; data: OrgMemoryItem[]; count: number }>(
+            `/api/v1/intelligence/knowledge/org-memory?${params.toString()}`
+          );
 
-        if (!error && data?.data) {
-          results.push(...data.data);
+          if (result?.data) {
+            results.push(...result.data);
+          }
+        } catch {
+          // Skip failed category fetches
         }
       }
 
