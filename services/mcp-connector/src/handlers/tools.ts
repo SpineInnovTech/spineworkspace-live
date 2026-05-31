@@ -1121,6 +1121,96 @@ const TOOL_DEFINITIONS = [
     output_schema: { type: "object", additionalProperties: true },
   },
 
+  // ── Book of Projects (Institutional Knowledge) ──────────────────────────
+  {
+    name: "book.get_episodes",
+    description: "Get episodes from Book of Projects (institutional knowledge).",
+    permissions: ["Admin", "Member", "Viewer"],
+    input_schema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["tenant_id"],
+      properties: {
+        tenant_id: { type: "string", minLength: 1 },
+        status: { type: "string", enum: ["active", "resolved", "superseded"] },
+        limit: { type: "integer", minimum: 1, maximum: 100, default: 50 },
+      },
+    },
+    output_schema: { type: "object", additionalProperties: true },
+  },
+  {
+    name: "book.get_episode",
+    description: "Get a single episode from Book of Projects.",
+    permissions: ["Admin", "Member", "Viewer"],
+    input_schema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["tenant_id", "id"],
+      properties: {
+        tenant_id: { type: "string", minLength: 1 },
+        id: { type: "string", minLength: 1 },
+      },
+    },
+    output_schema: { type: "object", additionalProperties: true },
+  },
+  {
+    name: "book.create_episode",
+    description: "Create a new episode in Book of Projects (via Triage Bot).",
+    permissions: ["Admin"],
+    triage_bot_only: true,
+    input_schema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["tenant_id", "title", "created_by"],
+      properties: {
+        tenant_id: { type: "string", minLength: 1 },
+        title: { type: "string", minLength: 1 },
+        description: { type: "string" },
+        entity_refs: { type: "array", items: { type: "object" } },
+        created_by: { type: "string", minLength: 1 },
+      },
+    },
+    output_schema: { type: "object", additionalProperties: true },
+  },
+  {
+    name: "book.add_primitive",
+    description: "Add a primitive (fact, decision, commitment, learning) to an episode.",
+    permissions: ["Admin"],
+    triage_bot_only: true,
+    input_schema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["tenant_id", "episode_id", "type", "content", "created_by"],
+      properties: {
+        tenant_id: { type: "string", minLength: 1 },
+        episode_id: { type: "string", minLength: 1 },
+        type: { type: "string", enum: ["fact", "decision", "commitment", "learning"] },
+        content: { type: "string", minLength: 1 },
+        source: { type: "string" },
+        confidence: { type: "number", minimum: 0, maximum: 1 },
+        entity_refs: { type: "array", items: { type: "object" } },
+        created_by: { type: "string", minLength: 1 },
+      },
+    },
+    output_schema: { type: "object", additionalProperties: true },
+  },
+  {
+    name: "book.search_by_entity",
+    description: "Search episodes by entity reference.",
+    permissions: ["Admin", "Member", "Viewer"],
+    input_schema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["tenant_id", "entity_type", "entity_id"],
+      properties: {
+        tenant_id: { type: "string", minLength: 1 },
+        entity_type: { type: "string", minLength: 1 },
+        entity_id: { type: "string", minLength: 1 },
+      },
+    },
+    output_schema: { type: "object", additionalProperties: true },
+  },
+
 ] as const;
 
 // ============================================================================
@@ -2360,6 +2450,197 @@ export async function proposeMemory(
   log.info("memory.propose submitted", { id, content_type: input.content_type, title: input.title });
 
   return { id, status: "pending_review", created_at: now };
+}
+
+// ============================================================================
+// BOOK OF PROJECTS HANDLERS
+// ============================================================================
+
+/**
+ * Tool: book.get_episodes
+ */
+export async function getEpisodes(
+  input: { tenant_id: string; status?: string; limit?: number },
+  env: Bindings,
+  _log: Log
+): Promise<{ episodes: any[] }> {
+  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
+    throw new Error("Supabase not configured");
+  }
+
+  const url = new URL(`${env.SUPABASE_URL}/rest/v1/episodes`);
+  url.searchParams.set("select", "*");
+  url.searchParams.set("tenant_id", `eq.${input.tenant_id}`);
+  if (input.status) url.searchParams.set("status", `eq.${input.status}`);
+  url.searchParams.set("order", "created_at.desc");
+  url.searchParams.set("limit", String(input.limit || 50));
+
+  const response = await fetch(url.toString(), {
+    headers: {
+      apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+      Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
+    },
+  });
+
+  if (!response.ok) {
+    throw new Error(`Supabase error: ${response.status}`);
+  }
+
+  const episodes = await response.json() as any[];
+  return { episodes };
+}
+
+/**
+ * Tool: book.get_episode
+ */
+export async function getEpisode(
+  input: { tenant_id: string; id: string },
+  env: Bindings,
+  _log: Log
+): Promise<any> {
+  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
+    throw new Error("Supabase not configured");
+  }
+
+  const url = new URL(`${env.SUPABASE_URL}/rest/v1/episodes`);
+  url.searchParams.set("select", "*,primitives(*)");
+  url.searchParams.set("id", `eq.${input.id}`);
+  url.searchParams.set("tenant_id", `eq.${input.tenant_id}`);
+
+  const response = await fetch(url.toString(), {
+    headers: {
+      apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+      Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
+    },
+  });
+
+  if (!response.ok) {
+    throw new Error(`Supabase error: ${response.status}`);
+  }
+
+  const episodes = await response.json() as any[];
+  if (episodes.length === 0) throw new Error("Episode not found");
+  return episodes[0];
+}
+
+/**
+ * Tool: book.create_episode
+ */
+export async function createEpisode(
+  input: { tenant_id: string; title: string; description?: string; entity_refs?: any[]; created_by: string },
+  env: Bindings,
+  _log: Log
+): Promise<any> {
+  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
+    throw new Error("Supabase not configured");
+  }
+
+  const url = `${env.SUPABASE_URL}/rest/v1/episodes`;
+  const body = {
+    tenant_id: input.tenant_id,
+    title: input.title,
+    description: input.description || null,
+    status: 'active',
+    entity_refs: input.entity_refs || [],
+    created_by: input.created_by,
+  };
+
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: {
+      apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+      Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
+      "Content-Type": "application/json",
+      Prefer: "return=representation",
+    },
+    body: JSON.stringify(body),
+  });
+
+  if (!response.ok) {
+    throw new Error(`Supabase error: ${response.status}`);
+  }
+
+  const episodes = await response.json() as any[];
+  _log.info("book.create_episode", { id: episodes[0].id, title: input.title });
+  return episodes[0];
+}
+
+/**
+ * Tool: book.add_primitive
+ */
+export async function addPrimitive(
+  input: { tenant_id: string; episode_id: string; type: string; content: string; source?: string; confidence?: number; entity_refs?: any[]; created_by: string },
+  env: Bindings,
+  _log: Log
+): Promise<any> {
+  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
+    throw new Error("Supabase not configured");
+  }
+
+  const url = `${env.SUPABASE_URL}/rest/v1/primitives`;
+  const body = {
+    tenant_id: input.tenant_id,
+    episode_id: input.episode_id,
+    type: input.type,
+    content: input.content,
+    source: input.source || null,
+    confidence: input.confidence || null,
+    entity_refs: input.entity_refs || [],
+    created_by: input.created_by,
+  };
+
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: {
+      apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+      Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
+      "Content-Type": "application/json",
+      Prefer: "return=representation",
+    },
+    body: JSON.stringify(body),
+  });
+
+  if (!response.ok) {
+    throw new Error(`Supabase error: ${response.status}`);
+  }
+
+  const primitives = await response.json() as any[];
+  _log.info("book.add_primitive", { id: primitives[0].id, type: input.type, episode_id: input.episode_id });
+  return primitives[0];
+}
+
+/**
+ * Tool: book.search_by_entity
+ */
+export async function searchByEntity(
+  input: { tenant_id: string; entity_type: string; entity_id: string },
+  env: Bindings,
+  _log: Log
+): Promise<{ episodes: any[] }> {
+  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
+    throw new Error("Supabase not configured");
+  }
+
+  const url = new URL(`${env.SUPABASE_URL}/rest/v1/episodes`);
+  url.searchParams.set("select", "*");
+  url.searchParams.set("tenant_id", `eq.${input.tenant_id}`);
+  url.searchParams.set("entity_refs->>entity_type", `eq.${input.entity_type}`);
+  url.searchParams.set("entity_refs->>entity_id", `eq.${input.entity_id}`);
+  url.searchParams.set("order", "created_at.desc");
+
+  const response = await fetch(url.toString(), {
+    headers: {
+      apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+      Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
+    },
+  });
+
+  if (!response.ok) {
+    throw new Error(`Supabase error: ${response.status}`);
+  }
+
+  const episodes = await response.json() as any[];
+  return { episodes };
 }
 
 // ============================================================================
