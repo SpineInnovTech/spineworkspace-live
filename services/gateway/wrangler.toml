@@ -287,6 +287,187 @@ custom_domain = true
 [env.production.vars]
 ENABLE_SIGNALS = "true"
 
+# ─── Production secrets (NOT inherited from top level) ───
+[[env.production.secrets_store_secrets]]
+binding = "SUPABASE_URL"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "SUPABASE_URL"
+
+[[env.production.secrets_store_secrets]]
+binding = "SUPABASE_SERVICE_ROLE_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "SUPABASE_SERVICE_ROLE_KEY"
+
+[[env.production.secrets_store_secrets]]
+binding = "DATABASE_URL"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "DATABASE_URL"
+
+[[env.production.secrets_store_secrets]]
+binding = "TOKEN_ENCRYPTION_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "TOKEN_ENCRYPTION_KEY"
+
+[[env.production.secrets_store_secrets]]
+binding = "GITHUB_WEBHOOK_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "GITHUB_WEBHOOK_SECRET"
+
+[[env.production.secrets_store_secrets]]
+binding = "HUBSPOT_WEBHOOK_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "HUBSPOT_WEBHOOK_SECRET"
+
+[[env.production.secrets_store_secrets]]
+binding = "SALESFORCE_WEBHOOK_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "SALESFORCE_WEBHOOK_SECRET"
+
+[[env.production.secrets_store_secrets]]
+binding = "STRIPE_WEBHOOK_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "STRIPE_WEBHOOK_SECRET"
+
+[[env.production.secrets_store_secrets]]
+binding = "RAZORPAY_WEBHOOK_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "RAZORPAY_WEBHOOK_SECRET"
+
+[[env.production.secrets_store_secrets]]
+binding = "SLACK_SIGNING_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "SLACK_SIGNING_SECRET"
+
+[[env.production.secrets_store_secrets]]
+binding = "HUBSPOT_CLIENT_ID"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "HUBSPOT_CLIENT_ID"
+
+[[env.production.secrets_store_secrets]]
+binding = "HUBSPOT_CLIENT_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "HUBSPOT_CLIENT_SECRET"
+
+[[env.production.secrets_store_secrets]]
+binding = "SALESFORCE_CLIENT_ID"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "SALESFORCE_CLIENT_ID"
+
+[[env.production.secrets_store_secrets]]
+binding = "SALESFORCE_CLIENT_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "SALESFORCE_CLIENT_SECRET"
+
+[[env.production.secrets_store_secrets]]
+binding = "GOOGLE_CLIENT_ID"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "GOOGLE_CLIENT_ID"
+
+[[env.production.secrets_store_secrets]]
+binding = "GOOGLE_CLIENT_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "GOOGLE_CLIENT_SECRET"
+
+[[env.production.secrets_store_secrets]]
+binding = "SLACK_CLIENT_ID"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "SLACK_CLIENT_ID"
+
+[[env.production.secrets_store_secrets]]
+binding = "SLACK_CLIENT_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "SLACK_CLIENT_SECRET"
+
+[[env.production.secrets_store_secrets]]
+binding = "GITHUB_CLIENT_ID"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "GITHUB_CLIENT_ID"
+
+[[env.production.secrets_store_secrets]]
+binding = "GITHUB_CLIENT_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "GITHUB_CLIENT_SECRET"
+
+[[env.production.secrets_store_secrets]]
+binding = "NOTION_CLIENT_ID"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "NOTION_CLIENT_ID"
+
+[[env.production.secrets_store_secrets]]
+binding = "NOTION_CLIENT_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "NOTION_CLIENT_SECRET"
+
+[[env.production.secrets_store_secrets]]
+binding = "ASANA_CLIENT_ID"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "ASANA_CLIENT_ID"
+
+[[env.production.secrets_store_secrets]]
+binding = "ASANA_CLIENT_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "ASANA_CLIENT_SECRET"
+
+[[env.production.secrets_store_secrets]]
+binding = "LINEAR_CLIENT_ID"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "LINEAR_CLIENT_ID"
+
+[[env.production.secrets_store_secrets]]
+binding = "LINEAR_CLIENT_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "LINEAR_CLIENT_SECRET"
+
+[[env.production.secrets_store_secrets]]
+binding = "JIRA_CLIENT_ID"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "JIRA_CLIENT_ID"
+
+[[env.production.secrets_store_secrets]]
+binding = "JIRA_CLIENT_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "JIRA_CLIENT_SECRET"
+
+[[env.production.secrets_store_secrets]]
+binding = "STRIPE_CLIENT_ID"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "STRIPE_CLIENT_ID"
+
+[[env.production.secrets_store_secrets]]
+binding = "STRIPE_CLIENT_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "STRIPE_CLIENT_SECRET"
+
+[[env.production.secrets_store_secrets]]
+binding = "ZENDESK_CLIENT_ID"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "ZENDESK_CLIENT_ID"
+
+[[env.production.secrets_store_secrets]]
+binding = "ZENDESK_CLIENT_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "ZENDESK_CLIENT_SECRET"
+
+[[env.production.secrets_store_secrets]]
+binding = "INTERCOM_CLIENT_ID"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "INTERCOM_CLIENT_ID"
+
+[[env.production.secrets_store_secrets]]
+binding = "INTERCOM_CLIENT_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "INTERCOM_CLIENT_SECRET"
+
+[[env.production.secrets_store_secrets]]
+binding = "ZOHO_CRM_CLIENT_ID"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "ZOHO_CRM_CLIENT_ID"
+
+[[env.production.secrets_store_secrets]]
+binding = "ZOHO_CRM_CLIENT_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "ZOHO_CRM_CLIENT_SECRET"
+
 [[env.production.services]]
 binding = "CONNECTOR"
 service = "integratewise-connector"
