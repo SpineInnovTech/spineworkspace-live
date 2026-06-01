@@ -24,14 +24,14 @@ export class Entity360Client {
   /**
    * Fetch a single Entity 360
    */
-  async get(tenantId: string, spineId: string, _layers?: string[]): Promise<Entity360 | null> {
+  async get(tenantId: string, spineId: string, _layers?: string[], queryType?: string): Promise<Entity360 | null> {
     if (this.config.db) {
-      return this.getFromD1(tenantId, spineId);
+      return this.getFromD1(tenantId, spineId, queryType);
     }
-    return this.getFromSupabase(tenantId, spineId);
+    return this.getFromSupabase(tenantId, spineId, queryType);
   }
 
-  private async getFromD1(tenantId: string, spineId: string): Promise<Entity360 | null> {
+  private async getFromD1(tenantId: string, spineId: string, queryType?: string): Promise<Entity360 | null> {
     const db = this.config.db!;
     try {
       // 1. Search in D1 domain tables in parallel
@@ -92,22 +92,35 @@ export class Entity360Client {
       ]);
 
       // 3. Merge and Rank
-      const rankedSignals = this.mergeAndRankSignals(d1Signals, sbSignals);
-      const rankedContext = this.mergeAndRankContext(d1Context, sbContext);
-      const rankedMemories = this.mergeAndRankMemories(d1Memories, sbMemories, sbOrgMemories);
-      const rankedGoals = this.mergeAndRankGoals(d1Goals, sbGoals);
+      const rankedSignals = this.mergeAndRankSignals(d1Signals, sbSignals, queryType);
+      const rankedContext = this.mergeAndRankContext(d1Context, sbContext, queryType);
+      const rankedMemories = this.mergeAndRankMemories(d1Memories, sbMemories, sbOrgMemories, queryType);
+      const rankedGoals = this.mergeAndRankGoals(d1Goals, sbGoals, queryType);
 
-      // 4. Compress to token limit (default 4000 tokens ≈ 16000 characters)
+      // 4. Compress to token limit (default 4000 tokens / 8000 for complex queries)
+      const isComplex = queryType ? (queryType.toLowerCase().includes("complex") || queryType.toLowerCase().includes("multi") || queryType.toLowerCase().includes("reconstruction")) : false;
+      const maxTokens = isComplex ? 8000 : 4000;
+
       const compressedSignals = this.compressToTokenLimit(
         rankedSignals,
-        (s) => (s.title || "") + " " + (s.description || "")
+        (s) => (s.title || "") + " " + (s.description || ""),
+        maxTokens
       );
       const compressedContext = this.compressToTokenLimit(
         rankedContext,
-        (c) => (c.title || "") + " " + (c.summary || "")
+        (c) => (c.title || "") + " " + (c.summary || ""),
+        maxTokens
       );
-      const compressedMemories = this.compressToTokenLimit(rankedMemories, (m) => m.content || "");
-      const compressedGoals = this.compressToTokenLimit(rankedGoals, (g) => g.title || "");
+      const compressedMemories = this.compressToTokenLimit(
+        rankedMemories,
+        (m) => m.content || "",
+        maxTokens
+      );
+      const compressedGoals = this.compressToTokenLimit(
+        rankedGoals,
+        (g) => g.title || "",
+        maxTokens
+      );
 
       const updatedAt =
         foundEntity.updated_at || foundEntity.created_at || new Date().toISOString();
@@ -297,7 +310,7 @@ export class Entity360Client {
     }
   }
 
-  private async getFromSupabase(tenantId: string, spineId: string): Promise<Entity360 | null> {
+  private async getFromSupabase(tenantId: string, spineId: string, queryType?: string): Promise<Entity360 | null> {
     try {
       const params: Record<string, string> = {
         spine_id: `eq.${spineId}`,
@@ -337,12 +350,42 @@ export class Entity360Client {
       const entity = entities[0];
       const entityType = entity.entity_type || "unknown";
 
-      const [signals, context, memories, goals] = await Promise.all([
+      const [signals, context, memories, sbOrgMemories, goals] = await Promise.all([
         this.fetchSignals(tenantId, spineId),
         this.fetchContext(tenantId, spineId),
         this.fetchMemories(tenantId, spineId),
+        this.fetchOrgMemoriesSupabase(tenantId, spineId),
         this.fetchGoals(tenantId, spineId),
       ]);
+
+      const rankedSignals = this.mergeAndRankSignals([], signals, queryType);
+      const rankedContext = this.mergeAndRankContext([], context, queryType);
+      const rankedMemories = this.mergeAndRankMemories([], memories, sbOrgMemories, queryType);
+      const rankedGoals = this.mergeAndRankGoals([], goals, queryType);
+
+      const isComplex = queryType ? (queryType.toLowerCase().includes("complex") || queryType.toLowerCase().includes("multi") || queryType.toLowerCase().includes("reconstruction")) : false;
+      const maxTokens = isComplex ? 8000 : 4000;
+
+      const compressedSignals = this.compressToTokenLimit(
+        rankedSignals,
+        (s) => (s.title || "") + " " + (s.description || ""),
+        maxTokens
+      );
+      const compressedContext = this.compressToTokenLimit(
+        rankedContext,
+        (c) => (c.title || "") + " " + (c.summary || ""),
+        maxTokens
+      );
+      const compressedMemories = this.compressToTokenLimit(
+        rankedMemories,
+        (m) => m.content || "",
+        maxTokens
+      );
+      const compressedGoals = this.compressToTokenLimit(
+        rankedGoals,
+        (g) => g.title || "",
+        maxTokens
+      );
 
       const updatedAt = entity.updated_at || entity.created_at || new Date().toISOString();
       const ageMs = Date.now() - new Date(updatedAt).getTime();
@@ -361,20 +404,20 @@ export class Entity360Client {
           sources: entity.source ? [entity.source] : [],
         },
         context: {
-          recent: context,
-          total_count: context.length,
+          recent: compressedContext,
+          total_count: rankedContext.length,
         },
         signals: {
-          active: signals,
-          summary: this.summarizeSignals(signals),
+          active: compressedSignals,
+          summary: this.summarizeSignals(compressedSignals),
         },
         memory: {
-          recent: memories,
-          total_count: memories.length,
+          recent: compressedMemories,
+          total_count: rankedMemories.length,
         },
         goals: {
-          active: goals,
-          health: this.computeGoalHealth(goals),
+          active: compressedGoals,
+          health: this.computeGoalHealth(compressedGoals),
         },
         relationships: { children: [], related: [] },
         meta: {
@@ -521,7 +564,7 @@ export class Entity360Client {
     }
   }
 
-  private mergeAndRankMemories(d1Memories: any[], sbMemories: any[], sbOrgMemories: any[]): any[] {
+  private mergeAndRankMemories(d1Memories: any[], sbMemories: any[], sbOrgMemories: any[], queryType?: string): any[] {
     const all = [...d1Memories, ...sbMemories, ...sbOrgMemories];
 
     // Deduplicate by content
@@ -538,21 +581,22 @@ export class Entity360Client {
       }
     }
 
+    const weights = getContextWeights(queryType);
+
     // Rank by score
     const ranked = Array.from(unique.values()).map((item) => {
       const ageDays =
         (Date.now() - new Date(item.created_at || Date.now()).getTime()) / (1000 * 60 * 60 * 24);
       const recency = Math.max(0.1, 1.0 - ageDays / 180);
       const confidence = item.confidence || 0.85;
-      // Memories get 0.4 weight
-      const score = parseFloat((0.4 * recency * confidence).toFixed(3));
+      const score = parseFloat((weights.institutional * recency * confidence).toFixed(3));
       return { ...item, relevance: score };
     });
 
     return ranked.sort((a, b) => (b.relevance || 0) - (a.relevance || 0));
   }
 
-  private mergeAndRankSignals(d1Signals: any[], sbSignals: any[]): any[] {
+  private mergeAndRankSignals(d1Signals: any[], sbSignals: any[], queryType?: string): any[] {
     const all = [...d1Signals, ...sbSignals];
 
     // Deduplicate by title + description
@@ -568,20 +612,21 @@ export class Entity360Client {
       }
     }
 
+    const weights = getContextWeights(queryType);
+
     const ranked = Array.from(unique.values()).map((item) => {
       const ageDays =
         (Date.now() - new Date(item.created_at || Date.now()).getTime()) / (1000 * 60 * 60 * 24);
       const recency = Math.max(0.1, 1.0 - ageDays / 180);
       const confidence = item.confidence || 0.8;
-      // Signals get 0.6 weight
-      const score = parseFloat((0.6 * recency * confidence).toFixed(3));
+      const score = parseFloat((weights.operational * recency * confidence).toFixed(3));
       return { ...item, relevance: score };
     });
 
     return ranked.sort((a, b) => (b.relevance || 0) - (a.relevance || 0));
   }
 
-  private mergeAndRankContext(d1Context: any[], sbContext: any[]): any[] {
+  private mergeAndRankContext(d1Context: any[], sbContext: any[], queryType?: string): any[] {
     const all = [...d1Context, ...sbContext];
 
     const unique = new Map<string, any>();
@@ -596,19 +641,20 @@ export class Entity360Client {
       }
     }
 
+    const weights = getContextWeights(queryType);
+
     const ranked = Array.from(unique.values()).map((item) => {
       const ageDays =
         (Date.now() - new Date(item.created_at || Date.now()).getTime()) / (1000 * 60 * 60 * 24);
       const recency = Math.max(0.1, 1.0 - ageDays / 180);
-      // Context documents get 0.4 weight
-      const score = parseFloat((0.4 * recency * 0.7).toFixed(3));
+      const score = parseFloat((weights.institutional * recency * 0.7).toFixed(3));
       return { ...item, relevance: score };
     });
 
     return ranked.sort((a, b) => (b.relevance || 0) - (a.relevance || 0));
   }
 
-  private mergeAndRankGoals(d1Goals: any[], sbGoals: any[]): any[] {
+  private mergeAndRankGoals(d1Goals: any[], sbGoals: any[], queryType?: string): any[] {
     const all = [...d1Goals, ...sbGoals];
 
     const unique = new Map<string, any>();
@@ -623,12 +669,13 @@ export class Entity360Client {
       }
     }
 
+    const weights = getContextWeights(queryType);
+
     const ranked = Array.from(unique.values()).map((item) => {
       const targetTime = item.target_date ? new Date(item.target_date).getTime() : Date.now();
       const remainingDays = (targetTime - Date.now()) / (1000 * 60 * 60 * 24);
       const recency = Math.max(0.1, Math.min(1.0, 1.0 - Math.abs(remainingDays) / 180));
-      // Goals get 0.6 weight
-      const score = parseFloat((0.6 * recency * 0.9).toFixed(3));
+      const score = parseFloat((weights.operational * recency * 0.9).toFixed(3));
       return { ...item, relevance: score };
     });
 
@@ -656,4 +703,18 @@ export class Entity360Client {
     }
     return result;
   }
+}
+
+// ─── Query-Type Helper ────────────────────────────────────────────────────────
+
+export function getContextWeights(queryType?: string): { operational: number; institutional: number } {
+  if (!queryType) return { operational: 0.6, institutional: 0.4 };
+  const qt = queryType.toLowerCase();
+  if (qt.includes('status')) return { operational: 0.8, institutional: 0.2 };
+  if (qt.includes('action')) return { operational: 0.5, institutional: 0.5 };
+  if (qt.includes('learning')) return { operational: 0.2, institutional: 0.8 };
+  if (qt.includes('reasoning') || qt.includes('why') || qt.includes('decision')) {
+    return { operational: 0.3, institutional: 0.7 };
+  }
+  return { operational: 0.6, institutional: 0.4 };
 }

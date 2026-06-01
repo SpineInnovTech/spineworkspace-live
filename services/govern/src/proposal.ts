@@ -129,6 +129,25 @@ function resolveOpsSurface(
 
 // ─── Triage Bot Proposal Scoring Pipeline ────────────────────────────────────
 
+export function extractKeyTerms(text: string): string[] {
+  const stopwords = new Set([
+    'the', 'a', 'an', 'is', 'was', 'are', 'were', 'in', 'on', 'at', 'to', 'for', 'of', 'with', 'and', 'or', 'but', 'not', 
+    'this', 'that', 'it', 'be', 'has', 'have', 'had', 'do', 'does', 'did', 'will', 'would', 'could', 'should', 'may', 'might'
+  ]);
+  return text.toLowerCase()
+    .replace(/[^a-z0-9\s]/g, '')
+    .split(/\s+/)
+    .filter(w => w.length > 2 && !stopwords.has(w));
+}
+
+export function jaccardSimilarity(a: string[], b: string[]): number {
+  const setA = new Set(a);
+  const setB = new Set(b);
+  const intersection = new Set([...setA].filter(x => setB.has(x)));
+  const union = new Set([...setA, ...setB]);
+  return union.size === 0 ? 0 : intersection.size / union.size;
+}
+
 export async function scoreProposal(
   db: any,
   proposal: Proposal
@@ -139,59 +158,76 @@ export async function scoreProposal(
   reasoning: string;
 }> {
   // 1. Evidence Quality (0.30)
-  let evidenceScore = 0.5; // Base score
-  if (proposal.evidence_count > 0) {
-    evidenceScore += Math.min(0.5, proposal.evidence_count * 0.1);
+  const references = new Set<string>();
+  if (proposal.originating_entity_id) references.add(proposal.originating_entity_id);
+  if (proposal.action_target?.entity_id) references.add(proposal.action_target.entity_id);
+  
+  const extraEntities = (proposal as any).linked_entities;
+  if (Array.isArray(extraEntities)) {
+    for (const id of extraEntities) {
+      if (typeof id === 'string') references.add(id);
+    }
   }
-  // Verify originating entity exists in D1
-  if (proposal.originating_entity_id && proposal.originating_entity_type) {
-    const domain = getDomainForType(proposal.originating_entity_type);
-    const tableName = `${domain}_data`;
-    try {
-      const exists = await db
-        .prepare(`SELECT 1 FROM ${tableName} WHERE id = ? LIMIT 1`)
-        .bind(proposal.originating_entity_id)
-        .first();
-      if (exists) {
-        evidenceScore += 0.2;
+  const sourceRefs = (proposal as any).source_references;
+  if (Array.isArray(sourceRefs)) {
+    for (const id of sourceRefs) {
+      if (typeof id === 'string') references.add(id);
+    }
+  }
+  const convCtx = (proposal as any).conversation_context;
+  if (Array.isArray(convCtx)) {
+    for (const id of convCtx) {
+      if (typeof id === 'string') references.add(id);
+    }
+  }
+
+  let verifiedCount = 0;
+  const totalClaimed = references.size;
+  if (totalClaimed > 0) {
+    const domains = ["decide", "build", "grow", "run", "cross"];
+    for (const id of references) {
+      let found = false;
+      for (const dom of domains) {
+        try {
+          const exists = await db
+            .prepare(`SELECT 1 FROM ${dom}_data WHERE id = ? LIMIT 1`)
+            .bind(id)
+            .first();
+          if (exists) {
+            found = true;
+            break;
+          }
+        } catch {}
       }
-    } catch {}
+      if (found) verifiedCount++;
+    }
   }
-  evidenceScore = Math.min(1.0, Math.max(0.0, evidenceScore));
+  const evidenceScore = totalClaimed === 0 ? 0.30 : verifiedCount / totalClaimed;
 
   // 2. Category Fit (0.20)
-  const CORE_TRAITS = new Set([
-    "churn_risk",
-    "commitment_breach",
-    "engagement_drop",
-    "adoption_milestone",
-    "sla_warning",
-    "escalation",
-    "health_decline",
-    "executive_change",
-    "technical_debt",
-    "api_error_spike",
-    "payment_overdue",
-    "upsell_opportunity",
-    "qbr_scheduled",
-    "onboarding_blocker",
-    "contract_expiry",
-    "sentiment_negative",
-    "feature_request",
-    "data_anomaly",
+  const coreTraits = new Set([
+    'doctrine', 'decision', 'workflow', 'policy',
+    'insight', 'pattern', 'commitment', 'learning',
+    'churn_risk', 'renewal_risk', 'expansion',
+    'blocker', 'escalation', 'anomaly',
+    'compliance', 'threshold', 'drift', 'health'
   ]);
-  let categoryScore = 0.5; // Base category fit
-  const signalCat = proposal.originating_signal?.signal_category;
-  if (signalCat) {
-    const catLower = signalCat.toLowerCase();
-    if (CORE_TRAITS.has(catLower)) {
+  const category = ((proposal as any).category || proposal.originating_signal?.signal_category || '').toLowerCase().trim();
+  let categoryScore = 0.2;
+  if (category) {
+    if (coreTraits.has(category)) {
       categoryScore = 1.0;
     } else {
-      for (const trait of CORE_TRAITS) {
-        if (catLower.includes(trait) || trait.includes(catLower)) {
-          categoryScore = 0.8;
+      let matched = false;
+      for (const trait of coreTraits) {
+        if (category.includes(trait) || trait.includes(category)) {
+          categoryScore = 0.7;
+          matched = true;
           break;
         }
+      }
+      if (!matched) {
+        categoryScore = 0.2;
       }
     }
   }
@@ -199,68 +235,50 @@ export async function scoreProposal(
   // 3. Novelty (0.20)
   let noveltyScore = 1.0;
   try {
-    const recentGov = await db
-      .prepare(
-        "SELECT proposal_data FROM governance_data WHERE type = 'approval' ORDER BY created_at DESC LIMIT 10"
-      )
-      .all();
-    const currentText = (
-      (proposal.action_description || "") +
-      " " +
-      (proposal.reasoning_summary || "")
-    ).toLowerCase();
-    const currentTokens = new Set(currentText.split(/[^a-z0-9]+/).filter((t) => t.length > 3));
+    const keyTerms = extractKeyTerms((proposal.action_description || '') + ' ' + (proposal.reasoning_summary || ''));
+    const recentEntries = await db.prepare(`
+      SELECT id, name, data FROM cross_data 
+      WHERE created_at > datetime('now', '-30 days')
+      UNION ALL
+      SELECT id, name, proposal_data as data FROM governance_data
+      WHERE created_at > datetime('now', '-30 days')
+    `).all();
 
-    let maxOverlapPct = 0;
-    if (recentGov.results && recentGov.results.length > 0 && currentTokens.size > 0) {
-      for (const row of recentGov.results) {
-        try {
-          const pData = JSON.parse((row as any).proposal_data);
-          const pText = (
-            (pData.action_description || "") +
-            " " +
-            (pData.reasoning_summary || "")
-          ).toLowerCase();
-          const tokens = pText.split(/[^a-z0-9]+/).filter((t: string) => t.length > 3);
-          if (tokens.length === 0) continue;
-          let intersection = 0;
-          for (const t of tokens) {
-            if (currentTokens.has(t)) intersection++;
+    let maxOverlap = 0;
+    if (recentEntries.results && recentEntries.results.length > 0 && keyTerms.length > 0) {
+      for (const entry of recentEntries.results) {
+        let entryText = entry.name || '';
+        if (entry.data) {
+          try {
+            const parsed = JSON.parse(entry.data);
+            entryText += ' ' + (parsed.action_description || parsed.reasoning_summary || parsed.description || JSON.stringify(parsed));
+          } catch {
+            entryText += ' ' + entry.data;
           }
-          const overlap = intersection / Math.min(tokens.length, currentTokens.size);
-          if (overlap > maxOverlapPct) maxOverlapPct = overlap;
-        } catch {}
+        }
+        const entryTerms = extractKeyTerms(entryText);
+        const overlap = jaccardSimilarity(keyTerms, entryTerms);
+        maxOverlap = Math.max(maxOverlap, overlap);
       }
     }
-    noveltyScore = 1.0 - maxOverlapPct;
+    noveltyScore = 1.0 - maxOverlap;
   } catch {}
   noveltyScore = Math.min(1.0, Math.max(0.0, noveltyScore));
 
   // 4. Specificity (0.15)
-  let specificityScore = 1.0;
-  const descText = (
-    (proposal.action_description || "") +
-    " " +
-    (proposal.reasoning_summary || "")
-  ).toLowerCase();
+  const descText = ((proposal.action_description || "") + " " + (proposal.reasoning_summary || "")).toLowerCase();
   const words = descText.split(/\s+/).filter((w) => w.length > 0);
+  const wordCount = words.length;
 
-  let wordCountFactor = 1.0;
-  if (words.length < 5) wordCountFactor = 0.1;
-  else if (words.length < 15) wordCountFactor = 0.5;
-  else if (words.length < 30) wordCountFactor = 0.8;
+  let wordScore = 1.0;
+  if (wordCount < 20) wordScore = 0.2;
+  else if (wordCount <= 50) wordScore = 0.5;
+  else if (wordCount <= 2000) wordScore = 1.0;
+  else wordScore = 0.7;
 
   const vagueWords = [
-    "something",
-    "stuff",
-    "process",
-    "issues",
-    "things",
-    "someone",
-    "system",
-    "action",
-    "somewhere",
-    "somebody",
+    'something', 'stuff', 'things', 'process', 'maybe', 'might', 
+    'could', 'possibly', 'kind of', 'sort of', 'basically', 'generally'
   ];
   let vagueCount = 0;
   for (const word of vagueWords) {
@@ -268,56 +286,67 @@ export async function scoreProposal(
     const matches = descText.match(regex);
     if (matches) vagueCount += matches.length;
   }
-  specificityScore = Math.min(1.0, Math.max(0.0, wordCountFactor - vagueCount * 0.1));
+  const penalty = wordCount === 0 ? 0 : Math.min(0.5, vagueCount / wordCount);
+  const specificityScore = wordScore * (1.0 - penalty);
 
   // 5. Entity Linkage (0.15)
-  let linkageScore = 0.5; // Base linkage
-  let verifiedCount = 0;
-  let totalCount = 0;
+  const linkedEntities = new Set<string>();
+  if (proposal.action_target?.entity_id) linkedEntities.add(proposal.action_target.entity_id);
+  const extraLinked = (proposal as any).linked_entities;
+  if (Array.isArray(extraLinked)) {
+    for (const id of extraLinked) {
+      if (typeof id === 'string') linkedEntities.add(id);
+    }
+  }
 
-  if (proposal.originating_entity_id && proposal.originating_entity_type) {
-    totalCount++;
-    const domain = getDomainForType(proposal.originating_entity_type);
-    const tableName = `${domain}_data`;
-    try {
-      const exists = await db
-        .prepare(`SELECT 1 FROM ${tableName} WHERE id = ? LIMIT 1`)
-        .bind(proposal.originating_entity_id)
-        .first();
-      if (exists) verifiedCount++;
-    } catch {}
+  const linkedCount = linkedEntities.size;
+  let linkageScore = 0.5;
+  if (linkedCount === 0) {
+    linkageScore = 0.1;
+  } else if (linkedCount <= 2) {
+    linkageScore = linkedCount === 1 ? 0.5 : 0.8;
+  } else {
+    linkageScore = 1.0;
   }
-  if (proposal.action_target?.entity_id && proposal.action_target?.entity_type) {
-    totalCount++;
-    const domain = getDomainForType(proposal.action_target.entity_type);
-    const tableName = `${domain}_data`;
-    try {
-      const exists = await db
-        .prepare(`SELECT 1 FROM ${tableName} WHERE id = ? LIMIT 1`)
-        .bind(proposal.action_target.entity_id)
-        .first();
-      if (exists) verifiedCount++;
-    } catch {}
+
+  let verifiedLinkedCount = 0;
+  if (linkedCount > 0) {
+    const domains = ["decide", "build", "grow", "run", "cross"];
+    for (const id of linkedEntities) {
+      let found = false;
+      for (const dom of domains) {
+        try {
+          const exists = await db
+            .prepare(`SELECT 1 FROM ${dom}_data WHERE id = ? LIMIT 1`)
+            .bind(id)
+            .first();
+          if (exists) {
+            found = true;
+            break;
+          }
+        } catch {}
+      }
+      if (found) verifiedLinkedCount++;
+    }
   }
-  if (totalCount > 0) {
-    linkageScore = verifiedCount / totalCount;
-  }
-  linkageScore = Math.min(1.0, Math.max(0.0, linkageScore));
+  const multiplier = linkedCount === 0 ? 1.0 : (verifiedLinkedCount === linkedCount ? 1.0 : 0.7);
+  linkageScore = linkageScore * multiplier;
 
   // Weighted total
-  const score =
-    evidenceScore * 0.3 +
-    categoryScore * 0.2 +
-    noveltyScore * 0.2 +
+  const score = parseFloat((
+    evidenceScore * 0.30 +
+    categoryScore * 0.20 +
+    noveltyScore * 0.20 +
     specificityScore * 0.15 +
-    linkageScore * 0.15;
+    linkageScore * 0.15
+  ).toFixed(4));
 
   let decision: "auto_approved" | "pending_review" | "rejected" = "pending_review";
   let reasoning = "Stages for manual human-in-the-loop review.";
   if (score >= 0.85) {
     decision = "auto_approved";
     reasoning = "Auto-approved due to high evidence confidence and specificity.";
-  } else if (score < 0.6) {
+  } else if (score < 0.60) {
     decision = "rejected";
     reasoning = "Auto-rejected due to low specificity, novelty or evidence support.";
   }
@@ -405,29 +434,44 @@ export async function createProposal(env: Env, input: CreateProposalInput): Prom
     updated_at: now,
   };
 
-  // Run the scoring pipeline
-  const scoreResult = await scoreProposal(db, draftProposal);
-
-  // Set status and governance level based on scoring result
   let finalStatus: ProposalStatus = "pending_review";
   let finalGovLevel = governance_level;
+  let finalScore: number | null = null;
+  let finalScoreBreakdown: any = null;
+  let reviewNotes: string | undefined = undefined;
 
-  if (scoreResult.decision === "auto_approved") {
-    finalStatus = "approved";
-    finalGovLevel = "auto";
-  } else if (scoreResult.decision === "rejected") {
-    finalStatus = "rejected";
-  } else {
+  const source = (input as any).source || (input as any).proposed_by || "agent";
+
+  if (source === "user") {
+    // Skip scoring. Human initiated. Respect the intent.
     finalStatus = "pending_review";
     finalGovLevel = "manual";
+    reviewNotes = "User-initiated proposal bypassing triage scoring.";
+  } else {
+    // Run the scoring pipeline
+    const scoreResult = await scoreProposal(db, draftProposal);
+    finalScore = scoreResult.score;
+    finalScoreBreakdown = scoreResult.breakdown;
+
+    if (scoreResult.decision === "auto_approved") {
+      finalStatus = "approved";
+      finalGovLevel = "auto";
+    } else if (scoreResult.decision === "rejected") {
+      finalStatus = "rejected";
+      reviewNotes = `Auto-rejected: ${scoreResult.reasoning}`;
+    } else {
+      finalStatus = "pending_review";
+      finalGovLevel = "manual";
+      reviewNotes = "Stages for manual human-in-the-loop review.";
+    }
   }
 
   const updatedDraft = {
     ...draftProposal,
     status: finalStatus,
     governance_level: finalGovLevel,
-    review_notes:
-      finalStatus === "rejected" ? `Auto-rejected: ${scoreResult.reasoning}` : undefined,
+    review_notes: reviewNotes,
+    source,
   };
 
   const record = serializeForD1(updatedDraft);
@@ -444,11 +488,11 @@ export async function createProposal(env: Env, input: CreateProposalInput): Prom
       input.action_type || "memory_proposal",
       proposalDataStr,
       finalStatus,
-      "system-twin",
+      source === "user" ? "user" : "system-twin",
       now,
       ops_priority,
-      scoreResult.score.toFixed(2),
-      JSON.stringify(scoreResult.breakdown),
+      finalScore !== null ? finalScore.toFixed(2) : null,
+      finalScoreBreakdown !== null ? JSON.stringify(finalScoreBreakdown) : null,
       now,
       now
     )
@@ -658,6 +702,121 @@ export async function rejectProposal(
   return updatedProposal;
 }
 
+// ─── Lineage & External Action Adapters ──────────────────────────────────────
+
+export interface LineageRecord {
+  entity_id: string;
+  action: string;
+  source: string;
+  proposal_id: string;
+  details: string;
+}
+
+export async function recordLineage(env: Env, execution: LineageRecord): Promise<void> {
+  // Try sending to BFF service binding if it exists
+  if (env.BFF) {
+    try {
+      const res = await env.BFF.fetch(new Request('https://internal/lineage', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          entity_id: execution.entity_id,
+          action: execution.action,
+          source: execution.source,        // 'operator'
+          source_id: execution.proposal_id,
+          details: execution.details,
+          timestamp: new Date().toISOString()
+        })
+      }));
+      if (res && res.ok) {
+        console.log(`Lineage recorded via BFF for entity ${execution.entity_id}`);
+        return;
+      }
+    } catch (err: any) {
+      console.warn(`Lineage via BFF failed: ${err.message}`);
+    }
+  }
+
+  // Fallback: Write to Supabase spine_lineage table via REST if credentials exist
+  if (env.SUPABASE_URL && env.SUPABASE_SERVICE_KEY) {
+    try {
+      const res = await fetch(`${env.SUPABASE_URL}/rest/v1/spine_lineage`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          apikey: env.SUPABASE_SERVICE_KEY,
+          Authorization: `Bearer ${env.SUPABASE_SERVICE_KEY}`,
+        },
+        body: JSON.stringify({
+          id: crypto.randomUUID(),
+          entity_id: execution.entity_id,
+          action: execution.action,
+          source: execution.source,        // 'operator'
+          source_id: execution.proposal_id,
+          details: execution.details,
+          created_at: new Date().toISOString()
+        })
+      });
+      if (res && res.ok) {
+        console.log(`Lineage recorded via Supabase REST for entity ${execution.entity_id}`);
+        return;
+      }
+    } catch (err: any) {
+      console.warn(`Lineage via Supabase REST failed: ${err.message}`);
+    }
+  }
+
+  // Always log to console
+  console.log(JSON.stringify({
+    ts: new Date().toISOString(),
+    event: "lineage_recorded",
+    ...execution
+  }));
+}
+
+export async function executeExternalAction(env: Env, proposal: Proposal): Promise<{ status: 'completed' | 'failed' | 'simulated'; result?: any; error?: string }> {
+  const target_tool = proposal.action_target?.tool || 'unknown';
+  const action_type = proposal.action_type;
+  const parameters = proposal.action_parameters;
+
+  const db = env.D1;
+  const connection = await db.prepare(
+    `SELECT * FROM governance_data WHERE type = 'sync_status' AND tool_name = ? AND status = 'connected'`
+  ).bind(target_tool).first();
+
+  if (connection) {
+    // Live connector exists. Execute via BFF or ACT or a fetch mock
+    try {
+      const targetEndpoint = env.ACT ? env.ACT : (env.BFF ? env.BFF : null);
+      if (targetEndpoint) {
+        const res = await targetEndpoint.fetch(new Request('https://internal/execute', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ tool: target_tool, action: action_type, params: parameters })
+        }));
+        if (res && res.ok) {
+          return { status: 'completed', result: await res.json() };
+        } else {
+          return { status: 'failed', error: `Live connector execution failed: ${res ? res.status : 'no response'}` };
+        }
+      }
+    } catch (err: any) {
+      return { status: 'failed', error: err.message };
+    }
+  }
+
+  // No live connector or no endpoint available. Simulate and log.
+  return {
+    status: 'simulated',
+    result: {
+      tool: target_tool,
+      action: action_type,
+      parameters,
+      message: `Simulated: would execute ${action_type} on ${target_tool}`
+    }
+  };
+}
+
 // ─── Operator Handoff & Action Execution ─────────────────────────────────────
 
 export async function executeAction(env: Env, proposal: Proposal): Promise<void> {
@@ -720,6 +879,15 @@ export async function executeAction(env: Env, proposal: Proposal): Promise<void>
         .run();
 
       outcomeSummary = `Created entity of type ${targetType} with ID ${entityId} and linked to origin.`;
+
+      // Record Lineage
+      await recordLineage(env, {
+        entity_id: entityId,
+        action: actionType,
+        source: 'operator',
+        proposal_id: proposal.id,
+        details: outcomeSummary
+      });
     } else if (actionType === "update_entity") {
       // Update Entity path
       const targetId = proposal.action_target?.entity_id;
@@ -757,6 +925,15 @@ export async function executeAction(env: Env, proposal: Proposal): Promise<void>
         }
 
         outcomeSummary = `Updated entity ${targetId} inside domain ${domain}.`;
+
+        // Record Lineage
+        await recordLineage(env, {
+          entity_id: targetId,
+          action: actionType,
+          source: 'operator',
+          proposal_id: proposal.id,
+          details: outcomeSummary
+        });
       } else {
         throw new Error("Missing action_target.entity_id for update_entity");
       }
@@ -828,6 +1005,15 @@ export async function executeAction(env: Env, proposal: Proposal): Promise<void>
       }
 
       outcomeSummary = `Successfully saved memory ${memoryId} in Book of Records.`;
+
+      // Record Lineage
+      await recordLineage(env, {
+        entity_id: memoryId,
+        action: actionType,
+        source: 'operator',
+        proposal_id: proposal.id,
+        details: outcomeSummary
+      });
     } else if (actionType === "schedule_call") {
       // Schedule QBR or Event path
       const eventId = crypto.randomUUID();
@@ -884,10 +1070,37 @@ export async function executeAction(env: Env, proposal: Proposal): Promise<void>
         .run();
 
       outcomeSummary = `Scheduled QBR event ${eventId} in build_data and linked to origin.`;
+
+      // Record Lineage
+      await recordLineage(env, {
+        entity_id: eventId,
+        action: actionType,
+        source: 'operator',
+        proposal_id: proposal.id,
+        details: outcomeSummary
+      });
     } else {
-      // Simulating external writeback (HubSpot, Salesforce, Jira, Stripe, etc.)
-      externalResultId = `ext-${crypto.randomUUID().slice(0, 8)}`;
-      outcomeSummary = `Simulated writeback to external tool ${proposal.action_target?.tool || "third-party"}. Registered correlation ID.`;
+      // Live connector vs Simulated external writebacks pluggable adapter
+      const extResult = await executeExternalAction(env, proposal);
+      if (extResult.status === 'failed') {
+        throw new Error(extResult.error || 'External writeback failed');
+      }
+
+      externalResultId = extResult.status === 'simulated'
+        ? `ext-${crypto.randomUUID().slice(0, 8)}`
+        : extResult.result?.id || extResult.result?.correlation_id || `ext-${crypto.randomUUID().slice(0, 8)}`;
+      outcomeSummary = extResult.status === 'simulated'
+        ? `Simulated writeback to external tool ${proposal.action_target?.tool || "third-party"}. Logged parameters.`
+        : `Executed live writeback to external tool ${proposal.action_target?.tool || "third-party"}. Result ID registered.`;
+
+      // Record Lineage
+      await recordLineage(env, {
+        entity_id: proposal.action_target?.entity_id || 'external-entity',
+        action: actionType,
+        source: 'operator',
+        proposal_id: proposal.id,
+        details: outcomeSummary
+      });
     }
 
     // Complete the proposal!
