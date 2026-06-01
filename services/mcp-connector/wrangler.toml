@@ -7,6 +7,8 @@ compatibility_flags = ["nodejs_compat"]
 # Local dev: optional vars (secrets from .dev.vars or Secrets Store)
 [vars]
 ENVIRONMENT = "development"
+# Cloudflare Access OAuth for MCP
+CF_ACCESS_TEAM_DOMAIN = "integratewise.cloudflareaccess.com"
 
 # Secrets from Cloudflare Secrets Store — replace 1fd83fc5881e4cd296ae3c2fbe80693c (see docs/SECRETS_STORE_SETUP.md)
 [[secrets_store_secrets]]
@@ -28,12 +30,6 @@ secret_name = "GITHUB_WEBHOOK_SECRET"
 binding = "CODA_API_TOKEN"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "CODA_API_TOKEN"
-
-# Cloudflare Access OAuth for MCP
-# Team domain format: <your-team>.cloudflareaccess.com
-CF_ACCESS_TEAM_DOMAIN = "integratewise.cloudflareaccess.com"
-# Get AUD tag from Zero Trust Dashboard → Access → Applications → your app
-# CF_ACCESS_AUD = "your-app-aud-tag"
 
 # Optional: Figma tools — add FIGMA_ACCESS_TOKEN via Dashboard or: wrangler secret put FIGMA_ACCESS_TOKEN
 # Triage bot write access — add TRIAGE_BOT_API_KEY via: wrangler secret put TRIAGE_BOT_API_KEY
@@ -115,6 +111,18 @@ service = "integratewise-continuity"
 
 [env.production.vars]
 ENVIRONMENT = "production"
+CF_ACCESS_TEAM_DOMAIN = "integratewise.cloudflareaccess.com"
+
+# Add missing secrets to production env
+[[env.production.secrets_store_secrets]]
+binding = "GITHUB_WEBHOOK_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "GITHUB_WEBHOOK_SECRET"
+
+[[env.production.secrets_store_secrets]]
+binding = "CODA_API_TOKEN"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "CODA_API_TOKEN"
 
 [dev]
 inspector_port = 9252
