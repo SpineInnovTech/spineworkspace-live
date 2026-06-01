@@ -76,6 +76,117 @@ function getSupabase(env: Env, tenantId: string, schema = "public"): AnySupabase
   });
 }
 
+// ─── Edge Mirroring (Supabase → Cloudflare D1) ───────────────────────────────
+//
+// After every canonical Supabase write, the pipeline mirrors the record to D1.
+// D1 = the external Edge Spine. External AI, MCP tools, and read-heavy workloads
+// hit D1 — never Supabase directly.
+//
+// Pattern: fire-and-forget via ctx.waitUntil() so it never blocks the primary path.
+
+interface EdgeEntity {
+  id: string;
+  tenant_id: string;
+  type: string;
+  source_tool: string;
+  source_id: string;
+  data: string; // JSON string
+  version: number;
+  updated_at: string;
+}
+
+interface EdgeSignal {
+  id: string;
+  tenant_id: string;
+  signal_type: string;
+  severity: string;
+  entity_id: string | null;
+  data: string; // JSON string
+  updated_at: string;
+}
+
+/**
+ * Mirror a canonical entity record into the D1 edge cache.
+ * Called after every successful Supabase entity upsert.
+ */
+async function syncToEdge(db: D1Database, entity: EdgeEntity): Promise<void> {
+  try {
+    await db
+      .prepare(
+        `INSERT INTO entity_cache (id, tenant_id, type, source_tool, source_id, data, version, updated_at)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)
+         ON CONFLICT(id) DO UPDATE SET
+           data = excluded.data,
+           version = excluded.version,
+           updated_at = excluded.updated_at`
+      )
+      .bind(
+        entity.id,
+        entity.tenant_id,
+        entity.type,
+        entity.source_tool,
+        entity.source_id,
+        entity.data,
+        entity.version,
+        entity.updated_at
+      )
+      .run();
+  } catch (err: any) {
+    // Non-fatal: D1 mirror failure must never block the Supabase write.
+    console.error(`[EdgeSync:entity] Failed to mirror ${entity.id}: ${err.message}`);
+  }
+}
+
+/**
+ * Mirror a signal record into the D1 edge signal cache.
+ * Called after every successful signal write.
+ */
+export async function syncSignalToEdge(db: D1Database, signal: EdgeSignal): Promise<void> {
+  try {
+    await db
+      .prepare(
+        `INSERT INTO signal_cache (id, tenant_id, signal_type, severity, entity_id, data, updated_at)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)
+         ON CONFLICT(id) DO UPDATE SET
+           data = excluded.data,
+           severity = excluded.severity,
+           entity_id = excluded.entity_id,
+           updated_at = excluded.updated_at`
+      )
+      .bind(
+        signal.id,
+        signal.tenant_id,
+        signal.signal_type,
+        signal.severity,
+        signal.entity_id ?? null,
+        signal.data,
+        signal.updated_at
+      )
+      .run();
+  } catch (err: any) {
+    console.error(`[EdgeSync:signal] Failed to mirror ${signal.id}: ${err.message}`);
+  }
+}
+
+/**
+ * Build an EdgeEntity payload from a raw Supabase entity row.
+ * This is the canonical shape that D1 stores.
+ */
+function toEdgeEntity(row: Record<string, any>): EdgeEntity {
+  return {
+    id: row.id,
+    tenant_id: row.tenant_id,
+    type: row.type || row.entity_type || "unknown",
+    source_tool: row.source_tool || row.source || "unknown",
+    source_id: row.source_id || row.id,
+    data: JSON.stringify(row.data ?? {}),
+    version: row.version ?? 1,
+    updated_at: row.updated_at || new Date().toISOString(),
+  };
+}
+
+
+
 function parseScalar(raw: string): PrimitiveFilter {
   const value = raw.trim();
   if (value === "true") return true;
@@ -668,12 +779,71 @@ export default {
       return compatResponse;
     }
 
+    // ── Spine WRITE paths: intercept, delegate to spine-v2, then mirror to D1 edge ──
+    const isSpineWrite =
+      (url.pathname === "/api/write" && request.method === "POST") ||
+      (url.pathname.startsWith("/v1/spine/") && request.method === "POST");
+
+    if (isSpineWrite) {
+      // Clone the request body before spine-v2 consumes it
+      const clonedRequest = request.clone();
+      const spineResponse = await spineWorker.fetch(request, env);
+
+      // Mirror to D1 edge cache — non-blocking, never delays the response
+      if (spineResponse.ok && env.CACHE_DB) {
+        _ctx.waitUntil(
+          (async () => {
+            try {
+              const tenantId = clonedRequest.headers.get("x-tenant-id") || "";
+              const body = await clonedRequest.json() as {
+                tenant_id?: string;
+                entities?: Array<{
+                  entity_type?: string;
+                  source?: string;
+                  source_id?: string;
+                  data?: Record<string, any>;
+                }>;
+              };
+              const tid = body.tenant_id || tenantId;
+              // Parse spine response to get written IDs
+              const responseClone = spineResponse.clone();
+              const written = await responseClone.json() as {
+                results?: Array<{ target: string; id: string | null; fallback: boolean }>;
+              };
+
+              const entities = body.entities || [];
+              const results = written.results || [];
+
+              for (let i = 0; i < entities.length; i++) {
+                const entity = entities[i];
+                const result = results[i];
+                if (!result?.id) continue;
+
+                await syncToEdge(env.CACHE_DB, toEdgeEntity({
+                  id: result.id,
+                  tenant_id: tid,
+                  entity_type: entity.entity_type || "unknown",
+                  source: entity.source || "unknown",
+                  source_id: entity.source_id || result.id,
+                  data: entity.data ?? {},
+                  version: 1,
+                  updated_at: new Date().toISOString(),
+                }));
+              }
+            } catch (err: any) {
+              console.error(`[Pipeline:EdgeSync] Batch mirror failed: ${err.message}`);
+            }
+          })()
+        );
+      }
+
+      return spineResponse;
+    }
+
     // Spine routes: entity reads, dashboard, signals
     if (
       url.pathname === "/api/entities" ||
       url.pathname.startsWith("/api/entities/") ||
-      url.pathname === "/api/write" ||
-      url.pathname.startsWith("/api/write/") ||
       url.pathname === "/api/entity" ||
       url.pathname.startsWith("/api/entity/") ||
       url.pathname === "/api/signals" ||
@@ -693,6 +863,7 @@ export default {
     // Default: normalizer handles pipeline status/monitoring
     return normalizerWorker.fetch(request, env);
   },
+
 
   /**
    * Queue consumer handles two queue bindings:

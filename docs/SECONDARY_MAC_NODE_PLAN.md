@@ -3,7 +3,7 @@
 
 Primary Mac = Hermes orchestration HQ
 Secondary Mac = workflow execution + automation node
-Shared Fabric = Firestore / CouchDB / Supabase
+Shared Fabric = Supabase
 Open WebUI = operational continuity surface
 
 ## PHASE 1 — Base Connectivity

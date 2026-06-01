@@ -492,10 +492,12 @@ export async function getProposalLineage(
 }
 
 // ─── Continuity Writeback ─────────────────────────────────────────────────────
-// Writes terminal state to org_memory via Supabase REST.
-// Called on: completed, rejected, failed.
-// The pipeline service (CF MCP Worker) is the canonical credential holder,
-// but govern also has SUPABASE_URL + SUPABASE_SERVICE_KEY for this purpose.
+// Governed path: terminal states (completed, rejected, failed) must be written back
+// to the Book of Projects (org_memory).
+// Architecture rule: Govern DOES NOT write to Supabase directly. 
+// It logs the intent (continuity_writeback->>'written' = 'false'), and the Pipeline 
+// service picks it up via polling or queue, processes it, and writes to org_memory 
+// using the CF MCP Worker.
 
 async function writebackContinuity(
   env: Env,
@@ -503,47 +505,7 @@ async function writebackContinuity(
   outcome: "completed" | "rejected" | "failed"
 ): Promise<void> {
   try {
-    // Write to memory.org_memory — the governed institutional knowledge store
-    await fetch(`${env.SUPABASE_URL}/rest/v1/org_memory`, {
-      method: "POST",
-      headers: {
-        apikey: env.SUPABASE_SERVICE_KEY,
-        Authorization: `Bearer ${env.SUPABASE_SERVICE_KEY}`,
-        "Content-Type": "application/json",
-        Prefer: "return=minimal",
-      },
-      body: JSON.stringify({
-        id: crypto.randomUUID(),
-        tenant_id: proposal.tenant_id,
-        topic: `proposal:${proposal.action_type}:${outcome}`,
-        category: "decision",
-        content: [
-          `Proposal ${proposal.id} ${outcome}.`,
-          `Action: ${proposal.action_description}`,
-          `Entity: ${proposal.originating_entity_type} ${proposal.originating_entity_id}`,
-          `Confidence: ${proposal.confidence}`,
-          `Reasoning: ${proposal.reasoning_summary}`,
-          outcome === "completed" && proposal.execution_result?.outcome_summary
-            ? `Outcome: ${proposal.execution_result.outcome_summary}`
-            : null,
-        ]
-          .filter(Boolean)
-          .join("\n"),
-        source_decision_id: proposal.id,
-        evidence_refs: [
-          {
-            signal_id: proposal.originating_signal.signal_id,
-            lineage_id: proposal.lineage_id,
-            confidence: proposal.originating_signal.signal_confidence,
-          },
-        ],
-        governance_state: outcome === "completed" ? "approved" : "staging",
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
-      }),
-    });
-
-    // Mark writeback as done on the proposal
+    // We explicitly set written to false so the Pipeline knows it needs to be processed.
     await env.D1
       .prepare(
         `UPDATE proposals
@@ -551,7 +513,7 @@ async function writebackContinuity(
          WHERE id = ? AND tenant_id = ?`
       )
       .bind(
-        toJSON({ written: true, written_at: new Date().toISOString() }),
+        toJSON({ written: false, outcome, pending_at: new Date().toISOString() }),
         new Date().toISOString(),
         proposal.id,
         proposal.tenant_id
@@ -562,19 +524,18 @@ async function writebackContinuity(
       JSON.stringify({
         ts: new Date().toISOString(),
         service: "govern",
-        event: "proposal_continuity_writeback_completed",
+        event: "proposal_continuity_queued",
         proposal_id: proposal.id,
         lineage_id: proposal.lineage_id,
         outcome,
       })
     );
   } catch (err: any) {
-    // Non-blocking — log and continue
     console.warn(
       JSON.stringify({
         ts: new Date().toISOString(),
         service: "govern",
-        event: "proposal_continuity_writeback_failed",
+        event: "proposal_continuity_queue_failed",
         proposal_id: proposal.id,
         error: err.message,
       })

@@ -43,7 +43,7 @@ Workers never operate rootlessly.
 Workers coordinate through shared operational continuity fabric.
 Not through giant prompts, shared chats, or conversational memory.
 
-Technologies: CouchDB, Firestore, Redis Streams, Cloudflare D1/KV, event streams.
+Technologies: Supabase, Cloudflare D1/KV, event streams.
 Properties: distributed, replayable, interruption-safe, eventually consistent.
 
 ## 5. BEACON SUPERVISION SYSTEM

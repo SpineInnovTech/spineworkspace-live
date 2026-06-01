@@ -17,28 +17,18 @@ head_sampling_rate = 0.1
 # ─── Secrets from Cloudflare Secrets Store ───
 # Store ID: 1fd83fc5881e4cd296ae3c2fbe80693c (see docs/SECRETS_STORE_SETUP.md)
 
-# --- Core infrastructure ---
-[[secrets_store_secrets]]
-binding = "SUPABASE_URL"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "SUPABASE_URL"
-
-[[secrets_store_secrets]]
-binding = "SUPABASE_SERVICE_ROLE_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "SUPABASE_SERVICE_ROLE_KEY"
-
-# Neon Postgres (required by embedded Tenants service for DB queries)
-[[secrets_store_secrets]]
-binding = "DATABASE_URL"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "DATABASE_URL"
-
-# AES-256-GCM key for encrypting/decrypting OAuth tokens (required by embedded Tenants)
-[[secrets_store_secrets]]
-binding = "TOKEN_ENCRYPTION_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "TOKEN_ENCRYPTION_KEY"
+# NOTE: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, DATABASE_URL, and TOKEN_ENCRYPTION_KEY
+# are now configured as regular Worker secrets via `wrangler secret put`.
+# They are NOT secrets_store_secrets because those return Fetcher objects, not strings,
+# which breaks `fetch(`${env.SUPABASE_URL}/auth/v1/user`)` etc.
+#
+# To set them:
+#   unset CLOUDFLARE_API_TOKEN
+#   cd services/gateway
+#   wrangler secret put SUPABASE_URL
+#   wrangler secret put SUPABASE_SERVICE_ROLE_KEY
+#   wrangler secret put DATABASE_URL
+#   wrangler secret put TOKEN_ENCRYPTION_KEY
 
 # --- Webhook verification secrets ---
 [[secrets_store_secrets]]
@@ -287,186 +277,7 @@ custom_domain = true
 [env.production.vars]
 ENABLE_SIGNALS = "true"
 
-# ─── Production secrets (NOT inherited from top level) ───
-[[env.production.secrets_store_secrets]]
-binding = "SUPABASE_URL"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "SUPABASE_URL"
-
-[[env.production.secrets_store_secrets]]
-binding = "SUPABASE_SERVICE_ROLE_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "SUPABASE_SERVICE_ROLE_KEY"
-
-[[env.production.secrets_store_secrets]]
-binding = "DATABASE_URL"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "DATABASE_URL"
-
-[[env.production.secrets_store_secrets]]
-binding = "TOKEN_ENCRYPTION_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "TOKEN_ENCRYPTION_KEY"
-
-[[env.production.secrets_store_secrets]]
-binding = "GITHUB_WEBHOOK_SECRET"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "GITHUB_WEBHOOK_SECRET"
-
-[[env.production.secrets_store_secrets]]
-binding = "HUBSPOT_WEBHOOK_SECRET"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "HUBSPOT_WEBHOOK_SECRET"
-
-[[env.production.secrets_store_secrets]]
-binding = "SALESFORCE_WEBHOOK_SECRET"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "SALESFORCE_WEBHOOK_SECRET"
-
-[[env.production.secrets_store_secrets]]
-binding = "STRIPE_WEBHOOK_SECRET"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "STRIPE_WEBHOOK_SECRET"
-
-[[env.production.secrets_store_secrets]]
-binding = "RAZORPAY_WEBHOOK_SECRET"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "RAZORPAY_WEBHOOK_SECRET"
-
-[[env.production.secrets_store_secrets]]
-binding = "SLACK_SIGNING_SECRET"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "SLACK_SIGNING_SECRET"
-
-[[env.production.secrets_store_secrets]]
-binding = "HUBSPOT_CLIENT_ID"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "HUBSPOT_CLIENT_ID"
-
-[[env.production.secrets_store_secrets]]
-binding = "HUBSPOT_CLIENT_SECRET"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "HUBSPOT_CLIENT_SECRET"
-
-[[env.production.secrets_store_secrets]]
-binding = "SALESFORCE_CLIENT_ID"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "SALESFORCE_CLIENT_ID"
-
-[[env.production.secrets_store_secrets]]
-binding = "SALESFORCE_CLIENT_SECRET"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "SALESFORCE_CLIENT_SECRET"
-
-[[env.production.secrets_store_secrets]]
-binding = "GOOGLE_CLIENT_ID"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "GOOGLE_CLIENT_ID"
-
-[[env.production.secrets_store_secrets]]
-binding = "GOOGLE_CLIENT_SECRET"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "GOOGLE_CLIENT_SECRET"
-
-[[env.production.secrets_store_secrets]]
-binding = "SLACK_CLIENT_ID"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "SLACK_CLIENT_ID"
-
-[[env.production.secrets_store_secrets]]
-binding = "SLACK_CLIENT_SECRET"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "SLACK_CLIENT_SECRET"
-
-[[env.production.secrets_store_secrets]]
-binding = "GITHUB_CLIENT_ID"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "GITHUB_CLIENT_ID"
-
-[[env.production.secrets_store_secrets]]
-binding = "GITHUB_CLIENT_SECRET"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "GITHUB_CLIENT_SECRET"
-
-[[env.production.secrets_store_secrets]]
-binding = "NOTION_CLIENT_ID"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "NOTION_CLIENT_ID"
-
-[[env.production.secrets_store_secrets]]
-binding = "NOTION_CLIENT_SECRET"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "NOTION_CLIENT_SECRET"
-
-[[env.production.secrets_store_secrets]]
-binding = "ASANA_CLIENT_ID"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "ASANA_CLIENT_ID"
-
-[[env.production.secrets_store_secrets]]
-binding = "ASANA_CLIENT_SECRET"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "ASANA_CLIENT_SECRET"
-
-[[env.production.secrets_store_secrets]]
-binding = "LINEAR_CLIENT_ID"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "LINEAR_CLIENT_ID"
-
-[[env.production.secrets_store_secrets]]
-binding = "LINEAR_CLIENT_SECRET"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "LINEAR_CLIENT_SECRET"
-
-[[env.production.secrets_store_secrets]]
-binding = "JIRA_CLIENT_ID"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "JIRA_CLIENT_ID"
-
-[[env.production.secrets_store_secrets]]
-binding = "JIRA_CLIENT_SECRET"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "JIRA_CLIENT_SECRET"
-
-[[env.production.secrets_store_secrets]]
-binding = "STRIPE_CLIENT_ID"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "STRIPE_CLIENT_ID"
-
-[[env.production.secrets_store_secrets]]
-binding = "STRIPE_CLIENT_SECRET"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "STRIPE_CLIENT_SECRET"
-
-[[env.production.secrets_store_secrets]]
-binding = "ZENDESK_CLIENT_ID"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "ZENDESK_CLIENT_ID"
-
-[[env.production.secrets_store_secrets]]
-binding = "ZENDESK_CLIENT_SECRET"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "ZENDESK_CLIENT_SECRET"
-
-[[env.production.secrets_store_secrets]]
-binding = "INTERCOM_CLIENT_ID"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "INTERCOM_CLIENT_ID"
-
-[[env.production.secrets_store_secrets]]
-binding = "INTERCOM_CLIENT_SECRET"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "INTERCOM_CLIENT_SECRET"
-
-[[env.production.secrets_store_secrets]]
-binding = "ZOHO_CRM_CLIENT_ID"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "ZOHO_CRM_CLIENT_ID"
-
-[[env.production.secrets_store_secrets]]
-binding = "ZOHO_CRM_CLIENT_SECRET"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "ZOHO_CRM_CLIENT_SECRET"
+# ─── Production secrets (via Worker secrets, not secrets store) ───
 
 [[env.production.services]]
 binding = "CONNECTOR"

@@ -1,9 +1,9 @@
 ## Surface Boundary Note
 
-- User Workbench = customer/product shell that renders projections.
-- Twin Workbench = OpenWebUI as the primary Twin runtime.
-- Governance Workbench = approval / HITL / controlled-mutation surface.
-- Flow C approvals do not terminate in a generic "Knowledge UI"; they route through Governance Workbench review into approved knowledge.
+- Operational Workbench = the primary work surface; left sidebar nav; Twin sidebar pops out when needed.
+- Twin Workbench = full AI ecosystem surface (skills, knowledge, agents, prompts, conversational library).
+- Governance is embedded at every layer — not a separate workbench.
+- Flow C approvals do not terminate in a generic "Knowledge UI"; they route through governance review into approved knowledge.
 
 ---
 
@@ -60,7 +60,7 @@ triggerInitialConnectorHydration(env, tenantId, provider)
 initializeD1Buffer(tenantId, provider, env)
   → D1 buffer created for AI source
   → Triage rules applied
-  → Approved content → Governance Workbench review → approved knowledge
+  → Approved content → Triage Bot review → approved knowledge
   → Tenant bucket stays at current level
 ```
 

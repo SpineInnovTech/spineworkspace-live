@@ -8,8 +8,8 @@
 ## Canonical Internal Doctrine Guardrail
 
 - User Workbench = the projection-native customer/product shell.
-- Twin Workbench = OpenWebUI as the primary Twin surface.
-- Governance Workbench = the separate governed approval/control surface.
+- Twin Workbench = full AI ecosystem surface (skills, knowledge, agents, prompts, conversational library).
+- Governance is embedded at every layer — not a separate workbench.
 - OpenWebUI is not the customer-facing product shell.
 - When this doc uses public-facing language like "Workbench", interpret that internally as the User Workbench unless stated otherwise.
 - Twin / OpenWebUI runtime surfaces use the canonical Forest + Paper system language.

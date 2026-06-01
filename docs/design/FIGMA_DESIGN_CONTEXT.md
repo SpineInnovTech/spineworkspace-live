@@ -46,8 +46,8 @@ IntegrateWise connects all the tools a business uses (Salesforce, Zendesk, Strip
 
 ### Canonical surface doctrine
 - User Workbench = projection-native customer/product shell.
-- Twin Workbench = OpenWebUI as the primary Twin surface.
-- Governance Workbench = the separate governed approval/control surface.
+- Twin Workbench = full AI ecosystem surface (skills, knowledge, agents, prompts, conversational library).
+- Governance is embedded at every layer — not a separate workbench.
 - OpenWebUI is not the customer-facing product shell.
 
 ### Tagline

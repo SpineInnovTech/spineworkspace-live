@@ -123,6 +123,14 @@ export default {
       return governApp.fetch(request, env, ctx);
     }
 
+    // Memory routes: /v1/memory/* — edge-fast reads from D1 (personal, conversational, org)
+    if (
+      url.pathname === "/v1/memory" ||
+      url.pathname.startsWith("/v1/memory/")
+    ) {
+      return handleMemory(request, env);
+    }
+
     // Knowledge routes: /v1/knowledge/* — edge-fast reads from D1 org_memory
     if (
       url.pathname === "/v1/knowledge" ||
@@ -601,6 +609,254 @@ async function handleKnowledge(request: Request, env: Env): Promise<Response> {
       });
     } catch (err: any) {
       return new Response(JSON.stringify({ error: "Signals query failed", message: err.message }), {
+        status: 500,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+  }
+
+  return new Response(JSON.stringify({ error: "Not found" }), {
+    status: 404,
+    headers: { "Content-Type": "application/json" },
+  });
+}
+
+// ============================================================================
+// Memory Handler — Edge-fast reads/writes from D1 (personal, conversational, org)
+// ============================================================================
+
+async function handleMemory(request: Request, env: Env): Promise<Response> {
+  const url = new URL(request.url);
+  const tenantId = request.headers.get("x-tenant-id");
+  const userId = request.headers.get("x-user-id");
+
+  if (!tenantId) {
+    return new Response(JSON.stringify({ error: "x-tenant-id required" }), {
+      status: 400,
+      headers: { "Content-Type": "application/json" },
+    });
+  }
+
+  // GET /v1/memory/personal — list personal memory items
+  if (url.pathname === "/v1/memory/personal" && request.method === "GET") {
+    if (!userId) {
+      return new Response(JSON.stringify({ error: "x-user-id required for personal memory" }), {
+        status: 400,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+
+    const category = url.searchParams.get("category");
+    const limit = Math.min(parseInt(url.searchParams.get("limit") || "50"), 200);
+    const offset = parseInt(url.searchParams.get("offset") || "0");
+
+    let query = "SELECT * FROM personal_memory WHERE tenant_id = ? AND user_id = ?";
+    const params: string[] = [tenantId, userId];
+
+    if (category) {
+      query += " AND category = ?";
+      params.push(category);
+    }
+
+    query += " ORDER BY updated_at DESC LIMIT ? OFFSET ?";
+    params.push(String(limit), String(offset));
+
+    try {
+      const result = await env.D1.prepare(query).bind(...params).all();
+      return new Response(JSON.stringify({ success: true, data: result.results, count: result.results.length }), {
+        headers: { "Content-Type": "application/json" },
+      });
+    } catch (err: any) {
+      return new Response(JSON.stringify({ error: "Query failed", message: err.message }), {
+        status: 500,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+  }
+
+  // POST /v1/memory/personal — write personal memory item
+  if (url.pathname === "/v1/memory/personal" && request.method === "POST") {
+    if (!userId) {
+      return new Response(JSON.stringify({ error: "x-user-id required for personal memory" }), {
+        status: 400,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+
+    const body = await request.json().catch(() => ({}));
+    const { category, title, content, linked_entity_type, linked_entity_id, tags } = body as any;
+
+    if (!category || !title || !content) {
+      return new Response(JSON.stringify({ error: "category, title, content required" }), {
+        status: 400,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+
+    const id = `pm:${Date.now().toString(36)}-${Math.random().toString(36).substring(2, 8)}`;
+    const now = new Date().toISOString();
+
+    try {
+      await env.D1.prepare(
+        `INSERT INTO personal_memory (id, tenant_id, user_id, category, title, content,
+         linked_entity_type, linked_entity_id, tags, governance_state, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'approved', ?, ?)`
+      ).bind(id, tenantId, userId, category, title, content,
+        linked_entity_type || null, linked_entity_id || null,
+        JSON.stringify(tags || []), now, now).run();
+
+      return new Response(JSON.stringify({ success: true, data: { id, created_at: now } }), {
+        status: 201,
+        headers: { "Content-Type": "application/json" },
+      });
+    } catch (err: any) {
+      return new Response(JSON.stringify({ error: "Write failed", message: err.message }), {
+        status: 500,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+  }
+
+  // GET /v1/memory/conversational — list conversational memory items
+  if (url.pathname === "/v1/memory/conversational" && request.method === "GET") {
+    const sessionId = url.searchParams.get("session_id");
+    const model = url.searchParams.get("model");
+    const limit = Math.min(parseInt(url.searchParams.get("limit") || "50"), 200);
+    const offset = parseInt(url.searchParams.get("offset") || "0");
+
+    let query = "SELECT * FROM conversational_memory WHERE tenant_id = ?";
+    const params: string[] = [tenantId];
+
+    if (sessionId) {
+      query += " AND session_id = ?";
+      params.push(sessionId);
+    }
+    if (model) {
+      query += " AND model = ?";
+      params.push(model);
+    }
+
+    query += " ORDER BY created_at DESC LIMIT ? OFFSET ?";
+    params.push(String(limit), String(offset));
+
+    try {
+      const result = await env.D1.prepare(query).bind(...params).all();
+      return new Response(JSON.stringify({ success: true, data: result.results, count: result.results.length }), {
+        headers: { "Content-Type": "application/json" },
+      });
+    } catch (err: any) {
+      return new Response(JSON.stringify({ error: "Query failed", message: err.message }), {
+        status: 500,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+  }
+
+  // POST /v1/memory/conversational — write conversational memory item
+  if (url.pathname === "/v1/memory/conversational" && request.method === "POST") {
+    const body = await request.json().catch(() => ({}));
+    const { session_id, model, role, content, metadata } = body as any;
+
+    if (!session_id || !model || !role || !content) {
+      return new Response(JSON.stringify({ error: "session_id, model, role, content required" }), {
+        status: 400,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+
+    const id = `cm:${Date.now().toString(36)}-${Math.random().toString(36).substring(2, 8)}`;
+    const now = new Date().toISOString();
+
+    try {
+      await env.D1.prepare(
+        `INSERT INTO conversational_memory (id, tenant_id, session_id, model, role, content, metadata, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+      ).bind(id, tenantId, session_id, model, role, content,
+        JSON.stringify(metadata || {}), now).run();
+
+      return new Response(JSON.stringify({ success: true, data: { id, created_at: now } }), {
+        status: 201,
+        headers: { "Content-Type": "application/json" },
+      });
+    } catch (err: any) {
+      return new Response(JSON.stringify({ error: "Write failed", message: err.message }), {
+        status: 500,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+  }
+
+  // POST /v1/memory/propose — submit proposal to Triage Bot queue (D1 proposals)
+  if (url.pathname === "/v1/memory/propose" && request.method === "POST") {
+    const body = await request.json().catch(() => ({}));
+    const { content_type, title, body: proposalBody, target_entity_type, target_entity_id, confidence, source_context } = body as any;
+
+    if (!content_type || !title || !proposalBody) {
+      return new Response(JSON.stringify({ error: "content_type, title, body required" }), {
+        status: 400,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+
+    const id = `prop:${Date.now().toString(36)}-${Math.random().toString(36).substring(2, 8)}`;
+    const now = new Date().toISOString();
+
+    try {
+      await env.D1.prepare(
+        `INSERT INTO proposals (id, tenant_id, status, governance_level,
+         originating_entity_id, originating_entity_type, originating_signal,
+         lineage_id, action_type, action_target, action_parameters, action_description,
+         confidence, reasoning_summary, evidence_count,
+         ops_priority, ops_surface, created_at, updated_at)
+         VALUES (?, ?, 'pending_review', 'manual', ?, ?, ?, ?, 'custom', '{}', '{}', ?, ?, ?, 0, 'medium', 'queue', ?, ?)`
+      ).bind(
+        id, tenantId,
+        target_entity_id || 'manual',
+        target_entity_type || 'memory',
+        JSON.stringify({ source: 'memory.propose', source_context }),
+        id,
+        title,
+        confidence || 0.5,
+        proposalBody,
+        0,
+        now, now
+      ).run();
+
+      return new Response(JSON.stringify({ success: true, data: { id, status: 'pending_review', created_at: now } }), {
+        status: 201,
+        headers: { "Content-Type": "application/json" },
+      });
+    } catch (err: any) {
+      return new Response(JSON.stringify({ error: "Propose failed", message: err.message }), {
+        status: 500,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+  }
+
+  // GET /v1/memory/stats — memory stats across all layers
+  if (url.pathname === "/v1/memory/stats" && request.method === "GET") {
+    try {
+      const [personal, conversational, org, proposals] = await Promise.all([
+        env.D1.prepare("SELECT COUNT(*) as count FROM personal_memory WHERE tenant_id = ?").bind(tenantId).first(),
+        env.D1.prepare("SELECT COUNT(*) as count FROM conversational_memory WHERE tenant_id = ?").bind(tenantId).first(),
+        env.D1.prepare("SELECT COUNT(*) as count FROM org_memory WHERE tenant_id = ?").bind(tenantId).first(),
+        env.D1.prepare("SELECT COUNT(*) as count FROM proposals WHERE tenant_id = ? AND status = 'pending_review'").bind(tenantId).first(),
+      ]);
+
+      return new Response(JSON.stringify({
+        success: true,
+        data: {
+          personal: (personal as any)?.count ?? 0,
+          conversational: (conversational as any)?.count ?? 0,
+          organisational: (org as any)?.count ?? 0,
+          pending_proposals: (proposals as any)?.count ?? 0,
+        }
+      }), {
+        headers: { "Content-Type": "application/json" },
+      });
+    } catch (err: any) {
+      return new Response(JSON.stringify({ error: "Stats failed", message: err.message }), {
         status: 500,
         headers: { "Content-Type": "application/json" },
       });

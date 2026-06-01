@@ -46,7 +46,7 @@ AI and automated workflows work alongside the user without being asked. They wat
 
 ### The Backend Engine — invisible, essential
 
-The full engine runs behind everything the user sees. Connectors pull live data from every tool. An 8-stage pipeline normalises it into canonical form. The Spine stores it as a single source of truth — structured data (Flow A), documents and context (Flow B), and AI interactions (Flow C) — all governed, all tenant-safe. Signals fire. Intelligence is computed. The workspace stays alive.
+The full engine runs behind everything the user sees. Connectors pull live data from every tool. An 8-stage pipeline normalises it into canonical form. The Spine stores it as the context substrate — structured data (Flow A), documents and context (Flow B), and AI interactions (Flow C) — all governed, all tenant-safe. Signals fire. Intelligence is computed. The workspace stays alive.
 
 The user never sees this layer. They just experience a workspace that already knows what's going on.
 
@@ -366,7 +366,7 @@ This is the complete working path through the product and runtime:
 | Loader                   | Starts phased ingestion and hands work into the 8-stage pipeline                                          |
 | Pipeline                 | Processes source data through analyze, classify, filter, refine, extract, validate, sanity, and sectorize |
 | Normalizer               | Restricts writes to allowed entity types and canonical fields for the resolved tenant schema              |
-| Spine                    | Stores canonical truth, relationships, evidence, and schema observations                                  |
+| Spine                    | Stores canonical context, relationships, evidence, and schema observations                                |
 | Workspace and Entity 360 | Read the unified context back out for users and intelligence                                              |
 | Intelligence and Govern  | Produce recommendations and keep all execution approval-controlled                                        |
 

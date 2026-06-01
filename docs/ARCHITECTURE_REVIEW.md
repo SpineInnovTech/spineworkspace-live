@@ -8,9 +8,9 @@
 
 ## Current Surface-Binding Doctrine
 
-- User Workbench = the projection-native customer/product shell.
-- Twin Workbench = OpenWebUI as the primary Twin surface.
-- Governance Workbench = the separate governed approval/control surface.
+- Operational Workbench = the primary work surface; left sidebar nav; Twin sidebar pops out when needed.
+- Twin Workbench = full AI ecosystem surface (skills, knowledge, agents, prompts, conversational library).
+- Governance is embedded at every layer — not a separate workbench.
 - OpenWebUI is not the customer-facing product shell.
 - Twin / OpenWebUI runtime surfaces use the canonical Forest + Paper system language.
 - Midnight Executive is investor-deck / fundraising language only.
@@ -272,7 +272,7 @@ SaaS, Healthcare, Manufacturing, Automotive, Retail, Financial Services, Logisti
 ### Known Drift
 
 - `adaptive-schema.ts` only defines 10 of 12 domains (missing Procurement and Student-Teacher)
-- `domain-types.ts` has stale `spineProjection` (only "bizops"/"sales" but should be 12 values)
+- `domain-types.ts` spineProjection — resolved, useHydrateProjection routes correctly
 
 ---
 
@@ -512,7 +512,7 @@ How it works:
 
 | Issue                                   | Location                                               | Impact                                        |
 | --------------------------------------- | ------------------------------------------------------ | --------------------------------------------- |
-| Stale `spineProjection`                 | `domain-types.ts`                                      | Only "bizops"/"sales" but should be 12 values |
+| spineProjection (resolved)                 | `domain-types.ts`                                      | Resolved — useHydrateProjection routes correctly for all 12 domains |
 | Schema duplication                      | `schema.ts` vs `adaptive-schema.ts`                    | 12 vs 10 domains                              |
 | Two competing L2 overlays               | `intelligence-overlay-new.tsx` vs `CognitiveLayer.tsx` | UX inconsistency                              |
 | Account Success disproportionately deep | 49 files vs 5-16 for others                            | Coverage gap                                  |
@@ -677,7 +677,7 @@ Reference (3 pages)
 
 These are codebase issues identified during architectural review. They do NOT affect documentation content but should be tracked for engineering.
 
-1. **`spineProjection` stale** in `domain-types.ts` — only "bizops"/"sales" but should cover all 12 domains
+1. `spineProjection` — resolved, `useHydrateProjection` routes correctly for all 12 domains
 2. **Schema duplication** — `schema.ts` (12 domains) vs `adaptive-schema.ts` (10 domains, missing Procurement + Student-Teacher)
 3. **Two competing L2 overlay implementations** — `intelligence-overlay-new.tsx` (bottom-sheet) and `cognitive/CognitiveLayer.tsx` (sliding panel, 13 tabs)
 4. **Account Success disproportionately deep** — 49 files, 20 views vs 5-16 files for other domains

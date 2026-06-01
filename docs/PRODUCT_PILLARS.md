@@ -1,76 +1,91 @@
-# IntegrateWise — Product Pillars
+# IntegrateWise — 7 Pillars of Governed Continuity
 
-**v2.0 · May 28, 2026**
+**v3.0 · May 28, 2026**
 **Author:** Nirmal, Founder
-**Status:** LOCKED — Core product definition
-**Scope:** Product, marketing, sales, engineering. Every feature maps to one of these.
+**Status:** CANONICAL — Supersedes v2.0 and all prior pillar descriptions
+**Scope:** Product, marketing, sales, engineering, architecture. Every feature maps to one of these.
 
 ---
 
 > These are not features. They are the reasons someone buys IntegrateWise.
 > Every surface, every component, every API exists to deliver one of these.
+>
+> **IntegrateWise is the Mind. The user's stack provides the Hands.**
 
 ---
 
-## PRODUCT SEQUENCE
+## The Architectural Correction That Locks Everything
 
-### The Cycle (How It Works)
+By defining MCP as the universal connector and explicitly moving execution outside the product boundary, IntegrateWise avoids the trap of becoming an expensive, redundant workflow runner.
 
-```
-Connect → Normalize → Store → Project → Act → Approve → Remember → Loop
-```
-
-1. **Connect** — Loader pulls from any tool, any format, any frequency
-2. **Normalize** — 8-stage cognitive pipeline. LLM at stages 2, 3, 4, 6. Output = MCP tool calls
-3. **Store** — Spine holds canonical truth. Entity resolution. Relationship graph. Signal layer
-4. **Project** — Workbenches surface the right slice for the right human
-5. **Act** — AI proposes actions based on full context
-6. **Approve** — Human approves, rejects, or modifies. Nothing executes without say-so
-7. **Remember** — Every decision, outcome, context captured. Memory compounds
-8. **Loop** — Next cycle: Loader picks up changes. Spine grows. AI gets smarter
+Hosting execution infrastructure — agents, workflow runners, automation engines — creates a cost structure customers won't pay for because they already own their automation stacks (n8n, Zapier, Agent Zero, their own AI). IntegrateWise does not compete with those. It feeds them.
 
 ---
 
-### The 7 Pillars
+## The Operational Cycle
 
-#### 1. One Surface — Stop Juggling Tools
+```
+Tool → MCP Pipeline (Inbound) → Spine (Memory) → Twin (Reasoning)
+     → Operational Workbench (Governance/Approval) → Handoff (Playbook)
+     → User's Agentic Claw (Execution) → MCP Pipeline (Outbound) → Tool
+```
 
-**The pain:** Every morning starts with 12 tabs. CRM. Support desk. Slack. Docs. Email. AI chat. Six tools, six contexts, zero coherence. The human is the integration layer.
+This is the complete loop. Every pillar maps to one segment of it.
 
-**What IntegrateWise delivers:** One surface where everything is connected. All your tools, one view. Your CRM data next to your support tickets next to your conversations. No more tab switching. No more copying context. No more "let me check three tools to answer that question."
+---
 
-**How it works:** The Loader pulls from every connected tool. The Normalizer resolves everything into one canonical schema. The Spine holds the unified truth. Every workspace reads from the same Spine. One surface. One context. Everything connected.
+## The 7 Pillars
+
+---
+
+### Pillar 1 — One Surface: Stop Juggling Tools
+
+**The Blueprint:** Modern work is fragmented across CRMs, support desks, communication tools, and documentation systems, forcing the human to become the integration layer.
+
+**The Reality:** IntegrateWise projects all connected tools into a single Operational Workbench. Instead of switching tabs to piece together a narrative, normalized data from every system is surfaced in one unified operating environment where users can read, edit, restructure, and approve.
+
+**How it works:**
+
+- The Loader pulls from every connected tool — any source, any format, any frequency
+- The Normalizer resolves everything into one canonical schema (8 stages, LLM at stages 2, 3, 4, 6)
+- The Spine holds the unified truth — entity resolution, relationship graph, signal layer
+- Every domain workbench (BizOps, Account Success, Sales, Finance, etc.) reads from the same Spine
+- Business Operations is the cross-cutting department view — 14 modules, all departments, founder/CEO/COO/CTO lenses
 
 **The proof:** Open IntegrateWise. Ask about an account. It knows the CRM data, the support tickets, the last meeting, the open tasks — from every tool — without you assembling it.
 
 ---
 
-#### 2. Memory — It Knows Everything, Always
+### Pillar 2 — Memory: It Knows Everything, Always
 
-**The pain:** AI forgets everything when the tab closes. Decisions made in ChatGPT vanish. Context built over months evaporates in seconds. Every session starts from zero. The organisation never learns.
+**The Blueprint:** AI repeatedly starts cold, and workflows break when context is missing because no system persists knowledge operationally.
 
-**What IntegrateWise delivers:** Three layers of persistent memory that never reset.
+**The Reality:** The system is backed by the Spine — a living, permanent record that survives model switches, provider changes, and session boundaries. Memory is divided into three strictly governed scopes:
 
-```
-PERSONAL MEMORY     — your private notes, preferences, decisions. Yours alone.
-ORG MEMORY          — approved institutional knowledge. Shared with the team.
-                      Survives people leaving. The organisation remembers.
-CONVERSATIONAL AI   — every AI session, every model, every exchange.
-                      Threaded, searchable, semantically indexed.
-                      Switch from GPT to Claude to Gemini — it still remembers.
-```
+| Layer                     | Scope                                                                                                     | Retention                                                          |
+| ------------------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| **Personal Memory**       | Private working patterns, notes, preferences. Hard-separated from the organisation. Only you can read it. | Per user preference, default 90 days                               |
+| **Organisational Memory** | Shared institutional knowledge, decisions, patterns. Survives people leaving.                             | Never delete approved/published. Staging: 30 days if not promoted. |
+| **Conversational Memory** | The staging layer for raw interactions. Surfaced within the Twin Workbench.                               | Per plan: 7/30/90/2555 days                                        |
 
-**How it works:** Every AI session writes to `memory.conversational_memory`. Approved insights promote to `memory.org_memory`. Personal notes live in `memory.personal_memory` — hard boundary, only you can read them. pgvector enables semantic search across all three layers. The Twin reads from all three before every response.
+**How it works:**
+
+- Every AI session writes to `memory.conversational_memory`
+- Approved insights promote to `memory.org_memory` via Triage Bot
+- Personal notes live in `memory.personal_memory` — hard boundary
+- pgvector enables semantic search across all three layers
+- The Twin reads from all three before every response
+- **Triage Bot is the sole mutation gateway** — nothing enters the knowledge base without human confirmation
 
 **The proof:** Close the tab. Come back tomorrow. Ask the Twin about a decision made three months ago. It knows. Because it read from org_memory, not from model weights.
 
 ---
 
-#### 3. Operating Environment — AI Thinks in Context, Waits for Human Approval
+### Pillar 3 — Operating Environment: AI Thinks in Context, Waits for Human Approval
 
-**The pain:** AI tools are either too dumb (no context) or too autonomous (acts without asking). Either the AI doesn't know enough to be useful, or it does things you didn't approve. Works across all tools and all AI models.
+**The Blueprint:** IntegrateWise is not a chat interface or a passive dashboard. It is an active environment where context is unified.
 
-**What IntegrateWise delivers:** An operating environment across all tools and AI models where every AI reasons over full context and proposes actions that wait for your approval before anything happens.
+**The Reality:** The AI Twin sits inside your workflows, reasoning over the Spine-backed memory. It operates proactively — detecting signals, assembling context, and preparing operational details — but always waits in the Operational Workbench for human approval before anything runs.
 
 ```
 AI reads from Spine (full context — not 2%, not fragments, everything)
@@ -80,37 +95,43 @@ Nothing executes without your say-so
 Works with any model: GPT, Claude, Gemini, local models
 ```
 
-**How it works:** The Twin assembles Entity 360 — Truth + Context + Memory + Signals — before every response. The Normalizer ensures every tool's data is in the same canonical schema. The Governed Proposal lifecycle (`draft → pending_review → approved → executing → completed`) enforces the approval gate. The Triage Bot is the only writer to memory — nothing enters the knowledge base without human confirmation.
+**How it works:**
 
-**The proof:** The Twin surfaces "Acme Corp is at risk." It proposes three actions. You see the reasoning, the evidence, the expected impact. You approve. Only then does anything happen. The AI thought in context. You stayed in control.
+- The Twin assembles Entity 360 — Truth + Context + Memory + Signals — before every response
+- The Normalizer ensures every tool's data is in the same canonical schema
+- The Governed Proposal lifecycle (`draft → pending_review → approved → executing → completed`) enforces the approval gate
+- The Twin Workbench is the full AI ecosystem surface: skills, knowledge, agents, prompts, conversational library
+- The Twin sidebar in the Operational Workbench pops out only when needed — surfacing insights and requesting approvals inline
+
+**The proof:** The Twin surfaces "Acme Corp is at risk." It proposes three actions. You see the reasoning, the evidence, the expected impact. You approve. Only then does anything happen.
 
 ---
 
-#### 4. Governance & Control & Security — Nothing Happens Without Your Approval
+### Pillar 4 — Governance, Control & Security: Nothing Happens Without Your Approval
 
-**The pain:** AI systems act autonomously. You don't know what changed, when, or why. There's no audit trail. No way to reverse. No way to know if the AI did something you didn't want.
+**The Blueprint:** Nothing operational happens without approval, and no memory becomes permanent without governance.
 
-**What IntegrateWise delivers:** Every action, every memory write, every data change is governed. Full audit trail. Human approval required for every consequential action. Nothing executes without your say-so.
+**The Reality:** Governance is a structural architectural layer, not a bolt-on feature. Every action has lineage, and every decision is recorded. The Triage Bot acts as the sole mutation gateway; AI proposes the action, the human approves it, and the system records the immutable audit trail.
 
 ```
 PROPOSAL LIFECYCLE:
   draft → pending_review → approved | rejected → executing → completed | failed
 
-GOVERNANCE RULES:
-  auto     — low-risk, high-confidence actions (notify, draft)
-  manual   — human review required (create, update, escalate)
+GOVERNANCE LEVELS:
+  auto       — low-risk, high-confidence (notify, draft)
+  manual     — human review required (create, update, escalate)
   restricted — senior approval required (destructive, financial, legal)
 
 AUDIT TRAIL:
-  Every action logged before it executes
-  Immutable. Lineage preserved forever.
+  Every action logged before it executes. Immutable.
+  Lineage preserved forever.
   Every decision traceable to its originating signal and evidence.
 
 SECURITY:
   Personal memory: hard boundary — only you can read it
-  Org memory: RLS — tenant isolation
+  Org memory: RLS — tenant isolation enforced
   All writes: CF Worker → Triage Bot → Supabase (no direct DB access)
-  No external entity touches Supabase directly
+  Supabase REST disabled. Anon key revoked.
 ```
 
 **How it works:** The Governance Rail sits between cognition and execution. Every proposal passes through it. The Triage Bot scores confidence, checks for conflicts, routes to the right approval level. The audit log is written before the action executes — not after. Lineage is immutable.
@@ -119,11 +140,11 @@ SECURITY:
 
 ---
 
-#### 5. Continuity — Between Systems, Work, and Your Memory
+### Pillar 5 — Continuity: Between Systems, Work, and Memory
 
-**The pain:** Context is lost constantly. Between tools. Between sessions. Between team members. When someone leaves, their knowledge walks out the door. When a project ends, the reasoning behind decisions evaporates. Every new session, every new hire, every new tool starts from scratch.
+**The Blueprint:** A data lake is a mirror that goes stale; a living system requires a continuous round trip.
 
-**What IntegrateWise delivers:** Continuity across everything. Between tools (MCP closes the loop automatically). Between sessions (memory persists). Between team members (org memory survives people). Between AI models (switch models, context stays). Between work and memory (every decision captured, every outcome recorded).
+**The Reality:** Data enters from external tools, gets normalized, lands in the Spine, and is projected into surfaces. After human action and execution, continuity returns back across the ecosystem through governed writebacks and bidirectional connector paths. Every cycle enriches the memory.
 
 ```
 TOOL CONTINUITY:
@@ -153,157 +174,138 @@ WORK CONTINUITY:
 
 ---
 
-#### 6. MCP — The Universal Connector
+### Pillar 6 — MCP: The Universal Connector
 
-**The pain:** Every integration platform uses multiple protocols — REST for some tools, webhooks for others, custom SDKs for others. MCP is one lane in a multi-lane system. The LLM gets fragments, not full context. It hallucinates. It fills in what it cannot see.
+**The Blueprint:** Relying on fragmented, point-to-point API integrations creates unscalable technical debt. MCP is one lane in a multi-lane system. The LLM gets fragments, not full context. It hallucinates. It fills in what it cannot see.
 
-**What IntegrateWise delivers:** One protocol. All tools. All directions. No exceptions. MCP is not a feature — it is the architecture. Every internal service is an MCP server. Every call is an MCP tool call. Every response is an MCP tool result.
+**The Reality:** Model Context Protocol (MCP) is the primary protocol boundary for software-to-software communication into IntegrateWise. It acts as the universal bridge in both directions:
+
+- **Inbound:** Connected tools and software send data through the MCP pipeline, where a Loader fetches it and a Normalizer transforms it into canonical shape for the Spine.
+- **Outbound:** It serves as the pathway for governed writebacks to external systems once an action is approved.
 
 ```
-External tool (any) speaks MCP
-     ↓
-MCP Server (universal bridge)
-     ↓
-Loader (fetches, source-agnostic)
-     ↓
-Normalizer (8 stages, identity erased)
-     ↓
-Spine (canonical entities, no tool identity)
+INBOUND:
+  External tool (any) → MCP boundary → Loader (fetch) → Normalizer (transform) → Spine
+
+OUTBOUND:
+  Spine → Approved proposal → MCP boundary → External tool (write-back)
 ```
 
-**What MCP is NOT:**
-- NOT a HubSpot connector
-- NOT a Jira connector
-- NOT a Figma connector
-- NOT tied to any specific tool
+**What MCP exposes (Spine access tools):**
 
-**How it works:** The Normalizer's job is to understand what a piece of data *is* and what should happen to it — that is an LLM reasoning task. The output of that reasoning is in the language the LLM already speaks: MCP tool calls. No adapter. No mapper. No translation layer. The LLM processes faster because fewer tokens are spent, there is no ambiguity in what to do, and parallel batch tool calls are supported natively.
+- `spine.*` — entity read/write/search
+- `memory.*` — conversational/org/personal memory
+- `signal.*` — live signal access
+- `proposal.*` — governed write path
+- `search.*` — semantic search across Spine
 
-**The proof:** Other platforms: MCP for some tools, REST for others, webhooks for others. Translation happens 3-4 times across the pipeline. IntegrateWise: one lane. All tools. All directions. Source identity dies at the Normalizer. The Spine never knows which tool produced the data.
+**What does NOT belong in MCP:**
 
-**The tagline:** Normalize Once, Render Anywhere.
+- Tool-specific connectors (HubSpot, Jira, Figma) — these are upstream, feeding the Spine via Loader
+- Knowledge Bank wrappers — KB is a Spine layer, not a separate tool
+- Any product-specific API wrapper
+
+**The rule:** Tools feed the Spine. MCP exposes the Spine. These are two different directions.
+
+**How it works:** The Normalizer's job is to understand what a piece of data _is_ and what should happen to it — that is an LLM reasoning task. The output of that reasoning is in the language the LLM already speaks: MCP tool calls. No adapter. No mapper. No translation layer. Source identity dies at the Normalizer. The Spine never knows which tool produced the data.
+
+**The proof:** Other platforms: MCP for some tools, REST for others, webhooks for others. Translation happens 3–4 times across the pipeline. IntegrateWise: one lane. All tools. All directions. Normalize Once, Render Anywhere.
+
+**The tagline:** _Normalize Once, Render Anywhere._
 
 ---
 
-#### 7. No Execution Surface — Handoff to User's AI
+### Pillar 7 — Handoff, Not Execution
 
-**The pain:** AI platforms either execute autonomously (risky) or just suggest (useless). There's no middle ground where the AI prepares everything and the human's own tools execute.
+**The Blueprint:** Hosting execution infrastructure (agents, workflow runners) creates a cost structure customers won't pay for because they already own their automation stacks (n8n, Zapier, Agent Zero).
 
-**What IntegrateWise delivers:** IntegrateWise does not provide an execution surface. It provides the handoff. The Twin assembles full context, proposes actions with evidence and reasoning, and hands the complete package to the user's AI for execution in their own tools.
+**The Reality:** IntegrateWise owns the memory; the user owns the execution. IntegrateWise reasons, plans, and prepares actions, but execution remains outside the product boundary. The Twin compiles the intelligent "playbook" and hands it off to the user's own agentic claw and stack to execute in their native tools.
 
 ```
 IntegrateWise:
-  Connects → Normalizes → Stores → Projects → Proposes
+  Connects → Normalizes → Stores → Projects → Reasons → Proposes
 
-User's AI:
-  Receives proposal + full context → Executes in user's tools
+User's Agentic Claw:
+  Receives proposal + full context → Executes in user's tools → Returns outcome
 ```
 
-**How it works:** The Governed Proposal lifecycle produces a complete action package: what to do, why, with what evidence, at what confidence level, with what expected impact. This package is handed to the user's AI (Twin or external) which executes in the user's own environment. IntegrateWise never touches the execution surface.
+**How it works:**
 
-**The proof:** The Twin says "Update Acme's health score in HubSpot from 78 to 65, flag for renewal risk, and schedule a CSM call." It shows the full reasoning chain. The user's AI executes in HubSpot. IntegrateWise records the outcome. The loop closes.
+- The Governed Proposal lifecycle produces a complete action package: what to do, why, with what evidence, at what confidence level, with what expected impact
+- This package is handed to the user's AI (Hermes, Claw, or external) which executes in the user's own environment
+- Hermes and Claw are the runtime agents — their features (skill execution, proposal routing, execution logs, agent colony) are surfaced inside the product
+- IntegrateWise records the outcome when it returns through the MCP pipeline
+- The loop closes
 
----
-
-### The 7 Pillars — One Statement Each
-
-| #   | Pillar                | One Line                                                                        |
-| --- | --------------------- | ------------------------------------------------------------------------------- |
-| 1   | One Surface           | Stop juggling tools. Everything connected, one place.                           |
-| 2   | Memory                | It knows everything, always. Personal, org, and conversational — never resets.  |
-| 3   | Operating Environment | AI thinks in context. Waits for your approval. Any model, full context.         |
-| 4   | Governance & Control  | Nothing happens without your say-so. Full audit trail. Immutable lineage.       |
-| 5   | Continuity            | Between systems, work, and memory. The loop closes automatically.               |
-| 6   | MCP                   | The Universal Connector. One protocol. All tools. Normalize Once, Render Anywhere. |
-| 7   | No Execution Surface  | Handoff to user's AI. IW proposes, your AI executes.                            |
+**The proof:** The Twin says "Update Acme's health score in HubSpot from 78 to 65, flag for renewal risk, and schedule a CSM call." It shows the full reasoning chain. The user's agentic claw executes in HubSpot. IntegrateWise records the outcome. The loop closes.
 
 ---
 
-## OPS SEQUENCE
+## The 7 Pillars — One Statement Each
 
-### Founding IP (August 2025 — Immutable)
-
-| Layer | What | IP |
-|-------|------|----|
-| Trait Detection | 18 traits. Objects identified by behavior, not label. | HubSpot Contact = Salesforce Lead = Jira Reporter = same Person |
-| Resource Type | 7 canonical types: Person, Organization, Opportunity, Task, Event, Document, Financial | Any new tool: trait → type → schema → pool → neutralized |
-| Loader | Universal intake membrane. MCP-native from first byte. | Source-agnostic. Tracks provenance. Backpressure handling. |
-| Spine | Canonical single source of truth. | Adaptive schema, Entity resolution, Relationship graph, Signal layer |
-
-### Infrastructure
-
-| Component | Role |
-|-----------|------|
-| CF Workers (23+) | Stateless workflows, globally distributed |
-| Supabase | Durable truth (memory.*, RLS, pgvector) |
-| CF D1 | Read-only Spine mirror |
-| CF KV | Hot cache (TTL 60-300s) |
-| CF Queues (6) | Async work (pipeline, knowledge, accelerator, intelligence, ops-dlq, signals) |
-| CF Durable Objects | Stateful services (Folder Watcher, HITL, Schema AI) |
-| n8n (Railway) | Stateful/HITL workflows |
-| Schema AI | Governs all DB formats, pool-gated |
-
-### Data Flow
-
-```
-WRITES: Any Service → CF MCP Worker → Supabase (sole credential holder)
-        Supabase REST disabled. Anon key revoked.
-
-READS:  External → CF Gateway → CF D1 (cached) or Supabase (authoritative)
-```
-
-### The 5 Connections (Wires to Build)
-
-| # | Connection | What |
-|---|------------|------|
-| 1 | Memory → Live | Filesystem vault → knowledge_documents |
-| 2 | Folder Monitor → Live | Filesystem events → webhook-ingress → pipeline |
-| 3 | Live → BrandDoc | Approved org_memory → GitHub API |
-| 4 | Live → Ops | REST API → ops dashboard |
-| 5 | BrandDoc → Docs | Sanitized subset → public docs |
-
-### Build Order
-
-| Week | Focus | Deliverables |
-|------|-------|--------------|
-| 1 | Connect the intake | Folder Watcher, Memory connector, CouchDB removal |
-| 2 | Twin Memory | Persist chat, behavioral logging, prompt injection, Triage Bot |
-| 3 | Surfaces | Founder Command Center, Ops Workbench, KB views, Schema AI |
-| 4 | Publication + Wiring | BrandDoc pipeline, n8n migration, API policies, health dashboard |
+| #   | Pillar                 | One Line                                                                           |
+| --- | ---------------------- | ---------------------------------------------------------------------------------- |
+| 1   | One Surface            | Stop juggling tools. Everything connected, one place.                              |
+| 2   | Memory                 | It knows everything, always. Personal, org, and conversational — never resets.     |
+| 3   | Operating Environment  | AI thinks in context. Waits for your approval. Any model, full context.            |
+| 4   | Governance & Control   | Nothing happens without your say-so. Full audit trail. Immutable lineage.          |
+| 5   | Continuity             | Between systems, work, and memory. The loop closes automatically.                  |
+| 6   | MCP                    | The Universal Connector. One protocol. All tools. Normalize Once, Render Anywhere. |
+| 7   | Handoff, Not Execution | IntegrateWise is the Mind. The user's stack provides the Hands.                    |
 
 ---
 
-### How Every Feature Maps
+## Feature → Pillar Map
 
-| Feature                        | Pillar                    |
-| ------------------------------ | ------------------------- |
-| Loader + Normalizer + Spine    | 1 — One Surface           |
-| `memory.conversational_memory` | 2 — Memory                |
-| `memory.org_memory`            | 2 — Memory                |
-| `memory.personal_memory`       | 2 — Memory                |
-| Entity 360                     | 3 — Operating Environment |
-| Twin / Hermes                  | 3 — Operating Environment |
-| Governed Proposal lifecycle    | 4 — Governance & Control  |
-| Triage Bot                     | 4 — Governance & Control  |
-| Audit log + lineage            | 4 — Governance & Control  |
-| MCP sync (loop closes)         | 5 — Continuity            |
-| Session persistence            | 5 — Continuity            |
-| Org memory (survives people)   | 5 — Continuity            |
-| MCP protocol layer             | 6 — MCP                   |
-| Normalize Once, Render Anywhere| 6 — MCP                   |
-| Proposal handoff               | 7 — No Execution Surface  |
-| Intelligence Workspace         | 1 + 3                     |
-| Execution Workspace            | 1 + 3 + 5                 |
-| Knowledge Workspace            | 2 + 4 + 5                 |
+| Feature                                             | Pillar                    |
+| --------------------------------------------------- | ------------------------- |
+| Loader + Normalizer + Spine                         | 1 — One Surface           |
+| Operational Workbench (14 domain views)             | 1 — One Surface           |
+| Business Operations (14 modules, cross-dept)        | 1 — One Surface           |
+| `memory.conversational_memory`                      | 2 — Memory                |
+| `memory.org_memory`                                 | 2 — Memory                |
+| `memory.personal_memory`                            | 2 — Memory                |
+| Memory View (documentation-site style)              | 2 — Memory                |
+| Entity 360                                          | 3 — Operating Environment |
+| Twin Workbench (skills, knowledge, agents, prompts) | 3 — Operating Environment |
+| Twin sidebar (pops out when needed)                 | 3 — Operating Environment |
+| Governed Proposal lifecycle                         | 4 — Governance & Control  |
+| Triage Bot (sole memory writer)                     | 4 — Governance & Control  |
+| Audit log + lineage                                 | 4 — Governance & Control  |
+| MCP sync (loop closes)                              | 5 — Continuity            |
+| Session persistence                                 | 5 — Continuity            |
+| Org memory (survives people)                        | 5 — Continuity            |
+| MCP protocol layer (inbound + outbound)             | 6 — MCP                   |
+| Normalize Once, Render Anywhere                     | 6 — MCP                   |
+| Proposal handoff to agentic claw                    | 7 — Handoff               |
+| Hermes / Claw runtime (surfaced inside product)     | 7 — Handoff               |
+| Intelligence Workspace                              | 1 + 3                     |
+| Execution Workspace                                 | 1 + 3 + 5                 |
+| Knowledge Workspace                                 | 2 + 4 + 5                 |
 
 ---
 
-### The Tagline
+## Infrastructure
+
+| Component          | Role                                                                          |
+| ------------------ | ----------------------------------------------------------------------------- |
+| CF Workers (22+)   | Stateless workflows, globally distributed                                     |
+| Supabase           | Durable truth (memory.\*, RLS, pgvector)                                      |
+| CF D1              | Read-only Spine mirror                                                        |
+| CF KV              | Hot cache (TTL 60–300s)                                                       |
+| CF Queues (6)      | Async work (pipeline, knowledge, accelerator, intelligence, ops-dlq, signals) |
+| CF Durable Objects | Stateful services (Folder Watcher, HITL, Schema AI)                           |
+| n8n                | Stateful/HITL workflows                                                       |
+
+---
+
+## The Tagline
 
 > **One surface. Persistent memory. AI that thinks in context. Nothing without your approval. Continuity across everything. One protocol. Handoff to your AI.**
 
 ---
 
-_Document: IntegrateWise Product Pillars v2.0_
+_Document: IntegrateWise — 7 Pillars of Governed Continuity v3.0_
 _Author: Nirmal, Founder_
-_Status: Locked. Every product decision references these seven._
+_Status: CANONICAL — Supersedes all prior pillar descriptions._
+_Date: May 28, 2026_

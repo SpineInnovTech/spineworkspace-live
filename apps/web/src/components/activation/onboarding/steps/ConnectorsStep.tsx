@@ -134,6 +134,7 @@ export function ConnectorsStep({ onComplete, onBack }: ConnectorsStepProps) {
       setLoading(true);
       setError(null);
       try {
+        // Try workspace endpoint first (BFF service)
         const data = await apiFetch<{ connectors: CatalogConnector[] }>(
           "/api/v1/workspace/connectors",
           {},
@@ -143,8 +144,27 @@ export function ConnectorsStep({ onComplete, onBack }: ConnectorsStepProps) {
           setCatalog(data.connectors || []);
         }
       } catch (err) {
-        if (!cancelled) {
-          setError(err instanceof Error ? err.message : "Failed to load connectors");
+        // Fallback to connector catalog endpoint if BFF is unavailable
+        try {
+          const fallbackData = await apiFetch<{ connectors: CatalogConnector[] }>(
+            "/api/v1/connectors/catalog",
+            {},
+            "ConnectorsStep-Fallback"
+          );
+          if (!cancelled) {
+            setCatalog(fallbackData.connectors || []);
+          }
+        } catch (fallbackErr) {
+          if (!cancelled) {
+            const errorMsg = err instanceof Error ? err.message : "Failed to load connectors";
+            console.error("[ConnectorsStep] Both endpoints failed:", {
+              primary: err,
+              fallback: fallbackErr,
+            });
+            setError(
+              `${errorMsg}. Please check your network connection and try again, or skip this step.`
+            );
+          }
         }
       } finally {
         if (!cancelled) setLoading(false);
@@ -293,15 +313,32 @@ export function ConnectorsStep({ onComplete, onBack }: ConnectorsStepProps) {
 
   if (error) {
     return (
-      <div className="max-w-5xl mx-auto w-full pt-2 flex flex-col items-center justify-center py-20">
-        <AlertCircle className="w-8 h-8 text-red-500 mb-4" />
-        <p className="text-red-600 text-sm mb-4">{error}</p>
-        <button
-          onClick={() => window.location.reload()}
-          className="text-sm text-[#2563EB] underline"
-        >
-          Retry
-        </button>
+      <div className="max-w-5xl mx-auto w-full pt-2">
+        <div className="flex flex-col items-center justify-center py-12 px-6">
+          <div className="w-16 h-16 rounded-full bg-red-50 flex items-center justify-center mb-4">
+            <AlertCircle className="w-8 h-8 text-red-500" />
+          </div>
+          <h3 className="text-xl font-bold text-[#19233B] mb-2">Unable to Load Connectors</h3>
+          <p className="text-[#3F4F67] text-center mb-6 max-w-md">{error}</p>
+          <div className="flex gap-3">
+            <button
+              onClick={() => window.location.reload()}
+              className="h-[44px] px-6 rounded-xl bg-[#2563EB] text-white font-semibold hover:bg-[#1E56E5] transition-all flex items-center gap-2"
+            >
+              <ArrowRight className="w-4 h-4 rotate-180" />
+              Retry
+            </button>
+            <button
+              onClick={handleSkip}
+              className="h-[44px] px-6 rounded-xl border-2 border-[#D6DEE9] text-[#4E5E77] font-semibold hover:border-[#BFCBDE] transition-all"
+            >
+              Skip for Now
+            </button>
+          </div>
+          <p className="text-xs text-[#93A0B4] mt-6 text-center max-w-md">
+            You can connect tools later from the workspace settings
+          </p>
+        </div>
       </div>
     );
   }

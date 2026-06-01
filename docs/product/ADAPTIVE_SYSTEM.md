@@ -1,6 +1,6 @@
 # IntegrateWise — The Adaptive System
 
-> Adaptive Spine → User Workbench / Twin Workbench / Governance Workbench
+> Adaptive Spine → User Workbench / Twin Workbench / governance layer
 > Three layers. Correct order. Each depends on the one below it.
 
 ---
@@ -63,8 +63,8 @@ As the Spine grows, the Workspace fills. Sections light up as connectors activat
 **Surface separation.** The system now has three distinct workbenches over one Spine:
 
 - **User Workbench** — the customer/product shell. Accounts, tasks, dashboards, projections, and role-aware operating views.
-- **Twin Workbench** — OpenWebUI as the primary Twin surface for reasoning, evidence, prompts, knowledge, and tool use.
-- **Governance Workbench** — approval queue, HITL review, controlled mutation, and audit.
+- **Twin Workbench** — full AI ecosystem surface: skills, knowledge, agents, prompts, conversational library, reasoning.
+- **Governance** — embedded at every layer; approval queue and HITL review surface inline in the Operational Workbench.
 
 ---
 
@@ -145,4 +145,4 @@ The Spine grows → the Workspace renders more → the Twin reasons deeper. That
 
 ---
 
-_Adaptive Spine. User Workbench. Twin Workbench. Governance Workbench. The Spine holds. The user shell renders. The Twin reasons. Governance controls consequence._
+_Adaptive Spine. User Workbench. Twin Workbench. governance layer. The Spine holds. The user shell renders. The Twin reasons. Governance controls consequence._

@@ -337,7 +337,7 @@ _Last updated: May 28, 2026 (post-Kimi second session — D1 live, intelligence 
 | 61  | ⬜     | Wire proposals to Execution Workspace             | `GET /v1/proposals` filtered by department → each workspace's action queue                       |
 | 62  | ⬜     | Execution log → MCP memory.propose                | Human-grounded outcomes write to org_memory via Triage Bot                                       |
 
-### P15 — Knowledge Governance Workbench
+### P15 — Knowledge governance layer
 
 | #   | Status | Task                                     | Detail                                                                             |
 | --- | ------ | ---------------------------------------- | ---------------------------------------------------------------------------------- |

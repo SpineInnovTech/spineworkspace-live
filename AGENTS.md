@@ -12,7 +12,7 @@
 This is a production codebase. Four rebuilds have already been lost to agent-caused consolidation failures. Every decision here was made deliberately. Do not reorganize, consolidate, delete, or restructure anything without explicit instruction from Nirmal.
 
 The master reference for all architecture decisions is:
-  `IntegrateWise - Memory/AGENTS.md`
+`IntegrateWise - Memory/AGENTS.md`
 
 Read that file. This file is the codebase-specific addendum.
 
@@ -153,7 +153,7 @@ NORMALIZER    Eight-stage cognitive pipeline.
               Output is MCP tool calls — not JSON blobs.
               Normalization paid ONCE per entity. Compounding begins.
 
-SPINE         Single canonical truth across all connected tools.
+SPINE         Context substrate across all connected tools.
               Entity Resolution: one Person across HubSpot + Jira + Gmail.
               Relationship Graph: exists nowhere else.
               Signal Layer: change → Think → HITL → Act → signal → loop.
@@ -223,5 +223,5 @@ Correct pattern:
 
 ---
 
-*This file is a hard prerequisite. Read it before every session in this repo.*
-*When in doubt — halt. Ask Nirmal. Do not assume.*
+_This file is a hard prerequisite. Read it before every session in this repo._
+_When in doubt — halt. Ask Nirmal. Do not assume._

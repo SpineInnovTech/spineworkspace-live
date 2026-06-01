@@ -21,7 +21,6 @@ import {
   TopicListInputSchema,
   WriteConversationalInputSchema,
   ReadConversationalInputSchema,
-  UpsertOrgInputSchema,
   SearchOrgInputSchema,
   writeSessionSummary,
   writeArticle,
@@ -32,7 +31,6 @@ import {
   topicList,
   writeConversational,
   readConversational,
-  upsertOrg,
   searchOrg,
   type Bindings,
   type Log,
@@ -198,24 +196,7 @@ export const MCP_TOOL_DEFINITIONS: Tool[] = [
       },
     },
   },
-  {
-    name: "memory.upsert_org",
-    description: "Upsert an organizational memory entry into org_memory.",
-    inputSchema: {
-      type: "object",
-      required: ["tenant_id", "category", "key", "content"],
-      properties: {
-        tenant_id: { type: "string", minLength: 1 },
-        category: { type: "string", minLength: 1 },
-        key: { type: "string", minLength: 1 },
-        content: { type: "string", minLength: 1 },
-        source: { type: "string" },
-        confidence: { type: "number", minimum: 0, maximum: 1 },
-        governance_state: { type: "string", enum: ["draft", "pending", "approved", "rejected"], default: "draft" },
-        metadata: { type: "object", additionalProperties: true, default: {} },
-      },
-    },
-  },
+
   {
     name: "memory.search_org",
     description: "Search organizational memory entries by category, key, or content.",
@@ -391,10 +372,7 @@ async function dispatchTool(
       const input = ReadConversationalInputSchema.parse(args);
       return readConversational(input, env, log);
     }
-    case "memory.upsert_org": {
-      const input = UpsertOrgInputSchema.parse(args);
-      return upsertOrg(input, env, log);
-    }
+
     case "memory.search_org": {
       const input = SearchOrgInputSchema.parse(args);
       return searchOrg(input, env, log);
