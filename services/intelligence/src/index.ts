@@ -131,6 +131,14 @@ export default {
       return handleMemory(request, env);
     }
 
+    // Ops routes: /v1/ops/* — edge-fast reads/writes for sync status and system metrics
+    if (
+      url.pathname === "/v1/ops" ||
+      url.pathname.startsWith("/v1/ops/")
+    ) {
+      return handleOps(request, env);
+    }
+
     // Knowledge routes: /v1/knowledge/* — edge-fast reads from D1 org_memory
     if (
       url.pathname === "/v1/knowledge" ||
@@ -506,9 +514,59 @@ async function storeSignal(
         created_at: new Date().toISOString(),
       }),
     });
-  } catch (err) {
+
+    if (env.D1) {
+      const now = new Date().toISOString();
+      const severityToPriority: Record<string, string> = {
+        critical: "high",
+        high: "high",
+        medium: "medium",
+        low: "low",
+      };
+      const priority = severityToPriority[signal.severity.toLowerCase()] || "medium";
+
+      const dataPayload = {
+        tenant_id: signal.tenant_id,
+        signal_type: signal.signal_type,
+        severity: signal.severity,
+        description: signal.description,
+        entity_type: signal.entity_type,
+        entity_id: signal.entity_id,
+        confidence: signal.confidence,
+        key_indicators: signal.key_indicators || [],
+        generated_by: signal.generated_by,
+        recommendation: "Review signal context and act",
+        signal_text: signal.description
+      };
+
+      await env.D1.prepare(
+        `INSERT INTO cross_data (id, type, name, status, priority, source_surface, routed_to, severity, domain, primary_surface, confidence, category, data, source_tool, source_id, created_at, updated_at)
+         VALUES (?1, 'signal', ?2, 'new', ?3, ?4, ?5, ?6, ?7, 'GROW', ?8, ?9, ?10, 'intelligence', ?11, ?12, ?12)
+         ON CONFLICT(id) DO UPDATE SET
+           name = excluded.name,
+           status = excluded.status,
+           priority = excluded.priority,
+           data = excluded.data,
+           updated_at = excluded.updated_at`
+      ).bind(
+        signal.id,
+        signal.title,
+        priority,
+        signal.entity_type || "intelligence",
+        JSON.stringify(["GROW", "my-desk"]), // routed_to surfaces
+        signal.severity,
+        "customer_success", // domain
+        signal.confidence ?? 1.0,
+        signal.signal_type, // category
+        JSON.stringify(dataPayload),
+        signal.entity_id || signal.id,
+        now
+      ).run();
+      console.log(`[Intelligence] Signal mirrored in D1 cross_data: ${signal.id}`);
+    }
+  } catch (err: any) {
     // Non-fatal: signal storage failure shouldn't block processing
-    console.warn("[Intelligence] Failed to store signal:", err);
+    console.warn("[Intelligence] Failed to store signal:", err.message || err);
   }
 }
 
@@ -801,28 +859,46 @@ async function handleMemory(request: Request, env: Env): Promise<Response> {
     const id = `prop:${Date.now().toString(36)}-${Math.random().toString(36).substring(2, 8)}`;
     const now = new Date().toISOString();
 
+    const record = {
+      id,
+      tenant_id: tenantId,
+      status: "pending_review",
+      governance_level: "manual",
+      originating_entity_id: target_entity_id || "manual",
+      originating_entity_type: target_entity_type || "memory",
+      originating_signal: { source: "memory.propose", source_context },
+      lineage_id: id,
+      parent_proposal_id: null,
+      action_type: "custom",
+      action_target: {},
+      action_parameters: {},
+      action_description: title,
+      confidence: confidence || 0.5,
+      reasoning_summary: proposalBody,
+      evidence_count: 0,
+      ops_priority: "medium",
+      ops_surface: "queue",
+      review_deadline: null,
+      created_at: now,
+      updated_at: now
+    };
+
+    const proposalDataStr = JSON.stringify(record);
+
     try {
       await env.D1.prepare(
-        `INSERT INTO proposals (id, tenant_id, status, governance_level,
-         originating_entity_id, originating_entity_type, originating_signal,
-         lineage_id, action_type, action_target, action_parameters, action_description,
-         confidence, reasoning_summary, evidence_count,
-         ops_priority, ops_surface, created_at, updated_at)
-         VALUES (?, ?, 'pending_review', 'manual', ?, ?, ?, ?, 'custom', '{}', '{}', ?, ?, ?, 0, 'medium', 'queue', ?, ?)`
+        `INSERT INTO governance_data (id, type, proposal_type, proposal_data, status, proposed_by, proposed_at, urgency, score, score_breakdown, created_at, updated_at)
+         VALUES (?1, 'approval', 'custom', ?2, 'pending_review', 'triage-bot', ?3, 'medium', ?4, '[]', ?5, ?6)`
       ).bind(
-        id, tenantId,
-        target_entity_id || 'manual',
-        target_entity_type || 'memory',
-        JSON.stringify({ source: 'memory.propose', source_context }),
         id,
-        title,
+        proposalDataStr,
+        now,
         confidence || 0.5,
-        proposalBody,
-        0,
-        now, now
+        now,
+        now
       ).run();
 
-      return new Response(JSON.stringify({ success: true, data: { id, status: 'pending_review', created_at: now } }), {
+      return new Response(JSON.stringify({ success: true, data: { id, status: "pending_review", created_at: now } }), {
         status: 201,
         headers: { "Content-Type": "application/json" },
       });
@@ -841,7 +917,7 @@ async function handleMemory(request: Request, env: Env): Promise<Response> {
         env.D1.prepare("SELECT COUNT(*) as count FROM personal_memory WHERE tenant_id = ?").bind(tenantId).first(),
         env.D1.prepare("SELECT COUNT(*) as count FROM conversational_memory WHERE tenant_id = ?").bind(tenantId).first(),
         env.D1.prepare("SELECT COUNT(*) as count FROM org_memory WHERE tenant_id = ?").bind(tenantId).first(),
-        env.D1.prepare("SELECT COUNT(*) as count FROM proposals WHERE tenant_id = ? AND status = 'pending_review'").bind(tenantId).first(),
+        env.D1.prepare("SELECT COUNT(*) as count FROM governance_data WHERE type = 'approval' AND status = 'pending_review' AND json_extract(proposal_data, '$.tenant_id') = ?").bind(tenantId).first(),
       ]);
 
       return new Response(JSON.stringify({
@@ -857,6 +933,364 @@ async function handleMemory(request: Request, env: Env): Promise<Response> {
       });
     } catch (err: any) {
       return new Response(JSON.stringify({ error: "Stats failed", message: err.message }), {
+        status: 500,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+  }
+
+  // GET /v1/memory/episodes — list episodes
+  if (url.pathname === "/v1/memory/episodes" && request.method === "GET") {
+    const status = url.searchParams.get("status");
+    const domain = url.searchParams.get("domain");
+    const limit = Math.min(parseInt(url.searchParams.get("limit") || "50"), 200);
+    const offset = parseInt(url.searchParams.get("offset") || "0");
+
+    let query = "SELECT * FROM cross_data WHERE type = 'episode' AND json_extract(data, '$.tenant_id') = ?";
+    const params: string[] = [tenantId];
+
+    if (status) {
+      query += " AND status = ?";
+      params.push(status);
+    }
+    if (domain) {
+      query += " AND domain = ?";
+      params.push(domain);
+    }
+
+    query += " ORDER BY created_at DESC LIMIT ? OFFSET ?";
+    params.push(String(limit), String(offset));
+
+    try {
+      const result = await env.D1.prepare(query).bind(...params).all();
+      const parsed = (result.results || []).map((row: any) => {
+        let parsedData = {};
+        try { parsedData = JSON.parse(row.data); } catch {}
+        return { ...row, data: parsedData };
+      });
+      return new Response(JSON.stringify({ success: true, data: parsed, count: parsed.length }), {
+        headers: { "Content-Type": "application/json" },
+      });
+    } catch (err: any) {
+      return new Response(JSON.stringify({ error: "Query failed", message: err.message }), {
+        status: 500,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+  }
+
+  // POST /v1/memory/episodes — write episode
+  if (url.pathname === "/v1/memory/episodes" && request.method === "POST") {
+    const body = await request.json().catch(() => ({}));
+    const { name, status, severity, domain, primary_surface, data, tags } = body as any;
+
+    if (!name) {
+      return new Response(JSON.stringify({ error: "name is required" }), {
+        status: 400,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+
+    const id = `ep:${Date.now().toString(36)}-${Math.random().toString(36).substring(2, 8)}`;
+    const now = new Date().toISOString();
+
+    const dataPayload = {
+      tenant_id: tenantId,
+      severity: severity || "medium",
+      domain: domain || "customer_success",
+      primary_surface: primary_surface || "GROW",
+      details: data || {}
+    };
+
+    try {
+      await env.D1.prepare(
+        `INSERT INTO cross_data (id, type, name, status, severity, domain, primary_surface, data, tags, created_at, updated_at)
+         VALUES (?, 'episode', ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      ).bind(
+        id,
+        name,
+        status || "active",
+        severity || "medium",
+        domain || "customer_success",
+        primary_surface || "GROW",
+        JSON.stringify(dataPayload),
+        JSON.stringify(tags || []),
+        now,
+        now
+      ).run();
+
+      return new Response(JSON.stringify({ success: true, data: { id, created_at: now } }), {
+        status: 201,
+        headers: { "Content-Type": "application/json" },
+      });
+    } catch (err: any) {
+      return new Response(JSON.stringify({ error: "Write failed", message: err.message }), {
+        status: 500,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+  }
+
+  // GET /v1/memory/learnings — list learnings
+  if (url.pathname === "/v1/memory/learnings" && request.method === "GET") {
+    const category = url.searchParams.get("category");
+    const limit = Math.min(parseInt(url.searchParams.get("limit") || "50"), 200);
+    const offset = parseInt(url.searchParams.get("offset") || "0");
+
+    let query = "SELECT * FROM cross_data WHERE type = 'learning' AND json_extract(data, '$.tenant_id') = ?";
+    const params: string[] = [tenantId];
+
+    if (category) {
+      query += " AND category = ?";
+      params.push(category);
+    }
+
+    query += " ORDER BY created_at DESC LIMIT ? OFFSET ?";
+    params.push(String(limit), String(offset));
+
+    try {
+      const result = await env.D1.prepare(query).bind(...params).all();
+      const parsed = (result.results || []).map((row: any) => {
+        let parsedData = {};
+        try { parsedData = JSON.parse(row.data); } catch {}
+        return { ...row, data: parsedData };
+      });
+      return new Response(JSON.stringify({ success: true, data: parsed, count: parsed.length }), {
+        headers: { "Content-Type": "application/json" },
+      });
+    } catch (err: any) {
+      return new Response(JSON.stringify({ error: "Query failed", message: err.message }), {
+        status: 500,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+  }
+
+  // POST /v1/memory/learnings — write learning
+  if (url.pathname === "/v1/memory/learnings" && request.method === "POST") {
+    const body = await request.json().catch(() => ({}));
+    const { name, category, confidence, data, tags } = body as any;
+
+    if (!name || !category) {
+      return new Response(JSON.stringify({ error: "name and category are required" }), {
+        status: 400,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+
+    const id = `ln:${Date.now().toString(36)}-${Math.random().toString(36).substring(2, 8)}`;
+    const now = new Date().toISOString();
+
+    const dataPayload = {
+      tenant_id: tenantId,
+      confidence: confidence || 1.0,
+      category,
+      details: data || {}
+    };
+
+    try {
+      await env.D1.prepare(
+        `INSERT INTO cross_data (id, type, name, status, category, confidence, data, tags, created_at, updated_at)
+         VALUES (?, 'learning', ?, 'active', ?, ?, ?, ?, ?, ?)`
+      ).bind(
+        id,
+        name,
+        category,
+        confidence || 1.0,
+        JSON.stringify(dataPayload),
+        JSON.stringify(tags || []),
+        now,
+        now
+      ).run();
+
+      return new Response(JSON.stringify({ success: true, data: { id, created_at: now } }), {
+        status: 201,
+        headers: { "Content-Type": "application/json" },
+      });
+    } catch (err: any) {
+      return new Response(JSON.stringify({ error: "Write failed", message: err.message }), {
+        status: 500,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+  }
+
+  return new Response(JSON.stringify({ error: "Not found" }), {
+    status: 404,
+    headers: { "Content-Type": "application/json" },
+  });
+}
+
+// ============================================================================
+// Ops Handler — Maintainer writes/reads (sync status in governance_data, metrics in run_data)
+// ============================================================================
+
+async function handleOps(request: Request, env: Env): Promise<Response> {
+  const url = new URL(request.url);
+  const tenantId = request.headers.get("x-tenant-id");
+
+  if (!tenantId) {
+    return new Response(JSON.stringify({ error: "x-tenant-id required" }), {
+      status: 400,
+      headers: { "Content-Type": "application/json" },
+    });
+  }
+
+  // GET /v1/ops/sync-status — list sync statuses
+  if (url.pathname === "/v1/ops/sync-status" && request.method === "GET") {
+    try {
+      const result = await env.D1.prepare(
+        "SELECT * FROM governance_data WHERE type = 'sync_status' ORDER BY updated_at DESC"
+      ).all();
+      return new Response(JSON.stringify({ success: true, data: result.results }), {
+        headers: { "Content-Type": "application/json" },
+      });
+    } catch (err: any) {
+      return new Response(JSON.stringify({ error: "Query failed", message: err.message }), {
+        status: 500,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+  }
+
+  // POST /v1/ops/sync-status — write sync status
+  if (url.pathname === "/v1/ops/sync-status" && request.method === "POST") {
+    const body = await request.json().catch(() => ({}));
+    const { tool_name, tool_type, connection_type, status, last_sync_at, records_synced, errors } = body as any;
+
+    if (!tool_name || !tool_type || !status) {
+      return new Response(JSON.stringify({ error: "tool_name, tool_type, status are required" }), {
+        status: 400,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+
+    const id = `sync:${tool_name}:${tenantId}`;
+    const now = new Date().toISOString();
+
+    try {
+      await env.D1.prepare(
+        `INSERT INTO governance_data (id, type, tool_name, tool_type, connection_type, status, last_sync_at, records_synced, errors, created_at, updated_at)
+         VALUES (?, 'sync_status', ?, ?, ?, ?, ?, ?, ?, ?, ?)
+         ON CONFLICT(id) DO UPDATE SET
+           tool_type = excluded.tool_type,
+           connection_type = excluded.connection_type,
+           status = excluded.status,
+           last_sync_at = excluded.last_sync_at,
+           records_synced = excluded.records_synced,
+           errors = excluded.errors,
+           updated_at = excluded.updated_at`
+      ).bind(
+        id,
+        tool_name,
+        tool_type,
+        connection_type || "webhook",
+        status,
+        last_sync_at || now,
+        records_synced || 0,
+        errors || 0,
+        now,
+        now
+      ).run();
+
+      return new Response(JSON.stringify({ success: true, data: { id, updated_at: now } }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    } catch (err: any) {
+      return new Response(JSON.stringify({ error: "Write failed", message: err.message }), {
+        status: 500,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+  }
+
+  // GET /v1/ops/metrics — list metrics
+  if (url.pathname === "/v1/ops/metrics" && request.method === "GET") {
+    const limit = Math.min(parseInt(url.searchParams.get("limit") || "50"), 200);
+    try {
+      const result = await env.D1.prepare(
+        "SELECT * FROM run_data WHERE type = 'ops_metric' ORDER BY created_at DESC LIMIT ?"
+      ).bind(limit).all();
+      
+      const parsed = (result.results || []).map((row: any) => {
+        let parsedData = {};
+        try { parsedData = JSON.parse(row.data); } catch {}
+        return { ...row, data: parsedData };
+      });
+
+      return new Response(JSON.stringify({ success: true, data: parsed }), {
+        headers: { "Content-Type": "application/json" },
+      });
+    } catch (err: any) {
+      return new Response(JSON.stringify({ error: "Query failed", message: err.message }), {
+        status: 500,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+  }
+
+  // POST /v1/ops/metrics — write metrics
+  if (url.pathname === "/v1/ops/metrics" && request.method === "POST") {
+    const body = await request.json().catch(() => ({}));
+    const { name, metric_value, unit, change_pct, direction, metric_source, period, priority, recommendation, data, tags } = body as any;
+
+    if (!name || !metric_value) {
+      return new Response(JSON.stringify({ error: "name and metric_value are required" }), {
+        status: 400,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+
+    const id = `metric:${name.toLowerCase().replace(/[^a-z0-9]/g, "_")}:${tenantId}`;
+    const now = new Date().toISOString();
+
+    const dataPayload = {
+      tenant_id: tenantId,
+      name,
+      metric_value,
+      unit,
+      details: data || {}
+    };
+
+    try {
+      await env.D1.prepare(
+        `INSERT INTO run_data (id, type, name, status, metric_value, unit, change_pct, direction, metric_source, period, priority, insight_module, recommendation, data, tags, created_at, updated_at)
+         VALUES (?, 'ops_metric', ?, 'active', ?, ?, ?, ?, ?, ?, ?, 'RUN', ?, ?, ?, ?, ?)
+         ON CONFLICT(id) DO UPDATE SET
+           metric_value = excluded.metric_value,
+           unit = excluded.unit,
+           change_pct = excluded.change_pct,
+           direction = excluded.direction,
+           metric_source = excluded.metric_source,
+           period = excluded.period,
+           priority = excluded.priority,
+           recommendation = excluded.recommendation,
+           data = excluded.data,
+           updated_at = excluded.updated_at`
+      ).bind(
+        id,
+        name,
+        String(metric_value),
+        unit || "count",
+        change_pct || 0.0,
+        direction || "flat",
+        metric_source || "system",
+        period || "30d",
+        priority || "medium",
+        recommendation || null,
+        JSON.stringify(dataPayload),
+        JSON.stringify(tags || []),
+        now,
+        now
+      ).run();
+
+      return new Response(JSON.stringify({ success: true, data: { id, updated_at: now } }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    } catch (err: any) {
+      return new Response(JSON.stringify({ error: "Write failed", message: err.message }), {
         status: 500,
         headers: { "Content-Type": "application/json" },
       });

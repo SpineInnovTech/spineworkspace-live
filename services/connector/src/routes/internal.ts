@@ -9,8 +9,113 @@
 import { Hono } from "hono";
 import { z } from "zod";
 import type { Env } from "../types";
+import {
+  createConnectSession,
+  deleteNangoConnection,
+  toNangoIntegrationId,
+} from "../lib/nango";
 
 const app = new Hono<{ Bindings: Env }>();
+
+// ─── Nango: Session Token ─────────────────────────────────────────────────────
+
+const NangoSessionSchema = z.object({
+  integration_id: z.string().min(1), // e.g. "slack", "jira", "notion"
+});
+
+/**
+ * POST /internal/nango/session
+ *
+ * Called by the frontend before showing the Nango Connect UI.
+ * Returns a short-lived session token that the frontend passes to the UI.
+ *
+ * The connectionId is always our tenant_id — one Nango connection per
+ * tenant+integration pair.
+ */
+app.post("/internal/nango/session", async (c) => {
+  const tenantId = c.req.header("x-tenant-id");
+  const correlationId = c.req.header("x-correlation-id") || crypto.randomUUID();
+
+  if (!tenantId) return c.json({ error: "Missing tenant ID" }, 400);
+  if (!c.env.NANGO_SECRET_KEY) return c.json({ error: "Nango not configured" }, 503);
+
+  try {
+    const body = await c.req.json();
+    const { integration_id } = NangoSessionSchema.parse(body);
+    const nangoIntegrationId = toNangoIntegrationId(integration_id);
+
+    const session = await createConnectSession(
+      { NANGO_SECRET_KEY: c.env.NANGO_SECRET_KEY as string },
+      {
+        integrationId: nangoIntegrationId,
+        connectionId: `${tenantId}`,
+        metadata: { tenant_id: tenantId },
+      }
+    );
+
+    return c.json({
+      session_token: session.token,
+      expires_at: session.expires_at,
+      integration_id: nangoIntegrationId,
+      correlation_id: correlationId,
+    });
+  } catch (err) {
+    console.error("[Connector] Nango session error:", err);
+    return c.json(
+      { error: err instanceof Error ? err.message : "Failed to create Nango session" },
+      500
+    );
+  }
+});
+
+// ─── Nango: Disconnect ────────────────────────────────────────────────────────
+
+const NangoDisconnectSchema = z.object({
+  integration_id: z.string().min(1),
+});
+
+/**
+ * POST /internal/nango/disconnect
+ *
+ * Called when a user disconnects a tool from the settings page.
+ * Deletes the Nango connection and marks the connector as disconnected in Supabase.
+ */
+app.post("/internal/nango/disconnect", async (c) => {
+  const tenantId = c.req.header("x-tenant-id");
+  if (!tenantId) return c.json({ error: "Missing tenant ID" }, 400);
+  if (!c.env.NANGO_SECRET_KEY) return c.json({ error: "Nango not configured" }, 503);
+
+  try {
+    const body = await c.req.json();
+    const { integration_id } = NangoDisconnectSchema.parse(body);
+    const nangoIntegrationId = toNangoIntegrationId(integration_id);
+
+    // Delete from Nango
+    await deleteNangoConnection(
+      { NANGO_SECRET_KEY: c.env.NANGO_SECRET_KEY as string },
+      nangoIntegrationId,
+      tenantId
+    );
+
+    // Mark disconnected in Supabase
+    const { createClient } = await import("@supabase/supabase-js");
+    const sb = createClient(c.env.SUPABASE_URL, c.env.SUPABASE_SERVICE_ROLE_KEY);
+    await sb
+      .from("connectors")
+      .update({ status: "disconnected", updated_at: new Date().toISOString() })
+      .eq("tenant_id", tenantId)
+      .eq("provider", integration_id);
+
+    return c.json({ success: true, disconnected: integration_id });
+  } catch (err) {
+    console.error("[Connector] Nango disconnect error:", err);
+    return c.json(
+      { error: err instanceof Error ? err.message : "Failed to disconnect" },
+      500
+    );
+  }
+});
+
 
 const InitializeSpineSchema = z.object({
   domain: z.string(),

@@ -37,6 +37,8 @@ binding = "TOKEN_ENCRYPTION_KEY"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "TOKEN_ENCRYPTION_KEY"
 
+
+
 # --- Queue Producers ---
 
 # From loader: data → pipeline
@@ -77,10 +79,6 @@ bucket_name = "integratewise-files-prod"
 # Optional: MCP auth and Figma. Set in Dashboard or: wrangler secret put MCP_CONNECTOR_API_KEY; wrangler secret put FIGMA_ACCESS_TOKEN
 # MCP_CONNECTOR_API_KEY = Bearer/X-MCP-Key for /tools and /invoke. FIGMA_ACCESS_TOKEN = Figma PAT for figma.* tools.
 
-# --- Cron trigger for polling connectors (from loader) ---
-
-[triggers]
-crons = ["*/5 * * * *"]
 
 # --- Service bindings (external) ---
 

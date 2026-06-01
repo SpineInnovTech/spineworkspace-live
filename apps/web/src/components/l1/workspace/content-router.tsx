@@ -144,6 +144,12 @@ function validateModulePaths() {
 // ─── DOMAIN CONTENT MAPS ─────────────────────────────────────────────────
 // Each domain maps moduleId → lazy loader. No duplicates. Every view reachable.
 
+// ─── Shared BI/BA loader — resolves to live D1-backed BiDashboard ────────────
+const biDashboardLoader = () =>
+  import("@/components/bi/bi-dashboard").then((m) => ({
+    default: m.default,
+  }));
+
 const CS_MAP: Record<string, () => Promise<any>> = {
   dashboard: csModules.dashboard,
   workbench: csModules.csWorkbench,
@@ -161,6 +167,9 @@ const CS_MAP: Record<string, () => Promise<any>> = {
   "cs-decisions": csModules.decisionLog,
   docs: csModules.documents,
   analytics: genericModules.analyticsView,
+  // BI/BA surface — live D1 data (Executive / Founder / Signals / Decisions)
+  bi: biDashboardLoader,
+  "business-intelligence": biDashboardLoader,
   workflows: genericModules.workflows,
   integrations: genericModules.integrations,
   "account-master": csModules.accountMaster,

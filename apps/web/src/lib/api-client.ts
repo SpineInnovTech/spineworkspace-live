@@ -440,6 +440,29 @@ export const connector = {
   /** Webhook endpoint configuration */
   webhook: (toolId: string) =>
     apiFetch(`/api/v1/connector/webhook/${toolId}`, {}, `Webhook(${toolId})`),
+
+  /**
+   * Nango: get a short-lived Connect session token.
+   * Frontend passes this token to the Nango Connect UI URL.
+   * Returns { session_token, expires_at, integration_id }
+   */
+  nangoSession: (integrationId: string) =>
+    apiFetch<{ session_token: string; expires_at: string; integration_id: string }>(
+      "/api/v1/connector/nango/session",
+      { method: "POST", body: { integration_id: integrationId } },
+      `NangoSession(${integrationId})`
+    ),
+
+  /**
+   * Nango: disconnect a provider.
+   * Deletes from Nango and marks disconnected in Supabase.
+   */
+  nangoDisconnect: (integrationId: string) =>
+    apiFetch(
+      "/api/v1/connector/nango/disconnect",
+      { method: "POST", body: { integration_id: integrationId } },
+      `NangoDisconnect(${integrationId})`
+    ),
 };
 
 /** Intelligence routes — signals, situations, agent config */

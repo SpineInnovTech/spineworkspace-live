@@ -110,6 +110,31 @@ function resolveOpsSurface(
 
 // ─── Create Proposal ─────────────────────────────────────────────────────────
 
+// Helper to update a proposal's record inside D1 governance_data
+async function saveProposal(db: any, proposal: Proposal): Promise<void> {
+  const now = new Date().toISOString();
+  const record = serializeForD1(proposal);
+  const proposalDataStr = JSON.stringify(record);
+
+  await db
+    .prepare(
+      `UPDATE governance_data
+       SET status = ?, proposal_data = ?, decided_by = ?, decided_at = ?, updated_at = ?
+       WHERE id = ?`
+    )
+    .bind(
+      proposal.status,
+      proposalDataStr,
+      proposal.reviewed_by || null,
+      proposal.reviewed_at || null,
+      now,
+      proposal.id
+    )
+    .run();
+}
+
+// ─── Create Proposal ─────────────────────────────────────────────────────────
+
 export async function createProposal(env: Env, input: CreateProposalInput): Promise<Proposal> {
   const db = env.D1;
   const id = crypto.randomUUID();
@@ -156,12 +181,27 @@ export async function createProposal(env: Env, input: CreateProposalInput): Prom
     updated_at: now,
   });
 
-  const columns = Object.keys(record).join(", ");
-  const placeholders = Object.keys(record).map(() => "?").join(", ");
+  const proposalDataStr = JSON.stringify(record);
 
+  // Write to governance_data D1 table
   await db
-    .prepare(`INSERT INTO proposals (${columns}) VALUES (${placeholders})`)
-    .bind(...Object.values(record))
+    .prepare(
+      `INSERT INTO governance_data (id, type, proposal_type, proposal_data, status, proposed_by, proposed_at, urgency, score, score_breakdown, created_at, updated_at)
+       VALUES (?1, 'approval', ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)`
+    )
+    .bind(
+      id,
+      input.action_type || "memory_proposal",
+      proposalDataStr,
+      initial_status,
+      "system-twin",
+      now,
+      ops_priority,
+      String(input.confidence || 0),
+      JSON.stringify(input.originating_signal?.key_indicators || []),
+      now,
+      now
+    )
     .run();
 
   return deserializeProposal(record);
@@ -171,17 +211,23 @@ export async function createProposal(env: Env, input: CreateProposalInput): Prom
 
 export async function getProposal(
   env: Env,
-  tenant_id: string,
+  _tenant_id: string,
   proposal_id: string
 ): Promise<Proposal | null> {
   const db = env.D1;
   const row = await db
-    .prepare("SELECT * FROM proposals WHERE id = ? AND tenant_id = ?")
-    .bind(proposal_id, tenant_id)
-    .first<Record<string, any>>();
+    .prepare("SELECT proposal_data FROM governance_data WHERE id = ? AND type = 'approval'")
+    .bind(proposal_id)
+    .first<{ proposal_data: string }>();
 
   if (!row) return null;
-  return deserializeProposal(row);
+  
+  try {
+    const record = JSON.parse(row.proposal_data);
+    return deserializeProposal(record);
+  } catch {
+    return null;
+  }
 }
 
 // ─── List Proposals for Ops Queue ────────────────────────────────────────────
@@ -206,8 +252,8 @@ export async function listProposalsForOps(
       : [filters.status]
     : ["pending_review", "approved"];
 
-  // Build dynamic SQL for status IN clause
-  const conditions: string[] = ["tenant_id = ?"];
+  // Build dynamic SQL for status IN clause on governance_data
+  const conditions: string[] = ["type = 'approval'", "json_extract(proposal_data, '$.tenant_id') = ?"];
   const params: (string | number)[] = [tenant_id];
 
   if (statuses.length === 1) {
@@ -220,23 +266,26 @@ export async function listProposalsForOps(
   }
 
   if (filters.ops_surface) {
-    conditions.push("ops_surface = ?");
+    conditions.push("json_extract(proposal_data, '$.ops_surface') = ?");
     params.push(filters.ops_surface);
   }
 
   if (filters.entity_type) {
-    conditions.push("originating_entity_type = ?");
+    conditions.push("json_extract(proposal_data, '$.originating_entity_type') = ?");
     params.push(filters.entity_type);
   }
 
   const whereClause = conditions.join(" AND ");
-  const sql = `SELECT * FROM proposals WHERE ${whereClause}
-    ORDER BY ops_priority DESC, created_at ASC
+  const sql = `SELECT proposal_data FROM governance_data WHERE ${whereClause}
+    ORDER BY created_at DESC
     LIMIT ? OFFSET ?`;
   params.push(limit, offset);
 
   const result = await db.prepare(sql).bind(...params).all();
-  return (result.results || []).map(deserializeProposal).map(toOpsProjection);
+  return (result.results || []).map((row: any) => {
+    const record = JSON.parse(row.proposal_data);
+    return deserializeProposal(record);
+  }).map(toOpsProjection);
 }
 
 // ─── Approve Proposal ────────────────────────────────────────────────────────
@@ -256,22 +305,15 @@ export async function approveProposal(
   }
 
   const now = new Date().toISOString();
-  await env.D1
-    .prepare(
-      `UPDATE proposals
-       SET status = ?, reviewed_by = ?, reviewed_at = ?, review_notes = ?, updated_at = ?
-       WHERE id = ? AND tenant_id = ?`
-    )
-    .bind(
-      "approved",
-      reviewed_by,
-      now,
-      review_notes ?? null,
-      now,
-      proposal_id,
-      tenant_id
-    )
-    .run();
+  const updatedProposal = {
+    ...proposal,
+    status: "approved" as ProposalStatus,
+    reviewed_by,
+    reviewed_at: now,
+    review_notes
+  };
+
+  await saveProposal(env.D1, updatedProposal);
 
   await logDecision(
     env,
@@ -292,7 +334,7 @@ export async function approveProposal(
     signatureKey
   );
 
-  return { ...proposal, status: "approved", reviewed_by, reviewed_at: now, review_notes };
+  return updatedProposal;
 }
 
 // ─── Reject Proposal ─────────────────────────────────────────────────────────
@@ -312,14 +354,15 @@ export async function rejectProposal(
   }
 
   const now = new Date().toISOString();
-  await env.D1
-    .prepare(
-      `UPDATE proposals
-       SET status = ?, reviewed_by = ?, reviewed_at = ?, review_notes = ?, updated_at = ?
-       WHERE id = ? AND tenant_id = ?`
-    )
-    .bind("rejected", reviewed_by, now, review_notes, now, proposal_id, tenant_id)
-    .run();
+  const updatedProposal = {
+    ...proposal,
+    status: "rejected" as ProposalStatus,
+    reviewed_by,
+    reviewed_at: now,
+    review_notes
+  };
+
+  await saveProposal(env.D1, updatedProposal);
 
   await logDecision(
     env,
@@ -335,8 +378,8 @@ export async function rejectProposal(
     signatureKey
   );
 
-  await writebackContinuity(env, { ...proposal, status: "rejected" }, "rejected");
-  return { ...proposal, status: "rejected", reviewed_by, reviewed_at: now, review_notes };
+  await writebackContinuity(env, updatedProposal, "rejected");
+  return updatedProposal;
 }
 
 // ─── Mark Executing ───────────────────────────────────────────────────────────
@@ -356,14 +399,13 @@ export async function markProposalExecuting(
   const now = new Date().toISOString();
   const execution_result: ProposalExecutionResult = { started_at: now, executed_by };
 
-  await env.D1
-    .prepare(
-      `UPDATE proposals
-       SET status = ?, execution_result = ?, updated_at = ?
-       WHERE id = ? AND tenant_id = ?`
-    )
-    .bind("executing", toJSON(execution_result), now, proposal_id, tenant_id)
-    .run();
+  const updatedProposal = {
+    ...proposal,
+    status: "executing" as ProposalStatus,
+    execution_result
+  };
+
+  await saveProposal(env.D1, updatedProposal);
 }
 
 // ─── Complete Proposal ────────────────────────────────────────────────────────
@@ -392,20 +434,16 @@ export async function completeProposal(
 
   const continuity: ProposalContinuityWriteback = { written: false };
 
-  await env.D1
-    .prepare(
-      `UPDATE proposals
-       SET status = ?, execution_result = ?, continuity_writeback = ?, updated_at = ?
-       WHERE id = ? AND tenant_id = ?`
-    )
-    .bind("completed", toJSON(execution_result), toJSON(continuity), now, proposal_id, tenant_id)
-    .run();
+  const updatedProposal = {
+    ...proposal,
+    status: "completed" as ProposalStatus,
+    execution_result,
+    continuity_writeback: continuity
+  };
 
-  await writebackContinuity(
-    env,
-    { ...proposal, status: "completed", execution_result },
-    "completed"
-  );
+  await saveProposal(env.D1, updatedProposal);
+
+  await writebackContinuity(env, updatedProposal, "completed");
 }
 
 // ─── Fail Proposal ────────────────────────────────────────────────────────────
@@ -431,16 +469,15 @@ export async function failProposal(
     error,
   };
 
-  await env.D1
-    .prepare(
-      `UPDATE proposals
-       SET status = ?, execution_result = ?, updated_at = ?
-       WHERE id = ? AND tenant_id = ?`
-    )
-    .bind("failed", toJSON(execution_result), now, proposal_id, tenant_id)
-    .run();
+  const updatedProposal = {
+    ...proposal,
+    status: "failed" as ProposalStatus,
+    execution_result
+  };
 
-  await writebackContinuity(env, { ...proposal, status: "failed", execution_result }, "failed");
+  await saveProposal(env.D1, updatedProposal);
+
+  await writebackContinuity(env, updatedProposal, "failed");
 }
 
 // ─── Supersede Proposal ───────────────────────────────────────────────────────
@@ -451,53 +488,42 @@ export async function supersedeProposal(
   proposal_id: string,
   superseded_by: string
 ): Promise<void> {
-  const now = new Date().toISOString();
   const proposal = await getProposal(env, tenant_id, proposal_id);
   if (!proposal) return;
   if (["completed", "rejected", "superseded"].includes(proposal.status)) return;
 
-  await env.D1
-    .prepare(
-      `UPDATE proposals
-       SET status = ?, review_notes = ?, updated_at = ?
-       WHERE id = ? AND tenant_id = ?`
-    )
-    .bind(
-      "superseded",
-      `Superseded by proposal: ${superseded_by}`,
-      now,
-      proposal_id,
-      tenant_id
-    )
-    .run();
+  const updatedProposal = {
+    ...proposal,
+    status: "superseded" as ProposalStatus,
+    review_notes: `Superseded by proposal: ${superseded_by}`
+  };
+
+  await saveProposal(env.D1, updatedProposal);
 }
 
 // ─── Get Lineage Chain ────────────────────────────────────────────────────────
 
 export async function getProposalLineage(
   env: Env,
-  tenant_id: string,
+  _tenant_id: string,
   lineage_id: string
 ): Promise<Proposal[]> {
   const result = await env.D1
     .prepare(
-      `SELECT * FROM proposals
-       WHERE tenant_id = ? AND lineage_id = ?
+      `SELECT proposal_data FROM governance_data
+       WHERE type = 'approval' AND json_extract(proposal_data, '$.lineage_id') = ?
        ORDER BY created_at ASC`
     )
-    .bind(tenant_id, lineage_id)
+    .bind(lineage_id)
     .all();
 
-  return (result.results || []).map(deserializeProposal);
+  return (result.results || []).map((row: any) => {
+    const record = JSON.parse(row.proposal_data);
+    return deserializeProposal(record);
+  });
 }
 
 // ─── Continuity Writeback ─────────────────────────────────────────────────────
-// Governed path: terminal states (completed, rejected, failed) must be written back
-// to the Book of Projects (org_memory).
-// Architecture rule: Govern DOES NOT write to Supabase directly. 
-// It logs the intent (continuity_writeback->>'written' = 'false'), and the Pipeline 
-// service picks it up via polling or queue, processes it, and writes to org_memory 
-// using the CF MCP Worker.
 
 async function writebackContinuity(
   env: Env,
@@ -505,20 +531,13 @@ async function writebackContinuity(
   outcome: "completed" | "rejected" | "failed"
 ): Promise<void> {
   try {
-    // We explicitly set written to false so the Pipeline knows it needs to be processed.
-    await env.D1
-      .prepare(
-        `UPDATE proposals
-         SET continuity_writeback = ?, updated_at = ?
-         WHERE id = ? AND tenant_id = ?`
-      )
-      .bind(
-        toJSON({ written: false, outcome, pending_at: new Date().toISOString() }),
-        new Date().toISOString(),
-        proposal.id,
-        proposal.tenant_id
-      )
-      .run();
+    const updated = {
+      ...proposal,
+      continuity_writeback: { written: false, outcome, pending_at: new Date().toISOString() },
+      updated_at: new Date().toISOString()
+    };
+    
+    await saveProposal(env.D1, updated);
 
     console.log(
       JSON.stringify({

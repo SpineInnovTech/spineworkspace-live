@@ -17,6 +17,11 @@ import { Hono } from "hono";
 import { z } from "zod";
 import type { Env as LoaderEnv, TenantSpineConfig } from "./types";
 import { getValidAccessToken, TokenExpiredError } from "../../connector/src/token-refresh";
+import {
+  getConnectionToken,
+  verifyNangoWebhook,
+  toNangoIntegrationId,
+} from "../../connector/src/lib/nango";
 import { universalSync } from "@integratewise/connectors";
 import type { PipelineQueueMessage } from "@integratewise/types";
 import type { SyncOptions } from "@integratewise/connectors";
@@ -143,6 +148,110 @@ async function getSchemaEntityTypes(
 // ───────────────────────────────────────────────────────────────────────
 
 const app = new Hono<{ Bindings: LoaderEnv }>();
+
+// ─── Nango Webhook ───────────────────────────────────────────────────────────
+//
+// Nango calls this URL after every OAuth event:
+//   auth.created  → user connected a tool → write connector row → trigger Creamy
+//   auth.revoked  → user or provider revoked → mark disconnected in Supabase
+//   auth.deleted  → connection deleted via API → mark disconnected in Supabase
+
+app.post("/nango/webhook", async (c) => {
+  const rawBody = await c.req.text();
+  const signature = c.req.header("x-nango-signature") || "";
+  const webhookSecret = (c.env as any).NANGO_WEBHOOK_SECRET as string | undefined;
+
+  // Verify signature if secret is configured
+  if (webhookSecret) {
+    const valid = await verifyNangoWebhook(webhookSecret, rawBody, signature);
+    if (!valid) {
+      console.error("[Loader:Nango] Webhook signature mismatch");
+      return c.json({ error: "Invalid signature" }, 401);
+    }
+  }
+
+  let event: Record<string, any>;
+  try {
+    event = JSON.parse(rawBody);
+  } catch {
+    return c.json({ error: "Invalid JSON" }, 400);
+  }
+
+  const eventType: string = event.type ?? "";
+  const connectionId: string = event.connectionId ?? event.connection_id ?? "";
+  const providerConfigKey: string = event.providerConfigKey ?? event.provider_config_key ?? "";
+
+  // connectionId = our tenant_id (set at session creation)
+  const tenantId = connectionId;
+
+  if (!tenantId || !providerConfigKey) {
+    return c.json({ received: true, skipped: "missing fields" });
+  }
+
+  const { createClient } = await import("@supabase/supabase-js");
+  const sb = createClient(c.env.SUPABASE_URL, c.env.SUPABASE_SERVICE_ROLE_KEY);
+
+  if (eventType === "auth.created") {
+    // Write or update connector row in Supabase
+    const { error } = await sb
+      .from("connectors")
+      .upsert(
+        {
+          tenant_id: tenantId,
+          provider: providerConfigKey,
+          status: "connected",
+          auth_type: "oauth2",
+          sync_enabled: true,
+          nango_connection_id: connectionId,
+          connected_at: new Date().toISOString(),
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: "tenant_id,provider", ignoreDuplicates: false }
+      );
+
+    if (error) {
+      console.error(`[Loader:Nango] Failed to write connector row: ${error.message}`);
+    } else {
+      console.log(`[Loader:Nango] Connector row written: ${providerConfigKey} for tenant ${tenantId}`);
+
+      // Trigger Creamy sync immediately — don't wait for cron
+      if (c.env.CONNECTOR_SYNC) {
+        const schemaEntityTypes = await getSchemaEntityTypes(c.env, tenantId, providerConfigKey);
+        if (schemaEntityTypes.length > 0) {
+          c.executionCtx?.waitUntil?.(
+            c.env.CONNECTOR_SYNC.fetch(
+              new Request(`http://connector-sync/api/sync/${tenantId}`, {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                  "x-tenant-id": tenantId,
+                },
+                body: JSON.stringify({
+                  provider: providerConfigKey,
+                  phase: "creamy",
+                  entities: schemaEntityTypes,
+                }),
+              })
+            ).catch((err: Error) =>
+              console.error(`[Loader:Nango] Failed to trigger creamy sync: ${err.message}`)
+            )
+          );
+        }
+      }
+    }
+  } else if (eventType === "auth.revoked" || eventType === "auth.deleted") {
+    await sb
+      .from("connectors")
+      .update({ status: "disconnected", updated_at: new Date().toISOString() })
+      .eq("tenant_id", tenantId)
+      .eq("provider", providerConfigKey);
+
+    console.log(`[Loader:Nango] Connector disconnected: ${providerConfigKey} for tenant ${tenantId}`);
+  }
+
+  return c.json({ received: true });
+});
+
 
 /**
  * POST /internal/creamy
@@ -351,33 +460,54 @@ async function processCreamyLayer(
       `entity types: [${entityTypes.join(", ")}], limit: ${limit}`
   );
 
-  // --- Token Refresh ---
+  // --- Token Resolution (Nango-first, fallback to legacy) ---
   let accessToken: string | null = null;
-  try {
-    accessToken = await getValidAccessToken(
-      {
-        SUPABASE_URL: env.SUPABASE_URL ?? (env as any).SUPABASE_URL,
-        SUPABASE_SERVICE_ROLE_KEY:
-          env.SUPABASE_SERVICE_ROLE_KEY ?? (env as any).SUPABASE_SERVICE_ROLE_KEY,
-        TOKEN_ENCRYPTION_KEY: (env as any).TOKEN_ENCRYPTION_KEY,
-      },
-      job.tenantId,
-      connector
-    );
-    console.log(`[Loader] Obtained valid access token for ${connector} (tenant ${job.tenantId})`);
-  } catch (err) {
-    if (err instanceof TokenExpiredError) {
-      console.error(
-        `[Loader] Token refresh failed for ${connector} — user must re-authenticate:`,
+  const nangoKey = (env as any).NANGO_SECRET_KEY as string | undefined;
+
+  if (nangoKey) {
+    // Primary path: Nango manages token lifecycle (auto-refresh included)
+    try {
+      accessToken = await getConnectionToken(
+        { NANGO_SECRET_KEY: nangoKey },
+        toNangoIntegrationId(connector),
+        job.tenantId
+      );
+      console.log(`[Loader] Nango token obtained for ${connector} (tenant ${job.tenantId})`);
+    } catch (err) {
+      console.warn(
+        `[Loader] Nango token failed for ${connector}, falling back to legacy:`,
         (err as Error).message
       );
-      job.status = "failed";
-      job.error = "Token expired — user must re-authenticate";
-      await saveJob(env, job);
-      return;
     }
-    // Non-token errors (e.g., no connector row for apikey providers) are non-fatal
-    console.warn(`[Loader] Token resolution skipped for ${connector}:`, (err as Error).message);
+  }
+
+  // Legacy fallback: reads from Supabase connectors table directly
+  if (!accessToken) {
+    try {
+      accessToken = await getValidAccessToken(
+        {
+          SUPABASE_URL: env.SUPABASE_URL ?? (env as any).SUPABASE_URL,
+          SUPABASE_SERVICE_ROLE_KEY:
+            env.SUPABASE_SERVICE_ROLE_KEY ?? (env as any).SUPABASE_SERVICE_ROLE_KEY,
+          TOKEN_ENCRYPTION_KEY: (env as any).TOKEN_ENCRYPTION_KEY,
+        },
+        job.tenantId,
+        connector
+      );
+      console.log(`[Loader] Legacy token obtained for ${connector} (tenant ${job.tenantId})`);
+    } catch (err) {
+      if (err instanceof TokenExpiredError) {
+        console.error(
+          `[Loader] Token refresh failed for ${connector} — user must re-authenticate:`,
+          (err as Error).message
+        );
+        job.status = "failed";
+        job.error = "Token expired — user must re-authenticate";
+        await saveJob(env, job);
+        return;
+      }
+      console.warn(`[Loader] Token resolution skipped for ${connector}:`, (err as Error).message);
+    }
   }
 
   // Build connector instance for sync adapter
@@ -512,21 +642,37 @@ async function processBackgroundSync(
     WHERE id = ${jobId}
   `;
 
-  // Retrieve token
+  // Retrieve token (Nango-first, legacy fallback)
   let accessToken: string | null = null;
-  try {
-    accessToken = await getValidAccessToken(
-      {
-        SUPABASE_URL: env.SUPABASE_URL ?? (env as any).SUPABASE_URL,
-        SUPABASE_SERVICE_ROLE_KEY:
-          env.SUPABASE_SERVICE_ROLE_KEY ?? (env as any).SUPABASE_SERVICE_ROLE_KEY,
-        TOKEN_ENCRYPTION_KEY: (env as any).TOKEN_ENCRYPTION_KEY,
-      },
-      tenantId,
-      connector
-    );
-  } catch {
-    // Non-fatal for api_key providers
+  const nangoKeyBg = (env as any).NANGO_SECRET_KEY as string | undefined;
+
+  if (nangoKeyBg) {
+    try {
+      accessToken = await getConnectionToken(
+        { NANGO_SECRET_KEY: nangoKeyBg },
+        toNangoIntegrationId(connector),
+        tenantId
+      );
+    } catch {
+      // fall through to legacy
+    }
+  }
+
+  if (!accessToken) {
+    try {
+      accessToken = await getValidAccessToken(
+        {
+          SUPABASE_URL: env.SUPABASE_URL ?? (env as any).SUPABASE_URL,
+          SUPABASE_SERVICE_ROLE_KEY:
+            env.SUPABASE_SERVICE_ROLE_KEY ?? (env as any).SUPABASE_SERVICE_ROLE_KEY,
+          TOKEN_ENCRYPTION_KEY: (env as any).TOKEN_ENCRYPTION_KEY,
+        },
+        tenantId,
+        connector
+      );
+    } catch {
+      // Non-fatal for api_key providers
+    }
   }
 
   const connectorInstance = buildConnectorInstance(accessToken);
