@@ -328,20 +328,50 @@ app.get("/v1/signals", async (c) => {
   const { limit, band } = SignalQuerySchema.parse(c.req.query());
 
   try {
-    const bandFilter = band ? `&band=eq.${encodeURIComponent(band)}` : "";
-    // Query Supabase (truth database)
-    const results = await supabaseQuery(
-      c.env.SUPABASE_URL,
-      c.env.SUPABASE_SERVICE_KEY,
-      "signals",
-      `tenant_id=eq.${tenantId}${bandFilter}&order=computed_at.desc&limit=${limit}`
-    );
+    let query = "SELECT * FROM cross_data WHERE type = 'signal' AND json_extract(data, '$.tenant_id') = ?";
+    const params: string[] = [tenantId];
+
+    if (band) {
+      const severity = band === "warning" ? "high" : band;
+      query += " AND severity = ?";
+      params.push(severity);
+    }
+
+    query += " ORDER BY created_at DESC LIMIT ?";
+    params.push(String(limit));
+
+    const result = await c.env.DB.prepare(query).bind(...params).all();
+    const rows = (result.results || []).map((row: any) => {
+      let dataObj = {};
+      try {
+        dataObj = typeof row.data === "string" ? JSON.parse(row.data) : (row.data || {});
+      } catch {}
+      
+      return {
+        id: row.id,
+        tenant_id: tenantId,
+        signal_key: (dataObj as any).signal_type || row.category || "unknown",
+        signal_type: (dataObj as any).signal_type || row.category || "unknown",
+        severity: row.severity || "medium",
+        band: row.severity === "critical" ? "critical" : row.severity === "high" ? "warning" : "good",
+        title: row.name || "Signal",
+        description: (dataObj as any).description || "",
+        summary: (dataObj as any).description || "",
+        entity_type: (dataObj as any).entity_type || null,
+        entity_id: (dataObj as any).entity_id || row.source_id || null,
+        confidence: (dataObj as any).confidence || 0.5,
+        key_indicators: (dataObj as any).key_indicators || [],
+        generated_by: (dataObj as any).generated_by || "pipeline",
+        computed_at: row.created_at,
+        created_at: row.created_at,
+      };
+    });
 
     return c.json({
-      data: results,
-      recent_signals: results,
-      signal_count: results.length,
-      unread_count: results.length,
+      data: rows,
+      recent_signals: rows,
+      signal_count: rows.length,
+      unread_count: rows.length,
       active_situations: 0,
     });
   } catch (err: any) {
@@ -360,12 +390,35 @@ app.get("/v1/success/intelligence", async (c) => {
   try {
     const successSchema = await getResolvedSuccessSchemaForTenant(c.env, tenantId, lens);
     const activeLens = lens || successSchema.activeRoleLens;
-    const rows = await supabaseQuery(
-      c.env.SUPABASE_URL,
-      c.env.SUPABASE_SERVICE_KEY,
-      "signals",
-      `tenant_id=eq.${tenantId}&order=computed_at.desc&limit=${Math.max(limit * 3, 50)}`
-    );
+
+    const query = "SELECT * FROM cross_data WHERE type = 'signal' AND json_extract(data, '$.tenant_id') = ? ORDER BY created_at DESC LIMIT ?";
+    const result = await c.env.DB.prepare(query).bind(tenantId, Math.max(limit * 3, 50)).all();
+    
+    const rows = (result.results || []).map((row: any) => {
+      let dataObj = {};
+      try {
+        dataObj = typeof row.data === "string" ? JSON.parse(row.data) : (row.data || {});
+      } catch {}
+      
+      return {
+        id: row.id,
+        tenant_id: tenantId,
+        signal_key: (dataObj as any).signal_type || row.category || "unknown",
+        signal_type: (dataObj as any).signal_type || row.category || "unknown",
+        severity: row.severity || "medium",
+        band: row.severity === "critical" ? "critical" : row.severity === "high" ? "warning" : "good",
+        title: row.name || "Signal",
+        description: (dataObj as any).description || "",
+        summary: (dataObj as any).description || "",
+        entity_type: (dataObj as any).entity_type || null,
+        entity_id: (dataObj as any).entity_id || row.source_id || null,
+        confidence: (dataObj as any).confidence || 0.5,
+        key_indicators: (dataObj as any).key_indicators || [],
+        generated_by: (dataObj as any).generated_by || "pipeline",
+        computed_at: row.created_at,
+        created_at: row.created_at,
+      };
+    });
 
     const items = rows
       .map((signal) => toSuccessIntelligenceItem(signal, activeLens))
@@ -1193,6 +1246,7 @@ app.get("/v1/twin/360/:entityId", async (c) => {
   const client = new Entity360Client({
     supabaseUrl: c.env.SUPABASE_URL,
     supabaseKey: c.env.SUPABASE_SERVICE_KEY,
+    db: c.env.DB,
   });
 
   const entity = await client.get(tenantId, entityId);
@@ -1224,6 +1278,7 @@ app.post("/v1/twin/evaluate", async (c) => {
   const client = new Entity360Client({
     supabaseUrl: c.env.SUPABASE_URL,
     supabaseKey: c.env.SUPABASE_SERVICE_KEY,
+    db: c.env.DB,
   });
 
   const results: Array<{ entity_id: string; insights: any[]; error?: string }> = [];

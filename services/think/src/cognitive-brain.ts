@@ -1528,6 +1528,7 @@ app.post("/v1/twin/chat", async (c) => {
             const e360Client = new Entity360Client({
               supabaseUrl: c.env.SUPABASE_URL,
               supabaseKey: c.env.SUPABASE_SERVICE_KEY,
+              db: c.env.DB,
             });
             entity360 = await e360Client.get(tenantId, entity_id);
           } catch {
