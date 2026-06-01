@@ -16,7 +16,6 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { PipelineQueueMessage } from "@integratewise/types";
 import normalizerWorker from "../../normalizer/src/index";
 import spineWorker, {
-  getSpineTarget,
   resolveEntityType,
   type SpineTarget,
 } from "../../spine-v2/src/index";
@@ -137,6 +136,241 @@ async function syncToEdge(db: D1Database, entity: EdgeEntity): Promise<void> {
   }
 }
 
+export interface NormalizedRecord {
+  id: string;
+  tenant_id: string;
+  type: string;
+  source_tool: string;
+  source_id: string;
+  data: Record<string, any> | string;
+  version?: number;
+  created_at?: string;
+  updated_at?: string;
+}
+
+/**
+ * Determine the specific Edge Spine domain table for a given entity type.
+ */
+export function getDomainForType(type: string): "decide" | "build" | "grow" | "run" | "cross" {
+  const t = type.toLowerCase();
+  if (["okr", "strategic_objective", "business_context", "kpi", "decision", "commitment"].includes(t)) {
+    return "decide";
+  }
+  if (["task", "workflow", "document", "blocker", "calendar_event"].includes(t)) {
+    return "build";
+  }
+  if (["account", "contact", "opportunity", "ticket", "renewal", "risk"].includes(t)) {
+    return "grow";
+  }
+  if (["ops_metric", "ops_metrics"].includes(t)) {
+    return "run";
+  }
+  // Default to cross-surface data (signals, episodes, learnings, generic insights)
+  return "cross";
+}
+
+/**
+ * Extract SQLite-native queryable columns from a generic record data blob based on domain rules.
+ */
+export function extractTypedFields(domain: string, data: Record<string, any>): Record<string, any> {
+  const res: Record<string, any> = {};
+  const getStr = (k: string) => (data[k] !== undefined && data[k] !== null ? String(data[k]) : null);
+  const getNum = (k: string) => {
+    if (data[k] === undefined || data[k] === null) return null;
+    const val = Number(data[k]);
+    return isNaN(val) ? null : val;
+  };
+  const getBoolInt = (k: string) => {
+    if (data[k] === undefined || data[k] === null) return null;
+    if (typeof data[k] === "boolean") return data[k] ? 1 : 0;
+    if (data[k] === "true" || data[k] === 1 || data[k] === "1") return 1;
+    if (data[k] === "false" || data[k] === 0 || data[k] === "0") return 0;
+    return null;
+  };
+
+  if (domain === "decide") {
+    res.owner = getStr("owner");
+    res.due_date = getStr("due_date");
+    res.progress = getNum("progress");
+    res.category = getStr("category");
+    res.investment = getNum("investment");
+    res.revenue = getNum("revenue");
+    res.roi_pct = getNum("roi_pct");
+    res.effort = getStr("effort");
+    res.decided_by = getStr("decided_by");
+    res.decided_at = getStr("decided_at");
+    res.committed_to = getStr("committed_to");
+    res.fulfilled = getBoolInt("fulfilled") ?? 0;
+  } else if (domain === "build") {
+    res.priority = getStr("priority");
+    res.assignee = getStr("assignee");
+    res.due_date = getStr("due_date");
+    res.overdue = getBoolInt("overdue") ?? 0;
+    res.source = getStr("source");
+    res.doc_type = getStr("doc_type");
+    res.success_rate = getNum("success_rate");
+    res.trigger_type = getStr("trigger_type");
+    res.event_type = getStr("event_type");
+    res.event_date = getStr("event_date");
+    res.event_time = getStr("event_time");
+    res.blocked_by = getStr("blocked_by");
+    res.age_days = getNum("age_days");
+    res.escalated = getBoolInt("escalated") ?? 0;
+  } else if (domain === "grow") {
+    res.health = getStr("health");
+    res.health_score = getNum("health_score");
+    res.arr = getNum("arr");
+    res.mrr = getNum("mrr");
+    res.arr_growth_pct = getNum("arr_growth_pct");
+    res.industry = getStr("industry");
+    res.region = getStr("region");
+    res.tier = getStr("tier");
+    res.csm = getStr("csm");
+    res.owner = getStr("owner");
+    res.stage = getStr("stage");
+    res.value = getNum("value");
+    res.probability = getNum("probability");
+    res.close_date = getStr("close_date");
+    res.renewal_date = getStr("renewal_date");
+    res.renewal_days_remaining = getNum("renewal_days_remaining");
+    res.churn_risk = getStr("churn_risk");
+    res.churn_probability = getNum("churn_probability");
+    res.severity = getStr("severity");
+    res.priority = getStr("priority");
+    res.score = getNum("score");
+    res.nps = getNum("nps");
+    res.last_activity = getStr("last_activity");
+    res.last_qbr = getStr("last_qbr");
+    res.champion_active = getBoolInt("champion_active") ?? 1;
+    res.open_tickets = getNum("open_tickets") ?? 0;
+    res.p1_tickets = getNum("p1_tickets") ?? 0;
+  } else if (domain === "run") {
+    res.metric_value = getStr("metric_value");
+    res.unit = getStr("unit");
+    res.change_pct = getNum("change_pct");
+    res.direction = getStr("direction");
+    res.metric_source = getStr("metric_source");
+    res.period = getStr("period");
+    res.priority = getStr("priority");
+    res.insight_module = getStr("insight_module");
+    res.recommendation = getStr("recommendation");
+  } else if (domain === "cross") {
+    res.priority = getStr("priority");
+    res.source_surface = getStr("source_surface");
+    res.routed_to = typeof data.routed_to === "object" ? JSON.stringify(data.routed_to) : getStr("routed_to");
+    res.severity = getStr("severity");
+    res.domain = getStr("domain");
+    res.primary_surface = getStr("primary_surface");
+    res.confidence = getNum("confidence");
+    res.category = getStr("category");
+  }
+  return res;
+}
+
+/**
+ * Return list of known SQLite-native columns for dynamic D1 filter mappings.
+ */
+export function getKnownColumnsForDomain(domain: string): string[] {
+  if (domain === "decide") {
+    return ["owner", "due_date", "progress", "category", "investment", "revenue", "roi_pct", "effort", "decided_by", "decided_at", "committed_to", "fulfilled", "status"];
+  }
+  if (domain === "build") {
+    return ["priority", "assignee", "due_date", "overdue", "source", "doc_type", "success_rate", "trigger_type", "event_type", "event_date", "event_time", "blocked_by", "age_days", "escalated", "status"];
+  }
+  if (domain === "grow") {
+    return ["health", "health_score", "arr", "mrr", "arr_growth_pct", "industry", "region", "tier", "csm", "owner", "stage", "value", "probability", "close_date", "renewal_date", "renewal_days_remaining", "churn_risk", "churn_probability", "severity", "priority", "score", "nps", "last_activity", "last_qbr", "champion_active", "open_tickets", "p1_tickets", "status"];
+  }
+  if (domain === "run") {
+    return ["metric_value", "unit", "change_pct", "direction", "metric_source", "period", "priority", "insight_module", "recommendation", "status"];
+  }
+  if (domain === "cross") {
+    return ["priority", "source_surface", "routed_to", "severity", "domain", "primary_surface", "confidence", "category", "status"];
+  }
+  return [];
+}
+
+/**
+ * Core write/upsert logic into the domain-partitioned D1 tables, invalidating KV cache.
+ * Bypasses Supabase completely.
+ */
+export async function writeToEntityCache(
+  db: D1Database,
+  kv: KVNamespace,
+  record: NormalizedRecord
+): Promise<void> {
+  const now = new Date().toISOString();
+  const createdAt = record.created_at || now;
+  const updatedAt = record.updated_at || now;
+  const version = record.version || 1;
+
+  const rawData = typeof record.data === "string" ? JSON.parse(record.data) : (record.data || {});
+  const dataStr = JSON.stringify(rawData);
+
+  const domain = getDomainForType(record.type);
+  const tableName = `${domain}_data`;
+
+  // Extract typed fields for query optimizations
+  const typedFields = extractTypedFields(domain, rawData);
+
+  // Base fields common to all domain tables
+  const baseCols = ["id", "type", "name", "status", "data", "source_tool", "source_id", "created_at", "updated_at"];
+  const baseVals = [
+    record.id,
+    record.type,
+    rawData.name || record.type,
+    rawData.status || null,
+    dataStr,
+    record.source_tool || "unknown",
+    record.source_id || record.id,
+    createdAt,
+    updatedAt
+  ];
+
+  const typedKeys = Object.keys(typedFields);
+  const typedVals = Object.values(typedFields);
+
+  const allCols = [...baseCols, ...typedKeys];
+  const allVals = [...baseVals, ...typedVals];
+
+  const placeholders = allCols.map((_, i) => `?${i + 1}`).join(", ");
+  
+  const updateClauses = ["data = excluded.data", "updated_at = excluded.updated_at"];
+  if (rawData.name) updateClauses.push("name = excluded.name");
+  if (rawData.status !== undefined) updateClauses.push("status = excluded.status");
+  for (const k of typedKeys) {
+    updateClauses.push(`${k} = excluded.${k}`);
+  }
+
+  const query = `
+    INSERT INTO ${tableName} (${allCols.join(", ")})
+    VALUES (${placeholders})
+    ON CONFLICT(id) DO UPDATE SET
+      ${updateClauses.join(", ")}
+  `;
+
+  try {
+    // 1. Write to domain table in D1
+    await db.prepare(query).bind(...allVals).run();
+
+    // 2. Cache in KV namespace with TTL 300 seconds
+    const kvKey = `entity:${record.tenant_id}:${record.type}:${record.id}`;
+    const cacheValue = JSON.stringify({
+      id: record.id,
+      tenant_id: record.tenant_id,
+      type: record.type,
+      source_tool: record.source_tool,
+      source_id: record.source_id,
+      data: rawData,
+      version,
+      created_at: createdAt,
+      updated_at: updatedAt,
+    });
+    await kv.put(kvKey, cacheValue, { expirationTtl: 300 });
+  } catch (err: any) {
+    console.error(`[writeToEntityCache] Failed to cache entity ${record.id} in domain ${domain}: ${err.message}`);
+  }
+}
+
 /**
  * Mirror a signal record into the D1 edge signal cache.
  * Called after every successful signal write.
@@ -166,6 +400,251 @@ export async function syncSignalToEdge(db: D1Database, signal: EdgeSignal): Prom
   } catch (err: any) {
     console.error(`[EdgeSync:signal] Failed to mirror ${signal.id}: ${err.message}`);
   }
+}
+
+export interface NormalizedSignal {
+  id: string;
+  tenant_id: string;
+  signal_type: string;
+  severity: "low" | "medium" | "high" | "critical";
+  entity_type?: string;
+  entity_id?: string;
+  title: string;
+  description?: string;
+  data: Record<string, any> | string;
+  status?: "active" | "acknowledged" | "resolved";
+  created_at?: string;
+  updated_at?: string;
+}
+
+/**
+ * Core write/upsert logic into the D1 signal_data table AND the cross_data domain table, invalidating KV.
+ */
+export async function writeToSignalCache(
+  db: D1Database,
+  kv: KVNamespace,
+  signal: NormalizedSignal
+): Promise<void> {
+  const now = new Date().toISOString();
+  const createdAt = signal.created_at || now;
+  const updatedAt = signal.updated_at || now;
+  const status = signal.status || "active";
+  const dataStr = typeof signal.data === "string" ? signal.data : JSON.stringify(signal.data);
+
+  try {
+    // 1. Write to legacy signal_cache table (if it exists and is bound)
+    await db
+      .prepare(
+        `INSERT INTO signal_cache (id, tenant_id, signal_type, severity, entity_id, data, updated_at)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)
+         ON CONFLICT(id) DO UPDATE SET
+           severity = excluded.severity,
+           entity_id = excluded.entity_id,
+           data = excluded.data,
+           updated_at = excluded.updated_at`
+      )
+      .bind(
+        signal.id,
+        signal.tenant_id,
+        signal.signal_type,
+        signal.severity,
+        signal.entity_id ?? null,
+        dataStr,
+        updatedAt
+      )
+      .run();
+
+    // 2. Also write to new partitioned 'cross_data' table (under signal type)
+    const crossFields = {
+      priority: signal.severity,
+      source_surface: signal.entity_type || "intelligence",
+      routed_to: "[]",
+      severity: signal.severity,
+      domain: signal.entity_type || "intelligence",
+      primary_surface: "cross",
+      confidence: 1.0,
+      category: "signal"
+    };
+
+    const crossCols = ["id", "type", "name", "status", "data", "source_tool", "source_id", "created_at", "updated_at", ...Object.keys(crossFields)];
+    const crossVals = [
+      signal.id,
+      "signal",
+      signal.title,
+      status,
+      dataStr,
+      "system",
+      signal.entity_id || signal.id,
+      createdAt,
+      updatedAt,
+      ...Object.values(crossFields)
+    ];
+
+    const placeholders = crossCols.map((_, i) => `?${i + 1}`).join(", ");
+    const updateClauses = [
+      "data = excluded.data",
+      "updated_at = excluded.updated_at",
+      "name = excluded.name",
+      "status = excluded.status",
+      "priority = excluded.priority",
+      "severity = excluded.severity"
+    ];
+
+    await db.prepare(`
+      INSERT INTO cross_data (${crossCols.join(", ")})
+      VALUES (${placeholders})
+      ON CONFLICT(id) DO UPDATE SET
+        ${updateClauses.join(", ")}
+    `).bind(...crossVals).run();
+
+    // 3. Cache in KV namespace with TTL 60 seconds
+    const kvKey = `signal:${signal.tenant_id}:${signal.id}`;
+    const cacheValue = JSON.stringify({
+      id: signal.id,
+      tenant_id: signal.tenant_id,
+      signal_type: signal.signal_type,
+      severity: signal.severity,
+      entity_type: signal.entity_type,
+      entity_id: signal.entity_id,
+      title: signal.title,
+      description: signal.description,
+      data: typeof signal.data === "string" ? JSON.parse(signal.data) : signal.data,
+      status,
+      created_at: createdAt,
+      updated_at: updatedAt,
+    });
+    await kv.put(kvKey, cacheValue, { expirationTtl: 60 });
+  } catch (err: any) {
+    console.error(`[writeToSignalCache] Failed to cache signal ${signal.id}: ${err.message}`);
+  }
+}
+
+/**
+ * Fetch domain-partitioned rows from D1. Bypasses Supabase completely.
+ */
+export async function fetchTypedSpineRowsFromD1(
+  env: Env,
+  tenantId: string,
+  entityType: string,
+  filters: FilterMap,
+  pagination: { limit: number; offset: number }
+): Promise<{
+  rows: Record<string, any>[];
+  total: number;
+  source: string;
+  entityType: string;
+  target: SpineTarget | null;
+}> {
+  const domain = getDomainForType(entityType);
+  const tableName = `${domain}_data`;
+
+  let baseQuery = `FROM ${tableName} WHERE type = ? AND tenant_id = ?`;
+  const params: any[] = [entityType, tenantId];
+
+  const knownCols = getKnownColumnsForDomain(domain);
+  
+  for (const [key, value] of Object.entries(filters)) {
+    if (knownCols.includes(key)) {
+      if (Array.isArray(value)) {
+        if (value.length > 0) {
+          const placeholders = value.map(() => "?").join(", ");
+          baseQuery += ` AND ${key} IN (${placeholders})`;
+          params.push(...value);
+        }
+      } else {
+        baseQuery += ` AND ${key} = ?`;
+        params.push(value);
+      }
+    }
+  }
+
+  // Count total
+  const countRes = await env.CACHE_DB.prepare(`SELECT COUNT(*) as total ${baseQuery}`).bind(...params).first<{ total: number }>();
+  const total = countRes?.total || 0;
+
+  // Fetch paginated results
+  const dataQuery = `SELECT * ${baseQuery} ORDER BY updated_at DESC LIMIT ? OFFSET ?`;
+  const dataParams = [...params, pagination.limit, pagination.offset];
+  
+  const d1Rows = await env.CACHE_DB.prepare(dataQuery).bind(...dataParams).all();
+  const rows = (d1Rows.results || []).map((row: any) => {
+    let dataObj = {};
+    try {
+      dataObj = typeof row.data === "string" ? JSON.parse(row.data) : (row.data || {});
+    } catch {}
+    
+    return {
+      ...row,
+      data: dataObj
+    };
+  });
+
+  return {
+    rows,
+    total,
+    source: `D1.${tableName}`,
+    entityType,
+    target: null
+  };
+}
+
+/**
+ * Fetch a single domain-partitioned row by ID. Bypasses Supabase completely.
+ */
+export async function fetchSingleSpineRowFromD1(
+  env: Env,
+  tenantId: string,
+  entityType: string,
+  id: string
+): Promise<{ row: Record<string, any>; entityType: string; target: SpineTarget | null }> {
+  const domain = getDomainForType(entityType);
+  const tableName = `${domain}_data`;
+
+  // 1. Try checking KV cache first
+  if (env.CACHE) {
+    const kvKey = `entity:${tenantId}:${entityType}:${id}`;
+    const kvVal = await env.CACHE.get(kvKey);
+    if (kvVal) {
+      try {
+        const cached = JSON.parse(kvVal);
+        return {
+          row: cached,
+          entityType,
+          target: null
+        };
+      } catch {}
+    }
+  }
+
+  // 2. Query D1 domain table
+  const query = `SELECT * FROM ${tableName} WHERE id = ? AND tenant_id = ? LIMIT 1`;
+  const row = await env.CACHE_DB.prepare(query).bind(id, tenantId).first<any>();
+
+  if (row) {
+    let dataObj = {};
+    try {
+      dataObj = typeof row.data === "string" ? JSON.parse(row.data) : (row.data || {});
+    } catch {}
+
+    const parsedRow = {
+      ...row,
+      data: dataObj
+    };
+
+    // Cache back in KV
+    if (env.CACHE) {
+      const kvKey = `entity:${tenantId}:${entityType}:${id}`;
+      await env.CACHE.put(kvKey, JSON.stringify(parsedRow), { expirationTtl: 300 });
+    }
+
+    return {
+      row: parsedRow,
+      entityType,
+      target: null
+    };
+  }
+
+  throw new Error(`Entity ${id} of type ${entityType} not found in Edge Spine ${domain}`);
 }
 
 /**
@@ -256,45 +735,7 @@ function rewriteRequest(request: Request, pathname: string, search?: URLSearchPa
   return new Request(url.toString(), request);
 }
 
-function valueMatches(actual: unknown, expected: PrimitiveFilter): boolean {
-  if (actual == null) return false;
-  if (typeof expected === "number") return Number(actual) === expected;
-  if (typeof expected === "boolean") return String(actual).toLowerCase() === String(expected);
-  return String(actual) === expected;
-}
 
-function matchesFilters(
-  row: Record<string, any>,
-  filters: FilterMap,
-  target: SpineTarget | null
-): boolean {
-  const data = row.data && typeof row.data === "object" && !Array.isArray(row.data) ? row.data : {};
-
-  return Object.entries(filters).every(([key, expected]) => {
-    const candidates: unknown[] = [];
-    if (key === "id" && target?.pk && row[target.pk] != null) {
-      candidates.push(row[target.pk]);
-    }
-    if (row[key] != null) {
-      candidates.push(row[key]);
-    }
-    if (data[key] != null) {
-      candidates.push(data[key]);
-    }
-
-    if (candidates.length === 0) {
-      return false;
-    }
-
-    if (Array.isArray(expected)) {
-      return expected.some((entry) =>
-        candidates.some((candidate) => valueMatches(candidate, entry))
-      );
-    }
-
-    return candidates.some((candidate) => valueMatches(candidate, expected));
-  });
-}
 
 function extractEntityData(
   row: Record<string, any>,
@@ -423,126 +864,7 @@ async function fetchTypedSpineRows(
   entityType: string;
   target: SpineTarget | null;
 }> {
-  const resolvedType = resolveEntityType(entityType);
-  const target = getSpineTarget(resolvedType);
-  const hasFilters = Object.keys(filters).length > 0;
-
-  if (target) {
-    const schemaClient = getSupabase(env, tenantId, target.schema);
-
-    if (hasFilters) {
-      try {
-        let query: any = schemaClient
-          .from(target.table)
-          .select("*", { count: "exact" })
-          .eq("tenant_id", tenantId)
-          .order("updated_at", { ascending: false });
-
-        for (const [key, value] of Object.entries(filters)) {
-          const field = key === "id" ? target.pk : key;
-          query = Array.isArray(value) ? query.in(field, value as any[]) : query.eq(field, value);
-        }
-
-        const { data, error, count } = await query.range(
-          pagination.offset,
-          pagination.offset + pagination.limit - 1
-        );
-        if (!error) {
-          return {
-            rows: (data || []) as Record<string, any>[],
-            total: count || 0,
-            source: `${target.schema}.${target.table}`,
-            entityType: resolvedType,
-            target,
-          };
-        }
-      } catch {
-        // Fall through to a broader fetch + in-memory filter.
-      }
-    }
-
-    const windowSize = hasFilters
-      ? Math.max(pagination.offset + pagination.limit, 500)
-      : pagination.limit;
-    const rangeStart = hasFilters ? 0 : pagination.offset;
-    const rangeEnd = hasFilters
-      ? Math.max(windowSize - 1, 0)
-      : pagination.offset + pagination.limit - 1;
-
-    const { data, error, count } = await schemaClient
-      .from(target.table)
-      .select("*", { count: "exact" })
-      .eq("tenant_id", tenantId)
-      .order("updated_at", { ascending: false })
-      .range(rangeStart, rangeEnd);
-
-    if (!error) {
-      const source = `${target.schema}.${target.table}`;
-      const rows = (data || []) as Record<string, any>[];
-      if (!hasFilters) {
-        return {
-          rows,
-          total: count || rows.length,
-          source,
-          entityType: resolvedType,
-          target,
-        };
-      }
-
-      const filtered = rows.filter((row) => matchesFilters(row, filters, target));
-      return {
-        rows: filtered.slice(pagination.offset, pagination.offset + pagination.limit),
-        total: filtered.length,
-        source,
-        entityType: resolvedType,
-        target,
-      };
-    }
-  }
-
-  const publicClient = getSupabase(env, tenantId);
-  const windowSize = hasFilters
-    ? Math.max(pagination.offset + pagination.limit, 500)
-    : pagination.limit;
-  const rangeStart = hasFilters ? 0 : pagination.offset;
-  const rangeEnd = hasFilters
-    ? Math.max(windowSize - 1, 0)
-    : pagination.offset + pagination.limit - 1;
-
-  let query: any = publicClient
-    .from("entities")
-    .select("*", { count: "exact" })
-    .eq("tenant_id", tenantId)
-    .order("updated_at", { ascending: false });
-
-  if (resolvedType) {
-    query = query.eq("entity_type", resolvedType);
-  }
-
-  const { data, error, count } = await query.range(rangeStart, rangeEnd);
-  if (error) {
-    throw new Error(error.message);
-  }
-
-  const rows = (data || []) as Record<string, any>[];
-  if (!hasFilters) {
-    return {
-      rows,
-      total: count || rows.length,
-      source: "public.entities",
-      entityType: resolvedType,
-      target: null,
-    };
-  }
-
-  const filtered = rows.filter((row) => matchesFilters(row, filters, null));
-  return {
-    rows: filtered.slice(pagination.offset, pagination.offset + pagination.limit),
-    total: filtered.length,
-    source: "public.entities",
-    entityType: resolvedType,
-    target: null,
-  };
+  return fetchTypedSpineRowsFromD1(env, tenantId, entityType, filters, pagination);
 }
 
 async function fetchSingleSpineRow(
@@ -551,64 +873,7 @@ async function fetchSingleSpineRow(
   entityType: string,
   id: string
 ): Promise<{ row: Record<string, any>; entityType: string; target: SpineTarget | null }> {
-  const resolvedType = resolveEntityType(entityType);
-  const target = getSpineTarget(resolvedType);
-
-  if (target) {
-    const schemaClient = getSupabase(env, tenantId, target.schema);
-    const { data, error } = await schemaClient
-      .from(target.table)
-      .select("*")
-      .eq("tenant_id", tenantId)
-      .eq(target.pk, id)
-      .limit(1)
-      .maybeSingle();
-
-    if (!error && data) {
-      return {
-        row: data as Record<string, any>,
-        entityType: resolvedType,
-        target,
-      };
-    }
-  }
-
-  const publicClient = getSupabase(env, tenantId);
-  const byId = await publicClient
-    .from("entities")
-    .select("*")
-    .eq("tenant_id", tenantId)
-    .eq("entity_type", resolvedType)
-    .eq("id", id)
-    .limit(1)
-    .maybeSingle();
-
-  if (!byId.error && byId.data) {
-    return {
-      row: byId.data as Record<string, any>,
-      entityType: resolvedType,
-      target: null,
-    };
-  }
-
-  const bySourceId = await publicClient
-    .from("entities")
-    .select("*")
-    .eq("tenant_id", tenantId)
-    .eq("entity_type", resolvedType)
-    .eq("source_id", id)
-    .limit(1)
-    .maybeSingle();
-
-  if (!bySourceId.error && bySourceId.data) {
-    return {
-      row: bySourceId.data as Record<string, any>,
-      entityType: resolvedType,
-      target: null,
-    };
-  }
-
-  throw new Error("Entity not found");
+  return fetchSingleSpineRowFromD1(env, tenantId, entityType, id);
 }
 
 async function handleCompatSpineRoutes(request: Request, env: Env): Promise<Response | null> {
@@ -774,6 +1039,157 @@ export default {
       return spineWorker.fetch(rewriteRequest(request, rewrittenPath, url.searchParams), env);
     }
 
+    // --- PIPELINE READ PATHS (Supabase-Bypassing Edge Spine) ---
+    if (url.pathname === "/api/v1/pipeline/entities" && request.method === "GET") {
+      const tenantId = request.headers.get("x-tenant-id") || "";
+      if (!tenantId) return json({ error: "Missing tenant context" }, { status: 400 });
+
+      const requestedType = url.searchParams.get("type");
+      if (!requestedType) return json({ error: "Entity type parameter required" }, { status: 400 });
+
+      try {
+        const result = await fetchTypedSpineRowsFromD1(
+          env,
+          tenantId,
+          requestedType,
+          extractFilters(url),
+          getPagination(url)
+        );
+        return json({
+          entities: result.rows,
+          total: result.total,
+          source: result.source
+        });
+      } catch (err: any) {
+        return json({ error: err.message }, { status: 500 });
+      }
+    }
+
+    if (url.pathname === "/api/v1/pipeline/entities/batch" && request.method === "POST") {
+      const tenantId = request.headers.get("x-tenant-id") || "";
+      if (!tenantId) return json({ error: "Missing tenant context" }, { status: 400 });
+
+      try {
+        const body = await request.json() as {
+          types?: string[];
+          filters?: Record<string, any>;
+          limit?: number;
+          offset?: number;
+        };
+        const types = body.types || [];
+        const filters = body.filters || {};
+        const limit = body.limit || 50;
+        const offset = body.offset || 0;
+
+        const results: Record<string, any[]> = {};
+        for (const type of types) {
+          const res = await fetchTypedSpineRowsFromD1(
+            env,
+            tenantId,
+            type,
+            filters,
+            { limit, offset }
+          );
+          results[type] = res.rows;
+        }
+
+        return json({ results });
+      } catch (err: any) {
+        return json({ error: err.message }, { status: 500 });
+      }
+    }
+
+    if (url.pathname === "/api/v1/pipeline/entities/counts" && request.method === "GET") {
+      const tenantId = request.headers.get("x-tenant-id") || "";
+      if (!tenantId) return json({ error: "Missing tenant context" }, { status: 400 });
+
+      const typesCsv = url.searchParams.get("types") || "";
+      const types = typesCsv.split(",").map(t => t.trim()).filter(Boolean);
+
+      try {
+        const counts: Record<string, number> = {};
+        for (const type of types) {
+          const domain = getDomainForType(type);
+          const tableName = `${domain}_data`;
+          const countRes = await env.CACHE_DB.prepare(
+            `SELECT COUNT(*) as total FROM ${tableName} WHERE type = ? AND tenant_id = ?`
+          ).bind(type, tenantId).first<{ total: number }>();
+          counts[type] = countRes?.total || 0;
+        }
+        return json({ counts });
+      } catch (err: any) {
+        return json({ error: err.message }, { status: 500 });
+      }
+    }
+
+    if (url.pathname === "/api/v1/pipeline/links" && request.method === "GET") {
+      const sourceId = url.searchParams.get("source_id");
+      const targetId = url.searchParams.get("target_id");
+      const limit = Math.min(parseInt(url.searchParams.get("limit") || "50"), 200);
+
+      let query = "SELECT * FROM link_data WHERE 1=1";
+      const params: string[] = [];
+
+      if (sourceId) {
+        query += " AND source_id = ?";
+        params.push(sourceId);
+      }
+      if (targetId) {
+        query += " AND target_id = ?";
+        params.push(targetId);
+      }
+
+      query += " ORDER BY created_at DESC LIMIT ?";
+      params.push(String(limit));
+
+      try {
+        const result = await env.CACHE_DB.prepare(query).bind(...params).all();
+        return json({ success: true, data: result.results });
+      } catch (err: any) {
+        return json({ error: err.message }, { status: 500 });
+      }
+    }
+
+    if (url.pathname === "/api/v1/pipeline/links" && request.method === "POST") {
+      try {
+        const body = await request.json() as {
+          source_id: string;
+          source_domain: string;
+          target_id: string;
+          target_domain: string;
+          relationship_type: string;
+          data?: Record<string, any>;
+        };
+
+        if (!body.source_id || !body.source_domain || !body.target_id || !body.target_domain || !body.relationship_type) {
+          return json({ error: "Missing required fields for relationship link" }, { status: 400 });
+        }
+
+        const id = `${body.source_id}:${body.target_id}:${body.relationship_type}`;
+        const now = new Date().toISOString();
+
+        await env.CACHE_DB.prepare(
+          `INSERT INTO link_data (id, source_id, source_domain, target_id, target_domain, relationship_type, data, created_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+           ON CONFLICT(id) DO UPDATE SET
+             data = excluded.data`
+        ).bind(
+          id,
+          body.source_id,
+          body.source_domain,
+          body.target_id,
+          body.target_domain,
+          body.relationship_type,
+          JSON.stringify(body.data || {}),
+          now
+        ).run();
+
+        return json({ success: true, id });
+      } catch (err: any) {
+        return json({ error: err.message }, { status: 500 });
+      }
+    }
+
     const compatResponse = await handleCompatSpineRoutes(request, env);
     if (compatResponse) {
       return compatResponse;
@@ -819,7 +1235,7 @@ export default {
                 const result = results[i];
                 if (!result?.id) continue;
 
-                await syncToEdge(env.CACHE_DB, toEdgeEntity({
+                const edgeEntity = toEdgeEntity({
                   id: result.id,
                   tenant_id: tid,
                   entity_type: entity.entity_type || "unknown",
@@ -828,7 +1244,24 @@ export default {
                   data: entity.data ?? {},
                   version: 1,
                   updated_at: new Date().toISOString(),
-                }));
+                });
+
+                // Mirror to entity_cache for legacy compatibility
+                await syncToEdge(env.CACHE_DB, edgeEntity);
+
+                // Mirror to the new entity_data table + cache in KV for CF-only read path
+                if (env.CACHE) {
+                  await writeToEntityCache(env.CACHE_DB, env.CACHE, {
+                    id: edgeEntity.id,
+                    tenant_id: edgeEntity.tenant_id,
+                    type: edgeEntity.type,
+                    source_tool: edgeEntity.source_tool,
+                    source_id: edgeEntity.source_id,
+                    data: edgeEntity.data,
+                    version: edgeEntity.version,
+                    updated_at: edgeEntity.updated_at,
+                  });
+                }
               }
             } catch (err: any) {
               console.error(`[Pipeline:EdgeSync] Batch mirror failed: ${err.message}`);

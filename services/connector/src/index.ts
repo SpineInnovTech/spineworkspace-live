@@ -22,6 +22,7 @@ export interface Env {
   PIPELINE_QUEUE: Queue;
   KNOWLEDGE_QUEUE: Queue;
   MCP_IDEMPOTENCY: KVNamespace;
+  CONNECTOR_STATUS: KVNamespace;
   EDGE_DB: D1Database;
   FILES: R2Bucket;
   KNOWLEDGE: Fetcher;
@@ -30,6 +31,10 @@ export interface Env {
   MCP_CONNECTOR_API_KEY?: string;
   /** Optional: Figma Personal Access Token for figma.* tools. */
   FIGMA_ACCESS_TOKEN?: string;
+  /** Nango secret key — used for Connect session creation and token retrieval */
+  NANGO_SECRET_KEY?: string;
+  /** Nango webhook secret — used to verify webhook signatures */
+  NANGO_WEBHOOK_SECRET?: string;
 }
 
 const CONNECTOR_INFO = {
@@ -39,6 +44,7 @@ const CONNECTOR_INFO = {
   routes: [
     "/health",
     "/api/v1/connector/*",
+    "/nango/webhook",
     "/tools",
     "/invoke",
     "/v1/mcp/*",
@@ -46,6 +52,7 @@ const CONNECTOR_INFO = {
     "/upload/*",
   ],
 };
+
 
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
@@ -196,6 +203,11 @@ export default {
           headers: { "Content-Type": "application/json" },
         });
       }
+    }
+
+    // Nango webhook — Nango POSTs here after every connection event
+    if (pathname === "/nango/webhook" && request.method === "POST") {
+      return loaderWorker.fetch(request, env, ctx);
     }
 
     // Default: loader handles webhooks, connectors, OAuth, manual uploads

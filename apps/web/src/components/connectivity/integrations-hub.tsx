@@ -21,13 +21,14 @@ import {
   Activity,
   Shield,
   Loader2,
+  LinkIcon,
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { apiFetch } from "@/lib/api-client";
+import { apiFetch, connector as connectorApi } from "@/lib/api-client";
 
 interface ConnectorEntry {
   id: string;
@@ -116,6 +117,7 @@ export function IntegrationsHub() {
   });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [connectingId, setConnectingId] = useState<string | null>(null);
 
   const fetchConnectors = useCallback(async () => {
     try {
@@ -161,9 +163,34 @@ export function IntegrationsHub() {
     new Set(connectors.map((c) => c.category || c.domain || "other").filter(Boolean))
   ).sort();
 
-  const handleConnect = (entry: ConnectorEntry) => {
-    const baseUrl = import.meta.env.VITE_API_BASE_URL || "";
-    window.location.href = `${baseUrl}/api/v1/connectors/${entry.id}/authorize?origin=${encodeURIComponent(window.location.origin)}`;
+  /**
+   * Connect a tool via Nango.
+   * 1. Call backend for a short-lived session token.
+   * 2. Redirect to Nango's hosted Connect UI.
+   * 3. After auth, Nango fires webhook → connector row in Supabase → Creamy sync.
+   * 4. User lands back on this page (Nango redirects to callback_url).
+   */
+  const handleConnect = async (entry: ConnectorEntry) => {
+    setConnectingId(entry.id);
+    try {
+      const { session_token } = await connectorApi.nangoSession(entry.id);
+      const callbackUrl = encodeURIComponent(`${window.location.origin}/app/integrations`);
+      window.location.href = `https://app.nango.dev/oauth/connect?session_token=${session_token}&callback_url=${callbackUrl}`;
+    } catch (err: any) {
+      console.error("[IntegrationsHub] Nango session failed:", err);
+      // Fallback: show error inline
+      setError(`Failed to connect ${entry.name}: ${err.message || "Unknown error"}`);
+      setConnectingId(null);
+    }
+  };
+
+  const handleDisconnect = async (entry: ConnectorEntry) => {
+    try {
+      await connectorApi.nangoDisconnect(entry.id);
+      await fetchConnectors();
+    } catch (err: any) {
+      console.error("[IntegrationsHub] Disconnect failed:", err);
+    }
   };
 
   const formatLastSync = (lastSync: string | null): string => {
@@ -474,12 +501,18 @@ export function IntegrationsHub() {
                           size="sm"
                           variant="outline"
                           className="w-full text-xs h-7 gap-1"
+                          disabled={connectingId === connector.id}
                           onClick={(e) => {
                             e.stopPropagation();
                             handleConnect(connector);
                           }}
                         >
-                          <Plus className="w-3 h-3" /> Connect
+                          {connectingId === connector.id ? (
+                            <Loader2 className="w-3 h-3 animate-spin" />
+                          ) : (
+                            <Plus className="w-3 h-3" />
+                          )}
+                          {connectingId === connector.id ? "Connecting..." : "Connect"}
                         </Button>
                       )}
                     </CardContent>
@@ -587,10 +620,17 @@ export function IntegrationsHub() {
                   {selectedIntegration.status === "available" ? (
                     <Button
                       className="flex-1 bg-[#3F5185] hover:bg-[#354775]"
+                      disabled={connectingId === selectedIntegration.id}
                       onClick={() => handleConnect(selectedIntegration)}
                     >
-                      <Plus className="w-4 h-4 mr-1" />
-                      Connect {selectedIntegration.name}
+                      {connectingId === selectedIntegration.id ? (
+                        <Loader2 className="w-4 h-4 mr-1 animate-spin" />
+                      ) : (
+                        <Plus className="w-4 h-4 mr-1" />
+                      )}
+                      {connectingId === selectedIntegration.id
+                        ? "Connecting..."
+                        : `Connect ${selectedIntegration.name}`}
                     </Button>
                   ) : (
                     <>
