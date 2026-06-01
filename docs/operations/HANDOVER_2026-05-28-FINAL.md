@@ -38,7 +38,7 @@
 INTEGRATEWISE — Canonical Architecture
 
 INTERACTION LAYER (dual-channel)
-  Human: NLP + Tools → User Workbench / Twin
+  Human: NLP + Tools → Operational Workbench / Twin
   Machine: MCP → Loader (fetch) → Normalizer (transform) → Spine
 
 PROCESSING LAYER

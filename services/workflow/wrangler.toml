@@ -100,6 +100,39 @@ account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 name = "integratewise-bff"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 
+[[env.production.d1_databases]]
+binding = "ANALYTICS_DB"
+database_name = "integratewise-analytics"
+database_id = "b829f7b0-7889-43d5-ba65-5ff31a2be8d6"
+
+[[env.production.services]]
+binding = "SPINE"
+service = "integratewise-pipeline"
+
+[[env.production.services]]
+binding = "CONNECTOR"
+service = "integratewise-connector"
+
+[[env.production.services]]
+binding = "KNOWLEDGE"
+service = "integratewise-knowledge"
+
+[[env.production.services]]
+binding = "THINK"
+service = "integratewise-intelligence"
+
+[[env.production.services]]
+binding = "ACT"
+service = "integratewise-intelligence"
+
+[[env.production.kv_namespaces]]
+binding = "CONNECTION_META"
+id = "39608aa63c5340bf953575dec34416ed"
+
+[[env.production.kv_namespaces]]
+binding = "RATE_LIMIT"
+id = "8f61d841d2574061ac1d547187d72a58"
+
 [dev]
 inspector_port = 9271
 port = 8800

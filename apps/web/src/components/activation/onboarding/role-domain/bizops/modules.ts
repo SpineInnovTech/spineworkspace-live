@@ -113,8 +113,8 @@ export const legalCompliance = () =>
     default: m.LegalComplianceView,
   }));
 export const businessIntelligence = () =>
-  import("@/components/l1/domains/bizops/views").then((m) => ({
-    default: m.BusinessIntelligenceView,
+  import("@/components/bi/bi-dashboard").then((m) => ({
+    default: m.default,
   }));
 export const partnerships = () =>
   import("@/components/l1/domains/bizops/views").then((m) => ({

@@ -79,7 +79,7 @@ Use this as the current final architecture model when reconciling docs.
    - Cognitive workbench.
    - OpenWebUI is the primary Twin runtime surface.
 
-4. Governance Workbench
+4. governance layer
    - Separate approval, policy, trust, lineage, and truth-mutation surface.
 
 5. Operating Surface Ecosystem
@@ -91,9 +91,9 @@ Use this as the current final architecture model when reconciling docs.
 
 ## Durable terminology guardrails
 
-- User Workbench = projection-native customer/product shell
-- Twin Workbench = OpenWebUI as the primary Twin surface
-- Governance Workbench = separate governed approval/control surface
+- Operational Workbench = the primary work surface; left sidebar nav; Twin sidebar pops out when needed
+- Twin Workbench = full AI ecosystem surface (skills, knowledge, agents, prompts, conversational library)
+- Governance is embedded at every layer — not a separate workbench
 - OpenWebUI is not the customer-facing product shell
 - Twin / OpenWebUI runtime uses Forest + Paper
 - Midnight Executive is investor-deck / fundraising language only

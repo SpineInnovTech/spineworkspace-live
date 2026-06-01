@@ -20,7 +20,7 @@
 |-----------|-------------------|-----------------|---------------|
 | User Workbench | Projection-native customer/product shell | No shell role | The customer-facing workbench remains the IntegrateWise product shell. It may launch or hand off context into Twin, but is not replaced by Open WebUI. |
 | Twin Workbench | Open WebUI primary Twin surface | Direct runtime | Open WebUI is the primary cognition surface for Twin: chat, models, prompts, knowledge, tools, automations, and memory. |
-| Governance Workbench | Separate governed approval/control surface over Spine | Governance-adjacent only | Open WebUI may show evidence, trust, and approval initiation, but the authoritative governance shell remains separate from the Twin surface. |
+| Governance | Embedded at every layer — approval queue and HITL review surface inline in the Operational Workbench | Governance-adjacent | Approval panels appear inline, not in a separate shell. |
 
 Canonical styling rule:
 - Twin / Open WebUI runtime surfaces use Forest + Paper.
@@ -86,7 +86,7 @@ Canonical styling rule:
 - `components/workbench/panels/curation-card.tsx`
 
 **Tool Absorption (Phase 3):**
-- **CouchDB** — continuity timelines visible in Timeline Stream (native-assisted stage)
+- Supabase conversational_memory — continuity timelines visible in Timeline Stream
 - **Agent Zero** — execution cards in Action Tiles (native-assisted stage)
 
 ---
@@ -130,7 +130,7 @@ Canonical styling rule:
 | **LiteLLM** | Model provenance, routing transparency | Governance Panel metadata | Integrated reference |
 | **Ollama** | Local-vs-cloud reasoning visibility | Twin provenance badges | Integrated reference |
 | **Agent Zero** | Visible execution cards, bounded task runs | Action Tiles, execution summaries | Native-assisted |
-| **CouchDB** | Continuity timelines, memory-linked entities | Timeline Stream, memory attachments | Native-primary |
+| **Supabase memory.*** | Continuity timelines, memory-linked entities | Timeline Stream, memory attachments | Native-primary |
 
 **New Components to Build:**
 - `components/workbench/panels/twin-chat-panel.tsx` (Open WebUI handoff, not shell replacement)
@@ -194,7 +194,7 @@ No custom pages. No custom CSS. No custom data fetching.
 | Tool | Current Stage | Target Stage | Phase |
 |------|---------------|--------------|-------|
 | PostgreSQL | Native-primary | Native-primary | 1 (complete) |
-| CouchDB | Integrated reference | Native-primary | 3-4 |
+| Supabase memory.* | Integrated reference | Native-primary | 3-4 |
 | Open WebUI | External Twin surface | Twin-primary / product-non-shell | 4-5 |
 | n8n | External only | Native-assisted | 4-5 |
 | Affine | External only | Native-assisted | 5 |

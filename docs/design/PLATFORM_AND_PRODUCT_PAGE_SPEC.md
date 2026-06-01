@@ -9,8 +9,8 @@
 ## Canonical Surface-Binding Guardrail
 
 - User Workbench = the projection-native customer/product shell.
-- Twin Workbench = OpenWebUI as the primary Twin surface.
-- Governance Workbench = the separate governed approval/control surface.
+- Twin Workbench = full AI ecosystem surface (skills, knowledge, agents, prompts, conversational library).
+- Governance is embedded at every layer — not a separate workbench.
 - OpenWebUI is not the customer-facing product shell.
 - Twin / OpenWebUI runtime surfaces use the canonical Forest + Paper system language.
 - Midnight Executive is investor-deck / fundraising language only.
@@ -302,7 +302,7 @@ The Twin proposes. You decide. Every action — draft a renewal email, escalate 
 
 **What to show:**
 - The approval flow: Twin proposes → you see evidence + confidence + reasoning → you approve/modify/dismiss
-- The Governance Workbench handoff — where approvals, evidence review, and controlled decisions happen
+- The governance handoff — where approvals, evidence review, and controlled decisions happen
 - Approved actions execute and the result flows back into the system
 - Dismissed actions teach the Twin — future proposals improve
 - Full audit trail on every decision

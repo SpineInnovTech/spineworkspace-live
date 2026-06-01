@@ -1384,9 +1384,17 @@ export async function verifyAuth(
   mcpKeyHeader: string | null,
   isServiceBinding: boolean,
   log: Log,
-  env: { MCP_CONNECTOR_API_KEY?: string; TRIAGE_BOT_API_KEY?: string; SUPABASE_URL?: string; SUPABASE_SERVICE_ROLE_KEY?: string },
+  env: { 
+    MCP_CONNECTOR_API_KEY?: string; 
+    TRIAGE_BOT_API_KEY?: string; 
+    SUPABASE_URL?: string; 
+    SUPABASE_SERVICE_ROLE_KEY?: string;
+    CF_ACCESS_TEAM_DOMAIN?: string;
+    CF_ACCESS_AUD?: string;
+  },
   tenantHeader: string | null,
-  userHeader: string | null
+  userHeader: string | null,
+  cfAccessToken?: string | null
 ): Promise<{ tenant_id: string; user_id: string; roles: string[] } | null> {
   // Service-to-service requests (no auth header needed due to Cloudflare binding)
   if (isServiceBinding) {
@@ -1395,6 +1403,39 @@ export async function verifyAuth(
       user_id: "service-account",
       roles: ["Admin"],
     };
+  }
+
+  // Cloudflare Access: prioritize CF-Access-JWT-Assertion header
+  if (cfAccessToken && env.CF_ACCESS_TEAM_DOMAIN) {
+    try {
+      const { verifyAccessToken, extractActorFromAccess } = await import("../lib/access-auth");
+      const payload = await verifyAccessToken(
+        cfAccessToken,
+        env.CF_ACCESS_TEAM_DOMAIN,
+        env.CF_ACCESS_AUD
+      );
+
+      if (payload) {
+        const actor = extractActorFromAccess(payload);
+        const tenant_id = (tenantHeader || "").trim() || actor.email.split("@")[0] || "cf-access";
+        
+        log.info("Cloudflare Access auth successful", {
+          user_id: actor.user_id,
+          email: actor.email,
+          tenant_id,
+        });
+
+        return {
+          tenant_id,
+          user_id: actor.user_id,
+          roles: ["Member"], // CF Access users get Member role by default
+        };
+      }
+    } catch (error) {
+      log.warn("Cloudflare Access verification failed", {
+        error: error instanceof Error ? error.message : String(error),
+      });
+    }
   }
 
   const bearerToken = authHeader?.startsWith("Bearer ") ? authHeader.slice(7) : null;

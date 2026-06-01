@@ -333,6 +333,14 @@ function routeIntelligenceRequest(request: Request, env: Env): Promise<Response>
     rewrittenPath = rewrittenPath.replace("/api/v1/intelligence/knowledge/", "/v1/knowledge/");
   } else if (rewrittenPath === "/api/v1/intelligence/knowledge") {
     rewrittenPath = "/v1/knowledge";
+  } else if (rewrittenPath.startsWith("/api/v1/intelligence/memory/")) {
+    rewrittenPath = rewrittenPath.replace("/api/v1/intelligence/memory/", "/v1/memory/");
+  } else if (rewrittenPath === "/api/v1/intelligence/memory") {
+    rewrittenPath = "/v1/memory";
+  } else if (rewrittenPath.startsWith("/api/v1/continuity/")) {
+    rewrittenPath = rewrittenPath.replace("/api/v1/continuity/", "/v1/continuity/");
+  } else if (rewrittenPath === "/api/v1/continuity") {
+    rewrittenPath = "/v1/continuity";
   } else if (rewrittenPath.startsWith("/api/v1/intelligence/accelerator/")) {
     rewrittenPath = rewrittenPath.replace("/api/v1/intelligence/accelerator/", "/v1/accelerator/");
   }
@@ -698,8 +706,6 @@ function routeKnowledgeRequest(request: Request, env: Env): Promise<Response> {
     const rewrittenRequest = new Request(rewrittenUrl.toString(), request);
     return resilientFetch("integratewise-knowledge", env.KNOWLEDGE, rewrittenRequest, getTenantId(request));
   }
-
-  return resilientFetch("integratewise-knowledge", env.KNOWLEDGE, request, getTenantId(request));
 }
 
 export default {
@@ -731,6 +737,21 @@ export default {
       // Root path health check
       if (path === "/" || path === "") {
         return new Response(JSON.stringify({ status: "ok", service: "integratewise-gateway" }), {
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+      // Debug endpoint for secrets store diagnostics
+      if (path === "/debug/env") {
+        const supabaseUrl = env.SUPABASE_URL;
+        const supabaseKey = env.SUPABASE_SERVICE_ROLE_KEY;
+        return new Response(JSON.stringify({
+          supabase_url_type: typeof supabaseUrl,
+          supabase_url_string: String(supabaseUrl),
+          supabase_url_json: JSON.stringify(supabaseUrl),
+          supabase_key_type: typeof supabaseKey,
+          supabase_key_prefix: supabaseKey ? String(supabaseKey).substring(0, 15) : "null",
+          env_keys: Object.keys(env).filter(k => k.startsWith("SUPABASE")),
+        }), {
           headers: { "Content-Type": "application/json" },
         });
       }
@@ -993,12 +1014,21 @@ export default {
     const token = authHeader.replace("Bearer ", "");
 
     // Verify JWT with Supabase
-    const userResponse = await fetch(`${env.SUPABASE_URL}/auth/v1/user`, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-        apikey: env.SUPABASE_SERVICE_ROLE_KEY,
-      },
-    });
+    let userResponse: Response;
+    try {
+      userResponse = await fetch(`${env.SUPABASE_URL}/auth/v1/user`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+        },
+      });
+    } catch (err) {
+      console.error("[Gateway] Supabase auth verification failed:", err);
+      return new Response(JSON.stringify({ error: "Auth service unavailable" }), {
+        status: 503,
+        headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": corsOrigin },
+      });
+    }
 
     if (!userResponse.ok) {
       return new Response(JSON.stringify({ error: "Invalid token" }), {
@@ -1012,16 +1042,25 @@ export default {
 
     // Authoritative tenant context comes from SSOT, not user-editable JWT user_metadata.
     // `profiles` is linked to auth.users(id) (see sql-migrations/001_supabase_schema.sql).
-    const profileRes = await fetch(
-      `${env.SUPABASE_URL}/rest/v1/profiles?id=eq.${encodeURIComponent(user.id)}&select=tenant_id,org_id,team_id,role&limit=1`,
-      {
-        headers: {
-          apikey: env.SUPABASE_SERVICE_ROLE_KEY,
-          Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
-          Accept: "application/json",
-        },
-      }
-    );
+    let profileRes: Response;
+    try {
+      profileRes = await fetch(
+        `${env.SUPABASE_URL}/rest/v1/profiles?id=eq.${encodeURIComponent(user.id)}&select=tenant_id,org_id,team_id,role&limit=1`,
+        {
+          headers: {
+            apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+            Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
+            Accept: "application/json",
+          },
+        }
+      );
+    } catch (err) {
+      console.error("[Gateway] Supabase profile lookup failed:", err);
+      return new Response(JSON.stringify({ error: "Profile service unavailable" }), {
+        status: 503,
+        headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": corsOrigin },
+      });
+    }
 
     if (!profileRes.ok) {
       return new Response(JSON.stringify({ error: "Failed to resolve tenant context" }), {

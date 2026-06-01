@@ -300,10 +300,13 @@ function KnowledgeBoard({
 
 // ─── Main Knowledge Workbench ───────────────────────────────────────────────
 
+import { OrgMemoryView } from "./org-memory-view";
+
 export function KnowledgeWorkbench() {
   const { user, tenant, canApprove, isLoading } = useProjection();
   const [activeBoard, setActiveBoard] = useState<BoardId>("governance");
   const [activeTab, setActiveTab] = useState<"boards" | "memory">("boards");
+  const [activeMemoryView, setActiveMemoryView] = useState<"overview" | "org" | "conversational" | "personal">("overview");
 
   // Governance queue from HITL
   const { items: governanceItems, approve, reject } = useGovernanceQueue();
@@ -348,7 +351,10 @@ export function KnowledgeWorkbench() {
 
       {/* Tab Switch: Boards | Memory */}
       <div className="px-6">
-        <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as any)}>
+        <Tabs value={activeTab} onValueChange={(v) => {
+          setActiveTab(v as any);
+          if (v === "boards") setActiveMemoryView("overview");
+        }}>
           <TabsList className="grid w-full grid-cols-2 max-w-xs">
             <TabsTrigger value="boards">Boards</TabsTrigger>
             <TabsTrigger value="memory">My Memory</TabsTrigger>
@@ -425,50 +431,58 @@ export function KnowledgeWorkbench() {
           </div>
         ) : (
           /* Memory View */
-          <div className="space-y-6 pt-4">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div className="rounded-lg border bg-card p-4">
-                <h3 className="text-sm font-semibold mb-2 flex items-center gap-2">
-                  <Building2 className="w-4 h-4 text-[var(--iw-purple)]" />
-                  Org Memory
-                </h3>
-                <p className="text-xs text-muted-foreground mb-3">
-                  Approved institutional knowledge shared with team
-                </p>
-                <Button variant="outline" size="sm" className="w-full">
-                  Browse <ChevronRight className="w-3 h-3 ml-1" />
-                </Button>
-              </div>
-              <div className="rounded-lg border bg-card p-4">
-                <h3 className="text-sm font-semibold mb-2 flex items-center gap-2">
-                  <FileText className="w-4 h-4 text-[var(--iw-blue)]" />
-                  Conversational
-                </h3>
-                <p className="text-xs text-muted-foreground mb-3">
-                  AI sessions, Triage Bot exchanges
-                </p>
-                <Button variant="outline" size="sm" className="w-full">
-                  Browse <ChevronRight className="w-3 h-3 ml-1" />
-                </Button>
-              </div>
-              <div className="rounded-lg border bg-card p-4">
-                <h3 className="text-sm font-semibold mb-2 flex items-center gap-2">
-                  <BookOpen className="w-4 h-4 text-[var(--iw-success)]" />
-                  Personal
-                </h3>
-                <p className="text-xs text-muted-foreground mb-3">
-                  My drafts, notes, preferences
-                </p>
-                <Button variant="outline" size="sm" className="w-full">
-                  Browse <ChevronRight className="w-3 h-3 ml-1" />
-                </Button>
-              </div>
-            </div>
+          <div className="pt-4 h-full">
+            {activeMemoryView === "overview" && (
+              <div className="space-y-6">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div className="rounded-lg border bg-card p-4">
+                    <h3 className="text-sm font-semibold mb-2 flex items-center gap-2">
+                      <Building2 className="w-4 h-4 text-[var(--iw-purple)]" />
+                      Org Memory
+                    </h3>
+                    <p className="text-xs text-muted-foreground mb-3">
+                      Approved institutional knowledge shared with team
+                    </p>
+                    <Button variant="outline" size="sm" className="w-full" onClick={() => setActiveMemoryView("org")}>
+                      Browse <ChevronRight className="w-3 h-3 ml-1" />
+                    </Button>
+                  </div>
+                  <div className="rounded-lg border bg-card p-4">
+                    <h3 className="text-sm font-semibold mb-2 flex items-center gap-2">
+                      <FileText className="w-4 h-4 text-[var(--iw-blue)]" />
+                      Conversational
+                    </h3>
+                    <p className="text-xs text-muted-foreground mb-3">
+                      AI sessions, Triage Bot exchanges
+                    </p>
+                    <Button variant="outline" size="sm" className="w-full" disabled>
+                      Browse <ChevronRight className="w-3 h-3 ml-1" />
+                    </Button>
+                  </div>
+                  <div className="rounded-lg border bg-card p-4">
+                    <h3 className="text-sm font-semibold mb-2 flex items-center gap-2">
+                      <BookOpen className="w-4 h-4 text-[var(--iw-success)]" />
+                      Personal
+                    </h3>
+                    <p className="text-xs text-muted-foreground mb-3">
+                      My drafts, notes, preferences
+                    </p>
+                    <Button variant="outline" size="sm" className="w-full" disabled>
+                      Browse <ChevronRight className="w-3 h-3 ml-1" />
+                    </Button>
+                  </div>
+                </div>
 
-            <div className="text-center py-8 text-muted-foreground">
-              <p className="text-sm">Memory layer views coming soon</p>
-              <p className="text-xs">org_memory, conversational_memory, personal_memory</p>
-            </div>
+                <div className="text-center py-8 text-muted-foreground">
+                  <p className="text-sm">Select a memory layer to browse</p>
+                  <p className="text-xs">org_memory is fully implemented</p>
+                </div>
+              </div>
+            )}
+            
+            {activeMemoryView === "org" && (
+              <OrgMemoryView onBack={() => setActiveMemoryView("overview")} />
+            )}
           </div>
         )}
       </div>

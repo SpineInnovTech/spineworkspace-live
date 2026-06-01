@@ -1796,6 +1796,151 @@ app.post("/v1/workspace/cs/insights/:id/dismiss", async (c) => {
   return c.json({ success: true, insight_id: insightId, dismissed: true });
 });
 
+// =============================================================================
+// BI ROUTES — Cloudflare D1 Native (No Supabase)
+// =============================================================================
+
+/**
+ * GET /v1/workspace/bi/executive — Executive metrics dashboard
+ */
+app.get("/v1/workspace/bi/executive", async (c) => {
+  const tenantId = c.req.header("x-tenant-id") || "";
+  const db = c.env.ANALYTICS_DB;
+
+  const [deptHealth, execMetrics, founderMetrics, signals, decisions] = await Promise.all([
+    db.prepare("SELECT * FROM bi_department_health WHERE tenant_id = ? ORDER BY health_score DESC")
+      .bind(tenantId).all(),
+    db.prepare("SELECT * FROM bi_executive_metrics WHERE tenant_id = ? ORDER BY metric_name")
+      .bind(tenantId).all(),
+    db.prepare("SELECT * FROM bi_founder_dashboard WHERE tenant_id = ? ORDER BY category, metric_name")
+      .bind(tenantId).all(),
+    db.prepare("SELECT * FROM bi_cross_department_signals WHERE tenant_id = ? AND acknowledged = 0 ORDER BY created_at DESC LIMIT 10")
+      .bind(tenantId).all(),
+    db.prepare("SELECT * FROM bi_strategic_decisions WHERE tenant_id = ? ORDER BY created_at DESC LIMIT 5")
+      .bind(tenantId).all(),
+  ]);
+
+  return c.json({
+    tenant_id: tenantId,
+    departments: deptHealth.results || [],
+    executive_metrics: execMetrics.results || [],
+    founder_metrics: founderMetrics.results || [],
+    signals: signals.results || [],
+    decisions: decisions.results || [],
+    generated_at: new Date().toISOString(),
+  });
+});
+
+/**
+ * GET /v1/workspace/bi/founder — Founder-specific dashboard
+ */
+app.get("/v1/workspace/bi/founder", async (c) => {
+  const tenantId = c.req.header("x-tenant-id") || "";
+  const db = c.env.ANALYTICS_DB;
+
+  const [metrics, signals] = await Promise.all([
+    db.prepare("SELECT * FROM bi_founder_dashboard WHERE tenant_id = ? ORDER BY category, metric_name")
+      .bind(tenantId).all(),
+    db.prepare("SELECT * FROM bi_cross_department_signals WHERE tenant_id = ? AND severity IN ('high', 'critical') AND acknowledged = 0 ORDER BY created_at DESC LIMIT 5")
+      .bind(tenantId).all(),
+  ]);
+
+  const grouped = (metrics.results || []).reduce((acc: any, m: any) => {
+    if (!acc[m.category]) acc[m.category] = [];
+    acc[m.category].push(m);
+    return acc;
+  }, {});
+
+  return c.json({
+    tenant_id: tenantId,
+    categories: grouped,
+    alerts: signals.results || [],
+    generated_at: new Date().toISOString(),
+  });
+});
+
+/**
+ * GET /v1/workspace/bi/department/:dept — Department health detail
+ */
+app.get("/v1/workspace/bi/department/:dept", async (c) => {
+  const tenantId = c.req.header("x-tenant-id") || "";
+  const department = c.req.param("dept");
+  const db = c.env.ANALYTICS_DB;
+
+  const dept = await db.prepare("SELECT * FROM bi_department_health WHERE tenant_id = ? AND department = ?")
+    .bind(tenantId, department).first();
+
+  if (!dept) {
+    return c.json({ error: "Department not found" }, 404);
+  }
+
+  return c.json({
+    tenant_id: tenantId,
+    department: dept,
+    generated_at: new Date().toISOString(),
+  });
+});
+
+/**
+ * GET /v1/workspace/bi/signals — Cross-department signals
+ */
+app.get("/v1/workspace/bi/signals", async (c) => {
+  const tenantId = c.req.header("x-tenant-id") || "";
+  const acknowledged = c.req.query("acknowledged") || "0";
+  const db = c.env.ANALYTICS_DB;
+
+  const signals = await db.prepare(
+    "SELECT * FROM bi_cross_department_signals WHERE tenant_id = ? AND acknowledged = ? ORDER BY created_at DESC LIMIT 20"
+  ).bind(tenantId, acknowledged).all();
+
+  return c.json({
+    tenant_id: tenantId,
+    signals: signals.results || [],
+    generated_at: new Date().toISOString(),
+  });
+});
+
+/**
+ * POST /v1/workspace/bi/signals/:id/ack — Acknowledge a signal
+ */
+app.post("/v1/workspace/bi/signals/:id/ack", async (c) => {
+  const tenantId = c.req.header("x-tenant-id") || "";
+  const signalId = c.req.param("id");
+  const db = c.env.ANALYTICS_DB;
+
+  await db.prepare("UPDATE bi_cross_department_signals SET acknowledged = 1 WHERE id = ? AND tenant_id = ?")
+    .bind(signalId, tenantId).run();
+
+  return c.json({ success: true, signal_id: signalId, acknowledged: true });
+});
+
+/**
+ * GET /v1/workspace/bi/decisions — Strategic decisions
+ */
+app.get("/v1/workspace/bi/decisions", async (c) => {
+  const tenantId = c.req.header("x-tenant-id") || "";
+  const status = c.req.query("status");
+  const db = c.env.ANALYTICS_DB;
+
+  let query = "SELECT * FROM bi_strategic_decisions WHERE tenant_id = ?";
+  const params: any[] = [tenantId];
+
+  if (status) {
+    query += " AND status = ?";
+    params.push(status);
+  }
+
+  query += " ORDER BY created_at DESC LIMIT 20";
+
+  const decisions = await db.prepare(query).bind(...params).all();
+
+  return c.json({
+    tenant_id: tenantId,
+    decisions: decisions.results || [],
+    generated_at: new Date().toISOString(),
+  });
+});
+
 /**
  * GET /v1/workspace/dashboard — Composite dashboard for a domain
  * Aggregates: entity counts, signals, readiness, top metrics

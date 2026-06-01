@@ -30,12 +30,12 @@ This architecture positions IntegrateWise not as a chat interface, not as a work
 
 IntegrateWise has two channels of entry.
 
-| Channel | Entry Actor | Interface | Purpose |
-|---|---|---|---|
-| Human channel | User | Natural language plus direct tool interaction through the Twin and User Workbench | Lets the user reason, inspect, edit, approve, and operate on projected truth |
-| Machine channel | External tools and software | MCP pipeline | Lets connected systems send data into IntegrateWise in a canonical way |
+| Channel         | Entry Actor                 | Interface                                                                         | Purpose                                                                      |
+| --------------- | --------------------------- | --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Human channel   | User                        | Natural language plus direct tool interaction through the Twin and Operational Workbench | Lets the user reason, inspect, edit, approve, and operate on projected truth |
+| Machine channel | External tools and software | MCP pipeline                                                                      | Lets connected systems send data into IntegrateWise in a canonical way       |
 
-On the human side, the user speaks in natural language, invokes tools, and works directly on projected data in the User Workbench while the Twin reasons over the same Spine-backed memory.
+On the human side, the user speaks in natural language, invokes tools, and works directly on projected data in the Operational Workbench while the Twin reasons over the same Spine-backed memory.
 
 On the machine side, connected systems enter through MCP, which serves as the primary protocol boundary for software-to-software communication into IntegrateWise.
 
@@ -45,11 +45,11 @@ On the machine side, connected systems enter through MCP, which serves as the pr
 
 The connection layer has three distinct components that together maintain ingestion and continuity across the ecosystem.
 
-| Component | Role |
-|---|---|
-| MCP Pipeline | Primary connector for tools and software; protocol-level bridge for inbound and outbound tool communication |
-| Folder / File / Location Watchers | Passive ingestion paths that fetch records and files from designated locations into the Spine |
-| AI Connectors | Active bidirectional read/write paths that maintain file continuity, data continuity, and tool-to-tool continuity through workflows |
+| Component                         | Role                                                                                                                                |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| MCP Pipeline                      | Primary connector for tools and software; protocol-level bridge for inbound and outbound tool communication                         |
+| Folder / File / Location Watchers | Passive ingestion paths that fetch records and files from designated locations into the Spine                                       |
+| AI Connectors                     | Active bidirectional read/write paths that maintain file continuity, data continuity, and tool-to-tool continuity through workflows |
 
 Loader and Normalizer are not alternatives to MCP; they are internal stages of IntegrateWise's MCP implementation. Watchers complement that protocol path by bringing records and files into the system from designated locations, while AI connectors maintain active bidirectional continuity between tools and the Spine through workflow-driven interactions.
 
@@ -83,7 +83,7 @@ HUMAN                                    TOOLS / SOFTWARE / LOCATIONS
 │                                                  │
 │ NLP + Tools                                      │ MCP / Watchers / AI Connectors
 ▼                                                  ▼
-User Workbench / Twin                        Loader → Normalizer / Watchers / Connector Flows
+Operational Workbench / Twin                        Loader → Normalizer / Watchers / Connector Flows
 └──────────────────────┬──────────────────────────────┘
                        ▼
                      Spine
@@ -115,15 +115,15 @@ Different data types live in different storage layers according to their access 
 
 IntegrateWise surfaces the Spine through three product surfaces.
 
-| Surface | What It Is |
-|---|---|
-| User Workbench | Main surface where projected truth is shown and acted on; the Twin is embedded at the bottom area for insights, suggestions, and approvals inline |
-| Twin Workbench | Separate AI ecosystem surface where the full AI environment operates; conversational memory lives here and this surface hands off to the user's agentic claw |
-| Memory View Layer | Personal, Organizational, and Conversational memory surfaced through internal views and user connectors |
+| Surface               | What It Is                                                                                                                                                                                                                            |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Operational Workbench | Primary work surface where projected truth is shown and work happens. Left sidebar navigation. The Twin is a collapsible sidebar that pops out only when needed — surfacing insights, requesting approvals, executing actions inline. |
+| Twin Workbench        | Full AI ecosystem surface — skills, knowledge, agents, prompts, conversational library. OpenWebUI-style. Conversational memory lives here. Can be positioned at different locations in the shell.                                     |
+| Memory View           | Personal, Organizational, and Conversational memory surfaced in a documentation-site style. Can be positioned at different locations.                                                                                                 |
 
-The User Workbench is the operational main surface. Its top area presents projected truth from the Spine, while the Twin is embedded inline at the bottom portion to provide suggestions, reasoning, approvals, and context-aware support without forcing the user into a separate sidebar or separate operational screen.
+The Operational Workbench is the primary work surface. Left sidebar navigation. Domain-specific views (BizOps, Account Success, Sales, Finance, etc.). The Twin is a collapsible sidebar that pops out only when needed — surfacing insights, requesting approvals, and executing actions inline without occupying permanent screen space. Business Operations is a department within the Operational Workbench — 14 modules, cross-department rollup, founder/CEO/COO/CTO lenses.
 
-The Twin also exists independently in the Twin Workbench as the full AI ecosystem surface. That surface carries conversational memory, supports broader AI interaction and reasoning, and then hands off execution intent to the user's own agentic claw rather than executing inside IntegrateWise itself.
+The Twin also exists independently in the Twin Workbench as the full AI ecosystem surface — skills, knowledge, agents, prompts, conversational library. OpenWebUI-style. Conversational memory lives here. Can be positioned at different locations in the shell.
 
 ---
 
@@ -131,11 +131,11 @@ The Twin also exists independently in the Twin Workbench as the full AI ecosyste
 
 IntegrateWise uses three memory layers: Personal Memory, Organizational Memory, and Conversational Memory. These are persistent memory layers, not temporary context windows, and they survive model changes, provider changes, and session boundaries.
 
-| Memory Layer | Purpose | Surfacing and Sharing |
-|---|---|---|
-| Personal Memory | Private preferences, personal context, notes, and working patterns belonging to the user alone | Hard-separated from organizational memory; surfacable through internal views and user-owned connectors |
-| Organizational Memory | Shared institutional knowledge, decisions, patterns, doctrine, and team-level intelligence | Shared at company level with governed promotion paths; surfacable through internal views and user-owned connectors |
-| Conversational Memory | Staging layer for interactions, discussions, raw decisions, and working context | Surfaced within the Twin Workbench; not a separate surface |
+| Memory Layer          | Purpose                                                                                        | Surfacing and Sharing                                                                                              |
+| --------------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Personal Memory       | Private preferences, personal context, notes, and working patterns belonging to the user alone | Hard-separated from organizational memory; surfacable through internal views and user-owned connectors             |
+| Organizational Memory | Shared institutional knowledge, decisions, patterns, doctrine, and team-level intelligence     | Shared at company level with governed promotion paths; surfacable through internal views and user-owned connectors |
+| Conversational Memory | Staging layer for interactions, discussions, raw decisions, and working context                | Surfaced within the Twin Workbench; not a separate surface                                                         |
 
 The key architectural principle is that memory stays independent by design; sharing is not automatic and is not an architectural leak path. Information moves between layers only through governed promotion, explicit user action, or AI recommendation followed by human approval.
 
@@ -186,14 +186,14 @@ IntegrateWise can be summarized as a top-down architecture with five linked laye
 1. **Problem layer:** fragmented tools, cold-start AI, and human-held context.
 2. **Interaction layer:** humans enter through NLP and tools; machines and software enter through MCP, watchers, and connector paths.
 3. **Processing layer:** Loader fetches, Normalizer transforms, and all inbound continuity paths converge into the Spine.
-4. **Surface and memory layer:** the Spine persists truth and projects it into the User Workbench, Twin Workbench, and Memory View Layer, backed by personal, organizational, and conversational memory.
+4. **Surface and memory layer:** the Spine persists truth and projects it into the Operational Workbench, Twin Workbench, and Memory View, backed by personal, organizational, and conversational memory.
 5. **Governance layer:** every action, promotion, and handoff passes through approval, lineage, and control before the user executes in their own stack.
 
 Together, these layers define IntegrateWise as a unified operating environment where users work in one place, memory persists across change, continuity extends across the ecosystem, and execution remains under explicit human control outside the product boundary.
 
 ---
 
-*Document: IntegrateWise Architecture — Canonical*  
-*Author: Nirmal, Founder*  
-*Status: Supersedes ARCHITECTURE_V2.md and all prior architecture descriptions.*  
-*Date: May 28, 2026*
+_Document: IntegrateWise Architecture — Canonical_  
+_Author: Nirmal, Founder_  
+_Status: Supersedes ARCHITECTURE_V2.md and all prior architecture descriptions._  
+_Date: May 28, 2026_

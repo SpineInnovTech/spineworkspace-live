@@ -147,15 +147,13 @@ describe("L2 Cognitive Layer", () => {
 
   // ─── Recommendations ───────────────────────────────────
   describe("GET /api/v1/l2/recommendations", () => {
-    it("should return demo recommendations when no KV data", async () => {
+    it("should return empty recommendations when no KV data", async () => {
       const res = await app.request("/api/v1/l2/recommendations", {}, envNoKv());
 
       expect(res.status).toBe(200);
       const body = (await res.json()) as any;
-      expect(body.length).toBeGreaterThan(0);
-      expect(body[0].id).toBe("demo-rec-1");
-      expect(body[0].entity).toBeDefined();
-      expect(body[0].evidenceRefs).toBeDefined();
+      // No KV data = empty array (real data comes from Spine)
+      expect(body).toEqual([]);
     });
 
     it("should filter demo recs by status", async () => {
@@ -239,7 +237,32 @@ describe("L2 Cognitive Layer", () => {
     });
 
     it("should respect limit", async () => {
-      const res = await app.request("/api/v1/l2/recommendations?limit=1", {}, envNoKv());
+      // Create KV data with multiple recommendations
+      const recs = [
+        {
+          id: "rec-1",
+          title: "Rec 1",
+          description: "d",
+          evidenceRefs: [],
+          status: "pending",
+          createdAt: new Date().toISOString(),
+        },
+        {
+          id: "rec-2",
+          title: "Rec 2",
+          description: "d",
+          evidenceRefs: [],
+          status: "pending",
+          createdAt: new Date().toISOString(),
+        },
+      ];
+      const e = env({ "recs:user-1:view-1": JSON.stringify(recs) });
+
+      const res = await app.request(
+        "/api/v1/l2/recommendations?userId=user-1&viewId=view-1&limit=1",
+        {},
+        e
+      );
 
       const body = (await res.json()) as any;
       expect(body).toHaveLength(1);

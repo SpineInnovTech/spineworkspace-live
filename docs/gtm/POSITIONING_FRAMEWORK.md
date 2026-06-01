@@ -11,8 +11,8 @@
 ## Canonical Internal Doctrine Guardrail
 
 - User Workbench = the projection-native customer/product shell.
-- Twin Workbench = OpenWebUI as the primary Twin surface.
-- Governance Workbench = the separate governed approval/control surface.
+- Twin Workbench = full AI ecosystem surface (skills, knowledge, agents, prompts, conversational library).
+- Governance is embedded at every layer — not a separate workbench.
 - OpenWebUI is not the customer-facing product shell.
 - When this doc uses public-facing language like "Workbench", interpret that internally as the User Workbench unless stated otherwise.
 - Twin / OpenWebUI runtime surfaces use the canonical Forest + Paper system language.
@@ -268,7 +268,7 @@ Personal Space is the private workspace for individual productivity, growth, and
 - Buyer: Individuals, Founders managing life + business, Solopreneurs
 - Features: Unified life Entity 360 showing every personal dimension in one view. Twin-generated weekly life brief ("3 things that need your attention this week" — across health, finances, learning, relationships, goals). Cross-domain pattern detection (e.g., "Your sleep quality dropped 30% the same week your work hours increased 40% — these are connected"). Auto-drafted weekly plans with priorities. Full personal learning memory — Twin gets smarter about YOUR patterns over time.
 - TruthLayer integration: Triage bot watches goals, health data, learning progress, relationship interactions, financial changes. Proposes memory entries ("You completed Module 7 of AWS certification — update learning path?"). You approve. Your personal memory is yours — verified, portable, accessible to any AI you choose to use. Switch from Claude to GPT to Gemini — your verified memory stays.
-- Governance Workbench: This is where TruthLayer lives in Personal Space. Tabs: Memories (verified knowledge), Triage Inbox (pending proposals), Sessions (AI conversation history), Topics (organized by subject), Search (across all personal knowledge).
+- Memory View: This is where TruthLayer lives in Personal Space. Tabs: Memories (verified knowledge), Triage Inbox (pending proposals), Sessions (AI conversation history), Topics (organized by subject), Search (across all personal knowledge).
 - HITL on all life actions — Twin never changes your goals, adjusts your budget, or modifies your plans without your approval.
 - Why it matters: This is the product that makes IntegrateWise personal. It is the reason someone uses IntegrateWise even if they do not manage accounts or run a business. Everyone has a life to manage.
 
@@ -308,7 +308,7 @@ ANY AI (Claude, GPT, Grok, Gemini, MCP, your own models)
               |     New/unknown source = human review queue
               |     Conflicts with existing memory = human review queue
               |
-              +-- Human review (Governance Workbench):
+              +-- Human review (governance layer, inline in Operational Workbench):
               |     Approve = becomes approved knowledge with audit lineage
               |     Reject = logged but never stored as fact
               |     Edit = modify before approving

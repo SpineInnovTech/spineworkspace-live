@@ -530,3 +530,56 @@ export function useExecutionStatus(limit = 20) {
     refetchInterval: 15_000, // Poll every 15s for live status updates
   });
 }
+
+// ─── Business Intelligence (Cloudflare D1) ──────────────────────────────────
+
+export function useBiExecutive() {
+  return useQuery({
+    queryKey: ["bi", "executive"],
+    queryFn: () => workspace.biExecutive(),
+    staleTime: 60_000,
+  });
+}
+
+export function useBiFounder() {
+  return useQuery({
+    queryKey: ["bi", "founder"],
+    queryFn: () => workspace.biFounder(),
+    staleTime: 60_000,
+  });
+}
+
+export function useBiDepartment(dept: string) {
+  return useQuery({
+    queryKey: ["bi", "department", dept],
+    queryFn: () => workspace.biDepartment(dept),
+    enabled: !!dept,
+    staleTime: 60_000,
+  });
+}
+
+export function useBiSignals(acknowledged?: boolean) {
+  return useQuery({
+    queryKey: ["bi", "signals", acknowledged],
+    queryFn: () => workspace.biSignals(acknowledged),
+    staleTime: 30_000,
+  });
+}
+
+export function useBiAckSignal() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (signalId: string) => workspace.biAckSignal(signalId),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["bi", "signals"] });
+    },
+  });
+}
+
+export function useBiDecisions(status?: string) {
+  return useQuery({
+    queryKey: ["bi", "decisions", status],
+    queryFn: () => workspace.biDecisions(status),
+    staleTime: 60_000,
+  });
+}

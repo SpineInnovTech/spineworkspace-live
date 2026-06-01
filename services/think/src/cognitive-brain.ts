@@ -919,6 +919,46 @@ Respond ONLY with valid JSON.`;
       }
     }
 
+    // ── Step 2.5: Write insights to org_memory ──
+    // Twin writes organizational knowledge to shared memory
+    // This enables all agents and surfaces to access Twin's insights
+    if (memories.length > 0) {
+      try {
+        for (const memory of memories) {
+          if (memory.memory_type === "insight" || memory.memory_type === "decision") {
+            await c.env.CONNECTOR?.fetch(
+              new Request("http://connector/v1/mcp/invoke", {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                  "x-tenant-id": tenantId,
+                  "x-correlation-id": correlationId,
+                },
+                body: JSON.stringify({
+                  request_id: crypto.randomUUID(),
+                  actor: { tenant_id: tenantId, user_id: "twin", roles: ["Admin"] },
+                  tool: {
+                    name: "memory.upsert_org",
+                    arguments: {
+                      tenant_id: tenantId,
+                      category: "twin-insight",
+                      key: memory.memory_key || `insight.${sessionId.slice(0, 8)}`,
+                      content: memory.memory_value || "",
+                      source: "twin",
+                      confidence: memory.confidence_score || 0.7,
+                      governance_state: "approved",
+                    },
+                  },
+                }),
+              })
+            );
+          }
+        }
+      } catch {
+        console.warn("[FlowC] org_memory write failed (non-blocking)");
+      }
+    }
+
     // ── Step 3: Audit trail ──
     try {
       await fetch(`${c.env.SUPABASE_URL}/rest/v1/audit_log`, {

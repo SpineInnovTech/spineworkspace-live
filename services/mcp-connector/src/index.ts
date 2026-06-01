@@ -37,6 +37,9 @@ type Bindings = {
   // Spine-native routing
   INTELLIGENCE_URL?: string;
   SERVICE_SECRET?: string;
+  // Cloudflare Access OAuth
+  CF_ACCESS_TEAM_DOMAIN?: string; // e.g., "integratewise.cloudflareaccess.com"
+  CF_ACCESS_AUD?: string; // Application Audience (AUD) tag from Access
 };
 
 type Variables = {
@@ -746,9 +749,10 @@ app.post("/v1/mcp/capture_session", async (c) => {
 app.all("/mcp", async (c) => {
   const log = c.get("log");
 
-  // Auth for MCP transport: same mechanisms as /invoke
+  // Auth for MCP transport: Cloudflare Access > API key > JWT
   const authHeader = c.req.header("Authorization");
   const mcpKeyHeader = c.req.header("X-MCP-Key");
+  const cfAccessToken = c.req.header("CF-Access-JWT-Assertion");
   const isServiceBinding = c.req.header("cf-worker") !== undefined;
 
   // Import verifyAuth from tools handler (inline to avoid circular deps)
@@ -761,9 +765,14 @@ app.all("/mcp", async (c) => {
     {
       MCP_CONNECTOR_API_KEY: c.env.MCP_CONNECTOR_API_KEY,
       TRIAGE_BOT_API_KEY: c.env.TRIAGE_BOT_API_KEY,
+      SUPABASE_URL: c.env.SUPABASE_URL,
+      SUPABASE_SERVICE_ROLE_KEY: c.env.SUPABASE_SERVICE_ROLE_KEY,
+      CF_ACCESS_TEAM_DOMAIN: c.env.CF_ACCESS_TEAM_DOMAIN,
+      CF_ACCESS_AUD: c.env.CF_ACCESS_AUD,
     },
     c.req.header("x-tenant-id") || null,
-    c.req.header("x-user-id") || null
+    c.req.header("x-user-id") || null,
+    cfAccessToken || null
   );
 
   if (!auth) {

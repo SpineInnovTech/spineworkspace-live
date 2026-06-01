@@ -2,6 +2,7 @@
 
 > Canonical internal reference for the whole IntegrateWise system.
 > Descriptive first-read document for team members, operators, builders, and internal documentation consumers.
+> **Architecture reference:** See `docs/ARCHITECTURE_CANONICAL.md` for the locked canonical architecture (May 28, 2026).
 
 ---
 
@@ -15,13 +16,19 @@
 
 ### Canonical statement
 
-IntegrateWise is a continuity-native Knowledge Workspace over the Adaptive Spine.
+IntegrateWise is a continuity-native operating environment over the Adaptive Spine.
 It connects external systems into structured truth, linked context, governed AI memory, and controlled action.
-Humans work through the User Workbench, reasoning happens through the Twin Workbench, and consequential change is controlled through the Governance Workbench.
+
+Every user works in the **Operational Workbench** — the primary surface where projected truth is shown and work happens. The Twin is embedded as a collapsible sidebar that surfaces insights and requests approvals only when needed. The **Twin Workbench** is the full AI environment (OpenWebUI-style: skills, knowledge, agents, prompts, conversational library). The **Memory View** is a documentation-site-style surface for browsing and managing org, personal, and conversational memory.
+
+Business Operations is a department with its own views — 14 modules, cross-department rollup, founder/CEO/COO/CTO lenses. Every other department (Sales, CS, Finance, etc.) has its own domain workbench. BizOps is the cross-cutting view over all of them.
+
+Hermes and Claw are the runtime agents that power the system. Their features — skill execution, proposal routing, execution logs, agent colony — are surfaced inside the product, not external to it.
 
 ### What this document is not
 
 This document is not:
+
 - a public-facing product page
 - a runbook
 - a feature checklist
@@ -35,12 +42,14 @@ It is the internal descriptive map of the whole system.
 ## 1. What the System Is
 
 IntegrateWise exists to solve a compound organizational problem:
+
 - business truth is scattered across too many tools
 - context is buried in conversations, documents, and operational traces
 - AI systems are often asked to reason without real organizational grounding
 - automation is risky when governance is weak or invisible
 
 IntegrateWise addresses this by creating one governed system with four essential properties:
+
 1. truth is normalized and structured into the Spine
 2. context is linked to entities and operational situations
 3. AI memory compounds through review and approval rather than silent auto-write
@@ -55,14 +64,17 @@ It is a work-and-governance system where context, intelligence, and action stay 
 
 The whole system should be read through these boundary rules:
 
-- User Workbench = the projection-native customer/product shell
-- Twin Workbench = OpenWebUI as the primary Twin surface
-- Governance Workbench = separate governed approval/control surface
-- OpenWebUI is not the customer-facing product shell
-- Twin / OpenWebUI runtime surfaces use the canonical Forest + Paper language
-- Midnight Executive is investor-deck / fundraising language only
-- AI does not directly mutate canonical truth without governance
-- Flow C memory does not silently become Spine truth
+- **Operational Workbench** = the primary surface where every user works. Left sidebar navigation. Twin sidebar pops out only when needed (insights, approvals, action execution).
+- **Twin Workbench** = full AI ecosystem surface — skills, knowledge, agents, prompts, conversational library. OpenWebUI-style. Can be positioned at different locations in the shell.
+- **Memory View** = documentation-site style surface for browsing personal, organizational, and conversational memory. Can be positioned at different locations.
+- **Business Operations** = a department with its own views (14 modules, cross-department rollup, founder/CEO/COO/CTO lenses) — not a separate product, a domain workbench like CS or Sales but cross-cutting.
+- **Governance is embedded** — not a separate workbench. Approval panels appear inline in the Operational Workbench via the Twin sidebar.
+- **Hermes and Claw are internal** — their runtime features (skill execution, proposal routing, execution logs, agent colony) are surfaced inside the product.
+- Loader and Normalizer are internal stages of the MCP pipeline, not alternatives to MCP.
+- MCP is the Spine gateway, not a list of tool wrappers.
+- AI does not directly mutate canonical context without governance.
+- Flow C memory does not silently become Spine context.
+- Triage Bot is the sole writer to memory — no AI, no user writes directly.
 
 These boundaries are load-bearing. Most documentation drift comes from collapsing them.
 
@@ -75,7 +87,10 @@ External Systems
 (CRM, billing, support, docs, chat, files, calendars, AI sessions)
         |
         v
-Connectors -> Loader -> Normalizer / Pipeline -> Spine + Context + Memory Stores
+Connectors / Watchers / AI Connectors
+        |
+        v
+MCP Pipeline: Loader -> Normalizer -> Spine + Context + Memory Stores
         |                                        |
         |                                        v
         |                                  Entity 360
@@ -83,18 +98,24 @@ Connectors -> Loader -> Normalizer / Pipeline -> Spine + Context + Memory Stores
         +----------------------------+-----------+----------------------------+
                                      |                                        |
                                      v                                        v
-                           User Workbench                             Twin Workbench
-                       (projection-native shell)                (OpenWebUI primary surface)
+                      Operational Workbench                          Twin Workbench
+                  (left sidebar nav; Twin sidebar              (skills, knowledge, agents,
+                   pops out when needed)                        prompts, conv. library)
                                      |                                        |
                                      +-------------------+--------------------+
                                                          |
                                                          v
-                                               Governance Workbench
-                                         (approval, HITL, audit, control)
+                                                    Memory View
+                                      (personal + org + conversational memory,
+                                       documentation-site style)
                                                          |
                                                          v
-                                                   Act / Workflows
-                                                    / external write
+                                    Governance (embedded at every layer)
+                                    Approval inline → Hermes/Claw execute
+                                                         |
+                                                         v
+                                                 Act / Workflows
+                                                  / external write
                                                          |
                                                          v
                                                  Repeat loop on Flow A
@@ -105,35 +126,48 @@ Connectors -> Loader -> Normalizer / Pipeline -> Spine + Context + Memory Stores
 - external systems remain external systems; IntegrateWise does not require a wholesale tool replacement thesis
 - the Spine is the governed truth substrate, not a marketing abstraction
 - Entity 360 is the convergence point for truth, context, governed memory, and signals
-- the three workbenches are different surfaces over one system, not three unrelated products
+- the three surfaces are different projections over one system, not three unrelated products
+- governance is not a surface — it is embedded at every layer; approval panels appear inline
+- Hermes and Claw are internal — their runtime features are surfaced inside the product
 - only structured action results re-enter the continuous repeat loop
 
 ---
 
-## 4. The Three Workbenches
+## 4. The Three Surfaces
 
-| Workbench | Primary role | Primary user posture | Reads from | Writes through |
-|---|---|---|---|---|
-| User Workbench | projection-native customer/product shell | operate, review, manage, decide | Spine truth, projections, context, signals | Gateway / governed APIs |
-| Twin Workbench | reasoning, synthesis, evidence, prompts, tools, retrieval | ask, inspect, synthesize, reason | Entity 360, knowledge, evidence, tools, MCP | governed proposal paths, memory via triage |
-| Governance Workbench | approval, audit, policy, controlled mutation | approve, reject, defer, inspect lineage | proposals, audit state, policy state, action state | approval paths, governed action release |
+| Surface               | Primary role                                                                   | Primary user posture                     | Reads from                                         | Writes through                                 |
+| --------------------- | ------------------------------------------------------------------------------ | ---------------------------------------- | -------------------------------------------------- | ---------------------------------------------- |
+| Operational Workbench | primary work surface; left sidebar nav; Twin sidebar pops out when needed      | operate, review, manage, decide, approve | Spine truth, projections, context, signals         | Gateway / governed APIs                        |
+| Twin Workbench        | full AI ecosystem surface — skills, knowledge, agents, prompts, conv. library  | ask, inspect, synthesize, reason, plan   | Entity 360, knowledge, evidence, tools, MCP        | governed proposal paths, memory via Triage Bot |
+| Memory View           | personal, organizational, and conversational memory — documentation-site style | browse, review, promote, connect         | personal_memory, org_memory, conversational_memory | governed promotion, user connectors            |
 
-### User Workbench
+### Operational Workbench
 
-The User Workbench is where day-to-day operational work should feel native.
-It is role-shaped, projection-driven, and meant to expose the right operating view for the user without requiring them to reconstruct reality across disconnected systems.
+The Operational Workbench is where every user spends the majority of their time.
+Left sidebar navigation. Domain-specific views (BizOps, Account Success, Sales, Finance, etc.).
+The Twin sidebar is collapsible — it pops out only when needed to surface insights, request approvals, or execute actions. It does not occupy permanent screen space.
+Business Operations is a department within the Operational Workbench — 14 modules, cross-department rollup, founder/CEO/COO/CTO lenses.
 
 ### Twin Workbench
 
-The Twin Workbench is the cognitive workbench.
-Its primary runtime is OpenWebUI.
+The Twin Workbench is the full AI ecosystem surface — OpenWebUI-style.
+Skills, Knowledge, Import functions, Agents, Prompts, Conversational Library.
 This is where the system reasons, retrieves, explains, shows evidence, invokes tools, and helps humans navigate full-context questions and action proposals.
+Conversational memory lives here.
+Can be positioned at different locations in the shell.
 
-### Governance Workbench
+### Memory View
 
-The Governance Workbench is the control plane.
-It exists so that trust, approval, and mutation are visible, bounded, and reviewable.
-The most important rule is simple: the Twin may propose, but governance decides whether consequential action is allowed to pass.
+The Memory View surfaces personal, organizational, and conversational memory in a documentation-site style.
+Users browse, review, and promote memory through this surface.
+Can be positioned at different locations in the shell.
+Personal and Organizational Memory are also surfacable through user-owned connectors.
+
+### Governance
+
+Governance is not a surface. It is embedded at every layer.
+Approval panels appear inline in the Operational Workbench via the Twin sidebar — not in a separate screen.
+Every action has lineage, every decision is recorded, approval gates exist before execution.
 
 ---
 
@@ -165,11 +199,11 @@ It does not apply to Flow C as silent truth mutation.
 
 ## 6. The Three Data Flows
 
-| Flow | What enters | Primary source examples | Primary writer(s) | Primary destination | Repeat loop | Approval requirement |
-|---|---|---|---|---|---|---|
-| Flow A | structured truth | CRM, billing, support, product, finance tools | connector + loader + normalizer | Spine truth and department-routed tables | yes | required before consequential write-back |
-| Flow B | linked context | email, docs, chat, meetings, files | connector + loader + knowledge service | context_extractions and linked entity context | no | not for ingest; governance matters when used in action |
-| Flow C | AI memory and governed knowledge | Twin reasoning, AI sessions, agent outputs | Triage Bot + memory consolidator | ai_memories -> consolidated_memories / approved knowledge | no | yes, for approval and promotion |
+| Flow   | What enters                      | Primary source examples                       | Primary writer(s)                      | Primary destination                                       | Repeat loop | Approval requirement                                   |
+| ------ | -------------------------------- | --------------------------------------------- | -------------------------------------- | --------------------------------------------------------- | ----------- | ------------------------------------------------------ |
+| Flow A | structured truth                 | CRM, billing, support, product, finance tools | connector + loader + normalizer        | Spine truth and department-routed tables                  | yes         | required before consequential write-back               |
+| Flow B | linked context                   | email, docs, chat, meetings, files            | connector + loader + knowledge service | context_extractions and linked entity context             | no          | not for ingest; governance matters when used in action |
+| Flow C | AI memory and governed knowledge | Twin reasoning, AI sessions, agent outputs    | Triage Bot + memory consolidator       | ai_memories -> consolidated_memories / approved knowledge | no          | yes, for approval and promotion                        |
 
 ### Flow A — Structured Truth
 
@@ -196,6 +230,7 @@ Memory proposals are reviewed, approved, and consolidated into governed knowledg
 Entity 360 is where the system becomes operationally legible.
 It is not a cosmetic feature.
 It is the read-time assembly layer that brings together:
+
 - structured truth
 - linked context
 - governed memory
@@ -219,15 +254,16 @@ It should not be mistaken for an uncontrolled direct-write surface.
 
 The whole system spans multiple storage and runtime planes. They do different jobs.
 
-### 8.1 Supabase — canonical truth plane
+### 8.1 Supabase — canonical context plane
 
-Supabase is the primary canonical data plane for structured truth, governance state, approved knowledge records, and realtime app reads.
+Supabase is the primary canonical data plane for structured context, governance state, approved knowledge records, and realtime app reads.
 It is where the system expects the durable business state to live.
 
 ### 8.2 Cloudflare operational plane
 
 Cloudflare Workers, Queues, KV, D1, R2, and Durable Objects support the operational runtime.
 This plane handles:
+
 - queue-based processing
 - edge coordination
 - caching
@@ -254,23 +290,23 @@ Internal documentation can and should describe them as part of the total system 
 The table below is a documentation-level system map.
 It is meant for internal orientation, not as a substitute for schema files or migrations.
 
-| Object / table | Purpose | Primary writer | Primary readers | Runtime note |
-|---|---|---|---|---|
-| tenant_spine_config | tenant schema activation and downstream shaping | onboarding | loader, normalizer, projections | canonical object |
-| connectors | connector installation state, auth status, sync metadata | connector layer | app, operators, health views | runtime-backed |
-| spine.entities | central structured entity truth | normalizer | app, Entity 360, Twin | canonical object |
-| department-routed tables | domain-specific structured truth by department/schema | normalizer | app, projections, Entity 360 | canonical object |
-| context_extractions | linked context artifacts and extracted references | knowledge service | app, Entity 360, Twin | canonical object |
-| signals | Twin or reasoning-derived active signals | think service | app, Twin, operational views | canonical object |
-| actions | governed action queue / action state | workflow / govern / act path | app, governance, operators | runtime-backed |
-| ai_memories | memory proposals and pre-consolidation state | Triage Bot | knowledge workflows, operators | canonical object |
-| consolidated_memories | approved and consolidated knowledge memory | memory consolidator | app, Entity 360, Twin, approved retrieval | canonical object |
-| governance_audit_log | audit trail for governed decisions and mutation | govern path | governance, operators | canonical object |
-| normalization_errors | pipeline failures, replay and review candidates | DLQ / failure consumers | operators | canonical object |
-| governance_policies | persistent governance policy state | governance management | govern runtime | pending migration / runtime gap noted in ops docs |
-| governance_rules | persistent rule set for approval decisions | governance management | govern runtime | pending migration / runtime gap noted in ops docs |
-| spine_blocks | hard stop / block records for protected flows | governance control plane | govern/runtime observers | pending migration / runtime gap noted in ops docs |
-| twin_insights | explicit Twin output record store where used | think/twin side | app/governance | pending migration / runtime gap noted in ops docs |
+| Object / table           | Purpose                                                  | Primary writer               | Primary readers                           | Runtime note                                      |
+| ------------------------ | -------------------------------------------------------- | ---------------------------- | ----------------------------------------- | ------------------------------------------------- |
+| tenant_spine_config      | tenant schema activation and downstream shaping          | onboarding                   | loader, normalizer, projections           | canonical object                                  |
+| connectors               | connector installation state, auth status, sync metadata | connector layer              | app, operators, health views              | runtime-backed                                    |
+| spine.entities           | central structured entity truth                          | normalizer                   | app, Entity 360, Twin                     | canonical object                                  |
+| department-routed tables | domain-specific structured truth by department/schema    | normalizer                   | app, projections, Entity 360              | canonical object                                  |
+| context_extractions      | linked context artifacts and extracted references        | knowledge service            | app, Entity 360, Twin                     | canonical object                                  |
+| signals                  | Twin or reasoning-derived active signals                 | think service                | app, Twin, operational views              | canonical object                                  |
+| actions                  | governed action queue / action state                     | workflow / govern / act path | app, governance, operators                | runtime-backed                                    |
+| ai_memories              | memory proposals and pre-consolidation state             | Triage Bot                   | knowledge workflows, operators            | canonical object                                  |
+| consolidated_memories    | approved and consolidated knowledge memory               | memory consolidator          | app, Entity 360, Twin, approved retrieval | canonical object                                  |
+| governance_audit_log     | audit trail for governed decisions and mutation          | govern path                  | governance, operators                     | canonical object                                  |
+| normalization_errors     | pipeline failures, replay and review candidates          | DLQ / failure consumers      | operators                                 | canonical object                                  |
+| governance_policies      | persistent governance policy state                       | governance management        | govern runtime                            | pending migration / runtime gap noted in ops docs |
+| governance_rules         | persistent rule set for approval decisions               | governance management        | govern runtime                            | pending migration / runtime gap noted in ops docs |
+| spine_blocks             | hard stop / block records for protected flows            | governance control plane     | govern/runtime observers                  | pending migration / runtime gap noted in ops docs |
+| twin_insights            | explicit Twin output record store where used             | think/twin side              | app/governance                            | pending migration / runtime gap noted in ops docs |
 
 ### How to read this table
 
@@ -284,6 +320,7 @@ It is meant for internal orientation, not as a substitute for schema files or mi
 
 Internal docs are allowed to contain descriptive table views.
 These views can exist as:
+
 - SQL views
 - Supabase views
 - Coda tables
@@ -294,17 +331,17 @@ What matters is that the view is semantically correct and clearly named.
 
 ### Recommended canonical internal views
 
-| View | Purpose | Backed by | Status |
-|---|---|---|---|
-| v_entity_360_summary | one-row operational summary per entity with truth, context, memory, and signals | spine.entities + context_extractions + consolidated_memories + signals | canonical internal reporting view |
-| v_connector_health | connector auth, freshness, sync status, failure pressure | connectors + operational status feeds | canonical internal reporting view |
-| v_tenant_schema_activation | tenant, department, industry, active schema and surface state | tenant_spine_config + tenant/onboarding state | canonical internal reporting view |
-| v_normalization_quality | pipeline quality, failures, stage pressure, DLQ load | normalization_errors + pipeline stats | canonical internal reporting view |
-| v_memory_pipeline | pending memory, approved memory, consolidation freshness, review load | ai_memories + consolidated_memories | canonical internal reporting view |
-| v_governance_queue | proposals awaiting approval with policy and consequence context | actions + governance state | canonical internal reporting view |
-| v_action_feedback_loop | approved actions and whether their consequences reappeared in structured truth | actions + structured follow-through | canonical internal reporting view |
-| v_signal_feed | active evidence-backed signals by entity, severity, freshness, domain | signals + linked entity state | canonical internal reporting view |
-| v_surface_access_map | which tenant/users have which surfaces, layers, and access patterns enabled | tenant configuration + role/surface state | canonical internal reporting view |
+| View                       | Purpose                                                                         | Backed by                                                              | Status                            |
+| -------------------------- | ------------------------------------------------------------------------------- | ---------------------------------------------------------------------- | --------------------------------- |
+| v_entity_360_summary       | one-row operational summary per entity with truth, context, memory, and signals | spine.entities + context_extractions + consolidated_memories + signals | canonical internal reporting view |
+| v_connector_health         | connector auth, freshness, sync status, failure pressure                        | connectors + operational status feeds                                  | canonical internal reporting view |
+| v_tenant_schema_activation | tenant, department, industry, active schema and surface state                   | tenant_spine_config + tenant/onboarding state                          | canonical internal reporting view |
+| v_normalization_quality    | pipeline quality, failures, stage pressure, DLQ load                            | normalization_errors + pipeline stats                                  | canonical internal reporting view |
+| v_memory_pipeline          | pending memory, approved memory, consolidation freshness, review load           | ai_memories + consolidated_memories                                    | canonical internal reporting view |
+| v_governance_queue         | proposals awaiting approval with policy and consequence context                 | actions + governance state                                             | canonical internal reporting view |
+| v_action_feedback_loop     | approved actions and whether their consequences reappeared in structured truth  | actions + structured follow-through                                    | canonical internal reporting view |
+| v_signal_feed              | active evidence-backed signals by entity, severity, freshness, domain           | signals + linked entity state                                          | canonical internal reporting view |
+| v_surface_access_map       | which tenant/users have which surfaces, layers, and access patterns enabled     | tenant configuration + role/surface state                              | canonical internal reporting view |
 
 These views are valid documentation objects even before every one of them exists as a physical SQL view.
 They are part of the internal language of the system.
@@ -313,15 +350,16 @@ They are part of the internal language of the system.
 
 ## 11. Runtime Components and Services
 
-| Layer | Component group | Role in the whole system |
-|---|---|---|
-| Ingestion | connectors, loader, webhook ingestion | bring source-system data into the governed pipeline |
-| Processing | normalizer, knowledge processing, identity logic | clean, classify, deduplicate, link, route |
-| Truth and context | Spine, context stores, entity model | hold the operational model the rest of the system reasons over |
-| Cognition | think service, Twin, OpenWebUI, prompts, tools, MCP | reason, retrieve, explain, propose |
-| Governance | govern service, approvals, audit, policy checks | stop uncontrolled execution and preserve trust |
-| Action | act service, workflows, write-back paths | execute approved action into the correct system |
-| Operational runtime | gateway, Cloudflare queues/KV/D1/R2/DOs | routing, cache, coordination, buffering, edge execution |
+| Layer               | Component group                                             | Role in the whole system                                                |
+| ------------------- | ----------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Connection          | connectors, watchers, AI connectors, webhook ingestion      | bring source-system data into the governed pipeline                     |
+| MCP Pipeline        | MCP boundary → Loader (fetch) → Normalizer (transform)      | protocol-level ingestion; Loader and Normalizer are internal MCP stages |
+| Processing          | knowledge processing, identity logic                        | embed, deduplicate, link, route                                         |
+| Truth and context   | Spine, context stores, entity model                         | hold the operational model the rest of the system reasons over          |
+| Cognition           | think service, Twin, prompts, tools, MCP                    | reason, retrieve, explain, propose                                      |
+| Governance          | govern service, Triage Bot, approvals, audit, policy checks | stop uncontrolled execution; Triage Bot is sole memory writer           |
+| Action              | act service, workflows, agentic claw handoff                | hand off approved action to user's own stack for execution              |
+| Operational runtime | gateway, Cloudflare queues/KV/D1/R2/DOs                     | routing, cache, coordination, buffering, edge execution                 |
 
 ### n8n and workflow execution
 
@@ -335,42 +373,37 @@ It matters because governed execution should remain visible and orchestrated rat
 This section exists so internal readers do not confuse doctrine with live status.
 These are indicators, not the final architectural truth.
 
-### Runtime fact indicators from Firestore operational mirror
+### Runtime state (May 2026)
 
-Observed during this documentation pass:
-- Open WebUI = deploying
-- IntegrateWise MCP = connected
+- 22+ CF Workers deployed
+- IntegrateWise MCP = connected (16 tools)
 - n8n Workflows = connected
 - Hermes Agent = connected
-- CouchDB (GCP) = degraded
-- Cloud Functions not yet deployed remains an active high-impact blocker in founder_blockers
-
-### Important caution
-
-The system_health mirror shows several healthy statuses but lacks reliable freshness metadata in the sampled records.
-Treat architecture docs as doctrine and operational-state documents as runtime snapshots.
-Use both carefully.
+- Supabase memory schema = live (conversational_memory, org_memory)
+- CouchDB = removed permanently
 
 ### Runtime-state references
 
 For deeper live-state or historical operational interpretation, see:
-- operations/operational-state.md
-- operations/cf-wire-status.md
+
+- operations/OPERATIONAL_STATE.md
+- operations/CF_WIRE_STATUS.md
 
 ---
 
 ## 13. Source-of-Truth Map for Internal Readers
 
-| If you need to understand... | Start here | Then go deeper into... |
-|---|---|---|
-| the full system | this document | architecture review, definitive system flow, operational state |
-| product identity and positioning | product/positioning-and-product-context.md | product catalog, solutions, layers by role |
-| whole-system architecture | tech/SYSTEM_FLOW_DEFINITIVE.md | data access patterns, spine-to-twin boundary, workbench docs |
-| Twin surface ontology | tech/L2_TWIN_SURFACE_CONTRACT.md | workbench master plan, OpenWebUI capability docs |
-| operations and runtime posture | operations/OPERATIONAL_STATE.md | deployment, verification, CF wire status |
-| onboarding and sync behavior | operations/ONBOARDING_TO_SYNC_SPECIFICATION.md | developer onboarding, API reference |
-| storage/data access law | tech/DATA_ACCESS_PATTERNS.md | architecture decisions, flow documents |
-| public-site and design transfer | design docs | website specs, context transfer docs |
+| If you need to understand...     | Start here                                     | Then go deeper into...                                               |
+| -------------------------------- | ---------------------------------------------- | -------------------------------------------------------------------- |
+| the full system                  | this document                                  | ARCHITECTURE_CANONICAL.md, definitive system flow, operational state |
+| **canonical architecture**       | **docs/ARCHITECTURE_CANONICAL.md**             | supersedes all prior architecture descriptions                       |
+| product identity and positioning | product/positioning-and-product-context.md     | product catalog, solutions, layers by role                           |
+| whole-system data flows          | tech/SYSTEM_FLOW_DEFINITIVE.md                 | data access patterns, spine-to-twin boundary                         |
+| Twin surface ontology            | tech/L2_TWIN_SURFACE_CONTRACT.md               | workbench master plan, surface contract                              |
+| operations and runtime posture   | operations/OPERATIONAL_STATE.md                | deployment, verification, CF wire status                             |
+| onboarding and sync behavior     | operations/ONBOARDING_TO_SYNC_SPECIFICATION.md | developer onboarding, API reference                                  |
+| storage/data access law          | tech/DATA_ACCESS_PATTERNS.md                   | architecture decisions, flow documents                               |
+| public-site and design transfer  | design docs                                    | website specs, context transfer docs                                 |
 
 ---
 
@@ -379,6 +412,7 @@ For deeper live-state or historical operational interpretation, see:
 ### What should live in internal docs
 
 Internal docs may be:
+
 - descriptive
 - narrative
 - system-defining
@@ -388,6 +422,7 @@ Internal docs may be:
 - operationally specific
 
 They may include:
+
 - table views
 - DB object maps
 - internal reporting views
@@ -399,6 +434,7 @@ They may include:
 ### What internal docs should not become
 
 They should not become:
+
 - random fragments with no canonical ownership
 - only thin mirrors of engineering notes
 - public-marketing copy disguised as internal truth
@@ -408,6 +444,7 @@ They should not become:
 
 Internal docs should speak about the whole system when needed.
 They should help a serious internal reader understand:
+
 - what the system is
 - how the parts connect
 - where truth lives
@@ -421,13 +458,17 @@ They should help a serious internal reader understand:
 
 ## 15. Final Summary
 
-IntegrateWise should be understood as one governed system with:
+IntegrateWise should be understood as one governed operating environment with:
+
 - one Adaptive Spine
-- three workbenches
-- three major data flows
+- three surfaces (Operational Workbench, Twin Workbench, Memory View)
+- three major data flows (Flow A: structured truth, Flow B: context, Flow C: governed AI memory)
 - one convergence layer in Entity 360
-- one governed path from reasoning to action
+- one governed path from reasoning to handoff — execution stays in the user's own stack
 - one documentation responsibility to explain the system coherently
+
+Governance is not a surface. It is embedded at every layer.
+The Twin proposes. The human approves. The user's agentic claw executes.
 
 That means internal docs must do more than list features or folders.
 They must describe the full operating logic of the system.
@@ -436,9 +477,10 @@ This page is the first reference layer for that responsibility.
 ---
 
 Related docs:
+
+- docs/ARCHITECTURE_CANONICAL.md — THE canonical architecture (supersedes all prior)
 - SYSTEM_FLOW_DEFINITIVE.md
 - DATA_ACCESS_PATTERNS.md
 - OPERATIONAL_STATE.md
-- ADAPTIVE_SYSTEM.md
 - L2_TWIN_SURFACE_CONTRACT.md
 - CF_WIRE_STATUS.md

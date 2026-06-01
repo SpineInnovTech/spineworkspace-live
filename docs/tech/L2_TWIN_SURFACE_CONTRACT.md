@@ -57,13 +57,13 @@ L2 Cognitive Surface Contract
 
 ## 2.5 Workbench Boundary Binding
 
-This contract governs the **Twin Workbench** only. It must not be read as the contract for the User Workbench or the Governance Workbench.
+This contract governs the **Twin Workbench** only. It must not be read as the contract for the User Workbench or governance (embedded in Operational Workbench).
 
 | Workbench | Canonical Runtime | Open WebUI Status | Boundary Rule |
 |-----------|-------------------|-------------------|---------------|
 | User Workbench | Projection-native customer/product shell in the IntegrateWise app | Not Open WebUI | The customer-facing workbench lives in the product shell. Open WebUI may receive context handoff from it, but does not replace it. |
 | Twin Workbench | Open WebUI primary Twin surface | Direct mapping | Chat, folders, custom models, prompts, knowledge, tools/functions/MCP, automations, and memories map here. |
-| Governance Workbench | Separate governed approval/control surface over Spine | Governance-adjacent only | Open WebUI may expose evidence, trust, policy checks, and approval initiation, but it is not the authoritative governance shell. |
+| Governance | Embedded at every layer — approval queue and HITL review inline in Operational Workbench | Governance-adjacent | Approval panels appear inline, not in a separate shell. |
 
 Styling rule:
 - Twin / Open WebUI runtime surfaces must use the canonical Forest + Paper system language.
@@ -139,7 +139,7 @@ The Twin's execution substrate. **Architecturally the most critical category** �
 | tool-calls | Runtime Primitive | OpenAI function calling | Tool invocation protocol | `/v1/chat/completions` (functions) |
 | mcp | Runtime Primitive | MCP client config | Tool/resource exchange protocol | OWUI MCP client → N Twin MCP servers |
 | context-window | Runtime Primitive | (transparent) | Token budget + E360 packing | Twin runtime internal |
-| memory | Runtime Primitive | (transparent) | Conversational memory store | CouchDB (or OWUI Postgres) |
+| memory | Runtime Primitive | (transparent) | Conversational memory store | Supabase memory.conversational_memory |
 | working-memory | Runtime Primitive | (transparent) | Short-term scratchpad per session | Twin runtime in-process |
 | model-routing | Runtime Primitive | Custom model entry | Provider/model selection (OpenRouter upstream) | OWUI model registry → Twin → OpenRouter |
 | streaming | Runtime Primitive | SSE on chat | Token-stream delivery | SSE on `/v1/chat/completions` |
@@ -177,7 +177,7 @@ These distinctions are load-bearing. Do not collapse them in future refactors.
 | **memory** (Runtime Primitive) vs **knowledge** (Cognitive Domain) | Substrate that stores vs domain that reasons over what is stored. |
 | **chat** (Cognitive Domain) vs **ai-chat** (Interaction Surface) | The conversational territory vs the UI surface that exposes it. |
 | **User Workbench** vs **Twin Workbench** | Projection-native customer/product shell vs Open WebUI primary cognitive surface. Context may pass between them, but they must never collapse into one shell. |
-| **Twin Workbench** vs **Governance Workbench** | Twin reasons and surfaces proposals; Governance owns approval, policy, and controlled mutation. Open WebUI may expose governance-adjacent panels, but is not the authoritative governance shell. |
+| **Twin Workbench** vs **Governance** | Twin reasons and surfaces proposals; Governance owns approval, policy, and controlled mutation. Governance is embedded — not a separate shell. |
 | **agent** vs **twin** | Background proactive reasoner vs trust/identity surface of the unified Twin. |
 
 ---
@@ -191,7 +191,7 @@ These distinctions are load-bearing. Do not collapse them in future refactors.
 | `apps/web/src/components/l2/cognitive/cognitive-panel-provider.tsx` `CognitiveSurface` enum | Code-side enumeration of *drawer-rendered* Cognitive Domains; expand or rename only via this contract |
 | `apps/web/src/components/l2/*` directory layout | Folder structure should converge to mirror Categories 1+2 over time |
 
-This contract governs the Twin surface only. It does not define the customer-facing User Workbench shell or the authoritative Governance Workbench shell.
+This contract governs the Twin surface only. It does not define the Operational Workbench shell. Governance is embedded at every layer, not a separate surface.
 
 ---
 

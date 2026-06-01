@@ -120,7 +120,7 @@ Built around: persistent orchestration, governed memory, provider abstraction, c
 - Canonical writes require: validation, lineage, governance, approval
 
 ## Tier 1 — Operational Continuity Fabric [PLANNED]
-- Technologies: CouchDB, Firestore, Redis streams, Cloudflare D1/KV, operational event streams
+- Technologies: Supabase, Cloudflare D1/KV, operational event streams
 - Stores: hydration snapshots, active swarm state, orchestration checkpoints, operational telemetry, temporary cognition artifacts, session deltas, replay buffers
 - Properties: distributed, fast, replayable, interruption-safe, eventually consistent
 - Agents interact primarily with this layer

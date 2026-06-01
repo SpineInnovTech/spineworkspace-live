@@ -1,6 +1,6 @@
 # IntegrateWise — Industries & Roles
 
-> Where the Adaptive System applies. Same Spine, with distinct User Workbench, Twin Workbench, and Governance Workbench surfaces.
+> Where the Adaptive System applies. Same Spine, with distinct Operational Workbench, Twin Workbench, and Memory View surfaces.
 > Different schema, different connectors, different lens.
 
 ---

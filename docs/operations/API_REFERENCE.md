@@ -2,7 +2,7 @@
 
 - `/api/v1/workspace/*` backs User Workbench projections.
 - `/api/v1/cognitive/*` backs the Twin Workbench / OpenWebUI runtime.
-- governed approvals, destructive actions, and controlled mutation belong to the Governance Workbench.
+- governed approvals, destructive actions, and controlled mutation belong to governance (embedded in Operational Workbench).
 - Twin endpoints are not, by themselves, the customer-facing product-shell contract.
 
 ---

@@ -5,17 +5,20 @@
 
 ---
 
-
 ## Current Surface-Binding Doctrine
 
-- User Workbench = the projection-native customer/product shell.
-- Twin Workbench = OpenWebUI as the primary Twin surface.
-- Governance Workbench = the separate governed approval/control surface.
-- OpenWebUI is not the customer-facing product shell.
-- Twin / OpenWebUI runtime surfaces use the canonical Forest + Paper system language.
-- Midnight Executive is investor-deck / fundraising language only.
+- Operational Workbench = the primary work surface; left sidebar nav; Twin sidebar pops out when needed.
+- Twin Workbench = the full AI ecosystem surface; conversational memory lives here; hands off to user's agentic claw
+- Memory View Layer = personal, organizational, and conversational memory surfaced through internal views and user connectors
+- There is no separate Governance Workbench — governance is embedded at every layer
+- Loader and Normalizer are internal stages of the MCP pipeline, not alternatives to MCP
+- MCP is the Spine gateway, not a list of tool wrappers
+- AI does not directly mutate canonical context without governance
+- Flow C memory does not silently become Spine context
+- Triage Bot is the sole writer to memory — no AI, no user writes directly
+- Execution happens outside IntegrateWise through the user's own agentic claw
 
-Use older L1/L2 / workspace / knowledge-UI language in this file through that boundary if any historical phrasing remains.
+**Canonical architecture reference:** `docs/ARCHITECTURE_CANONICAL.md` — supersedes all prior descriptions.
 
 ---
 
@@ -499,12 +502,6 @@ All writes go through Gateway. Writes have side effects (validation, audit, down
 **Version tracking:** Monotonic on spine.entities. Upsert increments. Highest version wins.
 
 **Trace correlation:** trace_id (UUID) flows through entire pipeline. All logs reference it.
-
----
-
-## CODE FIX REQUIRED
-
-`apps/web/src/components/l1/domains/domain-types.ts` has `spineProjection` with only 2 values ("bizops" or "sales"). This is stale. Each of the 12 domains should reference its own schema. The newer `useHydrateProjection` hook routes correctly, but the config type system is wrong.
 
 ---
 

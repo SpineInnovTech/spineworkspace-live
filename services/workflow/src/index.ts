@@ -254,7 +254,8 @@ export default {
       url.pathname.startsWith("/api/v1/workspace/cs/") ||
       url.pathname.startsWith("/api/v1/workspace/csm/") ||
       url.pathname.startsWith("/api/v1/workspace/tam/") ||
-      url.pathname.startsWith("/api/v1/workspace/success/")
+      url.pathname.startsWith("/api/v1/workspace/success/") ||
+      url.pathname.startsWith("/api/v1/workspace/bi/")
     ) {
       const rewrittenPath = url.pathname.replace("/api", "");
       const rewritten = new Request(`https://bff${rewrittenPath}${url.search ? url.search : ""}`, {

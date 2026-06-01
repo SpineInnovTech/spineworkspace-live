@@ -1,8 +1,8 @@
 ## Current Surface-Binding Doctrine
 
-- User Workbench = the projection-native customer/product shell.
-- Twin Workbench = OpenWebUI as the primary Twin surface.
-- Governance Workbench = the separate governed approval/control surface.
+- Operational Workbench = the primary work surface; left sidebar nav; Twin sidebar pops out when needed.
+- Twin Workbench = full AI ecosystem surface (skills, knowledge, agents, prompts, conversational library).
+- Governance is embedded at every layer — not a separate workbench.
 - OpenWebUI is not the customer-facing product shell.
 - Twin / OpenWebUI runtime surfaces use the canonical Forest + Paper system language.
 - Midnight Executive is investor-deck / fundraising language only.
@@ -57,7 +57,7 @@ Use older L1/L2 / workspace / knowledge-UI language in this file through that bo
 4. Content arrives → flow_c_config evaluated
 5. Triage bot extracts entities/facts
 6. Auto-approve or HITL review
-7. Approved → Governance Workbench review → approved knowledge
+7. Approved → Triage Bot review → approved knowledge
 8. Entity 360 Memory layer populated
 9. Twin memory_conflict trigger evaluates
 ```

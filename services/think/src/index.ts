@@ -28,8 +28,14 @@ type Bindings = {
   WORKFLOW?: Fetcher;
 
   ENVIRONMENT: string;
+  
+  // AI Providers
   OPENAI_API_KEY?: string;
   OPENROUTER_API_KEY?: string;
+  XIAOMI_API_KEY?: string;        // Xiaomi MiMo (Singapore subscription)
+  XIAOMI_ENDPOINT?: string;       // Custom endpoint if different from default
+  ANTHROPIC_API_KEY?: string;
+  
   SERVICE_SECRET?: string;
 };
 

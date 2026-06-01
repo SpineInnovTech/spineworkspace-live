@@ -333,6 +333,32 @@ export const workspace = {
 
   /** Navigation tree for sidebar */
   navigation: () => apiFetch("/api/v1/workspace/navigation", {}, "Navigation"),
+
+  /** BI — Executive metrics dashboard */
+  biExecutive: () => apiFetch("/api/v1/workspace/bi/executive", {}, "BIExecutive"),
+
+  /** BI — Founder-specific dashboard */
+  biFounder: () => apiFetch("/api/v1/workspace/bi/founder", {}, "BIFounder"),
+
+  /** BI — Department health detail */
+  biDepartment: (dept: string) =>
+    apiFetch(`/api/v1/workspace/bi/department/${dept}`, {}, `BIDepartment(${dept})`),
+
+  /** BI — Cross-department signals */
+  biSignals: (acknowledged?: boolean) => {
+    const qs = acknowledged !== undefined ? `?acknowledged=${acknowledged}` : "";
+    return apiFetch(`/api/v1/workspace/bi/signals${qs}`, {}, "BISignals");
+  },
+
+  /** BI — Acknowledge a signal */
+  biAckSignal: (signalId: string) =>
+    apiFetch(`/api/v1/workspace/bi/signals/${signalId}/ack`, { method: "POST" }, `BIAck(${signalId})`),
+
+  /** BI — Strategic decisions */
+  biDecisions: (status?: string) => {
+    const qs = status ? `?status=${status}` : "";
+    return apiFetch(`/api/v1/workspace/bi/decisions${qs}`, {}, "BIDecisions");
+  },
 };
 
 /** Pipeline routes — entity browsing, status (read-only) */
