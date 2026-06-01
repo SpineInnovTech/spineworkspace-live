@@ -36,14 +36,17 @@ export class Entity360Client {
     try {
       // 1. Search in D1 domain tables in parallel
       const tables = ["decide_data", "build_data", "grow_data", "run_data", "cross_data"];
-      const queries = tables.map(table => 
-        db.prepare(`SELECT * FROM ${table} WHERE id = ? AND tenant_id = ? LIMIT 1`).bind(spineId, tenantId).first<any>()
+      const queries = tables.map((table) =>
+        db
+          .prepare(`SELECT * FROM ${table} WHERE id = ? AND tenant_id = ? LIMIT 1`)
+          .bind(spineId, tenantId)
+          .first<any>()
       );
       const results = await Promise.all(queries);
-      
+
       let foundEntity: any = null;
       let matchedTable = "";
-      
+
       for (let i = 0; i < results.length; i++) {
         if (results[i]) {
           foundEntity = results[i];
@@ -57,27 +60,65 @@ export class Entity360Client {
       // Parse data payload
       let rawData: any = {};
       try {
-        rawData = typeof foundEntity.data === "string" ? JSON.parse(foundEntity.data) : (foundEntity.data || {});
+        rawData =
+          typeof foundEntity.data === "string"
+            ? JSON.parse(foundEntity.data)
+            : foundEntity.data || {};
       } catch {}
 
       const entityType = foundEntity.type || "unknown";
 
-      // 2. Parallel fetch related layers from D1
-      const [signals, context, memories, goals] = await Promise.all([
+      // 2. Parallel fetch related layers from D1 AND Supabase
+      const [
+        d1Signals,
+        d1Context,
+        d1Memories,
+        d1Goals,
+        sbSignals,
+        sbContext,
+        sbMemories,
+        sbOrgMemories,
+        sbGoals,
+      ] = await Promise.all([
         this.fetchSignalsD1(db, tenantId, spineId),
         this.fetchContextD1(db, tenantId, spineId),
         this.fetchMemoriesD1(db, tenantId, spineId),
         this.fetchGoalsD1(db, tenantId, spineId),
+        this.fetchSignals(tenantId, spineId),
+        this.fetchContext(tenantId, spineId),
+        this.fetchMemories(tenantId, spineId),
+        this.fetchOrgMemoriesSupabase(tenantId, spineId),
+        this.fetchGoals(tenantId, spineId),
       ]);
 
-      const updatedAt = foundEntity.updated_at || foundEntity.created_at || new Date().toISOString();
+      // 3. Merge and Rank
+      const rankedSignals = this.mergeAndRankSignals(d1Signals, sbSignals);
+      const rankedContext = this.mergeAndRankContext(d1Context, sbContext);
+      const rankedMemories = this.mergeAndRankMemories(d1Memories, sbMemories, sbOrgMemories);
+      const rankedGoals = this.mergeAndRankGoals(d1Goals, sbGoals);
+
+      // 4. Compress to token limit (default 4000 tokens ≈ 16000 characters)
+      const compressedSignals = this.compressToTokenLimit(
+        rankedSignals,
+        (s) => (s.title || "") + " " + (s.description || "")
+      );
+      const compressedContext = this.compressToTokenLimit(
+        rankedContext,
+        (c) => (c.title || "") + " " + (c.summary || "")
+      );
+      const compressedMemories = this.compressToTokenLimit(rankedMemories, (m) => m.content || "");
+      const compressedGoals = this.compressToTokenLimit(rankedGoals, (g) => g.title || "");
+
+      const updatedAt =
+        foundEntity.updated_at || foundEntity.created_at || new Date().toISOString();
       const ageMs = Date.now() - new Date(updatedAt).getTime();
 
       return {
         spine_id: spineId,
         tenant_id: tenantId,
         entity_type: entityType,
-        display_name: foundEntity.name || rawData.name || rawData.title || rawData.company || "Unnamed",
+        display_name:
+          foundEntity.name || rawData.name || rawData.title || rawData.company || "Unnamed",
         truth: {
           data: { ...foundEntity, data: rawData },
           source_table: matchedTable,
@@ -87,20 +128,20 @@ export class Entity360Client {
           sources: foundEntity.source_tool ? [foundEntity.source_tool] : [],
         },
         context: {
-          recent: context,
-          total_count: context.length,
+          recent: compressedContext,
+          total_count: rankedContext.length,
         },
         signals: {
-          active: signals,
-          summary: this.summarizeSignals(signals),
+          active: compressedSignals,
+          summary: this.summarizeSignals(compressedSignals),
         },
         memory: {
-          recent: memories,
-          total_count: memories.length,
+          recent: compressedMemories,
+          total_count: rankedMemories.length,
         },
         goals: {
-          active: goals,
-          health: this.computeGoalHealth(goals),
+          active: compressedGoals,
+          health: this.computeGoalHealth(compressedGoals),
         },
         relationships: { children: [], related: [] },
         meta: {
@@ -118,19 +159,28 @@ export class Entity360Client {
     }
   }
 
-  private async fetchSignalsD1(db: D1Database, _tenantId: string, entityId: string): Promise<any[]> {
+  private async fetchSignalsD1(
+    db: D1Database,
+    _tenantId: string,
+    entityId: string
+  ): Promise<any[]> {
     try {
-      const res = await db.prepare(
-        `SELECT * FROM cross_data 
+      const res = await db
+        .prepare(
+          `SELECT * FROM cross_data 
          WHERE type = 'signal' 
          AND status = 'new'
          AND (source_id = ? OR json_extract(data, '$.entity_id') = ?)
          ORDER BY created_at DESC LIMIT 20`
-      ).bind(entityId, entityId).all();
+        )
+        .bind(entityId, entityId)
+        .all();
 
       return (res.results || []).map((r: any) => {
         let rawData: any = {};
-        try { rawData = typeof r.data === "string" ? JSON.parse(r.data) : (r.data || {}); } catch {}
+        try {
+          rawData = typeof r.data === "string" ? JSON.parse(r.data) : r.data || {};
+        } catch {}
         return {
           id: r.id,
           type: r.category || "unknown",
@@ -152,25 +202,34 @@ export class Entity360Client {
     }
   }
 
-  private async fetchContextD1(db: D1Database, _tenantId: string, entityId: string): Promise<any[]> {
+  private async fetchContextD1(
+    db: D1Database,
+    _tenantId: string,
+    entityId: string
+  ): Promise<any[]> {
     try {
-      const res = await db.prepare(
-        `SELECT id, type, name as title, status, data, created_at FROM build_data 
+      const res = await db
+        .prepare(
+          `SELECT id, type, name as title, status, data, created_at FROM build_data 
          WHERE type = 'document' 
          AND json_extract(data, '$.entity_id') = ?
          ORDER BY created_at DESC LIMIT 10`
-      ).bind(entityId).all();
+        )
+        .bind(entityId)
+        .all();
 
       return (res.results || []).map((r: any) => {
         let rawData: any = {};
-        try { rawData = typeof r.data === "string" ? JSON.parse(r.data) : (r.data || {}); } catch {}
+        try {
+          rawData = typeof r.data === "string" ? JSON.parse(r.data) : r.data || {};
+        } catch {}
         return {
           id: r.id,
           type: r.type,
           title: r.title,
           summary: rawData.summary || "",
           source: rawData.source || "system",
-          created_at: r.created_at
+          created_at: r.created_at,
         };
       });
     } catch {
@@ -178,14 +237,21 @@ export class Entity360Client {
     }
   }
 
-  private async fetchMemoriesD1(db: D1Database, tenantId: string, entityId: string): Promise<any[]> {
+  private async fetchMemoriesD1(
+    db: D1Database,
+    tenantId: string,
+    entityId: string
+  ): Promise<any[]> {
     try {
-      const res = await db.prepare(
-        `SELECT id, category as memory_type, content, created_at FROM personal_memory 
+      const res = await db
+        .prepare(
+          `SELECT id, category as memory_type, content, created_at FROM personal_memory 
          WHERE tenant_id = ? 
          AND (linked_entity_id = ? OR json_extract(tags, '$') LIKE ?)
          ORDER BY created_at DESC LIMIT 15`
-      ).bind(tenantId, entityId, `%${entityId}%`).all();
+        )
+        .bind(tenantId, entityId, `%${entityId}%`)
+        .all();
 
       return (res.results || []).map((r: any) => ({
         id: r.id,
@@ -193,7 +259,7 @@ export class Entity360Client {
         content: r.content,
         confidence: 0.9,
         source: "personal_memory",
-        created_at: r.created_at
+        created_at: r.created_at,
       }));
     } catch {
       return [];
@@ -202,23 +268,28 @@ export class Entity360Client {
 
   private async fetchGoalsD1(db: D1Database, tenantId: string, entityId: string): Promise<any[]> {
     try {
-      const res = await db.prepare(
-        `SELECT id, name as title, status, due_date, data FROM decide_data 
+      const res = await db
+        .prepare(
+          `SELECT id, name as title, status, due_date, data FROM decide_data 
          WHERE type = 'okr' 
          AND tenant_id = ?
          AND (committed_to = ? OR json_extract(data, '$.account_id') = ?)
          ORDER BY created_at DESC LIMIT 10`
-      ).bind(tenantId, entityId, entityId).all();
+        )
+        .bind(tenantId, entityId, entityId)
+        .all();
 
       return (res.results || []).map((r: any) => {
         let rawData: any = {};
-        try { rawData = typeof r.data === "string" ? JSON.parse(r.data) : (r.data || {}); } catch {}
+        try {
+          rawData = typeof r.data === "string" ? JSON.parse(r.data) : r.data || {};
+        } catch {}
         return {
           id: r.id,
           title: r.title,
           status: r.status,
           progress: rawData.progress || 0,
-          target_date: r.due_date
+          target_date: r.due_date,
         };
       });
     } catch {
@@ -422,5 +493,167 @@ export class Entity360Client {
     if (atRisk > goals.length / 2) return "off_track";
     if (atRisk > 0) return "at_risk";
     return "on_track";
+  }
+
+  private async fetchOrgMemoriesSupabase(tenantId: string, entityId: string): Promise<any[]> {
+    try {
+      const res = await fetch(
+        `${this.config.supabaseUrl}/rest/v1/org_memory?tenant_id=eq.${tenantId}&or=(metadata->>entity_id.eq.${entityId},metadata->>linked_entity_id.eq.${entityId},content.ilike.%${entityId}%)&order=created_at.desc&limit=15`,
+        {
+          headers: {
+            apikey: this.config.supabaseKey,
+            Authorization: `Bearer ${this.config.supabaseKey}`,
+          },
+        }
+      );
+      if (!res.ok) return [];
+      const rows = (await res.json()) as any[];
+      return rows.map((r: any) => ({
+        id: r.id,
+        memory_type: r.category || "insight",
+        content: r.content || r.doctrine || "",
+        confidence: 0.85,
+        source: "org_memory",
+        created_at: r.created_at || new Date().toISOString(),
+      }));
+    } catch {
+      return [];
+    }
+  }
+
+  private mergeAndRankMemories(d1Memories: any[], sbMemories: any[], sbOrgMemories: any[]): any[] {
+    const all = [...d1Memories, ...sbMemories, ...sbOrgMemories];
+
+    // Deduplicate by content
+    const unique = new Map<string, any>();
+    for (const item of all) {
+      if (!item.content) continue;
+      const normalizedContent = item.content.toLowerCase().trim();
+      const existing = unique.get(normalizedContent);
+      if (
+        !existing ||
+        (item.created_at && new Date(item.created_at) > new Date(existing.created_at))
+      ) {
+        unique.set(normalizedContent, item);
+      }
+    }
+
+    // Rank by score
+    const ranked = Array.from(unique.values()).map((item) => {
+      const ageDays =
+        (Date.now() - new Date(item.created_at || Date.now()).getTime()) / (1000 * 60 * 60 * 24);
+      const recency = Math.max(0.1, 1.0 - ageDays / 180);
+      const confidence = item.confidence || 0.85;
+      // Memories get 0.4 weight
+      const score = parseFloat((0.4 * recency * confidence).toFixed(3));
+      return { ...item, relevance: score };
+    });
+
+    return ranked.sort((a, b) => (b.relevance || 0) - (a.relevance || 0));
+  }
+
+  private mergeAndRankSignals(d1Signals: any[], sbSignals: any[]): any[] {
+    const all = [...d1Signals, ...sbSignals];
+
+    // Deduplicate by title + description
+    const unique = new Map<string, any>();
+    for (const item of all) {
+      const key = `${(item.title || "").toLowerCase()}:${(item.description || "").toLowerCase()}`;
+      const existing = unique.get(key);
+      if (
+        !existing ||
+        (item.created_at && new Date(item.created_at) > new Date(existing.created_at))
+      ) {
+        unique.set(key, item);
+      }
+    }
+
+    const ranked = Array.from(unique.values()).map((item) => {
+      const ageDays =
+        (Date.now() - new Date(item.created_at || Date.now()).getTime()) / (1000 * 60 * 60 * 24);
+      const recency = Math.max(0.1, 1.0 - ageDays / 180);
+      const confidence = item.confidence || 0.8;
+      // Signals get 0.6 weight
+      const score = parseFloat((0.6 * recency * confidence).toFixed(3));
+      return { ...item, relevance: score };
+    });
+
+    return ranked.sort((a, b) => (b.relevance || 0) - (a.relevance || 0));
+  }
+
+  private mergeAndRankContext(d1Context: any[], sbContext: any[]): any[] {
+    const all = [...d1Context, ...sbContext];
+
+    const unique = new Map<string, any>();
+    for (const item of all) {
+      const key = (item.title || item.id || "").toLowerCase().trim();
+      const existing = unique.get(key);
+      if (
+        !existing ||
+        (item.created_at && new Date(item.created_at) > new Date(existing.created_at))
+      ) {
+        unique.set(key, item);
+      }
+    }
+
+    const ranked = Array.from(unique.values()).map((item) => {
+      const ageDays =
+        (Date.now() - new Date(item.created_at || Date.now()).getTime()) / (1000 * 60 * 60 * 24);
+      const recency = Math.max(0.1, 1.0 - ageDays / 180);
+      // Context documents get 0.4 weight
+      const score = parseFloat((0.4 * recency * 0.7).toFixed(3));
+      return { ...item, relevance: score };
+    });
+
+    return ranked.sort((a, b) => (b.relevance || 0) - (a.relevance || 0));
+  }
+
+  private mergeAndRankGoals(d1Goals: any[], sbGoals: any[]): any[] {
+    const all = [...d1Goals, ...sbGoals];
+
+    const unique = new Map<string, any>();
+    for (const item of all) {
+      const key = (item.title || "").toLowerCase().trim();
+      const existing = unique.get(key);
+      if (
+        !existing ||
+        (item.target_date && new Date(item.target_date) > new Date(existing.target_date))
+      ) {
+        unique.set(key, item);
+      }
+    }
+
+    const ranked = Array.from(unique.values()).map((item) => {
+      const targetTime = item.target_date ? new Date(item.target_date).getTime() : Date.now();
+      const remainingDays = (targetTime - Date.now()) / (1000 * 60 * 60 * 24);
+      const recency = Math.max(0.1, Math.min(1.0, 1.0 - Math.abs(remainingDays) / 180));
+      // Goals get 0.6 weight
+      const score = parseFloat((0.6 * recency * 0.9).toFixed(3));
+      return { ...item, relevance: score };
+    });
+
+    return ranked.sort((a, b) => (b.relevance || 0) - (a.relevance || 0));
+  }
+
+  private compressToTokenLimit<T>(
+    items: T[],
+    extractor: (item: T) => string,
+    maxTokens: number = 4000
+  ): T[] {
+    const maxChars = maxTokens * 4; // Approx 4 chars per token
+    let currentChars = 0;
+    const result: T[] = [];
+
+    for (const item of items) {
+      const text = extractor(item);
+      const len = text.length;
+      if (currentChars + len <= maxChars) {
+        result.push(item);
+        currentChars += len;
+      } else {
+        break;
+      }
+    }
+    return result;
   }
 }
