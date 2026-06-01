@@ -3,7 +3,7 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { scoreProposal, executeAction } from "./proposal";
+import { scoreProposal, executeAction, createProposal } from "./proposal";
 import type { Proposal, ProposalStatus } from "@integratewise/types";
 
 // =============================================================================
@@ -66,6 +66,9 @@ const mockEnv = {
   } as any,
   ENVIRONMENT: "test",
   SIGNATURE_KEY: "test-signature-key",
+  BFF: {
+    fetch: vi.fn().mockResolvedValue(new Response(JSON.stringify({ success: true }))),
+  } as any,
 };
 
 // =============================================================================
@@ -99,9 +102,9 @@ const createTestProposal = (overrides: Partial<Proposal> = {}): Proposal => ({
     priority: "high",
     due_date: "2026-06-15",
   },
-  action_description: "Escalate Salesforce churn warning to CSM",
+  action_description: "Proactively send comprehensive onboarding guidelines, platform usage setup instructions, and best practice documentation email to the primary stakeholder to drive adoption.",
   confidence: 0.92,
-  reasoning_summary: "High risk account requires immediate intervention.",
+  reasoning_summary: "High confidence signal derived from platform usage data indicating that the customer has reached their key milestone and is highly interested in further technical optimization and advanced setup configurations.",
   evidence_count: 5,
   ops_priority: "high",
   ops_surface: "queue",
@@ -123,6 +126,9 @@ describe("Governed Proposal Scoring & Operator Execution", () => {
     mockD1.firstMock.mockImplementation(() => {
       const sql = mockD1.getActiveSql();
       if (sql.includes("FROM governance_data")) {
+        if (sql.includes("type = 'sync_status'")) {
+          return null;
+        }
         const currentStatus = mockD1.getBoundStatus() || "approved";
         return {
           proposal_data: JSON.stringify({
@@ -152,17 +158,18 @@ describe("Governed Proposal Scoring & Operator Execution", () => {
               priority: "high",
               due_date: "2026-06-15",
             },
-            action_description: "Escalate Salesforce churn warning to CSM",
+            action_description: "Proactively send comprehensive onboarding guidelines, platform usage setup instructions, and best practice documentation email to the primary stakeholder to drive adoption.",
             confidence: 0.92,
-            reasoning_summary: "High risk account requires immediate intervention.",
+            reasoning_summary: "High confidence signal derived from platform usage data indicating that the customer has reached their key milestone and is highly interested in further technical optimization and advanced setup configurations.",
             evidence_count: 5,
             ops_priority: "high",
             ops_surface: "queue",
           }),
         };
       }
-      if (sql.includes("FROM grow_data") || sql.includes("FROM build_data")) {
+      if (sql.includes("FROM grow_data") || sql.includes("FROM build_data") || sql.includes("SELECT 1 FROM")) {
         return {
+          id: "account-100",
           data: JSON.stringify({
             id: "account-100",
             name: "Acme Corp",
@@ -172,22 +179,15 @@ describe("Governed Proposal Scoring & Operator Execution", () => {
       }
       return null;
     });
+
+    mockD1.allMock.mockImplementation(() => {
+      return { results: [] };
+    });
   });
 
   describe("scoreProposal()", () => {
     it("should score high-quality, high-evidence proposal for auto-approval (>= 0.85)", async () => {
-      const proposal = createTestProposal({
-        evidence_count: 5,
-        confidence: 0.95,
-        action_description: "Proactively send onboarding guidelines email to stakeholder",
-        reasoning_summary: "High confidence signal derived from platform usage data.",
-      });
-
-      // Clear D1 mock first to mock specific queries
-      mockD1.firstMock.mockReset();
-      mockD1.firstMock.mockResolvedValueOnce({ id: "account-001" }); // Originating entity exists
-      mockD1.firstMock.mockResolvedValueOnce({ id: "task-001" }); // Target entity exists
-      mockD1.allMock.mockResolvedValueOnce({ results: [] }); // No recent overlapping proposals (highly novel)
+      const proposal = createTestProposal();
 
       const result = await scoreProposal(mockD1.db, proposal);
 
@@ -210,15 +210,19 @@ describe("Governed Proposal Scoring & Operator Execution", () => {
           key_indicators: [],
           reasoning: "Vague warning.",
         },
-        action_description: "do something about stuff",
-        reasoning_summary: "something is happening somewhere",
+        action_description: "do something vague stuff",
+        reasoning_summary: "something vague happened somewhere basically",
+        originating_entity_id: "", // no grounding
       });
 
-      // Clear D1 mock first to mock specific queries
-      mockD1.firstMock.mockReset();
-      mockD1.firstMock.mockResolvedValueOnce(null);
-      mockD1.firstMock.mockResolvedValueOnce(null);
-      mockD1.allMock.mockResolvedValueOnce({ results: [] });
+      // Override mock for entity existence to return null
+      mockD1.firstMock.mockImplementation(() => {
+        const sql = mockD1.getActiveSql();
+        if (sql.includes("SELECT 1 FROM")) {
+          return null;
+        }
+        return null;
+      });
 
       const result = await scoreProposal(mockD1.db, proposal);
 
@@ -228,8 +232,40 @@ describe("Governed Proposal Scoring & Operator Execution", () => {
     });
   });
 
+  describe("createProposal() User Bypass", () => {
+    it("should bypass scoring and stage directly to pending_review if source is user", async () => {
+      const input = {
+        tenant_id: "tenant-001",
+        originating_entity_id: "account-001",
+        originating_entity_type: "account",
+        originating_signal: {
+          signal_id: "sig-123",
+          signal_category: "doctrine",
+          signal_confidence: 0.9,
+          signal_severity: "medium" as const,
+          key_indicators: [],
+          reasoning: "Manual user input",
+        },
+        action_type: "create_task" as const,
+        action_target: { entity_id: "task-001", entity_type: "task" },
+        action_parameters: {},
+        action_description: "User guidelines memory record",
+        confidence: 1.0,
+        reasoning_summary: "I want to manually remember this decision",
+        source: "user",
+      };
+
+      const env = { ...mockEnv, D1: mockD1.db };
+      const proposal = await createProposal(env, input as any);
+
+      expect(proposal.status).toBe("pending_review");
+      expect(proposal.governance_level).toBe("manual");
+      expect(proposal.review_notes).toBe("User-initiated proposal bypassing triage scoring.");
+    });
+  });
+
   describe("executeAction()", () => {
-    it("should execute create_task by inserting to build_data and link_data D1 tables", async () => {
+    it("should execute create_task by inserting to build_data and link_data D1 tables and logging lineage", async () => {
       const proposal = createTestProposal({
         action_type: "create_task",
         action_target: {
@@ -242,14 +278,12 @@ describe("Governed Proposal Scoring & Operator Execution", () => {
         },
       });
 
-      // Mock D1 run execute result
       mockD1.runMock.mockResolvedValue({ success: true });
 
       const env = { ...mockEnv, D1: mockD1.db };
 
       await executeAction(env, proposal);
 
-      // Verify D1 prepared queries
       expect(mockD1.prepareMock).toHaveBeenCalledWith(
         expect.stringContaining("INSERT INTO build_data")
       );
@@ -259,9 +293,10 @@ describe("Governed Proposal Scoring & Operator Execution", () => {
       expect(mockD1.prepareMock).toHaveBeenCalledWith(
         expect.stringContaining("UPDATE governance_data")
       );
+      expect(env.BFF.fetch).toHaveBeenCalled();
     });
 
-    it("should execute update_entity by merging parameters, updating D1, and invalidating KV", async () => {
+    it("should execute update_entity by merging parameters, updating D1, invalidating KV, and logging lineage", async () => {
       const proposal = createTestProposal({
         action_type: "update_entity",
         action_target: {
@@ -279,9 +314,30 @@ describe("Governed Proposal Scoring & Operator Execution", () => {
 
       await executeAction(env, proposal);
 
-      // Verify UPDATE statement
       expect(mockD1.prepareMock).toHaveBeenCalledWith(expect.stringContaining("UPDATE grow_data"));
       expect(env.CACHE.delete).toHaveBeenCalledWith("entity:account-100");
+      expect(env.BFF.fetch).toHaveBeenCalled();
+    });
+
+    it("should simulate external writeback and log lineage when connector is not connected", async () => {
+      const proposal = createTestProposal({
+        action_type: "archive_entity",
+        action_target: {
+          tool: "salesforce",
+          entity_id: "sf-contact-123",
+          entity_type: "contact",
+        },
+      });
+
+      mockD1.runMock.mockResolvedValue({ success: true });
+
+      const env = { ...mockEnv, D1: mockD1.db };
+
+      await executeAction(env, proposal);
+
+      // Verify UPDATE statement to complete proposal with simulated suffix
+      expect(mockD1.prepareMock).toHaveBeenCalledWith(expect.stringContaining("UPDATE governance_data"));
+      expect(env.BFF.fetch).toHaveBeenCalled();
     });
   });
 });
