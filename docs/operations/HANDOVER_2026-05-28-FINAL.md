@@ -49,7 +49,7 @@ PROCESSING LAYER
 
 SPINE (one logical memory, multiple physical stores)
   D1 (edge): proposals, audit_log, entity360_cache
-  Supabase (canonical): memory.*, spine.*, entities, lineage
+  Spine DB (canonical): memory.*, spine.*, entities, lineage
 
 THREE SURFACES
   User Workbench — projected truth + Twin embedded inline at bottom
@@ -109,17 +109,17 @@ MY KNOWLEDGE  (knowledge.integratewise.ai)
 EDGE (D1 — integratewise-spine-cache ed1f534a):
   proposals, governance_audit_log, entity360_cache
 
-CANONICAL (Supabase — PostgreSQL + pgvector):
+CANONICAL (Spine DB — PostgreSQL + pgvector):
   memory.conversational_memory ✅
   memory.org_memory ✅
   memory.personal_memory ❌ MISSING — needs migration
   spine.* (12 domain schemas) ✅
   public.entities ✅
 
-RULE: No external entity touches Supabase directly.
-      All writes: CF Worker → Supabase REST.
+RULE: No external entity touches Spine DB directly.
+      All writes: CF Worker → Spine DB REST.
       AI tools: read-only from memory.
-      Writes: → Triage Bot → approved → Supabase.
+      Writes: → Triage Bot → approved → Spine DB.
 ```
 
 ---
@@ -130,11 +130,11 @@ RULE: No external entity touches Supabase directly.
 
 | #   | Task                                                                                           |
 | --- | ---------------------------------------------------------------------------------------------- |
-| 1   | `personal_memory` migration — `supabase/migrations/20260529_personal_memory.sql`               |
+| 1   | `personal_memory` migration — `spineDb/migrations/20260529_personal_memory.sql`               |
 | 2   | Wire `GET /v1/proposals` into `GovernanceOverlay` + `useGovernanceQueue` hook in apps/web      |
 | 3   | MCP refactor — remove `figma.*`, `kb.*`, `coda-proxy`. Add `spine.*`, `signal.*`, `proposal.*` |
 | 4   | Fix React 19 / @types/react typecheck errors in apps/web (pre-existing, not from this session) |
-| 5   | Retention cron — D1 + Supabase cleanup, daily 2AM UTC                                          |
+| 5   | Retention cron — D1 + Spine DB cleanup, daily 2AM UTC                                          |
 
 ### Then
 

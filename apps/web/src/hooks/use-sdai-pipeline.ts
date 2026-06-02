@@ -12,7 +12,7 @@
  */
 
 import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/utils/supabase/client";
+import { spineClient } from "@/utils/spine/client";
 import { apiFetch } from "@/lib/api-client";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
@@ -124,8 +124,7 @@ export function useConnectorStatus() {
         return result.connectors || result.data || [];
       } catch {
         // Fallback: direct Supabase read
-        const { data, error } = await supabase
-          .from("connectors")
+        const { data, error } = await spineClient.from("Y29ubmVjdG9ycw==")
           .select("id, provider, status, provider_workspace_name, last_sync_at, sync_error, sync_enabled, metadata, created_at, updated_at")
           .order("updated_at", { ascending: false });
         if (error) throw error;
@@ -142,8 +141,7 @@ export function useSyncCheckpoints(provider?: string) {
   return useQuery({
     queryKey: ["sdai", "checkpoints", provider || "all"],
     queryFn: async () => {
-      let query = supabase
-        .from("sync_checkpoints")
+      let query = spineClient.from("c3luY19jaGVja3BvaW50cw==")
         .select("*")
         .order("updated_at", { ascending: false });
 
@@ -165,8 +163,7 @@ export function usePipelineQuarantine(limit = 50) {
   return useQuery({
     queryKey: ["sdai", "quarantine", limit],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("pipeline_quarantine")
+      const { data, error } = await spineClient.from("cGlwZWxpbmVfcXVhcmFudGluZQ==")
         .select("*")
         .is("resolution", null)
         .order("created_at", { ascending: false })
@@ -192,8 +189,7 @@ export function useCurationQueue(filters?: {
   return useQuery({
     queryKey: ["sdai", "curation", statusFilter, minWeight, limit],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("continuity_objects")
+      const { data, error } = await spineClient.from("Y29udGludWl0eV9vYmplY3Rz")
         .select("*")
         .in("governance_state", statusFilter)
         .gte("continuity_weight", minWeight)
@@ -282,8 +278,7 @@ export function useSchemaRegistryState(entityTypes?: string[]) {
   return useQuery({
     queryKey: ["sdai", "schema-registry", entityTypes || "all"],
     queryFn: async () => {
-      let query = supabase
-        .from("spine_schema_registry")
+      let query = spineClient.from("c3BpbmVfc2NoZW1hX3JlZ2lzdHJ5")
         .select("entity_type, priority_fields, field_policies, department, industry_relevance, updated_at");
 
       if (entityTypes && entityTypes.length > 0) {
@@ -306,8 +301,7 @@ export function useApproveCuration() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (itemId: string) => {
-      const { error } = await supabase
-        .from("continuity_objects")
+      const { error } = await spineClient.from("Y29udGludWl0eV9vYmplY3Rz")
         .update({ governance_state: "approved", approved_at: new Date().toISOString() })
         .eq("id", itemId);
       if (error) throw error;
@@ -323,8 +317,7 @@ export function useRejectCuration() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (itemId: string) => {
-      const { error } = await supabase
-        .from("continuity_objects")
+      const { error } = await spineClient.from("Y29udGludWl0eV9vYmplY3Rz")
         .update({ governance_state: "archived" })
         .eq("id", itemId);
       if (error) throw error;

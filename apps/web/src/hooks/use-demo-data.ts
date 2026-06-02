@@ -8,7 +8,7 @@
  * @see sql-migrations/078_demo_data_system.sql
  */
 import { useState, useEffect, useCallback } from "react";
-import { supabase } from "@/utils/supabase/client";
+import { spineClient } from "@/utils/spine/client";
 
 export interface DemoDataState {
   /** Whether the tenant currently has demo data */
@@ -31,7 +31,7 @@ export function useDemoData(): DemoDataState {
 
     const check = async () => {
       try {
-        const { data, error } = await supabase.rpc("has_demo_data");
+        const { data, error } = await spineClient.rpc("has_demo_data");
         if (!cancelled && !error) {
           setHasDemoData(!!data);
         }
@@ -51,7 +51,7 @@ export function useDemoData(): DemoDataState {
   const cleanup = useCallback(async () => {
     setIsCleaning(true);
     try {
-      const { error } = await supabase.rpc("cleanup_demo_data");
+      const { error } = await spineClient.rpc("cleanup_demo_data");
       if (!error) {
         setHasDemoData(false);
         // Force-reload all views so they refetch data

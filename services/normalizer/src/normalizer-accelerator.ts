@@ -89,8 +89,82 @@ async function stageNA3_LineageManager(data: any, ctx: NormalizerContext) {
   };
 }
 
-async function stageNA4_RelationBinder(data: any, _ctx: NormalizerContext) {
-  // Map relationships from Tool IDs to Canonical IDs
+async function stageNA4_RelationBinder(data: any, ctx: NormalizerContext) {
+  // Map relationships from Tool IDs to Canonical IDs (FIX-008)
+  if (!ctx.env?.D1) {
+    return data;
+  }
+
+  const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+  const resolveId = async (targetType: string, domain: string, sourceId: string): Promise<string | null> => {
+    if (!sourceId || UUID_REGEX.test(sourceId)) {
+      return sourceId || null;
+    }
+    try {
+      const tableName = `${domain}_data`;
+      const query = `SELECT id FROM ${tableName} WHERE type = ? AND source_tool = ? AND source_id = ? LIMIT 1`;
+      const res = await ctx.env.D1.prepare(query).bind(targetType, ctx.source, sourceId).first() as { id: string } | null;
+      return res?.id || null;
+    } catch (err) {
+      console.warn(`[NA4] Relation mapping failed for ${targetType} (sourceId: ${sourceId}):`, err);
+      return null;
+    }
+  };
+
+  const t = ctx.entity_type.toLowerCase();
+  
+  if (t === "contact") {
+    // 1. contact.account_id -> resolve to spine account UUID
+    const rawAccountId = data.account_id || data.company_id;
+    if (rawAccountId) {
+      const canonicalId = await resolveId("account", "grow", String(rawAccountId));
+      if (canonicalId) {
+        data.account_id = canonicalId;
+        if (data.company_id) data.company_id = canonicalId;
+      }
+    }
+  } else if (t === "deal" || t === "opportunity") {
+    // 2. deal.contact_id -> resolve to spine contact UUID
+    const rawContactId = data.contact_id || data.primary_contact_id;
+    if (rawContactId) {
+      const canonicalId = await resolveId("contact", "grow", String(rawContactId));
+      if (canonicalId) {
+        data.contact_id = canonicalId;
+        if (data.primary_contact_id) data.primary_contact_id = canonicalId;
+      }
+    }
+    // Also deal.account_id -> resolve to spine account UUID
+    const rawAccountId = data.account_id || data.company_id;
+    if (rawAccountId) {
+      const canonicalId = await resolveId("account", "grow", String(rawAccountId));
+      if (canonicalId) {
+        data.account_id = canonicalId;
+        if (data.company_id) data.company_id = canonicalId;
+      }
+    }
+  } else if (t === "ticket") {
+    // 3. ticket.account_id -> resolve to spine account UUID
+    const rawAccountId = data.account_id || data.company_id || data.organization_id;
+    if (rawAccountId) {
+      const canonicalId = await resolveId("account", "grow", String(rawAccountId));
+      if (canonicalId) {
+        data.account_id = canonicalId;
+        if (data.company_id) data.company_id = canonicalId;
+        if (data.organization_id) data.organization_id = canonicalId;
+      }
+    }
+    // Also ticket.contact_id -> resolve to spine contact UUID
+    const rawContactId = data.contact_id || data.user_id;
+    if (rawContactId) {
+      const canonicalId = await resolveId("contact", "grow", String(rawContactId));
+      if (canonicalId) {
+        data.contact_id = canonicalId;
+        if (data.user_id) data.user_id = canonicalId;
+      }
+    }
+  }
+
   return data;
 }
 
@@ -115,22 +189,33 @@ async function stageNA5_SpinePublisher(data: any, ctx: NormalizerContext) {
     data: data,
   };
 
-  const spinePromise = fetch(`${spineUrl}/v1/spine/${ctx.entity_type}`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "x-tenant-id": ctx.tenant_id,
-      "x-spine-context-category": ctx.category || "business",
-      "x-spine-context-user-id": ctx.user_id || "",
-      "x-spine-context-account-id": ctx.account_id || "",
-      "x-spine-context-team-id": ctx.team_id || "",
-    },
-    body: JSON.stringify({
-      tenant_id: ctx.tenant_id,
-      entities: [spineEntity],
-      trace_id: data._lineage?.sync_at || new Date().toISOString(),
-    }),
+  const spineHeaders = {
+    "Content-Type": "application/json",
+    "x-tenant-id": ctx.tenant_id,
+    "x-spine-context-category": ctx.category || "business",
+    "x-spine-context-user-id": ctx.user_id || "",
+    "x-spine-context-account-id": ctx.account_id || "",
+    "x-spine-context-team-id": ctx.team_id || "",
+  };
+
+  const spineBody = JSON.stringify({
+    tenant_id: ctx.tenant_id,
+    entities: [spineEntity],
+    trace_id: data._lineage?.sync_at || new Date().toISOString(),
   });
+
+  // Zero-latency service bindings vs external HTTP calls (FIX-007)
+  const spinePromise = ctx.env?.SPINE
+    ? ctx.env.SPINE.fetch(`http://spine/v1/spine/${ctx.entity_type}`, {
+        method: "POST",
+        headers: spineHeaders,
+        body: spineBody,
+      })
+    : fetch(`${spineUrl}/v1/spine/${ctx.entity_type}`, {
+        method: "POST",
+        headers: spineHeaders,
+        body: spineBody,
+      });
 
   // 2. Unstructured Data (The Context Graph) — Flow B: same Knowledge queue as sectorize (CONSOLIDATED_AGENT_TODO D.19)
   const knowledgePayload = {
@@ -154,6 +239,17 @@ async function stageNA5_SpinePublisher(data: any, ctx: NormalizerContext) {
           `[NA5] Knowledge queue send failed (non-fatal): ${err instanceof Error ? err.message : err}`
         );
       })
+    : ctx.env?.KNOWLEDGE
+    ? ctx.env.KNOWLEDGE.fetch("http://knowledge/knowledge/ingest", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-tenant-id": ctx.tenant_id,
+          "x-spine-context-category": ctx.category || "business",
+          "x-spine-context-user-id": ctx.user_id || "",
+        },
+        body: JSON.stringify(knowledgePayload),
+      })
     : fetch(`${knowledgeUrl}/knowledge/ingest`, {
         method: "POST",
         headers: {
@@ -166,7 +262,10 @@ async function stageNA5_SpinePublisher(data: any, ctx: NormalizerContext) {
       });
 
   try {
-    await Promise.all([spinePromise, contextPromise]);
+    const [spineRes] = await Promise.all([spinePromise, contextPromise]);
+    if (spineRes && !spineRes.ok) {
+      console.error(`Spine Publisher Failed with status ${spineRes.status}`);
+    }
   } catch (err) {
     console.error(`Linkage Dispatch Failed: ${err}`);
   }

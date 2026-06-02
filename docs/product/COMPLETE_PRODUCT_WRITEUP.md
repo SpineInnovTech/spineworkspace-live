@@ -90,7 +90,7 @@ And the cycle continues...
 
 **Phase 1 — Inbound:** The Loader connects to external tools through APIs, webhooks, MCPs, and connectors. It pulls structured data (CRM records, support tickets, contacts, tasks) and unstructured data (conversations, documents, meeting notes). The Normalizer transforms raw data from different schemas into one coherent representation.
 
-**Phase 2 — The Spine:** All collected data lands in the Spine. Multi-provider: Postgres for structured relational data, Redis for fast lookups, KV for edge-stored configuration, R2 for object storage, D1 for edge SQL, Supabase for internal managed database access (accessed ONLY through Cloudflare Worker — never exposed externally).
+**Phase 2 — The Spine:** All collected data lands in the Spine. Multi-provider: Postgres for structured relational data, Redis for fast lookups, KV for edge-stored configuration, R2 for object storage, D1 for edge SQL, Spine DB for internal managed database access (accessed ONLY through Cloudflare Worker — never exposed externally).
 
 **Phase 3 — Projection:** The Spine projects normalized data into the workbenches. The user sees everything on one surface.
 
@@ -240,7 +240,7 @@ Nothing runs without approval.
 
 **Runtime:** Hermes Agent v0.14.0. 116 skills loaded. 148 prescribed. 32-skill gap.
 
-**Security Posture:** Supabase accessed ONLY through Cloudflare Worker — never exposed externally. Secrets managed through Infisical — no plain-text credentials in production. Network isolation through Docker networks with explicit boundaries. Access control through CF Access headers on every Spine call.
+**Security Posture:** Spine DB accessed ONLY through Cloudflare Worker — never exposed externally. Secrets managed through Infisical — no plain-text credentials in production. Network isolation through Docker networks with explicit boundaries. Access control through CF Access headers on every Spine call.
 
 ---
 

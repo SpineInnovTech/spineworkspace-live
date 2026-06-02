@@ -55,7 +55,7 @@ Current grounded system state:
 | LiteLLM provider routing      | LIVE    |
 | Open WebUI runtime            | LIVE    |
 | Multi-provider orchestration  | LIVE    |
-| Supabase continuity runtime   | PARTIAL |
+| Spine DB continuity runtime   | PARTIAL |
 | Firestore operational mirror  | PARTIAL |
 | Task graph engine             | PLANNED |
 | Continuity ledger enforcement | PLANNED |
@@ -113,14 +113,14 @@ Built around: persistent orchestration, governed memory, provider abstraction, c
 # MEMORY ARCHITECTURE
 
 ## Tier 0 — Canonical Spine [PARTIAL]
-- Technology: Supabase/Postgres
+- Technology: Spine DB/Postgres
 - Stores: canonical entities, governance records, approvals, continuity ledger, organizational memory, task graph, lineage, operational truth
 - Properties: protected, governed, append-aware, auditable, reconstructable
 - No direct agent mutation permitted
 - Canonical writes require: validation, lineage, governance, approval
 
 ## Tier 1 — Operational Continuity Fabric [PLANNED]
-- Technologies: Supabase, Cloudflare D1/KV, operational event streams
+- Technologies: Spine DB, Cloudflare D1/KV, operational event streams
 - Stores: hydration snapshots, active swarm state, orchestration checkpoints, operational telemetry, temporary cognition artifacts, session deltas, replay buffers
 - Properties: distributed, fast, replayable, interruption-safe, eventually consistent
 - Agents interact primarily with this layer
@@ -250,7 +250,7 @@ Open WebUI must evolve from chat rendering into operational continuity reconstru
 Hermes: orchestrates, governs, delegates.
 Kimi: maintains, checkpoints, repairs, compacts, synchronizes.
 
-Responsibilities: Supabase migrations, continuity ledger maintenance, session triage, operational mirror synchronization, task state maintenance.
+Responsibilities: Spine DB migrations, continuity ledger maintenance, session triage, operational mirror synchronization, task state maintenance.
 
 Kimi must never: bypass governance, self-authorize canonical writes, override operational lineage.
 

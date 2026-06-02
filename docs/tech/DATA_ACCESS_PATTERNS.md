@@ -1,6 +1,6 @@
 # Data Access Patterns — When to Use What
 
-> Definitive guide: Supabase direct vs Gateway API vs Cloudflare operational layer.
+> Definitive guide: Spine DB direct vs Gateway API vs Cloudflare operational layer.
 > This is an architecture decision. Follow it everywhere.
 
 ---
@@ -25,10 +25,10 @@ Use older L1/L2 / workspace / knowledge-UI language in this file through that bo
 ┌─────────────────────────────────────────────────────────────────┐
 │  FRONTEND (React App)                                           │
 │                                                                 │
-│  Reads: Supabase Direct (RLS)                                   │
+│  Reads: Spine DB Direct (RLS)                                   │
 │  Writes: Gateway API (validation + pipeline)                    │
-│  Auth: Supabase Auth (PKCE, JWT)                                │
-│  Realtime: Supabase Realtime (subscriptions)                    │
+│  Auth: Spine DB Auth (PKCE, JWT)                                │
+│  Realtime: Spine DB Realtime (subscriptions)                    │
 │                                                                 │
 ├─────────────────────────────────────────────────────────────────┤
 │  GATEWAY (Cloudflare Worker)                                    │
@@ -48,7 +48,7 @@ Use older L1/L2 / workspace / knowledge-UI language in this file through that bo
 │  Real-time coordination (Durable Objects) — signals, presence   │
 │                                                                 │
 ├─────────────────────────────────────────────────────────────────┤
-│  SUPABASE (PostgreSQL + RLS + Realtime + Auth)                  │
+│  SPINE_DB (PostgreSQL + RLS + Realtime + Auth)                  │
 │                                                                 │
 │  Single Source of Truth — ALL canonical data lives here          │
 │  Spine tables (entities, signals, goals, relationships)         │
@@ -62,33 +62,33 @@ Use older L1/L2 / workspace / knowledge-UI language in this file through that bo
 
 ---
 
-## Rule 1: READS — Frontend queries Supabase directly
+## Rule 1: READS — Frontend queries Spine DB directly
 
 **Never route reads through Gateway for workspace views.**
 
-The Supabase client is already initialized in the frontend (`utils/supabase/client.ts`). RLS enforces tenant isolation at the database level. The JWT from Supabase Auth carries the tenant_id. Every query is automatically scoped.
+The Spine DB client is already initialized in the frontend (`utils/spineDb/client.ts`). RLS enforces tenant isolation at the database level. The JWT from Spine DB Auth carries the tenant_id. Every query is automatically scoped.
 
 | What the view needs  | Query                                                                       | Goes through                      |
 | -------------------- | --------------------------------------------------------------------------- | --------------------------------- |
-| Account list         | `supabase.from("entities").select("*").eq("entity_type", "account")`        | Supabase direct                   |
-| Tasks for user       | `supabase.from("entities").select("*").eq("entity_type", "task_item")`      | Supabase direct                   |
-| Contacts             | `supabase.from("entities").select("*").eq("entity_type", "contact")`        | Supabase direct                   |
-| Calendar events      | `supabase.from("entities").select("*").eq("entity_type", "calendar_event")` | Supabase direct                   |
-| Signals/alerts       | `supabase.from("signals").select("*").eq("status", "active")`               | Supabase direct                   |
-| Insights             | `supabase.from("entities").select("*").eq("entity_type", "insight")`        | Supabase direct                   |
-| Metrics/KPIs         | `supabase.from("entities").select("*").eq("entity_type", "metric")`         | Supabase direct                   |
-| Goals                | `supabase.from("goals").select("*")`                                        | Supabase direct                   |
-| Memories             | `supabase.from("consolidated_memories").select("*")`                        | Supabase direct                   |
-| Documents            | `supabase.from("context_extractions").select("*")`                          | Supabase direct                   |
-| Audit trail          | `supabase.from("governance_audit_log").select("*")`                         | Supabase direct                   |
-| Dashboard projection | `supabase.rpc("get_department_projection", { dept: "finance" })`            | Supabase direct (stored function) |
+| Account list         | `spineDb.from("entities").select("*").eq("entity_type", "account")`        | Spine DB direct                   |
+| Tasks for user       | `spineDb.from("entities").select("*").eq("entity_type", "task_item")`      | Spine DB direct                   |
+| Contacts             | `spineDb.from("entities").select("*").eq("entity_type", "contact")`        | Spine DB direct                   |
+| Calendar events      | `spineDb.from("entities").select("*").eq("entity_type", "calendar_event")` | Spine DB direct                   |
+| Signals/alerts       | `spineDb.from("signals").select("*").eq("status", "active")`               | Spine DB direct                   |
+| Insights             | `spineDb.from("entities").select("*").eq("entity_type", "insight")`        | Spine DB direct                   |
+| Metrics/KPIs         | `spineDb.from("entities").select("*").eq("entity_type", "metric")`         | Spine DB direct                   |
+| Goals                | `spineDb.from("goals").select("*")`                                        | Spine DB direct                   |
+| Memories             | `spineDb.from("consolidated_memories").select("*")`                        | Spine DB direct                   |
+| Documents            | `spineDb.from("context_extractions").select("*")`                          | Spine DB direct                   |
+| Audit trail          | `spineDb.from("governance_audit_log").select("*")`                         | Spine DB direct                   |
+| Dashboard projection | `spineDb.rpc("get_department_projection", { dept: "finance" })`            | Spine DB direct (stored function) |
 
-**Why:** Zero latency overhead. No Worker cold starts. No Gateway routing. RLS handles security. Supabase JS client handles connection pooling and caching. One round-trip to the database, not three hops through Workers.
+**Why:** Zero latency overhead. No Worker cold starts. No Gateway routing. RLS handles security. Spine DB JS client handles connection pooling and caching. One round-trip to the database, not three hops through Workers.
 
-**Realtime updates:** Use Supabase Realtime subscriptions for live data:
+**Realtime updates:** Use Spine DB Realtime subscriptions for live data:
 
 ```typescript
-supabase
+spineDb
   .channel("signals")
   .on("postgres_changes", { event: "INSERT", schema: "spine", table: "signals" }, handleNewSignal)
   .subscribe();
@@ -100,7 +100,7 @@ This replaces the need for WebSocket through Workflow Worker for most UI updates
 
 ## Rule 2: WRITES — Frontend calls Gateway API
 
-**All writes go through Gateway. Never write to Supabase directly from frontend.**
+**All writes go through Gateway. Never write to Spine DB directly from frontend.**
 
 Writes need validation, pipeline processing, audit logging, and downstream effects. The Gateway orchestrates this.
 
@@ -117,7 +117,7 @@ Writes need validation, pipeline processing, audit logging, and downstream effec
 
 **Why:** Writes have side effects. A task creation might trigger a Twin evaluation. An approval might write to multiple tables. A merge affects entity relationships. The Gateway ensures all side effects happen correctly, atomically, and with audit trail.
 
-**Exception:** User profile updates and auth operations go through Supabase Auth directly (already implemented in auth-provider.tsx).
+**Exception:** User profile updates and auth operations go through Spine DB Auth directly (already implemented in auth-provider.tsx).
 
 ---
 
@@ -148,32 +148,32 @@ Cloudflare D1, KV, Queues, R2, and Durable Objects are operational infrastructur
 | KV Namespace     | What it caches                            | TTL  | Source of truth              |
 | ---------------- | ----------------------------------------- | ---- | ---------------------------- |
 | RATE_LIMITS      | IP rate limit counters                    | 60s  | Ephemeral (no SSOT)          |
-| SESSIONS         | Active session tokens                     | 24h  | Supabase auth.sessions       |
-| CONNECTOR_STATUS | Connector install status, tenant mappings | 5min | Supabase connectors table    |
-| SIGNAL_CACHE     | Recent signals for fast read              | 60s  | Supabase signals table       |
+| SESSIONS         | Active session tokens                     | 24h  | Spine DB auth.sessions       |
+| CONNECTOR_STATUS | Connector install status, tenant mappings | 5min | Spine DB connectors table    |
+| SIGNAL_CACHE     | Recent signals for fast read              | 60s  | Spine DB signals table       |
 | METRICS          | Service health metrics                    | 30s  | Ephemeral                    |
 | WEBHOOK_LOG      | Webhook dedup keys                        | 24h  | Ephemeral (idempotency only) |
 
-**Rule:** KV is a read-through cache. If KV misses, read from Supabase. Never write to KV as the primary store. KV data can be lost or evicted — that is fine because Supabase has the truth.
+**Rule:** KV is a read-through cache. If KV misses, read from Spine DB. Never write to KV as the primary store. KV data can be lost or evicted — that is fine because Spine DB has the truth.
 
 ### Cloudflare D1 — Edge operational DB
 
 | Usage                       | Purpose                                       | Source of truth                                       |
 | --------------------------- | --------------------------------------------- | ----------------------------------------------------- |
 | Fingerprint dedup           | Content-hash keys for idempotency in pipeline | D1 is authoritative for dedup keys only               |
-| Merge candidates            | Identity resolution candidate pairs           | Supabase (D1 is edge cache)                           |
-| AI memories (Flow C buffer) | Temporary storage before triage approval      | D1 is buffer, Supabase consolidated_memories is truth |
+| Merge candidates            | Identity resolution candidate pairs           | Spine DB (D1 is edge cache)                           |
+| AI memories (Flow C buffer) | Temporary storage before triage approval      | D1 is buffer, Spine DB consolidated_memories is truth |
 
-**Rule:** D1 is edge-local operational storage. It holds transient data that supports pipeline processing. Canonical data always ends up in Supabase.
+**Rule:** D1 is edge-local operational storage. It holds transient data that supports pipeline processing. Canonical data always ends up in Spine DB.
 
 ### Cloudflare R2 — File storage
 
 | Usage            | Purpose                                                              |
 | ---------------- | -------------------------------------------------------------------- |
 | Document uploads | PDFs, images, exports stored in R2                                   |
-| Metadata         | Stored in Supabase (context_extractions table) with R2 key reference |
+| Metadata         | Stored in Spine DB (context_extractions table) with R2 key reference |
 
-**Rule:** R2 stores blobs. Supabase stores metadata and references. Frontend reads metadata from Supabase, fetches blob from R2 via presigned URL.
+**Rule:** R2 stores blobs. Spine DB stores metadata and references. Frontend reads metadata from Spine DB, fetches blob from R2 via presigned URL.
 
 ### Cloudflare Durable Objects — Real-time coordination
 
@@ -184,7 +184,7 @@ Cloudflare D1, KV, Queues, R2, and Durable Objects are operational infrastructur
 | RoomDO         | Collaborative editing rooms                           |
 | HITLGateDO     | Approval workflow state machine                       |
 
-**Rule:** DOs coordinate real-time state. They do NOT store canonical data. Signal content is in Supabase. Presence is ephemeral. HITL decisions are written to Supabase governance_audit_log.
+**Rule:** DOs coordinate real-time state. They do NOT store canonical data. Signal content is in Spine DB. Presence is ephemeral. HITL decisions are written to Spine DB governance_audit_log.
 
 ---
 
@@ -211,7 +211,7 @@ When data flows through the pipeline (Loader → Normalizer → Spine), these pr
 ### Dead Letter Queue (DLQ)
 
 - DLQ_QUEUE receives all messages that fail after max retries
-- DLQ messages are also written to `normalization_errors` table in Supabase for dashboard visibility
+- DLQ messages are also written to `normalization_errors` table in Spine DB for dashboard visibility
 - DLQ messages can be replayed manually via admin API
 - DLQ retention: indefinite (until manually resolved)
 
@@ -242,25 +242,25 @@ When data flows through the pipeline (Loader → Normalizer → Spine), these pr
 
 | Operation                                      | Layer                           | Why                                            |
 | ---------------------------------------------- | ------------------------------- | ---------------------------------------------- |
-| Read entities for workspace views              | Supabase direct                 | RLS handles security, zero Worker overhead     |
-| Read signals, goals, memories                  | Supabase direct                 | Same reason                                    |
-| Realtime updates (new signals, entity changes) | Supabase Realtime               | Built-in, no custom WebSocket needed           |
-| Dashboard projections                          | Supabase RPC (stored functions) | Complex aggregations run in DB, not in Workers |
+| Read entities for workspace views              | Spine DB direct                 | RLS handles security, zero Worker overhead     |
+| Read signals, goals, memories                  | Spine DB direct                 | Same reason                                    |
+| Realtime updates (new signals, entity changes) | Spine DB Realtime               | Built-in, no custom WebSocket needed           |
+| Dashboard projections                          | Spine DB RPC (stored functions) | Complex aggregations run in DB, not in Workers |
 | Create/update entities                         | Gateway API                     | Needs validation, pipeline, audit              |
 | Approve/reject actions                         | Gateway API                     | Needs Govern check, multi-table write          |
 | Connect/disconnect tools                       | Gateway API                     | Needs OAuth, connector service                 |
 | Pipeline processing                            | Cloudflare Queues               | Async, retryable, with DLQ                     |
 | Dedup/fingerprinting                           | Cloudflare D1                   | Edge-local, fast lookup                        |
 | Rate limiting, session cache                   | Cloudflare KV                   | Ephemeral, edge-local                          |
-| File storage                                   | Cloudflare R2                   | Blob storage, metadata in Supabase             |
+| File storage                                   | Cloudflare R2                   | Blob storage, metadata in Spine DB             |
 | Live signal broadcasting                       | Durable Objects                 | Real-time coordination                         |
-| Auth (login, signup, OAuth)                    | Supabase Auth direct            | Already implemented                            |
+| Auth (login, signup, OAuth)                    | Spine DB Auth direct            | Already implemented                            |
 
 ---
 
 ## What Changes in the Frontend
 
-The current `useWorkspaceEntities` hook calls Gateway API for reads. This should be changed to query Supabase directly:
+The current `useWorkspaceEntities` hook calls Gateway API for reads. This should be changed to query Spine DB directly:
 
 **Current (wrong — 3 hops):**
 
@@ -269,15 +269,15 @@ useWorkspaceEntities("task_item")
   → apiFetch("/api/v1/workspace/entities?entity_type=task_item")
     → Gateway Worker
       → Spine-v2 Worker
-        → Supabase
+        → Spine DB
 ```
 
 **Correct (direct — 1 hop):**
 
 ```
 useWorkspaceEntities("task_item")
-  → supabase.from("entities").select("*").eq("entity_type", "task_item")
-    → Supabase (RLS scoped)
+  → spineDb.from("entities").select("*").eq("entity_type", "task_item")
+    → Spine DB (RLS scoped)
 ```
 
 This eliminates 18 API calls per workspace load and replaces them with direct DB queries that are faster, cheaper, and more reliable.
@@ -292,4 +292,4 @@ createEntity(data)
 
 ---
 
-_This document is the architectural law for data access. If you are reading data for a view, go to Supabase. If you are writing data that has side effects, go through Gateway. If you are processing pipeline messages, use Cloudflare Queues with idempotency, retry, and DLQ. No exceptions._
+_This document is the architectural law for data access. If you are reading data for a view, go to Spine DB. If you are writing data that has side effects, go through Gateway. If you are processing pipeline messages, use Cloudflare Queues with idempotency, retry, and DLQ. No exceptions._

@@ -192,7 +192,7 @@ Frontend (apps/web)              →    Firebase SDK directly
 Connector Workers               →    Write to Firestore via Admin SDK
   After pipeline processing,
   write entity to Firestore
-  in addition to Supabase
+  in addition to Spine DB
 ```
 
 ## WHAT STAYS ON CLOUDFLARE
@@ -200,7 +200,7 @@ Connector Workers               →    Write to Firestore via Admin SDK
 - Gateway (edge routing, CORS)
 - Connector OAuth flows (already built)
 - Static hosting (Cloudflare Pages)
-- Enterprise tenant data (Supabase RLS for SQL queries)
+- Enterprise tenant data (Spine DB RLS for SQL queries)
 
 ## WHAT MOVES TO FIREBASE
 
@@ -237,5 +237,5 @@ Frontend changes needed:
 Backend changes needed:
 1. After pipeline S8 (sectorize), also write to Firestore
 2. Gateway proxy /api/v1/firebase/* to Cloud Functions
-3. Connector sync writes to both Supabase and Firestore
+3. Connector sync writes to both Spine DB and Firestore
 ```

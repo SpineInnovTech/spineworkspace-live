@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { useTenant } from "@/contexts/tenant-context";
-import { supabase } from "@/utils/supabase/client";
+import { spineClient } from "@/utils/spine/client";
 
 export interface RBACPermissions {
   canRead: boolean;
@@ -50,11 +50,10 @@ export function useRBAC(resource?: string): RBACPermissions {
       try {
         const {
           data: { user },
-        } = await supabase.auth.getUser();
+        } = await spineClient.auth.getUser();
         if (!user || cancelled) return;
 
-        const { data: roleData } = await supabase
-          .from("user_roles")
+        const { data: roleData } = await spineClient.from("dXNlcl9yb2xlcw==")
           .select("role:roles(name, permissions)")
           .eq("user_id", user.id);
 
@@ -96,7 +95,7 @@ export function useRBAC(resource?: string): RBACPermissions {
               avatar: user.user_metadata?.avatar_url,
             },
             isLoading: false,
-            logout: () => supabase.auth.signOut(),
+            logout: () => spineClient.auth.signOut(),
             hasPermission: hasPermFn,
           });
         }

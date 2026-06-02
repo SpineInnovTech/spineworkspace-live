@@ -22,6 +22,7 @@ interface Env {
   // Service bindings
   BFF: Fetcher;
   CONNECTOR: Fetcher;
+  FOLDER_WATCHER: Fetcher;
 
   // Pipeline queue — webhook data enters 8-stage normalization
   PIPELINE_QUEUE: Queue;
@@ -58,6 +59,32 @@ app.get("/health", (c) => {
     timestamp: new Date().toISOString(),
     supported_providers: ["hubspot", "salesforce", "stripe", "github", "slack"],
   });
+});
+
+// =============================================================================
+// FOLDER MONITOR WEBHOOK HANDLER
+// =============================================================================
+
+app.post("/webhooks/folder-monitor", async (c) => {
+  try {
+    // Forward directly to the FOLDER_WATCHER service
+    const response = await c.env.FOLDER_WATCHER.fetch(
+      new Request("https://local/api/ingest", {
+        method: "POST",
+        headers: c.req.raw.headers,
+        body: await c.req.raw.clone().blob(),
+      })
+    );
+    
+    const body = await response.text();
+    return new Response(body, { 
+      status: response.status,
+      headers: { "Content-Type": "application/json" }
+    });
+  } catch (error) {
+    console.error("[Folder Monitor Webhook] Error:", error);
+    return c.json({ error: "Processing failed" }, 500);
+  }
 });
 
 // =============================================================================

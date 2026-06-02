@@ -14,7 +14,7 @@ integratewise-live/
 │   ├── accelerators/  # Domain accelerator sync scopes
 │   ├── config/        # Shared config
 │   ├── rbac/          # Role-based access control
-│   └── supabase/      # Supabase client wrappers
+│   └── spineDb/      # Spine DB client wrappers
 ├── services/          # Cloudflare Workers (21 services)
 │   ├── gateway/       # API gateway + routing
 │   ├── spine-v2/      # SSOT + Entity 360 API

@@ -561,7 +561,7 @@ async function processCreamyLayer(
   await saveJob(env, job);
 
   // Send extracted data to Pipeline queue for 8-stage processing
-  if (env.PIPELINE_QUEUE && extracted.length > 0) {
+  if (env.MCP && extracted.length > 0) {
     for (const record of extracted) {
       const pipelineMsg: PipelineQueueMessage = {
         message_version: 1,
@@ -585,7 +585,19 @@ async function processCreamyLayer(
         },
       };
 
-      await env.PIPELINE_QUEUE.send(pipelineMsg);
+      await (env as any).MCP.fetch("http://internal/invoke", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          tool: "pipeline.ingest",
+          arguments: {
+            tenant_id: pipelineMsg.tenant_id,
+            source: pipelineMsg.source,
+            source_type: pipelineMsg.source_type,
+            payload: pipelineMsg
+          }
+        })
+      });
     }
 
     console.log(`[Loader] Sent ${extracted.length} records to pipeline for processing`);
@@ -705,7 +717,7 @@ async function processBackgroundSync(
   }
 
   // Send to pipeline
-  if (env.PIPELINE_QUEUE && records.length > 0) {
+  if (env.MCP && extracted.length > 0) {
     // Normalize phase for contract: "needed" → "full" (they're semantically equivalent)
     const normalizedPhase: "creamy" | "delta" | "full" =
       phase === "needed" ? "full" : phase === "delta" ? "delta" : "full";
@@ -735,7 +747,19 @@ async function processBackgroundSync(
           synced_at: new Date().toISOString(),
         },
       };
-      await env.PIPELINE_QUEUE.send(pipelineMsg);
+      await (env as any).MCP.fetch("http://internal/invoke", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          tool: "pipeline.ingest",
+          arguments: {
+            tenant_id: pipelineMsg.tenant_id,
+            source: pipelineMsg.source,
+            source_type: pipelineMsg.source_type,
+            payload: pipelineMsg
+          }
+        })
+      });
     }
     console.log(`[Loader] Sent ${records.length} records to pipeline from background sync`);
   }

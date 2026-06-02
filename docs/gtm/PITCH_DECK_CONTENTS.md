@@ -165,7 +165,7 @@ Same product. Different connectors. Different lens. Same value.
 - **Twin Trigger Engine**: 10 triggers. Evidence-backed. Confidence scoring. Max 3/entity/day.
 - **TruthLayer**: Triage bot → confidence scoring → human approval → verified knowledge. Any AI reads. None write without approval.
 - **70+ Connectors**: CRM (6), Support (9), Billing (6), Marketing (8), Analytics (6), Communication (7), Productivity (7), Project (6), Engineering (3), Commerce (3), AI (3), HR (1). Plus accelerators.
-- **Infrastructure**: Cloudflare Workers (300+ PoPs, 0ms cold starts). Supabase (PostgreSQL + RLS). D1, KV, R2, Queues.
+- **Infrastructure**: Cloudflare Workers (300+ PoPs, 0ms cold starts). Spine DB (PostgreSQL + RLS). D1, KV, R2, Queues.
 - **Security**: Tenant isolation (RLS). OAuth 2.0 + PKCE. Token encryption. Govern gate. Full audit trail.
 
 ---

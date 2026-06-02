@@ -18,7 +18,7 @@
  * @see sql-migrations/072_product_nav_and_tenant_products.sql
  */
 import { useState, useEffect, useCallback, useRef, useMemo } from "react";
-import { supabase } from "@/utils/supabase/client";
+import { spineClient } from "@/utils/spine/client";
 import type { NavSection, NavItem } from "@/components/l1/workspace/workspace-config";
 
 // ---------------------------------------------------------------------------
@@ -84,7 +84,7 @@ export function useTenantProducts(): TenantProductsResult {
 
     const load = async () => {
       try {
-        const { data: result, error: rpcError } = await supabase.rpc("get_tenant_products");
+        const { data: result, error: rpcError } = await spineClient.rpc("get_tenant_products");
 
         if (cancelRef.current) return;
 
@@ -156,7 +156,7 @@ export function useProductNav(productId: string | null): ProductNavResult {
 
     const load = async () => {
       try {
-        const { data: result, error: rpcError } = await supabase.rpc("get_product_nav_items", {
+        const { data: result, error: rpcError } = await spineClient.rpc("get_product_nav_items", {
           p_product_id: productId,
         });
 

@@ -1,6 +1,6 @@
 # E2E tests (Playwright)
 
-Tests for marketing pages (no redirects), app routes, navigation, and pricing → /app redirect.
+Tests for app routes and workspace navigation.
 
 ## Prerequisites
 
@@ -37,13 +37,9 @@ If the app is already running, Playwright will reuse it (`reuseExistingServer: t
 
 ## What is tested
 
-| Spec                      | Coverage                                                               |
-| ------------------------- | ---------------------------------------------------------------------- |
-| `marketing-pages.spec.ts` | /, /features, /contact, /signup, etc. load with 200 and no redirect    |
-| `no-redirects.spec.ts`    | GET /, /features, /signup, /contact stay on same URL                   |
-| `app-routes.spec.ts`      | /app, /app/work/dashboard, /app/work/projects, /app/work/accounts load |
-| `navigation.spec.ts`      | Landing → Features → Contact; Sign in / Get started → /app             |
-| `marketing-pages.spec.ts` | /pricing redirects to /app (client-side)                               |
+| Spec                 | Coverage                                                               |
+| -------------------- | ---------------------------------------------------------------------- |
+| `app-routes.spec.ts` | /app, /app/work/dashboard, /app/work/projects, /app/work/accounts load |
 
 ## Expected (local)
 

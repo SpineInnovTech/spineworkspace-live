@@ -1,7 +1,7 @@
 # IntegrateWise — Complete Field Inventory & Human Cognition Layer
 
 > **Version:** 2.0 | **Date:** May 29, 2026 | **Classification:** Internal — Engineering + Product
-> **Source of truth:** `packages/types/src/schema.ts` (DOMAIN_SPINE_CONFIG + DEFAULT_FIELD_POLICIES), `packages/supabase/migrations/001_core_schema.sql`, `032_governed_proposals.sql`
+> **Source of truth:** `packages/types/src/schema.ts` (DOMAIN_SPINE_CONFIG + DEFAULT_FIELD_POLICIES), `packages/spineDb/migrations/001_core_schema.sql`, `032_governed_proposals.sql`
 > **Owner:** Nirmal, Founder
 
 ---
@@ -62,7 +62,7 @@ FORWARD (what's coming that I need to prepare for)
 
 ## Part II — Spine Schema: Core Tables (001_core_schema.sql)
 
-These are the actual Supabase tables. Every domain projection reads from these.
+These are the actual Spine DB tables. Every domain projection reads from these.
 
 ### `entities` — The Universal Entity Store
 

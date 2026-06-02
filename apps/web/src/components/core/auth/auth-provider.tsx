@@ -8,9 +8,9 @@
  * - Login / Signup / Logout / Google OAuth methods
  */
 import { createContext, useContext, useState, useEffect, useCallback, type ReactNode } from "react";
-import { supabase } from "@/utils/supabase/client";
-import { projectId, publicAnonKey } from "@/utils/supabase/info";
-import type { Session, User } from "@supabase/supabase-js";
+import { spineClient } from "@/utils/spine/client";
+import { projectId, publicAnonKey } from "@/utils/spine/info";
+import type { SpineSession as Session, SpineUser as User } from "@/utils/spine/client";
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 
@@ -72,7 +72,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const {
           data: { session: existingSession },
           error: sessionError,
-        } = await supabase.auth.getSession();
+        } = await spineClient.auth.getSession();
         if (sessionError) {
           console.error("[AuthProvider] Session restore error:", sessionError.message);
         }
@@ -91,7 +91,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // 2. Listen for auth state changes (handles OAuth callback automatically)
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((event, newSession) => {
+    } = spineClient.auth.onAuthStateChange((event, newSession) => {
       console.log("[AuthProvider] Auth state change:", event);
       if (mounted) {
         setSession(newSession);
@@ -115,7 +115,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signIn = useCallback(async (email: string, password: string): Promise<boolean> => {
     setError("");
     try {
-      const { data, error: signInError } = await supabase.auth.signInWithPassword({
+      const { data, error: signInError } = await spineClient.auth.signInWithPassword({
         email,
         password,
       });
@@ -141,7 +141,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // (e.g. tenant_id written by the handle_new_user DB trigger).
   const refreshSession = useCallback(async (): Promise<Session | null> => {
     try {
-      const { data, error: refreshError } = await supabase.auth.refreshSession();
+      const { data, error: refreshError } = await spineClient.auth.refreshSession();
       if (refreshError) {
         console.error("[AuthProvider] Session refresh error:", refreshError.message);
         return null;
@@ -167,7 +167,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       try {
         const signupFunction = (import.meta.env.VITE_SUPABASE_SIGNUP_FUNCTION || "").trim();
         if (signupFunction) {
-          const serverUrl = `https://${projectId}.supabase.co/functions/v1/${signupFunction}`;
+          const serverUrl = `https://${projectId}.spineClient.co/functions/v1/${signupFunction}`;
           const res = await fetch(serverUrl, {
             method: "POST",
             headers: {
@@ -186,7 +186,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             return false;
           }
         } else {
-          const { error: signUpError } = await supabase.auth.signUp({
+          const { error: signUpError } = await spineClient.auth.signUp({
             email,
             password,
             options: {
@@ -239,7 +239,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // Redirect back to /app after Google auth (unified routing)
       const redirectTo = window.location.origin + "/app";
 
-      const { error: oauthError } = await supabase.auth.signInWithOAuth({
+      const { error: oauthError } = await spineClient.auth.signInWithOAuth({
         provider: "google",
         options: {
           redirectTo,
@@ -269,7 +269,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // Redirect back to /app after GitHub auth (unified routing)
       const redirectTo = window.location.origin + "/app";
 
-      const { error: oauthError } = await supabase.auth.signInWithOAuth({
+      const { error: oauthError } = await spineClient.auth.signInWithOAuth({
         provider: "github",
         options: {
           redirectTo,
@@ -292,7 +292,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // ── Sign Out ──────────────────────────────────────────────────────────
   const signOut = useCallback(async () => {
     try {
-      const { error: signOutError } = await supabase.auth.signOut();
+      const { error: signOutError } = await spineClient.auth.signOut();
       if (signOutError) {
         console.error("[AuthProvider] Sign out error:", signOutError.message);
       }
@@ -307,7 +307,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const resetPassword = useCallback(async (email: string): Promise<boolean> => {
     setError("");
     try {
-      const { error: resetError } = await supabase.auth.resetPasswordForEmail(email, {
+      const { error: resetError } = await spineClient.auth.resetPasswordForEmail(email, {
         redirectTo: window.location.origin + "/app?reset=1",
       });
 
@@ -332,7 +332,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // ── Update User Metadata ──────────────────────────────────────────────
   const updateUser = useCallback(async (data: Partial<OnboardingMetadata>): Promise<boolean> => {
     try {
-      const { error: updateError } = await supabase.auth.updateUser({
+      const { error: updateError } = await spineClient.auth.updateUser({
         data: data as Record<string, unknown>,
       });
       if (updateError) {

@@ -44,7 +44,7 @@ Spine is the source of truth for all entity data. It owns writes, schema, and ro
 
 | Responsibility            | Implementation                                                 | Details                                                    |
 | ------------------------- | -------------------------------------------------------------- | ---------------------------------------------------------- |
-| Entity storage            | Supabase tables (`entities_account`, `entities_contact`, etc.) | Partitioned by workspace_id, RLS enforced                  |
+| Entity storage            | Spine DB tables (`entities_account`, `entities_contact`, etc.) | Partitioned by workspace_id, RLS enforced                  |
 | Schema definition         | Postgres migrations                                            | Entity types, field types, constraints, computed columns   |
 | Schema routing            | Router Worker                                                  | Determines which table an entity writes to based on type   |
 | Source attribution        | `source_attributions` table                                    | Every field tagged with source, confidence, sync timestamp |

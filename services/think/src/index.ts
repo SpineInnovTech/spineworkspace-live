@@ -24,6 +24,7 @@ type Bindings = {
   KNOWLEDGE: Fetcher;
   GOVERN: Fetcher; // Service binding to approval gate
   ACT: Fetcher; // Service binding to execution engine
+  AGENTS: Fetcher; // Service binding to intelligence/garden
   /** When running in intelligence worker: BFF for link_knowledge_ui_to_entity360 (§17.1) */
   WORKFLOW?: Fetcher;
 
@@ -515,6 +516,8 @@ app.post("/v1/think/analyze", async (c) => {
   const engine = new SignalEngine(
     c.env.DB,
     c.env.KNOWLEDGE,
+    c.env.AGENTS,
+    c.env.GOVERN,
     getAllowedEntityTypes,
     getKnowledgeReadPolicy
   );
@@ -1146,6 +1149,8 @@ export const queue = {
     const engine = new SignalEngine(
       env.DB,
       env.KNOWLEDGE,
+      env.AGENTS,
+      env.GOVERN,
       getAllowedEntityTypes,
       getKnowledgeReadPolicy
     );

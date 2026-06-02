@@ -37,7 +37,7 @@ User clicks "Connect Salesforce" → OAuth redirect → Salesforce login → Aut
 | -------- | ------------------------------------------------------ |
 | Worker   | `connector-auth`                                       |
 | Duration | ~3s (user interaction)                                 |
-| Output   | Encrypted tokens in Supabase, connector record created |
+| Output   | Encrypted tokens in Spine DB, connector record created |
 
 ---
 
@@ -132,7 +132,7 @@ Router Worker consumes from router-queue
 
 ```
 Writer Worker consumes from writer-queue
-→ Upserts to entities_account table in Supabase:
+→ Upserts to entities_account table in Spine DB:
   INSERT INTO entities_account (entity_id, workspace_id, name, industry, arr, ...)
   VALUES ('ent_acme_001', 'ws_abc123', 'Acme Corporation', 'Technology', 125000, ...)
   ON CONFLICT (entity_id) DO UPDATE SET ...
@@ -198,7 +198,7 @@ Twin Worker consumes entity_assembled event
 
 ```
 Notification Worker routes insights to CSM Hub:
-→ Realtime subscription (Supabase Realtime) pushes to connected CSM browser
+→ Realtime subscription (Spine DB Realtime) pushes to connected CSM browser
 → CSM Hub morning briefing updates:
   "🔴 Acme Corporation — Usage dropped 42%, renewal in 45 days"
   Recommended: "Schedule usage review call, escalate to manager"
@@ -208,7 +208,7 @@ Notification Worker routes insights to CSM Hub:
 
 | Detail   | Value                                                            |
 | -------- | ---------------------------------------------------------------- |
-| Delivery | Supabase Realtime (WebSocket)                                    |
+| Delivery | Spine DB Realtime (WebSocket)                                    |
 | Latency  | < 200ms from insight write to UI update                          |
 | Output   | CSM sees actionable insight with evidence and recommended action |
 

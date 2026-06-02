@@ -188,7 +188,7 @@ IntegrateWise does not build, host, or maintain:
 
 ### Why the Unit Economics Work
 
-Execution infrastructure is expensive to host: VPS, Docker, Workers, Redis, Supabase, R2, KV, D1 — and that's just for memory and intelligence. Double it for execution: workflow runners, action queues, retry logic, rollback handlers, error monitoring, per-action compute.
+Execution infrastructure is expensive to host: VPS, Docker, Workers, Redis, Spine DB, R2, KV, D1 — and that's just for memory and intelligence. Double it for execution: workflow runners, action queues, retry logic, rollback handlers, error monitoring, per-action compute.
 
 The customer already pays for n8n. Already pays for HubSpot workflows. Already pays for Jira automation. If IntegrateWise adds execution on top, they pay IntegrateWise **and** continue paying for the tools they already use. Twice for the same capability. Worse — our version has less coverage than tools they've been using for years.
 

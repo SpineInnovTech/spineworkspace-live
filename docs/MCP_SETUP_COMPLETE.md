@@ -114,7 +114,7 @@ Expected output:
 
 ### Memory Layer Tools (5)
 
-8. `memory.write_conversational` - Write conversational memory to Supabase
+8. `memory.write_conversational` - Write conversational memory to Spine DB
 9. `memory.read_conversational` - Read conversational memory by session
 10. `memory.upsert_org` - Upsert organizational memory entry
 11. `memory.search_org` - Search org memory by category/key/content

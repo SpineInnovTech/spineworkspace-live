@@ -30,7 +30,7 @@ Possible failure points:
 1. **BFF service not deployed** — `integratewise-bff` Worker not running
 2. **Service binding missing** — Gateway doesn't have BFF binding configured
 3. **Network timeout** — BFF service taking too long to respond
-4. **Supabase connection failure** — BFF can't read tenant config
+4. **Spine DB connection failure** — BFF can't read tenant config
 5. **Catalog function error** — `getSerializableCatalog()` throws exception
 
 ---
@@ -112,8 +112,8 @@ To prevent this error:
 - [ ] Deploy BFF Worker: `cd services/workflow && wrangler deploy --env production`
 - [ ] Verify Gateway has BFF service binding in wrangler.toml
 - [ ] Verify BFF Worker has all required bindings:
-  - `SUPABASE_URL`
-  - `SUPABASE_SERVICE_ROLE_KEY`
+  - `SPINE_URL`
+  - `SPINE_ANON_KEY`
   - Service bindings: `SPINE`, `CONNECTOR`, `KNOWLEDGE`, `THINK`, `ACT`
   - D1 binding: `ANALYTICS_DB`
   - KV bindings: `CONNECTION_META`, `RATE_LIMIT`

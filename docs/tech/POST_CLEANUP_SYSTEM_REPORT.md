@@ -18,10 +18,10 @@ Frontend View
 useWorkspaceEntities("entity_type")
     │  (delegates internally)
     ▼
-useSupabaseEntities → supabase.rpc("get_workspace_entities")
+useSpine DBEntities → spineDb.rpc("get_workspace_entities")
     │
     ▼
-Supabase PostgreSQL (RLS scoped by tenant_id via auth.uid())
+Spine DB PostgreSQL (RLS scoped by tenant_id via auth.uid())
 ```
 
 No Gateway. No BFF. No Hydration Fabric. No SpineProvider. One hook, one RPC, one DB call.
@@ -32,7 +32,7 @@ For composite views (multiple entity types):
 useWorkspaceEntitiesBatch(["account_master", "task_item", "risk"])
     │
     ▼
-supabase.rpc("get_workspace_entities", { p_entity_types: [...] })
+spineDb.rpc("get_workspace_entities", { p_entity_types: [...] })
     │
     ▼
 ONE DB call returns all entity types
@@ -44,7 +44,7 @@ For product-scoped views:
 useProductEntities("data_sentinel")
     │
     ▼
-supabase.rpc("get_product_entities", { p_product_id: "..." })
+spineDb.rpc("get_product_entities", { p_product_id: "..." })
 ```
 
 **What's eliminated:**
@@ -53,7 +53,7 @@ supabase.rpc("get_product_entities", { p_product_id: "..." })
 - useSpineEntities in spine-client.tsx (deleted)
 - useSpineEntities in useCognitiveData.ts (deleted)
 - All apiFetch calls for entity reads (295 calls audited, workspace reads converted)
-- useModuleDataContext dependency on SpineProvider (reads from Supabase directly)
+- useModuleDataContext dependency on SpineProvider (reads from Spine DB directly)
 
 **What stays on Gateway (writes + L2 cognitive):**
 
@@ -77,14 +77,14 @@ packages/types/src/schema.ts
     ├── Consumed by: Normalizer (S1 schema resolution, S3 filter, S5 extract)
     ├── Consumed by: Spine-v2 (ENTITY_TYPE_TO_TABLE derives from this)
     ├── Consumed by: entity_type_map SQL table (migration 070, derives from this)
-    └── Consumed by: Frontend (via Supabase RPC, never directly)
+    └── Consumed by: Frontend (via Spine DB RPC, never directly)
 ```
 
 **What's eliminated:**
 
 - DOMAIN_SPINE_CONFIG duplicate in services/workflow/src/index.ts (deleted, imports from packages/types)
 - ADAPTIVE_DOMAIN_TO_ENTITY_TYPES in adaptive-schema.ts (synced to 12 domains, derives from schema.ts)
-- spineProjection in domain-types.ts (removed — Supabase RPC bypasses it entirely)
+- spineProjection in domain-types.ts (removed — Spine DB RPC bypasses it entirely)
 
 **What stays:**
 
@@ -100,7 +100,7 @@ packages/types/src/schema.ts
 Frontend (Entity360View.tsx)
     │
     ▼
-supabase.rpc("get_entity_360", { p_entity_id: "..." })
+spineDb.rpc("get_entity_360", { p_entity_id: "..." })
     │  OR
 apiFetch("/api/entity360/:id") → Gateway → Spine-v2
     │
@@ -140,10 +140,10 @@ Entity 360 Response (all layers assembled)
 Twin generates insight
     │
     ▼
-Think writes to Supabase `actions` table (status: pending_approval)
+Think writes to Spine DB `actions` table (status: pending_approval)
     │
     ▼
-Frontend reads pending actions (Supabase direct: supabase.from("actions").select("*").eq("status", "pending_approval"))
+Frontend reads pending actions (Spine DB direct: spineDb.from("actions").select("*").eq("status", "pending_approval"))
     │
     ▼
 User approves/rejects in L2 overlay
@@ -170,7 +170,7 @@ Act service receives from ACT_QUEUE:
 - POST /v1/approve + POST /v1/reject on Govern (consolidated into Workflow path)
 - POST /api/v1/cognitive/act/approve (consolidated into Workflow path)
 - POST /api/v1/l2/recommendations/:id/decision (consolidated into Workflow path)
-- HITLGateDO Durable Object direct path (consolidated — all approvals go through Supabase-backed Workflow)
+- HITLGateDO Durable Object direct path (consolidated — all approvals go through Spine DB-backed Workflow)
 
 **What stays:**
 
@@ -311,12 +311,12 @@ The split-brain is acknowledged and handled gracefully. Both architectures coexi
 
 **1. Onboarding → Workspace**
 
-- User signs up (Supabase Auth)
+- User signs up (Spine DB Auth)
 - Selects department + industry (OnboardingFlow.tsx)
 - tenant_spine_config activates (schema resolves)
 - Connects first tool (OAuth)
 - Loader extracts data → Pipeline processes (S1-S8) → Spine populates
-- Workspace renders with real data (Supabase direct reads)
+- Workspace renders with real data (Spine DB direct reads)
 - L1 sections hydrate per connector
 
 **2. Entity 360 → Twin → AI Insights**
@@ -324,7 +324,7 @@ The split-brain is acknowledged and handled gracefully. Both architectures coexi
 - Entity 360 assembles from Spine-v2 (Truth + Context + Knowledge Memory + Signals)
 - Twin evaluates 10 triggers against assembled data
 - Proactive insights written to signals table
-- Frontend picks up new insights via Supabase Realtime subscription
+- Frontend picks up new insights via Spine DB Realtime subscription
 - Insights appear in L2 overlay and notification badge
 
 **3. HITL Approval → Act → Repeat**
@@ -349,7 +349,7 @@ The split-brain is acknowledged and handled gracefully. Both architectures coexi
 
 **5. 20 Products Across 3 Surfaces**
 
-- Product catalog in Supabase (migration 071)
+- Product catalog in Spine DB (migration 071)
 - Product-scoped navigation (migration 072)
 - Generic ProductView auto-renderer for products without custom views
 - 3 custom views: SuccessPilot (csm-accounts-hub), ChurnShield (intelligence-center), SuccessCommand (strategic-account-success)
@@ -379,7 +379,7 @@ The split-brain is acknowledged and handled gracefully. Both architectures coexi
 
 | Metric                             | Before                    | After                                   |
 | ---------------------------------- | ------------------------- | --------------------------------------- |
-| Data read paths                    | 6 parallel hooks          | 1 (useWorkspaceEntities → Supabase RPC) |
+| Data read paths                    | 6 parallel hooks          | 1 (useWorkspaceEntities → Spine DB RPC) |
 | Schema sources                     | 5 definitions             | 1 (schema.ts, everything derives)       |
 | Entity 360 paths                   | 3 endpoints, 2 assemblers | 1 assembler (Spine-v2), 1 frontend path |
 | HITL/approval paths                | 4 frontend endpoints      | 1 (POST /api/v1/cognitive/hitl/approve) |
@@ -391,7 +391,7 @@ The split-brain is acknowledged and handled gracefully. Both architectures coexi
 | Duplicate onboarding flows         | 2                         | 1                                       |
 | Duplicate executive dashboards     | 2                         | 1 (wired version)                       |
 | Deprecated wrangler.toml files     | 6                         | 0                                       |
-| apiFetch calls for workspace reads | ~50                       | 0 (all Supabase direct)                 |
+| apiFetch calls for workspace reads | ~50                       | 0 (all Spine DB direct)                 |
 | Typecheck                          | 31/31                     | 31/31 (maintained)                      |
 | Active workers                     | 7                         | 7 (unchanged, configs cleaned)          |
 | Queues                             | 9                         | 9 (unchanged, all properly consumed)    |

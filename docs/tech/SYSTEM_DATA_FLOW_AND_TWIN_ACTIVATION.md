@@ -26,12 +26,12 @@ The Twin reads ONLY from Entity 360. Never from scattered sources.
 
 | Layer         | Source                          | Content                              |
 | ------------- | ------------------------------- | ------------------------------------ |
-| Truth         | Spine-v2 / Supabase             | Canonical entity data with freshness |
+| Truth         | Spine-v2 / Spine DB             | Canonical entity data with freshness |
 | Context       | Knowledge service               | Emails, docs, meetings (Flow B)      |
-| Signals       | Supabase signals table          | Active alerts with evidence          |
+| Signals       | Spine DB signals table          | Active alerts with evidence          |
 | Memory        | Knowledge consolidated_memories | AI-extracted knowledge (Flow C)      |
-| Goals         | Supabase goals table            | Linked goals with health scoring     |
-| Relationships | Supabase entities               | Parent/child/related graph           |
+| Goals         | Spine DB goals table            | Linked goals with health scoring     |
+| Relationships | Spine DB entities               | Parent/child/related graph           |
 
 ### Twin Trigger Evaluation
 

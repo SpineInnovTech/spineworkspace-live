@@ -15,7 +15,7 @@ This is the **IntegrateWise** unified monorepo — a **Knowledge Workspace** bui
 
 **Infrastructure (no confusion):** Use **one canonical stack**: Supabase (data) + Cloudflare (run + ops). Neon appears in code and env for legacy/exploration only — **do not** use it as a second primary DB. Single source of truth: **`docs/INFRASTRUCTURE_MAP.md`**.
 
-**App domain:** **https://app.integratewise.ai** — SPA with signup/auth/login, workspace, and in-app entry points. API traffic goes through the Gateway; configure `VITE_API_BASE_URL` (e.g. `https://gateway.integratewise.ai`) for production. **Public consumer marketing** is **https://integratewise.ai** (separate repo: integratewise-marketing). **Technical marketing** (Figma/Relume landings, engineering-facing previews) lives in this repo at **`apps/technical_marketing`** (own Vite app; not the public site).
+**App domain:** **https://app.integratewise.ai** — SPA with signup/auth/login, workspace, and in-app entry points. API traffic goes through the Gateway; configure `VITE_API_BASE_URL` (e.g. `https://gateway.integratewise.ai`) for production. All marketing lives in the external repository: **`integratewise-marketing`**.
 
 **Layer flows:** L0 → L1 (onboarding/connectors feed workspace); L0 → L3 → L0 (auth/webhooks round-trip through backend); L1 → L2 → L3 (workspace → cognitive overlay → backend). See `docs/architecture/ARCHITECTURE.md`.
 
@@ -27,7 +27,6 @@ This is the **IntegrateWise** unified monorepo — a **Knowledge Workspace** bui
 integratewise/
 ├── apps/
 │   ├── web/                 # Vite + React 18 SPA (THE frontend — workspace + app shell)
-│   ├── technical_marketing/ # Vite app — technical marketing / Figma landings (not integratewise.ai)
 │   ├── dev-portal/          # Ops Portal (optional) — internal ops dashboard; MCP/Python code; see docs/DEV_PORTAL_AND_GLOWING_PANCAKE.md
 │   │   ├── src/             # Next.js app (components, auth, domains, workspace, etc.)
 │   │   ├── python-intelligence/  # Python Intelligence API (ChurnShield, SuccessPilot, etc.)

@@ -1,7 +1,7 @@
 # AGENTS.md — integratewise-live Agent Protocol
 
-> Last updated: 2026-05-25
-> Version: 2.0.0
+> Last updated: 2026-06-01
+> Version: 2.1.0
 > Supersedes: All prior versions (April 2026 and earlier)
 > Authority: Nirmal (Founder) + Hermes (Operator)
 
@@ -97,6 +97,14 @@ CURRENT MEMORY SCHEMA (Supabase memory.*):
   personal_memory         Behavioral patterns. Category: preference|behavior|context|decision.
   All tables: RLS enabled. tenant_id isolation. pgvector for similarity.
 
+CORE MEMORY SUBSTRATE DUAL-WRITE SYNCHRONIZATION (AXIOM LOCKED JUNE 1, 2026):
+  All applications, tools, and AI agents within the IntegrateWise ecosystem access a SINGLE
+  Core Memory Substrate (IntegrateWise - Memory filesystem + Supabase DB).
+  Every memory promotion, learning, or system state write MUST write simultaneously to:
+  1. Supabase DB (for live, relational queries, real-time sync, pgvector similarity searches).
+  2. Filesystem Vault (permanent, persistent, offline markdown/text structure).
+  The system maintains this dual-write alignment to preserve fully organized corporate memory.
+
 CLOUDFLARE LAYER:
   D1 (integratewise-spine-cache)  Read-only Spine mirror. ID: ed1f534a-df1e-4783-8a74-8d6d70d067ff
   KV (CACHE)                      Hot entity cache. TTL 60-300s. ID: 18aa20dfeb304f0ba592d9070964dd31
@@ -164,46 +172,55 @@ TRAIT DETECTION + RESOURCE TYPE RESOLUTION
               Object identity by nature, not label.
               HubSpot Contact = Salesforce Lead = Jira Reporter = same Person.
               Any new tool: trait detection → resource type → schema → pool → neutralized.
+
+EXECUTION BOUNDARY & PLAYBOOK HAND-OFF (AXIOM LOCKED JUNE 1, 2026):
+  IntegrateWise does NOT provide a centralized execution surface for customer workflows.
+  Running custom workflows and heavy third-party executions on our servers is cost-prohibitive.
+  Boundary: The Twin analyzes context and hands off a functional PLAYBOOK (JSON) to the user.
+  The customer's local agent/client receives the playbook and executes it on their own environment.
+  Exception: IntegrateWise's own self-hosted setup (we control both the engine and our local mac/ops machines).
 ```
 
 ---
 
-## REVENUE CONTEXT (WHY THIS MATTERS NOW)
+## REVENUE CONTEXT & CUSTOMER ZERO MANDATE (JUNE 1, 2026)
 
 ```
-Current blocker: Website (integratewise-loveable-marketing) is incomplete.
-Website → credible first impression → first customer → first revenue.
+THE CORE MANDATE: We are moving toward becoming CUSTOMER ZERO.
+We run IntegrateWise to operate, monitor, and synchronize IntegrateWise itself.
+Every surface we keep (v1-portfolio-hire, book of projects, ops, docs, memory) is
+a real-world operational node of our own company running on our own engine.
 
 Track 1 (7 days — wedge):
   HubSpot + Jira connected → Entity 360 → daily at-risk brief
   HITL approval → Twin with session memory → one surface → first customer
 
 Track 2 (parallel — full architecture):
-  All five connections, IWShell, Schema AI, full backend features
+  All five connections, IWShell, Schema AI, full backend memory dual-writes
 
-Track 1 does not need Track 2 complete.
-The engine is already built. Wire and surface only what the wedge needs.
+We build what we need to run our own business today. High-confidence, production-grade.
 ```
 
 ---
 
-## REPO STATUS (MAY 25, 2026)
+## REPO STATUS (JUNE 1, 2026)
 
 ```
-integratewise-live              ACTIVE — this repo — the engine
-integratewise-memory            ACTIVE — filesystem vault
-BrandDocumentations             ACTIVE — internal doc projection
-integratewise-docs              ACTIVE — public docs
-integratewise-loveable-marketing ACTIVE — website (CURRENT PRIORITY)
-integratewise-ops               ACTIVE — ops surface (Vue3, Dec 2025 ref impl)
-integratewise-os                ARCHIVE — superseded by this repo
-integratewise-ai-workspace      ARCHIVE — absorbed into this repo
-integratewise-webhooks          ARCHIVE — absorbed into services/webhook-ingress
-integratewise-spine             ARCHIVE — absorbed into services/pipeline
-integratewise-hub               REVIEW — determine if absorbed
+integratewise-live                   ACTIVE — product workspace monorepo (this repo)
+integratewise-ops                    ACTIVE — Vue3 operations controller board
+integratewise-marketing              ACTIVE — external marketing repo (integratewise-marketing)
+integratewise-docs                   ACTIVE — public documentation site
+IntegrateWise - Memory               ACTIVE — filesystem memory substrate
+IntegrateWise Folder Monitor         ACTIVE — folder monitor tool
+v1-portfolio-hire                    ACTIVE — founder portfolio
+org-mem.bookofprojects-integratewise ACTIVE — view projection of memory
+v0-realistic-design-main             ACTIVE — latest realistic design previews (V0)
+extension                            ACTIVE — image creation extension
+chat-vue-main                        ACTIVE — AI chatbot templates & chat app
+n8n                                  ACTIVE — n8n sync & pipelines workflow
 ```
 
-**NEVER delete any repo. ARCHIVE = no new development. Not deletion.**
+**NEVER delete any of the active operational repositories listed above.**
 
 ---
 

@@ -25,7 +25,7 @@ The Spine is the canonical data layer. Every entity from every connected tool la
 ### What it does
 
 - **Schema-routed storage**: 150+ entity types across 12 departments, each routed to the correct schema table (e.g. `cs.account_master`, `sales.deal`, `finance.invoice`)
-- **Tenant isolation**: Row-Level Security on Supabase. Workspace A cannot see Workspace B. Ever.
+- **Tenant isolation**: Row-Level Security on Spine DB. Workspace A cannot see Workspace B. Ever.
 - **Entity type routing**: Spine-v2 maps every inbound entity to its canonical table. `HubSpot companies` → `spine.account`. `Zendesk tickets` → `support.ticket`. 70+ connector aliases resolved automatically.
 - **Adaptive schema**: Schema grows as new fields are observed from connected sources. No manual field mapping.
 - **Audit trail**: Every write logged with source, timestamp, and trace ID.
@@ -88,7 +88,7 @@ Entity 360 is the single API that assembles the complete picture of any entity. 
 
 | Layer         | Source                          | What it contains                                                         |
 | ------------- | ------------------------------- | ------------------------------------------------------------------------ |
-| Truth         | Spine (Supabase)                | Canonical entity data with freshness indicator (live/recent/stale)       |
+| Truth         | Spine (Spine DB)                | Canonical entity data with freshness indicator (live/recent/stale)       |
 | Context       | Knowledge service               | Emails, documents, meeting notes, conversation summaries (Flow B)        |
 | Signals       | Signals table                   | Active alerts with severity, evidence chain, confidence score            |
 | Memory        | Knowledge consolidated_memories | AI-extracted knowledge: decisions, preferences, insights, rules (Flow C) |
@@ -495,7 +495,7 @@ The system progressively activates capabilities as data flows in.
 
 ### Storage
 
-- **Supabase**: Primary database (PostgreSQL + RLS + Realtime + Auth)
+- **Spine DB**: Primary database (PostgreSQL + RLS + Realtime + Auth)
 - **Cloudflare D1**: Edge cache for entity signatures, merge candidates, pipeline state
 - **Cloudflare KV**: Hot entity cache, session state, rate limits, signal cache
 - **Cloudflare R2**: File storage for documents, exports
@@ -503,7 +503,7 @@ The system progressively activates capabilities as data flows in.
 
 ### Security
 
-- Supabase RLS enforces tenant isolation at database level
+- Spine DB RLS enforces tenant isolation at database level
 - OAuth 2.0 with PKCE for connector authentication
 - Token encryption for stored credentials
 - Secrets Store for all sensitive configuration

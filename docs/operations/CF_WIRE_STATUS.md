@@ -74,39 +74,39 @@ The tables below reflect secrets DECLARED in wrangler.toml [[secrets_store_secre
 Actual population status in the Cloudflare Secrets Store is UNKNOWN until API token is provided.
 
 Cross-reference: secrets.env LIVE values (confirmed populated):
-  SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, SUPABASE_SERVICE_KEY, SUPABASE_ANON_KEY,
+  SPINE_URL, SPINE_ANON_KEY,
   CLOUDFLARE_ACCOUNT_ID, GCP_PROJECT_ID, FIREBASE_PROJECT_ID, GCS_STAGING_BUCKET,
   GCS_FINAL_BUCKET, REDIS_URL, GITHUB_CLIENT_ID, POSTHOG_HOST, MCP_SERVER_URL,
   FIGMA_CLIENT_ID, CODA_API_TOKEN
 
 secrets.env BLANK values (need filling):
-  CLOUDFLARE_API_TOKEN, DATABASE_URL, SUPABASE_ACCESS_TOKEN, GCP_SERVICE_ACCOUNT_KEY_PATH,
+  CLOUDFLARE_API_TOKEN, DATABASE_URL, SPINE_ACCESS_TOKEN, GCP_SERVICE_ACCOUNT_KEY_PATH,
   OPENROUTER_API_KEY, TOKEN_ENCRYPTION_KEY, GITHUB_WEBHOOK_SECRET, GITHUB_CLIENT_SECRET,
   FIGMA_ACCESS_TOKEN, SLACK_*, STRIPE_*, RAZORPAY_*, HUBSPOT_*, SALESFORCE_*, ZOHO_*,
   LINEAR_*, NOTION_*, JIRA_*, ASANA_*, ZENDESK_*, INTERCOM_*, GOOGLE_CLIENT_SECRET,
-  META_*, LINKEDIN_*, TWITTER_*, CALENDLY_*, COUCHDB_*, N8N_*, SENTRY_DSN
+  META_*, LINKEDIN_*, TWITTER_*, CALENDLY_*, N8N_*, SENTRY_DSN
 
 ### Secrets per Service (declared in wrangler.toml)
 
 #### act (integratewise-act)
 | Secret              | In secrets.env |
 |---------------------|----------------|
-| SUPABASE_URL        | LIVE           |
-| SUPABASE_SERVICE_KEY| LIVE           |
+| SPINE_URL           | LIVE           |
+| SPINE_ANON_KEY      | LIVE           |
 
 #### connector (integratewise-connector)
 | Secret                  | In secrets.env |
 |-------------------------|----------------|
-| SUPABASE_URL            | LIVE           |
-| SUPABASE_SERVICE_ROLE_KEY| LIVE          |
+| SPINE_URL               | LIVE           |
+| SPINE_ANON_KEY          | LIVE           |
 | DATABASE_URL            | BLANK          |
 | TOKEN_ENCRYPTION_KEY    | BLANK          |
 
 #### gateway (integratewise-gateway)
 | Secret                    | In secrets.env |
 |---------------------------|----------------|
-| SUPABASE_URL              | LIVE           |
-| SUPABASE_SERVICE_ROLE_KEY | LIVE           |
+| SPINE_URL                 | LIVE           |
+| SPINE_ANON_KEY            | LIVE           |
 | DATABASE_URL              | BLANK          |
 | TOKEN_ENCRYPTION_KEY      | BLANK          |
 | GITHUB_WEBHOOK_SECRET     | BLANK          |
@@ -145,63 +145,62 @@ secrets.env BLANK values (need filling):
 #### think (integratewise-think)
 | Secret              | In secrets.env |
 |---------------------|----------------|
-| SUPABASE_URL        | LIVE           |
-| SUPABASE_SERVICE_KEY| LIVE           |
+| SPINE_URL           | LIVE           |
+| SPINE_ANON_KEY      | LIVE           |
 | OPENROUTER_API_KEY  | BLANK          |
 
 #### knowledge (integratewise-knowledge)
 | Secret                    | In secrets.env |
 |---------------------------|----------------|
-| SUPABASE_URL              | LIVE           |
-| SUPABASE_SERVICE_ROLE_KEY | LIVE           |
-| SUPABASE_SERVICE_KEY      | LIVE           |
+| SPINE_URL                 | LIVE           |
+| SPINE_ANON_KEY            | LIVE           |
 | DATABASE_URL              | BLANK          |
 | OPENROUTER_API_KEY        | BLANK          |
 
 #### mcp-connector (integratewise-mcp-connector)
 | Secret                    | In secrets.env |
 |---------------------------|----------------|
-| SUPABASE_URL              | LIVE           |
-| SUPABASE_SERVICE_ROLE_KEY | LIVE           |
+| SPINE_URL                 | LIVE           |
+| SPINE_ANON_KEY            | LIVE           |
 | GITHUB_WEBHOOK_SECRET     | BLANK          |
 | FIGMA_ACCESS_TOKEN        | BLANK (optional)|
 
 #### normalizer (integratewise-normalizer)
 | Secret                    | In secrets.env |
 |---------------------------|----------------|
-| SUPABASE_URL              | LIVE           |
-| SUPABASE_SERVICE_ROLE_KEY | LIVE           |
+| SPINE_URL                 | LIVE           |
+| SPINE_ANON_KEY            | LIVE           |
 
 #### billing (integratewise-billing)
 | Secret              | In secrets.env |
 |---------------------|----------------|
-| SUPABASE_URL        | LIVE           |
-| SUPABASE_SERVICE_KEY| LIVE           |
+| SPINE_URL           | LIVE           |
+| SPINE_ANON_KEY      | LIVE           |
 
 #### loader (integratewise-loader)
 | Secret                    | In secrets.env |
 |---------------------------|----------------|
-| SUPABASE_URL              | LIVE           |
-| SUPABASE_SERVICE_ROLE_KEY | LIVE           |
+| SPINE_URL                 | LIVE           |
+| SPINE_ANON_KEY            | LIVE           |
 
 #### workflow / bff (integratewise-bff)
 | Secret                    | In secrets.env |
 |---------------------------|----------------|
-| SUPABASE_URL              | LIVE           |
-| SUPABASE_SERVICE_ROLE_KEY | LIVE           |
+| SPINE_URL                 | LIVE           |
+| SPINE_ANON_KEY            | LIVE           |
 
 #### govern (integratewise-govern)
 | Secret              | In secrets.env |
 |---------------------|----------------|
-| SUPABASE_URL        | LIVE           |
-| SUPABASE_SERVICE_KEY| LIVE           |
+| SPINE_URL           | LIVE           |
+| SPINE_ANON_KEY      | LIVE           |
 | DATABASE_URL        | BLANK          |
 
 #### pipeline (integratewise-pipeline)
 | Secret                    | In secrets.env |
 |---------------------------|----------------|
-| SUPABASE_URL              | LIVE           |
-| SUPABASE_SERVICE_ROLE_KEY | LIVE           |
+| SPINE_URL                 | LIVE           |
+| SPINE_ANON_KEY            | LIVE           |
 | OPENROUTER_API_KEY        | BLANK          |
 
 ---
@@ -248,7 +247,7 @@ Once API token is set, verify store exists:
 | Workers deployed (11/12)    | HEALTHY        |
 | Workers with /health issues | 1 (loader 404) |
 | Custom domain DNS           | BROKEN         |
-| Core Supabase secrets       | LIVE in store  |
+| Core Spine secrets          | LIVE in store  |
 | OAuth/webhook secrets       | MOSTLY BLANK   |
 | AI keys (OpenRouter)        | BLANK          |
 | Secrets Store ID wired      | YES (all svcs) |

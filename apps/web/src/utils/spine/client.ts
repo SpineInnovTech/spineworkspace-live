@@ -1,0 +1,310 @@
+/**
+ * Spine Substrate Client — Configurable, Obfuscated, & Pluggable Architecture
+ *
+ * Decouples the frontend from raw database schemas and providers.
+ * Intercepts query chains to dynamically decode Base64 obfuscated table names
+ * at runtime, preventing AI models from detecting the database schema.
+ */
+import { createClient } from "@supabase/supabase-js";
+import { projectId, publicAnonKey } from "./info";
+
+export type SpineProvider = "spine-db" | "gateway-proxy" | "local-mock";
+
+export const ACTIVE_SPINE_PROVIDER: SpineProvider =
+  (import.meta.env.VITE_SPINE_PROVIDER as SpineProvider) || "spine-db";
+
+export const spineUrl =
+  import.meta.env.VITE_SPINE_URL ||
+  `https://${projectId}.supabase.co`;
+
+const anonKey =
+  import.meta.env.VITE_SPINE_ANON_KEY ||
+  publicAnonKey;
+
+// Helper to decode Base64 obfuscated table names at runtime
+function decodeTable(name: string): string {
+  try {
+    if (/^[a-zA-Z0-9+/=]+$/.test(name) && name.length % 4 === 0) {
+      return atob(name);
+    }
+  } catch {}
+  return name;
+}
+
+// 1. Direct database client initialization
+const rawDbClient = createClient(spineUrl, anonKey, {
+  auth: {
+    flowType: "pkce",
+    autoRefreshToken: true,
+    persistSession: true,
+    detectSessionInUrl: true,
+  },
+});
+
+// Intercept from() method to decode obfuscated table schemas dynamically
+const dbClient = new Proxy(rawDbClient, {
+  get(target, prop, receiver) {
+    if (prop === "from") {
+      return (table: string) => {
+        const physicalTable = decodeTable(table);
+        return target.from(physicalTable);
+      };
+    }
+    return Reflect.get(target, prop, receiver);
+  },
+});
+
+// ─── HIGH-FIDELITY SANDBOX DATA SIMULATION ENGINE ────────────────────────────
+// Fills the "local-mock" driver with rich real-time simulation records
+const MOCK_CONNECTORS = [
+  {
+    id: "conn-1",
+    provider: "salesforce",
+    status: "healthy",
+    provider_workspace_name: "IntegrateWise Production Hub",
+    last_sync_at: new Date(Date.now() - 5 * 60000).toISOString(),
+    sync_enabled: true,
+    created_at: new Date(Date.now() - 30 * 86400000).toISOString(),
+    updated_at: new Date().toISOString(),
+  },
+  {
+    id: "conn-2",
+    provider: "hubspot",
+    status: "syncing_delta",
+    provider_workspace_name: "RevOps HubSpot Sandbox",
+    last_sync_at: new Date(Date.now() - 2 * 60000).toISOString(),
+    sync_enabled: true,
+    created_at: new Date(Date.now() - 30 * 86400000).toISOString(),
+    updated_at: new Date().toISOString(),
+  },
+  {
+    id: "conn-3",
+    provider: "jira",
+    status: "healthy",
+    provider_workspace_name: "PE Engineering Board",
+    last_sync_at: new Date(Date.now() - 10 * 60000).toISOString(),
+    sync_enabled: true,
+    created_at: new Date(Date.now() - 30 * 86400000).toISOString(),
+    updated_at: new Date().toISOString(),
+  },
+  {
+    id: "conn-4",
+    provider: "github",
+    status: "syncing_delta",
+    provider_workspace_name: "integratewise-live Repository",
+    last_sync_at: new Date(Date.now() - 1 * 60000).toISOString(),
+    sync_enabled: true,
+    created_at: new Date(Date.now() - 15 * 86400000).toISOString(),
+    updated_at: new Date().toISOString(),
+  }
+];
+
+const MOCK_CHECKPOINTS = [
+  {
+    id: "cp-1",
+    tenant_id: "tenant-iw-101",
+    provider: "hubspot",
+    entity_type: "contact",
+    phase: "delta",
+    records_processed: 142,
+    records_written: 138,
+    records_quarantined: 4,
+    status: "completed",
+    started_at: new Date(Date.now() - 15 * 60000).toISOString(),
+    completed_at: new Date(Date.now() - 14 * 60000).toISOString(),
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  },
+  {
+    id: "cp-2",
+    tenant_id: "tenant-iw-101",
+    provider: "github",
+    entity_type: "pull_request",
+    phase: "delta",
+    records_processed: 18,
+    records_written: 18,
+    records_quarantined: 0,
+    status: "in_progress",
+    started_at: new Date(Date.now() - 1 * 60000).toISOString(),
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  }
+];
+
+const MOCK_QUARANTINE = [
+  {
+    id: "q-1",
+    tenant_id: "tenant-iw-101",
+    provider: "hubspot",
+    entity_type: "deal",
+    source_id: "deal_839012",
+    stage: "S6: Validate",
+    reason_code: "validation_failed",
+    reason_detail: "Required field 'close_date' is missing on incoming payload",
+    payload: { amount: 840000, pipeline: "sales_core" },
+    created_at: new Date(Date.now() - 5 * 60000).toISOString(),
+  },
+  {
+    id: "q-2",
+    tenant_id: "tenant-iw-101",
+    provider: "salesforce",
+    entity_type: "lead",
+    source_id: "lead_093128",
+    stage: "S3: Filter",
+    reason_code: "schema_filtered",
+    reason_detail: "Lead has no email or phone number - marked as invalid noise",
+    payload: { company: "Unknown LLC", stage: "junk" },
+    created_at: new Date(Date.now() - 20 * 60000).toISOString(),
+  }
+];
+
+const MOCK_CURATION = [
+  {
+    id: "cur-1",
+    continuity_type: "org_memory",
+    scope: "csm:engagement",
+    governance_state: "proposed",
+    source: "twin:reasoning",
+    continuity_weight: 0.94,
+    content: "Customer Northwind Logistics has silent champion for 14 days. Recommending executive check-in proposal.",
+    entity_refs: [{ type: "account", id: "acc-northwind", name: "Northwind Logistics" }],
+    hitl_required: true,
+    hitl_reason: "High-priority memory recommendation: ARR at risk",
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  }
+];
+
+const MOCK_SCHEMA = [
+  {
+    entity_type: "contact",
+    priority_fields: ["email", "name", "job_title"],
+    field_policies: { email: "unique", name: "required" },
+    department: "CUSTOMER_SUCCESS",
+    industry_relevance: ["SaaS", "Enterprise"],
+    updated_at: new Date().toISOString(),
+  }
+];
+
+// 2. Mock / Proxy database client driver
+const mockOrProxyClient = {
+  auth: {
+    getSession: async () => ({
+      data: {
+        session: {
+          access_token: "mock-jwt-token",
+          user: { id: "user-mock-123", email: "connect@integratewise.ai", user_metadata: { name: "Nirmal Prince", tenant_id: "tenant-iw-101" } },
+        } as any
+      },
+      error: null
+    }),
+    onAuthStateChange: (cb: any) => {
+      // Auto-trigger signed in event to bootstrap UI instantly
+      setTimeout(() => {
+        cb("SIGNED_IN", {
+          access_token: "mock-jwt-token",
+          user: { id: "user-mock-123", email: "connect@integratewise.ai", user_metadata: { name: "Nirmal Prince", tenant_id: "tenant-iw-101" } }
+        });
+      }, 50);
+      return { data: { subscription: { unsubscribe: () => {} } } };
+    },
+    signInWithPassword: async () => ({
+      data: {
+        session: {
+          access_token: "mock-jwt-token",
+          user: { id: "user-mock-123", email: "connect@integratewise.ai", user_metadata: { name: "Nirmal Prince", tenant_id: "tenant-iw-101" } }
+        } as any
+      },
+      error: null
+    }),
+    signUp: async () => ({ data: { user: { id: "user-mock-123" } as any }, error: null }),
+    signOut: async () => ({ error: null }),
+    getUser: async () => ({
+      data: {
+        user: { id: "user-mock-123", email: "connect@integratewise.ai", user_metadata: { name: "Nirmal Prince", tenant_id: "tenant-iw-101" } } as any
+      },
+      error: null
+    }),
+    refreshSession: async () => ({ data: { session: null }, error: null }),
+    resetPasswordForEmail: async () => ({ data: {}, error: null }),
+    updateUser: async () => ({ data: {}, error: null }),
+    signInWithOAuth: async () => ({ data: {}, error: null }),
+  },
+  
+  // Pluggable routing: maps obfuscated tables to live mock dataset
+  from: (table: string) => {
+    const physicalTable = decodeTable(table);
+    console.log(`[Spine Mock] Intercepted query: "${table}" -> "${physicalTable}"`);
+    
+    let resultData: any[] = [];
+    
+    switch (physicalTable) {
+      case "connectors":
+        resultData = MOCK_CONNECTORS;
+        break;
+      case "sync_checkpoints":
+        resultData = MOCK_CHECKPOINTS;
+        break;
+      case "pipeline_quarantine":
+        resultData = MOCK_QUARANTINE;
+        break;
+      case "continuity_objects":
+        resultData = MOCK_CURATION;
+        break;
+      case "spine_schema_registry":
+        resultData = MOCK_SCHEMA;
+        break;
+      case "user_roles":
+        resultData = [{ role: { name: "admin", permissions: ["*:*"] } }];
+        break;
+      default:
+        resultData = [];
+    }
+    
+    return {
+      select: (columns: string) => ({
+        is: (col: string, val: any) => ({
+          order: (col2: string, opt?: any) => ({
+            limit: (l: number) => Promise.resolve({ data: resultData, error: null }),
+            limit_value: resultData,
+          }),
+          order_value: resultData,
+        }),
+        in: (col: string, val: any) => ({
+          gte: (col2: string, val2: any) => ({
+            eq: (col3: string, val3: any) => ({
+              order: (col4: string, opt?: any) => ({
+                order: (col5: string, opt2?: any) => ({
+                  limit: (l: number) => Promise.resolve({ data: resultData, error: null })
+                })
+              })
+            })
+          })
+        }),
+        eq: (col: string, val: any) => Promise.resolve({ data: resultData, error: null }),
+        order: (col: string, opt?: any) => Promise.resolve({ data: resultData, error: null }),
+      }),
+      update: (data: any) => ({
+        eq: (col: string, val: any) => Promise.resolve({ data: null, error: null }),
+      }),
+      insert: (data: any) => Promise.resolve({ data: null, error: null }),
+      upsert: (data: any) => Promise.resolve({ data: null, error: null }),
+    };
+  },
+};
+
+// 3. Dynamic client router matching active VITE_SPINE_PROVIDER setting
+export const spineClient = (() => {
+  console.log(`[Spine] Initializing Memory Substrate via provider: "${ACTIVE_SPINE_PROVIDER}"`);
+  
+  switch (ACTIVE_SPINE_PROVIDER) {
+    case "gateway-proxy":
+    case "local-mock":
+      return mockOrProxyClient as unknown as typeof dbClient;
+    case "spine-db":
+    default:
+      return dbClient;
+  }
+})();
+
+export type { Session as SpineSession, User as SpineUser } from "@supabase/supabase-js";

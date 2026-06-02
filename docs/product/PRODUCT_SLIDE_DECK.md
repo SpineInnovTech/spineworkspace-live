@@ -114,7 +114,7 @@ Revenue target: $13.5K MRR by week 16
 - Entity 360 (6 layers, parallel assembly, 60s cache)
 - Twin Trigger Engine (10 triggers, evidence-backed)
 - Approval-Based Personal Memory (triage → approval → knowledge)
-- 6 services deployed to Cloudflare. Supabase for persistence. Edge-first.
+- 6 services deployed to Cloudflare. Spine DB for persistence. Edge-first.
 
 ## Slide 12: Pricing
 

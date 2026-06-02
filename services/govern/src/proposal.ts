@@ -888,6 +888,23 @@ export async function executeAction(env: Env, proposal: Proposal): Promise<void>
         proposal_id: proposal.id,
         details: outcomeSummary
       });
+
+      // Push Evolutionary Memory for tasks
+      if (globalThis.fetch && targetType === "task") {
+        fetch("http://internal/v1/memory/evolution", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            type: "task_event",
+            topicKey: `task_${entityId}`,
+            topicTitle: `Task Context: ${name}`,
+            tenantId: proposal.tenant_id,
+            eventTitle: `Task Created via Proposal ${proposal.id}`,
+            content: JSON.stringify(rawData, null, 2),
+            sessionSource: proposal.id
+          })
+        }).catch(e => console.warn(`Failed to push evolutionary memory for task ${entityId}:`, e.message));
+      }
     } else if (actionType === "update_entity") {
       // Update Entity path
       const targetId = proposal.action_target?.entity_id;
@@ -934,6 +951,23 @@ export async function executeAction(env: Env, proposal: Proposal): Promise<void>
           proposal_id: proposal.id,
           details: outcomeSummary
         });
+
+        // Push Evolutionary Memory for tasks
+        if (globalThis.fetch && targetType === "task") {
+          fetch("http://internal/v1/memory/evolution", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              type: "task_event",
+              topicKey: `task_${targetId}`,
+              topicTitle: `Task Context: ${targetId}`,
+              tenantId: proposal.tenant_id,
+              eventTitle: `Task Updated via Proposal ${proposal.id}`,
+              content: JSON.stringify(updatedData, null, 2),
+              sessionSource: proposal.id
+            })
+          }).catch(e => console.warn(`Failed to push evolutionary memory for task ${targetId}:`, e.message));
+        }
       } else {
         throw new Error("Missing action_target.entity_id for update_entity");
       }

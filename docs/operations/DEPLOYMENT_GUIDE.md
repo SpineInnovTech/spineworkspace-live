@@ -5,7 +5,7 @@
 - Node.js 20+
 - pnpm 9+
 - Cloudflare account with Workers paid plan
-- Supabase project
+- Spine DB project
 - Wrangler CLI authenticated
 
 ## Local Development
@@ -16,7 +16,7 @@ pnpm install
 
 # Set environment variables
 cp .env.example .env
-# Edit .env with your Cloudflare + Supabase credentials
+# Edit .env with your Cloudflare + Spine DB credentials
 
 # Typecheck
 pnpm typecheck  # Must be 31/31
@@ -64,8 +64,8 @@ pnpm deploy
 Set via Cloudflare Secrets Store or wrangler:
 
 ```bash
-wrangler secret put SUPABASE_URL
-wrangler secret put SUPABASE_SERVICE_ROLE_KEY
+wrangler secret put SPINE_URL
+wrangler secret put SPINE_ANON_KEY
 wrangler secret put OPENROUTER_API_KEY
 ```
 

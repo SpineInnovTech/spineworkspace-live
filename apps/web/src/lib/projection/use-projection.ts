@@ -14,7 +14,7 @@
  */
 
 import { useState, useEffect, useCallback, useRef } from "react";
-import { supabase } from "@/utils/supabase/client";
+import { spineClient } from "@/utils/spine/client";
 import type { RoleName } from "@/lib/rbac/roles";
 import {
   projectRole,
@@ -106,15 +106,14 @@ export function useProjection(): ProjectionResult {
     const load = async () => {
       try {
         // 1. Resolve user context from auth + profiles
-        const { data: sessionData } = await supabase.auth.getSession();
+        const { data: sessionData } = await spineClient.auth.getSession();
         const userId = sessionData.session?.user?.id;
         if (!userId) {
           if (!cancelRef.current) setError("Not authenticated");
           return;
         }
 
-        const { data: profile, error: profileError } = await supabase
-          .from("profiles")
+        const { data: profile, error: profileError } = await spineClient.from("profiles")
           .select("role, department, tenant_id, org_role")
           .eq("id", userId)
           .single();
@@ -138,8 +137,7 @@ export function useProjection(): ProjectionResult {
         };
 
         // 2. Resolve tenant spine config
-        const { data: tenantConfig, error: tenantError } = await supabase
-          .from("tenant_spine_config")
+        const { data: tenantConfig, error: tenantError } = await spineClient.from("tenant_spine_config")
           .select("tenant_id, industry_vertical, industry_subsector, depth_matrix, twin_tier")
           .eq("tenant_id", profile.tenant_id)
           .single();
@@ -158,8 +156,7 @@ export function useProjection(): ProjectionResult {
         };
 
         // 3. Resolve product entitlements
-        const { data: tenantProducts } = await supabase
-          .from("tenant_products")
+        const { data: tenantProducts } = await spineClient.from("tenant_products")
           .select("product_id, status")
           .eq("tenant_id", profile.tenant_id)
           .eq("status", "active");
@@ -167,15 +164,13 @@ export function useProjection(): ProjectionResult {
         const entitledProductIds = new Set(tenantProducts?.map((p) => p.product_id) || []);
 
         // 4. Resolve schema registry for user's department + industry
-        const { data: schemaEntries } = await supabase
-          .from("spine_schema_registry")
+        const { data: schemaEntries } = await spineClient.from("c3BpbmVfc2NoZW1hX3JlZ2lzdHJ5")
           .select("entity_type, priority_fields, field_policies, department, industry_relevance")
           .or(`department.eq.${userContext.department},department.is.null`)
           .or(`industry_relevance.cs.{${tenantContext.industryVertical}},industry_relevance.is.null`);
 
         // 5. Resolve entity type map for architecture (A vs B)
-        const { data: entityTypeMap } = await supabase
-          .from("entity_type_map")
+        const { data: entityTypeMap } = await spineClient.from("entity_type_map")
           .select("entity_type, architecture, department_mapping, label, icon")
           .or(`department_mapping.eq.${userContext.department},department_mapping.is.null`);
 
@@ -200,8 +195,7 @@ export function useProjection(): ProjectionResult {
 
         // 7. Build projected modules from product catalog + tenant products
         // This is where we replace hardcoded DOMAIN_CONTENT_MAP
-        const { data: productCatalog } = await supabase
-          .from("product_catalog")
+        const { data: productCatalog } = await spineClient.from("product_catalog")
           .select("id, name, surface, twin_tier, entity_types, nav_items")
           .eq("surface", userContext.department)
           .lte("twin_tier", tenantContext.twinTier === "full_twin" ? 3 : tenantContext.twinTier === "basic_twin" ? 2 : 1);

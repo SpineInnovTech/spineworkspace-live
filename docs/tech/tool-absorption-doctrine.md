@@ -273,16 +273,16 @@ Execution must be surfaced as governed operational activity, not hidden autonomy
 
 ---
 
-### 4.9 CouchDB
+### 4.9 Spine DB (Relational & Vector Substrate)
 
 Role in stack:
 - Continuity Layer.
 
 Native strengths:
-- document memory,
+- relational structure,
 - conversational continuity,
-- append-friendly records,
-- flexible memory storage.
+- pgvector embeddings,
+- tenant-isolated schema.
 
 What IntegrateWise should absorb:
 - continuity timelines,
@@ -296,7 +296,7 @@ Workbench influence:
 - continuity history
 
 Doctrine:
-CouchDB is a substrate, but continuity must be visible wherever humans reason and approve.
+Spine DB is the core memory substrate, and continuity must be visible wherever humans reason and approve.
 
 ---
 

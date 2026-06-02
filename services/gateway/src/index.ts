@@ -67,6 +67,7 @@ export interface Env {
   /** Slack app signing secret for webhook signature verification (Slack = connection layer for AIs, tools, connectors) */
   SLACK_SIGNING_SECRET?: string;
   ENABLE_SIGNALS?: string;
+  CF_ACCESS_TEAM_DOMAIN?: string;
 }
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -706,7 +707,10 @@ function routeKnowledgeRequest(request: Request, env: Env): Promise<Response> {
     const rewrittenRequest = new Request(rewrittenUrl.toString(), request);
     return resilientFetch("integratewise-knowledge", env.KNOWLEDGE, rewrittenRequest, getTenantId(request));
   }
+
+  return resilientFetch("integratewise-knowledge", env.KNOWLEDGE, request, getTenantId(request));
 }
+
 
 export default {
   async fetch(request: Request, env: Env, _ctx: ExecutionContext): Promise<Response> {
@@ -1002,85 +1006,67 @@ export default {
       return routeWebhookIngressRequest(request, env);
     }
 
-    // Auth check — verify JWT from Supabase
-    const authHeader = request.headers.get("Authorization");
-    if (!authHeader?.startsWith("Bearer ")) {
-      return new Response(JSON.stringify({ error: "Unauthorized" }), {
-        status: 401,
-        headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": corsOrigin },
-      });
-    }
+    let email = "";
+    let user = { id: "", email: "" };
+    let profile = { tenant_id: null, org_id: null, team_id: null, role: "member" };
 
-    const token = authHeader.replace("Bearer ", "");
-
-    // Verify JWT with Supabase
-    let userResponse: Response;
-    try {
-      userResponse = await fetch(`${env.SUPABASE_URL}/auth/v1/user`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          apikey: env.SUPABASE_SERVICE_ROLE_KEY,
-        },
-      });
-    } catch (err) {
-      console.error("[Gateway] Supabase auth verification failed:", err);
-      return new Response(JSON.stringify({ error: "Auth service unavailable" }), {
-        status: 503,
-        headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": corsOrigin },
-      });
-    }
-
-    if (!userResponse.ok) {
-      return new Response(JSON.stringify({ error: "Invalid token" }), {
-        status: 401,
-        headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": corsOrigin },
-      });
-    }
-
-    const user = (await userResponse.json()) as { id: string; email?: string };
+    const assertion = request.headers.get("Cf-Access-Jwt-Assertion");
     const headerTenantId = request.headers.get("x-tenant-id");
 
-    // Authoritative tenant context comes from SSOT, not user-editable JWT user_metadata.
-    // `profiles` is linked to auth.users(id) (see sql-migrations/001_supabase_schema.sql).
-    let profileRes: Response;
-    try {
-      profileRes = await fetch(
-        `${env.SUPABASE_URL}/rest/v1/profiles?id=eq.${encodeURIComponent(user.id)}&select=tenant_id,org_id,team_id,role&limit=1`,
-        {
-          headers: {
-            apikey: env.SUPABASE_SERVICE_ROLE_KEY,
-            Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
-            Accept: "application/json",
-          },
-        }
-      );
-    } catch (err) {
-      console.error("[Gateway] Supabase profile lookup failed:", err);
-      return new Response(JSON.stringify({ error: "Profile service unavailable" }), {
-        status: 503,
-        headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": corsOrigin },
-      });
+    if (assertion) {
+      // 1. Cloudflare Zero Trust Authentication (Production Mode)
+      const verified = await verifyZeroTrustToken(assertion, env);
+      if (!verified) {
+        return new Response(JSON.stringify({ error: "Invalid Cloudflare Access Token" }), {
+          status: 401,
+          headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": corsOrigin },
+        });
+      }
+      email = verified.email;
+      user = { id: `user-cf-${email.split("@")[0]}`, email };
+
+      // Domain-level auto-matching for Customer Zero (Google Workspace Integration)
+      const domain = email.split("@")[1];
+      if (domain === "integratewise.ai") {
+        profile = {
+          tenant_id: "tenant-iw-101" as any,
+          org_id: "org-iw-001" as any,
+          team_id: "team-iw-001" as any,
+          role: (email === "connect@integratewise.ai" || email === "nirmal@integratewise.ai") ? "owner" : "admin"
+        };
+      } else {
+        // Query profile for external custom domains
+        profile = await fetchProfileByEmail(email, env);
+      }
+    } else {
+      // 2. Developer Fallback (Supabase Bearer Token for tests / dev mode)
+      const authHeader = request.headers.get("Authorization");
+      if (!authHeader?.startsWith("Bearer ")) {
+        return new Response(JSON.stringify({ error: "Unauthorized: Missing Cf-Access-Jwt-Assertion or Bearer token" }), {
+          status: 401,
+          headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": corsOrigin },
+        });
+      }
+
+      const token = authHeader.replace("Bearer ", "");
+      const devUser = await verifySupabaseDevToken(token, env);
+      if (!devUser) {
+        return new Response(JSON.stringify({ error: "Invalid developer token" }), {
+          status: 401,
+          headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": corsOrigin },
+        });
+      }
+      user = { id: devUser.id, email: devUser.email || "" };
+      email = user.email || "";
+      profile = await fetchProfileById(user.id, env);
     }
 
-    if (!profileRes.ok) {
-      return new Response(JSON.stringify({ error: "Failed to resolve tenant context" }), {
-        status: 502,
-        headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": corsOrigin },
-      });
-    }
 
-    const profiles = (await profileRes.json()) as Array<{
-      tenant_id?: string;
-      org_id?: string;
-      team_id?: string;
-      role?: string;
-    }>;
-    const profile = profiles[0];
     const profileTenantId = profile?.tenant_id || null;
     const profileOrgId = profile?.org_id || null;
     const profileTeamId = profile?.team_id || null;
 
-    // Validate tenant isolation: if both header and JWT have tenant_id, they must match
+    // Validate tenant isolation
     if (headerTenantId && profileTenantId && headerTenantId !== profileTenantId) {
       return new Response(JSON.stringify({ error: "Tenant mismatch" }), {
         status: 403,
@@ -1091,9 +1077,7 @@ export default {
     const tenantId = profileTenantId;
 
     if (!tenantId) {
-      if (!profile) {
-        // Profile row not yet created — DB trigger (handle_new_user) may still be running.
-        // Return 503 so the frontend can retry after a short delay.
+      if (!profile || (profile as any).role === undefined) {
         return new Response(
           JSON.stringify({ error: "Profile not yet provisioned", retryable: true }),
           {
@@ -1106,12 +1090,12 @@ export default {
           }
         );
       }
-      // Profile exists but tenant_id is null — data integrity issue
       return new Response(JSON.stringify({ error: "No tenant context" }), {
         status: 400,
         headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": corsOrigin },
       });
     }
+
 
     // Rate limit check
     const rateLimitKey = `${tenantId}:${user.id}:${Math.floor(Date.now() / 60000)}`;
@@ -1353,3 +1337,157 @@ function logGatewayEvent(event: string, details: Record<string, unknown>): void 
     })
   );
 }
+
+// ─── CLOUDFLARE ZERO TRUST & GOOGLE WORKSPACE SSO HELPERS ────────────────────
+
+interface ZeroTrustPayload {
+  email: string;
+  groups?: Array<{ id: string; name: string }>;
+  exp: number;
+}
+
+/**
+ * Verify Cloudflare Zero Trust JWT Access assertion using JWKS public certs
+ */
+async function verifyZeroTrustToken(token: string, env: Env): Promise<ZeroTrustPayload | null> {
+  try {
+    const teamDomain = env.CF_ACCESS_TEAM_DOMAIN ? env.CF_ACCESS_TEAM_DOMAIN.replace("https://", "").split(".")[0] : (env.ALLOWED_ORIGINS?.split(",")[0]?.replace("https://", "")?.split(".")[0] || "integratewise");
+    const certsUrl = `https://${teamDomain}.cloudflareaccess.com/cdn-cgi/access/certs`;
+
+    const certsRes = await fetch(certsUrl);
+    if (!certsRes.ok) {
+      console.error("[Gateway] Failed to retrieve Cloudflare JWKS certs");
+      return null;
+    }
+
+    const { keys } = (await certsRes.json()) as { keys: any[] };
+    const parts = token.split(".");
+    if (parts.length !== 3) return null;
+
+    const [headerB64, payloadB64, signatureB64] = parts;
+    
+    // Decode base64url header and payload safely
+    const decodeB64Url = (str: string) => {
+      const b64 = str.replace(/-/g, "+").replace(/_/g, "/");
+      return JSON.parse(atob(b64));
+    };
+
+    const header = decodeB64Url(headerB64);
+    const payload = decodeB64Url(payloadB64) as ZeroTrustPayload;
+
+    // Verify token expiration
+    const nowSec = Math.floor(Date.now() / 1000);
+    if (payload.exp && nowSec > payload.exp) {
+      console.error("[Gateway] Zero Trust token has expired");
+      return null;
+    }
+
+    // Match Certificate Key ID (kid)
+    const jwk = keys.find((key) => key.kid === header.kid);
+    if (!jwk) {
+      console.error(`[Gateway] JWK certificate key ID ${header.kid} not found`);
+      return null;
+    }
+
+    // Import JWK key using native Web Crypto API
+    const cryptoKey = await crypto.subtle.importKey(
+      "jwk",
+      jwk,
+      { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
+      false,
+      ["verify"]
+    );
+
+    // Decode signature
+    const signatureBytes = new Uint8Array(
+      atob(signatureB64.replace(/-/g, "+").replace(/_/g, "/"))
+        .split("")
+        .map((c) => c.charCodeAt(0))
+    );
+
+    // Verify cryptographic signature
+    const dataBytes = new TextEncoder().encode(`${headerB64}.${payloadB64}`);
+    const isValid = await crypto.subtle.verify(
+      "RSASSA-PKCS1-v1_5",
+      cryptoKey,
+      signatureBytes,
+      dataBytes
+    );
+
+    return isValid ? payload : null;
+  } catch (err) {
+    console.error("[Gateway] Zero Trust JWKS verification error:", err);
+    return null;
+  }
+}
+
+/**
+ * Verify dev fallback Supabase auth token
+ */
+async function verifySupabaseDevToken(token: string, env: Env): Promise<{ id: string; email?: string } | null> {
+  try {
+    const userResponse = await fetch(`${env.SUPABASE_URL}/auth/v1/user`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+      },
+    });
+
+    if (!userResponse.ok) return null;
+    return (await userResponse.json()) as { id: string; email?: string };
+  } catch (err) {
+    console.error("[Gateway] Supabase developer fallback auth verification failed:", err);
+    return null;
+  }
+}
+
+/**
+ * Fetch profile metadata from Neon database/Supabase profiles using email
+ */
+async function fetchProfileByEmail(email: string, env: Env): Promise<any> {
+  try {
+    const res = await fetch(
+      `${env.SUPABASE_URL}/rest/v1/profiles?email=eq.${encodeURIComponent(email)}&select=tenant_id,id,org_id,team_id,role&limit=1`,
+      {
+        headers: {
+          apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+          Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
+          Accept: "application/json",
+        },
+      }
+    );
+
+    if (!res.ok) return null;
+    const profiles = (await res.json()) as any[];
+    return profiles[0] || null;
+  } catch (err) {
+    console.error("[Gateway] Failed to retrieve profile by email:", err);
+    return null;
+  }
+}
+
+/**
+ * Fetch profile metadata from database using profile ID
+ */
+async function fetchProfileById(id: string, env: Env): Promise<any> {
+  try {
+    const res = await fetch(
+      `${env.SUPABASE_URL}/rest/v1/profiles?id=eq.${encodeURIComponent(id)}&select=tenant_id,id,org_id,team_id,role&limit=1`,
+      {
+        headers: {
+          apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+          Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
+          Accept: "application/json",
+        },
+      }
+    );
+
+    if (!res.ok) return null;
+    const profiles = (await res.json()) as any[];
+    return profiles[0] || null;
+  } catch (err) {
+    console.error("[Gateway] Failed to retrieve profile by ID:", err);
+    return null;
+  }
+}
+

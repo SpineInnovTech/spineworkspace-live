@@ -69,7 +69,7 @@ Source API (Salesforce, Stripe, Zendesk, Jira...)
         S7 Sanity — business rules, score ≥ 70 to pass
         S7.5 Identity Resolution — signature matching, merge candidates
         S8 Sectorize — route to correct department table, write to Spine
-    → Spine (Supabase — SSOT)
+    → Spine (Spine DB — SSOT)
 ```
 
 **Key details:**
@@ -104,7 +104,7 @@ AI conversation or Twin reasoning
     → Triage Bot (sole writer to memory)
         Entity extraction, sentiment analysis, key fact extraction
         Confidence scoring (0.0 — 1.0)
-    → D1 edge buffer → Supabase ai_memories
+    → D1 edge buffer → Spine DB ai_memories
         memory_type: decision | preference | insight | action | rule | fact
         status: pending (human review) or approved (auto-approve rules)
     → Memory Consolidator (scheduled worker)
@@ -215,9 +215,9 @@ AI conversation or Twin reasoning
 
 | Layer | What It Does |
 |-------|-------------|
-| Tenant Isolation | Supabase Row-Level Security — every query scoped by tenant_id via auth.uid(). Workspace A cannot see Workspace B. |
-| Authentication | Supabase Auth with OAuth 2.0 + PKCE. JWT carries tenant_id. |
-| Token Encryption | Connector OAuth tokens encrypted at rest. Stored in Supabase with AES encryption. |
+| Tenant Isolation | Spine DB Row-Level Security — every query scoped by tenant_id via auth.uid(). Workspace A cannot see Workspace B. |
+| Authentication | Spine DB Auth with OAuth 2.0 + PKCE. JWT carries tenant_id. |
+| Token Encryption | Connector OAuth tokens encrypted at rest. Stored in Spine DB with AES encryption. |
 | Approval Gate (Govern) | Every autonomous action requires human approval. No exceptions. Cannot be bypassed, overridden, or turned off. |
 | Audit Trail | Every data access, AI recommendation, approval decision, and executed action logged with full context. |
 | RBAC | Role-based access control — team members only see and act on data relevant to their role. |
@@ -234,15 +234,15 @@ AI conversation or Twin reasoning
 | Component | Technology | Purpose |
 |-----------|-----------|---------|
 | Compute | Cloudflare Workers | 7 workers deployed across 300+ edge locations. 0ms cold starts. V8 isolates. |
-| Database | Supabase PostgreSQL | Single source of truth. RLS for tenant isolation. Realtime subscriptions. |
+| Database | Spine DB PostgreSQL | Single source of truth. RLS for tenant isolation. Realtime subscriptions. |
 | Edge Cache | Cloudflare KV | Hot entity cache (60s TTL), session state, rate limits, signal cache. |
 | Edge DB | Cloudflare D1 | Fingerprint dedup, merge candidates, AI memory buffer. |
-| File Storage | Cloudflare R2 | Documents, exports, attachments. Metadata in Supabase, blobs in R2. |
+| File Storage | Cloudflare R2 | Documents, exports, attachments. Metadata in Spine DB, blobs in R2. |
 | Message Queues | Cloudflare Queues | Pipeline, knowledge, intelligence, signal, accelerator, DLQ. Retry with backoff. |
 | Real-time | Durable Objects | Signal broadcasting, presence tracking, HITL approval state machines. |
-| Auth | Supabase Auth | OAuth 2.0 + PKCE, JWT, session management. |
+| Auth | Spine DB Auth | OAuth 2.0 + PKCE, JWT, session management. |
 
-**Visual:** Architecture diagram showing the layers — edge (Workers, KV, D1) → processing (Queues) → storage (Supabase, R2) → client (React app).
+**Visual:** Architecture diagram showing the layers — edge (Workers, KV, D1) → processing (Queues) → storage (Spine DB, R2) → client (React app).
 
 ---
 

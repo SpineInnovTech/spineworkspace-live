@@ -16,7 +16,7 @@
 | ----------------------------- | ---------------------------------- | ------------------------------------------------ | ---------------------------- |
 | `integratewise.ai`            | marketing/site worker              | Main website, canonical public brand surface     | Public                       |
 | `www.integratewise.ai`        | redirect → apex                    | Canonical web alias                              | Public                       |
-| `app.integratewise.ai`        | CF Pages — `integratewise` project | Frontend workspace app                           | Public, Supabase auth        |
+| `app.integratewise.ai`        | CF Pages — `integratewise` project | Frontend workspace app                           | Public, Spine DB auth        |
 | `admin.integratewise.ai`      | `integratewise-admin`              | Admin console                                    | Public, authenticated        |
 | `gateway.integratewise.ai`    | `integratewise-gateway`            | Primary external ingress / API gateway           | Public                       |
 | `mcp.integratewise.ai`        | `integratewise-mcp-connector`      | MCP connector surface                            | Public                       |

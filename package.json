@@ -15,8 +15,7 @@
     "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,json,md,css}\"",
     "preflight": "pnpm install --frozen-lockfile && pnpm run typecheck && pnpm run lint && pnpm run test && pnpm run build",
     "deploy:worker": "bash scripts/cloudflare-deploy-worker.sh",
-    "ensure-pnpm": "bash scripts/ensure-pnpm.sh",
-    "generate:landing-images": "pnpm --filter @integratewise/technical-marketing generate:landing-images"
+    "ensure-pnpm": "bash scripts/ensure-pnpm.sh"
   },
   "devDependencies": {
     "cursor-talk-to-figma-mcp": "^0.3.5",

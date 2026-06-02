@@ -1,182 +1,298 @@
-# IntegrateWise Doctrine
+INTEGRATEWISE — COMPLETE PRODUCT DOCTRINE
+Build Brief for Lovable
+Version: Final — May 2026
 
-> Version: 1.0 — May 2026
-> Authority: Nirmal (Founder)
-> This document is the canonical language reference for the entire repo.
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PART 1 — THE CATEGORY
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
----
+THE COMPANY DESCRIPTION
 
-## The Core Insight
+One line:
+IntegrateWise is the continuity layer for the AI era.
 
-The system does not tell you what is true. The system gives you the context to decide what is true.
+Long form:
+IntegrateWise is the continuity layer for the AI era —
+connecting systems through a shared protocol, preserving
+organizational memory in a unified Spine, and governing how
+intelligence reasons and acts across tools, models, and time.
 
----
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PART 2 — THE ROOT CAUSE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-## Foundational Definitions
+Modern software was built for transactions.
+Organizations operate on continuity.
 
-| Component      | Definition                                                            |
-| -------------- | --------------------------------------------------------------------- |
-| **Spine**      | Context Substrate                                                     |
-| **MCP**        | Context Protocol                                                      |
-| **Twin**       | Context Reconstruction and Reasoning                                  |
-| **Operator**   | Context Operations                                                    |
-| **Governance** | Controlled Context Mutation                                           |
-| **Memory**     | Preserved Context                                                     |
-| **Continuity** | Context surviving across time, systems, models, providers, and people |
+Transactions record what happened.
+Continuity preserves why it happened, what it means,
+and how it should influence every future decision.
 
----
+As organizations adopt more tools and more AI,
+continuity breaks:
 
-## What the Spine Holds
+  Context fragments.
+  Memory disappears.
+  Knowledge decays.
+  Decisions lose lineage.
+  Humans become translators between systems.
 
-Not truth. Context.
+IntegrateWise exists to restore continuity.
 
-The Spine holds all context — explicit and hidden, confirmed and contradictory, approved and rejected. A customer complaint is context. A sales note is context. A support interpretation is context. A founder hypothesis is context. A rejected proposal is context. A contradictory memory is context. None of those are truth. All of those are context.
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PART 3 — THE 18 PROBLEMS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-```
-SPINE (Context Substrate)
-├── Explicit Context
-│   ├── Contacts, deals, tickets, documents, tasks
-│   ├── Data that came from tools
-│   └── Data that was entered directly
-│
-├── Hidden Context
-│   ├── Patterns across entities
-│   ├── Signals from agents
-│   ├── Anomalies detected by the Operator
-│   └── Drift detected by the Continuity agent
-│
-├── Relationships
-│   ├── Which contact belongs to which account
-│   ├── Which deal depends on which project
-│   ├── Which ticket relates to which feature
-│   └── Graph of how entities connect
-│
-├── History
-│   ├── How entities changed over time
-│   ├── What decisions were made and when
-│   ├── What proposals were approved and rejected
-│   └── What patterns emerged and faded
-│
-├── Signals
-│   ├── AI-generated detections
-│   ├── Risk indicators
-│   ├── Opportunity indicators
-│   └── Anomaly flags
-│
-├── Decisions
-│   ├── Approved proposals
-│   ├── Rejected proposals
-│   ├── Governance outcomes
-│   └── Policy changes
-│
-└── Memory
-    ├── Organisational (institutional context)
-    ├── Conversational (reasoning context)
-    └── Personal (individual preference context)
-```
+Every problem below is a continuity failure.
 
----
+ 1. Human is the integration layer
+    → Operational continuity fails
 
-## What the Twin Does
+ 2. NxN connection explosion
+    → Protocol continuity fails
 
-The Twin reconstructs context. Not truth.
+ 3. AI starts cold every session
+    → Memory continuity fails
 
-It assembles the pieces — the complaint, the note, the interpretation, the hypothesis, the rejection, the decision, the contradiction — into a coherent picture. Then it reasons over that picture. The human decides what is true. The Twin surfaces the context needed to decide.
+ 4. No persistent organizational memory
+    → Knowledge continuity fails
 
-The Twin does not hallucinate. It reads from the Spine. It shows the reasoning chain. The human decides.
+ 5. Stale data across tools
+    → Data continuity fails
 
----
+ 6. Unstructured data has no intelligence
+    → Semantic continuity fails
 
-## The Four Agents
+ 7. Writes are ungoverned
+    → Governance continuity fails
 
-### Triage Bot — Intake Agent
+ 8. Humans don't know what they don't know
+    → Awareness continuity fails
 
-Sits between the external world and the Spine. Receives content, processes it through governance, and gets it into memory. Nothing enters memory without passing through the Triage Bot. Nothing enters memory without governance approval.
+ 9. AI executes without human approval
+    → Decision continuity fails
 
-### Twin — Context Reconstruction and Reasoning
+10. System degrades over time
+    → System continuity fails
 
-Reads from the Spine and reconstructs the context needed to make a decision. Generates proposals and insights. Does not execute without governance approval. Does not hallucinate.
+11. Context lost when models change
+    → Model continuity fails
 
-### Operator — Context Operations
+12. No single operational surface
+    → Operational continuity fails
 
-Monitors the entire system and keeps it running. Detects failures, stalls, drift, and anomalies. Corrects automatically where possible. Escalates to the human when it cannot.
+13. Continuity breaks when things change
+    → All continuity contracts broken simultaneously
 
-### Continuity — Context Integrity Agent
+14. Knowledge stays static while world evolves
+    → Learning continuity fails
 
-Ensures context is never lost. Runs drift detection, memory consistency checks, and context integrity audits. Creates reconciliation proposals when it finds problems. The human approves. The Pipeline fixes.
+15. Cold start kills adoption
+    → Value continuity fails
 
----
+16. Best people carry the most institutional risk
+    → Relationship continuity fails
 
-## The Three Data Paths
+17. Tool lock-in holds data hostage
+    → Tool continuity fails
 
-### Sync Path (External → Spine)
+18. AI wastes tokens on code instead of reasoning
+    → Intelligence continuity fails
 
-Tools sync into the Spine through the Loader and Normalizer. Creamy layer (onboarding), Background sync (full history), Delta sync (every 6 hours), Cron discovery (every 5 minutes). All data is normalized before it enters the Spine.
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PART 4 — THE ARCHITECTURE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-### Read Path (Spine → Surfaces)
+Three layers. Each necessary. None sufficient alone.
 
-Every surface, every agent, every user reads from the Spine. Not from external APIs. Not from connectors. From the Spine. Fast, local, governed, always available.
+LAYER 1 — PROTOCOL (MCP)
+Purpose: How everything connects.
+Solves: Discovery, invocation, standardization,
+        agent-to-agent communication, ecosystem reach.
+MCP is the language.
+Gets stronger as MCP ecosystem adoption increases.
 
-### Write-Back Path (Spine → External)
+LAYER 2 — MEMORY (Spine)
+Purpose: What everything remembers.
+Solves: Context, continuity, organizational memory,
+        entity identity, knowledge persistence.
+Spine is the memory.
+Model-independent. Survives tool changes.
+Survives provider changes. Survives team changes.
 
-Approved proposals execute write-backs through the Pipeline to connectors to external APIs. Rarest path. Always governed. Always logged with full lineage.
+LAYER 3 — INTELLIGENCE (Agents)
+Purpose: What everything understands.
+Agents: Twin · Signal Engine · Triage Bot · Operator · Maintainer
+Solves: Reasoning, governance, monitoring,
+        proposals, execution, preservation.
+No Python. No DataWeave. No generated transformation code.
+LLM tokens are reserved for reasoning only.
+Deterministic work is handled deterministically.
 
----
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PART 5 — THE CONTINUITY MAP
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-## Governance
+Every component has one job: preserve a type of continuity.
 
-The system proposes. The human approves. No mutation occurs without explicit consent.
+  MCP              → continuity of communication
+  Spine            → continuity of memory
+  Entity Graph     → continuity of relationships
+  Lineage          → continuity of decisions
+  Signal Engine    → continuity of awareness
+  Twin             → continuity of human understanding
+  Triage Bot       → continuity of governance
+  Operator         → continuity of execution
+  Maintainer       → continuity of system health
+  Knowledge Evol.  → continuity of learning
 
-Every agent that wants to change something must first create a proposal. The proposal enters the governance queue. A human reviews it with full context. The human approves or rejects. Only approved proposals are executed. Every execution is logged with full lineage.
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PART 6 — THE THREE ENGINES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
----
+THE FACE:    Twin           (conversation, presentation, action)
+THE BRAIN:   Three Engines  (classification, governance, monitoring)
+THE BODY:    Spine          (structure, memory, relationships)
 
-## Memory
+Engine 1 — The Normalizer
+  WHEN: On arrival — every piece of data that enters
+  WHAT: Classifies · Links · Extracts · Files · Triggers
+  DOCTRINE: Semantic Contract (Law 2)
+  All data passes through. No exceptions.
 
-Three layers. All preserved context.
+Engine 2 — The Triage Bot
+  WHEN: On every write — nothing enters Spine without passing through
+  WHAT: Deduplicates · Conflict-checks · Scores · Routes · Records lineage
+  ROUTING:
+    HIGH confidence  → auto-approve → write to Spine
+    MEDIUM           → route to human review
+    LOW              → reject or ask for clarification
+  DOCTRINE: Governance (Law 5) + Lineage (Law 7)
+  Human reviews ~20% of writes. 80% flows automatically.
 
-- **Organisational memory** — Approved knowledge and decisions. Institutional context that survives when team members leave.
-- **Conversational memory** — Session-level reasoning and interaction history. The why behind the what.
-- **Personal memory** — Patterns and preferences that make the Twin adaptive to each user.
+Engine 3 — The Signal Engine
+  WHEN: Continuously — always watching
+  WHAT: Monitors every entity · Detects deviation ·
+        Classifies urgency · Surfaces to Twin
+  DOCTRINE: Pattern Detection + Drift Detection
+  Not reactive. Proactive. Always on.
 
----
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PART 7 — THE TWO INGESTION PATHS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-## The Language Rules
+Path 1 — MCP Path (speaks MCP natively)
+  App → MCP Gateway → Validation → Resolver → Spine
 
-When writing about this system, use this language:
+Path 2 — Connector Path (API wrapper)
+  App → Connector → Loader → Normalizer → Resolver → Spine
 
-| Say this                             | Not this                          |
-| ------------------------------------ | --------------------------------- |
-| Spine is the context substrate       | Spine is the source of truth      |
-| Spine holds context                  | Spine holds truth                 |
-| canonical context                    | canonical truth                   |
-| context substrate                    | single source of truth            |
-| Twin reconstructs context            | Twin reconstructs truth           |
-| Governance controls context mutation | Governance controls truth         |
-| Memory preserves context             | Memory stores truth               |
-| Continuity ensures context survives  | Continuity ensures truth persists |
+Both paths converge at the Resolver.
+Both paths lead to one destination: the Spine.
+The path an app takes does not matter to the rest of the system.
 
----
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PART 8 — THE SPINE (TWO LAYERS)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-## The Doctrine, Stated Once
+CLOUDFLARE (external interface — what the world sees)
+  ├── D1         hot cache, governance, fast queries
+  ├── KV         entity cache, TTL 60-300s
+  ├── R2         blobs, artifacts, exports
+  ├── Workers    compute, protocol, routing
+  └── Queues     async processing
 
-Most systems manage data.
-Knowledge systems manage information.
-Memory systems manage memory.
+SPINE DB (internal canonical store — never exposed)
+  ├── entities
+  ├── org_memory
+  ├── conversational_memory
+  ├── pgvector embeddings
+  └── accessed only through Cloudflare Workers
 
-**IntegrateWise manages context.**
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PART 9 — THE SEVEN LAWS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Continuity is how that context endures — across time, across systems, across models, across providers, and across people.
+LAW 0 — PRIMACY
+  The human is the authority. The system serves human intent.
+  Never replaces human judgment.
 
-The Spine is the context substrate — where context lives.
-MCP is the context protocol — how context moves.
-The Twin is context reconstruction and reasoning — how context becomes useful.
-The Operator is context operations — how context flows are protected from infrastructure failure.
-Governance is controlled context mutation — how context changes safely.
-Memory is preserved context — how context survives across sessions and time.
-Continuity is the property that prevents context from being lost.
+LAW 1 — PROTOCOL
+  Every agent connects through the Protocol Gateway.
+  No agent connects directly to an external tool.
 
----
+LAW 2 — SEMANTIC
+  Every piece of data that enters the Spine passes
+  through the Normalizer. No raw, unnormalized writes.
 
-_This document supersedes all prior language about "source of truth" in the context of the Spine._
-_The architecture does not change. The framing does._
+LAW 3 — CONTINUITY
+  Every agent reads from the Spine first.
+  No agent reads directly from an external tool
+  when the Spine has the data.
+
+LAW 4 — CAPABILITY
+  Every agent thinks in capabilities, not tools.
+  Create a ticket. Send a message. Update a record.
+  The tools change. The capabilities stay.
+
+LAW 5 — GOVERNANCE
+  AI proposes. Human approves. Operator executes.
+  Nothing runs without human approval.
+
+LAW 6 — MEMORY
+  The human's context is permanent.
+  Not dependent on model, provider, or session.
+
+LAW 7 — LINEAGE
+  Every action, every decision, every execution is traceable.
+  Accountability serves authority.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PART 10 — THE STRATEGIC PROPERTIES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. Deterministic work is handled deterministically.
+   LLM tokens are reserved for reasoning only.
+
+2. No Python. No DataWeave. No generated transformation code.
+
+3. The Spine owns truth. Tools are interchangeable.
+
+4. Human approval is required before anything executes.
+
+5. The architecture gets stronger as MCP adoption increases.
+   (Competitors are threatened by standardization.
+    IntegrateWise benefits from it.)
+
+6. Knowledge survives tool changes, model changes, team changes.
+
+7. The system compounds — every cycle makes it smarter.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PART 11 — THE THESIS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+"Without MCP, the Spine is isolated.
+ Without the Spine, MCP is just a better REST API.
+ Without Intelligence, both layers sit inert.
+ Together — this is the network layer for organizational context."
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PART 12 — THE OUTCOME
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+The organization becomes independent of:
+  - Which tools it uses today
+  - Which AI provider it chose last year
+  - Which employees carry institutional memory
+  - Which workflows were built by people who have left
+
+Knowledge survives.
+Context survives.
+Decisions survive.
+Relationships survive.
+The organization survives change.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+END OF DOCTRINE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

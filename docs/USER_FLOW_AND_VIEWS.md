@@ -22,7 +22,7 @@ _From Login → Workspace → Entity 360 → AI Actions_
 │   • Google SSO (OAuth)                                              │
 │   • GitHub SSO (OAuth)                                              │
 │                                                                     │
-│ Auth Provider: Supabase PKCE                                        │
+│ Auth Provider: Spine DB PKCE                                        │
 │ Session: JWT stored in browser, refreshed automatically            │
 └─────────────────────────────────────────────────────────────────────┘
                               ↓
@@ -434,7 +434,7 @@ POST /v1/triage/session
 Triage Bot:
   1. Validate API key
   2. Classify session (auto-approve / HITL / discard)
-  3. Write to conversational_memory (Supabase)
+  3. Write to conversational_memory (Spine DB)
   4. If approved → promote to org_memory
   5. Return: { approval_status, confidence }
   ↓
@@ -553,7 +553,7 @@ PATCH /api/v1/knowledge/triage/:id
 4. COMPONENT MOUNT
    <AccountsView /> mounts
    ↓
-   useSupabaseEntities(["account"])
+   useSpine DBEntities(["account"])
    ↓
 
 5. API CALL
@@ -585,7 +585,7 @@ PATCH /api/v1/knowledge/triage/:id
 8. PIPELINE SERVICE
    GET /api/entities?type=account
    ↓
-   Reads from Spine (Supabase):
+   Reads from Spine (Spine DB):
      - account_success.accounts table
      - Filters by tenant_id
      - Returns canonical entities
@@ -717,7 +717,7 @@ PATCH /api/v1/knowledge/triage/:id
 
 ### **Authentication**
 
-- **Provider**: Supabase PKCE
+- **Provider**: Spine DB PKCE
 - **Methods**: Email/Password, Google SSO, GitHub SSO
 - **Session**: JWT stored in browser, auto-refreshed
 - **Headers**: `Authorization: Bearer <token>`
@@ -725,7 +725,7 @@ PATCH /api/v1/knowledge/triage/:id
 ### **Tenant Isolation**
 
 - **Header**: `x-tenant-id` (extracted from JWT)
-- **Database**: Row-level security (RLS) on all Supabase tables
+- **Database**: Row-level security (RLS) on all Spine DB tables
 - **Spine**: All queries filtered by `tenant_id`
 
 ### **Role-Based Access Control (RBAC)**
@@ -808,7 +808,7 @@ PATCH /api/v1/knowledge/triage/:id
 - **Platform**: Cloudflare Workers (22 services)
 - **Gateway**: `gateway.integratewise.ai`
 - **Services**: Connector, Pipeline, Intelligence, Knowledge, BFF, L2
-- **Database**: Supabase (Neon Postgres)
+- **Database**: Spine DB (Neon Postgres)
 - **Cache**: Cloudflare KV + D1
 
 ---

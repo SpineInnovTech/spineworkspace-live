@@ -254,9 +254,9 @@ It should not be mistaken for an uncontrolled direct-write surface.
 
 The whole system spans multiple storage and runtime planes. They do different jobs.
 
-### 8.1 Supabase — canonical context plane
+### 8.1 Spine DB — canonical context plane
 
-Supabase is the primary canonical data plane for structured context, governance state, approved knowledge records, and realtime app reads.
+Spine DB is the primary canonical data plane for structured context, governance state, approved knowledge records, and realtime app reads.
 It is where the system expects the durable business state to live.
 
 ### 8.2 Cloudflare operational plane
@@ -322,7 +322,7 @@ Internal docs are allowed to contain descriptive table views.
 These views can exist as:
 
 - SQL views
-- Supabase views
+- Spine DB views
 - Coda tables
 - internal dashboards
 - operational reporting surfaces
@@ -379,7 +379,7 @@ These are indicators, not the final architectural truth.
 - IntegrateWise MCP = connected (16 tools)
 - n8n Workflows = connected
 - Hermes Agent = connected
-- Supabase memory schema = live (conversational_memory, org_memory)
+- Spine DB memory schema = live (conversational_memory, org_memory)
 - CouchDB = removed permanently
 
 ### Runtime-state references

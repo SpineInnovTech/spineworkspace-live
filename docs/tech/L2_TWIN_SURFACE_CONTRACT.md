@@ -139,7 +139,7 @@ The Twin's execution substrate. **Architecturally the most critical category** �
 | tool-calls | Runtime Primitive | OpenAI function calling | Tool invocation protocol | `/v1/chat/completions` (functions) |
 | mcp | Runtime Primitive | MCP client config | Tool/resource exchange protocol | OWUI MCP client → N Twin MCP servers |
 | context-window | Runtime Primitive | (transparent) | Token budget + E360 packing | Twin runtime internal |
-| memory | Runtime Primitive | (transparent) | Conversational memory store | Supabase memory.conversational_memory |
+| memory | Runtime Primitive | (transparent) | Conversational memory store | Spine DB memory.conversational_memory |
 | working-memory | Runtime Primitive | (transparent) | Short-term scratchpad per session | Twin runtime in-process |
 | model-routing | Runtime Primitive | Custom model entry | Provider/model selection (OpenRouter upstream) | OWUI model registry → Twin → OpenRouter |
 | streaming | Runtime Primitive | SSE on chat | Token-stream delivery | SSE on `/v1/chat/completions` |

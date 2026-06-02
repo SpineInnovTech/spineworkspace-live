@@ -1,6 +1,7 @@
 import { fuseSources, persistEvidenceRefs, type FusedSources } from "./fusion";
 import { createProposedActions, type ProposedAction } from "./actions";
 import { generateNarrative, type Narrative } from "./narrative";
+import { ContinuityLedger } from "./continuity";
 
 // Helper to generate UUID for correlation
 function generateUUID(): string {
@@ -62,19 +63,128 @@ export type GetKnowledgeReadPolicyFn = (tenantId: string) => Promise<KnowledgeRe
 export class SignalEngine {
   private db: D1Database;
   private knowledge?: Fetcher;
+  private agents?: Fetcher;
+  private continuity: ContinuityLedger;
   private getAllowedEntityTypes?: GetAllowedEntityTypesFn;
   private getKnowledgeReadPolicy?: GetKnowledgeReadPolicyFn;
 
   constructor(
     db: D1Database,
     knowledge?: Fetcher,
+    agents?: Fetcher,
+    govern?: Fetcher,
     getAllowedEntityTypes?: GetAllowedEntityTypesFn,
     getKnowledgeReadPolicy?: GetKnowledgeReadPolicyFn
   ) {
     this.db = db;
     this.knowledge = knowledge;
+    this.agents = agents;
+    this.continuity = new ContinuityLedger(db, govern);
     this.getAllowedEntityTypes = getAllowedEntityTypes;
     this.getKnowledgeReadPolicy = getKnowledgeReadPolicy;
+  }
+
+  /**
+   * Phase 2 & 3: Governed Delegation to the Agent Garden.
+   * Injects session memory (Phase 2), calls intelligence service,
+   * then captures the result into the continuity ledger (Phase 3).
+   */
+  async delegateToGarden(
+    tenantId: string,
+    sessionId: string,
+    agentType: string,
+    objective: string,
+    entityType?: string,
+    entityId?: string,
+    correlationId: string = generateUUID()
+  ): Promise<any> {
+    if (!this.agents) {
+      throw new Error("Agents service binding required for Garden delegation.");
+    }
+
+    logWithContext(correlationId, "info", "Phase 2: Preparing 6-layer memory injection", { agentType, sessionId });
+
+    // Layer 5: Conversational Memory (Recent Session Context)
+    const memoryResult = await this.db.prepare(
+      `SELECT role, content FROM conversational_memory WHERE session_id = ? ORDER BY created_at ASC LIMIT 10`
+    ).bind(sessionId).all();
+
+    // Layer 6: Evolutionary Memory (Personal/Behavioral Patterns)
+    let evolutionaryMemory: any[] = [];
+    try {
+      const personalMemoryResult = await this.db.prepare(
+        `SELECT category, content FROM personal_memory WHERE tenant_id = ? LIMIT 5`
+      ).bind(tenantId).all();
+      evolutionaryMemory = personalMemoryResult.results || [];
+    } catch (e) {
+      // Ignore if personal_memory table isn't fully synced to D1 edge yet
+    }
+
+    // Layer 2: Knowledge (Org Memory / Canonical Artifacts references)
+    let knowledgeRefs: any[] = [];
+    if (entityType && entityId) {
+      const policy = this.getKnowledgeReadPolicy ? await this.getKnowledgeReadPolicy(tenantId) : { includeKnowledgeUI: true, approvedOnly: true };
+      const sources = await fuseSources(this.db, this.knowledge, entityType, entityId, tenantId, {
+        lookbackHours: 72,
+        correlationId,
+        includeKnowledgeUI: policy.includeKnowledgeUI,
+        approvedOnlyKnowledgeUI: policy.approvedOnly,
+      });
+      // Axiom: Agent holds only references.
+      knowledgeRefs = sources.evidence_refs || [];
+    }
+
+    // Assemble the strict 6-Layer Cognitive Payload
+    const injectedContext = {
+      layer_1_skills: ["analyze", "propose_action"], // Tightly scoped to agentType in reality
+      layer_2_knowledge: knowledgeRefs,
+      layer_3_lineage: { correlationId, trigger: objective },
+      layer_4_doctrines: [
+        "Self-Realisation Rule: You are a stateless execution vessel.",
+        "By default, any stored memory belongs to the Spine.",
+        "You hold only a reference; all learnings must be returned to the Spine.",
+        "NEVER execute writes directly. Output ProposedActions for GOVERN."
+      ],
+      layer_5_memory: memoryResult.results || [],
+      layer_6_evolutionary_memory: evolutionaryMemory,
+    };
+
+    // 2. Delegate to Intelligence (Agent Garden)
+    const payload = {
+      taskId: `task_${crypto.randomUUID()}`,
+      sessionId,
+      tenantId,
+      objective,
+      context: injectedContext
+    };
+
+    const response = await this.agents.fetch("http://internal/delegate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      throw new Error(`Agent delegation failed: ${response.status} ${errorText}`);
+    }
+
+    const delegationResult = await response.json() as any;
+
+    logWithContext(correlationId, "info", "Phase 3: Capturing delegation result", { agentType, success: delegationResult.success });
+
+    // 3. Write result back to Continuity Ledger and push proposals to Govern Triage
+    if (delegationResult.success) {
+      await this.continuity.captureAgentResult({
+        sessionId,
+        tenantId,
+        agentType,
+        result: delegationResult.result,
+        correlationId
+      });
+    }
+
+    return delegationResult;
   }
 
   /**
