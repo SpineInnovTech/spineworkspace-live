@@ -21,19 +21,19 @@ Use older L1/L2 / workspace / knowledge-UI language in this file through that bo
 ## Boundary Overview
 
 ```
-┌─────────────────────────────────────────────────────────────────┐
-│                        IntegrateWise Platform                    │
-│                                                                  │
-│  ┌──────────┐    ┌──────────────┐    ┌──────────┐    ┌────────┐ │
-│  │  SPINE   │───▶│  ENTITY 360  │───▶│   TWIN   │    │ GOVERN │ │
-│  │ (Write)  │    │  (Assembly)  │    │ (Reason) │    │ (Gate) │ │
-│  └──────────┘    └──────────────┘    └──────────┘    └────────┘ │
-│       ▲                                    │              │      │
-│       │              NEVER                 │              │      │
-│       └────────────── ✗ ───────────────────┘              │      │
-│                                                           │      │
-│  Twin NEVER writes to Spine. Govern gates Spine writes.   │      │
-└─────────────────────────────────────────────────────────────────┘
+┌───────────────────────────────────────────────────────────────────────────────────┐
+│                              IntegrateWise Platform                               │
+│                                                                                   │
+│  ┌──────────┐     ┌──────────────┐     ┌────────────────┐    ┌──────────┐    ┌───┐│
+│  │  SPINE   │────▶│  ENTITY 360  │────▶│ MorningContext │───▶│   TWIN   │────▶│GOV││
+│  │ (Write)  │     │  (Assembly)  │     │  (Edge Builder)│    │ (Reason) │    │   ││
+│  └──────────┘     └──────────────┘     └────────────────┘    └──────────┘    └───┘│
+│       ▲                                                              │         │  │
+│       │                                 NEVER                        │         │  │
+│       └─────────────────────────────────── ✗ ────────────────────────┘         │  │
+│                                                                                │  │
+│  Twin NEVER writes to Spine. Twin reasons strictly over edge MorningContext.   │  │
+└───────────────────────────────────────────────────────────────────────────────────┘
 ```
 
 ---
@@ -69,7 +69,7 @@ Twin is the reasoning layer. It evaluates triggers and produces insights.
 | Responsibility      | Implementation              | Details                                                 |
 | ------------------- | --------------------------- | ------------------------------------------------------- |
 | Trigger definitions | `trigger_definitions` table | 14 built-in types + custom triggers                     |
-| Trigger evaluation  | Twin Worker                 | Evaluates conditions against Entity 360 snapshots       |
+| Trigger evaluation  | Twin Worker (Intelligence)  | Evaluates conditions against Entity 360 snapshots       |
 | Insight generation  | `twin_insights` table       | Severity, evidence, recommended action, entity_id       |
 | Insight routing     | Notification Worker         | Routes insights to correct view (CSM Hub, Intelligence) |
 | Trigger suppression | Dedup logic in Twin Worker  | Same trigger + entity within 24h = suppressed           |
@@ -77,10 +77,10 @@ Twin is the reasoning layer. It evaluates triggers and produces insights.
 
 ### Twin's Contract
 
-- Twin reads ONLY from Entity 360 API — never from raw Spine tables.
+- **Twin reads ONLY from the Edge-Local Morning Context Retrieval Layer (`MorningContext` / `MorningContextBuilder`)** — never from raw database/Supabase tables, ensuring 100% sandboxed reasoning.
 - Twin writes ONLY to `twin_insights` and `trigger_evaluations` — never to Spine entity tables.
 - Twin does not mutate entity data. It observes and reasons.
-- Twin's insights are advisory — they recommend actions but do not execute them.
+- Twin's insights are advisory — they recommend actions (Playbooks) but do not execute them.
 
 ### Why Twin Never Writes to Spine
 
