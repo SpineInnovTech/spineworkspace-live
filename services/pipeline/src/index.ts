@@ -1285,73 +1285,85 @@ export default {
       (url.pathname.startsWith("/v1/spine/") && request.method === "POST");
 
     if (isSpineWrite) {
-      // Clone the request body before spine-v2 consumes it
-      const clonedRequest = request.clone();
+      // Consume request bodies synchronously in the main thread before dispatch/response to avoid unhandled closed-stream exceptions inside _ctx.waitUntil
+      let body: {
+        tenant_id?: string;
+        entities?: Array<{
+          entity_type?: string;
+          source?: string;
+          source_id?: string;
+          data?: Record<string, any>;
+        }>;
+      } | null = null;
+      try {
+        body = await request.clone().json() as any;
+      } catch (err) {
+        console.error(`[Pipeline:PreParse] Failed to parse request body:`, err);
+      }
+
       const spineResponse = await spineWorker.fetch(request, env);
 
       // Mirror to D1 edge cache — non-blocking, never delays the response
-      if (spineResponse.ok && env.CACHE_DB) {
-        _ctx.waitUntil(
-          (async () => {
-            try {
-              const tenantId = clonedRequest.headers.get("x-tenant-id") || "";
-              const body = await clonedRequest.json() as {
-                tenant_id?: string;
-                entities?: Array<{
-                  entity_type?: string;
-                  source?: string;
-                  source_id?: string;
-                  data?: Record<string, any>;
-                }>;
-              };
-              const tid = body.tenant_id || tenantId;
-              // Parse spine response to get written IDs
-              const responseClone = spineResponse.clone();
-              const written = await responseClone.json() as {
-                results?: Array<{ target: string; id: string | null; fallback: boolean }>;
-              };
+      if (spineResponse.ok && env.CACHE_DB && body) {
+        let written: {
+          results?: Array<{ target: string; id: string | null; fallback: boolean }>;
+        } | null = null;
+        try {
+          written = await spineResponse.clone().json() as any;
+        } catch (err) {
+          console.error(`[Pipeline:PreParse] Failed to parse response body:`, err);
+        }
 
-              const entities = body.entities || [];
-              const results = written.results || [];
+        if (written) {
+          const finalBody = body;
+          const finalWritten = written;
+          _ctx.waitUntil(
+            (async () => {
+              try {
+                const tenantId = request.headers.get("x-tenant-id") || "";
+                const tid = finalBody.tenant_id || tenantId;
+                const entities = finalBody.entities || [];
+                const results = finalWritten.results || [];
 
-              for (let i = 0; i < entities.length; i++) {
-                const entity = entities[i];
-                const result = results[i];
-                if (!result?.id) continue;
+                for (let i = 0; i < entities.length; i++) {
+                  const entity = entities[i];
+                  const result = results[i];
+                  if (!result?.id) continue;
 
-                const edgeEntity = toEdgeEntity({
-                  id: result.id,
-                  tenant_id: tid,
-                  entity_type: entity.entity_type || "unknown",
-                  source: entity.source || "unknown",
-                  source_id: entity.source_id || result.id,
-                  data: entity.data ?? {},
-                  version: 1,
-                  updated_at: new Date().toISOString(),
-                });
-
-                // Mirror to entity_cache for legacy compatibility
-                await syncToEdge(env.CACHE_DB, edgeEntity);
-
-                // Mirror to the new entity_data table + cache in KV for CF-only read path
-                if (env.CACHE) {
-                  await writeToEntityCache(env.CACHE_DB, env.CACHE, {
-                    id: edgeEntity.id,
-                    tenant_id: edgeEntity.tenant_id,
-                    type: edgeEntity.type,
-                    source_tool: edgeEntity.source_tool,
-                    source_id: edgeEntity.source_id,
-                    data: edgeEntity.data,
-                    version: edgeEntity.version,
-                    updated_at: edgeEntity.updated_at,
+                  const edgeEntity = toEdgeEntity({
+                    id: result.id,
+                    tenant_id: tid,
+                    entity_type: entity.entity_type || "unknown",
+                    source: entity.source || "unknown",
+                    source_id: entity.source_id || result.id,
+                    data: entity.data ?? {},
+                    version: 1,
+                    updated_at: new Date().toISOString(),
                   });
+
+                  // Mirror to entity_cache for legacy compatibility
+                  await syncToEdge(env.CACHE_DB, edgeEntity);
+
+                  // Mirror to the new entity_data table + cache in KV for CF-only read path
+                  if (env.CACHE) {
+                    await writeToEntityCache(env.CACHE_DB, env.CACHE, {
+                      id: edgeEntity.id,
+                      tenant_id: edgeEntity.tenant_id,
+                      type: edgeEntity.type,
+                      source_tool: edgeEntity.source_tool,
+                      source_id: edgeEntity.source_id,
+                      data: edgeEntity.data,
+                      version: edgeEntity.version,
+                      updated_at: edgeEntity.updated_at,
+                    });
+                  }
                 }
+              } catch (err: any) {
+                console.error(`[Pipeline:EdgeSync] Batch mirror failed: ${err.message}`);
               }
-            } catch (err: any) {
-              console.error(`[Pipeline:EdgeSync] Batch mirror failed: ${err.message}`);
-            }
-          })()
-        );
+            })()
+          );
+        }
       }
 
       return spineResponse;
