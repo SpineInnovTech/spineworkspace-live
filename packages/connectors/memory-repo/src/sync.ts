@@ -1,14 +1,26 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
+import * as crypto from "node:crypto";
 import * as dotenv from "dotenv";
 
-dotenv.config();
+// Load the environment variables from the monorepo root .env file
+dotenv.config({ path: path.join(__dirname, "../../../.env") });
 
 const VAULT_PATH = process.env.VAULT_PATH || "/Users/nirmal/Github/IntegrateWise - Memory";
-// Note: Changed from workers.dev to custom domain for pipeline per deployment setup
 const PIPELINE_URL = process.env.PIPELINE_URL || "https://pipeline.integratewise.ai";
-const TENANT_ID = process.env.TENANT_ID || "default-tenant-id";
+const TENANT_ID = process.env.TENANT_ID || "11111111-1111-1111-1111-111111111111";
 const API_KEY = process.env.PIPELINE_API_KEY || "";
+
+function generateUUID(str: string): string {
+  const hash = crypto.createHash("md5").update(str).digest("hex");
+  return [
+    hash.substring(0, 8),
+    hash.substring(8, 12),
+    `4${hash.substring(13, 16)}`, // Version 4 UUID
+    `8${hash.substring(17, 20)}`, // Variant 1 UUID
+    hash.substring(20, 32),
+  ].join("-");
+}
 
 interface MemoryDocument {
   id: string;
@@ -66,9 +78,9 @@ function scanVault(vaultPath: string): MemoryDocument[] {
           const author = parseMetadata(content, "author") || "nirmal@integratewise.ai";
           const governanceState = parseMetadata(content, "status") || "approved";
 
+          const docId = generateUUID(relativePath);
           documents.push({
-            // Generating deterministic ID based on the file path
-            id: `mem-${Buffer.from(relativePath).toString("base64url")}`,
+            id: docId,
             path: fullPath,
             category,
             topic,
@@ -94,52 +106,91 @@ async function syncToPipeline(documents: MemoryDocument[]) {
   const endpoint = `${PIPELINE_URL}/v1/spine/org_memory`;
   
   // Pipeline maps these directly into the org_memory table columns + metadata JSONB column
-  const entities = documents.map(doc => ({
-    entity_type: "org_memory",
-    name: doc.topic,
-    source: "memory-repo",
-    source_id: doc.id,
-    data: {
-      id: doc.id, // Primary Key
-      category: doc.category,
-      key: doc.topic,
-      content: doc.content,
-      governance_state: doc.governanceState,
-      metadata: { // Saved as JSON B
-        path: doc.path,
-        version: doc.version,
-        author: doc.author,
-        last_modified: doc.lastModified,
-        size_bytes: doc.sizeBytes
+  const entities = documents.map(doc => {
+    // Map relativeDir category to valid memory.knowledge_category enum value
+    let dbCategory = "insight";
+    const catLower = doc.category.toLowerCase();
+    if (catLower.includes("strategy") || catLower.includes("doctrine") || catLower.includes("origin") || catLower.includes("ai")) {
+      dbCategory = "doctrine";
+    } else if (catLower.includes("engineering") || catLower.includes("architecture") || catLower.includes("spec") || catLower.includes("standard") || catLower.includes("policy")) {
+      dbCategory = "policy";
+    } else if (catLower.includes("department") || catLower.includes("departments")) {
+      dbCategory = "pattern";
+    } else if (catLower.includes("conversation") || catLower.includes("session")) {
+      dbCategory = "episode";
+    } else if (catLower.includes("decision")) {
+      dbCategory = "decision";
+    } else if (catLower.includes("commitment")) {
+      dbCategory = "commitment";
+    } else if (catLower.includes("learning")) {
+      dbCategory = "learning";
+    } else if (catLower.includes("workflow")) {
+      dbCategory = "workflow";
+    }
+
+    return {
+      entity_type: "org_memory",
+      name: doc.topic,
+      source: "memory-repo",
+      source_id: doc.id,
+      data: {
+        id: doc.id,
+        category: dbCategory,
+        title: doc.topic,
+        body: doc.content,
+        governance_state: doc.governanceState,
+        version: 1,
+        source_flow: "manual_promotion",
+        confidence_score: 1.0,
+        metadata: { // Saved as JSON B
+          path: doc.path,
+          original_category: doc.category,
+          version: doc.version,
+          author: doc.author,
+          last_modified: doc.lastModified,
+          size_bytes: doc.sizeBytes
+        }
       }
+    };
+  });
+
+  const BATCH_SIZE = 25;
+  console.log(`Syncing ${entities.length} documents in batches of ${BATCH_SIZE} to ${endpoint}...`);
+
+  for (let i = 0; i < entities.length; i += BATCH_SIZE) {
+    const batch = entities.slice(i, i + BATCH_SIZE);
+    const batchNum = i / BATCH_SIZE + 1;
+    const totalBatches = Math.ceil(entities.length / BATCH_SIZE);
+    
+    console.log(`[Batch ${batchNum}/${totalBatches}] Sending ${batch.length} documents...`);
+
+    try {
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-tenant-id": TENANT_ID,
+          "Authorization": `Bearer ${API_KEY}`
+        },
+        body: JSON.stringify({
+          tenant_id: TENANT_ID,
+          entities: batch
+        })
+      });
+
+      if (!response.ok) {
+        const errText = await response.text();
+        console.error(`Failed to sync batch. Status: ${response.status} ${errText}`);
+      } else {
+        const data = await response.json();
+        console.log(`[Batch ${batchNum}/${totalBatches}] Synced successfully!`, data);
+      }
+    } catch (error) {
+      console.error(`Error connecting to pipeline API for batch ${batchNum}:`, error);
     }
-  }));
 
-  console.log(`Syncing ${entities.length} documents to ${endpoint}...`);
-
-  try {
-    const response = await fetch(endpoint, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-tenant-id": TENANT_ID,
-        "Authorization": `Bearer ${API_KEY}`
-      },
-      body: JSON.stringify({
-        tenant_id: TENANT_ID,
-        entities: entities
-      })
-    });
-
-    if (!response.ok) {
-      const errText = await response.text();
-      console.error(`Failed to sync. Status: ${response.status} ${errText}`);
-    } else {
-      const data = await response.json();
-      console.log("Sync successful!", data);
-    }
-  } catch (error) {
-    console.error("Error connecting to pipeline API:", error);
+    // Add a small 100ms pause to respect Cloudflare rate limits and control TCP backpressure
+    await new Promise(resolve => setTimeout(resolve, 100));
   }
 }
 
@@ -151,3 +202,4 @@ async function run() {
 }
 
 run().catch(console.error);
+

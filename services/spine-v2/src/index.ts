@@ -381,6 +381,7 @@ async function writeToSpine(
     // Map name field to the appropriate column
     if (resolved === "account") row.account_name = entity.name;
     else if (resolved === "contact") row.full_name = entity.name;
+    else if (resolved === "org_memory") row.title = entity.name;
     else row.name = entity.name;
 
     // Spread data fields — only those matching table columns will be accepted by Supabase;
@@ -491,12 +492,10 @@ export default {
       };
 
       const tid = body.tenant_id || tenantId;
-      const results: Array<{ target: string; id: string | null; fallback: boolean }> = [];
-
-      for (const entity of body.entities) {
+      
+      const writePromises = body.entities.map(async (entity) => {
         const e = { ...entity, entity_type: entity.entity_type || entityType };
         const result = await writeToSpine(env, tid, e);
-        results.push(result);
 
         if (e.data && typeof e.data === "object") {
           await observeAdaptiveSchemaFields({
@@ -510,7 +509,10 @@ export default {
         }
 
         await env.CACHE.delete(`entity:${tid}:${e.source}:${e.source_id}`);
-      }
+        return result;
+      });
+
+      const results = await Promise.all(writePromises);
 
       const publicClient = getSupabase(env, tid, "public");
 
