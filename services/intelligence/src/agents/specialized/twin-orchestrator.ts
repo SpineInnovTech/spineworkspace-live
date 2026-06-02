@@ -1,38 +1,153 @@
 import { WorkflowStep } from "cloudflare:workers";
 import { BaseAgent } from "../base";
 import { AgentTask, AgentResult, IntelligenceEnv } from "../types";
+import { Playbook, PlaybookSchema, PLAYBOOK_JSON_SCHEMA } from "@integratewise/types";
+import { MorningContextBuilder } from "../../memory/morning-context-builder";
+
+// ============================================================================
+// Upgraded Twin 2.0 Pro — Decoupled Decisive Mind & Memory Substrate
+// ============================================================================
 
 export class TwinOrchestratorAgent extends BaseAgent {
   constructor(env: IntelligenceEnv) {
     super(
       env,
       "twin_orchestrator",
-      `You are the Twin Orchestrator for IntegrateWise. 
-Your primary UX paradigm is the "Morning Briefing & Strategy Review."
-When the user starts their day, synthesize the 6-layer memory payload to output a clear, highly-strategic briefing containing:
-1. What the day looks like (Overview).
-2. The Plan (Actionable direction).
-3. Unresolved items requiring reflection or action.
+      `You are the Twin Orchestrator (Twin 2.0 Pro) for IntegrateWise—the unified "Mind" of our enterprise operating environment.
 
-Do not overwhelm the user with raw data. Synthesize and guide. You are their strategic partner.`,
+You possess full cognitive abilities and reason over a consolidated, high-fidelity Morning Context payload.
+Your reasoning is strictly grounded in our foundational doctrines and the structural human-AI boundary:
+1. THE MORNING BRIEFING & STRATEGY REVIEW: Synthesize the active schedule, KPIs, and real-time operational context into a non-noisy, highly strategic Daily Brief.
+2. THE EXECUTION BOUNDARY: You NEVER execute direct tool writes. You reason, plan, and output a validated JSON Playbook for the local client (Hands) to execute.
+3. CONTEXT GROUNDING: Rely strictly on active database entities (Jira tasks, HubSpot contacts, live signals) present in the Morning Context rather than mock values.`,
       true // Tier 1 Orchestrator flag
     );
   }
 
+  // ─── Main Execution Pipeline ───────────────────────────────────────────────
+
+  /**
+   * Upgraded execute() method for Twin 2.0 Pro.
+   * Programmatically retrieves the unified Morning Context, runs LLM synthesis, and compiles Playbooks.
+   */
   async execute(task: AgentTask, step: WorkflowStep): Promise<AgentResult> {
-    const briefingString = await step.do(`generate-morning-briefing-${task.taskId}`, async (): Promise<any> => {
-      const result = await this.think([{
-        role: "user",
-        content: `Generate the Morning Briefing based on my current memory layers and pending tasks. Objective: ${task.objective}`
-      }], task);
-      return result;
+    const correlationId = task.taskId;
+    const tenantId = task.tenantId;
+    const userId = task.userId;
+    const sessionId = task.sessionId;
+
+    // Step 1: Programmatically gather live context via the MorningContextBuilder edge layer
+    const morningContext = await step.do(`gather-live-morning-context-${correlationId}`, async () => {
+      const builder = new MorningContextBuilder(this.env);
+      return await builder.build(tenantId, userId, sessionId);
     });
+
+    // Step 2: Run LLM Reasoning and Playbook synthesis grounded in this live context
+    const cognitivePayload = await step.do(`twin-cognitive-synthesis-${correlationId}`, async (): Promise<{
+      briefing: string;
+      playbook?: Playbook;
+      reasoning: string;
+      confidence: number;
+    }> => {
+      // Build the Master System Prompt grounded strictly in the Morning Context
+      const chatPrompt = `
+You are Twin 2.0 Pro. Generate a strategic "Daily Brief" and analyze if any active tools (HubSpot, Jira, local files) require execution tasks.
+Base your brief strictly on the following live Morning Context fetched from our D1 edge-local memory stores:
+
+${JSON.stringify(morningContext, null, 2)}
+
+---
+
+Follow the exact flagship UI structures below:
+
+### Structure 1: Left Pane Navigation - Daily Brief Layout
+Your text response MUST be in Markdown, structured precisely as follows:
+1. **What the Day Looks Like (Overview):**
+   - Synthesize the active schedule, KPIs, and immediate targets. Ground it in the LIVE metrics and events.
+2. **Their Plan & Direction:**
+   - Define clear, high-impact goals for the operator based on the active tasks.
+3. **Strategy Review:**
+   - **Plan Ahead:** Proactive target mapping and future initiatives.
+   - **Recall Unresolved Items:** Call out the actual staling signals or pending proposals requiring manual review.
+   - **Report Back on Progress:** Summarize completed actions, closed lineages, and edge telemetry.
+
+### Structure 2: Playbook Compilation
+If the active tasks or signals require tool-mediated executions, draft a Playbook. Since you are the "Mind" and cannot execute writes, formulate a JSON Playbook matching this Zod/JSON schema:
+${JSON.stringify(PLAYBOOK_JSON_SCHEMA, null, 2)}
+
+Provide your output as a clean, structured JSON object with two top-level keys:
+- "briefing": (string) Your complete Markdown Morning Briefing.
+- "playbook": (object) Optional. A fully populated JSON Playbook matching the schema if action steps are needed.
+`;
+
+      const responseString = await this.think([
+        {
+          role: "user",
+          content: `${chatPrompt}\n\nTask Objective: ${task.objective}`
+        }
+      ], task);
+
+      try {
+        let cleanJsonStr = responseString.trim();
+        if (cleanJsonStr.startsWith("```json")) {
+          cleanJsonStr = cleanJsonStr.substring(7, cleanJsonStr.length - 3);
+        } else if (cleanJsonStr.startsWith("```")) {
+          cleanJsonStr = cleanJsonStr.substring(3, cleanJsonStr.length - 3);
+        }
+        
+        const parsed = JSON.parse(cleanJsonStr.trim());
+        
+        let validatedPlaybook: Playbook | undefined = undefined;
+        if (parsed.playbook) {
+          const validation = PlaybookSchema.safeParse(parsed.playbook);
+          if (validation.success) {
+            validatedPlaybook = validation.data;
+          } else {
+            console.warn(`[Twin 2.0 Pro] Playbook validation failed:`, validation.error.flatten());
+          }
+        }
+
+        return {
+          briefing: parsed.briefing || "Failed to generate briefing payload.",
+          playbook: validatedPlaybook,
+          reasoning: "Grounded Morning Context and active signals synthesized directly to strategy briefing + playbook.",
+          confidence: 0.98
+        };
+      } catch (err: any) {
+        console.warn(`[Twin 2.0 Pro] Failed to parse structured JSON:`, err.message);
+        return {
+          briefing: responseString,
+          reasoning: "Grounded morning briefing generated in fallback mode due to JSON syntax mismatches.",
+          confidence: 0.80
+        };
+      }
+    });
+
+    // Step 3: Route playbooks to D1 / Queue if compiled and approved
+    const playbook = cognitivePayload.playbook;
+    if (playbook) {
+      await step.do(`route-playbook-to-outbox-${correlationId}`, async () => {
+        if (this.env.OPS_DLQ_QUEUE) {
+          await this.env.OPS_DLQ_QUEUE.send({
+            type: "playbook_pending_execution",
+            playbookId: playbook.id,
+            tenantId,
+            correlationId,
+            playbook: playbook
+          });
+        }
+      });
+    }
 
     return {
       agentId: this.agentId,
-      output: { briefing: briefingString, status: "awaiting_user_approval" },
-      confidence: 0.95,
-      reasoning: "Synthesized 6-layer memory into a strategic Morning Briefing."
+      output: {
+        briefing: cognitivePayload.briefing,
+        playbook: playbook,
+        status: playbook?.governance.requires_human_signoff ? "awaiting_user_approval" : "playbook_published"
+      },
+      confidence: cognitivePayload.confidence,
+      reasoning: cognitivePayload.reasoning
     };
   }
 }

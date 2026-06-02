@@ -42,7 +42,7 @@ export class ContinuityLedger {
       ).run();
 
       // Trigger Evolutionary Memory compilation (if running in an environment with AI_SEARCH and fetch capability)
-      if (globalThis.fetch) {
+      if (typeof globalThis.fetch === "function") {
         // Send a non-blocking background fetch to the /v1/memory/evolution API in the intelligence worker
         fetch("http://internal/v1/memory/evolution", {
           method: "POST",

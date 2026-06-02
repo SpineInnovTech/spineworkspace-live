@@ -46,8 +46,8 @@ Since the Claude Application Support directory doesn't have an active config, yo
       ],
       "env": {
         "ENVIRONMENT": "development",
-        "SUPABASE_URL": "https://integratewise-spine.supabase.co",
-        "SUPABASE_SERVICE_ROLE_KEY": "YOUR_SERVICE_ROLE_KEY"
+        "SPINE_URL": "https://integratewise-spine.co",
+        "SPINE_SERVICE_ROLE_KEY": "YOUR_SERVICE_ROLE_KEY"
       }
     }
   }

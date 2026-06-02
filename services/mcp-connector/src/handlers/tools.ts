@@ -2488,7 +2488,7 @@ export async function searchOrg(
  * Tool: memory.propose
  * Writes to D1 proposals table (Triage Bot queue). Does NOT write to org_memory directly.
  */
-const ProposeMemoryInputSchema = z.object({
+export const ProposeMemoryInputSchema = z.object({
   tenant_id: z.string().min(1),
   content_type: z.enum([
     "decision", "commitment", "insight", "risk", "solution",
