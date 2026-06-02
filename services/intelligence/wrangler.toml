@@ -17,6 +17,41 @@ binding = "SUPABASE_SERVICE_ROLE_KEY"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "SUPABASE_SERVICE_ROLE_KEY"
 
+[[secrets_store_secrets]]
+binding = "GITHUB_TOKEN"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "GITHUB_TOKEN"
+
+[[secrets_store_secrets]]
+binding = "OPENAI_API_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "OPENAI_API_KEY"
+
+[[secrets_store_secrets]]
+binding = "GOOGLE_API_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "GOOGLE_API_KEY"
+
+[[secrets_store_secrets]]
+binding = "VERCEL_TOKEN"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "VERCEL_TOKEN"
+
+[[secrets_store_secrets]]
+binding = "XAI_API_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "XAI_API_KEY"
+
+[[secrets_store_secrets]]
+binding = "OPENROUTER_API_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "OPENROUTER_API_KEY"
+
+[[secrets_store_secrets]]
+binding = "OPENCODE_API_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "OPENCODE_API_KEY"
+
 # --- Queue Consumers ---
 
 # From think: intelligence events from pipeline
@@ -49,6 +84,18 @@ max_batch_timeout = 30
 queue = "pipeline-process"
 binding = "PIPELINE_QUEUE"
 
+# From triage: hold for human
+[[queues.producers]]
+queue = "ops-dlq"
+binding = "OPS_DLQ_QUEUE"
+
+# --- Workflows ---
+
+[[workflows]]
+name = "triage-workflow"
+binding = "TRIAGE_WORKFLOW"
+class_name = "TriageWorkflow"
+
 # --- Service Bindings (external only) ---
 
 # Act needs connector for tool write-back (→ integratewise-connector)
@@ -80,6 +127,10 @@ service = "integratewise-intelligence"  # Self-reference: Govern runs in this wo
 binding = "D1"
 database_name = "integratewise-spine-cache"
 database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
+
+[[ai_search_namespaces]]
+binding = "AI_SEARCH"
+namespace = "78ab8312-64c9-4a95-a556-3e69e8e64008"
 
 [vars]
 ENABLE_SIGNALS = "true"
@@ -152,6 +203,49 @@ secret_name = "SUPABASE_URL"
 binding = "SUPABASE_SERVICE_ROLE_KEY"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "SUPABASE_SERVICE_ROLE_KEY"
+
+[[env.production.secrets_store_secrets]]
+binding = "GITHUB_TOKEN"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "GITHUB_TOKEN"
+
+[[env.production.secrets_store_secrets]]
+binding = "OPENAI_API_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "OPENAI_API_KEY"
+
+[[env.production.secrets_store_secrets]]
+binding = "GOOGLE_API_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "GOOGLE_API_KEY"
+
+[[env.production.secrets_store_secrets]]
+binding = "VERCEL_TOKEN"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "VERCEL_TOKEN"
+
+[[env.production.secrets_store_secrets]]
+binding = "XAI_API_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "XAI_API_KEY"
+
+[[env.production.secrets_store_secrets]]
+binding = "OPENROUTER_API_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "OPENROUTER_API_KEY"
+
+[[env.production.secrets_store_secrets]]
+binding = "OPENCODE_API_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "OPENCODE_API_KEY"
+
+[[env.production.services]]
+binding = "MCP"
+service = "integratewise-mcp-connector"
+
+[[env.production.ai_search_namespaces]]
+binding = "AI_SEARCH"
+namespace = "78ab8312-64c9-4a95-a556-3e69e8e64008"
 
 [env.production.vars]
 ENABLE_SIGNALS = "true"

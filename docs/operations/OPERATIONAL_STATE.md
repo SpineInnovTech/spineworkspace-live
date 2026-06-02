@@ -17,7 +17,7 @@
 | ------------- | --------------------------- | -------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | gateway       | integratewise-gateway       | ✅ 200   | `https://gateway.integratewise.ai/`                                  | Custom domain WORKS. Documented as broken May 9. Fixed since.                                                |
 | think         | integratewise-think         | ✅ 200   | `https://integratewise-think.connect-a1b.workers.dev/health`         |                                                                                                              |
-| govern        | integratewise-govern        | ✅ 200   | `https://integratewise-govern.connect-a1b.workers.dev/health`        | Code expects `governance_policies` table. Table DOES NOT EXIST in Supabase.                                  |
+| govern        | integratewise-govern        | ✅ 200   | `https://integratewise-govern.connect-a1b.workers.dev/health`        | Code expects `governance_policies` table. Table DOES NOT EXIST in Spine DB.                                  |
 | knowledge     | integratewise-knowledge     | ✅ 200   | `https://integratewise-knowledge.connect-a1b.workers.dev/health`     |                                                                                                              |
 | mcp-connector | integratewise-mcp-connector | ✅ 200   | `https://integratewise-mcp-connector.connect-a1b.workers.dev/health` | 12 tools: kb._, figma._                                                                                      |
 | act           | integratewise-act           | ✅ 200   | `https://integratewise-act.connect-a1b.workers.dev/health`           |                                                                                                              |
@@ -37,9 +37,9 @@
 - **Wrangler status**: FAILS — token lacks `Account Settings:Read` or explicit `account_id`
 - **Blocker**: Cannot deploy updates until `account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"` is added to wrangler.toml files
 
-### 1.3 Supabase (Org Memory Truth)
+### 1.3 Spine DB (Org Memory Truth)
 
-- **URL**: `https://hrrbciljsqxnmuwwnrnt.supabase.co`
+- **URL**: `https://hrrbciljsqxnmuwwnrnt.spineDb.co`
 - **Auth**: Valid (service_role key works)
 - **Tenants**: 0 rows
 - **Tables that EXIST**: `actions` (0 rows), `entities` (0 rows), `tenant_products` (0 rows)
@@ -51,11 +51,11 @@
 - **Migrations in repo**: 79 SQL files (latest: `079_connectors_table_and_schema_unification.sql`)
 - **Migrations applied**: UNKNOWN — no `__drizzle_migrations` or tracking table visible via REST
 
-### 1.4 Memory Layer (Supabase)
+### 1.4 Memory Layer (Spine DB)
 
 - **Schema**: `memory.*` — `conversational_memory`, `org_memory`, `personal_memory`
 - **Status**: Live — `conversational_memory` and `org_memory` active with pgvector
-- **Note**: CouchDB removed. Supabase is the sole memory store.
+- **Note**: CouchDB removed. Spine DB is the sole memory store.
 
 ### 1.5 Hostinger VPS (Runtime Plane)
 
@@ -79,7 +79,7 @@
 - **Status**: RUNNING (Python processes active)
 - **Provider**: GitHub Copilot (`claude-sonnet-4.6`) — NOT OpenRouter
 - **Config**: `~/.hermes/config.yaml`
-- **MCP servers RUNNING**: coda, google-workspace, supabase, figma, context7, playwright, github
+- **MCP servers RUNNING**: coda, google-workspace, spineDb, figma, context7, playwright, github
 - **MCP servers FAILING**: `integratewise`, `cloudflare` — permanent connection failures
 - **Last cron**: `iw-library-sync` completed 2026-05-17 01:09
 - **OpenRouter key**: Commented out in `~/.hermes/.env` (Hermes uses Copilot)
@@ -136,8 +136,8 @@
 
 ### 4.2 What's Broken
 
-- `governance_policies` table DOES NOT EXIST in Supabase
-- `governance_rules` table DOES NOT EXIST in Supabase
+- `governance_policies` table DOES NOT EXIST in Spine DB
+- `governance_rules` table DOES NOT EXIST in Spine DB
 - Zero policies seeded
 - Default rules exist in-memory only (in `policies.ts`)
 
@@ -168,15 +168,15 @@
 | 10  | MCP `integratewise` connected | May 12 CONSOLIDATION | ❌ PERMANENTLY FAILING                              | May 17         | Never        | Twin May 17 |
 | 11  | MCP `cloudflare` connected    | Assumed              | ❌ PERMANENTLY FAILING                              | May 17         | Never        | Twin May 17 |
 | 12  | OpenCode running              | Not documented       | ✅ RUNNING (5h+)                                    | May 17         | N/A          | Twin May 17 |
-| 13  | Tenants in Supabase           | Assumed              | ❌ 0 rows                                           | May 17         | N/A          | Twin May 17 |
-| 14  | Actions in Supabase           | Assumed              | ✅ 0 rows (table exists)                            | May 17         | N/A          | Twin May 17 |
+| 13  | Tenants in Spine DB           | Assumed              | ❌ 0 rows                                           | May 17         | N/A          | Twin May 17 |
+| 14  | Actions in Spine DB           | Assumed              | ✅ 0 rows (table exists)                            | May 17         | N/A          | Twin May 17 |
 
 ---
 
 ## 6. Immediate Actions (Twin-Authorized)
 
 1. **Add `account_id` to all wrangler.toml** → Restore deployment capability
-2. **Run missing Supabase migrations** → `governance_policies`, `governance_rules`, `spine_blocks`, `twin_insights`
+2. **Run missing Spine DB migrations** → `governance_policies`, `governance_rules`, `spine_blocks`, `twin_insights`
 3. **Seed governance policies** → Move `defaultRules` from `policies.ts` into database
 4. **Fix Hermes MCP connections** → Diagnose why `integratewise` and `cloudflare` MCP servers fail
 5. **Determine OpenCode purpose** → Either integrate, document, or terminate
@@ -190,7 +190,7 @@
 Every Twin session MUST:
 
 1. Check all 12 worker health endpoints
-2. Verify Supabase schema against `sql-migrations/`
+2. Verify Spine DB schema against `sql-migrations/`
 3. Check Hermes log for MCP failures
 4. Update this document with new drift findings
 5. Mark fixed items as resolved with date

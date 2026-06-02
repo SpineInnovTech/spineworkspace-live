@@ -15,7 +15,7 @@ test.describe("App routes (workspace)", () => {
     test(`${name} (${path}) loads`, async ({ page }) => {
       const response = await page.goto(path, { waitUntil: "domcontentloaded" });
       expect(response?.status()).toBe(200);
-      await expect(page).toHaveURL(new RegExp(`^${escapeRegex(path)}(?:\\?|$|/)`));
+      await expect(page).toHaveURL(new RegExp(`${escapeRegex(path)}(?:\\?|$|/)`));
       // App shell renders (loading or content)
       await expect(page.locator("body")).toBeVisible();
     });

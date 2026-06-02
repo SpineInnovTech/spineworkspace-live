@@ -33,14 +33,14 @@ Use older L1/L2 / workspace / knowledge-UI language in this file through that bo
 
 ---
 
-## ADR-2: Why Supabase (Not Raw Postgres / Firebase)
+## ADR-2: Why Spine DB (Not Raw Postgres / Firebase)
 
 - Row-Level Security (RLS) gives us tenant isolation without application-layer middleware.
 - Realtime subscriptions power the CSM Hub live-update feed without polling.
 - PostgREST auto-generates REST endpoints from schema — our "schema-as-backend-IP" principle.
 - Auth integrates with our Identity Resolution layer for HITL approval flows.
 
-**Decision:** Supabase is the persistence layer for Spine. Every entity write lands in Supabase with RLS enforcing workspace-level isolation. The schema itself encodes business logic (check constraints, triggers, computed columns), making the database the source of truth — not application code.
+**Decision:** Spine DB is the persistence layer for Spine. Every entity write lands in Spine DB with RLS enforcing workspace-level isolation. The schema itself encodes business logic (check constraints, triggers, computed columns), making the database the source of truth — not application code.
 
 ---
 
@@ -79,7 +79,7 @@ The Twin Trigger Engine never reads raw Spine tables. It reads the Entity 360 as
 | ---------- | --------------- | ------------------- | -------------- |
 | Owns       | Raw entity rows | Assembled profiles  | Trigger logic  |
 | Reads from | Queues          | Spine tables        | Entity 360 API |
-| Writes to  | Supabase        | Nothing (read-only) | Insight store  |
+| Writes to  | Spine DB        | Nothing (read-only) | Insight store  |
 
 This boundary ensures the Twin cannot corrupt source data and always reasons over a consistent, assembled entity — not partial writes.
 
@@ -102,7 +102,7 @@ Flow C (Twin → Insight → UI) is a read-only reasoning path:
 | ADR                           | Date    | Status   | Owner        |
 | ----------------------------- | ------- | -------- | ------------ |
 | ADR-1 Cloudflare Workers      | 2025-01 | Accepted | Platform     |
-| ADR-2 Supabase                | 2025-01 | Accepted | Platform     |
+| ADR-2 Spine DB                | 2025-01 | Accepted | Platform     |
 | ADR-3 Schema-as-IP            | 2025-02 | Accepted | Architecture |
 | ADR-4 8-Stage Pipeline        | 2025-02 | Accepted | Architecture |
 | ADR-5 Entity 360 Read Surface | 2025-03 | Accepted | Architecture |

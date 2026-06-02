@@ -15,8 +15,13 @@ import thinkWorker from "../../think/src/index";
 import cognitiveBrain from "../../think/src/cognitive-brain";
 import actApp from "../../act/src/index";
 import governApp from "../../govern/src/index";
-import agentsApp from "../../agents/src/index";
+import agentsApp from "./agents/index";
+import { BulkCleanupSwarmWorkflow } from "./agents/bulk-swarm";
+import { TriageWorkflow } from "./workflows/triage-workflow";
 import { createSignalAnalyzer, SignalAnalyzeRequest } from "@integratewise/types";
+
+// Re-export Swarm and Triage workflows so Wrangler can bind to them
+export { BulkCleanupSwarmWorkflow, TriageWorkflow };
 
 type SignalQueueMessage = {
   signal_id?: string;
@@ -55,12 +60,16 @@ export interface Env {
   SUPABASE_URL: string;
   SUPABASE_SERVICE_ROLE_KEY: string;
   PIPELINE_QUEUE: Queue;
+  OPS_DLQ_QUEUE: Queue;
   CONNECTOR: Fetcher;
   WORKFLOW: Fetcher;
   KNOWLEDGE: Fetcher;
   GOVERN?: Fetcher; // Self-reference for Think → Govern routing
   PIPELINE?: Fetcher; // Act service: re-ingestion to pipeline (KT Note §11)
   D1: D1Database;
+  AGENT_COLONY: Workflow;
+  TRIAGE_WORKFLOW: Workflow;
+  AI_SEARCH: any; // Cloudflare AI Search bindings
   ENABLE_SIGNALS?: string;
   SERVICE_SECRET?: string;
 }
@@ -96,6 +105,68 @@ export default {
         }),
         { headers: { "Content-Type": "application/json" } }
       );
+    }
+
+    // Evolutionary Memory ingestion route
+    if (url.pathname === "/v1/memory/evolution" && request.method === "POST") {
+      const { uploadEvolutionaryMemory } = await import("./memory/evolutionary-memory");
+      try {
+        const body = await request.json();
+        await uploadEvolutionaryMemory(env, body as any);
+        return new Response(JSON.stringify({ success: true, message: "Evolutionary memory uploaded" }), {
+          status: 202,
+          headers: { "Content-Type": "application/json" }
+        });
+      } catch (err: any) {
+        return new Response(JSON.stringify({ error: err.message }), { status: 500 });
+      }
+    }
+
+    // Kanban Snapshot Trigger
+    if (url.pathname === "/v1/memory/kanban-snapshot" && request.method === "POST") {
+      try {
+        const tenantId = request.headers.get("x-tenant-id");
+        if (!tenantId) throw new Error("x-tenant-id required");
+        
+        // 1. Fetch all active tasks
+        const tasksResult = await env.D1.prepare("SELECT * FROM task_data WHERE status != 'completed'").all();
+          
+        const tasks = tasksResult.results.map((row: any) => {
+          try { return JSON.parse(row.data); } catch { return { name: row.name, id: row.id, status: row.status }; }
+        });
+        
+        // 2. Format into Kanban markdown
+        const grouped: Record<string, any[]> = { todo: [], in_progress: [], blocked: [] };
+        tasks.forEach(t => {
+           if (t.status === 'blocked') grouped.blocked.push(t);
+           else if (t.status === 'active' || t.status === 'in_progress') grouped.in_progress.push(t);
+           else grouped.todo.push(t);
+        });
+        
+        let md = `## Kanban Snapshot\\n\\n`;
+        md += `### Blocked\\n` + grouped.blocked.map(t => `- [ ] ${t.name} (ID: ${t.id})`).join('\\n') + `\\n\\n`;
+        md += `### In Progress\\n` + grouped.in_progress.map(t => `- [/] ${t.name} (ID: ${t.id})`).join('\\n') + `\\n\\n`;
+        md += `### To Do\\n` + grouped.todo.map(t => `- [ ] ${t.name} (ID: ${t.id})`).join('\\n') + `\\n`;
+        
+        // 3. Upload to Evolutionary Memory
+        const { uploadEvolutionaryMemory } = await import("./memory/evolutionary-memory");
+        await uploadEvolutionaryMemory(env, {
+            type: "kanban_snapshot",
+            topicKey: `kanban_snapshot`,
+            topicTitle: `Kanban State`,
+            tenantId: tenantId,
+            eventTitle: `Snapshot Taken`,
+            content: md,
+            sessionSource: "system_cron"
+        });
+        
+        return new Response(JSON.stringify({ success: true, message: "Kanban snapshot compiled" }), {
+          status: 202,
+          headers: { "Content-Type": "application/json" }
+        });
+      } catch (err: any) {
+        return new Response(JSON.stringify({ error: err.message }), { status: 500 });
+      }
     }
 
     // Route to sub-service based on URL path
@@ -137,6 +208,22 @@ export default {
       url.pathname.startsWith("/v1/ops/")
     ) {
       return handleOps(request, env);
+    }
+
+    // Swarm routes: /v1/swarm/* — Bulk Data Cleanup
+    if (
+      url.pathname === "/v1/swarm" ||
+      url.pathname.startsWith("/v1/swarm/")
+    ) {
+      return handleSwarm(request, env);
+    }
+
+    // Triage routes: /v1/triage/* — Autonomous Triage Workflow
+    if (
+      url.pathname === "/v1/triage" ||
+      url.pathname.startsWith("/v1/triage/")
+    ) {
+      return handleTriage(request, env);
     }
 
     // Knowledge routes: /v1/knowledge/* — edge-fast reads from D1 org_memory
@@ -1119,6 +1206,96 @@ async function handleMemory(request: Request, env: Env): Promise<Response> {
     status: 404,
     headers: { "Content-Type": "application/json" },
   });
+}
+
+// ============================================================================
+// Swarm Handler — Bulk Data Cleanup Initial Loads
+// ============================================================================
+async function handleSwarm(request: Request, env: Env): Promise<Response> {
+  const url = new URL(request.url);
+  const tenantId = request.headers.get("x-tenant-id");
+
+  if (!tenantId) {
+    return new Response(JSON.stringify({ error: "x-tenant-id required" }), { status: 400 });
+  }
+
+  if (url.pathname === "/v1/swarm/bulk-load" && request.method === "POST") {
+    try {
+      const body = await request.json().catch(() => ({})) as any;
+      if (!body.records || !Array.isArray(body.records)) {
+        return new Response(JSON.stringify({ error: "records array required" }), { status: 400 });
+      }
+
+      const taskId = `bulk-${Date.now().toString(36)}`;
+      const instance = await env.AGENT_COLONY.create({
+        id: taskId,
+        params: {
+          taskId,
+          tenantId,
+          userId: request.headers.get("x-user-id") || "system",
+          sourceType: body.sourceType || "unknown",
+          records: body.records,
+          lineageId: request.headers.get("x-correlation-id") || taskId
+        }
+      });
+
+      return new Response(JSON.stringify({ success: true, taskId, instanceId: instance.id }), {
+        status: 202,
+        headers: { "Content-Type": "application/json" }
+      });
+    } catch (err: any) {
+      return new Response(JSON.stringify({ error: "Swarm failed", message: err.message }), { status: 500 });
+    }
+  }
+
+  return new Response(JSON.stringify({ error: "Not found" }), { status: 404 });
+}
+
+// ============================================================================
+// Triage Workflow Handler — Entry point for Autonomous Cognitive Triage
+// ============================================================================
+async function handleTriage(request: Request, env: any): Promise<Response> {
+  const url = new URL(request.url);
+  const tenantId = request.headers.get("x-tenant-id");
+
+  if (!tenantId) {
+    return new Response(JSON.stringify({ error: "x-tenant-id required" }), { status: 400 });
+  }
+
+  if (url.pathname === "/v1/triage/submit" && request.method === "POST") {
+    try {
+      const body = await request.json().catch(() => ({})) as any;
+      if (!body.payload) {
+        return new Response(JSON.stringify({ error: "payload required" }), { status: 400 });
+      }
+
+      const taskId = `triage-${Date.now().toString(36)}`;
+      
+      // Trigger the durable Cloudflare Workflow
+      const instance = await env.TRIAGE_WORKFLOW.create({
+        id: taskId,
+        params: {
+          taskId,
+          tenantId,
+          payload: body.payload
+        }
+      });
+
+      return new Response(JSON.stringify({ 
+        success: true, 
+        message: "Triage workflow initiated",
+        taskId, 
+        workflowId: instance.id 
+      }), {
+        status: 202,
+        headers: { "Content-Type": "application/json" }
+      });
+    } catch (err: any) {
+      return new Response(JSON.stringify({ error: "Triage submission failed", message: err.message }), { status: 500 });
+    }
+  }
+
+  return new Response(JSON.stringify({ error: "Not found" }), { status: 404 });
 }
 
 // ============================================================================

@@ -80,7 +80,7 @@ The Knowledge service consolidates memories via Durable Object (`MemoryConsolida
 Entity 360 Memory layer fetches from:
 
 - `GET /v1/memories?entity_id=X` on Knowledge service
-- Falls back to Supabase `ai_memories` table
+- Falls back to Spine DB `ai_memories` table
 - Twin trigger `memory_conflict` detects low-confidence decisions
 
 ## Twin Memory Triggers

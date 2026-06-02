@@ -5,32 +5,12 @@ compatibility_date = "2024-12-01"
 compatibility_flags = ["nodejs_compat"]
 
 # Secrets from Cloudflare Secrets Store — replace 1fd83fc5881e4cd296ae3c2fbe80693c (see docs/SECRETS_STORE_SETUP.md)
-[[secrets_store_secrets]]
-binding = "GITHUB_WEBHOOK_SECRET"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "GITHUB_WEBHOOK_SECRET"
 
-[[secrets_store_secrets]]
-binding = "HUBSPOT_WEBHOOK_SECRET"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "HUBSPOT_WEBHOOK_SECRET"
+[[services]]
+binding = "MCP"
+service = "integratewise-mcp-connector"
 
-[[secrets_store_secrets]]
-binding = "SALESFORCE_WEBHOOK_SECRET"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "SALESFORCE_WEBHOOK_SECRET"
 
-[[secrets_store_secrets]]
-binding = "STRIPE_WEBHOOK_SECRET"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "STRIPE_WEBHOOK_SECRET"
-
-[[secrets_store_secrets]]
-binding = "SLACK_SIGNING_SECRET"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "SLACK_SIGNING_SECRET"
-
-# Service bindings
 [[services]]
 binding = "BFF"
 service = "integratewise-bff"
@@ -38,6 +18,10 @@ service = "integratewise-bff"
 [[services]]
 binding = "CONNECTOR"
 service = "integratewise-connector"
+
+[[services]]
+binding = "FOLDER_WATCHER"
+service = "integratewise-folder-watcher"
 
 # Pipeline queue — webhook data enters the 8-stage normalization pipeline
 [[queues.producers]]
@@ -62,6 +46,9 @@ service = "integratewise-bff-staging"
 [[env.staging.services]]
 binding = "CONNECTOR"
 service = "integratewise-connector-staging"
+[[env.staging.services]]
+binding = "FOLDER_WATCHER"
+service = "integratewise-folder-watcher-staging"
 [[env.staging.kv_namespaces]]
 binding = "CONNECTOR_STATUS"
 id = "f7a3d773ff2841f7954d3cfeae82594f"
@@ -71,12 +58,20 @@ ENVIRONMENT = "staging"
 [env.production]
 name = "integratewise-webhook-ingress"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
+
+[[env.production.routes]]
+pattern = "ingress.integratewise.ai"
+custom_domain = true
+
 [[env.production.services]]
 binding = "BFF"
 service = "integratewise-bff"
 [[env.production.services]]
 binding = "CONNECTOR"
 service = "integratewise-connector"
+[[env.production.services]]
+binding = "FOLDER_WATCHER"
+service = "integratewise-folder-watcher"
 [[env.production.kv_namespaces]]
 binding = "CONNECTOR_STATUS"
 id = "f7a3d773ff2841f7954d3cfeae82594f"
@@ -86,3 +81,8 @@ ENVIRONMENT = "production"
 [dev]
 inspector_port = 9259
 port = 8799
+
+[[routes]]
+pattern = "ingress.integratewise.ai"
+custom_domain = true
+

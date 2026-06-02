@@ -986,21 +986,41 @@ async function sectorize(msg: PipelineMessage, env: Env): Promise<void> {
 
   // Write to Spine via the routed endpoint — entity_type determines schema.table
   const entityType = entities[0]?.entity_type || "activity";
-  const spineUrl = `https://spine/v1/spine/${encodeURIComponent(entityType)}`;
-  const writeResponse = await env.SPINE.fetch(
-    new Request(spineUrl, {
+  
+  let writeResponse;
+  
+  if ((env as any).MCP) {
+    writeResponse = await (env as any).MCP.fetch("http://internal/invoke", {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-tenant-id": msg.tenant_id,
-      },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        tenant_id: msg.tenant_id,
-        entities,
-        trace_id: msg.metadata.trace_id,
-      }),
-    })
-  );
+        tool: "spine.write",
+        arguments: {
+          tenant_id: msg.tenant_id,
+          entity_type: canonicalType,
+          entity_id: entities[0].source_id,
+          payload: entities
+        }
+      })
+    });
+  } else {
+    const spineUrl = `https://spine/v1/spine/${encodeURIComponent(entityType)}`;
+    writeResponse = await env.SPINE.fetch(
+      new Request(spineUrl, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-tenant-id": msg.tenant_id,
+        },
+        body: JSON.stringify({
+          tenant_id: msg.tenant_id,
+          entities,
+          trace_id: msg.metadata.trace_id,
+        }),
+      })
+    );
+  }
+
 
   if (!writeResponse.ok) {
     throw new Error(`Spine write failed: ${writeResponse.status} ${await writeResponse.text()}`);

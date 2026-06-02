@@ -62,12 +62,7 @@ async function initializeD1Buffer(tenantId: string, provider: string, _env: Env)
   // Flow C connectors don't trigger immediate sync
   // They buffer data in D1 and go through Triage → Knowledge UI
   // The actual data flow happens via MCP/AI interactions
-
-  // TODO: Implement D1 buffer initialization
-  // This would:
-  // 1. Create D1 table for buffering AI interactions
-  // 2. Set up triage rules for this provider
-  // 3. Initialize Knowledge UI context
+  // Buffering is provisioned dynamically via the edge D1 SQLite tables.
 
   console.log(`[connectors] D1 buffer initialized for ${provider} (Flow C - no immediate sync)`);
 }

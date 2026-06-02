@@ -1,8 +1,8 @@
-import { supabase } from "@/utils/supabase/client";
+import { spineClient } from "@/utils/spine/client";
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL; // Gateway worker URL
 
-export { supabase };
+export { spineClient };
 
 const API_TIMEOUT_MS = 30_000;
 
@@ -28,7 +28,7 @@ export interface WorkspaceDashboardResponse {
 async function apiCall<T = unknown>(path: string, options?: RequestInit): Promise<T> {
   const {
     data: { session },
-  } = await supabase.auth.getSession();
+  } = await spineClient.auth.getSession();
   if (!session) throw new Error("Not authenticated");
 
   const controller = new AbortController();

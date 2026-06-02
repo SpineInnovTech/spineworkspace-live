@@ -10,7 +10,7 @@
 
 ## Executive Summary
 
-This document traces the **actual implementation** of the complete data flow in IntegrateWise, from user interaction in the React frontend through the Gateway Worker, service layer, 8-stage normalization pipeline, to the canonical Spine in Supabase PostgreSQL.
+This document traces the **actual implementation** of the complete data flow in IntegrateWise, from user interaction in the React frontend through the Gateway Worker, service layer, 8-stage normalization pipeline, to the canonical Spine in Spine DB PostgreSQL.
 
 **Key Finding**: The system implements a **schema-driven, HITL-gated, sanity-checked** architecture where:
 
@@ -39,7 +39,7 @@ login → signup → provisioning → onboarding (L0) → loading → workspace 
 
 **Auth Implementation**:
 
-- **Supabase PKCE** with Google SSO, GitHub SSO, email/password
+- **Spine DB PKCE** with Google SSO, GitHub SSO, email/password
 - **Session Restore**: Auto-detects returning users via `user_metadata.onboarding_complete`
 - **Tenant Provisioning**: Refreshes session until `app_metadata.tenant_id` appears (DB trigger writes it)
 - **Onboarding Gate**: New users go through 6-step OnboardingFlow before workspace access
@@ -57,7 +57,7 @@ initApiClient({
 
 **Headers Injected on Every Request**:
 
-- `Authorization: Bearer <JWT>` — Supabase session token
+- `Authorization: Bearer <JWT>` — Spine DB session token
 - `x-tenant-id` — Tenant isolation
 - `x-user-id` — OAuth state binding + connector callback
 - `x-view-context` — Active workspace domain (CTX_CS, CTX_SALES, etc.)
@@ -470,7 +470,7 @@ async function getSchemaEntityTypes(
   connector: string
 ): Promise<string[]> {
   const { neon } = await import("@neondatabase/serverless");
-  const sql = neon(env.DATABASE_URL);
+  const sql = neon(env.SPINE_URL);
 
   const rows = await sql`
     SELECT connector_configs, allowed_entity_types
@@ -762,8 +762,8 @@ case "analyze": {
 
   // Resolve both old and new schema formats for compatibility
   const resolvedSchema = await resolveTenantAdaptiveSchema({
-    supabaseUrl: env.SUPABASE_URL,
-    serviceRoleKey: env.SUPABASE_SERVICE_ROLE_KEY,
+    spineDbUrl: env.SPINE_URL,
+    serviceRoleKey: env.SPINE_ANON_KEY,
     tenantId: msg.tenant_id,
   });
 
@@ -1154,11 +1154,11 @@ async function detectPotentialDuplicates(msg: PipelineMessage, env: Env): Promis
 
   if (matches.results && matches.results.length > 0) {
     // Create merge_candidate record for HITL review
-    const { createClient } = await import("@supabase/supabase-js");
-    const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
+    const { createClient } = await import("@spineDb/spineDb-js");
+    const spineDb = createClient(env.SPINE_URL, env.SPINE_ANON_KEY);
 
     for (const match of matches.results) {
-      await supabase.from("merge_candidates").insert({
+      await spineDb.from("merge_candidates").insert({
         id: crypto.randomUUID(),
         tenant_id: tenantId,
         entity_type: entityType,
@@ -1201,8 +1201,8 @@ async function sectorize(msg: PipelineMessage, env: Env): Promise<void> {
   }
 
   // Write to domain-specific Spine table
-  const { createClient } = await import("@supabase/supabase-js");
-  const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, {
+  const { createClient } = await import("@spineDb/spineDb-js");
+  const spineDb = createClient(env.SPINE_URL, env.SPINE_ANON_KEY, {
     db: { schema: target.schema },
   });
 
@@ -1216,7 +1216,7 @@ async function sectorize(msg: PipelineMessage, env: Env): Promise<void> {
     updated_at: new Date().toISOString(),
   };
 
-  const { error } = await supabase.from(target.table).upsert(spineRecord, {
+  const { error } = await spineDb.from(target.table).upsert(spineRecord, {
     onConflict: target.pk,
   });
 
@@ -1344,7 +1344,7 @@ async function fetchTypedSpineRows(
   const hasFilters = Object.keys(filters).length > 0;
 
   if (target) {
-    const schemaClient = getSupabase(env, tenantId, target.schema);
+    const schemaClient = getSpine DB(env, tenantId, target.schema);
 
     if (hasFilters) {
       try {
@@ -1404,7 +1404,7 @@ async function fetchTypedSpineRows(
   }
 
   // Fallback to public.entities
-  const publicClient = getSupabase(env, tenantId);
+  const publicClient = getSpine DB(env, tenantId);
   let query: any = publicClient
     .from("entities")
     .select("*", { count: "exact" })
@@ -1478,7 +1478,7 @@ async function fetchTypedSpineRows(
 5. CONNECTOR SERVICE (OAuth Callback)
    ↓
    Exchanges code for access_token + refresh_token
-   Writes to Supabase connectors table (encrypted tokens)
+   Writes to Spine DB connectors table (encrypted tokens)
    Triggers creamy sync via LOADER service
    ↓
 
@@ -1509,11 +1509,11 @@ async function fetchTypedSpineRows(
    ↓
    Resolves Spine target: getSpineTarget(entityType)
    → Returns { schema: "account_success", table: "accounts", pk: "account_id" }
-   Writes to Supabase: account_success.accounts
+   Writes to Spine DB: account_success.accounts
    Enqueues downstream: ACCELERATOR_QUEUE, INTELLIGENCE_QUEUE
    ↓
 
-9. SPINE SSOT (Supabase PostgreSQL)
+9. SPINE SSOT (Spine DB PostgreSQL)
    ↓
    Canonical truth stored in domain-specific schema
    account_success.accounts, revenue_operations.opportunities, etc.
@@ -1521,7 +1521,7 @@ async function fetchTypedSpineRows(
 
 10. FRONTEND REFRESH (Real-time or Polling)
     ↓
-    Supabase Realtime subscription OR polling via pipeline.entities()
+    Spine DB Realtime subscription OR polling via pipeline.entities()
     → GET /api/v1/pipeline/entities?type=account
     Gateway → Pipeline → fetchTypedSpineRows()
     Returns normalized entities to frontend
@@ -1538,7 +1538,7 @@ async function fetchTypedSpineRows(
 
 **2. Pipeline is the ONLY Spine Writer (Fortress Pattern)**
 
-- ✅ Pipeline service has exclusive Supabase credentials
+- ✅ Pipeline service has exclusive Spine DB credentials
 - ✅ All other services read via Pipeline HTTP API
 - ✅ No service bypasses the 8-stage normalizer
 
@@ -1580,7 +1580,7 @@ async function fetchTypedSpineRows(
 
 ## 8. Data Schemas and Tables
 
-### 8.1 Supabase Schemas
+### 8.1 Spine DB Schemas
 
 **Domain-Specific Schemas** (Spine SSOT):
 
@@ -1721,9 +1721,9 @@ async function writeQuarantine(
   reasonCode: QuarantineReasonCode,
   reasonDetail?: string
 ): Promise<void> {
-  const { createClient } = await import("@supabase/supabase-js");
-  const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
-  await supabase.from("pipeline_quarantine").insert({
+  const { createClient } = await import("@spineDb/spineDb-js");
+  const spineDb = createClient(env.SPINE_URL, env.SPINE_ANON_KEY);
+  await spineDb.from("pipeline_quarantine").insert({
     id: crypto.randomUUID(),
     tenant_id: msg.tenant_id,
     provider: msg.source || "unknown",
@@ -1806,13 +1806,13 @@ async function logPipelineStep(
 
 ### 11.1 Authentication Flow
 
-**Supabase PKCE** (Proof Key for Code Exchange):
+**Spine DB PKCE** (Proof Key for Code Exchange):
 
 ```typescript
 // 1. User initiates login
 await auth.signIn(email, password);
 
-// 2. Supabase returns JWT with user_metadata
+// 2. Spine DB returns JWT with user_metadata
 const user = {
   id: "uuid",
   email: "user@example.com",
@@ -1835,16 +1835,16 @@ const user = {
 // 1. User clicks "Sign in with Google"
 await auth.signInWithGoogle();
 
-// 2. Supabase redirects to Google OAuth
+// 2. Spine DB redirects to Google OAuth
 // 3. User approves, Google redirects back with code
-// 4. Supabase exchanges code for JWT
+// 4. Spine DB exchanges code for JWT
 // 5. Frontend receives JWT with user_metadata
 // 6. Provisioning loop waits for tenant_id to appear in JWT
 ```
 
 ### 11.2 Tenant Isolation
 
-**Row-Level Security (RLS)** in Supabase:
+**Row-Level Security (RLS)** in Spine DB:
 
 ```sql
 -- All Spine tables have RLS enabled
@@ -1853,8 +1853,8 @@ CREATE POLICY "tenant_isolation" ON account_success.accounts
   USING (tenant_id = current_setting('request.jwt.claims')::json->>'tenant_id');
 
 -- Gateway injects x-tenant-id header
--- Supabase client uses it for RLS enforcement
-const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, {
+-- Spine DB client uses it for RLS enforcement
+const spineDb = createClient(env.SPINE_URL, env.SPINE_ANON_KEY, {
   global: { headers: { "x-tenant-id": tenantId } },
   db: { schema },
 });
@@ -1917,8 +1917,8 @@ await env.RATE_LIMITS.put(aiRateKey, String(currentAiCount + 1), { expirationTtl
 
 ```bash
 VITE_API_BASE_URL=https://gateway.integratewise.ai
-VITE_SUPABASE_URL=https://<project>.supabase.co
-VITE_SUPABASE_ANON_KEY=<anon_key>
+VITE_SPINE_URL=https://<project>.spineDb.co
+VITE_SPINE_ANON_KEY=<anon_key>
 ```
 
 ### 12.2 Worker Deployment (Cloudflare Workers)

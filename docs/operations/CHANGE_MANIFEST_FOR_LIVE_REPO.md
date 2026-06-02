@@ -25,7 +25,7 @@
 | 1   | Fixed TypeScript strict mode errors across services        | `services/*/tsconfig.json`                                       | `fix: enable strict mode and resolve type errors`       |
 | 2   | Resolved pnpm workspace dependency conflicts               | `pnpm-workspace.yaml`, `package.json`                            | `fix: resolve workspace dependency hoisting conflicts`  |
 | 3   | Fixed Cloudflare Worker bundling for ESM modules           | `services/*/wrangler.toml`                                       | `fix: configure ESM module resolution for Workers`      |
-| 4   | Corrected Supabase RLS policies for multi-tenant isolation | `supabase/migrations/*.sql`                                      | `fix: tighten RLS policies for workspace isolation`     |
+| 4   | Corrected Spine DB RLS policies for multi-tenant isolation | `spineDb/migrations/*.sql`                                      | `fix: tighten RLS policies for workspace isolation`     |
 | 5   | Fixed environment variable loading in Worker bindings      | `services/*/wrangler.toml`, `.env.example`                       | `fix: bind env vars correctly in wrangler config`       |
 | 6   | Resolved Cloudflare Queue binding mismatches               | `services/router/wrangler.toml`, `services/writer/wrangler.toml` | `fix: align queue binding names across pipeline stages` |
 

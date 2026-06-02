@@ -153,6 +153,58 @@ async function fetchApprovedMemories(
 // ============================================================================
 
 const TOOL_DEFINITIONS = [
+
+  {
+    name: "pipeline.ingest",
+    description: "Ingest a raw entity into the IntegrateWise Normalizer pipeline (Stage 1).",
+    permissions: ["Admin"],
+    input_schema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["tenant_id", "source", "source_type", "payload"],
+      properties: {
+        tenant_id: { type: "string", minLength: 1 },
+        source: { type: "string" },
+        source_type: { type: "string", enum: ["loader_creamy", "loader_delta", "loader_full", "webhook", "manual"] },
+        payload: { type: "object", additionalProperties: true },
+      },
+    },
+    output_schema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["status", "message_id"],
+      properties: {
+        status: { type: "string" },
+        message_id: { type: "string" },
+      },
+    },
+  },
+  {
+    name: "spine.write",
+    description: "Write a fully normalized entity to the Spine (Stage 8).",
+    permissions: ["Admin"],
+    input_schema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["tenant_id", "entity_type", "entity_id", "payload"],
+      properties: {
+        tenant_id: { type: "string", minLength: 1 },
+        entity_type: { type: "string" },
+        entity_id: { type: "string" },
+        payload: { type: "object", additionalProperties: true },
+      },
+    },
+    output_schema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["status", "entity_id"],
+      properties: {
+        status: { type: "string" },
+        entity_id: { type: "string" },
+      },
+    },
+  },
+
   {
     name: "kb.write_session_summary",
     description:

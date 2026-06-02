@@ -445,7 +445,7 @@ export function useGatewayHealth() {
 
 // ─── Execution Status (direct Supabase read from actions table) ─────────────
 
-import { supabase } from "@/utils/supabase/client";
+import { spineClient } from "@/utils/spine/client";
 import type { ExecutionRun } from "@/components/l2/approvals/execution-status-card";
 
 /**
@@ -454,8 +454,7 @@ import type { ExecutionRun } from "@/components/l2/approvals/execution-status-ca
  * Returns data shaped as ExecutionRun[] for the ExecutionStatusCard component.
  */
 async function fetchExecutionRuns(limit = 20): Promise<ExecutionRun[]> {
-  const { data, error } = await supabase
-    .from("actions")
+  const { data, error } = await spineClient.from("actions")
     .select(
       "id, title, description, action_type, type, status, payload, parameters, priority, created_at, executed_at, approved_by, situation_id"
     )

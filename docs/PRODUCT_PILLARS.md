@@ -130,8 +130,8 @@ AUDIT TRAIL:
 SECURITY:
   Personal memory: hard boundary — only you can read it
   Org memory: RLS — tenant isolation enforced
-  All writes: CF Worker → Triage Bot → Supabase (no direct DB access)
-  Supabase REST disabled. Anon key revoked.
+  All writes: CF Worker → Triage Bot → Spine DB (no direct DB access)
+  Spine DB REST disabled. Anon key revoked.
 ```
 
 **How it works:** The Governance Rail sits between cognition and execution. Every proposal passes through it. The Triage Bot scores confidence, checks for conflicts, routes to the right approval level. The audit log is written before the action executes — not after. Lineage is immutable.
@@ -290,7 +290,7 @@ User's Agentic Claw:
 | Component          | Role                                                                          |
 | ------------------ | ----------------------------------------------------------------------------- |
 | CF Workers (22+)   | Stateless workflows, globally distributed                                     |
-| Supabase           | Durable truth (memory.\*, RLS, pgvector)                                      |
+| Spine DB           | Durable truth (memory.\*, RLS, pgvector)                                      |
 | CF D1              | Read-only Spine mirror                                                        |
 | CF KV              | Hot cache (TTL 60–300s)                                                       |
 | CF Queues (6)      | Async work (pipeline, knowledge, accelerator, intelligence, ops-dlq, signals) |

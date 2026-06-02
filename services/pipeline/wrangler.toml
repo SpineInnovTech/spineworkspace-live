@@ -77,6 +77,11 @@ service = "integratewise-pipeline"
 binding = "BFF"
 service = "integratewise-bff"
 
+# Knowledge service binding — for creamy sync unstructured data writeback
+[[services]]
+binding = "KNOWLEDGE"
+service = "integratewise-knowledge"
+
 # --- D1 edge cache (from spine-v2) ---
 
 [[d1_databases]]
@@ -104,11 +109,18 @@ id = "e80ee409f5be4bf8a9556c0917c113e2"
 binding = "SCHEMA_CACHE"
 id = "18aa20dfeb304f0ba592d9070964dd31"
 
-# OPENROUTER_API_KEY for AI-powered sanity checks in Stage 7
-[[secrets_store_secrets]]
-binding = "OPENROUTER_API_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "OPENROUTER_API_KEY"
+
+
+
+[[services]]
+binding = "MCP"
+service = "integratewise-mcp-connector"
+
+# AI Search Namespace Binding (for Continuity Ledger Items API)
+[[ai_search_namespaces]]
+binding = "AI_SEARCH"
+namespace = "default"
+
 
 [vars]
 ENABLE_SIGNALS = "true"
@@ -121,6 +133,29 @@ account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 name = "integratewise-pipeline"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 
+[[env.production.routes]]
+pattern = "pipeline.integratewise.ai"
+custom_domain = true
+
 [dev]
 inspector_port = 9254
 port = 8794
+
+[[routes]]
+pattern = "pipeline.integratewise.ai"
+custom_domain = true
+
+[[secrets_store_secrets]]
+binding = "OPENROUTER_API_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "OPENROUTER_API_KEY"
+
+[[tail_consumers]]
+service = "integratewise-telemetry"
+
+[[env.staging.tail_consumers]]
+service = "integratewise-telemetry-staging"
+
+
+
+

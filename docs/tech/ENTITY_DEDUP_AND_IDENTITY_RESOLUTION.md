@@ -67,7 +67,7 @@ When merged:
 
 1. Primary record kept as canonical
 2. Secondary record's unique fields merged (if merge_fields strategy)
-3. Merge logged to Supabase `audit_log`
+3. Merge logged to Spine DB `audit_log`
 4. Candidate status → "merged"
 
 ### Keep Separate

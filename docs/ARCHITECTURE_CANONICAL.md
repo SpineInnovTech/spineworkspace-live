@@ -105,7 +105,7 @@ This round trip is central to the architecture because continuity is only real w
 
 ## Spine
 
-The Spine is the core persistence layer of IntegrateWise. It is not a single database but a living record implemented as one logical memory layer across multiple physical storage systems, including Postgres, Redis, Cloudflare KV, Cloudflare R2, Cloudflare D1, and a Supabase-managed database that is accessed only through a Cloudflare Worker.
+The Spine is the core persistence layer of IntegrateWise. It is not a single database but a living record implemented as one logical memory layer across multiple physical storage systems, including Postgres, Redis, Cloudflare KV, Cloudflare R2, Cloudflare D1, and a Spine DB-managed database that is accessed only through a Cloudflare Worker.
 
 Different data types live in different storage layers according to their access patterns, but the architecture presents them as one coherent memory to every layer above. This is what allows the system to survive model switches, provider switches, and infrastructure changes without forcing the user to re-explain context.
 
@@ -165,7 +165,7 @@ User executes in their own stack
 
 ## Security and Control
 
-IntegrateWise's security posture follows enterprise integration patterns by default, including secure access paths, network isolation, governed data flows, secrets management, and restrictive exposure of managed services such as Supabase through Cloudflare Workers rather than public direct access. This means control is structural, not merely policy language layered on after the fact.
+IntegrateWise's security posture follows enterprise integration patterns by default, including secure access paths, network isolation, governed data flows, secrets management, and restrictive exposure of managed services such as Spine DB through Cloudflare Workers rather than public direct access. This means control is structural, not merely policy language layered on after the fact.
 
 The result is a system where nothing operational happens without approval, nothing becomes permanent memory without governance, and no memory is shared across trust boundaries unless a user or team deliberately chooses it.
 

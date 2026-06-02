@@ -134,8 +134,8 @@ chmod +x setup-platform-domain.sh
 1. ✅ Attach custom domain `platform.integratewise.ai` to `integratewise-admin` Worker
 2. ✅ Configure Cloudflare Access (email allowlist)
 3. ✅ Verify Worker has all necessary bindings:
-   - `SUPABASE_URL`
-   - `SUPABASE_SERVICE_ROLE_KEY`
+   - `SPINE_URL`
+   - `SPINE_ANON_KEY`
    - D1 binding: `CACHE_DB`
    - KV bindings: `CACHE`, `METRICS`, `CONNECTOR_STATUS`
    - Service bindings: `PIPELINE`, `INTELLIGENCE`, `KNOWLEDGE`

@@ -43,6 +43,7 @@ export interface Env {
   SYNC_SECRET?: string;
   TRIAGE_BOT_API_KEY?: string; // Triage Bot is the sole writer to memory
   SPINE_STORAGE: R2Bucket;
+  AI_SEARCH: any; // Cloudflare AI Search Namespace binding
 }
 
 type AnySupabaseClient = SupabaseClient<any, any, any, any, any>;
@@ -56,6 +57,52 @@ interface SchemaFieldRecord {
   data_type?: string;
   occurrence_count?: number;
   last_seen_at?: string;
+}
+
+/**
+ * Uploads a formatted Markdown continuity event to Cloudflare AI Search via the Items API.
+ * This acts as the First-Class Continuity Operator for the Twin.
+ */
+async function uploadContinuityEvent(env: Env, payload: any, tenantId: string): Promise<string> {
+  if (!env.AI_SEARCH) {
+    throw new Error("AI_SEARCH binding is not configured. Cannot write continuity event.");
+  }
+
+  // Use the specific instance we have configured
+  const instance = env.AI_SEARCH.get("integratewise-knowledge");
+
+  const timestamp = payload.timestamp || new Date().toISOString();
+  const type = payload.type || "event";
+  const agent = payload.agent || "system";
+  const entityId = payload.entity_id || "none";
+  const summary = payload.summary || "No summary provided";
+  
+  const id = `continuity-${timestamp.replace(/[:.]/g, "-")}-${Math.random().toString(36).substring(2, 9)}`;
+
+  // The markdown body gets indexed and embedded by AI Search automatically
+  const markdownContent = `
+# ${type.toUpperCase()}: ${summary}
+- Type: ${type}
+- Agent: ${agent}
+- Timestamp: ${timestamp}
+- Entity ID: ${entityId}
+- Tenant ID: ${tenantId}
+
+${payload.details || payload.rationale || payload.payload ? JSON.stringify(payload.details || payload.rationale || payload.payload, null, 2) : "No additional details."}
+`.trim();
+
+  // Upload to the built-in storage (fast indexing)
+  await instance.items.upload(`${id}.md`, markdownContent, {
+    metadata: {
+      type,
+      agent,
+      timestamp,
+      tenant_id: tenantId,
+      entity_id: entityId
+    }
+  });
+
+  return id;
 }
 
 const RESERVED_QUERY_KEYS = new Set(["type", "limit", "offset", "page", "filters"]);
@@ -1028,6 +1075,25 @@ export default {
       );
     }
 
+    // ── STRICT TENANT BOUNDARY GUARD ──
+    // The pipeline is the exclusive gateway to the Supabase SSOT.
+    // Except for internal system routes, EVERY request MUST have a valid tenant context.
+    const isInternalSystemRoute =
+      url.pathname.startsWith("/api/v1/memory") ||
+      url.pathname.startsWith("/api/v1/governance/");
+      
+    if (!isInternalSystemRoute) {
+      const tenantId = request.headers.get("x-tenant-id");
+      if (!tenantId) {
+        return new Response(
+          JSON.stringify({
+            error: "Missing x-tenant-id header. Pipeline boundary strictly requires tenant isolation.",
+          }),
+          { status: 401, headers: { "Content-Type": "application/json" } }
+        );
+      }
+    }
+
     // Entity 360: rewrite Gateway paths to spine-v2 internal paths
     if (
       url.pathname.startsWith("/api/v1/entity360") ||
@@ -1193,6 +1259,24 @@ export default {
     const compatResponse = await handleCompatSpineRoutes(request, env);
     if (compatResponse) {
       return compatResponse;
+    }
+
+    // ── Continuity Ledger (AI Search) ──
+    if (url.pathname === "/api/v1/continuity/ingest" && request.method === "POST") {
+      const tenantId = request.headers.get("x-tenant-id") || "";
+      if (!tenantId) return json({ error: "Missing tenant context" }, { status: 400 });
+
+      try {
+        const body = await request.json();
+        const id = await uploadContinuityEvent(env, body, tenantId);
+        return json({ 
+          success: true, 
+          id, 
+          message: "Continuity event successfully uploaded to AI Search index." 
+        });
+      } catch (err: any) {
+        return json({ error: err.message }, { status: 500 });
+      }
     }
 
     // ── Spine WRITE paths: intercept, delegate to spine-v2, then mirror to D1 edge ──

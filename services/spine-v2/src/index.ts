@@ -225,6 +225,9 @@ export const ENTITY_TYPE_TO_TABLE: Record<string, SpineTarget> = {
   bookmark: { schema: "spine", table: "bookmark", pk: "bookmark_id" },
   daily_reflection: { schema: "spine", table: "daily_reflection", pk: "reflection_id" },
 
+  // ── Memory ──
+  org_memory: { schema: "memory", table: "org_memory", pk: "id" },
+
   // ── Industry: SaaS ──
   product_usage: { schema: "industry_saas", table: "product_usage", pk: "usage_id" },
   subscription: { schema: "industry_saas", table: "subscription", pk: "subscription_id" },

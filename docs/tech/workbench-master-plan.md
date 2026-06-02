@@ -45,7 +45,7 @@ Canonical styling rule:
 | **ProjectedModules passthrough** — `useProjection()` → sidebar navigation filter | `workspace-shell-new.tsx` nav generation | 🔄 Needed |
 
 **Tool Absorption (Phase 1):**
-- **PostgreSQL** — truth layer fully utilized via direct Supabase RPC reads
+- **PostgreSQL** — truth layer fully utilized via direct Spine DB RPC reads
 - **Infisical** — secrets governance remains backend-only; no surface change yet
 
 ---
@@ -86,7 +86,7 @@ Canonical styling rule:
 - `components/workbench/panels/curation-card.tsx`
 
 **Tool Absorption (Phase 3):**
-- Supabase conversational_memory — continuity timelines visible in Timeline Stream
+- Spine DB conversational_memory — continuity timelines visible in Timeline Stream
 - **Agent Zero** — execution cards in Action Tiles (native-assisted stage)
 
 ---
@@ -130,7 +130,7 @@ Canonical styling rule:
 | **LiteLLM** | Model provenance, routing transparency | Governance Panel metadata | Integrated reference |
 | **Ollama** | Local-vs-cloud reasoning visibility | Twin provenance badges | Integrated reference |
 | **Agent Zero** | Visible execution cards, bounded task runs | Action Tiles, execution summaries | Native-assisted |
-| **Supabase memory.*** | Continuity timelines, memory-linked entities | Timeline Stream, memory attachments | Native-primary |
+| **Spine DB memory.*** | Continuity timelines, memory-linked entities | Timeline Stream, memory attachments | Native-primary |
 
 **New Components to Build:**
 - `components/workbench/panels/twin-chat-panel.tsx` (Open WebUI handoff, not shell replacement)
@@ -194,7 +194,7 @@ No custom pages. No custom CSS. No custom data fetching.
 | Tool | Current Stage | Target Stage | Phase |
 |------|---------------|--------------|-------|
 | PostgreSQL | Native-primary | Native-primary | 1 (complete) |
-| Supabase memory.* | Integrated reference | Native-primary | 3-4 |
+| Spine DB memory.* | Integrated reference | Native-primary | 3-4 |
 | Open WebUI | External Twin surface | Twin-primary / product-non-shell | 4-5 |
 | n8n | External only | Native-assisted | 4-5 |
 | Affine | External only | Native-assisted | 5 |

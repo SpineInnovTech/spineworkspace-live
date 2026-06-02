@@ -15,12 +15,19 @@
  */
 
 import { neon } from "@neondatabase/serverless";
+import { AIProvider } from "@integratewise/lib";
 
 interface TriageBotEnv {
   DB: D1Database;
   DATABASE_URL: string;
   AI?: Ai;
+  GITHUB_TOKEN?: string;
+  OPENAI_API_KEY?: string;
+  GOOGLE_API_KEY?: string;
+  VERCEL_TOKEN?: string;
+  XAI_API_KEY?: string;
   OPENROUTER_API_KEY?: string;
+  OPENCODE_API_KEY?: string;
   SLACK_BOT_TOKEN?: string;
   SLACK_TRIAGE_CHANNEL?: string;
 }
@@ -157,7 +164,7 @@ async function callWorkersAI(
 ): Promise<TriageExtraction[]> {
   const userMessage = `Here is the conversation to analyze:\n\n${conversationText.slice(0, 8000)}`;
 
-  // Cloudflare Workers AI — edge-native, no external API calls
+  // 1. Try Cloudflare Workers AI first (edge-native, no external API calls)
   if (env.AI) {
     try {
       const response = await env.AI.run("@cf/meta/llama-3.1-8b-instruct" as any, {
@@ -170,33 +177,34 @@ async function callWorkersAI(
       const parsed = parseExtractions((response as any).response || "");
       if (parsed.length > 0) return parsed;
     } catch (err) {
-      console.warn("[TriageBot] Workers AI failed, trying fallback:", err);
+      console.warn("[TriageBot] Workers AI failed, trying Universal Fallback:", err);
     }
   }
 
-  // OpenRouter fallback
-  if (env.OPENROUTER_API_KEY) {
+  // 2. Universal AI Fallback
+  const aiProvider = new AIProvider({
+    githubToken: env.GITHUB_TOKEN,
+    openaiApiKey: env.OPENAI_API_KEY,
+    googleApiKey: env.GOOGLE_API_KEY,
+    vercelToken: env.VERCEL_TOKEN,
+    xaiApiKey: env.XAI_API_KEY,
+    openrouterApiKey: env.OPENROUTER_API_KEY,
+    opencodeApiKey: env.OPENCODE_API_KEY,
+  });
+
+  if (aiProvider.isConfigured) {
     try {
-      const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${env.OPENROUTER_API_KEY}`,
-        },
-        body: JSON.stringify({
-          model: "meta-llama/llama-3.1-8b-instruct",
-          messages: [
-            { role: "system", content: EXTRACTION_PROMPT },
-            { role: "user", content: userMessage },
-          ],
-          max_tokens: 2000,
-          temperature: 0.3,
-        }),
+      const response = await aiProvider.complete([
+        { role: "system", content: EXTRACTION_PROMPT },
+        { role: "user", content: userMessage },
+      ], {
+        max_tokens: 2000,
       });
-      const data = (await response.json()) as any;
-      return parseExtractions(data.choices?.[0]?.message?.content || "");
-    } catch {
-      return [];
+      
+      const parsed = parseExtractions(response.content || "");
+      if (parsed.length > 0) return parsed;
+    } catch (err) {
+      console.error("[TriageBot] Universal AI Fallback failed:", err);
     }
   }
 

@@ -34,7 +34,7 @@ IntegrateWise is an operating environment, not a chatbot or dashboard. The imple
 | `integratewise-billing`         | Stripe + Razorpay                                                  | ✅ Live         |
 | `integratewise-tenants`         | Tenant management                                                  | ✅ Live         |
 | `integratewise-store`           | KV/D1 operations                                                   | ✅ Live         |
-| `integratewise-continuity`      | Session continuity (migrating to Supabase)                         | ⚠️ In migration |
+| `integratewise-continuity`      | Session continuity (migrating to Spine DB)                         | ⚠️ In migration |
 | `integratewise-workflow`        | n8n workflow triggering                                            | ✅ Live         |
 | `integratewise-l2`              | Entity 360, cognitive overlays                                     | ✅ Live         |
 | `integratewise-admin`           | Admin utilities                                                    | ✅ Live         |
@@ -60,7 +60,7 @@ External Tool
   - `kb.*` (7): write_session_summary, write_article, get_artifact, list_recent, search, topic_upsert, topic_list
   - `memory.*` (5): write_conversational, read_conversational, upsert_org, search_org, propose
   - `figma.*` (5): get_file, get_components, get_node, export_image, get_comments
-- Invoke handlers (lines 1121–1942) make actual KV/D1/Supabase calls
+- Invoke handlers (lines 1121–1942) make actual KV/D1/Spine DB calls
 - `services/loader/src/pipeline-stages.ts` implements **8 real stages**:
   1. **Analyzer**: SHA-256 fingerprint
   2. **Classifier**: data_kind detection, PII regex scan
@@ -81,19 +81,19 @@ The Spine is **one logical layer across multiple physical stores**:
 
 | Store                 | Role                                | Data                                                                                                                         | Access Pattern                                             |
 | --------------------- | ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| **Supabase Postgres** | Canonical context, long-term memory | `public.entities`, `memory.org_memory`, `memory.conversational_memory`, pgvector embeddings                                  | Worker-only writes. Frontend reads via Gateway.            |
+| **Spine DB Postgres** | Canonical context, long-term memory | `public.entities`, `memory.org_memory`, `memory.conversational_memory`, pgvector embeddings                                  | Worker-only writes. Frontend reads via Gateway.            |
 | **Cloudflare D1**     | Hot cache, governance, fast queries | `proposals`, `governance_audit_log`, `processed_fingerprints`, `personal_memory` (D1 only), `conversational_memory` (mirror) | Readable by multiple workers. Writable by pipeline/govern. |
 | **Cloudflare KV**     | Hot entity cache                    | Serialized entity blobs                                                                                                      | TTL 60–300s                                                |
 | **Cloudflare R2**     | Blob storage                        | Large artifacts, exports                                                                                                     | Direct signed URLs                                         |
 | **Redis (Upstash)**   | Session state, rate limit counters  | Ephemeral operational state                                                                                                  | Fast ephemeral                                             |
 
-**Critical rule:** Supabase is accessed **only through Cloudflare Workers** for writes. D1 is the external-readable hot cache.
+**Critical rule:** Spine DB is accessed **only through Cloudflare Workers** for writes. D1 is the external-readable hot cache.
 
-**Reality check:** Frontend has two direct Supabase bypasses — `useSupabaseEntities` and `useDemoData` — that call RPC directly from browser. These are known deviations.
+**Reality check:** Frontend has two direct Spine DB bypasses — `useSpine DBEntities` and `useDemoData` — that call RPC directly from browser. These are known deviations.
 
 ### 1.5 Memory Layers (Partially Real)
 
-| Layer                     | Supabase                                                  | D1                                           | Status            |
+| Layer                     | Spine DB                                                  | D1                                           | Status            |
 | ------------------------- | --------------------------------------------------------- | -------------------------------------------- | ----------------- |
 | **Conversational Memory** | ✅ `memory.conversational_memory`                         | ✅ Mirror table                              | **Real**          |
 | **Organizational Memory** | ✅ `memory.org_memory` (pgvector, RLS, governance states) | ❌ Not mirrored                              | **Real**          |
@@ -108,12 +108,12 @@ Implemented in D1 (`services/govern/src/proposal.ts` + `services/govern/src/audi
 - **Proposals table**: 27 columns, full lifecycle (`draft` → `pending_review` → `approved` → `executing` → `completed`/`failed`)
 - **Audit log**: HMAC SHA-256 signed entries
 - **API surface**: `POST /v1/proposals`, `POST /v1/proposals/:id/approve`, `POST /v1/proposals/:id/reject`, `GET /v1/audit`
-- **Continuity writeback**: Approval updates Supabase `org_memory` via `writebackContinuity`
+- **Continuity writeback**: Approval updates Spine DB `org_memory` via `writebackContinuity`
 - **Status**: Standalone govern worker is deprecated (v3.6 consolidated into `integratewise-intelligence`). Code is real but migrating.
 
 ### 1.7 Auth (Real)
 
-- **Supabase JWT is canonical** across all three workspaces
+- **Spine DB JWT is canonical** across all three workspaces
 - One identity: `app.integratewise.ai`, `ops.integratewise.ai`, `knowledge.integratewise.ai`
 - Gateway validates JWT, routes to appropriate worker
 - Known issue: Gateway returns 500/1101 with fake/test tokens (pre-existing, not a blocker)
@@ -132,7 +132,7 @@ Implemented in D1 (`services/govern/src/proposal.ts` + `services/govern/src/audi
 | **Propose** actions, memory promotions, and operational changes           | Proposal engine with confidence scoring           |
 | **Govern** every proposal through HITL approval with audit lineage        | Govern engine, D1 proposals + audit log           |
 | **Project** Spine truth into user-facing surfaces                         | React/Vue components, MCP tool calls              |
-| **Remember** conversationally, organizationally, and (D1-only) personally | Supabase `memory.*` + D1 mirrors                  |
+| **Remember** conversationally, organizationally, and (D1-only) personally | Spine DB `memory.*` + D1 mirrors                  |
 | **Search** semantically across org memory                                 | pgvector + Knowledge worker                       |
 | **Maintain continuity** across sessions, models, and providers            | Spine persistence, memory layers                  |
 | **Hand off** execution intent to the user's own stack                     | Twin → user agentic claw (UI, not API execution)  |
@@ -142,9 +142,9 @@ Implemented in D1 (`services/govern/src/proposal.ts` + `services/govern/src/audi
 | Capability                                         | Why Not                                  | What Happens Instead                                                                      |
 | -------------------------------------------------- | ---------------------------------------- | ----------------------------------------------------------------------------------------- |
 | **Execute actions directly in external tools**     | Security, liability, trust               | Twin proposes → user approves → user executes in their own tool via deep link             |
-| **Write directly to Supabase from frontend**       | Architecture violation                   | All writes: Frontend → Gateway → Worker → Supabase. (Two known bypasses exist.)           |
+| **Write directly to Spine DB from frontend**       | Architecture violation                   | All writes: Frontend → Gateway → Worker → Spine DB. (Two known bypasses exist.)           |
 | **Use Python anywhere**                            | Architecture lock (TypeScript/Node only) | Zero Python in production.                                                                |
-| **Use Firestore as canonical state**               | Firestore is v0/GCP ops monitoring only  | All canonical state in Supabase (memory) + D1 (governance cache).                         |
+| **Use Firestore as canonical state**               | Firestore is v0/GCP ops monitoring only  | All canonical state in Spine DB (memory) + D1 (governance cache).                         |
 | **Store credentials, tokens, or API keys in code** | Hard security rule                       | Secrets in Worker env bindings, Doppler, or KV — never in repo.                           |
 | **Deploy to production automatically**             | Explicit human gate                      | `wrangler deploy` only on instruction. OAuth session (connect@integratewise.ai) required. |
 | **Delete archived repos**                          | Never delete                             | ARCHIVE = no new development. Repos persist for history.                                  |
@@ -210,7 +210,7 @@ The product is delivered through **three workspaces**. Today they are at differe
 app.integratewise.ai
     → Gateway (/api/v1/intelligence/*)
     → Intelligence Worker (/v1/proposals, /v1/signals)
-    → D1 (proposals, signals) + Supabase (entities, memory)
+    → D1 (proposals, signals) + Spine DB (entities, memory)
 ```
 
 **Key components:**
@@ -239,7 +239,7 @@ app.integratewise.ai
 - Hardcoded `demo-tenant`, no real auth yet
 - **Data layer migration needed**: `useCollection` still reads Firestore (wrong)
 
-**Architecture rule for Execution:** MCP-only. No direct Supabase. No direct connectors. Every read goes through `integratewise-mcp-connector`.
+**Architecture rule for Execution:** MCP-only. No direct Spine DB. No direct connectors. Every read goes through `integratewise-mcp-connector`.
 
 ### 3.4 Knowledge Surface (Partial)
 
@@ -253,7 +253,7 @@ app.integratewise.ai
 **What is missing:**
 
 - Dedicated Knowledge workspace UI (not a separate route yet)
-- `memory.personal_memory` in Supabase (only exists in D1 migration)
+- `memory.personal_memory` in Spine DB (only exists in D1 migration)
 - Full "Memory View Layer" as described in early architecture docs
 
 ### 3.5 Product Modules (Feature Matrix)
@@ -265,7 +265,7 @@ app.integratewise.ai
 | Proposals / HITL      | ✅ Inline       | ✅ Actions panel   | ❌               | Live            |
 | Governance Audit      | ❌              | ✅ Log panel       | ❌               | Live            |
 | Org Memory Search     | ⚠️ Embedded     | ❌                 | ⚠️ MCP tool only | Partial         |
-| Personal Memory       | ❌              | ❌                 | ❌               | Not in Supabase |
+| Personal Memory       | ❌              | ❌                 | ❌               | Not in Spine DB |
 | Conversational Memory | ✅ Twin uses it | ❌                 | ❌               | Live            |
 | Semantic Search       | ⚠️ Backend only | ❌                 | ⚠️ Backend only  | Partial         |
 | Department Playbooks  | ❌              | ⚠️ CS prototype    | ❌               | In build        |
@@ -347,7 +347,7 @@ User clicks [Approve] or [Reject]
 Gateway → Intelligence Worker → D1 (update proposal + audit log)
               │
               ▼
-Continuity writeback: Supabase org_memory updated (async, non-blocking)
+Continuity writeback: Spine DB org_memory updated (async, non-blocking)
               │
               ▼
 User executes in their own HubSpot/Gmail (deep link, not API call)
@@ -365,7 +365,7 @@ User asks Twin: "What did we decide about pricing last quarter?"
 Twin calls memory.search_org (MCP tool)
               │
               ▼
-MCP Connector → Knowledge Worker → Supabase pgvector search
+MCP Connector → Knowledge Worker → Spine DB pgvector search
               │
               ▼
 Returns ranked org_memory entries (doctrine, decision, insight)
@@ -386,9 +386,9 @@ Proposal created → HITL approval → governance_state = 'approved'
 
 | Gap                                                               | Impact                                        | Path Forward                                                                        |
 | ----------------------------------------------------------------- | --------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `personal_memory` missing from Supabase                           | Personal Memory feature blocked               | Add table to `memory.*` schema, migrate D1 data                                     |
+| `personal_memory` missing from Spine DB                           | Personal Memory feature blocked               | Add table to `memory.*` schema, migrate D1 data                                     |
 | Three surfaces = one shell today                                  | Architecture doc overstates product structure | Build Execution Shell (`/execution/:dept`) and Knowledge surface as separate routes |
-| Frontend Supabase bypasses (`useSupabaseEntities`, `useDemoData`) | Security posture weakened                     | Route through Gateway or document as intentional                                    |
+| Frontend Spine DB bypasses (`useSpine DBEntities`, `useDemoData`) | Security posture weakened                     | Route through Gateway or document as intentional                                    |
 | Normalizer stages 2–6 are heuristic, not LLM                      | "AI-native" claim is overstated for ingestion | Document as roadmap, not current capability                                         |
 | `mcp-tools.json` stale (python reference)                         | Confuses new developers                       | Delete or sync with live `tools.ts`                                                 |
 | `spine_entities` → `public.entities` naming drift                 | Documentation mismatch                        | Update all docs to use `entities`                                                   |
@@ -405,15 +405,15 @@ Proposal created → HITL approval → governance_state = 'approved'
 | **Frontend**      | React 18 (Intelligence), Vue 3 (Execution)                          |
 | **API / Workers** | Cloudflare Workers, Hono, TypeScript                                |
 | **Protocol**      | MCP (Model Context Protocol)                                        |
-| **Canonical DB**  | Supabase Postgres (memory, entities)                                |
+| **Canonical DB**  | Spine DB Postgres (memory, entities)                                |
 | **Hot Cache**     | Cloudflare D1 (proposals, audit, fingerprints)                      |
 | **Session Cache** | Cloudflare KV                                                       |
 | **Queue**         | Cloudflare Queues (pipeline-process, knowledge-ingest, etc.)        |
-| **Search**        | Supabase pgvector (1536-dim embeddings)                             |
-| **Auth**          | Supabase JWT                                                        |
+| **Search**        | Spine DB pgvector (1536-dim embeddings)                             |
+| **Auth**          | Spine DB JWT                                                        |
 | **Blob**          | Cloudflare R2                                                       |
 | **Build**         | Vite, pnpm, Turbo                                                   |
-| **Banned**        | Python, Firestore (canonical), direct Supabase writes from frontend |
+| **Banned**        | Python, Firestore (canonical), direct Spine DB writes from frontend |
 
 ---
 

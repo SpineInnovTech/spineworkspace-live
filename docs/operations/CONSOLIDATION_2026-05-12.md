@@ -14,7 +14,7 @@
 | ----------------------------- | --------------------- | -------------- | ------------------------------------------------------ |
 | `integratewise-mcp-connector` | HTTP (CF Worker)      | ✅ Connected   | 12 tools: kb._, figma._                                |
 | `google-workspace`            | Stdio (npx)           | 🔄 Reconnected | Needs `@dguido/google-workspace-mcp` — verify env vars |
-| `supabase`                    | Stdio (npx)           | 🔄 Reconnected | `@supabase/mcp-server-supabase@latest`                 |
+| `spineDb`                    | Stdio (npx)           | 🔄 Reconnected | `@spineDb/mcp-server-spineDb@latest`                 |
 | `coda`                        | **NEW — Stdio (npx)** | ✅ Added       | `coda-mcp` npm package (fix for HTTP 401)              |
 
 ### Coda Fix Applied
@@ -116,7 +116,7 @@ Learn: Think receives outcome feedback → pattern extraction → decision_memor
 - Governance double-check via service binding
 - Connector execution with re-ingestion through pipeline
 - Outcome feedback to Think for learning loop
-- Engagement log writes to Supabase
+- Engagement log writes to Spine DB
 - Full audit trail (D1 edge cache)
 
 ---
@@ -133,7 +133,7 @@ Learn: Think receives outcome feedback → pattern extraction → decision_memor
 - **Extract Patterns** — `/v1/extract-patterns` — recurring pattern detection
 - **Decisions** — `/v1/decide` — manual decision recording to D1
 - **Twin 360** — `/v1/twin/360/:entityId` — entity 360 + trigger evaluation
-- **Queue Handler** — processes async events, persists HITL actions to Supabase
+- **Queue Handler** — processes async events, persists HITL actions to Spine DB
 
 ### Python Intelligence (REMOVED — May 27, 2026)
 
@@ -192,7 +192,7 @@ M  services/spine-v2/src/index.ts
 ?? docs/product/ADAPTIVE_SYSTEM.md
 ?? docs/product/INDUSTRIES_AND_ROLES.md
 ?? packages/api/src/knowledge-sync.ts
-?? packages/supabase/migrations/030_hermes_continuity.sql
+?? packages/spineDb/migrations/030_hermes_continuity.sql
 ?? scripts/capture-auth-shots.mjs
 ?? scripts/capture-drawer-detail.mjs
 ?? scripts/capture-home-sections.mjs
@@ -204,7 +204,7 @@ M  services/spine-v2/src/index.ts
 ?? services/iw-adk-agent/
 ?? services/mcp-connector/src/handlers/coda-proxy.ts
 ?? services/spine-v2/migrations/
-?? supabase/migrations/20260510100000_continuity_objects.sql
+?? spineDb/migrations/20260510100000_continuity_objects.sql
 ```
 
 ---

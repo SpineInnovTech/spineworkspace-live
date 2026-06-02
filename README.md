@@ -17,8 +17,7 @@ _Work is hard. It shouldn't be because your tools don't talk to each other._
 | Surface             | URL                                                          | Purpose                                                                       |
 | ------------------- | ------------------------------------------------------------ | ----------------------------------------------------------------------------- |
 | App                 | [app.integratewise.ai](https://app.integratewise.ai)         | Authenticated workspace and product experience                                |
-| Marketing (public)  | [integratewise.ai](https://integratewise.ai)                 | Public site, product story, signup funnel (separate repo)                     |
-| Technical marketing | In-repo: `apps/technical_marketing`                          | Figma/Relume landings and previews; deploy as its own Pages project if needed |
+| Marketing (public)  | [integratewise.ai](https://integratewise.ai)                 | Public site and signup funnel (external repository: `integratewise-marketing`)|
 | Gateway             | [gateway.integratewise.ai](https://gateway.integratewise.ai) | Single ingress for API traffic                                                |
 
 ## What This Repo Contains
@@ -26,7 +25,6 @@ _Work is hard. It shouldn't be because your tools don't talk to each other._
 This repository is the active IntegrateWise monorepo.
 
 - **Main product SPA:** `apps/web` contains auth, onboarding, docs entry points, and workspace UI.
-- **Technical marketing:** `apps/technical_marketing` is a separate Vite app for engineering-facing landings (not the public integratewise.ai site).
 - **Gateway-first backend:** `services/gateway` routes requests to the rest of the Cloudflare Worker stack.
 - **Spine-centered architecture:** structured tools, unstructured knowledge, and AI interactions all feed the same system of context.
 - **Governed AI execution:** the system can think, propose, and prepare actions, but execution stays approval-gated.
@@ -213,7 +211,7 @@ All data synchronization is gated by subscription plan and scoped by Domain Acce
 
 ```text
 apps/
-  web/                Main SPA: marketing, signup, docs, workspace, support entry points
+  web/                Main SPA: workspace, onboarding, support, and authentication entry points
   desktop/            Placeholder
   mobile/             Placeholder
 services/             Cloudflare Workers and service modules
@@ -271,15 +269,13 @@ See [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md) for the full local setup 
 | Run formatting           | `pnpm format`                          |
 | Run preflight checks     | `pnpm preflight`                       |
 
-## Current Public Product Surfaces
+## Current Product Surfaces
 
-The main public and activation journeys live in `apps/web`:
+The main activation and product journeys live in `apps/web`:
 
-- marketing homepage and product storytelling
 - signup and onboarding
 - demo and product-tour flows
 - docs entry points
-- implementations and contact surfaces
 - in-app help, support, enquiries, and feedback intake
 
 ## User Journey And Stages
@@ -289,8 +285,8 @@ At the app-shell level, the authenticated stage flow is `login -> signup -> onbo
 
 | Stage                              | User goal                                               | Primary surfaces                                     | What the system does                                                                         |
 | ---------------------------------- | ------------------------------------------------------- | ---------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| Discover                           | Understand the product and decide if it fits            | `/`, `/product`, `/demo`, `/docs`                    | explains Spine, role-shaped workspaces, governed AI, and implementation model                |
-| Convert                            | Start a workspace or reach the team                     | `/signup`, `/contact`, support/contact CTAs          | captures signup intent, enquiries, demo interest, newsletter, and support requests           |
+| Discover (Marketing)               | Understand the product and decide if it fits            | External `integratewise-marketing` site              | explains Spine, role-shaped workspaces, governed AI, and implementation model                |
+| Convert (Marketing)                | Start a workspace or reach the team                     | External `integratewise-marketing` signup funnel     | captures signup intent, enquiries, and demo interest                                         |
 | Authenticate                       | Create or restore an account                            | Supabase auth through the app shell                  | establishes session, tenant context, and route into onboarding or the workspace              |
 | Onboard (L0)                       | Define the workspace foundation                         | onboarding flow in `apps/web`                        | collects workspace identity, domain context, tool choices, and initial setup inputs          |
 | Hydrate                            | Prepare the first usable system state                   | loading and initialization flow                      | initializes the Spine, triggers sync/setup, and prepares readiness for first use             |
@@ -302,7 +298,7 @@ At the app-shell level, the authenticated stage flow is `login -> signup -> onbo
 ### Stage Summary
 
 1. **Marketing and education**
-   A prospect lands on the public site, understands the Spine narrative, and moves toward signup, demo, docs, or contact.
+   A prospect lands on the external `integratewise-marketing` site, understands the Spine narrative, and signs up.
 2. **Signup and authentication**
    The user creates or restores an authenticated session and is routed into the right app state.
 3. **Onboarding and foundation**
@@ -328,7 +324,7 @@ This is the complete working path through the product and runtime:
 
 | Step | User or system event                               | Main components                                                                       | Result                                                                              |
 | ---- | -------------------------------------------------- | ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| 1    | Visitor discovers IntegrateWise                    | marketing pages in `apps/web`                                                         | user understands the Spine narrative and moves to signup, demo, docs, or contact    |
+| 1    | Visitor discovers IntegrateWise                    | External `integratewise-marketing` site                                               | user understands the Spine narrative and enters the signup funnel                  |
 | 2    | User signs up or logs in                           | Supabase auth + app shell                                                             | session and tenant context are established                                          |
 | 3    | Onboarding defines the foundation                  | onboarding flow + `POST /api/v1/workspace/initialize`                                 | `tenant_spine_config` is created or updated with tenant context and workspace setup |
 | 4    | Spine initialization seeds the adaptive model      | `POST /api/v1/workspace/initialize-spine`                                             | initial schema observations are written to `spine_schema_registry`                  |

@@ -83,6 +83,7 @@ export * from "./productivity/calendly";
 export * from "./productivity/airtable";
 export * from "./productivity/dropbox";
 export * from "./productivity/onedrive";
+export * from "./productivity/memory-repo";
 
 // AI Connectors
 export * from "./ai/openai";

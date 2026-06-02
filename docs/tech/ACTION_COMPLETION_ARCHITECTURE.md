@@ -37,7 +37,7 @@ Signal → Think → Propose → Govern → HITL → Act → Learn → Repeat
 
 ## Two HITL Paths
 
-### 1. Supabase-based (primary — production flow)
+### 1. Spine DB-based (primary — production flow)
 
 - `GET /api/v1/cognitive/hitl/queue` → reads `actions` table where `status = 'pending_approval'`
 - `POST /api/v1/cognitive/hitl/queue` → approve/deny, writes to `actions`, sends to `ACT_QUEUE` on approve, writes to `decision_memory` on deny

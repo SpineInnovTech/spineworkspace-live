@@ -15,7 +15,7 @@ All API routes go through the gateway at `/api/v1/*`.
 
 ### Authentication
 
-- Header: `Authorization: Bearer <supabase_jwt>`
+- Header: `Authorization: Bearer <spineDb_jwt>`
 - Header: `x-tenant-id: <tenant_uuid>`
 - Header: `x-user-id: <user_uuid>`
 

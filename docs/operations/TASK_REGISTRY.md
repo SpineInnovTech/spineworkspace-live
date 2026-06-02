@@ -26,9 +26,9 @@
 
 | #   | Status | Task                                                                     | Layer          | Notes                                                                                                                                                                                                                                        |
 | --- | ------ | ------------------------------------------------------------------------ | -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | ✅     | Apply proposals schema to production                                     | DB             | **SUPERSEDED** — Proposals moved to D1 (not Supabase). D1 schema applied by Kimi: `proposals` + `governance_audit_log` tables live in `integratewise-spine-cache` (ed1f534a). `032_governed_proposals.sql` no longer needed for proposals.   |
+| 1   | ✅     | Apply proposals schema to production                                     | DB             | **SUPERSEDED** — Proposals moved to D1 (not Spine DB). D1 schema applied by Kimi: `proposals` + `governance_audit_log` tables live in `integratewise-spine-cache` (ed1f534a). `032_governed_proposals.sql` no longer needed for proposals.   |
 | 2   | ⬜     | Wire `GET /v1/proposals` into Ops approval queue view                    | Ops UI         | Consume `toOpsProjection()` shape. Wire approve/reject buttons to `POST /v1/proposals/:id/approve` and `/reject`. Target: `integratewise-ops` Vue3 app. Intelligence worker is live at `integratewise-intelligence.connect-a1b.workers.dev`. |
-| 3   | ✅     | Complete continuity writeback path (govern → D1 → org_memory)            | Backend        | D1 proposals table live. `writebackContinuity()` in `proposal.ts` writes to Supabase `org_memory` on terminal state. Path: D1 (edge queue) → Supabase REST (canonical memory).                                                               |
+| 3   | ✅     | Complete continuity writeback path (govern → D1 → org_memory)            | Backend        | D1 proposals table live. `writebackContinuity()` in `proposal.ts` writes to Spine DB `org_memory` on terminal state. Path: D1 (edge queue) → Spine DB REST (canonical memory).                                                               |
 | 4   | ⬜     | Task A — Sync `integratewise-live/docs/` to reflect current architecture | Docs           | See P2 for breakdown.                                                                                                                                                                                                                        |
 | 5   | ⬜     | Connection 4 — Wire Live → integratewise-ops REST API                    | Infrastructure | No new backend. Wire existing REST API to ops controller board. See AGENTS.md Connection 4.                                                                                                                                                  |
 
@@ -86,7 +86,7 @@
 
 ## P6 — Layer 2 Completion
 
-> Schema state clarified May 28: `supabase/migrations/` (23 files) is canonical live. `packages/supabase/migrations/` (4 files) is v3.6 additions. `sql-migrations/` archived to `_archived/`. No `packages/spine` needed — schema already exists.
+> Schema state clarified May 28: `spineDb/migrations/` (23 files) is canonical live. `packages/spineDb/migrations/` (4 files) is v3.6 additions. `sql-migrations/` archived to `_archived/`. No `packages/spine` needed — schema already exists.
 
 | #   | Status | Task                                | Detail                                                                                |
 | --- | ------ | ----------------------------------- | ------------------------------------------------------------------------------------- |
@@ -229,8 +229,8 @@
 | Govern service rewritten to D1          | `proposal.ts`, `audit.ts`, `workflow.ts` — all neon()/DATABASE_URL removed. All reads/writes via `env.D1.prepare()`. Zero network hop.      |
 | `@integratewise/types` build fixed      | `package.json` points to `dist/`, tsconfig fixed, types rebuilt. All exports resolve correctly.                                             |
 | Intelligence worker deployed            | Version `6c608e39` live at `integratewise-intelligence.connect-a1b.workers.dev`. D1 binding active. Components: think, act, govern, agents. |
-| Architecture decision locked            | D1 = edge governance queue (proposals, audit_log). Supabase = canonical memory (embeddings, entities, org_memory, lineage).                 |
-| `032_governed_proposals.sql` superseded | Proposals moved to D1. Supabase migration no longer needed for proposals. P1 task 1 closed.                                                 |
+| Architecture decision locked            | D1 = edge governance queue (proposals, audit_log). Spine DB = canonical memory (embeddings, entities, org_memory, lineage).                 |
+| `032_governed_proposals.sql` superseded | Proposals moved to D1. Spine DB migration no longer needed for proposals. P1 task 1 closed.                                                 |
 
 ## Storage Architecture — Locked (May 28, 2026)
 
@@ -242,7 +242,7 @@ EDGE (D1 — integratewise-spine-cache ed1f534a):
   merge_candidates       ← identity resolution queue
   entity_signatures      ← dedup fingerprints
 
-CANONICAL (Supabase — PostgreSQL + pgvector):
+CANONICAL (Spine DB — PostgreSQL + pgvector):
   memory.conversational_memory   ← AI sessions, all models
   memory.org_memory              ← promoted institutional knowledge
   spine.*                        ← 12 domain schemas + 11 industry schemas
@@ -251,15 +251,15 @@ CANONICAL (Supabase — PostgreSQL + pgvector):
   pipeline_quarantine            ← failed normalizer records
   pipeline_log                   ← 8-stage pipeline audit
 
-RULE: No external entity touches Supabase directly.
-      All access: CF Worker → Supabase REST.
+RULE: No external entity touches Spine DB directly.
+      All access: CF Worker → Spine DB REST.
       AI tools: read-only from memory.
-      Writes: → Triage Bot → D1 queue → approved → Supabase.
+      Writes: → Triage Bot → D1 queue → approved → Spine DB.
 ```
 
 ## Kimi Finding — Layer 2 Gap (Resolved)
 
-`packages/spine` does not exist and is not needed. Schema is in `supabase/migrations/` (23 files, canonical live). D1 holds the edge governance layer. The "31 tables" are spread across `spine.*`, `cs.*`, `sales.*`, etc. schemas already applied.
+`packages/spine` does not exist and is not needed. Schema is in `spineDb/migrations/` (23 files, canonical live). D1 holds the edge governance layer. The "31 tables" are spread across `spine.*`, `cs.*`, `sales.*`, etc. schemas already applied.
 
 ## Doctrinal Lock — May 28, 2026 (End of Session)
 
@@ -320,7 +320,7 @@ _Last updated: May 28, 2026 (post-Kimi second session — D1 live, intelligence 
 | MCP is Spine gateway             | MCP exposes the Spine. Tools feed the Spine. `figma.*`, `kb.*`, `coda-proxy` do not belong in MCP.                                    |
 | Memory layer split               | Personal (private, user-only) + Org (approved, shared) + Conversational (AI sessions, all models)                                     |
 | `personal_memory` table missing  | Not in any migration. Must be created.                                                                                                |
-| Retention policy defined         | D1: proposals 90d, audit 365d. Supabase: per plan (7/30/90/2555d). Never delete approved org_memory or spine entities.                |
+| Retention policy defined         | D1: proposals 90d, audit 365d. Spine DB: per plan (7/30/90/2555d). Never delete approved org_memory or spine entities.                |
 | Execution Workspace architecture | Per-department workspaces. Each has: Playbook + Connected Tools + KPIs + Workflows + Action Queue + Execution Log                     |
 | Five Product Pillars locked      | `docs/PRODUCT_PILLARS.md` — One Surface, Memory, Operating Environment, Governance & Control, Continuity                              |
 | IW Ops Agent created             | `.kiro/agents/iw-ops-agent.md` — receives playbook, routes to Hermes/Claw/human, tracks execution, writes outcomes via memory.propose |
@@ -352,8 +352,8 @@ _Last updated: May 28, 2026 (post-Kimi second session — D1 live, intelligence 
 
 | #   | Status | Task                         | Detail                                                                                               |
 | --- | ------ | ---------------------------- | ---------------------------------------------------------------------------------------------------- |
-| 69  | ⬜     | `personal_memory` migration  | `supabase/migrations/20260529_personal_memory.sql` — user-scoped, RLS hard boundary, retention field |
-| 70  | ⬜     | Retention cron               | CF Worker scheduled daily 2AM UTC — D1 cleanup + Supabase cleanup per plan tier                      |
+| 69  | ⬜     | `personal_memory` migration  | `spineDb/migrations/20260529_personal_memory.sql` — user-scoped, RLS hard boundary, retention field |
+| 70  | ⬜     | Retention cron               | CF Worker scheduled daily 2AM UTC — D1 cleanup + Spine DB cleanup per plan tier                      |
 | 71  | ⬜     | `memory.propose` MCP tool    | Replace `memory.upsert_org` — all writes go through Triage Bot                                       |
 | 72  | ⬜     | MCP refactor — Spine gateway | Remove `figma.*`, `kb.*`, `coda-proxy`. Add `spine.*`, `signal.*`, `proposal.*`                      |
 
@@ -473,7 +473,7 @@ apps/web/src/components/l1/
 
 **Then start with:**
 
-1. `personal_memory` migration — `supabase/migrations/20260529_personal_memory.sql`
+1. `personal_memory` migration — `spineDb/migrations/20260529_personal_memory.sql`
 2. Wire `GET /v1/proposals` into `GovernanceOverlay` + `useGovernanceQueue` hook
 3. MCP refactor — remove `figma.*`, `kb.*`, `coda-proxy`. Add `spine.*`, `signal.*`, `proposal.*`
 4. Fix React 19 / @types/react typecheck errors in apps/web

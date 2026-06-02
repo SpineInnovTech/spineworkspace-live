@@ -14,7 +14,7 @@
 import { useEffect, useRef } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { supabase } from "@/utils/supabase/client";
+import { spineClient } from "@/utils/spine/client";
 import type { RealtimeChannel } from "@supabase/supabase-js";
 
 type ActionRow = {
@@ -32,8 +32,7 @@ export function useActionRealtime() {
   const channelRef = useRef<RealtimeChannel | null>(null);
 
   useEffect(() => {
-    const channel = supabase
-      .channel("actions-status")
+    const channel = spineClient.channel("actions-status")
       .on<ActionRow>(
         "postgres_changes",
         {
@@ -121,7 +120,7 @@ export function useActionRealtime() {
 
     return () => {
       if (channelRef.current) {
-        supabase.removeChannel(channelRef.current);
+        spineClient.removeChannel(channelRef.current);
         channelRef.current = null;
       }
     };

@@ -18,3 +18,4 @@ export * from "./crypto";
 export * from "./circuit-breaker";
 export * from "./db-gate";
 export * from "./outbox";
+export * from "./ai-provider";

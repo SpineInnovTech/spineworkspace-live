@@ -140,9 +140,9 @@ The error occurs when `/api/v1/workspace/connectors` fails. Possible causes:
    - BFF service taking too long to respond
    - Fix: Optimize `getWorkspaceConnectors()` function
 
-4. **Supabase Connection Failure**
+4. **Spine DB Connection Failure**
    - BFF can't read tenant config
-   - Fix: Verify `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` secrets
+   - Fix: Verify `SPINE_URL` and `SPINE_ANON_KEY` secrets
 
 5. **Catalog Function Error**
    - `getSerializableCatalog()` throws exception
@@ -153,7 +153,7 @@ The error occurs when `/api/v1/workspace/connectors` fails. Possible causes:
 The fallback endpoint `/api/v1/connectors/catalog` is served by the Connector service, which:
 
 - Has simpler logic (no tenant config lookup)
-- Doesn't require Supabase connection
+- Doesn't require Spine DB connection
 - Returns static catalog data
 - More reliable for onboarding
 

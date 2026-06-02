@@ -512,7 +512,7 @@ Same structure but with Personal Space products:
 
 6. **Connectors** — 70+ connectors across 13 categories. Searchable grid with logos. Filter by category.
 
-7. **Infrastructure** — Cloudflare Workers (edge deployment, 300+ PoPs). Supabase (PostgreSQL + RLS). D1, KV, R2, Queues.
+7. **Infrastructure** — Cloudflare Workers (edge deployment, 300+ PoPs). Spine DB (PostgreSQL + RLS). D1, KV, R2, Queues.
 
 8. **Security** — Tenant isolation (RLS). OAuth 2.0 + PKCE. Token encryption. Govern gate. Full audit trail.
 

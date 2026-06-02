@@ -12,7 +12,7 @@
 ## Tenant Onboarding Flow
 
 ```
-Signup → Supabase Auth → Tenant Created → Domain Selection → Connector OAuth
+Signup → Spine DB Auth → Tenant Created → Domain Selection → Connector OAuth
     ↓
 Schema Resolution (department × industry) → Tenant Spine Config
     ↓
@@ -23,7 +23,7 @@ Creamy Load (30 days) → Pipeline → Spine → Entity 360 → Twin Active
 
 ## Step 1: Tenant Creation
 
-- Supabase auth creates user
+- Spine DB auth creates user
 - `provision_tenant_spine` RPC creates tenant record
 - Tenant bucket computed: B0 (no data)
 

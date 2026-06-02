@@ -3,7 +3,7 @@
 
 Primary Mac = Hermes orchestration HQ
 Secondary Mac = workflow execution + automation node
-Shared Fabric = Supabase
+Shared Fabric = Spine DB
 Open WebUI = operational continuity surface
 
 ## PHASE 1 — Base Connectivity
@@ -11,7 +11,7 @@ Open WebUI = operational continuity surface
 2. Clone integratewise-live repos
 3. Sync secrets/environment
 4. Install Docker + n8n
-5. Configure shared Firestore/Supabase access
+5. Configure shared Firestore/Spine DB access
 
 ## PHASE 2 — Workflow Execution Node
 Always-on: n8n, cron jobs, ingestion worker, telemetry worker, sync daemon, replay worker

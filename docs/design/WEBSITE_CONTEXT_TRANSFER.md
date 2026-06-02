@@ -208,11 +208,11 @@ Pricing section — change all CTAs:
 > ### Infrastructure (for technical buyers)
 >
 > - Edge deployment: Cloudflare Workers, 300+ points of presence, 0ms cold starts
-> - Database: Supabase PostgreSQL with Row-Level Security — tenant isolation at the database level
+> - Database: Spine DB PostgreSQL with Row-Level Security — tenant isolation at the database level
 > - Processing: Cloudflare Queues with retry, backoff, and dead-letter queue
 > - Cache: Cloudflare KV for hot entity cache (60s TTL)
 > - Storage: Cloudflare R2 for documents and exports
-> - Auth: Supabase Auth with OAuth 2.0 + PKCE
+> - Auth: Spine DB Auth with OAuth 2.0 + PKCE
 > - Security: Encrypted tokens, full audit trail, approval gate on all destructive actions
 
 ### AI & Approvals (/ai) — NEEDS FULL REWRITE
@@ -395,7 +395,7 @@ There is ONE AI in IntegrateWise: the Twin. It does everything — watches, reas
 | HITL / Govern            | You approve every action before it happens                                 |
 | Identity Resolution S7.5 | Duplicate detection with human review                                      |
 | RLS tenant isolation     | Your data is completely private                                            |
-| Supabase RPC             | Direct database access — fast, no middleman                                |
+| Spine DB RPC             | Direct database access — fast, no middleman                                |
 | Cloudflare Workers       | Fast everywhere — loads instantly, globally                                |
 | KV cache                 | Instant loading for frequently accessed data                               |
 

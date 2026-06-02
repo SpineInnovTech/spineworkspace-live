@@ -25,7 +25,7 @@ Validate these in addition to the functional checks below:
 | 3   | Normalizer maps source fields to canonical schema | A    | All required fields populated                       | ☐      |
 | 4   | Resolver matches entity to existing record        | A    | Match confidence ≥ threshold or new entity created  | ☐      |
 | 5   | Router determines entity type correctly           | A    | Account/Contact/Opportunity routed to correct table | ☐      |
-| 6   | Writer persists entity to Spine                   | A    | Row exists in Supabase with correct workspace_id    | ☐      |
+| 6   | Writer persists entity to Spine                   | A    | Row exists in Spine DB with correct workspace_id    | ☐      |
 | 7   | Assembler builds Entity 360 response              | B    | All source data merged into single response         | ☐      |
 | 8   | Twin receives entity change event                 | C    | Event consumed within 500ms of write                | ☐      |
 | 9   | DLQ captures failed pipeline messages             | A    | Failed message in DLQ with stage tag                | ☐      |

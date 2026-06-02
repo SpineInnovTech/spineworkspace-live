@@ -64,4 +64,3 @@ Choose the least risky option:
 
 - [deployment-and-rollback.md](deployment-and-rollback.md)
 - [sync-failure-and-dlq-redrive.md](sync-failure-and-dlq-redrive.md)
-- [../NEON_TO_SUPABASE_MIGRATION.md](../NEON_TO_SUPABASE_MIGRATION.md)

@@ -138,7 +138,7 @@ Each layer does one thing:
 | Layer     | Role                                     | Depends On                                                                                                          |
 | --------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
 | Spine     | Holds Truth + Context + Knowledge Memory | Loader and Normalizer write to it. Triage Bot writes knowledge to it.                                               |
-| Workspace | Renders what the Spine holds             | Reads from Spine via Supabase. Shows what's there, hides what's not.                                                |
+| Workspace | Renders what the Spine holds             | Reads from Spine via Spine DB. Shows what's there, hides what's not.                                                |
 | Twin      | Reasons across what the Spine holds      | Reads Entity 360 (assembled from Spine). Writes insights to signals table. Proposes actions. Learns from decisions. |
 
 The Spine grows → the Workspace renders more → the Twin reasons deeper. That's the adaptive loop.

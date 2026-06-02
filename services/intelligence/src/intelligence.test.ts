@@ -70,7 +70,7 @@ describe("Intelligence (Consolidated Worker)", () => {
   });
 
   it("should route /agents/* to agents service", async () => {
-    const { default: agentsWorker } = await import("../../agents/src/index");
+    const { default: agentsWorker } = await import("./agents/index");
     const req = new Request("http://intelligence/agents/run");
     await intelligence.fetch(req, env, ctx);
     expect(agentsWorker.fetch).toHaveBeenCalled();

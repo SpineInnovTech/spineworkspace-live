@@ -6,7 +6,7 @@
  *   bypassing the Gateway → BFF → Spine → Supabase chain entirely.
  *
  *   Old path:  apiFetch → Gateway → Workflow → Spine → Supabase  (10 HTTP hops)
- *   New path:  supabase.rpc('get_workspace_entities')             (1 DB call)
+ *   New path:  spineClient.rpc('get_workspace_entities')             (1 DB call)
  *
  *   The RPC function is SECURITY DEFINER — resolves tenant_id from profiles
  *   via auth.uid(), queries domain schemas directly, returns tenant-scoped rows.

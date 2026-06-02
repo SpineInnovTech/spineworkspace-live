@@ -12,7 +12,7 @@
  * @see sql-migrations/070_workspace_direct_reads.sql (underlying RPC)
  */
 import { useState, useEffect, useCallback, useRef } from "react";
-import { supabase } from "@/utils/supabase/client";
+import { spineClient } from "@/utils/spine/client";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -84,7 +84,7 @@ export function useProductCatalog(): ProductCatalogResult {
 
     const load = async () => {
       try {
-        const { data: result, error: rpcError } = await supabase.rpc("get_product_catalog");
+        const { data: result, error: rpcError } = await spineClient.rpc("get_product_catalog");
 
         if (cancelRef.current) return;
 
@@ -142,7 +142,7 @@ export function useProductSchema(
 
     const load = async () => {
       try {
-        const { data: result, error: rpcError } = await supabase.rpc("get_product_schema", {
+        const { data: result, error: rpcError } = await spineClient.rpc("get_product_schema", {
           p_product_id: productId,
         });
 
@@ -220,8 +220,8 @@ export function useProductEntities<T = any>(
       try {
         // Parallel: load schema metadata AND entity data
         const [schemaRes, entitiesRes] = await Promise.all([
-          supabase.rpc("get_product_schema", { p_product_id: productId }),
-          supabase.rpc("get_product_entities", {
+          spineClient.rpc("get_product_schema", { p_product_id: productId }),
+          spineClient.rpc("get_product_entities", {
             p_product_id: productId,
             p_limit: limit,
             p_offset: offset,
