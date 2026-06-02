@@ -890,7 +890,7 @@ export async function executeAction(env: Env, proposal: Proposal): Promise<void>
       });
 
       // Push Evolutionary Memory for tasks
-      if (globalThis.fetch && targetType === "task") {
+      if (typeof globalThis.fetch === "function" && targetType === "task") {
         fetch("http://internal/v1/memory/evolution", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -953,7 +953,7 @@ export async function executeAction(env: Env, proposal: Proposal): Promise<void>
         });
 
         // Push Evolutionary Memory for tasks
-        if (globalThis.fetch && targetType === "task") {
+        if (typeof globalThis.fetch === "function" && targetType === "task") {
           fetch("http://internal/v1/memory/evolution", {
             method: "POST",
             headers: { "Content-Type": "application/json" },

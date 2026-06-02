@@ -178,7 +178,7 @@ Please write the updated overview/preface now (output just the text):`;
  */
 function constructLineageMarkdown(
   event: EvolutionaryEvent, 
-  chapterId: string, 
+  _chapterId: string, 
   nextIteration: number, 
   newPreface: string, 
   existingContent: string,

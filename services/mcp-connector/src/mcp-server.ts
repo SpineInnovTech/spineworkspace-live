@@ -32,6 +32,8 @@ import {
   writeConversational,
   readConversational,
   searchOrg,
+  ProposeMemoryInputSchema,
+  proposeMemory,
   type Bindings,
   type Log,
   checkPermission,
@@ -214,6 +216,34 @@ export const MCP_TOOL_DEFINITIONS: Tool[] = [
       },
     },
   },
+  {
+    name: "memory.propose",
+    description: "Write a memory event or learning proposal to the D1 proposals table (Triage Bot queue). Does NOT write to org_memory directly.",
+    inputSchema: {
+      type: "object",
+      required: ["tenant_id", "content_type", "title", "body"],
+      properties: {
+        tenant_id: { type: "string", minLength: 1 },
+        content_type: {
+          type: "string",
+          enum: [
+            "decision", "commitment", "insight", "risk", "solution",
+            "preference", "relationship", "context", "pattern",
+            "error_resolution", "skill_update", "external_signal"
+          ]
+        },
+        title: { type: "string", minLength: 1 },
+        body: { type: "string", minLength: 1 },
+        target_layer: { type: "string", enum: ["personal", "organisational", "entity"], default: "organisational" },
+        target_entity_type: { type: "string" },
+        target_entity_id: { type: "string" },
+        confidence: { type: "number", minimum: 0, maximum: 1, default: 0.5 },
+        source_context: { type: "string" },
+        evidence_chain: { type: "array", items: { type: "string" } },
+        tags: { type: "array", items: { type: "string" } },
+      },
+    },
+  },
   // ─── Spine-Native Tools ───────────────────────────────────────────────────
   // MCP exposes the Spine. Tools feed the Spine. These are two different directions.
   {
@@ -376,6 +406,10 @@ async function dispatchTool(
     case "memory.search_org": {
       const input = SearchOrgInputSchema.parse(args);
       return searchOrg(input, env, log);
+    }
+    case "memory.propose": {
+      const input = ProposeMemoryInputSchema.parse(args);
+      return proposeMemory(input, env, log);
     }
     // ─── Spine-Native Dispatch ──────────────────────────────────────────────
     case "spine.entity.get": {
