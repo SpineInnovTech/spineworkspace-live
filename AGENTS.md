@@ -47,45 +47,49 @@ Read that file. This file is the codebase-specific addendum.
 
 ---
 
-## ARCHITECTURE LOCKED — MAY 25, 2026
+## ARCHITECTURE LOCKED — JUNE 2, 2026 (v3.6 Consolidated)
 
 ### What This Codebase Is
 
-integratewise-live is the engine. 22+ Cloudflare Workers. Every service is real.
+integratewise-live is the engine. 25 Cloudflare Workers & packages. Every service is real.
 
 ```
 services/
-  pipeline      ← Normalizer (8-stage) + Spine write. THE ONLY Supabase credential holder.
-  think         ← Twin reasoning, memory injection, session persistence
-  govern        ← HITL, Act, triage bot, approval queue
-  knowledge     ← KB ingestion, org memory, knowledge search
-  loader        ← Universal intake membrane
-  act           ← Action execution post-approval
-  connector     ← 30+ tool connectors (temporary bridge layer)
-  connector-sync← Sync orchestration
-  webhook-ingress← External events entry point
-  intelligence  ← Schema AI (pending deployment)
-  continuity    ← Session continuity (migrating to Supabase)
-  workflow      ← n8n workflow triggering
-  billing       ← Stripe + Razorpay
-  tenants       ← Tenant management
-  gateway       ← API gateway, rate limiting, auth
-  spine-v2      ← DEPRECATED (consolidated into pipeline in v3.6)
-  agents        ← DEPRECATED (consolidated into intelligence in v3.6)
-  mcp-connector ← MCP protocol server (12 tools: kb.*, figma.*)
-  l2            ← Entity 360, cognitive overlay types
-  store         ← KV/D1 operations
-  admin         ← Admin utilities
-  hermes        ← Hermes agent service binding
+  pipeline      ← Active Spine Writer (Stage 1-8 Normalizer consolidated. ONLY Supabase credential holder).
+  connector     ← Active Intake & Storage (Loader + MCP-Connector + Store consolidated).
+  intelligence  ← Active Mind (Think + Act + Govern + Specialized Agents consolidated. Sandboxed from raw DB).
+  knowledge     ← Active KB ingestion, org memory, knowledge search & publication.
+  gateway       ← Active API gateway, JWT verification, tenant-isolation resolution, and rate limiting.
+  connector-sync← Active Sync orchestration (Delta background pollers).
+  webhook-ingress← Active Webhook intake membrane (receives Nango/Stripe events).
+  folder-watcher← Active Durable Object-backed filesystem event monitor & debouncer.
+  continuity    ← Active Session continuity memory edge caching (conversational, org, personal).
+  workflow      ← Active n8n / self-hosted workflow orchestration triggers.
+  billing       ← Active Stripe + Razorpay subscription integration.
+  tenants       ← Active Tenant boundaries and RBAC mapping.
+  l2            ← Active Entity 360 & high-order cognitive overlay schemas.
+  hermes        ← Active Hermes agent runtime utility.
+  admin         ← Active admin endpoints and migration control panel.
+  
+  -- CONSOLIDATED / DEPRECATED IN v3.6 --
+  normalizer    ← DEPRECATED (Merged into pipeline)
+  spine-v2      ← DEPRECATED (Merged into pipeline)
+  think         ← DEPRECATED (Merged into intelligence)
+  govern        ← DEPRECATED (Merged into intelligence)
+  act           ← DEPRECATED (Merged into intelligence)
+  agents        ← DEPRECATED (Merged into intelligence)
+  loader        ← DEPRECATED (Merged into connector)
+  mcp-connector ← DEPRECATED (Merged into connector)
+  store         ← DEPRECATED (Merged into connector)
 
 packages/
-  connectors/   ← 30+ connector implementations
-  types/        ← Shared TypeScript types
+  types/        ← Shared Zod & static TypeScript contracts (e.g., MorningContext)
+  connectors/   ← 30+ connector adapters
 ```
 
 ---
 
-## DATA ARCHITECTURE (LOCKED MAY 25, 2026)
+## DATA ARCHITECTURE (LOCKED JUNE 2, 2026)
 
 ```
 REMOVED PERMANENTLY:
@@ -105,13 +109,18 @@ CORE MEMORY SUBSTRATE DUAL-WRITE SYNCHRONIZATION (AXIOM LOCKED JUNE 1, 2026):
   2. Filesystem Vault (permanent, persistent, offline markdown/text structure).
   The system maintains this dual-write alignment to preserve fully organized corporate memory.
 
+DECOUPLED TWIN ARCHITECTURE (TWIN 2.0 PRO):
+  The Twin Orchestrator (Mind) in services/intelligence is fully sandboxed from raw DB/Supabase.
+  Reads strictly through MorningContextBuilder (Edge-local parallel D1 SQLite/KV compiler) returning
+  the canonical MorningContext TypeScript contract payload. No direct raw SQL/DB connections.
+
 CLOUDFLARE LAYER:
   D1 (integratewise-spine-cache)  Read-only Spine mirror. ID: ed1f534a-df1e-4783-8a74-8d6d70d067ff
   KV (CACHE)                      Hot entity cache. TTL 60-300s. ID: 18aa20dfeb304f0ba592d9070964dd31
   KV (SIGNAL_CACHE)               Signal cache. ID: 747166a3165444d1a9c9c8c54abbd93a
   KV (METRICS)                    Metrics. ID: e80ee409f5be4bf8a9556c0917c113e2
   Queues: pipeline-process, knowledge-ingest, accelerator-trigger, intelligence-events, ops-dlq, signals
-  Durable Objects: Folder Watcher (pending), HITL sessions, schema generation jobs
+  Durable Objects: Folder Watcher (active), HITL sessions, schema generation jobs
 
 WORKER URLs (account: connect-a1b):
   https://integratewise-pipeline.connect-a1b.workers.dev
@@ -130,11 +139,11 @@ Connection 1: Memory → Live
   integratewise-memory filesystem → Flow B → Neon knowledge_documents
 
 Connection 2: Folder Monitor → Live
-  services/folder-watcher (does not exist yet — Durable Object)
+  services/folder-watcher (active Durable Object, macOS monitor bridge pending)
   chokidar on ops Mac → CF Queue → webhook-ingress → pipeline
 
 Connection 3: CouchDB → Supabase (internal migration)
-  services/continuity and services/think: rewrite to Supabase
+  services/continuity and services/intelligence: rewrite to Supabase
   Tables: conversational_memory, org_memory, personal_memory
   spine_ingest_log: idempotency for Flow A
 
