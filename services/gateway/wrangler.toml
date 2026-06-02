@@ -233,6 +233,11 @@ service = "integratewise-l2"
 binding = "WEBHOOK_INGRESS"
 service = "integratewise-webhook-ingress"
 
+# Folder Watcher
+[[services]]
+binding = "FOLDER_WATCHER"
+service = "integratewise-folder-watcher"
+
 # KV for rate limiting + session cache
 [[kv_namespaces]]
 binding = "RATE_LIMITS"
@@ -310,6 +315,10 @@ service = "integratewise-l2"
 [[env.production.services]]
 binding = "WEBHOOK_INGRESS"
 service = "integratewise-webhook-ingress"
+
+[[env.production.services]]
+binding = "FOLDER_WATCHER"
+service = "integratewise-folder-watcher"
 
 [[env.production.kv_namespaces]]
 binding = "RATE_LIMITS"

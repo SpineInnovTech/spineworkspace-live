@@ -132,8 +132,8 @@ service = "integratewise-knowledge"
 binding = "AI"
 
 # Triage Center AI: hourly, daily, weekly consolidation schedules
-[triggers]
-crons = ["0 * * * *"]
+# [triggers]
+# crons = ["0 * * * *"]
 
 [env.staging]
 name = "integratewise-knowledge-staging"

@@ -18,6 +18,7 @@
     "ensure-pnpm": "bash scripts/ensure-pnpm.sh"
   },
   "devDependencies": {
+    "@supabase/supabase-js": "^2.107.0",
     "cursor-talk-to-figma-mcp": "^0.3.5",
     "lefthook": "^1.7.0",
     "pg": "^8.20.0",

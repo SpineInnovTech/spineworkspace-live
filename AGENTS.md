@@ -1,9 +1,12 @@
 # AGENTS.md — integratewise-live Agent Protocol
 
-> Last updated: 2026-06-01
-> Version: 2.1.0
+> Last updated: 2026-06-03
+> Version: 2.2.0
 > Supersedes: All prior versions (April 2026 and earlier)
 > Authority: Nirmal (Founder) + Hermes (Operator)
+
+**Ecosystem map (all repos):** `ECOSYSTEM.md` in this repo
+**Live task list:** `IntegrateWise - Memory/TASK_LIST.md`
 
 ---
 

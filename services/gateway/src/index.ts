@@ -68,6 +68,7 @@ export interface Env {
   SLACK_SIGNING_SECRET?: string;
   ENABLE_SIGNALS?: string;
   CF_ACCESS_TEAM_DOMAIN?: string;
+  FOLDER_WATCHER?: Fetcher;
 }
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -866,6 +867,7 @@ export default {
         { name: "bff", binding: "BFF", fetcher: env.BFF },
         { name: "l2", binding: "L2", fetcher: env.L2 },
         { name: "webhook-ingress", binding: "WEBHOOK_INGRESS", fetcher: env.WEBHOOK_INGRESS },
+        { name: "folder-watcher", binding: "FOLDER_WATCHER", fetcher: env.FOLDER_WATCHER },
       ];
 
       const results = await Promise.all(
