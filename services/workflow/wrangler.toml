@@ -85,8 +85,8 @@ tag = "v2-stream-gateway"
 new_classes = ["SignalStreamDO", "PresenceDO", "RoomDO"]
 
 # Daily analytics aggregation (midnight UTC)
-[triggers]
-crons = ["0 0 * * *"]
+# [triggers]
+# crons = ["0 0 * * *"]
 
 # No-Hallucination Library base URL for AI grounding (llm.txt, context.json).
 [vars]

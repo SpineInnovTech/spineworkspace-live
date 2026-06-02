@@ -210,7 +210,7 @@ describe("Gateway", () => {
     });
 
     it("should reject users without tenant context", async () => {
-      mockSupabaseAuth({ id: "user-1" }, null);
+      mockSupabaseAuth({ id: "user-1" }, { role: "member" } as any);
       const env = createMockEnv();
       const req = new Request("https://gateway.integratewise.ai/api/v1/connector/list", {
         headers: { Authorization: "Bearer valid-token" },
@@ -258,7 +258,7 @@ describe("Gateway", () => {
     });
 
     it("should reject header-only tenant without JWT claim", async () => {
-      mockSupabaseAuth({ id: "user-1" }, null);
+      mockSupabaseAuth({ id: "user-1" }, { role: "member" } as any);
       const env = createMockEnv();
       const req = new Request("https://gateway.integratewise.ai/api/v1/connector/list", {
         headers: {

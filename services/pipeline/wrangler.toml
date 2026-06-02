@@ -129,13 +129,7 @@ ENABLE_SIGNALS = "true"
 name = "integratewise-pipeline-staging"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 
-[env.production]
-name = "integratewise-pipeline"
-account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 
-[[env.production.routes]]
-pattern = "pipeline.integratewise.ai"
-custom_domain = true
 
 [dev]
 inspector_port = 9254
