@@ -1,10 +1,10 @@
 # Consolidated Pipeline Worker (v3.6 Architecture)
 # Merges: normalizer + spine-v2
 # SECURITY: This is the ONLY service with Spine write credentials
-name = "integratewise-pipeline"
+name = "pipeline"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 main = "src/index.ts"
-compatibility_date = "2024-12-01"
+compatibility_date = "2026-06-03"
 compatibility_flags = ["nodejs_compat"]
 
 # Observability (see docs/WORKERS_OBSERVABILITY_OTLP.md)
@@ -17,19 +17,18 @@ head_sampling_rate = 1
 enabled = true
 head_sampling_rate = 0.1
 
-# Secrets from Cloudflare Secrets Store commented out to avoid malformed stub values
-# [[secrets_store_secrets]]
-# binding = "SUPABASE_URL"
-# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-# secret_name = "SUPABASE_URL"
+# ═══════════════════════════════════════════════
+# DEFAULT = DEV
+# Deploy: wrangler deploy (no flags needed)
+# ═══════════════════════════════════════════════
 
-# [[secrets_store_secrets]]
-# binding = "SUPABASE_SERVICE_ROLE_KEY"
-# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-# secret_name = "SUPABASE_SERVICE_ROLE_KEY"
+[vars]
+ENVIRONMENT = "dev"
+DB_NAME = "spine-dev"
+LOG_LEVEL = "debug"
+ENABLE_SIGNALS = "true"
 
-# --- Queue Consumers (from normalizer) ---
-
+# --- Queue Consumers (dev) ---
 [[queues.consumers]]
 queue = "pipeline-process"
 max_batch_size = 10
@@ -40,8 +39,7 @@ queue = "accelerator-trigger"
 max_batch_size = 10
 max_batch_timeout = 30
 
-# --- Queue Producers (from normalizer) ---
-
+# --- Queue Producers (dev) ---
 [[queues.producers]]
 queue = "pipeline-process"
 binding = "PIPELINE_QUEUE"
@@ -66,32 +64,35 @@ binding = "DLQ_QUEUE"
 queue = "signals"
 binding = "SIGNAL_QUEUE"
 
-# Normalizer calls env.SPINE.fetch() for Spine writes.
-# Pipeline IS the spine, so this is a self-binding.
+# --- Service Bindings (dev) ---
 [[services]]
 binding = "SPINE"
-service = "integratewise-pipeline"
+service = "pipeline"
 
-# BFF service binding — normalizer broadcasts real-time entity updates via WebSocket
 [[services]]
 binding = "BFF"
 service = "integratewise-bff"
 
-# Knowledge service binding — for creamy sync unstructured data writeback
 [[services]]
 binding = "KNOWLEDGE"
 service = "integratewise-knowledge"
 
-# --- D1 edge cache (from spine-v2) ---
+[[services]]
+binding = "MCP"
+service = "integratewise-mcp-connector"
 
+[[services]]
+binding = "INTELLIGENCE"
+service = "integratewise-intelligence"
+
+# --- D1 edge cache (dev) ---
 [[d1_databases]]
 binding = "CACHE_DB"
 database_name = "integratewise-spine-cache"
 database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 migrations_dir = "migrations"
 
-# --- KV hot entity cache (from spine-v2) ---
-
+# --- KV hot entity cache (dev) ---
 [[kv_namespaces]]
 binding = "CACHE"
 id = "18aa20dfeb304f0ba592d9070964dd31"
@@ -104,57 +105,216 @@ id = "747166a3165444d1a9c9c8c54abbd93a"
 binding = "METRICS"
 id = "e80ee409f5be4bf8a9556c0917c113e2"
 
-# Schema cache KV — normalizer caches resolved tenant schemas for S1-S8 pipeline stages
 [[kv_namespaces]]
 binding = "SCHEMA_CACHE"
 id = "18aa20dfeb304f0ba592d9070964dd31"
 
-
-
-
-[[services]]
-binding = "MCP"
-service = "integratewise-mcp-connector"
-
-# Intelligence service binding — pipeline can trigger intelligence events directly
-[[services]]
-binding = "INTELLIGENCE"
-service = "integratewise-intelligence"
-
-# AI Search Namespace Binding (for Continuity Ledger Items API)
+# AI Search Namespace Binding (dev)
 [[ai_search_namespaces]]
 binding = "AI_SEARCH"
 namespace = "default"
 
+# Custom domain for dev
+route = { pattern = "pipeline.dev.integratewise.ai/*", custom_domain = true }
 
-[vars]
-ENABLE_SIGNALS = "true"
-
-[env.staging]
-name = "integratewise-pipeline-staging"
-account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
-
-
-
+# Dev environment
 [dev]
 inspector_port = 9254
 port = 8794
 
-[[routes]]
-pattern = "pipeline.integratewise.ai"
-custom_domain = true
-
-# [[secrets_store_secrets]]
-# binding = "OPENROUTER_API_KEY"
-# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-# secret_name = "OPENROUTER_API_KEY"
-
 [[tail_consumers]]
 service = "integratewise-telemetry"
 
-[[env.staging.tail_consumers]]
-service = "integratewise-telemetry-staging"
+# ═══════════════════════════════════════════════
+# TEST ENVIRONMENT
+# Deploy: wrangler deploy --env=test
+# ═══════════════════════════════════════════════
 
+[env.test]
+name = "pipeline-test"
+route = { pattern = "pipeline.test.integratewise.ai/*", custom_domain = true }
 
+[env.test.vars]
+ENVIRONMENT = "test"
+DB_NAME = "spine-test"
+LOG_LEVEL = "info"
+ENABLE_SIGNALS = "true"
 
+[[env.test.queues.consumers]]
+queue = "pipeline-process"
+max_batch_size = 10
+max_batch_timeout = 30
 
+[[env.test.queues.consumers]]
+queue = "accelerator-trigger"
+max_batch_size = 10
+max_batch_timeout = 30
+
+[[env.test.queues.producers]]
+queue = "pipeline-process"
+binding = "PIPELINE_QUEUE"
+
+[[env.test.queues.producers]]
+queue = "knowledge-ingest"
+binding = "KNOWLEDGE_QUEUE"
+
+[[env.test.queues.producers]]
+queue = "accelerator-trigger"
+binding = "ACCELERATOR_QUEUE"
+
+[[env.test.queues.producers]]
+queue = "intelligence-events"
+binding = "INTELLIGENCE_QUEUE"
+
+[[env.test.queues.producers]]
+queue = "ops-dlq"
+binding = "DLQ_QUEUE"
+
+[[env.test.queues.producers]]
+queue = "signals"
+binding = "SIGNAL_QUEUE"
+
+[[env.test.services]]
+binding = "SPINE"
+service = "pipeline-test"
+
+[[env.test.services]]
+binding = "BFF"
+service = "bff-test"
+
+[[env.test.services]]
+binding = "KNOWLEDGE"
+service = "knowledge-test"
+
+[[env.test.services]]
+binding = "MCP"
+service = "mcp-test"
+
+[[env.test.services]]
+binding = "INTELLIGENCE"
+service = "intelligence-test"
+
+[[env.test.d1_databases]]
+binding = "CACHE_DB"
+database_name = "integratewise-spine-cache"
+database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
+
+[[env.test.kv_namespaces]]
+binding = "CACHE"
+id = "18aa20dfeb304f0ba592d9070964dd31"
+
+[[env.test.kv_namespaces]]
+binding = "SIGNAL_CACHE"
+id = "747166a3165444d1a9c9c8c54abbd93a"
+
+[[env.test.kv_namespaces]]
+binding = "METRICS"
+id = "e80ee409f5be4bf8a9556c0917c113e2"
+
+[[env.test.kv_namespaces]]
+binding = "SCHEMA_CACHE"
+id = "18aa20dfeb304f0ba592d9070964dd31"
+
+[[env.test.ai_search_namespaces]]
+binding = "AI_SEARCH"
+namespace = "default"
+
+[[env.test.tail_consumers]]
+service = "integratewise-telemetry-test"
+
+# ═══════════════════════════════════════════════
+# PROD ENVIRONMENT
+# Deploy: wrangler deploy --env=prod
+# ═══════════════════════════════════════════════
+
+[env.prod]
+name = "pipeline-prod"
+route = { pattern = "pipeline.integratewise.ai/*", custom_domain = true }
+
+[env.prod.vars]
+ENVIRONMENT = "prod"
+DB_NAME = "spine-prod"
+LOG_LEVEL = "warn"
+ENABLE_SIGNALS = "true"
+
+[[env.prod.queues.consumers]]
+queue = "pipeline-process"
+max_batch_size = 10
+max_batch_timeout = 30
+
+[[env.prod.queues.consumers]]
+queue = "accelerator-trigger"
+max_batch_size = 10
+max_batch_timeout = 30
+
+[[env.prod.queues.producers]]
+queue = "pipeline-process"
+binding = "PIPELINE_QUEUE"
+
+[[env.prod.queues.producers]]
+queue = "knowledge-ingest"
+binding = "KNOWLEDGE_QUEUE"
+
+[[env.prod.queues.producers]]
+queue = "accelerator-trigger"
+binding = "ACCELERATOR_QUEUE"
+
+[[env.prod.queues.producers]]
+queue = "intelligence-events"
+binding = "INTELLIGENCE_QUEUE"
+
+[[env.prod.queues.producers]]
+queue = "ops-dlq"
+binding = "DLQ_QUEUE"
+
+[[env.prod.queues.producers]]
+queue = "signals"
+binding = "SIGNAL_QUEUE"
+
+[[env.prod.services]]
+binding = "SPINE"
+service = "pipeline-prod"
+
+[[env.prod.services]]
+binding = "BFF"
+service = "bff-prod"
+
+[[env.prod.services]]
+binding = "KNOWLEDGE"
+service = "knowledge-prod"
+
+[[env.prod.services]]
+binding = "MCP"
+service = "mcp-prod"
+
+[[env.prod.services]]
+binding = "INTELLIGENCE"
+service = "intelligence-prod"
+
+[[env.prod.d1_databases]]
+binding = "CACHE_DB"
+database_name = "integratewise-spine-cache"
+database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
+
+[[env.prod.kv_namespaces]]
+binding = "CACHE"
+id = "18aa20dfeb304f0ba592d9070964dd31"
+
+[[env.prod.kv_namespaces]]
+binding = "SIGNAL_CACHE"
+id = "747166a3165444d1a9c9c8c54abbd93a"
+
+[[env.prod.kv_namespaces]]
+binding = "METRICS"
+id = "e80ee409f5be4bf8a9556c0917c113e2"
+
+[[env.prod.kv_namespaces]]
+binding = "SCHEMA_CACHE"
+id = "18aa20dfeb304f0ba592d9070964dd31"
+
+[[env.prod.ai_search_namespaces]]
+binding = "AI_SEARCH"
+namespace = "default"
+
+[[env.prod.tail_consumers]]
+service = "integratewise-telemetry"
