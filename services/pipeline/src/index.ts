@@ -180,6 +180,442 @@ async function syncToEdge(db: D1Database, entity: EdgeEntity): Promise<void> {
   }
 }
 
+/**
+ * Sync db-proxy write results to Cloudflare D1 edge cache.
+ */
+async function syncDbProxyWriteToEdge(
+  db: D1Database,
+  table: string,
+  method: string,
+  rows: any[]
+): Promise<void> {
+  if (!rows || !Array.isArray(rows) || rows.length === 0) return;
+
+  const targetTable = table.replace("knowledge.", "").replace("memory.", "").toLowerCase();
+
+  try {
+    if (method === "DELETE") {
+      const ids = rows.map(r => r.id).filter(Boolean);
+      if (ids.length === 0) return;
+
+      const validTables = [
+        "conversational_memory",
+        "org_memory",
+        "personal_memory",
+        "triage_results",
+        "document_chunks",
+        "chunking_config",
+        "search_history",
+        "session_containers",
+        "session_events",
+        "continuity_checkpoints"
+      ];
+      if (validTables.includes(targetTable)) {
+        const placeholders = ids.map((_, i) => `?${i + 1}`).join(", ");
+        await db.prepare(`DELETE FROM ${targetTable} WHERE id IN (${placeholders})`)
+          .bind(...ids)
+          .run();
+        console.log(`[EdgeSync] Deleted ${ids.length} rows from D1 table ${targetTable}`);
+      }
+      return;
+    }
+
+    for (const row of rows) {
+      if (!row || !row.id) continue;
+
+      const serialize = (val: any) => {
+        if (val === null || val === undefined) return null;
+        return typeof val === "object" ? JSON.stringify(val) : String(val);
+      };
+
+      if (targetTable === "conversational_memory") {
+        await db.prepare(
+          `INSERT INTO conversational_memory (
+            id, tenant_id, session_id, role, content, model, tokens_in, tokens_out, embedding, metadata, created_at,
+            promotion_status, promoted_to, promoted_id, promotion_decided_by, promotion_decided_at, importance_score, lineage_ref, department
+          ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19)
+          ON CONFLICT(id) DO UPDATE SET
+            tenant_id = excluded.tenant_id,
+            session_id = excluded.session_id,
+            role = excluded.role,
+            content = excluded.content,
+            model = excluded.model,
+            tokens_in = excluded.tokens_in,
+            tokens_out = excluded.tokens_out,
+            embedding = excluded.embedding,
+            metadata = excluded.metadata,
+            created_at = excluded.created_at,
+            promotion_status = excluded.promotion_status,
+            promoted_to = excluded.promoted_to,
+            promoted_id = excluded.promoted_id,
+            promotion_decided_by = excluded.promotion_decided_by,
+            promotion_decided_at = excluded.promotion_decided_at,
+            importance_score = excluded.importance_score,
+            lineage_ref = excluded.lineage_ref,
+            department = excluded.department`
+        ).bind(
+          row.id,
+          row.tenant_id,
+          row.session_id,
+          row.role,
+          row.content,
+          row.model || null,
+          row.tokens_in || 0,
+          row.tokens_out || 0,
+          serialize(row.embedding),
+          serialize(row.metadata),
+          row.created_at,
+          row.promotion_status || "not_promoted",
+          row.promoted_to || null,
+          row.promoted_id || null,
+          row.promotion_decided_by || null,
+          row.promotion_decided_at || null,
+          row.importance_score || 0.5,
+          row.lineage_ref || null,
+          row.department || null
+        ).run();
+      } else if (targetTable === "org_memory") {
+        await db.prepare(
+          `INSERT INTO org_memory (
+            id, tenant_id, topic, category, content, source_session_id, governance_state, confidence, embedding, metadata, created_at, updated_at,
+            related_entity_ids, related_departments, access_scope, lineage_ref, tier
+          ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17)
+          ON CONFLICT(id) DO UPDATE SET
+            tenant_id = excluded.tenant_id,
+            topic = excluded.topic,
+            category = excluded.category,
+            content = excluded.content,
+            source_session_id = excluded.source_session_id,
+            governance_state = excluded.governance_state,
+            confidence = excluded.confidence,
+            embedding = excluded.embedding,
+            metadata = excluded.metadata,
+            created_at = excluded.created_at,
+            updated_at = excluded.updated_at,
+            related_entity_ids = excluded.related_entity_ids,
+            related_departments = excluded.related_departments,
+            access_scope = excluded.access_scope,
+            lineage_ref = excluded.lineage_ref,
+            tier = excluded.tier`
+        ).bind(
+          row.id,
+          row.tenant_id,
+          row.topic,
+          row.category,
+          row.content,
+          row.source_session_id || null,
+          row.governance_state || "staging",
+          row.confidence || 0.8,
+          serialize(row.embedding),
+          serialize(row.metadata),
+          row.created_at,
+          row.updated_at,
+          serialize(row.related_entity_ids),
+          serialize(row.related_departments),
+          row.access_scope || "org",
+          row.lineage_ref || null,
+          row.tier || "standard"
+        ).run();
+      } else if (targetTable === "personal_memory") {
+        await db.prepare(
+          `INSERT INTO personal_memory (
+            id, tenant_id, user_id, topic, category, content, metadata, embedding, created_at, updated_at
+          ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)
+          ON CONFLICT(id) DO UPDATE SET
+            tenant_id = excluded.tenant_id,
+            user_id = excluded.user_id,
+            topic = excluded.topic,
+            category = excluded.category,
+            content = excluded.content,
+            metadata = excluded.metadata,
+            embedding = excluded.embedding,
+            created_at = excluded.created_at,
+            updated_at = excluded.updated_at`
+        ).bind(
+          row.id,
+          row.tenant_id,
+          row.user_id,
+          row.topic,
+          row.category,
+          row.content,
+          serialize(row.metadata),
+          serialize(row.embedding),
+          row.created_at,
+          row.updated_at
+        ).run();
+      } else if (targetTable === "triage_results") {
+        await db.prepare(
+          `INSERT INTO triage_results (
+            id, tenant_id, message_id, platform, priority, category, summary, recommended_action, approval_status, approved_by, approved_at, created_at,
+            related_entity_ids, resolved_entity_id, governance_decision_id, lineage_ref, agent_id, agent_version, resolution_status, resolved_by, resolved_at,
+            resolution_notes, promoted_to_org_memory, promoted_at
+          ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19, ?20, ?21, ?22, ?23, ?24)
+          ON CONFLICT(id) DO UPDATE SET
+            tenant_id = excluded.tenant_id,
+            message_id = excluded.message_id,
+            platform = excluded.platform,
+            priority = excluded.priority,
+            category = excluded.category,
+            summary = excluded.summary,
+            recommended_action = excluded.recommended_action,
+            approval_status = excluded.approval_status,
+            approved_by = excluded.approved_by,
+            approved_at = excluded.approved_at,
+            created_at = excluded.created_at,
+            related_entity_ids = excluded.related_entity_ids,
+            resolved_entity_id = excluded.resolved_entity_id,
+            governance_decision_id = excluded.governance_decision_id,
+            lineage_ref = excluded.lineage_ref,
+            agent_id = excluded.agent_id,
+            agent_version = excluded.agent_version,
+            resolution_status = excluded.resolution_status,
+            resolved_by = excluded.resolved_by,
+            resolved_at = excluded.resolved_at,
+            resolution_notes = excluded.resolution_notes,
+            promoted_to_org_memory = excluded.promoted_to_org_memory,
+            promoted_at = excluded.promoted_at`
+        ).bind(
+          row.id,
+          row.tenant_id,
+          row.message_id || null,
+          row.platform || null,
+          row.priority || null,
+          row.category || null,
+          row.summary || null,
+          row.recommended_action || null,
+          row.approval_status || "pending",
+          row.approved_by || null,
+          row.approved_at || null,
+          row.created_at,
+          serialize(row.related_entity_ids),
+          row.resolved_entity_id || null,
+          row.governance_decision_id || null,
+          row.lineage_ref || null,
+          row.agent_id || "triage_bot",
+          row.agent_version || null,
+          row.resolution_status || "open",
+          row.resolved_by || null,
+          row.resolved_at || null,
+          row.resolution_notes || null,
+          row.promoted_to_org_memory || null,
+          row.promoted_at || null
+        ).run();
+      } else if (targetTable === "document_chunks") {
+        await db.prepare(
+          `INSERT INTO document_chunks (
+            id, tenant_id, file_id, version_id, session_id, chunk_index, chunk_type, content, content_hash, char_start, char_end, token_count,
+            parent_chunk_id, source_type, source_name, source_url, entity_type, entity_id, created_at, updated_at
+          ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19, ?20)
+          ON CONFLICT(tenant_id, content_hash) DO UPDATE SET
+            file_id = excluded.file_id,
+            version_id = excluded.version_id,
+            session_id = excluded.session_id,
+            chunk_index = excluded.chunk_index,
+            chunk_type = excluded.chunk_type,
+            content = excluded.content,
+            char_start = excluded.char_start,
+            char_end = excluded.char_end,
+            token_count = excluded.token_count,
+            parent_chunk_id = excluded.parent_chunk_id,
+            source_type = excluded.source_type,
+            source_name = excluded.source_name,
+            source_url = excluded.source_url,
+            entity_type = excluded.entity_type,
+            entity_id = excluded.entity_id,
+            updated_at = excluded.updated_at`
+        ).bind(
+          row.id,
+          row.tenant_id,
+          row.file_id || null,
+          row.version_id || null,
+          row.session_id || null,
+          row.chunk_index || 0,
+          row.chunk_type || "text",
+          row.content,
+          row.content_hash,
+          row.char_start || null,
+          row.char_end || null,
+          row.token_count || null,
+          row.parent_chunk_id || null,
+          row.source_type,
+          row.source_name || null,
+          row.source_url || null,
+          row.entity_type || null,
+          row.entity_id || null,
+          row.created_at,
+          row.updated_at
+        ).run();
+      } else if (targetTable === "search_history") {
+        await db.prepare(
+          `INSERT INTO search_history (
+            id, tenant_id, user_id, query_text, query_embedding, search_type, top_k, filters, result_count, result_ids, relevance_scores, duration_ms, source_service, correlation_id, created_at
+          ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15)
+          ON CONFLICT(id) DO UPDATE SET
+            tenant_id = excluded.tenant_id,
+            user_id = excluded.user_id,
+            query_text = excluded.query_text,
+            query_embedding = excluded.query_embedding,
+            search_type = excluded.search_type,
+            top_k = excluded.top_k,
+            filters = excluded.filters,
+            result_count = excluded.result_count,
+            result_ids = excluded.result_ids,
+            relevance_scores = excluded.relevance_scores,
+            duration_ms = excluded.duration_ms,
+            source_service = excluded.source_service,
+            correlation_id = excluded.correlation_id`
+        ).bind(
+          row.id,
+          row.tenant_id,
+          row.user_id || null,
+          row.query_text,
+          serialize(row.query_embedding),
+          row.search_type || "hybrid",
+          row.top_k || 10,
+          serialize(row.filters),
+          row.result_count || 0,
+          serialize(row.result_ids),
+          serialize(row.relevance_scores),
+          row.duration_ms || null,
+          row.source_service || null,
+          row.correlation_id || null,
+          row.created_at
+        ).run();
+      } else if (targetTable === "chunking_config") {
+        await db.prepare(
+          `INSERT INTO chunking_config (
+            id, tenant_id, source_type, file_type, chunk_size, chunk_overlap, min_chunk_size, max_chunk_size, strategy, preserve_headers, preserve_lists, preserve_code_blocks, is_active, priority, created_at, updated_at
+          ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16)
+          ON CONFLICT(id) DO UPDATE SET
+            tenant_id = excluded.tenant_id,
+            source_type = excluded.source_type,
+            file_type = excluded.file_type,
+            chunk_size = excluded.chunk_size,
+            chunk_overlap = excluded.chunk_overlap,
+            min_chunk_size = excluded.min_chunk_size,
+            max_chunk_size = excluded.max_chunk_size,
+            strategy = excluded.strategy,
+            preserve_headers = excluded.preserve_headers,
+            preserve_lists = excluded.preserve_lists,
+            preserve_code_blocks = excluded.preserve_code_blocks,
+            is_active = excluded.is_active,
+            priority = excluded.priority,
+            updated_at = excluded.updated_at`
+        ).bind(
+          row.id,
+          row.tenant_id || null,
+          row.source_type || null,
+          row.file_type || null,
+          row.chunk_size || 512,
+          row.chunk_overlap || 50,
+          row.min_chunk_size || 100,
+          row.max_chunk_size || 1000,
+          row.strategy || "semantic",
+          row.preserve_headers ? 1 : 0,
+          row.preserve_lists ? 1 : 0,
+          row.preserve_code_blocks ? 1 : 0,
+          row.is_active ? 1 : 0,
+          row.priority || 0,
+          row.created_at,
+          row.updated_at
+        ).run();
+      } else if (targetTable === "session_containers") {
+        await db.prepare(
+          `INSERT INTO session_containers (
+            id, tenant_id, user_id, account_id, started_at, last_event_at, event_count, status, tags, summary, triage_status, triage_outcome, metadata, created_at, updated_at
+          ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15)
+          ON CONFLICT(id) DO UPDATE SET
+            tenant_id = excluded.tenant_id,
+            user_id = excluded.user_id,
+            account_id = excluded.account_id,
+            started_at = excluded.started_at,
+            last_event_at = excluded.last_event_at,
+            event_count = excluded.event_count,
+            status = excluded.status,
+            tags = excluded.tags,
+            summary = excluded.summary,
+            triage_status = excluded.triage_status,
+            triage_outcome = excluded.triage_outcome,
+            metadata = excluded.metadata,
+            updated_at = excluded.updated_at`
+        ).bind(
+          row.id,
+          row.tenant_id,
+          row.user_id,
+          row.account_id || null,
+          row.started_at,
+          row.last_event_at,
+          row.event_count || 0,
+          row.status || "active",
+          serialize(row.tags),
+          row.summary || null,
+          row.triage_status || null,
+          row.triage_outcome || null,
+          serialize(row.metadata),
+          row.created_at,
+          row.updated_at
+        ).run();
+      } else if (targetTable === "session_events") {
+        await db.prepare(
+          `INSERT INTO session_events (
+            id, tenant_id, session_id, user_id, account_id, event_type, source, content, metadata, lineage, seq, created_at
+          ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)
+          ON CONFLICT(tenant_id, id) DO UPDATE SET
+            session_id = excluded.session_id,
+            user_id = excluded.user_id,
+            account_id = excluded.account_id,
+            event_type = excluded.event_type,
+            source = excluded.source,
+            content = excluded.content,
+            metadata = excluded.metadata,
+            lineage = excluded.lineage,
+            seq = excluded.seq`
+        ).bind(
+          row.id,
+          row.tenant_id,
+          row.session_id,
+          row.user_id,
+          row.account_id || null,
+          row.event_type,
+          row.source,
+          serialize(row.content),
+          serialize(row.metadata),
+          serialize(row.lineage),
+          row.seq || null,
+          row.created_at
+        ).run();
+      } else if (targetTable === "continuity_checkpoints") {
+        await db.prepare(
+          `INSERT INTO continuity_checkpoints (
+            id, tenant_id, session_id, user_id, checkpoint_at, event_range, compressed_state, model_context_window, created_at
+          ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)
+          ON CONFLICT(id) DO UPDATE SET
+            tenant_id = excluded.tenant_id,
+            session_id = excluded.session_id,
+            user_id = excluded.user_id,
+            checkpoint_at = excluded.checkpoint_at,
+            event_range = excluded.event_range,
+            compressed_state = excluded.compressed_state,
+            model_context_window = excluded.model_context_window`
+        ).bind(
+          row.id,
+          row.tenant_id,
+          row.session_id,
+          row.user_id,
+          row.checkpoint_at,
+          serialize(row.event_range),
+          row.compressed_state || null,
+          row.model_context_window || null,
+          row.created_at
+        ).run();
+      }
+    }
+    console.log(`[EdgeSync] Synced ${rows.length} rows to D1 table ${targetTable}`);
+  } catch (err: any) {
+    console.error(`[EdgeSync] Sync failed for table ${targetTable}: ${err.message}`);
+  }
+}
+
 export interface NormalizedRecord {
   id: string;
   tenant_id: string;
@@ -1191,7 +1627,9 @@ export default {
     // The pipeline is the exclusive gateway to the Supabase SSOT.
     // Except for internal system routes, EVERY request MUST have a valid tenant context.
     const isInternalSystemRoute =
-      url.pathname.startsWith("/api/v1/memory") || url.pathname.startsWith("/api/v1/governance/");
+      url.pathname.startsWith("/api/v1/memory") ||
+      url.pathname.startsWith("/v1/memory/write") ||
+      url.pathname.startsWith("/api/v1/governance/");
 
     if (!isInternalSystemRoute) {
       const tenantId = request.headers.get("x-tenant-id");
@@ -1411,17 +1849,35 @@ export default {
           method?: "GET" | "POST" | "PATCH" | "DELETE";
           query?: string;
           payload?: unknown;
+          headers?: Record<string, string>;
         };
+
+        let rawTable = body.table;
+        let isKnowledgeSchema = false;
+        if (rawTable.startsWith("knowledge.")) {
+          rawTable = rawTable.replace("knowledge.", "");
+          isKnowledgeSchema = true;
+        }
 
         const method = body.method || "GET";
         const queryStr = body.query ? `?${body.query}` : "";
-        const targetUrl = `${env.SUPABASE_URL}/rest/v1/${body.table}${queryStr}`;
+        const targetUrl = `${env.SUPABASE_URL}/rest/v1/${rawTable}${queryStr}`;
 
         const headers: Record<string, string> = {
           apikey: env.SUPABASE_SERVICE_ROLE_KEY,
           Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
           "Content-Type": "application/json",
+          ...body.headers,
         };
+
+        if (isKnowledgeSchema) {
+          headers["Accept-Profile"] = "knowledge";
+          headers["Content-Profile"] = "knowledge";
+        }
+
+        if (method !== "GET" && !headers["Prefer"]) {
+          headers["Prefer"] = "return=representation";
+        }
 
         const fetchInit: RequestInit = {
           method,
@@ -1440,7 +1896,106 @@ export default {
         }
 
         const data = await res.json();
+
+        // Edge sync mirrored tables asynchronously
+        if (method !== "GET" && env.CACHE_DB && Array.isArray(data)) {
+          _ctx.waitUntil(
+            syncDbProxyWriteToEdge(
+              env.CACHE_DB,
+              body.table,
+              method,
+              data
+            )
+          );
+        }
+
         return json(data);
+      } catch (err: any) {
+        return json({ error: err.message }, { status: 500 });
+      }
+    }
+
+    // ── Memory Write Endpoint (Intelligence → Pipeline → Supabase + D1) ──
+    // Intelligence calls this via Service Binding for memory writes.
+    // Pipeline writes to Supabase (SSOT) and mirrors to D1 (edge cache).
+    if (url.pathname === "/v1/memory/write" && request.method === "POST") {
+      try {
+        const body = (await request.json()) as {
+          table: string;
+          operation: "insert" | "upsert" | "delete";
+          data: Record<string, any> | Record<string, any>[];
+        };
+
+        const { table, operation, data } = body;
+        const validTables = [
+          "conversational_memory",
+          "org_memory",
+          "personal_memory",
+          "triage_results",
+        ];
+        if (!validTables.includes(table)) {
+          return json({ error: `Invalid table: ${table}. Valid: ${validTables.join(", ")}` }, { status: 400 });
+        }
+        if (!data) {
+          return json({ error: "data is required" }, { status: 400 });
+        }
+
+        const rows = Array.isArray(data) ? data : [data];
+
+        if (operation === "delete") {
+          // DELETE via PostgREST
+          const ids = rows.map((r) => r.id).filter(Boolean);
+          if (ids.length === 0) return json({ error: "No ids to delete" }, { status: 400 });
+
+          const targetUrl = `${env.SUPABASE_URL}/rest/v1/${table}?id=in.(${ids.join(",")})`;
+          const res = await fetch(targetUrl, {
+            method: "DELETE",
+            headers: {
+              apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+              Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
+            },
+          });
+          if (!res.ok) {
+            return json({ error: await res.text() }, { status: res.status });
+          }
+
+          // Mirror delete to D1
+          if (env.CACHE_DB) {
+            _ctx.waitUntil(
+              syncDbProxyWriteToEdge(env.CACHE_DB, table, "DELETE", rows)
+            );
+          }
+          return json({ success: true, deleted: ids.length });
+        }
+
+        // INSERT or UPSERT via PostgREST
+        const targetUrl = `${env.SUPABASE_URL}/rest/v1/${table}`;
+        const res = await fetch(targetUrl, {
+          method: "POST",
+          headers: {
+            apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+            Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
+            "Content-Type": "application/json",
+            Prefer: "return=representation",
+            ...(operation === "upsert" ? { Prefer: "return=representation,resolution=merge-duplicates" } : {}),
+          },
+          body: JSON.stringify(rows.length === 1 ? rows[0] : rows),
+        });
+
+        if (!res.ok) {
+          return json({ error: await res.text() }, { status: res.status });
+        }
+
+        const written = await res.json();
+
+        // Mirror write to D1 edge cache
+        if (env.CACHE_DB && Array.isArray(written)) {
+          _ctx.waitUntil(
+            syncDbProxyWriteToEdge(env.CACHE_DB, table, "UPSERT", written)
+          );
+        }
+
+        return json({ success: true, data: written });
       } catch (err: any) {
         return json({ error: err.message }, { status: 500 });
       }
