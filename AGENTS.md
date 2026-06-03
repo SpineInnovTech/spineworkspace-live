@@ -33,6 +33,7 @@ Read that file. This file is the codebase-specific addendum.
    into any file, comment, doc, or log.
 
 3. DO NOT deploy to production without explicit instruction.
+   Deployment pipeline: preview first, then promote to prod. No direct prod deployment.
    Use wrangler deploy only when told to.
    ALWAYS run: unset CLOUDFLARE_API_TOKEN before any wrangler command.
    OAuth session (connect@integratewise.ai) is the correct auth.
@@ -67,7 +68,7 @@ services/
   webhook-ingress← Active Webhook intake membrane (receives Nango/Stripe events).
   folder-watcher← Active Durable Object-backed filesystem event monitor & debouncer.
   continuity    ← Active Session continuity memory edge caching (conversational, org, personal).
-  workflow      ← Active n8n / self-hosted workflow orchestration triggers.
+  workflow      ← Active workflow orchestration triggers (Cloudflare Workers/Queues, NOT n8n).
   billing       ← Active Stripe + Razorpay subscription integration.
   tenants       ← Active Tenant boundaries and RBAC mapping.
   l2            ← Active Entity 360 & high-order cognitive overlay schemas.
@@ -234,7 +235,6 @@ org-mem.bookofprojects-integratewise ACTIVE — view projection of memory
 v0-realistic-design-main             ACTIVE — latest realistic design previews (V0)
 extension                            ACTIVE — image creation extension
 chat-vue-main                        ACTIVE — AI chatbot templates & chat app
-n8n                                  ACTIVE — n8n sync & pipelines workflow
 ```
 
 **NEVER delete any of the active operational repositories listed above.**
