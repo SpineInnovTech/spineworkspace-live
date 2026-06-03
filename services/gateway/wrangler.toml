@@ -1,10 +1,10 @@
-name = "integratewise-gateway"
+name = "gateway"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 main = "src/index.ts"
-compatibility_date = "2024-12-01"
+compatibility_date = "2026-06-03"
 compatibility_flags = ["nodejs_compat"]
 
-# Observability — traces and logs (export to OTLP via Dashboard destinations; see docs/WORKERS_OBSERVABILITY_OTLP.md)
+# Observability — traces and logs
 [observability]
 enabled = true
 [observability.logs]
@@ -15,20 +15,9 @@ enabled = true
 head_sampling_rate = 0.1
 
 # ─── Secrets from Cloudflare Secrets Store ───
-# Store ID: 1fd83fc5881e4cd296ae3c2fbe80693c (see docs/SECRETS_STORE_SETUP.md)
-
-# NOTE: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, DATABASE_URL, and TOKEN_ENCRYPTION_KEY
-# are now configured as regular Worker secrets via `wrangler secret put`.
-# They are NOT secrets_store_secrets because those return Fetcher objects, not strings,
-# which breaks `fetch(`${env.SUPABASE_URL}/auth/v1/user`)` etc.
-#
-# To set them:
-#   unset CLOUDFLARE_API_TOKEN
-#   cd services/gateway
-#   wrangler secret put SUPABASE_URL
-#   wrangler secret put SUPABASE_SERVICE_ROLE_KEY
-#   wrangler secret put DATABASE_URL
-#   wrangler secret put TOKEN_ENCRYPTION_KEY
+# Store ID: 1fd83fc5881e4cd296ae3c2fbe80693c
+# NOTE: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, DATABASE_URL, TOKEN_ENCRYPTION_KEY
+# are regular Worker secrets via `wrangler secret put` (not secrets_store_secrets).
 
 # --- Webhook verification secrets ---
 [[secrets_store_secrets]]
@@ -62,7 +51,6 @@ store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "SLACK_SIGNING_SECRET"
 
 # --- OAuth Provider Credentials (required by embedded Tenants service) ---
-# CRM
 [[secrets_store_secrets]]
 binding = "HUBSPOT_CLIENT_ID"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
@@ -83,7 +71,6 @@ binding = "SALESFORCE_CLIENT_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "SALESFORCE_CLIENT_SECRET"
 
-# Google (covers Gmail, Drive, Sheets, Calendar)
 [[secrets_store_secrets]]
 binding = "GOOGLE_CLIENT_ID"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
@@ -94,7 +81,6 @@ binding = "GOOGLE_CLIENT_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "GOOGLE_CLIENT_SECRET"
 
-# Communication
 [[secrets_store_secrets]]
 binding = "SLACK_CLIENT_ID"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
@@ -105,7 +91,6 @@ binding = "SLACK_CLIENT_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "SLACK_CLIENT_SECRET"
 
-# Dev Tools
 [[secrets_store_secrets]]
 binding = "GITHUB_CLIENT_ID"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
@@ -116,7 +101,6 @@ binding = "GITHUB_CLIENT_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "GITHUB_CLIENT_SECRET"
 
-# Productivity
 [[secrets_store_secrets]]
 binding = "NOTION_CLIENT_ID"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
@@ -127,7 +111,6 @@ binding = "NOTION_CLIENT_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "NOTION_CLIENT_SECRET"
 
-# Tier 2 providers
 [[secrets_store_secrets]]
 binding = "ASANA_CLIENT_ID"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
@@ -198,8 +181,27 @@ binding = "ZOHO_CRM_CLIENT_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "ZOHO_CRM_CLIENT_SECRET"
 
-# Service bindings — v3.6 consolidated model
-# Tenants is embedded (imported directly), all others are external Workers
+# ═══════════════════════════════════════════════
+# DEFAULT = DEV (no flags needed for wrangler deploy)
+# ═══════════════════════════════════════════════
+
+[vars]
+ENVIRONMENT = "dev"
+TENANT_HEADER = "x-tenant-id"
+AI_GATEWAY_ID = "integratewise-ai-dev"
+LOG_LEVEL = "debug"
+ENABLE_SIGNALS = "true"
+
+# Service bindings to sibling Workers (dev instances)
+[[services]]
+binding = "PIPELINE"
+service = "pipeline-dev"
+
+[[services]]
+binding = "INTELLIGENCE"
+service = "intelligence-dev"
+
+# Additional service bindings (v3.6 consolidated model)
 [[services]]
 binding = "CONNECTOR"
 service = "integratewise-connector"
@@ -207,14 +209,6 @@ service = "integratewise-connector"
 [[services]]
 binding = "CONNECTOR_SYNC"
 service = "integratewise-connector-sync"
-
-[[services]]
-binding = "PIPELINE"
-service = "integratewise-pipeline"
-
-[[services]]
-binding = "INTELLIGENCE"
-service = "integratewise-intelligence"
 
 [[services]]
 binding = "KNOWLEDGE"
@@ -228,15 +222,17 @@ service = "integratewise-bff"
 binding = "L2"
 service = "integratewise-l2"
 
-# Real-time Webhook Ingress
 [[services]]
 binding = "WEBHOOK_INGRESS"
 service = "integratewise-webhook-ingress"
 
-# Folder Watcher
 [[services]]
 binding = "FOLDER_WATCHER"
 service = "integratewise-folder-watcher"
+
+# AI binding (routes through AI Gateway in code)
+[ai]
+binding = "AI"
 
 # KV for rate limiting + session cache
 [[kv_namespaces]]
@@ -259,99 +255,163 @@ id = "747166a3165444d1a9c9c8c54abbd93a"
 binding = "METRICS"
 id = "e80ee409f5be4bf8a9556c0917c113e2"
 
-# OAuth state KV (required by embedded Tenants service, 10-min TTL entries)
 [[kv_namespaces]]
 binding = "OAUTH_STATE_KV"
 id = "d610b2da55bf437ba90444f93077e1c6"
 
-[vars]
-ENABLE_SIGNALS = "true"
-
-[env.staging]
-name = "integratewise-gateway-staging"
-account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
-
-[env.production]
-name = "integratewise-gateway"
-account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
-
-[[env.production.routes]]
-pattern = "gateway.integratewise.ai"
-custom_domain = true
-
-[[env.production.routes]]
-pattern = "auth.integratewise.ai"
-custom_domain = true
-
-[[env.production.routes]]
-pattern = "mcp.integratewise.ai"
-custom_domain = true
-
-[env.production.vars]
-ENABLE_SIGNALS = "true"
-
-# ─── Production secrets (via Worker secrets, not secrets store) ───
-
-[[env.production.services]]
-binding = "CONNECTOR"
-service = "integratewise-connector"
-
-[[env.production.services]]
-binding = "CONNECTOR_SYNC"
-service = "integratewise-connector-sync"
-
-[[env.production.services]]
-binding = "PIPELINE"
-service = "integratewise-pipeline"
-
-[[env.production.services]]
-binding = "INTELLIGENCE"
-service = "integratewise-intelligence"
-
-[[env.production.services]]
-binding = "KNOWLEDGE"
-service = "integratewise-knowledge"
-
-[[env.production.services]]
-binding = "BFF"
-service = "integratewise-bff"
-
-[[env.production.services]]
-binding = "L2"
-service = "integratewise-l2"
-
-[[env.production.services]]
-binding = "WEBHOOK_INGRESS"
-service = "integratewise-webhook-ingress"
-
-[[env.production.services]]
-binding = "FOLDER_WATCHER"
-service = "integratewise-folder-watcher"
-
-[[env.production.kv_namespaces]]
-binding = "RATE_LIMITS"
-id = "8f61d841d2574061ac1d547187d72a58"
-
-[[env.production.kv_namespaces]]
-binding = "SESSIONS"
-id = "508ba759f7a44ca8aaaf8502d603077b"
-
-[[env.production.kv_namespaces]]
-binding = "CONNECTOR_STATUS"
-id = "f7a3d773ff2841f7954d3cfeae82594f"
-
-[[env.production.kv_namespaces]]
-binding = "SIGNAL_CACHE"
-id = "747166a3165444d1a9c9c8c54abbd93a"
-
-[[env.production.kv_namespaces]]
-binding = "METRICS"
-id = "e80ee409f5be4bf8a9556c0917c113e2"
-
-[[env.production.kv_namespaces]]
-binding = "OAUTH_STATE_KV"
-id = "d610b2da55bf437ba90444f93077e1c6"
+# Custom domain for dev
+route = { pattern = "gateway.dev.integratewise.ai/*", custom_domain = true }
 
 [dev]
 inspector_port = 9246
 port = 8786
+
+# ═══════════════════════════════════════════════
+# TEST ENVIRONMENT
+# Deploy: wrangler deploy --env=test
+# ═══════════════════════════════════════════════
+
+[env.test]
+name = "gateway-test"
+route = { pattern = "gateway.test.integratewise.ai/*", custom_domain = true }
+
+[env.test.vars]
+ENVIRONMENT = "test"
+AI_GATEWAY_ID = "integratewise-ai-test"
+LOG_LEVEL = "info"
+ENABLE_SIGNALS = "true"
+
+[[env.test.services]]
+binding = "PIPELINE"
+service = "pipeline-test"
+
+[[env.test.services]]
+binding = "INTELLIGENCE"
+service = "intelligence-test"
+
+[[env.test.services]]
+binding = "CONNECTOR"
+service = "connector-test"
+
+[[env.test.services]]
+binding = "CONNECTOR_SYNC"
+service = "connector-sync-test"
+
+[[env.test.services]]
+binding = "KNOWLEDGE"
+service = "knowledge-test"
+
+[[env.test.services]]
+binding = "BFF"
+service = "bff-test"
+
+[[env.test.services]]
+binding = "L2"
+service = "l2-test"
+
+[[env.test.services]]
+binding = "WEBHOOK_INGRESS"
+service = "webhook-ingress-test"
+
+[[env.test.services]]
+binding = "FOLDER_WATCHER"
+service = "folder-watcher-test"
+
+[[env.test.kv_namespaces]]
+binding = "RATE_LIMITS"
+id = "8f61d841d2574061ac1d547187d72a58"
+
+[[env.test.kv_namespaces]]
+binding = "SESSIONS"
+id = "508ba759f7a44ca8aaaf8502d603077b"
+
+[[env.test.kv_namespaces]]
+binding = "CONNECTOR_STATUS"
+id = "f7a3d773ff2841f7954d3cfeae82594f"
+
+[[env.test.kv_namespaces]]
+binding = "SIGNAL_CACHE"
+id = "747166a3165444d1a9c9c8c54abbd93a"
+
+[[env.test.kv_namespaces]]
+binding = "METRICS"
+id = "e80ee409f5be4bf8a9556c0917c113e2"
+
+[[env.test.kv_namespaces]]
+binding = "OAUTH_STATE_KV"
+id = "d610b2da55bf437ba90444f93077e1c6"
+
+# ═══════════════════════════════════════════════
+# PROD ENVIRONMENT
+# Deploy: wrangler deploy --env=prod
+# ═══════════════════════════════════════════════
+
+[env.prod]
+name = "gateway-prod"
+route = { pattern = "gateway.integratewise.ai/*", custom_domain = true }
+
+[env.prod.vars]
+ENVIRONMENT = "prod"
+AI_GATEWAY_ID = "integratewise-ai-prod"
+LOG_LEVEL = "warn"
+ENABLE_SIGNALS = "true"
+
+[[env.prod.services]]
+binding = "PIPELINE"
+service = "pipeline-prod"
+
+[[env.prod.services]]
+binding = "INTELLIGENCE"
+service = "intelligence-prod"
+
+[[env.prod.services]]
+binding = "CONNECTOR"
+service = "connector-prod"
+
+[[env.prod.services]]
+binding = "CONNECTOR_SYNC"
+service = "connector-sync-prod"
+
+[[env.prod.services]]
+binding = "KNOWLEDGE"
+service = "knowledge-prod"
+
+[[env.prod.services]]
+binding = "BFF"
+service = "bff-prod"
+
+[[env.prod.services]]
+binding = "L2"
+service = "l2-prod"
+
+[[env.prod.services]]
+binding = "WEBHOOK_INGRESS"
+service = "webhook-ingress-prod"
+
+[[env.prod.services]]
+binding = "FOLDER_WATCHER"
+service = "folder-watcher-prod"
+
+[[env.prod.kv_namespaces]]
+binding = "RATE_LIMITS"
+id = "8f61d841d2574061ac1d547187d72a58"
+
+[[env.prod.kv_namespaces]]
+binding = "SESSIONS"
+id = "508ba759f7a44ca8aaaf8502d603077b"
+
+[[env.prod.kv_namespaces]]
+binding = "CONNECTOR_STATUS"
+id = "f7a3d773ff2841f7954d3cfeae82594f"
+
+[[env.prod.kv_namespaces]]
+binding = "SIGNAL_CACHE"
+id = "747166a3165444d1a9c9c8c54abbd93a"
+
+[[env.prod.kv_namespaces]]
+binding = "METRICS"
+id = "e80ee409f5be4bf8a9556c0917c113e2"
+
+[[env.prod.kv_namespaces]]
+binding = "OAUTH_STATE_KV"
+id = "d610b2da55bf437ba90444f93077e1c6"

@@ -1,9 +1,9 @@
 # Consolidated Intelligence Worker (v3.6 Architecture)
 # Merges: think + act + govern + agents
-name = "integratewise-intelligence"
+name = "intelligence"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 main = "src/index.ts"
-compatibility_date = "2024-12-01"
+compatibility_date = "2026-06-03"
 compatibility_flags = ["nodejs_compat"]
 
 # Observability (see docs/WORKERS_OBSERVABILITY_OTLP.md)
@@ -16,9 +16,7 @@ head_sampling_rate = 1
 enabled = true
 head_sampling_rate = 0.1
 
-
-# Secrets from Cloudflare Secrets Store — replace 1fd83fc5881e4cd296ae3c2fbe80693c (see docs/SECRETS_STORE_SETUP.md)
-
+# Secrets from Cloudflare Secrets Store — see docs/SECRETS_STORE_SETUP.md
 [[secrets_store_secrets]]
 binding = "GITHUB_TOKEN"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
@@ -49,21 +47,39 @@ binding = "OPENCODE_API_KEY"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "OPENCODE_API_KEY"
 
-# --- Queue Consumers ---
+# ═══════════════════════════════════════════════
+# DEFAULT = DEV
+# Deploy: wrangler deploy (no flags needed)
+# ═══════════════════════════════════════════════
 
-# From think: intelligence events from pipeline
+[vars]
+ENVIRONMENT = "dev"
+VECTORIZE_INDEX = "intelligence-embeddings"
+AI_GATEWAY_ID = "integratewise-ai-dev"
+LOG_LEVEL = "debug"
+ENABLE_SIGNALS = "true"
+LIBRARY_BASE_URL = "https://integratewise.ai"
+
+# Vectorize binding (same index name across envs, isolated by metadata)
+[[vectorize]]
+binding = "VECTOR_INDEX"
+index_name = "intelligence-embeddings"
+
+# AI binding
+[ai]
+binding = "AI"
+
+# --- Queue Consumers (dev) ---
 [[queues.consumers]]
 queue = "intelligence-events"
 max_batch_size = 10
 max_batch_timeout = 30
 
-# From act: approved actions
 [[queues.consumers]]
 queue = "intelligence-act"
 max_batch_size = 10
 max_batch_timeout = 30
 
-# From govern: DLQ for governance review
 [[queues.consumers]]
 queue = "ops-dlq"
 max_batch_size = 10
@@ -74,28 +90,22 @@ queue = "signals"
 max_batch_size = 10
 max_batch_timeout = 30
 
-# --- Queue Producers ---
-
-# From act: pipeline re-ingestion after write-back
+# --- Queue Producers (dev) ---
 [[queues.producers]]
 queue = "pipeline-process"
 binding = "PIPELINE_QUEUE"
 
-# From triage: hold for human
 [[queues.producers]]
 queue = "ops-dlq"
 binding = "OPS_DLQ_QUEUE"
 
-# --- Workflows ---
-
+# --- Workflows (dev) ---
 [[workflows]]
 name = "triage-workflow"
 binding = "TRIAGE_WORKFLOW"
 class_name = "TriageWorkflow"
 
-# --- Service Bindings (external only) ---
-
-# Act needs connector for tool write-back (→ integratewise-connector)
+# --- Service Bindings (dev) ---
 [[services]]
 binding = "CONNECTOR"
 service = "integratewise-connector"
@@ -103,22 +113,18 @@ service = "integratewise-connector"
 [[services]]
 binding = "WORKFLOW"
 service = "integratewise-bff"
-# Used by Think for link_knowledge_ui_to_entity360 (§17.1)
 
-# Flow C: session embeddings written to Knowledge bank
 [[services]]
 binding = "KNOWLEDGE"
 service = "integratewise-knowledge"
 
-# Act service: re-ingestion through pipeline (KT Note §11)
 [[services]]
 binding = "PIPELINE"
 service = "integratewise-pipeline"
 
-# Govern service: internal routing (Think → Govern → HITL)
 [[services]]
 binding = "GOVERN"
-service = "integratewise-intelligence"  # Self-reference: Govern runs in this worker
+service = "intelligence"
 
 [[d1_databases]]
 binding = "D1"
@@ -129,82 +135,174 @@ database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 binding = "AI_SEARCH"
 namespace = "78ab8312-64c9-4a95-a556-3e69e8e64008"
 
-[vars]
+# Custom domain for dev
+route = { pattern = "intelligence.dev.integratewise.ai/*", custom_domain = true }
+
+# Dev environment
+[dev]
+inspector_port = 9248
+port = 8788
+
+# ═══════════════════════════════════════════════
+# TEST ENVIRONMENT
+# Deploy: wrangler deploy --env=test
+# ═══════════════════════════════════════════════
+
+[env.test]
+name = "intelligence-test"
+route = { pattern = "intelligence.test.integratewise.ai/*", custom_domain = true }
+
+[env.test.vars]
+ENVIRONMENT = "test"
+AI_GATEWAY_ID = "integratewise-ai-test"
+LOG_LEVEL = "info"
 ENABLE_SIGNALS = "true"
-# No-Hallucination Library base URL (used by Brainstorm for AI grounding)
 LIBRARY_BASE_URL = "https://integratewise.ai"
 
-[env.staging]
-name = "integratewise-intelligence-staging"
-account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
+[[env.test.vectorize]]
+binding = "VECTOR_INDEX"
+index_name = "intelligence-embeddings"
 
-[env.production]
-name = "integratewise-intelligence"
-account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
-
-[[env.production.d1_databases]]
-binding = "D1"
-database_name = "integratewise-spine-cache"
-database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
-
-[[env.production.queues.consumers]]
+[[env.test.queues.consumers]]
 queue = "intelligence-events"
 max_batch_size = 10
 max_batch_timeout = 30
 
-[[env.production.queues.consumers]]
+[[env.test.queues.consumers]]
 queue = "intelligence-act"
 max_batch_size = 10
 max_batch_timeout = 30
 
-[[env.production.queues.consumers]]
+[[env.test.queues.consumers]]
 queue = "ops-dlq"
 max_batch_size = 10
 max_batch_timeout = 30
 
-[[env.production.queues.consumers]]
+[[env.test.queues.consumers]]
 queue = "signals"
 max_batch_size = 10
 max_batch_timeout = 30
 
-[[env.production.queues.producers]]
+[[env.test.queues.producers]]
 queue = "pipeline-process"
 binding = "PIPELINE_QUEUE"
 
-[[env.production.services]]
+[[env.test.queues.producers]]
+queue = "ops-dlq"
+binding = "OPS_DLQ_QUEUE"
+
+[[env.test.workflows]]
+name = "triage-workflow"
+binding = "TRIAGE_WORKFLOW"
+class_name = "TriageWorkflow"
+
+[[env.test.services]]
 binding = "CONNECTOR"
-service = "integratewise-connector"
+service = "connector-test"
 
-[[env.production.services]]
+[[env.test.services]]
 binding = "WORKFLOW"
-service = "integratewise-bff"
+service = "bff-test"
 
-[[env.production.services]]
+[[env.test.services]]
 binding = "KNOWLEDGE"
-service = "integratewise-knowledge"
+service = "knowledge-test"
 
-[[env.production.services]]
+[[env.test.services]]
 binding = "PIPELINE"
-service = "integratewise-pipeline"
+service = "pipeline-test"
 
-[[env.production.services]]
+[[env.test.services]]
 binding = "GOVERN"
-service = "integratewise-intelligence"
+service = "intelligence-test"
 
+[[env.test.d1_databases]]
+binding = "D1"
+database_name = "integratewise-spine-cache"
+database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 
-
-[[env.production.services]]
-binding = "MCP"
-service = "integratewise-mcp-connector"
-
-[[env.production.ai_search_namespaces]]
+[[env.test.ai_search_namespaces]]
 binding = "AI_SEARCH"
 namespace = "78ab8312-64c9-4a95-a556-3e69e8e64008"
 
-[env.production.vars]
+# ═══════════════════════════════════════════════
+# PROD ENVIRONMENT
+# Deploy: wrangler deploy --env=prod
+# ═══════════════════════════════════════════════
+
+[env.prod]
+name = "intelligence-prod"
+route = { pattern = "intelligence.integratewise.ai/*", custom_domain = true }
+
+[env.prod.vars]
+ENVIRONMENT = "prod"
+AI_GATEWAY_ID = "integratewise-ai-prod"
+LOG_LEVEL = "warn"
 ENABLE_SIGNALS = "true"
 LIBRARY_BASE_URL = "https://integratewise.ai"
 
-[dev]
-inspector_port = 9248
-port = 8788
+[[env.prod.vectorize]]
+binding = "VECTOR_INDEX"
+index_name = "intelligence-embeddings"
+
+[[env.prod.queues.consumers]]
+queue = "intelligence-events"
+max_batch_size = 10
+max_batch_timeout = 30
+
+[[env.prod.queues.consumers]]
+queue = "intelligence-act"
+max_batch_size = 10
+max_batch_timeout = 30
+
+[[env.prod.queues.consumers]]
+queue = "ops-dlq"
+max_batch_size = 10
+max_batch_timeout = 30
+
+[[env.prod.queues.consumers]]
+queue = "signals"
+max_batch_size = 10
+max_batch_timeout = 30
+
+[[env.prod.queues.producers]]
+queue = "pipeline-process"
+binding = "PIPELINE_QUEUE"
+
+[[env.prod.queues.producers]]
+queue = "ops-dlq"
+binding = "OPS_DLQ_QUEUE"
+
+[[env.prod.workflows]]
+name = "triage-workflow"
+binding = "TRIAGE_WORKFLOW"
+class_name = "TriageWorkflow"
+
+[[env.prod.services]]
+binding = "CONNECTOR"
+service = "connector-prod"
+
+[[env.prod.services]]
+binding = "WORKFLOW"
+service = "bff-prod"
+
+[[env.prod.services]]
+binding = "KNOWLEDGE"
+service = "knowledge-prod"
+
+[[env.prod.services]]
+binding = "PIPELINE"
+service = "pipeline-prod"
+
+[[env.prod.services]]
+binding = "GOVERN"
+service = "intelligence-prod"
+
+[[env.prod.d1_databases]]
+binding = "D1"
+database_name = "integratewise-spine-cache"
+database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
+
+[[env.prod.ai_search_namespaces]]
+binding = "AI_SEARCH"
+namespace = "78ab8312-64c9-4a95-a556-3e69e8e64008"
