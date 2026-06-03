@@ -142,7 +142,7 @@ app.get("/health", (c) => {
     timestamp: new Date().toISOString(),
     features: ["session-capture", "auto-embedding", "entity-linking", "correlation-tracing"],
     tools: {
-      count: 11,
+      count: 18,
       names: [
         "kb.write_session_summary",
         "kb.write_article",
@@ -155,6 +155,12 @@ app.get("/health", (c) => {
         "memory.read_conversational",
         "memory.upsert_org",
         "memory.search_org",
+        "memory.propose",
+        "book.get_episodes",
+        "book.get_episode",
+        "book.create_episode",
+        "book.add_primitive",
+        "book.search_by_entity",
       ],
     },
   });
