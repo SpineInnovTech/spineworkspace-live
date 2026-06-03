@@ -9,6 +9,7 @@
 import type { Context } from "hono";
 import { z } from "zod";
 import { getTraceId } from "../lib/logging";
+import { buildOrSyncDoc } from "../../../../packages/coda-pack/template";
 
 export type Log = {
   info: (message: string, data?: Record<string, unknown>) => void;
@@ -33,6 +34,7 @@ export type Bindings = {
   // Spine-native routing
   INTELLIGENCE_URL?: string; // Fallback URL for intelligence worker (signals, proposals)
   SERVICE_SECRET?: string; // Internal service auth
+  CODA_API_TOKEN?: string; // Coda API Secret token
 };
 
 function readBooleanFlag(value: unknown): boolean {
@@ -731,6 +733,109 @@ const TOOL_DEFINITIONS = [
     },
     output_schema: { type: "object", additionalProperties: true },
   },
+  {
+    name: "coda.sync_ops_plan",
+    description: "Sync and publish the beautified Coda templates representing the 5 Connections (SI Plan) to Coda. Updates existing pages/tables in the document.",
+    permissions: ["Admin", "Member"],
+    input_schema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["tenant_id"],
+      properties: {
+        tenant_id: { type: "string", minLength: 1 },
+        coda_api_token: { type: "string", description: "Optional Coda API token. Falls back to server secrets if omitted." },
+        coda_doc_id: { type: "string", description: "Optional document ID. If omitted, a new document is created." },
+      },
+    },
+    output_schema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["status", "doc_url"],
+      properties: {
+        status: { type: "string" },
+        doc_url: { type: "string" },
+      },
+    },
+  },
+  // ── Personal Memory (Per-User Behavioral Patterns) ──────────────────────
+  {
+    name: "memory.read_personal",
+    description:
+      "Read personal memory entries for a user. Returns preferences, behaviors, context, decisions, and notes that help the Twin personalize interactions.",
+    permissions: ["Admin", "Member", "Viewer"],
+    input_schema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["tenant_id", "user_id"],
+      properties: {
+        tenant_id: { type: "string", minLength: 1 },
+        user_id: { type: "string", minLength: 1 },
+        category: {
+          type: "string",
+          enum: ["preference", "behavior", "context", "decision", "note", "bookmark"],
+        },
+        limit: { type: "integer", minimum: 1, maximum: 100, default: 20 },
+        offset: { type: "integer", minimum: 0, default: 0 },
+      },
+    },
+    output_schema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["items", "count"],
+      properties: {
+        items: {
+          type: "array",
+          items: {
+            type: "object",
+            additionalProperties: false,
+            required: ["id", "topic", "category", "content", "created_at"],
+            properties: {
+              id: { type: "string" },
+              topic: { type: "string" },
+              category: { type: "string" },
+              content: { type: "string" },
+              metadata: { type: "object" },
+              created_at: { type: "string", format: "date-time" },
+              updated_at: { type: "string", format: "date-time" },
+            },
+          },
+        },
+        count: { type: "integer" },
+      },
+    },
+  },
+  {
+    name: "memory.write_personal",
+    description:
+      "Write a personal memory entry for a user. Captures preferences, behavioral patterns, context, decisions, and notes for long-term personalization.",
+    permissions: ["Admin", "Member"],
+    triage_bot_only: true,
+    input_schema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["tenant_id", "user_id", "topic", "category", "content"],
+      properties: {
+        tenant_id: { type: "string", minLength: 1 },
+        user_id: { type: "string", minLength: 1 },
+        topic: { type: "string", minLength: 1 },
+        category: {
+          type: "string",
+          enum: ["preference", "behavior", "context", "decision", "note", "bookmark"],
+        },
+        content: { type: "string", minLength: 1 },
+        metadata: { type: "object", additionalProperties: true, default: {} },
+      },
+    },
+    output_schema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["id", "created_at"],
+      properties: {
+        id: { type: "string" },
+        created_at: { type: "string", format: "date-time" },
+      },
+    },
+  },
 ] as const;
 
 // ============================================================================
@@ -801,6 +906,12 @@ export const TopicListInputSchema = z.object({
   tenant_id: z.string().min(1),
 });
 
+export const SyncOpsPlanInputSchema = z.object({
+  tenant_id: z.string().min(1),
+  coda_api_token: z.string().min(1),
+  coda_doc_id: z.string().optional(),
+});
+
 // ============================================================================
 // REQUEST/RESPONSE ENVELOPES
 // ============================================================================
@@ -856,6 +967,63 @@ export const SearchOrgInputSchema = z.object({
   governance_state: z.enum(["staging", "draft", "pending", "approved", "rejected", "published", "archived"]).optional(),
   limit: z.number().int().min(1).max(100).default(20),
   offset: z.number().int().min(0).default(0),
+});
+
+// ── Book of Projects Zod Schemas ──────────────────────────────────────────
+
+export const GetEpisodesInputSchema = z.object({
+  tenant_id: z.string().min(1),
+  status: z.enum(["active", "resolved", "superseded"]).optional(),
+  limit: z.number().int().min(1).max(100).default(50),
+});
+
+export const GetEpisodeInputSchema = z.object({
+  tenant_id: z.string().min(1),
+  id: z.string().min(1),
+});
+
+export const CreateEpisodeInputSchema = z.object({
+  tenant_id: z.string().min(1),
+  title: z.string().min(1),
+  description: z.string().optional(),
+  entity_refs: z.array(z.record(z.unknown())).optional(),
+  created_by: z.string().min(1),
+});
+
+export const AddPrimitiveInputSchema = z.object({
+  tenant_id: z.string().min(1),
+  episode_id: z.string().min(1),
+  type: z.enum(["fact", "decision", "commitment", "learning"]),
+  content: z.string().min(1),
+  source: z.string().optional(),
+  confidence: z.number().min(0).max(1).optional(),
+  entity_refs: z.array(z.record(z.unknown())).optional(),
+  created_by: z.string().min(1),
+});
+
+export const SearchByEntityInputSchema = z.object({
+  tenant_id: z.string().min(1),
+  entity_type: z.string().min(1),
+  entity_id: z.string().min(1),
+});
+
+// ── Personal Memory Zod Schemas ───────────────────────────────────────────
+
+export const ReadPersonalInputSchema = z.object({
+  tenant_id: z.string().min(1),
+  user_id: z.string().min(1),
+  category: z.enum(["preference", "behavior", "context", "decision", "note", "bookmark"]).optional(),
+  limit: z.number().int().min(1).max(100).default(20),
+  offset: z.number().int().min(0).default(0),
+});
+
+export const WritePersonalInputSchema = z.object({
+  tenant_id: z.string().min(1),
+  user_id: z.string().min(1),
+  topic: z.string().min(1),
+  category: z.enum(["preference", "behavior", "context", "decision", "note", "bookmark"]),
+  content: z.string().min(1),
+  metadata: z.record(z.unknown()).optional(),
 });
 
 type ErrorCode =
@@ -976,7 +1144,7 @@ export async function verifyAuth(
         }
       }
     } catch (e: any) {
-      log.debug("Not an IntegrateWise OAuth token or verification error", { error: e.message });
+      log.info("Not an IntegrateWise OAuth token or verification error", { error: e.message });
     }
   }
   // --- End IntegrateWise OAuth Verification ---
@@ -2176,6 +2344,92 @@ export async function searchByEntity(
 }
 
 // ============================================================================
+// PERSONAL MEMORY HANDLERS
+// ============================================================================
+
+/**
+ * Tool: memory.read_personal
+ */
+export async function readPersonal(
+  input: z.infer<typeof ReadPersonalInputSchema>,
+  env: Bindings,
+  _log: Log
+): Promise<{ items: any[]; count: number }> {
+  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
+    throw new Error("Supabase not configured");
+  }
+
+  const url = new URL(`${env.SUPABASE_URL}/rest/v1/personal_memory`);
+  url.searchParams.set("select", "*");
+  url.searchParams.set("tenant_id", `eq.${input.tenant_id}`);
+  url.searchParams.set("user_id", `eq.${input.user_id}`);
+  if (input.category) url.searchParams.set("category", `eq.${input.category}`);
+  url.searchParams.set("order", "created_at.desc");
+  url.searchParams.set("limit", String(input.limit));
+  url.searchParams.set("offset", String(input.offset));
+
+  const response = await fetch(url.toString(), {
+    headers: {
+      apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+      Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
+      Accept: "application/json",
+    },
+  });
+
+  if (!response.ok) {
+    throw new Error(`Supabase error: ${response.status}`);
+  }
+
+  const items = (await response.json()) as any[];
+  return { items, count: items.length };
+}
+
+/**
+ * Tool: memory.write_personal
+ */
+export async function writePersonal(
+  input: z.infer<typeof WritePersonalInputSchema>,
+  env: Bindings,
+  _log: Log
+): Promise<{ id: string; created_at: string }> {
+  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
+    throw new Error("Supabase not configured");
+  }
+
+  const createdAt = new Date().toISOString();
+  const url = `${env.SUPABASE_URL}/rest/v1/personal_memory`;
+  const body = {
+    tenant_id: input.tenant_id,
+    user_id: input.user_id,
+    topic: input.topic,
+    category: input.category,
+    content: input.content,
+    metadata: input.metadata || {},
+    created_at: createdAt,
+    updated_at: createdAt,
+  };
+
+  const response = await fetch(url, {
+    method: "POST",
+    headers: {
+      apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+      Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
+      "Content-Type": "application/json",
+      Prefer: "return=representation",
+    },
+    body: JSON.stringify(body),
+  });
+
+  if (!response.ok) {
+    const errText = await response.text();
+    throw new Error(`Supabase error ${response.status}: ${errText}`);
+  }
+
+  const rows = (await response.json()) as Array<{ id: string; created_at: string }>;
+  return rows[0];
+}
+
+// ============================================================================
 // HANDLERS
 // ============================================================================
 
@@ -2393,6 +2647,58 @@ export async function invokeHandler(c: Context) {
       case "memory.propose": {
         const input = ProposeMemoryInputSchema.parse(request.tool.arguments);
         result = await proposeMemory(input, c.env as Bindings, log);
+        break;
+      }
+      case "memory.read_personal": {
+        const input = ReadPersonalInputSchema.parse(request.tool.arguments);
+        result = await readPersonal(input, c.env as Bindings, log);
+        break;
+      }
+      case "memory.write_personal": {
+        const input = WritePersonalInputSchema.parse(request.tool.arguments);
+        result = await writePersonal(input, c.env as Bindings, log);
+        break;
+      }
+      case "book.get_episodes": {
+        const input = GetEpisodesInputSchema.parse(request.tool.arguments);
+        result = await getEpisodes(input, c.env as Bindings, log);
+        break;
+      }
+      case "book.get_episode": {
+        const input = GetEpisodeInputSchema.parse(request.tool.arguments);
+        result = await getEpisode(input, c.env as Bindings, log);
+        break;
+      }
+      case "book.create_episode": {
+        const input = CreateEpisodeInputSchema.parse(request.tool.arguments);
+        result = await createEpisode(input, c.env as Bindings, log);
+        break;
+      }
+      case "book.add_primitive": {
+        const input = AddPrimitiveInputSchema.parse(request.tool.arguments);
+        result = await addPrimitive(input, c.env as Bindings, log);
+        break;
+      }
+      case "book.search_by_entity": {
+        const input = SearchByEntityInputSchema.parse(request.tool.arguments);
+        result = await searchByEntity(input, c.env as Bindings, log);
+        break;
+      }
+      case "coda.sync_ops_plan": {
+        const input = SyncOpsPlanInputSchema.parse(request.tool.arguments);
+        const apiToken = input.coda_api_token || (c.env as Bindings).CODA_API_TOKEN;
+        if (!apiToken) {
+          throw new Error("Coda API Token is not configured. Please provide it in the arguments or set it as worker secret.");
+        }
+        process.env.CODA_API_TOKEN = apiToken;
+        if (input.coda_doc_id) {
+          process.env.CODA_DOC_ID = input.coda_doc_id;
+        }
+        const docId = await buildOrSyncDoc(input.coda_doc_id);
+        result = {
+          status: "success",
+          doc_url: `https://coda.io/d/${docId}`,
+        };
         break;
       }
       default:
