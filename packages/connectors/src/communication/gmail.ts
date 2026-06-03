@@ -231,13 +231,18 @@ export class GmailConnector extends BaseConnector {
     const safeLimit = Math.max(1, Math.min(params?.limit || 50, 500));
 
     if (params?.startHistoryId) {
-      const history = await this.getHistory(params.startHistoryId, ["messageAdded", "messageDeleted"]);
+      const history = await this.getHistory(params.startHistoryId, [
+        "messageAdded",
+        "messageDeleted",
+      ]);
       const changedMessageIds = (history.history || [])
         .flatMap((h) => h.messagesAdded?.map((entry) => entry.message?.id) || [])
         .filter((id): id is string => Boolean(id));
 
       const uniqueIds = Array.from(new Set(changedMessageIds)).slice(0, safeLimit);
-      const changedMessages = uniqueIds.length ? await this.getMessagesBatch(uniqueIds, "metadata") : [];
+      const changedMessages = uniqueIds.length
+        ? await this.getMessagesBatch(uniqueIds, "metadata")
+        : [];
       return {
         messages: changedMessages,
         latest_history_id: history.historyId,

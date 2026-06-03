@@ -334,7 +334,8 @@ export const SPECIAL_ROUTE_AUDIT_ENTRIES: UiRouteAuditEntry[] = [
     scope: "integration",
     domain: "GLOBAL",
     currentSource: "@/components/connectivity/connectors/oauth-callback",
-    targetSource: "@/components/connectivity/connectors/oauth-callback + enterprise feedback states",
+    targetSource:
+      "@/components/connectivity/connectors/oauth-callback + enterprise feedback states",
     status: "restyle",
   },
 ];
@@ -440,7 +441,8 @@ export const UI_BRANCH_AUDIT_ENTRIES: UiBranchAuditEntry[] = [
     id: "branch-domains",
     segment: "apps/web/src/components/domains",
     role: "Domain-specific modules",
-    currentState: "Live runtime content contains the highest concentration of local color overrides.",
+    currentState:
+      "Live runtime content contains the highest concentration of local color overrides.",
     targetSource: "workspace shell + canonical ui primitives + domain theme metadata",
     status: "restyle",
   },
@@ -451,7 +453,8 @@ export const UI_BRANCH_AUDIT_ENTRIES: UiBranchAuditEntry[] = [
     currentState: "Currently not part of the live routed app.",
     targetSource: "shared personal runtime in content-router",
     status: "retire",
-    notes: "Keep under review until equivalent personal surfaces are fully extracted from the BizOps registry.",
+    notes:
+      "Keep under review until equivalent personal surfaces are fully extracted from the BizOps registry.",
   },
   {
     id: "branch-cognitive",

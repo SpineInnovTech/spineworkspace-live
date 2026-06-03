@@ -14,11 +14,11 @@ _Work is hard. It shouldn't be because your tools don't talk to each other._
 
 ## Live Surfaces
 
-| Surface             | URL                                                          | Purpose                                                                       |
-| ------------------- | ------------------------------------------------------------ | ----------------------------------------------------------------------------- |
-| App                 | [app.integratewise.ai](https://app.integratewise.ai)         | Authenticated workspace and product experience                                |
-| Marketing (public)  | [integratewise.ai](https://integratewise.ai)                 | Public site and signup funnel (external repository: `integratewise-marketing`)|
-| Gateway             | [gateway.integratewise.ai](https://gateway.integratewise.ai) | Single ingress for API traffic                                                |
+| Surface            | URL                                                          | Purpose                                                                        |
+| ------------------ | ------------------------------------------------------------ | ------------------------------------------------------------------------------ |
+| App                | [app.integratewise.ai](https://app.integratewise.ai)         | Authenticated workspace and product experience                                 |
+| Marketing (public) | [integratewise.ai](https://integratewise.ai)                 | Public site and signup funnel (external repository: `integratewise-marketing`) |
+| Gateway            | [gateway.integratewise.ai](https://gateway.integratewise.ai) | Single ingress for API traffic                                                 |
 
 ## What This Repo Contains
 
@@ -30,23 +30,29 @@ This repository is the active IntegrateWise monorepo.
 - **Governed AI execution:** the system can think, propose, and prepare actions, but execution stays approval-gated.
 - **Customer support intake:** enquiries, newsletter, support, and feedback are handled through the live Gateway + admin-backed support model.
 
-## How the System Works — One Way
+## The Product in Two Perspectives: User Views vs. Systems Engine
 
-From the user's perspective, IntegrateWise is one system experienced three ways:
+IntegrateWise is documented and understood through two distinct dimensions:
 
-### The Workspace — where real work happens
+### 👤 1. The User Views (Operating Surface)
 
-Users work here. Not a reporting dashboard. Not another tool to check. The place where decisions get made, tasks get done, accounts get managed — with everything they need already in front of them. Pre-filled from connected tools, shaped to their role, showing the real picture across systems.
+This is what the user experiences, designed to eliminate information overload and present a unified workspace:
 
-### The Intelligence Layer — proactive, not passive
+- **The Onboarding Flow (`OnboardingFlow.tsx`)**: A ~2-minute guided path where users seed workspace goals and authorize tools (creating instant tenant context).
+- **The Domain Workbenches (`DepartmentWorkbench.tsx`)**: Dense, configuration-driven surfaces mapped to specific departments (Customer Success, Sales, RevOps, BizOps) displaying role-scoped metrics, entity timelines, and health rings.
+- **The Command Palette (`CommandPalette.tsx` / `⌘K`)**: A quick-action bar for live Spine entity search, quick navigation, and action creation.
+- **The L2 Cognitive Drawer (`⌘J`)**: A floating panel housing the proactive **Think** reasoning tool, the **Triage Inbox** for Flow C human review, and real-time operational **Signals / Approvals (HITL)**.
+- **The Playbook Boundary**: When actions are approved, the user is handed a functional, client-side executable **Playbook (JSON)** to run locally, protecting security credentials.
 
-AI and automated workflows work alongside the user without being asked. They watch what's happening across all connected tools, detect what matters — a renewal at risk, a deal stalling, a support escalation pattern — and surface it with the evidence behind it. They generate recommendations. They prepare actions. But they wait. Every suggestion sits in the approval queue until the user says yes.
+### ⚙️ 2. The Systems Side (Backend Engine)
 
-### The Backend Engine — invisible, essential
+This is the serverless Cloudflare Workers infrastructure driving the workspace:
 
-The full engine runs behind everything the user sees. Connectors pull live data from every tool. An 8-stage pipeline normalises it into canonical form. The Spine stores it as the context substrate — structured data (Flow A), documents and context (Flow B), and AI interactions (Flow C) — all governed, all tenant-safe. Signals fire. Intelligence is computed. The workspace stays alive.
-
-The user never sees this layer. They just experience a workspace that already knows what's going on.
+- **Ingestion Ingress (`CONNECTOR` / Loader)**: Secure webhook receivers and scheduled API pullers that enqueue raw events without running data-transformation logic.
+- **8-Stage Pipeline (`PIPELINE` / Normalizer)**: A queue consumer that classifies, refining-filters, and neutralizes incoming raw data into standard resource schemas.
+- **Edge Memory Plane (D1 & KV)**: Holds indexed SQLite domain tables (`decide_data`, `build_data`, `grow_data`, `run_data`, `cross_data`) and hot entity KV caches, serving the Twin's morning context builder in milliseconds.
+- **Fortress DB (Supabase SSOT)**: Authoritative row-level-isolated PostgreSQL backend. Direct writes/queries from downstream workers are prohibited; all updates must proxy through the pipeline's `/api/v1/db-proxy` endpoint.
+- **Zero Trust Service Bindings**: Downstream workers are unexposed to the public internet, routing requests internally via Cloudflare edge bindings. Public traffic enters strictly through the **Gateway** (`gateway.integratewise.ai`).
 
 ---
 
@@ -324,7 +330,7 @@ This is the complete working path through the product and runtime:
 
 | Step | User or system event                               | Main components                                                                       | Result                                                                              |
 | ---- | -------------------------------------------------- | ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| 1    | Visitor discovers IntegrateWise                    | External `integratewise-marketing` site                                               | user understands the Spine narrative and enters the signup funnel                  |
+| 1    | Visitor discovers IntegrateWise                    | External `integratewise-marketing` site                                               | user understands the Spine narrative and enters the signup funnel                   |
 | 2    | User signs up or logs in                           | Supabase auth + app shell                                                             | session and tenant context are established                                          |
 | 3    | Onboarding defines the foundation                  | onboarding flow + `POST /api/v1/workspace/initialize`                                 | `tenant_spine_config` is created or updated with tenant context and workspace setup |
 | 4    | Spine initialization seeds the adaptive model      | `POST /api/v1/workspace/initialize-spine`                                             | initial schema observations are written to `spine_schema_registry`                  |

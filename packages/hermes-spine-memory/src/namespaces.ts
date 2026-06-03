@@ -31,10 +31,7 @@ export function resolveNamespace(input: ResolveNamespaceInput): Namespace {
   }
 
   const subjectId = scope === "personal" ? userId : tenantId!;
-  const path =
-    scope === "personal"
-      ? `personal:user:${subjectId}`
-      : `org:${subjectId}`;
+  const path = scope === "personal" ? `personal:user:${subjectId}` : `org:${subjectId}`;
 
   return {
     scope,
@@ -67,9 +64,11 @@ export function dbNameFromPath(path: string): string {
 }
 
 /** List all IntegrateWise memory databases on a CouchDB instance */
-export async function listMemoryDatabases(
-  config: { url: string; username: string; password: string }
-): Promise<string[]> {
+export async function listMemoryDatabases(config: {
+  url: string;
+  username: string;
+  password: string;
+}): Promise<string[]> {
   const creds =
     typeof btoa === "function"
       ? btoa(`${config.username}:${config.password}`)

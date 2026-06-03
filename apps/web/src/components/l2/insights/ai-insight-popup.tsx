@@ -232,9 +232,7 @@ function PopupCard({
               </span>
             )}
           </div>
-          <h4 className="text-sm font-semibold text-gray-900 mt-1 leading-snug">
-            {popup.title}
-          </h4>
+          <h4 className="text-sm font-semibold text-gray-900 mt-1 leading-snug">{popup.title}</h4>
         </div>
 
         <button
@@ -255,9 +253,7 @@ function PopupCard({
             <Shield className="w-3 h-3" />
             <span className="font-medium">{popup.entityName}</span>
             {popup.evidenceCount !== undefined && popup.evidenceCount > 0 && (
-              <span className="text-gray-400">
-                · {popup.evidenceCount} evidence
-              </span>
+              <span className="text-gray-400">· {popup.evidenceCount} evidence</span>
             )}
           </div>
         )}
@@ -266,8 +262,7 @@ function PopupCard({
           <div className="mt-2 p-2 rounded-lg bg-gray-50 border border-gray-100">
             <p className="text-[11px] text-gray-500 flex items-center gap-1">
               <Zap className="w-3 h-3 text-amber-500" />
-              <span className="font-medium">Suggested:</span>{" "}
-              {popup.suggestedAction}
+              <span className="font-medium">Suggested:</span> {popup.suggestedAction}
             </p>
           </div>
         )}

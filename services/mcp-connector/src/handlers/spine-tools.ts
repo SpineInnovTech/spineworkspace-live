@@ -187,8 +187,7 @@ export async function signalList(
 ): Promise<unknown> {
   // Route to intelligence worker via internal service binding or fetch
   const intelligenceUrl =
-    env.INTELLIGENCE_URL ||
-    "https://integratewise-intelligence.connect-a1b.workers.dev";
+    env.INTELLIGENCE_URL || "https://integratewise-intelligence.connect-a1b.workers.dev";
 
   const qs = new URLSearchParams();
   qs.set("tenant_id", input.tenant_id);
@@ -228,8 +227,7 @@ export async function proposalList(
   log: Log
 ): Promise<unknown> {
   const intelligenceUrl =
-    env.INTELLIGENCE_URL ||
-    "https://integratewise-intelligence.connect-a1b.workers.dev";
+    env.INTELLIGENCE_URL || "https://integratewise-intelligence.connect-a1b.workers.dev";
 
   const qs = new URLSearchParams();
   qs.set("tenant_id", input.tenant_id);
@@ -270,23 +268,19 @@ export async function proposalApprove(
   log: Log
 ): Promise<unknown> {
   const intelligenceUrl =
-    env.INTELLIGENCE_URL ||
-    "https://integratewise-intelligence.connect-a1b.workers.dev";
+    env.INTELLIGENCE_URL || "https://integratewise-intelligence.connect-a1b.workers.dev";
 
-  const res = await fetch(
-    `${intelligenceUrl}/v1/proposals/${input.proposal_id}/approve`,
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-tenant-id": input.tenant_id,
-        "x-service-auth": env.SERVICE_SECRET || "",
-      },
-      body: JSON.stringify({
-        review_notes: input.review_notes,
-      }),
-    }
-  );
+  const res = await fetch(`${intelligenceUrl}/v1/proposals/${input.proposal_id}/approve`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-tenant-id": input.tenant_id,
+      "x-service-auth": env.SERVICE_SECRET || "",
+    },
+    body: JSON.stringify({
+      review_notes: input.review_notes,
+    }),
+  });
 
   if (!res.ok) {
     throw new Error(`Intelligence service error: ${res.status}`);
@@ -315,23 +309,19 @@ export async function proposalReject(
   log: Log
 ): Promise<unknown> {
   const intelligenceUrl =
-    env.INTELLIGENCE_URL ||
-    "https://integratewise-intelligence.connect-a1b.workers.dev";
+    env.INTELLIGENCE_URL || "https://integratewise-intelligence.connect-a1b.workers.dev";
 
-  const res = await fetch(
-    `${intelligenceUrl}/v1/proposals/${input.proposal_id}/reject`,
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-tenant-id": input.tenant_id,
-        "x-service-auth": env.SERVICE_SECRET || "",
-      },
-      body: JSON.stringify({
-        review_notes: input.review_notes,
-      }),
-    }
-  );
+  const res = await fetch(`${intelligenceUrl}/v1/proposals/${input.proposal_id}/reject`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-tenant-id": input.tenant_id,
+      "x-service-auth": env.SERVICE_SECRET || "",
+    },
+    body: JSON.stringify({
+      review_notes: input.review_notes,
+    }),
+  });
 
   if (!res.ok) {
     throw new Error(`Intelligence service error: ${res.status}`);

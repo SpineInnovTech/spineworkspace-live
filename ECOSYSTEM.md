@@ -14,25 +14,27 @@ You are inside one node of a connected ecosystem. This file tells you what the o
 ## The Canonical Master Reference
 
 All architecture decisions, agent laws, and governance rules live here:
+
 ```
 /Users/nirmal/Github/IntegrateWise - Memory/AGENTS.md
 ```
+
 Read that file before acting. This ECOSYSTEM.md is the connection map, not the law.
 
 ---
 
 ## Repo Registry
 
-| Repo | Role | Stack | Status |
-|------|------|-------|--------|
-| `integratewise-live` | **Backend engine** — 25 Cloudflare Workers. Pipeline, Intelligence, Gateway, Knowledge, Connector. The ONLY Supabase credential holder. | TypeScript, Cloudflare Workers, Supabase | PRODUCTION |
-| `Business Intelligence` | **BI Hub frontend** — TanStack Start. My Desk · Decide · Build · Grow · Run · Twin Workbench · Memory View. FINAL BI surface. | TypeScript, TanStack Start, Vite, Bun | ACTIVE |
-| `Account Success & TAM` | **Account Success frontend** — TanStack Start. Account 360, TAM signals, renewal risk, inbox, tasks, twin surface. | TypeScript, TanStack Start, Vite, Bun | ACTIVE |
-| `IntegrateWise - Memory` | **Organisational memory repo** — AGENTS.md, policy docs, org memory, conversational memory, brand assets, founding architecture. Not a deployable app. | Markdown, JSON | CANONICAL |
-| `integratewise-ops` | **Ops control board** — Vue 3. Wires to integratewise-live REST API. No new backend. Observability, tenant management, agent monitoring. | TypeScript, Vue 3, Vite | ACTIVE |
-| `integratewise-docs` | **Public documentation** — governed projection of org memory. Published subset of canonical truth. | TypeScript/docs framework | PLANNED |
-| `org-mem.bookofprojects-integratewise` | **Book of Projects / Evolution public surface** — published projection, EvolutionPage.tsx with Book of Records. Front door. | React, TypeScript | ACTIVE |
-| `integratewise-business-intelligence-hub` | **Deprecated** — superseded by `Business Intelligence` repo. Do not build here. | — | DEPRECATED |
+| Repo                                      | Role                                                                                                                                                   | Stack                                    | Status     |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------- | ---------- |
+| `integratewise-live`                      | **Backend engine** — 25 Cloudflare Workers. Pipeline, Intelligence, Gateway, Knowledge, Connector. The ONLY Supabase credential holder.                | TypeScript, Cloudflare Workers, Supabase | PRODUCTION |
+| `Business Intelligence`                   | **BI Hub frontend** — TanStack Start. My Desk · Decide · Build · Grow · Run · Twin Workbench · Memory View. FINAL BI surface.                          | TypeScript, TanStack Start, Vite, Bun    | ACTIVE     |
+| `Account Success & TAM`                   | **Account Success frontend** — TanStack Start. Account 360, TAM signals, renewal risk, inbox, tasks, twin surface.                                     | TypeScript, TanStack Start, Vite, Bun    | ACTIVE     |
+| `IntegrateWise - Memory`                  | **Organisational memory repo** — AGENTS.md, policy docs, org memory, conversational memory, brand assets, founding architecture. Not a deployable app. | Markdown, JSON                           | CANONICAL  |
+| `integratewise-ops`                       | **Ops control board** — Vue 3. Wires to integratewise-live REST API. No new backend. Observability, tenant management, agent monitoring.               | TypeScript, Vue 3, Vite                  | ACTIVE     |
+| `integratewise-docs`                      | **Public documentation** — governed projection of org memory. Published subset of canonical truth.                                                     | TypeScript/docs framework                | PLANNED    |
+| `org-mem.bookofprojects-integratewise`    | **Book of Projects / Evolution public surface** — published projection, EvolutionPage.tsx with Book of Records. Front door.                            | React, TypeScript                        | ACTIVE     |
+| `integratewise-business-intelligence-hub` | **Deprecated** — superseded by `Business Intelligence` repo. Do not build here.                                                                        | —                                        | DEPRECATED |
 
 ---
 

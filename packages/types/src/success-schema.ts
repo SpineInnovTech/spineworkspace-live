@@ -1,16 +1,16 @@
 /**
  * ⚠️ DEPRECATED: This file contains Customer Success-specific schema definitions
- * 
+ *
  * These types were created for a specific CS/Account Success use case and are
  * NOT generic. They assume all users are in Customer Success roles.
- * 
+ *
  * DO NOT USE for new code. Use unified-connector-registry.ts instead.
- * 
+ *
  * Migration path:
  * - Replace CSCanonicalEntityType with generic entity types from adaptive-schema.ts
  * - Replace CSFactFamily with generic fact families
  * - Replace RoleLens with department-agnostic roles
- * 
+ *
  * This file will be removed in v4.0
  * @deprecated Use unified-connector-registry.ts and adaptive-schema.ts
  */

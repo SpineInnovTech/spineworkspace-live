@@ -69,18 +69,19 @@ export function TimelineStream({ events, maxItems = 10, className }: TimelineStr
                 )}
               >
                 <div className="flex flex-col items-center pt-1">
-                  <div
-                    className="w-2 h-2 rounded-full"
-                    style={{ backgroundColor: config.dot }}
-                  />
+                  <div className="w-2 h-2 rounded-full" style={{ backgroundColor: config.dot }} />
                   {!isLast && <div className="w-px flex-1 bg-[#E8ECF2] mt-1" />}
                 </div>
                 <div className="flex-1 flex flex-col gap-1 pb-2">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-medium">{event.title}</span>
-                    <span className="text-[10px] text-muted-foreground">{formatTimeAgo(event.timestamp)}</span>
+                    <span className="text-[10px] text-muted-foreground">
+                      {formatTimeAgo(event.timestamp)}
+                    </span>
                   </div>
-                  <p className="text-xs text-muted-foreground leading-relaxed">{event.description}</p>
+                  <p className="text-xs text-muted-foreground leading-relaxed">
+                    {event.description}
+                  </p>
                   <div className="flex items-center gap-2 mt-0.5">
                     <Badge variant="outline" className="text-[10px] h-5 px-1.5">
                       {config.label}

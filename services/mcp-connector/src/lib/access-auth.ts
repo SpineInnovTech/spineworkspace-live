@@ -71,21 +71,23 @@ async function fetchAccessKeys(teamDomain: string): Promise<AccessJWKSet> {
  * Convert x5c certificate to CryptoKey
  */
 async function certToCryptoKey(x5c: string): Promise<CryptoKey> {
-  const cert = `-----BEGIN CERTIFICATE-----\n${x5c.match(/.{1,64}/g)?.join('\n')}\n-----END CERTIFICATE-----`;
+  const cert = `-----BEGIN CERTIFICATE-----\n${x5c.match(/.{1,64}/g)?.join("\n")}\n-----END CERTIFICATE-----`;
 
   // Cloudflare Workers supports PEM import via subtle.importKey with spki format
-  const binaryString = atob(cert.replace(/-----(BEGIN|END) CERTIFICATE-----/g, '').replace(/\s/g, ''));
+  const binaryString = atob(
+    cert.replace(/-----(BEGIN|END) CERTIFICATE-----/g, "").replace(/\s/g, "")
+  );
   const bytes = new Uint8Array(binaryString.length);
   for (let i = 0; i < binaryString.length; i++) {
     bytes[i] = binaryString.charCodeAt(i);
   }
 
   return crypto.subtle.importKey(
-    'spki',
+    "spki",
     bytes,
-    { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' },
+    { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
     false,
-    ['verify']
+    ["verify"]
   );
 }
 
@@ -93,8 +95,8 @@ async function certToCryptoKey(x5c: string): Promise<CryptoKey> {
  * Base64URL decode
  */
 function base64UrlDecode(str: string): string {
-  const padding = '='.repeat((4 - (str.length % 4)) % 4);
-  const base64 = (str + padding).replace(/-/g, '+').replace(/_/g, '/');
+  const padding = "=".repeat((4 - (str.length % 4)) % 4);
+  const base64 = (str + padding).replace(/-/g, "+").replace(/_/g, "/");
   return atob(base64);
 }
 
@@ -112,9 +114,9 @@ export async function verifyAccessToken(
   aud?: string
 ): Promise<AccessPayload | null> {
   try {
-    const parts = token.split('.');
+    const parts = token.split(".");
     if (parts.length !== 3) {
-      console.warn('[Access] Invalid token format');
+      console.warn("[Access] Invalid token format");
       return null;
     }
 
@@ -123,7 +125,7 @@ export async function verifyAccessToken(
     // Decode header
     const header = JSON.parse(base64UrlDecode(headerB64));
     if (!header.kid) {
-      console.warn('[Access] Missing kid in header');
+      console.warn("[Access] Missing kid in header");
       return null;
     }
 
@@ -133,25 +135,25 @@ export async function verifyAccessToken(
     // Check expiration
     const now = Math.floor(Date.now() / 1000);
     if (payload.exp && payload.exp < now) {
-      console.warn('[Access] Token expired');
+      console.warn("[Access] Token expired");
       return null;
     }
 
     if (payload.nbf && payload.nbf > now) {
-      console.warn('[Access] Token not yet valid');
+      console.warn("[Access] Token not yet valid");
       return null;
     }
 
     // Validate audience if provided
     if (aud && (!payload.aud || !payload.aud.includes(aud))) {
-      console.warn('[Access] Audience mismatch');
+      console.warn("[Access] Audience mismatch");
       return null;
     }
 
     // Validate issuer
     const expectedIssuer = `https://${teamDomain}`;
     if (!payload.iss || !payload.iss.startsWith(expectedIssuer)) {
-      console.warn('[Access] Invalid issuer');
+      console.warn("[Access] Invalid issuer");
       return null;
     }
 
@@ -160,21 +162,21 @@ export async function verifyAccessToken(
     const jwk = jwks.keys.find((k) => k.kid === header.kid);
 
     if (!jwk) {
-      console.warn('[Access] Unknown key ID:', header.kid);
+      console.warn("[Access] Unknown key ID:", header.kid);
       return null;
     }
 
     // Verify signature
     if (!jwk.x5c || jwk.x5c.length === 0) {
-      console.warn('[Access] No x5c certificate in JWK');
+      console.warn("[Access] No x5c certificate in JWK");
       return null;
     }
 
     const cryptoKey = await certToCryptoKey(jwk.x5c[0]);
 
     // Decode signature
-    const sigPadding = '='.repeat((4 - (signatureB64.length % 4)) % 4);
-    const sigBase64 = (signatureB64 + sigPadding).replace(/-/g, '+').replace(/_/g, '/');
+    const sigPadding = "=".repeat((4 - (signatureB64.length % 4)) % 4);
+    const sigBase64 = (signatureB64 + sigPadding).replace(/-/g, "+").replace(/_/g, "/");
     const sigBinary = atob(sigBase64);
     const sigBytes = new Uint8Array(sigBinary.length);
     for (let i = 0; i < sigBinary.length; i++) {
@@ -182,21 +184,16 @@ export async function verifyAccessToken(
     }
 
     const message = new TextEncoder().encode(`${headerB64}.${payloadB64}`);
-    const isValid = await crypto.subtle.verify(
-      'RSASSA-PKCS1-v1_5',
-      cryptoKey,
-      sigBytes,
-      message
-    );
+    const isValid = await crypto.subtle.verify("RSASSA-PKCS1-v1_5", cryptoKey, sigBytes, message);
 
     if (!isValid) {
-      console.warn('[Access] Signature verification failed');
+      console.warn("[Access] Signature verification failed");
       return null;
     }
 
     return payload;
   } catch (error) {
-    console.error('[Access] Verification error:', error);
+    console.error("[Access] Verification error:", error);
     return null;
   }
 }

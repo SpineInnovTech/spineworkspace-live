@@ -147,7 +147,9 @@ export async function resilientFetch(
 
     if (attempt < cfg.maxRetries) {
       const delay = Math.min(cfg.baseDelayMs * Math.pow(2, attempt), cfg.maxDelayMs);
-      console.log(`[Resilience] Retry ${serviceName} attempt ${attempt + 1}/${cfg.maxRetries} in ${delay}ms`);
+      console.log(
+        `[Resilience] Retry ${serviceName} attempt ${attempt + 1}/${cfg.maxRetries} in ${delay}ms`
+      );
       await sleep(delay);
     }
   }
@@ -222,8 +224,8 @@ export async function modelSwitchFetch(
       console.warn(`[ModelSwitch] ${model} failed:`, err);
     }
   }
-  return new Response(
-    JSON.stringify({ error: "All AI models unavailable", attempted: models }),
-    { status: 503, headers: { "Content-Type": "application/json" } }
-  );
+  return new Response(JSON.stringify({ error: "All AI models unavailable", attempted: models }), {
+    status: 503,
+    headers: { "Content-Type": "application/json" },
+  });
 }

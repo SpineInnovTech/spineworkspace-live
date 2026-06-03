@@ -56,7 +56,8 @@ export function OAuthCallbackPage() {
       }
 
       const storedState =
-        sessionStorage.getItem(`iw_oauth_state_${provider}`) || sessionStorage.getItem("oauth_state");
+        sessionStorage.getItem(`iw_oauth_state_${provider}`) ||
+        sessionStorage.getItem("oauth_state");
       sessionStorage.removeItem(`iw_oauth_state_${provider}`);
       sessionStorage.removeItem("oauth_state");
       if (!state || state !== storedState) {

@@ -5,7 +5,6 @@
 
 ---
 
-
 ## Current Surface-Binding Doctrine
 
 - Operational Workbench = the primary work surface; left sidebar nav; Twin sidebar pops out when needed.
@@ -510,13 +509,13 @@ How it works:
 
 ### Issues (Code-Level, Not Documentation)
 
-| Issue                                   | Location                                               | Impact                                        |
-| --------------------------------------- | ------------------------------------------------------ | --------------------------------------------- |
-| spineProjection (resolved)                 | `domain-types.ts`                                      | Resolved — useHydrateProjection routes correctly for all 12 domains |
-| Schema duplication                      | `schema.ts` vs `adaptive-schema.ts`                    | 12 vs 10 domains                              |
-| Two competing L2 overlays               | `intelligence-overlay-new.tsx` vs `CognitiveLayer.tsx` | UX inconsistency                              |
-| Account Success disproportionately deep | 49 files vs 5-16 for others                            | Coverage gap                                  |
-| Student-Teacher shell empty             | 0 bytes, not registered in DomainId                    | Incomplete domain                             |
+| Issue                                   | Location                                               | Impact                                                              |
+| --------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------------------- |
+| spineProjection (resolved)              | `domain-types.ts`                                      | Resolved — useHydrateProjection routes correctly for all 12 domains |
+| Schema duplication                      | `schema.ts` vs `adaptive-schema.ts`                    | 12 vs 10 domains                                                    |
+| Two competing L2 overlays               | `intelligence-overlay-new.tsx` vs `CognitiveLayer.tsx` | UX inconsistency                                                    |
+| Account Success disproportionately deep | 49 files vs 5-16 for others                            | Coverage gap                                                        |
+| Student-Teacher shell empty             | 0 bytes, not registered in DomainId                    | Incomplete domain                                                   |
 
 ---
 

@@ -8,8 +8,5 @@ MCP_CONNECTOR_API_KEY=svc_bellcurve
 SUPABASE_URL=https://your-project.supabase.co
 SUPABASE_SERVICE_ROLE_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
 
-# Optional: Figma token (if using Figma MCP tools)
-FIGMA_ACCESS_TOKEN=figd_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
-
 # Note: D1 DB and KNOWLEDGE service binding must be configured in wrangler.toml
 # or use `wrangler dev --service KNOWLEDGE=integratewise-knowledge --env production`

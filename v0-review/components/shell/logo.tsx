@@ -1,10 +1,10 @@
 type LogoProps = {
   /** Color of the mark strokes and nodes */
-  color?: string
+  color?: string;
   /** Pixel height of the mark */
-  size?: number
-  className?: string
-}
+  size?: number;
+  className?: string;
+};
 
 /**
  * IntegrateWise brand mark — the exact node-connector sigil from the brand sheet.
@@ -58,5 +58,5 @@ export function LogoMark({ color = "#FAF8F5", size = 16, className }: LogoProps)
       <circle cx="29" cy="25" r="3" fill={color} />
       <circle cx="37" cy="16" r="5" fill={color} />
     </svg>
-  )
+  );
 }

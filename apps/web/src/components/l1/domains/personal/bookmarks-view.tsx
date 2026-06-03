@@ -52,7 +52,9 @@ export function BookmarksView() {
           >
             {categories.map((c) => (
               <option key={c as string} value={c as string}>
-                {c === "all" ? "All" : (c as string).charAt(0).toUpperCase() + (c as string).slice(1)}
+                {c === "all"
+                  ? "All"
+                  : (c as string).charAt(0).toUpperCase() + (c as string).slice(1)}
               </option>
             ))}
           </select>

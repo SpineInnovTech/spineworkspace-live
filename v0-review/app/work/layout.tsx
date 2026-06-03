@@ -1,12 +1,23 @@
-"use client"
+"use client";
 
-import Link from "next/link"
-import { usePathname } from "next/navigation"
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
-  LayoutDashboard, Target, TrendingUp, BarChart2, Users, Briefcase,
-  Building2, CreditCard, CheckSquare, FileText, GitBranch, Calendar,
-  Plug, Shield,
-} from "lucide-react"
+  LayoutDashboard,
+  Target,
+  TrendingUp,
+  BarChart2,
+  Users,
+  Briefcase,
+  Building2,
+  CreditCard,
+  CheckSquare,
+  FileText,
+  GitBranch,
+  Calendar,
+  Plug,
+  Shield,
+} from "lucide-react";
 
 const modules = [
   { label: "Dashboard", href: "/work/dashboard", icon: LayoutDashboard },
@@ -23,10 +34,10 @@ const modules = [
   { label: "Calendar", href: "/work/calendar", icon: Calendar },
   { label: "Integration Hub", href: "/work/integration-hub", icon: Plug },
   { label: "Ops Command", href: "/work/ops-command", icon: Shield },
-]
+];
 
 export default function WorkLayout({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname()
+  const pathname = usePathname();
 
   return (
     <div className="flex h-full">
@@ -42,8 +53,8 @@ export default function WorkLayout({ children }: { children: React.ReactNode }) 
           Modules
         </p>
         {modules.map((mod) => {
-          const Icon = mod.icon
-          const isActive = pathname === mod.href
+          const Icon = mod.icon;
+          const isActive = pathname === mod.href;
           return (
             <Link
               key={mod.href}
@@ -59,7 +70,7 @@ export default function WorkLayout({ children }: { children: React.ReactNode }) 
               <Icon className="h-3.5 w-3.5 shrink-0" />
               {mod.label}
             </Link>
-          )
+          );
         })}
       </aside>
 
@@ -68,5 +79,5 @@ export default function WorkLayout({ children }: { children: React.ReactNode }) 
         {children}
       </div>
     </div>
-  )
+  );
 }

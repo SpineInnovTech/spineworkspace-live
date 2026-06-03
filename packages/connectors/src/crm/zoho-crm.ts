@@ -73,7 +73,10 @@ export class ZohoCRMConnector extends BaseConnector {
     }
   }
 
-  async getContacts(params?: { limit?: number; cursor?: string }): Promise<{ data: any[]; next_cursor?: string }> {
+  async getContacts(params?: {
+    limit?: number;
+    cursor?: string;
+  }): Promise<{ data: any[]; next_cursor?: string }> {
     try {
       const response = await this.client.get("/Contacts", {
         params: {
@@ -89,7 +92,10 @@ export class ZohoCRMConnector extends BaseConnector {
     }
   }
 
-  async getAccounts(params?: { limit?: number; cursor?: string }): Promise<{ data: any[]; next_cursor?: string }> {
+  async getAccounts(params?: {
+    limit?: number;
+    cursor?: string;
+  }): Promise<{ data: any[]; next_cursor?: string }> {
     try {
       const response = await this.client.get("/Accounts", {
         params: {
@@ -105,7 +111,10 @@ export class ZohoCRMConnector extends BaseConnector {
     }
   }
 
-  async getDeals(params?: { limit?: number; cursor?: string }): Promise<{ data: any[]; next_cursor?: string }> {
+  async getDeals(params?: {
+    limit?: number;
+    cursor?: string;
+  }): Promise<{ data: any[]; next_cursor?: string }> {
     try {
       const response = await this.client.get("/Deals", {
         params: {
@@ -121,7 +130,10 @@ export class ZohoCRMConnector extends BaseConnector {
     }
   }
 
-  async getLeads(params?: { limit?: number; cursor?: string }): Promise<{ data: any[]; next_cursor?: string }> {
+  async getLeads(params?: {
+    limit?: number;
+    cursor?: string;
+  }): Promise<{ data: any[]; next_cursor?: string }> {
     try {
       const response = await this.client.get("/Leads", {
         params: {

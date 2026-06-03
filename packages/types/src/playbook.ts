@@ -55,22 +55,22 @@ export const PLAYBOOK_JSON_SCHEMA = {
           tool: { type: "string" },
           action: { type: "string" },
           arguments: { type: "object" },
-          fallback: { type: "object" }
+          fallback: { type: "object" },
         },
-        required: ["step_index", "tool", "action", "arguments"]
-      }
+        required: ["step_index", "tool", "action", "arguments"],
+      },
     },
     governance: {
       type: "object",
       properties: {
         requires_human_signoff: { type: "boolean" },
-        policy_rule_id: { type: "string" }
+        policy_rule_id: { type: "string" },
       },
-      required: ["requires_human_signoff"]
+      required: ["requires_human_signoff"],
     },
     generated_by: { type: "string" },
     source_signal_id: { type: "string" },
-    writeback_url: { type: "string", format: "uri" }
+    writeback_url: { type: "string", format: "uri" },
   },
-  required: ["id", "title", "steps", "governance"]
+  required: ["id", "title", "steps", "governance"],
 } as const;

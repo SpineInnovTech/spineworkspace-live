@@ -288,7 +288,9 @@ export class StripeConnector extends BaseConnector {
       created: this.getCreatedFilter(params?.since),
     });
     const nextCursor =
-      result.has_more && result.data.length > 0 ? result.data[result.data.length - 1]?.id : undefined;
+      result.has_more && result.data.length > 0
+        ? result.data[result.data.length - 1]?.id
+        : undefined;
     return { ...result, next_cursor: nextCursor };
   }
 
@@ -433,7 +435,9 @@ export class StripeConnector extends BaseConnector {
       created: this.getCreatedFilter(params?.since),
     });
     const nextCursor =
-      result.has_more && result.data.length > 0 ? result.data[result.data.length - 1]?.id : undefined;
+      result.has_more && result.data.length > 0
+        ? result.data[result.data.length - 1]?.id
+        : undefined;
     return { ...result, next_cursor: nextCursor };
   }
 
@@ -509,7 +513,9 @@ export class StripeConnector extends BaseConnector {
       created: this.getCreatedFilter(params?.since),
     });
     const nextCursor =
-      result.has_more && result.data.length > 0 ? result.data[result.data.length - 1]?.id : undefined;
+      result.has_more && result.data.length > 0
+        ? result.data[result.data.length - 1]?.id
+        : undefined;
     return { ...result, next_cursor: nextCursor };
   }
 

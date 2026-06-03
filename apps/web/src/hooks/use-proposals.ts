@@ -10,11 +10,7 @@
  */
 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import {
-  listProposals,
-  approveProposal,
-  rejectProposal,
-} from "@/lib/proposals-api";
+import { listProposals, approveProposal, rejectProposal } from "@/lib/proposals-api";
 import type { ProposalsFilters } from "@/lib/proposals-api";
 import type { ProposalOpsProjection } from "@integratewise/types";
 import type { ProposalActionResponse } from "@/lib/proposals-api";
@@ -48,16 +44,14 @@ export function useProposals(filters?: ProposalsFilters): UseProposalsResult {
   });
 
   const approveMutation = useMutation({
-    mutationFn: ({ id, notes }: { id: string; notes?: string }) =>
-      approveProposal(id, notes),
+    mutationFn: ({ id, notes }: { id: string; notes?: string }) => approveProposal(id, notes),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: PROPOSALS_KEY });
     },
   });
 
   const rejectMutation = useMutation({
-    mutationFn: ({ id, reason }: { id: string; reason: string }) =>
-      rejectProposal(id, reason),
+    mutationFn: ({ id, reason }: { id: string; reason: string }) => rejectProposal(id, reason),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: PROPOSALS_KEY });
     },
@@ -67,7 +61,9 @@ export function useProposals(filters?: ProposalsFilters): UseProposalsResult {
     proposals,
     isLoading,
     error: error?.message || null,
-    refetch: async () => { await refetch(); },
+    refetch: async () => {
+      await refetch();
+    },
     approve: (id, notes) => approveMutation.mutateAsync({ id, notes }),
     reject: (id, reason) => rejectMutation.mutateAsync({ id, reason }),
     isApproving: approveMutation.isPending,

@@ -53,7 +53,6 @@ interface DecisionPattern {
   lastSeen: string;
 }
 
-
 const outcomeIcon = {
   correct: <CheckCircle className="h-4 w-4 text-green-500" />,
   incorrect: <XCircle className="h-4 w-4 text-red-500" />,
@@ -70,7 +69,8 @@ const outcomeBadge = {
 
 export function DecisionMemoryPanel({ entityType, entityId }: PanelProps) {
   const { data: decisions, isLoading: decisionsLoading } = useWorkspaceEntities<any>("decisions");
-  const { data: patterns, isLoading: patternsLoading } = useWorkspaceEntities<any>("decision_patterns");
+  const { data: patterns, isLoading: patternsLoading } =
+    useWorkspaceEntities<any>("decision_patterns");
   const isLoading = decisionsLoading || patternsLoading;
   const [searchQuery, setSearchQuery] = useState("");
   const [filterOutcome, setFilterOutcome] = useState<string | null>(null);

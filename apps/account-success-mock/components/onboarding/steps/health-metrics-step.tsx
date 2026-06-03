@@ -1,25 +1,28 @@
-"use client"
+"use client";
 
-import { useOnboarding } from "../onboarding-context"
-import { Button } from "@/components/ui/button"
-import { Label } from "@/components/ui/label"
-import { Slider } from "@/components/ui/slider"
-import { Activity, HeartPulse, Zap, MessageSquare } from "lucide-react"
+import { useOnboarding } from "../onboarding-context";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Slider } from "@/components/ui/slider";
+import { Activity, HeartPulse, Zap, MessageSquare } from "lucide-react";
 
 export default function HealthMetricsStep() {
-  const { data, updateData, nextStep, prevStep } = useOnboarding()
-  const { healthMetrics } = data
+  const { data, updateData, nextStep, prevStep } = useOnboarding();
+  const { healthMetrics } = data;
 
   const updateMetrics = (partial: Partial<typeof healthMetrics>) => {
     updateData({
       healthMetrics: { ...healthMetrics, ...partial },
-    })
-  }
+    });
+  };
 
   return (
     <div className="space-y-6">
       <div className="text-center space-y-2">
-        <h2 className="text-2xl font-bold" style={{ color: "var(--forest)", fontFamily: "var(--font-lora), serif" }}>
+        <h2
+          className="text-2xl font-bold"
+          style={{ color: "var(--forest)", fontFamily: "var(--font-lora), serif" }}
+        >
           Configure Health Metrics
         </h2>
         <p className="text-sm" style={{ color: "var(--ink-muted)" }}>
@@ -38,7 +41,8 @@ export default function HealthMetricsStep() {
             <span
               className="text-sm font-bold px-2 py-0.5 rounded"
               style={{
-                background: healthMetrics.npsThreshold < 50 ? "var(--health-red)" : "var(--health-green)",
+                background:
+                  healthMetrics.npsThreshold < 50 ? "var(--health-red)" : "var(--health-green)",
                 color: "white",
               }}
             >
@@ -68,7 +72,10 @@ export default function HealthMetricsStep() {
             <span
               className="text-sm font-bold px-2 py-0.5 rounded"
               style={{
-                background: healthMetrics.apiUptimeThreshold < 99 ? "var(--health-red)" : "var(--health-green)",
+                background:
+                  healthMetrics.apiUptimeThreshold < 99
+                    ? "var(--health-red)"
+                    : "var(--health-green)",
                 color: "white",
               }}
             >
@@ -134,5 +141,5 @@ export default function HealthMetricsStep() {
         </Button>
       </div>
     </div>
-  )
+  );
 }

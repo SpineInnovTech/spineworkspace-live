@@ -37,7 +37,11 @@ export class CustomerIOConnector extends BaseConnector {
     const meta = (this.config.metadata || {}) as Record<string, unknown>;
     const siteId = (this.config.siteId || meta.siteId || meta.site_id || "") as string;
     const apiKey = (this.config.apiKey || this.config.accessToken || meta.apiKey || "") as string;
-    if (!apiKey) throw new ConnectorError("Customer.io api_key or accessToken is required", new Error("Missing credentials"));
+    if (!apiKey)
+      throw new ConnectorError(
+        "Customer.io api_key or accessToken is required",
+        new Error("Missing credentials")
+      );
     const headers: Record<string, string> = { "Content-Type": "application/json" };
     if (apiKey && !siteId) {
       headers.Authorization = `Bearer ${apiKey}`;
@@ -84,7 +88,10 @@ export class CustomerIOConnector extends BaseConnector {
     }
   }
 
-  async getNewsletters(params?: { limit?: number; offset?: number }): Promise<{ newsletters: any[] }> {
+  async getNewsletters(params?: {
+    limit?: number;
+    offset?: number;
+  }): Promise<{ newsletters: any[] }> {
     try {
       const res = await this.appClient.get("/newsletters", {
         params: params || { limit: 100 },

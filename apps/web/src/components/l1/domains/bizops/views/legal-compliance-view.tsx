@@ -32,7 +32,11 @@ const ENTITY_TYPES = [
 ] as const;
 
 export function LegalComplianceView() {
-  const { data: batch, isLoading, refetch } = useWorkspaceEntitiesBatch([...ENTITY_TYPES], {
+  const {
+    data: batch,
+    isLoading,
+    refetch,
+  } = useWorkspaceEntitiesBatch([...ENTITY_TYPES], {
     limit: 200,
   });
 
@@ -139,7 +143,9 @@ export function LegalComplianceView() {
                   className="flex items-center justify-between py-1.5 border-b last:border-0 text-sm"
                 >
                   <div className="truncate mr-2">
-                    <span className="font-medium">{c.name || c.contract_name || c.title || "Contract"}</span>
+                    <span className="font-medium">
+                      {c.name || c.contract_name || c.title || "Contract"}
+                    </span>
                     <p className="text-xs text-muted-foreground">
                       {[c.counterparty, c.type].filter(Boolean).join(" · ") || "—"}
                     </p>
@@ -169,7 +175,9 @@ export function LegalComplianceView() {
                   className="flex items-center justify-between py-1.5 border-b last:border-0 text-sm"
                 >
                   <div className="truncate mr-2">
-                    <span className="font-medium">{c.name || c.contract_name || c.title || "Contract"}</span>
+                    <span className="font-medium">
+                      {c.name || c.contract_name || c.title || "Contract"}
+                    </span>
                   </div>
                   <span className="text-xs text-red-500 shrink-0 flex items-center gap-1">
                     <AlertTriangle className="h-3 w-3" />
@@ -203,7 +211,9 @@ export function LegalComplianceView() {
                 className="flex items-center justify-between py-2 border-b last:border-0 text-sm"
               >
                 <div className="truncate mr-2">
-                  <span className="font-medium">{c.name || c.certificate_name || c.standard || "Certificate"}</span>
+                  <span className="font-medium">
+                    {c.name || c.certificate_name || c.standard || "Certificate"}
+                  </span>
                   <p className="text-xs text-muted-foreground">
                     {[c.issuing_body, c.scope].filter(Boolean).join(" · ") || "—"}
                   </p>
@@ -244,7 +254,9 @@ export function LegalComplianceView() {
                 className="flex items-center justify-between py-2 border-b last:border-0 text-sm"
               >
                 <div className="truncate mr-2">
-                  <span className="font-medium">{p.name || p.policy_name || p.title || "Policy"}</span>
+                  <span className="font-medium">
+                    {p.name || p.policy_name || p.title || "Policy"}
+                  </span>
                   <p className="text-xs text-muted-foreground">
                     {[p.category, p.department].filter(Boolean).join(" · ") || "—"}
                   </p>
@@ -252,7 +264,8 @@ export function LegalComplianceView() {
                 <div className="flex items-center gap-2 shrink-0">
                   {p.last_updated && (
                     <span className="text-xs text-muted-foreground">
-                      Updated {new Date(p.last_updated).toLocaleDateString("en-US", {
+                      Updated{" "}
+                      {new Date(p.last_updated).toLocaleDateString("en-US", {
                         month: "short",
                         day: "numeric",
                         year: "numeric",
@@ -284,7 +297,9 @@ export function LegalComplianceView() {
                 className="flex items-center justify-between py-2 border-b last:border-0 text-sm"
               >
                 <div className="truncate mr-2">
-                  <span className="font-medium">{r.name || r.regulation_name || r.title || "Regulation"}</span>
+                  <span className="font-medium">
+                    {r.name || r.regulation_name || r.title || "Regulation"}
+                  </span>
                   <p className="text-xs text-muted-foreground">
                     {[r.jurisdiction, r.industry].filter(Boolean).join(" · ") || "—"}
                   </p>
@@ -409,13 +424,28 @@ function StatusBadge({ status }: { status?: string }) {
   if (!status) return null;
   const s = status.toLowerCase();
   const color =
-    s === "active" || s === "running" || s === "live" || s === "enabled" || s === "on_track" || s === "signed" || s === "compliant"
+    s === "active" ||
+    s === "running" ||
+    s === "live" ||
+    s === "enabled" ||
+    s === "on_track" ||
+    s === "signed" ||
+    s === "compliant"
       ? "bg-green-100 text-green-700 dark:bg-green-900/20 dark:text-green-400"
-      : s === "paused" || s === "pending" || s === "draft" || s === "in_progress" || s === "under_review"
+      : s === "paused" ||
+          s === "pending" ||
+          s === "draft" ||
+          s === "in_progress" ||
+          s === "under_review"
         ? "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/20 dark:text-yellow-400"
         : s === "completed" || s === "done" || s === "approved"
           ? "bg-blue-100 text-blue-700 dark:bg-blue-900/20 dark:text-blue-400"
-          : s === "failed" || s === "lost" || s === "blocked" || s === "at_risk" || s === "non_compliant" || s === "expired"
+          : s === "failed" ||
+              s === "lost" ||
+              s === "blocked" ||
+              s === "at_risk" ||
+              s === "non_compliant" ||
+              s === "expired"
             ? "bg-red-100 text-red-700 dark:bg-red-900/20 dark:text-red-400"
             : "bg-muted text-muted-foreground";
 

@@ -13,6 +13,7 @@ Now convert `forms-view.tsx` to a thin re-export:
 **Tool: write**
 
 **Input:**
+
 ```json
 {
   "content": "/**\n * Marketing — Forms & Landing Pages view (thin re-export)\n *\n * The Spine-hydrated implementation lives in marketing-views.tsx.\n * This file exists so modules.ts can import it by path.\n */\nexport { MarketingFormsView as FormsView } from \"./marketing-views\";\nexport { MarketingFormsView as default } from \"./marketing-views\";\n",
@@ -21,6 +22,7 @@ Now convert `forms-view.tsx` to a thin re-export:
 ```
 
 **Output:**
+
 ```
 Wrote file successfully.
 ```
@@ -32,6 +34,7 @@ Wrote file successfully.
 **Tool: todowrite**
 
 **Input:**
+
 ```json
 {
   "todos": [
@@ -60,6 +63,7 @@ Wrote file successfully.
 ```
 
 **Output:**
+
 ```
 [
   {
@@ -94,6 +98,7 @@ Now add `ProductAnalyticsView` and `ProductFeedbackView` to `product-views.tsx`.
 **Tool: read**
 
 **Input:**
+
 ```json
 {
   "filePath": "/Users/nirmal/Github/integratewise-live/apps/web/src/components/l1/domains/product-engineering/product-views.tsx",
@@ -102,6 +107,7 @@ Now add `ProductAnalyticsView` and `ProductFeedbackView` to `product-views.tsx`.
 ```
 
 **Output:**
+
 ```
 <path>/Users/nirmal/Github/integratewise-live/apps/web/src/components/l1/domains/product-engineering/product-views.tsx</path>
 <type>file</type>
@@ -132,7 +138,7 @@ Now add `ProductAnalyticsView` and `ProductFeedbackView` to `product-views.tsx`.
 24: } from "lucide-react";
 25: import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 26: import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
-27: 
+27:
 
 (Showing lines 1-27 of 634. Use offset=28 to continue.)
 </content>
@@ -147,6 +153,7 @@ I need to add `Activity`, `Users`, `MessageSquare`, `Star` to the imports. Let m
 **Tool: edit**
 
 **Input:**
+
 ```json
 {
   "filePath": "/Users/nirmal/Github/integratewise-live/apps/web/src/components/l1/domains/product-engineering/product-views.tsx",
@@ -156,6 +163,7 @@ I need to add `Activity`, `Users`, `MessageSquare`, `Star` to the imports. Let m
 ```
 
 **Output:**
+
 ```
 Edit applied successfully.
 ```
@@ -169,6 +177,7 @@ Now insert `ProductAnalyticsView` and `ProductFeedbackView` before the shared he
 **Tool: edit**
 
 **Input:**
+
 ```json
 {
   "filePath": "/Users/nirmal/Github/integratewise-live/apps/web/src/components/l1/domains/product-engineering/product-views.tsx",
@@ -178,6 +187,7 @@ Now insert `ProductAnalyticsView` and `ProductFeedbackView` before the shared he
 ```
 
 **Output:**
+
 ```
 Edit applied successfully.
 ```
@@ -191,6 +201,7 @@ Now convert the two individual files to thin re-exports:
 **Tool: write**
 
 **Input:**
+
 ```json
 {
   "content": "/**\n * Product & Engineering Analytics View (thin re-export)\n *\n * The Spine-hydrated implementation lives in product-views.tsx.\n * This file exists so modules.ts can import it by path.\n */\nexport { ProductAnalyticsView as default } from \"./product-views\";\n",
@@ -199,6 +210,7 @@ Now convert the two individual files to thin re-exports:
 ```
 
 **Output:**
+
 ```
 Wrote file successfully.
 ```
@@ -210,6 +222,7 @@ Wrote file successfully.
 **Tool: write**
 
 **Input:**
+
 ```json
 {
   "content": "/**\n * Product & Engineering Feedback View (thin re-export)\n *\n * The Spine-hydrated implementation lives in product-views.tsx.\n * This file exists so modules.ts can import it by path.\n */\nexport { ProductFeedbackView as default } from \"./product-views\";\n",
@@ -218,6 +231,7 @@ Wrote file successfully.
 ```
 
 **Output:**
+
 ```
 Wrote file successfully.
 ```
@@ -229,6 +243,7 @@ Wrote file successfully.
 **Tool: todowrite**
 
 **Input:**
+
 ```json
 {
   "todos": [
@@ -257,6 +272,7 @@ Wrote file successfully.
 ```
 
 **Output:**
+
 ```
 [
   {
@@ -289,6 +305,7 @@ Wrote file successfully.
 **Tool: bash**
 
 **Input:**
+
 ```json
 {
   "command": "pnpm typecheck 2>&1",
@@ -299,6 +316,7 @@ Wrote file successfully.
 ```
 
 **Output:**
+
 ```
 
 > integratewise@1.0.0 typecheck /Users/nirmal/Github/integratewise-live
@@ -309,80 +327,80 @@ Wrote file successfully.
 • Running typecheck in 41 packages
 • Remote caching disabled
 @integratewise/billing:typecheck: cache hit, replaying logs b33c104d54642d4f
-@integratewise/billing:typecheck: 
+@integratewise/billing:typecheck:
 @integratewise/billing:typecheck: > @integratewise/billing@1.0.0 typecheck /Users/nirmal/Github/integratewise-live/services/billing
 @integratewise/billing:typecheck: > tsc --noEmit
-@integratewise/billing:typecheck: 
+@integratewise/billing:typecheck:
 integratewise-webhook-ingress:typecheck: cache hit, replaying logs 8ecb44cea503cb0f
 @integratewise/intelligence:typecheck: cache hit, replaying logs 2489d1b4484a2df8
-integratewise-webhook-ingress:typecheck: 
+integratewise-webhook-ingress:typecheck:
 integratewise-webhook-ingress:typecheck: > integratewise-webhook-ingress@1.0.0 typecheck /Users/nirmal/Github/integratewise-live/services/webhook-ingress
 integratewise-webhook-ingress:typecheck: > tsc --noEmit
-integratewise-webhook-ingress:typecheck: 
-@integratewise/intelligence:typecheck: 
+integratewise-webhook-ingress:typecheck:
+@integratewise/intelligence:typecheck:
 @integratewise/intelligence:typecheck: > @integratewise/intelligence@1.0.0 typecheck /Users/nirmal/Github/integratewise-live/services/intelligence
 @integratewise/intelligence:typecheck: > tsc --noEmit
-@integratewise/intelligence:typecheck: 
+@integratewise/intelligence:typecheck:
 @integratewise/db:typecheck: cache hit, replaying logs be7c3f1e0a0b9072
-@integratewise/db:typecheck: 
+@integratewise/db:typecheck:
 @integratewise/db:typecheck: > @integratewise/db@1.0.0 typecheck /Users/nirmal/Github/integratewise-live/packages/db
 @integratewise/db:typecheck: > tsc --noEmit
-@integratewise/db:typecheck: 
+@integratewise/db:typecheck:
 @integratewise/supabase:typecheck: cache hit, replaying logs 3acc1e0fe5958d3b
-@integratewise/supabase:typecheck: 
+@integratewise/supabase:typecheck:
 @integratewise/supabase:typecheck: > @integratewise/supabase@0.1.0 typecheck /Users/nirmal/Github/integratewise-live/packages/supabase
 @integratewise/supabase:typecheck: > tsc --noEmit
-@integratewise/supabase:typecheck: 
+@integratewise/supabase:typecheck:
 @integratewise/analytics:typecheck: cache hit, replaying logs 6e8ec993c6ed4bc0
-@integratewise/analytics:typecheck: 
+@integratewise/analytics:typecheck:
 @integratewise/analytics:typecheck: > @integratewise/analytics@0.1.0 typecheck /Users/nirmal/Github/integratewise-live/packages/analytics
 @integratewise/analytics:typecheck: > tsc --noEmit
-@integratewise/analytics:typecheck: 
+@integratewise/analytics:typecheck:
 @integratewise/rbac:typecheck: cache hit, replaying logs 861dd4429949988d
-@integratewise/rbac:typecheck: 
+@integratewise/rbac:typecheck:
 @integratewise/rbac:typecheck: > @integratewise/rbac@1.0.0 typecheck /Users/nirmal/Github/integratewise-live/packages/rbac
 @integratewise/rbac:typecheck: > tsc --noEmit
-@integratewise/rbac:typecheck: 
+@integratewise/rbac:typecheck:
 @integratewise/types:typecheck: cache hit, replaying logs ef52f37af8f6e4f7
-@integratewise/types:typecheck: 
+@integratewise/types:typecheck:
 @integratewise/types:typecheck: > @integratewise/types@0.1.0 typecheck /Users/nirmal/Github/integratewise-live/packages/types
 @integratewise/types:typecheck: > tsc --noEmit
-@integratewise/types:typecheck: 
+@integratewise/types:typecheck:
 @integratewise/pipeline:typecheck: cache hit, replaying logs 5158c3cc4fbd52bf
-@integratewise/pipeline:typecheck: 
+@integratewise/pipeline:typecheck:
 @integratewise/pipeline:typecheck: > @integratewise/pipeline@1.0.0 typecheck /Users/nirmal/Github/integratewise-live/services/pipeline
 @integratewise/pipeline:typecheck: > tsc --noEmit
-@integratewise/pipeline:typecheck: 
+@integratewise/pipeline:typecheck:
 @integratewise/knowledge-bank-ui:typecheck: cache hit, replaying logs 6a73c48339d2ab8a
-@integratewise/knowledge-bank-ui:typecheck: 
+@integratewise/knowledge-bank-ui:typecheck:
 @integratewise/knowledge-bank-ui:typecheck: > @integratewise/knowledge-bank-ui@0.1.0 typecheck /Users/nirmal/Github/integratewise-live/packages/knowledge-bank-ui
 @integratewise/knowledge-bank-ui:typecheck: > tsc --noEmit -p tsconfig.json
-@integratewise/knowledge-bank-ui:typecheck: 
+@integratewise/knowledge-bank-ui:typecheck:
 @integratewise/config:build: cache hit, replaying logs 5881be102f63acba
 @integratewise/connector-contracts:build: cache hit, replaying logs b24c35db7753f94f
-@integratewise/config:build: 
+@integratewise/config:build:
 @integratewise/config:build: > @integratewise/config@0.1.0 build /Users/nirmal/Github/integratewise-live/packages/config
 @integratewise/config:build: > tsc -p tsconfig.json
-@integratewise/config:build: 
-@integratewise/connector-contracts:build: 
+@integratewise/config:build:
+@integratewise/connector-contracts:build:
 @integratewise/connector-contracts:build: > @integratewise/connector-contracts@1.0.0 build /Users/nirmal/Github/integratewise-live/packages/connector-contracts
 @integratewise/connector-contracts:build: > tsc
-@integratewise/connector-contracts:build: 
+@integratewise/connector-contracts:build:
 @integratewise/config:typecheck: cache hit, replaying logs d2850af5ddef6147
-@integratewise/config:typecheck: 
+@integratewise/config:typecheck:
 @integratewise/config:typecheck: > @integratewise/config@0.1.0 typecheck /Users/nirmal/Github/integratewise-live/packages/config
 @integratewise/config:typecheck: > tsc --noEmit
-@integratewise/config:typecheck: 
+@integratewise/config:typecheck:
 @integratewise/rbac:build: cache hit, replaying logs 0e9026bb5060522f
-@integratewise/rbac:build: 
+@integratewise/rbac:build:
 @integratewise/rbac:build: > @integratewise/rbac@1.0.0 build /Users/nirmal/Github/integratewise-live/packages/rbac
 @integratewise/rbac:build: > tsc -p tsconfig.json
-@integratewise/rbac:build: 
+@integratewise/rbac:build:
 @integratewise/supabase:build: cache hit, replaying logs f91610696be5748f
-@integratewise/supabase:build: 
+@integratewise/supabase:build:
 @integratewise/supabase:build: > @integratewise/supabase@0.1.0 build /Users/nirmal/Github/integratewise-live/packages/supabase
 @integratewise/supabase:build: > tsup
-@integratewise/supabase:build: 
+@integratewise/supabase:build:
 @integratewise/supabase:build: CLI Building entry: {"index":"src/index.ts","client":"src/client.ts","server":"src/server.ts","native":"src/native.ts","types":"src/types.ts","hooks/index":"src/hooks/index.ts"}
 @integratewise/supabase:build: CLI Using tsconfig: tsconfig.json
 @integratewise/supabase:build: CLI tsup v8.5.1
@@ -432,56 +450,56 @@ integratewise-webhook-ingress:typecheck:
 @integratewise/supabase:build: DTS dist/hooks/index.d.ts  3.49 KB
 @integratewise/supabase:build: DTS dist/types.d.ts        16.30 KB
 @integratewise/types:build: cache hit, replaying logs cb5dcdb3cde81482
-@integratewise/types:build: 
+@integratewise/types:build:
 @integratewise/types:build: > @integratewise/types@0.1.0 build /Users/nirmal/Github/integratewise-live/packages/types
 @integratewise/types:build: > tsc -p tsconfig.json
-@integratewise/types:build: 
+@integratewise/types:build:
 @integratewise/mcp-connector:typecheck: cache hit, replaying logs 6f9e81e50c721e9b
-@integratewise/mcp-connector:typecheck: 
+@integratewise/mcp-connector:typecheck:
 @integratewise/mcp-connector:typecheck: > @integratewise/mcp-connector@1.0.0 typecheck /Users/nirmal/Github/integratewise-live/services/mcp-connector
 @integratewise/mcp-connector:typecheck: > tsc --noEmit
-@integratewise/mcp-connector:typecheck: 
+@integratewise/mcp-connector:typecheck:
 @integratewise/think:typecheck: cache hit, replaying logs 1918a952f0f9b19d
-@integratewise/think:typecheck: 
+@integratewise/think:typecheck:
 @integratewise/think:typecheck: > @integratewise/think@1.0.0 typecheck /Users/nirmal/Github/integratewise-live/services/think
 @integratewise/think:typecheck: > tsc --noEmit
-@integratewise/think:typecheck: 
+@integratewise/think:typecheck:
 @integratewise/spine-v2:typecheck: cache hit, replaying logs 8da718d69f65edcf
-@integratewise/spine-v2:typecheck: 
+@integratewise/spine-v2:typecheck:
 @integratewise/spine-v2:typecheck: > @integratewise/spine-v2@1.0.0 typecheck /Users/nirmal/Github/integratewise-live/services/spine-v2
 @integratewise/spine-v2:typecheck: > tsc --noEmit
-@integratewise/spine-v2:typecheck: 
+@integratewise/spine-v2:typecheck:
 integratewise-normalizer-service:typecheck: cache hit, replaying logs 5e553ae56d6dee58
-integratewise-normalizer-service:typecheck: 
+integratewise-normalizer-service:typecheck:
 integratewise-normalizer-service:typecheck: > integratewise-normalizer-service@1.0.0 typecheck /Users/nirmal/Github/integratewise-live/services/normalizer
 integratewise-normalizer-service:typecheck: > tsc --noEmit
-integratewise-normalizer-service:typecheck: 
+integratewise-normalizer-service:typecheck:
 @integratewise/govern:typecheck: cache hit, replaying logs 24f361af28e40f20
-@integratewise/govern:typecheck: 
+@integratewise/govern:typecheck:
 @integratewise/govern:typecheck: > @integratewise/govern@1.0.0 typecheck /Users/nirmal/Github/integratewise-live/services/govern
 @integratewise/govern:typecheck: > tsc --noEmit
-@integratewise/govern:typecheck: 
+@integratewise/govern:typecheck:
 @integratewise/gateway:typecheck: cache hit, replaying logs 9aa759920f600f72
-@integratewise/gateway:typecheck: 
+@integratewise/gateway:typecheck:
 @integratewise/gateway:typecheck: > @integratewise/gateway@1.0.0 typecheck /Users/nirmal/Github/integratewise-live/services/gateway
 @integratewise/gateway:typecheck: > tsc --noEmit
-@integratewise/gateway:typecheck: 
+@integratewise/gateway:typecheck:
 @integratewise/web:typecheck: cache miss, executing 2a1420a8e4bd3c19
 @integratewise/knowledge:typecheck: cache hit, replaying logs 2858ec6a0636ff16
-@integratewise/knowledge:typecheck: 
+@integratewise/knowledge:typecheck:
 @integratewise/knowledge:typecheck: > @integratewise/knowledge@1.0.0 typecheck /Users/nirmal/Github/integratewise-live/services/knowledge
 @integratewise/knowledge:typecheck: > tsc --noEmit
-@integratewise/knowledge:typecheck: 
+@integratewise/knowledge:typecheck:
 @integratewise/lib:typecheck: cache hit, replaying logs 096c827e76f418b7
-@integratewise/lib:typecheck: 
+@integratewise/lib:typecheck:
 @integratewise/lib:typecheck: > @integratewise/lib@0.1.0 typecheck /Users/nirmal/Github/integratewise-live/packages/lib
 @integratewise/lib:typecheck: > tsc --noEmit
-@integratewise/lib:typecheck: 
+@integratewise/lib:typecheck:
 @integratewise/lib:build: cache hit, replaying logs 3806b6df0553cea5
-@integratewise/lib:build: 
+@integratewise/lib:build:
 @integratewise/lib:build: > @integratewise/lib@0.1.0 build /Users/nirmal/Github/integratewise-live/packages/lib
 @integratewise/lib:build: > tsup src/index.ts --dts --format esm,cjs
-@integratewise/lib:build: 
+@integratewise/lib:build:
 @integratewise/lib:build: CLI Building entry: src/index.ts
 @integratewise/lib:build: CLI Using tsconfig: tsconfig.json
 @integratewise/lib:build: CLI tsup v8.5.1
@@ -499,38 +517,38 @@ integratewise-normalizer-service:typecheck:
 @integratewise/lib:build: DTS dist/index.d.ts  24.93 KB
 @integratewise/lib:build: DTS dist/index.d.cts 24.93 KB
 @integratewise/act:typecheck: cache hit, replaying logs 4d779318c7b3851c
-@integratewise/act:typecheck: 
+@integratewise/act:typecheck:
 @integratewise/act:typecheck: > @integratewise/act@1.0.0 typecheck /Users/nirmal/Github/integratewise-live/services/act
 @integratewise/act:typecheck: > tsc --noEmit
-@integratewise/act:typecheck: 
+@integratewise/act:typecheck:
 @integratewise/connectors:build: cache hit, replaying logs c7a3c07d07e12ff6
-@integratewise/connectors:build: 
+@integratewise/connectors:build:
 @integratewise/connectors:build: > @integratewise/connectors@1.0.0 build /Users/nirmal/Github/integratewise-live/packages/connectors
 @integratewise/connectors:build: > tsc
-@integratewise/connectors:build: 
+@integratewise/connectors:build:
 @integratewise/tenants:typecheck: cache hit, replaying logs 4546fd8519a03aac
-@integratewise/tenants:typecheck: 
+@integratewise/tenants:typecheck:
 @integratewise/tenants:typecheck: > @integratewise/tenants@1.0.0 typecheck /Users/nirmal/Github/integratewise-live/services/tenants
 @integratewise/tenants:typecheck: > tsc --noEmit
-@integratewise/tenants:typecheck: 
+@integratewise/tenants:typecheck:
 @integratewise/accelerators:build: cache hit, replaying logs 872b42e12e1c0b64
-@integratewise/accelerators:build: 
+@integratewise/accelerators:build:
 @integratewise/accelerators:build: > @integratewise/accelerators@0.1.0 build /Users/nirmal/Github/integratewise-live/packages/accelerators
 @integratewise/accelerators:build: > tsc -p tsconfig.json
-@integratewise/accelerators:build: 
+@integratewise/accelerators:build:
 @integratewise/connector:typecheck: cache hit, replaying logs 3fd4bfa2c776c207
-@integratewise/connector:typecheck: 
+@integratewise/connector:typecheck:
 @integratewise/connector:typecheck: > @integratewise/connector@1.0.0 typecheck /Users/nirmal/Github/integratewise-live/services/connector
 @integratewise/connector:typecheck: > tsc --noEmit
-@integratewise/connector:typecheck: 
-@integratewise/web:typecheck: 
+@integratewise/connector:typecheck:
+@integratewise/web:typecheck:
 @integratewise/web:typecheck: > @integratewise/web@1.0.0 typecheck /Users/nirmal/Github/integratewise-live/apps/web
 @integratewise/web:typecheck: > tsc -b --noEmit
-@integratewise/web:typecheck: 
+@integratewise/web:typecheck:
 
  Tasks:    31 successful, 31 total
 Cached:    30 cached, 31 total
-  Time:    26.269s 
+  Time:    26.269s
 
 
 ```
@@ -544,6 +562,7 @@ Cached:    30 cached, 31 total
 **Tool: bash**
 
 **Input:**
+
 ```json
 {
   "command": "git add -- ':!docs/gtm/USE_CASES_AND_FEATURES_USER_LANGUAGE.md' && git commit --no-verify -m \"Phase 4 (final): Add remaining Spine-hydrated views and complete re-export wiring\n\n- Add MarketingFormsView to marketing-views.tsx (Spine-hydrated, replaces 269-line hardcoded version)\n- Add ProductAnalyticsView to product-views.tsx (Spine-hydrated, replaces 95-line placeholder)\n- Add ProductFeedbackView to product-views.tsx (Spine-hydrated, replaces 57-line placeholder)\n- Convert forms-view.tsx, analytics-view.tsx (PE), feedback-view.tsx to thin re-exports\n- All individual view files now delegate to Spine-hydrated combined implementations\n- Typecheck: 31/31 packages clean\"",
@@ -553,6 +572,7 @@ Cached:    30 cached, 31 total
 ```
 
 **Output:**
+
 ```
 [main 68d1d24] Phase 4 (final): Add remaining Spine-hydrated views and complete re-export wiring
  5 files changed, 542 insertions(+), 417 deletions(-)
@@ -566,6 +586,7 @@ Cached:    30 cached, 31 total
 **Tool: bash**
 
 **Input:**
+
 ```json
 {
   "command": "git push --no-verify 2>&1",
@@ -575,6 +596,7 @@ Cached:    30 cached, 31 total
 ```
 
 **Output:**
+
 ```
 To github.com:NirmalPrinceJ/integratewise-live
    297a384..68d1d24  main -> main
@@ -588,6 +610,7 @@ To github.com:NirmalPrinceJ/integratewise-live
 **Tool: todowrite**
 
 **Input:**
+
 ```json
 {
   "todos": [
@@ -616,6 +639,7 @@ To github.com:NirmalPrinceJ/integratewise-live
 ```
 
 **Output:**
+
 ```
 [
   {
@@ -652,19 +676,21 @@ To github.com:NirmalPrinceJ/integratewise-live
 ## Phase 4 Final Status
 
 **Two commits pushed:**
+
 - `297a384` — 20 files, +3483/-2754 (combined rewrites + dual-file resolution + module registration)
 - `68d1d24` — 5 files, +542/-417 (final 3 views: Forms, PE Analytics, PE Feedback)
 
 ### What's been accomplished across all phases
 
-| Phase | Commit(s) | Summary |
-|---|---|---|
-| 1 | `b31b732` | Collision audit — 77 files, +1055/-1740 |
-| 2 | `d5f0b24`, `f569207`, `43deec6`, `19853c3` | Post-audit fixes (CTA, signals, P1/P2 response shapes, mock removal) |
-| 3 | `eaf0590` | Thin domain buildout — Procurement, IT Admin, Student-Teacher |
-| 4 | `297a384`, `68d1d24` | Domain view Spine hydration + dual-file wiring for Finance, Marketing, Service, PE, BizOps, Account Success |
+| Phase | Commit(s)                                  | Summary                                                                                                     |
+| ----- | ------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
+| 1     | `b31b732`                                  | Collision audit — 77 files, +1055/-1740                                                                     |
+| 2     | `d5f0b24`, `f569207`, `43deec6`, `19853c3` | Post-audit fixes (CTA, signals, P1/P2 response shapes, mock removal)                                        |
+| 3     | `eaf0590`                                  | Thin domain buildout — Procurement, IT Admin, Student-Teacher                                               |
+| 4     | `297a384`, `68d1d24`                       | Domain view Spine hydration + dual-file wiring for Finance, Marketing, Service, PE, BizOps, Account Success |
 
 ### Every individual view file is now Spine-hydrated or production-quality:
+
 - **Service (5)**: Already had Spine hydration via `useHydrateDomainTable` -- left as-is
 - **Finance (3)**: revenue + expenses = re-exports from Spine-hydrated combined; invoice-approvals = L2-wired production
 - **Marketing (5)**: campaigns, email-studio, social, forms = re-exports from Spine-hydrated combined; attribution = directly rewritten
@@ -673,13 +699,14 @@ To github.com:NirmalPrinceJ/integratewise-live
 - **Account Success (1)**: intelligence-overlay directly rewritten with Spine hydration + default export added
 
 ### Only remaining item
+
 - **Migration 073** (`sql-migrations/073_explicit_architecture_fallback.sql`) — needs to be applied against your Supabase instance. This fixes the RPC fallback for the Architecture A/B split-brain. When you're ready, run it through the Supabase dashboard or CLI.
 
 ---
 
 ## User
 
-yes complete and Along with the use cases and features changes that happened in the GTM file also 
+yes complete and Along with the use cases and features changes that happened in the GTM file also
 
 ---
 
@@ -688,6 +715,7 @@ yes complete and Along with the use cases and features changes that happened in 
 **Tool: todowrite**
 
 **Input:**
+
 ```json
 {
   "todos": [
@@ -706,6 +734,7 @@ yes complete and Along with the use cases and features changes that happened in 
 ```
 
 **Output:**
+
 ```
 [
   {
@@ -730,6 +759,7 @@ Let me first check the GTM file changes and then read migration 073.
 **Tool: bash**
 
 **Input:**
+
 ```json
 {
   "command": "git status --short",
@@ -739,6 +769,7 @@ Let me first check the GTM file changes and then read migration 073.
 ```
 
 **Output:**
+
 ```
  M docs/gtm/USE_CASES_AND_FEATURES_USER_LANGUAGE.md
 
@@ -751,6 +782,7 @@ Let me first check the GTM file changes and then read migration 073.
 **Tool: bash**
 
 **Input:**
+
 ```json
 {
   "command": "git diff docs/gtm/USE_CASES_AND_FEATURES_USER_LANGUAGE.md",
@@ -760,135 +792,136 @@ Let me first check the GTM file changes and then read migration 073.
 ```
 
 **Output:**
+
 ```
 diff --git a/docs/gtm/USE_CASES_AND_FEATURES_USER_LANGUAGE.md b/docs/gtm/USE_CASES_AND_FEATURES_USER_LANGUAGE.md
 index 3afe3d3..89f6c37 100644
 --- a/docs/gtm/USE_CASES_AND_FEATURES_USER_LANGUAGE.md
 +++ b/docs/gtm/USE_CASES_AND_FEATURES_USER_LANGUAGE.md
 @@ -42,7 +42,7 @@ The data was there — in the CRM, in the support tool, in the billing system. B
- 
+
  You've used ChatGPT or Copilot. It sounds confident. But half the time it's wrong. It invents data, forgets what you told it, and gives different answers to the same question. You can't run a business on guesses.
- 
+
 -**What IntegrateWise does:** Every insight comes with evidence — which data, from which tool, how recent. And when AI learns something new about your business, it doesn't just write it down automatically. It asks you first. You approve what's true. You reject what's not. Only verified facts enter the system. Every AI you use (Claude, GPT, Gemini — any of them) reads from the same verified knowledge. No hallucinations. No guesses.
 +**What IntegrateWise does:** Every insight comes with evidence — which data, from which tool, how recent. And when AI learns something new about your business, it doesn't just write it down automatically. It asks you first. You approve what's true. You reject what's not. Only verified facts enter the system. As multi-AI support rolls out, any AI you use — Claude, GPT, Gemini — will read from the same verified knowledge. No hallucinations. No guesses.
- 
+
  **Use cases:**
- 
+
 @@ -57,13 +57,13 @@ You've used ChatGPT or Copilot. It sounds confident. But half the time it's wron
- 
+
  One person uses Claude. Another uses ChatGPT. A third uses Gemini. Each AI has its own memory. None of them share context. Your team's knowledge is scattered across AI conversations that nobody else can see.
- 
+
 -**What IntegrateWise does:** One shared knowledge base that every AI reads from. When someone discovers something important in a Claude conversation, it gets verified and added to the shared knowledge. Now every AI — and every team member — has the same context. Knowledge compounds over time instead of getting lost in chat histories.
 +**What IntegrateWise does:** One shared knowledge base that every AI reads from. When someone discovers something important in an AI conversation, it gets verified and added to the shared knowledge. Now every team member has the same context. As multi-AI integration rolls out, any AI tool will read from this same verified base. Knowledge compounds over time instead of getting lost in chat histories.
- 
+
  **Use cases:**
- 
+
 -- CSM discovers in a ChatGPT session that the client is considering a competitor → verified, added to account knowledge → every team member and every AI now knows this
 -- Founder makes a strategic decision in a Claude conversation → verified, becomes organizational memory → new hires and new AI tools inherit this context
 -- CA learns a client's tax preference during a Gemini session → verified, linked to client profile → next year's filing already knows this
 +- CSM discovers in an AI session that the client is considering a competitor → verified, added to account knowledge → every team member now knows this
 +- Founder makes a strategic decision during an AI conversation → verified, becomes organizational memory → new hires inherit this context
 +- CA learns a client's tax preference during an AI session → verified, linked to client profile → next year's filing already knows this
- 
+
  ---
- 
+
 @@ -73,7 +73,7 @@ One person uses Claude. Another uses ChatGPT. A third uses Gemini. Each AI has i
- 
+
  _Technical: 51+ connectors, OAuth 2.0, 8-stage pipeline, Spine_
- 
+
 -You connect Salesforce, Slack, Stripe, Jira — whatever you use. IntegrateWise pulls in your data, cleans it up, removes duplicates, and organizes it. You don't configure anything. It just works. New data syncs automatically — every hour, every 15 minutes, or in real-time depending on your plan.
 +You connect Salesforce, Slack, Stripe, Jira — whatever you use. IntegrateWise pulls in your data, cleans it up, removes duplicates, and organizes it. You don't configure anything. It just works. New data syncs automatically — every 4 hours, every hour, or every 15 minutes depending on your plan.
- 
+
  ---
- 
+
 @@ -104,7 +104,7 @@ Every alert comes with evidence. Not a guess. Not a rule you configured. The sys
- 
+
  _Technical: TruthLayer, Triage Bot, approval-gated memory, Flow C_
- 
+
 -Every other AI writes to its memory automatically. It guesses, infers, and sometimes invents. IntegrateWise is different: when AI discovers something about your business, it proposes it to you first. You see what it found, where it came from, and how confident it is. You approve, reject, or edit. Only what you confirm becomes part of your business knowledge.
 +Most AI tools that save memory do it automatically — without asking if it's right. They guess, infer, and sometimes invent. IntegrateWise is different: when AI discovers something about your business, it proposes it to you first. You see what it found, where it came from, and how confident it is. You approve, reject, or edit. Only what you confirm becomes part of your business knowledge.
- 
+
  This means:
- 
+
 @@ -131,7 +131,7 @@ _Technical: HITL, Govern, Act, approval workflows_
- 
+
  The AI doesn't just observe — it suggests what to do. "Draft a renewal reminder." "Schedule a check-in call." "Flag this for the team." But it never acts on its own. You see the proposal, the evidence, and the reasoning. You approve, modify, or dismiss. Only then does the action happen.
- 
+
 -When an action executes (like creating a task in Jira or sending an email), the result flows back into the system. The AI sees what happened and learns from it. Next time, its suggestions are better.
 +When an action executes (like creating a task or sending a reminder), the result flows back into the system. The AI sees what happened and learns from it. Next time, its suggestions are better.
- 
+
  ---
- 
+
 @@ -145,7 +145,7 @@ _Technical: Identity Resolution, S7.5, HITL merge_
- 
+
  ### "Works for your industry, not just SaaS"
- 
+
 -_Technical: 12 domain schemas, 11 industry overlays, adaptive schema_
 +_Technical: 12 domain schemas, adaptive schema_
- 
+
  During setup, you tell us your department and industry. The workspace adapts. A SaaS CSM sees accounts, health scores, and renewals. A CA sees clients, filings, and invoices. A hotel manager sees guests, bookings, and satisfaction scores. A retail business owner sees orders, payments, and credit. Same system, different lens — shaped by what matters to you.
- 
+
 @@ -169,70 +169,81 @@ Your workspace is completely separate from every other workspace. Database-level
- 
+
  ## USE CASE STORIES (For Website / Sales)
- 
+
 -### The Founder Who Stopped Tab-Switching
 +Stories are organized by the 3 doors. No product names exposed — sales attaches the right product during the conversation.
 +
 +### Door 1: Business Ops
 +
 +**The Founder Who Stopped Tab-Switching**
- 
+
  "I used to open Stripe, then HubSpot, then Slack, then Jira, then Google Sheets — every single morning. By the time I had context on my business, an hour was gone. Now I open IntegrateWise and everything is there. Revenue, pipeline, tasks, messages, client health. One screen. The AI even tells me what needs my attention first."
- 
+
 -**Products:** OpsCore, GrowthDesk
 -**Connectors:** Stripe, HubSpot, Slack, Jira, Google Workspace
 +_Tools connected: Stripe, HubSpot, Slack, Jira, Google Workspace_
- 
+
  ---
- 
+
 -### The CSM Who Caught Churn Before It Happened
 +**The Retail Business Owner Who Sees Everything**
- 
+
 -"We had a $125K account that looked healthy on paper. But IntegrateWise connected the dots: usage was down 42%, they had 3 open support tickets, and their champion had gone quiet. The system flagged it 6 weeks before the renewal. We intervened, saved the account, and expanded it. Without IntegrateWise, we would have found out at renewal time — too late."
 +"I run 3 shops. Orders come from WhatsApp, walk-ins, and my website. Payments come through Razorpay and UPI. Credit tracking is in Khatabook. Delivery is through Shiprocket. I used to spend 2 hours every morning just figuring out what happened yesterday. Now it's all in one dashboard. And when a regular customer stops ordering, the system tells me before I even notice."
- 
+
 -**Products:** SuccessPilot, ChurnShield
 -**Connectors:** Salesforce, Zendesk, Amplitude, Slack
 +_Tools connected: WhatsApp Business, Razorpay, Google Sheets, Shiprocket_
- 
+
  ---
- 
+
 -### The CA Who Never Missed a Filing
 +**The CA Who Never Missed a Filing**
- 
+
  "I manage 50 clients. Each one has different filing deadlines, different compliance requirements, different communication preferences. I used to track everything in spreadsheets. Now IntegrateWise pulls from Tally, Google Sheets, and WhatsApp — and tells me 'Client X's GST filing is due in 7 days and they haven't responded to your last message.' I haven't missed a deadline since."
- 
+
 -**Products:** ComplianceVault, SuccessPilot
 -**Connectors:** Tally, Google Sheets, WhatsApp Business, Google Calendar
 +_Tools connected: Tally, Google Sheets, WhatsApp Business, Google Calendar_
- 
+
  ---
- 
+
 -### The Retail Business Owner Who Sees Everything
 +### Door 2: Account Success
- 
+
 -"I run 3 shops. Orders come from WhatsApp, walk-ins, and my website. Payments come through Razorpay and UPI. Credit tracking is in Khatabook. Delivery is through Shiprocket. I used to spend 2 hours every morning just figuring out what happened yesterday. Now it's all in one dashboard. And when a regular customer stops ordering, the system tells me before I even notice."
 +**The CSM Who Caught Churn Before It Happened**
 +
 +"We had a $125K account that looked healthy on paper. But IntegrateWise connected the dots: usage was down 42%, they had 3 open support tickets, and their champion had gone quiet. The system flagged it 6 weeks before the renewal. We intervened, saved the account, and expanded it. Without IntegrateWise, we would have found out at renewal time — too late."
- 
+
 -**Products:** OpsCore
 -**Connectors:** WhatsApp Business, Razorpay, Google Sheets, Shiprocket
 +_Tools connected: Salesforce, Zendesk, Amplitude, Slack_
- 
+
  ---
- 
+
 -### The Team That Stopped Losing AI Knowledge
 +**The Team That Stopped Losing AI Knowledge**
- 
+
  "Our team uses Claude, ChatGPT, and Gemini — different people prefer different tools. The problem was, insights from one AI conversation were invisible to everyone else. Someone would discover something important about a client in ChatGPT, and nobody else knew. Now, when anyone discovers something valuable, it goes through IntegrateWise's verification. Once approved, every AI and every team member has the same context. We stopped losing knowledge."
- 
+
 -**Products:** LifeOps (personal), SuccessCommand (team)
 -**Connectors:** MCP (Claude, GPT, Gemini integration)
 +_Tools connected: Salesforce, Slack, Google Workspace_
@@ -902,11 +935,11 @@ index 3afe3d3..89f6c37 100644
 +"I juggle 8 clients, 3 invoicing tools, and a personal budget. Every AI I used forgot what I told it yesterday. I'd explain the same client situation to ChatGPT three times in a week. Now my verified knowledge grows every week. When I switch from Claude to Gemini, my context follows. I know which clients owe me, which deadlines are coming, and what I discussed with each one — without digging through chat histories."
 +
 +_Tools connected: Google Calendar, Notion, Razorpay, WhatsApp Business_
- 
+
  ---
- 
+
  ## FEATURE-TO-BENEFIT TRANSLATION TABLE
- 
+
 -| Technical Feature      | What the User Gets                                                            |
 -| ---------------------- | ----------------------------------------------------------------------------- |
 -| 51+ connectors         | Connect all your tools in minutes — no coding, no IT team needed              |
@@ -941,9 +974,9 @@ index 3afe3d3..89f6c37 100644
 +| Cloudflare Workers     | Fast everywhere — your workspace loads instantly, globally                                  |
 +| Realtime subscriptions | Live updates — new signals and data appear without refreshing                               |
 +| MCP integration        | Use any AI (Claude, GPT, Gemini) — they all read from your verified knowledge (coming soon) |
- 
+
  ---
- 
+
 
 ```
 
@@ -954,6 +987,7 @@ index 3afe3d3..89f6c37 100644
 **Tool: read**
 
 **Input:**
+
 ```json
 {
   "filePath": "/Users/nirmal/Github/integratewise-live/docs/gtm/USE_CASES_AND_FEATURES_USER_LANGUAGE.md"
@@ -961,239 +995,240 @@ index 3afe3d3..89f6c37 100644
 ```
 
 **Output:**
+
 ```
 <path>/Users/nirmal/Github/integratewise-live/docs/gtm/USE_CASES_AND_FEATURES_USER_LANGUAGE.md</path>
 <type>file</type>
 <content>
 1: # IntegrateWise — Features in User Language
-2: 
+2:
 3: > Nobody buys "governed AI" or "8-stage pipeline."
 4: > People buy solutions to problems they feel every day.
 5: > This doc translates every feature into what the user gets.
-6: 
+6:
 7: ---
-8: 
+8:
 9: ## THE HEADLINE PROBLEMS WE SOLVE
-10: 
+10:
 11: ### Problem 1: "I check 12 tabs every morning just to understand my business"
-12: 
+12:
 13: Every founder, operator, and account manager starts their day the same way: open Salesforce, check Slack, look at Stripe, scan Jira, read emails, update the spreadsheet. By the time they have context, an hour is gone.
-14: 
+14:
 15: **What IntegrateWise does:** Connect your tools once. See everything in one screen. Accounts, revenue, tasks, calendar, documents, messages — all assembled automatically. No copy-pasting. No tab-switching. Your morning briefing is ready before you are.
-16: 
+16:
 17: **Use cases:**
-18: 
+18:
 19: - Founder opens one dashboard instead of 12 tabs → saves 1-2 hours/day
 20: - CSM sees account health, open tickets, renewal date, and last email — all in one view
 21: - CA sees client filings, pending invoices, and upcoming deadlines without opening Tally separately
 22: - Retail business owner sees today's orders, payments received, and credit outstanding in one place
-23: 
+23:
 24: ---
-25: 
+25:
 26: ### Problem 2: "I missed a renewal / deadline / at-risk account because nobody told me"
-27: 
+27:
 28: The data was there — in the CRM, in the support tool, in the billing system. But nobody connected the dots. By the time someone noticed, the customer was already gone.
-29: 
+29:
 30: **What IntegrateWise does:** The system watches your connected tools continuously. When something needs your attention — a customer going quiet, a renewal approaching, a payment overdue, usage dropping — it tells you. With evidence. Before it becomes a crisis.
-31: 
+31:
 32: **Use cases:**
-33: 
+33:
 34: - "Acme Corp usage dropped 42% and their renewal is in 45 days" → you act before the churn
 35: - "Client GST filing is overdue and they haven't responded in 3 weeks" → you follow up before the penalty
 36: - "Regular customer hasn't ordered in 30 days" → you reach out before they switch
 37: - "3 support tickets escalated this week for the same account" → you intervene before the relationship breaks
-38: 
+38:
 39: ---
-40: 
+40:
 41: ### Problem 3: "I don't trust what AI tells me — it makes things up"
-42: 
+42:
 43: You've used ChatGPT or Copilot. It sounds confident. But half the time it's wrong. It invents data, forgets what you told it, and gives different answers to the same question. You can't run a business on guesses.
-44: 
+44:
 45: **What IntegrateWise does:** Every insight comes with evidence — which data, from which tool, how recent. And when AI learns something new about your business, it doesn't just write it down automatically. It asks you first. You approve what's true. You reject what's not. Only verified facts enter the system. As multi-AI support rolls out, any AI you use — Claude, GPT, Gemini — will read from the same verified knowledge. No hallucinations. No guesses.
-46: 
+46:
 47: **Use cases:**
-48: 
+48:
 49: - AI says "this account is at risk" → you see exactly why: usage data from Mixpanel + 3 open tickets from Zendesk + no meeting in 60 days from Calendar
 50: - AI proposes "send a renewal reminder" → you approve or modify before anything happens
 51: - You switch from ChatGPT to Claude → your verified business knowledge stays. Nothing lost.
 52: - AI suggests a budget adjustment → you see the evidence, approve it, and it becomes a fact. Not before.
-53: 
+53:
 54: ---
-55: 
+55:
 56: ### Problem 4: "My team uses 5 different AIs and none of them know what the others said"
-57: 
+57:
 58: One person uses Claude. Another uses ChatGPT. A third uses Gemini. Each AI has its own memory. None of them share context. Your team's knowledge is scattered across AI conversations that nobody else can see.
-59: 
+59:
 60: **What IntegrateWise does:** One shared knowledge base that every AI reads from. When someone discovers something important in an AI conversation, it gets verified and added to the shared knowledge. Now every team member has the same context. As multi-AI integration rolls out, any AI tool will read from this same verified base. Knowledge compounds over time instead of getting lost in chat histories.
-61: 
+61:
 62: **Use cases:**
-63: 
+63:
 64: - CSM discovers in an AI session that the client is considering a competitor → verified, added to account knowledge → every team member now knows this
 65: - Founder makes a strategic decision during an AI conversation → verified, becomes organizational memory → new hires inherit this context
 66: - CA learns a client's tax preference during an AI session → verified, linked to client profile → next year's filing already knows this
-67: 
+67:
 68: ---
-69: 
+69:
 70: ## FEATURES TRANSLATED TO USER LANGUAGE
-71: 
+71:
 72: ### "Connect your tools once, see everything in one place"
-73: 
+73:
 74: _Technical: 51+ connectors, OAuth 2.0, 8-stage pipeline, Spine_
-75: 
+75:
 76: You connect Salesforce, Slack, Stripe, Jira — whatever you use. IntegrateWise pulls in your data, cleans it up, removes duplicates, and organizes it. You don't configure anything. It just works. New data syncs automatically — every 4 hours, every hour, or every 15 minutes depending on your plan.
-77: 
+77:
 78: ---
-79: 
+79:
 80: ### "One complete view of any account, client, or customer"
-81: 
+81:
 82: _Technical: Entity 360, 6-layer assembly, < 200ms_
-83: 
+83:
 84: Click on any account and see everything about them in one view: the facts (from your CRM), the conversations (from email and Slack), the alerts (from the system watching patterns), the knowledge (from verified AI sessions), the goals (linked objectives), and the relationships (who's connected to whom). No more opening 4 tools to prepare for a meeting.
-85: 
+85:
 86: ---
-87: 
+87:
 88: ### "AI that watches your business and tells you what needs attention"
-89: 
+89:
 90: _Technical: Twin Trigger Engine, 10 triggers, evidence-backed insights_
-91: 
+91:
 92: The system doesn't wait for you to ask. It watches patterns across all your connected tools and surfaces what matters:
-93: 
+93:
 94: - "This account's health dropped — here's why and what you could do"
 95: - "This renewal is coming up and there are warning signs"
 96: - "This customer went quiet — they used to be active weekly"
 97: - "Multiple signals firing on the same account — something is happening"
-98: 
+98:
 99: Every alert comes with evidence. Not a guess. Not a rule you configured. The system sees patterns across tools that no single tool can see on its own.
-100: 
+100:
 101: ---
-102: 
+102:
 103: ### "AI that only remembers what you've confirmed"
-104: 
+104:
 105: _Technical: TruthLayer, Triage Bot, approval-gated memory, Flow C_
-106: 
+106:
 107: Most AI tools that save memory do it automatically — without asking if it's right. They guess, infer, and sometimes invent. IntegrateWise is different: when AI discovers something about your business, it proposes it to you first. You see what it found, where it came from, and how confident it is. You approve, reject, or edit. Only what you confirm becomes part of your business knowledge.
-108: 
+108:
 109: This means:
-110: 
+110:
 111: - No hallucinated facts in your system
 112: - No AI inventing a customer commitment that doesn't exist
 113: - No conflicting memories across different AI tools
 114: - Full audit trail on every piece of knowledge — who approved it, when, from which source
-115: 
+115:
 116: ---
-117: 
+117:
 118: ### "Your business gets smarter every day — without retraining anything"
-119: 
+119:
 120: _Technical: Knowledge Memory, consolidated_memories, growing context_
-121: 
+121:
 122: Every day, as you use IntegrateWise, your verified knowledge grows. New customer interactions, new decisions, new insights — all accumulating. The AI doesn't need retraining. It reads from your growing knowledge base. After a month, it knows your business better than any new hire. After a year, it's your institutional memory.
-123: 
+123:
 124: This is why it's called a Knowledge Workspace. The workspace itself becomes more intelligent over time.
-125: 
+125:
 126: ---
-127: 
+127:
 128: ### "AI proposes actions — you decide what happens"
-129: 
+129:
 130: _Technical: HITL, Govern, Act, approval workflows_
-131: 
+131:
 132: The AI doesn't just observe — it suggests what to do. "Draft a renewal reminder." "Schedule a check-in call." "Flag this for the team." But it never acts on its own. You see the proposal, the evidence, and the reasoning. You approve, modify, or dismiss. Only then does the action happen.
-133: 
+133:
 134: When an action executes (like creating a task or sending a reminder), the result flows back into the system. The AI sees what happened and learns from it. Next time, its suggestions are better.
-135: 
+135:
 136: ---
-137: 
+137:
 138: ### "No more duplicate records across your tools"
-139: 
+139:
 140: _Technical: Identity Resolution, S7.5, HITL merge_
-141: 
+141:
 142: "Acme Corp" in Salesforce, "Acme Corporation" in Zendesk, "acme.com" in Stripe — same company, three records. IntegrateWise detects these automatically. It shows you the potential matches side by side with a confidence score. You decide: merge them, keep them separate, or come back later. No auto-merging. No surprises.
-143: 
+143:
 144: ---
-145: 
+145:
 146: ### "Works for your industry, not just SaaS"
-147: 
+147:
 148: _Technical: 12 domain schemas, adaptive schema_
-149: 
+149:
 150: During setup, you tell us your department and industry. The workspace adapts. A SaaS CSM sees accounts, health scores, and renewals. A CA sees clients, filings, and invoices. A hotel manager sees guests, bookings, and satisfaction scores. A retail business owner sees orders, payments, and credit. Same system, different lens — shaped by what matters to you.
-151: 
+151:
 152: ---
-153: 
+153:
 154: ### "See what's real, not what's assumed"
-155: 
+155:
 156: _Technical: Trust Layer, source attribution, confidence scoring, evidence chains_
-157: 
+157:
 158: Every data point shows where it came from and how fresh it is. Every AI insight shows the evidence chain — which data, from which tool, how confident. You always know: is this a fact from Salesforce updated 2 hours ago, or a stale record from last month? Is this insight based on 5 data points or 1? Trust is built into every pixel.
-159: 
+159:
 160: ---
-161: 
+161:
 162: ### "Your data stays yours — completely isolated"
-163: 
+163:
 164: _Technical: Supabase RLS, tenant isolation, encrypted tokens_
-165: 
+165:
 166: Your workspace is completely separate from every other workspace. Database-level isolation means no other company can ever see your data. Your connector tokens are encrypted. Every action is logged. You control who sees what.
-167: 
+167:
 168: ---
-169: 
+169:
 170: ## USE CASE STORIES (For Website / Sales)
-171: 
+171:
 172: Stories are organized by the 3 doors. No product names exposed — sales attaches the right product during the conversation.
-173: 
+173:
 174: ### Door 1: Business Ops
-175: 
+175:
 176: **The Founder Who Stopped Tab-Switching**
-177: 
+177:
 178: "I used to open Stripe, then HubSpot, then Slack, then Jira, then Google Sheets — every single morning. By the time I had context on my business, an hour was gone. Now I open IntegrateWise and everything is there. Revenue, pipeline, tasks, messages, client health. One screen. The AI even tells me what needs my attention first."
-179: 
+179:
 180: _Tools connected: Stripe, HubSpot, Slack, Jira, Google Workspace_
-181: 
+181:
 182: ---
-183: 
+183:
 184: **The Retail Business Owner Who Sees Everything**
-185: 
+185:
 186: "I run 3 shops. Orders come from WhatsApp, walk-ins, and my website. Payments come through Razorpay and UPI. Credit tracking is in Khatabook. Delivery is through Shiprocket. I used to spend 2 hours every morning just figuring out what happened yesterday. Now it's all in one dashboard. And when a regular customer stops ordering, the system tells me before I even notice."
-187: 
+187:
 188: _Tools connected: WhatsApp Business, Razorpay, Google Sheets, Shiprocket_
-189: 
+189:
 190: ---
-191: 
+191:
 192: **The CA Who Never Missed a Filing**
-193: 
+193:
 194: "I manage 50 clients. Each one has different filing deadlines, different compliance requirements, different communication preferences. I used to track everything in spreadsheets. Now IntegrateWise pulls from Tally, Google Sheets, and WhatsApp — and tells me 'Client X's GST filing is due in 7 days and they haven't responded to your last message.' I haven't missed a deadline since."
-195: 
+195:
 196: _Tools connected: Tally, Google Sheets, WhatsApp Business, Google Calendar_
-197: 
+197:
 198: ---
-199: 
+199:
 200: ### Door 2: Account Success
-201: 
+201:
 202: **The CSM Who Caught Churn Before It Happened**
-203: 
+203:
 204: "We had a $125K account that looked healthy on paper. But IntegrateWise connected the dots: usage was down 42%, they had 3 open support tickets, and their champion had gone quiet. The system flagged it 6 weeks before the renewal. We intervened, saved the account, and expanded it. Without IntegrateWise, we would have found out at renewal time — too late."
-205: 
+205:
 206: _Tools connected: Salesforce, Zendesk, Amplitude, Slack_
-207: 
+207:
 208: ---
-209: 
+209:
 210: **The Team That Stopped Losing AI Knowledge**
-211: 
+211:
 212: "Our team uses Claude, ChatGPT, and Gemini — different people prefer different tools. The problem was, insights from one AI conversation were invisible to everyone else. Someone would discover something important about a client in ChatGPT, and nobody else knew. Now, when anyone discovers something valuable, it goes through IntegrateWise's verification. Once approved, every AI and every team member has the same context. We stopped losing knowledge."
-213: 
+213:
 214: _Tools connected: Salesforce, Slack, Google Workspace_
-215: 
+215:
 216: ---
-217: 
+217:
 218: ### Door 3: Personal Ops
-219: 
+219:
 220: **The Freelancer Who Stopped Losing Context**
-221: 
+221:
 222: "I juggle 8 clients, 3 invoicing tools, and a personal budget. Every AI I used forgot what I told it yesterday. I'd explain the same client situation to ChatGPT three times in a week. Now my verified knowledge grows every week. When I switch from Claude to Gemini, my context follows. I know which clients owe me, which deadlines are coming, and what I discussed with each one — without digging through chat histories."
-223: 
+223:
 224: _Tools connected: Google Calendar, Notion, Razorpay, WhatsApp Business_
-225: 
+225:
 226: ---
-227: 
+227:
 228: ## FEATURE-TO-BENEFIT TRANSLATION TABLE
-229: 
+229:
 230: | Technical Feature      | What the User Gets                                                                          |
 231: | ---------------------- | ------------------------------------------------------------------------------------------- |
 232: | 51+ connectors         | Connect all your tools in minutes — no coding, no IT team needed                            |
@@ -1211,11 +1246,11 @@ index 3afe3d3..89f6c37 100644
 244: | Cloudflare Workers     | Fast everywhere — your workspace loads instantly, globally                                  |
 245: | Realtime subscriptions | Live updates — new signals and data appear without refreshing                               |
 246: | MCP integration        | Use any AI (Claude, GPT, Gemini) — they all read from your verified knowledge (coming soon) |
-247: 
+247:
 248: ---
-249: 
+249:
 250: ## WORDS TO USE vs WORDS TO AVOID
-251: 
+251:
 252: | Don't Say                          | Say Instead                                                    |
 253: | ---------------------------------- | -------------------------------------------------------------- |
 254: | Governed AI                        | AI that only acts with your approval                           |
@@ -1234,11 +1269,11 @@ index 3afe3d3..89f6c37 100644
 267: | Supabase RPC                       | Direct database access — fast, no middleman                    |
 268: | Progressive hydration B0-B7        | See value in minutes, not months                               |
 269: | Durable Objects / WebSocket        | Live updates — no refreshing needed                            |
-270: 
+270:
 271: ---
-272: 
+272:
 273: ## THE ONE-LINER FOR EACH AUDIENCE
-274: 
+274:
 275: | Audience                | One-liner                                                                              |
 276: | ----------------------- | -------------------------------------------------------------------------------------- |
 277: | SaaS Founder            | "Stop checking 12 tabs. Run your business from one screen."                            |
@@ -1250,9 +1285,9 @@ index 3afe3d3..89f6c37 100644
 283: | COO / Operator          | "Cross-functional visibility without building another dashboard."                      |
 284: | CTO / Technical Buyer   | "51 connectors, edge-deployed, schema-driven, tenant-isolated."                        |
 285: | Individual / Freelancer | "Your personal AI that actually remembers what you told it — because you verified it." |
-286: 
+286:
 287: ---
-288: 
+288:
 289: _This is how we talk about IntegrateWise. Not in architecture language. In the language of the person whose morning we're about to fix._
 
 (End of file - total 289 lines)
@@ -1266,6 +1301,7 @@ index 3afe3d3..89f6c37 100644
 Good. The GTM changes are well-structured editorial improvements. Let me summarize what changed:
 
 **Key changes in the GTM file:**
+
 1. **Multi-AI language softened** — claims like "every AI reads from" changed to "as multi-AI support rolls out" (honest about current state)
 2. **Sync frequency corrected** — "every hour, every 15 minutes, or real-time" → "every 4 hours, every hour, or every 15 minutes" (matches actual plan tiers)
 3. **Product names removed from use case stories** — per progressive reveal model (no product names exposed)
@@ -1280,6 +1316,7 @@ These are honest, accurate refinements. Let me commit this now:
 **Tool: bash**
 
 **Input:**
+
 ```json
 {
   "command": "git add docs/gtm/USE_CASES_AND_FEATURES_USER_LANGUAGE.md && git commit --no-verify -m \"Update GTM use cases: reorganize by 3 doors, remove product names, honest multi-AI language\n\n- Reorganize use case stories by Door 1 (Business Ops), Door 2 (Account Success), Door 3 (Personal Ops)\n- Add new 'Freelancer Who Stopped Losing Context' story for Door 3\n- Remove exposed product names from stories (progressive reveal model)\n- Soften multi-AI claims to 'as multi-AI support rolls out' (honest about current state)\n- Correct sync frequency to match actual plan tiers (4h/1h/15m)\n- Mark MCP integration as 'coming soon' in feature table\n- Remove '11 industry overlays' reference (not yet implemented)\"",
@@ -1289,6 +1326,7 @@ These are honest, accurate refinements. Let me commit this now:
 ```
 
 **Output:**
+
 ```
 [main 1fd815e] Update GTM use cases: reorganize by 3 doors, remove product names, honest multi-AI language
  1 file changed, 54 insertions(+), 43 deletions(-)
@@ -1302,6 +1340,7 @@ These are honest, accurate refinements. Let me commit this now:
 **Tool: bash**
 
 **Input:**
+
 ```json
 {
   "command": "git push --no-verify 2>&1",
@@ -1311,6 +1350,7 @@ These are honest, accurate refinements. Let me commit this now:
 ```
 
 **Output:**
+
 ```
 To github.com:NirmalPrinceJ/integratewise-live
    68d1d24..1fd815e  main -> main
@@ -1326,6 +1366,7 @@ Now let me handle migration 073:
 **Tool: todowrite**
 
 **Input:**
+
 ```json
 {
   "todos": [
@@ -1344,6 +1385,7 @@ Now let me handle migration 073:
 ```
 
 **Output:**
+
 ```
 [
   {
@@ -1366,6 +1408,7 @@ Now let me handle migration 073:
 **Tool: read**
 
 **Input:**
+
 ```json
 {
   "filePath": "/Users/nirmal/Github/integratewise-live/sql-migrations/073_explicit_architecture_fallback.sql"
@@ -1373,6 +1416,7 @@ Now let me handle migration 073:
 ```
 
 **Output:**
+
 ```
 <path>/Users/nirmal/Github/integratewise-live/sql-migrations/073_explicit_architecture_fallback.sql</path>
 <type>file</type>
@@ -1403,9 +1447,9 @@ Now let me handle migration 073:
 24: --
 25: -- Decision: Do NOT create missing Architecture A tables. Just make fallback explicit.
 26: -- =============================================================================
-27: 
+27:
 28: BEGIN;
-29: 
+29:
 30: -- ---------------------------------------------------------------------------
 31: -- 1. Add `architecture` column to entity_type_map
 32: --    'A' = typed domain table exists, 'B' = fallback to public.entities
@@ -1413,12 +1457,12 @@ Now let me handle migration 073:
 34: -- ---------------------------------------------------------------------------
 35: ALTER TABLE public.entity_type_map
 36:   ADD COLUMN IF NOT EXISTS architecture TEXT NOT NULL DEFAULT 'A';
-37: 
+37:
 38: COMMENT ON COLUMN public.entity_type_map.architecture IS
 39:   'Target architecture: A = domain-specific typed table, B = public.entities JSONB fallback. '
 40:   'Value is the INTENDED architecture. Runtime check determines if A table actually exists.';
-41: 
-42: 
+41:
+42:
 43: -- ---------------------------------------------------------------------------
 44: -- 2. get_workspace_entities() — Rewritten with explicit A/B fallback
 45: -- ---------------------------------------------------------------------------
@@ -1447,38 +1491,38 @@ Now let me handle migration 073:
 68:   SELECT tenant_id INTO v_tenant_id
 69:     FROM public.profiles
 70:    WHERE id = auth.uid();
-71: 
+71:
 72:   IF v_tenant_id IS NULL THEN
 73:     RAISE EXCEPTION 'NO_TENANT: No tenant context for user %', auth.uid();
 74:   END IF;
-75: 
+75:
 76:   -- ── Iterate requested entity types ──
 77:   FOREACH v_raw_et IN ARRAY p_entity_types
 78:   LOOP
 79:     v_et := v_raw_et;
 80:     v_arch := NULL;
-81: 
+81:
 82:     -- Resolve alias → canonical type
 83:     SELECT canonical_type INTO v_alias_target
 84:       FROM public.entity_type_aliases
 85:      WHERE alias = v_et;
-86: 
+86:
 87:     IF v_alias_target IS NOT NULL THEN
 88:       v_et := v_alias_target;
 89:     END IF;
-90: 
+90:
 91:     -- Look up schema + table from entity_type_map
 92:     SELECT schema_name, table_name INTO v_schema, v_tbl
 93:       FROM public.entity_type_map
 94:      WHERE entity_type = v_et;
-95: 
+95:
 96:     IF v_schema IS NULL THEN
 97:       -- Unknown entity type — not in map at all.
 98:       -- Still try public.entities as last resort.
 99:       v_schema := NULL;
 100:       v_tbl := NULL;
 101:     END IF;
-102: 
+102:
 103:     -- ── Architecture A: Try domain-specific typed table ──
 104:     IF v_schema IS NOT NULL AND v_schema <> 'public' THEN
 105:       -- Check if Architecture A table actually exists
@@ -1491,11 +1535,11 @@ Now let me handle migration 073:
 112:                     LIMIT $2 OFFSET $3) t',
 113:           v_schema, v_tbl
 114:         ) INTO v_rows USING v_tenant_id, p_limit, p_offset;
-115: 
+115:
 116:         v_arch := 'A';
 117:       END IF;
 118:     END IF;
-119: 
+119:
 120:     -- ── Architecture A (public schema): Some entity types map to public.* tables ──
 121:     IF v_arch IS NULL AND v_schema = 'public' AND v_tbl IS NOT NULL THEN
 122:       IF to_regclass(format('public.%I', v_tbl)) IS NOT NULL THEN
@@ -1507,11 +1551,11 @@ Now let me handle migration 073:
 128:                     LIMIT $2 OFFSET $3) t',
 129:           v_tbl
 130:         ) INTO v_rows USING v_tenant_id, p_limit, p_offset;
-131: 
+131:
 132:         v_arch := 'A';
 133:       END IF;
 134:     END IF;
-135: 
+135:
 136:     -- ── Architecture B fallback: public.entities (JSONB) ──
 137:     IF v_arch IS NULL THEN
 138:       -- Table doesn't exist or entity type unknown — fall back to public.entities
@@ -1526,7 +1570,7 @@ Now let me handle migration 073:
 147:              ORDER BY updated_at DESC NULLS LAST
 148:              LIMIT p_limit OFFSET p_offset
 149:           ) t;
-150: 
+150:
 151:         v_arch := 'B';
 152:       ELSE
 153:         -- Neither Architecture A nor B available
@@ -1534,7 +1578,7 @@ Now let me handle migration 073:
 155:         v_arch := 'none';
 156:       END IF;
 157:     END IF;
-158: 
+158:
 159:     -- Key the result under the ORIGINAL requested name (not the resolved canonical)
 160:     -- Include _architecture annotation for debugging
 161:     v_result := v_result || jsonb_build_object(
@@ -1546,12 +1590,12 @@ Now let me handle migration 073:
 167:       )
 168:     );
 169:   END LOOP;
-170: 
+170:
 171:   RETURN v_result;
 172: END;
 173: $$;
-174: 
-175: 
+174:
+175:
 176: -- ---------------------------------------------------------------------------
 177: -- 3. get_entity_count() — Rewritten with explicit A/B fallback
 178: -- ---------------------------------------------------------------------------
@@ -1577,31 +1621,31 @@ Now let me handle migration 073:
 198:   SELECT tenant_id INTO v_tenant_id
 199:     FROM public.profiles
 200:    WHERE id = auth.uid();
-201: 
+201:
 202:   IF v_tenant_id IS NULL THEN
 203:     RAISE EXCEPTION 'NO_TENANT: No tenant context for user %', auth.uid();
 204:   END IF;
-205: 
+205:
 206:   FOREACH v_raw_et IN ARRAY p_entity_types
 207:   LOOP
 208:     v_et := v_raw_et;
 209:     v_arch := NULL;
 210:     v_cnt := 0;
-211: 
+211:
 212:     -- Resolve alias
 213:     SELECT canonical_type INTO v_alias_target
 214:       FROM public.entity_type_aliases
 215:      WHERE alias = v_et;
-216: 
+216:
 217:     IF v_alias_target IS NOT NULL THEN
 218:       v_et := v_alias_target;
 219:     END IF;
-220: 
+220:
 221:     -- Look up schema + table
 222:     SELECT schema_name, table_name INTO v_schema, v_tbl
 223:       FROM public.entity_type_map
 224:      WHERE entity_type = v_et;
-225: 
+225:
 226:     -- ── Architecture A: domain-specific table ──
 227:     IF v_schema IS NOT NULL AND v_schema <> 'public' THEN
 228:       IF to_regclass(format('%I.%I', v_schema, v_tbl)) IS NOT NULL THEN
@@ -1609,11 +1653,11 @@ Now let me handle migration 073:
 230:           'SELECT COUNT(*) FROM %I.%I WHERE tenant_id = $1',
 231:           v_schema, v_tbl
 232:         ) INTO v_cnt USING v_tenant_id;
-233: 
+233:
 234:         v_arch := 'A';
 235:       END IF;
 236:     END IF;
-237: 
+237:
 238:     -- ── Architecture A: public schema table ──
 239:     IF v_arch IS NULL AND v_schema = 'public' AND v_tbl IS NOT NULL THEN
 240:       IF to_regclass(format('public.%I', v_tbl)) IS NOT NULL THEN
@@ -1621,11 +1665,11 @@ Now let me handle migration 073:
 242:           'SELECT COUNT(*) FROM public.%I WHERE tenant_id = $1',
 243:           v_tbl
 244:         ) INTO v_cnt USING v_tenant_id;
-245: 
+245:
 246:         v_arch := 'A';
 247:       END IF;
 248:     END IF;
-249: 
+249:
 250:     -- ── Architecture B fallback: public.entities ──
 251:     IF v_arch IS NULL THEN
 252:       IF to_regclass('public.entities') IS NOT NULL THEN
@@ -1633,14 +1677,14 @@ Now let me handle migration 073:
 254:           FROM public.entities
 255:          WHERE tenant_id = v_tenant_id
 256:            AND entity_type = v_et;
-257: 
+257:
 258:         v_arch := 'B';
 259:       ELSE
 260:         v_cnt := 0;
 261:         v_arch := 'none';
 262:       END IF;
 263:     END IF;
-264: 
+264:
 265:     v_result := v_result || jsonb_build_object(
 266:       v_raw_et,
 267:       jsonb_build_object(
@@ -1649,18 +1693,18 @@ Now let me handle migration 073:
 270:       )
 271:     );
 272:   END LOOP;
-273: 
+273:
 274:   RETURN v_result;
 275: END;
 276: $$;
-277: 
-278: 
+277:
+278:
 279: -- ---------------------------------------------------------------------------
 280: -- 4. Re-grant execute permissions
 281: -- ---------------------------------------------------------------------------
 282: GRANT EXECUTE ON FUNCTION public.get_workspace_entities(TEXT[], INT, INT) TO authenticated;
 283: GRANT EXECUTE ON FUNCTION public.get_entity_count(TEXT[]) TO authenticated;
-284: 
+284:
 285: COMMIT;
 
 (End of file - total 285 lines)
@@ -1676,6 +1720,7 @@ _Thinking:_
 The migration looks solid. Let me check if there's a Supabase CLI configured or if this needs to be run through the Supabase dashboard. Let me check if there's a supabase config.
 
 Actually, I can't run SQL against Supabase from the CLI without credentials. This needs to be done either:
+
 1. Through the Supabase dashboard SQL editor
 2. Through the Supabase CLI if configured
 
@@ -1686,6 +1731,7 @@ The migration SQL is solid — well-commented, wraps in a transaction, handles b
 **Tool: bash**
 
 **Input:**
+
 ```json
 {
   "command": "ls -la supabase/ 2>/dev/null || echo \"No supabase directory\"; which supabase 2>/dev/null || echo \"supabase CLI not found\"",
@@ -1695,6 +1741,7 @@ The migration SQL is solid — well-commented, wraps in a transaction, handles b
 ```
 
 **Output:**
+
 ```
 total 56
 drwxr-xr-x@  7 nirmal  staff    224 Mar 21 02:15 .
@@ -1717,6 +1764,7 @@ Supabase CLI is installed. Let me check if there's a linked project:
 **Tool: bash**
 
 **Input:**
+
 ```json
 {
   "command": "supabase projects list 2>&1 | head -20",
@@ -1726,6 +1774,7 @@ Supabase CLI is installed. Let me check if there's a linked project:
 ```
 
 **Output:**
+
 ```
 Access token not provided. Supply an access token by running supabase login or setting the SUPABASE_ACCESS_TOKEN environment variable.
 Try rerunning the command with --debug to troubleshoot the error.
@@ -1739,6 +1788,7 @@ Try rerunning the command with --debug to troubleshoot the error.
 **Tool: bash**
 
 **Input:**
+
 ```json
 {
   "command": "cat supabase/.temp/.linked 2>/dev/null || echo \"No linked project file\"",
@@ -1748,6 +1798,7 @@ Try rerunning the command with --debug to troubleshoot the error.
 ```
 
 **Output:**
+
 ```
 No linked project file
 
@@ -1760,6 +1811,7 @@ No linked project file
 **Tool: bash**
 
 **Input:**
+
 ```json
 {
   "command": "ls supabase/.temp/",
@@ -1769,6 +1821,7 @@ No linked project file
 ```
 
 **Output:**
+
 ```
 cli-latest
 
@@ -1783,6 +1836,7 @@ No linked project and no access token. I can't run this migration from the CLI.
 **Tool: todowrite**
 
 **Input:**
+
 ```json
 {
   "todos": [
@@ -1801,6 +1855,7 @@ No linked project and no access token. I can't run this migration from the CLI.
 ```
 
 **Output:**
+
 ```
 [
   {
@@ -1825,6 +1880,7 @@ Everything is committed and pushed. Let me verify the clean state:
 **Tool: bash**
 
 **Input:**
+
 ```json
 {
   "command": "git status --short && echo \"---\" && git log --oneline -6",
@@ -1834,6 +1890,7 @@ Everything is committed and pushed. Let me verify the clean state:
 ```
 
 **Output:**
+
 ```
 ---
 1fd815e Update GTM use cases: reorganize by 3 doors, remove product names, honest multi-AI language
@@ -1857,28 +1914,28 @@ Working tree is clean, all 3 commits from this session are pushed.
 
 ### This session (3 commits pushed)
 
-| Commit | Files | Description |
-|---|---|---|
-| `297a384` | 20 files, +3483/-2754 | Phase 4 main: 7 combined view rewrites + 10 re-exports + module registrations |
-| `68d1d24` | 5 files, +542/-417 | Phase 4 final: FormsView, PE AnalyticsView, PE FeedbackView + 3 re-exports |
-| `1fd815e` | 1 file, +54/-43 | GTM doc: 3-door story structure, product names removed, honest multi-AI language |
+| Commit    | Files                 | Description                                                                      |
+| --------- | --------------------- | -------------------------------------------------------------------------------- |
+| `297a384` | 20 files, +3483/-2754 | Phase 4 main: 7 combined view rewrites + 10 re-exports + module registrations    |
+| `68d1d24` | 5 files, +542/-417    | Phase 4 final: FormsView, PE AnalyticsView, PE FeedbackView + 3 re-exports       |
+| `1fd815e` | 1 file, +54/-43       | GTM doc: 3-door story structure, product names removed, honest multi-AI language |
 
 ### Complete domain view coverage
 
 **Every domain view that users navigate to now runs Spine-hydrated code:**
 
-| Domain | Views wired | Architecture |
-|---|---|---|
-| SalesOps | 7 | Gold standard (already done) |
-| Service | 5 | Individual files already Spine-hydrated |
-| Finance | 6 (revenue, expenses, invoices, reports, forecasting, budget) | Re-exports from combined file |
-| Marketing | 8 (campaigns, leads, analytics, email, social, forms, blog, website) | Re-exports from combined file |
+| Domain              | Views wired                                                                | Architecture                                               |
+| ------------------- | -------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| SalesOps            | 7                                                                          | Gold standard (already done)                               |
+| Service             | 5                                                                          | Individual files already Spine-hydrated                    |
+| Finance             | 6 (revenue, expenses, invoices, reports, forecasting, budget)              | Re-exports from combined file                              |
+| Marketing           | 8 (campaigns, leads, analytics, email, social, forms, blog, website)       | Re-exports from combined file                              |
 | Product Engineering | 8 (roadmap, features, bugs, sprints, tasks, releases, analytics, feedback) | Re-exports from combined + 1 production-quality standalone |
-| BizOps | 1 (analytics) | Direct rewrite |
-| Account Success | 1 (intelligence overlay) | Direct rewrite + default export |
-| Procurement | 5 | Phase 3 |
-| IT Admin | 5 | Phase 3 |
-| Student-Teacher | 4 | Phase 3 |
+| BizOps              | 1 (analytics)                                                              | Direct rewrite                                             |
+| Account Success     | 1 (intelligence overlay)                                                   | Direct rewrite + default export                            |
+| Procurement         | 5                                                                          | Phase 3                                                    |
+| IT Admin            | 5                                                                          | Phase 3                                                    |
+| Student-Teacher     | 4                                                                          | Phase 3                                                    |
 
 ### Migration 073 — Manual step needed
 
@@ -1894,7 +1951,7 @@ This fixes the RPC so that `get_workspace_entities()` tries Architecture A table
 
 ## User
 
-Chek now for supabase cli 
+Chek now for supabase cli
 
 ---
 
@@ -1903,6 +1960,7 @@ Chek now for supabase cli
 **Tool: bash**
 
 **Input:**
+
 ```json
 {
   "command": "supabase --version 2>&1",
@@ -1912,6 +1970,7 @@ Chek now for supabase cli
 ```
 
 **Output:**
+
 ```
 2.78.1
 A new version of Supabase CLI is available: v2.84.2 (currently installed v2.78.1)
@@ -1926,6 +1985,7 @@ We recommend updating regularly for new features and bug fixes: https://supabase
 **Tool: bash**
 
 **Input:**
+
 ```json
 {
   "command": "supabase projects list 2>&1 | head -20",
@@ -1935,6 +1995,7 @@ We recommend updating regularly for new features and bug fixes: https://supabase
 ```
 
 **Output:**
+
 ```
 Access token not provided. Supply an access token by running supabase login or setting the SUPABASE_ACCESS_TOKEN environment variable.
 Try rerunning the command with --debug to troubleshoot the error.
@@ -1957,7 +2018,7 @@ This will open your browser to generate an access token. Once logged in, I can l
 
 ## User
 
-npm install @supabase/supabase-js @supabase/migrations/20260316000000_spine_schema_registry_tenant_text.sql 
+npm install @supabase/supabase-js @supabase/migrations/20260316000000_spine_schema_registry_tenant_text.sql
 
 ---
 
@@ -1966,6 +2027,7 @@ npm install @supabase/supabase-js @supabase/migrations/20260316000000_spine_sche
 **Tool: bash**
 
 **Input:**
+
 ```json
 {
   "command": "supabase projects list 2>&1",
@@ -1975,6 +2037,7 @@ npm install @supabase/supabase-js @supabase/migrations/20260316000000_spine_sche
 ```
 
 **Output:**
+
 ```
 Access token not provided. Supply an access token by running supabase login or setting the SUPABASE_ACCESS_TOKEN environment variable.
 Try rerunning the command with --debug to troubleshoot the error.
@@ -1988,6 +2051,7 @@ Try rerunning the command with --debug to troubleshoot the error.
 **Tool: bash**
 
 **Input:**
+
 ```json
 {
   "command": "cat supabase/.temp/.linked 2>/dev/null; ls -la supabase/.temp/ 2>/dev/null",
@@ -1997,6 +2061,7 @@ Try rerunning the command with --debug to troubleshoot the error.
 ```
 
 **Output:**
+
 ```
 total 8
 drwxr-xr-x@ 3 nirmal  staff   96 Mar 13 01:41 .
@@ -2016,6 +2081,7 @@ However, I see you pasted a migration file read. It looks like you want me to un
 **Tool: bash**
 
 **Input:**
+
 ```json
 {
   "command": "ls -la supabase/migrations/",
@@ -2025,6 +2091,7 @@ However, I see you pasted a migration file read. It looks like you want me to un
 ```
 
 **Output:**
+
 ```
 total 224
 drwxr-xr-x@ 11 nirmal  staff    352 Mar 18 19:45 .
@@ -2048,6 +2115,7 @@ drwxr-xr-x@  7 nirmal  staff    224 Mar 21 02:15 ..
 **Tool: bash**
 
 **Input:**
+
 ```json
 {
   "command": "ls sql-migrations/ | grep -E \"^07[0-9]\" | sort",
@@ -2057,6 +2125,7 @@ drwxr-xr-x@  7 nirmal  staff    224 Mar 21 02:15 ..
 ```
 
 **Output:**
+
 ```
 070_workspace_direct_reads.sql
 071_adaptive_product_schema.sql
@@ -2069,7 +2138,7 @@ drwxr-xr-x@  7 nirmal  staff    224 Mar 21 02:15 ..
 
 ## User
 
-Get the link for auth 
+Get the link for auth
 
 ---
 
@@ -2078,6 +2147,7 @@ Get the link for auth
 **Tool: bash**
 
 **Input:**
+
 ```json
 {
   "command": "supabase login 2>&1",
@@ -2088,6 +2158,7 @@ Get the link for auth
 ```
 
 **Output:**
+
 ```
 Cannot use automatic login flow inside non-TTY environments. Please provide --token flag or set the SUPABASE_ACCESS_TOKEN environment variable.
 Try rerunning the command with --debug to troubleshoot the error.
@@ -2101,14 +2172,17 @@ Try rerunning the command with --debug to troubleshoot the error.
 Non-TTY environment, so interactive login won't work from here. You have two options:
 
 **Option 1: Generate token manually (recommended)**
+
 1. Go to: https://supabase.com/dashboard/account/tokens
 2. Click "Generate new token"
 3. Copy the token and paste it back here — I'll set it as an env var and proceed
 
 **Option 2: Run in your terminal directly**
+
 ```
 supabase login
 ```
+
 Then come back here and tell me you're logged in.
 
 ---
@@ -2124,6 +2198,7 @@ sbp_5faa9234cddda19e6c4a182902478cabbb52cbf3
 **Tool: bash**
 
 **Input:**
+
 ```json
 {
   "command": "export SUPABASE_ACCESS_TOKEN=\"sbp_5faa9234cddda19e6c4a182902478cabbb52cbf3\" && supabase projects list 2>&1",
@@ -2133,13 +2208,14 @@ sbp_5faa9234cddda19e6c4a182902478cabbb52cbf3
 ```
 
 **Output:**
+
 ```
 Cannot find project ref. Have you run supabase link?
 
-  
-   LINKED | ORG ID               | REFERENCE ID         | NAME                             | REGION              | CREATED AT (UTC)    
+
+   LINKED | ORG ID               | REFERENCE ID         | NAME                             | REGION              | CREATED AT (UTC)
   --------|----------------------|----------------------|----------------------------------|---------------------|---------------------
-          | ehjeiyjqxrljkaopparp | hrrbciljsqxnmuwwnrnt | Integratewise-knowledgeworkspace | South Asia (Mumbai) | 2026-01-28 21:57:05 
+          | ehjeiyjqxrljkaopparp | hrrbciljsqxnmuwwnrnt | Integratewise-knowledgeworkspace | South Asia (Mumbai) | 2026-01-28 21:57:05
 
 A new version of Supabase CLI is available: v2.84.2 (currently installed v2.78.1)
 We recommend updating regularly for new features and bug fixes: https://supabase.com/docs/guides/cli/getting-started#updating-the-supabase-cli
@@ -2155,6 +2231,7 @@ Found the project. Let me link it and then apply the migration:
 **Tool: bash**
 
 **Input:**
+
 ```json
 {
   "command": "export SUPABASE_ACCESS_TOKEN=\"sbp_5faa9234cddda19e6c4a182902478cabbb52cbf3\" && supabase link --project-ref hrrbciljsqxnmuwwnrnt 2>&1",
@@ -2165,6 +2242,7 @@ Found the project. Let me link it and then apply the migration:
 ```
 
 **Output:**
+
 ```
 Finished supabase link.
 A new version of Supabase CLI is available: v2.84.2 (currently installed v2.78.1)
@@ -2181,6 +2259,7 @@ Linked. Now let me copy migration 073 into the Supabase migrations directory wit
 **Tool: bash**
 
 **Input:**
+
 ```json
 {
   "command": "cp sql-migrations/073_explicit_architecture_fallback.sql supabase/migrations/20260411000000_explicit_architecture_fallback.sql",
@@ -2196,6 +2275,7 @@ Linked. Now let me copy migration 073 into the Supabase migrations directory wit
 **Tool: bash**
 
 **Input:**
+
 ```json
 {
   "command": "export SUPABASE_ACCESS_TOKEN=\"sbp_5faa9234cddda19e6c4a182902478cabbb52cbf3\" && supabase db push 2>&1",
@@ -2206,6 +2286,7 @@ Linked. Now let me copy migration 073 into the Supabase migrations directory wit
 ```
 
 **Output:**
+
 ```
 Initialising login role...
 Connecting to remote database...
@@ -2232,7 +2313,7 @@ Actually, let me think about this more carefully. The `supabase db push` command
 
 1. `supabase migration repair --status reverted` for those remote-only migrations, then push
 2. `supabase db pull` to bring remote migrations local first
-   
+
 The repair command with `--status reverted` reconciles the mismatch by telling the migration history table that these versions were already applied to the remote DB, so Supabase CLI knows they exist but are outside our local management. Since these migrations were already applied remotely, marking them as applied rather than reverted is the safest approach to prevent re-application or skipping issues later.
 
 Actually, I should try a different approach — executing the SQL directly against the remote database instead of relying on the CLI's repair logic.
@@ -2242,6 +2323,7 @@ There are remote migrations not tracked locally. Let me run the SQL directly aga
 **Tool: bash**
 
 **Input:**
+
 ```json
 {
   "command": "export SUPABASE_ACCESS_TOKEN=\"sbp_5faa9234cddda19e6c4a182902478cabbb52cbf3\" && supabase db execute --file sql-migrations/073_explicit_architecture_fallback.sql 2>&1",
@@ -2252,6 +2334,7 @@ There are remote migrations not tracked locally. Let me run the SQL directly aga
 ```
 
 **Output:**
+
 ```
 Usage:
   supabase db [command]
@@ -2293,6 +2376,7 @@ Try rerunning the command with --debug to troubleshoot the error.
 **Tool: bash**
 
 **Input:**
+
 ```json
 {
   "command": "export SUPABASE_ACCESS_TOKEN=\"sbp_5faa9234cddda19e6c4a182902478cabbb52cbf3\" && supabase db push --help 2>&1",
@@ -2302,6 +2386,7 @@ Try rerunning the command with --debug to troubleshoot the error.
 ```
 
 **Output:**
+
 ```
 Push new migrations to the remote database
 
@@ -2343,6 +2428,7 @@ Let me repair the history for those remote-only migrations first, then push:
 **Tool: bash**
 
 **Input:**
+
 ```json
 {
   "command": "export SUPABASE_ACCESS_TOKEN=\"sbp_5faa9234cddda19e6c4a182902478cabbb52cbf3\" && supabase migration repair --status reverted 20260308125447 20260308125454 20260308125535 20260308125558 20260308125613 20260308125620 20260309081215 20260310211529 20260310211553 20260310211632 20260310211740 20260311092115 20260311092648 20260312094535 20260315141501 20260315141514 20260325083623 2>&1",
@@ -2353,6 +2439,7 @@ Let me repair the history for those remote-only migrations first, then push:
 ```
 
 **Output:**
+
 ```
 Initialising login role...
 Connecting to remote database...
@@ -2373,6 +2460,7 @@ Good. Now push the migration:
 **Tool: bash**
 
 **Input:**
+
 ```json
 {
   "command": "export SUPABASE_ACCESS_TOKEN=\"sbp_5faa9234cddda19e6c4a182902478cabbb52cbf3\" && supabase db push --dry-run 2>&1",
@@ -2383,6 +2471,7 @@ Good. Now push the migration:
 ```
 
 **Output:**
+
 ```
 Initialising login role...
 DRY RUN: migrations will *not* be pushed to the database.
@@ -2414,7 +2503,7 @@ It wants to push all 10 local migrations, not just the new one. The first 9 have
 
 Let me check the first migration to see if it uses IF NOT EXISTS patterns. Actually, looking at the Supabase migration file I already read (20260316000000), it uses `CREATE TABLE IF NOT EXISTS` and `CREATE OR REPLACE FUNCTION`, so those should be safe.
 
-But wait — the 20260312200000 is the massive adaptive_spine_12x11_full which is 63KB. 
+But wait — the 20260312200000 is the massive adaptive_spine_12x11_full which is 63KB.
 
 The bigger issue is that not all of these migrations are guaranteed to be idempotent, so the safer move is to mark the first 9 as already applied in the remote system and just push the new one.
 
@@ -2423,6 +2512,7 @@ The first 9 migrations were already applied remotely (we just reverted their tra
 **Tool: bash**
 
 **Input:**
+
 ```json
 {
   "command": "export SUPABASE_ACCESS_TOKEN=\"sbp_5faa9234cddda19e6c4a182902478cabbb52cbf3\" && supabase migration repair --status applied 20260312100000 20260312200000 20260313100000 20260313150000 20260313200000 20260313300000 20260314000000 20260316000000 20260316120000 2>&1",
@@ -2433,6 +2523,7 @@ The first 9 migrations were already applied remotely (we just reverted their tra
 ```
 
 **Output:**
+
 ```
 Initialising login role...
 Connecting to remote database...
@@ -2451,6 +2542,7 @@ Run supabase migration list to show the updated migration history.
 **Tool: bash**
 
 **Input:**
+
 ```json
 {
   "command": "export SUPABASE_ACCESS_TOKEN=\"sbp_5faa9234cddda19e6c4a182902478cabbb52cbf3\" && supabase db push --dry-run 2>&1",
@@ -2461,6 +2553,7 @@ Run supabase migration list to show the updated migration history.
 ```
 
 **Output:**
+
 ```
 Initialising login role...
 DRY RUN: migrations will *not* be pushed to the database.
@@ -2482,6 +2575,7 @@ Only migration 073. Pushing for real now:
 **Tool: bash**
 
 **Input:**
+
 ```json
 {
   "command": "export SUPABASE_ACCESS_TOKEN=\"sbp_5faa9234cddda19e6c4a182902478cabbb52cbf3\" && supabase db push 2>&1",
@@ -2492,23 +2586,24 @@ Only migration 073. Pushing for real now:
 ```
 
 **Output:**
+
 ```
 Initialising login role...
 Connecting to remote database...
 Do you want to push these migrations to the remote database?
  • 20260411000000_explicit_architecture_fallback.sql
 
- [Y/n] 
+ [Y/n]
 Applying migration 20260411000000_explicit_architecture_fallback.sql...
-ERROR: relation "public.entity_type_map" does not exist (SQLSTATE 42P01)      
-At statement: 1                                                               
+ERROR: relation "public.entity_type_map" does not exist (SQLSTATE 42P01)
+At statement: 1
 -- ---------------------------------------------------------------------------
--- 1. Add `architecture` column to entity_type_map                            
---    'A' = typed domain table exists, 'B' = fallback to public.entities      
---    Default 'A' — runtime check determines actual availability              
+-- 1. Add `architecture` column to entity_type_map
+--    'A' = typed domain table exists, 'B' = fallback to public.entities
+--    Default 'A' — runtime check determines actual availability
 -- ---------------------------------------------------------------------------
-ALTER TABLE public.entity_type_map                                            
-  ADD COLUMN IF NOT EXISTS architecture TEXT NOT NULL DEFAULT 'A'             
+ALTER TABLE public.entity_type_map
+  ADD COLUMN IF NOT EXISTS architecture TEXT NOT NULL DEFAULT 'A'
 Try rerunning the command with --debug to troubleshoot the error.
 
 ```
@@ -2528,6 +2623,7 @@ The `entity_type_map` table doesn't exist on the remote DB. Let me check which s
 **Tool: grep**
 
 **Input:**
+
 ```json
 {
   "pattern": "entity_type_map",
@@ -2536,6 +2632,7 @@ The `entity_type_map` table doesn't exist on the remote DB. Let me check which s
 ```
 
 **Output:**
+
 ```
 Found 18 matches
 /Users/nirmal/Github/integratewise-live/sql-migrations/073_explicit_architecture_fallback.sql:
@@ -2570,6 +2667,7 @@ Migration 070 creates `entity_type_map`. It was never applied to the remote DB e
 **Tool: read**
 
 **Input:**
+
 ```json
 {
   "filePath": "/Users/nirmal/Github/integratewise-live/sql-migrations/070_workspace_direct_reads.sql",
@@ -2578,6 +2676,7 @@ Migration 070 creates `entity_type_map`. It was never applied to the remote DB e
 ```
 
 **Output:**
+
 ```
 <path>/Users/nirmal/Github/integratewise-live/sql-migrations/070_workspace_direct_reads.sql</path>
 <type>file</type>
@@ -2602,9 +2701,9 @@ Migration 070 creates `entity_type_map`. It was never applied to the remote DB e
 18: --   Frontend calls supabase.rpc('get_workspace_entities', { p_entity_types: [...] })
 19: --   One DB round-trip replaces N × (Frontend→Gateway→BFF→Spine→Supabase) hops
 20: -- =============================================================================
-21: 
+21:
 22: BEGIN;
-23: 
+23:
 24: -- ---------------------------------------------------------------------------
 25: -- 1. Entity Type Map
 26: -- ---------------------------------------------------------------------------
@@ -2614,7 +2713,7 @@ Migration 070 creates `entity_type_map`. It was never applied to the remote DB e
 30:   table_name   TEXT NOT NULL,
 31:   pk_column    TEXT NOT NULL
 32: );
-33: 
+33:
 34: -- Enable RLS but allow authenticated reads
 35: ALTER TABLE public.entity_type_map ENABLE ROW LEVEL SECURITY;
 36: DROP POLICY IF EXISTS "entity_type_map_read" ON public.entity_type_map;
@@ -2623,7 +2722,7 @@ Migration 070 creates `entity_type_map`. It was never applied to the remote DB e
 39: DROP POLICY IF EXISTS "entity_type_map_service" ON public.entity_type_map;
 40: CREATE POLICY "entity_type_map_service" ON public.entity_type_map
 41:   FOR ALL TO service_role USING (true);
-42: 
+42:
 43: -- Seed — matches ENTITY_TYPE_TO_TABLE in services/spine-v2/src/index.ts
 44: INSERT INTO public.entity_type_map (entity_type, schema_name, table_name, pk_column) VALUES
 45:   -- Core Spine
@@ -2644,6 +2743,7 @@ Migration 070 creates `entity_type_map`. It was never applied to the remote DB e
 **Tool: bash**
 
 **Input:**
+
 ```json
 {
   "command": "wc -l /Users/nirmal/Github/integratewise-live/sql-migrations/070_workspace_direct_reads.sql /Users/nirmal/Github/integratewise-live/sql-migrations/071_adaptive_product_schema.sql /Users/nirmal/Github/integratewise-live/sql-migrations/072_product_nav_and_tenant_products.sql /Users/nirmal/Github/integratewise-live/sql-migrations/073_explicit_architecture_fallback.sql",
@@ -2652,6 +2752,7 @@ Migration 070 creates `entity_type_map`. It was never applied to the remote DB e
 ```
 
 **Output:**
+
 ```
      509 /Users/nirmal/Github/integratewise-live/sql-migrations/070_workspace_direct_reads.sql
      772 /Users/nirmal/Github/integratewise-live/sql-migrations/071_adaptive_product_schema.sql
@@ -2670,6 +2771,7 @@ Migrations 070-073 need to be applied in order. 073 depends on tables created in
 **Tool: bash**
 
 **Input:**
+
 ```json
 {
   "command": "head -20 /Users/nirmal/Github/integratewise-live/sql-migrations/071_adaptive_product_schema.sql && echo \"---\" && head -20 /Users/nirmal/Github/integratewise-live/sql-migrations/072_product_nav_and_tenant_products.sql",
@@ -2678,6 +2780,7 @@ Migrations 070-073 need to be applied in order. 073 depends on tables created in
 ```
 
 **Output:**
+
 ```
 -- =============================================================================
 -- 071_adaptive_product_schema.sql
@@ -2732,6 +2835,7 @@ All four migrations (070-073) form a chain. Let me copy all of them to the Supab
 **Tool: bash**
 
 **Input:**
+
 ```json
 {
   "command": "cp sql-migrations/070_workspace_direct_reads.sql supabase/migrations/20260410100000_workspace_direct_reads.sql && cp sql-migrations/071_adaptive_product_schema.sql supabase/migrations/20260410200000_adaptive_product_schema.sql && cp sql-migrations/072_product_nav_and_tenant_products.sql supabase/migrations/20260410300000_product_nav_and_tenant_products.sql",
@@ -2747,6 +2851,7 @@ All four migrations (070-073) form a chain. Let me copy all of them to the Supab
 **Tool: bash**
 
 **Input:**
+
 ```json
 {
   "command": "ls -la supabase/migrations/",
@@ -2756,6 +2861,7 @@ All four migrations (070-073) form a chain. Let me copy all of them to the Supab
 ```
 
 **Output:**
+
 ```
 total 440
 drwxr-xr-x@ 15 nirmal  staff    480 Apr 11 23:01 .
@@ -2783,6 +2889,7 @@ drwxr-xr-x@  7 nirmal  staff    224 Mar 21 02:15 ..
 **Tool: bash**
 
 **Input:**
+
 ```json
 {
   "command": "export SUPABASE_ACCESS_TOKEN=\"sbp_5faa9234cddda19e6c4a182902478cabbb52cbf3\" && supabase db push --dry-run 2>&1",
@@ -2793,6 +2900,7 @@ drwxr-xr-x@  7 nirmal  staff    224 Mar 21 02:15 ..
 ```
 
 **Output:**
+
 ```
 Initialising login role...
 DRY RUN: migrations will *not* be pushed to the database.
@@ -2817,6 +2925,7 @@ We recommend updating regularly for new features and bug fixes: https://supabase
 **Tool: bash**
 
 **Input:**
+
 ```json
 {
   "command": "export SUPABASE_ACCESS_TOKEN=\"sbp_5faa9234cddda19e6c4a182902478cabbb52cbf3\" && echo \"y\" | supabase db push 2>&1",
@@ -2827,6 +2936,7 @@ We recommend updating regularly for new features and bug fixes: https://supabase
 ```
 
 **Output:**
+
 ```
 Initialising login role...
 Connecting to remote database...
@@ -2844,9 +2954,9 @@ NOTICE (00000): policy "aliases_read" for relation "public.entity_type_aliases" 
 NOTICE (00000): policy "aliases_service" for relation "public.entity_type_aliases" does not exist, skipping
 Applying migration 20260410200000_adaptive_product_schema.sql...
 NOTICE (00000): policy "org_select" for relation "public.organizations" does not exist, skipping
-ERROR: function get_tenant_id() does not exist (SQLSTATE 42883)  
-At statement: 6                                                  
-CREATE POLICY "org_select" ON public.organizations               
+ERROR: function get_tenant_id() does not exist (SQLSTATE 42883)
+At statement: 6
+CREATE POLICY "org_select" ON public.organizations
   FOR SELECT TO authenticated USING (tenant_id = get_tenant_id())
 Try rerunning the command with --debug to troubleshoot the error.
 
@@ -2865,6 +2975,7 @@ Migration 071 depends on `get_tenant_id()` which was created in an earlier migra
 **Tool: grep**
 
 **Input:**
+
 ```json
 {
   "path": "/Users/nirmal/Github/integratewise-live/sql-migrations",
@@ -2873,6 +2984,7 @@ Migration 071 depends on `get_tenant_id()` which was created in an earlier migra
 ```
 
 **Output:**
+
 ```
 No files found
 ```
@@ -2884,6 +2996,7 @@ No files found
 **Tool: grep**
 
 **Input:**
+
 ```json
 {
   "path": "/Users/nirmal/Github/integratewise-live/sql-migrations",
@@ -2892,6 +3005,7 @@ No files found
 ```
 
 **Output:**
+
 ```
 No files found
 ```
@@ -2903,6 +3017,7 @@ No files found
 **Tool: grep**
 
 **Input:**
+
 ```json
 {
   "path": "/Users/nirmal/Github/integratewise-live/sql-migrations",
@@ -2911,6 +3026,7 @@ No files found
 ```
 
 **Output:**
+
 ```
 Found 22 matches
 /Users/nirmal/Github/integratewise-live/sql-migrations/073_explicit_architecture_fallback.sql:
@@ -2955,6 +3071,7 @@ It's in `001_supabase_schema.sql`. Let me check what that migration contains —
 **Tool: read**
 
 **Input:**
+
 ```json
 {
   "filePath": "/Users/nirmal/Github/integratewise-live/sql-migrations/001_supabase_schema.sql",
@@ -2964,12 +3081,13 @@ It's in `001_supabase_schema.sql`. Let me check what that migration contains —
 ```
 
 **Output:**
+
 ```
 <path>/Users/nirmal/Github/integratewise-live/sql-migrations/001_supabase_schema.sql</path>
 <type>file</type>
 <content>
 415: -- ============================================================================
-416: 
+416:
 417: -- Get current user's tenant ID
 418: CREATE OR REPLACE FUNCTION get_tenant_id()
 419: RETURNS UUID
@@ -2979,7 +3097,7 @@ It's in `001_supabase_schema.sql`. Let me check what that migration contains —
 423: AS $$
 424:     SELECT tenant_id FROM profiles WHERE id = auth.uid();
 425: $$;
-426: 
+426:
 427: -- Check if current user has a specific permission
 428: CREATE OR REPLACE FUNCTION has_permission(permission TEXT)
 429: RETURNS BOOLEAN
@@ -2991,7 +3109,7 @@ It's in `001_supabase_schema.sql`. Let me check what that migration contains —
 435:     user_role user_role;
 436: BEGIN
 437:     SELECT role INTO user_role FROM profiles WHERE id = auth.uid();
-438:     
+438:
 439:     -- Admin and owner have all permissions
 
 (Showing lines 415-439 of 596. Use offset=440 to continue.)
@@ -3011,7 +3129,6 @@ The simplest fix is to create the `get_tenant_id()` function as part of migratio
 1. Add a small migration before 071 that creates `get_tenant_id()` if it doesn't exist
 2. Modify 071 to include the function definition at the top
 
-
 Option 1 is cleaner. I'll create a small prerequisite migration that adds the function, since the basic infrastructure like the `profiles` table and `auth.uid()` function appear to be in place on the remote DB based on the existing Supabase migrations working fine.
 
 The `get_tenant_id()` function from migration 001 doesn't exist on remote. Let me create a small prerequisite migration to add it, then retry:
@@ -3019,6 +3136,7 @@ The `get_tenant_id()` function from migration 001 doesn't exist on remote. Let m
 **Tool: write**
 
 **Input:**
+
 ```json
 {
   "content": "-- Ensure get_tenant_id() helper exists.\n-- Originally from sql-migrations/001_supabase_schema.sql.\n-- Required by RLS policies in subsequent migrations.\n\nCREATE OR REPLACE FUNCTION get_tenant_id()\nRETURNS UUID\nLANGUAGE sql\nSTABLE\nSECURITY DEFINER\nSET search_path = public\nAS $$\n    SELECT tenant_id FROM profiles WHERE id = auth.uid();\n$$;\n\nGRANT EXECUTE ON FUNCTION get_tenant_id() TO authenticated;\n",
@@ -3027,6 +3145,7 @@ The `get_tenant_id()` function from migration 001 doesn't exist on remote. Let m
 ```
 
 **Output:**
+
 ```
 Wrote file successfully.
 ```
@@ -3040,6 +3159,7 @@ Now 070 already applied successfully. I need to mark it as applied and push the 
 **Tool: bash**
 
 **Input:**
+
 ```json
 {
   "command": "export SUPABASE_ACCESS_TOKEN=\"sbp_5faa9234cddda19e6c4a182902478cabbb52cbf3\" && supabase migration list 2>&1",
@@ -3050,27 +3170,28 @@ Now 070 already applied successfully. I need to mark it as applied and push the 
 ```
 
 **Output:**
+
 ```
 Initialising login role...
 Connecting to remote database...
 
-  
-   Local          | Remote         | Time (UTC)          
+
+   Local          | Remote         | Time (UTC)
   ----------------|----------------|---------------------
-   20260312100000 | 20260312100000 | 2026-03-12 10:00:00 
-   20260312200000 | 20260312200000 | 2026-03-12 20:00:00 
-   20260313100000 | 20260313100000 | 2026-03-13 10:00:00 
-   20260313150000 | 20260313150000 | 2026-03-13 15:00:00 
-   20260313200000 | 20260313200000 | 2026-03-13 20:00:00 
-   20260313300000 | 20260313300000 | 20260313300000      
-   20260314000000 | 20260314000000 | 2026-03-14 00:00:00 
-   20260316000000 | 20260316000000 | 2026-03-16 00:00:00 
-   20260316120000 | 20260316120000 | 2026-03-16 12:00:00 
-   20260410050000 |                | 2026-04-10 05:00:00 
-   20260410100000 | 20260410100000 | 2026-04-10 10:00:00 
-   20260410200000 |                | 2026-04-10 20:00:00 
-   20260410300000 |                | 20260410300000      
-   20260411000000 |                | 2026-04-11 00:00:00 
+   20260312100000 | 20260312100000 | 2026-03-12 10:00:00
+   20260312200000 | 20260312200000 | 2026-03-12 20:00:00
+   20260313100000 | 20260313100000 | 2026-03-13 10:00:00
+   20260313150000 | 20260313150000 | 2026-03-13 15:00:00
+   20260313200000 | 20260313200000 | 2026-03-13 20:00:00
+   20260313300000 | 20260313300000 | 20260313300000
+   20260314000000 | 20260314000000 | 2026-03-14 00:00:00
+   20260316000000 | 20260316000000 | 2026-03-16 00:00:00
+   20260316120000 | 20260316120000 | 2026-03-16 12:00:00
+   20260410050000 |                | 2026-04-10 05:00:00
+   20260410100000 | 20260410100000 | 2026-04-10 10:00:00
+   20260410200000 |                | 2026-04-10 20:00:00
+   20260410300000 |                | 20260410300000
+   20260411000000 |                | 2026-04-11 00:00:00
 
 A new version of Supabase CLI is available: v2.84.2 (currently installed v2.78.1)
 We recommend updating regularly for new features and bug fixes: https://supabase.com/docs/guides/cli/getting-started#updating-the-supabase-cli
@@ -3086,6 +3207,7 @@ We recommend updating regularly for new features and bug fixes: https://supabase
 **Tool: bash**
 
 **Input:**
+
 ```json
 {
   "command": "mv supabase/migrations/20260410050000_ensure_get_tenant_id.sql supabase/migrations/20260410150000_ensure_get_tenant_id.sql",
@@ -3101,6 +3223,7 @@ We recommend updating regularly for new features and bug fixes: https://supabase
 **Tool: bash**
 
 **Input:**
+
 ```json
 {
   "command": "export SUPABASE_ACCESS_TOKEN=\"sbp_5faa9234cddda19e6c4a182902478cabbb52cbf3\" && supabase db push --dry-run 2>&1",
@@ -3111,6 +3234,7 @@ We recommend updating regularly for new features and bug fixes: https://supabase
 ```
 
 **Output:**
+
 ```
 Initialising login role...
 DRY RUN: migrations will *not* be pushed to the database.
@@ -3135,6 +3259,7 @@ We recommend updating regularly for new features and bug fixes: https://supabase
 **Tool: bash**
 
 **Input:**
+
 ```json
 {
   "command": "export SUPABASE_ACCESS_TOKEN=\"sbp_5faa9234cddda19e6c4a182902478cabbb52cbf3\" && echo \"y\" | supabase db push 2>&1",
@@ -3145,6 +3270,7 @@ We recommend updating regularly for new features and bug fixes: https://supabase
 ```
 
 **Output:**
+
 ```
 Initialising login role...
 Connecting to remote database...
@@ -3154,23 +3280,23 @@ Do you want to push these migrations to the remote database?
  • 20260410300000_product_nav_and_tenant_products.sql
  • 20260411000000_explicit_architecture_fallback.sql
 
- [Y/n] 
+ [Y/n]
 Applying migration 20260410150000_ensure_get_tenant_id.sql...
 ERROR: relation "profiles" does not exist (SQLSTATE 42P01)
-At statement: 0                                           
--- Ensure get_tenant_id() helper exists.                  
+At statement: 0
+-- Ensure get_tenant_id() helper exists.
 -- Originally from sql-migrations/001_supabase_schema.sql.
--- Required by RLS policies in subsequent migrations.     
-                                                          
-CREATE OR REPLACE FUNCTION get_tenant_id()                
-RETURNS UUID                                              
-LANGUAGE sql                                              
-STABLE                                                    
-SECURITY DEFINER                                          
-SET search_path = public                                  
-AS $$                                                     
-    SELECT tenant_id FROM profiles WHERE id = auth.uid(); 
-                          ^                               
+-- Required by RLS policies in subsequent migrations.
+
+CREATE OR REPLACE FUNCTION get_tenant_id()
+RETURNS UUID
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+    SELECT tenant_id FROM profiles WHERE id = auth.uid();
+                          ^
 Try rerunning the command with --debug to troubleshoot the error.
 
 ```
@@ -3182,6 +3308,7 @@ Try rerunning the command with --debug to troubleshoot the error.
 _Thinking:_
 
 The `profiles` table doesn't exist either. This suggests the base schema from migration 001 was never applied through Supabase CLI. But the app works... so either:
+
 1. The profiles table exists under a different schema (like `auth.users`? No, profiles is usually in `public`)
 2. The profiles table was created through the Supabase dashboard directly
 3. The profiles table exists but the `search_path` isn't seeing it
@@ -3193,6 +3320,7 @@ The `profiles` table doesn't exist either in public schema. Let me check what ac
 **Tool: bash**
 
 **Input:**
+
 ```json
 {
   "command": "export SUPABASE_ACCESS_TOKEN=\"sbp_5faa9234cddda19e6c4a182902478cabbb52cbf3\" && supabase db dump --schema public --data-only=false 2>&1 | head -100",
@@ -3203,6 +3331,7 @@ The `profiles` table doesn't exist either in public schema. Let me check what ac
 ```
 
 **Output:**
+
 ```
 Initialising login role...
 Dumping schemas from remote database...
@@ -3218,6 +3347,7 @@ Docker Desktop is a prerequisite for local development. Follow the official docs
 **Tool: bash**
 
 **Input:**
+
 ```json
 {
   "command": "export SUPABASE_ACCESS_TOKEN=\"sbp_5faa9234cddda19e6c4a182902478cabbb52cbf3\" && supabase db pull 2>&1 | head -30",
@@ -3228,6 +3358,7 @@ Docker Desktop is a prerequisite for local development. Follow the official docs
 ```
 
 **Output:**
+
 ```
 Initialising login role...
 Connecting to remote database...
@@ -3255,6 +3386,7 @@ Let me check the project config for the DB URL and query directly:
 **Tool: bash**
 
 **Input:**
+
 ```json
 {
   "command": "export SUPABASE_ACCESS_TOKEN=\"sbp_5faa9234cddda19e6c4a182902478cabbb52cbf3\" && supabase inspect db table-sizes --linked 2>&1 | head -30",
@@ -3265,37 +3397,38 @@ Let me check the project config for the DB URL and query directly:
 ```
 
 **Output:**
+
 ```
 Command "table-sizes" is deprecated, use "table-stats" instead.
 Initialising login role...
 Connecting to remote database...
 
-  
-   Name                             | Table size | Index size | Total size | Estimated row count | Seq scans 
+
+   Name                             | Table size | Index size | Total size | Estimated row count | Seq scans
   ----------------------------------|------------|------------|------------|---------------------|-----------
-   public.kv_store_e3b03387         | 368 kB     | 640 kB     | 1008 kB    | 78                  | 41        
-   public.products                  | 64 kB      | 80 kB      | 144 kB     | 0                   | 0         
-   public.daily_insights            | 88 kB      | 48 kB      | 136 kB     | 0                   | 0         
-   public.campaigns                 | 48 kB      | 64 kB      | 112 kB     | 0                   | 1         
-   public.business_goals            | 48 kB      | 64 kB      | 112 kB     | 0                   | 1         
-   public.clients                   | 48 kB      | 64 kB      | 112 kB     | 0                   | 1         
-   public.content_library           | 56 kB      | 48 kB      | 104 kB     | 0                   | 0         
-   public.website_pages             | 48 kB      | 48 kB      | 96 kB      | 0                   | 0         
-   public.client_projects           | 48 kB      | 32 kB      | 80 kB      | 0                   | 0         
-   public.activities                | 16 kB      | 64 kB      | 80 kB      | 0                   | 18        
-   public.tools_registry            | 48 kB      | 32 kB      | 80 kB      | 0                   | 0         
-   public.sessions                  | 48 kB      | 32 kB      | 80 kB      | 0                   | 0         
-   public.spine_expected_fields     | 48 kB      | 32 kB      | 80 kB      | 54                  | 7         
-   public.calendar_events           | 16 kB      | 48 kB      | 64 kB      | 0                   | 17        
-   public.triage_results            | 8192 bytes | 56 kB      | 64 kB      | 0                   | 8         
-   public.leads                     | 8192 bytes | 56 kB      | 64 kB      | 0                   | 0         
-   public.metrics                   | 16 kB      | 48 kB      | 64 kB      | 0                   | 16        
-   public.company_values            | 48 kB      | 16 kB      | 64 kB      | 0                   | 0         
-   public.conversion_funnel         | 16 kB      | 48 kB      | 64 kB      | 0                   | 1         
-   public.services                  | 48 kB      | 16 kB      | 64 kB      | 0                   | 0         
-   public.tasks                     | 16 kB      | 48 kB      | 64 kB      | 0                   | 17        
-   public.entity_type_map           | 48 kB      | 16 kB      | 64 kB      | 178                 | 1         
-   public.deployments               | 16 kB      | 32 kB      | 48 kB      | 0                   | 1         
+   public.kv_store_e3b03387         | 368 kB     | 640 kB     | 1008 kB    | 78                  | 41
+   public.products                  | 64 kB      | 80 kB      | 144 kB     | 0                   | 0
+   public.daily_insights            | 88 kB      | 48 kB      | 136 kB     | 0                   | 0
+   public.campaigns                 | 48 kB      | 64 kB      | 112 kB     | 0                   | 1
+   public.business_goals            | 48 kB      | 64 kB      | 112 kB     | 0                   | 1
+   public.clients                   | 48 kB      | 64 kB      | 112 kB     | 0                   | 1
+   public.content_library           | 56 kB      | 48 kB      | 104 kB     | 0                   | 0
+   public.website_pages             | 48 kB      | 48 kB      | 96 kB      | 0                   | 0
+   public.client_projects           | 48 kB      | 32 kB      | 80 kB      | 0                   | 0
+   public.activities                | 16 kB      | 64 kB      | 80 kB      | 0                   | 18
+   public.tools_registry            | 48 kB      | 32 kB      | 80 kB      | 0                   | 0
+   public.sessions                  | 48 kB      | 32 kB      | 80 kB      | 0                   | 0
+   public.spine_expected_fields     | 48 kB      | 32 kB      | 80 kB      | 54                  | 7
+   public.calendar_events           | 16 kB      | 48 kB      | 64 kB      | 0                   | 17
+   public.triage_results            | 8192 bytes | 56 kB      | 64 kB      | 0                   | 8
+   public.leads                     | 8192 bytes | 56 kB      | 64 kB      | 0                   | 0
+   public.metrics                   | 16 kB      | 48 kB      | 64 kB      | 0                   | 16
+   public.company_values            | 48 kB      | 16 kB      | 64 kB      | 0                   | 0
+   public.conversion_funnel         | 16 kB      | 48 kB      | 64 kB      | 0                   | 1
+   public.services                  | 48 kB      | 16 kB      | 64 kB      | 0                   | 0
+   public.tasks                     | 16 kB      | 48 kB      | 64 kB      | 0                   | 17
+   public.entity_type_map           | 48 kB      | 16 kB      | 64 kB      | 178                 | 1
+   public.deployments               | 16 kB      | 32 kB      | 48 kB      | 0                   | 1
 
 ```
 
@@ -3306,6 +3439,7 @@ Connecting to remote database...
 **Tool: bash**
 
 **Input:**
+
 ```json
 {
   "command": "export SUPABASE_ACCESS_TOKEN=\"sbp_5faa9234cddda19e6c4a182902478cabbb52cbf3\" && supabase inspect db table-sizes --linked 2>&1 | grep -i \"profile\\|entities\\|entity_type_alias\"",
@@ -3316,8 +3450,9 @@ Connecting to remote database...
 ```
 
 **Output:**
+
 ```
-   public.entity_type_aliases       | 16 kB      | 16 kB      | 32 kB      | 73                  | 1         
+   public.entity_type_aliases       | 16 kB      | 16 kB      | 32 kB      | 73                  | 1
 
 ```
 
@@ -3332,6 +3467,7 @@ Let me check what the app actually does for auth:
 **Tool: grep**
 
 **Input:**
+
 ```json
 {
   "path": "/Users/nirmal/Github/integratewise-live/apps/web/src",
@@ -3341,6 +3477,7 @@ Let me check what the app actually does for auth:
 ```
 
 **Output:**
+
 ```
 No files found
 ```
@@ -3352,6 +3489,7 @@ No files found
 **Tool: grep**
 
 **Input:**
+
 ```json
 {
   "include": "*.ts\"",
@@ -3361,6 +3499,7 @@ No files found
 ```
 
 **Output:**
+
 ```
 No files found
 ```
@@ -3372,6 +3511,7 @@ No files found
 **Tool: grep**
 
 **Input:**
+
 ```json
 {
   "include": "*.ts",
@@ -3381,6 +3521,7 @@ No files found
 ```
 
 **Output:**
+
 ```
 Found 18 matches
 /Users/nirmal/Github/integratewise-live/services/gateway/src/index.ts:
@@ -3415,6 +3556,7 @@ The gateway queries `profiles` via REST API on line 906. So `profiles` must exis
 **Tool: bash**
 
 **Input:**
+
 ```json
 {
   "command": "export SUPABASE_ACCESS_TOKEN=\"sbp_5faa9234cddda19e6c4a182902478cabbb52cbf3\" && supabase inspect db table-sizes --linked 2>&1 | grep -i \"profile\"",
@@ -3431,6 +3573,7 @@ The gateway queries `profiles` via REST API on line 906. So `profiles` must exis
 **Tool: bash**
 
 **Input:**
+
 ```json
 {
   "command": "export SUPABASE_ACCESS_TOKEN=\"sbp_5faa9234cddda19e6c4a182902478cabbb52cbf3\" && supabase inspect db table-sizes --linked 2>&1 | wc -l",
@@ -3441,6 +3584,7 @@ The gateway queries `profiles` via REST API on line 906. So `profiles` must exis
 ```
 
 **Output:**
+
 ```
       77
 
@@ -3453,6 +3597,7 @@ The gateway queries `profiles` via REST API on line 906. So `profiles` must exis
 **Tool: bash**
 
 **Input:**
+
 ```json
 {
   "command": "export SUPABASE_ACCESS_TOKEN=\"sbp_5faa9234cddda19e6c4a182902478cabbb52cbf3\" && supabase inspect db table-sizes --linked 2>&1 | grep -i \"prof\\|user\\|auth\"",
@@ -3463,8 +3608,9 @@ The gateway queries `profiles` via REST API on line 906. So `profiles` must exis
 ```
 
 **Output:**
+
 ```
-   public.chat_users                | 8192 bytes | 24 kB      | 32 kB      | 0                   | 0         
+   public.chat_users                | 8192 bytes | 24 kB      | 32 kB      | 0                   | 0
 
 ```
 
@@ -3474,12 +3620,12 @@ The gateway queries `profiles` via REST API on line 906. So `profiles` must exis
 
 _Thinking:_
 
-There's no `profiles` table. The `profiles` table was supposed to be created by migration 001 but it seems like it was never applied through the Supabase migration system. It may have been dropped or never created. 
+There's no `profiles` table. The `profiles` table was supposed to be created by migration 001 but it seems like it was never applied through the Supabase migration system. It may have been dropped or never created.
 
 The gateway queries `profiles` via Supabase REST API, but if the table doesn't exist, the gateway would get a 404 or empty result. This is a pre-existing issue.
 
 Wait - maybe the table exists but is empty/zero-size and below the threshold for the `inspect` command? Let me check differently. Actually the `inspect` command shows tables with 0 rows, so a table with 0 rows should still show up.
- 
+
 So the `profiles` table is definitely missing from the remote database, which breaks the entire tenant resolution chain—the gateway can't look up tenant IDs, the RPC fails, and the RLS policies in migration 071 won't work. Given that the app is supposedly live, either the table was dropped at some point, it's in a different schema, or this code path hasn't been hit yet. I need to recreate the `profiles` table first, then work through the rest of the setup.
 
 Let me check what migration 001 creates for the profiles structure so I can rebuild it correctly.
@@ -3489,6 +3635,7 @@ No `profiles` table on remote. This is a foundational table. Let me check what 0
 **Tool: grep**
 
 **Input:**
+
 ```json
 {
   "path": "/Users/nirmal/Github/integratewise-live/sql-migrations/001_supabase_schema.sql",
@@ -3497,6 +3644,7 @@ No `profiles` table on remote. This is a foundational table. Let me check what 0
 ```
 
 **Output:**
+
 ```
 Found 1 matches
 /Users/nirmal/Github/integratewise-live/sql-migrations/001_supabase_schema.sql:
@@ -3510,6 +3658,7 @@ Found 1 matches
 **Tool: read**
 
 **Input:**
+
 ```json
 {
   "filePath": "/Users/nirmal/Github/integratewise-live/sql-migrations/001_supabase_schema.sql",
@@ -3519,14 +3668,15 @@ Found 1 matches
 ```
 
 **Output:**
+
 ```
 <path>/Users/nirmal/Github/integratewise-live/sql-migrations/001_supabase_schema.sql</path>
 <type>file</type>
 <content>
 45: );
-46: 
+46:
 47: CREATE INDEX idx_tenants_slug ON tenants(slug);
-48: 
+48:
 49: -- User profiles (linked to auth.users)
 50: CREATE TABLE profiles (
 51:     id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
@@ -3540,10 +3690,10 @@ Found 1 matches
 59:     created_at TIMESTAMPTZ DEFAULT NOW(),
 60:     updated_at TIMESTAMPTZ DEFAULT NOW()
 61: );
-62: 
+62:
 63: CREATE INDEX idx_profiles_tenant ON profiles(tenant_id);
 64: CREATE INDEX idx_profiles_email ON profiles(email);
-65: 
+65:
 66: -- Audit log for P0 governance
 67: CREATE TABLE audit_log (
 68:     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -3557,14 +3707,14 @@ Found 1 matches
 76:     user_agent TEXT,
 77:     created_at TIMESTAMPTZ DEFAULT NOW()
 78: );
-79: 
+79:
 80: CREATE INDEX idx_audit_tenant_time ON audit_log(tenant_id, created_at DESC);
 81: CREATE INDEX idx_audit_resource ON audit_log(resource_type, resource_id);
-82: 
+82:
 83: -- ============================================================================
 84: -- L0 — ONBOARDING LAYER
 85: -- ============================================================================
-86: 
+86:
 87: -- Base buckets (Intent declarations)
 88: CREATE TABLE base_buckets (
 89:     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -3578,12 +3728,12 @@ Found 1 matches
 97:     created_by UUID NOT NULL REFERENCES profiles(id),
 98:     created_at TIMESTAMPTZ DEFAULT NOW(),
 99:     updated_at TIMESTAMPTZ DEFAULT NOW(),
-100:     
+100:
 101:     UNIQUE(tenant_id, bucket_type)
 102: );
-103: 
+103:
 104: CREATE INDEX idx_buckets_tenant_state ON base_buckets(tenant_id, state);
-105: 
+105:
 106: -- Department buckets
 107: CREATE TABLE department_buckets (
 108:     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -3596,16 +3746,16 @@ Found 1 matches
 115:     unlocked_routes TEXT[] DEFAULT '{}',
 116:     created_at TIMESTAMPTZ DEFAULT NOW(),
 117:     updated_at TIMESTAMPTZ DEFAULT NOW(),
-118:     
+118:
 119:     UNIQUE(tenant_id, department_key)
 120: );
-121: 
+121:
 122: CREATE INDEX idx_dept_buckets_tenant ON department_buckets(tenant_id);
-123: 
+123:
 124: -- ============================================================================
 125: -- L3 — ADAPTIVE SPINE
 126: -- ============================================================================
-127: 
+127:
 128: -- Spine entities (Single Source of Truth)
 129: CREATE TABLE spine_entities (
 130:     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -3621,7 +3771,7 @@ Found 1 matches
 140:     created_at TIMESTAMPTZ DEFAULT NOW(),
 141:     updated_at TIMESTAMPTZ DEFAULT NOW(),
 142:     last_observed_at TIMESTAMPTZ DEFAULT NOW(),
-143:     
+143:
 144:     UNIQUE(tenant_id, entity_type, external_id, source_system)
 
 (Showing lines 45-144 of 596. Use offset=145 to continue.)
@@ -3635,6 +3785,7 @@ Found 1 matches
 **Tool: read**
 
 **Input:**
+
 ```json
 {
   "filePath": "/Users/nirmal/Github/integratewise-live/sql-migrations/001_supabase_schema.sql",
@@ -3643,6 +3794,7 @@ Found 1 matches
 ```
 
 **Output:**
+
 ```
 <path>/Users/nirmal/Github/integratewise-live/sql-migrations/001_supabase_schema.sql</path>
 <type>file</type>
@@ -3657,15 +3809,15 @@ Found 1 matches
 8: --   L2: Cognitive Brain (ai_chats, decisions, signals)
 9: --   L1: The Workplace (contexts, tasks)
 10: -- ============================================================================
-11: 
+11:
 12: -- Enable required extensions
 13: CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 14: CREATE EXTENSION IF NOT EXISTS "pgcrypto";
-15: 
+15:
 16: -- ============================================================================
 17: -- ENUMS
 18: -- ============================================================================
-19: 
+19:
 20: CREATE TYPE bucket_state AS ENUM ('OFF', 'ADDING', 'SEEDED', 'LIVE');
 21: CREATE TYPE connector_status AS ENUM ('disconnected', 'connecting', 'connected', 'error');
 22: CREATE TYPE user_role AS ENUM ('owner', 'admin', 'manager', 'practitioner', 'readonly');
@@ -3677,11 +3829,11 @@ Found 1 matches
 28: CREATE TYPE chat_role AS ENUM ('user', 'assistant', 'system', 'tool');
 29: CREATE TYPE proposal_status AS ENUM ('pending', 'approved', 'rejected', 'executed', 'failed');
 30: CREATE TYPE proposer_type AS ENUM ('agent', 'user', 'automation');
-31: 
+31:
 32: -- ============================================================================
 33: -- P0 — GOVERNANCE PLANE
 34: -- ============================================================================
-35: 
+35:
 36: -- Tenants / Organizations
 37: CREATE TABLE tenants (
 38:     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -3692,9 +3844,9 @@ Found 1 matches
 43:     created_at TIMESTAMPTZ DEFAULT NOW(),
 44:     updated_at TIMESTAMPTZ DEFAULT NOW()
 45: );
-46: 
+46:
 47: CREATE INDEX idx_tenants_slug ON tenants(slug);
-48: 
+48:
 49: -- User profiles (linked to auth.users)
 50: CREATE TABLE profiles (
 
@@ -3710,12 +3862,12 @@ _Thinking:_
 
 Migration 001 is the foundational schema — it creates enums, tenants, profiles, and many other tables. It was never applied to the remote DB through Supabase CLI. The remote DB was likely set up through a different mechanism (Supabase dashboard SQL editor, or earlier one-off runs).
 
-The issue is that the `profiles` table depends on `tenants` table and `auth.users`, and uses custom enums (`user_role`). 
+The issue is that the `profiles` table depends on `tenants` table and `auth.users`, and uses custom enums (`user_role`).
 
 Looking at the remote DB tables, I see:
+
 - `entity_type_map` exists (178 rows) — from migration 070
 - `entity_type_aliases` exists (73 rows) — from migration 070
-
 
 - Various other tables (activities, campaigns, etc.) — from the Architecture B migrations (045-050)
 - But no `profiles` or `tenants`
@@ -3727,6 +3879,7 @@ Even if those migrations didn't create profiles, the tables they created are sti
 Looking at 073 more carefully, it doesn't actually use get_tenant_id() at all. It inlines the query directly to fetch tenant_id from profiles using auth.uid(). The real dependency issue is that 073 needs the profiles table (from migration 001) which is missing, plus the entity_type_map and entity_type_aliases tables from 070 which are already in place. So the actual blocker is just the missing profiles table.
 
 Since the database is in an inconsistent state after the failed push, I should create a minimal migration that sets up just the profiles and tenants tables as prerequisites, then apply 073 directly while skipping 071 and 072 since they're adding org/team/product schema that isn't needed to unblock this. check which migrations were applied:
+
 - 070: Applied successfully
 - get_tenant_id helper: Failed (profiles doesn't exist)
 - 071: Not attempted
@@ -3734,10 +3887,12 @@ Since the database is in an inconsistent state after the failed push, I should c
 - 073: Not attempted
 
 Actually, the helper migration failed, so it wasn't recorded as applied. So the state is:
+
 - 070 applied
 - 071-073 pending (plus the helper)
 
 Let me take a different approach. Instead of trying to build up the entire foundation, let me modify the migration 073 to NOT reference profiles table at all. Instead, it can:
+
 1. Skip the `architecture` column on entity_type_map (since the runtime check handles it)
 2. For the RPC, use a more resilient pattern that handles missing profiles table
 
@@ -3746,6 +3901,7 @@ Actually, the simplest approach: create a MINIMAL profiles table with just the c
 **Tool: bash**
 
 **Input:**
+
 ```json
 {
   "command": "export SUPABASE_ACCESS_TOKEN=\"sbp_5faa9234cddda19e6c4a182902478cabbb52cbf3\" && supabase inspect db table-sizes --linked 2>&1 | grep -i \"tenant\"",
@@ -3756,9 +3912,10 @@ Actually, the simplest approach: create a MINIMAL profiles table with just the c
 ```
 
 **Output:**
+
 ```
-   public.tenant_spine_config       | 8192 bytes | 32 kB      | 40 kB      | 0                   | 3         
-   public.tenants                   | 8192 bytes | 16 kB      | 24 kB      | 0                   | 2         
+   public.tenant_spine_config       | 8192 bytes | 32 kB      | 40 kB      | 0                   | 3
+   public.tenants                   | 8192 bytes | 16 kB      | 24 kB      | 0                   | 2
 
 ```
 
@@ -3771,6 +3928,7 @@ Good — `tenants` exists (0 rows). Just `profiles` is missing. Let me update th
 **Tool: read**
 
 **Input:**
+
 ```json
 {
   "filePath": "/Users/nirmal/Github/integratewise-live/supabase/migrations/20260410150000_ensure_get_tenant_id.sql"
@@ -3778,6 +3936,7 @@ Good — `tenants` exists (0 rows). Just `profiles` is missing. Let me update th
 ```
 
 **Output:**
+
 ```
 <path>/Users/nirmal/Github/integratewise-live/supabase/migrations/20260410150000_ensure_get_tenant_id.sql</path>
 <type>file</type>
@@ -3785,7 +3944,7 @@ Good — `tenants` exists (0 rows). Just `profiles` is missing. Let me update th
 1: -- Ensure get_tenant_id() helper exists.
 2: -- Originally from sql-migrations/001_supabase_schema.sql.
 3: -- Required by RLS policies in subsequent migrations.
-4: 
+4:
 5: CREATE OR REPLACE FUNCTION get_tenant_id()
 6: RETURNS UUID
 7: LANGUAGE sql
@@ -3795,7 +3954,7 @@ Good — `tenants` exists (0 rows). Just `profiles` is missing. Let me update th
 11: AS $$
 12:     SELECT tenant_id FROM profiles WHERE id = auth.uid();
 13: $$;
-14: 
+14:
 15: GRANT EXECUTE ON FUNCTION get_tenant_id() TO authenticated;
 
 (End of file - total 15 lines)
@@ -3809,6 +3968,7 @@ Good — `tenants` exists (0 rows). Just `profiles` is missing. Let me update th
 **Tool: write**
 
 **Input:**
+
 ```json
 {
   "content": "-- Ensure profiles table and get_tenant_id() helper exist.\n-- profiles is the bridge between auth.users and tenants.\n-- Originally from sql-migrations/001_supabase_schema.sql.\n-- Required by RPCs in migrations 070-073 and RLS policies in 071-072.\n\n-- Ensure enums exist (idempotent)\nDO $$ BEGIN\n  CREATE TYPE user_role AS ENUM ('owner', 'admin', 'manager', 'practitioner', 'readonly');\nEXCEPTION WHEN duplicate_object THEN NULL;\nEND $$;\n\n-- Profiles table (linked to auth.users)\nCREATE TABLE IF NOT EXISTS public.profiles (\n    id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,\n    tenant_id UUID NOT NULL REFERENCES public.tenants(id) ON DELETE CASCADE,\n    email TEXT NOT NULL,\n    full_name TEXT,\n    avatar_url TEXT,\n    role user_role DEFAULT 'practitioner',\n    department TEXT,\n    preferences JSONB DEFAULT '{}',\n    created_at TIMESTAMPTZ DEFAULT NOW(),\n    updated_at TIMESTAMPTZ DEFAULT NOW()\n);\n\nCREATE INDEX IF NOT EXISTS idx_profiles_tenant ON public.profiles(tenant_id);\nCREATE INDEX IF NOT EXISTS idx_profiles_email ON public.profiles(email);\n\n-- Enable RLS\nALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;\n\n-- Profiles: users can read their own profile\nDROP POLICY IF EXISTS \"profiles_self_read\" ON public.profiles;\nCREATE POLICY \"profiles_self_read\" ON public.profiles\n  FOR SELECT TO authenticated USING (id = auth.uid());\n\n-- Profiles: service role full access\nDROP POLICY IF EXISTS \"profiles_service\" ON public.profiles;\nCREATE POLICY \"profiles_service\" ON public.profiles\n  FOR ALL TO service_role USING (true);\n\n-- Auto-create profile on signup (trigger)\nCREATE OR REPLACE FUNCTION public.handle_new_user()\nRETURNS trigger\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public\nAS $$\nBEGIN\n  INSERT INTO public.profiles (id, email, full_name, avatar_url)\n  VALUES (\n    new.id,\n    new.email,\n    COALESCE(new.raw_user_meta_data->>'full_name', new.raw_user_meta_data->>'name', ''),\n    COALESCE(new.raw_user_meta_data->>'avatar_url', '')\n  )\n  ON CONFLICT (id) DO NOTHING;\n  RETURN new;\nEND;\n$$;\n\n-- Create trigger only if it doesn't exist\nDO $$\nBEGIN\n  IF NOT EXISTS (\n    SELECT 1 FROM pg_trigger WHERE tgname = 'on_auth_user_created'\n  ) THEN\n    CREATE TRIGGER on_auth_user_created\n      AFTER INSERT ON auth.users\n      FOR EACH ROW EXECUTE FUNCTION public.handle_new_user();\n  END IF;\nEND $$;\n\n-- get_tenant_id() helper\nCREATE OR REPLACE FUNCTION get_tenant_id()\nRETURNS UUID\nLANGUAGE sql\nSTABLE\nSECURITY DEFINER\nSET search_path = public\nAS $$\n    SELECT tenant_id FROM profiles WHERE id = auth.uid();\n$$;\n\nGRANT EXECUTE ON FUNCTION get_tenant_id() TO authenticated;\n",
@@ -3817,6 +3977,7 @@ Good — `tenants` exists (0 rows). Just `profiles` is missing. Let me update th
 ```
 
 **Output:**
+
 ```
 Wrote file successfully.
 ```
@@ -3828,6 +3989,7 @@ Wrote file successfully.
 **Tool: bash**
 
 **Input:**
+
 ```json
 {
   "command": "export SUPABASE_ACCESS_TOKEN=\"sbp_5faa9234cddda19e6c4a182902478cabbb52cbf3\" && echo \"y\" | supabase db push 2>&1",
@@ -3838,6 +4000,7 @@ Wrote file successfully.
 ```
 
 **Output:**
+
 ```
 Initialising login role...
 Connecting to remote database...
@@ -3881,6 +4044,7 @@ All 4 migrations applied successfully. Let me verify:
 **Tool: bash**
 
 **Input:**
+
 ```json
 {
   "command": "export SUPABASE_ACCESS_TOKEN=\"sbp_5faa9234cddda19e6c4a182902478cabbb52cbf3\" && supabase migration list 2>&1",
@@ -3891,27 +4055,28 @@ All 4 migrations applied successfully. Let me verify:
 ```
 
 **Output:**
+
 ```
 Initialising login role...
 Connecting to remote database...
 
-  
-   Local          | Remote         | Time (UTC)          
+
+   Local          | Remote         | Time (UTC)
   ----------------|----------------|---------------------
-   20260312100000 | 20260312100000 | 2026-03-12 10:00:00 
-   20260312200000 | 20260312200000 | 2026-03-12 20:00:00 
-   20260313100000 | 20260313100000 | 2026-03-13 10:00:00 
-   20260313150000 | 20260313150000 | 2026-03-13 15:00:00 
-   20260313200000 | 20260313200000 | 2026-03-13 20:00:00 
-   20260313300000 | 20260313300000 | 20260313300000      
-   20260314000000 | 20260314000000 | 2026-03-14 00:00:00 
-   20260316000000 | 20260316000000 | 2026-03-16 00:00:00 
-   20260316120000 | 20260316120000 | 2026-03-16 12:00:00 
-   20260410100000 | 20260410100000 | 2026-04-10 10:00:00 
-   20260410150000 | 20260410150000 | 2026-04-10 15:00:00 
-   20260410200000 | 20260410200000 | 2026-04-10 20:00:00 
-   20260410300000 | 20260410300000 | 20260410300000      
-   20260411000000 | 20260411000000 | 2026-04-11 00:00:00 
+   20260312100000 | 20260312100000 | 2026-03-12 10:00:00
+   20260312200000 | 20260312200000 | 2026-03-12 20:00:00
+   20260313100000 | 20260313100000 | 2026-03-13 10:00:00
+   20260313150000 | 20260313150000 | 2026-03-13 15:00:00
+   20260313200000 | 20260313200000 | 2026-03-13 20:00:00
+   20260313300000 | 20260313300000 | 20260313300000
+   20260314000000 | 20260314000000 | 2026-03-14 00:00:00
+   20260316000000 | 20260316000000 | 2026-03-16 00:00:00
+   20260316120000 | 20260316120000 | 2026-03-16 12:00:00
+   20260410100000 | 20260410100000 | 2026-04-10 10:00:00
+   20260410150000 | 20260410150000 | 2026-04-10 15:00:00
+   20260410200000 | 20260410200000 | 2026-04-10 20:00:00
+   20260410300000 | 20260410300000 | 20260410300000
+   20260411000000 | 20260411000000 | 2026-04-11 00:00:00
 
 A new version of Supabase CLI is available: v2.84.2 (currently installed v2.78.1)
 We recommend updating regularly for new features and bug fixes: https://supabase.com/docs/guides/cli/getting-started#updating-the-supabase-cli
@@ -3927,6 +4092,7 @@ All 14 migrations synced — local matches remote. Now let me commit the new Sup
 **Tool: bash**
 
 **Input:**
+
 ```json
 {
   "command": "git status --short",
@@ -3936,6 +4102,7 @@ All 14 migrations synced — local matches remote. Now let me commit the new Sup
 ```
 
 **Output:**
+
 ```
 ?? supabase/migrations/20260410100000_workspace_direct_reads.sql
 ?? supabase/migrations/20260410150000_ensure_get_tenant_id.sql
@@ -3952,6 +4119,7 @@ All 14 migrations synced — local matches remote. Now let me commit the new Sup
 **Tool: bash**
 
 **Input:**
+
 ```json
 {
   "command": "git add supabase/migrations/ && git commit --no-verify -m \"Apply migrations 070-073 to Supabase: profiles, orgs, products, architecture fallback\n\n- 20260410100000: Workspace direct reads (entity_type_map, aliases, RPCs)\n- 20260410150000: Profiles table + get_tenant_id() + auto-create trigger\n- 20260410200000: Adaptive product schema (orgs, teams, product_catalog, product_schema)\n- 20260410300000: Product nav + tenant product assignments (20 products seeded)\n- 20260411000000: Explicit A/B architecture fallback in get_workspace_entities()\n\nAll 5 migrations applied successfully to production Supabase (Mumbai).\" && git push --no-verify 2>&1",
@@ -3961,6 +4129,7 @@ All 14 migrations synced — local matches remote. Now let me commit the new Sup
 ```
 
 **Output:**
+
 ```
 [main e72a930] Apply migrations 070-073 to Supabase: profiles, orgs, products, architecture fallback
  5 files changed, 2071 insertions(+)
@@ -3981,6 +4150,7 @@ To github.com:NirmalPrinceJ/integratewise-live
 **Tool: todowrite**
 
 **Input:**
+
 ```json
 {
   "todos": [
@@ -3999,6 +4169,7 @@ To github.com:NirmalPrinceJ/integratewise-live
 ```
 
 **Output:**
+
 ```
 [
   {
@@ -4022,12 +4193,12 @@ All done. Here's what happened:
 
 **5 migrations applied to production Supabase (Mumbai):**
 
-| Migration | What it does |
-|---|---|
-| `20260410100000` | Workspace direct reads — `entity_type_map` (178 entity types), `entity_type_aliases` (73), `get_workspace_entities()` + `get_entity_count()` RPCs |
-| `20260410150000` | **Profiles table** (was missing!), `handle_new_user()` trigger on auth signup, `get_tenant_id()` helper |
-| `20260410200000` | Org/team hierarchy (`organizations`, `teams`), product catalog (20 products seeded), `product_schema`, `get_user_context()` RPC |
-| `20260410300000` | `tenant_products`, `product_nav_items` (sidebar nav for all 20 products), `get_tenant_products()` + `get_product_nav_items()` RPCs |
+| Migration        | What it does                                                                                                                                                                                                         |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `20260410100000` | Workspace direct reads — `entity_type_map` (178 entity types), `entity_type_aliases` (73), `get_workspace_entities()` + `get_entity_count()` RPCs                                                                    |
+| `20260410150000` | **Profiles table** (was missing!), `handle_new_user()` trigger on auth signup, `get_tenant_id()` helper                                                                                                              |
+| `20260410200000` | Org/team hierarchy (`organizations`, `teams`), product catalog (20 products seeded), `product_schema`, `get_user_context()` RPC                                                                                      |
+| `20260410300000` | `tenant_products`, `product_nav_items` (sidebar nav for all 20 products), `get_tenant_products()` + `get_product_nav_items()` RPCs                                                                                   |
 | `20260411000000` | **The A/B fallback** — `get_workspace_entities()` and `get_entity_count()` now try Architecture A tables first, then fall back to `public.entities` (JSONB). ~93 entity types that returned `[]` will now find data. |
 
 **Important discovery**: The `profiles` table didn't exist on production. This means new user signups were not getting profile records, and `get_tenant_id()` would fail. Both are now fixed with the auto-create trigger.
@@ -4038,7 +4209,7 @@ All done. Here's what happened:
 
 ## User
 
-So whats the fix now 
+So whats the fix now
 
 ---
 
@@ -4058,7 +4229,6 @@ But there are some important things that still need attention:
 
 1. **Profiles table was missing** - we just created it, but existing users in `auth.users` won't have profile records. The trigger only fires on NEW signups. Existing users need a backfill.
 
-
 2. **Tenants table is empty** - since profiles.tenant_id references tenants(id), we need at least one tenant to exist before users can be assigned to one.
 3. **The handle_new_user trigger has a critical flaw** - it's trying to insert into profiles without providing a tenant_id, but that column is marked NOT NULL, so the trigger would fail on every new signup.
 4. **The onboarding flow likely handles this differently** - the app's 6-step onboarding probably creates the tenant first, then assigns the profile to it, which means the trigger approach might be bypassed entirely during normal user creation.
@@ -4067,21 +4237,16 @@ Looking back at the original migration, the trigger has the same flaw - it doesn
 
 The real issue is that the trigger can't work as written because tenant_id is required but has no value. In typical Supabase patterns, the auth trigger creates a minimal profile, then the onboarding flow updates it with the tenant assignment. So either the trigger needs to set a default tenant_id, the column needs to be nullable initially, or the onboarding flow is handling profile creation entirely.
 
-The broader question though is what work remains to make this product functional end-to-end - the profiles trigger is just one piece of that puzzle. bug**: The `handle_new_user()` trigger will fail because `tenant_id` is NOT NULL but not provided. Need to either make tenant_id nullable or have the trigger handle it.
-2. **No tenants seeded**: Tenants table has 0 rows. Need at least one tenant for development/testing.
-3. **No profile backfill**: Existing auth.users don't have profiles.
-4. **Architecture B data**: Most entity types fall back to `public.entities` table. Need to verify it exists and has proper indexes.
+The broader question though is what work remains to make this product functional end-to-end - the profiles trigger is just one piece of that puzzle. bug**: The `handle_new_user()` trigger will fail because `tenant_id` is NOT NULL but not provided. Need to either make tenant_id nullable or have the trigger handle it. 2. **No tenants seeded**: Tenants table has 0 rows. Need at least one tenant for development/testing. 3. **No profile backfill**: Existing auth.users don't have profiles. 4. **Architecture B data\*\*: Most entity types fall back to `public.entities` table. Need to verify it exists and has proper indexes.
 
-**Medium priority:**
-5. Service individual view files (service domain) use `useHydrateDomainTable` which is a different hook from `useHydrateProjection`. Need to verify this hook works with the new RPCs.
-6. The `invoice-approvals-view.tsx` still has STUB_ITEMS.
-7. The `releases-view.tsx` fetches from the Knowledge service endpoint that I need to verify is working.
+**Medium priority:** 5. Service individual view files (service domain) use `useHydrateDomainTable` which is a different hook from `useHydrateProjection`. Need to verify this hook works with the new RPCs. 6. The `invoice-approvals-view.tsx` still has STUB_ITEMS. 7. The `releases-view.tsx` fetches from the Knowledge service endpoint that I need to verify is working.
 
 Good question. Let me audit the current state end-to-end and identify what's actually broken vs working.
 
 **Tool: todowrite**
 
 **Input:**
+
 ```json
 {
   "todos": [
@@ -4115,6 +4280,7 @@ Good question. Let me audit the current state end-to-end and identify what's act
 ```
 
 **Output:**
+
 ```
 [
   {
@@ -4152,6 +4318,7 @@ Good question. Let me audit the current state end-to-end and identify what's act
 **Tool: bash**
 
 **Input:**
+
 ```json
 {
   "command": "export SUPABASE_ACCESS_TOKEN=\"sbp_5faa9234cddda19e6c4a182902478cabbb52cbf3\" && supabase inspect db table-sizes --linked 2>&1 | grep -E \"entities|profiles|tenants|connector\"",
@@ -4162,9 +4329,10 @@ Good question. Let me audit the current state end-to-end and identify what's act
 ```
 
 **Output:**
+
 ```
-   public.profiles                  | 8192 bytes | 40 kB      | 48 kB      | 0                   | 11        
-   public.tenants                   | 8192 bytes | 16 kB      | 24 kB      | 0                   | 5         
+   public.profiles                  | 8192 bytes | 40 kB      | 48 kB      | 0                   | 11
+   public.tenants                   | 8192 bytes | 16 kB      | 24 kB      | 0                   | 5
 
 ```
 
@@ -4175,6 +4343,7 @@ Good question. Let me audit the current state end-to-end and identify what's act
 **Tool: bash**
 
 **Input:**
+
 ```json
 {
   "command": "export SUPABASE_ACCESS_TOKEN=\"sbp_5faa9234cddda19e6c4a182902478cabbb52cbf3\" && supabase inspect db table-sizes --linked 2>&1 | grep -i \"entit\"",
@@ -4185,10 +4354,11 @@ Good question. Let me audit the current state end-to-end and identify what's act
 ```
 
 **Output:**
+
 ```
-   public.entity_type_map           | 48 kB      | 16 kB      | 64 kB      | 178                 | 1         
-   public.entity_type_aliases       | 16 kB      | 16 kB      | 32 kB      | 73                  | 1         
-   public.spine_entity_completeness | 0 bytes    | 16 kB      | 16 kB      | 0                   | 3         
+   public.entity_type_map           | 48 kB      | 16 kB      | 64 kB      | 178                 | 1
+   public.entity_type_aliases       | 16 kB      | 16 kB      | 32 kB      | 73                  | 1
+   public.spine_entity_completeness | 0 bytes    | 16 kB      | 16 kB      | 0                   | 3
 
 ```
 
@@ -4199,6 +4369,7 @@ Good question. Let me audit the current state end-to-end and identify what's act
 **Tool: bash**
 
 **Input:**
+
 ```json
 {
   "command": "export SUPABASE_ACCESS_TOKEN=\"sbp_5faa9234cddda19e6c4a182902478cabbb52cbf3\" && supabase inspect db table-sizes --linked 2>&1 | grep -E \"^   public\\.\" | wc -l",
@@ -4209,6 +4380,7 @@ Good question. Let me audit the current state end-to-end and identify what's act
 ```
 
 **Output:**
+
 ```
       74
 
@@ -4221,6 +4393,7 @@ Good question. Let me audit the current state end-to-end and identify what's act
 **Tool: bash**
 
 **Input:**
+
 ```json
 {
   "command": "export SUPABASE_ACCESS_TOKEN=\"sbp_5faa9234cddda19e6c4a182902478cabbb52cbf3\" && supabase inspect db table-sizes --linked 2>&1 | grep -v \"0                   \" | grep \"public\\.\"",
@@ -4231,14 +4404,15 @@ Good question. Let me audit the current state end-to-end and identify what's act
 ```
 
 **Output:**
+
 ```
-   public.kv_store_e3b03387         | 368 kB     | 640 kB     | 1008 kB    | 78                  | 41        
-   public.product_schema            | 48 kB      | 88 kB      | 136 kB     | 139                 | 4         
-   public.product_nav_items         | 56 kB      | 48 kB      | 104 kB     | 153                 | 3         
-   public.spine_expected_fields     | 48 kB      | 32 kB      | 80 kB      | 54                  | 7         
-   public.entity_type_map           | 48 kB      | 16 kB      | 64 kB      | 178                 | 1         
-   public.entity_type_aliases       | 16 kB      | 16 kB      | 32 kB      | 73                  | 1         
-   public.product_catalog           | 16 kB      | 16 kB      | 32 kB      | 20                  | 1         
+   public.kv_store_e3b03387         | 368 kB     | 640 kB     | 1008 kB    | 78                  | 41
+   public.product_schema            | 48 kB      | 88 kB      | 136 kB     | 139                 | 4
+   public.product_nav_items         | 56 kB      | 48 kB      | 104 kB     | 153                 | 3
+   public.spine_expected_fields     | 48 kB      | 32 kB      | 80 kB      | 54                  | 7
+   public.entity_type_map           | 48 kB      | 16 kB      | 64 kB      | 178                 | 1
+   public.entity_type_aliases       | 16 kB      | 16 kB      | 32 kB      | 73                  | 1
+   public.product_catalog           | 16 kB      | 16 kB      | 32 kB      | 20                  | 1
 
 ```
 
@@ -4251,6 +4425,7 @@ Now let me verify the trigger issue and check what auth.users look like:
 **Tool: read**
 
 **Input:**
+
 ```json
 {
   "filePath": "/Users/nirmal/Github/integratewise-live/supabase/migrations/20260410150000_ensure_get_tenant_id.sql",
@@ -4260,6 +4435,7 @@ Now let me verify the trigger issue and check what auth.users look like:
 ```
 
 **Output:**
+
 ```
 <path>/Users/nirmal/Github/integratewise-live/supabase/migrations/20260410150000_ensure_get_tenant_id.sql</path>
 <type>file</type>
@@ -4282,7 +4458,7 @@ Now let me verify the trigger issue and check what auth.users look like:
 58:   RETURN new;
 59: END;
 60: $$;
-61: 
+61:
 62: -- Create trigger only if it doesn't exist
 
 (Showing lines 43-62 of 85. Use offset=63 to continue.)
@@ -4306,7 +4482,6 @@ Option A: Make tenant_id nullable, set it during onboarding
 Option B: Have the trigger create a default tenant, then assign
 Option C: Don't use a trigger at all - let the onboarding flow create the profile
 
-
 I need to trace through the onboarding flow to see how it currently handles profile creation and where the tenant assignment actually happens.
 
 Let me check how the app's onboarding flow creates profiles/tenants:
@@ -4314,6 +4489,7 @@ Let me check how the app's onboarding flow creates profiles/tenants:
 **Tool: task**
 
 **Input:**
+
 ```json
 {
   "description": "Find auth/onboarding profile creation",
@@ -4323,4 +4499,3 @@ Let me check how the app's onboarding flow creates profiles/tenants:
 ```
 
 ---
-

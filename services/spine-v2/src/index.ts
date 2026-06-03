@@ -227,6 +227,7 @@ export const ENTITY_TYPE_TO_TABLE: Record<string, SpineTarget> = {
 
   // ── Memory ──
   org_memory: { schema: "memory", table: "org_memory", pk: "id" },
+  agent: { schema: "public", table: "agent_registry", pk: "id" },
 
   // ── Industry: SaaS ──
   product_usage: { schema: "industry_saas", table: "product_usage", pk: "usage_id" },
@@ -492,7 +493,7 @@ export default {
       };
 
       const tid = body.tenant_id || tenantId;
-      
+
       const writePromises = body.entities.map(async (entity) => {
         const e = { ...entity, entity_type: entity.entity_type || entityType };
         const result = await writeToSpine(env, tid, e);
@@ -870,22 +871,24 @@ export default {
         content?: string;
         metadata?: Record<string, any>;
         // Continuity schema extensions
-        summary?: string;                // alias for content — used if content is absent
-        entity_refs?: string[];          // entity KV key references
-        workflow_refs?: string[];        // workflow KV key references
-        approval_refs?: string[];        // approval KV key references
-        source_agent?: string;           // originating agent, default 'hermes'
-        confidence?: number;             // 0-1 confidence score, default 1.0
-        continuity_type?: string;        // stored in metadata
-        parent_memory?: string;          // parent memory kv_key reference, stored in metadata
-        tags?: string[];                 // stored in metadata
+        summary?: string; // alias for content — used if content is absent
+        entity_refs?: string[]; // entity KV key references
+        workflow_refs?: string[]; // workflow KV key references
+        approval_refs?: string[]; // approval KV key references
+        source_agent?: string; // originating agent, default 'hermes'
+        confidence?: number; // 0-1 confidence score, default 1.0
+        continuity_type?: string; // stored in metadata
+        parent_memory?: string; // parent memory kv_key reference, stored in metadata
+        tags?: string[]; // stored in metadata
       };
 
       // Resolve content: use summary as alias if content is absent
       const resolvedContent = body.content ?? body.summary ?? "";
 
       if (!body.agent_id || !body.session_id || !body.type || !resolvedContent) {
-        return json({ error: "Missing required fields: agent_id, session_id, type, content (or summary)" });
+        return json({
+          error: "Missing required fields: agent_id, session_id, type, content (or summary)",
+        });
       }
 
       const ts = Date.now();
@@ -894,22 +897,22 @@ export default {
       // Merge caller-provided metadata with continuity schema extension fields
       const mergedMetadata: Record<string, any> = {
         ...(body.metadata || {}),
-        entity_refs:      body.entity_refs      ?? [],
-        workflow_refs:    body.workflow_refs     ?? [],
-        approval_refs:    body.approval_refs     ?? [],
-        source_agent:     body.source_agent      ?? "hermes",
-        confidence:       body.confidence        ?? 1.0,
+        entity_refs: body.entity_refs ?? [],
+        workflow_refs: body.workflow_refs ?? [],
+        approval_refs: body.approval_refs ?? [],
+        source_agent: body.source_agent ?? "hermes",
+        confidence: body.confidence ?? 1.0,
         ...(body.continuity_type !== undefined ? { continuity_type: body.continuity_type } : {}),
-        ...(body.parent_memory    !== undefined ? { parent_memory:   body.parent_memory   } : {}),
-        ...(body.tags             !== undefined ? { tags:            body.tags             } : {}),
+        ...(body.parent_memory !== undefined ? { parent_memory: body.parent_memory } : {}),
+        ...(body.tags !== undefined ? { tags: body.tags } : {}),
       };
 
       const entry = {
-        agent_id:   body.agent_id,
+        agent_id: body.agent_id,
         session_id: body.session_id,
-        type:       body.type,
-        content:    resolvedContent,
-        metadata:   mergedMetadata,
+        type: body.type,
+        content: resolvedContent,
+        metadata: mergedMetadata,
         created_at: new Date(ts).toISOString(),
       };
 
@@ -1036,7 +1039,11 @@ export default {
     // Writes a signal into D1. Never auto-promotes. Sets processed=false.
     if (url.pathname === "/api/v1/governance/signal" && request.method === "POST") {
       const auth = request.headers.get("Authorization") || "";
-      if (auth !== env.SYNC_SECRET) return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: { "Content-Type": "application/json" } });
+      if (auth !== env.SYNC_SECRET)
+        return new Response(JSON.stringify({ error: "Unauthorized" }), {
+          status: 401,
+          headers: { "Content-Type": "application/json" },
+        });
       const db = env.CACHE_DB as D1Database;
       const body = (await request.json()) as {
         signal_type: string;
@@ -1048,30 +1055,37 @@ export default {
       };
       const id = `sig-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
       const now = new Date().toISOString();
-      await db.prepare(
-        `INSERT INTO signals (id, tenant_id, signal_type, workspace, source_entity_id, payload, severity, processed, shadow, created_at)
+      await db
+        .prepare(
+          `INSERT INTO signals (id, tenant_id, signal_type, workspace, source_entity_id, payload, severity, processed, shadow, created_at)
          VALUES (?, 'integratewise', ?, ?, ?, ?, ?, 0, ?, ?)`
-      ).bind(
-        id,
-        body.signal_type,
-        body.workspace,
-        body.source_entity_id ?? "agent-hermes",
-        JSON.stringify(body.payload),
-        body.severity ?? "info",
-        body.shadow !== false ? 1 : 0,
-        now
-      ).run();
+        )
+        .bind(
+          id,
+          body.signal_type,
+          body.workspace,
+          body.source_entity_id ?? "agent-hermes",
+          JSON.stringify(body.payload),
+          body.severity ?? "info",
+          body.shadow !== false ? 1 : 0,
+          now
+        )
+        .run();
       // audit
-      await db.prepare(
-        `INSERT INTO audit_log (id, tenant_id, event_type, actor_entity_id, target_id, target_type, meta, created_at)
+      await db
+        .prepare(
+          `INSERT INTO audit_log (id, tenant_id, event_type, actor_entity_id, target_id, target_type, meta, created_at)
          VALUES (?, 'integratewise', 'signal.ingested', ?, ?, 'signals', ?, ?)`
-      ).bind(
-        `aud-${Date.now()}-${Math.random().toString(36).slice(2,8)}`,
-        body.source_entity_id ?? "agent-hermes",
-        id,
-        JSON.stringify({ shadow: body.shadow !== false, signal_type: body.signal_type }),
-        now
-      ).run().catch(() => {});
+        )
+        .bind(
+          `aud-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+          body.source_entity_id ?? "agent-hermes",
+          id,
+          JSON.stringify({ shadow: body.shadow !== false, signal_type: body.signal_type }),
+          now
+        )
+        .run()
+        .catch(() => {});
       return json({ success: true, signal_id: id, shadow: body.shadow !== false });
     }
 
@@ -1081,7 +1095,11 @@ export default {
     // Constitutional Law IV enforced: no auto-canonization.
     if (url.pathname === "/api/v1/governance/propose" && request.method === "POST") {
       const auth = request.headers.get("Authorization") || "";
-      if (auth !== env.SYNC_SECRET) return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: { "Content-Type": "application/json" } });
+      if (auth !== env.SYNC_SECRET)
+        return new Response(JSON.stringify({ error: "Unauthorized" }), {
+          status: 401,
+          headers: { "Content-Type": "application/json" },
+        });
       const db = env.CACHE_DB as D1Database;
       const body = (await request.json()) as {
         signal_id: string;
@@ -1092,37 +1110,55 @@ export default {
         doc_type?: string;
       };
       // Fetch the source signal
-      const sig = await db.prepare("SELECT * FROM signals WHERE id=? AND tenant_id='integratewise'").bind(body.signal_id).first() as Record<string, unknown> | null;
-      if (!sig) return new Response(JSON.stringify({ error: "Signal not found" }), { status: 404, headers: { "Content-Type": "application/json" } });
+      const sig = (await db
+        .prepare("SELECT * FROM signals WHERE id=? AND tenant_id='integratewise'")
+        .bind(body.signal_id)
+        .first()) as Record<string, unknown> | null;
+      if (!sig)
+        return new Response(JSON.stringify({ error: "Signal not found" }), {
+          status: 404,
+          headers: { "Content-Type": "application/json" },
+        });
       const id = `prop-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
       const now = new Date().toISOString();
-      await db.prepare(
-        `INSERT INTO approval_queue (id, tenant_id, workspace, title, proposed_by, source_signal_id, proposed_change, doc_type, status, draft_only, created_at, updated_at)
+      await db
+        .prepare(
+          `INSERT INTO approval_queue (id, tenant_id, workspace, title, proposed_by, source_signal_id, proposed_change, doc_type, status, draft_only, created_at, updated_at)
          VALUES (?, 'integratewise', ?, ?, ?, ?, ?, ?, 'pending', 1, ?, ?)`
-      ).bind(
-        id,
-        body.workspace ?? (sig.workspace as string) ?? "governance",
-        body.title,
-        body.proposed_by ?? "agent-hermes",
-        body.signal_id,
-        JSON.stringify(body.proposed_change),
-        body.doc_type ?? "governance_decision",
-        now,
-        now
-      ).run();
+        )
+        .bind(
+          id,
+          body.workspace ?? (sig.workspace as string) ?? "governance",
+          body.title,
+          body.proposed_by ?? "agent-hermes",
+          body.signal_id,
+          JSON.stringify(body.proposed_change),
+          body.doc_type ?? "governance_decision",
+          now,
+          now
+        )
+        .run();
       // Link signal → proposal
-      await db.prepare("UPDATE signals SET proposal_id=?, processed=1 WHERE id=?").bind(id, body.signal_id).run().catch(() => {});
+      await db
+        .prepare("UPDATE signals SET proposal_id=?, processed=1 WHERE id=?")
+        .bind(id, body.signal_id)
+        .run()
+        .catch(() => {});
       // audit
-      await db.prepare(
-        `INSERT INTO audit_log (id, tenant_id, event_type, actor_entity_id, target_id, target_type, meta, created_at)
+      await db
+        .prepare(
+          `INSERT INTO audit_log (id, tenant_id, event_type, actor_entity_id, target_id, target_type, meta, created_at)
          VALUES (?, 'integratewise', 'proposal.created', ?, ?, 'approval_queue', ?, ?)`
-      ).bind(
-        `aud-${Date.now()}-${Math.random().toString(36).slice(2,8)}`,
-        body.proposed_by ?? "agent-hermes",
-        id,
-        JSON.stringify({ signal_id: body.signal_id, draft_only: true }),
-        now
-      ).run().catch(() => {});
+        )
+        .bind(
+          `aud-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+          body.proposed_by ?? "agent-hermes",
+          id,
+          JSON.stringify({ signal_id: body.signal_id, draft_only: true }),
+          now
+        )
+        .run()
+        .catch(() => {});
       return json({ success: true, proposal_id: id, status: "pending", draft_only: true });
     }
 
@@ -1135,9 +1171,15 @@ export default {
       const workspace = url.searchParams.get("workspace");
       let q = "SELECT * FROM approval_queue WHERE tenant_id='integratewise' AND status=?";
       const params: string[] = [status];
-      if (workspace) { q += " AND workspace=?"; params.push(workspace); }
+      if (workspace) {
+        q += " AND workspace=?";
+        params.push(workspace);
+      }
       q += " ORDER BY created_at DESC LIMIT 50";
-      const { results } = await db.prepare(q).bind(...params).all();
+      const { results } = await db
+        .prepare(q)
+        .bind(...params)
+        .all();
       return json({ proposals: results, count: results.length });
     }
 
@@ -1147,65 +1189,115 @@ export default {
     // This is the ONLY path that creates canonical truth. Law II + III enforced.
     if (url.pathname === "/api/v1/governance/approve" && request.method === "POST") {
       const auth = request.headers.get("Authorization") || "";
-      if (auth !== env.SYNC_SECRET) return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: { "Content-Type": "application/json" } });
+      if (auth !== env.SYNC_SECRET)
+        return new Response(JSON.stringify({ error: "Unauthorized" }), {
+          status: 401,
+          headers: { "Content-Type": "application/json" },
+        });
       const db = env.CACHE_DB as D1Database;
       const body = (await request.json()) as {
         proposal_id: string;
-        approved_by: string;   // must be user-nirmal-prince or human entity
+        approved_by: string; // must be user-nirmal-prince or human entity
         decision: "approve" | "reject";
         notes?: string;
       };
       // Verify approver is a user (not an agent) — Law II hard wall
-      const approver = await db.prepare("SELECT * FROM entities WHERE id=? AND tenant_id='integratewise'").bind(body.approved_by).first() as Record<string, unknown> | null;
+      const approver = (await db
+        .prepare("SELECT * FROM entities WHERE id=? AND tenant_id='integratewise'")
+        .bind(body.approved_by)
+        .first()) as Record<string, unknown> | null;
       if (!approver || approver.entity_type === "agent") {
-        return json({ error: "Approver must be a human user entity — agents cannot canonize truth (Law II)" });
+        return json({
+          error: "Approver must be a human user entity — agents cannot canonize truth (Law II)",
+        });
       }
-      const proposal = await db.prepare("SELECT * FROM approval_queue WHERE id=? AND tenant_id='integratewise'").bind(body.proposal_id).first() as Record<string, unknown> | null;
-      if (!proposal) return new Response(JSON.stringify({ error: "Proposal not found" }), { status: 404, headers: { "Content-Type": "application/json" } });
-      if (proposal.status !== "pending") return new Response(JSON.stringify({ error: `Proposal already ${proposal.status}` }), { status: 409, headers: { "Content-Type": "application/json" } });
+      const proposal = (await db
+        .prepare("SELECT * FROM approval_queue WHERE id=? AND tenant_id='integratewise'")
+        .bind(body.proposal_id)
+        .first()) as Record<string, unknown> | null;
+      if (!proposal)
+        return new Response(JSON.stringify({ error: "Proposal not found" }), {
+          status: 404,
+          headers: { "Content-Type": "application/json" },
+        });
+      if (proposal.status !== "pending")
+        return new Response(JSON.stringify({ error: `Proposal already ${proposal.status}` }), {
+          status: 409,
+          headers: { "Content-Type": "application/json" },
+        });
       const now = new Date().toISOString();
       if (body.decision === "reject") {
-        await db.prepare("UPDATE approval_queue SET status='rejected', reviewer_id=?, reviewed_at=?, reviewer_notes=?, updated_at=? WHERE id=?")
-          .bind(body.approved_by, now, body.notes ?? null, now, body.proposal_id).run();
-        await db.prepare(
-          `INSERT INTO audit_log (id, tenant_id, event_type, actor_entity_id, target_id, target_type, approval_id, meta, created_at)
+        await db
+          .prepare(
+            "UPDATE approval_queue SET status='rejected', reviewer_id=?, reviewed_at=?, reviewer_notes=?, updated_at=? WHERE id=?"
+          )
+          .bind(body.approved_by, now, body.notes ?? null, now, body.proposal_id)
+          .run();
+        await db
+          .prepare(
+            `INSERT INTO audit_log (id, tenant_id, event_type, actor_entity_id, target_id, target_type, approval_id, meta, created_at)
            VALUES (?, 'integratewise', 'proposal.rejected', ?, ?, 'approval_queue', ?, ?, ?)`
-        ).bind(
-          `aud-${Date.now()}-${Math.random().toString(36).slice(2,8)}`,
-          body.approved_by, body.proposal_id, body.proposal_id,
-          JSON.stringify({ notes: body.notes }), now
-        ).run().catch(() => {});
+          )
+          .bind(
+            `aud-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+            body.approved_by,
+            body.proposal_id,
+            body.proposal_id,
+            JSON.stringify({ notes: body.notes }),
+            now
+          )
+          .run()
+          .catch(() => {});
         return json({ success: true, decision: "rejected", proposal_id: body.proposal_id });
       }
       // Approve → write canonical_doc
       const docId = `doc-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-      await db.prepare(
-        `INSERT INTO canonical_docs (id, tenant_id, workspace, doc_type, title, content, memory_layer, created_by, approval_id, version, created_at, updated_at)
+      await db
+        .prepare(
+          `INSERT INTO canonical_docs (id, tenant_id, workspace, doc_type, title, content, memory_layer, created_by, approval_id, version, created_at, updated_at)
          VALUES (?, 'integratewise', ?, ?, ?, ?, 'canonical', ?, ?, 1, ?, ?)`
-      ).bind(
-        docId,
-        proposal.workspace as string,
-        proposal.doc_type as string,
-        proposal.title as string,
-        proposal.proposed_change as string,
-        body.approved_by,   // human created_by — Law II satisfied
-        body.proposal_id,
-        now, now
-      ).run();
+        )
+        .bind(
+          docId,
+          proposal.workspace as string,
+          proposal.doc_type as string,
+          proposal.title as string,
+          proposal.proposed_change as string,
+          body.approved_by, // human created_by — Law II satisfied
+          body.proposal_id,
+          now,
+          now
+        )
+        .run();
       // Mark proposal approved
-      await db.prepare("UPDATE approval_queue SET status='approved', reviewer_id=?, reviewed_at=?, reviewer_notes=?, canonical_doc_id=?, draft_only=0, updated_at=? WHERE id=?")
-        .bind(body.approved_by, now, body.notes ?? null, docId, now, body.proposal_id).run();
+      await db
+        .prepare(
+          "UPDATE approval_queue SET status='approved', reviewer_id=?, reviewed_at=?, reviewer_notes=?, canonical_doc_id=?, draft_only=0, updated_at=? WHERE id=?"
+        )
+        .bind(body.approved_by, now, body.notes ?? null, docId, now, body.proposal_id)
+        .run();
       // audit
-      await db.prepare(
-        `INSERT INTO audit_log (id, tenant_id, event_type, actor_entity_id, target_id, target_type, approval_id, meta, created_at)
+      await db
+        .prepare(
+          `INSERT INTO audit_log (id, tenant_id, event_type, actor_entity_id, target_id, target_type, approval_id, meta, created_at)
          VALUES (?, 'integratewise', 'canonical.created', ?, ?, 'canonical_docs', ?, ?, ?)`
-      ).bind(
-        `aud-${Date.now()}-${Math.random().toString(36).slice(2,8)}`,
-        body.approved_by, docId, body.proposal_id,
-        JSON.stringify({ proposal_id: body.proposal_id, doc_type: proposal.doc_type }),
-        now
-      ).run().catch(() => {});
-      return json({ success: true, decision: "approved", canonical_doc_id: docId, proposal_id: body.proposal_id });
+        )
+        .bind(
+          `aud-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+          body.approved_by,
+          docId,
+          body.proposal_id,
+          JSON.stringify({ proposal_id: body.proposal_id, doc_type: proposal.doc_type }),
+          now
+        )
+        .run()
+        .catch(() => {});
+      return json({
+        success: true,
+        decision: "approved",
+        canonical_doc_id: docId,
+        proposal_id: body.proposal_id,
+      });
     }
 
     return new Response("Not found", { status: 404 });

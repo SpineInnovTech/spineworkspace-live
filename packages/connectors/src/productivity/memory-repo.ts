@@ -70,7 +70,7 @@ export class MemoryRepoConnector extends BaseConnector {
 
       for (const entry of entries) {
         const fullPath = path.join(dirPath, entry.name);
-        
+
         // Skip git, system files and ignored directories
         if (entry.name.startsWith(".") || entry.name === "node_modules" || entry.name === "dist") {
           continue;
@@ -78,16 +78,21 @@ export class MemoryRepoConnector extends BaseConnector {
 
         if (entry.isDirectory()) {
           scanDirectory(fullPath);
-        } else if (entry.isFile() && entry.name.endsWith(".md") && entry.name !== "README.md" && entry.name !== "SEED_MANIFEST.md") {
+        } else if (
+          entry.isFile() &&
+          entry.name.endsWith(".md") &&
+          entry.name !== "README.md" &&
+          entry.name !== "SEED_MANIFEST.md"
+        ) {
           try {
             const stats = fs.statSync(fullPath);
             const content = fs.readFileSync(fullPath, "utf-8");
-            
+
             // Resolve category based on relative path from vault root
             const relativePath = path.relative(vaultPath, fullPath);
             const relativeDir = path.dirname(relativePath);
             const category = relativeDir === "." ? "Uncategorized" : relativeDir;
-            
+
             // Extract metadata from content or set defaults
             const topic = path.basename(entry.name, ".md");
             const version = this.parseMetadata(content, "version") || "1.0.0";

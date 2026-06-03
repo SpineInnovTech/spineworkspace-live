@@ -51,9 +51,11 @@ Absorb interaction value, not interface bulk.
 ### 4.1 Affine
 
 Role in stack:
+
 - Human Cognition Layer.
 
 Native strengths:
+
 - block-based composition,
 - freeform canvases,
 - spatial note-taking,
@@ -61,12 +63,14 @@ Native strengths:
 - collaborative drafting.
 
 What IntegrateWise should absorb:
+
 - block-based operational canvases,
 - freeform contextual drafting,
 - mixed structured/unstructured work surfaces,
 - spatial thinking surfaces for Personal View and pre-canonical work.
 
 Workbench influence:
+
 - Operational Canvas
 - Personal View
 - drafting overlays
@@ -80,9 +84,11 @@ Affine is the fluid cognition benchmark, not the final canonical truth surface.
 ### 4.2 BookStack
 
 Role in stack:
+
 - Organizational Canon Layer.
 
 Native strengths:
+
 - Book -> Chapter -> Page hierarchy,
 - durable reading structure,
 - canonical documentation,
@@ -90,6 +96,7 @@ Native strengths:
 - human-readable doctrine storage.
 
 What IntegrateWise should absorb:
+
 - canonical reading mode,
 - hierarchical doctrine navigation,
 - chapter/page permanence,
@@ -97,6 +104,7 @@ What IntegrateWise should absorb:
 - stable knowledge lineage.
 
 Workbench influence:
+
 - Org View canon panels
 - doctrine browser
 - knowledge cards
@@ -110,9 +118,11 @@ BookStack remains the governed library until the native canon experience equals 
 ### 4.3 Open WebUI
 
 Role in stack:
+
 - Operational Interaction Layer / Twin Runtime.
 
 Native strengths:
+
 - conversational interface,
 - thread continuity,
 - model switching,
@@ -120,12 +130,14 @@ Native strengths:
 - AI-assisted exploration.
 
 What IntegrateWise should absorb:
+
 - conversational side panels,
 - inline AI interaction against projected context,
 - continuity-aware chat history,
 - contextual reasoning threads attached to entities, actions, and decisions.
 
 Workbench influence:
+
 - Insight Blocks
 - Twin side panel
 - entity-linked conversations
@@ -139,9 +151,11 @@ Open WebUI is the Twin benchmark. The IntegrateWise assistant must eventually ma
 ### 4.4 n8n
 
 Role in stack:
+
 - Workflow Layer.
 
 Native strengths:
+
 - visual workflow logic,
 - trigger/action visibility,
 - execution tracing,
@@ -149,6 +163,7 @@ Native strengths:
 - operational automation.
 
 What IntegrateWise should absorb:
+
 - workflow trace visibility,
 - action provenance,
 - trigger/result explainability,
@@ -156,6 +171,7 @@ What IntegrateWise should absorb:
 - status progression inside timelines.
 
 Workbench influence:
+
 - Action Tiles
 - Timeline Stream
 - workflow inspector
@@ -169,21 +185,25 @@ Users should see what a workflow did, why it ran, and what changed, without livi
 ### 4.5 Beszel
 
 Role in stack:
+
 - Operator Surface monitoring system.
 
 Native strengths:
+
 - server health,
 - resource status,
 - operational telemetry,
 - simple monitoring visibility.
 
 What IntegrateWise should absorb:
+
 - runtime health cards,
 - system anomalies,
 - service status rollups,
 - confidence indicators for runtime stability.
 
 Workbench influence:
+
 - Health Ring
 - Health Canvas
 - runtime confidence panel
@@ -197,20 +217,24 @@ Beszel informs the operator surface, but the Workbench should expose system conf
 ### 4.6 LiteLLM
 
 Role in stack:
+
 - Cognition Routing Layer.
 
 Native strengths:
+
 - model routing,
 - fallback logic,
 - provider abstraction,
 - token and request routing.
 
 What IntegrateWise should absorb:
+
 - model provenance visibility,
 - reasoning source metadata,
 - confidence + routing transparency for governance.
 
 Workbench influence:
+
 - Governance Panel
 - Twin metadata
 - model provenance tags
@@ -223,19 +247,23 @@ LiteLLM remains mostly infrastructural, but its routing decisions should become 
 ### 4.7 Ollama
 
 Role in stack:
+
 - Local Inference Layer.
 
 Native strengths:
+
 - private local inference,
 - low-cost local model execution,
 - data locality.
 
 What IntegrateWise should absorb:
+
 - local-vs-cloud reasoning visibility,
 - privacy mode signals,
 - task routing by sensitivity or cost.
 
 Workbench influence:
+
 - Twin provenance display
 - policy badges
 - execution route indicators
@@ -248,21 +276,25 @@ Ollama is not a user-facing product surface, but users should understand when lo
 ### 4.8 Agent Zero
 
 Role in stack:
+
 - Execution Layer.
 
 Native strengths:
+
 - bounded autonomous execution,
 - tool use,
 - task handling,
 - execution loops.
 
 What IntegrateWise should absorb:
+
 - visible execution cards,
 - bounded task runs,
 - operator intervention points,
 - post-execution summaries.
 
 Workbench influence:
+
 - Action Tiles
 - execution summaries
 - task run panels
@@ -276,20 +308,24 @@ Execution must be surfaced as governed operational activity, not hidden autonomy
 ### 4.9 Spine DB (Relational & Vector Substrate)
 
 Role in stack:
+
 - Continuity Layer.
 
 Native strengths:
+
 - relational structure,
 - conversational continuity,
 - pgvector embeddings,
 - tenant-isolated schema.
 
 What IntegrateWise should absorb:
+
 - continuity timelines,
 - memory-linked entity views,
 - conversation-to-knowledge promotion paths.
 
 Workbench influence:
+
 - Timeline Stream
 - memory attachments
 - triage review
@@ -303,20 +339,24 @@ Spine DB is the core memory substrate, and continuity must be visible wherever h
 ### 4.10 PostgreSQL / Truth Layer
 
 Role in stack:
+
 - canonical structured truth.
 
 Native strengths:
+
 - stable structured records,
 - canonical business state,
 - relational truth,
 - governed persistence.
 
 What IntegrateWise should absorb:
+
 - truth-state visibility,
 - canonical field confidence,
 - structured entity resolution.
 
 Workbench influence:
+
 - Entity Cards
 - canonical record panels
 - governance comparisons
@@ -329,19 +369,23 @@ Truth must be visible as truth, not mixed ambiguously with AI suggestions.
 ### 4.11 Infisical
 
 Role in stack:
+
 - Identity / Secrets Layer.
 
 Native strengths:
+
 - secrets management,
 - access control,
 - credential governance.
 
 What IntegrateWise should absorb:
+
 - trust posture visibility,
 - secret-health status,
 - environment governance indicators for operators.
 
 Workbench influence:
+
 - operator health surfaces
 - governance diagnostics
 - infra posture cards
@@ -361,6 +405,7 @@ A capability moves through four states:
 4. Native-primary
 
 Example:
+
 - Open WebUI begins as external only.
 - Then IntegrateWise links entity context into it.
 - Then IntegrateWise offers native contextual chat panels.
@@ -391,9 +436,11 @@ A tool becomes secondary when:
 ## 7. Builder Interaction With Tool Doctrine
 
 Builders must never ask:
+
 - "How do we expose this tool?"
 
 Builders must ask:
+
 - "What human value does this tool currently provide?"
 - "Which Workbench primitive should inherit that value?"
 - "What is the smallest native surface that makes this capability operationally coherent?"
@@ -406,6 +453,7 @@ The stack may remain plural.
 The product experience may not.
 
 IntegrateWise succeeds when:
+
 - the best capabilities of the stack compound inside one adaptive Workbench,
 - the user sees one operational story,
 - and the tools beneath it become infrastructure, not fragmentation.

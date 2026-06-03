@@ -17,7 +17,12 @@ export interface OperationalCanvasProps {
   className?: string;
 }
 
-export function OperationalCanvas({ title, subtitle, sections, className }: OperationalCanvasProps) {
+export function OperationalCanvas({
+  title,
+  subtitle,
+  sections,
+  className,
+}: OperationalCanvasProps) {
   return (
     <Card className={cn("p-0 gap-0 overflow-hidden", className)}>
       <CardHeader className="px-4 py-3 border-b border-[#D5DAE5]">
@@ -31,8 +36,8 @@ export function OperationalCanvas({ title, subtitle, sections, className }: Oper
               section.width === "full"
                 ? "col-span-12"
                 : section.width === "half"
-                ? "col-span-12 md:col-span-6"
-                : "col-span-12 md:col-span-6 lg:col-span-4";
+                  ? "col-span-12 md:col-span-6"
+                  : "col-span-12 md:col-span-6 lg:col-span-4";
 
             return (
               <div key={section.id} className={colSpan}>

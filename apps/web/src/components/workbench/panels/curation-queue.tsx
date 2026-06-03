@@ -62,7 +62,9 @@ function CurationCard({ item }: { item: CurationItem }) {
       <div className="flex items-start justify-between mb-2">
         <div className="flex items-center gap-2">
           <span className="text-base">{getSourceIcon(item.source)}</span>
-          <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold ${getTypeColor(item.continuity_type)}`}>
+          <span
+            className={`px-2 py-0.5 rounded-md text-[10px] font-bold ${getTypeColor(item.continuity_type)}`}
+          >
             {item.continuity_type}
           </span>
           {item.hitl_required && (
@@ -80,7 +82,9 @@ function CurationCard({ item }: { item: CurationItem }) {
 
       {/* Content */}
       <div className="mb-3">
-        <p className={`text-[13px] text-[#1B2544] leading-relaxed ${expanded ? "" : "line-clamp-3"}`}>
+        <p
+          className={`text-[13px] text-[#1B2544] leading-relaxed ${expanded ? "" : "line-clamp-3"}`}
+        >
           {item.content}
         </p>
         {item.content.length > 200 && (
@@ -121,7 +125,9 @@ function CurationCard({ item }: { item: CurationItem }) {
             style={{ width: `${item.continuity_weight * 10}%` }}
           />
         </div>
-        <span className="text-[10px] font-bold text-[#5F6E93] w-6 text-right">{item.continuity_weight}/10</span>
+        <span className="text-[10px] font-bold text-[#5F6E93] w-6 text-right">
+          {item.continuity_weight}/10
+        </span>
       </div>
 
       {/* Actions */}
@@ -182,7 +188,9 @@ export function CurationQueue() {
         <div className="flex flex-col items-center justify-center py-12 rounded-xl border border-dashed border-[#D5DAE5] bg-[#F8FAFC]">
           <CheckCircle2 className="w-8 h-8 text-[#10B981] mb-3" />
           <div className="text-[13px] font-semibold text-[#5F6E93]">All caught up</div>
-          <div className="text-[11px] text-[#7B8AAD] mt-1">No AI-proposed items awaiting review</div>
+          <div className="text-[11px] text-[#7B8AAD] mt-1">
+            No AI-proposed items awaiting review
+          </div>
         </div>
       ) : (
         <div className="space-y-3 max-h-[600px] overflow-y-auto pr-1">

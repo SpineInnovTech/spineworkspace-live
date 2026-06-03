@@ -7,7 +7,10 @@
 
 import { useState, useMemo } from "react";
 import { useAuth } from "@/components/core/auth/auth-provider";
-import { PendingApprovalsCard, mockApprovals } from "@/components/l2/approvals/pending-approvals-card";
+import {
+  PendingApprovalsCard,
+  mockApprovals,
+} from "@/components/l2/approvals/pending-approvals-card";
 import { ApprovalModal } from "@/components/l2/approvals/approval-modal";
 import type { PendingApproval } from "@/components/l2/approvals/pending-approvals-card";
 import {

@@ -8,9 +8,11 @@ export interface Env {
 
 export class FolderWatcherDO extends DurableObject {
   private lastProcessedSeq: number = 0;
+  env: Env;
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
+    this.env = env;
     ctx.blockConcurrencyWhile(async () => {
       this.lastProcessedSeq = (await this.ctx.storage.get<number>("lastProcessedSeq")) || 0;
     });
@@ -24,7 +26,7 @@ export class FolderWatcherDO extends DurableObject {
     }
 
     try {
-      const body = await request.json() as {
+      const body = (await request.json()) as {
         seq?: number;
         tenant_id: string;
         events: Array<{
@@ -42,7 +44,9 @@ export class FolderWatcherDO extends DurableObject {
       // Check sequence number to avoid duplicate/out-of-order processing
       if (body.seq !== undefined) {
         if (body.seq <= this.lastProcessedSeq) {
-          console.log(`[FolderWatcherDO] Ignoring duplicate/old sequence ${body.seq} (last: ${this.lastProcessedSeq})`);
+          console.log(
+            `[FolderWatcherDO] Ignoring duplicate/old sequence ${body.seq} (last: ${this.lastProcessedSeq})`
+          );
           return new Response(JSON.stringify({ status: "ignored", reason: "duplicate_sequence" }));
         }
         this.lastProcessedSeq = body.seq;
@@ -61,7 +65,7 @@ export class FolderWatcherDO extends DurableObject {
           content: event.content,
           timestamp: event.timestamp,
         };
-        
+
         // This is a minimal payload that the Normalizer will process
         // We push it to the PIPELINE_QUEUE to enter Stage 1.
         await this.env.PIPELINE_QUEUE.send({
@@ -75,7 +79,7 @@ export class FolderWatcherDO extends DurableObject {
             trace_id: `fw-${crypto.randomUUID()}`,
             attempt: 0,
             received_at: new Date().toISOString(),
-          }
+          },
         });
       }
 
@@ -93,7 +97,7 @@ export default {
 
     if (url.pathname === "/health") {
       return new Response(JSON.stringify({ status: "ok", service: "folder-watcher" }), {
-        headers: { "Content-Type": "application/json" }
+        headers: { "Content-Type": "application/json" },
       });
     }
 
@@ -109,7 +113,7 @@ export default {
 
     if (url.pathname === "/api/ingest" && request.method === "POST") {
       try {
-        const body = await request.clone().json() as { tenant_id: string };
+        const body = (await request.clone().json()) as { tenant_id: string };
         if (!body.tenant_id) {
           return new Response("Missing tenant_id", { status: 400 });
         }
@@ -126,5 +130,5 @@ export default {
     }
 
     return new Response("Not found", { status: 404 });
-  }
-}
+  },
+};

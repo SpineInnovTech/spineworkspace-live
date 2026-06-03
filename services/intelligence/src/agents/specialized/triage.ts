@@ -46,29 +46,40 @@ You are built entirely in TypeScript. You are the sole cognitive arbiter before 
 
   async execute(task: AgentTask, step: WorkflowStep): Promise<AgentResult> {
     const rawPayload = task.objective; // The incoming data payload
-    
+
     // Step 1: Execute Cognitive Evaluation
-    const evaluation = await step.do(`triage-cognitive-review-${task.taskId}`, async (): Promise<any> => {
-      const result = await this.think([{
-        role: "user",
-        content: `Perform the Triage Cognitive Evaluation on the following incoming payload:\n\nPayload:\n${rawPayload}`
-      }], task);
-      
-      try {
-        const parsed = JSON.parse(result);
-        return parsed;
-      } catch (e) {
-        // Fallback robust JSON extraction
-        const match = result.match(/\{[\s\S]*\}/);
-        if (match) return JSON.parse(match[0]);
-        throw new Error("Triage Agent failed to output structured JSON.");
+    const evaluation = await step.do(
+      `triage-cognitive-review-${task.taskId}`,
+      async (): Promise<any> => {
+        const result = await this.think(
+          [
+            {
+              role: "user",
+              content: `Perform the Triage Cognitive Evaluation on the following incoming payload:\n\nPayload:\n${rawPayload}`,
+            },
+          ],
+          task
+        );
+
+        try {
+          const parsed = JSON.parse(result);
+          return parsed;
+        } catch (e) {
+          // Fallback robust JSON extraction
+          const match = result.match(/\{[\s\S]*\}/);
+          if (match) return JSON.parse(match[0]);
+          throw new Error("Triage Agent failed to output structured JSON.");
+        }
       }
-    });
+    );
 
     // Step 2: Route Based on Governance Decision
     // (This acts as the bridge back to the Continuity Ledger / HITL Queue)
     let finalStatus = "pending_approval";
-    if (evaluation.governance.action === "AUTO_APPROVE" && !evaluation.canonical_review.has_conflict) {
+    if (
+      evaluation.governance.action === "AUTO_APPROVE" &&
+      !evaluation.canonical_review.has_conflict
+    ) {
       finalStatus = "approved";
     } else if (evaluation.governance.action === "REJECT") {
       finalStatus = "rejected";
@@ -76,12 +87,12 @@ You are built entirely in TypeScript. You are the sole cognitive arbiter before 
 
     return {
       agentId: this.agentId,
-      output: { 
+      output: {
         status: finalStatus,
-        evaluation: evaluation 
+        evaluation: evaluation,
       },
       confidence: evaluation.canonical_review.has_conflict ? 0.5 : 0.95,
-      reasoning: evaluation.governance.reasoning
+      reasoning: evaluation.governance.reasoning,
     };
   }
 }

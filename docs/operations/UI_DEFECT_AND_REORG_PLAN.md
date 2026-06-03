@@ -239,7 +239,7 @@ This is a rename/move operation. Use `smartRelocate` to update imports automatic
 | 9    | Add Entity 360 click-through (Phase 2.6)               | Low — add buttons          | 1 hour  |
 | 10   | Build Triage Inbox (Phase 3.1)                         | Medium — new component     | 2 hours |
 | 11   | Build Memory Browser (Phase 3.2)                       | Medium — new component     | 2 hours |
-| 12   | Retheme Twin knowledge surfaces (Phase 2.8)           | Low — CSS only             | 1 hour  |
+| 12   | Retheme Twin knowledge surfaces (Phase 2.8)            | Low — CSS only             | 1 hour  |
 | 13   | Build Knowledge Hub (Phase 3.4)                        | Medium — combines existing | 1 hour  |
 | 14   | Folder reorganization (Phase 4)                        | High — many file moves     | 3 hours |
 

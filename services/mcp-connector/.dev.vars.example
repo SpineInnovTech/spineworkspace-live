@@ -4,9 +4,5 @@
 # SUPABASE_SERVICE_ROLE_KEY=
 # GITHUB_WEBHOOK_SECRET=
 
-# Optional: for testing Figma MCP tools locally
-# Get token from figma.com → Settings → Personal Access Tokens
-FIGMA_ACCESS_TOKEN=your-figma-personal-access-token
-
 # Optional: for /tools and /invoke without JWT (use x-tenant-id with this key)
 # MCP_CONNECTOR_API_KEY=

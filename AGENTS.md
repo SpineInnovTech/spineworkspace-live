@@ -33,6 +33,7 @@ Read that file. This file is the codebase-specific addendum.
    into any file, comment, doc, or log.
 
 3. DO NOT deploy to production without explicit instruction.
+   Deployment pipeline: preview first, then promote to prod. No direct prod deployment.
    Use wrangler deploy only when told to.
    ALWAYS run: unset CLOUDFLARE_API_TOKEN before any wrangler command.
    OAuth session (connect@integratewise.ai) is the correct auth.
@@ -67,13 +68,13 @@ services/
   webhook-ingress← Active Webhook intake membrane (receives Nango/Stripe events).
   folder-watcher← Active Durable Object-backed filesystem event monitor & debouncer.
   continuity    ← Active Session continuity memory edge caching (conversational, org, personal).
-  workflow      ← Active n8n / self-hosted workflow orchestration triggers.
+  workflow      ← Active workflow orchestration triggers (Cloudflare Workers/Queues, NOT n8n).
   billing       ← Active Stripe + Razorpay subscription integration.
   tenants       ← Active Tenant boundaries and RBAC mapping.
   l2            ← Active Entity 360 & high-order cognitive overlay schemas.
   hermes        ← Active Hermes agent runtime utility.
   admin         ← Active admin endpoints and migration control panel.
-  
+
   -- CONSOLIDATED / DEPRECATED IN v3.6 --
   normalizer    ← DEPRECATED (Merged into pipeline)
   spine-v2      ← DEPRECATED (Merged into pipeline)
@@ -113,7 +114,7 @@ CORE MEMORY SUBSTRATE DUAL-WRITE SYNCHRONIZATION (AXIOM LOCKED JUNE 1, 2026):
   The system maintains this dual-write alignment to preserve fully organized corporate memory.
 
 DATA DECOUPLING & ACTIVE MEMORY PLANE:
-  The active operational Memory Plane of IntegrateWise is hosted entirely on Cloudflare 
+  The active operational Memory Plane of IntegrateWise is hosted entirely on Cloudflare
   Edge infrastructure (D1 databases, KV namespaces, and Cloudflare AI Search).
   The Twin Orchestrator (Mind) is sandboxed from raw DB connections and reads memory
   edge-locally from D1/KV/AI Search (MorningContextBuilder).
@@ -234,7 +235,6 @@ org-mem.bookofprojects-integratewise ACTIVE — view projection of memory
 v0-realistic-design-main             ACTIVE — latest realistic design previews (V0)
 extension                            ACTIVE — image creation extension
 chat-vue-main                        ACTIVE — AI chatbot templates & chat app
-n8n                                  ACTIVE — n8n sync & pipelines workflow
 ```
 
 **NEVER delete any of the active operational repositories listed above.**
@@ -253,6 +253,32 @@ Account subdomain: connect-a1b
 Correct pattern:
   unset CLOUDFLARE_API_TOKEN
   wrangler deploy --env production
+```
+
+---
+
+## MCP SERVER AUTHENTICATION & ZERO TRUST (NO OAUTH)
+
+```
+Interactive OAuth is handled exclusively by Cloudflare Zero Trust (Access).
+The MCP server itself does NOT implement native OAuth endpoints.
+
+Why Clients Fail:
+When an external MCP client (like Cursor or Claude Desktop) hits https://mcp.integratewise.ai,
+Cloudflare Access intercepts the request and redirects it to the interactive login HTML page.
+The client tries to parse the response as JSON/SSE and throws:
+"Error fetching OAuth configuration / MCP server does not implement OAuth"
+
+How to Resolve (Service Tokens):
+To bypass the interactive web login, configure your MCP client to send Cloudflare Access Service Token headers:
+
+1. Headers to Include:
+   CF-Access-Client-Id: <your-service-token-client-id>
+   CF-Access-Client-Secret: <your-service-token-client-secret>
+   x-tenant-id: <your-tenant-id>
+
+2. Standard Authentication (Gated behind Zero Trust):
+   Authorization: Bearer <your-mcp-api-key>   (or X-MCP-Key: <key>)
 ```
 
 ---

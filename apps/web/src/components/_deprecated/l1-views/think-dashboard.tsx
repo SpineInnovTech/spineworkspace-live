@@ -1,6 +1,10 @@
 "use client";
 
-import { DashboardLayout, Section, StandardEmptyState } from "@/components/common/layouts/page-layouts";
+import {
+  DashboardLayout,
+  Section,
+  StandardEmptyState,
+} from "@/components/common/layouts/page-layouts";
 import { AlertTriangle, Clock, Activity, ArrowRight, Zap } from "lucide-react";
 import { useEvidence } from "@/components/core/providers/evidence-provider";
 

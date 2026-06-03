@@ -31,28 +31,36 @@ Analyze the customer health data and output a structured JSON briefing:
   async execute(task: AgentTask, step: WorkflowStep): Promise<AgentResult> {
     const rawContext = task.context.health_data || [];
 
-    const briefing = await step.do(`generate-csm-briefing-${task.taskId}`, async (): Promise<any> => {
-      const result = await this.think([{
-        role: "user",
-        content: `Generate a CSM Briefing based on this health data:\n${JSON.stringify(rawContext, null, 2)}`
-      }], task);
-      
-      try {
-        const parsed = JSON.parse(result);
-        return parsed;
-      } catch (e) {
-        const match = result.match(/\{[\s\S]*\}/);
-        if (match) return JSON.parse(match[0]);
-        throw new Error("Failed to parse CSM Briefing");
+    const briefing = await step.do(
+      `generate-csm-briefing-${task.taskId}`,
+      async (): Promise<any> => {
+        const result = await this.think(
+          [
+            {
+              role: "user",
+              content: `Generate a CSM Briefing based on this health data:\n${JSON.stringify(rawContext, null, 2)}`,
+            },
+          ],
+          task
+        );
+
+        try {
+          const parsed = JSON.parse(result);
+          return parsed;
+        } catch (e) {
+          const match = result.match(/\{[\s\S]*\}/);
+          if (match) return JSON.parse(match[0]);
+          throw new Error("Failed to parse CSM Briefing");
+        }
       }
-    });
+    );
 
     // Output is the parsed briefing, which could be routed to views or notification systems
     return {
       agentId: this.agentId,
       output: briefing,
-      confidence: 0.90,
-      reasoning: "Generated daily CSM briefing from health data."
+      confidence: 0.9,
+      reasoning: "Generated daily CSM briefing from health data.",
     };
   }
 }

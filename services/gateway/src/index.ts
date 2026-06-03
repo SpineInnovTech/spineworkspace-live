@@ -35,7 +35,13 @@
 import adminApp from "../../admin/src/index";
 import billingApp from "../../billing/src/index";
 import tenantsApp from "../../tenants/src/index";
-import { resilientFetch, probeService, modelSwitchFetch, DEFAULT_MODEL_CHAIN } from "./lib/resilience";
+import {
+  resilientFetch,
+  probeService,
+  modelSwitchFetch,
+  DEFAULT_MODEL_CHAIN,
+} from "./lib/resilience";
+import { signJWT, verifyJWT, PUBLIC_JWK } from "./lib/jwt";
 
 export interface Env {
   // Consolidated downstream Workers (v3.6: 5 external + L2)
@@ -55,6 +61,7 @@ export interface Env {
   CONNECTOR_STATUS?: KVNamespace;
   SIGNAL_CACHE?: KVNamespace;
   METRICS?: KVNamespace;
+  OAUTH_STATE_KV?: KVNamespace;
   // Secrets
   SUPABASE_URL: string;
   SUPABASE_SERVICE_ROLE_KEY: string;
@@ -69,6 +76,7 @@ export interface Env {
   ENABLE_SIGNALS?: string;
   CF_ACCESS_TEAM_DOMAIN?: string;
   FOLDER_WATCHER?: Fetcher;
+  OAUTH_PRIVATE_KEY?: string;
 }
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -116,6 +124,11 @@ const ROUTES: [string, RouteTarget][] = [
   ["/api/v1/cognitive/insights", "INTELLIGENCE"],
   ["/api/v1/cognitive/audit", "BFF"],
   ["/api/v1/cognitive/agents", "INTELLIGENCE"],
+  // Coda Control Surface routes
+  ["/api/v1/cognitive/memory", "KNOWLEDGE"],
+  ["/api/v1/cognitive/truth", "KNOWLEDGE"],
+  ["/api/v1/cognitive/projects", "KNOWLEDGE"],
+  ["/api/v1/cognitive/status", "KNOWLEDGE"],
   ["/api/v1/l2", "L2"],
   ["/ws", "BFF"],
   ["/sse", "BFF"],
@@ -407,7 +420,12 @@ function routeIntelligenceRequest(request: Request, env: Env): Promise<Response>
     if (isAiRoute) {
       return modelSwitchFetch(env.INTELLIGENCE, rewrittenRequest);
     }
-    return resilientFetch("integratewise-intelligence", env.INTELLIGENCE, rewrittenRequest, getTenantId(request));
+    return resilientFetch(
+      "integratewise-intelligence",
+      env.INTELLIGENCE,
+      rewrittenRequest,
+      getTenantId(request)
+    );
   }
 
   // AI routes: use model fallback chain
@@ -419,7 +437,12 @@ function routeIntelligenceRequest(request: Request, env: Env): Promise<Response>
   if (isAiRoute) {
     return modelSwitchFetch(env.INTELLIGENCE, request);
   }
-  return resilientFetch("integratewise-intelligence", env.INTELLIGENCE, request, getTenantId(request));
+  return resilientFetch(
+    "integratewise-intelligence",
+    env.INTELLIGENCE,
+    request,
+    getTenantId(request)
+  );
 }
 
 function routeBillingRequest(request: Request, env: Env): Promise<Response> {
@@ -661,7 +684,12 @@ function routeConnectorRequest(request: Request, env: Env): Promise<Response> {
       headers: request.headers,
       body: rewrittenMethod === "GET" || rewrittenMethod === "HEAD" ? undefined : request.body,
     });
-    return resilientFetch("integratewise-connector", env.CONNECTOR, rewrittenRequest, getTenantId(request));
+    return resilientFetch(
+      "integratewise-connector",
+      env.CONNECTOR,
+      rewrittenRequest,
+      getTenantId(request)
+    );
   }
 
   return resilientFetch("integratewise-connector", env.CONNECTOR, request, getTenantId(request));
@@ -701,24 +729,511 @@ function routeKnowledgeRequest(request: Request, env: Env): Promise<Response> {
   } else if (rewrittenPath.startsWith("/api/v1/cognitive/memories")) {
     rewrittenPath = rewrittenPath.replace("/api/v1/cognitive/memories", "/v1/knowledge/memories");
   }
+  // Coda Control Surface routes → Knowledge service
+  else if (rewrittenPath.startsWith("/api/v1/cognitive/memory/org")) {
+    rewrittenPath = rewrittenPath.replace("/api/v1/cognitive/memory/org", "/v1/memory/org");
+  } else if (rewrittenPath.startsWith("/api/v1/cognitive/memory/personal")) {
+    rewrittenPath = rewrittenPath.replace(
+      "/api/v1/cognitive/memory/personal",
+      "/v1/memory/personal"
+    );
+  } else if (rewrittenPath.startsWith("/api/v1/cognitive/memory/triage")) {
+    rewrittenPath = rewrittenPath.replace("/api/v1/cognitive/memory/triage", "/v1/memory/triage");
+  } else if (rewrittenPath.startsWith("/api/v1/cognitive/memory/approve")) {
+    rewrittenPath = rewrittenPath.replace("/api/v1/cognitive/memory/approve", "/v1/memory/approve");
+  } else if (rewrittenPath.startsWith("/api/v1/cognitive/memory/archive")) {
+    rewrittenPath = rewrittenPath.replace("/api/v1/cognitive/memory/archive", "/v1/memory/archive");
+  } else if (rewrittenPath.startsWith("/api/v1/cognitive/truth/commit")) {
+    rewrittenPath = rewrittenPath.replace("/api/v1/cognitive/truth/commit", "/v1/truth/commit");
+  } else if (rewrittenPath.startsWith("/api/v1/cognitive/projects")) {
+    rewrittenPath = rewrittenPath.replace("/api/v1/cognitive/projects", "/v1/projects");
+  } else if (rewrittenPath.startsWith("/api/v1/cognitive/status")) {
+    rewrittenPath = rewrittenPath.replace("/api/v1/cognitive/status", "/v1/status");
+  }
 
   if (rewrittenPath !== url.pathname) {
     const rewrittenUrl = new URL(request.url);
     rewrittenUrl.pathname = rewrittenPath;
     const rewrittenRequest = new Request(rewrittenUrl.toString(), request);
-    return resilientFetch("integratewise-knowledge", env.KNOWLEDGE, rewrittenRequest, getTenantId(request));
+    return resilientFetch(
+      "integratewise-knowledge",
+      env.KNOWLEDGE,
+      rewrittenRequest,
+      getTenantId(request)
+    );
   }
 
   return resilientFetch("integratewise-knowledge", env.KNOWLEDGE, request, getTenantId(request));
 }
 
-
 export default {
   async fetch(request: Request, env: Env, _ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
     const path = url.pathname;
+    const hostname = url.hostname;
 
-    // 🌐 DOMAIN ROUTING - All routes on integratewise.ai
+    const allowedOrigins = env.ALLOWED_ORIGINS
+      ? env.ALLOWED_ORIGINS.split(",").map((o) => o.trim())
+      : [];
+    const requestOrigin = request.headers.get("Origin") || "";
+    const corsOrigin = allowedOrigins.includes(requestOrigin)
+      ? requestOrigin
+      : allowedOrigins[0] || "*";
+
+    // 1. Authorization Server (auth.integratewise.ai / auth.integratewise.local)
+    if (hostname.startsWith("auth.integratewise.")) {
+      // CORS preflight for OAuth endpoints
+      if (request.method === "OPTIONS") {
+        return new Response(null, {
+          headers: {
+            "Access-Control-Allow-Origin": "*",
+            "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+            "Access-Control-Allow-Headers": "Content-Type, Authorization, x-tenant-id",
+            "Access-Control-Max-Age": "86400",
+          },
+        });
+      }
+
+      // Serve OAuth metadata
+      if (path === "/.well-known/oauth-authorization-server" || path === "/.well-known/openid-configuration") {
+        const metadata = {
+          issuer: `https://${hostname}`,
+          authorization_endpoint: `https://${hostname}/oauth/authorize`,
+          token_endpoint: `https://${hostname}/oauth/token`,
+          jwks_uri: `https://${hostname}/.well-known/jwks.json`,
+          scopes_supported: [
+            "mcp:tools",
+            "mcp:resources",
+            "tenant:read",
+            "tenant:write",
+            "memory:read",
+            "memory:write",
+          ],
+          response_types_supported: ["code"],
+          grant_types_supported: ["authorization_code", "client_credentials"],
+          token_endpoint_auth_methods_supported: ["client_secret_post", "client_secret_basic"],
+        };
+        return new Response(JSON.stringify(metadata), {
+          headers: {
+            "Content-Type": "application/json",
+            "Access-Control-Allow-Origin": "*",
+          },
+        });
+      }
+
+      // Serve JWKS containing our public key
+      if (path === "/.well-known/jwks.json") {
+        return new Response(JSON.stringify({ keys: [PUBLIC_JWK] }), {
+          headers: {
+            "Content-Type": "application/json",
+            "Access-Control-Allow-Origin": "*",
+          },
+        });
+      }
+
+      // Serve authorize (Consent Form UI)
+      if (path === "/oauth/authorize") {
+        const response_type = url.searchParams.get("response_type");
+        const client_id = url.searchParams.get("client_id");
+        const redirect_uri = url.searchParams.get("redirect_uri");
+        const state = url.searchParams.get("state");
+        const scope = url.searchParams.get("scope") || "";
+
+        if (!redirect_uri) {
+          return new Response("Missing redirect_uri parameter", { status: 400 });
+        }
+
+        // Render beautiful, glassmorphic consent form
+        const html = `
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IntegrateWise - Authorize Access</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Outfit', sans-serif;
+      background: radial-gradient(circle at 50% 50%, #0d0f1a 0%, #05060b 100%);
+      color: #f3f4f6;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      overflow: hidden;
+    }
+    .container {
+      background: rgba(13, 16, 28, 0.45);
+      backdrop-filter: blur(16px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 24px;
+      padding: 40px;
+      width: 420px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+      text-align: center;
+      animation: fadeIn 0.6s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .logo {
+      font-size: 28px;
+      font-weight: 800;
+      background: linear-gradient(135deg, #a78bfa 0%, #6366f1 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 24px;
+      letter-spacing: -0.5px;
+    }
+    h1 {
+      font-size: 22px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      color: #ffffff;
+    }
+    p {
+      color: #9ca3af;
+      font-size: 14px;
+      line-height: 1.5;
+      margin-bottom: 30px;
+    }
+    .scope-box {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 24px;
+      text-align: left;
+    }
+    .scope-title {
+      font-weight: 600;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #818cf8;
+      margin-bottom: 8px;
+    }
+    .scope-item {
+      font-size: 13px;
+      color: #d1d5db;
+      margin: 4px 0;
+      display: flex;
+      align-items: center;
+    }
+    .scope-item::before {
+      content: "•";
+      color: #6366f1;
+      font-weight: bold;
+      display: inline-block;
+      width: 1em;
+      margin-left: 4px;
+    }
+    .input-group {
+      margin-bottom: 24px;
+      text-align: left;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #9ca3af;
+      margin-bottom: 8px;
+    }
+    input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 12px 16px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 14px;
+      transition: all 0.3s;
+    }
+    input:focus {
+      outline: none;
+      border-color: #6366f1;
+      box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
+    }
+    .actions {
+      display: flex;
+      gap: 12px;
+    }
+    button {
+      flex: 1;
+      padding: 14px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-family: inherit;
+    }
+    .btn-approve {
+      background: linear-gradient(135deg, #818cf8 0%, #6366f1 100%);
+      border: none;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+    }
+    .btn-approve:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
+    }
+    .btn-deny {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #9ca3af;
+    }
+    .btn-deny:hover {
+      background: rgba(255, 255, 255, 0.03);
+      color: #f3f4f6;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="logo">IntegrateWise</div>
+    <h1>Authorize MCP Connection</h1>
+    <p>An AI assistant is requesting access to your workspace tools and memory.</p>
+    
+    <form method="POST" action="/oauth/authorize/confirm">
+      <input type="hidden" name="client_id" value="${client_id || ""}">
+      <input type="hidden" name="redirect_uri" value="${redirect_uri}">
+      <input type="hidden" name="state" value="${state || ""}">
+      <input type="hidden" name="scope" value="${scope}">
+      
+      <div class="input-group">
+        <label for="tenant_id">Tenant ID Context</label>
+        <input type="text" id="tenant_id" name="tenant_id" placeholder="e.g. tenant-iw-101" required value="tenant-iw-101">
+      </div>
+      
+      <div class="scope-box">
+        <div class="scope-title">Requested Scopes</div>
+        ${scope.split(" ").filter(Boolean).map(s => `<div class="scope-item">${s}</div>`).join("")}
+      </div>
+      
+      <div class="actions">
+        <button type="button" class="btn-deny" onclick="window.location.href='${redirect_uri}?error=access_denied${state ? `&state=${state}` : ""}'">Cancel</button>
+        <button type="submit" class="btn-approve">Approve Access</button>
+      </div>
+    </form>
+  </div>
+</body>
+</html>
+        `;
+        return new Response(html, {
+          headers: { "Content-Type": "text/html" },
+        });
+      }
+
+      // Handle authorize confirmation (form submit)
+      if (path === "/oauth/authorize/confirm" && request.method === "POST") {
+        const formData = await request.formData();
+        const redirect_uri = formData.get("redirect_uri")?.toString();
+        const state = formData.get("state")?.toString() || "";
+        const tenant_id = formData.get("tenant_id")?.toString();
+        const scope = formData.get("scope")?.toString() || "";
+
+        if (!redirect_uri || !tenant_id) {
+          return new Response("Missing redirect_uri or tenant_id", { status: 400 });
+        }
+
+        // Generate authorization code (valid for 10 minutes)
+        const code = `code_${crypto.randomUUID().replace(/-/g, "")}`;
+        
+        const store = env.OAUTH_STATE_KV || env.SESSIONS;
+        if (store) {
+          const codeData = {
+            tenant_id,
+            scope,
+            expires_at: Date.now() + 10 * 60 * 1000,
+          };
+          await store.put(`oauth_code:${code}`, JSON.stringify(codeData), { expirationTtl: 600 });
+        }
+
+        const redirectUrl = new URL(redirect_uri);
+        redirectUrl.searchParams.set("code", code);
+        if (state) redirectUrl.searchParams.set("state", state);
+
+        return Response.redirect(redirectUrl.toString(), 302);
+      }
+
+      // Handle token exchange
+      if (path === "/oauth/token" && request.method === "POST") {
+        let body: Record<string, string> = {};
+        const contentType = request.headers.get("Content-Type") || "";
+        if (contentType.includes("application/x-www-form-urlencoded")) {
+          const formData = await request.formData();
+          for (const [key, value] of formData.entries()) {
+            body[key] = value.toString();
+          }
+        } else {
+          body = await request.json().catch(() => ({}));
+        }
+
+        const grant_type = body.grant_type;
+        let tenant_id = "";
+        let scope = "";
+
+        if (grant_type === "authorization_code") {
+          const code = body.code;
+          if (!code) {
+            return new Response(JSON.stringify({ error: "invalid_request", error_description: "Missing code" }), {
+              status: 400,
+              headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" },
+            });
+          }
+
+          const store = env.OAUTH_STATE_KV || env.SESSIONS;
+          const cachedRaw = store ? await store.get(`oauth_code:${code}`) : null;
+          if (!cachedRaw) {
+            return new Response(JSON.stringify({ error: "invalid_grant", error_description: "Invalid or expired authorization code" }), {
+              status: 400,
+              headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" },
+            });
+          }
+
+          const cached = JSON.parse(cachedRaw);
+          tenant_id = cached.tenant_id;
+          scope = cached.scope;
+
+          if (store) {
+            await store.delete(`oauth_code:${code}`);
+          }
+        } else if (grant_type === "client_credentials") {
+          tenant_id = request.headers.get("x-tenant-id") || body.tenant_id || "tenant-iw-101";
+          scope = body.scope || "mcp:tools mcp:resources";
+        } else {
+          return new Response(JSON.stringify({ error: "unsupported_grant_type" }), {
+            status: 400,
+            headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" },
+          });
+        }
+
+        // Generate signed JWT RS256 token
+        const expires_in = 3600; // 1 hour
+        const payload = {
+          iss: `https://${hostname}`,
+          aud: `https://${hostname.replace("auth.", "mcp.")}`,
+          sub: "mcp-client",
+          tenant_id,
+          role: "Member",
+          scope,
+          exp: Math.floor(Date.now() / 1000) + expires_in,
+        };
+
+        const access_token = await signJWT(payload, env.OAUTH_PRIVATE_KEY);
+        
+        return new Response(JSON.stringify({
+          access_token,
+          token_type: "Bearer",
+          expires_in,
+          scope,
+        }), {
+          headers: {
+            "Content-Type": "application/json",
+            "Access-Control-Allow-Origin": "*",
+            "Cache-Control": "no-store",
+            "Pragma": "no-cache",
+          },
+        });
+      }
+
+      return new Response("Not Found", { status: 404 });
+    }
+
+    // 2. Protected Resource Server (mcp.integratewise.ai / mcp.integratewise.local)
+    if (hostname.startsWith("mcp.integratewise.")) {
+      // Serve protected resource metadata
+      if (path === "/.well-known/oauth-protected-resource") {
+        const metadata = {
+          resource: `https://${hostname}`,
+          authorization_servers: [
+            `https://${hostname.replace("mcp.", "auth.")}`
+          ],
+          scopes_supported: [
+            "mcp:tools",
+            "mcp:resources",
+            "tenant:read",
+            "tenant:write",
+            "memory:read",
+            "memory:write",
+          ],
+        };
+        return new Response(JSON.stringify(metadata), {
+          headers: {
+            "Content-Type": "application/json",
+            "Access-Control-Allow-Origin": "*",
+          },
+        });
+      }
+
+      // Intercept MCP routes
+      const isMcpPath = 
+        path === "/tools" ||
+        path.startsWith("/tools/") ||
+        path === "/invoke" ||
+        path.startsWith("/invoke") ||
+        path === "/mcp" ||
+        path.startsWith("/mcp/") ||
+        path === "/sessions" ||
+        path.startsWith("/sessions/") ||
+        path === "/config/mcp-server" ||
+        path.startsWith("/config/") ||
+        path.startsWith("/v1/mcp/");
+
+      if (isMcpPath) {
+        const authHeader = request.headers.get("Authorization");
+        if (!authHeader || !authHeader.startsWith("Bearer ")) {
+          return new Response(JSON.stringify({ error: "unauthorized", message: "Bearer token required" }), {
+            status: 401,
+            headers: {
+              "Content-Type": "application/json",
+              "Access-Control-Allow-Origin": corsOrigin,
+              "WWW-Authenticate": `Bearer resource_metadata="https://${hostname}/.well-known/oauth-protected-resource"`,
+            },
+          });
+        }
+
+        const token = authHeader.replace("Bearer ", "");
+        const expectedIssuer = `https://${hostname.replace("mcp.", "auth.")}`;
+        const expectedAudience = `https://${hostname}`;
+
+        const result = await verifyJWT(token, expectedIssuer, expectedAudience);
+        if (!result.valid || !result.payload) {
+          return new Response(JSON.stringify({ error: "invalid_token", message: result.error }), {
+            status: 401,
+            headers: {
+              "Content-Type": "application/json",
+              "Access-Control-Allow-Origin": corsOrigin,
+              "WWW-Authenticate": `Bearer error="invalid_token", error_description="${result.error || "Invalid token"}", resource_metadata="https://${hostname}/.well-known/oauth-protected-resource"`,
+            },
+          });
+        }
+
+        const payload = result.payload;
+
+        // Enrich headers and route to connector
+        const enrichedHeaders = new Headers(request.headers);
+        enrichedHeaders.set("x-tenant-id", payload.tenant_id);
+        enrichedHeaders.set("x-user-id", payload.sub);
+        enrichedHeaders.set("x-user-role", payload.role);
+        enrichedHeaders.set("cf-worker", "integratewise-gateway"); // internal trust assertion
+
+        const enrichedRequest = createForwardRequest(request.url, request, enrichedHeaders);
+        const response = await routeConnectorRequest(enrichedRequest, env);
+        const corsResponse = new Response(response.body, response);
+        corsResponse.headers.set("Access-Control-Allow-Origin", corsOrigin);
+        return corsResponse;
+      }
+    }
+
+    // 3. Regular Domain Routing / API Gateway
     // All routes served from same domain, no split routing needed
     const API_PREFIXES = [
       "/api/",
@@ -749,16 +1264,19 @@ export default {
       if (path === "/debug/env") {
         const supabaseUrl = env.SUPABASE_URL;
         const supabaseKey = env.SUPABASE_SERVICE_ROLE_KEY;
-        return new Response(JSON.stringify({
-          supabase_url_type: typeof supabaseUrl,
-          supabase_url_string: String(supabaseUrl),
-          supabase_url_json: JSON.stringify(supabaseUrl),
-          supabase_key_type: typeof supabaseKey,
-          supabase_key_prefix: supabaseKey ? String(supabaseKey).substring(0, 15) : "null",
-          env_keys: Object.keys(env).filter(k => k.startsWith("SUPABASE")),
-        }), {
-          headers: { "Content-Type": "application/json" },
-        });
+        return new Response(
+          JSON.stringify({
+            supabase_url_type: typeof supabaseUrl,
+            supabase_url_string: String(supabaseUrl),
+            supabase_url_json: JSON.stringify(supabaseUrl),
+            supabase_key_type: typeof supabaseKey,
+            supabase_key_prefix: supabaseKey ? String(supabaseKey).substring(0, 15) : "null",
+            env_keys: Object.keys(env).filter((k) => k.startsWith("SUPABASE")),
+          }),
+          {
+            headers: { "Content-Type": "application/json" },
+          }
+        );
       }
       // Non-API routes return 404 in local dev (no origin to pass through to)
       return new Response("Not Found", { status: 404 });
@@ -872,7 +1390,8 @@ export default {
 
       const results = await Promise.all(
         services.map(async (svc) => {
-          if (!svc.fetcher) return { name: svc.name, healthy: false, error: "binding_not_configured" };
+          if (!svc.fetcher)
+            return { name: svc.name, healthy: false, error: "binding_not_configured" };
           const probe = await probeService(svc.name, svc.fetcher, 3000);
           return {
             name: svc.name,
@@ -1021,7 +1540,10 @@ export default {
       if (!verified) {
         return new Response(JSON.stringify({ error: "Invalid Cloudflare Access Token" }), {
           status: 401,
-          headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": corsOrigin },
+          headers: {
+            "Content-Type": "application/json",
+            "Access-Control-Allow-Origin": corsOrigin,
+          },
         });
       }
       email = verified.email;
@@ -1034,7 +1556,10 @@ export default {
           tenant_id: "tenant-iw-101" as any,
           org_id: "org-iw-001" as any,
           team_id: "team-iw-001" as any,
-          role: (email === "connect@integratewise.ai" || email === "nirmal@integratewise.ai") ? "owner" : "admin"
+          role:
+            email === "connect@integratewise.ai" || email === "nirmal@integratewise.ai"
+              ? "owner"
+              : "admin",
         };
       } else {
         // Query profile for external custom domains
@@ -1044,10 +1569,18 @@ export default {
       // 2. Developer Fallback (Supabase Bearer Token for tests / dev mode)
       const authHeader = request.headers.get("Authorization");
       if (!authHeader?.startsWith("Bearer ")) {
-        return new Response(JSON.stringify({ error: "Unauthorized: Missing Cf-Access-Jwt-Assertion or Bearer token" }), {
-          status: 401,
-          headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": corsOrigin },
-        });
+        return new Response(
+          JSON.stringify({
+            error: "Unauthorized: Missing Cf-Access-Jwt-Assertion or Bearer token",
+          }),
+          {
+            status: 401,
+            headers: {
+              "Content-Type": "application/json",
+              "Access-Control-Allow-Origin": corsOrigin,
+            },
+          }
+        );
       }
 
       const token = authHeader.replace("Bearer ", "");
@@ -1055,14 +1588,16 @@ export default {
       if (!devUser) {
         return new Response(JSON.stringify({ error: "Invalid developer token" }), {
           status: 401,
-          headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": corsOrigin },
+          headers: {
+            "Content-Type": "application/json",
+            "Access-Control-Allow-Origin": corsOrigin,
+          },
         });
       }
       user = { id: devUser.id, email: devUser.email || "" };
       email = user.email || "";
       profile = await fetchProfileById(user.id, env);
     }
-
 
     const profileTenantId = profile?.tenant_id || null;
     const profileOrgId = profile?.org_id || null;
@@ -1097,7 +1632,6 @@ export default {
         headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": corsOrigin },
       });
     }
-
 
     // Rate limit check
     const rateLimitKey = `${tenantId}:${user.id}:${Math.floor(Date.now() / 60000)}`;
@@ -1353,7 +1887,10 @@ interface ZeroTrustPayload {
  */
 async function verifyZeroTrustToken(token: string, env: Env): Promise<ZeroTrustPayload | null> {
   try {
-    const teamDomain = env.CF_ACCESS_TEAM_DOMAIN ? env.CF_ACCESS_TEAM_DOMAIN.replace("https://", "").split(".")[0] : (env.ALLOWED_ORIGINS?.split(",")[0]?.replace("https://", "")?.split(".")[0] || "integratewise");
+    const teamDomain = env.CF_ACCESS_TEAM_DOMAIN
+      ? env.CF_ACCESS_TEAM_DOMAIN.replace("https://", "").split(".")[0]
+      : env.ALLOWED_ORIGINS?.split(",")[0]?.replace("https://", "")?.split(".")[0] ||
+        "integratewise";
     const certsUrl = `https://${teamDomain}.cloudflareaccess.com/cdn-cgi/access/certs`;
 
     const certsRes = await fetch(certsUrl);
@@ -1367,7 +1904,7 @@ async function verifyZeroTrustToken(token: string, env: Env): Promise<ZeroTrustP
     if (parts.length !== 3) return null;
 
     const [headerB64, payloadB64, signatureB64] = parts;
-    
+
     // Decode base64url header and payload safely
     const decodeB64Url = (str: string) => {
       const b64 = str.replace(/-/g, "+").replace(/_/g, "/");
@@ -1426,7 +1963,10 @@ async function verifyZeroTrustToken(token: string, env: Env): Promise<ZeroTrustP
 /**
  * Verify dev fallback Supabase auth token
  */
-async function verifySupabaseDevToken(token: string, env: Env): Promise<{ id: string; email?: string } | null> {
+async function verifySupabaseDevToken(
+  token: string,
+  env: Env
+): Promise<{ id: string; email?: string } | null> {
   try {
     const userResponse = await fetch(`${env.SUPABASE_URL}/auth/v1/user`, {
       headers: {
@@ -1492,4 +2032,3 @@ async function fetchProfileById(id: string, env: Env): Promise<any> {
     return null;
   }
 }
-

@@ -6,31 +6,31 @@
 
 :root {
   /* Page Colors */
-  --color-page-primary: #4154A3;
-  --color-page-accent: #EB4379;
-  --color-page-navy-dark: #1B2544;
+  --color-page-primary: #4154a3;
+  --color-page-accent: #eb4379;
+  --color-page-navy-dark: #1b2544;
   --color-page-slate-dark: #475578;
-  --color-page-slate: #5F6E93;
-  --color-page-slate-light: #7B8AAD;
-  --color-page-gray-blue: #9BA8C2;
-  --color-page-gray-light: #BCC3D4;
-  --color-page-border-primary: #D5DAE5;
-  --color-page-border-light: #E8ECF2;
-  --color-page-surface-hover: #F0F2F7;
-  --color-page-surface-sidebar: #F8FAFC;
-  --color-page-surface-grey: #EDF0F5;
+  --color-page-slate: #5f6e93;
+  --color-page-slate-light: #7b8aad;
+  --color-page-gray-blue: #9ba8c2;
+  --color-page-gray-light: #bcc3d4;
+  --color-page-border-primary: #d5dae5;
+  --color-page-border-light: #e8ecf2;
+  --color-page-surface-hover: #f0f2f7;
+  --color-page-surface-sidebar: #f8fafc;
+  --color-page-surface-grey: #edf0f5;
 
   /* Brand Colors */
-  --color-brand-primary: #4356A9;
-  --color-brand-primary-dark: #232D42;
-  --color-brand-primary-light: #55608C;
-  --color-brand-accent: #EB4F72;
-  --color-brand-accent-dark: #D9637F;
-  --color-brand-accent-light: #F5DFEC;
+  --color-brand-primary: #4356a9;
+  --color-brand-primary-dark: #232d42;
+  --color-brand-primary-light: #55608c;
+  --color-brand-accent: #eb4f72;
+  --color-brand-accent-dark: #d9637f;
+  --color-brand-accent-light: #f5dfec;
 
   /* Semantic Colors */
-  --color-semantic-success: #10B981;
-  --color-semantic-error: #EF4444;
-  --color-semantic-warning: #F59E0B;
-  --color-semantic-info: #3B82F6;
+  --color-semantic-success: #10b981;
+  --color-semantic-error: #ef4444;
+  --color-semantic-warning: #f59e0b;
+  --color-semantic-info: #3b82f6;
 }

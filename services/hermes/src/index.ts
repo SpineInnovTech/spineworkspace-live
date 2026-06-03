@@ -75,7 +75,11 @@ app.get("/", async (c) => {
       { method: "GET", path: "/stream/:taskId", description: "SSE stream of execution status" },
       { method: "POST", path: "/orchestrate", description: "Orchestrate workflow" },
       { method: "POST", path: "/workflows", description: "Deploy n8n workflow" },
-      { method: "PATCH", path: "/workflows/:id/active", description: "Toggle workflow active state" },
+      {
+        method: "PATCH",
+        path: "/workflows/:id/active",
+        description: "Toggle workflow active state",
+      },
       { method: "GET", path: "/tasks/:taskId", description: "Lookup task by ID" },
     ],
     timestamp: new Date().toISOString(),
@@ -141,13 +145,7 @@ app.post("/execute", async (c) => {
     timeoutMs: parsed.data.timeout_ms,
   };
 
-  const task = buildTask(
-    parsed.data.action_id,
-    tenantId,
-    userId,
-    payload,
-    requestId
-  );
+  const task = buildTask(parsed.data.action_id, tenantId, userId, payload, requestId);
 
   // Emit initial status to any connected SSE clients
   c.executionCtx.waitUntil(emitStatus(task, c.env));
@@ -261,7 +259,9 @@ app.post("/orchestrate", async (c) => {
 
 app.post("/workflows", async (c) => {
   const body = await c.req.json().catch(() => ({}));
-  const { workflow } = body as { workflow: { id: string; name: string; active: boolean; nodes: unknown[]; connections: unknown } };
+  const { workflow } = body as {
+    workflow: { id: string; name: string; active: boolean; nodes: unknown[]; connections: unknown };
+  };
 
   if (!workflow) {
     return c.json({ error: "workflow required" }, 400);
@@ -333,7 +333,12 @@ export default {
       const body = message.body as Record<string, unknown>;
 
       if (body.type === "execute_task") {
-        const { task_id, tenant_id, payload, approval_token: _approval_token } = body as {
+        const {
+          task_id,
+          tenant_id,
+          payload,
+          approval_token: _approval_token,
+        } = body as {
           task_id: string;
           tenant_id: string;
           payload: ExecutionPayload;

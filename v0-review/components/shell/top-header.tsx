@@ -1,7 +1,7 @@
-"use client"
+"use client";
 
-import { Search, Bell, RefreshCw } from "lucide-react"
-import Link from "next/link"
+import { Search, Bell, RefreshCw } from "lucide-react";
+import Link from "next/link";
 
 export function TopHeader() {
   return (
@@ -31,8 +31,12 @@ export function TopHeader() {
         }}
       >
         <Search className="h-3.5 w-3.5" style={{ color: "#B8C8C0" }} />
-        <span className="text-xs" style={{ color: "#B8C8C0" }}>Search everything...</span>
-        <span className="ml-auto text-[10px] font-mono" style={{ color: "#DDD8CE" }}>⌘K</span>
+        <span className="text-xs" style={{ color: "#B8C8C0" }}>
+          Search everything...
+        </span>
+        <span className="ml-auto text-[10px] font-mono" style={{ color: "#DDD8CE" }}>
+          ⌘K
+        </span>
       </div>
 
       {/* Right: status + notifications */}
@@ -53,7 +57,9 @@ export function TopHeader() {
             <span className="text-xs font-medium" style={{ color: "#8A6A2A" }}>
               Triage Bot
             </span>
-            <span className="text-[10px]" style={{ color: "#B8A070" }}>3 tasks</span>
+            <span className="text-[10px]" style={{ color: "#B8A070" }}>
+              3 tasks
+            </span>
           </button>
         </Link>
 
@@ -66,14 +72,13 @@ export function TopHeader() {
               border: "1px solid #C0D4C8",
             }}
           >
-            <div
-              className="h-1.5 w-1.5 rounded-full"
-              style={{ background: "#1A3A2A" }}
-            />
+            <div className="h-1.5 w-1.5 rounded-full" style={{ background: "#1A3A2A" }} />
             <span className="text-xs font-medium" style={{ color: "#1A3A2A" }}>
               Twin
             </span>
-            <span className="text-[10px]" style={{ color: "#4A6458" }}>ready</span>
+            <span className="text-[10px]" style={{ color: "#4A6458" }}>
+              ready
+            </span>
           </button>
         </Link>
 
@@ -93,5 +98,5 @@ export function TopHeader() {
         </button>
       </div>
     </header>
-  )
+  );
 }

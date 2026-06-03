@@ -8,16 +8,17 @@ This package contains end-to-end (E2E) tests for the three main data flows:
 
 ## Test Files
 
-| File | Description |
-|------|-------------|
+| File                        | Description                               |
+| --------------------------- | ----------------------------------------- |
 | `src/flows-abc-e2e.test.ts` | Main E2E test suite for Flows A, B, and C |
-| `src/stripe.test.ts` | Stripe integration tests |
+| `src/stripe.test.ts`        | Stripe integration tests                  |
 
 ## Running Tests
 
 ### Prerequisites
 
 1. Set up environment variables:
+
 ```bash
 export GATEWAY_URL="https://your-gateway-url.workers.dev"
 export TEST_TENANT_ID="your-test-tenant-id"
@@ -25,6 +26,7 @@ export TEST_API_KEY="your-test-api-key"
 ```
 
 2. Or create a `.env` file in this package directory:
+
 ```
 GATEWAY_URL=http://localhost:8787
 TEST_TENANT_ID=test-tenant-123
@@ -73,6 +75,7 @@ GATEWAY_URL=https://api.integratewise.com pnpm test
 ## Test Coverage
 
 ### Flow A: Ingestion Pipeline
+
 - ✅ Webhook ingestion from HubSpot, Stripe
 - ✅ Pipeline normalization
 - ✅ Spine storage
@@ -81,6 +84,7 @@ GATEWAY_URL=https://api.integratewise.com pnpm test
 - ✅ Processing metrics
 
 ### Flow B: Knowledge Processing
+
 - ✅ Document ingestion and chunking
 - ✅ Embedding creation
 - ✅ Semantic search
@@ -89,6 +93,7 @@ GATEWAY_URL=https://api.integratewise.com pnpm test
 - ✅ Reprocessing triggers
 
 ### Flow C: AI Content Triage
+
 - ✅ Content submission
 - ✅ Auto-approval for high confidence
 - ✅ Triage queue routing
@@ -99,11 +104,13 @@ GATEWAY_URL=https://api.integratewise.com pnpm test
 - ✅ Notifications
 
 ### Cross-Flow Integration
+
 - ✅ Flow A → B: Document triggers knowledge processing
 - ✅ Flow B → C: AI insights go through triage
 - ✅ Flow C → A: Approved content updates Spine
 
 ### Error Handling
+
 - ✅ Missing tenant ID
 - ✅ Invalid API keys
 - ✅ Malformed payloads
@@ -116,15 +123,17 @@ Example test structure:
 ```typescript
 describe("Feature Name", () => {
   it("should do something", async () => {
-    const payload = { /* test data */ };
-    
+    const payload = {
+      /* test data */
+    };
+
     const response = await apiRequest("/v1/endpoint", {
       method: "POST",
       body: JSON.stringify(payload),
     });
 
     expect(response.status).toBe(200);
-    
+
     const result = await response.json();
     expect(result).toHaveProperty("expectedField");
   });
@@ -134,6 +143,7 @@ describe("Feature Name", () => {
 ## CI/CD Integration
 
 These tests run in GitHub Actions on:
+
 - Every PR to `main`
 - Daily scheduled runs against staging
 - Pre-deployment checks against production

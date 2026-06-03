@@ -20,7 +20,7 @@ The Projection Layer is the bridge that makes one usable by the other.
   - Ingests from all tools and AI sessions through the 8-stage pipeline (Ingest -> Parse -> Extract -> Normalize -> Deduplicate -> Link -> Score -> Write).
 
 - **Projection Layer (Adaptive Relevance)**
-  - Computes *what matters for this user right now*, given their role, department, industry, entitlements, and depth matrix.
+  - Computes _what matters for this user right now_, given their role, department, industry, entitlements, and depth matrix.
   - Applies schema, RBAC, product catalog, and field policies to return a scoped slice of the Spine.
 
 - **Workbench (Operational Closure)**
@@ -59,7 +59,7 @@ Without the cognitive layer, the Workbench becomes an empty, pretty shell.
 - The **Workbench** renders only that slice, plus two special scopes: Org View and Personal View.
 
 **Doctrine:**
-The schema may have 132 combinations. The human must never see 132 views. Each user sees *their* operational reality, not the database.
+The schema may have 132 combinations. The human must never see 132 views. Each user sees _their_ operational reality, not the database.
 
 ---
 

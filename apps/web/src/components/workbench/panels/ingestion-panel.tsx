@@ -43,7 +43,8 @@ export function IngestionPanel() {
     .map((c) => ({
       id: `sync-${c.id}`,
       timestamp: c.last_sync_at!,
-      type: c.status === "failed" || c.status === "error" ? ("govern" as const) : ("ingest" as const),
+      type:
+        c.status === "failed" || c.status === "error" ? ("govern" as const) : ("ingest" as const),
       title: `${c.provider} ${c.status.replace("_", " ")}`,
       description: c.sync_error || `Connector ${c.status}`,
       source: c.provider,
@@ -62,16 +63,24 @@ export function IngestionPanel() {
         />
         <div className="flex-1 grid grid-cols-3 gap-3">
           <div className="p-3 rounded-xl bg-[#F8FAFC] border border-[#E8ECF2]">
-            <div className="text-[9px] text-[#7B8AAD] uppercase font-bold tracking-wider">Connectors</div>
+            <div className="text-[9px] text-[#7B8AAD] uppercase font-bold tracking-wider">
+              Connectors
+            </div>
             <div className="text-[18px] font-bold text-[#1B2544]">{totalCount}</div>
           </div>
           <div className="p-3 rounded-xl bg-[#F8FAFC] border border-[#E8ECF2]">
-            <div className="text-[9px] text-[#7B8AAD] uppercase font-bold tracking-wider">Healthy</div>
+            <div className="text-[9px] text-[#7B8AAD] uppercase font-bold tracking-wider">
+              Healthy
+            </div>
             <div className="text-[18px] font-bold text-[#10B981]">{healthyCount}</div>
           </div>
           <div className="p-3 rounded-xl bg-[#F8FAFC] border border-[#E8ECF2]">
-            <div className="text-[9px] text-[#7B8AAD] uppercase font-bold tracking-wider">Records</div>
-            <div className="text-[18px] font-bold text-[#4154A3]">{totalRecords.toLocaleString()}</div>
+            <div className="text-[9px] text-[#7B8AAD] uppercase font-bold tracking-wider">
+              Records
+            </div>
+            <div className="text-[18px] font-bold text-[#4154A3]">
+              {totalRecords.toLocaleString()}
+            </div>
           </div>
         </div>
       </div>
@@ -81,7 +90,9 @@ export function IngestionPanel() {
         <div className="flex flex-col items-center justify-center py-12 rounded-xl border border-dashed border-[#D5DAE5] bg-[#F8FAFC]">
           <Plug className="w-8 h-8 text-[#D5DAE5] mb-3" />
           <div className="text-[13px] font-semibold text-[#5F6E93]">No connectors configured</div>
-          <div className="text-[11px] text-[#7B8AAD] mt-1">Connect your first tool to see ingestion status</div>
+          <div className="text-[11px] text-[#7B8AAD] mt-1">
+            Connect your first tool to see ingestion status
+          </div>
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -107,7 +118,8 @@ export function IngestionPanel() {
         <div className="flex items-center gap-2 p-3 rounded-lg bg-[#F54476]/5 border border-[#F54476]/20">
           <AlertTriangle className="w-4 h-4 text-[#F54476] shrink-0" />
           <span className="text-[12px] text-[#F54476] font-medium">
-            {failedCount} connector{failedCount > 1 ? "s" : ""} need{failedCount === 1 ? "s" : ""} attention
+            {failedCount} connector{failedCount > 1 ? "s" : ""} need{failedCount === 1 ? "s" : ""}{" "}
+            attention
           </span>
         </div>
       )}

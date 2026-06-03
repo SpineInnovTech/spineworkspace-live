@@ -33,7 +33,11 @@ const ENTITY_TYPES = [
 ] as const;
 
 export function StrategyLeadershipView() {
-  const { data: batch, isLoading, refetch } = useWorkspaceEntitiesBatch([...ENTITY_TYPES], {
+  const {
+    data: batch,
+    isLoading,
+    refetch,
+  } = useWorkspaceEntitiesBatch([...ENTITY_TYPES], {
     limit: 200,
   });
 
@@ -110,7 +114,11 @@ export function StrategyLeadershipView() {
           value={okrs.length ? `${avgOkrProgress}%` : "—"}
           icon={<TrendingUp className="h-4 w-4" />}
           color={
-            avgOkrProgress >= 70 ? "text-green-600" : avgOkrProgress >= 40 ? "text-yellow-600" : "text-red-500"
+            avgOkrProgress >= 70
+              ? "text-green-600"
+              : avgOkrProgress >= 40
+                ? "text-yellow-600"
+                : "text-red-500"
           }
         />
         <MiniKPI
@@ -220,8 +228,12 @@ export function StrategyLeadershipView() {
                   className="flex items-center justify-between py-1.5 border-b last:border-0 text-sm"
                 >
                   <div className="truncate mr-2">
-                    <span className="font-medium">{m.name || m.title || m.milestone_name || "Milestone"}</span>
-                    {m.description && <p className="text-xs text-muted-foreground">{m.description}</p>}
+                    <span className="font-medium">
+                      {m.name || m.title || m.milestone_name || "Milestone"}
+                    </span>
+                    {m.description && (
+                      <p className="text-xs text-muted-foreground">{m.description}</p>
+                    )}
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
                     {m.target_date && (
@@ -251,7 +263,9 @@ export function StrategyLeadershipView() {
                   key={m.id}
                   className="flex items-center justify-between py-1.5 border-b last:border-0 text-sm"
                 >
-                  <span className="truncate mr-2">{m.name || m.title || m.milestone_name || "Milestone"}</span>
+                  <span className="truncate mr-2">
+                    {m.name || m.title || m.milestone_name || "Milestone"}
+                  </span>
                   {m.completed_date && (
                     <span className="text-xs text-muted-foreground shrink-0">
                       {new Date(m.completed_date).toLocaleDateString("en-US", {
@@ -289,8 +303,12 @@ export function StrategyLeadershipView() {
                   className="flex items-center justify-between py-1.5 border-b last:border-0 text-sm"
                 >
                   <div className="truncate mr-2">
-                    <span className="font-medium">{b.title || b.subject || b.name || "Board Update"}</span>
-                    {b.summary && <p className="text-xs text-muted-foreground truncate">{b.summary}</p>}
+                    <span className="font-medium">
+                      {b.title || b.subject || b.name || "Board Update"}
+                    </span>
+                    {b.summary && (
+                      <p className="text-xs text-muted-foreground truncate">{b.summary}</p>
+                    )}
                   </div>
                   {b.date && (
                     <span className="text-xs text-muted-foreground shrink-0">
@@ -317,7 +335,9 @@ export function StrategyLeadershipView() {
                   className="flex items-center justify-between py-1.5 border-b last:border-0 text-sm"
                 >
                   <div className="truncate mr-2">
-                    <span className="font-medium">{ic.title || ic.subject || ic.name || "Investor Comm"}</span>
+                    <span className="font-medium">
+                      {ic.title || ic.subject || ic.name || "Investor Comm"}
+                    </span>
                     {ic.investor_name && (
                       <p className="text-xs text-muted-foreground">{ic.investor_name}</p>
                     )}
@@ -441,7 +461,12 @@ function StatusBadge({ status }: { status?: string }) {
   if (!status) return null;
   const s = status.toLowerCase();
   const color =
-    s === "active" || s === "running" || s === "live" || s === "enabled" || s === "on_track" || s === "achieved"
+    s === "active" ||
+    s === "running" ||
+    s === "live" ||
+    s === "enabled" ||
+    s === "on_track" ||
+    s === "achieved"
       ? "bg-green-100 text-green-700 dark:bg-green-900/20 dark:text-green-400"
       : s === "paused" || s === "pending" || s === "draft" || s === "upcoming"
         ? "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/20 dark:text-yellow-400"

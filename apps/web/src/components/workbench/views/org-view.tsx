@@ -100,7 +100,13 @@ export function OrgView() {
             component: (
               <div className="grid grid-cols-2 gap-3">
                 <HealthRing label="Sales" score={88} size={70} strokeWidth={5} status="healthy" />
-                <HealthRing label="Marketing" score={72} size={70} strokeWidth={5} status="warning" />
+                <HealthRing
+                  label="Marketing"
+                  score={72}
+                  size={70}
+                  strokeWidth={5}
+                  status="warning"
+                />
                 <HealthRing label="CS" score={94} size={70} strokeWidth={5} status="healthy" />
                 <HealthRing label="Finance" score={65} size={70} strokeWidth={5} status="warning" />
               </div>
@@ -214,8 +220,8 @@ export function OrgView() {
                     </span>
                   </div>
                   <p className="text-[11px] text-[#7B8AAD] leading-relaxed mb-3">
-                    Hierarchical doctrine navigation and canon browsing via BookStack.
-                    Integrated reference stage — links open in BookStack instance.
+                    Hierarchical doctrine navigation and canon browsing via BookStack. Integrated
+                    reference stage — links open in BookStack instance.
                   </p>
                   <a
                     href="https://docs.integratewise.io"

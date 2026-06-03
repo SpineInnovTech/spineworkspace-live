@@ -15,7 +15,9 @@ import {
 describe("revenue sync adapters", () => {
   it("syncHubSpot forwards since/cursor for delta-ready fetch", async () => {
     const connector = {
-      getContacts: vi.fn().mockResolvedValue({ results: [{ id: "1", properties: { email: "a@b.com" } }] }),
+      getContacts: vi
+        .fn()
+        .mockResolvedValue({ results: [{ id: "1", properties: { email: "a@b.com" } }] }),
       getCompanies: vi.fn().mockResolvedValue({ results: [] }),
       getDeals: vi.fn().mockResolvedValue({ results: [] }),
     };
@@ -39,7 +41,11 @@ describe("revenue sync adapters", () => {
       getSubscriptions: vi.fn().mockResolvedValue({ data: [] }),
     };
 
-    const result = await syncStripe(connector, { entityType: "account", cursor: "cus_0", since: "2026-01-01T00:00:00.000Z" });
+    const result = await syncStripe(connector, {
+      entityType: "account",
+      cursor: "cus_0",
+      since: "2026-01-01T00:00:00.000Z",
+    });
     expect(connector.getCustomers).toHaveBeenCalledWith({
       limit: 100,
       cursor: "cus_0",
@@ -75,12 +81,18 @@ describe("revenue sync adapters", () => {
   it("syncGmail uses hydrated sync helper with cursor", async () => {
     const connector = {
       getMessagesForSync: vi.fn().mockResolvedValue({
-        messages: [{ id: "m1", threadId: "t1", snippet: "Hi", historyId: "10", labelIds: ["INBOX"] }],
+        messages: [
+          { id: "m1", threadId: "t1", snippet: "Hi", historyId: "10", labelIds: ["INBOX"] },
+        ],
         next_cursor: "cursor_2",
       }),
     };
 
-    const result = await syncGmail(connector, { cursor: "cursor_1", since: "2026-01-01T00:00:00.000Z", limit: 20 });
+    const result = await syncGmail(connector, {
+      cursor: "cursor_1",
+      since: "2026-01-01T00:00:00.000Z",
+      limit: 20,
+    });
     expect(connector.getMessagesForSync).toHaveBeenCalledWith({
       limit: 20,
       cursor: "cursor_1",
@@ -103,7 +115,11 @@ describe("revenue sync adapters", () => {
       }),
     };
 
-    const result = await syncMixpanel(connector, { cursor: "0", since: "2026-01-01T00:00:00.000Z", limit: 1 });
+    const result = await syncMixpanel(connector, {
+      cursor: "0",
+      since: "2026-01-01T00:00:00.000Z",
+      limit: 1,
+    });
     expect(result.entities).toHaveLength(1);
     expect(result.entities[0].entity_type).toBe("interaction_event");
     expect(result.next_cursor).toBe("1");
@@ -112,7 +128,12 @@ describe("revenue sync adapters", () => {
   it("syncGoogleAnalytics maps report rows to interaction entities", async () => {
     const connector = {
       getEventsForSync: vi.fn().mockResolvedValue({
-        rows: [{ dimensionValues: [{ value: "page_view" }, { value: "202601010101" }], metricValues: [{ value: "10" }, { value: "3" }] }],
+        rows: [
+          {
+            dimensionValues: [{ value: "page_view" }, { value: "202601010101" }],
+            metricValues: [{ value: "10" }, { value: "3" }],
+          },
+        ],
         next_cursor: "20",
       }),
     };
@@ -123,30 +144,48 @@ describe("revenue sync adapters", () => {
 
   it("syncPipedrive/syncFreshsales/syncClose/syncChargebee return schema-shaped entities", async () => {
     const pipedrive = {
-      getContacts: vi.fn().mockResolvedValue({ data: [{ id: 1, name: "Person" }], next_cursor: "2" }),
+      getContacts: vi
+        .fn()
+        .mockResolvedValue({ data: [{ id: 1, name: "Person" }], next_cursor: "2" }),
       getAccounts: vi.fn().mockResolvedValue({ data: [] }),
       getDeals: vi.fn().mockResolvedValue({ data: [] }),
     };
     const freshsales = {
-      getContacts: vi.fn().mockResolvedValue({ data: [{ id: 1, first_name: "Fresh", last_name: "Contact" }], next_cursor: "2" }),
+      getContacts: vi.fn().mockResolvedValue({
+        data: [{ id: 1, first_name: "Fresh", last_name: "Contact" }],
+        next_cursor: "2",
+      }),
       getAccounts: vi.fn().mockResolvedValue({ data: [] }),
       getDeals: vi.fn().mockResolvedValue({ data: [] }),
     };
     const close = {
-      getContacts: vi.fn().mockResolvedValue({ data: [{ id: "ct_1", name: "Close Contact" }], next_cursor: "2" }),
+      getContacts: vi
+        .fn()
+        .mockResolvedValue({ data: [{ id: "ct_1", name: "Close Contact" }], next_cursor: "2" }),
       getAccounts: vi.fn().mockResolvedValue({ data: [] }),
       getDeals: vi.fn().mockResolvedValue({ data: [] }),
     };
     const chargebee = {
-      getCustomers: vi.fn().mockResolvedValue({ data: [{ id: "cust_1", email: "a@b.com" }], next_cursor: "2" }),
+      getCustomers: vi
+        .fn()
+        .mockResolvedValue({ data: [{ id: "cust_1", email: "a@b.com" }], next_cursor: "2" }),
       getSubscriptions: vi.fn().mockResolvedValue({ data: [] }),
       getInvoices: vi.fn().mockResolvedValue({ data: [] }),
     };
 
-    const p = await syncPipedrive(pipedrive, { entityType: "contact", since: "2026-01-01T00:00:00.000Z" });
-    const f = await syncFreshsales(freshsales, { entityType: "contact", since: "2026-01-01T00:00:00.000Z" });
+    const p = await syncPipedrive(pipedrive, {
+      entityType: "contact",
+      since: "2026-01-01T00:00:00.000Z",
+    });
+    const f = await syncFreshsales(freshsales, {
+      entityType: "contact",
+      since: "2026-01-01T00:00:00.000Z",
+    });
     const c = await syncClose(close, { entityType: "contact", since: "2026-01-01T00:00:00.000Z" });
-    const cb = await syncChargebee(chargebee, { entityType: "account", since: "2026-01-01T00:00:00.000Z" });
+    const cb = await syncChargebee(chargebee, {
+      entityType: "account",
+      since: "2026-01-01T00:00:00.000Z",
+    });
 
     expect(p.entities[0].source).toBe("pipedrive");
     expect(f.entities[0].source).toBe("freshsales");

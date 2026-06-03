@@ -120,15 +120,19 @@ export class SalesforceConnector extends BaseConnector {
     cursor?: string;
     since?: string;
   }): Promise<{ records: any[]; next_cursor?: string }> {
-    return this.queryObjects("Account", [
-      "Id",
-      "Name",
-      "Industry",
-      "BillingCountry",
-      "NumberOfEmployees",
-      "Website",
-      "LastModifiedDate",
-    ], params);
+    return this.queryObjects(
+      "Account",
+      [
+        "Id",
+        "Name",
+        "Industry",
+        "BillingCountry",
+        "NumberOfEmployees",
+        "Website",
+        "LastModifiedDate",
+      ],
+      params
+    );
   }
 
   async getContacts(params?: {

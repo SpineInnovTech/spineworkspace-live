@@ -117,9 +117,7 @@ export async function getConnectionToken(
   const data = (await res.json()) as NangoConnection;
 
   if (!data.credentials?.access_token) {
-    throw new Error(
-      `[Nango] No access_token in connection ${integrationId}/${connectionId}`
-    );
+    throw new Error(`[Nango] No access_token in connection ${integrationId}/${connectionId}`);
   }
 
   return data.credentials.access_token;

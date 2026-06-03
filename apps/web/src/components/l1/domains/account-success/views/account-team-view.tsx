@@ -25,7 +25,13 @@ interface TeamMember {
 }
 
 function deriveTeamMembers(people: PeopleTeam[]): TeamMember[] {
-  const colors = ["var(--iw-signal-info)", "var(--iw-signal-success)", "#9C27B0", "var(--iw-signal-warning)", "#3b82f6"];
+  const colors = [
+    "var(--iw-signal-info)",
+    "var(--iw-signal-success)",
+    "#9C27B0",
+    "var(--iw-signal-warning)",
+    "#3b82f6",
+  ];
   return people.map((p, i) => ({
     id: p.personId,
     name: p.fullName,
@@ -33,9 +39,18 @@ function deriveTeamMembers(people: PeopleTeam[]): TeamMember[] {
     title: p.role,
     company: "Internal" as const,
     email: p.email,
-    initials: p.fullName.split(" ").map(n => n[0]).join("").slice(0, 2),
-    status: p.activeStatus === "Active" ? "active" as const : "departed" as const,
-    engagement: p.accountCount > 5 ? "high" as const : p.accountCount > 2 ? "medium" as const : "low" as const,
+    initials: p.fullName
+      .split(" ")
+      .map((n) => n[0])
+      .join("")
+      .slice(0, 2),
+    status: p.activeStatus === "Active" ? ("active" as const) : ("departed" as const),
+    engagement:
+      p.accountCount > 5
+        ? ("high" as const)
+        : p.accountCount > 2
+          ? ("medium" as const)
+          : ("low" as const),
     lastContact: "Active",
     keyResponsibilities: [p.department, p.region].filter(Boolean),
     color: colors[i % colors.length],
@@ -73,9 +88,27 @@ export function AccountTeamView() {
   const { data: peopleData, isLoading, error } = useWorkspaceEntities<PeopleTeam>("people_team");
   const teamMembers = useMemo(() => deriveTeamMembers(peopleData), [peopleData]);
 
-  if (isLoading) return <div className="flex items-center justify-center h-64 text-muted-foreground"><Loader2 className="w-6 h-6 animate-spin mr-2" />Loading team...</div>;
-  if (error) return <div className="flex items-center justify-center h-64 text-red-500">Failed to load team data: {error}</div>;
-  if (teamMembers.length === 0) return <div className="flex flex-col items-center justify-center h-64 text-muted-foreground"><Users className="w-8 h-8 mb-2" /><p className="text-lg font-medium">No team members yet</p><p className="text-sm">Connect your HR or CRM data to see team assignments here.</p></div>;
+  if (isLoading)
+    return (
+      <div className="flex items-center justify-center h-64 text-muted-foreground">
+        <Loader2 className="w-6 h-6 animate-spin mr-2" />
+        Loading team...
+      </div>
+    );
+  if (error)
+    return (
+      <div className="flex items-center justify-center h-64 text-red-500">
+        Failed to load team data: {error}
+      </div>
+    );
+  if (teamMembers.length === 0)
+    return (
+      <div className="flex flex-col items-center justify-center h-64 text-muted-foreground">
+        <Users className="w-8 h-8 mb-2" />
+        <p className="text-lg font-medium">No team members yet</p>
+        <p className="text-sm">Connect your HR or CRM data to see team assignments here.</p>
+      </div>
+    );
 
   const internalTeam = teamMembers.filter((m) => m.company === "Internal");
   const clientTeam = teamMembers.filter((m) => m.company === "Client");

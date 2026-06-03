@@ -8,7 +8,9 @@ export interface MemoryShellProps {
 
 export function MemoryShell({ activeProfile }: MemoryShellProps) {
   // Determine default selected section based on active profile
-  const [selectedSection, setSelectedSection] = useState<"org" | "personal_work" | "personal_private">("org");
+  const [selectedSection, setSelectedSection] = useState<
+    "org" | "personal_work" | "personal_private"
+  >("org");
 
   // If user is in WORK view and had "personal_private" selected, we should fallback to work
   if (activeProfile === "WORK" && selectedSection === "personal_private") {
@@ -51,7 +53,7 @@ export function MemoryShell({ activeProfile }: MemoryShellProps) {
             <div className="px-2 mb-3 text-[10px] font-bold text-[#9BA8C2] uppercase tracking-widest">
               Personal Memory
             </div>
-            
+
             <div className="space-y-1">
               {/* Work Role (Always visible) */}
               <button
@@ -94,52 +96,52 @@ export function MemoryShell({ activeProfile }: MemoryShellProps) {
             {selectedSection === "personal_private" && "Personal Profile Memory"}
           </span>
         </div>
-        
+
         <div className="flex-1 overflow-y-auto p-8">
-           <div className="max-w-3xl space-y-6 mx-auto">
-              
-              {/* Example Document Card - Non-tabular format */}
-              <div className="p-8 rounded-2xl border border-[#E8ECF2] bg-white shadow-sm space-y-4 hover:border-[#D5DAE5] transition-colors cursor-pointer group">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2 text-[11px] font-bold text-[#4154A3] uppercase tracking-widest bg-[#4154A3]/10 px-2.5 py-1 rounded-md">
-                    <BookOpen className="w-3.5 h-3.5" />
-                    Verified Insight
-                  </div>
-                  <span className="text-xs font-medium text-[#9BA8C2]">Just now</span>
+          <div className="max-w-3xl space-y-6 mx-auto">
+            {/* Example Document Card - Non-tabular format */}
+            <div className="p-8 rounded-2xl border border-[#E8ECF2] bg-white shadow-sm space-y-4 hover:border-[#D5DAE5] transition-colors cursor-pointer group">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2 text-[11px] font-bold text-[#4154A3] uppercase tracking-widest bg-[#4154A3]/10 px-2.5 py-1 rounded-md">
+                  <BookOpen className="w-3.5 h-3.5" />
+                  Verified Insight
                 </div>
-                
-                <h3 className="text-xl font-bold text-[#1B2544] group-hover:text-[#4154A3] transition-colors">
-                  {selectedSection === "org" && "Company Deployment Architecture"}
-                  {selectedSection === "personal_work" && "Client Communication Preferences"}
-                  {selectedSection === "personal_private" && "Personal Goals & Setup"}
-                </h3>
-                
-                <p className="text-sm text-[#5F6E93] leading-relaxed">
-                  This knowledge is rendered in a document-first, non-tabular view. Instead of sterile rows and columns, 
-                  memory is consumed exactly like a notebook or brief. The system automatically structures the context 
-                  so it feels native and easy to read.
-                </p>
+                <span className="text-xs font-medium text-[#9BA8C2]">Just now</span>
               </div>
 
-              <div className="p-8 rounded-2xl border border-[#E8ECF2] bg-white shadow-sm space-y-4 hover:border-[#D5DAE5] transition-colors cursor-pointer group">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2 text-[11px] font-bold text-emerald-600 uppercase tracking-widest bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-100">
-                    <FileText className="w-3.5 h-3.5" />
-                    Standard Operating Procedure
-                  </div>
-                  <span className="text-xs font-medium text-[#9BA8C2]">2 days ago</span>
+              <h3 className="text-xl font-bold text-[#1B2544] group-hover:text-[#4154A3] transition-colors">
+                {selectedSection === "org" && "Company Deployment Architecture"}
+                {selectedSection === "personal_work" && "Client Communication Preferences"}
+                {selectedSection === "personal_private" && "Personal Goals & Setup"}
+              </h3>
+
+              <p className="text-sm text-[#5F6E93] leading-relaxed">
+                This knowledge is rendered in a document-first, non-tabular view. Instead of sterile
+                rows and columns, memory is consumed exactly like a notebook or brief. The system
+                automatically structures the context so it feels native and easy to read.
+              </p>
+            </div>
+
+            <div className="p-8 rounded-2xl border border-[#E8ECF2] bg-white shadow-sm space-y-4 hover:border-[#D5DAE5] transition-colors cursor-pointer group">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2 text-[11px] font-bold text-emerald-600 uppercase tracking-widest bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-100">
+                  <FileText className="w-3.5 h-3.5" />
+                  Standard Operating Procedure
                 </div>
-                
-                <h3 className="text-xl font-bold text-[#1B2544] group-hover:text-emerald-600 transition-colors">
-                  Handling Escalated Support Tickets
-                </h3>
-                
-                <p className="text-sm text-[#5F6E93] leading-relaxed">
-                  When a tier-1 customer raises a P1 issue, always ping the #escalations channel in Slack first, 
-                  then notify the assigned Account Executive. The SLA for response is strictly 15 minutes.
-                </p>
+                <span className="text-xs font-medium text-[#9BA8C2]">2 days ago</span>
               </div>
-           </div>
+
+              <h3 className="text-xl font-bold text-[#1B2544] group-hover:text-emerald-600 transition-colors">
+                Handling Escalated Support Tickets
+              </h3>
+
+              <p className="text-sm text-[#5F6E93] leading-relaxed">
+                When a tier-1 customer raises a P1 issue, always ping the #escalations channel in
+                Slack first, then notify the assigned Account Executive. The SLA for response is
+                strictly 15 minutes.
+              </p>
+            </div>
+          </div>
         </div>
       </div>
     </div>

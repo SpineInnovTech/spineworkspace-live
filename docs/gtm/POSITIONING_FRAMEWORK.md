@@ -7,7 +7,6 @@
 
 ---
 
-
 ## Canonical Internal Doctrine Guardrail
 
 - User Workbench = the projection-native customer/product shell.
@@ -404,12 +403,12 @@ Guru charges $25/user/month just for approval-gated knowledge articles. Integrat
 
 The pricing maps directly to Twin tiers. TruthLayer is the upgrade trigger from Growth to Command.
 
-|                 | STARTER (No Twin)                                    | GROWTH (Basic Twin)                          | COMMAND (Full Twin + TruthLayer) |
-| --------------- | ---------------------------------------------------- | -------------------------------------------- | -------------------------------- |
-| Account Success | DataSentinel, VaultGuard, ArchitectIQ, TemplateForge | + SuccessPilot, DealDesk                     | + ChurnShield, SuccessCommand    |
-| Business Ops    | ComplianceVault, VendorGuard, PartnerBridge          | + GrowthDesk, HirePilot                      | + FinPulse, OpsCore              |
+|                 | STARTER (No Twin)                                    | GROWTH (Basic Twin)                          | COMMAND (Full Twin + TruthLayer)         |
+| --------------- | ---------------------------------------------------- | -------------------------------------------- | ---------------------------------------- |
+| Account Success | DataSentinel, VaultGuard, ArchitectIQ, TemplateForge | + SuccessPilot, DealDesk                     | + ChurnShield, SuccessCommand            |
+| Business Ops    | ComplianceVault, VendorGuard, PartnerBridge          | + GrowthDesk, HirePilot                      | + FinPulse, OpsCore                      |
 | Personal Space  | WealthPilot, WellnessCore                            | + LearningDesk, RelationshipMap              | + LifeOps + personal knowledge workspace |
-| TruthLayer      | Read-only                                            | Limited write (auto-approve high confidence) | Full TruthLayer                  |
+| TruthLayer      | Read-only                                            | Limited write (auto-approve high confidence) | Full TruthLayer                          |
 
 ### Price Points
 

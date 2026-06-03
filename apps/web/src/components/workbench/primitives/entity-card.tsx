@@ -29,15 +29,23 @@ export function EntityCard({
   actions,
   className,
 }: EntityCardProps) {
-  const healthColor = healthScore && healthScore >= 80 ? "bg-emerald-500" : healthScore && healthScore >= 60 ? "bg-amber-500" : "bg-rose-500";
-  const statusVariant = status === "active" ? "default" : status === "at-risk" ? "destructive" : "secondary";
+  const healthColor =
+    healthScore && healthScore >= 80
+      ? "bg-emerald-500"
+      : healthScore && healthScore >= 60
+        ? "bg-amber-500"
+        : "bg-rose-500";
+  const statusVariant =
+    status === "active" ? "default" : status === "at-risk" ? "destructive" : "secondary";
 
   return (
     <Card className={cn("p-0 gap-0 overflow-hidden", className)}>
       <CardContent className="p-4 flex flex-col gap-3">
         <div className="flex items-start justify-between">
           <div className="flex flex-col gap-0.5">
-            <span className="text-xs text-muted-foreground uppercase tracking-wide">{entityType}</span>
+            <span className="text-xs text-muted-foreground uppercase tracking-wide">
+              {entityType}
+            </span>
             <span className="font-semibold text-sm">{name}</span>
           </div>
           {status && <Badge variant={statusVariant}>{status}</Badge>}
@@ -68,7 +76,9 @@ export function EntityCard({
           <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
             <span>Sources:</span>
             {sources.map((s) => (
-              <span key={s} className="bg-muted px-1.5 py-0.5 rounded">{s}</span>
+              <span key={s} className="bg-muted px-1.5 py-0.5 rounded">
+                {s}
+              </span>
             ))}
           </div>
         )}
@@ -77,7 +87,13 @@ export function EntityCard({
       {actions && actions.length > 0 && (
         <CardFooter className="px-4 py-3 border-t border-[#D5DAE5] flex gap-2">
           {actions.map((a) => (
-            <Button key={a.label} size="sm" variant="outline" className="text-xs h-8" onClick={a.onClick}>
+            <Button
+              key={a.label}
+              size="sm"
+              variant="outline"
+              className="text-xs h-8"
+              onClick={a.onClick}
+            >
               {a.label}
             </Button>
           ))}

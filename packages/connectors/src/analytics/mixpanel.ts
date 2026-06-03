@@ -95,11 +95,7 @@ export class MixpanelConnector extends BaseConnector {
       config.metadata && typeof config.metadata === "object" ? config.metadata : undefined;
     const serviceAccountUser =
       config.serviceAccountUser ||
-      this.pickMetadataString(metadata, [
-        "service_account_user",
-        "serviceAccountUser",
-        "username",
-      ]);
+      this.pickMetadataString(metadata, ["service_account_user", "serviceAccountUser", "username"]);
     const serviceAccountSecret =
       config.serviceAccountSecret ||
       this.pickMetadataString(metadata, [
@@ -527,7 +523,8 @@ export class MixpanelConnector extends BaseConnector {
 
     const exported = await this.exportEvents({ from_date: startDate, to_date: endDate });
     const page = exported.slice(cursorOffset, cursorOffset + limit);
-    const nextCursor = exported.length > cursorOffset + page.length ? String(cursorOffset + page.length) : undefined;
+    const nextCursor =
+      exported.length > cursorOffset + page.length ? String(cursorOffset + page.length) : undefined;
 
     return {
       events: page,

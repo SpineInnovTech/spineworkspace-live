@@ -43,10 +43,7 @@ export function FounderProjectsView() {
   );
   const { data: recs = [], isLoading } = useL2Recommendations(ctx, { status: "pending" });
   const decide = useL2Decide(ctx);
-  const approvals: PendingApproval[] = useMemo(
-    () => recs.map(l2RecToPendingApproval),
-    [recs]
-  );
+  const approvals: PendingApproval[] = useMemo(() => recs.map(l2RecToPendingApproval), [recs]);
   const [selected, setSelected] = useState<PendingApproval | null>(null);
 
   const handleApprove = async (approval: PendingApproval, feedback?: string) => {

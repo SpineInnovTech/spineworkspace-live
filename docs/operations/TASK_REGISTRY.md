@@ -350,12 +350,12 @@ _Last updated: May 28, 2026 (post-Kimi second session — D1 live, intelligence 
 
 ### P16 — Memory Layer Completion
 
-| #   | Status | Task                         | Detail                                                                                               |
-| --- | ------ | ---------------------------- | ---------------------------------------------------------------------------------------------------- |
+| #   | Status | Task                         | Detail                                                                                              |
+| --- | ------ | ---------------------------- | --------------------------------------------------------------------------------------------------- |
 | 69  | ⬜     | `personal_memory` migration  | `spineDb/migrations/20260529_personal_memory.sql` — user-scoped, RLS hard boundary, retention field |
-| 70  | ⬜     | Retention cron               | CF Worker scheduled daily 2AM UTC — D1 cleanup + Spine DB cleanup per plan tier                      |
-| 71  | ⬜     | `memory.propose` MCP tool    | Replace `memory.upsert_org` — all writes go through Triage Bot                                       |
-| 72  | ⬜     | MCP refactor — Spine gateway | Remove `figma.*`, `kb.*`, `coda-proxy`. Add `spine.*`, `signal.*`, `proposal.*`                      |
+| 70  | ⬜     | Retention cron               | CF Worker scheduled daily 2AM UTC — D1 cleanup + Spine DB cleanup per plan tier                     |
+| 71  | ⬜     | `memory.propose` MCP tool    | Replace `memory.upsert_org` — all writes go through Triage Bot                                      |
+| 72  | ⬜     | MCP refactor — Spine gateway | Remove `figma.*`, `kb.*`, `coda-proxy`. Add `spine.*`, `signal.*`, `proposal.*`                     |
 
 ---
 

@@ -1,15 +1,17 @@
-"use client"
+"use client";
 
-import { useOnboarding } from "../onboarding-context"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
-import { CheckCircle, ArrowRight, Sparkles, Loader2, AlertTriangle, Plug } from "lucide-react"
-import { useState, useEffect } from "react"
+import { useOnboarding } from "../onboarding-context";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { CheckCircle, ArrowRight, Sparkles, Loader2, AlertTriangle, Plug } from "lucide-react";
+import { useState, useEffect } from "react";
 
 export default function CompleteStep() {
-  const { data, completeOnboarding } = useOnboarding()
-  const [connectorStatus, setConnectorStatus] = useState<"loading" | "connected" | "failed">("loading")
-  const [connectorError, setConnectorError] = useState<string | null>(null)
+  const { data, completeOnboarding } = useOnboarding();
+  const [connectorStatus, setConnectorStatus] = useState<"loading" | "connected" | "failed">(
+    "loading"
+  );
+  const [connectorError, setConnectorError] = useState<string | null>(null);
 
   useEffect(() => {
     // Try to initialize connectors
@@ -17,31 +19,31 @@ export default function CompleteStep() {
       try {
         // In a real implementation, this would call the API
         // For now, simulate a check
-        const hasConnectors = data.connectedDataSources && data.connectedDataSources.length > 0
-        
+        const hasConnectors = data.connectedDataSources && data.connectedDataSources.length > 0;
+
         if (!hasConnectors) {
-          setConnectorStatus("connected") // No connectors to load is OK
-          return
+          setConnectorStatus("connected"); // No connectors to load is OK
+          return;
         }
 
         // Simulate connector initialization
-        await new Promise(resolve => setTimeout(resolve, 1500))
-        
-        // Simulate occasional failure for demo
-        const shouldFail = Math.random() > 0.7
-        if (shouldFail) {
-          throw new Error("Failed to load connectors")
-        }
-        
-        setConnectorStatus("connected")
-      } catch (err) {
-        setConnectorStatus("failed")
-        setConnectorError(err instanceof Error ? err.message : "Failed to load connectors")
-      }
-    }
+        await new Promise((resolve) => setTimeout(resolve, 1500));
 
-    initConnectors()
-  }, [data.connectedDataSources])
+        // Simulate occasional failure for demo
+        const shouldFail = Math.random() > 0.7;
+        if (shouldFail) {
+          throw new Error("Failed to load connectors");
+        }
+
+        setConnectorStatus("connected");
+      } catch (err) {
+        setConnectorStatus("failed");
+        setConnectorError(err instanceof Error ? err.message : "Failed to load connectors");
+      }
+    };
+
+    initConnectors();
+  }, [data.connectedDataSources]);
 
   return (
     <div className="space-y-8">
@@ -54,7 +56,10 @@ export default function CompleteStep() {
             <CheckCircle className="w-8 h-8" style={{ color: "white" }} />
           </div>
         </div>
-        <h2 className="text-2xl font-bold" style={{ color: "var(--forest)", fontFamily: "var(--font-lora), serif" }}>
+        <h2
+          className="text-2xl font-bold"
+          style={{ color: "var(--forest)", fontFamily: "var(--font-lora), serif" }}
+        >
           You're All Set
         </h2>
         <p className="text-sm" style={{ color: "var(--ink-muted)" }}>
@@ -113,7 +118,7 @@ export default function CompleteStep() {
                   <Loader2 className="w-5 h-5 animate-spin" style={{ color: "var(--forest)" }} />
                 </div>
               ) : connectorStatus === "failed" ? (
-                <div 
+                <div
                   className="w-8 h-8 rounded-full flex items-center justify-center shrink-0"
                   style={{ background: "var(--health-red)" }}
                 >
@@ -129,22 +134,21 @@ export default function CompleteStep() {
               )}
               <div className="flex-1">
                 <p className="text-sm font-medium" style={{ color: "var(--forest)" }}>
-                  {connectorStatus === "loading" 
-                    ? "Initializing connectors..." 
+                  {connectorStatus === "loading"
+                    ? "Initializing connectors..."
                     : connectorStatus === "failed"
-                    ? "Connector initialization failed"
-                    : "Connectors ready"
-                  }
+                      ? "Connector initialization failed"
+                      : "Connectors ready"}
                 </p>
                 <p className="text-xs" style={{ color: "var(--ink-muted)" }}>
-                  {connectorStatus === "loading" 
+                  {connectorStatus === "loading"
                     ? "Setting up your data connections..."
                     : connectorStatus === "failed"
-                    ? connectorError || "Failed to load connectors. You can retry in Account Settings."
-                    : data.connectedDataSources.length > 0
-                    ? `${data.connectedDataSources.length} source(s) connected and ready.`
-                    : "No connectors configured. Add them in Account Settings."
-                  }
+                      ? connectorError ||
+                        "Failed to load connectors. You can retry in Account Settings."
+                      : data.connectedDataSources.length > 0
+                        ? `${data.connectedDataSources.length} source(s) connected and ready.`
+                        : "No connectors configured. Add them in Account Settings."}
                 </p>
               </div>
             </div>
@@ -157,9 +161,9 @@ export default function CompleteStep() {
           onClick={completeOnboarding}
           disabled={connectorStatus === "loading"}
           className="px-8 py-2.5 text-sm font-medium flex items-center gap-2"
-          style={{ 
-            background: connectorStatus === "loading" ? "var(--border)" : "var(--forest)", 
-            color: connectorStatus === "loading" ? "var(--ink-muted)" : "var(--gold)" 
+          style={{
+            background: connectorStatus === "loading" ? "var(--border)" : "var(--forest)",
+            color: connectorStatus === "loading" ? "var(--ink-muted)" : "var(--gold)",
           }}
         >
           {connectorStatus === "loading" ? (
@@ -180,5 +184,5 @@ export default function CompleteStep() {
         </p>
       </div>
     </div>
-  )
+  );
 }

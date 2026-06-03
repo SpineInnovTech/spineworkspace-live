@@ -22,11 +22,7 @@ import { useWorkspaceEntitiesBatch } from "@/hooks/use-workspace-entities";
 
 export function HubHomeView() {
   const navigate = useNavigate();
-  const { data: batch, isLoading } = useWorkspaceEntitiesBatch([
-    "task",
-    "calendar_event",
-    "goal",
-  ]);
+  const { data: batch, isLoading } = useWorkspaceEntitiesBatch(["task", "calendar_event", "goal"]);
 
   const tasks = (batch.task ?? []) as any[];
   const calendarEvents = (batch.calendar_event ?? []) as any[];
@@ -60,7 +56,9 @@ export function HubHomeView() {
     const now = new Date().toISOString();
     return calendarEvents
       .filter((e) => e.start_time > now || e.startTime > now)
-      .sort((a, b) => (a.start_time || a.startTime || "").localeCompare(b.start_time || b.startTime || ""))
+      .sort((a, b) =>
+        (a.start_time || a.startTime || "").localeCompare(b.start_time || b.startTime || "")
+      )
       .slice(0, 5);
   }, [calendarEvents]);
 
@@ -143,8 +141,8 @@ export function HubHomeView() {
                 {highPriorityTasks.length > 0
                   ? `You have ${highPriorityTasks.length} high-priority task${highPriorityTasks.length !== 1 ? "s" : ""} pending. Consider tackling these first to keep your workflow unblocked.`
                   : upcomingEvents.length > 0
-                  ? `You have ${upcomingEvents.length} upcoming event${upcomingEvents.length !== 1 ? "s" : ""}. Review your calendar to prepare agendas and attendees.`
-                  : "Your workspace is clear. Use this time for deep work or connect more tools to see AI-powered insights."}
+                    ? `You have ${upcomingEvents.length} upcoming event${upcomingEvents.length !== 1 ? "s" : ""}. Review your calendar to prepare agendas and attendees.`
+                    : "Your workspace is clear. Use this time for deep work or connect more tools to see AI-powered insights."}
               </p>
               <button
                 type="button"
@@ -203,7 +201,12 @@ export function HubHomeView() {
                         className="h-full transition-all rounded-full"
                         style={{
                           width: `${Math.min(100, goal.progress || 0)}%`,
-                          backgroundColor: goal.progress >= 80 ? "var(--iw-signal-success)" : goal.progress >= 50 ? "var(--iw-warning)" : "var(--iw-signal-info)",
+                          backgroundColor:
+                            goal.progress >= 80
+                              ? "var(--iw-signal-success)"
+                              : goal.progress >= 50
+                                ? "var(--iw-warning)"
+                                : "var(--iw-signal-info)",
                         }}
                       />
                     </div>
@@ -239,32 +242,30 @@ export function HubHomeView() {
               </div>
             ) : (
               <div className="space-y-4">
-                {tasks
-                  .slice(0, 3)
-                  .map((t: any, idx: number) => (
-                    <div key={t.id || idx} className="flex items-start gap-3">
-                      <div
-                        className="w-2 h-2 rounded-full mt-2 shrink-0"
-                        style={{
-                          backgroundColor:
-                            t.status === "Done" || t.status === "done"
-                              ? "var(--iw-signal-success)"
-                              : t.priority === "critical" || t.priority === "high"
+                {tasks.slice(0, 3).map((t: any, idx: number) => (
+                  <div key={t.id || idx} className="flex items-start gap-3">
+                    <div
+                      className="w-2 h-2 rounded-full mt-2 shrink-0"
+                      style={{
+                        backgroundColor:
+                          t.status === "Done" || t.status === "done"
+                            ? "var(--iw-signal-success)"
+                            : t.priority === "critical" || t.priority === "high"
                               ? "var(--iw-signal-critical)"
                               : "var(--iw-signal-info)",
-                        }}
-                      />
-                      <div className="flex-1 min-w-0">
-                        <div className="text-sm font-medium text-white truncate">
-                          {t.title || t.task_name || "Untitled task"}
-                        </div>
-                        <div className="text-xs text-[var(--iw-text-tertiary)]">
-                          {t.status || "todo"} · {t.priority || "medium"} priority
-                          {t.due_date ? ` · due ${t.due_date}` : ""}
-                        </div>
+                      }}
+                    />
+                    <div className="flex-1 min-w-0">
+                      <div className="text-sm font-medium text-white truncate">
+                        {t.title || t.task_name || "Untitled task"}
+                      </div>
+                      <div className="text-xs text-[var(--iw-text-tertiary)]">
+                        {t.status || "todo"} · {t.priority || "medium"} priority
+                        {t.due_date ? ` · due ${t.due_date}` : ""}
                       </div>
                     </div>
-                  ))}
+                  </div>
+                ))}
                 {upcomingEvents.slice(0, 2).map((e: any, idx: number) => (
                   <div key={`evt-${e.id || idx}`} className="flex items-start gap-3">
                     <div

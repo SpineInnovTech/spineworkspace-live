@@ -45,6 +45,7 @@ IntegrateWise connects all the tools a business uses (Salesforce, Zendesk, Strip
 ## PART 2: BRAND IDENTITY
 
 ### Canonical surface doctrine
+
 - User Workbench = projection-native customer/product shell.
 - Twin Workbench = full AI ecosystem surface (skills, knowledge, agents, prompts, conversational library).
 - Governance is embedded at every layer — not a separate workbench.
@@ -63,6 +64,7 @@ IntegrateWise connects all the tools a business uses (Salesforce, Zendesk, Strip
 - Numbers over adjectives
 
 ### Canonical color system
+
 - Ink: `#0C0C0C`
 - Paper: `#F4F0E8`
 - Paper Warm: `#EBE5D8`
@@ -80,12 +82,14 @@ IntegrateWise connects all the tools a business uses (Salesforce, Zendesk, Strip
 - Slate Mid: `#2A4A6A`
 
 ### Canonical typography
+
 - Primary UI / body: Instrument Sans
 - Editorial / hero serif: DM Serif Display
 - Technical / code / IDs: IBM Plex Mono
 - Selective display emphasis: Bebas Neue
 
 ### Application rule
+
 - Forest + Paper governs website, product, doctrine, and Twin / OpenWebUI runtime surfaces.
 - Midnight Executive is investor-deck / fundraising language only.
 - If any older dark runtime palette appears elsewhere in this file, treat it as superseded by the canonical product/system language above.

@@ -1,30 +1,30 @@
 /**
  * Loader Pipeline - Entry Point for ALL Data Ingestion (KT Note §6, §7)
- * 
+ *
  * This is the FIRST STAGE of the mandatory pipeline. ALL data, regardless of source,
  * enters IntegrateWise through this path.
- * 
+ *
  * KT NOTE: "No raw source bypasses the pipeline" (Rule 2)
- * 
+ *
  * DATA FLOWS:
- * 
+ *
  * Flow A (Structured):
  *   Webhook/Poll → Loader (this file) → 8-Stage Pipeline → Normalizer → Spine
- *   
+ *
  * Flow B (Unstructured):
  *   File Upload → Loader → Extraction → Chunking → Knowledge (NOT Spine truth)
- *   
+ *
  * Flow C (AI Sessions):
  *   AI Chat → Triage → Approval → Knowledge UI (NEVER direct to Spine)
- * 
+ *
  * THE 8 STAGES (KT Note §7):
  * See services/normalizer/src/index.ts for full stage documentation
- * 
+ *
  * ADAPTIVE SPINE:
  * - Resolves tenant_id → tenant_spine_config
  * - Restricts entity types and canonical fields to tenant's schema
  * - Schema is Backend IP - Frontend never sees entity_type or field names
- * 
+ *
  * NO BYPASSES:
  * - No connector writes directly to Spine
  * - No raw source updates truth tables directly

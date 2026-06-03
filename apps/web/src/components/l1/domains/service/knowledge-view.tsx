@@ -15,8 +15,8 @@ export function KnowledgeView() {
   }
 
   const articles = data?.items || [];
-  const filtered = articles.filter((a: any) =>
-    !search || a.title?.toLowerCase().includes(search.toLowerCase())
+  const filtered = articles.filter(
+    (a: any) => !search || a.title?.toLowerCase().includes(search.toLowerCase())
   );
 
   return (
@@ -26,7 +26,9 @@ export function KnowledgeView() {
           <BookOpen className="w-5 h-5" />
           Knowledge Base
         </h1>
-        <p className="text-sm text-muted-foreground mt-0.5">Articles, guides, and troubleshooting resources.</p>
+        <p className="text-sm text-muted-foreground mt-0.5">
+          Articles, guides, and troubleshooting resources.
+        </p>
       </div>
 
       <div className="relative max-w-sm">
@@ -45,16 +47,24 @@ export function KnowledgeView() {
           <div className="text-center py-12 text-muted-foreground">No articles found</div>
         ) : (
           filtered.map((article: any) => (
-            <div key={article.id} className="rounded-lg border p-4 hover:shadow-sm transition-shadow cursor-pointer">
+            <div
+              key={article.id}
+              className="rounded-lg border p-4 hover:shadow-sm transition-shadow cursor-pointer"
+            >
               <div className="flex items-start gap-3">
                 <div className="w-8 h-8 rounded bg-blue-50 flex items-center justify-center flex-shrink-0 mt-0.5">
                   <FileText className="w-4 h-4 text-blue-600" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="font-medium">{article.title || "Untitled"}</div>
-                  <p className="text-sm text-muted-foreground mt-0.5 line-clamp-2">{article.summary || article.excerpt || ""}</p>
+                  <p className="text-sm text-muted-foreground mt-0.5 line-clamp-2">
+                    {article.summary || article.excerpt || ""}
+                  </p>
                   <div className="flex items-center gap-3 mt-2 text-xs text-muted-foreground">
-                    <span className="flex items-center gap-1"><FolderOpen className="w-3 h-3" />{article.category || "General"}</span>
+                    <span className="flex items-center gap-1">
+                      <FolderOpen className="w-3 h-3" />
+                      {article.category || "General"}
+                    </span>
                     <span>{article.updatedAt || "—"}</span>
                   </div>
                 </div>

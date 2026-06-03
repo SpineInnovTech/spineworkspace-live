@@ -1,25 +1,25 @@
 export interface MorningBriefing {
   summary: string;
   orgHealthScore: number;
-  healthColor: 'blue' | 'sky' | 'amber' | 'coral';
+  healthColor: "blue" | "sky" | "amber" | "coral";
   activeAgentStatus: string;
   activeAgentTask: string;
 }
 
 export interface PrioritySignal {
   id: string;
-  type: 'overdue' | 'deal' | 'client_risk' | 'approval_pending' | 'memory_event';
+  type: "overdue" | "deal" | "client_risk" | "approval_pending" | "memory_event";
   title: string;
   description: string;
   timestamp: string;
   relatedMemoriesCount: number;
   rulesAppliedCount: number;
-  urgency: 'high' | 'medium' | 'low';
+  urgency: "high" | "medium" | "low";
 }
 
 export interface OvernightChange {
   id: string;
-  category: 'signal' | 'pipeline' | 'memory';
+  category: "signal" | "pipeline" | "memory";
   description: string;
   timestamp: string;
 }
@@ -28,14 +28,14 @@ export interface CalendarEvent {
   id: string;
   time: string;
   title: string;
-  type: 'client' | 'internal' | 'focus';
+  type: "client" | "internal" | "focus";
 }
 
 export interface PriorityAction {
   id: string;
   title: string;
   whyNow: string;
-  urgency: 'critical' | 'high' | 'medium';
+  urgency: "critical" | "high" | "medium";
   due: string;
   involvedTeammates: string[];
   governanceTrace: {
@@ -60,7 +60,7 @@ export interface DecisionPending {
 
 export interface TriageBotInsight {
   id: string;
-  type: 'risk' | 'opportunity' | 'pattern';
+  type: "risk" | "opportunity" | "pattern";
   title: string;
   description: string;
   confidence: number;
@@ -94,7 +94,7 @@ export interface TeammateContribution {
 
 export interface TwinPreparedItem {
   id: string;
-  type: 'email_draft' | 'summary' | 'record_pull';
+  type: "email_draft" | "summary" | "record_pull";
   title: string;
   description: string;
   preview: string;
@@ -104,7 +104,7 @@ export interface ConnectorStatus {
   id: string;
   name: string;
   logo: string;
-  status: 'live' | 'syncing' | 'degraded' | 'offline';
+  status: "live" | "syncing" | "degraded" | "offline";
   latency: string;
   lastSync: string;
 }
@@ -119,11 +119,11 @@ export interface AISkill {
 export interface MemoryRecord {
   id: string;
   title: string;
-  category: 'Decisions' | 'Workflows' | 'Institutional Rules' | 'Preferences';
+  category: "Decisions" | "Workflows" | "Institutional Rules" | "Preferences";
   content: string;
   author: string;
   timestamp: string;
-  governanceState: 'staging' | 'approved' | 'published';
+  governanceState: "staging" | "approved" | "published";
   version: number;
 }
 
@@ -131,7 +131,7 @@ export interface GovernanceEvent {
   id: string;
   action: string;
   operator: string;
-  result: 'approved' | 'rejected' | 'blocked' | 'flagged';
+  result: "approved" | "rejected" | "blocked" | "flagged";
   ruleApplied: string;
   timestamp: string;
   details: string;

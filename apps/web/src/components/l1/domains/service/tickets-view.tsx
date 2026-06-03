@@ -1,5 +1,14 @@
 import { useState } from "react";
-import { Ticket, Search, Filter, Clock, AlertCircle, CheckCircle, Loader2, MoreHorizontal } from "lucide-react";
+import {
+  Ticket,
+  Search,
+  Filter,
+  Clock,
+  AlertCircle,
+  CheckCircle,
+  Loader2,
+  MoreHorizontal,
+} from "lucide-react";
 import { useHydrateDomainTable } from "@/components/core/hydration/use-hydrate-projection";
 import { Badge } from "@/components/ui/badge";
 
@@ -45,9 +54,7 @@ export function TicketsView() {
           <Ticket className="w-5 h-5" />
           Tickets
         </h1>
-        <p className="text-sm text-muted-foreground mt-0.5">
-          Support tickets across all channels.
-        </p>
+        <p className="text-sm text-muted-foreground mt-0.5">Support tickets across all channels.</p>
       </div>
 
       <div className="flex items-center gap-3">
@@ -96,24 +103,39 @@ export function TicketsView() {
               </tr>
             ) : (
               filtered.map((ticket: any) => (
-                <tr key={ticket.id} className="border-t hover:bg-muted/30 cursor-pointer transition-colors">
+                <tr
+                  key={ticket.id}
+                  className="border-t hover:bg-muted/30 cursor-pointer transition-colors"
+                >
                   <td className="px-4 py-3">
-                    <div className="font-medium text-foreground">{ticket.subject || "Untitled"}</div>
-                    <div className="text-xs text-muted-foreground mt-0.5">#{ticket.id?.slice(0, 8)}</div>
+                    <div className="font-medium text-foreground">
+                      {ticket.subject || "Untitled"}
+                    </div>
+                    <div className="text-xs text-muted-foreground mt-0.5">
+                      #{ticket.id?.slice(0, 8)}
+                    </div>
                   </td>
                   <td className="px-4 py-3 text-muted-foreground">{ticket.requester || "—"}</td>
                   <td className="px-4 py-3">
-                    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${STATUS_COLORS[ticket.status] || STATUS_COLORS.open}`}>
+                    <span
+                      className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${STATUS_COLORS[ticket.status] || STATUS_COLORS.open}`}
+                    >
                       {ticket.status || "open"}
                     </span>
                   </td>
                   <td className="px-4 py-3">
-                    <span className={`text-xs font-medium ${PRIORITY_ICONS[ticket.priority] || ""}`}>
+                    <span
+                      className={`text-xs font-medium ${PRIORITY_ICONS[ticket.priority] || ""}`}
+                    >
                       {ticket.priority || "medium"}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-muted-foreground">{ticket.assignee || "Unassigned"}</td>
-                  <td className="px-4 py-3 text-xs text-muted-foreground">{ticket.updatedAt || "—"}</td>
+                  <td className="px-4 py-3 text-muted-foreground">
+                    {ticket.assignee || "Unassigned"}
+                  </td>
+                  <td className="px-4 py-3 text-xs text-muted-foreground">
+                    {ticket.updatedAt || "—"}
+                  </td>
                   <td className="px-4 py-3">
                     <button className="p-1 hover:bg-muted rounded">
                       <MoreHorizontal className="w-4 h-4 text-muted-foreground" />

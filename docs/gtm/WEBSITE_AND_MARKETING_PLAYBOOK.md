@@ -4,7 +4,6 @@
 
 ---
 
-
 ## Canonical Internal Doctrine Guardrail
 
 - User Workbench = the projection-native customer/product shell.
@@ -21,19 +20,19 @@
 
 ### Sitemap
 
-| Page                      | URL                        | Purpose                                      | CTA                            |
-| ------------------------- | -------------------------- | -------------------------------------------- | ------------------------------ |
-| Homepage                  | `/`                        | Hero + value prop + social proof             | "Start Free"                   |
+| Page                      | URL                        | Purpose                                                                     | CTA                            |
+| ------------------------- | -------------------------- | --------------------------------------------------------------------------- | ------------------------------ |
+| Homepage                  | `/`                        | Hero + value prop + social proof                                            | "Start Free"                   |
 | Product — Account Success | `/product/account-success` | User Workbench projections for Accounts Hub, Intelligence Center, Strategic | "Book a Demo"                  |
-| Product — Business Ops    | `/product/bizops`          | User Workbench projections for Ops Cockpit and executive views | "Start Free"                   |
-| Platform                  | `/platform`                | Entity 360, Twin, Identity Resolution, Trust | "See Architecture"             |
-| Solutions                 | `/solutions`               | Industry use cases (SaaS, Finance, SMB, etc) | "See Your Industry"            |
-| Connectors                | `/connectors`              | Searchable grid of 70+ connectors            | "Connect Your Stack"           |
-| Pricing                   | `/pricing`                 | Tier comparison (India, UAE, Enterprise)     | "Start Free" / "Talk to Sales" |
-| Blog                      | `/blog`                    | Thought leadership, tutorials, case studies  | "Subscribe"                    |
-| Docs                      | `/docs`                    | API reference, setup guides, connector docs  | —                              |
-| About                     | `/about`                   | Team, mission, story                         | "Join Us"                      |
-| Security                  | `/security`                | SOC 2, RLS, encryption, compliance           | "Download Whitepaper"          |
+| Product — Business Ops    | `/product/bizops`          | User Workbench projections for Ops Cockpit and executive views              | "Start Free"                   |
+| Platform                  | `/platform`                | Entity 360, Twin, Identity Resolution, Trust                                | "See Architecture"             |
+| Solutions                 | `/solutions`               | Industry use cases (SaaS, Finance, SMB, etc)                                | "See Your Industry"            |
+| Connectors                | `/connectors`              | Searchable grid of 70+ connectors                                           | "Connect Your Stack"           |
+| Pricing                   | `/pricing`                 | Tier comparison (India, UAE, Enterprise)                                    | "Start Free" / "Talk to Sales" |
+| Blog                      | `/blog`                    | Thought leadership, tutorials, case studies                                 | "Subscribe"                    |
+| Docs                      | `/docs`                    | API reference, setup guides, connector docs                                 | —                              |
+| About                     | `/about`                   | Team, mission, story                                                        | "Join Us"                      |
+| Security                  | `/security`                | SOC 2, RLS, encryption, compliance                                          | "Download Whitepaper"          |
 
 ### Homepage Sections (scroll order)
 
