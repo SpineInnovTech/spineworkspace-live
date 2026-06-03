@@ -1,6 +1,6 @@
 /**
  * E2E Tests for Flows A, B, and C
- * 
+ *
  * Flow A: Store Raw → Normalize via Pipeline → Store Spine
  * Flow B: Brain Ingestion → Semantic Processing → Knowledge Storage
  * Flow C: AI Content → Triage → Approval → Publishing
@@ -17,15 +17,12 @@ const TEST_CONFIG = {
 };
 
 // Helper for making authenticated requests
-async function apiRequest(
-  endpoint: string,
-  options: RequestInit = {}
-): Promise<Response> {
+async function apiRequest(endpoint: string, options: RequestInit = {}): Promise<Response> {
   const url = `${TEST_CONFIG.GATEWAY_URL}${endpoint}`;
   const headers = {
     "Content-Type": "application/json",
     "x-tenant-id": TEST_CONFIG.TENANT_ID,
-    "Authorization": `Bearer ${TEST_CONFIG.API_KEY}`,
+    Authorization: `Bearer ${TEST_CONFIG.API_KEY}`,
     ...options.headers,
   };
 
@@ -152,9 +149,9 @@ describe("Flow A: Ingestion Pipeline E2E", () => {
   describe("Pipeline Health", () => {
     it("should return pipeline status", async () => {
       const response = await apiRequest("/v1/pipeline/health");
-      
+
       expect(response.status).toBe(200);
-      
+
       const health = await response.json();
       expect(health).toHaveProperty("status");
       expect(health).toHaveProperty("components");
@@ -162,9 +159,9 @@ describe("Flow A: Ingestion Pipeline E2E", () => {
 
     it("should report processing metrics", async () => {
       const response = await apiRequest("/v1/pipeline/metrics");
-      
+
       expect([200, 404]).toContain(response.status);
-      
+
       if (response.status === 200) {
         const metrics = await response.json();
         expect(metrics).toHaveProperty("processed");
@@ -221,12 +218,10 @@ describe("Flow B: Knowledge Processing E2E", () => {
         const { document_id } = await docResponse.json();
 
         // Check embedding status
-        const statusResponse = await apiRequest(
-          `/v1/knowledge/processing-status/${document_id}`
-        );
+        const statusResponse = await apiRequest(`/v1/knowledge/processing-status/${document_id}`);
 
         expect(statusResponse.status).toBe(200);
-        
+
         const status = await statusResponse.json();
         expect(status).toHaveProperty("status");
         expect(status).toHaveProperty("chunks_processed");
@@ -253,7 +248,7 @@ describe("Flow B: Knowledge Processing E2E", () => {
       if (response.status === 200) {
         const results = await response.json();
         expect(Array.isArray(results)).toBe(true);
-        
+
         if (results.length > 0) {
           expect(results[0]).toHaveProperty("score");
           expect(results[0]).toHaveProperty("content");
@@ -316,9 +311,7 @@ describe("Flow B: Knowledge Processing E2E", () => {
       const feedbackPayload = {
         documentId: "doc-test-001",
         extractionId: "ext-test-001",
-        corrections: [
-          { field: "company_name", original: "Acme", corrected: "Acme Corp" },
-        ],
+        corrections: [{ field: "company_name", original: "Acme", corrected: "Acme Corp" }],
         approved: true,
         rating: 4,
       };
@@ -334,9 +327,7 @@ describe("Flow B: Knowledge Processing E2E", () => {
     it("should trigger reprocessing on feedback", async () => {
       const reprocessPayload = {
         documentId: "doc-test-001",
-        corrections: [
-          { field: "total_amount", original: "100", corrected: "1000" },
-        ],
+        corrections: [{ field: "total_amount", original: "100", corrected: "1000" }],
       };
 
       const response = await apiRequest("/v1/knowledge/reprocess/doc-test-001", {
@@ -464,10 +455,10 @@ describe("Flow C: AI Content Triage E2E", () => {
     it("should approve content from triage queue", async () => {
       // First get pending items
       const pendingResponse = await apiRequest("/v1/triage/pending");
-      
+
       if (pendingResponse.status === 200) {
         const items = await pendingResponse.json();
-        
+
         if (items.length > 0) {
           const triageId = items[0].triage_id;
 
@@ -492,10 +483,10 @@ describe("Flow C: AI Content Triage E2E", () => {
 
     it("should reject content from triage queue", async () => {
       const pendingResponse = await apiRequest("/v1/triage/pending");
-      
+
       if (pendingResponse.status === 200) {
         const items = await pendingResponse.json();
-        
+
         if (items.length > 0) {
           const triageId = items[0].triage_id;
 
@@ -561,13 +552,13 @@ describe("Flow C: AI Content Triage E2E", () => {
     it("should enforce daily auto-approval limits", async () => {
       // Get current stats
       const statsResponse = await apiRequest("/v1/triage/stats");
-      
+
       if (statsResponse.status === 200) {
         const stats = await statsResponse.json();
         expect(stats).toHaveProperty("auto_approved_today");
         expect(stats).toHaveProperty("limit");
         expect(stats).toHaveProperty("remaining");
-        
+
         // Ensure remaining is calculated correctly
         expect(stats.remaining).toBe(stats.limit - stats.auto_approved_today);
       }
@@ -595,11 +586,9 @@ describe("Flow C: AI Content Triage E2E", () => {
 
       if (response.ok) {
         const result = await response.json();
-        
+
         // Check entity linkage
-        const entityResponse = await apiRequest(
-          `/v1/spine/entities/account-acme-123/insights`
-        );
+        const entityResponse = await apiRequest(`/v1/spine/entities/account-acme-123/insights`);
 
         expect([200, 404]).toContain(entityResponse.status);
       }
@@ -655,7 +644,7 @@ describe("Cross-Flow Integration E2E", () => {
 
     if (pipelineResponse.ok) {
       const pipelineResult = await pipelineResponse.json();
-      
+
       // Verify document appears in knowledge system
       const knowledgeResponse = await apiRequest(
         `/v1/knowledge/documents/${pipelineResult.entity_id}/status`
@@ -727,9 +716,7 @@ describe("Cross-Flow Integration E2E", () => {
 
       // If auto-approved, verify it updates Spine
       if (triageResult.status === "auto_approved") {
-        const spineResponse = await apiRequest(
-          `/v1/spine/entities/account-premium-123`
-        );
+        const spineResponse = await apiRequest(`/v1/spine/entities/account-premium-123`);
 
         expect([200, 404]).toContain(spineResponse.status);
       }
@@ -744,7 +731,7 @@ describe("Cross-Flow Integration E2E", () => {
 describe("Error Handling & Edge Cases", () => {
   it("should handle missing tenant ID", async () => {
     const response = await fetch(`${TEST_CONFIG.GATEWAY_URL}/v1/pipeline/health`);
-    
+
     // Should require tenant ID
     expect(response.status).toBe(400);
   });
@@ -753,7 +740,7 @@ describe("Error Handling & Edge Cases", () => {
     const response = await fetch(`${TEST_CONFIG.GATEWAY_URL}/v1/pipeline/health`, {
       headers: {
         "x-tenant-id": TEST_CONFIG.TENANT_ID,
-        "Authorization": "Bearer invalid-key",
+        Authorization: "Bearer invalid-key",
       },
     });
 

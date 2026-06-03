@@ -22,8 +22,18 @@ interface CommandCenterProjection {
 }
 
 const METRIC_CONFIG = [
-  { key: "pipelineChurnRate", label: "Pipeline → Churn", icon: Activity, defaultStatus: "on-track" },
-  { key: "openIncidents", label: "Open Incidents", icon: AlertTriangle, defaultStatus: "attention" },
+  {
+    key: "pipelineChurnRate",
+    label: "Pipeline → Churn",
+    icon: Activity,
+    defaultStatus: "on-track",
+  },
+  {
+    key: "openIncidents",
+    label: "Open Incidents",
+    icon: AlertTriangle,
+    defaultStatus: "attention",
+  },
   { key: "workflowsRunning", label: "Workflows Running", icon: CheckCircle, defaultStatus: "ok" },
   { key: "costVsPlan", label: "Cost vs Plan", icon: TrendingUp, defaultStatus: "on-track" },
 ] as const;
@@ -38,7 +48,11 @@ export function OpsCommandCenterView() {
   useL2Insights(ctx);
   useL2Recommendations(ctx);
 
-  const { data: projection, loading, error } = useHydrateProjection<CommandCenterProjection>("bizops");
+  const {
+    data: projection,
+    loading,
+    error,
+  } = useHydrateProjection<CommandCenterProjection>("bizops");
 
   if (loading) {
     return (
@@ -108,8 +122,13 @@ export function OpsCommandCenterView() {
           {signals.length > 0 ? (
             <div className="space-y-2">
               {signals.map((s: any) => (
-                <div key={s.id} className="flex items-start gap-3 p-2 rounded-md hover:bg-secondary transition-colors">
-                  <Badge variant="secondary" className="text-[10px] mt-0.5">{s.domain || "cross"}</Badge>
+                <div
+                  key={s.id}
+                  className="flex items-start gap-3 p-2 rounded-md hover:bg-secondary transition-colors"
+                >
+                  <Badge variant="secondary" className="text-[10px] mt-0.5">
+                    {s.domain || "cross"}
+                  </Badge>
                   <div>
                     <p className="text-sm font-medium">{s.title}</p>
                     <p className="text-xs text-muted-foreground">{s.description}</p>
@@ -119,7 +138,8 @@ export function OpsCommandCenterView() {
             </div>
           ) : (
             <p className="text-sm text-muted-foreground">
-              No cross-functional signals yet. AI-generated insights will appear here once data flows through the Spine.
+              No cross-functional signals yet. AI-generated insights will appear here once data
+              flows through the Spine.
             </p>
           )}
         </CardContent>

@@ -1808,16 +1808,32 @@ app.get("/v1/workspace/bi/executive", async (c) => {
   const db = c.env.ANALYTICS_DB;
 
   const [deptHealth, execMetrics, founderMetrics, signals, decisions] = await Promise.all([
-    db.prepare("SELECT * FROM bi_department_health WHERE tenant_id = ? ORDER BY health_score DESC")
-      .bind(tenantId).all(),
-    db.prepare("SELECT * FROM bi_executive_metrics WHERE tenant_id = ? ORDER BY metric_name")
-      .bind(tenantId).all(),
-    db.prepare("SELECT * FROM bi_founder_dashboard WHERE tenant_id = ? ORDER BY category, metric_name")
-      .bind(tenantId).all(),
-    db.prepare("SELECT * FROM bi_cross_department_signals WHERE tenant_id = ? AND acknowledged = 0 ORDER BY created_at DESC LIMIT 10")
-      .bind(tenantId).all(),
-    db.prepare("SELECT * FROM bi_strategic_decisions WHERE tenant_id = ? ORDER BY created_at DESC LIMIT 5")
-      .bind(tenantId).all(),
+    db
+      .prepare("SELECT * FROM bi_department_health WHERE tenant_id = ? ORDER BY health_score DESC")
+      .bind(tenantId)
+      .all(),
+    db
+      .prepare("SELECT * FROM bi_executive_metrics WHERE tenant_id = ? ORDER BY metric_name")
+      .bind(tenantId)
+      .all(),
+    db
+      .prepare(
+        "SELECT * FROM bi_founder_dashboard WHERE tenant_id = ? ORDER BY category, metric_name"
+      )
+      .bind(tenantId)
+      .all(),
+    db
+      .prepare(
+        "SELECT * FROM bi_cross_department_signals WHERE tenant_id = ? AND acknowledged = 0 ORDER BY created_at DESC LIMIT 10"
+      )
+      .bind(tenantId)
+      .all(),
+    db
+      .prepare(
+        "SELECT * FROM bi_strategic_decisions WHERE tenant_id = ? ORDER BY created_at DESC LIMIT 5"
+      )
+      .bind(tenantId)
+      .all(),
   ]);
 
   return c.json({
@@ -1839,10 +1855,18 @@ app.get("/v1/workspace/bi/founder", async (c) => {
   const db = c.env.ANALYTICS_DB;
 
   const [metrics, signals] = await Promise.all([
-    db.prepare("SELECT * FROM bi_founder_dashboard WHERE tenant_id = ? ORDER BY category, metric_name")
-      .bind(tenantId).all(),
-    db.prepare("SELECT * FROM bi_cross_department_signals WHERE tenant_id = ? AND severity IN ('high', 'critical') AND acknowledged = 0 ORDER BY created_at DESC LIMIT 5")
-      .bind(tenantId).all(),
+    db
+      .prepare(
+        "SELECT * FROM bi_founder_dashboard WHERE tenant_id = ? ORDER BY category, metric_name"
+      )
+      .bind(tenantId)
+      .all(),
+    db
+      .prepare(
+        "SELECT * FROM bi_cross_department_signals WHERE tenant_id = ? AND severity IN ('high', 'critical') AND acknowledged = 0 ORDER BY created_at DESC LIMIT 5"
+      )
+      .bind(tenantId)
+      .all(),
   ]);
 
   const grouped = (metrics.results || []).reduce((acc: any, m: any) => {
@@ -1867,8 +1891,10 @@ app.get("/v1/workspace/bi/department/:dept", async (c) => {
   const department = c.req.param("dept");
   const db = c.env.ANALYTICS_DB;
 
-  const dept = await db.prepare("SELECT * FROM bi_department_health WHERE tenant_id = ? AND department = ?")
-    .bind(tenantId, department).first();
+  const dept = await db
+    .prepare("SELECT * FROM bi_department_health WHERE tenant_id = ? AND department = ?")
+    .bind(tenantId, department)
+    .first();
 
   if (!dept) {
     return c.json({ error: "Department not found" }, 404);
@@ -1889,9 +1915,12 @@ app.get("/v1/workspace/bi/signals", async (c) => {
   const acknowledged = c.req.query("acknowledged") || "0";
   const db = c.env.ANALYTICS_DB;
 
-  const signals = await db.prepare(
-    "SELECT * FROM bi_cross_department_signals WHERE tenant_id = ? AND acknowledged = ? ORDER BY created_at DESC LIMIT 20"
-  ).bind(tenantId, acknowledged).all();
+  const signals = await db
+    .prepare(
+      "SELECT * FROM bi_cross_department_signals WHERE tenant_id = ? AND acknowledged = ? ORDER BY created_at DESC LIMIT 20"
+    )
+    .bind(tenantId, acknowledged)
+    .all();
 
   return c.json({
     tenant_id: tenantId,
@@ -1908,8 +1937,12 @@ app.post("/v1/workspace/bi/signals/:id/ack", async (c) => {
   const signalId = c.req.param("id");
   const db = c.env.ANALYTICS_DB;
 
-  await db.prepare("UPDATE bi_cross_department_signals SET acknowledged = 1 WHERE id = ? AND tenant_id = ?")
-    .bind(signalId, tenantId).run();
+  await db
+    .prepare(
+      "UPDATE bi_cross_department_signals SET acknowledged = 1 WHERE id = ? AND tenant_id = ?"
+    )
+    .bind(signalId, tenantId)
+    .run();
 
   return c.json({ success: true, signal_id: signalId, acknowledged: true });
 });
@@ -1932,7 +1965,10 @@ app.get("/v1/workspace/bi/decisions", async (c) => {
 
   query += " ORDER BY created_at DESC LIMIT 20";
 
-  const decisions = await db.prepare(query).bind(...params).all();
+  const decisions = await db
+    .prepare(query)
+    .bind(...params)
+    .all();
 
   return c.json({
     tenant_id: tenantId,

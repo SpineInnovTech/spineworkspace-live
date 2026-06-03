@@ -51,7 +51,11 @@ export interface TeamsMessage {
   };
   subject?: string;
   importance?: "normal" | "high" | "urgent";
-  mentions?: Array<{ id: number; mentionText: string; mentioned: { user: { id: string; displayName: string } } }>;
+  mentions?: Array<{
+    id: number;
+    mentionText: string;
+    mentioned: { user: { id: string; displayName: string } };
+  }>;
   attachments?: Array<{
     id: string;
     contentType: string;
@@ -134,8 +138,10 @@ export class MicrosoftTeamsConnector extends BaseConnector {
       (error) => {
         const status = error.response?.status;
         const msg = error.response?.data?.error?.message || error.message;
-        if (status === 401) throw new ConnectorError("Invalid or expired Microsoft access token", error);
-        if (status === 403) throw new ConnectorError(`Microsoft Graph permission denied: ${msg}`, error);
+        if (status === 401)
+          throw new ConnectorError("Invalid or expired Microsoft access token", error);
+        if (status === 403)
+          throw new ConnectorError(`Microsoft Graph permission denied: ${msg}`, error);
         if (status === 404) throw new ConnectorError(`Microsoft resource not found: ${msg}`, error);
         if (status === 429) {
           const retryAfter = error.response?.headers?.["retry-after"];
@@ -261,10 +267,9 @@ export class MicrosoftTeamsConnector extends BaseConnector {
     params?: { $top?: number; $skip?: number }
   ): Promise<GraphListResponse<TeamsMessage>> {
     try {
-      const response = await this.client.get(
-        `/teams/${teamId}/channels/${channelId}/messages`,
-        { params: { $top: params?.$top || 50, ...params } }
-      );
+      const response = await this.client.get(`/teams/${teamId}/channels/${channelId}/messages`, {
+        params: { $top: params?.$top || 50, ...params },
+      });
       return response.data;
     } catch (error) {
       throw new ConnectorError(`Failed to get messages for channel ${channelId}`, error);
@@ -295,10 +300,9 @@ export class MicrosoftTeamsConnector extends BaseConnector {
     contentType: "text" | "html" = "text"
   ): Promise<TeamsMessage> {
     try {
-      const response = await this.client.post(
-        `/teams/${teamId}/channels/${channelId}/messages`,
-        { body: { content, contentType } }
-      );
+      const response = await this.client.post(`/teams/${teamId}/channels/${channelId}/messages`, {
+        body: { content, contentType },
+      });
       return response.data;
     } catch (error) {
       throw new ConnectorError(`Failed to send message to channel ${channelId}`, error);
@@ -326,7 +330,10 @@ export class MicrosoftTeamsConnector extends BaseConnector {
   // ---------------------------------------------------------------------------
   // Chats (1:1 and Group)
   // ---------------------------------------------------------------------------
-  async getChats(params?: { $top?: number; $skip?: number }): Promise<GraphListResponse<TeamsChat>> {
+  async getChats(params?: {
+    $top?: number;
+    $skip?: number;
+  }): Promise<GraphListResponse<TeamsChat>> {
     try {
       const response = await this.client.get("/me/chats", {
         params: { $top: params?.$top || 50, ...params },
@@ -351,7 +358,11 @@ export class MicrosoftTeamsConnector extends BaseConnector {
     }
   }
 
-  async sendChatMessage(chatId: string, content: string, contentType: "text" | "html" = "text"): Promise<TeamsMessage> {
+  async sendChatMessage(
+    chatId: string,
+    content: string,
+    contentType: "text" | "html" = "text"
+  ): Promise<TeamsMessage> {
     try {
       const response = await this.client.post(`/chats/${chatId}/messages`, {
         body: { content, contentType },
@@ -375,7 +386,9 @@ export class MicrosoftTeamsConnector extends BaseConnector {
       const response = await this.client.get("/users", {
         params: {
           $top: params?.$top || 100,
-          $select: params?.$select || "id,displayName,mail,userPrincipalName,jobTitle,department,accountEnabled",
+          $select:
+            params?.$select ||
+            "id,displayName,mail,userPrincipalName,jobTitle,department,accountEnabled",
           ...params,
         },
       });
@@ -426,6 +439,8 @@ export class MicrosoftTeamsConnector extends BaseConnector {
   }
 }
 
-export function createMicrosoftTeamsConnector(config: MicrosoftTeamsConfig): MicrosoftTeamsConnector {
+export function createMicrosoftTeamsConnector(
+  config: MicrosoftTeamsConfig
+): MicrosoftTeamsConnector {
   return new MicrosoftTeamsConnector(config);
 }

@@ -2,12 +2,7 @@
 
 import { useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import {
-  Briefcase,
-  Building2,
-  MessageSquare,
-  Shield,
-} from "lucide-react";
+import { Briefcase, Building2, MessageSquare, Shield } from "lucide-react";
 import { DepartmentWorkbench } from "@/components/workbench/department-workbench";
 import { OrgView } from "@/components/workbench/views/org-view";
 import { GovernancePanel } from "@/components/workbench/primitives";
@@ -143,9 +138,7 @@ export function WorkShell({
               className="p-6"
             >
               <div className="max-w-4xl mx-auto space-y-6">
-                <h2 className="text-lg font-semibold text-[#1B2544]">
-                  Governance Workbench
-                </h2>
+                <h2 className="text-lg font-semibold text-[#1B2544]">Governance Workbench</h2>
                 <GovernancePanel
                   items={governanceItems}
                   onApprove={(id) => approve({ id })}
@@ -219,12 +212,8 @@ function OperationalConversations() {
   return (
     <div className="max-w-3xl mx-auto space-y-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-lg font-semibold text-[#1B2544]">
-          Operational Conversations
-        </h2>
-        <span className="text-[11px] text-[#7B8AAD]">
-          Live chat is in the Twin sidebar →
-        </span>
+        <h2 className="text-lg font-semibold text-[#1B2544]">Operational Conversations</h2>
+        <span className="text-[11px] text-[#7B8AAD]">Live chat is in the Twin sidebar →</span>
       </div>
 
       {threads.map((thread) => (
@@ -233,14 +222,10 @@ function OperationalConversations() {
           className="w-full text-left p-4 rounded-xl bg-white border border-[#E8ECF2] hover:border-[#D5DAE5] hover:shadow-sm transition-all"
         >
           <div className="flex items-center justify-between mb-2">
-            <span className="text-[13px] font-semibold text-[#1B2544]">
-              {thread.title}
-            </span>
+            <span className="text-[13px] font-semibold text-[#1B2544]">{thread.title}</span>
             <span className="text-[11px] text-[#7B8AAD]">{thread.time}</span>
           </div>
-          <p className="text-[12px] text-[#5F6E93] line-clamp-1 mb-1">
-            {thread.lastMessage}
-          </p>
+          <p className="text-[12px] text-[#5F6E93] line-clamp-1 mb-1">{thread.lastMessage}</p>
           <div className="flex items-center gap-1.5">
             {thread.participants.map((p) => (
               <span

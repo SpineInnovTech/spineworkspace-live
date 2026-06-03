@@ -4,10 +4,10 @@
 
 The Digital Twin reads from **two memory substrates** depending on context:
 
-| Scope      | Database Pattern               | Contents                                    |
-|------------|--------------------------------|---------------------------------------------|
-| `personal` | `iw_mem_personal_{userId}`     | Private twin chats, personal notes, drafts  |
-| `org`      | `iw_mem_org_{tenantId}`        | Shared decisions, governance, ops memory    |
+| Scope      | Database Pattern           | Contents                                   |
+| ---------- | -------------------------- | ------------------------------------------ |
+| `personal` | `iw_mem_personal_{userId}` | Private twin chats, personal notes, drafts |
+| `org`      | `iw_mem_org_{tenantId}`    | Shared decisions, governance, ops memory   |
 
 ## Routing Logic
 
@@ -18,7 +18,7 @@ const result = routeTwinMemory({
   requestedScope: "personal", // from UI toggle or intent classifier
   userId: "usr_abc123",
   tenantId: "tenant_xyz789",
-  currentScope: "org",        // last known scope for this session
+  currentScope: "org", // last known scope for this session
 });
 
 // result.namespace.dbName  → "iw_mem_personal_usr_abc123"
@@ -47,6 +47,7 @@ const result = routeTwinMemory({
 ### 1. `POST /v1/twin/chat` (cognitive-brain.ts)
 
 Current request body:
+
 ```json
 {
   "message": "...",
@@ -57,6 +58,7 @@ Current request body:
 ```
 
 **Proposed addition**:
+
 ```json
 {
   "message": "...",
@@ -68,6 +70,7 @@ Current request body:
 ```
 
 In the chat handler:
+
 ```typescript
 const memoryContext = body.memory_context || "org";
 const { namespace, switched } = routeTwinMemory({
@@ -81,7 +84,9 @@ const store = new ContinuityObjectStore(couchClient);
 const memories = await store.recent(namespace.scope, namespace.subjectId, { limit: 10 });
 
 // Inject into system prompt
-const memoryBlock = memories.map(m => `- [${m.type}] ${m.domain}: ${JSON.stringify(m.content).slice(0, 200)}`).join("\n");
+const memoryBlock = memories
+  .map((m) => `- [${m.type}] ${m.domain}: ${JSON.stringify(m.content).slice(0, 200)}`)
+  .join("\n");
 ```
 
 ### 2. `GET /v1/twin/memories`
@@ -115,14 +120,14 @@ const recentObjects = await store.recent(namespace.scope, namespace.subjectId, {
 
 ## Schema Mapping
 
-| Twin Chat Memory Block | Continuity Object Type        |
-|------------------------|-------------------------------|
-| Recent decisions       | `governance-outcome`          |
-| Active workflows       | `operational-realization`     |
-| Deployment status      | `deployment-lineage`          |
-| Customer health        | `customer-continuity-state`   |
-| Strategic themes       | `organizational-synthesis`    |
-| State transitions      | `continuity-transition`       |
+| Twin Chat Memory Block | Continuity Object Type      |
+| ---------------------- | --------------------------- |
+| Recent decisions       | `governance-outcome`        |
+| Active workflows       | `operational-realization`   |
+| Deployment status      | `deployment-lineage`        |
+| Customer health        | `customer-continuity-state` |
+| Strategic themes       | `organizational-synthesis`  |
+| State transitions      | `continuity-transition`     |
 
 ## Implementation Priority
 

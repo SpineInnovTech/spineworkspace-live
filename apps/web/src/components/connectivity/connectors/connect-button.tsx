@@ -55,7 +55,9 @@ export function ConnectButton({
         // Redirect to provider's OAuth consent page
         window.location.href = result.authUrl;
       } else if (result && result.authReady === false) {
-        console.warn(`[ConnectButton] OAuth not ready for ${provider}: ${result.message || "coming soon"}`);
+        console.warn(
+          `[ConnectButton] OAuth not ready for ${provider}: ${result.message || "coming soon"}`
+        );
       }
     } catch (err: any) {
       console.error(`[ConnectButton] Failed to initiate OAuth for ${provider}:`, err);

@@ -1,14 +1,14 @@
 /**
  * useSchemaDashboard Hook
- * 
+ *
  * Fetches schema-driven dashboard data from BFF.
  * The BFF transforms technical schema names to organic UI labels.
- * 
+ *
  * PRINCIPLE: Frontend NEVER sees entity_type or field names.
  * Only organic labels flow to the UI.
  */
 
-import { useQuery } from '@tanstack/react-query';
+import { useQuery } from "@tanstack/react-query";
 
 // Types matching BFF response
 interface BFFDashboardResponse {
@@ -58,7 +58,7 @@ interface UseSchemaDashboardOptions {
 
 /**
  * Fetch dashboard data from BFF
- * 
+ *
  * The BFF:
  * 1. Reads tenant schema from cache/database
  * 2. Fetches entities from Spine
@@ -74,17 +74,17 @@ async function fetchDashboard(
     department,
     tenant_id: tenantId,
   });
-  
+
   if (section) {
-    params.set('section', section);
+    params.set("section", section);
   }
 
   const response = await fetch(
     `${import.meta.env.VITE_API_BASE_URL}/bff/v1/dashboard?${params.toString()}`,
     {
       headers: {
-        'Content-Type': 'application/json',
-        'x-tenant-id': tenantId,
+        "Content-Type": "application/json",
+        "x-tenant-id": tenantId,
       },
     }
   );
@@ -98,14 +98,14 @@ async function fetchDashboard(
 
 /**
  * Hook for schema-driven dashboard data
- * 
+ *
  * Usage:
  * ```tsx
- * const { view, isLoading, error } = useSchemaDashboard({ 
- *   tenantId: 'xxx', 
- *   department: 'CUSTOMER_SUCCESS' 
+ * const { view, isLoading, error } = useSchemaDashboard({
+ *   tenantId: 'xxx',
+ *   department: 'CUSTOMER_SUCCESS'
  * });
- * 
+ *
  * return <SchemaDashboard view={view} isLoading={isLoading} />;
  * ```
  */
@@ -113,7 +113,7 @@ export function useSchemaDashboard(options: UseSchemaDashboardOptions) {
   const { tenantId, department, section, refreshInterval = 30000, enabled = true } = options;
 
   const query = useQuery({
-    queryKey: ['schema-dashboard', tenantId, department, section],
+    queryKey: ["schema-dashboard", tenantId, department, section],
     queryFn: () => fetchDashboard(tenantId, department, section),
     enabled: enabled && !!tenantId && !!department,
     refetchInterval: refreshInterval,

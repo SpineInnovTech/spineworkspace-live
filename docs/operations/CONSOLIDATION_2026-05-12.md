@@ -14,7 +14,7 @@
 | ----------------------------- | --------------------- | -------------- | ------------------------------------------------------ |
 | `integratewise-mcp-connector` | HTTP (CF Worker)      | ✅ Connected   | 12 tools: kb._, figma._                                |
 | `google-workspace`            | Stdio (npx)           | 🔄 Reconnected | Needs `@dguido/google-workspace-mcp` — verify env vars |
-| `spineDb`                    | Stdio (npx)           | 🔄 Reconnected | `@spineDb/mcp-server-spineDb@latest`                 |
+| `spineDb`                     | Stdio (npx)           | 🔄 Reconnected | `@spineDb/mcp-server-spineDb@latest`                   |
 | `coda`                        | **NEW — Stdio (npx)** | ✅ Added       | `coda-mcp` npm package (fix for HTTP 401)              |
 
 ### Coda Fix Applied

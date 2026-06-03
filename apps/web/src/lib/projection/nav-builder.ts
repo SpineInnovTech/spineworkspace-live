@@ -50,11 +50,15 @@ const INTELLIGENCE_MODULE_IDS = new Set([
   "analytics",
 ]);
 
-function categorizeModule(mod: ProjectedModule, userDept: string): "primary" | "crossDept" | "system" | "intelligence" | "personal" {
+function categorizeModule(
+  mod: ProjectedModule,
+  userDept: string
+): "primary" | "crossDept" | "system" | "intelligence" | "personal" {
   if (mod.id.includes("personal") || mod.path.startsWith("/personal")) return "personal";
   if (SYSTEM_MODULE_IDS.has(mod.id)) return "system";
   if (INTELLIGENCE_MODULE_IDS.has(mod.id)) return "intelligence";
-  if (mod.entityTypes.some((et) => et.startsWith(userDept)) || mod.id.includes(userDept)) return "primary";
+  if (mod.entityTypes.some((et) => et.startsWith(userDept)) || mod.id.includes(userDept))
+    return "primary";
   return "crossDept";
 }
 
@@ -68,7 +72,10 @@ function getDepthBadge(depth: number): string | undefined {
 
 // ─── Nav Item Builder ────────────────────────────────────────────────────────
 
-function buildNavItem(mod: ProjectedModule, userDept: string): {
+function buildNavItem(
+  mod: ProjectedModule,
+  userDept: string
+): {
   id: string;
   label: string;
   path: string;
@@ -193,7 +200,10 @@ export function buildPersonalNavSections(projection: ProjectionResult): NavSecti
   const { modules, user } = projection;
 
   const personalModules = modules.filter(
-    (m) => m.id.includes("personal") || m.path.startsWith("/personal") || categorizeModule(m, user.department) === "personal"
+    (m) =>
+      m.id.includes("personal") ||
+      m.path.startsWith("/personal") ||
+      categorizeModule(m, user.department) === "personal"
   );
 
   if (personalModules.length === 0) return [];

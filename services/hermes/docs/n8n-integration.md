@@ -59,27 +59,30 @@ Body: { active: true | false }
 
 ## Environment Variables
 
-| Variable | Value | Purpose |
-|----------|-------|---------|
-| `N8N_BASE_URL` | `http://187.127.166.105:5678` | n8n instance URL |
-| `N8N_API_KEY` | (Cloudflare Secret) | API authentication |
-| `N8N_FALLBACK_MODE` | `durable_object` | Fallback strategy |
+| Variable            | Value                         | Purpose            |
+| ------------------- | ----------------------------- | ------------------ |
+| `N8N_BASE_URL`      | `http://187.127.166.105:5678` | n8n instance URL   |
+| `N8N_API_KEY`       | (Cloudflare Secret)           | API authentication |
+| `N8N_FALLBACK_MODE` | `durable_object`              | Fallback strategy  |
 
 ## Fallback Strategy
 
 When n8n is unavailable, Hermes automatically falls back through this chain:
 
 ### Priority 1: Durable Object Execution
+
 - `ExecutionEngineDO` runs the workflow logic
 - Stateful, supports long-running tasks
 - Ideal for timeouts > 30s
 
 ### Priority 2: Direct Service Mesh
+
 - Simple CRUD ops go directly to SPINE
 - No orchestration overhead
 - Fastest path for entity mutations
 
 ### Priority 3: Queue Deferral
+
 - `OUTCOMES_QUEUE` holds the task
 - Background worker picks it up when n8n recovers
 - Guaranteed delivery via Cloudflare Queues
@@ -102,6 +105,7 @@ async function selectBackend(task, env) {
 ## Health Checking
 
 Hermes checks n8n health on:
+
 1. Worker startup (cold start)
 2. Before each workflow execution (3s timeout)
 3. `/health` endpoint (for monitoring)
@@ -112,7 +116,7 @@ async function isN8nHealthy(env) {
     const controller = new AbortController();
     setTimeout(() => controller.abort(), 3000);
     const res = await fetch(`${env.N8N_BASE_URL}/healthz`, {
-      signal: controller.signal
+      signal: controller.signal,
     });
     return res.ok;
   } catch {
@@ -123,16 +127,17 @@ async function isN8nHealthy(env) {
 
 ## Recovery Behavior
 
-| Scenario | Behavior |
-|----------|----------|
-| n8n down during execution | Failover to DO execution, record lineage |
+| Scenario                     | Behavior                                      |
+| ---------------------------- | --------------------------------------------- |
+| n8n down during execution    | Failover to DO execution, record lineage      |
 | n8n down at orchestrate time | Store as pending workflow, deploy on recovery |
-| n8n returns 5xx | Retry once, then fallback |
-| n8n returns 4xx | No retry, log error, route to HITL |
+| n8n returns 5xx              | Retry once, then fallback                     |
+| n8n returns 4xx              | No retry, log error, route to HITL            |
 
 ## Action Items
 
 1. **Investigate Hostinger VPS**: Check if n8n container is running
+
    ```bash
    ssh user@187.127.166.105
    docker ps | grep n8n

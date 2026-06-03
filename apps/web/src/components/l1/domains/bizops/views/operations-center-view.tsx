@@ -33,7 +33,11 @@ const ENTITY_TYPES = [
 ] as const;
 
 export function OperationsCenterView() {
-  const { data: batch, isLoading, refetch } = useWorkspaceEntitiesBatch([...ENTITY_TYPES], {
+  const {
+    data: batch,
+    isLoading,
+    refetch,
+  } = useWorkspaceEntitiesBatch([...ENTITY_TYPES], {
     limit: 200,
   });
 
@@ -56,7 +60,12 @@ export function OperationsCenterView() {
   );
 
   const avgUtilization = resources.length
-    ? Math.round(resources.reduce((s: number, r: any) => s + (r.utilization || r.allocation_percent || 0), 0) / resources.length)
+    ? Math.round(
+        resources.reduce(
+          (s: number, r: any) => s + (r.utilization || r.allocation_percent || 0),
+          0
+        ) / resources.length
+      )
     : 0;
 
   if (isLoading) {
@@ -110,7 +119,13 @@ export function OperationsCenterView() {
           label="Avg Utilization"
           value={resources.length ? `${avgUtilization}%` : "—"}
           icon={<Users className="h-4 w-4" />}
-          color={avgUtilization >= 80 ? "text-green-600" : avgUtilization >= 50 ? "text-yellow-600" : "text-red-500"}
+          color={
+            avgUtilization >= 80
+              ? "text-green-600"
+              : avgUtilization >= 50
+                ? "text-yellow-600"
+                : "text-red-500"
+          }
         />
         <MiniKPI
           label="Vendors"
@@ -139,7 +154,9 @@ export function OperationsCenterView() {
                   key={w.id}
                   className="flex items-center justify-between py-1.5 border-b last:border-0 text-sm"
                 >
-                  <span className="truncate mr-2">{w.name || w.workflow_name || w.title || "Workflow"}</span>
+                  <span className="truncate mr-2">
+                    {w.name || w.workflow_name || w.title || "Workflow"}
+                  </span>
                   <StatusBadge status={w.status} />
                 </div>
               ))
@@ -230,7 +247,9 @@ export function OperationsCenterView() {
                 className="flex items-center justify-between py-2 border-b last:border-0 text-sm"
               >
                 <div className="truncate mr-2">
-                  <span className="font-medium">{v.name || v.vendor_name || v.company || "Vendor"}</span>
+                  <span className="font-medium">
+                    {v.name || v.vendor_name || v.company || "Vendor"}
+                  </span>
                   <p className="text-xs text-muted-foreground">
                     {[v.category, v.type, v.contract_type].filter(Boolean).join(" · ") || "—"}
                   </p>
@@ -299,7 +318,9 @@ export function OperationsCenterView() {
               projects.slice(0, 8).map((p: any) => (
                 <div key={p.id} className="mb-2">
                   <div className="flex justify-between text-sm mb-1">
-                    <span className="truncate mr-2">{p.name || p.project_name || p.title || "Project"}</span>
+                    <span className="truncate mr-2">
+                      {p.name || p.project_name || p.title || "Project"}
+                    </span>
                     <span className="text-xs text-muted-foreground shrink-0">
                       {p.progress_percent != null ? `${p.progress_percent}%` : p.status || "—"}
                     </span>
@@ -328,11 +349,15 @@ export function OperationsCenterView() {
                   key={i.id}
                   className="flex items-center justify-between py-1.5 border-b last:border-0 text-sm"
                 >
-                  <span className="truncate mr-2">{i.name || i.initiative_name || i.title || "Initiative"}</span>
+                  <span className="truncate mr-2">
+                    {i.name || i.initiative_name || i.title || "Initiative"}
+                  </span>
                   <div className="flex items-center gap-1 shrink-0">
                     <StatusBadge status={i.status} />
                     {i.impact_score != null && (
-                      <span className="text-xs text-muted-foreground">impact: {i.impact_score}</span>
+                      <span className="text-xs text-muted-foreground">
+                        impact: {i.impact_score}
+                      </span>
                     )}
                   </div>
                 </div>

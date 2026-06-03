@@ -6,7 +6,6 @@
 
 ---
 
-
 ## Canonical Internal Doctrine Guardrail
 
 - User Workbench = the projection-native customer/product shell.

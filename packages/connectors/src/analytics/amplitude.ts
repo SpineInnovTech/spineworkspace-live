@@ -28,16 +28,18 @@ export class AmplitudeConnector extends BaseConnector {
 
   private get baseUrl(): string {
     const region = this.config.serverRegion || "US";
-    return region === "EU"
-      ? "https://analytics.eu.amplitude.com"
-      : "https://amplitude.com";
+    return region === "EU" ? "https://analytics.eu.amplitude.com" : "https://amplitude.com";
   }
 
   private get exportClient(): AxiosInstance {
     const meta = (this.config.metadata || {}) as Record<string, unknown>;
     const apiKey = (this.config.apiKey || this.config.accessToken || meta.apiKey || "") as string;
     const secretKey = (this.config.secretKey || meta.secretKey || meta.secret_key || "") as string;
-    if (!apiKey || !secretKey) throw new ConnectorError("Amplitude api_key and secret_key are required", new Error("Missing credentials"));
+    if (!apiKey || !secretKey)
+      throw new ConnectorError(
+        "Amplitude api_key and secret_key are required",
+        new Error("Missing credentials")
+      );
     const auth = Buffer.from(`${apiKey}:${secretKey}`).toString("base64");
     return axios.create({
       baseURL: `${this.baseUrl}/api/2`,

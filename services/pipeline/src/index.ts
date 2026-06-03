@@ -15,10 +15,7 @@ import { createClient } from "@supabase/supabase-js";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { PipelineQueueMessage } from "@integratewise/types";
 import normalizerWorker from "../../normalizer/src/index";
-import spineWorker, {
-  resolveEntityType,
-  type SpineTarget,
-} from "../../spine-v2/src/index";
+import spineWorker, { resolveEntityType, type SpineTarget } from "../../spine-v2/src/index";
 
 export interface Env {
   SUPABASE_URL: string;
@@ -76,7 +73,7 @@ async function uploadContinuityEvent(env: Env, payload: any, tenantId: string): 
   const agent = payload.agent || "system";
   const entityId = payload.entity_id || "none";
   const summary = payload.summary || "No summary provided";
-  
+
   const id = `continuity-${timestamp.replace(/[:.]/g, "-")}-${Math.random().toString(36).substring(2, 9)}`;
 
   // The markdown body gets indexed and embedded by AI Search automatically
@@ -98,8 +95,8 @@ ${payload.details || payload.rationale || payload.payload ? JSON.stringify(paylo
       agent,
       timestamp,
       tenant_id: tenantId,
-      entity_id: entityId
-    }
+      entity_id: entityId,
+    },
   });
 
   return id;
@@ -200,7 +197,9 @@ export interface NormalizedRecord {
  */
 export function getDomainForType(type: string): "decide" | "build" | "grow" | "run" | "cross" {
   const t = type.toLowerCase();
-  if (["okr", "strategic_objective", "business_context", "kpi", "decision", "commitment"].includes(t)) {
+  if (
+    ["okr", "strategic_objective", "business_context", "kpi", "decision", "commitment"].includes(t)
+  ) {
     return "decide";
   }
   if (["task", "workflow", "document", "blocker", "calendar_event"].includes(t)) {
@@ -221,7 +220,8 @@ export function getDomainForType(type: string): "decide" | "build" | "grow" | "r
  */
 export function extractTypedFields(domain: string, data: Record<string, any>): Record<string, any> {
   const res: Record<string, any> = {};
-  const getStr = (k: string) => (data[k] !== undefined && data[k] !== null ? String(data[k]) : null);
+  const getStr = (k: string) =>
+    data[k] !== undefined && data[k] !== null ? String(data[k]) : null;
   const getNum = (k: string) => {
     if (data[k] === undefined || data[k] === null) return null;
     const val = Number(data[k]);
@@ -304,7 +304,8 @@ export function extractTypedFields(domain: string, data: Record<string, any>): R
   } else if (domain === "cross") {
     res.priority = getStr("priority");
     res.source_surface = getStr("source_surface");
-    res.routed_to = typeof data.routed_to === "object" ? JSON.stringify(data.routed_to) : getStr("routed_to");
+    res.routed_to =
+      typeof data.routed_to === "object" ? JSON.stringify(data.routed_to) : getStr("routed_to");
     res.severity = getStr("severity");
     res.domain = getStr("domain");
     res.primary_surface = getStr("primary_surface");
@@ -319,19 +320,99 @@ export function extractTypedFields(domain: string, data: Record<string, any>): R
  */
 export function getKnownColumnsForDomain(domain: string): string[] {
   if (domain === "decide") {
-    return ["owner", "due_date", "progress", "category", "investment", "revenue", "roi_pct", "effort", "decided_by", "decided_at", "committed_to", "fulfilled", "status"];
+    return [
+      "owner",
+      "due_date",
+      "progress",
+      "category",
+      "investment",
+      "revenue",
+      "roi_pct",
+      "effort",
+      "decided_by",
+      "decided_at",
+      "committed_to",
+      "fulfilled",
+      "status",
+    ];
   }
   if (domain === "build") {
-    return ["priority", "assignee", "due_date", "overdue", "source", "doc_type", "success_rate", "trigger_type", "event_type", "event_date", "event_time", "blocked_by", "age_days", "escalated", "status"];
+    return [
+      "priority",
+      "assignee",
+      "due_date",
+      "overdue",
+      "source",
+      "doc_type",
+      "success_rate",
+      "trigger_type",
+      "event_type",
+      "event_date",
+      "event_time",
+      "blocked_by",
+      "age_days",
+      "escalated",
+      "status",
+    ];
   }
   if (domain === "grow") {
-    return ["health", "health_score", "arr", "mrr", "arr_growth_pct", "industry", "region", "tier", "csm", "owner", "stage", "value", "probability", "close_date", "renewal_date", "renewal_days_remaining", "churn_risk", "churn_probability", "severity", "priority", "score", "nps", "last_activity", "last_qbr", "champion_active", "open_tickets", "p1_tickets", "status"];
+    return [
+      "health",
+      "health_score",
+      "arr",
+      "mrr",
+      "arr_growth_pct",
+      "industry",
+      "region",
+      "tier",
+      "csm",
+      "owner",
+      "stage",
+      "value",
+      "probability",
+      "close_date",
+      "renewal_date",
+      "renewal_days_remaining",
+      "churn_risk",
+      "churn_probability",
+      "severity",
+      "priority",
+      "score",
+      "nps",
+      "last_activity",
+      "last_qbr",
+      "champion_active",
+      "open_tickets",
+      "p1_tickets",
+      "status",
+    ];
   }
   if (domain === "run") {
-    return ["metric_value", "unit", "change_pct", "direction", "metric_source", "period", "priority", "insight_module", "recommendation", "status"];
+    return [
+      "metric_value",
+      "unit",
+      "change_pct",
+      "direction",
+      "metric_source",
+      "period",
+      "priority",
+      "insight_module",
+      "recommendation",
+      "status",
+    ];
   }
   if (domain === "cross") {
-    return ["priority", "source_surface", "routed_to", "severity", "domain", "primary_surface", "confidence", "category", "status"];
+    return [
+      "priority",
+      "source_surface",
+      "routed_to",
+      "severity",
+      "domain",
+      "primary_surface",
+      "confidence",
+      "category",
+      "status",
+    ];
   }
   return [];
 }
@@ -350,7 +431,7 @@ export async function writeToEntityCache(
   const updatedAt = record.updated_at || now;
   const version = record.version || 1;
 
-  const rawData = typeof record.data === "string" ? JSON.parse(record.data) : (record.data || {});
+  const rawData = typeof record.data === "string" ? JSON.parse(record.data) : record.data || {};
   const dataStr = JSON.stringify(rawData);
 
   const domain = getDomainForType(record.type);
@@ -360,7 +441,17 @@ export async function writeToEntityCache(
   const typedFields = extractTypedFields(domain, rawData);
 
   // Base fields common to all domain tables
-  const baseCols = ["id", "type", "name", "status", "data", "source_tool", "source_id", "created_at", "updated_at"];
+  const baseCols = [
+    "id",
+    "type",
+    "name",
+    "status",
+    "data",
+    "source_tool",
+    "source_id",
+    "created_at",
+    "updated_at",
+  ];
   const baseVals = [
     record.id,
     record.type,
@@ -370,7 +461,7 @@ export async function writeToEntityCache(
     record.source_tool || "unknown",
     record.source_id || record.id,
     createdAt,
-    updatedAt
+    updatedAt,
   ];
 
   const typedKeys = Object.keys(typedFields);
@@ -380,7 +471,7 @@ export async function writeToEntityCache(
   const allVals = [...baseVals, ...typedVals];
 
   const placeholders = allCols.map((_, i) => `?${i + 1}`).join(", ");
-  
+
   const updateClauses = ["data = excluded.data", "updated_at = excluded.updated_at"];
   if (rawData.name) updateClauses.push("name = excluded.name");
   if (rawData.status !== undefined) updateClauses.push("status = excluded.status");
@@ -397,7 +488,10 @@ export async function writeToEntityCache(
 
   try {
     // 1. Write to domain table in D1
-    await db.prepare(query).bind(...allVals).run();
+    await db
+      .prepare(query)
+      .bind(...allVals)
+      .run();
 
     // 2. Cache in KV namespace with TTL 300 seconds
     const kvKey = `entity:${record.tenant_id}:${record.type}:${record.id}`;
@@ -414,7 +508,9 @@ export async function writeToEntityCache(
     });
     await kv.put(kvKey, cacheValue, { expirationTtl: 300 });
   } catch (err: any) {
-    console.error(`[writeToEntityCache] Failed to cache entity ${record.id} in domain ${domain}: ${err.message}`);
+    console.error(
+      `[writeToEntityCache] Failed to cache entity ${record.id} in domain ${domain}: ${err.message}`
+    );
   }
 }
 
@@ -510,10 +606,21 @@ export async function writeToSignalCache(
       domain: signal.entity_type || "intelligence",
       primary_surface: "cross",
       confidence: 1.0,
-      category: "signal"
+      category: "signal",
     };
 
-    const crossCols = ["id", "type", "name", "status", "data", "source_tool", "source_id", "created_at", "updated_at", ...Object.keys(crossFields)];
+    const crossCols = [
+      "id",
+      "type",
+      "name",
+      "status",
+      "data",
+      "source_tool",
+      "source_id",
+      "created_at",
+      "updated_at",
+      ...Object.keys(crossFields),
+    ];
     const crossVals = [
       signal.id,
       "signal",
@@ -524,7 +631,7 @@ export async function writeToSignalCache(
       signal.entity_id || signal.id,
       createdAt,
       updatedAt,
-      ...Object.values(crossFields)
+      ...Object.values(crossFields),
     ];
 
     const placeholders = crossCols.map((_, i) => `?${i + 1}`).join(", ");
@@ -534,15 +641,20 @@ export async function writeToSignalCache(
       "name = excluded.name",
       "status = excluded.status",
       "priority = excluded.priority",
-      "severity = excluded.severity"
+      "severity = excluded.severity",
     ];
 
-    await db.prepare(`
+    await db
+      .prepare(
+        `
       INSERT INTO cross_data (${crossCols.join(", ")})
       VALUES (${placeholders})
       ON CONFLICT(id) DO UPDATE SET
         ${updateClauses.join(", ")}
-    `).bind(...crossVals).run();
+    `
+      )
+      .bind(...crossVals)
+      .run();
 
     // 3. Cache in KV namespace with TTL 60 seconds
     const kvKey = `signal:${signal.tenant_id}:${signal.id}`;
@@ -589,7 +701,7 @@ export async function fetchTypedSpineRowsFromD1(
   const params: any[] = [entityType, tenantId];
 
   const knownCols = getKnownColumnsForDomain(domain);
-  
+
   for (const [key, value] of Object.entries(filters)) {
     if (knownCols.includes(key)) {
       if (Array.isArray(value)) {
@@ -606,23 +718,27 @@ export async function fetchTypedSpineRowsFromD1(
   }
 
   // Count total
-  const countRes = await env.CACHE_DB.prepare(`SELECT COUNT(*) as total ${baseQuery}`).bind(...params).first<{ total: number }>();
+  const countRes = await env.CACHE_DB.prepare(`SELECT COUNT(*) as total ${baseQuery}`)
+    .bind(...params)
+    .first<{ total: number }>();
   const total = countRes?.total || 0;
 
   // Fetch paginated results
   const dataQuery = `SELECT * ${baseQuery} ORDER BY updated_at DESC LIMIT ? OFFSET ?`;
   const dataParams = [...params, pagination.limit, pagination.offset];
-  
-  const d1Rows = await env.CACHE_DB.prepare(dataQuery).bind(...dataParams).all();
+
+  const d1Rows = await env.CACHE_DB.prepare(dataQuery)
+    .bind(...dataParams)
+    .all();
   const rows = (d1Rows.results || []).map((row: any) => {
     let dataObj = {};
     try {
-      dataObj = typeof row.data === "string" ? JSON.parse(row.data) : (row.data || {});
+      dataObj = typeof row.data === "string" ? JSON.parse(row.data) : row.data || {};
     } catch {}
-    
+
     return {
       ...row,
-      data: dataObj
+      data: dataObj,
     };
   });
 
@@ -631,7 +747,7 @@ export async function fetchTypedSpineRowsFromD1(
     total,
     source: `D1.${tableName}`,
     entityType,
-    target: null
+    target: null,
   };
 }
 
@@ -657,7 +773,7 @@ export async function fetchSingleSpineRowFromD1(
         return {
           row: cached,
           entityType,
-          target: null
+          target: null,
         };
       } catch {}
     }
@@ -670,12 +786,12 @@ export async function fetchSingleSpineRowFromD1(
   if (row) {
     let dataObj = {};
     try {
-      dataObj = typeof row.data === "string" ? JSON.parse(row.data) : (row.data || {});
+      dataObj = typeof row.data === "string" ? JSON.parse(row.data) : row.data || {};
     } catch {}
 
     const parsedRow = {
       ...row,
-      data: dataObj
+      data: dataObj,
     };
 
     // Cache back in KV
@@ -687,7 +803,7 @@ export async function fetchSingleSpineRowFromD1(
     return {
       row: parsedRow,
       entityType,
-      target: null
+      target: null,
     };
   }
 
@@ -710,8 +826,6 @@ function toEdgeEntity(row: Record<string, any>): EdgeEntity {
     updated_at: row.updated_at || new Date().toISOString(),
   };
 }
-
-
 
 function parseScalar(raw: string): PrimitiveFilter {
   const value = raw.trim();
@@ -781,8 +895,6 @@ function rewriteRequest(request: Request, pathname: string, search?: URLSearchPa
   url.search = search?.toString() || "";
   return new Request(url.toString(), request);
 }
-
-
 
 function extractEntityData(
   row: Record<string, any>,
@@ -1079,15 +1191,15 @@ export default {
     // The pipeline is the exclusive gateway to the Supabase SSOT.
     // Except for internal system routes, EVERY request MUST have a valid tenant context.
     const isInternalSystemRoute =
-      url.pathname.startsWith("/api/v1/memory") ||
-      url.pathname.startsWith("/api/v1/governance/");
-      
+      url.pathname.startsWith("/api/v1/memory") || url.pathname.startsWith("/api/v1/governance/");
+
     if (!isInternalSystemRoute) {
       const tenantId = request.headers.get("x-tenant-id");
       if (!tenantId) {
         return new Response(
           JSON.stringify({
-            error: "Missing x-tenant-id header. Pipeline boundary strictly requires tenant isolation.",
+            error:
+              "Missing x-tenant-id header. Pipeline boundary strictly requires tenant isolation.",
           }),
           { status: 401, headers: { "Content-Type": "application/json" } }
         );
@@ -1124,7 +1236,7 @@ export default {
         return json({
           entities: result.rows,
           total: result.total,
-          source: result.source
+          source: result.source,
         });
       } catch (err: any) {
         return json({ error: err.message }, { status: 500 });
@@ -1136,7 +1248,7 @@ export default {
       if (!tenantId) return json({ error: "Missing tenant context" }, { status: 400 });
 
       try {
-        const body = await request.json() as {
+        const body = (await request.json()) as {
           types?: string[];
           filters?: Record<string, any>;
           limit?: number;
@@ -1149,13 +1261,10 @@ export default {
 
         const results: Record<string, any[]> = {};
         for (const type of types) {
-          const res = await fetchTypedSpineRowsFromD1(
-            env,
-            tenantId,
-            type,
-            filters,
-            { limit, offset }
-          );
+          const res = await fetchTypedSpineRowsFromD1(env, tenantId, type, filters, {
+            limit,
+            offset,
+          });
           results[type] = res.rows;
         }
 
@@ -1170,7 +1279,10 @@ export default {
       if (!tenantId) return json({ error: "Missing tenant context" }, { status: 400 });
 
       const typesCsv = url.searchParams.get("types") || "";
-      const types = typesCsv.split(",").map(t => t.trim()).filter(Boolean);
+      const types = typesCsv
+        .split(",")
+        .map((t) => t.trim())
+        .filter(Boolean);
 
       try {
         const counts: Record<string, number> = {};
@@ -1179,7 +1291,9 @@ export default {
           const tableName = `${domain}_data`;
           const countRes = await env.CACHE_DB.prepare(
             `SELECT COUNT(*) as total FROM ${tableName} WHERE type = ? AND tenant_id = ?`
-          ).bind(type, tenantId).first<{ total: number }>();
+          )
+            .bind(type, tenantId)
+            .first<{ total: number }>();
           counts[type] = countRes?.total || 0;
         }
         return json({ counts });
@@ -1209,7 +1323,9 @@ export default {
       params.push(String(limit));
 
       try {
-        const result = await env.CACHE_DB.prepare(query).bind(...params).all();
+        const result = await env.CACHE_DB.prepare(query)
+          .bind(...params)
+          .all();
         return json({ success: true, data: result.results });
       } catch (err: any) {
         return json({ error: err.message }, { status: 500 });
@@ -1218,7 +1334,7 @@ export default {
 
     if (url.pathname === "/api/v1/pipeline/links" && request.method === "POST") {
       try {
-        const body = await request.json() as {
+        const body = (await request.json()) as {
           source_id: string;
           source_domain: string;
           target_id: string;
@@ -1227,7 +1343,13 @@ export default {
           data?: Record<string, any>;
         };
 
-        if (!body.source_id || !body.source_domain || !body.target_id || !body.target_domain || !body.relationship_type) {
+        if (
+          !body.source_id ||
+          !body.source_domain ||
+          !body.target_id ||
+          !body.target_domain ||
+          !body.relationship_type
+        ) {
           return json({ error: "Missing required fields for relationship link" }, { status: 400 });
         }
 
@@ -1239,16 +1361,18 @@ export default {
            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
            ON CONFLICT(id) DO UPDATE SET
              data = excluded.data`
-        ).bind(
-          id,
-          body.source_id,
-          body.source_domain,
-          body.target_id,
-          body.target_domain,
-          body.relationship_type,
-          JSON.stringify(body.data || {}),
-          now
-        ).run();
+        )
+          .bind(
+            id,
+            body.source_id,
+            body.source_domain,
+            body.target_id,
+            body.target_domain,
+            body.relationship_type,
+            JSON.stringify(body.data || {}),
+            now
+          )
+          .run();
 
         return json({ success: true, id });
       } catch (err: any) {
@@ -1269,11 +1393,54 @@ export default {
       try {
         const body = await request.json();
         const id = await uploadContinuityEvent(env, body, tenantId);
-        return json({ 
-          success: true, 
-          id, 
-          message: "Continuity event successfully uploaded to AI Search index." 
+        return json({
+          success: true,
+          id,
+          message: "Continuity event successfully uploaded to AI Search index.",
         });
+      } catch (err: any) {
+        return json({ error: err.message }, { status: 500 });
+      }
+    }
+
+    // ── Supabase PostgREST DB Proxy (Zero Trust) ──
+    if (url.pathname === "/api/v1/db-proxy" && request.method === "POST") {
+      try {
+        const body = (await request.json()) as {
+          table: string;
+          method?: "GET" | "POST" | "PATCH" | "DELETE";
+          query?: string;
+          payload?: unknown;
+        };
+
+        const method = body.method || "GET";
+        const queryStr = body.query ? `?${body.query}` : "";
+        const targetUrl = `${env.SUPABASE_URL}/rest/v1/${body.table}${queryStr}`;
+
+        const headers: Record<string, string> = {
+          apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+          Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
+          "Content-Type": "application/json",
+        };
+
+        const fetchInit: RequestInit = {
+          method,
+          headers,
+        };
+
+        if (method !== "GET" && body.payload !== undefined) {
+          fetchInit.body = JSON.stringify(body.payload);
+        }
+
+        const res = await fetch(targetUrl, fetchInit);
+
+        if (!res.ok) {
+          const errText = await res.text();
+          return json({ error: errText }, { status: res.status });
+        }
+
+        const data = await res.json();
+        return json(data);
       } catch (err: any) {
         return json({ error: err.message }, { status: 500 });
       }
@@ -1296,7 +1463,7 @@ export default {
         }>;
       } | null = null;
       try {
-        body = await request.clone().json() as any;
+        body = (await request.clone().json()) as any;
       } catch (err) {
         console.error(`[Pipeline:PreParse] Failed to parse request body:`, err);
       }
@@ -1309,7 +1476,7 @@ export default {
           results?: Array<{ target: string; id: string | null; fallback: boolean }>;
         } | null = null;
         try {
-          written = await spineResponse.clone().json() as any;
+          written = (await spineResponse.clone().json()) as any;
         } catch (err) {
           console.error(`[Pipeline:PreParse] Failed to parse response body:`, err);
         }
@@ -1392,7 +1559,6 @@ export default {
     // Default: normalizer handles pipeline status/monitoring
     return normalizerWorker.fetch(request, env);
   },
-
 
   /**
    * Queue consumer handles two queue bindings:

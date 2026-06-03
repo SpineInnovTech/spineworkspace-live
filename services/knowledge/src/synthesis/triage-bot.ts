@@ -85,7 +85,14 @@ export interface TriageClassification {
 }
 
 export interface KnowledgeExtraction {
-  type: "insight" | "preference" | "fact" | "decision" | "action_item" | "relationship" | "doctrine_update";
+  type:
+    | "insight"
+    | "preference"
+    | "fact"
+    | "decision"
+    | "action_item"
+    | "relationship"
+    | "doctrine_update";
   content: string;
   priority: "high" | "medium" | "low";
   category: string;
@@ -145,7 +152,9 @@ export function classifySession(
   const extractions = classifyEvents(events, mergedConfig);
 
   // 2. Determine outcome based on extractions
-  const hasHighConfidence = extractions.some((e) => e.confidence >= mergedConfig.autoApproveThreshold);
+  const hasHighConfidence = extractions.some(
+    (e) => e.confidence >= mergedConfig.autoApproveThreshold
+  );
   const hasDoctrineTrigger = extractions.some((e) =>
     mergedConfig.doctrineUpdateTriggers.some((t) => e.content.toLowerCase().includes(t))
   );
@@ -280,21 +289,39 @@ function classifyEvents(events: SessionEvent[], config: TriageBotConfig): Knowle
 // ─── Domain Inference ───────────────────────────────────────────────────────
 
 function inferDomain(events: SessionEvent[]): KnowledgeDomain {
-  const text = events.map((e) => stringifyContent(e.content)).join(" ").toLowerCase();
+  const text = events
+    .map((e) => stringifyContent(e.content))
+    .join(" ")
+    .toLowerCase();
 
   const domainSignals: Array<{ domain: KnowledgeDomain; keywords: string[] }> = [
     { domain: "executive", keywords: ["strategy", "okr", "kpi", "board", "ceo", "vision"] },
     { domain: "product", keywords: ["feature", "roadmap", "user story", "product manager", "mvp"] },
     { domain: "engineering", keywords: ["code", "deploy", "bug", "pr", "github", "api"] },
     { domain: "design", keywords: ["ui", "ux", "figma", "prototype", "mockup", "user research"] },
-    { domain: "ai-operations", keywords: ["model", "prompt", "llm", "training", "inference", "embedding"] },
-    { domain: "business-operations", keywords: ["process", "workflow", "sop", "efficiency", "automation"] },
+    {
+      domain: "ai-operations",
+      keywords: ["model", "prompt", "llm", "training", "inference", "embedding"],
+    },
+    {
+      domain: "business-operations",
+      keywords: ["process", "workflow", "sop", "efficiency", "automation"],
+    },
     { domain: "sales", keywords: ["deal", "pipeline", "quota", "prospect", "crm", "close"] },
     { domain: "marketing", keywords: ["campaign", "lead", "content", "seo", "brand", "funnel"] },
-    { domain: "customer-success", keywords: ["onboard", "retention", "health score", "nps", "support"] },
+    {
+      domain: "customer-success",
+      keywords: ["onboard", "retention", "health score", "nps", "support"],
+    },
     { domain: "finance", keywords: ["budget", "revenue", "forecast", "invoice", "arr", "mrr"] },
-    { domain: "research-and-continuity", keywords: ["experiment", "hypothesis", "lineage", "audit", "knowledge"] },
-    { domain: "infrastructure-and-security", keywords: ["server", "cloud", "security", "compliance", "gdpr", "soc2"] },
+    {
+      domain: "research-and-continuity",
+      keywords: ["experiment", "hypothesis", "lineage", "audit", "knowledge"],
+    },
+    {
+      domain: "infrastructure-and-security",
+      keywords: ["server", "cloud", "security", "compliance", "gdpr", "soc2"],
+    },
   ];
 
   let bestDomain: KnowledgeDomain = "business-operations";
@@ -321,7 +348,9 @@ function buildReasoning(
   const parts: string[] = [];
   parts.push(`Session ${session._id} has ${session.event_count} events.`);
   parts.push(`Extracted ${extractions.length} knowledge items.`);
-  parts.push(`Highest confidence: ${Math.max(0, ...extractions.map((e) => e.confidence)).toFixed(2)}.`);
+  parts.push(
+    `Highest confidence: ${Math.max(0, ...extractions.map((e) => e.confidence)).toFixed(2)}.`
+  );
   parts.push(`Recommended outcome: ${outcome}.`);
 
   if (extractions.some((e) => e.type === "doctrine_update")) {

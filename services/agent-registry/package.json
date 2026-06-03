@@ -12,7 +12,5 @@
     "typescript": "^5.0.0",
     "wrangler": "^3.0.0"
   },
-  "dependencies": {
-    "@supabase/supabase-js": "^2.47.0"
-  }
+  "dependencies": {}
 }

@@ -40,7 +40,11 @@ export class AirtableConnector extends BaseConnector {
 
   private get client(): AxiosInstance {
     const token = this.config.accessToken || "";
-    if (!token) throw new ConnectorError("Airtable accessToken is required", new Error("Missing credentials"));
+    if (!token)
+      throw new ConnectorError(
+        "Airtable accessToken is required",
+        new Error("Missing credentials")
+      );
     return axios.create({
       baseURL: "https://api.airtable.com/v0/meta",
       headers: {

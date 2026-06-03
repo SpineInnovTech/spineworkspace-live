@@ -262,13 +262,13 @@ All of this is possible because the mutation lifecycle is now **explicit**.
 
 ## Files Created
 
-| File                                                      | Purpose                                                                      |
-| --------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| `packages/types/src/proposal.ts`                          | Canonical type contract + state machine                                      |
-| `services/govern/src/proposal.ts`                         | Lifecycle engine (create, approve, reject, execute, complete, fail, lineage) |
-| `services/govern/src/index.ts`                            | 9 new proposal routes wired into govern service                              |
+| File                                                     | Purpose                                                                      |
+| -------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `packages/types/src/proposal.ts`                         | Canonical type contract + state machine                                      |
+| `services/govern/src/proposal.ts`                        | Lifecycle engine (create, approve, reject, execute, complete, fail, lineage) |
+| `services/govern/src/index.ts`                           | 9 new proposal routes wired into govern service                              |
 | `packages/spineDb/migrations/032_governed_proposals.sql` | DB schema with RLS, indexes, enum types                                      |
-| `services/intelligence/src/index.ts`                      | Twin now calls `POST /v1/proposals` instead of writing flat actions          |
+| `services/intelligence/src/index.ts`                     | Twin now calls `POST /v1/proposals` instead of writing flat actions          |
 
 ---
 

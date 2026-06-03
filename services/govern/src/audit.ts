@@ -152,7 +152,10 @@ export async function getAuditLog(
 
   params.push(limit, offset);
 
-  const result = await db.prepare(sql).bind(...params).all();
+  const result = await db
+    .prepare(sql)
+    .bind(...params)
+    .all();
   return (result.results || []).map((row: any) => ({
     ...row,
     metadata: row.metadata ? JSON.parse(row.metadata) : undefined,
@@ -177,7 +180,9 @@ export async function getAuditSummary(
   const cutoff = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
 
   const totalResult = await db
-    .prepare("SELECT COUNT(*) as count FROM governance_audit_log WHERE tenant_id = ? AND created_at >= ?")
+    .prepare(
+      "SELECT COUNT(*) as count FROM governance_audit_log WHERE tenant_id = ? AND created_at >= ?"
+    )
     .bind(tenant_id, cutoff)
     .first<{ count: number }>();
 

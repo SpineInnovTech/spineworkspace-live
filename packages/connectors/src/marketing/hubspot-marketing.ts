@@ -41,7 +41,11 @@ export class HubSpotMarketingConnector extends BaseConnector {
 
   private get client(): AxiosInstance {
     const token = this.config.accessToken || "";
-    if (!token) throw new ConnectorError("HubSpot Marketing accessToken is required", new Error("Missing credentials"));
+    if (!token)
+      throw new ConnectorError(
+        "HubSpot Marketing accessToken is required",
+        new Error("Missing credentials")
+      );
     return axios.create({
       baseURL: "https://api.hubapi.com",
       headers: {
@@ -85,15 +89,18 @@ export class HubSpotMarketingConnector extends BaseConnector {
     }
   }
 
-  async getCampaignMetrics(campaignGuid: string, startDate?: string, endDate?: string): Promise<any> {
+  async getCampaignMetrics(
+    campaignGuid: string,
+    startDate?: string,
+    endDate?: string
+  ): Promise<any> {
     try {
       const params: Record<string, string> = {};
       if (startDate) params.startDate = startDate;
       if (endDate) params.endDate = endDate;
-      const res = await this.client.get(
-        `/marketing/v3/campaigns/${campaignGuid}/reports/metrics`,
-        { params }
-      );
+      const res = await this.client.get(`/marketing/v3/campaigns/${campaignGuid}/reports/metrics`, {
+        params,
+      });
       return res.data;
     } catch (e) {
       throw new ConnectorError(`Failed to fetch campaign metrics for ${campaignGuid}`, e);

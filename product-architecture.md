@@ -47,36 +47,41 @@ The product must feel like ONE unified workspace where intelligence emerges natu
 ## How the User Experiences It
 
 ### 1. Entry: Contextual Landing
+
 User logs in → lands on **Today View** (not a generic dashboard).
 
-| Role | Lands On | Sees First |
-|------|----------|------------|
-| CSM | CS Today | At-risk accounts, renewals this week, pending approvals |
-| TAM | TAM Today | Platform alerts, integration sync failures, SLA breaches |
-| Sales Rep | Sales Today | Open deals, pipeline gaps, follow-up reminders |
-| BizOps | Ops Command Center | Cross-domain health, workflow status, anomalies |
-| Founder | Strategic Hub | All-domain KPI strip, initiative health, cash burn |
+| Role      | Lands On           | Sees First                                               |
+| --------- | ------------------ | -------------------------------------------------------- |
+| CSM       | CS Today           | At-risk accounts, renewals this week, pending approvals  |
+| TAM       | TAM Today          | Platform alerts, integration sync failures, SLA breaches |
+| Sales Rep | Sales Today        | Open deals, pipeline gaps, follow-up reminders           |
+| BizOps    | Ops Command Center | Cross-domain health, workflow status, anomalies          |
+| Founder   | Strategic Hub      | All-domain KPI strip, initiative health, cash burn       |
 
 **Key principle:** No user ever lands on "a dashboard." They land on **their work context**.
 
 ### 2. Persistent Twin (Always-On AI)
+
 - Position: Right sidebar, collapsible
 - Context: Scoped to current domain + entity + user role
 - Capabilities: Ask, Act, Analyze, Draft, Navigate
 - Memory: Work conversations (domain-scoped) + Personal (user-scoped)
 
 ### 3. L2 Drawer (⌘J) — Intelligence On Demand
+
 - Bottom sheet, toggled via keyboard
 - 5 tabs: Spine Health | Signals | Think | Trust | Memory
 - Content adapts to: current domain, selected entity, user role
 - NOT a separate product — it's "thinking about my current work"
 
 ### 4. Workbench → The Work Surface
+
 - Domain-specific workbench (CS, Sales, BizOps, etc.)
 - Tabs: **Work** (my scope) | **Org** (cross-team rollup) | **Personal** (my space)
 - Connector layer visible: Goals, Metrics, Tools, Product
 
 ### 5. Cross-Domain Navigation (BizOps / Founder)
+
 - BizOps sees all departments via prefixed routes (`sales--pipeline`, `cs--accounts`)
 - Founder sees strategic rollup across all domains
 - Navigation groups: Ops Core | Utilities | [Department 1] | [Department 2] | ... | Happy Path | Admin
@@ -116,13 +121,16 @@ User logs in → lands on **Today View** (not a generic dashboard).
 ```
 
 ### Shared Surface
+
 Both lenses share:
+
 - **Account Context** — same account, different facets
 - **Timeline** — engagements (commercial) + incidents (technical) merged
 - **Twin** — "Tell me about Acme Corp" → returns both commercial + technical summary
 - **Governance Queue** — same approval pipeline
 
 ### Navigation in CS Domain
+
 ```
 Customer Success
 ├── Account Success (commercial)
@@ -151,6 +159,7 @@ Customer Success
 ## How to Deliver the Full Product
 
 ### Option A: Role-Based Entry (Recommended)
+
 ```
 User signs up → Selects role → Lands on role-specific Today view
                      │
@@ -159,10 +168,12 @@ User signs up → Selects role → Lands on role-specific Today view
     CSM View    TAM View    Founder View
    (cs-today)  (tam-today) (strategic-hub)
 ```
+
 **Pros:** Immediate relevance, no overwhelm
 **Cons:** Users with multiple hats need switching
 
 ### Option B: Domain-First Entry
+
 ```
 User signs up → Picks primary domain → Sees domain workbench
                         │
@@ -176,6 +187,7 @@ Account Success   TAM
 ```
 
 ### Option C: Unified Command Center (BizOps / Founder Only)
+
 ```
 Founder/BizOps user → Lands on Ops Command Center
                               │
@@ -278,4 +290,3 @@ In the CS domain, present **two primary tabs** at the workbench level:
 5. **Content Router** — Map `tam-*` routes in account-success domain
 6. **Entity Types** — TAM workbench tracks technical entities
 7. **Metrics** — TAM metrics surfaced in connector layer
-

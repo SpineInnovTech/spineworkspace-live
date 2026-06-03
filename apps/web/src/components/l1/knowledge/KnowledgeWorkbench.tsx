@@ -127,26 +127,14 @@ function BoardStatsRow({ boardId }: { boardId: BoardId }) {
 
   return (
     <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-      <MetricTile
-        label="Total"
-        value={stats.total}
-        icon={<FileText className="w-4 h-4" />}
-      />
-      <MetricTile
-        label="Staging"
-        value={stats.staging}
-        icon={<Clock className="w-4 h-4" />}
-      />
+      <MetricTile label="Total" value={stats.total} icon={<FileText className="w-4 h-4" />} />
+      <MetricTile label="Staging" value={stats.staging} icon={<Clock className="w-4 h-4" />} />
       <MetricTile
         label="Approved"
         value={stats.approved}
         icon={<CheckCircle className="w-4 h-4" />}
       />
-      <MetricTile
-        label="Published"
-        value={stats.published}
-        icon={<Globe className="w-4 h-4" />}
-      />
+      <MetricTile label="Published" value={stats.published} icon={<Globe className="w-4 h-4" />} />
     </div>
   );
 }
@@ -214,13 +202,7 @@ function KnowledgeCard({
 
 // ─── Generic Board Component ────────────────────────────────────────────────
 
-function KnowledgeBoard({
-  boardId,
-  canApprove,
-}: {
-  boardId: BoardId;
-  canApprove: boolean;
-}) {
+function KnowledgeBoard({ boardId, canApprove }: { boardId: BoardId; canApprove: boolean }) {
   const { data: items, isLoading, error } = useKnowledgeRegistry(boardId);
   const approve = useApproveKnowledge();
   const publish = usePublishKnowledge();
@@ -275,9 +257,7 @@ function KnowledgeBoard({
       {filtered.length === 0 ? (
         <div className="text-center py-12 text-muted-foreground">
           <BookOpen className="w-8 h-8 mx-auto mb-2 opacity-50" />
-          <p className="text-sm">
-            {search ? "No matching items" : `No ${boardId} knowledge yet`}
-          </p>
+          <p className="text-sm">{search ? "No matching items" : `No ${boardId} knowledge yet`}</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-3">
@@ -286,9 +266,7 @@ function KnowledgeBoard({
               key={item.id}
               item={item}
               canApprove={canApprove}
-              onApprove={() =>
-                approve.mutate({ id: item.id, approvedBy: "current-user" })
-              }
+              onApprove={() => approve.mutate({ id: item.id, approvedBy: "current-user" })}
               onPublish={() => publish.mutate({ id: item.id })}
             />
           ))}
@@ -306,7 +284,9 @@ export function KnowledgeWorkbench() {
   const { user, tenant, canApprove, isLoading } = useProjection();
   const [activeBoard, setActiveBoard] = useState<BoardId>("governance");
   const [activeTab, setActiveTab] = useState<"boards" | "memory">("boards");
-  const [activeMemoryView, setActiveMemoryView] = useState<"overview" | "org" | "conversational" | "personal">("overview");
+  const [activeMemoryView, setActiveMemoryView] = useState<
+    "overview" | "org" | "conversational" | "personal"
+  >("overview");
 
   // Governance queue from HITL
   const { items: governanceItems, approve, reject } = useGovernanceQueue();
@@ -351,10 +331,13 @@ export function KnowledgeWorkbench() {
 
       {/* Tab Switch: Boards | Memory */}
       <div className="px-6">
-        <Tabs value={activeTab} onValueChange={(v) => {
-          setActiveTab(v as any);
-          if (v === "boards") setActiveMemoryView("overview");
-        }}>
+        <Tabs
+          value={activeTab}
+          onValueChange={(v) => {
+            setActiveTab(v as any);
+            if (v === "boards") setActiveMemoryView("overview");
+          }}
+        >
           <TabsList className="grid w-full grid-cols-2 max-w-xs">
             <TabsTrigger value="boards">Boards</TabsTrigger>
             <TabsTrigger value="memory">My Memory</TabsTrigger>
@@ -401,12 +384,7 @@ export function KnowledgeWorkbench() {
                   id: "items",
                   label: "Knowledge Items",
                   width: "half",
-                  component: (
-                    <KnowledgeBoard
-                      boardId={activeBoard}
-                      canApprove={canApprove}
-                    />
-                  ),
+                  component: <KnowledgeBoard boardId={activeBoard} canApprove={canApprove} />,
                 },
                 {
                   id: "governance",
@@ -443,7 +421,12 @@ export function KnowledgeWorkbench() {
                     <p className="text-xs text-muted-foreground mb-3">
                       Approved institutional knowledge shared with team
                     </p>
-                    <Button variant="outline" size="sm" className="w-full" onClick={() => setActiveMemoryView("org")}>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="w-full"
+                      onClick={() => setActiveMemoryView("org")}
+                    >
                       Browse <ChevronRight className="w-3 h-3 ml-1" />
                     </Button>
                   </div>
@@ -479,7 +462,7 @@ export function KnowledgeWorkbench() {
                 </div>
               </div>
             )}
-            
+
             {activeMemoryView === "org" && (
               <OrgMemoryView onBack={() => setActiveMemoryView("overview")} />
             )}

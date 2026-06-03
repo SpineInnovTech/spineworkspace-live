@@ -34,8 +34,14 @@ export function MetricTile({
     <Card className={cn("p-5 gap-3", className)}>
       <CardContent className="p-0 flex flex-col gap-2">
         <div className="flex items-center justify-between">
-          <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">{label}</span>
-          {icon && <div className="text-muted-foreground" style={{ color }}>{icon}</div>}
+          <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+            {label}
+          </span>
+          {icon && (
+            <div className="text-muted-foreground" style={{ color }}>
+              {icon}
+            </div>
+          )}
         </div>
         <div className="text-2xl font-semibold tracking-tight">{displayValue}</div>
         {(trend !== undefined || trendLabel) && (
@@ -43,7 +49,13 @@ export function MetricTile({
             {trendUp && <span className="text-emerald-600 font-medium">+{trend}%</span>}
             {trendDown && <span className="text-rose-600 font-medium">{trend}%</span>}
             {trendLabel && (
-              <span className={cn("text-muted-foreground", trendUp && "text-emerald-600/70", trendDown && "text-rose-600/70")}>
+              <span
+                className={cn(
+                  "text-muted-foreground",
+                  trendUp && "text-emerald-600/70",
+                  trendDown && "text-rose-600/70"
+                )}
+              >
                 {trendLabel}
               </span>
             )}
@@ -54,7 +66,8 @@ export function MetricTile({
             <span>via</span>
             {provenance.map((s, i) => (
               <span key={s} className="bg-muted px-1.5 py-0.5 rounded">
-                {s}{i < provenance.length - 1 ? "," : ""}
+                {s}
+                {i < provenance.length - 1 ? "," : ""}
               </span>
             ))}
           </div>

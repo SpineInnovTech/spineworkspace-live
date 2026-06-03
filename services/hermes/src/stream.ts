@@ -73,10 +73,9 @@ export class StreamHubDO {
 
     // Internal request: get subscriber count
     if (request.method === "GET" && url.pathname.endsWith("/count")) {
-      return new Response(
-        JSON.stringify({ taskId, subscribers: this.subscribers.size }),
-        { headers: { "Content-Type": "application/json" } }
-      );
+      return new Response(JSON.stringify({ taskId, subscribers: this.subscribers.size }), {
+        headers: { "Content-Type": "application/json" },
+      });
     }
 
     return new Response("Not found", { status: 404 });
@@ -202,11 +201,9 @@ export class StreamHubDO {
 
   private async cacheStatus(taskId: string, data: unknown): Promise<void> {
     if (!this.env.EXECUTION_META) return;
-    await this.env.EXECUTION_META.put(
-      `stream-status:${taskId}`,
-      JSON.stringify(data),
-      { expirationTtl: 3600 }
-    );
+    await this.env.EXECUTION_META.put(`stream-status:${taskId}`, JSON.stringify(data), {
+      expirationTtl: 3600,
+    });
   }
 }
 
@@ -248,41 +245,43 @@ function formatSSE(event: StreamEvent): string {
  * Emit a status update for a task.
  * Used by the executor to push real-time updates.
  */
-export async function emitStatus(
-  task: ExecutionTask,
-  env: StreamEnv
-): Promise<void> {
-  await broadcastEvent(task.taskId, {
-    event: "status",
-    taskId: task.taskId,
-    timestamp: new Date().toISOString(),
-    data: {
+export async function emitStatus(task: ExecutionTask, env: StreamEnv): Promise<void> {
+  await broadcastEvent(
+    task.taskId,
+    {
+      event: "status",
       taskId: task.taskId,
-      actionId: task.actionId,
-      status: task.status,
-      backend: task.backend,
-      updatedAt: task.updatedAt,
+      timestamp: new Date().toISOString(),
+      data: {
+        taskId: task.taskId,
+        actionId: task.actionId,
+        status: task.status,
+        backend: task.backend,
+        updatedAt: task.updatedAt,
+      },
     },
-  }, env);
+    env
+  );
 }
 
-export async function emitOutcome(
-  task: ExecutionTask,
-  env: StreamEnv
-): Promise<void> {
-  await broadcastEvent(task.taskId, {
-    event: "outcome",
-    taskId: task.taskId,
-    timestamp: new Date().toISOString(),
-    data: {
+export async function emitOutcome(task: ExecutionTask, env: StreamEnv): Promise<void> {
+  await broadcastEvent(
+    task.taskId,
+    {
+      event: "outcome",
       taskId: task.taskId,
-      status: task.status,
-      success: task.outcome?.success ?? false,
-      data: task.outcome?.data,
-      error: task.error,
-      lineage: task.lineage.trace,
+      timestamp: new Date().toISOString(),
+      data: {
+        taskId: task.taskId,
+        status: task.status,
+        success: task.outcome?.success ?? false,
+        data: task.outcome?.data,
+        error: task.error,
+        lineage: task.lineage.trace,
+      },
     },
-  }, env);
+    env
+  );
 }
 
 export async function emitLog(
@@ -291,10 +290,14 @@ export async function emitLog(
   level: "info" | "warn" | "error",
   env: StreamEnv
 ): Promise<void> {
-  await broadcastEvent(taskId, {
-    event: "log",
+  await broadcastEvent(
     taskId,
-    timestamp: new Date().toISOString(),
-    data: { level, message },
-  }, env);
+    {
+      event: "log",
+      taskId,
+      timestamp: new Date().toISOString(),
+      data: { level, message },
+    },
+    env
+  );
 }

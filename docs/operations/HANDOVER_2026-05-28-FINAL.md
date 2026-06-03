@@ -130,7 +130,7 @@ RULE: No external entity touches Spine DB directly.
 
 | #   | Task                                                                                           |
 | --- | ---------------------------------------------------------------------------------------------- |
-| 1   | `personal_memory` migration — `spineDb/migrations/20260529_personal_memory.sql`               |
+| 1   | `personal_memory` migration — `spineDb/migrations/20260529_personal_memory.sql`                |
 | 2   | Wire `GET /v1/proposals` into `GovernanceOverlay` + `useGovernanceQueue` hook in apps/web      |
 | 3   | MCP refactor — remove `figma.*`, `kb.*`, `coda-proxy`. Add `spine.*`, `signal.*`, `proposal.*` |
 | 4   | Fix React 19 / @types/react typecheck errors in apps/web (pre-existing, not from this session) |

@@ -56,16 +56,11 @@ function signalToPopup(signal: Signal): InsightPopup {
     signal.payload?.summary ||
     `${title} detected on ${signal.source || "system"}.`;
 
-  const actions: InsightAction[] = [
-    { label: "Dismiss", type: "dismiss" },
-  ];
+  const actions: InsightAction[] = [{ label: "Dismiss", type: "dismiss" }];
 
   // Critical/warning signals get Act + Deep actions
   if (severity === "critical" || severity === "warning") {
-    actions.unshift(
-      { label: "Act", type: "act" },
-      { label: "Go Deeper", type: "deep" }
-    );
+    actions.unshift({ label: "Act", type: "act" }, { label: "Go Deeper", type: "deep" });
   } else {
     actions.unshift({ label: "Go Deeper", type: "deep" });
   }
@@ -115,9 +110,7 @@ function isRelevantToDomain(signal: Signal, domain?: string): boolean {
   const patterns = domainPatterns[domain.toLowerCase()] || [];
   if (patterns.length === 0) return true;
 
-  return patterns.some(
-    (p) => entityType.includes(p) || signalKey.includes(p)
-  );
+  return patterns.some((p) => entityType.includes(p) || signalKey.includes(p));
 }
 
 export interface UseInsightPopupsOptions {
@@ -192,10 +185,13 @@ export function useInsightPopups(options: UseInsightPopupsOptions = {}): UseInsi
     const now = Date.now();
     if (now - lastShownAtRef.current < RATE_LIMIT_MS) {
       // Check again after rate limit window
-      const timeout = setTimeout(() => {
-        // force re-evaluation by touching state
-        setQueue((q) => [...q]);
-      }, RATE_LIMIT_MS - (now - lastShownAtRef.current));
+      const timeout = setTimeout(
+        () => {
+          // force re-evaluation by touching state
+          setQueue((q) => [...q]);
+        },
+        RATE_LIMIT_MS - (now - lastShownAtRef.current)
+      );
       return () => clearTimeout(timeout);
     }
 
@@ -235,7 +231,9 @@ export function useInsightPopups(options: UseInsightPopupsOptions = {}): UseInsi
   }, []);
 
   const dismissAll = useCallback(() => {
-    const allIds = new Set([...queue.map((p) => p.id), activePopup?.id].filter(Boolean) as string[]);
+    const allIds = new Set(
+      [...queue.map((p) => p.id), activePopup?.id].filter(Boolean) as string[]
+    );
     setDismissed((prev) => {
       const next = new Set(prev);
       allIds.forEach((id) => next.add(id));

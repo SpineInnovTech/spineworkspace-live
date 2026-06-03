@@ -82,25 +82,25 @@ export class ContinuityObjectStore {
     await this.client.ensureDatabase(db);
 
     // Core indexes for continuity object queries
-    await this.client.createIndex(db, "idx-type-domain", [
-      { type: "asc" },
-      { domain: "asc" },
-    ]);
+    await this.client.createIndex(db, "idx-type-domain", [{ type: "asc" }, { domain: "asc" }]);
 
     await this.client.createIndex(db, "idx-updated", [{ updatedAt: "desc" }]);
 
-    await this.client.createIndex(db, "idx-user-scope", [
-      { userId: "asc" },
-      { scope: "asc" },
-    ]);
+    await this.client.createIndex(db, "idx-user-scope", [{ userId: "asc" }, { scope: "asc" }]);
 
     await this.client.createIndex(db, "idx-references", [{ "references.refId": "asc" }]);
   }
 
   /** Create a new continuity object */
   async create(input: CreateObjectInput): Promise<{ id: string; rev: string }> {
-    const db = this.dbName(input.scope, input.scope === "personal" ? input.userId : input.tenantId!);
-    await this.ensureStore(input.scope, input.scope === "personal" ? input.userId : input.tenantId!);
+    const db = this.dbName(
+      input.scope,
+      input.scope === "personal" ? input.userId : input.tenantId!
+    );
+    await this.ensureStore(
+      input.scope,
+      input.scope === "personal" ? input.userId : input.tenantId!
+    );
 
     const doc = createContinuityObject(input);
     const res = await this.client.putDoc(db, doc);
@@ -167,11 +167,7 @@ export class ContinuityObjectStore {
   }
 
   /** Soft-delete a continuity object */
-  async delete(
-    scope: MemoryScope,
-    subjectId: string,
-    objectId: string
-  ): Promise<void> {
+  async delete(scope: MemoryScope, subjectId: string, objectId: string): Promise<void> {
     const db = this.dbName(scope, subjectId);
     const existing = await this.client.getDoc<ContinuityObject>(db, objectId);
     if (!existing) return;
@@ -210,14 +206,18 @@ export class ContinuityObjectStore {
     opts?: { limit?: number }
   ): Promise<ContinuityObject[]> {
     const db = this.dbName(scope, subjectId);
-    const result = await this.client.findDocs<ContinuityObject>(db, {
-      references: {
-        $elemMatch: { refType, refId },
+    const result = await this.client.findDocs<ContinuityObject>(
+      db,
+      {
+        references: {
+          $elemMatch: { refType, refId },
+        },
       },
-    }, {
-      sort: [{ updatedAt: "desc" }],
-      limit: opts?.limit ?? 50,
-    });
+      {
+        sort: [{ updatedAt: "desc" }],
+        limit: opts?.limit ?? 50,
+      }
+    );
 
     return result.docs;
   }
@@ -233,10 +233,7 @@ export class ContinuityObjectStore {
     const result = await this.client.findDocs<ContinuityObject>(
       db,
       {
-        $or: [
-          { domain: { $regex: `(?i)${q}` } },
-          { content: { $regex: `(?i)${q}` } },
-        ],
+        $or: [{ domain: { $regex: `(?i)${q}` } }, { content: { $regex: `(?i)${q}` } }],
       },
       {
         sort: [{ updatedAt: "desc" }],

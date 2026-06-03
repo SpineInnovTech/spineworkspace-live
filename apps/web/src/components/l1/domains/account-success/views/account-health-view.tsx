@@ -30,7 +30,11 @@ type SortBy = "health" | "name" | "arr" | "trend";
 
 export function AccountHealthView() {
   const navigate = useNavigate();
-  const { data: accounts, isLoading, error } = useWorkspaceEntities<AccountMaster>("account_master");
+  const {
+    data: accounts,
+    isLoading,
+    error,
+  } = useWorkspaceEntities<AccountMaster>("account_master");
   const [search, setSearch] = useState("");
   const [healthFilter, setHealthFilter] = useState<HealthFilter>("all");
   const [sortBy, setSortBy] = useState<SortBy>("health");
@@ -82,7 +86,8 @@ export function AccountHealthView() {
     const healthy = accounts.filter((a) => a.healthScore >= 80).length;
     const atRisk = accounts.filter((a) => a.healthScore >= 60 && a.healthScore < 80).length;
     const critical = accounts.filter((a) => a.healthScore < 60).length;
-    const avgHealth = total > 0 ? Math.round(accounts.reduce((s, a) => s + a.healthScore, 0) / total) : 0;
+    const avgHealth =
+      total > 0 ? Math.round(accounts.reduce((s, a) => s + a.healthScore, 0) / total) : 0;
     const declining = accounts.filter((a) => a.healthScoreTrend3M === "Declining").length;
     const totalArr = accounts.reduce((s, a) => s + a.arr, 0);
     const atRiskArr = accounts.filter((a) => a.healthScore < 80).reduce((s, a) => s + a.arr, 0);
@@ -129,7 +134,8 @@ export function AccountHealthView() {
           <h1 className="text-xl font-semibold">Account Health</h1>
         </div>
         <p className="text-sm text-muted-foreground">
-          Health scores, trends, and risk factors for every account. {summary.total} account{summary.total !== 1 ? "s" : ""} tracked.
+          Health scores, trends, and risk factors for every account. {summary.total} account
+          {summary.total !== 1 ? "s" : ""} tracked.
         </p>
       </div>
 
@@ -160,13 +166,30 @@ export function AccountHealthView() {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="bg-white/10 backdrop-blur-sm rounded-xl p-5 border border-white/15">
-              <div className="text-[10px] text-white/60 uppercase tracking-wider mb-1">Health Distribution</div>
+              <div className="text-[10px] text-white/60 uppercase tracking-wider mb-1">
+                Health Distribution
+              </div>
               <div className="flex items-center gap-3 mt-2">
                 <div className="flex-1">
                   <div className="h-2 bg-white/20 rounded-full overflow-hidden flex">
-                    <div className="h-full bg-emerald-400" style={{ width: `${summary.total > 0 ? (summary.healthy / summary.total) * 100 : 0}%` }} />
-                    <div className="h-full bg-amber-400" style={{ width: `${summary.total > 0 ? (summary.atRisk / summary.total) * 100 : 0}%` }} />
-                    <div className="h-full bg-red-400" style={{ width: `${summary.total > 0 ? (summary.critical / summary.total) * 100 : 0}%` }} />
+                    <div
+                      className="h-full bg-emerald-400"
+                      style={{
+                        width: `${summary.total > 0 ? (summary.healthy / summary.total) * 100 : 0}%`,
+                      }}
+                    />
+                    <div
+                      className="h-full bg-amber-400"
+                      style={{
+                        width: `${summary.total > 0 ? (summary.atRisk / summary.total) * 100 : 0}%`,
+                      }}
+                    />
+                    <div
+                      className="h-full bg-red-400"
+                      style={{
+                        width: `${summary.total > 0 ? (summary.critical / summary.total) * 100 : 0}%`,
+                      }}
+                    />
                   </div>
                 </div>
               </div>
@@ -177,7 +200,9 @@ export function AccountHealthView() {
               </div>
             </div>
             <div className="bg-white/10 backdrop-blur-sm rounded-xl p-5 border border-white/15">
-              <div className="text-[10px] text-white/60 uppercase tracking-wider mb-1">Declining Trend</div>
+              <div className="text-[10px] text-white/60 uppercase tracking-wider mb-1">
+                Declining Trend
+              </div>
               <div className="flex items-end gap-2">
                 <span className="text-4xl font-bold">{summary.declining}</span>
                 <span className="text-sm text-white/60 pb-1">accounts</span>
@@ -188,12 +213,15 @@ export function AccountHealthView() {
               </div>
             </div>
             <div className="bg-white/10 backdrop-blur-sm rounded-xl p-5 border border-white/15">
-              <div className="text-[10px] text-white/60 uppercase tracking-wider mb-1">ARR Under Risk</div>
+              <div className="text-[10px] text-white/60 uppercase tracking-wider mb-1">
+                ARR Under Risk
+              </div>
               <div className="flex items-end gap-2">
                 <span className="text-4xl font-bold">{formatCurrency(summary.atRiskArr)}</span>
               </div>
               <div className="text-xs text-white/60 mt-2">
-                {Math.round((summary.atRiskArr / Math.max(summary.totalArr, 1)) * 100)}% of {formatCurrency(summary.totalArr)} total ARR
+                {Math.round((summary.atRiskArr / Math.max(summary.totalArr, 1)) * 100)}% of{" "}
+                {formatCurrency(summary.totalArr)} total ARR
               </div>
               <div className="text-xs text-white/60 mt-0.5">
                 {summary.atRisk + summary.critical} accounts below 80 health
@@ -274,30 +302,34 @@ export function AccountHealthView() {
                       <Building2 className="w-5 h-5" style={{ color: hColor }} />
                     </div>
                     <div>
-                      <h3 className="text-sm font-semibold text-foreground">{account.accountName}</h3>
+                      <h3 className="text-sm font-semibold text-foreground">
+                        {account.accountName}
+                      </h3>
                       <p className="text-[11px] text-muted-foreground">
-                        {account.industryVertical} · {account.geography} · CSM: {account.customerSuccessManager || "Unassigned"}
+                        {account.industryVertical} · {account.geography} · CSM:{" "}
+                        {account.customerSuccessManager || "Unassigned"}
                       </p>
                     </div>
                   </div>
 
                   <div className="flex items-center gap-4">
                     <div className="text-right hidden sm:block">
-                      <div className="text-[10px] text-muted-foreground uppercase tracking-wider">ARR</div>
+                      <div className="text-[10px] text-muted-foreground uppercase tracking-wider">
+                        ARR
+                      </div>
                       <div className="text-sm font-semibold">{formatCurrency(account.arr)}</div>
                     </div>
                     <div className="text-right hidden sm:block">
-                      <div className="text-[10px] text-muted-foreground uppercase tracking-wider">Renewal</div>
+                      <div className="text-[10px] text-muted-foreground uppercase tracking-wider">
+                        Renewal
+                      </div>
                       <div className="text-sm font-semibold">
                         {account.daysToRenewal > 0 ? `${account.daysToRenewal}d` : "Overdue"}
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
                       <div className="text-right">
-                        <div
-                          className="text-2xl font-bold leading-none"
-                          style={{ color: hColor }}
-                        >
+                        <div className="text-2xl font-bold leading-none" style={{ color: hColor }}>
                           {account.healthScore}
                         </div>
                         <div className="text-[10px] text-muted-foreground">{hLabel}</div>
@@ -305,7 +337,9 @@ export function AccountHealthView() {
                       <div className="flex flex-col items-center gap-0.5">
                         {trendIcon}
                         <span className="text-[9px] text-muted-foreground">
-                          {account.healthScoreChange > 0 ? `+${account.healthScoreChange}` : account.healthScoreChange}
+                          {account.healthScoreChange > 0
+                            ? `+${account.healthScoreChange}`
+                            : account.healthScoreChange}
                         </span>
                       </div>
                     </div>
@@ -321,26 +355,37 @@ export function AccountHealthView() {
                 <div className="px-5 pb-5 pt-0 border-t bg-muted/20">
                   <div className="pt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     <div className="rounded-lg bg-card border border-border p-3">
-                      <div className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1">Contract</div>
+                      <div className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1">
+                        Contract
+                      </div>
                       <div className="text-xs font-medium">{account.contractType}</div>
                       <div className="text-[11px] text-muted-foreground mt-0.5">
                         {account.contractStartDate} → {account.contractEndDate}
                       </div>
                     </div>
                     <div className="rounded-lg bg-card border border-border p-3">
-                      <div className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1">Engagement</div>
+                      <div className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1">
+                        Engagement
+                      </div>
                       <div className="text-xs font-medium">{account.engagementCadence}</div>
                       <div className="text-[11px] text-muted-foreground mt-0.5">
-                        Last: {account.lastEngagementDate || "—"} · Next: {account.nextEngagementDue || "—"}
+                        Last: {account.lastEngagementDate || "—"} · Next:{" "}
+                        {account.nextEngagementDue || "—"}
                       </div>
                     </div>
                     <div className="rounded-lg bg-card border border-border p-3">
-                      <div className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1">Primary Contact</div>
+                      <div className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1">
+                        Primary Contact
+                      </div>
                       <div className="text-xs font-medium">{account.primaryContactName || "—"}</div>
-                      <div className="text-[11px] text-muted-foreground mt-0.5">{account.primaryContactRole || "—"}</div>
+                      <div className="text-[11px] text-muted-foreground mt-0.5">
+                        {account.primaryContactRole || "—"}
+                      </div>
                     </div>
                     <div className="rounded-lg bg-card border border-border p-3">
-                      <div className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1">Renewal Risk</div>
+                      <div className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1">
+                        Renewal Risk
+                      </div>
                       <div
                         className="text-xs font-semibold"
                         style={{
@@ -348,16 +393,18 @@ export function AccountHealthView() {
                             account.renewalRiskLevel === "Critical"
                               ? "#ef4444"
                               : account.renewalRiskLevel === "High"
-                              ? "#f97316"
-                              : account.renewalRiskLevel === "Medium"
-                              ? "#eab308"
-                              : "#22c55e",
+                                ? "#f97316"
+                                : account.renewalRiskLevel === "Medium"
+                                  ? "#eab308"
+                                  : "#22c55e",
                         }}
                       >
                         {account.renewalRiskLevel}
                       </div>
                       <div className="text-[11px] text-muted-foreground mt-0.5">
-                        {account.daysToRenewal > 0 ? `${account.daysToRenewal} days remaining` : "Overdue"}
+                        {account.daysToRenewal > 0
+                          ? `${account.daysToRenewal} days remaining`
+                          : "Overdue"}
                       </div>
                     </div>
                   </div>
@@ -365,7 +412,9 @@ export function AccountHealthView() {
                   {/* Health Score Bar */}
                   <div className="mt-4">
                     <div className="flex items-center justify-between mb-1">
-                      <span className="text-[10px] text-muted-foreground uppercase tracking-wider">Health Score</span>
+                      <span className="text-[10px] text-muted-foreground uppercase tracking-wider">
+                        Health Score
+                      </span>
                       <span className="text-xs font-semibold" style={{ color: hColor }}>
                         {account.healthScore}/100
                       </span>

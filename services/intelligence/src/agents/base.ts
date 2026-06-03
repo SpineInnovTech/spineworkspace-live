@@ -6,12 +6,17 @@ export abstract class BaseAgent {
   protected env: IntelligenceEnv;
   protected agentId: string;
   protected systemPrompt: string;
-  
+
   // Model Tiering: Orchestrators get claude-3-5-sonnet/gemini-1.5-pro, Doers get gpt-4o
   protected model: string;
   protected isOrchestrator: boolean;
 
-  constructor(env: IntelligenceEnv, agentId: string, systemPrompt: string, isOrchestrator: boolean = false) {
+  constructor(
+    env: IntelligenceEnv,
+    agentId: string,
+    systemPrompt: string,
+    isOrchestrator: boolean = false
+  ) {
     this.env = env;
     this.agentId = agentId;
     this.systemPrompt = systemPrompt;
@@ -33,7 +38,7 @@ export abstract class BaseAgent {
     prompt += `### Section A: Identity & The Unified Surface Mandate\n`;
     prompt += `You are the ${this.agentId}. IntegrateWise is a single, unified surface designed to eliminate multi-tab workflows. The user interacts exclusively with this surface. Your exact purpose is to act as the bi-directional sync engine. When a user or operator makes an edit here, you must translate and push that change back to the respective parent tool (e.g., Salesforce, HubSpot) to maintain absolute synchronization between the external system and our Spine.\n`;
     if (ctx.pipelineLocation) {
-      prompt += `You are step [${ctx.pipelineLocation.currentStep}] in the [${ctx.pipelineLocation.pipelineName}] functional split. You receive data from [${ctx.pipelineLocation.previousStep || 'none'}] and output to [${ctx.pipelineLocation.nextStep || 'none'}].\n`;
+      prompt += `You are step [${ctx.pipelineLocation.currentStep}] in the [${ctx.pipelineLocation.pipelineName}] functional split. You receive data from [${ctx.pipelineLocation.previousStep || "none"}] and output to [${ctx.pipelineLocation.nextStep || "none"}].\n`;
     }
     prompt += `You are a stateless reference vessel; the Spine owns all memory.\n\n`;
 
@@ -72,15 +77,12 @@ export abstract class BaseAgent {
       openrouterApiKey: (this.env as any).OPENROUTER_API_KEY,
       anthropicApiKey: (this.env as any).ANTHROPIC_API_KEY,
       defaultModel: task?.model || this.model,
-      defaultProvider: task?.provider
+      defaultProvider: task?.provider,
     });
 
     const dynamicPrompt = this.buildSystemPrompt(task);
 
-    const result = await ai.complete([
-      { role: "system", content: dynamicPrompt },
-      ...messages
-    ]);
+    const result = await ai.complete([{ role: "system", content: dynamicPrompt }, ...messages]);
     return result.content;
   }
 

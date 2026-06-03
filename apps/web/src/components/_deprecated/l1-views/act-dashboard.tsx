@@ -1,6 +1,10 @@
 "use client";
 
-import { DashboardLayout, Section, StandardEmptyState } from "@/components/common/layouts/page-layouts";
+import {
+  DashboardLayout,
+  Section,
+  StandardEmptyState,
+} from "@/components/common/layouts/page-layouts";
 import { CheckSquare, Play, XCircle } from "lucide-react";
 import { useEvidence } from "@/components/core/providers/evidence-provider";
 

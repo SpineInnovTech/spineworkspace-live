@@ -1,6 +1,6 @@
-"use client"
+"use client";
 
-import { useState } from "react"
+import { useState } from "react";
 import {
   MessageSquare,
   Brain,
@@ -13,14 +13,14 @@ import {
   Clock,
   CheckCircle,
   AlertTriangle,
-} from "lucide-react"
-import { cn } from "@/lib/utils"
+} from "lucide-react";
+import { cn } from "@/lib/utils";
 
-type BotMode = "triage" | "twin"
+type BotMode = "triage" | "twin";
 
 export function BotsInterface() {
-  const [activeBot, setActiveBot] = useState<BotMode>("triage")
-  const [message, setMessage] = useState("")
+  const [activeBot, setActiveBot] = useState<BotMode>("triage");
+  const [message, setMessage] = useState("");
 
   return (
     <div className="h-screen flex flex-col bg-[#FAF8F5]">
@@ -157,7 +157,8 @@ export function BotsInterface() {
                     </div>
                     <div className="flex-1">
                       <p className="text-sm text-[#1A3A2A] mb-2">
-                        Good morning. Deal stale rate is at 58% — your highest in 6 months. Atlas Corp pricing decision is overdue.
+                        Good morning. Deal stale rate is at 58% — your highest in 6 months. Atlas
+                        Corp pricing decision is overdue.
                       </p>
                       <p className="text-xs text-[#8A9E94]">7:00 am</p>
                     </div>
@@ -169,7 +170,8 @@ export function BotsInterface() {
                     </div>
                     <div className="flex-1">
                       <p className="text-sm text-[#1A3A2A] mb-2">
-                        Meridian Ltd shows expansion signals — 3 departments using workarounds for Growth plan features.
+                        Meridian Ltd shows expansion signals — 3 departments using workarounds for
+                        Growth plan features.
                       </p>
                       <p className="text-xs text-[#8A9E94]">7:05 am</p>
                     </div>
@@ -181,7 +183,8 @@ export function BotsInterface() {
                     </div>
                     <div className="flex-1">
                       <p className="text-sm text-[#1A3A2A] mb-2">
-                        2 HITL approvals pending. I've queued them at the top of your Priorities surface.
+                        2 HITL approvals pending. I've queued them at the top of your Priorities
+                        surface.
                       </p>
                       <p className="text-xs text-[#8A9E94]">7:10 am</p>
                     </div>
@@ -208,7 +211,8 @@ export function BotsInterface() {
                     <div className="flex-1">
                       <div className="bg-white border border-[#DDD8CE] rounded-lg p-4 mb-2">
                         <p className="text-sm text-[#1A3A2A] leading-relaxed">
-                          I've generated three Q2 pipeline forecast scenarios based on current deal velocity and historical win rates.
+                          I've generated three Q2 pipeline forecast scenarios based on current deal
+                          velocity and historical win rates.
                         </p>
                         <div className="mt-3 space-y-2 text-xs text-[#8A9E94]">
                           <div className="flex justify-between p-2 bg-[#F5F2EB] rounded">
@@ -258,5 +262,5 @@ export function BotsInterface() {
         </main>
       </div>
     </div>
-  )
+  );
 }

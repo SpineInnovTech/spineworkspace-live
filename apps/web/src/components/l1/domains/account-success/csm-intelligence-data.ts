@@ -345,21 +345,44 @@ export function healthColor(score: number): string {
 
 export function riskColor(level: string): string {
   switch (level) {
-    case "Critical": return "#ef4444";
-    case "High": return "#f97316";
-    case "Medium": return "#eab308";
-    case "Low": return "#22c55e";
-    default: return "#6b7280";
+    case "Critical":
+      return "#ef4444";
+    case "High":
+      return "#f97316";
+    case "Medium":
+      return "#eab308";
+    case "Low":
+      return "#22c55e";
+    default:
+      return "#6b7280";
   }
 }
 
 export function statusColor(status: string): string {
   switch (status) {
-    case "On Track": case "Healthy": case "Active": case "Completed": case "Achieved": case "Done": return "#22c55e";
-    case "At Risk": case "Warning": case "Amber": case "Behind": return "#f59e0b";
-    case "Blocked": case "Critical": case "Declined": case "Overdue": case "Churned": return "#ef4444";
-    case "In Progress": case "Mitigating": return "#3b82f6";
-    default: return "#6b7280";
+    case "On Track":
+    case "Healthy":
+    case "Active":
+    case "Completed":
+    case "Achieved":
+    case "Done":
+      return "#22c55e";
+    case "At Risk":
+    case "Warning":
+    case "Amber":
+    case "Behind":
+      return "#f59e0b";
+    case "Blocked":
+    case "Critical":
+    case "Declined":
+    case "Overdue":
+    case "Churned":
+      return "#ef4444";
+    case "In Progress":
+    case "Mitigating":
+      return "#3b82f6";
+    default:
+      return "#6b7280";
   }
 }
 
@@ -371,15 +394,22 @@ export function getHealthLabel(score: number): string {
 
 export function getIndustryIcon(industry: string): string {
   const icons: Record<string, string> = {
-    "Technology": "🏢", "Enterprise Software": "🏢",
+    Technology: "🏢",
+    "Enterprise Software": "🏢",
     "Cloud Services": "☁️",
-    "Financial Services": "💰", "FinTech": "💰",
+    "Financial Services": "💰",
+    FinTech: "💰",
     "Data Security": "🔒",
-    "Healthcare": "🏥", "HealthTech": "🏥",
-    "Logistics": "🚚", "Supply Chain": "🚚",
-    "Retail": "🛍️", "E-Commerce": "🛍️",
-    "Energy": "🌱", "Renewable Energy": "🌱",
-    "EdTech": "📚", "Education": "📚",
+    Healthcare: "🏥",
+    HealthTech: "🏥",
+    Logistics: "🚚",
+    "Supply Chain": "🚚",
+    Retail: "🛍️",
+    "E-Commerce": "🛍️",
+    Energy: "🌱",
+    "Renewable Energy": "🌱",
+    EdTech: "📚",
+    Education: "📚",
   };
   return icons[industry] || "🏢";
 }
@@ -392,20 +422,34 @@ export function getDaysUntilDue(dueDate: string): number {
 
 export function getSentimentColor(sentiment: string): string {
   switch (sentiment) {
-    case "Very Positive": case "Positive": return "var(--iw-success)";
-    case "Neutral": return "var(--iw-blue)";
-    case "Negative": case "Concerning": return "var(--iw-danger)";
-    default: return "var(--muted-foreground)";
+    case "Very Positive":
+    case "Positive":
+      return "var(--iw-success)";
+    case "Neutral":
+      return "var(--iw-blue)";
+    case "Negative":
+    case "Concerning":
+      return "var(--iw-danger)";
+    default:
+      return "var(--muted-foreground)";
   }
 }
 
 export function getPriorityColor(priority: string): string {
   switch (priority) {
-    case "Critical": case "P1": return "var(--iw-danger)";
-    case "High": case "P2": return "#f97316";
-    case "Medium": case "P3": return "var(--iw-warning)";
-    case "Low": case "P4": return "var(--iw-blue)";
-    default: return "var(--muted-foreground)";
+    case "Critical":
+    case "P1":
+      return "var(--iw-danger)";
+    case "High":
+    case "P2":
+      return "#f97316";
+    case "Medium":
+    case "P3":
+      return "var(--iw-warning)";
+    case "Low":
+    case "P4":
+      return "var(--iw-blue)";
+    default:
+      return "var(--muted-foreground)";
   }
 }
-

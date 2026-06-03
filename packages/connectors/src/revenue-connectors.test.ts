@@ -43,7 +43,16 @@ describe("revenue connectors", () => {
     const connector = new StripeConnector({ secretKey: "sk_test_123" });
     const get = vi.fn().mockResolvedValue({
       data: {
-        data: [{ id: "cus_1", object: "customer", created: 1, balance: 0, delinquent: false, metadata: {} }],
+        data: [
+          {
+            id: "cus_1",
+            object: "customer",
+            created: 1,
+            balance: 0,
+            delinquent: false,
+            metadata: {},
+          },
+        ],
         has_more: true,
       },
     });
@@ -71,7 +80,9 @@ describe("revenue connectors", () => {
     expect(get.mock.calls[0][1].params.q).toContain("after:");
 
     vi.spyOn(connector, "getHistory").mockResolvedValue({
-      history: [{ id: "h1", messagesAdded: [{ message: { id: "m2", threadId: "t2", labelIds: [] } }] }],
+      history: [
+        { id: "h1", messagesAdded: [{ message: { id: "m2", threadId: "t2", labelIds: [] } }] },
+      ],
       historyId: "200",
       nextPageToken: "next-history",
     } as any);

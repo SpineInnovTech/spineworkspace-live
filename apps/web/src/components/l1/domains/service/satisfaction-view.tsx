@@ -24,7 +24,9 @@ export function SatisfactionView() {
           <Heart className="w-5 h-5" />
           Customer Satisfaction
         </h1>
-        <p className="text-sm text-muted-foreground mt-0.5">CSAT and NPS scores with recent feedback.</p>
+        <p className="text-sm text-muted-foreground mt-0.5">
+          CSAT and NPS scores with recent feedback.
+        </p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -40,7 +42,9 @@ export function SatisfactionView() {
         </div>
         <div className="rounded-lg border p-6 text-center">
           <div className="text-xs text-muted-foreground uppercase tracking-wide">Responses</div>
-          <div className="text-4xl font-bold text-purple-600 mt-2">{recentFeedback.length || 0}</div>
+          <div className="text-4xl font-bold text-purple-600 mt-2">
+            {recentFeedback.length || 0}
+          </div>
           <div className="text-xs text-muted-foreground mt-1">This period</div>
         </div>
       </div>
@@ -51,16 +55,28 @@ export function SatisfactionView() {
         </div>
         <div className="divide-y">
           {recentFeedback.length === 0 ? (
-            <div className="text-center py-12 text-muted-foreground text-sm">No recent feedback</div>
+            <div className="text-center py-12 text-muted-foreground text-sm">
+              No recent feedback
+            </div>
           ) : (
             recentFeedback.map((fb: any, i: number) => (
               <div key={fb.id || i} className="px-4 py-3 flex items-start gap-3">
-                <div className={`mt-0.5 ${fb.sentiment === "positive" ? "text-green-500" : fb.sentiment === "negative" ? "text-red-500" : "text-gray-400"}`}>
-                  {fb.sentiment === "positive" ? <ThumbsUp className="w-4 h-4" /> : fb.sentiment === "negative" ? <ThumbsDown className="w-4 h-4" /> : <Minus className="w-4 h-4" />}
+                <div
+                  className={`mt-0.5 ${fb.sentiment === "positive" ? "text-green-500" : fb.sentiment === "negative" ? "text-red-500" : "text-gray-400"}`}
+                >
+                  {fb.sentiment === "positive" ? (
+                    <ThumbsUp className="w-4 h-4" />
+                  ) : fb.sentiment === "negative" ? (
+                    <ThumbsDown className="w-4 h-4" />
+                  ) : (
+                    <Minus className="w-4 h-4" />
+                  )}
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="text-sm">{fb.comment || "No comment"}</div>
-                  <div className="text-xs text-muted-foreground mt-0.5">{fb.customer || "Anonymous"} · {fb.date || "—"}</div>
+                  <div className="text-xs text-muted-foreground mt-0.5">
+                    {fb.customer || "Anonymous"} · {fb.date || "—"}
+                  </div>
                 </div>
               </div>
             ))

@@ -1,5 +1,3 @@
-
-
 export interface AgentMessage {
   role: "user" | "assistant" | "system";
   content: string;
@@ -14,7 +12,7 @@ export interface InjectedAgentContext {
     nextStep?: string;
   };
   payloadDeltas?: Record<string, any>; // Surface edits made by user
-  
+
   // The 6 Cognitive Layers (Memory Propagation)
   layer_1_skills?: string[];
   layer_2_knowledge?: any[];
@@ -22,7 +20,7 @@ export interface InjectedAgentContext {
   layer_4_doctrines?: string[];
   layer_5_memory?: any[];
   layer_6_evolutionary_memory?: any[];
-  
+
   // Legacy / Fallback properties
   [key: string]: unknown;
 }

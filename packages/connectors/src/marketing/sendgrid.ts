@@ -45,7 +45,11 @@ export class SendGridConnector extends BaseConnector {
 
   private get client(): AxiosInstance {
     const key = this.config.apiKey || this.config.accessToken || "";
-    if (!key) throw new ConnectorError("SendGrid api_key or accessToken is required", new Error("Missing credentials"));
+    if (!key)
+      throw new ConnectorError(
+        "SendGrid api_key or accessToken is required",
+        new Error("Missing credentials")
+      );
     return axios.create({
       baseURL: "https://api.sendgrid.com/v3",
       headers: {

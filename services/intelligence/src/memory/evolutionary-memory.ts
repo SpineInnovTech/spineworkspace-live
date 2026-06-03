@@ -1,7 +1,13 @@
 import { D1Database } from "@cloudflare/workers-types";
 
 export interface EvolutionaryEvent {
-  type: "agent_log" | "session_summary" | "task_event" | "kanban_snapshot" | "plan_registry" | "knowledge_evolution";
+  type:
+    | "agent_log"
+    | "session_summary"
+    | "task_event"
+    | "kanban_snapshot"
+    | "plan_registry"
+    | "knowledge_evolution";
   topicKey: string; // The canonical ID/slug for this chapter in the Book of Projects (e.g. "adaptive_resolver", "memory_architecture")
   topicTitle: string; // E.g., "Memory As Adaptive Resolver"
   tenantId: string;
@@ -22,35 +28,43 @@ export interface IntelligenceEnv {
  * Uploads high-level cognitive and execution states to AI Search as the Evolutionary Memory.
  * Strictly adheres to the Book of Projects / Concept Lineage Doctrine.
  */
-export async function uploadEvolutionaryMemory(env: IntelligenceEnv, event: EvolutionaryEvent): Promise<void> {
+export async function uploadEvolutionaryMemory(
+  env: IntelligenceEnv,
+  event: EvolutionaryEvent
+): Promise<void> {
   const chapterId = `lineage_${event.topicKey}`;
   const now = new Date();
   const formattedDate = now.toISOString().split("T")[0]; // YYYY-MM-DD
-  
+
   // 1. Fetch Existing Chapter from D1 (org_memory)
   let existingContent = "";
   let existingIterationCount = 0;
-  
+
   try {
-    const existingRow = await env.D1.prepare("SELECT content, metadata FROM org_memory WHERE id = ? AND tenant_id = ?")
+    const existingRow = await env.D1.prepare(
+      "SELECT content, metadata FROM org_memory WHERE id = ? AND tenant_id = ?"
+    )
       .bind(chapterId, event.tenantId)
       .first();
-      
+
     if (existingRow && existingRow.content) {
       existingContent = existingRow.content as string;
       // Very basic extraction of the iteration count
       const matches = [...existingContent.matchAll(/ITERATION (\d+)/g)];
       if (matches.length > 0) {
-        existingIterationCount = Math.max(...matches.map(m => parseInt(m[1])));
+        existingIterationCount = Math.max(...matches.map((m) => parseInt(m[1])));
       }
     }
   } catch (err: any) {
-    console.warn(`[EvolutionaryMemory] Failed to read from D1 for chapter ${chapterId}:`, err.message);
+    console.warn(
+      `[EvolutionaryMemory] Failed to read from D1 for chapter ${chapterId}:`,
+      err.message
+    );
   }
 
   const nextIteration = existingIterationCount + 1;
   let newPreface = "";
-  
+
   // 2. Synthesize New Preface via LLM (if chapter exists)
   if (existingContent && (env.OPENROUTER_API_KEY || env.OPENAI_API_KEY)) {
     try {
@@ -68,10 +82,17 @@ export async function uploadEvolutionaryMemory(env: IntelligenceEnv, event: Evol
   }
 
   // 3. Construct the Concept Lineage Markdown
-  const markdown = constructLineageMarkdown(event, chapterId, nextIteration, newPreface, existingContent, formattedDate);
+  const markdown = constructLineageMarkdown(
+    event,
+    chapterId,
+    nextIteration,
+    newPreface,
+    existingContent,
+    formattedDate
+  );
 
   // 4. Dual-Write to D1 and AI Search
-  
+
   // A. Write to D1 org_memory (Canonical Truth / Text Store)
   try {
     const combinedMetadata = {
@@ -83,24 +104,28 @@ export async function uploadEvolutionaryMemory(env: IntelligenceEnv, event: Evol
       ...event.metadata,
     };
 
-    await env.D1.prepare(`
+    await env.D1.prepare(
+      `
       INSERT INTO org_memory (id, tenant_id, category, title, content, governance_state, metadata, created_at, updated_at)
       VALUES (?, ?, ?, ?, ?, 'published', ?, ?, ?)
       ON CONFLICT(id) DO UPDATE SET 
         content = excluded.content,
         updated_at = excluded.updated_at,
         metadata = excluded.metadata
-    `).bind(
-      chapterId, 
-      event.tenantId, 
-      "concept_lineage", 
-      event.topicTitle, 
-      markdown, 
-      JSON.stringify(combinedMetadata),
-      now.toISOString(),
-      now.toISOString()
-    ).run();
-    
+    `
+    )
+      .bind(
+        chapterId,
+        event.tenantId,
+        "concept_lineage",
+        event.topicTitle,
+        markdown,
+        JSON.stringify(combinedMetadata),
+        now.toISOString(),
+        now.toISOString()
+      )
+      .run();
+
     console.log(`[EvolutionaryMemory] Successfully persisted chapter ${chapterId} to D1.`);
   } catch (err: any) {
     console.error(`[EvolutionaryMemory] Failed to write chapter ${chapterId} to D1:`, err.message);
@@ -116,12 +141,17 @@ export async function uploadEvolutionaryMemory(env: IntelligenceEnv, event: Evol
           tenant_id: event.tenantId,
           topic_key: event.topicKey,
           title: event.topicTitle,
-          iteration: nextIteration
+          iteration: nextIteration,
         });
-        console.log(`[EvolutionaryMemory] Successfully uploaded chapter ${chapterId} to AI Search.`);
+        console.log(
+          `[EvolutionaryMemory] Successfully uploaded chapter ${chapterId} to AI Search.`
+        );
       }
     } catch (err: any) {
-      console.error(`[EvolutionaryMemory] Failed to upload chapter ${chapterId} to AI Search:`, err.message);
+      console.error(
+        `[EvolutionaryMemory] Failed to upload chapter ${chapterId} to AI Search:`,
+        err.message
+      );
     }
   }
 }
@@ -129,9 +159,16 @@ export async function uploadEvolutionaryMemory(env: IntelligenceEnv, event: Evol
 /**
  * Invokes OpenRouter (or OpenAI) to synthesize the existing chapter's context with the new event.
  */
-async function synthesizePreface(env: IntelligenceEnv, title: string, existingContent: string, newEvent: string): Promise<string> {
+async function synthesizePreface(
+  env: IntelligenceEnv,
+  title: string,
+  existingContent: string,
+  newEvent: string
+): Promise<string> {
   const apiKey = env.OPENROUTER_API_KEY || env.OPENAI_API_KEY;
-  const baseUrl = env.OPENROUTER_API_KEY ? "https://openrouter.ai/api/v1/chat/completions" : "https://api.openai.com/v1/chat/completions";
+  const baseUrl = env.OPENROUTER_API_KEY
+    ? "https://openrouter.ai/api/v1/chat/completions"
+    : "https://api.openai.com/v1/chat/completions";
   const model = env.OPENROUTER_API_KEY ? "anthropic/claude-3.5-sonnet:beta" : "gpt-4o";
 
   const prompt = `You are the IntegrateWise Memory Compiler.
@@ -156,13 +193,13 @@ Please write the updated overview/preface now (output just the text):`;
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      "Authorization": `Bearer ${apiKey}`
+      Authorization: `Bearer ${apiKey}`,
     },
     body: JSON.stringify({
       model,
       messages: [{ role: "user", content: prompt }],
-      temperature: 0.2
-    })
+      temperature: 0.2,
+    }),
   });
 
   if (!req.ok) {
@@ -177,14 +214,13 @@ Please write the updated overview/preface now (output just the text):`;
  * Assembles the Concept Lineage document strictly adhering to the formatting rules.
  */
 function constructLineageMarkdown(
-  event: EvolutionaryEvent, 
-  _chapterId: string, 
-  nextIteration: number, 
-  newPreface: string, 
+  event: EvolutionaryEvent,
+  _chapterId: string,
+  nextIteration: number,
+  newPreface: string,
   existingContent: string,
   formattedDate: string
 ): string {
-  
   // If this is the very first pass
   if (nextIteration === 1) {
     return `Concept Lineage — ${event.topicTitle}
@@ -220,15 +256,21 @@ FUTURE ITERATIONS
   let modifiedHistory = existingContent;
   const overviewRegex = /--- OVERVIEW \(LATEST SYNTHESIS\) ---[\s\S]*?(?=ITERATION 1)/;
   if (overviewRegex.test(modifiedHistory)) {
-    modifiedHistory = modifiedHistory.replace(overviewRegex, `--- OVERVIEW (LATEST SYNTHESIS) ---\n${newPreface}\n\n`);
+    modifiedHistory = modifiedHistory.replace(
+      overviewRegex,
+      `--- OVERVIEW (LATEST SYNTHESIS) ---\n${newPreface}\n\n`
+    );
   } else {
     // If it didn't have the overview section, insert it before ITERATION 1
-    modifiedHistory = modifiedHistory.replace("CONCEPT: " + event.topicTitle + "\n", `CONCEPT: ${event.topicTitle}\n\n--- OVERVIEW (LATEST SYNTHESIS) ---\n${newPreface}\n\n`);
+    modifiedHistory = modifiedHistory.replace(
+      "CONCEPT: " + event.topicTitle + "\n",
+      `CONCEPT: ${event.topicTitle}\n\n--- OVERVIEW (LATEST SYNTHESIS) ---\n${newPreface}\n\n`
+    );
   }
 
   // 2. Append the new iteration right before "CURRENT SETTLED FORM" or "FUTURE ITERATIONS"
   const newIterationBlock = `\nITERATION ${nextIteration} — ${event.eventTitle}\n\nDate: ${formattedDate}\nSource: ${event.sessionSource || "system"}\n\n${event.content}\n`;
-  
+
   if (modifiedHistory.includes("CURRENT SETTLED FORM")) {
     modifiedHistory = modifiedHistory.replace(/(?=CURRENT SETTLED FORM)/, newIterationBlock + "\n");
   } else if (modifiedHistory.includes("FUTURE ITERATIONS")) {

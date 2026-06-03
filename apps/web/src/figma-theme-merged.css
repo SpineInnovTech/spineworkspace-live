@@ -4,78 +4,78 @@
  * DO NOT EDIT MANUALLY - Source from Figma only
  */
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap");
 
 @custom-variant dark (&:is(.dark *));
 
 :root {
   --font-size: 16px;
-  
+
   /* ===== Brand Colors - Soft & Eye-Friendly ===== */
   /* Primary — Soft Navy Blue (Cool, muted) */
-  --brand-blue: #5A7AA0;
-  --brand-blue-deep: #4A6A8A;
-  --brand-blue-light: #7A9AB8;
-  --brand-blue-dark: #3D4858;
-  --brand-blue-50: #F5F8FB;
-  --brand-blue-100: #E8EEF4;
-  --brand-blue-600: #5A7AA0;
-  --brand-blue-800: #3D4858;
-  --brand-blue-900: #1A2230;
-  
+  --brand-blue: #5a7aa0;
+  --brand-blue-deep: #4a6a8a;
+  --brand-blue-light: #7a9ab8;
+  --brand-blue-dark: #3d4858;
+  --brand-blue-50: #f5f8fb;
+  --brand-blue-100: #e8eef4;
+  --brand-blue-600: #5a7aa0;
+  --brand-blue-800: #3d4858;
+  --brand-blue-900: #1a2230;
+
   /* Accent — Warm Coral (Warm, inviting) */
-  --brand-pink: #C97A8A;
-  --brand-pink-dark: #B86A7A;
-  --brand-pink-light: #D99AA8;
-  
+  --brand-pink: #c97a8a;
+  --brand-pink-dark: #b86a7a;
+  --brand-pink-light: #d99aa8;
+
   /* Semantic - Softer for eye comfort */
-  --brand-success: #5BA88A;
-  --brand-warning: #D4A05A;
-  --brand-danger: #C75B5B;
-  --brand-purple: #8A8AB5;
-  
+  --brand-success: #5ba88a;
+  --brand-warning: #d4a05a;
+  --brand-danger: #c75b5b;
+  --brand-purple: #8a8ab5;
+
   /* ===== Neutral Palette - Warm & Soft ===== */
-  --neutral-50: #FAFBFC;
-  --neutral-100: #F0F2F5;
-  --neutral-200: #E1E5EB;
-  --neutral-300: #C5CCD6;
-  --neutral-400: #9AA5B3;
-  --neutral-500: #7A8595;
-  --neutral-600: #5A6575;
-  --neutral-700: #3D4858;
-  --neutral-800: #2A3442;
-  --neutral-900: #1A2230;
-  
+  --neutral-50: #fafbfc;
+  --neutral-100: #f0f2f5;
+  --neutral-200: #e1e5eb;
+  --neutral-300: #c5ccd6;
+  --neutral-400: #9aa5b3;
+  --neutral-500: #7a8595;
+  --neutral-600: #5a6575;
+  --neutral-700: #3d4858;
+  --neutral-800: #2a3442;
+  --neutral-900: #1a2230;
+
   /* ===== Theme Colors (from theme.css + globals.css) ===== */
   --background: var(--neutral-50);
   --foreground: var(--neutral-900);
-  
-  --card: #FFFFFF;
+
+  --card: #ffffff;
   --card-foreground: var(--neutral-900);
-  
-  --popover: #FFFFFF;
+
+  --popover: #ffffff;
   --popover-foreground: var(--neutral-900);
-  
+
   --primary: var(--brand-blue);
-  --primary-foreground: #FFFFFF;
-  
+  --primary-foreground: #ffffff;
+
   --secondary: var(--neutral-100);
   --secondary-foreground: var(--neutral-900);
-  
+
   --muted: var(--neutral-100);
   --muted-foreground: var(--neutral-500);
-  
+
   --accent: var(--neutral-200);
   --accent-foreground: var(--neutral-900);
-  
-  --destructive: #C75B5B;
-  --destructive-foreground: #FFFFFF;
-  
-  --border: #E1E5EB;
+
+  --destructive: #c75b5b;
+  --destructive-foreground: #ffffff;
+
+  --border: #e1e5eb;
   --input: transparent;
   --input-background: var(--neutral-100);
   --switch-background: var(--neutral-300);
-  
+
   /* ===== Spacing Scale (from theme.css) ===== */
   --spacing-xs: 4px;
   --spacing-sm: 8px;
@@ -84,7 +84,7 @@
   --spacing-xl: 32px;
   --spacing-2xl: 48px;
   --spacing-3xl: 64px;
-  
+
   /* ===== Border Radius ===== */
   --radius-none: 0px;
   --radius-sm: 4px;
@@ -93,7 +93,7 @@
   --radius-xl: 16px;
   --radius-2xl: 24px;
   --radius-full: 9999px;
-  
+
   /* ===== Typography ===== */
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
@@ -101,60 +101,60 @@
   --font-weight-medium: 500;
   --font-weight-semibold: 600;
   --font-weight-bold: 700;
-  
+
   /* ===== Charts ===== */
   --chart-1: var(--brand-blue);
   --chart-2: var(--brand-success);
   --chart-3: var(--brand-purple);
   --chart-4: var(--brand-pink);
   --chart-5: var(--brand-warning);
-  
+
   /* ===== Sidebar ===== */
-  --sidebar: #FFFFFF;
+  --sidebar: #ffffff;
   --sidebar-foreground: var(--neutral-900);
   --sidebar-primary: var(--brand-blue);
-  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: var(--neutral-100);
   --sidebar-accent-foreground: var(--neutral-900);
   --sidebar-border: var(--neutral-200);
   --sidebar-ring: var(--brand-blue);
-  
+
   /* ===== Intelligence/L2 Tokens (from globals) ===== */
   --iw-overlay-bg: rgba(16, 42, 67, 0.94);
-  --iw-overlay-surface: #1A2E42;
-  --iw-spine: #5FA8D3;
-  --iw-hub: #9B6DC6;
-  --iw-agent: #6BC77A;
-  
+  --iw-overlay-surface: #1a2e42;
+  --iw-spine: #5fa8d3;
+  --iw-hub: #9b6dc6;
+  --iw-agent: #6bc77a;
+
   /* Feedback system colors */
-  --iw-surface-analytics: #3D8B6E;
-  --iw-surface-planning: #D4883E;
-  --iw-surface-ops: #7B5EA7;
-  --iw-surface-gtm: #4256AB;
-  --iw-surface-enablement: #EE4B75;
+  --iw-surface-analytics: #3d8b6e;
+  --iw-surface-planning: #d4883e;
+  --iw-surface-ops: #7b5ea7;
+  --iw-surface-gtm: #4256ab;
+  --iw-surface-enablement: #ee4b75;
 }
 
 /* Dark mode variables - Soft & Eye-Friendly */
 .dark {
-  --background: #1A2230;
-  --foreground: #E8EEF4;
-  --card: #222A38;
-  --card-foreground: #E8EEF4;
-  --popover: #222A38;
-  --popover-foreground: #E8EEF4;
-  --primary: #7A9AB8;
-  --primary-foreground: #1A2230;
-  --secondary: #2A3442;
-  --secondary-foreground: #E8EEF4;
-  --muted: #2A3442;
-  --muted-foreground: #9AA5B3;
-  --accent: #3D4858;
-  --accent-foreground: #E8EEF4;
-  --destructive: #D98A8A;
-  --destructive-foreground: #1A2230;
-  --border: #3D4858;
+  --background: #1a2230;
+  --foreground: #e8eef4;
+  --card: #222a38;
+  --card-foreground: #e8eef4;
+  --popover: #222a38;
+  --popover-foreground: #e8eef4;
+  --primary: #7a9ab8;
+  --primary-foreground: #1a2230;
+  --secondary: #2a3442;
+  --secondary-foreground: #e8eef4;
+  --muted: #2a3442;
+  --muted-foreground: #9aa5b3;
+  --accent: #3d4858;
+  --accent-foreground: #e8eef4;
+  --destructive: #d98a8a;
+  --destructive-foreground: #1a2230;
+  --border: #3d4858;
   --input: transparent;
-  --input-background: #2A3442;
+  --input-background: #2a3442;
 }
 
 /* Tailwind theme inline variables */

@@ -32,7 +32,8 @@ export function useActionRealtime() {
   const channelRef = useRef<RealtimeChannel | null>(null);
 
   useEffect(() => {
-    const channel = spineClient.channel("actions-status")
+    const channel = spineClient
+      .channel("actions-status")
       .on<ActionRow>(
         "postgres_changes",
         {

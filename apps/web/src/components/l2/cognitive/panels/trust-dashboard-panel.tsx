@@ -50,8 +50,10 @@ const statusColor = {
 
 export function TrustDashboardPanel({ entityType, entityId }: PanelProps) {
   const { data: sources, isLoading: sourcesLoading } = useWorkspaceEntities<any>("trust_sources");
-  const { data: trustScoreArr, isLoading: trustLoading } = useWorkspaceEntities<any>("trust_scores");
-  const { data: overrides, isLoading: overridesLoading } = useWorkspaceEntities<any>("autonomy_overrides");
+  const { data: trustScoreArr, isLoading: trustLoading } =
+    useWorkspaceEntities<any>("trust_scores");
+  const { data: overrides, isLoading: overridesLoading } =
+    useWorkspaceEntities<any>("autonomy_overrides");
   const [activeTab, setActiveTab] = useState<"trust" | "sources" | "autonomy">("trust");
 
   const isLoading = sourcesLoading || trustLoading || overridesLoading;
@@ -59,7 +61,14 @@ export function TrustDashboardPanel({ entityType, entityId }: PanelProps) {
     entityName: "",
     entityType: entityType || "",
     compositeScore: 0,
-    components: { dataFreshness: 0, signalAccuracy: 0, sourceReliability: 0, predictionAccuracy: 0, dataCompleteness: 0, humanFeedback: 0 },
+    components: {
+      dataFreshness: 0,
+      signalAccuracy: 0,
+      sourceReliability: 0,
+      predictionAccuracy: 0,
+      dataCompleteness: 0,
+      humanFeedback: 0,
+    },
     effectiveAutonomy: 0,
     overrideActive: false,
   };
@@ -180,7 +189,9 @@ export function TrustDashboardPanel({ entityType, entityId }: PanelProps) {
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <span className="text-lg">{(sourceTypeIcon as any)[source.sourceType] || "📎"}</span>
+                    <span className="text-lg">
+                      {(sourceTypeIcon as any)[source.sourceType] || "📎"}
+                    </span>
                     <div>
                       <div className="font-medium text-sm">{source.sourceName}</div>
                       <div className="text-xs text-muted-foreground capitalize">

@@ -75,11 +75,11 @@ app.post("/webhooks/folder-monitor", async (c) => {
         body: await c.req.raw.clone().blob(),
       })
     );
-    
+
     const body = await response.text();
-    return new Response(body, { 
+    return new Response(body, {
       status: response.status,
-      headers: { "Content-Type": "application/json" }
+      headers: { "Content-Type": "application/json" },
     });
   } catch (error) {
     console.error("[Folder Monitor Webhook] Error:", error);

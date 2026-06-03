@@ -103,7 +103,9 @@ function WorkView({
   const entityTypeNames = useMemo(() => entityTypes.map((e) => e.name), [entityTypes]);
 
   // Entity data from Supabase
-  const { data: batchData, isLoading: entitiesLoading } = useSupabaseEntitiesBatch(entityTypeNames.slice(0, 4));
+  const { data: batchData, isLoading: entitiesLoading } = useSupabaseEntitiesBatch(
+    entityTypeNames.slice(0, 4)
+  );
   const { counts } = useSupabaseEntityCounts(entityTypeNames.slice(0, 4));
 
   // Cross-department connector data (Goals, Metrics, Tools, Product)
@@ -117,7 +119,10 @@ function WorkView({
     return metrics.slice(0, 4).map((m) => ({
       ...m,
       value: counts[m.entityType] ?? 0,
-      formatted: m.type === "currency" ? formatINR(counts[m.entityType] ?? 0) : String(counts[m.entityType] ?? 0),
+      formatted:
+        m.type === "currency"
+          ? formatINR(counts[m.entityType] ?? 0)
+          : String(counts[m.entityType] ?? 0),
     }));
   }, [metrics, counts]);
 
@@ -148,7 +153,8 @@ function WorkView({
   const okrs = connectorBatch.okr ?? [];
   const avgOkrProgress = okrs.length
     ? Math.round(
-        okrs.reduce((s: number, o: any) => s + (o.progress || o.progress_percent || 0), 0) / okrs.length
+        okrs.reduce((s: number, o: any) => s + (o.progress || o.progress_percent || 0), 0) /
+          okrs.length
       )
     : 0;
 
@@ -342,9 +348,13 @@ function WorkView({
             <div className="grid grid-cols-2 gap-3">
               {allMetrics.slice(0, 4).map((m: any) => (
                 <div key={m.id} className="p-2 bg-secondary/50 rounded-lg">
-                  <p className="text-[10px] text-muted-foreground uppercase">{m.department || m.category}</p>
+                  <p className="text-[10px] text-muted-foreground uppercase">
+                    {m.department || m.category}
+                  </p>
                   <p className="text-lg font-bold">{m.current_value ?? m.value ?? "—"}</p>
-                  <p className="text-[10px] text-muted-foreground">{m.name || m.metric_name || m.title}</p>
+                  <p className="text-[10px] text-muted-foreground">
+                    {m.name || m.metric_name || m.title}
+                  </p>
                 </div>
               ))}
             </div>
@@ -372,10 +382,7 @@ function WorkView({
           {allTools.length > 0 ? (
             <div className="space-y-2">
               {allTools.slice(0, 5).map((t: any) => (
-                <div
-                  key={t.id}
-                  className="flex items-center justify-between text-sm"
-                >
+                <div key={t.id} className="flex items-center justify-between text-sm">
                   <div className="flex items-center gap-2">
                     <div
                       className={`w-2 h-2 rounded-full ${
@@ -384,9 +391,13 @@ function WorkView({
                           : "bg-red-500"
                       }`}
                     />
-                    <span className="truncate">{t.name || t.tool_name || t.source_name || "Tool"}</span>
+                    <span className="truncate">
+                      {t.name || t.tool_name || t.source_name || "Tool"}
+                    </span>
                   </div>
-                  <span className="text-xs text-muted-foreground">{t.department || t.category || "—"}</span>
+                  <span className="text-xs text-muted-foreground">
+                    {t.department || t.category || "—"}
+                  </span>
                 </div>
               ))}
               <div className="pt-1 text-xs text-muted-foreground">
@@ -424,12 +435,15 @@ function WorkView({
               ))}
               {features.slice(0, 2).map((f: any) => (
                 <div key={f.id} className="text-sm flex items-center justify-between">
-                  <span className="truncate">{f.name || f.feature_name || f.title || "Feature"}</span>
+                  <span className="truncate">
+                    {f.name || f.feature_name || f.title || "Feature"}
+                  </span>
                   <StatusBadge status={f.status} />
                 </div>
               ))}
               <div className="pt-1 text-xs text-muted-foreground">
-                {products.length} products · {features.length} features · {roadmapItems.length} roadmap items
+                {products.length} products · {features.length} features · {roadmapItems.length}{" "}
+                roadmap items
               </div>
             </div>
           ) : (
@@ -461,7 +475,11 @@ function WorkView({
                     status={card.status}
                     sources={card.sources}
                     fields={card.fields}
-                    actions={canAct ? [{ label: "Open", onClick: () => navigate(`/work/entity/${card.id}`) }] : []}
+                    actions={
+                      canAct
+                        ? [{ label: "Open", onClick: () => navigate(`/work/entity/${card.id}`) }]
+                        : []
+                    }
                   />
                 ))}
                 {entityCards.length === 0 && (
@@ -488,7 +506,9 @@ function WorkView({
                     severity={insight.severity}
                     entityType={insight.entityType}
                     suggestedAction={canAct ? insight.suggestedAction : undefined}
-                    onAction={canAct ? () => console.log("[Insight] Action:", insight.id) : undefined}
+                    onAction={
+                      canAct ? () => console.log("[Insight] Action:", insight.id) : undefined
+                    }
                   />
                 ))}
               </div>
@@ -528,20 +548,75 @@ function WorkView({
         </h3>
         <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
           {[
-            { id: "strategy-leadership", label: "Strategy", icon: Flag, path: "/work/strategy-leadership" },
-            { id: "marketing--dashboard", label: "Marketing", icon: Zap, path: "/work/marketing--dashboard" },
-            { id: "sales--dashboard", label: "Sales", icon: Briefcase, path: "/work/sales--dashboard" },
+            {
+              id: "strategy-leadership",
+              label: "Strategy",
+              icon: Flag,
+              path: "/work/strategy-leadership",
+            },
+            {
+              id: "marketing--dashboard",
+              label: "Marketing",
+              icon: Zap,
+              path: "/work/marketing--dashboard",
+            },
+            {
+              id: "sales--dashboard",
+              label: "Sales",
+              icon: Briefcase,
+              path: "/work/sales--dashboard",
+            },
             { id: "cs--dashboard", label: "CS", icon: Users, path: "/work/cs--dashboard" },
             { id: "pe--dashboard", label: "Product & Eng", icon: Box, path: "/work/pe--dashboard" },
-            { id: "operations-center", label: "Operations", icon: Target, path: "/work/operations-center" },
-            { id: "finance--dashboard", label: "Finance", icon: TrendingUp, path: "/work/finance--dashboard" },
+            {
+              id: "operations-center",
+              label: "Operations",
+              icon: Target,
+              path: "/work/operations-center",
+            },
+            {
+              id: "finance--dashboard",
+              label: "Finance",
+              icon: TrendingUp,
+              path: "/work/finance--dashboard",
+            },
             { id: "human-resources", label: "HR", icon: Users, path: "/work/human-resources" },
-            { id: "legal-compliance", label: "Legal", icon: CheckCircle, path: "/work/legal-compliance" },
-            { id: "business-intelligence", label: "BI", icon: BarChart3, path: "/work/business-intelligence" },
-            { id: "it-admin--dashboard", label: "IT", icon: Plug, path: "/work/it-admin--dashboard" },
-            { id: "partnerships", label: "Partnerships", icon: Briefcase, path: "/work/partnerships" },
-            { id: "knowledge-management", label: "Knowledge", icon: Brain, path: "/work/knowledge-management" },
-            { id: "procurement--dashboard", label: "Procurement", icon: Target, path: "/work/procurement--dashboard" },
+            {
+              id: "legal-compliance",
+              label: "Legal",
+              icon: CheckCircle,
+              path: "/work/legal-compliance",
+            },
+            {
+              id: "business-intelligence",
+              label: "BI",
+              icon: BarChart3,
+              path: "/work/business-intelligence",
+            },
+            {
+              id: "it-admin--dashboard",
+              label: "IT",
+              icon: Plug,
+              path: "/work/it-admin--dashboard",
+            },
+            {
+              id: "partnerships",
+              label: "Partnerships",
+              icon: Briefcase,
+              path: "/work/partnerships",
+            },
+            {
+              id: "knowledge-management",
+              label: "Knowledge",
+              icon: Brain,
+              path: "/work/knowledge-management",
+            },
+            {
+              id: "procurement--dashboard",
+              label: "Procurement",
+              icon: Target,
+              path: "/work/procurement--dashboard",
+            },
           ].map((dept) => (
             <Button
               key={dept.id}
@@ -562,7 +637,8 @@ function WorkView({
 // ─── Main Workbench Component ──────────────────────────────────────────────────
 
 export function BizOpsWorkbench() {
-  const { user, tenant, modules, entityTypes, metrics, canAct, canApprove, isLoading, error } = useProjection();
+  const { user, tenant, modules, entityTypes, metrics, canAct, canApprove, isLoading, error } =
+    useProjection();
   const [activeTab, setActiveTab] = useState("work");
 
   if (isLoading) {
@@ -645,7 +721,12 @@ function StatusBadge({ status }: { status?: string }) {
   if (!status) return null;
   const s = status.toLowerCase();
   const color =
-    s === "active" || s === "running" || s === "live" || s === "enabled" || s === "on_track" || s === "shipped"
+    s === "active" ||
+    s === "running" ||
+    s === "live" ||
+    s === "enabled" ||
+    s === "on_track" ||
+    s === "shipped"
       ? "bg-green-100 text-green-700 dark:bg-green-900/20 dark:text-green-400"
       : s === "paused" || s === "pending" || s === "draft" || s === "in_progress" || s === "planned"
         ? "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/20 dark:text-yellow-400"

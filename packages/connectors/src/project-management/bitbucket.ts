@@ -166,7 +166,8 @@ export class BitbucketConnector extends BaseConnector {
       (response) => response,
       (error) => {
         const status = error.response?.status;
-        const msg = error.response?.data?.error?.message || error.response?.data?.error || error.message;
+        const msg =
+          error.response?.data?.error?.message || error.response?.data?.error || error.message;
         if (status === 401) throw new ConnectorError("Invalid Bitbucket credentials", error);
         if (status === 403) throw new ConnectorError(`Bitbucket permission denied: ${msg}`, error);
         if (status === 404) throw new ConnectorError(`Bitbucket resource not found: ${msg}`, error);
@@ -312,9 +313,7 @@ export class BitbucketConnector extends BaseConnector {
 
   async approvePullRequest(workspace: string, repoSlug: string, prId: number): Promise<void> {
     try {
-      await this.client.post(
-        `/repositories/${workspace}/${repoSlug}/pullrequests/${prId}/approve`
-      );
+      await this.client.post(`/repositories/${workspace}/${repoSlug}/pullrequests/${prId}/approve`);
     } catch (error) {
       throw new ConnectorError(`Failed to approve PR #${prId}`, error);
     }
@@ -350,10 +349,9 @@ export class BitbucketConnector extends BaseConnector {
     params?: { pagelen?: number; page?: number; q?: string; sort?: string }
   ): Promise<BitbucketPaginatedResponse<BitbucketIssue>> {
     try {
-      const response = await this.client.get(
-        `/repositories/${workspace}/${repoSlug}/issues`,
-        { params: { pagelen: params?.pagelen || 25, ...params } }
-      );
+      const response = await this.client.get(`/repositories/${workspace}/${repoSlug}/issues`, {
+        params: { pagelen: params?.pagelen || 25, ...params },
+      });
       return response.data;
     } catch (error) {
       throw new ConnectorError(`Failed to list issues for ${workspace}/${repoSlug}`, error);
@@ -391,10 +389,9 @@ export class BitbucketConnector extends BaseConnector {
     params?: { pagelen?: number; page?: number; include?: string; exclude?: string }
   ): Promise<BitbucketPaginatedResponse<BitbucketCommit>> {
     try {
-      const response = await this.client.get(
-        `/repositories/${workspace}/${repoSlug}/commits`,
-        { params: { pagelen: params?.pagelen || 30, ...params } }
-      );
+      const response = await this.client.get(`/repositories/${workspace}/${repoSlug}/commits`, {
+        params: { pagelen: params?.pagelen || 30, ...params },
+      });
       return response.data;
     } catch (error) {
       throw new ConnectorError(`Failed to list commits for ${workspace}/${repoSlug}`, error);
@@ -429,10 +426,9 @@ export class BitbucketConnector extends BaseConnector {
     params?: { pagelen?: number; page?: number; sort?: string }
   ): Promise<BitbucketPaginatedResponse<BitbucketPipeline>> {
     try {
-      const response = await this.client.get(
-        `/repositories/${workspace}/${repoSlug}/pipelines`,
-        { params: { pagelen: params?.pagelen || 25, ...params } }
-      );
+      const response = await this.client.get(`/repositories/${workspace}/${repoSlug}/pipelines`, {
+        params: { pagelen: params?.pagelen || 25, ...params },
+      });
       return response.data;
     } catch (error) {
       throw new ConnectorError(`Failed to list pipelines for ${workspace}/${repoSlug}`, error);
@@ -445,11 +441,17 @@ export class BitbucketConnector extends BaseConnector {
   async listWebhooks(
     workspace: string,
     repoSlug: string
-  ): Promise<BitbucketPaginatedResponse<{ uuid: string; url: string; description: string; active: boolean; events: string[] }>> {
+  ): Promise<
+    BitbucketPaginatedResponse<{
+      uuid: string;
+      url: string;
+      description: string;
+      active: boolean;
+      events: string[];
+    }>
+  > {
     try {
-      const response = await this.client.get(
-        `/repositories/${workspace}/${repoSlug}/hooks`
-      );
+      const response = await this.client.get(`/repositories/${workspace}/${repoSlug}/hooks`);
       return response.data;
     } catch (error) {
       throw new ConnectorError(`Failed to list webhooks for ${workspace}/${repoSlug}`, error);
@@ -468,10 +470,7 @@ export class BitbucketConnector extends BaseConnector {
     }
   ): Promise<any> {
     try {
-      const response = await this.client.post(
-        `/repositories/${workspace}/${repoSlug}/hooks`,
-        data
-      );
+      const response = await this.client.post(`/repositories/${workspace}/${repoSlug}/hooks`, data);
       return response.data;
     } catch (error) {
       throw new ConnectorError(`Failed to create webhook for ${workspace}/${repoSlug}`, error);
@@ -480,9 +479,7 @@ export class BitbucketConnector extends BaseConnector {
 
   async deleteWebhook(workspace: string, repoSlug: string, webhookUuid: string): Promise<void> {
     try {
-      await this.client.delete(
-        `/repositories/${workspace}/${repoSlug}/hooks/${webhookUuid}`
-      );
+      await this.client.delete(`/repositories/${workspace}/${repoSlug}/hooks/${webhookUuid}`);
     } catch (error) {
       throw new ConnectorError(`Failed to delete webhook ${webhookUuid}`, error);
     }

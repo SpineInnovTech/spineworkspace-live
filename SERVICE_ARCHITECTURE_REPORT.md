@@ -1,5 +1,7 @@
 # IntegrateWise Live - Service Architecture Report
+
 # Generated: 2026-05-25
+
 # Based on: Reading every .ts file in each service's src/ directory
 
 ---
@@ -15,6 +17,7 @@
 **Tables WRITE:** audit_logs (D1), actions (Supabase PATCH), engagement_log (Supabase POST)
 **External APIs:** None directly (uses service bindings)
 **Routes:**
+
 - GET /health
 - POST /execute — Execute an action (MANDATORY approval token validation)
 - GET /proposals/:situation_id — Get action proposals for a situation
@@ -36,6 +39,7 @@
 **Tables WRITE:** tenants, workspaces, tenant_users, subscriptions, newsletter_subscribers, contact_submissions, support_tickets
 **External APIs:** Zendesk API (ticket creation via REST)
 **Routes:**
+
 - GET /, GET /health
 - GET /v1/tenants — List all tenants with pagination
 - GET /v1/tenants/:tenantId — Get tenant details
@@ -74,6 +78,7 @@
 **Tables WRITE:** agent_colony_runs (D1)
 **External APIs:** Knowledge service (search), Spine service (entity data), Think service (proposals), Govern service (approvals), Act service (execution)
 **Routes:**
+
 - GET /health
 - POST /colony/run — Start new agent colony task
 - GET /colony/:instanceId — Get colony run status
@@ -88,7 +93,7 @@
 
 ## 4. BILLING SERVICE (services/billing/)
 
-**Files:** src/index.ts, src/billing-service.ts, lib/*.ts, lib/__tests__/*.ts
+**Files:** src/index.ts, src/billing-service.ts, lib/_.ts, lib/**tests**/_.ts
 **What it does:** Subscription management, usage tracking, Stripe/RazorPay integration, webhook handling with signature verification, entitlement enforcement, SKU-based checkout, and invoice management.
 
 **Imports:** hono, hono/cors
@@ -97,6 +102,7 @@
 **Tables WRITE:** subscriptions, usage_records, invoices, payment_transactions
 **External APIs:** Stripe API (checkout sessions), RazorPay API (orders)
 **Routes:**
+
 - GET /, GET /health
 - GET /v1/plans — List active plans
 - GET /v1/plans/:planId — Get plan details
@@ -128,12 +134,13 @@
 **Tables WRITE:** Various via sub-services
 **External APIs:** External tool APIs via loader adapters
 **Routes:**
+
 - GET /, GET /health
-- /api/v1/connector/* — MCP tool server routes
-- /api/v1/loader/* — Loader routes (webhooks, connectors, OAuth)
-- /files/*, /upload/* — Store routes
+- /api/v1/connector/\* — MCP tool server routes
+- /api/v1/loader/\* — Loader routes (webhooks, connectors, OAuth)
+- /files/_, /upload/_ — Store routes
 - POST /api/v1/connector/execute — Execute action via connector
-- /internal/* — Internal routes
+- /internal/\* — Internal routes
 - Cron: every 5 minutes — Connector polling
 
 **Queue Consumers:** PIPELINE_QUEUE, KNOWLEDGE_QUEUE
@@ -153,6 +160,7 @@
 **Tables WRITE:** sync_checkpoints
 **External APIs:** None directly (queues jobs to SYNC_QUEUE)
 **Routes:**
+
 - GET /health
 - POST /api/sync/:tenantId — Trigger sync for tenant/provider
 - GET /api/status/:tenantId — Get sync status for all providers
@@ -172,11 +180,12 @@
 **What it does:** CouchDB Memory Layer - session event write (append-only), session read (events + checkpoints), session listing (by user, status, tags), triage integration (promote to canonical layer), TTL cleanup.
 
 **Imports:** hono, hono/cors, zod, ./couchdb (CouchDB client)
-**Database:** CouchDB (session_memory_{tenantId} databases)
+**Database:** CouchDB (session*memory*{tenantId} databases)
 **Tables READ:** session containers, session events, continuity checkpoints (all CouchDB)
 **Tables WRITE:** session containers, session events, continuity checkpoints (all CouchDB)
 **External APIs:** None (uses KNOWLEDGE service binding for triage promotion)
 **Routes:**
+
 - GET /health
 - POST /v1/continuity/events — Write event (core)
 - GET /v1/continuity/sessions — List sessions
@@ -205,24 +214,25 @@
 **Tables WRITE:** None directly
 **External APIs:** None (pure routing layer)
 **Routes:** (Full routing table - 40+ route mappings)
-- /api/v1/billing/* → INTERNAL_BILLING (billing app)
-- /api/v1/tenants/* → INTERNAL_TENANTS (tenants app)
-- /api/v1/support/* → INTERNAL_SUPPORT (admin app)
-- /api/v1/analytics/* → BFF (workflow)
-- /api/v1/agents/* → INTELLIGENCE (intelligence)
-- /api/v1/connectors/* → CONNECTOR
-- /api/v1/connector/* → CONNECTOR
-- /api/v1/loader/* → CONNECTOR
-- /api/v1/pipeline/* → PIPELINE
-- /api/v1/intelligence/* → INTELLIGENCE
-- /api/v1/cognitive/* → INTELLIGENCE or BFF (various)
-- /api/v1/knowledge/* → KNOWLEDGE
-- /api/v1/workspace/* → BFF (workflow)
-- /api/v1/l2/* → L2
+
+- /api/v1/billing/\* → INTERNAL_BILLING (billing app)
+- /api/v1/tenants/\* → INTERNAL_TENANTS (tenants app)
+- /api/v1/support/\* → INTERNAL_SUPPORT (admin app)
+- /api/v1/analytics/\* → BFF (workflow)
+- /api/v1/agents/\* → INTELLIGENCE (intelligence)
+- /api/v1/connectors/\* → CONNECTOR
+- /api/v1/connector/\* → CONNECTOR
+- /api/v1/loader/\* → CONNECTOR
+- /api/v1/pipeline/\* → PIPELINE
+- /api/v1/intelligence/\* → INTELLIGENCE
+- /api/v1/cognitive/\* → INTELLIGENCE or BFF (various)
+- /api/v1/knowledge/\* → KNOWLEDGE
+- /api/v1/workspace/\* → BFF (workflow)
+- /api/v1/l2/\* → L2
 - /ws, /sse, /stream → BFF
-- /admin/* → INTERNAL_ADMIN (admin app)
-- /oauth/* → INTERNAL_TENANTS (tenants app)
-- /webhooks/* → WEBHOOK_INGRESS or CONNECTOR
+- /admin/\* → INTERNAL_ADMIN (admin app)
+- /oauth/\* → INTERNAL_TENANTS (tenants app)
+- /webhooks/\* → WEBHOOK_INGRESS or CONNECTOR
 
 **Real logic?** YES - Full gateway implementation with JWT validation, tenant context resolution, rate limiting, CORS, path rewriting, webhook routing (provider-specific), connector sync status fallback, and service binding routing.
 **TODO/FIXME/HACK:** None found
@@ -240,6 +250,7 @@
 **Tables WRITE:** governance_policies, governance_audit_log, governance_workflow_items
 **External APIs:** None
 **Routes:**
+
 - GET /health
 - GET /v1/policies — List policies
 - GET /v1/policies/:id — Get policy
@@ -269,6 +280,7 @@
 **Tables WRITE:** None (uses KV for task metadata)
 **External APIs:** n8n API (workflow execution, deployment, health check)
 **Routes:**
+
 - GET /health
 - POST /execute — Execute approved action
 - GET /stream/:taskId — SSE stream of execution status
@@ -294,11 +306,12 @@
 **Tables WRITE:** actions (Supabase), signals (Supabase)
 **External APIs:** OpenRouter (optional, via OPENROUTER_API_KEY for S7 sanity checks)
 **Routes:** (Delegates to sub-services based on path)
+
 - /health
-- /act/* → actApp
-- /policies/*, /approve/*, /audit/* → governApp
-- /colony/*, /agents/* → agentsApp
-- /v1/cognitive/*, /v1/brainstorm, /v1/twin/*, /v1/insights → cognitiveBrain
+- /act/\* → actApp
+- /policies/_, /approve/_, /audit/\* → governApp
+- /colony/_, /agents/_ → agentsApp
+- /v1/cognitive/_, /v1/brainstorm, /v1/twin/_, /v1/insights → cognitiveBrain
 - Default → thinkWorker
 
 **Queue Consumers:** signals, intelligence-events, intelligence-act, ops-dlq
@@ -309,7 +322,7 @@
 
 ## 12. KNOWLEDGE SERVICE (services/knowledge/)
 
-**Files:** src/index.ts, src/chunking/*.ts, src/embedding/*.ts, src/search/*.ts, src/synthesis/*.ts, src/iq-hub.ts, src/memory-consolidator.ts, src/triage-bot.ts, src/embeddings.ts, src/services/*.ts, server/src/*.ts
+**Files:** src/index.ts, src/chunking/_.ts, src/embedding/_.ts, src/search/_.ts, src/synthesis/_.ts, src/iq-hub.ts, src/memory-consolidator.ts, src/triage-bot.ts, src/embeddings.ts, src/services/_.ts, server/src/_.ts
 **What it does:** Semantic search, document chunking, embedding management, triage bot (Cloudflare AI), memory consolidation, IQ Hub for MCP sessions, and knowledge ingestion pipeline.
 
 **Imports:** hono, @neondatabase/serverless (neon), zod, hono/cors, @integratewise/connector-utils, OpenAI/OpenRouter APIs
@@ -318,6 +331,7 @@
 **Tables WRITE:** triage_results, document_chunks, session_embeddings, knowledge_documents, topics
 **External APIs:** OpenAI API (embeddings), OpenRouter API (embeddings), Cloudflare AI (triage bot)
 **Routes:**
+
 - GET /health
 - POST /knowledge/search — Semantic search (vector/keyword/hybrid)
 - POST /knowledge/search/sessions — Session search
@@ -327,12 +341,13 @@
 - PATCH /v1/knowledge/triage/:id — Approve/discard/defer triage item
 - GET /v1/triage/approved — Get approved triage items
 - POST /v1/triage/session — Triage session (Cloudflare AI)
-- /iq/* — IQ Hub (MCP session capture → Triage → Consolidation)
+- /iq/\* — IQ Hub (MCP session capture → Triage → Consolidation)
 - Cron: memory consolidation — Consolidate approved triage items
 
 **Queue Consumers:** TASKS_QUEUE (immediate consolidation triggers)
 **Real logic?** YES - Full implementation with document chunking, embedding generation (OpenAI/OpenRouter), vector search (pgvector), hybrid search, triage bot (Cloudflare AI), memory consolidation, and IQ Hub for MCP session capture.
-**TODO/FIXME/HACK:** 
+**TODO/FIXME/HACK:**
+
 - Line 2050: "Tenant-scoped consumer (CONSOLIDATED_AGENT_TODO D.19): skip messages without tenant_id"
 - Line 273 (chunker.ts): "TODO: list preservation (extractLists) – currently unused by the chunker flow."
 
@@ -349,6 +364,7 @@
 **Tables WRITE:** KV (insights, recommendations, decisions, dismissed items)
 **External APIs:** None
 **Routes:**
+
 - GET /health, GET /api/v1/l2/health
 - GET /api/v1/l2/insights — Get AI-derived insights for a view
 - GET /api/v1/l2/recommendations — Get recommendations
@@ -362,7 +378,7 @@
 
 ## 14. LOADER SERVICE (services/loader/)
 
-**Files:** src/index.ts, src/pipeline.ts, src/pipeline-stages.ts, src/types.ts, src/lib/*.ts, src/handlers/*.ts, src/jobs/*.ts, scripts/*.ts
+**Files:** src/index.ts, src/pipeline.ts, src/pipeline-stages.ts, src/types.ts, src/lib/_.ts, src/handlers/_.ts, src/jobs/_.ts, scripts/_.ts
 **What it does:** Schema-Driven Extraction - handles creamy layer sync (Phase 1), background sync (Phase 2 - needed/delta), and scheduled polling. Extracts data from connectors based on tenant_spine_config schema.
 
 **Imports:** hono, zod, @neondatabase/serverless (neon), @integratewise/connectors (universalSync), @integratewise/types, token-refresh
@@ -371,6 +387,7 @@
 **Tables WRITE:** sync_jobs, tenant_onboarding_state
 **External APIs:** External tool APIs via universalSync connector adapters
 **Routes:**
+
 - POST /internal/creamy — Start Creamy layer sync (Phase 1)
 - GET /internal/creamy/:jobId — Get Creamy job status
 - POST /internal/background-sync — Start background sync (Phase 2)
@@ -387,7 +404,7 @@
 
 ## 15. MCP-CONNECTOR SERVICE (services/mcp-connector/)
 
-**Files:** src/index.ts, src/handlers/tools.ts, src/handlers/coda-proxy.ts, src/lib/*.ts, src/index.test.ts
+**Files:** src/index.ts, src/handlers/tools.ts, src/handlers/coda-proxy.ts, src/lib/\*.ts, src/index.test.ts
 **What it does:** MCP Tool Server - provides 12 tools for Knowledge Bank operations and Figma integration. Handles AI session memory capture with entity linking, auto-embedding, and triage bot integration.
 
 **Imports:** hono, hono/cors, zod, @integratewise/connector-utils, ./lib/logging, ./handlers/tools, ./handlers/coda-proxy
@@ -396,6 +413,7 @@
 **Tables WRITE:** ai_sessions, ai_session_memories (D1)
 **External APIs:** Figma API (via FIGMA_ACCESS_TOKEN), Knowledge service (via binding for embedding/triage)
 **Routes:**
+
 - GET /, GET /health
 - GET /config/mcp-server — MCP server configuration
 - GET /tools — Tool discovery
@@ -422,9 +440,10 @@
 **Tables WRITE:** pipeline_quarantine (Supabase)
 **External APIs:** OpenRouter (optional, via OPENROUTER_API_KEY for S7 sanity checks)
 **Routes:**
+
 - GET /health
 - GET /api/v1/pipeline/status — Pipeline status
-- /v1/identity/* — Identity Resolution API
+- /v1/identity/\* — Identity Resolution API
 
 **Queue Consumers:** PIPELINE_QUEUE (8-stage processing), DLQ_QUEUE (dead letters)
 **Real logic?** YES - Full 8-stage pipeline with schema-driven filtering, field normalization, canonical mapping, sanity scoring (≥70 required), quarantine management, identity resolution, and DLQ handling with retries.
@@ -443,6 +462,7 @@
 **Tables WRITE:** All schema-specific tables via spine-v2
 **External APIs:** None (uses service bindings)
 **Routes:**
+
 - GET /health
 - GET /api/v1/pipeline/status — Pipeline status
 - GET /api/v1/spine/entities — List entities (with filtering, pagination)
@@ -470,6 +490,7 @@
 **Tables WRITE:** All schema-specific tables via upsert/insert + public.entities (fallback)
 **External APIs:** None
 **Routes:**
+
 - GET /health
 - POST /v1/spine/:entityType — Write entities (schema-routed)
 - GET /v1/spine/entities — List entities
@@ -477,7 +498,7 @@
 - GET /v1/spine/entity360/:entityType/:id — Entity 360 view
 - POST /v1/spine/entity360/batch — Entity 360 batch
 
-**Real logic?** YES - Full entity type routing with 100+ mappings across 15+ schemas (spine, sales, marketing, revops, cs, support, eng, product, finance, legal, hr, sc, svc, bizops, it, procurement, industry_*), entity 360 assembly, and schema field observation.
+**Real logic?** YES - Full entity type routing with 100+ mappings across 15+ schemas (spine, sales, marketing, revops, cs, support, eng, product, finance, legal, hr, sc, svc, bizops, it, procurement, industry\_\*), entity 360 assembly, and schema field observation.
 **TODO/FIXME/HACK:** None found
 
 ---
@@ -493,6 +514,7 @@
 **Tables WRITE:** files (Supabase)
 **External APIs:** Knowledge service (via binding for document ingestion)
 **Routes:**
+
 - GET /
 - POST /store/files — Initiate file upload
 - PUT /store/files/:id/upload — Upload file content to R2
@@ -516,6 +538,7 @@
 **Tables WRITE:** tenants, workspaces, tenant_users, connectors, tenant_spine_config, tenant_onboarding_state
 **External APIs:** None directly (triggers connector-sync via service binding)
 **Routes:**
+
 - GET /health
 - GET /context — Get tenant context
 - GET /resolve/:slug — Resolve tenant from slug
@@ -537,14 +560,15 @@
 
 **Service Bindings Used:** CONNECTOR_SYNC (trigger initial hydration)
 **Real logic?** YES - Full tenant management with plan limits, invitation system with tokens, OAuth flow (HubSpot, Salesforce, GitHub, Slack, Stripe, Notion), connector registration with initial hydration trigger, and spine config management.
-**TODO/FIXME/HACK:** 
+**TODO/FIXME/HACK:**
+
 - Line 66: "TODO: Implement D1 buffer initialization" (in initializeD1Buffer function)
 
 ---
 
 ## 21. THINK SERVICE (services/think/)
 
-**Files:** src/index.ts, src/engine.ts, src/actions.ts, src/ai-provider.ts, src/context.ts, src/fusion.ts, src/narrative.ts, src/semantic-lookup.ts, src/tenant-config.ts, src/twin-triggers.ts, src/entity360-client.ts, src/cognitive-brain.ts, src/cognitive-routes/*.ts, src/use-cases/*.ts, src/*.test.ts
+**Files:** src/index.ts, src/engine.ts, src/actions.ts, src/ai-provider.ts, src/context.ts, src/fusion.ts, src/narrative.ts, src/semantic-lookup.ts, src/tenant-config.ts, src/twin-triggers.ts, src/entity360-client.ts, src/cognitive-brain.ts, src/cognitive-routes/_.ts, src/use-cases/_.ts, src/\*.test.ts
 **What it does:** Think Engine (Layer 2) - signal analysis, situation detection, entity analysis, brainstorm layer, success intelligence routing, digital twin, and cognitive brain. Routes signals to appropriate sections based on entity type.
 
 **Imports:** hono, zod, hono/cors, hono/secure-headers, @integratewise/types, SignalEngine, tenant-config
@@ -553,6 +577,7 @@
 **Tables WRITE:** action_proposals (via Supabase)
 **External APIs:** OpenRouter (optional, via OPENROUTER_API_KEY for S7 sanity checks), OpenAI/OpenRouter (via OPENAI_API_KEY/OPENROUTER_API_KEY)
 **Routes:**
+
 - GET /health
 - GET /v1/signals — Signals feed
 - GET /v1/success/intelligence — Success intelligence (schema-filtered)
@@ -563,10 +588,10 @@
 - GET /v1/accelerator/risk — Risk accelerator
 - POST /v1/propose — Create action proposal
 - POST /v1/outcome/feedback — Outcome feedback (learning)
-- /v1/twin/* — Digital twin routes (via cognitive-brain)
+- /v1/twin/\* — Digital twin routes (via cognitive-brain)
 - /v1/brainstorm — Brainstorm routes (via cognitive-brain)
-- /v1/insights/* — Insights routes (via cognitive-brain)
-- /v1/cognitive/* — Cognitive routes (via cognitive-brain)
+- /v1/insights/\* — Insights routes (via cognitive-brain)
+- /v1/cognitive/\* — Cognitive routes (via cognitive-brain)
 
 **Real logic?** YES - Full implementation with signal routing to 9 success intelligence sections (renewals, risks, support, usage, technical_health, tasks, stakeholders, integrations, insights), role-based lens filtering, schema-aware entity analysis, and cognitive brain integration.
 **TODO/FIXME/HACK:** None found
@@ -584,6 +609,7 @@
 **Tables WRITE:** KV (webhook logs, delivery dedup)
 **External APIs:** None (receives webhooks, doesn't call external APIs)
 **Routes:**
+
 - GET /health
 - POST /webhooks/hubspot — HubSpot webhook (with signature verification)
 - POST /webhooks/salesforce — Salesforce webhook
@@ -600,7 +626,7 @@
 
 ## 23. WORKFLOW SERVICE (services/workflow/)
 
-**Files:** src/index.ts, src/views.ts, src/analytics.ts, src/stream-gateway.ts, src/tenant-spine-config.ts, src/durable-objects/hitl.ts, src/transformers/*.ts, src/workflow.test.ts, src/analytics.test.ts
+**Files:** src/index.ts, src/views.ts, src/analytics.ts, src/stream-gateway.ts, src/tenant-spine-config.ts, src/durable-objects/hitl.ts, src/transformers/\*.ts, src/workflow.test.ts, src/analytics.test.ts
 **What it does:** Backend-for-Frontend (BFF) - workspace runtime, HITL approval queue, analytics, real-time streaming (SSE/WebSocket via Durable Objects), spine initialization, connector registration, schema templates, and onboarding state management.
 
 **Imports:** hono (indirectly via stream-gateway), @integratewise/types, @integratewise/connectors, Durable Objects (HITLGate, SignalStreamDO, PresenceDO, RoomDO)
@@ -609,6 +635,7 @@
 **Tables WRITE:** tenant_spine_config, tenant_onboarding_state, spine_schema_registry
 **External APIs:** OpenRouter (optional, via OPENROUTER_API_KEY for S7 sanity checks)
 **Routes:**
+
 - GET /health
 - POST /api/v1/workspace/initialize — Initialize workspace
 - GET /api/v1/workspace/tenant-config — Get tenant spine config
@@ -624,12 +651,12 @@
 - GET /api/v1/cognitive/hitl/queue — HITL approval queue
 - POST /api/v1/cognitive/hitl/queue — Approve/deny action
 - GET /api/v1/cognitive/hitl/history — Approval history
-- /hitl/* — Durable Object HITL endpoints
+- /hitl/\* — Durable Object HITL endpoints
 - GET /api/v1/cognitive/audit — Audit trail
 - GET /stream/events — SSE stream (legacy)
-- /stream/*, /ws/*, /sse/* — Stream gateway (Durable Objects)
-- /analytics/*, /api/v1/analytics/* — Analytics endpoints
-- GET /api/v1/cognitive/evidence/* — Evidence trail
+- /stream/_, /ws/_, /sse/\* — Stream gateway (Durable Objects)
+- /analytics/_, /api/v1/analytics/_ — Analytics endpoints
+- GET /api/v1/cognitive/evidence/\* — Evidence trail
 - POST /api/v1/workspace/initialize-spine — Initialize adaptive spine
 - GET /api/v1/workspace/schema-template — Schema template preview
 - GET /api/v1/workspace/onboarding-state — Onboarding state
@@ -637,7 +664,7 @@
 - POST /api/v1/workspace/hydrate-connectors — Hydrate connectors
 - GET /api/v1/workspace/progress — Sync progress (JSON/SSE)
 - GET /api/v1/workspace/completeness — Spine completeness scoring
-- /api/v1/workspace/cs/*, /api/v1/workspace/csm/*, /api/v1/workspace/tam/*, /api/v1/workspace/success/* — Workspace L1 routes
+- /api/v1/workspace/cs/_, /api/v1/workspace/csm/_, /api/v1/workspace/tam/_, /api/v1/workspace/success/_ — Workspace L1 routes
 - GET /api/v1/workspace/navigation — Navigation
 - GET /api/v1/workspace/space/:type — Space
 - GET /api/v1/workspace/view/:viewId — View
@@ -647,7 +674,8 @@
 **Durable Objects:** HITLGate (approval gate), SignalStreamDO (real-time signals), PresenceDO (user presence), RoomDO (collaboration rooms)
 **Queue Consumers:** ACT_QUEUE (action execution)
 **Real logic?** YES - Full BFF implementation with 30+ endpoints, Durable Objects for real-time streaming and HITL, analytics aggregation, schema template generation, onboarding state management, and workspace L1/L2 routing.
-**TODO/FIXME/HACK:** 
+**TODO/FIXME/HACK:**
+
 - Line 2327: "TODO: Connect to Supabase Realtime and forward events"
 
 ---
@@ -657,6 +685,7 @@
 ### Total Services: 23
 
 ### Service Categories:
+
 1. **Gateway/Entry:** Gateway (single entry point)
 2. **Data Ingestion:** Connector, Connector-Sync, Loader, Webhook-Ingress, MCP-Connector, Store
 3. **Data Processing:** Normalizer (8-stage pipeline), Pipeline (consolidated normalizer+spine), Spine-V2 (SSOT router)
@@ -666,6 +695,7 @@
 7. **Infrastructure:** Admin, Tenants, Billing
 
 ### Database Usage:
+
 - **Supabase PostgreSQL:** Primary truth database (most services)
 - **Neon PostgreSQL:** Admin, Tenants, Knowledge, Govern (via @neondatabase/serverless)
 - **CouchDB:** Continuity (session memory)
@@ -674,11 +704,13 @@
 - **R2 (Cloudflare):** File storage (Store, Spine-V2)
 
 ### Consolidated Workers (v3.6 Architecture):
+
 - **Connector** = Loader + MCP-Connector + Store
 - **Pipeline** = Normalizer + Spine-V2
 - **Intelligence** = Think + Act + Govern + Agents + Cognitive-Brain
 
 ### External API Integrations:
+
 - Stripe (billing)
 - RazorPay (billing)
 - Zendesk (support tickets)
@@ -689,11 +721,13 @@
 - Cloudflare AI (triage bot)
 
 ### Real vs Placeholder:
+
 - **ALL 23 services have REAL logic** - none are pure placeholders
 - The L2 service has some demo seed data but real KV-backed logic
 - All TODO/FIXME comments are minor (6 total across entire codebase)
 
 ### TODO/FIXME/HACK Found:
+
 1. `tenants/src/index.ts:66` — "TODO: Implement D1 buffer initialization"
 2. `knowledge/src/index.ts:2050` — "Tenant-scoped consumer (CONSOLIDATED_AGENT_TODO D.19)"
 3. `knowledge/src/chunking/chunker.ts:273` — "TODO: list preservation (extractLists)"

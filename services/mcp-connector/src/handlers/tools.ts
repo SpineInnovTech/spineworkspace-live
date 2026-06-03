@@ -153,7 +153,6 @@ async function fetchApprovedMemories(
 // ============================================================================
 
 const TOOL_DEFINITIONS = [
-
   {
     name: "pipeline.ingest",
     description: "Ingest a raw entity into the IntegrateWise Normalizer pipeline (Stage 1).",
@@ -165,7 +164,10 @@ const TOOL_DEFINITIONS = [
       properties: {
         tenant_id: { type: "string", minLength: 1 },
         source: { type: "string" },
-        source_type: { type: "string", enum: ["loader_creamy", "loader_delta", "loader_full", "webhook", "manual"] },
+        source_type: {
+          type: "string",
+          enum: ["loader_creamy", "loader_delta", "loader_full", "webhook", "manual"],
+        },
         payload: { type: "object", additionalProperties: true },
       },
     },
@@ -574,7 +576,11 @@ const TOOL_DEFINITIONS = [
         content: { type: "string", minLength: 1 },
         source: { type: "string" },
         confidence: { type: "number", minimum: 0, maximum: 1 },
-        governance_state: { type: "string", enum: ["draft", "pending", "approved", "rejected"], default: "draft" },
+        governance_state: {
+          type: "string",
+          enum: ["draft", "pending", "approved", "rejected"],
+          default: "draft",
+        },
         metadata: { type: "object", additionalProperties: true, default: {} },
       },
     },
@@ -650,9 +656,20 @@ const TOOL_DEFINITIONS = [
         tenant_id: { type: "string", minLength: 1 },
         content_type: {
           type: "string",
-          enum: ["decision", "commitment", "insight", "risk", "solution",
-            "preference", "relationship", "context", "pattern",
-            "error_resolution", "skill_update", "external_signal"],
+          enum: [
+            "decision",
+            "commitment",
+            "insight",
+            "risk",
+            "solution",
+            "preference",
+            "relationship",
+            "context",
+            "pattern",
+            "error_resolution",
+            "skill_update",
+            "external_signal",
+          ],
         },
         title: { type: "string", minLength: 1 },
         body: { type: "string", minLength: 1 },
@@ -1262,7 +1279,6 @@ const TOOL_DEFINITIONS = [
     },
     output_schema: { type: "object", additionalProperties: true },
   },
-
 ] as const;
 
 // ============================================================================
@@ -1436,10 +1452,10 @@ export async function verifyAuth(
   mcpKeyHeader: string | null,
   isServiceBinding: boolean,
   log: Log,
-  env: { 
-    MCP_CONNECTOR_API_KEY?: string; 
-    TRIAGE_BOT_API_KEY?: string; 
-    SUPABASE_URL?: string; 
+  env: {
+    MCP_CONNECTOR_API_KEY?: string;
+    TRIAGE_BOT_API_KEY?: string;
+    SUPABASE_URL?: string;
     SUPABASE_SERVICE_ROLE_KEY?: string;
     CF_ACCESS_TEAM_DOMAIN?: string;
     CF_ACCESS_AUD?: string;
@@ -1470,7 +1486,7 @@ export async function verifyAuth(
       if (payload) {
         const actor = extractActorFromAccess(payload);
         const tenant_id = (tenantHeader || "").trim() || actor.email.split("@")[0] || "cf-access";
-        
+
         log.info("Cloudflare Access auth successful", {
           user_id: actor.user_id,
           email: actor.email,
@@ -1533,12 +1549,12 @@ export async function verifyAuth(
       env.SUPABASE_URL,
       env.SUPABASE_SERVICE_ROLE_KEY
     );
-    
+
     if (!result) {
       log.warn("JWT verification failed: invalid signature or missing Supabase config");
       return null;
     }
-    
+
     return result;
   } catch (error) {
     log.warn("Token verification failed", {
@@ -1554,11 +1570,13 @@ export async function verifyAuth(
  * All agents have read access to non-protected tools.
  */
 export function checkPermission(toolName: string, userRoles: string[]): boolean {
-  const tool = TOOL_DEFINITIONS.find((t) => t.name === toolName) as {
-    name: string;
-    permissions: string[];
-    triage_bot_only?: boolean;
-  } | undefined;
+  const tool = TOOL_DEFINITIONS.find((t) => t.name === toolName) as
+    | {
+        name: string;
+        permissions: string[];
+        triage_bot_only?: boolean;
+      }
+    | undefined;
   if (!tool) {
     return false;
   }
@@ -2442,7 +2460,8 @@ export async function searchOrg(
   if (input.category) url.searchParams.set("category", `eq.${input.category}`);
   if (input.key) url.searchParams.set("key", `ilike.*${input.key}*`);
   if (input.content) url.searchParams.set("content", `ilike.*${input.content}*`);
-  if (input.governance_state) url.searchParams.set("governance_state", `eq.${input.governance_state}`);
+  if (input.governance_state)
+    url.searchParams.set("governance_state", `eq.${input.governance_state}`);
   url.searchParams.set("order", "updated_at.desc");
   url.searchParams.set("limit", String(input.limit));
   url.searchParams.set("offset", String(input.offset));
@@ -2469,7 +2488,8 @@ export async function searchOrg(
   if (input.category) countUrl.searchParams.set("category", `eq.${input.category}`);
   if (input.key) countUrl.searchParams.set("key", `ilike.*${input.key}*`);
   if (input.content) countUrl.searchParams.set("content", `ilike.*${input.content}*`);
-  if (input.governance_state) countUrl.searchParams.set("governance_state", `eq.${input.governance_state}`);
+  if (input.governance_state)
+    countUrl.searchParams.set("governance_state", `eq.${input.governance_state}`);
   const countRes = await fetch(countUrl.toString(), {
     headers: {
       apikey: env.SUPABASE_SERVICE_ROLE_KEY,
@@ -2491,9 +2511,18 @@ export async function searchOrg(
 export const ProposeMemoryInputSchema = z.object({
   tenant_id: z.string().min(1),
   content_type: z.enum([
-    "decision", "commitment", "insight", "risk", "solution",
-    "preference", "relationship", "context", "pattern",
-    "error_resolution", "skill_update", "external_signal",
+    "decision",
+    "commitment",
+    "insight",
+    "risk",
+    "solution",
+    "preference",
+    "relationship",
+    "context",
+    "pattern",
+    "error_resolution",
+    "skill_update",
+    "external_signal",
   ]),
   title: z.string().min(1),
   body: z.string().min(1),
@@ -2525,22 +2554,32 @@ export async function proposeMemory(
      confidence, reasoning_summary, evidence_count,
      ops_priority, ops_surface, created_at, updated_at)
      VALUES (?, ?, 'pending_review', 'manual', ?, ?, ?, ?, 'custom', '{}', '{}', ?, ?, ?, 0, 'medium', 'queue', ?, ?)`
-  ).bind(
-    id,
-    input.tenant_id,
-    input.target_entity_id || "manual",
-    input.target_entity_type || "memory",
-    JSON.stringify({ source: "memory.propose", source_context: input.source_context, tags: input.tags }),
-    id,
-    input.title,
-    input.confidence,
-    input.body,
-    input.evidence_chain?.length || 0,
-    now,
-    now
-  ).run();
+  )
+    .bind(
+      id,
+      input.tenant_id,
+      input.target_entity_id || "manual",
+      input.target_entity_type || "memory",
+      JSON.stringify({
+        source: "memory.propose",
+        source_context: input.source_context,
+        tags: input.tags,
+      }),
+      id,
+      input.title,
+      input.confidence,
+      input.body,
+      input.evidence_chain?.length || 0,
+      now,
+      now
+    )
+    .run();
 
-  log.info("memory.propose submitted", { id, content_type: input.content_type, title: input.title });
+  log.info("memory.propose submitted", {
+    id,
+    content_type: input.content_type,
+    title: input.title,
+  });
 
   return { id, status: "pending_review", created_at: now };
 }
@@ -2579,7 +2618,7 @@ export async function getEpisodes(
     throw new Error(`Supabase error: ${response.status}`);
   }
 
-  const episodes = await response.json() as any[];
+  const episodes = (await response.json()) as any[];
   return { episodes };
 }
 
@@ -2611,7 +2650,7 @@ export async function getEpisode(
     throw new Error(`Supabase error: ${response.status}`);
   }
 
-  const episodes = await response.json() as any[];
+  const episodes = (await response.json()) as any[];
   if (episodes.length === 0) throw new Error("Episode not found");
   return episodes[0];
 }
@@ -2620,7 +2659,13 @@ export async function getEpisode(
  * Tool: book.create_episode
  */
 export async function createEpisode(
-  input: { tenant_id: string; title: string; description?: string; entity_refs?: any[]; created_by: string },
+  input: {
+    tenant_id: string;
+    title: string;
+    description?: string;
+    entity_refs?: any[];
+    created_by: string;
+  },
   env: Bindings,
   _log: Log
 ): Promise<any> {
@@ -2633,13 +2678,13 @@ export async function createEpisode(
     tenant_id: input.tenant_id,
     title: input.title,
     description: input.description || null,
-    status: 'active',
+    status: "active",
     entity_refs: input.entity_refs || [],
     created_by: input.created_by,
   };
 
   const response = await fetch(url, {
-    method: 'POST',
+    method: "POST",
     headers: {
       apikey: env.SUPABASE_SERVICE_ROLE_KEY,
       Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
@@ -2653,7 +2698,7 @@ export async function createEpisode(
     throw new Error(`Supabase error: ${response.status}`);
   }
 
-  const episodes = await response.json() as any[];
+  const episodes = (await response.json()) as any[];
   _log.info("book.create_episode", { id: episodes[0].id, title: input.title });
   return episodes[0];
 }
@@ -2662,7 +2707,16 @@ export async function createEpisode(
  * Tool: book.add_primitive
  */
 export async function addPrimitive(
-  input: { tenant_id: string; episode_id: string; type: string; content: string; source?: string; confidence?: number; entity_refs?: any[]; created_by: string },
+  input: {
+    tenant_id: string;
+    episode_id: string;
+    type: string;
+    content: string;
+    source?: string;
+    confidence?: number;
+    entity_refs?: any[];
+    created_by: string;
+  },
   env: Bindings,
   _log: Log
 ): Promise<any> {
@@ -2683,7 +2737,7 @@ export async function addPrimitive(
   };
 
   const response = await fetch(url, {
-    method: 'POST',
+    method: "POST",
     headers: {
       apikey: env.SUPABASE_SERVICE_ROLE_KEY,
       Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
@@ -2697,8 +2751,12 @@ export async function addPrimitive(
     throw new Error(`Supabase error: ${response.status}`);
   }
 
-  const primitives = await response.json() as any[];
-  _log.info("book.add_primitive", { id: primitives[0].id, type: input.type, episode_id: input.episode_id });
+  const primitives = (await response.json()) as any[];
+  _log.info("book.add_primitive", {
+    id: primitives[0].id,
+    type: input.type,
+    episode_id: input.episode_id,
+  });
   return primitives[0];
 }
 
@@ -2732,7 +2790,7 @@ export async function searchByEntity(
     throw new Error(`Supabase error: ${response.status}`);
   }
 
-  const episodes = await response.json() as any[];
+  const episodes = (await response.json()) as any[];
   return { episodes };
 }
 

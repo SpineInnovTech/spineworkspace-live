@@ -1,14 +1,23 @@
 import { useState } from "react";
-import { Settings, Activity, RefreshCw, CheckCircle, AlertTriangle, Clock, Layers } from "lucide-react";
+import {
+  Settings,
+  Activity,
+  RefreshCw,
+  CheckCircle,
+  AlertTriangle,
+  Clock,
+  Layers,
+} from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { useFabricStatus, useFabricManifest, useProviderHealth } from "@/components/core/hydration/hooks";
+import {
+  useFabricStatus,
+  useFabricManifest,
+  useProviderHealth,
+} from "@/components/core/hydration/hooks";
 
-const CS_SLOT_PREFIXES = [
-  "customer_success.",
-  "cs.",
-];
+const CS_SLOT_PREFIXES = ["customer_success.", "cs."];
 
 export default function FabricAdminView() {
   const status = useFabricStatus();
@@ -57,7 +66,9 @@ export default function FabricAdminView() {
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Fabric Status</CardTitle>
+            <CardTitle className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+              Fabric Status
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="flex items-center gap-2">
@@ -66,7 +77,9 @@ export default function FabricAdminView() {
               ) : (
                 <Clock className="w-5 h-5 text-amber-500 animate-pulse" />
               )}
-              <span className="text-lg font-semibold">{status.initialized ? "Online" : "Initializing"}</span>
+              <span className="text-lg font-semibold">
+                {status.initialized ? "Online" : "Initializing"}
+              </span>
             </div>
             <p className="text-xs text-muted-foreground mt-1">
               Config: {status.configSource || "—"}
@@ -75,18 +88,20 @@ export default function FabricAdminView() {
         </Card>
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-xs font-medium text-muted-foreground uppercase tracking-wide">CS Slots</CardTitle>
+            <CardTitle className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+              CS Slots
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-3xl font-semibold">{totalSlots}</p>
-            <p className="text-xs text-muted-foreground mt-1">
-              of {status.slotCount || 0} total
-            </p>
+            <p className="text-xs text-muted-foreground mt-1">of {status.slotCount || 0} total</p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Providers</CardTitle>
+            <CardTitle className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+              Providers
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-3xl font-semibold">{status.healthyProviders || 0}</p>
@@ -97,10 +112,16 @@ export default function FabricAdminView() {
         </Card>
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Last Sync</CardTitle>
+            <CardTitle className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+              Last Sync
+            </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-sm font-medium">{status.lastManifestFetch ? new Date(status.lastManifestFetch).toLocaleTimeString() : "—"}</p>
+            <p className="text-sm font-medium">
+              {status.lastManifestFetch
+                ? new Date(status.lastManifestFetch).toLocaleTimeString()
+                : "—"}
+            </p>
             <p className="text-xs text-muted-foreground mt-1">Manifest fetch</p>
           </CardContent>
         </Card>
@@ -117,23 +138,38 @@ export default function FabricAdminView() {
         <CardContent>
           {Object.keys(health).length === 0 ? (
             <p className="text-sm text-muted-foreground py-4 text-center">
-              {healthLoading ? "Checking provider health..." : "No provider health data available. Click Refresh to check."}
+              {healthLoading
+                ? "Checking provider health..."
+                : "No provider health data available. Click Refresh to check."}
             </p>
           ) : (
             <div className="space-y-3">
               {Object.entries(health).map(([providerName, providerHealth]) => (
-                <div key={providerName} className="flex items-center justify-between rounded-lg border p-3">
+                <div
+                  key={providerName}
+                  className="flex items-center justify-between rounded-lg border p-3"
+                >
                   <div className="flex items-center gap-3">
-                    <div className={`w-2.5 h-2.5 rounded-full ${providerHealth.healthy ? "bg-green-500" : "bg-red-500"}`} />
+                    <div
+                      className={`w-2.5 h-2.5 rounded-full ${providerHealth.healthy ? "bg-green-500" : "bg-red-500"}`}
+                    />
                     <div>
-                      <div className="text-sm font-medium capitalize">{providerHealth.provider || providerName}</div>
+                      <div className="text-sm font-medium capitalize">
+                        {providerHealth.provider || providerName}
+                      </div>
                       {providerHealth.errorMessage && (
-                        <div className="text-xs text-muted-foreground mt-0.5">{providerHealth.errorMessage}</div>
+                        <div className="text-xs text-muted-foreground mt-0.5">
+                          {providerHealth.errorMessage}
+                        </div>
                       )}
                     </div>
                   </div>
                   <div className="flex items-center gap-3">
-                    <span className="text-xs text-muted-foreground">{providerHealth.latencyMs != null ? `${providerHealth.latencyMs.toFixed(0)}ms` : "—"}</span>
+                    <span className="text-xs text-muted-foreground">
+                      {providerHealth.latencyMs != null
+                        ? `${providerHealth.latencyMs.toFixed(0)}ms`
+                        : "—"}
+                    </span>
                     <Badge variant={providerHealth.healthy ? "secondary" : "destructive"}>
                       {providerHealth.healthy ? "Healthy" : "Degraded"}
                     </Badge>
@@ -156,7 +192,9 @@ export default function FabricAdminView() {
         <CardContent>
           {csSlots.length === 0 ? (
             <p className="text-sm text-muted-foreground py-4 text-center">
-              {manifest ? "No CS-specific slots registered in manifest." : "Manifest not loaded yet."}
+              {manifest
+                ? "No CS-specific slots registered in manifest."
+                : "Manifest not loaded yet."}
             </p>
           ) : (
             <div className="rounded-lg border overflow-hidden">
@@ -175,11 +213,19 @@ export default function FabricAdminView() {
                     <tr key={slotId} className="border-t hover:bg-muted/30">
                       <td className="px-4 py-2.5 font-mono text-xs">{slotId}</td>
                       <td className="px-4 py-2.5">
-                        <Badge variant="outline" className="text-xs capitalize">{binding.provider}</Badge>
+                        <Badge variant="outline" className="text-xs capitalize">
+                          {binding.provider}
+                        </Badge>
                       </td>
-                      <td className="px-4 py-2.5 text-xs text-muted-foreground font-mono truncate max-w-[200px]">{binding.endpoint}</td>
-                      <td className="px-4 py-2.5 text-xs text-muted-foreground">{(binding.ttl / 1000).toFixed(0)}s</td>
-                      <td className="px-4 py-2.5 text-xs text-muted-foreground">{binding.priority}</td>
+                      <td className="px-4 py-2.5 text-xs text-muted-foreground font-mono truncate max-w-[200px]">
+                        {binding.endpoint}
+                      </td>
+                      <td className="px-4 py-2.5 text-xs text-muted-foreground">
+                        {(binding.ttl / 1000).toFixed(0)}s
+                      </td>
+                      <td className="px-4 py-2.5 text-xs text-muted-foreground">
+                        {binding.priority}
+                      </td>
                     </tr>
                   ))}
                 </tbody>

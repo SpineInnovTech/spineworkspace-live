@@ -29,16 +29,20 @@ type Bindings = {
   WORKFLOW?: Fetcher;
 
   ENVIRONMENT: string;
-  
+
   // AI Providers
   OPENAI_API_KEY?: string;
   OPENROUTER_API_KEY?: string;
-  XIAOMI_API_KEY?: string;        // Xiaomi MiMo (Singapore subscription)
-  XIAOMI_ENDPOINT?: string;       // Custom endpoint if different from default
+  XIAOMI_API_KEY?: string; // Xiaomi MiMo (Singapore subscription)
+  XIAOMI_ENDPOINT?: string; // Custom endpoint if different from default
   ANTHROPIC_API_KEY?: string;
-  
+
   SERVICE_SECRET?: string;
+  PIPELINE?: Fetcher;
 };
+
+import { AsyncLocalStorage } from "node:async_hooks";
+export const envStore = new AsyncLocalStorage<any>();
 
 // ============================================================================
 // Supabase Query Helper (Truth Database)
@@ -50,6 +54,32 @@ async function supabaseQuery(
   query: string
 ): Promise<any[]> {
   try {
+    const env = envStore.getStore();
+    const pipeline = env?.PIPELINE;
+
+    if (!url || !key) {
+      if (pipeline) {
+        const res = await pipeline.fetch("http://pipeline/api/v1/db-proxy", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            table,
+            method: "GET",
+            query,
+          }),
+        });
+        if (!res.ok) {
+          console.error(`Supabase proxy query failed: ${res.status} ${await res.text()}`);
+          return [];
+        }
+        return await res.json();
+      }
+      console.error(`Supabase credentials missing and PIPELINE binding not available`);
+      return [];
+    }
+
     const res = await fetch(`${url}/rest/v1/${table}?${query}`, {
       headers: {
         apikey: key,
@@ -71,6 +101,10 @@ async function supabaseQuery(
 }
 
 const app = new Hono<{ Bindings: Bindings }>();
+
+app.use("*", async (c, next) => {
+  return envStore.run(c.env, next);
+});
 
 app.use("*", cors());
 app.use("*", secureHeaders());
@@ -329,7 +363,8 @@ app.get("/v1/signals", async (c) => {
   const { limit, band } = SignalQuerySchema.parse(c.req.query());
 
   try {
-    let query = "SELECT * FROM cross_data WHERE type = 'signal' AND json_extract(data, '$.tenant_id') = ?";
+    let query =
+      "SELECT * FROM cross_data WHERE type = 'signal' AND json_extract(data, '$.tenant_id') = ?";
     const params: string[] = [tenantId];
 
     if (band) {
@@ -341,20 +376,23 @@ app.get("/v1/signals", async (c) => {
     query += " ORDER BY created_at DESC LIMIT ?";
     params.push(String(limit));
 
-    const result = await c.env.DB.prepare(query).bind(...params).all();
+    const result = await c.env.DB.prepare(query)
+      .bind(...params)
+      .all();
     const rows = (result.results || []).map((row: any) => {
       let dataObj = {};
       try {
-        dataObj = typeof row.data === "string" ? JSON.parse(row.data) : (row.data || {});
+        dataObj = typeof row.data === "string" ? JSON.parse(row.data) : row.data || {};
       } catch {}
-      
+
       return {
         id: row.id,
         tenant_id: tenantId,
         signal_key: (dataObj as any).signal_type || row.category || "unknown",
         signal_type: (dataObj as any).signal_type || row.category || "unknown",
         severity: row.severity || "medium",
-        band: row.severity === "critical" ? "critical" : row.severity === "high" ? "warning" : "good",
+        band:
+          row.severity === "critical" ? "critical" : row.severity === "high" ? "warning" : "good",
         title: row.name || "Signal",
         description: (dataObj as any).description || "",
         summary: (dataObj as any).description || "",
@@ -392,22 +430,26 @@ app.get("/v1/success/intelligence", async (c) => {
     const successSchema = await getResolvedSuccessSchemaForTenant(c.env, tenantId, lens);
     const activeLens = lens || successSchema.activeRoleLens;
 
-    const query = "SELECT * FROM cross_data WHERE type = 'signal' AND json_extract(data, '$.tenant_id') = ? ORDER BY created_at DESC LIMIT ?";
-    const result = await c.env.DB.prepare(query).bind(tenantId, Math.max(limit * 3, 50)).all();
-    
+    const query =
+      "SELECT * FROM cross_data WHERE type = 'signal' AND json_extract(data, '$.tenant_id') = ? ORDER BY created_at DESC LIMIT ?";
+    const result = await c.env.DB.prepare(query)
+      .bind(tenantId, Math.max(limit * 3, 50))
+      .all();
+
     const rows = (result.results || []).map((row: any) => {
       let dataObj = {};
       try {
-        dataObj = typeof row.data === "string" ? JSON.parse(row.data) : (row.data || {});
+        dataObj = typeof row.data === "string" ? JSON.parse(row.data) : row.data || {};
       } catch {}
-      
+
       return {
         id: row.id,
         tenant_id: tenantId,
         signal_key: (dataObj as any).signal_type || row.category || "unknown",
         signal_type: (dataObj as any).signal_type || row.category || "unknown",
         severity: row.severity || "medium",
-        band: row.severity === "critical" ? "critical" : row.severity === "high" ? "warning" : "good",
+        band:
+          row.severity === "critical" ? "critical" : row.severity === "high" ? "warning" : "good",
         title: row.name || "Signal",
         description: (dataObj as any).description || "",
         summary: (dataObj as any).description || "",
@@ -1176,19 +1218,15 @@ export const queue = {
         const actionsNeedingApproval = (processResult.actions || []).filter(
           (a: any) => a.requires_approval
         );
-        if (actionsNeedingApproval.length > 0 && env.SUPABASE_URL && supabaseKey) {
-          for (const proposal of actionsNeedingApproval) {
-            try {
-              const actionId = proposal.id || crypto.randomUUID();
-              await fetch(`${env.SUPABASE_URL}/rest/v1/actions`, {
-                method: "POST",
-                headers: {
-                  apikey: supabaseKey,
-                  Authorization: `Bearer ${supabaseKey}`,
-                  "Content-Type": "application/json",
-                  Prefer: "return=minimal",
-                },
-                body: JSON.stringify({
+        if (actionsNeedingApproval.length > 0) {
+          const pipeline = env?.PIPELINE;
+          const hasDirectDb = env.SUPABASE_URL && supabaseKey;
+
+          if (hasDirectDb || pipeline) {
+            for (const proposal of actionsNeedingApproval) {
+              try {
+                const actionId = proposal.id || crypto.randomUUID();
+                const payloadObj = {
                   id: actionId,
                   tenant_id: tenant_id,
                   action_type: proposal.action_type || proposal.action_key || "ai_recommendation",
@@ -1204,14 +1242,44 @@ export const queue = {
                     entity_id,
                     analysis: processResult.narrative,
                   },
-                }),
-              });
-              console.log(
-                `[Think] Persisted HITL action ${actionId} for proposal ${proposal.action_key}`
-              );
-            } catch (persistErr: any) {
-              console.warn(`[Think] Failed to persist proposal to actions:`, persistErr.message);
+                };
+
+                if (hasDirectDb) {
+                  await fetch(`${env.SUPABASE_URL}/rest/v1/actions`, {
+                    method: "POST",
+                    headers: {
+                      apikey: supabaseKey,
+                      Authorization: `Bearer ${supabaseKey}`,
+                      "Content-Type": "application/json",
+                      Prefer: "return=minimal",
+                    },
+                    body: JSON.stringify(payloadObj),
+                  });
+                } else if (pipeline) {
+                  const res = await pipeline.fetch("http://pipeline/api/v1/db-proxy", {
+                    method: "POST",
+                    headers: {
+                      "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({
+                      table: "actions",
+                      method: "POST",
+                      payload: payloadObj,
+                    }),
+                  });
+                  if (!res.ok) {
+                    throw new Error(`Proxy write failed: ${res.status} ${await res.text()}`);
+                  }
+                }
+                console.log(
+                  `[Think] Persisted HITL action ${actionId} for proposal ${proposal.action_key}`
+                );
+              } catch (persistErr: any) {
+                console.warn(`[Think] Failed to persist proposal to actions:`, persistErr.message);
+              }
             }
+          } else {
+            console.error(`[Think] Supabase credentials and PIPELINE binding are both missing`);
           }
         }
 

@@ -7,11 +7,11 @@ This document details the configuration required to link **Cloudflare MCP** and 
 ## 📐 The Two MCP Servers
 
 1.  **Cloudflare MCP Server (`@cloudflare/mcp-server-cloudflare`)**:
-    *   **Scope**: Enables your AI assistant to manage your active Cloudflare account (deploy workers, read D1 databases, manage KV namespaces, and check R2 bucket statuses).
-    *   **Command**: `npx -y @cloudflare/mcp-server-cloudflare`
+    - **Scope**: Enables your AI assistant to manage your active Cloudflare account (deploy workers, read D1 databases, manage KV namespaces, and check R2 bucket statuses).
+    - **Command**: `npx -y @cloudflare/mcp-server-cloudflare`
 2.  **IntegrateWise MCP Connector Server (`integratewise-mcp`)**:
-    *   **Scope**: Enables your AI assistant to query the Spine context, monitor Folder Monitor latencies, trigger n8n workflows, retrieve system status, and manage the Knowledge Bank.
-    *   **Location**: `/Users/nirmal/Github/integratewise-live/services/mcp-connector`
+    - **Scope**: Enables your AI assistant to query the Spine context, monitor Folder Monitor latencies, trigger n8n workflows, retrieve system status, and manage the Knowledge Bank.
+    - **Location**: `/Users/nirmal/Github/integratewise-live/services/mcp-connector`
 
 ---
 
@@ -24,10 +24,7 @@ Since the Claude Application Support directory doesn't have an active config, yo
   "mcpServers": {
     "cloudflare-mcp": {
       "command": "npx",
-      "args": [
-        "-y",
-        "@cloudflare/mcp-server-cloudflare"
-      ],
+      "args": ["-y", "@cloudflare/mcp-server-cloudflare"],
       "env": {
         "CLOUDFLARE_API_TOKEN": "YOUR_CLOUDFLARE_API_TOKEN_HERE",
         "CLOUDFLARE_ACCOUNT_ID": "a1bbbb12a32cdbb68dd170b09fe8b5f3"
@@ -61,22 +58,24 @@ Since the Claude Application Support directory doesn't have an active config, yo
 To link both MCP servers directly into your Cursor environment:
 
 ### 1. Hook up Cloudflare MCP
+
 1. Open Cursor and navigate to **Settings** $\rightarrow$ **Cursor Settings** $\rightarrow$ **Features** $\rightarrow$ **MCP**.
 2. Click **+ Add New MCP Server**.
 3. Fill in the fields:
-   * **Name**: `cloudflare-mcp`
-   * **Type**: `command`
-   * **Command**:
+   - **Name**: `cloudflare-mcp`
+   - **Type**: `command`
+   - **Command**:
      ```bash
      CLOUDFLARE_ACCOUNT_ID=a1bbbb12a32cdbb68dd170b09fe8b5f3 CLOUDFLARE_API_TOKEN=YOUR_TOKEN npx -y @cloudflare/mcp-server-cloudflare
      ```
 
 ### 2. Hook up IntegrateWise MCP
+
 1. Click **+ Add New MCP Server**.
 2. Fill in the fields:
-   * **Name**: `integratewise-mcp`
-   * **Type**: `command`
-   * **Command**:
+   - **Name**: `integratewise-mcp`
+   - **Type**: `command`
+   - **Command**:
      ```bash
      npx -y wrangler dev --port 8787 --cwd /Users/nirmal/Github/integratewise-live/services/mcp-connector
      ```

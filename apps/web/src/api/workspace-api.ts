@@ -1,6 +1,6 @@
 /**
  * Workspace API Client
- * 
+ *
  * Frontend API layer - ONLY organic views, NO schema knowledge.
  * All data comes through BFF transformation.
  */
@@ -29,28 +29,28 @@ export interface GetAccountsRequest {
 
 export interface ViewFilter {
   field: string;
-  operator: 'eq' | 'neq' | 'gt' | 'gte' | 'lt' | 'lte' | 'contains' | 'in';
+  operator: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "contains" | "in";
   value: unknown;
 }
 
 // Organic response types (NO entity types, NO field names)
 export interface TodayViewResponse {
   summary: {
-    health: { score: string; label: string; trend: 'up' | 'down' | 'stable' };
-    pipeline: { count: number; value: string; trend: 'up' | 'down' | 'stable' };
+    health: { score: string; label: string; trend: "up" | "down" | "stable" };
+    pipeline: { count: number; value: string; trend: "up" | "down" | "stable" };
     tasks: { completed: number; total: number; urgent: number };
     activity: { level: string; description: string };
   };
   actions: Array<{
     id: string;
     title: string;
-    priority: 'high' | 'medium' | 'low';
+    priority: "high" | "medium" | "low";
     due?: string;
   }>;
   alerts: Array<{
     id: string;
     message: string;
-    severity: 'critical' | 'warning' | 'info';
+    severity: "critical" | "warning" | "info";
     timestamp: string;
   }>;
   stats: {
@@ -64,8 +64,8 @@ export interface AccountsListResponse {
   accounts: Array<{
     id: string;
     name: string;
-    health: { score: string; label: string; trend: 'up' | 'down' | 'stable' };
-    revenue: { amount: string; trend: 'up' | 'down' | 'stable' };
+    health: { score: string; label: string; trend: "up" | "down" | "stable" };
+    revenue: { amount: string; trend: "up" | "down" | "stable" };
     lastActivity: string;
     status: string;
   }>;
@@ -76,8 +76,8 @@ export interface AccountsListResponse {
 export interface AccountDetailResponse {
   id: string;
   name: string;
-  health: { score: string; label: string; trend: 'up' | 'down' | 'stable' };
-  revenue: { amount: string; trend: 'up' | 'down' | 'stable' };
+  health: { score: string; label: string; trend: "up" | "down" | "stable" };
+  revenue: { amount: string; trend: "up" | "down" | "stable" };
   contacts: Array<{ name: string; role: string }>;
   recentActivity: Array<{ type: string; description: string; date: string }>;
   upcoming: Array<{ type: string; title: string; date: string }>;
@@ -87,8 +87,8 @@ export interface TasksResponse {
   tasks: Array<{
     id: string;
     title: string;
-    status: 'pending' | 'in_progress' | 'completed';
-    priority: 'high' | 'medium' | 'low';
+    status: "pending" | "in_progress" | "completed";
+    priority: "high" | "medium" | "low";
     dueDate?: string;
     account?: string;
   }>;
@@ -101,15 +101,15 @@ export interface SignalsResponse {
     id: string;
     title: string;
     message: string;
-    type: 'opportunity' | 'risk' | 'alert' | 'insight';
-    severity: 'critical' | 'high' | 'medium' | 'low';
+    type: "opportunity" | "risk" | "alert" | "insight";
+    severity: "critical" | "high" | "medium" | "low";
     timestamp: string;
     account?: string;
   }>;
   unread: number;
 }
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL || '/api/v1';
+const API_BASE = import.meta.env.VITE_API_BASE_URL || "/api/v1";
 
 // ============================================================================
 // API Client Configuration
@@ -136,19 +136,14 @@ class ApiError extends Error {
     public retryAfter?: number
   ) {
     super(message);
-    this.name = 'ApiError';
+    this.name = "ApiError";
   }
 }
 
 async function handleResponse<T>(response: Response): Promise<T> {
   if (!response.ok) {
     const error: ApiErrorResponse = await response.json();
-    throw new ApiError(
-      error.code,
-      error.message,
-      error.action,
-      error.retryAfter
-    );
+    throw new ApiError(error.code, error.message, error.action, error.retryAfter);
   }
   return response.json();
 }
@@ -162,18 +157,16 @@ async function handleResponse<T>(response: Response): Promise<T> {
  * Returns: Organic summary, actions, alerts
  * NO entity types, NO field names
  */
-export async function getTodayView(
-  request?: GetTodayRequest
-): Promise<TodayViewResponse> {
-  const params = request?.date ? `?date=${request.date}` : '';
-  
+export async function getTodayView(request?: GetTodayRequest): Promise<TodayViewResponse> {
+  const params = request?.date ? `?date=${request.date}` : "";
+
   const response = await fetch(`${defaultConfig.baseUrl}/workspace/today${params}`, {
     headers: {
-      'Authorization': `Bearer ${getAuthToken()}`,
-      'Content-Type': 'application/json',
+      Authorization: `Bearer ${getAuthToken()}`,
+      "Content-Type": "application/json",
     },
   });
-  
+
   return handleResponse<TodayViewResponse>(response);
   // Returns: { summary: {health, pipeline, tasks, activity}, actions, alerts, stats }
 }
@@ -183,18 +176,16 @@ export async function getTodayView(
  * Returns: Organic list view with display names
  * NO entity_type, NO health_score, NO arr
  */
-export async function getAccountsList(
-  request?: GetAccountsRequest
-): Promise<AccountsListResponse> {
+export async function getAccountsList(request?: GetAccountsRequest): Promise<AccountsListResponse> {
   const response = await fetch(`${defaultConfig.baseUrl}/workspace/accounts`, {
-    method: 'POST',
+    method: "POST",
     headers: {
-      'Authorization': `Bearer ${getAuthToken()}`,
-      'Content-Type': 'application/json',
+      Authorization: `Bearer ${getAuthToken()}`,
+      "Content-Type": "application/json",
     },
     body: JSON.stringify(request || {}),
   });
-  
+
   return handleResponse<AccountsListResponse>(response);
   // Returns: { accounts: [{id, name, health: {score: "85%", label, trend}, revenue: {amount, trend}, ...}] }
 }
@@ -204,32 +195,28 @@ export async function getAccountsList(
  * Returns: Organic detail view
  * NO raw entity data
  */
-export async function getAccountDetail(
-  accountId: string
-): Promise<AccountDetailResponse> {
+export async function getAccountDetail(accountId: string): Promise<AccountDetailResponse> {
   const response = await fetch(`${defaultConfig.baseUrl}/workspace/accounts/${accountId}`, {
     headers: {
-      'Authorization': `Bearer ${getAuthToken()}`,
+      Authorization: `Bearer ${getAuthToken()}`,
     },
   });
-  
+
   return handleResponse<AccountDetailResponse>(response);
 }
 
 /**
  * Get Tasks list
  */
-export async function getTasksList(
-  filters?: ViewFilter[]
-): Promise<TasksResponse> {
-  const params = filters ? `?filters=${encodeURIComponent(JSON.stringify(filters))}` : '';
-  
+export async function getTasksList(filters?: ViewFilter[]): Promise<TasksResponse> {
+  const params = filters ? `?filters=${encodeURIComponent(JSON.stringify(filters))}` : "";
+
   const response = await fetch(`${defaultConfig.baseUrl}/workspace/tasks${params}`, {
     headers: {
-      'Authorization': `Bearer ${getAuthToken()}`,
+      Authorization: `Bearer ${getAuthToken()}`,
     },
   });
-  
+
   return handleResponse<TasksResponse>(response);
 }
 
@@ -239,10 +226,10 @@ export async function getTasksList(
 export async function getSignals(): Promise<SignalsResponse> {
   const response = await fetch(`${defaultConfig.baseUrl}/workspace/signals`, {
     headers: {
-      'Authorization': `Bearer ${getAuthToken()}`,
+      Authorization: `Bearer ${getAuthToken()}`,
     },
   });
-  
+
   return handleResponse<SignalsResponse>(response);
 }
 
@@ -251,12 +238,12 @@ export async function getSignals(): Promise<SignalsResponse> {
  */
 export async function completeTask(taskId: string): Promise<void> {
   const response = await fetch(`${defaultConfig.baseUrl}/workspace/tasks/${taskId}/complete`, {
-    method: 'POST',
+    method: "POST",
     headers: {
-      'Authorization': `Bearer ${getAuthToken()}`,
+      Authorization: `Bearer ${getAuthToken()}`,
     },
   });
-  
+
   if (!response.ok) {
     throw await response.json();
   }
@@ -276,14 +263,14 @@ export async function askTwin(question: string): Promise<{
   followUpQuestions?: string[];
 }> {
   const response = await fetch(`${defaultConfig.baseUrl}/twin/ask`, {
-    method: 'POST',
+    method: "POST",
     headers: {
-      'Authorization': `Bearer ${getAuthToken()}`,
-      'Content-Type': 'application/json',
+      Authorization: `Bearer ${getAuthToken()}`,
+      "Content-Type": "application/json",
     },
     body: JSON.stringify({ question }),
   });
-  
+
   return handleResponse(response);
 }
 
@@ -291,7 +278,7 @@ export async function askTwin(question: string): Promise<{
  * Get Twin prediction
  */
 export async function getTwinPrediction(
-  context: 'renewal' | 'expansion' | 'risk',
+  context: "renewal" | "expansion" | "risk",
   subject: string
 ): Promise<{
   prediction: string;
@@ -299,14 +286,14 @@ export async function getTwinPrediction(
   factors: string[];
 }> {
   const response = await fetch(`${defaultConfig.baseUrl}/twin/predict`, {
-    method: 'POST',
+    method: "POST",
     headers: {
-      'Authorization': `Bearer ${getAuthToken()}`,
-      'Content-Type': 'application/json',
+      Authorization: `Bearer ${getAuthToken()}`,
+      "Content-Type": "application/json",
     },
     body: JSON.stringify({ context, subject }),
   });
-  
+
   return handleResponse(response);
 }
 
@@ -322,52 +309,52 @@ interface WebSocketHandlers {
   onDisconnect?: () => void;
 }
 
-export function createWorkspaceWebSocket(
-  handlers: WebSocketHandlers
-): WebSocket {
+export function createWorkspaceWebSocket(handlers: WebSocketHandlers): WebSocket {
   const ws = new WebSocket(`wss://${window.location.host}/api/v1/workspace/stream`);
-  
+
   ws.onopen = () => {
     // Authenticate
-    ws.send(JSON.stringify({
-      type: 'auth',
-      token: getAuthToken(),
-    }));
+    ws.send(
+      JSON.stringify({
+        type: "auth",
+        token: getAuthToken(),
+      })
+    );
     handlers.onConnect?.();
   };
-  
+
   ws.onmessage = (event) => {
     const message = JSON.parse(event.data);
-    
+
     switch (message.type) {
-      case 'signal':
+      case "signal":
         handlers.onSignal?.(message.payload);
         break;
-      case 'alert':
+      case "alert":
         handlers.onAlert?.(message.payload);
         break;
-      case 'refresh':
+      case "refresh":
         handlers.onRefresh?.(message.payload.reason);
         break;
-      case 'pong':
+      case "pong":
         // Heartbeat
         break;
     }
   };
-  
+
   ws.onclose = () => {
     handlers.onDisconnect?.();
   };
-  
+
   // Heartbeat
   const heartbeat = setInterval(() => {
     if (ws.readyState === WebSocket.OPEN) {
-      ws.send(JSON.stringify({ type: 'ping' }));
+      ws.send(JSON.stringify({ type: "ping" }));
     }
   }, 30000);
-  
-  ws.addEventListener('close', () => clearInterval(heartbeat));
-  
+
+  ws.addEventListener("close", () => clearInterval(heartbeat));
+
   return ws;
 }
 
@@ -377,18 +364,18 @@ export function createWorkspaceWebSocket(
 
 function getAuthToken(): string {
   // Get from your auth store/context
-  return localStorage.getItem('auth_token') || '';
+  return localStorage.getItem("auth_token") || "";
 }
 
 // ============================================================================
 // React Hooks (example usage)
 // ============================================================================
 
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export function useTodayView(date?: string) {
   return useQuery({
-    queryKey: ['today', date],
+    queryKey: ["today", date],
     queryFn: () => getTodayView({ date }),
     refetchInterval: 60000, // Refresh every minute
   });
@@ -396,20 +383,20 @@ export function useTodayView(date?: string) {
 
 export function useAccountsList(filters?: ViewFilter[]) {
   return useQuery({
-    queryKey: ['accounts', filters],
+    queryKey: ["accounts", filters],
     queryFn: () => getAccountsList({ filters }),
   });
 }
 
 export function useCompleteTask() {
   const queryClient = useQueryClient();
-  
+
   return useMutation({
     mutationFn: completeTask,
     onSuccess: () => {
       // Invalidate related queries
-      queryClient.invalidateQueries({ queryKey: ['tasks'] });
-      queryClient.invalidateQueries({ queryKey: ['today'] });
+      queryClient.invalidateQueries({ queryKey: ["tasks"] });
+      queryClient.invalidateQueries({ queryKey: ["today"] });
     },
   });
 }

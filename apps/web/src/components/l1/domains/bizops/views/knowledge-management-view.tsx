@@ -31,7 +31,11 @@ const ENTITY_TYPES = [
 ] as const;
 
 export function KnowledgeManagementView() {
-  const { data: batch, isLoading, refetch } = useWorkspaceEntitiesBatch([...ENTITY_TYPES], {
+  const {
+    data: batch,
+    isLoading,
+    refetch,
+  } = useWorkspaceEntitiesBatch([...ENTITY_TYPES], {
     limit: 200,
   });
 
@@ -45,9 +49,7 @@ export function KnowledgeManagementView() {
   const publishedArticles = articles.filter(
     (a: any) => a.status === "published" || a.status === "active"
   );
-  const draftDocs = documents.filter(
-    (d: any) => d.status === "draft" || d.status === "pending"
-  );
+  const draftDocs = documents.filter((d: any) => d.status === "draft" || d.status === "pending");
 
   const allItems = [...documents, ...sops, ...training, ...articles, ...onboarding, ...playbooks];
 
@@ -136,7 +138,9 @@ export function KnowledgeManagementView() {
                 className="flex items-center justify-between py-2 border-b last:border-0 text-sm"
               >
                 <div className="truncate mr-2">
-                  <span className="font-medium">{d.name || d.title || d.document_name || "Document"}</span>
+                  <span className="font-medium">
+                    {d.name || d.title || d.document_name || "Document"}
+                  </span>
                   <p className="text-xs text-muted-foreground">
                     {[d.category, d.department, d.author].filter(Boolean).join(" · ") || "—"}
                   </p>
@@ -182,9 +186,7 @@ export function KnowledgeManagementView() {
                   </p>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
-                  {s.version && (
-                    <span className="text-xs text-muted-foreground">v{s.version}</span>
-                  )}
+                  {s.version && <span className="text-xs text-muted-foreground">v{s.version}</span>}
                   <StatusBadge status={s.status} />
                 </div>
               </div>
@@ -210,7 +212,9 @@ export function KnowledgeManagementView() {
                 className="flex items-center justify-between py-2 border-b last:border-0 text-sm"
               >
                 <div className="truncate mr-2">
-                  <span className="font-medium">{a.name || a.title || a.article_name || "Article"}</span>
+                  <span className="font-medium">
+                    {a.name || a.title || a.article_name || "Article"}
+                  </span>
                   <p className="text-xs text-muted-foreground">
                     {[a.category, a.tags?.[0]].filter(Boolean).join(" · ") || "—"}
                   </p>
@@ -244,14 +248,18 @@ export function KnowledgeManagementView() {
                 className="flex items-center justify-between py-2 border-b last:border-0 text-sm"
               >
                 <div className="truncate mr-2">
-                  <span className="font-medium">{t.name || t.title || t.material_name || "Training"}</span>
+                  <span className="font-medium">
+                    {t.name || t.title || t.material_name || "Training"}
+                  </span>
                   <p className="text-xs text-muted-foreground">
                     {[t.type, t.department, t.duration].filter(Boolean).join(" · ") || "—"}
                   </p>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
                   {t.completion_rate != null && (
-                    <span className="text-xs text-muted-foreground">{t.completion_rate}% completed</span>
+                    <span className="text-xs text-muted-foreground">
+                      {t.completion_rate}% completed
+                    </span>
                   )}
                   <StatusBadge status={t.status} />
                 </div>
@@ -278,7 +286,9 @@ export function KnowledgeManagementView() {
                 className="flex items-center justify-between py-2 border-b last:border-0 text-sm"
               >
                 <div className="truncate mr-2">
-                  <span className="font-medium">{o.name || o.title || o.guide_name || "Guide"}</span>
+                  <span className="font-medium">
+                    {o.name || o.title || o.guide_name || "Guide"}
+                  </span>
                   <p className="text-xs text-muted-foreground">
                     {[o.role, o.department].filter(Boolean).join(" · ") || "—"}
                   </p>
@@ -314,7 +324,9 @@ export function KnowledgeManagementView() {
                 className="flex items-center justify-between py-2 border-b last:border-0 text-sm"
               >
                 <div className="truncate mr-2">
-                  <span className="font-medium">{p.name || p.title || p.playbook_name || "Playbook"}</span>
+                  <span className="font-medium">
+                    {p.name || p.title || p.playbook_name || "Playbook"}
+                  </span>
                   <p className="text-xs text-muted-foreground">
                     {[p.category, p.department].filter(Boolean).join(" · ") || "—"}
                   </p>
@@ -409,7 +421,12 @@ function StatusBadge({ status }: { status?: string }) {
   if (!status) return null;
   const s = status.toLowerCase();
   const color =
-    s === "active" || s === "running" || s === "live" || s === "enabled" || s === "on_track" || s === "published"
+    s === "active" ||
+    s === "running" ||
+    s === "live" ||
+    s === "enabled" ||
+    s === "on_track" ||
+    s === "published"
       ? "bg-green-100 text-green-700 dark:bg-green-900/20 dark:text-green-400"
       : s === "paused" || s === "pending" || s === "draft" || s === "in_progress" || s === "review"
         ? "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/20 dark:text-yellow-400"

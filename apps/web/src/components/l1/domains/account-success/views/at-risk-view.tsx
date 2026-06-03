@@ -67,25 +67,42 @@ function riskReasons(account: AccountMaster): string[] {
   else if (account.renewalRiskLevel === "High") reasons.push("High renewal risk");
   if (account.accountStatus === "At Risk") reasons.push("Account flagged at-risk");
   if (account.healthScoreTrend3M === "Declining") reasons.push("Health declining (3M)");
-  if (account.daysToRenewal <= 90 && account.daysToRenewal > 0) reasons.push(`Renewal in ${account.daysToRenewal} days`);
+  if (account.daysToRenewal <= 90 && account.daysToRenewal > 0)
+    reasons.push(`Renewal in ${account.daysToRenewal} days`);
   if (account.daysToRenewal <= 0) reasons.push("Renewal overdue");
-  if (!account.lastEngagementDate || account.lastEngagementDate === "") reasons.push("No recent engagement");
+  if (!account.lastEngagementDate || account.lastEngagementDate === "")
+    reasons.push("No recent engagement");
   return reasons.length > 0 ? reasons : ["Monitored for risk factors"];
 }
 
 function proposalRiskColor(severity: string): string {
   switch (severity) {
-    case "critical": return "#ef4444";
-    case "high": return "#f97316";
-    case "medium": return "#eab308";
-    default: return "#6b7280";
+    case "critical":
+      return "#ef4444";
+    case "high":
+      return "#f97316";
+    case "medium":
+      return "#eab308";
+    default:
+      return "#6b7280";
   }
 }
 
 export function CSAtRiskView() {
   const navigate = useNavigate();
-  const { data: accounts, isLoading: accountsLoading, error: accountsError } = useWorkspaceEntities<AccountMaster>("account_master");
-  const { proposals, isLoading: proposalsLoading, approve, reject, isApproving, isRejecting } = useProposals({
+  const {
+    data: accounts,
+    isLoading: accountsLoading,
+    error: accountsError,
+  } = useWorkspaceEntities<AccountMaster>("account_master");
+  const {
+    proposals,
+    isLoading: proposalsLoading,
+    approve,
+    reject,
+    isApproving,
+    isRejecting,
+  } = useProposals({
     status: ["pending_review", "approved"],
     entity_type: "account",
   });
@@ -159,10 +176,20 @@ export function CSAtRiskView() {
     const medium = atRiskAccounts.filter((a) => riskPriority(a) === 2).length;
     const low = atRiskAccounts.filter((a) => riskPriority(a) === 1).length;
     const totalArr = atRiskAccounts.reduce((s, a) => s + a.arr, 0);
-    const avgHealth = atRiskAccounts.length > 0
-      ? Math.round(atRiskAccounts.reduce((s, a) => s + a.healthScore, 0) / atRiskAccounts.length)
-      : 0;
-    return { critical, high, medium, low, totalArr, avgHealth, total: atRiskAccounts.length, pendingProposals: pendingProposalCount };
+    const avgHealth =
+      atRiskAccounts.length > 0
+        ? Math.round(atRiskAccounts.reduce((s, a) => s + a.healthScore, 0) / atRiskAccounts.length)
+        : 0;
+    return {
+      critical,
+      high,
+      medium,
+      low,
+      totalArr,
+      avgHealth,
+      total: atRiskAccounts.length,
+      pendingProposals: pendingProposalCount,
+    };
   }, [atRiskAccounts, pendingProposalCount]);
 
   if (isLoading) {
@@ -195,26 +222,46 @@ export function CSAtRiskView() {
           <h1 className="text-xl font-semibold">At-Risk Accounts</h1>
         </div>
         <p className="text-sm text-muted-foreground">
-          Accounts flagged by health score, renewal risk, or declining trend. {summary.total} account{summary.total !== 1 ? "s" : ""} require attention.
+          Accounts flagged by health score, renewal risk, or declining trend. {summary.total}{" "}
+          account{summary.total !== 1 ? "s" : ""} require attention.
         </p>
       </div>
 
       {/* Summary Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
         {[
-          { label: "Total At-Risk", value: summary.total.toString(), color: "#6b7280", icon: AlertTriangle },
-          { label: "Critical", value: summary.critical.toString(), color: "#ef4444", icon: ShieldAlert },
+          {
+            label: "Total At-Risk",
+            value: summary.total.toString(),
+            color: "#6b7280",
+            icon: AlertTriangle,
+          },
+          {
+            label: "Critical",
+            value: summary.critical.toString(),
+            color: "#ef4444",
+            icon: ShieldAlert,
+          },
           { label: "High", value: summary.high.toString(), color: "#f97316", icon: TrendingDown },
           { label: "Medium", value: summary.medium.toString(), color: "#eab308", icon: HeartPulse },
           { label: "Low", value: summary.low.toString(), color: "#22c55e", icon: HeartPulse },
-          { label: "ARR at Risk", value: formatCurrency(summary.totalArr), color: "#3b82f6", icon: DollarSign },
+          {
+            label: "ARR at Risk",
+            value: formatCurrency(summary.totalArr),
+            color: "#3b82f6",
+            icon: DollarSign,
+          },
         ].map((card) => (
           <div key={card.label} className="rounded-xl border border-border bg-card p-3">
             <div className="flex items-center gap-1.5 mb-1.5">
               <card.icon className="w-3.5 h-3.5" style={{ color: card.color }} />
-              <span className="text-[10px] uppercase tracking-wider text-muted-foreground">{card.label}</span>
+              <span className="text-[10px] uppercase tracking-wider text-muted-foreground">
+                {card.label}
+              </span>
             </div>
-            <p className="text-xl font-bold" style={{ color: card.color }}>{card.value}</p>
+            <p className="text-xl font-bold" style={{ color: card.color }}>
+              {card.value}
+            </p>
           </div>
         ))}
       </div>
@@ -264,7 +311,9 @@ export function CSAtRiskView() {
         <div className="flex flex-col items-center justify-center py-16 text-muted-foreground">
           <HeartPulse className="w-10 h-10 mb-3 opacity-40" />
           <p className="text-lg font-medium">No at-risk accounts found</p>
-          <p className="text-sm mt-1">All accounts are currently healthy. Adjust filters to see more.</p>
+          <p className="text-sm mt-1">
+            All accounts are currently healthy. Adjust filters to see more.
+          </p>
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -288,7 +337,9 @@ export function CSAtRiskView() {
                         <Building2 className="w-4 h-4" style={{ color: rColor }} />
                       </div>
                       <div>
-                        <h3 className="text-sm font-semibold text-foreground">{account.accountName}</h3>
+                        <h3 className="text-sm font-semibold text-foreground">
+                          {account.accountName}
+                        </h3>
                         <p className="text-[11px] text-muted-foreground">
                           {account.industryVertical} · {account.geography}
                         </p>
@@ -334,14 +385,18 @@ export function CSAtRiskView() {
                     <div className="rounded-lg bg-muted/40 p-2.5">
                       <div className="flex items-center gap-1 mb-0.5">
                         <DollarSign className="w-3 h-3 text-muted-foreground" />
-                        <span className="text-[10px] text-muted-foreground uppercase tracking-wider">ARR</span>
+                        <span className="text-[10px] text-muted-foreground uppercase tracking-wider">
+                          ARR
+                        </span>
                       </div>
                       <p className="text-sm font-semibold">{formatCurrency(account.arr)}</p>
                     </div>
                     <div className="rounded-lg bg-muted/40 p-2.5">
                       <div className="flex items-center gap-1 mb-0.5">
                         <Calendar className="w-3 h-3 text-muted-foreground" />
-                        <span className="text-[10px] text-muted-foreground uppercase tracking-wider">Renewal</span>
+                        <span className="text-[10px] text-muted-foreground uppercase tracking-wider">
+                          Renewal
+                        </span>
                       </div>
                       <p className="text-sm font-semibold">
                         {account.daysToRenewal > 0 ? `${account.daysToRenewal}d` : "Overdue"}
@@ -350,11 +405,11 @@ export function CSAtRiskView() {
                     <div className="rounded-lg bg-muted/40 p-2.5">
                       <div className="flex items-center gap-1 mb-0.5">
                         <Clock className="w-3 h-3 text-muted-foreground" />
-                        <span className="text-[10px] text-muted-foreground uppercase tracking-wider">Last Touch</span>
+                        <span className="text-[10px] text-muted-foreground uppercase tracking-wider">
+                          Last Touch
+                        </span>
                       </div>
-                      <p className="text-sm font-semibold">
-                        {account.lastEngagementDate || "—"}
-                      </p>
+                      <p className="text-sm font-semibold">{account.lastEngagementDate || "—"}</p>
                     </div>
                   </div>
 
@@ -363,7 +418,9 @@ export function CSAtRiskView() {
                     <div className="flex items-center gap-1.5">
                       <User className="w-3 h-3 text-muted-foreground" />
                       <span className="text-muted-foreground">CSM:</span>
-                      <span className="font-medium">{account.customerSuccessManager || "Unassigned"}</span>
+                      <span className="font-medium">
+                        {account.customerSuccessManager || "Unassigned"}
+                      </span>
                     </div>
                     <div className="flex items-center gap-1">
                       <span className="text-muted-foreground">Trend:</span>
@@ -374,12 +431,13 @@ export function CSAtRiskView() {
                             account.healthScoreTrend3M === "Declining"
                               ? "#ef4444"
                               : account.healthScoreTrend3M === "Improving"
-                              ? "#22c55e"
-                              : "#6b7280",
+                                ? "#22c55e"
+                                : "#6b7280",
                         }}
                       >
                         {account.healthScoreTrend3M}
-                        {account.healthScoreChange !== 0 && ` (${account.healthScoreChange > 0 ? "+" : ""}${account.healthScoreChange})`}
+                        {account.healthScoreChange !== 0 &&
+                          ` (${account.healthScoreChange > 0 ? "+" : ""}${account.healthScoreChange})`}
                       </span>
                     </div>
                   </div>
@@ -403,7 +461,9 @@ export function CSAtRiskView() {
                           >
                             <div className="flex items-start justify-between gap-2">
                               <div className="flex-1 min-w-0">
-                                <p className="text-xs font-medium truncate">{proposal.action_description}</p>
+                                <p className="text-xs font-medium truncate">
+                                  {proposal.action_description}
+                                </p>
                                 <div className="flex items-center gap-2 mt-1">
                                   <span
                                     className="px-1.5 py-0.5 rounded text-[9px] font-semibold"

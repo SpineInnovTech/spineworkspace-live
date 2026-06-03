@@ -12,49 +12,90 @@ import {
   Flag,
   CheckCircle,
   XCircle,
-} from "lucide-react"
-import Link from "next/link"
-import { cn } from "@/lib/utils"
-import { priorityItems, triageBotInsights, governanceEvents } from "@/lib/mock-data"
-import { ContextChip } from "@/components/ambient/context-chip"
+} from "lucide-react";
+import Link from "next/link";
+import { cn } from "@/lib/utils";
+import { priorityItems, triageBotInsights, governanceEvents } from "@/lib/mock-data";
+import { ContextChip } from "@/components/ambient/context-chip";
 
 const urgencyBorder = {
   critical: "#FACAC4",
   high: "#E8D5A0",
   medium: "#DDD8CE",
   low: "#DDD8CE",
-}
+};
 const urgencyBadge = {
   critical: { bg: "#FDECEA", color: "#C0392B", border: "#FACAC4" },
   high: { bg: "#FBF5E8", color: "#8A6A2A", border: "#E8D5A0" },
   medium: { bg: "#E8F3ED", color: "#2D6A4F", border: "#C0D8CA" },
   low: { bg: "#F5F2EB", color: "#8A9E94", border: "#DDD8CE" },
-}
+};
 
 const statusIconMap = {
   pending: <Circle className="h-4 w-4" style={{ color: "#B8C8C0" }} />,
-  in_progress: <div className="h-4 w-4 rounded-full border-2 border-t-transparent animate-spin" style={{ borderColor: "#1A3A2A" }} />,
+  in_progress: (
+    <div
+      className="h-4 w-4 rounded-full border-2 border-t-transparent animate-spin"
+      style={{ borderColor: "#1A3A2A" }}
+    />
+  ),
   done: <CheckCircle2 className="h-4 w-4" style={{ color: "#2D6A4F" }} />,
   deferred: <Circle className="h-4 w-4" style={{ color: "#DDD8CE" }} />,
-}
+};
 
 const govStatusBadge = {
-  approved: { bg: "#E8F3ED", color: "#2D6A4F", border: "#C0D8CA", icon: <CheckCircle className="h-3 w-3" /> },
-  rejected: { bg: "#FDECEA", color: "#C0392B", border: "#FACAC4", icon: <XCircle className="h-3 w-3" /> },
-  blocked: { bg: "#FDECEA", color: "#C0392B", border: "#FACAC4", icon: <XCircle className="h-3 w-3" /> },
-  flagged: { bg: "#FBF5E8", color: "#8A6A2A", border: "#E8D5A0", icon: <Flag className="h-3 w-3" /> },
+  approved: {
+    bg: "#E8F3ED",
+    color: "#2D6A4F",
+    border: "#C0D8CA",
+    icon: <CheckCircle className="h-3 w-3" />,
+  },
+  rejected: {
+    bg: "#FDECEA",
+    color: "#C0392B",
+    border: "#FACAC4",
+    icon: <XCircle className="h-3 w-3" />,
+  },
+  blocked: {
+    bg: "#FDECEA",
+    color: "#C0392B",
+    border: "#FACAC4",
+    icon: <XCircle className="h-3 w-3" />,
+  },
+  flagged: {
+    bg: "#FBF5E8",
+    color: "#8A6A2A",
+    border: "#E8D5A0",
+    icon: <Flag className="h-3 w-3" />,
+  },
   completed: { bg: "#F5F2EB", color: "#8A9E94", border: "#DDD8CE", icon: null },
-}
+};
 
 const insightStyle = {
-  risk: { bg: "#FDECEA", border: "#FACAC4", icon: <AlertCircle className="h-3.5 w-3.5 shrink-0 mt-0.5" style={{ color: "#C0392B" }} /> },
-  opportunity: { bg: "#E8F3ED", border: "#C0D8CA", icon: <Sparkles className="h-3.5 w-3.5 shrink-0 mt-0.5" style={{ color: "#2D6A4F" }} /> },
-  pattern: { bg: "#FBF5E8", border: "#E8D5A0", icon: <Sparkles className="h-3.5 w-3.5 shrink-0 mt-0.5" style={{ color: "#B8943F" }} /> },
-  suggestion: { bg: "#EAF0EC", border: "#C0D4C8", icon: <Sparkles className="h-3.5 w-3.5 shrink-0 mt-0.5" style={{ color: "#1A3A2A" }} /> },
-}
+  risk: {
+    bg: "#FDECEA",
+    border: "#FACAC4",
+    icon: <AlertCircle className="h-3.5 w-3.5 shrink-0 mt-0.5" style={{ color: "#C0392B" }} />,
+  },
+  opportunity: {
+    bg: "#E8F3ED",
+    border: "#C0D8CA",
+    icon: <Sparkles className="h-3.5 w-3.5 shrink-0 mt-0.5" style={{ color: "#2D6A4F" }} />,
+  },
+  pattern: {
+    bg: "#FBF5E8",
+    border: "#E8D5A0",
+    icon: <Sparkles className="h-3.5 w-3.5 shrink-0 mt-0.5" style={{ color: "#B8943F" }} />,
+  },
+  suggestion: {
+    bg: "#EAF0EC",
+    border: "#C0D4C8",
+    icon: <Sparkles className="h-3.5 w-3.5 shrink-0 mt-0.5" style={{ color: "#1A3A2A" }} />,
+  },
+};
 
 export default function PrioritiesPage() {
-  const hitlPending = governanceEvents.filter((e) => e.status === "flagged")
+  const hitlPending = governanceEvents.filter((e) => e.status === "flagged");
 
   return (
     <div className="p-6 space-y-6 max-w-5xl">
@@ -101,20 +142,14 @@ export default function PrioritiesPage() {
               {/* Top row */}
               <div className="flex items-start gap-3">
                 <div className="flex items-center gap-2 mt-0.5 shrink-0">
-                  <span
-                    className="text-[11px] font-mono w-4"
-                    style={{ color: "#B8C8C0" }}
-                  >
+                  <span className="text-[11px] font-mono w-4" style={{ color: "#B8C8C0" }}>
                     #{index + 1}
                   </span>
                   {statusIconMap[item.status]}
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-start justify-between gap-2">
-                    <p
-                      className="text-sm font-semibold leading-snug"
-                      style={{ color: "#1A3A2A" }}
-                    >
+                    <p className="text-sm font-semibold leading-snug" style={{ color: "#1A3A2A" }}>
                       {item.title}
                     </p>
                     <span
@@ -133,7 +168,9 @@ export default function PrioritiesPage() {
                   <div className="mt-1.5 flex items-start gap-1.5">
                     <AlertCircle className="h-3 w-3 mt-0.5 shrink-0" style={{ color: "#B8943F" }} />
                     <p className="text-xs leading-relaxed" style={{ color: "#4A6458" }}>
-                      <span className="font-semibold" style={{ color: "#8A6A2A" }}>Why now: </span>
+                      <span className="font-semibold" style={{ color: "#8A6A2A" }}>
+                        Why now:{" "}
+                      </span>
                       {item.whyNow}
                     </p>
                   </div>
@@ -205,7 +242,9 @@ export default function PrioritiesPage() {
                     {evt.detail}
                   </p>
                   {evt.ruleApplied && (
-                    <p className="text-[10px]" style={{ color: "#B8943F" }}>{evt.ruleApplied}</p>
+                    <p className="text-[10px]" style={{ color: "#B8943F" }}>
+                      {evt.ruleApplied}
+                    </p>
                   )}
                   <div className="flex gap-2 mt-1">
                     <button
@@ -216,7 +255,11 @@ export default function PrioritiesPage() {
                     </button>
                     <button
                       className="flex-1 text-[11px] font-medium rounded-md py-2 transition-colors"
-                      style={{ background: "transparent", color: "#4A6458", border: "1px solid #DDD8CE" }}
+                      style={{
+                        background: "transparent",
+                        color: "#4A6458",
+                        border: "1px solid #DDD8CE",
+                      }}
                     >
                       Review
                     </button>
@@ -293,7 +336,7 @@ export default function PrioritiesPage() {
             </p>
             <div className="space-y-1.5">
               {governanceEvents.slice(0, 3).map((evt) => {
-                const badge = govStatusBadge[evt.status as keyof typeof govStatusBadge]
+                const badge = govStatusBadge[evt.status as keyof typeof govStatusBadge];
                 return (
                   <div
                     key={evt.id}
@@ -320,13 +363,15 @@ export default function PrioritiesPage() {
                       </span>
                     </div>
                     {evt.ruleApplied && (
-                      <p className="text-[10px]" style={{ color: "#B8943F" }}>{evt.ruleApplied}</p>
+                      <p className="text-[10px]" style={{ color: "#B8943F" }}>
+                        {evt.ruleApplied}
+                      </p>
                     )}
                     <p className="text-[10px]" style={{ color: "#B8C8C0" }}>
                       {evt.timestamp} · {evt.agent}
                     </p>
                   </div>
-                )
+                );
               })}
               <Link
                 href="/memory"
@@ -360,5 +405,5 @@ export default function PrioritiesPage() {
         </div>
       </div>
     </div>
-  )
+  );
 }

@@ -13,7 +13,9 @@ import React from "react";
 import { ErrorBoundary } from "@/AppShell";
 
 const AppShell = React.lazy(() => import("@/AppShell"));
-const OAuthCallbackPage = React.lazy(() => import("@/components/connectivity/connectors/oauth-callback"));
+const OAuthCallbackPage = React.lazy(
+  () => import("@/components/connectivity/connectors/oauth-callback")
+);
 
 // Simple 404 for app domain
 const NotFound = () => (
@@ -65,14 +67,14 @@ export const router = createBrowserRouter([
     element: (
       <React.Suspense
         fallback={
-            <div className="min-h-screen bg-[#0C1222] flex items-center justify-center">
-              <div
-                className="w-10 h-10 border-2 border-t-transparent rounded-full animate-spin"
-                style={{ borderColor: "#4154A3" }}
-              />
-            </div>
-          }
-        >
+          <div className="min-h-screen bg-[#0C1222] flex items-center justify-center">
+            <div
+              className="w-10 h-10 border-2 border-t-transparent rounded-full animate-spin"
+              style={{ borderColor: "#4154A3" }}
+            />
+          </div>
+        }
+      >
         <OAuthCallbackPage />
       </React.Suspense>
     ),

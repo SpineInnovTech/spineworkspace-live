@@ -40,18 +40,63 @@ const STATUS_CONFIG: Record<
   ConnectorStatus["status"],
   { icon: LucideIcon; color: string; bg: string; label: string }
 > = {
-  pending_auth: { icon: CloudOff, color: "text-[#7B8AAD]", bg: "bg-[#F0F2F7]", label: "Auth Required" },
-  connected: { icon: CheckCircle2, color: "text-[#10B981]", bg: "bg-[#10B981]/10", label: "Connected" },
-  initializing: { icon: Loader2, color: "text-[#4154A3]", bg: "bg-[#4154A3]/10", label: "Initializing" },
-  syncing_creamy: { icon: RefreshCw, color: "text-[#4154A3]", bg: "bg-[#4154A3]/10", label: "Creamy Sync" },
+  pending_auth: {
+    icon: CloudOff,
+    color: "text-[#7B8AAD]",
+    bg: "bg-[#F0F2F7]",
+    label: "Auth Required",
+  },
+  connected: {
+    icon: CheckCircle2,
+    color: "text-[#10B981]",
+    bg: "bg-[#10B981]/10",
+    label: "Connected",
+  },
+  initializing: {
+    icon: Loader2,
+    color: "text-[#4154A3]",
+    bg: "bg-[#4154A3]/10",
+    label: "Initializing",
+  },
+  syncing_creamy: {
+    icon: RefreshCw,
+    color: "text-[#4154A3]",
+    bg: "bg-[#4154A3]/10",
+    label: "Creamy Sync",
+  },
   healthy: { icon: CheckCircle2, color: "text-[#10B981]", bg: "bg-[#10B981]/10", label: "Healthy" },
-  syncing_delta: { icon: RefreshCw, color: "text-[#4154A3]", bg: "bg-[#4154A3]/10", label: "Delta Sync" },
-  syncing_full: { icon: RefreshCw, color: "text-[#4154A3]", bg: "bg-[#4154A3]/10", label: "Full Sync" },
-  degraded: { icon: AlertTriangle, color: "text-[#F59E0B]", bg: "bg-[#F59E0B]/10", label: "Degraded" },
-  reauth_required: { icon: CloudOff, color: "text-[#F54476]", bg: "bg-[#F54476]/10", label: "Re-auth" },
+  syncing_delta: {
+    icon: RefreshCw,
+    color: "text-[#4154A3]",
+    bg: "bg-[#4154A3]/10",
+    label: "Delta Sync",
+  },
+  syncing_full: {
+    icon: RefreshCw,
+    color: "text-[#4154A3]",
+    bg: "bg-[#4154A3]/10",
+    label: "Full Sync",
+  },
+  degraded: {
+    icon: AlertTriangle,
+    color: "text-[#F59E0B]",
+    bg: "bg-[#F59E0B]/10",
+    label: "Degraded",
+  },
+  reauth_required: {
+    icon: CloudOff,
+    color: "text-[#F54476]",
+    bg: "bg-[#F54476]/10",
+    label: "Re-auth",
+  },
   paused: { icon: PauseCircle, color: "text-[#7B8AAD]", bg: "bg-[#F0F2F7]", label: "Paused" },
   failed: { icon: AlertTriangle, color: "text-[#F54476]", bg: "bg-[#F54476]/10", label: "Failed" },
-  disconnected: { icon: CloudOff, color: "text-[#7B8AAD]", bg: "bg-[#F0F2F7]", label: "Disconnected" },
+  disconnected: {
+    icon: CloudOff,
+    color: "text-[#7B8AAD]",
+    bg: "bg-[#F0F2F7]",
+    label: "Disconnected",
+  },
   error: { icon: AlertTriangle, color: "text-[#F54476]", bg: "bg-[#F54476]/10", label: "Error" },
   pending: { icon: Loader2, color: "text-[#7B8AAD]", bg: "bg-[#F0F2F7]", label: "Pending" },
 };
@@ -88,7 +133,9 @@ export function ConnectorTile({ connector, onClick, compact = false }: Connector
         onClick={() => onClick?.(connector)}
         className="flex items-center gap-2.5 p-2.5 rounded-lg border border-[#E8ECF2] hover:border-[#D5DAE5] hover:bg-[#F8FAFC] transition-all text-left w-full"
       >
-        <div className={`w-8 h-8 rounded-lg ${config.bg} flex items-center justify-center shrink-0`}>
+        <div
+          className={`w-8 h-8 rounded-lg ${config.bg} flex items-center justify-center shrink-0`}
+        >
           <Icon className={`w-4 h-4 ${config.color}`} />
         </div>
         <div className="flex-1 min-w-0">
@@ -111,7 +158,9 @@ export function ConnectorTile({ connector, onClick, compact = false }: Connector
     >
       <div className="flex items-start justify-between mb-3">
         <div className="flex items-center gap-3">
-          <div className={`w-10 h-10 rounded-xl ${config.bg} flex items-center justify-center shrink-0`}>
+          <div
+            className={`w-10 h-10 rounded-xl ${config.bg} flex items-center justify-center shrink-0`}
+          >
             <Icon className={`w-5 h-5 ${config.color}`} />
           </div>
           <div>
@@ -133,7 +182,9 @@ export function ConnectorTile({ connector, onClick, compact = false }: Connector
 
       <div className="grid grid-cols-2 gap-2 mt-auto">
         <div className="p-2 rounded-lg bg-[#F8FAFC]">
-          <div className="text-[9px] text-[#7B8AAD] uppercase font-bold tracking-wider">Last Sync</div>
+          <div className="text-[9px] text-[#7B8AAD] uppercase font-bold tracking-wider">
+            Last Sync
+          </div>
           <div className="text-[11px] font-semibold text-[#1B2544]">
             {formatRelativeTime(connector.last_sync_at)}
           </div>

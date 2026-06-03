@@ -288,7 +288,10 @@ export function WorkspaceShellNew({
   const [userMenuOpen, setUserMenuOpen] = useState(false);
 
   // Insight popup → Twin Sidebar entity focus
-  const [twinEntityFocus, setTwinEntityFocus] = useState<{ entityId?: string; entityName?: string }>({});
+  const [twinEntityFocus, setTwinEntityFocus] = useState<{
+    entityId?: string;
+    entityName?: string;
+  }>({});
 
   // Fetch signal count for notification badge
   useEffect(() => {
@@ -460,17 +463,58 @@ export function WorkspaceShellNew({
   const workbenchConfig = useMemo(() => {
     const defaults: Record<
       string,
-      { department: string; title: string; entityTypes: string[]; metrics: DepartmentWorkbenchMetric[] }
+      {
+        department: string;
+        title: string;
+        entityTypes: string[];
+        metrics: DepartmentWorkbenchMetric[];
+      }
     > = {
       CUSTOMER_SUCCESS: {
         department: "CUSTOMER_SUCCESS",
         title: "Account Success",
-        entityTypes: ["account", "contact", "success_plan", "risk", "generated_insight", "task", "engagement"],
+        entityTypes: [
+          "account",
+          "contact",
+          "success_plan",
+          "risk",
+          "generated_insight",
+          "task",
+          "engagement",
+        ],
         metrics: [
-          { id: "total-arr", label: "Total ARR", entityType: "account", field: "arr", type: "currency", icon: <TrendingUp className="w-4 h-4" /> },
-          { id: "active-accounts", label: "Active Accounts", entityType: "account", field: "id", type: "number", icon: <Users className="w-4 h-4" /> },
-          { id: "at-risk", label: "At Risk", entityType: "risk", field: "id", type: "number", icon: <AlertTriangle className="w-4 h-4" /> },
-          { id: "avg-health", label: "Avg Health", entityType: "account", field: "health_score", type: "percentage", icon: <HeartPulse className="w-4 h-4" /> },
+          {
+            id: "total-arr",
+            label: "Total ARR",
+            entityType: "account",
+            field: "arr",
+            type: "currency",
+            icon: <TrendingUp className="w-4 h-4" />,
+          },
+          {
+            id: "active-accounts",
+            label: "Active Accounts",
+            entityType: "account",
+            field: "id",
+            type: "number",
+            icon: <Users className="w-4 h-4" />,
+          },
+          {
+            id: "at-risk",
+            label: "At Risk",
+            entityType: "risk",
+            field: "id",
+            type: "number",
+            icon: <AlertTriangle className="w-4 h-4" />,
+          },
+          {
+            id: "avg-health",
+            label: "Avg Health",
+            entityType: "account",
+            field: "health_score",
+            type: "percentage",
+            icon: <HeartPulse className="w-4 h-4" />,
+          },
         ],
       },
       BIZOPS: {
@@ -478,10 +522,38 @@ export function WorkspaceShellNew({
         title: "Business Operations",
         entityTypes: ["account", "contact", "project", "task", "opportunity"],
         metrics: [
-          { id: "accounts", label: "Accounts", entityType: "account", field: "id", type: "number", icon: <Building2 className="w-4 h-4" /> },
-          { id: "contacts", label: "Contacts", entityType: "contact", field: "id", type: "number", icon: <Users className="w-4 h-4" /> },
-          { id: "projects", label: "Projects", entityType: "project", field: "id", type: "number", icon: <Target className="w-4 h-4" /> },
-          { id: "tasks", label: "Tasks", entityType: "task", field: "id", type: "number", icon: <CheckSquare className="w-4 h-4" /> },
+          {
+            id: "accounts",
+            label: "Accounts",
+            entityType: "account",
+            field: "id",
+            type: "number",
+            icon: <Building2 className="w-4 h-4" />,
+          },
+          {
+            id: "contacts",
+            label: "Contacts",
+            entityType: "contact",
+            field: "id",
+            type: "number",
+            icon: <Users className="w-4 h-4" />,
+          },
+          {
+            id: "projects",
+            label: "Projects",
+            entityType: "project",
+            field: "id",
+            type: "number",
+            icon: <Target className="w-4 h-4" />,
+          },
+          {
+            id: "tasks",
+            label: "Tasks",
+            entityType: "task",
+            field: "id",
+            type: "number",
+            icon: <CheckSquare className="w-4 h-4" />,
+          },
         ],
       },
       SALES: {
@@ -489,10 +561,38 @@ export function WorkspaceShellNew({
         title: "Sales",
         entityTypes: ["account", "contact", "opportunity", "task"],
         metrics: [
-          { id: "pipeline", label: "Pipeline", entityType: "opportunity", field: "amount", type: "currency", icon: <TrendingUp className="w-4 h-4" /> },
-          { id: "deals", label: "Deals", entityType: "opportunity", field: "id", type: "number", icon: <DollarSign className="w-4 h-4" /> },
-          { id: "accounts", label: "Accounts", entityType: "account", field: "id", type: "number", icon: <Building2 className="w-4 h-4" /> },
-          { id: "activities", label: "Activities", entityType: "task", field: "id", type: "number", icon: <Activity className="w-4 h-4" /> },
+          {
+            id: "pipeline",
+            label: "Pipeline",
+            entityType: "opportunity",
+            field: "amount",
+            type: "currency",
+            icon: <TrendingUp className="w-4 h-4" />,
+          },
+          {
+            id: "deals",
+            label: "Deals",
+            entityType: "opportunity",
+            field: "id",
+            type: "number",
+            icon: <DollarSign className="w-4 h-4" />,
+          },
+          {
+            id: "accounts",
+            label: "Accounts",
+            entityType: "account",
+            field: "id",
+            type: "number",
+            icon: <Building2 className="w-4 h-4" />,
+          },
+          {
+            id: "activities",
+            label: "Activities",
+            entityType: "task",
+            field: "id",
+            type: "number",
+            icon: <Activity className="w-4 h-4" />,
+          },
         ],
       },
       MARKETING: {
@@ -500,10 +600,38 @@ export function WorkspaceShellNew({
         title: "Marketing",
         entityTypes: ["campaign", "lead", "contact", "task"],
         metrics: [
-          { id: "campaigns", label: "Campaigns", entityType: "campaign", field: "id", type: "number", icon: <Target className="w-4 h-4" /> },
-          { id: "leads", label: "Leads", entityType: "lead", field: "id", type: "number", icon: <Users className="w-4 h-4" /> },
-          { id: "mqls", label: "MQLs", entityType: "lead", field: "mql_count", type: "number", icon: <TrendingUp className="w-4 h-4" /> },
-          { id: "spend", label: "Spend", entityType: "campaign", field: "budget", type: "currency", icon: <DollarSign className="w-4 h-4" /> },
+          {
+            id: "campaigns",
+            label: "Campaigns",
+            entityType: "campaign",
+            field: "id",
+            type: "number",
+            icon: <Target className="w-4 h-4" />,
+          },
+          {
+            id: "leads",
+            label: "Leads",
+            entityType: "lead",
+            field: "id",
+            type: "number",
+            icon: <Users className="w-4 h-4" />,
+          },
+          {
+            id: "mqls",
+            label: "MQLs",
+            entityType: "lead",
+            field: "mql_count",
+            type: "number",
+            icon: <TrendingUp className="w-4 h-4" />,
+          },
+          {
+            id: "spend",
+            label: "Spend",
+            entityType: "campaign",
+            field: "budget",
+            type: "currency",
+            icon: <DollarSign className="w-4 h-4" />,
+          },
         ],
       },
       REVOPS: {
@@ -511,10 +639,38 @@ export function WorkspaceShellNew({
         title: "Revenue Operations",
         entityTypes: ["account", "opportunity", "forecast", "task"],
         metrics: [
-          { id: "arr", label: "ARR", entityType: "account", field: "arr", type: "currency", icon: <DollarSign className="w-4 h-4" /> },
-          { id: "pipeline", label: "Pipeline", entityType: "opportunity", field: "amount", type: "currency", icon: <TrendingUp className="w-4 h-4" /> },
-          { id: "forecast", label: "Forecast", entityType: "forecast", field: "value", type: "currency", icon: <BarChart3 className="w-4 h-4" /> },
-          { id: "quota", label: "Quota Attainment", entityType: "opportunity", field: "quota", type: "percentage", icon: <Target className="w-4 h-4" /> },
+          {
+            id: "arr",
+            label: "ARR",
+            entityType: "account",
+            field: "arr",
+            type: "currency",
+            icon: <DollarSign className="w-4 h-4" />,
+          },
+          {
+            id: "pipeline",
+            label: "Pipeline",
+            entityType: "opportunity",
+            field: "amount",
+            type: "currency",
+            icon: <TrendingUp className="w-4 h-4" />,
+          },
+          {
+            id: "forecast",
+            label: "Forecast",
+            entityType: "forecast",
+            field: "value",
+            type: "currency",
+            icon: <BarChart3 className="w-4 h-4" />,
+          },
+          {
+            id: "quota",
+            label: "Quota Attainment",
+            entityType: "opportunity",
+            field: "quota",
+            type: "percentage",
+            icon: <Target className="w-4 h-4" />,
+          },
         ],
       },
       FINANCE: {
@@ -522,10 +678,38 @@ export function WorkspaceShellNew({
         title: "Finance",
         entityTypes: ["account", "invoice", "payment", "task"],
         metrics: [
-          { id: "revenue", label: "Revenue", entityType: "account", field: "arr", type: "currency", icon: <DollarSign className="w-4 h-4" /> },
-          { id: "invoices", label: "Invoices", entityType: "invoice", field: "id", type: "number", icon: <FileText className="w-4 h-4" /> },
-          { id: "collections", label: "Collections", entityType: "payment", field: "amount", type: "currency", icon: <CreditCard className="w-4 h-4" /> },
-          { id: "renewals", label: "Renewals", entityType: "account", field: "renewal_date", type: "number", icon: <RefreshCw className="w-4 h-4" /> },
+          {
+            id: "revenue",
+            label: "Revenue",
+            entityType: "account",
+            field: "arr",
+            type: "currency",
+            icon: <DollarSign className="w-4 h-4" />,
+          },
+          {
+            id: "invoices",
+            label: "Invoices",
+            entityType: "invoice",
+            field: "id",
+            type: "number",
+            icon: <FileText className="w-4 h-4" />,
+          },
+          {
+            id: "collections",
+            label: "Collections",
+            entityType: "payment",
+            field: "amount",
+            type: "currency",
+            icon: <CreditCard className="w-4 h-4" />,
+          },
+          {
+            id: "renewals",
+            label: "Renewals",
+            entityType: "account",
+            field: "renewal_date",
+            type: "number",
+            icon: <RefreshCw className="w-4 h-4" />,
+          },
         ],
       },
       PRODUCT_ENGINEERING: {
@@ -533,10 +717,38 @@ export function WorkspaceShellNew({
         title: "Product & Engineering",
         entityTypes: ["project", "task", "bug", "feature"],
         metrics: [
-          { id: "sprints", label: "Sprints", entityType: "project", field: "id", type: "number", icon: <GitBranch className="w-4 h-4" /> },
-          { id: "bugs", label: "Bugs", entityType: "bug", field: "id", type: "number", icon: <AlertTriangle className="w-4 h-4" /> },
-          { id: "features", label: "Features", entityType: "feature", field: "id", type: "number", icon: <Zap className="w-4 h-4" /> },
-          { id: "velocity", label: "Velocity", entityType: "project", field: "velocity", type: "number", icon: <TrendingUp className="w-4 h-4" /> },
+          {
+            id: "sprints",
+            label: "Sprints",
+            entityType: "project",
+            field: "id",
+            type: "number",
+            icon: <GitBranch className="w-4 h-4" />,
+          },
+          {
+            id: "bugs",
+            label: "Bugs",
+            entityType: "bug",
+            field: "id",
+            type: "number",
+            icon: <AlertTriangle className="w-4 h-4" />,
+          },
+          {
+            id: "features",
+            label: "Features",
+            entityType: "feature",
+            field: "id",
+            type: "number",
+            icon: <Zap className="w-4 h-4" />,
+          },
+          {
+            id: "velocity",
+            label: "Velocity",
+            entityType: "project",
+            field: "velocity",
+            type: "number",
+            icon: <TrendingUp className="w-4 h-4" />,
+          },
         ],
       },
       SERVICE: {
@@ -544,10 +756,38 @@ export function WorkspaceShellNew({
         title: "Service & Support",
         entityTypes: ["ticket", "contact", "account", "task"],
         metrics: [
-          { id: "tickets", label: "Tickets", entityType: "ticket", field: "id", type: "number", icon: <Ticket className="w-4 h-4" /> },
-          { id: "csat", label: "CSAT", entityType: "ticket", field: "csat", type: "percentage", icon: <Heart className="w-4 h-4" /> },
-          { id: "response", label: "Response Time", entityType: "ticket", field: "response_time", type: "number", icon: <Activity className="w-4 h-4" /> },
-          { id: "accounts", label: "Accounts", entityType: "account", field: "id", type: "number", icon: <Building2 className="w-4 h-4" /> },
+          {
+            id: "tickets",
+            label: "Tickets",
+            entityType: "ticket",
+            field: "id",
+            type: "number",
+            icon: <Ticket className="w-4 h-4" />,
+          },
+          {
+            id: "csat",
+            label: "CSAT",
+            entityType: "ticket",
+            field: "csat",
+            type: "percentage",
+            icon: <Heart className="w-4 h-4" />,
+          },
+          {
+            id: "response",
+            label: "Response Time",
+            entityType: "ticket",
+            field: "response_time",
+            type: "number",
+            icon: <Activity className="w-4 h-4" />,
+          },
+          {
+            id: "accounts",
+            label: "Accounts",
+            entityType: "account",
+            field: "id",
+            type: "number",
+            icon: <Building2 className="w-4 h-4" />,
+          },
         ],
       },
     };
@@ -558,10 +798,38 @@ export function WorkspaceShellNew({
         title: activeDomain.replace(/_/g, " "),
         entityTypes: ["account", "contact", "task", "opportunity"],
         metrics: [
-          { id: "accounts", label: "Accounts", entityType: "account", field: "id", type: "number", icon: <Building2 className="w-4 h-4" /> },
-          { id: "contacts", label: "Contacts", entityType: "contact", field: "id", type: "number", icon: <Users className="w-4 h-4" /> },
-          { id: "tasks", label: "Tasks", entityType: "task", field: "id", type: "number", icon: <CheckSquare className="w-4 h-4" /> },
-          { id: "opportunities", label: "Opportunities", entityType: "opportunity", field: "id", type: "number", icon: <TrendingUp className="w-4 h-4" /> },
+          {
+            id: "accounts",
+            label: "Accounts",
+            entityType: "account",
+            field: "id",
+            type: "number",
+            icon: <Building2 className="w-4 h-4" />,
+          },
+          {
+            id: "contacts",
+            label: "Contacts",
+            entityType: "contact",
+            field: "id",
+            type: "number",
+            icon: <Users className="w-4 h-4" />,
+          },
+          {
+            id: "tasks",
+            label: "Tasks",
+            entityType: "task",
+            field: "id",
+            type: "number",
+            icon: <CheckSquare className="w-4 h-4" />,
+          },
+          {
+            id: "opportunities",
+            label: "Opportunities",
+            entityType: "opportunity",
+            field: "id",
+            type: "number",
+            icon: <TrendingUp className="w-4 h-4" />,
+          },
         ],
       }
     );

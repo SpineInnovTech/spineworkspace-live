@@ -24,14 +24,23 @@ export class Entity360Client {
   /**
    * Fetch a single Entity 360
    */
-  async get(tenantId: string, spineId: string, _layers?: string[], queryType?: string): Promise<Entity360 | null> {
+  async get(
+    tenantId: string,
+    spineId: string,
+    _layers?: string[],
+    queryType?: string
+  ): Promise<Entity360 | null> {
     if (this.config.db) {
       return this.getFromD1(tenantId, spineId, queryType);
     }
     return this.getFromSupabase(tenantId, spineId, queryType);
   }
 
-  private async getFromD1(tenantId: string, spineId: string, queryType?: string): Promise<Entity360 | null> {
+  private async getFromD1(
+    tenantId: string,
+    spineId: string,
+    queryType?: string
+  ): Promise<Entity360 | null> {
     const db = this.config.db!;
     try {
       // 1. Search in D1 domain tables in parallel
@@ -94,11 +103,20 @@ export class Entity360Client {
       // 3. Merge and Rank
       const rankedSignals = this.mergeAndRankSignals(d1Signals, sbSignals, queryType);
       const rankedContext = this.mergeAndRankContext(d1Context, sbContext, queryType);
-      const rankedMemories = this.mergeAndRankMemories(d1Memories, sbMemories, sbOrgMemories, queryType);
+      const rankedMemories = this.mergeAndRankMemories(
+        d1Memories,
+        sbMemories,
+        sbOrgMemories,
+        queryType
+      );
       const rankedGoals = this.mergeAndRankGoals(d1Goals, sbGoals, queryType);
 
       // 4. Compress to token limit (default 4000 tokens / 8000 for complex queries)
-      const isComplex = queryType ? (queryType.toLowerCase().includes("complex") || queryType.toLowerCase().includes("multi") || queryType.toLowerCase().includes("reconstruction")) : false;
+      const isComplex = queryType
+        ? queryType.toLowerCase().includes("complex") ||
+          queryType.toLowerCase().includes("multi") ||
+          queryType.toLowerCase().includes("reconstruction")
+        : false;
       const maxTokens = isComplex ? 8000 : 4000;
 
       const compressedSignals = this.compressToTokenLimit(
@@ -310,7 +328,11 @@ export class Entity360Client {
     }
   }
 
-  private async getFromSupabase(tenantId: string, spineId: string, queryType?: string): Promise<Entity360 | null> {
+  private async getFromSupabase(
+    tenantId: string,
+    spineId: string,
+    queryType?: string
+  ): Promise<Entity360 | null> {
     try {
       const params: Record<string, string> = {
         spine_id: `eq.${spineId}`,
@@ -363,7 +385,11 @@ export class Entity360Client {
       const rankedMemories = this.mergeAndRankMemories([], memories, sbOrgMemories, queryType);
       const rankedGoals = this.mergeAndRankGoals([], goals, queryType);
 
-      const isComplex = queryType ? (queryType.toLowerCase().includes("complex") || queryType.toLowerCase().includes("multi") || queryType.toLowerCase().includes("reconstruction")) : false;
+      const isComplex = queryType
+        ? queryType.toLowerCase().includes("complex") ||
+          queryType.toLowerCase().includes("multi") ||
+          queryType.toLowerCase().includes("reconstruction")
+        : false;
       const maxTokens = isComplex ? 8000 : 4000;
 
       const compressedSignals = this.compressToTokenLimit(
@@ -564,7 +590,12 @@ export class Entity360Client {
     }
   }
 
-  private mergeAndRankMemories(d1Memories: any[], sbMemories: any[], sbOrgMemories: any[], queryType?: string): any[] {
+  private mergeAndRankMemories(
+    d1Memories: any[],
+    sbMemories: any[],
+    sbOrgMemories: any[],
+    queryType?: string
+  ): any[] {
     const all = [...d1Memories, ...sbMemories, ...sbOrgMemories];
 
     // Deduplicate by content
@@ -707,13 +738,16 @@ export class Entity360Client {
 
 // ─── Query-Type Helper ────────────────────────────────────────────────────────
 
-export function getContextWeights(queryType?: string): { operational: number; institutional: number } {
+export function getContextWeights(queryType?: string): {
+  operational: number;
+  institutional: number;
+} {
   if (!queryType) return { operational: 0.6, institutional: 0.4 };
   const qt = queryType.toLowerCase();
-  if (qt.includes('status')) return { operational: 0.8, institutional: 0.2 };
-  if (qt.includes('action')) return { operational: 0.5, institutional: 0.5 };
-  if (qt.includes('learning')) return { operational: 0.2, institutional: 0.8 };
-  if (qt.includes('reasoning') || qt.includes('why') || qt.includes('decision')) {
+  if (qt.includes("status")) return { operational: 0.8, institutional: 0.2 };
+  if (qt.includes("action")) return { operational: 0.5, institutional: 0.5 };
+  if (qt.includes("learning")) return { operational: 0.2, institutional: 0.8 };
+  if (qt.includes("reasoning") || qt.includes("why") || qt.includes("decision")) {
     return { operational: 0.3, institutional: 0.7 };
   }
   return { operational: 0.6, institutional: 0.4 };
